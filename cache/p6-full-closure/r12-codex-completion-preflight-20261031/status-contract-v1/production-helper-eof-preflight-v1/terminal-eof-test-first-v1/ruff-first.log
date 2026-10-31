@@ -1,0 +1,38 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\safebox\attestd\test_helper_terminal_eof.py:40:5
+   |
+39 |   if TYPE_CHECKING:
+40 | /     from collections.abc import Iterator
+41 | |     from trader_safebox.attestd.spawn_profile import LaunchProfile
+   | |__________________________________________________________________^
+help: Organize imports
+   |
+40 |     from collections.abc import Iterator
+41 +
+42 |     from trader_safebox.attestd.spawn_profile import LaunchProfile
+   |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+  --> tests\safebox\attestd\test_helper_terminal_eof.py:54:22
+   |
+52 | def _pair() -> Iterator[tuple[socket.socket, socket.socket]]:
+53 |     left, right = socket.socketpair(socket.AF_UNIX, socket.SOCK_STREAM)
+54 |     left.setblocking(False)
+   |                      ^^^^^
+55 |     right.setblocking(False)
+56 |     try:
+   |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+  --> tests\safebox\attestd\test_helper_terminal_eof.py:55:23
+   |
+53 |     left, right = socket.socketpair(socket.AF_UNIX, socket.SOCK_STREAM)
+54 |     left.setblocking(False)
+55 |     right.setblocking(False)
+   |                       ^^^^^
+56 |     try:
+57 |         assert left.getsockopt(
+   |
+
+Found 3 errors.
+[*] 1 fixable with the `--fix` option.

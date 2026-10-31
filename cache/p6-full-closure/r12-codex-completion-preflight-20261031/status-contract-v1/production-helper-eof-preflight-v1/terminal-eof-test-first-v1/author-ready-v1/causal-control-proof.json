@@ -1,0 +1,19 @@
+{
+  "Root_later": "Actual Root0/uid1120 and full daemon/shared reaper/P0/sign-in/official STATUS acceptance remain unqualified. CLOCK Root-positive evidence is not inherited.",
+  "baseline_expectation": "Read requirements are positive correctness assertions; tests do not assert that old code must fail. Existing code is expected to fail receipt-only controls; actual baseline verdict/count is ROOT-owned, not inferred acceptance.",
+  "budgets": "Existing finite client/operation/cleanup inputs only; timeout controls narrow fixture values to50ms. No sleep, retry, grace period, new runtime default/socket/slot/worker/ops/UID/cap. All test event waits use existing fixture cleanup bound.",
+  "fd_mechanics": "recvmsg extraFD counter measured within running loop; SCM_RIGHTS uses actual pipe FD, truncation exceeds existing64-byte control capacity by one native descriptor. Refusal _grant ownership closes its real socket; every socket/FD/task/child is disposed/reaped in teardown without asserting cleanup success from disposal.",
+  "fixture_patch_calls": [
+    "monkeypatch.setattr(owner, 'decode_terminal', observe)",
+    "monkeypatch.setattr(pipes.helper, 'start_call', pipes.grant)",
+    "monkeypatch.setattr(client, 'start_login', login)",
+    "monkeypatch.setattr(client, '_connect', connected)"
+  ],
+  "high_level": "Calls actual HelperExecution.execute/_collect and HelperSignInPort/OwnedPty wait+cleanup with existing retained DATA grant/Accounts/Charter/profile fixtures. Real owned stdout/stderr/input and PTY demonstrate receipt-only completion reaches actual callers today.",
+  "native_extent": "Real AF_UNIX socketpair getsockopt measures current tester PID/UID/GID, real pipe2/openpty/recvmsg rights/EOF/FD lifecycle. Low-level sessions and grant seams are DATA and do NOT prove Root/Core/CLI/native acceptance.",
+  "negative": "Receipt without EOF cannot mark complete; bytes/rights/truncated-rights must refuse and close every received FD; timeout/caller cancellation without EOF/explicit CLEANUP_FAILED keep held debt. Typed pre-spawn refusal is settled only after same closed stream. No locally manufactured sign-in success or cleanup.",
+  "observer": "decode_terminal wrapper calls exact actual decoder and returns unchanged result; finally sets an Event only for scheduling after an actually received frame. _complete helper freshly reads real mutable owner state, avoiding static narrowing across awaits. Neither sets receipt or cleanup state.",
+  "raw_oracle": "Positive raw exit7 and SIGKILL status from actual owned child fork+waitpid plainint; no fabricated cooked exit-code proof. Other protocol fixtures are explicitly DATA, not private STATUS or real Root cleanup claims.",
+  "scope": "New test file ONLY; all production/old fixtures readonly bytes match preclaim proposal/16bd. No source repair or old-fixture changes.",
+  "single_owner": "Repeated waits return same receipt/same waiter; concurrent cancels receive one actual C and share one reader. Caller cancellation retains original shielded reader until genuine closure or held timeout."
+}

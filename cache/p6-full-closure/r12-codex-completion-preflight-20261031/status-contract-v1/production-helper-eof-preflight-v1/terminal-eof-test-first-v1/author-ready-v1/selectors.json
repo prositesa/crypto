@@ -1,0 +1,42 @@
+{
+  "AST_sha256": {
+    "test_cancel_sends_one_control_and_waits_for_terminal_plus_eof": "ce9bbf32bc6eb645c820734c116405c6984d2d477510bac5585547e9a686f220",
+    "test_closed_terminal_returns_exact_raw_receipt_once": "ae605f59a5d5c47fe99c347934d257b01c102a248020ced4ccb95b87110d3167",
+    "test_real_execution_and_signin_ports_cannot_finish_on_receipt_only": "3a82668d2ca3ce56e30f63681f12a845b333a1a254ab2940baffd08b6b2297a4",
+    "test_terminal_eof_timeout_or_waiter_cancel_preserves_held_debt": "f485e9a5eac459bfa0424fed94058dd2840eac91641aa6bb6577ccc11b0aee64",
+    "test_terminal_frame_alone_remains_pending_until_real_peer_eof": "4a4838e690aea4f4467f0964cb583438aa3ba47ca107656ffc5dc9d7b7f8e540",
+    "test_trailing_data_or_rights_closes_received_fds_and_holds": "3b48691f21164a771ae48fbbdaf176255e07d18aa5cb278a8304e7ac87894f3a",
+    "test_typed_refusal_requires_same_closed_stream_before_no_child_classification": "4949d4d96de7ce027b6c7f55b80ef9cc12e0780c8c5a93921c5bf706ecd0707c"
+  },
+  "function_count": 7,
+  "literal_case_count": 16,
+  "literal_cases": [
+    "tests/safebox/attestd/test_helper_terminal_eof.py::test_terminal_frame_alone_remains_pending_until_real_peer_eof",
+    "tests/safebox/attestd/test_helper_terminal_eof.py::test_closed_terminal_returns_exact_raw_receipt_once[exit]",
+    "tests/safebox/attestd/test_helper_terminal_eof.py::test_closed_terminal_returns_exact_raw_receipt_once[signal]",
+    "tests/safebox/attestd/test_helper_terminal_eof.py::test_trailing_data_or_rights_closes_received_fds_and_holds[bytes]",
+    "tests/safebox/attestd/test_helper_terminal_eof.py::test_trailing_data_or_rights_closes_received_fds_and_holds[rights]",
+    "tests/safebox/attestd/test_helper_terminal_eof.py::test_trailing_data_or_rights_closes_received_fds_and_holds[truncated-rights]",
+    "tests/safebox/attestd/test_helper_terminal_eof.py::test_terminal_eof_timeout_or_waiter_cancel_preserves_held_debt[timeout]",
+    "tests/safebox/attestd/test_helper_terminal_eof.py::test_terminal_eof_timeout_or_waiter_cancel_preserves_held_debt[caller-cancel]",
+    "tests/safebox/attestd/test_helper_terminal_eof.py::test_terminal_eof_timeout_or_waiter_cancel_preserves_held_debt[cleanup-failed]",
+    "tests/safebox/attestd/test_helper_terminal_eof.py::test_cancel_sends_one_control_and_waits_for_terminal_plus_eof",
+    "tests/safebox/attestd/test_helper_terminal_eof.py::test_typed_refusal_requires_same_closed_stream_before_no_child_classification[closed]",
+    "tests/safebox/attestd/test_helper_terminal_eof.py::test_typed_refusal_requires_same_closed_stream_before_no_child_classification[open]",
+    "tests/safebox/attestd/test_helper_terminal_eof.py::test_typed_refusal_requires_same_closed_stream_before_no_child_classification[trailing]",
+    "tests/safebox/attestd/test_helper_terminal_eof.py::test_typed_refusal_requires_same_closed_stream_before_no_child_classification[rights]",
+    "tests/safebox/attestd/test_helper_terminal_eof.py::test_real_execution_and_signin_ports_cannot_finish_on_receipt_only[execution]",
+    "tests/safebox/attestd/test_helper_terminal_eof.py::test_real_execution_and_signin_ports_cannot_finish_on_receipt_only[signin]"
+  ],
+  "preflight": "AST+compile only; no pytest imports/collection/native",
+  "reserved_request_parametrize_absent": true,
+  "whole_functions": [
+    "tests/safebox/attestd/test_helper_terminal_eof.py::test_terminal_frame_alone_remains_pending_until_real_peer_eof",
+    "tests/safebox/attestd/test_helper_terminal_eof.py::test_closed_terminal_returns_exact_raw_receipt_once",
+    "tests/safebox/attestd/test_helper_terminal_eof.py::test_trailing_data_or_rights_closes_received_fds_and_holds",
+    "tests/safebox/attestd/test_helper_terminal_eof.py::test_terminal_eof_timeout_or_waiter_cancel_preserves_held_debt",
+    "tests/safebox/attestd/test_helper_terminal_eof.py::test_cancel_sends_one_control_and_waits_for_terminal_plus_eof",
+    "tests/safebox/attestd/test_helper_terminal_eof.py::test_typed_refusal_requires_same_closed_stream_before_no_child_classification",
+    "tests/safebox/attestd/test_helper_terminal_eof.py::test_real_execution_and_signin_ports_cannot_finish_on_receipt_only"
+  ]
+}

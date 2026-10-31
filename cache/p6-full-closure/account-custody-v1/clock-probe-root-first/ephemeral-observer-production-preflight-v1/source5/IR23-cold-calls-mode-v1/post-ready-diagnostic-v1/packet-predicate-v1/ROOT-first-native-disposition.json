@@ -1,0 +1,23 @@
+{
+  "format": "p6.ir23.packet-predicate-native-disposition.v1",
+  "result_sha256": "26e7cd65b6da5e4841bd8c8b521bdca84fdaa27afc8ddf6519e2803c3687ce73",
+  "raw_sha256": "d6b2359fd71d1d1cbfecb32ada0b44d275373144d45897199717854932605151",
+  "predicates": {
+    "state": "OBSERVED",
+    "predicates": {
+      "ancillary_empty": true,
+      "payload_empty": false,
+      "payload_within_cap": true,
+      "flags_zero": false,
+      "flags_only_cmsg_cloexec": true,
+      "msg_trunc": false,
+      "msg_ctrunc": false,
+      "unknown_flag_bits": false
+    }
+  },
+  "source": "c0758016577324c92c0ec52c7227e5e2f858bf7f",
+  "meaning": "Only not-flags rejected actual MSG_CMSG_CLOEXEC. Private first peer packet, no JSON/nativeUIDACK/publicCLOCK proof; remoteEOF206 unobserved. Witness conformance defect, not production IR.",
+  "qualified": false,
+  "phase_ready": false,
+  "driver_resources_source_zip_image_cleanup_held": true
+}

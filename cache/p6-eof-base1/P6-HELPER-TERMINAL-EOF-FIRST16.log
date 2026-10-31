@@ -1,0 +1,1125 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/safebox/attestd/test_helper_terminal_eof.py
+F..FFFFF.F.FFFFF                                                         [100%]
+=================================== FAILURES ===================================
+________ test_terminal_frame_alone_remains_pending_until_real_peer_eof _________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7b50a42fa780>
+
+    def test_terminal_frame_alone_remains_pending_until_real_peer_eof(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        async def run() -> None:
+            with _pair() as (left, right):
+                client = _client()
+                session = owner.HelperSession(client, left, (), 1000)
+                decoded = _seen_terminal(monkeypatch)
+                waiter = asyncio.create_task(session.wait())
+                try:
+                    await asyncio.get_running_loop().sock_sendall(right, frame(terminal()))
+                    await _seen(decoded, client)
+                    assert not _complete(session)
+                    assert session._waiter is not None
+                    assert not session._waiter.done()
+                    right.shutdown(socket.SHUT_WR)  # Actual same-socket peer EOF.
+                    receipt = await waiter
+                    assert receipt.wait_status == 0
+                    assert _complete(session)
+                    assert not client._held
+                finally:
+                    await _dispose(session, right)
+                    await asyncio.gather(waiter, return_exceptions=True)
+    
+>       asyncio.run(run())
+
+tests/safebox/attestd/test_helper_terminal_eof.py:153: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def run() -> None:
+        with _pair() as (left, right):
+            client = _client()
+            session = owner.HelperSession(client, left, (), 1000)
+            decoded = _seen_terminal(monkeypatch)
+            waiter = asyncio.create_task(session.wait())
+            try:
+                await asyncio.get_running_loop().sock_sendall(right, frame(terminal()))
+                await _seen(decoded, client)
+>               assert not _complete(session)
+E               assert not True
+E                +  where True = _complete(<trader_safebox.attestd.helper_client.HelperSession object at 0x7b50a42d4ec0>)
+
+tests/safebox/attestd/test_helper_terminal_eof.py:141: AssertionError
+______ test_trailing_data_or_rights_closes_received_fds_and_holds[bytes] _______
+
+extra = 'bytes'
+
+    @pytest.mark.parametrize("extra", ["bytes", "rights", "truncated-rights"])
+    def test_trailing_data_or_rights_closes_received_fds_and_holds(extra: str) -> None:
+        async def run() -> None:
+            with _pair() as (left, right):
+                read_fd, write_fd = os.pipe2(os.O_CLOEXEC)
+                client = _client()
+                session = owner.HelperSession(client, left, (), 1000)
+                try:
+                    before = _fd_count()
+                    await asyncio.get_running_loop().sock_sendall(right, frame(terminal()))
+                    if extra == "bytes":
+                        await asyncio.get_running_loop().sock_sendall(right, b"unexpected")
+                    else:
+                        copies = (
+                            1 if extra == "rights" else owner._RIGHTS_CAP // struct.calcsize("i") + 1
+                        )
+                        rights = struct.pack(f"{copies}i", *([read_fd] * copies))
+                        assert (
+                            right.sendmsg([b"!"], [(socket.SOL_SOCKET, socket.SCM_RIGHTS, rights)]) == 1
+                        )
+                    right.shutdown(socket.SHUT_WR)
+                    with pytest.raises(owner.HelperError):
+                        await session.wait()
+                    assert not _complete(session)
+                    assert client._held
+                    assert _fd_count() == before  # Any installed received rights were disposed.
+                finally:
+                    await _dispose(session, right)
+                    os.close(read_fd)
+                    os.close(write_fd)
+    
+>       asyncio.run(run())
+
+tests/safebox/attestd/test_helper_terminal_eof.py:215: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def run() -> None:
+        with _pair() as (left, right):
+            read_fd, write_fd = os.pipe2(os.O_CLOEXEC)
+            client = _client()
+            session = owner.HelperSession(client, left, (), 1000)
+            try:
+                before = _fd_count()
+                await asyncio.get_running_loop().sock_sendall(right, frame(terminal()))
+                if extra == "bytes":
+                    await asyncio.get_running_loop().sock_sendall(right, b"unexpected")
+                else:
+                    copies = (
+                        1 if extra == "rights" else owner._RIGHTS_CAP // struct.calcsize("i") + 1
+                    )
+                    rights = struct.pack(f"{copies}i", *([read_fd] * copies))
+                    assert (
+                        right.sendmsg([b"!"], [(socket.SOL_SOCKET, socket.SCM_RIGHTS, rights)]) == 1
+                    )
+                right.shutdown(socket.SHUT_WR)
+>               with pytest.raises(owner.HelperError):
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               Failed: DID NOT RAISE HelperError
+
+tests/safebox/attestd/test_helper_terminal_eof.py:205: Failed
+______ test_trailing_data_or_rights_closes_received_fds_and_holds[rights] ______
+
+extra = 'rights'
+
+    @pytest.mark.parametrize("extra", ["bytes", "rights", "truncated-rights"])
+    def test_trailing_data_or_rights_closes_received_fds_and_holds(extra: str) -> None:
+        async def run() -> None:
+            with _pair() as (left, right):
+                read_fd, write_fd = os.pipe2(os.O_CLOEXEC)
+                client = _client()
+                session = owner.HelperSession(client, left, (), 1000)
+                try:
+                    before = _fd_count()
+                    await asyncio.get_running_loop().sock_sendall(right, frame(terminal()))
+                    if extra == "bytes":
+                        await asyncio.get_running_loop().sock_sendall(right, b"unexpected")
+                    else:
+                        copies = (
+                            1 if extra == "rights" else owner._RIGHTS_CAP // struct.calcsize("i") + 1
+                        )
+                        rights = struct.pack(f"{copies}i", *([read_fd] * copies))
+                        assert (
+                            right.sendmsg([b"!"], [(socket.SOL_SOCKET, socket.SCM_RIGHTS, rights)]) == 1
+                        )
+                    right.shutdown(socket.SHUT_WR)
+                    with pytest.raises(owner.HelperError):
+                        await session.wait()
+                    assert not _complete(session)
+                    assert client._held
+                    assert _fd_count() == before  # Any installed received rights were disposed.
+                finally:
+                    await _dispose(session, right)
+                    os.close(read_fd)
+                    os.close(write_fd)
+    
+>       asyncio.run(run())
+
+tests/safebox/attestd/test_helper_terminal_eof.py:215: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def run() -> None:
+        with _pair() as (left, right):
+            read_fd, write_fd = os.pipe2(os.O_CLOEXEC)
+            client = _client()
+            session = owner.HelperSession(client, left, (), 1000)
+            try:
+                before = _fd_count()
+                await asyncio.get_running_loop().sock_sendall(right, frame(terminal()))
+                if extra == "bytes":
+                    await asyncio.get_running_loop().sock_sendall(right, b"unexpected")
+                else:
+                    copies = (
+                        1 if extra == "rights" else owner._RIGHTS_CAP // struct.calcsize("i") + 1
+                    )
+                    rights = struct.pack(f"{copies}i", *([read_fd] * copies))
+                    assert (
+                        right.sendmsg([b"!"], [(socket.SOL_SOCKET, socket.SCM_RIGHTS, rights)]) == 1
+                    )
+                right.shutdown(socket.SHUT_WR)
+>               with pytest.raises(owner.HelperError):
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               Failed: DID NOT RAISE HelperError
+
+tests/safebox/attestd/test_helper_terminal_eof.py:205: Failed
+_ test_trailing_data_or_rights_closes_received_fds_and_holds[truncated-rights] _
+
+extra = 'truncated-rights'
+
+    @pytest.mark.parametrize("extra", ["bytes", "rights", "truncated-rights"])
+    def test_trailing_data_or_rights_closes_received_fds_and_holds(extra: str) -> None:
+        async def run() -> None:
+            with _pair() as (left, right):
+                read_fd, write_fd = os.pipe2(os.O_CLOEXEC)
+                client = _client()
+                session = owner.HelperSession(client, left, (), 1000)
+                try:
+                    before = _fd_count()
+                    await asyncio.get_running_loop().sock_sendall(right, frame(terminal()))
+                    if extra == "bytes":
+                        await asyncio.get_running_loop().sock_sendall(right, b"unexpected")
+                    else:
+                        copies = (
+                            1 if extra == "rights" else owner._RIGHTS_CAP // struct.calcsize("i") + 1
+                        )
+                        rights = struct.pack(f"{copies}i", *([read_fd] * copies))
+                        assert (
+                            right.sendmsg([b"!"], [(socket.SOL_SOCKET, socket.SCM_RIGHTS, rights)]) == 1
+                        )
+                    right.shutdown(socket.SHUT_WR)
+                    with pytest.raises(owner.HelperError):
+                        await session.wait()
+                    assert not _complete(session)
+                    assert client._held
+                    assert _fd_count() == before  # Any installed received rights were disposed.
+                finally:
+                    await _dispose(session, right)
+                    os.close(read_fd)
+                    os.close(write_fd)
+    
+>       asyncio.run(run())
+
+tests/safebox/attestd/test_helper_terminal_eof.py:215: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def run() -> None:
+        with _pair() as (left, right):
+            read_fd, write_fd = os.pipe2(os.O_CLOEXEC)
+            client = _client()
+            session = owner.HelperSession(client, left, (), 1000)
+            try:
+                before = _fd_count()
+                await asyncio.get_running_loop().sock_sendall(right, frame(terminal()))
+                if extra == "bytes":
+                    await asyncio.get_running_loop().sock_sendall(right, b"unexpected")
+                else:
+                    copies = (
+                        1 if extra == "rights" else owner._RIGHTS_CAP // struct.calcsize("i") + 1
+                    )
+                    rights = struct.pack(f"{copies}i", *([read_fd] * copies))
+                    assert (
+                        right.sendmsg([b"!"], [(socket.SOL_SOCKET, socket.SCM_RIGHTS, rights)]) == 1
+                    )
+                right.shutdown(socket.SHUT_WR)
+>               with pytest.raises(owner.HelperError):
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               Failed: DID NOT RAISE HelperError
+
+tests/safebox/attestd/test_helper_terminal_eof.py:205: Failed
+___ test_terminal_eof_timeout_or_waiter_cancel_preserves_held_debt[timeout] ____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7b50a436cb00>
+fault = 'timeout'
+
+    @pytest.mark.parametrize("fault", ["timeout", "caller-cancel", "cleanup-failed"])
+    def test_terminal_eof_timeout_or_waiter_cancel_preserves_held_debt(
+        monkeypatch: pytest.MonkeyPatch, fault: str
+    ) -> None:
+        async def run() -> None:
+            with _pair() as (left, right):
+                client = _client(milliseconds=50)  # Narrow fixture input within existing ceilings.
+                session = owner.HelperSession(client, left, (), 50)
+                decoded = _seen_terminal(monkeypatch)
+                waiter = asyncio.create_task(session.wait())
+                try:
+                    packet = terminal()
+                    if fault == "cleanup-failed":
+                        packet = {
+                            "type": "helper.failure",
+                            "version": 1,
+                            "code": "CLEANUP_FAILED",
+                            "cleanup": "FAILED",
+                            "wait_status": 0,
+                            "peak_rss_bytes": 1,
+                        }
+                    await asyncio.get_running_loop().sock_sendall(right, frame(packet))
+                    await _seen(decoded, client)
+                    if fault == "caller-cancel":
+                        assert not _complete(session)
+                        actual_waiter = session._waiter
+                        assert actual_waiter is not None
+                        waiter.cancel()
+                        with pytest.raises(asyncio.CancelledError):
+                            await waiter
+                        assert session._waiter is actual_waiter
+                        assert not actual_waiter.cancelled()
+                        with pytest.raises(owner.HelperError):
+                            await session.wait()  # Same single reader must time out without EOF.
+                    else:
+                        with pytest.raises(owner.HelperError):
+                            await waiter
+                    assert not _complete(session)
+                    assert client._held
+                finally:
+                    await _dispose(session, right)
+                    await asyncio.gather(waiter, return_exceptions=True)
+    
+>       asyncio.run(run())
+
+tests/safebox/attestd/test_helper_terminal_eof.py:261: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def run() -> None:
+        with _pair() as (left, right):
+            client = _client(milliseconds=50)  # Narrow fixture input within existing ceilings.
+            session = owner.HelperSession(client, left, (), 50)
+            decoded = _seen_terminal(monkeypatch)
+            waiter = asyncio.create_task(session.wait())
+            try:
+                packet = terminal()
+                if fault == "cleanup-failed":
+                    packet = {
+                        "type": "helper.failure",
+                        "version": 1,
+                        "code": "CLEANUP_FAILED",
+                        "cleanup": "FAILED",
+                        "wait_status": 0,
+                        "peak_rss_bytes": 1,
+                    }
+                await asyncio.get_running_loop().sock_sendall(right, frame(packet))
+                await _seen(decoded, client)
+                if fault == "caller-cancel":
+                    assert not _complete(session)
+                    actual_waiter = session._waiter
+                    assert actual_waiter is not None
+                    waiter.cancel()
+                    with pytest.raises(asyncio.CancelledError):
+                        await waiter
+                    assert session._waiter is actual_waiter
+                    assert not actual_waiter.cancelled()
+                    with pytest.raises(owner.HelperError):
+                        await session.wait()  # Same single reader must time out without EOF.
+                else:
+>                   with pytest.raises(owner.HelperError):
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E                   Failed: DID NOT RAISE HelperError
+
+tests/safebox/attestd/test_helper_terminal_eof.py:253: Failed
+_ test_terminal_eof_timeout_or_waiter_cancel_preserves_held_debt[caller-cancel] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7b50a43460f0>
+fault = 'caller-cancel'
+
+    @pytest.mark.parametrize("fault", ["timeout", "caller-cancel", "cleanup-failed"])
+    def test_terminal_eof_timeout_or_waiter_cancel_preserves_held_debt(
+        monkeypatch: pytest.MonkeyPatch, fault: str
+    ) -> None:
+        async def run() -> None:
+            with _pair() as (left, right):
+                client = _client(milliseconds=50)  # Narrow fixture input within existing ceilings.
+                session = owner.HelperSession(client, left, (), 50)
+                decoded = _seen_terminal(monkeypatch)
+                waiter = asyncio.create_task(session.wait())
+                try:
+                    packet = terminal()
+                    if fault == "cleanup-failed":
+                        packet = {
+                            "type": "helper.failure",
+                            "version": 1,
+                            "code": "CLEANUP_FAILED",
+                            "cleanup": "FAILED",
+                            "wait_status": 0,
+                            "peak_rss_bytes": 1,
+                        }
+                    await asyncio.get_running_loop().sock_sendall(right, frame(packet))
+                    await _seen(decoded, client)
+                    if fault == "caller-cancel":
+                        assert not _complete(session)
+                        actual_waiter = session._waiter
+                        assert actual_waiter is not None
+                        waiter.cancel()
+                        with pytest.raises(asyncio.CancelledError):
+                            await waiter
+                        assert session._waiter is actual_waiter
+                        assert not actual_waiter.cancelled()
+                        with pytest.raises(owner.HelperError):
+                            await session.wait()  # Same single reader must time out without EOF.
+                    else:
+                        with pytest.raises(owner.HelperError):
+                            await waiter
+                    assert not _complete(session)
+                    assert client._held
+                finally:
+                    await _dispose(session, right)
+                    await asyncio.gather(waiter, return_exceptions=True)
+    
+>       asyncio.run(run())
+
+tests/safebox/attestd/test_helper_terminal_eof.py:261: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def run() -> None:
+        with _pair() as (left, right):
+            client = _client(milliseconds=50)  # Narrow fixture input within existing ceilings.
+            session = owner.HelperSession(client, left, (), 50)
+            decoded = _seen_terminal(monkeypatch)
+            waiter = asyncio.create_task(session.wait())
+            try:
+                packet = terminal()
+                if fault == "cleanup-failed":
+                    packet = {
+                        "type": "helper.failure",
+                        "version": 1,
+                        "code": "CLEANUP_FAILED",
+                        "cleanup": "FAILED",
+                        "wait_status": 0,
+                        "peak_rss_bytes": 1,
+                    }
+                await asyncio.get_running_loop().sock_sendall(right, frame(packet))
+                await _seen(decoded, client)
+                if fault == "caller-cancel":
+>                   assert not _complete(session)
+E                   assert not True
+E                    +  where True = _complete(<trader_safebox.attestd.helper_client.HelperSession object at 0x7b50a43808d0>)
+
+tests/safebox/attestd/test_helper_terminal_eof.py:242: AssertionError
+________ test_cancel_sends_one_control_and_waits_for_terminal_plus_eof _________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7b50a4380af0>
+
+    def test_cancel_sends_one_control_and_waits_for_terminal_plus_eof(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        async def run() -> None:
+            with _pair() as (left, right):
+                client = _client()
+                session = owner.HelperSession(client, left, (), 1000)
+                decoded = _seen_terminal(monkeypatch)
+                first = asyncio.create_task(session.cancel_and_wait())
+                second = asyncio.create_task(session.cancel_and_wait())
+                try:
+                    assert await asyncio.get_running_loop().sock_recv(right, 1) == b"C"
+                    await asyncio.get_running_loop().sock_sendall(
+                        right, frame(terminal(status=int(signal.SIGTERM), reason="CANCELLED"))
+                    )
+                    await _seen(decoded, client)
+                    assert not _complete(session)
+                    with pytest.raises(BlockingIOError):
+                        right.recv(1)  # No duplicate control byte.
+                    actual_waiter = session._waiter
+                    right.shutdown(socket.SHUT_WR)
+                    receipts = await asyncio.gather(first, second)
+                    assert receipts[0] is receipts[1]
+                    assert receipts[0].reason == "CANCELLED"
+                    assert receipts[0].signal == signal.SIGTERM
+                    assert session._waiter is actual_waiter
+                    assert _complete(session)
+                    assert not client._held
+                finally:
+                    await _dispose(session, right)
+                    await asyncio.gather(first, second, return_exceptions=True)
+    
+>       asyncio.run(run())
+
+tests/safebox/attestd/test_helper_terminal_eof.py:296: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def run() -> None:
+        with _pair() as (left, right):
+            client = _client()
+            session = owner.HelperSession(client, left, (), 1000)
+            decoded = _seen_terminal(monkeypatch)
+            first = asyncio.create_task(session.cancel_and_wait())
+            second = asyncio.create_task(session.cancel_and_wait())
+            try:
+                assert await asyncio.get_running_loop().sock_recv(right, 1) == b"C"
+                await asyncio.get_running_loop().sock_sendall(
+                    right, frame(terminal(status=int(signal.SIGTERM), reason="CANCELLED"))
+                )
+                await _seen(decoded, client)
+>               assert not _complete(session)
+E               assert not True
+E                +  where True = _complete(<trader_safebox.attestd.helper_client.HelperSession object at 0x7b50a4367850>)
+
+tests/safebox/attestd/test_helper_terminal_eof.py:280: AssertionError
+_ test_typed_refusal_requires_same_closed_stream_before_no_child_classification[open] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7b50a42f6f50>
+closure = 'open'
+
+    @pytest.mark.parametrize("closure", ["closed", "open", "trailing", "rights"])
+    def test_typed_refusal_requires_same_closed_stream_before_no_child_classification(
+        monkeypatch: pytest.MonkeyPatch, closure: str
+    ) -> None:
+        async def run() -> None:
+            with _pair() as (left, right):
+                client = _client(milliseconds=50)
+    
+                async def connected(_deadline: int) -> socket.socket:
+                    return left  # Explicit low-level DATA grant seam, never Root auth proof.
+    
+                monkeypatch.setattr(client, "_connect", connected)
+                read_fd, write_fd = os.pipe2(os.O_CLOEXEC)
+    
+                async def peer() -> None:
+                    loop = asyncio.get_running_loop()
+                    async with asyncio.timeout(client.frame_timeout_ms / 1000):
+                        assert await _read_owned(right, 4) == (2).to_bytes(4, "big")
+                        assert await _read_owned(right, 2) == b"{}"
+                    await loop.sock_sendall(
+                        right,
+                        b"F"
+                        + frame(
+                            {
+                                "type": "helper.refusal",
+                                "version": 1,
+                                "code": "PROFILE_HELD",
+                                "cleanup": "COMPLETE",
+                            }
+                        ),
+                    )
+                    if closure == "trailing":
+                        await loop.sock_sendall(right, b"!")
+                    elif closure == "rights":
+                        assert (
+                            right.sendmsg(
+                                [b"!"],
+                                [(socket.SOL_SOCKET, socket.SCM_RIGHTS, struct.pack("i", read_fd))],
+                            )
+                            == 1
+                        )
+                    if closure != "open":
+                        right.shutdown(socket.SHUT_WR)
+    
+                worker = asyncio.create_task(peer())
+                before = _fd_count()
+                try:
+                    with pytest.raises(owner.HelperError) as caught:
+                        await client._grant(b"{}", owner.HandoffKind.CALL, 50)
+                    if closure == "closed":
+                        assert type(caught.value) is owner.HelperRefusalError
+                        assert caught.value.code == "PROFILE_HELD"
+                        assert caught.value.cleanup == "COMPLETE"
+                        assert not client._held
+                    else:
+                        assert not isinstance(caught.value, owner.HelperRefusalError)
+                        assert client._held
+                    await worker
+                    assert _fd_count() == before - 1  # _grant disposed its owned connection.
+                finally:
+                    right.close()
+                    await asyncio.gather(worker, return_exceptions=True)
+                    left.close()
+                    os.close(read_fd)
+                    os.close(write_fd)
+    
+>       asyncio.run(run())
+
+tests/safebox/attestd/test_helper_terminal_eof.py:365: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def run() -> None:
+        with _pair() as (left, right):
+            client = _client(milliseconds=50)
+    
+            async def connected(_deadline: int) -> socket.socket:
+                return left  # Explicit low-level DATA grant seam, never Root auth proof.
+    
+            monkeypatch.setattr(client, "_connect", connected)
+            read_fd, write_fd = os.pipe2(os.O_CLOEXEC)
+    
+            async def peer() -> None:
+                loop = asyncio.get_running_loop()
+                async with asyncio.timeout(client.frame_timeout_ms / 1000):
+                    assert await _read_owned(right, 4) == (2).to_bytes(4, "big")
+                    assert await _read_owned(right, 2) == b"{}"
+                await loop.sock_sendall(
+                    right,
+                    b"F"
+                    + frame(
+                        {
+                            "type": "helper.refusal",
+                            "version": 1,
+                            "code": "PROFILE_HELD",
+                            "cleanup": "COMPLETE",
+                        }
+                    ),
+                )
+                if closure == "trailing":
+                    await loop.sock_sendall(right, b"!")
+                elif closure == "rights":
+                    assert (
+                        right.sendmsg(
+                            [b"!"],
+                            [(socket.SOL_SOCKET, socket.SCM_RIGHTS, struct.pack("i", read_fd))],
+                        )
+                        == 1
+                    )
+                if closure != "open":
+                    right.shutdown(socket.SHUT_WR)
+    
+            worker = asyncio.create_task(peer())
+            before = _fd_count()
+            try:
+                with pytest.raises(owner.HelperError) as caught:
+                    await client._grant(b"{}", owner.HandoffKind.CALL, 50)
+                if closure == "closed":
+                    assert type(caught.value) is owner.HelperRefusalError
+                    assert caught.value.code == "PROFILE_HELD"
+                    assert caught.value.cleanup == "COMPLETE"
+                    assert not client._held
+                else:
+>                   assert not isinstance(caught.value, owner.HelperRefusalError)
+E                   AssertionError: assert not True
+E                    +  where True = isinstance(HelperRefusalError('IMAGE refused the launch'), <class 'trader_safebox.attestd.helper_client.HelperRefusalError'>)
+E                    +    where HelperRefusalError('IMAGE refused the launch') = <ExceptionInfo HelperRefusalError('IMAGE refused the launch') tblen=3>.value
+E                    +    and   <class 'trader_safebox.attestd.helper_client.HelperRefusalError'> = owner.HelperRefusalError
+
+tests/safebox/attestd/test_helper_terminal_eof.py:354: AssertionError
+_ test_typed_refusal_requires_same_closed_stream_before_no_child_classification[trailing] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7b50a4376d50>
+closure = 'trailing'
+
+    @pytest.mark.parametrize("closure", ["closed", "open", "trailing", "rights"])
+    def test_typed_refusal_requires_same_closed_stream_before_no_child_classification(
+        monkeypatch: pytest.MonkeyPatch, closure: str
+    ) -> None:
+        async def run() -> None:
+            with _pair() as (left, right):
+                client = _client(milliseconds=50)
+    
+                async def connected(_deadline: int) -> socket.socket:
+                    return left  # Explicit low-level DATA grant seam, never Root auth proof.
+    
+                monkeypatch.setattr(client, "_connect", connected)
+                read_fd, write_fd = os.pipe2(os.O_CLOEXEC)
+    
+                async def peer() -> None:
+                    loop = asyncio.get_running_loop()
+                    async with asyncio.timeout(client.frame_timeout_ms / 1000):
+                        assert await _read_owned(right, 4) == (2).to_bytes(4, "big")
+                        assert await _read_owned(right, 2) == b"{}"
+                    await loop.sock_sendall(
+                        right,
+                        b"F"
+                        + frame(
+                            {
+                                "type": "helper.refusal",
+                                "version": 1,
+                                "code": "PROFILE_HELD",
+                                "cleanup": "COMPLETE",
+                            }
+                        ),
+                    )
+                    if closure == "trailing":
+                        await loop.sock_sendall(right, b"!")
+                    elif closure == "rights":
+                        assert (
+                            right.sendmsg(
+                                [b"!"],
+                                [(socket.SOL_SOCKET, socket.SCM_RIGHTS, struct.pack("i", read_fd))],
+                            )
+                            == 1
+                        )
+                    if closure != "open":
+                        right.shutdown(socket.SHUT_WR)
+    
+                worker = asyncio.create_task(peer())
+                before = _fd_count()
+                try:
+                    with pytest.raises(owner.HelperError) as caught:
+                        await client._grant(b"{}", owner.HandoffKind.CALL, 50)
+                    if closure == "closed":
+                        assert type(caught.value) is owner.HelperRefusalError
+                        assert caught.value.code == "PROFILE_HELD"
+                        assert caught.value.cleanup == "COMPLETE"
+                        assert not client._held
+                    else:
+                        assert not isinstance(caught.value, owner.HelperRefusalError)
+                        assert client._held
+                    await worker
+                    assert _fd_count() == before - 1  # _grant disposed its owned connection.
+                finally:
+                    right.close()
+                    await asyncio.gather(worker, return_exceptions=True)
+                    left.close()
+                    os.close(read_fd)
+                    os.close(write_fd)
+    
+>       asyncio.run(run())
+
+tests/safebox/attestd/test_helper_terminal_eof.py:365: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def run() -> None:
+        with _pair() as (left, right):
+            client = _client(milliseconds=50)
+    
+            async def connected(_deadline: int) -> socket.socket:
+                return left  # Explicit low-level DATA grant seam, never Root auth proof.
+    
+            monkeypatch.setattr(client, "_connect", connected)
+            read_fd, write_fd = os.pipe2(os.O_CLOEXEC)
+    
+            async def peer() -> None:
+                loop = asyncio.get_running_loop()
+                async with asyncio.timeout(client.frame_timeout_ms / 1000):
+                    assert await _read_owned(right, 4) == (2).to_bytes(4, "big")
+                    assert await _read_owned(right, 2) == b"{}"
+                await loop.sock_sendall(
+                    right,
+                    b"F"
+                    + frame(
+                        {
+                            "type": "helper.refusal",
+                            "version": 1,
+                            "code": "PROFILE_HELD",
+                            "cleanup": "COMPLETE",
+                        }
+                    ),
+                )
+                if closure == "trailing":
+                    await loop.sock_sendall(right, b"!")
+                elif closure == "rights":
+                    assert (
+                        right.sendmsg(
+                            [b"!"],
+                            [(socket.SOL_SOCKET, socket.SCM_RIGHTS, struct.pack("i", read_fd))],
+                        )
+                        == 1
+                    )
+                if closure != "open":
+                    right.shutdown(socket.SHUT_WR)
+    
+            worker = asyncio.create_task(peer())
+            before = _fd_count()
+            try:
+                with pytest.raises(owner.HelperError) as caught:
+                    await client._grant(b"{}", owner.HandoffKind.CALL, 50)
+                if closure == "closed":
+                    assert type(caught.value) is owner.HelperRefusalError
+                    assert caught.value.code == "PROFILE_HELD"
+                    assert caught.value.cleanup == "COMPLETE"
+                    assert not client._held
+                else:
+>                   assert not isinstance(caught.value, owner.HelperRefusalError)
+E                   AssertionError: assert not True
+E                    +  where True = isinstance(HelperRefusalError('IMAGE refused the launch'), <class 'trader_safebox.attestd.helper_client.HelperRefusalError'>)
+E                    +    where HelperRefusalError('IMAGE refused the launch') = <ExceptionInfo HelperRefusalError('IMAGE refused the launch') tblen=3>.value
+E                    +    and   <class 'trader_safebox.attestd.helper_client.HelperRefusalError'> = owner.HelperRefusalError
+
+tests/safebox/attestd/test_helper_terminal_eof.py:354: AssertionError
+_ test_typed_refusal_requires_same_closed_stream_before_no_child_classification[rights] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7b50a4375220>
+closure = 'rights'
+
+    @pytest.mark.parametrize("closure", ["closed", "open", "trailing", "rights"])
+    def test_typed_refusal_requires_same_closed_stream_before_no_child_classification(
+        monkeypatch: pytest.MonkeyPatch, closure: str
+    ) -> None:
+        async def run() -> None:
+            with _pair() as (left, right):
+                client = _client(milliseconds=50)
+    
+                async def connected(_deadline: int) -> socket.socket:
+                    return left  # Explicit low-level DATA grant seam, never Root auth proof.
+    
+                monkeypatch.setattr(client, "_connect", connected)
+                read_fd, write_fd = os.pipe2(os.O_CLOEXEC)
+    
+                async def peer() -> None:
+                    loop = asyncio.get_running_loop()
+                    async with asyncio.timeout(client.frame_timeout_ms / 1000):
+                        assert await _read_owned(right, 4) == (2).to_bytes(4, "big")
+                        assert await _read_owned(right, 2) == b"{}"
+                    await loop.sock_sendall(
+                        right,
+                        b"F"
+                        + frame(
+                            {
+                                "type": "helper.refusal",
+                                "version": 1,
+                                "code": "PROFILE_HELD",
+                                "cleanup": "COMPLETE",
+                            }
+                        ),
+                    )
+                    if closure == "trailing":
+                        await loop.sock_sendall(right, b"!")
+                    elif closure == "rights":
+                        assert (
+                            right.sendmsg(
+                                [b"!"],
+                                [(socket.SOL_SOCKET, socket.SCM_RIGHTS, struct.pack("i", read_fd))],
+                            )
+                            == 1
+                        )
+                    if closure != "open":
+                        right.shutdown(socket.SHUT_WR)
+    
+                worker = asyncio.create_task(peer())
+                before = _fd_count()
+                try:
+                    with pytest.raises(owner.HelperError) as caught:
+                        await client._grant(b"{}", owner.HandoffKind.CALL, 50)
+                    if closure == "closed":
+                        assert type(caught.value) is owner.HelperRefusalError
+                        assert caught.value.code == "PROFILE_HELD"
+                        assert caught.value.cleanup == "COMPLETE"
+                        assert not client._held
+                    else:
+                        assert not isinstance(caught.value, owner.HelperRefusalError)
+                        assert client._held
+                    await worker
+                    assert _fd_count() == before - 1  # _grant disposed its owned connection.
+                finally:
+                    right.close()
+                    await asyncio.gather(worker, return_exceptions=True)
+                    left.close()
+                    os.close(read_fd)
+                    os.close(write_fd)
+    
+>       asyncio.run(run())
+
+tests/safebox/attestd/test_helper_terminal_eof.py:365: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def run() -> None:
+        with _pair() as (left, right):
+            client = _client(milliseconds=50)
+    
+            async def connected(_deadline: int) -> socket.socket:
+                return left  # Explicit low-level DATA grant seam, never Root auth proof.
+    
+            monkeypatch.setattr(client, "_connect", connected)
+            read_fd, write_fd = os.pipe2(os.O_CLOEXEC)
+    
+            async def peer() -> None:
+                loop = asyncio.get_running_loop()
+                async with asyncio.timeout(client.frame_timeout_ms / 1000):
+                    assert await _read_owned(right, 4) == (2).to_bytes(4, "big")
+                    assert await _read_owned(right, 2) == b"{}"
+                await loop.sock_sendall(
+                    right,
+                    b"F"
+                    + frame(
+                        {
+                            "type": "helper.refusal",
+                            "version": 1,
+                            "code": "PROFILE_HELD",
+                            "cleanup": "COMPLETE",
+                        }
+                    ),
+                )
+                if closure == "trailing":
+                    await loop.sock_sendall(right, b"!")
+                elif closure == "rights":
+                    assert (
+                        right.sendmsg(
+                            [b"!"],
+                            [(socket.SOL_SOCKET, socket.SCM_RIGHTS, struct.pack("i", read_fd))],
+                        )
+                        == 1
+                    )
+                if closure != "open":
+                    right.shutdown(socket.SHUT_WR)
+    
+            worker = asyncio.create_task(peer())
+            before = _fd_count()
+            try:
+                with pytest.raises(owner.HelperError) as caught:
+                    await client._grant(b"{}", owner.HandoffKind.CALL, 50)
+                if closure == "closed":
+                    assert type(caught.value) is owner.HelperRefusalError
+                    assert caught.value.code == "PROFILE_HELD"
+                    assert caught.value.cleanup == "COMPLETE"
+                    assert not client._held
+                else:
+>                   assert not isinstance(caught.value, owner.HelperRefusalError)
+E                   AssertionError: assert not True
+E                    +  where True = isinstance(HelperRefusalError('IMAGE refused the launch'), <class 'trader_safebox.attestd.helper_client.HelperRefusalError'>)
+E                    +    where HelperRefusalError('IMAGE refused the launch') = <ExceptionInfo HelperRefusalError('IMAGE refused the launch') tblen=3>.value
+E                    +    and   <class 'trader_safebox.attestd.helper_client.HelperRefusalError'> = owner.HelperRefusalError
+
+tests/safebox/attestd/test_helper_terminal_eof.py:354: AssertionError
+_ test_real_execution_and_signin_ports_cannot_finish_on_receipt_only[execution] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7b50a439c3d0>
+port = 'execution'
+
+    @pytest.mark.parametrize("port", ["execution", "signin"])
+    def test_real_execution_and_signin_ports_cannot_finish_on_receipt_only(
+        monkeypatch: pytest.MonkeyPatch, port: str
+    ) -> None:
+>       asyncio.run(
+            _execution_caller(monkeypatch) if port == "execution" else _signin_caller(monkeypatch)
+        )
+
+tests/safebox/attestd/test_helper_terminal_eof.py:457: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7b50a439c3d0>
+
+    async def _execution_caller(monkeypatch: pytest.MonkeyPatch) -> None:
+        pipes = Pipes()
+        monkeypatch.setattr(pipes.helper, "start_call", pipes.grant)
+        adapter = execution.HelperExecution(
+            profiles(), pipes.helper, pipes.clock, charter=Charter(), accounts=Accounts()
+        )
+        decoded = _seen_terminal(monkeypatch)
+        release = asyncio.Event()
+    
+        async def peer() -> None:
+            pipes.input = await asyncio.to_thread(pipes.read_input)
+            os.write(pipes.all[3], b"actual stdout")
+            os.write(pipes.all[5], b"actual stderr")
+            os.close(pipes.all[3])
+            os.close(pipes.all[5])
+            await asyncio.get_running_loop().sock_sendall(pipes.right, frame(terminal()))
+            await release.wait()
+            with suppress(OSError):
+                pipes.right.shutdown(socket.SHUT_WR)  # Old caller may already have wrongly closed.
+    
+        root = asyncio.create_task(peer())
+        work = asyncio.create_task(adapter.execute(bound()))
+        try:
+            await _seen(decoded, pipes.helper)
+>           assert not pipes.session._complete
+E           assert not True
+E            +  where True = <trader_safebox.attestd.helper_client.HelperSession object at 0x7b50a42ef3e0>._complete
+E            +    where <trader_safebox.attestd.helper_client.HelperSession object at 0x7b50a42ef3e0> = <tests.safebox.attestd.test_execution.Pipes object at 0x7b50a508aa50>.session
+
+tests/safebox/attestd/test_helper_terminal_eof.py:392: AssertionError
+__ test_real_execution_and_signin_ports_cannot_finish_on_receipt_only[signin] __
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7b50a439ecf0>
+port = 'signin'
+
+    @pytest.mark.parametrize("port", ["execution", "signin"])
+    def test_real_execution_and_signin_ports_cannot_finish_on_receipt_only(
+        monkeypatch: pytest.MonkeyPatch, port: str
+    ) -> None:
+>       asyncio.run(
+            _execution_caller(monkeypatch) if port == "execution" else _signin_caller(monkeypatch)
+        )
+
+tests/safebox/attestd/test_helper_terminal_eof.py:457: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7b50a439ecf0>
+
+    async def _signin_caller(monkeypatch: pytest.MonkeyPatch) -> None:
+        with _pair() as (left, right):
+            master, slave = os.openpty()
+            client = _client()
+            session = owner.HelperSession(client, left, (master,), 1000)
+            profile = profiles().for_peer(1131)
+            binding = synthetic_binding(profile)
+    
+            async def login(
+                selected: LaunchProfile,
+                account: execution.AccountBinding | None = None,
+                *,
+                accounts: execution.AccountBindingPort | None = None,
+            ) -> owner.HelperSession:
+                assert selected == profile
+                assert account == binding
+                assert isinstance(accounts, Accounts)
+                return session  # Same explicit DATA native-grant seam as retained tests.
+    
+            monkeypatch.setattr(client, "start_login", login)
+            process = await execution.HelperSignInPort(client, accounts=Accounts(binding)).start(
+                profile, ACCOUNT
+            )
+            decoded = _seen_terminal(monkeypatch)
+            waiter = asyncio.create_task(process.wait())
+            try:
+                os.write(slave, b"owned challenge")
+                assert await process.read(64) == b"owned challenge"
+                await process.write(b"DATA-CODE\n")
+                assert os.read(slave, 64) == b"DATA-CODE\n"
+                await asyncio.get_running_loop().sock_sendall(right, frame(terminal()))
+                await _seen(decoded, client)
+>               assert not _complete(session)
+E               assert not True
+E                +  where True = _complete(<trader_safebox.attestd.helper_client.HelperSession object at 0x7b50a42ee7b0>)
+
+tests/safebox/attestd/test_helper_terminal_eof.py:440: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/attestd/test_helper_terminal_eof.py::test_terminal_frame_alone_remains_pending_until_real_peer_eof
+FAILED tests/safebox/attestd/test_helper_terminal_eof.py::test_trailing_data_or_rights_closes_received_fds_and_holds[bytes]
+FAILED tests/safebox/attestd/test_helper_terminal_eof.py::test_trailing_data_or_rights_closes_received_fds_and_holds[rights]
+FAILED tests/safebox/attestd/test_helper_terminal_eof.py::test_trailing_data_or_rights_closes_received_fds_and_holds[truncated-rights]
+FAILED tests/safebox/attestd/test_helper_terminal_eof.py::test_terminal_eof_timeout_or_waiter_cancel_preserves_held_debt[timeout]
+FAILED tests/safebox/attestd/test_helper_terminal_eof.py::test_terminal_eof_timeout_or_waiter_cancel_preserves_held_debt[caller-cancel]
+FAILED tests/safebox/attestd/test_helper_terminal_eof.py::test_cancel_sends_one_control_and_waits_for_terminal_plus_eof
+FAILED tests/safebox/attestd/test_helper_terminal_eof.py::test_typed_refusal_requires_same_closed_stream_before_no_child_classification[open]
+FAILED tests/safebox/attestd/test_helper_terminal_eof.py::test_typed_refusal_requires_same_closed_stream_before_no_child_classification[trailing]
+FAILED tests/safebox/attestd/test_helper_terminal_eof.py::test_typed_refusal_requires_same_closed_stream_before_no_child_classification[rights]
+FAILED tests/safebox/attestd/test_helper_terminal_eof.py::test_real_execution_and_signin_ports_cannot_finish_on_receipt_only[execution]
+FAILED tests/safebox/attestd/test_helper_terminal_eof.py::test_real_execution_and_signin_ports_cannot_finish_on_receipt_only[signin]
+12 failed, 4 passed in 1.35s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-31T10:31:31.772283+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 64324, "steps": {"snapshot": {"exit": 0, "seconds": 22.0, "tail": "{\"files\": 2030, \"directories\": 176, \"skipped\": 0}", "files": 2030, "directories": 176, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 12, "passed": 4}, "deselected": 0, "failures": [{"id": "attestd/test_helper_terminal_eof.py::test_terminal_frame_alone_remains_pending_until_real_peer_eof", "kind": "failed", "fingerprint": "285fde48e419b2459d450f0ecd398bbb3d0ba45539a1c147292c37f8a13d23c6", "lines": ["E               assert not True", "E                +  where True = _complete(<trader_safebox.attestd.helper_client.HelperSession object at 0x?>)"]}, {"id": "attestd/test_helper_terminal_eof.py::test_trailing_data_or_rights_closes_received_fds_and_holds[bytes]", "kind": "failed", "fingerprint": "21e0c49b3a8eaff104d05b01bf520c9ba94ee6cf381b7289a936169827941086", "lines": ["E               Failed: DID NOT RAISE HelperError"]}, {"id": "attestd/test_helper_terminal_eof.py::test_trailing_data_or_rights_closes_received_fds_and_holds[rights]", "kind": "failed", "fingerprint": "21e0c49b3a8eaff104d05b01bf520c9ba94ee6cf381b7289a936169827941086", "lines": ["E               Failed: DID NOT RAISE HelperError"]}, {"id": "attestd/test_helper_terminal_eof.py::test_trailing_data_or_rights_closes_received_fds_and_holds[truncated-rights]", "kind": "failed", "fingerprint": "21e0c49b3a8eaff104d05b01bf520c9ba94ee6cf381b7289a936169827941086", "lines": ["E               Failed: DID NOT RAISE HelperError"]}, {"id": "attestd/test_helper_terminal_eof.py::test_terminal_eof_timeout_or_waiter_cancel_preserves_held_debt[timeout]", "kind": "failed", "fingerprint": "dc8b20c2c18db5c4e2266eaf6e91fc4f57219c35a151e83c1c92a6fa350650c9", "lines": ["E                   Failed: DID NOT RAISE HelperError"]}, {"id": "attestd/test_helper_terminal_eof.py::test_terminal_eof_timeout_or_waiter_cancel_preserves_held_debt[caller-cancel]", "kind": "failed", "fingerprint": "9e359378f022739796e06637a135b1c5c1a15801e375433fdcf5f77ce86d1e7c", "lines": ["E                   assert not True", "E                    +  where True = _complete(<trader_safebox.attestd.helper_client.HelperSession object at 0x?>)"]}, {"id": "attestd/test_helper_terminal_eof.py::test_cancel_sends_one_control_and_waits_for_terminal_plus_eof", "kind": "failed", "fingerprint": "285fde48e419b2459d450f0ecd398bbb3d0ba45539a1c147292c37f8a13d23c6", "lines": ["E               assert not True", "E                +  where True = _complete(<trader_safebox.attestd.helper_client.HelperSession object at 0x?>)"]}, {"id": "attestd/test_helper_terminal_eof.py::test_typed_refusal_requires_same_closed_stream_before_no_child_classification[open]", "kind": "failed", "fingerprint": "80ca46692a1d0cf5750c6f84d66fe4b6dfc4547e82860a5fce58629a35f3dbd9", "lines": ["E                   AssertionError: assert not True", "E                    +  where True = isinstance(HelperRefusalError('IMAGE refused the launch'), <class 'trader_safebox.attestd.helper_client.HelperRefusalError'>)", "E                    +    where HelperRefusalError('IMAGE refused the launch') = <ExceptionInfo HelperRefusalError('IMAGE refused the launch') tblen=3>.value", "E                    +    and   <class 'trader_safebox.attestd.helper_client.HelperRefusalError'> = owner.HelperRefusalError"]}, {"id": "attestd/test_helper_terminal_eof.py::test_typed_refusal_requires_same_closed_stream_before_no_child_classification[trailing]", "kind": "failed", "fingerprint": "80ca46692a1d0cf5750c6f84d66fe4b6dfc4547e82860a5fce58629a35f3dbd9", "lines": ["E                   AssertionError: assert not True", "E                    +  where True = isinstance(HelperRefusalError('IMAGE refused the launch'), <class 'trader_safebox.attestd.helper_client.HelperRefusalError'>)", "E                    +    where HelperRefusalError('IMAGE refused the launch') = <ExceptionInfo HelperRefusalError('IMAGE refused the launch') tblen=3>.value", "E                    +    and   <class 'trader_safebox.attestd.helper_client.HelperRefusalError'> = owner.HelperRefusalError"]}, {"id": "attestd/test_helper_terminal_eof.py::test_typed_refusal_requires_same_closed_stream_before_no_child_classification[rights]", "kind": "failed", "fingerprint": "80ca46692a1d0cf5750c6f84d66fe4b6dfc4547e82860a5fce58629a35f3dbd9", "lines": ["E                   AssertionError: assert not True", "E                    +  where True = isinstance(HelperRefusalError('IMAGE refused the launch'), <class 'trader_safebox.attestd.helper_client.HelperRefusalError'>)", "E                    +    where HelperRefusalError('IMAGE refused the launch') = <ExceptionInfo HelperRefusalError('IMAGE refused the launch') tblen=3>.value", "E                    +    and   <class 'trader_safebox.attestd.helper_client.HelperRefusalError'> = owner.HelperRefusalError"]}, {"id": "attestd/test_helper_terminal_eof.py::test_real_execution_and_signin_ports_cannot_finish_on_receipt_only[execution]", "kind": "failed", "fingerprint": "14d7cb135dce3f0df81bf34115105efd1e7a64cbe763eec6a1a820d789fcb859", "lines": ["E           assert not True", "E            +  where True = <trader_safebox.attestd.helper_client.HelperSession object at 0x?>._complete", "E            +    where <trader_safebox.attestd.helper_client.HelperSession object at 0x?> = <tests.safebox.attestd.test_execution.Pipes object at 0x?>.session"]}, {"id": "attestd/test_helper_terminal_eof.py::test_real_execution_and_signin_ports_cannot_finish_on_receipt_only[signin]", "kind": "failed", "fingerprint": "285fde48e419b2459d450f0ecd398bbb3d0ba45539a1c147292c37f8a13d23c6", "lines": ["E               assert not True", "E                +  where True = _complete(<trader_safebox.attestd.helper_client.HelperSession object at 0x?>)"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: attestd/test_helper_terminal_eof.py::test_terminal_frame_alone_remains_pending_until_real_peer_eof
+  - failed: attestd/test_helper_terminal_eof.py::test_trailing_data_or_rights_closes_received_fds_and_holds[bytes]
+  - failed: attestd/test_helper_terminal_eof.py::test_trailing_data_or_rights_closes_received_fds_and_holds[rights]
+  - failed: attestd/test_helper_terminal_eof.py::test_trailing_data_or_rights_closes_received_fds_and_holds[truncated-rights]
+  - failed: attestd/test_helper_terminal_eof.py::test_terminal_eof_timeout_or_waiter_cancel_preserves_held_debt[timeout]
+  - failed: attestd/test_helper_terminal_eof.py::test_terminal_eof_timeout_or_waiter_cancel_preserves_held_debt[caller-cancel]
+  - failed: attestd/test_helper_terminal_eof.py::test_cancel_sends_one_control_and_waits_for_terminal_plus_eof
+  - failed: attestd/test_helper_terminal_eof.py::test_typed_refusal_requires_same_closed_stream_before_no_child_classification[open]
+  - failed: attestd/test_helper_terminal_eof.py::test_typed_refusal_requires_same_closed_stream_before_no_child_classification[trailing]
+  - failed: attestd/test_helper_terminal_eof.py::test_typed_refusal_requires_same_closed_stream_before_no_child_classification[rights]
+  - failed: attestd/test_helper_terminal_eof.py::test_real_execution_and_signin_ports_cannot_finish_on_receipt_only[execution]
+  - failed: attestd/test_helper_terminal_eof.py::test_real_execution_and_signin_ports_cannot_finish_on_receipt_only[signin]
+RED P6-HELPER-TERMINAL-EOF-FIRST16: pytest-B: 13 finding(s)

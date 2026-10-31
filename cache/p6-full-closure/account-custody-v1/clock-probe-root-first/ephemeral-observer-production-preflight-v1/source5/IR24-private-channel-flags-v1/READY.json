@@ -1,0 +1,64 @@
+{
+  "state": "READY_SOURCE_STATIC_ONLY_IR24_PRIVATE_FIXTURE_FLAGS",
+  "source": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\tests\\unit\\deploy\\test_brain_clock_daemon_relay.py",
+  "source_sha256": "be870f112c587e9b64cb1afe00c95add2b685e1534b9ab177acfc4cd9006408a",
+  "before_sha256": "e58587f04642c587658b7df518b1476846d7a3559a463f62fd185a117b6e681e",
+  "claim_sha256": "f5f37e7c35f6c8f7342e002d853ee013419576cdae654bb2e1e4eabe230178fb",
+  "actual_cause_result_sha256": "26e7cd65b6da5e4841bd8c8b521bdca84fdaa27afc8ddf6519e2803c3687ce73",
+  "source_scope": "ONLY _receive and _AuditedOperation._eof mask expected MSG_CMSG_CLOEXEC with ~int(...); raw/ancillary/rights/unknown/trunc/length/reasons/defaults/imports/timers/control/custody unchanged. No production file changed.",
+  "AST_proof_sha256": "8448fa3241535c168cca6ffdc4d08c1540ed13e7890e9fcfdde7c04355aa3a53",
+  "both_nativecontrol_ASTs": {
+    "_native_clock_daemon_relay_control": "7b5f390a3cfa38b6f3a6c7bed15a11a1d136f6c10d09590d0101864da7417fa8",
+    "_native_worker_birth_gap_control": "592891c8f268e7b8694055343f81bb02aa95562be2601308a01a9f0fc6cf3e1f"
+  },
+  "statics": [
+    {
+      "check": "full scoped Ruff --no-cache",
+      "exit": 0,
+      "log": "ruff-int.txt"
+    },
+    {
+      "check": "fullfile Ruff format --check, bytes written via stdin format LF",
+      "exit": 0,
+      "log": "format-int.txt"
+    },
+    {
+      "check": "strict mypy --follow-imports=silent",
+      "exit": 0,
+      "log": "mypy-int.txt"
+    },
+    {
+      "check": "wholemodule AST only twoflag restore; all9prod pins; UTF8/LF/compile/selectors",
+      "exit": 0
+    }
+  ],
+  "draft_historical": "after.py/repair-step.json/ruff.txt/format.txt/mypy.txt retain enum-complement draft1057, superseded beforeREADY by Root int-complement precision instruction; no native run.",
+  "acceptance": {
+    "native_executed": false,
+    "failed_coldpositive_retested": false,
+    "remote_EOF_observed": false,
+    "peer_UID1120_qualified": false,
+    "production_IR": false,
+    "phase_ready": false,
+    "P0_target_release": false
+  },
+  "artifacts": {
+    "actual-cause.json": "f0ca8ff4e926cff53ce7ea86432bc3e847406f4fb43549af8f978e78aecefb8f",
+    "after-int.py": "be870f112c587e9b64cb1afe00c95add2b685e1534b9ab177acfc4cd9006408a",
+    "after.py": "1057f892bec253b24b1a67d426703e7bd4c2a0c900e03895e2c2ad8edcddef69",
+    "AST-scope-proof.json": "8448fa3241535c168cca6ffdc4d08c1540ed13e7890e9fcfdde7c04355aa3a53",
+    "before.py": "e58587f04642c587658b7df518b1476846d7a3559a463f62fd185a117b6e681e",
+    "CLAIM.json": "f5f37e7c35f6c8f7342e002d853ee013419576cdae654bb2e1e4eabe230178fb",
+    "draft-disposition.json": "45e666e2ac744415324bb5749ce40debcb0a5688d581a78ca1b5dd505979baa5",
+    "format-int.txt": "fd2299c9f1c6dc869070883e281051bfe93aacf66c1a3b0069f45b4aa410ca50",
+    "format.txt": "fd2299c9f1c6dc869070883e281051bfe93aacf66c1a3b0069f45b4aa410ca50",
+    "mypy-int.txt": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff",
+    "mypy.txt": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff",
+    "repair-step.json": "31fa1d5130d0a3a7ba73bcdc487154e9bbb1ab647e64048da09a61a31d5452b6",
+    "ruff-int.txt": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "ruff.txt": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "source-before.json": "12aa4f6e097620ce6697c9a0313a78333f11ae42c8c240ad1c483b8544e42d21",
+    "source.patch": "20b439cea640f34ae353c5a88dfe614d9238b578acec76ed62e0946a182a5ca4"
+  },
+  "next": "ROOT adopts exact be870 source, commits/freeze and separately claims fresh original V5 p/n rebind; actual failed coldpositive first. No wrapper edits by author yet; originals retained."
+}

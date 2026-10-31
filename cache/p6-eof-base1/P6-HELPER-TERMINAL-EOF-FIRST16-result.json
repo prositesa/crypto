@@ -1,0 +1,203 @@
+{
+  "head": "e90dccb3b41bcd356916e45886a4943ddacdba60",
+  "archive_sha256": "6b781208dde840e2533f42ac80632ababe17a6e2e5f8a62853fbfdd6a2041637",
+  "file_count": 2030,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "RED_OR_UNQUALIFIED",
+  "label": "P6-HELPER-TERMINAL-EOF-FIRST16",
+  "leg": "B",
+  "selectors": [
+    "tests/safebox/attestd/test_helper_terminal_eof.py"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-eof-base1\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-HELPER-TERMINAL-EOF-FIRST16",
+    "--",
+    "tests/safebox/attestd/test_helper_terminal_eof.py"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 1,
+  "seconds": 38.099031100049615,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-HELPER-TERMINAL-EOF-FIRST16",
+    "head": "unknown",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-B failed with exit 1",
+      "failed: attestd/test_helper_terminal_eof.py::test_terminal_frame_alone_remains_pending_until_real_peer_eof",
+      "failed: attestd/test_helper_terminal_eof.py::test_trailing_data_or_rights_closes_received_fds_and_holds[bytes]",
+      "failed: attestd/test_helper_terminal_eof.py::test_trailing_data_or_rights_closes_received_fds_and_holds[rights]",
+      "failed: attestd/test_helper_terminal_eof.py::test_trailing_data_or_rights_closes_received_fds_and_holds[truncated-rights]",
+      "failed: attestd/test_helper_terminal_eof.py::test_terminal_eof_timeout_or_waiter_cancel_preserves_held_debt[timeout]",
+      "failed: attestd/test_helper_terminal_eof.py::test_terminal_eof_timeout_or_waiter_cancel_preserves_held_debt[caller-cancel]",
+      "failed: attestd/test_helper_terminal_eof.py::test_cancel_sends_one_control_and_waits_for_terminal_plus_eof",
+      "failed: attestd/test_helper_terminal_eof.py::test_typed_refusal_requires_same_closed_stream_before_no_child_classification[open]",
+      "failed: attestd/test_helper_terminal_eof.py::test_typed_refusal_requires_same_closed_stream_before_no_child_classification[trailing]",
+      "failed: attestd/test_helper_terminal_eof.py::test_typed_refusal_requires_same_closed_stream_before_no_child_classification[rights]",
+      "failed: attestd/test_helper_terminal_eof.py::test_real_execution_and_signin_ports_cannot_finish_on_receipt_only[execution]",
+      "failed: attestd/test_helper_terminal_eof.py::test_real_execution_and_signin_ports_cannot_finish_on_receipt_only[signin]"
+    ],
+    "started_utc": "2026-10-31T10:31:31.772283+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 64324,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 22.0,
+        "tail": "{\"files\": 2030, \"directories\": 176, \"skipped\": 0}",
+        "files": 2030,
+        "directories": 176,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.5,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 2.5,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 12,
+            "passed": 4
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "attestd/test_helper_terminal_eof.py::test_terminal_frame_alone_remains_pending_until_real_peer_eof",
+              "kind": "failed",
+              "fingerprint": "285fde48e419b2459d450f0ecd398bbb3d0ba45539a1c147292c37f8a13d23c6",
+              "lines": [
+                "E               assert not True",
+                "E                +  where True = _complete(<trader_safebox.attestd.helper_client.HelperSession object at 0x?>)"
+              ]
+            },
+            {
+              "id": "attestd/test_helper_terminal_eof.py::test_trailing_data_or_rights_closes_received_fds_and_holds[bytes]",
+              "kind": "failed",
+              "fingerprint": "21e0c49b3a8eaff104d05b01bf520c9ba94ee6cf381b7289a936169827941086",
+              "lines": [
+                "E               Failed: DID NOT RAISE HelperError"
+              ]
+            },
+            {
+              "id": "attestd/test_helper_terminal_eof.py::test_trailing_data_or_rights_closes_received_fds_and_holds[rights]",
+              "kind": "failed",
+              "fingerprint": "21e0c49b3a8eaff104d05b01bf520c9ba94ee6cf381b7289a936169827941086",
+              "lines": [
+                "E               Failed: DID NOT RAISE HelperError"
+              ]
+            },
+            {
+              "id": "attestd/test_helper_terminal_eof.py::test_trailing_data_or_rights_closes_received_fds_and_holds[truncated-rights]",
+              "kind": "failed",
+              "fingerprint": "21e0c49b3a8eaff104d05b01bf520c9ba94ee6cf381b7289a936169827941086",
+              "lines": [
+                "E               Failed: DID NOT RAISE HelperError"
+              ]
+            },
+            {
+              "id": "attestd/test_helper_terminal_eof.py::test_terminal_eof_timeout_or_waiter_cancel_preserves_held_debt[timeout]",
+              "kind": "failed",
+              "fingerprint": "dc8b20c2c18db5c4e2266eaf6e91fc4f57219c35a151e83c1c92a6fa350650c9",
+              "lines": [
+                "E                   Failed: DID NOT RAISE HelperError"
+              ]
+            },
+            {
+              "id": "attestd/test_helper_terminal_eof.py::test_terminal_eof_timeout_or_waiter_cancel_preserves_held_debt[caller-cancel]",
+              "kind": "failed",
+              "fingerprint": "9e359378f022739796e06637a135b1c5c1a15801e375433fdcf5f77ce86d1e7c",
+              "lines": [
+                "E                   assert not True",
+                "E                    +  where True = _complete(<trader_safebox.attestd.helper_client.HelperSession object at 0x?>)"
+              ]
+            },
+            {
+              "id": "attestd/test_helper_terminal_eof.py::test_cancel_sends_one_control_and_waits_for_terminal_plus_eof",
+              "kind": "failed",
+              "fingerprint": "285fde48e419b2459d450f0ecd398bbb3d0ba45539a1c147292c37f8a13d23c6",
+              "lines": [
+                "E               assert not True",
+                "E                +  where True = _complete(<trader_safebox.attestd.helper_client.HelperSession object at 0x?>)"
+              ]
+            },
+            {
+              "id": "attestd/test_helper_terminal_eof.py::test_typed_refusal_requires_same_closed_stream_before_no_child_classification[open]",
+              "kind": "failed",
+              "fingerprint": "80ca46692a1d0cf5750c6f84d66fe4b6dfc4547e82860a5fce58629a35f3dbd9",
+              "lines": [
+                "E                   AssertionError: assert not True",
+                "E                    +  where True = isinstance(HelperRefusalError('IMAGE refused the launch'), <class 'trader_safebox.attestd.helper_client.HelperRefusalError'>)",
+                "E                    +    where HelperRefusalError('IMAGE refused the launch') = <ExceptionInfo HelperRefusalError('IMAGE refused the launch') tblen=3>.value",
+                "E                    +    and   <class 'trader_safebox.attestd.helper_client.HelperRefusalError'> = owner.HelperRefusalError"
+              ]
+            },
+            {
+              "id": "attestd/test_helper_terminal_eof.py::test_typed_refusal_requires_same_closed_stream_before_no_child_classification[trailing]",
+              "kind": "failed",
+              "fingerprint": "80ca46692a1d0cf5750c6f84d66fe4b6dfc4547e82860a5fce58629a35f3dbd9",
+              "lines": [
+                "E                   AssertionError: assert not True",
+                "E                    +  where True = isinstance(HelperRefusalError('IMAGE refused the launch'), <class 'trader_safebox.attestd.helper_client.HelperRefusalError'>)",
+                "E                    +    where HelperRefusalError('IMAGE refused the launch') = <ExceptionInfo HelperRefusalError('IMAGE refused the launch') tblen=3>.value",
+                "E                    +    and   <class 'trader_safebox.attestd.helper_client.HelperRefusalError'> = owner.HelperRefusalError"
+              ]
+            },
+            {
+              "id": "attestd/test_helper_terminal_eof.py::test_typed_refusal_requires_same_closed_stream_before_no_child_classification[rights]",
+              "kind": "failed",
+              "fingerprint": "80ca46692a1d0cf5750c6f84d66fe4b6dfc4547e82860a5fce58629a35f3dbd9",
+              "lines": [
+                "E                   AssertionError: assert not True",
+                "E                    +  where True = isinstance(HelperRefusalError('IMAGE refused the launch'), <class 'trader_safebox.attestd.helper_client.HelperRefusalError'>)",
+                "E                    +    where HelperRefusalError('IMAGE refused the launch') = <ExceptionInfo HelperRefusalError('IMAGE refused the launch') tblen=3>.value",
+                "E                    +    and   <class 'trader_safebox.attestd.helper_client.HelperRefusalError'> = owner.HelperRefusalError"
+              ]
+            },
+            {
+              "id": "attestd/test_helper_terminal_eof.py::test_real_execution_and_signin_ports_cannot_finish_on_receipt_only[execution]",
+              "kind": "failed",
+              "fingerprint": "14d7cb135dce3f0df81bf34115105efd1e7a64cbe763eec6a1a820d789fcb859",
+              "lines": [
+                "E           assert not True",
+                "E            +  where True = <trader_safebox.attestd.helper_client.HelperSession object at 0x?>._complete",
+                "E            +    where <trader_safebox.attestd.helper_client.HelperSession object at 0x?> = <tests.safebox.attestd.test_execution.Pipes object at 0x?>.session"
+              ]
+            },
+            {
+              "id": "attestd/test_helper_terminal_eof.py::test_real_execution_and_signin_ports_cannot_finish_on_receipt_only[signin]",
+              "kind": "failed",
+              "fingerprint": "285fde48e419b2459d450f0ecd398bbb3d0ba45539a1c147292c37f8a13d23c6",
+              "lines": [
+                "E               assert not True",
+                "E                +  where True = _complete(<trader_safebox.attestd.helper_client.HelperSession object at 0x?>)"
+              ]
+            }
+          ],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": false,
+  "log_sha256": "dd683a51beb79645436c3cd5df1a78ae2e9d3fa3f5c34154ed750328b5d12aaf"
+}

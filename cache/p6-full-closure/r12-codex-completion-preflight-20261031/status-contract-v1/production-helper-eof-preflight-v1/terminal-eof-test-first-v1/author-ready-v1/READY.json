@@ -1,0 +1,35 @@
+{
+  "SIZE": "OPEN actual scope; no assertion cuts/waiver. Integrated batch review later, no source repair before ROOT baseline+claim.",
+  "artifacts": {
+    "causal-control-proof.json": "d97086dd228c995514aa22169e9e43e4cdb237fb452519a1fb5cea834a679b42",
+    "format-final.log": "fd2299c9f1c6dc869070883e281051bfe93aacf66c1a3b0069f45b4aa410ca50",
+    "frozen-input-pins.json": "883c16c7c6184f1d860faaa8485f0187b2fb57be40b0884c9af9ffd6f826e69e",
+    "mypy-final.log": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff",
+    "ruff-final.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "selectors.json": "9b320cbe1189d3a2d81241e0d58e6967e346bd34f7983306fda328408f4c2786",
+    "source-proof.json": "0cc9782eee6e2e3161bfa1bdd1657f4c925b1820a29b5b048bffffb44144cce0",
+    "source.py": "67145a795e9a11b47d2a2237b6a37704a3c1a77b62cce004196f37e5afb35fc1"
+  },
+  "branch": "codex/p6-status-intent",
+  "claim_sha256": "7e1e070b537c7ef681431ac66912d889d919cec07f3fddaa9a7eb00f3946d240",
+  "literal_cases": 16,
+  "literal_functions": 7,
+  "new_source": {
+    "tests/safebox/attestd/test_helper_terminal_eof.py": "67145a795e9a11b47d2a2237b6a37704a3c1a77b62cce004196f37e5afb35fc1"
+  },
+  "remaining": "ROOT frozen causal16 baseline, then separate production/oldfixture claims only after actual evidence. No operational STATUS/phase/release/deploy closure.",
+  "retained_static_stops": [
+    "ruff-first.log import/setblocking style",
+    "mypy-first.log mutable-state narrowing unreachable; repaired using fresh actual owner-state read, no assertion removed"
+  ],
+  "source_helper_pin": "16bd6784d414e2e73e4bbced45cb9282a2581671c3632fa0c4320dc557508d43",
+  "state": "TEST_FIRST_AUTHOR_STATIC_READY_CAUSAL_NATIVE_BASELINE_UNRUN",
+  "static": {
+    "AST_compile_and_selectors": "PASS",
+    "Ruff_no_cache": "PASS",
+    "format_no_cache": "PASS",
+    "locked_strict_mypy_unique_claimed_cache": "PASS",
+    "native": "UNRUN by author"
+  },
+  "workspace": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-status-intent\\CRYPTO"
+}

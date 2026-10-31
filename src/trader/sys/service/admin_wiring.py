@@ -23,7 +23,7 @@ ADMIN_COMPONENT: Final = "admin.api"
 
 class StoreControlAudit:
     def __init__(self, owner: WriterThread, *, timeout_ms: int) -> None:
-        if type(owner) is not WriterThread:
+        if type(owner) is not WriterThread or owner.settings.path.name != "core.db":
             raise ValueError("StoreControlAudit needs the core.db WriterThread")
         if type(timeout_ms) is not int or timeout_ms <= 0:
             raise ValueError("StoreControlAudit needs a positive writer wait")

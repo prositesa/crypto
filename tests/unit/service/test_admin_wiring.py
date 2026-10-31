@@ -9,6 +9,7 @@ from tests.unit.store.support import STEP_1B_NS
 from trader.admin.api.api import actor_of
 from trader.admin.audit.audit import Audit
 from trader.store import core_database_settings
+from trader.store.migrate import paper_database_settings
 from trader.store.writer_thread import WriterThread
 from trader.sys.control.authority import AuthorityState, ControlAction, VoidReason
 from trader.sys.service.admin_wiring import StoreControlAudit
@@ -83,3 +84,18 @@ def test_bad_owner_or_wait_is_refused(owner: WriterThread) -> None:
         StoreControlAudit(object(), timeout_ms=1)  # type: ignore[arg-type]
     with pytest.raises(ValueError, match="writer wait"):
         StoreControlAudit(owner, timeout_ms=0)
+
+
+def test_control_audit_refuses_the_paper_database(tmp_path: Path) -> None:
+    data = tmp_path / "data"
+    data.mkdir()
+    paper = WriterThread(
+        paper_database_settings(data, busy_timeout_ms=500), ManualClock(STEP_1B_NS)
+    )
+    try:
+        before = paper.call(lambda writer: Audit(writer, paper.clock).head())
+        with pytest.raises(ValueError, match=r"core\.db"):
+            StoreControlAudit(paper, timeout_ms=2_000)
+        assert paper.call(lambda writer: Audit(writer, paper.clock).head()) == before
+    finally:
+        paper.close()

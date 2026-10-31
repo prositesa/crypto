@@ -47,6 +47,7 @@ from trader_domain.risk_ceilings import (
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_evaluate import EvaluationPolicy, evaluate
 from trader_domain.risk_inputs import (
+    AccountState,
     CanaryOtherVenues,
     CanarySource,
     GuardSource,
@@ -149,6 +150,7 @@ def _virtual_multi_account(inputs: RiskInputs, policy: EvaluationPolicy) -> Pape
     assert slip == D(".002")
     venues = []
     for account in inputs.accounts:
+        assert type(account) is AccountState
         equity = sum((pool.margin_balance for pool in account.pools), D(0))
         positions = []
         for position in account.positions:
@@ -205,10 +207,16 @@ def _virtual_multi_account(inputs: RiskInputs, policy: EvaluationPolicy) -> Pape
     )
 
 
+def _legacy_account(account: object) -> AccountState:
+    """Narrow the original fixture without copying or changing its values."""
+    assert type(account) is AccountState
+    return account
+
+
 def _multi_account_case() -> FamilyCase:
     """Two own virtual venues and actual prior approvals for a venue-scoped decision."""
     original = _approved_case()
-    own = original[1].accounts[0]
+    own = _legacy_account(original[1].accounts[0])
     specs = original[1].instruments
     # Retain the captured Bybit row, including its original raw "Trading"
     # status. This fixture counts an existing position there, not a new entry;

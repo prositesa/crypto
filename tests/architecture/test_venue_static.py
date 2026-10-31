@@ -125,9 +125,9 @@ GUARDED_BRANCHES: Final = frozenset(
         ("src/trader_domain/funding_history.py", "_instrument"),
         (_OUTCOMES, "_write_rejection"),
         (_EXEC_MACHINE, "_algo_binance_queries"),
-        ("src/trader/adapters/binance/trade_face.py", "_number"),
-        ("src/trader/adapters/binance/trade_face.py", "_amend_params"),
-        ("src/trader/adapters/binance/trade_face.py", "_gate_shape"),
+        ("src/trader_domain/binance_write.py", "_number"),
+        ("src/trader_domain/binance_write.py", "_amend_params"),
+        ("src/trader_domain/binance_write.py", "_gate_shape"),
     }
 )
 # VEN-2: the vocabulary modules, where a total table may be built by iterating the enum.
@@ -153,6 +153,11 @@ BINANCE_SCOPED_MAPPINGS: Final = frozenset(
         (_OUTCOMES, "_WRITE_CLOCK"),
         (_OUTCOMES, "_WRITE_CONFLICT"),
         (_OUTCOMES, "_WRITE_REJECTION_RULES"),
+        ("src/trader_safebox/gate/listenkey.py", "LISTEN_ROWS"),  # SI5: sbox's own user stream
+        # P5 PLAN E15 / section 8: the PaperVenue latency samples the hub's REST round trips per
+        # Binance host (fapi and dapi separately); MV PLAN MV0 "Binance-scoped through
+        # BINANCE_SEGMENTS".
+        ("src/trader/adapters/paper/settings.py", "_RTT_HOSTS"),
     }
 )
 # VEN-4 (the Kraken words, settlement.py and xv.py: Kraken task KR0).
@@ -1232,9 +1237,9 @@ def test_e1_write_registration_preserves_all_fifteen_original_guarded_sites() ->
     assert GUARDED_BRANCHES - {
         (_OUTCOMES, "_write_rejection"),
         (_EXEC_MACHINE, "_algo_binance_queries"),
-        ("src/trader/adapters/binance/trade_face.py", "_number"),
-        ("src/trader/adapters/binance/trade_face.py", "_amend_params"),
-        ("src/trader/adapters/binance/trade_face.py", "_gate_shape"),
+        ("src/trader_domain/binance_write.py", "_number"),
+        ("src/trader_domain/binance_write.py", "_amend_params"),
+        ("src/trader_domain/binance_write.py", "_gate_shape"),
     } == {
         (_MARKET_ENDPOINTS, "_host_of"),
         (_MARKET_ENDPOINTS, "exchange_info_endpoint"),
@@ -1498,9 +1503,9 @@ def test_e2_query_registration_preserves_all_sixteen_prior_guarded_sites() -> No
             GUARDED_BRANCHES
             - {
                 (_EXEC_MACHINE, "_algo_binance_queries"),
-                ("src/trader/adapters/binance/trade_face.py", "_number"),
-                ("src/trader/adapters/binance/trade_face.py", "_amend_params"),
-                ("src/trader/adapters/binance/trade_face.py", "_gate_shape"),
+                ("src/trader_domain/binance_write.py", "_number"),
+                ("src/trader_domain/binance_write.py", "_amend_params"),
+                ("src/trader_domain/binance_write.py", "_gate_shape"),
             }
         )
         == 16
@@ -1544,7 +1549,7 @@ def test_e8_exact_binance_branch_registrations_require_the_early_native_guard(
         "    require_binance_segment(segment)\n"
         "    return 1 if segment is ContractVenue.COIN_M else 0\n"
     )
-    label = "src/trader/adapters/binance/trade_face.py"
+    label = "src/trader_domain/binance_write.py"
     assert scan_branches(ast.parse(source), label) == []
     if mutation == "missing":
         changed = source.replace("    require_binance_segment(segment)\n", "")

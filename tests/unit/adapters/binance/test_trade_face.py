@@ -82,6 +82,8 @@ from trader_domain.venues import InstrumentKey, VenueId
 
 PIN = "a" * 64
 RID = "SYNTHETIC_E8_DISPATCH"
+SEND_BY = 600_000_000
+"""The synthetic stored send cutoff; the callers' reply deadline is 1 s."""
 
 
 def declared(effect: GateEffect = GateEffect.RISK_INCREASING) -> GateEnvelope:
@@ -175,12 +177,16 @@ class RateData:
 class GateData:
     def __init__(self) -> None:
         self.calls: list[WriteRequest] = []
+        self.deadlines: list[tuple[int, int]] = []
         self.error: Exception | None = None
         self.foreign = False
 
-    async def write(self, proposed: WriteRequest, *, deadline_ns: int) -> GateOutcome:
-        assert deadline_ns > 0
+    async def write(
+        self, proposed: WriteRequest, *, send_by_ns: int, deadline_ns: int
+    ) -> GateOutcome:
+        assert 0 < send_by_ns <= deadline_ns
         self.calls.append(proposed)
+        self.deadlines.append((send_by_ns, deadline_ns))
         if self.error is not None:
             raise self.error
         return GateOutcome(
@@ -241,6 +247,7 @@ def rig(
         cid,
         env,
         hashlib.sha256(encode(wire)).hexdigest(),
+        SEND_BY,
     )
     registry = RegistryData(RegistryBinding(row, PIN))
     contexts = ContextData(context)
@@ -408,8 +415,10 @@ def test_algo_working_type_and_price_protect_are_pinned_before_rpc(fault: str) -
 class SentGate(GateData):
     """The gate answers SENT 200 with a body that carries fill-looking fields."""
 
-    async def write(self, proposed: WriteRequest, *, deadline_ns: int) -> GateOutcome:
-        assert deadline_ns > 0
+    async def write(
+        self, proposed: WriteRequest, *, send_by_ns: int, deadline_ns: int
+    ) -> GateOutcome:
+        assert 0 < send_by_ns <= deadline_ns
         self.calls.append(proposed)
         return GateOutcome(
             request_id=proposed.request_id,
@@ -1081,3 +1090,87 @@ def test_deadline_lost_after_admission_releases_it_before_any_rpc() -> None:
     assert data.gate.calls == []
     assert rates.released == [("permit", 1)]
     assert rates.settled == []
+
+
+def test_gate_gets_the_stored_cutoff_for_the_frame_and_the_caller_deadline_for_the_reply() -> None:
+    """P5 6/T3 (AMENDMENT 5): the gate may sign up to its timeout after the frame write, so the
+    frame must leave before the stored send cutoff; only the reply wait may run to the deadline."""
+    proposed = order(envelope=declared())
+    data = rig(proposed, expected_order())
+    asyncio.run(data.face.submit_order(data.token, proposed, deadline_ns=1000000000))
+    assert data.gate.deadlines == [(SEND_BY, 1000000000)]
+    # A caller deadline before the stored cutoff ends the frame write too.
+    early = rig(proposed, expected_order())
+    asyncio.run(early.face.submit_order(early.token, proposed, deadline_ns=SEND_BY - 1))
+    assert early.gate.deadlines == [(SEND_BY - 1, SEND_BY - 1)]
+
+
+@pytest.mark.parametrize("stage", ["registry", "context", "rates"])
+@pytest.mark.parametrize("late", [False, True])
+def test_preflight_that_reaches_the_stored_cutoff_never_hands_the_frame_to_the_gate(
+    stage: str, *, late: bool
+) -> None:
+    """A slow preflight step that reaches the cutoff refuses before RPC (zero bytes), although the
+    caller's reply deadline is still 400 ms away; one step earlier the frame is sent."""
+    proposed = order(envelope=declared())
+    data = rig(proposed, expected_order())
+    clock = ManualClock(0)
+    reached = SEND_BY if late else SEND_BY - 1
+
+    class SlowRegistry(RegistryData):
+        async def row(self, endpoint_id: str, *, deadline_ns: int) -> RegistryBinding | None:
+            binding = await super().row(endpoint_id, deadline_ns=deadline_ns)
+            if stage == "registry":
+                clock.advance_ns(reached)
+            return binding
+
+    class SlowContexts(ContextData):
+        async def context(self, key: DispatchKey, *, deadline_ns: int) -> DispatchContext | None:
+            value = await super().context(key, deadline_ns=deadline_ns)
+            if stage == "context":
+                clock.advance_ns(reached)
+            return value
+
+    class SlowRates(RateData):
+        async def acquire(
+            self, row: WriteRow, *, effect: GateEffect | None, deadline_ns: int
+        ) -> object | None:
+            assert deadline_ns == SEND_BY
+            permit = await super().acquire(row, effect=effect, deadline_ns=deadline_ns)
+            if stage == "rates":
+                clock.advance_ns(reached)
+            return permit
+
+    registry = SlowRegistry(data.registry.binding)
+    rates = SlowRates()
+    face = BinanceTradeFace(
+        proposed.scope,
+        clock,
+        rows=WRITE_TABLE,
+        gate=data.gate,
+        registry=RegistryInput(registry, PIN),
+        contexts=SlowContexts(data.contexts.value),
+        rates=rates,
+    )
+    result = asyncio.run(face.submit_order(data.token, proposed, deadline_ns=1000000000))
+    if late:
+        assert result.outcome.outcome_class is OutcomeClass.NOT_SENT
+        assert result.outcome.rule == "write:local_refused"
+        assert data.gate.calls == []
+        assert rates.released == ([("permit", 1)] if stage == "rates" else [])
+        assert rates.calls == (1 if stage == "rates" else 0)
+    else:
+        assert data.gate.deadlines == [(SEND_BY, 1000000000)]
+        assert rates.released == []
+
+
+@pytest.mark.parametrize("send_by", [True, 0, -1, "600000000", None])
+def test_context_without_a_native_send_cutoff_never_reaches_the_gate(send_by: object) -> None:
+    proposed = order(envelope=declared())
+    data = rig(proposed, expected_order())
+    assert data.contexts.value is not None
+    data.contexts.value = replace(data.contexts.value, send_by_ns=cast("int", send_by))
+    result = asyncio.run(data.face.submit_order(data.token, proposed, deadline_ns=1000000000))
+    assert result.outcome.outcome_class is OutcomeClass.NOT_SENT
+    assert data.gate.calls == []
+    assert data.rates.calls == 0

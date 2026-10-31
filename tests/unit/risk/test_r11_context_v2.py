@@ -75,10 +75,12 @@ def _case(kind: str = "entry") -> FamilyCase:
 
 
 def _capture(case: FamilyCase, expected: GateAnswer | None = None) -> DecisionContextV2:
+    legacy_guard = case[5].guard
+    assert legacy_guard is None or isinstance(legacy_guard, GuardFacts)
     return DecisionContextV2.capture(
         *case,
         original_ceiling=case[5].ceiling,
-        original_guard=case[5].guard,
+        original_guard=legacy_guard,
         expected_answer=evaluate(*case) if expected is None else expected,
         release_sha256=_RELEASE,
         record_prev_hash=GENESIS_HASH,
@@ -125,6 +127,23 @@ def test_all_twenty_v1_definition_asts_remain_exactly_the_pre_v2_baseline() -> N
             name = node.targets[0].id
         else:
             continue
+        if name == "_Payload":
+            assert isinstance(node, ast.ClassDef)
+            legacy_guards = [
+                item
+                for item in node.body
+                if isinstance(item, ast.FunctionDef) and item.name == "_legacy_inputs_only"
+            ]
+            expected = ast.parse(
+                '@model_validator(mode="after")\n'
+                "def _legacy_inputs_only(self) -> Self:\n"
+                "    if self.inputs.native_paper is not None:\n"
+                '        raise ValueError("native PAPER inputs require decision context v3")\n'
+                "    return self"
+            ).body[0]
+            assert len(legacy_guards) == 1
+            assert ast.dump(legacy_guards[0]) == ast.dump(expected)
+            node.body.remove(legacy_guards[0])
         if name == "DecisionContext":
             assert isinstance(node, ast.ClassDef)
             capture = next(
@@ -213,6 +232,7 @@ def test_actual_refusals_keep_original_supplier_claims_and_independent_nullable_
     ceiling, guard = case[5].ceiling, case[5].guard
     assert ceiling is not None
     assert guard is not None
+    assert isinstance(guard, GuardFacts)
     original_ceiling: CeilingView | None = ceiling
     original_guard: GuardFacts | None = guard
     policy = case[5]
@@ -293,6 +313,7 @@ def test_executable_publication_requires_the_exact_original_suppliers(source: st
     ceiling, guard = case[5].ceiling, case[5].guard
     assert ceiling is not None
     assert guard is not None
+    assert isinstance(guard, GuardFacts)
     if source == "missing-ceiling":
         ceiling = None
     elif source == "missing-guard":
@@ -723,10 +744,12 @@ def test_actual_mixed_usd_pool_context_replays_the_complete_independently_verifi
     expected = evaluate(*case, aggregate=aggregate)
     assert expected.approval is not None
     assert verify_approval(*case, expected, aggregate=aggregate)
+    legacy_guard = case[5].guard
+    assert legacy_guard is None or isinstance(legacy_guard, GuardFacts)
     context = DecisionContextV2.capture(
         *case,
         original_ceiling=case[5].ceiling,
-        original_guard=case[5].guard,
+        original_guard=legacy_guard,
         expected_answer=expected,
         release_sha256=_RELEASE,
         record_prev_hash=GENESIS_HASH,

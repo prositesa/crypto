@@ -1,8 +1,9 @@
 """Fixed portal text for native and documented reason codes, with no runtime I/O.
 
-``RiskCode`` and ``MissReason`` are native emitters. ``ReasonCode`` is the closed LE0
-vocabulary documented in .cache/learning-design/PLAN.md:856-861, represented here only
-for the FN0 display contract; this is not an implementation of learn_vocab or LE0 itself.
+``RiskCode``, ``CashMarginRefusal`` and ``MissReason`` are native emitters. ``ReasonCode``
+is the closed LE0 vocabulary documented in .cache/learning-design/PLAN.md:856-861,
+represented here only for the FN0 display contract; this is not an implementation of
+learn_vocab or LE0 itself.
 """
 
 from dataclasses import dataclass
@@ -10,6 +11,7 @@ from enum import StrEnum
 from types import MappingProxyType
 from typing import Final
 
+from trader_domain.risk_cash import CashMarginRefusal
 from trader_domain.risk_codes import RiskCode
 from trader_domain.scan_vocab import MissReason
 
@@ -387,23 +389,76 @@ _LEARN_TEXT: Final = MappingProxyType(
 )
 
 
+_CASH_TEXT: Final = MappingProxyType(
+    {
+        CashMarginRefusal.SPOT_SHORT_NEEDS_MARGIN: CodeText(
+            "البيع على المكشوف في السوق الفوري يتطلب منتج هامش.",
+            "Short selling on spot requires a margin product.",
+        ),
+        CashMarginRefusal.INVENTORY_NOT_OWNED: CodeText(
+            "الكمية المطلوب بيعها تتجاوز المخزون المملوك للبوت المتاح.",
+            "The sale exceeds the bot-owned inventory available.",
+        ),
+        CashMarginRefusal.CASH_INSUFFICIENT: CodeText(
+            "الرصيد النقدي المتاح في المجمع المخصص غير كافٍ.",
+            "The designated cash pool is insufficient.",
+        ),
+        CashMarginRefusal.LIMIT_INVENTORY: CodeText(
+            "حد المخزون المملوك للبوت مطبَّق.", "The bot inventory cap is applied."
+        ),
+        CashMarginRefusal.LIMIT_RISK_PER_TRADE: CodeText(
+            ar=_RISK_ARABIC[RiskCode.LIMIT_RISK_PER_TRADE],
+            en=RiskCode.LIMIT_RISK_PER_TRADE.message,
+        ),
+        CashMarginRefusal.MARGIN_NEEDS_STOP: CodeText(
+            "وقف الخسارة إلزامي لكل إدخال هامش.",
+            "A stop is mandatory for every margin entry.",
+        ),
+        CashMarginRefusal.BORROW_RATE_TOO_HIGH: CodeText(
+            "معدل فائدة الاقتراض يتجاوز الحد المسموح.",
+            "The borrow rate exceeds the configured ceiling.",
+        ),
+        CashMarginRefusal.LIMIT_LEVERAGE: CodeText(
+            ar=_RISK_ARABIC[RiskCode.LIMIT_LEVERAGE], en=RiskCode.LIMIT_LEVERAGE.message
+        ),
+        CashMarginRefusal.LIMIT_LIQUIDATION_BUFFER: CodeText(
+            ar=_RISK_ARABIC[RiskCode.LIMIT_LIQUIDATION_BUFFER],
+            en=RiskCode.LIMIT_LIQUIDATION_BUFFER.message,
+        ),
+        CashMarginRefusal.LIMIT_LIABILITY: CodeText(
+            "حد التزامات الهامش مطبَّق.", "The margin debt cap is applied."
+        ),
+        CashMarginRefusal.BORROW_UNAVAILABLE: CodeText(
+            "الكمية المطلوبة للاقتراض غير متاحة.",
+            "The required borrow amount is unavailable.",
+        ),
+    }
+)
+
+
 def _catalogue(
     risk_arabic: dict[RiskCode, str],
+    cash_text: dict[CashMarginRefusal, CodeText],
     miss_text: dict[MissReason, CodeText],
     learn_text: dict[ReasonCode, CodeText],
 ) -> dict[str, CodeText]:
     if (
         set(risk_arabic) != set(RiskCode)
+        or set(cash_text) != set(CashMarginRefusal)
         or set(miss_text) != set(MissReason)
         or set(learn_text) != set(ReasonCode)
     ):
         raise ValueError("code text coverage differs from required reason enums")
     rows = {code.value: CodeText(ar=risk_arabic[code], en=code.message) for code in RiskCode}
+    for code, text in cash_text.items():
+        if code.value in rows and rows[code.value] != text:
+            raise ValueError("duplicate code text differs for one reason code")
+        rows[code.value] = text
     rows.update({reason.value: text for reason, text in miss_text.items()})
     rows.update({reason.value: text for reason, text in learn_text.items()})
     return rows
 
 
 CODE_TEXT: Final = MappingProxyType(
-    _catalogue(dict(_RISK_ARABIC), dict(_MISS_TEXT), dict(_LEARN_TEXT))
+    _catalogue(dict(_RISK_ARABIC), dict(_CASH_TEXT), dict(_MISS_TEXT), dict(_LEARN_TEXT))
 )

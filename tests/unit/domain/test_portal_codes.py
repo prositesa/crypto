@@ -5,7 +5,9 @@ from typing import cast
 
 import pytest
 
+from trader_domain.market_quality import NoTradeCode
 from trader_domain.portal_codes import (
+    _CASH_TEXT,
     _LEARN_TEXT,
     _MISS_TEXT,
     _RISK_ARABIC,
@@ -14,6 +16,7 @@ from trader_domain.portal_codes import (
     ReasonCode,
     _catalogue,
 )
+from trader_domain.risk_cash import CashMarginRefusal
 from trader_domain.risk_codes import RiskCode
 from trader_domain.scan_vocab import MissReason
 
@@ -21,6 +24,8 @@ from trader_domain.scan_vocab import MissReason
 def test_current_emitters_have_exactly_one_bilingual_row() -> None:
     expected = (
         {code.value for code in RiskCode}
+        | {code.value for code in NoTradeCode}
+        | {code.value for code in CashMarginRefusal}
         | {reason.value for reason in MissReason}
         | {reason.value for reason in ReasonCode}
     )
@@ -35,20 +40,32 @@ def test_missing_native_code_is_refused_before_publication() -> None:
     risk = dict(_RISK_ARABIC)
     del risk[RiskCode.NO_STOP]
     with pytest.raises(ValueError, match="coverage differs"):
-        _catalogue(risk, dict(_MISS_TEXT), dict(_LEARN_TEXT))
+        _catalogue(risk, dict(_CASH_TEXT), dict(_MISS_TEXT), dict(_LEARN_TEXT))
+    cash = dict(_CASH_TEXT)
+    del cash[CashMarginRefusal.CASH_INSUFFICIENT]
+    with pytest.raises(ValueError, match="coverage differs"):
+        _catalogue(dict(_RISK_ARABIC), cash, dict(_MISS_TEXT), dict(_LEARN_TEXT))
     miss = dict(_MISS_TEXT)
     del miss[MissReason.NO_ROUTE]
     with pytest.raises(ValueError, match="coverage differs"):
-        _catalogue(dict(_RISK_ARABIC), miss, dict(_LEARN_TEXT))
+        _catalogue(dict(_RISK_ARABIC), dict(_CASH_TEXT), miss, dict(_LEARN_TEXT))
     learn = dict(_LEARN_TEXT)
     del learn[ReasonCode.DECAY_OFF]
     with pytest.raises(ValueError, match="coverage differs"):
-        _catalogue(dict(_RISK_ARABIC), dict(_MISS_TEXT), learn)
+        _catalogue(dict(_RISK_ARABIC), dict(_CASH_TEXT), dict(_MISS_TEXT), learn)
+    cash = dict(_CASH_TEXT)
+    cash[CashMarginRefusal.LIMIT_RISK_PER_TRADE] = CodeText(ar="نص متعارض", en="Conflicting text")
+    with pytest.raises(ValueError, match="duplicate code text differs"):
+        _catalogue(dict(_RISK_ARABIC), cash, dict(_MISS_TEXT), dict(_LEARN_TEXT))
 
 
 def test_fixed_golden_text_does_not_depend_on_code_member_names() -> None:
     assert CODE_TEXT["RISK.NO_STOP"] == CodeText(
         ar="وقف الخسارة إلزامي.", en="A stop is mandatory."
+    )
+    assert CODE_TEXT["RISK.CASH_INSUFFICIENT"] == CodeText(
+        ar="الرصيد النقدي المتاح في المجمع المخصص غير كافٍ.",
+        en="The designated cash pool is insufficient.",
     )
     assert CODE_TEXT["NO_ROUTE"] == CodeText(
         ar="لا يوجد مسار منصة مؤهل.", en="No eligible venue route exists."
@@ -64,7 +81,7 @@ def test_catalogue_and_rows_are_immutable() -> None:
     with pytest.raises(TypeError):
         mutable["RISK.NO_STOP"] = CODE_TEXT["RISK.NO_STOP"]
     with pytest.raises(FrozenInstanceError):
-        CODE_TEXT["RISK.NO_STOP"].ar = "نص آخر"  # type: ignore[assignment]
+        CODE_TEXT["RISK.NO_STOP"].ar = "نص آخر"  # type: ignore[misc]
 
 
 @pytest.mark.parametrize(

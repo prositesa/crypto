@@ -228,6 +228,23 @@ _WHOLE_CEILINGS: Final = (
 _EXACT: Final = Context(prec=400, traps=[Inexact, InvalidOperation, Overflow])
 
 
+def ceiling_bound_limit_keys() -> frozenset[str]:
+    """Every risk.limits.* key his ceilings bound (M1): the keys ``_live_values`` bounds. Since
+    P5 AMENDMENT 5 they are edited on the safe-box page only, never through core.sock."""
+    names = [name for _, name in _DECIMAL_CEILINGS + _WHOLE_CEILINGS] + [
+        "allowed_margin_types",
+        "allowed_families",
+        "min_quote_volume_24h",
+        "max_notional_share_of_volume_24h",
+        "new_listing_cooldown_hours",
+    ]
+    keys = {LIMIT_PREFIX + name for name in names}
+    for family in LIMIT_FAMILIES:
+        keys.add(family_key(family, "max_leverage"))
+        keys.add(family_key(family, "max_spread_bps"))
+    return frozenset(keys)
+
+
 @runtime_checkable
 class AuthoritySource(Protocol):
     """Registered brain authorities for a non-LIVE book's virtual guard (M2, decision D7).

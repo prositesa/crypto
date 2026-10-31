@@ -15,7 +15,7 @@ from trader_domain.admin_wire import (
     Confirmation,
     DoneReply,
     EmergencyCancelEntriesRequest,
-    EmergencyCloseAllRequest,
+    EmergencyCloseOutRequest,
     EmergencyStopRequest,
     FillsListRequest,
     JournalTailRequest,
@@ -154,7 +154,7 @@ REQUESTS: list[AdminRequest] = [
     SafeboxStatusRequest(v=1, request_id="r10", verb="safebox.status"),
     LiveStopRequest(v=1, request_id="r11", verb="live.stop"),
     EmergencyStopRequest(v=1, request_id="r12", verb="emergency.stop", confirmed=True),
-    EmergencyCloseAllRequest(v=1, request_id="r13", verb="emergency.close_all", confirmed=True),
+    EmergencyCloseOutRequest(v=1, request_id="r13", verb="emergency.close_all", confirmed=True),
     EmergencyCancelEntriesRequest(
         v=1, request_id="r14", verb="emergency.cancel_entries", confirmed=True
     ),
@@ -163,6 +163,7 @@ REQUESTS: list[AdminRequest] = [
         request_id="r15",
         verb="risk.resume",
         book=RiskBook.LIVE,
+        trip_id="T-LIVE-7",
         trip=TripKind.DATA_OUTAGE,
         reason=REASON,
     ),

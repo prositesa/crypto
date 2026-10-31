@@ -19,6 +19,7 @@ from hypothesis import strategies as st
 from tests.unit.config.support import bootstrap_text, raw_row, row, valid_bootstrap
 from tests.unit.config.test_kraken_keys import KR1_DEFAULTS
 from tests.unit.config.test_map_keys import MAP_DEFAULTS
+from tests.unit.config.test_protection_keys import DEFAULTS as PHASE_5_PROTECTION_DEFAULTS
 from tests.unit.config.test_risk_keys import AGGREGATE_DEFAULTS, PHASE_4_DEFAULTS
 from trader.config import ConfigError, IssueKind, build_settings, default_registry, parse_bootstrap
 from trader.config import keys as k
@@ -206,6 +207,7 @@ EXPECTED_TYPES: Final[Mapping[str, type]] = MappingProxyType(
         **{name: type(value) for name, value in MAP_DEFAULTS.items()},  # task MV2
         **{name: type(value) for name, value in AGGREGATE_DEFAULTS.items()},  # task MV14
         **{name: type(value) for name, value in KR1_DEFAULTS.items()},  # task KR1
+        **{name: type(value) for name, value in PHASE_5_PROTECTION_DEFAULTS.items()},  # P5 E12
     }
 )
 

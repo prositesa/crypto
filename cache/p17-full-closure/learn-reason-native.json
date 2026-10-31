@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "task": "Phase17 documented LEARN ReasonCode representation",
+  "source_commit": "eaaf831075e673fe74aaaad16f5c3f0d9c35ff82",
+  "source_sha256": {
+    "src/trader_domain/portal_codes.py": "e52edd23adfa7dd4b168479daaa1f010fa4667ff6d1fcb7b4c5f7605abdb9db8",
+    "tests/unit/domain/test_portal_codes.py": "97f23f302efb31cbd3f269e777e428de64cf792927e5fb7dfedcf051dc15c691"
+  },
+  "host": {"pytest": "16PASS", "ruff": "GREEN", "format": "GREEN", "mypy_strict": "GREEN"},
+  "leg_A": {
+    "label": "P17-LEARN-CODES-A",
+    "status": "GREEN",
+    "scope": "tests/unit/domain/test_portal_codes.py + tests/architecture",
+    "outcomes": {"passed": 1394, "failed": 0, "errors": 0, "skipped": 0, "deselected": 0},
+    "seconds_pytest": 278.06,
+    "snapshot": {"files": 1886, "directories": 174, "skipped": 0}
+  },
+  "leg_B": {
+    "label": "P17-LEARN-CODES-B",
+    "status": "GREEN",
+    "outcomes": {"passed": 1394, "failed": 0, "errors": 0, "skipped": 0, "deselected": 0},
+    "seconds_pytest": 276.11,
+    "snapshot": {"files": 1886, "directories": 174, "skipped": 0}
+  },
+  "acceptance": "changed-source logical checks only; no learn_vocab/other LE0 enums/fullFN0/P17 acceptance"
+}

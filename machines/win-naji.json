@@ -22,6 +22,7 @@
   "sync-backup/win-naji/fix-r8-live-watch",
   "sync-backup/win-naji/kimi/p6-cli-bundle",
   "sync-backup/win-naji/lane-newfiles",
+  "sync-backup/win-naji/main",
   "sync-backup/win-naji/op2-round2",
   "sync-backup/win-naji/p17-portal-fix-25",
   "sync-backup/win-naji/p17-portal-work",
@@ -235,7 +236,7 @@
  ],
  "branch": "main",
  "busy_reason": "",
- "commit": "6c28ce946b36711691b2b03ef3b72521926050b6",
+ "commit": "2e2076e50144fa4d3f9121a1f956b6e62baa3757",
  "conflicts": [],
  "dirty": false,
  "format": 1,
@@ -112139,11 +112140,6 @@
    "reason": "excluded suffix"
   },
   {
-   "bytes": 810,
-   "path": "cache/p17-full-closure/learn-reason-native.json",
-   "reason": "ChangedWhileReadingError"
-  },
-  {
    "bytes": 6507,
    "path": "cache/p18-secret-sinks/linux-gate/P18-SECRET-SINKS-TOOLS/run-0001/summary.json",
    "reason": "possible secret (private key)"
@@ -168064,47 +168060,53 @@
    "reason": "excluded directory"
   },
   {
+   "bytes": 133447,
+   "path": "claude-memory/project_pr-workflow.md",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
    "bytes": 0,
-   "path": "wip/claude/preserve-lanes-20261023/pytest-of-NSDAA/pytest-4/test_windows_takes_ssh_and_scp0/Windows/System32/OpenSSH/scp.exe",
+   "path": "wip/claude/stack-p5b/pytest-of-NSDAA/pytest-4/test_windows_takes_ssh_and_scp0/Windows/System32/OpenSSH/scp.exe",
    "reason": "excluded suffix"
   },
   {
    "bytes": 0,
-   "path": "wip/claude/preserve-lanes-20261023/pytest-of-NSDAA/pytest-4/test_windows_takes_ssh_and_scp0/Windows/System32/OpenSSH/ssh.exe",
+   "path": "wip/claude/stack-p5b/pytest-of-NSDAA/pytest-4/test_windows_takes_ssh_and_scp0/Windows/System32/OpenSSH/ssh.exe",
    "reason": "excluded suffix"
   },
   {
    "bytes": 0,
-   "path": "wip/claude/preserve-lanes-20261023/pytest-of-NSDAA/pytest-5/test_windows_takes_ssh_and_scp0/Windows/System32/OpenSSH/scp.exe",
+   "path": "wip/claude/stack-p5b/pytest-of-NSDAA/pytest-5/test_windows_takes_ssh_and_scp0/Windows/System32/OpenSSH/scp.exe",
    "reason": "excluded suffix"
   },
   {
    "bytes": 0,
-   "path": "wip/claude/preserve-lanes-20261023/pytest-of-NSDAA/pytest-5/test_windows_takes_ssh_and_scp0/Windows/System32/OpenSSH/ssh.exe",
+   "path": "wip/claude/stack-p5b/pytest-of-NSDAA/pytest-5/test_windows_takes_ssh_and_scp0/Windows/System32/OpenSSH/ssh.exe",
    "reason": "excluded suffix"
   },
   {
    "bytes": 0,
-   "path": "wip/claude/preserve-lanes-20261023/pytest-of-NSDAA/pytest-6/test_windows_takes_ssh_and_scp0/Windows/System32/OpenSSH/scp.exe",
+   "path": "wip/claude/stack-p5b/pytest-of-NSDAA/pytest-6/test_windows_takes_ssh_and_scp0/Windows/System32/OpenSSH/scp.exe",
    "reason": "excluded suffix"
   },
   {
    "bytes": 0,
-   "path": "wip/claude/preserve-lanes-20261023/pytest-of-NSDAA/pytest-6/test_windows_takes_ssh_and_scp0/Windows/System32/OpenSSH/ssh.exe",
+   "path": "wip/claude/stack-p5b/pytest-of-NSDAA/pytest-6/test_windows_takes_ssh_and_scp0/Windows/System32/OpenSSH/ssh.exe",
    "reason": "excluded suffix"
   }
  ],
  "wip_refs": [
-  "sync-wip/win-naji/claude/preserve-lanes-20261023",
+  "sync-wip/win-naji/claude/stack-p5b",
   "sync-wip/win-naji/fix-e45-14",
   "sync-wip/win-naji/fix-e6e8-15",
+  "sync-wip/win-naji/kimi/p17-portal-view",
   "sync-wip/win-naji/wf_cdbf6774-8c9-8",
   "sync-wip/win-naji/work-p5e2e3"
  ],
  "worktrees": [
   {
    "branch": "main",
-   "commit": "6c28ce946b36711691b2b03ef3b72521926050b6",
+   "commit": "2e2076e50144fa4d3f9121a1f956b6e62baa3757",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO"
   },
@@ -168218,7 +168220,7 @@
   },
   {
    "branch": "c85-p5stack",
-   "commit": "fb3c735ed5896e03263a888700af4e33d977283e",
+   "commit": "eeb0918dec6f031b926ebf2cf4cbd7caf33bf4fe",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-p5stack"
   },
@@ -168362,8 +168364,8 @@
   },
   {
    "branch": "kimi/p17-portal-view",
-   "commit": "eaaf831075e673fe74aaaad16f5c3f0d9c35ff82",
-   "dirty": false,
+   "commit": "b650f58e49e33d476ff414836d3141098c5548e5",
+   "dirty": true,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p17-portal-view"
   },
   {
@@ -168439,8 +168441,8 @@
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p6-si5-transport-review"
   },
   {
-   "branch": "claude/preserve-lanes-20261023",
-   "commit": "66710432889da1c8e6029fe8a6322eb10e48b9c6",
+   "branch": "claude/stack-p5b",
+   "commit": "da1fbbd7bd0713926319e4e9e78c7a7bc9ca2199",
    "dirty": true,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f"
   },
@@ -169100,7 +169102,7 @@
   },
   {
    "branch": "claude/p6-attestd-runkinds",
-   "commit": "470f2fd6d324657f273f3b9b0a108d71e819673c",
+   "commit": "594199b45c6a71ab4eaf15365c222d91ee90ba51",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9"
   },

@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "task": "Phase17 admin_wire verb permission pins",
+  "owner": "KimiCode session_bf64e024 / win-naji",
+  "claim_commit": "b650f58e49e33d476ff414836d3141098c5548e5",
+  "plan": {
+    "path": ".cache/p17-design/PLAN.md",
+    "section": "4.4",
+    "sha256": "6f25a24fc8e9dfef7d652a90448b9c76d9f3d37456fa4ecfd5d3ae17746a7f06",
+    "verbs": 34
+  },
+  "exclusive_source_paths": ["src/trader_domain/admin_wire.py", "tests/unit/domain/test_admin_wire.py"],
+  "scope": "immutable typed kind/peer/confirmation pins and exact settings.set namespaces; no payload schemas, handlers, runtime or deployment",
+  "preserved_failures": ["import ordering, yoda comparisons, extra blank line and format-only findings, all corrected without table changes"],
+  "host": {"pytest": "6PASS zero other outcomes", "ruff": "GREEN", "format": "GREEN", "mypy_strict": "GREEN"},
+  "next": "freeze source then FIRST x86 changed test+architecture; complex manual payload schemas remain explicit producer dependencies"
+}

@@ -1,0 +1,22 @@
+{
+  "format": "p6.sync-lock-delegated-readonly-metadata.v1",
+  "source": "p6_core_invocation read-only report, no watchlogs/credentials/commandline/memory or process mutation",
+  "reported_lock_sha256_prefix": "804f36f9",
+  "reported_owner_pid": 85788,
+  "reported_process_image": "pythonw.exe",
+  "process_StartUtc": "2026-10-29T15:32:10.4685696Z",
+  "samples": [
+    {
+      "utc": "2026-10-31T10:47:49.084Z",
+      "cpu_seconds": 44523.546875
+    },
+    {
+      "utc": "2026-10-31T10:48:19.134Z",
+      "cpu_seconds": 44544.5
+    }
+  ],
+  "source_lock_generation_on_Windows": "empty, Linux-only process_start; PID/name matching does not establish same process generation or loaded source bytes",
+  "meaning": "Compatible live process is active (+20.953125 CPU sec in30.050 wallsec), not stale/dead proof, no mirror progress proof. Do not break lock/stop process/repeat competing commands. Last completed watch-round counters could be inspected only under a narrow later read-only claim; no codefix justified yet.",
+  "last_manual_syncs": "10478/37546/77611 andstatus51090 LOCK_BUSY, earlier47943exit0 inventoryincomplete",
+  "mirror_complete": false
+}

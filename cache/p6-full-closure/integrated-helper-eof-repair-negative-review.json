@@ -1,0 +1,350 @@
+{
+  "format": "p6.same-integrated-batch.helper-eof-repair-and-clock-negative-review.v1",
+  "at_utc": "2026-10-31T11:35:51.631021+00:00",
+  "reviewer": "/root/p7_integrated_review",
+  "same_batch": true,
+  "scope": "IR25 helper_client86ad source + actual focused16/current content architecture2; distinct PR48 worker-birth negative4823 actual bounded safety evidence. No source/native rerun or new review stream.",
+  "previous_report_sha256": "864371e5f8b4e4ebe1c12db713ccb1fdc192d8a2c57f7f754216c24b04cfb6ef",
+  "source_review_status": "CLOSED0_BOUNDED_NEW_CLIENT_SOURCE",
+  "new_findings": [],
+  "IR25": {
+    "id": "P6-IR25",
+    "severity": "MAJOR_PROTOCOL_CLEANUP",
+    "status": "CLOSED_BOUNDED_REVIEWED_CLIENT_PROTOCOL_AND_ACTUAL_X86_UNIT16_ARCH2",
+    "title": "Receipt/refusal completion requires bounded same-stream EOF before settling complete.",
+    "baseline": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-eof-base1\\P6-HELPER-TERMINAL-EOF-FIRST16-result.json",
+      "sha256": "8276e440788dd178859c6104a217c1abe664966b987052594214d93cfa876f7f",
+      "raw": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-eof-base1\\P6-HELPER-TERMINAL-EOF-FIRST16.log",
+        "sha256": "dd683a51beb79645436c3cd5df1a78ae2e9d3fa3f5c34154ed750328b5d12aaf"
+      },
+      "head": "e90dccb3b41bcd356916e45886a4943ddacdba60",
+      "archive_sha256": "6b781208dde840e2533f42ac80632ababe17a6e2e5f8a62853fbfdd6a2041637",
+      "outcomes": {
+        "passed": 4,
+        "failed": 12
+      },
+      "qualified": false,
+      "original_result_unmodified_and_never_upgraded": true,
+      "causal_scope": "Actual session_complete and typed COMPLETE refusal premature on real tester AF_UNIX stream; does not prove whole caller future completed."
+    },
+    "repaired_source": {
+      "head": "ee12e36be4e8469f5bf5ba539e4c2aec43c5a77e",
+      "file": "src/trader_safebox/attestd/helper_client.py",
+      "sha256": "86adab02bc9c987a67663a86aa27f7db08ddef9d5b65060ca0952643ede67243",
+      "READY": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-codex-completion-preflight-20261031\\status-contract-v1\\production-helper-eof-preflight-v1\\production-repair-v1\\READY.json",
+        "sha256": "bc1eaa14888eb2b50ac1c82be3a55868900ecd9ef5ddc8599e5011d51fcaaf96"
+      },
+      "claim": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-codex-completion-preflight-20261031\\status-contract-v1\\production-helper-eof-preflight-v1\\production-repair-v1\\CLAIM.json",
+        "sha256": "ce276a35e759e4c24b8a4b1cfd40c14c583367cf774a3513866f4ac6a13ae6d8"
+      },
+      "amendment": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-codex-completion-preflight-20261031\\status-contract-v1\\production-helper-eof-preflight-v1\\production-repair-v1\\AMENDMENT1-shared-frame-flags.json",
+        "sha256": "56ba803de5d7db97afd32b2b6cd7ce2e46b43f825adfef1298829395e3913ba2"
+      },
+      "ast_proof": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-codex-completion-preflight-20261031\\status-contract-v1\\production-helper-eof-preflight-v1\\production-repair-v1\\ast-input-proof.json",
+        "sha256": "b37aa33520b038eb0808b54048676a589da2f2619e42d21521909e616c66bb81"
+      },
+      "closure_contract": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-codex-completion-preflight-20261031\\status-contract-v1\\production-helper-eof-preflight-v1\\production-repair-v1\\closure-contract.json",
+        "sha256": "654fa90450ebf8ecc1413e08c8ac2f7732ce7e75508d9410faa1b00f5ebfaf2d"
+      },
+      "static": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-codex-completion-preflight-20261031\\status-contract-v1\\production-helper-eof-preflight-v1\\production-repair-v1\\static-source86ad.json",
+        "sha256": "c77a28eb221fe686943076e5c588fed1b9beb7e749f3dc8d1e9f38c899aec6b0"
+      },
+      "signatures_defaults_returns_decorators_imports_constants_outside_leased_bodies_exact": true,
+      "existing_functions": 57,
+      "changed_functions": [
+        "HelperClient._grant",
+        "HelperSession.__init__",
+        "HelperSession._terminal",
+        "HelperSession.cancel_and_wait",
+        "_read_exact",
+        "receive_handoff"
+      ],
+      "unchanged_functions_AST": 51,
+      "new_private_helpers": [
+        "_peer_credentials",
+        "_closed"
+      ],
+      "source_lines": {
+        "_read_exact": [
+          205,
+          215
+        ],
+        "receive_handoff": [
+          345,
+          370
+        ],
+        "_peer_credentials": [
+          776,
+          788
+        ],
+        "_closed": [
+          791,
+          799
+        ],
+        "HelperSession_init": [
+          805,
+          820
+        ],
+        "HelperSession_terminal": [
+          828,
+          852
+        ],
+        "HelperSession_cancel_and_wait": [
+          859,
+          874
+        ],
+        "HelperClient_grant": [
+          1040,
+          1087
+        ]
+      },
+      "existing_public_CLOCK_functions_AST_held_but_inputs_changed": true
+    },
+    "source_causal_assessment": [
+      "_terminal keeps terminal/failure provisional through _closed. COMPLETE settles only after real zero-payload/no-ancillary EOF from the same captured native AF_UNIX SO_PEERCRED stream. FAILED latches client HELD immediately and cannot become complete.",
+      "_closed disposes all received SCM_RIGHTS before rejecting any payload/ancillary/unknown flag. _read_exact/receive_handoff now allow only the known requested integer MSG_CMSG_CLOEXEC flag and reject all other bits; existing descriptor type/direction/length checks remain.",
+      "EOF is clamped to min(original operation deadline, current + min(existing frame,cleanup) budget). Refusal closure uses min(original frame deadline,current+cleanup). No added grace or giant timeout; original cancellation single shielded reader and one-C guard remain.",
+      "_connect Root authentication before request bytes, native endpoint guards, request/closed v1 schemas, rawwait decode, grants/UID/capability/role and held latch remain unchanged. Constructor failure after received handoff stays inside owned descriptor/socket cleanup.",
+      "The source fixes the observed client completion boundary. Same-stream EOF is not evidence that a Root worker was reaped or that a higher-level STATUS fact is authorized."
+    ],
+    "actual_fixed_scope": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-eof-fix1\\P6-HELPER-EOF-FIX16-ARCH2-result.json",
+      "sha256": "1848f2d3b6fe9ca780039ac8e646732915b129fd6d809fde7077a39f7b195ae8",
+      "raw": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-eof-fix1\\P6-HELPER-EOF-FIX16-ARCH2.log",
+        "sha256": "ee037b5ee385da0af8ecdff3663c8bc2bac4263d177ff95225ceb33f15154a4a"
+      },
+      "state": "QUALIFIED_FOCUSED_ONLY",
+      "qualified": true,
+      "head": "ee12e36be4e8469f5bf5ba539e4c2aec43c5a77e",
+      "file_count": 2030,
+      "archive_sha256": "8224ff92186784792c133b55ce3280b9508a4a2b201aa4a8d516de4a8309d15b",
+      "outcomes": {
+        "passed": 18
+      },
+      "other_skip_deselect_error": 0,
+      "machine": "x86_64",
+      "python": "3.14.8",
+      "selectors": [
+        "tests/safebox/attestd/test_helper_terminal_eof.py",
+        "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module",
+        "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8"
+      ],
+      "literal_test_functions": 7,
+      "literal_cases": 16,
+      "architecture_cases": 2,
+      "all16_genuinely_affected": "All consume changed terminal/refusal/shared frame reader paths; includes the original four positive/error controls. This is a fresh actual16 plus two actual source-content architecture checks, no retained subset substituted.",
+      "summary_head_unknown_retained": "External frozen source/result identity is source-bound; inner summary.head remains unknown, not rewritten.",
+      "raw_result_summary_equal": true,
+      "all2030_expected_source_files_and_ZIP_file_members_bytehash_verified": true,
+      "before_and_after_source_differences": {
+        "before": [],
+        "after": []
+      },
+      "same_image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "image_before_after_equal": true
+    },
+    "input_bridge": {
+      "baseline_to_fix_fullmanifest_delta": [
+        "docs/HANDOFF.md",
+        "src/trader_safebox/attestd/helper_client.py"
+      ],
+      "other2028_tracked_files_exact": true,
+      "old_new_test_67145_exact": true,
+      "old_fixtures_unchanged": true,
+      "frozen_pins_checked": 12,
+      "all11_READY_evidence_hashes_checked": true,
+      "AST_independently_recomputed_not_only_author_assertion": true
+    },
+    "static_producer_compatibility": {
+      "receipt": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-codex-completion-preflight-20261031\\status-contract-v1\\production-helper-eof-preflight-v1\\production-repair-v1\\ROOT-helper-producer-compatibility-static.json",
+        "sha256": "2998c3ef3e3bce92c357e03b554b9c5b5c69cbb78396026ca9e25c1a2f069f03"
+      },
+      "status": "SOURCE_ONLY_COMPATIBLE_NOT_NATIVE_ROOT_CALL_LOGIN_ACCEPTANCE",
+      "facts": "Helper4b serves terminal/refusal then finally closes its owned socket; no wait-for-client EOF cycle in source. This does not prove actual Root CALL/LOGIN cleanup or peer/result custody."
+    },
+    "remaining_changed_input_qualification": [
+      "Actual authenticated Root0 helper4b / UID1120 client86ad CALL and LOGIN refusal/terminal+EOF paths remain OPEN; no old16bd positive CLOCK witness inherited.",
+      "Existing positive helper/execution/sign-in fixture peers whose old producer waited for caller return before closing are affected by the stronger completion boundary. Their old passing tests are not current input qualification; any fixture repair requires its own concrete failure and source lease.",
+      "Public CLOCK APIs are AST unchanged but use the stricter _read_exact/receive_handoff input. Actual affected CLOCK/Root integration must qualify86ad; old bff/16bd positive849d and negative4823 remain bounded to their old exact source.",
+      "HomeIdentity.close is FD-only cleanup, not postrun validation. No FD-ordering production bug is asserted here. Future STATUS contract511 must perform its genuine postrun fence before success while the FD is held; that coupled producer remains HELD.",
+      "No full operational STATUS/factory/Runner/SafeBox/IMAGE/Core1001, router/ARM/target/P0, final SIZE/split/manual flags/SI925/full gates/merge/release or whole Phase6 acceptance."
+    ]
+  },
+  "CLOCK_negative_actual": {
+    "status": "CLOSED_BOUNDED_OBSERVED_WORKER_DEAD_BEFORE_GROUP_RELEASE_SAFETY_CONTROL_ONLY",
+    "result": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\clock-ir24-n\\bound\\P6-CLOCK-ROOT-IR24-negative\\result.json",
+      "sha256": "4823336b20396da2a5b303a27676fdc4bc45b3607d15cb3c4921ee540ffa27ca"
+    },
+    "raw": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\clock-ir24-n\\bound\\P6-CLOCK-ROOT-IR24-negative\\raw.log",
+      "sha256": "a4952e5da647e7d6ba4a7e358e4c39853120c1dd6f6afd332fa20e8cde4f4c51"
+    },
+    "owned_container": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\clock-ir24-n\\bound\\P6-CLOCK-ROOT-IR24-negative\\owned-container.json",
+      "sha256": "74c6f8d4f27956e0300b4d44b3e478c66aed19085c6df3c5aeb4a8854349991e"
+    },
+    "head": "bffb3c1875b0ec709a26c71ef544459ee857c2cf",
+    "file_count": 2031,
+    "archive_sha256": "ecae0d2f9b267fac6254b083cce50b2170dc7823eb53f1151be0462f55b074a7",
+    "test_sha256": "be870f112c587e9b64cb1afe00c95add2b685e1534b9ab177acfc4cd9006408a",
+    "client_sha256": "16bd6784d414e2e73e4bbced45cb9282a2581671c3632fa0c4320dc557508d43",
+    "helper_sha256": "4b0d031e77bae4399aeb0e5a95604f4833f43e9d61e32a7eae64412eca4dd096",
+    "gate_sha256": "fc59c869f6c96145c30a36d1e9fcdc9d307f4bcf7d3db4110dd417bc6b563ab5",
+    "prepared": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\clock-ir24-n\\bound\\PREPARED.json",
+      "sha256": "606bdfa264f12f3f77dbe06079f65881f76c76b3b467ae070b98c6648a840f70"
+    },
+    "runner_sha256": "0d427bf2c950e411ced8c23e858be15ba468470d1dab9323e01cad916b7a0e05",
+    "inner_sha256": "d1504d6509dbb34e479b060a438c109a738c97043240934c41be0216f0876b61",
+    "V5_resource_sha256": "71c73a4e42111520269089d9447c4031f442bb5fa1c241d6d6374607a7c9ebf6",
+    "native_control_AST": {
+      "tests/unit/deploy/test_brain_clock_daemon_relay.py::_native_worker_birth_gap_control": "592891c8f268e7b8694055343f81bb02aa95562be2601308a01a9f0fc6cf3e1f"
+    },
+    "actual": {
+      "P0_or_phase_acceptance": false,
+      "actual_adoption": false,
+      "actual_peer": {
+        "caps": {
+          "CapAmb": 0,
+          "CapBnd": 0,
+          "CapEff": 0,
+          "CapInh": 0,
+          "CapPrm": 0
+        },
+        "gids": [
+          1120,
+          1120,
+          1120,
+          1120
+        ],
+        "groups": [
+          1110
+        ],
+        "nnp": 1,
+        "pid": 17,
+        "start_ticks": 6742,
+        "uids": [
+          1120,
+          1120,
+          1120,
+          1120
+        ]
+      },
+      "actual_worker": {
+        "caps": {
+          "CapAmb": 0,
+          "CapBnd": 2818844155,
+          "CapEff": 2818844155,
+          "CapInh": 0,
+          "CapPrm": 2818844155
+        },
+        "gids": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "groups": [
+          0
+        ],
+        "nnp": 0,
+        "pid": 18,
+        "start_ticks": 6777,
+        "uids": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "event": "NATIVE_CLOCK_WORKER_BIRTH_RESULT",
+      "helper_group_released": true,
+      "new_helper_admission": true,
+      "observed_before_outer_cleanup": true,
+      "original_peer_alive": true,
+      "traced_after_real_setpgid_before_prctl": true,
+      "violation": false,
+      "worker_alive": false
+    },
+    "causal_source_path": {
+      "path": "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+      "lines": [
+        866,
+        872,
+        874,
+        1085,
+        1101,
+        1106,
+        1110,
+        1111,
+        1112,
+        1113,
+        1114,
+        1115,
+        1117,
+        1132
+      ],
+      "facts": "After actual traced setpgid-before-prctl stopped Root worker, begin_helper_death sends SIGKILL to the held helper pidfd. It nonconsumingly waits on the leader; actual Supervisor._reap and _helper_tick run before worker liveness/group/admission result. Outer fixture does not kill the recorded worker before that product result."
+    },
+    "raw_proof_arrays_and_native_source_pins_verified": true,
+    "all2031_expected_source_files_and_ZIP_file_members_bytehash_verified": true,
+    "V5_actual_context": {
+      "qualified": true,
+      "resources_held": true,
+      "driver_held": true,
+      "authored_proof_held": true,
+      "exit": 0,
+      "timed_out": false,
+      "root_uid_gid": [
+        0,
+        0,
+        0
+      ],
+      "default_caps": "00000000a80425fb",
+      "network": "none",
+      "memory": 4294967296,
+      "source_mount_readonly": true,
+      "rootfs_private_RW": true,
+      "native_timeout_seconds": 300,
+      "worker_timeout_seconds": 45,
+      "owned_only_container_removed": true,
+      "foreign_touches": 0,
+      "full_inspect_mounts_tmpfs_volumes_recorded": true,
+      "source_ZIP_image_instrumentation_before_after": true,
+      "stage_files": 6,
+      "stage_directories": 7,
+      "native_full9_path_FD_hash_before_post_unlink_nlink0_FDclose_fixedabsence": true,
+      "driver_FD_process_children_mount_cleanup": true
+    },
+    "limits": [
+      "worker_alive=false was measured before outer fixture cleanup, with helper_group_released/new_helper_admission true and original nativeUID1120 peer alive. This is a bounded safety PASS for this executed schedule.",
+      "actual_adoption=false is an observation at result time when the worker was already dead; it does not prove absence of any earlier brief adoption. causal_evidence_held remains false. No live adopted Root worker after released generation was reproduced, and no such production repair is inferred.",
+      "The outer wrapper child native wait/raw0/reap and stage cleanup are resource proof, not a substitute for product adoption/reaping evidence. No causal Root gap, full daemon lifecycle, target/P0 or whole-phase acceptance.",
+      "This result is on helper_client16bd and old frozen Gatefc59; not a current client86ad or mainGate178b integration proof."
+    ],
+    "original_result_unmodified": true,
+    "negative_causal_evidence_held": false
+  },
+  "guardrails": {
+    "no_source_test_docs_Git_native_Docker_router_provider_or_credentials_actions": true,
+    "project_or_test_or_cache_runtime_imports": false,
+    "same_existing_integrated_review_only": true,
+    "no_replays": true,
+    "all_prior_RED_and_UNQUALIFIED_artifacts_unchanged": true,
+    "whole_phase6": "OPEN",
+    "merge_ready": false,
+    "production_release_or_P0_accepted": false
+  },
+  "next_scope": "ROOT records bounded IR25 closure and negative safety extent; separately qualifies actual newly affected helper4b/client86ad Root CALL/LOGIN/CLOCK and existing producer fixtures under precise claims, retaining full integration/gates/Phase6 debt."
+}

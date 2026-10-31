@@ -3,6 +3,7 @@
 """P0 software/OCI controls; DATA maps are never cross-container acceptance."""
 
 import array
+import errno
 import gzip
 import hashlib
 import io
@@ -501,3 +502,107 @@ def test_oci_input_alias_and_unknown_output_are_not_adopted_or_modified(tmp_path
     after = out.stat()
     assert (after.st_dev, after.st_ino) == (before.st_dev, before.st_ino)
     assert out.read_bytes() == b"UNKNOWN-ARTIFACT-DATA"
+
+
+@pytest.mark.parametrize("phase", ["walk", "read"])
+@pytest.mark.parametrize("replacement", ["directory", "symlink"])
+def test_receipt_parent_swap_refuses_and_closes_all_actual_owned_fds(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    phase: str,
+    replacement: str,
+) -> None:
+    parent = tmp_path / "parent"
+    parent.mkdir()
+    path = parent / "receipt.json"
+    expected = probe.write_receipt(path, {"v": 1, "run_id": probe.RUN_ID})
+    foreign = tmp_path / "foreign-ready"
+    foreign.mkdir()
+    foreign_path = foreign / path.name
+    foreign_raw = probe.write_receipt(foreign_path, {"foreign": "DATA-never-adopt"})
+    foreign_before = foreign_path.stat()
+    moved = tmp_path / "original-moved"
+    actual_open, actual_read = os.open, os.read
+    owned: list[int] = []
+    fired = False
+
+    def swap() -> None:
+        nonlocal fired
+        fired = True
+        parent.rename(moved)
+        if replacement == "directory":
+            foreign.rename(parent)
+        else:
+            parent.symlink_to(foreign, target_is_directory=True)
+
+    def open_(
+        name: str | bytes | os.PathLike[str] | os.PathLike[bytes],
+        flags: int,
+        mode: int = 0o777,
+        *,
+        dir_fd: int | None = None,
+    ) -> int:
+        descriptor = actual_open(name, flags, mode, dir_fd=dir_fd)
+        owned.append(descriptor)
+        if phase == "walk" and not fired and name == parent.name and flags & os.O_DIRECTORY:
+            swap()
+        return descriptor
+
+    def read(fd: int, size: int) -> bytes:
+        raw = actual_read(fd, size)
+        if phase == "read" and not fired:
+            swap()
+        return raw
+
+    monkeypatch.setattr(os, "open", open_)
+    monkeypatch.setattr(os, "read", read)
+    with pytest.raises(probe.ProbeError, match="RECEIPT_PATH"):
+        probe.read_receipt(path)
+    assert fired
+    assert owned
+    for descriptor in owned:
+        with pytest.raises(OSError, match="Bad file descriptor"):
+            os.fstat(descriptor)
+    assert (moved / path.name).read_bytes() == expected
+    selected = parent / path.name if replacement == "directory" else foreign_path
+    after = selected.stat()
+    assert (after.st_dev, after.st_ino) == (foreign_before.st_dev, foreign_before.st_ino)
+    assert selected.read_bytes() == foreign_raw
+
+
+def test_receipt_parent_stat_failure_closes_actual_root_fd_before_propagating(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    path = tmp_path / "receipt.json"
+    probe.write_receipt(path, {"v": 1})
+    actual_open, actual_fstat = os.open, os.fstat
+    opened: list[int] = []
+    measured: list[int] = []
+
+    def open_(
+        name: str | bytes | os.PathLike[str] | os.PathLike[bytes],
+        flags: int,
+        mode: int = 0o777,
+        *,
+        dir_fd: int | None = None,
+    ) -> int:
+        descriptor = actual_open(name, flags, mode, dir_fd=dir_fd)
+        opened.append(descriptor)
+        return descriptor
+
+    def fstat(fd: int) -> os.stat_result:
+        info = actual_fstat(fd)
+        measured.append(fd)
+        if len(measured) == 1:
+            raise OSError(errno.EIO, "synthetic IO refusal after actual owned fstat")
+        return info
+
+    monkeypatch.setattr(os, "open", open_)
+    monkeypatch.setattr(os, "fstat", fstat)
+    with pytest.raises(OSError, match="synthetic IO refusal"):
+        probe.read_receipt(path)
+    assert len(opened) == 1
+    assert measured == opened
+    with pytest.raises(OSError, match="Bad file descriptor"):
+        actual_fstat(opened[0])

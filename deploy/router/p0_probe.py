@@ -180,11 +180,88 @@ def _stamp(info: os.stat_result) -> tuple[int, ...]:
     )
 
 
+def _parent_identity(info: os.stat_result) -> tuple[int, ...]:
+    if not stat.S_ISDIR(info.st_mode):
+        raise ProbeError("RECEIPT_PATH")
+    # Other directory entries may change. These fields bind the actual directory
+    # and its custody; every named edge is separately checked against its held FD.
+    return (info.st_dev, info.st_ino, info.st_mode, info.st_uid, info.st_gid)
+
+
+def _verify_receipt_parents(
+    descriptors: list[int], names: tuple[str, ...], identities: list[tuple[int, ...]]
+) -> None:
+    if _parent_identity(Path("/").stat(follow_symlinks=False)) != identities[0]:
+        raise ProbeError("RECEIPT_PATH")
+    for index, descriptor in enumerate(descriptors):
+        if _parent_identity(os.fstat(descriptor)) != identities[index]:
+            raise ProbeError("RECEIPT_PATH")
+        if (
+            index
+            and _parent_identity(
+                os.stat(
+                    names[index - 1],
+                    dir_fd=descriptors[index - 1],
+                    follow_symlinks=False,
+                )
+            )
+            != identities[index]
+        ):
+            raise ProbeError("RECEIPT_PATH")
+
+
+def _close_receipt_fds(descriptors: list[int]) -> None:
+    error: OSError | None = None
+    for descriptor in reversed(descriptors):
+        try:
+            os.close(descriptor)
+        except OSError as refused:
+            if error is None:
+                error = refused
+    if error is not None:
+        raise error
+
+
+def _opened_receipt_parent(descriptor: int, expected: tuple[int, ...]) -> tuple[int, ...]:
+    actual = _parent_identity(os.fstat(descriptor))
+    if actual != expected:
+        raise ProbeError("RECEIPT_PATH")
+    return actual
+
+
+def _receipt_parents(path: Path) -> tuple[list[int], tuple[str, ...], list[tuple[int, ...]]]:
+    if path.anchor != "/" or path.name in {"", ".", ".."} or ".." in path.parts:
+        raise ProbeError("RECEIPT_PATH")
+    names = path.parts[1:-1]
+    flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+    descriptors = [os.open("/", flags)]
+    try:
+        identities = [_parent_identity(os.fstat(descriptors[0]))]
+        for name in names:
+            previous = descriptors[-1]
+            expected = _parent_identity(os.stat(name, dir_fd=previous, follow_symlinks=False))
+            opened = os.open(name, flags, dir_fd=previous)
+            descriptors.append(opened)
+            identities.append(_opened_receipt_parent(opened, expected))
+        _verify_receipt_parents(descriptors, names, identities)
+    except BaseException:
+        _close_receipt_fds(descriptors)
+        raise
+    else:
+        return descriptors, names, identities
+
+
 def read_receipt(
     path: Path, *, owner: tuple[int, int] | None = None
 ) -> tuple[bytes, os.stat_result]:
-    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK)
+    parents, names, identities = _receipt_parents(path)
+    fd: int | None = None
     try:
+        parent = parents[-1]
+        fd = os.open(
+            path.name, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK, dir_fd=parent
+        )
+        _verify_receipt_parents(parents, names, identities)
         before = os.fstat(fd)
         if (
             not stat.S_ISREG(before.st_mode)
@@ -194,18 +271,22 @@ def read_receipt(
             or (owner is not None and (before.st_uid, before.st_gid) != owner)
         ):
             raise ProbeError("RECEIPT_FILE")
+        named = os.stat(path.name, dir_fd=parent, follow_symlinks=False)
+        if _stamp(before) != _stamp(named):
+            raise ProbeError("RECEIPT_CHANGED")
         raw = os.read(fd, MAX_FRAME + 1)
         after = os.fstat(fd)
         if (
             _stamp(before) != _stamp(after)
-            or _stamp(path.lstat()) != _stamp(after)
+            or _stamp(os.stat(path.name, dir_fd=parent, follow_symlinks=False)) != _stamp(after)
             or len(raw) != before.st_size
         ):
             raise ProbeError("RECEIPT_CHANGED")
+        _verify_receipt_parents(parents, names, identities)
         decode(raw)
         return raw, after
     finally:
-        os.close(fd)
+        _close_receipt_fds(parents if fd is None else [*parents, fd])
 
 
 def write_receipt(path: Path, value: object) -> bytes:

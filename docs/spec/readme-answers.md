@@ -1560,3 +1560,13 @@ reason `ROUTER_ONLY_REASON`, the only entry of the gate's strict allowset `ALLOW
 node id alone; there the laptop measured its Docker disk (journal write(2) stalls of 5-22 ms), not the target. A router
 run allows no skip at all, so a skipped or failing latency test there is RED. The 5 ms p99 and 6 ms p99.9 limits and
 every other test are unchanged.
+
+## 2026-10-31 — Phase 5 order: the rest of E17 before SI9
+
+Told that SI9 (the trader-sbox container and the switch-over; Phase 6 depends on it) is slotted after E17 and
+needs the P0 probe and his RouterOS visit, the user was asked whether to start SI9 right after the first E17 slices
+merge or to finish E17 first. He answered «كمل»: the order stays as planned. Claude 85437152 finishes the rest of
+E17 (the service composition of AdminApi and its ports, the account.subscribe push), then builds SI9 (the image,
+the vault import/init/restore, the RouterOS kit with its rollback, the container checks). The trader_dash buttons
+of E17 wait for the Phase 6 portal. SI9's own preconditions are unchanged: the P0 probe (E24) and his RouterOS
+visit; Q25 keeps its default (the page stays at https://172.31.2.2:844 with his anti-phishing phrase).

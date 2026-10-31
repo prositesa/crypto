@@ -1,0 +1,110 @@
+"""E17 exact safe LIVE orders projection; every other read stays uncomposed."""
+
+from __future__ import annotations
+
+import asyncio
+import re
+from typing import TYPE_CHECKING
+
+from trader.admin.api.api import ReadResult
+from trader.store.audit_db import AuditIntegrityError
+from trader.store.errors import StoreError
+from trader.store.migrate import MigrationError
+from trader.store.repos.admin import AdminReadError, AdminReadRepository
+from trader.store.repos.base import RepositoryError
+from trader.store.writer_thread import WriterClosedError
+from trader_domain.admin_wire import (
+    MAX_TEXT,
+    AdminRequest,
+    OrdersListRequest,
+    ReadReply,
+    Row,
+    Scalar,
+    decode_request,
+    encode_reply,
+    encode_request,
+)
+from trader_domain.contract_family import decimal_text
+from trader_domain.exchange_models import OrderKind, Side
+from trader_domain.exec_machine import OrderState
+from trader_domain.risk_intent import RiskBook
+
+if TYPE_CHECKING:
+    from trader.store.repos.models import OrderRow
+    from trader.store.writer_thread import WriterThread
+
+_TOKEN = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:/-]*", re.ASCII)
+
+
+def _text(value: str | None) -> str | None:
+    if value is not None and (
+        type(value) is not str or len(value) > MAX_TEXT or _TOKEN.fullmatch(value) is None
+    ):
+        raise AdminReadError("ADMIN_PROJECTION_TEXT_REFUSED")
+    return value
+
+
+def _row(**values: Scalar) -> Row:
+    return tuple(values.items())
+
+
+def _order(value: OrderRow) -> Row:
+    # er/raw exchange text and internal authorization references are never projected.
+    state = "TRIGGERED" if value.state == "TRIGGERED" else OrderState(value.state).value
+    return _row(
+        client_id=_text(value.client_id),
+        book=value.book.value,
+        venue_id=value.venue_id.value,
+        venue=value.venue.value,
+        symbol=_text(value.symbol),
+        order_id=_text(value.order_id),
+        kind=OrderKind(value.kind).value,
+        side=None if value.side is None else Side(value.side).value,
+        state=state,
+        qty=None if value.qty is None else decimal_text(value.qty),
+        price=None if value.price is None else decimal_text(value.price),
+        cum_qty=decimal_text(value.cum_qty),
+        reduce_only=value.reduce_only,
+        revision=value.revision,
+        ts_utc_ns=value.ts_utc_ns,
+    )
+
+
+class StoreAdminReads:
+    def __init__(self, owner: WriterThread, *, timeout_ms: int) -> None:
+        if type(timeout_ms) is not int or timeout_ms <= 0:
+            raise AdminReadError("ADMIN_READ_WAIT_REQUIRED")
+        self._repository = AdminReadRepository(owner)
+        self._timeout_ms = timeout_ms
+
+    async def read(self, request: AdminRequest) -> ReadResult | None:
+        try:
+            checked = decode_request(encode_request(request))
+            if not isinstance(checked, OrdersListRequest) or checked.book is not RiskBook.LIVE:
+                return None
+            async with asyncio.timeout(self._timeout_ms / 1000):
+                orders = await self._repository.orders(checked.book, checked.limit)
+                result = ReadResult(orders.as_of_utc_ns, tuple(_order(row) for row in orders.rows))
+                encode_reply(
+                    ReadReply(
+                        v=1,
+                        request_id=checked.request_id,
+                        verb=checked.verb,
+                        as_of_utc_ns=result.as_of_utc_ns,
+                        rows=result.rows,
+                    )
+                )
+        except (
+            AdminReadError,
+            RepositoryError,
+            AuditIntegrityError,
+            StoreError,
+            MigrationError,
+            WriterClosedError,
+            TimeoutError,
+            ValueError,
+            TypeError,
+        ):
+            return None
+        else:
+            return result

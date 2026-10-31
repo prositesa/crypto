@@ -43,7 +43,13 @@ from trader.sys.service.brain_admin import BrainAdmin
 from trader_domain import brain_adminwire as aw
 from trader_domain.brain_catalog import ProviderId
 from trader_domain.brain_records import AdminVerb, BrainAdminRecord
-from trader_domain.brain_wire import LinkVerb, ProviderStatusReport, SignInEvent, SignInState
+from trader_domain.brain_wire import (
+    AccountStatusCheckV1,
+    LinkVerb,
+    ProviderStatusReport,
+    SignInEvent,
+    SignInState,
+)
 from trader_domain.clock import NS_PER_S, ManualClock
 
 if TYPE_CHECKING:
@@ -230,7 +236,23 @@ def test_real_current_verifying_publishes_fresh_status_intent(
         assert value.journal.replay() == before
         assert value.runtime._reports == {}
         assert value.runtime._canaries == set()
-        assert all(frame.verb is not LinkVerb.ACCOUNT_CHECK for _, frame in value.runtime._outbox)
+        checks = [
+            (owner, frame)
+            for owner, frame in value.runtime._outbox
+            if frame.verb is LinkVerb.ACCOUNT_CHECK
+        ]
+        assert len(checks) == 1
+        owner, check = checks[0]
+        assert owner is value.current
+        assert type(check.body) is AccountStatusCheckV1
+        assert type(check.body.operation_version) is int
+        assert check.body.model_dump(mode="python") == {
+            "operation_version": 1,
+            "account_id": value.account,
+            "session_id": value.sid,
+            "operation_id": intent.operation_id,
+            "context_sha256": hashlib.sha256(raw).hexdigest(),
+        }
         view = value.runtime.signin_view(value.sid)
         assert view is not None
         assert view.state is SignInState.VERIFYING
@@ -462,7 +484,26 @@ def test_missing_consumer_and_direct_done_ok_never_claim_completion(
         assert view.state is SignInState.VERIFYING
         assert value.runtime._reports == {}
         assert value.runtime._canaries == set()
-        assert all(frame.verb is not LinkVerb.ACCOUNT_CHECK for _, frame in value.runtime._outbox)
+        checks = [
+            (owner, frame)
+            for owner, frame in value.runtime._outbox
+            if frame.verb is LinkVerb.ACCOUNT_CHECK
+        ]
+        assert len(checks) == int(bound)
+        if bound:
+            intent = value.runtime.pending_status(value.current, value.sid)
+            assert intent is not None
+            owner, check = checks[0]
+            assert owner is value.current
+            assert type(check.body) is AccountStatusCheckV1
+            assert type(check.body.operation_version) is int
+            assert check.body.model_dump(mode="python") == {
+                "operation_version": 1,
+                "account_id": value.account,
+                "session_id": value.sid,
+                "operation_id": intent.operation_id,
+                "context_sha256": hashlib.sha256(value.path.read_bytes()).hexdigest(),
+            }
 
 
 def test_status_owner_requires_same_actual_journal_and_clock(

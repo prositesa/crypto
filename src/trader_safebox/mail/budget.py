@@ -31,8 +31,7 @@ BATCH_PER_DAY: Final = 24
 SBOX_PER_DAY: Final = 150
 ALERT_RSC_PER_DAY: Final = 48
 MAILBOX_PER_DAY: Final = 500
-"""Gmail's limit of about 500 a day; the four allowances stay under it (322)."""
-assert CORE_PER_DAY + BATCH_PER_DAY + SBOX_PER_DAY + ALERT_RSC_PER_DAY < MAILBOX_PER_DAY  # noqa: S101
+"""Gmail's limit of about 500 a day; the four allowances stay under it (322; a test holds it)."""
 
 
 class Lane(StrEnum):

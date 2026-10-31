@@ -199,6 +199,15 @@ def _core_day(now: int, *, urgent: int) -> list[Sent]:
     return found
 
 
+def test_the_four_allowances_stay_under_the_mailbox_limit() -> None:
+    """Gmail blocks sending above about 500 a day (si-design E27): 100 + 24 + 150 + 48 = 322."""
+    allowances = (
+        budget.CORE_PER_DAY + budget.BATCH_PER_DAY + budget.SBOX_PER_DAY + budget.ALERT_RSC_PER_DAY
+    )
+    assert allowances == 322
+    assert allowances < budget.MAILBOX_PER_DAY
+
+
 def test_the_101st_core_mail_is_batched_while_the_next_sbox_receipt_still_sends() -> None:
     sent = _core_day(NOW, urgent=30)
     assert len([s for s in sent if NOW - budget.DAY_NS < s.at_ns <= NOW]) == 100

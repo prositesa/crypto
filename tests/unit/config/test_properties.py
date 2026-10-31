@@ -20,6 +20,7 @@ from tests.unit.config.support import bootstrap_text, raw_row, row, valid_bootst
 from tests.unit.config.test_kraken_keys import KR1_DEFAULTS
 from tests.unit.config.test_map_keys import MAP_DEFAULTS
 from tests.unit.config.test_protection_keys import DEFAULTS as PHASE_5_PROTECTION_DEFAULTS
+from tests.unit.config.test_recon_keys import EXPECTED as RECON_DEFAULTS
 from tests.unit.config.test_risk_keys import AGGREGATE_DEFAULTS, PHASE_4_DEFAULTS
 from tests.unit.config.test_tool_keys import DEFAULTS as PHASE_5_TOOL_DEFAULTS
 from trader.config import ConfigError, IssueKind, build_settings, default_registry, parse_bootstrap
@@ -212,6 +213,7 @@ EXPECTED_TYPES: Final[Mapping[str, type]] = MappingProxyType(
         **{name: type(value) for name, value in KR1_DEFAULTS.items()},  # task KR1
         **{name: type(value) for name, value in PHASE_5_PROTECTION_DEFAULTS.items()},  # P5 E12
         **{name: type(value) for name, value in PHASE_5_TOOL_DEFAULTS.items()},  # P5 E14
+        **{name: type(value) for name, value in RECON_DEFAULTS.items()},  # P5 E13
     }
 )
 

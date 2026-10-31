@@ -1,14 +1,16 @@
-"""RP2..RP5: plain-set/Fraction oracles independent of implementation decisions."""
+"""RP-1 over the real Recon with SimExchange; RP2..RP5: plain-set/Fraction oracles independent
+of implementation decisions."""
 
 from dataclasses import replace
 from decimal import Decimal
 from fractions import Fraction
 
-from hypothesis import given
+from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
 from tests.unit.execution import test_venue_models as native
 from tests.unit.recon import test_compare as f
+from tests.unit.recon.e13_support import not_match, own_resting, recon_rig
 from trader_domain import recon_model as recon
 from trader_domain import venue_models as vm
 from trader_domain.contract_family import ContractVenue
@@ -222,3 +224,26 @@ def test_matching_native_fill_never_becomes_empty_history(quantity: int) -> None
     assert result.state is recon.AbsenceHistoryState.FILL_FOUND
     assert result.fills == (matched,)
     assert order.cumulative_quantity == 0
+
+
+@settings(max_examples=12, deadline=None, suppress_health_check=[HealthCheck.too_slow])
+@given(
+    scenario=st.sampled_from(("quiet", "stop_hit_in_gap", "own_resting_entry")),
+    gap_s=st.integers(min_value=1, max_value=30),
+)
+def test_rp1_the_real_recon_converges_within_three_passes(scenario: str, gap_s: int) -> None:
+    """RP-1 (P-file 3): over the real Recon and SimExchange, after an explainable change the
+    read is consistent again within three FULL passes, whatever the spacing of the passes."""
+    rig = recon_rig()
+    rig.full(boot=True)
+    rig.advance_s(1)
+    rig.full()
+    if scenario == "stop_hit_in_gap":
+        rig.rig.mark("81000.00")
+    elif scenario == "own_resting_entry":
+        own_resting(rig)
+    passes = []
+    for _ in range(3):
+        rig.advance_s(gap_s)
+        passes.append(rig.full())
+    assert passes[-1].consistent, (scenario, gap_s, not_match(passes[-1]))

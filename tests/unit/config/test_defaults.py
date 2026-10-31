@@ -15,6 +15,7 @@ from tests.unit.config.test_journal_keys import EXPECTED as PHASE_5_JOURNAL_DEFA
 from tests.unit.config.test_kraken_keys import KR1_DEFAULTS
 from tests.unit.config.test_map_keys import MAP_DEFAULTS
 from tests.unit.config.test_protection_keys import DEFAULTS as PHASE_5_PROTECTION_DEFAULTS
+from tests.unit.config.test_recon_keys import EXPECTED as PHASE_5_RECON_DEFAULTS
 from tests.unit.config.test_risk_keys import AGGREGATE_DEFAULTS, PHASE_4_DEFAULTS
 from tests.unit.config.test_stream_keys import EXPECTED as PHASE_5_STREAM_DEFAULTS
 from tests.unit.config.test_tool_keys import DEFAULTS as PHASE_5_TOOL_DEFAULTS
@@ -298,6 +299,8 @@ def test_every_registered_default_is_covered_by_a_decision_row() -> None:
     covered |= set(PHASE_5_PROTECTION_DEFAULTS)  # P5 E12: typed in in test_protection_keys.py
     covered |= set(PHASE_5_TOOL_DEFAULTS)  # P5 E14 (C-26): typed in in test_tool_keys.py
     covered |= set(PHASE_5_STREAM_DEFAULTS)  # Phase 5 task E9: typed in test_stream_keys.py
+    covered |= set(PHASE_5_PROTECTION_DEFAULTS)  # Phase 5 task E12: test_protection_keys.py
+    covered |= set(PHASE_5_RECON_DEFAULTS)  # Phase 5 task E13: test_recon_keys.py
     covered |= {  # operational numbers of other documents, checked in test_other_defaults
         k.RUNTIME_DB_BUSY_TIMEOUT_MS.name,
         k.RUNTIME_HEARTBEAT_INTERVAL_S.name,

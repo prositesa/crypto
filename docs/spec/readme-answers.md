@@ -2,6 +2,19 @@
 
 # User answers to the README open questions (RD-Q-nn)
 
+## 2026-10-31 — Kimi independent partial work17–20 only
+
+User directs Kimi to independent components in this order:17 fixtures/logical gates;19 outage/resume and20 wizard/release logical contracts;18 registration/monitoring gates. This supersedes earlier P5/P6 prerequisite priority and B10/SI5 continuation for Kimi. Do not touch P5/P6 files; preserve existing work and reuse qualified evidence without duplicate GREEN.11–16 require producers/runtime and are excluded from this assignment. Runtime integration, router/LIVE, final acceptance and deployment for all11–20 are excluded; no whole-phase closure claims. Claim only unowned files against current plans/amendments and board, use existing PRs, continue next permitted independent component after a delivery/blocker. Existing external follow-up remains every five hours.
+
+
+## 2026-10-30 — Parallel Kimi supervision and quota resumption
+
+Latest continuation decision: after each completed component or dependency blocker, Kimi proactively checks the current board/plans, claims a useful independent unowned scope and continues implementation/checks without a routine handoff request. Respect other owners and prioritize P5/P6 prerequisites; preserve unfinished PRs and evidence, no duplicate GREEN. External supervision remains every five hours.
+
+LATEST same-session user instruction: restart Kimi (supersedes the preceding STOP). Resume the same session on disjoint owned files and reactivate the existing five-hour follow-up. Historical STOP was executed: desktop/webbridge trees terminated and automation paused; no source was deleted. Current restart message delivered at13:21, fresh Thinking/Working and wire activity verified; exact task claim remains pending.
+
+User explicitly directs Codex to supervise Kimi, assign bounded partial deliveries, review progress, and request continuation five hours after each quota stop. Codex, Claude and Kimi work in parallel on disjoint owned files; do not repeat completed implementation or unchanged passing checks. Existing task ownership must be checked before each assignment. This supersedes earlier no-message/no-new-follow-up wording only for Kimi supervision. Thread heartbeat `automation` is ACTIVE at five-hour observation intervals per the later same-session user correction (superseding thirty-minute checks); the five-hour delay is measured from a documented stop (or first current observation if unknown), without quota evasion or account switching. Product acceptance, LIVE, paid calls and router rules remain unchanged.
+
 Date: 2026-10-09. Source: the user's answers in chat. Rows not listed here are still open; "accept defaults" has NOT been given. The user asked that questions be asked in English from this point on.
 
 | ID | Question (short) | Answer | Note |
@@ -1513,3 +1526,37 @@ no LIVE, paid call, credential access, sign-in or RouterOS authority.
 
 The user to Codex01a187fc: «استلم مهمه ٦ من كمي وكمل. ٦ اول شي اغلقها تماما ثم ٧ اغلقها تماما ثم ٨ اغلاق تام». He then confirmed «كيمي وقفت الاستخدام مايحتاج ترسله».
 Codex succeeds Kimi on the SAME unfinished Phase6 branches/worktrees/evidence and existing shared memory. Kimi is usage-stopped as confirmed by the user; no message, resume, schedule or account action is needed. Complete Phase6 first, including its actual required scope, authoritative/target gates, integrated review, verified merges, qualified release/router deployment and formal acceptance; then complete7, then8. This supersedes the earlier P7/P8 work priority and transfers Phase6 ownership to Codex; Claude85437152 retains Phase5. Saved7/8 work is preserved; an already-running check may finish and be recorded, but no later-phase implementation/merge displaces Phase6. Work on named prerequisite producers needed for6 remains allowed with disjoint claims. No gate, authority, custody or LIVE/paid/user-only act is waived.
+
+## 2026-10-30: التوازي داخل المرحلة السادسة
+
+طلب المستخدم تكثيف العمل بالتوازي داخل المرحلة 6 لتسريع إغلاقها. يُقسّم المتبقي إلى مهام مستقلة داخل السادسة مع فصل ملكية الملفات، ويتولى ROOT التكامل والفحوص والإصدار والنشر. يبقى الترتيب: إغلاق 6 بالكامل، ثم 7 بالكامل، ثم 8 بالكامل؛ لا يُسمى إنجاز المكوّن إقفالًا للمرحلة، ولا تُتجاوز بوابات القبول أو أفعال الإنسان المطلوبة. كيمي متوقف بحد الاستخدام ولا يُراسل.
+
+
+## 2026-10-31 — SafeBox gate latency target p99 raised to 5 ms
+
+On the router (trader-test, the target hardware) the SI5 gate write path measured p50 2.20 ms, p99 4.34 ms,
+p99.9 4.69 ms against the plan's p99 3 ms target (si-design PLAN 4.4 "Latency targets on the router"). Told
+this, the user decided: «طيب نزيد الوقت إلى ٥ ملي ثانيه». The gate's p99 target becomes 5 ms; the p99.9
+target stays 6 ms. This amends the si-design latency line for p99 only; no other limit changes, and the
+check stays strict (a run over 5 ms p99 or 6 ms p99.9 is RED).
+
+## 2026-10-31 — HANDOFF and AGENTS.md keep only what is current
+
+The user to Claude (session 85437152): «حدث الهاند اوف احذف كل اللي انتهينا منه وحدث الايجنت واحذف المراحل اللي
+انتهت بالكامل». `docs/HANDOFF.md` now holds only the current state: finished, merged, superseded and historical
+entries and the detail of fully closed phases (1-4) are removed; their record stays in git history. AGENTS.md drops
+superseded and duplicated text and states the current ownership by phase. This replaces the 2026-10-24 practice of
+keeping old checkpoints in HANDOFF marked historical. Open work, active claims with their exact next steps, open PRs
+and open debts stay.
+
+## 2026-10-31 — SafeBox latency acceptance runs on the router only (lead, from the user's router-testing decision)
+
+Applying the user's decisions above ("Tests on the router itself, never emulated"; "SafeBox gate latency target p99
+raised to 5 ms") to si-design PLAN 4.4 "Latency targets on the router": the SI5 latency acceptance
+`tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_5_ms_p99_and_6_ms_p999` runs, and must pass, only
+in router runs on trader-test (`scripts/linux_gate.py router-pytest` / `router-gate`), whose parts alone carry the one
+marker `LINUX_GATE_TARGET=trader-test`. On the laptop's native Docker legs A and B it is skipped with the one exact
+reason `ROUTER_ONLY_REASON`, the only entry of the gate's strict allowset `ALLOWED_NONWINDOWS_SKIPS`, approved for that
+node id alone; there the laptop measured its Docker disk (journal write(2) stalls of 5-22 ms), not the target. A router
+run allows no skip at all, so a skipped or failing latency test there is RED. The 5 ms p99 and 6 ms p99.9 limits and
+every other test are unchanged.

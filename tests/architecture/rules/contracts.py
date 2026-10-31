@@ -93,7 +93,7 @@ SB03_SOURCES = (
     | {
         "trader.adapters.binance", "trader.adapters.bybit", "trader.adapters.okx",
         "trader.adapters.kraken", "trader.adapters.paper", "trader.adapters.sim",
-        "trader.admin.ctl", "trader.admin.audit",
+        "trader.admin.ctl", "trader.admin.audit", "trader.admin.api",
     }
 )  # fmt: skip
 

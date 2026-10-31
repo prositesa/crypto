@@ -923,6 +923,14 @@ PHASE_5_GRANTS: tuple[Grant, ...] = (
         "executor only, no write port, signing, network or trading-authority capability.",
     ),
     Grant(
+        "src/trader/admin/api/api.py",
+        "SCOPE-LATER",
+        "class AdminApi",
+        _PHASE_5 + " E17; PLAN 4.3 with AMENDMENT 5; the core.sock admin verbs",
+        "Exact AdminApi definition; the 4.3 peer matrix, audit-first authority and injected "
+        "ControlDesk, resume, limits, recon and read ports only; no order, signing or network.",
+    ),
+    Grant(
         "src/trader/execution/oms.py",
         "SCOPE-LATER",
         "class OMS",

@@ -212,6 +212,7 @@ PINNED_PHASE_5_RESTRICTED: tuple[tuple[str, str, str], ...] = (
     ("src/trader/adapters/sim/exchange.py", "SCOPE-TRADE", "defines submit_order"),
     ("src/trader/adapters/sim/scripts.py", "SCOPE-STREAM", "identifier LISTENKEY_EXPIRE"),
     ("src/trader/adapters/sim/scripts.py", "SCOPE-STREAM", "literal 'LISTENKEY_EXPIRE'"),
+    ("src/trader/admin/api/api.py", "SCOPE-LATER", "class AdminApi"),
     ("src/trader/admin/audit/audit.py", "SCOPE-LATER", "class Audit"),
     ("src/trader/bus/outbox.py", "SCOPE-LATER", "class Bus"),
     ("src/trader/bus/timers.py", "SCOPE-LATER", "class Timers"),
@@ -569,7 +570,7 @@ def test_phase_5_opens_exactly_its_named_homes_and_only_owned_declarations() -> 
         "trader.sys.control",
     } == PHASE_5_PACKAGES
     assert not PHASE_5_PACKAGES & BEFORE_PHASE_5_PACKAGES
-    assert len(PHASE_5_GRANTS) == 60
+    assert len(PHASE_5_GRANTS) == 61
     assert {grant.rule for grant in PHASE_5_GRANTS} == {
         "SCOPE-NET",
         "SCOPE-TRADE",
@@ -651,6 +652,7 @@ def test_phase_5_grants_are_pinned_by_identity_and_name_their_owner() -> None:
         ("src/trader/adapters/sim/exchange.py", "SCOPE-TRADE", "defines submit_order"),
         ("src/trader/adapters/sim/scripts.py", "SCOPE-STREAM", "identifier LISTENKEY_EXPIRE"),
         ("src/trader/adapters/sim/scripts.py", "SCOPE-STREAM", "literal 'LISTENKEY_EXPIRE'"),
+        ("src/trader/admin/api/api.py", "SCOPE-LATER", "class AdminApi"),
         ("src/trader/admin/audit/audit.py", "SCOPE-LATER", "class Audit"),
         ("src/trader/bus/outbox.py", "SCOPE-LATER", "class Bus"),
         ("src/trader/bus/timers.py", "SCOPE-LATER", "class Timers"),

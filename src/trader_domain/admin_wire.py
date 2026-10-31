@@ -154,6 +154,9 @@ _Reason = Annotated[
     str, StringConstraints(strict=True, min_length=REASON_MIN, max_length=REASON_MAX)
 ]
 _KeyName = Annotated[str, StringConstraints(strict=True, pattern=r"^[a-z][a-z0-9_.]{0,127}$")]
+_TripId = Annotated[
+    str, StringConstraints(strict=True, pattern=r"^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$")
+]
 _Limit = Annotated[int, Field(strict=True, ge=1, le=MAX_ROWS)]
 Scalar = _Text | Annotated[int, Field(strict=True)] | bool | None
 Row = Annotated[tuple[tuple[_FieldName, Scalar], ...], Field(min_length=1, max_length=MAX_FIELDS)]
@@ -237,7 +240,7 @@ class EmergencyStopRequest(_Confirmed):
     verb: Literal["emergency.stop"]
 
 
-class EmergencyCloseAllRequest(_Confirmed):
+class EmergencyCloseOutRequest(_Confirmed):
     verb: Literal["emergency.close_all"]
 
 
@@ -246,8 +249,12 @@ class EmergencyCancelEntriesRequest(_Confirmed):
 
 
 class RiskResumeRequest(_Request):
+    """``trip`` is the trip's kind as the caller saw it: a HUMAN-only kind is refused at once
+    (its resume is on the safe-box page); the resume itself judges the stored trip by id."""
+
     verb: Literal["risk.resume"]
     book: RiskBook
+    trip_id: _TripId
     trip: TripKind
     reason: _Reason
 
@@ -343,7 +350,7 @@ AdminRequest = (
     | SafeboxStatusRequest
     | LiveStopRequest
     | EmergencyStopRequest
-    | EmergencyCloseAllRequest
+    | EmergencyCloseOutRequest
     | EmergencyCancelEntriesRequest
     | RiskResumeRequest
     | LimitsSetRequest

@@ -1,0 +1,114 @@
+{
+  "head": "384ca3c3731bc4869f9db34f75fb6217e2bc2633",
+  "archive_sha256": "0d97b76c2b90b1e5fc4adc2dee5614f73d9eb22cc8cfd4a0b9a7471da5f5b834",
+  "file_count": 2029,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "RED_OR_UNQUALIFIED",
+  "label": "P5-READ-BOUNDARY-FAILED-NEW-AFFECTED",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/service/test_admin_composition.py::test_peer_refusal_and_human_page_redirect_precede_missing_producers[request_1]",
+    "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+    "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists",
+    "tests/architecture/test_working_limits_writers.py::test_only_r8_writes_the_working_limits",
+    "tests/unit/service/test_admin_reads.py::test_native_sqlite_read_failure_is_translated_only_by_store",
+    "tests/unit/service/test_admin_reads.py::test_risk_projection_refuses_unsafe_exposed_facts_without_rebuilding_working_limits",
+    "tests/unit/service/test_admin_reads.py::test_risk_projection_refuses_missing_native_fact_without_raw_error",
+    "tests/unit/service/test_admin_reads.py::test_risk_status_requires_actual_typed_source_and_preserves_unrestored_facts",
+    "tests/unit/service/test_admin_reads.py::test_orders_are_verified_bounded_stably_ordered_and_never_write",
+    "tests/unit/service/test_admin_reads.py::test_fills_order_by_exchange_event_then_full_identity_and_keep_exact_money",
+    "tests/unit/service/test_admin_reads.py::test_journal_tail_is_sequence_bounded_and_never_exports_private_payload",
+    "tests/unit/service/test_admin_reads.py::test_async_read_queues_on_actual_writer_without_blocking_event_loop",
+    "tests/unit/service/test_admin_reads.py::test_read_wait_budget_and_cancellation_do_not_turn_late_reads_into_writes"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-read-boundary1\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P5-READ-BOUNDARY-FAILED-NEW-AFFECTED",
+    "--",
+    "tests/unit/service/test_admin_composition.py::test_peer_refusal_and_human_page_redirect_precede_missing_producers[request_1]",
+    "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+    "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists",
+    "tests/architecture/test_working_limits_writers.py::test_only_r8_writes_the_working_limits",
+    "tests/unit/service/test_admin_reads.py::test_native_sqlite_read_failure_is_translated_only_by_store",
+    "tests/unit/service/test_admin_reads.py::test_risk_projection_refuses_unsafe_exposed_facts_without_rebuilding_working_limits",
+    "tests/unit/service/test_admin_reads.py::test_risk_projection_refuses_missing_native_fact_without_raw_error",
+    "tests/unit/service/test_admin_reads.py::test_risk_status_requires_actual_typed_source_and_preserves_unrestored_facts",
+    "tests/unit/service/test_admin_reads.py::test_orders_are_verified_bounded_stably_ordered_and_never_write",
+    "tests/unit/service/test_admin_reads.py::test_fills_order_by_exchange_event_then_full_identity_and_keep_exact_money",
+    "tests/unit/service/test_admin_reads.py::test_journal_tail_is_sequence_bounded_and_never_exports_private_payload",
+    "tests/unit/service/test_admin_reads.py::test_async_read_queues_on_actual_writer_without_blocking_event_loop",
+    "tests/unit/service/test_admin_reads.py::test_read_wait_budget_and_cancellation_do_not_turn_late_reads_into_writes"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 1,
+  "seconds": 50.340771300019696,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P5-READ-BOUNDARY-FAILED-NEW-AFFECTED",
+    "head": "unknown",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-B failed with exit 1",
+      "failed: tests/unit/service/test_admin_reads.py::test_native_sqlite_read_failure_is_translated_only_by_store[DROP TABLE audit_log-journal]"
+    ],
+    "started_utc": "2026-10-31T19:15:31.677845+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 166360,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 21.2,
+        "tail": "{\"files\": 2029, \"directories\": 183, \"skipped\": 0}",
+        "files": 2029,
+        "directories": 183,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.2,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 22.8,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1,
+            "passed": 36
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/service/test_admin_reads.py::test_native_sqlite_read_failure_is_translated_only_by_store[DROP TABLE audit_log-journal]",
+              "kind": "failed",
+              "fingerprint": "fa69aefc1b6b7de2ab46b943074469e0849be1e2717ae9547119a5814c97cc12",
+              "lines": [
+                "E           sqlite3.DatabaseError: not authorized",
+                "E               trader.store.errors.StatementRefusedError: STATEMENT_REFUSED: writer connection refused: 'DROP TABLE audit_log'"
+              ]
+            }
+          ],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": false,
+  "log_sha256": "ae4e0b56f9a627006be8a0bb842f188b92c8e51ee8dfae116c3f1b10d8c3ff41"
+}

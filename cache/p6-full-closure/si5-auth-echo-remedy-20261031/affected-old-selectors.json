@@ -1,0 +1,43 @@
+{
+  "test_file": "tests/safebox/gate/test_websock.py",
+  "selectors": [
+    "tests/safebox/gate/test_websock.py::test_every_builder_makes_only_allowed_frames",
+    "tests/safebox/gate/test_websock.py::test_bybit_authenticates_subscribes_pings_and_relays",
+    "tests/safebox/gate/test_websock.py::test_a_session_never_uses_its_tls_connection_from_two_threads_at_once",
+    "tests/safebox/gate/test_websock.py::test_a_refused_logon_ends_the_session_with_a_gap_and_subscribes_nothing",
+    "tests/safebox/gate/test_websock.py::test_okx_logs_in_before_it_subscribes_and_pings_with_its_text_ping",
+    "tests/safebox/gate/test_websock.py::test_kraken_answers_its_challenge_and_subscribes_every_feed",
+    "tests/safebox/gate/test_websock.py::test_the_binance_user_stream_uses_sbox_own_listen_key_and_sends_no_frame",
+    "tests/safebox/gate/test_websock.py::test_listen_key_expired_is_never_relayed_and_ends_the_session",
+    "tests/safebox/gate/test_websock.py::test_a_frame_outside_the_grammar_is_refused_before_it_is_sent",
+    "tests/safebox/gate/test_websock.py::test_a_refused_okx_login_ends_the_session_before_any_subscribe",
+    "tests/safebox/gate/test_websock.py::test_each_okx_session_may_send_only_its_own_fixed_channel_list",
+    "tests/safebox/gate/test_websock.py::test_m19_3_the_okx_business_session_logs_in_then_subscribes_orders_algo",
+    "tests/safebox/gate/test_websock.py::test_the_stream_is_live_again_after_the_subscribe_answer_and_says_so_with_a_gap",
+    "tests/safebox/gate/test_websock.py::test_a_refused_subscribe_ends_the_session_and_it_is_never_live",
+    "tests/safebox/gate/test_websock.py::test_an_okx_connection_count_error_after_the_acknowledgement_ends_the_session",
+    "tests/safebox/gate/test_websock.py::test_a_refusal_after_the_session_is_live_ends_it",
+    "tests/safebox/gate/test_websock.py::test_the_okx_stream_is_live_again_only_when_both_of_its_sessions_are"
+  ],
+  "reason": "Actual changed public builders/_logon and shared inbound decoded-secret fence affect these normal/refusal/subscription/TLS/Bybit/OKX/Binance/Kraken paths. Old grammar/liveness/keepalive implementation AST is exact; these are concrete input-qualified checks, not a replayed whole phase. Parent chooses authoritative frozen affected scope.",
+  "existing_ASTs": {
+    "test_every_builder_makes_only_allowed_frames": "733a479e53463f06304df9814120db4c41761252b7e395c89c106e1098be0074",
+    "test_bybit_authenticates_subscribes_pings_and_relays": "441c767e6b6d8f03b5d3a4336a2ef1125439282d2def6e4ad59259395fdabb54",
+    "test_a_session_never_uses_its_tls_connection_from_two_threads_at_once": "1dfc2dd9965884821c3735cb9abfdf5844fdb5296532aa3049e2177dc7388786",
+    "test_a_refused_logon_ends_the_session_with_a_gap_and_subscribes_nothing": "32f239a2b8076263525b6fe8e5b4a6bb99de92244e6ada0d6dc5f61ec70ad1f7",
+    "test_okx_logs_in_before_it_subscribes_and_pings_with_its_text_ping": "64bef4ce8be0b6d016be7ba1cbe91d741c1f455fb5e234fd29992bc702d802d1",
+    "test_kraken_answers_its_challenge_and_subscribes_every_feed": "087b2e8ecb8f5ddb57d67e9060a6948d41e664b76ab22957d385af4e61a90e5a",
+    "test_the_binance_user_stream_uses_sbox_own_listen_key_and_sends_no_frame": "80ddd64304a454099c39e82c17aaf4985eec953602a113d3a897b5e283ba29bf",
+    "test_listen_key_expired_is_never_relayed_and_ends_the_session": "bcd95e8d5ece1dedb24d90a5dc74710b22b0d53dc5004c5a8385793c11945de1",
+    "test_a_frame_outside_the_grammar_is_refused_before_it_is_sent": "1c8a955ee1c335e59ac1f0db166ff2220f9732dbea8fc7fb9c53e986affd0eaa",
+    "test_a_refused_okx_login_ends_the_session_before_any_subscribe": "f4fc2da8183acf4195566e6e0d4295a40e9e9a6f0c01cd9ce5ebe0df4cc086ec",
+    "test_each_okx_session_may_send_only_its_own_fixed_channel_list": "1c85692084df4a20aa88f3c13cd3f2e0c540cb4aae78b83443d02205c9e7b44c",
+    "test_m19_3_the_okx_business_session_logs_in_then_subscribes_orders_algo": "4dae2d650c9caffdbe0258a7dc7ed586e953bb0c3e2670a7ed1f09c34bf3044b",
+    "test_the_stream_is_live_again_after_the_subscribe_answer_and_says_so_with_a_gap": "ce020448027ca66c38e5eb125f441541d6d91ee1c03f7f3a6b30456da0914e4a",
+    "test_a_refused_subscribe_ends_the_session_and_it_is_never_live": "f73c41a9565cca43cfc352e1ff587bb8e064ece0cf8170011af627f2caae7f68",
+    "test_an_okx_connection_count_error_after_the_acknowledgement_ends_the_session": "6c51b302b9a23a4af0e4e0e501c83c2bb1b712e7b9165e96e11013d75c719a00",
+    "test_a_refusal_after_the_session_is_live_ends_it": "2f0620c790b31852bd88a36b2270ce13e2e9c4ccb251ed5367a6b829d3ab62fd",
+    "test_the_okx_stream_is_live_again_only_when_both_of_its_sessions_are": "63f10628071a6e6f620e8a8aaa5c81c28cc3c3f0340e7ef75e8ac315fbd34dad"
+  },
+  "old_tests_untouched": true
+}

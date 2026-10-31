@@ -1,0 +1,319 @@
+--- src/trader_safebox/gate/websock.py (512cc/eadec)
++++ src/trader_safebox/gate/websock.py
+@@ -179,15 +179,26 @@
+     return [dict(channel) for channel in channels]
+ 
+ 
++def _bybit_auth(key: VenueKey, *, expires_ms: int) -> tuple[str, tuple[str, ...]]:
++    api_key, expires, signature = wsauth.bybit(key, expires_ms=expires_ms)
++    frame = _dump({"op": "auth", "args": [api_key, int(expires), signature]})
++    return frame, tuple(value for value in (api_key, signature) if value)
++
++
+ def bybit_auth(key: VenueKey, *, expires_ms: int) -> str:
+-    api_key, expires, signature = wsauth.bybit(key, expires_ms=expires_ms)
+-    return _dump({"op": "auth", "args": [api_key, int(expires), signature]})
+-
+-
+-def okx_login(key: HmacSigningKey, *, timestamp_s: int) -> str:
++    return _bybit_auth(key, expires_ms=expires_ms)[0]
++
++
++def _okx_login(key: HmacSigningKey, *, timestamp_s: int) -> tuple[str, tuple[str, ...]]:
+     api_key, passphrase, stamp, signature = wsauth.okx(key, timestamp_s=timestamp_s)
+     fields = {"apiKey": api_key, "passphrase": passphrase, "timestamp": stamp, "sign": signature}
+-    return _dump({"op": "login", "args": [fields]})
++    return _dump({"op": "login", "args": [fields]}), tuple(
++        value for value in (api_key, passphrase, signature) if value
++    )
++
++
++def okx_login(key: HmacSigningKey, *, timestamp_s: int) -> str:
++    return _okx_login(key, timestamp_s=timestamp_s)[0]
+ 
+ 
+ def kraken_challenge(key: HmacSigningKey) -> str:
+@@ -628,11 +639,43 @@
+             self._live()
+             self._relay_until(session, stop, listen, secrets)
+ 
++    @staticmethod
++    def _has_secret(text: str, listen: ListenKey | None, secrets: tuple[str, ...]) -> bool:
++        """Check original bytes and decoded strings, including duplicate JSON fields.
++
++        Only session authentication values are held here, never signing keys. Keeping
++        object pairs preserves even an overwritten value that a downstream parser may
++        interpret differently. Malformed private data cannot prove it is secret-free.
++        """
++
++        def found(value: str) -> bool:
++            return (listen is not None and listen.found_in(value)) or any(
++                secret in value for secret in secrets
++            )
++
++        if found(text):
++            return True
++        if listen is None and not secrets:
++            return False
++        try:
++            value: object = json.loads(text, object_pairs_hook=list, parse_constant=_refuse)
++        except (ValueError, RecursionError):
++            return True
++        pending = [value]
++        while pending:
++            item = pending.pop()
++            if isinstance(item, str):
++                if found(item):
++                    return True
++            elif isinstance(item, (list, tuple)):
++                pending.extend(item)
++        return False
++
+     def _inbound(self, text: str, listen: ListenKey | None, secrets: tuple[str, ...]) -> None:
+         venue = self._spec.venue
+         if not relayable(venue, text):
+             return
+-        if (listen is not None and listen.found_in(text)) or any(s in text for s in secrets):
++        if self._has_secret(text, listen, secrets):
+             self._relay.gap(venue)  # withheld: a secret of this session never reaches core
+             return
+         self._relay.publish(venue, text)
+@@ -736,17 +779,19 @@
+         """Log on; returns the session's secrets an inbound frame may echo (never relayed)."""
+         venue = self._spec.venue
+         if venue is Venue.BYBIT:
+-            self._send(session, bybit_auth(key, expires_ms=self._stamp_ms() + AUTH_EXPIRY_MS))
++            frame, secrets = _bybit_auth(key, expires_ms=self._stamp_ms() + AUTH_EXPIRY_MS)
++            self._send(session, frame)
+             self._await(session, lambda doc: doc.get("op") == "auth" and doc.get("success") is True)
+-            return ()
++            return secrets
+         if venue is Venue.BINANCE:
+             return ()  # the listenKey in the path is the authentication; nothing is sent
+         if type(key) is not HmacSigningKey:
+             raise SessionError("key refused")
+         if venue is Venue.OKX:
+-            self._send(session, okx_login(key, timestamp_s=self._stamp_ms() // _MS_PER_S))
++            frame, secrets = _okx_login(key, timestamp_s=self._stamp_ms() // _MS_PER_S)
++            self._send(session, frame)
+             self._await(session, lambda doc: doc.get("event") == "login" and doc.get("code") == "0")
+-            return ()
++            return secrets
+         self._send(session, kraken_challenge(key))
+         answer = self._await(
+             session,
+--- tests/safebox/gate/test_websock.py (512cc/eadec)
++++ tests/safebox/gate/test_websock.py
+@@ -901,3 +901,212 @@
+         stop.set()
+         thread.join(10)
+     assert results == [healthy]
++
++
++@pytest.mark.parametrize(
++    ("segment", "field"),
++    [
++        ("BYBIT_LINEAR", "apiKey"),
++        ("BYBIT_LINEAR", "sign"),
++        (OKX_SWAP, "apiKey"),
++        (OKX_SWAP, "passphrase"),
++        (OKX_SWAP, "sign"),
++        (OKX_BUSINESS, "apiKey"),
++        (OKX_BUSINESS, "passphrase"),
++        (OKX_BUSINESS, "sign"),
++    ],
++)
++@pytest.mark.parametrize("encoded", [False, True])
++def test_actual_sent_authentication_echo_is_withheld_with_gap_before_next_event(
++    certs: Certs, relay: Relay, segment: str, field: str, encoded: bool
++) -> None:
++    """Synthetic TLS venue echoes the actual captured auth, not a regenerated signature."""
++    spec = spec_of(segment)
++    ws = WsFake(certs, spec.venue)
++    collected = Collected(relay.attach(spec.venue))
++    stop, thread = running(session(certs, spec, ws, relay))
++    try:
++        assert ws.subscribed.wait(10)
++        assert wait_until(lambda: collected.has(None))
++        collected.items.clear()
++        auth = json.loads(ws.received[0])
++        value = (
++            auth["args"][0 if field == "apiKey" else 2]
++            if spec.venue is Venue.BYBIT
++            else auth["args"][0][field]
++        )
++        assert type(value) is str
++        assert value
++        base = {"topic": "order"} if spec.venue is Venue.BYBIT else {"arg": {"channel": "orders"}}
++        echo = json.dumps({**base, "data": [{"note": value}]})
++        if encoded:
++            escaped = "".join("\\u" + format(ord(char), "04x") for char in value)
++            echo = echo.replace(json.dumps(value), '"' + escaped + '"')
++            assert value not in echo
++            assert json.loads(echo)["data"][0]["note"] == value
++        ws.push(echo)
++        event = json.dumps({**base, "data": []})
++        ws.push(event)
++        assert wait_until(lambda: collected.has(event))
++        assert collected.items == [None, event]
++        assert echo not in collected.items
++        assert thread.is_alive()
++    finally:
++        stop.set()
++        thread.join(10)
++        ws.stop()
++    assert not thread.is_alive()
++
++
++@pytest.mark.parametrize(
++    ("segment", "field"),
++    [
++        ("BYBIT_LINEAR", "apiKey"),
++        ("BYBIT_LINEAR", "sign"),
++        (OKX_SWAP, "apiKey"),
++        (OKX_SWAP, "passphrase"),
++        (OKX_SWAP, "sign"),
++        (OKX_BUSINESS, "apiKey"),
++        (OKX_BUSINESS, "passphrase"),
++        (OKX_BUSINESS, "sign"),
++    ],
++)
++@pytest.mark.parametrize("echo_mode", ["duplicate-value", "duplicate-key", "malformed"])
++def test_duplicate_or_malformed_encoded_sent_auth_is_withheld_before_normal_event(
++    certs: Certs,
++    relay: Relay,
++    segment: str,
++    field: str,
++    echo_mode: str,
++) -> None:
++    """Real synthetic TLS session: every echoed byte comes from its captured sent login."""
++    spec = spec_of(segment)
++    ws = WsFake(certs, spec.venue)
++    collected = Collected(relay.attach(spec.venue))
++    stop, thread = running(session(certs, spec, ws, relay))
++    try:
++        assert ws.subscribed.wait(10)
++        assert wait_until(lambda: collected.has(None))
++        collected.items.clear()
++        auth = json.loads(ws.received[0])
++        value = (
++            auth["args"][0 if field == "apiKey" else 2]
++            if spec.venue is Venue.BYBIT
++            else auth["args"][0][field]
++        )
++        assert type(value) is str
++        assert value
++        escaped = "".join("\\u" + format(ord(char), "04x") for char in value)
++        quoted = '"' + escaped + '"'
++        base = {"topic": "order"} if spec.venue is Venue.BYBIT else {"arg": {"channel": "orders"}}
++        prefix = json.dumps(base)[:-1] + ',"data":['
++        if echo_mode == "duplicate-value":
++            echo = prefix + '{"note":' + quoted + ',"note":"public-data"}]}'
++            assert json.loads(echo)["data"][0]["note"] == "public-data"
++        elif echo_mode == "duplicate-key":
++            echo = prefix + "{" + quoted + ':"first",' + quoted + ':"public-data"}]}'
++            assert json.loads(echo)["data"][0][value] == "public-data"
++        else:
++            echo = prefix + '{"note":' + quoted + "}"
++            with pytest.raises(ValueError, match="delimiter"):
++                json.loads(echo)
++        assert value not in echo
++        ws.push(echo)
++        event = json.dumps({**base, "data": []})
++        ws.push(event)
++        assert wait_until(lambda: collected.has(event))
++        assert collected.items == [None, event]
++        assert echo not in collected.items
++        assert thread.is_alive()
++    finally:
++        stop.set()
++        thread.join(10)
++        ws.stop()
++    assert not thread.is_alive()
++
++
++@pytest.mark.parametrize("segment", ["BYBIT_LINEAR", OKX_SWAP, OKX_BUSINESS])
++def test_actual_logon_signs_once_with_same_key_and_retains_exact_sent_values(
++    certs: Certs,
++    relay: Relay,
++    segment: str,
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    spec = spec_of(segment)
++    key = bybit_key() if spec.venue is Venue.BYBIT else okx_key()
++    calls: list[tuple[bytes, bool]] = []
++    original = HmacSigningKey.sign
++
++    def sign(owner: HmacSigningKey, message: bytes, *, sha512: bool = False) -> bytes:
++        assert owner is key
++        calls.append((message, sha512))
++        return original(owner, message, sha512=sha512)
++
++    monkeypatch.setattr(HmacSigningKey, "sign", sign)
++    ws = WsFake(certs, spec.venue)
++    collected = Collected(relay.attach(spec.venue))
++    target = session(certs, spec, ws, relay, source=StaticKeys({spec.venue: key}))
++    stop, thread = running(target)
++    try:
++        assert ws.subscribed.wait(10)
++        assert wait_until(lambda: collected.has(None))
++        assert len(calls) == 1
++        assert calls[0][1] is False
++        auth = json.loads(ws.received[0])
++        secrets: tuple[str, ...]
++        if spec.venue is Venue.BYBIT:
++            api_key, expires, signature = auth["args"]
++            assert calls[0][0] == ("GET/realtime" + str(expires)).encode("ascii")
++            secrets = (api_key, signature)
++        else:
++            fields = auth["args"][0]
++            assert calls[0][0] == (fields["timestamp"] + "GET/users/self/verify").encode("ascii")
++            secrets = (fields["apiKey"], fields["passphrase"], fields["sign"])
++        assert all(type(value) is str and value for value in secrets)
++        assert all(
++            PrivateSession._has_secret(json.dumps({"note": value}), None, secrets)
++            for value in secrets
++        )
++        assert [json.loads(frame)["op"] for frame in ws.received[:2]] == [
++            "auth" if spec.venue is Venue.BYBIT else "login",
++            "subscribe",
++        ]
++        assert all(outbound_allowed(spec.venue, frame, segment=segment) for frame in ws.received)
++    finally:
++        stop.set()
++        thread.join(10)
++        ws.stop()
++    assert not thread.is_alive()
++
++
++@pytest.mark.parametrize("venue", [Venue.BYBIT, Venue.OKX])
++def test_public_auth_builder_bytes_match_single_signed_internal_frame(
++    venue: Venue,
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    key = bybit_key() if venue is Venue.BYBIT else okx_key()
++    calls: list[bytes] = []
++    original = HmacSigningKey.sign
++
++    def sign(owner: HmacSigningKey, message: bytes, *, sha512: bool = False) -> bytes:
++        assert owner is key
++        calls.append(message)
++        return original(owner, message, sha512=sha512)
++
++    monkeypatch.setattr(HmacSigningKey, "sign", sign)
++    if venue is Venue.BYBIT:
++        frame, retained = websock._bybit_auth(key, expires_ms=123)
++        assert len(calls) == 1
++        api_key, expires, signature = json.loads(frame)["args"]
++        assert retained == (api_key, signature)
++        assert type(expires) is int
++        assert bybit_auth(key, expires_ms=123) == frame
++    else:
++        frame, retained = websock._okx_login(key, timestamp_s=123)
++        assert len(calls) == 1
++        fields = json.loads(frame)["args"][0]
++        assert retained == (fields["apiKey"], fields["passphrase"], fields["sign"])
++        assert type(fields["timestamp"]) is str
++        assert okx_login(key, timestamp_s=123) == frame
++    assert len(calls) == 2
++    assert calls[0] == calls[1]

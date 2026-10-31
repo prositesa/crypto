@@ -1,0 +1,1599 @@
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:181:13
+    |
+179 |         ping = ping_frame(venue)
+180 |         for frame in [*built, *([ping] if ping is not None else [])]:
+181 |             assert outbound_allowed(venue, frame), (venue, frame)
+    |             ^^^^^^
+182 |     assert json.loads(subscribe_frames(Venue.BYBIT)[0])["args"] == list(BYBIT_TOPICS)
+183 |     assert len(frames[Venue.KRAKEN]) == 1 + len(KRAKEN_FEEDS)
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:182:5
+    |
+180 |         for frame in [*built, *([ping] if ping is not None else [])]:
+181 |             assert outbound_allowed(venue, frame), (venue, frame)
+182 |     assert json.loads(subscribe_frames(Venue.BYBIT)[0])["args"] == list(BYBIT_TOPICS)
+    |     ^^^^^^
+183 |     assert len(frames[Venue.KRAKEN]) == 1 + len(KRAKEN_FEEDS)
+184 |     assert subscribe_frames(Venue.BINANCE) == ()
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:183:5
+    |
+181 |             assert outbound_allowed(venue, frame), (venue, frame)
+182 |     assert json.loads(subscribe_frames(Venue.BYBIT)[0])["args"] == list(BYBIT_TOPICS)
+183 |     assert len(frames[Venue.KRAKEN]) == 1 + len(KRAKEN_FEEDS)
+    |     ^^^^^^
+184 |     assert subscribe_frames(Venue.BINANCE) == ()
+185 |     assert ping_frame(Venue.BINANCE) is None
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:184:5
+    |
+182 |     assert json.loads(subscribe_frames(Venue.BYBIT)[0])["args"] == list(BYBIT_TOPICS)
+183 |     assert len(frames[Venue.KRAKEN]) == 1 + len(KRAKEN_FEEDS)
+184 |     assert subscribe_frames(Venue.BINANCE) == ()
+    |     ^^^^^^
+185 |     assert ping_frame(Venue.BINANCE) is None
+186 |     assert ping_frame(Venue.KRAKEN) is None
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:185:5
+    |
+183 |     assert len(frames[Venue.KRAKEN]) == 1 + len(KRAKEN_FEEDS)
+184 |     assert subscribe_frames(Venue.BINANCE) == ()
+185 |     assert ping_frame(Venue.BINANCE) is None
+    |     ^^^^^^
+186 |     assert ping_frame(Venue.KRAKEN) is None
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:186:5
+    |
+184 |     assert subscribe_frames(Venue.BINANCE) == ()
+185 |     assert ping_frame(Venue.BINANCE) is None
+186 |     assert ping_frame(Venue.KRAKEN) is None
+    |     ^^^^^^
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:215:5
+    |
+213 | )  # fmt: skip
+214 | def test_order_operations_and_other_frames_are_never_allowed(venue: Venue, frame: str) -> None:
+215 |     assert not outbound_allowed(venue, frame)
+    |     ^^^^^^
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:239:9
+    |
+237 |     frame = json.dumps({**extra, field: op, "args": args})
+238 |     if outbound_allowed(venue, frame):
+239 |         assert venue is not Venue.BINANCE
+    |         ^^^^^^
+240 |         assert op in SAFE_OPS
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:240:9
+    |
+238 |     if outbound_allowed(venue, frame):
+239 |         assert venue is not Venue.BINANCE
+240 |         assert op in SAFE_OPS
+    |         ^^^^^^
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:244:5
+    |
+243 | def test_the_venues_control_answers_are_not_relayed() -> None:
+244 |     assert not relayable(Venue.OKX, "pong")
+    |     ^^^^^^
+245 |     assert not relayable(Venue.BYBIT, '{"success":true,"op":"auth","conn_id":"c"}')
+246 |     assert not relayable(Venue.BYBIT, '{"success":true,"ret_msg":"pong","op":"ping"}')
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:245:5
+    |
+243 | def test_the_venues_control_answers_are_not_relayed() -> None:
+244 |     assert not relayable(Venue.OKX, "pong")
+245 |     assert not relayable(Venue.BYBIT, '{"success":true,"op":"auth","conn_id":"c"}')
+    |     ^^^^^^
+246 |     assert not relayable(Venue.BYBIT, '{"success":true,"ret_msg":"pong","op":"ping"}')
+247 |     assert not relayable(Venue.KRAKEN, '{"event":"challenge","message":"m"}')
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:246:5
+    |
+244 |     assert not relayable(Venue.OKX, "pong")
+245 |     assert not relayable(Venue.BYBIT, '{"success":true,"op":"auth","conn_id":"c"}')
+246 |     assert not relayable(Venue.BYBIT, '{"success":true,"ret_msg":"pong","op":"ping"}')
+    |     ^^^^^^
+247 |     assert not relayable(Venue.KRAKEN, '{"event":"challenge","message":"m"}')
+248 |     assert relayable(Venue.BYBIT, '{"topic":"order","data":[]}')
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:247:5
+    |
+245 |     assert not relayable(Venue.BYBIT, '{"success":true,"op":"auth","conn_id":"c"}')
+246 |     assert not relayable(Venue.BYBIT, '{"success":true,"ret_msg":"pong","op":"ping"}')
+247 |     assert not relayable(Venue.KRAKEN, '{"event":"challenge","message":"m"}')
+    |     ^^^^^^
+248 |     assert relayable(Venue.BYBIT, '{"topic":"order","data":[]}')
+249 |     assert relayable(Venue.OKX, '{"arg":{"channel":"orders"},"data":[]}')
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:248:5
+    |
+246 |     assert not relayable(Venue.BYBIT, '{"success":true,"ret_msg":"pong","op":"ping"}')
+247 |     assert not relayable(Venue.KRAKEN, '{"event":"challenge","message":"m"}')
+248 |     assert relayable(Venue.BYBIT, '{"topic":"order","data":[]}')
+    |     ^^^^^^
+249 |     assert relayable(Venue.OKX, '{"arg":{"channel":"orders"},"data":[]}')
+250 |     assert relayable(Venue.BINANCE, '{"e":"ORDER_TRADE_UPDATE"}')
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:249:5
+    |
+247 |     assert not relayable(Venue.KRAKEN, '{"event":"challenge","message":"m"}')
+248 |     assert relayable(Venue.BYBIT, '{"topic":"order","data":[]}')
+249 |     assert relayable(Venue.OKX, '{"arg":{"channel":"orders"},"data":[]}')
+    |     ^^^^^^
+250 |     assert relayable(Venue.BINANCE, '{"e":"ORDER_TRADE_UPDATE"}')
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:250:5
+    |
+248 |     assert relayable(Venue.BYBIT, '{"topic":"order","data":[]}')
+249 |     assert relayable(Venue.OKX, '{"arg":{"channel":"orders"},"data":[]}')
+250 |     assert relayable(Venue.BINANCE, '{"e":"ORDER_TRADE_UPDATE"}')
+    |     ^^^^^^
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:272:5
+    |
+270 | )  # fmt: skip
+271 | def test_answers_that_echo_a_session_secret_are_never_relayed(venue: Venue, frame: str) -> None:
+272 |     assert not relayable(venue, frame)
+    |     ^^^^^^
+273 |     assert relayable(Venue.KRAKEN, '{"feed":"fills","fills":[]}')
+274 |     assert relayable(Venue.KRAKEN, '{"event":"info","version":1}')
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:273:5
+    |
+271 | def test_answers_that_echo_a_session_secret_are_never_relayed(venue: Venue, frame: str) -> None:
+272 |     assert not relayable(venue, frame)
+273 |     assert relayable(Venue.KRAKEN, '{"feed":"fills","fills":[]}')
+    |     ^^^^^^
+274 |     assert relayable(Venue.KRAKEN, '{"event":"info","version":1}')
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:274:5
+    |
+272 |     assert not relayable(venue, frame)
+273 |     assert relayable(Venue.KRAKEN, '{"feed":"fills","fills":[]}')
+274 |     assert relayable(Venue.KRAKEN, '{"event":"info","version":1}')
+    |     ^^^^^^
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:311:9
+    |
+309 |     stop, thread = running(session(certs, SPEC[Venue.BYBIT], bybit_ws, relay, ping_s=0.2))
+310 |     try:
+311 |         assert bybit_ws.subscribed.wait(10)
+    |         ^^^^^^
+312 |         event = '{"topic":"order","data":[{"orderLinkId":"x"}]}'
+313 |         bybit_ws.push(event)
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:314:9
+    |
+312 |         event = '{"topic":"order","data":[{"orderLinkId":"x"}]}'
+313 |         bybit_ws.push(event)
+314 |         assert wait_until(lambda: collected.has(event))
+    |         ^^^^^^
+315 |         assert wait_until(lambda: '{"op":"ping"}' in bybit_ws.received)
+316 |     finally:
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:315:9
+    |
+313 |         bybit_ws.push(event)
+314 |         assert wait_until(lambda: collected.has(event))
+315 |         assert wait_until(lambda: '{"op":"ping"}' in bybit_ws.received)
+    |         ^^^^^^
+316 |     finally:
+317 |         stop.set()
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:319:5
+    |
+317 |         stop.set()
+318 |         thread.join(10)
+319 |     assert wait_until(lambda: collected.has(None))
+    |     ^^^^^^
+320 |     received = list(bybit_ws.received)
+321 |     assert json.loads(received[0])["op"] == "auth"
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:321:5
+    |
+319 |     assert wait_until(lambda: collected.has(None))
+320 |     received = list(bybit_ws.received)
+321 |     assert json.loads(received[0])["op"] == "auth"
+    |     ^^^^^^
+322 |     assert json.loads(received[1]) == {"op": "subscribe", "args": list(BYBIT_TOPICS)}
+323 |     assert all(outbound_allowed(Venue.BYBIT, frame) for frame in received)
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:322:5
+    |
+320 |     received = list(bybit_ws.received)
+321 |     assert json.loads(received[0])["op"] == "auth"
+322 |     assert json.loads(received[1]) == {"op": "subscribe", "args": list(BYBIT_TOPICS)}
+    |     ^^^^^^
+323 |     assert all(outbound_allowed(Venue.BYBIT, frame) for frame in received)
+324 |     assert not [item for item in collected.items if item is not None and '"auth"' in item]
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:323:5
+    |
+321 |     assert json.loads(received[0])["op"] == "auth"
+322 |     assert json.loads(received[1]) == {"op": "subscribe", "args": list(BYBIT_TOPICS)}
+323 |     assert all(outbound_allowed(Venue.BYBIT, frame) for frame in received)
+    |     ^^^^^^
+324 |     assert not [item for item in collected.items if item is not None and '"auth"' in item]
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:324:5
+    |
+322 |     assert json.loads(received[1]) == {"op": "subscribe", "args": list(BYBIT_TOPICS)}
+323 |     assert all(outbound_allowed(Venue.BYBIT, frame) for frame in received)
+324 |     assert not [item for item in collected.items if item is not None and '"auth"' in item]
+    |     ^^^^^^
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:374:9
+    |
+372 |     events = [f'{{"topic":"order","data":[{{"orderLinkId":"{n}"}}]}}' for n in range(20)]
+373 |     try:
+374 |         assert bybit_ws.subscribed.wait(10)
+    |         ^^^^^^
+375 |         for event in events:
+376 |             bybit_ws.push(event)
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:377:9
+    |
+375 |         for event in events:
+376 |             bybit_ws.push(event)
+377 |         assert wait_until(lambda: all(collected.has(event) for event in events))
+    |         ^^^^^^
+378 |         assert wait_until(lambda: bybit_ws.received.count('{"op":"ping"}') >= 5)
+379 |     finally:
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:378:9
+    |
+376 |             bybit_ws.push(event)
+377 |         assert wait_until(lambda: all(collected.has(event) for event in events))
+378 |         assert wait_until(lambda: bybit_ws.received.count('{"op":"ping"}') >= 5)
+    |         ^^^^^^
+379 |     finally:
+380 |         stop.set()
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `5` with a constant variable
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:378:79
+    |
+376 |             bybit_ws.push(event)
+377 |         assert wait_until(lambda: all(collected.has(event) for event in events))
+378 |         assert wait_until(lambda: bybit_ws.received.count('{"op":"ping"}') >= 5)
+    |                                                                               ^
+379 |     finally:
+380 |         stop.set()
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:382:5
+    |
+380 |         stop.set()
+381 |         thread.join(10)
+382 |     assert not thread.is_alive()
+    |     ^^^^^^
+383 |     assert use.calls > len(events)
+384 |     assert use.overlaps == []
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:383:5
+    |
+381 |         thread.join(10)
+382 |     assert not thread.is_alive()
+383 |     assert use.calls > len(events)
+    |     ^^^^^^
+384 |     assert use.overlaps == []
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:384:5
+    |
+382 |     assert not thread.is_alive()
+383 |     assert use.calls > len(events)
+384 |     assert use.overlaps == []
+    |     ^^^^^^
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:398:5
+    |
+396 |     thread.join(10)
+397 |     stop.set()
+398 |     assert not thread.is_alive()
+    |     ^^^^^^
+399 |     assert wait_until(lambda: collected.has(None))
+400 |     assert [json.loads(frame)["op"] for frame in bybit_ws.received] == ["auth"]
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:399:5
+    |
+397 |     stop.set()
+398 |     assert not thread.is_alive()
+399 |     assert wait_until(lambda: collected.has(None))
+    |     ^^^^^^
+400 |     assert [json.loads(frame)["op"] for frame in bybit_ws.received] == ["auth"]
+401 |     assert not bybit_ws.subscribed.is_set()
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:400:5
+    |
+398 |     assert not thread.is_alive()
+399 |     assert wait_until(lambda: collected.has(None))
+400 |     assert [json.loads(frame)["op"] for frame in bybit_ws.received] == ["auth"]
+    |     ^^^^^^
+401 |     assert not bybit_ws.subscribed.is_set()
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:401:5
+    |
+399 |     assert wait_until(lambda: collected.has(None))
+400 |     assert [json.loads(frame)["op"] for frame in bybit_ws.received] == ["auth"]
+401 |     assert not bybit_ws.subscribed.is_set()
+    |     ^^^^^^
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:411:9
+    |
+409 |     stop, thread = running(session(certs, SPEC[Venue.OKX], ws, relay, ping_s=0.2))
+410 |     try:
+411 |         assert ws.subscribed.wait(10)
+    |         ^^^^^^
+412 |         event = '{"arg":{"channel":"orders","instType":"SWAP"},"data":[]}'
+413 |         ws.push(event)
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:414:9
+    |
+412 |         event = '{"arg":{"channel":"orders","instType":"SWAP"},"data":[]}'
+413 |         ws.push(event)
+414 |         assert wait_until(lambda: collected.has(event))
+    |         ^^^^^^
+415 |         assert wait_until(lambda: "ping" in ws.received)
+416 |     finally:
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:415:9
+    |
+413 |         ws.push(event)
+414 |         assert wait_until(lambda: collected.has(event))
+415 |         assert wait_until(lambda: "ping" in ws.received)
+    |         ^^^^^^
+416 |     finally:
+417 |         stop.set()
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:420:5
+    |
+418 |         thread.join(10)
+419 |         ws.stop()
+420 |     assert [json.loads(frame)["op"] for frame in ws.received[:2]] == ["login", "subscribe"]
+    |     ^^^^^^
+421 |     assert all(outbound_allowed(Venue.OKX, frame) for frame in ws.received)
+422 |     assert "pong" not in collected.items
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:421:5
+    |
+419 |         ws.stop()
+420 |     assert [json.loads(frame)["op"] for frame in ws.received[:2]] == ["login", "subscribe"]
+421 |     assert all(outbound_allowed(Venue.OKX, frame) for frame in ws.received)
+    |     ^^^^^^
+422 |     assert "pong" not in collected.items
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:422:5
+    |
+420 |     assert [json.loads(frame)["op"] for frame in ws.received[:2]] == ["login", "subscribe"]
+421 |     assert all(outbound_allowed(Venue.OKX, frame) for frame in ws.received)
+422 |     assert "pong" not in collected.items
+    |     ^^^^^^
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:433:9
+    |
+431 |     stop, thread = running(session(certs, SPEC[Venue.KRAKEN], ws, relay))
+432 |     try:
+433 |         assert ws.subscribed.wait(10)
+    |         ^^^^^^
+434 |         assert wait_until(lambda: collected.has(None))  # live: every feed acknowledged
+435 |         collected.items.clear()
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:434:9
+    |
+432 |     try:
+433 |         assert ws.subscribed.wait(10)
+434 |         assert wait_until(lambda: collected.has(None))  # live: every feed acknowledged
+    |         ^^^^^^
+435 |         collected.items.clear()
+436 |         ws.push(json.dumps({"feed": "notifications_auth", "notifications": [{"note": signed}]}))
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:439:9
+    |
+437 |         event = '{"feed":"fills","fills":[]}'
+438 |         ws.push(event)
+439 |         assert wait_until(lambda: collected.has(event))
+    |         ^^^^^^
+440 |         assert collected.items == [None, event]  # the frame with the secret: withheld, a gap
+441 |     finally:
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:440:9
+    |
+438 |         ws.push(event)
+439 |         assert wait_until(lambda: collected.has(event))
+440 |         assert collected.items == [None, event]  # the frame with the secret: withheld, a gap
+    |         ^^^^^^
+441 |     finally:
+442 |         stop.set()
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:446:5
+    |
+444 |         ws.stop()
+445 |     sent = [json.loads(frame) for frame in ws.received]
+446 |     assert sent[0] == {"event": "challenge", "api_key": kraken_key().api_key_id}
+    |     ^^^^^^
+447 |     assert [frame["feed"] for frame in sent[1:]] == list(KRAKEN_FEEDS)
+448 |     relayed = [item for item in collected.items if item is not None]
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:447:5
+    |
+445 |     sent = [json.loads(frame) for frame in ws.received]
+446 |     assert sent[0] == {"event": "challenge", "api_key": kraken_key().api_key_id}
+447 |     assert [frame["feed"] for frame in sent[1:]] == list(KRAKEN_FEEDS)
+    |     ^^^^^^
+448 |     relayed = [item for item in collected.items if item is not None]
+449 |     for secret in (api_key, KRAKEN_CHALLENGE, signed, "challenge", "api_key"):
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:450:9
+    |
+448 |     relayed = [item for item in collected.items if item is not None]
+449 |     for secret in (api_key, KRAKEN_CHALLENGE, signed, "challenge", "api_key"):
+450 |         assert not [item for item in relayed if secret in item], secret
+    |         ^^^^^^
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:476:9
+    |
+474 |     def relaying(self, collected: Collected) -> None:
+475 |         """Wait until the session relays (its keepalive clock is set from here on)."""
+476 |         assert self.ws.subscribed.wait(10)
+    |         ^^^^^^
+477 |         event = '{"e":"ORDER_TRADE_UPDATE","o":{"c":"sync"}}'
+478 |         self.ws.push(event)
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:479:9
+    |
+477 |         event = '{"e":"ORDER_TRADE_UPDATE","o":{"c":"sync"}}'
+478 |         self.ws.push(event)
+479 |         assert wait_until(lambda: collected.has(event))
+    |         ^^^^^^
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:514:9
+    |
+512 |     stop, thread = running(binance.session(certs, relay))
+513 |     try:
+514 |         assert binance.ws.subscribed.wait(10)
+    |         ^^^^^^
+515 |         (value,) = binance.venue.listenkeys
+516 |         assert binance.ws.paths == ["/private/ws/" + value]  # USD-M (p5 PLAN E9, DOC)
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:516:9
+    |
+514 |         assert binance.ws.subscribed.wait(10)
+515 |         (value,) = binance.venue.listenkeys
+516 |         assert binance.ws.paths == ["/private/ws/" + value]  # USD-M (p5 PLAN E9, DOC)
+    |         ^^^^^^
+517 |         event = '{"e":"ORDER_TRADE_UPDATE","o":{"c":"x"}}'
+518 |         binance.ws.push(event)
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:519:9
+    |
+517 |         event = '{"e":"ORDER_TRADE_UPDATE","o":{"c":"x"}}'
+518 |         binance.ws.push(event)
+519 |         assert wait_until(lambda: collected.has(event))
+    |         ^^^^^^
+520 |         binance.clock.advance((KEEPALIVE_S + 1) * S_NS)
+521 |         assert wait_until(lambda: binance.methods() == ["POST", "PUT"])
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:521:9
+    |
+519 |         assert wait_until(lambda: collected.has(event))
+520 |         binance.clock.advance((KEEPALIVE_S + 1) * S_NS)
+521 |         assert wait_until(lambda: binance.methods() == ["POST", "PUT"])
+    |         ^^^^^^
+522 |     finally:
+523 |         stop.set()
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:525:5
+    |
+523 |         stop.set()
+524 |         thread.join(10)
+525 |     assert binance.ws.received == []
+    |     ^^^^^^
+526 |     assert not [item for item in collected.items if item is not None and value in item]
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:526:5
+    |
+524 |         thread.join(10)
+525 |     assert binance.ws.received == []
+526 |     assert not [item for item in collected.items if item is not None and value in item]
+    |     ^^^^^^
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:535:9
+    |
+533 |     stop, thread = running(binance.session(certs, relay))
+534 |     try:
+535 |         assert binance.ws.subscribed.wait(10)
+    |         ^^^^^^
+536 |         assert wait_until(lambda: collected.has(None))  # live: the stream is open
+537 |         collected.items.clear()
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:536:9
+    |
+534 |     try:
+535 |         assert binance.ws.subscribed.wait(10)
+536 |         assert wait_until(lambda: collected.has(None))  # live: the stream is open
+    |         ^^^^^^
+537 |         collected.items.clear()
+538 |         (value,) = binance.venue.listenkeys
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:542:9
+    |
+540 |         event = '{"e":"ORDER_TRADE_UPDATE","o":{"c":"x"}}'
+541 |         binance.ws.push(event)
+542 |         assert wait_until(lambda: collected.has(event))
+    |         ^^^^^^
+543 |         assert collected.items == [None, event]  # the frame with the key: withheld, a gap
+544 |         binance.ws.push(json.dumps({"e": "listenKeyExpired", "E": 1, "listenKey": value}))
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:543:9
+    |
+541 |         binance.ws.push(event)
+542 |         assert wait_until(lambda: collected.has(event))
+543 |         assert collected.items == [None, event]  # the frame with the key: withheld, a gap
+    |         ^^^^^^
+544 |         binance.ws.push(json.dumps({"e": "listenKeyExpired", "E": 1, "listenKey": value}))
+545 |         thread.join(10)
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:546:9
+    |
+544 |         binance.ws.push(json.dumps({"e": "listenKeyExpired", "E": 1, "listenKey": value}))
+545 |         thread.join(10)
+546 |         assert not thread.is_alive()  # ended by itself: the next session creates a new key
+    |         ^^^^^^
+547 |     finally:
+548 |         stop.set()
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:550:5
+    |
+548 |         stop.set()
+549 |         thread.join(10)
+550 |     assert collected.has(None)
+    |     ^^^^^^
+551 |     assert collected.items == [None, event, None]
+552 |     assert binance.ws.received == []
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:551:5
+    |
+549 |         thread.join(10)
+550 |     assert collected.has(None)
+551 |     assert collected.items == [None, event, None]
+    |     ^^^^^^
+552 |     assert binance.ws.received == []
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:552:5
+    |
+550 |     assert collected.has(None)
+551 |     assert collected.items == [None, event, None]
+552 |     assert binance.ws.received == []
+    |     ^^^^^^
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:564:9
+    |
+562 |         binance.clock.advance(61 * 60 * S_NS)  # the key lapsed (60 min) before its keepalive
+563 |         thread.join(10)
+564 |         assert not thread.is_alive()
+    |         ^^^^^^
+565 |     finally:
+566 |         stop.set()
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:568:5
+    |
+566 |         stop.set()
+567 |         thread.join(10)
+568 |     assert binance.methods() == ["POST", "PUT"]
+    |     ^^^^^^
+569 |     assert collected.has(None)
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:569:5
+    |
+567 |         thread.join(10)
+568 |     assert binance.methods() == ["POST", "PUT"]
+569 |     assert collected.has(None)
+    |     ^^^^^^
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:582:9
+    |
+580 |         binance.clock.advance((KEEPALIVE_S + 1) * S_NS)  # the keepalive is due, but held
+581 |         pause(1.5)
+582 |         assert binance.methods() == ["POST"]
+    |         ^^^^^^
+583 |         assert thread.is_alive()  # a hold is not a lapsed key: the session goes on
+584 |         binance.clock.advance(300 * S_NS)  # the hold ended; the key (60 min) still lives
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:583:9
+    |
+581 |         pause(1.5)
+582 |         assert binance.methods() == ["POST"]
+583 |         assert thread.is_alive()  # a hold is not a lapsed key: the session goes on
+    |         ^^^^^^
+584 |         binance.clock.advance(300 * S_NS)  # the hold ended; the key (60 min) still lives
+585 |         assert wait_until(lambda: binance.methods() == ["POST", "PUT"])
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:585:9
+    |
+583 |         assert thread.is_alive()  # a hold is not a lapsed key: the session goes on
+584 |         binance.clock.advance(300 * S_NS)  # the hold ended; the key (60 min) still lives
+585 |         assert wait_until(lambda: binance.methods() == ["POST", "PUT"])
+    |         ^^^^^^
+586 |         pause(0.6)
+587 |         assert thread.is_alive()
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:587:9
+    |
+585 |         assert wait_until(lambda: binance.methods() == ["POST", "PUT"])
+586 |         pause(0.6)
+587 |         assert thread.is_alive()
+    |         ^^^^^^
+588 |     finally:
+589 |         stop.set()
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:601:9
+    |
+599 |     streams.start()
+600 |     try:
+601 |         assert wait_until(lambda: collected.has(None))
+    |         ^^^^^^
+602 |         pause(0.5)
+603 |     finally:
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:606:5
+    |
+604 |         streams.stop()
+605 |     collected.has(None)
+606 |     assert collected.items == [None]  # one session, refused with zero bytes; then the hold
+    |     ^^^^^^
+607 |     assert binance.server.requests() == []
+608 |     assert binance.server.connections == 0
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:607:5
+    |
+605 |     collected.has(None)
+606 |     assert collected.items == [None]  # one session, refused with zero bytes; then the hold
+607 |     assert binance.server.requests() == []
+    |     ^^^^^^
+608 |     assert binance.server.connections == 0
+609 |     assert binance.ws.paths == []
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:608:5
+    |
+606 |     assert collected.items == [None]  # one session, refused with zero bytes; then the hold
+607 |     assert binance.server.requests() == []
+608 |     assert binance.server.connections == 0
+    |     ^^^^^^
+609 |     assert binance.ws.paths == []
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:609:5
+    |
+607 |     assert binance.server.requests() == []
+608 |     assert binance.server.connections == 0
+609 |     assert binance.ws.paths == []
+    |     ^^^^^^
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:622:5
+    |
+620 |     stop.set()
+621 |     thread.join(10)
+622 |     assert collected.has(None)
+    |     ^^^^^^
+623 |     assert [json.loads(frame)["op"] for frame in bybit_ws.received] == ["auth"]
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:623:5
+    |
+621 |     thread.join(10)
+622 |     assert collected.has(None)
+623 |     assert [json.loads(frame)["op"] for frame in bybit_ws.received] == ["auth"]
+    |     ^^^^^^
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:632:5
+    |
+630 |     target = session(certs, SPEC[Venue.BYBIT], bybit_ws, relay, source=StaticKeys({}))
+631 |     target.run(threading.Event())
+632 |     assert collected.has(None)
+    |     ^^^^^^
+633 |     assert bybit_ws.paths == []
+634 |     assert bybit_ws.received == []
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:633:5
+    |
+631 |     target.run(threading.Event())
+632 |     assert collected.has(None)
+633 |     assert bybit_ws.paths == []
+    |     ^^^^^^
+634 |     assert bybit_ws.received == []
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:634:5
+    |
+632 |     assert collected.has(None)
+633 |     assert bybit_ws.paths == []
+634 |     assert bybit_ws.received == []
+    |     ^^^^^^
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:646:9
+    |
+644 |         target = session(certs, SPEC[Venue.OKX], ws, relay, source=StaticKeys({Venue.OKX: wrong}))
+645 |         target.run(threading.Event())
+646 |         assert collected.has(None)
+    |         ^^^^^^
+647 |         assert wait_until(ws.closed.is_set)
+648 |         assert [json.loads(frame)["op"] for frame in ws.received] == ["login"]
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:647:9
+    |
+645 |         target.run(threading.Event())
+646 |         assert collected.has(None)
+647 |         assert wait_until(ws.closed.is_set)
+    |         ^^^^^^
+648 |         assert [json.loads(frame)["op"] for frame in ws.received] == ["login"]
+649 |     finally:
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:648:9
+    |
+646 |         assert collected.has(None)
+647 |         assert wait_until(ws.closed.is_set)
+648 |         assert [json.loads(frame)["op"] for frame in ws.received] == ["login"]
+    |         ^^^^^^
+649 |     finally:
+650 |         ws.stop()
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:659:5
+    |
+657 |     (business,) = business_subscribe_frames()
+658 |     (private,) = subscribe_frames(Venue.OKX)
+659 |     assert json.loads(business)["args"] == [{"channel": "orders-algo", "instType": "SWAP"}]
+    |     ^^^^^^
+660 |     assert [arg["channel"] for arg in json.loads(private)["args"]] == [
+661 |         "orders", "positions", "balance_and_position", "account",
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:660:5
+    |
+658 |     (private,) = subscribe_frames(Venue.OKX)
+659 |     assert json.loads(business)["args"] == [{"channel": "orders-algo", "instType": "SWAP"}]
+660 |     assert [arg["channel"] for arg in json.loads(private)["args"]] == [
+    |     ^^^^^^
+661 |         "orders", "positions", "balance_and_position", "account",
+662 |     ]  # fmt: skip
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:663:5
+    |
+661 |         "orders", "positions", "balance_and_position", "account",
+662 |     ]  # fmt: skip
+663 |     assert outbound_allowed(Venue.OKX, business, segment=OKX_BUSINESS)
+    |     ^^^^^^
+664 |     assert not outbound_allowed(Venue.OKX, business)
+665 |     assert not outbound_allowed(Venue.OKX, private, segment=OKX_BUSINESS)
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:664:5
+    |
+662 |     ]  # fmt: skip
+663 |     assert outbound_allowed(Venue.OKX, business, segment=OKX_BUSINESS)
+664 |     assert not outbound_allowed(Venue.OKX, business)
+    |     ^^^^^^
+665 |     assert not outbound_allowed(Venue.OKX, private, segment=OKX_BUSINESS)
+666 |     assert outbound_allowed(Venue.OKX, okx_login(okx_key(), timestamp_s=1), segment=OKX_BUSINESS)
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:665:5
+    |
+663 |     assert outbound_allowed(Venue.OKX, business, segment=OKX_BUSINESS)
+664 |     assert not outbound_allowed(Venue.OKX, business)
+665 |     assert not outbound_allowed(Venue.OKX, private, segment=OKX_BUSINESS)
+    |     ^^^^^^
+666 |     assert outbound_allowed(Venue.OKX, okx_login(okx_key(), timestamp_s=1), segment=OKX_BUSINESS)
+667 |     assert outbound_allowed(Venue.OKX, "ping", segment=OKX_BUSINESS)
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:666:5
+    |
+664 |     assert not outbound_allowed(Venue.OKX, business)
+665 |     assert not outbound_allowed(Venue.OKX, private, segment=OKX_BUSINESS)
+666 |     assert outbound_allowed(Venue.OKX, okx_login(okx_key(), timestamp_s=1), segment=OKX_BUSINESS)
+    |     ^^^^^^
+667 |     assert outbound_allowed(Venue.OKX, "ping", segment=OKX_BUSINESS)
+668 |     for operation in ORDER_OPS:
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:667:5
+    |
+665 |     assert not outbound_allowed(Venue.OKX, private, segment=OKX_BUSINESS)
+666 |     assert outbound_allowed(Venue.OKX, okx_login(okx_key(), timestamp_s=1), segment=OKX_BUSINESS)
+667 |     assert outbound_allowed(Venue.OKX, "ping", segment=OKX_BUSINESS)
+    |     ^^^^^^
+668 |     for operation in ORDER_OPS:
+669 |         refused = json.dumps({"op": operation, "args": []})
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:670:9
+    |
+668 |     for operation in ORDER_OPS:
+669 |         refused = json.dumps({"op": operation, "args": []})
+670 |         assert not outbound_allowed(Venue.OKX, refused, segment=OKX_BUSINESS)
+    |         ^^^^^^
+671 |     okx = [(spec.segment, spec.host, spec.path) for spec in STREAMS if spec.venue is Venue.OKX]
+672 |     assert okx == [
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:672:5
+    |
+670 |         assert not outbound_allowed(Venue.OKX, refused, segment=OKX_BUSINESS)
+671 |     okx = [(spec.segment, spec.host, spec.path) for spec in STREAMS if spec.venue is Venue.OKX]
+672 |     assert okx == [
+    |     ^^^^^^
+673 |         ("OKX_SWAP", "ws.okx.com", "/ws/v5/private"),
+674 |         (OKX_BUSINESS, "ws.okx.com", "/ws/v5/business"),
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:688:9
+    |
+686 |     stop, thread = running(session(certs, spec, ws, relay, ping_s=0.2))
+687 |     try:
+688 |         assert ws.subscribed.wait(10)
+    |         ^^^^^^
+689 |         event = '{"arg":{"channel":"orders-algo","instType":"SWAP"},"data":[]}'
+690 |         ws.push(event)
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:691:9
+    |
+689 |         event = '{"arg":{"channel":"orders-algo","instType":"SWAP"},"data":[]}'
+690 |         ws.push(event)
+691 |         assert wait_until(lambda: collected.has(event))
+    |         ^^^^^^
+692 |         assert wait_until(lambda: "ping" in ws.received)
+693 |     finally:
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:692:9
+    |
+690 |         ws.push(event)
+691 |         assert wait_until(lambda: collected.has(event))
+692 |         assert wait_until(lambda: "ping" in ws.received)
+    |         ^^^^^^
+693 |     finally:
+694 |         stop.set()
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:697:5
+    |
+695 |         thread.join(10)
+696 |         ws.stop()
+697 |     assert ws.paths == ["/ws/v5/business"]
+    |     ^^^^^^
+698 |     assert [json.loads(frame)["op"] for frame in ws.received[:2]] == ["login", "subscribe"]
+699 |     assert json.loads(ws.received[1])["args"] == [{"channel": "orders-algo", "instType": "SWAP"}]
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:698:5
+    |
+696 |         ws.stop()
+697 |     assert ws.paths == ["/ws/v5/business"]
+698 |     assert [json.loads(frame)["op"] for frame in ws.received[:2]] == ["login", "subscribe"]
+    |     ^^^^^^
+699 |     assert json.loads(ws.received[1])["args"] == [{"channel": "orders-algo", "instType": "SWAP"}]
+700 |     assert all(outbound_allowed(Venue.OKX, frame, segment=OKX_BUSINESS) for frame in ws.received)
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:699:5
+    |
+697 |     assert ws.paths == ["/ws/v5/business"]
+698 |     assert [json.loads(frame)["op"] for frame in ws.received[:2]] == ["login", "subscribe"]
+699 |     assert json.loads(ws.received[1])["args"] == [{"channel": "orders-algo", "instType": "SWAP"}]
+    |     ^^^^^^
+700 |     assert all(outbound_allowed(Venue.OKX, frame, segment=OKX_BUSINESS) for frame in ws.received)
+701 |     assert collected.has(None)  # its end is a gap of the venue (core runs FULL again)
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:700:5
+    |
+698 |     assert [json.loads(frame)["op"] for frame in ws.received[:2]] == ["login", "subscribe"]
+699 |     assert json.loads(ws.received[1])["args"] == [{"channel": "orders-algo", "instType": "SWAP"}]
+700 |     assert all(outbound_allowed(Venue.OKX, frame, segment=OKX_BUSINESS) for frame in ws.received)
+    |     ^^^^^^
+701 |     assert collected.has(None)  # its end is a gap of the venue (core runs FULL again)
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:701:5
+    |
+699 |     assert json.loads(ws.received[1])["args"] == [{"channel": "orders-algo", "instType": "SWAP"}]
+700 |     assert all(outbound_allowed(Venue.OKX, frame, segment=OKX_BUSINESS) for frame in ws.received)
+701 |     assert collected.has(None)  # its end is a gap of the venue (core runs FULL again)
+    |     ^^^^^^
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:730:9
+    |
+728 |     stop, thread = running(session(certs, SPEC[Venue.BYBIT], bybit_ws, relay))
+729 |     try:
+730 |         assert bybit_ws.subscribed.wait(10)
+    |         ^^^^^^
+731 |         event = '{"topic":"order","data":[]}'
+732 |         bybit_ws.push(event)
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:733:9
+    |
+731 |         event = '{"topic":"order","data":[]}'
+732 |         bybit_ws.push(event)
+733 |         assert wait_until(lambda: collected.has(event))
+    |         ^^^^^^
+734 |         assert collected.items == [None, event]
+735 |     finally:
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:734:9
+    |
+732 |         bybit_ws.push(event)
+733 |         assert wait_until(lambda: collected.has(event))
+734 |         assert collected.items == [None, event]
+    |         ^^^^^^
+735 |     finally:
+736 |         stop.set()
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:738:5
+    |
+736 |         stop.set()
+737 |         thread.join(10)
+738 |     assert collected.has(None)
+    |     ^^^^^^
+739 |     assert collected.items == [None, event, None]
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:739:5
+    |
+737 |         thread.join(10)
+738 |     assert collected.has(None)
+739 |     assert collected.items == [None, event, None]
+    |     ^^^^^^
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:756:9
+    |
+754 |     collected = Collected(relay.attach(spec.venue))
+755 |     try:
+756 |         assert ends_by_itself(session(certs, spec, ws, relay))
+    |         ^^^^^^
+757 |         assert wait_until(ws.closed.is_set)
+758 |     finally:
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:757:9
+    |
+755 |     try:
+756 |         assert ends_by_itself(session(certs, spec, ws, relay))
+757 |         assert wait_until(ws.closed.is_set)
+    |         ^^^^^^
+758 |     finally:
+759 |         ws.stop()
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:760:5
+    |
+758 |     finally:
+759 |         ws.stop()
+760 |     assert collected.has(None)
+    |     ^^^^^^
+761 |     assert collected.items == [None]
+762 |     assert [json.loads(frame)["op"] for frame in ws.received] == [logon, "subscribe"]
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:761:5
+    |
+759 |         ws.stop()
+760 |     assert collected.has(None)
+761 |     assert collected.items == [None]
+    |     ^^^^^^
+762 |     assert [json.loads(frame)["op"] for frame in ws.received] == [logon, "subscribe"]
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:762:5
+    |
+760 |     assert collected.has(None)
+761 |     assert collected.items == [None]
+762 |     assert [json.loads(frame)["op"] for frame in ws.received] == [logon, "subscribe"]
+    |     ^^^^^^
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:775:9
+    |
+773 |     collected = Collected(relay.attach(Venue.OKX))
+774 |     try:
+775 |         assert ends_by_itself(session(certs, spec_of(segment), ws, relay))
+    |         ^^^^^^
+776 |     finally:
+777 |         ws.stop()
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:778:5
+    |
+776 |     finally:
+777 |         ws.stop()
+778 |     assert collected.has(None)
+    |     ^^^^^^
+779 |     assert collected.items
+780 |     assert all(item is None for item in collected.items)
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:779:5
+    |
+777 |         ws.stop()
+778 |     assert collected.has(None)
+779 |     assert collected.items
+    |     ^^^^^^
+780 |     assert all(item is None for item in collected.items)
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:780:5
+    |
+778 |     assert collected.has(None)
+779 |     assert collected.items
+780 |     assert all(item is None for item in collected.items)
+    |     ^^^^^^
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:799:9
+    |
+797 |     stop, thread = running(session(certs, spec, ws, relay))
+798 |     try:
+799 |         assert ws.subscribed.wait(10)
+    |         ^^^^^^
+800 |         assert wait_until(lambda: collected.has(None))  # live
+801 |         ws.push(refusal)
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:800:9
+    |
+798 |     try:
+799 |         assert ws.subscribed.wait(10)
+800 |         assert wait_until(lambda: collected.has(None))  # live
+    |         ^^^^^^
+801 |         ws.push(refusal)
+802 |         thread.join(10)
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:803:9
+    |
+801 |         ws.push(refusal)
+802 |         thread.join(10)
+803 |         assert not thread.is_alive()
+    |         ^^^^^^
+804 |     finally:
+805 |         stop.set()
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:808:5
+    |
+806 |         thread.join(10)
+807 |         ws.stop()
+808 |     assert collected.has(None)
+    |     ^^^^^^
+809 |     assert refusal not in collected.items
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:809:5
+    |
+807 |         ws.stop()
+808 |     assert collected.has(None)
+809 |     assert refusal not in collected.items
+    |     ^^^^^^
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:827:9
+    |
+825 |     thread_second: threading.Thread | None = None
+826 |     try:
+827 |         assert private_ws.subscribed.wait(10)
+    |         ^^^^^^
+828 |         event = '{"arg":{"channel":"orders","instType":"SWAP"},"data":[]}'
+829 |         private_ws.push(event)
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:830:9
+    |
+828 |         event = '{"arg":{"channel":"orders","instType":"SWAP"},"data":[]}'
+829 |         private_ws.push(event)
+830 |         assert wait_until(lambda: collected.has(event))
+    |         ^^^^^^
+831 |         assert collected.items == [event]  # the private half alone: not live yet, no gap
+832 |         stop_second, thread_second = running(second)
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:831:9
+    |
+829 |         private_ws.push(event)
+830 |         assert wait_until(lambda: collected.has(event))
+831 |         assert collected.items == [event]  # the private half alone: not live yet, no gap
+    |         ^^^^^^
+832 |         stop_second, thread_second = running(second)
+833 |         assert business_ws.subscribed.wait(10)
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:833:9
+    |
+831 |         assert collected.items == [event]  # the private half alone: not live yet, no gap
+832 |         stop_second, thread_second = running(second)
+833 |         assert business_ws.subscribed.wait(10)
+    |         ^^^^^^
+834 |         assert wait_until(lambda: collected.has(None))
+835 |         assert collected.items == [event, None]  # both subscribed: the stream is live again
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:834:9
+    |
+832 |         stop_second, thread_second = running(second)
+833 |         assert business_ws.subscribed.wait(10)
+834 |         assert wait_until(lambda: collected.has(None))
+    |         ^^^^^^
+835 |         assert collected.items == [event, None]  # both subscribed: the stream is live again
+836 |     finally:
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:835:9
+    |
+833 |         assert business_ws.subscribed.wait(10)
+834 |         assert wait_until(lambda: collected.has(None))
+835 |         assert collected.items == [event, None]  # both subscribed: the stream is live again
+    |         ^^^^^^
+836 |     finally:
+837 |         for stop, thread in ((stop_first, thread_first), (stop_second, thread_second)):
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:848:5
+    |
+846 |     specs = {spec.segment: spec for spec in STREAMS}
+847 |     live = Liveness(STREAMS)
+848 |     assert not live.up(specs[OKX_BUSINESS])
+    |     ^^^^^^
+849 |     assert live.up(specs[OKX_SWAP])
+850 |     live.down(specs[OKX_BUSINESS])
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:849:5
+    |
+847 |     live = Liveness(STREAMS)
+848 |     assert not live.up(specs[OKX_BUSINESS])
+849 |     assert live.up(specs[OKX_SWAP])
+    |     ^^^^^^
+850 |     live.down(specs[OKX_BUSINESS])
+851 |     assert not live.up(specs[OKX_SWAP])
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:851:5
+    |
+849 |     assert live.up(specs[OKX_SWAP])
+850 |     live.down(specs[OKX_BUSINESS])
+851 |     assert not live.up(specs[OKX_SWAP])
+    |     ^^^^^^
+852 |     assert live.up(specs[OKX_BUSINESS])
+853 |     assert live.up(specs["USD_M"])  # each Binance segment is its own core stream
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:852:5
+    |
+850 |     live.down(specs[OKX_BUSINESS])
+851 |     assert not live.up(specs[OKX_SWAP])
+852 |     assert live.up(specs[OKX_BUSINESS])
+    |     ^^^^^^
+853 |     assert live.up(specs["USD_M"])  # each Binance segment is its own core stream
+854 |     assert live.up(specs["BYBIT_LINEAR"])
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:853:5
+    |
+851 |     assert not live.up(specs[OKX_SWAP])
+852 |     assert live.up(specs[OKX_BUSINESS])
+853 |     assert live.up(specs["USD_M"])  # each Binance segment is its own core stream
+    |     ^^^^^^
+854 |     assert live.up(specs["BYBIT_LINEAR"])
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:854:5
+    |
+852 |     assert live.up(specs[OKX_BUSINESS])
+853 |     assert live.up(specs["USD_M"])  # each Binance segment is its own core stream
+854 |     assert live.up(specs["BYBIT_LINEAR"])
+    |     ^^^^^^
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:879:9
+    |
+877 |     streams.start()
+878 |     try:
+879 |         assert wait_until(lambda: scripted.runs >= 3, timeout_s=5)
+    |         ^^^^^^
+880 |         pause(0.3)
+881 |         assert scripted.runs == 3  # the third run was not healthy: the second pause (30 s)
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `3` with a constant variable
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:879:52
+    |
+877 |     streams.start()
+878 |     try:
+879 |         assert wait_until(lambda: scripted.runs >= 3, timeout_s=5)
+    |                                                    ^
+880 |         pause(0.3)
+881 |         assert scripted.runs == 3  # the third run was not healthy: the second pause (30 s)
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:881:9
+    |
+879 |         assert wait_until(lambda: scripted.runs >= 3, timeout_s=5)
+880 |         pause(0.3)
+881 |         assert scripted.runs == 3  # the third run was not healthy: the second pause (30 s)
+    |         ^^^^^^
+882 |     finally:
+883 |         streams.stop(join_s=1)
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `3` with a constant variable
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:881:33
+    |
+879 |         assert wait_until(lambda: scripted.runs >= 3, timeout_s=5)
+880 |         pause(0.3)
+881 |         assert scripted.runs == 3  # the third run was not healthy: the second pause (30 s)
+    |                                 ^
+882 |     finally:
+883 |         streams.stop(join_s=1)
+    |
+
+boolean-type-hint-positional-argument: Boolean-typed positional argument in function definition
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:888:67
+    |
+886 | @pytest.mark.parametrize(("lived_s", "healthy"), [(HEALTHY_S, True), (HEALTHY_S - 1, False)])
+887 | def test_a_session_ran_healthily_only_when_live_for_healthy_s(
+888 |     certs: Certs, relay: Relay, bybit_ws: WsFake, lived_s: float, healthy: bool
+    |                                                                   ^^^^^^^
+889 | ) -> None:
+890 |     clock = VenueClock(utc_ns=FB_UTC_NS)
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:898:9
+    |
+896 |     thread.start()
+897 |     try:
+898 |         assert wait_until(lambda: collected.has(None))  # live
+    |         ^^^^^^
+899 |         clock.advance(int(lived_s * S_NS))
+900 |     finally:
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:903:5
+    |
+901 |         stop.set()
+902 |         thread.join(10)
+903 |     assert results == [healthy]
+    |     ^^^^^^
+
+boolean-type-hint-positional-argument: Boolean-typed positional argument in function definition
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:921:59
+    |
+919 | @pytest.mark.parametrize("encoded", [False, True])
+920 | def test_actual_sent_authentication_echo_is_withheld_with_gap_before_next_event(
+921 |     certs: Certs, relay: Relay, segment: str, field: str, encoded: bool
+    |                                                           ^^^^^^^
+922 | ) -> None:
+923 |     """Synthetic TLS venue echoes the actual captured auth, not a regenerated signature."""
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:929:9
+    |
+927 |     stop, thread = running(session(certs, spec, ws, relay))
+928 |     try:
+929 |         assert ws.subscribed.wait(10)
+    |         ^^^^^^
+930 |         assert wait_until(lambda: collected.has(None))
+931 |         collected.items.clear()
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:930:9
+    |
+928 |     try:
+929 |         assert ws.subscribed.wait(10)
+930 |         assert wait_until(lambda: collected.has(None))
+    |         ^^^^^^
+931 |         collected.items.clear()
+932 |         auth = json.loads(ws.received[0])
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:938:9
+    |
+936 |             else auth["args"][0][field]
+937 |         )
+938 |         assert type(value) is str
+    |         ^^^^^^
+939 |         assert value
+940 |         base = {"topic": "order"} if spec.venue is Venue.BYBIT else {"arg": {"channel": "orders"}}
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:939:9
+    |
+937 |         )
+938 |         assert type(value) is str
+939 |         assert value
+    |         ^^^^^^
+940 |         base = {"topic": "order"} if spec.venue is Venue.BYBIT else {"arg": {"channel": "orders"}}
+941 |         echo = json.dumps({**base, "data": [{"note": value}]})
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:945:13
+    |
+943 |             escaped = "".join("\\u" + format(ord(char), "04x") for char in value)
+944 |             echo = echo.replace(json.dumps(value), '"' + escaped + '"')
+945 |             assert value not in echo
+    |             ^^^^^^
+946 |             assert json.loads(echo)["data"][0]["note"] == value
+947 |         ws.push(echo)
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:946:13
+    |
+944 |             echo = echo.replace(json.dumps(value), '"' + escaped + '"')
+945 |             assert value not in echo
+946 |             assert json.loads(echo)["data"][0]["note"] == value
+    |             ^^^^^^
+947 |         ws.push(echo)
+948 |         event = json.dumps({**base, "data": []})
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:950:9
+    |
+948 |         event = json.dumps({**base, "data": []})
+949 |         ws.push(event)
+950 |         assert wait_until(lambda: collected.has(event))
+    |         ^^^^^^
+951 |         assert collected.items == [None, event]
+952 |         assert echo not in collected.items
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:951:9
+    |
+949 |         ws.push(event)
+950 |         assert wait_until(lambda: collected.has(event))
+951 |         assert collected.items == [None, event]
+    |         ^^^^^^
+952 |         assert echo not in collected.items
+953 |         assert thread.is_alive()
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:952:9
+    |
+950 |         assert wait_until(lambda: collected.has(event))
+951 |         assert collected.items == [None, event]
+952 |         assert echo not in collected.items
+    |         ^^^^^^
+953 |         assert thread.is_alive()
+954 |     finally:
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:953:9
+    |
+951 |         assert collected.items == [None, event]
+952 |         assert echo not in collected.items
+953 |         assert thread.is_alive()
+    |         ^^^^^^
+954 |     finally:
+955 |         stop.set()
+    |
+
+assert: Use of `assert` detected
+   --> C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_9d669769-6a3-9\tests\safebox\gate\test_websock.py:958:5
+    |
+956 |         thread.join(10)
+957 |         ws.stop()
+958 |     assert not thread.is_alive()
+    |     ^^^^^^
+
+Found 154 errors.

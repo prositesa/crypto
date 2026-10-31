@@ -1,0 +1,33 @@
+{
+  "format": "p5.e17-read-boundary-source-ready.v1",
+  "claim_sha256": "6f4b5f9c15d6656982b44377fcab0afc2e6386d8551f50db6aca17a2a6ab3ef0",
+  "source_pins": {
+    "src/trader/store/repos/admin.py": "95d494053690f6813f640c2c110b505c376015ea728b914a3b57fe57fa9cd376",
+    "src/trader/sys/service/admin_reads.py": "e0986ecac5587c5b09bd25c286232ffeaf39a0355a02a1d5d5b10c9a932e7fa7",
+    "tests/unit/service/test_admin_composition.py": "5241c9ae799918e04ab775258c348f2236e3d0411878e81007b5ae82c553e21e",
+    "tests/unit/service/test_admin_reads.py": "7d17c36c3e312ebedeadd96f228a4f25feb9e36a4adf1382d3f63807a5fe6601"
+  },
+  "old_functions_changed": {
+    "src/trader/store/repos/admin.py": [
+      "AdminReadRepository",
+      "AdminReadRepository.orders",
+      "AdminReadRepository.fills",
+      "AdminReadRepository.journal"
+    ],
+    "src/trader/sys/service/admin_reads.py": [
+      "_risk",
+      "StoreAdminReads",
+      "StoreAdminReads.read"
+    ],
+    "tests/unit/service/test_admin_composition.py": [
+      "test_peer_refusal_and_human_page_redirect_precede_missing_producers"
+    ],
+    "tests/unit/service/test_admin_reads.py": []
+  },
+  "all_other_old_function_AST_exact": true,
+  "HUMAN_only_literal_correction": true,
+  "new_controls": "3 actual missing-SELECT cases +9 unsafe selected-native-field cases +7 missing-native-field cases",
+  "statics": "Ruff4/format4/strictmypy4 GREEN; initial lint2/mypy3/format/shell-quoting stops preserved. Last one-line shell parse failed before writes; subsequent old-source statics were not accepted as missing-field proof; final5 follows actual patch.",
+  "native": "UNRUN. Retry failed12 +new19 +old affected risk1 and actual read success3/cancellation2; original unrelated1422 not broadly replayed.",
+  "phase_closed": false
+}

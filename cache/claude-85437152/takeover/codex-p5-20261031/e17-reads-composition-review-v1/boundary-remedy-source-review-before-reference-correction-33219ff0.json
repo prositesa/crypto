@@ -1,0 +1,118 @@
+{
+  "format": "p5.e17.boundary-remedy-source-independent-review.v1",
+  "at_utc": "2026-10-31T19:15:15.748157+00:00",
+  "same_integrated_review": true,
+  "reviewer": "/root/p7_integrated_review",
+  "source_status": "CLOSED0_BOUNDED_SOURCE_REMEDY_NATIVE37_PENDING",
+  "source": {
+    "parent_reported_head": "384ca3c3731bc4869f9db34f75fb6217e2bc2633",
+    "READY": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\takeover\\codex-p5-20261031\\e17-read-service-composition-20261031\\native-boundary-repair-v1\\READY.json",
+      "sha256": "e91557d30c61972e56f7a60a4403b1d075d04b21c4e4b92fb3457535926d4783"
+    },
+    "claim": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\takeover\\codex-p5-20261031\\e17-read-service-composition-20261031\\native-boundary-repair-v1\\CLAIM.json",
+      "sha256": "6f4b5f9c15d6656982b44377fcab0afc2e6386d8551f50db6aca17a2a6ab3ef0"
+    },
+    "pins": {
+      "src/trader/store/repos/admin.py": "95d494053690f6813f640c2c110b505c376015ea728b914a3b57fe57fa9cd376",
+      "src/trader/sys/service/admin_reads.py": "e0986ecac5587c5b09bd25c286232ffeaf39a0355a02a1d5d5b10c9a932e7fa7",
+      "tests/unit/service/test_admin_composition.py": "5241c9ae799918e04ab775258c348f2236e3d0411878e81007b5ae82c553e21e",
+      "tests/unit/service/test_admin_reads.py": "7d17c36c3e312ebedeadd96f228a4f25feb9e36a4adf1382d3f63807a5fe6601"
+    },
+    "current_worktree_bytes_before_after_match_ready4": true,
+    "original_README_and_composition_claim_inputs": "Same original P5 PLANa370/AM5/FV6240/SIfef0/QSI3A3 and exact configce01/readonly16; no public verb/UID/grant/authority/budget/default changes.",
+    "statics": "Parent final scopedRuff4/format4/strictmypy4 GREEN on exact immutable4; source-ready initial lint/mypy/format/shell stops preserved; reviewer ran none."
+  },
+  "findings": [
+    {
+      "id": "P5-E17-READ-01",
+      "status": "SOURCE_REMEDIED_ACTUAL_NATIVE_SCOPE_PENDING",
+      "path": "src/trader/store/repos/admin.py",
+      "source_sha256": "95d494053690f6813f640c2c110b505c376015ea728b914a3b57fe57fa9cd376",
+      "lines": [
+        5,
+        71,
+        72,
+        73,
+        74,
+        75,
+        97,
+        120,
+        152
+      ],
+      "assessment": "Private _read wrapper awaits same owner.run and catches only sqlite3.Error, raising fixed AdminReadError fromNone. Query closures, native owner/audit/materialized verification and bounds unchanged. Service no longer imports database library. asyncio cancellation/BaseException is not swallowed; no error text leak."
+    },
+    {
+      "id": "P5-E17-READ-02",
+      "status": "SOURCE_REMEDIED_ACTUAL_NATIVE_SCOPE_PENDING",
+      "path": "src/trader/sys/service/admin_reads.py",
+      "source_sha256": "e0986ecac5587c5b09bd25c286232ffeaf39a0355a02a1d5d5b10c9a932e7fa7",
+      "lines": [
+        129,
+        133,
+        136,
+        137,
+        141,
+        142,
+        143,
+        144,
+        145,
+        146,
+        147,
+        148,
+        149,
+        150,
+        151,
+        152,
+        153,
+        154,
+        155,
+        165,
+        168,
+        171
+      ],
+      "assessment": "Removed model_copy/RiskState reconstruction. New selected-fact checks compare exact native book/scope/kind/venue/status/day/trip and scalar types, reject malformed/missing viaAttributeError, and preserve readonly original object/counters. No constructor/model_validate/model_copy/working-field access in service; type/shape validation and duplicate scope refusal do not synthesize state."
+    }
+  ],
+  "test_fixture_source": {
+    "HUMAN": "Only TripKind.DRAWDOWN -> USER_STOP; replacing that attribute back restores whole old composition module AST, including all assertions/params/guards. Existing human_only unchanged.",
+    "new_controls": "Actual SQL missing-table3 +unsafe selected-nativefacts9 +missing nativefacts7 =19 literalcases. These are explicit owned tester Store/corrupt DATA controls, not native peer/venue proof. Prior test module wholeAST restores after removing only these three new functions; no old payload/assertion changed."
+  },
+  "independent_proofs": {
+    "original_repo_methods_changed": [
+      "AdminReadRepository.orders",
+      "AdminReadRepository.fills",
+      "AdminReadRepository.journal"
+    ],
+    "new_repo_helper": "AdminReadRepository._read",
+    "original_service_methods_changed": [
+      "StoreAdminReads.read",
+      "_risk"
+    ],
+    "new_service_helpers": [
+      "_native_bool",
+      "_risk_facts_are_native"
+    ],
+    "all_other_old_definitions_exact": true,
+    "all16_composition_readonly_inputs_and_config_held": true,
+    "source_no_sqlite3_or_model_copy_or_model_validate_or_working_in_service": true,
+    "literal_new_functions": 3,
+    "literal_new_cases": 19,
+    "reserved_request_absent": true,
+    "project_test_or_cache_runtime_imports": false
+  },
+  "native_required": {
+    "first_composition_original": "1422PASS12FAIL remains RED exact4188/ZIP683f/raw1a396; old705d receipt not upgraded.",
+    "current_scope": "Parent planned failed12 +new19 +actually affected old6 (risk1,success3,queue/cancel2)=37. New source/input identity and actual raw receipt pending; no reviewer launch or inferred pass.",
+    "retention": "No broad1422 or whole38 replay. PriorRead37/failedorder1 retain exact-source facts, but risk/read success/queue-cancel paths selected now must qualify the changed wrapper/selectedfact implementation before current component closure.",
+    "native_identity_source_gate_or_phase_acceptance": false
+  },
+  "manual_flags": "Final SIZE/classifier/actual required split and integrated final-candidate checks remain OPEN. Removing two prohibited behaviors restores existing boundaries; no exemptions/grant/working-state authority widening. HUMAN fixture corrects actual source-defined policy case without changing the oracle.",
+  "remaining": "Full PR76 audit dependency gate/verified merge, actual frozen native37 and source/input bridge, native Core1001/portal1002 SO_PEERCRED/ARM/container/fullE17/fullphase/source-wide gates/SIZE/release/deploy remain OPEN.",
+  "merge_ready": false,
+  "phase5_closed": false,
+  "original_source_miss_and_RED_preserved": true,
+  "P6_IR26_report_not_modified": true,
+  "no_source_Git_native_Docker_router_docs_agents_actions": true
+}

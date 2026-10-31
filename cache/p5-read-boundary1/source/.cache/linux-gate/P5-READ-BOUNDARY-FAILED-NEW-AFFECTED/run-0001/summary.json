@@ -1,0 +1,54 @@
+{
+ "label": "P5-READ-BOUNDARY-FAILED-NEW-AFFECTED",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/service/test_admin_reads.py::test_native_sqlite_read_failure_is_translated_only_by_store[DROP TABLE audit_log-journal]"
+ ],
+ "started_utc": "2026-10-31T19:15:31.677845+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 166360,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 21.2,
+   "tail": "{\"files\": 2029, \"directories\": 183, \"skipped\": 0}",
+   "files": 2029,
+   "directories": 183,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 22.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 36
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_admin_reads.py::test_native_sqlite_read_failure_is_translated_only_by_store[DROP TABLE audit_log-journal]",
+      "kind": "failed",
+      "fingerprint": "fa69aefc1b6b7de2ab46b943074469e0849be1e2717ae9547119a5814c97cc12",
+      "lines": [
+       "E           sqlite3.DatabaseError: not authorized",
+       "E               trader.store.errors.StatementRefusedError: STATEMENT_REFUSED: writer connection refused: 'DROP TABLE audit_log'"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

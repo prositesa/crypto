@@ -1,0 +1,13 @@
+{
+  "format": "p6.IR26-pure-source-preflight-stop.v1",
+  "exit": 1,
+  "native_executed": false,
+  "containers_created": false,
+  "reason": "Parent had reused the frozen source for official P0 pytest, which added its own .cache/linux-gate logs. Strict pure-member guard correctly refused before native/resources. Original files/ZIP/content unchanged; logs/failure retained, guard not loosened.",
+  "extra_members": [
+    ".cache/linux-gate/P6-P0-SOFTWARE-FIRST55/run-0001/pytest-B.log",
+    ".cache/linux-gate/P6-P0-SOFTWARE-FIRST55/run-0001/summary.json"
+  ],
+  "recovery": "Fresh separate pure Git freeze on SAME actual0e703/2183/ZIP4f52c71a; P0 first54PASS1FAIL remains separate and is not replayed.",
+  "phase_closed": false
+}

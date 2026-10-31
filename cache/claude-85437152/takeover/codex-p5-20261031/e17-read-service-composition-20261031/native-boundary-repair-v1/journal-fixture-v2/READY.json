@@ -1,0 +1,19 @@
+{
+  "format": "p5.e17-journal-fixture-source-ready.v2",
+  "claim_sha256": "d7f34924a64b4901e3c99e8981ad06d3ee66576d28dc16839400c22ba41c9330",
+  "test_sha256": "694d712e02252d996aa5fda9c8e1a9043897a650b88f9dc103230f2a21279cf6",
+  "protected_product_pins": {
+    "src/trader/store/repos/admin.py": "95d494053690f6813f640c2c110b505c376015ea728b914a3b57fe57fa9cd376",
+    "src/trader/sys/service/admin_reads.py": "e0986ecac5587c5b09bd25c286232ffeaf39a0355a02a1d5d5b10c9a932e7fa7",
+    "src/trader/sys/service/admin_composition.py": "fc173832dcc1ed2296ce6e32b91648ece375338c6d84cb287122abfe8990c4bd",
+    "src/trader/admin/api/api.py": "0c92603e0f16465c9ecc78d9adba8de59435c7179faa51e23cfd0c2feb59d17b"
+  },
+  "changed_old_functions": [
+    "test_native_sqlite_read_failure_is_translated_only_by_store"
+  ],
+  "all_other_old_function_AST_exact": true,
+  "statics": "Ruff/format/strictmypy1 GREEN",
+  "actual_previous": "384ca/2029/ZIP0d97b76c:36PASS1FAIL/rawae4e0b56; original12 failures all passed, only audit-table DROP fixture authorizer refusal remained. No whole37 GREEN.",
+  "native": "Changed literal [INTERRUPT SELECT-journal] ONLY NEXT; genuine trace-gated SQLite interrupt inside same native owner.run callback after require_full, handlers restored in finally, normal journal read follows. No authorizer override.",
+  "phase_closed": false
+}

@@ -1,0 +1,75 @@
+{
+  "container": {
+    "id": "7e3291ff1bf435d36dc02d8b9737fa8b574d036516ca3a42f9c8ec67ff5b677c",
+    "name": "/trader-linux-slot-2",
+    "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "state": {
+      "Dead": false,
+      "Error": "",
+      "ExitCode": 1,
+      "FinishedAt": "2026-10-31T19:23:05.964574892Z",
+      "OOMKilled": false,
+      "Paused": false,
+      "Pid": 0,
+      "Restarting": false,
+      "Running": false,
+      "StartedAt": "2026-10-31T19:21:28.83737628Z",
+      "Status": "exited"
+    },
+    "owner": "P6-IR26-ROOT-FIRST",
+    "label": "P6-IR26-ROOT-FIRST",
+    "step": "native-root-status-cancel-retention",
+    "network": "none",
+    "privileged": false,
+    "mounts": [
+      {
+        "Destination": "/root-clock-frozen-manifest.json",
+        "Mode": "",
+        "Propagation": "rprivate",
+        "RW": false,
+        "Source": "/run/desktop/mnt/host/c/Users/NSDAA/CRYPTO/.cache/p6-ir26-root-pure1/manifest.json",
+        "Type": "bind"
+      },
+      {
+        "Destination": "/scratch",
+        "Driver": "local",
+        "Mode": "z",
+        "Name": "trader-p6-ir26-21b274d8246dd78becc771cd",
+        "Propagation": "",
+        "RW": true,
+        "Source": "/var/lib/docker/volumes/trader-p6-ir26-21b274d8246dd78becc771cd/_data",
+        "Type": "volume"
+      },
+      {
+        "Destination": "/src",
+        "Mode": "",
+        "Propagation": "rprivate",
+        "RW": false,
+        "Source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-ir26-root-pure1\\source",
+        "Type": "bind"
+      },
+      {
+        "Destination": "/run/trader-brain-context",
+        "Driver": "local",
+        "Mode": "z",
+        "Name": "trader-p6-ir26-21b274d8246dd78becc771cd",
+        "Propagation": "",
+        "RW": false,
+        "Source": "/var/lib/docker/volumes/trader-p6-ir26-21b274d8246dd78becc771cd/_data",
+        "Type": "volume"
+      }
+    ]
+  },
+  "volume": {
+    "name": "trader-p6-ir26-21b274d8246dd78becc771cd",
+    "driver": "local",
+    "scope": "local",
+    "labels": {
+      "trader.root-audit.nonce": "21b274d8246dd78becc771cd",
+      "trader.root-audit.owner": "P6-IR26-ROOT-FIRST"
+    },
+    "mountpoint": "/var/lib/docker/volumes/trader-p6-ir26-21b274d8246dd78becc771cd/_data",
+    "options": null
+  },
+  "original_failure_receipts_unchanged": true
+}

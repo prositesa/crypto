@@ -1,0 +1,128 @@
+{
+  "format": "p6.ir26-root-cancel-witness-source-resource-ready.v1",
+  "state": "READY_STATIC_WRAPPER_UNBOUND",
+  "native_executed": false,
+  "phase_ready": false,
+  "claims": {
+    "source": "7f6659bb893df74842a7cec835b653449fa91e57cf8f674b39a74158d5bde63e",
+    "resource_v2": "c43079e67627a8248177dbd8c20cf52728ca61df5225f64bf79d261896a918c1"
+  },
+  "claim_source": "0b7abf15a608852c4001a2ceb1b9b5c501ac5e3a",
+  "source_sha256": "c492bbb382570cccbb1c34acc09d30850f88c52d5644b95010904d674805a08e",
+  "source_location_note": "Author initially wrote the identical NEW untracked WT test while misreading output scope; bytes preserved and disclosed to ROOT. All subsequent writes cache-only. ROOT must adopt explicitly; no author Git action.",
+  "artifacts": {
+    "test_brain_status_cancel_native.py": "c492bbb382570cccbb1c34acc09d30850f88c52d5644b95010904d674805a08e",
+    "owned_context_resource.py": "f57c92a401b4e526d9af9ca7d1ed68420f4daf3d7b9c627a09d1505318c63c47",
+    "judge_ir26.py": "61b0055b657b05202f1ddb9fd05318c70e01d645230d3edc600e5839eb818ad2",
+    "runner.py": "aca2ad859a4bea09aa0e446b3c6377fe32d6ddd775eb33e1d9802ba292c7cdf4",
+    "container_driver.py": "afd01e5c9a7c7c82863f83c5ae48d7146fa94b4667bb389753c2504820f5a07d",
+    "frozen_inputs.py": "301903012638cac355fea4a18b3b0b325ad35ed386298c5de4f992da8d6a0282",
+    "requirements.json": "049468258c2787a32d80635033a2e1c2eb8e80a1d905855bee3693c115d3acc6",
+    "prepare_wrapper.py": "d0357d3ea5c0bef086265705522de855fb6241ba47ee2c7a6eaa4fb30d23c58a",
+    "finalize_wrapper.py": "dffce2b0b0e7fb244e0291e901db1ab6676bfb1c0a25bae199f1aa8ba797fd10",
+    "check_data.py": "13075b9b32bc189cf21762400d528bc628a5fae63e2dadcfe6192bfb10d6cfab",
+    "module-AST-proof.json": "0a0468c6f522cf7030c2d7f1b3b61733bd46cc33981be68f682a088f0718b392",
+    "DATA-checks.json": "741ec036d39500283e3f890f17fa1bf70f7ad34508f18ec74415f8e1d099a7d8",
+    "source-ruff-final.txt": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "cache-ruff-closed.txt": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "mypy-strict-scoped.txt": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2",
+    "data-check-static.txt": "d5ea7e044d9d2af0687b2bc28f071076b5288b0c88f93edcefd5ec9fda2a1cba"
+  },
+  "native_selectors": [
+    {
+      "file": "tests/unit/deploy/test_brain_status_cancel_native.py",
+      "function": "_native_status_cancel_retention_control",
+      "closed_controls": 1,
+      "native_cases": 2,
+      "order": [
+        "early-unlink",
+        "retained"
+      ],
+      "ordinary_pytest_acceptance": false
+    }
+  ],
+  "checks": {
+    "source_Ruff_full_as_original_test_path": true,
+    "source_and_judge_mypy_strict_follow_imports_silent": true,
+    "cache_Ruff_E9_F": true,
+    "format_AST_UTF8_LF": true,
+    "reserved_request_absent": true,
+    "readonly_claim_pins_held": true,
+    "original_resource_71c73_held": true,
+    "resource_CID_slot_core_AST_restoration_exact": true,
+    "driver_unchanged_functions": 17,
+    "host_resources_original_conjunction_atoms_held": 19,
+    "host_driver_original_conjunction_atoms_held": 19,
+    "host_passed_conjunction_atoms_held": 5,
+    "schema_DATA_checks": {
+      "resource_refusals": 15,
+      "receipt_refusals": 19,
+      "native_evidence": false
+    }
+  },
+  "broader_import_mypy_attempt": {
+    "state": "PRESERVED_READONLY_DEPENDENCY_FAILURE",
+    "log": "source-judge-mypy-final.txt",
+    "errors": 5,
+    "file": "tests/unit/deploy/test_brain_spawn_helper.py",
+    "lines": [
+      649,
+      1552,
+      1553,
+      2062,
+      2063
+    ],
+    "cause": "Existing Exit|ClockObservation annotations; no source change. Target source/judge strict scoped checks pass."
+  },
+  "resource_contract": {
+    "original_inspector_sha256": "71c73a4e42111520269089d9447c4031f442bb5fa1c241d6d6374607a7c9ebf6",
+    "new_inspector_sha256": "f57c92a401b4e526d9af9ca7d1ed68420f4daf3d7b9c627a09d1505318c63c47",
+    "mount_count": 4,
+    "owned_named_volumes": 1,
+    "same_volume_aliases": {
+      "/scratch": "RW",
+      "/run/trader-brain-context": "RO"
+    },
+    "other_mounts": {
+      "/src": "RO",
+      "/root-clock-frozen-manifest.json": "RO"
+    },
+    "default_caps": "a80425fb",
+    "network": "none",
+    "memory": "4g",
+    "slot_names": "trader-linux-slot-0..5",
+    "slot_wait_s": 7200,
+    "native_timeout_s": 300,
+    "worker_timeout_s": 45,
+    "cleanup_timeout_s": 5,
+    "extra_containers": 0,
+    "foreign_touches": 0,
+    "cleanup": "exact owned CID before exact owned volume; both absence required",
+    "native_RO_identity_and_EROFS_still_unrun": true
+  },
+  "binding": null,
+  "binding_reason": "NEW witness not yet adopted/frozen; no guessed HEAD, ZIP, count, native result or resource metadata.",
+  "next_ROOT_command": [
+    "C:/Python314/python.exe",
+    "-I",
+    "-B",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-root-cancel-witness-20261031\\files\\finalize_wrapper.py",
+    "--frozen",
+    "<actual pure verified NEW frozen directory>",
+    "--output",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-root-cancel-witness-20261031\\files\\bound"
+  ],
+  "source_proof_limits": [
+    "Core journal/report/approval/profile/CLI program projections are explicit DATA.",
+    "Actual native UID/SO_PEERCRED/clock/RO custody/durable claim/helper monitor/wait/EOF/process cleanup are not replaced.",
+    "The DATA status_fence schedule waits only at unchanged Root post-exit fence, then peeks the genuine queued C without consuming it.",
+    "Product result is sampled before separate owned fixture cleanup.",
+    "No actual Root or Docker execution, provider/official CLI/authentication/full factory/ARM/P0/phase acceptance."
+  ],
+  "remaining": [
+    "ROOT explicit adoption of exact c492 source and actual complete Git-verified freeze.",
+    "ROOT finalizer binding plus same integrated review of immutable artifacts.",
+    "ROOT first strict V5 paired real Root witness; preserve every actual failure.",
+    "Actual Core report/ACK integration and broader release/target/P0 remain outside this bounded DATA composition."
+  ]
+}

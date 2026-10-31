@@ -1,0 +1,20 @@
+{
+  "format": "p5.si5-session-auth-echo-owner-remedy.v1",
+  "owner": "ROOT01a187fc/win-naji; parent-only cache source",
+  "source_basis": "90b3fe588781664eadecd64ec3c2ee6f8e7b5666",
+  "finding": "KIMI-SI5-WS-01 from original independent review; actual current _logon still returns empty secret tuple for Bybit/OKX despite changed file SHA",
+  "before_CAS": {
+    "src/trader_safebox/gate/websock.py": "512cc99f63151b4184f4cd6ddb2eae1be1e2bfe7a6cbefbf55512db7db57de8c",
+    "tests/safebox/gate/test_websock.py": "eadec000b1c6b65238b1925c9bc41be3a33ed46a0b641724ea4ae1924c8d8798"
+  },
+  "existing_only": [
+    "src/trader_safebox/gate/websock.py",
+    "tests/safebox/gate/test_websock.py"
+  ],
+  "new_only": [],
+  "scope": "Keep exact native sent authentication values once per logon for session withholding; API id/passphrase/signature never relayed, including encoded/nested JSON echoes. Preserve exact outbound auth fields/builders/signing once/closed grammar, normal login/subscription/ping, gaps/clock/budgets/no network production requests. Synthetic existing loopback fixtures ONLY; no key files or actual credentials. Reject ambiguous malformed auth echo input conservatively without exposing payload. No new exchange operations or Core writes.",
+  "effective_plan": "P5AM5/SI fef05b2e/SI5 SG1 secret boundary and FV6240; full5+6 ROOT takeover/parallel, old Kimi review read-only complete not active source lease.",
+  "goal": "Separate bounded SI5 bugfix PR on ordinary branch after parent cache/static/native qualification; not mix in E17 goal. Parent owns gates/review/merge. Source two-file cache only until explicit adoption.",
+  "native": "FIRST causal regression then remedy/affected old loopback/grammar+architecture; exact original review/failures retained. No actual venue/LIVE/paid/router changes.",
+  "phase_closed": false
+}

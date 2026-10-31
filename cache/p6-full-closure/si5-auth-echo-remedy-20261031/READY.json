@@ -1,0 +1,44 @@
+{
+  "format": "si5.auth-echo-ready.v1",
+  "state": "CACHE_SOURCE_STATIC_READY_NATIVE_CAUSAL_BASELINE_UNRUN",
+  "finding": "Original KIMI-SI5-WS-01 retained; no new actual native RED/pass claimed",
+  "claim_sha256": "8b8d414a4b90ef1f9bac18ffabb50ca502d631de41c80a96e02cdde1c354add4",
+  "before_CAS": {
+    "src/trader_safebox/gate/websock.py": "512cc99f63151b4184f4cd6ddb2eae1be1e2bfe7a6cbefbf55512db7db57de8c",
+    "tests/safebox/gate/test_websock.py": "eadec000b1c6b65238b1925c9bc41be3a33ed46a0b641724ea4ae1924c8d8798"
+  },
+  "source_pins": {
+    "src/trader_safebox/gate/websock.py": "c75e071012ef83ca35a9c29e674b5ae471c9fa6cbfe7923a8090b746375bc633",
+    "tests/safebox/gate/test_websock.py": "40d7abe2494f73fe3edf356b0c4449655ac23391766e190c9485f349e822e6af"
+  },
+  "parent_production_proposal_unchanged": true,
+  "statics": "Ruff/format + locked strict mypy2 GREEN; parent wrongcwd errors and worker tuple-typing first stop preserved",
+  "AST": "all old source outside declared auth/inbound helpers exact; every original test/helper/default/assertion AST exact; parent16-case test exact",
+  "tests": {
+    "new_functions": 4,
+    "cases": 45,
+    "baseline_compatible_TLS": 40,
+    "repair_only": 5,
+    "executed_or_imported_by_author": false
+  },
+  "evidence_sha256": {
+    "static-ready.json": "8aff76e1c5596c2b62d7da9556386adc4c3a85a0fb37f76efe34028093cd18e2",
+    "ast-proof.json": "6b70bf7cb2bd85664768ae6fb76e8204bea78b219c733e29749be0c2192f74a1",
+    "selectors.json": "b80357a4e64e97866be1444ec77a66f38295173b6b9f35130603e87439ffbcf8",
+    "inputs.json": "9148d347e54acb4fc3ed51d3b4172dbb31f8b060a19c5181109eb7927d6f1009",
+    "affected-old-selectors.json": "1f56ca80abce27fc9fd93e5ad41d6e995f1753ff3da4ba5ac9e1f1ddb2aaa22d",
+    "API.json": "37aeaef30857a42c2e6067bd4ea323ccfade0c8ce37cd1fd932fd324ee1d75d3",
+    "source.diff": "c8831602c85237c52a0de1923351f259b14edaea46e419465666674b4209c046",
+    "SUBLEASE.json": "37912a1da007ba672e99d16002676607049efd796a38149a63139e79725ff93b"
+  },
+  "SIZE": {
+    "added": 265,
+    "removed": 11,
+    "review_manual_flags": "OPEN, no waiver/test assertion loss"
+  },
+  "remaining": [
+    "Parent first actual causal baseline, then remedy/affected native TLS/grammar/architecture and one integrated review before separate SI5 bugfix merge.",
+    "No actual credentials/files/real venue/network production/LIVE/root/native/auth/factory/ARM/router/wholeSI5/full5/full6 acceptance; Native before/after and required gates are UNRUN.",
+    "P0f7fad source stays frozen; no WT/Git/docs/manifest/native/Docker/router/agents touched."
+  ]
+}

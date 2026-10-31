@@ -1,0 +1,89 @@
+{
+  "head": "0e70318fec3de87f8d0ecd7bf1aaf12348c233e8",
+  "archive_sha256": "4f52c71a89eaad1c01eb404545d3a6143bf29d6160b6bf6dec6064a27895cfd7",
+  "file_count": 2183,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "RED_OR_UNQUALIFIED",
+  "label": "P6-P0-SOFTWARE-FIRST55",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/deploy/test_p0_probe.py"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-ir26-root1\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-P0-SOFTWARE-FIRST55",
+    "--",
+    "tests/unit/deploy/test_p0_probe.py"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 1,
+  "seconds": 32.990975599968806,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-P0-SOFTWARE-FIRST55",
+    "head": "unknown",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-B failed with exit 1",
+      "failed: tests/unit/deploy/test_p0_probe.py::test_receipt_mode_owner_parent_alias_and_real_read_mutation_are_refused"
+    ],
+    "started_utc": "2026-10-31T19:17:39.926163+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 62988,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 23.9,
+        "tail": "{\"files\": 2183, \"directories\": 183, \"skipped\": 0}",
+        "files": 2183,
+        "directories": 183,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.0,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 1.7,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1,
+            "passed": 54
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/deploy/test_p0_probe.py::test_receipt_mode_owner_parent_alias_and_real_read_mutation_are_refused",
+              "kind": "failed",
+              "fingerprint": "467f9f8d5c9533eba342921c9337a10f235f27388f9170295f72fde959bfa35a",
+              "lines": [
+                "E       Failed: DID NOT RAISE ProbeError"
+              ]
+            }
+          ],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": false,
+  "log_sha256": "3e9fb07a2f1dce0fb79fcea2f3e153b4d1eb612d637cf4ce163f26d2ec412e9e"
+}

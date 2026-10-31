@@ -1,0 +1,37 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/deploy/test_p0_probe.py
+.....................................F.................                  [100%]
+=================================== FAILURES ===================================
+___ test_receipt_mode_owner_parent_alias_and_real_read_mutation_are_refused ____
+
+tmp_path = PosixPath('/scratch/basetemp/test_receipt_mode_owner_parent0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x78a92f593ce0>
+
+    def test_receipt_mode_owner_parent_alias_and_real_read_mutation_are_refused(
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        directory = tmp_path / "owned"
+        directory.mkdir()
+        path = directory / "receipt.json"
+        probe.write_receipt(path, {"v": 1})
+        with pytest.raises(probe.ProbeError, match="RECEIPT_FILE"):
+            probe.read_receipt(path, owner=(os.geteuid() + 1, os.getegid()))
+        path.chmod(0o600)
+        with pytest.raises(probe.ProbeError, match="RECEIPT_FILE"):
+            probe.read_receipt(path)
+        mutator = os.open(path, os.O_WRONLY)
+        path.chmod(0o444)
+        alias = tmp_path / "parent-alias"
+        alias.symlink_to(directory, target_is_directory=True)
+>       with pytest.raises(probe.ProbeError, match="RECEIPT_PATH"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ProbeError
+
+tests/unit/deploy/test_p0_probe.py:309: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/deploy/test_p0_probe.py::test_receipt_mode_owner_parent_alias_and_real_read_mutation_are_refused
+1 failed, 54 passed in 0.24s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-31T19:17:39.926163+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 62988, "steps": {"snapshot": {"exit": 0, "seconds": 23.9, "tail": "{\"files\": 2183, \"directories\": 183, \"skipped\": 0}", "files": 2183, "directories": 183, "skipped": 0}, "install": {"exit": 0, "seconds": 2.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 1.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 54}, "deselected": 0, "failures": [{"id": "tests/unit/deploy/test_p0_probe.py::test_receipt_mode_owner_parent_alias_and_real_read_mutation_are_refused", "kind": "failed", "fingerprint": "467f9f8d5c9533eba342921c9337a10f235f27388f9170295f72fde959bfa35a", "lines": ["E       Failed: DID NOT RAISE ProbeError"]}], "skips": {}, "skip_ids": {}}}}}

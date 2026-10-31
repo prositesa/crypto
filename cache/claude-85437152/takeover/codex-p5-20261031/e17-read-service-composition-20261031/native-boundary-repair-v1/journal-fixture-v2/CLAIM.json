@@ -1,0 +1,19 @@
+{
+  "format": "p5.e17-journal-real-select-failure-fixture.v2",
+  "owner": "ROOT01a187fc/win-naji",
+  "source": "384ca3c3731bc4869f9db34f75fb6217e2bc2633",
+  "result_sha256": "017fde4c73ebc743217e679eac57b80590711faf48df54e4bb32e450eb196107",
+  "raw_sha256": "ae4e0b56f9a627006be8a0bb842f188b92c8e51ee8dfae116c3f1b10d8c3ff41",
+  "actual": "36PASS1FAIL; all prior12/affected6+othernew18 passed; journal fixture blocked correctly before SELECT by audit immutability guard",
+  "existing_only": [
+    "tests/unit/service/test_admin_reads.py"
+  ],
+  "protected_product_pins": {
+    "src/trader/store/repos/admin.py": "95d494053690f6813f640c2c110b505c376015ea728b914a3b57fe57fa9cd376",
+    "src/trader/sys/service/admin_reads.py": "e0986ecac5587c5b09bd25c286232ffeaf39a0355a02a1d5d5b10c9a932e7fa7",
+    "src/trader/sys/service/admin_composition.py": "fc173832dcc1ed2296ce6e32b91648ece375338c6d84cb287122abfe8990c4bd",
+    "src/trader/admin/api/api.py": "0c92603e0f16465c9ecc78d9adba8de59435c7179faa51e23cfd0c2feb59d17b"
+  },
+  "scope": "Only journal fixture: native SQLite progress interruption AFTER real owner.run require_full, inside wrapped same operation on owning thread. Trace observes actual audit_log SELECT before interruption; finally restores progress+trace handlers before leaving thread, later normal journal read must succeed. No authorizer/require_full/production/guard/assertion weakening. Preserve previous36, retry only changed literal journal case.",
+  "phase_closed": false
+}

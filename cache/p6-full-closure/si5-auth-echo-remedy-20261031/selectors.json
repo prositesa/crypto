@@ -1,0 +1,48 @@
+{
+  "new_functions": 4,
+  "new_cases": 45,
+  "baseline_compatible_cases": 40,
+  "repair_only_cases": 5,
+  "reserved_request_absent": true,
+  "no_test_import_or_collection": true,
+  "selectors": [
+    {
+      "selector": "tests/safebox/gate/test_websock.py::test_actual_sent_authentication_echo_is_withheld_with_gap_before_next_event",
+      "cases": 16,
+      "params": [
+        "pytest.mark.parametrize(('segment', 'field'), [('BYBIT_LINEAR', 'apiKey'), ('BYBIT_LINEAR', 'sign'), (OKX_SWAP, 'apiKey'), (OKX_SWAP, 'passphrase'), (OKX_SWAP, 'sign'), (OKX_BUSINESS, 'apiKey'), (OKX_BUSINESS, 'passphrase'), (OKX_BUSINESS, 'sign')])",
+        "pytest.mark.parametrize('encoded', [False, True])"
+      ],
+      "scope": "baseline-compatible causal TLS; actual original Source512 empty auth-secret tuple",
+      "ast_sha256": "6520e8c66627cee588185c32e4753575c66d37ab424f7b683e0eec92a15cffae"
+    },
+    {
+      "selector": "tests/safebox/gate/test_websock.py::test_duplicate_or_malformed_encoded_sent_auth_is_withheld_before_normal_event",
+      "cases": 24,
+      "params": [
+        "pytest.mark.parametrize(('segment', 'field'), [('BYBIT_LINEAR', 'apiKey'), ('BYBIT_LINEAR', 'sign'), (OKX_SWAP, 'apiKey'), (OKX_SWAP, 'passphrase'), (OKX_SWAP, 'sign'), (OKX_BUSINESS, 'apiKey'), (OKX_BUSINESS, 'passphrase'), (OKX_BUSINESS, 'sign')])",
+        "pytest.mark.parametrize('echo_mode', ['duplicate-value', 'duplicate-key', 'malformed'])"
+      ],
+      "scope": "baseline-compatible causal TLS; actual original Source512 empty auth-secret tuple",
+      "ast_sha256": "b5cc591090b359e0a675960703bc1f879a93dc0f5c7b7449814d62045affee86"
+    },
+    {
+      "selector": "tests/safebox/gate/test_websock.py::test_actual_logon_signs_once_with_same_key_and_retains_exact_sent_values",
+      "cases": 3,
+      "params": [
+        "pytest.mark.parametrize('segment', ['BYBIT_LINEAR', OKX_SWAP, OKX_BUSINESS])"
+      ],
+      "scope": "repair-only signing/retained-frame controls; new private helper must exist",
+      "ast_sha256": "bc88f5dfe949aa4d35878a4dcb36670b07a9dbd0cf061090197fb9606970b216"
+    },
+    {
+      "selector": "tests/safebox/gate/test_websock.py::test_public_auth_builder_bytes_match_single_signed_internal_frame",
+      "cases": 2,
+      "params": [
+        "pytest.mark.parametrize('venue', [Venue.BYBIT, Venue.OKX])"
+      ],
+      "scope": "repair-only signing/retained-frame controls; new private helper must exist",
+      "ast_sha256": "e3d66b5d101de76c2971c483fb22c0d15c051714e294389ccad5a1b727ecbece"
+    }
+  ]
+}

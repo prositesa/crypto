@@ -1,0 +1,28 @@
+{
+  "format": "si5.auth-echo-ast.v1",
+  "source_pins": {
+    "src/trader_safebox/gate/websock.py": "c75e071012ef83ca35a9c29e674b5ae471c9fa6cbfe7923a8090b746375bc633",
+    "tests/safebox/gate/test_websock.py": "40d7abe2494f73fe3edf356b0c4449655ac23391766e190c9485f349e822e6af"
+  },
+  "whole_old_source_restored_exact": true,
+  "only_changed_old_functions": [
+    "bybit_auth",
+    "okx_login",
+    "PrivateSession._inbound",
+    "PrivateSession._logon"
+  ],
+  "added_helpers": [
+    "_bybit_auth",
+    "_okx_login",
+    "PrivateSession._has_secret"
+  ],
+  "public_signatures_defaults_returns_and_exact_frame_expression_preserved": true,
+  "single_wsauth_call_per_helper": true,
+  "original_stamp_expression_once_same_key_send_and_await_order": true,
+  "all_other_source_AST_exact": "outbound grammar/hosts/topics/clock/defaults/budgets/refusals/relay path/liveness/SerialTls/keepalive/logging unchanged",
+  "all_old_test_module_AST_exact_after_removing_only_new_test_functions": true,
+  "parent_original16_auth_echo_test_AST_exact": true,
+  "parent_production_proposal_source_unchanged": true,
+  "secret_fence": "original raw search plus all JSON-decoded string keys/values in duplicate-preserving pairs; malformed/nonfinite/deep JSON withheld when session auth exists; no key files or signing key material copied",
+  "no_native_import_or_execution": true
+}

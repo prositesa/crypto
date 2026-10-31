@@ -1,0 +1,180 @@
+{
+  "counts": {
+    "tests/unit/deploy/test_p0_probe.py": {
+      "functions": 23,
+      "cases": 55,
+      "kind": "DATA/software controls; no hardware acceptance"
+    },
+    "tests/probes/test_router_p0.py": {
+      "functions": 1,
+      "cases": 1,
+      "kind": "target-only probes, explicit official router runner after human setup; UNRUN"
+    }
+  },
+  "reserved_request_absent": true,
+  "no_test_import_or_collection": true,
+  "selectors": [
+    {
+      "selector": "tests/unit/deploy/test_p0_probe.py::test_pid_visibility_is_separate_from_p0_uid_acceptance",
+      "cases": 1,
+      "params": [],
+      "AST_sha256": "7f98f1b6d99a0a56b3842625684e5d9350512f889cffa5aed9438596f71b4e17"
+    },
+    {
+      "selector": "tests/unit/deploy/test_p0_probe.py::test_foreign_identity_maps_boot_or_source_cannot_pass",
+      "cases": 8,
+      "params": [
+        "pytest.mark.parametrize(('side', 'field', 'value'), [('server', 'uid', 1000), ('server', 'gid', 1000), ('client', 'uid', 0), ('client', 'gid', 0), ('client', 'uid_map', '0 100000 65536\\n'), ('client', 'gid_map', '0 100000 65536\\n'), ('client', 'boot_id', '00000000-0000-0000-0000-000000000002'), ('client', 'source_sha256', 'b' * 64)])"
+      ],
+      "AST_sha256": "5cd3be85961f45496dac6ce041b7ce5ff2837dde1bd9ed6067c9a5c8f1f91b22"
+    },
+    {
+      "selector": "tests/unit/deploy/test_p0_probe.py::test_kernel_peer_uid_not_client_claims_decides",
+      "cases": 3,
+      "params": [
+        "pytest.mark.parametrize('uid', [0, 1001, 65534])"
+      ],
+      "AST_sha256": "1c5a7cc864e70c79543a3ad99bc27f35ac738b14476df618dedc7c890bc2c36b"
+    },
+    {
+      "selector": "tests/unit/deploy/test_p0_probe.py::test_malformed_maps_are_refused",
+      "cases": 6,
+      "params": [
+        "pytest.mark.parametrize('value', ['', '0 0\\n', 'a 0 1\\n', '0 0 0\\n', '0 0 4294967296\\n', None])"
+      ],
+      "AST_sha256": "dbab96d1972968ba0691dccca157fe1a2e654c64f435bb20642c6cb40edb5726"
+    },
+    {
+      "selector": "tests/unit/deploy/test_p0_probe.py::test_native_unix_peer_and_framing_use_actual_kernel_metadata",
+      "cases": 1,
+      "params": [],
+      "AST_sha256": "f0a3b052945a87c5a5de79831fdc511a3d7292cdad1a0d51cda8f268465f1aeb"
+    },
+    {
+      "selector": "tests/unit/deploy/test_p0_probe.py::test_ambiguous_or_noncanonical_frames_are_refused",
+      "cases": 5,
+      "params": [
+        "pytest.mark.parametrize('raw', [b'{\"x\":1,\"x\":1}', b'{ \"x\":1}', b'[]', b'', b'x' * (probe.MAX_FRAME + 1)])"
+      ],
+      "AST_sha256": "35c6f5accd35b059995e1d269cad6df4fc09b883524c74f7acde38e9422f1933"
+    },
+    {
+      "selector": "tests/unit/deploy/test_p0_probe.py::test_receipt_is_exclusive_native_single_link_and_read_only",
+      "cases": 1,
+      "params": [],
+      "AST_sha256": "3ac8a373428e39e72511775e8dab89d057c890f4a9b2b3266a7f52bde08a3ca0"
+    },
+    {
+      "selector": "tests/unit/deploy/test_p0_probe.py::test_receipt_symlink_is_not_followed",
+      "cases": 1,
+      "params": [],
+      "AST_sha256": "e419e1d6d70c3908b64f75df00627691ede1c22b32dcc9b9eb44146eabf10d73"
+    },
+    {
+      "selector": "tests/unit/deploy/test_p0_probe.py::test_image_copies_verified_base_and_adds_only_probe_without_running_arm",
+      "cases": 1,
+      "params": [],
+      "AST_sha256": "0a92f044c32d28aa494469de7c0d3ecf7ca71878e047fae4bfd06fa88a04e3d9"
+    },
+    {
+      "selector": "tests/unit/deploy/test_p0_probe.py::test_image_wrong_base_or_architecture_refuses_before_output",
+      "cases": 1,
+      "params": [],
+      "AST_sha256": "82501a7b813373c75687ce2c952cdb5ab21fb24448ac821690583d72388f2042"
+    },
+    {
+      "selector": "tests/unit/deploy/test_p0_probe.py::test_overlapping_or_wrapping_native_map_ranges_are_refused",
+      "cases": 5,
+      "params": [
+        "pytest.mark.parametrize('value', ['0 0 10\\n5 20 10\\n', '0 0 10\\n20 5 10\\n', '1 0 4294967295\\n', '0 1 4294967295\\n', '4294967295 0 1\\n'])"
+      ],
+      "AST_sha256": "47ccbfea4c1da419b3b07d9d24d76da74eb2c2cbd4731c4f6b02660e64af85ce"
+    },
+    {
+      "selector": "tests/unit/deploy/test_p0_probe.py::test_nonfinite_json_never_becomes_probe_evidence",
+      "cases": 3,
+      "params": [
+        "pytest.mark.parametrize('raw', [b'{\"x\":NaN}', b'{\"x\":Infinity}', b'{\"x\":-Infinity}'])"
+      ],
+      "AST_sha256": "890b77f9868201ba3e77a34dcea55bfd29a0cf97f6cfa635663d08b247263a3d"
+    },
+    {
+      "selector": "tests/unit/deploy/test_p0_probe.py::test_received_rights_are_closed_and_refused_using_real_owned_descriptors",
+      "cases": 1,
+      "params": [],
+      "AST_sha256": "2e43b9f083aa86c24feec47db6484fdf902384a389bab17d47eb06a20ea40e4e"
+    },
+    {
+      "selector": "tests/unit/deploy/test_p0_probe.py::test_receipt_mode_owner_parent_alias_and_real_read_mutation_are_refused",
+      "cases": 1,
+      "params": [],
+      "AST_sha256": "9fdd9ce4730a02f86ecdf8e0a81987674b5b0444ca7b035679af4e78a6f3d8bd"
+    },
+    {
+      "selector": "tests/unit/deploy/test_p0_probe.py::test_expired_deadline_refuses_before_receiving_without_wait_or_sleep",
+      "cases": 1,
+      "params": [],
+      "AST_sha256": "a0d1d5694b76a0b1b6e4940b774e2bc31036bc5db0b9cc9ceef401d7e9da9b7e"
+    },
+    {
+      "selector": "tests/unit/deploy/test_p0_probe.py::test_terminal_trailing_bytes_are_never_accepted_as_eof",
+      "cases": 1,
+      "params": [],
+      "AST_sha256": "23606a908262614614488792f3e16720dd612d78abe11d3f60fb09e18f60fa3b"
+    },
+    {
+      "selector": "tests/unit/deploy/test_p0_probe.py::test_server_receipt_contradictions_cannot_pass_closed_validation",
+      "cases": 4,
+      "params": [
+        "pytest.mark.parametrize('fault', ['version', 'identity', 'peer', 'extra'])"
+      ],
+      "AST_sha256": "c704c5a9078ae6037aabf1742a08ba1e4ab33abd73a78ed3ba85194aa5123597"
+    },
+    {
+      "selector": "tests/unit/deploy/test_p0_probe.py::test_complete_and_client_receipts_bind_exact_original_hashes_and_native_roles",
+      "cases": 1,
+      "params": [],
+      "AST_sha256": "836ab28525a0a36f15ecf814ef3ba1be20708769b6540267b7498c92d856425b"
+    },
+    {
+      "selector": "tests/unit/deploy/test_p0_probe.py::test_oci_ambiguous_and_nonfinite_json_is_refused",
+      "cases": 3,
+      "params": [
+        "pytest.mark.parametrize('raw', [b'{\"schemaVersion\":2,\"schemaVersion\":2}', b'{\"x\":NaN}', b'[]'])"
+      ],
+      "AST_sha256": "89e89f21db39eb5c91c1033a4ba576a0625f7073e4d22416101383ee8b25bb71"
+    },
+    {
+      "selector": "tests/unit/deploy/test_p0_probe.py::test_malformed_oci_package_is_refused_before_any_output",
+      "cases": 4,
+      "params": [
+        "pytest.mark.parametrize('fault', ['duplicate', 'version', 'size', 'layout'])"
+      ],
+      "AST_sha256": "a692481bea6d76d110d753498946fd0a03b3aa31bacd9d484798521f762ceec1"
+    },
+    {
+      "selector": "tests/unit/deploy/test_p0_probe.py::test_oci_never_decompresses_base_or_overwrites_existing_artifact",
+      "cases": 1,
+      "params": [],
+      "AST_sha256": "5b8eec70c078315c83392a85215f5ede4d7aa31f192bfe1aaad72971b70bdfea"
+    },
+    {
+      "selector": "tests/unit/deploy/test_p0_probe.py::test_receipt_own_read_can_update_atime_without_a_false_mutation_refusal",
+      "cases": 1,
+      "params": [],
+      "AST_sha256": "7e4a8f143e32cacd89145f5d0ee8d7cd39b3afd949411c208c0997c9e8b8dbe8"
+    },
+    {
+      "selector": "tests/unit/deploy/test_p0_probe.py::test_oci_input_alias_and_unknown_output_are_not_adopted_or_modified",
+      "cases": 1,
+      "params": [],
+      "AST_sha256": "3245c124c68d624a5fb5faa7c83f9a3bdd9f147756e22f30b31861522f530f00"
+    },
+    {
+      "selector": "tests/probes/test_router_p0.py::test_router_p0_cross_container_identity_receipts",
+      "cases": 1,
+      "params": [],
+      "AST_sha256": "f3499d4ddbd53ce9d93f0c656dfb4ad77f623870233dbe0e923944eb192e2208"
+    }
+  ]
+}

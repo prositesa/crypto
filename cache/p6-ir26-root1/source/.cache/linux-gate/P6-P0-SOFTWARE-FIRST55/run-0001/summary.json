@@ -1,0 +1,53 @@
+{
+ "label": "P6-P0-SOFTWARE-FIRST55",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/deploy/test_p0_probe.py::test_receipt_mode_owner_parent_alias_and_real_read_mutation_are_refused"
+ ],
+ "started_utc": "2026-10-31T19:17:39.926163+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 62988,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 23.9,
+   "tail": "{\"files\": 2183, \"directories\": 183, \"skipped\": 0}",
+   "files": 2183,
+   "directories": 183,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 1.7,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 54
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/deploy/test_p0_probe.py::test_receipt_mode_owner_parent_alias_and_real_read_mutation_are_refused",
+      "kind": "failed",
+      "fingerprint": "467f9f8d5c9533eba342921c9337a10f235f27388f9170295f72fde959bfa35a",
+      "lines": [
+       "E       Failed: DID NOT RAISE ProbeError"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

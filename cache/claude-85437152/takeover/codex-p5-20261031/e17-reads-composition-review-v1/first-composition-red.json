@@ -1,0 +1,88 @@
+{
+  "format": "p5.e17.first-composition-actual-red-and-source-reopening.v1",
+  "at_utc": "2026-10-31T19:08:23.246258+00:00",
+  "previous_source_review_sha256": "6b29b373d1f00d06efcdebd9477b4583d113e313796ec226cbb9a00d7e45a5ff",
+  "reviewer_acknowledgement": "Previous CLOSED0 missed the database-library import and R8 construction boundaries. Reopened source on actual evidence; previous bytes/source/native results preserved, no waiver.",
+  "result": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-read-compose1\\P5-READ-COMPOSITION-FIRST22-AFFECTED-result.json",
+    "sha256": "1204385edba4e0115bbda245bdd83291b3d8cc59776b90e194325e6edb975de3"
+  },
+  "raw": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-read-compose1\\P5-READ-COMPOSITION-FIRST22-AFFECTED.log",
+    "sha256": "1a3964f70512b2102061c147ca9cb1fa6870d892d8acebf647c82119246decc3"
+  },
+  "head": "4188c051404ea3316737cf05861467261d3f65cf",
+  "archive_sha256": "683f267d9f64deea74388cf9404acc13d709680cc723f6ed4577b920672399ba",
+  "file_count": 2029,
+  "state": "RED_OR_UNQUALIFIED",
+  "qualified": false,
+  "outcomes": {
+    "failed": 12,
+    "passed": 1422
+  },
+  "zero_skip_deselect_other": true,
+  "source_ZIP_before_after_brackets_held": true,
+  "reviewed8_source_pins_in_frozen_expanded_source_ZIP_verified": true,
+  "raw_failure_ids": [
+    "tests/unit/service/test_admin_composition.py::test_peer_refusal_and_human_page_redirect_precede_missing_producers[request_1]",
+    "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+    "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/tools/gateway.py]",
+    "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/agent/scheduler.py]",
+    "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_harness/providers/claude/tools.py]",
+    "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_shim/server.py]",
+    "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/config/loader.py]",
+    "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_ctl/limits.py]",
+    "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/risk/engine.py]",
+    "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/learn/governance.py]",
+    "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_domain/risk_evaluate.py]",
+    "tests/architecture/test_working_limits_writers.py::test_only_r8_writes_the_working_limits"
+  ],
+  "findings": [
+    {
+      "id": "P5-E17-READ-01",
+      "severity": "MAJOR_ARCHITECTURE_BOUNDARY",
+      "status": "OPEN_ACTUAL_SOURCE_BOUND_NATIVE_IMPORT_CONTRACT_RED",
+      "path": "src/trader/sys/service/admin_reads.py",
+      "source_sha256": "765714a25804fc8f4f02687f9f30fe49e7ea6c75996c12c8846c905441fe02d9",
+      "lines": [
+        11,
+        206
+      ],
+      "contract": "AR-R-01 / AR-D-07 SW-1: SQL/database libraries live in Store; service reaches database only through repository ports.",
+      "cause": "Service imports sqlite3 solely to catch its Error, still creating the prohibited trader.sys -> sqlite3 dependency. Actual real-tree import contract detects this exact path.",
+      "minimal_fix": "Translate only sqlite3.Error into fixed AdminReadError at Store repository async/SQL boundary, preserving cancellation and all query/owner/audit guards; remove service sqlite3 dependency. No import/architecture exemption or raw message."
+    },
+    {
+      "id": "P5-E17-READ-02",
+      "severity": "MAJOR_WORKING_STATE_OWNERSHIP",
+      "status": "OPEN_ACTUAL_SOURCE_BOUND_NATIVE_WLW3_RED",
+      "path": "src/trader/sys/service/admin_reads.py",
+      "source_sha256": "765714a25804fc8f4f02687f9f30fe49e7ea6c75996c12c8846c905441fe02d9",
+      "lines": [
+        20,
+        139
+      ],
+      "contract": "WLW-3: R8 remains the sole RiskState/working-limits constructor/writer boundary.",
+      "cause": "model_copy(RiskState,state) reconstructs working state in the service even though intended as read validation. Actual only-R8 baseline detects this violation and the nine seeded writer controls fail because the same additional real-tree violation pollutes their expected lists. No seeded oracle exception/weakening is justified.",
+      "minimal_fix": "Read the actual optional typed source only; validate exact native types and shape of selected public facts without constructing/revalidating RiskState or touching WorkingLimits. Retain malformed/duplicate/unavailable rejection and original observed counter/status; no synthetic Fresh/Healthy."
+    }
+  ],
+  "fixture_issue": {
+    "id": "P5-E17-COMPOSITION-FIXTURE-HUMAN",
+    "classification": "TEST_EXPECTATION_PRECONDITION_ERROR_NOT_PRODUCTION_HUMAN_POLICY_BUG",
+    "path": "tests/unit/service/test_admin_composition.py",
+    "failed_case": "test_peer_refusal_and_human_page_redirect_precede_missing_producers[request_1]",
+    "actual": "DRAWDOWN is not in existing human_only set, so UNAVAILABLE is correct with missing resumer; test expected EDIT_ON_SAFE_BOX_PAGE incorrectly.",
+    "allowed_correction": "Use authoritative existing USER_STOP in this one parameter; keep payloads/assertions/UID precedence/HUMAN rule unchanged. Actual failing-case qualification required; do not edit human_only or expectations to hide failure."
+  },
+  "required_changed_input_qualification": [
+    "Failed import1 and WLW baseline+seeded10 plus wrong HUMAN1 remain original RED; root owns exact failed12 repair qualification.",
+    "New _risk facts implementation also directly affects previous PASS test_admin_reads::test_risk_status_requires_actual_typed_source_and_preserves_unrestored_facts; qualify that real source path, not AST-only retention.",
+    "SQL exception boundary needs actual limited SELECT failure controls and no-write/error text rejection; selected risk facts need malformed native shape controls without creating working state in service.",
+    "No broad1422/38 replay unless concrete changed inputs require it. Existing declared caller/owner guard facts remain reused only where real paths held."
+  ],
+  "parent_repair_report_only": "Root reports source4 bounded repair/new actual missing SELECT3+unsafe selected facts9/USER_STOP; statics underway, immutable READY not yet received/read. No production/source approval inferred from report.",
+  "merge_ready": false,
+  "phase5_closed": false,
+  "P6_report_unchanged": true
+}

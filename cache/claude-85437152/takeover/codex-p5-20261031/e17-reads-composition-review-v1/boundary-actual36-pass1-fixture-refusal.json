@@ -1,0 +1,40 @@
+{
+  "format": "p5.e17.boundary-actual36-pass1-fixture-refusal.v1",
+  "at_utc": "2026-10-31T19:21:04.734620+00:00",
+  "source": "384ca3c3731bc4869f9db34f75fb6217e2bc2633",
+  "files": 2029,
+  "archive_sha256": "0d97b76c2b90b1e5fc4adc2dee5614f73d9eb22cc8cfd4a0b9a7471da5f5b834",
+  "result": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-read-boundary1\\P5-READ-BOUNDARY-FAILED-NEW-AFFECTED-result.json",
+    "sha256": "017fde4c73ebc743217e679eac57b80590711faf48df54e4bb32e450eb196107"
+  },
+  "raw": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-read-boundary1\\P5-READ-BOUNDARY-FAILED-NEW-AFFECTED.log",
+    "sha256": "ae4e0b56f9a627006be8a0bb842f188b92c8e51ee8dfae116c3f1b10d8c3ff41"
+  },
+  "original_state": "RED_OR_UNQUALIFIED",
+  "original_qualified": false,
+  "outcomes": {
+    "failed": 1,
+    "passed": 36
+  },
+  "no_skip_deselect_other": true,
+  "source4_expected_pins_and_expanded_snapshot_and_ZIP_SHA_held": true,
+  "native_context": "x86_64/Python3.14.8/imageb04; source/ZIP/image beforeafter held",
+  "source_findings_disposition": {
+    "P5-E17-READ-01": "CLOSED_BOUNDED_REPAIRED_SOURCE_AND_ACTUAL_IMPORT_SQL_BOUNDARY_CONTROLS; all failed architecture guards now pass. Actual order/fill SELECT errors and successful journal read pass; new journal-error fixture does not yet reach read.",
+    "P5-E17-READ-02": "CLOSED_BOUNDED_REPAIRED_SOURCE_AND_ACTUAL_WLW_BASELINE_SEEDED_AND_RISK_FACT_CONTROLS; no R8 state construction/reconstruction or working-state grant added."
+  },
+  "human_fixture": "Authoritative USER_STOP case passed with same original assertions/UID/HUMAN precedence. Original DRAWDOWN expectation failure retained.",
+  "sole_failure": {
+    "id": "tests/unit/service/test_admin_reads.py::test_native_sqlite_read_failure_is_translated_only_by_store[DROP TABLE audit_log-journal]",
+    "classification": "NEW_TEST_PRECONDITION_PROTECTED_AUDIT_DROP_CORRECTLY_REFUSED_BEFORE_READ",
+    "actual": "StatementRefusedError wraps SQLite not-authorized for DROP TABLE audit_log. This confirms the existing protection; no new source bug or grant is inferred.",
+    "scope": "Only this changed journal negative case may be rerun on the claimed fixture repair; preserve other36 and original1422P12F.",
+    "safe_remedy_requirement": "Use a genuine owned SQLite SELECT interruption, installed and restored on same owning thread around the actual read callback after require_full. Do not disable authorizer/require_full, fake an exception or leave progress handler blocking cleanup; demonstrate subsequent normal read/connection restoration."
+  },
+  "component_status": "OPEN_ONE_JOURNAL_NEGATIVE_FIXTURE_QUALIFICATION_PENDING; original37 run stays RED36P1F, never fresh37/fullgate",
+  "source_repair_changed": false,
+  "phase5_closed": false,
+  "merge_ready": false
+}

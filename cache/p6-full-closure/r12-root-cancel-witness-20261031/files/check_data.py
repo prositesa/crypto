@@ -1,0 +1,323 @@
+"""Synthetic DATA schema checks only; no native facts, Docker or test imports."""
+
+from pathlib import Path
+import copy
+import importlib.util
+import json
+import stat
+from types import SimpleNamespace
+
+HERE = Path(__file__).resolve().parent
+
+
+def load(name):
+    spec = importlib.util.spec_from_file_location("ir26_data_" + name, HERE / (name + ".py"))
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def main():
+    j = load("judge_ir26")
+    resource = load("owned_context_resource")
+    expected = json.loads((HERE / "requirements.json").read_text(encoding="utf-8"))["stage_hashes"]
+    name = "trader-p6-ir26-" + "a" * 24
+    source = "/var/lib/docker/volumes/" + name + "/_data"
+    mounts = [
+        {
+            "destination": target,
+            "type": kind,
+            "rw": rw,
+            "name": name if kind == "volume" else "",
+            "source": source if kind == "volume" else "/DATA/host" + target,
+        }
+        for target, kind, rw in (
+            ("/src", "bind", False),
+            ("/scratch", "volume", True),
+            ("/run/trader-brain-context", "volume", False),
+            ("/root-clock-frozen-manifest.json", "bind", False),
+        )
+    ]
+    metadata = {
+        "mounts": mounts,
+        "readonly_rootfs": False,
+        "tmpfs": None,
+        "configured_volumes": None,
+    }
+    normalized = resource.normalize_inspected_mount_metadata(metadata)
+    assert resource.context_mounts(normalized, name, source)
+    rejects = 0
+    for key, changed in (
+        ("mounts", mounts + [mounts[0]]),
+        ("readonly_rootfs", True),
+        ("tmpfs", {"/extra": "rw"}),
+    ):
+        value = copy.deepcopy(normalized)
+        value[key] = changed
+        try:
+            resource.context_mounts(value, name, source)
+        except (AssertionError, RuntimeError):
+            rejects += 1
+        else:
+            raise AssertionError("DATA_BAD_RESOURCE_ACCEPTED")
+    for index, key, value in (
+        (2, "rw", True),
+        (2, "name", "foreign"),
+        (2, "source", "/foreign"),
+        (0, "rw", True),
+        (0, "type", "volume"),
+    ):
+        changed = copy.deepcopy(normalized)
+        changed["mounts"][index][key] = value
+        try:
+            resource.context_mounts(changed, name, source)
+        except (AssertionError, RuntimeError):
+            rejects += 1
+        else:
+            raise AssertionError("DATA_BAD_MOUNT_ACCEPTED")
+    spec = SimpleNamespace(
+        user="0:0",
+        platform="linux/amd64",
+        network=False,
+        env=(),
+        mounts=tuple(
+            SimpleNamespace(
+                target=m["destination"],
+                kind=m["type"],
+                source=name if m["type"] == "volume" else m["source"],
+                readonly=not m["rw"],
+            )
+            for m in mounts
+        ),
+    )
+    assert resource.declared_mounts(spec, name)
+    labels = {"trader.root-audit.owner": "DATA", "trader.root-audit.nonce": "a" * 24}
+    volume = {
+        "name": name,
+        "driver": "local",
+        "scope": "local",
+        "created": "DATA-created",
+        "labels": labels,
+        "options": None,
+        "mountpoint": source,
+    }
+    assert resource.volume_identity(volume, name, labels) == volume
+    for key, value in (
+        ("name", "foreign"),
+        ("labels", {}),
+        ("driver", "other"),
+        ("scope", "global"),
+        ("created", None),
+        ("options", {"device": "/host"}),
+        ("mountpoint", "relative"),
+    ):
+        wrong = volume | {key: value}
+        try:
+            resource.volume_identity(wrong, name, labels)
+        except RuntimeError:
+            rejects += 1
+        else:
+            raise AssertionError("DATA_BAD_VOLUME_ACCEPTED")
+
+    def peer(uid, pid):
+        return {
+            "pid": pid,
+            "uids": [uid] * 4,
+            "gids": [uid] * 4,
+            "start_ticks": 10,
+            "caps": {
+                key: (int("a80425fb", 16) if uid == 0 and key in {"CapEff", "CapBnd"} else 0)
+                for key in ("CapInh", "CapPrm", "CapEff", "CapBnd", "CapAmb")
+            },
+            "groups": [1110] if uid == 1120 else [],
+            "nnp": 1,
+        }
+
+    rows = []
+    for case in ("early-unlink", "retained"):
+        ids = {
+            "actual_peer": peer(1120, 22),
+            "actual_core": peer(1001, 23),
+            "actual_cli": peer(1101, 24),
+            "actual_worker": peer(0, 25),
+            "actual_daemon": peer(0, 26),
+        }
+        home = [100, 200, 1101, 1101, stat.S_IFDIR | 0o700]
+        terminal = (
+            {
+                "type": "helper.failure",
+                "code": "EXECUTION_FAILED",
+                "cleanup": "COMPLETE",
+                "wait_status": 0,
+            }
+            if case == "early-unlink"
+            else {
+                "type": "helper.exit",
+                "reason": "EXITED",
+                "cleanup": "COMPLETE",
+                "wait_status": 0,
+            }
+        )
+        events = [
+            {
+                "event": "CUSTODY_READY",
+                "worker_pid": 25,
+                "lease_identity": [100, 300, 0, 0, stat.S_IFREG | 0o600, 1],
+                "home_identity": home,
+            },
+            {"event": "POST_FENCE", "worker_pid": 25, "root_uid": 0},
+            {"event": "C_QUEUED", "peer_pid": 22, "peer_uid": 1120, "peer_gid": 1120},
+        ]
+        rows.append(
+            {
+                "event": "IR26_ROOT_CANCEL_PRODUCT",
+                "case": case,
+                "terminal": terminal,
+                "public_eof": True,
+                **ids,
+                "home_identity": home,
+                "root_peer": [26, 0, 0],
+                "native_mount": {
+                    "rw_mount_id": 1,
+                    "ro_mount_id": 2,
+                    "device": 100,
+                    "inode": 123,
+                    "root_uid": 0,
+                    "root_gid": 0,
+                    "root_mode": stat.S_IFDIR | 0o755,
+                    "root_write_errno": 30,
+                },
+                "actual_exit_before_C_events": events,
+                "permit_sha256": "a" * 64,
+                "durable_claim_sha256": "b" * 64,
+                "run_removed": True,
+                "permit_retired": True,
+                "DATA_Core_report_approval_CLI": True,
+                "full_factory_provider_P0": False,
+            }
+        )
+        files = []
+        for index, (path, pin) in enumerate(expected.items()):
+            mode = (
+                0o444
+                if path.endswith("runtime-policy.json")
+                else 0o644
+                if path.endswith("brain_startup_coordinator.py")
+                else 0o555
+            )
+            before = [100, 400 + index, stat.S_IFREG | mode, 0, 0, 1, 2000, 10, 20]
+            after = before.copy()
+            after[5] = 0
+            after[8] = 21
+            files.append(
+                {
+                    "path": path,
+                    "sha256": pin,
+                    "mode": mode,
+                    "uid": 0,
+                    "gid": 0,
+                    "nlink": 1,
+                    "before_full_stamp": before,
+                    "path_before_unlink_full_stamp": before.copy(),
+                    "fd_after_unlink_full_stamp": after,
+                    "post_unlink_sha256": pin,
+                    "removed": True,
+                    "fd_closed": True,
+                }
+            )
+        dirs = []
+        for index, (path, mode) in enumerate(
+            (
+                ("/usr/local/lib/trader-vps", 0o755),
+                ("/run/brain", 0o711),
+                ("/run/brain/calls", 0o711),
+                ("/home/ai", 0o755),
+                ("/data/brain", 0o700),
+            )
+        ):
+            before = [100, 500 + index, stat.S_IFDIR | mode, 0, 0, 2, 4096, 10, 20]
+            after = before.copy()
+            after[5] = 0
+            after[8] = 21
+            dirs.append(
+                {
+                    "path": path,
+                    "before_full_stamp": before,
+                    "fd_after_rmdir_full_stamp": after,
+                    "removed": True,
+                    "fd_closed": True,
+                }
+            )
+        rows.append(
+            {
+                "event": "IR26_ROOT_CANCEL_FIXTURE_CLEANUP",
+                "files": files,
+                "directories": dirs,
+                "complete": True,
+                "native_authority": False,
+            }
+        )
+        rows.append(
+            {
+                "event": "IR26_CASE_PROCESS_REAP",
+                "case": case,
+                "pid": 21,
+                "native_wait_status": 0,
+                "eof": True,
+                "pidfd_closed": True,
+                "reaped": True,
+            }
+        )
+    judged = j.judge_authored(rows, expected)
+    assert judged["held"] is True and judged["native_acceptance"] is False
+    mutations = []
+    for path, value in (
+        (("public_eof",), False),
+        (("full_factory_provider_P0",), True),
+        (("DATA_Core_report_approval_CLI",), False),
+        (("terminal", "wait_status"), True),
+        (("terminal", "cleanup"), "FAILED"),
+        (("actual_peer", "uids"), [1120, 1120, 0, 1120]),
+        (("actual_peer", "start_ticks"), 0),
+        (("root_peer",), [25, 0, 0]),
+        (("native_mount", "root_write_errno"), 13),
+        (("native_mount", "ro_mount_id"), 1),
+    ):
+        changed = copy.deepcopy(rows)
+        cursor = changed[0]
+        for key in path[:-1]:
+            cursor = cursor[key]
+        cursor[path[-1]] = value
+        mutations.append(changed)
+    changed = copy.deepcopy(rows)
+    changed[3]["permit_sha256"] = "c" * 64
+    mutations.append(changed)
+    changed = copy.deepcopy(rows)
+    changed[1]["files"][0]["fd_closed"] = False
+    mutations.append(changed)
+    changed = copy.deepcopy(rows)
+    changed[1]["files"][0]["fd_after_unlink_full_stamp"][5] = 1
+    mutations.append(changed)
+    changed = copy.deepcopy(rows)
+    changed[1]["files"][0]["post_unlink_sha256"] = "c" * 64
+    mutations.append(changed)
+    changed = copy.deepcopy(rows)
+    changed[2]["eof"] = False
+    mutations.append(changed)
+    mutations.extend([rows[:-1], rows + rows[:1], [True], None])
+    for changed in mutations:
+        assert j.judge_authored(changed, expected)["held"] is False
+    report = {
+        "schema_DATA_only": True,
+        "native_executed": False,
+        "resource_rejections": rejects,
+        "receipt_rejections": len(mutations),
+        "synthetic_receipt_pass_never_native_acceptance": True,
+    }
+    (HERE / "DATA-checks.json").write_bytes((json.dumps(report, indent=2) + "\n").encode())
+    print(json.dumps(report))
+
+
+if __name__ == "__main__":
+    main()

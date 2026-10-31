@@ -1,0 +1,59 @@
+{
+  "format": "p6.p0-sublease-ready.v1",
+  "state": "SOURCE_STATIC_READY_SOFTWARE_AND_HARDWARE_UNRUN",
+  "WT": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9",
+  "parent_claim_commit": "26e3709f",
+  "sublease_before_CAS": {
+    "deploy/router/p0_probe.py": "f822d96490f31695c1aada335c91678f56375f495925f43a3168beef1d1295da",
+    "scripts/router_p0_image.py": "2f071383cfaef879651546c7a4c5c2be776714d79c42a40642e81c0e2a646cd0",
+    "tests/unit/deploy/test_p0_probe.py": "c8ef4a36899516262facf2c8728f43e0bce8d6d468dcba22459cb0bbac9e535a",
+    "tests/probes/test_router_p0.py": "67b0d59d2ac317226856b809e6b44b1e1fd488ff4bd9991f244f071bb9ca6969"
+  },
+  "source_pins": {
+    "deploy/router/p0_probe.py": "85e3de462f0a8bf81aaeeea2b313bb9e9ee0079fc11afa8ce4141dd19d1a9d8d",
+    "scripts/router_p0_image.py": "d5767fe0081a709dc6bfca35e8e65fec1a0a90ef1ac7e1ba26318faf666d5489",
+    "tests/unit/deploy/test_p0_probe.py": "cef0eb8f9d6c7a4b617015eb5ee0576f77839f0e5f512f326c2c31e7502c3f0b",
+    "tests/probes/test_router_p0.py": "9670167e1d12a56ba21eb9b7a0d2a148dfb144f729d5fb74545294a04315fa0e"
+  },
+  "frozen_copies": "files/",
+  "statics": "scoped Ruff/format + locked strict mypy4 GREEN on exact hashes; parent Ruff22 and worker first stops retained",
+  "selectors": {
+    "tests/unit/deploy/test_p0_probe.py": {
+      "functions": 23,
+      "cases": 55,
+      "kind": "DATA/software controls; no hardware acceptance"
+    },
+    "tests/probes/test_router_p0.py": {
+      "functions": 1,
+      "cases": 1,
+      "kind": "target-only probes, explicit official router runner after human setup; UNRUN"
+    }
+  },
+  "evidence_sha256": {
+    "static-ready.json": "69e996fa69dab9c34ffcc217530e1fe45b7e3d16e76e45b7ab57c4d87d7c6cbf",
+    "ast-proof.json": "1673db5da34fc5839393c9a65b27761385302dfe1e044c9e9098cb1164fccbcb",
+    "selectors.json": "ea1a76ef6fb4c09bfe0beab1bcf64498fd3620df707265e3dce09d40815acaff",
+    "inputs.json": "13128b570d74ccc54aa8b40de83b599403761784060c8d194be1967216ee5a39",
+    "API.json": "5c4a0ff93c9658d6ffb3a9ec93511a7c65d6540c6165fde068bd983ff0aec48a",
+    "source.diff": "264411168f046c0ce3a7ba3551467e53773291b5781a583f727feb6df7ae7c83",
+    "SUBLEASE.json": "582509d127aea43398501731d0f455a625f60db8759b70dbc00097a2b4ac56a1"
+  },
+  "SIZE": {
+    "added": 1033,
+    "removed": 296,
+    "substantial_new_dirty_kit_repair": true,
+    "manual_review_and_flags": "OPEN; no assertion loss/global rules changed"
+  },
+  "constraints_held": [
+    "Only four subleased WT source files written; no other source/docs/Git/native/Docker/ARM/router/agents",
+    "RUN_ID/frame60s/version/UID1000 unchanged; no product Clock/config/UID/grant/capability changes",
+    "All original test assertion conjuncts preserved; legitimate inert fixture schema/UUID repairs explicit",
+    "No actual credentials/base filesystem members read, no base archive/image built or ARM code executed"
+  ],
+  "remaining": [
+    "Parent first new/affected software tests, architecture checks, immutable-source image build and closed-resource evidence.",
+    "Human RouterOS setup/start/stop/remove/rollback remains human-only. Verify P0-LISTEN before client; actual mount ownership/modes and client UID1000 are prerequisites, not mocked.",
+    "One probes-only actual target test must run via official router-pytest after setup; no P0 hardware/Root/PID/daemon/phase acceptance exists from these statics.",
+    "No full Phase5/Phase6/gate/merge/release/deployment acceptance; integrated review/SIZE remain OPEN."
+  ]
+}

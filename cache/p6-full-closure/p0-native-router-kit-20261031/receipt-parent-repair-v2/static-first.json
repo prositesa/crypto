@@ -1,0 +1,55 @@
+[
+  {
+    "rel": "deploy/router/p0_probe.py",
+    "returncode": 1,
+    "cmd": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\pyproject.toml",
+      "--output-format",
+      "concise",
+      "--stdin-filename",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\deploy\\router\\p0_probe.py",
+      "-"
+    ],
+    "log": "ruff-first-p0_probe.py.log"
+  },
+  {
+    "rel": "tests/unit/deploy/test_p0_probe.py",
+    "returncode": 1,
+    "cmd": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\pyproject.toml",
+      "--output-format",
+      "concise",
+      "--stdin-filename",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\tests\\unit\\deploy\\test_p0_probe.py",
+      "-"
+    ],
+    "log": "ruff-first-test_p0_probe.py.log"
+  },
+  {
+    "tool": "mypy",
+    "returncode": 0,
+    "cmd": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "mypy",
+      "--strict",
+      "--config-file",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\pyproject.toml",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p0-native-router-kit-20261031\\receipt-parent-repair-v2\\mypy-first",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\deploy\\router\\p0_probe.py",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\tests\\unit\\deploy\\test_p0_probe.py"
+    ],
+    "log": "mypy-first.log"
+  }
+]

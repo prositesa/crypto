@@ -1,0 +1,107 @@
+{
+  "format": "p5.si5-auth-echo-static.v1",
+  "results": [
+    {
+      "tool": "ruff",
+      "rel": "src/trader_safebox/gate/websock.py",
+      "returncode": 0,
+      "cmd": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--output-format",
+        "concise",
+        "--no-cache",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\pyproject.toml",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\src\\trader_safebox\\gate\\websock.py",
+        "-"
+      ],
+      "log": "ruff-ready-websock.py.log"
+    },
+    {
+      "tool": "format",
+      "rel": "src/trader_safebox/gate/websock.py",
+      "returncode": 0,
+      "cmd": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "--no-cache",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\pyproject.toml",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\src\\trader_safebox\\gate\\websock.py",
+        "-"
+      ],
+      "log": "format-ready-websock.py.log"
+    },
+    {
+      "tool": "ruff",
+      "rel": "tests/safebox/gate/test_websock.py",
+      "returncode": 0,
+      "cmd": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--output-format",
+        "concise",
+        "--no-cache",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\pyproject.toml",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\tests\\safebox\\gate\\test_websock.py",
+        "-"
+      ],
+      "log": "ruff-ready-test_websock.py.log"
+    },
+    {
+      "tool": "format",
+      "rel": "tests/safebox/gate/test_websock.py",
+      "returncode": 0,
+      "cmd": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "--no-cache",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\pyproject.toml",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\tests\\safebox\\gate\\test_websock.py",
+        "-"
+      ],
+      "log": "format-ready-test_websock.py.log"
+    },
+    {
+      "tool": "mypy",
+      "returncode": 0,
+      "cmd": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "mypy",
+        "--strict",
+        "--config-file",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\si5-auth-echo-remedy-20261031\\mypy-ready",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\si5-auth-echo-remedy-20261031\\files\\src\\trader_safebox\\gate\\websock.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\si5-auth-echo-remedy-20261031\\files\\tests\\safebox\\gate\\test_websock.py"
+      ],
+      "log": "mypy-ready.log",
+      "lock": "static.lock"
+    }
+  ],
+  "all_green": true,
+  "source_pins": {
+    "src/trader_safebox/gate/websock.py": "c75e071012ef83ca35a9c29e674b5ae471c9fa6cbfe7923a8090b746375bc633",
+    "tests/safebox/gate/test_websock.py": "40d7abe2494f73fe3edf356b0c4449655ac23391766e190c9485f349e822e6af"
+  },
+  "config_sha256": "6352a7221d2a6ac8823f53aa77cac0f483c2b835c5cb85cfdc29227150d1b376",
+  "no_native_test_or_source_import": true,
+  "prior_stops_preserved": [
+    "ruff-test_websock.py.log",
+    "ruff-websock.py.log",
+    "static-worker-first.json"
+  ]
+}

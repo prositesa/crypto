@@ -1,0 +1,55 @@
+[
+  {
+    "rel": "src/trader_safebox/gate/websock.py",
+    "returncode": 0,
+    "cmd": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\pyproject.toml",
+      "--output-format",
+      "concise",
+      "--stdin-filename",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\src\\trader_safebox\\gate\\websock.py",
+      "-"
+    ],
+    "log": "ruff-worker-first-websock.py.log"
+  },
+  {
+    "rel": "tests/safebox/gate/test_websock.py",
+    "returncode": 0,
+    "cmd": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\pyproject.toml",
+      "--output-format",
+      "concise",
+      "--stdin-filename",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\tests\\safebox\\gate\\test_websock.py",
+      "-"
+    ],
+    "log": "ruff-worker-first-test_websock.py.log"
+  },
+  {
+    "tool": "mypy",
+    "returncode": 1,
+    "cmd": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "mypy",
+      "--strict",
+      "--config-file",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\pyproject.toml",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\si5-auth-echo-remedy-20261031\\mypy-worker-first",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\si5-auth-echo-remedy-20261031\\files\\src\\trader_safebox\\gate\\websock.py",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\si5-auth-echo-remedy-20261031\\files\\tests\\safebox\\gate\\test_websock.py"
+    ],
+    "log": "mypy-worker-first.log"
+  }
+]

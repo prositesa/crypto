@@ -1,0 +1,8 @@
+{
+  "public": "bybit_auth/okx_login signatures/defaults/bytes unchanged. Same public wsauth call/key/stamp expression once, same exact outbound frame.",
+  "private": "_bybit_auth/_okx_login return that one signed frame and only actually sent API-id/passphrase/signature values. _logon sends frame once, awaits original acknowledgment, returns those values.",
+  "inbound": "PrivateSession._has_secret first tests raw text/listenKey; then JSON-decoded strings in all nested arrays and duplicate-preserving object pairs (keys and values). Invalid/nonfinite/deep JSON cannot prove secret-free and is withheld; _inbound retains original gap/no publish/next normal event behavior.",
+  "tests": "Forty baseline-compatible actual TLS loopback cases echo actual captured auth fields, including raw/unicode/overwritten duplicate values/duplicate decoded keys/malformed JSON. Five repair-only tests verify same key/single signing and public frame byte identity. Synthetic memory keys/current fields only; no actual auth/venue/Root acceptance.",
+  "native_plan": "FIRST baseline on original512cc using only the two TLS causal functions (40 cases, or parent first16 subset). Repair-only helper controls cannot run on baseline because those private helpers do not exist there. Parent then qualifies changed/failed/new/affected scope, architecture and integrated review.",
+  "limits": "No new wire/operation/grant/clock/default/budget/host/topic or signing key source; no credential-file access or production network operation."
+}

@@ -1,0 +1,99 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_admin_composition.py::test_peer_refusal_and_human_page_redirect_precede_missing_producers[request_1] tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists tests/architecture/test_working_limits_writers.py::test_only_r8_writes_the_working_limits tests/unit/service/test_admin_reads.py::test_native_sqlite_read_failure_is_translated_only_by_store tests/unit/service/test_admin_reads.py::test_risk_projection_refuses_unsafe_exposed_facts_without_rebuilding_working_limits tests/unit/service/test_admin_reads.py::test_risk_projection_refuses_missing_native_fact_without_raw_error tests/unit/service/test_admin_reads.py::test_risk_status_requires_actual_typed_source_and_preserves_unrestored_facts tests/unit/service/test_admin_reads.py::test_orders_are_verified_bounded_stably_ordered_and_never_write tests/unit/service/test_admin_reads.py::test_fills_order_by_exchange_event_then_full_identity_and_keep_exact_money tests/unit/service/test_admin_reads.py::test_journal_tail_is_sequence_bounded_and_never_exports_private_payload tests/unit/service/test_admin_reads.py::test_async_read_queues_on_actual_writer_without_blocking_event_loop tests/unit/service/test_admin_reads.py::test_read_wait_budget_and_cancellation_do_not_turn_late_reads_into_writes
+..............F......................                                    [100%]
+=================================== FAILURES ===================================
+_ test_native_sqlite_read_failure_is_translated_only_by_store[DROP TABLE audit_log-journal] _
+
+sql = 'DROP TABLE audit_log'
+
+    @contextmanager
+    def _writer_refusals(sql: str) -> Iterator[None]:
+        """Turn an authorizer refusal of the writer connection into ``StatementRefusedError``."""
+        try:
+>           yield
+
+src/trader/store/connection.py:257: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.store.connection.WriterConnection object at 0x75abe12f5ba0>
+sql = 'DROP TABLE audit_log', params = ()
+
+    def execute(self, sql: str, params: Params = ()) -> WriteResult:
+        """Run one write statement (autocommit unless inside ``transaction``).
+    
+        Raises:
+            StatementRefusedError: the statement is on the deny-list of ``WriterAuthorizer``.
+        """
+        with _writer_refusals(sql):
+>           cursor = self._connection().execute(sql, params)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           sqlite3.DatabaseError: not authorized
+
+src/trader/store/connection.py:371: DatabaseError
+
+The above exception was the direct cause of the following exception:
+
+owner = <trader.store.writer_thread.WriterThread object at 0x75abe521f360>
+statement = 'DROP TABLE audit_log', kind = 'journal'
+
+    @pytest.mark.parametrize(
+        ("statement", "kind"),
+        [
+            ('DROP TABLE "order"', "orders"),
+            ("DROP TABLE fill", "fills"),
+            ("DROP TABLE audit_log", "journal"),
+        ],
+    )
+    def test_native_sqlite_read_failure_is_translated_only_by_store(
+        owner: WriterThread, statement: str, kind: str
+    ) -> None:
+>       owner.call(lambda writer: writer.execute(statement))
+
+tests/unit/service/test_admin_reads.py:525: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/store/writer_thread.py:88: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:70: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_admin_reads.py:525: in <lambda>
+    owner.call(lambda writer: writer.execute(statement))
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/connection.py:370: in execute
+    with _writer_refusals(sql):
+         ^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:162: in __exit__
+    self.gen.throw(value)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'DROP TABLE audit_log'
+
+    @contextmanager
+    def _writer_refusals(sql: str) -> Iterator[None]:
+        """Turn an authorizer refusal of the writer connection into ``StatementRefusedError``."""
+        try:
+            yield
+        except sqlite3.DatabaseError as exc:
+            if _is_authorization_error(exc):
+>               raise StatementRefusedError(f"writer connection refused: {sql!r}") from exc
+E               trader.store.errors.StatementRefusedError: STATEMENT_REFUSED: writer connection refused: 'DROP TABLE audit_log'
+
+src/trader/store/connection.py:260: StatementRefusedError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_admin_reads.py::test_native_sqlite_read_failure_is_translated_only_by_store[DROP TABLE audit_log-journal]
+1 failed, 36 passed in 20.81s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-31T19:15:31.677845+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 166360, "steps": {"snapshot": {"exit": 0, "seconds": 21.2, "tail": "{\"files\": 2029, \"directories\": 183, \"skipped\": 0}", "files": 2029, "directories": 183, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 22.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 36}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_admin_reads.py::test_native_sqlite_read_failure_is_translated_only_by_store[DROP TABLE audit_log-journal]", "kind": "failed", "fingerprint": "fa69aefc1b6b7de2ab46b943074469e0849be1e2717ae9547119a5814c97cc12", "lines": ["E           sqlite3.DatabaseError: not authorized", "E               trader.store.errors.StatementRefusedError: STATEMENT_REFUSED: writer connection refused: 'DROP TABLE audit_log'"]}], "skips": {}, "skip_ids": {}}}}}

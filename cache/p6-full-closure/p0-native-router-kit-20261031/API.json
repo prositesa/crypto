@@ -1,0 +1,9 @@
+{
+  "probe": "server/client are fixed CLI modes only; RUN_ID unchanged. Source must be installed Root0:0/0444/nlink1. /run/p0 actual root0:0/0755; server creates exclusive run root0:0/1777 and socket0666. No implicit adoption/retry/delete of old run.",
+  "startup": "Human/tool starts p0a server, verifies exact P0-LISTEN event/run_id/source SHA, then starts p0b UID/GID1000 client. Missing/late server refuses SERVER_NOT_READY; one shared60s socket exchange deadline. Filesystem I/O is ordinary bounded-size native I/O, not a hard real-time disk guarantee.",
+  "completion": "Root server validates client receipt bytes/native owner/mode/hash/tuple after real client K+EOF, then writes complete.json. Client authenticates actual root SO_PEERCRED before any facts. Complete alone is not authority: target test independently checks all three native receipt owners, exact source/current boot/native tester maps and correlation.",
+  "PID": "Reported visibility is a separate native /proc uid/gid observation, not central-reaper/RootCLOCK/daemon/P0-UID-derived PID proof. False/unknown is not changed into visibility success.",
+  "builder": "build(base=BASE,out=OUT) uses fixed reviewed manifest; private _build explicit expected_manifest exists for inert DATA fixtures. No network/Docker/ARM/extraction/decompression/base credential members; fixed new no-secret OCI config/history. Output is exclusive and native descriptor-stable/hash measured.",
+  "selectors": "new software unit scope and one probes-only hardware test are separate in selectors.json. Missing hardware is FAIL/UNRUN, never skip; official router-pytest only after human RouterOS setup.",
+  "remaining": "Parent first software/native/architecture/build/OCI delivery + human RouterOS setup/rollback and actual hardware acceptance; target grant/mount/resource closure and one integrated review/SIZE/full5/6 remain open."
+}

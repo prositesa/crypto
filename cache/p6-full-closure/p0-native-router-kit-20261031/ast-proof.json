@@ -1,0 +1,130 @@
+{
+  "format": "p6.p0-code-ast.v1",
+  "parent_claim_sha256": "26e3709fe42ca4492e9acbe70c8eb6240f8816fccc928813a1513db4cb338706",
+  "sublease_sha256": "582509d127aea43398501731d0f455a625f60db8759b70dbc00097a2b4ac56a1",
+  "source_pins": {
+    "deploy/router/p0_probe.py": "85e3de462f0a8bf81aaeeea2b313bb9e9ee0079fc11afa8ce4141dd19d1a9d8d",
+    "scripts/router_p0_image.py": "d5767fe0081a709dc6bfca35e8e65fec1a0a90ef1ac7e1ba26318faf666d5489",
+    "tests/unit/deploy/test_p0_probe.py": "cef0eb8f9d6c7a4b617015eb5ee0576f77839f0e5f512f326c2c31e7502c3f0b",
+    "tests/probes/test_router_p0.py": "9670167e1d12a56ba21eb9b7a0d2a148dfb144f729d5fb74545294a04315fa0e"
+  },
+  "before_pins_held": {
+    "deploy/router/p0_probe.py": "f822d96490f31695c1aada335c91678f56375f495925f43a3168beef1d1295da",
+    "scripts/router_p0_image.py": "2f071383cfaef879651546c7a4c5c2be776714d79c42a40642e81c0e2a646cd0",
+    "tests/unit/deploy/test_p0_probe.py": "c8ef4a36899516262facf2c8728f43e0bce8d6d468dcba22459cb0bbac9e535a",
+    "tests/probes/test_router_p0.py": "67b0d59d2ac317226856b809e6b44b1e1fd488ff4bd9991f244f071bb9ca6969"
+  },
+  "public_RUN_ID_version_UID_frame_deadline_held": true,
+  "stdlib_only_imports": [
+    "__future__",
+    "argparse",
+    "array",
+    "gzip",
+    "hashlib",
+    "io",
+    "json",
+    "os",
+    "pathlib",
+    "re",
+    "socket",
+    "stat",
+    "struct",
+    "sys",
+    "tarfile",
+    "time",
+    "typing"
+  ],
+  "no_sleep_or_startup_retry": true,
+  "startup": "native bind/listen then P0-LISTEN stdout event; one bounded client kernel connect, missing readiness refuses",
+  "clock": "only standalone native _clock_ns monotonic_ns boundary scoped TID251; no product Clock/config/clock predicate touched",
+  "namespace_noqa": "INP001 only in existing standalone deploy and test namespace files; no new initializer or global config waiver",
+  "framing": "single shared recvmsg guard disposes actual received SCM_RIGHTS and rejects ancillary/truncation/unknown flags; same absolute deadline for full exchange, strict terminal EOF",
+  "receipt_integrity": "native no-follow/nonblocking bounded regular444/nlink1 read; optional fixed-role owner; parent aliases refused; fd/path full identity excluding ONLY atime; closed canonical no duplicate/nonfinite JSON and correlated exact hashes",
+  "map_integrity": "native ints/range sums/inside+outside overlap checks; actual measured tester maps must match P0 pair; PID visibility separate from UID pass",
+  "image_integrity": "fixed pinned manifest and layer/config digest/size/type/architecture/schema; duplicate JSON/tar/layout rejected; compressed base blobs copied without unpacking; fixed new configuration/history, no inherited environment/ports/history; stable input+held output native identity; exclusive output preserves preexisting files",
+  "all_original_test_assertion_conjuncts_preserved": {
+    "tests/unit/deploy/test_p0_probe.py::test_pid_visibility_is_separate_from_p0_uid_acceptance": {
+      "all_original_assertion_conjuncts_preserved": true,
+      "old_assertion_atoms": 2,
+      "new_assertion_atoms": 2,
+      "old_ast": "7f98f1b6d99a0a56b3842625684e5d9350512f889cffa5aed9438596f71b4e17",
+      "new_ast": "7f98f1b6d99a0a56b3842625684e5d9350512f889cffa5aed9438596f71b4e17"
+    },
+    "tests/unit/deploy/test_p0_probe.py::test_foreign_identity_maps_boot_or_source_cannot_pass": {
+      "all_original_assertion_conjuncts_preserved": true,
+      "old_assertion_atoms": 1,
+      "new_assertion_atoms": 1,
+      "old_ast": "9340ca7173757baf262ae1b76ebde2bbe0beb4a5a86d9093754a2442f1da8c48",
+      "new_ast": "5cd3be85961f45496dac6ce041b7ce5ff2837dde1bd9ed6067c9a5c8f1f91b22"
+    },
+    "tests/unit/deploy/test_p0_probe.py::test_kernel_peer_uid_not_client_claims_decides": {
+      "all_original_assertion_conjuncts_preserved": true,
+      "old_assertion_atoms": 1,
+      "new_assertion_atoms": 1,
+      "old_ast": "1c5a7cc864e70c79543a3ad99bc27f35ac738b14476df618dedc7c890bc2c36b",
+      "new_ast": "1c5a7cc864e70c79543a3ad99bc27f35ac738b14476df618dedc7c890bc2c36b"
+    },
+    "tests/unit/deploy/test_p0_probe.py::test_malformed_maps_are_refused": {
+      "all_original_assertion_conjuncts_preserved": true,
+      "old_assertion_atoms": 0,
+      "new_assertion_atoms": 0,
+      "old_ast": "dbab96d1972968ba0691dccca157fe1a2e654c64f435bb20642c6cb40edb5726",
+      "new_ast": "dbab96d1972968ba0691dccca157fe1a2e654c64f435bb20642c6cb40edb5726"
+    },
+    "tests/unit/deploy/test_p0_probe.py::test_native_unix_peer_and_framing_use_actual_kernel_metadata": {
+      "all_original_assertion_conjuncts_preserved": true,
+      "old_assertion_atoms": 3,
+      "new_assertion_atoms": 3,
+      "old_ast": "f0a3b052945a87c5a5de79831fdc511a3d7292cdad1a0d51cda8f268465f1aeb",
+      "new_ast": "f0a3b052945a87c5a5de79831fdc511a3d7292cdad1a0d51cda8f268465f1aeb"
+    },
+    "tests/unit/deploy/test_p0_probe.py::test_ambiguous_or_noncanonical_frames_are_refused": {
+      "all_original_assertion_conjuncts_preserved": true,
+      "old_assertion_atoms": 0,
+      "new_assertion_atoms": 0,
+      "old_ast": "35c6f5accd35b059995e1d269cad6df4fc09b883524c74f7acde38e9422f1933",
+      "new_ast": "35c6f5accd35b059995e1d269cad6df4fc09b883524c74f7acde38e9422f1933"
+    },
+    "tests/unit/deploy/test_p0_probe.py::test_receipt_is_exclusive_native_single_link_and_read_only": {
+      "all_original_assertion_conjuncts_preserved": true,
+      "old_assertion_atoms": 5,
+      "new_assertion_atoms": 5,
+      "old_ast": "3ac8a373428e39e72511775e8dab89d057c890f4a9b2b3266a7f52bde08a3ca0",
+      "new_ast": "3ac8a373428e39e72511775e8dab89d057c890f4a9b2b3266a7f52bde08a3ca0"
+    },
+    "tests/unit/deploy/test_p0_probe.py::test_receipt_symlink_is_not_followed": {
+      "all_original_assertion_conjuncts_preserved": true,
+      "old_assertion_atoms": 0,
+      "new_assertion_atoms": 0,
+      "old_ast": "5abd0e8aed2f51b6371b044598697f9dbcf1ffbc85b96d855b7a38120a9862a3",
+      "new_ast": "e419e1d6d70c3908b64f75df00627691ede1c22b32dcc9b9eb44146eabf10d73"
+    },
+    "tests/unit/deploy/test_p0_probe.py::test_image_copies_verified_base_and_adds_only_probe_without_running_arm": {
+      "all_original_assertion_conjuncts_preserved": true,
+      "old_assertion_atoms": 15,
+      "new_assertion_atoms": 19,
+      "old_ast": "bd9b8e5d3bc5112b5bb9055770afec8b4fb809e2d6e38e701670925f2f5c9291",
+      "new_ast": "0a92f044c32d28aa494469de7c0d3ecf7ca71878e047fae4bfd06fa88a04e3d9"
+    },
+    "tests/unit/deploy/test_p0_probe.py::test_image_wrong_base_or_architecture_refuses_before_output": {
+      "all_original_assertion_conjuncts_preserved": true,
+      "old_assertion_atoms": 2,
+      "new_assertion_atoms": 2,
+      "old_ast": "82501a7b813373c75687ce2c952cdb5ab21fb24448ac821690583d72388f2042",
+      "new_ast": "82501a7b813373c75687ce2c952cdb5ab21fb24448ac821690583d72388f2042"
+    },
+    "tests/probes/test_router_p0.py::test_router_p0_cross_container_identity_receipts": {
+      "all_original_assertion_conjuncts_preserved": true,
+      "old_assertion_atoms": 23,
+      "new_assertion_atoms": 25,
+      "old_ast": "cce0c378f8def89ba6d063932545725cd743c4437fc4234e5a5aa953204a4e6b",
+      "new_ast": "f3499d4ddbd53ce9d93f0c656dfb4ad77f623870233dbe0e923944eb192e2208"
+    }
+  },
+  "legitimate_fixture_changes": [
+    "Synthetic boot labels replaced only by distinct valid UUID-shaped DATA to reach the intended mismatch branch",
+    "Inert OCI fixture now includes native schema descriptor mediaType+size and oci-layout; added hostile SENTINEL metadata to prove noninheritance",
+    "Symlink OSError expectation narrowed with a matching native ELOOP message; composite assertions split by Ruff without loss"
+  ],
+  "scope": "No native/pytest imports/image build/Docker/ARM/router/credential-member inspection by author. No inherited actual P0/Root/factory/phase acceptance."
+}

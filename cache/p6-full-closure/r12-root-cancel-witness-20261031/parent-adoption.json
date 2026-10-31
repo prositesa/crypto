@@ -1,0 +1,21 @@
+{
+  "format": "p6.p0-and-real-root-cancel-parent-adoption.v1",
+  "owner": "ROOT01a187fc/win-naji",
+  "before_head": "90b3fe588781664eadecd64ec3c2ee6f8e7b5666",
+  "new5_explicit_adoption": true,
+  "source_pins": {
+    "deploy/router/p0_probe.py": "85e3de462f0a8bf81aaeeea2b313bb9e9ee0079fc11afa8ce4141dd19d1a9d8d",
+    "scripts/router_p0_image.py": "d5767fe0081a709dc6bfca35e8e65fec1a0a90ef1ac7e1ba26318faf666d5489",
+    "tests/unit/deploy/test_p0_probe.py": "cef0eb8f9d6c7a4b617015eb5ee0576f77839f0e5f512f326c2c31e7502c3f0b",
+    "tests/probes/test_router_p0.py": "9670167e1d12a56ba21eb9b7a0d2a148dfb144f729d5fb74545294a04315fa0e",
+    "tests/unit/deploy/test_brain_status_cancel_native.py": "c492bbb382570cccbb1c34acc09d30850f88c52d5644b95010904d674805a08e"
+  },
+  "p0_ready_sha256": "f7fad42935e86afa824b88a44ab0cda94f6c1e026ebbd60d06fd3c7e32e08546",
+  "IR26_ready_sha256": "c84935dc96c6e036fe8a75ae163d7f7702bd19b8b927042f1335c6229df39b1d",
+  "protected_inputs_held": true,
+  "resource_review": "One owned named volume with RW /scratch +same volume RO /run/trader-brain-context; source+manifest RO gives exact4 mounts. Existing strict inspector71c73 unchanged, new closed variant f57c; original CID/slot conjunctions preserved, own CID removed before own volume/strict absence; defaultcaps/netnone/4g/one CID/no foreign changes.",
+  "witness_review": "Production RootPolicy.status_fence invoked unchanged after a declared DATA scheduling barrier peeks genuine C without consuming; actual Root0/1120/1001/1101 identities, SO_PEERCRED, RO EROFS, AccountHomes/custody/durable claim/exit/EOF/FD/process cleanup required. Fake approval/profile/Core report/CLI fixture explicitly not full factory/provider/P0 proof.",
+  "p0_review": "Standalone pure OCI builder verifies pinned base compressed descriptors and native probe evidence. Explicit probes-only hardware judge; no inferred target acceptance or RouterOS action. First software55 and image build UNRUN.",
+  "known_tools_debt": "Import-following mypy reports5 errors in existing readonly test_brain_spawn_helper.py Exit|ClockObservation accesses. Source/judge scoped strict statics pass; full-tools acceptance remains RED/INCOMPLETE until separately fixed after current immutable witness.",
+  "phase_closed": false
+}

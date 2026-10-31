@@ -1,0 +1,29 @@
+{
+  "format": "p5.e17-reads-failed-fixture-repair.v1",
+  "owner": "ROOT01a187fc/win-naji",
+  "source": "dac0fd33feb37462fdb5144356a5a19056b069d1",
+  "result_sha256": "80a6dd2dfa398fc79e19bb79409cb900c0ea231a0587f1a4004d248665ad21fb",
+  "raw_sha256": "1fc8a9cecfda878e97a35282f5bdd56b9c09f90e7d742ee2a8ed8d783557ccc2",
+  "actual_outcomes": {
+    "failed": 1,
+    "passed": 37
+  },
+  "exact_failure": [
+    {
+      "id": "tests/unit/service/test_admin_reads.py::test_actual_materialized_tamper_is_not_exposed_as_verified_rows[orders]",
+      "kind": "failed",
+      "fingerprint": "f5cffd4853f2d18fd6f9b4445b93c2868ac4d01846a1d20dfbaee44999160d55",
+      "lines": [
+        "E           sqlite3.IntegrityError: order progression refused"
+      ]
+    }
+  ],
+  "protected_product_pins": {
+    "src/trader/store/repos/admin.py": "92fa2e8b4d5dbea4c1ad8710431f2e03eab3eccba79baa4bcef2456b7fd3bc80",
+    "src/trader/sys/service/admin_reads.py": "765714a25804fc8f4f02687f9f30fe49e7ea6c75996c12c8846c905441fe02d9"
+  },
+  "before_test_sha256": "83fa18af615a1e638479a5573e8d27ee55b2018fcca7745c8041d66f3cb3e043",
+  "scope": "Only failed orders tamper fixture: keep cum_qty=9 and expected unavailable/no-write assertions, obey native revision+1 progression so corruption reaches the materialized-row read. No trigger removal, product guard, payload reduction or assertion weakening.",
+  "native": "Only previously failed [orders] case; original37passes retained on original source, no invented fresh38 verdict.",
+  "phase_closed": false
+}

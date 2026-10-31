@@ -1,0 +1,6 @@
+tests\unit\deploy\test_brain_spawn_helper.py:649: error: Incompatible return value type (got "tuple[Exit | ClockObservation | None, _Report]", expected "tuple[Exit | None, _Report]")  [return-value]
+tests\unit\deploy\test_brain_spawn_helper.py:1552: error: Item "ClockObservation" of "Exit | ClockObservation" has no attribute "reason"  [union-attr]
+tests\unit\deploy\test_brain_spawn_helper.py:1553: error: Item "ClockObservation" of "Exit | ClockObservation" has no attribute "wait_status"  [union-attr]
+tests\unit\deploy\test_brain_spawn_helper.py:2062: error: Item "ClockObservation" of "Exit | ClockObservation" has no attribute "wait_status"  [union-attr]
+tests\unit\deploy\test_brain_spawn_helper.py:2063: error: Item "ClockObservation" of "Exit | ClockObservation" has no attribute "protocol_version"  [union-attr]
+Found 5 errors in 1 file (checked 2 source files)

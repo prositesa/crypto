@@ -1,0 +1,23 @@
+{
+  "format": "p5.e17-composition-parent-adoption.v1",
+  "before_head": "d114d9cd8b57ca974f2f67eb6b6cb5fd848486c4",
+  "ready_sha256": "5842492bececba8d227bef3b8989740b86d3eb3126ce5c55302af2425f863b3d",
+  "before3_CAS_exact": true,
+  "new2_absent_before": true,
+  "source_pins": {
+    "src/trader/sys/service/app.py": "8fe1f88ca0f8a75fb6ecd04004c416f04a3c8fa26a2d431936bcf5b6718d458e",
+    "src/trader/store/runtime.py": "f1723706fdeaae1bfff32002ce7102182ac9414ae41bc9d22a913cb43de94609",
+    "src/trader/admin/api/api.py": "0c92603e0f16465c9ecc78d9adba8de59435c7179faa51e23cfd0c2feb59d17b",
+    "src/trader/sys/service/admin_composition.py": "fc173832dcc1ed2296ce6e32b91648ece375338c6d84cb287122abfe8990c4bd",
+    "tests/unit/service/test_admin_composition.py": "9d640aa43dbb1dbf1ac85cf6112b3d186f01012ff5e73fdbd26693b36fef54c9"
+  },
+  "reads3_unchanged": {
+    "src/trader/store/repos/admin.py": "92fa2e8b4d5dbea4c1ad8710431f2e03eab3eccba79baa4bcef2456b7fd3bc80",
+    "src/trader/sys/service/admin_reads.py": "765714a25804fc8f4f02687f9f30fe49e7ea6c75996c12c8846c905441fe02d9",
+    "tests/unit/service/test_admin_reads.py": "fa7c2ad77b0af3edb5ba363a5db6561924c176c1df63c63aec3f10de9a01e950"
+  },
+  "statics": "Reuse exact source/config/input packet GREEN; no native acceptance",
+  "review": "Parent checked deferred one-owner binding, pure absent-port refusal before effect/audit and preserved actual ports/UID/verb/deadline/confirmation/HUMAN redirect/lifecycle interfaces. ONE independent integrated P5 Reads+composition review NEXT.",
+  "native": "New22 plus concrete affected old selectors and architecture NEXT; original Reads37 and failed order repair separate source receipts.",
+  "phase_closed": false
+}

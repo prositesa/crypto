@@ -1,0 +1,76 @@
+{
+  "head": "d114d9cd8b57ca974f2f67eb6b6cb5fd848486c4",
+  "archive_sha256": "e200431dea7478103dbee405502b3ab09792d9c3f4da8c3bb13b34ed9ea95312",
+  "file_count": 2027,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P5-READS-FAILED-ORDER-ONLY",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/service/test_admin_reads.py::test_actual_materialized_tamper_is_not_exposed_as_verified_rows[orders]"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-reads-fix1\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P5-READS-FAILED-ORDER-ONLY",
+    "--",
+    "tests/unit/service/test_admin_reads.py::test_actual_materialized_tamper_is_not_exposed_as_verified_rows[orders]"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 32.15224520000629,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P5-READS-FAILED-ORDER-ONLY",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-10-31T18:52:56.280589+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 124012,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 21.3,
+        "tail": "{\"files\": 2027, \"directories\": 183, \"skipped\": 0}",
+        "files": 2027,
+        "directories": 183,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.2,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 4.7,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 1
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "ead6d2c30608abe0a544e84c76f4d58d329402aa9a6659967d6857dd47bd8e13"
+}

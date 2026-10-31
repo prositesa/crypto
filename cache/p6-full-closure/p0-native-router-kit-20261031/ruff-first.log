@@ -1,0 +1,309 @@
+implicit-namespace-package: File `deploy\router\p0_probe.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> deploy\router\p0_probe.py:1:1
+
+magic-value-comparison: Magic value used in comparison, consider replacing `2048` with a constant variable
+  --> deploy\router\p0_probe.py:73:56
+   |
+72 | def mapping(value: object) -> tuple[tuple[int, int, int], ...]:
+73 |     if type(value) is not str or not 0 < len(value) <= 2048:
+   |                                                        ^^^^
+74 |         raise ProbeError("UID_MAP")
+75 |     rows: list[tuple[int, int, int]] = []
+   |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `3` with a constant variable
+  --> deploy\router\p0_probe.py:78:27
+   |
+76 |     for line in value.splitlines():
+77 |         pieces = line.split()
+78 |         if len(pieces) != 3 or not all(p.isascii() and p.isdecimal() for p in pieces):
+   |                           ^
+79 |             raise ProbeError("UID_MAP")
+80 |         inside, outside, count = (int(p) for p in pieces)
+   |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `128` with a constant variable
+   --> deploy\router\p0_probe.py:99:72
+    |
+ 97 |         raise ProbeError("FACT_GROUPS")
+ 98 |     for name in ("boot_id", "pid_ns", "hostname", "source_sha256"):
+ 99 |         if type(value[name]) is not str or not 0 < len(value[name]) <= 128:
+    |                                                                        ^^^
+100 |             raise ProbeError("FACT_TEXT")
+101 |     if _SHA.fullmatch(value["source_sha256"]) is None:
+    |
+
+os-readlink: `os.readlink()` should be replaced by `Path.readlink()`
+   --> deploy\router\p0_probe.py:118:23
+    |
+116 |             "gid_map": Path("/proc/self/gid_map").read_text(encoding="utf-8"),
+117 |             "boot_id": Path("/proc/sys/kernel/random/boot_id").read_text(encoding="utf-8").strip(),
+118 |             "pid_ns": os.readlink("/proc/self/ns/pid"),
+    |                       ^^^^^^^^^^^
+119 |             "hostname": socket.gethostname(),
+120 |             "source_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+    |
+help: Replace with `Path(...).readlink()`
+
+banned-api: `time.monotonic` is banned: Use Clock.monotonic_ns() from trader_domain.clock.
+   --> deploy\router\p0_probe.py:310:16
+    |
+308 |         raise ProbeError("CLIENT_UID_REQUIRED")
+309 |     address = root / RUN_ID / "peer.sock"
+310 |     deadline = time.monotonic() + DEADLINE_S
+    |                ^^^^^^^^^^^^^^
+311 |     with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as connection:
+312 |         connection.settimeout(DEADLINE_S)
+    |
+
+banned-api: `time.monotonic` is banned: Use Clock.monotonic_ns() from trader_domain.clock.
+   --> deploy\router\p0_probe.py:318:20
+    |
+316 |                 break
+317 |             except (FileNotFoundError, ConnectionRefusedError):
+318 |                 if time.monotonic() >= deadline:
+    |                    ^^^^^^^^^^^^^^
+319 |                     raise ProbeError("SERVER_NOT_READY") from None
+320 |                 time.sleep(0.05)
+    |
+
+banned-api: `time.sleep` is banned: No sleeps for synchronisation: wait on an event, a deadline or an injected Clock.
+   --> deploy\router\p0_probe.py:320:17
+    |
+318 |                 if time.monotonic() >= deadline:
+319 |                     raise ProbeError("SERVER_NOT_READY") from None
+320 |                 time.sleep(0.05)
+    |                 ^^^^^^^^^^
+321 |         facts = native_facts()
+322 |         server_peer = peer(connection)
+    |
+
+print: `print` found
+   --> deploy\router\p0_probe.py:347:5
+    |
+345 |         raise ProbeError("EXPECTED_SERVER_OR_CLIENT")
+346 |     result = serve(Path("/run/p0")) if words == ["server"] else connect(Path("/run/p0"))
+347 |     print("P0-RESULT " + canonical(result).decode("ascii"), flush=True)
+    |     ^^^^^
+348 |     return 0
+    |
+help: Remove `print`
+
+magic-value-comparison: Magic value used in comparison, consider replacing `71` with a constant variable
+  --> scripts\router_p0_image.py:43:57
+   |
+42 | def blob_name(value: str) -> str:
+43 |     if not value.startswith("sha256:") or len(value) != 71:
+   |                                                         ^^
+44 |         raise ImageError("BLOB_DIGEST")
+45 |     if any(c not in "0123456789abcdef" for c in value[7:]):
+   |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\probes\test_router_p0.py:7:1
+   |
+ 5 |   """
+ 6 |
+ 7 | / import hashlib
+ 8 | | import json
+ 9 | | import os
+10 | | import socket
+11 | | import stat
+12 | | from pathlib import Path
+13 | |
+14 | | import pytest
+15 | |
+16 | | from deploy.router import p0_probe as probe
+   | |___________________________________________^
+17 |
+18 |   pytestmark = pytest.mark.probes
+   |
+help: Organize imports
+   |
+14 | import pytest
+   -
+15 | from deploy.router import p0_probe as probe
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+  --> tests\probes\test_router_p0.py:30:9
+   |
+28 |     server, client, complete = (probe.decode(raw) for raw in (server_raw, client_raw, complete_raw))
+29 |     for receipt in (server, client, complete):
+30 |         assert type(receipt["v"]) is int and receipt["v"] == probe.VERSION
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+31 |         assert receipt["run_id"] == probe.RUN_ID
+32 |     for info in (server_info, complete_info):
+   |
+help: Break down assertion into multiple parts
+   |
+29 |     for receipt in (server, client, complete):
+   -         assert type(receipt["v"]) is int and receipt["v"] == probe.VERSION
+30 +         assert type(receipt["v"]) is int
+31 +         assert receipt["v"] == probe.VERSION
+32 |         assert receipt["run_id"] == probe.RUN_ID
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+  --> tests\probes\test_router_p0.py:49:5
+   |
+47 |     current_boot = Path("/proc/sys/kernel/random/boot_id").read_text(encoding="utf-8").strip()
+48 |     assert a["boot_id"] == b["boot_id"] == current_boot
+49 |     assert a["hostname"] == "p0a" and b["hostname"] == "p0b"
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+50 |     assert probe.identity_pass(a, b, server["native_peer"])
+51 |     assert server["identity_pass"] is complete["identity_pass"] is True
+   |
+help: Break down assertion into multiple parts
+   |
+48 |     assert a["boot_id"] == b["boot_id"] == current_boot
+   -     assert a["hostname"] == "p0a" and b["hostname"] == "p0b"
+49 +     assert a["hostname"] == "p0a"
+50 +     assert b["hostname"] == "p0b"
+51 |     assert probe.identity_pass(a, b, server["native_peer"])
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+  --> tests\probes\test_router_p0.py:53:5
+   |
+51 |     assert server["identity_pass"] is complete["identity_pass"] is True
+52 |     root_peer = client["server_peer"]
+53 |     assert type(root_peer) is dict and root_peer["uid"] == root_peer["gid"] == 0
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+54 |     visibility = server["pid_observation"]
+55 |     assert type(visibility) is dict and type(visibility["visible"]) is bool
+   |
+help: Break down assertion into multiple parts
+   |
+52 |     root_peer = client["server_peer"]
+   -     assert type(root_peer) is dict and root_peer["uid"] == root_peer["gid"] == 0
+53 +     assert type(root_peer) is dict
+54 +     assert root_peer["uid"] == root_peer["gid"] == 0
+55 |     visibility = server["pid_observation"]
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+  --> tests\probes\test_router_p0.py:55:5
+   |
+53 |     assert type(root_peer) is dict and root_peer["uid"] == root_peer["gid"] == 0
+54 |     visibility = server["pid_observation"]
+55 |     assert type(visibility) is dict and type(visibility["visible"]) is bool
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+56 |     print(
+57 |         "P0-HARDWARE "
+   |
+help: Break down assertion into multiple parts
+   |
+54 |     visibility = server["pid_observation"]
+   -     assert type(visibility) is dict and type(visibility["visible"]) is bool
+55 +     assert type(visibility) is dict
+56 +     assert type(visibility["visible"]) is bool
+57 |     print(
+   |
+
+print: `print` found
+  --> tests\probes\test_router_p0.py:56:5
+   |
+54 |     visibility = server["pid_observation"]
+55 |     assert type(visibility) is dict and type(visibility["visible"]) is bool
+56 |     print(
+   |     ^^^^^
+57 |         "P0-HARDWARE "
+58 |         + json.dumps(
+   |
+help: Remove `print`
+
+unused-noqa: [*] Unused `noqa` directive (unused: `T201`)
+  --> tests\probes\test_router_p0.py:71:8
+   |
+69 |         ),
+70 |         flush=True,
+71 |     )  # noqa: T201 -- Explicit bounded hardware probe evidence; no credentials.
+   |        ^^^^^^^^^^^^
+help: Remove unused `noqa` directive
+   |
+70 |         flush=True,
+   -     )  # noqa: T201 -- Explicit bounded hardware probe evidence; no credentials.
+71 +     )
+   |
+
+implicit-namespace-package: File `tests\unit\deploy\test_p0_probe.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> tests\unit\deploy\test_p0_probe.py:1:1
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\deploy\test_p0_probe.py:3:1
+   |
+ 1 |   """P0 software/OCI controls; DATA maps are never cross-container acceptance."""
+ 2 |
+ 3 | / import gzip
+ 4 | | import hashlib
+ 5 | | import io
+ 6 | | import json
+ 7 | | import os
+ 8 | | import socket
+ 9 | | import tarfile
+10 | | import threading
+11 | | from pathlib import Path
+12 | |
+13 | | import pytest
+14 | |
+15 | | from deploy.router import p0_probe as probe
+16 | | from scripts import router_p0_image as image
+   | |____________________________________________^
+help: Organize imports
+   |
+13 | import pytest
+   -
+14 | from deploy.router import p0_probe as probe
+   |
+
+pytest-raises-too-broad: `pytest.raises(OSError)` is too broad, set the `match` parameter or use a more specific exception
+   --> tests\unit\deploy\test_p0_probe.py:122:24
+    |
+120 |     alias = tmp_path / "alias.json"
+121 |     alias.symlink_to(path)
+122 |     with pytest.raises(OSError):
+    |                        ^^^^^^^
+123 |         probe.read_receipt(alias)
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\deploy\test_p0_probe.py:190:9
+    |
+188 |         ]
+189 |         unchanged = archive.extractfile(image.blob_name(image.digest(layer)))
+190 |         assert unchanged is not None and unchanged.read() == layer
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+191 |         overlay = archive.extractfile(image.blob_name(str(built["layer"])))
+192 |         assert overlay is not None
+    |
+help: Break down assertion into multiple parts
+    |
+189 |         unchanged = archive.extractfile(image.blob_name(image.digest(layer)))
+    -         assert unchanged is not None and unchanged.read() == layer
+190 +         assert unchanged is not None
+191 +         assert unchanged.read() == layer
+192 |         overlay = archive.extractfile(image.blob_name(str(built["layer"])))
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\deploy\test_p0_probe.py:198:13
+    |
+196 |             assert files[0].name == "usr/local/lib/trader-p0/p0_probe.py"
+197 |             stream = added.extractfile(files[0])
+198 |             assert stream is not None and stream.read() == source
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+199 |             assert files[0].uid == files[0].gid == 0
+200 |             assert files[0].mode == 0o444
+    |
+help: Break down assertion into multiple parts
+    |
+197 |             stream = added.extractfile(files[0])
+    -             assert stream is not None and stream.read() == source
+198 +             assert stream is not None
+199 +             assert stream.read() == source
+200 |             assert files[0].uid == files[0].gid == 0
+    |
+
+Found 22 errors.
+[*] 9 fixable with the `--fix` option (3 hidden fixes can be enabled with the `--unsafe-fixes` option).

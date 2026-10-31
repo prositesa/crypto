@@ -1,0 +1,25 @@
+typing-only-standard-library-import: Move standard library import `collections.abc.Callable` into a type-checking block
+ --> src\trader\store\repos\admin.py:6:29
+  |
+5 | import sqlite3
+6 | from collections.abc import Callable
+  |                             ^^^^^^^^
+7 | from dataclasses import dataclass
+8 | from typing import TYPE_CHECKING
+  |
+help: Move into type-checking block
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\unit\service\test_admin_reads.py:532:46
+    |
+530 |         "journal": lambda: repository.journal(1),
+531 |     }
+532 |     with pytest.raises(AdminReadError, match="^ADMIN_READ_DATABASE_UNAVAILABLE$"):
+    |                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+533 |         asyncio.run(operations[kind]())
+534 |     requests: dict[str, AdminRequest] = {
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+Found 2 errors.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

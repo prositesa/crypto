@@ -1,0 +1,26 @@
+{
+  "actual_outcomes": {
+    "failed": 13,
+    "passed": 13
+  },
+  "author_native_execution": false,
+  "failure_first_site": "test_runtime.py six functions: BrainJournal.open(tmp_path), before with-body and before Runtime/owner/activation",
+  "fixture_effect": "owned_status_files fixture already created tmp_path/owned-status-context-DATA; fixture path is present in actual trace. The native constructor enumerates every directory child through held FD, and _name_day accepts only brain-YYYYMMDD.jsonl. Foreign fixture directory is refused and mapped to JOURNAL_BROKEN.",
+  "hypothesis_rejected": "Synthetic activation is not reached by any of these13 failures; five positive functions already removed it. No production journal/Runtime defect established.",
+  "minimal_scope": [
+    "tests/unit/brain/test_runtime.py six failed functions only"
+  ],
+  "native_log_sha256": "e11ee29cbb3e236acd7d6cce19e8953512eda277f90c13d984f984552945de52",
+  "native_next": "ROOT runs only failed13 cases via six function selectors after claimed repair/freeze; no passing13 replay.",
+  "native_result_sha256": "91fbe9cffbe4cd8b5723b7b700b1fb378417c5e10bb804eaa5c8f5b6b0f27cba",
+  "proposed_change": "Inside each async run: create tmp_path / journal mode0700, pass that fresh dedicated path to BrainJournal.open. Preserve all original assertions/decorators/params, newhelper and13passing tests, shared defaults, context and SettingsFile sibling paths.",
+  "source": "4f24ef2218914830da669f65460270d1326a52e3",
+  "source_pins": {
+    "src/trader/agent/brain/journal.py": "2fdf45d1dd52c953592ae067cb1b91f9ffca53147adec8a0c564d6d05acf69b4",
+    "src/trader/agent/brain/runtime.py": "75344d7c81b89139bc4a253191b6b912dd9355f16a508c7341e26a2b033e84da",
+    "tests/unit/brain/test_runtime.py": "c62aca521e5920ca20aa80e7626cd8cae686e7be72090a46fcbfec2eb1ed503f",
+    "tests/unit/service/brain_status_fixture.py": "f65854695a38a982b7fdda3d7079579d0e28294faeb34bbc9f42f65e70841287"
+  },
+  "source_written": false,
+  "state": "READONLY_CAUSAL_DIAGNOSIS_SOURCE_WRITE_HELD"
+}

@@ -1,0 +1,43 @@
+{
+  "resource_and_passed_AST_exact": true,
+  "helpers_AST_exact": {
+    "outer": [
+      "sha",
+      "load",
+      "image_id",
+      "envelope",
+      "strict_mounts",
+      "instrumentation_inventory"
+    ],
+    "inner": [
+      "digest",
+      "root_identity",
+      "children",
+      "no_waitable_children",
+      "descriptors",
+      "file_stamp",
+      "_private_rootfs_view",
+      "inventory",
+      "processes",
+      "directory_stamp",
+      "stage_coordinator",
+      "stage_check",
+      "stage_remove",
+      "closed_hook"
+    ]
+  },
+  "originals_sha256": {
+    "runner.template.py": "5982aa32020b9235fac69f73d5a4251de3eec175d9a5e1e0496b70672f8de4e5",
+    "container_driver.template.py": "0f8e443ffb33ad49616753236a695b5f665293927512053bdad9515cbd630a58",
+    "frozen_inputs.py": "5df0c179ee5d930f7a2d993cd6dd5a790b03d36137d7b71f780f721f741f1fb5",
+    "finalize.py": "b896eca9169b40f20e7d85b63202ecdd98f9a2549de9a08b42359201d0539344",
+    "requirements.json": "45728f203c69b4187ae257f92277ea39545db0b2e0e02e00ec66b05ce93706ff"
+  },
+  "no_Gate_project_import_or_native_execution": true,
+  "approved_bounded_deltas": [
+    "fixture-only staging instead of prestaging",
+    "postfailure worker cleanup proof without converting RED",
+    "typed closed authored receipt judges",
+    "separate bound single positive or negative control"
+  ]
+}

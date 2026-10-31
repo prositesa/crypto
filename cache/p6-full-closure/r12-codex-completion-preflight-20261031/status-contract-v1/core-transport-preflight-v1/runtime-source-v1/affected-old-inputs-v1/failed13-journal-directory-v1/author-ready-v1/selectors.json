@@ -1,0 +1,29 @@
+{
+  "case_count": 13,
+  "function_count": 6,
+  "functions": [
+    "tests/unit/brain/test_runtime.py::test_real_dispatch_completion_and_duplicate_result_consume_once",
+    "tests/unit/brain/test_runtime.py::test_missing_owner_context_never_debits_or_sends",
+    "tests/unit/brain/test_runtime.py::test_cancel_before_dispatch_is_removed_without_debit_and_uncertain_delivery_keeps_slot",
+    "tests/unit/brain/test_runtime.py::test_result_binding_and_forged_nested_native_are_not_consumed",
+    "tests/unit/brain/test_runtime.py::test_probe_then_decision_reuses_outputcheck_parser_and_journals_semantic_result",
+    "tests/unit/brain/test_runtime.py::test_three_native_cli_faults_enter_measured_cooldown_without_account_switch"
+  ],
+  "literal_cases": [
+    "tests/unit/brain/test_runtime.py::test_real_dispatch_completion_and_duplicate_result_consume_once",
+    "tests/unit/brain/test_runtime.py::test_missing_owner_context_never_debits_or_sends[unknown_auth]",
+    "tests/unit/brain/test_runtime.py::test_missing_owner_context_never_debits_or_sends[no_activation]",
+    "tests/unit/brain/test_runtime.py::test_missing_owner_context_never_debits_or_sends[wrong_model]",
+    "tests/unit/brain/test_runtime.py::test_missing_owner_context_never_debits_or_sends[missing_charter]",
+    "tests/unit/brain/test_runtime.py::test_cancel_before_dispatch_is_removed_without_debit_and_uncertain_delivery_keeps_slot",
+    "tests/unit/brain/test_runtime.py::test_result_binding_and_forged_nested_native_are_not_consumed[account]",
+    "tests/unit/brain/test_runtime.py::test_result_binding_and_forged_nested_native_are_not_consumed[model_reported]",
+    "tests/unit/brain/test_runtime.py::test_result_binding_and_forged_nested_native_are_not_consumed[cli_version]",
+    "tests/unit/brain/test_runtime.py::test_result_binding_and_forged_nested_native_are_not_consumed[future_time]",
+    "tests/unit/brain/test_runtime.py::test_result_binding_and_forged_nested_native_are_not_consumed[nested_usage]",
+    "tests/unit/brain/test_runtime.py::test_probe_then_decision_reuses_outputcheck_parser_and_journals_semantic_result",
+    "tests/unit/brain/test_runtime.py::test_three_native_cli_faults_enter_measured_cooldown_without_account_switch"
+  ],
+  "method": "AST only/no pytest import/collection/native execution",
+  "reserved_request": false
+}

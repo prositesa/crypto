@@ -1,0 +1,57 @@
+{
+  "all_old_assertions_exact_except_two_explicit_stronger_predicates": true,
+  "all_other_old_function_class_AST_exact": true,
+  "amendment_sha256": "0b4f822fb99367b6179e4cff8690e54cb3a5a37f7f4a2dcc37a97e457c162d71",
+  "artifacts": {
+    "boundary-correction.json": "105fa8d608ffa23a6ca21bd2dec7a09b0801addd850c634455ce573cdab274aa",
+    "format-final-ready.log": "f114d83b30c5c657ee43a847a45bafccaea255d82673feb87c26d252c61e29c1",
+    "mypy-final-ready.log": "718df785efbbd4b57e63b5f64aff2c5b5592e433447681f759b307f97a3ec96a",
+    "readonly-pins.json": "2cb2306dd3050350a920b3821e71d58c318fd3f96423392d406bbd27d5bfef18",
+    "ruff-final-ready.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "selectors.json": "b23c8cdfc9604060afdc0ff1eb36fe77f21b0de534bb823a4c40de769a6eb7ad",
+    "shared-helper-input-proof.json": "3240bbd13c55f85d2a61323db2b23b44d673491218301321c526abb1d1723e1a",
+    "size.json": "7c18f10df32dc7b47dad543d971d0ab97545b1bdba459ec7192753481968889c",
+    "test_admin_accounts.py.patch": "47943158a9a28abee88380fc367380bd9bc65eb79469a48c098012f0ad06757a",
+    "test_brain_account_status.py.patch": "fea1144b1bc32b4b6936bcb84f9c6356625899e5730effc291c665a97fc94d82",
+    "test_brain_installation_refresh.py.patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "test_runtime.py.patch": "6c7baec85373b9e7564f749e7e5390b34899f28933c19bedffefbe264c1c08b4",
+    "whole-AST-and-assertion-proof.json": "4a131e1ad8fe49d2fcdef3eb1b848a3241c23717aa7d085136e285995cd2ada7"
+  },
+  "branch": "codex/p6-status-intent",
+  "changed_cases": 18,
+  "changed_functions": 10,
+  "claim_sha256": "7933c5b0f5cb197ff33f88f37bcd49704ba5f82237a1d9fb5cadc395dce379b6",
+  "functions": 18,
+  "literal_cases": 26,
+  "readonly_pins": {
+    "src/trader/agent/brain/runtime.py": "75344d7c81b89139bc4a253191b6b912dd9355f16a508c7341e26a2b033e84da",
+    "src/trader/sys/service/brain.py": "fbb877cf0fa3132f695a3b4db0550924ca9cddae842200646e5b19fdbf40a7a2",
+    "src/trader/sys/service/brain_account_context.py": "362f6517460d8617ae01a1893917ed9ea8633fdf69bfbf62694c5c0b9dee83ff",
+    "src/trader/sys/service/server.py": "52c3cce5b4c8f08d716b0ab6d414c3a6a5b87db22f727fbb4427a77562344351",
+    "src/trader_domain/brain_wire.py": "df369b2f63fe234a5b23eef2ab9d2f1dd23342adbdabf4205be3871043188600",
+    "tests/unit/service/test_brain_account_status_transport.py": "6601ca3e3a34fb06cafa9d462ff3a6d9435edda99e26aa71a2bf4233e3da0d7c"
+  },
+  "remaining": "ROOT frozen changed/unrun input qualification and same integrated review/manual flags/SIZE/SI925. Actual Factory/Runner/SBox/Root/Core1001/P0 and operational STATUS/whole phase/merge/release/deploy OPEN.",
+  "retained_failures": [
+    "source-edit-first-failure.json stopped before old writes",
+    "ruff-first/ruff-second logs",
+    "author-ready-v1/proof-failure.json: overbroad proof getter rule, no READY emitted"
+  ],
+  "source_pins": {
+    "tests/unit/brain/test_admin_accounts.py": "6fcd6804a827043a2da4949504c032ec42a6901b89693c0ad5e916bd4882e381",
+    "tests/unit/brain/test_runtime.py": "c62aca521e5920ca20aa80e7626cd8cae686e7be72090a46fcbfec2eb1ed503f",
+    "tests/unit/service/brain_status_fixture.py": "f65854695a38a982b7fdda3d7079579d0e28294faeb34bbc9f42f65e70841287",
+    "tests/unit/service/test_brain_account_status.py": "1a87a584a70640a899e932dce445101fab4893c9ea691e1e740f07ebb1f45133",
+    "tests/unit/service/test_brain_installation_refresh.py": "f6f655aca487d6cddb6c268c66575aececbc5416320ffd24494582013ae14fb3"
+  },
+  "state": "TEST_INPUT_REPAIR_AUTHOR_STATIC_READY_NATIVE_UNRUN",
+  "statics": {
+    "Ruff_no_cache": "PASS",
+    "compile_AST_only": "PASS",
+    "format_no_cache": "PASS",
+    "pytest_native": "UNRUN",
+    "strict_mypy_locked_unique_canonical_cache": "PASS"
+  },
+  "unchanged_functions": 8,
+  "workspace": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-status-intent\\CRYPTO"
+}

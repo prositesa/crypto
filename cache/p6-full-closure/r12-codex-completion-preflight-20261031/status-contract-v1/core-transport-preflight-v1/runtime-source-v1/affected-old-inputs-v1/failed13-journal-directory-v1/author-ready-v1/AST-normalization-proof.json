@@ -1,0 +1,92 @@
+{
+  "all_other_old_definitions_exact": true,
+  "six_functions": [
+    {
+      "after_AST_sha256": "6a369b1c4e9cc6ba5bad53b1e8f8d79488682028cfbace592e139f4b2deb8cbe",
+      "assertions_exact_count": 12,
+      "before_AST_sha256": "72b18a89e9cbbea6b3b6c8543dbcf69e1c7db703995ddc2aed644a4bcb322bf6",
+      "decorators_params_imports_helpers_unchanged": true,
+      "normalization_only": "Remove exact directory=tmp_path/journal and directory.mkdir(mode0700); restore only first BrainJournal.open arg from directory to tmp_path.",
+      "normalized_AST_equals_before": true,
+      "selector": "tests/unit/brain/test_runtime.py::test_real_dispatch_completion_and_duplicate_result_consume_once"
+    },
+    {
+      "after_AST_sha256": "9f54c5378f5c07e22b756a21f52a92a3487e003460cecf3a6ef6c85ae977de8a",
+      "assertions_exact_count": 5,
+      "before_AST_sha256": "77780ed22f35a6866a8f02f08502bc8445a4c07a290fd7729cde2a2a2088e36f",
+      "decorators_params_imports_helpers_unchanged": true,
+      "normalization_only": "Remove exact directory=tmp_path/journal and directory.mkdir(mode0700); restore only first BrainJournal.open arg from directory to tmp_path.",
+      "normalized_AST_equals_before": true,
+      "selector": "tests/unit/brain/test_runtime.py::test_missing_owner_context_never_debits_or_sends"
+    },
+    {
+      "after_AST_sha256": "816c31258831964f3ca0b889435accdc6eb2142d4eb2548a77e7e214c85197ef",
+      "assertions_exact_count": 4,
+      "before_AST_sha256": "09564af9bfae09ea622c3069c810fa614afdf75e0ab31a5610a06b8e901bba4e",
+      "decorators_params_imports_helpers_unchanged": true,
+      "normalization_only": "Remove exact directory=tmp_path/journal and directory.mkdir(mode0700); restore only first BrainJournal.open arg from directory to tmp_path.",
+      "normalized_AST_equals_before": true,
+      "selector": "tests/unit/brain/test_runtime.py::test_cancel_before_dispatch_is_removed_without_debit_and_uncertain_delivery_keeps_slot"
+    },
+    {
+      "after_AST_sha256": "e58ca2ad5e22e3319ef903d53ba7469cac05503ea04d655b14d2bdd820fd984d",
+      "assertions_exact_count": 4,
+      "before_AST_sha256": "3dac40428743a27f05568059de435cb99585be6ef84a2b37f7d4af71d7f7f424",
+      "decorators_params_imports_helpers_unchanged": true,
+      "normalization_only": "Remove exact directory=tmp_path/journal and directory.mkdir(mode0700); restore only first BrainJournal.open arg from directory to tmp_path.",
+      "normalized_AST_equals_before": true,
+      "selector": "tests/unit/brain/test_runtime.py::test_result_binding_and_forged_nested_native_are_not_consumed"
+    },
+    {
+      "after_AST_sha256": "dc1395723388a8e18c41ea920a5e56a4c6b950d4cfa064a23a70bc8cf10ba8cb",
+      "assertions_exact_count": 4,
+      "before_AST_sha256": "a3d22e3c3c4b6a37e6e29bf3f6f6fffb60637334165e7860b12b7e334da0acb0",
+      "decorators_params_imports_helpers_unchanged": true,
+      "normalization_only": "Remove exact directory=tmp_path/journal and directory.mkdir(mode0700); restore only first BrainJournal.open arg from directory to tmp_path.",
+      "normalized_AST_equals_before": true,
+      "selector": "tests/unit/brain/test_runtime.py::test_probe_then_decision_reuses_outputcheck_parser_and_journals_semantic_result"
+    },
+    {
+      "after_AST_sha256": "96f4badce41b0ab05a3f8369262c341f4c1a74ed93b9328cedac1c6baa6b92bd",
+      "assertions_exact_count": 5,
+      "before_AST_sha256": "93dee58d27d0b9c7729e4e6ef0bf119e6d9d6d9003981d288811d8affacf6d5c",
+      "decorators_params_imports_helpers_unchanged": true,
+      "normalization_only": "Remove exact directory=tmp_path/journal and directory.mkdir(mode0700); restore only first BrainJournal.open arg from directory to tmp_path.",
+      "normalized_AST_equals_before": true,
+      "selector": "tests/unit/brain/test_runtime.py::test_three_native_cli_faults_enter_measured_cooldown_without_account_switch"
+    }
+  ],
+  "unchanged_imported_helpers": {
+    "Channel": {
+      "after_AST_sha256": "f960441ca231f96687991000ac56b224ba9d73d97a1e5212ee7a57dadc640d1f",
+      "before_AST_sha256": "f960441ca231f96687991000ac56b224ba9d73d97a1e5212ee7a57dadc640d1f",
+      "held": true
+    },
+    "activation": {
+      "after_AST_sha256": "ce6e8641a027870601ac4b459c507881bcac0b38501cf47257048ec0f9b42621",
+      "before_AST_sha256": "ce6e8641a027870601ac4b459c507881bcac0b38501cf47257048ec0f9b42621",
+      "held": true
+    },
+    "answer": {
+      "after_AST_sha256": "fb06acfdb551c480cc2b5160329c25b0f1800ebde7323fea19451c885eeb3d6f",
+      "before_AST_sha256": "fb06acfdb551c480cc2b5160329c25b0f1800ebde7323fea19451c885eeb3d6f",
+      "held": true
+    },
+    "connect": {
+      "after_AST_sha256": "d3f4df292e0c0e4e27fe12abe4728171e3c6a31579ad58c3352e86fea45eeaf7",
+      "before_AST_sha256": "d3f4df292e0c0e4e27fe12abe4728171e3c6a31579ad58c3352e86fea45eeaf7",
+      "held": true
+    },
+    "owner": {
+      "after_AST_sha256": "e46608f928e9824219572345e5b6787a245116c3b9f948b413bb73a692fb3e6b",
+      "before_AST_sha256": "e46608f928e9824219572345e5b6787a245116c3b9f948b413bb73a692fb3e6b",
+      "held": true
+    },
+    "probe": {
+      "after_AST_sha256": "59f3c64b7d1eac8ae0557773590b37aaa98cc75b844a6b6051afea503bd55445",
+      "before_AST_sha256": "59f3c64b7d1eac8ae0557773590b37aaa98cc75b844a6b6051afea503bd55445",
+      "held": true
+    }
+  },
+  "whole_module_AST_equal_after_only_authorized_normalization": true
+}

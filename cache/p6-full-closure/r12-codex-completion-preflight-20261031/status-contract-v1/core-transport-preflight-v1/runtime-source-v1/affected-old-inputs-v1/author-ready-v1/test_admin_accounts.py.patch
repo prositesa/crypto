@@ -1,0 +1,63 @@
+--- tests/unit/brain/test_admin_accounts.py before
++++ tests/unit/brain/test_admin_accounts.py after
+@@ -27,6 +27,8 @@
+     probe,
+ )
+ from tests.unit.config.support import HUMAN, row, valid_bootstrap
++from tests.unit.service import brain_status_fixture as status_data
++from tests.unit.service.brain_status_fixture import owned_status_files as owned_status_files  # noqa: PLC0414 -- Opt-in real STATUS metadata/file prerequisite, not native identity.
+ from trader.agent.brain import accounts
+ from trader.agent.brain import journal as journal_module
+ from trader.agent.brain.journal import BrainJournal
+@@ -541,10 +543,16 @@
+ 
+ 
+ def test_signin_code_reaches_the_runner_from_memory_and_the_journal_keeps_its_length(
+-    tmp_path: Path, capfd: pytest.CaptureFixture[str], caplog: pytest.LogCaptureFixture
++    tmp_path: Path,
++    owned_status_files: Path,
++    capfd: pytest.CaptureFixture[str],
++    caplog: pytest.LogCaptureFixture,
+ ) -> None:
+     async def run() -> None:
+-        with owners(tmp_path) as (_base, _clock, journal, runtime, _files, controller):
++        with owners(tmp_path) as (base, _clock, journal, runtime, files, _controller):
++            owner_data, controller = status_data.bind_owner(
++                runtime, base, files, owned_status_files
++            )
+             account = add(controller)
+             refused(
+                 controller.handle(action(AdminVerb.SIGNIN_START, account=account)),
+@@ -587,6 +595,7 @@
+                 assert view is not None
+                 assert view.state is SignInState.CODE_SUBMITTED
+                 assert CODE not in repr(view) + repr(record) + repr(code_request(sid))
++                await owner_data.report_current(session, sid, account, channel)
+                 runtime.signin_event(
+                     session,
+                     event(sid, account, state=SignInState.DONE_OK, url=None, needs_paste=False),
+@@ -1040,11 +1049,15 @@
+ 
+ def test_an_added_account_passes_a_core_canary_then_a_blocked_switch_applies(
+     tmp_path: Path,
++    owned_status_files: Path,
+ ) -> None:
+     """Add, sign in, Core canary, then the switch: no synthetic PROVIDER_STATE append."""
+ 
+     async def run() -> None:
+-        with owners(tmp_path, model_base()) as (_base, clock, journal, runtime, files, controller):
++        with owners(tmp_path, model_base()) as (base, clock, journal, runtime, files, _controller):
++            owner_data, controller = status_data.bind_owner(
++                runtime, base, files, owned_status_files
++            )
+             first = enable_through_admin(controller, files)
+             spare = add(controller)
+             channel = Channel(journal)
+@@ -1061,6 +1074,7 @@
+                 async with asyncio.timeout(2):
+                     assert (await channel.sent.get()).verb is LinkVerb.SIGNIN_CODE
+                 done_ok = event(sid, spare, state=SignInState.DONE_OK, url=None, needs_paste=False)
++                await owner_data.report_current(session, sid, spare, channel)
+                 runtime.signin_event(session, done_ok)
+                 assert state_of(runtime, spare) is ProviderBookState.CHECKING
+                 refused(activate(controller, spare, SwitchReason.BLOCKED), "ACCOUNT_REFUSED")

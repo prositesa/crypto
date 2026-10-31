@@ -1,0 +1,610 @@
+{
+  "DATA_positive_cases": 4,
+  "DATA_refused_mutations": 89,
+  "checks": [
+    {
+      "kind": "positive",
+      "path": [
+        1,
+        "complete"
+      ]
+    },
+    {
+      "kind": "positive",
+      "path": [
+        1,
+        "fixture_evidence_only"
+      ]
+    },
+    {
+      "kind": "positive",
+      "path": [
+        2,
+        "complete"
+      ]
+    },
+    {
+      "kind": "positive",
+      "path": [
+        2,
+        "product_cleanup_authority"
+      ]
+    },
+    {
+      "kind": "positive",
+      "path": [
+        1,
+        "fixed_paths_absent",
+        "/run/brain"
+      ]
+    },
+    {
+      "kind": "positive",
+      "path": [
+        1,
+        "files"
+      ]
+    },
+    {
+      "kind": "positive",
+      "path": [
+        1,
+        "directories"
+      ]
+    },
+    {
+      "kind": "positive",
+      "path": [
+        1,
+        "files",
+        0,
+        "fd_closed"
+      ]
+    },
+    {
+      "kind": "positive",
+      "path": [
+        1,
+        "files",
+        0,
+        "removed"
+      ]
+    },
+    {
+      "kind": "positive",
+      "path": [
+        1,
+        "files",
+        0,
+        "post_unlink_sha256"
+      ]
+    },
+    {
+      "kind": "positive",
+      "path": [
+        1,
+        "files",
+        0,
+        "before_full_stamp",
+        3
+      ]
+    },
+    {
+      "kind": "positive",
+      "path": [
+        1,
+        "files",
+        0,
+        "fd_after_unlink_full_stamp",
+        1
+      ]
+    },
+    {
+      "kind": "positive",
+      "path": [
+        1,
+        "files",
+        0,
+        "nlink"
+      ]
+    },
+    {
+      "kind": "positive",
+      "path": [
+        1,
+        "files",
+        0,
+        "mode"
+      ]
+    },
+    {
+      "kind": "positive",
+      "path": [
+        1,
+        "files",
+        0,
+        "uid"
+      ]
+    },
+    {
+      "kind": "positive",
+      "path": [
+        1,
+        "directories",
+        0,
+        "fd_closed"
+      ]
+    },
+    {
+      "kind": "positive",
+      "path": [
+        1,
+        "directories",
+        0,
+        "fd_after_rmdir_full_stamp",
+        5
+      ]
+    },
+    {
+      "kind": "positive",
+      "path": [
+        1,
+        "directories",
+        3,
+        "path"
+      ]
+    },
+    {
+      "kind": "positive",
+      "path": [
+        0,
+        "original_peer_alive"
+      ]
+    },
+    {
+      "kind": "positive",
+      "path": [
+        0,
+        "actual_peer",
+        "uids"
+      ]
+    },
+    {
+      "kind": "positive",
+      "path": [
+        0,
+        "actual_peer",
+        "pid"
+      ]
+    },
+    {
+      "kind": "positive",
+      "path": [
+        0,
+        "actual_peer",
+        "caps",
+        "CapBnd"
+      ]
+    },
+    {
+      "kind": "positive",
+      "path": [
+        0,
+        "actual_peer",
+        "nnp"
+      ]
+    },
+    {
+      "kind": "positive",
+      "extra_keys": 0
+    },
+    {
+      "kind": "positive",
+      "extra_keys": 1
+    },
+    {
+      "kind": "positive",
+      "extra_keys": 2
+    },
+    {
+      "kind": "positive",
+      "wrong_order": true
+    },
+    {
+      "kind": "negative",
+      "path": [
+        1,
+        "complete"
+      ]
+    },
+    {
+      "kind": "negative",
+      "path": [
+        1,
+        "fixture_evidence_only"
+      ]
+    },
+    {
+      "kind": "negative",
+      "path": [
+        2,
+        "complete"
+      ]
+    },
+    {
+      "kind": "negative",
+      "path": [
+        2,
+        "product_cleanup_authority"
+      ]
+    },
+    {
+      "kind": "negative",
+      "path": [
+        1,
+        "fixed_paths_absent",
+        "/run/brain"
+      ]
+    },
+    {
+      "kind": "negative",
+      "path": [
+        1,
+        "files"
+      ]
+    },
+    {
+      "kind": "negative",
+      "path": [
+        1,
+        "directories"
+      ]
+    },
+    {
+      "kind": "negative",
+      "path": [
+        1,
+        "files",
+        0,
+        "fd_closed"
+      ]
+    },
+    {
+      "kind": "negative",
+      "path": [
+        1,
+        "files",
+        0,
+        "removed"
+      ]
+    },
+    {
+      "kind": "negative",
+      "path": [
+        1,
+        "files",
+        0,
+        "post_unlink_sha256"
+      ]
+    },
+    {
+      "kind": "negative",
+      "path": [
+        1,
+        "files",
+        0,
+        "before_full_stamp",
+        3
+      ]
+    },
+    {
+      "kind": "negative",
+      "path": [
+        1,
+        "files",
+        0,
+        "fd_after_unlink_full_stamp",
+        1
+      ]
+    },
+    {
+      "kind": "negative",
+      "path": [
+        1,
+        "files",
+        0,
+        "nlink"
+      ]
+    },
+    {
+      "kind": "negative",
+      "path": [
+        1,
+        "files",
+        0,
+        "mode"
+      ]
+    },
+    {
+      "kind": "negative",
+      "path": [
+        1,
+        "files",
+        0,
+        "uid"
+      ]
+    },
+    {
+      "kind": "negative",
+      "path": [
+        1,
+        "directories",
+        0,
+        "fd_closed"
+      ]
+    },
+    {
+      "kind": "negative",
+      "path": [
+        1,
+        "directories",
+        0,
+        "fd_after_rmdir_full_stamp",
+        5
+      ]
+    },
+    {
+      "kind": "negative",
+      "path": [
+        1,
+        "directories",
+        3,
+        "path"
+      ]
+    },
+    {
+      "kind": "negative",
+      "path": [
+        0,
+        "original_peer_alive"
+      ]
+    },
+    {
+      "kind": "negative",
+      "path": [
+        0,
+        "actual_peer",
+        "uids"
+      ]
+    },
+    {
+      "kind": "negative",
+      "path": [
+        0,
+        "actual_peer",
+        "pid"
+      ]
+    },
+    {
+      "kind": "negative",
+      "path": [
+        0,
+        "actual_peer",
+        "caps",
+        "CapBnd"
+      ]
+    },
+    {
+      "kind": "negative",
+      "path": [
+        0,
+        "actual_peer",
+        "nnp"
+      ]
+    },
+    {
+      "kind": "negative",
+      "extra_keys": 0
+    },
+    {
+      "kind": "negative",
+      "extra_keys": 1
+    },
+    {
+      "kind": "negative",
+      "extra_keys": 2
+    },
+    {
+      "kind": "negative",
+      "wrong_order": true
+    },
+    {
+      "kind": "positive",
+      "path": [
+        0,
+        "observer_audit",
+        "actual_EOF"
+      ]
+    },
+    {
+      "kind": "positive",
+      "path": [
+        0,
+        "observer_audit",
+        "native_ECHILD"
+      ]
+    },
+    {
+      "kind": "positive",
+      "path": [
+        0,
+        "observer_audit",
+        "raw_wait_status"
+      ]
+    },
+    {
+      "kind": "positive",
+      "path": [
+        0,
+        "actual_public_reply",
+        "helper_version"
+      ]
+    },
+    {
+      "kind": "positive",
+      "path": [
+        0,
+        "actual_public_reply",
+        "peer_start_ticks"
+      ]
+    },
+    {
+      "kind": "positive",
+      "path": [
+        0,
+        "actual_public_reply",
+        "peer_pid"
+      ]
+    },
+    {
+      "kind": "positive",
+      "path": [
+        0,
+        "actual_public_reply",
+        "nonce"
+      ]
+    },
+    {
+      "kind": "positive",
+      "path": [
+        0,
+        "production_from_paths_qualified"
+      ]
+    },
+    {
+      "kind": "negative",
+      "path": [
+        0,
+        "actual_adoption"
+      ]
+    },
+    {
+      "kind": "negative",
+      "path": [
+        0,
+        "violation"
+      ]
+    },
+    {
+      "kind": "negative",
+      "path": [
+        0,
+        "observed_before_outer_cleanup"
+      ]
+    },
+    {
+      "kind": "negative",
+      "path": [
+        0,
+        "traced_after_real_setpgid_before_prctl"
+      ]
+    },
+    {
+      "kind": "negative",
+      "path": [
+        0,
+        "helper_group_released"
+      ]
+    },
+    {
+      "outer": "positive",
+      "returned": "eof"
+    },
+    {
+      "outer": "positive",
+      "returned": "reaped"
+    },
+    {
+      "outer": "positive",
+      "returned": "pidfd_owned_and_closed"
+    },
+    {
+      "outer": "positive",
+      "returned": "native_wait_status"
+    },
+    {
+      "outer": "positive",
+      "returned": "worker_pid"
+    },
+    {
+      "outer": "positive",
+      "worker": "cleanup_complete"
+    },
+    {
+      "outer": "positive",
+      "worker": "wrapper_untraced"
+    },
+    {
+      "outer": "positive",
+      "worker": "session"
+    },
+    {
+      "outer": "positive",
+      "worker": "raw_function_returned"
+    },
+    {
+      "outer": "positive",
+      "worker": "error_class"
+    },
+    {
+      "outer": "positive",
+      "worker": "cleanup_error_class"
+    },
+    {
+      "outer": "negative",
+      "returned": "eof"
+    },
+    {
+      "outer": "negative",
+      "returned": "reaped"
+    },
+    {
+      "outer": "negative",
+      "returned": "pidfd_owned_and_closed"
+    },
+    {
+      "outer": "negative",
+      "returned": "native_wait_status"
+    },
+    {
+      "outer": "negative",
+      "returned": "worker_pid"
+    },
+    {
+      "outer": "negative",
+      "worker": "cleanup_complete"
+    },
+    {
+      "outer": "negative",
+      "worker": "wrapper_untraced"
+    },
+    {
+      "outer": "negative",
+      "worker": "session"
+    },
+    {
+      "outer": "negative",
+      "worker": "raw_function_returned"
+    },
+    {
+      "outer": "negative",
+      "worker": "error_class"
+    },
+    {
+      "outer": "negative",
+      "worker": "cleanup_error_class"
+    }
+  ],
+  "native_evidence": false,
+  "native_or_Gate_Docker_execution": false
+}

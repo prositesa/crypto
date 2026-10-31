@@ -1,0 +1,51 @@
+{
+  "actual_before_raw_sha256": "e11ee29cbb3e236acd7d6cce19e8953512eda277f90c13d984f984552945de52",
+  "actual_before_result_sha256": "91fbe9cffbe4cd8b5723b7b700b1fb378417c5e10bb804eaa5c8f5b6b0f27cba",
+  "actual_source_before": "4f24ef2218914830da669f65460270d1326a52e3",
+  "bridge": "Only six test function bodies differ; imports/module constants/shared fixture/other test functions+all prod+newtransport pins are exact. Passing13 do not call changed test bodies; helpers they import are exact. No replay of passing13 or codec/newtransport scopes requested.",
+  "changed_module_imported_helpers": {
+    "Channel": {
+      "after_AST_sha256": "f960441ca231f96687991000ac56b224ba9d73d97a1e5212ee7a57dadc640d1f",
+      "before_AST_sha256": "f960441ca231f96687991000ac56b224ba9d73d97a1e5212ee7a57dadc640d1f",
+      "held": true
+    },
+    "activation": {
+      "after_AST_sha256": "ce6e8641a027870601ac4b459c507881bcac0b38501cf47257048ec0f9b42621",
+      "before_AST_sha256": "ce6e8641a027870601ac4b459c507881bcac0b38501cf47257048ec0f9b42621",
+      "held": true
+    },
+    "answer": {
+      "after_AST_sha256": "fb06acfdb551c480cc2b5160329c25b0f1800ebde7323fea19451c885eeb3d6f",
+      "before_AST_sha256": "fb06acfdb551c480cc2b5160329c25b0f1800ebde7323fea19451c885eeb3d6f",
+      "held": true
+    },
+    "connect": {
+      "after_AST_sha256": "d3f4df292e0c0e4e27fe12abe4728171e3c6a31579ad58c3352e86fea45eeaf7",
+      "before_AST_sha256": "d3f4df292e0c0e4e27fe12abe4728171e3c6a31579ad58c3352e86fea45eeaf7",
+      "held": true
+    },
+    "owner": {
+      "after_AST_sha256": "e46608f928e9824219572345e5b6787a245116c3b9f948b413bb73a692fb3e6b",
+      "before_AST_sha256": "e46608f928e9824219572345e5b6787a245116c3b9f948b413bb73a692fb3e6b",
+      "held": true
+    },
+    "probe": {
+      "after_AST_sha256": "59f3c64b7d1eac8ae0557773590b37aaa98cc75b844a6b6051afea503bd55445",
+      "before_AST_sha256": "59f3c64b7d1eac8ae0557773590b37aaa98cc75b844a6b6051afea503bd55445",
+      "held": true
+    }
+  },
+  "entire_unchanged_input_pins": {
+    "src/trader/agent/brain/runtime.py": "75344d7c81b89139bc4a253191b6b912dd9355f16a508c7341e26a2b033e84da",
+    "src/trader/sys/service/brain.py": "fbb877cf0fa3132f695a3b4db0550924ca9cddae842200646e5b19fdbf40a7a2",
+    "src/trader/sys/service/brain_account_context.py": "362f6517460d8617ae01a1893917ed9ea8633fdf69bfbf62694c5c0b9dee83ff",
+    "src/trader/sys/service/server.py": "52c3cce5b4c8f08d716b0ab6d414c3a6a5b87db22f727fbb4427a77562344351",
+    "src/trader_domain/brain_wire.py": "df369b2f63fe234a5b23eef2ab9d2f1dd23342adbdabf4205be3871043188600",
+    "tests/unit/brain/test_admin_accounts.py": "6fcd6804a827043a2da4949504c032ec42a6901b89693c0ad5e916bd4882e381",
+    "tests/unit/service/brain_status_fixture.py": "f65854695a38a982b7fdda3d7079579d0e28294faeb34bbc9f42f65e70841287",
+    "tests/unit/service/test_brain_account_status.py": "1a87a584a70640a899e932dce445101fab4893c9ea691e1e740f07ebb1f45133",
+    "tests/unit/service/test_brain_account_status_transport.py": "6601ca3e3a34fb06cafa9d462ff3a6d9435edda99e26aa71a2bf4233e3da0d7c",
+    "tests/unit/service/test_brain_installation_refresh.py": "f6f655aca487d6cddb6c268c66575aececbc5416320ffd24494582013ae14fb3"
+  },
+  "other13PASS_remain_historical_not_fresh26": true
+}

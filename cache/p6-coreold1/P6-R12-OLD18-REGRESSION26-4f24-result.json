@@ -1,0 +1,231 @@
+{
+  "head": "4f24ef2218914830da669f65460270d1326a52e3",
+  "archive_sha256": "539835e02fb995ed70bd771bf0ca0e5909d884aecff292432dd4cb6b58db8dae",
+  "file_count": 2029,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "RED_OR_UNQUALIFIED",
+  "label": "P6-R12-OLD18-REGRESSION26-4f24",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/brain/test_runtime.py::test_real_dispatch_completion_and_duplicate_result_consume_once",
+    "tests/unit/brain/test_runtime.py::test_missing_owner_context_never_debits_or_sends",
+    "tests/unit/brain/test_runtime.py::test_cancel_before_dispatch_is_removed_without_debit_and_uncertain_delivery_keeps_slot",
+    "tests/unit/brain/test_runtime.py::test_result_binding_and_forged_nested_native_are_not_consumed",
+    "tests/unit/brain/test_runtime.py::test_probe_then_decision_reuses_outputcheck_parser_and_journals_semantic_result",
+    "tests/unit/brain/test_runtime.py::test_three_native_cli_faults_enter_measured_cooldown_without_account_switch",
+    "tests/unit/brain/test_admin_accounts.py::test_signin_code_reaches_the_runner_from_memory_and_the_journal_keeps_its_length",
+    "tests/unit/brain/test_admin_accounts.py::test_an_added_account_passes_a_core_canary_then_a_blocked_switch_applies",
+    "tests/unit/service/test_brain_installation_refresh.py::test_changed_pin_waits_for_sent_signin_but_verifying_is_not_physical_work",
+    "tests/unit/service/test_brain_installation_refresh.py::test_popped_outbox_send_is_not_quiescent_and_cleanup_frame_still_drains",
+    "tests/unit/service/test_brain_account_status.py::test_duplicate_verifying_keeps_original_intent_without_control_frame",
+    "tests/unit/service/test_brain_account_status.py::test_real_enabled_to_disabled_transition_retires_pending_status",
+    "tests/unit/service/test_brain_account_status.py::test_status_retirement_io_debt_keeps_binding_and_still_retires_login",
+    "tests/unit/service/test_brain_account_status.py::test_login_retirement_failure_does_not_skip_status_retirement",
+    "tests/unit/service/test_brain_account_status.py::test_missing_consumer_and_direct_done_ok_never_claim_completion",
+    "tests/unit/service/test_brain_account_status.py::test_already_false_disable_preserves_current_manual_preparation",
+    "tests/unit/service/test_brain_account_status.py::test_same_validated_configuration_preserves_disabled_manual_preparation",
+    "tests/unit/service/test_brain_account_status.py::test_real_current_verifying_publishes_fresh_status_intent"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-coreold1\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-R12-OLD18-REGRESSION26-4f24",
+    "--",
+    "tests/unit/brain/test_runtime.py::test_real_dispatch_completion_and_duplicate_result_consume_once",
+    "tests/unit/brain/test_runtime.py::test_missing_owner_context_never_debits_or_sends",
+    "tests/unit/brain/test_runtime.py::test_cancel_before_dispatch_is_removed_without_debit_and_uncertain_delivery_keeps_slot",
+    "tests/unit/brain/test_runtime.py::test_result_binding_and_forged_nested_native_are_not_consumed",
+    "tests/unit/brain/test_runtime.py::test_probe_then_decision_reuses_outputcheck_parser_and_journals_semantic_result",
+    "tests/unit/brain/test_runtime.py::test_three_native_cli_faults_enter_measured_cooldown_without_account_switch",
+    "tests/unit/brain/test_admin_accounts.py::test_signin_code_reaches_the_runner_from_memory_and_the_journal_keeps_its_length",
+    "tests/unit/brain/test_admin_accounts.py::test_an_added_account_passes_a_core_canary_then_a_blocked_switch_applies",
+    "tests/unit/service/test_brain_installation_refresh.py::test_changed_pin_waits_for_sent_signin_but_verifying_is_not_physical_work",
+    "tests/unit/service/test_brain_installation_refresh.py::test_popped_outbox_send_is_not_quiescent_and_cleanup_frame_still_drains",
+    "tests/unit/service/test_brain_account_status.py::test_duplicate_verifying_keeps_original_intent_without_control_frame",
+    "tests/unit/service/test_brain_account_status.py::test_real_enabled_to_disabled_transition_retires_pending_status",
+    "tests/unit/service/test_brain_account_status.py::test_status_retirement_io_debt_keeps_binding_and_still_retires_login",
+    "tests/unit/service/test_brain_account_status.py::test_login_retirement_failure_does_not_skip_status_retirement",
+    "tests/unit/service/test_brain_account_status.py::test_missing_consumer_and_direct_done_ok_never_claim_completion",
+    "tests/unit/service/test_brain_account_status.py::test_already_false_disable_preserves_current_manual_preparation",
+    "tests/unit/service/test_brain_account_status.py::test_same_validated_configuration_preserves_disabled_manual_preparation",
+    "tests/unit/service/test_brain_account_status.py::test_real_current_verifying_publishes_fresh_status_intent"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 1,
+  "seconds": 67.44796000001952,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-R12-OLD18-REGRESSION26-4f24",
+    "head": "unknown",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-B failed with exit 1",
+      "failed: tests/unit/brain/test_runtime.py::test_real_dispatch_completion_and_duplicate_result_consume_once",
+      "failed: tests/unit/brain/test_runtime.py::test_missing_owner_context_never_debits_or_sends[unknown_auth]",
+      "failed: tests/unit/brain/test_runtime.py::test_missing_owner_context_never_debits_or_sends[no_activation]",
+      "failed: tests/unit/brain/test_runtime.py::test_missing_owner_context_never_debits_or_sends[wrong_model]",
+      "failed: tests/unit/brain/test_runtime.py::test_missing_owner_context_never_debits_or_sends[missing_charter]",
+      "failed: tests/unit/brain/test_runtime.py::test_cancel_before_dispatch_is_removed_without_debit_and_uncertain_delivery_keeps_slot",
+      "failed: tests/unit/brain/test_runtime.py::test_result_binding_and_forged_nested_native_are_not_consumed[account]",
+      "failed: tests/unit/brain/test_runtime.py::test_result_binding_and_forged_nested_native_are_not_consumed[model_reported]",
+      "failed: tests/unit/brain/test_runtime.py::test_result_binding_and_forged_nested_native_are_not_consumed[cli_version]",
+      "failed: tests/unit/brain/test_runtime.py::test_result_binding_and_forged_nested_native_are_not_consumed[future_time]",
+      "failed: tests/unit/brain/test_runtime.py::test_result_binding_and_forged_nested_native_are_not_consumed[nested_usage]",
+      "failed: tests/unit/brain/test_runtime.py::test_probe_then_decision_reuses_outputcheck_parser_and_journals_semantic_result",
+      "failed: tests/unit/brain/test_runtime.py::test_three_native_cli_faults_enter_measured_cooldown_without_account_switch"
+    ],
+    "started_utc": "2026-10-31T07:53:10.259731+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 164624,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 21.2,
+        "tail": "{\"files\": 2029, \"directories\": 176, \"skipped\": 0}",
+        "files": 2029,
+        "directories": 176,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.1,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 10.9,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 13,
+            "passed": 13
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/brain/test_runtime.py::test_real_dispatch_completion_and_duplicate_result_consume_once",
+              "kind": "failed",
+              "fingerprint": "e1b440b87df1c307b18e2582712266c98893247f2113bfe5bba68bd25ef30c81",
+              "lines": [
+                "E           trader.agent.brain.journal.JournalBrokenError: JOURNAL_BROKEN"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_runtime.py::test_missing_owner_context_never_debits_or_sends[unknown_auth]",
+              "kind": "failed",
+              "fingerprint": "e1b440b87df1c307b18e2582712266c98893247f2113bfe5bba68bd25ef30c81",
+              "lines": [
+                "E           trader.agent.brain.journal.JournalBrokenError: JOURNAL_BROKEN"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_runtime.py::test_missing_owner_context_never_debits_or_sends[no_activation]",
+              "kind": "failed",
+              "fingerprint": "e1b440b87df1c307b18e2582712266c98893247f2113bfe5bba68bd25ef30c81",
+              "lines": [
+                "E           trader.agent.brain.journal.JournalBrokenError: JOURNAL_BROKEN"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_runtime.py::test_missing_owner_context_never_debits_or_sends[wrong_model]",
+              "kind": "failed",
+              "fingerprint": "e1b440b87df1c307b18e2582712266c98893247f2113bfe5bba68bd25ef30c81",
+              "lines": [
+                "E           trader.agent.brain.journal.JournalBrokenError: JOURNAL_BROKEN"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_runtime.py::test_missing_owner_context_never_debits_or_sends[missing_charter]",
+              "kind": "failed",
+              "fingerprint": "e1b440b87df1c307b18e2582712266c98893247f2113bfe5bba68bd25ef30c81",
+              "lines": [
+                "E           trader.agent.brain.journal.JournalBrokenError: JOURNAL_BROKEN"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_runtime.py::test_cancel_before_dispatch_is_removed_without_debit_and_uncertain_delivery_keeps_slot",
+              "kind": "failed",
+              "fingerprint": "e1b440b87df1c307b18e2582712266c98893247f2113bfe5bba68bd25ef30c81",
+              "lines": [
+                "E           trader.agent.brain.journal.JournalBrokenError: JOURNAL_BROKEN"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_runtime.py::test_result_binding_and_forged_nested_native_are_not_consumed[account]",
+              "kind": "failed",
+              "fingerprint": "e1b440b87df1c307b18e2582712266c98893247f2113bfe5bba68bd25ef30c81",
+              "lines": [
+                "E           trader.agent.brain.journal.JournalBrokenError: JOURNAL_BROKEN"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_runtime.py::test_result_binding_and_forged_nested_native_are_not_consumed[model_reported]",
+              "kind": "failed",
+              "fingerprint": "e1b440b87df1c307b18e2582712266c98893247f2113bfe5bba68bd25ef30c81",
+              "lines": [
+                "E           trader.agent.brain.journal.JournalBrokenError: JOURNAL_BROKEN"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_runtime.py::test_result_binding_and_forged_nested_native_are_not_consumed[cli_version]",
+              "kind": "failed",
+              "fingerprint": "e1b440b87df1c307b18e2582712266c98893247f2113bfe5bba68bd25ef30c81",
+              "lines": [
+                "E           trader.agent.brain.journal.JournalBrokenError: JOURNAL_BROKEN"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_runtime.py::test_result_binding_and_forged_nested_native_are_not_consumed[future_time]",
+              "kind": "failed",
+              "fingerprint": "e1b440b87df1c307b18e2582712266c98893247f2113bfe5bba68bd25ef30c81",
+              "lines": [
+                "E           trader.agent.brain.journal.JournalBrokenError: JOURNAL_BROKEN"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_runtime.py::test_result_binding_and_forged_nested_native_are_not_consumed[nested_usage]",
+              "kind": "failed",
+              "fingerprint": "e1b440b87df1c307b18e2582712266c98893247f2113bfe5bba68bd25ef30c81",
+              "lines": [
+                "E           trader.agent.brain.journal.JournalBrokenError: JOURNAL_BROKEN"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_runtime.py::test_probe_then_decision_reuses_outputcheck_parser_and_journals_semantic_result",
+              "kind": "failed",
+              "fingerprint": "e1b440b87df1c307b18e2582712266c98893247f2113bfe5bba68bd25ef30c81",
+              "lines": [
+                "E           trader.agent.brain.journal.JournalBrokenError: JOURNAL_BROKEN"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_runtime.py::test_three_native_cli_faults_enter_measured_cooldown_without_account_switch",
+              "kind": "failed",
+              "fingerprint": "e1b440b87df1c307b18e2582712266c98893247f2113bfe5bba68bd25ef30c81",
+              "lines": [
+                "E           trader.agent.brain.journal.JournalBrokenError: JOURNAL_BROKEN"
+              ]
+            }
+          ],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": false,
+  "log_sha256": "e11ee29cbb3e236acd7d6cce19e8953512eda277f90c13d984f984552945de52"
+}

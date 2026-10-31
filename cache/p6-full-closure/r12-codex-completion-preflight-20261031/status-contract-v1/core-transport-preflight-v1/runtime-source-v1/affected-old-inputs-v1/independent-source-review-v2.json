@@ -1,0 +1,336 @@
+{
+  "state": "SAME_BATCH_PR70_AFFECTED_OLD18_26_TEST_INPUT_SOURCE_REVIEW_CLOSED0_NATIVE_OPEN",
+  "at_utc": "2026-10-31T07:56:17.444051+00:00",
+  "reviewer": "/root/p7_integrated_review",
+  "same_integrated_batch": true,
+  "source_review": {
+    "verdict": "CLOSED0_SOURCE_ONLY",
+    "blocker_major_findings": [],
+    "meaning": "Meaningful opt-in existing-test input repair accepted in these exact frozen bytes. Author statics are not native outcomes; the first affected18selectors/26cases execution still requires ROOT result/source qualification."
+  },
+  "workspace": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-status-intent\\CRYPTO",
+  "READY": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-codex-completion-preflight-20261031\\status-contract-v1\\core-transport-preflight-v1\\runtime-source-v1\\affected-old-inputs-v1\\author-ready-v2\\READY.json",
+    "sha256": "97ee1199b54268e9e60759aa6654605db59a479ecd9bd73ccf4b789a59f2ac62"
+  },
+  "claim_sha256": "7933c5b0f5cb197ff33f88f37bcd49704ba5f82237a1d9fb5cadc395dce379b6",
+  "amendment1_sha256": "0b4f822fb99367b6179e4cff8690e54cb3a5a37f7f4a2dcc37a97e457c162d71",
+  "source_pins": {
+    "tests/unit/brain/test_admin_accounts.py": "6fcd6804a827043a2da4949504c032ec42a6901b89693c0ad5e916bd4882e381",
+    "tests/unit/brain/test_runtime.py": "c62aca521e5920ca20aa80e7626cd8cae686e7be72090a46fcbfec2eb1ed503f",
+    "tests/unit/service/brain_status_fixture.py": "f65854695a38a982b7fdda3d7079579d0e28294faeb34bbc9f42f65e70841287",
+    "tests/unit/service/test_brain_account_status.py": "1a87a584a70640a899e932dce445101fab4893c9ea691e1e740f07ebb1f45133",
+    "tests/unit/service/test_brain_installation_refresh.py": "f6f655aca487d6cddb6c268c66575aececbc5416320ffd24494582013ae14fb3"
+  },
+  "readonly_production_transport_pins": {
+    "src/trader/agent/brain/runtime.py": "75344d7c81b89139bc4a253191b6b912dd9355f16a508c7341e26a2b033e84da",
+    "src/trader/sys/service/brain.py": "fbb877cf0fa3132f695a3b4db0550924ca9cddae842200646e5b19fdbf40a7a2",
+    "src/trader/sys/service/brain_account_context.py": "362f6517460d8617ae01a1893917ed9ea8633fdf69bfbf62694c5c0b9dee83ff",
+    "src/trader/sys/service/server.py": "52c3cce5b4c8f08d716b0ab6d414c3a6a5b87db22f727fbb4427a77562344351",
+    "src/trader_domain/brain_wire.py": "df369b2f63fe234a5b23eef2ab9d2f1dd23342adbdabf4205be3871043188600",
+    "tests/unit/service/test_brain_account_status_transport.py": "6601ca3e3a34fb06cafa9d462ff3a6d9435edda99e26aa71a2bf4233e3da0d7c"
+  },
+  "artifact_pins": {
+    "boundary-correction.json": "105fa8d608ffa23a6ca21bd2dec7a09b0801addd850c634455ce573cdab274aa",
+    "format-final-ready.log": "f114d83b30c5c657ee43a847a45bafccaea255d82673feb87c26d252c61e29c1",
+    "mypy-final-ready.log": "718df785efbbd4b57e63b5f64aff2c5b5592e433447681f759b307f97a3ec96a",
+    "readonly-pins.json": "2cb2306dd3050350a920b3821e71d58c318fd3f96423392d406bbd27d5bfef18",
+    "ruff-final-ready.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "selectors.json": "b23c8cdfc9604060afdc0ff1eb36fe77f21b0de534bb823a4c40de769a6eb7ad",
+    "shared-helper-input-proof.json": "3240bbd13c55f85d2a61323db2b23b44d673491218301321c526abb1d1723e1a",
+    "size.json": "7c18f10df32dc7b47dad543d971d0ab97545b1bdba459ec7192753481968889c",
+    "test_admin_accounts.py.patch": "47943158a9a28abee88380fc367380bd9bc65eb79469a48c098012f0ad06757a",
+    "test_brain_account_status.py.patch": "fea1144b1bc32b4b6936bcb84f9c6356625899e5730effc291c665a97fc94d82",
+    "test_brain_installation_refresh.py.patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "test_runtime.py.patch": "6c7baec85373b9e7564f749e7e5390b34899f28933c19bedffefbe264c1c08b4",
+    "whole-AST-and-assertion-proof.json": "4a131e1ad8fe49d2fcdef3eb1b848a3241c23717aa7d085136e285995cd2ada7"
+  },
+  "independent_AST_source_proof": {
+    "all_five_immutable_source_pins_exact_and_live_equal": true,
+    "six_readonly_production_transport_pins_exact": true,
+    "old_four_preimages": "Exact unchanged source in .cache/p6-corestatus2/source; four before hashes match author whole-AST proof.",
+    "effective_functions": 18,
+    "effective_literal_cases": 26,
+    "changed_functions": 10,
+    "changed_literal_cases": 18,
+    "unchanged_functions": 8,
+    "unchanged_literal_cases": 8,
+    "all_other_old_functions_classes_and_shared_helpers_AST_exact": true,
+    "all_selected_decorators_and_param_payloads_exact": true,
+    "reserved_request_in_selected_literal_parametrize": false,
+    "all_old_assertions_retained_except_two_whitelisted_amendment_predicates": true,
+    "new_assertion_counts_not_reduced": true,
+    "no_old_test_or_case_deleted": true,
+    "no_skip_xfail_threshold_or_property_relaxation": true,
+    "case_proof": [
+      {
+        "selector": "tests/unit/brain/test_admin_accounts.py::test_signin_code_reaches_the_runner_from_memory_and_the_journal_keeps_its_length",
+        "changed": true,
+        "literal_cases": 1,
+        "AST_sha256": "fd314e99a201013cea81cf011c2d2623f74303896e894c2c791183e1b7ac8195",
+        "old_assert_count": 19,
+        "new_assert_count": 19,
+        "removed_old_predicate_count": 0
+      },
+      {
+        "selector": "tests/unit/brain/test_admin_accounts.py::test_an_added_account_passes_a_core_canary_then_a_blocked_switch_applies",
+        "changed": true,
+        "literal_cases": 1,
+        "AST_sha256": "9515f06e63f11a8039db1c157ea55cb06fbee6ca0a093d347c2441b280d5982a",
+        "old_assert_count": 15,
+        "new_assert_count": 15,
+        "removed_old_predicate_count": 0
+      },
+      {
+        "selector": "tests/unit/brain/test_runtime.py::test_real_dispatch_completion_and_duplicate_result_consume_once",
+        "changed": true,
+        "literal_cases": 1,
+        "AST_sha256": "72b18a89e9cbbea6b3b6c8543dbcf69e1c7db703995ddc2aed644a4bcb322bf6",
+        "old_assert_count": 12,
+        "new_assert_count": 12,
+        "removed_old_predicate_count": 0
+      },
+      {
+        "selector": "tests/unit/brain/test_runtime.py::test_missing_owner_context_never_debits_or_sends",
+        "changed": true,
+        "literal_cases": 4,
+        "AST_sha256": "77780ed22f35a6866a8f02f08502bc8445a4c07a290fd7729cde2a2a2088e36f",
+        "old_assert_count": 2,
+        "new_assert_count": 5,
+        "removed_old_predicate_count": 0
+      },
+      {
+        "selector": "tests/unit/brain/test_runtime.py::test_cancel_before_dispatch_is_removed_without_debit_and_uncertain_delivery_keeps_slot",
+        "changed": true,
+        "literal_cases": 1,
+        "AST_sha256": "09564af9bfae09ea622c3069c810fa614afdf75e0ab31a5610a06b8e901bba4e",
+        "old_assert_count": 4,
+        "new_assert_count": 4,
+        "removed_old_predicate_count": 0
+      },
+      {
+        "selector": "tests/unit/brain/test_runtime.py::test_result_binding_and_forged_nested_native_are_not_consumed",
+        "changed": true,
+        "literal_cases": 5,
+        "AST_sha256": "3dac40428743a27f05568059de435cb99585be6ef84a2b37f7d4af71d7f7f424",
+        "old_assert_count": 4,
+        "new_assert_count": 4,
+        "removed_old_predicate_count": 0
+      },
+      {
+        "selector": "tests/unit/brain/test_runtime.py::test_probe_then_decision_reuses_outputcheck_parser_and_journals_semantic_result",
+        "changed": true,
+        "literal_cases": 1,
+        "AST_sha256": "a3d22e3c3c4b6a37e6e29bf3f6f6fffb60637334165e7860b12b7e334da0acb0",
+        "old_assert_count": 4,
+        "new_assert_count": 4,
+        "removed_old_predicate_count": 0
+      },
+      {
+        "selector": "tests/unit/brain/test_runtime.py::test_three_native_cli_faults_enter_measured_cooldown_without_account_switch",
+        "changed": true,
+        "literal_cases": 1,
+        "AST_sha256": "93dee58d27d0b9c7729e4e6ef0bf119e6d9d6d9003981d288811d8affacf6d5c",
+        "old_assert_count": 5,
+        "new_assert_count": 5,
+        "removed_old_predicate_count": 0
+      },
+      {
+        "selector": "tests/unit/service/test_brain_account_status.py::test_real_current_verifying_publishes_fresh_status_intent",
+        "changed": true,
+        "literal_cases": 1,
+        "AST_sha256": "e2b02c3d16ea015fadac2c68f67f67f1a367c0398f42016f500e143591591e2d",
+        "old_assert_count": 20,
+        "new_assert_count": 24,
+        "removed_old_predicate_count": 1
+      },
+      {
+        "selector": "tests/unit/service/test_brain_account_status.py::test_duplicate_verifying_keeps_original_intent_without_control_frame",
+        "changed": false,
+        "literal_cases": 1,
+        "AST_sha256": "8d53ccc81d0761452efb595d319e17f7994931211240fe8e58914bd6aafc2a6b",
+        "old_assert_count": 3,
+        "new_assert_count": 3,
+        "removed_old_predicate_count": 0
+      },
+      {
+        "selector": "tests/unit/service/test_brain_account_status.py::test_status_retirement_io_debt_keeps_binding_and_still_retires_login",
+        "changed": false,
+        "literal_cases": 1,
+        "AST_sha256": "5642e708ca18ef7be65c41bc09f16bba7372c20a19a3aec5c7f8d9428c41b0ea",
+        "old_assert_count": 4,
+        "new_assert_count": 4,
+        "removed_old_predicate_count": 0
+      },
+      {
+        "selector": "tests/unit/service/test_brain_account_status.py::test_login_retirement_failure_does_not_skip_status_retirement",
+        "changed": false,
+        "literal_cases": 1,
+        "AST_sha256": "37477c653e3eee225e7ace3067b6346c4eae8cbe9d10ea08fe704ce99f506370",
+        "old_assert_count": 5,
+        "new_assert_count": 5,
+        "removed_old_predicate_count": 0
+      },
+      {
+        "selector": "tests/unit/service/test_brain_account_status.py::test_missing_consumer_and_direct_done_ok_never_claim_completion",
+        "changed": true,
+        "literal_cases": 2,
+        "AST_sha256": "4856f9e92d21d8087e49f11acca2dd3c612e39afb4dd48132f54de2e9ec3acae",
+        "old_assert_count": 7,
+        "new_assert_count": 12,
+        "removed_old_predicate_count": 1
+      },
+      {
+        "selector": "tests/unit/service/test_brain_account_status.py::test_already_false_disable_preserves_current_manual_preparation",
+        "changed": false,
+        "literal_cases": 1,
+        "AST_sha256": "27aa807132c49c12663aa9c6907bb609af3d3d525ecd98ef3147e0a738c9f782",
+        "old_assert_count": 11,
+        "new_assert_count": 11,
+        "removed_old_predicate_count": 0
+      },
+      {
+        "selector": "tests/unit/service/test_brain_account_status.py::test_real_enabled_to_disabled_transition_retires_pending_status",
+        "changed": false,
+        "literal_cases": 1,
+        "AST_sha256": "08eef1405f5a2c8fe3d9b6424a29939e91ef93ac85c5acbe4c5c0e2b35cfdf4c",
+        "old_assert_count": 11,
+        "new_assert_count": 11,
+        "removed_old_predicate_count": 0
+      },
+      {
+        "selector": "tests/unit/service/test_brain_account_status.py::test_same_validated_configuration_preserves_disabled_manual_preparation",
+        "changed": false,
+        "literal_cases": 1,
+        "AST_sha256": "315ff2c05794b3bb511b4f8926a734dbee543d9fb35007a03325412e57d2c3fe",
+        "old_assert_count": 9,
+        "new_assert_count": 9,
+        "removed_old_predicate_count": 0
+      },
+      {
+        "selector": "tests/unit/service/test_brain_installation_refresh.py::test_popped_outbox_send_is_not_quiescent_and_cleanup_frame_still_drains",
+        "changed": false,
+        "literal_cases": 1,
+        "AST_sha256": "c1825708860257981830eb6ddf2f255c854e24335bbc90b6729e8ca26fdef8be",
+        "old_assert_count": 5,
+        "new_assert_count": 5,
+        "removed_old_predicate_count": 0
+      },
+      {
+        "selector": "tests/unit/service/test_brain_installation_refresh.py::test_changed_pin_waits_for_sent_signin_but_verifying_is_not_physical_work",
+        "changed": false,
+        "literal_cases": 1,
+        "AST_sha256": "1e8018aa8ab1452b66e2e998e1f9b53749c494a503bf1d8fac21ee315775ce60",
+        "old_assert_count": 13,
+        "new_assert_count": 13,
+        "removed_old_predicate_count": 0
+      }
+    ]
+  },
+  "effective_boundary_correction": {
+    "historical_preflight_misattribution_preserved": "Original e39b/claim7933 assigned obsolete no-ACCOUNT_CHECK assertion to duplicate-verifying by name. That function actually asserts object/file/outbox identity only and remains whole AST exact.",
+    "amendment_applied_before_write": "0b4f explicitly identified actual current-verifying function as18th selector and both real obsolete no-check predicates before editing.",
+    "only_two_retired_predicates": [
+      "test_real_current_verifying_publishes_fresh_status_intent: all(no ACCOUNT_CHECK)",
+      "test_missing_consumer_and_direct_done_ok_never_claim_completion: all(no ACCOUNT_CHECK)"
+    ],
+    "stronger_replacement": "Exactly one current Session/account/SID/op/content hash/version1 closed five-field AccountStatusCheckV1 after genuine protected publication when bound, zero when unbound. Exact body type and native int version checked. All other original no-DONE/no-report/no-canary/VERIFYING/payload/identity assertions held. No outbox drain, second operation, fabricated intent or receipt.",
+    "classification": "Authorized old intent-only component boundary retarget to effective5/14 transport contract, not arbitrary behavior relaxation. Manual TEST_WEAKENING/SIZE/SI925 disposition remains required if final classifier flags it."
+  },
+  "genuine_status_prerequisite": {
+    "path": "tests/unit/service/brain_status_fixture.py",
+    "lines": [
+      169,
+      281
+    ],
+    "flow": "Actual current attach -> genuine Admin ACCOUNT_ADD/(only original active-account cases ACCOUNT_ACTIVATE)/PROVIDER_ENABLE SettingsFile transaction/SIGNIN_START -> protected LOGIN -> VERIFYING -> actual published STATUS file -> popped exact five-field check -> typed current14-field Runner-input DATA report -> DONE_OK -> actual confirmed STATUS+LOGIN retirement.",
+    "no_private_authority_insertion": "No _status_completed/StatusIntent/nonce/receipt/canary/budget/journal state injection; no paid call, actual CLI or Root terminal invented. Native peer/installation/kernel identity in these unit cases are explicitly labelled DATA.",
+    "account_adapters": {
+      "path": "tests/unit/service/brain_status_fixture.py",
+      "lines": [
+        152,
+        165
+      ],
+      "conclusion": "CompletedData.probe and answer call unchanged builders with actual generated account ID. Fields merge account first then **changes, so explicit foreign-account/tamper override still wins. No global ACCOUNT/default-builder mutation."
+    }
+  },
+  "old_intent_and_guard_coverage": [
+    {
+      "scope": "Real dispatch/duplicate completion, uncertain delivery, malformed nested result, semantic parser, measured cooldown",
+      "conclusion": "Same assertions/outcomes/debit/counter/deadline/fault payloads preserved. Uncertain Channel.fail is set only after genuine new prerequisite succeeds, then original uncertain call must keep its durable slot. Actual generated account replaces only current account input; old helper defaults remain exact."
+    },
+    {
+      "scope": "Missing-owner matrix",
+      "path": "tests/unit/brain/test_runtime.py",
+      "lines": [
+        229,
+        304
+      ],
+      "conclusion": "Unknown_auth/no_activation keep their legacy incomplete-owner admission denial and original no-send/no-debit assertions. They are not represented as isolated downstream activation checks with a valid STATUS receipt: genuine added-generation0 PROBE can legitimately be unactivated. Actual negative14-field auth behavior remains separately covered in retained new transport cases. Wrong-model and missing-charter use genuine current STATUS then assert CONFIGURED_MODEL_REQUIRED/CHARTER_OWNER_UNAVAILABLE, ensuring their intended downstream guards are reached."
+    },
+    {
+      "scope": "Added-account Core canary and switch",
+      "path": "tests/unit/brain/test_admin_accounts.py",
+      "lines": [
+        1050,
+        1106
+      ],
+      "conclusion": "Only bind real ContextPublisher and report current STATUS before old DONE_OK. Target is not activated by helper. Original real canary journal debit must retain added-hash generation0; first account remains current and target gains no decision canary until original BLOCKED switch. Original canary/parser/result/journal state checks are unchanged."
+    },
+    {
+      "scope": "Sign-in code secrecy/relay",
+      "path": "tests/unit/brain/test_admin_accounts.py",
+      "lines": [
+        545,
+        612
+      ],
+      "conclusion": "Original runtime/channel/CODE payload and code-length/no-secret-in-journal-or-output assertions survive. New genuine current STATUS report precedes existing DONE_OK; no code capture/parser/secret behavior relaxed."
+    },
+    {
+      "scope": "Eight whole-AST-held cases",
+      "conclusion": "Six intent-only queued/expiry/retirement/debt/config cases and two installation-refresh cases remain included for first actual changed-production-input qualification. Absent STATUS owner in refresh cases retains ordinary R7/signout quiescence; unchanged AST does not inherit old native acceptance."
+    }
+  ],
+  "shared_helper_and_isolation": {
+    "defaults": "Old connect/owner/probe/answer/activation/rig/Channel/OrderedChannel and all nonselected functions/classes are whole AST exact. New owned_status_files fixture is opt-in in exactly8 repaired runtime/admin functions, not autouse.",
+    "imports": "New helper imports production modules only at runtime top level, TYPE_CHECKING for Runtime types, no top-level I/O. test_runtime imports helper; helper imports test_runtime only lazily inside CompletedData and connect after module initialization, so no eager cycle. Other tests importing old builders see unchanged defaults and no fixture/global side effects.",
+    "custody": "Tester UID/GID and native fstat/open/fsync are measured; only explicit directory/core-owner/kernel/peer DATA profile supplied by per-test monkeypatch restored at fixture exit. No getuid/stat/fsync forgery or production Core1001/Root/readonly-mount claim.",
+    "config": "Fixed four known budget getattr reads reify existing validated P policy only. Actual P budgets/min_gap/ramp/parallel/cadence/frame/maxconcurrent/models equality checked after constructor configuration. Validated HUMAN-tagged config DATA, not operator approval or fabricated terms acceptance; other catalog defaults remain unenabled/unused.",
+    "cleanup": "Directory FD closes on setup guard failure. SettingsFile closes in nested finally even when Runtime.close raises. No status cleanup/debt failure swallowed; explicit body/runtime closings retained."
+  },
+  "author_stops_preserved": {
+    "author_ready_v1_partial_proof": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-codex-completion-preflight-20261031\\status-contract-v1\\core-transport-preflight-v1\\runtime-source-v1\\affected-old-inputs-v1\\author-ready-v1\\proof-failure.json",
+      "sha256": "3dfaa7b47ef519c2848c2b88bb4abb6cb61b3b00010ddaecf97ea486772e4420",
+      "status": "NON_READY/UNQUALIFIED preserved",
+      "reason": "Overbroad proof ban caught fixed four existing budget-field getattr reads. v2 narrows only static proof, no native or source weakening from that proof correction."
+    },
+    "source_edit_first_failure": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-codex-completion-preflight-20261031\\status-contract-v1\\core-transport-preflight-v1\\runtime-source-v1\\affected-old-inputs-v1\\source-edit-first-failure.json",
+      "sha256": "4d2f9723415671b972a6f75a43bf31053926c28cd80662d9e543710d0add1073"
+    },
+    "Ruff_first_and_second": "Preserved by author; final all5 static receipts bound above, reviewer did not rerun."
+  },
+  "source_operations_note": "Two read-only display helpers stopped on an overlong line range and an assumed list/dict shape; corrected reads and successful independent whole-AST/assertion/count proof completed before this verdict. No dependent source/Git/native action followed those display failures.",
+  "native_status": {
+    "first_affected_old18selectors_26cases": "UNRUN/no ROOT receipt supplied at this source-review cutoff",
+    "reviewer_ran_tests": false,
+    "counts_not_conflated": "This affected-old regression26 cohort is distinct from the retained26 transport cases in ae48. Prior transport fresh10+retained26 qualification remains separate; neither qualifies these18 old selectors."
+  },
+  "SIZE_and_flags": {
+    "actual_split": "OPEN substantial bundle; helper317new plus admin+17/-3/runtime+276/-229/status+44/-3; refresh byte-held. Multiple commits not waiver.",
+    "TEST_WEAKENING": "Original assertions/payloads retained except expressly amended stronger count1/count0 transport predicates; no source-level weakening identified. Final mechanical flag/manual/two-review obligations remain OPEN, not cleared by this receipt.",
+    "SI925_and_classifier": "OPEN final semantic classification/required whole-gates/mutation/integrated reviews; classifier availability not asserted."
+  },
+  "remaining_open": [
+    "ROOT immutable committed source/ZIP qualification plus first actual18selectors26cases native result; preserve any failures and qualify only affected scope.",
+    "Actual Factory/Runner/SBox/Root STATUS/result/cleanupACK and terminal+EOF producer, current actual canary/account lifecycle/operational STATUS.",
+    "Actual Core1001/IMAGE status parent/target/Root/P0/roles, required authoritative whole-gates, final split/flags/integrated review/verified merge/release/deploy."
+  ],
+  "merge_ready": false,
+  "whole_phase6": "OPEN",
+  "operational_STATUS": false,
+  "P0_acceptance": false,
+  "reviewer_native_Git_Source_Handoff_Docker_or_agents_actions": false,
+  "parallel_scope": "CLOCK mutable wrapper not read; stage9412 source-only closure and prior PR48/PR70 bounded reports retained, no native replay or later-scope re-review."
+}

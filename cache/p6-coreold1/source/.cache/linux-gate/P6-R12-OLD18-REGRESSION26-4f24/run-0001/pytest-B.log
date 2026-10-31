@@ -1,0 +1,1496 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_runtime.py::test_real_dispatch_completion_and_duplicate_result_consume_once tests/unit/brain/test_runtime.py::test_missing_owner_context_never_debits_or_sends tests/unit/brain/test_runtime.py::test_cancel_before_dispatch_is_removed_without_debit_and_uncertain_delivery_keeps_slot tests/unit/brain/test_runtime.py::test_result_binding_and_forged_nested_native_are_not_consumed tests/unit/brain/test_runtime.py::test_probe_then_decision_reuses_outputcheck_parser_and_journals_semantic_result tests/unit/brain/test_runtime.py::test_three_native_cli_faults_enter_measured_cooldown_without_account_switch tests/unit/brain/test_admin_accounts.py::test_signin_code_reaches_the_runner_from_memory_and_the_journal_keeps_its_length tests/unit/brain/test_admin_accounts.py::test_an_added_account_passes_a_core_canary_then_a_blocked_switch_applies tests/unit/service/test_brain_installation_refresh.py::test_changed_pin_waits_for_sent_signin_but_verifying_is_not_physical_work tests/unit/service/test_brain_installation_refresh.py::test_popped_outbox_send_is_not_quiescent_and_cleanup_frame_still_drains tests/unit/service/test_brain_account_status.py::test_duplicate_verifying_keeps_original_intent_without_control_frame tests/unit/service/test_brain_account_status.py::test_real_enabled_to_disabled_transition_retires_pending_status tests/unit/service/test_brain_account_status.py::test_status_retirement_io_debt_keeps_binding_and_still_retires_login tests/unit/service/test_brain_account_status.py::test_login_retirement_failure_does_not_skip_status_retirement tests/unit/service/test_brain_account_status.py::test_missing_consumer_and_direct_done_ok_never_claim_completion tests/unit/service/test_brain_account_status.py::test_already_false_disable_preserves_current_manual_preparation tests/unit/service/test_brain_account_status.py::test_same_validated_configuration_preserves_disabled_manual_preparation tests/unit/service/test_brain_account_status.py::test_real_current_verifying_publishes_fresh_status_intent
+FFFFFFFFFFFFF.............                                               [100%]
+=================================== FAILURES ===================================
+_______ test_real_dispatch_completion_and_duplicate_result_consume_once ________
+
+tmp_path = PosixPath('/scratch/basetemp/test_real_dispatch_completion_0')
+owned_status_files = PosixPath('/scratch/basetemp/test_real_dispatch_completion_0/owned-status-context-DATA')
+
+    def test_real_dispatch_completion_and_duplicate_result_consume_once(
+        tmp_path: Path, owned_status_files: Path
+    ) -> None:
+        async def run() -> None:
+            clock = ManualClock(old.AT_NS)
+            with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+                runtime = owner(journal, clock)
+                async with status_data.owned_runtime(
+                    runtime, owned_status_files, tmp_path
+                ) as owner_data:
+                    channel = Channel(journal)
+                    connected = await owner_data.connect(channel)
+                    session = connected.session
+                    probe = connected.probe
+                    answer = connected.answer
+                    await runtime.start()
+                    job = probe(clock)
+                    future = runtime.submit(job)
+                    frame = await asyncio.wait_for(channel.sent.get(), 1)
+                    assert frame.verb is LinkVerb.PROBE_CANARY
+                    assert frame.body == job.request
+                    receipt = runtime.receive(session, answer(clock, job))
+                    assert receipt is await future
+                    assert receipt is not None
+                    assert receipt.parsed is None
+                    assert runtime.budget.view(P).hour == 1
+                    assert runtime.budget.view(P).in_flight == 0
+                    state = runtime.book.state_record(P, connected.account)
+                    assert state is not None
+                    assert state.state is ProviderBookState.OK
+                    assert runtime.receive(session, answer(clock, job)) is None
+                    assert len([e for e in journal.replay() if type(e.record) is AiCallRecord]) == 1
+                    assert type(journal.replay()[-1].record) is SecurityEventRecord
+                    await runtime.close()
+    
+>       asyncio.run(run())
+
+tests/unit/brain/test_runtime.py:196: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_runtime.py:166: in run
+    with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/agent/brain/journal.py:157: in open
+    return cls(directory, clock, state_digest=state_digest)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.agent.brain.journal.BrainJournal object at 0x7882effc9400>
+directory = PosixPath('/scratch/basetemp/test_real_dispatch_completion_0')
+clock = <trader_domain.clock.ManualClock object at 0x7882effc92b0>
+state_digest = <function provider_state_digest at 0x7882f305c040>
+
+    def __init__(self, directory: Path, clock: Clock, *, state_digest: StateDigest) -> None:
+        if not callable(state_digest):
+            raise TypeError("a derived-state digest strategy is required")
+        self._clock = clock
+        self._state_digest = state_digest
+        self._dir_fd: int | None = None
+        self._file_fd: int | None = None
+        self._name: str | None = None
+        self._day: int | None = None
+        self._entries: list[JournalEntry] = []
+        self._counts: Counter[RecordKind] = Counter()
+        self._day_count = 0
+        self._size = 0
+        self._identity: tuple[int, int] | None = None
+        self._broken = False
+        self._closed = False
+        try:
+            self._dir_fd = os.open(directory, _DIR_FLAGS)
+            self._claim_directory()
+            self._restore()
+        except Exception:  # noqa: BLE001 - state strategy/IO errors become data-free refusals.
+            self._broken = True
+            self.close()
+>           raise JournalBrokenError from None
+E           trader.agent.brain.journal.JournalBrokenError: JOURNAL_BROKEN
+
+src/trader/agent/brain/journal.py:152: JournalBrokenError
+________ test_missing_owner_context_never_debits_or_sends[unknown_auth] ________
+
+tmp_path = PosixPath('/scratch/basetemp/test_missing_owner_context_nev0')
+owned_status_files = PosixPath('/scratch/basetemp/test_missing_owner_context_nev0/owned-status-context-DATA')
+changed = 'unknown_auth'
+
+    @pytest.mark.parametrize(
+        "changed", ["unknown_auth", "no_activation", "wrong_model", "missing_charter"]
+    )
+    def test_missing_owner_context_never_debits_or_sends(
+        tmp_path: Path, owned_status_files: Path, changed: str
+    ) -> None:
+        async def run() -> None:
+            clock = ManualClock(old.AT_NS)
+            with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+                if changed in {"unknown_auth", "no_activation"}:
+                    enabled(journal, clock)
+                    if changed != "no_activation":
+                        activation(journal, clock)
+                runtime = owner(journal, clock)
+                async with AsyncExitStack() as setup_stack:
+                    channel = Channel(journal)
+                    connected = None
+                    if changed in {"wrong_model", "missing_charter"}:
+                        owner_data = await setup_stack.enter_async_context(
+                            status_data.owned_runtime(runtime, owned_status_files, tmp_path)
+                        )
+                        connected = await owner_data.connect(channel)
+                        session = connected.session
+                        job = connected.probe(clock)
+                    else:
+                        session = connect(runtime, channel)
+                        job = probe(clock)
+                    if changed == "unknown_auth":
+                        runtime.status(
+                            session,
+                            ProviderStatusReport(
+                                provider_id=P,
+                                account_id=ACCOUNT,
+                                installed=True,
+                                cli_version="2.1.292",
+                                tree_sha256=TREE,
+                                version_ok=True,
+                                signed_in=None,
+                                auth_method=None,
+                                reason=None,
+                                observed_utc_ns=clock.now_utc_ns(),
+                            ),
+                        )
+                    if changed == "wrong_model":
+                        fields = {
+                            name: getattr(job.request, name) for name in BrainCallRequest.model_fields
+                        }
+                        fields["model_id"] = "claude-opus-4-5"
+                        job = replace(job, request=BrainCallRequest.model_validate(fields, strict=True))
+                    if changed == "missing_charter":
+                        pack = packs.evidence_pack()
+                        native = packs.call_request(pack)
+                        fields = {name: getattr(native, name) for name in BrainCallRequest.model_fields}
+                        fields["deadline_utc_ns"] = clock.now_utc_ns() + 10 * NS_PER_S
+                        assert connected is not None
+                        fields["account_id"] = connected.account
+                        job = BrainJob(
+                            P,
+                            BrainCallRequest.model_validate(fields, strict=True),
+                            None,
+                            None,
+                            0,
+                            0,
+                            pack,
+                            None,
+                        )
+                    await runtime.start()
+                    future = runtime.submit(job)
+                    with pytest.raises(RuntimeRefusedError) as denied:
+                        await asyncio.wait_for(future, 1)
+                    if changed == "wrong_model":
+                        assert denied.value.code == "CONFIGURED_MODEL_REQUIRED"
+                    elif changed == "missing_charter":
+                        assert denied.value.code == "CHARTER_OWNER_UNAVAILABLE"
+                    assert channel.sent.empty()
+                    assert runtime.budget.view(P).hour == 0
+                    await runtime.close()
+    
+>       asyncio.run(run())
+
+tests/unit/brain/test_runtime.py:304: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_runtime.py:234: in run
+    with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/agent/brain/journal.py:157: in open
+    return cls(directory, clock, state_digest=state_digest)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.agent.brain.journal.BrainJournal object at 0x7882effb74d0>
+directory = PosixPath('/scratch/basetemp/test_missing_owner_context_nev0')
+clock = <trader_domain.clock.ManualClock object at 0x7882effb7390>
+state_digest = <function provider_state_digest at 0x7882f305c040>
+
+    def __init__(self, directory: Path, clock: Clock, *, state_digest: StateDigest) -> None:
+        if not callable(state_digest):
+            raise TypeError("a derived-state digest strategy is required")
+        self._clock = clock
+        self._state_digest = state_digest
+        self._dir_fd: int | None = None
+        self._file_fd: int | None = None
+        self._name: str | None = None
+        self._day: int | None = None
+        self._entries: list[JournalEntry] = []
+        self._counts: Counter[RecordKind] = Counter()
+        self._day_count = 0
+        self._size = 0
+        self._identity: tuple[int, int] | None = None
+        self._broken = False
+        self._closed = False
+        try:
+            self._dir_fd = os.open(directory, _DIR_FLAGS)
+            self._claim_directory()
+            self._restore()
+        except Exception:  # noqa: BLE001 - state strategy/IO errors become data-free refusals.
+            self._broken = True
+            self.close()
+>           raise JournalBrokenError from None
+E           trader.agent.brain.journal.JournalBrokenError: JOURNAL_BROKEN
+
+src/trader/agent/brain/journal.py:152: JournalBrokenError
+_______ test_missing_owner_context_never_debits_or_sends[no_activation] ________
+
+tmp_path = PosixPath('/scratch/basetemp/test_missing_owner_context_nev1')
+owned_status_files = PosixPath('/scratch/basetemp/test_missing_owner_context_nev1/owned-status-context-DATA')
+changed = 'no_activation'
+
+    @pytest.mark.parametrize(
+        "changed", ["unknown_auth", "no_activation", "wrong_model", "missing_charter"]
+    )
+    def test_missing_owner_context_never_debits_or_sends(
+        tmp_path: Path, owned_status_files: Path, changed: str
+    ) -> None:
+        async def run() -> None:
+            clock = ManualClock(old.AT_NS)
+            with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+                if changed in {"unknown_auth", "no_activation"}:
+                    enabled(journal, clock)
+                    if changed != "no_activation":
+                        activation(journal, clock)
+                runtime = owner(journal, clock)
+                async with AsyncExitStack() as setup_stack:
+                    channel = Channel(journal)
+                    connected = None
+                    if changed in {"wrong_model", "missing_charter"}:
+                        owner_data = await setup_stack.enter_async_context(
+                            status_data.owned_runtime(runtime, owned_status_files, tmp_path)
+                        )
+                        connected = await owner_data.connect(channel)
+                        session = connected.session
+                        job = connected.probe(clock)
+                    else:
+                        session = connect(runtime, channel)
+                        job = probe(clock)
+                    if changed == "unknown_auth":
+                        runtime.status(
+                            session,
+                            ProviderStatusReport(
+                                provider_id=P,
+                                account_id=ACCOUNT,
+                                installed=True,
+                                cli_version="2.1.292",
+                                tree_sha256=TREE,
+                                version_ok=True,
+                                signed_in=None,
+                                auth_method=None,
+                                reason=None,
+                                observed_utc_ns=clock.now_utc_ns(),
+                            ),
+                        )
+                    if changed == "wrong_model":
+                        fields = {
+                            name: getattr(job.request, name) for name in BrainCallRequest.model_fields
+                        }
+                        fields["model_id"] = "claude-opus-4-5"
+                        job = replace(job, request=BrainCallRequest.model_validate(fields, strict=True))
+                    if changed == "missing_charter":
+                        pack = packs.evidence_pack()
+                        native = packs.call_request(pack)
+                        fields = {name: getattr(native, name) for name in BrainCallRequest.model_fields}
+                        fields["deadline_utc_ns"] = clock.now_utc_ns() + 10 * NS_PER_S
+                        assert connected is not None
+                        fields["account_id"] = connected.account
+                        job = BrainJob(
+                            P,
+                            BrainCallRequest.model_validate(fields, strict=True),
+                            None,
+                            None,
+                            0,
+                            0,
+                            pack,
+                            None,
+                        )
+                    await runtime.start()
+                    future = runtime.submit(job)
+                    with pytest.raises(RuntimeRefusedError) as denied:
+                        await asyncio.wait_for(future, 1)
+                    if changed == "wrong_model":
+                        assert denied.value.code == "CONFIGURED_MODEL_REQUIRED"
+                    elif changed == "missing_charter":
+                        assert denied.value.code == "CHARTER_OWNER_UNAVAILABLE"
+                    assert channel.sent.empty()
+                    assert runtime.budget.view(P).hour == 0
+                    await runtime.close()
+    
+>       asyncio.run(run())
+
+tests/unit/brain/test_runtime.py:304: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_runtime.py:234: in run
+    with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/agent/brain/journal.py:157: in open
+    return cls(directory, clock, state_digest=state_digest)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.agent.brain.journal.BrainJournal object at 0x7882ef69c190>
+directory = PosixPath('/scratch/basetemp/test_missing_owner_context_nev1')
+clock = <trader_domain.clock.ManualClock object at 0x7882ef69c050>
+state_digest = <function provider_state_digest at 0x7882f305c040>
+
+    def __init__(self, directory: Path, clock: Clock, *, state_digest: StateDigest) -> None:
+        if not callable(state_digest):
+            raise TypeError("a derived-state digest strategy is required")
+        self._clock = clock
+        self._state_digest = state_digest
+        self._dir_fd: int | None = None
+        self._file_fd: int | None = None
+        self._name: str | None = None
+        self._day: int | None = None
+        self._entries: list[JournalEntry] = []
+        self._counts: Counter[RecordKind] = Counter()
+        self._day_count = 0
+        self._size = 0
+        self._identity: tuple[int, int] | None = None
+        self._broken = False
+        self._closed = False
+        try:
+            self._dir_fd = os.open(directory, _DIR_FLAGS)
+            self._claim_directory()
+            self._restore()
+        except Exception:  # noqa: BLE001 - state strategy/IO errors become data-free refusals.
+            self._broken = True
+            self.close()
+>           raise JournalBrokenError from None
+E           trader.agent.brain.journal.JournalBrokenError: JOURNAL_BROKEN
+
+src/trader/agent/brain/journal.py:152: JournalBrokenError
+________ test_missing_owner_context_never_debits_or_sends[wrong_model] _________
+
+tmp_path = PosixPath('/scratch/basetemp/test_missing_owner_context_nev2')
+owned_status_files = PosixPath('/scratch/basetemp/test_missing_owner_context_nev2/owned-status-context-DATA')
+changed = 'wrong_model'
+
+    @pytest.mark.parametrize(
+        "changed", ["unknown_auth", "no_activation", "wrong_model", "missing_charter"]
+    )
+    def test_missing_owner_context_never_debits_or_sends(
+        tmp_path: Path, owned_status_files: Path, changed: str
+    ) -> None:
+        async def run() -> None:
+            clock = ManualClock(old.AT_NS)
+            with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+                if changed in {"unknown_auth", "no_activation"}:
+                    enabled(journal, clock)
+                    if changed != "no_activation":
+                        activation(journal, clock)
+                runtime = owner(journal, clock)
+                async with AsyncExitStack() as setup_stack:
+                    channel = Channel(journal)
+                    connected = None
+                    if changed in {"wrong_model", "missing_charter"}:
+                        owner_data = await setup_stack.enter_async_context(
+                            status_data.owned_runtime(runtime, owned_status_files, tmp_path)
+                        )
+                        connected = await owner_data.connect(channel)
+                        session = connected.session
+                        job = connected.probe(clock)
+                    else:
+                        session = connect(runtime, channel)
+                        job = probe(clock)
+                    if changed == "unknown_auth":
+                        runtime.status(
+                            session,
+                            ProviderStatusReport(
+                                provider_id=P,
+                                account_id=ACCOUNT,
+                                installed=True,
+                                cli_version="2.1.292",
+                                tree_sha256=TREE,
+                                version_ok=True,
+                                signed_in=None,
+                                auth_method=None,
+                                reason=None,
+                                observed_utc_ns=clock.now_utc_ns(),
+                            ),
+                        )
+                    if changed == "wrong_model":
+                        fields = {
+                            name: getattr(job.request, name) for name in BrainCallRequest.model_fields
+                        }
+                        fields["model_id"] = "claude-opus-4-5"
+                        job = replace(job, request=BrainCallRequest.model_validate(fields, strict=True))
+                    if changed == "missing_charter":
+                        pack = packs.evidence_pack()
+                        native = packs.call_request(pack)
+                        fields = {name: getattr(native, name) for name in BrainCallRequest.model_fields}
+                        fields["deadline_utc_ns"] = clock.now_utc_ns() + 10 * NS_PER_S
+                        assert connected is not None
+                        fields["account_id"] = connected.account
+                        job = BrainJob(
+                            P,
+                            BrainCallRequest.model_validate(fields, strict=True),
+                            None,
+                            None,
+                            0,
+                            0,
+                            pack,
+                            None,
+                        )
+                    await runtime.start()
+                    future = runtime.submit(job)
+                    with pytest.raises(RuntimeRefusedError) as denied:
+                        await asyncio.wait_for(future, 1)
+                    if changed == "wrong_model":
+                        assert denied.value.code == "CONFIGURED_MODEL_REQUIRED"
+                    elif changed == "missing_charter":
+                        assert denied.value.code == "CHARTER_OWNER_UNAVAILABLE"
+                    assert channel.sent.empty()
+                    assert runtime.budget.view(P).hour == 0
+                    await runtime.close()
+    
+>       asyncio.run(run())
+
+tests/unit/brain/test_runtime.py:304: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_runtime.py:234: in run
+    with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/agent/brain/journal.py:157: in open
+    return cls(directory, clock, state_digest=state_digest)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.agent.brain.journal.BrainJournal object at 0x7882ef6df950>
+directory = PosixPath('/scratch/basetemp/test_missing_owner_context_nev2')
+clock = <trader_domain.clock.ManualClock object at 0x7882ef6df820>
+state_digest = <function provider_state_digest at 0x7882f305c040>
+
+    def __init__(self, directory: Path, clock: Clock, *, state_digest: StateDigest) -> None:
+        if not callable(state_digest):
+            raise TypeError("a derived-state digest strategy is required")
+        self._clock = clock
+        self._state_digest = state_digest
+        self._dir_fd: int | None = None
+        self._file_fd: int | None = None
+        self._name: str | None = None
+        self._day: int | None = None
+        self._entries: list[JournalEntry] = []
+        self._counts: Counter[RecordKind] = Counter()
+        self._day_count = 0
+        self._size = 0
+        self._identity: tuple[int, int] | None = None
+        self._broken = False
+        self._closed = False
+        try:
+            self._dir_fd = os.open(directory, _DIR_FLAGS)
+            self._claim_directory()
+            self._restore()
+        except Exception:  # noqa: BLE001 - state strategy/IO errors become data-free refusals.
+            self._broken = True
+            self.close()
+>           raise JournalBrokenError from None
+E           trader.agent.brain.journal.JournalBrokenError: JOURNAL_BROKEN
+
+src/trader/agent/brain/journal.py:152: JournalBrokenError
+______ test_missing_owner_context_never_debits_or_sends[missing_charter] _______
+
+tmp_path = PosixPath('/scratch/basetemp/test_missing_owner_context_nev3')
+owned_status_files = PosixPath('/scratch/basetemp/test_missing_owner_context_nev3/owned-status-context-DATA')
+changed = 'missing_charter'
+
+    @pytest.mark.parametrize(
+        "changed", ["unknown_auth", "no_activation", "wrong_model", "missing_charter"]
+    )
+    def test_missing_owner_context_never_debits_or_sends(
+        tmp_path: Path, owned_status_files: Path, changed: str
+    ) -> None:
+        async def run() -> None:
+            clock = ManualClock(old.AT_NS)
+            with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+                if changed in {"unknown_auth", "no_activation"}:
+                    enabled(journal, clock)
+                    if changed != "no_activation":
+                        activation(journal, clock)
+                runtime = owner(journal, clock)
+                async with AsyncExitStack() as setup_stack:
+                    channel = Channel(journal)
+                    connected = None
+                    if changed in {"wrong_model", "missing_charter"}:
+                        owner_data = await setup_stack.enter_async_context(
+                            status_data.owned_runtime(runtime, owned_status_files, tmp_path)
+                        )
+                        connected = await owner_data.connect(channel)
+                        session = connected.session
+                        job = connected.probe(clock)
+                    else:
+                        session = connect(runtime, channel)
+                        job = probe(clock)
+                    if changed == "unknown_auth":
+                        runtime.status(
+                            session,
+                            ProviderStatusReport(
+                                provider_id=P,
+                                account_id=ACCOUNT,
+                                installed=True,
+                                cli_version="2.1.292",
+                                tree_sha256=TREE,
+                                version_ok=True,
+                                signed_in=None,
+                                auth_method=None,
+                                reason=None,
+                                observed_utc_ns=clock.now_utc_ns(),
+                            ),
+                        )
+                    if changed == "wrong_model":
+                        fields = {
+                            name: getattr(job.request, name) for name in BrainCallRequest.model_fields
+                        }
+                        fields["model_id"] = "claude-opus-4-5"
+                        job = replace(job, request=BrainCallRequest.model_validate(fields, strict=True))
+                    if changed == "missing_charter":
+                        pack = packs.evidence_pack()
+                        native = packs.call_request(pack)
+                        fields = {name: getattr(native, name) for name in BrainCallRequest.model_fields}
+                        fields["deadline_utc_ns"] = clock.now_utc_ns() + 10 * NS_PER_S
+                        assert connected is not None
+                        fields["account_id"] = connected.account
+                        job = BrainJob(
+                            P,
+                            BrainCallRequest.model_validate(fields, strict=True),
+                            None,
+                            None,
+                            0,
+                            0,
+                            pack,
+                            None,
+                        )
+                    await runtime.start()
+                    future = runtime.submit(job)
+                    with pytest.raises(RuntimeRefusedError) as denied:
+                        await asyncio.wait_for(future, 1)
+                    if changed == "wrong_model":
+                        assert denied.value.code == "CONFIGURED_MODEL_REQUIRED"
+                    elif changed == "missing_charter":
+                        assert denied.value.code == "CHARTER_OWNER_UNAVAILABLE"
+                    assert channel.sent.empty()
+                    assert runtime.budget.view(P).hour == 0
+                    await runtime.close()
+    
+>       asyncio.run(run())
+
+tests/unit/brain/test_runtime.py:304: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_runtime.py:234: in run
+    with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/agent/brain/journal.py:157: in open
+    return cls(directory, clock, state_digest=state_digest)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.agent.brain.journal.BrainJournal object at 0x7882ef67c510>
+directory = PosixPath('/scratch/basetemp/test_missing_owner_context_nev3')
+clock = <trader_domain.clock.ManualClock object at 0x7882ef67c3e0>
+state_digest = <function provider_state_digest at 0x7882f305c040>
+
+    def __init__(self, directory: Path, clock: Clock, *, state_digest: StateDigest) -> None:
+        if not callable(state_digest):
+            raise TypeError("a derived-state digest strategy is required")
+        self._clock = clock
+        self._state_digest = state_digest
+        self._dir_fd: int | None = None
+        self._file_fd: int | None = None
+        self._name: str | None = None
+        self._day: int | None = None
+        self._entries: list[JournalEntry] = []
+        self._counts: Counter[RecordKind] = Counter()
+        self._day_count = 0
+        self._size = 0
+        self._identity: tuple[int, int] | None = None
+        self._broken = False
+        self._closed = False
+        try:
+            self._dir_fd = os.open(directory, _DIR_FLAGS)
+            self._claim_directory()
+            self._restore()
+        except Exception:  # noqa: BLE001 - state strategy/IO errors become data-free refusals.
+            self._broken = True
+            self.close()
+>           raise JournalBrokenError from None
+E           trader.agent.brain.journal.JournalBrokenError: JOURNAL_BROKEN
+
+src/trader/agent/brain/journal.py:152: JournalBrokenError
+_ test_cancel_before_dispatch_is_removed_without_debit_and_uncertain_delivery_keeps_slot _
+
+tmp_path = PosixPath('/scratch/basetemp/test_cancel_before_dispatch_is0')
+owned_status_files = PosixPath('/scratch/basetemp/test_cancel_before_dispatch_is0/owned-status-context-DATA')
+
+    def test_cancel_before_dispatch_is_removed_without_debit_and_uncertain_delivery_keeps_slot(
+        tmp_path: Path,
+        owned_status_files: Path,
+    ) -> None:
+        async def run() -> None:
+            clock = ManualClock(old.AT_NS)
+            with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+                runtime = owner(journal, clock)
+                async with status_data.owned_runtime(
+                    runtime, owned_status_files, tmp_path
+                ) as owner_data:
+                    channel = Channel(journal)
+                    connected = await owner_data.connect(channel)
+                    probe = connected.probe
+                    channel.fail = True  # Inject uncertainty only after genuine LOGIN/STATUS setup.
+                    canceled = probe(clock)
+                    first = runtime.submit(canceled)
+                    await runtime.cancel(canceled.request.request_id)
+                    with pytest.raises(RuntimeRefusedError, match="CANCEL_REQUESTED"):
+                        await first
+                    await runtime.start()
+                    job = probe(clock, 1)
+                    future = runtime.submit(job)
+                    with pytest.raises(RuntimeRefusedError, match="DELIVERY_UNCERTAIN"):
+                        await asyncio.wait_for(future, 1)
+                    assert runtime.budget.view(P).hour == runtime.budget.view(P).in_flight == 1
+                    rows = [e.record for e in journal.replay() if type(e.record) is AiDispatchRecord]
+                    assert len(rows) == 1
+                    assert rows[0].request_id == job.request.request_id
+                    await runtime.close()
+                    assert runtime.budget.view(P).in_flight == 1
+    
+>       asyncio.run(run())
+
+tests/unit/brain/test_runtime.py:339: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_runtime.py:313: in run
+    with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/agent/brain/journal.py:157: in open
+    return cls(directory, clock, state_digest=state_digest)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.agent.brain.journal.BrainJournal object at 0x7882ef6b0a70>
+directory = PosixPath('/scratch/basetemp/test_cancel_before_dispatch_is0')
+clock = <trader_domain.clock.ManualClock object at 0x7882ef6b0950>
+state_digest = <function provider_state_digest at 0x7882f305c040>
+
+    def __init__(self, directory: Path, clock: Clock, *, state_digest: StateDigest) -> None:
+        if not callable(state_digest):
+            raise TypeError("a derived-state digest strategy is required")
+        self._clock = clock
+        self._state_digest = state_digest
+        self._dir_fd: int | None = None
+        self._file_fd: int | None = None
+        self._name: str | None = None
+        self._day: int | None = None
+        self._entries: list[JournalEntry] = []
+        self._counts: Counter[RecordKind] = Counter()
+        self._day_count = 0
+        self._size = 0
+        self._identity: tuple[int, int] | None = None
+        self._broken = False
+        self._closed = False
+        try:
+            self._dir_fd = os.open(directory, _DIR_FLAGS)
+            self._claim_directory()
+            self._restore()
+        except Exception:  # noqa: BLE001 - state strategy/IO errors become data-free refusals.
+            self._broken = True
+            self.close()
+>           raise JournalBrokenError from None
+E           trader.agent.brain.journal.JournalBrokenError: JOURNAL_BROKEN
+
+src/trader/agent/brain/journal.py:152: JournalBrokenError
+____ test_result_binding_and_forged_nested_native_are_not_consumed[account] ____
+
+tmp_path = PosixPath('/scratch/basetemp/test_result_binding_and_forged0')
+owned_status_files = PosixPath('/scratch/basetemp/test_result_binding_and_forged0/owned-status-context-DATA')
+tamper = 'account'
+
+    @pytest.mark.parametrize(
+        "tamper", ["account", "model_reported", "cli_version", "future_time", "nested_usage"]
+    )
+    def test_result_binding_and_forged_nested_native_are_not_consumed(
+        tmp_path: Path, owned_status_files: Path, tamper: str
+    ) -> None:
+        async def run() -> None:
+            clock = ManualClock(old.AT_NS)
+            with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+                runtime = owner(journal, clock)
+                async with status_data.owned_runtime(
+                    runtime, owned_status_files, tmp_path
+                ) as owner_data:
+                    channel = Channel(journal)
+                    connected = await owner_data.connect(channel)
+                    session = connected.session
+                    probe = connected.probe
+                    answer = connected.answer
+                    await runtime.start()
+                    job = probe(clock)
+                    future = runtime.submit(job)
+                    await asyncio.wait_for(channel.sent.get(), 1)
+                    changes: dict[str, object] = {}
+                    if tamper == "account":
+                        changes["account_id"] = "acc_01JABCDEFGHJKMNPQRSTVWXYZ1"
+                    elif tamper == "model_reported":
+                        changes["model_reported"] = "claude-opus-4-5"
+                    elif tamper == "cli_version":
+                        changes["cli_version"] = "9.9.9"
+                    elif tamper == "future_time":
+                        changes["received_utc_ns"] = clock.now_utc_ns() + 1
+                    result = answer(clock, job, **changes)
+                    if tamper == "nested_usage":
+                        object.__setattr__(result.usage, "input_tokens", True)
+                        with pytest.raises(ValidationError):
+                            runtime.receive(session, result)
+                    else:
+                        assert runtime.receive(session, result) is None
+                    assert not future.done()
+                    assert runtime.budget.view(P).in_flight == 1
+                    assert not any(type(e.record) is AiCallRecord for e in journal.replay())
+                    await runtime.close()
+                    with pytest.raises(RuntimeRefusedError):
+                        await future
+    
+>       asyncio.run(run())
+
+tests/unit/brain/test_runtime.py:387: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_runtime.py:350: in run
+    with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/agent/brain/journal.py:157: in open
+    return cls(directory, clock, state_digest=state_digest)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.agent.brain.journal.BrainJournal object at 0x7882eff63130>
+directory = PosixPath('/scratch/basetemp/test_result_binding_and_forged0')
+clock = <trader_domain.clock.ManualClock object at 0x7882eff62f10>
+state_digest = <function provider_state_digest at 0x7882f305c040>
+
+    def __init__(self, directory: Path, clock: Clock, *, state_digest: StateDigest) -> None:
+        if not callable(state_digest):
+            raise TypeError("a derived-state digest strategy is required")
+        self._clock = clock
+        self._state_digest = state_digest
+        self._dir_fd: int | None = None
+        self._file_fd: int | None = None
+        self._name: str | None = None
+        self._day: int | None = None
+        self._entries: list[JournalEntry] = []
+        self._counts: Counter[RecordKind] = Counter()
+        self._day_count = 0
+        self._size = 0
+        self._identity: tuple[int, int] | None = None
+        self._broken = False
+        self._closed = False
+        try:
+            self._dir_fd = os.open(directory, _DIR_FLAGS)
+            self._claim_directory()
+            self._restore()
+        except Exception:  # noqa: BLE001 - state strategy/IO errors become data-free refusals.
+            self._broken = True
+            self.close()
+>           raise JournalBrokenError from None
+E           trader.agent.brain.journal.JournalBrokenError: JOURNAL_BROKEN
+
+src/trader/agent/brain/journal.py:152: JournalBrokenError
+_ test_result_binding_and_forged_nested_native_are_not_consumed[model_reported] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_result_binding_and_forged1')
+owned_status_files = PosixPath('/scratch/basetemp/test_result_binding_and_forged1/owned-status-context-DATA')
+tamper = 'model_reported'
+
+    @pytest.mark.parametrize(
+        "tamper", ["account", "model_reported", "cli_version", "future_time", "nested_usage"]
+    )
+    def test_result_binding_and_forged_nested_native_are_not_consumed(
+        tmp_path: Path, owned_status_files: Path, tamper: str
+    ) -> None:
+        async def run() -> None:
+            clock = ManualClock(old.AT_NS)
+            with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+                runtime = owner(journal, clock)
+                async with status_data.owned_runtime(
+                    runtime, owned_status_files, tmp_path
+                ) as owner_data:
+                    channel = Channel(journal)
+                    connected = await owner_data.connect(channel)
+                    session = connected.session
+                    probe = connected.probe
+                    answer = connected.answer
+                    await runtime.start()
+                    job = probe(clock)
+                    future = runtime.submit(job)
+                    await asyncio.wait_for(channel.sent.get(), 1)
+                    changes: dict[str, object] = {}
+                    if tamper == "account":
+                        changes["account_id"] = "acc_01JABCDEFGHJKMNPQRSTVWXYZ1"
+                    elif tamper == "model_reported":
+                        changes["model_reported"] = "claude-opus-4-5"
+                    elif tamper == "cli_version":
+                        changes["cli_version"] = "9.9.9"
+                    elif tamper == "future_time":
+                        changes["received_utc_ns"] = clock.now_utc_ns() + 1
+                    result = answer(clock, job, **changes)
+                    if tamper == "nested_usage":
+                        object.__setattr__(result.usage, "input_tokens", True)
+                        with pytest.raises(ValidationError):
+                            runtime.receive(session, result)
+                    else:
+                        assert runtime.receive(session, result) is None
+                    assert not future.done()
+                    assert runtime.budget.view(P).in_flight == 1
+                    assert not any(type(e.record) is AiCallRecord for e in journal.replay())
+                    await runtime.close()
+                    with pytest.raises(RuntimeRefusedError):
+                        await future
+    
+>       asyncio.run(run())
+
+tests/unit/brain/test_runtime.py:387: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_runtime.py:350: in run
+    with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/agent/brain/journal.py:157: in open
+    return cls(directory, clock, state_digest=state_digest)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.agent.brain.journal.BrainJournal object at 0x7882eff62470>
+directory = PosixPath('/scratch/basetemp/test_result_binding_and_forged1')
+clock = <trader_domain.clock.ManualClock object at 0x7882eff62250>
+state_digest = <function provider_state_digest at 0x7882f305c040>
+
+    def __init__(self, directory: Path, clock: Clock, *, state_digest: StateDigest) -> None:
+        if not callable(state_digest):
+            raise TypeError("a derived-state digest strategy is required")
+        self._clock = clock
+        self._state_digest = state_digest
+        self._dir_fd: int | None = None
+        self._file_fd: int | None = None
+        self._name: str | None = None
+        self._day: int | None = None
+        self._entries: list[JournalEntry] = []
+        self._counts: Counter[RecordKind] = Counter()
+        self._day_count = 0
+        self._size = 0
+        self._identity: tuple[int, int] | None = None
+        self._broken = False
+        self._closed = False
+        try:
+            self._dir_fd = os.open(directory, _DIR_FLAGS)
+            self._claim_directory()
+            self._restore()
+        except Exception:  # noqa: BLE001 - state strategy/IO errors become data-free refusals.
+            self._broken = True
+            self.close()
+>           raise JournalBrokenError from None
+E           trader.agent.brain.journal.JournalBrokenError: JOURNAL_BROKEN
+
+src/trader/agent/brain/journal.py:152: JournalBrokenError
+__ test_result_binding_and_forged_nested_native_are_not_consumed[cli_version] __
+
+tmp_path = PosixPath('/scratch/basetemp/test_result_binding_and_forged2')
+owned_status_files = PosixPath('/scratch/basetemp/test_result_binding_and_forged2/owned-status-context-DATA')
+tamper = 'cli_version'
+
+    @pytest.mark.parametrize(
+        "tamper", ["account", "model_reported", "cli_version", "future_time", "nested_usage"]
+    )
+    def test_result_binding_and_forged_nested_native_are_not_consumed(
+        tmp_path: Path, owned_status_files: Path, tamper: str
+    ) -> None:
+        async def run() -> None:
+            clock = ManualClock(old.AT_NS)
+            with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+                runtime = owner(journal, clock)
+                async with status_data.owned_runtime(
+                    runtime, owned_status_files, tmp_path
+                ) as owner_data:
+                    channel = Channel(journal)
+                    connected = await owner_data.connect(channel)
+                    session = connected.session
+                    probe = connected.probe
+                    answer = connected.answer
+                    await runtime.start()
+                    job = probe(clock)
+                    future = runtime.submit(job)
+                    await asyncio.wait_for(channel.sent.get(), 1)
+                    changes: dict[str, object] = {}
+                    if tamper == "account":
+                        changes["account_id"] = "acc_01JABCDEFGHJKMNPQRSTVWXYZ1"
+                    elif tamper == "model_reported":
+                        changes["model_reported"] = "claude-opus-4-5"
+                    elif tamper == "cli_version":
+                        changes["cli_version"] = "9.9.9"
+                    elif tamper == "future_time":
+                        changes["received_utc_ns"] = clock.now_utc_ns() + 1
+                    result = answer(clock, job, **changes)
+                    if tamper == "nested_usage":
+                        object.__setattr__(result.usage, "input_tokens", True)
+                        with pytest.raises(ValidationError):
+                            runtime.receive(session, result)
+                    else:
+                        assert runtime.receive(session, result) is None
+                    assert not future.done()
+                    assert runtime.budget.view(P).in_flight == 1
+                    assert not any(type(e.record) is AiCallRecord for e in journal.replay())
+                    await runtime.close()
+                    with pytest.raises(RuntimeRefusedError):
+                        await future
+    
+>       asyncio.run(run())
+
+tests/unit/brain/test_runtime.py:387: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_runtime.py:350: in run
+    with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/agent/brain/journal.py:157: in open
+    return cls(directory, clock, state_digest=state_digest)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.agent.brain.journal.BrainJournal object at 0x7882effc7d50>
+directory = PosixPath('/scratch/basetemp/test_result_binding_and_forged2')
+clock = <trader_domain.clock.ManualClock object at 0x7882effc7c50>
+state_digest = <function provider_state_digest at 0x7882f305c040>
+
+    def __init__(self, directory: Path, clock: Clock, *, state_digest: StateDigest) -> None:
+        if not callable(state_digest):
+            raise TypeError("a derived-state digest strategy is required")
+        self._clock = clock
+        self._state_digest = state_digest
+        self._dir_fd: int | None = None
+        self._file_fd: int | None = None
+        self._name: str | None = None
+        self._day: int | None = None
+        self._entries: list[JournalEntry] = []
+        self._counts: Counter[RecordKind] = Counter()
+        self._day_count = 0
+        self._size = 0
+        self._identity: tuple[int, int] | None = None
+        self._broken = False
+        self._closed = False
+        try:
+            self._dir_fd = os.open(directory, _DIR_FLAGS)
+            self._claim_directory()
+            self._restore()
+        except Exception:  # noqa: BLE001 - state strategy/IO errors become data-free refusals.
+            self._broken = True
+            self.close()
+>           raise JournalBrokenError from None
+E           trader.agent.brain.journal.JournalBrokenError: JOURNAL_BROKEN
+
+src/trader/agent/brain/journal.py:152: JournalBrokenError
+__ test_result_binding_and_forged_nested_native_are_not_consumed[future_time] __
+
+tmp_path = PosixPath('/scratch/basetemp/test_result_binding_and_forged3')
+owned_status_files = PosixPath('/scratch/basetemp/test_result_binding_and_forged3/owned-status-context-DATA')
+tamper = 'future_time'
+
+    @pytest.mark.parametrize(
+        "tamper", ["account", "model_reported", "cli_version", "future_time", "nested_usage"]
+    )
+    def test_result_binding_and_forged_nested_native_are_not_consumed(
+        tmp_path: Path, owned_status_files: Path, tamper: str
+    ) -> None:
+        async def run() -> None:
+            clock = ManualClock(old.AT_NS)
+            with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+                runtime = owner(journal, clock)
+                async with status_data.owned_runtime(
+                    runtime, owned_status_files, tmp_path
+                ) as owner_data:
+                    channel = Channel(journal)
+                    connected = await owner_data.connect(channel)
+                    session = connected.session
+                    probe = connected.probe
+                    answer = connected.answer
+                    await runtime.start()
+                    job = probe(clock)
+                    future = runtime.submit(job)
+                    await asyncio.wait_for(channel.sent.get(), 1)
+                    changes: dict[str, object] = {}
+                    if tamper == "account":
+                        changes["account_id"] = "acc_01JABCDEFGHJKMNPQRSTVWXYZ1"
+                    elif tamper == "model_reported":
+                        changes["model_reported"] = "claude-opus-4-5"
+                    elif tamper == "cli_version":
+                        changes["cli_version"] = "9.9.9"
+                    elif tamper == "future_time":
+                        changes["received_utc_ns"] = clock.now_utc_ns() + 1
+                    result = answer(clock, job, **changes)
+                    if tamper == "nested_usage":
+                        object.__setattr__(result.usage, "input_tokens", True)
+                        with pytest.raises(ValidationError):
+                            runtime.receive(session, result)
+                    else:
+                        assert runtime.receive(session, result) is None
+                    assert not future.done()
+                    assert runtime.budget.view(P).in_flight == 1
+                    assert not any(type(e.record) is AiCallRecord for e in journal.replay())
+                    await runtime.close()
+                    with pytest.raises(RuntimeRefusedError):
+                        await future
+    
+>       asyncio.run(run())
+
+tests/unit/brain/test_runtime.py:387: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_runtime.py:350: in run
+    with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/agent/brain/journal.py:157: in open
+    return cls(directory, clock, state_digest=state_digest)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.agent.brain.journal.BrainJournal object at 0x7882ef6b8650>
+directory = PosixPath('/scratch/basetemp/test_result_binding_and_forged3')
+clock = <trader_domain.clock.ManualClock object at 0x7882ef6b8450>
+state_digest = <function provider_state_digest at 0x7882f305c040>
+
+    def __init__(self, directory: Path, clock: Clock, *, state_digest: StateDigest) -> None:
+        if not callable(state_digest):
+            raise TypeError("a derived-state digest strategy is required")
+        self._clock = clock
+        self._state_digest = state_digest
+        self._dir_fd: int | None = None
+        self._file_fd: int | None = None
+        self._name: str | None = None
+        self._day: int | None = None
+        self._entries: list[JournalEntry] = []
+        self._counts: Counter[RecordKind] = Counter()
+        self._day_count = 0
+        self._size = 0
+        self._identity: tuple[int, int] | None = None
+        self._broken = False
+        self._closed = False
+        try:
+            self._dir_fd = os.open(directory, _DIR_FLAGS)
+            self._claim_directory()
+            self._restore()
+        except Exception:  # noqa: BLE001 - state strategy/IO errors become data-free refusals.
+            self._broken = True
+            self.close()
+>           raise JournalBrokenError from None
+E           trader.agent.brain.journal.JournalBrokenError: JOURNAL_BROKEN
+
+src/trader/agent/brain/journal.py:152: JournalBrokenError
+_ test_result_binding_and_forged_nested_native_are_not_consumed[nested_usage] __
+
+tmp_path = PosixPath('/scratch/basetemp/test_result_binding_and_forged4')
+owned_status_files = PosixPath('/scratch/basetemp/test_result_binding_and_forged4/owned-status-context-DATA')
+tamper = 'nested_usage'
+
+    @pytest.mark.parametrize(
+        "tamper", ["account", "model_reported", "cli_version", "future_time", "nested_usage"]
+    )
+    def test_result_binding_and_forged_nested_native_are_not_consumed(
+        tmp_path: Path, owned_status_files: Path, tamper: str
+    ) -> None:
+        async def run() -> None:
+            clock = ManualClock(old.AT_NS)
+            with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+                runtime = owner(journal, clock)
+                async with status_data.owned_runtime(
+                    runtime, owned_status_files, tmp_path
+                ) as owner_data:
+                    channel = Channel(journal)
+                    connected = await owner_data.connect(channel)
+                    session = connected.session
+                    probe = connected.probe
+                    answer = connected.answer
+                    await runtime.start()
+                    job = probe(clock)
+                    future = runtime.submit(job)
+                    await asyncio.wait_for(channel.sent.get(), 1)
+                    changes: dict[str, object] = {}
+                    if tamper == "account":
+                        changes["account_id"] = "acc_01JABCDEFGHJKMNPQRSTVWXYZ1"
+                    elif tamper == "model_reported":
+                        changes["model_reported"] = "claude-opus-4-5"
+                    elif tamper == "cli_version":
+                        changes["cli_version"] = "9.9.9"
+                    elif tamper == "future_time":
+                        changes["received_utc_ns"] = clock.now_utc_ns() + 1
+                    result = answer(clock, job, **changes)
+                    if tamper == "nested_usage":
+                        object.__setattr__(result.usage, "input_tokens", True)
+                        with pytest.raises(ValidationError):
+                            runtime.receive(session, result)
+                    else:
+                        assert runtime.receive(session, result) is None
+                    assert not future.done()
+                    assert runtime.budget.view(P).in_flight == 1
+                    assert not any(type(e.record) is AiCallRecord for e in journal.replay())
+                    await runtime.close()
+                    with pytest.raises(RuntimeRefusedError):
+                        await future
+    
+>       asyncio.run(run())
+
+tests/unit/brain/test_runtime.py:387: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_runtime.py:350: in run
+    with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/agent/brain/journal.py:157: in open
+    return cls(directory, clock, state_digest=state_digest)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.agent.brain.journal.BrainJournal object at 0x7882ef6646e0>
+directory = PosixPath('/scratch/basetemp/test_result_binding_and_forged4')
+clock = <trader_domain.clock.ManualClock object at 0x7882ef6647d0>
+state_digest = <function provider_state_digest at 0x7882f305c040>
+
+    def __init__(self, directory: Path, clock: Clock, *, state_digest: StateDigest) -> None:
+        if not callable(state_digest):
+            raise TypeError("a derived-state digest strategy is required")
+        self._clock = clock
+        self._state_digest = state_digest
+        self._dir_fd: int | None = None
+        self._file_fd: int | None = None
+        self._name: str | None = None
+        self._day: int | None = None
+        self._entries: list[JournalEntry] = []
+        self._counts: Counter[RecordKind] = Counter()
+        self._day_count = 0
+        self._size = 0
+        self._identity: tuple[int, int] | None = None
+        self._broken = False
+        self._closed = False
+        try:
+            self._dir_fd = os.open(directory, _DIR_FLAGS)
+            self._claim_directory()
+            self._restore()
+        except Exception:  # noqa: BLE001 - state strategy/IO errors become data-free refusals.
+            self._broken = True
+            self.close()
+>           raise JournalBrokenError from None
+E           trader.agent.brain.journal.JournalBrokenError: JOURNAL_BROKEN
+
+src/trader/agent/brain/journal.py:152: JournalBrokenError
+_ test_probe_then_decision_reuses_outputcheck_parser_and_journals_semantic_result _
+
+tmp_path = PosixPath('/scratch/basetemp/test_probe_then_decision_reuse0')
+owned_status_files = PosixPath('/scratch/basetemp/test_probe_then_decision_reuse0/owned-status-context-DATA')
+
+    def test_probe_then_decision_reuses_outputcheck_parser_and_journals_semantic_result(
+        tmp_path: Path,
+        owned_status_files: Path,
+    ) -> None:
+        async def run() -> None:
+            clock = ManualClock(old.AT_NS)
+            with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+                runtime = owner(journal, clock, charter=True)
+                async with status_data.owned_runtime(
+                    runtime, owned_status_files, tmp_path
+                ) as owner_data:
+                    channel = Channel(journal)
+                    connected = await owner_data.connect(channel)
+                    session = connected.session
+                    probe = connected.probe
+                    answer = connected.answer
+                    await runtime.start()
+                    canary = probe(clock)
+                    accepted = runtime.submit(canary)
+                    await asyncio.wait_for(channel.sent.get(), 1)
+                    runtime.receive(session, answer(clock, canary))
+                    await accepted
+                    pack = packs.evidence_pack()
+                    native = packs.call_request(pack)
+                    fields = {name: getattr(native, name) for name in BrainCallRequest.model_fields}
+                    fields["deadline_utc_ns"] = clock.now_utc_ns() + 10 * NS_PER_S
+                    fields["account_id"] = connected.account
+                    job = BrainJob(
+                        P,
+                        BrainCallRequest.model_validate(fields, strict=True),
+                        None,
+                        None,
+                        0,
+                        0,
+                        pack,
+                        None,
+                    )
+                    future = runtime.submit(job)
+                    frame = await asyncio.wait_for(channel.sent.get(), 1)
+                    assert frame.verb is LinkVerb.CALL_REQUEST
+                    text = json.dumps(packs.forecast_answer(pack))
+                    runtime.receive(
+                        session,
+                        answer(
+                            clock,
+                            job,
+                            output_json=text,
+                            output_sha256=hashlib.sha256(text.encode()).hexdigest(),
+                        ),
+                    )
+                    receipt = await future
+                    assert type(receipt.parsed) is Parsed
+                    assert journal.replay()[-1].record_hash == receipt.journal_hash
+                    assert runtime.budget.view(P).hour == 2
+                    await runtime.close()
+    
+>       asyncio.run(run())
+
+tests/unit/brain/test_runtime.py:446: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_runtime.py:396: in run
+    with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/agent/brain/journal.py:157: in open
+    return cls(directory, clock, state_digest=state_digest)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.agent.brain.journal.BrainJournal object at 0x7882effae4e0>
+directory = PosixPath('/scratch/basetemp/test_probe_then_decision_reuse0')
+clock = <trader_domain.clock.ManualClock object at 0x7882effaed50>
+state_digest = <function provider_state_digest at 0x7882f305c040>
+
+    def __init__(self, directory: Path, clock: Clock, *, state_digest: StateDigest) -> None:
+        if not callable(state_digest):
+            raise TypeError("a derived-state digest strategy is required")
+        self._clock = clock
+        self._state_digest = state_digest
+        self._dir_fd: int | None = None
+        self._file_fd: int | None = None
+        self._name: str | None = None
+        self._day: int | None = None
+        self._entries: list[JournalEntry] = []
+        self._counts: Counter[RecordKind] = Counter()
+        self._day_count = 0
+        self._size = 0
+        self._identity: tuple[int, int] | None = None
+        self._broken = False
+        self._closed = False
+        try:
+            self._dir_fd = os.open(directory, _DIR_FLAGS)
+            self._claim_directory()
+            self._restore()
+        except Exception:  # noqa: BLE001 - state strategy/IO errors become data-free refusals.
+            self._broken = True
+            self.close()
+>           raise JournalBrokenError from None
+E           trader.agent.brain.journal.JournalBrokenError: JOURNAL_BROKEN
+
+src/trader/agent/brain/journal.py:152: JournalBrokenError
+_ test_three_native_cli_faults_enter_measured_cooldown_without_account_switch __
+
+tmp_path = PosixPath('/scratch/basetemp/test_three_native_cli_faults_e0')
+owned_status_files = PosixPath('/scratch/basetemp/test_three_native_cli_faults_e0/owned-status-context-DATA')
+
+    def test_three_native_cli_faults_enter_measured_cooldown_without_account_switch(
+        tmp_path: Path,
+        owned_status_files: Path,
+    ) -> None:
+        async def run() -> None:
+            clock = ManualClock(old.AT_NS)
+            with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+                runtime = owner(journal, clock)
+                async with status_data.owned_runtime(
+                    runtime, owned_status_files, tmp_path
+                ) as owner_data:
+                    channel = Channel(journal)
+                    connected = await owner_data.connect(channel)
+                    session = connected.session
+                    probe = connected.probe
+                    answer = connected.answer
+                    await runtime.start()
+                    for index in range(3):
+                        job = probe(clock, index)
+                        future = runtime.submit(job)
+                        await asyncio.wait_for(channel.sent.get(), 1)
+                        runtime.receive(
+                            session,
+                            answer(
+                                clock,
+                                job,
+                                outcome=CallOutcome.ABSTAIN,
+                                reason=BrainReason.CLI_ERROR,
+                                output_json=None,
+                                output_sha256=None,
+                            ),
+                        )
+                        await future
+                    state = runtime.book.state_record(P, connected.account)
+                    assert state is not None
+                    assert state.state is ProviderBookState.ERROR
+                    assert state.consecutive_faults == 3
+                    assert state.until_utc_ns == clock.now_utc_ns() + 900 * NS_PER_S
+                    assert (
+                        len(
+                            [
+                                e
+                                for e in journal.replay()
+                                if type(e.record) is BrainAdminRecord
+                                and e.record.verb is AdminVerb.ACCOUNT_ACTIVATE
+                            ]
+                        )
+                        == 1
+                    )
+                    await runtime.close()
+    
+>       asyncio.run(run())
+
+tests/unit/brain/test_runtime.py:500: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_runtime.py:455: in run
+    with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/agent/brain/journal.py:157: in open
+    return cls(directory, clock, state_digest=state_digest)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.agent.brain.journal.BrainJournal object at 0x7882eff45710>
+directory = PosixPath('/scratch/basetemp/test_three_native_cli_faults_e0')
+clock = <trader_domain.clock.ManualClock object at 0x7882eff44c90>
+state_digest = <function provider_state_digest at 0x7882f305c040>
+
+    def __init__(self, directory: Path, clock: Clock, *, state_digest: StateDigest) -> None:
+        if not callable(state_digest):
+            raise TypeError("a derived-state digest strategy is required")
+        self._clock = clock
+        self._state_digest = state_digest
+        self._dir_fd: int | None = None
+        self._file_fd: int | None = None
+        self._name: str | None = None
+        self._day: int | None = None
+        self._entries: list[JournalEntry] = []
+        self._counts: Counter[RecordKind] = Counter()
+        self._day_count = 0
+        self._size = 0
+        self._identity: tuple[int, int] | None = None
+        self._broken = False
+        self._closed = False
+        try:
+            self._dir_fd = os.open(directory, _DIR_FLAGS)
+            self._claim_directory()
+            self._restore()
+        except Exception:  # noqa: BLE001 - state strategy/IO errors become data-free refusals.
+            self._broken = True
+            self.close()
+>           raise JournalBrokenError from None
+E           trader.agent.brain.journal.JournalBrokenError: JOURNAL_BROKEN
+
+src/trader/agent/brain/journal.py:152: JournalBrokenError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_runtime.py::test_real_dispatch_completion_and_duplicate_result_consume_once
+FAILED tests/unit/brain/test_runtime.py::test_missing_owner_context_never_debits_or_sends[unknown_auth]
+FAILED tests/unit/brain/test_runtime.py::test_missing_owner_context_never_debits_or_sends[no_activation]
+FAILED tests/unit/brain/test_runtime.py::test_missing_owner_context_never_debits_or_sends[wrong_model]
+FAILED tests/unit/brain/test_runtime.py::test_missing_owner_context_never_debits_or_sends[missing_charter]
+FAILED tests/unit/brain/test_runtime.py::test_cancel_before_dispatch_is_removed_without_debit_and_uncertain_delivery_keeps_slot
+FAILED tests/unit/brain/test_runtime.py::test_result_binding_and_forged_nested_native_are_not_consumed[account]
+FAILED tests/unit/brain/test_runtime.py::test_result_binding_and_forged_nested_native_are_not_consumed[model_reported]
+FAILED tests/unit/brain/test_runtime.py::test_result_binding_and_forged_nested_native_are_not_consumed[cli_version]
+FAILED tests/unit/brain/test_runtime.py::test_result_binding_and_forged_nested_native_are_not_consumed[future_time]
+FAILED tests/unit/brain/test_runtime.py::test_result_binding_and_forged_nested_native_are_not_consumed[nested_usage]
+FAILED tests/unit/brain/test_runtime.py::test_probe_then_decision_reuses_outputcheck_parser_and_journals_semantic_result
+FAILED tests/unit/brain/test_runtime.py::test_three_native_cli_faults_enter_measured_cooldown_without_account_switch
+13 failed, 13 passed in 8.94s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-31T07:53:10.259731+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 164624, "steps": {"snapshot": {"exit": 0, "seconds": 21.2, "tail": "{\"files\": 2029, \"directories\": 176, \"skipped\": 0}", "files": 2029, "directories": 176, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 10.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 13, "passed": 13}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_runtime.py::test_real_dispatch_completion_and_duplicate_result_consume_once", "kind": "failed", "fingerprint": "e1b440b87df1c307b18e2582712266c98893247f2113bfe5bba68bd25ef30c81", "lines": ["E           trader.agent.brain.journal.JournalBrokenError: JOURNAL_BROKEN"]}, {"id": "tests/unit/brain/test_runtime.py::test_missing_owner_context_never_debits_or_sends[unknown_auth]", "kind": "failed", "fingerprint": "e1b440b87df1c307b18e2582712266c98893247f2113bfe5bba68bd25ef30c81", "lines": ["E           trader.agent.brain.journal.JournalBrokenError: JOURNAL_BROKEN"]}, {"id": "tests/unit/brain/test_runtime.py::test_missing_owner_context_never_debits_or_sends[no_activation]", "kind": "failed", "fingerprint": "e1b440b87df1c307b18e2582712266c98893247f2113bfe5bba68bd25ef30c81", "lines": ["E           trader.agent.brain.journal.JournalBrokenError: JOURNAL_BROKEN"]}, {"id": "tests/unit/brain/test_runtime.py::test_missing_owner_context_never_debits_or_sends[wrong_model]", "kind": "failed", "fingerprint": "e1b440b87df1c307b18e2582712266c98893247f2113bfe5bba68bd25ef30c81", "lines": ["E           trader.agent.brain.journal.JournalBrokenError: JOURNAL_BROKEN"]}, {"id": "tests/unit/brain/test_runtime.py::test_missing_owner_context_never_debits_or_sends[missing_charter]", "kind": "failed", "fingerprint": "e1b440b87df1c307b18e2582712266c98893247f2113bfe5bba68bd25ef30c81", "lines": ["E           trader.agent.brain.journal.JournalBrokenError: JOURNAL_BROKEN"]}, {"id": "tests/unit/brain/test_runtime.py::test_cancel_before_dispatch_is_removed_without_debit_and_uncertain_delivery_keeps_slot", "kind": "failed", "fingerprint": "e1b440b87df1c307b18e2582712266c98893247f2113bfe5bba68bd25ef30c81", "lines": ["E           trader.agent.brain.journal.JournalBrokenError: JOURNAL_BROKEN"]}, {"id": "tests/unit/brain/test_runtime.py::test_result_binding_and_forged_nested_native_are_not_consumed[account]", "kind": "failed", "fingerprint": "e1b440b87df1c307b18e2582712266c98893247f2113bfe5bba68bd25ef30c81", "lines": ["E           trader.agent.brain.journal.JournalBrokenError: JOURNAL_BROKEN"]}, {"id": "tests/unit/brain/test_runtime.py::test_result_binding_and_forged_nested_native_are_not_consumed[model_reported]", "kind": "failed", "fingerprint": "e1b440b87df1c307b18e2582712266c98893247f2113bfe5bba68bd25ef30c81", "lines": ["E           trader.agent.brain.journal.JournalBrokenError: JOURNAL_BROKEN"]}, {"id": "tests/unit/brain/test_runtime.py::test_result_binding_and_forged_nested_native_are_not_consumed[cli_version]", "kind": "failed", "fingerprint": "e1b440b87df1c307b18e2582712266c98893247f2113bfe5bba68bd25ef30c81", "lines": ["E           trader.agent.brain.journal.JournalBrokenError: JOURNAL_BROKEN"]}, {"id": "tests/unit/brain/test_runtime.py::test_result_binding_and_forged_nested_native_are_not_consumed[future_time]", "kind": "failed", "fingerprint": "e1b440b87df1c307b18e2582712266c98893247f2113bfe5bba68bd25ef30c81", "lines": ["E           trader.agent.brain.journal.JournalBrokenError: JOURNAL_BROKEN"]}, {"id": "tests/unit/brain/test_runtime.py::test_result_binding_and_forged_nested_native_are_not_consumed[nested_usage]", "kind": "failed", "fingerprint": "e1b440b87df1c307b18e2582712266c98893247f2113bfe5bba68bd25ef30c81", "lines": ["E           trader.agent.brain.journal.JournalBrokenError: JOURNAL_BROKEN"]}, {"id": "tests/unit/brain/test_runtime.py::test_probe_then_decision_reuses_outputcheck_parser_and_journals_semantic_result", "kind": "failed", "fingerprint": "e1b440b87df1c307b18e2582712266c98893247f2113bfe5bba68bd25ef30c81", "lines": ["E           trader.agent.brain.journal.JournalBrokenError: JOURNAL_BROKEN"]}, {"id": "tests/unit/brain/test_runtime.py::test_three_native_cli_faults_enter_measured_cooldown_without_account_switch", "kind": "failed", "fingerprint": "e1b440b87df1c307b18e2582712266c98893247f2113bfe5bba68bd25ef30c81", "lines": ["E           trader.agent.brain.journal.JournalBrokenError: JOURNAL_BROKEN"]}], "skips": {}, "skip_ids": {}}}}}

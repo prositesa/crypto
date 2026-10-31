@@ -23,12 +23,16 @@ Subcommands (host side):
 The router target (user decision of 2026-10-29, readme-answers "Tests on the router itself, never
 emulated"): the laptop never runs an emulated arm64 container again. The target-hardware runs go
 to the throwaway TEST container ``trader-test`` on the router (aarch64, Debian 13, Python 3.14,
-the image of trader-vps without any product data; ``ROUTER_TEST_HOST``, or ``test_host`` and
-``test_port`` in the deploy manifest) over the Windows OpenSSH build; the laptop's native
-linux/amd64 Docker legs above stay as they are. The product container is never a target: before
-every run the laptop asks the target for its host name and its product data (``target_command``)
-and refuses one that is not ``ROUTER_TEST_HOSTNAME`` or holds any path of ``ROUTER_PROTECTED``;
-the router side checks the same again before it takes the lock (``this_target_problems``).
+without any product data; ``ROUTER_TEST_HOST``, or ``test_host`` and ``test_port`` in the deploy
+manifest) over the Windows OpenSSH build; the laptop's native linux/amd64 Docker legs above stay
+as they are. Its image is the TEST-ONLY trader-test 0.1.3 (scripts/router_test_image.py: trader-vps
+0.1.2 whose sshd also lets root in by key), and the runner logs in there as root (user decision
+of 2026-10-31: root for the test UID helper, so that every test, the UID-peer tests included,
+runs on the router). The product container is never a target: before every run the laptop asks
+the target for its host name, its login uid and its product data (``target_command``) and
+refuses one that is not ``ROUTER_TEST_HOSTNAME``, did not let root in or holds any path of
+``ROUTER_PROTECTED``; the router side checks the same again before it takes the lock
+(``this_target_problems``).
 
 * ``router-pytest --leg A|B [--label L] [-- args]``  one leg on the router with the same
   environment, report plugin and strict judging as the Docker leg. Only node ids under tests/
@@ -45,20 +49,35 @@ under ``/data/test-venv/<sha256>/`` (reused while its marker matches), one run a
 under /data/test-runs whose record names the run's process group; a record under a free flock is
 stale only when that group has no process left), under ``ionice -c 2 -n 7`` and ``nice -n 10``.
 Each leg (and the spot check) gets a fresh tree unpacked from the pack (its own Hypothesis
-database, scratch, HOME and TMPDIR). There is no jail: the test container holds no product data
-and its own memory limit bounds a run (the user-namespace jail of the first runs inside trader-vps
-made every root-owned path read as the overflow uid 65534, and about 370 vault tests failed with
-VaultPermissionError for that alone). ``result.json`` is copied back and the run directory removed
-on success, failure and Ctrl-C: ``router-clean`` stops the run's process group (TERM, then KILL)
-before it removes the directory, and every run removes the directories that earlier runs left once
-they are older than any run can be (``sweep_runs``). Every remote command is built from the
-validated label or run name and fixed paths only; the pytest arguments travel inside the pack,
-never on a command line.
+database) and its own short private directory ``/scratch/<part>`` (its basetemp and reports, HOME
+and TMPDIR; ``router_paths``): under the run directory, whose name holds the label, a socket in a
+test's tmp_path overran the 108 bytes of sun_path (unix(7); the first run as root failed 13 tests
+with "AF_UNIX path too long" for that alone). There is no jail: the test container holds no
+product data and its own memory limit bounds a run (the user-namespace jail of the first runs
+inside trader-vps made every root-owned path read as the overflow uid 65534, and about 370 vault
+tests failed with VaultPermissionError for that alone). ``result.json`` is copied back and the
+run directory removed on success, failure and Ctrl-C: ``router-clean`` stops the run's process
+group (TERM, then KILL) before it removes the directory, and every run removes the directories
+that earlier runs left once they are older than any run can be (``sweep_runs``). Every remote
+command is built from the validated label or run name and fixed paths only, with the system PATH
+(``remote_command``); the pytest arguments travel inside the pack, never on a command line.
+
+Root does only this on the router: the target check, the runner's own tree (unpacked as root:
+uid 1000 cannot change its files), the lock, removing what earlier runs and a killed UID broker
+left, making each part's private directory in the root-owned /scratch for uid 1000
+(``make_part_scratch``; ``router-clean`` removes them again while no run holds the lock,
+``clean_scratch``), and the UID broker of each part: as in a Docker leg (``uid_fixture_spec``),
+each part's inner run starts under scripts/linux_uid_peer_fixture.py, whose root broker serves
+the UID-peer tests while the inner run itself is uid 1000 without any group. Everything else, the
+run directory, the venv build and every test, runs as uid 1000 without any supplementary group
+(``mkrun_command`` through setpriv, ``drop_to_tester``: router-inner keeps root only as its saved
+uid, for ``regain_root`` in the child that starts a part's broker).
 
 Router legs are NOT the Docker legs (do not read a router GREEN as a Docker GREEN or the other
-way round): the test container's SSH user is uid 1000 without root, so there is no UID peer
-broker (scripts/linux_uid_peer_fixture.py) and the test process keeps its supplementary group, and
-tests/safebox/gate/test_admission.py cannot pass there; the container has its network interface
+way round): the broker's control directory /scratch/si5-uid-fixture lies in the test image's
+root-owned /scratch, not in a fresh volume (router-inner removes one a killed broker left, under
+the lock); a part's basetemp is /scratch/<part>/basetemp, a few bytes longer than the Docker leg's
+/scratch/basetemp and, like it, independent of the label; the container has its network interface
 where a Docker leg has none; the memory limit is the container's (memory-max 6 GiB), not
 ``MEMORY_LIMIT`` per leg; git-ignored files are never sent (the Docker snapshot copies the whole
 working tree); the Hypothesis database starts empty in every run. No limit is relaxed and no skip
@@ -95,6 +114,7 @@ import json
 import os
 import re
 import select
+import shlex
 import shutil
 import signal
 import socket
@@ -154,6 +174,10 @@ CONTAINER_HOME: Final = "/home/tester"
 CONTAINER_PATH: Final = "/opt/venv/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin"
 CONTAINER_USER: Final = "1000:1000"
 CONTAINER_UID: Final = 1000
+# The test-only native UID broker of the UID-peer tests, around every Docker leg and every part of
+# a router job; it may live this much longer than the leg's budget.
+FIXTURE_SCRIPT: Final = "scripts/linux_uid_peer_fixture.py"
+FIXTURE_GRACE_S: Final = 30
 MEMORY_LIMIT: Final = "4g"
 CACHE_VOLUME: Final = "trader-linux-cache"
 HYPOTHESIS_VOLUME_PREFIX: Final = "trader-linux-hyp-"
@@ -308,9 +332,11 @@ NS_PER_S: Final = 1_000_000_000
 # product container trader-vps: its host comes from ``test_host``/``test_port`` of the deploy
 # manifest of scripts/sync_state.py when it names them (the manifest's ``host`` is the product
 # container and is never read here), and every run first checks the target's host name and that
-# it holds no product data (``target_command``, ``this_target_problems``).
+# it holds no product data (``target_command``, ``this_target_problems``). It logs in as root
+# (user decision of 2026-10-31; the TEST-ONLY image trader-test 0.1.3 lets root in by key) for the
+# UID broker of each part; everything else runs as ``ROUTER_UID`` without any group.
 ROUTER_MANIFEST: Final = ROOT / ".cache" / "sync-router" / "manifest.json"
-ROUTER_TEST_HOST: Final = "trader@172.31.0.3"
+ROUTER_TEST_HOST: Final = "root@172.31.0.3"
 ROUTER_TEST_HOSTNAME: Final = "trader-test"
 ROUTER_DEFAULT_PORT: Final = 22
 TARGET_MARKER: Final = "LINUX-GATE-TARGET "
@@ -318,13 +344,22 @@ TARGET_REFUSED: Final = "LINUX-GATE-TARGET-REFUSED "
 MAX_PORT: Final = 65535
 ROUTER_PYTHON: Final = "/usr/local/bin/python3.14"
 ROUTER_MACHINE: Final = "aarch64"
-ROUTER_UID: Final = 1000
+ROUTER_LOGIN_UID: Final = 0  # root: the login, router-inner's start and each part's UID broker
+ROUTER_UID: Final = 1000  # the tests, the venv build, the run directory and the parts' trees
 ROUTER_NICE: Final = 10
 # Best effort, lowest priority: the product's disk work goes first (util-linux ionice).
 ROUTER_IONICE: Final = ("ionice", "-c", "2", "-n", "7")
-# The only two directories a router run writes.
+# Root runs a command as ROUTER_UID: real and effective uid and gid, no supplementary group.
+AS_TESTER: Final = (
+    "setpriv", f"--reuid={ROUTER_UID}", f"--regid={ROUTER_UID}", "--clear-groups", "--",
+)  # fmt: skip
+# The only two directories a router run writes, and the test image's root-owned directory where
+# the UID broker of a part keeps its control socket (scripts/linux_uid_peer_fixture.CONTROL_DIR;
+# a unit test keeps the two equal).
 ROUTER_RUNS: Final = "/data/test-runs"
 ROUTER_VENVS: Final = "/data/test-venv"
+ROUTER_SCRATCH: Final = "/scratch"
+ROUTER_CONTROL: Final = "si5-uid-fixture"
 # The product data: a target where any of these exists is the product container and is refused.
 ROUTER_PROTECTED: Final = (
     "/data/tape", "/data/archive", "/data/recorder", "/data/ollama", "/data/selftest",
@@ -371,9 +406,12 @@ ROUTER_SWEEP_AGE_S: Final = (
 # option such as --basetemp, -p, -c, -o or --rootdir could point pytest at the product data).
 ROUTER_PYTEST_FLAGS: Final = frozenset({"-x", "-q", "-v"})
 ROUTER_PYTEST_VALUED: Final = frozenset({"-k", "-m"})
-# The private directories of a part (its HOME and TMPDIR live there).
+# A part's private directory is ``ROUTER_SCRATCH/<part>`` (root makes it for ROUTER_UID under the
+# lock, ``make_part_scratch``): its basetemp and reports, and these directories, its HOME and
+# TMPDIR. A short path that does not hold the label: a socket in a test's tmp_path must fit the
+# 108 bytes of sun_path (unix(7)) as it does in a Docker leg (/scratch/basetemp).
 PART_TMP: Final = "tmp"
-PART_DIRECTORIES: Final = ("scratch", "home", PART_TMP)
+PART_DIRECTORIES: Final = ("home", PART_TMP)
 STAT_PGRP: Final = 2  # /proc/<pid>/stat after the command name: state ppid pgrp ...
 STAT_STARTTIME: Final = 19  # ... starttime (field 22)
 # Copies of scripts/sync_state.py (scripts do not import each other at run time; a unit test keeps
@@ -607,19 +645,21 @@ def validate_part(part: str) -> str:
 
 
 def router_paths(run: str, key: str, part: str) -> InnerPaths:
-    """The paths of the inner run of one part on the router: the part's own directory in the run
-    directory (its fresh tree, scratch, HOME and TMPDIR) and the cached venv."""
+    """The paths of the inner run of one part on the router: its fresh tree in the part's own
+    directory of the run directory, its private directory ``/scratch/<part>`` (its basetemp and
+    reports, HOME and TMPDIR: no path a test makes depends on the label) and the cached venv."""
     base = f"{ROUTER_RUNS}/{validate_run(run)}/{validate_part(part)}"
+    private = f"{ROUTER_SCRATCH}/{part}"
     venv = f"{ROUTER_VENVS}/{validate_venv_key(key)}"
     return InnerPaths(
         source=Path(f"{base}/work"),
         work=f"{base}/work",
-        scratch=f"{base}/scratch",
+        scratch=private,
         python=f"{venv}/bin/python",
-        home=f"{base}/home",
+        home=f"{private}/home",
         path=f"{venv}/bin:{ROUTER_SYSTEM_PATH}",
         copy=False,
-        tmp=f"{base}/{PART_TMP}",
+        tmp=f"{private}/{PART_TMP}",
     )
 
 
@@ -1525,8 +1565,8 @@ def uid_fixture_spec(spec: ContainerSpec, timeout_s: int) -> ContainerSpec:
     command = (
         VENV_PYTHON,
         "-I",
-        f"{SOURCE_MOUNT}/scripts/linux_uid_peer_fixture.py",
-        f"--lifetime={timeout_s + 30}",
+        f"{SOURCE_MOUNT}/{FIXTURE_SCRIPT}",
+        f"--lifetime={timeout_s + FIXTURE_GRACE_S}",
         "--",
         *spec.command,
     )
@@ -2099,10 +2139,11 @@ def check_unpacked(work: Path, files: int) -> dict[str, Any]:
     return {"exit": 0 if ok else 1, "tail": tail, "files": found, "skipped": other}
 
 
-def unpack_part(base: Path, part: str, files: int) -> dict[str, Any]:
+def unpack_part(base: Path, part: str, files: int, scratch: Path) -> dict[str, Any]:
     """The ``tree`` step of a part: a fresh tree from the run's pack in ``<run>/<part>/work`` (no
-    leftover of another leg, so its own Hypothesis database under .cache) and the part's private
-    directories (scratch, HOME, tmp)."""
+    leftover of another leg, so its own Hypothesis database under .cache) and HOME and tmp in the
+    part's private directory ``<scratch>/<part>``, which root made empty for it
+    (``make_part_scratch``)."""
     target = base / validate_part(part)
     try:
         target.mkdir(mode=0o700)
@@ -2110,7 +2151,7 @@ def unpack_part(base: Path, part: str, files: int) -> dict[str, Any]:
             members = [m for m in archive.getmembers() if m.name.split("/")[0] == "work"]
             archive.extractall(target, members=members, filter="data")
         for name in PART_DIRECTORIES:
-            (target / name).mkdir(mode=0o700)
+            (scratch / part / name).mkdir(mode=0o700)
     except (OSError, tarfile.TarError) as exc:
         return {"exit": 1, "tail": f"the tree of part {part} could not be made: {exc}"}
     return check_unpacked(target / "work", files)
@@ -2119,13 +2160,20 @@ def unpack_part(base: Path, part: str, files: int) -> dict[str, Any]:
 # --- the target: the test container, never the product container ------------------------------
 
 
-def target_problems(hostname: str, present: Sequence[str]) -> list[str]:
+def target_problems(hostname: str, present: Sequence[str], uid: str | None = None) -> list[str]:
     """Why a target is not the test container (empty when it is): its host name must be
-    ``ROUTER_TEST_HOSTNAME`` and no product data (``ROUTER_PROTECTED``; ``present`` names what
-    exists there) may exist."""
+    ``ROUTER_TEST_HOSTNAME``, the login (``uid`` as the target printed it, when the laptop asks)
+    must be root, and no product data (``ROUTER_PROTECTED``; ``present`` names what exists
+    there) may exist."""
     problems = []
     if hostname != ROUTER_TEST_HOSTNAME:
         problems.append(f"its host name is {hostname!r}, not {ROUTER_TEST_HOSTNAME!r}")
+    if uid is not None and uid != str(ROUTER_LOGIN_UID):
+        problems.append(
+            f"it logged in as uid {uid or '?'}, not root: the runner logs in as root to the "
+            "TEST-ONLY image trader-test 0.1.3 (scripts/router_test_image.py), whose sshd lets "
+            "root in by key"
+        )
     problems += [f"{path} exists there (product data)" for path in present]
     return problems
 
@@ -2134,6 +2182,119 @@ def this_target_problems() -> list[str]:
     """``target_problems`` of the machine this runs on (the router side, before the lock)."""
     present = [path for path in ROUTER_PROTECTED if os.path.lexists(path)]
     return target_problems(socket.gethostname(), present)
+
+
+# --- root on the router: only what needs it ----------------------------------------------------
+
+
+def scratch_problem(scratch: Path, owner: int) -> str:
+    """Why ``scratch`` cannot hold the UID broker's control directory (empty when it can): it
+    must be a real directory of ``owner`` (root on the router) that no one else may write, so
+    uid 1000 can neither plant nor replace the broker's socket. The image trader-test 0.1.3 has
+    it; an older image of trader-test has none."""
+    try:
+        status = scratch.lstat()
+    except OSError:
+        return f"{scratch} does not exist: trader-test does not run the image trader-test 0.1.3"
+    if not stat.S_ISDIR(status.st_mode) or status.st_uid != owner or status.st_mode & 0o022:
+        return f"{scratch} is not a directory of uid {owner} that only it may write"
+    return ""
+
+
+def _remove_entry(path: Path) -> bool:
+    """Remove ``path`` when it exists: a real directory with all it holds (``shutil.rmtree``
+    follows no link inside), anything else, a link included, by itself. True when there was
+    one."""
+    if not os.path.lexists(path):
+        return False
+    if path.is_dir() and not path.is_symlink():
+        shutil.rmtree(path)
+    else:
+        path.unlink()
+    return True
+
+
+def remove_stale_control(scratch: Path) -> bool:
+    """Remove the control directory a killed UID broker left (``ROUTER_CONTROL``; a broker removes
+    its own on every stop but SIGKILL). Called only under the lock, after the lock found no live
+    process of an earlier run, so no broker is using it. True when there was one."""
+    return _remove_entry(scratch / ROUTER_CONTROL)
+
+
+def remove_part_scratch(scratch: Path) -> list[str]:
+    """Remove the private directory of every part (``<scratch>/<part>``) that an earlier run left;
+    the names of those that existed. Called only under the lock, after the lock found no live
+    process of an earlier run, so no part is using one."""
+    return [part for part in ROUTER_PARTS if _remove_entry(scratch / part)]
+
+
+def make_part_scratch(scratch: Path, part: str, owner: int) -> None:
+    """A part's fresh, empty private directory ``<scratch>/<part>`` (``router_paths``: its
+    basetemp and reports, HOME and TMPDIR), of ``owner`` (uid 1000) and private to it. Root makes
+    it under the lock before the drop: ``scratch`` is root's and no one else may write there
+    (``scratch_problem``), so uid 1000 can neither plant nor replace it."""
+    target = scratch / validate_part(part)
+    target.mkdir(mode=0o700)
+    os.chown(target, owner, owner, follow_symlinks=False)
+
+
+def prepare_part_scratch(scratch: Path, job: RouterJob, owner: int) -> None:
+    """Root, under the lock: remove the private directories an earlier run left
+    (``remove_part_scratch``), then make a fresh one for each part of ``job``."""
+    stale = remove_part_scratch(scratch)
+    if stale:
+        print(f"removed from {scratch} what an earlier run left: {', '.join(stale)}", flush=True)
+    for part, _part_job in job.parts():
+        make_part_scratch(scratch, part, owner)
+
+
+def clean_scratch(runs: Path, scratch: Path, run: str) -> list[str]:
+    """``router-clean``: remove what runs leave in the root-owned /scratch (the parts' private
+    directories, a killed UID broker's control directory) while no run holds the lock, which it
+    takes for that (a stale lock is broken and its run directory removed, as router-inner does);
+    while a run holds it, they are that run's own and stay (the next run removes what is left).
+    The names removed."""
+    try:
+        lock = RouterLock.acquire(runs, run)
+    except (RouterBusyError, OSError):
+        return []
+    try:
+        remove_stale_run(runs, lock.stale, run)
+        return [name for name in (*ROUTER_PARTS, ROUTER_CONTROL) if _remove_entry(scratch / name)]
+    finally:
+        lock.release()
+
+
+def give_pack(pack: Path, uid: int) -> None:
+    """Give the uploaded pack (scp wrote it as root) to ``uid``, who unpacks each part's tree
+    from it: a regular file only, never through a link."""
+    if not stat.S_ISREG(pack.lstat().st_mode):
+        raise InfraError(f"{pack} is not a regular file")
+    os.chown(pack, uid, uid, follow_symlinks=False)
+    pack.chmod(0o600)
+
+
+def drop_to_tester(uid: int) -> None:
+    """The rest of router-inner runs as ``uid``: real and effective uid and gid, no supplementary
+    group; root stays only as the saved uid and gid. Every program it starts runs as ``uid``
+    alone (execve sets the saved ids to the effective ones, and a process whose ids are all
+    non-zero keeps no capability), except the child that starts a part's UID broker
+    (``regain_root``). uid 1000 cannot trace router-inner: its permitted capabilities are not
+    the tracer's, and changing its effective ids made it non-dumpable."""
+    os.setgroups([])
+    os.setresgid(uid, uid, ROUTER_LOGIN_UID)
+    os.setresuid(uid, uid, ROUTER_LOGIN_UID)
+    expected = (uid, uid, ROUTER_LOGIN_UID)
+    if os.getresuid() != expected or os.getresgid() != expected or os.getgroups():
+        raise InfraError(f"router-inner could not run as uid {uid} without any group")
+
+
+def regain_root() -> None:
+    """In the child that starts a part's UID broker, between fork and exec: root again, from the
+    saved ids ``drop_to_tester`` kept. scripts/linux_uid_peer_fixture.py then starts its broker
+    and drops the part's inner run to uid 1000 without any group for good."""
+    os.setresgid(ROUTER_LOGIN_UID, ROUTER_LOGIN_UID, ROUTER_LOGIN_UID)
+    os.setresuid(ROUTER_LOGIN_UID, ROUTER_LOGIN_UID, ROUTER_LOGIN_UID)
 
 
 # --- one router job ----------------------------------------------------------------------------
@@ -2150,6 +2311,19 @@ def router_child_argv(run: str, key: str, job: RouterJob, part: str) -> list[str
     ]  # fmt: skip
 
 
+def router_part_argv(run: str, key: str, job: RouterJob, part: str) -> list[str]:
+    """A part's inner run under its own UID broker, as a Docker leg (``uid_fixture_spec``): the
+    router's root-owned Python runs scripts/linux_uid_peer_fixture.py from the runner's tree
+    (unpacked by root), which starts the broker, drops to uid 1000 without any group for good and
+    runs ``router_child_argv``. The broker lives the part's budget plus ``FIXTURE_GRACE_S``."""
+    budget = PYTEST_TIMEOUT_S if job.mode == "pytest" else ARM64_TIMEOUT_S
+    fixture = f"{ROUTER_RUNS}/{validate_run(run)}/work/{FIXTURE_SCRIPT}"
+    return [
+        ROUTER_PYTHON, "-I", fixture, f"--lifetime={budget + FIXTURE_GRACE_S}", "--",
+        *router_child_argv(run, key, job, part),
+    ]  # fmt: skip
+
+
 ChildRunner = Callable[
     [Sequence[str], Mapping[str, str], Path, Sequence[int]], tuple[int, dict[str, Any] | None, str]
 ]
@@ -2158,8 +2332,9 @@ ChildRunner = Callable[
 def _run_child(
     argv: Sequence[str], environment: Mapping[str, str], cwd: Path, keep_fds: Sequence[int]
 ) -> tuple[int, dict[str, Any] | None, str]:
-    """Run one part (``keep_fds``: the lock, inherited), echo its output and keep its result line
-    (printed again, merged) and the tail of its output."""
+    """Run one part (``router_part_argv``; ``keep_fds``: the lock, inherited) as root again for its
+    UID broker (``regain_root``), echo its output and keep its result line (printed again, merged)
+    and the tail of its output."""
     process = subprocess.Popen(
         list(argv),
         cwd=cwd,
@@ -2168,6 +2343,7 @@ def _run_child(
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
         pass_fds=tuple(keep_fds),
+        preexec_fn=regain_root,  # noqa: PLW1509 - router-inner has one thread; setres[gu]id only
     )
     last = b""
     tail: list[bytes] = []
@@ -2189,20 +2365,28 @@ def _run_child(
 
 
 def _run_parts(
-    base: Path, job: RouterJob, files: int, key: str, child: ChildRunner, keep_fds: Sequence[int]
+    base: Path,
+    job: RouterJob,
+    files: int,
+    key: str,
+    *,
+    scratch: Path,
+    child: ChildRunner,
+    keep_fds: Sequence[int],
 ) -> dict[str, Any]:
-    """Each part of the job in its own fresh tree: the part's inner run in the cached venv, from
-    the part's directory, with the part's environment (its HOME and TMPDIR); their steps (a part's
-    setup step named ``<step>-<part>``) and whether every part reported a result."""
+    """Each part of the job in its own fresh tree: the part's inner run in the cached venv under
+    its own UID broker (``router_part_argv``), from the part's directory, with the part's
+    environment (its HOME and TMPDIR in its private directory under ``scratch``); their steps (a
+    part's setup step named ``<step>-<part>``) and whether every part reported a result."""
     steps: dict[str, dict[str, Any]] = {}
     complete = True
     about: dict[str, Any] = {}
     for part, part_job in job.parts():
-        steps[f"tree-{part}"] = unpack_part(base, part, files)
+        steps[f"tree-{part}"] = unpack_part(base, part, files, scratch)
         if steps[f"tree-{part}"]["exit"] != 0:
             complete = False
             continue
-        argv = router_child_argv(base.name, key, part_job, part)
+        argv = router_part_argv(base.name, key, part_job, part)
         environment = child_environment({}, paths=router_paths(base.name, key, part))
         code, inner, tail = child(argv, environment, base / part, keep_fds)
         if inner is None:
@@ -2223,6 +2407,7 @@ def _router_job(
     loaded: tuple[RouterJob, int, str],
     *,
     venvs: Path,
+    scratch: Path,
     build: Callable[[Path, Path, Mapping[str, str]], tuple[int, str]],
     child: ChildRunner,
     keep_fds: Sequence[int] = (),
@@ -2244,51 +2429,72 @@ def _router_job(
     steps["venv"] = ensure_venv(venvs, key, python, lambda target: build(target, work, environment))
     if steps["venv"]["exit"] != 0:
         return result
-    parts = _run_parts(base, job, files, key, child, keep_fds)
+    parts = _run_parts(base, job, files, key, scratch=scratch, child=child, keep_fds=keep_fds)
     return {**parts, "steps": {**steps, **parts["steps"]}, "router": result["router"]}
 
 
-def router_inner_main(
-    run: str,
-    *,
-    runs: Path | None = None,
-    venvs: Path | None = None,
-    uid: int = ROUTER_UID,
-    build: Callable[[Path, Path, Mapping[str, str]], tuple[int, str]] = _build_venv,
-    child: ChildRunner = _run_child,
-    target: Callable[[], list[str]] = this_target_problems,
-) -> int:
-    """The router side of a router job (``router-inner --run R``), run by the router's own
-    Python as uid 1000 under ionice and nice: refuse any machine but the test container
-    (``target``), record the run's process group, take the lock (refused while another run holds
-    it or its processes still run; a stale lock is broken and its run directory removed), remove
-    the run directories earlier runs left, check the unpacked snapshot, make or reuse the cached
-    venv, run each part in its own fresh tree, write ``result.json`` and print its result line."""
-    runs = runs or Path(ROUTER_RUNS)
-    base = runs / validate_run(run)
-    if os.getuid() != uid:
-        print(f"router-inner runs as uid {uid}, this is uid {os.getuid()}", flush=True)
+@dataclass(frozen=True, slots=True)
+class RouterSide:
+    """Where router-inner works and who it is: the router's own paths and ids by default; the
+    tests give their own directories and uid, and fakes for the venv build, the parts, the target
+    check and the drop to the test uid."""
+
+    runs: Path = Path(ROUTER_RUNS)
+    venvs: Path = Path(ROUTER_VENVS)
+    scratch: Path = Path(ROUTER_SCRATCH)
+    uid: int = ROUTER_LOGIN_UID  # router-inner starts as this uid (root on the router)
+    tester: int = ROUTER_UID  # and goes on as this one
+    build: Callable[[Path, Path, Mapping[str, str]], tuple[int, str]] = _build_venv
+    child: ChildRunner = _run_child
+    target: Callable[[], list[str]] = this_target_problems
+    drop: Callable[[int], None] = drop_to_tester
+
+
+def router_inner_main(run: str, side: RouterSide | None = None) -> int:
+    """The router side of a router job (``router-inner --run R``), started as root by the
+    router's own Python under ionice and nice: refuse any machine but the test container
+    (``target``) and a test container without the image's root-owned /scratch
+    (``scratch_problem``), record the run's process group, take the lock (refused while another
+    run holds it or its processes still run; a stale lock is broken and its run directory
+    removed), remove the run directories earlier runs left and the control directory a killed UID
+    broker left, make each part's private directory in /scratch for uid 1000
+    (``prepare_part_scratch``), give the pack to uid 1000 and go on as uid 1000
+    (``drop_to_tester``): check the unpacked snapshot, make or reuse the cached venv, run each
+    part in its own fresh tree under its own UID broker, write ``result.json`` and print its
+    result line."""
+    side = side or RouterSide()
+    base = side.runs / validate_run(run)
+    if os.getuid() != side.uid:
+        print(f"router-inner starts as uid {side.uid} (root: the UID broker of each part needs "
+              f"it), this is uid {os.getuid()}", flush=True)  # fmt: skip
         return EXIT_INFRA
-    refused = target()
+    problem = scratch_problem(side.scratch, side.uid)
+    refused = [*side.target(), *([problem] if problem else [])]
     if refused:
         print(TARGET_REFUSED + "; ".join(refused), flush=True)
         return EXIT_INFRA
     loaded = load_job(base / ROUTER_JOB)
     _write_json(base / ROUTER_OWNER, owner_record())
     try:
-        lock = RouterLock.acquire(runs, run)
+        lock = RouterLock.acquire(side.runs, run)
     except RouterBusyError as busy:
         print(BUSY_MARKER + json.dumps(busy.holder), flush=True)
         return ROUTER_BUSY_EXIT
     try:
-        if remove_stale_run(runs, lock.stale, run):
+        if remove_stale_run(side.runs, lock.stale, run):
             print(f"broke the stale lock of run {lock.stale}; removed its directory", flush=True)
-        swept = sweep_runs(runs, run)
+        swept = sweep_runs(side.runs, run)
         if swept:
             print(f"removed run directories earlier runs left: {', '.join(swept)}", flush=True)
+        if remove_stale_control(side.scratch):
+            print(f"removed {side.scratch / ROUTER_CONTROL}, which a killed UID broker left",
+                  flush=True)  # fmt: skip
+        prepare_part_scratch(side.scratch, loaded[0], side.tester)
+        give_pack(base / ROUTER_PACK, side.tester)
+        side.drop(side.tester)
         result = _router_job(
-            base, loaded, venvs=venvs or Path(ROUTER_VENVS), build=build, child=child,
-            keep_fds=(lock.fd,),
+            base, loaded, venvs=side.venvs, scratch=side.scratch, build=side.build,
+            child=side.child, keep_fds=(lock.fd,),
         )  # fmt: skip
         result["router"] |= {"stale_lock": lock.stale, "swept": swept}
     finally:
@@ -2299,15 +2505,25 @@ def router_inner_main(
 
 
 def router_clean_main(
-    run: str, *, runs: Path | None = None, grace_s: int = ROUTER_STOP_GRACE_S
+    run: str,
+    *,
+    runs: Path | None = None,
+    scratch: Path | None = None,
+    grace_s: int = ROUTER_STOP_GRACE_S,
 ) -> int:
     """``router-clean``: stop what still runs of a run (its process group, ``stop_group``), then
-    remove its directory. The laptop calls it after every run: on success, on failure, after
+    remove its directory and, while no run holds the lock, what runs left in /scratch
+    (``clean_scratch``). The laptop calls it after every run: on success, on failure, after
     Ctrl-C or a lost connection (ssh runs without a terminal, so nothing else would stop it)."""
-    base = (runs or Path(ROUTER_RUNS)) / validate_run(run)
+    runs = runs or Path(ROUTER_RUNS)
+    scratch = scratch or Path(ROUTER_SCRATCH)
+    base = runs / validate_run(run)
     if stop_group(_read_json_object(base / ROUTER_OWNER), grace_s):
         print(f"stopped the processes of run {run}", flush=True)
     shutil.rmtree(base, ignore_errors=True)
+    removed = clean_scratch(runs, scratch, run)
+    if removed:
+        print(f"removed from {scratch}: {', '.join(removed)}", flush=True)
     if base.exists():
         print(f"{base} could not be removed", flush=True)
         return EXIT_INFRA
@@ -2391,42 +2607,52 @@ def scp_argv(target: RouterTarget, tool: str, source: str, destination: str) -> 
     ]  # fmt: skip
 
 
+def remote_command(command: str) -> str:
+    """``command`` with the system PATH (``ROUTER_SYSTEM_PATH``): root never runs a program from a
+    directory another user may write, whatever PATH the login gave (``RouterLink.remote``)."""
+    return f"export PATH={ROUTER_SYSTEM_PATH} && {command}"
+
+
 def target_command() -> str:
-    """Print ``TARGET_MARKER``, the target's host name and every path of ``ROUTER_PROTECTED``
-    that exists there, on one line (fixed text; it creates nothing)."""
+    """Print ``TARGET_MARKER``, the target's host name, the uid of the login and every path of
+    ``ROUTER_PROTECTED`` that exists there, on one line (fixed text; it creates nothing)."""
     paths = " ".join(ROUTER_PROTECTED)
     return (
-        f"printf '%s%s' '{TARGET_MARKER}' \"$(uname -n)\"; for p in {paths}; do "
+        f"printf '%s%s %s' '{TARGET_MARKER}' \"$(uname -n)\" \"$(id -u)\"; for p in {paths}; do "
         f'if [ -e "$p" ] || [ -L "$p" ]; then printf \' %s\' "$p"; fi; done; printf \'\\n\''
     )
 
 
 def target_answer_problems(code: int, output: str) -> list[str]:
-    """Why the answer to ``target_command`` does not show the test container (empty when it
-    does): its last marker line names the host and the product data present (ssh's own notices
-    may come before or after it)."""
+    """Why the answer to ``target_command`` does not show the test container with a root login
+    (empty when it does): its last marker line names the host, the login's uid and the product
+    data present (ssh's own notices may come before or after it)."""
     if code == 0:
         for line in reversed(output.splitlines()):
             if line.startswith(TARGET_MARKER):
                 fields = line.removeprefix(TARGET_MARKER).split()
-                return target_problems(fields[0] if fields else "", fields[1:])
+                host, uid = [*fields, "", ""][:2]
+                return target_problems(host, fields[2:], uid)
     return [f"it did not answer the target check (exit {code}): {_tail(output)[-300:]}"]
 
 
 def mkrun_command(label: str) -> str:
-    """Create ``ROUTER_RUNS/<label>-<router UTC>`` (private) and print its name."""
+    """Create ``ROUTER_RUNS/<label>-<router UTC>`` (private, as uid 1000 without any group:
+    ``AS_TESTER``) and print its name."""
     label = validate_label(label)
-    return (
+    script = (
         f"umask 077 && mkdir -p {ROUTER_RUNS} && stamp=$(date -u +%Y%m%dT%H%M%SZ) && "
-        f"mkdir {ROUTER_RUNS}/{label}-$stamp && printf '%s\\n' {label}-$stamp"
+        f'mkdir {ROUTER_RUNS}/{label}-$stamp && printf "%s\\n" {label}-$stamp'
     )
+    return f"exec {' '.join(AS_TESTER)} sh -c {shlex.quote(script)}"
 
 
 def start_command(run: str, mode: str) -> str:
-    """Unpack the runner's tree (the pack stays: each part unpacks its own fresh tree from it) and
-    run ``router-inner`` with the router's Python, under coreutils ``timeout`` (the job's budget;
-    it leads the process group of the whole run), ``ionice`` and ``nice -n 10``; the job itself
-    is in the pack."""
+    """Unpack the runner's tree as root (the login), so uid 1000 cannot change the files root
+    runs (router-inner, each part's UID broker); the pack stays: each part unpacks its own fresh
+    tree from it as uid 1000. Then run ``router-inner`` with the router's Python, under coreutils
+    ``timeout`` (the job's budget; it leads the process group of the whole run), ``ionice`` and
+    ``nice -n 10``; the job itself is in the pack."""
     base = f"{ROUTER_RUNS}/{validate_run(run)}"
     if mode not in ROUTER_BUDGETS:
         raise UsageError(f"router job {mode!r} must be one of {list(ROUTER_MODES)}")
@@ -2523,8 +2749,8 @@ class RouterLink:
     def remote(
         self, command: str, *, cwd: Path, timeout_s: int = QUICK_TIMEOUT_S, log: Path | None = None
     ) -> tuple[int, str]:
-        """Run one remote command (built from validated parts only)."""
-        argv = ssh_argv(self.target, self.ssh, command)
+        """Run one remote command (built from validated parts only) with the system PATH."""
+        argv = ssh_argv(self.target, self.ssh, remote_command(command))
         return self.runner(argv, cwd=cwd, timeout_s=timeout_s, log=log)
 
     def copy(self, source: str, destination: str, *, cwd: Path) -> tuple[int, str]:

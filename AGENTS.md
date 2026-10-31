@@ -238,7 +238,7 @@ they stay where Claude Code keeps them and on claude.ai.
   `root@172.31.0.3` by the same agent key (root login is allowed ONLY in this test container; trader-vps
   still refuses root), so the runner starts the UID peer broker as root and runs every test as uid 1000
   exactly like the Docker legs (SO_PEERCRED/peer-matrix/admission tests included); that runner is on
-  PR #69 `claude/router-test-root` until it merges. Never run anything by hand as root there. NEVER run
+  PR #69, merged 2026-10-31 as 7e3a8ca7a. Never run anything by hand as root there. NEVER run
   tests in the product container `trader-vps` (172.31.0.2: market recordings and archive live there);
   the runner refuses it. If `trader-test` is stopped (after a router reboot), ask the user to run
   `/container/start [find where name=trader-test]`. The laptop's native x86_64 Docker legs stay as the

@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import os
 import select
+import selectors
 import signal
 import sys
 from contextlib import suppress
@@ -19,6 +20,8 @@ from types import SimpleNamespace
 
 import pytest
 from deploy.router import supervisor as kernel
+from tests.unit.deploy.test_brain_helper_barrier import _armed, _ready_descriptor
+from tests.unit.deploy.test_brain_helper_barrier import barrier_owner as barrier_owner  # noqa: PLC0414 -- Fixture reexport.
 
 from trader_domain.clock import SystemClock
 
@@ -203,6 +206,98 @@ def test_retained_group_debt_does_not_release_kernel_resources(
     owner._helper_group = None
     owner._close_finished_resources()
     assert closed == ["logs", "keys"]
+
+
+def _genuine_pending_birth(
+    owner: kernel.Supervisor,
+) -> tuple[kernel.Child, kernel._HelperBarrier, kernel._HelperGroup]:
+    row = owner.services["brain-helper"]
+    program = """import os,signal
+
+def acknowledge(number,frame):
+ os.write(4,bytes.fromhex('627261696e2d68656c7065722d72656164792d76310a'))
+ os.close(4)
+signal.signal(signal.SIGUSR1,acknowledge)
+print('ARMED',flush=True)
+while True: signal.pause()
+"""
+    child = owner._start_helper(
+        (sys.executable, "-I", "-B", "-c", program),
+        owner.run_dir.path,
+        row.spec.environment(),
+        None,
+    )
+    row.child, row.state, row.started = child, kernel.State.RUNNING, owner.clock.mono_ns()
+    owner.selector.register(child.log_fd, selectors.EVENT_READ, row)
+    barrier = kernel._HelperBarrier(child, owner._helper_deadline(row.started))
+    owner._helper_barrier = barrier
+    _armed(child.log_fd)  # Scheduling only; the child has emitted no readiness.
+    group = owner._helper_group
+    assert group is not None
+    return child, barrier, group
+
+
+def _retire_genuine_pending_birth(owner: kernel.Supervisor) -> None:
+    group = owner._helper_group
+    if group is not None:
+        if group.pidfd is None:
+            raise RuntimeError("OWNED_HELPER_BIRTH_PIDFD_REQUIRED")
+        with suppress(ProcessLookupError):
+            signal.pidfd_send_signal(group.pidfd, signal.SIGKILL)
+    deadline = _native_now() + _NATIVE_WAIT_SECONDS
+    while owner._helper_group is not None or owner.services["brain-helper"].child is not None:
+        owner._reap(owner.clock.mono_ns())
+        if owner._helper_group is None and owner.services["brain-helper"].child is None:
+            return
+        remaining = deadline - _native_now()
+        if remaining <= 0:
+            raise RuntimeError("OWNED_HELPER_CENTRAL_REAP_TIMEOUT")
+        select.select([], [], [], min(0.001, remaining))
+
+
+def test_genuine_pending_helper_holds_consumers_without_invalidating_owned_birth(
+    barrier_owner: kernel.Supervisor,
+) -> None:
+    """Real current-UID process lifecycle; existing directory profile is DATA.
+
+    No Root/mount/full factory proof. No native PID/stat, bound or ready value
+    is supplied by this test. Actual production birth/poll/reap own those facts.
+    """
+    owner = barrier_owner
+    try:
+        child, barrier, group = _genuine_pending_birth(owner)
+        assert group.pid == child.pid
+        assert group.pidfd is not None
+        assert vars(group)["bound"] is False
+        assert kernel._proc_group_record(child.pid)[:3] == (os.getpid(), child.pid, child.pid)
+        assert os.waitid(os.P_PIDFD, group.pidfd, os.WEXITED | os.WNOHANG | os.WNOWAIT) is None
+
+        assert not owner._helper_allows("attestd", owner.clock.mono_ns())
+        assert owner._helper_barrier is barrier
+        assert owner._helper_group is group
+        assert _ready_descriptor(child) is not None
+        assert os.waitid(os.P_PIDFD, group.pidfd, os.WEXITED | os.WNOHANG | os.WNOWAIT) is None
+        assert vars(group)["bound"] is False
+
+        signal.pidfd_send_signal(group.pidfd, signal.SIGUSR1)
+        deadline = _native_now() + _NATIVE_WAIT_SECONDS
+        while barrier.ready_mono_ns is None:
+            assert owner._helper_barrier is barrier
+            descriptor = _ready_descriptor(child)
+            assert descriptor is not None
+            remaining = deadline - _native_now()
+            assert remaining > 0, "actual marker/EOF deadline"
+            assert select.select([descriptor], [], [], remaining)[0]
+            owner._helper_tick(owner.clock.mono_ns())
+        assert owner._helper_allows("attestd", owner.clock.mono_ns())
+        assert owner._helper_barrier is barrier
+        assert owner._helper_group is group
+        assert vars(group)["bound"] is True
+        assert _ready_descriptor(child) is None
+        assert os.waitid(os.P_PIDFD, group.pidfd, os.WEXITED | os.WNOHANG | os.WNOWAIT) is None
+    finally:
+        # Sole real Kernel waiter retires birth before the old fixture finalizer.
+        _retire_genuine_pending_birth(owner)
 
 
 _NATIVE_WAIT_SECONDS = 5

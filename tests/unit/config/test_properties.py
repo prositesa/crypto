@@ -150,6 +150,8 @@ _INT_KEYS: Final = (  # durations, counts, pages, steps (SC-14.2, AI_AGENT.md, D
     "exec.ejournal.prealloc_mb",  # P5 E5: EXECUTION EX-15 (megabytes)
     "exec.ejournal.spare_files",  # P5 E5: EXECUTION EX-15 (a count)
     "exec.ejournal.retain_days",  # P5 E5: EXECUTION EX-18 (days)
+    "stream.user.keepalive_s",  # P5 E9, L-G (seconds)
+    "stream.user.silence_s",  # P5 E9, L-F (seconds)
 )
 _FLOAT_KEYS: Final = (  # ratios are floats, never money (GL 0.5); BX-CFG-14
     "rate.ip_weight_fraction",

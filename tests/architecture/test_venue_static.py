@@ -154,6 +154,7 @@ BINANCE_SCOPED_MAPPINGS: Final = frozenset(
         (_OUTCOMES, "_WRITE_CONFLICT"),
         (_OUTCOMES, "_WRITE_REJECTION_RULES"),
         ("src/trader_safebox/gate/listenkey.py", "LISTEN_ROWS"),  # SI5: sbox's own user stream
+        ("src/trader/adapters/binance/recon_reads.py", "SEGMENT_PROFILES"),  # P5 E8 gate.read
         # P5 PLAN E15 / section 8: the PaperVenue latency samples the hub's REST round trips per
         # Binance host (fapi and dapi separately); MV PLAN MV0 "Binance-scoped through
         # BINANCE_SEGMENTS".

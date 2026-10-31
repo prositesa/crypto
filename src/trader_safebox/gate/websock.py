@@ -119,13 +119,15 @@ class StreamSpec:
 
 
 STREAMS: Final = (
-    StreamSpec(Venue.BINANCE, "USD_M", "fstream.binance.com", "/ws/"),
+    StreamSpec(Venue.BINANCE, "USD_M", "fstream.binance.com", "/private/ws/"),
     StreamSpec(Venue.BINANCE, "COIN_M", "dstream.binance.com", "/ws/"),
     StreamSpec(Venue.BYBIT, "BYBIT_LINEAR", "stream.bybit.com", "/v5/private"),
     StreamSpec(Venue.OKX, "OKX_SWAP", "ws.okx.com", "/ws/v5/private"),
     StreamSpec(Venue.KRAKEN, "KRAKEN_PF", "futures.kraken.com", "/ws/v1"),
 )
-"""The private streams of 4.4 (Binance's path is completed by its listenKey)."""
+"""The private streams of 4.4 (Binance's path is completed by its listenKey). Binance USD-M is
+/private/ws/<listenKey> and COIN-M /ws/<listenKey> (p5 PLAN E9, DOC: the USD-M /ws path stopped
+after 2026-04-23; no COIN-M /private route is documented)."""
 
 
 # ---------------------------------------------------------------------------------------------
@@ -465,7 +467,7 @@ class PrivateSession:
             listen = self._listen_keys.create(self._spec.segment)
             if listen is None:
                 raise SessionError("no listenKey")
-            path = listen.stream_path()
+            path = listen.stream_path(self._spec.path)
         with self._open(path) as session:
             secrets = self._logon(session, key)
             for frame in subscribe_frames(venue):

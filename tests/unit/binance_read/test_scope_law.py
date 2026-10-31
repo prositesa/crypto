@@ -564,14 +564,19 @@ def imported_roots(source: str) -> set[str]:
     return roots
 
 
+DIGEST_GRANT_FILES = frozenset({"client.py", "user_stream.py"})
+"""client.py hashes an already-bounded response body; user_stream.py (P5 E9) hashes each relayed
+frame for its overlap dedupe. Both take exactly ``from hashlib import sha256``."""
+
+
 def allowed_import_roots_for_source(path: Path, source: str) -> frozenset[str]:
-    """One explicit client import for hashing an already-bounded response body.
+    """One explicit digest import (``DIGEST_GRANT_FILES``) for hashing bounded text.
 
     The original global list stays unchanged. No other path or hashlib import
     form receives this source-specific grant; unrelated forbidden roots remain
     forbidden even next to the permitted digest import.
     """
-    if path != PACKAGE_DIRECTORY / "client.py":
+    if path not in {PACKAGE_DIRECTORY / name for name in DIGEST_GRANT_FILES}:
         return ALLOWED_IMPORT_ROOTS
     hash_imports = [
         node

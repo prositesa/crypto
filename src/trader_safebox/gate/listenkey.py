@@ -100,9 +100,12 @@ class ListenKey:
     def segment(self) -> str:
         return self._segment
 
-    def stream_path(self) -> str:
-        """The user-stream path of the private session (websock.py) and nothing else."""
-        return "/ws/" + self._value
+    def stream_path(self, prefix: str) -> str:
+        """The user-stream path of the private session (websock.py) and nothing else: its
+        segment's path prefix (websock.STREAMS, per segment, p5 PLAN E9 DOC), then the key."""
+        if type(prefix) is not str or not prefix.startswith("/") or not prefix.endswith("/"):
+            raise ValueError("stream path prefix refused")
+        return prefix + self._value
 
     def found_in(self, text: str) -> bool:
         """True when ``text`` holds this key (websock.py never relays such a frame)."""

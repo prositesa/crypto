@@ -500,7 +500,11 @@ class WsFake:
         self.paths.append(path)
         if self.venue is Venue.BINANCE:
             keys = self._listen_keys() if self._listen_keys is not None else set()
-            return path.startswith("/ws/") and path.removeprefix("/ws/") in keys
+            # USD-M /private/ws/<key>, COIN-M /ws/<key> (p5 PLAN E9, DOC)
+            for prefix in ("/private/ws/", "/ws/"):
+                if path.startswith(prefix):
+                    return path.removeprefix(prefix) in keys
+            return False
         if self.venue is Venue.BYBIT:
             auth = self._recv(connection)
             api_key, expires, signature = auth["args"]

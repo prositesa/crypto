@@ -2,15 +2,43 @@
 
 The audited outbox is the append-only versioned engine journal. It is not a
 PAPER risk-root issuer, virtual-account importer or a LIVE repository.
+
+Storage (PR #41 review). A transition is audited either as an exact flat delta
+against the previous revision of its scope or as a complete checkpoint. Both
+bind the SHA-256 of the complete canonical transition and of its base, and every
+reader re-derives those bytes from the audited payload before decoding. The
+writer proves the same before it writes: the bytes a reader would re-derive from
+the row (the checkpoint itself, or the delta applied to the verified previous
+revision) must hash to the audited digest. A delta that does not is written as a
+checkpoint instead, and a checkpoint that does not is refused, so the replay this
+repository keeps of its own commits is always the one a reader rebuilds. A
+checkpoint is written at genesis and whenever the deltas since the last one add
+up to its size, so storage grows linearly and any revision is rebuilt from at
+most one checkpoint plus deltas no larger than it. Rows written before this
+format (one complete "transition" object) stay readable and count as
+checkpoints.
+
+Verification. A repository keeps the replay it verified (lineage, mirrors and
+the financial chain). A later call verifies only what was appended after it, and
+only while the writer connection proves that nothing but this repository's own
+commit or acknowledgement wrote since: ``total_changes()`` covers this
+connection and ``PRAGMA data_version`` every other one. Any other write discards
+the replay and verifies the whole audit chain, every row and every mirror again
+from genesis, exactly as before.
 """
 
 from __future__ import annotations
 
+import weakref
+from bisect import bisect_right
+from dataclasses import dataclass, field
 from decimal import Decimal
-from typing import TYPE_CHECKING
+from hashlib import sha256
+from typing import TYPE_CHECKING, Final
 
 from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog
 from trader.store.migrate import require_full
+from trader.store.repos import paper_delta
 from trader.store.repos.base import (
     RepositoryConflictError,
     RepositoryError,
@@ -23,9 +51,9 @@ from trader.store.repos.base import (
     outbox_pending,
     sql_values,
 )
-from trader.store.repos.events import Outbox, read_events
+from trader.store.repos.events import Outbox, OutboxEvent, read_events
 from trader.store.repos.models import PaperFillRow, PaperOrderRow
-from trader.store.repos.paper_financial import PaperFinancialRepository
+from trader.store.repos.paper_financial import FINANCIAL_EVENT_KIND, PaperFinancialRepository
 from trader.store.writer_thread import WriterThread
 from trader_domain.canonical_json import loads_strict
 from trader_domain.exec_machine import EvidenceSource
@@ -39,10 +67,12 @@ from trader_domain.paper_ports import (
     encode_transition,
 )
 from trader_domain.risk_intent import RiskBook
-from trader_domain.risk_records import canonical_json, plain_object
+from trader_domain.risk_records import JsonObject, JsonValue, canonical_json, plain_object
 from trader_domain.venue_models import VenueOrder, VenueScope
 
 if TYPE_CHECKING:
+    from collections.abc import Iterable, Mapping
+
     from trader.store.connection import WriterConnection
     from trader_domain.paper_financial import (
         PaperFinancialCut,
@@ -54,6 +84,19 @@ if TYPE_CHECKING:
 _KIND = "PAPER_TRANSITION_V1"
 _BATCH = 256
 _MONEY_CODEC = PaperMoneyCodec.DERIVED_V1
+_STORAGE: Final = "PAPER_TRANSITION_DELTA_V1"
+_STORED: Final = frozenset(
+    {
+        "scope",
+        "revision",
+        "storage",
+        "transition_sha256",
+        "base_sha256",
+        "checkpoint",
+        "delta",
+        "effects",
+    }
+)
 
 
 def _scope(scope: VenueScope) -> str:
@@ -137,6 +180,86 @@ def _fill(facts: PaperFillFacts) -> PaperFillRow:
     )
 
 
+def _client_id(facts: PaperOrderFacts) -> str | None:
+    row = facts.conditional if facts.conditional is not None else facts.normal
+    return None if row is None else row.client_id
+
+
+def _fill_key(row: PaperFillRow) -> tuple[str, str, str, str]:
+    return (row.venue_id.value, row.venue.value, row.symbol, row.trade_id)
+
+
+def _reproduces(base: JsonObject, change: list[JsonValue], digest: str) -> bool:
+    """Whether a reader applying ``change`` to ``base`` re-derives the ``digest`` bytes."""
+    try:
+        rebuilt = paper_delta.apply(base, change)
+    except AuditIntegrityError:
+        return False
+    return sha256(canonical_json(rebuilt).encode("ascii")).hexdigest() == digest
+
+
+@dataclass(frozen=True, slots=True)
+class _Revision:
+    operation_id: str
+    sequence: int
+    audit_sequence: int
+    event_id: str
+    sha256: str
+    checkpoint: bool
+
+
+@dataclass(frozen=True, slots=True)
+class _Stored:
+    """One audited payload re-derived into the complete canonical transition object."""
+
+    obj: JsonObject
+    raw: bytes
+    sha256: str
+    checkpoint: bool
+    size: int
+
+
+@dataclass(slots=True)
+class _Chain:
+    """The verified replay of one PAPER scope."""
+
+    scope: VenueScope
+    genesis: PaperSaved
+    latest: PaperSaved
+    obj: JsonObject
+    revisions: list[_Revision] = field(default_factory=list)
+    sequences: list[int] = field(default_factory=list)
+    operations: dict[str, int] = field(default_factory=dict)
+    checkpoint_size: int = 0
+    delta_bytes: int = 0
+    orders: dict[str, PaperOrderRow] = field(default_factory=dict)
+    order_facts: dict[str, PaperOrderFacts] = field(default_factory=dict)
+    fills: dict[str, PaperFillRow] = field(default_factory=dict)
+    fill_facts: dict[str, PaperFillFacts] = field(default_factory=dict)
+    changed_orders: set[str] = field(default_factory=set)
+    changed_fills: set[str] = field(default_factory=set)
+    fills_removed: bool = False
+    mirrored: bool = False
+
+
+@dataclass(frozen=True, slots=True)
+class _Trust:
+    """The writer state at which the replay equals the database plus own known writes."""
+
+    writer: weakref.ref[WriterConnection]
+    fingerprint: tuple[int, int]
+
+
+@dataclass(frozen=True, slots=True)
+class _Known:
+    """An outbox payload this repository itself just committed, with what it encodes."""
+
+    text: str
+    saved: PaperSaved | None = None
+    stored: _Stored | None = None
+    cut: PaperFinancialCut | None = None
+
+
 class PaperRepository:
     """Actual schema2 paper file and original WriterThread, never a memory fallback."""
 
@@ -160,6 +283,17 @@ class PaperRepository:
             if financial_policy is None or financial_source is None
             else PaperFinancialRepository(owner, financial_policy, financial_source)
         )
+        self._financial_scopes: tuple[VenueScope, ...] = ()
+        if self.financial is not None:
+            unique = {r.profile.capabilities.scope for r in self.financial.policy.instruments}
+            self._financial_scopes = tuple(sorted(unique, key=_scope))
+        self._financial_keys = frozenset(_scope(scope) for scope in self._financial_scopes)
+        self._trust: _Trust | None = None
+        self._chains: dict[str, _Chain] = {}
+        self._after = 0
+        self._financial_cut: PaperFinancialCut | None = None
+        self._unpublished: dict[int, PaperSaved] = {}
+        self._known: dict[str, _Known] = {}
 
     @staticmethod
     def _home(writer: WriterConnection) -> None:
@@ -167,65 +301,215 @@ class PaperRepository:
         if writer.settings.path.name != "paper.db":
             raise RepositoryError("PAPER_DATABASE_HOME_REFUSED")
 
-    def _read(self, writer: WriterConnection, scope: VenueScope) -> tuple[PaperSaved, ...]:
-        self._home(writer)
-        AuditLog(writer, self.owner.clock).verify()
-        own_scope = _scope(scope)
-        result: list[PaperSaved] = []
-        after = 0
-        while events := read_events(writer, after=after, limit=_BATCH):
-            for event in events:
-                after = event.sequence
-                if event.kind != _KIND:
-                    continue
-                payload = event.payload
-                marker = payload.get(PAPER_MONEY_CODEC_FIELD)
-                if PAPER_MONEY_CODEC_FIELD in payload and (
-                    type(marker) is not str or marker != _MONEY_CODEC.value
-                ):
-                    raise AuditIntegrityError("PAPER_MONEY_CODEC_VERSION_REFUSED")
-                if payload.get("scope") != own_scope:
-                    continue
-                raw = canonical_json(payload.get("transition")).encode("ascii")
-                transition = decode_transition(raw)
-                revision = payload.get("revision")
-                if (
-                    type(revision) is not int
-                    or revision != len(result) + 1
-                    or transition.expected_revision != revision - 1
-                    or transition.scope != scope
-                ):
-                    raise AuditIntegrityError("PAPER_JOURNAL_LINEAGE_CHANGED")
-                if any(old.transition.operation_id == transition.operation_id for old in result):
-                    raise AuditIntegrityError("PAPER_OPERATION_ID_REPEATED")
-                result.append(
-                    PaperSaved(
-                        transition=transition,
-                        revision=revision,
-                        sequence=event.sequence,
-                        audit_sequence=event.audit_sequence,
-                        event_id=event.event_id,
-                    )
-                )
-        if result:
-            self._verify_mirrors(writer, scope, tuple(result))
-        return tuple(result)
+    # -- verified replay -------------------------------------------------------------
 
-    def _verify_mirrors(
-        self, writer: WriterConnection, scope: VenueScope, history: tuple[PaperSaved, ...]
-    ) -> None:
-        """Replay native row revisions and verify the actual generic audited materialization."""
-        orders: dict[str, PaperOrderRow] = {}
-        for saved in history:
-            for facts in saved.transition.orders:
-                candidate = _order(facts, 1)
-                prior = orders.get(candidate.client_id)
-                if prior is not None:
-                    self._lineage(prior, candidate)
-                    candidate = _order(facts, prior.revision)
-                    if candidate != prior:
-                        candidate = _order(facts, prior.revision + 1)
-                orders[candidate.client_id] = candidate
+    @staticmethod
+    def _fingerprint(writer: WriterConnection) -> tuple[int, int]:
+        changes = writer.query("SELECT total_changes()")
+        version = writer.query("PRAGMA data_version")
+        values = (changes[0][0] if changes else None, version[0][0] if version else None)
+        if type(values[0]) is not int or type(values[1]) is not int:
+            raise AuditIntegrityError("PAPER_WRITER_FINGERPRINT_REFUSED")
+        return values[0], values[1]
+
+    def _trusted(self, writer: WriterConnection, fingerprint: tuple[int, int]) -> bool:
+        trust = self._trust
+        return trust is not None and trust.writer() is writer and trust.fingerprint == fingerprint
+
+    def _reset(self) -> None:
+        self._chains = {}
+        self._after = 0
+        self._financial_cut = None
+        self._unpublished = {}
+        self._known = {}
+
+    def _scopes(self, scope: VenueScope) -> tuple[VenueScope, ...]:
+        return (scope, *self._financial_scopes)
+
+    def _sync(self, writer: WriterConnection, scopes: Iterable[VenueScope]) -> None:
+        """Bring the verified replay to the database's current end, or refuse."""
+        self._home(writer)
+        requested = {_scope(scope) for scope in scopes}
+        fingerprint = self._fingerprint(writer)
+        incremental = self._trusted(writer, fingerprint)
+        self._trust = None
+        audit = AuditLog(writer, self.owner.clock)
+        if incremental:
+            audit.verify_new()
+        else:
+            self._reset()
+            audit.verify()
+        self._consume(writer)
+        for key, chain in self._chains.items():
+            if chain.mirrored:
+                self._verify_changed(writer, chain)
+            elif key in requested:
+                self._verify_mirrors(writer, chain)
+                chain.mirrored = True
+            chain.changed_orders.clear()
+            chain.changed_fills.clear()
+            chain.fills_removed = False
+        self._trust = _Trust(weakref.ref(writer), fingerprint)
+
+    def _consume(self, writer: WriterConnection) -> None:
+        while events := read_events(writer, after=self._after, limit=_BATCH):
+            for event in events:
+                if event.kind == _KIND:
+                    self._transition_event(event)
+                elif event.kind == FINANCIAL_EVENT_KIND and self.financial is not None:
+                    self._financial_event(writer, event)
+                self._after = event.sequence
+        if self.financial is not None and self._unpublished:
+            raise AuditIntegrityError("PAPER_FINANCIAL_NATIVE_HISTORY_NOT_FULLY_PUBLISHED")
+
+    def _stored(
+        self, payload: Mapping[str, JsonValue], base: JsonObject | None, base_sha256: str | None
+    ) -> _Stored:
+        """Re-derive the complete canonical transition bytes from one audited payload."""
+        if "storage" not in payload:
+            # A row written before delta storage: one complete transition object.
+            whole = payload.get("transition")
+            if not isinstance(whole, dict):
+                raise AuditIntegrityError("PAPER_JOURNAL_LINEAGE_CHANGED")
+            raw = canonical_json(whole).encode("ascii")
+            return _Stored(whole, raw, sha256(raw).hexdigest(), checkpoint=True, size=len(raw))
+        if set(payload) - {PAPER_MONEY_CODEC_FIELD} != _STORED or payload["storage"] != _STORAGE:
+            raise AuditIntegrityError("PAPER_TRANSITION_STORAGE_REFUSED")
+        digest = payload["transition_sha256"]
+        whole, change = payload["checkpoint"], payload["delta"]
+        if type(digest) is not str or payload["base_sha256"] != base_sha256:
+            raise AuditIntegrityError("PAPER_TRANSITION_BASE_CHANGED")
+        if isinstance(whole, dict) and change is None:
+            obj, size = whole, None
+        elif whole is None and base is not None:
+            obj, size = paper_delta.apply(base, change), len(canonical_json(change))
+        else:
+            raise AuditIntegrityError("PAPER_TRANSITION_STORAGE_REFUSED")
+        raw = canonical_json(obj).encode("ascii")
+        if sha256(raw).hexdigest() != digest:
+            raise AuditIntegrityError("PAPER_TRANSITION_DIGEST_CHANGED")
+        return _Stored(
+            obj, raw, digest, checkpoint=size is None, size=len(raw) if size is None else size
+        )
+
+    def _transition_event(self, event: OutboxEvent) -> None:
+        payload = event.payload
+        marker = payload.get(PAPER_MONEY_CODEC_FIELD)
+        if PAPER_MONEY_CODEC_FIELD in payload and (
+            type(marker) is not str or marker != _MONEY_CODEC.value
+        ):
+            raise AuditIntegrityError("PAPER_MONEY_CODEC_VERSION_REFUSED")
+        key, revision = payload.get("scope"), payload.get("revision")
+        chain = self._chains.get(key) if type(key) is str else None
+        if type(key) is not str or type(revision) is not int:
+            raise AuditIntegrityError("PAPER_JOURNAL_LINEAGE_CHANGED")
+        if revision != (1 if chain is None else len(chain.revisions) + 1):
+            raise AuditIntegrityError("PAPER_JOURNAL_LINEAGE_CHANGED")
+        known = self._known.pop(event.event_id, None)
+        if (
+            known is not None
+            and known.saved is not None
+            and known.stored is not None
+            and known.text == canonical_json(payload)
+            and (known.saved.sequence, known.saved.audit_sequence, known.saved.revision)
+            == (event.sequence, event.audit_sequence, revision)
+        ):
+            # This exact payload: _storage proved it re-derives these bytes from the replay.
+            stored, saved = known.stored, known.saved
+        else:
+            stored = self._stored(
+                payload,
+                None if chain is None else chain.obj,
+                None if chain is None else chain.revisions[-1].sha256,
+            )
+            saved = PaperSaved(
+                transition=decode_transition(stored.raw),
+                revision=revision,
+                sequence=event.sequence,
+                audit_sequence=event.audit_sequence,
+                event_id=event.event_id,
+            )
+        transition = saved.transition
+        if transition.expected_revision != revision - 1 or _scope(transition.scope) != key:
+            raise AuditIntegrityError("PAPER_JOURNAL_LINEAGE_CHANGED")
+        if chain is None:
+            chain = _Chain(scope=transition.scope, genesis=saved, latest=saved, obj=stored.obj)
+            self._chains[key] = chain
+        elif transition.operation_id in chain.operations:
+            raise AuditIntegrityError("PAPER_OPERATION_ID_REPEATED")
+        chain.operations[transition.operation_id] = len(chain.revisions)
+        chain.revisions.append(
+            _Revision(
+                transition.operation_id,
+                event.sequence,
+                event.audit_sequence,
+                event.event_id,
+                stored.sha256,
+                stored.checkpoint,
+            )
+        )
+        chain.sequences.append(event.sequence)
+        chain.latest, chain.obj = saved, stored.obj
+        if stored.checkpoint:
+            chain.checkpoint_size, chain.delta_bytes = stored.size, 0
+        else:
+            chain.delta_bytes += stored.size
+        self._replay_mirrors(chain, transition)
+        if self.financial is not None and key in self._financial_keys:
+            if saved.audit_sequence in self._unpublished:
+                raise AuditIntegrityError("PAPER_FINANCIAL_NATIVE_AUDIT_ID_REPEATED")
+            self._unpublished[saved.audit_sequence] = saved
+
+    def _financial_event(self, writer: WriterConnection, event: OutboxEvent) -> None:
+        if self.financial is None:
+            raise RepositoryError("PAPER_FINANCIAL_NOT_BOUND")
+        payload = event.payload
+        identity = payload.get("transition_audit_sequence")
+        saved = self._unpublished.pop(identity, None) if type(identity) is int else None
+        if saved is None:
+            raise AuditIntegrityError("PAPER_FINANCIAL_NATIVE_TRANSITION_MISSING")
+        known = self._known.pop(event.event_id, None)
+        if known is not None and known.cut is not None and known.text == canonical_json(payload):
+            self._financial_cut = known.cut
+            return
+        self._financial_cut = self.financial.verify(
+            writer, payload, saved, self._financial_cut, event.audit_sequence
+        )
+
+    def _replay_mirrors(self, chain: _Chain, transition: PaperTransition) -> None:
+        """Native row revisions, advanced only for the facts this transition changed."""
+        for facts in transition.orders:
+            client_id = _client_id(facts)
+            if client_id is not None and chain.order_facts.get(client_id) == facts:
+                continue
+            candidate = _order(facts, 1)
+            prior = chain.orders.get(candidate.client_id)
+            if prior is not None:
+                self._lineage(prior, candidate)
+                candidate = _order(facts, prior.revision)
+                if candidate != prior:
+                    candidate = _order(facts, prior.revision + 1)
+            chain.orders[candidate.client_id] = candidate
+            chain.order_facts[candidate.client_id] = facts
+            chain.changed_orders.add(candidate.client_id)
+        present: set[str] = set()
+        for fill_facts in transition.fills:
+            trade_id = fill_facts.fill.trade_id
+            present.add(trade_id)
+            if chain.fill_facts.get(trade_id) == fill_facts:
+                continue
+            chain.fills[trade_id] = _fill(fill_facts)
+            chain.fill_facts[trade_id] = fill_facts
+            chain.changed_fills.add(trade_id)
+        if len(present) != len(chain.fills):
+            for trade_id in set(chain.fills) - present:
+                del chain.fills[trade_id]
+                del chain.fill_facts[trade_id]
+            chain.fills_removed = True
+
+    def _verify_mirrors(self, writer: WriterConnection, chain: _Chain) -> None:
+        """Verify every actual generic audited materialization against the replay."""
+        scope = chain.scope
         actual_order_ids = {
             row[0]
             for row in writer.query(
@@ -233,15 +517,10 @@ class PaperRepository:
                 (RiskBook.PAPER.value, scope.venue_id.value, scope.segment.value),
             )
         }
-        if actual_order_ids != set(orders):
+        if actual_order_ids != set(chain.orders):
             raise AuditIntegrityError("PAPER_ORDER_MIRROR_SET_CHANGED")
-        for client_id, expected in orders.items():
-            actual = load_row(
-                writer, PaperOrderRow, (client_id,), self.owner.clock, money_codec=_MONEY_CODEC
-            )
-            if actual != expected:
-                raise AuditIntegrityError("PAPER_ORDER_MIRROR_CHANGED")
-        fills = {_fill(facts).trade_id: _fill(facts) for facts in history[-1].transition.fills}
+        for client_id in chain.orders:
+            self._verify_order(writer, chain, client_id)
         actual_fill_ids = {
             row[0]
             for row in writer.query(
@@ -249,54 +528,107 @@ class PaperRepository:
                 (RiskBook.PAPER.value, scope.venue_id.value, scope.segment.value),
             )
         }
-        if actual_fill_ids != set(fills):
+        if actual_fill_ids != set(chain.fills):
             raise AuditIntegrityError("PAPER_FILL_MIRROR_SET_CHANGED")
-        for expected_fill in fills.values():
-            key = (
-                expected_fill.venue_id.value,
-                expected_fill.venue.value,
-                expected_fill.symbol,
-                expected_fill.trade_id,
-            )
-            actual_fill = load_row(
-                writer, PaperFillRow, key, self.owner.clock, money_codec=_MONEY_CODEC
-            )
-            if actual_fill != expected_fill:
-                raise AuditIntegrityError("PAPER_FILL_MIRROR_CHANGED")
+        for trade_id in chain.fills:
+            self._verify_fill(writer, chain, trade_id)
 
-    def _financial_native(self, writer: WriterConnection) -> tuple[PaperSaved, ...]:
-        if self.financial is None:
-            raise RepositoryError("PAPER_FINANCIAL_NOT_BOUND")
-        scopes = {r.profile.capabilities.scope for r in self.financial.policy.instruments}
-        rows = [r for scope in scopes for r in self._read(writer, scope)]
-        return tuple(sorted(rows, key=lambda r: r.audit_sequence))
+    def _verify_changed(self, writer: WriterConnection, chain: _Chain) -> None:
+        """Rows the transitions appended since the last verification changed."""
+        if chain.fills_removed:
+            self._verify_mirrors(writer, chain)
+            return
+        for client_id in sorted(chain.changed_orders):
+            self._verify_order(writer, chain, client_id)
+        for trade_id in sorted(chain.changed_fills):
+            self._verify_fill(writer, chain, trade_id)
+
+    def _verify_order(self, writer: WriterConnection, chain: _Chain, client_id: str) -> None:
+        actual = load_row(
+            writer, PaperOrderRow, (client_id,), self.owner.clock, money_codec=_MONEY_CODEC
+        )
+        if actual != chain.orders[client_id]:
+            raise AuditIntegrityError("PAPER_ORDER_MIRROR_CHANGED")
+
+    def _verify_fill(self, writer: WriterConnection, chain: _Chain, trade_id: str) -> None:
+        expected = chain.fills[trade_id]
+        actual = load_row(
+            writer, PaperFillRow, _fill_key(expected), self.owner.clock, money_codec=_MONEY_CODEC
+        )
+        if actual != expected:
+            raise AuditIntegrityError("PAPER_FILL_MIRROR_CHANGED")
+
+    def _rebuild(
+        self, writer: WriterConnection, chain: _Chain, start: int, stop: int
+    ) -> list[PaperSaved]:
+        """Revisions [start, stop) from the nearest checkpoint, each digest re-proven."""
+        if start == len(chain.revisions) - 1:
+            return [chain.latest]
+        first = start
+        while not chain.revisions[first].checkpoint:
+            first -= 1
+        audit = AuditLog(writer, self.owner.clock)
+        obj: JsonObject | None = None
+        result: list[PaperSaved] = []
+        for index in range(first, stop):
+            revision = chain.revisions[index]
+            if index == len(chain.revisions) - 1 and index >= start:
+                result.append(chain.latest)
+                break
+            base_sha256 = None if index == 0 else chain.revisions[index - 1].sha256
+            stored = self._stored(audit.payload(revision.audit_sequence), obj, base_sha256)
+            if stored.sha256 != revision.sha256:
+                raise AuditIntegrityError("PAPER_TRANSITION_DIGEST_CHANGED")
+            obj = stored.obj
+            if index >= start:
+                result.append(
+                    PaperSaved(
+                        transition=decode_transition(stored.raw),
+                        revision=index + 1,
+                        sequence=revision.sequence,
+                        audit_sequence=revision.audit_sequence,
+                        event_id=revision.event_id,
+                    )
+                )
+        return result
+
+    def _saved_at(self, writer: WriterConnection, chain: _Chain, index: int) -> PaperSaved:
+        if index == len(chain.revisions) - 1:
+            return chain.latest
+        if index == 0:
+            return chain.genesis
+        return self._rebuild(writer, chain, index, index + 1)[0]
+
+    # -- reads -----------------------------------------------------------------------
 
     def financial_cut(self) -> PaperFinancialCut | None:
         if self.financial is None:
             raise RepositoryError("PAPER_FINANCIAL_NOT_BOUND")
 
         def read(writer: WriterConnection) -> PaperFinancialCut | None:
-            if self.financial is None:
-                raise RepositoryError("PAPER_FINANCIAL_NOT_BOUND")
-            return self.financial.read_pending(writer, self._financial_native(writer))
+            self._sync(writer, self._financial_scopes)
+            return self._financial_cut
 
         return self.owner.call(read)
 
-    def _validated_read(
-        self, writer: WriterConnection, scope: VenueScope
-    ) -> tuple[PaperSaved, ...]:
-        rows = self._read(writer, scope)
-        if self.financial is not None:
-            self.financial.read_pending(writer, self._financial_native(writer))
-        return rows
-
     def latest(self, scope: VenueScope) -> PaperSaved | None:
-        rows = self.owner.call(lambda writer: self._validated_read(writer, scope))
-        return rows[-1] if rows else None
+        def read(writer: WriterConnection) -> PaperSaved | None:
+            self._sync(writer, self._scopes(scope))
+            chain = self._chains.get(_scope(scope))
+            return None if chain is None else chain.latest
+
+        return self.owner.call(read)
 
     def operation(self, scope: VenueScope, operation_id: str) -> PaperSaved | None:
-        rows = self.owner.call(lambda writer: self._validated_read(writer, scope))
-        return next((row for row in rows if row.transition.operation_id == operation_id), None)
+        def read(writer: WriterConnection) -> PaperSaved | None:
+            self._sync(writer, self._scopes(scope))
+            chain = self._chains.get(_scope(scope))
+            if chain is None or type(operation_id) is not str:
+                return None
+            index = chain.operations.get(operation_id)
+            return None if index is None else self._saved_at(writer, chain, index)
+
+        return self.owner.call(read)
 
     def batches(self, scope: VenueScope, *, after: int, limit: int) -> tuple[PaperSaved, ...]:
         if (
@@ -306,11 +638,21 @@ class PaperRepository:
             or not 1 <= limit <= _BATCH
         ):
             raise RepositoryError("PAPER_BATCH_BOUNDS_REFUSED")
-        return self.owner.call(
-            lambda writer: tuple(
-                row for row in self._validated_read(writer, scope) if row.sequence > after
-            )[:limit]
-        )
+
+        def read(writer: WriterConnection) -> tuple[PaperSaved, ...]:
+            self._sync(writer, self._scopes(scope))
+            chain = self._chains.get(_scope(scope))
+            if chain is None:
+                return ()
+            start = bisect_right(chain.sequences, after)
+            stop = min(start + limit, len(chain.revisions))
+            if start >= stop:
+                return ()
+            return tuple(self._rebuild(writer, chain, start, stop))
+
+        return self.owner.call(read)
+
+    # -- commit ----------------------------------------------------------------------
 
     @staticmethod
     def _lineage(prior: PaperOrderRow, proposed: PaperOrderRow) -> None:
@@ -323,18 +665,28 @@ class PaperRepository:
             raise RepositoryConflictError("PAPER_NATIVE_IDENTITY_CHANGED")
 
     def _changes(
-        self, writer: WriterConnection, proposed: PaperTransition
+        self, writer: WriterConnection, chain: _Chain | None, proposed: PaperTransition
     ) -> tuple[list[tuple[PaperOrderRow, PaperOrderRow | None]], list[PaperFillRow]]:
+        """Rows to write; the verified replay stands for every row it already holds."""
         orders: list[tuple[PaperOrderRow, PaperOrderRow | None]] = []
         for facts in proposed.orders:
+            client_id = _client_id(facts)
+            if (
+                chain is not None
+                and client_id is not None
+                and chain.order_facts.get(client_id) == facts
+            ):
+                continue
             candidate = _order(facts, 1)
-            prior = load_row(
-                writer,
-                PaperOrderRow,
-                (candidate.client_id,),
-                self.owner.clock,
-                money_codec=_MONEY_CODEC,
-            )
+            prior = None if chain is None else chain.orders.get(candidate.client_id)
+            if prior is None:
+                prior = load_row(
+                    writer,
+                    PaperOrderRow,
+                    (candidate.client_id,),
+                    self.owner.clock,
+                    money_codec=_MONEY_CODEC,
+                )
             if prior is not None:
                 self._lineage(prior, candidate)
                 candidate = _order(facts, prior.revision)
@@ -344,16 +696,19 @@ class PaperRepository:
             orders.append((candidate, prior))
         fills: list[PaperFillRow] = []
         for facts_fill in proposed.fills:
+            trade_id = facts_fill.fill.trade_id
+            if chain is not None and chain.fill_facts.get(trade_id) == facts_fill:
+                continue
             candidate_fill = _fill(facts_fill)
-            key = (
-                candidate_fill.venue_id.value,
-                candidate_fill.venue.value,
-                candidate_fill.symbol,
-                candidate_fill.trade_id,
-            )
-            prior_fill = load_row(
-                writer, PaperFillRow, key, self.owner.clock, money_codec=_MONEY_CODEC
-            )
+            prior_fill = None if chain is None else chain.fills.get(trade_id)
+            if prior_fill is None:
+                prior_fill = load_row(
+                    writer,
+                    PaperFillRow,
+                    _fill_key(candidate_fill),
+                    self.owner.clock,
+                    money_codec=_MONEY_CODEC,
+                )
             if prior_fill is not None:
                 if prior_fill != candidate_fill:
                     raise RepositoryConflictError("PAPER_FILL_CONTENT_CHANGED")
@@ -388,21 +743,55 @@ class PaperRepository:
         if updated.rowcount != 1:
             raise RepositoryConflictError("PAPER_ORDER_CAS_LOST")
 
+    @staticmethod
+    def _storage(
+        chain: _Chain | None, obj: JsonObject, raw: bytes, digest: str
+    ) -> tuple[dict[str, JsonValue], _Stored]:
+        """A delta against the previous revision, or a checkpoint when deltas add up.
+
+        Either row is proven exactly as ``_stored`` reads it before it is written.
+        """
+        base = None if chain is None else chain.revisions[-1].sha256
+        change = [] if chain is None else paper_delta.diff(chain.obj, obj)
+        size = len(canonical_json(change))
+        body: dict[str, JsonValue]
+        if (
+            chain is not None
+            and change
+            and chain.delta_bytes + size < chain.checkpoint_size
+            and _reproduces(chain.obj, change, digest)
+        ):
+            body = {"checkpoint": None, "delta": change}
+            stored = _Stored(obj, raw, digest, checkpoint=False, size=size)
+        else:
+            if sha256(canonical_json(obj).encode("ascii")).hexdigest() != digest:
+                raise AuditIntegrityError("PAPER_TRANSITION_NOT_REPRODUCIBLE")
+            body = {"checkpoint": obj, "delta": None}
+            stored = _Stored(obj, raw, digest, checkpoint=True, size=len(raw))
+        return {
+            "storage": _STORAGE,
+            "transition_sha256": digest,
+            "base_sha256": base,
+            **body,
+        }, stored
+
     def _commit_pending(
         self,
         writer: WriterConnection,
         proposed: PaperTransition,
         financial_inputs: PaperFinancialInputs | None = None,
-    ) -> PaperSaved:
-        rows = self._read(writer, proposed.scope)
-        duplicate = next(
-            (row for row in rows if row.transition.operation_id == proposed.operation_id), None
-        )
-        if duplicate is not None:
-            if encode_transition(duplicate.transition) != encode_transition(proposed):
+    ) -> tuple[PaperSaved, dict[str, _Known]]:
+        self._sync(writer, self._scopes(proposed.scope))
+        key = _scope(proposed.scope)
+        chain = self._chains.get(key)
+        raw = encode_transition(proposed)
+        digest = sha256(raw).hexdigest()
+        duplicate = None if chain is None else chain.operations.get(proposed.operation_id)
+        if chain is not None and duplicate is not None:
+            if chain.revisions[duplicate].sha256 != digest:
                 raise RepositoryConflictError("PAPER_OPERATION_CONTENT_CHANGED")
-            return duplicate
-        previous = rows[-1] if rows else None
+            return self._saved_at(writer, chain, duplicate), {}
+        previous = None if chain is None else chain.latest
         revision = 1 if previous is None else previous.revision + 1
         if proposed.expected_revision != revision - 1 or (previous is None) != (
             proposed.operation == "GENESIS"
@@ -414,12 +803,10 @@ class PaperRepository:
         if self.financial is not None:
             if financial_inputs is None:
                 raise RepositoryError("PAPER_FINANCIAL_CAPTURE_MISSING")
-            financial_cut = self.financial.propose_pending(
-                writer, self._financial_native(writer), proposed, financial_inputs
-            )
+            financial_cut = self.financial.propose(self._financial_cut, proposed, financial_inputs)
         elif financial_inputs is not None:
             raise RepositoryError("PAPER_FINANCIAL_CAPTURE_WITHOUT_OWNER")
-        orders, fills = self._changes(writer, proposed)
+        orders, fills = self._changes(writer, chain, proposed)
         effects = {
             effect_key(row, money_codec=_MONEY_CODEC): effect_hash(row, money_codec=_MONEY_CODEC)
             for row, _ in orders
@@ -432,13 +819,10 @@ class PaperRepository:
                 for row in fills
             }
         )
-        payload = {
-            "scope": _scope(proposed.scope),
-            "revision": revision,
-            "transition": plain_object(loads_strict(encode_transition(proposed))),
-            "effects": effects,
-        }
-        payload = codec_payload(payload, _MONEY_CODEC)
+        body, stored = self._storage(chain, plain_object(loads_strict(raw)), raw, digest)
+        payload = codec_payload(
+            {"scope": key, "revision": revision, **body, "effects": effects}, _MONEY_CODEC
+        )
         audit = AuditLog(writer, self.owner.clock).append_pending(
             "PAPER_TRANSITION", payload, self.context
         )
@@ -459,9 +843,13 @@ class PaperRepository:
             audit_sequence=audit.sequence,
             event_id=event_id,
         )
+        known = {event_id: _Known(canonical_json(payload), saved=saved, stored=stored)}
         if self.financial is not None and financial_cut is not None:
-            self.financial.publish_pending(writer, saved, financial_cut)
-        return saved
+            published, financial_payload = self.financial.publish_pending(
+                writer, saved, financial_cut
+            )
+            known[published] = _Known(canonical_json(financial_payload), cut=financial_cut)
+        return saved, known
 
     async def commit(self, transition: PaperTransition) -> PaperSaved:
         proposed = decode_transition(encode_transition(transition))
@@ -476,8 +864,17 @@ class PaperRepository:
 
         def apply(writer: WriterConnection) -> PaperSaved:
             self._home(writer)
-            with writer.transaction():
-                return self._commit_pending(writer, proposed, financial_inputs)
+            try:
+                with writer.transaction():
+                    saved, known = self._commit_pending(writer, proposed, financial_inputs)
+            except BaseException:
+                self._trust = None
+                raise
+            if self._trust is not None:
+                # The replay plus this commit's own rows, verified incrementally next read.
+                self._trust = _Trust(weakref.ref(writer), self._fingerprint(writer))
+                self._known.update(known)
+            return saved
 
         # WriterThread delivers only after the original FULL transaction exits.
         return await self.owner.run(apply)
@@ -488,11 +885,15 @@ class PaperRepository:
     async def acknowledge(
         self, scope: VenueScope, *, sequence: int, expected_revision: int | None
     ) -> None:
-        # Execute on the same single writer; Outbox.call re-enters only its owner.
-        await self.owner.run(
-            lambda _writer: self.outbox.acknowledge(
-                "paper-events:" + _scope(scope),
-                through=sequence,
-                expected_revision=expected_revision,
-            )
-        )
+        consumer = "paper-events:" + _scope(scope)
+
+        def apply(writer: WriterConnection) -> None:
+            trusted = self._trusted(writer, self._fingerprint(writer))
+            self._trust = None
+            # Execute on the same single writer; Outbox.call re-enters only its owner.
+            self.outbox.acknowledge(consumer, through=sequence, expected_revision=expected_revision)
+            if trusted:
+                # Only the cursor row and its audit row were added; the next read verifies it.
+                self._trust = _Trust(weakref.ref(writer), self._fingerprint(writer))
+
+        await self.owner.run(apply)

@@ -1,0 +1,32 @@
+{
+  "format": "p6.cancel-lifetime-affected-old.v1",
+  "selectors": [
+    {
+      "selector": "tests/unit/service/test_brain_account_status_transport.py::test_cancelled_status_rejects_late_report_done_and_wrong_session_ack",
+      "change": "Current exact late report now consumes cleanup-only; old unconditional raises and following ACK assumption are superseded. DONE_OK/no-completed assertions remain required.",
+      "old_bytes_edited": false
+    },
+    {
+      "selector": "tests/unit/service/test_brain_account_status_transport.py::test_eof_fresh_hello_new_sid_and_elapsed_time_never_clear_unknown_work",
+      "change": "Old immediate file-absence assertion changes to exact held original permit. UNKNOWN/admission/other-provider guards unchanged.",
+      "old_bytes_edited": false
+    },
+    {
+      "selector": "tests/unit/service/test_brain_account_status_transport.py::test_actual_intent_expiry_never_executes_unsent_or_clears_sent_work",
+      "change": "Sent branch keeps expired original permit until real cleanup; unsent still retires. Whole function has2cases, parent selects meaningful scope.",
+      "old_bytes_edited": false
+    },
+    {
+      "selector": "tests/unit/service/test_brain_account_status_transport.py::test_sending_status_fences_quiescence_and_cancel_requires_exact_ack",
+      "change": "Actually affected ACK now also retires retained permit; old correlation/quiescence assertions remain valid.",
+      "old_bytes_edited": false
+    },
+    {
+      "selector": "tests/unit/service/test_brain_account_status_transport.py::test_cancel_cleanup_ack_requires_exact_current_empty_transient_tuple",
+      "change": "Actually affected valid ACK tail now performs real owner retirement; original3 negative guard cases remain required.",
+      "old_bytes_edited": false
+    }
+  ],
+  "no_old_test_changes": true,
+  "parent_disposition_after_actual_results": true
+}

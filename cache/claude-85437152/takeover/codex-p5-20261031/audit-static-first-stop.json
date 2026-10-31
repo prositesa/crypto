@@ -1,0 +1,26 @@
+{
+  "commands": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "src/trader/admin/api/api.py",
+        "src/trader/store/audit_db.py",
+        "src/trader/sys/service/admin_wiring.py",
+        "tests/unit/service/test_admin_api.py",
+        "tests/unit/service/test_admin_wiring.py"
+      ],
+      "exit": 1,
+      "log_sha256": "78625678e76279e472076f22e230ea36169634dbf41cf03b4fbeb78608077cff"
+    }
+  ],
+  "all_green": false,
+  "source_pins": {
+    "src/trader/admin/api/api.py": "a4dbbf4460d0e3fbed5b0d6f1a7bdc986d808fd7701970badd82e223ca67ede9",
+    "src/trader/store/audit_db.py": "d0cd6a3100e8a5523a812dc96ac35555c92f99653a9987d2ec2c64f3b17e1df5",
+    "src/trader/sys/service/admin_wiring.py": "02e1aaeacf03a8e52915e248ba738301289d6f9335b0d3df88f34d87f89f9929",
+    "tests/unit/service/test_admin_api.py": "a03af10337ddd3e3322510002f8d800f515fe4cbd27713b23432a700ceecb738",
+    "tests/unit/service/test_admin_wiring.py": "893545f9d62a68f4c4668fe952b802fca8015c50503b8a7c3b29ed02bcb109fc"
+  }
+}

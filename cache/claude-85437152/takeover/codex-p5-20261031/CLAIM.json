@@ -1,0 +1,44 @@
+{
+  "format": "p5.claude-85437152-explicit-user-takeover.v1",
+  "owner": "ROOT Codex01a187fc / win-naji",
+  "previous_owner": "Claude85437152; stopped as explicitly confirmed by human",
+  "user_date": "2026-10-31",
+  "user_decisions": [
+    "Take over unfinished Phase5 from Claude through full closure, then complete Phase6 fully.",
+    "Subsequent explicit steering: work on Phase5 andPhase6 in parallel."
+  ],
+  "effective_order": "Independent P5/P6 work parallel with disjoint leases; full closure of5 and6 remains required, then preserved7 then8. No transfer of9-20 or waiver of user-only acts/gates.",
+  "plans_sha256": {
+    "p5-design": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+    "si-design": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+    "linux-design": "39918b4daaacbcf41361c751b203d5510f044552c6d5f105a37810fe41c552da",
+    "mv-design": "c3cc2d539ea348e4609eec26bca2d2456b88f57e715566206673696d74024619",
+    "fv-design": "62407849afa86b739146198686cb73dd0869a2ecb57d735763f1278c39ad1b35"
+  },
+  "effective_amendments": "P5 AMENDMENT5 keyless Core/SafeBox IO custody; P5 AMD4/FV named cross-plan ownership; LinuxAMENDMENT6; SI6A; Q-SI3-1/A3 retained Linux vault until SI9; latest user parallel5/6 ownership. No Core exchange writes.",
+  "source_pr76": "694f9bfd458ea34c5f42bd615280fe958283385d",
+  "source_main": "739070b4f097e081876630d0808b9e89d57d0d94",
+  "source_p6": "cc6a42427dc7248b3651089c888e0daf3fd00e81",
+  "existing_pr": "https://github.com/prositesa/crypto/pull/76",
+  "code_before": {
+    "src/trader/admin/api/api.py": "a4dbbf4460d0e3fbed5b0d6f1a7bdc986d808fd7701970badd82e223ca67ede9",
+    "src/trader/store/audit_db.py": "d0cd6a3100e8a5523a812dc96ac35555c92f99653a9987d2ec2c64f3b17e1df5",
+    "src/trader/sys/service/admin_wiring.py": "d90cb06fbdd1c928286abd59087bf461f4f8be61cbd643e73948408757fed0e1",
+    "tests/unit/service/test_admin_api.py": "a03af10337ddd3e3322510002f8d800f515fe4cbd27713b23432a700ceecb738",
+    "tests/unit/service/test_admin_wiring.py": "db796124faf7956f0ec5f3a8cda869168939991e8c5bc1db085d42e3be631d36"
+  },
+  "worktrees_clean": true,
+  "last_claude_step": "StoreControlAudit/AuthorityAudit using real core.db WriterThread; uid-n actor fixes AuthorityState rejection. Last assistant messages read safely; no transcript content copied.",
+  "reported_check": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\linux-gate\\adhoc\\run-0184\\summary.json",
+    "sha256": "ae42abb7760645696f6206642ba5a6787347ee7bb3cc429f73505f8df61c3c13",
+    "passed": 2262,
+    "head": "unknown",
+    "source_binding": "UNRESOLVED: old receipt says head unknown; no full current acceptance borrowed. Preserve result; qualify exact identity before claiming current pass."
+  },
+  "next": "Qualify existing PR76 audit-only goal using saved checks/source identity and meaningful affected/authoritative/router checks + review; continue E17 Store reads then real service composition/account.subscribe and named portal integration. SI9 follows E17; other current P5 open debts/exit report preserved.",
+  "parallel_leases": "Parent P5 admin/store/service files; SAME running P6 code author only runtime.py + new status_cancel_cleanup_lifetime test, cache-only e8e50a50. No concurrent app.py/admin_wiring.py edit. Parent owns gates/git/merge/deploy; one integrated review per substantive PR.",
+  "sync": "Start sync22675 and status24577 returned LOCK_BUSY; existing publisher retained, no unlock/deletion override. Ordinary branch/source pushes continue; mirror completion not claimed.",
+  "phase5_closed": false,
+  "phase6_closed": false
+}

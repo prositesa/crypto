@@ -1,0 +1,109 @@
+{
+  "cases": 20,
+  "format": "p6.cancel-lifetime-literal-selectors.v1",
+  "functions": 9,
+  "reserved_request_absent": true,
+  "selectors": [
+    {
+      "ast_sha256": "85f2835572b6ab725e356a9f2e18d983df7e20a28ea47848b5fbd18baf3c0993",
+      "cases": 1,
+      "parameters": [],
+      "selector": "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_dispatched_cancel_keeps_exact_permit_but_denies_admission_until_cleanup"
+    },
+    {
+      "ast_sha256": "64fbace254dc8e434b1e2cd1be7a73169d3941e9baf7d0bdbf6ca125dc9b7746",
+      "cases": 2,
+      "parameters": [
+        {
+          "names": [
+            "reported"
+          ],
+          "values": [
+            false,
+            true
+          ]
+        }
+      ],
+      "selector": "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_known_unsent_or_already_clean_report_retires_immediately"
+    },
+    {
+      "ast_sha256": "b68b86af24c6d297bfed3f57864149cc24d069e3d5877923a99335ede1c16af1",
+      "cases": 1,
+      "parameters": [],
+      "selector": "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_popped_queue_without_delivery_proof_is_not_relabelled_unsent"
+    },
+    {
+      "ast_sha256": "0495c731299d0694e2624dfcfd7e14e9f8fd6de9f4054ac2243742b86a4be19a",
+      "cases": 4,
+      "parameters": [
+        {
+          "names": [
+            "cancel_sent"
+          ],
+          "values": [
+            false,
+            true
+          ]
+        },
+        {
+          "names": [
+            "positive"
+          ],
+          "values": [
+            false,
+            true
+          ]
+        }
+      ],
+      "selector": "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_late_clean_current_report_only_retires_cancelled_operation"
+    },
+    {
+      "ast_sha256": "94d6e1bd18b07ec67e748d77dca42d90e27f35000de95dba694c5ba63dc7417c",
+      "cases": 8,
+      "parameters": [
+        {
+          "names": [
+            "fault"
+          ],
+          "values": [
+            "account",
+            "sid",
+            "operation",
+            "hash",
+            "tree",
+            "past",
+            "future",
+            "foreign"
+          ]
+        }
+      ],
+      "selector": "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_foreign_or_stale_late_report_cannot_retire_the_current_permit"
+    },
+    {
+      "ast_sha256": "87866005d816480b3a8105d88cde78a4acaa2b341cdd1829c34d3e8f5295a8a8",
+      "cases": 1,
+      "parameters": [],
+      "selector": "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_unknown_detach_new_hello_or_elapsed_time_never_proves_cleanup"
+    },
+    {
+      "ast_sha256": "8cc0b9175edc7095ceea1fa0c92983bbc0c8eb6d32e060571b367d86f4191b5e",
+      "cases": 1,
+      "parameters": [],
+      "selector": "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_real_retirement_custody_failure_preserves_io_debt_after_clean_ack"
+    },
+    {
+      "ast_sha256": "ce6dc55fc0305740daf5ee2fc38098a0e4bb0e5dd448c307ffd5a557d286e501",
+      "cases": 1,
+      "parameters": [],
+      "selector": "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_sending_cancel_retains_original_fence_input_until_late_clean_result"
+    },
+    {
+      "ast_sha256": "ef82add0bd9a0f0bf2ebcee717d6e9e47665d78d8320cfcb25dc82385de89175",
+      "cases": 1,
+      "parameters": [],
+      "selector": "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_installation_admission_hold_does_not_block_deny_only_cleanup_or_clear_io_debt"
+    }
+  ],
+  "test_sha256": "2bad0bc946d87c1f928786d0d4ecaf7cc1bbe4b8dcf73a0451c21ba53694c17e",
+  "tests_imported_or_native": false
+}

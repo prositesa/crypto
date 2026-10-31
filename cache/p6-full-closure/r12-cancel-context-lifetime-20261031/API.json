@@ -1,0 +1,10 @@
+{
+  "cleanup": "Existing exact current CANCELLED ACK guard is unchanged. A current fully correlated late CANCELLING AccountStatusReportV1 under contract511 Root+EOF+pipe-close producer guarantee may release cleanup only, even before queued CANCEL send. No report/completed receipt/status/DONE_OK stored; UNKNOWN rejects.",
+  "finish_cleanup": "_finish_status_cleanup requires actual pending/exchange Session/intent object identity, clears only exact physical exchange and queued cancel, then unchanged exact owner.retire_status provider/SID/op/SHA/fsync guard. Actual retirement IO failure leaves _status_pending +existing context IO/broken debt, never falsely admits work.",
+  "format": "p6.cancel-lifetime-api.v1",
+  "known_unsent": "New _status_still_queued matches exact original Session +AccountStatusCheckV1 full account/SID/op/context SHA still in owned outbox; phase label alone cannot prove unsent.",
+  "preserved": "No new fields/enums/Root failure interpretation/no expiry or EOF proof/no retry/timeout/default; LOGIN retirement/inference/market/other providers unchanged. Existing owner retirement guard/error body is exact extraction into _retire_status_permit.",
+  "public_API_changes": [],
+  "retire_status": "Immediately revoke admission through unchanged cancellation/final view/busy guards. Only exact still-queued or already reported clean work retires immediately. Popped/SENDING/SENT/CANCELLING/UNKNOWN retain exact original permit with original expiry/no renewal.",
+  "wire_fields_or_budgets_changed": false
+}

@@ -1,0 +1,75 @@
+{
+  "MYPYPATH": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-cancel-context-lifetime-20261031\\files\\src;C:\\Users\\NSDAA\\.codex\\worktrees\\p6-status-intent\\CRYPTO\\src;C:\\Users\\NSDAA\\.codex\\worktrees\\p6-status-intent\\CRYPTO",
+  "all_green": true,
+  "commands": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-status-intent\\CRYPTO\\src\\trader\\agent\\brain\\runtime.py",
+        "-"
+      ],
+      "exit": 0,
+      "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "name": "ruff-final-runtime"
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-status-intent\\CRYPTO\\tests\\unit\\brain\\test_status_cancel_cleanup_lifetime.py",
+        "-"
+      ],
+      "exit": 0,
+      "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "name": "ruff-final-test_status_cancel_cleanup_lifetime"
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--no-cache",
+        "--check",
+        "--config",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-status-intent\\CRYPTO\\pyproject.toml",
+        "src/trader/agent/brain/runtime.py",
+        "tests/unit/brain/test_status_cancel_cleanup_lifetime.py"
+      ],
+      "exit": 0,
+      "log_sha256": "3bc53bf3e981a98a34a852e175bf9b77af841edea74fca595d9aedcbaf9a4938",
+      "name": "format-final"
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "mypy",
+        "--strict",
+        "--explicit-package-bases",
+        "--config-file",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-status-intent\\CRYPTO\\pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-cancel-context-lifetime-20261031\\mypy-cache-final",
+        "src/trader/agent/brain/runtime.py",
+        "tests/unit/brain/test_status_cancel_cleanup_lifetime.py"
+      ],
+      "exit": 0,
+      "log_sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2",
+      "name": "mypy-final"
+    }
+  ],
+  "config_sha256": "6352a7221d2a6ac8823f53aa77cac0f483c2b835c5cb85cfdc29227150d1b376",
+  "exclusive_lock": "static-final.lock",
+  "format": "p6.cancel-lifetime-static.v1",
+  "native": false,
+  "sources": {
+    "src/trader/agent/brain/runtime.py": "02cd62747742cb395bc1722f162ff2147e0f9f10017c035d2d260a594e2e9a15",
+    "tests/unit/brain/test_status_cancel_cleanup_lifetime.py": "2bad0bc946d87c1f928786d0d4ecaf7cc1bbe4b8dcf73a0451c21ba53694c17e"
+  }
+}

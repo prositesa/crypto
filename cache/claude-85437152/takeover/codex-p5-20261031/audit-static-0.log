@@ -1,0 +1,13 @@
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+  --> tests\unit\service\test_admin_wiring.py:97:46
+   |
+95 |     try:
+96 |         before = paper.call(lambda writer: Audit(writer, paper.clock).head())
+97 |         with pytest.raises(ValueError, match="core.db"):
+   |                                              ^^^^^^^^^
+98 |             StoreControlAudit(paper, timeout_ms=2_000)
+99 |         assert paper.call(lambda writer: Audit(writer, paper.clock).head()) == before
+   |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+Found 1 error.

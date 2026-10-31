@@ -1,0 +1,31 @@
+{
+  "format": "p5.e17-store-backed-admin-reads-code.v1",
+  "owner": "ROOT01a187fc/win-naji; codeauthor /root/p6_helper_runtime",
+  "source_basis": "d569f5e8d8313f828dcd3cf1be5b2c6b5072d196",
+  "plan_sha256": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+  "effective_scope": "P5 E17/4.3 as amended by AMENDMENT5, FV handoffs andlatestparallel5+6 decision. New readonly admin projection, no authority/write expansion.",
+  "new_only": [
+    "src/trader/store/repos/admin.py",
+    "src/trader/sys/service/admin_reads.py",
+    "tests/unit/service/test_admin_reads.py"
+  ],
+  "existing_only": [],
+  "readonly_pins": {
+    "pyproject.toml": "ce01fa674d0aaeaeabf70686ed79059981547f4b208a4de8b149c80662582ee6",
+    "src/trader/admin/api/api.py": "a4dbbf4460d0e3fbed5b0d6f1a7bdc986d808fd7701970badd82e223ca67ede9",
+    "src/trader_domain/admin_wire.py": "a5a0725af3b44477582df70ce4d89619dee6288c72af5691c5be505d0586a542",
+    "src/trader/store/repos/models.py": "42d14e30ca8367285d62e76d61a4dde08c5039a4543496d1fc00800aa7b39b1d",
+    "src/trader/store/repos/base.py": "93154fd8cfb64054eba5b0eadcbb0ef045d3ee9b7bf6a075976dcee32cfcd6df",
+    "src/trader/store/writer_thread.py": "f2220c640c3e935731ce78ac45b12288583648f1e4ca66f045ddf29a1221ee56",
+    "src/trader/store/connection.py": "9afb2c6047e85165ad2d3a94f7fd70a369ec3707b7e1666eb999cfbbf22db68f",
+    "src/trader/sys/control/authority.py": "c5e857f2983d5529c23f1bfe99474a4666c640831de687e4bfb28771a6cabeac"
+  },
+  "goal": "Implement bounded real-Store AdminReads for orders.list/fills.list/journal.tail, SQL strictly in new store/repos/admin.py; service admin_reads.py implements existing async AdminReads/ReadResult with explicit safe typed projections. Add live.status from actual injected AuthorityState and risk.status only from an actual existing typed risk state source if available; otherwise precise optional typed port and UNAVAILABLE, never invented ready/healthy. Other uncomposed account/protection/recon/subscription verbs remain None/UNAVAILABLE until their real producers are composed. No additional user questions or APIs.",
+  "integrity": "Existing owner-owned core.db WriterThread and migration/typed model/canonical data/clock rules. Bound by existing request limits and real writer ownership; fixed parameterized SQL only under trader.store. No raw exchange error/text, secret/internalpayload dump, dynamic SQL/table/column/arbreader or new grant. Decimal/canonical metadata accurate, no default freshness/accountfacts invented.",
+  "tests": "Meaningful tests through actual core.db WriterThread and real stored orders/fills/journal, limits/book separation/order/no-write/closed-writer/invalid-state, and actual AdminApi read response with injected real adapter. Existing honest store fixtures may be imported readonly. Exact new literal selectors/reserved request AST checks; no test imports/native by author. No fake native UID/auth/gate/realvenue/factory acceptance.",
+  "bounds": "ONLY three NEW cache proposal files, no existing edits/WT/Git/docs/manifest/native/network/router/agents/mapping. If existing API is insufficient, STOP before any extra file and return exact necessary delta; no SQL outsidestore or invented data producers.",
+  "output": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\takeover\\codex-p5-20261031\\e17-reads-20261031\\files",
+  "parallel": "Parent audit guard+audit tests are disjoint; parent qualifies/finishesPR76 audit-only before promoting next reads goal to its own reviewablePR. Author cache-only can progress while parent adopts/tests P6 runtime2. P6 app.py/runtime.py/admin_wiring.py/ownedfiles notedited.",
+  "phase5_closed": false,
+  "phase6_closed": false
+}

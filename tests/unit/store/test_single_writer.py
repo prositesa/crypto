@@ -54,14 +54,16 @@ NO_DATABASE_PACKAGES = ("trader_shim", "trader_harness", "trader_lab")
 # .cache/si-design/PLAN.md: 4.3 "ledger.py ... the sbox.db hash chain"; 4.4 web.sock "sbox
 # looks up sha256(cookie) in sbox.db.device itself"; 4.18 "sbox.db (/data/sb/state/sbox.db on
 # trader-sbox's private data mount (SF-P), sbox 0700, hash chain)" with its "journal index" and
-# "sbox journal"; task SI5 Perf "the sbox.db WAL commit included". Each file is pinned with its
-# exact number of openers, so a new opener anywhere in trader_safebox, or one more in these
-# files, is a violation.
+# "sbox journal"; task SI5 Perf "the sbox.db WAL commit included"; 4.18 table s_star "written
+# with synchronous=FULL in the backstop thread, off the gate.write path" (QR2-09, task SI6). Each
+# file is pinned with its exact number of openers, so a new opener anywhere in trader_safebox, or
+# one more in these files, is a violation.
 SAFE_BOX_OWN_DATABASE_OPENERS = {
     SRC / "trader_safebox" / "ledger.py": 1,  # the sbox.db ledger table (hash chain)
     SRC / "trader_safebox" / "gate" / "journal.py": 1,  # the sbox journal's placement index
     SRC / "trader_safebox" / "gate" / "web.py": 1,  # sbox.db.device (web.sock's device check)
     SRC / "trader_safebox" / "gate" / "bench.py": 2,  # SI5 Perf: its sbox.db commit and 1 s tick
+    SRC / "trader_safebox" / "guard" / "backstops.py": 1,  # SI6: sbox.db s_star (QR2-09, 4.18)
 }
 CORE_DATABASE_NAMES = ("core.db", "market.db")
 

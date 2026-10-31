@@ -872,7 +872,11 @@ class HelperSession:
             async with asyncio.timeout(max(0, remaining) / _NANOSECONDS):
                 if not self._complete and not self._cancel_sent:
                     self._cancel_sent = True
-                    await asyncio.get_running_loop().sock_sendall(self.connection, b"C")
+                    try:
+                        await asyncio.get_running_loop().sock_sendall(self.connection, b"C")
+                    except BrokenPipeError:
+                        # EPIPE proves no completion: only the unchanged wait verifier can.
+                        return await self.wait()
                 return await self.wait()
         except HelperFailureError:
             raise

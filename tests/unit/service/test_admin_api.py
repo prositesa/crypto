@@ -185,9 +185,9 @@ def test_the_reducing_verbs_call_the_desk_as_the_kernel_peer() -> None:
         ((name, argument),) = ports.calls
         assert name == expected[request.verb]
         if name == "stop_live":
-            assert argument == ("uid:1002", 1_000 + 5_000_000_000)
+            assert argument == ("uid-1002", 1_000 + 5_000_000_000)
         else:
-            assert argument == (RunRef(run_id="run-1", actor="uid:1002"), 1_000 + 5_000_000_000)
+            assert argument == (RunRef(run_id="run-1", actor="uid-1002"), 1_000 + 5_000_000_000)
 
 
 def test_limits_set_of_a_ceiling_bound_key_points_to_the_safe_box_page() -> None:
@@ -254,7 +254,7 @@ def test_an_authority_verb_writes_its_audit_row_first_and_stops_when_it_cannot()
                     "venue": "BYBIT",
                     "reason": REASON,
                 },
-                "uid:1002",
+                "uid-1002",
             ),
         ),
         ("resolve", (RiskBook.LIVE, VenueId.BYBIT)),
@@ -300,7 +300,7 @@ def test_refused_effects_answer_fixed_codes() -> None:
     ports.limit_code = None
     done = handle(ports, 0, limit)
     assert isinstance(done, DoneReply)
-    assert ports.calls[-1] == ("set_limit", (CORE_KEY, "2", "uid:0"))
+    assert ports.calls[-1] == ("set_limit", (CORE_KEY, "2", "uid-0"))
 
 
 def test_the_ceiling_bound_keys_are_his_and_nothing_else() -> None:
@@ -322,4 +322,4 @@ def test_the_ceiling_bound_keys_are_his_and_nothing_else() -> None:
 def test_admin_api_needs_its_ports() -> None:
     with pytest.raises(AdminApiError):
         AdminApi(object())  # type: ignore[arg-type]
-    assert actor_of(1002) == "uid:1002"
+    assert actor_of(1002) == "uid-1002"

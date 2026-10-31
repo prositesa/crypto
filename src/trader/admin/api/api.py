@@ -119,8 +119,9 @@ class AdminPorts:
 
 
 def actor_of(uid: int) -> str:
-    """The audit actor of a kernel-identified peer; never a name a frame supplied."""
-    return f"uid:{uid}"
+    """The audit actor of a kernel-identified peer; never a name a frame supplied. It is a
+    token AuthorityState accepts ([A-Za-z0-9][A-Za-z0-9_.-]*): ``uid-1002``."""
+    return f"uid-{uid}"
 
 
 class AdminApi:

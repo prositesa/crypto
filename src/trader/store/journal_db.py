@@ -256,7 +256,13 @@ class DbJournal:
         self._io(apply)
 
     def _replace_pending(
-        self, writer: WriterConnection, row: DispatchRow, previous: DispatchRow, action: str
+        self,
+        writer: WriterConnection,
+        row: DispatchRow,
+        previous: DispatchRow,
+        action: str,
+        *,
+        announce: bool = True,
     ) -> None:
         context = AuditContext(row.origin, "execution.db_journal", row.book)
         payload = {
@@ -278,7 +284,8 @@ class DbJournal:
         )
         if result.rowcount != 1:
             raise JournalConflictError("DB_DISPATCH_CAS_LOST")
-        outbox_pending(writer, self.clock, context, "ORDER_SUBMITTED", payload, audit.sequence)
+        if announce:
+            outbox_pending(writer, self.clock, context, "ORDER_SUBMITTED", payload, audit.sequence)
 
     def mark_sent_pending(self, writer: WriterConnection, key: DispatchKey) -> None:
         """Apply only the existing tx2 metadata stage in the caller's FULL transaction.
@@ -338,6 +345,46 @@ class DbJournal:
                 if result.rowcount != 1:
                     raise JournalConflictError("DB_ORDER_CAS_LOST")
 
+    def close_pending(
+        self,
+        writer: WriterConnection,
+        key: DispatchKey,
+        *,
+        state: str,
+        outcome_class: str | None,
+        exchange_id: str | None,
+    ) -> None:
+        """Close the dispatch row inside the caller's OMS outcome transaction.
+
+        NOT_SENT closes a CREATED row that never reached tx2 (O2). OUTCOME closes a SENT row
+        whose order reached a terminal state. A row already in that closed state is kept as
+        first written; every other state is refused. No send or exchange fact is created.
+        """
+        allowed = {"NOT_SENT": "CREATED", "OUTCOME": "SENT"}
+        if state not in allowed:
+            raise JournalConflictError("DB_DISPATCH_CLOSE_STATE_REFUSED")
+        text = key_text(key)
+        old = load_row(writer, DispatchRow, (text,), self.clock)
+        if old is None:
+            raise JournalConflictError("DB_UNRESERVED_KEY")
+        if old.state == state:
+            return
+        if old.state != allowed[state]:
+            raise JournalConflictError("DB_DISPATCH_CLOSE_FROM_STATE_REFUSED")
+        row = DispatchRow.model_validate(
+            {
+                **vars(old),
+                "state": state,
+                "outcome_class": outcome_class,
+                "exchange_id": exchange_id,
+                "revision": old.revision + 1,
+                "ts_utc_ns": now(self.clock),
+            },
+            strict=True,
+        )
+        action = "DISPATCH_NOT_SENT" if state == "NOT_SENT" else "DISPATCH_OUTCOME"
+        self._replace_pending(writer, row, old, action, announce=False)
+
     def mark_sent(self, key: DispatchKey) -> None:
         # Validate before submitting even when the writer queue is delayed.
         key_text(key)
@@ -387,6 +434,43 @@ class DbJournal:
                 return True
 
         return self._io(claim)
+
+    def handed(self, key: DispatchKey) -> bool:
+        """Whether the committed dispatch row already left CREATED (handed or settled)."""
+        text = key_text(key)
+
+        def read(writer: WriterConnection) -> bool:
+            row = load_row(writer, DispatchRow, (text,), self.clock)
+            return row is not None and row.state != "CREATED"
+
+        return self._io(read)
+
+    def dispatch_state(self, key: DispatchKey) -> str | None:
+        """The committed dispatch row state of one key, or None when TX1 never committed it.
+
+        DATA for an idempotent caller only: an existing row of any state is never a reason
+        to build, store or hand a second request for the same key.
+        """
+        text = key_text(key)
+
+        def read(writer: WriterConnection) -> str | None:
+            row = load_row(writer, DispatchRow, (text,), self.clock)
+            return None if row is None else row.state
+
+        return self._io(read)
+
+    def record(self, key: DispatchKey) -> DispatchRecord | None:
+        """The committed original DispatchRecord of one key, or None when TX1 never stored it.
+
+        DATA for the ExecEngine's restart scan only; never a right to build or send again.
+        """
+        text = key_text(key)
+
+        def read(writer: WriterConnection) -> DispatchRecord | None:
+            row = load_row(writer, DispatchRow, (text,), self.clock)
+            return None if row is None else _record(row)
+
+        return self._io(read)
 
     def note_pending(
         self, writer: WriterConnection, key: DispatchKey, evidence: JournalEvidence

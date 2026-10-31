@@ -179,6 +179,17 @@ def test_literal_complete_form_is_only_form_evidence(segment: ContractVenue) -> 
     assert observed.reasons == ()
 
 
+@pytest.mark.parametrize("segment", [B, OX, P])
+def test_normalized_native_expiry_makes_a_protective_stop_invalid(segment: ContractVenue) -> None:
+    """A protective stop that expires on its own is never FORM_VALID, whichever field says so."""
+    row = native_row(segment)
+    assert row.good_till_date_ms is None
+    expiring = row.model_copy(update={"good_till_date_ms": 1_900_000_000_000})
+    observed = protection.parse_protection(read(expiring), payload(segment))
+    assert observed.form is protection.ProtectionForm.INVALID
+    assert "native_expiry" in observed.reasons
+
+
 def test_full_stop_loss_is_distinct_from_unlinked_trading_stop_response() -> None:
     body = payload(B)
     raw = item(body, B)

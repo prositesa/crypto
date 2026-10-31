@@ -365,7 +365,9 @@ class SqlRiskStore:
 
         def write(writer: WriterConnection) -> None:
             with writer.transaction():
-                Audit(writer, self.owner.clock).verify()
+                # Only rows after this writer's verified head (finding E4-3 hot path); the
+                # writer verified the whole chain at open and a changed head re-verifies it.
+                Audit(writer, self.owner.clock).verify_new()
                 # R8 owns state construction. SQL only materializes its latest
                 # actual sealed/audited state of this exact book/scope verbatim.
                 records = [

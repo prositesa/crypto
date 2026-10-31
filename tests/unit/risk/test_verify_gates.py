@@ -11,7 +11,7 @@ from tests.unit.risk.input_support import NOW_UTC_NS, make_position
 from tests.unit.risk.test_verify_independence import _case
 from trader_domain.canonical_json import canonical_sha256
 from trader_domain.contract_family import ContractFamily, SessionGroup
-from trader_domain.guard_wire import encode
+from trader_domain.guard_wire import GuardFacts, encode
 from trader_domain.market_models import SessionType
 from trader_domain.market_quality import DataState, GlobalState
 from trader_domain.risk_evaluate import DerivedInputs, EvaluationPolicy, evaluate
@@ -311,6 +311,7 @@ def test_virtual_own_guard_blockers_apply_despite_recovered_positive_headroom(fl
     assert _verified(case)
     guard = case[5].guard
     assert guard is not None
+    assert type(guard) is GuardFacts
     venue = venue_of(case[0].venue)
     own = guard.venues[venue]
     assert own.headroom_daily_usd > 0

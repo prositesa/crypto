@@ -103,6 +103,49 @@ def test_snapshot_generations_are_idempotent_but_never_regress(tmp_path: Path) -
         with pytest.raises(EmergencyConfigError, match="REGRESSION"):
             store.save(snapshot())
         assert store.load() == snapshot(2)
+        # A DIFFERENT snapshot reusing the current generation is a regression too; writing
+        # it to the other slot would make the A/B pair unreadable (generation conflict).
+        rival = replace(snapshot(2), ts_utc_ns=2_000_000_000)
+        assert rival != snapshot(2)
+        with pytest.raises(EmergencyConfigError, match=r"^CONFIG_GENERATION_REGRESSION$"):
+            store.save(rival)
+        assert store.load() == snapshot(2)
+        assert (directory / "emergency.a.json").read_bytes() == before
+        assert not (directory / "emergency.b.json").exists()
+    finally:
+        store.close()
+
+
+def test_slot_rename_is_followed_by_a_directory_fsync(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The A/B replace is durable only once the directory entry itself is fsynced."""
+    directory = private_directory(tmp_path)
+    store = EmergencyConfigStore(directory, ManualClock(1_000_000_000), owner_uid=os.geteuid())
+    events: list[tuple[str, object]] = []
+    native_fsync, native_replace = os.fsync, os.replace
+
+    def fsync(fd: int) -> None:
+        info = os.fstat(fd)
+        events.append(("fsync", (info.st_ino, stat.S_ISDIR(info.st_mode))))
+        native_fsync(fd)
+
+    def renamed(source: str, target: str, **kwargs: int) -> None:
+        native_replace(source, target, **kwargs)
+        events.append(("replace", target))
+
+    try:
+        store.save(snapshot())
+        monkeypatch.setattr(os, "fsync", fsync)
+        monkeypatch.setattr(os, "replace", renamed)
+        store.save(snapshot(2))
+        target = directory / "emergency.b.json"
+        assert events == [
+            ("fsync", (target.stat().st_ino, False)),
+            ("replace", "emergency.b.json"),
+            ("fsync", (directory.stat().st_ino, True)),
+        ]
+        assert store.load() == snapshot(2)
     finally:
         store.close()
 

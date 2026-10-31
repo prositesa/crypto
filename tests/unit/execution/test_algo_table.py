@@ -199,7 +199,52 @@ def test_a1_uses_actual_named_local_steps_and_never_skips_to_sent() -> None:
         created, machine.LocalEvidence(machine.LocalAction.RESTART_NO_TX2, NOW)
     )
     assert rejected.state is S.REJECTED
-    assert machine.EffectKind.RELEASE_RESERVATION in kinds(effects)
+    assert kinds(effects) == (
+        machine.EffectKind.RELEASE_RESERVATION,
+        E.PROTECTION_MISSING,
+        E.REPLACE_PROTECTION,
+    )
+
+
+@pytest.mark.parametrize(
+    "action", [machine.LocalAction.NOT_SENT, machine.LocalAction.RESTART_NO_TX2]
+)
+@pytest.mark.parametrize("whole", [True, False])
+def test_a1_locally_refused_cover_is_missing_and_closed_at_the_original_deadline(
+    action: machine.LocalAction, whole: bool
+) -> None:
+    created = record(S.CREATED, whole=whole)
+    early, effects = machine.apply_algo_evidence(created, machine.LocalEvidence(action, NOW))
+    assert early.state is S.REJECTED
+    assert kinds(effects) == (
+        machine.EffectKind.RELEASE_RESERVATION,
+        E.PROTECTION_MISSING,
+        E.REPLACE_PROTECTION,
+    )
+    assert early.protection_deadline_mono_ns == DEADLINE
+    late, effects = machine.apply_algo_evidence(created, machine.LocalEvidence(action, DEADLINE))
+    assert kinds(effects) == (
+        machine.EffectKind.RELEASE_RESERVATION,
+        E.PROTECTION_MISSING,
+        E.EMERGENCY_REDUCE_ONLY_MARKET,
+    )
+    assert machine.apply_algo_evidence(early, machine.TimerEvidence(DEADLINE - 1)) == (early, ())
+    _, effects = machine.apply_algo_evidence(early, machine.TimerEvidence(DEADLINE))
+    assert kinds(effects) == (E.EMERGENCY_REDUCE_ONLY_MARKET,)
+    _, effects = machine.apply_algo_evidence(late, machine.TimerEvidence(DEADLINE + STALL))
+    assert kinds(effects) == (E.EMERGENCY_REDUCE_ONLY_MARKET,)
+
+
+@pytest.mark.parametrize("whole", [True, False])
+def test_rest_refused_cover_is_closed_at_the_original_deadline(whole: bool) -> None:
+    own = record(whole=whole)
+    rejected, effects = machine.apply_algo_evidence(own, failure(own, -1111))
+    assert rejected.state is S.REJECTED
+    assert kinds(effects) == (E.PROTECTION_MISSING, E.VERIFY_ALGO)
+    before, effects = machine.apply_algo_evidence(rejected, machine.TimerEvidence(DEADLINE - 1))
+    assert (before, effects) == (rejected, ())
+    _, effects = machine.apply_algo_evidence(rejected, machine.TimerEvidence(DEADLINE))
+    assert kinds(effects) == (E.EMERGENCY_REDUCE_ONLY_MARKET,)
 
 
 @pytest.mark.parametrize("source", [R.REST, R.STREAM, R.QUERY])
@@ -263,11 +308,61 @@ def test_a4_only_actual_bound_engine_terminal_data_finishes_the_algo(
 ) -> None:
     own = record(S.TRIGGERED)
     quantity = D(10) if native is OrderStatus.FILLED else D(2)
-    changed, _ = machine.apply_algo_evidence(
+    changed, effects = machine.apply_algo_evidence(
         own, engine(own, native, source=source, quantity=quantity)
     )
     assert changed.state is expected
     assert changed.engine_cumulative_quantity == quantity
+    if native is OrderStatus.FILLED:
+        assert effects == ()
+        assert changed.expired_observed_mono_ns is None
+    else:
+        # RC-P05/RC-D08: the triggered stop ended short of its cover without our cancel.
+        assert kinds(effects) == (E.PROTECTION_MISSING, E.VERIFY_POSITION, E.REPLACE_PROTECTION)
+        assert changed.expired_observed_mono_ns == NOW
+
+
+@pytest.mark.parametrize("native", [OrderStatus.CANCELED, OrderStatus.EXPIRED])
+@pytest.mark.parametrize("filled", [ZERO, TWO])
+def test_a4_engine_ending_short_of_cover_stays_missing_until_fresh_position(
+    native: OrderStatus, filled: Decimal
+) -> None:
+    own = record(S.TRIGGERED)
+    lost, _ = machine.apply_algo_evidence(own, engine(own, native, quantity=filled))
+    late = DEADLINE + 100 * machine.NS_PER_SECOND
+    _, effects = machine.apply_algo_evidence(lost, machine.TimerEvidence(late))
+    assert kinds(effects) == (
+        E.PROTECTION_MISSING,
+        E.VERIFY_POSITION,
+        E.EMERGENCY_REDUCE_ONLY_MARKET,
+    )
+    opened, effects = machine.apply_algo_evidence(
+        lost, machine.AlgoPositionEvidence(position_read(own, D(8), observed=late), late)
+    )
+    assert kinds(effects) == (E.PROTECTION_MISSING, E.EMERGENCY_REDUCE_ONLY_MARKET)
+    _, effects = machine.apply_algo_evidence(opened, machine.TimerEvidence(late + 1))
+    assert kinds(effects) == (E.PROTECTION_MISSING, E.EMERGENCY_REDUCE_ONLY_MARKET)
+    flat, effects = machine.apply_algo_evidence(
+        lost, machine.AlgoPositionEvidence(position_read(own, ZERO, observed=late), late)
+    )
+    assert effects == ()
+    assert machine.apply_algo_evidence(flat, machine.TimerEvidence(late + 1)) == (flat, ())
+
+
+def test_a4_engine_cancel_we_requested_is_not_a_lost_cover() -> None:
+    own = record(S.TRIGGERED, pending_op=machine.PendingOp.CANCEL)
+    canceled, effects = machine.apply_algo_evidence(
+        own, engine(own, OrderStatus.CANCELED, quantity=ZERO)
+    )
+    assert canceled.state is S.CANCELED
+    assert effects == ()
+    assert canceled.expired_observed_mono_ns is None
+    late = DEADLINE + machine.NS_PER_SECOND
+    assert machine.apply_algo_evidence(canceled, machine.TimerEvidence(late)) == (canceled, ())
+    with pytest.raises(ValueError, match="E2_POSITION_REQUIRES_EXPIRED_ALGO"):
+        machine.apply_algo_evidence(
+            canceled, machine.AlgoPositionEvidence(position_read(own, observed=late), late)
+        )
 
 
 @pytest.mark.parametrize("child", [None, CHILD_ID])

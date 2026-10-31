@@ -39,8 +39,9 @@ from trader.risk.memory_store import (
 )
 from trader.risk.reservations import Dispatch, Fill, Revoke, Terminal, Unknown
 from trader.store import core_database_settings
-from trader.store.audit_db import AuditLog
+from trader.store.audit_db import AuditHead, AuditLog
 from trader.store.connection import WriterConnection
+from trader.store.repos import risk_publication
 from trader.store.repos.native import intent_copy
 from trader.store.repos.risk_publication import FinancialPublication, RiskPublicationRepository
 from trader.store.runtime import ExecutionStoreRuntime
@@ -420,6 +421,70 @@ def test_append_only_financial_rows_cannot_be_updated_or_deleted(tmp_path: Path)
             with pytest.raises(sqlite3.Error, match="append-only"):
                 owner.call(attempt)
         assert current.durable.is_durable() is True
+
+
+def test_writer_hot_path_verifies_only_rows_after_its_verified_head(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Finding E4-3: a decision's publication work never re-hashes an older snapshot nor
+    re-walks the audit chain from genesis; the history it skips was verified in full by
+    this writer, and a changed verified head falls back to the full verification."""
+    with handoff_rig(tmp_path) as current:
+        owner = current.runtime.journal.owner
+        store = RiskPublicationRepository(owner)
+        first = store.load()
+        assert first is not None
+        assert first.sequence >= 2
+        hashed: list[bytes] = []
+        walked: list[int] = []
+        native_digest = risk_publication._digest
+        native_after = AuditLog._verify_after
+
+        def digest(data: bytes) -> str:
+            hashed.append(data)
+            return native_digest(data)
+
+        def after(self: AuditLog, expected: AuditHead) -> AuditHead:
+            walked.append(expected.sequence)
+            return native_after(self, expected)
+
+        monkeypatch.setattr(risk_publication, "_digest", digest)
+        monkeypatch.setattr(AuditLog, "_verify_after", after)
+        head = owner.call(lambda writer: AuditLog(writer, owner.clock).head())
+        assert store.load() == first
+        assert hashed == []
+        assert walked == [head.sequence]
+        walked.clear()
+        data = approve(current)
+        stored = store.load()
+        assert stored is not None
+        assert stored.snapshot == data
+        assert stored.sequence > first.sequence
+        new = {
+            str(row[0]).encode("ascii")
+            for row in owner.call(
+                lambda writer: writer.query(
+                    "SELECT snapshot_json FROM risk_publication WHERE seq>?", (first.sequence,)
+                )
+            )
+        }
+        assert hashed
+        assert set(hashed) <= new  # Only the rows this decision appended were hashed.
+        assert walked
+        assert min(walked) >= head.sequence  # The audit chain was never re-walked from 0.
+
+        def rewrite(writer: WriterConnection) -> None:
+            writer.execute("DROP TRIGGER risk_publication_no_update")
+            writer.execute(
+                "UPDATE risk_publication SET snapshot_json=? WHERE seq=?",
+                (first.snapshot.decode("ascii"), stored.sequence),
+            )
+
+        owner.call(rewrite)
+        walked.clear()
+        with pytest.raises(AuditWriteError, match="DB_FINANCIAL_BYTES_CHANGED"):
+            store.load()
+        assert 0 in walked  # The changed head forced the full verification from genesis.
 
 
 def test_memory_owner_still_refuses_restored_durable_state() -> None:

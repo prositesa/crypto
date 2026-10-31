@@ -14,12 +14,20 @@ from tests.unit.risk.support import make_verdict
 from trader_domain import exec_machine as m
 from trader_domain import exec_plan as plan
 from trader_domain.exchange_models import OrderStatus, Side
+from trader_domain.exec_ids import DispatchKey, DispatchPurpose
 from trader_domain.guard_wire import GateEffect, GateOrigin
 from trader_domain.outcomes import classify_read_outcome
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_intent import IntentEffect, OrderKind, TimeInForce
 from trader_domain.risk_verdict import ApprovedOrderIntent, VerdictDecision
-from trader_domain.venue_models import AlgoRequest, OrderRequest, Tif, VenueResult
+from trader_domain.venue_models import (
+    AlgoRequest,
+    CancelRequest,
+    OrderRequest,
+    OrderStore,
+    Tif,
+    VenueResult,
+)
 
 
 def received() -> m.IntentRecord:
@@ -87,7 +95,7 @@ def test_approved_and_dispatched_never_accept_a_revised_payload() -> None:
     assert effects == (RiskCode.DUPLICATE_INTENT,)
 
 
-@pytest.mark.parametrize("kind", ["age", "hash", "quantity", "reject"])
+@pytest.mark.parametrize("kind", ["age", "hash", "quantity", "dry_run", "reject"])
 def test_dispatch_recheck_failure_rejects_and_releases(kind: str) -> None:
     own = approved()
     evidence = tx(own)
@@ -95,6 +103,9 @@ def test_dispatch_recheck_failure_rejects_and_releases(kind: str) -> None:
         evidence = replace(
             evidence, observed_utc_ns=evidence.verdict_observed_utc_ns + 2, max_verdict_age_ns=1
         )
+    elif kind == "dry_run":
+        # A dry-run recheck is never dispatch authority, even with every other field equal.
+        evidence = replace(evidence, recheck=make_verdict(dry_run=True, reservation_id=None))
     elif kind == "hash":
         evidence = replace(evidence, recheck=make_verdict(inputs_hash="f" * 64))
     elif kind == "quantity":
@@ -135,6 +146,86 @@ def test_approval_expiry_is_not_a_second_dispatch_or_silent_refresh() -> None:
     assert expired.state is m.IntentState.EXPIRED
     assert effects == (m.IntentEffectKind.RELEASE_RESERVATION,)
     assert m.intent_step(expired, tx(own))[1] == (RiskCode.DUPLICATE_INTENT,)
+
+
+SYSTEM_INTENT = "ti_" + "S" * 26
+
+
+def system_cancel(**changes: object) -> CancelRequest:
+    native = approval()
+    fields: dict[str, object] = {
+        "scope": facts(native).scope,
+        "key": native.key,
+        "dispatch_key": DispatchKey(SYSTEM_INTENT, DispatchPurpose.CANCEL_ENTRY, 0, 0),
+        "client_id": None,
+        "venue_order_id": "000-native-entry",
+        "store": OrderStore.ORDER,
+    }
+    fields.update(changes)
+    return CancelRequest.model_validate(fields, strict=True)
+
+
+def system_intent(
+    request: m.PlannedRequest | None = None, state: m.IntentState = m.IntentState.APPROVED
+) -> m.IntentRecord:
+    native = approval()
+    return m.IntentRecord(
+        intent_id=SYSTEM_INTENT,
+        scope=facts(native).scope,
+        key=native.key,
+        family=native.family,
+        origin=GateOrigin.SYSTEM,
+        created_utc_ns=native.valid_until_utc_ns - 5_000_000_000,
+        ttl_ns=60_000_000_000,
+        state=state,
+        verdict=None,
+        approval=None,
+        dispatch_keys=(),
+        request=system_cancel() if request is None else request,
+        protected_quantity=Decimal(0),
+    )
+
+
+def test_system_safety_intent_starts_approved_and_never_increases_risk() -> None:
+    with pytest.raises(ValueError, match="E2_SYSTEM_STARTS_APPROVED"):
+        system_intent(state=m.IntentState.RECEIVED)
+    increasing = dispatch().request
+    assert isinstance(increasing, OrderRequest)
+    assert not increasing.reduce_only
+    opening = OrderRequest.model_validate(
+        increasing.model_copy(
+            update={"dispatch_key": DispatchKey(SYSTEM_INTENT, DispatchPurpose.PRIMARY, 0, 0)}
+        ),
+        strict=True,
+    )
+    with pytest.raises(ValueError, match="E2_SYSTEM_RISK_INCREASE"):
+        system_intent(opening)
+
+
+@pytest.mark.parametrize("late_ns", [0, 1, 3_600_000_000_000])
+def test_system_safety_intent_is_never_expired_by_the_ttl_timer(late_ns: int) -> None:
+    """Deterministic system ids (PLAN 6) cannot dispatch again after a TTL expiry."""
+    own = system_intent()
+    after_ttl = own.created_utc_ns + own.ttl_ns + late_ns
+    unchanged, effects = m.intent_step(own, m.IntentTimeEvidence(after_ttl))
+    assert unchanged == own
+    assert effects == ()
+    evidence = m.IntentDispatchEvidence(after_ttl, after_ttl, 5_000_000_000, None, system_cancel())
+    sent, effects = m.intent_step(unchanged, evidence)
+    assert sent.state is m.IntentState.DISPATCHED
+    assert effects == (m.IntentEffectKind.DISPATCH_RECORDED,)
+    assert sent.dispatch_keys == (system_cancel().dispatch_key,)
+    duplicate, effects = m.intent_step(sent, evidence)
+    assert duplicate == sent
+    assert effects == (RiskCode.DUPLICATE_INTENT,)
+
+
+def test_system_safety_intent_dispatches_only_its_original_request() -> None:
+    own = system_intent()
+    changed = system_cancel(venue_order_id="000-other-entry")
+    at = own.created_utc_ns + 1
+    with pytest.raises(ValueError, match="E2_SYSTEM_REQUEST_CHANGED"):
+        m.intent_step(own, m.IntentDispatchEvidence(at, at, 5_000_000_000, None, changed))
 
 
 def test_unknown_primary_keeps_intent_dispatched_and_reservation_frozen() -> None:

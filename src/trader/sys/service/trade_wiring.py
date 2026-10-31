@@ -318,7 +318,9 @@ def _closed_orders(
     return result
 
 
-def _owners(snapshot: OwnershipSnapshot, ledger: ReservationLedger) -> OccupiedInstruments:
+def _owners(
+    snapshot: OwnershipSnapshot, ledger: ReservationLedger, subject: InstrumentKey
+) -> OccupiedInstruments:
     intents, trades, lineage, systems = _provenance(snapshot)
     closed_trades = _closed_trades(snapshot, trades, lineage)
     closed_orders = _closed_orders(snapshot, intents, systems, closed_trades)
@@ -389,6 +391,10 @@ def _owners(snapshot: OwnershipSnapshot, ledger: ReservationLedger) -> OccupiedI
             )
         if position.signed_qty != 0:
             owner = lineage.get(position.owned_trade_id) if position.owned_trade_id else None
+            if position.owned_trade_id is None and _key(position) != subject:
+                # D3/N11: a foreign position (no own trade lineage) on another instrument is
+                # Recon's to record; it neither blocks this intent nor gains an owner here.
+                continue
             _require(value=owner is not None, reason="OWNERSHIP_POSITION_ORIGIN_MISSING")
             owner = _present(owner, "OWNERSHIP_NATIVE_ORIGIN_MISSING")
             _add(owners, _key(position), owner)
@@ -513,7 +519,7 @@ class StoreOccupiedInstruments:
                 and all(0 <= now - row.ts_utc_ns <= self._max_age_ns for row in latest.values()),
                 reason="OWNERSHIP_ACCOUNT_OBSERVATION_MISSING_OR_STALE",
             )
-            result = _owners(rows, book.ledger)
+            result = _owners(rows, book.ledger, intent.instrument_key)
             _require(
                 value={key.venue for key in result.owners} <= covered,
                 reason="OWNERSHIP_EXPOSURE_ACCOUNT_SCOPE_UNAVAILABLE",

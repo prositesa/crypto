@@ -1281,6 +1281,14 @@ def _algo_position(
     return replace(record, position=position, position_observed_mono_ns=read.observed_mono_ns)
 
 
+def _algo_replace_or_close(record: AlgoRecord, now: int) -> AlgoEffectKind:
+    return (
+        AlgoEffectKind.REPLACE_PROTECTION
+        if now < record.protection_deadline_mono_ns
+        else AlgoEffectKind.EMERGENCY_REDUCE_ONLY_MARKET
+    )
+
+
 def _algo_expiry(record: AlgoRecord, now: int) -> tuple[AlgoEffect, ...]:
     position = record.position
     if (
@@ -1289,15 +1297,31 @@ def _algo_expiry(record: AlgoRecord, now: int) -> tuple[AlgoEffect, ...]:
         or record.expired_observed_mono_ns is None
         or record.position_observed_mono_ns < record.expired_observed_mono_ns
     ):
-        return _algo_effect(AlgoEffectKind.VERIFY_POSITION)
+        if record.child_order_id is None:
+            return _algo_effect(AlgoEffectKind.VERIFY_POSITION)
+        # A triggered stop whose engine order ended short of its cover no longer
+        # protects; it is never the benign GTE-after-flat expiry (RC-P05, RC-D08, N5).
+        return _algo_effect(
+            AlgoEffectKind.PROTECTION_MISSING,
+            AlgoEffectKind.VERIFY_POSITION,
+            _algo_replace_or_close(record, now),
+        )
     if position.signed_quantity == 0:
         return ()
-    action = (
-        AlgoEffectKind.REPLACE_PROTECTION
-        if now < record.protection_deadline_mono_ns
-        else AlgoEffectKind.EMERGENCY_REDUCE_ONLY_MARKET
+    return _algo_effect(AlgoEffectKind.PROTECTION_MISSING, _algo_replace_or_close(record, now))
+
+
+def _algo_lost(record: AlgoRecord) -> bool:
+    """A terminal algo whose protection ended without a cover fill or our own cancel.
+
+    A7 marks a native algo expiry with its observation time; an engine order that ended
+    short of its cover (A4) does the same. An engine expiry during our own cancel does not.
+    """
+    if record.state not in {AlgoState.EXPIRED, AlgoState.CANCELED}:
+        return False
+    return record.expired_observed_mono_ns is not None or (
+        record.state is AlgoState.EXPIRED and record.child_order_id is None
     )
-    return _algo_effect(AlgoEffectKind.PROTECTION_MISSING, action)
 
 
 def _algo_cover_quantity(record: AlgoRecord, evidence: AlgoEvidence) -> Decimal | None:
@@ -1681,13 +1705,25 @@ def _algo_engine(
     }.get(native.status)
     if state is None:
         return updated, follow
-    return replace(
+    cover = original if original is not None else record.request.quantity
+    lost = (
+        state is not AlgoState.FILLED
+        and record.pending_op is not PendingOp.CANCEL
+        and (cover is None or cumulative < cover)
+    )
+    finished = replace(
         updated,
         state=state,
         pending_op=PendingOp.NONE,
         cancel_read_due_mono_ns=None,
         last_observed_mono_ns=_algo_seen(record, evidence.observed_mono_ns),
-    ), ()
+        expired_observed_mono_ns=evidence.observed_mono_ns
+        if lost
+        else record.expired_observed_mono_ns,
+    )
+    # A4/RC-P05: an engine order that ended short of its cover, without our own cancel,
+    # leaves the position unprotected; only a later fresh flat read clears the alarm.
+    return finished, _algo_expiry(finished, evidence.observed_mono_ns) if lost else ()
 
 
 def _algo_local(
@@ -1702,8 +1738,12 @@ def _algo_local(
         evidence.action in {LocalAction.NOT_SENT, LocalAction.RESTART_NO_TX2}
         and record.state is AlgoState.CREATED
     ):
+        # The conditional never left, so its cover is missing just as after a REST
+        # rejection: re-place inside the original deadline, else close (RC-P01, N5).
         return replace(record, state=AlgoState.REJECTED), _algo_effect(
-            EffectKind.RELEASE_RESERVATION
+            EffectKind.RELEASE_RESERVATION,
+            AlgoEffectKind.PROTECTION_MISSING,
+            _algo_replace_or_close(record, evidence.observed_mono_ns),
         )
     if evidence.action is LocalAction.TX2_COMMITTED and record.state is AlgoState.CREATED:
         return replace(record, state=AlgoState.SENT, sent_mono_ns=evidence.observed_mono_ns), ()
@@ -1736,17 +1776,15 @@ def _algo_timer(
     _time(now)
     if record.cancel_read_due_mono_ns is not None:
         return _algo_cancel_timer(record, now)
-    if record.state is AlgoState.EXPIRED:
+    if _algo_lost(record):
         return record, _algo_expiry(record, now)
     if record.state is AlgoState.UNKNOWN and now >= record.protection_deadline_mono_ns:
         return record, _algo_effect(
             AlgoEffectKind.PROTECTION_MISSING, AlgoEffectKind.REPLACE_PROTECTION
         )
-    if (
-        record.state is AlgoState.REJECTED
-        and record.request.close_position
-        and now >= record.protection_deadline_mono_ns
-    ):
+    if record.state is AlgoState.REJECTED and now >= record.protection_deadline_mono_ns:
+        # Whole-position and quantity covers alike: a refused cover still unverified at
+        # the original deadline is closed reduce-only (RC-P01).
         return record, _algo_effect(AlgoEffectKind.EMERGENCY_REDUCE_ONLY_MARKET)
     if (
         record.state not in _ALGO_TERMINAL
@@ -1761,7 +1799,7 @@ def _algo_position_evidence(
     record: AlgoRecord, evidence: AlgoPositionEvidence
 ) -> tuple[AlgoRecord, tuple[AlgoEffect, ...]]:
     _time(evidence.observed_mono_ns)
-    if record.state is not AlgoState.EXPIRED or record.expired_observed_mono_ns is None:
+    if not _algo_lost(record) or record.expired_observed_mono_ns is None:
         raise ValueError("E2_POSITION_REQUIRES_EXPIRED_ALGO")
     updated = _algo_position(
         record, evidence.observation, record.expired_observed_mono_ns, evidence.observed_mono_ns
@@ -2289,8 +2327,13 @@ def intent_step(
     if type(evidence) is IntentDispatchEvidence:
         return _intent_dispatch(record, evidence)
     if type(evidence) is IntentTimeEvidence:
-        if record.state in {IntentState.RECEIVED, IntentState.APPROVED} and _intent_expired(
-            record, evidence.observed_utc_ns
+        # SYSTEM safety intents (cancel, protection, emergency) carry deterministic ids
+        # (PLAN 6), so a TTL expiry would refuse their only dispatch for good; as in
+        # _intent_dispatch, the Phase 4 TTL applies to gated intents only.
+        if (
+            record.origin is not GateOrigin.SYSTEM
+            and record.state in {IntentState.RECEIVED, IntentState.APPROVED}
+            and _intent_expired(record, evidence.observed_utc_ns)
         ):
             return replace(record, state=IntentState.EXPIRED), (
                 IntentEffectKind.RELEASE_RESERVATION,
@@ -2684,6 +2727,8 @@ class TradeRecord:
     entry_to_stop_window_ns: int | None
     slippage_bps: Decimal | None
     verification_latency_ns: int | None
+    reduced_quantity: Decimal = Decimal(0)
+    """Own opposite-side reduce/close/stop/take-profit fills; filled_quantity never shrinks."""
 
     def __post_init__(self) -> None:
         if (
@@ -2706,6 +2751,8 @@ class TradeRecord:
             or OWN_CLIENT_ID_RE.fullmatch(self.entry_client_id) is None
         ):
             raise ValueError("E2_INVALID_TRADE")
+        if not _decimal(self.reduced_quantity) or self.reduced_quantity > self.filled_quantity:
+            raise ValueError("E2_INVALID_TRADE_QUANTITY")
         if (
             type(self.entry_client_ids) is not tuple
             or self.entry_client_id not in self.entry_client_ids
@@ -2744,6 +2791,12 @@ class TradeRecord:
         if self.slippage_bps is not None and not _decimal(abs(self.slippage_bps)):
             raise ValueError("E2_INVALID_TRADE")
 
+    @property
+    def open_quantity(self) -> Decimal:
+        """Entry fills less own reductions: the size this trade still holds."""
+        with localcontext(_ARITHMETIC):
+            return self.filled_quantity - self.reduced_quantity
+
 
 @dataclass(frozen=True, slots=True)
 class TradeFillEvidence:
@@ -2773,32 +2826,95 @@ type TradeEvidence = (
 )
 
 
+_REDUCING_ROLES: Final = frozenset(
+    {
+        "red",
+        "cls",
+        "stp",
+        "tkp",
+        "trl",
+        "emg",
+        "bkp",
+        "brc",
+        "lqr",
+        "xsc",
+        "kfl",
+        "lgu",
+        "gps",
+        "gfl",
+        "gfd",
+    }
+)
+
+
+def _trade_reduce_fill(record: TradeRecord, fill: VenueFill) -> bool:
+    """An own opposite-side fill of a reducing role on this trade's book and instrument.
+
+    Entry roles (ent, add, rpl, man) and drills never reduce a trade; an unbound or
+    foreign opposite fill stays a binding mismatch for the caller.
+    """
+    cid = fill.client_id
+    return (
+        (fill.scope, fill.key, fill.ownership) == (record.scope, record.key, Ownership.OWN)
+        and fill.side is (Side.SELL if record.entry_side is Side.BUY else Side.BUY)
+        and cid is not None
+        and OWN_CLIENT_ID_RE.fullmatch(cid) is not None
+        and cid[:3] in _REDUCING_ROLES
+        and cid[3] == _BOOK_LETTER[record.scope.book]
+    )
+
+
+@dataclass(slots=True)
+class _TradeFillBatch:
+    seen: set[tuple[str, str]]
+    quantity: Decimal = Decimal(0)
+    cost: Decimal = Decimal(0)
+    reduced: Decimal = Decimal(0)
+
+
+def _trade_fill_batch(record: TradeRecord, fills: tuple[VenueFill, ...]) -> _TradeFillBatch:
+    """New entry fills (quantity, cost) and own reductions, each native identity once."""
+    batch = _TradeFillBatch(set(record.fill_ids))
+    for raw in fills:
+        fill = VenueFill.model_validate(raw, strict=True)
+        reducing = _trade_reduce_fill(record, fill)
+        if not reducing and (
+            (fill.scope, fill.key, fill.side, fill.ownership)
+            != (record.scope, record.key, record.entry_side, Ownership.OWN)
+            or fill.client_id not in record.entry_client_ids
+        ):
+            raise ValueError("E2_TRADE_FILL_BINDING_MISMATCH")
+        identity = (fill.order_id, fill.trade_id)
+        if identity in batch.seen:
+            continue
+        batch.seen.add(identity)
+        with localcontext(_ARITHMETIC):
+            if reducing:
+                batch.reduced += fill.quantity
+            else:
+                batch.quantity += fill.quantity
+                batch.cost += fill.quantity * fill.price
+    return batch
+
+
 def _trade_fills(
     record: TradeRecord, evidence: TradeFillEvidence
 ) -> tuple[TradeRecord, tuple[TradeEffectKind, ...]]:
     if record.state is TradeState.CLOSED or type(evidence.fills) is not tuple:
         raise ValueError("E2_ILLEGAL_TRADE_TRANSITION")
     _time(evidence.observed_mono_ns)
-    seen = set(record.fill_ids)
-    quantity = Decimal(0)
-    cost = Decimal(0)
-    for raw in evidence.fills:
-        fill = VenueFill.model_validate(raw, strict=True)
-        if (fill.scope, fill.key, fill.side, fill.ownership) != (
-            record.scope,
-            record.key,
-            record.entry_side,
-            Ownership.OWN,
-        ) or fill.client_id not in record.entry_client_ids:
-            raise ValueError("E2_TRADE_FILL_BINDING_MISMATCH")
-        identity = (fill.order_id, fill.trade_id)
-        if identity not in seen:
-            seen.add(identity)
-            with localcontext(_ARITHMETIC):
-                quantity += fill.quantity
-                cost += fill.quantity * fill.price
+    batch = _trade_fill_batch(record, evidence.fills)
+    seen, quantity, cost = batch.seen, batch.quantity, batch.cost
+    with localcontext(_ARITHMETIC):
+        reduced_total = record.reduced_quantity + batch.reduced
+    if reduced_total > record.filled_quantity + quantity:
+        # More reduced than this trade ever filled: not attributable, never a flip.
+        raise ValueError("E2_TRADE_REDUCE_EXCEEDS_FILL")
     if quantity == 0:
-        return record, ()
+        if batch.reduced == 0:
+            return record, ()
+        # A reduction never weakens a verified cover (reduce-only or closePosition).
+        return replace(record, reduced_quantity=reduced_total, fill_ids=tuple(sorted(seen))), ()
     first = record.first_fill_mono_ns
     if first is None:
         first = evidence.observed_mono_ns
@@ -2822,6 +2938,7 @@ def _trade_fills(
         record,
         state=state,
         filled_quantity=total,
+        reduced_quantity=reduced_total,
         fill_ids=tuple(sorted(seen)),
         first_fill_mono_ns=first,
         protection_verified_mono_ns=None,
@@ -3028,6 +3145,23 @@ def _trade_adjust(
     ), ()
 
 
+def _trade_emergency_allowed(record: TradeRecord, evidence: TradeCommandEvidence) -> bool:
+    """The reduce-only close the timer asks for must be recordable wherever it asks.
+
+    _trade_timer emits EMERGENCY_CLOSE in OPENING, ADJUSTING, OPEN_UNPROTECTED and UNKNOWN
+    once the unverified protection deadline has passed. OPEN_UNPROTECTED and UNKNOWN accept
+    the reduce-only close at any time (a missing or unknown cover never refuses it);
+    OPENING/ADJUSTING only after that deadline.
+    """
+    if record.state in {TradeState.OPEN_UNPROTECTED, TradeState.UNKNOWN}:
+        return True
+    return (
+        record.state in {TradeState.OPENING, TradeState.ADJUSTING}
+        and record.protection_verified_mono_ns is None
+        and evidence.observed_mono_ns >= record.protection_deadline_mono_ns
+    )
+
+
 def _trade_command(
     record: TradeRecord, evidence: TradeCommandEvidence
 ) -> tuple[TradeRecord, tuple[TradeEffectKind, ...]]:
@@ -3049,8 +3183,8 @@ def _trade_command(
     if evidence.action in {TradeAction.CLOSE, TradeAction.EMERGENCY_CLOSE} and (
         record.state is TradeState.OPEN_PROTECTED
         or (
-            record.state is TradeState.OPEN_UNPROTECTED
-            and evidence.action is TradeAction.EMERGENCY_CLOSE
+            evidence.action is TradeAction.EMERGENCY_CLOSE
+            and _trade_emergency_allowed(record, evidence)
         )
     ):
         if (

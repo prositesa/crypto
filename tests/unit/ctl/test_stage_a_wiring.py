@@ -45,6 +45,7 @@ from trader.risk.paper_config import PaperConfigurationOwner
 from trader_domain.candles import HistoryFrame, HistoryTier, Timeframe, plan_history
 from trader_domain.clock import NS_PER_MS, OffsetBracketObservation, SystemClock
 from trader_domain.contract_family import ContractFamily, ContractVenue
+from trader_domain.guard_wire import GuardFacts
 from trader_domain.market_source import MarketSeriesSource, _SourceFamily
 from trader_domain.paper_config import PaperConfigCloseReason
 from trader_domain.risk_evaluate import derive_inputs, evaluate
@@ -219,6 +220,16 @@ def _configuration_failure_context(error: custody.PaperConfigurationUnavailable)
     return "native _prepare bracket not retained in this original traceback"
 
 
+def _fresh_history_plan(tier: HistoryTier, bundle: Any, clock: SystemClock) -> Any:
+    estimate = bundle.service.estimate()
+    assert estimate.offset_ns is not None
+    assert estimate.uncertainty_ns is not None
+    observed = clock.read_bracket()
+    fresh_now_ms = (observed.host_utc_ns + estimate.offset_ns) // NS_PER_MS
+    fresh_uncertainty_ms = -(-estimate.uncertainty_ns // NS_PER_MS)
+    return plan_history((tier,), fresh_now_ms, uncertainty_ms=fresh_uncertainty_ms)
+
+
 def _world(*, history: bool = True, short_history: bool = False, coin_m: bool = False) -> _World:
     clock = SystemClock()
     http = _NativeHttp(clock, short_history=short_history, coin_m=coin_m)
@@ -282,24 +293,27 @@ def _world(*, history: bool = True, short_history: bool = False, coin_m: bool = 
             watched = hub.watch(symbols)
             assert watched.added == symbols
             assert hub._candle_store.tracked == tuple(sorted(symbols))
-            plan = plan_history(
-                (
-                    HistoryTier(
-                        "native Stage A test",
-                        symbols,
-                        (HistoryFrame(Timeframe.H1, 5), HistoryFrame(Timeframe.D1)),
-                    ),
-                ),
-                now_ms,
-                uncertainty_ms=uncertainty_ms,
+            tier = HistoryTier(
+                "native Stage A test",
+                symbols,
+                (HistoryFrame(Timeframe.H1, 5), HistoryFrame(Timeframe.D1)),
             )
+            plan = plan_history((tier,), now_ms, uncertainty_ms=uncertainty_ms)
             venues = dict.fromkeys(symbols, USD)
             if coin_m:
                 venues[COIN_BTC.symbol] = ContractVenue.COIN_M
-            report = await hub._candle_keeper._bootstrap.run(plan, venues)
-            assert report.complete, (report, _history_failure_context(bundle))
-            assert report.pages_fetched > 0
-            assert report.bars_rejected == report.beyond_end == 0
+
+            for _ in range(2):
+                report = await hub._candle_keeper._bootstrap.run(plan, venues)
+                assert report.complete, (report, _history_failure_context(bundle))
+                assert report.pages_fetched > 0
+                assert report.bars_rejected == report.beyond_end == 0
+                refreshed = _fresh_history_plan(tier, bundle, clock)
+                if refreshed.pages[0].end_ms == plan.pages[0].end_ms:
+                    break
+                plan = refreshed
+            else:
+                raise AssertionError("native history did not settle at a bar boundary")
 
     asyncio.run(load())
     assert not hub.running
@@ -577,6 +591,30 @@ def test_existing_native_listing_closure_blocks_collection_until_actual_composit
     assert world.repository._capture_root() is repaired
 
 
+def test_world_replans_history_when_initial_plan_is_stale(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    original_plan = plan_history
+    calls: list[int] = []
+
+    def stale_initial_plan(
+        tiers: tuple[HistoryTier, ...], now_ms: int, *, uncertainty_ms: int = 0
+    ) -> Any:
+        calls.append(now_ms)
+        age_ms = 7_200_000 if len(calls) == 1 else 0
+        return original_plan(tiers, now_ms - age_ms, uncertainty_ms=uncertainty_ms)
+
+    monkeypatch.setattr("tests.unit.ctl.test_stage_a_wiring.plan_history", stale_initial_plan)
+    world = _world()
+    assert len(calls) >= 2
+    sample = world.source.collect_stage_a(world.intent())
+    store = world.hub._candle_store
+    assert store is not None
+    coverage = store.coverage(BTC.symbol, Timeframe.H1)
+    assert coverage is not None
+    assert coverage.last_open_ms == sample.bar_clock.last_closed(Timeframe.H1)
+
+
 def test_actual_stale_handler_completion_retains_native_series_but_blocks_collection() -> None:
     world = _world()
     original = world.hub._owned_kline_handler
@@ -652,6 +690,7 @@ def _context(sample: NativeStageA) -> DecisionContextV2:
     policy = replace(case[5], method=sample.method, book_terms=terms)
     values = (case[0], inputs, case[2], case[3], sample.derived, policy)
     answer = evaluate(*values)
+    assert policy.guard is None or type(policy.guard) is GuardFacts
     return DecisionContextV2.capture(
         *values,
         original_ceiling=policy.ceiling,

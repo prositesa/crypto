@@ -26,7 +26,11 @@ if TYPE_CHECKING:
 
 FULL_CODE: Final = 2
 _MIGRATIONS: Final = {
-    "core.db": ((1, "0001_core.sql"), (3, "0003_risk_publication.sql")),
+    "core.db": (
+        (1, "0001_core.sql"),
+        (3, "0003_risk_publication.sql"),
+        (4, "0004_dispatch_order_guards.sql"),
+    ),
     "paper.db": ((2, "0002_paper.sql"),),
 }
 _SQL_OBJECTS: Final = (

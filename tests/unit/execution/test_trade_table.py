@@ -1,6 +1,7 @@
 """Literal GL2.11 trade edges using native position/order/algo query observations."""
 
 from dataclasses import replace
+from decimal import Decimal
 
 import pytest
 
@@ -95,6 +96,54 @@ def test_unknown_preserves_alarm_and_deadline_and_does_not_become_missing_on_rea
     assert effects == (m.TradeEffectKind.VERIFY,)
 
 
+def test_unknown_timer_emergency_close_is_recordable_and_moves_to_closing() -> None:
+    own = trade(m.TradeState.OPEN_UNPROTECTED)
+    unknown, _ = m.trade_step(own, m.TradeCommandEvidence(m.TradeAction.UNCERTAIN, None, NOW, None))
+    assert unknown.state is m.TradeState.UNKNOWN
+    _, effects = m.trade_step(unknown, m.TimerEvidence(DEADLINE))
+    assert effects == (m.TradeEffectKind.PROTECTION_MISSING, m.TradeEffectKind.EMERGENCY_CLOSE)
+    request = close_request(own)
+    closing, effects = m.trade_step(
+        unknown, m.TradeCommandEvidence(m.TradeAction.EMERGENCY_CLOSE, request, DEADLINE, None)
+    )
+    assert closing.state is m.TradeState.CLOSING
+    assert closing.closing_client_id == request.client_id
+    assert closing.protection_deadline_mono_ns == DEADLINE
+    assert effects == ()
+    for action in (m.TradeAction.CLOSE, m.TradeAction.ADJUST):
+        with pytest.raises(ValueError, match="E2_ILLEGAL_TRADE_TRANSITION"):
+            m.trade_step(unknown, m.TradeCommandEvidence(action, request, DEADLINE, None))
+    increasing = request.model_copy(update={"reduce_only": False})
+    with pytest.raises(ValueError, match="E2_CLOSE_REQUIRES_REDUCE_ONLY"):
+        m.trade_step(
+            unknown,
+            m.TradeCommandEvidence(m.TradeAction.EMERGENCY_CLOSE, increasing, DEADLINE, None),
+        )
+
+
+@pytest.mark.parametrize("state", [m.TradeState.OPENING, m.TradeState.ADJUSTING])
+def test_unverified_opening_emergency_close_is_recordable_only_after_its_deadline(
+    state: m.TradeState,
+) -> None:
+    own = trade(state)
+    request = close_request(own)
+    with pytest.raises(ValueError, match="E2_ILLEGAL_TRADE_TRANSITION"):
+        m.trade_step(
+            own, m.TradeCommandEvidence(m.TradeAction.EMERGENCY_CLOSE, request, DEADLINE - 1, None)
+        )
+    _, effects = m.trade_step(own, m.TimerEvidence(DEADLINE))
+    assert m.TradeEffectKind.EMERGENCY_CLOSE in effects
+    closing, _ = m.trade_step(
+        own, m.TradeCommandEvidence(m.TradeAction.EMERGENCY_CLOSE, request, DEADLINE, None)
+    )
+    assert closing.state is m.TradeState.CLOSING
+    verified = replace(own, protection_verified_mono_ns=NOW)
+    with pytest.raises(ValueError, match="E2_ILLEGAL_TRADE_TRANSITION"):
+        m.trade_step(
+            verified, m.TradeCommandEvidence(m.TradeAction.EMERGENCY_CLOSE, request, DEADLINE, None)
+        )
+
+
 def test_real_flat_and_ledger_and_cleanup_are_all_needed_for_closed() -> None:
     own = trade(m.TradeState.CLOSING)
     facts = proof(own, flat=True)
@@ -140,6 +189,71 @@ def test_first_native_fill_is_protected_once_and_duplicates_do_not_add_quantity(
     assert opened.slippage_bps == D(100)
     assert effects == (m.TradeEffectKind.PROTECT_FILL,)
     assert m.trade_step(opened, m.TradeFillEvidence((fill,), NOW + 1)) == (opened, ())
+
+
+_ONE = D(1)
+
+
+def reduce_fill(
+    own: m.TradeRecord,
+    *,
+    client_id: str | None = "tkpL00" + "5" * 26,
+    side: Side = Side.SELL,
+    quantity: Decimal = _ONE,
+    trade_id: str = "tp-fill-1",
+    ownership: Ownership = Ownership.OWN,
+) -> VenueFill:
+    return VenueFill(
+        scope=own.scope,
+        key=own.key,
+        trade_id=trade_id,
+        order_id="tp-engine-1",
+        client_id=client_id,
+        side=side,
+        quantity=quantity,
+        price=D(120),
+        commission=None,
+        commission_asset=None,
+        realized_pnl=None,
+        event_time_ms=3,
+        ownership=ownership,
+    )
+
+
+@pytest.mark.parametrize("role", ["tkp", "stp", "red", "cls", "emg", "xsc"])
+def test_own_take_profit_or_reduce_fill_lowers_open_quantity_only(role: str) -> None:
+    own = trade(m.TradeState.OPEN_PROTECTED)
+    assert (own.filled_quantity, own.reduced_quantity, own.open_quantity) == (D(2), D(0), D(2))
+    fill = reduce_fill(own, client_id=role + "L00" + "5" * 26)
+    reduced, effects = m.trade_step(own, m.TradeFillEvidence((fill,), NOW))
+    assert effects == ()
+    assert reduced.state is m.TradeState.OPEN_PROTECTED
+    assert reduced.filled_quantity == D(2)
+    assert reduced.reduced_quantity == D(1)
+    assert reduced.open_quantity == D(1)
+    assert reduced.protection_verified_mono_ns == own.protection_verified_mono_ns
+    assert m.trade_step(reduced, m.TradeFillEvidence((fill,), NOW + 1)) == (reduced, ())
+
+
+@pytest.mark.parametrize(
+    "bad",
+    ["entry-role", "foreign", "unbound", "other-book", "same-side", "beyond-fill"],
+)
+def test_reduce_fill_must_be_an_own_reducing_role_within_the_trade_fill(bad: str) -> None:
+    own = trade(m.TradeState.OPEN_PROTECTED)
+    fill = {
+        "entry-role": reduce_fill(own, client_id="entL00" + "5" * 26),
+        "foreign": reduce_fill(own, ownership=Ownership.FOREIGN),
+        "unbound": reduce_fill(own, client_id=None),
+        "other-book": reduce_fill(own, client_id="tkpP00" + "5" * 26),
+        "same-side": reduce_fill(own, side=Side.BUY),
+        "beyond-fill": reduce_fill(own, quantity=D(3)),
+    }[bad]
+    expected = "E2_TRADE_REDUCE_EXCEEDS_FILL" if bad == "beyond-fill" else "E2_TRADE_FILL"
+    with pytest.raises(ValueError, match=expected):
+        m.trade_step(own, m.TradeFillEvidence((fill,), NOW))
+    with pytest.raises(ValueError, match="E2_INVALID_TRADE_QUANTITY"):
+        replace(own, reduced_quantity=D(3))
 
 
 def test_add_dispatch_binds_new_native_fill_id_without_renaming_the_trade() -> None:

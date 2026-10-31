@@ -8,6 +8,7 @@ from typing import Literal
 import pytest
 
 from tests.contract.venue.suite import (
+    ALL_FAULTS,
     AllowedDifferences,
     Answer,
     ContractFault,
@@ -46,6 +47,10 @@ SIM_DIFFERENCES = AllowedDifferences(
     refused_order_queryable=True,
     adl_client_id_prefix="adl-SIM-",
     adl_execution_type="TRADE",
+    client_id_reuse_switch=True,
+    fault_catalogue=ALL_FAULTS,
+    trigger_reject=True,
+    adl_modelled=True,
 )
 # The Sim book is bid 99 / ask 101 around mark 100 (tests.unit.sim.frame).
 _PRICES: dict[tuple[str, Level], str] = {

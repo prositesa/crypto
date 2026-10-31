@@ -9,7 +9,8 @@ from __future__ import annotations
 
 import hashlib
 from dataclasses import dataclass, replace
-from typing import TYPE_CHECKING
+from typing import Final
+from weakref import WeakKeyDictionary
 
 from trader.risk.durable_repository import (
     NativeFinancialStore,
@@ -19,6 +20,7 @@ from trader.risk.durable_repository import (
 from trader.risk.durable_state import NativeFinancialState, audit_records, decode_state
 from trader.risk.memory_store import DecisionReceipt, EvaluationRequest
 from trader.store.audit_db import AuditContext, AuditLog, now
+from trader.store.connection import WriterConnection
 from trader.store.journal_db import key_text
 from trader.store.migrate import require_full
 from trader.store.repos.execution import IntentRepository
@@ -40,9 +42,6 @@ from trader_domain.risk_reservations import (
 from trader_domain.risk_reservations import apply_fill as native_apply_fill
 from trader_domain.risk_reservations import mark_unknown as native_mark_unknown
 
-if TYPE_CHECKING:
-    from trader.store.connection import WriterConnection
-
 
 @dataclass(frozen=True, slots=True)
 class FinancialPublication:
@@ -53,6 +52,15 @@ class FinancialPublication:
     risk_head: str
     audit_sequence: int
     ts_utc_ns: int
+
+
+_COLUMNS: Final = (
+    "seq,snapshot_json,snapshot_sha256,previous_snapshot_sha256,risk_head,audit_seq,ts_utc_ns"
+)
+# The publication head each single-writer connection last verified (this process only). A
+# work bound for the writer's hot path, never authority: the head row must still hold the
+# same bytes, otherwise the whole history is verified again from seq 1.
+_VERIFIED: Final[WeakKeyDictionary[WriterConnection, FinancialPublication]] = WeakKeyDictionary()
 
 
 def _digest(data: bytes) -> str:
@@ -103,19 +111,52 @@ class RiskPublicationRepository:
                 raise AuditWriteError("DB_FINANCIAL_NATIVE_REPOSITORY_OPERATION_CHANGED")
         return _issue_native_financial_store(*methods)
 
-    def _history(self, writer: WriterConnection) -> FinancialPublication | None:
-        require_full(writer)
-        rows = writer.query(
-            "SELECT seq,snapshot_json,snapshot_sha256,previous_snapshot_sha256,"
-            "risk_head,audit_seq,ts_utc_ns "
-            "FROM risk_publication ORDER BY seq"
-        )
-        if not rows:
+    def _verified_head(self, writer: WriterConnection) -> FinancialPublication | None:
+        """This writer's last verified head, only while its committed row is unchanged."""
+        cached = _VERIFIED.get(writer)
+        if cached is None:
             return None
-        AuditLog(writer, self.owner.clock).verify()
-        previous = None
-        result = None
-        for index, values in enumerate(rows, start=1):
+        rows = writer.query(
+            "SELECT " + _COLUMNS + " FROM risk_publication WHERE seq=?",  # noqa: S608 - fixed columns
+            (cached.sequence,),
+        )
+        expected = (
+            cached.sequence,
+            cached.snapshot.decode("ascii"),
+            cached.sha256,
+            cached.previous_sha256,
+            cached.risk_head,
+            cached.audit_sequence,
+            cached.ts_utc_ns,
+        )
+        return cached if rows == [expected] else None
+
+    def _history(self, writer: WriterConnection) -> FinancialPublication | None:
+        """The verified head of the append-only history.
+
+        The first read of a writer (startup) verifies every row and the whole audit chain.
+        Later reads verify only the rows and audit rows after the head this writer already
+        verified, so the single writer's hot path does not grow with the history; any
+        change of that head row falls back to the full verification.
+        """
+        require_full(writer)
+        cacheable = type(writer) is WriterConnection
+        start = self._verified_head(writer) if cacheable else None
+        rows = writer.query(
+            "SELECT " + _COLUMNS + " FROM risk_publication WHERE seq>? ORDER BY seq",  # noqa: S608 - fixed columns
+            (0 if start is None else start.sequence,),
+        )
+        if start is None and not rows:
+            return None
+        audit = AuditLog(writer, self.owner.clock)
+        if start is None:
+            audit.verify()
+        else:
+            audit.verify_new()
+        previous = None if start is None else start.sha256
+        result = start
+        first = 1 if start is None else start.sequence + 1
+        for index, values in enumerate(rows, start=first):
             seq, body, digest, prior, risk_head, audit_seq, timestamp = values
             if (
                 type(seq) is not int
@@ -134,11 +175,13 @@ class RiskPublicationRepository:
             if _digest(data) != digest:
                 raise AuditWriteError("DB_FINANCIAL_BYTES_CHANGED")
             result = FinancialPublication(seq, data, digest, prior, risk_head, audit_seq, timestamp)
-            if AuditLog(writer, self.owner.clock).payload(audit_seq) != _payload(result):
+            if audit.payload(audit_seq) != _payload(result):
                 raise AuditWriteError("DB_FINANCIAL_AUDIT_CHANGED")
             previous = digest
         if result is None:
             raise AuditWriteError("DB_FINANCIAL_HISTORY_MISSING")
+        if cacheable:
+            _VERIFIED[writer] = result
         return result
 
     def _read(self, writer: WriterConnection) -> FinancialPublication | None:

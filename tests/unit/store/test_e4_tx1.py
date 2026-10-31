@@ -161,6 +161,53 @@ def test_tx1_requires_actual_durable_approval_and_current_ledger(owner: WriterTh
     assert owner.call(lambda writer: writer.query("SELECT COUNT(*) FROM dispatch")) == [(0,)]
 
 
+def test_tx1_refuses_self_consistent_verdict_that_was_never_durably_recorded(
+    owner: WriterThread,
+) -> None:
+    """The intent is APPROVED by V1; a caller-built V2 binds everything except durability."""
+    now_ns = owner.clock.now_utc_ns()
+    recorded = inputs(now_ns)
+    # V2 differs only in its expiry: approval, reservation and dispatch all bind V2 exactly,
+    # so every pure binding check passes and only the durable risk_check fence remains.
+    unrecorded = inputs(now_ns + 1)
+    assert unrecorded.intent == recorded.intent
+    assert unrecorded.verdict.verdict_hash != recorded.verdict.verdict_hash
+    repository = IntentRepository(owner, timeout_ms=500)
+    repository.receive(recorded.intent)
+    repository.record_verdict(
+        check_record(recorded.intent, recorded.verdict, prev_hash=GENESIS_HASH, at_utc_ns=1)
+    )
+    ReservationRepository(owner).keep(unrecorded.ledger, expected_revision=None)
+    head = owner.call(lambda writer: Audit(writer, owner.clock).verify())
+    with pytest.raises(RepositoryConflictError, match=r"^DURABLE_RISK_CHECK_REQUIRED$"):
+        repository.tx1(**unrecorded._asdict())
+    assert owner.call(lambda writer: writer.query("SELECT COUNT(*) FROM dispatch")) == [(0,)]
+    assert owner.call(lambda writer: writer.query('SELECT COUNT(*) FROM "order"')) == [(0,)]
+    assert owner.call(lambda writer: writer.query("SELECT state FROM trade_intent")) == [
+        ("APPROVED",)
+    ]
+    assert owner.call(lambda writer: Audit(writer, owner.clock).verify()) == head
+
+
+def test_tx1_refuses_a_reservation_ledger_that_is_no_longer_current(owner: WriterThread) -> None:
+    values = inputs(owner.clock.now_utc_ns())
+    repository = prepare(owner, values)
+    other = make_reservation(
+        book=RiskBook.LIVE, intent_id=values.intent.intent_id, reservation_id="rsv-newer"
+    )
+    newer = reserve(values.ledger, ReservationSpec(other, RiskScope.of_venue(VenueId.BINANCE)))
+    assert newer.ledger.revision == values.ledger.revision + 1
+    ReservationRepository(owner).keep(newer.ledger, expected_revision=values.ledger.revision)
+    head = owner.call(lambda writer: Audit(writer, owner.clock).verify())
+    with pytest.raises(RepositoryConflictError, match=r"^RESERVATION_SNAPSHOT_CAS_LOST$"):
+        repository.tx1(**values._asdict())
+    assert owner.call(lambda writer: writer.query("SELECT COUNT(*) FROM dispatch")) == [(0,)]
+    assert owner.call(lambda writer: writer.query("SELECT state FROM trade_intent")) == [
+        ("APPROVED",)
+    ]
+    assert owner.call(lambda writer: Audit(writer, owner.clock).verify()) == head
+
+
 def test_duplicate_receipt_matches_committed_dispatched_ledger_not_original_caller(
     owner: WriterThread,
 ) -> None:

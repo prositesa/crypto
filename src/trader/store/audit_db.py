@@ -10,6 +10,7 @@ from __future__ import annotations
 import hashlib
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Final
+from weakref import WeakKeyDictionary
 
 from trader.store.connection import WriterConnection
 from trader_domain.canonical_json import loads_strict
@@ -58,6 +59,12 @@ class AuditHead:
     database_name: str
     sequence: int
     row_hash: str
+
+
+# The head each single-writer connection last verified in full order (this process only).
+# It is a work bound for hot paths, never authority: verify() always re-reads the whole
+# chain, and a cached head whose row is gone or changed falls back to verify().
+_VERIFIED_HEADS: Final[WeakKeyDictionary[WriterConnection, AuditHead]] = WeakKeyDictionary()
 
 
 def now(clock: Clock) -> int:
@@ -191,7 +198,34 @@ class AuditLog:
             return self.append_pending(action, payload, context)
 
     def verify(self) -> AuditHead:
-        expected = AuditHead(self.database_name, 0, GENESIS_HASH)
+        """The whole chain from genesis: startup, anchors and every integrity check."""
+        head = self._verify_after(AuditHead(self.database_name, 0, GENESIS_HASH))
+        if type(self.handle) is WriterConnection:
+            _VERIFIED_HEADS[self.handle] = head
+        return head
+
+    def verify_new(self) -> AuditHead:
+        """Hot-path verification of only the rows after this writer's last verified head.
+
+        The bound is work, not trust: the cached head must still be the same committed row
+        (a rolled back or rewritten head falls back to the full verify()). Rows before it
+        were verified in full by this writer and are append-only (audit_log_no_update).
+        """
+        if type(self.handle) is not WriterConnection:
+            return self.verify()
+        cached = _VERIFIED_HEADS.get(self.handle)
+        if (
+            cached is None
+            or cached.database_name != self.database_name
+            or self.handle.query("SELECT row_hash FROM audit_log WHERE seq=?", (cached.sequence,))
+            != [(cached.row_hash,)]
+        ):
+            return self.verify()
+        head = self._verify_after(cached)
+        _VERIFIED_HEADS[self.handle] = head
+        return head
+
+    def _verify_after(self, expected: AuditHead) -> AuditHead:
         while True:
             rows = self.handle.query(
                 "SELECT " + _FIELDS + " FROM audit_log WHERE seq>? ORDER BY seq LIMIT ?",  # noqa: S608 - identifiers are fixed source constants; values are bound

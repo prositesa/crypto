@@ -10,6 +10,8 @@ from collections.abc import Mapping
 import pytest
 
 from tests.unit.config.support import valid_bootstrap
+from tests.unit.config.test_execution_keys import DEFAULTS as PHASE_5_ENTRY_DEFAULTS
+from tests.unit.config.test_journal_keys import EXPECTED as PHASE_5_JOURNAL_DEFAULTS
 from tests.unit.config.test_kraken_keys import KR1_DEFAULTS
 from tests.unit.config.test_map_keys import MAP_DEFAULTS
 from tests.unit.config.test_risk_keys import AGGREGATE_DEFAULTS, PHASE_4_DEFAULTS
@@ -286,6 +288,10 @@ def test_every_registered_default_is_covered_by_a_decision_row() -> None:
     covered |= set(MAP_DEFAULTS)  # multi-venue task MV2: typed in in test_map_keys.py
     covered |= set(AGGREGATE_DEFAULTS)  # multi-venue task MV14: typed in in test_risk_keys.py
     covered |= set(KR1_DEFAULTS)  # Kraken task KR1: typed in from the accepted plan
+    # Phase 5 tasks E2 and E5 (P5 plan: "move from deferred", EX-15/16/18/32/34, RD-Q-33): typed
+    # in from the plan in test_execution_keys.py and test_journal_keys.py
+    covered |= set(PHASE_5_ENTRY_DEFAULTS)
+    covered |= set(PHASE_5_JOURNAL_DEFAULTS)
     covered |= {  # operational numbers of other documents, checked in test_other_defaults
         k.RUNTIME_DB_BUSY_TIMEOUT_MS.name,
         k.RUNTIME_HEARTBEAT_INTERVAL_S.name,

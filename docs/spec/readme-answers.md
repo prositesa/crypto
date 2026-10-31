@@ -2,6 +2,19 @@
 
 # User answers to the README open questions (RD-Q-nn)
 
+## 2026-10-31 — Kimi independent partial work17–20 only
+
+User directs Kimi to independent components in this order:17 fixtures/logical gates;19 outage/resume and20 wizard/release logical contracts;18 registration/monitoring gates. This supersedes earlier P5/P6 prerequisite priority and B10/SI5 continuation for Kimi. Do not touch P5/P6 files; preserve existing work and reuse qualified evidence without duplicate GREEN.11–16 require producers/runtime and are excluded from this assignment. Runtime integration, router/LIVE, final acceptance and deployment for all11–20 are excluded; no whole-phase closure claims. Claim only unowned files against current plans/amendments and board, use existing PRs, continue next permitted independent component after a delivery/blocker. Existing external follow-up remains every five hours.
+
+
+## 2026-10-30 — Parallel Kimi supervision and quota resumption
+
+Latest continuation decision: after each completed component or dependency blocker, Kimi proactively checks the current board/plans, claims a useful independent unowned scope and continues implementation/checks without a routine handoff request. Respect other owners and prioritize P5/P6 prerequisites; preserve unfinished PRs and evidence, no duplicate GREEN. External supervision remains every five hours.
+
+LATEST same-session user instruction: restart Kimi (supersedes the preceding STOP). Resume the same session on disjoint owned files and reactivate the existing five-hour follow-up. Historical STOP was executed: desktop/webbridge trees terminated and automation paused; no source was deleted. Current restart message delivered at13:21, fresh Thinking/Working and wire activity verified; exact task claim remains pending.
+
+User explicitly directs Codex to supervise Kimi, assign bounded partial deliveries, review progress, and request continuation five hours after each quota stop. Codex, Claude and Kimi work in parallel on disjoint owned files; do not repeat completed implementation or unchanged passing checks. Existing task ownership must be checked before each assignment. This supersedes earlier no-message/no-new-follow-up wording only for Kimi supervision. Thread heartbeat `automation` is ACTIVE at five-hour observation intervals per the later same-session user correction (superseding thirty-minute checks); the five-hour delay is measured from a documented stop (or first current observation if unknown), without quota evasion or account switching. Product acceptance, LIVE, paid calls and router rules remain unchanged.
+
 Date: 2026-10-09. Source: the user's answers in chat. Rows not listed here are still open; "accept defaults" has NOT been given. The user asked that questions be asked in English from this point on.
 
 | ID | Question (short) | Answer | Note |
@@ -1325,3 +1338,225 @@ canonical effect hashes; an unknown version cannot receive fallback credit.
 المطلوب أولًا محاولة واحدة للعقدة الفاشلة على ARM بحد خارجي١٨٠ثانية
 يشمل التجهيز والتثبيت، ثم تأهيل المدخلات المتغيرة المطلوبة دون إعادة
 الحزم السليمة غير المتأثرة. لا قبول لمرحلة كاملة أو إعادة ARM57 من هذا القرار.
+
+
+## 2026-10-29 — Claude takes phases 7, 8, 9 and 10 to complete closure
+
+The user asked Claude (session 85437152): «شوف مرحله ٧ و ٨ وش انجز وايش باقي وكملها للنهايه الى الاغلاق
+التام بدون مشاكل», then «وخلص كمان مرحله ٩ و ١٠ بشكل كامل». This reactivates phases 7 (Claude provider),
+8 (Gemini provider), 9 (multi-AI routing and ensemble) and 10 (AI opportunity detection) for Claude,
+amending the 2026-10-28 row "Stop all work, then resume only Phases 5 and 6" for these four phases only;
+phases 5 and 6 stay with their current owner. Claude continues Codex's earlier work on these phases (main,
+codex/p9-ensemble = PR #31, the sync-wip snapshots), never discarding it. Nothing here waives the
+closure contract (full scope, authoritative gates, independent integrated review, verified merge,
+required deployment, current HANDOFF and memory), and it authorizes no LIVE trading. Real calls on his
+Claude or Google subscriptions, CLI downloads, sign-ins, RouterOS container steps and enabling Gemini
+stay his own acts, asked when they are reached.
+
+
+## 2026-10-29 — Phases 7-10: order, PR28 learning code, Phase 9 scope, his router steps
+
+Asked four questions (Claude 85437152), the user answered:
+1. Order: «أبني الحين، والإقفال الرسمي بعدين». Claude builds, gates, reviews and merges every part of
+   phases 7-10 that does not need phases 5/6 now; the formal phase exit of 7-10 waits until phases 5
+   and 6 close (M§84 order kept, no exception).
+2. PR #28 (Codex, phases 11-16, frozen since 2026-10-27): «أنقله في PR صغير منفصل». Claude takes the
+   learning foundations LE1/LE2 that phases 9 and 10 need (learn_stats, learn_records, learn_adapt and
+   their tests) into a small separate PR off main, without deleting or rewriting Codex's branch.
+3. Phase 9 scope: «كل المزودات». Phase 9 closes only with every provider of the brain plan wired into
+   routing and the ensemble: Codex, Claude, Gemini and also the B13/B14 waves (Grok, Copilot, Kimi and
+   the local model), each needing his sign-in. Codex's Phase 6 slice and any Grok work in the Phase 6
+   lane stay with their owner and are reused, not duplicated.
+4. His router and account steps: «موافق عليها كلها مقدماً». Approved in advance: downloading the
+   official CLI bundles (Claude about 251 MB; agy at its current release, about 59 MB, since 1.3.5 is no
+   longer served) and real calls on his subscription quota for the canary, the acceptance cycle and the
+   quota/model captures, and enabling Gemini for the discussion. RouterOS container commands (BR0-BR5)
+   and every sign-in remain acts he performs himself when Claude gives them to him.
+
+
+## 2026-10-29 — Phases close as soon as they do not depend on 5/6; every pending PR; Claude also takes 11-19
+
+Three messages from the user to Claude (session 85437152), the same afternoon:
+1. «اذا مافي شي يعتمد على ٥ و ٦ قفلها كامل لاتعتمد عليهم» (in reply to "the formal closure of 7-10
+   comes after 5 and 6 close"). This replaces answer 1 of the previous section. A phase among 7-10, or a
+   part of one, that does not actually depend on phases 5 or 6 (on code, a runtime component or evidence
+   those phases produce) is closed fully now, its formal exit included, without waiting for the formal
+   exit of phases 5 and 6. This amends M§84 ("Do not move to the next phase until the previous phase
+   passes its tests") and the README phase rule for these phases. A part that really needs a phase 5 or
+   6 component waits for that named component only (recorded exactly in HANDOFF), never for the whole
+   phase.
+2. «وشوف معك كل شي معلق بال pull ابدا قفل المعلقات». Claude reviews every open pull request and drives
+   each to a verified merge, or to a recorded close when it only preserved work that now lives in another
+   pull request. Pull requests whose owner is actively working (ROOT Codex on phases 5 and 6: PR20, PR25,
+   PR41) stay with that owner; Claude does not push to them.
+3. «ابدا برضو قفل من ١١ الى ١٩ اقفال تام وانهاء تام لكل اللي مقفل». Claude also takes phases 11 (position
+   management) to 19 (crash recovery) to complete closure, with the independence rule of point 1 (a phase
+   or part that does not depend on a still-open phase closes now; a real dependency waits only for the
+   named component). This takes over Codex's idle claim on phases 11-16 (PR28, no progress since
+   2026-10-27) and Kimi Code's claims on phases 17-19 (PR26, PR27, PR29, PR33, PR36; Kimi idle since
+   2026-10-29 03:03 at its provider's usage limit) under the six-hour rule of AGENTS.md section 3. Their
+   branches and evidence are continued, not discarded. Phase 20 is not part of this request: its pull
+   requests PR30 and PR34 fall under point 2 only (bounded pieces, no phase-20 exit).
+
+Nothing here waives the closure contract (full scope, authoritative gates, mutations, independent
+integrated review, verified merge, required deployment, current HANDOFF and memory), and it authorizes
+no LIVE trading. Router commands, sign-ins and paid steps stay his acts as before. The user_approval
+row of each phase exit is still his and is asked when that exit is reached.
+
+
+## 2026-10-29 — Claude takes every phase from 5 to 20 and finishes the project
+
+The user to Claude (session 85437152), the same afternoon: «لا اتسلم كل شي من ٥ الى ٢٠ وابدا قفل كل شي وانهي
+المشروع بشكل كامل بدون ماترجعلي استلم من كوديكس لان واضح انه يواجه صعوبه بالاغلاق كوديكس سجل انه سلمك»,
+and «تاخرنا بالمشروع مره مو قادرين نخلص المراحل مبي نخلص كل شي ونقفله ونرفعه على الراوتر ونبدا نتداول».
+He told Codex the same in Codex's session at about 16:54 («ارتاح شوي وسلم كل شي لكلاودي»), and Codex stopped
+its agents to hand over.
+
+1. Claude owns phases 5 to 20 from now on: ROOT Codex's phases 5 and 6 (PR20, PR25, PR41 and every Codex
+   branch, worktree and sync-wip snapshot), Codex's idle phases 11-16 (PR28) and Kimi Code's phases 17-20
+   (PR26, PR27, PR29, PR30, PR33, PR34, PR36). This replaces the 2026-10-28/29 rows that kept phases 5/6
+   with ROOT and phases 17-20 with Kimi, and the "phase 20 is not taken" line of the previous section.
+   Their work is continued, never discarded or rewritten.
+2. «بدون ماترجعلي»: Claude works through to the end without hand-over or routine questions. Claude asks only
+   for acts that are his by the safety rules: router commands, sign-ins, entering his exchange keys, paid
+   steps not yet approved, and the GO LIVE decision itself.
+3. The goal is the finished product: every phase closed, the product deployed to the router through
+   `scripts/sync_state.py deploy`, then trading. Phases close as soon as they do not depend on an open
+   phase (previous section). The software live lock stays (RD-Q-03: phases 1 to 19 passed before GO LIVE),
+   and arming LIVE stays the user's own act; PAPER comes first as the plans require.
+
+Nothing here waives the closure contract (full scope, authoritative gates, mutations, independent integrated
+review, verified merge, required deployment, current HANDOFF and memory).
+
+### 2026-10-29 — توقف ROOT وتسليم عمله إلى كلاودي
+
+أمر المستخدم ROOT بالتوقف وتسليم كل عمله غير المكتمل إلى كلاودي. يتوقف ROOT ووكلاؤه وفحوصه، ويكون Claude 85437152-55c0-479b-ac80-6607b16cd72c الخلف المعيّن لنفس عمل المرحلتين 5 و6، مع حفظ مصادر الفروع والأدلة والإصلاح الجاهز غير المطبّق في المسارات الحالية. لا يبدأ مسارًا أو ذاكرة بديلة ولا يعيد الناجح المؤهل دون سبب ملموس. تبقى مهام كلاودي القائمة وبقية المساعدين محفوظة، ولا يعد هذا إغلاقًا للمرحلتين أو تغييرًا لحسابات المنتج أو قبولًا لتداول LIVE أو طلبات مدفوعة أو نشر على الراوتر. نقطة الاستئناف الدقيقة في HANDOFF الحالي.
+
+
+## 2026-10-29 — Close the phases one after another: 5, then 6, 7, 8, 9, 10
+
+The user to Claude (session 85437152): «خلص بالتوازي كامل ٥ ثم ٦ ثم ٧ قم ٨ ثم ٩ ثم ١٠», then «مو بالتوازي اقصد ورا
+بعض» and «يعني اول شي خلص ٥ كامل ثم ٦ كامل ثم ٧ كامل ثم ٨ كامل ثم ٩ كامل ثم ١٠ كامل الى الاغلاق التام والنشر
+عالراوتر وكل شي».
+
+Claude finishes Phase 5 completely (full scope, authoritative gates, reviews, verified merges, deployment to the
+router, formal exit) before working on Phase 6, then Phase 6 before 7, and so on up to 10. Work on later phases
+stops meanwhile; their reviewed branches and PRs are kept unchanged and continued when their phase comes. Inside
+the phase being closed, independent slices may still run side by side. This replaces, for the order of work, the
+earlier 2026-10-29 rule that a phase among 7-19 closes as soon as it does not depend on 5/6. The closure contract
+itself is unchanged.
+
+
+## 2026-10-29 — Tests on the router itself, never emulated
+
+Asked whether the arm64 checks of Phase 5 should run on the router or under emulation on the laptop, the user
+chose the router: «مافي اختبارات محاكاه عالجهاز ابدا لاتوهقني», «وحتى كل المراحل الاختبارات مباشره عالراوتر».
+
+1. The laptop never runs emulated arm64 checks again (the emulated arm64 spot step, the arm64 image under
+   emulation). Their results so far stay recorded as they are (the ARM56 timeout and the 180 s attempt stay RED).
+2. For every phase, the target-hardware test runs (arm64 legs, container and acceptance runs) run directly on
+   the router, in the trader-vps container (read 2026-10-29: aarch64, 14 cores, 16 GiB, Debian 13, Python 3.14.8,
+   NVMe /data with 687 GB free, internet for PyPI). A runner in scripts/linux_gate.py copies a snapshot of the
+   tracked source, installs the locked packages into a cached venv, runs the legs, brings the reports back and
+   removes its run directory. It writes only under /data/test-runs and /data/test-venv and never touches the
+   product data (/data/tape, /data/archive, /data/recorder, /data/ollama, /data/selftest).
+3. The laptop's native x86_64 Docker legs are not emulation and stay as the fast development check beside the
+   router runs. RouterOS commands, if any become necessary, are given to him to run himself.
+
+
+## 2026-10-29 — Claude finishes Phase 5; Kimi Code takes Phase 6
+
+The user to Claude (session 85437152): «كمل الخامسه ووقف كيمي بياخذ ٦». Claude continues Phase 5 to its complete
+closure (scope, gates on the router per the previous section, reviews, merges, deployment, exit) and does no
+Phase 6 work; Kimi Code takes Phase 6. Claude hands Kimi its Phase 6 state in HANDOFF (board row "Phase 6 full
+closure"). Who continues phases 7 to 10 after that is asked when Phase 5 closes. The earlier rows that gave
+Claude phases 5-20 stay in force for every phase not named here.
+
+
+## 2026-10-29 — Codex takes Phase 7; independent work may start before Phases 5 and 6 finish
+
+The user asked Codex (session 01a187fc): «والمرحله ٧ مين يستلمها لين ينهيها كامل انت ؟؟ تقدر الان ثبل نهايه ٥ و ٦».
+Codex takes responsibility for Phase 7 (Claude provider) through complete closure, including qualified release and
+required router deployment. Independent Phase 7 work starts now; this narrowly supersedes the earlier stop and
+sequential-work instruction for Phase 7. Claude continues Phase 5, Kimi Code Phase 6. Existing P7 work, PR42/PR46,
+qualified evidence, reviews and failures are preserved. This does not transfer Phase 8 or other phases, nor permit
+concurrent edits to another owner's files. The shared P7/P8 payload is reused under an explicit file lease.
+
+Starting early does not establish independence of final acceptance. The actual P6 runner/attestd/helper/B10 runtime,
+PR31 B7/B8/B9 integration and L12/B11 portal pieces required by B12 remain named dependencies. Full scope,
+authoritative gates and target-hardware acceptance on the router, mutations, integrated independent review,
+verified merges, required deployment, current HANDOFF/shared memory and the existing user acceptance requirements
+remain in force. No new LIVE, payment, secret access or user-only sign-in/RouterOS authorization is added.
+
+
+### 2026-10-29 — Start the assigned Phase 7 continuation now
+
+The user confirmed «ابدا» after Codex explained the Phase 7 ownership and named runtime/integration dependencies.
+Continue the assigned Phase 7 work now within those recorded boundaries and the existing closure contract.
+
+
+### 2026-10-30 — Exact RouterOS trader-test setup delegated
+
+The user explicitly asked Codex to execute the supplied eight RouterOS commands and return
+the actual result: the dedicated veth-test172.31.0.3/24 and br-vps port, test mounts, the supplied
+public SSH authorized key, trader-test from the existing0.1.2 arm64 tar with the stated resources
+and no automatic start/restart, and the existing forwardSSH destination range172.31.0.2-172.31.0.3.
+This specific request supersedes the earlier user-only RouterOS action restriction for these
+commands only. It adds no general admin/credential access, LIVE, paid request, service enabling
+or container-start authority. Existing router file deployment rules remain.
+No configuration command could be executed: no authenticated host administration channel was
+available. The user cannot open WinBox now. Preserve the exact script and read-only access
+evidence in.cache/sync-router, and resume the already authorized request when access is available.
+
+
+### 2026-10-30 — Codex continues Phase 8 while Claude and Kimi finish Phases 5 and 6
+
+The user to Codex01a187fc: «طيب كمل الثامنة الى ان ينتهون كيمي وكلاودي».
+Codex continues the saved Phase8 Gemini work now, alongside its Phase7 responsibility, while
+Claude85437152 owns Phase5 and Kimi Code owns Phase6. This supersedes the earlier P7-only boundary
+and sequential-work hold for independent Phase8 work only; it transfers no Phase9+ files or P5/P6
+ownership. Reuse the existing code, reviews, qualified gates and artifact/capture evidence.
+The actual shared runner/helper/attestd/image, core-cycle and portal producers remain named
+dependencies of final acceptance; full scope, authoritative gates, target-router checks, mutations,
+integrated review, verified merges, deployment and formal acceptance remain required. This adds
+no LIVE, paid call, credential access, sign-in or RouterOS authority.
+
+
+### 2026-10-30 — Codex takes Phase6 from Kimi; full closure order6,7,8
+
+The user to Codex01a187fc: «استلم مهمه ٦ من كمي وكمل. ٦ اول شي اغلقها تماما ثم ٧ اغلقها تماما ثم ٨ اغلاق تام». He then confirmed «كيمي وقفت الاستخدام مايحتاج ترسله».
+Codex succeeds Kimi on the SAME unfinished Phase6 branches/worktrees/evidence and existing shared memory. Kimi is usage-stopped as confirmed by the user; no message, resume, schedule or account action is needed. Complete Phase6 first, including its actual required scope, authoritative/target gates, integrated review, verified merges, qualified release/router deployment and formal acceptance; then complete7, then8. This supersedes the earlier P7/P8 work priority and transfers Phase6 ownership to Codex; Claude85437152 retains Phase5. Saved7/8 work is preserved; an already-running check may finish and be recorded, but no later-phase implementation/merge displaces Phase6. Work on named prerequisite producers needed for6 remains allowed with disjoint claims. No gate, authority, custody or LIVE/paid/user-only act is waived.
+
+## 2026-10-30: التوازي داخل المرحلة السادسة
+
+طلب المستخدم تكثيف العمل بالتوازي داخل المرحلة 6 لتسريع إغلاقها. يُقسّم المتبقي إلى مهام مستقلة داخل السادسة مع فصل ملكية الملفات، ويتولى ROOT التكامل والفحوص والإصدار والنشر. يبقى الترتيب: إغلاق 6 بالكامل، ثم 7 بالكامل، ثم 8 بالكامل؛ لا يُسمى إنجاز المكوّن إقفالًا للمرحلة، ولا تُتجاوز بوابات القبول أو أفعال الإنسان المطلوبة. كيمي متوقف بحد الاستخدام ولا يُراسل.
+
+
+## 2026-10-31 — SafeBox gate latency target p99 raised to 5 ms
+
+On the router (trader-test, the target hardware) the SI5 gate write path measured p50 2.20 ms, p99 4.34 ms,
+p99.9 4.69 ms against the plan's p99 3 ms target (si-design PLAN 4.4 "Latency targets on the router"). Told
+this, the user decided: «طيب نزيد الوقت إلى ٥ ملي ثانيه». The gate's p99 target becomes 5 ms; the p99.9
+target stays 6 ms. This amends the si-design latency line for p99 only; no other limit changes, and the
+check stays strict (a run over 5 ms p99 or 6 ms p99.9 is RED).
+
+## 2026-10-31 — HANDOFF and AGENTS.md keep only what is current
+
+The user to Claude (session 85437152): «حدث الهاند اوف احذف كل اللي انتهينا منه وحدث الايجنت واحذف المراحل اللي
+انتهت بالكامل». `docs/HANDOFF.md` now holds only the current state: finished, merged, superseded and historical
+entries and the detail of fully closed phases (1-4) are removed; their record stays in git history. AGENTS.md drops
+superseded and duplicated text and states the current ownership by phase. This replaces the 2026-10-24 practice of
+keeping old checkpoints in HANDOFF marked historical. Open work, active claims with their exact next steps, open PRs
+and open debts stay.
+
+## 2026-10-31 — SafeBox latency acceptance runs on the router only (lead, from the user's router-testing decision)
+
+Applying the user's decisions above ("Tests on the router itself, never emulated"; "SafeBox gate latency target p99
+raised to 5 ms") to si-design PLAN 4.4 "Latency targets on the router": the SI5 latency acceptance
+`tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_5_ms_p99_and_6_ms_p999` runs, and must pass, only
+in router runs on trader-test (`scripts/linux_gate.py router-pytest` / `router-gate`), whose parts alone carry the one
+marker `LINUX_GATE_TARGET=trader-test`. On the laptop's native Docker legs A and B it is skipped with the one exact
+reason `ROUTER_ONLY_REASON`, the only entry of the gate's strict allowset `ALLOWED_NONWINDOWS_SKIPS`, approved for that
+node id alone; there the laptop measured its Docker disk (journal write(2) stalls of 5-22 ms), not the target. A router
+run allows no skip at all, so a skipped or failing latency test there is RED. The 5 ms p99 and 6 ms p99.9 limits and
+every other test are unchanged.

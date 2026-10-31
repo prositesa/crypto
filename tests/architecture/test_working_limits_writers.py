@@ -531,6 +531,16 @@ RESTORE_ROWS: tuple[Row, ...] = (
     ),
     (
         Grant(
+            "src/trader/risk/durable_state.py", "WLW-3",
+            "durable_state: uses RiskState as a value", _RESTORE,
+            "the durable owner's verbatim copy of a state R8 made (_model, checked field by field "
+            "with _same_shape) that must keep its durable identity; no construction from data, "
+            "no working mutation, no RESTORED status",
+        ),
+        1,
+    ),
+    (
+        Grant(
             "src/trader/store/repos/risk.py", "WLW-3",
             "SqlRiskStore.save.write: reaches RiskState.model_validate", _RESTORE,
             "E4 SQL materializes only the latest actual sealed/audited R8 state of the exact "
@@ -1138,6 +1148,7 @@ def test_the_writer_rows_are_the_r8_resets_and_tightenings() -> None:
         RISK_STATE,
         MEMORY_STORE,
         ENGINE,
+        "src/trader/risk/durable_state.py",
         "src/trader/store/repos/risk.py",
     }
     assert len(set(GRANTS)) == len(GRANTS)
@@ -1180,3 +1191,24 @@ def test_sql_restore_registration_cannot_admit_extra_validation_or_working_mutat
         assert "WLW-1" in {item.rule for item in remaining}
     else:
         assert "WLW-3" in {item.rule for item in remaining}
+
+
+@pytest.mark.parametrize("extra", ["copy-again", "from-data", "working-copy"])
+def test_durable_copy_registration_admits_only_its_one_verbatim_copy(extra: str) -> None:
+    """The durable_state row admits its single _model copy: a second copy, a state made from
+    data or a working mutation in the same function is still a finding."""
+    label = "src/trader/risk/durable_state.py"
+    source = (PROJECT_ROOT / label).read_text(encoding="utf-8")
+    anchor = "    checked = _model(RiskState, value)\n"
+    assert source.count(anchor) == 1
+    inserted = {
+        "copy-again": "    checked = _model(RiskState, checked)\n",
+        "from-data": "    checked = RiskState.model_validate(payload)\n",
+        "working-copy": "    checked.working.model_copy(update=change)\n",
+    }[extra]
+    changed = source.replace(anchor, anchor + inserted)
+    assert changed != source
+    assert admit(scan_text(scan_working_writers, source, label), ROWS) == []
+    remaining = admit(scan_text(scan_working_writers, changed, label), ROWS)
+    assert remaining
+    assert ("WLW-1" if extra == "working-copy" else "WLW-3") in {item.rule for item in remaining}

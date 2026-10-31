@@ -13,9 +13,12 @@ from trader.admin.audit.audit import Audit, AuditContext
 from trader.store import core_database_settings
 from trader.store.connection import WriterConnection
 from trader.store.journal_db import DbJournal, key_text
+from trader.store.repos.base import Repository, RepositoryError, load_row, replace_pending
+from trader.store.repos.models import DispatchRow
 from trader.store.writer_thread import WriterThread
 from trader_domain.clock import ManualClock
 from trader_domain.exec_journal import JournalConflictError
+from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_records import canonical_json
 
 
@@ -138,3 +141,178 @@ def test_native_audit_triggers_refuse_raw_sql_without_writer_authorizer(
     finally:
         raw.close()
     assert owner.call(lambda writer: Audit(writer, owner.clock).verify()) == before_head
+
+
+@pytest.mark.parametrize(
+    "assignment",
+    [
+        "state='CREATED',sent_utc_ns=NULL",
+        "state='CREATED'",
+        "state='NOT_SENT'",
+        "canonical_request='{}'",
+        "client_id=NULL",
+        "gate_request_sha256='" + "b" * 64 + "'",
+        "tx2_boot_id='boot-other'",
+        "sent_utc_ns=sent_utc_ns+1",
+    ],
+)
+def test_sent_dispatch_cannot_be_rearmed_or_rebound_by_any_sql_writer(
+    owner: WriterThread, assignment: str
+) -> None:
+    """TX2 CREATED->SENT is the only duplicate-send fence; SQL itself keeps it one-way."""
+    journal = DbJournal(owner, timeout_ms=500)
+    record = make_record()
+    journal.reserve(record)
+    assert journal.claim_sent(record) is True
+    before = owner.call(lambda writer: writer.query("SELECT * FROM dispatch"))
+    head = owner.call(lambda writer: Audit(writer, owner.clock).verify())
+
+    def regress(writer: WriterConnection) -> None:
+        with writer.transaction():
+            writer.execute(
+                "UPDATE dispatch SET "  # noqa: S608 - fixed test assignments; values are literals
+                + assignment
+                + ",revision=revision+1 WHERE dk=?",
+                (key_text(record.key),),
+            )
+
+    with pytest.raises(sqlite3.IntegrityError, match=r"^dispatch progression refused$"):
+        owner.call(regress)
+    assert owner.call(lambda writer: writer.query("SELECT * FROM dispatch")) == before
+    assert owner.call(lambda writer: Audit(writer, owner.clock).verify()) == head
+    # Still SENT: a second claim of the same key is ALREADY handed, never a new send.
+    assert journal.claim_sent(record) is False
+
+
+def test_typed_audited_dispatch_regression_is_refused_and_leaves_no_audit(
+    owner: WriterThread,
+) -> None:
+    journal = DbJournal(owner, timeout_ms=500)
+    record = make_record()
+    journal.reserve(record)
+    assert journal.claim_sent(record) is True
+    head = owner.call(lambda writer: Audit(writer, owner.clock).verify())
+
+    def regress(writer: WriterConnection) -> None:
+        with writer.transaction():
+            old = load_row(writer, DispatchRow, (key_text(record.key),), owner.clock)
+            assert old is not None
+            assert old.state == "SENT"
+            rearmed = DispatchRow.model_validate(
+                {
+                    **vars(old),
+                    "state": "CREATED",
+                    "sent_utc_ns": None,
+                    "revision": old.revision + 1,
+                },
+                strict=True,
+            )
+            replace_pending(
+                writer,
+                rearmed,
+                old,
+                owner.clock,
+                AuditContext("SYSTEM", "synthetic.rearm"),
+                "ROW_REPLACE",
+            )
+
+    with pytest.raises(sqlite3.IntegrityError, match=r"^dispatch progression refused$"):
+        owner.call(regress)
+    with pytest.raises(RepositoryError, match=r"^OWNED_WRITER_REQUIRED$"):
+        Repository(owner, AuditContext("HUMAN", "synthetic.rearm", RiskBook.LIVE)).replace(
+            journal._row(record),
+            expected_revision=1,
+            event_kind=None,
+        )
+    assert owner.call(lambda writer: Audit(writer, owner.clock).verify()) == head
+    assert journal.claim_sent(record) is False
+
+
+@pytest.mark.parametrize(
+    ("setup", "assignment"),
+    [
+        ("SENT", "state='CREATED'"),
+        ("FILLED", "state='ACKED'"),
+        ("FILLED", "state='UNKNOWN'"),
+        ("CANCELED", "state='PARTIALLY_FILLED'"),
+        ("PARTIALLY_FILLED", "cum_qty='0.5'"),
+        ("SENT", "intent_id='other-intent'"),
+        ("SENT", "symbol='ETHUSDT'"),
+        ("SENT", "origin='MANUAL'"),
+        ("SENT", "revision=revision+5"),
+    ],
+)
+def test_order_state_regression_or_identity_change_is_refused_by_sql(
+    owner: WriterThread, setup: str, assignment: str
+) -> None:
+    journal = DbJournal(owner, timeout_ms=500)
+    record = make_record()
+    journal.reserve(record)
+    journal.mark_sent(record.key)
+    client = record.client_id
+
+    def prepare(writer: WriterConnection) -> None:
+        with writer.transaction():
+            if setup != "SENT":
+                writer.execute(
+                    "UPDATE \"order\" SET state=?,cum_qty='0.75',revision=revision+1 "
+                    "WHERE client_id=?",
+                    (setup, client),
+                )
+
+    owner.call(prepare)
+    before = owner.call(lambda writer: writer.query('SELECT * FROM "order"'))
+    revision = "" if "revision" in assignment else ",revision=revision+1"
+
+    def regress(writer: WriterConnection) -> None:
+        with writer.transaction():
+            writer.execute(
+                'UPDATE "order" SET '  # noqa: S608 - fixed test assignments; values are literals
+                + assignment
+                + revision
+                + " WHERE client_id=?",
+                (client,),
+            )
+
+    with pytest.raises(sqlite3.IntegrityError, match=r"^order progression refused$"):
+        owner.call(regress)
+    assert owner.call(lambda writer: writer.query('SELECT * FROM "order"')) == before
+
+
+@pytest.mark.parametrize(
+    ("setup", "assignment"),
+    [
+        ("SENT", "state='ACKED'"),
+        ("ACKED", "state='PARTIALLY_FILLED',cum_qty='0.8'"),
+        ("PARTIALLY_FILLED", "state='FILLED',cum_qty='1'"),
+        ("ABSENT", "state='PARTIALLY_FILLED',cum_qty='0.75'"),
+        ("CANCELED", "cum_qty='0.8',terminal_unfilled_qty='0.2'"),
+        ("UNKNOWN", "state='CANCELED'"),
+    ],
+)
+def test_order_guard_keeps_every_legal_machine_step_writable(
+    owner: WriterThread, setup: str, assignment: str
+) -> None:
+    """The guard is no stricter than the L0 machine (O4-O18 and terminal fill deltas)."""
+    journal = DbJournal(owner, timeout_ms=500)
+    record = make_record()
+    journal.reserve(record)
+    journal.mark_sent(record.key)
+    client = record.client_id
+
+    def step(writer: WriterConnection) -> None:
+        with writer.transaction():
+            if setup != "SENT":
+                writer.execute(
+                    "UPDATE \"order\" SET state=?,cum_qty='0.75',revision=revision+1 "
+                    "WHERE client_id=?",
+                    (setup, client),
+                )
+            writer.execute(
+                'UPDATE "order" SET '  # noqa: S608 - fixed test assignments; values are literals
+                + assignment
+                + ",revision=revision+1 WHERE client_id=?",
+                (client,),
+            )
+
+    owner.call(step)

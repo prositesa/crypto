@@ -15,7 +15,14 @@ from trader_domain import recon_model as recon
 from trader_domain import venue_models as vm
 from trader_domain.contract_family import ContractFamily, ContractVenue
 from trader_domain.exchange_models import MarginType, PositionDirection, Side, WorkingType
-from trader_domain.exec_machine import AlgoRecord
+from trader_domain.exec_ids import Ownership
+from trader_domain.exec_machine import (
+    AlgoRecord,
+    TradeFillEvidence,
+    TradeRecord,
+    TradeState,
+    trade_step,
+)
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_inputs import HeldPosition
 from trader_domain.risk_intent import RiskBook
@@ -134,6 +141,108 @@ def test_wrong_side_undercoverage_profit_side_and_liquidation_are_invalid(
     )
 
 
+def partly_taken_profit() -> TradeRecord:
+    """A filled 2 long whose own take-profit level then closed 1 (position 1)."""
+    own = trade(TradeState.OPEN_PROTECTED)
+    assert own.filled_quantity == 2
+    tp_fill = vm.VenueFill(
+        scope=own.scope,
+        key=own.key,
+        trade_id="tp-fill-1",
+        order_id="tp-engine-1",
+        client_id="tkpL00" + "5" * 26,
+        side=Side.SELL,
+        quantity=D(1),
+        price=D(120),
+        commission=None,
+        commission_asset=None,
+        realized_pnl=None,
+        event_time_ms=3,
+        ownership=Ownership.OWN,
+    )
+    reduced, _ = trade_step(own, TradeFillEvidence((tp_fill,), 1))
+    assert (reduced.filled_quantity, reduced.open_quantity) == (D(2), D(1))
+    return reduced
+
+
+@pytest.mark.parametrize("valid_stop", [True, False])
+def test_partial_take_profit_position_stays_verifiable_and_repairable(valid_stop: bool) -> None:
+    """RC-P01/D9 'protect first' still holds after a multi-level take-profit fill."""
+    row = stop()
+    local = f.local(
+        positions=(f.held(),),
+        journal_clients=frozenset({f.binding(), f.binding(row.client_id or "")}),
+        stop_facts=(stop_fact(row),),
+        trades=(partly_taken_profit(),),
+    )
+    read = protected_read(row) if valid_stop else protected_read()
+    joined = recon.protection_join(local, read, f.KEY)
+    result = recon.compare(local, read)
+    if valid_stop:
+        assert joined.kind is recon.ProtectionKind.VERIFIED
+        assert joined.keep_id == row.algo_id
+        assert not any(a.kind is recon.RepairKind.PROTECT for a in result.actions)
+    else:
+        assert joined.kind is recon.ProtectionKind.MISSING
+        assert [(a.kind, a.quantity) for a in joined.actions] == [(recon.RepairKind.PROTECT, D(1))]
+        assert any(
+            v.rule is recon.DriftRule.D9 and v.table_row == "RC-P01" for v in result.verdicts
+        )
+        assert [
+            (a.kind, a.quantity) for a in result.actions if a.kind is recon.RepairKind.PROTECT
+        ] == [(recon.RepairKind.PROTECT, D(1))]
+    # Without our own reduction evidence the same 2-versus-1 size is still unattributed.
+    unreduced = replace(local, trades=(trade(TradeState.OPEN_PROTECTED),))
+    assert recon.protection_join(unreduced, read, f.KEY).kind is recon.ProtectionKind.UNKNOWN
+
+
+def _unknown_cover(elapsed_ns: int, *, attributable: bool = True) -> recon.ReconVerdicts:
+    at = 200 * f.NS
+    local = f.local(
+        positions=(f.held(),),
+        journal_clients=frozenset({f.binding()}),
+        trades=(partly_taken_profit() if attributable else trade(TradeState.OPEN_PROTECTED),),
+        unresolved_since_mono_ns=at - elapsed_ns,
+    )
+    # The algo store read failed: the cover is UNKNOWN, never MISSING (RC-P02).
+    read = f.read(
+        at,
+        segments=(
+            f.packet(at, positions=f.capture((f.held(),), at=at), algos=None),
+            f.packet(at, native.scope(ContractVenue.COIN_M)),
+        ),
+    )
+    return recon.compare(local, read)
+
+
+def test_p02_unknown_cover_places_nothing_inside_max_resolve() -> None:
+    result = _unknown_cover(recon.ReconPolicy().max_resolve_ns - 1)
+    assert any(
+        v.rule is recon.DriftRule.D9
+        and v.kind is recon.ReconKind.UNKNOWN
+        and v.table_row == "RC-P02"
+        for v in result.verdicts
+    )
+    assert not any(a.kind is recon.RepairKind.PROTECT for a in result.actions)
+    assert not result.halted
+
+
+@pytest.mark.parametrize("extra_ns", [0, 1])
+def test_p02_unknown_cover_at_max_resolve_is_treated_as_p01_missing(extra_ns: int) -> None:
+    result = _unknown_cover(recon.ReconPolicy().max_resolve_ns + extra_ns)
+    assert any(
+        v.rule is recon.DriftRule.D9 and v.table_row == "RC-P02:max-resolve"
+        for v in result.verdicts
+    )
+    assert [
+        (a.kind, a.key, a.quantity) for a in result.actions if a.kind is recon.RepairKind.PROTECT
+    ] == [(recon.RepairKind.PROTECT, f.KEY, D(1))]
+    assert result.halted
+    assert RiskCode.RECONCILIATION_FAILED in result.ntc
+    unattributed = _unknown_cover(recon.ReconPolicy().max_resolve_ns, attributable=False)
+    assert not any(a.kind is recon.RepairKind.PROTECT for a in unattributed.actions)
+
+
 def test_guard_sent_is_fully_scoped_and_tightest_stop_is_kept() -> None:
     guard = stop(client_id="gpsL00" + "1" * 26, algo_id="guard-stop", trigger_price=D(95))
     core = stop(algo_id="core-stop")
@@ -158,6 +267,33 @@ def test_guard_sent_is_fully_scoped_and_tightest_stop_is_kept() -> None:
     assert not any(
         v.rule is recon.DriftRule.D14 and v.kind is not recon.ReconKind.MATCH
         for v in result.verdicts
+    )
+
+
+@pytest.mark.parametrize("guard_trigger", [D(85), D(88), D(89)])
+def test_looser_guard_backstop_is_never_a_core_duplicate_cancel(guard_trigger: Decimal) -> None:
+    """protection_join: Guard stops never receive a core cancellation, even when looser."""
+    guard = stop(client_id="gpsL00" + "1" * 26, algo_id="guard-stop", trigger_price=guard_trigger)
+    core = stop(algo_id="core-stop")
+    local = f.local(
+        positions=(f.held(),),
+        journal_clients=frozenset({f.binding(), f.binding(core.client_id or "")}),
+        stop_facts=(stop_fact(guard), stop_fact(core)),
+        trades=(replace(trade(), filled_quantity=D(1)),),
+    )
+    read = replace(
+        protected_read(core, guard), sbox_sent_cids=frozenset({f.binding(guard.client_id or "")})
+    )
+    joined = recon.protection_join(local, read, f.KEY)
+    assert joined.kind is recon.ProtectionKind.VERIFIED
+    assert joined.keep_id == "core-stop"
+    assert joined.guard_ids == ("guard-stop",)
+    assert "guard-stop" not in joined.duplicate_ids
+    assert all(a.target_id != "guard-stop" for a in joined.actions)
+    result = recon.compare(local, read)
+    assert not any(
+        a.kind is recon.RepairKind.CANCEL_BY_ID and a.target_id == "guard-stop"
+        for a in result.actions
     )
 
 
@@ -198,6 +334,28 @@ def test_unknown_permissions_do_not_void_live_but_funds_access_does() -> None:
     assert result.halted
     assert result.void_live_authorization
     assert RiskCode.WITHDRAWAL_PERMISSION_DETECTED in result.ntc
+    # D13/EX-76: a transfer permission moves funds out just as a withdrawal does.
+    transfer = replace(
+        f.read(),
+        permissions=permissions(
+            venue=VenueId.BINANCE,
+            transfer=True,
+            verdict=KeyVerdict.FAIL,
+            reasons=(
+                finding(
+                    KeyReason.TRANSFER_ENABLED, KeyVerdict.FAIL, FindingScope.FUNDS, "transfer"
+                ),
+            ),
+        ),
+    )
+    result = recon.compare(f.local(), transfer)
+    assert result.halted
+    assert result.void_live_authorization
+    assert RiskCode.WITHDRAWAL_PERMISSION_DETECTED in result.ntc
+    assert any(
+        v.rule is recon.DriftRule.D13 and v.table_row == "D13:funds-access" and v.incident
+        for v in result.verdicts
+    )
 
 
 def projection_fact() -> recon.PositionRiskFact:

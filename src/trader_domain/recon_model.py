@@ -25,7 +25,13 @@ from trader_domain.exchange_models import (
     WorkingType,
     to_decimal,
 )
-from trader_domain.exec_ids import ClientIdRole, Ownership, classify_client_id
+from trader_domain.exec_ids import (
+    ClientIdRole,
+    DispatchKey,
+    DispatchPurpose,
+    Ownership,
+    classify_client_id,
+)
 from trader_domain.exec_machine import (
     AlgoEffect,
     AlgoEffectKind,
@@ -341,11 +347,21 @@ class SegmentReads:
     configs: CapturedRead[tuple[VenueConfig, ...]] | None = None
     income: CapturedRead[tuple[VenueIncome, ...]] | None = None
     by_id: tuple[ReadObservation[VenueOrder], ...] = ()
+    account_events: tuple[AccountEvent, ...] = ()
+    """ACCOUNT_UPDATE deltas of this listing segment buffered for the read window (D5)."""
 
     def __post_init__(self) -> None:
-        if type(self.scope) is not VenueScope or type(self.by_id) is not tuple:
+        if (
+            type(self.scope) is not VenueScope
+            or type(self.by_id) is not tuple
+            or type(self.account_events) is not tuple
+        ):
             raise ValueError("RECON_READ_TYPE")
         object.__setattr__(self, "scope", _copy_model(self.scope, VenueScope))
+        events = tuple(_copy_model(event, AccountEvent) for event in self.account_events)
+        if any(event.stamp.scope != self.scope for event in events):
+            raise ValueError("RECON_SCOPE")
+        object.__setattr__(self, "account_events", events)
         for name in (
             "orders",
             "algos",
@@ -480,6 +496,9 @@ class ReadSet:
             if any(
                 not self.started_mono_ns <= row.observed_mono_ns <= self.observed_mono_ns
                 for row in segment.by_id
+            ) or any(
+                event.stamp.received_mono_ns > self.observed_mono_ns
+                for event in segment.account_events
             ):
                 raise ValueError("RECON_READ_WINDOW")
             copies.append(segment)
@@ -800,6 +819,9 @@ class PostReleaseCheck:
     entries_allowed: bool
     excess_quantity: Decimal | None
     ntc: tuple[RiskCode, ...]
+    actions: "tuple[RepairAction, ...]" = ()
+    """N12/RC-O11: a late fill of the released ABSENT entry is closed reduce-only for
+    exactly its excess (never beyond the position, never flipping it); an INV-07 incident."""
 
 
 def _late_excess(
@@ -847,7 +869,14 @@ def quarantine_pre_entry(q: Quarantine, read: ReadSet) -> PostReleaseCheck:
     late = tuple(f for f in fills if (f.key, f.client_id) == (q.binding.key, q.binding.client_id))
     if late:
         excess = _late_excess(q, quantity, late)
-        return PostReleaseCheck(entries_allowed=False, excess_quantity=excess, ntc=pending)
+        actions = (
+            (RepairAction(RepairKind.REDUCE_EXCESS, q.binding.scope, q.binding.key, None, excess),)
+            if excess is not None and excess > 0
+            else ()
+        )
+        return PostReleaseCheck(
+            entries_allowed=False, excess_quantity=excess, ntc=pending, actions=actions
+        )
     if any(row.key == q.binding.key for row in (*orders, *algos)):
         return PostReleaseCheck(entries_allowed=False, excess_quantity=None, ntc=pending)
     return PostReleaseCheck(
@@ -1026,6 +1055,10 @@ class ReconVerdicts:
     order_updates: tuple[OrderRecord, ...] = ()
     algo_updates: tuple[AlgoRecord, ...] = ()
     take_profits: tuple[TakeProfitCheck, ...] = ()
+    exchange_fault: bool = False
+    """PLAN 7.8 EXCHANGE_FAULT trip input seen here: a HALTED result, an unexplained
+    position (D2), an INV-07 excess (N12, RC-O11) or our-prefix order without a journal
+    row (D14). Risk owns the trip; this is input data only."""
 
     @property
     def consistent(self) -> bool:
@@ -1129,6 +1162,39 @@ class ContractFact:
             raise ValueError("RECON_CONTRACT_FACT")
 
 
+@dataclass(frozen=True, slots=True)
+class IntentExposure:
+    """One ti_'s approved entry size and the exact own entry cids bound to it (N10, N12).
+
+    A cid is a one-way digest of its dispatch key, so the dispatch owner supplies the
+    binding; recon never infers an intent from a prefix or a quantity.
+    """
+
+    intent_id: str
+    scope: VenueScope
+    key: InstrumentKey
+    side: Side
+    approved_quantity: Decimal
+    client_ids: frozenset[str]
+
+    def __post_init__(self) -> None:
+        scope, key = _scoped(self.scope, self.key)
+        try:
+            DispatchKey(self.intent_id, DispatchPurpose.PRIMARY, 0, 0)
+        except (TypeError, ValueError):
+            raise ValueError("RECON_EXPOSURE_INTENT") from None
+        if type(self.side) is not Side or self.side not in {Side.BUY, Side.SELL}:
+            raise ValueError("RECON_EXPOSURE_SIDE")
+        _number(self.approved_quantity, positive=True)
+        if type(self.client_ids) is not frozenset or not self.client_ids:
+            raise ValueError("RECON_EXPOSURE_CLIENTS")
+        for cid in self.client_ids:
+            if ClientBinding(scope, key, cid).role not in _ENTRY_ROLES | {ClientIdRole.MAN}:
+                raise ValueError("RECON_EXPOSURE_ROLE")
+        object.__setattr__(self, "scope", scope)
+        object.__setattr__(self, "key", key)
+
+
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ReconLocalState:
     book: RiskBook
@@ -1155,6 +1221,7 @@ class ReconLocalState:
     live_authorized: bool = False
     quarantines: tuple[Quarantine, ...] = ()
     take_profit_requirements: tuple[TakeProfitRequirement, ...] = ()
+    intent_exposures: tuple[IntentExposure, ...] = ()
 
     def __post_init__(self) -> None:
         if type(self.book) is not RiskBook or type(self.venue_id) is not VenueId:
@@ -1356,6 +1423,21 @@ class ReconLocalState:
             raise ValueError("RECON_DUPLICATE_TP_REQUIREMENT")
         object.__setattr__(self, "quarantines", quarantines)
         object.__setattr__(self, "take_profit_requirements", requirements)
+        self._copy_exposures()
+
+    def _copy_exposures(self) -> None:
+        if type(self.intent_exposures) is not tuple or any(
+            type(e) is not IntentExposure for e in self.intent_exposures
+        ):
+            raise ValueError("RECON_EXPOSURE_TYPE")
+        exposures = tuple(replace(e) for e in self.intent_exposures)
+        if any((e.scope.book, e.scope.venue_id) != (self.book, self.venue_id) for e in exposures):
+            raise ValueError("RECON_EXPOSURE_SCOPE")
+        intents = [e.intent_id for e in exposures]
+        cids = [(e.scope, e.key, cid) for e in exposures for cid in e.client_ids]
+        if len(set(intents)) != len(intents) or len(set(cids)) != len(cids):
+            raise ValueError("RECON_DUPLICATE_EXPOSURE")
+        object.__setattr__(self, "intent_exposures", exposures)
 
 
 def _key_order(key: InstrumentKey) -> tuple[str, str]:
@@ -1415,7 +1497,11 @@ class _StopAssessment:
 
 
 def _attributable_trade(local: ReconLocalState, position: VenuePosition) -> TradeRecord | None:
-    """One native current trade relation; equal quantities alone establish no ownership."""
+    """One native current trade relation; equal quantities alone establish no ownership.
+
+    The trade's open quantity (entry fills less its own reduce, stop and take-profit
+    fills) is compared, so a partly reduced trade stays verifiable and repairable.
+    """
     active = [
         t
         for t in local.trades
@@ -1427,7 +1513,7 @@ def _attributable_trade(local: ReconLocalState, position: VenuePosition) -> Trad
     if (
         position.signed_quantity == 0
         or trade.family is not position.family
-        or trade.filled_quantity != abs(position.signed_quantity)
+        or trade.open_quantity != abs(position.signed_quantity)
         or trade.entry_side is not (Side.BUY if position.signed_quantity > 0 else Side.SELL)
     ):
         return None
@@ -2036,6 +2122,7 @@ class _Comparison:
         self.account_hold = not read.full
         self.void_live = False
         self.halted = False
+        self.exchange_fault = False
         self.order_updates: list[OrderRecord] = []
         self.algo_updates: list[AlgoRecord] = []
         self.take_profits: list[TakeProfitCheck] = []
@@ -2073,6 +2160,7 @@ class _ReadView:
     history: tuple[VenueOrder, ...] | None
     balances: tuple[VenueBalance, ...] | None
     configs: tuple[VenueConfig, ...] | None
+    income: tuple[VenueIncome, ...] | None
 
     @property
     def scope(self) -> VenueScope:
@@ -2102,6 +2190,7 @@ def _read_view(c: _Comparison, packet: SegmentReads) -> _ReadView:
         _rows(packet.all_orders, VenueOrder),
         _rows(packet.balances, VenueBalance),
         _rows(packet.configs, VenueConfig),
+        _rows(packet.income, VenueIncome),
     )
     for rows, identity in (
         (view.orders, "order_id"),
@@ -2349,6 +2438,23 @@ def _compare_protection_extras(
         c.actions.extend(tp.actions)
 
 
+def _protection_unknown_past_resolve(c: _Comparison, position: VenuePosition) -> bool:
+    """RC-P02 escalation: a known, attributable position whose cover stayed UNKNOWN.
+
+    Only the bounded Binance VALID_STOP verifier can say UNKNOWN for a stop store; an
+    unattributable (possibly foreign) position is never protected (N11).
+    """
+    since = c.local.unresolved_since_mono_ns
+    return (
+        since is not None
+        and since <= c.read.observed_mono_ns
+        and c.read.observed_mono_ns - since >= c.policy.max_resolve_ns
+        and position.scope.venue_id is VenueId.BINANCE
+        and position.family.is_known
+        and _attributable_trade(c.local, position) is not None
+    )
+
+
 def _compare_position(c: _Comparison, v: _ReadView, key: InstrumentKey) -> None:
     old_position = next((p for p in c.local.positions if p.key == key), None)
     actual_position = (
@@ -2395,6 +2501,7 @@ def _compare_position(c: _Comparison, v: _ReadView, key: InstrumentKey) -> None:
             c.actions.append(RepairAction(RepairKind.ADOPT_TRADE, v.scope, key, None, None))
         else:
             c.ntc.add(RiskCode.UNKNOWN_POSITION_STATE)
+            c.exchange_fault = True
     else:
         c.emit(DriftRule.D2, v.scope, key, ReconKind.MATCH, "D2")
     if actual_qty and actual_position is not None:
@@ -2409,17 +2516,31 @@ def _compare_position(c: _Comparison, v: _ReadView, key: InstrumentKey) -> None:
             )
             c.actions.extend(protection.actions)
         else:
+            escalate = (
+                protection.kind is ProtectionKind.UNKNOWN
+                and not unexplained
+                and _protection_unknown_past_resolve(c, actual_position)
+            )
             c.emit(
                 DriftRule.D9,
                 v.scope,
                 key,
                 ReconKind.UNKNOWN
-                if protection.kind is ProtectionKind.UNKNOWN
+                if protection.kind is ProtectionKind.UNKNOWN and not escalate
                 else ReconKind.MISMATCH,
-                "RC-P02" if protection.kind is ProtectionKind.UNKNOWN else "RC-P01",
+                "RC-P02:max-resolve"
+                if escalate
+                else "RC-P02"
+                if protection.kind is ProtectionKind.UNKNOWN
+                else "RC-P01",
             )
             if not unexplained:
                 c.actions.extend(protection.actions)
+            if escalate:
+                # RC-P02: still UNKNOWN at recon.max_resolve_s is treated as P01 MISSING.
+                c.actions.append(
+                    RepairAction(RepairKind.PROTECT, v.scope, key, None, abs(actual_qty))
+                )
     _compare_protection_extras(c, v, key, actual_qty)
     _compare_liquidation(c, v, key, actual_position, unexplained=unexplained)
 
@@ -2433,6 +2554,105 @@ def _compare_positions(c: _Comparison, v: _ReadView) -> None:
     keys |= {r.key for r in (*v.observed_orders, *(v.algos or ()))}
     for key in sorted((k for k in keys if k.segment is v.listing), key=_key_order):
         _compare_position(c, v, key)
+
+
+def _exposure_executed(c: _Comparison, v: _ReadView, exposure: IntentExposure) -> Decimal:
+    """Best known cumulative own entry quantity of one ti_ (orders, lookups, fills, OMS)."""
+    executed: dict[str, Decimal] = dict.fromkeys(exposure.client_ids, Decimal(0))
+    rows: list[VenueOrder] = [*v.observed_orders, *v.historical_orders]
+    for lookup in v.packet.by_id:
+        snapshot = lookup.result.snapshot
+        if lookup.result.outcome.data_trustworthy and type(snapshot) is VenueOrder:
+            rows.append(snapshot)
+    for row in rows:
+        if row.key == exposure.key and row.client_id in executed:
+            cid = row.client_id
+            executed[cid] = max(executed[cid], row.executed_quantity)
+    for order in c.local.orders:
+        if (order.scope, order.key) == (exposure.scope, exposure.key) and (
+            order.client_id in executed
+        ):
+            executed[order.client_id] = max(executed[order.client_id], order.cumulative_quantity)
+    with localcontext(_ARITHMETIC):
+        if v.fills is not None:
+            by_fill: dict[str, Decimal] = {}
+            for fill in v.fills:
+                if fill.key == exposure.key and fill.client_id in executed:
+                    by_fill[fill.client_id] = by_fill.get(fill.client_id, Decimal(0)) + (
+                        fill.quantity
+                    )
+            for cid, quantity in by_fill.items():
+                executed[cid] = max(executed[cid], quantity)
+        return sum(executed.values(), Decimal(0))
+
+
+def _compare_exposure(c: _Comparison, v: _ReadView, exposure: IntentExposure) -> None:
+    """N12/RC-O11: more than approved for one ti_ (working plus filled) is an INV-07 breach.
+
+    Extra working orders are cancelled by id (earliest attempt kept first); a filled
+    excess is closed reduce-only for exactly the excess, never beyond the position and
+    never flipping it. The symbol freezes and the EXCHANGE_FAULT input is set.
+    """
+    if v.orders is None:
+        return  # RC-02 already holds the account; a missing store proves nothing here.
+    filled = _exposure_executed(c, v, exposure)
+    working = sorted(
+        (
+            r
+            for r in v.orders
+            if r.key == exposure.key
+            and r.client_id in exposure.client_ids
+            and r.status in {OrderStatus.NEW, OrderStatus.PARTIALLY_FILLED}
+        ),
+        key=lambda r: ((r.client_id or "")[4:6], r.client_id or "", r.order_id),
+    )
+    cancels: list[VenueOrder] = []
+    with localcontext(_ARITHMETIC):
+        allowed = exposure.approved_quantity - filled
+        for row in working:
+            remaining = row.quantity - row.executed_quantity
+            if remaining <= allowed:
+                allowed -= remaining
+            else:
+                cancels.append(row)
+        excess = filled - exposure.approved_quantity
+    if not cancels and excess <= 0:
+        return
+    c.emit(
+        DriftRule.D2,
+        v.scope,
+        exposure.key,
+        ReconKind.MISMATCH,
+        "RC-O11",
+        details=_VerdictDetails(incident=True),
+    )
+    c.exchange_fault = True
+    c.actions.extend(
+        RepairAction(
+            RepairKind.CANCEL_BY_ID,
+            v.scope,
+            exposure.key,
+            row.order_id,
+            None,
+            target_store=OrderStore.ORDER,
+        )
+        for row in cancels
+    )
+    if excess <= 0:
+        return
+    position = (
+        None
+        if v.positions is None
+        else next((p for p in v.positions if p.key == exposure.key), None)
+    )
+    held = Decimal(0) if position is None else position.signed_quantity
+    same_side = held > 0 if exposure.side is Side.BUY else held < 0
+    if v.positions is None or not same_side:
+        c.ntc.add(RiskCode.UNKNOWN_POSITION_STATE)
+        return
+    c.actions.append(
+        RepairAction(RepairKind.REDUCE_EXCESS, v.scope, exposure.key, None, min(excess, abs(held)))
+    )
 
 
 def _compare_ownership(c: _Comparison, v: _ReadView) -> None:
@@ -2480,6 +2700,7 @@ def _compare_ownership(c: _Comparison, v: _ReadView) -> None:
                 details=_VerdictDetails(cid=observed_row.client_id, incident=True),
             )
             c.ntc.add(RiskCode.EXCHANGE_INCONSISTENT)
+            c.exchange_fault = True
             binding = _binding(v.scope, key, observed_row.client_id)
             role = None if binding is None else binding.role
             c.actions.append(
@@ -2501,7 +2722,74 @@ def _compare_ownership(c: _Comparison, v: _ReadView) -> None:
                 c.ntc.add(RiskCode.GUARD_BACKSTOP)
 
 
+_WITHDRAW_REASONS: Final = frozenset({"WITHDRAW", "ADMIN_WITHDRAW"})
+# The documented ACCOUNT_UPDATE "m" reason types (UM and CM user-data stream pages); "bc"
+# is the balance change except PnL and commission. Any other or missing reason explains
+# nothing.
+_ACCOUNT_REASONS: Final = frozenset(
+    {
+        "DEPOSIT",
+        "WITHDRAW",
+        "ORDER",
+        "FUNDING_FEE",
+        "WITHDRAW_REJECT",
+        "ADJUSTMENT",
+        "INSURANCE_CLEAR",
+        "ADMIN_DEPOSIT",
+        "ADMIN_WITHDRAW",
+        "MARGIN_TRANSFER",
+        "MARGIN_TYPE_CHANGE",
+        "ASSET_TRANSFER",
+        "OPTIONS_PREMIUM_FEE",
+        "OPTIONS_SETTLE_PROFIT",
+        "AUTO_EXCHANGE",
+        "COIN_SWAP_DEPOSIT",
+        "COIN_SWAP_WITHDRAW",
+    }
+)
+
+
+def _compare_funds_outflow(c: _Comparison, v: _ReadView) -> None:
+    """D5/RC-O09/INV-15: a WITHDRAW event halts and voids LIVE whatever the tolerance."""
+    if any(e.reason_raw in _WITHDRAW_REASONS for e in v.packet.account_events):
+        c.emit(
+            DriftRule.D5,
+            v.scope,
+            None,
+            ReconKind.MISMATCH,
+            "RC-O09:withdraw",
+            details=_VerdictDetails(incident=True),
+        )
+        c.ntc.add(RiskCode.WITHDRAWAL_PERMISSION_DETECTED)
+        c.halted, c.void_live = (True, True)
+
+
+def _explained_flows(v: _ReadView, asset: str) -> tuple[Decimal, ...]:
+    """The independent explanations of a balance change over this read window."""
+    flows: list[Decimal] = []
+    with localcontext(_ARITHMETIC):
+        changes = [
+            row.balance_change
+            for event in v.packet.account_events
+            if event.reason_raw in _ACCOUNT_REASONS and event.balances is not None
+            for row in event.balances
+            if row.asset == asset and row.balance_change is not None
+        ]
+        if changes:
+            flows.append(sum(changes, Decimal(0)))
+        if v.income is not None:
+            rows = {
+                (r.transaction_id, r.income_type, r.asset, r.amount, r.event_time_ms)
+                for r in v.income
+                if r.asset == asset
+            }
+            if rows:
+                flows.append(sum((row[3] for row in rows), Decimal(0)))
+    return tuple(flows)
+
+
 def _compare_wallet(c: _Comparison, v: _ReadView) -> None:
+    _compare_funds_outflow(c, v)
     if v.balances is None:
         c.emit(DriftRule.D5, v.scope, None, ReconKind.UNKNOWN, "RC-O09")
     for pool in (p for p in c.local.expected_pools if p.venue is v.listing):
@@ -2516,14 +2804,35 @@ def _compare_wallet(c: _Comparison, v: _ReadView) -> None:
         with localcontext(_ARITHMETIC):
             tolerance = max(c.policy.balance_fraction * c.local.equity, c.policy.balance_min_units)
             delta = actual_balance.wallet_balance - pool.wallet_balance
-        c.emit(
-            DriftRule.D5,
-            v.scope,
-            None,
-            ReconKind.MATCH if abs(delta) <= tolerance else ReconKind.MISMATCH,
-            "RC-O09",
-        )
-        if abs(delta) > tolerance:
+            explained = abs(delta) > tolerance and any(
+                abs(delta - flow) <= tolerance for flow in _explained_flows(v, pool.asset)
+            )
+        if abs(delta) <= tolerance:
+            c.emit(DriftRule.D5, v.scope, None, ReconKind.MATCH, "RC-O09")
+        elif explained:
+            # Explained by an ACCOUNT_UPDATE reason or income: adopt; the flows are booked
+            # by the P4 day ledger owner.
+            c.emit(
+                DriftRule.D5,
+                v.scope,
+                None,
+                ReconKind.DRIFT,
+                "RC-O09:explained",
+                details=_VerdictDetails(freeze=False),
+            )
+            c.actions.append(
+                RepairAction(RepairKind.ADOPT_BALANCE, v.scope, None, pool.asset, None)
+            )
+        else:
+            # Unexplained: hold, NTC.EXCHANGE_INCONSISTENT, HALTED at recon.max_resolve_s.
+            c.emit(
+                DriftRule.D5,
+                v.scope,
+                None,
+                ReconKind.MISMATCH,
+                "RC-O09",
+                details=_VerdictDetails(incident=True),
+            )
             c.ntc.add(RiskCode.EXCHANGE_INCONSISTENT)
 
 
@@ -2726,6 +3035,7 @@ def _comparison_result(c: _Comparison) -> ReconVerdicts:
         tuple(c.order_updates),
         tuple(c.algo_updates),
         tuple(c.take_profits),
+        c.exchange_fault or c.halted,
     )
 
 
@@ -2760,6 +3070,8 @@ def compare(
         for algo in local.algos:
             _compare_algo(c, v, algo)
         _compare_positions(c, v)
+        for exposure in (e for e in local.intent_exposures if e.scope == scope):
+            _compare_exposure(c, v, exposure)
         _compare_ownership(c, v)
         _compare_wallet(c, v)
         _compare_configs(c, v)

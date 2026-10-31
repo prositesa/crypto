@@ -1,6 +1,6 @@
 {
-  "status": "SAME_BATCH_PR70_FAILED2_FIXTURE_SOURCE_NATIVE10_AND_PRIOR26_INPUT_QUALIFIED_ONLY",
-  "at_utc": "2026-10-31T07:25:58.940732+00:00",
+  "status": "SAME_BATCH_STAGE_RECEIPT_BDA_READ_BINDING_SOURCE_CLOSED0_NATIVE_AND_WRAPPER_OPEN",
+  "at_utc": "2026-10-31T07:33:58.455884+00:00",
   "reviewer": "/root/p7_integrated_review (independent P6 batch)",
   "owner": "ROOT01a187fc / win-naji",
   "scope": "SAME integrated Phase6 batch. Current PR70 failed2 fixture/native10 plus exact prior26 input qualification closes that bounded new-test failure scope only. Original34P2F remainsRED; no fresh36/44 or old17/operational STATUS/fullgate claim. PR48 closedIR22/oldRootobserver retained; new relay witness source-only review separate. SIZE/finalsplit/manualflags/SI925/target/P0/gates/merge/phase/release remainOPEN.",
@@ -4417,6 +4417,24 @@
         "sha256": "ae48efe142e2a19c8652de6cf819ccba73442b0ce720c557051cc69251f35341"
       },
       "state": "SAME_BATCH_PR70_FAILED2_FIXTURE_SOURCE_NATIVE10_AND_PRIOR26_INPUT_QUALIFIED_ONLY"
+    },
+    {
+      "before_sha256": "d7b7daf89e8cd373f7bc6650caed794d453d8e9b8764fa61a14ca1e428e33ff4",
+      "before_backup": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-stage-receipt-gap-d7b7daf8.json",
+      "new_review": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\actual-clock-relay-native-v1\\stage-receipt-v2\\independent-stage-source-review-0c94.json",
+        "sha256": "383ece65b7ab0c2694ae48f63b332d6ea9ac5e6d95d0b7159f1075085d1c5e1a"
+      },
+      "state": "SAME_BATCH_STAGE_RECEIPT_0c94_SOURCE_UNQUALIFIED_EXPECTED_IDENTITY_HASH_GAP_OPEN"
+    },
+    {
+      "before_sha256": "108f207dc609f1238e4ae68240f5a07f11b936421755b3b33cadad91181e5650",
+      "before_backup": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-stage-read-binding-108f207d.json",
+      "new_review": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\actual-clock-relay-native-v1\\stage-receipt-v2\\read-binding-repair-v1\\independent-read-binding-source-review.json",
+        "sha256": "94126a9cc6b30c7558ece086b714a30c9603d02dd5d8f405c28a02eb9bb646cb"
+      },
+      "state": "SAME_BATCH_STAGE_RECEIPT_BDA_READ_BINDING_SOURCE_CLOSED0_NATIVE_AND_WRAPPER_OPEN"
     }
   ],
   "current_continuation_evidence": {
@@ -7850,8 +7868,8 @@
     "status": "STATIC_READY_ONLY_FOR_GENUINE_NEW_ROOT_WITHDRAW_SCOPE_NATIVE_UNRUN_NO_OLD_REPLAY"
   },
   "previous_report_backup_current": {
-    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-pr70-failed2-native10-c1eb6825.json",
-    "sha256": "c1eb68253b78a8122b823302b53229b348260a1bb789007fa261d932e79fe647"
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-stage-read-binding-108f207d.json",
+    "sha256": "108f207dc609f1238e4ae68240f5a07f11b936421755b3b33cadad91181e5650"
   },
   "IR17_repair_114_integrated_review": {
     "state": "REPAIR_DELTA_REVIEWED_IR17_REMAINS_OPEN_WITH_COMPOSITION_ADDENDUM_AND_FAILED_ORDINARY_SETUP",
@@ -8600,13 +8618,14 @@
     "sha256": "accc83569f027399fcf337ca4e1c6f6d06834be1acc0de572acafe199294819a"
   },
   "CLOCK_actual_daemon_relay_witness_current": {
-    "test_source_sha256": "e09139c8e14e3f57bbeba525f30e08179d3ba13a1b1507e3091b2e9fade2a7f8",
-    "source_review": "CLOSED0",
+    "test_source_sha256": "bda59945e56725e85b42dd09e1e043b966b29aeed538bb38ac23af9e91669644",
+    "stage_receipt_source_verdict": "CLOSED0 expected-full9/hash binding repaired in source",
+    "old0c94": "Unqualified V5 preserved, no native execution",
+    "wrapper": "OPEN mutable/unbound not read; source review is not native-ready",
     "native_controls": "UNRUN",
-    "worker_gap": "Static candidate, no actual IR assigned",
-    "factory_approval": "OPEN",
-    "merge_ready": false,
-    "ROOT_wrapper_fixture_staging_qualification": "New narrow claim/pending source; olde091 source-onlyCLOSED0 is not native-ready or production acceptance."
+    "worker_gap": "Static candidate only",
+    "factory_P0_phase": "OPEN",
+    "merge_ready": false
   },
   "CLOCK_manual_group1_ir22_retained_review": {
     "state": "BOUNDED_NATIVE_ROOT_GROUP1_IR22_PASS_ONLY",
@@ -8622,5 +8641,13 @@
   "PR70_failed2_native10_prior26_review": {
     "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-codex-completion-preflight-20261031\\status-contract-v1\\core-transport-preflight-v1\\runtime-source-v1\\failed2-fixture-retarget-v1\\independent-native10-prior26-review.json",
     "sha256": "ae48efe142e2a19c8652de6cf819ccba73442b0ce720c557051cc69251f35341"
+  },
+  "CLOCK_relay_stage_receipt_source_review_0c94": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\actual-clock-relay-native-v1\\stage-receipt-v2\\independent-stage-source-review-0c94.json",
+    "sha256": "383ece65b7ab0c2694ae48f63b332d6ea9ac5e6d95d0b7159f1075085d1c5e1a"
+  },
+  "CLOCK_stage_read_binding_repair_review_bda": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\actual-clock-relay-native-v1\\stage-receipt-v2\\read-binding-repair-v1\\independent-read-binding-source-review.json",
+    "sha256": "94126a9cc6b30c7558ece086b714a30c9603d02dd5d8f405c28a02eb9bb646cb"
   }
 }

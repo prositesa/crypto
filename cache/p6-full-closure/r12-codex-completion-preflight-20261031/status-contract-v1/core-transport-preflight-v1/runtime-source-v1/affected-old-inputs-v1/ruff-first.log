@@ -1,0 +1,62 @@
+too-many-statements: Too many statements (51 > 50)
+   --> tests\unit\brain\test_admin_accounts.py:545:5
+    |
+545 | def test_signin_code_reaches_the_runner_from_memory_and_the_journal_keeps_its_length(
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+546 |     tmp_path: Path,
+547 |     owned_status_files: Path,
+    |
+
+typing-only-first-party-import: Move application import `trader.agent.brain.runtime.BrainRuntime` into a type-checking block
+  --> tests\unit\service\brain_status_fixture.py:23:40
+   |
+22 | from tests.unit.config.support import HUMAN, row, valid_bootstrap
+23 | from trader.agent.brain.runtime import BrainRuntime, Session
+   |                                        ^^^^^^^^^^^^
+24 | from trader.config.brain_keys import (
+25 |     AI_EARLY_CADENCE_S,
+   |
+help: Move into type-checking block
+
+typing-only-first-party-import: Move application import `trader.agent.brain.runtime.Session` into a type-checking block
+  --> tests\unit\service\brain_status_fixture.py:23:54
+   |
+22 | from tests.unit.config.support import HUMAN, row, valid_bootstrap
+23 | from trader.agent.brain.runtime import BrainRuntime, Session
+   |                                                      ^^^^^^^
+24 | from trader.config.brain_keys import (
+25 |     AI_EARLY_CADENCE_S,
+   |
+help: Move into type-checking block
+
+typing-only-first-party-import: Move application import `trader_domain.clock.ManualClock` into a type-checking block
+  --> tests\unit\service\brain_status_fixture.py:41:33
+   |
+39 | from trader_domain.brain_catalog import ProviderId, VendorPlan
+40 | from trader_domain.brain_records import AdminVerb, SwitchReason
+41 | from trader_domain.clock import ManualClock
+   |                                 ^^^^^^^^^^^
+42 |
+43 | if TYPE_CHECKING:
+   |
+help: Move into type-checking block
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\service\brain_status_fixture.py:44:5
+   |
+43 |   if TYPE_CHECKING:
+44 | /     from collections.abc import AsyncIterator
+45 | |     from pathlib import Path
+46 | |     from trader.agent.brain.runtime import BrainJob
+47 | |     from trader.config.registry import AnyKey
+48 | |     from trader_domain.brain_wire import BrainCallResult
+   | |________________________________________________________^
+help: Organize imports
+   |
+45 |     from pathlib import Path
+46 +
+47 |     from trader.agent.brain.runtime import BrainJob
+   |
+
+Found 5 errors.
+[*] 1 fixable with the `--fix` option (3 hidden fixes can be enabled with the `--unsafe-fixes` option).

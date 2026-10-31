@@ -1,0 +1,33 @@
+{
+  "state": "STATIC_REVIEW_FINDING_REPAIRED_NATIVE_UNRUN",
+  "before": "0c94d163aff9b1d26f928b9e2ce32d486ba4ced501cabd0bed60a665a9e68471",
+  "after": "bda59945e56725e85b42dd09e1e043b966b29aeed538bb38ac23af9e91669644",
+  "finding": "Previously recorded full9 stamp A was not an explicit input to the independently stable hash read B. The hash now checks its actual caller-supplied full9 before and after every read.",
+  "changed_definitions": [
+    "_held_hash",
+    "_StageFile"
+  ],
+  "changed_class_methods": [
+    "capture",
+    "remove"
+  ],
+  "all_other_AST_including_Fixture_and_closed_controls_exact": true,
+  "all_held_hash_calls_explicit_expected_stamp": [
+    "_held_hash(descriptor, info.st_size, stamp)",
+    "_held_hash(self.descriptor, before[6], before)",
+    "_held_hash(self.descriptor, after[6], after)"
+  ],
+  "readonly_nine_pins_held": true,
+  "UTF8_LF_AST": true,
+  "statics": [
+    {
+      "tool": "ruff",
+      "exit": 0
+    },
+    {
+      "tool": "mypy",
+      "exit": 0
+    }
+  ],
+  "native_or_Docker_Git": false
+}

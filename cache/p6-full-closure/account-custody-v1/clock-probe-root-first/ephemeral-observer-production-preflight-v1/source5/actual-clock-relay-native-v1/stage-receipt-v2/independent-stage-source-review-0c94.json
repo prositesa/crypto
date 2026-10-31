@@ -1,0 +1,80 @@
+{
+  "state": "SAME_BATCH_STAGE_RECEIPT_0c94_SOURCE_UNQUALIFIED_EXPECTED_IDENTITY_HASH_GAP_OPEN",
+  "at_utc": "2026-10-31T07:32:23.928034+00:00",
+  "reviewer": "/root/p7_integrated_review",
+  "same_integrated_batch": true,
+  "scope": "Closed-native witness staging receipt refinement only; no production feature, new production IR or native run. Existing e091 source-only review retained; current0c94 V5 evidence source qualification withheld.",
+  "source": {
+    "path": "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+    "sha256": "0c94d163aff9b1d26f928b9e2ce32d486ba4ced501cabd0bed60a665a9e68471",
+    "before_sha256": "e09139c8e14e3f57bbeba525f30e08179d3ba13a1b1507e3091b2e9fade2a7f8",
+    "READY_sha256": "6ad82a56e1d1362dcc800962523ca14f3682ba1db0316f56946f1cacdf9906ed",
+    "claim_sha256": "e77f7329145d178e2d57a575a4daddee3b7ffe26bca7649bf1e73308007b08be"
+  },
+  "independent_AST_and_pin_proof": {
+    "immutable_frozen_and_live_source_exact": true,
+    "only_changed_old_top_definition": "_Fixture",
+    "only_changed_old_Fixture_methods": [
+      "__init__",
+      "_directory",
+      "_file",
+      "start",
+      "_remove_owned",
+      "close"
+    ],
+    "all_other_complete_old_definitions_and_methods_AST_exact": true,
+    "both_closed_controls_trace_product_identity_reaper_AST_exact": true,
+    "imports_constants_operation5_native45_outer300_boundaries_unchanged": true,
+    "readonly9_source_oldtest_pins_exact": true,
+    "new_helpers": [
+      "_StageDirectory",
+      "_StageFile",
+      "_absent",
+      "_closed_descriptor",
+      "_full_stamp",
+      "_held_hash"
+    ],
+    "AST_proof_sha256": "2daf9d2161b363df4493a894ad4c1986b5f002f95884f83c92100d68b678153d"
+  },
+  "finding": {
+    "id": "WITNESS_STAGE_EXPECTED_FULL9_HASH_BINDING_GAP_01",
+    "classification": "SOURCE_EVIDENCE_QUALIFICATION_GAP_NOT_PRODUCTION_IR",
+    "severity": "MAJOR for requested V5-strength witness receipt qualification only",
+    "status": "OPEN_ACCEPTED_BY_ROOT_REPAIR_WITHIN_EXISTING_CLAIM",
+    "path": "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+    "lines": [
+      587,
+      603,
+      615
+    ],
+    "concrete_missing_predicate": "remove596 records post-unlink full9 A; _held_hash601 takes and checks stability of its own independent full9 B, without B/current full9==A. Equal bytes with metadata changed between snapshots can satisfy every current predicate while receipt615 reports stale protected A as associated with the post-unlink hash.",
+    "predicate_counterexample_not_native_execution": "A matches original protected mode/uid/gid and nlink0; later B has unchanged bytes/dev/ino/size but altered mode/uid/ctime. _held_hash sees B stable before/after and returns expected content hash. Current remove checks only hash equality+path absence after that read, so it never detects A!=B. No actual hostile actor or native occurrence is asserted.",
+    "minimal_required_contract": "_held_hash accepts explicit expected full9 and requires actual fstat==expected before AND after reading. All caller capture/preunlink/postunlink points pass their actual held snapshot. Own unlink legitimately changes nlink/ctime; establish a fresh post-unlink baseline then require it throughout the read. Keep actual atime exclusion and all UID/mode/path/hash guards.",
+    "ROOT_disposition": "Accepted concrete receipt-input gap. Original0c94/READY6ad immutable and unqualified V5. Author released within same e77 helper scope; await new frozen hash. No production IR/native RED inferred.",
+    "source_fix_or_tests_by_reviewer": false
+  },
+  "other_source_assessment": {
+    "six_actual_files": "Five pinned protected IMAGE source files0555 except coordinator0644 plus actual RuntimePolicy DATA0444; root/native fd/path/mode/uid/gid/nlink/hash measured and kept on CLOEXEC read-only FD.",
+    "seven_actual_directory_receipts": "Six freshly-created fixture directories plus genuine helper-created empty calls; actual protected directory FD/path structural identity with full9 pre/post removal facts and actual nlink0/absence. Directory content timestamps may change from legitimate child creation/removal; protected structural identity retained.",
+    "FD_cleanup": "File/directories retain CLOEXEC fds and close from finally. _closed_descriptor actually closes and confirms EBADF. New helper/peer exec does not gain retained custody descriptors as authority. Failures emit no successful stage receipt and preserve unknown paths by refusal.",
+    "product_result_order": "Both native control bodies exact: product marker/safety assertion remain before fixture.close. New stage receipt cannot convert product RED to pass.",
+    "closed_ABI": [
+      "event",
+      "files",
+      "directories",
+      "fixed_paths_absent",
+      "complete",
+      "fixture_evidence_only"
+    ],
+    "no_fake_authority": "No helper reply/UID/Root stamp/lease/ready/signed release/table/profile/approval created. Partial RootPolicy CLOCK-engine DATA view remains unchanged."
+  },
+  "required_next": "ROOT/author publish new immutable READY/source; independent delta review must confirm expected full9 at every hash caller and all six-method/control/product/source-pin boundaries held. Mutable unbound V5 wrapper not read. After source qualification and ROOT freeze, only then first strict owned V5 native controls; no earlier pass replay.",
+  "native_status": "UNRUN, no native RED or PASS created by this source observation",
+  "V5_stage_receipt_qualified": false,
+  "source_review_verdict": "OPEN_ONE_CONCRETE_RECEIPT_GAP",
+  "merge_ready": false,
+  "whole_phase6": "OPEN",
+  "P0_or_factory_or_operational_CLOCK": false,
+  "remaining": "SIZE/finalsplit/manual IMAGE/SI925/roles/coupled factory/target/Root/P0/whole gates/merge/release OPEN. Closed IR22/manual group1/oldRootobserver and PR70 ae48 input qualification not repeated or relabelled.",
+  "reviewer_actions": "Read source/AST/hashes and cache-only report; no project imports/tests/native/Docker/Git/shared docs/source edits or reviewer spawn."
+}

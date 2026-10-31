@@ -1,0 +1,20 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\service\brain_status_fixture.py:42:5
+   |
+41 |   if TYPE_CHECKING:
+42 | /     from collections.abc import AsyncIterator
+43 | |     from pathlib import Path
+44 | |     from trader.agent.brain.runtime import BrainJob, BrainRuntime, Session
+45 | |     from trader.config.registry import AnyKey
+46 | |     from trader_domain.brain_wire import BrainCallResult
+47 | |     from trader_domain.clock import ManualClock
+   | |_______________________________________________^
+help: Organize imports
+   |
+43 |     from pathlib import Path
+44 +
+45 |     from trader.agent.brain.runtime import BrainJob, BrainRuntime, Session
+   |
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

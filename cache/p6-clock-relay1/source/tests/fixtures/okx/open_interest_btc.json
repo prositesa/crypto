@@ -1,0 +1,33 @@
+{
+ "header": {
+  "source_url": "https://openapi.okx.com/api/v5/public/open-interest?instType=SWAP&instId=BTC-USDT-SWAP",
+  "params": {
+   "instType": "SWAP",
+   "instId": "BTC-USDT-SWAP"
+  },
+  "captured_utc": "2026-10-15T23:08:29.767Z",
+  "http_status": 200,
+  "response_headers_subset": {
+   "Date": "Thu, 15 Oct 2026 23:08:28 GMT",
+   "Content-Type": "application/json;charset=UTF-8",
+   "Content-Length": "189",
+   "Connection": "close",
+   "CF-Ray": "a4b27c671ef478ae-JED",
+   "CF-Cache-Status": "DYNAMIC",
+   "Server": "cloudflare",
+   "b-locale": "en_US",
+   "x-brokerid": "0",
+   "x-routed-to": "TKY"
+  },
+  "trimmed": false,
+  "note": "GET open-interest instType=SWAP instId=BTC-USDT-SWAP: oi (contracts), oiCcy (coin), oiUsd; long decimal strings.",
+  "method": "GET",
+  "keyless": true,
+  "local_send_ms": 1792105709767,
+  "local_recv_ms": 1792105710097,
+  "rtt_ms": 330.1,
+  "original_body_bytes": 189,
+  "body_vs_wire": "byte-identical"
+ },
+ "body": {"code":"0","data":[{"instId":"BTC-USDT-SWAP","instType":"SWAP","oi":"2956775.45000001116","oiCcy":"29567.7545000001116","oiUsd":"2431303230.57690917666712","ts":"1792105708771"}],"msg":""}
+}

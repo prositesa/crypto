@@ -1,0 +1,76 @@
+{
+  "state": "SAME_BATCH_STAGE_RECEIPT_BDA_READ_BINDING_SOURCE_CLOSED0_NATIVE_AND_WRAPPER_OPEN",
+  "at_utc": "2026-10-31T07:33:58.455884+00:00",
+  "reviewer": "/root/p7_integrated_review",
+  "scope": "Exact dependent source-only repair of one witness receipt qualification gap within same integrated PR48 batch/e77 claim. No production feature/IR/native outcome or new reviewer.",
+  "verdict": "CLOSED0_SOURCE_ONLY",
+  "blocker_major_findings_remaining": [],
+  "source": {
+    "path": "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+    "after_sha256": "bda59945e56725e85b42dd09e1e043b966b29aeed538bb38ac23af9e91669644",
+    "before_sha256": "0c94d163aff9b1d26f928b9e2ce32d486ba4ced501cabd0bed60a665a9e68471",
+    "READY_sha256": "7d660904a8bace8a7114baabaa7478f3c379c0a9b587985200750eddd6ae0c84",
+    "claim_sha256": "e77f7329145d178e2d57a575a4daddee3b7ffe26bca7649bf1e73308007b08be",
+    "live_immutable_exact": true
+  },
+  "gap_disposition": {
+    "id": "WITNESS_STAGE_EXPECTED_FULL9_HASH_BINDING_GAP_01",
+    "classification": "Witness evidence producer only; no production IR or actual native RED",
+    "status": "CLOSED_IN_EXACT_REPAIRED_SOURCE_ONLY",
+    "original_review": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\actual-clock-relay-native-v1\\stage-receipt-v2\\independent-stage-source-review-0c94.json",
+      "sha256": "383ece65b7ab0c2694ae48f63b332d6ea9ac5e6d95d0b7159f1075085d1c5e1a"
+    },
+    "repair": "_held_hash now receives actual expected full9 snapshot and requires native fstat==expected before and after pread. Capture passes stamp; preunlink passes before; postunlink passes fresh after with actual nlink0. Every emitted hash is therefore bound to its recorded real snapshot, retaining atime exclusion and own unlink ctime/nlink transition.",
+    "old_counterexample": "Metadata change from recorded A to separately-stable B now fails expected-full9 guard even when content hash remains equal. This is direct source-predicate analysis, not an executed native control.",
+    "old0c94_and_READY6ad": "Immutable/unqualified V5/nativeUNRUN preserved; no retrospective promotion."
+  },
+  "independent_AST_proof": {
+    "changed_top_definitions": [
+      "_held_hash",
+      "_StageFile"
+    ],
+    "changed_StageFile_methods": [
+      "capture",
+      "remove"
+    ],
+    "capture_remove_only_expected_stamp_argument_delta": true,
+    "all_three_calls": [
+      "_held_hash(descriptor, info.st_size, stamp)",
+      "_held_hash(self.descriptor, before[6], before)",
+      "_held_hash(self.descriptor, after[6], after)"
+    ],
+    "hash_guard_compares_caller_expected_full9_before_and_after_read": true,
+    "all_other_Fixture_closed_control_trace_identity_product_reaper_AST_exact": true,
+    "imports_constants_and_closed_receipt_ABI_exact": true,
+    "readonly9_source_oldtest_pins_exact": true
+  },
+  "full_stage_source_assessment_reused": {
+    "prior_review_scope": "Original e091 accc and full0c94 review383e retained, one expected-stamp gap now closed.",
+    "files": "Six actual protected regular files / actual pinned source hashes and actual RuntimePolicy DATA; full9 FD/path before unlink, bound actual pre/post content read, nlink0 held inode, EBADF closure and actual absence. Coordinator0644/otherIMAGE0555/policy0444 preserved.",
+    "directories": "Seven real owned directory records: fixture6 plus helper-created empty calls. Native FD/path/UID/GID/mode structural custody with full9 before/after removal records, nlink0/absence/FDclosure; legitimate directory metadata changes from own content operations do not become mutable input authority.",
+    "failure_cleanup": "Retained auditFDs CLOEXEC and finally-closed; unknown native identity/path remains refused with no successful stage receipt. Newly-created fixed paths required absent before fixture; no old wrapper prestaging.",
+    "order": "Both product controls/sourcepinned trace remain exact. Product result and causal assertion precede fixture cleanup; later successful stage receipt cannot convert product RED to PASS.",
+    "authority": "Partial RootPolicy CLOCK-engine DATA remains explicit. No production_from_paths/signedrelease/table/profile/credential/HUMAN approval or synthetic UID/stamp/ready/lease produced."
+  },
+  "resource_and_timing_limit": {
+    "source_operation_seconds": 5,
+    "source_native_seconds": 45,
+    "source_timing_AST_unchanged": true,
+    "outer300": "ROOT-declared existing wrapper bound, not independently verified here. Mutable unbound wrapper has not been read or accepted. No native resource/budget proof from source review."
+  },
+  "required_next": [
+    "ROOT adoption/commit/freeze exact source/202x input archive and locked dependencies.",
+    "New fixture-owned strict V5 wrapper independent closed receipt/resource/source/native guard validation; no old coordinator prestaging. Wrapper not reviewed yet and source-CLOSED0 is not native-ready.",
+    "ROOT first actual two closed controls with actual full stage sixfile/sevendir audit, product return/marker, source/ZIP/image/instrument, native process/FD/defaultcaps, complete own-ID metadata/remove/absence and cleanup proof. No old observer/IR22/group GREEN replay.",
+    "Any native worker-gap causal classification requires stopped/adopted worker/nativepeer facts before outer cleanup; static candidate alone is not a product IR."
+  ],
+  "native": "UNRUN",
+  "wrapper_review": "OPEN_UNBOUND_MUTABLE_NOT_READ",
+  "native_ready": false,
+  "merge_ready": false,
+  "factory_P0_or_whole_phase6_acceptance": false,
+  "whole_phase6": "OPEN",
+  "SIZE_finalsplit_manual_IMAGE_SI925_fullgates_release": "OPEN",
+  "reviewer_actions": "Read-only source/AST/hash review and cache-only evidence writes; no project imports/tests/native/Docker/Git/HANDOFF/source edits or agents."
+}

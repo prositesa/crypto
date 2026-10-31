@@ -1,0 +1,41 @@
+{
+  "state": "RED_OR_UNQUALIFIED_NATIVE_COMPONENT",
+  "qualified": false,
+  "source": {
+    "head": "7a9935d99788310ea1625830bb2f75936e093813",
+    "archive_sha256": "436d70ef74954f156e2a3fc0796f2f286a829d4e7de68c74cfa7626add8d95a6",
+    "file_count": 2031,
+    "all_git_blobs_match": true,
+    "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+    "worktree_status_at_freeze": "M tests/unit/deploy/test_brain_clock_daemon_relay.py"
+  },
+  "source_before_held": true,
+  "command": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "-B",
+    "-X",
+    "utf8",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-native-validation\\CRYPTO\\scripts\\linux_gate.py",
+    "router-pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-IR19-FIRST-ARM9-7a99",
+    "--",
+    "tests/unit/deploy/test_brain_spawn_helper.py::test_worker_uid_is_acknowledged_before_a_root_worker_can_continue",
+    "tests/unit/deploy/test_brain_clock_observer.py::test_real_private_fork_uid1101_ack_is_not_a_metadata_notice",
+    "tests/unit/deploy/test_brain_clock_observer.py::test_malformed_private_metadata_shapes_never_become_uid_or_observer",
+    "tests/unit/deploy/test_brain_clock_observer.py::test_exact_metadata_shape_stays_metadata_without_fabricating_a_producer"
+  ],
+  "expected_cases": 9,
+  "local_gate_sha256": "fc59c869f6c96145c30a36d1e9fcdc9d307f4bcf7d3db4110dd417bc6b563ab5",
+  "phase_ready": false,
+  "target_Root_or_daemon_acceptance": false,
+  "metadata_limits": "Actual official head is preserved. Linked worktree may report unknown; external localGit/alltracked/ZIP before-after binds requested source. Official authenticated snapshot counts are checked; no outgoing tar SHA or stronger remote source attestation is invented.",
+  "source_after_held": true,
+  "exit": 3,
+  "summary": {},
+  "actual_summary_metadata_unmodified": true,
+  "log_sha256": "882afe64aba2e7346b66594e9560b927d3b51dacc1418841f09e547ec9fe2ed8"
+}

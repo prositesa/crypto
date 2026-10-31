@@ -55,10 +55,17 @@ from tests.architecture.rules.scope_kr import (
     PINNED_KR_STREAM,
     pinned_kraken_stream_grants,
 )
-from tests.architecture.rules.scope_mv import MV_GRANTS, MV_PACKAGES, MV_PLAN, PINNED_MV_RESTRICTED
+from tests.architecture.rules.scope_mv import (
+    MV_GRANTS,
+    MV_PACKAGES,
+    MV_PLAN,
+    PINNED_MV_RESTRICTED,
+    pinned_mv_stream_grants,
+)
 from tests.architecture.rules.scope_sb import (
     PINNED_SB_CONSENT_STREAM,
     PINNED_SB_GATE_STREAM,
+    PINNED_SB_GUARD_STREAM,
     PINNED_SB_RESTRICTED,
     PINNED_SB_SIGNING_STREAM,
     SB_GRANTS,
@@ -66,6 +73,7 @@ from tests.architecture.rules.scope_sb import (
     SB_PLAN,
     pinned_safe_box_consent_stream_grants,
     pinned_safe_box_gate_stream_grants,
+    pinned_safe_box_guard_stream_grants,
     pinned_safe_box_signing_stream_grants,
 )
 from tests.architecture.rules.sources import (
@@ -216,7 +224,9 @@ PINNED_PHASE_5_RESTRICTED: tuple[tuple[str, str, str], ...] = (
     ("src/trader/execution/dispatch.py", "SCOPE-TRADE", "calls submit_order"),
     ("src/trader/execution/ejournal.py", "SCOPE-LATER", "class EmergencyJournal"),
     ("src/trader/execution/engine.py", "SCOPE-LATER", "class ExecEngine"),
+    ("src/trader/execution/guard.py", "SCOPE-LATER", "class Guard"),
     ("src/trader/execution/oms.py", "SCOPE-LATER", "class OMS"),
+    ("src/trader/recon/recon.py", "SCOPE-LATER", "class Recon"),
     ("src/trader_domain/binance_write.py", "SCOPE-STREAM", "literal 'newOrderRespType'"),
     ("src/trader_domain/exec_journal.py", "SCOPE-STREAM", "literal 'listenkey'"),
     ("src/trader_domain/recon_model.py", "SCOPE-STREAM", "identifier ListenKeyExpired"),
@@ -356,7 +366,8 @@ def test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hid
     SI4 additionally owns exactly nine identity-pinned signing vocabulary rows at twelve
     fixed occurrences; the independent literal/count checks below reject any expansion. SI5 owns
     the identity-pinned gate I/O rows of sbox's own listenKey and private sessions (ATK-21),
-    each at its pinned occurrence count in the gate files only.
+    each at its pinned occurrence count in the gate files only. SI6 owns the identity-pinned
+    guard read paths of guard/shell.py (4.5 U20, 4.4 rule 5 (ii)), each at its pinned count.
     """
     findings = scan_files(scan_scope_law, SRC_CODE)
     stream = [finding for finding in findings if finding.rule == "SCOPE-STREAM"]
@@ -365,12 +376,15 @@ def test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hid
     _assert_si7_local_sql_context(
         (SRC_ROOT / "trader_safebox/ledger.py").read_text(encoding="utf-8")
     )
+    _assert_si6_guard_stream_occurrences(stream)
     allowed = (
         pinned_kraken_stream_grants()
         + tuple(grant for grant in PHASE_5_GRANTS if grant.rule == "SCOPE-STREAM")
         + pinned_safe_box_signing_stream_grants()
         + pinned_safe_box_gate_stream_grants()
         + pinned_safe_box_consent_stream_grants()
+        + pinned_safe_box_guard_stream_grants()
+        + pinned_mv_stream_grants()  # MV17/MV18: the write tables' identity-pinned rows
     )
     assert _render(apply_grants(stream, allowed)) == []
     actual = {(finding.path, finding.detail) for finding in stream}
@@ -561,7 +575,7 @@ def test_phase_5_opens_exactly_its_named_homes_and_only_owned_declarations() -> 
         "trader.sys.control",
     } == PHASE_5_PACKAGES
     assert not PHASE_5_PACKAGES & BEFORE_PHASE_5_PACKAGES
-    assert len(PHASE_5_GRANTS) == 58
+    assert len(PHASE_5_GRANTS) == 60
     assert {grant.rule for grant in PHASE_5_GRANTS} == {
         "SCOPE-NET",
         "SCOPE-TRADE",
@@ -653,7 +667,9 @@ def test_phase_5_grants_are_pinned_by_identity_and_name_their_owner() -> None:
         ("src/trader/execution/dispatch.py", "SCOPE-TRADE", "calls submit_order"),
         ("src/trader/execution/ejournal.py", "SCOPE-LATER", "class EmergencyJournal"),
         ("src/trader/execution/engine.py", "SCOPE-LATER", "class ExecEngine"),
+        ("src/trader/execution/guard.py", "SCOPE-LATER", "class Guard"),
         ("src/trader/execution/oms.py", "SCOPE-LATER", "class OMS"),
+        ("src/trader/recon/recon.py", "SCOPE-LATER", "class Recon"),
         ("src/trader_domain/binance_write.py", "SCOPE-STREAM", "literal 'newOrderRespType'"),
         ("src/trader_domain/exec_journal.py", "SCOPE-STREAM", "literal 'listenkey'"),
         ("src/trader_domain/recon_model.py", "SCOPE-STREAM", "identifier ListenKeyExpired"),
@@ -975,6 +991,7 @@ def test_the_safe_box_adds_exactly_its_pinned_restricted_grants() -> None:
             "identifier trader_safebox.gate.listenkey",
         ),
         ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "kraken frame event"),
+        ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "literal '/private/ws/'"),
         ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "literal '/v5/private'"),
         ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "literal '/ws/v5/private'"),
         ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "literal 'account_log'"),
@@ -989,6 +1006,25 @@ def test_the_safe_box_adds_exactly_its_pinned_restricted_grants() -> None:
         ("src/trader_safebox/gate/peerauth.py", "SCOPE-CRED", "imports cryptography"),
         ("src/trader_safebox/gate/portal.py", "SCOPE-CRED", "imports cryptography"),
         ("src/trader_safebox/ledger.py", "SCOPE-STREAM", "literal 'DELETE'"),
+        ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/v5/order/realtime'"),
+        (
+            "src/trader_safebox/guard/shell.py",
+            "SCOPE-STREAM",
+            "literal '/v5/account/transaction-log'",
+        ),
+        ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/api/v5/account/bills'"),
+        (
+            "src/trader_safebox/guard/shell.py",
+            "SCOPE-STREAM",
+            "literal '/derivatives/api/v3/leveragepreferences'",
+        ),
+        (
+            "src/trader_safebox/guard/shell.py",
+            "SCOPE-STREAM",
+            "literal '/derivatives/api/v3/pnlpreferences'",
+        ),
+        ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/fapi/v1/order'"),
+        ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/fapi/v1/algoOrder'"),
     )
     assert [(grant.path, grant.rule, grant.detail) for grant in added] == list(PINNED_SB_RESTRICTED)
 
@@ -1126,6 +1162,8 @@ def test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant() -> None:
         + pinned_safe_box_gate_stream_grants()
         + pinned_safe_box_consent_stream_grants()
     )
+    safe_box += pinned_safe_box_guard_stream_grants()
+    safe_box += pinned_mv_stream_grants()  # MV17/MV18: identity-pinned write-table rows
     all_rows = [grant for grant in ALL_GRANTS if grant.rule == "SCOPE-STREAM"]
     rows = [row for row in all_rows if not any(row is owned for owned in phase5 + safe_box)]
     assert len(rows) == len(exempt)
@@ -1994,15 +2032,17 @@ def test_e2_journal_field_name_row_never_grants_credential_use(fault: str) -> No
 
 def test_e4_e5_class_definition_grants_do_not_follow_names_to_other_homes() -> None:
     grants = tuple(grant for grant in PHASE_5_GRANTS if grant.rule == "SCOPE-LATER")
-    assert len(grants) == 7
+    assert len(grants) == 9
     for name, owned in (
         ("SimExchange", "src/trader/adapters/sim/exchange.py"),
         ("Bus", "src/trader/bus/outbox.py"),
         ("Timers", "src/trader/bus/timers.py"),
         ("ExecEngine", "src/trader/execution/engine.py"),
         ("OMS", "src/trader/execution/oms.py"),
+        ("Guard", "src/trader/execution/guard.py"),
         ("Audit", "src/trader/admin/audit/audit.py"),
         ("EmergencyJournal", "src/trader/execution/ejournal.py"),
+        ("Recon", "src/trader/recon/recon.py"),
     ):
         fixture = ast.parse(f"class {name}: pass")
         own = scan_scope_law(fixture, owned)
@@ -2533,6 +2573,9 @@ def _assert_e8_face_context(source: str) -> None:
         "dataclasses",
         "typing",
         "pydantic",
+        # MV17/MV18 review: the face records shared with the Bybit/OKX gate faces; data only,
+        # pinned by _assert_shared_face_records below.
+        "trader.adapters.base.face_context",
         "trader.adapters.base.sbox_client",
         "trader.adapters.binance.parse_trade",
         "trader_domain.binance_write",
@@ -2545,23 +2588,16 @@ def _assert_e8_face_context(source: str) -> None:
         "trader_domain.venue_models",
         "trader_domain.venue_ports",
         "trader_domain.venue_write_binding",
-        "trader_domain.venue_amend",
         "trader_domain.venues",
     }
+    # The amend record (DurableAmendContext) reaches the face only inside the shared
+    # DispatchContext of face_context.py, whose one exact import _assert_shared_face_records
+    # pins; the face itself imports nothing from trader_domain.venue_amend.
     assert all(
         node.level == 0 and node.module in allowed
         for node in ast.walk(tree)
         if isinstance(node, ast.ImportFrom)
     )
-    amendment_imports = [
-        node
-        for node in tree.body
-        if isinstance(node, ast.ImportFrom) and node.module == "trader_domain.venue_amend"
-    ]
-    assert len(amendment_imports) == 1
-    assert [(item.name, item.asname) for item in amendment_imports[0].names] == [
-        ("DurableAmendContext", None)
-    ]
     cls = next(
         node
         for node in tree.body
@@ -2684,7 +2720,76 @@ def _assert_e8_builder_context(source: str) -> None:
     )
 
 
+_SHARED_FACE_RECORDS = (
+    "RegistryBinding",
+    "RegistrySource",
+    "RegistryInput",
+    "DispatchContext",
+    "DispatchContextSource",
+    "GateWriter",
+)
+
+
+def _assert_shared_face_records(source: str) -> None:
+    """The face records every face shares hold data and seams only: no plain import, no I/O or
+    client module, no function body other than a Protocol stub, nothing else defined."""
+    tree = ast.parse(source)
+    assert not any(isinstance(node, ast.Import) for node in ast.walk(tree))
+    allowed = {
+        "dataclasses",
+        "typing",
+        "trader_domain.exec_ids",
+        "trader_domain.guard_wire",
+        "trader_domain.venue_amend",
+        "trader_domain.venue_models",
+        "trader_domain.venue_write_binding",
+        "trader_domain.venues",
+    }
+    assert all(
+        node.level == 0 and node.module in allowed
+        for node in ast.walk(tree)
+        if isinstance(node, ast.ImportFrom)
+    )
+    # P5 E8 (PR52 review): the amend record is DATA, imported exactly once and by its own name,
+    # never another venue_amend helper (moved here with DispatchContext from the Binance face).
+    amendment_imports = [
+        node
+        for node in tree.body
+        if isinstance(node, ast.ImportFrom) and node.module == "trader_domain.venue_amend"
+    ]
+    assert len(amendment_imports) == 1
+    assert [(item.name, item.asname) for item in amendment_imports[0].names] == [
+        ("DurableAmendContext", None)
+    ]
+    classes = [node for node in tree.body if isinstance(node, ast.ClassDef)]
+    assert tuple(node.name for node in classes) == _SHARED_FACE_RECORDS
+    assert all(
+        isinstance(node, (ast.ImportFrom, ast.ClassDef))
+        or (
+            isinstance(node, ast.Expr)
+            and isinstance(node.value, ast.Constant)
+            and isinstance(node.value.value, str)
+        )
+        for node in tree.body
+    )
+    decorators = {id(item) for node in classes for item in node.decorator_list}
+    assert all(
+        id(node) in decorators and isinstance(node.func, ast.Name) and node.func.id == "dataclass"
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Call)
+    )
+    for function in (node for node in ast.walk(tree) if isinstance(node, ast.AsyncFunctionDef)):
+        assert len(function.body) == 1
+        assert isinstance(function.body[0], ast.Expr)
+        assert isinstance(function.body[0].value, ast.Constant)
+        assert function.body[0].value.value is Ellipsis
+    assert not any(isinstance(node, ast.FunctionDef) for node in ast.walk(tree))
+
+
 def test_e8_exact_builder_data_and_gate_bridge_contexts() -> None:
+    _assert_shared_face_records(
+        (PROJECT_ROOT / "src/trader/adapters/base/face_context.py").read_text(encoding="utf-8")
+    )
     _assert_e8_table_context(
         (PROJECT_ROOT / "src/trader/adapters/binance/trade_endpoints.py").read_text(
             encoding="utf-8"
@@ -2696,6 +2801,23 @@ def test_e8_exact_builder_data_and_gate_bridge_contexts() -> None:
     _assert_e8_builder_context(
         (PROJECT_ROOT / "src/trader_domain/binance_write.py").read_text(encoding="utf-8")
     )
+
+
+@pytest.mark.parametrize(
+    "addition",
+    [
+        "import socket\n",
+        "from trader.adapters.base.sbox_client import SbxClient\n",
+        "def send() -> None:\n    pass\n",
+        "class Sender:\n    pass\n",
+        "open('foreign', 'w')\n",
+    ],
+)
+def test_the_shared_face_records_cannot_grow_io_or_behaviour(addition: str) -> None:
+    source = (PROJECT_ROOT / "src/trader/adapters/base/face_context.py").read_text(encoding="utf-8")
+    _assert_shared_face_records(source)
+    with pytest.raises(AssertionError):
+        _assert_shared_face_records(source + "\n" + addition)
 
 
 @pytest.mark.parametrize("fault", ["path", "verb", "stream", "execute", "alias"])
@@ -2927,14 +3049,30 @@ def test_phase_10_and_11_grants_name_their_existing_file_and_owner() -> None:
 def test_e8_amendment_data_import_is_exact_and_cannot_borrow_another_helper(
     replacement: str,
 ) -> None:
-    source = (SRC_ROOT / "trader/adapters/binance/trade_face.py").read_text(encoding="utf-8")
+    # The amend record moved with DispatchContext into the shared face records (MV17/MV18).
+    source = (SRC_ROOT / "trader/adapters/base/face_context.py").read_text(encoding="utf-8")
     changed = source.replace(
         "from trader_domain.venue_amend import DurableAmendContext",
         "from trader_domain.venue_amend import " + replacement,
     )
     assert changed != source
     with pytest.raises(AssertionError):
-        _assert_e8_face_context(changed)
+        _assert_shared_face_records(changed)
+
+
+def test_e8_face_cannot_import_the_amend_helpers_itself() -> None:
+    """The Binance face reads the amend record only through the shared DispatchContext."""
+    source = (SRC_ROOT / "trader/adapters/binance/trade_face.py").read_text(encoding="utf-8")
+    _assert_e8_face_context(source)
+    for added in ("DurableAmendContext", "native_request"):
+        changed = source.replace(
+            "import asyncio\n",
+            f"import asyncio\nfrom trader_domain.venue_amend import {added}\n",
+            1,
+        )
+        assert changed != source
+        with pytest.raises(AssertionError):
+            _assert_e8_face_context(changed)
 
 
 def _assert_si4_signing_vocabulary_occurrences(findings: list[Violation]) -> None:
@@ -3021,6 +3159,7 @@ def _assert_si5_gate_stream_occurrences(findings: list[Violation]) -> None:
             1,
         ),
         ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "kraken frame event", 1),
+        ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "literal '/private/ws/'", 1),
         ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "literal '/v5/private'", 1),
         ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "literal '/ws/v5/private'", 1),
         ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "literal 'account_log'", 1),
@@ -3043,6 +3182,49 @@ def _assert_si5_gate_stream_occurrences(findings: list[Violation]) -> None:
     assert actual == wanted
     assert {row[0] for row in expected} == SI5_GATE_FILES
     assert tuple(row[:3] for row in expected) == PINNED_SB_GATE_STREAM
+
+
+SI6_GUARD_FILES = frozenset({"src/trader_safebox/guard/shell.py"})
+
+
+def _assert_si6_guard_stream_occurrences(findings: list[Violation]) -> None:
+    """The SI6 guard read paths at exactly their occurrences; any other stream finding in a guard
+    file, or one more occurrence of a pinned one, fails."""
+    expected = (
+        ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/v5/order/realtime'", 1),
+        (
+            "src/trader_safebox/guard/shell.py",
+            "SCOPE-STREAM",
+            "literal '/v5/account/transaction-log'",
+            1,
+        ),
+        ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/api/v5/account/bills'", 1),
+        (
+            "src/trader_safebox/guard/shell.py",
+            "SCOPE-STREAM",
+            "literal '/derivatives/api/v3/leveragepreferences'",
+            1,
+        ),
+        (
+            "src/trader_safebox/guard/shell.py",
+            "SCOPE-STREAM",
+            "literal '/derivatives/api/v3/pnlpreferences'",
+            1,
+        ),
+        ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/fapi/v1/order'", 2),
+        ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/fapi/v1/algoOrder'", 1),
+    )
+    actual = sorted(
+        (finding.path, finding.rule, finding.detail)
+        for finding in findings
+        if finding.path.startswith("src/trader_safebox/guard/") and finding.rule == "SCOPE-STREAM"
+    )
+    wanted = sorted(
+        (path, rule, detail) for path, rule, detail, count in expected for _ in range(count)
+    )
+    assert actual == wanted
+    assert {row[0] for row in expected} == SI6_GUARD_FILES
+    assert tuple(row[:3] for row in expected) == PINNED_SB_GUARD_STREAM
 
 
 def test_si4_signing_vocabulary_has_exact_identity_and_occurrences() -> None:

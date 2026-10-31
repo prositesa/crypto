@@ -43,7 +43,7 @@ from trader.store.audit_db import AuditHead, AuditLog
 from trader.store.connection import WriterConnection
 from trader.store.repos import risk_publication
 from trader.store.repos.native import intent_copy
-from trader.store.repos.risk_publication import FinancialPublication, RiskPublicationRepository
+from trader.store.repos.risk_publication import PublicationRow, RiskPublicationRepository
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.service.risk_wiring import DurableRiskPublication
 from trader_domain.canonical_json import canonical_bytes
@@ -366,11 +366,25 @@ def test_failed_sql_publication_rolls_back_records_ledger_audit_and_memory_swap(
 
 def test_stale_financial_root_cannot_overwrite_a_committed_decision(tmp_path: Path) -> None:
     with handoff_rig(tmp_path) as current:
-        old = current.durable.repository.financial_snapshot()
+        old = current.durable.repository.financial_digest()
         data = approve(current)
         store = RiskPublicationRepository(current.runtime.journal.owner)
+        # A well-formed step on the superseded head: refused by the CAS before any content.
+        stale = canonical_bytes(
+            {
+                "head": "0" * 64,
+                "ledger_items": [],
+                "ledger_revision": 0,
+                "parent": old,
+                "receipts": [],
+                "records": [],
+                "revision": 1,
+                "states": None,
+                "step": 1,
+            }
+        )
         with pytest.raises(AuditWriteError, match="DB_FINANCIAL_CAS_LOST"):
-            store.publish(old, old)
+            store.publish(old, stale)
         stored = store.load()
         assert stored is not None
         assert stored.snapshot == data
@@ -600,7 +614,7 @@ def test_durable_observation_is_coherent_with_a_real_concurrent_publication(
             if (
                 observer_threads
                 and get_ident() == observer_threads[0]
-                and type(result) is FinancialPublication
+                and type(result) is PublicationRow  # the bounded head observation
             ):
                 loaded.set()
                 if not release.wait(30):

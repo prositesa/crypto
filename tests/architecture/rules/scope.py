@@ -907,6 +907,22 @@ PHASE_5_GRANTS: tuple[Grant, ...] = (
         "no risk arithmetic, signing, network or trading-authority capability.",
     ),
     Grant(
+        "src/trader/execution/guard.py",
+        "SCOPE-LATER",
+        "class Guard",
+        _PHASE_5 + " E12; EXECUTION 9.4; the protective job runner",
+        "Exact Guard definition; ExecEngine system writes only (reduce-only, cancel by own id), "
+        "no risk evaluation, margin, signing, network or trading-authority capability.",
+    ),
+    Grant(
+        "src/trader/recon/recon.py",
+        "SCOPE-LATER",
+        "class Recon",
+        _PHASE_5 + " E13; PLAN 7; the reconciliation runtime, loops L-A..L-J",
+        "Exact Recon definition; injected VenueReads, recon_model decisions and the repair "
+        "executor only, no write port, signing, network or trading-authority capability.",
+    ),
+    Grant(
         "src/trader/execution/oms.py",
         "SCOPE-LATER",
         "class OMS",

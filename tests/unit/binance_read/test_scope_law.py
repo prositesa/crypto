@@ -28,12 +28,13 @@ from trader.adapters.base import (
     READ_METHODS,
     ExchangeAdapter,
     ReadOnlyAdapterView,
+    face_context,
     prove_read_only,
     public_surface,
     write_names,
 )
 from trader.adapters.base.transport import HttpMethod
-from trader.adapters.binance import BinanceAdapter
+from trader.adapters.binance import BinanceAdapter, trade_face
 from trader.adapters.binance.budget import Lane
 from trader.adapters.binance.endpoints import READ_ENDPOINTS, HostKind
 from trader.adapters.binance.market_endpoints import MARKET_ENDPOINTS
@@ -499,11 +500,14 @@ E8_WRITE_CLASSES = MappingProxyType(
                 "set_margin_type",
             }
         ),
-        # AMENDMENT 5 E8 and the E7/SI5 ABI v1: the one RPC the face calls is gate.write.
-        "trader.adapters.binance.trade_face.GateWriter": frozenset({"write"}),
     }
 )
 """The only I/O classes of the package with a write name; each surface is exact, not a subset."""
+
+GATE_WRITER_SURFACE = frozenset({"write"})
+"""AMENDMENT 5 E8 and the E7/SI5 ABI v1: the one RPC the face calls is gate.write. MV17/MV18
+moved GateWriter to the shared face records (trader.adapters.base.face_context), outside this
+package's walk; its surface stays pinned exactly below."""
 
 
 def test_no_class_that_does_io_has_a_write_name() -> None:
@@ -529,6 +533,14 @@ def test_no_class_that_does_io_has_a_write_name() -> None:
                 checked.append(cls.__qualname__)
     assert {"BinanceAdapter", "BinanceMarketClient", "ReadClient", "_TimeProbe"} <= set(checked)
     assert sorted(exact) == sorted(E8_WRITE_CLASSES)
+
+
+def test_the_gate_writer_the_face_calls_has_exactly_the_one_write_rpc() -> None:
+    """The Binance face's GateWriter is the shared face-records class, whose surface is exact."""
+    assert vars(trade_face)["GateWriter"] is face_context.GateWriter
+    assert face_context.GateWriter.__module__ == "trader.adapters.base.face_context"
+    assert set(public_surface(face_context.GateWriter)) == GATE_WRITER_SURFACE
+    assert inspect.iscoroutinefunction(face_context.GateWriter.write)
 
 
 # --- imports and output: the package can neither reach a secret nor print one -------------------
@@ -564,14 +576,19 @@ def imported_roots(source: str) -> set[str]:
     return roots
 
 
+DIGEST_GRANT_FILES = frozenset({"client.py", "user_stream.py"})
+"""client.py hashes an already-bounded response body; user_stream.py (P5 E9) hashes each relayed
+frame for its overlap dedupe. Both take exactly ``from hashlib import sha256``."""
+
+
 def allowed_import_roots_for_source(path: Path, source: str) -> frozenset[str]:
-    """One explicit client import for hashing an already-bounded response body.
+    """One explicit digest import (``DIGEST_GRANT_FILES``) for hashing bounded text.
 
     The original global list stays unchanged. No other path or hashlib import
     form receives this source-specific grant; unrelated forbidden roots remain
     forbidden even next to the permitted digest import.
     """
-    if path != PACKAGE_DIRECTORY / "client.py":
+    if path not in {PACKAGE_DIRECTORY / name for name in DIGEST_GRANT_FILES}:
         return ALLOWED_IMPORT_ROOTS
     hash_imports = [
         node

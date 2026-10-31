@@ -448,6 +448,8 @@ class KrakenView:
     unexpected_collateral: bool
     fee_sample: Decimal | None
     maker_protected_busy: bool
+    pnl_usd_symbols: frozenset[str]
+    """The Kraken symbols whose effective PnL currency is USD by sbox's own read (or its KR-W5)."""
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -465,6 +467,7 @@ class VenueView:
 
     venue: Venue
     switch: VenueSwitchState
+    switch_reason: str | None = None
     permission: PermissionState
     fingerprint_approved: bool
     freshness: VenueFreshness
@@ -1288,6 +1291,11 @@ def _g3_kraken(ctx: _Ctx) -> GuardCode | None:
     basis = rational(ctx.view.fx_basis, "basis")
     age, p = kraken.p_age_ms, kraken.p_last
     if p is None or age is None or age > KRAKEN_FX_MAX_AGE_MS or abs(1 - Fraction(p)) >= basis:
+        return GuardCode.VIEW_STALE
+    request = ctx.request
+    entry = request.action in {Action.ENTRY, Action.CONDITIONAL} and not request.reduce_only
+    if entry and request.symbol not in kraken.pnl_usd_symbols:
+        # 4.5 / 6.D: an entry whose effective PnL currency is not USD waits for sbox's KR-W5.
         return GuardCode.VIEW_STALE
     return None if kraken.unified_wallet_clear else GuardCode.VIEW_STALE
 

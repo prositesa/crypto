@@ -1,0 +1,15 @@
+{
+  "owner": "ROOT01a187fc/win-naji; same /root/p6_core_invocation author",
+  "before_code": true,
+  "scope": "Separate bounded SAFE_BOX <=200 final-lines goal: HelperSession cancel C send can see EPIPE after genuine Root read-seal/completion, while a valid terminal+same-peer EOF is still queued. Permit ONLY attempting existing same wait/verifier after BrokenPipeError; nothing completes unless exact old terminal/EOF/deadline/peer rules independently succeed. One-shot cancel_sent/waiter/total cleanup deadline held.",
+  "source_files": [
+    "src/trader_safebox/attestd/helper_client.py",
+    "tests/safebox/attestd/test_cancel_send_completion.py"
+  ],
+  "source_before_sha256": "efc605c37db75815f31cdd2a148a0bd94d13d0b8b236624b0a14fac864281b48",
+  "facts": "Native Linux16 now proves late-C-after-Root-readseal gives EPIPE. Current client immediately holds without trying available proof; actual Root queued-C16+paired2 source9295 only retained, no upgrade.",
+  "forbidden": "Do not treat reset/EPIPE as EOF, accept malformed/missing/incomplete terminal/trailingDATA/rights/peerchange/timeout, fabricate cleanup/ACK/approval, reset hold blindly, widen Root input/policy or deadlines. No Roothelper/Runtime/existing witness edits.",
+  "tests": "Meaningful actual native AF_UNIX EPIPE with same native authenticated Root peer where possible, fixed terminal frames explicitly DATA for verifier controls, known-no-EOF/trailing/rights/badcleanup/deadline remain UNKNOWN; no broker expansion. Preserve all original helpers/assertions; first causal baseline parent-owned.",
+  "readiness": "Client improvement alone is not fullRootfactory/IR26/phase acceptance; original failures/evidence remain.",
+  "effective_plan": "Brain854c/Linux3991 AM6 + SI fef05/SI6A unchanged; current phase6ownerROOT; SAFE_BOX final bundle <=200 incl coordination, no product permission expansion."
+}

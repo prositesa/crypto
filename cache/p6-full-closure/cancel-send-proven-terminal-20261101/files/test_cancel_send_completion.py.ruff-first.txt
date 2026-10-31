@@ -1,0 +1,206 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\safebox\attestd\test_cancel_send_completion.py:3:1
+   |
+ 1 |   """Native EPIPE/Root-peer sockets; fixed frames DATA, no Root policy/custody proof."""
+ 2 |
+ 3 | / from __future__ import annotations
+ 4 | |
+ 5 | | import asyncio
+ 6 | | import os
+ 7 | | import select
+ 8 | | import socket
+ 9 | | import struct
+10 | | from contextlib import contextmanager, suppress
+11 | | from pathlib import Path
+12 | | from typing import TYPE_CHECKING
+13 | |
+14 | | import pytest
+15 | |
+16 | | from scripts.linux_uid_peer_fixture import start_sender
+17 | | from tests.safebox.attestd.test_helper_client import frame, terminal
+18 | | from trader_safebox.attestd import helper_client as owner
+19 | | from trader_safebox.vault.clock import SystemClock
+   | |__________________________________________________^
+20 |
+21 |   if TYPE_CHECKING:
+   |
+help: Organize imports
+   |
+14 | import pytest
+15 + from scripts.linux_uid_peer_fixture import start_sender
+16 |
+   - from scripts.linux_uid_peer_fixture import start_sender
+17 | from tests.safebox.attestd.test_helper_client import frame, terminal
+   |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+  --> tests\safebox\attestd\test_cancel_send_completion.py:43:30
+   |
+41 |                 sender.close()  # Actual Root sender closes/reaps; terminal/EOF remain queued.
+42 |                 disposed = True
+43 |             left.setblocking(False)
+   |                              ^^^^^
+44 |             yield left
+45 |         finally:
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+  --> tests\safebox\attestd\test_cancel_send_completion.py:74:17
+   |
+72 |                 waiter = session._waiter
+73 |                 second = await session.cancel_and_wait()
+74 |                 assert first is second and session._waiter is waiter
+   |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+75 |                 assert waiter is not None and waiter.done()
+76 |                 assert first.reason == "EXITED" and first.wait_status == 0
+   |
+help: Break down assertion into multiple parts
+   |
+73 |                 second = await session.cancel_and_wait()
+   -                 assert first is second and session._waiter is waiter
+74 +                 assert first is second
+75 +                 assert session._waiter is waiter
+76 |                 assert waiter is not None and waiter.done()
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+  --> tests\safebox\attestd\test_cancel_send_completion.py:75:17
+   |
+73 |                 second = await session.cancel_and_wait()
+74 |                 assert first is second and session._waiter is waiter
+75 |                 assert waiter is not None and waiter.done()
+   |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+76 |                 assert first.reason == "EXITED" and first.wait_status == 0
+77 |                 assert session._complete and session._cancel_sent and not target._held
+   |
+help: Break down assertion into multiple parts
+   |
+74 |                 assert first is second and session._waiter is waiter
+   -                 assert waiter is not None and waiter.done()
+75 +                 assert waiter is not None
+76 +                 assert waiter.done()
+77 |                 assert first.reason == "EXITED" and first.wait_status == 0
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+  --> tests\safebox\attestd\test_cancel_send_completion.py:76:17
+   |
+74 |                 assert first is second and session._waiter is waiter
+75 |                 assert waiter is not None and waiter.done()
+76 |                 assert first.reason == "EXITED" and first.wait_status == 0
+   |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+77 |                 assert session._complete and session._cancel_sent and not target._held
+78 |             finally:
+   |
+help: Break down assertion into multiple parts
+   |
+75 |                 assert waiter is not None and waiter.done()
+   -                 assert first.reason == "EXITED" and first.wait_status == 0
+76 +                 assert first.reason == "EXITED"
+77 +                 assert first.wait_status == 0
+78 |                 assert session._complete and session._cancel_sent and not target._held
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+  --> tests\safebox\attestd\test_cancel_send_completion.py:77:17
+   |
+75 |                 assert waiter is not None and waiter.done()
+76 |                 assert first.reason == "EXITED" and first.wait_status == 0
+77 |                 assert session._complete and session._cancel_sent and not target._held
+   |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+78 |             finally:
+79 |                 await dispose(session)
+   |
+help: Break down assertion into multiple parts
+   |
+76 |                 assert first.reason == "EXITED" and first.wait_status == 0
+   -                 assert session._complete and session._cancel_sent and not target._held
+77 +                 assert session._complete and session._cancel_sent
+78 +                 assert not target._held
+79 |             finally:
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\safebox\attestd\test_cancel_send_completion.py:118:17
+    |
+116 |                 with pytest.raises(owner.HelperError):
+117 |                     await session.cancel_and_wait()
+118 |                 assert not session._complete and session._cancel_sent and target._held
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+119 |             finally:
+120 |                 await dispose(session)
+    |
+help: Break down assertion into multiple parts
+    |
+117 |                     await session.cancel_and_wait()
+    -                 assert not session._complete and session._cancel_sent and target._held
+118 +                 assert not session._complete and session._cancel_sent
+119 +                 assert target._held
+120 |             finally:
+    |
+
+multiple-with-statements: Use a single `with` statement with multiple contexts instead of nested `with` statements
+   --> tests\safebox\attestd\test_cancel_send_completion.py:126:5
+    |
+125 |   def test_native_nonroot_peer_cannot_supply_root_completion() -> None:
+126 | /     with root_stream(frame(terminal()), uid=1000) as left:
+127 | |         with pytest.raises(owner.HelperHeldError, match="root peer"):
+    | |_____________________________________________________________________^
+128 |               owner.authenticate_root(left)
+    |
+help: Combine `with` statements
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests\safebox\attestd\test_cancel_send_completion.py:139:30
+    |
+137 |         session = owner.HelperSession(target, left, (), 1000)
+138 |         try:
+139 |             left.setblocking(False)
+    |                              ^^^^^
+140 |             right.sendall(frame(terminal()))
+141 |             assert (
+    |
+
+blocking-path-method-in-async-function: Async functions should not perform blocking pathlib.Path operations
+   --> tests\safebox\attestd\test_cancel_send_completion.py:149:32
+    |
+147 |             right.shutdown(socket.SHUT_WR)
+148 |             left.shutdown(socket.SHUT_WR)  # Actual EPIPE without replacing native IO.
+149 |             before = len(tuple(Path("/proc/self/fd").iterdir()))
+    |                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+150 |             with pytest.raises(owner.HelperError):
+151 |                 await session.cancel_and_wait()
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\safebox\attestd\test_cancel_send_completion.py:152:13
+    |
+150 |             with pytest.raises(owner.HelperError):
+151 |                 await session.cancel_and_wait()
+152 |             assert not session._complete and target._held
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+153 |             assert len(tuple(Path("/proc/self/fd").iterdir())) == before
+154 |         finally:
+    |
+help: Break down assertion into multiple parts
+    |
+151 |                 await session.cancel_and_wait()
+    -             assert not session._complete and target._held
+152 +             assert not session._complete
+153 +             assert target._held
+154 |             assert len(tuple(Path("/proc/self/fd").iterdir())) == before
+    |
+
+blocking-path-method-in-async-function: Async functions should not perform blocking pathlib.Path operations
+   --> tests\safebox\attestd\test_cancel_send_completion.py:153:30
+    |
+151 |                 await session.cancel_and_wait()
+152 |             assert not session._complete and target._held
+153 |             assert len(tuple(Path("/proc/self/fd").iterdir())) == before
+    |                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+154 |         finally:
+155 |             right.close()
+    |
+
+Found 12 errors.
+[*] 7 fixable with the `--fix` option.

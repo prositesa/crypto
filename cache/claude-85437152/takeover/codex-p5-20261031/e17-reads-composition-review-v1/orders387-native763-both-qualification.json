@@ -1,0 +1,107 @@
+{
+  "format": "p5.e17.same-batch-orders387-native763-both-qualification.v1",
+  "at_utc": "2026-10-31T21:37:33.279047+00:00",
+  "reviewer": "/root/p7_integrated_review",
+  "prior_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\takeover\\codex-p5-20261031\\e17-reads-composition-review-v1\\review-before-orders763-both-7d9f3cee.json",
+    "sha256": "7d9f3ceee9c3902aa6aa5e89e523299b30e983da2fd3658968891d1fe1466b14"
+  },
+  "source_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\takeover\\codex-p5-20261031\\e17-reads-composition-review-v1\\orders387-source-review.json",
+    "sha256": "c019f9dedddfabde968b2cce4a84eb7729e68c3d747e1149aa55ebf7b5324e00"
+  },
+  "status": "CLOSED_BOUNDED_ORDERS_NEW17_AND_AFFECTED_ARCH746_X86_AND_NATIVE_ARM_ONLY",
+  "scope": "SamePR78 firstLIVEorders3-newfile capability: actualnew17 and746 materiallyaffected package/import/execution/workinglimits/process/tripwire architecture cases onboth native hosts. Not wholeE17/source629/peer13e49/fullgate/phaseacceptance.",
+  "source": {
+    "head": "9734b079c9fb615cc412c5a1cff4fcc205e86a25",
+    "files": 2027,
+    "ZIP": "a6e81a13787dc155bec47db72a81f04ffaa96acd6fc630ff1d14556dab8b550b",
+    "manifest": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-orders387-first1\\manifest.json",
+      "sha256": "c11d114944580246edb61db61a8589feb0a6e2c0066a0e36f8671acda6039867"
+    },
+    "all2027_actual_expanded_bytes_and_ZIP_names_members_hashes_independently_verified": true,
+    "pins": {
+      "src/trader/store/repos/admin.py": "3323adc690857cda414f7ffc736412b05b89d6771ebd270a773ac7c7fa91c718",
+      "src/trader/sys/service/admin_reads.py": "6ef7ed6a46f7d8cc06aeedf730d6f4bb527ace7a4edcbdc3188048ef95b0a097",
+      "tests/unit/service/test_admin_reads.py": "ac9e3d84eb22e18f5a0edd82ac8f71b375a35be2c3e6fdd16ad178cbeacbb341"
+    },
+    "source3_and13_input_qualification": "Exact READY/source3/13 readonly currentmain inputs previously checked/sourcec019 review, retainedactualscopedfullRuff/format/strictmypy3. No subsequent code/input drift shown in actualfrozen2027."
+  },
+  "actual_x86": {
+    "result": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-orders387-first1\\P5-ORDERS387-FIRST-AFFECTED-result.json",
+      "sha256": "6cb131442272eb78cc9a71266cc0bb1e19ce4594e37405ae83a86a53fa199186"
+    },
+    "raw": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-orders387-first1\\P5-ORDERS387-FIRST-AFFECTED.log",
+      "sha256": "b51290d08662b8eaac8b9a7ef8328de27fb7ae462889a6ac8ce9b52a7145391a"
+    },
+    "summary": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-orders387-first1\\source\\.cache\\linux-gate\\P5-ORDERS387-FIRST-AFFECTED\\run-0001\\summary.json",
+      "sha256": "3eb438e30f48752a1b509c49d3ba7f8bdb942ac0269bc00d00286bc1e5d3fcde"
+    },
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "leg": "B",
+    "outcomes": {
+      "passed": 763
+    },
+    "zero_failure_error_skip_deselect": true,
+    "source_ZIP_before_after_empty_and_image_held": true,
+    "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "actual_raw_summary_result_exact": true
+  },
+  "actual_ARM": {
+    "result": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-orders387-first1\\P5-ORDERS387-ARM-FIRST-router-result.json",
+      "sha256": "2c740d3bb6875b64f4e9609f9827dfb39aacfef0c31da23d8188e38bb25e500a"
+    },
+    "raw": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-orders387-first1\\P5-ORDERS387-ARM-FIRST-router.log",
+      "sha256": "b240e4afc4c3ee0538fd7a511d2f8aa8612a9e77052efa4d2356904acf76e340"
+    },
+    "packet": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-orders387-first1\\P5-ORDERS387-ARM-FIRST-source-pack.tar.gz",
+      "sha256": "f9b9d49616c3a7f00c932bd94ebf3a5e17db2029e8d6567564269044013c0082"
+    },
+    "machine": "aarch64",
+    "python": "3.14.8",
+    "leg": "B",
+    "outcomes": {
+      "passed": 763
+    },
+    "zero_failure_error_skip_deselect": true,
+    "official_transport": "Actual unchanged official router-pytest via testcontainer172.31.0.3 only; captured completed packet not inferred from headunknown.",
+    "independent_packet_verification": "2027 work/ memberbytes/hash equal frozenGitmanifest, plus exactly job.json equal recorded nativejob. Actualjob selectors match x86 andoriginaldeclarednew/affected7paths. Sourceafter[] and remoteremovedtrue; nativejob/install/venvreuse/sourcecounts held.",
+    "inner_head_unknown_retained": true,
+    "state": "QUALIFIED_ROUTER_FOCUSED_ONLY"
+  },
+  "input_scope": {
+    "selected_paths": [
+      "tests/unit/service/test_admin_reads.py",
+      "tests/architecture/test_import_contracts.py",
+      "tests/architecture/test_import_contracts_sb.py",
+      "tests/architecture/test_exec_static.py",
+      "tests/architecture/test_working_limits_writers.py",
+      "tests/architecture/test_process_boundaries.py",
+      "tests/architecture/test_tripwires.py"
+    ],
+    "new_cases": 17,
+    "affected_architecture_cases": 746,
+    "why_affected": "NewStore module andsys.service projection change complete source/package imports/execstatic/workingstatewriter/process/tripwire scan inputs. These were actuallyexecuted on current9734, not borrowed from oldtestAST or wholefull-E17 passvectors.",
+    "R12_cold_scope": "tests/architecture/test_ctl_risk_scope.py is NOT among selectedpaths. These763 do not rerun/close the separate actualPR77 ARM coldpublicrisk1failure or supersede its twoREDs.",
+    "no_inheritance": "Fullold629test/612native/nativepeer13e49 sourcefacts retained forlaterdeclaredcomposition; no currentfactory/actualCore1001↔Portal1002 acceptance fromManualClock/StoreDATA tests. No synthesized freshwholeE17 or aggregateoldnativecount."
+  },
+  "findings": [],
+  "SIZE_manual_classification": "Same source387/HANDOFFfinal389CORE<400 endpoint; no flagwaiver or baselineassertion deletion. Fullretainedlarger E17 bundle and its612line nativewitness still require actualreviewable split/requiredfinalclass disposition beforetheir ownmerge. This receipt supplies focused/nativeinputqualification only, no authoritativeclassifierPASS.",
+  "remaining": [
+    "Required authoritative fullx86gate/currentfinalcandidate inputs, full-phase targetR12coldfailure diagnosis/repair and applicable mutation/frozen-suite/release prerequisites remain open; parentkeepsPR78draft.",
+    "Otherreadproducers/effects/engine/service/portal/factory/nativeCore1001/1002 composedcandidate fullE17 andPhase5 release/deployment/verifiedmerges remainseparate.",
+    "Any later dependencies/combinedcandidate require actualinputqualification; current763+763 are exact9734 scopedoutcomes, not automatic allphaseGREEN."
+  ],
+  "merge_ready": false,
+  "wholeE17_or_phase5_closed": false,
+  "P6_review_unchanged": true,
+  "no_native_source_WT_Git_docs_router_agents_actions": true
+}

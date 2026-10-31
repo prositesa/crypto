@@ -1,0 +1,17 @@
+suppressible-exception: Use `contextlib.suppress(BrokenPipeError)` instead of `try`-`except`-`pass`
+   --> src\trader_safebox\attestd\helper_client.py:875:21
+    |
+873 |                   if not self._complete and not self._cancel_sent:
+874 |                       self._cancel_sent = True
+875 | /                     try:
+876 | |                         await asyncio.get_running_loop().sock_sendall(self.connection, b"C")
+877 | |                     except BrokenPipeError:
+878 | |                         # EPIPE proves no completion: only the unchanged wait verifier can.
+879 | |                         pass
+    | |____________________________^
+880 |                   return await self.wait()
+881 |           except HelperFailureError:
+    |
+help: Replace `try`-`except`-`pass` with `with contextlib.suppress(BrokenPipeError): ...`
+
+Found 1 error.

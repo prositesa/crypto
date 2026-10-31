@@ -1,0 +1,35 @@
+{
+  "state": "FAILED_MYPY_PRESERVED_BEFORE_COMMENT_SYNTAX_REPAIR",
+  "results": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "c07212",
+        "wall_time_seconds": 0.3309277,
+        "exit_code": 0,
+        "original_token_count": 5,
+        "output": "All checks passed!\n"
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "1180c5",
+        "wall_time_seconds": 0.3353619,
+        "exit_code": 0,
+        "original_token_count": 7,
+        "output": "3 files already formatted\n"
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "a0b627",
+        "wall_time_seconds": 1.2725564,
+        "exit_code": 1,
+        "original_token_count": 72,
+        "output": "tests\\unit\\service\\test_brain_account_status.py:234: error: Property \"expires_mono_ns\" defined in \"StatusIntent\" is read-only  [misc]\r\ntests\\unit\\service\\test_brain_account_status.py:234: error: Invalid \"type: ignore\" comment  [syntax]\r\nFound 2 errors in 1 file (checked 3 source files)\r\n"
+      }
+    }
+  ]
+}

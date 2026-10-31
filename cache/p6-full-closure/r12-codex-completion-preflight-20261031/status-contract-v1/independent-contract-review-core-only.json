@@ -1,0 +1,193 @@
+{
+  "state": "CONDITIONAL_CORE3_STATUS_PRODUCER_CONTRACT_REVIEW_SOURCE_AND_OPERATIONAL_R12_OPEN",
+  "at_utc": "2026-10-31T01:16:38.679385+00:00",
+  "reviewer": "/root/p7_integrated_review (same independent Phase6 batch)",
+  "scope": "Frozen contract/preimage review only while source author writes on separately claimed codex/p6-status-intent branch. No half-written runtime/context/test source was read or accepted. Later immutable READY source remains for same integrated batch.",
+  "contract": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-codex-completion-preflight-20261031\\status-contract-v1\\contract.json",
+    "sha256": "511cc4f38e1a1b2ed39546bda094d88735db68e095b3516891894793d682ea65"
+  },
+  "core_first_slice": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-codex-completion-preflight-20261031\\status-contract-v1\\core-first-slice.json",
+    "sha256": "240be04b381017aee70718e2a60c8fc56b6f7a2ce19eedb6be7cf86ef2bef885"
+  },
+  "claim": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-codex-completion-preflight-20261031\\status-contract-v1\\CLAIM-core-only.json",
+    "sha256": "24d3ff0c27b25bdaaf30dee6fca36fa58ce031fd3206069853e2109a6fbe87c0"
+  },
+  "packet_READY": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-codex-completion-preflight-20261031\\status-contract-v1\\READY.json",
+    "sha256": "fbd46a18d1ea6a3baa1666c542df3ff30a234c28cf9fc6aefb191b679d7c67e8"
+  },
+  "input_pins": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-codex-completion-preflight-20261031\\status-contract-v1\\current-input-pins.json",
+    "sha256": "b593f077c24e8c59f02426ec48a2d0f7f1f6c82dbcad011d8884d3fcf78eca7e"
+  },
+  "callgraph": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-codex-completion-preflight-20261031\\status-contract-v1\\coupled-callgraph.json",
+    "sha256": "b102c604f4ebc665fbc0e406dcc4230aba67b682456e8468156379fa5bb37c53"
+  },
+  "synthetic_grammar": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-codex-completion-preflight-20261031\\status-contract-v1\\synthetic-grammar-data.json",
+    "sha256": "66b521d0dadc96a4e7d36c279008e6a656439f19888275ea20c629687ed8f18e"
+  },
+  "all_declared_packet_hashes_verified": true,
+  "preimages": {
+    "src/trader/sys/service/brain_account_context.py": "68907dc10cc0cb15b8bb17aa86c5d989dccd4a06cc8d4b5611cf74b04b3d5497",
+    "src/trader/agent/brain/runtime.py": "7507cf348cf122c4f44b2b7c103fa1b8dcd7efc8425f66cf0f9b3278307e830d",
+    "tests/unit/service/test_brain_account_status.py": "NEW_ABSENT"
+  },
+  "disposition": "No additional contract-level blocker to the bounded claimed Core producer. The exact current VERIFYING/journal/nonce/immutable publication plus pending/retirement/recovery design is coherent if the conditions below are implemented. This closes no source review, implemented component, operational R12, merge or Phase6 acceptance. It neither approves nor implements the proposed later wire/runner/SafeBox/IMAGE changes.",
+  "exact_claimed_source_scope": [
+    "src/trader/sys/service/brain_account_context.py",
+    "src/trader/agent/brain/runtime.py",
+    "NEW tests/unit/service/test_brain_account_status.py"
+  ],
+  "excluded": "No brain_wire/server/brain.py factory/account.check transport, runner/SafeBox/IMAGE or CLOCK/Kernel/literal changes. Current default production stays VERIFYING/HELD with no authority/control frame when no actual publisher bound.",
+  "private_API_refinement": {
+    "broad_contract": "publish_post_signin_status -> PublishedStatusContext(operation_id,context_ref,context_sha256)",
+    "more_specific_claimed_slice": "publish_post_signin_status -> immutable StatusIntent(provider/account/SID/op/ref/SHA/current nonce/issued/expires)",
+    "decision": "core-first-slice240 is the explicit private Core API refinement for this claim. Preserve exact op/ref/hash and derive all additional metadata from the very same14-field protected document. Do not accept interchangeable partial/loose return models or a caller proof flag. ROOT notified for claim/evidence clarification; no production IR inferred.",
+    "exact_StatusIntent_fields": [
+      "provider_id",
+      "account_id",
+      "session_id",
+      "operation_id",
+      "context_ref",
+      "context_sha256",
+      "start_nonce",
+      "issued_mono_ns",
+      "expires_mono_ns"
+    ],
+    "field_count": 9,
+    "protected_context_document_field_count": 14,
+    "count_clarification": "Explicit core-first240 tuple has NINE fields. Earlier conversational count10 was wrong; reviewer repeated it in parent communication, not as a schema. No tenth field or three-field permissive alternative is added. Boot/domain are natively re-read separately; protected document remains14 fields.",
+    "original_contract_and_slice_bytes_unchanged": true,
+    "before_clarification_review": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-codex-completion-preflight-20261031\\status-contract-v1\\independent-contract-review-core-only-before-count9-2cc0be5c.json",
+      "sha256": "2cc0be5caa99af0a4d19eccef2aa621f55a7deaa3090fcc5ec2a190be32ed4c9"
+    }
+  },
+  "boundaries_to_verify_on_READY": [
+    {
+      "id": "R12-CORE-CURRENT",
+      "requirement": "Only native BrainServer current Session identity plus the exact current nonfinal/noncancelled _SignIn SID/account and correlated VERIFYING can invoke a concrete bound owner. Bind once before tasks/sessions, exact same Clock AND actual Journal owner. No direct actor=HUMAN autostep, fabricated Admin action or fake caller current/verified boolean.",
+      "preimage_refs": {
+        "runtime.py": [
+          151,
+          158,
+          655,
+          666,
+          1079,
+          1093
+        ]
+      }
+    },
+    {
+      "id": "R12-CORE-LINEAGE",
+      "requirement": "Publisher independently reads held protected LOGIN and actual same journal: exact provider/account/SID/current runner UID+start_nonce, real ACCOUNT_ADD/SIGNIN_START hash/order/SID derivation and no later defeating remove/cancel/new-start/switch. Expired LOGIN is historical lineage only; do not extend its old launch expiry or reuse it as STATUS execution authority. Fresh STATUS uses current VERIFYING and fresh native Core boot/domain/mono with existing maximum window, narrowed by any real stricter current deadline.",
+      "preimage_refs": {
+        "brain_account_context.py": [
+          346,
+          399,
+          623,
+          708,
+          767,
+          795
+        ]
+      }
+    },
+    {
+      "id": "R12-CORE-ONCE",
+      "requirement": "Exactly14 fields, deterministic op hash from exact canonical ASCII preimage without LF; context SHA includes single LF. No counter/random attempt/expiry rewrite. Publish+fsync before storing/exposing actual returned pending metadata. Duplicate VERIFYING is idempotent only for same actual current pending entry; expired/retired/consumed pending must NOT become permission to re-mint same SID+nonce. A second attempt requires a new genuine Core SID; preserve old intent identity or terminal attempt marker as needed."
+    },
+    {
+      "id": "R12-CORE-TRANSPORT-HELD",
+      "requirement": "Core3 produces no old AccountCheck, fake model CallRun or executable control frame. No bound publisher/consumer means genuine production stays VERIFYING/HELD. Incoming legacy DONE_OK cannot complete this production sign-in, including when status owner is absent. Existing ProviderStatusReport may remain code-fact input for legacy paths but cannot satisfy this pending STATUS or create positive completion/readiness.",
+      "preimage_refs": {
+        "runtime.py": [
+          902,
+          921,
+          973,
+          977,
+          1068,
+          1077,
+          1110,
+          1114
+        ]
+      }
+    },
+    {
+      "id": "R12-CORE-COMPENSATION",
+      "requirement": "Fresh installation/current-account/session checks before mint and after returned publication. Transient pre-mint hold does not become irreversible corruption (retain IR18 semantics). If current authority withdraws after publication before pending/control effect, retire only exact returned provider/SID/op/SHA. Real uncertain publication/retirement I/O preserves debt and prevents new admission; never clear broken or report known cleanup from missing volatile ownership."
+    },
+    {
+      "id": "R12-CORE-RETIRE",
+      "requirement": "Cancel/detach/replacement/account switch/remove/disable/signout/stop invoke exact pending retirement through actual existing lifecycle. Missing/newer/foreign/malformed/symlink/hardlink/wrong custody is never blindly removed; no retry/refund of Root one-shot claim. Keep cancellation/real channel cleanup moving even if another provider latched retirement debt (old cleanup regression preserved; no self-review of reviewer-authored old test). Core file retirement is not CLI cleanup proof."
+    },
+    {
+      "id": "R12-CORE-RECOVERY",
+      "requirement": "Startup primitive uses the real exclusive Journal and all-candidate validation-before-effects. Prove historical durable lineage/canonical document/op hash/native custody, retire exact proven old STATUS, preserve unknown/newer/unsafe objects. Old boot/expiry/retired session is compatible with revocation, not reason to adopt/relaunch. No automatic STATUS/START or new HUMAN action. Actual production factory invocation is an explicit later dependency.",
+      "preimage_refs": {
+        "brain_account_context.py": [
+          417,
+          462
+        ]
+      }
+    },
+    {
+      "id": "R12-CORE-ROOT-PARENT",
+      "requirement": "status category remains fixed under /run/trader-brain-context, protected root0:0 parent and Core1001-owned0755 child/0444 regular single-link file; exact fd/path/mtime/ctime identity except atime. Core cannot create or impersonate Root ancestors or loosen native UID/mount checks. Parent/provisioning/actual CoreRW+attestdRO+IMAGErootRO belongs to later Root IMAGE integration, not this Core3 producer. Existing _Directories only admits calls/login; new status category alone does not prove actual mount/provision.",
+      "preimage_refs": {
+        "brain_account_context.py": [
+          216,
+          261,
+          490,
+          542
+        ]
+      }
+    }
+  ],
+  "synthetic_metadata_check": {
+    "label": "SYNTHETIC_GRAMMAR_DATA_ONLY_NOT_AUTHORITY_OR_CAPTURE",
+    "14_field_context_keyset_exact": true,
+    "operation_hash_recomputed": true,
+    "context_SHA_including_LF_recomputed": true,
+    "native_authority_claimed": false,
+    "note": "Synthetic grammar is shape/hash DATA only. Real new tests must use genuine builders, journal, Session and filesystem operations. Actual tester metadata profiles may be declared DATA; no forged stat/getuid or fake I/O success as UID1001/Root acceptance."
+  },
+  "coupled_dependencies_remain_open": [
+    "Root production_brain binds actual same Clock/Journal publisher and calls recover_statuses before admission; current factory unchanged.",
+    "Strict additive account.check/status.report codecs, actual server Runtime consumer, queue/delivery/cancel task ownership and current runner correlation. Legacy DONE_OK/report must never be a fallback.",
+    "Actual official STATUS executor/Root one-shot+HOME/UID lease cleanup, Root receipt+EOF, sealed output verification, correlated exact-once positive report before DONE_OK. This contract is not approved operational ABI.",
+    "Later live-install refresh must account for genuine running STATUS work: current _installation_quiescent591-608 treats VERIFYING sign-ins as idle; this Core3 slice has no execution, but coupled transport cannot silently retain that assumption while an actual STATUS task is active.",
+    "Root-owned fixed status parent, real RO mounts/UIDs/source/table/subset/image/grant classification and current CLOCK producer integration.",
+    "DONE_OK remains only CHECKING after genuine status; real canary, account activation/email/logout, signed release/P0/full required gates/verified merge/deploy/Phase6 acceptance stay separate and OPEN."
+  ],
+  "ownership_and_plan": {
+    "claim_owner": "ROOT01a187fc / p6_helper_runtime / win-naji",
+    "branch": "codex/p6-status-intent",
+    "base_source": "9a6924ee31f0698b38593d0cec68aa137a4af876",
+    "plan_pins": {
+      "Brain": "854c7307d482689a702533fac15ff865ad89749dada4db6f35532d8b91f8b2aa",
+      "Linux": "39918b4daaacbcf41361c751b203d5510f044552c6d5f105a37810fe41c552da",
+      "P78": "ec553275fe00f37c485b55cbb387e190e1bcf9bece4f83bfff293a4cd0426f55",
+      "SI": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d"
+    },
+    "concurrent_CLOCK_source_not_read": true,
+    "source_ownership_not_expanded": true,
+    "classifier": "Documented future SI12 API is not currently implemented; no classifier execution/PASS inferred. Claim/advisory classification and SI925 applicable full-gate/review/release obligations remain explicit."
+  },
+  "actual_new_findings": [],
+  "source_review_closed": false,
+  "operational_R12_accepted": false,
+  "merge_ready": false,
+  "phase6_ready": false,
+  "reviewer_actions": {
+    "source_tests_docs_edits": 0,
+    "Git_mutations": 0,
+    "native_tests_Docker_router_provider_credentials": 0,
+    "new_reviewers": 0,
+    "writes": "Cache-only review/report plus exact prior-report backup."
+  }
+}

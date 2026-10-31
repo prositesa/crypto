@@ -1,0 +1,26 @@
+{
+  "argv": [
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+    "-I",
+    "-B",
+    "-m",
+    "mypy",
+    "--strict",
+    "--follow-imports=silent",
+    "--cache-dir",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\mypy-cache",
+    "deploy/router/brain_clock_probe.py",
+    "deploy/router/brain_account_homes.py",
+    "deploy/router/brain_root_policy.py",
+    "deploy/router/brain_spawn_helper.py"
+  ],
+  "exit": 1,
+  "stdout": "deploy\\router\\brain_spawn_helper.py:2180: error: Non-overlapping equality check (left operand type: \"dict[str, object]\", right operand type: \"bytes\")  [comparison-overlap]\ndeploy\\router\\brain_spawn_helper.py:2356: error: Right operand of \"or\" is never evaluated  [unreachable]\ndeploy\\router\\brain_spawn_helper.py:2359: error: Statement is unreachable  [unreachable]\ndeploy\\router\\brain_spawn_helper.py:2399: error: Non-overlapping identity check (left operand type: \"Literal[_WorkerPhase.WAITING_UID, _WorkerPhase.ACKNOWLEDGED, _WorkerPhase.NO_LAUNCH]\", right operand type: \"Literal[_WorkerPhase.METADATA]\")  [comparison-overlap]\ndeploy\\router\\brain_spawn_helper.py:2400: error: Statement is unreachable  [unreachable]\ndeploy\\router\\brain_spawn_helper.py:2410: error: Non-overlapping identity check (left operand type: \"Literal[_WorkerPhase.WAITING_UID, _WorkerPhase.ACKNOWLEDGED, _WorkerPhase.NO_LAUNCH]\", right operand type: \"Literal[_WorkerPhase.METADATA]\")  [comparison-overlap]\ndeploy\\router\\brain_spawn_helper.py:2611: error: Value of type variable \"_R\" of \"select\" cannot be \"object\"  [type-var]\ndeploy\\router\\brain_root_policy.py:768: error: Returning Any from function declared to return \"bool\"  [no-any-return]\ndeploy\\router\\brain_root_policy.py:771: error: Returning Any from function declared to return \"tuple[int, ...]\"  [no-any-return]\nFound 9 errors in 2 files (checked 4 source files)\n",
+  "stderr": "",
+  "source": {
+    "deploy/router/brain_clock_probe.py": "38b3d3495c31a27f09a3de8f6cd382cf28ae3fa17454d56576003e290046bc1e",
+    "deploy/router/brain_account_homes.py": "46d703f0e1084df598f389c4b2edd29641bb9e952eb7e0f5d567a0525173d235",
+    "deploy/router/brain_root_policy.py": "401d460ab98efaaa6be0c3c741d6d51dfb29f292e32fd9ba00771d49d926a10f",
+    "deploy/router/brain_spawn_helper.py": "982e8bd7d34f6d6ed310bc594714713898795149c840050e2ac7bd278245d1b5"
+  }
+}

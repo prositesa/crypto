@@ -31,6 +31,7 @@ for prefix in (
     "| P6 IR18 source withdrawal during real signin |",
     "| P6 R12 protected Core STATUS intent |",
     "| P6 CLOCK ephemeral observer lifetime |",
+    "| P6 Phase5 authority producer dependencies |",
 ):
     values[prefix] = next(line for line in source if line.startswith(prefix))
 for prefix, value in values.items():

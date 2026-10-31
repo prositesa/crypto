@@ -1,0 +1,65 @@
+[
+  {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-codex-completion-preflight-20261031\\status-contract-v1\\core-only-source\\ruff-cache",
+      "src/trader/sys/service/brain_account_context.py",
+      "src/trader/agent/brain/runtime.py",
+      "tests/unit/service/test_brain_account_status.py"
+    ],
+    "exit_code": 0,
+    "output": "All checks passed!\n",
+    "source_pins": {
+      "src/trader/agent/brain/runtime.py": "d7f4a9eb0a682f8c660c8e718addf68335107304fa14e81fbb56ebe9f38410dd",
+      "src/trader/sys/service/brain_account_context.py": "362f6517460d8617ae01a1893917ed9ea8633fdf69bfbf62694c5c0b9dee83ff",
+      "tests/unit/service/test_brain_account_status.py": "da36b1ad8865dbb48e590dad8275ab388cafb1a11bc41a708d635a8ac67198d0"
+    },
+    "tool": "ruff"
+  },
+  {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "format",
+      "--check",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-codex-completion-preflight-20261031\\status-contract-v1\\core-only-source\\ruff-cache",
+      "src/trader/sys/service/brain_account_context.py",
+      "src/trader/agent/brain/runtime.py",
+      "tests/unit/service/test_brain_account_status.py"
+    ],
+    "exit_code": 0,
+    "output": "3 files already formatted\n",
+    "source_pins": {
+      "src/trader/agent/brain/runtime.py": "d7f4a9eb0a682f8c660c8e718addf68335107304fa14e81fbb56ebe9f38410dd",
+      "src/trader/sys/service/brain_account_context.py": "362f6517460d8617ae01a1893917ed9ea8633fdf69bfbf62694c5c0b9dee83ff",
+      "tests/unit/service/test_brain_account_status.py": "da36b1ad8865dbb48e590dad8275ab388cafb1a11bc41a708d635a8ac67198d0"
+    },
+    "tool": "format"
+  },
+  {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "mypy",
+      "--strict",
+      "--follow-imports=silent",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-codex-completion-preflight-20261031\\status-contract-v1\\core-only-source\\mypy-cache",
+      "src/trader/sys/service/brain_account_context.py",
+      "src/trader/agent/brain/runtime.py",
+      "tests/unit/service/test_brain_account_status.py"
+    ],
+    "exit_code": 0,
+    "output": "Success: no issues found in 3 source files\r\n",
+    "source_pins": {
+      "src/trader/agent/brain/runtime.py": "d7f4a9eb0a682f8c660c8e718addf68335107304fa14e81fbb56ebe9f38410dd",
+      "src/trader/sys/service/brain_account_context.py": "362f6517460d8617ae01a1893917ed9ea8633fdf69bfbf62694c5c0b9dee83ff",
+      "tests/unit/service/test_brain_account_status.py": "da36b1ad8865dbb48e590dad8275ab388cafb1a11bc41a708d635a8ac67198d0"
+    },
+    "tool": "mypy"
+  }
+]

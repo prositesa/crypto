@@ -1,0 +1,41 @@
+{
+  "state": "FAILED_STATIC_PRESERVED_BEFORE_LOCAL_REPAIR",
+  "results": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "kind": "ruff",
+        "cmd": "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe check --cache-dir 'C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/r12-codex-completion-preflight-20261031/status-contract-v1/core-only-source/ruff-cache' src/trader/sys/service/brain_account_context.py src/trader/agent/brain/runtime.py tests/unit/service/test_brain_account_status.py",
+        "chunk_id": "fbb5f4",
+        "wall_time_seconds": 0.2356582,
+        "exit_code": 1,
+        "original_token_count": 229,
+        "output": "raise-within-try: Abstract `raise` to an inner function\n   --> src\\trader\\agent\\brain\\runtime.py:819:17\n    |\n817 |                 or intent.start_nonce != view.runner.hello.start_nonce\n818 |             ):\n819 |                 raise RuntimeRefusedError(\"STATUS_INTENT_REFUSED\")\n    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n820 |         except RuntimeRefusedError:\n821 |             self._status_context_failed = True\n    |\n\nos-replace: `os.replace()` should be replaced by `Path.replace()`\n   --> tests\\unit\\service\\test_brain_account_status.py:715:13\n    |\n713 |             temporary.write_bytes(original[0] + b\" \")\n714 |             temporary.chmod(0o444)\n715 |             os.replace(temporary, value.path)\n    |             ^^^^^^^^^^\n716 |         else:\n717 |             identity = value.publisher._identity\n    |\nhelp: Replace with `Path(...).replace(...)`\n\nFound 2 errors.\n"
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "kind": "format",
+        "cmd": "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe format --check --cache-dir 'C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/r12-codex-completion-preflight-20261031/status-contract-v1/core-only-source/ruff-cache' src/trader/sys/service/brain_account_context.py src/trader/agent/brain/runtime.py tests/unit/service/test_brain_account_status.py",
+        "chunk_id": "afa204",
+        "wall_time_seconds": 0.250272,
+        "exit_code": 0,
+        "original_token_count": 7,
+        "output": "3 files already formatted\n"
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "kind": "mypy",
+        "cmd": "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -I -B -m mypy --strict --follow-imports=silent --cache-dir 'C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/r12-codex-completion-preflight-20261031/status-contract-v1/core-only-source/mypy-cache' src/trader/sys/service/brain_account_context.py src/trader/agent/brain/runtime.py tests/unit/service/test_brain_account_status.py",
+        "chunk_id": "7249b7",
+        "wall_time_seconds": 1.0545416,
+        "exit_code": 1,
+        "original_token_count": 151,
+        "output": "tests\\unit\\service\\test_brain_account_status.py:682: error: No overload variant of \"__getitem__\" of \"tuple\" matches argument type \"ProviderId\"  [call-overload]\r\ntests\\unit\\service\\test_brain_account_status.py:682: note: Possible overload variants:\r\ntests\\unit\\service\\test_brain_account_status.py:682: note:     def __getitem__(self, SupportsIndex, /) -> Key[bool]\r\ntests\\unit\\service\\test_brain_account_status.py:682: note:     def __getitem__(self, slice[SupportsIndex | None, SupportsIndex | None, SupportsIndex | None], /) -> tuple[Key[bool], ...]\r\nFound 1 error in 1 file (checked 3 source files)\r\n"
+      }
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "SIZE_flag": "Applies: added source plus causal tests exceed SI4.9 SIZE threshold. ROOT owns source/test commit/claim/PR split and integrated review; no waiver or hidden reduction of assertions.",
+  "StatusIntent_exact_nine_fields": [
+    "provider_id",
+    "account_id",
+    "session_id",
+    "operation_id",
+    "context_ref",
+    "context_sha256",
+    "start_nonce",
+    "issued_mono_ns",
+    "expires_mono_ns"
+  ],
+  "all_text_UTF8_LF_no_BOM": true,
+  "context_fields": [
+    "account_add_record_hash",
+    "account_id",
+    "boot_id",
+    "core_signin_session_id",
+    "expires_mono_ns",
+    "format",
+    "issued_mono_ns",
+    "operation_id",
+    "provider_id",
+    "purpose",
+    "runner_uid",
+    "signin_admin_record_hash",
+    "start_nonce",
+    "time_namespace"
+  ],
+  "line_delta": {
+    "src/trader/agent/brain/runtime.py": {
+      "added_lines": 243,
+      "removed_lines": 0
+    },
+    "src/trader/sys/service/brain_account_context.py": {
+      "added_lines": 265,
+      "removed_lines": 2
+    },
+    "tests/unit/service/test_brain_account_status.py": {
+      "added_lines": 726,
+      "removed_lines": 0
+    }
+  },
+  "new_selectors_AST_only": true,
+  "new_tests_imported_or_run": false,
+  "source": {
+    "src/trader/agent/brain/runtime.py": {
+      "changed_existing_function_AST": [
+        "BrainRuntime.__init__",
+        "BrainRuntime._retire_signin",
+        "BrainRuntime.account_switched",
+        "BrainRuntime.check_context_retirement",
+        "BrainRuntime.configure",
+        "BrainRuntime.refuse_configuration",
+        "BrainRuntime.signin_event",
+        "BrainRuntime.signin_start",
+        "BrainRuntime.signout",
+        "BrainRuntime.status"
+      ],
+      "current_sha256": "d7f4a9eb0a682f8c660c8e718addf68335107304fa14e81fbb56ebe9f38410dd",
+      "new_function_AST": [
+        "BrainRuntime._begin_status",
+        "BrainRuntime._retire_status",
+        "BrainRuntime._status_current",
+        "BrainRuntime.bind_status_contexts",
+        "BrainRuntime.pending_status",
+        "StatusContextIOError.__init__",
+        "StatusContextOwner.check_status",
+        "StatusContextOwner.clock",
+        "StatusContextOwner.journal",
+        "StatusContextOwner.publish_post_signin_status",
+        "StatusContextOwner.retire_status",
+        "StatusIntent.__post_init__"
+      ],
+      "nonfunction_changes": "Runtime imports re; new StatusIntent/StatusContextOwner/StatusContextIOError plus private _SignIn.status_intent. Context imports new Core data/errors and adds exact _STATUS_FIELDS. No existing public wire/schema/model/peer/cap changes.",
+      "other_existing_function_AST_held": 70,
+      "preimage_sha256": "7507cf348cf122c4f44b2b7c103fa1b8dcd7efc8425f66cf0f9b3278307e830d",
+      "removed_function_AST": []
+    },
+    "src/trader/sys/service/brain_account_context.py": {
+      "changed_existing_function_AST": [
+        "_Directories.__init__"
+      ],
+      "current_sha256": "362f6517460d8617ae01a1893917ed9ea8633fdf69bfbf62694c5c0b9dee83ff",
+      "new_function_AST": [
+        "AccountContextPublisher.check_status",
+        "AccountContextPublisher.publish_post_signin_status",
+        "AccountContextPublisher.recover_statuses",
+        "AccountContextPublisher.retire_status",
+        "_remove_status",
+        "_status_document",
+        "_status_operation",
+        "_status_provenance"
+      ],
+      "nonfunction_changes": "Runtime imports re; new StatusIntent/StatusContextOwner/StatusContextIOError plus private _SignIn.status_intent. Context imports new Core data/errors and adds exact _STATUS_FIELDS. No existing public wire/schema/model/peer/cap changes.",
+      "other_existing_function_AST_held": 31,
+      "preimage_sha256": "68907dc10cc0cb15b8bb17aa86c5d989dccd4a06cc8d4b5611cf74b04b3d5497",
+      "removed_function_AST": []
+    }
+  }
+}

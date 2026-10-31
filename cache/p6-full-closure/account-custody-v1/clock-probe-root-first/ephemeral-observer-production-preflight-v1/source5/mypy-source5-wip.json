@@ -1,0 +1,28 @@
+{
+  "exit": 1,
+  "argv": [
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+    "-I",
+    "-B",
+    "-m",
+    "mypy",
+    "--strict",
+    "--follow-imports=silent",
+    "--cache-dir",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\mypy-cache",
+    "deploy/router/brain_clock_probe.py",
+    "deploy/router/brain_spawn_helper.py",
+    "deploy/router/brain_root_policy.py",
+    "deploy/router/brain_account_homes.py",
+    "deploy/router/supervisor.py"
+  ],
+  "stdout": "deploy\\router\\supervisor.py:781: error: Name \"sys\" is not defined  [name-defined]\nFound 1 error in 1 file (checked 5 source files)\n",
+  "stderr": "",
+  "pins": {
+    "deploy/router/brain_clock_probe.py": "c383931c213a40a72d17cac432ecec853ffd67d1f1bc969632e2e1c4ba300895",
+    "deploy/router/brain_spawn_helper.py": "60d03bf1a30d56e4c2a637118df57a0016411baf4fc68330e64c033647678f3b",
+    "deploy/router/brain_root_policy.py": "6c01a59838153b6e996e9611ad60f50a791f72f4d29b43b6c0b45ac2428509c5",
+    "deploy/router/brain_account_homes.py": "323081ace9a36ba09bc18154df349da798460662fa446168d086543c7f42de07",
+    "deploy/router/supervisor.py": "52357013ab8283e6eed4f9c6a31d02a476f0559e1f6c976bbde714685c5290d9"
+  }
+}

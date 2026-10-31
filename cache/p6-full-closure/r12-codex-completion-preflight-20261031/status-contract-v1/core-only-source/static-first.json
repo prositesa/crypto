@@ -1,0 +1,19 @@
+{
+  "ruff": {
+    "causes": [
+      "import formatting",
+      "long new lines",
+      "new test constant setattr",
+      "new composite assertions",
+      "then Ruff --fix access denied to two named files; source not readonly; no permission/ACL change attempted"
+    ],
+    "diagnostics": 12,
+    "exit": 1
+  },
+  "state": "FAILED_PRESERVED_BEFORE_REPAIR",
+  "strict_mypy": {
+    "cause": "Unexpected keyword code for existing tests.unit.brain.test_admin.action; corrected to actual existing code_request helper.",
+    "diagnostics": 1,
+    "exit": 1
+  }
+}

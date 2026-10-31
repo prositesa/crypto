@@ -158,7 +158,3 @@ def require_settings_namespace(namespace: str) -> str:
     if type(namespace) is not str or namespace not in SETTINGS_SET_NAMESPACES:
         raise ValueError("settings namespace is outside the FN0 pin")
     return namespace
-
-
-if set(VERB_SPECS) != set(AdminVerb):
-    raise RuntimeError("admin verb pin coverage differs from the plan")

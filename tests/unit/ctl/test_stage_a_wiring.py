@@ -45,6 +45,7 @@ from trader.risk.paper_config import PaperConfigurationOwner
 from trader_domain.candles import HistoryFrame, HistoryTier, Timeframe, plan_history
 from trader_domain.clock import NS_PER_MS, OffsetBracketObservation, SystemClock
 from trader_domain.contract_family import ContractFamily, ContractVenue
+from trader_domain.guard_wire import GuardFacts
 from trader_domain.market_source import MarketSeriesSource, _SourceFamily
 from trader_domain.paper_config import PaperConfigCloseReason
 from trader_domain.risk_evaluate import derive_inputs, evaluate
@@ -689,6 +690,7 @@ def _context(sample: NativeStageA) -> DecisionContextV2:
     policy = replace(case[5], method=sample.method, book_terms=terms)
     values = (case[0], inputs, case[2], case[3], sample.derived, policy)
     answer = evaluate(*values)
+    assert policy.guard is None or type(policy.guard) is GuardFacts
     return DecisionContextV2.capture(
         *values,
         original_ceiling=policy.ceiling,

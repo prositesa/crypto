@@ -102,7 +102,7 @@ from trader.risk.virtual_account import VirtualAccount
 from trader_domain.candles import Timeframe, parse_timeframe
 from trader_domain.clock import ClockOffsetPolicy
 from trader_domain.contract_family import ContractFamily, ContractVenue
-from trader_domain.guard_wire import CeilingKey
+from trader_domain.guard_wire import CeilingKey, GuardFacts
 from trader_domain.market_ports import MarketRestError
 from trader_domain.paper_config import (
     PaperConfigActivation,
@@ -359,6 +359,7 @@ def _virtual(case: FamilyCase) -> FixedVirtualGuard:
     assert policy.ceiling is not None
     assert policy.guard is not None
     assert policy.guard_origin is not None
+    assert type(policy.guard) is GuardFacts
     return FixedVirtualGuard(policy.ceiling, policy.guard, policy.guard_origin)
 
 
@@ -753,6 +754,7 @@ def test_a_resting_entry_without_a_quote_stays_in_the_book_at_its_own_price() ->
     answer = _preview(repository, collector, case[0])
     assert answer.verdict.decision in APPROVED, answer.verdict.reason_codes
     account = case[1].accounts[0].model_copy(update={"working_entries": ()})
+    assert type(account) is AccountState
     sources = replace(sources, account=FakeAccountReader({(RiskBook.PAPER, BINANCE): account}))
     without = _preview(repository, _collector(repository, case, venues={BINANCE: sources}), case[0])
     assert without.verdict.utilization != answer.verdict.utilization
@@ -1000,6 +1002,7 @@ def _reducing_collector(
         ("instruments", "brackets", "fees", "candles", "depth", "sessions", "quotes"), forbidden
     )
     ports.update(funding=forbidden, status=forbidden, integrity=forbidden)
+    assert type(case[1].accounts[0]) is AccountState
     account = FakeAccountReader({(book, BINANCE): case[1].accounts[0]})
     sources = VenueSources(account=account, **ports)
     elsewhere = VenueSources(account=forbidden, **ports)
@@ -1290,6 +1293,7 @@ def test_a_port_answering_another_instrument_or_venue_is_refused(port: str, mess
     repository = _repository(case)
     guards = None
     if case[0].book is RiskBook.LIVE:
+        assert case[5].guard is None or type(case[5].guard) is GuardFacts
         live = StaticGuard(view=case[5].ceiling, snapshot=case[5].guard)
         guards = GuardSources(live_ceilings=live, live_facts=live, live_leverage=_bounds(case))
     collector = _collector(
@@ -1588,6 +1592,7 @@ def _live_rig(
     sources = venue_sources_of(inputs, BINANCE, policy.funding)
     status = sources.status
     assert isinstance(status, FakeVenueStatus)
+    assert policy.guard is None or type(policy.guard) is GuardFacts
     live = StaticGuard(view=policy.ceiling, snapshot=policy.guard)
     guards = GuardSources(live_ceilings=live, live_facts=live, live_leverage=_bounds(case))
     collector = _collector(

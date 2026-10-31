@@ -6,11 +6,12 @@ fill probability or host clock is involved. The liquidation model is explicitly
 an isolated SYNTHETIC_PAPER approximation, not an exchange risk engine.
 """
 
+from collections import Counter
 from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, replace
 from decimal import Context, Decimal, localcontext
-from typing import Final, Literal
+from typing import Final, Literal, Self
 
 from trader_domain.clock import NS_PER_MS, Clock
 from trader_domain.contract_family import QuantityUnit
@@ -45,6 +46,11 @@ def _money(value: Decimal, *, positive: bool = False) -> None:
         value and abs(value.adjusted()) > DECIMAL_MAX_EXPONENT
     ):
         raise ValueError("financial input exceeds native supported range")
+
+
+def _gap_flag(value: object, book: RiskBook) -> None:
+    if type(value) is not bool or (value and book is not RiskBook.PAPER):
+        raise ValueError("native PAPER outage provenance required")
 
 
 def _time(value: int) -> None:
@@ -115,6 +121,7 @@ class CoreFill:
 
     liquidation_reason: LiquidationReason | None = None
     liquidation_price_source: LiquidationPriceSource | None = None
+    gap_replay: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -168,6 +175,288 @@ class CoreIncome:
     income_type: str
     model_version: Literal[1] = 1
     calibration: Literal["UNCALIBRATED"] = "UNCALIBRATED"
+
+
+@dataclass(frozen=True, slots=True)
+class CoreSnapshot:
+    """Complete native matching state; immutable, detached, no clock/authority."""
+
+    profile: VenueProfile
+    wallet: Decimal
+    collateral: Decimal
+    leverage: int
+    quantity: Decimal
+    entry_price: Decimal | None
+    frame: MarketFrame | None
+    orders: tuple[CoreOrder, ...]
+    algos: tuple[CoreAlgo, ...]
+    fills: tuple[CoreFill, ...]
+    income: tuple[CoreIncome, ...]
+    budget: tuple[tuple[Side, Decimal, Decimal], ...]
+    funding_ids: tuple[str, ...]
+    serial: int
+    last_time_ns: int
+
+    def __post_init__(self) -> None:
+        self._position()
+        self._orders()
+        self._fills()
+        self._income()
+        self._liquidity()
+
+    def _position(self) -> None:
+        if type(self.profile) is not VenueProfile or self.profile.capabilities.scope.book not in {
+            RiskBook.PAPER,
+            RiskBook.SIMULATION,
+            RiskBook.BACKTEST,
+        }:
+            raise ValueError("snapshot requires exact synthetic profile")
+        for value in (self.wallet, self.collateral, self.quantity):
+            if type(value) is not Decimal or not value.is_finite():
+                raise ValueError("snapshot financial state must retain finite native money")
+        if (self.quantity == 0) != (self.entry_price is None):
+            raise ValueError("flat/entry state linkage changed")
+        if self.entry_price is not None and (
+            type(self.entry_price) is not Decimal
+            or not self.entry_price.is_finite()
+            or self.entry_price <= 0
+        ):
+            raise ValueError("nonflat entry must be positive")
+        if (
+            type(self.leverage) is not int
+            or not 1 <= self.leverage <= self.profile.brackets.tiers[0].max_leverage
+        ):
+            raise ValueError("snapshot leverage outside explicit profile")
+        _time(self.serial)
+        _time(self.last_time_ns)
+        if self.frame is not None and (
+            type(self.frame) is not MarketFrame or self.frame.utc_ns > self.last_time_ns
+        ):
+            raise ValueError("snapshot frame chronology changed")
+
+    def _request(self, row: CoreOrder | CoreAlgo) -> None:
+        request = row.request
+        if (
+            request.scope != self.profile.capabilities.scope
+            or request.key != self.profile.key
+            or request.envelope is not None
+        ):
+            raise ValueError("snapshot request scope/key/authority changed")
+        _time(row.updated_ns)
+        self._record_tag(row.model_version, row.calibration)
+        if row.updated_ns > self.last_time_ns:
+            raise ValueError("snapshot order time changed")
+
+    @staticmethod
+    def _record_tag(version: object, calibration: object) -> None:
+        if type(version) is not int or version != 1 or calibration != "UNCALIBRATED":
+            raise ValueError("snapshot version/calibration changed")
+
+    @staticmethod
+    def _native_flags(*values: object) -> None:
+        if any(type(value) is not bool for value in values):
+            raise ValueError("snapshot native boolean fields changed")
+
+    def _identity_bounds(self) -> None:
+        numbers: set[int] = set()
+        order_prefixes = {
+            Ownership.OWN: ("SIM",),
+            Ownership.EXCHANGE_LIQUIDATION: (
+                "autoclose-PAPER",
+                "autoclose-PAPER-funding-bankruptcy-UNCALIBRATED",
+            ),
+            Ownership.EXCHANGE_ADL: ("adl-SIM",),
+        }
+        identities: list[tuple[str, tuple[str, ...]]] = [
+            (row.order_id, order_prefixes.get(row.ownership, ())) for row in self.orders
+        ]
+        identities.extend((row.algo_id, ("ALGO",)) for row in self.algos)
+        for identity, prefixes in identities:
+            if type(identity) is not str:
+                raise ValueError("snapshot identity must be native text")
+            stems = tuple(prefix + "-" + self.profile.key.text + "-" for prefix in prefixes)
+            stem = next((value for value in stems if identity.startswith(value)), None)
+            suffix = "" if stem is None else identity.removeprefix(stem)
+            if not suffix or not suffix.isascii() or not suffix.isdecimal():
+                raise ValueError("snapshot identity namespace changed")
+            number = int(suffix)
+            if str(number) != suffix or not 1 <= number <= self.serial or number in numbers:
+                raise ValueError("snapshot serial cannot precede or alias a recorded identity")
+            numbers.add(number)
+
+    def _orders(self) -> None:
+        if (
+            type(self.orders) is not tuple
+            or type(self.algos) is not tuple
+            or any(type(row) is not CoreOrder for row in self.orders)
+            or any(type(row) is not CoreAlgo for row in self.algos)
+        ):
+            raise TypeError("snapshot needs exact native order tuples")
+        if (
+            len({r.order_id for r in self.orders}) != len(self.orders)
+            or len({r.algo_id for r in self.algos}) != len(self.algos)
+            or self.serial < len(self.orders) + len(self.algos)
+        ):
+            raise ValueError("snapshot identities/serial changed")
+        for order in self.orders:
+            self._request(order)
+            if (
+                type(order.request) is not OrderRequest
+                or type(order.status) is not OrderStatus
+                or type(order.ownership) is not Ownership
+            ):
+                raise ValueError("snapshot native order fields changed")
+            self._native_flags(order.resting)
+            _time(order.ready_ns)
+            if order.executed_quantity > order.request.quantity or any(
+                f.order_id != order.order_id for f in order.fills
+            ):
+                raise ValueError("snapshot order fill linkage changed")
+        self._identity_bounds()
+        by_order = {r.order_id: r for r in self.orders}
+        for algo in self.algos:
+            self._request(algo)
+            if (
+                type(algo.request) is not AlgoRequest
+                or type(algo.status) is not AlgoStatus
+                or type(algo.activated) is not bool
+            ):
+                raise ValueError("snapshot native conditional fields changed")
+            if algo.child_order_id is not None and (
+                algo.child_order_id not in by_order
+                or by_order[algo.child_order_id].request.client_id != algo.request.client_id
+            ):
+                raise ValueError("snapshot conditional child linkage changed")
+
+    def _fills(self) -> None:
+        if type(self.fills) is not tuple or any(type(row) is not CoreFill for row in self.fills):
+            raise TypeError("snapshot needs exact native fill tuple")
+        if Counter(f for row in self.orders for f in row.fills) != Counter(self.fills):
+            raise ValueError("snapshot order/global fill history differs")
+        for fill in self.fills:
+            _time(fill.utc_ns)
+            self._fill_provenance(fill)
+            self._native_flags(fill.maker, fill.liquidation, fill.adl, fill.gap_replay)
+            if fill.gap_replay and self.profile.capabilities.scope.book is not RiskBook.PAPER:
+                raise ValueError("outage replay provenance is PAPER only")
+            self._record_tag(fill.model_version, fill.calibration)
+            for value in (fill.quantity, fill.price, fill.commission, fill.realized_pnl):
+                if type(value) is not Decimal or not value.is_finite():
+                    raise ValueError("snapshot fill financial value changed")
+            if fill.quantity <= 0 or fill.price <= 0 or fill.utc_ns > self.last_time_ns:
+                raise ValueError("snapshot fill native facts changed")
+            if self.profile.capabilities.scope.book is RiskBook.PAPER and fill.adl:
+                raise ValueError("Paper does not model ADL")
+
+    @staticmethod
+    def _fill_provenance(fill: CoreFill) -> None:
+        if fill.liquidation:
+            allowed = {
+                ("SYNTHETIC_COMPUTED_BOUNDARY", "COMPUTED_BOUNDARY"),
+                ("SYNTHETIC_FUNDING_BANKRUPTCY", "INJECTED_OBSERVED_MARK"),
+            }
+            if fill.adl or (fill.liquidation_reason, fill.liquidation_price_source) not in allowed:
+                raise ValueError("snapshot liquidation provenance changed")
+        elif fill.liquidation_reason is not None or fill.liquidation_price_source is not None:
+            raise ValueError("snapshot non-liquidation carries liquidation metadata")
+
+    def _income(self) -> None:
+        if (
+            type(self.income) is not tuple
+            or any(type(row) is not CoreIncome for row in self.income)
+            or type(self.funding_ids) is not tuple
+        ):
+            raise TypeError("snapshot needs exact native funding tuples")
+        if (
+            len(set(self.funding_ids)) != len(self.funding_ids)
+            or len(self.income) != len(self.funding_ids)
+            or set(self.funding_ids) != {row.transaction_id for row in self.income}
+        ):
+            raise ValueError("snapshot funding dedupe/history differs")
+        for row in self.income:
+            _time(row.utc_ns)
+            self._record_tag(row.model_version, row.calibration)
+            if (
+                type(row.transaction_id) is not str
+                or not row.transaction_id
+                or row.income_type != "FUNDING_FEE"
+            ):
+                raise ValueError("snapshot funding native identity/type changed")
+        if any(
+            type(row.amount) is not Decimal
+            or not row.amount.is_finite()
+            or row.utc_ns > self.last_time_ns
+            for row in self.income
+        ):
+            raise ValueError("snapshot funding money/time changed")
+
+    def _liquidity(self) -> None:
+        if type(self.budget) is not tuple:
+            raise TypeError("snapshot immutable liquidity required")
+        if self.frame is None:
+            if self.budget:
+                raise ValueError("snapshot budget without observed book")
+            return
+        maximum = {
+            (side, level.price): level.quantity
+            for side, levels in ((Side.BUY, self.frame.asks), (Side.SELL, self.frame.bids))
+            for level in levels
+        }
+        if len({(side, price) for side, price, _ in self.budget}) != len(self.budget) or {
+            (side, price) for side, price, _ in self.budget
+        } != set(maximum):
+            raise ValueError("snapshot budget book identity changed")
+        for side, price, quantity in self.budget:
+            if (
+                type(side) is not Side
+                or type(price) is not Decimal
+                or type(quantity) is not Decimal
+                or not quantity.is_finite()
+                or not 0 <= quantity <= maximum[(side, price)]
+            ):
+                raise ValueError("snapshot liquidity outside observed book")
+
+    def detached(self) -> Self:
+        profile = VenueProfile.model_validate_json(
+            self.profile.model_dump_json(warnings="error"), strict=True
+        )
+        orders = tuple(
+            replace(
+                row,
+                request=OrderRequest.model_validate_json(
+                    row.request.model_dump_json(warnings="error"), strict=True
+                ),
+                fills=tuple(replace(fill) for fill in row.fills),
+            )
+            for row in self.orders
+        )
+        algos = tuple(
+            replace(
+                row,
+                request=AlgoRequest.model_validate_json(
+                    row.request.model_dump_json(warnings="error"), strict=True
+                ),
+            )
+            for row in self.algos
+        )
+        frame = (
+            None
+            if self.frame is None
+            else replace(
+                self.frame,
+                bids=tuple(replace(r) for r in self.frame.bids),
+                asks=tuple(replace(r) for r in self.frame.asks),
+            )
+        )
+        return replace(
+            self,
+            profile=profile,
+            orders=orders,
+            algos=algos,
+            frame=frame,
+            fills=tuple(replace(row) for row in self.fills),
+            income=tuple(replace(row) for row in self.income),
+        )
 
 
 class VenueCore:
@@ -495,9 +784,10 @@ class VenueCore:
         *,
         maker: bool,
         liquidation: bool = False,
-        liquidation_reason: LiquidationReason | None = None,
-        liquidation_price_source: LiquidationPriceSource | None = None,
+        liquidation_provenance: tuple[LiquidationReason, LiquidationPriceSource] | None = None,
+        gap_replay: bool = False,
     ) -> CoreOrder:
+        _gap_flag(gap_replay, self.profile.capabilities.scope.book)
         with localcontext(_MATH):
             fee = self.margin_value(quantity, price) * (
                 self.profile.liquidation_fee
@@ -519,8 +809,13 @@ class VenueCore:
                 realized,
                 self._now(),
                 liquidation,
-                liquidation_reason=liquidation_reason,
-                liquidation_price_source=liquidation_price_source,
+                liquidation_reason=(
+                    None if liquidation_provenance is None else liquidation_provenance[0]
+                ),
+                liquidation_price_source=(
+                    None if liquidation_provenance is None else liquidation_provenance[1]
+                ),
+                gap_replay=gap_replay,
             )
             self.fills.append(fill)
             row = replace(
@@ -894,7 +1189,7 @@ class VenueCore:
                 self._trigger_refusals.clear()
                 self._trigger_refusals.update(refusals)
 
-    def _check_liquidation(self, *, funding: bool = False) -> None:
+    def _check_liquidation(self, *, funding: bool = False, gap_replay: bool = False) -> None:
         if self.frame is None:
             return
         frame = self.frame
@@ -909,6 +1204,7 @@ class VenueCore:
                         boundary,
                         reason="SYNTHETIC_COMPUTED_BOUNDARY",
                         price_source="COMPUTED_BOUNDARY",
+                        gap_replay=gap_replay,
                     )
                 elif funding:
                     # Explicit user expansion: funding insolvency with no positive
@@ -918,6 +1214,7 @@ class VenueCore:
                         frame.mark_price,
                         reason="SYNTHETIC_FUNDING_BANKRUPTCY",
                         price_source="INJECTED_OBSERVED_MARK",
+                        gap_replay=gap_replay,
                     )
                 else:
                     raise ValueError(
@@ -925,7 +1222,12 @@ class VenueCore:
                     )
 
     def _liquidate(
-        self, price: Decimal, *, reason: LiquidationReason, price_source: LiquidationPriceSource
+        self,
+        price: Decimal,
+        *,
+        reason: LiquidationReason,
+        price_source: LiquidationPriceSource,
+        gap_replay: bool = False,
     ) -> None:
         for identity in tuple(self.orders):
             self.cancel(identity)
@@ -943,8 +1245,8 @@ class VenueCore:
             self.quantity.copy_abs(),
             maker=False,
             liquidation=True,
-            liquidation_reason=reason,
-            liquidation_price_source=price_source,
+            liquidation_provenance=(reason, price_source),
+            gap_replay=gap_replay,
         )
 
     def _close_row(self, quantity: Decimal, prefix: str, ownership: Ownership) -> CoreOrder:
@@ -1022,52 +1324,25 @@ class VenueCore:
     @contextmanager
     def funding_transaction(self) -> Iterator[None]:
         """Atomic funding and its synthetic close, including caller native recording."""
-        scalars = (
-            self.quantity,
-            self.entry_price,
-            self.wallet,
-            self.collateral,
-            self._serial,
-            self._last_time,
-        )
-        orders, algos = (self.orders.copy(), self.algos.copy())
-        fills, income = (self.fills[:], self.income[:])
-        funding_ids, budget = (self._funding_ids.copy(), self._budget.copy())
-        committed = False
-        try:
+        with self._atomic():
             yield
-            committed = True
-        finally:
-            if not committed:
-                (
-                    self.quantity,
-                    self.entry_price,
-                    self.wallet,
-                    self.collateral,
-                    self._serial,
-                    self._last_time,
-                ) = scalars
-                self.orders.clear()
-                self.orders.update(orders)
-                self.algos.clear()
-                self.algos.update(algos)
-                self.fills[:] = fills
-                self.income[:] = income
-                self._funding_ids.clear()
-                self._funding_ids.update(funding_ids)
-                self._budget.clear()
-                self._budget.update(budget)
 
-    def funding(self, transaction_id: str, rate: Decimal, *, utc_ns: int) -> CoreIncome:
+    def funding(
+        self, transaction_id: str, rate: Decimal, *, utc_ns: int, gap_replay: bool = False
+    ) -> CoreIncome:
+        _gap_flag(gap_replay, self.profile.capabilities.scope.book)
         _money(rate)
         _time(utc_ns)
         if type(transaction_id) is not str or not transaction_id or utc_ns != self._now():
             raise ValueError("funding needs an explicit id at the injected current instant")
+        if utc_ns < self._last_time:
+            raise ValueError("synthetic exchange time cannot move backwards")
         if transaction_id in self._funding_ids:
             raise ValueError("a funding transaction cannot be booked twice")
         if self.frame is None:
             raise ValueError("funding needs an explicit mark observation")
         with self.funding_transaction():
+            self._last_time = utc_ns
             with localcontext(_MATH):
                 signed_value = self.margin_value(self.quantity, self.frame.mark_price) * (
                     _ONE if self.quantity >= 0 else -_ONE
@@ -1078,5 +1353,82 @@ class VenueCore:
             row = CoreIncome(transaction_id, amount, utc_ns, "FUNDING_FEE")
             self._funding_ids.add(transaction_id)
             self.income.append(row)
-            self._check_liquidation(funding=True)
+            self._check_liquidation(funding=True, gap_replay=gap_replay)
             return row
+
+    def export_state(self) -> CoreSnapshot:
+        """Own every mutable container/model before returning a native immutable state."""
+        return CoreSnapshot(
+            self.profile,
+            self.wallet,
+            self.collateral,
+            self.leverage,
+            self.quantity,
+            self.entry_price,
+            self.frame,
+            tuple(self.orders.values()),
+            tuple(self.algos.values()),
+            tuple(self.fills),
+            tuple(self.income),
+            tuple(
+                (side, price, quantity)
+                for (side, price), quantity in sorted(
+                    self._budget.items(), key=lambda item: (item[0][0].value, item[0][1])
+                )
+            ),
+            tuple(sorted(self._funding_ids)),
+            self._serial,
+            self._last_time,
+        ).detached()
+
+    @classmethod
+    def restore_snapshot(
+        cls,
+        snapshot: CoreSnapshot,
+        clock: Clock,
+        *,
+        initial_wallet: Decimal,
+        initial_collateral: Decimal,
+        initial_leverage: int,
+    ) -> Self:
+        """Restore validated complete state using explicit original genesis allocation."""
+        if type(snapshot) is not CoreSnapshot:
+            raise TypeError("exact complete CoreSnapshot required")
+        owned = snapshot.detached()
+        if clock.now_utc_ns() < owned.last_time_ns:
+            raise ValueError("restoration cannot move the engine chronology backwards")
+        core = cls(
+            owned.profile,
+            clock,
+            wallet=initial_wallet,
+            isolated_collateral=initial_collateral,
+            leverage=initial_leverage,
+        )
+        core.wallet, core.collateral, core.leverage = owned.wallet, owned.collateral, owned.leverage
+        core.quantity, core.entry_price, core.frame = owned.quantity, owned.entry_price, owned.frame
+        core.orders = {row.order_id: row for row in owned.orders}
+        core.algos = {row.algo_id: row for row in owned.algos}
+        core.fills, core.income = list(owned.fills), list(owned.income)
+        core._budget = {(side, price): quantity for side, price, quantity in owned.budget}
+        core._funding_ids = set(owned.funding_ids)
+        core._serial, core._last_time = owned.serial, owned.last_time_ns
+        return core
+
+    def observe_mark(self, frame: MarketFrame) -> None:
+        """Advance actual mark/contract observations without renewing the same book."""
+        previous = self.frame
+        if (
+            type(frame) is not MarketFrame
+            or previous is None
+            or frame.bids != previous.bids
+            or frame.asks != previous.asks
+            or frame.sequence <= previous.sequence
+            or frame.utc_ns != self._now()
+        ):
+            raise ValueError("mark-only update must preserve book and advance current chronology")
+        # As observe: a mark-only update applies whole or not at all.
+        with self._atomic():
+            self.frame = frame
+            self._check_liquidation()
+            self._triggers()
+            self.advance()

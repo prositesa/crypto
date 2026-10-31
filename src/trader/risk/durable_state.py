@@ -38,7 +38,7 @@ from trader_domain.risk_records import (
     canonical_json,
     verify_chain,
 )
-from trader_domain.risk_replay import DecisionContextV2
+from trader_domain.risk_replay import decode_decision_context
 from trader_domain.risk_reservations import ReservationLedger
 from trader_domain.risk_state import RiskState
 
@@ -106,7 +106,7 @@ def _receipt_anchor(receipt: DecisionReceipt) -> AnchoredDecision | None:
             raise InvalidCommit("financial executable context missing")
         return None
     final = receipt.records[-1]
-    context = DecisionContextV2.from_bytes(
+    context = decode_decision_context(
         binding.context_bytes, expected_context_hash=binding.context_hash
     )
     replayed = context.replay(

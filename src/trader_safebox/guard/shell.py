@@ -109,7 +109,9 @@ BACKSTOP_BOOK: Final = "L"
 
 @dataclass(frozen=True, slots=True)
 class ReadRow:
-    """One of the guard's own signed GETs: its allow-list segment, path and query."""
+    """One of the guard's own signed GETs: its allow-list segment, path and query. ``path`` may
+    instead name an exact READ row of the allow-list by its id (``venues.build_read`` takes both).
+    """
 
     segment: str
     path: str
@@ -187,7 +189,9 @@ GUARD_READS: Final[Mapping[Venue, Mapping[ReadKind, ReadRow]]] = MappingProxyTyp
 PERMISSION_READS: Final[Mapping[Venue, ReadRow | None]] = MappingProxyType(
     {
         Venue.BINANCE: None,  # apiRestrictions lives on api.binance.com: not admitted yet
-        Venue.BYBIT: _row("BYBIT_LINEAR", "/v5/user/query-api"),
+        # The one /v5/user read (4.6 G2), named by its exact READ row: AMD5 refuses every other
+        # /v5/user path, so the path itself is never written in code (EXC-7).
+        Venue.BYBIT: _row("BYBIT_LINEAR", "BY-R-QUERY-API"),
         Venue.OKX: _row("OKX_SWAP", "/api/v5/account/config"),
         Venue.KRAKEN: _row("KRAKEN_PF", "/api/auth/v1/api-keys/v3/check"),
     }

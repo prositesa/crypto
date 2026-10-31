@@ -537,7 +537,7 @@ def test_no_class_that_does_io_has_a_write_name() -> None:
 
 def test_the_gate_writer_the_face_calls_has_exactly_the_one_write_rpc() -> None:
     """The Binance face's GateWriter is the shared face-records class, whose surface is exact."""
-    assert trade_face.GateWriter is face_context.GateWriter
+    assert vars(trade_face)["GateWriter"] is face_context.GateWriter
     assert face_context.GateWriter.__module__ == "trader.adapters.base.face_context"
     assert set(public_surface(face_context.GateWriter)) == GATE_WRITER_SURFACE
     assert inspect.iscoroutinefunction(face_context.GateWriter.write)

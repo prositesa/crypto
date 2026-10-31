@@ -14,16 +14,21 @@ import select
 import selectors
 import signal
 import sys
-from contextlib import suppress
+from contextlib import contextmanager, suppress
 from pathlib import Path
 from types import SimpleNamespace
+from typing import TYPE_CHECKING
 
 import pytest
 from deploy.router import supervisor as kernel
+from tests.unit.deploy.test_brain_child_census import _child
 from tests.unit.deploy.test_brain_helper_barrier import _armed, _ready_descriptor
 from tests.unit.deploy.test_brain_helper_barrier import barrier_owner as barrier_owner  # noqa: PLC0414 -- Fixture reexport.
 
 from trader_domain.clock import SystemClock
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator
 
 
 def test_group_unbound_rollback_never_signals_inherited_parent_group(
@@ -75,15 +80,57 @@ def test_group_binds_only_actual_native_own_session(monkeypatch: pytest.MonkeyPa
 def test_incomplete_native_census_is_never_an_empty_cleanup_proof(
     monkeypatch: pytest.MonkeyPatch, defect: str
 ) -> None:
-    monkeypatch.setattr(os, "getpid", lambda: 100)
-    raw = {"wrong-parent": b"234 ", "duplicate": b"234 234 ", "malformed": b"234 unknown "}[defect]
-    monkeypatch.setattr(kernel, "_proc_group_read", lambda _pid, _name: raw)
-    own = (os.getppid(), os.getpgrp(), os.getsid(0), 10)
-    monkeypatch.setattr(
-        kernel, "_proc_group_record", lambda pid: own if pid == 100 else (99, 234, 234, 11)
-    )
-    with pytest.raises(kernel.SupervisorError):
-        kernel._native_children()
+    """Corrupt only the named negative evidence of an actual owned live child."""
+    hits: list[str] = []
+    with _child() as (pid, descriptor):
+        native_read = kernel._ProcCensus._read
+        native_scandir = os.scandir
+        selected_reads = 0
+
+        def corrupt_selected_read(
+            view: kernel._ProcCensus, relative: str, limit: int
+        ) -> tuple[bytes, kernel._ProcIdentity]:
+            nonlocal selected_reads
+            data, identity = native_read(view, relative, limit)
+            if relative != f"{pid}/stat":
+                return data, identity
+            selected_reads += 1
+            if defect == "malformed":
+                hits.append(defect)
+                return data[:-1], identity
+            if defect == "wrong-parent" and selected_reads == 2:
+                # The first full native record already classified this actual
+                # child as ours; only the confirming record's PPID is corrupted.
+                head, tail = data.rsplit(b") ", 1)
+                fields = tail.split()
+                assert fields[1] == str(os.getpid()).encode("ascii")
+                fields[1] = b"0"
+                hits.append(defect)
+                return head + b") " + b" ".join(fields) + b"\n", identity
+            return data, identity
+
+        @contextmanager
+        def duplicate_selected_entry(root_fd: int) -> Iterator[Iterator[os.DirEntry[str]]]:
+            with native_scandir(root_fd) as entries:
+
+                def duplicated() -> Iterator[os.DirEntry[str]]:
+                    for entry in entries:
+                        yield entry
+                        if entry.name == str(pid):
+                            hits.append(defect)
+                            yield entry
+
+                yield duplicated()
+
+        if defect == "duplicate":
+            monkeypatch.setattr(os, "scandir", duplicate_selected_entry)
+        else:
+            monkeypatch.setattr(kernel._ProcCensus, "_read", corrupt_selected_read)
+        with pytest.raises(kernel.SupervisorError):
+            kernel._native_children()
+        assert hits == [defect]
+        assert kernel._proc_not_owned(pid) is False
+        assert not select.select([descriptor], [], [], 0)[0]
 
 
 def _synthetic_reaper(

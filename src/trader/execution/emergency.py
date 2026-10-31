@@ -33,6 +33,7 @@ from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass
 from decimal import Decimal
 from enum import StrEnum
+from itertools import chain
 from typing import Final, Literal, Protocol
 
 from trader_domain.canonical_json import canonical_sha256
@@ -61,7 +62,7 @@ from trader_domain.venue_models import (
     VenueScope,
     WorkingType,
 )
-from trader_domain.venues import InstrumentKey, VenueId, venue_of
+from trader_domain.venues import SEGMENTS_OF, InstrumentKey, VenueId, venue_of
 
 ENTRY_ROLES: Final = frozenset(
     {ClientIdRole.ENT, ClientIdRole.ADD, ClientIdRole.RPL, ClientIdRole.MAN}
@@ -70,7 +71,9 @@ PROTECTIVE_ROLES: Final = frozenset({ClientIdRole.STP, ClientIdRole.TKP, ClientI
 CLOSE_ROLES: Final = frozenset({ClientIdRole.EMG, ClientIdRole.KFL})
 _ROLE_CHARS: Final = 3
 BEGUN: Final = "BEGUN"
-_SEGMENT_ORDER: Final = tuple(ContractVenue)
+# The largest-first tie-break order: every listing segment, venue by venue in member order (the
+# total SEGMENTS_OF table; only the vocabulary iterates ContractVenue itself, VEN-2).
+_SEGMENT_ORDER: Final = tuple(chain.from_iterable(SEGMENTS_OF.values()))
 # The strategy version of every emergency SYSTEM intent (an identity input only).
 EMERGENCY_STRATEGY: Final = "sys_emergency@v1.0#00000e16"
 _BOOKS: Final = {

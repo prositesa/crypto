@@ -501,7 +501,7 @@ def test_the_binance_user_stream_uses_sbox_own_listen_key_and_sends_no_frame(
     try:
         assert binance.ws.subscribed.wait(10)
         (value,) = binance.venue.listenkeys
-        assert binance.ws.paths == ["/ws/" + value]
+        assert binance.ws.paths == ["/private/ws/" + value]  # USD-M (p5 PLAN E9, DOC)
         event = '{"e":"ORDER_TRADE_UPDATE","o":{"c":"x"}}'
         binance.ws.push(event)
         assert wait_until(lambda: collected.has(event))

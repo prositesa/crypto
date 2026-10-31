@@ -2673,6 +2673,23 @@ PHASE_5_TOOL_KEYS: Final[tuple[AnyKey, ...]] = (
 )
 """The execution tool keys registered by E14, in the order of the plan."""
 
+# E9: the private user-data stream (class H, AI reach NEVER). sbox owns the session and the key
+# (AMENDMENT 5); core judges silence on every relayed message, keepalive bounds sbox's renewal.
+PHASE_5_STREAM_KEYS: Final[tuple[AnyKey, ...]] = (
+    int_key(
+        "stream.user.keepalive_s",
+        default=1500,
+        le=3599,
+        source="P5 E9, L-G: listenKey keepalive PUT period; the key lapses after 60 minutes",
+    ),
+    int_key(
+        "stream.user.silence_s",
+        default=200,
+        le=3599,
+        source="P5 E9, L-F: no relayed message at all for this long is a stream gap",
+    ),
+)
+
 REGISTERED_KEYS: Final[tuple[AnyKey, ...]] = (
     *STEP_1B_KEYS,
     *PHASE_2_KEYS,
@@ -2684,6 +2701,7 @@ REGISTERED_KEYS: Final[tuple[AnyKey, ...]] = (
     *PHASE_5_JOURNAL_KEYS,
     *PHASE_5_PROTECTION_KEYS,
     *PHASE_5_TOOL_KEYS,
+    *PHASE_5_STREAM_KEYS,
     *MV_KEYS,
     *AGGREGATE_LAYER_KEYS,
     VENUE_KRAKEN_WS_PING_S,

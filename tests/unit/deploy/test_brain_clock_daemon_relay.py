@@ -203,7 +203,10 @@ class _AuditedOperation:
         # A zero-length queued record still carries SCM_CREDENTIALS. Native EOF
         # has neither bytes nor ancillary data; unknown rights cannot leak FDs.
         _dispose_rights(ancillary)
-        _require(raw == b"" and not ancillary and not flags, "AUDIT_EXTRA_RECORD_NOT_EOF")
+        _require(
+            raw == b"" and not ancillary and not flags & ~int(socket.MSG_CMSG_CLOEXEC),
+            "AUDIT_EXTRA_RECORD_NOT_EOF",
+        )
 
     def poll(self) -> object:
         try:
@@ -359,7 +362,10 @@ def _receive(channel: socket.socket, deadline: float) -> dict[str, object]:
         _CAP + 1, socket.CMSG_SPACE(16), socket.MSG_CMSG_CLOEXEC
     )
     _dispose_rights(rights)
-    _require(not rights and not flags and 0 < len(raw) <= _CAP, "PRIVATE_FIXTURE_PACKET_REFUSED")
+    _require(
+        not rights and not flags & ~int(socket.MSG_CMSG_CLOEXEC) and 0 < len(raw) <= _CAP,
+        "PRIVATE_FIXTURE_PACKET_REFUSED",
+    )
     value = json.loads(raw.decode("ascii"))
     _require(type(value) is dict, "PRIVATE_FIXTURE_PACKET_SCHEMA")
     return cast("dict[str, object]", value)

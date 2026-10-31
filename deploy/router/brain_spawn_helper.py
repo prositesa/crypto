@@ -2681,6 +2681,43 @@ def serve_forever(
     runs = root / "calls"
     if not runs.exists():
         runs.mkdir(mode=_RUN_MODE)
+        created = runs.lstat()
+        directory = os.open(runs, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+        try:
+            held, named = os.fstat(directory), runs.lstat()
+            before = (
+                created.st_dev,
+                created.st_ino,
+                created.st_mode,
+                created.st_uid,
+                created.st_gid,
+            )
+            if (
+                not stat.S_ISDIR(created.st_mode)
+                or (created.st_uid, created.st_gid) != (0, 0)
+                or before != (held.st_dev, held.st_ino, held.st_mode, held.st_uid, held.st_gid)
+                or before != (named.st_dev, named.st_ino, named.st_mode, named.st_uid, named.st_gid)
+            ):
+                raise HelperError("unprotected IMAGE directory")
+            os.fchmod(directory, _RUN_MODE)
+            expected = (created.st_dev, created.st_ino, stat.S_IFDIR | _RUN_MODE, 0, 0)
+            after, named = os.fstat(directory), runs.lstat()
+            if expected != (
+                after.st_dev,
+                after.st_ino,
+                after.st_mode,
+                after.st_uid,
+                after.st_gid,
+            ) or expected != (
+                named.st_dev,
+                named.st_ino,
+                named.st_mode,
+                named.st_uid,
+                named.st_gid,
+            ):
+                raise HelperError("unprotected IMAGE directory")
+        finally:
+            os.close(directory)
     _directory(runs, 0, _RUN_MODE)
     endpoint = root / "helper.sock"
     lock = _daemon_lock(root)

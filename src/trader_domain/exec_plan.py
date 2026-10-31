@@ -800,3 +800,43 @@ def twap_schedule(
         )
     except (ValueError, TypeError, AttributeError, ArithmeticError):
         return Refusal(RiskCode.CALC_FAILURE)
+
+
+def _build_slice(
+    request: OrderRequest, quantity: Decimal, spec: InstrumentRiskSpec, *, market: bool
+) -> OrderRequest | Refusal:
+    request = OrderRequest.model_validate(request, strict=True)
+    spec = InstrumentRiskSpec.model_validate(spec, strict=True)
+    if (
+        request.reduce_only
+        or request.dispatch_key.purpose is not DispatchPurpose.PRIMARY
+        or request.order_type is not OrderKind.LIMIT
+        or request.price is None
+        or request.tif not in {Tif.IOC, Tif.FOK}
+        or not _native_bool(market)
+        or (request.key, request.scope.segment) != (spec.key, spec.venue)
+    ):
+        raise ValueError("E14_INVALID_SLICE_REQUEST")
+    if not _money(quantity) or quantity > request.quantity:
+        # A slice only ever shrinks the planned quantity (P5 E14 "Must not").
+        raise ValueError("E14_SLICE_RAISES_QUANTITY")
+    if not _quantity(quantity, request.price, spec, market=market):
+        return Refusal(RiskCode.SIZE_BELOW_MINIMUM)
+    return OrderRequest.model_validate(
+        request.model_copy(update={"quantity": quantity}), strict=True
+    )
+
+
+def slice_request(
+    request: OrderRequest, quantity: Decimal, spec: InstrumentRiskSpec, *, market: bool
+) -> OrderRequest | Refusal:
+    """P5 E14: one TWAP slice of a planned capped-IOC entry.
+
+    The planned request already carries the slice's own dispatch key and client id (the slice
+    index is in the cid hash) and the capped price of a fresh reference; only the quantity
+    changes, and only downward. ``market`` selects the filters the entry was planned with.
+    """
+    try:
+        return _build_slice(request, quantity, spec, market=market)
+    except (ValueError, TypeError, AttributeError, ArithmeticError):
+        return Refusal(RiskCode.CALC_FAILURE)

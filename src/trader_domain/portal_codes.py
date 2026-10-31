@@ -1,16 +1,51 @@
-"""Fixed portal text for the native reason-code emitters, with no runtime I/O.
+"""Fixed portal text for native and documented reason codes, with no runtime I/O.
 
-The current emitters are ``RiskCode`` and ``MissReason``. No LEARN enum or LEARN code
-vocabulary exists in the current source or effective plans; that part of FN0 remains an
-explicit upstream dependency rather than an invented catalogue.
+``RiskCode`` and ``MissReason`` are native emitters. ``ReasonCode`` is the closed LE0
+vocabulary documented in .cache/learning-design/PLAN.md:856-861, represented here only
+for the FN0 display contract; this is not an implementation of learn_vocab or LE0 itself.
 """
 
 from dataclasses import dataclass
+from enum import StrEnum
 from types import MappingProxyType
 from typing import Final
 
 from trader_domain.risk_codes import RiskCode
 from trader_domain.scan_vocab import MissReason
+
+
+class ReasonCode(StrEnum):
+    DECAY_THROTTLE = "DECAY_THROTTLE"
+    DECAY_OFF = "DECAY_OFF"
+    FAST_BREAK_OFF = "FAST_BREAK_OFF"
+    RECOVERY_PROBATION = "RECOVERY_PROBATION"
+    PROBATION_PASSED = "PROBATION_PASSED"
+    PARAM_STEP_PROMOTED = "PARAM_STEP_PROMOTED"
+    ROLLBACK_PAIRED = "ROLLBACK_PAIRED"
+    ROLLBACK_CUSUM = "ROLLBACK_CUSUM"
+    ROLLBACK_INCIDENT = "ROLLBACK_INCIDENT"
+    ROLLBACK_TRIP = "ROLLBACK_TRIP"
+    ROLLBACK_RUNAWAY = "ROLLBACK_RUNAWAY"
+    REGIME_DOWN = "REGIME_DOWN"
+    REGIME_UP = "REGIME_UP"
+    EXEC_THROTTLE = "EXEC_THROTTLE"
+    SYMBOL_THROTTLE = "SYMBOL_THROTTLE"
+    COST_MODEL_RAISE = "COST_MODEL_RAISE"
+    COST_MODEL_LOWER = "COST_MODEL_LOWER"
+    WEIGHT_SNAPSHOT = "WEIGHT_SNAPSHOT"
+    WEIGHT_SKILL_ALARM = "WEIGHT_SKILL_ALARM"
+    CALIBRATION_MAP = "CALIBRATION_MAP"
+    ROUTING_REORDER = "ROUTING_REORDER"
+    DEBATE_LOWERED = "DEBATE_LOWERED"
+    STRATEGY_PROMOTED = "STRATEGY_PROMOTED"
+    STRATEGY_DEMOTED = "STRATEGY_DEMOTED"
+    STRATEGY_RETIRED = "STRATEGY_RETIRED"
+    USER_FREEZE = "USER_FREEZE"
+    USER_UNFREEZE = "USER_UNFREEZE"
+    USER_UNDO = "USER_UNDO"
+    USER_RESTORE = "USER_RESTORE"
+    USER_PIN = "USER_PIN"
+    SAFE_HOLD = "SAFE_HOLD"
 
 
 def _text(value: object, language: str) -> str:
@@ -255,14 +290,120 @@ _MISS_TEXT: Final = MappingProxyType(
 )
 
 
+_LEARN_TEXT: Final = MappingProxyType(
+    {
+        ReasonCode.DECAY_THROTTLE: CodeText(
+            "خُفّض التعلّم بعد تدهور الأداء.",
+            "Learning is throttled after performance decay.",
+        ),
+        ReasonCode.DECAY_OFF: CodeText(
+            "توقّف التعلّم بعد استمرار تدهور الأداء.",
+            "Learning is disabled after sustained performance decay.",
+        ),
+        ReasonCode.FAST_BREAK_OFF: CodeText(
+            "أوقف كاشف الكسر السريع التعلّم.",
+            "Learning is disabled by the fast-break detector.",
+        ),
+        ReasonCode.RECOVERY_PROBATION: CodeText(
+            "استرداد التعلّم تحت المراقبة الاختبارية.",
+            "Learning recovery is on probation.",
+        ),
+        ReasonCode.PROBATION_PASSED: CodeText(
+            "اجتاز التعلّم فترة المراقبة الاختبارية.",
+            "The learning probation has passed.",
+        ),
+        ReasonCode.PARAM_STEP_PROMOTED: CodeText(
+            "رُقّيت خطوة محدودة من المعاملات.",
+            "A bounded parameter step was promoted.",
+        ),
+        ReasonCode.ROLLBACK_PAIRED: CodeText(
+            "طُبّق تراجع مزدوج موثّق.", "A paired rollback was applied."
+        ),
+        ReasonCode.ROLLBACK_CUSUM: CodeText(
+            "أدى إنذار انحراف CUSUM إلى التراجع.",
+            "A CUSUM drift alarm triggered a rollback.",
+        ),
+        ReasonCode.ROLLBACK_INCIDENT: CodeText(
+            "أدت حادثة إلى التراجع.", "An incident triggered a rollback."
+        ),
+        ReasonCode.ROLLBACK_TRIP: CodeText(
+            "أدى شرط أمان إلى التراجع.", "A safety trip triggered a rollback."
+        ),
+        ReasonCode.ROLLBACK_RUNAWAY: CodeText(
+            "أدى سلوك خارج السيطرة إلى التراجع.",
+            "Runaway behavior triggered a rollback.",
+        ),
+        ReasonCode.REGIME_DOWN: CodeText(
+            "خُفّضت الاستراتيجية بسبب تغيّر نظام السوق سلبًا.",
+            "The strategy was demoted because the regime changed adversely.",
+        ),
+        ReasonCode.REGIME_UP: CodeText(
+            "رُقّيت الاستراتيجية بعد تحسّن نظام السوق.",
+            "The strategy was promoted after a favorable regime change.",
+        ),
+        ReasonCode.EXEC_THROTTLE: CodeText(
+            "أدت جودة التنفيذ إلى خفض النشاط.",
+            "Execution quality caused a throttle.",
+        ),
+        ReasonCode.SYMBOL_THROTTLE: CodeText("خُفّض نشاط الرمز.", "The symbol was throttled."),
+        ReasonCode.COST_MODEL_RAISE: CodeText("رُفع نموذج التكلفة.", "The cost model was raised."),
+        ReasonCode.COST_MODEL_LOWER: CodeText("خُفّض نموذج التكلفة.", "The cost model was lowered."),
+        ReasonCode.WEIGHT_SNAPSHOT: CodeText(
+            "سُجّلت لقطة للأوزان.", "A weight snapshot was recorded."
+        ),
+        ReasonCode.WEIGHT_SKILL_ALARM: CodeText(
+            "غيّر إنذار مهارة العقل وزنه.",
+            "A brain-skill alarm changed the weight.",
+        ),
+        ReasonCode.CALIBRATION_MAP: CodeText(
+            "سُجّلت خريطة المعايرة.", "A calibration map was recorded."
+        ),
+        ReasonCode.ROUTING_REORDER: CodeText(
+            "أُعيد ترتيب توجيه المزوّدين.", "Provider routing was reordered."
+        ),
+        ReasonCode.DEBATE_LOWERED: CodeText("خُفّض تأثير النقاش.", "Debate influence was lowered."),
+        ReasonCode.STRATEGY_PROMOTED: CodeText("رُقّيت الاستراتيجية.", "The strategy was promoted."),
+        ReasonCode.STRATEGY_DEMOTED: CodeText("خُفّضت الاستراتيجية.", "The strategy was demoted."),
+        ReasonCode.STRATEGY_RETIRED: CodeText(
+            "أُخرجت الاستراتيجية من الخدمة.", "The strategy was retired."
+        ),
+        ReasonCode.USER_FREEZE: CodeText("جمّد المستخدم التعلّم.", "The user froze learning."),
+        ReasonCode.USER_UNFREEZE: CodeText(
+            "ألغى المستخدم تجميد التعلّم.", "The user unfroze learning."
+        ),
+        ReasonCode.USER_UNDO: CodeText(
+            "تراجع المستخدم عن تغيير تعلّمي.", "The user undid a learning change."
+        ),
+        ReasonCode.USER_RESTORE: CodeText(
+            "استعاد المستخدم حالة تعلّمية.", "The user restored a learning state."
+        ),
+        ReasonCode.USER_PIN: CodeText(
+            "ثبّت المستخدم حالة تعلّمية.", "The user pinned a learning state."
+        ),
+        ReasonCode.SAFE_HOLD: CodeText(
+            "دخل التعلّم حالة الاحتجاز الآمن.", "Learning entered a safe hold."
+        ),
+    }
+)
+
+
 def _catalogue(
-    risk_arabic: dict[RiskCode, str], miss_text: dict[MissReason, CodeText]
+    risk_arabic: dict[RiskCode, str],
+    miss_text: dict[MissReason, CodeText],
+    learn_text: dict[ReasonCode, CodeText],
 ) -> dict[str, CodeText]:
-    if set(risk_arabic) != set(RiskCode) or set(miss_text) != set(MissReason):
-        raise ValueError("code text coverage differs from the native emitters")
+    if (
+        set(risk_arabic) != set(RiskCode)
+        or set(miss_text) != set(MissReason)
+        or set(learn_text) != set(ReasonCode)
+    ):
+        raise ValueError("code text coverage differs from required reason enums")
     rows = {code.value: CodeText(ar=risk_arabic[code], en=code.message) for code in RiskCode}
     rows.update({reason.value: text for reason, text in miss_text.items()})
+    rows.update({reason.value: text for reason, text in learn_text.items()})
     return rows
 
 
-CODE_TEXT: Final = MappingProxyType(_catalogue(dict(_RISK_ARABIC), dict(_MISS_TEXT)))
+CODE_TEXT: Final = MappingProxyType(
+    _catalogue(dict(_RISK_ARABIC), dict(_MISS_TEXT), dict(_LEARN_TEXT))
+)

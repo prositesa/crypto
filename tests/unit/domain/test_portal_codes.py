@@ -6,10 +6,12 @@ from typing import cast
 import pytest
 
 from trader_domain.portal_codes import (
+    _LEARN_TEXT,
     _MISS_TEXT,
     _RISK_ARABIC,
     CODE_TEXT,
     CodeText,
+    ReasonCode,
     _catalogue,
 )
 from trader_domain.risk_codes import RiskCode
@@ -17,9 +19,14 @@ from trader_domain.scan_vocab import MissReason
 
 
 def test_current_emitters_have_exactly_one_bilingual_row() -> None:
-    expected = {code.value for code in RiskCode} | {reason.value for reason in MissReason}
+    expected = (
+        {code.value for code in RiskCode}
+        | {reason.value for reason in MissReason}
+        | {reason.value for reason in ReasonCode}
+    )
     assert set(CODE_TEXT) == expected
     assert len(CODE_TEXT) == len(expected)
+    assert len(ReasonCode) == 31
     assert all(type(row) is CodeText for row in CODE_TEXT.values())
     assert all(CODE_TEXT[code.value].en == code.message for code in RiskCode)
 
@@ -28,11 +35,15 @@ def test_missing_native_code_is_refused_before_publication() -> None:
     risk = dict(_RISK_ARABIC)
     del risk[RiskCode.NO_STOP]
     with pytest.raises(ValueError, match="coverage differs"):
-        _catalogue(risk, dict(_MISS_TEXT))
+        _catalogue(risk, dict(_MISS_TEXT), dict(_LEARN_TEXT))
     miss = dict(_MISS_TEXT)
     del miss[MissReason.NO_ROUTE]
     with pytest.raises(ValueError, match="coverage differs"):
-        _catalogue(dict(_RISK_ARABIC), miss)
+        _catalogue(dict(_RISK_ARABIC), miss, dict(_LEARN_TEXT))
+    learn = dict(_LEARN_TEXT)
+    del learn[ReasonCode.DECAY_OFF]
+    with pytest.raises(ValueError, match="coverage differs"):
+        _catalogue(dict(_RISK_ARABIC), dict(_MISS_TEXT), learn)
 
 
 def test_fixed_golden_text_does_not_depend_on_code_member_names() -> None:
@@ -41,6 +52,10 @@ def test_fixed_golden_text_does_not_depend_on_code_member_names() -> None:
     )
     assert CODE_TEXT["NO_ROUTE"] == CodeText(
         ar="لا يوجد مسار منصة مؤهل.", en="No eligible venue route exists."
+    )
+    assert CODE_TEXT["DECAY_OFF"] == CodeText(
+        ar="توقّف التعلّم بعد استمرار تدهور الأداء.",
+        en="Learning is disabled after sustained performance decay.",
     )
 
 

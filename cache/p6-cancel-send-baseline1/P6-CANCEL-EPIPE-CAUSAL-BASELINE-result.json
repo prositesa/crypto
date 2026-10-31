@@ -1,0 +1,89 @@
+{
+  "head": "248ff6f5d1cc20c5b1f709e5f18fadd9c31aa34c",
+  "archive_sha256": "041c21393be678c55ed4a4413337f23cd2b93b41b72af27ffa7810e223adc7af",
+  "file_count": 2185,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "RED_OR_UNQUALIFIED",
+  "label": "P6-CANCEL-EPIPE-CAUSAL-BASELINE",
+  "leg": "B",
+  "selectors": [
+    "tests/safebox/attestd/test_cancel_send_completion.py::test_epipe_with_actual_root_terminal_and_eof_uses_same_verifier_once"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-cancel-send-baseline1\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-CANCEL-EPIPE-CAUSAL-BASELINE",
+    "--",
+    "tests/safebox/attestd/test_cancel_send_completion.py::test_epipe_with_actual_root_terminal_and_eof_uses_same_verifier_once"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 1,
+  "seconds": 26.307329199975356,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-CANCEL-EPIPE-CAUSAL-BASELINE",
+    "head": "unknown",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-B failed with exit 1",
+      "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+      "failed: attestd/test_cancel_send_completion.py::test_epipe_with_actual_root_terminal_and_eof_uses_same_verifier_once"
+    ],
+    "started_utc": "2026-10-31T22:03:42.271634+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 62944,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 19.7,
+        "tail": "{\"files\": 2185, \"directories\": 183, \"skipped\": 0}",
+        "files": 2185,
+        "directories": 183,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.0,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 1.7,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "attestd/test_cancel_send_completion.py::test_epipe_with_actual_root_terminal_and_eof_uses_same_verifier_once",
+              "kind": "failed",
+              "fingerprint": "38f997b9bbf11b98d9b18e12a0e506a9614205fd49824646ded2341ffd2b064e",
+              "lines": [
+                "E           trader_safebox.attestd.helper_client.HelperHeldError: IMAGE cleanup unconfirmed"
+              ]
+            }
+          ],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": false,
+  "log_sha256": "064663b4b1d53a483cbf198386d5ed35b72a1a60ab3bb3f6940c3300406d02c7"
+}

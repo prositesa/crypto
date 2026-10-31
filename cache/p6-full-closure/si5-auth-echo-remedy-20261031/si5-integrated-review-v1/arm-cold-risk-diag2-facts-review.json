@@ -1,0 +1,169 @@
+{
+  "format": "same-si5-cold-risk-arm-diag2-facts-review.v1",
+  "at_utc": "2026-10-31T22:10:19.123369+00:00",
+  "reviewer": "/root/p7_integrated_review",
+  "prior_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\si5-auth-echo-remedy-20261031\\si5-integrated-review-v1\\review-before-risk-diag2-facts-e031fd30.json",
+    "sha256": "e031fd305137689f00ed590d39e843add79219eac057ca3faae5bc87df36ab83"
+  },
+  "original_failure_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\si5-auth-echo-remedy-20261031\\si5-integrated-review-v1\\arm-cold-risk-red-analysis.json",
+    "sha256": "8e0055c1299aecf2da86e6cdc15c1607f24d872472d6e7abf67711ac185275f9"
+  },
+  "status": "QUALIFIED_FIRST_DIAGNOSTIC_FACTS_ONLY_ORIGINAL_ARM_FAILURE_OPEN",
+  "result": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\arm-risk-diag-probe2\\P5-ARM-COLD-RISK-DIAG2-router-result.json",
+    "sha256": "17db2f11a33fc39cee870ba158f0b06954a3b3db25f8bd611bacd3a9d4cc8442"
+  },
+  "raw": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\arm-risk-diag-probe2\\P5-ARM-COLD-RISK-DIAG2-router.log",
+    "sha256": "0f0cdb9e765992c0719dac26949c2f15b08ccb439a69a59c2ddddc667c360a04"
+  },
+  "packet": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\arm-risk-diag-probe2\\P5-ARM-COLD-RISK-DIAG2-source-pack.tar.gz",
+    "sha256": "0d5c4018527c1f2d697601a00d7c7acb8ec6c424a2da55d62cf7dbdf610ab68d"
+  },
+  "source": {
+    "head": "4273d6bf0427470a8fc9a109285ccfdfec9218af",
+    "files": 2025,
+    "ZIP": "58c0a96f14b17b3376b4a21260be9a76f8061f21403b4e859571cf4985b14830",
+    "manifest": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\arm-risk-diag-probe2\\manifest.json",
+      "sha256": "15d7def5daddb6af0e7dba82a5fe86d9c31ad639ddb1e0faea014b0cf8057994"
+    },
+    "diagnostic_source": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\arm-risk-diag-probe2\\source\\tests\\probes\\test_public_risk_arm.py",
+      "sha256": "79c5c1dae2c5cc1ea9deb9001aa85d59f9f2f7c881abf8e31235ce04e9c8b5a0"
+    },
+    "original8_causal_production_and_test_modules_SHA_equal_failed8bcd": true,
+    "actual_capture": "All2025 packetworkmemberbytes plus exactjob match frozenmanifest; actualaarch64/Python3.14.8 officialprobes-only1 test/cleanupremoved/sourceafter[] held. No changes to original production/test or requiredassertion."
+  },
+  "actual_closed_report": {
+    "format": "risk.arm.cold.diagnostic.v1",
+    "diagnostic_only": true,
+    "nondefault_di_pipeline": true,
+    "machine": "aarch64",
+    "command_exit": 1,
+    "original_expected_exit": 0,
+    "original_assertion_holds": false,
+    "wait_s": 10,
+    "equity": "10000",
+    "packet_now_utc_ns": 1793483402357641113,
+    "stage_now_utc_ns": 1793483402357641113,
+    "spec_present": true,
+    "market_present": true,
+    "samples": [
+      {
+        "kind": "spec",
+        "present": true,
+        "as_of_utc_ns": 1793483401369868870,
+        "age_ns": 987772243,
+        "max_age_ns": 3600000000000,
+        "native_fresh": true
+      },
+      {
+        "kind": "mark",
+        "present": false,
+        "as_of_utc_ns": null,
+        "age_ns": null,
+        "max_age_ns": 4000000000,
+        "native_fresh": false
+      },
+      {
+        "kind": "top",
+        "present": false,
+        "as_of_utc_ns": null,
+        "age_ns": null,
+        "max_age_ns": 4000000000,
+        "native_fresh": false
+      },
+      {
+        "kind": "depth",
+        "present": true,
+        "as_of_utc_ns": 1793483401386382405,
+        "age_ns": 971258708,
+        "max_age_ns": 5000000000,
+        "native_fresh": true
+      },
+      {
+        "kind": "volume",
+        "present": true,
+        "as_of_utc_ns": 1793483401502924859,
+        "age_ns": 854716254,
+        "max_age_ns": 4000000000,
+        "native_fresh": true
+      }
+    ],
+    "reads": [
+      {
+        "kind": "quote",
+        "elapsed_ns": 1948678
+      },
+      {
+        "kind": "depth",
+        "elapsed_ns": 8520
+      },
+      {
+        "kind": "StageA",
+        "elapsed_ns": 1588225198
+      }
+    ],
+    "bootstrap_elapsed_ns": 11281149506,
+    "collect_elapsed_ns": 1649497068,
+    "pre_stagea_elapsed_ns": 53895235,
+    "instrument_codes": [
+      "RISK.CALC_FAILURE"
+    ],
+    "liquidity_codes": [
+      "RISK.CALC_FAILURE",
+      "RISK.LIQUIDITY_UNKNOWN"
+    ],
+    "verdict_codes": [
+      "RISK.CALC_FAILURE",
+      "RISK.LIQUIDITY_UNKNOWN"
+    ],
+    "verdict_decision": "REJECTED",
+    "hub_closed": true,
+    "no_financial_effects": true,
+    "preview_failed": false
+  },
+  "scope_boundary": "Diagnostic.run_risk uses samewait10/equity10000/realScenarioResources and wrapsactualreadports/nativeStageA. Its _preview is explicitly NONDEFAULT DI: privately collects/binds actualpacket, makes genuineGateRun/evaluate/read-only outcome rather than invoking unchanged original _preview/engine.dry_run path. This is honestfiniteobservational diagnostic, not original failing closure test rerun or default-pipeline equivalence.",
+  "source_observation": {
+    "lines": [
+      157,
+      181,
+      183,
+      194,
+      232,
+      241,
+      249,
+      250,
+      251,
+      256,
+      274,
+      276,
+      278,
+      341,
+      355,
+      384,
+      385
+    ],
+    "fact": "Known actualpacket inputs/limits/state and genuineGateRun onthat packet; nativefresh checks/per-kindpresence/age reported without getterpatch/tracing/budgetchange. Closed Report diagnostic_only andnondefault_di_pipeline literals are true; command_exit1/original_expected0/assertionfalse retained. No financial effects andhubclose proved inprobe scope."
+  },
+  "causal_disposition": {
+    "finding": "SI5-ARM-RISK-COLD-01",
+    "status": "OPEN_MISSING_MARK_TOP_IN_DI_CUT_UPSTREAM_CAUSE_UNKNOWN",
+    "confirmed": "In measuredDIcut spec/market/depth/volume arepresent andwithinbounds; mark/top areABSENT (agesNone). InstrumentgateCALC thenliquidity addsLIQ fromthat actualpacket. StageA1.588225198s, bootstrap11.281149506s, wait10 unchanged.",
+    "not_confirmed": [
+      "Original default _preview/engine packet is not shown by this firstDIprobe.",
+      "No proof whether streamdelivery/subscription/linkdown/decoder/invalidation/bootstrap scheduling made mark/top absent.",
+      "Presentfield ages0.855–0.988s arefresh; an age-onlyStageA story does not explain THISDIcut. This does not establish product performance or synthetic fixture defect.",
+      "DiagnosticpytestGREEN1 means Reportconsistency/no-effects/cleanup, not originalresult0/credential-closureGREEN. Original434P1F andfailed-only1F remainRED."
+    ],
+    "next": "Parent newly claimed upstream-only probe must invoke unchanged actualoriginal_preview and observe finite originalHub/link/frame/subscription/publication counters. No productionfix invented, no biggerwait/threshold/skip/assert0relax, no unrelatedpassedreplay. Newprobe mutable source notread/reviewed here."
+  },
+  "SIZE_manual": "Parent kept diagnostic-only newprobe+coordinationunder400CORE; finalauthoritativebundle classification/manual flags are not markedPASS by facts-onlytargetexecution.",
+  "merge_ready": false,
+  "wholephase_accepted": false,
+  "no_source_WT_Git_native_docs_router_agents_actions": true
+}

@@ -1,0 +1,25 @@
+{
+  "cases": 8,
+  "selectors": [
+    {
+      "selector": "tests/safebox/attestd/test_cancel_send_completion.py::test_epipe_with_actual_root_terminal_and_eof_uses_same_verifier_once",
+      "cases": 1
+    },
+    {
+      "selector": "tests/safebox/attestd/test_cancel_send_completion.py::test_native_epipe_without_complete_root_proof_remains_held",
+      "cases": 5
+    },
+    {
+      "selector": "tests/safebox/attestd/test_cancel_send_completion.py::test_native_nonroot_peer_cannot_supply_root_completion",
+      "cases": 1
+    },
+    {
+      "selector": "tests/safebox/attestd/test_cancel_send_completion.py::test_epipe_trailing_rights_closes_fds_and_remains_unknown_data_only",
+      "cases": 1
+    }
+  ],
+  "first_baseline_only": {
+    "selector": "tests/safebox/attestd/test_cancel_send_completion.py::test_epipe_with_actual_root_terminal_and_eof_uses_same_verifier_once",
+    "cases": 1
+  }
+}

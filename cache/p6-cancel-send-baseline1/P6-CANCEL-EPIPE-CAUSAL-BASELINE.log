@@ -1,0 +1,79 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/safebox/attestd/test_cancel_send_completion.py::test_epipe_with_actual_root_terminal_and_eof_uses_same_verifier_once
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____ test_epipe_with_actual_root_terminal_and_eof_uses_same_verifier_once _____
+
+    def test_epipe_with_actual_root_terminal_and_eof_uses_same_verifier_once() -> None:
+        async def run() -> None:
+            with root_stream(frame(terminal())) as left:
+                owner.authenticate_root(left)
+                with pytest.raises(BrokenPipeError):
+                    left.send(b"C")  # Native precondition only: no byte accepted by closed peer.
+                target = client()
+                session = owner.HelperSession(target, left, (), 1000)
+                try:
+                    first = await session.cancel_and_wait()  # Baseline efc605 must fail HERE.
+                    waiter = session._waiter
+                    second = await session.cancel_and_wait()
+                    assert first is second
+                    assert session._waiter is waiter
+                    assert waiter is not None
+                    assert waiter.done()
+                    assert first.reason == "EXITED"
+                    assert first.wait_status == 0
+                    assert session._complete
+                    assert session._cancel_sent
+                    assert not target._held
+                finally:
+                    await dispose(session)
+    
+>       asyncio.run(run())
+
+tests/safebox/attestd/test_cancel_send_completion.py:85: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/safebox/attestd/test_cancel_send_completion.py:70: in run
+    first = await session.cancel_and_wait()  # Baseline efc605 must fail HERE.
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader_safebox.attestd.helper_client.HelperSession object at 0x7db88827b380>
+
+    async def cancel_and_wait(self) -> TerminalReceipt:
+        try:
+            remaining = min(
+                self._deadline - now(self.client.clock),
+                self.client.cleanup_timeout_ms * _MILLISECONDS,
+            )
+            async with asyncio.timeout(max(0, remaining) / _NANOSECONDS):
+                if not self._complete and not self._cancel_sent:
+                    self._cancel_sent = True
+                    await asyncio.get_running_loop().sock_sendall(self.connection, b"C")
+                return await self.wait()
+        except HelperFailureError:
+            raise
+        except BaseException:  # noqa: BLE001 - cancellation cannot imply completed cleanup.
+            self.client.hold()
+>           raise HelperHeldError("IMAGE cleanup unconfirmed") from None
+E           trader_safebox.attestd.helper_client.HelperHeldError: IMAGE cleanup unconfirmed
+
+src/trader_safebox/attestd/helper_client.py:881: HelperHeldError
+=========================== short test summary info ============================
+FAILED tests/safebox/attestd/test_cancel_send_completion.py::test_epipe_with_actual_root_terminal_and_eof_uses_same_verifier_once
+1 failed in 0.88s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-31T22:03:42.271634+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 62944, "steps": {"snapshot": {"exit": 0, "seconds": 19.7, "tail": "{\"files\": 2185, \"directories\": 183, \"skipped\": 0}", "files": 2185, "directories": 183, "skipped": 0}, "install": {"exit": 0, "seconds": 2.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 1.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "attestd/test_cancel_send_completion.py::test_epipe_with_actual_root_terminal_and_eof_uses_same_verifier_once", "kind": "failed", "fingerprint": "38f997b9bbf11b98d9b18e12a0e506a9614205fd49824646ded2341ffd2b064e", "lines": ["E           trader_safebox.attestd.helper_client.HelperHeldError: IMAGE cleanup unconfirmed"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: attestd/test_cancel_send_completion.py::test_epipe_with_actual_root_terminal_and_eof_uses_same_verifier_once
+RED P6-CANCEL-EPIPE-CAUSAL-BASELINE: pytest-B: 3 finding(s)

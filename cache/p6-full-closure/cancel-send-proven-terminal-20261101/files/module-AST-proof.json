@@ -1,0 +1,38 @@
+{
+  "format": "p6.cancel-send-only-BrokenPipe-proof.v1",
+  "native_executed": false,
+  "source_before": "efc605c37db75815f31cdd2a148a0bd94d13d0b8b236624b0a14fac864281b48",
+  "source_after": "8a515c868fc809962c1f5bf83ec0f8d798e01bb6487b55a25b3586cd639f7f8e",
+  "newtest": "d89e7c42eba9e817d20ab46e656f81f9d3915755a55194beefd2a17519916b0e",
+  "whole_module_AST_exact_after_only_BrokenPipe_handler_restoration": true,
+  "terminal_closed_wait_peer_frame_deadline_helpers_AST_exact": true,
+  "held_state_never_cleared": true,
+  "no_new_wire_kind_UID_authority_or_timeout": true,
+  "source_changed_lines": 6,
+  "test_lines": 170,
+  "remaining_200_line_coordination_allowance": 24,
+  "baseline_selector": "tests/safebox/attestd/test_cancel_send_completion.py::test_epipe_with_actual_root_terminal_and_eof_uses_same_verifier_once",
+  "baseline_expected": "Current efc605 raises HelperHeldError at first actual cancel_and_wait despite queued DATA terminal+native same Root EOF; preserve real baseline before production adoption.",
+  "baseline_compatible_tests": true,
+  "selectors": [
+    {
+      "selector": "tests/safebox/attestd/test_cancel_send_completion.py::test_epipe_with_actual_root_terminal_and_eof_uses_same_verifier_once",
+      "cases": 1
+    },
+    {
+      "selector": "tests/safebox/attestd/test_cancel_send_completion.py::test_native_epipe_without_complete_root_proof_remains_held",
+      "cases": 5
+    },
+    {
+      "selector": "tests/safebox/attestd/test_cancel_send_completion.py::test_native_nonroot_peer_cannot_supply_root_completion",
+      "cases": 1
+    },
+    {
+      "selector": "tests/safebox/attestd/test_cancel_send_completion.py::test_epipe_trailing_rights_closes_fds_and_remains_unknown_data_only",
+      "cases": 1
+    }
+  ],
+  "native_peer_fixture": "Existing closed scripts.linux_uid_peer_fixture UID0 sender only; no changes/extensions; actualSOPEERCRED pid/uid/gid checked.",
+  "rights_negative": "Actual tester socketpair DATA only, never Root-auth proof; received FD lifecycle retained.",
+  "other_error_cancel_timeout_and_unknown_paths": "Whole original outer handlers exact."
+}

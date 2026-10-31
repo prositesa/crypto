@@ -1,0 +1,76 @@
+{
+  "head": "0cbcae69363adec935059ffee046919a432e2cda",
+  "archive_sha256": "0832cbb1e585a0b515d3952f8ea60db04724cfbca04915a3bdb36815e71c17d3",
+  "file_count": 2185,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P6-CANCEL-EPIPE-OLD5-EOF-COMPANION",
+  "leg": "B",
+  "selectors": [
+    "tests/safebox/attestd/test_execution.py::test_real_early_stdin_close_retains_failures_but_never_accepts_incomplete_success"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-cancel-send-eof2\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-CANCEL-EPIPE-OLD5-EOF-COMPANION",
+    "--",
+    "tests/safebox/attestd/test_execution.py::test_real_early_stdin_close_retains_failures_but_never_accepts_incomplete_success"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 36.59117760008667,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-CANCEL-EPIPE-OLD5-EOF-COMPANION",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-10-31T22:19:29.498240+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 63624,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 25.0,
+        "tail": "{\"files\": 2185, \"directories\": 183, \"skipped\": 0}",
+        "files": 2185,
+        "directories": 183,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.6,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 2.4,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 5
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "24a667fea4d763772e598c88d55c23b7fc88282b7f357ed83b8c1cf4c9a2b762"
+}

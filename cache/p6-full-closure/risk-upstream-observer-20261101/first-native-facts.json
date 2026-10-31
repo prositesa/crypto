@@ -1,0 +1,89 @@
+{
+  "format": "risk.arm.cold.diagnostic.v1",
+  "diagnostic_only": true,
+  "nondefault_di_pipeline": true,
+  "machine": "aarch64",
+  "command_exit": 1,
+  "original_expected_exit": 0,
+  "original_assertion_holds": false,
+  "wait_s": 10,
+  "equity": "10000",
+  "packet_now_utc_ns": 1793483402357641113,
+  "stage_now_utc_ns": 1793483402357641113,
+  "spec_present": true,
+  "market_present": true,
+  "samples": [
+    {
+      "kind": "spec",
+      "present": true,
+      "as_of_utc_ns": 1793483401369868870,
+      "age_ns": 987772243,
+      "max_age_ns": 3600000000000,
+      "native_fresh": true
+    },
+    {
+      "kind": "mark",
+      "present": false,
+      "as_of_utc_ns": null,
+      "age_ns": null,
+      "max_age_ns": 4000000000,
+      "native_fresh": false
+    },
+    {
+      "kind": "top",
+      "present": false,
+      "as_of_utc_ns": null,
+      "age_ns": null,
+      "max_age_ns": 4000000000,
+      "native_fresh": false
+    },
+    {
+      "kind": "depth",
+      "present": true,
+      "as_of_utc_ns": 1793483401386382405,
+      "age_ns": 971258708,
+      "max_age_ns": 5000000000,
+      "native_fresh": true
+    },
+    {
+      "kind": "volume",
+      "present": true,
+      "as_of_utc_ns": 1793483401502924859,
+      "age_ns": 854716254,
+      "max_age_ns": 4000000000,
+      "native_fresh": true
+    }
+  ],
+  "reads": [
+    {
+      "kind": "quote",
+      "elapsed_ns": 1948678
+    },
+    {
+      "kind": "depth",
+      "elapsed_ns": 8520
+    },
+    {
+      "kind": "StageA",
+      "elapsed_ns": 1588225198
+    }
+  ],
+  "bootstrap_elapsed_ns": 11281149506,
+  "collect_elapsed_ns": 1649497068,
+  "pre_stagea_elapsed_ns": 53895235,
+  "instrument_codes": [
+    "RISK.CALC_FAILURE"
+  ],
+  "liquidity_codes": [
+    "RISK.CALC_FAILURE",
+    "RISK.LIQUIDITY_UNKNOWN"
+  ],
+  "verdict_codes": [
+    "RISK.CALC_FAILURE",
+    "RISK.LIQUIDITY_UNKNOWN"
+  ],
+  "verdict_decision": "REJECTED",
+  "hub_closed": true,
+  "no_financial_effects": true,
+  "preview_failed": false
+}

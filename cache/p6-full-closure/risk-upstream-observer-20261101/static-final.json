@@ -1,0 +1,24 @@
+{
+  "state": "PASS_STATIC_ONLY",
+  "checks": [
+    {
+      "check": "Ruff",
+      "exit": 0,
+      "log": "Ruff-final2.log"
+    },
+    {
+      "check": "format",
+      "exit": 0,
+      "log": "format-final2.log"
+    },
+    {
+      "check": "locked strict mypy",
+      "exit": 0,
+      "log": "mypy-final2.log"
+    }
+  ],
+  "source_lines": 340,
+  "main_config_sha256": "ce01fa674d0aaeaeabf70686ed79059981547f4b208a4de8b149c80662582ee6",
+  "native_executed": false,
+  "preserved_first_stop": "ruff-first.log: mixed-case DATA label only"
+}

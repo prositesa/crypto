@@ -1,0 +1,42 @@
+{
+  "claim_sha256": "6fa96f6953615a241ecda883e1c6f3cf3d205d25381bc529d4806df79821f8cd",
+  "before": "ecfc750883209b17eb00b02a20baff3ed3badb14cabbd273bb1d8930038e7203",
+  "after": "e90f45a6fbd164b4d168cc80926d5626e4976e4c477a7222955072a03c0602c6",
+  "only_change": "one local peer shutdown(SHUT_WR) after terminal frame",
+  "full_old_AST_restored_removing_new_call": true,
+  "all_old_payload_assertions_unchanged": true,
+  "scoped_static": [
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\tests\\safebox\\attestd\\test_execution.py"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\tests\\safebox\\attestd\\test_execution.py"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\tests\\safebox\\attestd\\test_execution.py"
+      ],
+      "exit": 0
+    }
+  ],
+  "first_newline_failure_preserved": true,
+  "premature_d066_freeze": "UNQUALIFIED for companion, no native",
+  "native_failed5": "NEXT",
+  "prior273": "retained on d066, not newly run"
+}

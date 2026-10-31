@@ -1,0 +1,53 @@
+{
+ "label": "P6-CANCEL-EPIPE-CAUSAL-BASELINE",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: attestd/test_cancel_send_completion.py::test_epipe_with_actual_root_terminal_and_eof_uses_same_verifier_once"
+ ],
+ "started_utc": "2026-10-31T22:03:42.271634+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 62944,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 19.7,
+   "tail": "{\"files\": 2185, \"directories\": 183, \"skipped\": 0}",
+   "files": 2185,
+   "directories": 183,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 1.7,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "attestd/test_cancel_send_completion.py::test_epipe_with_actual_root_terminal_and_eof_uses_same_verifier_once",
+      "kind": "failed",
+      "fingerprint": "38f997b9bbf11b98d9b18e12a0e506a9614205fd49824646ded2341ffd2b064e",
+      "lines": [
+       "E           trader_safebox.attestd.helper_client.HelperHeldError: IMAGE cleanup unconfirmed"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

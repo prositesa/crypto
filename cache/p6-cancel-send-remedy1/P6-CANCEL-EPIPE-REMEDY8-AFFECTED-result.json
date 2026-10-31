@@ -1,0 +1,139 @@
+{
+  "head": "d0668b02516c6decea6755272bc39485e28fa8c5",
+  "archive_sha256": "0cb5a26057d96cff4897dbe9152f80c73e0b93c9c8d9120adb9f21cff0e4fcb5",
+  "file_count": 2185,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "RED_OR_UNQUALIFIED",
+  "label": "P6-CANCEL-EPIPE-REMEDY8-AFFECTED",
+  "leg": "B",
+  "selectors": [
+    "tests/safebox/attestd/test_cancel_send_completion.py",
+    "tests/safebox/attestd/test_helper_client.py",
+    "tests/safebox/attestd/test_helper_terminal_eof.py",
+    "tests/safebox/attestd/test_account_status_operation.py",
+    "tests/safebox/attestd/test_accounts.py",
+    "tests/safebox/attestd/test_signin.py",
+    "tests/safebox/attestd/test_execution.py"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-cancel-send-remedy1\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-CANCEL-EPIPE-REMEDY8-AFFECTED",
+    "--",
+    "tests/safebox/attestd/test_cancel_send_completion.py",
+    "tests/safebox/attestd/test_helper_client.py",
+    "tests/safebox/attestd/test_helper_terminal_eof.py",
+    "tests/safebox/attestd/test_account_status_operation.py",
+    "tests/safebox/attestd/test_accounts.py",
+    "tests/safebox/attestd/test_signin.py",
+    "tests/safebox/attestd/test_execution.py"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 1,
+  "seconds": 46.19885000004433,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-CANCEL-EPIPE-REMEDY8-AFFECTED",
+    "head": "unknown",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-B failed with exit 1",
+      "failed: attestd/test_execution.py::test_real_early_stdin_close_retains_failures_but_never_accepts_incomplete_success[1792-EXITED-False]",
+      "failed: attestd/test_execution.py::test_real_early_stdin_close_retains_failures_but_never_accepts_incomplete_success[15-EXITED-False]",
+      "failed: attestd/test_execution.py::test_real_early_stdin_close_retains_failures_but_never_accepts_incomplete_success[0-TIMEOUT-False]",
+      "failed: attestd/test_execution.py::test_real_early_stdin_close_retains_failures_but_never_accepts_incomplete_success[0-EXITED-False]",
+      "failed: attestd/test_execution.py::test_real_early_stdin_close_retains_failures_but_never_accepts_incomplete_success[0-EXITED-True]"
+    ],
+    "started_utc": "2026-10-31T22:08:58.881428+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 90260,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 25.2,
+        "tail": "{\"files\": 2185, \"directories\": 183, \"skipped\": 0}",
+        "files": 2185,
+        "directories": 183,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.6,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 11.1,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 5,
+            "passed": 273
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "attestd/test_execution.py::test_real_early_stdin_close_retains_failures_but_never_accepts_incomplete_success[1792-EXITED-False]",
+              "kind": "failed",
+              "fingerprint": "3c381dd57783bebdf7e58f024d3bd7b8d83929ae755f9651380df9d341f3fa13",
+              "lines": [
+                "E               trader_safebox.attestd.helper_client.HelperHeldError: CLI cleanup unconfirmed"
+              ]
+            },
+            {
+              "id": "attestd/test_execution.py::test_real_early_stdin_close_retains_failures_but_never_accepts_incomplete_success[15-EXITED-False]",
+              "kind": "failed",
+              "fingerprint": "3c381dd57783bebdf7e58f024d3bd7b8d83929ae755f9651380df9d341f3fa13",
+              "lines": [
+                "E               trader_safebox.attestd.helper_client.HelperHeldError: CLI cleanup unconfirmed"
+              ]
+            },
+            {
+              "id": "attestd/test_execution.py::test_real_early_stdin_close_retains_failures_but_never_accepts_incomplete_success[0-TIMEOUT-False]",
+              "kind": "failed",
+              "fingerprint": "3c381dd57783bebdf7e58f024d3bd7b8d83929ae755f9651380df9d341f3fa13",
+              "lines": [
+                "E               trader_safebox.attestd.helper_client.HelperHeldError: CLI cleanup unconfirmed"
+              ]
+            },
+            {
+              "id": "attestd/test_execution.py::test_real_early_stdin_close_retains_failures_but_never_accepts_incomplete_success[0-EXITED-False]",
+              "kind": "failed",
+              "fingerprint": "e3200b7602dd57c8eea51ad18578f91d4bd4535d9e4dffcef6fe19290918d053",
+              "lines": [
+                "E               AssertionError: Regex pattern did not match.",
+                "E                 Expected regex: 'complete input'",
+                "E                 Actual message: 'CLI cleanup unconfirmed'"
+              ]
+            },
+            {
+              "id": "attestd/test_execution.py::test_real_early_stdin_close_retains_failures_but_never_accepts_incomplete_success[0-EXITED-True]",
+              "kind": "failed",
+              "fingerprint": "3c381dd57783bebdf7e58f024d3bd7b8d83929ae755f9651380df9d341f3fa13",
+              "lines": [
+                "E               trader_safebox.attestd.helper_client.HelperHeldError: CLI cleanup unconfirmed"
+              ]
+            }
+          ],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": false,
+  "log_sha256": "cddf5eb12188d35c868f8edfd116e11e4fb1dc6fd18b225df647bf0608fde4d0"
+}

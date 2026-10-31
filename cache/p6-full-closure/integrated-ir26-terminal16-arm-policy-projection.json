@@ -1,0 +1,92 @@
+{
+  "format": "p6.same-ir26-native-socket16-arm-policy-projection-review.v1",
+  "at_utc": "2026-10-31T22:10:19.123369+00:00",
+  "reviewer": "/root/p7_integrated_review",
+  "prior_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-terminal16-arm-projection-13cacbdf.json",
+    "sha256": "13cacbdfaa39c512727cad11c19ec149995a52bafe1ab556ee2869f7fc4eec4f"
+  },
+  "prior_x86_and_pairedRoot": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\integrated-ir26-root-terminal-native-qualification.json",
+    "sha256": "1468a7e4ecfbb692e7c9b390191bf6161b1b61952cd8e8d3d2a9b66f8e82bbbd"
+  },
+  "status": "QUALIFIED_NATIVE_ARM_SOCKET16_EXACT2183_EXECUTION_PROJECTION_ONLY",
+  "source": {
+    "head": "8bfc1106be9885defcefb001ee5d1b3d8104e681",
+    "full_Git_file_count": 2184,
+    "execution_file_count": 2183,
+    "full_ZIP": "157dcca2adfc3b1cca93c3d49d6474b6f3c7769f5f739195cb948891dc8dac71",
+    "manifest": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-terminal-arm-current1\\manifest.json",
+      "sha256": "5c710f02966cf2b5ffe6b839eefdca0d392bd661353571bf428d103eae37de01"
+    },
+    "excluded": {
+      "deploy/router/bootstrap.toml": "pinned official secret-name policy; body never read or copied"
+    },
+    "helper_sha256": "cd242f9f440fe1fe2b8180d9e747e22d15d9c49df0dbf30271a1fc8c662621fc",
+    "test_sha256": "b6da71b6f93e764af0ff9eac8b1d3bbd46d77f91ad0c70a80c2b724941e889e0",
+    "critical_behavior_inputs": "Samehelper/new16 bytes as reviewed9295. Parent reports onlythree strongerExit assertions in separate uncollectedold helpertest pluscoordinationdocs; no currentproduction/body/grant/fixturechange or oldpassedRootpairrerun."
+  },
+  "wrapper": {
+    "path": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\frozen_router_socket_policy_capture.py",
+      "sha256": "fd1a7e7cad07a089715d96b88d345a5bcc2fa179b69dfb1deea9571845c38b9e"
+    },
+    "source_review": "87-linefixed-selectorwrapper accepts ONLYterminal-controltestfile, pins wholeGate178b andSECRET_NAMES includesbootstrap; expectedmap is fullmanifest minusONE exactname, not arbitraryfilter. Before/after checks all2183 executionfiles inWT/frozen copy pluswholeZIP/HEAD/cleanstatus andwrapperSHA; capturescompletedofficialpack andexactjob unchanged officialCLI. No Gate/policy/hook/runtimepatch.",
+    "reviewer_actions": "Did not runwrapper/Git/native or open/copy/hash bootstrap body. Read only manifestmetadata, wholeopaqueZIPhash and allother source/ZIPmemberbytes. Verifiedtar metadata absence ofbootstrap before reading any packetmember.",
+    "pinned_Gate": "178b6c94c525a5b996c9fa0c0a6440eafa49ffa9ffb518865175609aed5e8107",
+    "refs": "SECRET_NAMES450-457; snapshot_refusal2897-2909 rejects secretbasename before router snapshot. Policyunchanged, no allowance/filterwaiver."
+  },
+  "actual_ARM": {
+    "result": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-terminal-arm-current1\\P6-ROOT-TERMINAL16-ARM-PROJECTED-router-result.json",
+      "sha256": "d1aa94148e981f471b667df7786ae3af72e8fe404cf6a2fee66f22e005316102"
+    },
+    "raw": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-terminal-arm-current1\\P6-ROOT-TERMINAL16-ARM-PROJECTED-router.log",
+      "sha256": "d6435707738e74e501b53d6deddb3c3984938cac311aca7510668ac25743e57e"
+    },
+    "packet": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-terminal-arm-current1\\P6-ROOT-TERMINAL16-ARM-PROJECTED-source-pack.tar.gz",
+      "sha256": "10f574f38e1c4e131184b038ef49f746c659d21ded34ecaa96d7f561f79f6c33"
+    },
+    "machine": "aarch64",
+    "python": "3.14.8",
+    "outcomes": {
+      "passed": 16
+    },
+    "zero_failure_error_skip_deselect": true,
+    "independent_input_proof": "All2183 projectedsourceSHA checked andallotherZIPmemberSHA plusopaqueZIPhash held. Captured2183workfilebytes exactlyequalmanifestminusbootstrap plusonlyjob.json matchingrecordedjob/fixedselector. Actualsnapshot2183/skipped0/refused{secretname:1}, sourceafter[], officialjob/venvreuse andremoteremovedtrue; raw+resultagree.",
+    "pack_exact_policy_execution_projection": true,
+    "pack_exact_full_Git_tree": false,
+    "full_image_bootstrap_acceptance": false,
+    "head_unknown": "Preserved; executionidentity comes from capturedpolicyprojection/manifestZIP/recordedHEAD+cleanstatus, not unknownsummaryhead."
+  },
+  "original_unqualified": {
+    "result": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-terminal-arm-current1\\P6-ROOT-TERMINAL16-ARM-router-result.json",
+      "sha256": "899e5da5b1bdbf4f81f33677348ebc5776fa65f33f43c895b4d1c70fdf4b4ce3"
+    },
+    "raw": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-terminal-arm-current1\\P6-ROOT-TERMINAL16-ARM-router.log",
+      "sha256": "50654543892378413614bf0c3568cb1c9662ea0e6024d589f1d5f4bba7af1731"
+    },
+    "exit": 0,
+    "outcomes": {
+      "passed": 16
+    },
+    "state": "RED_OR_UNQUALIFIED",
+    "qualified": false,
+    "reason": "Expectedfull2184/sourceprojection2183 mismatch andmissingcapturedpacket. Originalflags/evidence unchanged, not retroactivelyqualified by latercapturedrun."
+  },
+  "scope_limit": "Only actualLinuxAF_UNIX terminal-control16 primitives need the exacthelper functions; no bootstrap/configfile/policyconstruction/installedfactory startup is performed bythismodule. Honest executionprojection is sufficient for thissocketunit scope andinsufficient for fullGit/image/bootstrap/Rootfactory/STATUS/P0/wholeIR26 acceptance.",
+  "remaining": [
+    "AcceptedqueuedC subfinding remains boundedclosed via priorx8616+pairedRoot9295 andnowARM16projection. No newpairedRootARM, no fullRootauth/clientlifecycle/hardwareP0/bootstrap acceptance.",
+    "LateC-afterREADseal EPIPE/unchangedclientUNKNOWN, expiredpermit/genuineRootfence losses, operationalproducer/factory, requiredfullgates/SIZE/finalsplit/manualIMAGEclass/verifiedmerge/release/deploy/wholePhase6 remainOPEN.",
+    "NewlateCtestd89 andcacheproductionproposal are not reviewed or accepted inthisreceipt; nativecausal1reportedrunning only."
+  ],
+  "merge_ready": false,
+  "whole_IR26_closed": false,
+  "whole_phase6": "OPEN",
+  "no_source_WT_Git_native_docs_router_agents_actions": true
+}

@@ -1,0 +1,59 @@
+{
+  "format": "p6.cancel-send-proven-terminal-ready.v1",
+  "state": "READY_STATIC_CAUSAL_NATIVE_BASELINE_FIRST",
+  "native_executed": false,
+  "phase_ready": false,
+  "claim_sha256": "c258e2aec132439c7a89586e1f5e90fef150f86d316d89a236b632d8d9548a3f",
+  "source_before": "efc605c37db75815f31cdd2a148a0bd94d13d0b8b236624b0a14fac864281b48",
+  "source_after": "8a515c868fc809962c1f5bf83ec0f8d798e01bb6487b55a25b3586cd639f7f8e",
+  "test_sha256": "d89e7c42eba9e817d20ab46e656f81f9d3915755a55194beefd2a17519916b0e",
+  "scope": "Narrow BrokenPipeError from C send attempts ONLY existing self.wait inside unchanged total cleanup timeout; success still requires original terminal/same-peer EOF/deadline/cleanup proof. Other errors/cancellation stayheld.",
+  "module_AST_scope": "Whole original module exact after restoring only the C send try/BrokenPipeError handler. No hold reset, waiter duplication or fake complete/ACK.",
+  "checks": {
+    "full_Ruff_helper_and_newtest": true,
+    "strict_scoped_mypy_shadow_file": true,
+    "format_UTF8LF_AST": true,
+    "literal_selectors_reserved_request": true,
+    "baseline_compatible": true,
+    "source_changed_lines": 6,
+    "newtest_lines": 170,
+    "combined_source_test_lines": 176,
+    "max200_coordination_reserve": 24
+  },
+  "native_tests": {
+    "cases": 8,
+    "positive": "Existing closed UID broker actual Root0 peer/SOPEERCRED + real EPIPE; queued fixed DATA terminal+EOF, same verifier/waiter once",
+    "negative_root": [
+      "missing frame",
+      "trailing DATA",
+      "cleanup FAILED",
+      "Root write still open/no EOF",
+      "real expired deadline",
+      "actual nonroot peer rejected before auth"
+    ],
+    "rights": "Actual tester AF_UNIX/SCM_RIGHTS DATA only; no Root-rights broker capability claimed or added"
+  },
+  "baseline_first_selector": "tests/safebox/attestd/test_cancel_send_completion.py::test_epipe_with_actual_root_terminal_and_eof_uses_same_verifier_once",
+  "parent_order": [
+    "Adopt NEW test only and freeze unchanged efc605 helper first",
+    "Run exactly causal positive selector under existing UID broker; preserve actual baseline failure",
+    "After actual causal RED release/adopt helper8a515c86; then new8+concretely affected existing EOF/client scopes",
+    "Native/target/integrated review/fullphase remain parent-owned"
+  ],
+  "limits": [
+    "No native/Git/WT/Docker/router/agents/credential/provider actions by author",
+    "No Rootpolicy/custody/officialCLI/fullfactory/phase acceptance",
+    "Fixed terminal frames are explicitly DATA despite genuine native Root peer",
+    "Pre-existing held state is never cleared; verifier failure remains UNKNOWN"
+  ],
+  "artifacts": {
+    "helper_client.before.py": "efc605c37db75815f31cdd2a148a0bd94d13d0b8b236624b0a14fac864281b48",
+    "helper_client.py": "8a515c868fc809962c1f5bf83ec0f8d798e01bb6487b55a25b3586cd639f7f8e",
+    "test_cancel_send_completion.py": "d89e7c42eba9e817d20ab46e656f81f9d3915755a55194beefd2a17519916b0e",
+    "module-AST-proof.json": "96a8373e2abe5d0277c459da0f6cf89eb14f61e3ac132f6e642db9c4d93e561b",
+    "selectors.json": "30e7792ab12d1eaf4db3b93e7c5ad84974cdf79b65d67277f1dd92606ba9d2f2",
+    "helper_client.py.ruff-final.txt": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "test_cancel_send_completion.py.ruff-final.txt": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "mypy-final.txt": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2"
+  }
+}

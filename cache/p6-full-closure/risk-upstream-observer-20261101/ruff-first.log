@@ -1,0 +1,12 @@
+mixed-case-variable-in-class-scope: Variable `market_resource_DATA` in class scope should not be mixedCase
+   --> tests\probes\test_risk_stream_inputs_arm.py:128:5
+    |
+126 |     diagnostic_only: Literal[True] = True
+127 |     default_preview: Literal[True] = True
+128 |     market_resource_DATA: Literal[True] = True
+    |     ^^^^^^^^^^^^^^^^^^^^
+129 |     machine: str
+130 |     command_exit: int
+    |
+
+Found 1 error.

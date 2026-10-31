@@ -1,0 +1,83 @@
+--- before/deploy/router/brain_spawn_helper.py
++++ files/deploy/router/brain_spawn_helper.py
+@@ -1547,7 +1547,12 @@
+         # Revalidate immediately before fork; no caller supplied verification bit.
+         _revalidate_launch(policy, launch, connection)
+         spawn = _spawn if launch.mode == "CALL" else _spawn_pty
+-        child = spawn(launch, paths, invocation, _now(clock) + timeout * _MILLISECONDS)
++        child = spawn(
++            launch,
++            paths,
++            invocation,
++            _now(clock) + _status_launch_timeout(policy, launch, timeout) * _MILLISECONDS,
++        )
+         exchange.child = child
+         _ready(child, connection, clock)
+         _grant(connection, launch, child, exchange)
+@@ -1579,7 +1584,32 @@
+         except BaseException:
+             exchange.cleanup_failed = True
+             raise
++    return _status_result(policy, launch, result)
++
++
++def _status_result(policy: RootPolicy, launch: Launch, result: Exit) -> Exit:
++    if launch.mode == "CALL" and launch.kind == "STATUS" and result.reason == "EXITED":
++        fence = getattr(policy, "status_fence", None)
++        if not callable(fence):
++            raise HeldError("STATUS post-run custody owner unavailable")
++        fence(launch)
+     return result
++
++
++def _status_launch_timeout(policy: RootPolicy, launch: Launch, ceiling: int) -> int:
++    if launch.mode == "CALL" and launch.kind == "STATUS":
++        return _status_timeout(policy, launch, ceiling)
++    return ceiling
++
++
++def _status_timeout(policy: RootPolicy, launch: Launch, ceiling: int) -> int:
++    narrow = getattr(policy, "status_timeout", None)
++    if not callable(narrow):
++        raise HeldError("STATUS context deadline owner unavailable")
++    timeout = narrow(launch)
++    if type(timeout) is not int or not 0 < timeout <= ceiling:
++        raise HeldError("STATUS context deadline does not narrow the launch")
++    return timeout
+ 
+ 
+ def _grant(connection: socket.socket, launch: Launch, child: _Child, exchange: _Exchange) -> None:
+@@ -2148,6 +2178,33 @@
+ 
+     def render(self, launch: Launch, paths: RunPaths) -> Invocation:
+         return self.policy.render(launch, paths)
++
++    def _status_custody(self, launch: Launch) -> None:
++        if (
++            launch.mode != "CALL"
++            or launch.kind != "STATUS"
++            or self.descriptor is None
++            or self.acknowledged_uid != launch.cli_uid
++            or self.control is not None
++            or self.home_custody is None
++            or self.home_custody is not launch.home_custody
++        ):
++            raise HeldError("STATUS requires its acknowledged held UID and HOME lease")
++        _require_lock(self.descriptor)
++
++    def status_timeout(self, launch: Launch) -> int:
++        self._status_custody(launch)
++        ceiling = launch.timeout_ms
++        if type(ceiling) is not int:
++            raise HeldError("STATUS context timeout unavailable")
++        return _status_timeout(self.policy, launch, ceiling)
++
++    def status_fence(self, launch: Launch) -> None:
++        self._status_custody(launch)
++        fence = getattr(self.policy, "status_fence", None)
++        if not callable(fence):
++            raise HeldError("STATUS post-run custody owner unavailable")
++        fence(launch)
+ 
+     def clock_observation(
+         self, peer: tuple[int, int, int], nonce: str, *, deadline_ns: int | None = None

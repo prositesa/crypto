@@ -1,0 +1,122 @@
+{
+  "MYPYPATH": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-root-status-source-20261031\\files",
+  "all_green": true,
+  "commands": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "--stdin-filename",
+        "C:/Users/NSDAA/CRYPTO/deploy/router/brain_account_homes.py",
+        "-"
+      ],
+      "exit": 0,
+      "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "name": "ruff-final-brain_account_homes"
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "--stdin-filename",
+        "C:/Users/NSDAA/CRYPTO/deploy/router/brain_root_policy.py",
+        "-"
+      ],
+      "exit": 0,
+      "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "name": "ruff-final-brain_root_policy"
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "--stdin-filename",
+        "C:/Users/NSDAA/CRYPTO/deploy/router/brain_spawn_helper.py",
+        "-"
+      ],
+      "exit": 0,
+      "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "name": "ruff-final-brain_spawn_helper"
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "--stdin-filename",
+        "C:/Users/NSDAA/CRYPTO/tests/unit/deploy/test_brain_status_root.py",
+        "-"
+      ],
+      "exit": 0,
+      "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "name": "ruff-final-test_brain_status_root"
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--no-cache",
+        "--check",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "deploy/router/brain_account_homes.py",
+        "deploy/router/brain_root_policy.py",
+        "deploy/router/brain_spawn_helper.py",
+        "tests/unit/deploy/test_brain_status_root.py"
+      ],
+      "exit": 0,
+      "log_sha256": "177f260a5645724013185e4b140c7045cc39e56c0c97b120f5cb23599f85f0de",
+      "name": "format-final"
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "mypy",
+        "--strict",
+        "--explicit-package-bases",
+        "--config-file",
+        "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-root-status-source-20261031\\mypy-cache-final",
+        "deploy/router/brain_account_homes.py",
+        "deploy/router/brain_root_policy.py",
+        "deploy/router/brain_spawn_helper.py",
+        "tests/unit/deploy/test_brain_status_root.py"
+      ],
+      "exit": 0,
+      "log_sha256": "d9a5631f7d87a741fbecc3236286d1792d22d349ff13846d71cdc9217307bb76",
+      "name": "mypy-final"
+    }
+  ],
+  "config_path": "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+  "config_sha256": "6352a7221d2a6ac8823f53aa77cac0f483c2b835c5cb85cfdc29227150d1b376",
+  "cwd_mypy": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-root-status-source-20261031\\files",
+  "earlier_stops_retained": [
+    "static-first.json",
+    "static-second.json"
+  ],
+  "exclusive_author_lock": "static-final.lock",
+  "format": "root-status-author-static.v1",
+  "initial_formatter_cwd_stop": "old PR48 path no longer existed, no source was written there; canonical config used and pinned instead",
+  "native": false,
+  "source_pins": {
+    "deploy/router/brain_account_homes.py": "b938d579fb98217e09aac7b5eaa248defdd23a5264540d3313a940333717d959",
+    "deploy/router/brain_root_policy.py": "0dd54309e51bdfd27ede5d20f600a01b2742cadfce9c01db414b67780905bc31",
+    "deploy/router/brain_spawn_helper.py": "c4a8ad3f29959d9e4fc1bab20832fcd8dda40201154bf6f680360b82c373015c",
+    "tests/unit/deploy/test_brain_status_root.py": "85e70812daf34b2b696a98747cd47056b728446c2724883c8522b52df1234e65"
+  }
+}

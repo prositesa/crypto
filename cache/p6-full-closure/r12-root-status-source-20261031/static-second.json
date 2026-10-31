@@ -1,0 +1,79 @@
+[
+  {
+    "name": "ruff-second-brain_account_homes",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:/Users/NSDAA/CRYPTO/pyproject.toml",
+      "--stdin-filename",
+      "C:/Users/NSDAA/CRYPTO/deploy/router/brain_account_homes.py",
+      "-"
+    ],
+    "exit": 0
+  },
+  {
+    "name": "ruff-second-brain_root_policy",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:/Users/NSDAA/CRYPTO/pyproject.toml",
+      "--stdin-filename",
+      "C:/Users/NSDAA/CRYPTO/deploy/router/brain_root_policy.py",
+      "-"
+    ],
+    "exit": 0
+  },
+  {
+    "name": "ruff-second-brain_spawn_helper",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:/Users/NSDAA/CRYPTO/pyproject.toml",
+      "--stdin-filename",
+      "C:/Users/NSDAA/CRYPTO/deploy/router/brain_spawn_helper.py",
+      "-"
+    ],
+    "exit": 0
+  },
+  {
+    "name": "ruff-second-test_brain_status_root",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:/Users/NSDAA/CRYPTO/pyproject.toml",
+      "--stdin-filename",
+      "C:/Users/NSDAA/CRYPTO/tests/unit/deploy/test_brain_status_root.py",
+      "-"
+    ],
+    "exit": 1
+  },
+  {
+    "name": "mypy-second",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "mypy",
+      "--strict",
+      "--explicit-package-bases",
+      "--config-file",
+      "C:/Users/NSDAA/CRYPTO/pyproject.toml",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-root-status-source-20261031\\mypy-cache-second",
+      "deploy/router/brain_account_homes.py",
+      "deploy/router/brain_root_policy.py",
+      "deploy/router/brain_spawn_helper.py",
+      "tests/unit/deploy/test_brain_status_root.py"
+    ],
+    "exit": 0
+  }
+]

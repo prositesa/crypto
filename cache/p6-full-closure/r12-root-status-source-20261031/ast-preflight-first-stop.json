@@ -1,0 +1,7 @@
+{
+  "format": "root-status-ast-preflight-stop.v1",
+  "native": false,
+  "tests_imported": false,
+  "cause": "Selector constant evaluator did not yet handle literal string multiplication in acc_ + 2*26 parameter. Full source/defaults/controlflow normalization assertions had passed; no source was changed.",
+  "next": "Use closed Constant/List/Tuple/Dict/USub/Add/Mult evaluator only; never eval/import tests."
+}

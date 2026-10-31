@@ -1,0 +1,127 @@
+--- before/deploy/router/brain_root_policy.py
++++ files/deploy/router/brain_root_policy.py
+@@ -85,7 +85,7 @@
+ _BIN_ROOT: Final = Path("/data/bin")
+ _HOME_ROOT: Final = Path("/home/ai")
+ _PRODUCTION_HOME_FILE: Final = Path("/usr/local/lib/trader-vps/brain_account_homes.py")
+-_PRODUCTION_HOME_SHA: Final = "323081ace9a36ba09bc18154df349da798460662fa446168d086543c7f42de07"
++_PRODUCTION_HOME_SHA: Final = "b938d579fb98217e09aac7b5eaa248defdd23a5264540d3313a940333717d959"
+ _PRODUCTION_PROBE_FILE: Final = Path("/usr/local/lib/trader-vps/brain_clock_probe.py")
+ _PRODUCTION_PROBE_SHA: Final = "259b6ddff0f614e0e164498865614f6230748413c074484b558af55c678e9cf3"
+ _PRODUCTION_MODULE_MODE: Final = 0o555
+@@ -1079,6 +1079,9 @@
+         mode = _text(value["helper_mode"])
+         if mode == "CALL":
+             fields = {name: item for name, item in value.items() if name not in _ACCOUNT_SELECTOR}
++            if fields.get("kind") == "STATUS":
++                _status_request(request, value)
++                return self._bound_launch(value, self._status(fields, row))
+             launch = self._call(fields, row)
+             if launch.kind == "VERSION":
+                 if set(value) & _ACCOUNT_SELECTOR:
+@@ -1190,6 +1193,90 @@
+             *peer, deadline_ns=deadline_ns, cleanup_deadline_ns=cleanup_deadline_ns
+         )
+         return _ClockReplyOperation(operation, nonce)
++
++    def _status(self, value: dict[str, object], row: _Profile) -> helper.Launch:
++        value = _mapping(
++            value,
++            frozenset(
++                {
++                    "helper_mode",
++                    "provider",
++                    "kind",
++                    "system",
++                    "prompt",
++                    "schema_id",
++                    "schema",
++                    "timeout_ms",
++                }
++            ),
++        )
++        if (
++            value["helper_mode"] != "CALL"
++            or value["kind"] != "STATUS"
++            or any(_text(value[name]) for name in ("system", "prompt", "schema_id", "schema"))
++        ):
++            raise helper.HelperError("frozen STATUS carries data")
++        argv = dict(row.commands).get("STATUS")
++        if not argv or any(
++            "model" in _SUBSTITUTION.findall(text)
++            for text in (*argv, *(text for _name, text in row.env))
++        ):
++            raise helper.HeldError("model-free frozen STATUS command unavailable")
++        timeout = min(
++            cast("int", row.timeout),
++            helper.CLOUD_CEILING_MS,
++            _integer(value["timeout_ms"], helper.CLOUD_CEILING_MS),
++        )
++        return helper.Launch(
++            row.provider,
++            row.uid,
++            row.binary,
++            _HOME_ROOT / row.provider.removesuffix("_cli"),
++            row.pin,
++            timeout,
++            row.account,
++            "CALL",
++            "STATUS",
++            protocol_version=self.protocol_version,
++        )
++
++    def status_timeout(self, launch: helper.Launch) -> int:
++        owner, context = self.account_homes, launch.account_context
++        if (
++            owner is None
++            or type(context) is not accounts.AccountContext
++            or launch.mode != "CALL"
++            or launch.kind != "STATUS"
++            or launch.model
++        ):
++            raise helper.HeldError("native STATUS account owner required")
++        try:
++            remaining = owner.status_remaining_ms(context)
++        except (accounts.AccountError, OSError):
++            raise helper.HeldError("STATUS context unavailable before spawn") from None
++        return min(
++            _integer(launch.timeout_ms, helper.CLOUD_CEILING_MS),
++            cast("int", self._selected(launch.provider).timeout),
++            _integer(remaining, helper.CLOUD_CEILING_MS),
++        )
++
++    def status_fence(self, launch: helper.Launch) -> None:
++        # Called after process/UID/stage cleanup but before a successful STATUS
++        # receipt, while the acknowledged lease and actual custody FDs remain held.
++        owner, context, custody = self.account_homes, launch.account_context, launch.home_custody
++        if (
++            owner is None
++            or type(context) is not accounts.AccountContext
++            or not isinstance(custody, accounts.HomeIdentity)
++        ):
++            raise helper.HeldError("native STATUS custody required")
++        self.verify_tree(launch)
++        try:
++            owner.check_status(context, custody)
++        except (accounts.AccountError, OSError):
++            raise helper.HeldError("STATUS post-run context or claim changed") from None
++        helper._require_home(launch)  # noqa: SLF001 -- same IMAGE custody judge.
++        helper._require_account(launch)  # noqa: SLF001 -- metadata only, never reads credentials.
+ 
+     def _call(self, value: dict[str, object], row: _Profile) -> helper.Launch:
+         required = frozenset(
+@@ -1336,6 +1423,14 @@
+         )
+ 
+ 
++def _status_request(request: bytes, value: dict[str, object]) -> None:
++    expected = json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode(
++        "ascii"
++    )
++    if not 0 < len(request) <= accounts.CONTEXT_CAP or request != expected:
++        raise helper.HelperError("STATUS requires bounded canonical metadata")
++
++
+ def _render(template: str, values: dict[str, str]) -> str:
+     def substitute(match: re.Match[str]) -> str:
+         if match[1] not in values:

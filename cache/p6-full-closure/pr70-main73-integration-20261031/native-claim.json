@@ -1,0 +1,24 @@
+{
+  "selectors": [
+    "tests/architecture/test_ctl_risk_scope.py",
+    "tests/architecture/test_exec_static.py",
+    "tests/architecture/test_import_contracts.py",
+    "tests/architecture/test_import_contracts_mv.py",
+    "tests/architecture/test_import_contracts_sb.py",
+    "tests/architecture/test_plans_static.py",
+    "tests/architecture/test_process_boundaries.py",
+    "tests/architecture/test_risk_static.py",
+    "tests/architecture/test_source_text.py",
+    "tests/architecture/test_tripwires.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/architecture/test_working_limits_writers.py",
+    "tests/unit/service/test_app.py",
+    "tests/safebox/frozen/test_boundary.py",
+    "tests/unit/boundary/test_scope_kr_rule.py"
+  ],
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "scope": "FIRST currentR12 package/metadata input architecture12 + app changedServer dependency + changedmanifest/importeverySBmodule + KRscopecontrol; exactcommonLedger/config/SI7 unitmodules are not replayed, Root2488 remainsonitsownsource. No globalpassinheritance.",
+  "actual_collection": "No skipped/deselected/error waiver, preserveactualfailures",
+  "phase_ready": false
+}

@@ -1,0 +1,244 @@
+--- before/deploy/router/brain_account_homes.py
++++ files/deploy/router/brain_account_homes.py
+@@ -109,6 +109,24 @@
+         "start_nonce",
+     }
+ )
++_STATUS_FIELDS: Final = frozenset(
++    {
++        "format",
++        "purpose",
++        "operation_id",
++        "provider_id",
++        "runner_uid",
++        "account_id",
++        "core_signin_session_id",
++        "account_add_record_hash",
++        "signin_admin_record_hash",
++        "boot_id",
++        "time_namespace",
++        "issued_mono_ns",
++        "expires_mono_ns",
++        "start_nonce",
++    }
++)
+ _CATALOG_FIELDS: Final = frozenset({"format", "provider_id", "account_id", "cli_uid", "chain"})
+ _IDENTITY_PARTS: Final = 2
+ _CHAIN_LENGTH: Final = 4
+@@ -217,6 +235,8 @@
+ 
+     @property
+     def operation_id(self) -> str:
++        if self.mode == "CALL" and self.kind == "STATUS":
++            return cast("str", self.values["operation_id"])
+         name = "core_signin_session_id" if self.mode == "LOGIN" else "call_id"
+         return cast("str", self.values[name])
+ 
+@@ -270,6 +290,29 @@
+         if kind or model:
+             raise AccountError("ACCOUNT_LOGIN_FIELDS_REFUSED")
+         return "login/" + provider + ".json"
++    if mode == "CALL" and kind == "STATUS":
++        if model or row["purpose"] != "POST_SIGNIN_STATUS":
++            raise AccountError("ACCOUNT_STATUS_FIELDS_REFUSED")
++        operation = _text(row["operation_id"], _DIGEST)
++        _text(row["core_signin_session_id"], _SESSION)
++        for name in ("account_add_record_hash", "signin_admin_record_hash"):
++            _text(row[name], _DIGEST)
++        identity = {
++            "format": "brain.post-signin-status-id.v1",
++            **{
++                name: row[name]
++                for name in (
++                    "provider_id",
++                    "account_id",
++                    "core_signin_session_id",
++                    "signin_admin_record_hash",
++                    "start_nonce",
++                )
++            },
++        }
++        if hashlib.sha256(_canonical(identity)[:-1]).hexdigest() != operation:
++            raise AccountError("ACCOUNT_STATUS_OPERATION_REFUSED")
++        return "status/" + provider + ".json"
+     call_id = _text(row["call_id"], _CALL)
+     payload = _text(row["call_payload_sha256"], _DIGEST)
+     _text(row["model"], _MODEL)
+@@ -302,14 +345,18 @@
+     if type(stamp) is not KernelStamp:
+         raise AccountHeldError("ACCOUNT_KERNEL_MEASUREMENT_REQUIRED")
+     stamp.__post_init__()
+-    if mode not in {"CALL", "LOGIN"} or (mode == "CALL" and kind not in _KINDS):
++    status = mode == "CALL" and kind == "STATUS"
++    if mode not in {"CALL", "LOGIN"} or (mode == "CALL" and kind not in _KINDS and not status):
+         raise AccountHeldError("ACCOUNT_OPERATION_CONTEXT_UNAVAILABLE")
+     row = _object(raw)
+-    expected = _LOGIN_FIELDS if mode == "LOGIN" else _CALL_FIELDS
++    expected = _STATUS_FIELDS if status else (_LOGIN_FIELDS if mode == "LOGIN" else _CALL_FIELDS)
+     if set(row) != expected or hashlib.sha256(raw).hexdigest() != sha256:
+         raise AccountError("ACCOUNT_CONTEXT_BINDING_REFUSED")
+     if (
+-        row["format"] != "brain.account-" + ("login" if mode == "LOGIN" else "call") + "-context.v1"
++        row["format"]
++        != "brain.account-"
++        + ("status" if status else ("login" if mode == "LOGIN" else "call"))
++        + "-context.v1"
+         or row["provider_id"] != provider
+         or row["account_id"] != account_id
+         or type(row["runner_uid"]) is not int
+@@ -651,6 +698,70 @@
+                     os.close(binding.descriptor)
+             finally:
+                 os.close(self.homes_descriptor)
++
++
++class StatusHomeIdentity(HomeIdentity):
++    """Held registered HOME plus the exact durable STATUS claim; read-only fencing."""
++
++    def __init__(
++        self,
++        context: AccountContext,
++        bindings: tuple[_DirectoryBinding, ...],
++        catalog: bytes,
++        homes_descriptor: int,
++        claims: int,
++        name: str,
++        raw: bytes,
++    ) -> None:
++        claims_descriptor: int | None = None
++        claim_descriptor: int | None = None
++        try:
++            claims_descriptor = os.dup(claims)
++            claim_descriptor = os.open(
++                name,
++                os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC,
++                dir_fd=claims_descriptor,
++            )
++            claim_identity = _file_identity(os.fstat(claim_descriptor))
++            super().__init__(context, bindings, catalog, homes_descriptor)
++        except BaseException:
++            if claim_descriptor is not None:
++                os.close(claim_descriptor)
++            if claims_descriptor is not None:
++                os.close(claims_descriptor)
++            os.close(homes_descriptor)
++            raise
++        self.claims_descriptor, self.claim_descriptor = claims_descriptor, claim_descriptor
++        self.claim_name, self.claim_raw = name, raw
++        self.claim_identity = claim_identity
++
++    def check(self) -> None:
++        super().check()
++        root = _open_root(CATALOG_ROOT, 0o700)
++        try:
++            current = _directory(self.claims_descriptor, 0, 0o700)
++            if (
++                _directory_identity(os.stat("claims", dir_fd=root, follow_symlinks=False))
++                != _directory_identity(current)
++                or _file_identity(os.fstat(self.claim_descriptor)) != self.claim_identity
++                or _read(self.claims_descriptor, self.claim_name, 0) != self.claim_raw
++                or _file_identity(
++                    os.stat(self.claim_name, dir_fd=self.claims_descriptor, follow_symlinks=False)
++                )
++                != self.claim_identity
++                or _file_identity(os.fstat(self.claim_descriptor)) != self.claim_identity
++            ):
++                raise AccountError("ACCOUNT_STATUS_CLAIM_CHANGED")
++        finally:
++            os.close(root)
++
++    def close(self) -> None:
++        if not self.closed:
++            try:
++                super().close()
++            finally:
++                os.close(self.claim_descriptor)
++                os.close(self.claims_descriptor)
+ 
+ 
+ def _catalog(raw: bytes, context: AccountContext) -> tuple[tuple[int, int], ...]:
+@@ -802,6 +913,8 @@
+             raise AccountError("ACCOUNT_PROVIDER_REFUSED")
+         if mode == "LOGIN":
+             valid = context_ref == "login/" + provider + ".json"
++        elif mode == "CALL" and kind == "STATUS":
++            valid = context_ref == "status/" + provider + ".json"
+         else:
+             valid = bool(
+                 re.fullmatch(r"calls/cal_[0-9A-HJKMNP-TV-Z]{26}\.[0-9a-f]{64}\.json", context_ref)
+@@ -843,6 +956,41 @@
+         ):
+             raise AccountError("ACCOUNT_CONTEXT_CHANGED")
+ 
++    def status_remaining_ms(self, context: AccountContext) -> int:
++        if type(context) is not AccountContext or (context.mode, context.kind, context.model) != (
++            "CALL",
++            "STATUS",
++            "",
++        ):
++            raise AccountHeldError("ACCOUNT_STATUS_CONTEXT_REQUIRED")
++        self.check_context(context)
++        stamp = self._stamp()
++        current = decode_context(
++            context.raw,
++            provider=context.provider,
++            account_id=context.account_id,
++            mode=context.mode,
++            kind=context.kind,
++            model=context.model,
++            reference=context.reference,
++            sha256=context.sha256,
++            stamp=stamp,
++        )
++        if current != context:
++            raise AccountError("ACCOUNT_STATUS_CONTEXT_CHANGED")
++        remaining = (
++            cast("int", context.values["expires_mono_ns"]) - stamp.monotonic_ns
++        ) // 1_000_000
++        if remaining <= 0:
++            raise AccountHeldError("ACCOUNT_CONTEXT_EXPIRED")
++        return remaining
++
++    def check_status(self, context: AccountContext, custody: HomeIdentity) -> None:
++        self.status_remaining_ms(context)
++        if type(custody) is not StatusHomeIdentity or custody.context != context:
++            raise AccountHeldError("ACCOUNT_STATUS_CLAIM_REQUIRED")
++        custody.check()
++
+     def prepare_login(self, context: AccountContext, lease_fd: int) -> HomeIdentity:
+         if type(context) is not AccountContext or context.mode != "LOGIN":
+             raise AccountError("ACCOUNT_LOGIN_CONTEXT_REQUIRED")
+@@ -861,11 +1009,17 @@
+         bindings: tuple[_DirectoryBinding, ...] = ()
+         identity: HomeIdentity | None = None
+         try:
+-            operation = context.mode + ":" + context.provider + ":" + context.operation_id
++            operation = (
++                ("STATUS" if context.mode == "CALL" and context.kind == "STATUS" else context.mode)
++                + ":"
++                + context.provider
++                + ":"
++                + context.operation_id
++            )
+             claim = hashlib.sha256(operation.encode("ascii")).hexdigest() + ".json"
+             # Reserve before any new HOME side effect. A crash keeps uncertainty
+             # durable; no later caller may reinterpret it as an unattempted login.
+-            _publish_new(
++            claim_raw = _publish_new(
+                 claims,
+                 claim,
+                 {
+@@ -898,7 +1052,12 @@
+                 bindings = _chain(context, create=False)
+             if _catalog(raw, context) != tuple(binding.identity for binding in bindings[1:]):
+                 raise AccountError("ACCOUNT_HOME_CATALOG_CHANGED")  # noqa: TRY301 -- Close owned chain.
+-            identity = HomeIdentity(context, bindings, raw, os.dup(homes))
++            if context.mode == "CALL" and context.kind == "STATUS":
++                identity = StatusHomeIdentity(
++                    context, bindings, raw, os.dup(homes), claims, claim, claim_raw
++                )
++            else:
++                identity = HomeIdentity(context, bindings, raw, os.dup(homes))
+             bindings = ()
+             identity.check()
+             self.check_context(context)

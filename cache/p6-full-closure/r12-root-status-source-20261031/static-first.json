@@ -1,0 +1,57 @@
+[
+  {
+    "name": "ruff-first",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:/Users/NSDAA/CRYPTO/pyproject.toml",
+      "deploy/router/brain_account_homes.py",
+      "deploy/router/brain_root_policy.py",
+      "deploy/router/brain_spawn_helper.py",
+      "tests/unit/deploy/test_brain_status_root.py"
+    ],
+    "exit": 1,
+    "log_sha256": "a1f5d825d4e15cccf9fba9f189f1b2108b840e1e750f9302256bddd43f1329c0"
+  },
+  {
+    "name": "format-first",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "format",
+      "--no-cache",
+      "--check",
+      "--config",
+      "C:/Users/NSDAA/CRYPTO/pyproject.toml",
+      "deploy/router/brain_account_homes.py",
+      "deploy/router/brain_root_policy.py",
+      "deploy/router/brain_spawn_helper.py",
+      "tests/unit/deploy/test_brain_status_root.py"
+    ],
+    "exit": 0,
+    "log_sha256": "177f260a5645724013185e4b140c7045cc39e56c0c97b120f5cb23599f85f0de"
+  },
+  {
+    "name": "mypy-first",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "mypy",
+      "--strict",
+      "--explicit-package-bases",
+      "--config-file",
+      "C:/Users/NSDAA/CRYPTO/pyproject.toml",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-root-status-source-20261031\\mypy-cache-first",
+      "deploy/router/brain_account_homes.py",
+      "deploy/router/brain_root_policy.py",
+      "deploy/router/brain_spawn_helper.py",
+      "tests/unit/deploy/test_brain_status_root.py"
+    ],
+    "exit": 1,
+    "log_sha256": "4a166ec60946e25356cba0ea31c207adf5e417cbfb8bc4c60fbee023be1eaebc"
+  }
+]

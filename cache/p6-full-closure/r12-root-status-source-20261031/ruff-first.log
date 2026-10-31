@@ -1,0 +1,141 @@
+complex-structure: `_serve_connection` is too complex (14 > 12)
+    --> deploy\router\brain_spawn_helper.py:1507:5
+     |
+1507 | def _serve_connection(
+     |     ^^^^^^^^^^^^^^^^^
+1508 |     connection: socket.socket,
+1509 |     *,
+     |
+
+too-many-branches: Too many branches (15 > 12)
+    --> deploy\router\brain_spawn_helper.py:1507:5
+     |
+1507 | def _serve_connection(
+     |     ^^^^^^^^^^^^^^^^^
+1508 |     connection: socket.socket,
+1509 |     *,
+     |
+
+too-many-statements: Too many statements (57 > 50)
+    --> deploy\router\brain_spawn_helper.py:1507:5
+     |
+1507 | def _serve_connection(
+     |     ^^^^^^^^^^^^^^^^^
+1508 |     connection: socket.socket,
+1509 |     *,
+     |
+
+undefined-name: Undefined name `cast`
+    --> deploy\router\brain_spawn_helper.py:2183:53
+     |
+2181 |     def status_timeout(self, launch: Launch) -> int:
+2182 |         self._status_custody(launch)
+2183 |         return _status_timeout(self.policy, launch, cast("int", launch.timeout_ms))
+     |                                                     ^^^^
+2184 |
+2185 |     def status_fence(self, launch: Launch) -> None:
+     |
+
+implicit-namespace-package: File `tests\unit\deploy\test_brain_status_root.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> tests\unit\deploy\test_brain_status_root.py:1:1
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\deploy\test_brain_status_root.py:9:1
+   |
+ 7 |   """
+ 8 |
+ 9 | / from __future__ import annotations
+10 | |
+11 | | import errno
+12 | | import hashlib
+13 | | import json
+14 | | import os
+15 | | from dataclasses import dataclass, replace
+16 | | from pathlib import Path
+17 | |
+18 | | import pytest
+19 | |
+20 | | from deploy.router import brain_account_homes as homes
+21 | | from deploy.router import brain_root_policy as policy
+22 | | from deploy.router import brain_spawn_helper as helper
+   | |______________________________________________________^
+23 |
+24 |   _PROVIDER = "codex_cli"
+   |
+help: Organize imports
+   |
+18 | import pytest
+   -
+19 | from deploy.router import brain_account_homes as homes
+   |
+
+pytest-raises-with-multiple-statements: `pytest.raises()` block should contain a single simple statement
+   --> tests\unit\deploy\test_brain_status_root.py:212:5
+    |
+210 |       elif fault == "duplicate":
+211 |           raw = raw[:-2] + b',"purpose":"POST_SIGNIN_STATUS"}\n'
+212 | /     with pytest.raises(homes.AccountError):
+213 | |         if fault == "model":
+214 | |             homes.decode_context(
+215 | |                 raw,
+216 | |                 provider=_PROVIDER,
+217 | |                 account_id=_ACCOUNT,
+218 | |                 mode="CALL",
+219 | |                 kind="STATUS",
+220 | |                 model="forbidden",
+221 | |                 reference="status/codex_cli.json",
+222 | |                 sha256=hashlib.sha256(raw).hexdigest(),
+223 | |                 stamp=homes.KernelStamp(_BOOT, "kernel-global", _ISSUED + 1),
+224 | |             )
+225 | |         elif fault == "hash":
+226 | |             homes.decode_context(
+227 | |                 raw,
+228 | |                 provider=_PROVIDER,
+229 | |                 account_id=_ACCOUNT,
+230 | |                 mode="CALL",
+231 | |                 kind="STATUS",
+232 | |                 model="",
+233 | |                 reference="status/codex_cli.json",
+234 | |                 sha256="f" * 64,
+235 | |                 stamp=homes.KernelStamp(_BOOT, "kernel-global", _ISSUED + 1),
+236 | |             )
+237 | |         else:
+238 | |             _decode(
+239 | |                 raw,
+240 | |                 reference="login/codex_cli.json"
+241 | |                 if fault == "reference"
+242 | |                 else "status/codex_cli.json",
+243 | |             )
+    | |_____________^
+
+pytest-raises-with-multiple-statements: `pytest.raises()` block should contain a single simple statement
+   --> tests\unit\deploy\test_brain_status_root.py:307:5
+    |
+305 |       if fault == "env-model":
+306 |           row = replace(row, env=(("EXTRA", "{model}"),))
+307 | /     with pytest.raises(helper.HelperError):
+308 | |         launch = _policy()._status(value, row)
+309 | |         _policy()._bound_launch(
+310 | |             {
+311 | |                 "helper_version": 2,
+312 | |                 "account_id": _ACCOUNT,
+313 | |                 "context_ref": "status/codex_cli.json",
+314 | |                 "context_sha256": "a" * 64,
+315 | |             },
+316 | |             launch,
+317 | |         )
+    | |_________^
+
+pytest-raises-too-broad: `pytest.raises(OSError)` is too broad, set the `match` parameter or use a more specific exception
+   --> tests\unit\deploy\test_brain_status_root.py:406:28
+    |
+404 |     custody.close()
+405 |     for fd in owned:
+406 |         with pytest.raises(OSError) as caught:
+    |                            ^^^^^^^
+407 |             os.fstat(fd)
+408 |         assert caught.value.errno == errno.EBADF
+    |
+
+Found 9 errors.
+[*] 1 fixable with the `--fix` option.

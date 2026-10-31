@@ -1,0 +1,13 @@
+{
+  "format": "root-status-old-behavior-ast-normalization.v1",
+  "native": false,
+  "proof": {
+    "deploy/router/brain_account_homes.py::AccountContext.operation_id": true,
+    "deploy/router/brain_account_homes.py::AccountHomes._prepare": true,
+    "deploy/router/brain_account_homes.py::AccountHomes.resolve": true,
+    "deploy/router/brain_account_homes.py::_operation_reference": true,
+    "deploy/router/brain_account_homes.py::decode_context": true,
+    "deploy/router/brain_root_policy.py::RootPolicy.resolve": true
+  },
+  "rules": "For HOME remove only explicit new STATUS cases/new local status and restore claim_raw assignment to original Expr. For Root resolve remove only new fields.get(kind) branch, retaining the original legacy STATUS denial. All six function bodies restore to exact frozen AST, plus separate exact helper two-call-site proof. No source/test imports/execution."
+}

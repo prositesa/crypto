@@ -1,0 +1,278 @@
+{
+  "cases": 58,
+  "format": "root-status-literal-selectors.v1",
+  "functions": 13,
+  "parameter_evaluator": "Constant/List/Tuple/Dict/USub/Add/Mult plus exact _ISSUED=1e9 and existing STAGING_CEILING_NS=300000*1e6; no eval/import/runtime execution",
+  "reserved_request_absent": true,
+  "selectors": [
+    {
+      "ast_sha256": "710966702508ec03cc5663403aff6215aedabd5a47a89bca6fe3a20d0216a0be",
+      "cases": 1,
+      "parameters": [],
+      "selector": "tests/unit/deploy/test_brain_status_root.py::test_status_document_binds_exact_operation_and_is_immutable"
+    },
+    {
+      "ast_sha256": "82529d54470d8429df676800729e946d254edef4a6d6bbef5cd4211ca25373f4",
+      "cases": 16,
+      "parameters": [
+        {
+          "names": [
+            "field",
+            "value"
+          ],
+          "values": [
+            [
+              "format",
+              "brain.account-login-context.v1"
+            ],
+            [
+              "purpose",
+              "LOGIN"
+            ],
+            [
+              "runner_uid",
+              true
+            ],
+            [
+              "runner_uid",
+              1131
+            ],
+            [
+              "provider_id",
+              "claude_cli"
+            ],
+            [
+              "account_id",
+              "acc_22222222222222222222222222"
+            ],
+            [
+              "core_signin_session_id",
+              "cal_11111111111111111111111111"
+            ],
+            [
+              "account_add_record_hash",
+              "unknown"
+            ],
+            [
+              "signin_admin_record_hash",
+              "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+            ],
+            [
+              "operation_id",
+              "0000000000000000000000000000000000000000000000000000000000000000"
+            ],
+            [
+              "start_nonce",
+              "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+            ],
+            [
+              "boot_id",
+              "00000000-0000-0000-0000-000000000000"
+            ],
+            [
+              "time_namespace",
+              "time:[7]"
+            ],
+            [
+              "issued_mono_ns",
+              true
+            ],
+            [
+              "expires_mono_ns",
+              1000000000
+            ],
+            [
+              "expires_mono_ns",
+              301000000001
+            ]
+          ]
+        }
+      ],
+      "selector": "tests/unit/deploy/test_brain_status_root.py::test_status_document_refuses_foreign_or_contradictory_lineage"
+    },
+    {
+      "ast_sha256": "caaa97f45d2f4f7930facc1322fd825592f4b5cbe28c47c0e7e656c4b5dbc9d2",
+      "cases": 7,
+      "parameters": [
+        {
+          "names": [
+            "fault"
+          ],
+          "values": [
+            "extra",
+            "missing",
+            "noncanonical",
+            "duplicate",
+            "reference",
+            "hash",
+            "model"
+          ]
+        }
+      ],
+      "selector": "tests/unit/deploy/test_brain_status_root.py::test_status_closed_schema_and_reference_do_not_fallback"
+    },
+    {
+      "ast_sha256": "cdb20a690f8c25d618fc1237f473828e1615669acd8979b2a7e86d5e0c06f6dc",
+      "cases": 1,
+      "parameters": [],
+      "selector": "tests/unit/deploy/test_brain_status_root.py::test_status_builder_is_model_free_bound_and_cannot_provision"
+    },
+    {
+      "ast_sha256": "9f7fe2ff8178f812ac9b58f3ad620399df4916f32e138323fb680e24409d5868",
+      "cases": 8,
+      "parameters": [
+        {
+          "names": [
+            "changes"
+          ],
+          "values": [
+            {
+              "model": "gpt-DATA"
+            },
+            {
+              "timeout_ms": true
+            },
+            {
+              "timeout_ms": 0
+            },
+            {
+              "timeout_ms": 300001
+            },
+            {
+              "prompt": "unauthorized"
+            },
+            {
+              "system": "x"
+            },
+            {
+              "schema": "{}"
+            },
+            {
+              "schema_id": "x"
+            }
+          ]
+        }
+      ],
+      "selector": "tests/unit/deploy/test_brain_status_root.py::test_status_builder_refuses_data_models_and_widened_timeouts"
+    },
+    {
+      "ast_sha256": "f19586f18bbdeb29e6b9eded8220cfc4d98e589eeca888ea783ebca6e6b5a7cf",
+      "cases": 5,
+      "parameters": [
+        {
+          "names": [
+            "fault"
+          ],
+          "values": [
+            "timeout-absent",
+            "command-absent",
+            "argv-model",
+            "env-model",
+            "owner-absent"
+          ]
+        }
+      ],
+      "selector": "tests/unit/deploy/test_brain_status_root.py::test_status_missing_production_prerequisite_stays_held"
+    },
+    {
+      "ast_sha256": "3415f9b19b8979db2b3c29d3a8786b1b662557737b395723e9b1ea46aab9ba7a",
+      "cases": 1,
+      "parameters": [],
+      "selector": "tests/unit/deploy/test_brain_status_root.py::test_status_timeout_reads_current_file_and_only_narrows"
+    },
+    {
+      "ast_sha256": "d1afdb5f1ee9a4cc94ede6b58f28946c7e9d9c756387733e5ab9875e657aa0dd",
+      "cases": 5,
+      "parameters": [
+        {
+          "names": [
+            "result"
+          ],
+          "values": [
+            true,
+            0,
+            -1,
+            5001,
+            null
+          ]
+        }
+      ],
+      "selector": "tests/unit/deploy/test_brain_status_root.py::test_helper_rejects_missing_or_non_narrowing_status_deadline"
+    },
+    {
+      "ast_sha256": "0fc54dcda009fe8b1374a2fb81d1ac456ff51545673af622e85ba0c17c095fda",
+      "cases": 3,
+      "parameters": [
+        {
+          "names": [
+            "target_kind"
+          ],
+          "values": [
+            "regular",
+            "symlink",
+            "hardlink"
+          ]
+        }
+      ],
+      "selector": "tests/unit/deploy/test_brain_status_root.py::test_real_no_replace_preserves_existing_claim_or_alias"
+    },
+    {
+      "ast_sha256": "22ab45aeacb3ec63186ff73219519b8232bac8cf85096fb7fc4f5783003c0c76",
+      "cases": 1,
+      "parameters": [],
+      "selector": "tests/unit/deploy/test_brain_status_root.py::test_status_claim_custody_owns_and_closes_real_descriptors"
+    },
+    {
+      "ast_sha256": "25d04653a987a36f77ccd2260a8ff56112c7b03a67b3124eb74d24f4c3a046ce",
+      "cases": 4,
+      "parameters": [
+        {
+          "names": [
+            "raw"
+          ],
+          "values": [
+            0,
+            256
+          ]
+        },
+        {
+          "names": [
+            "fail"
+          ],
+          "values": [
+            false,
+            true
+          ]
+        }
+      ],
+      "selector": "tests/unit/deploy/test_brain_status_root.py::test_status_postrun_fence_precedes_any_exited_observation"
+    },
+    {
+      "ast_sha256": "8fc8336f7602fcbaffe659ea714f3627662ae1d6f47e720bd39bb3d730577afa",
+      "cases": 1,
+      "parameters": [],
+      "selector": "tests/unit/deploy/test_brain_status_root.py::test_status_cancellation_preserves_terminal_cleanup_fact_without_success_fence"
+    },
+    {
+      "ast_sha256": "262f1d1988fe2e9b3a099e2d1088357fc797170b4bfe2786558eb1a967536b9d",
+      "cases": 5,
+      "parameters": [
+        {
+          "names": [
+            "fault"
+          ],
+          "values": [
+            "closed",
+            "whitespace",
+            "newline",
+            "escaped",
+            "oversize"
+          ]
+        }
+      ],
+      "selector": "tests/unit/deploy/test_brain_status_root.py::test_status_private_metadata_requires_canonical_bounded_bytes"
+    }
+  ],
+  "test_sha256": "85e70812daf34b2b696a98747cd47056b728446c2724883c8522b52df1234e65",
+  "tests_imported_or_executed": false
+}

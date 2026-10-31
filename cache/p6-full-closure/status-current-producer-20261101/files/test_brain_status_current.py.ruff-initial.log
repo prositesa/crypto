@@ -1,0 +1,47 @@
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\service\test_brain_status_current.py:111:5
+    |
+109 |     producer.revalidate(result)
+110 |     assert data.reads == 2
+111 |     assert value.journal.replay() == before and value.path.read_bytes() == permit
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Break down assertion into multiple parts
+    |
+110 |     assert data.reads == 2
+    -     assert value.journal.replay() == before and value.path.read_bytes() == permit
+111 +     assert value.journal.replay() == before
+112 +     assert value.path.read_bytes() == permit
+113 |
+    |
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\unit\service\test_brain_status_current.py:141:61
+    |
+139 |         assert intent is not None
+140 |     data.write()
+141 |     with pytest.raises(StatusCurrentUnavailableError, match="^STATUS_CURRENT_UNAVAILABLE$"):
+    |                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+142 |         producer.current(value.current, intent)
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\service\test_brain_status_current.py:156:5
+    |
+154 |         producer.revalidate(first)
+155 |     second = producer.current(value.current, intent)
+156 |     assert first.release != second.release and first.tree_sha256 == second.tree_sha256
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+157 |     producer.revalidate(second)
+    |
+help: Break down assertion into multiple parts
+    |
+155 |     second = producer.current(value.current, intent)
+    -     assert first.release != second.release and first.tree_sha256 == second.tree_sha256
+156 +     assert first.release != second.release
+157 +     assert first.tree_sha256 == second.tree_sha256
+158 |     producer.revalidate(second)
+    |
+
+Found 3 errors.
+[*] 2 fixable with the `--fix` option.

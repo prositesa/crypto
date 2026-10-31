@@ -1,0 +1,23 @@
+private-member-access: Private member accessed: `_status_contexts`
+  --> src\trader\sys\service\brain_status_current.py:69:13
+   |
+67 |     def _owner(self) -> None:
+68 |         if (
+69 |             self._runtime._status_contexts is not self._contexts
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+70 |             or self._contexts.clock is not self._runtime.clock
+71 |             or self._contexts.journal is not self._runtime.journal
+   |
+
+private-member-access: Private member accessed: `_measured`
+  --> src\trader\sys\service\brain_status_current.py:90:16
+   |
+88 |         ):
+89 |             raise StatusCurrentUnavailableError
+90 |         return self._contexts._measured(), hello
+   |                ^^^^^^^^^^^^^^^^^^^^^^^^
+91 |
+92 |     def _observe(self, session: Session, intent: StatusIntent) -> tuple[StatusCurrent, bytes]:
+   |
+
+Found 2 errors.

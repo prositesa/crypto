@@ -1,0 +1,56 @@
+unused-noqa: [*] Unused `noqa` directive (non-enabled: `SLF001`)
+   --> tests\probes\test_risk_stream_inputs_arm.py:180:50
+    |
+178 |     health, diagnostics = hub.health(), hub.diagnostics()
+179 |     current = hub.view.symbol(symbol)
+180 |     invalidation = hub._store.last_invalidation  # noqa: SLF001 - read-only native diagnostic
+    |                                                  ^^^^^^^^^^^^^^
+181 |     finding = None if invalidation is None else re.fullmatch(
+182 |         r"LOOP_STARVED_OR_RESUMED (LATE_TICK|CLOCK_STEP): wall ([0-9]+) ms", invalidation.reason
+    |
+help: Remove unused `noqa` directive
+    |
+179 |     current = hub.view.symbol(symbol)
+    -     invalidation = hub._store.last_invalidation  # noqa: SLF001 - read-only native diagnostic
+180 +     invalidation = hub._store.last_invalidation
+181 |     finding = None if invalidation is None else re.fullmatch(
+    |
+
+unused-noqa: [*] Unused `noqa` directive (non-enabled: `SLF001`)
+   --> tests\probes\test_risk_stream_inputs_arm.py:184:34
+    |
+182 |         r"LOOP_STARVED_OR_RESUMED (LATE_TICK|CLOCK_STEP): wall ([0-9]+) ms", invalidation.reason
+183 |     )
+184 |     keeper = hub._candle_keeper  # noqa: SLF001 - read-only native diagnostic
+    |                                  ^^^^^^^^^^^^^^
+185 |     history = None if keeper is None else keeper.last_report
+186 |     sessions = []
+    |
+help: Remove unused `noqa` directive
+    |
+183 |     )
+    -     keeper = hub._candle_keeper  # noqa: SLF001 - read-only native diagnostic
+184 +     keeper = hub._candle_keeper
+185 |     history = None if keeper is None else keeper.last_report
+    |
+
+avoidable-escaped-quote: [*] Change outer quotes to avoid escaping inner quotes
+   --> tests\probes\test_risk_stream_inputs_arm.py:256:13
+    |
+254 |         resumes=diagnostics.resumes,
+255 |         invalidation_kind=None if invalidation is None else cast(
+256 |             "Literal[\"LATE_TICK\", \"CLOCK_STEP\", \"OTHER\"]",
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+257 |             "OTHER" if finding is None else finding[1],
+258 |         ),
+    |
+help: Change outer quotes to avoid escaping inner quotes
+    |
+255 |         invalidation_kind=None if invalidation is None else cast(
+    -             "Literal[\"LATE_TICK\", \"CLOCK_STEP\", \"OTHER\"]",
+256 +             'Literal["LATE_TICK", "CLOCK_STEP", "OTHER"]',
+257 |             "OTHER" if finding is None else finding[1],
+    |
+
+Found 3 errors.
+[*] 3 fixable with the `--fix` option.

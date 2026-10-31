@@ -1,0 +1,40 @@
+{
+ "label": "SI5-META-FAILED-B",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-31T22:46:54.090147+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 89352,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 20.8,
+   "tail": "{\"files\": 2024, \"directories\": 183, \"skipped\": 0}",
+   "files": 2024,
+   "directories": 183,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 44.0,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 15
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

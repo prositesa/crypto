@@ -1,0 +1,160 @@
+{
+  "api": {
+    "constructor": "CoreStatusCurrentProducer(runtime: BrainRuntime, contexts: AccountContextPublisher)",
+    "current": "current(session: Session, intent: StatusIntent) -> StatusCurrent",
+    "failure": "StatusCurrentUnavailableError(\"STATUS_CURRENT_UNAVAILABLE\")",
+    "revalidate": "revalidate(identity: StatusCurrent) -> None"
+  },
+  "artifacts": {
+    "AST-scope-selectors-proof.json": "58d28cb8aeb6d93106e527f6c9cc2a1b81952763edd592347a0b22f69dc61233",
+    "brain_status_current.py": "f9943c8ad65e83db179f9cf26d448e0e0c9ccdff790538487a27a3f4979882a9",
+    "brain_status_current.py.format-final.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "brain_status_current.py.format-initial.json": "0734f70e8e81d0427abd5b257f2876a36dda78aa3701eb0073f24689a6eccd1b",
+    "brain_status_current.py.ruff-2.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "brain_status_current.py.ruff-final.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "brain_status_current.py.ruff-initial.log": "4c05374316c285a15424046c71a8e7786e98c2734a2840ba0e6bac3915be0f7b",
+    "inputs-before.json": "6679689f7bfbb4276384510dd298b51c9f98581e9dc6aa4557e7464f94291a5d",
+    "mypy-2.log": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2",
+    "mypy-initial.log": "838cd03a6c62d1872e8edd1ee68492c15f068655b24107d32874768a2739e465",
+    "mypy_test_brain_status_current.py": "d67e3be45168929a4fb7eeb8aa2e7464dd4480fee0e2c5f7f4dcb78f837ee47c",
+    "test_brain_status_current.py": "a1ad979590123fbef112154f1303eb85eba1aa36c6f58080002a93e2799f4034",
+    "test_brain_status_current.py.format-final.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "test_brain_status_current.py.format-initial.json": "0734f70e8e81d0427abd5b257f2876a36dda78aa3701eb0073f24689a6eccd1b",
+    "test_brain_status_current.py.ruff-2.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "test_brain_status_current.py.ruff-final.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "test_brain_status_current.py.ruff-initial.log": "62ad903fb5743f4c2512e117f677bcbce258e182f6defe1349490a3ba30c057e"
+  },
+  "authority": "Exact real Runtime-owned pending session/intent, bound concrete same-journal/same-Clock publisher and native context identity. Fixed installed_snapshot reads ONE retained native protected projection; version/tree/runnerUID extracted from those exact observation bytes, compared to validated current HELLO before/after. Retained source and release bytes bound; current native freshness rechecked from same copy after context fence. Caller record/intent copies establish no authority.",
+  "claim_sha256": "5c74ec756b14a77f3bf951eb7ddbfb86d60eb8962125198b9c05eea87250c07c",
+  "effective_scope": {
+    "amendments": [
+      "Brain AMENDMENT6/B6/B10: Core authenticates one runner per kernelUID1131..1139; runner UID split retained; attestd remains1120",
+      "SI6A/4.7: SafeBox attestation ownership preserved; no Core-to-SafeBox import or authority by DATA",
+      "LX AMENDMENT6/Linux-only custody",
+      "P5 AMENDMENT5 Core exchange-write restriction unchanged"
+    ],
+    "old_scope_evidence": "runtime-transport-policy-v1/contract-scope.json same three verified plan hashes",
+    "owner": "ROOT Phase6 / win-naji; author /root/p6_core_invocation",
+    "plans": {
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\brain-design\\PLAN.md": {
+        "bytes": 178170,
+        "sha256": "854c7307d482689a702533fac15ff865ad89749dada4db6f35532d8b91f8b2aa"
+      },
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-design\\PLAN.md": {
+        "bytes": 83644,
+        "sha256": "39918b4daaacbcf41361c751b203d5510f044552c6d5f105a37810fe41c552da"
+      },
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-design\\PLAN.md": {
+        "bytes": 572746,
+        "sha256": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d"
+      }
+    }
+  },
+  "git_or_worktree_writes": false,
+  "native_executed": false,
+  "preserved_static_failures": [
+    "mypy-initial.log: new absent WT path cannot be shadow-read; corrected by import-only cache static alias, not a source/native failure.",
+    "Initial Ruff diagnostics retained and corrected without old source/test edits."
+  ],
+  "pytest_executed": false,
+  "remaining_real_dependencies": [
+    "Authenticated current-proof delivery from actual Core owner to SafeBox StatusIdentityPort is NOT implemented or authorized by these two NEW files. No new socket/mount/schema/UID/grant is assumed.",
+    "Actual same BrainService/Runtime publisher constructor wiring and trusted caller route remain parent integration; these primitives are unused until explicitly composed.",
+    "SafeBox default identity None/HELD remains unchanged; no approval/release/HOME/officialidentity/canary/fullfactory/Root/target/P0/wholephase acceptance.",
+    "Parent must adopt files, qualify literal13 native cases plus concretely affected architecture inputs and integrated review before use."
+  ],
+  "scope": "Two NEW Core/test paths only; proposed bytes reside only in canonical cache. Existing sources/tests and 14-field STATUS context unchanged.",
+  "size": {
+    "Core_new_lines": 386,
+    "coordination_reserve_to400": 14,
+    "new_production_lines": 156,
+    "new_test_lines": 230
+  },
+  "source": {
+    "src/trader/sys/service/brain_status_current.py": {
+      "bytes": 6514,
+      "lines": 156,
+      "sha256": "f9943c8ad65e83db179f9cf26d448e0e0c9ccdff790538487a27a3f4979882a9"
+    },
+    "tests/unit/service/test_brain_status_current.py": {
+      "bytes": 9269,
+      "lines": 230,
+      "sha256": "a1ad979590123fbef112154f1303eb85eba1aa36c6f58080002a93e2799f4034"
+    }
+  },
+  "statics": {
+    "Ruff_no_cache": true,
+    "Ruff_stdin_format_check": true,
+    "UTF8_LF_AST": true,
+    "mypy_method": "Unadopted new production module checked directly. Static test copy changes ONLY ImportFrom trader.sys.service.brain_status_current -> brain_status_current; full AST equality after normalization proved. No WT/static overlay files. Existing dependencies follow-imports=silent; no whole project typecheck claim.",
+    "readonly_input_bytes_before_after_held": true,
+    "reserved_request_absent": true,
+    "strict_scoped_mypy": true
+  },
+  "status": "READY_FOR_PARENT_ADOPTION_AND_NATIVE_CHECKS_NOT_ACCEPTED",
+  "tests": {
+    "expected_cases": 13,
+    "scope": "Actual BrainJournal/Admin/context file publication and Runtime lifecycle reused. Native installation/boot/domain/Clock/HUMAN/authenticated channel leaves are explicitly DATA. Actual tester UID/stat/file mechanics are not faked. No native Core1001/Root/mount/HELLO transport proof.",
+    "selectors": [
+      {
+        "cases": 1,
+        "parameters": [],
+        "selector": "tests/unit/service/test_brain_status_current.py::test_actual_pending_owner_measured_bytes_and_hello_bind_without_journal_effects"
+      },
+      {
+        "cases": 6,
+        "parameters": [
+          {
+            "literal_values": [
+              "boot_id",
+              "time_namespace",
+              "tree",
+              "cli_version",
+              "absent",
+              "stale"
+            ],
+            "names": [
+              "changed"
+            ]
+          }
+        ],
+        "selector": "tests/unit/service/test_brain_status_current.py::test_wrong_or_stale_observation_cannot_be_replaced_by_desired_spec"
+      },
+      {
+        "cases": 1,
+        "parameters": [],
+        "selector": "tests/unit/service/test_brain_status_current.py::test_replaced_release_refuses_retained_record_and_same_hello_new_record_is_bound"
+      },
+      {
+        "cases": 1,
+        "parameters": [],
+        "selector": "tests/unit/service/test_brain_status_current.py::test_caller_copies_and_another_producer_are_not_owned_proof"
+      },
+      {
+        "cases": 2,
+        "parameters": [
+          {
+            "literal_values": [
+              "before",
+              "during"
+            ],
+            "names": [
+              "when"
+            ]
+          }
+        ],
+        "selector": "tests/unit/service/test_brain_status_current.py::test_actual_session_replacement_retires_permit_and_refuses_old_proof"
+      },
+      {
+        "cases": 1,
+        "parameters": [],
+        "selector": "tests/unit/service/test_brain_status_current.py::test_actual_permit_replacement_blocks_code_identity_even_with_same_hello"
+      },
+      {
+        "cases": 1,
+        "parameters": [],
+        "selector": "tests/unit/service/test_brain_status_current.py::test_missing_native_projection_and_unbound_owner_remain_unavailable"
+      }
+    ]
+  }
+}

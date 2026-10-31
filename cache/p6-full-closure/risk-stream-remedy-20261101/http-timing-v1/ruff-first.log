@@ -1,0 +1,129 @@
+typing-only-standard-library-import: Move standard library import `collections.abc.AsyncIterator` into a type-checking block
+  --> tests\probes\test_risk_http_timing_arm.py:11:29
+   |
+ 9 | import subprocess
+10 | import sys
+11 | from collections.abc import AsyncIterator
+   |                             ^^^^^^^^^^^^^
+12 | from contextlib import asynccontextmanager
+13 | from dataclasses import dataclass, replace
+   |
+help: Move into type-checking block
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\probes\test_risk_http_timing_arm.py:270:9
+    |
+268 |         outcome = (await asyncio.gather(task, return_exceptions=True))[0]
+269 |         assert native.seen is not None
+270 |         assert native.seen[0] is value and native.seen[1] is deadlines
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+271 |         if mode == "response":
+272 |             assert outcome is native.response
+    |
+help: Break down assertion into multiple parts
+    |
+269 |         assert native.seen is not None
+    -         assert native.seen[0] is value and native.seen[1] is deadlines
+270 +         assert native.seen[0] is value
+271 +         assert native.seen[1] is deadlines
+272 |         if mode == "response":
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\probes\test_risk_http_timing_arm.py:276:13
+    |
+274 |             assert outcome is native.failure
+275 |         else:
+276 |             assert task.cancelled() and isinstance(outcome, asyncio.CancelledError)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+277 |         assert forward.started == len(forward.timings) == 1
+278 |         assert forward.timings[0].returned == (mode == "response")
+    |
+help: Break down assertion into multiple parts
+    |
+275 |         else:
+    -             assert task.cancelled() and isinstance(outcome, asyncio.CancelledError)
+276 +             assert task.cancelled()
+277 +             assert isinstance(outcome, asyncio.CancelledError)
+278 |         assert forward.started == len(forward.timings) == 1
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\probes\test_risk_http_timing_arm.py:284:5
+    |
+283 | def _run() -> None:
+284 |     assert sys.gettrace() is None and sys.getprofile() is None
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+285 |     with TemporaryDirectory() as directory:
+286 |         path = Path(directory) / "intent.json"
+    |
+help: Break down assertion into multiple parts
+    |
+283 | def _run() -> None:
+    -     assert sys.gettrace() is None and sys.getprofile() is None
+284 +     assert sys.gettrace() is None
+285 +     assert sys.getprofile() is None
+286 |     with TemporaryDirectory() as directory:
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\probes\test_risk_http_timing_arm.py:313:5
+    |
+311 |         sys.stdout.write(report.model_dump_json() + "\n")
+312 |     assert report.machine == "aarch64"
+313 |     assert report.hub_closed and report.streams_closed
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+314 |     assert report.original_assertion_holds == (report.command_exit == 0)
+315 |     assert report.overflow == 0 and report.started == len(report.timings)
+    |
+help: Break down assertion into multiple parts
+    |
+312 |     assert report.machine == "aarch64"
+    -     assert report.hub_closed and report.streams_closed
+313 +     assert report.hub_closed
+314 +     assert report.streams_closed
+315 |     assert report.original_assertion_holds == (report.command_exit == 0)
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\probes\test_risk_http_timing_arm.py:315:5
+    |
+313 |     assert report.hub_closed and report.streams_closed
+314 |     assert report.original_assertion_holds == (report.command_exit == 0)
+315 |     assert report.overflow == 0 and report.started == len(report.timings)
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+316 |     assert [row.ordinal for row in report.timings] == list(range(report.started))
+317 |     assert all(row.elapsed_ns == row.ended_mono_ns - row.began_mono_ns >= 0 for row in report.timings)
+    |
+help: Break down assertion into multiple parts
+    |
+314 |     assert report.original_assertion_holds == (report.command_exit == 0)
+    -     assert report.overflow == 0 and report.started == len(report.timings)
+315 +     assert report.overflow == 0
+316 +     assert report.started == len(report.timings)
+317 |     assert [row.ordinal for row in report.timings] == list(range(report.started))
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> tests\probes\test_risk_http_timing_arm.py:317:101
+    |
+315 |     assert report.overflow == 0 and report.started == len(report.timings)
+316 |     assert [row.ordinal for row in report.timings] == list(range(report.started))
+317 |     assert all(row.elapsed_ns == row.ended_mono_ns - row.began_mono_ns >= 0 for row in report.timings)
+    |                                                                                                     ^^
+318 |     assert all(row.returned == (row.body_bytes is not None) for row in report.timings)
+319 |     assert [row.name for row in report.phases] == ["inputs_ready", "before_preview", "after_preview"]
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\probes\test_risk_http_timing_arm.py:319:101
+    |
+317 |     assert all(row.elapsed_ns == row.ended_mono_ns - row.began_mono_ns >= 0 for row in report.timings)
+318 |     assert all(row.returned == (row.body_bytes is not None) for row in report.timings)
+319 |     assert [row.name for row in report.phases] == ["inputs_ready", "before_preview", "after_preview"]
+    |                                                                                                     ^
+320 |     asyncio.run(_forwarding_control())
+    |
+
+Found 8 errors.
+[*] 5 fixable with the `--fix` option (1 hidden fix can be enabled with the `--unsafe-fixes` option).

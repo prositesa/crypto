@@ -1,0 +1,24 @@
+{
+  "actual_original_command_exit": 1,
+  "source_guard_path": "ConnectionSupervisor._guard -> ResumeGuard.tick -> _resumed -> MarketStateStore.invalidate_all; default ScenarioRiskWiring no explicit invalidation or restart.",
+  "actual_cause_unresolved": "Saved v1 observations omit native resume count and invalidation kind/time. No evidence selecting LATE_TICK vs CLOCK_STEP or precise hot path.",
+  "hypotheses_NOT_repairs": [
+    "native synchronous history/series capture cost",
+    "zero-latency scenario scheduling"
+  ],
+  "new_measurements": [
+    "resumes",
+    "sanitized actual invalidation kind/monotonic time/wall delta",
+    "actual loop-lag WindowStats",
+    "fixed keeper read/bootstrap/page counters",
+    "actual completed-history elapsed time or None"
+  ],
+  "source_fix_authored": false,
+  "no_changed_production": true,
+  "no_changed_wait_limits_or_original_assertion": true,
+  "format_stops_retained": [
+    "ruff-first.log: 2 unused noqa plus quote style",
+    "format-check-final.log: unsupported/misleading stdin check exited1; actual file format-path-check.log passed, source unchanged"
+  ],
+  "qualification": "DIAGNOSTIC ONLY, parent official ARM execution still required; no acceptance of original cold command."
+}

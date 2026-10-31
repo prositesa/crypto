@@ -2,3 +2,9 @@ gate SI5-ECHO-SIZE185-FULL: image trader-linux-test:c4c2f8cdce5c, logs .cache/li
 started tools
 started pytest-A
 started pytest-B
+  - new pytest failed in leg A: tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it
+  - new pytest failed in leg B: tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it
+  - new pytest failed in leg A: tests/safebox/frozen/test_boundary.py::test_every_safe_box_file_matches_its_manifest_sha256
+  - new pytest failed in leg B: tests/safebox/frozen/test_boundary.py::test_every_safe_box_file_matches_its_manifest_sha256
+  - new pytest failed in leg B: tests/safebox/gate/test_si5c_system.py::test_halt_and_venue_stop_work_while_2000_connections_arrive
+RED SI5-ECHO-SIZE185-FULL: 5 strict finding(s); pytest-A {'failed': 2, 'passed': 46123, 'skipped': 1}; pytest-B {'failed': 3, 'passed': 46122, 'skipped': 1}; .cache/linux-gate/SI5-ECHO-SIZE185-FULL/run-0001

@@ -1,0 +1,17 @@
+{
+  "cold_command_run_AST_exact_to_v2": true,
+  "inherits_actual_check_and_bootstrap_without_override": true,
+  "original_super_preview_exact_six_native_objects": true,
+  "resource_change_only": "dataclasses.replace(native, http=ForwardHttp(native.http,native.clock)); all other original resource fields and original HTTP/clock retained by identity",
+  "forward_send_exact_ABI": true,
+  "only_forward_send_await": "self.native.send(request, deadlines)",
+  "returns_exact_native_response": true,
+  "no_exception_handler_or_retry": true,
+  "finally_observation": "Frozen dataclass timing only; no model revalidation within exception/cancellation propagation. Unknown intervals become None without failure; no raw query output.",
+  "no_sleep_trace_profile_monkeypatch": true,
+  "control": "Outside cold child, actual asyncio Events + task.cancel/gather prove exact request/deadlines/response and exception identity, actual cancellation propagation, native close forwarding. DATA-only seam, no auth/kernel proof.",
+  "original_production_and_existing_tests_unwritten": true,
+  "clock_read_scope": "Existing injected native Clock only in forwarding; actual SystemClock in unmeasured DATA control only.",
+  "literal_parametrize_count": 0,
+  "reserved_request_absent_from_parametrize": true
+}

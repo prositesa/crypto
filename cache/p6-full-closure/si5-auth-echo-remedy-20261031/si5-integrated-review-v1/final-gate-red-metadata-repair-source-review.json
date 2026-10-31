@@ -1,0 +1,73 @@
+{
+  "format": "si5-final-gate-red-metadata-repair-source-review-v1",
+  "at_utc": "2026-10-31T22:47:36.795499+00:00",
+  "reviewer": "/root/p7_integrated_review",
+  "same_batch": true,
+  "source_review_status": "CLOSED0_BOUNDED_METADATA_ORACLE_SOURCE",
+  "source_head": "97d6ec804f22369c41029deeadd0ac7f5581cd5d",
+  "tracked_count": 2024,
+  "zip_sha256": "f69aec1e3cb21e379431568567cff6095eeb6e5560c5cc41876cf1b4c20ef4df",
+  "product_test_pins_held": {
+    "src/trader_safebox/gate/websock.py": "c75e071012ef83ca35a9c29e674b5ae471c9fa6cbfe7923a8090b746375bc633",
+    "tests/safebox/gate/test_websock.py": "05e47293ad820ce3a76a3b09fea30fa2024f9ba30febc9fa34481a963c932877"
+  },
+  "manifest_sha256": "9d154e0156c08b30f5f060a4c4865b317aac13c2c7ec7d9da73cc4378dc9ce32",
+  "tripwire_sha256": "656102216de167c3f6184c9bde62f7ad83f905fb312a8845e3591d61f76b2471",
+  "proof_sha256": "58a9f748d17b2f69cdafc00981298813998c49bc796120894e78d88f879cd741",
+  "source_assessment": [
+    "Only two existing FILE SHA fields now bind the already-reviewed c75/05e472 bytes; complete parsed TOML exact after restoring those fields, including every bind/lock. No grant/capability/MATRIX/authority change.",
+    "Whole tripwire module AST is exact after restoring one expected lexical identifier count5 to4. Actual tokenizer identifies precisely five ListenKey tokens at65(import),624,643(new _has_secret parameter annotation),674,687. Same path/rule/token triple and every assertion held; no general allowance/exemption.",
+    "97d6 vs8bcd frozen manifest differs only HANDOFF/MANIFEST/tripwire; all2021 other members exact by recorded manifest. This is a new global manifest/oracle input, so original failures are not retroactively qualified."
+  ],
+  "new_production_findings": [],
+  "original_whole_gate": {
+    "result_sha256": "4754a3ef23d615fbd21f193ea37bcb78f4c3f4ecc0e685f2756c437af078e2a0",
+    "log_sha256": "9dbcbae40de8f6dff9adfbbc65bbe55fb09cca6935a2d099425c00a872ef3a9f",
+    "source_head": "8bcd814134f4498a473cfe502438cbbb6d4bc5b3",
+    "counts": {
+      "pytest-A": {
+        "failed": 2,
+        "passed": 46123,
+        "skipped": 1
+      },
+      "pytest-B": {
+        "failed": 3,
+        "passed": 46122,
+        "skipped": 1
+      }
+    },
+    "state": "RED_PRESERVED",
+    "known_router_latency_skip1_per_leg_unchanged": true,
+    "source_ZIP_wrapper_image_held": true,
+    "summary_head_unknown_preserved": true
+  },
+  "flood_failed_only_actual": {
+    "result_sha256": "442c0c1b8a08b98ee5e3ecba68879be8e5763a7c546385835469eb502c977a4a",
+    "log_sha256": "058371787f15f00d0c7dbb54f7032ee1a85846718ea3af02f0e80ae754f265a1",
+    "state": "QUALIFIED_FOCUSED_ONLY",
+    "cases": 1,
+    "original_failure_not_upgraded": true,
+    "no_fixed_flake_or_wholegate_claim": true
+  },
+  "SIZE_manual_flags": {
+    "retained_actual_Git_8bcd_SAFE_BOX_lines": 185,
+    "new_manifest_added_plus_removed_lines": 4,
+    "new_tripwire_added_plus_removed_lines": 2,
+    "code_test_metadata_combined_lines": 191,
+    "final_actual_Git_bundle_including_HANDOFF_numstat": "PARENT_FINAL_QUALIFICATION_OPEN",
+    "no_commit_count_waiver": true,
+    "mechanical_test_count_change_flag": "Retain for final classifier/manual rationale: exact target-token inventory repair, all other assertions and pinned triples unchanged; not blanket TEST_WEAKENING waiver. Required final additional reviews remain as applicable.",
+    "SAFE_BOX_two_other_vendor_review_install_approval_token_debt": "OPEN_NOT_CLAIMED",
+    "whole_gate_GREEN": "OPEN"
+  },
+  "remaining": [
+    "Actual failed/affected metadata architecture/frozen-manifest cases on both legs for97d6.",
+    "Required authoritative final-candidate gate disposition remains OPEN; focused results cannot upgrade original whole RED.",
+    "Persistent target ARM cold-risk original failure and current diagnostic/fix qualification remain OPEN.",
+    "Final actual numstat/SIZE/manual flags/reviews, verified merge/release acceptance remain OPEN."
+  ],
+  "merge_ready": false,
+  "whole_SI5_P5_P6_accepted": false,
+  "reviewer_native_Git_source_docs_actions": false,
+  "prior_report_sha256": "8bd4b5af1b663695828cd8cbb139fc8f7f79122aa406eff1de771a2a8bd9522f"
+}

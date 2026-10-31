@@ -1,0 +1,22 @@
+{
+  "manifest_ONLY_two_FILE_sha_changes": {
+    "src/trader_safebox/gate/websock.py": {
+      "before": "512cc99f63151b4184f4cd6ddb2eae1be1e2bfe7a6cbefbf55512db7db57de8c",
+      "after": "c75e071012ef83ca35a9c29e674b5ae471c9fa6cbfe7923a8090b746375bc633"
+    },
+    "tests/safebox/gate/test_websock.py": {
+      "before": "eadec000b1c6b65238b1925c9bc41be3a33ed46a0b641724ea4ae1924c8d8798",
+      "after": "05e47293ad820ce3a76a3b09fea30fa2024f9ba30febc9fa34481a963c932877"
+    }
+  },
+  "all_other_TOML_fields_bind_locks_exact": true,
+  "tripwire_ONLY_one_occurrence_count_change": "one new ListenKey parameter annotation at _has_secret;4->5",
+  "pinned_grant_triples_and_all_asserts_exact": true,
+  "product_and_auth_echo_test_bytes_unchanged": true,
+  "first_static_cache_access_failure_preserved": true,
+  "same_rule_no_cache_static": "GREEN",
+  "original_fullgate": "RED raw9dbcbae40de8f6dff9adfbbc65bbe55fb09cca6935a2d099425c00a872ef3a9f",
+  "B_failed_only": "PASS raw058371787f15f00d0c7dbb54f7032ee1a85846718ea3af02f0e80ae754f265a1",
+  "target_risk_failure": "OPEN",
+  "readiness": false
+}

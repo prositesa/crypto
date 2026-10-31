@@ -1,0 +1,117 @@
+{
+  "status": "SOURCE_CLOSED0_BOUNDED_CURRENT_PRIMITIVE_NATIVE_INPUT_QUALIFICATION_OPEN",
+  "at_utc": "2026-10-31T22:39:34.677539+00:00",
+  "reviewer": "/root/p7_integrated_review",
+  "same_integrated_batch": true,
+  "source_head": "2041c77405d83c6d64a98b265b7d85db42f3ea49",
+  "ready_sha256": "fe082401f70a9bd01564cf8b83c5219378367412e388e05bc8f21c496157f73a",
+  "source_pins": {
+    "src/trader/sys/service/brain_status_current.py": "f9943c8ad65e83db179f9cf26d448e0e0c9ccdff790538487a27a3f4979882a9",
+    "tests/unit/service/test_brain_status_current.py": "a1ad979590123fbef112154f1303eb85eba1aa36c6f58080002a93e2799f4034"
+  },
+  "readonly9pins": {
+    "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+    "src/trader/agent/brain/runtime.py": "02cd62747742cb395bc1722f162ff2147e0f9f10017c035d2d260a594e2e9a15",
+    "src/trader/sys/service/brain_account_context.py": "362f6517460d8617ae01a1893917ed9ea8633fdf69bfbf62694c5c0b9dee83ff",
+    "src/trader/sys/service/brain_installation.py": "55ae3f2eb211cd13dcafc876a34a6b47fd62f2836048762fd5f5c1e3aff62536",
+    "src/trader_domain/brain_wire.py": "df369b2f63fe234a5b23eef2ab9d2f1dd23342adbdabf4205be3871043188600",
+    "src/trader_safebox/attestd/status_execution.py": "ed88e89dad890f3dae78ef31ca3321ed9e5c095c3a7174f79624bb0f883ac5ed",
+    "tests/unit/service/test_brain_account_context.py": "b3e39109a476eab7d7b87ccbfd953258246f907c0696f87086f76d75d187e03f",
+    "tests/unit/service/test_brain_account_status.py": "1a87a584a70640a899e932dce445101fab4893c9ea691e1e740f07ebb1f45133",
+    "tests/unit/service/test_brain_installation.py": "7c1684330d1c66d80cab682f2779cf12159df642817c47b28dff2cc3579fdd90"
+  },
+  "readonly9pins_verified": true,
+  "effective_plan_pins": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\brain-design\\PLAN.md": "854c7307d482689a702533fac15ff865ad89749dada4db6f35532d8b91f8b2aa",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-design\\PLAN.md": "39918b4daaacbcf41361c751b203d5510f044552c6d5f105a37810fe41c552da",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-design\\PLAN.md": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d"
+  },
+  "scope": "New local Core-owned current STATUS identity primitive only; no authenticated delivery/factory or native installation acceptance.",
+  "source_verdict": "CLOSED0: no concrete production safety/authority/ownership defect found in the bounded primitive on these exact inputs.",
+  "source_assessment": [
+    {
+      "path": "src/trader/sys/service/brain_status_current.py",
+      "lines": "60-90",
+      "finding": "Exact BrainRuntime and AccountContextPublisher, same Runtime-bound owner/Clock/journal; exact Runtime Session and StatusIntent object identity; current runner UID +30/current strict HELLO start nonce; delegates actual pending permit and lineage validation. Copies and alternate producers do not establish authority."
+    },
+    {
+      "path": "src/trader/agent/brain/runtime.py",
+      "lines": "1201-1227",
+      "finding": "pending_status checks actual VERIFYING/current session, availability, same pending intent, installation admission and original unrenewed permit expiry; exact bound owner.check_status reads real protected context."
+    },
+    {
+      "path": "src/trader/sys/service/brain_account_context.py",
+      "lines": "643-689",
+      "finding": "Existing protected STATUS candidate is canonical closed14, exact SHA/IDs/nonce/window/native boot-domain and journal provenance; LOGIN lineage plus held FD/path rereads are rechecked. New primitive does not replace this with cached DATA."
+    },
+    {
+      "path": "src/trader/sys/service/brain_status_current.py",
+      "lines": "92-132",
+      "finding": "Fixed installed_snapshot returns one retained native protected byte copy. Strict existing decoder rechecks freshness/native boot-domain after the context fence. Actual observation UID/version/tree must match current authenticated Session HELLO; release bytes and entire observation hash are retained. No desired specs/pins fallback."
+    },
+    {
+      "path": "src/trader/sys/service/brain_status_current.py",
+      "lines": "134-156",
+      "finding": "One retained record per provider; exact owner record identity plus complete data equality is revalidated from a fresh protected read. Exceptions fail closed and do not alter/clear Runtime debt, budgets, journal or context."
+    }
+  ],
+  "test_review": {
+    "functions": 7,
+    "literal_cases": 13,
+    "reserved_request_absent": true,
+    "real_component_inputs": "Actual BrainAdmin/BrainJournal/Runtime and protected tester LOGIN/STATUS files; real retirement/replacement call paths and copy denial.",
+    "DATA_limits": "Native projection mount/measurement leaves, native boot/domain, clock, authenticated channel, HUMAN and installed observation inputs are explicitly DATA. This is not native Core1001, Root mount, approved installation, authenticated HELLO or SafeBox delivery evidence.",
+    "open_fixture_observation": {
+      "id": "STATUS-CURRENT-INPUT-01",
+      "severity": "verification blocker",
+      "status": "SOURCE_CONFIRMED_REACHABILITY_HAZARD_AWAIT_ACTUAL_TRACE",
+      "path": "tests/unit/service/test_brain_status_current.py",
+      "line": 214,
+      "causal_source": "value.path.write_bytes attempts to overwrite actual protected STATUS file. Existing AccountContextPublisher._publish sets _FILE_MODE=0o444 at context.py:59,780; native unprivileged tester may fail before expected revalidate refusal at215-216. This is not evidence of a production permit bypass.",
+      "minimal_expected_remedy": "After actual trace confirms, alter only the owned DATA fixture using real protected replacement or other explicitly owned safe file mutation; preserve malformed bytes, final refusal assertions and all production guards. Run only previously unreached changed case, retain original failure and all unaffected inputs."
+    }
+  },
+  "statics": {
+    "real_package_Ruff_format_strict_mypy_exit0": true,
+    "log_sha256": {
+      "parent-static-0.log": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0",
+      "parent-static-1.log": "97d85b4b6c185a05396e2d09a3c304ff0f7cc77f8b7b7bb7989ec6cd875b3898",
+      "parent-static-2.log": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2"
+    },
+    "initial_alias_stop_preserved": true
+  },
+  "native": {
+    "state": "RUNNING_NOT_REVIEWED_FINAL",
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-status-current1\\P6-STATUS-CURRENT13-AFFECTED-result.json",
+    "frozen_head": "2041c77405d83c6d64a98b265b7d85db42f3ea49",
+    "tracked_count": 2187,
+    "zip_sha256": "9605fd8182b2def5c2eddf40f95f746e546bf385d55aa0e4c30f733fd2151cff",
+    "scope": "new13 plus six affected architecture modules; no final result inferred from live progress"
+  },
+  "classification": {
+    "CORE": true,
+    "new_source_lines": 156,
+    "new_test_lines": 230,
+    "two_source_total": 386,
+    "parent_coordination_lines_reported": 2,
+    "bounded_bundle_reported": 388,
+    "bounded_CORE400_limit_met": true,
+    "whole_PR48_SIZE_final_split_open": true,
+    "SI925_manual_classification_fullgate_debt_open": true,
+    "no_new_wire_mount_UID_grant_SafeBox_import_or_Core_exchange_IO": true
+  },
+  "effective_scope": "Brain6 B6/B10 actual runner/HELLO and UID ownership; Linux-only; SI6A/4.7 custody boundaries; P5 AM5 remains unchanged. Existing plan hash preflight retained; no frozen ABI or invariant expansion claimed.",
+  "remaining_mandatory_work": [
+    "Final actual native13/affected architecture result and any failed input qualification.",
+    "Actual same BrainService/Runtime publisher constructor and caller.",
+    "Authenticated Core-to-SafeBox StatusIdentityPort producer/consumer transport with genuine current HELLO/installed identity; default SafeBox HELD stays.",
+    "Actual Root/context-expiry cancellation witness and remaining IR26 end-to-end/ARM/factory/P0 acceptance.",
+    "Final reviewable SIZE split/manual flags/SI925 classification/whole authoritative gates/verified merge and release."
+  ],
+  "previous_P6_IR26_evidence_retained": "No new judgment or upgrade of previously bounded queued-C/EPIPE/native/Root/ARM receipts; full IR26 remains OPEN.",
+  "merge_ready": false,
+  "whole_phase6": "OPEN",
+  "native_executed_by_reviewer": false,
+  "source_or_git_edits_by_reviewer": false,
+  "prior_report_sha256": "f1c916544e2c6a8eb5137e3dd6b04645573695839bb1e17c5aac1621c75b7f37"
+}

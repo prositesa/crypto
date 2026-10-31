@@ -1,0 +1,142 @@
+{
+  "effective_plans": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\brain-design\\PLAN.md": {
+      "bytes": 178170,
+      "sha256": "854c7307d482689a702533fac15ff865ad89749dada4db6f35532d8b91f8b2aa"
+    },
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-design\\PLAN.md": {
+      "bytes": 83644,
+      "sha256": "39918b4daaacbcf41361c751b203d5510f044552c6d5f105a37810fe41c552da"
+    },
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-design\\PLAN.md": {
+      "bytes": 572746,
+      "sha256": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d"
+    }
+  },
+  "expected_cases": 13,
+  "literal_selectors": [
+    {
+      "cases": 1,
+      "parameters": [],
+      "selector": "tests/unit/service/test_brain_status_current.py::test_actual_pending_owner_measured_bytes_and_hello_bind_without_journal_effects"
+    },
+    {
+      "cases": 6,
+      "parameters": [
+        {
+          "literal_values": [
+            "boot_id",
+            "time_namespace",
+            "tree",
+            "cli_version",
+            "absent",
+            "stale"
+          ],
+          "names": [
+            "changed"
+          ]
+        }
+      ],
+      "selector": "tests/unit/service/test_brain_status_current.py::test_wrong_or_stale_observation_cannot_be_replaced_by_desired_spec"
+    },
+    {
+      "cases": 1,
+      "parameters": [],
+      "selector": "tests/unit/service/test_brain_status_current.py::test_replaced_release_refuses_retained_record_and_same_hello_new_record_is_bound"
+    },
+    {
+      "cases": 1,
+      "parameters": [],
+      "selector": "tests/unit/service/test_brain_status_current.py::test_caller_copies_and_another_producer_are_not_owned_proof"
+    },
+    {
+      "cases": 2,
+      "parameters": [
+        {
+          "literal_values": [
+            "before",
+            "during"
+          ],
+          "names": [
+            "when"
+          ]
+        }
+      ],
+      "selector": "tests/unit/service/test_brain_status_current.py::test_actual_session_replacement_retires_permit_and_refuses_old_proof"
+    },
+    {
+      "cases": 1,
+      "parameters": [],
+      "selector": "tests/unit/service/test_brain_status_current.py::test_actual_permit_replacement_blocks_code_identity_even_with_same_hello"
+    },
+    {
+      "cases": 1,
+      "parameters": [],
+      "selector": "tests/unit/service/test_brain_status_current.py::test_missing_native_projection_and_unbound_owner_remain_unavailable"
+    }
+  ],
+  "mypy_import_alias_only_AST_proved": true,
+  "mypy_success_log": "mypy-2.log",
+  "native_executed": false,
+  "new_paths": {
+    "src/trader/sys/service/brain_status_current.py": {
+      "Ruff_check": true,
+      "Ruff_format_check": true,
+      "UTF8_LF_AST": true,
+      "bytes": 6514,
+      "functions": {
+        "__init__": "5e4f50a51ee33d2ca737a878eff91a916b656dd4b439307454e8a787d5d10aa6",
+        "_fence": "75b61eb91a47046fe96e7b961ef91fed244f7c394a0500a510ed3617f17a1bb0",
+        "_observe": "fd760d07583af0ed9b5b0542302bbd034237cadcdf000236e842731522466fc1",
+        "_owner": "a5e8e15d951c0cdd7140e15dc2b686419aa811b5182b90b7aad0a3abde5acf2f",
+        "current": "7686fead58289bb7cd93f78e5df2239d4343cade9ce6ab066ee60964c56871d2",
+        "revalidate": "525028c33a9766ff6ea75fe89403ef04629eb0aca15f60afb94c33dbf5c5290b"
+      },
+      "lines": 156,
+      "sha256": "f9943c8ad65e83db179f9cf26d448e0e0c9ccdff790538487a27a3f4979882a9",
+      "worktree_new_path_absent": true
+    },
+    "tests/unit/service/test_brain_status_current.py": {
+      "Ruff_check": true,
+      "Ruff_format_check": true,
+      "UTF8_LF_AST": true,
+      "bytes": 9269,
+      "functions": {
+        "__init__": "6a8b4b613e1f71253d580b67b3fa48a6f96743b480e2adf09ad4780bcab9d679",
+        "current_data": "e0a425048aaa78676a25051fc3610292ac466285418c326ec14e177f47cf2a9b",
+        "read": "dbb01f2b2ec6ee430a2f643825c436b5e217dd8869b24f75eb47401a5d3af432",
+        "read_then_retire": "4da0abdac3a4f8cd785ef0cda617abbae93e17f9c6689bb55c645c641bbc50cb",
+        "release": "4a3eaf6a053759b5eee0ba2c1c196c1d49e875a2e3038939bc6e8da8fb802dcb",
+        "retire": "06dc4b5fdb8e8888979ef8af62995789b29f5e68f673cc94d994e3da926943c4",
+        "test_actual_pending_owner_measured_bytes_and_hello_bind_without_journal_effects": "38bbed983161a9a386b94834c1aa3e26139fbc5d65770daf03283bc9631556fd",
+        "test_actual_permit_replacement_blocks_code_identity_even_with_same_hello": "93c07744ae94ddc9ed55822cd0e88699eb3d16fdab64af9d0d183ee5fa9dd65e",
+        "test_actual_session_replacement_retires_permit_and_refuses_old_proof": "c53a04ee0acf320e42123b2477bfe549f9c57bc174d6e81a3c358060af0bdcde",
+        "test_caller_copies_and_another_producer_are_not_owned_proof": "8da2d4cc62662769d41e37e2675ffef441adfd861d93727bad497b809bdbf344",
+        "test_missing_native_projection_and_unbound_owner_remain_unavailable": "489f22be28c7b7d1ed412ae6db266e2ba38b1cea57fe79620be5a90bb55b9b3f",
+        "test_replaced_release_refuses_retained_record_and_same_hello_new_record_is_bound": "ef6f505d3866b91862925cbdec1ccdfeb9f9049f1a46676a1e9e09c2c312c852",
+        "test_wrong_or_stale_observation_cannot_be_replaced_by_desired_spec": "e4c4ff681be844d7463b9b886837cb67ec0e3fb431975e8a9fac67ece473db2f",
+        "write": "87ef1d9f403d5bb8d383118ff2be61bcf2162d39fd1cf810c7a6464054cd5ddd"
+      },
+      "lines": 230,
+      "sha256": "a1ad979590123fbef112154f1303eb85eba1aa36c6f58080002a93e2799f4034",
+      "worktree_new_path_absent": true
+    }
+  },
+  "no_SafeBox_or_desired_SPECS_import": true,
+  "no_new_wire_mount_context_schema_or_port_activation": true,
+  "production_only_fixed_native_reader": true,
+  "pytest_executed": false,
+  "readonly_inputs_before_after_held": {
+    "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+    "src/trader/agent/brain/runtime.py": "02cd62747742cb395bc1722f162ff2147e0f9f10017c035d2d260a594e2e9a15",
+    "src/trader/sys/service/brain_account_context.py": "362f6517460d8617ae01a1893917ed9ea8633fdf69bfbf62694c5c0b9dee83ff",
+    "src/trader/sys/service/brain_installation.py": "55ae3f2eb211cd13dcafc876a34a6b47fd62f2836048762fd5f5c1e3aff62536",
+    "src/trader_domain/brain_wire.py": "df369b2f63fe234a5b23eef2ab9d2f1dd23342adbdabf4205be3871043188600",
+    "src/trader_safebox/attestd/status_execution.py": "ed88e89dad890f3dae78ef31ca3321ed9e5c095c3a7174f79624bb0f883ac5ed",
+    "tests/unit/service/test_brain_account_context.py": "b3e39109a476eab7d7b87ccbfd953258246f907c0696f87086f76d75d187e03f",
+    "tests/unit/service/test_brain_account_status.py": "1a87a584a70640a899e932dce445101fab4893c9ea691e1e740f07ebb1f45133",
+    "tests/unit/service/test_brain_installation.py": "7c1684330d1c66d80cab682f2779cf12159df642817c47b28dff2cc3579fdd90"
+  },
+  "single_retained_snapshot_read_callsite": true,
+  "total_new_lines": 386
+}

@@ -1,0 +1,78 @@
+{
+  "head": "97d6ec804f22369c41029deeadd0ac7f5581cd5d",
+  "archive_sha256": "f69aec1e3cb21e379431568567cff6095eeb6e5560c5cc41876cf1b4c20ef4df",
+  "file_count": 2024,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "SI5-META-FAILED-A",
+  "leg": "A",
+  "selectors": [
+    "tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it",
+    "tests/safebox/frozen/test_boundary.py"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si5-echo-source-metadata2\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "SI5-META-FAILED-A",
+    "--",
+    "tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it",
+    "tests/safebox/frozen/test_boundary.py"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 71.93602429993916,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "SI5-META-FAILED-A",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-10-31T22:46:52.966124+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 89784,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 20.0,
+        "tail": "{\"files\": 2024, \"directories\": 183, \"skipped\": 0}",
+        "files": 2024,
+        "directories": 183,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 3.4,
+        "tail": ""
+      },
+      "pytest-A": {
+        "exit": 0,
+        "seconds": 43.9,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 15
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "246bfa0c8ec5aa177b2d775210771676b255116ab7a2f95e24cd773e94e05382"
+}

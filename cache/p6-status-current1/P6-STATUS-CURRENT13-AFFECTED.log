@@ -1,0 +1,59 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_brain_status_current.py tests/architecture/test_import_contracts.py tests/architecture/test_import_contracts_sb.py tests/architecture/test_exec_static.py tests/architecture/test_working_limits_writers.py tests/architecture/test_process_boundaries.py tests/architecture/test_tripwires.py
+...........F............................................................ [  9%]
+........................................................................ [ 18%]
+........................................................................ [ 28%]
+........................................................................ [ 37%]
+........................................................................ [ 47%]
+........................................................................ [ 56%]
+........................................................................ [ 65%]
+........................................................................ [ 75%]
+........................................................................ [ 84%]
+........................................................................ [ 94%]
+............................................                             [100%]
+=================================== FAILURES ===================================
+___ test_actual_permit_replacement_blocks_code_identity_even_with_same_hello ___
+
+current_data = (Rig(root=PosixPath('/scratch/basetemp/test_actual_permit_replacement0/synthetic-context-mount'), clock=<trader_domain...ducer object at 0x7f822bbe4ad0>, <tests.unit.service.test_brain_status_current.InstalledData object at 0x7f822b9888c0>)
+
+    def test_actual_permit_replacement_blocks_code_identity_even_with_same_hello(
+        current_data: tuple[Rig, CoreStatusCurrentProducer, InstalledData],
+    ) -> None:
+        value, producer, _data = current_data
+        intent = value.runtime.pending_status(value.current, value.sid)
+        assert intent is not None
+        result = producer.current(value.current, intent)
+>       value.path.write_bytes(value.path.read_bytes() + b" ")
+
+tests/unit/service/test_brain_status_current.py:214: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/pathlib/__init__.py:796: in write_bytes
+    with self.open(mode='wb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/scratch/basetemp/test_actual_permit_replacement0/synthetic-context-mount/status/claude_cli.json')
+mode = 'wb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       PermissionError: [Errno 13] Permission denied: '/scratch/basetemp/test_actual_permit_replacement0/synthetic-context-mount/status/claude_cli.json'
+
+/usr/local/lib/python3.14/pathlib/__init__.py:771: PermissionError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_brain_status_current.py::test_actual_permit_replacement_blocks_code_identity_even_with_same_hello
+1 failed, 763 passed in 403.00s (0:06:42)
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-31T22:33:56.973359+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 198588, "steps": {"snapshot": {"exit": 0, "seconds": 22.7, "tail": "{\"files\": 2187, \"directories\": 183, \"skipped\": 0}", "files": 2187, "directories": 183, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 405.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 763}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_brain_status_current.py::test_actual_permit_replacement_blocks_code_identity_even_with_same_hello", "kind": "failed", "fingerprint": "fb3dbe87d48fee6621f16798738604c11c01f0b0f8e56e5f6f9f2e088ecdaea2", "lines": ["E       PermissionError: [Errno 13] Permission denied: '<tmp>'"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/service/test_brain_status_current.py::test_actual_permit_replacement_blocks_code_identity_even_with_same_hello
+RED P6-STATUS-CURRENT13-AFFECTED: pytest-B: 2 finding(s)

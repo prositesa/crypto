@@ -1,0 +1,101 @@
+{
+  "head": "2041c77405d83c6d64a98b265b7d85db42f3ea49",
+  "archive_sha256": "9605fd8182b2def5c2eddf40f95f746e546bf385d55aa0e4c30f733fd2151cff",
+  "file_count": 2187,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "RED_OR_UNQUALIFIED",
+  "label": "P6-STATUS-CURRENT13-AFFECTED",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/service/test_brain_status_current.py",
+    "tests/architecture/test_import_contracts.py",
+    "tests/architecture/test_import_contracts_sb.py",
+    "tests/architecture/test_exec_static.py",
+    "tests/architecture/test_working_limits_writers.py",
+    "tests/architecture/test_process_boundaries.py",
+    "tests/architecture/test_tripwires.py"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-status-current1\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-STATUS-CURRENT13-AFFECTED",
+    "--",
+    "tests/unit/service/test_brain_status_current.py",
+    "tests/architecture/test_import_contracts.py",
+    "tests/architecture/test_import_contracts_sb.py",
+    "tests/architecture/test_exec_static.py",
+    "tests/architecture/test_working_limits_writers.py",
+    "tests/architecture/test_process_boundaries.py",
+    "tests/architecture/test_tripwires.py"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 1,
+  "seconds": 439.1656128000468,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-STATUS-CURRENT13-AFFECTED",
+    "head": "unknown",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-B failed with exit 1",
+      "failed: tests/unit/service/test_brain_status_current.py::test_actual_permit_replacement_blocks_code_identity_even_with_same_hello"
+    ],
+    "started_utc": "2026-10-31T22:33:56.973359+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 198588,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 22.7,
+        "tail": "{\"files\": 2187, \"directories\": 183, \"skipped\": 0}",
+        "files": 2187,
+        "directories": 183,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.7,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 405.8,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1,
+            "passed": 763
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/service/test_brain_status_current.py::test_actual_permit_replacement_blocks_code_identity_even_with_same_hello",
+              "kind": "failed",
+              "fingerprint": "fb3dbe87d48fee6621f16798738604c11c01f0b0f8e56e5f6f9f2e088ecdaea2",
+              "lines": [
+                "E       PermissionError: [Errno 13] Permission denied: '<tmp>'"
+              ]
+            }
+          ],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": false,
+  "log_sha256": "a6d2104cc0ff2ad5fe7196cb8e3d291aae94f33676a1b6279972075cea8c3ccf"
+}

@@ -1,0 +1,212 @@
+{
+  "format": "p6.same-ir26-client-proven-terminal-EPIPE-and-fixture-native-review.v1",
+  "at_utc": "2026-10-31T22:32:36.573713+00:00",
+  "reviewer": "/root/p7_integrated_review",
+  "prior_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-proven-EPIPE-client-6375dc32.json",
+    "sha256": "6375dc327ffff902e6c2486bbd7dcef536ab33db104f5d0108461619ec57e379"
+  },
+  "status": "CLOSED0_BOUNDED_SOURCE_X86_INPUT_VECTOR_ARM13_PROJECTION_CURRENT_ROOT_PAIR_ONLY",
+  "findings": [],
+  "scope": "SameIR26 lateCsend EPIPE subcase only: if genuine sameRoot terminal+EOF alreadyavailable, use unchanged verifier under unchanged totaldeadline. Companion fixes existing fixture missingEOF. No generic failure-asACK or wholeIR26/nativefactory acceptance.",
+  "source": {
+    "tested_head": "0cbcae69363adec935059ffee046919a432e2cda",
+    "files": 2185,
+    "ZIP": "0832cbb1e585a0b515d3952f8ea60db04724cfbca04915a3bdb36815e71c17d3",
+    "client_before": "efc605c37db75815f31cdd2a148a0bd94d13d0b8b236624b0a14fac864281b48",
+    "client_after": "8a515c868fc809962c1f5bf83ec0f8d798e01bb6487b55a25b3586cd639f7f8e",
+    "new_test": "d89e7c42eba9e817d20ab46e656f81f9d3915755a55194beefd2a17519916b0e",
+    "fixture_after": "e90f45a6fbd164b4d168cc80926d5626e4976e4c477a7222955072a03c0602c6",
+    "READY": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\cancel-send-proven-terminal-20261101\\files\\READY.json",
+      "sha256": "8ac456c77d66f3ea25a221ceac8a612bb669822e33343a4336d0b89e3d014d19"
+    },
+    "fixture_READY": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\cancel-send-proven-terminal-20261101\\files\\fixture-eof\\READY.json",
+      "sha256": "4317df4bae96b74fbd0bd9d53cde8200835328c228a8112c272d38945e27c8ee"
+    },
+    "continuity": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\cancel-send-proven-terminal-20261101\\files\\fixture-eof\\CONTINUITY.json",
+      "sha256": "7fab414786d4d4bad5d8b51e8c443600b529ddf1c4d65c07f4859e821b4cb2d8"
+    },
+    "all8_source_READY_artifacts_SHA_checked": true,
+    "source_AST": "Wholebeforeefc module exact after removing onlyone BrokenPipeError try/handler; no otherclass/method/constants/auth/frame/EOF/peer/deadline/default changes.",
+    "fixture_proof": "Wholeoldtest_execution BYTE-EXACT after removing only newlyanchored pipes.right.shutdown(SHUT_WR) after the terminalsend in test_real_early_stdin_close... nestedpeer. Another identicaloldcall remains untouched. Alloldassertions/decorators/params/payloads/sharedfixtures/globals exact.",
+    "verification_infrastructure": "Initial reviewer global-string removal assumption hit an existingidenticalshutdown call and failed; corrected exactterminalsend anchor matchedonce and proveswholebytes. No source/nativechange, no passcredited to failedproof."
+  },
+  "source_assessment": [
+    {
+      "path": "src/trader_safebox/attestd/helper_client.py",
+      "lines": [
+        867,
+        868,
+        869,
+        870,
+        872,
+        873,
+        874,
+        875,
+        876,
+        877,
+        879,
+        881,
+        883,
+        884,
+        885
+      ],
+      "fact": "Only native BrokenPipeError from one-byteCsend continues to existing self.wait; same originalremaining totalasync timeout, samecancel_sent flag, no retry/newwaiter or extendedbudget. AllotherOSError/Reset/cancellation/timeout remain originalheld/error paths. No EPIPE is interpreted as completion."
+    },
+    {
+      "path": "src/trader_safebox/attestd/helper_client.py",
+      "lines": [
+        820,
+        822,
+        835,
+        839,
+        840,
+        844,
+        846,
+        851,
+        852,
+        855,
+        856,
+        858,
+        861,
+        862,
+        863,
+        864,
+        916,
+        917
+      ],
+      "fact": "Same connection/capturedRootpeer, strictterminal schema/rawstatus/cleanup, actualsamepeerEOF/deadline and one cachedshieldedterminaltask are unchanged. Completeonlyafterverifier; malformed/trailing/rights/missingEOF/FAILEDcleanup/expiredtime remainsheld. Existingheld is nevercleared; helper.failure remains an error, not publicCANCELLEDACK."
+    },
+    {
+      "path": "tests/safebox/attestd/test_execution.py",
+      "lines": [
+        496,
+        501,
+        503,
+        504
+      ],
+      "fact": "Existing DATApeer sent correctterminal but leftWRITEopen while caller waited for mandatoryEOF. One genuine SHUT_WR after fullframe makes requiredEOF observable, keepsreadsideopen and originalrawexit/incomplete-stdin/no-write assertions. Baselineoldhelper alsofails same5, so preexistingfixtureprotocoldebt not a newclientregression."
+    }
+  ],
+  "new8_review": {
+    "cases": 8,
+    "source_artifact": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\cancel-send-proven-terminal-20261101\\files\\test_cancel_send_completion.py",
+      "sha256": "d89e7c42eba9e817d20ab46e656f81f9d3915755a55194beefd2a17519916b0e"
+    },
+    "nativeRootPeer": "Existingclosed UIDbroker gives actualRoot0process/SOPEERCRED andnativeEPIPE; fixedterminalframes areDATA and HelperSession is constructed directly after explicitauthenticate_root. This is verifier/transport proof, not actualRootpolicy/grant/CLI/fullfactory authority.",
+    "positive": "ActualEPIPE beforeCaccepted with queued validRootDATAterminal+EOF; samewaiter/result reused, complete true andnohold onlyafteractualverifier.",
+    "negatives": "Missingframe/trailing/badcleanup/openRootWRITE/nativeexpireddeadline/nonRootUID allheld orrejected; actualSCM_RIGHTS testerDATA socket closesreceivedFDs/remainsUNKNOWN, no Rootbroker rights privilege added.",
+    "scope_limits": "No fakeUID/syscall replacement/hold-reset/completebitmock; rightsnegative intentionally not Root-auth proof. Alloldrequests/Root/postfence/authority/publicCLOCK/limits remainunchanged."
+  },
+  "actual_x86": {
+    "causal_baseline": {
+      "result": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-cancel-send-baseline1\\P6-CANCEL-EPIPE-CAUSAL-BASELINE-result.json",
+        "sha256": "b693fc487f2af36adbb20a889fd1e9a83a9da83f03d1b30a4582b8485fdfb669"
+      },
+      "raw": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-cancel-send-baseline1\\P6-CANCEL-EPIPE-CAUSAL-BASELINE.log",
+        "sha256": "064663b4b1d53a483cbf198386d5ed35b72a1a60ab3bb3f6940c3300406d02c7"
+      },
+      "head": "248ff6f5d1cc20c5b1f709e5f18fadd9c31aa34c",
+      "actual": "Newpositive failsHelperHeldError atrealcancel_and_wait onunchangedefc afterRootpeer/EPIPE preconditions. OriginalRED retained."
+    },
+    "old5_baseline": {
+      "result": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-cancel-send-baseline1\\P6-CANCEL-EPIPE-OLD-EXECUTION-ISOLATE-result.json",
+        "sha256": "ebf2e08de21c3b7ddd02fbbffe85228a69c16bfa4a446aa3218335753543f220"
+      },
+      "raw": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-cancel-send-baseline1\\P6-CANCEL-EPIPE-OLD-EXECUTION-ISOLATE.log",
+        "sha256": "5f90b5f14491e255b45901e46c4d4a7142351c725792597f7a05284f33b20ce1"
+      },
+      "actual": "Samefive early-stdin-close parametercases failonoldhelper248ff too; original5RED retained."
+    },
+    "first_remedy": {
+      "result": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-cancel-send-remedy1\\P6-CANCEL-EPIPE-REMEDY8-AFFECTED-result.json",
+        "sha256": "e6a76ed7bb5fca843096f0fc67931ef56e79d50fdd935599729716c3e2bf036a"
+      },
+      "raw": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-cancel-send-remedy1\\P6-CANCEL-EPIPE-REMEDY8-AFFECTED.log",
+        "sha256": "cddf5eb12188d35c868f8edfd116e11e4fb1dc6fd18b225df647bf0608fde4d0"
+      },
+      "head": "d0668b02516c6decea6755272bc39485e28fa8c5",
+      "actual_outcomes": {
+        "passed": 273,
+        "failed": 5
+      },
+      "count_boundary": "273TOTAL includes allnew8 (265otherpasses), not8+273. Allfive failures areonlythe samepreexistingfixturefncases. Wholefirstresult staysRED/qualifiedfalse."
+    },
+    "changed_failed5": {
+      "result": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-cancel-send-eof2\\P6-CANCEL-EPIPE-OLD5-EOF-COMPANION-result.json",
+        "sha256": "3488baee0a571b6ef3a5a465efcf6ddc4d097c7934dca6ae988acbb58a4cc153"
+      },
+      "raw": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-cancel-send-eof2\\P6-CANCEL-EPIPE-OLD5-EOF-COMPANION.log",
+        "sha256": "24a667fea4d763772e598c88d55c23b7fc88282b7f357ed83b8c1cf4c9a2b762"
+      },
+      "actual": "0cb5PASS0other/skip/deselect; sourceZIPimagebeforeafterheld, actualintendedassertionsnowreached.",
+      "input_bridge": "d066->0cb wholemanifestdiff onlyHANDOFF andisolatedtestfunction; all2183otherGitblobs/modes exact percontinuity, remainingmodulewholebytes and imports/globals/sharedfixturepaths unchanged. Retained273 inputsapply, notjustoldAST. No fresh278sum or passedcase replay."
+    },
+    "premature_freeze": "eof1 committed-onlyd066 freeze remainsUNQUALIFIED forcompanion/no native; firstnewline-formatfailurebytes preserved. Actualfixed5 receipt usescorrect0cb/e90f."
+  },
+  "actual_ARM13": {
+    "result": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-cancel-send-eof2\\P6-CANCEL-EPIPE-ARM13-PROJECTED-router-result.json",
+      "sha256": "6c94e240a778e45e01d80399ac429280ff6ec933543f991af6b53ae069c1465a"
+    },
+    "raw": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-cancel-send-eof2\\P6-CANCEL-EPIPE-ARM13-PROJECTED-router.log",
+      "sha256": "9aa99fd765b68d4986d3da03b99ddef293ce8639299a79c978273ae6d5e2da1c"
+    },
+    "packet": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-cancel-send-eof2\\P6-CANCEL-EPIPE-ARM13-PROJECTED-source-pack.tar.gz",
+      "sha256": "4c06ad8d4a36c63554ed2901341d3eed94d4a37509f84a1839505e26c4cebd92"
+    },
+    "wrapper": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\frozen_router_cancel_epipe_policy_capture.py",
+      "sha256": "a78a8d73d1cc494dcbbe6a50f1797f95163b4911e3a5d55bfada5202d27b5e76"
+    },
+    "actual": "aarch64/Python3.14.8 officialfixed2selectors new8+fixed5=13PASS0other/skip/deselect, sourceafter[]/remoteremovedtrue.",
+    "independent_projection": "Captured2184workmembers/job exactlyequalGit2185manifestminusONE deploy/router/bootstrap.toml underpinnedGate178b. OpaqueZIP andallother source/ZIPmemberhashes checked; bootstrapbodyneverread/copied. FullGitpack/bootstrap/imageacceptancefalse retained.",
+    "wrapper_AST": "Exactly priorreviewedfd1wrapper exceptfixed2selectorlist andstatuslabel; allpolicy/source/head/clean/ZIP/capture/nativequalifyconjunctions exact, no policyfilterrelaxation."
+  },
+  "actual_current_Root_pair": {
+    "result": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-root-terminal-cancel-20261031\\files\\current-client8a\\bound\\P6-IR26-ROOT-CURRENTCLIENT1\\result.json",
+      "sha256": "a652ac49a6e3679b8abdd079d98ddb0e6eb9f09e41162c691828debcf0bec351"
+    },
+    "raw": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-root-terminal-cancel-20261031\\files\\current-client8a\\bound\\P6-IR26-ROOT-CURRENTCLIENT1\\raw.log",
+      "sha256": "4534ab0c2f7956bb11dabf14d240dda977e06d0ac0724bed8a7ec2d490e8a613"
+    },
+    "pin_refresh": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-root-terminal-cancel-20261031\\files\\current-client8a\\PIN-REFRESH-PROOF.json",
+      "sha256": "ef025d86e69d057ca1fe2f6c2830a45f9e4d234c1a0a5328cf03d079e487fddc"
+    },
+    "tested_head": "0cbcae69363adec935059ffee046919a432e2cda",
+    "source_ZIP": "0832cbb1e585a0b515d3952f8ea60db04724cfbca04915a3bdb36815e71c17d3",
+    "actual": "Oneunchanged4ce2nativefunction(two cases) PASS_ONLY afteractualclientinput8a change. Same5driver/resource/judgefiles byteexact; only2criticalJSONpins change (helperclientefc->8a, oldhelpertest989->062e strongerExitasserts). Requirementsotherfields/stagepins/guardfunctions/witnessbytes unchanged.",
+    "independent_checks": "Actualrawsixproofobjects exactlyequalresult; pure2185manifest/ZIP/criticalpins andallnon-bootstrap actualsourcebytes held. NativeRoot0/Core1001/peer1120/CLI1101, sameRO/RWownedvolume/rootcaps/context/fence/source/instrumentation/FD/process/mount/stage guards, bothcasesraw0/reaped and exactownCID+volumecleanup held.",
+    "outcomes": "Earlyunlink stillhelper.failure EXECUTION_FAILED/raw0/COMPLETE+EOF; retainedcontext helper.exit EXITED/raw0/COMPLETE+EOF withsameoriginalpermit/ownedretire. Productbeforefixturecleanup preserved.",
+    "limits": "Currentpair proveschanged-clientcompatibility inexistingqueuedC schedule, not actuallate-after-readseal EPIPE end-to-endthroughfullSTATUSfactory. EPIPEbranchitself hasnativeRootPeerDATA8/ARM13 evidence. causal_evidence_held=false/code_diagnosisfalse/phase_readyfalse remainexactlyfalse.",
+    "current_tip": "Parent reports c49aefe00 docs-only since0cb/all2184otherfilesmodes held; actualarchivedcurrent-tipproofnotconsumedhere. Testedqualification isexact0cb."
+  },
+  "manual_classification": "SI923 SAFE_BOX applieshelper_client+tests/safebox. Bounded6+170+fixture1=177lines beforecoordinationwithin200; no deletedbaselineassert/skip/budgetchange or conftestchange. This componentfitswithoutSIZEwaiver; entirePR48/finalreviewablesplit/manualclass/vendor/approval/token/IMAGErelease/fullgates remainunresolved, not cleared bysmallcommits.",
+  "disposition": {
+    "id": "IR26-EPIPE-WITH-PROVEN-ROOT-TERMINAL",
+    "status": "CLOSED_BOUNDED_SOURCE_X86_VECTOR_ARM13_AND_CURRENT_ROOT_INPUT_COMPATIBILITY",
+    "retained_originals": "Baseline1RED/old5RED/first273P5F allunchanged; currentpartialclosure neverretroactivelyupgrades them.",
+    "remaining": "Missing/invalidterminal, missinggenuineEOF, unknownpeer, malformeddata/rights, FAILEDcleanup/expireddeadline remainUNKNOWN/held. Context expiry/genuineRootfence failures/publicCorecleanupACK/fullcoupledSTATUSfactory/P0/pairedRootARM/mutations/fullgates/finalSIZE/verifiedmerge/release/deploy/wholeIR26 remainOPEN. No helper.failure/EPIPE/raw0 alone isACK."
+  },
+  "merge_ready": false,
+  "whole_IR26_closed": false,
+  "whole_phase6": "OPEN",
+  "no_source_WT_Git_native_docs_router_agents_actions": true
+}

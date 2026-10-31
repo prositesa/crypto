@@ -1,0 +1,63 @@
+# trader-vps sshd configuration (deploy/router/sshd_config) for OpenSSH 10 of Debian trixie.
+# Public key only: trader plus constrained deploy; no forwarding, modern algorithms. sshd runs in the
+# foreground with -e, so its log goes to stderr (the container log), through the entrypoint's
+# filter that drops the carriage return at the end of each line.
+
+Port 22
+HostKey /etc/ssh/keys/ssh_host_ed25519_key
+HostKeyAlgorithms ssh-ed25519
+KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com,curve25519-sha256,curve25519-sha256@libssh.org
+Ciphers chacha20-poly1305@openssh.com,aes256-gcm@openssh.com,aes128-gcm@openssh.com
+MACs hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com
+
+# Who and how: each key is ed25519 or ecdsa; root writes the public-key files from
+# AUTHORIZED_KEY/DEPLOY_KEY on each start, outside the homes; neither user can add keys.
+AllowUsers trader deploy
+PermitRootLogin no
+AuthenticationMethods publickey
+PubkeyAuthentication yes
+PubkeyAcceptedAlgorithms ssh-ed25519,ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521
+AuthorizedKeysFile /etc/ssh/authorized_keys/%u
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitEmptyPasswords no
+HostbasedAuthentication no
+GSSAPIAuthentication no
+UsePAM no
+StrictModes yes
+PermitUserEnvironment no
+PermitUserRC no
+
+# No forwarding of any kind (agent, TCP, sockets, X11, tunnels). If the dashboard is later
+# reached through an SSH tunnel, allow local TCP forwarding only (AllowTcpForwarding local).
+DisableForwarding yes
+AllowAgentForwarding no
+AllowTcpForwarding no
+AllowStreamLocalForwarding no
+X11Forwarding no
+PermitTunnel no
+GatewayPorts no
+
+# Limits. The per-source penalties of OpenSSH 10 (PerSourcePenalties) stay at their defaults.
+LoginGraceTime 30
+MaxAuthTries 3
+MaxStartups 10:30:60
+ClientAliveInterval 60
+ClientAliveCountMax 3
+
+LogLevel VERBOSE
+PrintMotd no
+PrintLastLog no
+# The protocol banner names the OpenSSH version only, not the Debian package revision.
+DebianBanner no
+
+# The environment of every session (a login shell also reads /etc/profile.d/trader-vps.sh).
+SetEnv LANG=C.UTF-8 TZ=UTC PYTHONUTF8=1 NPM_CONFIG_PREFIX=/home/trader/.local PATH=/home/trader/.local/bin:/usr/local/bin:/usr/bin:/bin
+
+Subsystem sftp internal-sftp
+
+# Deploy is a constrained release identity; L10 remains an explicit refusal today.
+Match User deploy
+    ForceCommand /usr/local/sbin/trader-release
+    PermitTTY no
+    DisableForwarding yes

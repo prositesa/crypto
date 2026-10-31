@@ -1,0 +1,50 @@
+{
+  "actual_sources": {
+    "src/trader/sys/service/brain_status_current.py": {
+      "bytes": 6514,
+      "lines": 156,
+      "sha256": "f9943c8ad65e83db179f9cf26d448e0e0c9ccdff790538487a27a3f4979882a9"
+    },
+    "tests/unit/service/test_brain_status_current.py": {
+      "bytes": 9269,
+      "lines": 230,
+      "sha256": "a1ad979590123fbef112154f1303eb85eba1aa36c6f58080002a93e2799f4034"
+    }
+  },
+  "readonly9pins_held": true,
+  "real_package_static": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "src/trader/sys/service/brain_status_current.py",
+        "tests/unit/service/test_brain_status_current.py"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "src/trader/sys/service/brain_status_current.py",
+        "tests/unit/service/test_brain_status_current.py"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "src/trader/sys/service/brain_status_current.py",
+        "tests/unit/service/test_brain_status_current.py"
+      ],
+      "exit": 0
+    }
+  ],
+  "native": "NEXT",
+  "phase_closed": false
+}

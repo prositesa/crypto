@@ -1,0 +1,87 @@
+{
+  "note": "Oldtests untouched. Two direct DONE_OK positive fixtures are now deliberately unsupported; ROOT owns any exact fixture retarget and native qualification. This is not a request to replay all old gate/tests.",
+  "selectors": [
+    {
+      "edited": false,
+      "executed": false,
+      "file_sha256": "729277e27353126cfdf63f320935958c3dedcf0bd366824593def667b4d9a579",
+      "function_AST_sha256": "c00cd1862d5c5da19e0fd5c7ceafaf35581c4ee7598a930a107b3a03bd03d5e9",
+      "line": 543,
+      "reason": "KNOWN_OLD_DIRECT_DONE_OK_DATA_EXPECTATION_NEEDS_SEPARATE_FIXTURE_CLAIM",
+      "selector": "tests/unit/brain/test_admin_accounts.py::test_signin_code_reaches_the_runner_from_memory_and_the_journal_keeps_its_length"
+    },
+    {
+      "edited": false,
+      "executed": false,
+      "file_sha256": "729277e27353126cfdf63f320935958c3dedcf0bd366824593def667b4d9a579",
+      "function_AST_sha256": "849f66f99f0e8c8a5b412645049334768c368e44cf98834e6a96f7272454043b",
+      "line": 1041,
+      "reason": "KNOWN_OLD_DIRECT_DONE_OK_DATA_EXPECTATION_NEEDS_SEPARATE_FIXTURE_CLAIM",
+      "selector": "tests/unit/brain/test_admin_accounts.py::test_an_added_account_passes_a_core_canary_then_a_blocked_switch_applies"
+    },
+    {
+      "edited": false,
+      "executed": false,
+      "file_sha256": "729277e27353126cfdf63f320935958c3dedcf0bd366824593def667b4d9a579",
+      "function_AST_sha256": "567a7d065bc57dd533eda50c0c46fd77ba9bc14ec6d767bf9a2333ec1715d293",
+      "line": 668,
+      "reason": "Existing lifecycle entry; STATUS owner absent/pending empty in retained fixture. Root decides affected qualification, no blanket replay requested.",
+      "selector": "tests/unit/brain/test_admin_accounts.py::test_cancel_and_signout_journal_first_then_relay_and_need_sign_in"
+    },
+    {
+      "edited": false,
+      "executed": false,
+      "file_sha256": "729277e27353126cfdf63f320935958c3dedcf0bd366824593def667b4d9a579",
+      "function_AST_sha256": "8ae71fcf9b41a3410de421bf0208d27f92981b470ca6928cc7371b05dca8b212",
+      "line": 830,
+      "reason": "Actual signin_start source changed admission-fact clearing; inspect declared DATA input against new contract before any retarget.",
+      "selector": "tests/unit/brain/test_admin_accounts.py::test_each_admin_effect_starts_only_after_its_record_is_durable"
+    },
+    {
+      "edited": false,
+      "executed": false,
+      "file_sha256": "b3e39109a476eab7d7b87ccbfd953258246f907c0696f87086f76d75d187e03f",
+      "function_AST_sha256": "e874aa317534039a45b4331c8ca67fe1be06a18436362357e2e83856f7b678be",
+      "line": 543,
+      "reason": "Shared _retire_signin/check_context_retirement has new independent STATUS path; old no-status branch assertions remain.",
+      "selector": "tests/unit/service/test_brain_account_context.py::test_retirement_failure_never_discards_actual_cancel_detach_or_close"
+    },
+    {
+      "edited": false,
+      "executed": false,
+      "file_sha256": "b3e39109a476eab7d7b87ccbfd953258246f907c0696f87086f76d75d187e03f",
+      "function_AST_sha256": "dbda4abd67cfbae77a78741e2b8ac49c150add1137a2b0bcef2e39c87d7494d9",
+      "line": 715,
+      "reason": "Shared current Session/retirement fence, no new status owner in old fixture.",
+      "selector": "tests/unit/service/test_brain_account_context.py::test_retired_foreign_runner_never_retires_current_permit"
+    },
+    {
+      "edited": false,
+      "executed": false,
+      "file_sha256": "b3e39109a476eab7d7b87ccbfd953258246f907c0696f87086f76d75d187e03f",
+      "function_AST_sha256": "f75af2807c337ab6e5800104dbb8673fb0dd4c6c459723064cf57332acc2e4e7",
+      "line": 616,
+      "reason": "Old login binding unchanged; new status clock+journal binding separately tested. Reference retained, no rerun requested merely for new class.",
+      "selector": "tests/unit/service/test_brain_account_context.py::test_different_clock_is_refused_before_any_bind_or_effect"
+    },
+    {
+      "edited": false,
+      "executed": false,
+      "file_sha256": "f6f655aca487d6cddb6c268c66575aececbc5416320ffd24494582013ae14fb3",
+      "function_AST_sha256": "1e8018aa8ab1452b66e2e998e1f9b53749c494a503bf1d8fac21ee315775ce60",
+      "line": 1004,
+      "reason": "Current VERIFYING now invokes absent-owner no-op; physical-work semantics and healthy-consumer cleanup stay unchanged.",
+      "selector": "tests/unit/service/test_brain_installation_refresh.py::test_changed_pin_waits_for_sent_signin_but_verifying_is_not_physical_work"
+    },
+    {
+      "edited": false,
+      "executed": false,
+      "file_sha256": "f6f655aca487d6cddb6c268c66575aececbc5416320ffd24494582013ae14fb3",
+      "function_AST_sha256": "476aca8c0727bc1d6f3fa10f7b481f6856a7e211961d6c1ee16fa5cfe01be273",
+      "line": 684,
+      "reason": "New actual STATUS publication/retirement debt uses existing unavailable latch; old owner/context debt must never heal.",
+      "selector": "tests/unit/service/test_brain_installation_refresh.py::test_valid_projection_cannot_heal_existing_owner_or_context_debt"
+    }
+  ],
+  "state": "READONLY_AST_REFERENCE_NOT_EXECUTED"
+}

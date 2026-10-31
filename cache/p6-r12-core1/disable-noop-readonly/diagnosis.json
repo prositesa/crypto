@@ -1,0 +1,127 @@
+{
+  "CURRENT_correct": [
+    "brain_admin.py:_write_request767-769 computes effective settings SHA and immediately returns _state(default applied=False) if unchanged. The alreadyfalse input proves this exact no-op branch in the native result.",
+    "_state689-718 returns CURRENT when applied=False and preserves generation/settingsSHA/journal metadata; APPLIED is explicitly true only after a settings publication.",
+    "No-op return precedes preview/check_configuration770-771, actual BrainAdminRecord append795, SettingsFile.publish796 and Runtime.configure797. _changes720-755 and _state do no STATUS retirement.",
+    "Therefore no no-op-disable cleanup callback exists. That is a callgraph fact, not by itself a required-product defect."
+  ],
+  "Runtime_new_branch": {
+    "added_else_branch": "For every other pending status (ALL remaining providers, not only disabled), check_status reads actual protected metadata/current identity/journal; exceptions cause exact retirement. A valid unchanged refresh normally preserves preparation because check_status succeeds.",
+    "disabled_delta": "settings.enabled - fresh.enabled selects only actual true-tofalse provider transitions, then retires only their pending intents. This is the supported intended retirement path.",
+    "noop_influence": "The failing no-op Controller never reaches configure, so this added branch cannot satisfy its comment about explicit unchanged disable.",
+    "path": "runtime.py:1017-1043 configure",
+    "recommended_candidate": "Remove the misleading added elif check_status/comment after a separate beforecode repair claim; keep selective disabled-delta cleanup and strict pending_status revalidation. No BrainAdmin change/currentreply/journal revision change needed. Root may request a new causal DATA control before releasing this source refinement.",
+    "risk": "Unrelated genuine model/budget/cadence reconfiguration can withdraw a still-unexpired one-shot preparation if native context revalidation is transiently unavailable; current issued-intent retention forbids reissue afterward. This is broader than the disabled-delta contract and merits narrow source review, not a claimed native failure."
+  },
+  "actual": {
+    "failure": "Only wrong expected APPLIED versus actual CURRENT at line685. Retirement assertions686-688 were NOT reached. Do not call them a native production failure yet.",
+    "log_sha256": "e1f75877476d0d91f8a35c481adfb8c2acbd7771419cd5c2ea2c6657a5c5e0f2",
+    "outcomes": {
+      "failed": 1,
+      "passed": 43
+    },
+    "result_sha256": "8aa3d597fa0b6e75ec59066fd29e712c9ed2cfbb10f106e59242d6753dcf4ebf",
+    "source": "2ae5941a765dfac1f81657f5fa6f05f2edc859ab",
+    "source_zip_image_held": true
+  },
+  "format": "p6.r12-noop-disable-readonly-diagnosis.v1",
+  "native_executed": false,
+  "no_source_writes": true,
+  "normative_preflight": {
+    "conclusion": "No effective source inspected establishes that a redundant alreadyfalse setting request cancels a valid manual sign-in/STATUS preparation. Accepted cache contract provider-disable retirement should be read as actual enabled-to-disabled transition, not silently expanded by the new test into an operational cancellation action.",
+    "correction_to_initial_diagnosis": "Missing callback relative to the new test is statically real, but the test expectation is not independent product authority. Do NOT add a fourth BrainAdmin source file to satisfy it without an effective authority decision.",
+    "plans": {
+      ".cache/brain-design/PLAN.md": "854c7307d482689a702533fac15ff865ad89749dada4db6f35532d8b91f8b2aa",
+      ".cache/claude-85437152/p7-p10/P78-2-design/design.md": "ec553275fe00f37c485b55cbb387e190e1bcf9bece4f83bfff293a4cd0426f55",
+      "docs/spec/master-prompt.md": "1b97197631665b24bd62efd53eac1ab99544165871b3dead8a54a0ccf2365c87",
+      "docs/spec/readme-answers.md": "80aa948e83494416ae8923fc0150ef41d7eef4a1d91d8735c3a279532b7d095a"
+    },
+    "refs": [
+      {
+        "lines": [
+          443,
+          449,
+          451
+        ],
+        "meaning": "signin.cancel, signout and provider.enable/disable are separate existing operations; writes are configuration/admin surfaces.",
+        "path": ".cache/brain-design/PLAN.md"
+      },
+      {
+        "lines": [
+          463,
+          464
+        ],
+        "meaning": "Providers defaultfalse, models selected before enable; disabled state does not make authentication preparation impossible.",
+        "path": ".cache/brain-design/PLAN.md"
+      },
+      {
+        "lines": [
+          890,
+          901,
+          902
+        ],
+        "meaning": "Manual sign-in, sign-out and canary sequencing have separate owners/operations.",
+        "path": ".cache/brain-design/PLAN.md"
+      },
+      {
+        "lines": [
+          965,
+          976,
+          1222,
+          1223
+        ],
+        "meaning": "Actual admin changes journal before effects; router flow signs in/tests before enabling. There is no stated alreadyfalse noop-cancel rule.",
+        "path": ".cache/brain-design/PLAN.md"
+      },
+      {
+        "lines": [
+          1565,
+          1569
+        ],
+        "meaning": "AMENDMENT6 changes execution/custody ownership, not enable/disable idempotence.",
+        "path": ".cache/brain-design/PLAN.md"
+      },
+      {
+        "lines": [
+          140,
+          440,
+          448,
+          451
+        ],
+        "meaning": "Provider lease and explicit cancel/STATUS completion; no explicit alreadyfalse-disable cancellation requirement.",
+        "path": ".cache/claude-85437152/p7-p10/P78-2-design/design.md"
+      },
+      {
+        "lines": [
+          18,
+          19
+        ],
+        "meaning": "Provider manager authenticates and enables/disables separately; does not define no-op cancellation semantics.",
+        "path": "docs/spec/master-prompt.md"
+      }
+    ]
+  },
+  "phase_complete": false,
+  "qualified": false,
+  "repair_scope_proposal": [
+    "Preserve original43P1F/sourceZIP/log and all43qualified passes. No worker native run or source edit.",
+    "Root should record this failed test as a scope/input assumption mismatch, not an APPLIED production IR. A corrected no-op case should keep alreadyfalse input, expect CURRENT and prove original intent/native inode/bytes/pending identity remain intact; valid manual preparation stays VERIFYING/HELD, never READY.",
+    "Add a genuine enabled-to-disabled transition control retaining the original retirement assertions. Use existing validated HUMAN enabled-base DATA fixture pattern from test_admin.py::test_disable_is_explicit_false_without_resetting_any_provider_ledger, real Admin/journal/publisher, no fake account-ready/canary/model. Avoid changing shared default Rig inputs for the43retained passes.",
+    "Qualify unrelated unchanged/model/budget refresh preserving a valid preparation, and actual disable affecting only the target provider/debt behavior. If the broad new configure branch is removed, scope only that existing method plus newtests under Root claim; Context publisher and other43input branches stay held.",
+    "If ROOT instead finds explicit-action authority, smallest alternate hook would be a dedicated runtime.retire_provider_status(provider) from the authenticated no-op PROVIDER_DISABLE branch after stale/hash guards, exact target only, check retirement debt before CURRENT. Do not call configure unchanged broadly, fabricate APPLIED/revision, fake a settings change/HUMAN record or cancel other providers/market/healthy consumers. That alternate requires new BrainAdmin+Runtime+test claim and journal-before-effect authority review."
+  ],
+  "source_pins": {
+    "src/trader/agent/brain/runtime.py": "d7f4a9eb0a682f8c660c8e718addf68335107304fa14e81fbb56ebe9f38410dd",
+    "src/trader/sys/service/brain_account_context.py": "362f6517460d8617ae01a1893917ed9ea8633fdf69bfbf62694c5c0b9dee83ff",
+    "src/trader/sys/service/brain_admin.py": "fd8e21da7e083db9b17055a450fe191f7a23ef2289581f5516417765dd2b0080",
+    "tests/unit/service/test_brain_account_status.py": "da36b1ad8865dbb48e590dad8275ab388cafb1a11bc41a708d635a8ac67198d0"
+  },
+  "state": "SCOPE_REVIEW_OPEN_NO_SOURCE_EDIT_OR_NATIVE",
+  "unapplied_witness": {
+    "AST_proof": "Exactly one expected-state literal APPLIED->CURRENT; all other function/helpers/parameter/payload/retirement assertion ASTs identical, independently normalized back and compared whole module.",
+    "new_sha256": "71de30b379999d91c6c2c261df63ab21a27b497f7b2f5814f848c0da89aabd7c",
+    "patch": "CURRENT-only-UNAPPLIED.patch",
+    "qualification": "Diagnostic proposal only, not applied. Running this alone would likely expose the disputed retirement assertions; it must NOT be advertised as a product causal RED while the noop-cancellation authority is unsupported.",
+    "source": "CURRENT-only-UNAPPLIED.py"
+  }
+}

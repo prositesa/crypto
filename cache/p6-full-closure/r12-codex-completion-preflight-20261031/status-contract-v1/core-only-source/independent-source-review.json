@@ -1,0 +1,244 @@
+{
+  "state": "CLOSED0_NARROW_CORE3_PRODUCER_SOURCE_REVIEW_NATIVE_UNRUN_SIZE_AND_COUPLED_MERGE_DEBT_OPEN",
+  "at_utc": "2026-10-31T01:35:25.443454+00:00",
+  "reviewer": "/root/p7_integrated_review (same independent Phase6 batch)",
+  "review_basis": "Immutable exact cached source snapshots/preimages only. No half-written source or current CLOCK source read. Snapshot/source review is not a committed Git/source-freeze qualification or operational R12 acceptance.",
+  "READY": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-codex-completion-preflight-20261031\\status-contract-v1\\core-only-source\\READY.json",
+    "sha256": "f873232b1f4d3af84d403114baa8ce888fbb8505cb47c0999b531351fad02ef8"
+  },
+  "contract_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-codex-completion-preflight-20261031\\status-contract-v1\\independent-contract-review-core-only.json",
+    "sha256": "3177492e2bee8f8c0dc35f63b264732c1a42d5bdb35e687a48e73db1b3f1a2d5"
+  },
+  "claim": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-codex-completion-preflight-20261031\\status-contract-v1\\CLAIM-core-only.json",
+    "sha256": "24d3ff0c27b25bdaaf30dee6fca36fa58ce031fd3206069853e2109a6fbe87c0"
+  },
+  "base_head": "edbdb3b2a45bbb35d95564b83a8962c5d55eea2a",
+  "branch": "codex/p6-status-intent",
+  "source_pins": {
+    "src/trader/agent/brain/runtime.py": "d7f4a9eb0a682f8c660c8e718addf68335107304fa14e81fbb56ebe9f38410dd",
+    "src/trader/sys/service/brain_account_context.py": "362f6517460d8617ae01a1893917ed9ea8633fdf69bfbf62694c5c0b9dee83ff",
+    "tests/unit/service/test_brain_account_status.py": "da36b1ad8865dbb48e590dad8275ab388cafb1a11bc41a708d635a8ac67198d0"
+  },
+  "source_snapshots": {
+    "src/trader/agent/brain/runtime.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-codex-completion-preflight-20261031\\status-contract-v1\\core-only-source\\runtime-ready.py",
+      "sha256": "d7f4a9eb0a682f8c660c8e718addf68335107304fa14e81fbb56ebe9f38410dd"
+    },
+    "src/trader/sys/service/brain_account_context.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-codex-completion-preflight-20261031\\status-contract-v1\\core-only-source\\brain_account_context-ready.py",
+      "sha256": "362f6517460d8617ae01a1893917ed9ea8633fdf69bfbf62694c5c0b9dee83ff"
+    },
+    "tests/unit/service/test_brain_account_status.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-codex-completion-preflight-20261031\\status-contract-v1\\core-only-source\\test_brain_account_status-ready.py",
+      "sha256": "da36b1ad8865dbb48e590dad8275ab388cafb1a11bc41a708d635a8ac67198d0"
+    }
+  },
+  "findings": [],
+  "source_review_disposition": "CLOSED0 for the stated2-production+new-test delta. No concrete blocker/major production defect found. Source behavior intentionally refuses missing coupled completion; native/gates/merge readiness are not inferred.",
+  "independent_AST_and_scope_checks": {
+    "Runtime_existing_methods_changed": [
+      "__init__",
+      "check_context_retirement",
+      "_retire_signin",
+      "configure",
+      "refuse_configuration",
+      "status",
+      "account_switched",
+      "signin_start",
+      "signout",
+      "signin_event"
+    ],
+    "Runtime_other70_existing_functions_exact": true,
+    "Context_only_existing_method_changed": "_Directories.__init__: add exact status category only",
+    "Context_other31_existing_functions_exact": true,
+    "old_function_removals": 0,
+    "full_old_module_remainder_exact_after_declared_additions_and_method_deltas": true,
+    "StatusIntent_fields_exact9": [
+      "provider_id",
+      "account_id",
+      "session_id",
+      "operation_id",
+      "context_ref",
+      "context_sha256",
+      "start_nonce",
+      "issued_mono_ns",
+      "expires_mono_ns"
+    ],
+    "protected_context_fields_exact14": true,
+    "public_wire_factory_SourceCLOCK_Kernel_grants_edits_in_claim": false
+  },
+  "source_assessment": [
+    {
+      "path": "src/trader/agent/brain/runtime.py",
+      "lines": [
+        744,
+        756,
+        777,
+        840
+      ],
+      "result": "Single same actual Journal+Clock owner before tasks/sessions. Current Session/_SignIn exact object, VERIFYING/current installation and returned provider/account/SID/nonce checked. Immutable9 metadata only; no frame or execution. View retains actual issued intent even after retirement/expiry, so duplicate VERIFYING cannot refresh same SID."
+    },
+    {
+      "path": "src/trader/agent/brain/runtime.py",
+      "lines": [
+        758,
+        775,
+        842,
+        881
+      ],
+      "result": "Exact pending identity retained on uncertain STATUS retirement; broken/debt never reset. STATUS attempt then LOGIN retirement remain independent. Finite freshness and actual owner file/context checks before pending exposure. Post-publication current/installation/check-status failure compensates only actual returned binding; transient pre-mint admission hold does not latch corruption."
+    },
+    {
+      "path": "src/trader/agent/brain/runtime.py",
+      "lines": [
+        1017,
+        1043,
+        1114,
+        1138,
+        1180,
+        1186,
+        1215,
+        1219,
+        1269,
+        1276,
+        1304,
+        1357
+      ],
+      "result": "Configure/disable/switch/signout and central cancel/detach/close retirement reach pending status; actual defeating journal records cannot be hidden by unchanged false configuration. New signin clears old reports/canaries. Legacy report during current nonfinal signin refused. DONE_OK always refused in Core3, bound or unbound; VERIFYING shape/downgrade guards prevent URL/code/reason masquerading as new status."
+    },
+    {
+      "path": "src/trader/sys/service/brain_account_context.py",
+      "lines": [
+        409,
+        438,
+        441,
+        469,
+        578,
+        641
+      ],
+      "result": "Closed14-field canonical ASCII+LF document, exact deterministic op hash; actual protected LOGIN and journal ADD/SIGNIN prefix/SID/nonce lineage checked independently. Later legitimate CODE/unrelated ADD allowed; actual defeating admin effects refuse. Old LOGIN window stays byteexact; STATUS gets genuinely fresh bounded native window and same measured boot/domain. No caller fake UID/home/authority or fabricated actor."
+    },
+    {
+      "path": "src/trader/sys/service/brain_account_context.py",
+      "lines": [
+        643,
+        689,
+        691,
+        751
+      ],
+      "result": "Actual status file/LOGIN/context/native identity rechecked. Exact held inode/provider/SID/op/SHA retirement preserves newer/unsafe/foreign data. Post-unlink native nlink0/identity/bytes and directory fsync/absence proven; ctime not blindly dropped. Historical recovery validates every fixed candidate and Journal before first unlink, never uses current LOGIN/boot availability as historical ownership, never replays a CLI."
+    },
+    {
+      "path": "src/trader/sys/service/brain_account_context.py",
+      "lines": [
+        224,
+        268
+      ],
+      "result": "Existing nofollow/Core UID/Root ancestor/mount/path+FD identity guards held; only adds status to category closure. No directory creation. Actual Root-provisioned status0755 and shared mount ownership are later IMAGE integration, not established by these unit fixtures."
+    }
+  ],
+  "new_tests_review": {
+    "file_sha256": "da36b1ad8865dbb48e590dad8275ab388cafb1a11bc41a708d635a8ac67198d0",
+    "functions": 22,
+    "literal_cases": 44,
+    "selectors_packet": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-codex-completion-preflight-20261031\\status-contract-v1\\core-only-source\\selectors.json",
+      "sha256": "09fe38305392bbf677d42c0a61a4d513bb82e2ec57231e8e70397590050670c2"
+    },
+    "all_literal_parametrize_names_no_reserved_request": true,
+    "source_read_all726_lines": true,
+    "assessment": "Other-author tests use real BrainJournal/Admin/builders, actual native filesystem modes/inodes/hardlinks/symlinks/rename; explicit ManualClock/identity/admission/channel/tester-owner DATA. Synthetic fault hooks exercise actual native post-rename uncertain effect and independent cleanup, not a fake success/Root UID. Recovery new exclusive Journal owner and all-candidate-before-effects negative are meaningful. Existing parent retirement/native fixtures remain unchanged.",
+    "coverage": [
+      "fresh current VERIFYING after old LOGIN expiry and valid later CODE/unrelated ADD",
+      "exact14/deterministic-op/SHA/immutable9 and duplicate no-reissue/no control frame",
+      "foreign session/account/replaced runner, bad VERIFYING shape/downgrade, later signout",
+      "unsafe mode/hardlink/symlink/unknown and newer genuine target preservation",
+      "cancel/detach/switch/signout, independent STATUS/LOGIN retirement failures and after-rename IO debt",
+      "expiry exact retirement without same-SID reissue; bound/unbound direct DONE_OK and legacy report refusal",
+      "same Journal/Clock binding; distinct recovery owner with missing LOGIN/current identity; all candidates checked first",
+      "disabled-already-false real admin effect, absent IMAGE directory stays absent, real replacement/domain mutation refusal"
+    ],
+    "limits": "These are component DATA boundary tests, not actual BrainServer/R7 cleanup delivery proof, CoreUID1001/Root/mount/P0/CLI STATUS proof. Most positives use existing generic provider fixture; no actual Codex CLI result is claimed."
+  },
+  "statics": {
+    "receipt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-codex-completion-preflight-20261031\\status-contract-v1\\core-only-source\\final-static-results.json",
+      "sha256": "2d32f463fc650be7798aa0335a90d668746c3565ee5aeea665a6dbd0ab1c99e1"
+    },
+    "reported_ruff_format_strict_mypy_exit0_sourcepins_exact": true,
+    "reviewer_reran_statics": false,
+    "original_static_failures_and_formatter_diagnostic_preserved": true
+  },
+  "native_scope": {
+    "state": "UNRUN_BY_AUTHOR_AND_REVIEWER_ROOT_OWNS_FIRST_FROZEN_NATIVE",
+    "new44": "Use frozen literal22-function/44-case selectors only after ROOT tracked source/ZIP before-after qualification. No dynamic test import/collection was used here.",
+    "old_reference_packet": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-codex-completion-preflight-20261031\\status-contract-v1\\core-only-source\\affected-old-selectors.json",
+      "sha256": "1c1eacd9b10c6127253e88bc4391e28f43549c1ac128332e675c559c62d0c3ea"
+    },
+    "all9_reference_file_function_AST_pins_independently_verified": true,
+    "known_changed_positive_fixture_debt": [
+      "tests/unit/brain/test_admin_accounts.py::test_signin_code_reaches_the_runner_from_memory_and_the_journal_keeps_its_length",
+      "tests/unit/brain/test_admin_accounts.py::test_an_added_account_passes_a_core_canary_then_a_blocked_switch_applies"
+    ],
+    "known_debt_rule": "Direct old DONE_OK positives are concretely incompatible with the intentionally absent consumer. Do not make unbound Runtime permissive or forge STATUS success to satisfy them. ROOT must separately claim actual fixture/consumer resolution and preserve actual failures if executed. No whole gate/merge readiness until legitimate resolution.",
+    "meaningfully_affected_old_candidates": [
+      "tests/unit/brain/test_admin_accounts.py::test_cancel_and_signout_journal_first_then_relay_and_need_sign_in",
+      "tests/unit/brain/test_admin_accounts.py::test_each_admin_effect_starts_only_after_its_record_is_durable",
+      "tests/unit/service/test_brain_account_context.py::test_retirement_failure_never_discards_actual_cancel_detach_or_close",
+      "tests/unit/service/test_brain_account_context.py::test_retired_foreign_runner_never_retires_current_permit",
+      "tests/unit/service/test_brain_installation_refresh.py::test_changed_pin_waits_for_sent_signin_but_verifying_is_not_physical_work",
+      "tests/unit/service/test_brain_installation_refresh.py::test_valid_projection_cannot_heal_existing_owner_or_context_debt"
+    ],
+    "healthy_legacy_status_path_optional_control": {
+      "selector": "tests/unit/brain/test_runtime.py::test_real_dispatch_completion_and_duplicate_result_consume_once",
+      "file_sha256": "a5e7f88ef56d03ad7dd7fed4f9d9b45f3d506bb4cede909ab482fd0be2989537",
+      "AST_sha256": "af040be9a5a7fef8829fc8a8f978e40fc2c2f7211d6f4f29662f34d982700892",
+      "basis": "Real ordinary current-report admission before any sign-in plus journal/dispatch path, covering healthy branch of changed status() guard. ROOT chooses once if not already covered by changed candidate."
+    },
+    "not_a_replay_request": "Old different-clock login binder function itself unchanged; no replay solely because new class/import exists. No wholefile/gate/Root2/Root12 replay or old passed primitives requested. Additional affected selection should follow actual frozen input changes, not every old function reference."
+  },
+  "SIZE_and_merge_debt": {
+    "SIZE_applies": true,
+    "actual_lines": {
+      "src/trader/agent/brain/runtime.py": {
+        "added_lines": 243,
+        "removed_lines": 0
+      },
+      "src/trader/sys/service/brain_account_context.py": {
+        "added_lines": 265,
+        "removed_lines": 2
+      },
+      "tests/unit/service/test_brain_account_status.py": {
+        "added_lines": 726,
+        "removed_lines": 0
+      }
+    },
+    "SI955_958": "Final candidate bytes determine SIZE, not commit count; two small commits do not by themselves clear that flag. No test/assert reduction, classifier PASS or waiver inferred.",
+    "ROOT_disposition": "One coherent3file WIP verification candidate may be frozen/run independently; not main adoption/merge/release/token. Required final candidate split/disposition explicitly OPEN.",
+    "not_a_production_source_finding": true
+  },
+  "coupled_deployment_debt": [
+    "Current production factory not bound/recovered; actual status directory/RO mount/UID producer missing from this goal.",
+    "Strict account.check/status.report alternative codec/server/delivery/consumer/cancellation and exact positive-status-before-DONE_OK remain future owned integration.",
+    "Current VERIFYING-is-quiescent rule applies only no physical STATUS in Core3; real coupled transport must include active STATUS ownership in refresh/channel cleanup.",
+    "Root official status/home/one-shot/EOF/tree fence/pipe cleanup, actual Codex parse/status capture, real canary and active-account/email/logout remain unaccepted.",
+    "Automated semantic classifier is futureSI12, not implemented. Manual claim classification/SI925/full authoritative gates/integrated review/verified merge/target/release/deploy/P0/whole6 remain OPEN."
+  ],
+  "independence": "No source in this delta authored by reviewer. Old reviewer-authored account-context-cleanup test remains identity/affected execution only, not self-independent source acceptance.",
+  "source_review_closed": true,
+  "native_qualified": false,
+  "operational_R12_accepted": false,
+  "merge_ready": false,
+  "phase6_ready": false,
+  "reviewer_operations": {
+    "source_test_docs_edits": 0,
+    "Git_mutations": 0,
+    "tests_native_Docker_router_provider": 0,
+    "new_reviewers": 0,
+    "cache_only_writes": true
+  }
+}

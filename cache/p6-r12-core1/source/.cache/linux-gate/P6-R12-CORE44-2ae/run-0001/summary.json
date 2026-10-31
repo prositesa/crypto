@@ -1,0 +1,55 @@
+{
+ "label": "P6-R12-CORE44-2ae",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/service/test_brain_account_status.py::test_explicit_disable_retires_intent_even_if_setting_was_already_false"
+ ],
+ "started_utc": "2026-10-31T01:37:12.155095+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 159828,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 31.6,
+   "tail": "{\"files\": 2023, \"directories\": 175, \"skipped\": 0}",
+   "files": 2023,
+   "directories": 175,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 26.1,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 43
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_brain_account_status.py::test_explicit_disable_retires_intent_even_if_setting_was_already_false",
+      "kind": "failed",
+      "fingerprint": "ef98b922bcfd41eb0781f3fbb046cdb976c22e9176581d07c5277727059c7955",
+      "lines": [
+       "E           AssertionError: assert 'CURRENT' == 'APPLIED'",
+       "E",
+       "E             - APPLIED",
+       "E             + CURRENT"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

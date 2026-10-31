@@ -1,0 +1,11 @@
+--- a/tests/unit/service/test_brain_account_status.py
++++ b/tests/unit/service/test_brain_account_status.py
+@@ -682,7 +682,7 @@
+             )
+         )
+         assert type(reply) is aw.AdminStateV2
+-        assert reply.state == "APPLIED"
++        assert reply.state == "CURRENT"
+         assert not value.path.exists()
+         assert value.sid not in value.runtime._status_pending
+         assert value.runtime.available

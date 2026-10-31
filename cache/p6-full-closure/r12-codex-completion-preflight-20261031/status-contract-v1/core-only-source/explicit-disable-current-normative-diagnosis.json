@@ -1,0 +1,130 @@
+{
+  "state": "FIRST_NATIVE43P1F_UNREACHED_RETIREMENT_ORACLE_NOT_NORMATIVELY_JUSTIFIED_NO_PRODUCTION_IR",
+  "at_utc": "2026-10-31T01:43:43.662980+00:00",
+  "reviewer": "/root/p7_integrated_review (same independent Phase6 batch)",
+  "prior_source_review_immutable": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-codex-completion-preflight-20261031\\status-contract-v1\\core-only-source\\independent-source-review.json",
+    "sha256": "5b81ce5cd4045ae1b063c377c37fe7dde2e9f2dcf88f73a48a68404890fd43a5"
+  },
+  "native_first": {
+    "receipt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-r12-core1\\P6-R12-CORE44-2ae-result.json",
+      "sha256": "8aa3d597fa0b6e75ec59066fd29e712c9ed2cfbb10f106e59242d6753dcf4ebf"
+    },
+    "raw": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-r12-core1\\P6-R12-CORE44-2ae.log",
+      "sha256": "e1f75877476d0d91f8a35c481adfb8c2acbd7771419cd5c2ea2c6657a5c5e0f2"
+    },
+    "head": "2ae5941a765dfac1f81657f5fa6f05f2edc859ab",
+    "file_count": 2023,
+    "archive_sha256": "da1f4470074d09186150db82272d9441810a450589fc4b59f5c3e16a0a118cc2",
+    "actual_outcomes": {
+      "passed": 43,
+      "failed": 1
+    },
+    "source_ZIP_image_before_after_held_reported": true,
+    "sole_failure": "test_explicit_disable_retires_intent_even_if_setting_was_already_false at685: expected APPLIED, actual CURRENT",
+    "downstream_retirement_assertions_reached": false,
+    "original_result_remains_RED_OR_UNQUALIFIED": true,
+    "no43_replay_requested": true
+  },
+  "current_source_call_path": {
+    "Admin_pin": "fd8e21da7e083db9b17055a450fe191f7a23ef2289581f5516417765dd2b0080",
+    "Runtime_pin": "d7f4a9eb0a682f8c660c8e718addf68335107304fa14e81fbb56ebe9f38410dd",
+    "Context_pin": "362f6517460d8617ae01a1893917ed9ea8633fdf69bfbf62694c5c0b9dee83ff",
+    "test_pin": "da36b1ad8865dbb48e590dad8275ab388cafb1a11bc41a708d635a8ac67198d0",
+    "path": "src/trader/sys/service/brain_admin.py",
+    "lines": [
+      720,
+      728,
+      757,
+      768,
+      769,
+      795,
+      797
+    ],
+    "facts": [
+      "Actual PROVIDER_DISABLE maps setting to false. When false already, effective digest equals current digest.",
+      "_write_request768-769 returns _state without applied=True BEFORE Journal append795 or runtime.configure797; _state710 therefore correctly reports CURRENT.",
+      "No new defeating PROVIDER_DISABLE Journal record exists, Runtime.configure is not called, actual pending STATUS can remain. Even manually calling unchanged configure alone has an empty disabled delta and otherwise-valid lineage; it is not an explicit revocation producer.",
+      "This is a genuine static call-path fact, not proof that revocation on a no-op is required by product scope. Literal APPLIED->CURRENT alone would expose another test-oracle mismatch, not automatically qualify a product causal RED."
+    ]
+  },
+  "normative_scope_check": {
+    "Brain_plan_sha256": "854c7307d482689a702533fac15ff865ad89749dada4db6f35532d8b91f8b2aa",
+    "P78_plan_sha256": "ec553275fe00f37c485b55cbb387e190e1bcf9bece4f83bfff293a4cd0426f55",
+    "master": {
+      "path": "docs/spec/master-prompt.md",
+      "sha256": "1b97197631665b24bd62efd53eac1ab99544165871b3dead8a54a0ccf2365c87",
+      "lines": [
+        243,
+        244
+      ],
+      "supports": "Independent provider connection/status setup; no instruction equates disable no-op with cancelling manual account preparation."
+    },
+    "readme": {
+      "path": "docs/spec/readme-answers.md",
+      "sha256": "fb02fe7db1c171f3ce044d1f6c6713ab2d448f64ead8273ac71e904243bd700b",
+      "lines": [
+        137,
+        138,
+        195
+      ],
+      "supports": "User-started signout/signin and enable/disable are separate portal controls. Human sign-in/account entitlement/canary/terms/provider checks occur before a brain is enabled; manual preparation while disabled is legitimate."
+    },
+    "Brain_exact_refs": [
+      {
+        "lines": [
+          449,
+          451,
+          1144
+        ],
+        "supports": "Distinct provider.enable/disable, signin.start/code/cancel, account.signout/remove verbs; no disable-no-op implies cancel rule."
+      },
+      {
+        "lines": [
+          890,
+          902
+        ],
+        "supports": "Manual sign-in protocol, TTL900s/idle600s, success STATUS/canary and separate signout; no already-disabled explicit-button cancellation requirement."
+      },
+      {
+        "lines": [
+          463,
+          965,
+          976
+        ],
+        "supports": "Enabled boolean defaults false; real administrative write/effect is journaled before effect; terms control enable. No noop revocation semantic is specified."
+      }
+    ],
+    "P78_exact_refs": {
+      "lines": [
+        440,
+        448,
+        451
+      ],
+      "supports": "Post-signin VERIFYING->official STATUS->DONE_OK or FAILED; Core canary before decisions. Does not amend provider-disable idempotence/cancellation."
+    },
+    "contract511_and_corefirst240": "Their broad retirement phrase provider disable does not state repeated already-false command versus effective transition. New test670-688 selected a stronger interpretation without normative grounding. Existing manual disabled setup is a material counterexample.",
+    "conclusion": "No exact master/Brain/P78/user amendment found that requires idempotent CURRENT provider-disable to retire or cancel current manual SIGNIN/STATUS. Do not expand BrainAdmin solely to satisfy this new test."
+  },
+  "reviewer_correction": "Initial statement that the unreachable retirement assertion exposed a producer gap was too strong. It proved unreachable test expectations under current source only. That production-bug inference and proposed unjournaled no-op cleanup hook are withdrawn pending a separately justified semantic decision; no new IR is assigned.",
+  "minimal_safe_next_scope": {
+    "preferred": "ROOT records a narrow test/engineering-contract clarification: provider-disable retirement means an effective enabled->disabled transition; already-disabled CURRENT remains idempotent and manual preparation stays valid.",
+    "preserve_inputs_and_coverage": [
+      "Keep the already-false input as a genuine CURRENT idempotence control: same settings digest/generation/Journal and current intent/file identity preserved. Do not silently flip that input to true.",
+      "Keep all meaningful retirement assertions in a separate genuine enabled->disabled transition case using actual Admin settings/terms/model/Journal effects, with existing real protected permit. No fake settings flag, UID/stat or IO success.",
+      "Keep explicit SIGNIN_CANCEL/signout/detach/current-runner replacement/expiry retirement controls unchanged. No cleanup debt reset.",
+      "Do not xfail/skip/remove the failed scope or assert cleanup from CURRENT alone. Original first44 result/43passes remain immutable."
+    ],
+    "source_change": "No fourth-file production claim is normatively justified at this point. Exact test/contract clarification must be claimed before edit. If ROOT chooses stronger explicit-action cancellation semantics later, it needs an explicit justified contract and actual Journal-before-effect treatment, not a disguised configure callback or test-driven permission widening.",
+    "native": "After precise test-only claim/freeze, execute only previously failed/previously-unreached corrected no-op and genuinely-new transition cases. Do not replay43 for bookkeeping. Native remains ROOT-owned."
+  },
+  "producer_source_disposition": "No new defect found in the two production source files. Prior source3 CLOSED0 receipt remains immutable; integrated component verification reopens for the now-known test-oracle/contract clarification and native RED. This does not upgrade the failed whole receipt or imply operational R12.",
+  "new_production_IR": null,
+  "source_edits": 0,
+  "tests_native_run_by_reviewer": 0,
+  "merge_ready": false,
+  "phase6_ready": false,
+  "SIZE_and_coupled_debt_unchanged": true
+}

@@ -1,0 +1,91 @@
+{
+  "head": "2ae5941a765dfac1f81657f5fa6f05f2edc859ab",
+  "archive_sha256": "da1f4470074d09186150db82272d9441810a450589fc4b59f5c3e16a0a118cc2",
+  "file_count": 2023,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "RED_OR_UNQUALIFIED",
+  "label": "P6-R12-CORE44-2ae",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/service/test_brain_account_status.py"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-r12-core1\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-R12-CORE44-2ae",
+    "--",
+    "tests/unit/service/test_brain_account_status.py"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 1,
+  "seconds": 63.45570380007848,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-R12-CORE44-2ae",
+    "head": "unknown",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-B failed with exit 1",
+      "failed: tests/unit/service/test_brain_account_status.py::test_explicit_disable_retires_intent_even_if_setting_was_already_false"
+    ],
+    "started_utc": "2026-10-31T01:37:12.155095+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 159828,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 31.6,
+        "tail": "{\"files\": 2023, \"directories\": 175, \"skipped\": 0}",
+        "files": 2023,
+        "directories": 175,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.3,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 26.1,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1,
+            "passed": 43
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/service/test_brain_account_status.py::test_explicit_disable_retires_intent_even_if_setting_was_already_false",
+              "kind": "failed",
+              "fingerprint": "ef98b922bcfd41eb0781f3fbb046cdb976c22e9176581d07c5277727059c7955",
+              "lines": [
+                "E           AssertionError: assert 'CURRENT' == 'APPLIED'",
+                "E",
+                "E             - APPLIED",
+                "E             + CURRENT"
+              ]
+            }
+          ],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "qualified": false,
+  "log_sha256": "e1f75877476d0d91f8a35c481adfb8c2acbd7771419cd5c2ea2c6657a5c5e0f2"
+}

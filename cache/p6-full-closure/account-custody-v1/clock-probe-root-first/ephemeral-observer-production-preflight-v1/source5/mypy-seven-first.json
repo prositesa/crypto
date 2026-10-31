@@ -1,0 +1,32 @@
+{
+  "exit": 1,
+  "argv": [
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+    "-I",
+    "-B",
+    "-m",
+    "mypy",
+    "--strict",
+    "--follow-imports=silent",
+    "--cache-dir",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\mypy-cache",
+    "deploy/router/brain_clock_probe.py",
+    "deploy/router/brain_spawn_helper.py",
+    "deploy/router/brain_root_policy.py",
+    "deploy/router/brain_account_homes.py",
+    "deploy/router/supervisor.py",
+    "tests/unit/deploy/test_brain_clock_observer.py",
+    "tests/unit/deploy/test_brain_clock_observer_lifecycle.py"
+  ],
+  "stdout": "deploy\\router\\brain_clock_probe.py:704: error: Argument 6 to \"_observer_child\" has incompatible type \"set[int | Signals]\"; expected \"set[Signals]\"  [arg-type]\ntests\\unit\\deploy\\test_brain_clock_observer_lifecycle.py:29: error: Module \"deploy.router.supervisor\" does not explicitly export attribute \"os\"  [attr-defined]\ntests\\unit\\deploy\\test_brain_clock_observer_lifecycle.py:42: error: Module \"deploy.router.supervisor\" does not explicitly export attribute \"os\"  [attr-defined]\ntests\\unit\\deploy\\test_brain_clock_observer_lifecycle.py:49: error: Right operand of \"and\" is never evaluated  [unreachable]\ntests\\unit\\deploy\\test_brain_clock_observer_lifecycle.py:56: error: Module \"deploy.router.supervisor\" does not explicitly export attribute \"os\"  [attr-defined]\ntests\\unit\\deploy\\test_brain_clock_observer_lifecycle.py:78: error: Module \"deploy.router.supervisor\" does not explicitly export attribute \"os\"  [attr-defined]\ntests\\unit\\deploy\\test_brain_clock_observer_lifecycle.py:91: error: Module \"deploy.router.supervisor\" does not explicitly export attribute \"os\"  [attr-defined]\ntests\\unit\\deploy\\test_brain_clock_observer.py:70: error: Module \"deploy.router.brain_spawn_helper\" does not explicitly export attribute \"os\"  [attr-defined]\nFound 8 errors in 3 files (checked 7 source files)\n",
+  "stderr": "",
+  "source": {
+    "deploy/router/brain_clock_probe.py": "8ee055552e73bb67cf303470409c903e913033d43d9d5da703e31aca1cad2945",
+    "deploy/router/brain_spawn_helper.py": "60d03bf1a30d56e4c2a637118df57a0016411baf4fc68330e64c033647678f3b",
+    "deploy/router/brain_root_policy.py": "6c01a59838153b6e996e9611ad60f50a791f72f4d29b43b6c0b45ac2428509c5",
+    "deploy/router/brain_account_homes.py": "323081ace9a36ba09bc18154df349da798460662fa446168d086543c7f42de07",
+    "deploy/router/supervisor.py": "08fa48d7faf52811235891e7b664ccbe8e62df7e22ce63f37fb05eb4ff3041ae",
+    "tests/unit/deploy/test_brain_clock_observer.py": "bdc3bfefecd2a70278b2afded85ed9edf9ad0fa9f531ba81beaa52c5e9a306a1",
+    "tests/unit/deploy/test_brain_clock_observer_lifecycle.py": "9db6f9977eb9ff832d9f6d83cc65eca4ec3add7039b7b4092a5b57efd4eb8e20"
+  }
+}

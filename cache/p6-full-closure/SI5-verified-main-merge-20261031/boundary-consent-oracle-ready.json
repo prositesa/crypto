@@ -1,0 +1,53 @@
+{
+  "initial": "Ruff line-too-long and format check stopped at new102char assertion; source proof1a09 retained. No native/commit/readiness followed failure.",
+  "checks": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "format",
+        "tests/unit/boundary/test_scope_kr_rule.py"
+      ],
+      "exit": 0,
+      "stdout": "1 file reformatted\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "check",
+        "tests/unit/boundary/test_scope_kr_rule.py"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "tests/unit/boundary/test_scope_kr_rule.py"
+      ],
+      "exit": 0,
+      "stdout": "1 file already formatted\n",
+      "stderr": ""
+    }
+  ],
+  "state": "SCOPED_STATIC_GREEN_ONLY_NATIVE_PENDING",
+  "source_sha256": "1f93bf6d5b94d4ab41895df3908f7902e37ab28010aa2c9ead269c3fa2a0b08e",
+  "other_module_AST_held": true,
+  "all_original_asserts_held": true,
+  "new_exact_consent_asserts": 3
+}

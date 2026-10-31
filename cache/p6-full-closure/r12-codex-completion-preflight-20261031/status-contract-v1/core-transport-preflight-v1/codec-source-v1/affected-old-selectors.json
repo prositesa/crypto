@@ -1,0 +1,44 @@
+{
+  "state": "READONLY_EXISTING_SELECTOR_AST_INPUT_MAP_NOT_EXECUTED",
+  "affected": [
+    {
+      "selector": "tests/unit/brain/test_wire.py::test_every_message_round_trips_through_its_frame",
+      "line": 408,
+      "file_sha256": "c64f5a5b7e19bb2a6d6f8bac756d01214e8b6bd392ec92daee17ebfe73ec6e88",
+      "AST_sha256": "05ff7c7acf63364909f4d5d53d1462e256f2558d62d459525d2c3a8a7ef6b7c3",
+      "reason": "Existing cases exercise one of the changed frame type/encode/decode dispatch functions; ROOT chooses exact affected frozen scope. No execution here."
+    },
+    {
+      "selector": "tests/unit/brain/test_wire.py::test_the_payload_is_the_canonical_envelope",
+      "line": 423,
+      "file_sha256": "c64f5a5b7e19bb2a6d6f8bac756d01214e8b6bd392ec92daee17ebfe73ec6e88",
+      "AST_sha256": "8b547119448a017f8e99598e73b0320bdf62214a884c9de33d61b5b3719cef05",
+      "reason": "Existing cases exercise one of the changed frame type/encode/decode dispatch functions; ROOT chooses exact affected frozen scope. No execution here."
+    },
+    {
+      "selector": "tests/unit/brain/test_wire.py::test_a_frame_of_exactly_512_kib_passes_and_one_byte_more_is_refused",
+      "line": 452,
+      "file_sha256": "c64f5a5b7e19bb2a6d6f8bac756d01214e8b6bd392ec92daee17ebfe73ec6e88",
+      "AST_sha256": "d9d808a96e88dae4b82fbe2000761a8b59730c3a7258cd1f1caba23a79220206",
+      "reason": "Existing cases exercise one of the changed frame type/encode/decode dispatch functions; ROOT chooses exact affected frozen scope. No execution here."
+    },
+    {
+      "selector": "tests/unit/brain/test_wire.py::test_decode_frame_refuses",
+      "line": 650,
+      "file_sha256": "c64f5a5b7e19bb2a6d6f8bac756d01214e8b6bd392ec92daee17ebfe73ec6e88",
+      "AST_sha256": "0fbcf92f0e52288ed8cad58fc360600714b16474ad978f013b8f8dfda40a7789",
+      "reason": "Existing cases exercise one of the changed frame type/encode/decode dispatch functions; ROOT chooses exact affected frozen scope. No execution here."
+    },
+    {
+      "selector": "tests/unit/brain/test_wire.py::test_a_frame_must_carry_the_body_model_of_its_verb",
+      "line": 671,
+      "file_sha256": "c64f5a5b7e19bb2a6d6f8bac756d01214e8b6bd392ec92daee17ebfe73ec6e88",
+      "AST_sha256": "4957455f892b43ba982303e48c31d8be9975f8fb635dfa6641210e4697f21978",
+      "reason": "Existing cases exercise one of the changed frame type/encode/decode dispatch functions; ROOT chooses exact affected frozen scope. No execution here."
+    }
+  ],
+  "reuse_without_replay": [
+    "Legacy model classes, LINK_BODY_MODELS, verb/direction/version/globalcap constants are ASTexact. Existing direct ProviderStatusReport value tests and oldmap/defaultfield tests have unchanged inputs; newmodels have dedicated newcontrols."
+  ],
+  "all_old_tests_edited": false
+}

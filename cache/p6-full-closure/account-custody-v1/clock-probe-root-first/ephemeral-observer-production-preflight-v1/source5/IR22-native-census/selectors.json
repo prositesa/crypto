@@ -1,0 +1,186 @@
+{
+  "selectors": [
+    {
+      "selector": "tests/unit/deploy/test_brain_child_census.py::test_native_live_child_is_in_complete_census_without_consuming_ownership",
+      "cases": 1,
+      "dimensions": []
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_child_census.py::test_native_zombie_stays_visible_and_unreaped_after_census",
+      "cases": 1,
+      "dimensions": []
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_child_census.py::test_actual_group_capture_keeps_held_leader_and_unrelated_child_ownership",
+      "cases": 1,
+      "dimensions": []
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_child_census.py::test_native_child_created_by_another_thread_has_process_wide_wait_ownership",
+      "cases": 1,
+      "dimensions": []
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_child_census.py::test_real_owned_child_missing_or_denied_metadata_is_held",
+      "cases": 6,
+      "dimensions": [
+        {
+          "names": "failure",
+          "closed_list_cases": 3,
+          "payload_AST_only": true
+        },
+        {
+          "names": "zombie",
+          "closed_list_cases": 2,
+          "payload_AST_only": true
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_child_census.py::test_only_native_echild_can_exclude_a_vanished_process",
+      "cases": 1,
+      "dimensions": []
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_child_census.py::test_opaque_comm_and_ppid_first_do_not_reject_unrelated_kernel_group_zero",
+      "cases": 1,
+      "dimensions": []
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_child_census.py::test_malformed_parent_metadata_is_held",
+      "cases": 5,
+      "dimensions": [
+        {
+          "names": "raw",
+          "closed_list_cases": 5,
+          "payload_AST_only": true
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_child_census.py::test_pure_mount_data_accepts_only_explicit_unfiltered_shape",
+      "cases": 3,
+      "dimensions": [
+        {
+          "names": "options",
+          "closed_list_cases": 3,
+          "payload_AST_only": true
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_child_census.py::test_hidden_or_unknown_mount_visibility_data_is_held",
+      "cases": 10,
+      "dimensions": [
+        {
+          "names": "options",
+          "closed_list_cases": 10,
+          "payload_AST_only": true
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_child_census.py::test_incomplete_masked_or_ambiguous_mount_data_is_held",
+      "cases": 13,
+      "dimensions": [
+        {
+          "names": "raw",
+          "closed_list_cases": 13,
+          "payload_AST_only": true
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_child_census.py::test_unrelated_standard_proc_masks_do_not_hide_process_census",
+      "cases": 1,
+      "dimensions": []
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_child_census.py::test_unknown_wrong_or_ancestor_namespace_data_is_held",
+      "cases": 8,
+      "dimensions": [
+        {
+          "names": "raw",
+          "closed_list_cases": 8,
+          "payload_AST_only": true
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_child_census.py::test_namespace_data_has_no_single_thread_admission_limit",
+      "cases": 1,
+      "dimensions": []
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_child_census.py::test_missing_or_ambiguous_native_mount_id_data_is_held",
+      "cases": 4,
+      "dimensions": [
+        {
+          "names": "raw",
+          "closed_list_cases": 4,
+          "payload_AST_only": true
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_child_census.py::test_fixed_proc_self_mismatch_refuses_instead_of_empty_census",
+      "cases": 1,
+      "dimensions": []
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_child_census.py::test_native_interface_unavailable_is_held_and_owned_fds_close",
+      "cases": 1,
+      "dimensions": []
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_child_census.py::test_denied_proc_namespace_read_cannot_be_reported_as_empty",
+      "cases": 1,
+      "dimensions": []
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_child_census.py::test_missing_actual_proc_fd_mount_evidence_is_held",
+      "cases": 1,
+      "dimensions": []
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_child_census.py::test_real_non_proc_filesystem_cannot_supply_proc_authority",
+      "cases": 1,
+      "dimensions": []
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_child_census.py::test_native_beneath_open_refuses_actual_symlink",
+      "cases": 1,
+      "dimensions": []
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_child_census.py::test_metadata_vocabulary_cannot_read_arbitrary_proc_paths",
+      "cases": 16,
+      "dimensions": [
+        {
+          "names": "relative",
+          "closed_list_cases": 16,
+          "payload_AST_only": true
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_child_census.py::test_native_reader_rejects_unknown_path_and_bound_before_any_descendant_open",
+      "cases": 1,
+      "dimensions": []
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_child_census.py::test_unknown_childprocesserror_is_not_a_disappearance_proof",
+      "cases": 3,
+      "dimensions": [
+        {
+          "names": "error_number",
+          "closed_list_cases": 3,
+          "payload_AST_only": true
+        }
+      ]
+    }
+  ],
+  "case_count": 83,
+  "ast_only_not_collection": true,
+  "native_qualified": false
+}

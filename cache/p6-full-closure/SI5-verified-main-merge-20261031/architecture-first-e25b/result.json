@@ -1,0 +1,97 @@
+{
+  "head": "e25b2bf0e7bc8ffddcba51ccda0bb9875e4efb6c",
+  "archive_sha256": "c0c7881413eb3fe7ab0f16427a380d3c9755201f2961661abb48ed34703697b9",
+  "file_count": 2029,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "RED_OR_UNQUALIFIED",
+  "label": "P6-SI5-ARCH-BOUNDARY-e25b",
+  "leg": "B",
+  "selectors": [
+    "tests/architecture/test_tripwires.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/boundary/test_scope_kr_rule.py",
+    "tests/unit/ctl/test_market_scope.py"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-dep8\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-SI5-ARCH-BOUNDARY-e25b",
+    "--",
+    "tests/architecture/test_tripwires.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/boundary/test_scope_kr_rule.py",
+    "tests/unit/ctl/test_market_scope.py"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 1,
+  "seconds": 805.882079300005,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-SI5-ARCH-BOUNDARY-e25b",
+    "head": "unknown",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-B failed with exit 1",
+      "failed: tests/unit/boundary/test_scope_kr_rule.py::test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant"
+    ],
+    "started_utc": "2026-10-31T05:13:42.756221+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 160148,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 29.9,
+        "tail": "{\"files\": 2029, \"directories\": 176, \"skipped\": 0}",
+        "files": 2029,
+        "directories": 176,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 3.3,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 354.0,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1,
+            "passed": 681
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/boundary/test_scope_kr_rule.py::test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant",
+              "kind": "failed",
+              "fingerprint": "35de5bb7bc66daae43eea4c9770fbb55d882c723dcbc3d2c60ddaad40a10766b",
+              "lines": [
+                "E       assert 43 == 42",
+                "E        +  where 43 = len([Grant(path='src/trader_safebox/sign/__init__.py', rule='SCOPE-STREAM', detail=\"literal 'DELETE'\", document='.cache/si-design/PLAN.md SI4; pure venue sign-string vocabulary; QR2-11 endpointPath', reason='Pure signing input validation/canonical preimage only; no sender, network or Core grant.'), Grant(path='src/trader_safebox/sign/__init__.py', rule='SCOPE-STREAM', detail",
+                "E        +  and   42 = len((Grant(path='src/trader_safebox/sign/__init__.py', rule='SCOPE-STREAM', detail=\"literal 'DELETE'\", document='.cache/si-design/PLAN.md SI4; pure venue sign-string vocabulary; QR2-11 endpointPath', reason='Pure signing input validation/canonical preimage only; no sender, network or Core grant.'), Grant(path='src/trader_safebox/sign/__init__.py', rule='SCOPE-STREAM', detail"
+              ]
+            }
+          ],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": false,
+  "log_sha256": "f34f859a11b701096eea1ea126465c976c418c0756a6c98eef8ba05a52fa9a8c"
+}

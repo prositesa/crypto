@@ -1,0 +1,57 @@
+{
+  "state": "SCOPED_AST_PROOF_STATIC_NO_NATIVE",
+  "preimage_sha256": "af208c5fac6ffcdfa2e7eb43ff389627675393fa6c6f2ec2ac3f3ce2393ef603",
+  "source_sha256": "df369b2f63fe234a5b23eef2ab9d2f1dd23342adbdabf4205be3871043188600",
+  "all_old_top_level_AST_exact_except": [
+    "ClassDef:LinkFrame",
+    "FunctionDef:_body_model",
+    "FunctionDef:encode_frame"
+  ],
+  "LinkFrame_all_old_members_exact_except": "__post_init__",
+  "old_classes_maps_enums_versions_direction_caps_AST_exact": true,
+  "new_report_and_check_only_base": "WireModel; not subclassProviderStatusReport",
+  "exact_required_fields": {
+    "check": [
+      "operation_version",
+      "account_id",
+      "session_id",
+      "operation_id",
+      "context_sha256"
+    ],
+    "report": [
+      "operation_version",
+      "session_id",
+      "operation_id",
+      "context_sha256",
+      "provider_id",
+      "account_id",
+      "installed",
+      "cli_version",
+      "tree_sha256",
+      "version_ok",
+      "signed_in",
+      "auth_method",
+      "reason",
+      "observed_utc_ns"
+    ]
+  },
+  "field_defaults_added": false,
+  "all_other_old_source_AST_unchanged": true,
+  "all_existing_tests_untouched": {
+    "tests/unit/brain/test_wire.py": "c64f5a5b7e19bb2a6d6f8bac756d01214e8b6bd392ec92daee17ebfe73ec6e88"
+  },
+  "frozen_Runtime_Server_Context_bytes_held": true,
+  "UTF8_LF_compile_AST": true,
+  "only_existing_function_changes": [
+    "LinkFrame.__post_init__",
+    "encode_frame",
+    "_body_model"
+  ],
+  "native_or_tests_imported": false,
+  "diff_lines": {
+    "production_added": 101,
+    "production_deleted": 7,
+    "new_test_lines": 417
+  },
+  "SIZE": "Finalcombined source+tests exceeds400changedlines; SI4.9 SIZE mustbeclassified/split/disposedbyROOT beforemerge. No assertioncuts or commitcountwaiver."
+}

@@ -1,0 +1,203 @@
+{
+  "format": "p6.IR22.guarded-native-proc-census.static-ready.v1",
+  "state": "STATIC_READY_SOURCE_FROZEN_NO_NATIVE_ACCEPTANCE",
+  "owner": "ROOT01a187fc / p6_core_invocation / win-naji",
+  "workspace": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_9d669769-6a3-9",
+  "claim": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\CLAIM-IR22-guarded-native-proc-census-production.json",
+    "sha256": "e3df0e3cc941b80ee139e3f9b78f0043c6abbb82dcadc8e84280d1847261ed7a",
+    "published_by_ROOT": "e25b2bf0e"
+  },
+  "preimage": "ed092982bec018a29bde526e90c1447018a54c1fdc6293b54466951ed648c74d",
+  "source_pins": {
+    "deploy/router/supervisor.py": "e9aa036273214a4932883cea8b8300589e45e9ab1b922c58ef611241e8b65594",
+    "tests/unit/deploy/test_brain_child_census.py": "7cc8e8d8c919278bb38ea6f08ee5f6c5e2624549f8684764ffa5449b6efb5f05"
+  },
+  "scope": {
+    "old_changed_definitions": [
+      "_proc_group_record",
+      "_native_children"
+    ],
+    "new_fixed_private_definitions": [
+      "_proc_decode_record",
+      "_proc_identity",
+      "_proc_native_fs",
+      "_proc_open_beneath",
+      "_proc_parent",
+      "_proc_namespace",
+      "_proc_mount_id",
+      "_proc_mount_path",
+      "_proc_mount_options",
+      "_proc_complete_mount",
+      "_proc_not_owned",
+      "_proc_fixed_limit",
+      "_ProcCensus"
+    ],
+    "new_fixed_metadata_constants_or_aliases": [
+      "_PROC_PARENT_FIELDS",
+      "_PROC_MOUNT_FIELDS",
+      "_PROC_METADATA_LIMIT",
+      "_PROC_PID_MAX",
+      "_PROC_PID_DIGITS",
+      "_PROC_INTEGER_DIGITS",
+      "_PROC_WAIT_ALL",
+      "_PROC_RESOLVE",
+      "_ProcIdentity"
+    ],
+    "imports_only_errno_added": true,
+    "lines": {
+      "_proc_decode_record": {
+        "line": 890,
+        "end_line": 905
+      },
+      "_proc_group_record": {
+        "line": 908,
+        "end_line": 909
+      },
+      "_proc_identity": {
+        "line": 921,
+        "end_line": 923
+      },
+      "_proc_native_fs": {
+        "line": 926,
+        "end_line": 934
+      },
+      "_proc_open_beneath": {
+        "line": 937,
+        "end_line": 958
+      },
+      "_proc_parent": {
+        "line": 961,
+        "end_line": 972
+      },
+      "_proc_namespace": {
+        "line": 975,
+        "end_line": 986
+      },
+      "_proc_mount_id": {
+        "line": 989,
+        "end_line": 1000
+      },
+      "_proc_mount_path": {
+        "line": 1003,
+        "end_line": 1011
+      },
+      "_proc_mount_options": {
+        "line": 1014,
+        "end_line": 1043
+      },
+      "_proc_complete_mount": {
+        "line": 1046,
+        "end_line": 1091
+      },
+      "_proc_not_owned": {
+        "line": 1094,
+        "end_line": 1104
+      },
+      "_proc_fixed_limit": {
+        "line": 1107,
+        "end_line": 1127
+      },
+      "_ProcCensus": {
+        "line": 1130,
+        "end_line": 1264
+      },
+      "_native_children": {
+        "line": 1267,
+        "end_line": 1278
+      },
+      "Supervisor": {
+        "line": 1818,
+        "AST_held": true
+      },
+      "_HelperGroup": {
+        "line": 1282,
+        "AST_held": true
+      }
+    },
+    "old_strict_parser_body_extracted_identically": true,
+    "old_record_wrapper_exact_read_then_decode": true,
+    "all_other_48_old_definitions_AST_exact": true,
+    "all_old_top_level_nonimport_nodes_outside_two_seams_held_in_order": true,
+    "all_HelperGroup_Supervisor_and_original_proc_group_read_AST_exact": true,
+    "existing_tests_edited": false
+  },
+  "guards": [
+    "Always enumerate canonical numeric process entries of held native /proc; no task/children fastpath or fallback. PPID is parsed before strict own-child group/session validation; comm remains opaque bytes.",
+    "Native procfs LP64, root held-FD/path structural dev/ino/fullmode/uid/gid pre/post (exclude volatile proc root nlink), exact current self link, own PPID/PGRP/SID and singleton active-namespace NSpid/NStgid. No Threads==1 admission limit.",
+    "Linux openat2 NO_XDEV/NO_MAGICLINKS/NO_SYMLINKS/BENEATH on every fixed descendant, with held parent/file and reopened path identity pre/post. Missing feature, denied read, cross-mount, malformed or changed evidence is HELD.",
+    "Held proc FD mnt_id matches current own mountinfo: exact /proc mount root=/, type=proc and native device; ambiguous root/hidden PID masks/unknown or filtered options denied. hidepid absent/0/off only. Standard unrelated /proc/sys masks do not hide PIDs and remain allowed.",
+    "Closed reader accepts only canonical positive PID/stat, and exact current PID/status,mountinfo,fdinfo/<this held proc FD>, each with its fixed cap. No environ/cmdline/mem/credential or arbitrary fd reader.",
+    "Selected own live/zombie children retain native PPID/start/structural identity across reads and nonconsuming P_PID WEXITED|WNOHANG|WNOWAIT|__WALL ownership checks. Only actual ECHILD permits a vanished candidate to be excluded. Unknown errno cannot establish disappearance.",
+    "No consuming wait, numeric signalling, UID sweep, readiness/default/authority flag, permission/capability/setns/dumpable/fsuid setter, timeout or admission/reaper change is added."
+  ],
+  "new_tests": {
+    "module": "tests/unit/deploy/test_brain_child_census.py",
+    "function_count": 24,
+    "closed_list_case_count": 83,
+    "literal_selectors_packet": "selectors.json",
+    "reserved_request_absent": true,
+    "native_witnesses": "Actual current-UID fork/live/zombie, process-wide child from another thread, native held helper-group leader alongside unrelated child, native ECHILD after actual reap, wrong-filesystem and actual symlink refusal. Availability seams remove evidence of actual owned children or actual view; they never supply native PID/stat/UID facts. Pure malformed/hidden/namespace/path DATA tests make no custody claim.",
+    "not_collected_or_executed": true,
+    "Root_or_target_proof": false
+  },
+  "affected_old": {
+    "packet": "affected-old-selectors.json",
+    "native_owner_functions": 30,
+    "native_owner_cases": 38,
+    "separate_obsolete_reader_negative_cases": 3,
+    "total_functions": 31,
+    "total_cases": 41,
+    "meaning": "Exact current literal selectors and AST hashes, reused bounded dependency evidence. Four functions/five old shared-fixture-only cases do not reach the changed group census and are excluded. ROOT selects execution order; old negative payload reachability caveat is explicit."
+  },
+  "static": {
+    "ruff": "PASS --no-cache",
+    "mypy": "PASS --strict --follow-imports=silent",
+    "UTF8_LF_AST": true,
+    "before_after_source_identity_held": true
+  },
+  "receipts_sha256": {
+    "ownership-input.json": "0fbeb33e13f600f747edbada119c614d5cd56dd69c065e7031cfb90888ea1ea7",
+    "AST-preflight.json": "213761174afeaadc2365e54cc74c8a389aee532eebd28529881f1b05081b78a1",
+    "selectors.json": "4bb37cb163436e97827a8716403993f83fe18c0c728af6ef69e17906ed5bf9a4",
+    "affected-old-selectors.json": "24ea32eaa78dfab9d21bcfdfb89d6fffb7a04a872764971db3aef7b9c0c5cbde",
+    "static-final.json": "5f102b85f9d780b98383a60cfe3f05f594f9e355461089dda223e228bcb8a6fa",
+    "ruff-final.txt": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "mypy-final.txt": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2",
+    "supervisor-before.py": "ed092982bec018a29bde526e90c1447018a54c1fdc6293b54466951ed648c74d",
+    "supervisor-after.py": "e9aa036273214a4932883cea8b8300589e45e9ab1b922c58ef611241e8b65594",
+    "test_brain_child_census-after.py": "7cc8e8d8c919278bb38ea6f08ee5f6c5e2624549f8684764ffa5449b6efb5f05"
+  },
+  "primary_sources": [
+    {
+      "url": "https://www.man7.org/linux/man-pages/man5/proc_tid_children.5.html",
+      "basis": "The optional children interface can omit live children during concurrent exits; it is not the authority."
+    },
+    {
+      "url": "https://docs.kernel.org/filesystems/proc.html",
+      "basis": "Native process directories and opaque stat records; retained proc descriptors alone do not prevent PID reuse."
+    },
+    {
+      "url": "https://www.man7.org/linux/man-pages/man2/waitpid.2.html",
+      "basis": "WNOWAIT is nonconsuming; fixed __WALL covers clone children and wait ownership across threads."
+    },
+    {
+      "url": "https://www.man7.org/linux/man-pages/man2/openat2.2.html",
+      "basis": "Fixed Linux resolve flags close symlink and cross-mount descendant traversal."
+    },
+    {
+      "url": "https://www.man7.org/linux/man-pages/man5/proc_pid_status.5.html",
+      "basis": "NSpid/NStgid are relative to the proc mount namespace and distinguish an ancestor view."
+    }
+  ],
+  "preserved_actual_failures": "ROOT original ARM21eb/rawb91b and actual diagnostic ece125a0/raw045b fixed children open ENOENT2 remain unchanged. No native run or errno inference was made by this source repair.",
+  "remaining_ROOT_work": [
+    "Review/adopt exact two frozen files; update only reserved supervisor_image.KERNEL_SHA and any exact context source literal companions.",
+    "Authoritative native x86 and native ARM64 qualification of the complete census and actually affected group-owner paths, with held source/ZIP/image and existing resource contract. Missing native proc/namespace/mount evidence remains HELD.",
+    "Old obsolete children-list mocked negatives need explicit review/disposition; their old pass cannot establish new payload/guard reachability. New decoder/native controls are unexecuted until ROOT qualifies.",
+    "Changed SI5/main/grants/source-manifest inputs need ROOT-owned architecture/integration checks. Manual IMAGE/private classification/SI925/SIZE/full gates and batch review remain open; future SI12 classifier is unavailable.",
+    "Existing separately identified worker pre-PDEATHSIG own-PGID lifecycle candidate is not repaired or waived here; no whole observer lifecycle/P0/Phase6 acceptance."
+  ],
+  "no_native_Docker_router_provider_credentials_Git_HANDOFF_docs_grants_image_edits": true,
+  "whole_phase6_complete": false
+}

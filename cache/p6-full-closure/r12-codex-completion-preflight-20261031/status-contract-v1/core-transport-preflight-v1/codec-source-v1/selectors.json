@@ -1,0 +1,366 @@
+{
+  "state": "LITERAL_AST_PREFLIGHT_NO_TEST_IMPORT_OR_COLLECTION",
+  "functions": [
+    {
+      "selector": "tests/unit/brain/test_account_status_wire.py::test_operation_models_have_only_the_exact_required_fields",
+      "line": 99,
+      "cases": 2,
+      "literal_axes": [
+        {
+          "names": [
+            "kind"
+          ],
+          "literal_values": [
+            "check",
+            "report"
+          ],
+          "literal_ids": null
+        }
+      ],
+      "AST_sha256": "4a652a76aa495a61efd4dd0d539f9cbd298b26e048aca99105c6400350044f83"
+    },
+    {
+      "selector": "tests/unit/brain/test_account_status_wire.py::test_new_operation_round_trips_in_the_existing_canonical_envelope",
+      "line": 112,
+      "cases": 2,
+      "literal_axes": [
+        {
+          "names": [
+            "kind"
+          ],
+          "literal_values": [
+            "check",
+            "report"
+          ],
+          "literal_ids": null
+        }
+      ],
+      "AST_sha256": "049f9a02aabfdbd0414aad506f9225f94d05382e9a943439c5df6ecdc87fdcc4"
+    },
+    {
+      "selector": "tests/unit/brain/test_account_status_wire.py::test_direction_tables_and_foreign_verb_body_pairs_remain_closed",
+      "line": 125,
+      "cases": 2,
+      "literal_axes": [
+        {
+          "names": [
+            "kind"
+          ],
+          "literal_values": [
+            "check",
+            "report"
+          ],
+          "literal_ids": null
+        }
+      ],
+      "AST_sha256": "2c67a31b24ae5dc9d57880d6af4d9ef395aed3e3559ef54149d75ce3f35801a2"
+    },
+    {
+      "selector": "tests/unit/brain/test_account_status_wire.py::test_operation_version_requires_exact_native_integer_one",
+      "line": 147,
+      "cases": 16,
+      "literal_axes": [
+        {
+          "names": [
+            "kind"
+          ],
+          "literal_values": [
+            "check",
+            "report"
+          ],
+          "literal_ids": null
+        },
+        {
+          "names": [
+            "bad_version"
+          ],
+          "literal_values": [
+            true,
+            false,
+            0,
+            2,
+            -1,
+            1.0,
+            "1",
+            null
+          ],
+          "literal_ids": [
+            "true",
+            "false",
+            "zero",
+            "two",
+            "negative",
+            "float",
+            "text",
+            "null"
+          ]
+        }
+      ],
+      "AST_sha256": "42b4829018254c56f52708cfc3211f59e5787751c9d867c8bcfbeb5ce5a2f68f"
+    },
+    {
+      "selector": "tests/unit/brain/test_account_status_wire.py::test_integer_enum_is_not_native_operation_version_or_an_encode_escape",
+      "line": 155,
+      "cases": 2,
+      "literal_axes": [
+        {
+          "names": [
+            "kind"
+          ],
+          "literal_values": [
+            "check",
+            "report"
+          ],
+          "literal_ids": null
+        }
+      ],
+      "AST_sha256": "01027a2b1ad2731a6a8779daee72238e09da1e363d76788bda96b8c03ca67e9c"
+    },
+    {
+      "selector": "tests/unit/brain/test_account_status_wire.py::test_missing_fields_and_nullable_account_are_never_defaults",
+      "line": 169,
+      "cases": 2,
+      "literal_axes": [
+        {
+          "names": [
+            "kind"
+          ],
+          "literal_values": [
+            "check",
+            "report"
+          ],
+          "literal_ids": null
+        }
+      ],
+      "AST_sha256": "35857720397ef405e92b702b7c6e8b148162b6bec636b5b3e782a4559ae4e756"
+    },
+    {
+      "selector": "tests/unit/brain/test_account_status_wire.py::test_unrecognized_authority_or_path_fields_are_refused_without_values",
+      "line": 184,
+      "cases": 2,
+      "literal_axes": [
+        {
+          "names": [
+            "kind"
+          ],
+          "literal_values": [
+            "check",
+            "report"
+          ],
+          "literal_ids": null
+        }
+      ],
+      "AST_sha256": "f9c88e82863f118444278e988d0180e48d31b980c53163f301b91de77906ecca"
+    },
+    {
+      "selector": "tests/unit/brain/test_account_status_wire.py::test_malformed_versioned_body_never_calls_the_legacy_decoder",
+      "line": 198,
+      "cases": 8,
+      "literal_axes": [
+        {
+          "names": [
+            "kind"
+          ],
+          "literal_values": [
+            "check",
+            "report"
+          ],
+          "literal_ids": null
+        },
+        {
+          "names": [
+            "bad_version"
+          ],
+          "literal_values": [
+            true,
+            0,
+            "1",
+            null
+          ],
+          "literal_ids": null
+        }
+      ],
+      "AST_sha256": "7f86d627388f83db2e76ba5ffe81dc2fbd0b3bcacbf1da3c0f5a8f352626fd1a"
+    },
+    {
+      "selector": "tests/unit/brain/test_account_status_wire.py::test_unversioned_partial_operation_cannot_become_a_versioned_message",
+      "line": 216,
+      "cases": 2,
+      "literal_axes": [
+        {
+          "names": [
+            "kind"
+          ],
+          "literal_values": [
+            "check",
+            "report"
+          ],
+          "literal_ids": null
+        }
+      ],
+      "AST_sha256": "197046ba624a882bb2588d3be7dbd65e5aa3f9368118402539033c24c6467fee"
+    },
+    {
+      "selector": "tests/unit/brain/test_account_status_wire.py::test_new_report_preserves_existing_installed_value_consistency",
+      "line": 245,
+      "cases": 4,
+      "literal_axes": [
+        {
+          "names": [
+            "changes"
+          ],
+          "literal_values": [
+            {
+              "installed": false
+            },
+            {
+              "cli_version": null
+            },
+            {
+              "tree_sha256": null
+            },
+            {
+              "installed": false,
+              "cli_version": null,
+              "tree_sha256": null
+            }
+          ],
+          "literal_ids": null
+        }
+      ],
+      "AST_sha256": "45b2c7acc405acd553d1244343e8d445efca71f3c041b404dac0453c20e4f03b"
+    },
+    {
+      "selector": "tests/unit/brain/test_account_status_wire.py::test_unknown_or_signed_out_report_remains_data_without_a_pass",
+      "line": 257,
+      "cases": 2,
+      "literal_axes": [
+        {
+          "names": [
+            "signed_in"
+          ],
+          "literal_values": [
+            false,
+            null
+          ],
+          "literal_ids": null
+        }
+      ],
+      "AST_sha256": "f544f068ac78bf837583ee9d65e8bb2a8848195aae1d21d85e696a56c84f6d9f"
+    },
+    {
+      "selector": "tests/unit/brain/test_account_status_wire.py::test_unsafe_model_construction_and_mutation_cannot_bypass_encode",
+      "line": 284,
+      "cases": 12,
+      "literal_axes": [
+        {
+          "names": [
+            "kind"
+          ],
+          "literal_values": [
+            "check",
+            "report"
+          ],
+          "literal_ids": null
+        },
+        {
+          "names": [
+            "corruption"
+          ],
+          "literal_values": [
+            "copy-extra",
+            "copy-invalid",
+            "construct-missing",
+            "construct-version",
+            "dict-extra",
+            "extra-slot"
+          ],
+          "literal_ids": null
+        }
+      ],
+      "AST_sha256": "db82e10f202eddeee1d3401e8f7b2276da4ab64cf77bf9f1ec104362db9b6c20"
+    },
+    {
+      "selector": "tests/unit/brain/test_account_status_wire.py::test_new_type_subclasses_never_enter_exact_frame_admission",
+      "line": 314,
+      "cases": 2,
+      "literal_axes": [
+        {
+          "names": [
+            "kind"
+          ],
+          "literal_values": [
+            "check",
+            "report"
+          ],
+          "literal_ids": null
+        }
+      ],
+      "AST_sha256": "0bde7966f6d8a11e9c4c3cbe0598300665714d9c2b2862b33cd2da10fecb3b72"
+    },
+    {
+      "selector": "tests/unit/brain/test_account_status_wire.py::test_operation_body_cap_is_inclusive_and_never_changes_legacy_caps",
+      "line": 334,
+      "cases": 2,
+      "literal_axes": [
+        {
+          "names": [
+            "kind"
+          ],
+          "literal_values": [
+            "check",
+            "report"
+          ],
+          "literal_ids": null
+        }
+      ],
+      "AST_sha256": "22fc46eca101e5bd2ac4621a743048ff4b534e84cf2720273d4d698e33ba07f9"
+    },
+    {
+      "selector": "tests/unit/brain/test_account_status_wire.py::test_noncanonical_or_ambiguous_wire_bytes_never_enter_an_operation",
+      "line": 366,
+      "cases": 18,
+      "literal_axes": [
+        {
+          "names": [
+            "kind"
+          ],
+          "literal_values": [
+            "check",
+            "report"
+          ],
+          "literal_ids": null
+        },
+        {
+          "names": [
+            "fault"
+          ],
+          "literal_values": [
+            "duplicate",
+            "fraction",
+            "nan",
+            "infinity",
+            "BOM",
+            "UTF8",
+            "junk",
+            "whitespace",
+            "escaped"
+          ],
+          "literal_ids": null
+        }
+      ],
+      "AST_sha256": "6af5a052f4dd9904b266d68c093e9eb41e7bf5d773a5bb6a3b3b976f25d43f7b"
+    },
+    {
+      "selector": "tests/unit/brain/test_account_status_wire.py::test_legacy_check_and_report_mapping_and_exact_golden_bytes_stay_unchanged",
+      "line": 395,
+      "cases": 1,
+      "literal_axes": [],
+      "AST_sha256": "1aa11ba519837d7127b2361e7c6f5693eae2b2b1b9a244d2ee387bc097ba8569"
+    }
+  ],
+  "function_count": 16,
+  "literal_case_count": 79,
+  "reserved_request_parameters": false,
+  "pytest_execution": "UNRUN_ROOT_ONLY_AFTER_FREEZE"
+}

@@ -1,0 +1,45 @@
+{
+  "pins_before_after": {
+    "deploy/router/supervisor.py": "e9aa036273214a4932883cea8b8300589e45e9ab1b922c58ef611241e8b65594",
+    "tests/unit/deploy/test_brain_child_census.py": "7cc8e8d8c919278bb38ea6f08ee5f6c5e2624549f8684764ffa5449b6efb5f05"
+  },
+  "results": [
+    {
+      "tool": "ruff",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "deploy/router/supervisor.py",
+        "tests/unit/deploy/test_brain_child_census.py"
+      ],
+      "returncode": 0,
+      "output_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "tool": "mypy",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "mypy",
+        "--strict",
+        "--follow-imports=silent",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\IR22-native-census\\mypy",
+        "deploy/router/supervisor.py",
+        "tests/unit/deploy/test_brain_child_census.py"
+      ],
+      "returncode": 0,
+      "output_sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2"
+    }
+  ],
+  "utf8_lf_AST": true,
+  "no_test_import_execution": true,
+  "native_run": false
+}

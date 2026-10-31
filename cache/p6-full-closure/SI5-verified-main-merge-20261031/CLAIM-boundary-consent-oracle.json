@@ -1,0 +1,24 @@
+{
+  "state": "ROOT_BEFORE_SOURCE_ACTUAL_RED_BOUNDARY_ORACLE_INTEGRATION",
+  "owner": "ROOT01a187fc / win-naji",
+  "PR": 48,
+  "base": "e25b2bf0e7bc8ffddcba51ccda0bb9875e4efb6c",
+  "source": {
+    "head": "e25b2bf0e7bc8ffddcba51ccda0bb9875e4efb6c",
+    "ZIP": "c0c7881413eb3fe7ab0f16427a380d3c9755201f2961661abb48ed34703697b9",
+    "files": 2029
+  },
+  "actual": "681PASS1FAIL, old all-table identity test expected42 but43 actual rows. Existing branch SI7 local ledger SQL DELETE already has exactly one PINNED_SB_CONSENT_STREAM and identity-owned helper/rawtripwire controls. This is not a new grant or SI5 product regression claim.",
+  "result_sha256": "e6b90a3b96ad01f98859f0af933264c3820bcdc7232d1073693ee26857ff967f",
+  "raw_sha256": "f34f859a11b701096eea1ea126465c976c418c0756a6c98eef8ba05a52fa9a8c",
+  "write_scope": {
+    "tests/unit/boundary/test_scope_kr_rule.py": "e3e0d7b8b56ae1508ea042ab8b03b93666d5e1a9e9724411665cebcc86e4895c"
+  },
+  "allowed": "Only import existing consent pin+helper; failed function adds exact1 local SQL row literal/count/copy rejection and includes existing identity-owned consent tuple in existing all-table assertion order. Preserve all original asserts/decorators/signatures/payloads and all other AST. No row/scanner/production/grant/allow-list changes.",
+  "classification": "Test oracle integration reflects already-present SI7 local SQLite vocabulary, not authority expansion. Mechanical TEST_WEAKENING disposition required later integrated review; old mismatch/result preserved; no blanket gateGREEN.",
+  "plan_pins": {
+    "SI": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+    "precedence": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe"
+  },
+  "recheck": "Only failed exact function plus existing consent negative control, not replay681. ROOT frozen native with before/after source ZIP/image proof; same integrated reviewer, actual native+source bridge before bounded disposition."
+}

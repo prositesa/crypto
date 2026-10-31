@@ -1,0 +1,78 @@
+{
+  "head": "bfd0faf7de635f376c51b52c03ab149f9b5ba0b2",
+  "archive_sha256": "eec8ba7812d21821631e7f07c21fd0693e6af7ca8727c21831809b963f10bbed",
+  "file_count": 2029,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "M deploy/router/supervisor.py\n?? tests/unit/deploy/test_brain_child_census.py",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P6-SI5-BOUNDARY-REPAIR2-bfd0",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/boundary/test_scope_kr_rule.py::test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant",
+    "tests/architecture/test_tripwires.py::test_si7_local_sql_row_is_identity_owned_and_confined_to_its_validator"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-dep9\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-SI5-BOUNDARY-REPAIR2-bfd0",
+    "--",
+    "tests/unit/boundary/test_scope_kr_rule.py::test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant",
+    "tests/architecture/test_tripwires.py::test_si7_local_sql_row_is_identity_owned_and_confined_to_its_validator"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 37.37744480010588,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-SI5-BOUNDARY-REPAIR2-bfd0",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-10-31T05:26:31.825694+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 85196,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 25.5,
+        "tail": "{\"files\": 2029, \"directories\": 176, \"skipped\": 0}",
+        "files": 2029,
+        "directories": 176,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 3.4,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 3.3,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 2
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "29be0e78fc3d8b3694c3f6ed47f457d1e2ce47d951575d2d9b2174714ba074ce"
+}

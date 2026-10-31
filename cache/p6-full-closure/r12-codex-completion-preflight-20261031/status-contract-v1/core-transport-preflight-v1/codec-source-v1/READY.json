@@ -1,0 +1,90 @@
+{
+  "format": "p6.r12.closed-status-codec-source.READY.v1",
+  "state": "SOURCE2_STATIC_READY_NATIVE_UNRUN",
+  "qualified_native": false,
+  "whole_phase_or_operational_READY": false,
+  "owner": "ROOT01a187fc / p6_helper_runtime / win-naji",
+  "workspace": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-status-intent\\CRYPTO",
+  "branch": "codex/p6-status-intent",
+  "ROOT_claim_head": "8de275f3ca37c1b3400abc4ddb15825b75e87068",
+  "canonical_pointer": "66097156e",
+  "claim_sha256": "db31ecafb40779a21b623d9884d0e96eae2fe450e7b3687227e43a04937066f6",
+  "contract_sha256": "511cc4f38e1a1b2ed39546bda094d88735db68e095b3516891894793d682ea65",
+  "source_sha256": {
+    "src/trader_domain/brain_wire.py": "df369b2f63fe234a5b23eef2ab9d2f1dd23342adbdabf4205be3871043188600",
+    "tests/unit/brain/test_account_status_wire.py": "218a9c78b6091497b9a365949edd6b8e452382bb5a8644288f6ef9d61a65f30e"
+  },
+  "preimage_sha256": "af208c5fac6ffcdfa2e7eb43ff389627675393fa6c6f2ec2ac3f3ce2393ef603",
+  "implemented": "Exact5field AccountStatusCheckV1 and14field AccountStatusReportV1, both strict frozen no-default DATA models; nativeintversion1; report is independentWireModel and not legacyReportsubclass. Existingverbs/envelope1/legacyclasses/map/bytes unchanged. Presence discriminator only for account.check/status.report; malformedversioned data neverfallback. Exactnew-typeframeadmission andstrictnewencode nativefield/extrakey/revalidation/bodycap8192.",
+  "allowed_existing_function_changes": [
+    "LinkFrame.__post_init__",
+    "encode_frame",
+    "_body_model"
+  ],
+  "old_scope_proof": "Everyoldtop-levelAST exact exceptthese3nodes; alloldLinkFramemembers except__post_init__ exact. Legacyreport/check/enums/map/versions/directions/globalcap exact. CurrentRuntime1e6/Server997/Context362f bytesheld; alloldtests untouched.",
+  "tests": {
+    "new_file": "tests/unit/brain/test_account_status_wire.py",
+    "pure_DATA_only": true,
+    "new_functions": 16,
+    "literal_cases": 79,
+    "literal_parametrize_reserved_request": false,
+    "selectors_file": "selectors.txt",
+    "native_or_pytest_import_execution": "UNRUN_ROOT_ONLY",
+    "controls": [
+      "closed5/14 fields/no defaults/no legacy subclass",
+      "canonicalroundtrip/directions/wrongverb",
+      "nativeint1 includingbool/IntEnum refusal",
+      "missing/extra/nullableaccount/ambiguousunversioned shapes",
+      "spy provesmalformedversioned payload nevercallslegacydecoder",
+      "report valueconsistency projection to oldDATA validator",
+      "unsafe model_copy/model_construct/dict/extra-slot andsubclass refusal onencode",
+      "inclusivebodycap via declarednarrowedunitceiling, production8192 asserted andlegacycap unaffected",
+      "duplicate/nonfinite/invalidUTF8/BOM/trailing/noncanonicalspelling refusal",
+      "independentliterallegacygoldenbytes/map/type preserve"
+    ]
+  },
+  "static": {
+    "Ruff_scoped_fullconfigured_rules": "PASS ruff-second.json",
+    "Ruff_format_check": "PASS format-second.json",
+    "strict_mypy2_follow_imports_silent": "PASS mypy-second.json",
+    "UTF8_LF_AST_compile": "PASS",
+    "first_attempts_preserved": [
+      "format-first exit2 managedWT AccessDenied onformatteratomicreplace; no ACLchange, stdinformatter wroteonlyownedtestfile",
+      "ruff-first exit1 only16newtestformat/linelength errors",
+      "mypy-first exit1 only11newtestannotation/unreachablepredicate/constructfixturetyping errors"
+    ],
+    "final_warnings": "None reported by finalscopedtools",
+    "no_pytest_native_Docker_Git_provider_or_credentials": true
+  },
+  "substantial_diff_and_SIZE": {
+    "production_added": 101,
+    "production_deleted": 7,
+    "new_test_lines": 417,
+    "CORE_SIZE_flag": "APPLIES to finalcombinedsource/testbundle >400lines; ROOT mustclassify/split/disposebeforemerge. No test/assertionreduction ormultiplecommitwaiver. PriorPR70SIZE/TEST_WEAKENINGdebtunchanged.",
+    "test_weakening": "No existingtestfunction/assertion/payload edited; allnew16functions+79cases only."
+  },
+  "not_implemented_or_authorized": [
+    "Runtime/server productionbodydispatch orpendingoperationreceipt/queue/DONE_OK/admission/EOF-canceldebt changes",
+    "factory/Contextpublisher/Root/SBox/IMAGE/Kernel/sharedsource changes",
+    "realSTATUSclient/officialCLI/canary/email/signout/accountreadiness ornativecleanupauthority"
+  ],
+  "next": "ROOT adopts exact2files, freezesource andpreflight16selectors/79literalcases beforefirstnative; qualifyonlynew/actuallyaffectedscope, then sameintegratedreview/SIZE/disposition. DATAcodecpass alone doesnotcloseR12/PR70/Phase6.",
+  "artifact_pins": {
+    "CLAIM.json": "db31ecafb40779a21b623d9884d0e96eae2fe450e7b3687227e43a04937066f6",
+    "whole-old-AST-proof.json": "cb16c61d82dce9da25e1e2bc700fb3c1060b3ba7513aee23b382c582b184f342",
+    "selectors.json": "e0ddc67471d25946c9e73b2fb2de36dba918b95e89c85ed07b4eff00f2f55a36",
+    "selectors.txt": "2856e1990c02f14e94521fe49b10ef7d167ada7b9128058c9e96e42abd536b0e",
+    "affected-old-selectors.json": "3db6a5643ab04175fc5d2fa246f0b5514dab0610a201f2af13e3d78104e4a68d",
+    "source.patch": "beebc093fab09310403e505bc5875af681d41a4ae8598aca60adc31a09fd613b",
+    "format-first.json": "2c8bdb84f192ea961246ead7407e7ff6212f744babb54d6a4af98dc76589b509",
+    "ruff-first.json": "f30b6725a669176f381a633c543e791ca6040f0721277eff4b2857b09cb9e980",
+    "mypy-first.json": "5a020c16423dfcbc46cfd5b5ff943617a4da597bf7471e1c51f9731acd38c5ee",
+    "format-stdin-repair.json": "6d57c3d6ab6c811ef7da33cf7bc53d55309e393bc8dd6725bb0a648aebafbbab",
+    "format-second.json": "cbdf1e8a74911ca5dc0e97032e7a14312ca30c4df96695a4f44cb233236a54d9",
+    "ruff-second.json": "b1cebace59de03415265379176f84543368fafac95094ed6b450c3283a7c7a0c",
+    "mypy-second.json": "089ddfd598753b6b81acf0e893dfe9801f14e0ed67cacd12dd15a971424ecbc3",
+    "preimage/brain_wire.py": "af208c5fac6ffcdfa2e7eb43ff389627675393fa6c6f2ec2ac3f3ce2393ef603",
+    "source-ready/src/trader_domain/brain_wire.py": "df369b2f63fe234a5b23eef2ab9d2f1dd23342adbdabf4205be3871043188600",
+    "source-ready/tests/unit/brain/test_account_status_wire.py": "218a9c78b6091497b9a365949edd6b8e452382bb5a8644288f6ef9d61a65f30e"
+  }
+}

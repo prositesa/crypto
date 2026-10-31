@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+    "-I",
+    "-B",
+    "-m",
+    "mypy",
+    "--strict",
+    "--follow-imports=silent",
+    "--cache-dir",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-codex-completion-preflight-20261031\\status-contract-v1\\core-transport-preflight-v1\\codec-source-v1\\mypy-cache",
+    "src/trader_domain/brain_wire.py",
+    "tests/unit/brain/test_account_status_wire.py"
+  ],
+  "cwd": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-status-intent\\CRYPTO",
+  "exit": 1,
+  "stdout": "tests\\unit\\brain\\test_account_status_wire.py:146: error: Incompatible types in assignment (expression has type \"ExceptionInfo[FrameError]\", variable has type \"ExceptionInfo[ValidationError]\")  [assignment]\ntests\\unit\\brain\\test_account_status_wire.py:148: error: \"ValidationError\" has no attribute \"fault\"  [attr-defined]\ntests\\unit\\brain\\test_account_status_wire.py:191: error: Value expression in dictionary comprehension has incompatible type \"object\"; expected type \"str\"  [misc]\ntests\\unit\\brain\\test_account_status_wire.py:192: error: Incompatible types in assignment (expression has type \"type[ProviderStatusReport]\", variable has type \"type[AccountCheck]\")  [assignment]\ntests\\unit\\brain\\test_account_status_wire.py:193: error: Argument 2 to \"_wire\" has incompatible type \"dict[str, str]\"; expected \"dict[str, object]\"  [arg-type]\ntests\\unit\\brain\\test_account_status_wire.py:193: note: \"dict\" is invariant -- see https://mypy.readthedocs.io/en/stable/common_issues.html#variance\ntests\\unit\\brain\\test_account_status_wire.py:193: note: Consider using \"Mapping\" instead, which is covariant in the value type\ntests\\unit\\brain\\test_account_status_wire.py:195: error: Subclass of \"AccountCheck\" and \"AccountStatusCheckV1\" cannot exist: would have incompatible method signatures  [unreachable]\ntests\\unit\\brain\\test_account_status_wire.py:195: error: Subclass of \"AccountCheck\" and \"AccountStatusReportV1\" cannot exist: would have incompatible method signatures  [unreachable]\ntests\\unit\\brain\\test_account_status_wire.py:221: error: Subclass of \"AccountStatusReportV1\" and \"ProviderStatusReport\" cannot exist: would have incompatible method signatures  [unreachable]\ntests\\unit\\brain\\test_account_status_wire.py:235: error: Argument 1 to \"model_construct\" of \"WireModel\" has incompatible type \"**dict[str, object]\"; expected \"set[str] | None\"  [arg-type]\ntests\\unit\\brain\\test_account_status_wire.py:237: error: Argument 1 to \"model_construct\" of \"WireModel\" has incompatible type \"**dict[str, object]\"; expected \"set[str] | None\"  [arg-type]\ntests\\unit\\brain\\test_account_status_wire.py:338: error: Subclass of \"ProviderStatusReport\" and \"AccountStatusReportV1\" cannot exist: would have incompatible method signatures  [unreachable]\nFound 11 errors in 1 file (checked 2 source files)\n",
+  "stderr": ""
+}

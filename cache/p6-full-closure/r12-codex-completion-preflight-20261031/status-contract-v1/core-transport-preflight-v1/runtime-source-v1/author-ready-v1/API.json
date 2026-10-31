@@ -1,0 +1,17 @@
+{
+  "admission": "_prepare and forecast_routes require that receipt in addition to unchanged model, budget, charter, active-account and canary guards. Legacy positive never mints/restores it.",
+  "cancel": "Only truly never-popped queue item may be removed without STATUS cleanup ACK. Current CANCELLING + attempted SignInCancel + exact SID/account/Session/nonce + CANCELLED reason PROV.CANCELLED and empty transient fields consumes cleanup-only ACK. Future Runner must emit it after actual Root terminal+EOF/drained pipes, never its local cancel bool. No Report/DONE_OK fabricated.",
+  "completion": "One current report matching SID/account/op/hash/HELLO version+tree/native UTC window; report alone grants nothing. DONE_OK requires positive report, then confirmed STATUS+LOGIN retirement before private immutable receipt.",
+  "consumer": "BrainRuntime.account_status(current_session, AccountStatusReportV1), dispatched only by BrainServer._application strict sibling type",
+  "integration_debt": [
+    "Production factory bind_status_contexts to real publisher not changed under this lease",
+    "Runner strict check\u2192Root official pinned STATUS\u2192raw terminal+EOF+cleanup\u219214 report\u2192DONE_OK and correlated cancellation ACK not implemented",
+    "SafeBox/IMAGE STATUS purpose, protected per-account selection and official pinned parser/output/capture authorization still separate claims",
+    "No canary execution/email/signout/paid call/actual target Core1001+RO mount/P0 proof supplied",
+    "AccountRemove has no existing Runtime callback; actual publisher journal lineage and completed-account guard deny stale admission, but no new independent cleanup/recovery authority added"
+  ],
+  "negative_legacy": "Current same-account signed_in false/unknown revokes only that account fact; current version/code withdrawal revokes provider facts. Other-account/unbound startup inventory is no measured signout; old canary invalidation remains. No legacy positive restores facts, no negative settles physical/IO debt.",
+  "physicalwork": "QUEUED, popped/SENDING, SENT, REPORTED, CANCELLING and UNKNOWN fence provider installation quiescence. Status delivery competes with calls at min(existing max_concurrent_calls,3) and same-provider calls. Actual Root/SBox common SlotPool remains authoritative shared physical cap incl LOGIN.",
+  "producer": "Actual current VERIFYING + bound genuine AccountContextPublisher publishes/fsyncs intent before one AccountStatusCheckV1 outbox; actual flush revalidates current Session, same nonce, installation and native expiry/file.",
+  "unknown": "EOF/new HELLO/new SID/elapsed expiry/missing retired file do not settle sent work. Preserve exact provider-scoped tuple as UNKNOWN, refuse new same-provider operations; no unknown cleanup recovery invented."
+}

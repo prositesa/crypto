@@ -1,0 +1,321 @@
+{
+  "state": "BOUNDED_NATIVE_ROOT_GROUP1_IR22_PASS_ONLY",
+  "qualified": true,
+  "phase_ready": false,
+  "binding": {
+    "format": "p6.clock.root-group-ir22-first.bound.v1",
+    "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\clock-group-f398",
+    "head": "f3988d512916b49c0e88bd9d9b192388b81bb266",
+    "archive_sha256": "24cadd39f8b94931d8f92e266b885d2dd196179071660ab6f6be207f86a36804",
+    "manifest_sha256": "d04ab0fe2fbab8570c9bc0632648ababd70a849de8d6b669ef7cb4c5695c5bc7",
+    "file_count": 2030,
+    "native_ast": {
+      "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::_native_group_birth_control": "9a630c22e0a0d83fed03590529f3d57392c9c84cd15e62c7432268037493d3c1"
+    },
+    "critical_pins": {
+      "scripts/linux_gate.py": "fc59c869f6c96145c30a36d1e9fcdc9d307f4bcf7d3db4110dd417bc6b563ab5",
+      "deploy/router/brain_startup_coordinator.py": "1354689f8e0a3b00317fc172b6eb945da001b2ab5f5cd41afcd7492b8bc9041f",
+      "deploy/router/brain_clock_probe.py": "259b6ddff0f614e0e164498865614f6230748413c074484b558af55c678e9cf3",
+      "deploy/router/brain_account_homes.py": "323081ace9a36ba09bc18154df349da798460662fa446168d086543c7f42de07",
+      "deploy/router/brain_root_policy.py": "ae972b63524ddceb100efa19e74b6bbfd038f2e3cdbced30d04aa3893846989d",
+      "deploy/router/brain_spawn_helper.py": "884f72664d482a874d90b0f7fd162b7b4fcc05087448e7b60617ef939cc4d1f7",
+      "deploy/router/supervisor.py": "e9aa036273214a4932883cea8b8300589e45e9ab1b922c58ef611241e8b65594",
+      "deploy/router/supervisor_image.py": "76f81778225865f1ac3a1333518af6e2f06d957e8ea1de70f54c949ba07a551b",
+      "tests/unit/deploy/test_brain_clock_observer.py": "6dbc0da70b827a0c01b5f424805212c41f979636e96fa56899aac52429b27519",
+      "tests/unit/deploy/test_brain_clock_observer_lifecycle.py": "03f419044b2f2327a91a1507bfc4f97b4b07cda840ef3c3bfc6dc02da0e46ebf",
+      "tests/unit/deploy/test_brain_clock_proc_identity.py": "a0947eae603b3101ef3cff8250281eb9efd21a10c57b888cf7814ea339cc4972",
+      "tests/unit/deploy/test_image_context.py": "dd5ce9e293505bed0387a0a28c0c83080040e2ec34a2283eb838637457c7db73"
+    }
+  },
+  "label": "P6-CLOCK-ROOT-GROUP-IR22-f398",
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "resource_inspector_sha256": "71c73a4e42111520269089d9447c4031f442bb5fa1c241d6d6374607a7c9ebf6",
+  "native_controls": 1,
+  "old_root12_or_root2_replayed": false,
+  "owned_container": {
+    "owner": "P6-CLOCK-ROOT-GROUP-IR22-f398",
+    "owned_id": "cd26daad36aed41b9d9456d8cf85da6bef1482b2ad66f99db471d40bb618d6f3",
+    "slot": "trader-linux-slot-4",
+    "created": true,
+    "started_immediately": true,
+    "removed": true,
+    "cleanup_completed": true,
+    "foreign_touches": 0,
+    "same_official_slots": 6,
+    "native_timeout_s": 300,
+    "slot_wait_bound_s": 7200,
+    "auto_remove": false,
+    "create_argv": [
+      "docker",
+      "create",
+      "--name",
+      "trader-linux-slot-4",
+      "--init",
+      "--pull=never",
+      "--platform",
+      "linux/amd64",
+      "--network",
+      "none",
+      "--user",
+      "0:0",
+      "--memory",
+      "4g",
+      "--workdir",
+      "/work",
+      "--label",
+      "trader.linux-gate=1",
+      "--label",
+      "trader.linux-gate.label=P6-CLOCK-ROOT-GROUP-IR22-f398",
+      "--label",
+      "trader.linux-gate.step=native-root-clock-group-ir22",
+      "--label",
+      "trader.root-audit.owner=P6-CLOCK-ROOT-GROUP-IR22-f398",
+      "--mount",
+      "type=bind,source=C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\clock-group-f398\\source,target=/src,readonly",
+      "--mount",
+      "type=volume,target=/scratch",
+      "--mount",
+      "type=bind,source=C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\clock-group-f398\\manifest.json,target=/root-clock-frozen-manifest.json,readonly",
+      "trader-linux-test:c4c2f8cdce5c",
+      "/opt/venv/bin/python",
+      "-B",
+      "-I",
+      "/src/scripts/linux_gate.py",
+      "inner",
+      "run",
+      "--",
+      "/opt/venv/bin/python",
+      "-I",
+      "-B",
+      "-c",
+      "import base64,zlib,hashlib;d=zlib.decompress(base64.b64decode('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'));assert hashlib.sha256(d).hexdigest()=='091696d4754425283490a4f10b81cd5b730e1a324162453c0b999eaa97886518';exec(compile(d,'<owned-clock-driver>','exec'),{'__name__':'__main__'})",
+      "d04ab0fe2fbab8570c9bc0632648ababd70a849de8d6b669ef7cb4c5695c5bc7",
+      "f3988d512916b49c0e88bd9d9b192388b81bb266",
+      "24cadd39f8b94931d8f92e266b885d2dd196179071660ab6f6be207f86a36804",
+      "2030"
+    ],
+    "immediate_inspect": {
+      "id": "cd26daad36aed41b9d9456d8cf85da6bef1482b2ad66f99db471d40bb618d6f3",
+      "name": "/trader-linux-slot-4",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "state": "exited",
+      "running": false,
+      "exit_code": 0,
+      "oom": false,
+      "user": "0:0",
+      "owner": "P6-CLOCK-ROOT-GROUP-IR22-f398",
+      "label": "P6-CLOCK-ROOT-GROUP-IR22-f398",
+      "step": "native-root-clock-group-ir22",
+      "network": "none",
+      "memory": 4294967296,
+      "privileged": false,
+      "cap_add": null,
+      "security_opt": null,
+      "auto_remove": false,
+      "mounts": [
+        {
+          "destination": "/root-clock-frozen-manifest.json",
+          "type": "bind",
+          "rw": false
+        },
+        {
+          "destination": "/scratch",
+          "type": "volume",
+          "rw": true
+        },
+        {
+          "destination": "/src",
+          "type": "bind",
+          "rw": false
+        }
+      ],
+      "tmpfs": {},
+      "configured_volumes": {},
+      "readonly_rootfs": false,
+      "optional_nulls_normalized": [
+        "tmpfs",
+        "configured_volumes"
+      ]
+    },
+    "remove_exit": 0,
+    "attach_exit": 0,
+    "timed_out": false,
+    "slot_wait_elapsed_ms": 96827
+  },
+  "instrumentation_before_after_held": true,
+  "source_zip_manifest_before_after_held": true,
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "bounded_only": true,
+  "exit": 0,
+  "timed_out": false,
+  "resources_held": true,
+  "driver_held": true,
+  "authored_proof_held": true,
+  "native": {
+    "started_utc": "2026-10-31T06:17:03.730810+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 55324,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 23.3,
+        "tail": "{\"files\": 2030, \"directories\": 176, \"skipped\": 0}",
+        "files": 2030,
+        "directories": 176,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.3,
+        "tail": "WARNING: The directory '/home/tester/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag."
+      },
+      "run": {
+        "exit": 0,
+        "seconds": 66.5,
+        "tail": ""
+      }
+    }
+  },
+  "preconditions": [
+    {
+      "status": "CLOCK_DRIVER_PRECONDITIONS",
+      "root": {
+        "pid": 14,
+        "uid": [
+          0,
+          0,
+          0
+        ],
+        "gid": [
+          0,
+          0,
+          0
+        ],
+        "cap_eff": "00000000a80425fb",
+        "cap_bnd": "00000000a80425fb"
+      },
+      "source_readonly": true,
+      "cwd": "/work",
+      "requested_controls": 1,
+      "run_mount": {
+        "root_mount": {
+          "mount_id": 722,
+          "parent_id": 521,
+          "device": "0:88",
+          "root_path_sha256": "8a5edab282632443219e051e4ade2d1d5bbc671c781051bf1437897cbdfea0f1",
+          "mountpoint": "/",
+          "filesystem": "overlay",
+          "writable": true
+        },
+        "cover_mount": {
+          "mount_id": 722,
+          "parent_id": 521,
+          "device": "0:88",
+          "root_path_sha256": "8a5edab282632443219e051e4ade2d1d5bbc671c781051bf1437897cbdfea0f1",
+          "mountpoint": "/",
+          "filesystem": "overlay",
+          "writable": true
+        },
+        "root_st_dev": 88,
+        "path_st_dev": 88,
+        "same_root_mount": true,
+        "raw_mountinfo_sha256": "b4526a5e3318a4ff96c8d15b47b40fe9bd7aa1d0a470ef3bd6517dfc4ec2995a"
+      },
+      "fixed_parent_mount": {
+        "root_mount": {
+          "mount_id": 722,
+          "parent_id": 521,
+          "device": "0:88",
+          "root_path_sha256": "8a5edab282632443219e051e4ade2d1d5bbc671c781051bf1437897cbdfea0f1",
+          "mountpoint": "/",
+          "filesystem": "overlay",
+          "writable": true
+        },
+        "cover_mount": {
+          "mount_id": 722,
+          "parent_id": 521,
+          "device": "0:88",
+          "root_path_sha256": "8a5edab282632443219e051e4ade2d1d5bbc671c781051bf1437897cbdfea0f1",
+          "mountpoint": "/",
+          "filesystem": "overlay",
+          "writable": true
+        },
+        "root_st_dev": 88,
+        "path_st_dev": 88,
+        "same_root_mount": true,
+        "raw_mountinfo_sha256": "b4526a5e3318a4ff96c8d15b47b40fe9bd7aa1d0a470ef3bd6517dfc4ec2995a"
+      },
+      "phase_ready": false
+    }
+  ],
+  "final_reports": [
+    {
+      "status": "CLOCK_DRIVER_FINAL",
+      "original_failure_reraised": false,
+      "controls_requested": 1,
+      "returned": [
+        {
+          "function": "_native_group_birth_control",
+          "worker_pid": 15,
+          "native_wait_status": 0,
+          "eof": true,
+          "pidfd_owned_and_closed": true,
+          "reaped": true
+        }
+      ],
+      "native_cleanup_complete": true,
+      "checks": {
+        "fixed_native_source_before_after": {
+          "path": "/usr/local/lib/trader-vps/brain_startup_coordinator.py",
+          "stamp": [
+            88,
+            351475,
+            33188,
+            0,
+            0,
+            1,
+            57908,
+            1793427482834124485,
+            1793427482834124485
+          ],
+          "sha256": "1354689f8e0a3b00317fc172b6eb945da001b2ab5f5cd41afcd7492b8bc9041f",
+          "linux_native_rootfs": true,
+          "read_only_held_descriptor": true,
+          "filesystem_readonly": false
+        },
+        "root_staged_source_removed": true,
+        "source_identity_held": true,
+        "work_identity_held": true,
+        "root_identity_held": true,
+        "fd_identity_held": true,
+        "process_identity_held": true,
+        "children_after": [],
+        "run_mount_identity_held": true,
+        "fixed_parent_mount_identity_held": true
+      },
+      "direct_probe_and_manual_group_only": true,
+      "full_daemon_or_central_reaper_or_P0": false,
+      "phase_ready": false
+    }
+  ],
+  "root_proofs": [
+    {
+      "status": "NATIVE_CLOCK_GROUP_BIRTH_PROOF",
+      "root_uid": 0,
+      "leader": 17,
+      "observer": 18,
+      "original_peer_alive": true,
+      "group_members_reaped_before_leader": true,
+      "observer_was_stopped_before_pdeath": true,
+      "native_terminal_status": 9,
+      "synthetic_process_DATA": true,
+      "P0_or_phase_acceptance": false
+    }
+  ],
+  "log_sha256": "91a2af1bd4de72bfc7a44f2dd7b047a1e6f9a01f0b232cfa8de195ba7a5c9362",
+  "provider_or_signature_acceptance": false,
+  "target_or_P0_acceptance": false,
+  "full_daemon_or_central_reaper_acceptance": false,
+  "group_control_executed": true
+}

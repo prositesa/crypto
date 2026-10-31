@@ -1,0 +1,11 @@
+--- src/trader/sys/service/server.py before
++++ src/trader/sys/service/server.py after
+@@ -780,6 +780,8 @@
+     def _application(self, session: Session, body: object) -> None:
+         if type(body) is bw.BrainCallResult:
+             self.runtime.receive(session, body)
++        elif type(body) is bw.AccountStatusReportV1:
++            self.runtime.account_status(session, body)
+         elif type(body) is bw.ProviderStatusReport:
+             self.runtime.status(session, body)
+         elif type(body) is bw.SignInEvent:

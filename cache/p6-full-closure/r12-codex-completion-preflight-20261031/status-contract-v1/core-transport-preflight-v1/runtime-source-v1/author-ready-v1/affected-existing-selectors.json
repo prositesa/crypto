@@ -1,0 +1,149 @@
+{
+  "dependency_transitive_paths": [
+    "tests/unit/brain/test_cycle.py",
+    "tests/unit/brain/test_cycle_repair.py",
+    "tests/unit/brain/test_pool_runtime.py"
+  ],
+  "first_native_only": "NEW tests/unit/service/test_brain_account_status_transport.py (36 literal cases). ROOT owns affected-old qualification/fixture claims; old positives must not get fabricated receipts or assertion cuts.",
+  "historical_codec133": "wire/source dependency byte-held; no replay proposed",
+  "native_Core1001_Root_readonlymount_P0": "UNRUN and not ordinary DATA claim",
+  "scope": [
+    {
+      "AST_sha256": "af040be9a5a7fef8829fc8a8f978e40fc2c2f7211d6f4f29662f34d982700892",
+      "actual_changed_input": "legacy connect() positive no longer supplies completed receipt; needs genuinely owned STATUS fixture before original dispatch/result assertions",
+      "executed_by_author": false,
+      "old_test_edited": false,
+      "selector": "tests/unit/brain/test_runtime.py::test_real_dispatch_completion_and_duplicate_result_consume_once",
+      "source_sha256": "a5e7f88ef56d03ad7dd7fed4f9d9b45f3d506bb4cede909ab482fd0be2989537"
+    },
+    {
+      "AST_sha256": "1a6150332e8613e9bdb669bcb26f5aa99c3931a8163aebc19e1dadcdffab77d1",
+      "actual_changed_input": "_prepare now refuses before debit through correlated receipt guard; preserve original no-send/no-debit negatives",
+      "executed_by_author": false,
+      "old_test_edited": false,
+      "selector": "tests/unit/brain/test_runtime.py::test_missing_owner_context_never_debits_or_sends",
+      "source_sha256": "a5e7f88ef56d03ad7dd7fed4f9d9b45f3d506bb4cede909ab482fd0be2989537"
+    },
+    {
+      "AST_sha256": "8c8f60d5d08ae1aa9649574f5bf194a55d7e9e2f1c5346a5865a39a331e22759",
+      "actual_changed_input": "call admission prerequisite changed; retain actual pending/cancel slot assertions after genuine fixture",
+      "executed_by_author": false,
+      "old_test_edited": false,
+      "selector": "tests/unit/brain/test_runtime.py::test_cancel_before_dispatch_is_removed_without_debit_and_uncertain_delivery_keeps_slot",
+      "source_sha256": "a5e7f88ef56d03ad7dd7fed4f9d9b45f3d506bb4cede909ab482fd0be2989537"
+    },
+    {
+      "AST_sha256": "c9a7627e0d2bd822bf0c0b9ead923b63f02597a2032b202920c812862d127792",
+      "actual_changed_input": "positive setup requires new receipt; original unsolicited/result binding negatives remain",
+      "executed_by_author": false,
+      "old_test_edited": false,
+      "selector": "tests/unit/brain/test_runtime.py::test_result_binding_and_forged_nested_native_are_not_consumed",
+      "source_sha256": "a5e7f88ef56d03ad7dd7fed4f9d9b45f3d506bb4cede909ab482fd0be2989537"
+    },
+    {
+      "AST_sha256": "9898a3230f6a302e48f414376992547dd17fec13944b5ed7b36587144f157cc3",
+      "actual_changed_input": "positive setup requires real STATUS plus all unchanged active/canary/charter guards",
+      "executed_by_author": false,
+      "old_test_edited": false,
+      "selector": "tests/unit/brain/test_runtime.py::test_probe_then_decision_reuses_outputcheck_parser_and_journals_semantic_result",
+      "source_sha256": "a5e7f88ef56d03ad7dd7fed4f9d9b45f3d506bb4cede909ab482fd0be2989537"
+    },
+    {
+      "AST_sha256": "8eae1d842e9cc156d24002b20ebac2b95705f2829876ede55af12218b2556af8",
+      "actual_changed_input": "positive dispatch setup now needs real status ownership; original fault/cooldown/switch assertions remain",
+      "executed_by_author": false,
+      "old_test_edited": false,
+      "selector": "tests/unit/brain/test_runtime.py::test_three_native_cli_faults_enter_measured_cooldown_without_account_switch",
+      "source_sha256": "a5e7f88ef56d03ad7dd7fed4f9d9b45f3d506bb4cede909ab482fd0be2989537"
+    },
+    {
+      "AST_sha256": "c00cd1862d5c5da19e0fd5c7ceafaf35581c4ee7598a930a107b3a03bd03d5e9",
+      "actual_changed_input": "current VERIFYING now queues strict status check; DONE_OK needs actual report and retirement; preserve code-length/secret absence original assertions",
+      "executed_by_author": false,
+      "old_test_edited": false,
+      "selector": "tests/unit/brain/test_admin_accounts.py::test_signin_code_reaches_the_runner_from_memory_and_the_journal_keeps_its_length",
+      "source_sha256": "729277e27353126cfdf63f320935958c3dedcf0bd366824593def667b4d9a579"
+    },
+    {
+      "AST_sha256": "849f66f99f0e8c8a5b412645049334768c368e44cf98834e6a96f7272454043b",
+      "actual_changed_input": "legacy connect positive admission must become real add/start/VERIFYING/check/report/DONE; retain actual generation0 canary/switch assertions",
+      "executed_by_author": false,
+      "old_test_edited": false,
+      "selector": "tests/unit/brain/test_admin_accounts.py::test_an_added_account_passes_a_core_canary_then_a_blocked_switch_applies",
+      "source_sha256": "729277e27353126cfdf63f320935958c3dedcf0bd366824593def667b4d9a579"
+    },
+    {
+      "AST_sha256": "1e8018aa8ab1452b66e2e998e1f9b53749c494a503bf1d8fac21ee315775ce60",
+      "actual_changed_input": "VERIFYING is now physical STATUS only if actual bound owner issued/queued exchange; absent-owner VERIFYING retains previous old R7 behavior. Needs explicit input classification, never fake cleanup",
+      "executed_by_author": false,
+      "old_test_edited": false,
+      "selector": "tests/unit/service/test_brain_installation_refresh.py::test_changed_pin_waits_for_sent_signin_but_verifying_is_not_physical_work",
+      "source_sha256": "f6f655aca487d6cddb6c268c66575aececbc5416320ffd24494582013ae14fb3"
+    },
+    {
+      "AST_sha256": "c1825708860257981830eb6ddf2f255c854e24335bbc90b6729e8ca26fdef8be",
+      "actual_changed_input": "_flush now routes actual ACCOUNT_CHECK and conservative popped/sending state; previous ordinary relay ordering still covered but no old cleanup waiver",
+      "executed_by_author": false,
+      "old_test_edited": false,
+      "selector": "tests/unit/service/test_brain_installation_refresh.py::test_popped_outbox_send_is_not_quiescent_and_cleanup_frame_still_drains",
+      "source_sha256": "f6f655aca487d6cddb6c268c66575aececbc5416320ffd24494582013ae14fb3"
+    },
+    {
+      "AST_sha256": "8d53ccc81d0761452efb595d319e17f7994931211240fe8e58914bd6aafc2a6b",
+      "actual_changed_input": "old no-control-frame assertion describes earlier component boundary and is now intentionally superseded by one strict5 check after real publish; duplicate still cannot remint or duplicate",
+      "executed_by_author": false,
+      "old_test_edited": false,
+      "selector": "tests/unit/service/test_brain_account_status.py::test_duplicate_verifying_keeps_original_intent_without_control_frame",
+      "source_sha256": "fa026559b9705927f4b5b3176e2a13f2c040fc42b4aebffd7a8bf8db0a41d075"
+    },
+    {
+      "AST_sha256": "08eef1405f5a2c8fe3d9b6424a29939e91ef93ac85c5acbe4c5c0e2b35cfdf4c",
+      "actual_changed_input": "actual true-to-false transition now also revokes admission/cancels owned exchange while preserving retirement guard",
+      "executed_by_author": false,
+      "old_test_edited": false,
+      "selector": "tests/unit/service/test_brain_account_status.py::test_real_enabled_to_disabled_transition_retires_pending_status",
+      "source_sha256": "fa026559b9705927f4b5b3176e2a13f2c040fc42b4aebffd7a8bf8db0a41d075"
+    },
+    {
+      "AST_sha256": "5642e708ca18ef7be65c41bc09f16bba7372c20a19a3aec5c7f8d9428c41b0ea",
+      "actual_changed_input": "IO binding debt and physical cleanup debt now distinct; original IO assertions stay",
+      "executed_by_author": false,
+      "old_test_edited": false,
+      "selector": "tests/unit/service/test_brain_account_status.py::test_status_retirement_io_debt_keeps_binding_and_still_retires_login",
+      "source_sha256": "fa026559b9705927f4b5b3176e2a13f2c040fc42b4aebffd7a8bf8db0a41d075"
+    },
+    {
+      "AST_sha256": "37477c653e3eee225e7ace3067b6346c4eae8cbe9d10ea08fe704ce99f506370",
+      "actual_changed_input": "completion cannot promote before both retirements confirmed",
+      "executed_by_author": false,
+      "old_test_edited": false,
+      "selector": "tests/unit/service/test_brain_account_status.py::test_login_retirement_failure_does_not_skip_status_retirement",
+      "source_sha256": "fa026559b9705927f4b5b3176e2a13f2c040fc42b4aebffd7a8bf8db0a41d075"
+    },
+    {
+      "AST_sha256": "bce0ec2bbb7b388786bcdcb81de9c0d9b96659cbafcf3a83bf399cc566eead93",
+      "actual_changed_input": "direct DONE_OK without consumed report remains refused; absent owner cannot mint check or receipt",
+      "executed_by_author": false,
+      "old_test_edited": false,
+      "selector": "tests/unit/service/test_brain_account_status.py::test_missing_consumer_and_direct_done_ok_never_claim_completion",
+      "source_sha256": "fa026559b9705927f4b5b3176e2a13f2c040fc42b4aebffd7a8bf8db0a41d075"
+    },
+    {
+      "AST_sha256": "27aa807132c49c12663aa9c6907bb609af3d3d525ecd98ef3147e0a738c9f782",
+      "actual_changed_input": "unchanged-disabled CURRENT behavior preserved; new test repeats actual owned queued intent preservation with native SystemClock",
+      "executed_by_author": false,
+      "old_test_edited": false,
+      "selector": "tests/unit/service/test_brain_account_status.py::test_already_false_disable_preserves_current_manual_preparation",
+      "source_sha256": "fa026559b9705927f4b5b3176e2a13f2c040fc42b4aebffd7a8bf8db0a41d075"
+    },
+    {
+      "AST_sha256": "315ff2c05794b3bb511b4f8926a734dbee543d9fb35007a03325412e57d2c3fe",
+      "actual_changed_input": "same validated configure must leave queued check/file identity/pending unchanged, not unrelated cancellation",
+      "executed_by_author": false,
+      "old_test_edited": false,
+      "selector": "tests/unit/service/test_brain_account_status.py::test_same_validated_configuration_preserves_disabled_manual_preparation",
+      "source_sha256": "fa026559b9705927f4b5b3176e2a13f2c040fc42b4aebffd7a8bf8db0a41d075"
+    }
+  ],
+  "state": "CONCRETE_AFFECTED_OLD_INPUTS_NOT_AN_AUTHOR_NATIVE_REPLAY_REQUEST"
+}

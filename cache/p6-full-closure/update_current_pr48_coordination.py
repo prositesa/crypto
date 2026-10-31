@@ -57,7 +57,7 @@ at = next(i for i, line in enumerate(lines) if line.startswith("| Phase 6 full c
 lines[at] = (
     "| Phase 6 full closure (then 7, then 8) | ROOT Codex01a187fc / win-naji; explicit user Kimi takeover | "
     + f"OPEN; PR48/70 DRAFT. Current evidence and exact next step in Now, sourcePR48 {head[:9]}. "
-    + "Bounded x86 helper/observer witnesses retained; actual ARM child-census IR22 and operational STATUS remain OPEN. "
+    + "IR22 component independently closed; actual privileged CLOCK relay/P0 and operational STATUS remain OPEN. "
     + "Reviewed PR69/main dependency integrated in PR48, no Phase6 code accepted on main. |"
 )
 

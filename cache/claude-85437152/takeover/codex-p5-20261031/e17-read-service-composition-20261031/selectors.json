@@ -1,0 +1,82 @@
+{
+  "functions": 11,
+  "cases": 22,
+  "reserved_request_absent": true,
+  "no_pytest_import_or_collection": true,
+  "selectors": [
+    {
+      "selector": "tests/unit/service/test_admin_composition.py::test_core_writer_getter_returns_only_the_same_open_native_owner",
+      "cases": 1,
+      "params": [],
+      "AST_sha256": "7a7b546293ab18e0d26ee784bf3057f9f6bab5ad05ca59cf750065568a9f32b6"
+    },
+    {
+      "selector": "tests/unit/service/test_admin_composition.py::test_factory_is_deferred_and_actual_server_owns_endpoint_without_closing_store",
+      "cases": 1,
+      "params": [],
+      "AST_sha256": "70cf99dfa55dd4da31b776c5b894182aefdb86b6df8c918dc40c4ab4ba0028e6"
+    },
+    {
+      "selector": "tests/unit/service/test_admin_composition.py::test_composed_api_uses_real_rows_reads_and_audit_on_that_single_owner",
+      "cases": 1,
+      "params": [],
+      "AST_sha256": "e7a869a047b6f3d0e88d04d06644d3f0b16c20722edc0a58f21131f6f6762585"
+    },
+    {
+      "selector": "tests/unit/service/test_admin_composition.py::test_absent_effects_are_unavailable_before_audit_or_any_run_id",
+      "cases": 7,
+      "params": [
+        "pytest.mark.parametrize('request_', [LiveStopRequest(v=1, request_id='s', verb='live.stop'), EmergencyStopRequest(v=1, request_id='s', verb='emergency.stop', confirmed=True), EmergencyCloseOutRequest(v=1, request_id='s', verb='emergency.close_all', confirmed=True), EmergencyCancelEntriesRequest(v=1, request_id='s', verb='emergency.cancel_entries', confirmed=True), LimitsSetRequest(v=1, request_id='l', verb='limits.set', key='risk.reads_test', value='1', typed='risk.reads_test'), RiskResumeRequest(v=1, request_id='r', verb='risk.resume', book=RiskBook.LIVE, trip_id='trip-DATA', trip=TripKind.DATA_OUTAGE, reason='actual source absent'), ReconResolveRequest(v=1, request_id='r', verb='recon.resolve', book=RiskBook.LIVE, venue=VenueId.BINANCE, reason='actual source absent')])"
+      ],
+      "AST_sha256": "57536f4734d514b1cfcab739efd0c7c89650327b220a269bab259d1d36b4db56"
+    },
+    {
+      "selector": "tests/unit/service/test_admin_composition.py::test_peer_refusal_and_human_page_redirect_precede_missing_producers",
+      "cases": 2,
+      "params": [
+        "pytest.mark.parametrize('request_', [LimitsSetRequest(v=1, request_id='h', verb='limits.set', key='risk.limits.max_leverage', typed='risk.limits.max_leverage', value='1'), RiskResumeRequest(v=1, request_id='h', verb='risk.resume', book=RiskBook.LIVE, trip_id='trip-HUMAN', trip=TripKind.DRAWDOWN, reason='human page required')])"
+      ],
+      "AST_sha256": "d802fdb3cf5d99b7bcc69e8614c8fd6c39931a0e3f28b993ca4eefc2ee0367c0"
+    },
+    {
+      "selector": "tests/unit/service/test_admin_composition.py::test_composition_never_invents_authority_or_financial_state",
+      "cases": 2,
+      "params": [
+        "pytest.mark.parametrize('request_', [LiveStatusRequest(v=1, request_id='l', verb='live.status'), RiskStatusRequest(v=1, request_id='r', verb='risk.status')])"
+      ],
+      "AST_sha256": "2a83935e2cfeed92a6133813ff4ce0a63701c4253ddeb786ce1115d01047b181"
+    },
+    {
+      "selector": "tests/unit/service/test_admin_composition.py::test_missing_run_id_cannot_dispatch_even_when_a_desk_port_is_present",
+      "cases": 1,
+      "params": [],
+      "AST_sha256": "5e1da2a26680e6de69262f4515164778e6fc2c9fb47159597821f084a6b0c4de"
+    },
+    {
+      "selector": "tests/unit/service/test_admin_composition.py::test_actual_server_admin_dispatch_encodes_real_read_reply_without_peer_mock",
+      "cases": 1,
+      "params": [],
+      "AST_sha256": "56bc92b3147ad9a8c560252a352beb4d79027e480c5e049dd40c880d496a7d97"
+    },
+    {
+      "selector": "tests/unit/service/test_admin_composition.py::test_production_ports_bind_same_unopened_runtime_to_deferred_factory",
+      "cases": 1,
+      "params": [],
+      "AST_sha256": "2a3be70d38bd536f6d6aae99130b5efc09508a607a68455641e1829cac6db7b5"
+    },
+    {
+      "selector": "tests/unit/service/test_admin_composition.py::test_real_service_lifetime_closes_composed_server_before_same_store_on_every_path",
+      "cases": 4,
+      "params": [
+        "pytest.mark.parametrize('phase', ['normal', 'constructor', 'start', 'cancel'])"
+      ],
+      "AST_sha256": "72f2b64aaae4552aaa370ce60399496b894246836bfb88fda2c7384cb1b7b242"
+    },
+    {
+      "selector": "tests/unit/service/test_admin_composition.py::test_existing_shutdown_budget_cancels_stalled_server_close_then_releases_store",
+      "cases": 1,
+      "params": [],
+      "AST_sha256": "649f966012a250f2a0c8cc314eefc207784de2412a60b787bcb523408257e43e"
+    }
+  ]
+}

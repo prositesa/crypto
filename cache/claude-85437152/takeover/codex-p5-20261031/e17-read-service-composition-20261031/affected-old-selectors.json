@@ -1,0 +1,49 @@
+{
+  "selectors": [
+    {
+      "selector": "tests/unit/service/test_admin_api.py::test_the_reducing_verbs_call_the_desk_as_the_kernel_peer",
+      "reason": "_reduce: guards must be transparent with original real provided ports/run-id; exact actor/deadline/effects retained",
+      "existing_test_AST_sha256": "99b5aea37d97b71ec20b8d331796f5436aef415a26d96654343d90b3ffab7def",
+      "unchanged": true
+    },
+    {
+      "selector": "tests/unit/service/test_admin_api.py::test_the_deploy_uid_reaches_only_the_two_stops",
+      "reason": "new optional effect guards under old composed ports; original deploy-only reducing routes retained",
+      "existing_test_AST_sha256": "38f5477a074c5b3f43e74adb265baa95d04078c557227f1cd8c1274d9764be37",
+      "unchanged": true
+    },
+    {
+      "selector": "tests/unit/service/test_admin_api.py::test_an_authority_verb_writes_its_audit_row_first_and_stops_when_it_cannot",
+      "reason": "_authority/_effect: existing effect port availability followed by original audit before effect",
+      "existing_test_AST_sha256": "07582e2f52a4b5268d51140ec55a601007317bbad632cab380378858b9cabef5",
+      "unchanged": true
+    },
+    {
+      "selector": "tests/unit/service/test_admin_api.py::test_refused_effects_answer_fixed_codes",
+      "reason": "new optional _effect guards must not alter original resume/limits/recon fixed-code outcomes",
+      "existing_test_AST_sha256": "856f70d476f776d5788d4b702d55df6da338784ca8291cbd384151b26e6589b4",
+      "unchanged": true
+    },
+    {
+      "selector": "tests/unit/service/test_execution_store.py::test_production_factory_binds_actual_runtime_with_validated_registered_wait_budget",
+      "reason": "actual production_ports now binds deferred same-owner AdminServerFactory",
+      "existing_test_AST_sha256": "c55c264ef64d07006452dd177509ae2d076ccd971cad55a125dab2b2abad8ece",
+      "unchanged": true
+    },
+    {
+      "selector": "tests/unit/service/test_execution_store.py::test_missing_or_unchecked_configuration_is_refused_before_external_owners",
+      "reason": "production factory configuration refusal still precedes new factory/external owner work",
+      "existing_test_AST_sha256": "01dbcef71b1a475333f20c3e6e1455496d98df90bd1d94390d3a8099d8b00abf",
+      "unchanged": true
+    },
+    {
+      "selector": "tests/unit/service/test_app.py::test_actual_public_factory_receives_same_settings_and_resolves_real_group",
+      "reason": "production factory wiring/group/settings inputs now include new deferred server owner",
+      "existing_test_AST_sha256": "47c49c5b14afad24e15ebc858ac048d4f34ab444c3433e4545d85633799f5a89",
+      "unchanged": true
+    }
+  ],
+  "existing_tests_readonly": true,
+  "scope": "concrete affected source branches and production factory input changes only; no whole-gate upgrade or broad old replay; exact old test case counts remain parent AST/frozen selector responsibility",
+  "native_UID_broker": "No reusable genuine native role-client broker fixture was found in the service tests. Existing test_server_admin uses a metadata seam; new tests do not reuse or claim it as native authentication."
+}

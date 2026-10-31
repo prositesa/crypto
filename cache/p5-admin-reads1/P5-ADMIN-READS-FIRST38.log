@@ -1,0 +1,67 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_admin_reads.py
+..................F...................                                   [100%]
+=================================== FAILURES ===================================
+___ test_actual_materialized_tamper_is_not_exposed_as_verified_rows[orders] ____
+
+owner = <trader.store.writer_thread.WriterThread object at 0x7d3cefb4f800>
+kind = 'orders'
+
+    @pytest.mark.parametrize("kind", ["orders", "fills"])
+    def test_actual_materialized_tamper_is_not_exposed_as_verified_rows(
+        owner: WriterThread,
+        kind: str,
+    ) -> None:
+        DbJournal(owner, timeout_ms=500).reserve(make_record())
+        PortfolioRepository(owner).fill(fill())
+        if kind == "orders":
+>           owner.call(lambda writer: writer.execute('UPDATE "order" SET cum_qty=?', ("9",)))
+
+tests/unit/service/test_admin_reads.py:250: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/store/writer_thread.py:88: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:70: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_admin_reads.py:250: in <lambda>
+    owner.call(lambda writer: writer.execute('UPDATE "order" SET cum_qty=?', ("9",)))
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.store.connection.WriterConnection object at 0x7d3cefb4dbd0>
+sql = 'UPDATE "order" SET cum_qty=?', params = ('9',)
+
+    def execute(self, sql: str, params: Params = ()) -> WriteResult:
+        """Run one write statement (autocommit unless inside ``transaction``).
+    
+        Raises:
+            StatementRefusedError: the statement is on the deny-list of ``WriterAuthorizer``.
+        """
+        with _writer_refusals(sql):
+>           cursor = self._connection().execute(sql, params)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           sqlite3.IntegrityError: order progression refused
+
+src/trader/store/connection.py:371: IntegrityError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_admin_reads.py::test_actual_materialized_tamper_is_not_exposed_as_verified_rows[orders]
+1 failed, 37 passed in 7.68s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-31T18:36:57.968946+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 130172, "steps": {"snapshot": {"exit": 0, "seconds": 21.5, "tail": "{\"files\": 2027, \"directories\": 183, \"skipped\": 0}", "files": 2027, "directories": 183, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 9.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 37}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_admin_reads.py::test_actual_materialized_tamper_is_not_exposed_as_verified_rows[orders]", "kind": "failed", "fingerprint": "f5cffd4853f2d18fd6f9b4445b93c2868ac4d01846a1d20dfbaee44999160d55", "lines": ["E           sqlite3.IntegrityError: order progression refused"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/service/test_admin_reads.py::test_actual_materialized_tamper_is_not_exposed_as_verified_rows[orders]
+RED P5-ADMIN-READS-FIRST38: pytest-B: 2 finding(s)

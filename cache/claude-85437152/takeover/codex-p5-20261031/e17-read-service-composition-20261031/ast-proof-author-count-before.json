@@ -1,0 +1,32 @@
+{
+  "format": "p5.e17-composition-ast.v1",
+  "source_pins": {
+    "src/trader/sys/service/app.py": "8fe1f88ca0f8a75fb6ecd04004c416f04a3c8fa26a2d431936bcf5b6718d458e",
+    "src/trader/store/runtime.py": "f1723706fdeaae1bfff32002ce7102182ac9414ae41bc9d22a913cb43de94609",
+    "src/trader/admin/api/api.py": "0c92603e0f16465c9ecc78d9adba8de59435c7179faa51e23cfd0c2feb59d17b",
+    "src/trader/sys/service/admin_composition.py": "fc173832dcc1ed2296ce6e32b91648ece375338c6d84cb287122abfe8990c4bd",
+    "tests/unit/service/test_admin_composition.py": "9d640aa43dbb1dbf1ac85cf6112b3d186f01012ff5e73fdbd26693b36fef54c9"
+  },
+  "before_CAS": {
+    "src/trader/sys/service/app.py": {
+      "before": "89c0ab2008745e651b3019dc0bb8d0aacef0542781f13676cca06cfff8b13799",
+      "current_WT_held": true
+    },
+    "src/trader/store/runtime.py": {
+      "before": "0477922fd902a9859da612b022be46e413f7311c44428f7dcf8d26b9a1e0af09",
+      "current_WT_held": true
+    },
+    "src/trader/admin/api/api.py": {
+      "before": "a4dbbf4460d0e3fbed5b0d6f1a7bdc986d808fd7701970badd82e223ca67ede9",
+      "current_WT_held": true
+    }
+  },
+  "app": "whole old module exact after reversing new import + one same-owner store binding and server_factory keyword in production_ports; run_service/all cleanup/ServicePorts default/ServerFactory/Vault/heartbeat/settings/clocks exact",
+  "runtime": "all old module AST exact after removing new guarded core_writer property; same native owner/registered wait/FULL identity guard, no writer constructor added",
+  "api": "whole old module AST exact after reversing five optional field annotations/removing one pure _available method and seven pure missing-owner guards; peer/HUMAN redirect first, original audit-before-effect/effect calls/deadline/actor/refusal values unchanged",
+  "all_old_defaults_and_dataclasses_except_five_optional_annotations_exact": true,
+  "all_old_tests_readonly": true,
+  "wire_enums_peers_caps_grants_budgets_software_live_lock_vault_A3_held": true,
+  "no_SQL_connections_exchange_or_SBox_IO_added": true,
+  "native_or_test_imported": false
+}

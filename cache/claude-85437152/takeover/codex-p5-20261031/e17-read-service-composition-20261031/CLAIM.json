@@ -1,0 +1,27 @@
+{
+  "format": "p5.e17-actual-read-service-composition-code.v1",
+  "owner": "ROOT01a187fc/win-naji; sourceauthor /root/p6_helper_runtime",
+  "source_basis": "5319d61ff3818f7b4c066a3d3357b092f814bdad",
+  "effective_scope": "ExistingP5E17/4.3 asamendedAM5/FV; actualStore-backed readonlyAdminApi productionbinding. Independent5/6parallel, no effect/authority expansion.",
+  "existing_only": [
+    "src/trader/sys/service/app.py",
+    "src/trader/store/runtime.py",
+    "src/trader/admin/api/api.py"
+  ],
+  "new_only": [
+    "src/trader/sys/service/admin_composition.py",
+    "tests/unit/service/test_admin_composition.py"
+  ],
+  "before_CAS": {
+    "src/trader/sys/service/app.py": "89c0ab2008745e651b3019dc0bb8d0aacef0542781f13676cca06cfff8b13799",
+    "src/trader/store/runtime.py": "0477922fd902a9859da612b022be46e413f7311c44428f7dcf8d26b9a1e0af09",
+    "src/trader/admin/api/api.py": "a4dbbf4460d0e3fbed5b0d6f1a7bdc986d808fd7701970badd82e223ca67ede9"
+  },
+  "goal": "Compose actualStoreAdminReads+StoreControlAudit into realCoreServer afterthe service opens SAMEExecutionStoreRuntime corewriter. Add guardedpublicread-onlygetter toactualcoreWriterThread ifneeded; neveropenanotherwriter. production_ports suppliesrealdeferredServerFactory/ownedlifetime, preserve oldinjectedfactory interface/nonproductiontestports. Missingengine/control/resume/limit/recon producers remain explicitNone/UNAVAILABLE; optionalAdminPorts effectfields pluspureavailabilityguards allowed, do notfakeeffectports/flags/success/IDs. RealStateonlyifactualrestoredownerprovided, otherwiseUNAVAILABLE.",
+  "held": "Peer1000refusal/UIDmatrix/verbs/confirms/SafeBox HUMAN-onlyredirect/audit-before-effect/currentjournaltimeout/softwarelive-lock/vaultA3/authority unchanged. No coreexchangeIO/signer/SBimport/secrets/new settings/defaultclock/budget/grants. AllrealprovidedAdminPorts oldbehavior mustnormalizeexactly. SourceappP5leaseexclusivetoauthor/cacheonly; P6witnessonlynewtest/driver.",
+  "lifetime": "Adminconstruction afterstoreopen, ownresourcecleanup beforeStoreclose; startupfailurecleaned, shutdownbounded existingtimeout, canceledrequestsneverinventresponse. Missingrunid/authority/risk/otherbooks/producer stays unavailable, never fabricatedready/flat/positive. Trustexistingjournal_timeoutms exactly.",
+  "tests": "NewmeaningfulactualExecutionStoreRuntime/core.db +serviceproductionfactory/realAdminApi routes/singleowner/start-failure/shutdown/missingeffects/no authority. UsegenuineUIDbroker fornativepeer proofonlyifexistingfixture supports; anyfakeServer/testports explicitlyDATA andnotkernelacceptance. Existingtestsreadonly, reportactuallyaffectedselectors.",
+  "output": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\takeover\\codex-p5-20261031\\e17-read-service-composition-20261031\\files",
+  "constraints": "Onlycache proposals for3existing+2new, noWT/Git/docs/native/CLI/network/router/agents/mapping. ScopedRuff/format/strictmypy/ASToldbehavior+newselectorsreservedrequest, conciseimmutableREADY/hashes/deps. STOPbeforeextraexistingfile.",
+  "acceptance": "Independentread-service component only; actualexecutionControlDesk/engine/recon/resume/accountsubscribe/portal/E17mutations andfull5/6 stillOPEN. Parentgates/reviews/merges."
+}

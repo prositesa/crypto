@@ -1,0 +1,53 @@
+{
+ "label": "P5-ADMIN-READS-FIRST38",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/service/test_admin_reads.py::test_actual_materialized_tamper_is_not_exposed_as_verified_rows[orders]"
+ ],
+ "started_utc": "2026-10-31T18:36:57.968946+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 130172,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 21.5,
+   "tail": "{\"files\": 2027, \"directories\": 183, \"skipped\": 0}",
+   "files": 2027,
+   "directories": 183,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 9.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 37
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_admin_reads.py::test_actual_materialized_tamper_is_not_exposed_as_verified_rows[orders]",
+      "kind": "failed",
+      "fingerprint": "f5cffd4853f2d18fd6f9b4445b93c2868ac4d01846a1d20dfbaee44999160d55",
+      "lines": [
+       "E           sqlite3.IntegrityError: order progression refused"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

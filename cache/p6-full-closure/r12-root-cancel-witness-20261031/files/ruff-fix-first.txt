@@ -1,0 +1,720 @@
+line-too-long: Line too long (103 > 100)
+  --> tests\unit\deploy\test_brain_status_cancel_native.py:48:101
+   |
+46 |     "brain_root_policy.py": "0dd54309e51bdfd27ede5d20f600a01b2742cadfce9c01db414b67780905bc31",
+47 |     "brain_clock_probe.py": "259b6ddff0f614e0e164498865614f6230748413c074484b558af55c678e9cf3",
+48 |     "brain_startup_coordinator.py": "1354689f8e0a3b00317fc172b6eb945da001b2ab5f5cd41afcd7492b8bc9041f",
+   |                                                                                                     ^^^
+49 | }
+50 | _IMAGE = Path("/usr/local/lib/trader-vps")
+   |
+
+line-too-long: Line too long (111 > 100)
+  --> tests\unit\deploy\test_brain_status_cancel_native.py:68:101
+   |
+67 | def _raw(value: object) -> bytes:
+68 |     return (json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True) + "\n").encode("ascii")
+   |                                                                                                     ^^^^^^^^^^^
+
+line-too-long: Line too long (104 > 100)
+  --> tests\unit\deploy\test_brain_status_cancel_native.py:87:101
+   |
+85 | def _receive(channel: socket.socket) -> dict[str, object]:
+86 |     _need(select.select([channel], [], [], _SECONDS)[0], "PRIVATE_DATA_DEADLINE")
+87 |     raw, ancillary, flags, _ = channel.recvmsg(_CAP + 1, socket.CMSG_SPACE(16), socket.MSG_CMSG_CLOEXEC)
+   |                                                                                                     ^^^^
+88 |     for level, kind, data in ancillary:
+89 |         if (level, kind) == (socket.SOL_SOCKET, socket.SCM_RIGHTS):
+   |
+
+line-too-long: Line too long (127 > 100)
+  --> tests\unit\deploy\test_brain_status_cancel_native.py:92:101
+   |
+90 |             for (descriptor,) in struct.iter_unpack("i", data[: len(data) - len(data) % 4]):
+91 |                 os.close(descriptor)
+92 |     _need(not ancillary and not flags & ~int(socket.MSG_CMSG_CLOEXEC) and 0 < len(raw) <= _CAP, "PRIVATE_DATA_FRAMING_REFUSED")
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+93 |     value = json.loads(raw.decode("ascii"))
+94 |     _need(type(value) is dict, "PRIVATE_DATA_OBJECT_REQUIRED")
+   |
+
+line-too-long: Line too long (132 > 100)
+   --> tests\unit\deploy\test_brain_status_cancel_native.py:119:101
+    |
+117 |         selected.append(row)
+118 |     a, b = (Path("/scratch").stat(), _CONTEXT.stat())
+119 |     _need((a.st_dev, a.st_ino) == (b.st_dev, b.st_ino) and selected[0][0] != selected[1][0], "SAME_VOLUME_DISTINCT_MOUNTS_REQUIRED")
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+120 |     _need((b.st_uid, b.st_gid, stat.S_IMODE(b.st_mode)) == (0, 0, 0o755), "CONTEXT_ROOT_CUSTODY_REQUIRED")
+121 |     try:
+    |
+
+line-too-long: Line too long (106 > 100)
+   --> tests\unit\deploy\test_brain_status_cancel_native.py:120:101
+    |
+118 |     a, b = (Path("/scratch").stat(), _CONTEXT.stat())
+119 |     _need((a.st_dev, a.st_ino) == (b.st_dev, b.st_ino) and selected[0][0] != selected[1][0], "SAME_VOLUME_DISTINCT_MOUNTS_REQUIRED")
+120 |     _need((b.st_uid, b.st_gid, stat.S_IMODE(b.st_mode)) == (0, 0, 0o755), "CONTEXT_ROOT_CUSTODY_REQUIRED")
+    |                                                                                                     ^^^^^^
+121 |     try:
+122 |         descriptor = os.open(_CONTEXT / "root-write-must-fail", os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    |
+
+line-too-long: Line too long (108 > 100)
+   --> tests\unit\deploy\test_brain_status_cancel_native.py:122:101
+    |
+120 |     _need((b.st_uid, b.st_gid, stat.S_IMODE(b.st_mode)) == (0, 0, 0o755), "CONTEXT_ROOT_CUSTODY_REQUIRED")
+121 |     try:
+122 |         descriptor = os.open(_CONTEXT / "root-write-must-fail", os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    |                                                                                                     ^^^^^^^^
+123 |     except OSError as error:
+124 |         _need(error.errno == errno.EROFS, "ROOT_RO_WRITE_DENIAL_REQUIRED")
+    |
+
+line-too-long: Line too long (223 > 100)
+   --> tests\unit\deploy\test_brain_status_cancel_native.py:128:101
+    |
+126 | …
+127 | …
+128 | ….st_dev, "inode": b.st_ino, "root_uid": b.st_uid, "root_gid": b.st_gid, "root_mode": b.st_mode, "root_write_errno": errno.EROFS}
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\deploy\test_brain_status_cancel_native.py:134:101
+    |
+132 |     channel = socket.socket(fileno=3)
+133 |     _need(os.getresuid() == os.getresgid() == (1001, 1001, 1001), "ACTUAL_CORE_UID_REQUIRED")
+134 |     _send(channel, {"event": "CORE_ACK", "pid": os.getpid(), "uid": os.getuid(), "gid": os.getgid()})
+    |                                                                                                     ^
+135 |     owned: dict[str, tuple[int, int]] = {}
+136 |     while True:
+    |
+
+line-too-long: Line too long (133 > 100)
+   --> tests\unit\deploy\test_brain_status_cancel_native.py:153:101
+    |
+151 |                 data = bytes.fromhex(cast("str", raw_hex))
+152 |                 _need(0 < len(data) <= _CAP, "CORE_DATA_BOUND")
+153 |                 descriptor = os.open(name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC, 0o444, dir_fd=parent)
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+154 |                 try:
+155 |                     with os.fdopen(descriptor, "wb", closefd=False) as output:
+    |
+
+line-too-long: Line too long (154 > 100)
+   --> tests\unit\deploy\test_brain_status_cancel_native.py:161:101
+    |
+159 | …
+160 | …
+161 | …st_nlink, stat.S_IMODE(stamp.st_mode)) == (1001, 1001, 1, 0o444), "CORE_PUBLICATION_CUSTODY")
+    |                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+162 | …v, stamp.st_ino)
+163 | …
+    |
+
+line-too-long: Line too long (121 > 100)
+   --> tests\unit\deploy\test_brain_status_cancel_native.py:166:101
+    |
+164 |                     os.close(descriptor)
+165 |                 os.fsync(parent)
+166 |                 _send(channel, {"event": "PUBLISHED", "sha256": hashlib.sha256(data).hexdigest(), "inode": stamp.st_ino})
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^
+167 |             else:
+168 |                 _need(command == "RETIRE" and folder in owned, "CORE_OWN_RETIRE_REQUIRED")
+    |
+
+line-too-long: Line too long (113 > 100)
+   --> tests\unit\deploy\test_brain_status_cancel_native.py:170:101
+    |
+168 |                 _need(command == "RETIRE" and folder in owned, "CORE_OWN_RETIRE_REQUIRED")
+169 |                 stamp = os.stat(name, dir_fd=parent, follow_symlinks=False)
+170 |                 _need((stamp.st_dev, stamp.st_ino) == owned[cast("str", folder)], "CORE_RETIRE_IDENTITY_CHANGED")
+    |                                                                                                     ^^^^^^^^^^^^^
+171 |                 os.unlink(name, dir_fd=parent)
+172 |                 os.fsync(parent)
+    |
+
+too-many-statements: Too many statements (58 > 50)
+   --> tests\unit\deploy\test_brain_status_cancel_native.py:178:5
+    |
+178 | def _peer_entry() -> NoReturn:
+    |     ^^^^^^^^^^^
+179 |     from trader_safebox.attestd.helper_client import HandoffKind, HelperClient, HelperFailureError  # noqa: PLC0415
+180 |     from trader_safebox.vault.clock import SystemClock as SafeClock  # noqa: PLC0415
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\deploy\test_brain_status_cancel_native.py:184:101
+    |
+182 |     _need(os.getresuid() == os.getresgid() == (1120, 1120, 1120), "ACTUAL_PEER_UID_REQUIRED")
+183 |     channel = socket.socket(fileno=3)
+184 |     _send(channel, {"event": "PEER_ACK", "pid": os.getpid(), "uid": os.getuid(), "gid": os.getgid()})
+    |                                                                                                     ^
+185 |     message = _receive(channel)
+186 |     raw_hex = message.get("raw_hex")
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\deploy\test_brain_status_cancel_native.py:187:101
+    |
+185 |     message = _receive(channel)
+186 |     raw_hex = message.get("raw_hex")
+187 |     _need(message.get("command") == "START" and type(raw_hex) is str, "STATUS_DATA_REQUEST_REQUIRED")
+    |                                                                                                     ^
+188 |
+189 |     async def run() -> None:
+    |
+
+line-too-long: Line too long (137 > 100)
+   --> tests\unit\deploy\test_brain_status_cancel_native.py:193:101
+    |
+192 | …
+193 | …out_ms=policy.frame_timeout_ms, cleanup_timeout_ms=policy.helper_cleanup_timeout_ms)
+    |                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+194 | …l _start auth/handoff/session is unchanged.
+195 | …ast("str", raw_hex)), HandoffKind.CALL, 5000)
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> tests\unit\deploy\test_brain_status_cancel_native.py:221:101
+    |
+219 |                 failure = error
+220 |             _need(session._complete, "ACTUAL_HELPER_TERMINAL_EOF_REQUIRED")
+221 |             _need(os.read(stdout, _CAP) == os.read(stderr, _CAP) == b"", "OWNED_OUTPUT_DRAIN_REQUIRED")
+    |                                                                                                     ^^^
+222 |             payload, ancillary, flags, _ = session.connection.recvmsg(1, socket.CMSG_SPACE(16), socket.MSG_CMSG_CLOEXEC)
+223 |             _need(not payload and not ancillary and not flags & ~int(socket.MSG_CMSG_CLOEXEC), "INDEPENDENT_PUBLIC_EOF_REQUIRED")
+    |
+
+line-too-long: Line too long (120 > 100)
+   --> tests\unit\deploy\test_brain_status_cancel_native.py:222:101
+    |
+220 |             _need(session._complete, "ACTUAL_HELPER_TERMINAL_EOF_REQUIRED")
+221 |             _need(os.read(stdout, _CAP) == os.read(stderr, _CAP) == b"", "OWNED_OUTPUT_DRAIN_REQUIRED")
+222 |             payload, ancillary, flags, _ = session.connection.recvmsg(1, socket.CMSG_SPACE(16), socket.MSG_CMSG_CLOEXEC)
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^
+223 |             _need(not payload and not ancillary and not flags & ~int(socket.MSG_CMSG_CLOEXEC), "INDEPENDENT_PUBLIC_EOF_REQUIRED")
+224 |             peer = struct.unpack("3i", session.connection.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12))
+    |
+
+line-too-long: Line too long (129 > 100)
+   --> tests\unit\deploy\test_brain_status_cancel_native.py:223:101
+    |
+221 |             _need(os.read(stdout, _CAP) == os.read(stderr, _CAP) == b"", "OWNED_OUTPUT_DRAIN_REQUIRED")
+222 |             payload, ancillary, flags, _ = session.connection.recvmsg(1, socket.CMSG_SPACE(16), socket.MSG_CMSG_CLOEXEC)
+223 |             _need(not payload and not ancillary and not flags & ~int(socket.MSG_CMSG_CLOEXEC), "INDEPENDENT_PUBLIC_EOF_REQUIRED")
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+224 |             peer = struct.unpack("3i", session.connection.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12))
+225 |             if failure is not None:
+    |
+
+line-too-long: Line too long (112 > 100)
+   --> tests\unit\deploy\test_brain_status_cancel_native.py:224:101
+    |
+222 | …     payload, ancillary, flags, _ = session.connection.recvmsg(1, socket.CMSG_SPACE(16), socket.MSG_CMSG_CLOEXEC)
+223 | …     _need(not payload and not ancillary and not flags & ~int(socket.MSG_CMSG_CLOEXEC), "INDEPENDENT_PUBLIC_EOF_REQUIRED")
+224 | …     peer = struct.unpack("3i", session.connection.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12))
+    |                                                                                               ^^^^^^^^^^^^
+225 | …     if failure is not None:
+226 | …         value: dict[str, object] = {"type": "helper.failure", "code": failure.code, "cleanup": failure.cleanup, "wait_status": fail…
+    |
+
+line-too-long: Line too long (155 > 100)
+   --> tests\unit\deploy\test_brain_status_cancel_native.py:226:101
+    |
+224 | …ockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12))
+225 | …
+226 | …ilure", "code": failure.code, "cleanup": failure.cleanup, "wait_status": failure.wait_status}
+    |                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+227 | …
+228 | …
+    |
+
+line-too-long: Line too long (134 > 100)
+   --> tests\unit\deploy\test_brain_status_cancel_native.py:229:101
+    |
+227 | …     else:
+228 | …         assert terminal is not None
+229 | …         value = {"type": "helper.exit", "reason": terminal.reason, "cleanup": "COMPLETE", "wait_status": terminal.wait_status}
+    |                                                                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+230 | …     _send(channel, {"event": "RESULT", "terminal": value, "eof": True, "session_complete": session._complete, "root_peer": list(pee…
+231 | …     _need(_receive(channel) == {"command": "EXIT"}, "PEER_RETAIN_UNTIL_RESULT_REQUIRED")
+    |
+
+line-too-long: Line too long (143 > 100)
+   --> tests\unit\deploy\test_brain_status_cancel_native.py:230:101
+    |
+228 | …
+229 | …: terminal.reason, "cleanup": "COMPLETE", "wait_status": terminal.wait_status}
+230 | …": value, "eof": True, "session_complete": session._complete, "root_peer": list(peer)})
+    |                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+231 | …"}, "PEER_RETAIN_UNTIL_RESULT_REQUIRED")
+232 | …
+    |
+
+line-too-long: Line too long (274 > 100)
+   --> tests\unit\deploy\test_brain_status_cancel_native.py:262:101
+    |
+260 | …
+261 | …
+262 | …5000, ("--status",), (("HOME", "{home}"), ("TMPDIR", "{tmp}"), ("PATH", "/usr/bin:/bin"), ("LANG", "C.UTF-8")), "[A-Za-z0-9_.-]+", "STDIN", (), (("STATUS", ("--status",)),), None)
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+263 | …
+264 | …
+    |
+
+line-too-long: Line too long (114 > 100)
+   --> tests\unit\deploy\test_brain_status_cancel_native.py:266:101
+    |
+264 |     def _current(self) -> None:
+265 |         self.helper._root_file(self.binary)
+266 |         _need(hashlib.sha256(self.binary.read_bytes()).hexdigest() == self.pin, "OBSERVED_FIXTURE_BINARY_CHANGED")
+    |                                                                                                     ^^^^^^^^^^^^^^
+267 |
+268 |     def _selected(self, provider: str) -> object:
+    |
+
+line-too-long: Line too long (106 > 100)
+   --> tests\unit\deploy\test_brain_status_cancel_native.py:279:101
+    |
+277 |         return cast("helper_types.Launch", self.module.RootPolicy._status(self, value, profile))
+278 |
+279 |     def _bound_launch(self, value: dict[str, object], launch: helper_types.Launch) -> helper_types.Launch:
+    |                                                                                                     ^^^^^^
+280 |         return cast("helper_types.Launch", self.module.RootPolicy._bound_launch(self, value, launch))
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\deploy\test_brain_status_cancel_native.py:280:101
+    |
+279 |     def _bound_launch(self, value: dict[str, object], launch: helper_types.Launch) -> helper_types.Launch:
+280 |         return cast("helper_types.Launch", self.module.RootPolicy._bound_launch(self, value, launch))
+    |                                                                                                     ^
+281 |
+282 |     def verify_tree(self, launch: helper_types.Launch) -> None:
+    |
+
+line-too-long: Line too long (112 > 100)
+   --> tests\unit\deploy\test_brain_status_cancel_native.py:284:101
+    |
+282 |     def verify_tree(self, launch: helper_types.Launch) -> None:
+283 |         self._current()
+284 |         _need(launch.binary == self.binary and launch.tree_sha256 == self.pin, "ACTUAL_DATA_BINARY_PIN_DIFFERS")
+    |                                                                                                     ^^^^^^^^^^^^
+285 |         _need(launch.account_context is not None, "ACTUAL_CONTEXT_REQUIRED")
+286 |         self.account_homes.check_context(launch.account_context)
+    |
+
+line-too-long: Line too long (106 > 100)
+   --> tests\unit\deploy\test_brain_status_cancel_native.py:291:101
+    |
+290 |     def prepare_account(self, launch: helper_types.Launch, lease_fd: int) -> helper_types.Launch:
+291 |         return cast("helper_types.Launch", self.module.RootPolicy.prepare_account(self, launch, lease_fd))
+    |                                                                                                     ^^^^^^
+292 |
+293 |     def render(self, launch: helper_types.Launch, paths: helper_types.RunPaths) -> helper_types.Invocation:
+    |
+
+line-too-long: Line too long (107 > 100)
+   --> tests\unit\deploy\test_brain_status_cancel_native.py:293:101
+    |
+291 |         return cast("helper_types.Launch", self.module.RootPolicy.prepare_account(self, launch, lease_fd))
+292 |
+293 |     def render(self, launch: helper_types.Launch, paths: helper_types.RunPaths) -> helper_types.Invocation:
+    |                                                                                                     ^^^^^^^
+294 |         return cast("helper_types.Invocation", self.module.RootPolicy.render(self, launch, paths))
+    |
+
+line-too-long: Line too long (120 > 100)
+   --> tests\unit\deploy\test_brain_status_cancel_native.py:310:101
+    |
+308 |                 candidate = socket.socket(fileno=os.dup(descriptor))
+309 |                 if candidate.family == socket.AF_UNIX and candidate.type == socket.SOCK_STREAM:
+310 |                     pid, uid, gid = struct.unpack("3i", candidate.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12))
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^
+311 |                     if uid == gid == 1120:
+312 |                         _need(connection is None, "EXACT_ONE_NATIVE_PUBLIC_STREAM_REQUIRED")
+    |
+
+line-too-long: Line too long (108 > 100)
+   --> tests\unit\deploy\test_brain_status_cancel_native.py:321:101
+    |
+319 |         assert connection is not None
+320 |         try:
+321 |             while not (self.root / "fence-ready").exists() or not select.select([connection], [], [], 0)[0]:
+    |                                                                                                     ^^^^^^^^
+322 |                 _need(SystemClock().monotonic_ns() < deadline, "FENCE_SCHEDULE_DEADLINE")
+323 |                 select.select([], [], [], 0.001)
+    |
+
+line-too-long: Line too long (123 > 100)
+   --> tests\unit\deploy\test_brain_status_cancel_native.py:324:101
+    |
+322 |                 _need(SystemClock().monotonic_ns() < deadline, "FENCE_SCHEDULE_DEADLINE")
+323 |                 select.select([], [], [], 0.001)
+324 |             _need(connection.recv(2, socket.MSG_PEEK | socket.MSG_DONTWAIT) == b"C", "ACTUAL_C_QUEUED_AFTER_EXIT_REQUIRED")
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^
+325 |             pid, uid, gid = struct.unpack("3i", connection.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12))
+326 |             _emit("C_QUEUED", peer_pid=pid, peer_uid=uid, peer_gid=gid)
+    |
+
+line-too-long: Line too long (113 > 100)
+   --> tests\unit\deploy\test_brain_status_cancel_native.py:325:101
+    |
+323 |                 select.select([], [], [], 0.001)
+324 |             _need(connection.recv(2, socket.MSG_PEEK | socket.MSG_DONTWAIT) == b"C", "ACTUAL_C_QUEUED_AFTER_EXIT_REQUIRED")
+325 |             pid, uid, gid = struct.unpack("3i", connection.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12))
+    |                                                                                                     ^^^^^^^^^^^^^
+326 |             _emit("C_QUEUED", peer_pid=pid, peer_uid=uid, peer_gid=gid)
+327 |             self.module.RootPolicy.status_fence(self, launch)
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> tests\unit\deploy\test_brain_status_cancel_native.py:339:101
+    |
+337 |     lock = helper._daemon_lock(_RUN)
+338 |     try:
+339 |         helper._accept_loop(_RUN / "helper.sock", _RUN / "calls", lock, policy, helper.MonotonicClock())
+    |                                                                                                     ^^^^
+340 |     except SystemExit:
+341 |         os._exit(0)
+    |
+
+line-too-long: Line too long (171 > 100)
+   --> tests\unit\deploy\test_brain_status_cancel_native.py:351:101
+    |
+349 | …ACKET | socket.SOCK_CLOEXEC)
+350 | …
+351 | …, "-B", str(Path(__file__).resolve()), "--" + role), Path("/"), (1110,) if role == "attestd" else ())
+    |                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+352 | …, specification.environment(), child.fileno(), track_pidfd=True)
+353 | …
+    |
+
+line-too-long: Line too long (134 > 100)
+   --> tests\unit\deploy\test_brain_status_cancel_native.py:352:101
+    |
+350 | …
+351 | …ys.executable, "-I", "-B", str(Path(__file__).resolve()), "--" + role), Path("/"), (1110,) if role == "attestd" else ())
+352 | …ommand(), Path("/"), specification.environment(), child.fileno(), track_pidfd=True)
+    |                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+353 | …
+354 | …
+    |
+
+line-too-long: Line too long (108 > 100)
+   --> tests\unit\deploy\test_brain_status_cancel_native.py:370:101
+    |
+369 | def _case(*, early: bool) -> None:  # noqa: C901, PLR0912, PLR0915 -- Bounded single native lifecycle; no foreign ownership.
+370 |     _need(sys.platform == "linux" and os.getresuid() == os.getresgid() == (0, 0, 0), "ACTUAL_ROOT_REQUIRED")
+    |                                                                                                     ^^^^^^^^
+371 |     _need(sys.dont_write_bytecode, "BYTECODE_DISABLED_REQUIRED")
+372 |     kernel.harden_root()
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> tests\unit\deploy\test_brain_status_cancel_native.py:405:101
+    |
+403 |             files.append(assets._StageFile.capture(path, data, mode))
+404 |         budgets.publish()
+405 |         files.append(assets._StageFile.capture(budgets.PUBLIC_PATH, budgets.defaults().encode(), 0o444))
+    |                                                                                                     ^^^^
+406 |         if not Path("/data").exists():
+407 |             Path("/data").mkdir(mode=0o755)
+    |
+
+line-too-long: Line too long (133 > 100)
+   --> tests\unit\deploy\test_brain_status_cancel_native.py:424:101
+    |
+422 |             os.chown(path, 1001, 1001)
+423 |         core, core_channel = _role("core")
+424 |         _need(_receive(core_channel) == {"event": "CORE_ACK", "pid": core.pid, "uid": 1001, "gid": 1001}, "ACTUAL_CORE_ACK_REQUIRED")
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+425 |         core_pin = assets._PinnedProcess.capture(core.pid)
+426 |         pinned.append(core_pin)
+    |
+
+line-too-long: Line too long (415 > 100)
+   --> tests\unit\deploy\test_brain_status_cancel_native.py:431:101
+    |
+429 | …
+430 | …
+431 | …: _ACCOUNT, "core_signin_session_id": "sgn_" + "1…300000 * 1_000_000, "start_nonce": "c" * 32}
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^…^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+432 | …
+433 | … **common}
+    |
+
+line-too-long: Line too long (105 > 100)
+   --> tests\unit\deploy\test_brain_status_cancel_native.py:433:101
+    |
+431 | …     common: dict[str, object] = {"provider_id": _PROVIDER, "runner_uid": 1131, "account_id": _ACCOUNT, "core_signin_session_id": "s…
+432 | …     login = _raw({"format": "brain.account-login-context.v1", **common})
+433 | …     status = {"format": "brain.account-status-context.v1", "purpose": "POST_SIGNIN_STATUS", **common}
+    |                                                                                                   ^^^^^
+434 | …     identity = {"format": "brain.post-signin-status-id.v1", **{name: status[name] for name in ("provider_id", "account_id", "core_s…
+435 | …     status["operation_id"] = hashlib.sha256(_raw(identity)[:-1]).hexdigest()
+    |
+
+line-too-long: Line too long (198 > 100)
+   --> tests\unit\deploy\test_brain_status_cancel_native.py:434:101
+    |
+432 | …
+433 | …NIN_STATUS", **common}
+434 | …e] for name in ("provider_id", "account_id", "core_signin_session_id", "signin_admin_record_hash", "start_nonce")}}
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+435 | …
+436 | …
+    |
+
+line-too-long: Line too long (159 > 100)
+   --> tests\unit\deploy\test_brain_status_cancel_native.py:440:101
+    |
+438 | … folder, "raw_hex": raw.hex()})
+439 | …
+440 | …nse.get("sha256") == hashlib.sha256(raw).hexdigest(), "ACTUAL_CORE_FSYNC_PUBLICATION_REQUIRED")
+    |                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+441 | …
+442 | …, "", "login/claude_cli.json", hashlib.sha256(login).hexdigest())
+    |
+
+line-too-long: Line too long (129 > 100)
+   --> tests\unit\deploy\test_brain_status_cancel_native.py:442:101
+    |
+440 | …         _need(response.get("event") == "PUBLISHED" and response.get("sha256") == hashlib.sha256(raw).hexdigest(), "ACTUAL_CORE_FSYN…
+441 | …     owner = module.accounts.AccountHomes(measurements)
+442 | …     context = owner.resolve(_PROVIDER, _ACCOUNT, "LOGIN", "", "", "login/claude_cli.json", hashlib.sha256(login).hexdigest())
+    |                                                                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+443 | …     lease = os.open(_RUN / "calls/claude_cli.lock", os.O_RDWR | os.O_CREAT | os.O_EXCL | os.O_CLOEXEC, 0o600)
+444 | …     try:
+    |
+
+line-too-long: Line too long (113 > 100)
+   --> tests\unit\deploy\test_brain_status_cancel_native.py:443:101
+    |
+441 |         owner = module.accounts.AccountHomes(measurements)
+442 |         context = owner.resolve(_PROVIDER, _ACCOUNT, "LOGIN", "", "", "login/claude_cli.json", hashlib.sha256(login).hexdigest())
+443 |         lease = os.open(_RUN / "calls/claude_cli.lock", os.O_RDWR | os.O_CREAT | os.O_EXCL | os.O_CLOEXEC, 0o600)
+    |                                                                                                     ^^^^^^^^^^^^^
+444 |         try:
+445 |             os.fchmod(lease, 0o600)
+    |
+
+line-too-long: Line too long (308 > 100)
+   --> tests\unit\deploy\test_brain_status_cancel_native.py:453:101
+    |
+451 | …
+452 | …
+453 | ….argv[1:]==['--status']\nprint(json.dumps({'pid':os.getpid(),'parent':os.getppid(),'uid':os.getuid(),'gid':os.getgid(),'home':os.environ['HOME']}),flush=True)\nassert sys.stdin.buffer.read(1)==b'G'\nsys.exit(0)\n"
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+454 | …
+455 | …
+    |
+
+line-too-long: Line too long (161 > 100)
+   --> tests\unit\deploy\test_brain_status_cancel_native.py:456:101
+    |
+454 | …ne="\n")
+455 | …
+456 | …xecutable, "-I", "-B", str(Path(__file__).resolve()), "--daemon", str(fixture.root)), Path("/"))
+    |                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+457 | …"/"), specification.environment(), None, track_pidfd=True)
+458 | …
+    |
+
+line-too-long: Line too long (123 > 100)
+   --> tests\unit\deploy\test_brain_status_cancel_native.py:457:101
+    |
+455 | …     fixture.binary.chmod(0o755)
+456 | …     specification = kernel.ServiceSpec("brain-helper", (sys.executable, "-I", "-B", str(Path(__file__).resolve()), "--daemon", str(…
+457 | …     daemon = kernel._fork_exec(specification.command(), Path("/"), specification.environment(), None, track_pidfd=True)
+    |                                                                                                   ^^^^^^^^^^^^^^^^^^^^^^^
+458 | …     deadline = SystemClock().monotonic_ns() + 5_000_000_000
+459 | …     while not (_RUN / "helper.sock").exists():
+    |
+
+line-too-long: Line too long (133 > 100)
+   --> tests\unit\deploy\test_brain_status_cancel_native.py:463:101
+    |
+461 |             select.select([], [], [], 0.001)
+462 |         peer, peer_channel = _role("attestd")
+463 |         _need(_receive(peer_channel) == {"event": "PEER_ACK", "pid": peer.pid, "uid": 1120, "gid": 1120}, "ACTUAL_PEER_ACK_REQUIRED")
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+464 |         peer_pin = assets._PinnedProcess.capture(peer.pid)
+465 |         pinned.append(peer_pin)
+    |
+
+line-too-long: Line too long (291 > 100)
+   --> tests\unit\deploy\test_brain_status_cancel_native.py:467:101
+    |
+465 | …
+466 | …
+467 | …, "prompt": "", "schema_id": "", "schema": "", "timeout_ms": 5000, "helper_version": 2, "account_id": _ACCOUNT, "context_ref": _REFERENCE, "context_sha256": hashlib.sha256(status_raw).hexdigest()}
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+468 | …
+469 | …
+    |
+
+line-too-long: Line too long (114 > 100)
+   --> tests\unit\deploy\test_brain_status_cancel_native.py:470:101
+    |
+468 |         _send(peer_channel, {"command": "START", "raw_hex": _raw(request)[:-1].hex()})
+469 |         ready = _receive(peer_channel)
+470 |         _need(ready.get("event") == "CLI_READY" and type(ready.get("facts")) is dict, "ACTUAL_CLI_READY_REQUIRED")
+    |                                                                                                     ^^^^^^^^^^^^^^
+471 |         facts = cast("dict[str, object]", ready["facts"])
+472 |         cli = assets._PinnedProcess.capture(_integer(facts["pid"]))
+    |
+
+line-too-long: Line too long (117 > 100)
+   --> tests\unit\deploy\test_brain_status_cancel_native.py:477:101
+    |
+475 |         cli_facts = assets._credentials(cli, 1101)
+476 |         worker_facts = assets._credentials(worker, 0)
+477 |         _need(cli.record[0] == worker.pid and worker.record[0] == daemon.pid, "ACTUAL_WORKER_CHILD_LINEAGE_REQUIRED")
+    |                                                                                                     ^^^^^^^^^^^^^^^^^
+478 |         home = _HOME / "claude/accounts" / _ACCOUNT / "home"
+479 |         _need(facts == {"pid": cli.pid, "parent": worker.pid, "uid": 1101, "gid": 1101, "home": str(home)}, "ACTUAL_CLI_HOME_DIFFERS")
+    |
+
+line-too-long: Line too long (134 > 100)
+   --> tests\unit\deploy\test_brain_status_cancel_native.py:479:101
+    |
+477 |         _need(cli.record[0] == worker.pid and worker.record[0] == daemon.pid, "ACTUAL_WORKER_CHILD_LINEAGE_REQUIRED")
+478 |         home = _HOME / "claude/accounts" / _ACCOUNT / "home"
+479 |         _need(facts == {"pid": cli.pid, "parent": worker.pid, "uid": 1101, "gid": 1101, "home": str(home)}, "ACTUAL_CLI_HOME_DIFFERS")
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+480 |         _send(peer_channel, {"command": "GO"})
+481 |         events: list[dict[str, object]] = []
+    |
+
+line-too-long: Line too long (144 > 100)
+   --> tests\unit\deploy\test_brain_status_cancel_native.py:493:101
+    |
+491 | …REQUIRED")
+492 | …
+493 | …[0]) and not Path(f"/proc/{cli.pid}").exists(), "ACTUAL_CLI_REAP_BEFORE_FENCE_REQUIRED")
+    |                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+494 | …
+495 | …
+    |
+
+line-too-long: Line too long (140 > 100)
+   --> tests\unit\deploy\test_brain_status_cancel_native.py:496:101
+    |
+494 | …
+495 | …
+496 | …nd held_stamp.st_uid == held_stamp.st_gid == 1001, "IDENTICAL_STATUS_PERMIT_REQUIRED")
+    |                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+497 | …
+498 | …"folder": "status"})
+    |
+
+line-too-long: Line too long (133 > 100)
+   --> tests\unit\deploy\test_brain_status_cancel_native.py:499:101
+    |
+497 |         if early:
+498 |             _send(core_channel, {"command": "RETIRE", "folder": "status"})
+499 |             _need(_receive(core_channel).get("event") == "RETIRED" and not status_path.exists(), "ACTUAL_EARLY_CORE_UNLINK_REQUIRED")
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+500 |         (fixture.root / "fence-ready").write_bytes(b"ready\n")
+501 |         _send(peer_channel, {"command": "CANCEL"})
+    |
+
+line-too-long: Line too long (152 > 100)
+   --> tests\unit\deploy\test_brain_status_cancel_native.py:503:101
+    |
+501 | …
+502 | …
+503 | …eof") is True and reply.get("session_complete") is True, "ACTUAL_TERMINAL_AND_EOF_REQUIRED")
+    |                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+504 | …
+505 | …RED")
+    |
+
+line-too-long: Line too long (169 > 100)
+   --> tests\unit\deploy\test_brain_status_cancel_native.py:507:101
+    |
+505 | …
+506 | …
+507 | …CUTION_FAILED", "cleanup": "COMPLETE", "wait_status": 0}, "EARLY_UNLINK_POSTFENCE_FAILURE_REQUIRED")
+    |                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+508 | …
+509 | …ED", "cleanup": "COMPLETE", "wait_status": 0}, "RETAINED_PERMIT_CLEAN_EXIT_REQUIRED")
+    |
+
+line-too-long: Line too long (154 > 100)
+   --> tests\unit\deploy\test_brain_status_cancel_native.py:509:101
+    |
+507 | …e": "EXECUTION_FAILED", "cleanup": "COMPLETE", "wait_status": 0}, "EARLY_UNLINK_POSTFENCE_FAILURE_REQUIRED")
+508 | …
+509 | …": "EXITED", "cleanup": "COMPLETE", "wait_status": 0}, "RETAINED_PERMIT_CLEAN_EXIT_REQUIRED")
+    |                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+510 | …
+511 | …current.st_dev, current.st_ino) and status_path.read_bytes() == status_raw, "PERMIT_REWRITTEN_DURING_CANCEL")
+    |
+
+line-too-long: Line too long (170 > 100)
+   --> tests\unit\deploy\test_brain_status_cancel_native.py:511:101
+    |
+509 | …ED", "cleanup": "COMPLETE", "wait_status": 0}, "RETAINED_PERMIT_CLEAN_EXIT_REQUIRED")
+510 | …
+511 | …st_dev, current.st_ino) and status_path.read_bytes() == status_raw, "PERMIT_REWRITTEN_DURING_CANCEL")
+    |                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+512 | …us"})
+513 | …d not status_path.exists(), "POST_CLEANUP_OWNED_RETIRE_REQUIRED")
+    |
+
+line-too-long: Line too long (134 > 100)
+   --> tests\unit\deploy\test_brain_status_cancel_native.py:513:101
+    |
+511 | …_ino) == (current.st_dev, current.st_ino) and status_path.read_bytes() == status_raw, "PERMIT_REWRITTEN_DURING_CANCEL")
+512 | …", "folder": "status"})
+513 | …") == "RETIRED" and not status_path.exists(), "POST_CLEANUP_OWNED_RETIRE_REQUIRED")
+    |                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+514 | …*")), "ACTUAL_RUN_CLEANUP_REQUIRED")
+515 | …ROVIDER + ":" + cast("str", status["operation_id"])).encode()).hexdigest() + ".json"
+    |
+
+line-too-long: Line too long (135 > 100)
+   --> tests\unit\deploy\test_brain_status_cancel_native.py:515:101
+    |
+513 | …) == "RETIRED" and not status_path.exists(), "POST_CLEANUP_OWNED_RETIRE_REQUIRED")
+514 | …")), "ACTUAL_RUN_CLEANUP_REQUIRED")
+515 | …OVIDER + ":" + cast("str", status["operation_id"])).encode()).hexdigest() + ".json"
+    |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+516 | …
+517 | …ead_bytes())["context_sha256"] == hashlib.sha256(status_raw).hexdigest(), "DURABLE_STATUS_CLAIM_REQUIRED")
+    |
+
+line-too-long: Line too long (158 > 100)
+   --> tests\unit\deploy\test_brain_status_cancel_native.py:517:101
+    |
+515 | …" + cast("str", status["operation_id"])).encode()).hexdigest() + ".json"
+516 | …
+517 | …)["context_sha256"] == hashlib.sha256(status_raw).hexdigest(), "DURABLE_STATUS_CLAIM_REQUIRED")
+    |                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+518 | …
+519 | …EQUIRED")
+    |
+
+line-too-long: Line too long (556 > 100)
+   --> tests\unit\deploy\test_brain_status_cancel_native.py:520:101
+    |
+518 | …
+519 | …
+520 | …etained", "terminal": terminal, "public_eof": Tru…I": True, "full_factory_provider_P0": False}
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^…^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+521 | …
+522 | …
+    |
+
+line-too-long: Line too long (141 > 100)
+   --> tests\unit\deploy\test_brain_status_cancel_native.py:550:101
+    |
+548 | …
+549 | …ING")
+550 | …=file_receipts, directories=directory_receipts, complete=True, native_authority=False)
+    |                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Found 70 errors (3 fixed, 67 remaining).

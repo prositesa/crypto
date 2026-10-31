@@ -1,0 +1,8 @@
+tests\unit\deploy\test_brain_status_cancel_native.py:78: error: Redundant cast to "int"  [redundant-cast]
+tests\unit\deploy\test_brain_status_cancel_native.py:456: error: Implicit return in function which does not return  [misc]
+tests\unit\deploy\test_brain_status_cancel_native.py:834: error: Incompatible types in assignment (expression has type "_PinnedProcess", variable has type "Child | None")  [assignment]
+tests\unit\deploy\test_brain_status_cancel_native.py:834: error: Incompatible types in assignment (expression has type "_PinnedProcess", variable has type "Child")  [assignment]
+tests\unit\deploy\test_brain_status_cancel_native.py:835: error: Item "Child" of "Child | None" has no attribute "close"  [union-attr]
+tests\unit\deploy\test_brain_status_cancel_native.py:835: error: Item "None" of "Child | None" has no attribute "close"  [union-attr]
+tests\unit\deploy\test_brain_status_cancel_native.py:835: error: "Child" has no attribute "close"  [attr-defined]
+Found 7 errors in 1 file (checked 1 source file)

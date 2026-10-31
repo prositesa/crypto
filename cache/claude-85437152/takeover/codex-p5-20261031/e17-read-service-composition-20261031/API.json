@@ -1,0 +1,11 @@
+{
+  "format": "p5.e17-composition-api.v1",
+  "store": "ExecutionStoreRuntime.core_writer -> same actual WriterThread; requires opened/notclosed Runtime, invokes original native FULL/identity/lock checks with existing journal_timeout_ms. Does not open/create/admit.",
+  "compose": "compose_admin(store: ExecutionStoreRuntime) -> AdminApi; requires exact runtime/core_writer, real StoreAdminReads+StoreControlAudit with identical registered timeout and actual clock. No restored AuthorityState/risk source/effect/runid producer is invented.",
+  "factory": "AdminServerFactory(store).__call__(hub, health, *, path, socket_gid, allowed_uids) -> CoreServer; exact old ServerFactory signature. Only construction after actual open succeeds.",
+  "production": "production_ports creates one store variable and assigns it to both ServicePorts.store and AdminServerFactory. ServicePorts default server_factory and injected test factory interface unchanged.",
+  "lifetime": "run_service AST unchanged: open writer -> market/hub -> invoke factory -> register server.close -> start; AsyncExitStack closes server/clients before market and Store, including failure/cancel under original shutdown timeout. Factory/API themselves introduce no independent resource or background task.",
+  "optional_fields": "AdminPorts desk/resumer/limits/recon/run_id are optional annotations but still explicit constructor fields; reads/audit/mono/safebox-key owner remain mandatory. Missing effect producer returns UNAVAILABLE without audit/effect. Missing runid only denies run-requiring reductions; actual LiveStop may retain its real desk behavior.",
+  "precedence": "peer1000/matrix refusal first; ceiling-bound limits/HUMAN-only resume still EDIT_ON_SAFE_BOX_PAGE before availability/audit. Real provided ports normalize to exact old effect/actor/deadline/audit AST, no new enum/wire/keys/settings/default budget.",
+  "default_debts": "Production effect ports/run-id are None; live/risk/account/protection/recon/subscription/safebox and non-LIVE book state remain uncomposed/UNAVAILABLE. Full E17 mutations/ControlDesk/engine/portal/real Core1001 native client authentication/target proof separate."
+}

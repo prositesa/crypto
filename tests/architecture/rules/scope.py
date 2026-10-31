@@ -1133,6 +1133,55 @@ PHASE_5_GRANTS: tuple[Grant, ...] = (
         _PHASE_5 + " E10; RC9.1/AMEND4/5; pure Sim producer",
         "Exact Sim declaration or guarded expiry DATA context; no network/key authority.",
     ),
+    Grant(
+        "src/trader/adapters/paper/venue.py",
+        "SCOPE-TRADE",
+        "defines amend_order",
+        _PHASE_5 + " E15/AMEND4/5; keyless durable Paper producer",
+        "Exact Paper declaration/expiry DATA only; no private-stream or network authority.",
+    ),
+    Grant(
+        "src/trader/adapters/paper/venue.py",
+        "SCOPE-TRADE",
+        "defines cancel_order",
+        _PHASE_5 + " E15/AMEND4/5; keyless durable Paper producer",
+        "Exact Paper declaration/expiry DATA only; no private-stream or network authority.",
+    ),
+    Grant(
+        "src/trader/adapters/paper/venue.py",
+        "SCOPE-TRADE",
+        "defines set_leverage",
+        _PHASE_5 + " E15/AMEND4/5; keyless durable Paper producer",
+        "Exact Paper declaration/expiry DATA only; no private-stream or network authority.",
+    ),
+    Grant(
+        "src/trader/adapters/paper/venue.py",
+        "SCOPE-TRADE",
+        "defines set_margin_type",
+        _PHASE_5 + " E15/AMEND4/5; keyless durable Paper producer",
+        "Exact Paper declaration/expiry DATA only; no private-stream or network authority.",
+    ),
+    Grant(
+        "src/trader/adapters/paper/venue.py",
+        "SCOPE-TRADE",
+        "defines submit_order",
+        _PHASE_5 + " E15/AMEND4/5; keyless durable Paper producer",
+        "Exact Paper declaration/expiry DATA only; no private-stream or network authority.",
+    ),
+    Grant(
+        "src/trader/adapters/paper/venue.py",
+        "SCOPE-STREAM",
+        "identifier ListenKeyExpired",
+        _PHASE_5 + " E15/AMEND4/5; keyless durable Paper producer",
+        "Exact Paper declaration/expiry DATA only; no private-stream or network authority.",
+    ),
+    Grant(
+        "src/trader/adapters/paper/venue.py",
+        "SCOPE-STREAM",
+        "literal 'listenKeyExpired'",
+        _PHASE_5 + " E15/AMEND4/5; keyless durable Paper producer",
+        "Exact Paper declaration/expiry DATA only; no private-stream or network authority.",
+    ),
 )
 
 

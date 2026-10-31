@@ -72,12 +72,25 @@ class AllowedDifferences:
     REJECTED row; FakeBinance keeps no row. ``adl_client_id_prefix``/``adl_execution_type``:
     plan section 8 names the synthetic exchange-generated rows; FakeBinance follows Binance's
     ``adl_autoclose-`` / CALCULATED form.
+
+    ``client_id_reuse_switch``: FakeBinance and SimExchange take the closed-client-id reuse
+    switch; PaperVenue has no such setting (no paper.* key, plan E15) and keeps VenueCore's
+    conservative default, so only the non-reusable venue is run. ``fault_catalogue``: the
+    contract faults the venue injects; PaperVenue's plan section 8 wire has only a not-sent
+    connect failure (BEFORE_NOT_SENT) and a lost reply after the commit (AFTER_LOST_REPLY), no
+    429, -1006 or query lag. ``trigger_reject``: the venue can script a conditional REJECTED
+    at its trigger (FakeBinance/Sim ALGO_REJECT; the Paper wire has none). ``adl_modelled``:
+    plan section 8, "ADL: not modelled in PAPER (documented); injected in SIM".
     """
 
     reduce_only_without_position: Literal["REJECTED_-2022", "EXPIRED_AFTER_ACCEPT"]
     refused_order_queryable: bool
     adl_client_id_prefix: str
     adl_execution_type: Literal["CALCULATED", "TRADE"]
+    client_id_reuse_switch: bool
+    fault_catalogue: frozenset[ContractFault]
+    trigger_reject: bool
+    adl_modelled: bool
 
 
 class VenueUnderContract(Protocol):
@@ -126,9 +139,16 @@ class VenueFactory(Protocol):
     def __call__(self, *, reusable: bool) -> VenueUnderContract: ...
 
 
+ALL_FAULTS: frozenset[ContractFault] = frozenset(
+    {"CONNECT_FAIL", "RATE_429", "DROP_RESPONSE", "ERROR_1006", "QUERY_LAG"}
+)
+
+
 def _both(make_venue: VenueFactory) -> Iterator[VenueUnderContract]:
-    for reusable in (False, True):
-        yield make_venue(reusable=reusable)
+    first = make_venue(reusable=False)
+    yield first
+    if first.allowed.client_id_reuse_switch:
+        yield make_venue(reusable=True)
 
 
 ACCEPTED = OutcomeClass.ACCEPTED
@@ -194,8 +214,9 @@ class VenueContractSuite:
     ) -> None:
         venue = make_venue(reusable=False)
         venue.place("A")
-        venue.fault_next("QUERY_LAG")
-        assert venue.query("A") == Answer(STATE_CONFLICT, -2013, None)
+        if "QUERY_LAG" in venue.allowed.fault_catalogue:
+            venue.fault_next("QUERY_LAG")
+            assert venue.query("A") == Answer(STATE_CONFLICT, -2013, None)
         assert venue.query("A") == Answer(ACCEPTED, None, "NEW")
 
     def test_contract_cancel_of_a_terminal_order_is_a_2011_state_conflict(
@@ -244,12 +265,17 @@ class VenueContractSuite:
             ("CONNECT_FAIL", OutcomeClass.NOT_SENT),
             ("RATE_429", OutcomeClass.RATE_LIMITED),
         )
+        ran = 0
         for fault, outcome in expected:
             venue = make_venue(reusable=False)
+            if fault not in venue.allowed.fault_catalogue:
+                continue
+            ran += 1
             venue.fault_next(fault)
             assert venue.place("A").outcome is outcome, fault
             assert venue.rows("A") == 0
             assert venue.query("A") == Answer(STATE_CONFLICT, -2013, None)
+        assert ran, "every venue models at least one fault that leaves no order"
 
     def test_contract_unknown_outcome_faults_keep_the_executed_order(
         self, make_venue: VenueFactory
@@ -258,18 +284,25 @@ class VenueContractSuite:
             ("DROP_RESPONSE", None),
             ("ERROR_1006", -1006),
         )
+        ran = 0
         for fault, code in faults:
             venue = make_venue(reusable=False)
+            if fault not in venue.allowed.fault_catalogue:
+                continue
+            ran += 1
             venue.fault_next(fault)
             assert venue.place("A") == Answer(OutcomeClass.INDETERMINATE, code, None), fault
             assert venue.rows("A") == 1
             assert venue.query("A") == Answer(ACCEPTED, None, "NEW")
+        assert ran, "every venue models at least one fault after which the order exists"
 
     def test_contract_conditional_reject_happens_at_its_trigger(
         self, make_venue: VenueFactory
     ) -> None:
         for reject in (False, True):
             venue = make_venue(reusable=False)
+            if reject and not venue.allowed.trigger_reject:
+                continue
             venue.seed_long()
             assert venue.place_stop("S", reject_at_trigger=reject) == Answer(ACCEPTED, None, "NEW")
             assert venue.algo_status("S") == "NEW"
@@ -282,9 +315,10 @@ class VenueContractSuite:
         venue = make_venue(reusable=False)
         venue.seed_long()
         assert venue.place("A", side="SELL", reduce_only=True) == Answer(ACCEPTED, None, "NEW")
-        client_id, execution = venue.inject_adl()
-        assert client_id.startswith(venue.allowed.adl_client_id_prefix)
-        assert execution == venue.allowed.adl_execution_type
+        if venue.allowed.adl_modelled:
+            client_id, execution = venue.inject_adl()
+            assert client_id.startswith(venue.allowed.adl_client_id_prefix)
+            assert execution == venue.allowed.adl_execution_type
         assert venue.rows("A") == 1
         assert venue.cancel("A") == Answer(ACCEPTED, None, "CANCELED")
         assert venue.query("A") == Answer(ACCEPTED, None, "CANCELED")

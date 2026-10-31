@@ -177,6 +177,28 @@ KLINES_ROWS: Final = MappingProxyType(
 )
 """The klines rows by (host, weight)."""
 
+
+# P5 E15 public mark history, official fapi/dapi docs checked 2026-10-29.
+# Same documented LIMIT weight tiers as contract klines; no key or trade tape.
+def _mark_price_klines_row(host: HostKind, weight: int) -> ReadEndpoint:
+    coin_m = host is HostKind.COIN_M
+    return _row(
+        f"{'coin_m_' if coin_m else ''}mark_price_klines_w{weight}",
+        "/dapi/v1/markPriceKlines" if coin_m else "/fapi/v1/markPriceKlines",
+        host=host,
+        weight=weight,
+        source="P5 E15/section8; Binance official Mark Price Kline docs, DOC 2026-10-29",
+    )
+
+
+MARK_PRICE_KLINES_ROWS: Final = MappingProxyType(
+    {
+        (host, weight): _mark_price_klines_row(host, weight)
+        for host in (HostKind.FUTURES, HostKind.COIN_M)
+        for weight in KLINE_WEIGHTS
+    }
+)
+
 # -- the all-symbol and single reads ---------------------------------------------------------
 
 COIN_M_BOOK_TICKER: Final = _row(
@@ -243,6 +265,7 @@ MARKET_ENDPOINTS: Final = MappingProxyType(
             COIN_M_EXCHANGE_INFO,
             *DEPTH_ROWS.values(),
             *KLINES_ROWS.values(),
+            *MARK_PRICE_KLINES_ROWS.values(),
             BOOK_TICKER,
             COIN_M_BOOK_TICKER,
             PREMIUM_INDEX,
@@ -298,6 +321,11 @@ def klines_endpoint(venue: ContractVenue, limit: int) -> ReadEndpoint:
     return KLINES_ROWS[(_host_of(venue), kline_weight(limit))]
 
 
+def mark_price_klines_endpoint(venue: ContractVenue, limit: int) -> ReadEndpoint:
+    """The unsigned P5 mark history row; original kline weight/limit policy."""
+    return MARK_PRICE_KLINES_ROWS[(_host_of(venue), kline_weight(limit))]
+
+
 def exchange_info_endpoint(venue: ContractVenue) -> ReadEndpoint:
     """The ``exchangeInfo`` row of ``venue``.
 
@@ -345,6 +373,7 @@ __all__ = [
     "LIMIT_PARAM",
     "MARKET_ENDPOINTS",
     "MARKET_PATHS",
+    "MARK_PRICE_KLINES_ROWS",
     "PREMIUM_INDEX",
     "START_TIME_PARAM",
     "SYMBOL_PARAM",
@@ -354,5 +383,6 @@ __all__ = [
     "depth_weight",
     "exchange_info_endpoint",
     "klines_endpoint",
+    "mark_price_klines_endpoint",
     "premium_index_endpoint",
 ]

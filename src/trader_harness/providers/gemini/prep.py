@@ -23,6 +23,8 @@ ACCOUNT_DIR_PARTS: Final = (".gemini", "antigravity-cli")
 AUTH_FILE_NAME: Final = "antigravity-oauth-token"
 ACCOUNT_DIR_MODE: Final = 0o700
 AUTH_FILE_MODES: Final = frozenset({0o600, 0o400})
+ROOT_UID: Final = 0
+"""The declared account owner is the agy CLI uid (1102), never root (as for Claude)."""
 UPDATE_ENV_NAME: Final = "AGY_CLI_DISABLE_AUTO_UPDATE"
 UPDATE_ENV_VALUE: Final = "1"
 SETTINGS_OVERRIDES: Final[tuple[tuple[str, bool | str], ...]] = (
@@ -117,7 +119,7 @@ def call_refusal(home: Path, *, uid: int, env: Mapping[str, str]) -> str | None:
     authenticated status, settings application, or completion of pre-call checks.
     The privileged caller owns the trusted home/uid binding and subsequent access.
     """
-    if type(uid) is not int or uid < 0:
+    if type(uid) is not int or uid <= ROOT_UID:
         return "account_uid"
     refusal = environment_refusal(env)
     if refusal is not None:

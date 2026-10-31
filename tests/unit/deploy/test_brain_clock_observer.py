@@ -419,6 +419,113 @@ def test_owned_close_fault_never_retries_a_retired_reused_foreign_fd(
             real_close(descriptor)
 
 
+def _wait_notice_child(pid: int) -> int:
+    deadline = SystemClock().monotonic_ns() + _NATIVE_SECONDS * 1_000_000_000
+    while True:
+        actual, status = os.waitpid(pid, os.WNOHANG)
+        if actual:
+            assert actual == pid
+            return status
+        remaining = deadline - SystemClock().monotonic_ns()
+        if remaining <= 0:
+            raise RuntimeError("OWNED_NOTICE_CHILD_REAP_TIMEOUT")
+        select.select([], [], [], min(0.001, remaining / 1_000_000_000))
+
+
+def test_real_private_fork_uid1101_ack_is_not_a_metadata_notice() -> None:
+    """Actual own fork/socket/ACK; announced UID DATA is not a CLI UID credential claim."""
+    assert signal.getsignal(signal.SIGCHLD) == signal.SIG_DFL
+    read_fd, write_fd = os.pipe2(os.O_CLOEXEC)
+    first, second = socket.socketpair(socket.AF_UNIX, socket.SOCK_SEQPACKET)
+    pid: int | None = None
+    reaped = False
+    try:
+        pid = os.fork()
+        if pid == 0:
+            os.close(read_fd)
+            first.close()
+            try:
+                helper._announce_uid(second, 1101, SystemClock())
+                os.write(write_fd, b"AFTER_UID1101_ACK")
+            except BaseException:  # noqa: BLE001 -- Exact owned child reports only native status.
+                os._exit(78)
+            os._exit(0)
+        second.close()
+        os.close(write_fd)
+        write_fd = -1
+        assert select.select([first], [], [], _NATIVE_SECONDS)[0] == [first]
+        assert select.select([read_fd], [], [], 0)[0] == []
+        worker = helper._WorkerLease(first)
+        helper._record_worker_uid(worker, acknowledge=True)
+        assert worker.uid == 1101
+        assert worker.phase is helper._WorkerPhase.ACKNOWLEDGED
+        assert worker.nonce is None
+        assert worker.operation is None
+        assert not worker.metadata_failed
+        assert select.select([read_fd], [], [], _NATIVE_SECONDS)[0] == [read_fd]
+        assert os.read(read_fd, 64) == b"AFTER_UID1101_ACK"
+        status = _wait_notice_child(pid)
+        reaped = True
+        assert status == 0
+    finally:
+        try:
+            if pid is not None and pid > 0 and not reaped:
+                # Check actual parent ownership before signalling this unreaped fork ID.
+                actual, _status = os.waitpid(pid, os.WNOHANG)
+                if actual == 0:
+                    os.kill(pid, signal.SIGKILL)
+                    _wait_notice_child(pid)
+        finally:
+            first.close()
+            second.close()
+            os.close(read_fd)
+            if write_fd >= 0:
+                os.close(write_fd)
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [b"M", b"M" + b"a" * 63, b"M" + b"a" * 65, b"M" + b"g" * 64, b"X" + b"a" * 64, b"Mxxx"],
+)
+def test_malformed_private_metadata_shapes_never_become_uid_or_observer(payload: bytes) -> None:
+    first, second = socket.socketpair(socket.AF_UNIX, socket.SOCK_SEQPACKET)
+    try:
+        second.send(payload)
+        worker = helper._WorkerLease(first)
+        with pytest.raises(helper.HeldError):
+            helper._record_worker_uid(worker, acknowledge=True)
+        assert worker.phase is helper._WorkerPhase.WAITING_UID
+        assert worker.uid is None
+        assert worker.nonce is None
+        assert worker.operation is None
+        second.setblocking(False)  # noqa: FBT003 -- Native socket flag API.
+        with pytest.raises(BlockingIOError):
+            second.recv(1024)
+    finally:
+        first.close()
+        second.close()
+
+
+def test_exact_metadata_shape_stays_metadata_without_fabricating_a_producer() -> None:
+    first, second = socket.socketpair(socket.AF_UNIX, socket.SOCK_SEQPACKET)
+    try:
+        second.send(b"M" + _NONCE.encode("ascii"))
+        worker = helper._WorkerLease(first)
+        # No policy/clock/peer owner: accept only the private phase shape, remain HELD.
+        helper._record_worker_uid(worker, acknowledge=False)
+        assert worker.phase is helper._WorkerPhase.METADATA
+        assert worker.uid is None
+        assert worker.nonce == _NONCE
+        assert worker.operation is None
+        assert worker.metadata_failed
+        second.setblocking(False)  # noqa: FBT003 -- Native socket flag API.
+        with pytest.raises(BlockingIOError):
+            second.recv(1024)
+    finally:
+        first.close()
+        second.close()
+
+
 _NATIVE_SECONDS = 5
 
 

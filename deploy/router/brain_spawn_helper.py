@@ -2405,7 +2405,7 @@ def _record_worker_uid(
         _EXIT_BYTES + 1, socket.CMSG_SPACE(_REQUEST_RIGHTS_BYTES), socket.MSG_CMSG_CLOEXEC
     )
     _close(_extract_rights(ancillary))
-    if payload.startswith(b"M"):
+    if len(payload) == _METADATA_NOTICE_BYTES and payload.startswith(b"M"):
         _record_metadata_request(
             worker, (payload, ancillary, flags), acknowledge=acknowledge, policy=policy, clock=clock
         )

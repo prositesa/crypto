@@ -22,6 +22,7 @@ Filled in: Phase 1 (AR-P-01, Step 1b); Phase 2 (AR-P-02) added ``PHASE_2_KEYS`` 
     ``exec.intent.ttl_s`` and ``exec.risk.max_verdict_age_ms`` here from the deferred table with
     their documented defaults. Phase 5 E2 registers PHASE_5_ENTRY_KEYS and removes the three
     promoted entry policy defaults from deferred; MARKET capping remains a fixed invariant.
+    Phase 5 E14 registers PHASE_5_TOOL_KEYS (the four ``exec.twap.*`` keys, C-26).
     The early brain (brain plan task B0, 2026-10-15) added the
     ``provider.<id>.enabled`` keys of the five new provider ids, refused as true until their
     adapter task or the user's opt-in, and let ``agy_cli`` be enabled; the user's decision of
@@ -88,6 +89,7 @@ from trader_domain.contract_family import ContractFamily
 from trader_domain.exchange_models import MarginType
 from trader_domain.key_model import ExchangeKeyModel
 from trader_domain.market_models import StreamHost
+from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_limits import (
     MANUAL_LOCK_SCOPE_KEY,
     ONE_VENUE_PER_UNDERLYING_KEY,
@@ -2614,6 +2616,63 @@ PHASE_5_PROTECTION_KEYS: Final[tuple[AnyKey, ...]] = (
 """The class H keys of P5 E12, in the order of the plan; their deferred rows are removed. The
 inert deadman.* rows stay deferred (no code path reads them, BX-DC-15)."""
 
+# --- Phase 5 execution tools (E14; C-26 TWAP default) ---------------------------------------
+# The slippage caps exec.entry.max_slippage_bps.<family> are not registered here: they are his
+# class-H numbers held by the safe box (si-design CeilingView) and reach core through it.
+TWAP_BOOKS_ALLOWED: Final[tuple[RiskBook, ...]] = (RiskBook.SIMULATION, RiskBook.PAPER)
+
+
+def _twap_books_check(value: object) -> str | None:
+    """No duplicate, and never the LIVE (or BACKTEST) book: C-26, P5 E14 "Must not"."""
+    if not isinstance(value, tuple):
+        return "the books are a list"
+    if len(set(value)) != len(value):
+        return "duplicate entry"
+    if not set(value) <= set(TWAP_BOOKS_ALLOWED):
+        return "TWAP runs in the SIMULATION and PAPER books only"
+    return None
+
+
+_P5_E14: Final = "P5 E14, C-26: proposed default, to be calibrated by evidence"
+EXEC_TWAP_BOOKS: Final[Key[tuple[RiskBook, ...]]] = Key(
+    name="exec.twap.books",
+    cls=KeyClass.H,
+    annotation=Annotated[tuple[RiskBook, ...], Field(strict=True)],
+    type_name="list[enum:RiskBook]",
+    default=with_default(TWAP_BOOKS_ALLOWED),
+    source=f"{_P5_E14}. The books whose capped IOC entries may be sliced; never LIVE",
+    check=_twap_books_check,
+)
+EXEC_TWAP_DEPTH_FRACTION_TRIGGER: Final = decimal_key(
+    "exec.twap.depth_fraction_trigger",
+    default=Decimal("0.10"),
+    gt=Decimal(0),
+    le=Decimal(1),
+    source=(
+        f"{_P5_E14}. An entry is sliced when its quantity exceeds this share of the visible "
+        "depth inside its slippage cap; each slice takes at most this share"
+    ),
+)
+EXEC_TWAP_MAX_SLICES: Final = int_key(
+    "exec.twap.max_slices",
+    default=10,
+    le=100,
+    source=f"{_P5_E14}. The most slices of one entry",
+)
+EXEC_TWAP_INTERVAL_S: Final = int_key(
+    "exec.twap.interval_s",
+    default=10,
+    le=3600,
+    source=f"{_P5_E14}. Seconds between two slices",
+)
+PHASE_5_TOOL_KEYS: Final[tuple[AnyKey, ...]] = (
+    EXEC_TWAP_BOOKS,
+    EXEC_TWAP_DEPTH_FRACTION_TRIGGER,
+    EXEC_TWAP_MAX_SLICES,
+    EXEC_TWAP_INTERVAL_S,
+)
+"""The execution tool keys registered by E14, in the order of the plan."""
+
 REGISTERED_KEYS: Final[tuple[AnyKey, ...]] = (
     *STEP_1B_KEYS,
     *PHASE_2_KEYS,
@@ -2624,6 +2683,7 @@ REGISTERED_KEYS: Final[tuple[AnyKey, ...]] = (
     *PHASE_5_ENTRY_KEYS,
     *PHASE_5_JOURNAL_KEYS,
     *PHASE_5_PROTECTION_KEYS,
+    *PHASE_5_TOOL_KEYS,
     *MV_KEYS,
     *AGGREGATE_LAYER_KEYS,
     VENUE_KRAKEN_WS_PING_S,

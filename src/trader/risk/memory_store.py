@@ -67,9 +67,11 @@ from trader.risk.paper_config import (
 )
 from trader.risk.reservations import (
     Dispatch,
+    End,
     Fill,
     LifecycleEvent,
     Revoke,
+    Slice,
     Terminal,
     Unknown,
     lifecycle_transition,
@@ -636,6 +638,15 @@ def _lifecycle(value: LifecycleEvent) -> LifecycleEvent:
         return Terminal(value.reservation_id, _fact(value.event))
     if type(value) is Revoke:
         return Revoke(value.reservation_id, value.now_utc_ns)
+    return _schedule_lifecycle(value)
+
+
+def _schedule_lifecycle(value: LifecycleEvent) -> LifecycleEvent:
+    """Detach a TWAP schedule's Slice or End (P5 E14) like every other exact event."""
+    if type(value) is Slice:
+        return Slice(value.reservation_id, _fact(value.event))
+    if type(value) is End:
+        return End(value.reservation_id, _fact(value.event))
     raise InvalidCommit("exact lifecycle event required")
 
 

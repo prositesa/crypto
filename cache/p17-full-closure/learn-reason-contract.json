@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "task": "Phase17 FN0 documented LEARN ReasonCode representation",
+  "owner": "KimiCode session_bf64e024 / win-naji",
+  "claim_commit": "7d91862448a07db238ad6aec55633644961fd0c5",
+  "binding_contract": {
+    "path": ".cache/learning-design/PLAN.md",
+    "lines": "856-861 (LE0 ReasonCode closed list with fixed Arabic and English wording)",
+    "sha256": "80c46fe5acf402b19d8c76337a53e007ace5ce671638e186192fca77f544b62d",
+    "members": 31
+  },
+  "scope": {
+    "changed_paths": ["src/trader_domain/portal_codes.py", "tests/unit/domain/test_portal_codes.py"],
+    "excluded": ["learn_vocab", "other LE0 enums", "Phases11-16", "Phases5-6", "runtime integration", "router"]
+  },
+  "implementation": "ReasonCode values exactly as documented; immutable bilingual CodeText; CODE_TEXT requires RiskCode, MissReason and ReasonCode coverage; missing LEARN row and golden text tested",
+  "preserved_failures": ["initial Ruff format-only RED, corrected only the displayed formatting"],
+  "host": {"pytest": "16PASS zero other outcomes", "ruff": "GREEN", "format": "GREEN", "mypy_strict": "GREEN"},
+  "next": "freeze changed source then FIRST x86 test+architecture legs; no fullFN0/P17 acceptance"
+}

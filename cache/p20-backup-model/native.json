@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "task": "Phase20 backup_model pure retention contract",
+  "source_commit": "d72dbbf1fd6ea8358ac21b094ade71a1aebb3b63",
+  "source_sha256": {
+    "src/trader_domain/backup_model.py": "84851616f124efe70c101bbe95dd56ec7f9bec0bd8308b78d04fdb1d354dc050",
+    "tests/unit/domain/test_backup_model.py": "a892c79c9fda89f46b3cfe1d316613a8018fc3c19f4be265c2d3ee9d6827d815"
+  },
+  "host": {"pytest": "24PASS", "ruff": "GREEN", "format": "GREEN", "mypy_strict": "GREEN"},
+  "leg_A": {
+    "label": "P20-BACKUP-MODEL-A",
+    "status": "GREEN",
+    "scope": "tests/unit/domain/test_backup_model.py + tests/architecture",
+    "outcomes": {"passed": 1410, "failed": 0, "errors": 0, "skipped": 0, "deselected": 0},
+    "seconds_pytest": 396.44,
+    "snapshot": {"files": 2017, "directories": 182, "skipped": 0}
+  },
+  "leg_B": {
+    "label": "P20-BACKUP-MODEL-B",
+    "status": "GREEN",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "outcomes": {"passed": 1410, "failed": 0, "errors": 0, "skipped": 0, "deselected": 0},
+    "seconds_pytest": 399.78,
+    "snapshot": {"files": 2017, "directories": 182, "skipped": 0}
+  },
+  "acceptance": "changed-source retention checks only; no actual snapshots/deletes/restores/DB/I/O/router/fullFN27/P20 acceptance"
+}

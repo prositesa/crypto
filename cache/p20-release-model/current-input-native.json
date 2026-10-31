@@ -12,10 +12,23 @@
   "host": {"pytest": "229PASS zero other outcomes", "ruff": "GREEN", "format": "GREEN", "mypy_strict": "GREEN"},
   "leg_A": {
     "label": "P20-RELEASE-CURRENT-A",
-    "status": "RUNNING",
+    "status": "GREEN",
     "scope": "tests/unit/domain/test_release_model.py + tests/architecture",
-    "reason": "current main changed package and architecture inputs; prior24-case results remain old-input evidence"
+    "reason": "current main changed package and architecture inputs; prior24-case results remain old-input evidence",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "outcomes": {"passed": 1607, "failed": 0, "errors": 0, "skipped": 0, "deselected": 0},
+    "seconds_pytest": 439.03,
+    "snapshot": {"files": 1880, "directories": 174, "skipped": 0}
   },
-  "leg_B": {"label": "P20-RELEASE-CURRENT-B", "status": "PENDING"},
+  "leg_B": {
+    "label": "P20-RELEASE-CURRENT-B",
+    "status": "GREEN",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "outcomes": {"passed": 1607, "failed": 0, "errors": 0, "skipped": 0, "deselected": 0},
+    "seconds_pytest": 353.75,
+    "snapshot": {"files": 1880, "directories": 174, "skipped": 0}
+  },
   "acceptance": "bounded logical current-input checks only; no activation/deploy/runtime/fullFN31/Phase20 acceptance"
 }

@@ -1,0 +1,180 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_brain_account_status_transport.py
+......F....................F........                                     [100%]
+=================================== FAILURES ===================================
+_ test_foreign_report_bindings_do_not_consume_current_pending_status[unbound-account] _
+
+status_files = PosixPath('/scratch/basetemp/test_foreign_report_bindings_d2/synthetic-context-mount')
+tmp_path = PosixPath('/scratch/basetemp/test_foreign_report_bindings_d2')
+fault = 'unbound-account'
+
+    @pytest.mark.parametrize(
+        "fault",
+        [
+            "session",
+            "account",
+            "unbound-account",
+            "operation",
+            "context",
+            "version",
+            "tree",
+            "time",
+            "nonce",
+        ],
+    )
+    def test_foreign_report_bindings_do_not_consume_current_pending_status(
+        status_files: Path, tmp_path: Path, fault: str
+    ) -> None:
+        async def run() -> None:
+            async with pipeline(tmp_path, status_files) as value:
+                value.verify()
+                await value.deliver()
+                changes: dict[str, object] = {}
+                if fault == "session":
+                    changes["session_id"] = "sgn_" + "2" * 26
+                elif fault == "account":
+                    changes["account_id"] = add(value.controller)
+                elif fault == "unbound-account":
+                    changes["account_id"] = None
+                elif fault == "operation":
+                    changes["operation_id"] = "f" * 64
+                elif fault == "context":
+                    changes["context_sha256"] = "f" * 64
+                elif fault == "version":
+                    changes["cli_version"] = "synthetic-other"
+                elif fault == "tree":
+                    changes["tree_sha256"] = "f" * 64
+                elif fault == "time":
+                    changes["observed_utc_ns"] = 0
+                else:
+                    object.__setattr__(value.current.hello, "start_nonce", "f" * 32)
+                with pytest.raises(RuntimeRefusedError):
+                    value.runtime.account_status(value.current, value.report(**changes))
+                assert value.runtime._status_completed == {}
+                assert value.runtime._status_exchanges[value.sid].report is None
+    
+>       asyncio.run(run())
+
+tests/unit/service/test_brain_account_status_transport.py:394: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_brain_account_status_transport.py:390: in run
+    value.runtime.account_status(value.current, value.report(**changes))
+                                                ^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Pipeline(root=PosixPath('/scratch/basetemp/test_foreign_report_bindings_d2/synthetic-context-mount'), clock=<trader_do...36b694e7a84c37863abc57106e8305b25', context_sha256='960de4367375eab7cd27ee5656f2a73063422a93975aab19b09b520f4a8e0906'))
+changes = {'account_id': None}
+
+    def report(self, **changes: object) -> bw.AccountStatusReportV1:
+        assert self.check is not None
+        fields: dict[str, object] = {
+            "operation_version": 1,
+            "session_id": self.check.session_id,
+            "operation_id": self.check.operation_id,
+            "context_sha256": self.check.context_sha256,
+            "provider_id": P,
+            "account_id": self.check.account_id,
+            "installed": True,
+            "cli_version": self.current.hello.cli_version,
+            "tree_sha256": self.current.hello.tree_sha256,
+            "version_ok": True,
+            "signed_in": True,
+            "auth_method": "oauth",
+            "reason": None,
+            "observed_utc_ns": self.clock.now_utc_ns(),
+        }
+        fields.update(changes)
+>       return bw.AccountStatusReportV1.model_validate(fields, strict=True)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AccountStatusReportV1
+E       account_id
+E         Input should be a valid string [type=string_type]
+E           For further information visit https://errors.pydantic.dev/2.13/v/string_type
+
+tests/unit/service/test_brain_account_status_transport.py:158: ValidationError
+_ test_completed_current_receipt_preserves_real_added_account_probe_and_budget_guards _
+
+status_files = PosixPath('/scratch/basetemp/test_completed_current_receipt0/synthetic-context-mount')
+tmp_path = PosixPath('/scratch/basetemp/test_completed_current_receipt0')
+
+    def test_completed_current_receipt_preserves_real_added_account_probe_and_budget_guards(
+        status_files: Path, tmp_path: Path
+    ) -> None:
+        async def run() -> None:
+            async with pipeline(tmp_path, status_files) as value:
+                value.verify()
+                await value.deliver()
+                value.runtime.account_status(value.current, value.report())
+                value.done()
+                enabled = value.controller.handle(
+                    request(value.settings_file, verb=AdminVerb.PROVIDER_ENABLE, provider=P, changes=())
+                )
+                assert type(enabled) is aw.AdminStateV2
+                assert enabled.state == "APPLIED"
+                # Only request-builder UTC DATA is copied into the old pure job helper.
+                # The actual runtime, journal and publisher retain the native SystemClock.
+                job = probe(ManualClock(value.clock.now_utc_ns()), account=value.account)
+                future = value.runtime.submit(job)
+                queued = next(row[3] for row in value.runtime._queue if row[3].job == job)
+                session, debit, check = value.runtime._prepare(queued)
+                assert session is value.current
+                assert debit.account_id == value.account
+                assert debit.context_generation == 0  # Actual add provenance, no fabricated activation.
+                assert check is None
+                assert value.runtime._canaries == set()
+                assert value.runtime.forecast_routes() == ()
+                assert not any(
+                    type(entry.record) is AiDispatchRecord for entry in value.journal.replay()
+                )
+                future.cancel()  # No dispatch, paid call, canary execution or result is invented.
+    
+>       asyncio.run(run())
+
+tests/unit/service/test_brain_account_status_transport.py:736: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def run() -> None:
+        async with pipeline(tmp_path, status_files) as value:
+            value.verify()
+            await value.deliver()
+            value.runtime.account_status(value.current, value.report())
+            value.done()
+            enabled = value.controller.handle(
+                request(value.settings_file, verb=AdminVerb.PROVIDER_ENABLE, provider=P, changes=())
+            )
+>           assert type(enabled) is aw.AdminStateV2
+E           AssertionError: assert <class 'trader_domain.brain_adminwire.AdminRefusedV2'> is <class 'trader_domain.brain_adminwire.AdminStateV2'>
+E            +  where <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = type(AdminRefusedV2(v=2, request_id='synthetic-admin', verb='brain.refused', code='TERMS_RECORD_REQUIRED'))
+E            +  and   <class 'trader_domain.brain_adminwire.AdminStateV2'> = aw.AdminStateV2
+
+tests/unit/service/test_brain_account_status_transport.py:717: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_brain_account_status_transport.py::test_foreign_report_bindings_do_not_consume_current_pending_status[unbound-account]
+FAILED tests/unit/service/test_brain_account_status_transport.py::test_completed_current_receipt_preserves_real_added_account_probe_and_budget_guards
+2 failed, 34 passed in 28.01s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-31T06:45:52.998165+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 160760, "steps": {"snapshot": {"exit": 0, "seconds": 23.1, "tail": "{\"files\": 2028, \"directories\": 176, \"skipped\": 0}", "files": 2028, "directories": 176, "skipped": 0}, "install": {"exit": 0, "seconds": 2.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 30.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 34}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_brain_account_status_transport.py::test_foreign_report_bindings_do_not_consume_current_pending_status[unbound-account]", "kind": "failed", "fingerprint": "9bccdce91ac4fe5a532e43d72875e4abc96a327764062a44a9c54be8df5f35bc", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AccountStatusReportV1", "E       account_id", "E         Input should be a valid string [type=string_type]", "E           For further information visit https://errors.pydantic.dev/2.13/v/string_type"]}, {"id": "tests/unit/service/test_brain_account_status_transport.py::test_completed_current_receipt_preserves_real_added_account_probe_and_budget_guards", "kind": "failed", "fingerprint": "0893289d8d137f8a7529f91e3663ddaf9d66a03b54d14b3d991793d8f8b948ff", "lines": ["E           AssertionError: assert <class 'trader_domain.brain_adminwire.AdminRefusedV2'> is <class 'trader_domain.brain_adminwire.AdminStateV2'>", "E            +  where <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = type(AdminRefusedV2(v=2, request_id='synthetic-admin', verb='brain.refused', code='TERMS_RECORD_REQUIRED'))", "E            +  and   <class 'trader_domain.brain_adminwire.AdminStateV2'> = aw.AdminStateV2"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/service/test_brain_account_status_transport.py::test_foreign_report_bindings_do_not_consume_current_pending_status[unbound-account]
+  - failed: tests/unit/service/test_brain_account_status_transport.py::test_completed_current_receipt_preserves_real_added_account_probe_and_budget_guards
+RED P6-R12-CORE-STATUS36-43ae: pytest-B: 3 finding(s)

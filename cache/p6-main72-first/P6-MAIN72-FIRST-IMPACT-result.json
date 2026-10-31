@@ -1,0 +1,154 @@
+{
+  "head": "0acb5439281f2004a34925ef852b1a7ad8f1d5a5",
+  "archive_sha256": "db5f6eb55f6643750e6f747b9a3de8d7de1a52cf6f640608506da9a81ededff8",
+  "file_count": 2124,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "RED_OR_UNQUALIFIED",
+  "label": "P6-MAIN72-FIRST-IMPACT",
+  "leg": "B",
+  "selectors": [
+    "tests/architecture/test_ctl_risk_scope.py",
+    "tests/architecture/test_exec_static.py",
+    "tests/architecture/test_import_contracts.py",
+    "tests/architecture/test_import_contracts_mv.py",
+    "tests/architecture/test_import_contracts_sb.py",
+    "tests/architecture/test_plans_static.py",
+    "tests/architecture/test_process_boundaries.py",
+    "tests/architecture/test_risk_static.py",
+    "tests/architecture/test_source_text.py",
+    "tests/architecture/test_tripwires.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/architecture/test_working_limits_writers.py",
+    "tests/unit/config/test_defaults.py",
+    "tests/unit/config/test_properties.py",
+    "tests/unit/service/test_app.py",
+    "tests/safebox/frozen/test_boundary.py",
+    "tests/safebox/test_charter.py",
+    "tests/safebox/attestd/test_helper_client.py::test_cancel_is_one_byte_and_waits_for_complete_cleanup",
+    "tests/safebox/attestd/test_helper_client.py::test_cancel_during_start_finishes_grant_then_waits_for_actual_cleanup",
+    "tests/safebox/attestd/test_execution.py::test_bound_signin_owns_pty_and_wait_requires_normal_raw_exit"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-main72-first\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-MAIN72-FIRST-IMPACT",
+    "--",
+    "tests/architecture/test_ctl_risk_scope.py",
+    "tests/architecture/test_exec_static.py",
+    "tests/architecture/test_import_contracts.py",
+    "tests/architecture/test_import_contracts_mv.py",
+    "tests/architecture/test_import_contracts_sb.py",
+    "tests/architecture/test_plans_static.py",
+    "tests/architecture/test_process_boundaries.py",
+    "tests/architecture/test_risk_static.py",
+    "tests/architecture/test_source_text.py",
+    "tests/architecture/test_tripwires.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/architecture/test_working_limits_writers.py",
+    "tests/unit/config/test_defaults.py",
+    "tests/unit/config/test_properties.py",
+    "tests/unit/service/test_app.py",
+    "tests/safebox/frozen/test_boundary.py",
+    "tests/safebox/test_charter.py",
+    "tests/safebox/attestd/test_helper_client.py::test_cancel_is_one_byte_and_waits_for_complete_cleanup",
+    "tests/safebox/attestd/test_helper_client.py::test_cancel_during_start_finishes_grant_then_waits_for_actual_cleanup",
+    "tests/safebox/attestd/test_execution.py::test_bound_signin_owns_pty_and_wait_requires_normal_raw_exit"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 1,
+  "seconds": 479.8302885000594,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-MAIN72-FIRST-IMPACT",
+    "head": "unknown",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-B failed with exit 1",
+      "failed: tests/safebox/attestd/test_helper_client.py::test_cancel_is_one_byte_and_waits_for_complete_cleanup",
+      "failed: tests/safebox/attestd/test_helper_client.py::test_cancel_during_start_finishes_grant_then_waits_for_actual_cleanup",
+      "failed: tests/safebox/attestd/test_execution.py::test_bound_signin_owns_pty_and_wait_requires_normal_raw_exit[False]",
+      "failed: tests/safebox/attestd/test_execution.py::test_bound_signin_owns_pty_and_wait_requires_normal_raw_exit[True]"
+    ],
+    "started_utc": "2026-10-31T12:10:01.440725+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 348528,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 22.4,
+        "tail": "{\"files\": 2124, \"directories\": 180, \"skipped\": 0}",
+        "files": 2124,
+        "directories": 180,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.1,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 451.9,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 4,
+            "passed": 2059
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/safebox/attestd/test_helper_client.py::test_cancel_is_one_byte_and_waits_for_complete_cleanup",
+              "kind": "failed",
+              "fingerprint": "38f997b9bbf11b98d9b18e12a0e506a9614205fd49824646ded2341ffd2b064e",
+              "lines": [
+                "E           trader_safebox.attestd.helper_client.HelperHeldError: IMAGE cleanup unconfirmed"
+              ]
+            },
+            {
+              "id": "tests/safebox/attestd/test_helper_client.py::test_cancel_during_start_finishes_grant_then_waits_for_actual_cleanup",
+              "kind": "failed",
+              "fingerprint": "d021fddfb69ef63dfb98a5829876c7c42d6ed264808989a0adde35fba35cef5f",
+              "lines": [
+                "E               trader_safebox.attestd.helper_client.HelperHeldError: IMAGE start cleanup unconfirmed"
+              ]
+            },
+            {
+              "id": "tests/safebox/attestd/test_execution.py::test_bound_signin_owns_pty_and_wait_requires_normal_raw_exit[False]",
+              "kind": "failed",
+              "fingerprint": "781b79108d8b92d261385c7dbcb5eaa80bf456c73a4476ccb5a9012ad2fc1753",
+              "lines": [
+                "E           trader_safebox.attestd.helper_client.HelperError: IMAGE transport deadline"
+              ]
+            },
+            {
+              "id": "tests/safebox/attestd/test_execution.py::test_bound_signin_owns_pty_and_wait_requires_normal_raw_exit[True]",
+              "kind": "failed",
+              "fingerprint": "781b79108d8b92d261385c7dbcb5eaa80bf456c73a4476ccb5a9012ad2fc1753",
+              "lines": [
+                "E           trader_safebox.attestd.helper_client.HelperError: IMAGE transport deadline"
+              ]
+            }
+          ],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": false,
+  "log_sha256": "3c3e9e3966965b3f642009222cfad76e9349d67cd283feb50b2b12592b8a7f55"
+}

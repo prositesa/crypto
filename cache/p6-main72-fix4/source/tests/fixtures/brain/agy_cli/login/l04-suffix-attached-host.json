@@ -1,0 +1,24 @@
+{
+ "scenario": "L04",
+ "provider": "agy_cli",
+ "title": "a host that ends with the allowed name without a dot",
+ "provenance": "SYNTHETIC",
+ "source": "brain plan B6 (sign-in refusals, M61, M68); P78-2 design note, task T2",
+ "derivation": "letters attached before the allowed name: only exact host equality refuses it",
+ "input": {
+  "pty_lines": [
+   "Authentication required. Please visit the URL to log in:",
+   "  https://notaccounts.google.com/o/oauth2/auth"
+  ],
+  "slots": []
+ },
+ "expect": {
+  "url_ok": false,
+  "refusal": "HOST",
+  "refused_host": "notaccounts.google.com",
+  "paste_prompt": false,
+  "password_prompt": false,
+  "token_shaped": false,
+  "success": false
+ }
+}

@@ -1,0 +1,124 @@
+{
+  "head": "1b1794089cd14812749cec0d1bfa60dc916dda90",
+  "archive_sha256": "d01dfd18568733f499e2cd3a02eeed1bc40e904100f296a56a4b46ade06e1465",
+  "file_count": 2124,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "RED_OR_UNQUALIFIED",
+  "label": "P6-MAIN72-PEER5-FIRST",
+  "leg": "B",
+  "selectors": [
+    "tests/safebox/attestd/test_execution.py::test_actual_render_stdin_owned_pipes_and_real_receipt_are_returned",
+    "tests/safebox/attestd/test_execution.py::test_live_prompt_cancels_before_eof_and_retains_actual_stop",
+    "tests/safebox/attestd/test_execution.py::test_cancellation_waits_for_helper_cleanup_before_propagating",
+    "tests/safebox/attestd/test_execution.py::test_pipe_eof_is_not_a_terminal_receipt",
+    "tests/safebox/attestd/test_execution.py::test_cleanup_failure_returns_no_output_and_holds_further_calls"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-main72-fix4\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-MAIN72-PEER5-FIRST",
+    "--",
+    "tests/safebox/attestd/test_execution.py::test_actual_render_stdin_owned_pipes_and_real_receipt_are_returned",
+    "tests/safebox/attestd/test_execution.py::test_live_prompt_cancels_before_eof_and_retains_actual_stop",
+    "tests/safebox/attestd/test_execution.py::test_cancellation_waits_for_helper_cleanup_before_propagating",
+    "tests/safebox/attestd/test_execution.py::test_pipe_eof_is_not_a_terminal_receipt",
+    "tests/safebox/attestd/test_execution.py::test_cleanup_failure_returns_no_output_and_holds_further_calls"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 1,
+  "seconds": 37.70425810001325,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-MAIN72-PEER5-FIRST",
+    "head": "unknown",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-B failed with exit 1",
+      "failed: attestd/test_execution.py::test_actual_render_stdin_owned_pipes_and_real_receipt_are_returned",
+      "failed: attestd/test_execution.py::test_live_prompt_cancels_before_eof_and_retains_actual_stop",
+      "failed: attestd/test_execution.py::test_cancellation_waits_for_helper_cleanup_before_propagating",
+      "failed: attestd/test_execution.py::test_pipe_eof_is_not_a_terminal_receipt"
+    ],
+    "started_utc": "2026-10-31T12:30:20.892924+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 63916,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 25.1,
+        "tail": "{\"files\": 2124, \"directories\": 180, \"skipped\": 0}",
+        "files": 2124,
+        "directories": 180,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.4,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 7.0,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 4,
+            "passed": 1
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "attestd/test_execution.py::test_actual_render_stdin_owned_pipes_and_real_receipt_are_returned",
+              "kind": "failed",
+              "fingerprint": "3c381dd57783bebdf7e58f024d3bd7b8d83929ae755f9651380df9d341f3fa13",
+              "lines": [
+                "E               trader_safebox.attestd.helper_client.HelperHeldError: CLI cleanup unconfirmed"
+              ]
+            },
+            {
+              "id": "attestd/test_execution.py::test_live_prompt_cancels_before_eof_and_retains_actual_stop",
+              "kind": "failed",
+              "fingerprint": "3c381dd57783bebdf7e58f024d3bd7b8d83929ae755f9651380df9d341f3fa13",
+              "lines": [
+                "E               trader_safebox.attestd.helper_client.HelperHeldError: CLI cleanup unconfirmed"
+              ]
+            },
+            {
+              "id": "attestd/test_execution.py::test_cancellation_waits_for_helper_cleanup_before_propagating",
+              "kind": "failed",
+              "fingerprint": "3c381dd57783bebdf7e58f024d3bd7b8d83929ae755f9651380df9d341f3fa13",
+              "lines": [
+                "E               trader_safebox.attestd.helper_client.HelperHeldError: CLI cleanup unconfirmed"
+              ]
+            },
+            {
+              "id": "attestd/test_execution.py::test_pipe_eof_is_not_a_terminal_receipt",
+              "kind": "failed",
+              "fingerprint": "3c381dd57783bebdf7e58f024d3bd7b8d83929ae755f9651380df9d341f3fa13",
+              "lines": [
+                "E               trader_safebox.attestd.helper_client.HelperHeldError: CLI cleanup unconfirmed"
+              ]
+            }
+          ],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": false,
+  "log_sha256": "e9bfbcd9aabd22cd44342e0d582a695bc1f7c644f948b0af681387ed81606275"
+}

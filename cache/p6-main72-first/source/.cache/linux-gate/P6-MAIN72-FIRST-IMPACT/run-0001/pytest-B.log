@@ -1,0 +1,417 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture/test_ctl_risk_scope.py tests/architecture/test_exec_static.py tests/architecture/test_import_contracts.py tests/architecture/test_import_contracts_mv.py tests/architecture/test_import_contracts_sb.py tests/architecture/test_plans_static.py tests/architecture/test_process_boundaries.py tests/architecture/test_risk_static.py tests/architecture/test_source_text.py tests/architecture/test_tripwires.py tests/architecture/test_venue_static.py tests/architecture/test_working_limits_writers.py tests/unit/config/test_defaults.py tests/unit/config/test_properties.py tests/unit/service/test_app.py tests/safebox/frozen/test_boundary.py tests/safebox/test_charter.py tests/safebox/attestd/test_helper_client.py::test_cancel_is_one_byte_and_waits_for_complete_cleanup tests/safebox/attestd/test_helper_client.py::test_cancel_during_start_finishes_grant_then_waits_for_actual_cleanup tests/safebox/attestd/test_execution.py::test_bound_signin_owns_pty_and_wait_requires_normal_raw_exit
+........................................................................ [  3%]
+........................................................................ [  6%]
+........................................................................ [ 10%]
+........................................................................ [ 13%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 24%]
+........................................................................ [ 27%]
+........................................................................ [ 31%]
+........................................................................ [ 34%]
+........................................................................ [ 38%]
+........................................................................ [ 41%]
+........................................................................ [ 45%]
+........................................................................ [ 48%]
+........................................................................ [ 52%]
+........................................................................ [ 55%]
+........................................................................ [ 59%]
+........................................................................ [ 62%]
+........................................................................ [ 66%]
+........................................................................ [ 69%]
+........................................................................ [ 73%]
+........................................................................ [ 76%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 87%]
+........................................................................ [ 90%]
+........................................................................ [ 94%]
+........................................................................ [ 97%]
+...........................................FFFF                          [100%]
+=================================== FAILURES ===================================
+____________ test_cancel_is_one_byte_and_waits_for_complete_cleanup ____________
+
+pair = (<socket.socket fd=11, family=1, type=1, proto=0>, <socket.socket fd=12, family=1, type=1, proto=0>)
+
+    def test_cancel_is_one_byte_and_waits_for_complete_cleanup(
+        pair: tuple[socket.socket, socket.socket],
+    ) -> None:
+        session = owner.HelperSession(client(), pair[0], (), 1000)
+    
+        async def root_fixture() -> None:
+            assert await asyncio.get_running_loop().sock_recv(pair[1], 1) == b"C"
+            await asyncio.get_running_loop().sock_sendall(
+                pair[1], frame(terminal(status=signal.SIGTERM, reason="CANCELLED"))
+            )
+    
+        async def run() -> None:
+            peer = asyncio.create_task(root_fixture())
+            receipt = await session.cancel_and_wait()
+            assert receipt.signal == signal.SIGTERM
+            await session.close()
+            await peer
+    
+>       asyncio.run(run())
+
+tests/safebox/attestd/test_helper_client.py:295: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/safebox/attestd/test_helper_client.py:290: in run
+    receipt = await session.cancel_and_wait()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader_safebox.attestd.helper_client.HelperSession object at 0x7ae138643770>
+
+    async def cancel_and_wait(self) -> TerminalReceipt:
+        try:
+            remaining = min(
+                self._deadline - now(self.client.clock),
+                self.client.cleanup_timeout_ms * _MILLISECONDS,
+            )
+            async with asyncio.timeout(max(0, remaining) / _NANOSECONDS):
+                if not self._complete and not self._cancel_sent:
+                    self._cancel_sent = True
+                    await asyncio.get_running_loop().sock_sendall(self.connection, b"C")
+                return await self.wait()
+        except HelperFailureError:
+            raise
+        except BaseException:  # noqa: BLE001 - cancellation cannot imply completed cleanup.
+            self.client.hold()
+>           raise HelperHeldError("IMAGE cleanup unconfirmed") from None
+E           trader_safebox.attestd.helper_client.HelperHeldError: IMAGE cleanup unconfirmed
+
+src/trader_safebox/attestd/helper_client.py:874: HelperHeldError
+------------------------------ Captured log call -------------------------------
+ERROR    asyncio:base_events.py:1891 HelperError exception in shielded future
+future: <Task finished name='Task-30' coro=<HelperSession._terminal() done, defined at /work/src/trader_safebox/attestd/helper_client.py:828> exception=HelperError('IMAGE transport deadline')>
+Traceback (most recent call last):
+  File "/work/src/trader_safebox/attestd/helper_client.py", line 844, in _terminal
+    await _closed(self.connection, self._peer, deadline, self.client.clock)
+  File "/work/src/trader_safebox/attestd/helper_client.py", line 794, in _closed
+    payload, ancillary, flags = await _message(connection, 1, deadline, clock)
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader_safebox/attestd/helper_client.py", line 200, in _message
+    await _ready(connection, deadline, clock)
+  File "/work/src/trader_safebox/attestd/helper_client.py", line 167, in _ready
+    raise HelperError("IMAGE transport deadline") from None
+trader_safebox.attestd.helper_client.HelperError: IMAGE transport deadline
+____ test_cancel_during_start_finishes_grant_then_waits_for_actual_cleanup _____
+
+pair = (<socket.socket [closed] fd=-1, family=1, type=1, proto=0>, <socket.socket fd=12, family=1, type=1, proto=0>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ae1381527d0>
+
+    def test_cancel_during_start_finishes_grant_then_waits_for_actual_cleanup(
+        pair: tuple[socket.socket, socket.socket], monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        native = client()
+        session = owner.HelperSession(native, pair[0], (), 1000)
+    
+        async def run() -> None:
+            started, release = asyncio.Event(), asyncio.Event()
+    
+            async def grant(
+                data: bytes, kind: owner.HandoffKind, duration_ms: int
+            ) -> owner.HelperSession:
+                del data, kind, duration_ms
+                started.set()
+                await release.wait()
+                return session
+    
+            async def root_fixture() -> None:
+                assert await asyncio.get_running_loop().sock_recv(pair[1], 1) == b"C"
+                await asyncio.get_running_loop().sock_sendall(
+                    pair[1], frame(terminal(reason="CANCELLED"))
+                )
+    
+            monkeypatch.setattr(native, "_grant", grant)
+            peer = asyncio.create_task(root_fixture())
+            task = asyncio.create_task(native._start(b"{}", owner.HandoffKind.CALL, 1000))
+            await started.wait()
+            task.cancel()
+            release.set()
+            with pytest.raises(asyncio.CancelledError):
+                await task
+            await peer
+            assert session._complete
+            assert not native._held
+            assert pair[0].fileno() == -1
+    
+>       asyncio.run(run())
+
+tests/safebox/attestd/test_helper_client.py:334: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/safebox/attestd/test_helper_client.py:328: in run
+    await task
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader_safebox.attestd.helper_client.HelperClient object at 0x7ae138ac0e10>
+data = b'{}', kind = <HandoffKind.CALL: 'CALL'>, duration_ms = 1000
+revalidate = None
+
+    async def _start(
+        self,
+        data: bytes,
+        kind: HandoffKind,
+        duration_ms: int,
+        revalidate: Callable[[], Awaitable[None]] | None = None,
+    ) -> HelperSession:
+        if self._held:
+            raise HelperHeldError("IMAGE transport held")
+        pending = asyncio.create_task(
+            self._grant(data, kind, duration_ms)
+            if revalidate is None
+            else self._grant(data, kind, duration_ms, revalidate)
+        )
+        try:
+            return await asyncio.shield(pending)
+        except asyncio.CancelledError:
+            cleanup = asyncio.create_task(self._abandon_start(pending))
+            try:
+                await asyncio.shield(cleanup)
+            except BaseException:  # noqa: BLE001 - repeated cancellation leaves authority held.
+                self.hold()
+>               raise HelperHeldError("IMAGE start cleanup unconfirmed") from None
+E               trader_safebox.attestd.helper_client.HelperHeldError: IMAGE start cleanup unconfirmed
+
+src/trader_safebox/attestd/helper_client.py:1111: HelperHeldError
+_____ test_bound_signin_owns_pty_and_wait_requires_normal_raw_exit[False] ______
+
+pipes = <tests.safebox.attestd.test_execution.Pipes object at 0x7ae138641be0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ae138086bd0>
+signalled = False
+
+    @pytest.mark.parametrize("signalled", [False, True])
+    def test_bound_signin_owns_pty_and_wait_requires_normal_raw_exit(
+        pipes: Pipes, monkeypatch: pytest.MonkeyPatch, signalled: bool
+    ) -> None:
+        master, slave = os.openpty()
+        session = transport.HelperSession(pipes.helper, pipes.left, (master,), 1000)
+    
+        async def login(
+            profile: LaunchProfile,
+            binding: owner.AccountBinding | None = None,
+            *,
+            accounts: owner.AccountBindingPort | None = None,
+        ) -> transport.HelperSession:
+            assert profile.provider == "claude_cli"
+            assert isinstance(accounts, Accounts)
+            assert binding == synthetic_binding(profile)
+            return session
+    
+        monkeypatch.setattr(pipes.helper, "start_login", login)
+        accounts = Accounts(synthetic_binding(profiles().for_peer(1131)))
+        port = owner.HelperSignInPort(pipes.helper, accounts=accounts)
+    
+        async def run() -> None:
+            process = await port.start(profiles().for_peer(1131), ACCOUNT)
+            os.write(slave, b"challenge")
+            assert await process.read(64) == b"challenge"
+            await process.write(b"CODE\n")
+            assert os.read(slave, 64) == b"CODE\n"
+            pipes.right.sendall(frame(terminal(status=signal.SIGTERM if signalled else 0)))
+            if signalled:
+                with pytest.raises(SignInError, match="did not exit normally"):
+                    await process.wait()
+            else:
+                assert await process.wait() == 0
+            await process.close()
+    
+        try:
+>           asyncio.run(run())
+
+tests/safebox/attestd/test_execution.py:452: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/safebox/attestd/test_execution.py:448: in run
+    assert await process.wait() == 0
+           ^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/attestd/signin.py:441: in wait
+    result = await self._wait()
+             ^^^^^^^^^^^^^^^^^^
+src/trader_safebox/attestd/execution.py:321: in wait
+    receipt = await session.wait()
+              ^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/attestd/helper_client.py:857: in wait
+    return await asyncio.shield(self._waiter)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/attestd/helper_client.py:844: in _terminal
+    await _closed(self.connection, self._peer, deadline, self.client.clock)
+src/trader_safebox/attestd/helper_client.py:794: in _closed
+    payload, ancillary, flags = await _message(connection, 1, deadline, clock)
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/attestd/helper_client.py:200: in _message
+    await _ready(connection, deadline, clock)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+connection = <socket.socket fd=17, family=1, type=1, proto=0>
+deadline = 2456139158629
+clock = <trader_safebox.vault.clock.SystemClock object at 0x7ae138ac3610>
+writing = False
+
+    async def _ready(
+        connection: socket.socket, deadline: int, clock: Clock, *, writing: bool = False
+    ) -> None:
+        remaining = deadline - now(clock)
+        if remaining <= 0:
+            raise HelperError("IMAGE transport deadline")
+        loop = asyncio.get_running_loop()
+        future: asyncio.Future[None] = loop.create_future()
+    
+        def available() -> None:
+            if not future.done():
+                future.set_result(None)
+    
+        descriptor = connection.fileno()
+        add = loop.add_writer if writing else loop.add_reader
+        remove = loop.remove_writer if writing else loop.remove_reader
+        add(descriptor, available)
+        try:
+            async with asyncio.timeout(remaining / _NANOSECONDS):
+                await future
+        except TimeoutError:
+>           raise HelperError("IMAGE transport deadline") from None
+E           trader_safebox.attestd.helper_client.HelperError: IMAGE transport deadline
+
+src/trader_safebox/attestd/helper_client.py:167: HelperError
+______ test_bound_signin_owns_pty_and_wait_requires_normal_raw_exit[True] ______
+
+pipes = <tests.safebox.attestd.test_execution.Pipes object at 0x7ae138425310>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ae138535080>
+signalled = True
+
+    @pytest.mark.parametrize("signalled", [False, True])
+    def test_bound_signin_owns_pty_and_wait_requires_normal_raw_exit(
+        pipes: Pipes, monkeypatch: pytest.MonkeyPatch, signalled: bool
+    ) -> None:
+        master, slave = os.openpty()
+        session = transport.HelperSession(pipes.helper, pipes.left, (master,), 1000)
+    
+        async def login(
+            profile: LaunchProfile,
+            binding: owner.AccountBinding | None = None,
+            *,
+            accounts: owner.AccountBindingPort | None = None,
+        ) -> transport.HelperSession:
+            assert profile.provider == "claude_cli"
+            assert isinstance(accounts, Accounts)
+            assert binding == synthetic_binding(profile)
+            return session
+    
+        monkeypatch.setattr(pipes.helper, "start_login", login)
+        accounts = Accounts(synthetic_binding(profiles().for_peer(1131)))
+        port = owner.HelperSignInPort(pipes.helper, accounts=accounts)
+    
+        async def run() -> None:
+            process = await port.start(profiles().for_peer(1131), ACCOUNT)
+            os.write(slave, b"challenge")
+            assert await process.read(64) == b"challenge"
+            await process.write(b"CODE\n")
+            assert os.read(slave, 64) == b"CODE\n"
+            pipes.right.sendall(frame(terminal(status=signal.SIGTERM if signalled else 0)))
+            if signalled:
+                with pytest.raises(SignInError, match="did not exit normally"):
+                    await process.wait()
+            else:
+                assert await process.wait() == 0
+            await process.close()
+    
+        try:
+>           asyncio.run(run())
+
+tests/safebox/attestd/test_execution.py:452: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/safebox/attestd/test_execution.py:446: in run
+    await process.wait()
+src/trader_safebox/attestd/signin.py:441: in wait
+    result = await self._wait()
+             ^^^^^^^^^^^^^^^^^^
+src/trader_safebox/attestd/execution.py:321: in wait
+    receipt = await session.wait()
+              ^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/attestd/helper_client.py:857: in wait
+    return await asyncio.shield(self._waiter)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/attestd/helper_client.py:844: in _terminal
+    await _closed(self.connection, self._peer, deadline, self.client.clock)
+src/trader_safebox/attestd/helper_client.py:794: in _closed
+    payload, ancillary, flags = await _message(connection, 1, deadline, clock)
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/attestd/helper_client.py:200: in _message
+    await _ready(connection, deadline, clock)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+connection = <socket.socket fd=17, family=1, type=1, proto=0>
+deadline = 2457299014038
+clock = <trader_safebox.vault.clock.SystemClock object at 0x7ae1387b83e0>
+writing = False
+
+    async def _ready(
+        connection: socket.socket, deadline: int, clock: Clock, *, writing: bool = False
+    ) -> None:
+        remaining = deadline - now(clock)
+        if remaining <= 0:
+            raise HelperError("IMAGE transport deadline")
+        loop = asyncio.get_running_loop()
+        future: asyncio.Future[None] = loop.create_future()
+    
+        def available() -> None:
+            if not future.done():
+                future.set_result(None)
+    
+        descriptor = connection.fileno()
+        add = loop.add_writer if writing else loop.add_reader
+        remove = loop.remove_writer if writing else loop.remove_reader
+        add(descriptor, available)
+        try:
+            async with asyncio.timeout(remaining / _NANOSECONDS):
+                await future
+        except TimeoutError:
+>           raise HelperError("IMAGE transport deadline") from None
+E           trader_safebox.attestd.helper_client.HelperError: IMAGE transport deadline
+
+src/trader_safebox/attestd/helper_client.py:167: HelperError
+=========================== short test summary info ============================
+FAILED tests/safebox/attestd/test_helper_client.py::test_cancel_is_one_byte_and_waits_for_complete_cleanup
+FAILED tests/safebox/attestd/test_helper_client.py::test_cancel_during_start_finishes_grant_then_waits_for_actual_cleanup
+FAILED tests/safebox/attestd/test_execution.py::test_bound_signin_owns_pty_and_wait_requires_normal_raw_exit[False]
+FAILED tests/safebox/attestd/test_execution.py::test_bound_signin_owns_pty_and_wait_requires_normal_raw_exit[True]
+4 failed, 2059 passed in 449.43s (0:07:29)
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-31T12:10:01.440725+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 348528, "steps": {"snapshot": {"exit": 0, "seconds": 22.4, "tail": "{\"files\": 2124, \"directories\": 180, \"skipped\": 0}", "files": 2124, "directories": 180, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 451.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 4, "passed": 2059}, "deselected": 0, "failures": [{"id": "tests/safebox/attestd/test_helper_client.py::test_cancel_is_one_byte_and_waits_for_complete_cleanup", "kind": "failed", "fingerprint": "38f997b9bbf11b98d9b18e12a0e506a9614205fd49824646ded2341ffd2b064e", "lines": ["E           trader_safebox.attestd.helper_client.HelperHeldError: IMAGE cleanup unconfirmed"]}, {"id": "tests/safebox/attestd/test_helper_client.py::test_cancel_during_start_finishes_grant_then_waits_for_actual_cleanup", "kind": "failed", "fingerprint": "d021fddfb69ef63dfb98a5829876c7c42d6ed264808989a0adde35fba35cef5f", "lines": ["E               trader_safebox.attestd.helper_client.HelperHeldError: IMAGE start cleanup unconfirmed"]}, {"id": "tests/safebox/attestd/test_execution.py::test_bound_signin_owns_pty_and_wait_requires_normal_raw_exit[False]", "kind": "failed", "fingerprint": "781b79108d8b92d261385c7dbcb5eaa80bf456c73a4476ccb5a9012ad2fc1753", "lines": ["E           trader_safebox.attestd.helper_client.HelperError: IMAGE transport deadline"]}, {"id": "tests/safebox/attestd/test_execution.py::test_bound_signin_owns_pty_and_wait_requires_normal_raw_exit[True]", "kind": "failed", "fingerprint": "781b79108d8b92d261385c7dbcb5eaa80bf456c73a4476ccb5a9012ad2fc1753", "lines": ["E           trader_safebox.attestd.helper_client.HelperError: IMAGE transport deadline"]}], "skips": {}, "skip_ids": {}}}}}

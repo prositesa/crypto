@@ -1,0 +1,40 @@
+{
+ "label": "P6-MAIN72-EOF-OLD4-AFFECTED7",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-31T12:27:41.589296+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 230364,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 23.1,
+   "tail": "{\"files\": 2124, \"directories\": 180, \"skipped\": 0}",
+   "files": 2124,
+   "directories": 180,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 36.6,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 11
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,28 @@
+{
+  "format": "p6.actual-old4-fixture-eof-claim.v1",
+  "owner": "ROOT Codex01a187fc / win-naji",
+  "source_before_docs": "0acb5439281f2004a34925ef852b1a7ad8f1d5a5",
+  "dependency_source": "fb57b25cf65fe44629947abb296599dc25a03ed2",
+  "result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-main72-first\\P6-MAIN72-FIRST-IMPACT-result.json",
+  "result_sha256": "eaeb73d41567406f480d7ba3d3b71c698e651ab264b567c4dcd77bb8be570ab3",
+  "raw_sha256": "3c3e9e3966965b3f642009222cfad76e9349d67cd283feb50b2b12592b8a7f55",
+  "actual_outcomes": {
+    "passed": 2059,
+    "failed": 4
+  },
+  "identity_brackets_held": true,
+  "phase_or_PR_ready": false,
+  "scope": {
+    "tests/safebox/attestd/test_helper_client.py": [
+      "test_cancel_is_one_byte_and_waits_for_complete_cleanup",
+      "test_cancel_during_start_finishes_grant_then_waits_for_actual_cleanup"
+    ],
+    "tests/safebox/attestd/test_execution.py": [
+      "test_bound_signin_owns_pty_and_wait_requires_normal_raw_exit"
+    ]
+  },
+  "allowed_edit": "One real socket.shutdown(socket.SHUT_WR) immediately after terminal send in each of these three bodies; peer EOF without closing read/cancel path. Update exactly their two FILE manifest hashes. No other test function/helper/production edit.",
+  "frozen": "All assertions, payloads, raw statuses, parameters, budgets, deadlines and new16 EOF controls unchanged; HelperClient86ad and newtest67145 unchanged. No Pipes.peer changes before actual affected failure.",
+  "checks": "Static AST-insert-only proof + literal-selector/reserved-name preflight, then native x86 B only these 3 functions/4 cases. Keep 2059 original actual passes on exact source; separately qualify affected content/manifest input, no fresh2063 claim.",
+  "remaining": "Root CALL/LOGIN/CLOCK86ad/factory/target/P0/status producer/fence, whole-phase gates/review/release/deploy; SI7/SI9 final dependencies. No7/8 expansion."
+}

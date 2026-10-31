@@ -1,0 +1,409 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/safebox/attestd/test_execution.py::test_actual_render_stdin_owned_pipes_and_real_receipt_are_returned tests/safebox/attestd/test_execution.py::test_live_prompt_cancels_before_eof_and_retains_actual_stop tests/safebox/attestd/test_execution.py::test_cancellation_waits_for_helper_cleanup_before_propagating tests/safebox/attestd/test_execution.py::test_pipe_eof_is_not_a_terminal_receipt tests/safebox/attestd/test_execution.py::test_cleanup_failure_returns_no_output_and_holds_further_calls
+FFFF.                                                                    [100%]
+=================================== FAILURES ===================================
+______ test_actual_render_stdin_owned_pipes_and_real_receipt_are_returned ______
+
+pipes = <tests.safebox.attestd.test_execution.Pipes object at 0x708f3b663e00>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x708f3a6e9e00>
+
+    def test_actual_render_stdin_owned_pipes_and_real_receipt_are_returned(
+        pipes: Pipes, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr(pipes.helper, "start_call", pipes.grant)
+        execution = owner.HelperExecution(
+            profiles(), pipes.helper, pipes.clock, charter=Charter(), accounts=Accounts()
+        )
+    
+        async def run() -> ExecutedCall | PreSpawnRefusal:
+            peer = asyncio.create_task(pipes.peer("normal"))
+            result = await execution.execute(bound())
+            await peer
+            return result
+    
+>       result = asyncio.run(run())
+                 ^^^^^^^^^^^^^^^^^^
+
+tests/safebox/attestd/test_execution.py:244: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/safebox/attestd/test_execution.py:240: in run
+    result = await execution.execute(bound())
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader_safebox.attestd.execution.HelperExecution object at 0x708f3a728980>
+call = BoundCall(profile=LaunchProfile(provider='codex_cli', runner_uid=1133, cli_uid=1103, binary='/data/bin/codex_cli/0.162...CallBody(system_text='ROLE', user_text='user prompt', schema_id='brain.decision.v1', schema_json='{"type":"object"}')))
+
+    async def execute(self, call: BoundCall) -> ExecutedCall | PreSpawnRefusal:
+        if type(call) is not BoundCall or type(call.profile) is not LaunchProfile:
+            raise HelperError("invalid bound execution call")
+        rebound = bind_call(call.request, peer_uid=call.profile.runner_uid, profiles=self.profiles)
+        if rebound != call:
+            raise HelperError("execution profile differs from trusted source")
+        binding = None
+        if call.request.kind.value != "VERSION":
+            if self.accounts is None:
+                raise HelperHeldError("authenticated account context unavailable")
+            async with asyncio.timeout(self.helper.frame_timeout_ms / 1000):
+                binding = await self.accounts.for_call(call)
+            validate_account_binding(binding, call.profile, call=call)
+        try:
+            rendered = await self._render(call)
+        except PromptTooLargeError:
+            return PreSpawnRefusal(PreSpawnCode.PROMPT_TOO_LARGE)
+        start = now(self.clock)
+        try:
+            session = await self.helper.start_call(call, rendered, binding, accounts=self.accounts)
+        except HelperRefusalError as error:
+            if error.cleanup != "COMPLETE" or error.code not in {
+                "NOT_SIGNED_IN",
+                "ACCOUNT_METADATA_REFUSED",
+                "PROFILE_HELD",
+            }:
+                raise
+            return PreSpawnRefusal(PreSpawnCode(error.code))
+        try:
+            drained, receipt, delivered = await self._collect(session, call, rendered)
+            stop = _stop(receipt, drained)
+            if (
+                not delivered
+                and receipt.exit_code == 0
+                and stop is None
+                and drained.stop is None
+                and not drained.lockdown
+            ):
+                raise HelperHeldError("successful CLI did not receive its complete input")  # noqa: TRY301 - close the owned confirmed session on refusal.
+            return ExecutedCall(
+                rendered, drained, receipt.exit_code, receipt.signal, stop, start, now(self.clock)
+            )
+        except BaseException:
+            cleanup = asyncio.create_task(session.close())
+            try:
+                await asyncio.shield(cleanup)
+            except BaseException:  # noqa: BLE001 - no cancellation path may imply cleanup success.
+                self.helper.hold()
+>               raise HelperHeldError("CLI cleanup unconfirmed") from None
+E               trader_safebox.attestd.helper_client.HelperHeldError: CLI cleanup unconfirmed
+
+src/trader_safebox/attestd/execution.py:285: HelperHeldError
+_________ test_live_prompt_cancels_before_eof_and_retains_actual_stop __________
+
+pipes = <tests.safebox.attestd.test_execution.Pipes object at 0x708f3a704690>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x708f3a6e9a70>
+
+    def test_live_prompt_cancels_before_eof_and_retains_actual_stop(
+        pipes: Pipes, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr(pipes.helper, "start_call", pipes.grant)
+        execution = owner.HelperExecution(
+            profiles(), pipes.helper, pipes.clock, charter=Charter(), accounts=Accounts()
+        )
+    
+        async def run() -> ExecutedCall | PreSpawnRefusal:
+            peer = asyncio.create_task(pipes.peer("prompt"))
+            result = await execution.execute(bound("agy_cli"))
+            await peer
+            return result
+    
+>       result = asyncio.run(run())
+                 ^^^^^^^^^^^^^^^^^^
+
+tests/safebox/attestd/test_execution.py:269: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/safebox/attestd/test_execution.py:265: in run
+    result = await execution.execute(bound("agy_cli"))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader_safebox.attestd.execution.HelperExecution object at 0x708f3a705450>
+call = BoundCall(profile=LaunchProfile(provider='agy_cli', runner_uid=1132, cli_uid=1102, binary='/data/bin/agy_cli/1.3.5/bin...CallBody(system_text='ROLE', user_text='user prompt', schema_id='brain.decision.v1', schema_json='{"type":"object"}')))
+
+    async def execute(self, call: BoundCall) -> ExecutedCall | PreSpawnRefusal:
+        if type(call) is not BoundCall or type(call.profile) is not LaunchProfile:
+            raise HelperError("invalid bound execution call")
+        rebound = bind_call(call.request, peer_uid=call.profile.runner_uid, profiles=self.profiles)
+        if rebound != call:
+            raise HelperError("execution profile differs from trusted source")
+        binding = None
+        if call.request.kind.value != "VERSION":
+            if self.accounts is None:
+                raise HelperHeldError("authenticated account context unavailable")
+            async with asyncio.timeout(self.helper.frame_timeout_ms / 1000):
+                binding = await self.accounts.for_call(call)
+            validate_account_binding(binding, call.profile, call=call)
+        try:
+            rendered = await self._render(call)
+        except PromptTooLargeError:
+            return PreSpawnRefusal(PreSpawnCode.PROMPT_TOO_LARGE)
+        start = now(self.clock)
+        try:
+            session = await self.helper.start_call(call, rendered, binding, accounts=self.accounts)
+        except HelperRefusalError as error:
+            if error.cleanup != "COMPLETE" or error.code not in {
+                "NOT_SIGNED_IN",
+                "ACCOUNT_METADATA_REFUSED",
+                "PROFILE_HELD",
+            }:
+                raise
+            return PreSpawnRefusal(PreSpawnCode(error.code))
+        try:
+            drained, receipt, delivered = await self._collect(session, call, rendered)
+            stop = _stop(receipt, drained)
+            if (
+                not delivered
+                and receipt.exit_code == 0
+                and stop is None
+                and drained.stop is None
+                and not drained.lockdown
+            ):
+                raise HelperHeldError("successful CLI did not receive its complete input")  # noqa: TRY301 - close the owned confirmed session on refusal.
+            return ExecutedCall(
+                rendered, drained, receipt.exit_code, receipt.signal, stop, start, now(self.clock)
+            )
+        except BaseException:
+            cleanup = asyncio.create_task(session.close())
+            try:
+                await asyncio.shield(cleanup)
+            except BaseException:  # noqa: BLE001 - no cancellation path may imply cleanup success.
+                self.helper.hold()
+>               raise HelperHeldError("CLI cleanup unconfirmed") from None
+E               trader_safebox.attestd.helper_client.HelperHeldError: CLI cleanup unconfirmed
+
+src/trader_safebox/attestd/execution.py:285: HelperHeldError
+------------------------------ Captured log call -------------------------------
+ERROR    asyncio:base_events.py:1891 HelperError exception in shielded future
+future: <Task finished name='Task-15' coro=<HelperSession._terminal() done, defined at /work/src/trader_safebox/attestd/helper_client.py:828> exception=HelperError('IMAGE transport deadline')>
+Traceback (most recent call last):
+  File "/work/src/trader_safebox/attestd/helper_client.py", line 844, in _terminal
+    await _closed(self.connection, self._peer, deadline, self.client.clock)
+  File "/work/src/trader_safebox/attestd/helper_client.py", line 794, in _closed
+    payload, ancillary, flags = await _message(connection, 1, deadline, clock)
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader_safebox/attestd/helper_client.py", line 200, in _message
+    await _ready(connection, deadline, clock)
+  File "/work/src/trader_safebox/attestd/helper_client.py", line 167, in _ready
+    raise HelperError("IMAGE transport deadline") from None
+trader_safebox.attestd.helper_client.HelperError: IMAGE transport deadline
+________ test_cancellation_waits_for_helper_cleanup_before_propagating _________
+
+pipes = <tests.safebox.attestd.test_execution.Pipes object at 0x708f3a705090>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x708f3a7b0950>
+
+    def test_cancellation_waits_for_helper_cleanup_before_propagating(
+        pipes: Pipes, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr(pipes.helper, "start_call", pipes.grant)
+        execution = owner.HelperExecution(
+            profiles(), pipes.helper, pipes.clock, charter=Charter(), accounts=Accounts()
+        )
+    
+        async def run() -> None:
+            peer = asyncio.create_task(pipes.peer("cancel"))
+            task = asyncio.create_task(execution.execute(bound()))
+            await pipes.ready.wait()
+            task.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await task
+            await peer
+            assert pipes.session._complete
+            assert pipes.left.fileno() == -1
+    
+>       asyncio.run(run())
+
+tests/safebox/attestd/test_execution.py:295: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/safebox/attestd/test_execution.py:290: in run
+    await task
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader_safebox.attestd.execution.HelperExecution object at 0x708f3a706210>
+call = BoundCall(profile=LaunchProfile(provider='codex_cli', runner_uid=1133, cli_uid=1103, binary='/data/bin/codex_cli/0.162...CallBody(system_text='ROLE', user_text='user prompt', schema_id='brain.decision.v1', schema_json='{"type":"object"}')))
+
+    async def execute(self, call: BoundCall) -> ExecutedCall | PreSpawnRefusal:
+        if type(call) is not BoundCall or type(call.profile) is not LaunchProfile:
+            raise HelperError("invalid bound execution call")
+        rebound = bind_call(call.request, peer_uid=call.profile.runner_uid, profiles=self.profiles)
+        if rebound != call:
+            raise HelperError("execution profile differs from trusted source")
+        binding = None
+        if call.request.kind.value != "VERSION":
+            if self.accounts is None:
+                raise HelperHeldError("authenticated account context unavailable")
+            async with asyncio.timeout(self.helper.frame_timeout_ms / 1000):
+                binding = await self.accounts.for_call(call)
+            validate_account_binding(binding, call.profile, call=call)
+        try:
+            rendered = await self._render(call)
+        except PromptTooLargeError:
+            return PreSpawnRefusal(PreSpawnCode.PROMPT_TOO_LARGE)
+        start = now(self.clock)
+        try:
+            session = await self.helper.start_call(call, rendered, binding, accounts=self.accounts)
+        except HelperRefusalError as error:
+            if error.cleanup != "COMPLETE" or error.code not in {
+                "NOT_SIGNED_IN",
+                "ACCOUNT_METADATA_REFUSED",
+                "PROFILE_HELD",
+            }:
+                raise
+            return PreSpawnRefusal(PreSpawnCode(error.code))
+        try:
+            drained, receipt, delivered = await self._collect(session, call, rendered)
+            stop = _stop(receipt, drained)
+            if (
+                not delivered
+                and receipt.exit_code == 0
+                and stop is None
+                and drained.stop is None
+                and not drained.lockdown
+            ):
+                raise HelperHeldError("successful CLI did not receive its complete input")  # noqa: TRY301 - close the owned confirmed session on refusal.
+            return ExecutedCall(
+                rendered, drained, receipt.exit_code, receipt.signal, stop, start, now(self.clock)
+            )
+        except BaseException:
+            cleanup = asyncio.create_task(session.close())
+            try:
+                await asyncio.shield(cleanup)
+            except BaseException:  # noqa: BLE001 - no cancellation path may imply cleanup success.
+                self.helper.hold()
+>               raise HelperHeldError("CLI cleanup unconfirmed") from None
+E               trader_safebox.attestd.helper_client.HelperHeldError: CLI cleanup unconfirmed
+
+src/trader_safebox/attestd/execution.py:285: HelperHeldError
+___________________ test_pipe_eof_is_not_a_terminal_receipt ____________________
+
+pipes = <tests.safebox.attestd.test_execution.Pipes object at 0x708f3a6ea190>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x708f3a6f6360>
+
+    def test_pipe_eof_is_not_a_terminal_receipt(pipes: Pipes, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.setattr(pipes.helper, "start_call", pipes.grant)
+        execution = owner.HelperExecution(
+            profiles(), pipes.helper, pipes.clock, charter=Charter(), accounts=Accounts()
+        )
+    
+        async def run() -> None:
+            peer = asyncio.create_task(pipes.peer("eof"))
+            task = asyncio.create_task(execution.execute(bound()))
+            await pipes.ready.wait()
+            assert not task.done()
+            assert not pipes.session._complete
+            pipes.release.set()
+            assert isinstance(await task, ExecutedCall)
+            await peer
+    
+>       asyncio.run(run())
+
+tests/safebox/attestd/test_execution.py:314: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/safebox/attestd/test_execution.py:311: in run
+    assert isinstance(await task, ExecutedCall)
+                      ^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader_safebox.attestd.execution.HelperExecution object at 0x708f3a6e9e00>
+call = BoundCall(profile=LaunchProfile(provider='codex_cli', runner_uid=1133, cli_uid=1103, binary='/data/bin/codex_cli/0.162...CallBody(system_text='ROLE', user_text='user prompt', schema_id='brain.decision.v1', schema_json='{"type":"object"}')))
+
+    async def execute(self, call: BoundCall) -> ExecutedCall | PreSpawnRefusal:
+        if type(call) is not BoundCall or type(call.profile) is not LaunchProfile:
+            raise HelperError("invalid bound execution call")
+        rebound = bind_call(call.request, peer_uid=call.profile.runner_uid, profiles=self.profiles)
+        if rebound != call:
+            raise HelperError("execution profile differs from trusted source")
+        binding = None
+        if call.request.kind.value != "VERSION":
+            if self.accounts is None:
+                raise HelperHeldError("authenticated account context unavailable")
+            async with asyncio.timeout(self.helper.frame_timeout_ms / 1000):
+                binding = await self.accounts.for_call(call)
+            validate_account_binding(binding, call.profile, call=call)
+        try:
+            rendered = await self._render(call)
+        except PromptTooLargeError:
+            return PreSpawnRefusal(PreSpawnCode.PROMPT_TOO_LARGE)
+        start = now(self.clock)
+        try:
+            session = await self.helper.start_call(call, rendered, binding, accounts=self.accounts)
+        except HelperRefusalError as error:
+            if error.cleanup != "COMPLETE" or error.code not in {
+                "NOT_SIGNED_IN",
+                "ACCOUNT_METADATA_REFUSED",
+                "PROFILE_HELD",
+            }:
+                raise
+            return PreSpawnRefusal(PreSpawnCode(error.code))
+        try:
+            drained, receipt, delivered = await self._collect(session, call, rendered)
+            stop = _stop(receipt, drained)
+            if (
+                not delivered
+                and receipt.exit_code == 0
+                and stop is None
+                and drained.stop is None
+                and not drained.lockdown
+            ):
+                raise HelperHeldError("successful CLI did not receive its complete input")  # noqa: TRY301 - close the owned confirmed session on refusal.
+            return ExecutedCall(
+                rendered, drained, receipt.exit_code, receipt.signal, stop, start, now(self.clock)
+            )
+        except BaseException:
+            cleanup = asyncio.create_task(session.close())
+            try:
+                await asyncio.shield(cleanup)
+            except BaseException:  # noqa: BLE001 - no cancellation path may imply cleanup success.
+                self.helper.hold()
+>               raise HelperHeldError("CLI cleanup unconfirmed") from None
+E               trader_safebox.attestd.helper_client.HelperHeldError: CLI cleanup unconfirmed
+
+src/trader_safebox/attestd/execution.py:285: HelperHeldError
+=========================== short test summary info ============================
+FAILED tests/safebox/attestd/test_execution.py::test_actual_render_stdin_owned_pipes_and_real_receipt_are_returned
+FAILED tests/safebox/attestd/test_execution.py::test_live_prompt_cancels_before_eof_and_retains_actual_stop
+FAILED tests/safebox/attestd/test_execution.py::test_cancellation_waits_for_helper_cleanup_before_propagating
+FAILED tests/safebox/attestd/test_execution.py::test_pipe_eof_is_not_a_terminal_receipt
+4 failed, 1 passed in 6.15s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-31T12:30:20.892924+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 63916, "steps": {"snapshot": {"exit": 0, "seconds": 25.1, "tail": "{\"files\": 2124, \"directories\": 180, \"skipped\": 0}", "files": 2124, "directories": 180, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 7.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 4, "passed": 1}, "deselected": 0, "failures": [{"id": "attestd/test_execution.py::test_actual_render_stdin_owned_pipes_and_real_receipt_are_returned", "kind": "failed", "fingerprint": "3c381dd57783bebdf7e58f024d3bd7b8d83929ae755f9651380df9d341f3fa13", "lines": ["E               trader_safebox.attestd.helper_client.HelperHeldError: CLI cleanup unconfirmed"]}, {"id": "attestd/test_execution.py::test_live_prompt_cancels_before_eof_and_retains_actual_stop", "kind": "failed", "fingerprint": "3c381dd57783bebdf7e58f024d3bd7b8d83929ae755f9651380df9d341f3fa13", "lines": ["E               trader_safebox.attestd.helper_client.HelperHeldError: CLI cleanup unconfirmed"]}, {"id": "attestd/test_execution.py::test_cancellation_waits_for_helper_cleanup_before_propagating", "kind": "failed", "fingerprint": "3c381dd57783bebdf7e58f024d3bd7b8d83929ae755f9651380df9d341f3fa13", "lines": ["E               trader_safebox.attestd.helper_client.HelperHeldError: CLI cleanup unconfirmed"]}, {"id": "attestd/test_execution.py::test_pipe_eof_is_not_a_terminal_receipt", "kind": "failed", "fingerprint": "3c381dd57783bebdf7e58f024d3bd7b8d83929ae755f9651380df9d341f3fa13", "lines": ["E               trader_safebox.attestd.helper_client.HelperHeldError: CLI cleanup unconfirmed"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: attestd/test_execution.py::test_actual_render_stdin_owned_pipes_and_real_receipt_are_returned
+  - failed: attestd/test_execution.py::test_live_prompt_cancels_before_eof_and_retains_actual_stop
+  - failed: attestd/test_execution.py::test_cancellation_waits_for_helper_cleanup_before_propagating
+  - failed: attestd/test_execution.py::test_pipe_eof_is_not_a_terminal_receipt
+RED P6-MAIN72-PEER5-FIRST: pytest-B: 5 finding(s)

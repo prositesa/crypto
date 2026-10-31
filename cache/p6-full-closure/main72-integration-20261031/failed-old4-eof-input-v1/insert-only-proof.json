@@ -1,0 +1,40 @@
+{
+  "format": "p6.old4-shutdown-insert-only-proof.v1",
+  "files": {
+    "tests/safebox/attestd/test_helper_client.py": {
+      "before_sha256": "19f8f95c3e8e45675b1459356e002d6ecfedbdf0260ee1825ea53d604ffea04a",
+      "after_sha256": "a48ff75d02401a15021bed9bfc6edeea400346f091fe4ffece5d9cdff7e3ffb4",
+      "shutdown_insertions": 2,
+      "whole_original_bytes_and_AST_restored_by_removing_only_inserted_shutdown": true,
+      "all_assertions_payloads_parameters_statuses_deadlines_helpers_imports_unchanged": true,
+      "assert_count": 19,
+      "selectors": [
+        "test_cancel_is_one_byte_and_waits_for_complete_cleanup",
+        "test_cancel_during_start_finishes_grant_then_waits_for_actual_cleanup"
+      ],
+      "reserved_request_absent": true
+    },
+    "tests/safebox/attestd/test_execution.py": {
+      "before_sha256": "165f38d933df2bd5cc4940bc67cf637706a093428c4a70e8c58dbc820a715537",
+      "after_sha256": "d2e77863712ba9908867ae382d3f3977a0dea3bdd7c9503ee2d129ab5150436a",
+      "shutdown_insertions": 1,
+      "whole_original_bytes_and_AST_restored_by_removing_only_inserted_shutdown": true,
+      "all_assertions_payloads_parameters_statuses_deadlines_helpers_imports_unchanged": true,
+      "assert_count": 51,
+      "selectors": [
+        "test_bound_signin_owns_pty_and_wait_requires_normal_raw_exit"
+      ],
+      "reserved_request_absent": true
+    }
+  },
+  "manifest": {
+    "before_sha256": "d4054b3567a71d4b9a0e8b270d3118f21e0bee0107db3347ee3f55b8f97e2e5a",
+    "after_sha256": "c32ecfd142f5fe3322ef74f3a6e120fa7fe9634a5084254c6ade06380680afe0",
+    "exactly_two_FILE_hash_updates": true,
+    "all_other_tables_kinds_bind_fields_lock_rows_unchanged": true,
+    "file_rows": 246
+  },
+  "src/trader_safebox/attestd/helper_client.py": "86adab02bc9c987a67663a86aa27f7db08ddef9d5b65060ca0952643ede67243",
+  "tests/safebox/attestd/test_helper_terminal_eof.py": "67145a795e9a11b47d2a2237b6a37704a3c1a77b62cce004196f37e5afb35fc1",
+  "prior_proof_stop": "proof-first-stop.json retained; mistyped hardcoded HelperClient checksum (...9d5a5b... instead of actual ...9d5b...) caused post-edit assertion. Verifier now compares exact committed Git blob, no source/claim scope change or native before proof."
+}

@@ -1,0 +1,47 @@
+{
+  "source": "1b1794089cd14812749cec0d1bfa60dc916dda90",
+  "zip": "d01dfd18568733f499e2cd3a02eeed1bc40e904100f296a56a4b46ade06e1465",
+  "result_sha256": "d83fb424d90d913d2ec13622be23f3749ca17e85c1e24ec7e191ce4f9b827ffb",
+  "raw_sha256": "e9bfbcd9aabd22cd44342e0d582a695bc1f7c644f948b0af681387ed81606275",
+  "outcomes": {
+    "failed": 4,
+    "passed": 1
+  },
+  "failures": [
+    {
+      "id": "attestd/test_execution.py::test_actual_render_stdin_owned_pipes_and_real_receipt_are_returned",
+      "kind": "failed",
+      "fingerprint": "3c381dd57783bebdf7e58f024d3bd7b8d83929ae755f9651380df9d341f3fa13",
+      "lines": [
+        "E               trader_safebox.attestd.helper_client.HelperHeldError: CLI cleanup unconfirmed"
+      ]
+    },
+    {
+      "id": "attestd/test_execution.py::test_live_prompt_cancels_before_eof_and_retains_actual_stop",
+      "kind": "failed",
+      "fingerprint": "3c381dd57783bebdf7e58f024d3bd7b8d83929ae755f9651380df9d341f3fa13",
+      "lines": [
+        "E               trader_safebox.attestd.helper_client.HelperHeldError: CLI cleanup unconfirmed"
+      ]
+    },
+    {
+      "id": "attestd/test_execution.py::test_cancellation_waits_for_helper_cleanup_before_propagating",
+      "kind": "failed",
+      "fingerprint": "3c381dd57783bebdf7e58f024d3bd7b8d83929ae755f9651380df9d341f3fa13",
+      "lines": [
+        "E               trader_safebox.attestd.helper_client.HelperHeldError: CLI cleanup unconfirmed"
+      ]
+    },
+    {
+      "id": "attestd/test_execution.py::test_pipe_eof_is_not_a_terminal_receipt",
+      "kind": "failed",
+      "fingerprint": "3c381dd57783bebdf7e58f024d3bd7b8d83929ae755f9651380df9d341f3fa13",
+      "lines": [
+        "E               trader_safebox.attestd.helper_client.HelperHeldError: CLI cleanup unconfirmed"
+      ]
+    }
+  ],
+  "collection_errors_skips_deselection": false,
+  "source_zip_image_brackets_held": true,
+  "ready": false
+}

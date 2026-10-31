@@ -1,0 +1,18 @@
+{
+  "format": "p6.old-pipes-peer-consumer-first-native.v1",
+  "owner": "ROOT01a187fc / win-naji",
+  "scope": "Read-only FIRST current86ad EOF consumer regression on five existing Pipes.peer callers, no fixture/source edit authorized before actual failure. Existing peer omits EOF; actual outcomes decide repair scope. No rerun passed old4/7/2059.",
+  "selectors": [
+    "tests/safebox/attestd/test_execution.py::test_actual_render_stdin_owned_pipes_and_real_receipt_are_returned",
+    "tests/safebox/attestd/test_execution.py::test_live_prompt_cancels_before_eof_and_retains_actual_stop",
+    "tests/safebox/attestd/test_execution.py::test_cancellation_waits_for_helper_cleanup_before_propagating",
+    "tests/safebox/attestd/test_execution.py::test_pipe_eof_is_not_a_terminal_receipt",
+    "tests/safebox/attestd/test_execution.py::test_cleanup_failure_returns_no_output_and_holds_further_calls"
+  ],
+  "frozen_export": "C:/Users/NSDAA/CRYPTO/.cache/p6-main72-fix4",
+  "source_head": "1b1794089cd14812749cec0d1bfa60dc916dda90",
+  "source_archive_sha256": "d01dfd18568733f499e2cd3a02eeed1bc40e904100f296a56a4b46ade06e1465",
+  "source_files": 2124,
+  "why_reuse_frozen": "Only HANDOFF claim/result docs change after already frozen1b; all actual production/test/config/grant/manifest inputs are identical to frozen source, checked before dispatch. No new source accepted.",
+  "next": "Preserve actual failures; if missing real EOF proven, claim bounded fixture-only repair separately with asserts/deadlines/statuses held. Whole6/PR70 remainOPEN/DRAFT."
+}

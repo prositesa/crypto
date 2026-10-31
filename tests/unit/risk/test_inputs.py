@@ -1029,9 +1029,13 @@ LEGACY_NONE_FIELDS: Final = frozenset(
         ("RiskInputs", "settlement"),
         ("RiskInputs", "basis"),
         ("RiskInputs", "settlement_history"),
+        # P5 E15: no native PAPER source is omitted, so every P4 input and record keeps its bytes
+        # (risk_inputs LEGACY BYTES; P4 PLAN MVP-7 and AMENDMENT FV "goldens stay byte-identical")
+        ("RiskInputs", "native_paper"),
     }
 )
-"""KR1/KR12's exact legacy-byte exceptions: absent is UNKNOWN and omitted, never a safe value."""
+"""KR1/KR12's and P5 E15's exact legacy-byte exceptions: absent is UNKNOWN and omitted, never a
+safe value."""
 
 
 def test_no_input_field_has_a_default_or_a_float() -> None:

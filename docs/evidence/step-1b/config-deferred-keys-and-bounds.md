@@ -8,6 +8,19 @@ Date: 2026-10-09. Owner: configuration area (`src/trader/config/`), review fixes
 
 ## 2. Deferred keys (key, owner phase, default, source id)
 
+Phase 5 E2 promoted `exec.entry.resting_allowed` (RD-Q-33: true), `exec.entry.gtd_s`
+(900 seconds, strictly above 600) and `exec.entry.remainder_policy`
+(`CANCEL_AFTER_FIRST_FILL`) into the single registry. It also registers `exec.entry.gtx_ttl_s`
+(900 positive seconds). All four remain class H with AI reach NEVER. KEEP_UNTIL_EXPIRY is
+accepted only with WHOLE_POSITION stop cover by the plan; MARKET entry capping is fixed true
+and has no adjustable key.
+
+Phase 5 E5 promotes the existing journal timeout/retry and preallocation/spare/retention
+keys with unchanged proposed defaults 500 ms, 30 seconds, 16 MiB, 1 file and 90 days.
+All five remain class H with AI reach NEVER. A zero spare count is explicit; timeout,
+retry, preallocation and retention remain positive. Registration is no durability,
+archive completion, authority or runtime-readiness proof.
+
 Source: `trader.config.deferred.DEFERRED_KEYS`. The table below is generated from it (`render_markdown_table()`); `test_the_evidence_table_is_the_rendering_of_the_code` fails if the two differ. To regenerate, run `.venv/Scripts/python.exe -c "from trader.config.deferred import render_markdown_table; print(render_markdown_table(), end='')"` and paste the output between the markers.
 
 What the tests (`tests/unit/config/test_deferred_keys.py`) hold true:
@@ -32,9 +45,6 @@ The owner phase is PROPOSED: it is the first phase whose deliverable column in A
 | `exec.retry.reduce_only_attempts` | 5 | 3 |  | EX section 13, BX-CFG-06, BX-CFG-07 |
 | `exec.retry.backoff_ms` | 5 | [200, 400, 800] |  | EX section 13, BX-CFG-06, BX-CFG-07 |
 | `exec.resp_type.market_ioc_fok` | 5 | "RESULT" |  | EX section 13, BX-CFG-06, BX-CFG-07 |
-| `exec.entry.resting_allowed` | 5 | true | RD-Q-33 | EX section 13, EX-34; USER DEPARTURE 2026-10-09: resting limit entries are allowed from the start (the earlier default was false) |
-| `exec.entry.gtd_s` | 5 | 900 |  | EX section 13, EX-34 (GTD must exceed 600 s) |
-| `exec.entry.remainder_policy` | 5 | "CANCEL_AFTER_FIRST_FILL" |  | EX section 13, EX-34 (GTD must exceed 600 s) |
 | `exec.stop.loosen_policy` | 5 | "REFUSE" |  | EX section 13, EX-50 |
 | `exec.tp.kind` | 5 | "REDUCE_ONLY_LIMIT" |  | EX section 13, EX-50 |
 | `exec.close.method_default` | 5 | "MARKET" |  | EX section 13, EX-50 |
@@ -49,11 +59,6 @@ The owner phase is PROPOSED: it is the first phase whose deliverable column in A
 | `deadman.enabled` | 5 | false |  | EX section 13, BX-CFG-14 (the dead-man switch stays off, BX-DC-15) |
 | `deadman.countdown_ms` | 5 | 120000 |  | EX section 13, BX-CFG-14 (the dead-man switch stays off, BX-DC-15) |
 | `deadman.heartbeat_s` | 5 | 30 |  | EX section 13, BX-CFG-14 (the dead-man switch stays off, BX-DC-15) |
-| `exec.journal.db_timeout_ms` | 5 | 500 |  | EX section 13, EX-16 (the timeout stays far below protect.verify_deadline_ms) |
-| `exec.journal.db_retry_s` | 5 | 30 |  | EX section 13, EX-16 (the timeout stays far below protect.verify_deadline_ms) |
-| `exec.ejournal.prealloc_mb` | 5 | 16 |  | EX section 13, EX-15, EX-18 |
-| `exec.ejournal.spare_files` | 5 | 1 |  | EX section 13, EX-15, EX-18 |
-| `exec.ejournal.retain_days` | 5 | 90 |  | EX section 13, EX-15, EX-18 |
 | `protect.preplace.enabled` | 5 | true | RD-Q-29 | EX section 13, EX-63, EX-64; inert: the armed stop cannot be proven without a demo account, so it stays UNPROVEN |
 | `protect.preplace.max_lead_ms` | 5 | 2000 |  | EX section 13, EX-63, EX-64 |
 | `protect.watch.emergency_after_s` | 19 | 120 |  | EX section 13, EX-66 (read by ctl watch) |

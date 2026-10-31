@@ -114,12 +114,16 @@ def test_hypothesis_storage_stays_under_the_cache_directory() -> None:
 def run_under_seed(
     files: list[Path], seed: int, *, cwd: Path, basetemp: Path
 ) -> subprocess.CompletedProcess[str]:
-    """Run ``files`` in a nested pytest with ``--hypothesis-seed=seed``.
+    """Run the properties in ``files`` with ``--hypothesis-seed=seed``.
 
     An explicit seed overrides the random choice (and the profile's ``derandomize``) and keeps the
     run away from the example database. The profile is forced to ``dev`` so that an outer
     ``thorough`` run does not nest 10000 examples, and UTF-8 is forced so that the captured output
     decodes whatever the locale is.
+
+    Hypothesis marks its properties, including state-machine ``runTest`` methods. Select that
+    marker so ordinary tests in the same modules are not replayed for every seed. Keep the
+    default external-system exclusions too: an explicit ``-m`` replaces pytest's configured one.
 
     ``basetemp`` keeps the nested run's temporary directories under the outer run's own (a
     ``tmp_path``): the Store refuses a database off a local disk, and pytest's default, ``/tmp``,
@@ -129,6 +133,7 @@ def run_under_seed(
     return subprocess.run(
         [
             sys.executable, "-m", "pytest", *(str(path) for path in files),
+            "-m", "hypothesis and not probes and not soak",
             "-p", "no:cacheprovider", "-q", f"--hypothesis-seed={seed}", f"--basetemp={basetemp}",
         ],
         capture_output=True,
@@ -162,3 +167,46 @@ def test_the_seeded_run_reports_a_failing_property(tmp_path: Path) -> None:
     done = run_under_seed([planted], SEEDS[0], cwd=tmp_path, basetemp=tmp_path / "nested")
     assert done.returncode != 0
     assert "value=2" in done.stdout
+
+
+def test_the_seeded_run_keeps_properties_and_excludes_ordinary_and_external_tests(
+    tmp_path: Path,
+) -> None:
+    """Exercise real plugin selection, including generated state-machine properties."""
+    (tmp_path / "pytest.ini").write_text(
+        "[pytest]\n"
+        "addopts = --strict-markers -m 'not probes and not soak'\n"
+        "markers =\n"
+        "    probes: needs an external system\n"
+        "    soak: long-running campaign\n",
+        encoding="utf-8",
+    )
+    planted = tmp_path / "test_selection.py"
+    planted.write_text(
+        "import pytest\n"
+        "from hypothesis import given, settings, strategies as st\n"
+        "from hypothesis.stateful import RuleBasedStateMachine, rule\n\n"
+        "@given(st.just(1))\n"
+        "def test_property(value):\n"
+        "    assert value == 1\n\n"
+        "class Machine(RuleBasedStateMachine):\n"
+        "    @rule()\n"
+        "    def step(self):\n"
+        "        pass\n\n"
+        "TestStateful = Machine.TestCase\n"
+        "TestStateful.settings = settings(max_examples=2, stateful_step_count=2)\n\n"
+        "def test_ordinary():\n"
+        "    raise AssertionError('ordinary test was replayed')\n\n"
+        "@pytest.mark.probes\n"
+        "@given(st.just(1))\n"
+        "def test_probe(value):\n"
+        "    raise AssertionError('external probe was executed')\n\n"
+        "@pytest.mark.soak\n"
+        "@given(st.just(1))\n"
+        "def test_soak(value):\n"
+        "    raise AssertionError('soak was executed')\n",
+        encoding="utf-8",
+    )
+    done = run_under_seed([planted], SEEDS[0], cwd=tmp_path, basetemp=tmp_path / "nested")
+    assert done.returncode == 0, f"{done.stdout}\n{done.stderr}"
+    assert "2 passed, 3 deselected" in done.stdout

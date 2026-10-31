@@ -5,6 +5,12 @@ Only the bootstrap runs as root. The unchanged inner command runs with real,
 one fixed socket in a fresh private scratch directory. It can spawn only fixed
 public test UIDs, sending bounded bytes to abstract si5-peer-<hex> endpoints.
 There is no command, executable, filesystem target or environment API.
+
+The inner command is one of two fixed forms (``validate_command``): a Docker leg of
+scripts/linux_gate.py, or the inner run of one part of a router job in the TEST-ONLY
+container trader-test (user decision of 2026-10-31: root there for this broker), whose
+venv, run and part paths are fixed patterns. On the router the broker's scratch is the
+test image's root-owned /scratch (scripts/router_test_image.py).
 """
 
 from __future__ import annotations
@@ -63,12 +69,21 @@ TEST_UID = 1000
 MIN_BROKER_SECONDS = 30
 STDIO_MAX_FD = 2
 MAX_CHILD_SECONDS = 30
-MAX_BROKER_SECONDS = 7500
+MAX_BROKER_SECONDS = 11100
 MAX_SEND_BYTES = 2 * (65536 + 4)
 MAX_CONTROL_BYTES = 196608
 _CONTROL_TIMEOUT_S = 5
 _TARGET = re.compile(r"\x00si5-peer-[0-9a-f]{32}")
 _CREDENTIALS = struct.Struct("3i")
+_DOCKER_HEAD = ("/opt/venv/bin/python", "-I", "/src/scripts/linux_gate.py", "inner")
+# scripts/linux_gate.py router_child_argv: the cached venv of the run and the part's own tree.
+_ROUTER_PYTHON = re.compile(r"/data/test-venv/(?P<venv>[0-9a-f]{64})/bin/python")
+_ROUTER_SCRIPT = re.compile(
+    r"/data/test-runs/(?P<run>[A-Za-z0-9][A-Za-z0-9._-]{0,63}-\d{8}T\d{6}Z)"
+    r"/(?P<part>A|B|spot)/work/scripts/linux_gate\.py"
+)
+_ROUTER_FIXED = 4  # python, -I, script, inner
+_ROUTER_LEG_OPTIONS = 5  # --router-run, --venv, --leg, pytest, --
 
 
 class FixtureError(ValueError):
@@ -403,12 +418,32 @@ def serve(parent_pid: int, lifetime: int, ready_fd: int) -> None:
             stream.close()
 
 
-def validate_command(command: Sequence[str]) -> None:
-    _require(
-        list(command[:4]) == ["/opt/venv/bin/python", "-I", "/src/scripts/linux_gate.py", "inner"]
-    )
+def _docker_command(command: Sequence[str]) -> bool:
     tail = list(command[4:])
-    _require(tail == ["arm64"] or (tail[:2] in [["--leg=A", "pytest"], ["--leg=B", "pytest"]]))
+    return tuple(command[:4]) == _DOCKER_HEAD and (
+        tail == ["arm64"] or tail[:2] in [["--leg=A", "pytest"], ["--leg=B", "pytest"]]
+    )
+
+
+def _router_command(command: Sequence[str]) -> bool:
+    """A part of a router job: its venv python, ``-I``, the part's linux_gate.py, ``inner`` with
+    the same run and venv, then the leg of the part (pytest) or the spot check (arm64)."""
+    if len(command) < _ROUTER_FIXED or list(command[1:4:2]) != ["-I", "inner"]:
+        return False
+    python = _ROUTER_PYTHON.fullmatch(command[0])
+    script = _ROUTER_SCRIPT.fullmatch(command[2])
+    if python is None or script is None:
+        return False
+    head = [f"--router-run={script['run']}", f"--venv={python['venv']}"]
+    tail = list(command[_ROUTER_FIXED:])
+    if script["part"] == "spot":
+        return tail == [*head, "arm64", "--"]
+    leg = [*head, f"--leg={script['part']}", "pytest", "--"]
+    return tail[:_ROUTER_LEG_OPTIONS] == leg
+
+
+def validate_command(command: Sequence[str]) -> None:
+    _require(_docker_command(command) or _router_command(command))
 
 
 def bootstrap(command: Sequence[str], lifetime: int) -> None:
@@ -437,8 +472,8 @@ def bootstrap(command: Sequence[str], lifetime: int) -> None:
     os.setresuid(1000, 1000, 1000)
     _require(os.getresuid() == (1000, 1000, 1000) and os.getresgid() == (1000, 1000, 1000))
     _require(os.getgroups() == [])
-    os.execve(  # noqa: S606 - fixed inner argv after verified permanent UID1000 drop.
-        "/opt/venv/bin/python", list(command), dict(os.environ)
+    os.execve(  # noqa: S606 - validated inner argv after verified permanent UID1000 drop.
+        command[0], list(command), dict(os.environ)
     )
 
 

@@ -1534,3 +1534,12 @@ p99.9 4.69 ms against the plan's p99 3 ms target (si-design PLAN 4.4 "Latency ta
 this, the user decided: «طيب نزيد الوقت إلى ٥ ملي ثانيه». The gate's p99 target becomes 5 ms; the p99.9
 target stays 6 ms. This amends the si-design latency line for p99 only; no other limit changes, and the
 check stays strict (a run over 5 ms p99 or 6 ms p99.9 is RED).
+
+## 2026-10-31 — HANDOFF and AGENTS.md keep only what is current
+
+The user to Claude (session 85437152): «حدث الهاند اوف احذف كل اللي انتهينا منه وحدث الايجنت واحذف المراحل اللي
+انتهت بالكامل». `docs/HANDOFF.md` now holds only the current state: finished, merged, superseded and historical
+entries and the detail of fully closed phases (1-4) are removed; their record stays in git history. AGENTS.md drops
+superseded and duplicated text and states the current ownership by phase. This replaces the 2026-10-24 practice of
+keeping old checkpoints in HANDOFF marked historical. Open work, active claims with their exact next steps, open PRs
+and open debts stay.

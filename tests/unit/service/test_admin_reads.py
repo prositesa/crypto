@@ -5,6 +5,7 @@ Admin control ports in the API-only test are DATA and are never invoked.
 """
 
 import asyncio
+from collections.abc import Callable
 from decimal import Decimal
 from pathlib import Path
 from threading import Event
@@ -516,14 +517,38 @@ def test_read_wait_budget_and_cancellation_do_not_turn_late_reads_into_writes(
     [
         ('DROP TABLE "order"', "orders"),
         ("DROP TABLE fill", "fills"),
-        ("DROP TABLE audit_log", "journal"),
+        ("INTERRUPT SELECT", "journal"),
     ],
 )
 def test_native_sqlite_read_failure_is_translated_only_by_store(
-    owner: WriterThread, statement: str, kind: str
+    owner: WriterThread, statement: str, kind: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    owner.call(lambda writer: writer.execute(statement))
+    # Journal is immutable: do not disable its authorizer just to remove its table.
+    if kind != "journal":
+        owner.call(lambda writer: writer.execute(statement))
+    before = changes(owner)
     repository = AdminReadRepository(owner)
+    observed: list[str] = []
+    native_run = owner.run
+
+    async def interrupted[T](operation: Callable[[WriterConnection], T]) -> T:
+        def guarded(writer: WriterConnection) -> T:
+            # The genuine owner.run already passed require_full on this same thread.
+            connection = writer._connection()
+
+            def trace(sql: str) -> None:
+                if sql.lstrip().upper().startswith("SELECT") and "audit_log" in sql.lower():
+                    observed.append(sql)
+
+            connection.set_trace_callback(trace)
+            connection.set_progress_handler(lambda: int(bool(observed)), 1)
+            try:
+                return operation(writer)
+            finally:
+                connection.set_progress_handler(None, 0)
+                connection.set_trace_callback(None)
+
+        return await native_run(guarded)
 
     async def query() -> None:
         if kind == "orders":
@@ -533,14 +558,21 @@ def test_native_sqlite_read_failure_is_translated_only_by_store(
         else:
             await repository.journal(1)
 
-    with pytest.raises(AdminReadError, match=r"^ADMIN_READ_DATABASE_UNAVAILABLE$"):
-        asyncio.run(query())
     requests: dict[str, AdminRequest] = {
         "orders": orders(),
         "fills": fills(),
         "journal": JournalTailRequest(v=1, request_id="j", verb="journal.tail", limit=1),
     }
-    assert read(StoreAdminReads(owner, timeout_ms=500), requests[kind]) is None
+    with monkeypatch.context() as patch:
+        if kind == "journal":
+            patch.setattr(owner, "run", interrupted)
+        with pytest.raises(AdminReadError, match=r"^ADMIN_READ_DATABASE_UNAVAILABLE$"):
+            asyncio.run(query())
+        assert read(StoreAdminReads(owner, timeout_ms=500), requests[kind]) is None
+    if kind == "journal":
+        assert len(observed) == 2
+        assert read(StoreAdminReads(owner, timeout_ms=500), requests[kind]) is not None
+    assert changes(owner) == before
 
 
 @pytest.mark.parametrize(

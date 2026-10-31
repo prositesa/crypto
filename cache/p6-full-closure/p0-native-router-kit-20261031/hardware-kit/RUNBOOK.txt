@@ -1,0 +1,24 @@
+P0 فقط: صورة وحاويتان معزولتان لقياس خرائط UID/GID وSO_PEERCRED وظهور PID على الراوتر.
+
+الصورة الجاهزة على اللابتوب:
+C:/Users/NSDAA/CRYPTO/.cache/router/trader-p0-0.1.0-arm64.tar
+الحجم:152995840 بايت
+SHA256:33cbd90cb3a9fff9dbb328fceb9833095d9463e2e3f9d854cf8a9581ee32bce2
+
+هذه ملفات مراجعة، لم تُنفّذ على RouterOS. AGENTS.md: RouterOS changes (containers, network, start/stop) are always the user's act.
+
+1) في WinBox ارفع الصورة إلى nvme1/trader-p0-0.1.0-arm64.tar، ثم نفّذ01-setup.rsc مرة واحدة. يتوقف قبل أي تعديل إن وُجد اسم/دليل سابق؛ احتفظ به وأبلغ ROOT عند التصادم.
+2) انتظر انتهاء استخراج الصورتين وظهور الحاويتينp0a وp0b متوقفتين. نفّذ02-start-server.rsc.
+3) تحقق من السطر الفعلي P0-LISTEN للحاويةp0a. يجب أن يحمل run_id=aab47684f6504a208dbec37e8c95d52d وsource_sha256=327ad53d98a7ddb7bdb6f2288e4b1e78c9576f3323ec34fd12309cf8b8141dc1. عند ظهوره شغّل03-start-client.rsc مباشرة خلال مهلة الخادم الإجمالية60ثانية؛ لا تستخدم الانتظار الزمني كإثبات جاهزية.
+4) اكتب «تم». ROOT يجمع الإيصالات من trader-test الموجود عبر المشغّل الرسمي UID1000 فقط. لا تغيّر تشغيله أو تركيبه، ولا تدخل trader-vps لإجراء اختبارات.
+
+إذا انتهت المهلة أو فشل البدء، احتفظ بالإيصالات واللوج وأبلغ ROOT. الجلسةone-shot؛ لا تحذف بياناتها أو تعِد تشغيلها لإخفاء الفشل. نجهّز تشغيلًا جديدًا عند الحاجة.
+
+التراجع: بعد انتهاء الاختبار وتحققك من توقف الحاويتين فقط، استخدم04-rollback-stopped.rsc. إن كانتا تعملان، أوقفp0a وp0b بالاسم في WinBox أولًا وانتظر حالةstopped. الملف لا يزيل بيانات الإيصالات أو الصورة أو أدلة الجذر/الطبقات. لا ينفّذ حذفًا تكراريًا، ولا يمس شبكةbr-vps أو حاوياتك الحالية أو مفاتيحSSH.
+
+هذه الخطوة لا تثبت إغلاقP0 أو المرحلة. نجاحخرائطUID منفصل عن ظهورPID؛ أيPIDغيرمرئي أو اختلاف خرائط يبقى نتيجة فعلية تحتاج قرار النقل المخطط، لا قبولًا مزعومًا.
+
+مراجع الأوامر: RouterOS7.25 الرسمي:
+https://manual.mikrotik.com/docs/7.25/cli-reference/container/
+https://manual.mikrotik.com/docs/7.25/cli-reference/file/
+https://manual.mikrotik.com/docs/7.25/cli-reference/interface/veth/

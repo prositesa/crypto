@@ -1,0 +1,271 @@
+--- v1/container_driver.py
++++ v2/container_driver.py
+@@ -425,6 +425,8 @@
+         flush=True,
+     )
+     try:
++        volume_preparation = prepare_owned_volume()
++        print(json.dumps(volume_preparation), flush=True)
+         assert len(CONTROLS) == 1
+         for path, function in CONTROLS:
+             returned.append(run_control(path, function, -1))
+@@ -506,5 +508,79 @@
+     return result
+ 
+ 
++def prepare_owned_volume():
++    """Initialize only the empty same-volume RW root; no recursive/path chown."""
++    assert os.getresuid() == os.getresgid() == (0, 0, 0)
++    before_view = context_mount_view()
++    descriptors = []
++    result = None
++    try:
++        for path in ("/scratch", "/run/trader-brain-context"):
++            descriptors.append(
++                os.open(path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
++            )
++        rw, ro = descriptors
++        before = file_stamp(os.fstat(rw))
++        assert before == file_stamp(os.fstat(ro))
++        assert (
++            before
++            == file_stamp(os.lstat("/scratch"))
++            == file_stamp(os.lstat("/run/trader-brain-context"))
++        )
++        assert stat.S_ISDIR(before[2]) and not before[2] & 0o022 and before[5] >= 2
++        assert (before[0], before[1]) == (
++            before_view["/scratch"]["device"],
++            before_view["/scratch"]["inode"],
++        )
++        assert os.listdir(rw) == os.listdir(ro) == []
++        assert not os.fstatvfs(rw).f_flag & os.ST_RDONLY
++        assert os.fstatvfs(ro).f_flag & os.ST_RDONLY
++        # The immutable host wrapper created/inspected this one fresh named volume,
++        # and bound only its two exact views. Native identity/emptiness fence first.
++        os.fchown(rw, 0, 0)
++        os.fchmod(rw, 0o755)
++        os.fsync(rw)
++        after = file_stamp(os.fstat(rw))
++        assert after == file_stamp(os.fstat(ro))
++        assert (
++            after
++            == file_stamp(os.lstat("/scratch"))
++            == file_stamp(os.lstat("/run/trader-brain-context"))
++        )
++        assert after[:2] == before[:2] and after[5:8] == before[5:8]
++        assert after[2:5] == [stat.S_IFDIR | 0o755, 0, 0]
++        assert os.listdir(rw) == os.listdir(ro) == []
++        assert context_mount_view() == before_view
++        result = {
++            "status": "IR26_OWNED_VOLUME_PREP",
++            "rw_path": "/scratch",
++            "ro_path": "/run/trader-brain-context",
++            "before_full_stamp": before,
++            "after_full_stamp": after,
++            "mount_before": before_view,
++            "mount_after": context_mount_view(),
++            "empty_before": True,
++            "empty_after": True,
++            "aliases_path_fd_full_identity_held": True,
++            "rw_native_writable": True,
++            "ro_native_readonly": True,
++        }
++    finally:
++        closed = []
++        for descriptor in descriptors:
++            os.close(descriptor)
++            try:
++                os.fstat(descriptor)
++            except OSError as error:
++                assert error.errno == errno.EBADF
++                closed.append(True)
++            else:
++                raise AssertionError("OWNED_VOLUME_PREP_FD_NOT_CLOSED")
++        if result is not None:
++            result["fds_closed"] = closed
++    assert result is not None
++    return result
++
++
+ if __name__ == "__main__":
+     main()
+--- v1/runner.py
++++ v2/runner.py
+@@ -50,7 +50,7 @@
+ BINDING = None
+ 
+ 
+-CONTAINER_DRIVER = '"""UNBOUND P5 native Admin peer driver. ROOT only; no full service/vault/ARM proof."""\n\nfrom __future__ import annotations\nimport stat\nimport errno\nimport hashlib\nimport json\nimport os\nimport runpy\nimport select\nimport signal\nimport sys\nimport time\nfrom pathlib import Path\n\nBINDING = None\nWORK = Path("/work")\nMANIFEST = Path("/root-clock-frozen-manifest.json")\nFILES = None\nCONTROLS = [\n    (\n        "tests/unit/service/test_admin_native.py",\n        "_native_admin_control",\n    )\n]\n\n\ndef digest(path):\n    return hashlib.sha256(path.read_bytes()).hexdigest()\n\n\ndef root_identity():\n    raw = Path("/proc/self/status").read_bytes()\n    assert len(raw) <= 65536\n    fields = {\n        line.split(":", 1)[0]: line.split(":", 1)[1].strip()\n        for line in raw.decode("ascii").splitlines()\n        if ":" in line\n    }\n    assert os.getresuid() == os.getresgid() == (0, 0, 0)\n    assert fields["CapEff"] == fields["CapBnd"] == "00000000a80425fb"\n    return {\n        "pid": os.getpid(),\n        "uid": list(os.getresuid()),\n        "gid": list(os.getresgid()),\n        "cap_eff": fields["CapEff"],\n        "cap_bnd": fields["CapBnd"],\n    }\n\n\ndef children():\n    raw = Path(f"/proc/self/task/{os.getpid()}/children").read_bytes()\n    assert len(raw) <= 4096\n    return [int(value) for value in raw.split()]\n\n\ndef no_waitable_children():\n    try:\n        os.waitpid(-1, os.WNOHANG)\n    except ChildProcessError:\n        return\n    raise AssertionError("OWNED_CHILD_REMAINS")\n\n\ndef descriptors():\n    result = {}\n    vanished = []\n    names = os.listdir("/proc/self/fd")\n    assert len(names) <= 1024\n    for name in names:\n        assert name.isascii() and name.isdecimal()\n        descriptor = int(name)\n        try:\n            info = os.fstat(descriptor)\n        except OSError as error:\n            assert error.errno == errno.EBADF\n            vanished.append(descriptor)\n        else:\n            result[name] = [\n                info.st_dev,\n                info.st_ino,\n                info.st_mode,\n                info.st_uid,\n                info.st_gid,\n                info.st_nlink,\n                info.st_rdev,\n            ]\n    assert len(vanished) <= 1\n    return result\n\n\ndef file_stamp(info):\n    return [\n        info.st_dev,\n        info.st_ino,\n        info.st_mode,\n        info.st_uid,\n        info.st_gid,\n        info.st_nlink,\n        info.st_size,\n        info.st_mtime_ns,\n        info.st_ctime_ns,\n    ]\n\n\ndef _private_rootfs_view(path):\n    descriptor = os.open("/proc/self/mountinfo", os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)\n    chunks = []\n    total = 0\n    try:\n        while True:\n            data = os.read(descriptor, 16384)\n            if not data:\n                break\n            total += len(data)\n            assert total <= 524288\n            chunks.append(data)\n    finally:\n        os.close(descriptor)\n    raw = b"".join(chunks)\n    lines = raw.decode("utf-8").splitlines()\n    assert len(lines) <= 4096\n    wanted = str(path)\n    candidates = []\n    roots = []\n    for line in lines:\n        fields = line.split()\n        assert len(fields) >= 10 and "-" in fields\n        separator = fields.index("-")\n        assert separator >= 6 and len(fields) >= separator + 4\n        point = fields[4]\n        if not (point == "/" or wanted == point or wanted.startswith(point.rstrip("/") + "/")):\n            continue\n        assert (\n            fields[0].isascii()\n            and fields[0].isdecimal()\n            and fields[1].isascii()\n            and fields[1].isdecimal()\n        )\n        assert len(fields[0]) <= 12 and len(fields[1]) <= 12 and (len(fields[2]) <= 32)\n        assert point == "/"\n        filesystem = fields[separator + 1]\n        assert (\n            0 < len(filesystem) <= 64\n            and filesystem.isascii()\n            and all((value.isalnum() or value in "._-" for value in filesystem))\n        )\n        assert fields[3].startswith("/")\n        options = fields[5].split(",")\n        assert "rw" in options and "ro" not in options\n        record = {\n            "mount_id": int(fields[0]),\n            "parent_id": int(fields[1]),\n            "device": fields[2],\n            "root_path_sha256": hashlib.sha256(fields[3].encode("utf-8")).hexdigest(),\n            "mountpoint": "/",\n            "filesystem": filesystem,\n            "writable": True,\n        }\n        candidates.append(record)\n        if point == "/":\n            roots.append(record)\n    assert len(roots) == len(candidates) == 1 and roots[0] == candidates[0]\n    root_stat = Path("/").lstat()\n    path_stat = path.lstat()\n    root_device = str(os.major(root_stat.st_dev)) + ":" + str(os.minor(root_stat.st_dev))\n    assert roots[0]["device"] == root_device and path_stat.st_dev == root_stat.st_dev\n    return {\n        "root_mount": roots[0],\n        "cover_mount": candidates[0],\n        "root_st_dev": root_stat.st_dev,\n        "path_st_dev": path_stat.st_dev,\n        "same_root_mount": True,\n        "raw_mountinfo_sha256": hashlib.sha256(raw).hexdigest(),\n    }\n\n\ndef inventory(base):\n    values = {}\n    for path in base.rglob("*"):\n        info = path.lstat()\n        assert not path.is_symlink()\n        assert stat.S_ISREG(info.st_mode) or stat.S_ISDIR(info.st_mode)\n        if stat.S_ISREG(info.st_mode):\n            relative = path.relative_to(base).as_posix()\n            values[relative] = digest(path)\n        assert len(values) <= 10000\n    return values\n\n\ndef processes():\n    found = {}\n    for path in Path("/proc").iterdir():\n        if not path.name.isdecimal():\n            continue\n        try:\n            raw = (path / "stat").read_bytes()\n        except FileNotFoundError:\n            continue\n        assert len(raw) <= 65536\n        found[path.name] = int(raw.rsplit(b") ", 1)[1].split()[19])\n        assert len(found) <= 4096\n    return found\n\n\ndef loaded_sources():\n    found = {}\n    for module in tuple(sys.modules.values()):\n        name = getattr(module, "__file__", None)\n        if type(name) is not str:\n            continue\n        if name.startswith("/src/"):\n            raise AssertionError("SOURCE_BIND_IMPORT_REFUSED")\n        if name.startswith("/work/"):\n            relative = Path(name).relative_to(WORK).as_posix()\n            assert relative in FILES and digest(Path(name)) == FILES[relative]\n            found[relative] = digest(Path(name))\n    return found\n\n\ndef worker(path, function, close_fd):\n    os.setsid()\n    if close_fd >= 0:\n        os.close(close_fd)\n    assert sys.dont_write_bytecode and os.getpid() == os.getpgrp() == os.getsid(0)\n    assert sys.gettrace() is None and sys.getprofile() is None\n    namespace = runpy.run_path(str(WORK / path), run_name="admin_native_root")\n    control = namespace[function]\n    assert control.__code__.co_filename == str(WORK / path)\n    before = descriptors()\n    root = root_identity()\n    assert children() == []\n    failure = None\n    cleanup_error = None\n    complete = False\n    modules = {}\n    try:\n        control()\n    except BaseException as error:\n        failure = error\n    try:\n        assert children() == []\n        no_waitable_children()\n        after = descriptors()\n        assert after == before\n        assert root_identity() == root\n        assert sys.gettrace() is None and sys.getprofile() is None\n        modules = loaded_sources()\n        assert path not in modules or modules[path] == FILES[path]\n        complete = True\n    except BaseException as error:\n        cleanup_error = error\n        after = descriptors()\n    print(\n        json.dumps(\n            {\n                "status": "ADMIN_PRIMITIVE_WORKER_FINAL",\n                "function": function,\n                "pid": os.getpid(),\n                "session": os.getsid(0),\n                "raw_function_returned": failure is None,\n                "error_class": None if failure is None else type(failure).__name__,\n                "cleanup_error_class": None\n                if cleanup_error is None\n                else type(cleanup_error).__name__,\n                "fd_before": before,\n                "fd_after": after,\n                "children_after": children(),\n                "root": root,\n                "loaded_sources": modules,\n                "cleanup_complete": complete,\n                "wrapper_untraced": sys.gettrace() is None and sys.getprofile() is None,\n            }\n        ),\n        flush=True,\n    )\n    if failure is not None:\n        raise failure\n    if cleanup_error is not None:\n        raise cleanup_error\n\n\ndef run_control(path, function, stage_fd):\n    read_fd, write_fd = os.pipe2(os.O_CLOEXEC | os.O_NONBLOCK)\n    pid = os.fork()\n    if pid == 0:\n        try:\n            os.close(read_fd)\n            os.set_blocking(write_fd, True)\n            os.dup2(write_fd, 1)\n            os.dup2(write_fd, 2)\n            os.close(write_fd)\n            worker(path, function, stage_fd)\n        except BaseException as error:\n            print(\n                json.dumps(\n                    {\n                        "status": "ADMIN_PRIMITIVE_WORKER_ERROR",\n                        "function": function,\n                        "error_class": type(error).__name__,\n                    }\n                ),\n                flush=True,\n            )\n            os._exit(1)\n        os._exit(0)\n    os.close(write_fd)\n    pidfd = os.pidfd_open(pid)\n    raw = bytearray()\n    eof = False\n    status = None\n    deadline = time.monotonic() + 45\n    try:\n        while not eof or os.waitid(os.P_PIDFD, pidfd, os.WEXITED | os.WNOHANG | os.WNOWAIT) is None:\n            if time.monotonic() >= deadline:\n                signal.pidfd_send_signal(pidfd, signal.SIGKILL)\n                raise RuntimeError("ADMIN_PRIMITIVE_WORKER_TIMEOUT")\n            if not eof and select.select([read_fd], [], [], 0.01)[0]:\n                part = os.read(read_fd, 8192)\n                if not part:\n                    eof = True\n                raw.extend(part)\n                assert len(raw) <= 131072\n            elif eof:\n                select.select([], [], [], 0.001)\n        actual, status = os.waitpid(pid, 0)\n        assert actual == pid\n    finally:\n        if status is None:\n            try:\n                signal.pidfd_send_signal(pidfd, signal.SIGKILL)\n            except ProcessLookupError:\n                pass\n            limit = time.monotonic() + 5\n            while os.waitid(os.P_PIDFD, pidfd, os.WEXITED | os.WNOHANG | os.WNOWAIT) is None:\n                assert time.monotonic() < limit\n                select.select([], [], [], 0.001)\n            os.waitpid(pid, 0)\n        os.close(pidfd)\n        os.close(read_fd)\n    text = raw.decode("utf-8", errors="strict")\n    rows = [json.loads(line) for line in text.splitlines()]\n    assert all((type(row) is dict for row in rows))\n    finals = [row for row in rows if row.get("status") == "ADMIN_PRIMITIVE_WORKER_FINAL"]\n    for row in rows:\n        print(json.dumps(row), flush=True)\n    assert status in (0, 256) and eof and (len(finals) == 1)\n    assert finals[0]["pid"] == finals[0]["session"] == pid\n    assert finals[0]["function"] == function and finals[0]["cleanup_complete"]\n    assert finals[0]["raw_function_returned"] is (status == 0)\n    assert finals[0]["wrapper_untraced"] is True\n    assert finals[0]["cleanup_error_class"] is None\n    return {\n        "function": function,\n        "worker_pid": pid,\n        "native_wait_status": status,\n        "eof": eof,\n        "pidfd_owned_and_closed": True,\n        "reaped": True,\n    }\n\n\ndef closed_hook(_kind, error, _traceback):\n    print(\n        json.dumps(\n            {\n                "status": "ADMIN_DRIVER_EXCEPTION",\n                "exception_class": type(error).__name__,\n                "qualified": False,\n                "phase_ready": False,\n            }\n        ),\n        flush=True,\n    )\n\n\ndef main():\n    global FILES\n    sys.excepthook = closed_hook\n    assert sys.dont_write_bytecode\n    assert type(BINDING) is dict and BINDING["format"] == "p5.admin-native.bound.v1"\n    assert sys.argv[1:] == [\n        BINDING["manifest_sha256"],\n        BINDING["head"],\n        BINDING["archive_sha256"],\n        str(BINDING["file_count"]),\n    ]\n    assert sys.version.split()[0] == "3.14.8" and os.uname().machine == "x86_64"\n    assert Path.cwd() == WORK\n    sys.path[:0] = [str(WORK), str(WORK / "src")]\n    assert digest(MANIFEST) == BINDING["manifest_sha256"]\n    FILES = json.loads(MANIFEST.read_text(encoding="utf-8"))["files"]\n    assert len(FILES) == BINDING["file_count"]\n    assert inventory(Path("/src")) == FILES\n    assert os.statvfs("/src").f_flag & os.ST_RDONLY\n    initial_work = inventory(WORK)\n    assert all((initial_work[name] == pin for name, pin in FILES.items()))\n    root = root_identity()\n    process_before = processes()\n    assert children() == []\n    no_waitable_children()\n    fds = descriptors()\n    root_mount = _private_rootfs_view(Path("/run"))\n    fixed_parent_mount = _private_rootfs_view(Path("/usr/local/lib"))\n    assert fixture_absence()\n    context_mount = context_mount_view()\n    failed = False\n    returned = []\n    checks = {}\n    print(\n        json.dumps(\n            {\n                "status": "ADMIN_DRIVER_PRECONDITIONS",\n                "root": root,\n                "source_readonly": True,\n                "cwd": "/work",\n                "requested_controls": 1,\n                "run_mount": root_mount,\n                "fixed_parent_mount": fixed_parent_mount,\n                "fixture_paths_absent": True,\n                "context_mount": context_mount,\n                "phase_ready": False,\n            }\n        ),\n        flush=True,\n    )\n    try:\n        assert len(CONTROLS) == 1\n        for path, function in CONTROLS:\n            returned.append(run_control(path, function, -1))\n            assert processes() == process_before and children() == []\n            no_waitable_children()\n            if returned[-1]["native_wait_status"] != 0:\n                raise AssertionError("AUTHORED_CONTROL_RED")\n    except BaseException:\n        failed = True\n        raise\n    finally:\n        complete = False\n        try:\n            checks["root_staged_source_removed"] = fixture_absence()\n            checks["source_identity_held"] = inventory(Path("/src")) == FILES\n            checks["work_identity_held"] = inventory(WORK) == initial_work\n            checks["root_identity_held"] = root_identity() == root\n            checks["fd_identity_held"] = descriptors() == fds\n            checks["process_identity_held"] = processes() == process_before\n            checks["owned_context_volume_empty"] = list(Path("/scratch").iterdir()) == []\n            checks["context_mount_identity_held"] = context_mount_view() == context_mount\n            checks["children_after"] = children()\n            no_waitable_children()\n            checks["run_mount_identity_held"] = _private_rootfs_view(Path("/run")) == root_mount\n            checks["fixed_parent_mount_identity_held"] = (\n                _private_rootfs_view(Path("/usr/local/lib")) == fixed_parent_mount\n            )\n            complete = (\n                all((value for key, value in checks.items() if key != "children_after"))\n                and checks["children_after"] == []\n            )\n        finally:\n            print(\n                json.dumps(\n                    {\n                        "status": "ADMIN_DRIVER_FINAL",\n                        "original_failure_reraised": failed,\n                        "controls_requested": 1,\n                        "returned": returned,\n                        "native_cleanup_complete": bool(complete),\n                        "checks": checks,\n                        "fixture_owns_staging": True,\n                        "full_installed_factory_or_P0": False,\n                        "phase_ready": False,\n                    }\n                ),\n                flush=True,\n            )\n        if not failed and (not complete):\n            raise RuntimeError("ADMIN_NATIVE_CLEANUP_UNCONFIRMED")\n\n\ndef fixture_absence():\n    # No source/profile staging is required. Preserve every unrelated /run entry.\n    assert len(list(Path("/run").iterdir())) <= 1024\n    return not any(path.name.startswith("admin-native-") for path in Path("/run").iterdir())\n\n\ndef context_mount_view():\n    raw = Path("/proc/self/mountinfo").read_bytes()\n    assert len(raw) <= 524288\n    lines = [line.split() for line in raw.decode("utf-8").splitlines()]\n    result = {}\n    for path, readonly in (("/scratch", False), ("/run/trader-brain-context", True)):\n        rows = [row for row in lines if len(row) >= 10 and row[4] == path]\n        assert len(rows) == 1 and "-" in rows[0]\n        row = rows[0]\n        assert ("ro" in row[5].split(",")) is readonly\n        info = Path(path).stat()\n        result[path] = {\n            "mount_id": int(row[0]),\n            "parent_id": int(row[1]),\n            "device": info.st_dev,\n            "inode": info.st_ino,\n            "readonly": readonly,\n        }\n    a, b = result["/scratch"], result["/run/trader-brain-context"]\n    assert a["mount_id"] != b["mount_id"] and (a["device"], a["inode"]) == (b["device"], b["inode"])\n    return result\n\n\nif __name__ == "__main__":\n    main()\n'
++CONTAINER_DRIVER = '"""UNBOUND P5 native Admin peer driver. ROOT only; no full service/vault/ARM proof."""\n\nfrom __future__ import annotations\nimport stat\nimport errno\nimport hashlib\nimport json\nimport os\nimport runpy\nimport select\nimport signal\nimport sys\nimport time\nfrom pathlib import Path\n\nBINDING = None\nWORK = Path("/work")\nMANIFEST = Path("/root-clock-frozen-manifest.json")\nFILES = None\nCONTROLS = [\n    (\n        "tests/unit/service/test_admin_native.py",\n        "_native_admin_control",\n    )\n]\n\n\ndef digest(path):\n    return hashlib.sha256(path.read_bytes()).hexdigest()\n\n\ndef root_identity():\n    raw = Path("/proc/self/status").read_bytes()\n    assert len(raw) <= 65536\n    fields = {\n        line.split(":", 1)[0]: line.split(":", 1)[1].strip()\n        for line in raw.decode("ascii").splitlines()\n        if ":" in line\n    }\n    assert os.getresuid() == os.getresgid() == (0, 0, 0)\n    assert fields["CapEff"] == fields["CapBnd"] == "00000000a80425fb"\n    return {\n        "pid": os.getpid(),\n        "uid": list(os.getresuid()),\n        "gid": list(os.getresgid()),\n        "cap_eff": fields["CapEff"],\n        "cap_bnd": fields["CapBnd"],\n    }\n\n\ndef children():\n    raw = Path(f"/proc/self/task/{os.getpid()}/children").read_bytes()\n    assert len(raw) <= 4096\n    return [int(value) for value in raw.split()]\n\n\ndef no_waitable_children():\n    try:\n        os.waitpid(-1, os.WNOHANG)\n    except ChildProcessError:\n        return\n    raise AssertionError("OWNED_CHILD_REMAINS")\n\n\ndef descriptors():\n    result = {}\n    vanished = []\n    names = os.listdir("/proc/self/fd")\n    assert len(names) <= 1024\n    for name in names:\n        assert name.isascii() and name.isdecimal()\n        descriptor = int(name)\n        try:\n            info = os.fstat(descriptor)\n        except OSError as error:\n            assert error.errno == errno.EBADF\n            vanished.append(descriptor)\n        else:\n            result[name] = [\n                info.st_dev,\n                info.st_ino,\n                info.st_mode,\n                info.st_uid,\n                info.st_gid,\n                info.st_nlink,\n                info.st_rdev,\n            ]\n    assert len(vanished) <= 1\n    return result\n\n\ndef file_stamp(info):\n    return [\n        info.st_dev,\n        info.st_ino,\n        info.st_mode,\n        info.st_uid,\n        info.st_gid,\n        info.st_nlink,\n        info.st_size,\n        info.st_mtime_ns,\n        info.st_ctime_ns,\n    ]\n\n\ndef _private_rootfs_view(path):\n    descriptor = os.open("/proc/self/mountinfo", os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)\n    chunks = []\n    total = 0\n    try:\n        while True:\n            data = os.read(descriptor, 16384)\n            if not data:\n                break\n            total += len(data)\n            assert total <= 524288\n            chunks.append(data)\n    finally:\n        os.close(descriptor)\n    raw = b"".join(chunks)\n    lines = raw.decode("utf-8").splitlines()\n    assert len(lines) <= 4096\n    wanted = str(path)\n    candidates = []\n    roots = []\n    for line in lines:\n        fields = line.split()\n        assert len(fields) >= 10 and "-" in fields\n        separator = fields.index("-")\n        assert separator >= 6 and len(fields) >= separator + 4\n        point = fields[4]\n        if not (point == "/" or wanted == point or wanted.startswith(point.rstrip("/") + "/")):\n            continue\n        assert (\n            fields[0].isascii()\n            and fields[0].isdecimal()\n            and fields[1].isascii()\n            and fields[1].isdecimal()\n        )\n        assert len(fields[0]) <= 12 and len(fields[1]) <= 12 and (len(fields[2]) <= 32)\n        assert point == "/"\n        filesystem = fields[separator + 1]\n        assert (\n            0 < len(filesystem) <= 64\n            and filesystem.isascii()\n            and all((value.isalnum() or value in "._-" for value in filesystem))\n        )\n        assert fields[3].startswith("/")\n        options = fields[5].split(",")\n        assert "rw" in options and "ro" not in options\n        record = {\n            "mount_id": int(fields[0]),\n            "parent_id": int(fields[1]),\n            "device": fields[2],\n            "root_path_sha256": hashlib.sha256(fields[3].encode("utf-8")).hexdigest(),\n            "mountpoint": "/",\n            "filesystem": filesystem,\n            "writable": True,\n        }\n        candidates.append(record)\n        if point == "/":\n            roots.append(record)\n    assert len(roots) == len(candidates) == 1 and roots[0] == candidates[0]\n    root_stat = Path("/").lstat()\n    path_stat = path.lstat()\n    root_device = str(os.major(root_stat.st_dev)) + ":" + str(os.minor(root_stat.st_dev))\n    assert roots[0]["device"] == root_device and path_stat.st_dev == root_stat.st_dev\n    return {\n        "root_mount": roots[0],\n        "cover_mount": candidates[0],\n        "root_st_dev": root_stat.st_dev,\n        "path_st_dev": path_stat.st_dev,\n        "same_root_mount": True,\n        "raw_mountinfo_sha256": hashlib.sha256(raw).hexdigest(),\n    }\n\n\ndef inventory(base):\n    values = {}\n    for path in base.rglob("*"):\n        info = path.lstat()\n        assert not path.is_symlink()\n        assert stat.S_ISREG(info.st_mode) or stat.S_ISDIR(info.st_mode)\n        if stat.S_ISREG(info.st_mode):\n            relative = path.relative_to(base).as_posix()\n            values[relative] = digest(path)\n        assert len(values) <= 10000\n    return values\n\n\ndef processes():\n    found = {}\n    for path in Path("/proc").iterdir():\n        if not path.name.isdecimal():\n            continue\n        try:\n            raw = (path / "stat").read_bytes()\n        except FileNotFoundError:\n            continue\n        assert len(raw) <= 65536\n        found[path.name] = int(raw.rsplit(b") ", 1)[1].split()[19])\n        assert len(found) <= 4096\n    return found\n\n\ndef loaded_sources():\n    found = {}\n    for module in tuple(sys.modules.values()):\n        name = getattr(module, "__file__", None)\n        if type(name) is not str:\n            continue\n        if name.startswith("/src/"):\n            raise AssertionError("SOURCE_BIND_IMPORT_REFUSED")\n        if name.startswith("/work/"):\n            relative = Path(name).relative_to(WORK).as_posix()\n            assert relative in FILES and digest(Path(name)) == FILES[relative]\n            found[relative] = digest(Path(name))\n    return found\n\n\ndef worker(path, function, close_fd):\n    os.setsid()\n    if close_fd >= 0:\n        os.close(close_fd)\n    assert sys.dont_write_bytecode and os.getpid() == os.getpgrp() == os.getsid(0)\n    assert sys.gettrace() is None and sys.getprofile() is None\n    namespace = runpy.run_path(str(WORK / path), run_name="admin_native_root")\n    control = namespace[function]\n    assert control.__code__.co_filename == str(WORK / path)\n    before = descriptors()\n    root = root_identity()\n    assert children() == []\n    failure = None\n    cleanup_error = None\n    complete = False\n    modules = {}\n    try:\n        control()\n    except BaseException as error:\n        failure = error\n    try:\n        assert children() == []\n        no_waitable_children()\n        after = descriptors()\n        assert after == before\n        assert root_identity() == root\n        assert sys.gettrace() is None and sys.getprofile() is None\n        modules = loaded_sources()\n        assert path not in modules or modules[path] == FILES[path]\n        complete = True\n    except BaseException as error:\n        cleanup_error = error\n        after = descriptors()\n    print(\n        json.dumps(\n            {\n                "status": "ADMIN_PRIMITIVE_WORKER_FINAL",\n                "function": function,\n                "pid": os.getpid(),\n                "session": os.getsid(0),\n                "raw_function_returned": failure is None,\n                "error_class": None if failure is None else type(failure).__name__,\n                "cleanup_error_class": None\n                if cleanup_error is None\n                else type(cleanup_error).__name__,\n                "fd_before": before,\n                "fd_after": after,\n                "children_after": children(),\n                "root": root,\n                "loaded_sources": modules,\n                "cleanup_complete": complete,\n                "wrapper_untraced": sys.gettrace() is None and sys.getprofile() is None,\n            }\n        ),\n        flush=True,\n    )\n    if failure is not None:\n        raise failure\n    if cleanup_error is not None:\n        raise cleanup_error\n\n\ndef run_control(path, function, stage_fd):\n    read_fd, write_fd = os.pipe2(os.O_CLOEXEC | os.O_NONBLOCK)\n    pid = os.fork()\n    if pid == 0:\n        try:\n            os.close(read_fd)\n            os.set_blocking(write_fd, True)\n            os.dup2(write_fd, 1)\n            os.dup2(write_fd, 2)\n            os.close(write_fd)\n            worker(path, function, stage_fd)\n        except BaseException as error:\n            print(\n                json.dumps(\n                    {\n                        "status": "ADMIN_PRIMITIVE_WORKER_ERROR",\n                        "function": function,\n                        "error_class": type(error).__name__,\n                    }\n                ),\n                flush=True,\n            )\n            os._exit(1)\n        os._exit(0)\n    os.close(write_fd)\n    pidfd = os.pidfd_open(pid)\n    raw = bytearray()\n    eof = False\n    status = None\n    deadline = time.monotonic() + 45\n    try:\n        while not eof or os.waitid(os.P_PIDFD, pidfd, os.WEXITED | os.WNOHANG | os.WNOWAIT) is None:\n            if time.monotonic() >= deadline:\n                signal.pidfd_send_signal(pidfd, signal.SIGKILL)\n                raise RuntimeError("ADMIN_PRIMITIVE_WORKER_TIMEOUT")\n            if not eof and select.select([read_fd], [], [], 0.01)[0]:\n                part = os.read(read_fd, 8192)\n                if not part:\n                    eof = True\n                raw.extend(part)\n                assert len(raw) <= 131072\n            elif eof:\n                select.select([], [], [], 0.001)\n        actual, status = os.waitpid(pid, 0)\n        assert actual == pid\n    finally:\n        if status is None:\n            try:\n                signal.pidfd_send_signal(pidfd, signal.SIGKILL)\n            except ProcessLookupError:\n                pass\n            limit = time.monotonic() + 5\n            while os.waitid(os.P_PIDFD, pidfd, os.WEXITED | os.WNOHANG | os.WNOWAIT) is None:\n                assert time.monotonic() < limit\n                select.select([], [], [], 0.001)\n            os.waitpid(pid, 0)\n        os.close(pidfd)\n        os.close(read_fd)\n    text = raw.decode("utf-8", errors="strict")\n    rows = [json.loads(line) for line in text.splitlines()]\n    assert all((type(row) is dict for row in rows))\n    finals = [row for row in rows if row.get("status") == "ADMIN_PRIMITIVE_WORKER_FINAL"]\n    for row in rows:\n        print(json.dumps(row), flush=True)\n    assert status in (0, 256) and eof and (len(finals) == 1)\n    assert finals[0]["pid"] == finals[0]["session"] == pid\n    assert finals[0]["function"] == function and finals[0]["cleanup_complete"]\n    assert finals[0]["raw_function_returned"] is (status == 0)\n    assert finals[0]["wrapper_untraced"] is True\n    assert finals[0]["cleanup_error_class"] is None\n    return {\n        "function": function,\n        "worker_pid": pid,\n        "native_wait_status": status,\n        "eof": eof,\n        "pidfd_owned_and_closed": True,\n        "reaped": True,\n    }\n\n\ndef closed_hook(_kind, error, _traceback):\n    print(\n        json.dumps(\n            {\n                "status": "ADMIN_DRIVER_EXCEPTION",\n                "exception_class": type(error).__name__,\n                "qualified": False,\n                "phase_ready": False,\n            }\n        ),\n        flush=True,\n    )\n\n\ndef main():\n    global FILES\n    sys.excepthook = closed_hook\n    assert sys.dont_write_bytecode\n    assert type(BINDING) is dict and BINDING["format"] == "p5.admin-native.bound.v1"\n    assert sys.argv[1:] == [\n        BINDING["manifest_sha256"],\n        BINDING["head"],\n        BINDING["archive_sha256"],\n        str(BINDING["file_count"]),\n    ]\n    assert sys.version.split()[0] == "3.14.8" and os.uname().machine == "x86_64"\n    assert Path.cwd() == WORK\n    sys.path[:0] = [str(WORK), str(WORK / "src")]\n    assert digest(MANIFEST) == BINDING["manifest_sha256"]\n    FILES = json.loads(MANIFEST.read_text(encoding="utf-8"))["files"]\n    assert len(FILES) == BINDING["file_count"]\n    assert inventory(Path("/src")) == FILES\n    assert os.statvfs("/src").f_flag & os.ST_RDONLY\n    initial_work = inventory(WORK)\n    assert all((initial_work[name] == pin for name, pin in FILES.items()))\n    root = root_identity()\n    process_before = processes()\n    assert children() == []\n    no_waitable_children()\n    fds = descriptors()\n    root_mount = _private_rootfs_view(Path("/run"))\n    fixed_parent_mount = _private_rootfs_view(Path("/usr/local/lib"))\n    assert fixture_absence()\n    context_mount = context_mount_view()\n    failed = False\n    returned = []\n    checks = {}\n    print(\n        json.dumps(\n            {\n                "status": "ADMIN_DRIVER_PRECONDITIONS",\n                "root": root,\n                "source_readonly": True,\n                "cwd": "/work",\n                "requested_controls": 1,\n                "run_mount": root_mount,\n                "fixed_parent_mount": fixed_parent_mount,\n                "fixture_paths_absent": True,\n                "context_mount": context_mount,\n                "phase_ready": False,\n            }\n        ),\n        flush=True,\n    )\n    try:\n        volume_preparation = prepare_owned_volume()\n        print(json.dumps(volume_preparation), flush=True)\n        assert len(CONTROLS) == 1\n        for path, function in CONTROLS:\n            returned.append(run_control(path, function, -1))\n            assert processes() == process_before and children() == []\n            no_waitable_children()\n            if returned[-1]["native_wait_status"] != 0:\n                raise AssertionError("AUTHORED_CONTROL_RED")\n    except BaseException:\n        failed = True\n        raise\n    finally:\n        complete = False\n        try:\n            checks["root_staged_source_removed"] = fixture_absence()\n            checks["source_identity_held"] = inventory(Path("/src")) == FILES\n            checks["work_identity_held"] = inventory(WORK) == initial_work\n            checks["root_identity_held"] = root_identity() == root\n            checks["fd_identity_held"] = descriptors() == fds\n            checks["process_identity_held"] = processes() == process_before\n            checks["owned_context_volume_empty"] = list(Path("/scratch").iterdir()) == []\n            checks["context_mount_identity_held"] = context_mount_view() == context_mount\n            checks["children_after"] = children()\n            no_waitable_children()\n            checks["run_mount_identity_held"] = _private_rootfs_view(Path("/run")) == root_mount\n            checks["fixed_parent_mount_identity_held"] = (\n                _private_rootfs_view(Path("/usr/local/lib")) == fixed_parent_mount\n            )\n            complete = (\n                all((value for key, value in checks.items() if key != "children_after"))\n                and checks["children_after"] == []\n            )\n        finally:\n            print(\n                json.dumps(\n                    {\n                        "status": "ADMIN_DRIVER_FINAL",\n                        "original_failure_reraised": failed,\n                        "controls_requested": 1,\n                        "returned": returned,\n                        "native_cleanup_complete": bool(complete),\n                        "checks": checks,\n                        "fixture_owns_staging": True,\n                        "full_installed_factory_or_P0": False,\n                        "phase_ready": False,\n                    }\n                ),\n                flush=True,\n            )\n        if not failed and (not complete):\n            raise RuntimeError("ADMIN_NATIVE_CLEANUP_UNCONFIRMED")\n\n\ndef fixture_absence():\n    # No source/profile staging is required. Preserve every unrelated /run entry.\n    assert len(list(Path("/run").iterdir())) <= 1024\n    return not any(path.name.startswith("admin-native-") for path in Path("/run").iterdir())\n\n\ndef context_mount_view():\n    raw = Path("/proc/self/mountinfo").read_bytes()\n    assert len(raw) <= 524288\n    lines = [line.split() for line in raw.decode("utf-8").splitlines()]\n    result = {}\n    for path, readonly in (("/scratch", False), ("/run/trader-brain-context", True)):\n        rows = [row for row in lines if len(row) >= 10 and row[4] == path]\n        assert len(rows) == 1 and "-" in rows[0]\n        row = rows[0]\n        assert ("ro" in row[5].split(",")) is readonly\n        info = Path(path).stat()\n        result[path] = {\n            "mount_id": int(row[0]),\n            "parent_id": int(row[1]),\n            "device": info.st_dev,\n            "inode": info.st_ino,\n            "readonly": readonly,\n        }\n    a, b = result["/scratch"], result["/run/trader-brain-context"]\n    assert a["mount_id"] != b["mount_id"] and (a["device"], a["inode"]) == (b["device"], b["inode"])\n    return result\n\n\ndef prepare_owned_volume():\n    """Initialize only the empty same-volume RW root; no recursive/path chown."""\n    assert os.getresuid() == os.getresgid() == (0, 0, 0)\n    before_view = context_mount_view()\n    descriptors = []\n    result = None\n    try:\n        for path in ("/scratch", "/run/trader-brain-context"):\n            descriptors.append(\n                os.open(path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)\n            )\n        rw, ro = descriptors\n        before = file_stamp(os.fstat(rw))\n        assert before == file_stamp(os.fstat(ro))\n        assert (\n            before\n            == file_stamp(os.lstat("/scratch"))\n            == file_stamp(os.lstat("/run/trader-brain-context"))\n        )\n        assert stat.S_ISDIR(before[2]) and not before[2] & 0o022 and before[5] >= 2\n        assert (before[0], before[1]) == (\n            before_view["/scratch"]["device"],\n            before_view["/scratch"]["inode"],\n        )\n        assert os.listdir(rw) == os.listdir(ro) == []\n        assert not os.fstatvfs(rw).f_flag & os.ST_RDONLY\n        assert os.fstatvfs(ro).f_flag & os.ST_RDONLY\n        # The immutable host wrapper created/inspected this one fresh named volume,\n        # and bound only its two exact views. Native identity/emptiness fence first.\n        os.fchown(rw, 0, 0)\n        os.fchmod(rw, 0o755)\n        os.fsync(rw)\n        after = file_stamp(os.fstat(rw))\n        assert after == file_stamp(os.fstat(ro))\n        assert (\n            after\n            == file_stamp(os.lstat("/scratch"))\n            == file_stamp(os.lstat("/run/trader-brain-context"))\n        )\n        assert after[:2] == before[:2] and after[5:8] == before[5:8]\n        assert after[2:5] == [stat.S_IFDIR | 0o755, 0, 0]\n        assert os.listdir(rw) == os.listdir(ro) == []\n        assert context_mount_view() == before_view\n        result = {\n            "status": "IR26_OWNED_VOLUME_PREP",\n            "rw_path": "/scratch",\n            "ro_path": "/run/trader-brain-context",\n            "before_full_stamp": before,\n            "after_full_stamp": after,\n            "mount_before": before_view,\n            "mount_after": context_mount_view(),\n            "empty_before": True,\n            "empty_after": True,\n            "aliases_path_fd_full_identity_held": True,\n            "rw_native_writable": True,\n            "ro_native_readonly": True,\n        }\n    finally:\n        closed = []\n        for descriptor in descriptors:\n            os.close(descriptor)\n            try:\n                os.fstat(descriptor)\n            except OSError as error:\n                assert error.errno == errno.EBADF\n                closed.append(True)\n            else:\n                raise AssertionError("OWNED_VOLUME_PREP_FD_NOT_CLOSED")\n        if result is not None:\n            result["fds_closed"] = closed\n    assert result is not None\n    return result\n\n\nif __name__ == "__main__":\n    main()\n'
+ HERE = Path(__file__).resolve().parent
+ 
+ 
+@@ -333,8 +333,10 @@
+     )
+     if resources:
+         strict_mounts(ownership["immediate_inspect"], resource, receipt["owned_volume"])
++    receipt["owned_volume_preparation"] = judge_volume_prep(objects)
+     driver = bool(
+-        len(pre) == len(final) == 1
++        receipt["owned_volume_preparation"]["held"]
++        and len(pre) == len(final) == 1
+         and pre[0]["root"]["uid"] == pre[0]["root"]["gid"] == [0, 0, 0]
+         and (pre[0]["root"]["cap_eff"] == pre[0]["root"]["cap_bnd"] == "00000000a80425fb")
+         and pre[0]["source_readonly"]
+@@ -736,5 +738,72 @@
+         return {"held": False, "causal_violation": False, "cases": 0, "native_acceptance": False}
+ 
+ 
++def stamp(value: object) -> list[int]:
++    result = [integer(n) for n in sequence(value, 9)]
++    need(result[0] > 0 and result[1] > 0)
++    return result
++
++
++def judge_volume_prep(objects: object) -> dict[str, object]:
++    """Validate one native setup receipt; DATA-only calls prove no native fact."""
++    try:
++        rows = [
++            row
++            for row in sequence(objects)
++            if type(row) is dict and row.get("status") == "IR26_OWNED_VOLUME_PREP"
++        ]
++        need(len(rows) == 1)
++        row = mapping(
++            rows[0],
++            {
++                "status",
++                "rw_path",
++                "ro_path",
++                "before_full_stamp",
++                "after_full_stamp",
++                "mount_before",
++                "mount_after",
++                "empty_before",
++                "empty_after",
++                "aliases_path_fd_full_identity_held",
++                "rw_native_writable",
++                "ro_native_readonly",
++                "fds_closed",
++            },
++        )
++        need(row["rw_path"] == "/scratch" and row["ro_path"] == "/run/trader-brain-context")
++        before, after = stamp(row["before_full_stamp"]), stamp(row["after_full_stamp"])
++        need(stat.S_ISDIR(before[2]) and not before[2] & 0o022 and before[5] >= 2)
++        need(before[3] <= 2**32 - 2 and before[4] <= 2**32 - 2)
++        need(after[:2] == before[:2] and after[5:8] == before[5:8])
++        need(after[2:5] == [stat.S_IFDIR | 0o755, 0, 0])
++        for key in (
++            "empty_before",
++            "empty_after",
++            "aliases_path_fd_full_identity_held",
++            "rw_native_writable",
++            "ro_native_readonly",
++        ):
++            need(row[key] is True)
++        need(sequence(row["fds_closed"], 2) == [True, True])
++        need(all(n is True for n in sequence(row["fds_closed"])))
++        need(row["mount_before"] == row["mount_after"])
++        view = mapping(row["mount_before"], {"/scratch", "/run/trader-brain-context"})
++        rw, ro = (
++            mapping(view[path], {"mount_id", "parent_id", "device", "inode", "readonly"})
++            for path in ("/scratch", "/run/trader-brain-context")
++        )
++        for item in (rw, ro):
++            for key in ("mount_id", "parent_id", "device", "inode"):
++                integer(item[key], positive=True)
++        need(rw["readonly"] is False and ro["readonly"] is True)
++        need(rw["mount_id"] != ro["mount_id"])
++        need(rw["device"] == ro["device"] == before[0])
++        need(rw["inode"] == ro["inode"] == before[1])
++        return {"held": True, "receipt": row}
++    except (ValueError, KeyError, TypeError, AttributeError):
++        return {"held": False}
++
++
+ if __name__ == "__main__":
+     raise SystemExit(main())
+--- v1/judge_admin.py
++++ v2/judge_admin.py
+@@ -237,3 +237,70 @@
+         }
+     except (ValueError, KeyError, TypeError, AttributeError):
+         return {"held": False, "causal_violation": False, "cases": 0, "native_acceptance": False}
++
++
++def stamp(value: object) -> list[int]:
++    result = [integer(n) for n in sequence(value, 9)]
++    need(result[0] > 0 and result[1] > 0)
++    return result
++
++
++def judge_volume_prep(objects: object) -> dict[str, object]:
++    """Validate one native setup receipt; DATA-only calls prove no native fact."""
++    try:
++        rows = [
++            row
++            for row in sequence(objects)
++            if type(row) is dict and row.get("status") == "IR26_OWNED_VOLUME_PREP"
++        ]
++        need(len(rows) == 1)
++        row = mapping(
++            rows[0],
++            {
++                "status",
++                "rw_path",
++                "ro_path",
++                "before_full_stamp",
++                "after_full_stamp",
++                "mount_before",
++                "mount_after",
++                "empty_before",
++                "empty_after",
++                "aliases_path_fd_full_identity_held",
++                "rw_native_writable",
++                "ro_native_readonly",
++                "fds_closed",
++            },
++        )
++        need(row["rw_path"] == "/scratch" and row["ro_path"] == "/run/trader-brain-context")
++        before, after = stamp(row["before_full_stamp"]), stamp(row["after_full_stamp"])
++        need(stat.S_ISDIR(before[2]) and not before[2] & 0o022 and before[5] >= 2)
++        need(before[3] <= 2**32 - 2 and before[4] <= 2**32 - 2)
++        need(after[:2] == before[:2] and after[5:8] == before[5:8])
++        need(after[2:5] == [stat.S_IFDIR | 0o755, 0, 0])
++        for key in (
++            "empty_before",
++            "empty_after",
++            "aliases_path_fd_full_identity_held",
++            "rw_native_writable",
++            "ro_native_readonly",
++        ):
++            need(row[key] is True)
++        need(sequence(row["fds_closed"], 2) == [True, True])
++        need(all(n is True for n in sequence(row["fds_closed"])))
++        need(row["mount_before"] == row["mount_after"])
++        view = mapping(row["mount_before"], {"/scratch", "/run/trader-brain-context"})
++        rw, ro = (
++            mapping(view[path], {"mount_id", "parent_id", "device", "inode", "readonly"})
++            for path in ("/scratch", "/run/trader-brain-context")
++        )
++        for item in (rw, ro):
++            for key in ("mount_id", "parent_id", "device", "inode"):
++                integer(item[key], positive=True)
++        need(rw["readonly"] is False and ro["readonly"] is True)
++        need(rw["mount_id"] != ro["mount_id"])
++        need(rw["device"] == ro["device"] == before[0])
++        need(rw["inode"] == ro["inode"] == before[1])
++        return {"held": True, "receipt": row}  # noqa: TRY300 - keep reused validator body exact.
++    except (ValueError, KeyError, TypeError, AttributeError):
++        return {"held": False}
+--- v1/requirements.json
++++ v2/requirements.json
+@@ -28,7 +28,7 @@
+     "SLOT_WAIT_S": 7200,
+     "SLOT_POLL_S": 10
+   },
+-  "format": "p5.admin-native.requirements.v1",
++  "format": "p5.admin-native.requirements.v2",
+   "expected_step": "native-real-Core-admin-peer",
+   "inspector_path": null,
+   "inspector_sha256": "378a1f91d4bc76145f46990da77bc54c56ab8dfd6fd928518bbac4f76a11b9e8",

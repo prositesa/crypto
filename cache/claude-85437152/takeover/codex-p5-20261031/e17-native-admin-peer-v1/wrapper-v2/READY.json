@@ -1,0 +1,57 @@
+{
+  "format": "p5.e17.native-admin.owned-empty-volume-READY.v2",
+  "state": "READY_STATIC_UNBOUND",
+  "native_executed": false,
+  "phase_ready": false,
+  "previous_immutable_READY": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\takeover\\codex-p5-20261031\\e17-native-admin-peer-v1\\READY.json",
+    "sha256": "d0cf7dda58166b7384cc8a27fb6dad35f3824efe3f52e2bd6d820e71f6a60334"
+  },
+  "reused_V3_READY_sha256": "0c39d612cc12c7b8e16fd97c7db4ed2a591674467a32aaa0314c129d7a548301",
+  "source_fdfd_byteheld": true,
+  "role_product_guard_defaults_and_all_readonly_inputs_held": true,
+  "before_code_scope_sha256": "ed1485b501500477275db48c5f22990f72ee6b6d580417113e0d19b16090f84f",
+  "artifacts": {
+    "SCOPE-before-code.json": "ed1485b501500477275db48c5f22990f72ee6b6d580417113e0d19b16090f84f",
+    "proof.json": "c0960a42b65ad938bd51e536cd79d5357c6c8f7df0ccb66b28a75f813ff66c82",
+    "module-AST-proof.json": "c0960a42b65ad938bd51e536cd79d5357c6c8f7df0ccb66b28a75f813ff66c82",
+    "static-results.json": "cde40264a66ef7308a5329075fe8a237d19196df15609a8a120b618f7a41df59",
+    "mypy.log": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff",
+    "wrapper-v2.diff": "eb602d0e2626de2b97afcf9b34070591832f09540f41a8569f034d4c6e0a186e",
+    "commands-UNBOUND.json": "05423fb4056f97330b68ba82c54757d3c0487a887e7053f3fed4b43de41ff151",
+    "volume_prep.fragment.py": "df1db3f6d43c319aa920799fe6972d95190f522787dfe651259f8ba7f8fbcde3",
+    "test_admin_native.py": "fdfd589f89ab4ce0c833af4dfd9263352d241e9c8ceef7e596750e70b63572cd",
+    "container_driver.py": "99df0ec898a6f24f31d3cb6c97cfaeaf26033ac14e1b1b39b701a4c8b80275b3",
+    "runner.py": "260056638481d091ffad39c357f3ad73adbe936be3e3e306ea1ac894ac317eb4",
+    "judge_admin.py": "4865c880e5cd2aeb5df104f7865c48da6ba87870329bcf80f8145b9961a61abb",
+    "requirements.json": "541fb134050c0412c31188428b63f09d67297d08ae21d3ee05240dd66d961c91",
+    "frozen_inputs.py": "5089436fad2818178c3fb3050f69ca43fbc16a471f16f2ea5d15229cd25469be",
+    "finalize_wrapper.py": "de66c3856cae9f57135617a572492bffb8728488ba472780a05305796e2cbe53",
+    "owned_context_resource.py": "378a1f91d4bc76145f46990da77bc54c56ab8dfd6fd928518bbac4f76a11b9e8",
+    "ruff-judge_admin.log": "e99c3d3ef9b7b627d080ef96fd761d68a2e9e38cb2bcb34784b555420c7999da",
+    "ruff-final-judge_admin.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "ruff-container_driver.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "ruff-runner.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "ruff-final-finalize_wrapper.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "ruff-final-frozen_inputs.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+  },
+  "change": "Exact VOLUME3 native prepare_owned_volume + strict stamp/judge_volume_prep; main calls+prints before sole control; runner adds one required typed setup receipt. All old pass conjunctions and resource predicate bodies remain held.",
+  "prep": "Only fixed /scratch RW and same-volume RO alias, both NOFOLLOW held directory FDs, actual same native inode/path identities and empty aliases before mutation, distinct mountIDs/RW-RO/fstatvfs; one fchown0:0/fchmod0755/fsync; native before/after full9 receipt and both FDs closed. No before UID assumption, recursive/path chown, foreign paths or capability/budget change.",
+  "static": "Expanded strict typed judge mypy + full Ruff/format PASS; changed wrapper E9/F+format PASS; additive AST/body/input proof PASS. First TRY300 lint stop preserved; scoped comment only keeps validator AST exact. Unchanged fdfd source statics and exact V3 DATA18 predicates reused, not rerun.",
+  "native_scope": {
+    "file": "tests/unit/service/test_admin_native.py",
+    "function": "_native_admin_control",
+    "controls": 1,
+    "role_children": 4,
+    "filesystem_requests": 6,
+    "ordinary_pytest_tests": 0,
+    "Root2_Root12_IR26_replay": false
+  },
+  "next": "Parent binds exact adopted pure frozen source via commands-UNBOUND.json, then first strict native Admin control; no native run or acceptance inherited from VOLUME3.",
+  "remaining": [
+    "First local actual native Core1001/Portal1002 Admin roundtrip UNRUN",
+    "Actual ARM/default-service/vault/target/P0/fullphase acceptance OPEN",
+    "Existing absent effect/state/risk/other producers stay UNAVAILABLE",
+    "Integrated review/SIZE/final gates parent-owned"
+  ]
+}

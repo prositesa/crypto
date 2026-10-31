@@ -1,0 +1,58 @@
+{
+  "checks": [
+    {
+      "file": "container_driver.py",
+      "check": "Ruff E9/F + format",
+      "exit": 0,
+      "log": "ruff-container_driver.log"
+    },
+    {
+      "file": "runner.py",
+      "check": "Ruff E9/F + format",
+      "exit": 0,
+      "log": "ruff-runner.log"
+    },
+    {
+      "file": "judge_admin.py",
+      "check": "Ruff full",
+      "exit": 0,
+      "log": "ruff-final-judge_admin.log"
+    },
+    {
+      "file": "judge_admin.py",
+      "check": "format",
+      "exit": 0
+    },
+    {
+      "file": "finalize_wrapper.py",
+      "check": "Ruff E9/F",
+      "exit": 0,
+      "log": "ruff-final-finalize_wrapper.log"
+    },
+    {
+      "file": "finalize_wrapper.py",
+      "check": "format",
+      "exit": 0
+    },
+    {
+      "file": "frozen_inputs.py",
+      "check": "Ruff E9/F",
+      "exit": 0,
+      "log": "ruff-final-frozen_inputs.log"
+    },
+    {
+      "file": "frozen_inputs.py",
+      "check": "format",
+      "exit": 0
+    },
+    {
+      "file": "judge_admin.py",
+      "check": "locked strict mypy",
+      "exit": 0,
+      "log": "mypy.log"
+    }
+  ],
+  "native_executed": false,
+  "source_fdfd_Ruff_mypy_reused_from_immutable_v1": true,
+  "preserved_first_failure": "ruff-judge_admin.log (TRY300 lint only; new validator AST unchanged)"
+}

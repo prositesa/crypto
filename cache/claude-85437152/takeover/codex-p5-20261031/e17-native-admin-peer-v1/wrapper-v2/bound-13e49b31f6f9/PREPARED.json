@@ -1,0 +1,48 @@
+{
+  "state": "PREPARED_UNRUN",
+  "native_executed": false,
+  "phase_ready": false,
+  "binding": {
+    "format": "p5.admin-native.bound.v1",
+    "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-admin-native-pure1",
+    "head": "13e49b31f6f924e5dbc49cad9b832d013f8e7691",
+    "archive_sha256": "6da13e1b5de81de2a4b6bdf9a9ff3dc74174fdb39929be57cc078dc1a0066809",
+    "manifest_sha256": "12c0ee54e4096068915008cb066e380534cf3924d52236523f6d4cbb5267bb04",
+    "file_count": 2030,
+    "native_ast": {
+      "tests/unit/service/test_admin_native.py::_native_admin_control": "f0f3da40925f7386485af1366858b2fa7037972d693b95ab04ae40e541845424"
+    },
+    "critical_pins": {
+      "src/trader/sys/service/admin_composition.py": "fc173832dcc1ed2296ce6e32b91648ece375338c6d84cb287122abfe8990c4bd",
+      "src/trader/sys/service/admin_reads.py": "e0986ecac5587c5b09bd25c286232ffeaf39a0355a02a1d5d5b10c9a932e7fa7",
+      "src/trader/sys/service/admin_wiring.py": "02e1aaeacf03a8e52915e248ba738301289d6f9335b0d3df88f34d87f89f9929",
+      "src/trader/sys/service/server.py": "49ed902e4b18ec348c049d227f8f5dcdc26bc1be5a7b9161c0e71006723792b4",
+      "src/trader/sys/service/app.py": "8fe1f88ca0f8a75fb6ecd04004c416f04a3c8fa26a2d431936bcf5b6718d458e",
+      "src/trader/store/runtime.py": "f1723706fdeaae1bfff32002ce7102182ac9414ae41bc9d22a913cb43de94609",
+      "src/trader/admin/api/api.py": "0c92603e0f16465c9ecc78d9adba8de59435c7179faa51e23cfd0c2feb59d17b",
+      "scripts/linux_gate.py": "178b6c94c525a5b996c9fa0c0a6440eafa49ffa9ffb518865175609aed5e8107",
+      "scripts/linux_uid_peer_fixture.py": "0e768e005e9005d82fb34b6a9ec40dbca6dd49310d00bfdcd42e492ccb4cd373",
+      "tests/unit/service/test_admin_native.py": "fdfd589f89ab4ce0c833af4dfd9263352d241e9c8ceef7e596750e70b63572cd"
+    },
+    "control_kind": "native-Core-admin-peer"
+  },
+  "artifacts": {
+    "container_driver.py": "892912041d6817f71d530b1ae5f3d42a35f133f29c07b795a84e635fe80b9424",
+    "frozen-proof.json": "255a0870eb15872c7c90f4b64adfc836f842a14e6ca60617e43c7622c9d92e19",
+    "frozen_inputs.py": "5089436fad2818178c3fb3050f69ca43fbc16a471f16f2ea5d15229cd25469be",
+    "judge_admin.py": "4865c880e5cd2aeb5df104f7865c48da6ba87870329bcf80f8145b9961a61abb",
+    "module-AST-proof.json": "c0960a42b65ad938bd51e536cd79d5357c6c8f7df0ccb66b28a75f813ff66c82",
+    "owned_context_resource.py": "378a1f91d4bc76145f46990da77bc54c56ab8dfd6fd928518bbac4f76a11b9e8",
+    "requirements.json": "7e67f6d3c78e5c91091673c1bb42b8f6b11408acbb1faf00cbc07ff45f584568",
+    "runner.py": "1aabd9f463af13da38df2ead4b039d49f7a1b8d0a091cf2cd0464a1a8d5f457e"
+  },
+  "command": [
+    "C:/Python314/python.exe",
+    "-I",
+    "-B",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\takeover\\codex-p5-20261031\\e17-native-admin-peer-v1\\wrapper-v2\\bound-13e49b31f6f9\\runner.py",
+    "--label",
+    "P5-ADMIN-ROOT-FIRST"
+  ],
+  "scope": "Actual Core1001/AdminServerFactory/Store peer roundtrips; unused market/health DATA, no full-service/vault/ARM/phase acceptance"
+}

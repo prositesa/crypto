@@ -1,0 +1,559 @@
+{
+  "state": "NATIVE_ROOT_IR26_RED_OR_UNQUALIFIED",
+  "qualified": false,
+  "phase_ready": false,
+  "binding": {
+    "format": "p6.ir26.root-cancel.bound.v1",
+    "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-ir26-diag2-pure",
+    "head": "6978e48b69aab044757eae7ad979b5082d78c589",
+    "archive_sha256": "201c672819de1bf16c2d0f273de2302beeddf65250f67a34ff554417a4518f78",
+    "manifest_sha256": "22e923d2c66354827601649f69d6fa9dcde0dfb19de4eb407dca0511e5b2ba7f",
+    "file_count": 2183,
+    "native_ast": {
+      "tests/unit/deploy/test_brain_status_cancel_native.py::_native_status_cancel_retention_control": "961e553e9d4be8ee0088d5d13bdb0d842e4a346ebba0c2ab96531cd002bef0c0"
+    },
+    "critical_pins": {
+      "deploy/router/brain_account_homes.py": "b938d579fb98217e09aac7b5eaa248defdd23a5264540d3313a940333717d959",
+      "deploy/router/brain_clock_probe.py": "259b6ddff0f614e0e164498865614f6230748413c074484b558af55c678e9cf3",
+      "deploy/router/brain_root_policy.py": "0dd54309e51bdfd27ede5d20f600a01b2742cadfce9c01db414b67780905bc31",
+      "deploy/router/brain_runtime_policy.py": "965ec5801a1e2a48e27971c843867e3c15dcb36c6aaa0c45c0e0dd2f6d108d59",
+      "deploy/router/brain_spawn_helper.py": "c4a8ad3f29959d9e4fc1bab20832fcd8dda40201154bf6f680360b82c373015c",
+      "deploy/router/brain_startup_coordinator.py": "1354689f8e0a3b00317fc172b6eb945da001b2ab5f5cd41afcd7492b8bc9041f",
+      "deploy/router/supervisor.py": "e9aa036273214a4932883cea8b8300589e45e9ab1b922c58ef611241e8b65594",
+      "deploy/router/supervisor_image.py": "76f81778225865f1ac3a1333518af6e2f06d957e8ea1de70f54c949ba07a551b",
+      "scripts/linux-runner.Dockerfile": "23fd6428b283d635ec0d2557a2231a0419b03d392de72be14613f2bec2161edf",
+      "scripts/linux_gate.py": "178b6c94c525a5b996c9fa0c0a6440eafa49ffa9ffb518865175609aed5e8107",
+      "src/trader/agent/brain/runtime.py": "02cd62747742cb395bc1722f162ff2147e0f9f10017c035d2d260a594e2e9a15",
+      "src/trader_safebox/attestd/helper_client.py": "efc605c37db75815f31cdd2a148a0bd94d13d0b8b236624b0a14fac864281b48",
+      "src/trader_safebox/attestd/status_execution.py": "ed88e89dad890f3dae78ef31ca3321ed9e5c095c3a7174f79624bb0f883ac5ed",
+      "src/trader_safebox/attestd/transport_policy.py": "6569689054621ee8e5e4731a2253fb6b287de89645b69295f2763c17338a8d15",
+      "tests/unit/deploy/test_brain_clock_daemon_relay.py": "aca9af0d5eda204bb87674dc92bfa11e11df75628e121ddccb0fb471897d3d1f",
+      "tests/unit/deploy/test_brain_clock_observer.py": "6dbc0da70b827a0c01b5f424805212c41f979636e96fa56899aac52429b27519",
+      "tests/unit/deploy/test_brain_clock_observer_lifecycle.py": "03f419044b2f2327a91a1507bfc4f97b4b07cda840ef3c3bfc6dc02da0e46ebf",
+      "tests/unit/deploy/test_brain_clock_proc_identity.py": "a0947eae603b3101ef3cff8250281eb9efd21a10c57b888cf7814ea339cc4972",
+      "tests/unit/deploy/test_brain_spawn_helper.py": "989c9a346f62f4dfefcc27d457f91e09282e920f3b038f803379c1a21a2cbe30",
+      "tests/unit/deploy/test_brain_status_cancel_native.py": "45653093281e3c32dd7299febae9613f460b0194eac5174d2896f08b34594aad",
+      "tests/unit/deploy/test_image_context.py": "a31d644bbfb920dae27b34682b6215cff9158a0181c1f41efce2f129e2e17602"
+    },
+    "stage_hashes": {
+      "/usr/local/lib/trader-vps/brain_startup_coordinator.py": "1354689f8e0a3b00317fc172b6eb945da001b2ab5f5cd41afcd7492b8bc9041f",
+      "/usr/local/lib/trader-vps/brain_clock_probe.py": "259b6ddff0f614e0e164498865614f6230748413c074484b558af55c678e9cf3",
+      "/usr/local/lib/trader-vps/brain_account_homes.py": "b938d579fb98217e09aac7b5eaa248defdd23a5264540d3313a940333717d959",
+      "/usr/local/lib/trader-vps/brain_root_policy.py": "0dd54309e51bdfd27ede5d20f600a01b2742cadfce9c01db414b67780905bc31",
+      "/usr/local/lib/trader-vps/brain_spawn_helper.py": "c4a8ad3f29959d9e4fc1bab20832fcd8dda40201154bf6f680360b82c373015c",
+      "/run/brain/runtime-policy.json": "4af79eceb5b1912a04237821a4eac9004d5d3eae5f73b8ca3cafaafa306cf739"
+    },
+    "control_kind": "paired-ir26"
+  },
+  "label": "P6-IR26-ROOT-VOLUME3",
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "resource_inspector_sha256": "378a1f91d4bc76145f46990da77bc54c56ab8dfd6fd928518bbac4f76a11b9e8",
+  "native_controls": 1,
+  "old_root12_or_root2_replayed": false,
+  "owned_volume": {
+    "name": "trader-p6-ir26-efaeba9e6198298e524ec056",
+    "labels": {
+      "trader.root-audit.owner": "P6-IR26-ROOT-VOLUME3",
+      "trader.root-audit.nonce": "efaeba9e6198298e524ec056"
+    },
+    "created": true,
+    "removed": true,
+    "cleanup_completed": true,
+    "foreign_touches": 0,
+    "create_exit": 0,
+    "inspect_before": {
+      "name": "trader-p6-ir26-efaeba9e6198298e524ec056",
+      "driver": "local",
+      "scope": "local",
+      "created": "2026-10-31T20:17:21Z",
+      "labels": {
+        "trader.root-audit.nonce": "efaeba9e6198298e524ec056",
+        "trader.root-audit.owner": "P6-IR26-ROOT-VOLUME3"
+      },
+      "options": null,
+      "mountpoint": "/var/lib/docker/volumes/trader-p6-ir26-efaeba9e6198298e524ec056/_data"
+    },
+    "inspect_after": {
+      "name": "trader-p6-ir26-efaeba9e6198298e524ec056",
+      "driver": "local",
+      "scope": "local",
+      "created": "2026-10-31T20:17:21Z",
+      "labels": {
+        "trader.root-audit.nonce": "efaeba9e6198298e524ec056",
+        "trader.root-audit.owner": "P6-IR26-ROOT-VOLUME3"
+      },
+      "options": null,
+      "mountpoint": "/var/lib/docker/volumes/trader-p6-ir26-efaeba9e6198298e524ec056/_data"
+    },
+    "remove_exit": 0
+  },
+  "owned_container": {
+    "owner": "P6-IR26-ROOT-VOLUME3",
+    "owned_id": "c1857d44848bd724da061161fc41a1f6cffb3107c280b7e52f37a7ffaa04729f",
+    "slot": "trader-linux-slot-0",
+    "created": true,
+    "started_immediately": true,
+    "removed": true,
+    "cleanup_completed": true,
+    "foreign_touches": 0,
+    "same_official_slots": 6,
+    "native_timeout_s": 300,
+    "slot_wait_bound_s": 7200,
+    "auto_remove": false,
+    "create_argv": [
+      "docker",
+      "create",
+      "--name",
+      "trader-linux-slot-0",
+      "--init",
+      "--pull=never",
+      "--platform",
+      "linux/amd64",
+      "--network",
+      "none",
+      "--user",
+      "0:0",
+      "--memory",
+      "4g",
+      "--workdir",
+      "/work",
+      "--label",
+      "trader.linux-gate=1",
+      "--label",
+      "trader.linux-gate.label=P6-IR26-ROOT-VOLUME3",
+      "--label",
+      "trader.linux-gate.step=native-root-status-cancel-retention",
+      "--label",
+      "trader.root-audit.owner=P6-IR26-ROOT-VOLUME3",
+      "--mount",
+      "type=bind,source=C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-ir26-diag2-pure\\source,target=/src,readonly",
+      "--mount",
+      "type=volume,source=trader-p6-ir26-efaeba9e6198298e524ec056,target=/scratch",
+      "--mount",
+      "type=volume,source=trader-p6-ir26-efaeba9e6198298e524ec056,target=/run/trader-brain-context,readonly",
+      "--mount",
+      "type=bind,source=C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-ir26-diag2-pure\\manifest.json,target=/root-clock-frozen-manifest.json,readonly",
+      "trader-linux-test:c4c2f8cdce5c",
+      "/opt/venv/bin/python",
+      "-B",
+      "-I",
+      "/src/scripts/linux_gate.py",
+      "inner",
+      "run",
+      "--",
+      "/opt/venv/bin/python",
+      "-I",
+      "-B",
+      "-c",
+      "import base64,zlib,hashlib;d=zlib.decompress(base64.b64decode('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'));assert hashlib.sha256(d).hexdigest()=='37660c91454084e880d9030c5a8d48428186015ad279a0f975a6b9489eafbddd';exec(compile(d,'<owned-clock-driver>','exec'),{'__name__':'__main__'})",
+      "22e923d2c66354827601649f69d6fa9dcde0dfb19de4eb407dca0511e5b2ba7f",
+      "6978e48b69aab044757eae7ad979b5082d78c589",
+      "201c672819de1bf16c2d0f273de2302beeddf65250f67a34ff554417a4518f78",
+      "2183"
+    ],
+    "immediate_inspect": {
+      "id": "c1857d44848bd724da061161fc41a1f6cffb3107c280b7e52f37a7ffaa04729f",
+      "name": "/trader-linux-slot-0",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "state": "exited",
+      "running": false,
+      "exit_code": 1,
+      "oom": false,
+      "user": "0:0",
+      "owner": "P6-IR26-ROOT-VOLUME3",
+      "label": "P6-IR26-ROOT-VOLUME3",
+      "step": "native-root-status-cancel-retention",
+      "network": "none",
+      "memory": 4294967296,
+      "privileged": false,
+      "cap_add": null,
+      "security_opt": null,
+      "auto_remove": false,
+      "mounts": [
+        {
+          "destination": "/root-clock-frozen-manifest.json",
+          "type": "bind",
+          "rw": false,
+          "name": "",
+          "source": "/run/desktop/mnt/host/c/Users/NSDAA/CRYPTO/.cache/p6-ir26-diag2-pure/manifest.json"
+        },
+        {
+          "destination": "/scratch",
+          "type": "volume",
+          "rw": true,
+          "name": "trader-p6-ir26-efaeba9e6198298e524ec056",
+          "source": "/var/lib/docker/volumes/trader-p6-ir26-efaeba9e6198298e524ec056/_data"
+        },
+        {
+          "destination": "/src",
+          "type": "bind",
+          "rw": false,
+          "name": "",
+          "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-ir26-diag2-pure\\source"
+        },
+        {
+          "destination": "/run/trader-brain-context",
+          "type": "volume",
+          "rw": false,
+          "name": "trader-p6-ir26-efaeba9e6198298e524ec056",
+          "source": "/var/lib/docker/volumes/trader-p6-ir26-efaeba9e6198298e524ec056/_data"
+        }
+      ],
+      "tmpfs": {},
+      "configured_volumes": {},
+      "readonly_rootfs": false,
+      "optional_nulls_normalized": [
+        "tmpfs",
+        "configured_volumes"
+      ]
+    },
+    "qualification_inspect_held": true,
+    "remove_exit": 0,
+    "attach_exit": 1,
+    "timed_out": false,
+    "slot_wait_elapsed_ms": 98305
+  },
+  "instrumentation_before_after_held": true,
+  "source_zip_manifest_before_after_held": true,
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "owned_volume_preparation": {
+    "held": true,
+    "receipt": {
+      "status": "IR26_OWNED_VOLUME_PREP",
+      "rw_path": "/scratch",
+      "ro_path": "/run/trader-brain-context",
+      "before_full_stamp": [
+        2096,
+        219228,
+        16877,
+        1000,
+        1000,
+        2,
+        4096,
+        1792043248000000000,
+        1793477841660290587
+      ],
+      "after_full_stamp": [
+        2096,
+        219228,
+        16877,
+        0,
+        0,
+        2,
+        4096,
+        1792043248000000000,
+        1793477902678551310
+      ],
+      "mount_before": {
+        "/scratch": {
+          "mount_id": 457,
+          "parent_id": 446,
+          "device": 2096,
+          "inode": 219228,
+          "readonly": false
+        },
+        "/run/trader-brain-context": {
+          "mount_id": 462,
+          "parent_id": 446,
+          "device": 2096,
+          "inode": 219228,
+          "readonly": true
+        }
+      },
+      "mount_after": {
+        "/scratch": {
+          "mount_id": 457,
+          "parent_id": 446,
+          "device": 2096,
+          "inode": 219228,
+          "readonly": false
+        },
+        "/run/trader-brain-context": {
+          "mount_id": 462,
+          "parent_id": 446,
+          "device": 2096,
+          "inode": 219228,
+          "readonly": true
+        }
+      },
+      "empty_before": true,
+      "empty_after": true,
+      "aliases_path_fd_full_identity_held": true,
+      "rw_native_writable": true,
+      "ro_native_readonly": true,
+      "fds_closed": [
+        true,
+        true
+      ]
+    }
+  },
+  "code_diagnosis": {
+    "held": true,
+    "available": true,
+    "chain": [
+      {
+        "frames": [
+          {
+            "function": "_case_process",
+            "line": 1128,
+            "literal_reason": null,
+            "source": "tests/unit/deploy/test_brain_status_cancel_native.py"
+          },
+          {
+            "function": "_case",
+            "line": 1037,
+            "literal_reason": "PRODUCT_RESULT_MISSING",
+            "source": "tests/unit/deploy/test_brain_status_cancel_native.py"
+          },
+          {
+            "function": "_need",
+            "line": 68,
+            "literal_reason": null,
+            "source": "tests/unit/deploy/test_brain_status_cancel_native.py"
+          }
+        ]
+      },
+      {
+        "frames": [
+          {
+            "function": "_case",
+            "line": 832,
+            "literal_reason": null,
+            "source": "tests/unit/deploy/test_brain_status_cancel_native.py"
+          },
+          {
+            "function": "_receive",
+            "line": 100,
+            "literal_reason": "PRIVATE_DATA_FRAMING_REFUSED",
+            "source": "tests/unit/deploy/test_brain_status_cancel_native.py"
+          },
+          {
+            "function": "_need",
+            "line": 68,
+            "literal_reason": null,
+            "source": "tests/unit/deploy/test_brain_status_cancel_native.py"
+          }
+        ]
+      }
+    ],
+    "truncated": false
+  },
+  "bounded_only": true,
+  "exit": 1,
+  "timed_out": false,
+  "resources_held": true,
+  "driver_held": true,
+  "authored_proof_held": false,
+  "native": {
+    "started_utc": "2026-10-31T20:17:22.867767+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 58916,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 24.7,
+        "tail": "{\"files\": 2183, \"directories\": 183, \"skipped\": 0}",
+        "files": 2183,
+        "directories": 183,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 1.4,
+        "tail": "WARNING: The directory '/home/tester/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag."
+      },
+      "run": {
+        "exit": 1,
+        "seconds": 69.9,
+        "tail": ""
+      }
+    }
+  },
+  "preconditions": [
+    {
+      "status": "CLOCK_DRIVER_PRECONDITIONS",
+      "root": {
+        "pid": 14,
+        "uid": [
+          0,
+          0,
+          0
+        ],
+        "gid": [
+          0,
+          0,
+          0
+        ],
+        "cap_eff": "00000000a80425fb",
+        "cap_bnd": "00000000a80425fb"
+      },
+      "source_readonly": true,
+      "cwd": "/work",
+      "requested_controls": 1,
+      "run_mount": {
+        "root_mount": {
+          "mount_id": 446,
+          "parent_id": 333,
+          "device": "0:84",
+          "root_path_sha256": "8a5edab282632443219e051e4ade2d1d5bbc671c781051bf1437897cbdfea0f1",
+          "mountpoint": "/",
+          "filesystem": "overlay",
+          "writable": true
+        },
+        "cover_mount": {
+          "mount_id": 446,
+          "parent_id": 333,
+          "device": "0:84",
+          "root_path_sha256": "8a5edab282632443219e051e4ade2d1d5bbc671c781051bf1437897cbdfea0f1",
+          "mountpoint": "/",
+          "filesystem": "overlay",
+          "writable": true
+        },
+        "root_st_dev": 84,
+        "path_st_dev": 84,
+        "same_root_mount": true,
+        "raw_mountinfo_sha256": "4f18ae30ecad9a0d18eb1dc7137ba4dd59f594e9998518646d837cd7dd0a8cd1"
+      },
+      "fixed_parent_mount": {
+        "root_mount": {
+          "mount_id": 446,
+          "parent_id": 333,
+          "device": "0:84",
+          "root_path_sha256": "8a5edab282632443219e051e4ade2d1d5bbc671c781051bf1437897cbdfea0f1",
+          "mountpoint": "/",
+          "filesystem": "overlay",
+          "writable": true
+        },
+        "cover_mount": {
+          "mount_id": 446,
+          "parent_id": 333,
+          "device": "0:84",
+          "root_path_sha256": "8a5edab282632443219e051e4ade2d1d5bbc671c781051bf1437897cbdfea0f1",
+          "mountpoint": "/",
+          "filesystem": "overlay",
+          "writable": true
+        },
+        "root_st_dev": 84,
+        "path_st_dev": 84,
+        "same_root_mount": true,
+        "raw_mountinfo_sha256": "4f18ae30ecad9a0d18eb1dc7137ba4dd59f594e9998518646d837cd7dd0a8cd1"
+      },
+      "fixture_paths_absent": true,
+      "context_mount": {
+        "/scratch": {
+          "mount_id": 457,
+          "parent_id": 446,
+          "device": 2096,
+          "inode": 219228,
+          "readonly": false
+        },
+        "/run/trader-brain-context": {
+          "mount_id": 462,
+          "parent_id": 446,
+          "device": 2096,
+          "inode": 219228,
+          "readonly": true
+        }
+      },
+      "phase_ready": false
+    }
+  ],
+  "final_reports": [
+    {
+      "status": "CLOCK_DRIVER_FINAL",
+      "original_failure_reraised": true,
+      "controls_requested": 1,
+      "returned": [
+        {
+          "function": "_native_status_cancel_retention_control",
+          "worker_pid": 15,
+          "native_wait_status": 256,
+          "eof": true,
+          "pidfd_owned_and_closed": true,
+          "reaped": true
+        }
+      ],
+      "native_cleanup_complete": true,
+      "checks": {
+        "root_staged_source_removed": true,
+        "source_identity_held": true,
+        "work_identity_held": true,
+        "root_identity_held": true,
+        "fd_identity_held": true,
+        "process_identity_held": true,
+        "owned_context_volume_empty": true,
+        "context_mount_identity_held": true,
+        "children_after": [],
+        "run_mount_identity_held": true,
+        "fixed_parent_mount_identity_held": true
+      },
+      "fixture_owns_staging": true,
+      "full_installed_factory_or_P0": false,
+      "phase_ready": false
+    }
+  ],
+  "root_proofs": [
+    {
+      "diagnosis": {
+        "available": true,
+        "chain": [
+          {
+            "frames": [
+              {
+                "function": "_case_process",
+                "line": 1128,
+                "literal_reason": null,
+                "source": "tests/unit/deploy/test_brain_status_cancel_native.py"
+              },
+              {
+                "function": "_case",
+                "line": 1037,
+                "literal_reason": "PRODUCT_RESULT_MISSING",
+                "source": "tests/unit/deploy/test_brain_status_cancel_native.py"
+              },
+              {
+                "function": "_need",
+                "line": 68,
+                "literal_reason": null,
+                "source": "tests/unit/deploy/test_brain_status_cancel_native.py"
+              }
+            ]
+          },
+          {
+            "frames": [
+              {
+                "function": "_case",
+                "line": 832,
+                "literal_reason": null,
+                "source": "tests/unit/deploy/test_brain_status_cancel_native.py"
+              },
+              {
+                "function": "_receive",
+                "line": 100,
+                "literal_reason": "PRIVATE_DATA_FRAMING_REFUSED",
+                "source": "tests/unit/deploy/test_brain_status_cancel_native.py"
+              },
+              {
+                "function": "_need",
+                "line": 68,
+                "literal_reason": null,
+                "source": "tests/unit/deploy/test_brain_status_cancel_native.py"
+              }
+            ]
+          }
+        ],
+        "source_sha256": "45653093281e3c32dd7299febae9613f460b0194eac5174d2896f08b34594aad",
+        "truncated": false
+      },
+      "error_class": "AssertionError",
+      "event": "IR26_CASE_ERROR"
+    }
+  ],
+  "log_sha256": "c9ebb9335a8a3516416a4d0188628ab22d1c92e7300d2d8db7d593c8c67001ef",
+  "provider_or_signature_acceptance": false,
+  "target_or_P0_acceptance": false,
+  "full_installed_factory_acceptance": false,
+  "relay_or_causal_control_executed": true,
+  "causal_evidence_held": false
+}

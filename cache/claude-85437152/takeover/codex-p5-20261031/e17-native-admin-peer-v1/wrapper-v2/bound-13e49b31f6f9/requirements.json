@@ -1,0 +1,72 @@
+{
+  "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "image_tag": "trader-linux-test:c4c2f8cdce5c",
+  "gate_sha256": "178b6c94c525a5b996c9fa0c0a6440eafa49ffa9ffb518865175609aed5e8107",
+  "expected_gate_api_ast": {
+    "Mount": "b981916dc0b6e939c47c9047da78b3d7806b6cf7511e6dde5842c764de7ba5bd",
+    "ContainerSpec": "2b5ce5da2e9db94f853defbad9ced90f531fe1198e16fc34d3f3191844ba28f8",
+    "ContainerOutcome": "9443066c2888c458b6a542ad7af2e947b55b917f07f861216c9792618bbddb59",
+    "inner_command": "76fac41c1e15a1bd13d404fb6d56effdcb2220fc7d90dee05fca2d7884b4c85c",
+    "source_mount": "06f7120e23ca31df427156a327ff6589fb6ed29ee0cdc83edeab676cd2761460",
+    "create_args": "86980a4d4bf2a850cfc21a60a084c2b49a8bef5d98fa39e9d290c745acc030e9",
+    "find_result": "c73cc535379c40b2863781dd78a51970974b02369f6e9e4a906139dd54b5a0cf",
+    "snapshot": "880451c497e970c23ee8bd2b4716eb0f29658fdea38bbf6056dcf79d40cce9a3",
+    "_InnerRun.prepare": "b7cd1c5949cdd395ddc1d12d2a28b72d0c80659f7fd0a1c9066e48834870a58a",
+    "_InnerRun.environment": "3846ee06ddd5c93cce81e551afdf74928d2a8eddfac304f477d50ad8a892b0b0",
+    "_InnerRun.finish": "d631880bac4861fb4954ea28bfae321e2a0799f1634eaf860aba5ec31b8deb64",
+    "inner_main": "48a2ecf5739646af80cf7adfaa1bc9a2b6caf9407feb1bed628f7f6c0e772bb7"
+  },
+  "expected_gate_constants": {
+    "SOURCE_MOUNT": "/src",
+    "WORK": "/work",
+    "SCRATCH": "/scratch",
+    "VENV_PYTHON": "/opt/venv/bin/python",
+    "MEMORY_LIMIT": "4g",
+    "SLOT_COUNT": 6,
+    "SLOT_PREFIX": "trader-linux-slot-",
+    "LABEL_KEY": "trader.linux-gate",
+    "SLOT_WAIT_S": 7200,
+    "SLOT_POLL_S": 10
+  },
+  "format": "p5.admin-native.requirements.v2",
+  "expected_step": "native-real-Core-admin-peer",
+  "inspector_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\takeover\\codex-p5-20261031\\e17-native-admin-peer-v1\\wrapper-v2\\bound-13e49b31f6f9\\owned_context_resource.py",
+  "inspector_sha256": "378a1f91d4bc76145f46990da77bc54c56ab8dfd6fd928518bbac4f76a11b9e8",
+  "native_timeout_s": 300,
+  "worker_timeout_s": 45,
+  "manifest_target": "/root-clock-frozen-manifest.json",
+  "old_heads_rejected": [],
+  "expected_head": "13e49b31f6f924e5dbc49cad9b832d013f8e7691",
+  "expected_file_count": 2030,
+  "expected_archive_sha256": "6da13e1b5de81de2a4b6bdf9a9ff3dc74174fdb39929be57cc078dc1a0066809",
+  "native_functions": {
+    "tests/unit/service/test_admin_native.py": "_native_admin_control"
+  },
+  "cases": [
+    "_native_admin_control"
+  ],
+  "expected_critical_pins": {
+    "src/trader/sys/service/admin_composition.py": "fc173832dcc1ed2296ce6e32b91648ece375338c6d84cb287122abfe8990c4bd",
+    "src/trader/sys/service/admin_reads.py": "e0986ecac5587c5b09bd25c286232ffeaf39a0355a02a1d5d5b10c9a932e7fa7",
+    "src/trader/sys/service/admin_wiring.py": "02e1aaeacf03a8e52915e248ba738301289d6f9335b0d3df88f34d87f89f9929",
+    "src/trader/sys/service/server.py": "49ed902e4b18ec348c049d227f8f5dcdc26bc1be5a7b9161c0e71006723792b4",
+    "src/trader/sys/service/app.py": "8fe1f88ca0f8a75fb6ecd04004c416f04a3c8fa26a2d431936bcf5b6718d458e",
+    "src/trader/store/runtime.py": "f1723706fdeaae1bfff32002ce7102182ac9414ae41bc9d22a913cb43de94609",
+    "src/trader/admin/api/api.py": "0c92603e0f16465c9ecc78d9adba8de59435c7179faa51e23cfd0c2feb59d17b",
+    "scripts/linux_gate.py": "178b6c94c525a5b996c9fa0c0a6440eafa49ffa9ffb518865175609aed5e8107",
+    "scripts/linux_uid_peer_fixture.py": "0e768e005e9005d82fb34b6a9ec40dbca6dd49310d00bfdcd42e492ccb4cd373",
+    "tests/unit/service/test_admin_native.py": "fdfd589f89ab4ce0c833af4dfd9263352d241e9c8ceef7e596750e70b63572cd"
+  },
+  "critical_paths": [
+    "src/trader/sys/service/admin_composition.py",
+    "src/trader/sys/service/admin_reads.py",
+    "src/trader/sys/service/admin_wiring.py",
+    "src/trader/sys/service/server.py",
+    "src/trader/sys/service/app.py",
+    "src/trader/store/runtime.py",
+    "src/trader/admin/api/api.py",
+    "scripts/linux_gate.py",
+    "scripts/linux_uid_peer_fixture.py",
+    "tests/unit/service/test_admin_native.py"
+  ]
+}

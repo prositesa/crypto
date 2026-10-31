@@ -1,0 +1,37 @@
+{
+  "format": "p6.P0-human-reviewable-hardware-kit.v1",
+  "image": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\router\\trader-p0-0.1.0-arm64.tar",
+  "image_sha256": "33cbd90cb3a9fff9dbb328fceb9833095d9463e2e3f9d854cf8a9581ee32bce2",
+  "image_bytes": 152995840,
+  "source_sha256": "327ad53d98a7ddb7bdb6f2288e4b1e78c9576f3323ec34fd12309cf8b8141dc1",
+  "run_id": "aab47684f6504a208dbec37e8c95d52d",
+  "files": {
+    "01-setup.rsc": "ec6cc860a3dcff6595b18a1e1d8f3182002cb2c48202274506642a2aafc85c0f",
+    "02-start-server.rsc": "2419d502aca5a5ee2aba0b862d14efdd7c997f8aef63e0181cb5b88f5c15c838",
+    "03-start-client.rsc": "4347dfe81c5af3eee2f8ecfada5192bf3ebc0fc73214597e305ff668c97517e6",
+    "04-rollback-stopped.rsc": "93bdb38b34293ef39e9b828a2b7ad113fd64cd79b249aa6f26d35d00303e2f5e",
+    "RUNBOOK.txt": "e9478ff09f1b3064b5e36362989d3eaafe14ba0effba8e777351522631e77c2b"
+  },
+  "review": "RouterOS7.25 official field references +static lexical balance; actual RouterOS parse/import/run NOT performed",
+  "execution_authority": "HUMAN-only under AGENTS; no RouterOS action/user-only waiver",
+  "objects": {
+    "containers": [
+      "p0a",
+      "p0b"
+    ],
+    "interfaces": [
+      "veth-p0a",
+      "veth-p0b"
+    ],
+    "mountlist": "p0-aab47684",
+    "shared_source": "nvme1/test/data/p0",
+    "shared_destination": "/run/p0",
+    "root_dirs": [
+      "nvme1/test/p0/a",
+      "nvme1/test/p0/b"
+    ],
+    "layer_dir": "nvme1/test/p0/layers"
+  },
+  "network": "orphan veth172.31.9.2/.3, no bridge/firewall/route change; no SSH/key/env mounts",
+  "phase_closed": false
+}

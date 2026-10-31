@@ -449,8 +449,13 @@ def _closing_side(action: Action, venue: Venue) -> str:
     return "sell" if sell else "buy"
 
 
+BINANCE_ROW_PREFIX: Final = MappingProxyType({"USD_M": "BN-UM", "COIN_M": "BN-CM"})
+"""The allow-list row prefix of each Binance segment (Binance-scoped: any other segment is a
+KeyError, never the USD-M rows)."""
+
+
 def _binance_row(action: Action, cid: str, segment: str) -> tuple[str, dict[str, str]]:
-    prefix = "BN-CM" if segment == "COIN_M" else "BN-UM"
+    prefix = BINANCE_ROW_PREFIX[segment]
     side = _closing_side(action, Venue.BINANCE)
     if action.form in {Form.STOP_CLOSE_POSITION, Form.STOP_QUANTITY}:
         params = {
@@ -697,12 +702,14 @@ class BackstopWriter:
     def cancel(self, venue: Venue, symbol: str, client_id: str) -> bool:
         """Cancel one of sbox's own stops (the bridge's step (iv)); journal row first."""
         segment = _segment(venue, symbol)
-        placement = {
-            Venue.BINANCE: "BN-CM-ALGO-NEW" if segment == "COIN_M" else "BN-UM-ALGO-NEW",
-            Venue.BYBIT: "BY-ORDER-CREATE",
-            Venue.OKX: "OK-ALGO",
-            Venue.KRAKEN: "KR-W1",
-        }[venue]
+        if venue is Venue.BINANCE:
+            placement = f"{BINANCE_ROW_PREFIX[segment]}-ALGO-NEW"
+        else:
+            placement = {
+                Venue.BYBIT: "BY-ORDER-CREATE",
+                Venue.OKX: "OK-ALGO",
+                Venue.KRAKEN: "KR-W1",
+            }[venue]
         row, symbol_name, id_name = CANCEL_FOR[placement]
         params = {id_name: client_id}
         if symbol_name:

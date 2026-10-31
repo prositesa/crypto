@@ -1,0 +1,22 @@
+{
+  "state": "ROOT_EFFECTIVE_SCOPE_AMENDMENT_BEFORE_TWO_BOUNDARY_ASSERTION_EDITS",
+  "owner": "ROOT01a187fc / p6_helper_runtime same author / win-naji",
+  "claim": "7933c5b0f5cb197ff33f88f37bcd49704ba5f82237a1d9fb5cadc395dce379b6",
+  "base": "185c8ebbc4aca6c967d7295389a47efe55a59c54",
+  "effective_selectors": "Original17 e39b plus one concrete newlyidentified current-verifying selector =18 functions; no extra file ownership.",
+  "proof": [
+    {
+      "selector": "tests/unit/service/test_brain_account_status.py::test_real_current_verifying_publishes_fresh_status_intent",
+      "before_AST_sha256": "9f78adf9ef9be766b8fc63a1901ec4456292ea2be3d0451779a85df7917ae622",
+      "old_assertion": "assert all((frame.verb is not LinkVerb.ACCOUNT_CHECK for _, frame in value.runtime._outbox))"
+    },
+    {
+      "selector": "tests/unit/service/test_brain_account_status.py::test_missing_consumer_and_direct_done_ok_never_claim_completion",
+      "before_AST_sha256": "bce0ec2bbb7b388786bcdcb81de9c0d9b96659cbafcf3a83bf399cc566eead93",
+      "old_assertion": "assert all((frame.verb is not LinkVerb.ACCOUNT_CHECK for _, frame in value.runtime._outbox))"
+    }
+  ],
+  "correction": "Original preflight put obsolete no-control assertion under duplicate-verifying name, but that function only checks preserved object/file/outbox identity. Its old assertions stay EXACT. Actual no-ACCOUNT_CHECK assertions occur only in the two proven functions above; one already leased and one newly included by this amendment.",
+  "authorized_stronger_boundary": "Replace ONLY each old all(noACCOUNT_CHECK) predicate by stronger exact closed5-field AccountCheckRequest count/correlation after actual publication: current-bound True => exactly1, unbound False =>0. The first function is boundTrue; the second keeps both original parameter payloads and directDONE_OK refusal/noReports/noCanary/VERIFYING assertions. Validate actualintent/session/op/account/context hash/version1 and one realoutbox frame; duplicate verifying still cannot remint or duplicate. No fake completion/queue removal/drain to hide an expected frame.",
+  "held": "All other old assertions/decorators/params/literal budgets/semantics retained. Same4testfiles+optionalhelper; allproduction/newtransport sourcepins unchanged. This is approved R12 contract5/14 integration changing previous intent-only component boundary, not an arbitrary product/test relaxation. No native/Docker/Git/HANDOFF by author. Preserve amendment/preflight mismatch explicit in READY/delta; finalmanualclassifier/SI925 not waived."
+}

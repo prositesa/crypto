@@ -1,0 +1,11 @@
+{
+  "state": "READ_ONLY_REVIEW_PROOF_ASSERTION_STOP_NOT_SOURCE_OR_NATIVE_FAILURE",
+  "at_utc": "2026-10-31T07:23:38.384750+00:00",
+  "source_pins": [
+    "49b80eb4209594ab7f1ef86b3ceadc43027b247ed5545db860204bc21a79bc5d",
+    "6601ca3e3a34fb06cafa9d462ff3a6d9435edda99e26aa71a2bf4233e3da0d7c"
+  ],
+  "error": "AssertionError in independent pure-AST normalization proof",
+  "cause": "Reviewer comparator matched both existing payload-selection elif fault==unbound-account and the new schema-validation guard. It removed original None payload branch in its in-memory comparison only. Source bytes/native evidence untouched.",
+  "minimal_proof_correction": "Match new schema guard by its ValidationError pytest.raises body, preserving the earlier payload-selector branch; no source/test/assertion/native change."
+}

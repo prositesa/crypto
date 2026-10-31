@@ -1,0 +1,71 @@
+{
+  "source_before_sha256": "e09139c8e14e3f57bbeba525f30e08179d3ba13a1b1507e3091b2e9fade2a7f8",
+  "source_after_sha256": "0c94d163aff9b1d26f928b9e2ce32d486ba4ced501cabd0bed60a665a9e68471",
+  "changed_old_top_level_definitions": [
+    "_Fixture"
+  ],
+  "changed_Fixture_methods": [
+    "__init__",
+    "_directory",
+    "_file",
+    "start",
+    "_remove_owned",
+    "close"
+  ],
+  "all_other_old_methods_and_definitions_AST_exact": true,
+  "both_closed_controls_trace_identity_product_reaper_AST_exact": true,
+  "new_helpers": [
+    "_full_stamp",
+    "_absent",
+    "_closed_descriptor",
+    "_held_hash",
+    "_StageFile",
+    "_StageDirectory"
+  ],
+  "all_readonly_production_oldtest_pins_held": {
+    "deploy/router/brain_spawn_helper.py": "884f72664d482a874d90b0f7fd162b7b4fcc05087448e7b60617ef939cc4d1f7",
+    "deploy/router/brain_clock_probe.py": "259b6ddff0f614e0e164498865614f6230748413c074484b558af55c678e9cf3",
+    "deploy/router/brain_root_policy.py": "ae972b63524ddceb100efa19e74b6bbfd038f2e3cdbced30d04aa3893846989d",
+    "deploy/router/brain_account_homes.py": "323081ace9a36ba09bc18154df349da798460662fa446168d086543c7f42de07",
+    "deploy/router/brain_startup_coordinator.py": "1354689f8e0a3b00317fc172b6eb945da001b2ab5f5cd41afcd7492b8bc9041f",
+    "deploy/router/supervisor.py": "e9aa036273214a4932883cea8b8300589e45e9ab1b922c58ef611241e8b65594",
+    "deploy/router/supervisor_image.py": "76f81778225865f1ac3a1333518af6e2f06d957e8ea1de70f54c949ba07a551b",
+    "src/trader_safebox/attestd/helper_client.py": "16bd6784d414e2e73e4bbced45cb9282a2581671c3632fa0c4320dc557508d43",
+    "tests/unit/deploy/test_brain_clock_observer_lifecycle.py": "03f419044b2f2327a91a1507bfc4f97b4b07cda840ef3c3bfc6dc02da0e46ebf"
+  },
+  "reserved_request_absent": true,
+  "static": [
+    {
+      "tool": "ruff",
+      "exit": 0,
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "tests\\unit\\deploy\\test_brain_clock_daemon_relay.py"
+      ]
+    },
+    {
+      "tool": "mypy",
+      "exit": 0,
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "mypy",
+        "--strict",
+        "--follow-imports=silent",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\actual-clock-relay-native-v1\\stage-receipt-v2\\mypy",
+        "tests\\unit\\deploy\\test_brain_clock_daemon_relay.py"
+      ]
+    }
+  ],
+  "UTF8_LF_AST": true,
+  "native_executed": false
+}

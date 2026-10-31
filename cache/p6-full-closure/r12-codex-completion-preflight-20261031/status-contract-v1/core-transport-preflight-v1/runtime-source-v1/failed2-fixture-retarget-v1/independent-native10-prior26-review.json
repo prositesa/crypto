@@ -1,0 +1,232 @@
+{
+  "state": "SAME_BATCH_PR70_FAILED2_FIXTURE_SOURCE_NATIVE10_AND_PRIOR26_INPUT_QUALIFIED_ONLY",
+  "at_utc": "2026-10-31T07:25:58.940732+00:00",
+  "reviewer": "/root/p7_integrated_review",
+  "same_integrated_batch": true,
+  "source_review": {
+    "verdict": "CLOSED0",
+    "blocker_major_findings": [],
+    "scope": "Exact narrow failed2 fixture retarget, publication input bridge and actual native10; production source75344d7c/52c3cce5 remains byte-held under original independent source review6710744a. This closes only the two new-test fixture failures/input qualification."
+  },
+  "source_head": "0afe6b7d3f287b0e0ea8ff31fa22c1a5937e29f7",
+  "file_count": 2028,
+  "archive_sha256": "95769615f18c41281e95718d33a55b1bcc9fe9e01bba48d98b6b4d2abd7e74ff",
+  "test_before_sha256": "49b80eb4209594ab7f1ef86b3ceadc43027b247ed5545db860204bc21a79bc5d",
+  "test_after_sha256": "6601ca3e3a34fb06cafa9d462ff3a6d9435edda99e26aa71a2bf4233e3da0d7c",
+  "READY": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-codex-completion-preflight-20261031\\status-contract-v1\\core-transport-preflight-v1\\runtime-source-v1\\failed2-fixture-retarget-v1\\READY.json",
+    "sha256": "e1797d8467ebd766aaa608b7e58f329a8b7244f67f44ff64e5678de22d78b1bd"
+  },
+  "ROOT_input_bridge": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-codex-completion-preflight-20261031\\status-contract-v1\\core-transport-preflight-v1\\runtime-source-v1\\failed2-fixture-retarget-v1\\native10-and-prior26-input-bridge.json",
+    "sha256": "8a4f46966ff5c331f18ae9e0c19cb9dde7bcc2ca7cc77c8d0f48e2d5e92ac67f"
+  },
+  "production_source": {
+    "src/trader/agent/brain/runtime.py": "75344d7c81b89139bc4a253191b6b912dd9355f16a508c7341e26a2b033e84da",
+    "src/trader/sys/service/server.py": "52c3cce5b4c8f08d716b0ab6d414c3a6a5b87db22f727fbb4427a77562344351",
+    "src/trader/sys/service/brain_account_context.py": "362f6517460d8617ae01a1893917ed9ea8633fdf69bfbf62694c5c0b9dee83ff",
+    "src/trader_domain/brain_wire.py": "df369b2f63fe234a5b23eef2ab9d2f1dd23342adbdabf4205be3871043188600",
+    "src/trader/sys/service/brain_admin.py": "fd8e21da7e083db9b17055a450fe191f7a23ef2289581f5516417765dd2b0080"
+  },
+  "independent_input_proof": {
+    "full_manifest_delta_only": [
+      "docs/HANDOFF.md",
+      "tests/unit/service/test_brain_account_status_transport.py"
+    ],
+    "both_manifests_2028_sourcefiles_and_every_ZIP_file_member_byte_sha256_checked": true,
+    "new_or_removed_file_members": false,
+    "changed_definitions_only": [
+      "pipeline",
+      "test_foreign_report_bindings_do_not_consume_current_pending_status",
+      "test_completed_current_receipt_preserves_real_added_account_probe_and_budget_guards"
+    ],
+    "all_other_full_definitions_AST_exact": true,
+    "pipeline_default_active_spare": false,
+    "pipeline_old_signature_and_whole_body_exact_after_removing_only_new_argument_and_one_guard": true,
+    "sole_active_spare_True_caller": "test_completed_current_receipt_preserves_real_added_account_probe_and_budget_guards",
+    "positive_test_whole_AST_exact_after_removing_only_active_spare_keyword": true,
+    "foreign_test_whole_AST_exact_after_unwrapping_only_new_ValidationError_guard": true,
+    "original_assertion_nodes_exact_in_both_repaired_functions": true,
+    "original_payloads_labels_and_decorators_exact": true,
+    "remaining26_calls_use_old_defaultFalse_execution_path": true,
+    "new_imports": "ValidationError from already-loaded pinned Pydantic; activate from already-imported fixed Admin helper module. No new module body/fixture run or configuration mutation in retained26 path."
+  },
+  "failed2_disposition": [
+    {
+      "selector": "tests/unit/service/test_brain_account_status_transport.py::test_foreign_report_bindings_do_not_consume_current_pending_status",
+      "source_lines": [
+        369,
+        412
+      ],
+      "original_failure": "None account was rejected by mandatory strict AccountStatusReportV1 schema before RuntimeRefusedError bracket; no Runtime report consumed.",
+      "repair": "Keep exact unbound-account payloadNone. Require specific ValidationError at actual schema call; eight valid-schema foreign cases keep original RuntimeRefusedError branch. Both pending-not-consumed assertions remain unchanged.",
+      "classification": "Fixture exception-boundary correction; no schema weakening/exception broadening or production IR."
+    },
+    {
+      "selector": "tests/unit/service/test_brain_account_status_transport.py::test_completed_current_receipt_preserves_real_added_account_probe_and_budget_guards",
+      "source_lines": [
+        212,
+        224,
+        724,
+        752
+      ],
+      "original_failure": "Original PROVIDER_ENABLE had no real active account/register terms row; TERMS_RECORD_REQUIRED prevented original positive assertions.",
+      "repair": "Only this caller sets active_spareTrue. Existing Admin ACCOUNT_ADD then genuine first ACCOUNT_ACTIVATE on spare occur before target add/SIGNIN_START. No fake state, settings/model/terms acceptance, target activation, canary or journal override. Original target-generation0/no-dispatch/no-canary assertions unchanged.",
+      "normative_old_guard": "Frozen BrainAdmin._enable_terms802–821 requires active account/register row; AP40 chip shown not gate on value. Frozen _activate992–1053 permits genuine first activation away from nothing. Actual existing action/helper creates durable HUMAN-tagged DATA records; this is not an operator action or credential/login acceptance.",
+      "classification": "Missing genuine existing fixture prerequisite supplied, not a new terms-acceptance gate or relaxed runtime admission."
+    }
+  ],
+  "actual_native10": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-corestatus2\\P6-R12-CORE-STATUS-FAILED2-10-0afe-result.json",
+    "sha256": "1e342b4223aa4366b665adc4e4dddd0d1bb3c10cc65614eef14d87a1a69df174",
+    "raw_sha256": "7a0023f6ec709685834e4dc2e5f65de3825ce204fde8c2f3dcad23f68e263865",
+    "state": "QUALIFIED_FOCUSED_ONLY",
+    "exit": 0,
+    "outcomes": {
+      "passed": 10
+    },
+    "no_other_outcomes_deselection_skip_failure": true,
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "source_ZIP_image_before_after_held": true,
+    "all_git_blobs_match": true,
+    "summary_head_original": "unknown",
+    "identity_basis": "Original inner summary.head unknown retained. Exact external committed-head/all2028 source+archive manifest, native snapshot files2028 skipped0, same image and before/after empty identity findings qualify only this exact focused run. No inner metadata rewritten."
+  },
+  "original_mixed_result_preserved": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-corestatus1\\P6-R12-CORE-STATUS36-43ae-result.json",
+    "sha256": "e3adbe0d39a9ab477850acaa7bd0012db4f7371b7e4406248c4687193797593d",
+    "raw_sha256": "bab001a178f6d7d40caeee469493259ac120b61f5a69af3ce7b6d9c1638fd5a3",
+    "head": "43aea8324658699ef4aa3837e86f369d1803abaa",
+    "archive_sha256": "9d8691b0a0518500b856d4c38ee12e2871d0f11a771aff8712a58c4a052254c1",
+    "outcomes": {
+      "passed": 34,
+      "failed": 2
+    },
+    "state_remains_RED": true,
+    "not_relabelled_from_later_PASS": true
+  },
+  "retention_accounting": {
+    "fresh_cases": 10,
+    "old34_overlap_with_fresh": 8,
+    "exact_remaining_prior_passed_cases": 26,
+    "remaining_functions": 16,
+    "remaining_selectors": [
+      {
+        "selector": "tests/unit/service/test_brain_account_status_transport.py::test_real_native_clock_intent_is_published_before_one_strict_check",
+        "cases": 1,
+        "AST_sha256": "ea7c99e49ab2eacf74f21d1b608b87b38ab2dda3de135e4bf1b77ad3175e113b"
+      },
+      {
+        "selector": "tests/unit/service/test_brain_account_status_transport.py::test_report_then_done_retires_both_real_permits_before_completed_receipt",
+        "cases": 1,
+        "AST_sha256": "fa4b9a6c03a3c4ce365c269fde5a0f0eab297d82ea36d611c9f8fee30825c2f2"
+      },
+      {
+        "selector": "tests/unit/service/test_brain_account_status_transport.py::test_legacy_report_never_grants_probe_or_forecast_even_without_status_owner",
+        "cases": 2,
+        "AST_sha256": "34ba062919dab1cf59d6f5ccaf427350f60c33ba96beda6707d68736b451e21b"
+      },
+      {
+        "selector": "tests/unit/service/test_brain_account_status_transport.py::test_report_before_send_and_duplicate_report_are_refused",
+        "cases": 1,
+        "AST_sha256": "1a88cbf7268b1f8741afc6f1af11298877224a5d5102215b2d58dcd7154e9d7f"
+      },
+      {
+        "selector": "tests/unit/service/test_brain_account_status_transport.py::test_clean_negative_report_cannot_become_done_ok",
+        "cases": 2,
+        "AST_sha256": "cdec41e5f8a6e3144e22148f144f5d2ee8f12351ce284c4f093ca2b8c8239d25"
+      },
+      {
+        "selector": "tests/unit/service/test_brain_account_status_transport.py::test_unsent_cancel_removes_queue_without_fabricating_cleanup_debt",
+        "cases": 1,
+        "AST_sha256": "2f0ae583904e06db5cd7f55f1a53eb2d78ca0d8627c05d3dc1d466a5aab05386"
+      },
+      {
+        "selector": "tests/unit/service/test_brain_account_status_transport.py::test_sending_status_fences_quiescence_and_cancel_requires_exact_ack",
+        "cases": 1,
+        "AST_sha256": "9f08a80a1ae78f6b5e5b8d5ccd5a7aa811f64db84e881735166fe3f9c5342998"
+      },
+      {
+        "selector": "tests/unit/service/test_brain_account_status_transport.py::test_cancelled_status_rejects_late_report_done_and_wrong_session_ack",
+        "cases": 1,
+        "AST_sha256": "c8a11fbfed02494f5331bf39c603628cf4e4941d7917fc1cfd1be6cf12b91a52"
+      },
+      {
+        "selector": "tests/unit/service/test_brain_account_status_transport.py::test_eof_fresh_hello_new_sid_and_elapsed_time_never_clear_unknown_work",
+        "cases": 1,
+        "AST_sha256": "339ff45733a5c66d3f3707f869a04941e88d10fe371a6a5797957d5cedcb910a"
+      },
+      {
+        "selector": "tests/unit/service/test_brain_account_status_transport.py::test_installation_hold_never_becomes_fake_context_io_corruption",
+        "cases": 2,
+        "AST_sha256": "0c421e41b37f119b2218459fd735d2d5f52a42070e0ab84dd75d2d1c5c8e4605"
+      },
+      {
+        "selector": "tests/unit/service/test_brain_account_status_transport.py::test_real_retirement_uncertainty_never_promotes_completed_receipt",
+        "cases": 2,
+        "AST_sha256": "31d6b4acebe25af80d29e178638c1e44bfb4b607aa179f4948ac2bb01b585fac"
+      },
+      {
+        "selector": "tests/unit/service/test_brain_account_status_transport.py::test_actual_intent_expiry_never_executes_unsent_or_clears_sent_work",
+        "cases": 2,
+        "AST_sha256": "0aa76ab8d9d7c6c8c7382c54cbb112b14cdc0ae3fd4b0a3337dc925c69c9dcdd"
+      },
+      {
+        "selector": "tests/unit/service/test_brain_account_status_transport.py::test_same_validated_configuration_preserves_disabled_manual_status_preparation",
+        "cases": 1,
+        "AST_sha256": "7d37b9c14074105b89b676df59cd8c1b5fe22a6005222bc653197de22b40362a"
+      },
+      {
+        "selector": "tests/unit/service/test_brain_account_status_transport.py::test_cancel_cleanup_ack_requires_exact_current_empty_transient_tuple",
+        "cases": 3,
+        "AST_sha256": "9dfd01235aebb8e9b74f4fb5cfd5af6bd2d84e40f1a2deb651657b5ef155c193"
+      },
+      {
+        "selector": "tests/unit/service/test_brain_account_status_transport.py::test_legacy_negative_revocation_is_account_bound_or_actual_provider_code_scoped",
+        "cases": 4,
+        "AST_sha256": "ac7e5a4c5e7f2adb87c159cab5c8c7c10fa33e4244370895f5ee791e2b195d65"
+      },
+      {
+        "selector": "tests/unit/service/test_brain_account_status_transport.py::test_status_shares_actual_configured_capacity_and_releases_only_owned_ack",
+        "cases": 1,
+        "AST_sha256": "f0cb22615ee455ce2dfd4df78eccfe7c6bab84c3372c7186634c1600cff20c44"
+      }
+    ],
+    "scope": "Fresh two-function9+1 PASS plus16 unchanged functions/26 prior PASS retained through actual complete input proof. Never a fresh36/44/all-old/full-gate count."
+  },
+  "preserved_stops": {
+    "ROOT_bridge_first_static_stop": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-codex-completion-preflight-20261031\\status-contract-v1\\core-transport-preflight-v1\\runtime-source-v1\\failed2-fixture-retarget-v1\\bridge-first-static-stop.json",
+      "sha256": "2ac3795b12f188ef5b3f32186467e2e0819a1a432ba635d19230f059be3270bc",
+      "limit": "Bridge walker only corrected; no source/native change."
+    },
+    "independent_reviewer_first_AST_stop": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-codex-completion-preflight-20261031\\status-contract-v1\\core-transport-preflight-v1\\runtime-source-v1\\failed2-fixture-retarget-v1\\independent-input-proof-first-stop.json",
+      "sha256": "c9eaa48320f25d4b1f5557e0afa687b9ea546509d3b42ef4c06f44e97da502a3",
+      "cause": "Review in-memory matcher wrongly matched original unbound-account payload elif as well as new schema guard; corrected only walker to require ValidationError body. Exact None source payload stayed intact."
+    },
+    "static_first_infra_stop": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-codex-completion-preflight-20261031\\status-contract-v1\\core-transport-preflight-v1\\runtime-source-v1\\failed2-fixture-retarget-v1\\static-first-infra-stop.json",
+      "sha256": "79205a5400e400f0b7c801a4ac8842b75a23e56fb22fd71cbcbf269bbb926ffb",
+      "limit": "Preserved Ruff cache access/mypy infrastructure stop; no ACL/version waiver. ROOT reports later full-rule/no-cache/locked-mypy canonical unique cache pass; reviewer did not rerun statics."
+    }
+  },
+  "mechanical_test_weakening_disposition": {
+    "source_repair": "No assertion/test/payload deleted, no skip/xfail or reduced property count. Specific schema exception boundary and genuine missing setup correction retain original intent/negative reachability. Not a source-level weakening identified.",
+    "final_classifier_clearance": false,
+    "if_final_bundle_flags_remain": "Retain applicable manual/two-review requirement; this receipt does not waive any classifier or SIZE flag."
+  },
+  "remaining_open": [
+    "17 concretely affected old test input/fixture qualification; no old behavior proof from unchanged AST when new receipt guard changed inputs.",
+    "Coupled actual factory, Runner/SBox/Root STATUS terminal+EOF/drainedpipes and exact cleanupACK producer; actual canary/account lifecycle; operational STATUS.",
+    "Native Core1001, IMAGE protected status parent/target/Root/P0 and original physical SlotPool acceptance.",
+    "Actual final reviewable SIZE split, semantic/manual classification/SI925/final integrated review/full required gates/mutation, verified merge/release/deployment."
+  ],
+  "merge_ready": false,
+  "operational_STATUS": false,
+  "whole_phase6": "OPEN",
+  "reviewer_native_tests_Source_Git_docs_Docker_actions": false,
+  "CLOCK_scope_note": "Separate CLOCK e09139c8 source-onlyCLOSED0 retained. ROOT reports a new fixture/wrapper staging-receipt qualification gap under a new claim; no native-ready statement or production blocker is inferred, and changing CLOCK test is not read."
+}

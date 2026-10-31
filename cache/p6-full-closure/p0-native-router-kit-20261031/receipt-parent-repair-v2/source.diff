@@ -1,0 +1,236 @@
+--- deploy/router/p0_probe.py (actual first55)
++++ deploy/router/p0_probe.py
+@@ -180,11 +180,88 @@
+     )
+ 
+ 
++def _parent_identity(info: os.stat_result) -> tuple[int, ...]:
++    if not stat.S_ISDIR(info.st_mode):
++        raise ProbeError("RECEIPT_PATH")
++    # Other directory entries may change. These fields bind the actual directory
++    # and its custody; every named edge is separately checked against its held FD.
++    return (info.st_dev, info.st_ino, info.st_mode, info.st_uid, info.st_gid)
++
++
++def _verify_receipt_parents(
++    descriptors: list[int], names: tuple[str, ...], identities: list[tuple[int, ...]]
++) -> None:
++    if _parent_identity(Path("/").stat(follow_symlinks=False)) != identities[0]:
++        raise ProbeError("RECEIPT_PATH")
++    for index, descriptor in enumerate(descriptors):
++        if _parent_identity(os.fstat(descriptor)) != identities[index]:
++            raise ProbeError("RECEIPT_PATH")
++        if (
++            index
++            and _parent_identity(
++                os.stat(
++                    names[index - 1],
++                    dir_fd=descriptors[index - 1],
++                    follow_symlinks=False,
++                )
++            )
++            != identities[index]
++        ):
++            raise ProbeError("RECEIPT_PATH")
++
++
++def _close_receipt_fds(descriptors: list[int]) -> None:
++    error: OSError | None = None
++    for descriptor in reversed(descriptors):
++        try:
++            os.close(descriptor)
++        except OSError as refused:
++            if error is None:
++                error = refused
++    if error is not None:
++        raise error
++
++
++def _opened_receipt_parent(descriptor: int, expected: tuple[int, ...]) -> tuple[int, ...]:
++    actual = _parent_identity(os.fstat(descriptor))
++    if actual != expected:
++        raise ProbeError("RECEIPT_PATH")
++    return actual
++
++
++def _receipt_parents(path: Path) -> tuple[list[int], tuple[str, ...], list[tuple[int, ...]]]:
++    if path.anchor != "/" or path.name in {"", ".", ".."} or ".." in path.parts:
++        raise ProbeError("RECEIPT_PATH")
++    names = path.parts[1:-1]
++    flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
++    descriptors = [os.open("/", flags)]
++    try:
++        identities = [_parent_identity(os.fstat(descriptors[0]))]
++        for name in names:
++            previous = descriptors[-1]
++            expected = _parent_identity(os.stat(name, dir_fd=previous, follow_symlinks=False))
++            opened = os.open(name, flags, dir_fd=previous)
++            descriptors.append(opened)
++            identities.append(_opened_receipt_parent(opened, expected))
++        _verify_receipt_parents(descriptors, names, identities)
++    except BaseException:
++        _close_receipt_fds(descriptors)
++        raise
++    else:
++        return descriptors, names, identities
++
++
+ def read_receipt(
+     path: Path, *, owner: tuple[int, int] | None = None
+ ) -> tuple[bytes, os.stat_result]:
+-    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK)
+-    try:
++    parents, names, identities = _receipt_parents(path)
++    fd: int | None = None
++    try:
++        parent = parents[-1]
++        fd = os.open(
++            path.name, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK, dir_fd=parent
++        )
++        _verify_receipt_parents(parents, names, identities)
+         before = os.fstat(fd)
+         if (
+             not stat.S_ISREG(before.st_mode)
+@@ -194,18 +271,22 @@
+             or (owner is not None and (before.st_uid, before.st_gid) != owner)
+         ):
+             raise ProbeError("RECEIPT_FILE")
++        named = os.stat(path.name, dir_fd=parent, follow_symlinks=False)
++        if _stamp(before) != _stamp(named):
++            raise ProbeError("RECEIPT_CHANGED")
+         raw = os.read(fd, MAX_FRAME + 1)
+         after = os.fstat(fd)
+         if (
+             _stamp(before) != _stamp(after)
+-            or _stamp(path.lstat()) != _stamp(after)
++            or _stamp(os.stat(path.name, dir_fd=parent, follow_symlinks=False)) != _stamp(after)
+             or len(raw) != before.st_size
+         ):
+             raise ProbeError("RECEIPT_CHANGED")
++        _verify_receipt_parents(parents, names, identities)
+         decode(raw)
+         return raw, after
+     finally:
+-        os.close(fd)
++        _close_receipt_fds(parents if fd is None else [*parents, fd])
+ 
+ 
+ def write_receipt(path: Path, value: object) -> bytes:
+--- tests/unit/deploy/test_p0_probe.py (actual first55)
++++ tests/unit/deploy/test_p0_probe.py
+@@ -3,6 +3,7 @@
+ """P0 software/OCI controls; DATA maps are never cross-container acceptance."""
+ 
+ import array
++import errno
+ import gzip
+ import hashlib
+ import io
+@@ -501,3 +502,107 @@
+     after = out.stat()
+     assert (after.st_dev, after.st_ino) == (before.st_dev, before.st_ino)
+     assert out.read_bytes() == b"UNKNOWN-ARTIFACT-DATA"
++
++
++@pytest.mark.parametrize("phase", ["walk", "read"])
++@pytest.mark.parametrize("replacement", ["directory", "symlink"])
++def test_receipt_parent_swap_refuses_and_closes_all_actual_owned_fds(
++    tmp_path: Path,
++    monkeypatch: pytest.MonkeyPatch,
++    phase: str,
++    replacement: str,
++) -> None:
++    parent = tmp_path / "parent"
++    parent.mkdir()
++    path = parent / "receipt.json"
++    expected = probe.write_receipt(path, {"v": 1, "run_id": probe.RUN_ID})
++    foreign = tmp_path / "foreign-ready"
++    foreign.mkdir()
++    foreign_path = foreign / path.name
++    foreign_raw = probe.write_receipt(foreign_path, {"foreign": "DATA-never-adopt"})
++    foreign_before = foreign_path.stat()
++    moved = tmp_path / "original-moved"
++    actual_open, actual_read = os.open, os.read
++    owned: list[int] = []
++    fired = False
++
++    def swap() -> None:
++        nonlocal fired
++        fired = True
++        parent.rename(moved)
++        if replacement == "directory":
++            foreign.rename(parent)
++        else:
++            parent.symlink_to(foreign, target_is_directory=True)
++
++    def open_(
++        name: str | bytes | os.PathLike[str] | os.PathLike[bytes],
++        flags: int,
++        mode: int = 0o777,
++        *,
++        dir_fd: int | None = None,
++    ) -> int:
++        descriptor = actual_open(name, flags, mode, dir_fd=dir_fd)
++        owned.append(descriptor)
++        if phase == "walk" and not fired and name == parent.name and flags & os.O_DIRECTORY:
++            swap()
++        return descriptor
++
++    def read(fd: int, size: int) -> bytes:
++        raw = actual_read(fd, size)
++        if phase == "read" and not fired:
++            swap()
++        return raw
++
++    monkeypatch.setattr(os, "open", open_)
++    monkeypatch.setattr(os, "read", read)
++    with pytest.raises(probe.ProbeError, match="RECEIPT_PATH"):
++        probe.read_receipt(path)
++    assert fired
++    assert owned
++    for descriptor in owned:
++        with pytest.raises(OSError, match="Bad file descriptor"):
++            os.fstat(descriptor)
++    assert (moved / path.name).read_bytes() == expected
++    selected = parent / path.name if replacement == "directory" else foreign_path
++    after = selected.stat()
++    assert (after.st_dev, after.st_ino) == (foreign_before.st_dev, foreign_before.st_ino)
++    assert selected.read_bytes() == foreign_raw
++
++
++def test_receipt_parent_stat_failure_closes_actual_root_fd_before_propagating(
++    tmp_path: Path,
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    path = tmp_path / "receipt.json"
++    probe.write_receipt(path, {"v": 1})
++    actual_open, actual_fstat = os.open, os.fstat
++    opened: list[int] = []
++    measured: list[int] = []
++
++    def open_(
++        name: str | bytes | os.PathLike[str] | os.PathLike[bytes],
++        flags: int,
++        mode: int = 0o777,
++        *,
++        dir_fd: int | None = None,
++    ) -> int:
++        descriptor = actual_open(name, flags, mode, dir_fd=dir_fd)
++        opened.append(descriptor)
++        return descriptor
++
++    def fstat(fd: int) -> os.stat_result:
++        info = actual_fstat(fd)
++        measured.append(fd)
++        if len(measured) == 1:
++            raise OSError(errno.EIO, "synthetic IO refusal after actual owned fstat")
++        return info
++
++    monkeypatch.setattr(os, "open", open_)
++    monkeypatch.setattr(os, "fstat", fstat)
++    with pytest.raises(OSError, match="synthetic IO refusal"):
++        probe.read_receipt(path)
++    assert len(opened) == 1
++    assert measured == opened
++    with pytest.raises(OSError, match="Bad file descriptor"):
++        actual_fstat(opened[0])

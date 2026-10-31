@@ -1,0 +1,250 @@
+too-many-statements: Too many statements (57 > 50)
+   --> tests\unit\service\test_admin_native.py:144:5
+    |
+144 | def _core(channel: socket.socket, packet: dict[str, object]) -> None:
+    |     ^^^^^
+145 |     import asyncio  # noqa: PLC0415 - after native privilege drop.
+146 |     from tests.unit.execution.test_journal_model import make_record  # noqa: PLC0415
+    |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+   --> tests\unit\service\test_admin_native.py:145:5
+    |
+144 |   def _core(channel: socket.socket, packet: dict[str, object]) -> None:
+145 | /     import asyncio  # noqa: PLC0415 - after native privilege drop.
+146 | |     from tests.unit.execution.test_journal_model import make_record  # noqa: PLC0415
+147 | |     from trader.admin.api.api import AdminApi  # noqa: PLC0415
+148 | |     from trader.store import core_database_settings  # noqa: PLC0415
+149 | |     from trader.store.runtime import ExecutionStoreRuntime  # noqa: PLC0415
+150 | |     from trader.store.errors import WriterClosedError  # noqa: PLC0415
+151 | |     from trader.sys.service.admin_composition import AdminServerFactory  # noqa: PLC0415
+152 | |     from trader_domain.admin_wire import AdminReply, AdminRequest  # noqa: PLC0415
+153 | |     from trader_domain.clock import SystemClock  # noqa: PLC0415
+    | |_______________________________________________^
+154 |       data, endpoint = _paths(packet)
+155 |       store = ExecutionStoreRuntime(SystemClock(), journal_timeout_ms=777)
+    |
+help: Organize imports
+    |
+145 |     import asyncio  # noqa: PLC0415 - after native privilege drop.
+146 +
+147 |     from tests.unit.execution.test_journal_model import make_record  # noqa: PLC0415
+148 |     from trader.admin.api.api import AdminApi  # noqa: PLC0415
+149 |     from trader.store import core_database_settings  # noqa: PLC0415
+    -     from trader.store.runtime import ExecutionStoreRuntime  # noqa: PLC0415
+150 |     from trader.store.errors import WriterClosedError  # noqa: PLC0415
+151 +     from trader.store.runtime import ExecutionStoreRuntime  # noqa: PLC0415
+152 |     from trader.sys.service.admin_composition import AdminServerFactory  # noqa: PLC0415
+    |
+
+typing-only-first-party-import: Move application import `trader_domain.admin_wire.AdminReply` into a type-checking block
+   --> tests\unit\service\test_admin_native.py:152:42
+    |
+150 |     from trader.store.errors import WriterClosedError  # noqa: PLC0415
+151 |     from trader.sys.service.admin_composition import AdminServerFactory  # noqa: PLC0415
+152 |     from trader_domain.admin_wire import AdminReply, AdminRequest  # noqa: PLC0415
+    |                                          ^^^^^^^^^^
+153 |     from trader_domain.clock import SystemClock  # noqa: PLC0415
+154 |     data, endpoint = _paths(packet)
+    |
+help: Move into type-checking block
+
+typing-only-first-party-import: Move application import `trader_domain.admin_wire.AdminRequest` into a type-checking block
+   --> tests\unit\service\test_admin_native.py:152:54
+    |
+150 |     from trader.store.errors import WriterClosedError  # noqa: PLC0415
+151 |     from trader.sys.service.admin_composition import AdminServerFactory  # noqa: PLC0415
+152 |     from trader_domain.admin_wire import AdminReply, AdminRequest  # noqa: PLC0415
+    |                                                      ^^^^^^^^^^^^
+153 |     from trader_domain.clock import SystemClock  # noqa: PLC0415
+154 |     data, endpoint = _paths(packet)
+    |
+help: Move into type-checking block
+
+line-too-long: Line too long (104 > 100)
+   --> tests\unit\service\test_admin_native.py:174:101
+    |
+172 |         before.extend(_snapshot(store))
+173 |         server = AdminServerFactory(store)(cast("PublicMarketHub", _UnusedHub()), _unused_health,
+174 |             path=endpoint / "core.sock", socket_gid=CORESOCK, allowed_uids=frozenset({0,PORTAL,DEPLOY}))
+    |                                                                                                     ^^^^
+175 |         actual = server._admin
+176 |         _need(type(actual) is AdminApi)
+    |
+
+useless-expression: Found useless expression. Either assign it to a variable or remove it.
+   --> tests\unit\service\test_admin_native.py:202:13
+    |
+200 |         store.close()
+201 |         try:
+202 |             store.core_writer
+    |             ^^^^^^^^^^^^^^^^^
+203 |         except WriterClosedError:
+204 |             pass
+    |
+
+line-too-long: Line too long (105 > 100)
+   --> tests\unit\service\test_admin_native.py:217:101
+    |
+216 | def _public_peer(connection: socket.socket) -> dict[str, int]:
+217 |     pid, uid, gid = struct.unpack("3i", connection.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12))
+    |                                                                                                     ^^^^^
+218 |     return {"pid": pid, "uid": uid, "gid": gid}
+    |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+   --> tests\unit\service\test_admin_native.py:236:5
+    |
+235 |   def _client(role: str, channel: socket.socket, packet: dict[str, object]) -> None:
+236 | /     from trader_domain.admin_wire import (  # noqa: PLC0415 - after actual uid/cap drop.
+237 | |         AdminRequest, JournalTailRequest, LiveStopRequest, OrdersListRequest,
+238 | |         RefusedReply, ReadReply, RefusalCode, decode_reply, encode_request,
+239 | |     )
+240 | |     from trader_domain.risk_intent import RiskBook  # noqa: PLC0415
+    | |__________________________________________________^
+241 |       _, endpoint = _paths(packet)
+242 |       requests: list[AdminRequest] = [OrdersListRequest(v=1, request_id="orders", verb="orders.list",
+    |
+help: Organize imports
+    |
+236 |     from trader_domain.admin_wire import (  # noqa: PLC0415 - after actual uid/cap drop.
+    -         AdminRequest, JournalTailRequest, LiveStopRequest, OrdersListRequest,
+    -         RefusedReply, ReadReply, RefusalCode, decode_reply, encode_request,
+237 +         AdminRequest,
+238 +         JournalTailRequest,
+239 +         LiveStopRequest,
+240 +         OrdersListRequest,
+241 +         ReadReply,
+242 +         RefusalCode,
+243 +         RefusedReply,
+244 +         decode_reply,
+245 +         encode_request,
+246 |     )
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\service\test_admin_native.py:245:101
+    |
+243 |                                                    book=RiskBook.LIVE, limit=1)]
+244 |     if role == "portal":
+245 |         requests.extend([JournalTailRequest(v=1, request_id="journal", verb="journal.tail", limit=3),
+    |                                                                                                     ^
+246 |                          LiveStopRequest(v=1, request_id="stop", verb="live.stop")])
+247 |     if role == "deploy":
+    |
+
+line-too-long: Line too long (107 > 100)
+   --> tests\unit\service\test_admin_native.py:273:101
+    |
+271 |                 _need(typed.verb == request_.verb and typed.request_id == request_.request_id)
+272 |                 if request_.verb == "orders.list":
+273 |                     _need(len(typed.rows) == 1 and dict(typed.rows[0])["client_id"] == packet["client_id"])
+    |                                                                                                     ^^^^^^^
+274 |                 else:
+275 |                     _need(len(typed.rows) == 3)
+    |
+
+line-too-long: Line too long (114 > 100)
+   --> tests\unit\service\test_admin_native.py:279:101
+    |
+277 |             else:
+278 |                 _need(type(reply) is RefusedReply)
+279 |                 expected = RefusalCode.PEER_REFUSED if request_.verb == "orders.list" else RefusalCode.UNAVAILABLE
+    |                                                                                                     ^^^^^^^^^^^^^^
+280 |                 _need(cast("RefusedReply", reply).code is expected)
+281 |                 kind = expected.value
+    |
+
+os-listdir: Use `pathlib.Path.iterdir()` instead.
+   --> tests\unit\service\test_admin_native.py:312:25
+    |
+310 |             _native_guard(drop=role)
+311 |             os.dup2(child.fileno(), 3, inheritable=True)
+312 |             for name in os.listdir("/proc/self/fd"):
+    |                         ^^^^^^^^^^
+313 |                 descriptor = int(name)
+314 |                 if descriptor > 3:
+    |
+help: Replace with `Path(...).iterdir()`
+
+start-process-with-no-shell: Starting a process without a shell
+   --> tests\unit\service\test_admin_native.py:320:13
+    |
+318 |                         _need(error.errno == errno.EBADF)
+319 |             os.chdir("/")
+320 |             os.execv(sys.executable, (sys.executable,"-I","-B",str(Path(__file__).resolve()),role))
+    |             ^^^^^^^^
+321 |         except BaseException:
+322 |             os._exit(70)
+    |
+
+blind-except: Do not catch blind exception: `BaseException`
+   --> tests\unit\service\test_admin_native.py:321:16
+    |
+319 |             os.chdir("/")
+320 |             os.execv(sys.executable, (sys.executable,"-I","-B",str(Path(__file__).resolve()),role))
+321 |         except BaseException:
+    |                ^^^^^^^^^^^^^
+322 |             os._exit(70)
+323 |     child.close()
+    |
+
+suppressible-exception: Use `contextlib.suppress(ProcessLookupError)` instead of `try`-`except`-`pass`
+   --> tests\unit\service\test_admin_native.py:329:9
+    |
+327 |   def _reap(pid: int, pidfd: int, channel: socket.socket, *, stop: bool = False) -> int:
+328 |       if stop:
+329 | /         try:
+330 | |             signal.pidfd_send_signal(pidfd, signal.SIGKILL)
+331 | |         except ProcessLookupError:
+332 | |             pass
+    | |________________^
+333 |       try:
+334 |           if not select.select([pidfd], [], [], SECONDS)[0]:
+    |
+help: Replace `try`-`except`-`pass` with `with contextlib.suppress(ProcessLookupError): ...`
+
+too-many-statements: Too many statements (72 > 50)
+   --> tests\unit\service\test_admin_native.py:348:5
+    |
+348 | def _native_admin_control() -> None:
+    |     ^^^^^^^^^^^^^^^^^^^^^
+349 |     import secrets  # noqa: PLC0415 - fixture public nonce, never a credential.
+350 |     _need(os.getresuid() == os.getresgid() == (0,0,0))
+    |
+
+blind-except: Do not catch blind exception: `BaseException`
+   --> tests\unit\service\test_admin_native.py:404:20
+    |
+402 |             try:
+403 |                 _reap(*child, stop=True)
+404 |             except BaseException as error:
+    |                    ^^^^^^^^^^^^^
+405 |                 cleanup_errors.append(error)
+406 |         try:
+    |
+
+blind-except: Do not catch blind exception: `BaseException`
+   --> tests\unit\service\test_admin_native.py:418:16
+    |
+416 |                 path.unlink()
+417 |             data.rmdir()
+418 |         except BaseException as error:
+    |                ^^^^^^^^^^^^^
+419 |             cleanup_errors.append(error)
+420 |         if cleanup_errors:
+    |
+
+blind-except: Do not catch blind exception: `BaseException`
+   --> tests\unit\service\test_admin_native.py:437:12
+    |
+435 |     try:
+436 |         _role_entry(sys.argv[1])
+437 |     except BaseException as error:
+    |            ^^^^^^^^^^^^^
+438 |         sys.stdout.write(json.dumps({"event":"ADMIN_NATIVE_ROLE_ERROR","class":type(error).__name__})+"\n")
+439 |         sys.stdout.flush()
+    |
+
+Found 19 errors.
+[*] 2 fixable with the `--fix` option (3 hidden fixes can be enabled with the `--unsafe-fixes` option).

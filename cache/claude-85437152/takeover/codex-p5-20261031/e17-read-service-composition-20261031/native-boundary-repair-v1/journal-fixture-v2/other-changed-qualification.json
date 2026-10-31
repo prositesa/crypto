@@ -1,0 +1,9 @@
+{
+  "format": "p5.current-SQL-fixture-affected-input.v1",
+  "helper_sha256": "efc548eec078eb90e959579103c7b44d103f3fa6ecd4314afe90e996c4cd730a",
+  "selectors": [
+    "tests/unit/service/test_admin_reads.py::test_native_sqlite_read_failure_is_translated_only_by_store[DROP TABLE \"order\"-orders]",
+    "tests/unit/service/test_admin_reads.py::test_native_sqlite_read_failure_is_translated_only_by_store[DROP TABLE fill-fills]"
+  ],
+  "reason": "Journal fixture edit also added actual before/after no-write assertions and restored context to the two other parameter branches in the SAME changed function. Their old36 includes prior passes, but new assertions have not run; execute ONLY these two changed branches, keep already current journal1 and other34 passes. No product edit/full replay or new whole37 verdict."
+}

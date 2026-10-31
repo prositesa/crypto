@@ -1,0 +1,13 @@
+{
+  "format": "p6.P0-real-parent-path-repair-adoption.v2",
+  "ready_sha256": "d5be29595009546f8505a1a936e763c7da2d402b14978e2e22201443e73ed2e9",
+  "source_pins": {
+    "deploy/router/p0_probe.py": "327ad53d98a7ddb7bdb6f2288e4b1e78c9576f3323ec34fd12309cf8b8141dc1",
+    "tests/unit/deploy/test_p0_probe.py": "c8c81051fc6511dcdfc56e210a19600fc8901f585879e510b89c0e9778173f1b"
+  },
+  "old_other_source2_held": true,
+  "review": "Anchored root/each-parent O_DIRECTORY|O_NOFOLLOW dirFD, stable native custody per edge before/after, leaf opened relative to held last parent, no path-resolve race bypass; parent metadata excludes unrelated child timestamps, all owned FDs closed on error. Old failed mutation tail/assertions unchanged, new five native swap/FD controls. First54PASS1FAIL/originaloverstatedproof retained; no retroqualification.",
+  "native": "Failed1+new5+actually affected3 =9 NEXT, no full55 replay",
+  "image_and_hardware": "UNRUN; new source hash must bind image, RouterOS user act/actual official hardware gate stillrequired.",
+  "phase_closed": false
+}

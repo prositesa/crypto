@@ -1,14 +1,14 @@
 {
   "format": "p5.e17.admin-read-surface-integrated-independent-review.v1",
-  "at_utc": "2026-10-31T19:21:04.734620+00:00",
+  "at_utc": "2026-10-31T19:50:28.439959+00:00",
   "reviewer": "/root/p7_integrated_review",
   "scope": "ONE independent substantial Store Admin Reads3 + deferred actual service composition5 goal, exact current parent-reported4188 over audit dependency00e458. No new reviewer/mapping/native/Git/source/docs actions.",
-  "source_review_status": "CLOSED0_BOUNDARY_REMEDIES_SOURCE_AND_FAILED_ARCHITECTURE_QUALIFIED",
+  "source_review_status": "CLOSED0_REPAIRED_READS_COMPOSITION_SOURCE",
   "findings": [
     {
       "id": "P5-E17-READ-01",
       "severity": "MAJOR_ARCHITECTURE_BOUNDARY",
-      "status": "CLOSED_BOUNDED_REPAIRED_SOURCE_AND_ACTUAL_IMPORT_SQL_BOUNDARY_CONTROLS; all failed architecture guards now pass. Actual order/fill SELECT errors and successful journal read pass; new journal-error fixture does not yet reach read.",
+      "status": "CLOSED_IN_BOUNDED_REPAIRED_SOURCE_AND_ACTUAL_ARCHITECTURE_SQL_ERROR_DATA_SCOPE",
       "path": "src/trader/sys/service/admin_reads.py",
       "source_sha256": "765714a25804fc8f4f02687f9f30fe49e7ea6c75996c12c8846c905441fe02d9",
       "lines": [
@@ -25,12 +25,16 @@
       "bounded_actual_evidence": {
         "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\takeover\\codex-p5-20261031\\e17-reads-composition-review-v1\\boundary-actual36-pass1-fixture-refusal.json",
         "sha256": "a77ee20426f65535566b27e4587147a3fab8dca976f82001c4f7eeec116d70c0"
+      },
+      "final_bounded_evidence": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\takeover\\codex-p5-20261031\\e17-reads-composition-review-v1\\final-bounded-data-source-qualification.json",
+        "sha256": "3da8e5ee699e0102728534ce6051eec3f267a9314c0333eca55851259b5a6ea5"
       }
     },
     {
       "id": "P5-E17-READ-02",
       "severity": "MAJOR_WORKING_STATE_OWNERSHIP",
-      "status": "CLOSED_BOUNDED_REPAIRED_SOURCE_AND_ACTUAL_WLW_BASELINE_SEEDED_AND_RISK_FACT_CONTROLS; no R8 state construction/reconstruction or working-state grant added.",
+      "status": "CLOSED_IN_BOUNDED_REPAIRED_SOURCE_AND_ACTUAL_WLW_SELECTED_RISK_FACT_DATA_SCOPE",
       "path": "src/trader/sys/service/admin_reads.py",
       "source_sha256": "765714a25804fc8f4f02687f9f30fe49e7ea6c75996c12c8846c905441fe02d9",
       "lines": [
@@ -47,10 +51,14 @@
       "bounded_actual_evidence": {
         "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\takeover\\codex-p5-20261031\\e17-reads-composition-review-v1\\boundary-actual36-pass1-fixture-refusal.json",
         "sha256": "a77ee20426f65535566b27e4587147a3fab8dca976f82001c4f7eeec116d70c0"
+      },
+      "final_bounded_evidence": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\takeover\\codex-p5-20261031\\e17-reads-composition-review-v1\\final-bounded-data-source-qualification.json",
+        "sha256": "3da8e5ee699e0102728534ce6051eec3f267a9314c0333eca55851259b5a6ea5"
       }
     }
   ],
-  "native_acceptance_status": "OPEN_REMEDY36PASS1NEW_JOURNAL_FIXTURE_REFUSED_BEFORE_READ",
+  "native_acceptance_status": "CLOSED_BOUNDED_DECLARED_DATA_SCOPE_RET34_PLUS_ACTUAL1_PLUS_ACTUAL2_NO_FRESH37",
   "merge_ready": false,
   "phase5_closed": false,
   "phase6_judgement": "NOT_REOPENED_OR_CHANGED",
@@ -62,7 +70,7 @@
     "pins": {
       "src/trader/store/repos/admin.py": "95d494053690f6813f640c2c110b505c376015ea728b914a3b57fe57fa9cd376",
       "src/trader/sys/service/admin_reads.py": "e0986ecac5587c5b09bd25c286232ffeaf39a0355a02a1d5d5b10c9a932e7fa7",
-      "tests/unit/service/test_admin_reads.py": "7d17c36c3e312ebedeadd96f228a4f25feb9e36a4adf1382d3f63807a5fe6601",
+      "tests/unit/service/test_admin_reads.py": "694d712e02252d996aa5fda9c8e1a9043897a650b88f9dc103230f2a21279cf6",
       "src/trader/sys/service/app.py": "8fe1f88ca0f8a75fb6ecd04004c416f04a3c8fa26a2d431936bcf5b6718d458e",
       "src/trader/store/runtime.py": "f1723706fdeaae1bfff32002ce7102182ac9414ae41bc9d22a913cb43de94609",
       "src/trader/admin/api/api.py": "0c92603e0f16465c9ecc78d9adba8de59435c7179faa51e23cfd0c2feb59d17b",
@@ -105,7 +113,8 @@
     "current_boundary_remedy_READY": {
       "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\takeover\\codex-p5-20261031\\e17-read-service-composition-20261031\\native-boundary-repair-v1\\READY.json",
       "sha256": "e91557d30c61972e56f7a60a4403b1d075d04b21c4e4b92fb3457535926d4783"
-    }
+    },
+    "current_bounded_head": "dd83b149cfe3b42f8d14b558b85e3774a0179cd4"
   },
   "effective_scope": {
     "P5_PLAN": {
@@ -354,7 +363,7 @@
     "prior_CLOSED0_superseded": "Actual architecture boundaries require code remedy; no new exemptions/grants or seeded-oracle weakening. SIZE/final split/manual classifier remain OPEN."
   },
   "remaining_acceptance_debt": [
-    "Two actual source architecture findings repaired and failed guard/HUMAN scope now passed on384ca. One NEW journal negative test failed at protected audit DROP before read; retain original36P1F/1422P12F, qualify only claimed changed journal case plus actual input retention. No production guard/source correction inferred.",
+    "Bounded source/DATA verification satisfied through original retained scopes + repaired actual orders1 + actualfailed12/new18/affected6 + actualjournal1 + otherchangedSQL2. No fresh38/37/fullgate or role UID proof. Native1001↔1002/ARM/auditdependency/fullgate/SIZE/operational producers remain OPEN.",
     "PR76 audit dependency is OPEN with full authoritative gate running. Verify actual successful gate/exact source and merge result before dependency promotion; ordinary integration must qualify real changed package/config/grant/doc inputs on the final candidate.",
     "Own full required native authoritative gates, E17 arm64/container/SO_PEERCRED peer matrix and actual Core1001 portal1002 roundtrip are not supplied by these DATA controls. Existing real endpoint lifecycle tests do not prove native role authorization.",
     "Actual engine/ControlDesk/resume/limits/recon/run-id/restored authority/risk/account subscription/protection/safebox/portal/native exchange-state producers and whole E17 remain uncomposed; unavailable is truthful, not completion.",
@@ -400,6 +409,13 @@
       "sha256": "a77ee20426f65535566b27e4587147a3fab8dca976f82001c4f7eeec116d70c0",
       "previous_review_sha256": "f90bce83b2cd8a2e2857097f58168b79fbcf04267050e932f0ea5c237898f4f4",
       "status": "OPEN_REMEDY36PASS1NEW_JOURNAL_FIXTURE_REFUSED_BEFORE_READ"
+    },
+    {
+      "at_utc": "2026-10-31T19:50:28.439959+00:00",
+      "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\takeover\\codex-p5-20261031\\e17-reads-composition-review-v1\\final-bounded-data-source-qualification.json",
+      "sha256": "3da8e5ee699e0102728534ce6051eec3f267a9314c0333eca55851259b5a6ea5",
+      "previous_review_sha256": "26183356944e6785f848a02174e53dc1a49a6b90f7bc794ff652e9b979afc691",
+      "status": "CLOSED_BOUNDED_DECLARED_DATA_SCOPE_RET34_PLUS_ACTUAL1_PLUS_ACTUAL2_NO_FRESH37"
     }
   ],
   "boundary_remedy_review": {
@@ -413,5 +429,9 @@
   "boundary_actual36_pass1_review": {
     "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\takeover\\codex-p5-20261031\\e17-reads-composition-review-v1\\boundary-actual36-pass1-fixture-refusal.json",
     "sha256": "a77ee20426f65535566b27e4587147a3fab8dca976f82001c4f7eeec116d70c0"
+  },
+  "final_bounded_DATA_qualification": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\takeover\\codex-p5-20261031\\e17-reads-composition-review-v1\\final-bounded-data-source-qualification.json",
+    "sha256": "3da8e5ee699e0102728534ce6051eec3f267a9314c0333eca55851259b5a6ea5"
   }
 }

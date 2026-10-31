@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "C:\Users\NSDAA\CRYPTO\.cache\p6-p0-receipt2\source\scripts\router_p0_image.py", line 436, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\p6-p0-receipt2\source\scripts\router_p0_image.py", line 430, in main
+    sys.stdout.write(json.dumps(build(args.base, args.out), sort_keys=True, allow_nan=False) + "\n")
+                                ~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\p6-p0-receipt2\source\scripts\router_p0_image.py", line 422, in build
+    return _build(base, source, out, expected_manifest=BASE_MANIFEST)
+  File "C:\Users\NSDAA\CRYPTO\.cache\p6-p0-receipt2\source\scripts\router_p0_image.py", line 287, in _build
+    base_stream, before = _input(base, BASE_BYTES)
+                          ~~~~~~^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\p6-p0-receipt2\source\scripts\router_p0_image.py", line 177, in _input
+    raise ImageError("INPUT_CHANGED")
+ImageError: INPUT_CHANGED

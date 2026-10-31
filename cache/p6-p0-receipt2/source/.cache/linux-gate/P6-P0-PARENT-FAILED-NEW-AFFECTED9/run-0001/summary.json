@@ -1,0 +1,40 @@
+{
+ "label": "P6-P0-PARENT-FAILED-NEW-AFFECTED9",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-31T19:36:29.290998+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 63160,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 24.1,
+   "tail": "{\"files\": 2183, \"directories\": 183, \"skipped\": 0}",
+   "files": 2183,
+   "directories": 183,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 1.7,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 9
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

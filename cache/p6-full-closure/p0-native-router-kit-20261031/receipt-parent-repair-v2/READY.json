@@ -1,0 +1,38 @@
+{
+  "format": "p6.p0-receipt-parent-ready.v2",
+  "state": "SOURCE_STATIC_READY_FAILED_AND_NEW_NATIVE_UNRUN",
+  "source_pins": {
+    "deploy/router/p0_probe.py": "327ad53d98a7ddb7bdb6f2288e4b1e78c9576f3323ec34fd12309cf8b8141dc1",
+    "tests/unit/deploy/test_p0_probe.py": "c8c81051fc6511dcdfc56e210a19600fc8901f585879e510b89c0e9778173f1b"
+  },
+  "before_CAS": {
+    "deploy/router/p0_probe.py": "85e3de462f0a8bf81aaeeea2b313bb9e9ee0079fc11afa8ce4141dd19d1a9d8d",
+    "tests/unit/deploy/test_p0_probe.py": "cef0eb8f9d6c7a4b617015eb5ee0576f77839f0e5f512f326c2c31e7502c3f0b"
+  },
+  "other_source2_unchanged": {
+    "scripts/router_p0_image.py": "d5767fe0081a709dc6bfca35e8e65fec1a0a90ef1ac7e1ba26318faf666d5489",
+    "tests/probes/test_router_p0.py": "9670167e1d12a56ba21eb9b7a0d2a148dfb144f729d5fb74545294a04315fa0e"
+  },
+  "statics": "Scoped Ruff/format GREEN; actual locked strict mypy2 PASS; final parentheses-only source change has whole AST equality bridge, not fake fresh mypy",
+  "AST": "Only read_receipt+five necessary private guards changed; all old tests/fixtures/parameters/assertions including original mutation tail exact; five genuine new cases",
+  "native_next": "Root default failed/new scope6 in selectors.json; three genuinely affected prior positive/leaf/atime controls separately identified, no full55 replay",
+  "evidence_sha256": {
+    "ast-proof.json": "94a183693d5c1d5b3833e2c31b0859aa47608f19c27fdfd261563fa646b3e6e1",
+    "selectors.json": "af732d13fffc7daae871469e805a0121779ffda7d3b3ba7f076881d89d910d84",
+    "inputs.json": "8f52bc3c9c695ad68bcbbbdd929baf9b6f540ac78b6dfdcf48e92e4d0803530d",
+    "static-ready-v2.json": "fe0263545c9545d2bf6e0d2e86cc7c2e2ecd05524ccfda44c82b7852cf852d31",
+    "source.diff": "f4935d432abea1a264c35b5a43ed359b0fb377bda01b83bfbc18b11a165efbaa",
+    "CLAIM.json": "5b8610a770e7b0d9d6883fe0f3dd32554405ace8f06c5b459bc52ca6b3df7916"
+  },
+  "SIZE": {
+    "added": 190,
+    "removed": 4,
+    "manual_review": "OPEN; concrete actual source bug repair, no test weakening"
+  },
+  "remaining": [
+    "Actual 54P1F and original source/proof retained; parent must qualify failed/new/current affected controls before acceptance.",
+    "V1 proof overstated a missing parent guard; v2 source/AST records exact anchored native graph proof and explicit correction, no retroqualification.",
+    "P0 image build/hardware still UNRUN; source hash change requires parent image/source closure. No native/Root/wholeP0/Phase5/Phase6/gate/merge/deploy acceptance.",
+    "SI5 READY1eb3 and P5 source packets remain unchanged; only two owned P0 WT files edited."
+  ]
+}

@@ -1,0 +1,40 @@
+{
+ "label": "P5-SQL-OTHER-CHANGED-FIXTURES",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-31T19:33:19.909563+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 123464,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 22.8,
+   "tail": "{\"files\": 2029, \"directories\": 183, \"skipped\": 0}",
+   "files": 2029,
+   "directories": 183,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 4.6,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 2
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

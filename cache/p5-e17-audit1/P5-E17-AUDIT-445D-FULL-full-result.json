@@ -5,8 +5,8 @@
   "all_git_blobs_match": true,
   "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
   "worktree_status_at_freeze": "",
-  "state": "RUNNING",
-  "qualified": false,
+  "state": "FULL_GATE_PASS_SOURCE_BOUND",
+  "qualified": true,
   "whole_phase_closed": false,
   "label": "P5-E17-AUDIT-445D-FULL",
   "argv": [
@@ -19,5 +19,84 @@
     "P5-E17-AUDIT-445D-FULL"
   ],
   "wrapper_sha256": "24a9500876ee90414beb0bd92397cc643047a736c873f86db67e9df3306f6c72",
-  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "exit": 0,
+  "seconds": 6416.970583999995,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P5-E17-AUDIT-445D-FULL",
+    "run": "run-0001",
+    "head": "unknown",
+    "image": {
+      "tag": "trader-linux-test:c4c2f8cdce5c",
+      "id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+    },
+    "locks": {
+      "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+      "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+    },
+    "policy": {
+      "mode": "strict",
+      "allowed_nonwindows_skips": {
+        "router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": [
+          "tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_5_ms_p99_and_6_ms_p999"
+        ]
+      }
+    },
+    "containers": {
+      "tools": {
+        "started_utc": "2026-10-31T17:58:41.475041+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 243688,
+        "durations": {
+          "snapshot": 25.8,
+          "install": 2.6,
+          "ruff-check": 0.3,
+          "ruff-format": 0.1,
+          "mypy": 3.5,
+          "lint-imports": 2.0,
+          "lock-verify": 0.3
+        }
+      },
+      "pytest-B": {
+        "started_utc": "2026-10-31T17:58:41.025354+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 1354536,
+        "durations": {
+          "snapshot": 12.1,
+          "install": 2.1,
+          "pytest-B": 6359.5
+        }
+      },
+      "pytest-A": {
+        "started_utc": "2026-10-31T17:58:41.025338+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 1352892,
+        "durations": {
+          "snapshot": 12.1,
+          "install": 2.1,
+          "pytest-A": 6377.7
+        }
+      }
+    },
+    "counts": {
+      "pytest-B": {
+        "passed": 46085,
+        "skipped": 1
+      },
+      "pytest-A": {
+        "passed": 46085,
+        "skipped": 1
+      }
+    },
+    "verdict": "GREEN",
+    "findings": [],
+    "notes": []
+  },
+  "log_sha256": "0bcd4f731a3db41db568061cbb23e5ad69506d3bb31869e575894a4c2a2adca8",
+  "source_ZIP_wrapper_image_held": true
 }

@@ -1,0 +1,78 @@
+{
+  "head": "dd83b149cfe3b42f8d14b558b85e3774a0179cd4",
+  "archive_sha256": "0dfe9b83b8b37e6bf40ce46290c2ca649870027772bd19d66469c45dde8896b6",
+  "file_count": 2029,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P5-SQL-OTHER-CHANGED-FIXTURES",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/service/test_admin_reads.py::test_native_sqlite_read_failure_is_translated_only_by_store[DROP TABLE \"order\"-orders]",
+    "tests/unit/service/test_admin_reads.py::test_native_sqlite_read_failure_is_translated_only_by_store[DROP TABLE fill-fills]"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-journal-fix1\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P5-SQL-OTHER-CHANGED-FIXTURES",
+    "--",
+    "tests/unit/service/test_admin_reads.py::test_native_sqlite_read_failure_is_translated_only_by_store[DROP TABLE \"order\"-orders]",
+    "tests/unit/service/test_admin_reads.py::test_native_sqlite_read_failure_is_translated_only_by_store[DROP TABLE fill-fills]"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 33.568905299995095,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P5-SQL-OTHER-CHANGED-FIXTURES",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-10-31T19:33:19.909563+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 123464,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 22.8,
+        "tail": "{\"files\": 2029, \"directories\": 183, \"skipped\": 0}",
+        "files": 2029,
+        "directories": 183,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.0,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 4.6,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 2
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "b57fcaf0c9f493f19a2fcc92e29407fc3472cb3b110d43d09c06ac40e1152816"
+}

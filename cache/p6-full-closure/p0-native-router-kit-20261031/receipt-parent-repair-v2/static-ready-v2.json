@@ -1,0 +1,108 @@
+{
+  "format": "p6.p0-receipt-parent-static.v2",
+  "results": [
+    {
+      "tool": "ruff",
+      "rel": "tests/unit/deploy/test_p0_probe.py",
+      "returncode": 0,
+      "cmd": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--output-format",
+        "concise",
+        "--no-cache",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\pyproject.toml",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\tests\\unit\\deploy\\test_p0_probe.py",
+        "-"
+      ],
+      "log": "ruff-ready-test_p0_probe.py.log"
+    },
+    {
+      "tool": "format",
+      "rel": "tests/unit/deploy/test_p0_probe.py",
+      "returncode": 0,
+      "cmd": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "--no-cache",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\pyproject.toml",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\tests\\unit\\deploy\\test_p0_probe.py",
+        "-"
+      ],
+      "log": "format-ready-test_p0_probe.py.log"
+    },
+    {
+      "tool": "mypy",
+      "returncode": 0,
+      "cmd": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "mypy",
+        "--strict",
+        "--config-file",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p0-native-router-kit-20261031\\receipt-parent-repair-v2\\mypy-ready",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\deploy\\router\\p0_probe.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\tests\\unit\\deploy\\test_p0_probe.py"
+      ],
+      "log": "mypy-ready.log",
+      "lock": "static.lock"
+    },
+    {
+      "tool": "ruff",
+      "rel": "deploy/router/p0_probe.py",
+      "returncode": 0,
+      "cmd": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--output-format",
+        "concise",
+        "--no-cache",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\pyproject.toml",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\deploy\\router\\p0_probe.py",
+        "-"
+      ],
+      "log": "ruff-ready-v2-p0_probe.log"
+    },
+    {
+      "tool": "format",
+      "rel": "deploy/router/p0_probe.py",
+      "returncode": 0,
+      "cmd": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "--no-cache",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\pyproject.toml",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\deploy\\router\\p0_probe.py",
+        "-"
+      ],
+      "log": "format-ready-v2-p0_probe.log"
+    }
+  ],
+  "all_green": true,
+  "source_pins": {
+    "deploy/router/p0_probe.py": "327ad53d98a7ddb7bdb6f2288e4b1e78c9576f3323ec34fd12309cf8b8141dc1",
+    "tests/unit/deploy/test_p0_probe.py": "c8c81051fc6511dcdfc56e210a19600fc8901f585879e510b89c0e9778173f1b"
+  },
+  "mypy_bridge": "static-ready.json actual locked strict mypy2 PASS; only redundant parentheses/format changed subsequently, whole source AST equality asserted; no fake fresh mypy claim",
+  "source_before_parentheses_sha256": "c9b1aff269c23a67da95ac7d388031c730dc55cb14562f246de56f74d15bf9c4",
+  "source_AST_sha256": "22b291c46fcddb6e294e14f30b713a05071233322067175a003f62e8f6f32070",
+  "no_native_test_or_source_import": true,
+  "first_errors_preserved": [
+    "static-first.json",
+    "static-ready.json"
+  ]
+}

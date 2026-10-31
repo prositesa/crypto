@@ -1,0 +1,86 @@
+{
+  "head": "f30da7b874f8ac7187d85ee82073ffc043d40da9",
+  "archive_sha256": "bf0eb917057ed6d257708a64cbca30915878aea0d7d13a6ff665f0cf43963e68",
+  "file_count": 2183,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P6-P0-PARENT-FAILED-NEW-AFFECTED9",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/deploy/test_p0_probe.py::test_receipt_mode_owner_parent_alias_and_real_read_mutation_are_refused",
+    "tests/unit/deploy/test_p0_probe.py::test_receipt_parent_swap_refuses_and_closes_all_actual_owned_fds",
+    "tests/unit/deploy/test_p0_probe.py::test_receipt_parent_stat_failure_closes_actual_root_fd_before_propagating",
+    "tests/unit/deploy/test_p0_probe.py::test_receipt_is_exclusive_native_single_link_and_read_only",
+    "tests/unit/deploy/test_p0_probe.py::test_receipt_symlink_is_not_followed",
+    "tests/unit/deploy/test_p0_probe.py::test_receipt_own_read_can_update_atime_without_a_false_mutation_refusal"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-p0-receipt2\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-P0-PARENT-FAILED-NEW-AFFECTED9",
+    "--",
+    "tests/unit/deploy/test_p0_probe.py::test_receipt_mode_owner_parent_alias_and_real_read_mutation_are_refused",
+    "tests/unit/deploy/test_p0_probe.py::test_receipt_parent_swap_refuses_and_closes_all_actual_owned_fds",
+    "tests/unit/deploy/test_p0_probe.py::test_receipt_parent_stat_failure_closes_actual_root_fd_before_propagating",
+    "tests/unit/deploy/test_p0_probe.py::test_receipt_is_exclusive_native_single_link_and_read_only",
+    "tests/unit/deploy/test_p0_probe.py::test_receipt_symlink_is_not_followed",
+    "tests/unit/deploy/test_p0_probe.py::test_receipt_own_read_can_update_atime_without_a_false_mutation_refusal"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 31.687551700044423,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-P0-PARENT-FAILED-NEW-AFFECTED9",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-10-31T19:36:29.290998+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 63160,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 24.1,
+        "tail": "{\"files\": 2183, \"directories\": 183, \"skipped\": 0}",
+        "files": 2183,
+        "directories": 183,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.0,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 1.7,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 9
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "aa9f08c3e7762758b7eb6e2fe43f8ee1df4ee15941c9f9b3404db63ad774870b"
+}

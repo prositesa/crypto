@@ -1,0 +1,28 @@
+{
+  "format": "p6.p0-receipt-parent-ast.v2",
+  "source_pins": {
+    "deploy/router/p0_probe.py": "327ad53d98a7ddb7bdb6f2288e4b1e78c9576f3323ec34fd12309cf8b8141dc1",
+    "tests/unit/deploy/test_p0_probe.py": "c8c81051fc6511dcdfc56e210a19600fc8901f585879e510b89c0e9778173f1b"
+  },
+  "old_source_exact_except_read_receipt_and_five_private_helpers": true,
+  "new_helpers": [
+    "_close_receipt_fds",
+    "_opened_receipt_parent",
+    "_parent_identity",
+    "_receipt_parents",
+    "_verify_receipt_parents"
+  ],
+  "old_read_receipt_public_args_defaults_return_exact": true,
+  "all_original_test_module_AST_exact_except_added_errno_import_and_two_new_functions": true,
+  "failed_original_test_and_mutation_tail_exact": true,
+  "file_identity_stamp_and_decoder_clock_UID_modes_bounds_protocol_all_other_functions_exact": true,
+  "anchoring": "Open /, walk each single parent component relative to prior FD with O_DIRECTORY|O_NOFOLLOW|O_CLOEXEC; actual nofollow stat/fstat edge identity equality; retain every FD; verify whole named chain/root before and after actual leaf read, leaf opened relative to held parent.",
+  "identity": "Directories compare dev/ino/fullmode/uid/gid (other directory entries may legitimately change); file retains all nine original fields including nlink/size/mtime_ns/ctime_ns, excludes ONLY atime. No UID/stat fakery or foreign alias adoption.",
+  "cleanup": "Every acquired FD is closed on success/failure, including initial root fstat failure. All close attempts run even if one reports error.",
+  "unchanged_source2": {
+    "scripts/router_p0_image.py": "d5767fe0081a709dc6bfca35e8e65fec1a0a90ef1ac7e1ba26318faf666d5489",
+    "tests/probes/test_router_p0.py": "9670167e1d12a56ba21eb9b7a0d2a148dfb144f729d5fb74545294a04315fa0e"
+  },
+  "original_failure_retained": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-ir26-root1\\P6-P0-SOFTWARE-FIRST55-result.json",
+  "original_f7fad_proof_correction": "V1 claimed parent alias refusal, but intended text edit did not land in formatted signature. Actual source85e3 had leaf O_NOFOLLOW only; first55 native correctly exposed it. Original READY/proof/source and 54P1F retained, never retroqualified."
+}

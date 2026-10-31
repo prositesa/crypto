@@ -1,0 +1,40 @@
+{
+ "label": "P5-JOURNAL-FAILED-SELECT-ONLY",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-31T19:27:45.454982+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 123468,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 23.4,
+   "tail": "{\"files\": 2029, \"directories\": 183, \"skipped\": 0}",
+   "files": 2029,
+   "directories": 183,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 4.8,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 1
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

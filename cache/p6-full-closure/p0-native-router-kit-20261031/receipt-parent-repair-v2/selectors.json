@@ -1,0 +1,38 @@
+{
+  "default_failed_and_new_functions": 3,
+  "cases": 6,
+  "reserved_request_absent": true,
+  "no_test_import_or_collection": true,
+  "selectors": [
+    {
+      "selector": "tests/unit/deploy/test_p0_probe.py::test_receipt_mode_owner_parent_alias_and_real_read_mutation_are_refused",
+      "cases": 1,
+      "params": [],
+      "AST_sha256": "9fdd9ce4730a02f86ecdf8e0a81987674b5b0444ca7b035679af4e78a6f3d8bd",
+      "basis": "actual failed original+previously unreached mutation tail"
+    },
+    {
+      "selector": "tests/unit/deploy/test_p0_probe.py::test_receipt_parent_swap_refuses_and_closes_all_actual_owned_fds",
+      "cases": 4,
+      "params": [
+        "pytest.mark.parametrize('phase', ['walk', 'read'])",
+        "pytest.mark.parametrize('replacement', ['directory', 'symlink'])"
+      ],
+      "AST_sha256": "ac6efe838a77b35cde8c6d36262ebf6bc381ec6800c9f1ed9a8ba256df08ebe6",
+      "basis": "new actual directory/symlink swap/IO-failure/owned-FD controls; no metadata faking"
+    },
+    {
+      "selector": "tests/unit/deploy/test_p0_probe.py::test_receipt_parent_stat_failure_closes_actual_root_fd_before_propagating",
+      "cases": 1,
+      "params": [],
+      "AST_sha256": "98837d3cab0a33f7b45d80f034770d94be98a5b730433be1abbe5b0ab7ea0710",
+      "basis": "new actual directory/symlink swap/IO-failure/owned-FD controls; no metadata faking"
+    }
+  ],
+  "additional_concretely_affected_old": [
+    "tests/unit/deploy/test_p0_probe.py::test_receipt_is_exclusive_native_single_link_and_read_only",
+    "tests/unit/deploy/test_p0_probe.py::test_receipt_symlink_is_not_followed",
+    "tests/unit/deploy/test_p0_probe.py::test_receipt_own_read_can_update_atime_without_a_false_mutation_refusal"
+  ],
+  "reason_additional": "Shared read_receipt path anchoring changed; these qualify positive native identity/custody/leaf no-follow/self-atime semantics on current code. No whole55 replay; original other54 evidence remains on85e3."
+}

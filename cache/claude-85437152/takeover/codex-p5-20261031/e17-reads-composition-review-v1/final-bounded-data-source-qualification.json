@@ -1,0 +1,85 @@
+{
+  "format": "p5.e17.final-bounded-data-source-input-qualification.v1",
+  "at_utc": "2026-10-31T19:50:28.439959+00:00",
+  "same_review": true,
+  "reviewer": "/root/p7_integrated_review",
+  "status": "CLOSED_BOUNDED_SOURCE_AND_DECLARED_DATA_SCOPE_ONLY",
+  "source_head": "dd83b149cfe3b42f8d14b558b85e3774a0179cd4",
+  "source_file_count": 2029,
+  "archive_sha256": "0dfe9b83b8b37e6bf40ce46290c2ca649870027772bd19d66469c45dde8896b6",
+  "fixture_READY": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\takeover\\codex-p5-20261031\\e17-read-service-composition-20261031\\native-boundary-repair-v1\\journal-fixture-v2\\READY.json",
+    "sha256": "f45d12470e3e6a44b5f62527e455f59c1487328a4bc5b6dc27444cfe935aad86"
+  },
+  "product_pins": {
+    "src/trader/store/repos/admin.py": "95d494053690f6813f640c2c110b505c376015ea728b914a3b57fe57fa9cd376",
+    "src/trader/sys/service/admin_reads.py": "e0986ecac5587c5b09bd25c286232ffeaf39a0355a02a1d5d5b10c9a932e7fa7",
+    "src/trader/sys/service/admin_composition.py": "fc173832dcc1ed2296ce6e32b91648ece375338c6d84cb287122abfe8990c4bd",
+    "src/trader/admin/api/api.py": "0c92603e0f16465c9ecc78d9adba8de59435c7179faa51e23cfd0c2feb59d17b"
+  },
+  "test_sha256": "694d712e02252d996aa5fda9c8e1a9043897a650b88f9dc103230f2a21279cf6",
+  "source_assessment": "Journal fixture now installs genuine native SQLite trace/progress callbacks only inside the real owner.run callback after require_full; only a traced SELECT involving audit_log triggers real interruption. Both handlers restore in same-thread finally, monkeypatch context restores original owner.run, and a subsequent ordinary journal read succeeds. No authorizer bypass, fake error, source guard change or product write.",
+  "new_case": "Actual failed-journal1 PASS896cf ondd83, one new literal id; original before-read DROP audit failure remains preserved.",
+  "other_parameters": "The common no-write assertion changed the orders/fills parameter behavior too, so both were actually rerun ondd83 PASSb57f. Their prior two passes are not inherited.",
+  "native_runs": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-journal-fix1\\P5-JOURNAL-FAILED-SELECT-ONLY-result.json",
+      "sha256": "303451ee16e1f6bd4b3e74f64ad9166b465b8b7b29b90436643c7e241205d151",
+      "raw": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-journal-fix1\\P5-JOURNAL-FAILED-SELECT-ONLY.log",
+        "sha256": "896cf576df850c2097fdb38c8bca998eab615b6437c7548092614e0e5331b8fd"
+      },
+      "selectors": [
+        "tests/unit/service/test_admin_reads.py::test_native_sqlite_read_failure_is_translated_only_by_store[INTERRUPT SELECT-journal]"
+      ],
+      "outcomes": {
+        "passed": 1
+      },
+      "qualified": true,
+      "source_head": "dd83b149cfe3b42f8d14b558b85e3774a0179cd4",
+      "archive_sha256": "0dfe9b83b8b37e6bf40ce46290c2ca649870027772bd19d66469c45dde8896b6"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-journal-fix1\\P5-SQL-OTHER-CHANGED-FIXTURES-result.json",
+      "sha256": "43cab26505b828ca3e5b740bd480920b986c472312ba3cfa2c3b7acd8135c34f",
+      "raw": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-journal-fix1\\P5-SQL-OTHER-CHANGED-FIXTURES.log",
+        "sha256": "b57fcaf0c9f493f19a2fcc92e29407fc3472cb3b110d43d09c06ac40e1152816"
+      },
+      "selectors": [
+        "tests/unit/service/test_admin_reads.py::test_native_sqlite_read_failure_is_translated_only_by_store[DROP TABLE \"order\"-orders]",
+        "tests/unit/service/test_admin_reads.py::test_native_sqlite_read_failure_is_translated_only_by_store[DROP TABLE fill-fills]"
+      ],
+      "outcomes": {
+        "passed": 2
+      },
+      "qualified": true,
+      "source_head": "dd83b149cfe3b42f8d14b558b85e3774a0179cd4",
+      "archive_sha256": "0dfe9b83b8b37e6bf40ce46290c2ca649870027772bd19d66469c45dde8896b6"
+    }
+  ],
+  "retention_bridge": {
+    "basis": "dd83 vs384ca complete manifest delta only docs/HANDOFF and test_admin_reads. Entire test module AST restores after replacing the one changed test function and removing the one pure stdlib Callable import. All other functions/assertions/defaults/fixture/package/grant/config/native Store inputs held.",
+    "retained": 34,
+    "fresh_journal": 1,
+    "fresh_changed_other_SQL_parameters": 2,
+    "not_fresh37": true,
+    "no_fresh38_or_aggregate_fullgate": true,
+    "all2029_expected_source_and_ZIP_members_verified": true,
+    "actual_raw_and_recorded_summary_match": true,
+    "archive_source_image_beforeafter_brackets_held": true
+  },
+  "finding_disposition": {
+    "P5-E17-READ-01": "CLOSED_IN_BOUNDED_REPAIRED_SOURCE_AND_ACTUAL_ARCHITECTURE_SQL_ERROR_DATA_SCOPE",
+    "P5-E17-READ-02": "CLOSED_IN_BOUNDED_REPAIRED_SOURCE_AND_ACTUAL_WLW_SELECTED_RISK_FACT_DATA_SCOPE"
+  },
+  "historical": "Initial CLOSED0 miss6b29, first1422P12F/1204385e, remedy36P1F/017fde4c and initialReads37P1F/80a6 plus correctedorder1/88ba all unchanged and linked in prior receipts; none retroactively GREEN.",
+  "remaining_debt": [
+    "Actual newly authored Core1001/portal1002 kernel-authenticated roundtrip remains pending; no direct uid/memory writer/taster socket lifecycle DATA is native role acceptance.",
+    "ARM/container/whole authoritative gate/current audit PR76 dependency verified merge and candidate input checks remain required; no whole E17 or Phase5 acceptance.",
+    "Final actual candidate SIZE/split/manual classifier/reviews, operational effect/account/risk/authority/subscription/portal producers and release/deploy/user acceptance remain OPEN."
+  ],
+  "merge_ready": false,
+  "phase5_closed": false,
+  "P6_report_unchanged": true
+}

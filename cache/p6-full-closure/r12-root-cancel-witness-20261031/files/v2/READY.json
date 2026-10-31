@@ -1,0 +1,72 @@
+{
+  "format": "p6.ir26.failed-first-bounded-diagnostic-ready.v2",
+  "state": "READY_STATIC_UNBOUND",
+  "native_executed": false,
+  "phase_ready": false,
+  "source_sha256": "45653093281e3c32dd7299febae9613f460b0194eac5174d2896f08b34594aad",
+  "artifacts": {
+    "test_brain_status_cancel_native.py": "45653093281e3c32dd7299febae9613f460b0194eac5174d2896f08b34594aad",
+    "owned_context_resource.py": "378a1f91d4bc76145f46990da77bc54c56ab8dfd6fd928518bbac4f76a11b9e8",
+    "judge_ir26.py": "bc10d6ad4ba1dcb4ebe9bfbd2946a3520aa295eb9f5e3a5a8c607ccd6f3639e9",
+    "runner.py": "086be12d7a9c3ecc9bc544127035781ff8a25a61ddb0efe43e25a4ae6ad4c90a",
+    "container_driver.py": "afd01e5c9a7c7c82863f83c5ae48d7146fa94b4667bb389753c2504820f5a07d",
+    "frozen_inputs.py": "301903012638cac355fea4a18b3b0b325ad35ed386298c5de4f992da8d6a0282",
+    "prepare_wrapper.py": "531e962c49d76230c994ce5b26bdd31a550d8ddf23527d21e74eb0c5ac2c8c64",
+    "finalize_wrapper.py": "dffce2b0b0e7fb244e0291e901db1ab6676bfb1c0a25bae199f1aa8ba797fd10",
+    "check_data.py": "09b9e3d6a85b5bb68443f33fa3b74bd53ab16a92ce537b1f4e132af76d67ee6b",
+    "requirements.json": "c990e1eb8a42eeb323b9b3203fc6b85820f54f52f3a9eafa208dfb90159be1b4",
+    "module-AST-proof.json": "e04cb2d8453f6a156d59b9da94894a2cc0340e28d79fcbbf5b03c78e41bf98b8",
+    "DATA-checks.json": "69b0f126f0949efce3b1796924d61a0a3b5acfe73f598bcac67d27074e2b93f1",
+    "source-ruff-final.txt": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "cache-ruff-final.txt": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "mypy-final.txt": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2",
+    "DATA-check-run.txt": "8758a335a6cd7a4a6f194dbab332c04fed95af7064f76804f165097c5fa00b20",
+    "proof-first-stop.txt": "ee04b9d07352c63546220df345cf7b9b98714ab5c790eaa9a00b6aac6a4e3a26"
+  },
+  "original_failure": {
+    "root": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-root-cancel-witness-20261031\\files\\bound-pure\\P6-IR26-ROOT-FIRST",
+    "actual_native": "AssertionError before product rows; original predicate UNKNOWN",
+    "original_outer_cleanup": false,
+    "parent_external_cleanup_bridge": "Own failed CID then owned volume removed; original failure unqualified"
+  },
+  "proven_source_fact": "_case finally PRODUCT_RESULT_MISSING can mask earlier exception. v2 preserves body and context.",
+  "diagnosis_scope": {
+    "sources": [
+      "tests/unit/deploy/test_brain_status_cancel_native.py"
+    ],
+    "max_context": 4,
+    "max_frames_per_context": 8,
+    "max_scanned_frames": 64,
+    "literal_reason": "Pinned source AST/caller line only; no error message or frame locals",
+    "capture_failure": "closed unavailable; no guessed cause"
+  },
+  "resource_fix_scope": {
+    "formatter": "Name read only for volume type; missing bind Name normalized empty",
+    "ownership_cleanup": "verify atomic-created exact CID/name/labels/image/four owned mounts independently of resource profile/gate result; remove failed exited own CID then same owned volume",
+    "qualification": "all v1 predicates retained plus qualification_inspect_held; failed native stays unqualified",
+    "original_71c73_and_v1_held": true
+  },
+  "checks": {
+    "source_Ruff_full": true,
+    "source_judge_strict_scoped_mypy": true,
+    "cache_E9_F": true,
+    "UTF8_LF_AST": true,
+    "reserved_request_absent": true,
+    "driver_all_old_functions_held": true,
+    "source_case_all_guards_products_lifecycles_held": true,
+    "DATA_resource_refusals": 22,
+    "DATA_receipt_refusals": 19,
+    "DATA_diagnosis_refusals": 6
+  },
+  "binding": null,
+  "next_ROOT": [
+    "Adopt exact v2 NEW test and actual pure verified source freeze",
+    "Run finalize_wrapper.py -I -B with actual new frozen directory and new v2/bound output",
+    "One strict V5 diagnosis; preserve original first failures and external cleanup bridge"
+  ],
+  "limits": [
+    "Core/profile/approval/CLI/report seams remain DATA",
+    "No native/Docker/Git/WT/source-existing/credentials/provider actions by author",
+    "No Root/P0/target/phase acceptance"
+  ]
+}

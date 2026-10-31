@@ -1,0 +1,1 @@
+Proof-only classifier initially rejected AST node.args accesses used for pinned source literal extraction. No exception.args is read; corrected proof permits only node.args after isinstance(node, ast.Call). No source or guard change. Native UNRUN.

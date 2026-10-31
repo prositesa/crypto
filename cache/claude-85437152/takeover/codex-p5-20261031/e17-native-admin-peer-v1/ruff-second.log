@@ -1,0 +1,19 @@
+unused-import: [*] `trader_domain.admin_wire.AdminRequest` imported but unused
+   --> tests\unit\service\test_admin_native.py:306:9
+    |
+304 | def _client(role: str, channel: socket.socket, packet: dict[str, object]) -> None:
+305 |     from trader_domain.admin_wire import (  # noqa: PLC0415 - after actual uid/cap drop.
+306 |         AdminRequest,
+    |         ^^^^^^^^^^^^
+307 |         JournalTailRequest,
+308 |         LiveStopRequest,
+    |
+help: Remove unused import: `trader_domain.admin_wire.AdminRequest`
+    |
+305 |     from trader_domain.admin_wire import (  # noqa: PLC0415 - after actual uid/cap drop.
+    -         AdminRequest,
+306 |         JournalTailRequest,
+    |
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

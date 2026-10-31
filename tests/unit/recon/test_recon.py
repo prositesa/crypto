@@ -663,6 +663,8 @@ def test_an_unknown_found_by_a_quick_freezes_the_symbol_and_l_b_halts_at_max_res
     assert 119 <= halted_at <= 121
     assert rig.recon.state() is LinkState.HALTED
     assert rig.recon.entry_code() is RiskCode.RECONCILIATION_FAILED
+    assert not rig.recon.resolve()  # the only FULL read predates the QUICK's latch
+    assert rig.recon.halted
     assert rig.writes() == writes  # a HALT writes nothing; the stop stays
     assert asyncio.run(rig.rig.desk.verify(TRADE_ID)) is ProtectionStatus.VERIFIED
 

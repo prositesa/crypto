@@ -747,6 +747,9 @@ class Recon:
         first seen blocked (N6, L-B); a later read of that instrument clears it."""
         self._halt_latched = False
         self._withdrawal_latched = False
+        self._latched_ns: int | None = None
+        """The monotonic moment of the latest read that latched HALTED or WITHDRAWAL; only a
+        FULL read started after it can show the condition is gone."""
         self._void_handed = False
         self._live_void = live_void
         self._terms = terms
@@ -812,13 +815,15 @@ class Recon:
 
     def resolve(self) -> bool:
         """recon.resolve (an authority verb: HUMAN, typed reason; section 6): clears a latched
-        HALTED or WITHDRAWAL only after the condition is gone, that is the latest FULL read is
-        consistent, neither halted nor carrying the WITHDRAWAL code, and no quarantine is still
-        HALTED. Returns whether it cleared. The LiveAuthorization void is never undone here:
-        only GO LIVE makes a new one (AMENDMENT 3)."""
+        HALTED or WITHDRAWAL only after the condition is gone, that is the latest FULL read
+        started after the latch, is consistent, neither halted nor carrying the WITHDRAWAL code,
+        and no quarantine is still HALTED (a FULL older than a QUICK's latch proves nothing).
+        Returns whether it cleared. The LiveAuthorization void is never undone here: only GO
+        LIVE makes a new one (AMENDMENT 3)."""
         last = self._last
         if (
             last is None
+            or (self._latched_ns is not None and last.read.started_mono_ns <= self._latched_ns)
             or not last.consistent
             or last.verdicts.halted
             or RiskCode.WITHDRAWAL_PERMISSION_DETECTED in last.verdicts.ntc
@@ -829,6 +834,7 @@ class Recon:
             return False
         self._halt_latched = False
         self._withdrawal_latched = False
+        self._latched_ns = None
         self._quarantine_halt = False
         self._void_handed = False
         return True
@@ -1544,9 +1550,11 @@ class Recon:
                 self._frozen.setdefault(key, observed)
         if verdicts.halted:
             self._halt_latched = True
+            self._latched_ns = observed
         if RiskCode.WITHDRAWAL_PERMISSION_DETECTED in verdicts.ntc:
             self._withdrawal_latched = True
             self._halt_latched = True
+            self._latched_ns = observed
         if full:
             if verdicts.account_entry_hold:
                 if self._unresolved_since is None:

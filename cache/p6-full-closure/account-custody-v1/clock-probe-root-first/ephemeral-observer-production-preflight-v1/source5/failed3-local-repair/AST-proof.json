@@ -1,0 +1,41 @@
+{
+  "claim_sha256": "c43a0f9fab4ff80f535e1d2e55989eadbd7769aa49997f3a4bb8f1b3a4b8634e",
+  "files": {
+    "tests/unit/deploy/test_brain_helper_barrier.py": {
+      "only_changed_old_function": "test_helper_death_reaps_old_consumers_before_new_generation",
+      "added_helpers": [],
+      "whole_old_module_AST_exact_after_restoring_named_function_and_removing_essential_image_helper": true,
+      "all_old_assertions_decorators_signature_held": true,
+      "all_shared_fixture_helper_AST_held": true,
+      "old_asserts": 161,
+      "new_asserts": 161
+    },
+    "tests/unit/deploy/test_brain_version_cold_start.py": {
+      "only_changed_old_function": "test_no_observation_or_consumer_before_owned_helper_ready",
+      "added_helpers": [],
+      "whole_old_module_AST_exact_after_restoring_named_function_and_removing_essential_image_helper": true,
+      "all_old_assertions_decorators_signature_held": true,
+      "all_shared_fixture_helper_AST_held": true,
+      "old_asserts": 197,
+      "new_asserts": 199
+    },
+    "tests/unit/deploy/test_brain_image.py": {
+      "only_changed_old_function": "test_attestd_start_preserves_root_listener_and_never_takes_vault_pipe",
+      "added_helpers": [
+        "_accept_listener_installation_data"
+      ],
+      "whole_old_module_AST_exact_after_restoring_named_function_and_removing_essential_image_helper": true,
+      "all_old_assertions_decorators_signature_held": true,
+      "all_shared_fixture_helper_AST_held": true,
+      "old_asserts": 57,
+      "new_asserts": 58
+    }
+  },
+  "payload_deltas_explicitly_claimed": {
+    "barrier": "Two existing _fixture_child calls add ignore_term=True, deliberately selecting the already existing real TERM-ignore child program; shared program builder unchanged. All original asserts/SSH/native wait checks remain.",
+    "cold": "Only existing DATA Clock.advance to the actual _installation_retry_at; no assignment to retry/owner/lease/ready/group. Two stronger delay shape assertions added; old pre/post assertions unchanged.",
+    "image": "Uses existing native_owner/DataOwner producer and actual Kernel observation/reap/accept before actual start. All original nested consumer program/native endpoint/forbidden vault-pipe body AST exact. No InstallationLease/manual generation or guard override added."
+  },
+  "Kernel_ed09_held": true,
+  "native_run": false
+}

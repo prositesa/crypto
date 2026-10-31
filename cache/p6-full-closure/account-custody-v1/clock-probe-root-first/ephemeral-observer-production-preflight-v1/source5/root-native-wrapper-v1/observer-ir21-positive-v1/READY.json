@@ -1,0 +1,128 @@
+{
+  "format": "p6.clock.ir21-untraced-positive-observer.READY.v1",
+  "state": "BOUND_NEW_EXACT_FROZEN_SOURCE_NATIVE_UNRUN",
+  "qualified": false,
+  "native_executed": false,
+  "Docker_Git_source_tests_docs_actions": false,
+  "ROOT_freeze_confirmation": "ROOT confirmed65850 exit0/source2e6/allGitblobs/2028/ZIPcedb before binding; not a new source qualification claim",
+  "source": {
+    "head": "2e6fcc847452bef8415df886a39b2b3d00e82c96",
+    "file_count": 2028,
+    "archive_sha256": "cedb0a48c8a6ba27da28d82af00bc02ce0f70d8b14589fbc3ad6118fddfba008",
+    "manifest_sha256": "6cc7b1d0dfeacaff6e0a91a71dca7219866b7bfef78d4261ce5f77e7affce8a0",
+    "pure_exact_ZIP_export": "C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/clock-root-2e6fcc847452",
+    "mutable_worktree_or_logs_used": false,
+    "all2028_source_ZIP_and_instrumentation_before_after_strict": true,
+    "extra_PYC_or_other_file_ignored": false,
+    "actual_critical_pins": {
+      "scripts/linux_gate.py": "eba8004dc000fe7dad2c42c2d0ccae786370361b761f9f766899cf90a9f32261",
+      "deploy/router/brain_startup_coordinator.py": "1354689f8e0a3b00317fc172b6eb945da001b2ab5f5cd41afcd7492b8bc9041f",
+      "deploy/router/brain_clock_probe.py": "259b6ddff0f614e0e164498865614f6230748413c074484b558af55c678e9cf3",
+      "deploy/router/brain_account_homes.py": "323081ace9a36ba09bc18154df349da798460662fa446168d086543c7f42de07",
+      "deploy/router/brain_root_policy.py": "ae972b63524ddceb100efa19e74b6bbfd038f2e3cdbced30d04aa3893846989d",
+      "deploy/router/brain_spawn_helper.py": "884f72664d482a874d90b0f7fd162b7b4fcc05087448e7b60617ef939cc4d1f7",
+      "deploy/router/supervisor.py": "ed092982bec018a29bde526e90c1447018a54c1fdc6293b54466951ed648c74d",
+      "deploy/router/supervisor_image.py": "29dc5eb69493c8a3ff29f5eb659d19004d11d8b0a943190317c5bf366aa50732",
+      "tests/unit/deploy/test_brain_clock_observer.py": "6dbc0da70b827a0c01b5f424805212c41f979636e96fa56899aac52429b27519",
+      "tests/unit/deploy/test_brain_clock_observer_lifecycle.py": "8eaf503d2aa35d2894609baab008e3961fcb0cabd2c9b8a55118ec6dfaff626b",
+      "tests/unit/deploy/test_brain_clock_proc_identity.py": "a0947eae603b3101ef3cff8250281eb9efd21a10c57b888cf7814ea339cc4972",
+      "tests/unit/deploy/test_image_context.py": "dd5ce9e293505bed0387a0a28c0c83080040e2ec34a2283eb838637457c7db73"
+    }
+  },
+  "requested_native_selector": "tests/unit/deploy/test_brain_clock_observer.py::_native_observer_control",
+  "native_function_AST": "4a16ec467692af8f8844f5f8ff1bce91fc6f0efbe644bc36fe25542a65fce8dc",
+  "control_count": 1,
+  "group_requested": false,
+  "group_prior_NATIVE_acceptance": "UNRUN",
+  "oldRoot2_Root12_or_other_passes_replayed": false,
+  "untraced_positive_path": {
+    "from_original_reviewed_positive_templates": true,
+    "diagnostic_or_field_trace_templates_used": false,
+    "sys_trace_profile_or_production_function_replacement": false,
+    "metadata_or_sourceGuard_faked": false
+  },
+  "guarded_resources": {
+    "V5_sha256": "71c73a4e42111520269089d9447c4031f442bb5fa1c241d6d6374607a7c9ebf6",
+    "V5_unchanged": true,
+    "expected_step": "native-root-clock-observer-ir21",
+    "official_slots": 6,
+    "slot_wait_s": 7200,
+    "slot_poll_s": 10,
+    "native_timeout_s": 300,
+    "worker_timeout_s": 45,
+    "authored_operation_and_cleanup_s": 5,
+    "root_identity": "real getresuid/getresgid0,0,0 and dedicated sessionleader",
+    "native_caps": "CapEff/CapBnd00000000a80425fb default; no privileged/cap_add/securityopts",
+    "network": "none",
+    "memory": "4g",
+    "mounts": "exact/src RO,/scratch privatevolume RW,manifest RO; no tmpfs/extra mounts; private rootfs RW",
+    "ownership": "only returned full64hex ID, immediatefullmetadata/exit/OOM inspect, onlyownedrm+strictabsence; no foreign touch",
+    "source_stage": "native root0:0 exact0644 nlink1 fixedcoordinator135, heldread-onlyFD/fullfdpathhash fences andstrict postunlinkread, exactownedinodeandcreatedparents cleanup",
+    "runtime_fences": "actualpeer1120/start/proc/ns metadata, rawobserver0 and originalpeeralive; actualworkerpidfd/raw0+EOF/reap, worker+parentFD/root/child/allPID-start/mount/stage cleanup required"
+  },
+  "Gate_source_compatibility": {
+    "new_sha256": "eba8004dc000fe7dad2c42c2d0ccae786370361b761f9f766899cf90a9f32261",
+    "API_AST_exact_to_original_count": 12,
+    "resource_constants_exact_count": 10,
+    "Gate_imported_during_preparation": false
+  },
+  "static": {
+    "AST_compile_Ruff_E9_F_format": "PASS",
+    "code_byte_scope_diff_saved": true,
+    "all17_inner_helpers_and6_outer_helpers_AST_exact": true,
+    "only_changed_template_functions": {
+      "runner.template.py": [
+        "main"
+      ],
+      "container_driver.template.py": [
+        "main"
+      ],
+      "frozen_inputs.py": [
+        "validate"
+      ],
+      "finalize.py": [
+        "main"
+      ]
+    },
+    "frozen_selector_and_parametrize_reserved_request_AST": "PASS",
+    "native_judge_SYNTHETIC_DATA": {
+      "positive": 1,
+      "refused_negative_mutants": 25,
+      "nativeRoot_evidence": false
+    },
+    "fullmypy_or_all_Ruff_rules_claimed": false,
+    "existing_completed_readonly_template_comparison": "No concrete adaptation defect reported; no new integratedbatchreview or nativeacceptance claimed."
+  },
+  "execute_argv": [
+    "C:/Python314/python.exe",
+    "-I",
+    "-B",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\root-native-wrapper-v1\\observer-ir21-positive-v1\\bound\\runner.py",
+    "--label",
+    "P6-CLOCK-ROOT-IR21-2e6fcc847452"
+  ],
+  "prepared_sha256": "e41a34ea0a23f50c68b1891647d8e89ecf24e1f176a8fbb38bd461d271f360cf",
+  "runner_sha256": "7730438901bf9e96b3b1ff3707cf46e28600c811192ab5df70babccc3859ee48",
+  "inner_sha256": "326f5019eadd5bd045121a56b5ee2c685e114b748bca524d3a0445047945fbc6",
+  "command_margin": 16316,
+  "artifact_pins": {
+    "binding-request.json": "bdb78368cc7c5240ce51444b9434a98c0478faf7d3668dab011a3ec6e74a9a6e",
+    "template-pins.json": "d090838d6a38b65a2f7a03e3c425f2c31f538f4e7ea146b3757eee2fe86a4f01",
+    "requirements.json": "d982c12d55afce837997b0638e3317adf2214e477495a0301a9d6b2dc61e5a01",
+    "Gate-API-structural-proof.json": "bf3a7a5cc98ce18ebd09d99a997649b1ddb8f634795ee068e9abe8a217ff93b3",
+    "AST-byte-scope-DATA-proof.json": "fe9ed6ce4540e45f80e38e1e86dd3c8473f4d5ec6d2537848ef408479d4b260b",
+    "positive-template-diff.patch": "48a8b8e8cc4a981d98db5d694cd889471985afba5355e6a977a4cacc7e62bf6a",
+    "format.log": "ecadcab6ba8db65f26e491b8a5abf181e94e6e96cf96718dc2e4c83e7c8ab2c5",
+    "ruff.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "bound/PREPARED.json": "e41a34ea0a23f50c68b1891647d8e89ecf24e1f176a8fbb38bd461d271f360cf",
+    "bound/frozen-proof.json": "dc07882ff0ed107cfd87824bfca98dd44d52ee6327593a339a816e7e5a3a0f09",
+    "bound/module-AST-proof.json": "0e4a2125697266a8e67dafc11ce881fbdd2e76a4d89735a379c6fab0f3b9e244",
+    "bound/runner.py": "7730438901bf9e96b3b1ff3707cf46e28600c811192ab5df70babccc3859ee48",
+    "bound/container_driver.py": "326f5019eadd5bd045121a56b5ee2c685e114b748bca524d3a0445047945fbc6",
+    "bound/frozen_inputs.py": "5b1afd85915006b42cbc15563249af1fa30256f1c3030a4024e9631c5e398cc2",
+    "bound/requirements.json": "d982c12d55afce837997b0638e3317adf2214e477495a0301a9d6b2dc61e5a01"
+  },
+  "acceptance_limit": "Only new bounded directProbe observer primitive on exact2e6. Not fullhelperdaemon/centralsole-reaper/group/cross-container/target/P0/phase/release/deployment acceptance. Root64 ordinary61PASS3FAIL fixture result is separate and not upgraded toGREEN. GlobalSIZE/fullgates remainOPEN.",
+  "retained_failures": "Originalobserver7cb9/result+4a2a/raw rehashedunchanged; suppresseddiag7c842 andfielddiagb89 retained as reported byROOT, no retroqualification/replay. IR21 identityrepair andsourcepinscome fromexactnewfreeze, not a wrapperguardrelaxation.",
+  "next": "ROOT integratedreview/claim then exactonce execute_argv. Worker didnot execute native/Docker/Git or modify projectsource."
+}

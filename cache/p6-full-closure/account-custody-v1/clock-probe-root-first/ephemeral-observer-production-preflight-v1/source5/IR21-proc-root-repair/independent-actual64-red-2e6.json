@@ -1,0 +1,56 @@
+{
+  "state": "ACTUAL64_RED_VERIFIED_SOURCE_CLOSED0_RETAINED_FAILED3_INPUTS_PENDING",
+  "at_utc": "2026-10-31T03:35:44.677541+00:00",
+  "reviewer": "/root/p7_integrated_review same integrated batch",
+  "source_head": "2e6fcc847452bef8415df886a39b2b3d00e82c96",
+  "files": 2028,
+  "archive_sha256": "cedb0a48c8a6ba27da28d82af00bc02ce0f70d8b14589fbc3ad6118fddfba008",
+  "receipt_sha256": "31d456a556227964528cb859aa7b6fd88e7fc4757469ea2524361dab41ee893b",
+  "raw_sha256": "7cc27ee59b2f0499cff192a0107c14f66f543e4e363e7a388f5844dde515e4ac",
+  "actual_outcomes": {
+    "passed": 61,
+    "failed": 3,
+    "error": 0,
+    "skips": 0,
+    "deselected": 0
+  },
+  "exit": 1,
+  "qualified": false,
+  "native": "x86_64/Python3.14.8/legB",
+  "identity_review": "All2028 current frozen tracked source hashes and exact ZIP members/hashes independently verified; actual source/archive/image before[]after[] and snapshot2028/skipped0 held. Raw matches actual report/count/failure IDs. summary.head unknown preserved; external frozen manifest/ZIP/source pins supply exact input binding, never upgrade RED.",
+  "retained_source_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\IR21-proc-root-repair\\independent-integrated-packet-review-2e6.json",
+    "sha256": "2494ba68057ce4dad917b218103cda0ebb2479fcdd51198c49d22c90c3fdfaa2",
+    "disposition": "CLOSED0 source-only seven-file packet, not native batch GREEN"
+  },
+  "known_passed_scope": "All new identityDATA18, context1, and exact genuine-pending causal1 are in selected64 with no failure/skip/deselection; actual61 includes them. Existing other negatives/passes retained only on frozen2e6 and unchanged inputs. No fresh64/69/77 claim and no blanket replay justified.",
+  "failed3": [
+    {
+      "selector": "tests/unit/deploy/test_brain_helper_barrier.py::test_helper_death_reaps_old_consumers_before_new_generation",
+      "actual": "Expected new-helper False after _reap; actual True.",
+      "source_causality": "Frozen function starts attestd/runner with default TERM handling, then real central _reap can process their termination as well as helper during one pass. Once all old consumers and group are retired, _helper_allows correctly permits new helper. Intermediate already-exited consumers cannot establish a live-debt hold invariant.",
+      "minimal_fixture_contract": "Use existing genuine ignoreTERM child DATA selection to keep old consumers actually alive at intermediate assertion; later retire them using actual owned signals and sole Kernel waiter, preserving all old assertions and independent ssh checks. No artificial child/group status or prod delay/guard change.",
+      "classification": "Concrete timing/fixture input concern; no production defect established by this failed intermediate assertion."
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_version_cold_start.py::test_no_observation_or_consumer_before_owned_helper_ready",
+      "actual": "Expected source.started length1 after ACK at same fakeClock0; actual0.",
+      "source_causality": "Before ACK _installation_tick -> no generation -> _installation_invalidate1634–1641 sets existing _installation_retry_at. _installation_retry1628–1632 is now+min(CONFIG_RETRY*1000,owner.version_frame_timeout_ms)*1e6; _installation_due1824–1827 returnsFalse before that. ACK alone does not erase bounded retry.",
+      "minimal_fixture_contract": "Advance existing declared DATA clock to the actual existing retry boundary before expecting real observation; retain no-start-before-ACK, fresh observation admission, actual native producer and all assertions. Do not override retry field/source/clock predicate, insert a lease or require unpromised immediate observation.",
+      "classification": "Existing protected bounded retry contract, no immediate-ACK guarantee or production infinite hold shown."
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_image.py::test_attestd_start_preserves_root_listener_and_never_takes_vault_pipe",
+      "actual": "InstallationPendingError before instance.start launches attestd.",
+      "source_causality": "Old plumbing fixture establishes actual helper readiness but has no _installation_owner or accepted native observation lease. _require_installation1874–1884 correctly requires both; UID shim/FD3 fixture cannot confer installation authority.",
+      "minimal_fixture_contract": "Compose existing explicitly DATA owner with genuine Kernel actual observation child/accept path and protected held helper generation before start; retain all original listener/vault/FD/selector assertions. No fake lease/generation/ready flag or bypass _require_installation; existing launch privilege shim remains labeled ordinary-UID plumbing DATA, not Root or P0 proof.",
+      "classification": "Absent necessary test producer; no production admission relaxation justified."
+    }
+  ],
+  "repair_scope": "ROOT claimed only three failed named functions plus necessary declared DATA helper imports. Shared fixture body changes would require requalifying affected users; none is assumed. Keep actual61 reuse only with whole function/call-path input proof. Next failed3 only, not full64 replay.",
+  "IR20": "Genuine causal1 now passes under actual mixed64 on repaired Kernelfullsource, but overall affected-input qualification remains OPEN pending failed3 repairs; original causal1RED preserved.",
+  "IR21": "IdentityDATA18/context1 actualpass are not actual Root peer/stamp proof. Untraced Root1 still not received; Root initial/diagnostic failures remain unchanged/qualifiedfalse.",
+  "reviewer_tests_native_Git_source_actions": false,
+  "merge_ready": false,
+  "whole_phase6": "OPEN"
+}

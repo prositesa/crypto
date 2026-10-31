@@ -1,0 +1,120 @@
+{
+  "state": "CLOSED_BOUNDED_IR21_SOURCE_AND_ACTUAL_UNTRACED_X86_ROOT_OBSERVER_REPAIR_ONLY",
+  "at_utc": "2026-10-31T03:42:02.414452+00:00",
+  "reviewer": "/root/p7_integrated_review same independent integrated batch",
+  "finding": "P6-IR21",
+  "severity": "MAJOR_REPAIRED_BOUNDED",
+  "source_head": "2e6fcc847452bef8415df886a39b2b3d00e82c96",
+  "file_count": 2028,
+  "archive_sha256": "cedb0a48c8a6ba27da28d82af00bc02ce0f70d8b14589fbc3ad6118fddfba008",
+  "source_pins": {
+    "deploy/router/brain_clock_probe.py": "259b6ddff0f614e0e164498865614f6230748413c074484b558af55c678e9cf3",
+    "deploy/router/brain_root_policy.py": "ae972b63524ddceb100efa19e74b6bbfd038f2e3cdbced30d04aa3893846989d",
+    "deploy/router/brain_startup_coordinator.py": "1354689f8e0a3b00317fc172b6eb945da001b2ab5f5cd41afcd7492b8bc9041f",
+    "deploy/router/supervisor.py": "ed092982bec018a29bde526e90c1447018a54c1fdc6293b54466951ed648c74d",
+    "deploy/router/supervisor_image.py": "29dc5eb69493c8a3ff29f5eb659d19004d11d8b0a943190317c5bf366aa50732",
+    "tests/unit/deploy/test_brain_clock_observer.py": "6dbc0da70b827a0c01b5f424805212c41f979636e96fa56899aac52429b27519",
+    "tests/unit/deploy/test_brain_clock_proc_identity.py": "a0947eae603b3101ef3cff8250281eb9efd21a10c57b888cf7814ea339cc4972",
+    "tests/unit/deploy/test_image_context.py": "dd5ce9e293505bed0387a0a28c0c83080040e2ec34a2283eb838637457c7db73"
+  },
+  "source_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\IR21-proc-root-repair\\independent-integrated-packet-review-2e6.json",
+    "sha256": "2494ba68057ce4dad917b218103cda0ebb2479fcdd51198c49d22c90c3fdfaa2",
+    "verdict": "CLOSED0 exact substantial seven-file packet; root-only volatile nlink projection, complete stable proc-root fields and fullsix peer/ns identity remain fenced; global coordinator/native/time/source guards held"
+  },
+  "causal_baseline": {
+    "original_untraced_failure_receipt": "7cb9cbe59e7798d355818b0c1cb090ec2e5bef3ecf4e8bf21a924f436b638e15",
+    "original_raw": "4a2a3b930f0d95b4481d9b78e356c0ae355f7eb184431770ec0dd3a9c90b23a8",
+    "suppressed_context_diagnostic": "7c842402198d5a2990fc869f5584eaae9f9961442c079befa30a33afa2004bbb",
+    "actual_field_diagnostic": "b89ce68ca69e974ebb7b8ebe6cd28ca2b1ff0474b7e71869c3ca1febcb78d518",
+    "field_raw": "288a5850237573b0d69b6a56e9ddf6a31d3609424d867e3fb52f98d1dd8d475a",
+    "actual_fact": "PRE equality failure only proc_root.nlink, other17 identity fields and original peer start_ticks equal. All old failures/diagnostics remain qualifiedFalse and are not upgraded."
+  },
+  "new_actual_Root1": {
+    "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\root-native-wrapper-v1\\observer-ir21-positive-v1\\bound\\P6-CLOCK-ROOT-IR21-2e6fcc847452\\result.json",
+    "receipt_sha256": "30f3961d361ca3a5a0c8c0536283fb4e02a7b2e930c215c8dc0326f4c8814bde",
+    "raw_sha256": "14e73eb9d6ced2f2ee18373ce3bf1ab69af39ef9ed16b018fdfe8f0ea25b6e52",
+    "state": "BOUNDED_NATIVE_ROOT_OBSERVER1_IR21_PASS_ONLY",
+    "qualified": true,
+    "bounded_only": true,
+    "exit": 0,
+    "timed_out": false,
+    "resources_held": true,
+    "driver_held": true,
+    "authored_proof_held": true,
+    "native": "x86_64/Python3.14.8",
+    "snapshot": "2028files/skipped0",
+    "untraced": true,
+    "native_selector": "tests/unit/deploy/test_brain_clock_observer.py::_native_observer_control",
+    "authored_AST_sha256": "4a16ec467692af8f8844f5f8ff1bce91fc6f0efbe644bc36fe25542a65fce8dc",
+    "worker": {
+      "pid": 15,
+      "session": 15,
+      "uid": [
+        0,
+        0,
+        0
+      ],
+      "gid": [
+        0,
+        0,
+        0
+      ],
+      "default_caps": "00000000a80425fb",
+      "raw_wait_status": 0,
+      "eof": true,
+      "actually_reaped": true,
+      "pidfd_closed": true,
+      "FD_before_after_equal": true,
+      "children_after": []
+    },
+    "observer": {
+      "status": "NATIVE_CLOCK_OBSERVER_PROOF",
+      "root_uid": 0,
+      "peer_pid": 16,
+      "peer_uid": 1120,
+      "observer_pid": 17,
+      "observer_native_exit_status": 0,
+      "original_peer_alive_after_observer_reap": true,
+      "peer_start_ticks": 905463,
+      "peer_proc_dev": 104,
+      "peer_proc_ino": 451915,
+      "peer_ns_dev": 104,
+      "peer_ns_ino": 439665,
+      "synthetic_exec_peer_DATA": true,
+      "P0_or_phase_acceptance": false
+    },
+    "exactly_one_pre_final_observer_worker_proof": true,
+    "peer_program": "Synthetic exec-process DATA using genuine production ServiceSpec.command to actual1120. Not genuine deployed attestd account authority or provider call."
+  },
+  "resource_identity_review": {
+    "actual_raw_hash_and_pre_final_worker_observer_rows_match_receipt": true,
+    "actual_binding_equals_PREPARED": true,
+    "actual_resource_metadata": "Own full64hexf22c300bc44e05f2cceb0452df01c49a5d85e9d0fe58617a7e077f9a4638bd3f; correct slot/name/owner/label/step/image/Root0/networknone/4GiB/no privileged/capadd/securityopts; stoppedExit0/noOOM; actual sanitized mount/volume/Tmpfs/ReadonlyRootfs captured, remove0/strictsameIDabsence; foreign0.",
+    "all2028_source_ZIP_image_instrumentation_before_after_held": true,
+    "independent_after_strict_pure_source_set_and_all2028_hashes_ZIPhash_verified": true,
+    "allZIPmembers_verified_at_preflight": true,
+    "wrapper_artifact_hashes_after_run_verified": true,
+    "native_stage": "Exact fixed root0:0 regular0644/nlink1 coordinator135 on privateRWrootfs, heldROFD/fullpathidentity/hash beforeafter, owninode postunlink hash/fstat+fsync/parent cleanup; source/srcRO; not a filesystemRO claim.",
+    "actual_native_cleanup": "Root/source/work/FD/fullPIDstart/child/mount fences held, source stage removed; no timeout/foreign removal or external missing-proof bridge required."
+  },
+  "ordinary_scope": {
+    "receipt_sha256": "31d456a556227964528cb859aa7b6fd88e7fc4757469ea2524361dab41ee893b",
+    "raw_sha256": "7cc27ee59b2f0499cff192a0107c14f66f543e4e363e7a388f5844dde515e4ac",
+    "verdict": "RED61PASS3FAIL remains RED/qualifiedFalse",
+    "IR21_relevant_passes": "New structural DATA18 and exact context1 passed within that actual mixed run; no skips/deselection/errors. They supplement independent source/native Root repair evidence, not a whole64 GREEN.",
+    "failed3": "Separate exact named test-input repairs ongoing; no production changes, no old61 replay without new input cause."
+  },
+  "disposition": "IR21 mismatch repair is closed within exact source plus native x86 direct observer primitive. This does not close the complete CLOCK implementation or seven-file affected batch. Original failed source7005 has not been requalified; actual positive belongs only to repaired2e6.",
+  "still_open": [
+    "Actual64 failed3 repair source/native/call-path evidence; no whole64 GREEN",
+    "IR20 final affected-input/integrated disposition despite causal1 passed inside mixed64",
+    "Required native target ARM changed scope",
+    "Group primitive remains UNRUN; actual helper daemon/private worker/central reaper/birth/timeout integration acceptance",
+    "Pre-PDEATH worker group candidate and other full production CLOCK consumer boundaries",
+    "Actual target/P0/full Phase6 producers, SIZE/manualIMAGE/SI925 classification/fullgates/release/verified merge/deploy"
+  ],
+  "source_or_tests_or_Docker_or_Git_or_native_by_reviewer": false,
+  "merge_ready": false,
+  "whole_phase6": "OPEN"
+}

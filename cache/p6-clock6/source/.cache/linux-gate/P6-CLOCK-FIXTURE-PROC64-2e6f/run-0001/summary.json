@@ -1,0 +1,74 @@
+{
+ "label": "P6-CLOCK-FIXTURE-PROC64-2e6f",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/deploy/test_brain_helper_barrier.py::test_helper_death_reaps_old_consumers_before_new_generation",
+  "failed: tests/unit/deploy/test_brain_version_cold_start.py::test_no_observation_or_consumer_before_owned_helper_ready",
+  "failed: tests/unit/deploy/test_brain_image.py::test_attestd_start_preserves_root_listener_and_never_takes_vault_pipe"
+ ],
+ "started_utc": "2026-10-31T03:29:37.286545+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 94024,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 20.1,
+   "tail": "{\"files\": 2028, \"directories\": 176, \"skipped\": 0}",
+   "files": 2028,
+   "directories": 176,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 5.4,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 3,
+     "passed": 61
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/deploy/test_brain_helper_barrier.py::test_helper_death_reaps_old_consumers_before_new_generation",
+      "kind": "failed",
+      "fingerprint": "01cd7f34ab66c5bd7b8e75059ab79be3912505fe5514018fb33eb5f085f5e68f",
+      "lines": [
+       "E       AssertionError: assert not True",
+       "E        +  where True = _helper_allows('brain-helper', 0)",
+       "E        +    where _helper_allows = <deploy.router.supervisor.Supervisor object at 0x?>._helper_allows"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_brain_version_cold_start.py::test_no_observation_or_consumer_before_owned_helper_ready",
+      "kind": "failed",
+      "fingerprint": "ab45cbd6d91d64a3028d2d8b6b424dff211545f2678fc3aa637a699be02bccae",
+      "lines": [
+       "E       assert 0 == 1",
+       "E        +  where 0 = len([])",
+       "E        +    where [] = <tests.unit.deploy.test_brain_version_cold_start.DataOwner object at 0x?>.started"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_brain_image.py::test_attestd_start_preserves_root_listener_and_never_takes_vault_pipe",
+      "kind": "failed",
+      "fingerprint": "84e16b7579df8d4be383274d76002e18587cd0a4f6c3db26c60ed419df472c95",
+      "lines": [
+       "E           deploy.router.supervisor.InstallationPendingError: fresh installation observation required"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

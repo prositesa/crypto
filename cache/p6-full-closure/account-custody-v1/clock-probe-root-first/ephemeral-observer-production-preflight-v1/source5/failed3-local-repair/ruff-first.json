@@ -1,0 +1,24 @@
+{
+  "exit": 1,
+  "argv": [
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+    "-I",
+    "-B",
+    "-m",
+    "ruff",
+    "check",
+    "--no-cache",
+    "--output-format",
+    "json",
+    "tests/unit/deploy/test_brain_helper_barrier.py",
+    "tests/unit/deploy/test_brain_version_cold_start.py",
+    "tests/unit/deploy/test_brain_image.py"
+  ],
+  "stdout": "[\n  {\n    \"cell\": null,\n    \"code\": \"PLR0915\",\n    \"end_location\": {\n      \"column\": 74,\n      \"row\": 213\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\.claude\\\\worktrees\\\\wf_9d669769-6a3-9\\\\tests\\\\unit\\\\deploy\\\\test_brain_image.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 5,\n      \"row\": 213\n    },\n    \"message\": \"Too many statements (53 > 50)\",\n    \"name\": \"too-many-statements\",\n    \"noqa_row\": 213,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/too-many-statements\"\n  }\n]",
+  "stderr": "",
+  "source": {
+    "tests/unit/deploy/test_brain_helper_barrier.py": "b2b149fd0b5b3f769ae9549aa724ace908592c45eaba6c7981f28f1d287b955e",
+    "tests/unit/deploy/test_brain_version_cold_start.py": "993c03e34a2df64be45ddbfdb685f6dbb5666e94d13dbff24844a75d39fcd1b9",
+    "tests/unit/deploy/test_brain_image.py": "320439b63c8753f22b5d25c2d6731db5428a037418ab0ed120a462bfd9e75720"
+  }
+}

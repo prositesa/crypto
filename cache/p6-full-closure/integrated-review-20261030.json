@@ -1,6 +1,6 @@
 {
-  "status": "SAME_BATCH_IR01_19_BOUNDED_CLOSED_IR20_SOURCE_CLOSED0_NATIVE_PENDING_ROOT_SNAPSHOT_IDENTITY_DIAGNOSTIC_NOT_ACCEPTANCE",
-  "at_utc": "2026-10-31T03:01:36.760065+00:00",
+  "status": "SAME_BATCH_IR21_BOUNDED_SOURCE_AND_UNTRACED_ROOT1_CLOSED_ACTUAL64_RED_FAILED3_OPEN_NO_PHASE_MERGE",
+  "at_utc": "2026-10-31T03:42:02.414452+00:00",
   "reviewer": "/root/p7_integrated_review (independent P6 batch)",
   "owner": "ROOT01a187fc / win-naji",
   "scope": "SAME continuing independent integrated Phase6 batch. Retained IR01-16 bounded closures preserved; IR18 source/a65 + one-Await fixture3c0 + x86/ARM14 closes that causal finding. IR17 Coordinator135/Kernel4953 source plus exact x86/ARM10 closes that causal finding. Original Root12/sourcePYC and Root2/missing-host-predicate strict qualification failures remain. CLOCK positive/lifecycle, production composition, P0/target/full authoritative gates/release/merge/deployment remain OPEN. No whole component or whole phase acceptance.",
@@ -1165,6 +1165,69 @@
         "sha256": "e5f7aabfb1a00f377cf65a40224fb13677b8b67790fcc47f0e33ada96b5ebc6e"
       },
       "repaired_source_sha256": "ed092982bec018a29bde526e90c1447018a54c1fdc6293b54466951ed648c74d"
+    },
+    {
+      "id": "P6-IR21",
+      "severity": "MAJOR",
+      "status": "CLOSED_BOUNDED_SOURCE_AND_ACTUAL_X86_ROOT_OBSERVER_REPAIR",
+      "causal_field_diagnostic": {
+        "receipt_sha256": "b89ce68ca69e974ebb7b8ebe6cd28ca2b1ff0474b7e71869c3ca1febcb78d518",
+        "raw_sha256": "288a5850237573b0d69b6a56e9ddf6a31d3609424d867e3fb52f98d1dd8d475a",
+        "source": "700533e4bd996a6545085e5cdd6850e84d75d1b9",
+        "phase": "PRE",
+        "mask": [
+          [
+            true,
+            true,
+            true,
+            true,
+            true,
+            false
+          ],
+          [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        ],
+        "start_ticks_equal": true,
+        "resources_and_cleanup_held": true,
+        "qualified": false,
+        "independent_raw_receipt_hash_mask_checked": true,
+        "observed_fact": "Only proc-root nlink differs; all other17 identity scalar comparisons plus start_ticks match. The diagnostic remains instrumented/nonacceptance. It does not attribute every count difference to this fork or provide a Root stamp."
+      },
+      "path": "deploy/router/brain_clock_probe.py",
+      "repaired_helper": "_peer_stat_identities:463–476",
+      "repaired_callsite": "_base_peer:477–499",
+      "review": "Correctly projects only proc-root from six to five stable structural fields while retaining peer/ns fullsix. Proc-root link count is not used as original-peer identity authority. Same helper projects both held-FD and named-path identities and long-lived parent/observer snapshots, so no sentinel or asymmetric bypass.",
+      "remaining_identity_fences": [
+        "actual native procfs fstatfs/openat2 confinement",
+        "proc-root dev/ino/fullmode/uid/gid",
+        "peer/process and namespace dev/ino/fullmode/uid/gid/nlink",
+        "full heldFD versus namedpath match using corresponding identity",
+        "credential vector and original peer start_ticks",
+        "native original-peer pidfd liveness",
+        "mount/source boot and clock-domain/PREPOST consistency",
+        "actual observer exit0 and reap before stamp"
+      ],
+      "private_schema": "Same three identities rows, now widths5/6/6. _decode_observer representation accepts these typed rows; same frozen Probe forks actual producer and owns parent consumer, so no mixed-code packet compatibility authority. Public CLOCK13/PeerStamp fields and original peer/ns identity indexes unchanged. Original root-proc nlink only is omitted.",
+      "global_guard": "Coordinator1354689f _clock_identity and all global/source/native guard code unchanged; no generic stat replacement, fake count or RootDomain fallback.",
+      "independent_AST": "Full Probe module equals frozen preimage after removing ONLY new _peer_stat_identities and restoring ONLY _base_peer. RootPolicy whole AST equals old after restoring ONLY _PRODUCTION_PROBE_SHA. Context whole AST equals old after restoring ONLY one exact Probe hash string.",
+      "closure_receipt": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\IR21-proc-root-repair\\independent-bounded-closure-root1-2e6.json",
+        "sha256": "40e86d657f9619e721ea41f43898bb530229011b03d8168d537feb7e0fa73c58"
+      }
     }
   ],
   "new_confirmed_source_findings": [
@@ -4212,6 +4275,34 @@
       "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\root-native-wrapper-v1\\observer-diagnostic-v1\\independent-actual-diagnostic-7005.json",
       "sha256": "c418488c36833986b5d30114c78c04fe94555f8ddfca4630962e870da973d03f",
       "previous_report_sha256": "17e601d413319a7be54c35897c68a98f9444bd4d3aff9cddd02967248c1970db"
+    },
+    {
+      "at_utc": "2026-10-31T03:33:10.145818+00:00",
+      "event": "Integrated substantial seven-file CLOCK packet source review CLOSED0, native64/Root1 pending; IR21 actual field diagnosis recorded without positive acceptance",
+      "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\IR21-proc-root-repair\\independent-integrated-packet-review-2e6.json",
+      "sha256": "2494ba68057ce4dad917b218103cda0ebb2479fcdd51198c49d22c90c3fdfaa2",
+      "previous_report_sha256": "6f77434e195262591bbdbc02e17723509e2248c6ee7481b33706aabee8937af1"
+    },
+    {
+      "at_utc": "2026-10-31T03:35:44.677541+00:00",
+      "event": "Actual64 RED61P3F independently verified; concrete three test inputs scoped, original failures and source-only verdict preserved",
+      "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\IR21-proc-root-repair\\independent-actual64-red-2e6.json",
+      "sha256": "00939af7163a639549e70c42f607de6037b57f9050f7d72915d5d519945b25dd",
+      "previous_report_sha256": "84a1025660c381c93eccde07fb9db256661e088ddb5d97af5e444e7c7fe2e750"
+    },
+    {
+      "at_utc": "2026-10-31T03:38:48.490835+00:00",
+      "event": "Same batch untraced exact-source Root1 positive wrapper preflight reviewed, actual ROOT result pending; no source acceptance from DATA",
+      "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\root-native-wrapper-v1\\observer-ir21-positive-v1\\independent-preflight-2e6.json",
+      "sha256": "4b90dab93ee7d4356e31a8dd00faead556c158bfefa74e29858908fd986e75d3",
+      "previous_report_sha256": "d801ba340a9ab20bf1c3defc13c361edf85b82cabeaeaba9e6e332f2b710ff5d"
+    },
+    {
+      "at_utc": "2026-10-31T03:42:02.414452+00:00",
+      "event": "Actual untraced source-bound Root1/resource/source proof verified; IR21 narrow causal repair closed, whole64RED and all wider debts retained",
+      "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\IR21-proc-root-repair\\independent-bounded-closure-root1-2e6.json",
+      "sha256": "40e86d657f9619e721ea41f43898bb530229011b03d8168d537feb7e0fa73c58",
+      "previous_report_sha256": "6af64b6be3b6ade7f6c5fdd88f3b5c199c095d4dcc85b96b9129cd4aa2b188ca"
     }
   ],
   "current_continuation_evidence": {
@@ -7645,8 +7736,8 @@
     "status": "STATIC_READY_ONLY_FOR_GENUINE_NEW_ROOT_WITHDRAW_SCOPE_NATIVE_UNRUN_NO_OLD_REPLAY"
   },
   "previous_report_backup_current": {
-    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-actual-observer-diagnostic-17e601d4.json",
-    "sha256": "17e601d413319a7be54c35897c68a98f9444bd4d3aff9cddd02967248c1970db"
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-ir21-root1-bounded-closure-6af64b6b.json",
+    "sha256": "6af64b6be3b6ade7f6c5fdd88f3b5c199c095d4dcc85b96b9129cd4aa2b188ca"
   },
   "IR17_repair_114_integrated_review": {
     "state": "REPAIR_DELTA_REVIEWED_IR17_REMAINS_OPEN_WITH_COMPOSITION_ADDENDUM_AND_FAILED_ORDINARY_SETUP",
@@ -7954,7 +8045,7 @@
     "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\independent-source7-review.json",
     "sha256": "92cae5c50d1d11303f2b34c3f0734f7b6a3c11ea3ee1f45325d3b6de0ea3924b"
   },
-  "CLOCK_current_source_status": "IR19 bounded closed; IR20 sourceed09/Image29dc companion independently exact, native causal repair pending at input. Actual Root observer-only diagnostic captured parent-vs-observer identity/start-tick equality failure764, not deadline/domain/errno; fields/stage/cause unknown. Root stamp/group/wholeCLOCK/P0/Phase6/merge remain OPEN.",
+  "CLOCK_current_source_status": "IR21 exact source repair and actual untraced native x86 direct observer Root1 closed bounded on2e6/2028/ZIPcedb. NewDATA18/context1 pass inside actual64, which remains RED61PASS3FAIL and qualifiedFalse. Failed3 input repair and IR20/wholeCLOCK/daemon/group/centralreaper/target/P0/Phase6/SIZE/fullgates/merge remain OPEN.",
   "R12_repair3_native_and_second_review": {
     "native": {
       "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-r12-core2\\P6-R12-REPAIR3-2e29-result.json",
@@ -8116,7 +8207,8 @@
       "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\IR20-pending-repair\\independent-source-review-ed09.json",
       "sha256": "e5f7aabfb1a00f377cf65a40224fb13677b8b67790fcc47f0e33ada96b5ebc6e"
     },
-    "repaired_source_sha256": "ed092982bec018a29bde526e90c1447018a54c1fdc6293b54466951ed648c74d"
+    "repaired_source_sha256": "ed092982bec018a29bde526e90c1447018a54c1fdc6293b54466951ed648c74d",
+    "latest_native": "Actual causal1 passes within mixed64; affected3 input repairs and final integrated qualification still OPEN"
   },
   "CLOCK_Root_first_observer_failure": {
     "receipt_sha256": "7cb9cbe59e7798d355818b0c1cb090ec2e5bef3ecf4e8bf21a924f436b638e15",
@@ -8171,5 +8263,84 @@
     "Image_sha256": "29dc5eb69493c8a3ff29f5eb659d19004d11d8b0a943190317c5bf366aa50732",
     "independent_proof": "Held Image entire module AST equals frozen907 Image405e after restoring ONLY KERNEL_SHA literal. New literal exactly matches actual reviewed Kerneled09. No additional source or native result inferred from reported commitf1fda1246; freeze/native failed1 was still pending at task input.",
     "IR20_status": "OPEN_NARROW_REPAIR_SOURCE_CLOSED0_FROZEN_NATIVE_PENDING"
+  },
+  "CLOCK_seven_file_packet_review_2e6": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\IR21-proc-root-repair\\independent-integrated-packet-review-2e6.json",
+    "sha256": "2494ba68057ce4dad917b218103cda0ebb2479fcdd51198c49d22c90c3fdfaa2"
+  },
+  "CLOCK_IR21_current_finding": {
+    "id": "P6-IR21",
+    "severity": "MAJOR",
+    "status": "CLOSED_BOUNDED_SOURCE_AND_ACTUAL_X86_ROOT_OBSERVER_REPAIR",
+    "causal_field_diagnostic": {
+      "receipt_sha256": "b89ce68ca69e974ebb7b8ebe6cd28ca2b1ff0474b7e71869c3ca1febcb78d518",
+      "raw_sha256": "288a5850237573b0d69b6a56e9ddf6a31d3609424d867e3fb52f98d1dd8d475a",
+      "source": "700533e4bd996a6545085e5cdd6850e84d75d1b9",
+      "phase": "PRE",
+      "mask": [
+        [
+          true,
+          true,
+          true,
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      ],
+      "start_ticks_equal": true,
+      "resources_and_cleanup_held": true,
+      "qualified": false,
+      "independent_raw_receipt_hash_mask_checked": true,
+      "observed_fact": "Only proc-root nlink differs; all other17 identity scalar comparisons plus start_ticks match. The diagnostic remains instrumented/nonacceptance. It does not attribute every count difference to this fork or provide a Root stamp."
+    },
+    "path": "deploy/router/brain_clock_probe.py",
+    "repaired_helper": "_peer_stat_identities:463–476",
+    "repaired_callsite": "_base_peer:477–499",
+    "review": "Correctly projects only proc-root from six to five stable structural fields while retaining peer/ns fullsix. Proc-root link count is not used as original-peer identity authority. Same helper projects both held-FD and named-path identities and long-lived parent/observer snapshots, so no sentinel or asymmetric bypass.",
+    "remaining_identity_fences": [
+      "actual native procfs fstatfs/openat2 confinement",
+      "proc-root dev/ino/fullmode/uid/gid",
+      "peer/process and namespace dev/ino/fullmode/uid/gid/nlink",
+      "full heldFD versus namedpath match using corresponding identity",
+      "credential vector and original peer start_ticks",
+      "native original-peer pidfd liveness",
+      "mount/source boot and clock-domain/PREPOST consistency",
+      "actual observer exit0 and reap before stamp"
+    ],
+    "private_schema": "Same three identities rows, now widths5/6/6. _decode_observer representation accepts these typed rows; same frozen Probe forks actual producer and owns parent consumer, so no mixed-code packet compatibility authority. Public CLOCK13/PeerStamp fields and original peer/ns identity indexes unchanged. Original root-proc nlink only is omitted.",
+    "global_guard": "Coordinator1354689f _clock_identity and all global/source/native guard code unchanged; no generic stat replacement, fake count or RootDomain fallback.",
+    "independent_AST": "Full Probe module equals frozen preimage after removing ONLY new _peer_stat_identities and restoring ONLY _base_peer. RootPolicy whole AST equals old after restoring ONLY _PRODUCTION_PROBE_SHA. Context whole AST equals old after restoring ONLY one exact Probe hash string.",
+    "closure_receipt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\IR21-proc-root-repair\\independent-bounded-closure-root1-2e6.json",
+      "sha256": "40e86d657f9619e721ea41f43898bb530229011b03d8168d537feb7e0fa73c58"
+    }
+  },
+  "CLOCK_actual64_RED_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\IR21-proc-root-repair\\independent-actual64-red-2e6.json",
+    "sha256": "00939af7163a639549e70c42f607de6037b57f9050f7d72915d5d519945b25dd"
+  },
+  "CLOCK_untraced_Root1_preflight_2e6": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\root-native-wrapper-v1\\observer-ir21-positive-v1\\independent-preflight-2e6.json",
+    "sha256": "4b90dab93ee7d4356e31a8dd00faead556c158bfefa74e29858908fd986e75d3"
+  },
+  "CLOCK_IR21_bounded_closure_root1_2e6": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\IR21-proc-root-repair\\independent-bounded-closure-root1-2e6.json",
+    "sha256": "40e86d657f9619e721ea41f43898bb530229011b03d8168d537feb7e0fa73c58"
   }
 }

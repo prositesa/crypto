@@ -1,0 +1,35 @@
+{
+ "header": {
+  "source_url": "https://api.bybit.com/v5/market/funding/history?category=linear&symbol=BTCUSDT&limit=10",
+  "params": {
+   "category": "linear",
+   "symbol": "BTCUSDT",
+   "limit": "10"
+  },
+  "captured_utc": "2026-10-15T23:07:08.743Z",
+  "http_status": 200,
+  "response_headers_subset": {
+   "Content-Type": "application/json; charset=utf-8",
+   "Content-Length": "976",
+   "Connection": "close",
+   "Date": "Thu, 15 Oct 2026 23:07:07 GMT",
+   "x-cld-src": "Loc-A",
+   "Ret_code": "0",
+   "Traceid": "5644f057e8a90a626fa263e8a7f0f7a7",
+   "Timenow": "1792105627768",
+   "Server": "Openresty",
+   "X-Cache": "Miss from cloudfront",
+   "X-Amz-Cf-Pop": "JED50-P4"
+  },
+  "trimmed": false,
+  "note": "GET funding/history limit=10: fundingRate and fundingRateTimestamp, newest first, 8-hour spacing for BTCUSDT.",
+  "method": "GET",
+  "keyless": true,
+  "local_send_ms": 1792105628743,
+  "local_recv_ms": 1792105629046,
+  "rtt_ms": 302.8,
+  "original_body_bytes": 976,
+  "body_vs_wire": "byte-identical"
+ },
+ "body": {"retCode":0,"retMsg":"OK","result":{"category":"linear","list":[{"symbol":"BTCUSDT","fundingRate":"0.00005806","fundingRateTimestamp":"1792080000000"},{"symbol":"BTCUSDT","fundingRate":"0.00005738","fundingRateTimestamp":"1792051200000"},{"symbol":"BTCUSDT","fundingRate":"0.00003913","fundingRateTimestamp":"1792022400000"},{"symbol":"BTCUSDT","fundingRate":"0.00001005","fundingRateTimestamp":"1791993600000"},{"symbol":"BTCUSDT","fundingRate":"0.00004833","fundingRateTimestamp":"1791964800000"},{"symbol":"BTCUSDT","fundingRate":"-0.00002132","fundingRateTimestamp":"1791936000000"},{"symbol":"BTCUSDT","fundingRate":"0.00005162","fundingRateTimestamp":"1791907200000"},{"symbol":"BTCUSDT","fundingRate":"0.00005623","fundingRateTimestamp":"1791878400000"},{"symbol":"BTCUSDT","fundingRate":"-0.00000342","fundingRateTimestamp":"1791849600000"},{"symbol":"BTCUSDT","fundingRate":"0.00002346","fundingRateTimestamp":"1791820800000"}]},"retExtInfo":{},"time":1792105627768}
+}

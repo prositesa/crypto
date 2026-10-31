@@ -1,0 +1,148 @@
+{
+  "state": "CLOSED0_SEVEN_FILE_INTEGRATED_SOURCE_PACKET_ONLY_NATIVE64_ROOT1_PENDING",
+  "at_utc": "2026-10-31T03:33:10.145818+00:00",
+  "reviewer": "/root/p7_integrated_review same independent integrated batch; wrote none of these seven source/test files",
+  "source_head_reported_by_ROOT": "2e6fcc847452bef8415df886a39b2b3d00e82c96",
+  "source_identity_basis": "Exact seven immutable READY/current held file SHA256s independently checked before and after review. ROOT freezing fullclock6; whole-tree freeze/native receipts not yet received or inferred. No Git operation by reviewer.",
+  "scope": "One integrated packet: genuine fixture3 production-input correction plus narrow IR21 structural proc-root identity repair, RootPolicy/context hash closure and new invariant controls. Prior IR19/IR20 source reviews retained, no old source re-review.",
+  "source_pins": {
+    "tests/unit/deploy/test_brain_account_homes.py": "13b2eda1ae0046fe2fc5401f525bc22ba13d5dca3d6fe8576290aa84cbbdc00a",
+    "tests/unit/deploy/test_brain_account_composition.py": "496e76fe9c84fcadc265f4941da1549a160b3ac0e080c98d5409feeb2f00700d",
+    "tests/unit/deploy/test_brain_helper_barrier.py": "81ae567138fccc877e964b2cf83881739a0e4c5a4835bbe07295bc6501fb803a",
+    "deploy/router/brain_clock_probe.py": "259b6ddff0f614e0e164498865614f6230748413c074484b558af55c678e9cf3",
+    "deploy/router/brain_root_policy.py": "ae972b63524ddceb100efa19e74b6bbfd038f2e3cdbced30d04aa3893846989d",
+    "tests/unit/deploy/test_image_context.py": "dd5ce9e293505bed0387a0a28c0c83080040e2ec34a2283eb838637457c7db73",
+    "tests/unit/deploy/test_brain_clock_proc_identity.py": "a0947eae603b3101ef3cff8250281eb9efd21a10c57b888cf7814ea339cc4972"
+  },
+  "inputs": {
+    "fixture_READY_sha256": "8650b3638bad53ea781c534f3d4f84cbb4b9886f9e710a69009197faba02fd3b",
+    "fixture_ROOT_adoption_review_sha256": "9f0712ca8a4e9024fe1aa53ff71c9c56b9eaf9a82ecb7a31fd5319f4a586c816",
+    "IR21_READY_sha256": "29c95286df8b0fe3ce4e4842868364aae5f69193b7f88f0c8f85c67188c0702f",
+    "IR21_claim_sha256": "5274c6a4d49b581364e37f7116976a255afca24fbece4bf5c328041ea0a3725f",
+    "prior_IR20_source_review_sha256": "e5f7aabfb1a00f377cf65a40224fb13677b8b67790fcc47f0e33ada96b5ebc6e"
+  },
+  "source_findings": [],
+  "source_review": "CLOSED0 for exact seven-file source packet only; native64, untraced Root1 and all wider acceptance remain separate OPEN.",
+  "IR21": {
+    "id": "P6-IR21",
+    "severity": "MAJOR",
+    "status": "OPEN_REPAIR_SOURCE_CLOSED0_UNTRACED_NATIVE_POSITIVE_PENDING",
+    "causal_field_diagnostic": {
+      "receipt_sha256": "b89ce68ca69e974ebb7b8ebe6cd28ca2b1ff0474b7e71869c3ca1febcb78d518",
+      "raw_sha256": "288a5850237573b0d69b6a56e9ddf6a31d3609424d867e3fb52f98d1dd8d475a",
+      "source": "700533e4bd996a6545085e5cdd6850e84d75d1b9",
+      "phase": "PRE",
+      "mask": [
+        [
+          true,
+          true,
+          true,
+          true,
+          true,
+          false
+        ],
+        [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      ],
+      "start_ticks_equal": true,
+      "resources_and_cleanup_held": true,
+      "qualified": false,
+      "independent_raw_receipt_hash_mask_checked": true,
+      "observed_fact": "Only proc-root nlink differs; all other17 identity scalar comparisons plus start_ticks match. The diagnostic remains instrumented/nonacceptance. It does not attribute every count difference to this fork or provide a Root stamp."
+    },
+    "path": "deploy/router/brain_clock_probe.py",
+    "repaired_helper": "_peer_stat_identities:463–476",
+    "repaired_callsite": "_base_peer:477–499",
+    "review": "Correctly projects only proc-root from six to five stable structural fields while retaining peer/ns fullsix. Proc-root link count is not used as original-peer identity authority. Same helper projects both held-FD and named-path identities and long-lived parent/observer snapshots, so no sentinel or asymmetric bypass.",
+    "remaining_identity_fences": [
+      "actual native procfs fstatfs/openat2 confinement",
+      "proc-root dev/ino/fullmode/uid/gid",
+      "peer/process and namespace dev/ino/fullmode/uid/gid/nlink",
+      "full heldFD versus namedpath match using corresponding identity",
+      "credential vector and original peer start_ticks",
+      "native original-peer pidfd liveness",
+      "mount/source boot and clock-domain/PREPOST consistency",
+      "actual observer exit0 and reap before stamp"
+    ],
+    "private_schema": "Same three identities rows, now widths5/6/6. _decode_observer representation accepts these typed rows; same frozen Probe forks actual producer and owns parent consumer, so no mixed-code packet compatibility authority. Public CLOCK13/PeerStamp fields and original peer/ns identity indexes unchanged. Original root-proc nlink only is omitted.",
+    "global_guard": "Coordinator1354689f _clock_identity and all global/source/native guard code unchanged; no generic stat replacement, fake count or RootDomain fallback.",
+    "independent_AST": "Full Probe module equals frozen preimage after removing ONLY new _peer_stat_identities and restoring ONLY _base_peer. RootPolicy whole AST equals old after restoring ONLY _PRODUCTION_PROBE_SHA. Context whole AST equals old after restoring ONLY one exact Probe hash string."
+  },
+  "fixture3_review": {
+    "Homes": "Bounded owned SEQPACKET pump executes genuine private record/poll/send and EOF path. Explicit DATA ClockOperation owns no real observer; 1s scheduling bound plus shutdown/close/bounded join and failure propagation. All canonical public13/value/byte/size/no-newline and forbidden UID/sweep/stage/spawn/PTY assertions retained. Only obsolete private NO_LAUNCH replaced with METADATA/uidNone/closed DATA operation/sent/notfailed. No Root/reap/UID credential authority claimed.",
+    "composition": "Real RuntimePolicy.defaults().encode flows through real closed _decode_clock_budgets at a declared byte acquisition DATA seam; no production reader/policy fallback. Same loaded classes, one lazy Probe, peer/type assertions retained; Any cast is static-only after unchanged runtime type assertion. Added acquired-once and exact5000/120000 checks.",
+    "barrier": "Actual helper _helper_allows admission plus _start_helper birth/setsid/pidfd/group owner; no native facts or bound flags manufactured. Marker+EOF triggers real bind. Central teardown signals exact unreaped/owned children through genuine pidfd then only Supervisor._reap consumes statuses and retires independent group before close. WNOWAIT relationship check precedes non-helper pidfd_open; no reused-PID authority or UID sweep. Old generation fully retired before fresh native birth; stale closed barrier replay cannot bless fresh child; no duplicate manual wait or numeric reused FD cleanup.",
+    "independent_old_AST_assertion_proof": "All old signatures/decorators and all untouched definition ASTs exact. Entire diff read. Multiset of every old assertion preserved across three files except exactly approved Home NO_LAUNCH enum assertion; helper program payloads unchanged. No assertion removal or weakened expected-positive/negative native fact.",
+    "limits": "These current-UID Linux lifecycle and scheduling DATA fixtures are not native Root custody, process1120, mount, actual broker daemon or P0 proof. Expected repair outcomes are unrun at this review."
+  },
+  "affected_scope": {
+    "basis": "Direct changes to shared fixture inputs plus transitive users, not unchanged-test AST immunity.",
+    "selector_packet_sha256": "53766415e21ff2c387b77e003594bb39e6e4cb5fde52f054a503880bcf7c1238",
+    "independent_all_source_function_AST_case_checks": true,
+    "direct": {
+      "functions": 16,
+      "cases": 20
+    },
+    "transitive_cold": {
+      "functions": 18,
+      "cases": 23
+    },
+    "transitive_image": {
+      "functions": 1,
+      "cases": 1
+    },
+    "IR20_causal": {
+      "functions": 1,
+      "cases": 1
+    },
+    "new_identity_DATA": {
+      "functions": 4,
+      "cases": 18,
+      "meaning": "root counter can change; every retained root field and all peer/ns sixfields still differ on DATA mutation"
+    },
+    "context": {
+      "selector": "tests/unit/deploy/test_image_context.py::test_account_modules_enter_exact_closed25_context_with_original_pins_and_wheels",
+      "functions": 1,
+      "cases": 1
+    },
+    "total_functions": 41,
+    "total_cases": 64,
+    "reserved_request_absent": true,
+    "selectors_unique": true,
+    "native_result": "PENDING_ROOT_FROZEN_NATIVE64; no pass count inferred",
+    "retained_evidence": "Original source7005 60PASS9FAIL, IR19actual9, genuine pending1RED and all Root diagnostic/initial failures stay immutable; no fresh69/77 or blanket source7 GREEN."
+  },
+  "pending_Root1_wrapper": {
+    "scope": "New untraced positive original observer1 on exact fixed source2e6 only, no group/old successful Root primitive replay",
+    "state": "Owner preparing; no immutable READY yet at last bounded path inspection; mutable templates intentionally not reviewed. Inspect immutable READY before any bounded acceptance.",
+    "requirements": "Retain actual authored primitive AST, all frozen source/ZIP/image/instrumentation gates, V5 owned-resource/mount/cleanup/deadline/defaultcaps/native protected coordinator/source guards; no tracing, injected stamp or identity override. Root1 can establish only direct Probe primitive, not full daemon/central Kernel reaper/worker birth/P0."
+  },
+  "still_open": [
+    "Actual native64 and genuinely failed causal1/affected producer input outcomes",
+    "Untraced source-bound actual Root1 proof and full resource/source qualification",
+    "Required target ARM changed scope",
+    "Full daemon metadata relay and birth/group/reaper integration incl separate pre-PDEATH worker-group candidate",
+    "SIZE final candidate disposition; manual IMAGE/SI925 classification; future classifier not implemented",
+    "Full authoritative gates, wholePhase6 genuine producers/release/deploy/verified merge"
+  ],
+  "native_Docker_Git_provider_source_actions_by_reviewer": false,
+  "cache_only": true,
+  "merge_ready": false,
+  "whole_phase6": "OPEN",
+  "previous_report_sha256": "6f77434e195262591bbdbc02e17723509e2248c6ee7481b33706aabee8937af1",
+  "previous_report_backup": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-clock7-packet-2e6-6f77434e.json"
+}

@@ -1,0 +1,81 @@
+{
+  "format": "p6.clock.root-observer-ir21-positive.requirements.v1",
+  "expected_step": "native-root-clock-observer-ir21",
+  "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "image_tag": "trader-linux-test:c4c2f8cdce5c",
+  "gate_sha256": "eba8004dc000fe7dad2c42c2d0ccae786370361b761f9f766899cf90a9f32261",
+  "coordinator_sha256": "1354689f8e0a3b00317fc172b6eb945da001b2ab5f5cd41afcd7492b8bc9041f",
+  "inspector_path": "C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/installed-projection-v1/model-independent-version-v1/root2-native-driver/future-owned-inspector-v5/owned_root_resource.py",
+  "inspector_sha256": "71c73a4e42111520269089d9447c4031f442bb5fa1c241d6d6374607a7c9ebf6",
+  "critical_paths": [
+    "scripts/linux_gate.py",
+    "deploy/router/brain_startup_coordinator.py",
+    "deploy/router/brain_clock_probe.py",
+    "deploy/router/brain_account_homes.py",
+    "deploy/router/brain_root_policy.py",
+    "deploy/router/brain_spawn_helper.py",
+    "deploy/router/supervisor.py",
+    "deploy/router/supervisor_image.py",
+    "tests/unit/deploy/test_brain_clock_observer.py",
+    "tests/unit/deploy/test_brain_clock_observer_lifecycle.py",
+    "tests/unit/deploy/test_brain_clock_proc_identity.py",
+    "tests/unit/deploy/test_image_context.py"
+  ],
+  "native_functions": {
+    "tests/unit/deploy/test_brain_clock_observer.py": "_native_observer_control"
+  },
+  "cases": [
+    "untraced-native-root-observer-peer1120-actual-reap-after-IR21"
+  ],
+  "native_timeout_s": 300,
+  "worker_timeout_s": 45,
+  "manifest_target": "/root-clock-frozen-manifest.json",
+  "old_heads_rejected": [
+    "114dc7082558629604d410261e73b3d06291af5d",
+    "b10deb0702f7766ee5ad0aade8db52366cd76f1d",
+    "700533e4bd996a6545085e5cdd6850e84d75d1b9"
+  ],
+  "expected_head": "2e6fcc847452bef8415df886a39b2b3d00e82c96",
+  "expected_file_count": 2028,
+  "expected_archive_sha256": "cedb0a48c8a6ba27da28d82af00bc02ce0f70d8b14589fbc3ad6118fddfba008",
+  "expected_critical_pins": {
+    "scripts/linux_gate.py": "eba8004dc000fe7dad2c42c2d0ccae786370361b761f9f766899cf90a9f32261",
+    "deploy/router/brain_startup_coordinator.py": "1354689f8e0a3b00317fc172b6eb945da001b2ab5f5cd41afcd7492b8bc9041f",
+    "deploy/router/brain_clock_probe.py": "259b6ddff0f614e0e164498865614f6230748413c074484b558af55c678e9cf3",
+    "deploy/router/brain_account_homes.py": "323081ace9a36ba09bc18154df349da798460662fa446168d086543c7f42de07",
+    "deploy/router/brain_root_policy.py": "ae972b63524ddceb100efa19e74b6bbfd038f2e3cdbced30d04aa3893846989d",
+    "deploy/router/brain_spawn_helper.py": "884f72664d482a874d90b0f7fd162b7b4fcc05087448e7b60617ef939cc4d1f7",
+    "deploy/router/supervisor.py": "ed092982bec018a29bde526e90c1447018a54c1fdc6293b54466951ed648c74d",
+    "deploy/router/supervisor_image.py": "29dc5eb69493c8a3ff29f5eb659d19004d11d8b0a943190317c5bf366aa50732",
+    "tests/unit/deploy/test_brain_clock_observer.py": "6dbc0da70b827a0c01b5f424805212c41f979636e96fa56899aac52429b27519",
+    "tests/unit/deploy/test_brain_clock_observer_lifecycle.py": "8eaf503d2aa35d2894609baab008e3961fcb0cabd2c9b8a55118ec6dfaff626b",
+    "tests/unit/deploy/test_brain_clock_proc_identity.py": "a0947eae603b3101ef3cff8250281eb9efd21a10c57b888cf7814ea339cc4972",
+    "tests/unit/deploy/test_image_context.py": "dd5ce9e293505bed0387a0a28c0c83080040e2ec34a2283eb838637457c7db73"
+  },
+  "expected_gate_api_ast": {
+    "Mount": "b981916dc0b6e939c47c9047da78b3d7806b6cf7511e6dde5842c764de7ba5bd",
+    "ContainerSpec": "2b5ce5da2e9db94f853defbad9ced90f531fe1198e16fc34d3f3191844ba28f8",
+    "ContainerOutcome": "9443066c2888c458b6a542ad7af2e947b55b917f07f861216c9792618bbddb59",
+    "inner_command": "76fac41c1e15a1bd13d404fb6d56effdcb2220fc7d90dee05fca2d7884b4c85c",
+    "source_mount": "06f7120e23ca31df427156a327ff6589fb6ed29ee0cdc83edeab676cd2761460",
+    "create_args": "86980a4d4bf2a850cfc21a60a084c2b49a8bef5d98fa39e9d290c745acc030e9",
+    "find_result": "c73cc535379c40b2863781dd78a51970974b02369f6e9e4a906139dd54b5a0cf",
+    "snapshot": "880451c497e970c23ee8bd2b4716eb0f29658fdea38bbf6056dcf79d40cce9a3",
+    "_InnerRun.prepare": "b7cd1c5949cdd395ddc1d12d2a28b72d0c80659f7fd0a1c9066e48834870a58a",
+    "_InnerRun.environment": "3846ee06ddd5c93cce81e551afdf74928d2a8eddfac304f477d50ad8a892b0b0",
+    "_InnerRun.finish": "d631880bac4861fb4954ea28bfae321e2a0799f1634eaf860aba5ec31b8deb64",
+    "inner_main": "48a2ecf5739646af80cf7adfaa1bc9a2b6caf9407feb1bed628f7f6c0e772bb7"
+  },
+  "expected_gate_constants": {
+    "SOURCE_MOUNT": "/src",
+    "WORK": "/work",
+    "SCRATCH": "/scratch",
+    "VENV_PYTHON": "/opt/venv/bin/python",
+    "MEMORY_LIMIT": "4g",
+    "SLOT_COUNT": 6,
+    "SLOT_PREFIX": "trader-linux-slot-",
+    "LABEL_KEY": "trader.linux-gate",
+    "SLOT_WAIT_S": 7200,
+    "SLOT_POLL_S": 10
+  }
+}

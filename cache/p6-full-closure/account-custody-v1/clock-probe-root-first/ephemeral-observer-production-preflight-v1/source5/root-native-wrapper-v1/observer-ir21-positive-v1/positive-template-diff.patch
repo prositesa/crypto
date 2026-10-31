@@ -1,0 +1,326 @@
+--- original-positive/runner.template.py
++++ IR21-positive/runner.template.py
+@@ -18,7 +18,7 @@
+ BINDING = None
+ CONTAINER_DRIVER = None
+ HERE = Path(__file__).resolve().parent
+-STEP = "native-root-clock-primitives"
++STEP = "native-root-clock-observer-ir21"
+ 
+ 
+ def sha(path):
+@@ -98,7 +98,10 @@
+ 
+ 
+ def main():
+-    assert type(BINDING) is dict and BINDING["format"] == "p6.clock.root-primitives.bound.v1"
++    assert (
++        type(BINDING) is dict
++        and BINDING["format"] == "p6.clock.root-observer-ir21-positive.bound.v1"
++    )
+     parser = argparse.ArgumentParser(description=__doc__)
+     parser.add_argument("--label", required=True)
+     args = parser.parse_args()
+@@ -196,7 +199,7 @@
+         "label": args.label,
+         "image_before": image_before,
+         "resource_inspector_sha256": requirements["inspector_sha256"],
+-        "native_controls": 2,
++        "native_controls": 1,
+         "old_root12_or_root2_replayed": False,
+     }
+     result_path = output / "result.json"
+@@ -297,7 +300,7 @@
+         and pre[0]["root"]["uid"] == pre[0]["root"]["gid"] == [0, 0, 0]
+         and pre[0]["root"]["cap_eff"] == pre[0]["root"]["cap_bnd"] == "00000000a80425fb"
+         and pre[0]["source_readonly"]
+-        and pre[0]["requested_controls"] == final[0]["controls_requested"] == 2
++        and pre[0]["requested_controls"] == final[0]["controls_requested"] == 1
+         and not final[0]["original_failure_reraised"]
+         and final[0]["native_cleanup_complete"]
+         and final[0]["checks"]["children_after"] == []
+@@ -313,10 +316,10 @@
+         and final[0]["full_daemon_or_central_reaper_or_P0"] is False
+         and final[0]["phase_ready"] is False
+     )
+-    names = {"_native_observer_control", "_native_group_birth_control"}
++    names = {"_native_observer_control"}
+     proof_ok = bool(
+         len(pre) == len(final) == 1
+-        and len(workers) == 2
++        and len(workers) == 1
+         and {row["function"] for row in workers} == names
+         and all(
+             row["pid"] == row["session"]
+@@ -326,8 +329,9 @@
+             and row["fd_before"] == row["fd_after"]
+             for row in workers
+         )
+-        and len({row["pid"] for row in workers}) == 2
+-        and len(observers) == len(groups) == 1
++        and len({row["pid"] for row in workers}) == 1
++        and len(observers) == 1
++        and len(groups) == 0
+         and set(observers[0])
+         == {
+             "status",
+@@ -345,20 +349,7 @@
+             "synthetic_exec_peer_DATA",
+             "P0_or_phase_acceptance",
+         }
+-        and set(groups[0])
+-        == {
+-            "status",
+-            "root_uid",
+-            "leader",
+-            "observer",
+-            "original_peer_alive",
+-            "group_members_reaped_before_leader",
+-            "observer_was_stopped_before_pdeath",
+-            "native_terminal_status",
+-            "synthetic_process_DATA",
+-            "P0_or_phase_acceptance",
+-        }
+-        and observers[0]["root_uid"] == groups[0]["root_uid"] == 0
++        and observers[0]["root_uid"] == 0
+         and all(
+             type(observers[0][name]) is int and observers[0][name] > 0
+             for name in (
+@@ -373,22 +364,12 @@
+             type(observers[0][name]) is int and observers[0][name] >= 0
+             for name in ("peer_proc_dev", "peer_ns_dev")
+         )
+-        and type(groups[0]["leader"]) is int
+-        and groups[0]["leader"] > 0
+-        and type(groups[0]["observer"]) is int
+-        and groups[0]["observer"] > 0
+         and observers[0]["peer_uid"] == 1120
+         and observers[0]["observer_native_exit_status"] == 0
+         and observers[0]["original_peer_alive_after_observer_reap"]
+         and observers[0]["synthetic_exec_peer_DATA"]
+-        and groups[0]["original_peer_alive"]
+-        and groups[0]["group_members_reaped_before_leader"]
+-        and groups[0]["observer_was_stopped_before_pdeath"]
+-        and groups[0]["synthetic_process_DATA"]
+-        and groups[0]["native_terminal_status"] == 9
+         and observers[0]["P0_or_phase_acceptance"] is False
+-        and groups[0]["P0_or_phase_acceptance"] is False
+-        and len(final[0]["returned"]) == 2
++        and len(final[0]["returned"]) == 1
+         and {row["function"] for row in final[0]["returned"]} == names
+         and all(
+             row["native_wait_status"] == 0
+@@ -406,7 +387,7 @@
+         and native.get("steps", {}).get("run", {}).get("exit") == 0
+     )
+     receipt.update(
+-        state="BOUNDED_NATIVE_ROOT_CLOCK2_PRIMITIVES_PASS_ONLY"
++        state="BOUNDED_NATIVE_ROOT_OBSERVER1_IR21_PASS_ONLY"
+         if passed
+         else "NATIVE_ROOT_CLOCK_RED_OR_UNQUALIFIED",
+         qualified=passed,
+@@ -419,11 +400,12 @@
+         native=native,
+         preconditions=pre,
+         final_reports=final,
+-        root_proofs=observers + groups,
++        root_proofs=observers,
+         log_sha256=sha(raw_path),
+         provider_or_signature_acceptance=False,
+         target_or_P0_acceptance=False,
+         full_daemon_or_central_reaper_acceptance=False,
++        group_control_executed=False,
+     )
+     result_path.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8", newline="\n")
+     print(
+--- original-positive/container_driver.template.py
++++ IR21-positive/container_driver.template.py
+@@ -17,10 +17,7 @@
+ MANIFEST = Path("/root-clock-frozen-manifest.json")
+ STAGED = Path("/usr/local/lib/trader-vps/brain_startup_coordinator.py")
+ FILES = None
+-CONTROLS = [
+-    ("tests/unit/deploy/test_brain_clock_observer.py", "_native_observer_control"),
+-    ("tests/unit/deploy/test_brain_clock_observer_lifecycle.py", "_native_group_birth_control"),
+-]
++CONTROLS = [("tests/unit/deploy/test_brain_clock_observer.py", "_native_observer_control")]
+ 
+ 
+ def digest(path):
+@@ -468,7 +465,7 @@
+     global FILES
+     sys.excepthook = closed_hook
+     assert sys.dont_write_bytecode  # Must already be true from native -I -B invocation.
+-    assert BINDING["format"] == "p6.clock.root-primitives.bound.v1"
++    assert BINDING["format"] == "p6.clock.root-observer-ir21-positive.bound.v1"
+     assert sys.argv[1:] == [
+         BINDING["manifest_sha256"],
+         BINDING["head"],
+@@ -503,7 +500,7 @@
+                 "root": root,
+                 "source_readonly": True,
+                 "cwd": "/work",
+-                "requested_controls": 2,
++                "requested_controls": 1,
+                 "run_mount": root_mount,
+                 "fixed_parent_mount": fixed_parent_mount,
+                 "phase_ready": False,
+@@ -555,7 +552,7 @@
+                     {
+                         "status": "CLOCK_DRIVER_FINAL",
+                         "original_failure_reraised": failed,
+-                        "controls_requested": 2,
++                        "controls_requested": 1,
+                         "returned": returned,
+                         "native_cleanup_complete": bool(complete),
+                         "checks": checks,
+--- original-positive/frozen_inputs.py
++++ IR21-positive/frozen_inputs.py
+@@ -48,14 +48,14 @@
+     raw = (frozen / "manifest.json").read_bytes()
+     assert hashlib.sha256(raw).hexdigest() == request["manifest_sha256"]
+     manifest = json.loads(raw.decode("utf-8"))
+-    assert manifest["head"] == request["head"] == "700533e4bd996a6545085e5cdd6850e84d75d1b9"
++    assert manifest["head"] == request["head"] == "2e6fcc847452bef8415df886a39b2b3d00e82c96"
+     assert manifest["head"] not in requirements["old_heads_rejected"]
+     assert manifest["all_git_blobs_match"] is True
+     assert manifest["archive_sha256"] == request["archive_sha256"] == sha(frozen / "frozen.zip")
+     files = manifest["files"]
+     assert (
+         type(files) is dict
+-        and len(files) == manifest["file_count"] == request["file_count"] == 2024
++        and len(files) == manifest["file_count"] == request["file_count"] == 2028
+     )
+     actual = set()
+     for entry in source.rglob("*"):
+@@ -85,6 +85,9 @@
+             if parent.as_posix() != "."
+         }
+         assert all(member.filename in parents for member in archive.infolist() if member.is_dir())
++    assert {path: files[path] for path in requirements["critical_paths"]} == requirements[
++        "expected_critical_pins"
++    ]
+     assert files["scripts/linux_gate.py"] == requirements["gate_sha256"]
+     assert files["deploy/router/brain_startup_coordinator.py"] == requirements["coordinator_sha256"]
+     pairs = [
+@@ -107,6 +110,23 @@
+     ]
+     for path, name, target in pairs:
+         assert literal(source / path, name) == files[target]
++    gate_tree = ast.parse((source / "scripts/linux_gate.py").read_text(encoding="utf-8"))
++    gate_nodes = {}
++    for node in gate_tree.body:
++        if isinstance(node, (ast.FunctionDef, ast.ClassDef)):
++            gate_nodes[node.name] = node
++            if isinstance(node, ast.ClassDef):
++                for method in node.body:
++                    if isinstance(method, (ast.FunctionDef, ast.AsyncFunctionDef)):
++                        gate_nodes[node.name + "." + method.name] = method
++    assert {
++        name: hashlib.sha256(
++            ast.dump(gate_nodes[name], include_attributes=False).encode("utf-8")
++        ).hexdigest()
++        for name in requirements["expected_gate_api_ast"]
++    } == requirements["expected_gate_api_ast"]
++    for name, value in requirements["expected_gate_constants"].items():
++        assert literal(source / "scripts/linux_gate.py", name) == value
+     measured = {}
+     assert set(request["native_ast"]) == {
+         path + "::" + name for path, name in requirements["native_functions"].items()
+@@ -145,7 +165,4 @@
+     assert "os.getpid() == os.getpgrp() == os.getsid(0)" in text
+     assert "owner = probe.ClockProbe()" in text
+     assert "operation.wait_status == 0" in text
+-    assert "kernel.harden_root()" in (
+-        source / "tests/unit/deploy/test_brain_clock_observer_lifecycle.py"
+-    ).read_text(encoding="utf-8")
+     return manifest, {path: files[path] for path in requirements["critical_paths"]}, measured
+--- original-positive/finalize.py
++++ IR21-positive/finalize.py
+@@ -50,7 +50,7 @@
+         "file_count",
+         "native_ast",
+     }
+-    assert request["format"] == "p6.clock.root-primitives.binding.v1"
++    assert request["format"] == "p6.clock.root-observer-ir21-positive.binding.v1"
+     requirements = json.loads((HERE / "requirements.json").read_text(encoding="utf-8"))
+     pins = json.loads((HERE / "template-pins.json").read_text(encoding="utf-8"))
+     for name, pin in pins.items():
+@@ -60,12 +60,12 @@
+     raw = (original / "manifest.json").read_bytes()
+     assert hashlib.sha256(raw).hexdigest() == request["manifest_sha256"]
+     manifest = json.loads(raw.decode("utf-8"))
+-    assert manifest["all_git_blobs_match"] is True and manifest["file_count"] == 2024
++    assert manifest["all_git_blobs_match"] is True and manifest["file_count"] == 2028
+     assert sha(original / "frozen.zip") == request["archive_sha256"] == manifest["archive_sha256"]
+-    destination = HERE / "finalized-700533e4bd99-v2"
++    destination = HERE / "bound"
+     destination.mkdir()
+     # Short pure export avoids historical MAX_PATH failures; no mutable source/log copy.
+-    pure = CACHE / "clock-root-700533e4bd99"
++    pure = CACHE / "clock-root-2e6fcc847452"
+     if pure.exists():
+         # Existing exact pure ZIP export is retained, never cleaned or overwritten.
+         assert sha(pure / "manifest.json") == request["manifest_sha256"]
+@@ -78,7 +78,7 @@
+         with zipfile.ZipFile(original / "frozen.zip") as archive:
+             members = [member for member in archive.infolist() if not member.is_dir()]
+             assert (
+-                len(members) == len({member.filename for member in members}) == len(files) == 2024
++                len(members) == len({member.filename for member in members}) == len(files) == 2028
+             )
+             assert {member.filename for member in members} == set(files)
+             parents = {
+@@ -110,7 +110,7 @@
+     measured, critical, native_ast = common.validate(pure, request, requirements)
+     bound = {
+         **request,
+-        "format": "p6.clock.root-primitives.bound.v1",
++        "format": "p6.clock.root-observer-ir21-positive.bound.v1",
+         "frozen": str(pure),
+         "critical_pins": critical,
+     }
+@@ -138,10 +138,10 @@
+     for name in ("frozen_inputs.py", "requirements.json"):
+         shutil.copyfile(HERE / name, destination / name)
+     module = {
+-        "format": "p6.clock.root-primitives.module-proof.v1",
++        "format": "p6.clock.root-observer-ir21-positive.module-proof.v1",
+         "native_ast": native_ast,
+         "critical_pins": critical,
+-        "all_2024_source_and_ZIP_exact": True,
++        "all_2028_source_and_ZIP_exact": True,
+         "literal_coordinator_probe_home_policy_kernel_chain_exact": True,
+         "no_tests_imported": True,
+         "native_executed": False,
+@@ -152,7 +152,7 @@
+         json.dumps(module, indent=2) + "\n", encoding="utf-8", newline="\n"
+     )
+     proof = {
+-        "format": "p6.clock.root-primitives.frozen-proof.v1",
++        "format": "p6.clock.root-observer-ir21-positive.frozen-proof.v1",
+         "binding": bound,
+         "binding_request_sha256": args.expected_binding_sha256,
+         "runner_sha256": sha(destination / "runner.py"),
+@@ -177,18 +177,18 @@
+             "-B",
+             str(destination / "runner.py"),
+             "--label",
+-            "P6-CLOCK-ROOT-700533e4bd99-v2",
++            "P6-CLOCK-ROOT-IR21-2e6fcc847452",
+         ],
+         "runner_sha256": proof["runner_sha256"],
+         "inner_sha256": proof["inner_sha256"],
+         "resource_inspector_sha256": requirements["inspector_sha256"],
+         "expected_step": requirements["expected_step"],
+         "controls": requirements["cases"],
+-        "controls_count": 2,
++        "controls_count": 1,
+         "frozen_proof_sha256": sha(destination / "frozen-proof.json"),
+         "module_AST_proof_sha256": proof["module_AST_proof_sha256"],
+         "envelope_command_margin": margin,
+-        "scope": "NEW direct Probe plus manual group primitive controls only. Dedicated session-leader Root0 workers, real native peer1120/FD/reap facts; synthetic exec programs DATA. Not full daemon/central sole-reaper/cross-container/P0/phase/deployment acceptance. No old Root12/Root2 replay.",
++        "scope": "Exactly ONE untraced native DirectProbe observer control after IR21; group remains UNRUN and is not requested. Dedicated session-leader Root0 workers, real native peer1120/FD/reap facts; synthetic exec programs DATA. Not full daemon/central sole-reaper/cross-container/P0/phase/deployment acceptance. No old Root12/Root2 replay.",
+         "staging": "Exact fixed native root0:0 regular0644 nlink1 on private RW rootfs with held read-only FD/native full fences/hash before-after and exact owned-inode cleanup; /src Docker RO. No additional mount/cap or claim of immutable filesystem at fixed path.",
+     }
+     (destination / "PREPARED.json").write_text(

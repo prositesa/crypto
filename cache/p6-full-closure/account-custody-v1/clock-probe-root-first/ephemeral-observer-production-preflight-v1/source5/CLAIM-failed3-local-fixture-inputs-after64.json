@@ -1,0 +1,27 @@
+{
+  "format": "p6.clock.failed3-local-fixture-input-claim.v1",
+  "owner": "ROOT01a187fc / p6_core_invocation / win-naji",
+  "base": "2e6fcc847452bef8415df886a39b2b3d00e82c96",
+  "actual_result_sha256": "31d456a556227964528cb859aa7b6fd88e7fc4757469ea2524361dab41ee893b",
+  "actual_raw_sha256": "7cc27ee59b2f0499cff192a0107c14f66f543e4e363e7a388f5844dde515e4ac",
+  "write_preimages": {
+    "tests/unit/deploy/test_brain_helper_barrier.py": "81ae567138fccc877e964b2cf83881739a0e4c5a4835bbe07295bc6501fb803a",
+    "tests/unit/deploy/test_brain_version_cold_start.py": "fd3739922b2040fd8415c09e341dea675814527f49f57e1dd48db6d87721afbc",
+    "tests/unit/deploy/test_brain_image.py": "4b98dcc83c6670be9a4028e53d075e163efbe690bc231359480cd5126b9d7d8b"
+  },
+  "exact_failed_selectors": [
+    "tests/unit/deploy/test_brain_helper_barrier.py::test_helper_death_reaps_old_consumers_before_new_generation",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_no_observation_or_consumer_before_owned_helper_ready",
+    "tests/unit/deploy/test_brain_image.py::test_attestd_start_preserves_root_listener_and_never_takes_vault_pipe"
+  ],
+  "scope": {
+    "barrier": "Only failed helper-death named test: use existing real ignore_term payload option for consumers so the asserted pending-cleanup state is actually present rather than already legitimately reaped in the same native _reap. Keep all assertions/SSH checks/kill-reap progression; no production changes or pretending live processes after actual reap.",
+    "cold": "Only failed no-observation-before-ready named test: first pending _installation_tick legitimately arms existing configured retry; same fake Clock0 after ACK is still before _installation_retry_at. If normative contract permits that existing bounded retry (verify, no new mapping run), advance existing explicit DATA clock to the actual existing due point, keep all old before-ready and after-due assertions. Never overwrite retry/owner/group/ready state or enlarge policy/deadline. If a real mandatory immediate-start requirement contradicts this, report instead of editing expectation.",
+    "image": "Only failed attestd listener/no-vault-pipe named test plus narrowly necessary imports/explicit DATA context helper: compose existing genuine native helper generation + DataOwner observation/actual Kernel acceptance producer before actual instance.start. Reuse native_owner/DataOwner test facilities as explicitly synthetic installation metadata with actual fork/pidfd/sole-reap flow. No manual InstallationLease/ready/held assignment or _require_installation bypass, no false Root acceptance. Preserve actual listener FD and forbidden vault/key assertions and real launch plumbing call."
+  },
+  "shared_fixtures_and_production_frozen": true,
+  "new_helpers": "Only if essential for named image DATA producer; disclose exact helper/import/signature deltas before adoption; no global fixture mutation.",
+  "checks": "Scoped statics/whole old module AST except exactly3 named functions +newnecessaryhelper/imports; all old payload/assertions/decorators held. ROOT then frozen failed3 only. Prior61 reuse only after actual input/callpath proof, not fresh64; preserve original RED.",
+  "classification": "Test producer/scheduling correction, no product guards/UID/caps/ceilings/wire relaxation. Existing batch review and phase gates remain required.",
+  "phase_or_merge_ready": false
+}

@@ -1,0 +1,112 @@
+{
+  "state": "STATIC_UNTRACED_POSITIVE_OBSERVER1_BINDING_PROOF",
+  "native_executed": false,
+  "Docker_or_Git_invoked": false,
+  "SYNTHETIC_judge_DATA_only_not_Root_evidence": {
+    "positive": 1,
+    "negative": 25,
+    "negative_cases": [
+      "resources-unconfirmed",
+      "unexpected-group-proof",
+      "duplicate-worker",
+      "duplicate-observer-proof",
+      "wrong-peer-uid",
+      "missing-closed-proof-field",
+      "extra-proof-field",
+      "non-native-positive-scalar",
+      "raw-observer-nonzero",
+      "original-peer-not-alive",
+      "not-session-leader",
+      "worker-fd-changed",
+      "worker-child-remains",
+      "stage-not-removed",
+      "source-changed",
+      "process-changed",
+      "mount-changed",
+      "cleanup-unconfirmed",
+      "worker-return-eof-missing",
+      "worker-return-raw-nonzero",
+      "outer-native-exit-nonzero",
+      "native-run-step-nonzero",
+      "wrong-root-caps",
+      "pretended-P0-acceptance",
+      "wrong-requested-count"
+    ]
+  },
+  "template_byte_and_AST_scope": {
+    "runner.template.py": {
+      "before_sha256": "0fbd39761f379ecee6fc9eca6f97d3662a7e9915716c505d7d21d6875ef331a5",
+      "after_sha256": "335f4068468c6d1ca2a967be3f06be4b01a2bbcaef9cbc701376538c849c686e",
+      "changed_function_AST": [
+        "main"
+      ],
+      "unchanged_function_AST": [
+        "envelope",
+        "image_id",
+        "instrumentation_inventory",
+        "load",
+        "sha",
+        "strict_mounts"
+      ],
+      "new_or_deleted_functions": false
+    },
+    "container_driver.template.py": {
+      "before_sha256": "049391de0a252d343ee1cba589f1e1a4cc25d86531dbd96c6203574e6afa5a5e",
+      "after_sha256": "f46242826c2b4cce4bd7377ffb677140d0d9dd322f87ccc07741e36f2990deda",
+      "changed_function_AST": [
+        "main"
+      ],
+      "unchanged_function_AST": [
+        "_private_rootfs_view",
+        "children",
+        "closed_hook",
+        "descriptors",
+        "digest",
+        "directory_stamp",
+        "file_stamp",
+        "inventory",
+        "loaded_sources",
+        "no_waitable_children",
+        "processes",
+        "root_identity",
+        "run_control",
+        "stage_check",
+        "stage_coordinator",
+        "stage_remove",
+        "worker"
+      ],
+      "new_or_deleted_functions": false
+    },
+    "frozen_inputs.py": {
+      "before_sha256": "d669a659164ee782e4b332bc89de2cd74537eabccc14955614491e6defe3c979",
+      "after_sha256": "5b1afd85915006b42cbc15563249af1fa30256f1c3030a4024e9631c5e398cc2",
+      "changed_function_AST": [
+        "validate"
+      ],
+      "unchanged_function_AST": [
+        "literal",
+        "sha"
+      ],
+      "new_or_deleted_functions": false
+    },
+    "finalize.py": {
+      "before_sha256": "ad923e9f9acd9a6b7606913e3842b85361494d9302e3aac141adc832dad90d6f",
+      "after_sha256": "7a9baf08af4d074047302ebe2a67c126823a7356e3d96850dc8c25324cb30a87",
+      "changed_function_AST": [
+        "main"
+      ],
+      "unchanged_function_AST": [
+        "replace",
+        "sha"
+      ],
+      "new_or_deleted_functions": false
+    }
+  },
+  "all_worker_stage_FD_process_mount_wait_cleanup_function_AST_exact": true,
+  "source_test_function_AST_unchanged": "4a16ec467692af8f8844f5f8ff1bce91fc6f0efbe644bc36fe25542a65fce8dc",
+  "no_trace_or_source_replacement_in_positive_path": true,
+  "all2028_source_and_ZIP_fixed_not_loosened": true,
+  "prepared_sha256": "e41a34ea0a23f50c68b1891647d8e89ecf24e1f176a8fbb38bd461d271f360cf",
+  "runner_sha256": "7730438901bf9e96b3b1ff3707cf46e28600c811192ab5df70babccc3859ee48",
+  "inner_sha256": "326f5019eadd5bd045121a56b5ee2c685e114b748bca524d3a0445047945fbc6"
+}

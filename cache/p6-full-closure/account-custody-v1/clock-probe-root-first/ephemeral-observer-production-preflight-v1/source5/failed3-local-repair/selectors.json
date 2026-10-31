@@ -1,0 +1,25 @@
+{
+  "state": "LITERAL_AST_ONLY_NO_IMPORT_COLLECTION_OR_NATIVE",
+  "selectors": [
+    {
+      "selector": "tests/unit/deploy/test_brain_helper_barrier.py::test_helper_death_reaps_old_consumers_before_new_generation",
+      "cases": 1,
+      "AST_sha256": "b220ffa6e1eb72728c55474d6555e146366a98a34f73411b32bc2aa3246e5185",
+      "source_sha256": "b2b149fd0b5b3f769ae9549aa724ace908592c45eaba6c7981f28f1d287b955e"
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_version_cold_start.py::test_no_observation_or_consumer_before_owned_helper_ready",
+      "cases": 1,
+      "AST_sha256": "8c585ac202b7bee012b0e6c1ca159491828a4fe5a6d56f4d756f350d85c5d643",
+      "source_sha256": "993c03e34a2df64be45ddbfdb685f6dbb5666e94d13dbff24844a75d39fcd1b9"
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_image.py::test_attestd_start_preserves_root_listener_and_never_takes_vault_pipe",
+      "cases": 1,
+      "AST_sha256": "d21d3dad9d95ed5fce4364cbd1b28498095bce6508cd54cbc22caf43990a4b7c",
+      "source_sha256": "14eb123bb302d1778f37d91c199301d9a40f8cca7289ea10dc0eafe7c5661056"
+    }
+  ],
+  "expected_cases": 3,
+  "reserved_request_absent": true
+}

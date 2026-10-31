@@ -1,0 +1,34 @@
+{
+  "state": "STATIC_GATE_API_COMPATIBLE_NEW_EXACT_SOURCE",
+  "native_executed": false,
+  "Gate_imported": false,
+  "old_gate_sha256": "d51039f5b44fdb679f97dad2514e31e743c3b43f137c94e1c1e529c00b830b67",
+  "new_gate_sha256": "eba8004dc000fe7dad2c42c2d0ccae786370361b761f9f766899cf90a9f32261",
+  "API_AST_exact_to_original": {
+    "Mount": "b981916dc0b6e939c47c9047da78b3d7806b6cf7511e6dde5842c764de7ba5bd",
+    "ContainerSpec": "2b5ce5da2e9db94f853defbad9ced90f531fe1198e16fc34d3f3191844ba28f8",
+    "ContainerOutcome": "9443066c2888c458b6a542ad7af2e947b55b917f07f861216c9792618bbddb59",
+    "inner_command": "76fac41c1e15a1bd13d404fb6d56effdcb2220fc7d90dee05fca2d7884b4c85c",
+    "source_mount": "06f7120e23ca31df427156a327ff6589fb6ed29ee0cdc83edeab676cd2761460",
+    "create_args": "86980a4d4bf2a850cfc21a60a084c2b49a8bef5d98fa39e9d290c745acc030e9",
+    "find_result": "c73cc535379c40b2863781dd78a51970974b02369f6e9e4a906139dd54b5a0cf",
+    "snapshot": "880451c497e970c23ee8bd2b4716eb0f29658fdea38bbf6056dcf79d40cce9a3",
+    "_InnerRun.prepare": "b7cd1c5949cdd395ddc1d12d2a28b72d0c80659f7fd0a1c9066e48834870a58a",
+    "_InnerRun.environment": "3846ee06ddd5c93cce81e551afdf74928d2a8eddfac304f477d50ad8a892b0b0",
+    "_InnerRun.finish": "d631880bac4861fb4954ea28bfae321e2a0799f1634eaf860aba5ec31b8deb64",
+    "inner_main": "48a2ecf5739646af80cf7adfaa1bc9a2b6caf9407feb1bed628f7f6c0e772bb7"
+  },
+  "constants_exact": {
+    "SOURCE_MOUNT": "/src",
+    "WORK": "/work",
+    "SCRATCH": "/scratch",
+    "VENV_PYTHON": "/opt/venv/bin/python",
+    "MEMORY_LIMIT": "4g",
+    "SLOT_COUNT": 6,
+    "SLOT_PREFIX": "trader-linux-slot-",
+    "LABEL_KEY": "trader.linux-gate",
+    "SLOT_WAIT_S": 7200,
+    "SLOT_POLL_S": 10
+  },
+  "no_gate_source_or_RESOURCE_logic_edited": true
+}

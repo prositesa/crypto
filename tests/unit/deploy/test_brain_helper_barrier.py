@@ -553,14 +553,17 @@ def test_helper_death_reaps_old_consumers_before_new_generation(
     helper_child = _fixture_child(owner, "brain-helper")
     _acknowledge(owner, helper_child)
     assert owner._helper_allows("attestd", 0)
-    attestd = _fixture_child(owner, "attestd")
-    runner = _fixture_child(owner, "runner@codex_cli")
+    attestd = _fixture_child(owner, "attestd", ignore_term=True)
+    runner = _fixture_child(owner, "runner@codex_cli", ignore_term=True)
     ssh = _fixture_child(owner, "sshd")
     os.kill(helper_child.pid, signal.SIGKILL)
     _wait_child(helper_child)
     owner._reap(0)
     assert owner._helper_barrier is None
     assert not owner._helper_allows("brain-helper", 0)
+    clock = cast("Clock", owner.clock)
+    clock.advance(sup.APPLICATION_GRACE)
+    owner.tick()  # Actual Kernel KILL deadline; consumers deliberately ignored TERM.
     for child in (attestd, runner):
         _wait_child(child)
     owner._reap(0)

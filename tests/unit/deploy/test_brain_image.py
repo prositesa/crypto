@@ -210,18 +210,34 @@ def test_attestd_inherited_descriptor_must_be_explicit_native_fd(descriptor: int
         )
 
 
+def _accept_listener_installation_data(instance: kernel.Supervisor, source: object) -> kernel.Child:
+    """Existing DATA owner, with real helper/observer fork and Kernel acceptance."""
+    from tests.unit.deploy.test_brain_version_cold_start import (  # noqa: PLC0415 -- Narrow named-test DATA producer.
+        DataOwner,
+        _complete,
+        _ready,
+    )
+
+    assert type(source) is DataOwner
+    child = _ready(instance)
+    instance._installation_tick(instance.clock.mono_ns())
+    _complete(instance, source)
+    instance._require_installation("attestd", instance.clock.mono_ns())
+    return child
+
+
 def test_attestd_start_preserves_root_listener_and_never_takes_vault_pipe(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     from contextlib import contextmanager  # noqa: PLC0415 -- Reuse the sealed native-files fixture locally.
     from inspect import unwrap  # noqa: PLC0415 -- Standard wrapper unwrapping, no fixture mock.
-    from tempfile import TemporaryDirectory  # noqa: PLC0415 -- Short owned Unix socket paths.
 
-    from tests.unit.deploy.test_brain_helper_barrier import (  # noqa: PLC0415 -- Same sealed DATA mechanics as new52; no source change there.
-        _acknowledge,
-        _fixture_child,
+    from tests.unit.deploy.test_brain_helper_barrier import (  # noqa: PLC0415 -- Existing native pipe oracle, unchanged there.
         _fixture_line,
-        barrier_owner,
+    )
+    from tests.unit.deploy.test_brain_version_cold_start import (  # noqa: PLC0415 -- Existing explicit DATA owner and real Kernel producer.
+        DataOwner,
+        native_owner,
     )
 
     unit_profile = SimpleNamespace(uid=os.geteuid(), gid=os.getegid())
@@ -251,15 +267,12 @@ def test_attestd_start_preserves_root_listener_and_never_takes_vault_pipe(
         raise AssertionError("attestd must never consume a vault pipe")
 
     # Invoke the actual non-autouse fixture generator with real native files;
-    # its real finally kills/reaps every owned child and closes all pipe/pidfds.
+    # its real Kernel observes/accepts DATA metadata and solely reaps owned children.
     # This remains ordinary-UID DATA, not native Root/UID1120/P0 acceptance.
-    with (
-        TemporaryDirectory(prefix="brain-fd3-") as name,
-        contextmanager(unwrap(barrier_owner))(Path(name), monkeypatch) as resource,
-    ):
-        instance = cast("kernel.Supervisor", resource)
-        child = _fixture_child(instance, "brain-helper")
-        _acknowledge(instance, child)
+    with contextmanager(unwrap(native_owner))(monkeypatch) as resource:
+        instance, source = cast("tuple[kernel.Supervisor, DataOwner]", resource)
+        name = instance.run_dir.path.parent
+        child = _accept_listener_installation_data(instance, source)
         assert child.pid_fd is not None
         assert child.ready_fd is None
         assert instance._helper_allows("attestd", 0)

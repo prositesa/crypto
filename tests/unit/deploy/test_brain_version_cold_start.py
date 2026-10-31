@@ -1235,6 +1235,11 @@ def test_no_observation_or_consumer_before_owned_helper_ready(
     with pytest.raises(sup.InstallationPendingError):
         owner._require_installation("attestd", owner.clock.mono_ns())
     _acknowledge(owner, child)
+    clock = cast("Clock", owner.clock)
+    delay = owner._installation_retry_at - clock.mono_ns()
+    assert delay >= 0
+    assert delay % sup.NS == 0
+    clock.advance(delay // sup.NS)  # Existing bounded retry, not a new timer/ready value.
     owner._installation_tick(owner.clock.mono_ns())
     assert len(source.started) == 1
     with pytest.raises(sup.InstallationPendingError):

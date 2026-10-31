@@ -571,7 +571,7 @@ def test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant() -> None:
     gate = pinned_safe_box_gate_stream_grants()
     assert len(kraken) == len(PINNED_KR_STREAM) == 2
     assert len(signing) == len(PINNED_SB_SIGNING_STREAM) == 9
-    assert len(gate) == len(PINNED_SB_GATE_STREAM) == 31
+    assert len(gate) == len(PINNED_SB_GATE_STREAM) == 32
     assert all(row.path.startswith("src/trader_safebox/gate/") for row in gate)
     assert pinned_safe_box_gate_stream_grants(tuple(dataclasses.replace(r) for r in gate)) == ()
     exempt = signing + gate + kraken

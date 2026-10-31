@@ -58,12 +58,14 @@ from tests.architecture.rules.scope_kr import (
 from tests.architecture.rules.scope_mv import MV_GRANTS, MV_PACKAGES, MV_PLAN, PINNED_MV_RESTRICTED
 from tests.architecture.rules.scope_sb import (
     PINNED_SB_GATE_STREAM,
+    PINNED_SB_GUARD_STREAM,
     PINNED_SB_RESTRICTED,
     PINNED_SB_SIGNING_STREAM,
     SB_GRANTS,
     SB_PACKAGES,
     SB_PLAN,
     pinned_safe_box_gate_stream_grants,
+    pinned_safe_box_guard_stream_grants,
     pinned_safe_box_signing_stream_grants,
 )
 from tests.architecture.rules.sources import (
@@ -355,17 +357,20 @@ def test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hid
     SI4 additionally owns exactly nine identity-pinned signing vocabulary rows at twelve
     fixed occurrences; the independent literal/count checks below reject any expansion. SI5 owns
     the identity-pinned gate I/O rows of sbox's own listenKey and private sessions (ATK-21),
-    each at its pinned occurrence count in the gate files only.
+    each at its pinned occurrence count in the gate files only. SI6 owns the identity-pinned
+    guard read paths of guard/shell.py (4.5 U20, 4.4 rule 5 (ii)), each at its pinned count.
     """
     findings = scan_files(scan_scope_law, SRC_CODE)
     stream = [finding for finding in findings if finding.rule == "SCOPE-STREAM"]
     _assert_si4_signing_vocabulary_occurrences(stream)
     _assert_si5_gate_stream_occurrences(stream)
+    _assert_si6_guard_stream_occurrences(stream)
     allowed = (
         pinned_kraken_stream_grants()
         + tuple(grant for grant in PHASE_5_GRANTS if grant.rule == "SCOPE-STREAM")
         + pinned_safe_box_signing_stream_grants()
         + pinned_safe_box_gate_stream_grants()
+        + pinned_safe_box_guard_stream_grants()
     )
     assert _render(apply_grants(stream, allowed)) == []
     actual = {(finding.path, finding.detail) for finding in stream}
@@ -984,6 +989,25 @@ def test_the_safe_box_adds_exactly_its_pinned_restricted_grants() -> None:
         ("src/trader_safebox/gate/bench.py", "SCOPE-CRED", "imports cryptography"),
         ("src/trader_safebox/gate/peerauth.py", "SCOPE-CRED", "imports cryptography"),
         ("src/trader_safebox/gate/portal.py", "SCOPE-CRED", "imports cryptography"),
+        ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/v5/order/realtime'"),
+        (
+            "src/trader_safebox/guard/shell.py",
+            "SCOPE-STREAM",
+            "literal '/v5/account/transaction-log'",
+        ),
+        ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/api/v5/account/bills'"),
+        (
+            "src/trader_safebox/guard/shell.py",
+            "SCOPE-STREAM",
+            "literal '/derivatives/api/v3/leveragepreferences'",
+        ),
+        (
+            "src/trader_safebox/guard/shell.py",
+            "SCOPE-STREAM",
+            "literal '/derivatives/api/v3/pnlpreferences'",
+        ),
+        ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/fapi/v1/order'"),
+        ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/fapi/v1/algoOrder'"),
     )
     assert [(grant.path, grant.rule, grant.detail) for grant in added] == list(PINNED_SB_RESTRICTED)
 
@@ -1117,6 +1141,7 @@ def test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant() -> None:
         (SRC_ROOT / "trader/adapters/sim/scripts.py").read_text(encoding="utf-8"),
     )
     safe_box = pinned_safe_box_signing_stream_grants() + pinned_safe_box_gate_stream_grants()
+    safe_box += pinned_safe_box_guard_stream_grants()
     all_rows = [grant for grant in ALL_GRANTS if grant.rule == "SCOPE-STREAM"]
     rows = [row for row in all_rows if not any(row is owned for owned in phase5 + safe_box)]
     assert len(rows) == len(exempt)
@@ -3011,6 +3036,49 @@ def _assert_si5_gate_stream_occurrences(findings: list[Violation]) -> None:
     assert actual == wanted
     assert {row[0] for row in expected} == SI5_GATE_FILES
     assert tuple(row[:3] for row in expected) == PINNED_SB_GATE_STREAM
+
+
+SI6_GUARD_FILES = frozenset({"src/trader_safebox/guard/shell.py"})
+
+
+def _assert_si6_guard_stream_occurrences(findings: list[Violation]) -> None:
+    """The SI6 guard read paths at exactly their occurrences; any other stream finding in a guard
+    file, or one more occurrence of a pinned one, fails."""
+    expected = (
+        ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/v5/order/realtime'", 1),
+        (
+            "src/trader_safebox/guard/shell.py",
+            "SCOPE-STREAM",
+            "literal '/v5/account/transaction-log'",
+            1,
+        ),
+        ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/api/v5/account/bills'", 1),
+        (
+            "src/trader_safebox/guard/shell.py",
+            "SCOPE-STREAM",
+            "literal '/derivatives/api/v3/leveragepreferences'",
+            1,
+        ),
+        (
+            "src/trader_safebox/guard/shell.py",
+            "SCOPE-STREAM",
+            "literal '/derivatives/api/v3/pnlpreferences'",
+            1,
+        ),
+        ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/fapi/v1/order'", 2),
+        ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/fapi/v1/algoOrder'", 1),
+    )
+    actual = sorted(
+        (finding.path, finding.rule, finding.detail)
+        for finding in findings
+        if finding.path.startswith("src/trader_safebox/guard/") and finding.rule == "SCOPE-STREAM"
+    )
+    wanted = sorted(
+        (path, rule, detail) for path, rule, detail, count in expected for _ in range(count)
+    )
+    assert actual == wanted
+    assert {row[0] for row in expected} == SI6_GUARD_FILES
+    assert tuple(row[:3] for row in expected) == PINNED_SB_GUARD_STREAM
 
 
 # E10: independently literal-pinned DATA contexts, never a private stream capability.

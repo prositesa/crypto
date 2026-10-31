@@ -45,17 +45,6 @@ The owner phase is PROPOSED: it is the first phase whose deliverable column in A
 | `exec.retry.reduce_only_attempts` | 5 | 3 |  | EX section 13, BX-CFG-06, BX-CFG-07 |
 | `exec.retry.backoff_ms` | 5 | [200, 400, 800] |  | EX section 13, BX-CFG-06, BX-CFG-07 |
 | `exec.resp_type.market_ioc_fok` | 5 | "RESULT" |  | EX section 13, BX-CFG-06, BX-CFG-07 |
-| `exec.stop.loosen_policy` | 5 | "REFUSE" |  | EX section 13, EX-50 |
-| `exec.tp.kind` | 5 | "REDUCE_ONLY_LIMIT" |  | EX section 13, EX-50 |
-| `exec.close.method_default` | 5 | "MARKET" |  | EX section 13, EX-50 |
-| `exec.close.limit_ttl_s` | 5 | 30 |  | EX section 13, EX-50 |
-| `protect.verify_deadline_ms` | 5 | 3000 |  | EX section 13, BX-CFG-12 |
-| `protect.working_type` | 5 | "MARK_PRICE" |  | EX section 13, BX-CFG-12 |
-| `protect.price_protect` | 5 | false |  | EX section 13, BX-CFG-12 |
-| `protect.trigger_stall_ms` | 5 | 3000 |  | EX section 13, BX-CFG-12 |
-| `protect.backstop.enabled` | 5 | true |  | EX section 13, BX-CFG-12 |
-| `protect.backstop.breach_hold_s` | 5 | 5 |  | EX section 13, BX-CFG-12 |
-| `protect.replace.max_gap_ms` | 5 | 2000 |  | EX section 13, BX-CFG-12 |
 | `deadman.enabled` | 5 | false |  | EX section 13, BX-CFG-14 (the dead-man switch stays off, BX-DC-15) |
 | `deadman.countdown_ms` | 5 | 120000 |  | EX section 13, BX-CFG-14 (the dead-man switch stays off, BX-DC-15) |
 | `deadman.heartbeat_s` | 5 | 30 |  | EX section 13, BX-CFG-14 (the dead-man switch stays off, BX-DC-15) |

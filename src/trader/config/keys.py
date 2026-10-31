@@ -2514,6 +2514,106 @@ PHASE_5_JOURNAL_KEYS: Final[tuple[AnyKey, ...]] = (
     ),
 )
 
+# --- Phase 5 E12 protection, Guard and closes (class H, AI reach NEVER) ------------------------
+_E12: Final = "P5 E12"
+EXEC_STOP_LOOSEN_POLICY: Final[Key[str]] = Key(
+    name="exec.stop.loosen_policy",
+    cls=KeyClass.H,
+    annotation=Literal["REFUSE", "RISK_ENGINE_DECIDES"],
+    type_name="str",
+    default=with_default("REFUSE"),
+    source=f"EXECUTION EX-50; {_E12}: a looser stop is refused or needs the full Risk chain",
+)
+EXEC_TP_KIND: Final[Key[str]] = Key(
+    name="exec.tp.kind",
+    cls=KeyClass.H,
+    annotation=Literal["REDUCE_ONLY_LIMIT", "TAKE_PROFIT_MARKET"],
+    type_name="str",
+    default=with_default("REDUCE_ONLY_LIMIT"),
+    source=f"EXECUTION 5.1; {_E12}: reduce-only LIMIT GTC or a TAKE_PROFIT_MARKET algo",
+)
+EXEC_CLOSE_METHOD_DEFAULT: Final[Key[str]] = Key(
+    name="exec.close.method_default",
+    cls=KeyClass.H,
+    annotation=Literal["MARKET", "LIMIT"],
+    type_name="str",
+    default=with_default("MARKET"),
+    source=f"EXECUTION 13; {_E12}: a normal close; every safety close is a reduce-only MARKET",
+)
+EXEC_CLOSE_LIMIT_TTL_S: Final = int_key(
+    "exec.close.limit_ttl_s",
+    default=30,
+    source=f"EXECUTION 13; {_E12}: a normal LIMIT close falls back to MARKET after this TTL",
+)
+PROTECT_VERIFY_DEADLINE_MS: Final = int_key(
+    "protect.verify_deadline_ms",
+    default=5000,
+    source=f"EXECUTION 9.2, C-02; {_E12}: verified within this of the first fill, else closed",
+)
+PROTECT_WORKING_TYPE: Final[Key[str]] = Key(
+    name="protect.working_type",
+    cls=KeyClass.H,
+    annotation=Literal["MARK_PRICE"],
+    type_name="str",
+    default=with_default("MARK_PRICE"),
+    source=f"si-design E12; {_E12}: a frozen mirror of the safe-box pin, not a HUMAN setting",
+)
+PROTECT_PRICE_PROTECT: Final = bool_key(
+    "protect.price_protect",
+    default=False,
+    source=f"si-design E12; {_E12}: a frozen mirror of the safe-box pin, not a HUMAN setting",
+    check=_never_true("a frozen mirror of the safe-box pin: changing it is a safe-box change"),
+)
+PROTECT_TRIGGER_STALL_MS: Final = int_key(
+    "protect.trigger_stall_ms",
+    default=3000,
+    source=f"EXECUTION 9.4; {_E12}: a TRIGGERING stall this long escalates to the close",
+)
+PROTECT_BACKSTOP_ENABLED: Final = bool_key(
+    "protect.backstop.enabled",
+    default=True,
+    source=f"EXECUTION 9.4; {_E12}: the local backstop supplements the exchange-side stop",
+)
+PROTECT_BACKSTOP_BREACH_HOLD_S: Final = int_key(
+    "protect.backstop.breach_hold_s",
+    default=5,
+    source=f"EXECUTION 9.4; {_E12}: the mark beyond the trigger this long with no progress",
+)
+PROTECT_REPLACE_MAX_GAP_MS: Final = int_key(
+    "protect.replace.max_gap_ms",
+    default=2000,
+    source=f"EXECUTION 9.4; {_E12}: the verification window of a protection move",
+)
+PROTECT_LIQ_REDUCE_FRACTION: Final = decimal_key(
+    "protect.liq.reduce_fraction",
+    default=Decimal("0.5"),
+    gt=Decimal(0),
+    le=Decimal(1),
+    source=f"RISK H5-07; {_E12} (new): the reduce-only share of a LIQ_REDUCE job",
+)
+RECON_POLL_S_COINM_ALGO: Final = int_key(
+    "recon.poll_s.coinm_algo",
+    default=10,
+    source=f"BX-CFG-11; {_E12} (new): COIN-M protection is polled, not trusted to the stream",
+)
+PHASE_5_PROTECTION_KEYS: Final[tuple[AnyKey, ...]] = (
+    PROTECT_VERIFY_DEADLINE_MS,
+    PROTECT_WORKING_TYPE,
+    PROTECT_PRICE_PROTECT,
+    PROTECT_TRIGGER_STALL_MS,
+    PROTECT_BACKSTOP_ENABLED,
+    PROTECT_BACKSTOP_BREACH_HOLD_S,
+    PROTECT_REPLACE_MAX_GAP_MS,
+    EXEC_STOP_LOOSEN_POLICY,
+    EXEC_TP_KIND,
+    EXEC_CLOSE_METHOD_DEFAULT,
+    EXEC_CLOSE_LIMIT_TTL_S,
+    PROTECT_LIQ_REDUCE_FRACTION,
+    RECON_POLL_S_COINM_ALGO,
+)
+"""The class H keys of P5 E12, in the order of the plan; their deferred rows are removed. The
+inert deadman.* rows stay deferred (no code path reads them, BX-DC-15)."""
+
 REGISTERED_KEYS: Final[tuple[AnyKey, ...]] = (
     *STEP_1B_KEYS,
     *PHASE_2_KEYS,
@@ -2523,6 +2623,7 @@ REGISTERED_KEYS: Final[tuple[AnyKey, ...]] = (
     *PHASE_4_KEYS,
     *PHASE_5_ENTRY_KEYS,
     *PHASE_5_JOURNAL_KEYS,
+    *PHASE_5_PROTECTION_KEYS,
     *MV_KEYS,
     *AGGREGATE_LAYER_KEYS,
     VENUE_KRAKEN_WS_PING_S,

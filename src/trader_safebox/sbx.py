@@ -14,8 +14,11 @@ the vault, composed by the vault's own unlock task) it also composes the venue I
 connector, the GENERAL/PROTECT spares, the write and read pools, the gate.write dispatcher, the
 signed reader of gate.read, sbox's listenKeys and the private sessions of all four venues relayed
 to stream.attach, and the keyless time probe of the exchange clocks. Without one every gate.write
-answers NOT_READY(KEY_MISSING), and until SI6's readers every venue is marked unreachable. The
-commands take no other argument: paths are the image's, from the pinned matrix.
+answers NOT_READY(KEY_MISSING). Without SI6's composition (`guard_seams`: his ceilings and the
+guard's instrument rows) every venue is marked unreachable and the SI5 stub refuses every risk
+increase; with it, the guard runtime judges every write, books each entry before it is signed,
+shares B1's protection lock with gate.replace_stop and runs the protect phase on its own reads.
+The commands take no other argument: paths are the image's, from the pinned matrix.
 """
 
 import os
@@ -24,7 +27,7 @@ import signal
 import sys
 import threading
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from types import FrameType
 from typing import Final
@@ -69,6 +72,7 @@ from trader_safebox.gate.verbs import (
     GateRead,
     Halt,
     LatchMoveGuard,
+    MoveDecider,
     MoveGuard,
     ReplaceStop,
     Status,
@@ -77,6 +81,13 @@ from trader_safebox.gate.verbs import (
 )
 from trader_safebox.gate.web import WEB_MODE, WEB_SOCKET, Devices, WebActs, serve_web
 from trader_safebox.gate.weight import RateBook, WeightBook
+from trader_safebox.guard.shell import (
+    GuardConfig,
+    GuardProtectSteps,
+    GuardShell,
+    ShellParts,
+    compose_guard,
+)
 from trader_safebox.ledger import Ledger, LedgerKind
 from trader_safebox.vault.clock import Clock, SystemClock
 from trader_safebox.wire import Venue
@@ -171,6 +182,15 @@ class Seams:
     attest_handlers: Mapping[str, TableHandler] = field(default_factory=dict)
     pass_freeze: Callable[[], None] = lambda: None
     """si.freeze's hand-off to sbgk over gk.sock (the gatekeeper's task)."""
+    guard_factory: Callable[[ShellParts], GuardShell] | None = None
+    """SI6's guard composition (guard/shell.compose_guard): with it the runtime is the gate's
+    Guard, OrderView, MoveGuard and SignedEntries, gate.replace_stop shares B1's protection
+    lock and bridge, and the protect phase runs on the guard's own reads (4.4 rule 5)."""
+
+
+def guard_seams(base: Seams, config: GuardConfig) -> Seams:
+    """The production composition of SI6 over ``base`` (its own reads, streams, backstops)."""
+    return replace(base, guard_factory=lambda parts: compose_guard(config, parts))
 
 
 def default_seams() -> Seams:
@@ -229,12 +249,26 @@ def _verbs(  # noqa: PLR0913 - every part explicit
     seams: Seams,
     ledger: Ledger,
     clock: Clock,
+    shell: GuardShell | None = None,
 ) -> dict[str, VerbHandler]:
-    move_guard = LatchMoveGuard(seams.move_guard, stops, unstable)  # a move skips LatchGuard
+    inner: MoveDecider = seams.move_guard if shell is None else shell.runtime
+    move_guard = LatchMoveGuard(inner, stops, unstable)  # a move skips LatchGuard
+    replace_stop = (
+        ReplaceStop(pipeline, move_guard)
+        if shell is None
+        else ReplaceStop(
+            pipeline,
+            move_guard,
+            locks=shell.b1.locks,
+            observer=shell,
+            now_ns=shell.now_ns,
+            bridge=shell,
+        )
+    )
     table: dict[str, VerbHandler] = {
         "write.status": WriteStatus(journal),
         "gate.read": reads,
-        "gate.replace_stop": ReplaceStop(pipeline, move_guard),
+        "gate.replace_stop": replace_stop,
         "halt": Halt(stops),
         "venue.stop": VenueStop(stops),
         "status": Status(stops, word),
@@ -242,6 +276,42 @@ def _verbs(  # noqa: PLR0913 - every part explicit
     if seams.portal_ca is not None:
         table["tls.portal_leaf"] = PortalLeaf(seams.portal_ca, ledger, clock)
     return table
+
+
+def _guard_shell(  # noqa: PLR0913 - every part explicit
+    seams: Seams,
+    *,
+    journal: Journal,
+    io: VenueIo,
+    clocks: ExchangeClocks,
+    weights: WeightBook,
+    relay: Relay,
+    ledger: Ledger,
+    clock: Clock,
+) -> GuardShell | None:
+    """SI6's composition over this run's own IO (None: the SI5 stubs stay)."""
+    if seams.guard_factory is None:
+        return None
+    # sbox's own Binance user stream and Kraken balances feed, from the relay (never core's).
+    streams = {venue: relay.attach(venue) for venue in (Venue.BINANCE, Venue.KRAKEN)}
+    return seams.guard_factory(
+        ShellParts(
+            journal=journal,
+            dispatcher=io.dispatcher,
+            reader=io.reader,
+            clocks=clocks,
+            weights=weights,
+            events=ledger,
+            clock=clock,
+            streams=streams,
+        )
+    )
+
+
+def _guard_seams(seams: Seams, shell: GuardShell | None) -> tuple[Guard, OrderView, ProtectSteps]:
+    if shell is None:
+        return seams.guard, seams.view, seams.steps
+    return shell.runtime, shell.runtime, GuardProtectSteps(shell)
 
 
 def _run(
@@ -270,16 +340,22 @@ def _run(
     )
     clocks = ExchangeClocks(clock, io.probe)
     io.attach(clocks)
+    shell = _guard_shell(
+        seams, journal=journal, io=io, clocks=clocks, weights=weights, relay=relay,
+        ledger=ledger, clock=clock,
+    )  # fmt: skip
+    guard, view, steps = _guard_seams(seams, shell)
     pipeline = GateWrite(
         journal=journal,
         clocks=clocks,
         weights=weights,
         rates=RateBook(),
-        guard=LatchGuard(seams.guard, stops, unstable),
+        guard=LatchGuard(guard, stops, unstable),
         dispatcher=io.dispatcher,
-        view=seams.view,
+        view=view,
         events=ledger,
         clock=clock,
+        entries=None if shell is None else shell.runtime,
     )
     reads = GateRead(clocks=clocks, weights=weights, reader=io.reader, events=ledger, clock=clock)
 
@@ -298,12 +374,15 @@ def _run(
         seams=seams,
         ledger=ledger,
         clock=clock,
+        shell=shell,
     )
     io.start()
     settle_heap()  # the long-lived heap is never scanned again (PC2-12)
     listeners: list[Listener] = []
     try:
-        protected = protect(journal, seams.steps)
+        protected = protect(journal, steps)
+        if shell is not None:
+            shell.start()  # reads, streams, backstops and GuardFacts every 1 s
         pins = (
             load_pins(layout.trust, security_event=lambda _code: None)
             if PEER_AUTH == "key"
@@ -375,6 +454,8 @@ def _run(
             for listener in reversed(started):
                 listener.stop()
     finally:
+        if shell is not None:
+            shell.stop()
         io.stop()
     return EXIT_OK
 

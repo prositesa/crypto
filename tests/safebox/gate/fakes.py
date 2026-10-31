@@ -19,6 +19,7 @@ from trader_safebox.gate.server import (
     NoView,
     OrderView,
     RiskIncreasingRefused,
+    SignedEntries,
     Undelivered,
 )
 from trader_safebox.gate.weight import RateBook, WeightBook
@@ -143,6 +144,7 @@ def make_gate(
     guard: Guard | None = None,
     view: OrderView | None = None,
     clocks: ExchangeClocks | None = None,
+    entries: SignedEntries | None = None,
 ) -> Gate:
     the_clock = clock or FakeClock()
     the_dispatcher = dispatcher or RecordingDispatcher()
@@ -162,6 +164,7 @@ def make_gate(
         view=view or NoView(),
         events=events,
         clock=the_clock,
+        entries=entries,
     )
     return Gate(pipeline, journal, the_dispatcher, events, the_clock, the_clocks, weights, rates)
 

@@ -317,6 +317,26 @@ path = "tests/safebox/vault/test_atomic_batch.py"
 kind = "FILE"
 sha256 = "00bc6fae03a2fd22aa3391ed33f31de98ff7ea93b5b237e4c631b865741538d6"
 
+[[file]]
+path = "src/trader_safebox/guard/shell.py"
+kind = "FILE"
+sha256 = "c7dc8478f4dcd4b6b182de915c480cc3649852c2735b4c732c66fa4a0d02e140"
+
+[[file]]
+path = "tests/safebox/guard/test_differential.py"
+kind = "FILE"
+sha256 = "9614c04e70a26cd7560728506112bb87bd69fe3abeed3266c4db2edcf31cb7fb"
+
+[[file]]
+path = "tests/safebox/guard/test_review_fixes.py"
+kind = "FILE"
+sha256 = "0cd7134c509b92779712940de2eb78cc0139dbe42242eba9890d85f3d2f73f49"
+
+[[file]]
+path = "tests/safebox/guard/test_shell.py"
+kind = "FILE"
+sha256 = "98f70d82430562b387382bf5cacbf03fabbbed6a1ca02ce15f47022b20a1ab43"
+
 [[lock]]
 name = "cffi"
 version = "2.1.1"
@@ -356,7 +376,7 @@ sha256 = "808139701e549f66a06d42744317236dc39d9d781c181ab7ead6284edd5d5041"
 [[file]]
 path = "src/trader_safebox/guard/__init__.py"
 kind = "FILE"
-sha256 = "90810351f422a63c55a3c559fbcef3248de386366377124a7eda94b147829658"
+sha256 = "8a9db6a22ff1a478714d16ea48e6ebb5d3a717ae02b4ebd9101932cec74e075a"
 
 [[file]]
 path = "src/trader_safebox/guard/accounting.py"
@@ -386,7 +406,7 @@ sha256 = "7819d6b77bec0ff695bd24a6954cf0724c1c9cc24188e088b41fc0e61222e27b"
 [[file]]
 path = "src/trader_safebox/guard/rules.py"
 kind = "FILE"
-sha256 = "664923581c64bc55d2e94a8f7593e9472247e344dc42f7e0c00534980bc18cb8"
+sha256 = "a403b1df88c5f5fc0b52e10770b9123acf21868020548ed4bbb00fd996f40729"
 
 [[file]]
 path = "src/trader_safebox/guard/staleness.py"
@@ -406,7 +426,7 @@ sha256 = "75f67054557647ea64bc02f8f0538d6db7838066b0072f8fdb958bf74ba50dd9"
 [[file]]
 path = "tests/safebox/guard_support.py"
 kind = "FILE"
-sha256 = "3e51925cfdd170229474c87a160058eaa7ea1c8a71a404a658129f23999851b0"
+sha256 = "f74ea8e9ff63d50ffdc7d926d21a8f76b23e179ce84ba562936d0c1859aa2799"
 
 [[file]]
 path = "tests/safebox/test_guard_rules.py"
@@ -776,7 +796,7 @@ sha256 = "f0e6779de131316ae9adfc27c09b71f5d6a9dfd5d62badf0df24d931ed98d0fc"
 [[file]]
 path = "src/trader_safebox/gate/server.py"
 kind = "FILE"
-sha256 = "41168242f85a6445b260cc8044ba50470300e688dc130017511fa76192dc7e48"
+sha256 = "0b7251ff624e58a19226e861956b52b92320bac38cc8675b2faf8efd71b004be"
 
 [[file]]
 path = "src/trader_safebox/gate/weight.py"
@@ -791,7 +811,7 @@ sha256 = "11e50b6ee841af0a43afc9a298a137068a322cfa651e318fde0b1e8349ca3ddb"
 [[file]]
 path = "src/trader_safebox/sbx.py"
 kind = "FILE"
-sha256 = "fb113821e776b857288bad28a9041ef9a2c99311dd7726d9b35f4fade1358f83"
+sha256 = "2e4575e1158ac42912edecd334bb197c04fd96560184c121db3c84abd00bad4f"
 
 [[file]]
 path = "src/trader_safebox/selftest.py"
@@ -801,7 +821,7 @@ sha256 = "aebce485e1a6a6d71131837a53054315eb691c9ac6c65be94b5a242db3a47eb5"
 [[file]]
 path = "tests/safebox/gate/fakes.py"
 kind = "FILE"
-sha256 = "288abb939914d7435910d8a25fef9ebe5ea211fe00db47e0fdb578a8160e6d50"
+sha256 = "aac1f06f0b2d999b6f78feac43dbc3170d99600deb4cbbf1e705052874d6ca40"
 
 [[file]]
 path = "tests/safebox/gate/test_clock.py"
@@ -926,7 +946,7 @@ sha256 = "3c1205f97c9f81fec56fb9ea0805bd6748416944c4b1e7aa6a55af89aedf6fe9"
 [[file]]
 path = "src/trader_safebox/gate/verbs.py"
 kind = "FILE"
-sha256 = "8b97a788f01d8724c6d974ae43c3d3b485f719fc426465caa44969e537f4e23b"
+sha256 = "583c86421b5c87800a6ec097fed148c748a5de381f4cdbb4507f321f22872c7c"
 
 [[file]]
 path = "src/trader_safebox/gate/web.py"
@@ -962,3 +982,88 @@ sha256 = "80b7c0a44032030b26b1b1013f5386054341a4dbc9f0171547c8b293e8d0162f"
 path = "src/trader_safebox/gate/venueio.py"
 kind = "FILE"
 sha256 = "6011ef14c2c86c873e86c5a902238b623eaf8302120fed01fb2871821c4dd054"
+
+[[file]]
+path = "src/trader_safebox/guard/market.py"
+kind = "FILE"
+sha256 = "203558ffa6aaf80144660bca4789f843c488c6e750187a745100da878705414f"
+
+[[file]]
+path = "src/trader_safebox/guard/funding.py"
+kind = "FILE"
+sha256 = "4714ac4d250d1ffe621d5573b02308a5fe4a0730fe05a717b2f97313a4b49dc7"
+
+[[file]]
+path = "src/trader_safebox/guard/leverage.py"
+kind = "FILE"
+sha256 = "d7f8c530eb0d6a51a94da71862e6a57ce9d95418b28bcd7608ccf8fbdfd6ca6e"
+
+[[file]]
+path = "src/trader_safebox/guard/backstops.py"
+kind = "FILE"
+sha256 = "8d7872338f4844a91ca41049e545f5e859232755f150313485d7d4f6f6276dd7"
+
+[[file]]
+path = "src/trader_safebox/guard/canary.py"
+kind = "FILE"
+sha256 = "4402ec58309e67bf8df5abc00ff8278ba4e8d052af207779c7c20dd1592a8fea"
+
+[[file]]
+path = "src/trader_safebox/guard/view.py"
+kind = "FILE"
+sha256 = "c8699083fa98d43f5b6628020f8a2dc70a4fc9b02a97920c2d94155435901161"
+
+[[file]]
+path = "src/trader_safebox/guard/facts.py"
+kind = "FILE"
+sha256 = "d331386f83788864d4a8f5d63981750b34930c7c4c4bbba67a69489a2a18bd80"
+
+[[file]]
+path = "src/trader_safebox/consent/__init__.py"
+kind = "FILE"
+sha256 = "be4fb446c00e8194e93900daada8687589df221847d3769711e0f79b7b7f89c1"
+
+[[file]]
+path = "src/trader_safebox/consent/permissions.py"
+kind = "FILE"
+sha256 = "0050ecc8405f18a8f57d8d635731df1a32ee66ea33e94d7ebedd5071969262c6"
+
+[[file]]
+path = "tests/safebox/guard/__init__.py"
+kind = "FILE"
+sha256 = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+
+[[file]]
+path = "tests/safebox/guard/fakes.py"
+kind = "FILE"
+sha256 = "e51ccd7044134b8a9e1517f81a0002e673bc65394487af85ddcab70471c171fd"
+
+[[file]]
+path = "tests/safebox/guard/support.py"
+kind = "FILE"
+sha256 = "c0de8c3d871546c27b19efe18c7c9084bcb0fa66234e4153e5729df00475cf05"
+
+[[file]]
+path = "tests/safebox/guard/test_permissions.py"
+kind = "FILE"
+sha256 = "672b5717921da4c8400c82ad3ead83dfba3f07fee1be8ae69761feca8b2a44b2"
+
+[[file]]
+path = "tests/safebox/guard/test_backstops.py"
+kind = "FILE"
+sha256 = "f5acb45c9ab5079f70b66c1088c520d9f954f6e5381f9afb52570358f920f8f2"
+
+[[file]]
+path = "tests/safebox/guard/test_market_funding.py"
+kind = "FILE"
+sha256 = "60e6d7336c8c918613cf909cdbb74c1e6b900b5541abd77f9e3a13503d04152b"
+
+[[file]]
+path = "tests/safebox/guard/test_leverage_canary.py"
+kind = "FILE"
+sha256 = "43fa96b3623926e98ddf074a284250b6cc650dacbf5a6cadc543d7f9c8cb8751"
+
+[[file]]
+path = "tests/safebox/guard/test_view_facts.py"
+kind = "FILE"
+sha256 = "73dc23a5952be2ae65c6a715198aed89aff4bfb3f498d291678a63977a386589"

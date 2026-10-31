@@ -153,7 +153,7 @@ def test_the_inner_run_of_a_part_uses_its_own_directory_and_the_cached_venv() ->
     paths = gate.router_paths(RUN, KEY, "A")
     base = f"/data/test-runs/{RUN}/A"
     assert (paths.work, paths.scratch, paths.home, paths.tmp) == (
-        f"{base}/work", f"{base}/scratch", f"{base}/home", f"{base}/{TMP}",
+        f"{base}/work", "/scratch/A", "/scratch/A/home", f"/scratch/A/{TMP}",
     )  # fmt: skip
     assert gate.router_paths(RUN, KEY, "B").work == f"/data/test-runs/{RUN}/B/work"
     assert gate.router_paths(RUN, KEY, "spot").work == f"/data/test-runs/{RUN}/spot/work"
@@ -169,13 +169,41 @@ def test_the_inner_run_of_a_part_uses_its_own_directory_and_the_cached_venv() ->
     ]  # fmt: skip
     leg = gate.leg_command("r.json", [], python=paths.python, scratch=paths.scratch)
     assert leg[:3] == [paths.python, "-m", "pytest"]
-    assert f"--basetemp={base}/scratch/basetemp" in leg
+    assert "--basetemp=/scratch/A/basetemp" in leg
     assert gate.install_command(paths)[-2:] == ("-e", paths.work)
     for leg_name, extra in gate.LEG_ENVIRONMENTS.items():  # A and B differ as the Docker legs do
         environment = gate.child_environment(extra, paths=paths)
         assert environment == {"PATH": paths.path, "HOME": paths.home, "TMPDIR": paths.tmp,
                                **extra}, leg_name  # fmt: skip
     assert "TMPDIR" not in gate.child_environment({})  # the Docker legs keep their own /tmp
+
+
+def _basetemp(paths: gate.InnerPaths) -> str:
+    leg = gate.leg_command("r.json", [], python=paths.python, scratch=paths.scratch)
+    (option,) = [arg for arg in leg if arg.startswith("--basetemp=")]
+    return option.removeprefix("--basetemp=")
+
+
+def test_a_socket_in_a_tests_tmp_path_fits_sun_path_on_the_router_as_in_a_docker_leg() -> None:
+    """unix(7): sun_path holds 108 bytes, its NUL included. Under the run directory, whose name
+    holds the label, the first run as root (pr69-uid-smoke) failed 13 tests with "AF_UNIX path
+    too long" for that alone; a part's basetemp, HOME and TMPDIR are now short and the same for
+    every label, a few bytes longer than the Docker leg's."""
+    sun_path = 108
+    inside = "test_actual_unix_framing_and_a0/frame.sock"  # tmp_path: 30 name characters, counter
+    old = f"/data/test-runs/pr69-uid-smoke-20261030T235642Z/B/scratch/basetemp/{inside}"
+    assert len(old.encode("ascii")) >= sun_path  # what failed
+    docker = _basetemp(gate.CONTAINER_PATHS)
+    assert docker == "/scratch/basetemp"
+    longest = f"{'x' * 64}-20261031T000000Z"  # the longest label a run can have
+    for part in gate.ROUTER_PARTS:
+        paths = gate.router_paths(longest, KEY, part)
+        short = gate.router_paths(RUN, KEY, part)
+        assert (paths.scratch, paths.home, paths.tmp) == (short.scratch, short.home, short.tmp)
+        assert len(_basetemp(paths)) - len(docker) <= len(f"/{gate.SPOT_PART}")
+        assert len(f"{_basetemp(paths)}/{inside}".encode("ascii")) < sun_path
+        assert len(paths.tmp) < len(f"{_basetemp(paths)}")  # tempfile's sockets fit as well
+        assert paths.work.startswith(f"/data/test-runs/{longest}/{part}/")  # the tree stays
 
 
 def test_the_parts_of_a_job_are_the_legs_or_the_spot_check() -> None:
@@ -503,29 +531,71 @@ def _sleeper() -> subprocess.Popen[bytes]:
 def test_router_clean_stops_the_runs_process_group_before_it_removes_the_directory(
     tmp_path: Path,
 ) -> None:
+    runs, scratch = tmp_path / "runs", tmp_path / "scratch"
+    runs.mkdir()
+    scratch.mkdir()
     sleeper = _sleeper()
     try:
         start = gate.process_start(sleeper.pid)
         assert start is not None
         assert gate.group_members(sleeper.pid) == [sleeper.pid]
-        base = tmp_path / RUN
+        base = runs / RUN
         (base / "A" / "work").mkdir(parents=True)
         other = {"pgid": sleeper.pid, "leader_start": start + 1}  # the id went to another process
         (base / gate.ROUTER_OWNER).write_text(json.dumps(other), encoding="utf-8")
-        assert gate.router_clean_main(RUN, runs=tmp_path, grace_s=5) == EXIT_GREEN
+        assert gate.router_clean_main(RUN, runs=runs, scratch=scratch, grace_s=5) == EXIT_GREEN
         assert not base.exists()
         assert sleeper.poll() is None  # not this run's group: left alone
         base.mkdir()
         owner = {"pgid": sleeper.pid, "leader_start": start}
         (base / gate.ROUTER_OWNER).write_text(json.dumps(owner), encoding="utf-8")
-        assert gate.router_clean_main(RUN, runs=tmp_path, grace_s=5) == EXIT_GREEN
+        assert gate.router_clean_main(RUN, runs=runs, scratch=scratch, grace_s=5) == EXIT_GREEN
         assert sleeper.wait(timeout=30) == -signal.SIGTERM
         assert not base.exists()
         assert not gate.group_alive(owner)
-        assert gate.router_clean_main(RUN, runs=tmp_path) == EXIT_GREEN  # nothing left: fine
+        cleaned = gate.router_clean_main(RUN, runs=runs, scratch=scratch)
+        assert cleaned == EXIT_GREEN  # nothing left: fine
     finally:
         sleeper.kill()
         sleeper.wait()
+
+
+def _left_in_scratch(scratch: Path, parts: Sequence[str] = gate.ROUTER_PARTS) -> None:
+    """What a run leaves in /scratch: its parts' private directories with a basetemp and the
+    control directory of a killed UID broker, beside something that is no run's."""
+    for part in parts:
+        (scratch / part / "basetemp" / "test_x0").mkdir(parents=True)
+        (scratch / part / "basetemp" / "test_x0" / "frame.sock").write_bytes(b"")
+    (scratch / gate.ROUTER_CONTROL).mkdir()
+    (scratch / "other").mkdir()
+
+
+def test_router_clean_removes_what_runs_left_in_scratch_only_while_no_run_holds_the_lock(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    runs, scratch = tmp_path / "runs", tmp_path / "scratch"
+    runs.mkdir()
+    scratch.mkdir()
+    _left_in_scratch(scratch)
+    holder = RouterLock.acquire(runs, OTHER)  # a run is busy: its directories stay
+    try:
+        assert gate.router_clean_main(RUN, runs=runs, scratch=scratch) == EXIT_GREEN
+    finally:
+        holder.release()
+    assert sorted(entry.name for entry in scratch.iterdir()) == sorted(
+        [*gate.ROUTER_PARTS, gate.ROUTER_CONTROL, "other"]
+    )
+    assert "removed from" not in capsys.readouterr().out
+    (runs / OTHER / "work").mkdir(parents=True)
+    dead = {"run": OTHER, "pid": 2**22}  # the lock of a run that died without its release
+    (runs / gate.ROUTER_LOCK_NAME).write_text(json.dumps(dead), encoding="utf-8")
+    assert gate.router_clean_main(RUN, runs=runs, scratch=scratch) == EXIT_GREEN
+    assert [entry.name for entry in scratch.iterdir()] == ["other"]
+    assert not (runs / OTHER).exists()  # the stale lock is broken as router-inner breaks it
+    assert (runs / gate.ROUTER_LOCK_NAME).read_bytes() == b""  # and released again
+    removed = ", ".join([*gate.ROUTER_PARTS, gate.ROUTER_CONTROL])
+    assert f"removed from {scratch}: {removed}" in capsys.readouterr().out
+    assert gate.clean_scratch(tmp_path / "none", scratch, RUN) == []  # no runs directory: nothing
 
 
 def test_a_process_that_ignores_term_is_killed() -> None:
@@ -720,8 +790,11 @@ def test_a_router_job_runs_its_part_in_a_fresh_tree_and_writes_its_result(
     assert len(keep) == 1  # the lock: the part's inner run holds it too
     part = runs / RUN / "A"
     assert (part / "work" / "src" / "x.py").read_text("utf-8") == "X = 1\n"
-    for name in gate.PART_DIRECTORIES:
-        assert (part / name).is_dir()
+    assert sorted(entry.name for entry in part.iterdir()) == ["work"]
+    private = tmp_path / "scratch" / "A"  # the part's private directory (_side's /scratch)
+    status = private.lstat()
+    assert (status.st_uid, stat.S_IMODE(status.st_mode)) == (os.getuid(), 0o700)
+    assert sorted(entry.name for entry in private.iterdir()) == sorted(gate.PART_DIRECTORIES)
     owner = json.loads((runs / RUN / gate.ROUTER_OWNER).read_text("utf-8"))
     assert owner == gate.owner_record()
     assert (runs / gate.ROUTER_LOCK_NAME).read_bytes() == b""  # released
@@ -745,6 +818,10 @@ def test_both_legs_run_one_after_the_other_each_in_its_own_fresh_tree(tmp_path: 
         gate.router_part_argv(RUN, key, RouterJob("pytest", leg), leg) for leg in "AB"
     ]
     assert [call[2] for call in child.calls] == [runs / RUN / leg for leg in "AB"]
+    assert [call[1]["TMPDIR"] for call in child.calls] == [f"/scratch/{leg}/{TMP}" for leg in "AB"]
+    for leg in "AB":  # each leg its own private directory (_side's /scratch)
+        names = sorted(entry.name for entry in (tmp_path / "scratch" / leg).iterdir())
+        assert names == sorted(gate.PART_DIRECTORIES)
     result = json.loads((runs / RUN / gate.ROUTER_RESULT).read_text("utf-8"))
     assert list(result["steps"]) == [
         "snapshot", "venv", "tree-A", "install-A", "pytest-A", "tree-B", "install-B", "pytest-B",
@@ -788,12 +865,15 @@ def test_a_second_router_job_is_refused_while_one_runs(
         child = _Child(None)
         side = _side(runs, venvs, child=child)
         (side.scratch / gate.ROUTER_CONTROL).mkdir()  # the broker of the running job
+        (side.scratch / "B" / "basetemp").mkdir(parents=True)  # and its leg's directory
         code = gate.router_inner_main(RUN, side)
     finally:
         holder.release()
     assert code == ROUTER_BUSY_EXIT
     assert child.calls == []
     assert (side.scratch / gate.ROUTER_CONTROL).is_dir()  # never removed while a run holds it
+    assert (side.scratch / "B" / "basetemp").is_dir()
+    assert not (side.scratch / gate.SPOT_PART).exists()  # nothing made for the refused job
     assert cast("_Drops", side.drop).uids == []
     assert f'{BUSY_MARKER}{{"run": "{OTHER}"' in capsys.readouterr().out
 
@@ -896,6 +976,35 @@ def test_the_control_directory_a_killed_broker_left_is_removed_under_the_lock(
     assert elsewhere.is_dir()
     assert not os.path.lexists(control)
     assert gate.remove_stale_control(side.scratch) is False
+
+
+def test_each_part_gets_a_fresh_private_directory_in_scratch_under_the_lock(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    runs, venvs = _unpacked(tmp_path, RouterJob("legs"))
+    side = _side(runs, venvs, child=_Child(PART_RESULT))
+    _left_in_scratch(side.scratch, parts=gate.LEGS)  # what a killed run left
+    elsewhere = tmp_path / "elsewhere"
+    elsewhere.mkdir()
+    (elsewhere / "keep").write_bytes(b"k")
+    (side.scratch / gate.SPOT_PART).symlink_to(elsewhere)  # a link is removed, never followed
+    assert gate.router_inner_main(RUN, side) == EXIT_GREEN
+    assert sorted(entry.name for entry in side.scratch.iterdir()) == ["A", "B", "other"]
+    assert (elsewhere / "keep").is_file()
+    for leg in "AB":  # fresh: the basetemp the earlier run left is gone
+        names = sorted(entry.name for entry in (side.scratch / leg).iterdir())
+        assert names == sorted(gate.PART_DIRECTORIES)
+    removed = ", ".join(gate.ROUTER_PARTS)
+    assert f"removed from {side.scratch} what an earlier run left: {removed}" in (
+        capsys.readouterr().out
+    )
+    assert gate.remove_part_scratch(side.scratch) == ["A", "B"]
+    assert gate.remove_part_scratch(side.scratch) == []
+    with pytest.raises(UsageError):
+        gate.make_part_scratch(side.scratch, "../x", os.getuid())
+    gate.make_part_scratch(side.scratch, "A", os.getuid())
+    with pytest.raises(FileExistsError):  # never into a directory that is already there
+        gate.make_part_scratch(side.scratch, "A", os.getuid())
 
 
 def test_the_pack_is_given_to_the_test_uid_only_as_a_regular_file(tmp_path: Path) -> None:

@@ -49,29 +49,35 @@ under ``/data/test-venv/<sha256>/`` (reused while its marker matches), one run a
 under /data/test-runs whose record names the run's process group; a record under a free flock is
 stale only when that group has no process left), under ``ionice -c 2 -n 7`` and ``nice -n 10``.
 Each leg (and the spot check) gets a fresh tree unpacked from the pack (its own Hypothesis
-database, scratch, HOME and TMPDIR). There is no jail: the test container holds no product data
-and its own memory limit bounds a run (the user-namespace jail of the first runs inside trader-vps
-made every root-owned path read as the overflow uid 65534, and about 370 vault tests failed with
-VaultPermissionError for that alone). ``result.json`` is copied back and the run directory removed
-on success, failure and Ctrl-C: ``router-clean`` stops the run's process group (TERM, then KILL)
-before it removes the directory, and every run removes the directories that earlier runs left once
-they are older than any run can be (``sweep_runs``). Every remote command is built from the
-validated label or run name and fixed paths only, with the system PATH (``remote_command``); the
-pytest arguments travel inside the pack, never on a command line.
+database) and its own short private directory ``/scratch/<part>`` (its basetemp and reports, HOME
+and TMPDIR; ``router_paths``): under the run directory, whose name holds the label, a socket in a
+test's tmp_path overran the 108 bytes of sun_path (unix(7); the first run as root failed 13 tests
+with "AF_UNIX path too long" for that alone). There is no jail: the test container holds no
+product data and its own memory limit bounds a run (the user-namespace jail of the first runs
+inside trader-vps made every root-owned path read as the overflow uid 65534, and about 370 vault
+tests failed with VaultPermissionError for that alone). ``result.json`` is copied back and the
+run directory removed on success, failure and Ctrl-C: ``router-clean`` stops the run's process
+group (TERM, then KILL) before it removes the directory, and every run removes the directories
+that earlier runs left once they are older than any run can be (``sweep_runs``). Every remote
+command is built from the validated label or run name and fixed paths only, with the system PATH
+(``remote_command``); the pytest arguments travel inside the pack, never on a command line.
 
 Root does only this on the router: the target check, the runner's own tree (unpacked as root:
 uid 1000 cannot change its files), the lock, removing what earlier runs and a killed UID broker
-left, and the UID broker of each part: as in a Docker leg (``uid_fixture_spec``), each part's
-inner run starts under scripts/linux_uid_peer_fixture.py, whose root broker serves the UID-peer
-tests while the inner run itself is uid 1000 without any group. Everything else, the run
-directory, the venv build and every test, runs as uid 1000 without any supplementary group
+left, making each part's private directory in the root-owned /scratch for uid 1000
+(``make_part_scratch``; ``router-clean`` removes them again while no run holds the lock,
+``clean_scratch``), and the UID broker of each part: as in a Docker leg (``uid_fixture_spec``),
+each part's inner run starts under scripts/linux_uid_peer_fixture.py, whose root broker serves
+the UID-peer tests while the inner run itself is uid 1000 without any group. Everything else, the
+run directory, the venv build and every test, runs as uid 1000 without any supplementary group
 (``mkrun_command`` through setpriv, ``drop_to_tester``: router-inner keeps root only as its saved
 uid, for ``regain_root`` in the child that starts a part's broker).
 
 Router legs are NOT the Docker legs (do not read a router GREEN as a Docker GREEN or the other
 way round): the broker's control directory /scratch/si5-uid-fixture lies in the test image's
 root-owned /scratch, not in a fresh volume (router-inner removes one a killed broker left, under
-the lock); the container has its network interface
+the lock); a part's basetemp is /scratch/<part>/basetemp, a few bytes longer than the Docker leg's
+/scratch/basetemp and, like it, independent of the label; the container has its network interface
 where a Docker leg has none; the memory limit is the container's (memory-max 6 GiB), not
 ``MEMORY_LIMIT`` per leg; git-ignored files are never sent (the Docker snapshot copies the whole
 working tree); the Hypothesis database starts empty in every run. No limit is relaxed and no skip
@@ -400,9 +406,12 @@ ROUTER_SWEEP_AGE_S: Final = (
 # option such as --basetemp, -p, -c, -o or --rootdir could point pytest at the product data).
 ROUTER_PYTEST_FLAGS: Final = frozenset({"-x", "-q", "-v"})
 ROUTER_PYTEST_VALUED: Final = frozenset({"-k", "-m"})
-# The private directories of a part (its HOME and TMPDIR live there).
+# A part's private directory is ``ROUTER_SCRATCH/<part>`` (root makes it for ROUTER_UID under the
+# lock, ``make_part_scratch``): its basetemp and reports, and these directories, its HOME and
+# TMPDIR. A short path that does not hold the label: a socket in a test's tmp_path must fit the
+# 108 bytes of sun_path (unix(7)) as it does in a Docker leg (/scratch/basetemp).
 PART_TMP: Final = "tmp"
-PART_DIRECTORIES: Final = ("scratch", "home", PART_TMP)
+PART_DIRECTORIES: Final = ("home", PART_TMP)
 STAT_PGRP: Final = 2  # /proc/<pid>/stat after the command name: state ppid pgrp ...
 STAT_STARTTIME: Final = 19  # ... starttime (field 22)
 # Copies of scripts/sync_state.py (scripts do not import each other at run time; a unit test keeps
@@ -636,19 +645,21 @@ def validate_part(part: str) -> str:
 
 
 def router_paths(run: str, key: str, part: str) -> InnerPaths:
-    """The paths of the inner run of one part on the router: the part's own directory in the run
-    directory (its fresh tree, scratch, HOME and TMPDIR) and the cached venv."""
+    """The paths of the inner run of one part on the router: its fresh tree in the part's own
+    directory of the run directory, its private directory ``/scratch/<part>`` (its basetemp and
+    reports, HOME and TMPDIR: no path a test makes depends on the label) and the cached venv."""
     base = f"{ROUTER_RUNS}/{validate_run(run)}/{validate_part(part)}"
+    private = f"{ROUTER_SCRATCH}/{part}"
     venv = f"{ROUTER_VENVS}/{validate_venv_key(key)}"
     return InnerPaths(
         source=Path(f"{base}/work"),
         work=f"{base}/work",
-        scratch=f"{base}/scratch",
+        scratch=private,
         python=f"{venv}/bin/python",
-        home=f"{base}/home",
+        home=f"{private}/home",
         path=f"{venv}/bin:{ROUTER_SYSTEM_PATH}",
         copy=False,
-        tmp=f"{base}/{PART_TMP}",
+        tmp=f"{private}/{PART_TMP}",
     )
 
 
@@ -2128,10 +2139,11 @@ def check_unpacked(work: Path, files: int) -> dict[str, Any]:
     return {"exit": 0 if ok else 1, "tail": tail, "files": found, "skipped": other}
 
 
-def unpack_part(base: Path, part: str, files: int) -> dict[str, Any]:
+def unpack_part(base: Path, part: str, files: int, scratch: Path) -> dict[str, Any]:
     """The ``tree`` step of a part: a fresh tree from the run's pack in ``<run>/<part>/work`` (no
-    leftover of another leg, so its own Hypothesis database under .cache) and the part's private
-    directories (scratch, HOME, tmp)."""
+    leftover of another leg, so its own Hypothesis database under .cache) and HOME and tmp in the
+    part's private directory ``<scratch>/<part>``, which root made empty for it
+    (``make_part_scratch``)."""
     target = base / validate_part(part)
     try:
         target.mkdir(mode=0o700)
@@ -2139,7 +2151,7 @@ def unpack_part(base: Path, part: str, files: int) -> dict[str, Any]:
             members = [m for m in archive.getmembers() if m.name.split("/")[0] == "work"]
             archive.extractall(target, members=members, filter="data")
         for name in PART_DIRECTORIES:
-            (target / name).mkdir(mode=0o700)
+            (scratch / part / name).mkdir(mode=0o700)
     except (OSError, tarfile.TarError) as exc:
         return {"exit": 1, "tail": f"the tree of part {part} could not be made: {exc}"}
     return check_unpacked(target / "work", files)
@@ -2189,18 +2201,68 @@ def scratch_problem(scratch: Path, owner: int) -> str:
     return ""
 
 
+def _remove_entry(path: Path) -> bool:
+    """Remove ``path`` when it exists: a real directory with all it holds (``shutil.rmtree``
+    follows no link inside), anything else, a link included, by itself. True when there was
+    one."""
+    if not os.path.lexists(path):
+        return False
+    if path.is_dir() and not path.is_symlink():
+        shutil.rmtree(path)
+    else:
+        path.unlink()
+    return True
+
+
 def remove_stale_control(scratch: Path) -> bool:
     """Remove the control directory a killed UID broker left (``ROUTER_CONTROL``; a broker removes
     its own on every stop but SIGKILL). Called only under the lock, after the lock found no live
     process of an earlier run, so no broker is using it. True when there was one."""
-    control = scratch / ROUTER_CONTROL
-    if not os.path.lexists(control):
-        return False
-    if control.is_dir() and not control.is_symlink():
-        shutil.rmtree(control)
-    else:
-        control.unlink()
-    return True
+    return _remove_entry(scratch / ROUTER_CONTROL)
+
+
+def remove_part_scratch(scratch: Path) -> list[str]:
+    """Remove the private directory of every part (``<scratch>/<part>``) that an earlier run left;
+    the names of those that existed. Called only under the lock, after the lock found no live
+    process of an earlier run, so no part is using one."""
+    return [part for part in ROUTER_PARTS if _remove_entry(scratch / part)]
+
+
+def make_part_scratch(scratch: Path, part: str, owner: int) -> None:
+    """A part's fresh, empty private directory ``<scratch>/<part>`` (``router_paths``: its
+    basetemp and reports, HOME and TMPDIR), of ``owner`` (uid 1000) and private to it. Root makes
+    it under the lock before the drop: ``scratch`` is root's and no one else may write there
+    (``scratch_problem``), so uid 1000 can neither plant nor replace it."""
+    target = scratch / validate_part(part)
+    target.mkdir(mode=0o700)
+    os.chown(target, owner, owner, follow_symlinks=False)
+
+
+def prepare_part_scratch(scratch: Path, job: RouterJob, owner: int) -> None:
+    """Root, under the lock: remove the private directories an earlier run left
+    (``remove_part_scratch``), then make a fresh one for each part of ``job``."""
+    stale = remove_part_scratch(scratch)
+    if stale:
+        print(f"removed from {scratch} what an earlier run left: {', '.join(stale)}", flush=True)
+    for part, _part_job in job.parts():
+        make_part_scratch(scratch, part, owner)
+
+
+def clean_scratch(runs: Path, scratch: Path, run: str) -> list[str]:
+    """``router-clean``: remove what runs leave in the root-owned /scratch (the parts' private
+    directories, a killed UID broker's control directory) while no run holds the lock, which it
+    takes for that (a stale lock is broken and its run directory removed, as router-inner does);
+    while a run holds it, they are that run's own and stay (the next run removes what is left).
+    The names removed."""
+    try:
+        lock = RouterLock.acquire(runs, run)
+    except (RouterBusyError, OSError):
+        return []
+    try:
+        remove_stale_run(runs, lock.stale, run)
+        return [name for name in (*ROUTER_PARTS, ROUTER_CONTROL) if _remove_entry(scratch / name)]
+    finally:
+        lock.release()
 
 
 def give_pack(pack: Path, uid: int) -> None:
@@ -2303,17 +2365,24 @@ def _run_child(
 
 
 def _run_parts(
-    base: Path, job: RouterJob, files: int, key: str, child: ChildRunner, keep_fds: Sequence[int]
+    base: Path,
+    job: RouterJob,
+    files: int,
+    key: str,
+    *,
+    scratch: Path,
+    child: ChildRunner,
+    keep_fds: Sequence[int],
 ) -> dict[str, Any]:
     """Each part of the job in its own fresh tree: the part's inner run in the cached venv under
     its own UID broker (``router_part_argv``), from the part's directory, with the part's
-    environment (its HOME and TMPDIR); their steps (a part's setup step named ``<step>-<part>``)
-    and whether every part reported a result."""
+    environment (its HOME and TMPDIR in its private directory under ``scratch``); their steps (a
+    part's setup step named ``<step>-<part>``) and whether every part reported a result."""
     steps: dict[str, dict[str, Any]] = {}
     complete = True
     about: dict[str, Any] = {}
     for part, part_job in job.parts():
-        steps[f"tree-{part}"] = unpack_part(base, part, files)
+        steps[f"tree-{part}"] = unpack_part(base, part, files, scratch)
         if steps[f"tree-{part}"]["exit"] != 0:
             complete = False
             continue
@@ -2338,6 +2407,7 @@ def _router_job(
     loaded: tuple[RouterJob, int, str],
     *,
     venvs: Path,
+    scratch: Path,
     build: Callable[[Path, Path, Mapping[str, str]], tuple[int, str]],
     child: ChildRunner,
     keep_fds: Sequence[int] = (),
@@ -2359,7 +2429,7 @@ def _router_job(
     steps["venv"] = ensure_venv(venvs, key, python, lambda target: build(target, work, environment))
     if steps["venv"]["exit"] != 0:
         return result
-    parts = _run_parts(base, job, files, key, child, keep_fds)
+    parts = _run_parts(base, job, files, key, scratch=scratch, child=child, keep_fds=keep_fds)
     return {**parts, "steps": {**steps, **parts["steps"]}, "router": result["router"]}
 
 
@@ -2387,9 +2457,11 @@ def router_inner_main(run: str, side: RouterSide | None = None) -> int:
     (``scratch_problem``), record the run's process group, take the lock (refused while another
     run holds it or its processes still run; a stale lock is broken and its run directory
     removed), remove the run directories earlier runs left and the control directory a killed UID
-    broker left, give the pack to uid 1000 and go on as uid 1000 (``drop_to_tester``): check the
-    unpacked snapshot, make or reuse the cached venv, run each part in its own fresh tree under
-    its own UID broker, write ``result.json`` and print its result line."""
+    broker left, make each part's private directory in /scratch for uid 1000
+    (``prepare_part_scratch``), give the pack to uid 1000 and go on as uid 1000
+    (``drop_to_tester``): check the unpacked snapshot, make or reuse the cached venv, run each
+    part in its own fresh tree under its own UID broker, write ``result.json`` and print its
+    result line."""
     side = side or RouterSide()
     base = side.runs / validate_run(run)
     if os.getuid() != side.uid:
@@ -2417,11 +2489,12 @@ def router_inner_main(run: str, side: RouterSide | None = None) -> int:
         if remove_stale_control(side.scratch):
             print(f"removed {side.scratch / ROUTER_CONTROL}, which a killed UID broker left",
                   flush=True)  # fmt: skip
+        prepare_part_scratch(side.scratch, loaded[0], side.tester)
         give_pack(base / ROUTER_PACK, side.tester)
         side.drop(side.tester)
         result = _router_job(
-            base, loaded, venvs=side.venvs, build=side.build, child=side.child,
-            keep_fds=(lock.fd,),
+            base, loaded, venvs=side.venvs, scratch=side.scratch, build=side.build,
+            child=side.child, keep_fds=(lock.fd,),
         )  # fmt: skip
         result["router"] |= {"stale_lock": lock.stale, "swept": swept}
     finally:
@@ -2432,15 +2505,25 @@ def router_inner_main(run: str, side: RouterSide | None = None) -> int:
 
 
 def router_clean_main(
-    run: str, *, runs: Path | None = None, grace_s: int = ROUTER_STOP_GRACE_S
+    run: str,
+    *,
+    runs: Path | None = None,
+    scratch: Path | None = None,
+    grace_s: int = ROUTER_STOP_GRACE_S,
 ) -> int:
     """``router-clean``: stop what still runs of a run (its process group, ``stop_group``), then
-    remove its directory. The laptop calls it after every run: on success, on failure, after
+    remove its directory and, while no run holds the lock, what runs left in /scratch
+    (``clean_scratch``). The laptop calls it after every run: on success, on failure, after
     Ctrl-C or a lost connection (ssh runs without a terminal, so nothing else would stop it)."""
-    base = (runs or Path(ROUTER_RUNS)) / validate_run(run)
+    runs = runs or Path(ROUTER_RUNS)
+    scratch = scratch or Path(ROUTER_SCRATCH)
+    base = runs / validate_run(run)
     if stop_group(_read_json_object(base / ROUTER_OWNER), grace_s):
         print(f"stopped the processes of run {run}", flush=True)
     shutil.rmtree(base, ignore_errors=True)
+    removed = clean_scratch(runs, scratch, run)
+    if removed:
+        print(f"removed from {scratch}: {', '.join(removed)}", flush=True)
     if base.exists():
         print(f"{base} could not be removed", flush=True)
         return EXIT_INFRA

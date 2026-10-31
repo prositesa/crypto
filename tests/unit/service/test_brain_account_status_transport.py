@@ -512,17 +512,19 @@ def test_sending_status_fences_quiescence_and_cancel_requires_exact_ack(
     asyncio.run(run())
 
 
+@pytest.mark.parametrize("cleanup", ["report", "ack"])
 def test_cancelled_status_rejects_late_report_done_and_wrong_session_ack(
-    status_files: Path, tmp_path: Path
+    status_files: Path, tmp_path: Path, cleanup: str
 ) -> None:
     async def run() -> None:
         async with pipeline(tmp_path, status_files) as value:
             value.verify()
             await value.deliver()
+            path = status_files / "status" / f"{P.value}.json"
+            original = path.read_bytes()
             value.runtime.signin_cancel(P, value.sid)
             await value.runtime._flush()
-            with pytest.raises(RuntimeRefusedError):
-                value.runtime.account_status(value.current, value.report())
+            assert path.read_bytes() == original
             with pytest.raises(RuntimeRefusedError):
                 value.done()
             foreign = replace(value.current)
@@ -532,11 +534,19 @@ def test_cancelled_status_rejects_late_report_done_and_wrong_session_ack(
                     value.event(bw.SignInState.CANCELLED, reason=bw.BrainReason.CANCELLED.value),
                 )
             assert value.sid in value.runtime._status_exchanges
-            value.runtime.signin_event(
-                value.current,
-                value.event(bw.SignInState.CANCELLED, reason=bw.BrainReason.CANCELLED.value),
-            )
+            if cleanup == "report":
+                value.runtime.account_status(value.current, value.report())
+            else:
+                value.runtime.signin_event(
+                    value.current,
+                    value.event(bw.SignInState.CANCELLED, reason=bw.BrainReason.CANCELLED.value),
+                )
+            assert value.sid not in value.runtime._status_exchanges
+            assert value.sid not in value.runtime._status_pending
+            assert not path.exists()
             assert not value.runtime._status_completed
+            with pytest.raises(RuntimeRefusedError):
+                value.done()
 
     asyncio.run(run())
 
@@ -549,8 +559,12 @@ def test_eof_fresh_hello_new_sid_and_elapsed_time_never_clear_unknown_work(
         async with pipeline(tmp_path, status_files, clock=clock) as value:
             value.verify()
             await value.deliver()
+            path = status_files / "status" / f"{P.value}.json"
+            original = path.read_bytes()
+            inode = path.stat().st_ino
             value.runtime.detach(value.current)
-            assert not (status_files / "status" / f"{P.value}.json").exists()
+            assert path.read_bytes() == original
+            assert path.stat().st_ino == inode
             assert not (status_files / "login" / f"{P.value}.json").exists()
             assert value.runtime.available
             assert state_of(value.runtime, value.account) is ProviderBookState.UNAVAILABLE
@@ -562,6 +576,8 @@ def test_eof_fresh_hello_new_sid_and_elapsed_time_never_clear_unknown_work(
             )
             clock.advance_ns(1000 * NS_PER_S)
             value.runtime._expire_statuses()
+            assert path.read_bytes() == original
+            assert path.stat().st_ino == inode
             assert value.sid in value.runtime._status_exchanges
             with pytest.raises(RuntimeRefusedError, match="STATUS_CLEANUP_UNCONFIRMED"):
                 value.runtime.check_signin_start(P)
@@ -658,14 +674,16 @@ def test_actual_intent_expiry_never_executes_unsent_or_clears_sent_work(
             assert intent is not None
             if sent:
                 await value.deliver()
+            path = status_files / "status" / f"{P.value}.json"
+            original = path.read_bytes()
             clock.advance_ns(intent.expires_mono_ns - clock.monotonic_ns())
             await value.runtime._flush()
             view = value.runtime.signin_view(value.sid)
             assert view is not None
             assert view.state is bw.SignInState.EXPIRED
-            assert not (status_files / "status" / f"{P.value}.json").exists()
             assert not value.runtime._status_completed
             if sent:
+                assert path.read_bytes() == original
                 assert value.sid in value.runtime._status_exchanges
                 assert len(value.channel.publications) == 1
                 value.runtime.signin_event(
@@ -673,8 +691,11 @@ def test_actual_intent_expiry_never_executes_unsent_or_clears_sent_work(
                     value.event(bw.SignInState.CANCELLED, reason=bw.BrainReason.CANCELLED.value),
                 )
                 assert not value.runtime._status_exchanges
+                assert value.sid not in value.runtime._status_pending
+                assert not path.exists()
                 assert value.runtime.signin_view(value.sid) == view
             else:
+                assert not path.exists()
                 assert not value.runtime._status_exchanges
                 assert not value.channel.publications
 

@@ -38,11 +38,7 @@ def status_path(value: Pipeline) -> Path:
 
 
 def cancel(value: Pipeline) -> None:
-    reply = applied(
-        value.controller.handle(
-            action(AdminVerb.SIGNIN_CANCEL, account=value.account, session=value.sid)
-        )
-    )
+    reply = applied(value.controller.handle(action(AdminVerb.SIGNIN_CANCEL, session=value.sid)))
     assert reply.state == "APPLIED"
     view = value.runtime.signin_view(value.sid)
     assert view is not None

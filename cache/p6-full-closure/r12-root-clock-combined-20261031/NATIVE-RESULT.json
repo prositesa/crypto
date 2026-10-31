@@ -1,0 +1,50 @@
+{
+  "format": "p6.combined-clock-actual-result.v1",
+  "claim_sha256": "cf8905e24d824f12c06662060c4e03975c8259ebbd37b76838c3f81063a904a6",
+  "preflight_sha256": "62452bb8c9975d3f9c126d7b52071d6938dff0ccc812cea39feaa7ebd729d155",
+  "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-clock-r12-p\\bound\\P6-CLOCK-ROOT-R12-COMBINED-positive\\result.json",
+  "result_sha256": "4d068b193ba0f5946b7cbed315d46e4332a85f8eb433e4392c47b3c1929d16fb",
+  "raw_sha256": "1d9d93b5df73039e64548390c26d915b27c759136f0da4b42e398fdf22d42bca",
+  "source": {
+    "format": "p6.clock.root-daemon-relay.bound.v1",
+    "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-clock-r12-p",
+    "head": "3873960267e958e96ec079e6d54cd3b0cd137ede",
+    "archive_sha256": "de1cad7d88c254590e87d08ed549d022c0e3a1600fba0e1ecb5704fb2347c32d",
+    "manifest_sha256": "b67882a973f705a5cceac7d10cbbbed1b6d989b8b04db291835a07edd57f4481",
+    "file_count": 2173,
+    "native_ast": {
+      "tests/unit/deploy/test_brain_clock_daemon_relay.py::_native_clock_daemon_relay_control": "7b5f390a3cfa38b6f3a6c7bed15a11a1d136f6c10d09590d0101864da7417fa8"
+    },
+    "critical_pins": {
+      "scripts/linux_gate.py": "178b6c94c525a5b996c9fa0c0a6440eafa49ffa9ffb518865175609aed5e8107",
+      "deploy/router/brain_startup_coordinator.py": "1354689f8e0a3b00317fc172b6eb945da001b2ab5f5cd41afcd7492b8bc9041f",
+      "deploy/router/brain_clock_probe.py": "259b6ddff0f614e0e164498865614f6230748413c074484b558af55c678e9cf3",
+      "deploy/router/brain_account_homes.py": "b938d579fb98217e09aac7b5eaa248defdd23a5264540d3313a940333717d959",
+      "deploy/router/brain_root_policy.py": "0dd54309e51bdfd27ede5d20f600a01b2742cadfce9c01db414b67780905bc31",
+      "deploy/router/brain_spawn_helper.py": "c4a8ad3f29959d9e4fc1bab20832fcd8dda40201154bf6f680360b82c373015c",
+      "deploy/router/supervisor.py": "e9aa036273214a4932883cea8b8300589e45e9ab1b922c58ef611241e8b65594",
+      "deploy/router/supervisor_image.py": "76f81778225865f1ac3a1333518af6e2f06d957e8ea1de70f54c949ba07a551b",
+      "tests/unit/deploy/test_brain_clock_observer.py": "6dbc0da70b827a0c01b5f424805212c41f979636e96fa56899aac52429b27519",
+      "tests/unit/deploy/test_brain_clock_observer_lifecycle.py": "03f419044b2f2327a91a1507bfc4f97b4b07cda840ef3c3bfc6dc02da0e46ebf",
+      "tests/unit/deploy/test_brain_clock_proc_identity.py": "a0947eae603b3101ef3cff8250281eb9efd21a10c57b888cf7814ea339cc4972",
+      "tests/unit/deploy/test_image_context.py": "a31d644bbfb920dae27b34682b6215cff9158a0181c1f41efce2f129e2e17602",
+      "tests/unit/deploy/test_brain_clock_daemon_relay.py": "aca9af0d5eda204bb87674dc92bfa11e11df75628e121ddccb0fb471897d3d1f",
+      "deploy/router/brain_runtime_policy.py": "965ec5801a1e2a48e27971c843867e3c15dcb36c6aaa0c45c0e0dd2f6d108d59",
+      "src/trader_safebox/attestd/helper_client.py": "86adab02bc9c987a67663a86aa27f7db08ddef9d5b65060ca0952643ede67243"
+    },
+    "stage_hashes": {
+      "/usr/local/lib/trader-vps/brain_startup_coordinator.py": "1354689f8e0a3b00317fc172b6eb945da001b2ab5f5cd41afcd7492b8bc9041f",
+      "/usr/local/lib/trader-vps/brain_clock_probe.py": "259b6ddff0f614e0e164498865614f6230748413c074484b558af55c678e9cf3",
+      "/usr/local/lib/trader-vps/brain_account_homes.py": "b938d579fb98217e09aac7b5eaa248defdd23a5264540d3313a940333717d959",
+      "/usr/local/lib/trader-vps/brain_root_policy.py": "0dd54309e51bdfd27ede5d20f600a01b2742cadfce9c01db414b67780905bc31",
+      "/usr/local/lib/trader-vps/brain_spawn_helper.py": "c4a8ad3f29959d9e4fc1bab20832fcd8dda40201154bf6f680360b82c373015c",
+      "/run/brain/runtime-policy.json": "4af79eceb5b1912a04237821a4eac9004d5d3eae5f73b8ca3cafaafa306cf739"
+    },
+    "control_kind": "positive"
+  },
+  "state": "BOUNDED_CLOCK_ENGINE_OR_SAFETY_CONTROL_PASS_ONLY",
+  "source_ZIP_image_instrumentation_brackets_held": true,
+  "default_caps_own_CID_cleanup": true,
+  "bounded_only": true,
+  "full_factory_or_ARM_or_P0_or_phase_acceptance": false
+}

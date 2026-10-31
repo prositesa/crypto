@@ -1,0 +1,13 @@
+{
+  "format": "sbox-status-old-behavior-normalization.v1",
+  "native": false,
+  "proof": {
+    "AttestServer.__init__": "Exact original body/defaults after dropping only new trailing status=None validation/storage.",
+    "AttestServer._authenticated": "Default status=None and old typed request reduce to exact original CALL/R7 dispatch. No native credential/auth/profile functions changed.",
+    "AttestServer.handle_connection": "Only new typed STATUS protocol error appended; original old exception/close order held.",
+    "_parent": "Only added exact status folder; both original bodies restore exactly.",
+    "_read": "Only added exact status folder; both original bodies restore exactly.",
+    "decode_request": "Exact prior size guard and legacy CallRun/R7 fallbacks restore after only new discriminator+doc removal."
+  },
+  "tests_imported": false
+}

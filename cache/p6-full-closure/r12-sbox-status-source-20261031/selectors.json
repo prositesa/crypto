@@ -1,0 +1,361 @@
+{
+  "cases": 70,
+  "format": "sbox-status-static-selectors.v1",
+  "functions": 20,
+  "native": false,
+  "parameter_identity": "Only literal Constant/List/Tuple/Dict/Add/Mult and local literal ACCOUNT/SESSION constants resolved; no eval/import/pytest.",
+  "reserved_request_absent": true,
+  "selectors": [
+    {
+      "cases": 1,
+      "function_ast_sha256": "4ffc3464a3a208c22feaf4a662b3918794c288be3d40b84207e4751b76c93b7d",
+      "parameters": [],
+      "selector": "tests/safebox/attestd/test_account_status_protocol.py::test_status_request_is_exact_six_and_legacy_envelopes_cannot_execute_it"
+    },
+    {
+      "cases": 11,
+      "function_ast_sha256": "72b02ad325f998363c2f4173d69a8f279a1f19ea96aaa61a12371af6aafc689e",
+      "parameters": [
+        {
+          "names": [
+            "field",
+            "value"
+          ],
+          "values": [
+            [
+              "version",
+              1
+            ],
+            [
+              "version",
+              true
+            ],
+            [
+              "version",
+              "2"
+            ],
+            [
+              "account_id",
+              null
+            ],
+            [
+              "account_id",
+              "sgn_11111111111111111111111111"
+            ],
+            [
+              "session_id",
+              "acc_00000000000000000000000000"
+            ],
+            [
+              "operation_id",
+              "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+            ],
+            [
+              "context_sha256",
+              true
+            ],
+            [
+              "model",
+              "forbidden"
+            ],
+            [
+              "provider",
+              "codex_cli"
+            ],
+            [
+              "timeout_ms",
+              1
+            ]
+          ]
+        }
+      ],
+      "selector": "tests/safebox/attestd/test_account_status_protocol.py::test_status_request_rejects_type_field_or_authority_additions"
+    },
+    {
+      "cases": 6,
+      "function_ast_sha256": "540d2150056f72e606f06e73cb4649cd8a66a8436a75290a835a5e116c15b5ca",
+      "parameters": [
+        {
+          "names": [
+            "fault"
+          ],
+          "values": [
+            "missing",
+            "duplicate",
+            "whitespace",
+            "newline",
+            "nonascii",
+            "oversize"
+          ]
+        }
+      ],
+      "selector": "tests/safebox/attestd/test_account_status_protocol.py::test_status_request_refuses_noncanonical_or_ambiguous_bytes"
+    },
+    {
+      "cases": 1,
+      "function_ast_sha256": "3df86cf592707d85efccc27c1ada9c10830ba0719045ff405e9e4e84f01f9732",
+      "parameters": [],
+      "selector": "tests/safebox/attestd/test_account_status_protocol.py::test_status_output_and_refusal_are_closed_different_directions"
+    },
+    {
+      "cases": 8,
+      "function_ast_sha256": "f3ee0beb7f6367cd699616410298d3afbc335c02d7c0e5d52fb78dc5faab7753",
+      "parameters": [
+        {
+          "names": [
+            "field",
+            "value"
+          ],
+          "values": [
+            [
+              "runner_uid",
+              true
+            ],
+            [
+              "stdout_bytes",
+              4194305
+            ],
+            [
+              "stderr_bytes",
+              true
+            ],
+            [
+              "stderr_bytes",
+              262145
+            ],
+            [
+              "stdout_sha256",
+              "bad"
+            ],
+            [
+              "output_stop",
+              "SUCCESS"
+            ],
+            [
+              "cleanup",
+              "COMPLETE"
+            ],
+            [
+              "version",
+              1
+            ]
+          ]
+        }
+      ],
+      "selector": "tests/safebox/attestd/test_account_status_protocol.py::test_status_output_rejects_mutated_fields"
+    },
+    {
+      "cases": 5,
+      "function_ast_sha256": "a9ead5f94882389d3033c7c6cd92e6dee94cb4d059dab7dcc9ffa42cc4c109e3",
+      "parameters": [
+        {
+          "names": [
+            "fault"
+          ],
+          "values": [
+            "bool",
+            "nonterminal",
+            "failure",
+            "extra",
+            "contradiction"
+          ]
+        }
+      ],
+      "selector": "tests/safebox/attestd/test_account_status_protocol.py::test_status_cannot_replace_native_terminal_with_json_success"
+    },
+    {
+      "cases": 1,
+      "function_ast_sha256": "253fe07208e3558e7f1ed5aa969fec28bac528459c1bf384174d623ec63ed696",
+      "parameters": [],
+      "selector": "tests/safebox/attestd/test_account_status_protocol.py::test_status_encode_revalidates_unsafe_or_mutated_records"
+    },
+    {
+      "cases": 1,
+      "function_ast_sha256": "efab6ae0bf3065864e9b09da04bccc8130be1383b56cb1019257a9c812ae49f6",
+      "parameters": [],
+      "selector": "tests/safebox/attestd/test_account_status_protocol.py::test_status_protected_context_decoder_binds_all_lineage_and_purpose"
+    },
+    {
+      "cases": 10,
+      "function_ast_sha256": "ee820913c87eeda9c4931eb7856b9d08e6d379831fe053d189c06f2b8c9152cb",
+      "parameters": [
+        {
+          "names": [
+            "field",
+            "value"
+          ],
+          "values": [
+            [
+              "purpose",
+              "LOGIN"
+            ],
+            [
+              "runner_uid",
+              true
+            ],
+            [
+              "account_id",
+              "acc_22222222222222222222222222"
+            ],
+            [
+              "core_signin_session_id",
+              "sgn_33333333333333333333333333"
+            ],
+            [
+              "start_nonce",
+              "dddddddddddddddddddddddddddddddd"
+            ],
+            [
+              "boot_id",
+              "00000000-0000-0000-0000-000000000000"
+            ],
+            [
+              "time_namespace",
+              "time:[7]"
+            ],
+            [
+              "model",
+              "not-status"
+            ],
+            [
+              "issued_mono_ns",
+              true
+            ],
+            [
+              "expires_mono_ns",
+              11
+            ]
+          ]
+        }
+      ],
+      "selector": "tests/safebox/attestd/test_account_status_protocol.py::test_status_context_rejects_foreign_current_generation"
+    },
+    {
+      "cases": 5,
+      "function_ast_sha256": "f88fb658cacfcd290913e509f02b76cac7f105513f5bf052fc0f2e7f795ff0ed",
+      "parameters": [
+        {
+          "names": [
+            "value"
+          ],
+          "values": [
+            null,
+            true,
+            [],
+            {},
+            "call.output"
+          ]
+        }
+      ],
+      "selector": "tests/safebox/attestd/test_account_status_protocol.py::test_status_reply_discriminator_never_coerces_or_falls_back"
+    },
+    {
+      "cases": 1,
+      "function_ast_sha256": "ffef3804139581795b16ac08a7939b353cb892f05ce7431dd0f40194911e9cca",
+      "parameters": [],
+      "selector": "tests/safebox/attestd/test_account_status_protocol.py::test_unsafe_derived_terminal_bool_cannot_bypass_encode_revalidation"
+    },
+    {
+      "cases": 1,
+      "function_ast_sha256": "9e6f0d9621b2d223e4e0afd2327332f55776b905893af23b166a97d9825dc8c7",
+      "parameters": [],
+      "selector": "tests/safebox/attestd/test_account_status_operation.py::test_missing_current_measurement_holds_before_credential_helper"
+    },
+    {
+      "cases": 1,
+      "function_ast_sha256": "46fd1fc4fb7c8e4b4ccc28c907c2b2a01ba9707cd0fc0a56a07704b523d1c38b",
+      "parameters": [],
+      "selector": "tests/safebox/attestd/test_account_status_operation.py::test_exact_model_free_helper_shape_refreshes_then_revalidates_cached"
+    },
+    {
+      "cases": 2,
+      "function_ast_sha256": "eb0242f9a04ddd7ac03939d8548c44b0c27b75b3e9f7d7dd3ade7d348c3c2b45",
+      "parameters": [
+        {
+          "names": [
+            "cancelled"
+          ],
+          "values": [
+            false,
+            true
+          ]
+        }
+      ],
+      "selector": "tests/safebox/attestd/test_account_status_operation.py::test_real_terminal_plus_eof_and_owned_pipes_precede_output_and_slot_release"
+    },
+    {
+      "cases": 3,
+      "function_ast_sha256": "c96b1fc4a8f4430e84c6d3f5b16c0fe0b086c607e23864ccfc1a8296499ce9b1",
+      "parameters": [
+        {
+          "names": [
+            "fault"
+          ],
+          "values": [
+            "unknown-start",
+            "failed-cleanup",
+            "open-eof"
+          ]
+        }
+      ],
+      "selector": "tests/safebox/attestd/test_account_status_operation.py::test_unknown_root_work_keeps_the_exact_shared_provider_lease"
+    },
+    {
+      "cases": 1,
+      "function_ast_sha256": "6bd6e9dfd8342e09583c909441fd2a89dd28e1c6672ad6f5d108738e7be6a6a9",
+      "parameters": [],
+      "selector": "tests/safebox/attestd/test_account_status_operation.py::test_known_local_no_start_refusal_releases_only_its_own_slot"
+    },
+    {
+      "cases": 1,
+      "function_ast_sha256": "e16988d89717770a598934e7c9a40c3c5340bc2097420d02a23661c4a79bae8c",
+      "parameters": [],
+      "selector": "tests/safebox/attestd/test_account_status_operation.py::test_mismatched_actual_code_observation_holds_before_helper"
+    },
+    {
+      "cases": 5,
+      "function_ast_sha256": "891c83cb7afe909fcf04288c9d2ae80a4a9b915a01507bdd7a08f5b974ae931f",
+      "parameters": [
+        {
+          "names": [
+            "mode"
+          ],
+          "values": [
+            "cancelled",
+            "racy-exited",
+            "identity-loss",
+            "failed-cleanup",
+            "unknown-eof"
+          ]
+        }
+      ],
+      "selector": "tests/safebox/attestd/test_account_status_operation.py::test_retired_permit_only_allows_real_cleaned_deny_output"
+    },
+    {
+      "cases": 1,
+      "function_ast_sha256": "c8c64638b1fe7cd77c1fcc9705be4b0c8170daa063fc6832e56578f8bf551335",
+      "parameters": [],
+      "selector": "tests/safebox/attestd/test_account_status_operation.py::test_status_busy_refusal_never_returns_another_operations_shared_lease"
+    },
+    {
+      "cases": 5,
+      "function_ast_sha256": "9d34709e85d428e656719efa65cb241476c38b46e678a9a527144cbef5832cfc",
+      "parameters": [
+        {
+          "names": [
+            "control"
+          ],
+          "values": [
+            "none",
+            "cancel",
+            "duplicate",
+            "invalid",
+            "disconnect"
+          ]
+        }
+      ],
+      "selector": "tests/safebox/attestd/test_account_status_operation.py::test_actual_status_handler_sends_one_output_or_cleans_without_reply"
+    }
+  ],
+  "tests_imported": false
+}

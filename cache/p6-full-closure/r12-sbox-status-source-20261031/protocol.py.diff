@@ -1,0 +1,44 @@
+--- before/src/trader_safebox/attestd/protocol.py
++++ files/src/trader_safebox/attestd/protocol.py
+@@ -34,6 +34,11 @@
+     LaunchProfile,
+     ProfileTable,
+     RunKind,
++)
++from trader_safebox.attestd.status_protocol import (
++    AccountStatusRequestV1,
++    StatusProtocolError,
++    decode_status_request,
+ )
+ 
+ MAX_CALL_BYTES: Final = 512 * 1024
+@@ -494,7 +499,7 @@
+ 
+ 
+ type SignInRequest = SignInStart | SignInCode | SignInCancel
+-type AttestRequest = CallRun | SignInRequest
++type AttestRequest = CallRun | SignInRequest | AccountStatusRequestV1
+ 
+ 
+ def _signin_json(value: dict[str, object]) -> bytes:
+@@ -561,9 +566,19 @@
+ 
+ 
+ def decode_request(data: bytes) -> AttestRequest:
+-    """Preserve existing six-field call.run bytes; a typed envelope admits only R7 verbs."""
++    """Preserve exact call.run/R7 bytes; STATUS is a separate strict local type."""
+     if type(data) is not bytes or not data or len(data) > MAX_CALL_BYTES:
+         raise ProtocolError("invalid request bytes")
++    # A STATUS discriminator never falls back to a legacy call/sign-in parser.
++    try:
++        marker: object = json.loads(data)
++    except (ValueError, UnicodeError, RecursionError):
++        marker = None
++    if type(marker) is dict and marker.get("type") == "account.status":
++        try:
++            return decode_status_request(data)
++        except StatusProtocolError:
++            raise ProtocolError("invalid STATUS request") from None
+     # Decode the ordinary call first. A sign-in never silently falls back to a call or uses
+     # extra JSON fields to select a second authority path.
+     try:

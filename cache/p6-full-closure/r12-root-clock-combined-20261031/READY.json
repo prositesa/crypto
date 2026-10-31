@@ -1,0 +1,132 @@
+{
+  "format": "p6.clock.combined-source-only-rebind.proof.v1",
+  "claim_sha256": "cf8905e24d824f12c06662060c4e03975c8259ebbd37b76838c3f81063a904a6",
+  "source": {
+    "format": "p6.clock.root-daemon-relay.bound.v1",
+    "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-clock-r12-p",
+    "head": "3873960267e958e96ec079e6d54cd3b0cd137ede",
+    "archive_sha256": "de1cad7d88c254590e87d08ed549d022c0e3a1600fba0e1ecb5704fb2347c32d",
+    "manifest_sha256": "b67882a973f705a5cceac7d10cbbbed1b6d989b8b04db291835a07edd57f4481",
+    "file_count": 2173,
+    "native_ast": {
+      "tests/unit/deploy/test_brain_clock_daemon_relay.py::_native_clock_daemon_relay_control": "7b5f390a3cfa38b6f3a6c7bed15a11a1d136f6c10d09590d0101864da7417fa8"
+    },
+    "critical_pins": {
+      "scripts/linux_gate.py": "178b6c94c525a5b996c9fa0c0a6440eafa49ffa9ffb518865175609aed5e8107",
+      "deploy/router/brain_startup_coordinator.py": "1354689f8e0a3b00317fc172b6eb945da001b2ab5f5cd41afcd7492b8bc9041f",
+      "deploy/router/brain_clock_probe.py": "259b6ddff0f614e0e164498865614f6230748413c074484b558af55c678e9cf3",
+      "deploy/router/brain_account_homes.py": "b938d579fb98217e09aac7b5eaa248defdd23a5264540d3313a940333717d959",
+      "deploy/router/brain_root_policy.py": "0dd54309e51bdfd27ede5d20f600a01b2742cadfce9c01db414b67780905bc31",
+      "deploy/router/brain_spawn_helper.py": "c4a8ad3f29959d9e4fc1bab20832fcd8dda40201154bf6f680360b82c373015c",
+      "deploy/router/supervisor.py": "e9aa036273214a4932883cea8b8300589e45e9ab1b922c58ef611241e8b65594",
+      "deploy/router/supervisor_image.py": "76f81778225865f1ac3a1333518af6e2f06d957e8ea1de70f54c949ba07a551b",
+      "tests/unit/deploy/test_brain_clock_observer.py": "6dbc0da70b827a0c01b5f424805212c41f979636e96fa56899aac52429b27519",
+      "tests/unit/deploy/test_brain_clock_observer_lifecycle.py": "03f419044b2f2327a91a1507bfc4f97b4b07cda840ef3c3bfc6dc02da0e46ebf",
+      "tests/unit/deploy/test_brain_clock_proc_identity.py": "a0947eae603b3101ef3cff8250281eb9efd21a10c57b888cf7814ea339cc4972",
+      "tests/unit/deploy/test_image_context.py": "a31d644bbfb920dae27b34682b6215cff9158a0181c1f41efce2f129e2e17602",
+      "tests/unit/deploy/test_brain_clock_daemon_relay.py": "aca9af0d5eda204bb87674dc92bfa11e11df75628e121ddccb0fb471897d3d1f",
+      "deploy/router/brain_runtime_policy.py": "965ec5801a1e2a48e27971c843867e3c15dcb36c6aaa0c45c0e0dd2f6d108d59",
+      "src/trader_safebox/attestd/helper_client.py": "86adab02bc9c987a67663a86aa27f7db08ddef9d5b65060ca0952643ede67243"
+    },
+    "stage_hashes": {
+      "/usr/local/lib/trader-vps/brain_startup_coordinator.py": "1354689f8e0a3b00317fc172b6eb945da001b2ab5f5cd41afcd7492b8bc9041f",
+      "/usr/local/lib/trader-vps/brain_clock_probe.py": "259b6ddff0f614e0e164498865614f6230748413c074484b558af55c678e9cf3",
+      "/usr/local/lib/trader-vps/brain_account_homes.py": "b938d579fb98217e09aac7b5eaa248defdd23a5264540d3313a940333717d959",
+      "/usr/local/lib/trader-vps/brain_root_policy.py": "0dd54309e51bdfd27ede5d20f600a01b2742cadfce9c01db414b67780905bc31",
+      "/usr/local/lib/trader-vps/brain_spawn_helper.py": "c4a8ad3f29959d9e4fc1bab20832fcd8dda40201154bf6f680360b82c373015c",
+      "/run/brain/runtime-policy.json": "4af79eceb5b1912a04237821a4eac9004d5d3eae5f73b8ca3cafaafa306cf739"
+    },
+    "control_kind": "positive"
+  },
+  "changed_critical_inputs": [
+    "deploy/router/brain_account_homes.py",
+    "deploy/router/brain_root_policy.py",
+    "deploy/router/brain_spawn_helper.py",
+    "scripts/linux_gate.py",
+    "src/trader_safebox/attestd/helper_client.py",
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+    "tests/unit/deploy/test_image_context.py"
+  ],
+  "all_runner_driver_function_AST_exact": {
+    "driver": {
+      "digest": "098dcd052499729dac4ec736fd9724919ae303b625eef48568cc78f821d638d3",
+      "root_identity": "17cc14399cec12dd04c3d34a12e4624154a48388b0405d225e91b21c450aed3f",
+      "children": "cdf815ab58e888426ad14d91ef6a76556bdbcbb5ffb0ce11f2b3ab03665731f2",
+      "no_waitable_children": "67067efb54065ae9682c6bae609980351afb150058a8486cf32bee1f1315665a",
+      "descriptors": "3559719a9950afdafa72d04b88ae3d28f91dc8dcd99726bb30f19d7ba52ab4a5",
+      "file_stamp": "5c9df274de9f975a9bc0c6a3f3a1b10e3b81648ce88df1761be79f7858075be2",
+      "_private_rootfs_view": "6597d54fbc24d84721c3bef7c630fbd5a370f4b09a060203fd05aae5045d011e",
+      "inventory": "21d8636606c76e42e89eee04bc49614cc3b481af9aacdcc625c3e984cdd1ad56",
+      "processes": "adc718ebf80901df5c330eaa9fa814702f5ea9642c1b836ae19aeca277024998",
+      "directory_stamp": "486a77c94875e7e2a4b42bb1eda9231abc7547bce69321b8e3b15a7996d71c59",
+      "stage_coordinator": "e5ec744c05f42f9aeecc1893f09b23317366002b6e584215d05cdba223fdf8cd",
+      "stage_check": "65dc390b98a51a4d7b646630427b2738e8431269ed87a66e4ee1e7eb35bccb10",
+      "stage_remove": "dcd4a6b613bd8eaeeaaf3f15df9428873fd349f8717ce78cb91e79f48d7435aa",
+      "loaded_sources": "18d6c49307c2a62f43064f2378f50b6ae9dd5a9bf8a575ee13d517991185aee5",
+      "worker": "e04233c537c45b6ff2bac83e76589c6979a82acca8dac3ca6dc6e3a5008d1e8f",
+      "run_control": "b84b35f84ffbea1e0c5351431b55b7667f0a3bd915eca32abdef3567a79b94e4",
+      "closed_hook": "a60a6968adab63813a59fe93307db726e7f947045578cd67115e58a4abaa97d2",
+      "main": "5cbc4a33768873ccd824f43b56c7c7c81b2f77b29a5c06c74af06379f6b9eb9a",
+      "_j_need": "4a4499b9a1e2726011c2cfc1084534ed00212d93e07d8b80e9ccffe95566fcee",
+      "_j_dict": "edd2c774e8b1939299ee3b0abfcf30a408657f22589fe8c416735cf2b7363302",
+      "_j_int": "91547b85b48c46cd956f2ae53b5bfd02d7b383b1183585af826fb5a18ad16bd3",
+      "_j_bool": "c8b51fd7448d365195d4a7029d03b6d2ad1936190b82cac87a464ba37592dee0",
+      "_j_stamp": "8f06de4e8cdc7799e727a211df085f1dab6582d18f7908e87421f06c28d75e9a",
+      "_j_peer": "d4f8aad32d3badb53bc2c97a21c69e41471d47d821df9916b68a021a57b3eb4e",
+      "_j_stage": "9199b7fcb233f207a6bdb18258a39397260b0499210fb69843896541f333d624",
+      "_j_positive": "2544ac379f4f4489f8a416461754481f17c9305b729ba4f9bdd590c35fe0431c",
+      "_j_negative": "1bf7f39528a61852fa7d0abaac776e29d16778922514491cb05e5d4cf2fe49e8",
+      "judge_authored": "c1f586ad2670ac1c7ac2c1b9dbdeb917d751c15113c0e96ddfff072bec4cb818",
+      "fixture_absence": "1c974a6d0549158f80446efef8b4cad8e8de466e67054193b01ba430d3248d2b"
+    },
+    "runner": {
+      "sha": "dea095f888fc12e5f2187d68be78584a748cff0db26ee4e55397ba1469cd00bf",
+      "load": "1ba2724b984ecf49f0bec2d6465801c62ea1a192c32547e1d9594f3c03fc8b48",
+      "image_id": "52c0cdf3da916dc8c93493e1f5e17db1d8ceaba479eeab7f52c0de1faeee897f",
+      "envelope": "1c745e1c5fad3cd41ec7d45f5fdb75bc9c98c69235a20799fb9cb94f19761807",
+      "strict_mounts": "677768922fde0de794779efb697dbd875f23140f7151dcaa9c5aad1e7b7581a2",
+      "instrumentation_inventory": "fb6c82294b8606608386778dbb77ee5e9496347a931a55118d88b916f47eb988",
+      "main": "66cbd028efc98a7c9e469fc5ee386500b3a79dd22f6e707adcf5ce41591d99f1",
+      "_j_need": "4a4499b9a1e2726011c2cfc1084534ed00212d93e07d8b80e9ccffe95566fcee",
+      "_j_dict": "edd2c774e8b1939299ee3b0abfcf30a408657f22589fe8c416735cf2b7363302",
+      "_j_int": "91547b85b48c46cd956f2ae53b5bfd02d7b383b1183585af826fb5a18ad16bd3",
+      "_j_bool": "c8b51fd7448d365195d4a7029d03b6d2ad1936190b82cac87a464ba37592dee0",
+      "_j_stamp": "8f06de4e8cdc7799e727a211df085f1dab6582d18f7908e87421f06c28d75e9a",
+      "_j_peer": "d4f8aad32d3badb53bc2c97a21c69e41471d47d821df9916b68a021a57b3eb4e",
+      "_j_stage": "9199b7fcb233f207a6bdb18258a39397260b0499210fb69843896541f333d624",
+      "_j_positive": "2544ac379f4f4489f8a416461754481f17c9305b729ba4f9bdd590c35fe0431c",
+      "_j_negative": "1bf7f39528a61852fa7d0abaac776e29d16778922514491cb05e5d4cf2fe49e8",
+      "judge_authored": "c1f586ad2670ac1c7ac2c1b9dbdeb917d751c15113c0e96ddfff072bec4cb818",
+      "outer_authored_proof": "f4a099238fb4f08dfa5a81f43c97c6f1fbd412d7d27de462df79f46c6e760c39"
+    }
+  },
+  "whole_runner_driver_AST_exact_after_only_binding_restore": true,
+  "whole_input_AST_exact_after_only_origins_head_count_restore": true,
+  "gate12_API_AST_constants_exact": true,
+  "native_control_AST_exact": {
+    "_native_clock_daemon_relay_control": "7b5f390a3cfa38b6f3a6c7bed15a11a1d136f6c10d09590d0101864da7417fa8",
+    "_native_worker_birth_gap_control": "592891c8f268e7b8694055343f81bb02aa95562be2601308a01a9f0fc6cf3e1f"
+  },
+  "inspector_sha256": "71c73a4e42111520269089d9447c4031f442bb5fa1c241d6d6374607a7c9ebf6",
+  "old_artifacts_held": {
+    "container_driver.py": "f0fa68b01205e17564e4a5ed4079b0d0e4ae3b16761d0b65d0bb77e05c862a56",
+    "frozen-proof.json": "936a650eec75ea7a553ad2cc335bdb0cc5d61c81b3a7b3d1586b0b3d19aeaa93",
+    "frozen_inputs.py": "951607455c4f414ef06198c1ebc4819ec80173f3b7c0a6945045b25140379361",
+    "module-AST-proof.json": "40cd3570d5dbe59906f3e16330a36bf0fb34300244172c3e7abc06488bacc7df",
+    "PREPARED.json": "86f6b2c275649cf522889b5fd7f44c708b5f2a95d26c592e6508158eb8bbc215",
+    "requirements.json": "513fc54ec1176158800c97ffddede976404c7f57920f7e1e96b935255476c71d",
+    "runner.py": "6425d3e03fa5f7b373892e3eb4f0d988b58f4cafd51916a4794a35670981a07b"
+  },
+  "artifacts": {
+    "container_driver.py": "9ea997f54fbaa29b2cd3beb87822d8fd02e0aad071dc8d2de85d1bcade5a5d02",
+    "frozen-proof.json": "1780a509568a66c0036e9a6b01d1f22019ccc467e3dd9d5f71364066c345331c",
+    "frozen_inputs.py": "2e36b1a6d619020c75ac5c5153705c177ac810cafa2f15070e3a2b188f366d9a",
+    "module-AST-proof.json": "942bff3d81db4a66623bbb56ce4f7e517990e7b4e5c5863b572bddcda26ddade",
+    "PREPARED.json": "df2d5df1272b40f3d145b60f263fbcabdb067cb0b654ac3db4b73342fe568956",
+    "requirements.json": "45893e19d8353086a220c6c5141291d7f52f57bf08845b23d3cf1ec216c8f29f",
+    "runner.py": "f31a154a4a1774d4b48b37a3b13ee3adbadcf8578d86f970fcad0ba65182b622"
+  },
+  "envelope_margin": 20424,
+  "native_executed": false,
+  "phase_ready": false
+}

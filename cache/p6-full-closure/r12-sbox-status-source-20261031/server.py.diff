@@ -1,0 +1,142 @@
+--- before/src/trader_safebox/attestd/server.py
++++ files/src/trader_safebox/attestd/server.py
+@@ -27,16 +27,17 @@
+ import re
+ import socket
+ import struct
+-from dataclasses import dataclass
+-from typing import Final, Protocol, cast
++from dataclasses import dataclass, replace
++from typing import TYPE_CHECKING, Final, Protocol, cast
+ 
+ from trader_safebox import wire
+ from trader_safebox.attestd.answer import extract_answer
+ from trader_safebox.attestd.call_fault_execution import ObservedToolFault
+ from trader_safebox.attestd.drain import DRAIN_STOPS, Drained
++from trader_safebox.attestd.helper_client import HelperError
+ from trader_safebox.attestd.live_watch import LiveScan, watch_for
++from trader_safebox.attestd.output import OutputError, seal_output
+ from trader_safebox.attestd.output import digest as sha256_hex
+-from trader_safebox.attestd.output import seal_output
+ from trader_safebox.attestd.protocol import (
+     MAX_CALL_BYTES,
+     AttestRequest,
+@@ -78,6 +79,15 @@
+     ProfileHeldError,
+     ProfileTable,
+ )
++from trader_safebox.attestd.status_protocol import (
++    AccountStatusRequestV1,
++    StatusOutput,
++    StatusProtocolError,
++    encode_status_reply,
++)
++
++if TYPE_CHECKING:
++    from trader_safebox.attestd.status_execution import HelperStatusExecution
+ 
+ _LENGTH_BYTES = 4
+ _CREDENTIALS = struct.Struct("3i")
+@@ -373,6 +383,7 @@
+         attestation: AttestationPort | None = None,
+         frame_timeout_ms: int | None = None,
+         signin: SignInRelay | None = None,
++        status: "HelperStatusExecution | None" = None,
+     ) -> None:
+         if type(profiles) is not ProfileTable or type(slots) is not SlotPool:
+             raise ServiceRefusedError("invalid admission domain")
+@@ -388,6 +399,12 @@
+         if signin is not None and (type(signin) is not SignInRelay or not signin.uses(slots)):
+             raise ServiceRefusedError("sign-in and call pools differ")
+         self._signin = signin
++        if status is not None:
++            from trader_safebox.attestd.status_execution import HelperStatusExecution  # noqa: PLC0415 -- execution imports this server's legacy records.
++
++            if type(status) is not HelperStatusExecution or not status.uses(profiles, slots):
++                raise ServiceRefusedError("STATUS and call pools differ")
++        self._status = status
+ 
+     def _ready(self) -> int:
+         if self._execution is None or self._attestation is None:
+@@ -606,12 +623,14 @@
+             return
+         try:
+             relay = self._signin
+-            if relay is None:
++            if relay is None and self._status is None:
+                 await self._admitted_connection(reader, writer, profile)
+                 return
+             request = await read_request(reader, frame_timeout_ms=self._ready())
+-            if isinstance(request, CallRun):
+-                if relay.active(profile.provider):
++            if isinstance(request, AccountStatusRequestV1):
++                await self._status_connection(reader, writer, profile, request)
++            elif isinstance(request, CallRun):
++                if relay is not None and relay.active(profile.provider):
+                     await self._refuse_admission(writer, profile, PreSpawnCode.SIGN_IN_IN_PROGRESS)
+                     return
+                 await self._admitted_connection(reader, writer, profile, request)
+@@ -623,6 +642,55 @@
+             await self._refuse_admission(writer, listed, PreSpawnCode.SLOT_BUSY)
+         except ProfileHeldError:
+             await self._refuse_admission(writer, listed, PreSpawnCode.PROFILE_HELD)
++
++    async def _status_connection(
++        self,
++        reader: asyncio.StreamReader,
++        writer: asyncio.StreamWriter,
++        profile: LaunchProfile,
++        request: AccountStatusRequestV1,
++    ) -> None:
++        status = self._status
++        if status is None:
++            raise ServiceRefusedError("trusted STATUS execution unavailable")
++        cancel = asyncio.Event()
++        work = asyncio.create_task(status.execute(profile, request, cancel, signin=self._signin))
++        control = asyncio.create_task(self._status_control(reader, cancel))
++        result = None
++        try:
++            done, _ = await asyncio.wait((work, control), return_when=asyncio.FIRST_COMPLETED)
++            if control in done:
++                await work  # Finish actual owned cleanup; disconnected peers get no reply.
++                return
++            result = work.result()
++            if (
++                cancel.is_set()
++                and isinstance(result.metadata, StatusOutput)
++                and result.metadata.output_stop is None
++            ):
++                result.metadata = replace(result.metadata, output_stop="CANCELLED")
++            await self._send(
++                writer, (encode_status_reply(result.metadata), result.descriptor), self._ready()
++            )
++        except (HelperError, OutputError):
++            raise ServiceRefusedError("STATUS execution held") from None
++        finally:
++            cancel.set()
++            control.cancel()
++            await asyncio.gather(control, return_exceptions=True)
++            try:
++                if not work.done():
++                    await asyncio.shield(work)
++            finally:
++                if work.done() and not work.cancelled() and work.exception() is None:
++                    work.result().close()
++
++    async def _status_control(self, reader: asyncio.StreamReader, cancel: asyncio.Event) -> None:
++        first = await reader.read(1)
++        cancel.set()
++        if first == b"C":
++            await reader.read(1)
++        # EOF, unknown/duplicate control, extra request: cancel+cleanup and no reply.
+ 
+     async def _signin_connection(
+         self,
+@@ -686,6 +754,7 @@
+         except (
+             ServiceRefusedError,
+             ProtocolError,
++            StatusProtocolError,
+             ProfileError,
+             SignInError,
+             SlotRefusedError,

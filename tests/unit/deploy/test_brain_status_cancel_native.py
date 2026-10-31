@@ -8,6 +8,7 @@ process cleanup, raw wait status and EOF all use unchanged actual owners.
 
 from __future__ import annotations
 
+import ast
 import asyncio
 import errno
 import hashlib
@@ -1043,6 +1044,77 @@ def _case(*, early: bool) -> None:  # noqa: C901, PLR0912, PLR0915 -- Bounded si
         )
 
 
+def _failure_sites(error: BaseException) -> dict[str, object]:
+    """Code-only diagnosis; never inspect locals, exception arguments or text."""
+    source = Path(__file__).resolve()
+    data = source.read_bytes()
+    _need(len(data) <= 65536, "DIAGNOSTIC_SOURCE_BOUND")
+    tree = ast.parse(data.decode("utf-8"))
+    nodes = list(ast.walk(tree))
+    _need(len(nodes) <= 20000, "DIAGNOSTIC_AST_BOUND")
+    functions = [
+        (node.name, node.lineno, node.end_lineno)
+        for node in nodes
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+    ]
+    reasons = [
+        (node.lineno, node.end_lineno, node.args[1].value)
+        for node in nodes
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id == "_need"
+        and len(node.args) == 2
+        and isinstance(node.args[1], ast.Constant)
+        and isinstance(node.args[1].value, str)
+        and node.args[1].value.isascii()
+        and node.args[1].value.replace("_", "").isalnum()
+        and node.args[1].value.isupper()
+        and len(node.args[1].value) <= 96
+    ]
+    _need(len(functions) <= 256 and len(reasons) <= 256, "DIAGNOSTIC_SITE_BOUND")
+    chain: list[dict[str, object]] = []
+    seen: set[int] = set()
+    current: BaseException | None = error
+    truncated = False
+    while current is not None and len(chain) < 4 and id(current) not in seen:
+        seen.add(id(current))
+        trace = current.__traceback__
+        frames: list[dict[str, object]] = []
+        scanned = 0
+        while trace is not None and scanned < 64:
+            code, line = trace.tb_frame.f_code, trace.tb_lineno
+            allowed = [
+                name
+                for name, start, end in functions
+                if end is not None and name == code.co_name and start <= line <= end
+            ]
+            if code.co_filename == str(source) and allowed and len(frames) < 8:
+                literal = [
+                    reason
+                    for start, end, reason in reasons
+                    if end is not None and start <= line <= end
+                ]
+                frames.append(
+                    {
+                        "source": "tests/unit/deploy/test_brain_status_cancel_native.py",
+                        "function": code.co_name,
+                        "line": line,
+                        "literal_reason": literal[0] if len(literal) == 1 else None,
+                    }
+                )
+            trace = trace.tb_next
+            scanned += 1
+        truncated |= trace is not None
+        chain.append({"frames": frames})
+        current = current.__context__
+    return {
+        "available": True,
+        "source_sha256": hashlib.sha256(data).hexdigest(),
+        "chain": chain,
+        "truncated": truncated or current is not None,
+    }
+
+
 def _case_process(*, early: bool) -> None:
     reader, writer = os.pipe2(os.O_CLOEXEC)
     pid = os.fork()
@@ -1055,7 +1127,11 @@ def _case_process(*, early: bool) -> None:
             os.close(writer)
             _case(early=early)
         except BaseException as error:  # noqa: BLE001 -- fixed class only, no arbitrary fixture data.
-            _emit("IR26_CASE_ERROR", error_class=type(error).__name__)
+            try:
+                diagnosis = _failure_sites(error)
+            except BaseException:  # noqa: BLE001 -- diagnosis never replaces the actual error.
+                diagnosis = {"available": False}
+            _emit("IR26_CASE_ERROR", error_class=type(error).__name__, diagnosis=diagnosis)
             os._exit(1)
         os._exit(0)
     os.close(writer)

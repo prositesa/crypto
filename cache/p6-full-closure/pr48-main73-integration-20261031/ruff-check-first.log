@@ -1,0 +1,19 @@
+quoted-annotation: [*] Remove quotes from type annotation
+   --> src\trader_safebox\ledger.py:351:34
+    |
+350 |     @contextmanager
+351 |     def atomic(self) -> Iterator["LedgerTx"]:
+    |                                  ^^^^^^^^^^
+352 |         """One sbox.db transaction (BEGIN IMMEDIATE ... COMMIT); any exception rolls back every
+353 |         table row and every ledger row written through the yielded ``LedgerTx``."""
+    |
+help: Remove quotes
+    |
+350 |     @contextmanager
+    -     def atomic(self) -> Iterator["LedgerTx"]:
+351 +     def atomic(self) -> Iterator[LedgerTx]:
+352 |         """One sbox.db transaction (BEGIN IMMEDIATE ... COMMIT); any exception rolls back every
+    |
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

@@ -1,0 +1,65 @@
+[
+  {
+    "name": "ruff-check-final",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "--no-cache",
+      "src/trader/config/keys.py",
+      "src/trader/sys/service/app.py",
+      "src/trader_safebox/consent/__init__.py",
+      "src/trader_safebox/ledger.py",
+      "tests/architecture/rules/scope_sb.py",
+      "tests/architecture/test_tripwires.py",
+      "tests/unit/boundary/test_scope_kr_rule.py",
+      "tests/unit/config/test_defaults.py",
+      "tests/unit/config/test_properties.py",
+      "tests/unit/service/test_app.py"
+    ],
+    "exit": 0
+  },
+  {
+    "name": "ruff-format-final",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "format",
+      "--no-cache",
+      "--check",
+      "src/trader/config/keys.py",
+      "src/trader/sys/service/app.py",
+      "src/trader_safebox/consent/__init__.py",
+      "src/trader_safebox/ledger.py",
+      "tests/architecture/rules/scope_sb.py",
+      "tests/architecture/test_tripwires.py",
+      "tests/unit/boundary/test_scope_kr_rule.py",
+      "tests/unit/config/test_defaults.py",
+      "tests/unit/config/test_properties.py",
+      "tests/unit/service/test_app.py"
+    ],
+    "exit": 0
+  },
+  {
+    "name": "mypy-final",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "mypy",
+      "--strict",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\pr48-main73-integration-20261031\\mypy-cache",
+      "src/trader/config/keys.py",
+      "src/trader/sys/service/app.py",
+      "src/trader_safebox/consent/__init__.py",
+      "src/trader_safebox/ledger.py",
+      "tests/architecture/rules/scope_sb.py",
+      "tests/architecture/test_tripwires.py",
+      "tests/unit/boundary/test_scope_kr_rule.py",
+      "tests/unit/config/test_defaults.py",
+      "tests/unit/config/test_properties.py",
+      "tests/unit/service/test_app.py"
+    ],
+    "exit": 0
+  }
+]

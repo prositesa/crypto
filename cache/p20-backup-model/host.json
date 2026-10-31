@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "task": "Phase20 backup_model pure retention contract",
+  "owner": "KimiCode session_bf64e024 / win-naji",
+  "claim_commit": "8bcd2f3bbd1242725e98f18d0024722a83b89691",
+  "plan": {
+    "path": ".cache/p17-design/PLAN.md",
+    "section": "FN27",
+    "sha256": "6f25a24fc8e9dfef7d652a90448b9c76d9f3d37456fa4ecfd5d3ae17746a7f06",
+    "limits": {"RECENT_6H": 4, "DAILY": 14, "WEEKLY": 8, "PRE_ACTIVATION": 5},
+    "cap_bytes": 53687091200
+  },
+  "exclusive_source_paths": ["src/trader_domain/backup_model.py", "tests/unit/domain/test_backup_model.py"],
+  "preserved_failures": [
+    "22PASS+2FAIL: fixture assumed the lowest timestamp was newest and expected retained bytes above cap; only fixtures corrected",
+    "two mypy redundant-expression findings; object-typed verification helper retains strict runtime validation"
+  ],
+  "host": {"pytest": "24PASS zero other outcomes", "ruff": "GREEN", "format": "GREEN", "mypy_strict": "GREEN"},
+  "next": "freeze changed source then FIRST x86 test+architecture; no snapshots/deletes/restores/DB/I/O/router/fullFN27 acceptance"
+}

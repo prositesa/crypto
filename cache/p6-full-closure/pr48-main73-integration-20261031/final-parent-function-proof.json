@@ -1,0 +1,25 @@
+{
+  "all_parent_functions_present": true,
+  "production_bodies_match_a_parent": true,
+  "only_forward_return_annotation_normalized": true,
+  "combined_test_functions": {
+    "src/trader/config/keys.py": [],
+    "src/trader/sys/service/app.py": [],
+    "src/trader_safebox/consent/__init__.py": [],
+    "src/trader_safebox/ledger.py": [],
+    "tests/architecture/rules/scope_sb.py": [],
+    "tests/architecture/test_tripwires.py": [
+      "test_the_safe_box_adds_exactly_its_pinned_restricted_grants",
+      "test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it",
+      "test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant"
+    ],
+    "tests/unit/boundary/test_scope_kr_rule.py": [
+      "test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant"
+    ],
+    "tests/unit/config/test_defaults.py": [
+      "test_every_registered_default_is_covered_by_a_decision_row"
+    ],
+    "tests/unit/config/test_properties.py": [],
+    "tests/unit/service/test_app.py": []
+  }
+}

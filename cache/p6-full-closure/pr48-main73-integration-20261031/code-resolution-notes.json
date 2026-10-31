@@ -1,0 +1,26 @@
+{
+  "src/trader_safebox/consent/__init__.py": {
+    "docstring_only": true
+  },
+  "src/trader_safebox/ledger.py": {
+    "conflicts": 3,
+    "before": "e07962ef311d444de517fb424238100ae112861c398d3103c57903a5faa9590c",
+    "after": "fa83c3236048c0ecaee2ee36a1c722c6653fade6ec57c61f0bdde91b4bb72d82",
+    "resolution": "Union kinds +mainatomic/LedgerTx/read/head/timeline +Root ownedtransaction/record/append_in; removed onlyshadowing duplicate incomingrecord, RootRLock/transaction durability retained. _append exactbody/docours; all mainmethoddefs retainedexcept record choosesstrongerexistingRoot implementation."
+  },
+  "tests/architecture/rules/scope_sb.py": {
+    "conflicts": 4,
+    "before": "0124498f811c5c04c78b115eeb2dc64955cb321e90058e917b1e093ac3373732",
+    "after": "90e8fb6a6a7f9aa6480c6e616271359eae8db523b177ccd16b7e03340ea0f673",
+    "resolution": "Keep allmainSI6Guard+SI7mail rows/functions AND exactRootSI7localDELETE row/identity-pinned consent function; no broadened grant."
+  },
+  "tests/unit/boundary/test_scope_kr_rule.py": {
+    "conflicts": 2,
+    "before": "c543c580fdf512100d667a2549dff3d0932809dc1d479ba2827e40d19bc98878",
+    "after": "2636e6bd2ea54cb7519dc6d91e8d9d843bc85c584085b4598f552194e8d4923c"
+  },
+  "tests/architecture/test_tripwires.py": {
+    "rerere_preimage_preserved": true,
+    "identical_shadowed_definitions_removed": []
+  }
+}

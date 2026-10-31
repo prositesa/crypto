@@ -1,0 +1,90 @@
+{
+  "format": "si5-final-metadata-native15-both-SIZE192-input-qualification-v1",
+  "at_utc": "2026-10-31T22:51:56.233716+00:00",
+  "reviewer": "/root/p7_integrated_review",
+  "same_integrated_batch": true,
+  "bounded_source_status": "CLOSED0",
+  "tested_source": "97d6ec804f22369c41029deeadd0ac7f5581cd5d",
+  "candidate": "7d91dacb220dd1821b2e3ebe220d8161a9c04472",
+  "integrated_main": "c24c701b96bd724cf1def83e7ad8e783e9835285",
+  "zip_sha256": "f69aec1e3cb21e379431568567cff6095eeb6e5560c5cc41876cf1b4c20ef4df",
+  "file_count": 2024,
+  "source_review_receipt_sha256": "e055462b58c8fa5562686bcb8f4fbd4fdd42450c68fe294ffcb48e0d3b872e06",
+  "actual15_each_native": [
+    {
+      "leg": "A",
+      "result_sha256": "df820808cc77e4d03369a868216fc1c75ee1b9d2b062e43f4c67518fb7e75931",
+      "log_sha256": "246bfa0c8ec5aa177b2d775210771676b255116ab7a2f95e24cd773e94e05382",
+      "cases": 15,
+      "machine": "x86_64",
+      "python": "3.14.8",
+      "state": "QUALIFIED_FOCUSED_ONLY",
+      "source_before_after_held": true,
+      "image_held": true,
+      "summary_head_unknown_preserved": true
+    },
+    {
+      "leg": "B",
+      "result_sha256": "22daa7d025e267e60cb6236f598067f40a6e9a79bc3a3117b0762c003f24b45e",
+      "log_sha256": "5e64b931b107255aad3311ef4fcb46c7b6225873f205db19b1034fb63c54c790",
+      "cases": 15,
+      "machine": "x86_64",
+      "python": "3.14.8",
+      "state": "QUALIFIED_FOCUSED_ONLY",
+      "source_before_after_held": true,
+      "image_held": true,
+      "summary_head_unknown_preserved": true
+    }
+  ],
+  "input_bridge": {
+    "tested97d6_to_current7d91": "Only HANDOFF changed; no product/package/config/grant/docs-spec changes.",
+    "all2023_other_Git_blobs_and_modes_exact_parent_proof": true,
+    "proof_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\si5-auth-echo-remedy-20261031\\final-gate-red-repair-v1\\CURRENT-MAIN-SIZE.json",
+    "proof_sha256": "2f9748cf0ede008f29f17fd737d09ae7ea8c33509550be5727893f6a82ad407c",
+    "independently_completed_current_file_byte_audit": 2023,
+    "audit_basis": "Prior reviewer command completed the loop asserting every current non-HANDOFF file SHA against the tested manifest before stopping at its final hardcoded count assertion. No file-specific hash assertion failed. Manifest-only follow-up proves the loop count2023; no completed hashes repeated.",
+    "reviewer_count_assertion_stop_preserved": {
+      "unqualified_stop": "Expected2022 after full completed loop; actual2023 because this SI5 manifest contains no deploy/router/bootstrap.toml entry.",
+      "actual_correction": "Metadata count only; no source/native/guard change. SAME review report remained82a4e329 until this write.",
+      "no_bootstrap_body_read": true
+    },
+    "native_scope": "Two originally failed metadata/oracle guards plus actually affected entire frozen-boundary module, exact15 each leg. No fresh authoritative whole gate."
+  },
+  "SIZE": {
+    "status": "CLOSED_FOR_ACTUAL_BOUNDED_FINAL192_BUNDLE",
+    "actual_final_numstat": "1\t0\tdocs/HANDOFF.md\n2\t2\tsrc/trader_safebox/data/MANIFEST.toml\n54\t9\tsrc/trader_safebox/gate/websock.py\n1\t1\ttests/architecture/test_tripwires.py\n122\t0\ttests/safebox/gate/test_websock.py\n",
+    "actual_lines_including_HANDOFF": 192,
+    "SAFE_BOX_limit": 200,
+    "all_five_followup_cases_preserved": true,
+    "source_and_retained_first40_test_AST_held": true,
+    "no_commit_count_or_test_assertion_cut_waiver": true,
+    "final_classifier_manual_flags_approvals": "OPEN separately; SIZE numeric qualification does not clear them."
+  },
+  "test_count_manual_rationale": "Mechanical expected token inventory4→5 exactly matches sole new ListenKey annotation under same path/rule/token. All pinned grant triples, other counts and complete test AST held. No general grant/exemption or removed assertions/tests. Retain any mechanical final flag and required review instead of waiving classifier.",
+  "original_failure_disposition": {
+    "wholegate_raw": "9dbcbae40de8f6dff9adfbbc65bbe55fb09cca6935a2d099425c00a872ef3a9f",
+    "wholegate": "RED_UNCHANGED",
+    "A": {
+      "passed": 46123,
+      "failed": 2,
+      "existing_allowed_skip": 1
+    },
+    "B": {
+      "passed": 46122,
+      "failed": 3,
+      "existing_allowed_skip": 1
+    },
+    "B_flood_failed_only_raw": "058371787f15f00d0c7dbb54f7032ee1a85846718ea3af02f0e80ae754f265a1",
+    "B_flood_failed_only": "FOCUSED1_PASS_ONLY_not_fixed_flake_or_wholegate",
+    "original_target_ARM_cold_and_retry": "RED_OPEN"
+  },
+  "remaining": [
+    "Required authoritative final-candidate fullgate disposition remains OPEN; original whole RED cannot be upgraded by15+15 passes.",
+    "Persistent target ARM cold-risk result0 requirement and actual producer fix/source/native qualification remain OPEN.",
+    "Final manual flags/classifier, independent SafeBox review/approval/token/install rules as applicable, verified merge/release remain OPEN."
+  ],
+  "merge_ready": false,
+  "whole_SI5_P5_P6_accepted": false,
+  "reviewer_native_source_Git_docs_actions": false,
+  "prior_report_sha256": "82a4e329ecc8d91f760c2ef4e130e63e1c6dfab302334aae299cbabc6232658f"
+}

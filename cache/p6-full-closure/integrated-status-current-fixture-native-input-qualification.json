@@ -1,0 +1,119 @@
+{
+  "status": "CLOSED0_BOUNDED_STATUS_CURRENT_SOURCE_AND_FIXTURE_INPUT_NATIVE_QUALIFIED",
+  "at_utc": "2026-10-31T22:50:03.172508+00:00",
+  "reviewer": "/root/p7_integrated_review",
+  "same_integrated_batch": true,
+  "scope": "Local Core status-current primitive and failed protected-permit DATA input only; no authenticated transport/factory activation.",
+  "source_head": "2232521a8181614117731d6c2a3cb76b06b26560",
+  "zip_sha256": "c36007c8d428e74cf50b97cb898a86a6a93d0af6e24f5150dbf6534677754c97",
+  "Git_file_count": 2187,
+  "source_pin": "f9943c8ad65e83db179f9cf26d448e0e0c9ccdff790538487a27a3f4979882a9",
+  "repaired_test_pin": "1a8c343c6b331d4f03ba09e130ed1ede143ad514118afe321b8dd69195a12c5c",
+  "prior_source_receipt_sha256": "42679536f2ddbd6203ade33e9d6d71131435a02a52f082fd7dbb8c8d45337aa8",
+  "source_review": "CLOSED0 retained; actual source f994 unchanged, nine qualified dependency inputs unchanged.",
+  "fixture_repair": {
+    "READY_sha256": "a4b123cdf630e8eabb9e189cffc676067503d7cc083eea36099c32d7372a018d",
+    "old_test_pin": "a1ad979590123fbef112154f1303eb85eba1aa36c6f58080002a93e2799f4034",
+    "only_function": "test_actual_permit_replacement_blocks_code_identity_even_with_same_hello",
+    "path": "tests/unit/service/test_brain_status_current.py",
+    "lines": "214-217",
+    "mechanism": "Real owned sibling receives identical altered bytes, chmod to the actual old protected mode, atomic Path.replace into fixed fixture path. Parent remains tester-owned DATA; no Root/UID/fstat/syscall or production guard fake.",
+    "entire_module_AST_exact_after_restoring_only_this_function": true,
+    "final_pytest_raises_subtree_exact": true,
+    "all_other_imports_defs_fixtures_params_payloads_assertions_held": true,
+    "fixture_issue_STATUS_CURRENT_INPUT_01": "CLOSED by actual reachable revalidate refusal in failed-only pass; no production bypass finding."
+  },
+  "original_native": {
+    "head": "2041c77405d83c6d64a98b265b7d85db42f3ea49",
+    "result_sha256": "6d5708bdad16199f1e5d0318c4cd0b44dfb233162aa33e626131aeea7863854e",
+    "log_sha256": "a6d2104cc0ff2ad5fe7196cb8e3d291aae94f33676a1b6279972075cea8c3ccf",
+    "outcomes": {
+      "passed": 763,
+      "failed": 1
+    },
+    "state": "RED_PRESERVED",
+    "failure": "PermissionError at original214 before intended refusal",
+    "qualified_false_preserved": true
+  },
+  "x86_failed_only": {
+    "result_sha256": "7495454c5281815f3fe57f3bb5a517a14cf0fcd01c1277f4ed26cce1b8bd0d09",
+    "log_sha256": "143a946d543f784bc7ef6cc9e4160f99bbe10b20a783893a628f93ce9e0d9415",
+    "head": "2232521a8181614117731d6c2a3cb76b06b26560",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "outcomes": {
+      "passed": 1
+    },
+    "skip_deselect_error": 0,
+    "source_before_after_empty": true,
+    "image_held": true,
+    "state": "QUALIFIED_FOCUSED_ONLY"
+  },
+  "retained763_input_bridge": {
+    "exact_manifest_delta": [
+      "docs/HANDOFF.md",
+      "tests/unit/service/test_brain_status_current.py"
+    ],
+    "all_other2185_recorded_file_hashes_exact": true,
+    "retained_breakdown": {
+      "new_component_cases": 12,
+      "architecture_cases": 751
+    },
+    "shared_call_path_inputs": "All production sources, packages, docs/spec, grants, config, scanners, fixtures/imports/constants unchanged. Only one private case function body changes; shared current_data is per-case and imported helpers remain exact. Six retained architecture modules have no HANDOFF/status-current-test-file reads; production/import/global scan roots and rule inputs unchanged.",
+    "verdict": "763 original passes retained on actual inputs; not a fresh764 result and not original whole RED upgraded."
+  },
+  "first_ARM13": {
+    "result_sha256": "60672676715729d7a4baee829707d5c4a0b897cf21a0667ef68877bcce6f47eb",
+    "log_sha256": "afdcf255d7b4a65fc86fb127526eba7d867127d6dfb1e9031c9415e63ed7b6b8",
+    "state": "QUALIFIED_NATIVE_STATUS_CURRENT_POLICY_PROJECTION_ONLY",
+    "qualified": true,
+    "outcomes": {
+      "passed": 13
+    },
+    "skip_deselect_error": 0,
+    "native_machine": "aarch64",
+    "python": "3.14.8",
+    "remote_removed": true,
+    "after": [],
+    "wrapper_sha256": "b503b14dadd93e837f0f51f6c9d5407def9cc66153e26392c58752eec3ec5195",
+    "wrapper_AST_basis": "Every definition/function/guard exact reviewed a78a8d73 wrapper; only fixed selector and status label changed.",
+    "actual_pack_sha256": "95852e7b4592d44cbf0bf4efcc43cff8c251a6233b013a0ee777b132fe1803c5",
+    "all2186_included_member_hashes_independently_verified": true,
+    "exact_job_and_venv": {
+      "schema": "linux-gate-router-job-v1",
+      "label": "P6-STATUS-CURRENT13-ARM-PROJECTED",
+      "mode": "pytest",
+      "leg": "B",
+      "args": [
+        "tests/unit/service/test_brain_status_current.py"
+      ],
+      "venv": "de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817",
+      "files": 2186
+    },
+    "execution_projection_files": 2186,
+    "Git_files": 2187,
+    "exclusion_only": "deploy/router/bootstrap.toml under held official secret-name policy; its body never read/copied",
+    "pack_exact_full_Git_tree": false,
+    "full_image_bootstrap_acceptance": false,
+    "summary_head_unknown_preserved": true,
+    "DATA_component_limits": "Actual journal/protected tester context/retirement, but installation/native identity/clock/HUMAN/auth channel leaves DATA; not production Core1001/current authenticated HELLO/approved installation or Root/P0."
+  },
+  "bounded_SIZE": {
+    "production_lines": 156,
+    "test_lines": 233,
+    "source_test_total": 389,
+    "if_same2_coordination_lines": 391,
+    "below_CORE400": true,
+    "whole_PR48_final_split_manual_flags_SI925": "OPEN"
+  },
+  "remaining_mandatory": [
+    "Actual BrainService constructor/caller using same Runtime/publisher.",
+    "Authenticated actual Core-to-SafeBox StatusIdentityPort transport and consumer; default identityNone/HELD remains.",
+    "Full IR26 current Root expiry/race/cancellation, factory/ARM/production/P0 acceptance.",
+    "Whole authoritative gates, final actual split/manual classification/reviews, verified merge/release/deploy."
+  ],
+  "merge_ready": false,
+  "whole_phase6": "OPEN",
+  "reviewer_native_Git_source_docs_actions": false,
+  "prior_report_sha256": "4000becbeadbff15e4c3762d7777122a0ed6f86a0be2bfd0c71fda9ad8742f2e"
+}

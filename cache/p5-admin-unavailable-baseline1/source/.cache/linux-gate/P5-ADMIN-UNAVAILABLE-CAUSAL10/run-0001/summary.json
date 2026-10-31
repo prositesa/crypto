@@ -1,0 +1,134 @@
+{
+ "label": "P5-ADMIN-UNAVAILABLE-CAUSAL10",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/service/test_admin_unavailable_effects.py::test_every_absent_effect_owner_refuses_before_audit_effect_or_run_identity[live.stop]",
+  "failed: tests/unit/service/test_admin_unavailable_effects.py::test_every_absent_effect_owner_refuses_before_audit_effect_or_run_identity[emergency.stop]",
+  "failed: tests/unit/service/test_admin_unavailable_effects.py::test_every_absent_effect_owner_refuses_before_audit_effect_or_run_identity[emergency.close_all]",
+  "failed: tests/unit/service/test_admin_unavailable_effects.py::test_every_absent_effect_owner_refuses_before_audit_effect_or_run_identity[emergency.cancel_entries]",
+  "failed: tests/unit/service/test_admin_unavailable_effects.py::test_every_absent_effect_owner_refuses_before_audit_effect_or_run_identity[risk.resume]",
+  "failed: tests/unit/service/test_admin_unavailable_effects.py::test_every_absent_effect_owner_refuses_before_audit_effect_or_run_identity[limits.set]",
+  "failed: tests/unit/service/test_admin_unavailable_effects.py::test_every_absent_effect_owner_refuses_before_audit_effect_or_run_identity[recon.resolve]",
+  "failed: tests/unit/service/test_admin_unavailable_effects.py::test_missing_run_identity_refuses_even_when_real_desk_port_is_present[emergency.stop]",
+  "failed: tests/unit/service/test_admin_unavailable_effects.py::test_missing_run_identity_refuses_even_when_real_desk_port_is_present[emergency.close_all]",
+  "failed: tests/unit/service/test_admin_unavailable_effects.py::test_missing_run_identity_refuses_even_when_real_desk_port_is_present[emergency.cancel_entries]"
+ ],
+ "started_utc": "2026-10-31T23:03:55.678088+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 119412,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 23.2,
+   "tail": "{\"files\": 2025, \"directories\": 183, \"skipped\": 0}",
+   "files": 2025,
+   "directories": 183,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.9,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 7.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 10
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_admin_unavailable_effects.py::test_every_absent_effect_owner_refuses_before_audit_effect_or_run_identity[live.stop]",
+      "kind": "failed",
+      "fingerprint": "905d6200243ee6e1e9e142aeddfb02434a7368e5b0db06fd13386f80c8369365",
+      "lines": [
+       "E           AttributeError: 'NoneType' object has no attribute 'stop_live'"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_admin_unavailable_effects.py::test_every_absent_effect_owner_refuses_before_audit_effect_or_run_identity[emergency.stop]",
+      "kind": "failed",
+      "fingerprint": "49ffdc33dc566e140d10297905bc2312a46f738a543ccf2dc32daf13d47a3380",
+      "lines": [
+       "E               AttributeError: 'NoneType' object has no attribute 'emergency_stop'"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_admin_unavailable_effects.py::test_every_absent_effect_owner_refuses_before_audit_effect_or_run_identity[emergency.close_all]",
+      "kind": "failed",
+      "fingerprint": "e15b0f38b8b818b311144d6ef5b4c909c93e64cca21d75171dadd4c8880b3e9d",
+      "lines": [
+       "E               AttributeError: 'NoneType' object has no attribute 'close_out'"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_admin_unavailable_effects.py::test_every_absent_effect_owner_refuses_before_audit_effect_or_run_identity[emergency.cancel_entries]",
+      "kind": "failed",
+      "fingerprint": "080c6c7a1abf0b29d199034a23261909fc82d005eb12662d28bdccd0808f97b9",
+      "lines": [
+       "E               AttributeError: 'NoneType' object has no attribute 'cancel_entries'"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_admin_unavailable_effects.py::test_every_absent_effect_owner_refuses_before_audit_effect_or_run_identity[risk.resume]",
+      "kind": "failed",
+      "fingerprint": "e411e00861a72517558d15e02d19c1bf2f27304ffac7e50ebf9a177f096c7d99",
+      "lines": [
+       "E               AttributeError: 'NoneType' object has no attribute 'resume_human'"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_admin_unavailable_effects.py::test_every_absent_effect_owner_refuses_before_audit_effect_or_run_identity[limits.set]",
+      "kind": "failed",
+      "fingerprint": "a247e764fbef56f3192e17c19589dcdfd52f2721acf6bc426b146287aa106a0b",
+      "lines": [
+       "E           AttributeError: 'NoneType' object has no attribute 'set_limit'"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_admin_unavailable_effects.py::test_every_absent_effect_owner_refuses_before_audit_effect_or_run_identity[recon.resolve]",
+      "kind": "failed",
+      "fingerprint": "901f600d6b7fb96450874823014fa68a742f51b5dc0edd1a91c2fdd81ee0b04c",
+      "lines": [
+       "E           AttributeError: 'NoneType' object has no attribute 'resolve'"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_admin_unavailable_effects.py::test_missing_run_identity_refuses_even_when_real_desk_port_is_present[emergency.stop]",
+      "kind": "failed",
+      "fingerprint": "216471112d6cd8a48d5f914b6d08846591f74c07e164d3163a15405a2f2c9634",
+      "lines": [
+       "E           TypeError: 'NoneType' object is not callable"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_admin_unavailable_effects.py::test_missing_run_identity_refuses_even_when_real_desk_port_is_present[emergency.close_all]",
+      "kind": "failed",
+      "fingerprint": "216471112d6cd8a48d5f914b6d08846591f74c07e164d3163a15405a2f2c9634",
+      "lines": [
+       "E           TypeError: 'NoneType' object is not callable"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_admin_unavailable_effects.py::test_missing_run_identity_refuses_even_when_real_desk_port_is_present[emergency.cancel_entries]",
+      "kind": "failed",
+      "fingerprint": "216471112d6cd8a48d5f914b6d08846591f74c07e164d3163a15405a2f2c9634",
+      "lines": [
+       "E           TypeError: 'NoneType' object is not callable"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

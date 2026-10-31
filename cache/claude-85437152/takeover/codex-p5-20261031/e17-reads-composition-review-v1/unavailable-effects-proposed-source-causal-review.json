@@ -1,0 +1,139 @@
+{
+  "format": "e17-unavailable-effects-proposed-source-and-actual-causal-review-v1",
+  "at_utc": "2026-10-31T23:08:51.894163+00:00",
+  "reviewer": "/root/p7_integrated_review",
+  "same_integrated_batch": true,
+  "source_review_status": "CLOSED0_BOUNDED_OPTIONAL_ABSENT_EFFECT_GUARDS_PROPOSED_ONLY",
+  "READY_sha256": "9f77f41fb7bbfda696433d74993fdcf7e9ff8343fff2963ba757c88247b90f42",
+  "source": {
+    "proposed_api_sha256": "0c92603e0f16465c9ecc78d9adba8de59435c7179faa51e23cfd0c2feb59d17b",
+    "base_api_sha256": "a4dbbf4460d0e3fbed5b0d6f1a7bdc986d808fd7701970badd82e223ca67ede9",
+    "new_test_sha256": "7bbfe12c9e31c6940cb8d703d6727d3be68810e5f2e0001ab8a03c46fd0a1c4b",
+    "proposed_api_not_adopted_at_review": true,
+    "retained_full_E17_API_identical_prior_review_pin": true,
+    "current_baseline_head": "bc6fd32779bdaef9832b1079716fa5235f8f1273"
+  },
+  "source_assessment": [
+    {
+      "path": "src/trader/admin/api/api.py",
+      "lines": "107-119;170-188",
+      "judgment": "Five private composition fields explicitly nullable; no public wire/verb/peer/default grant added. Absent desk returns UNAVAILABLE before deadline/run identity/effect. Absent run_id refuses only emergency paths; live.stop retains exact bound reducing behavior without writable audit or run_id."
+    },
+    {
+      "path": "src/trader/admin/api/api.py",
+      "lines": "190-215",
+      "judgment": "Native peer matrix remains the first handle guard. HUMAN-only risk and ceiling-bound limit page redirects precede missing-port refusal. _available is a pure per-request None check; absent effect owner returns UNAVAILABLE before actual audit append or any effect. Bound authority still commits audit first and returns AUDIT_FAILED on failure."
+    },
+    {
+      "path": "src/trader/admin/api/api.py",
+      "lines": "217-243",
+      "judgment": "Defensive None checks also in _effect. Complete old bound branches/error mapping and same owner calls retained; no new RiskState construction, direct Store/SQL or Core exchange IO, permission/authority widening or fabricated producer/freshness."
+    }
+  ],
+  "findings": [],
+  "test_assessment": {
+    "functions": 7,
+    "literal_cases": 42,
+    "reserved_request_absent": true,
+    "new_real_inputs": "Actual Store WriterThread and core.db StoreControlAudit/Audit; durable audit head/sequence and total_changes sampled. Real owner close/reopen tests audit failure. Effect ports, run/clock and peer IDs are explicitly DATA.",
+    "meaningful_controls": "7 missing owners+3 missing run_id;21 forbidden peers including bool;4 HUMAN page redirects before availability; live.stop no run_id/no writable audit;3 bound audit-first and3 audit-failure cases. All old tests unchanged.",
+    "not_acceptance": "No native SO_PEERCRED1001/1002, service/factory/portal/manual intake or exchange effect authority is proved."
+  },
+  "actual_causal_baseline": {
+    "result_sha256": "f6480229d8190eb2b9b3f58d47afae1720ed2c4cd55b0ad5c85ee1e0f6968ee8",
+    "raw_sha256": "7d57fd9265d64623aadc19c44ebdce953e2be42f95491566c129eaac88ec63d4",
+    "head": "bc6fd32779bdaef9832b1079716fa5235f8f1273",
+    "zip_sha256": "cedd9477583bf3aae2f76e09ae2c8afdcb977ab3ba71b9e43f26fc984253801e",
+    "files": 2025,
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "outcomes": {
+      "failed": 10
+    },
+    "cause": "Seven exact old None effect-owner AttributeErrors and three None run_id TypeErrors on intended old API paths. Real owner fixture reached; no collection/fixture precondition failure.",
+    "source_before_after_empty": true,
+    "image_held": true,
+    "qualified_false_and_floor_message_preserved": true,
+    "unreached_assertions": "Because old call raises, downstream UNAVAILABLE/no-effect/no-runid/no-audit assertions are not credited; they require actual repaired run.",
+    "no_product_fix_or_native_PASS_inferred": true
+  },
+  "dependency_qualification": {
+    "ready11readonlypins_match_actual_baseline_manifest": true,
+    "pins": {
+      "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+      "src/trader/admin/api/api.py": "a4dbbf4460d0e3fbed5b0d6f1a7bdc986d808fd7701970badd82e223ca67ede9",
+      "src/trader/admin/audit/audit.py": "2578bc295de99075d9efcd401fc9a061b3d5c4944a5644996bb5bc58f69ef29a",
+      "src/trader/store/audit_db.py": "d0cd6a3100e8a5523a812dc96ac35555c92f99653a9987d2ec2c64f3b17e1df5",
+      "src/trader/store/connection.py": "9afb2c6047e85165ad2d3a94f7fd70a369ec3707b7e1666eb999cfbbf22db68f",
+      "src/trader/store/writer_thread.py": "f2220c640c3e935731ce78ac45b12288583648f1e4ca66f045ddf29a1221ee56",
+      "src/trader/sys/service/admin_wiring.py": "02e1aaeacf03a8e52915e248ba738301289d6f9335b0d3df88f34d87f89f9929",
+      "src/trader_domain/admin_wire.py": "a5a0725af3b44477582df70ce4d89619dee6288c72af5691c5be505d0586a542",
+      "tests/unit/service/test_admin_api.py": "a03af10337ddd3e3322510002f8d800f515fe4cbd27713b23432a700ceecb738",
+      "tests/unit/service/test_admin_wire.py": "6436ad3884f5d5e9e6509674e10e84cac3daae7c50c5030be1a95f0db6ef0331",
+      "tests/unit/service/test_admin_wiring.py": "8dc31995ab9868369281b1da425c9634b0496190cddaa8e8103fdac7cab71078"
+    },
+    "retained_full_API_source_review_reusable": "Same0c926 API pin already in retained full E17 source review; this bounded review checks its exact a4db delta/current dependency custody without importing old whole629/612/native13e49 acceptance.",
+    "affected_old_required": {
+      "basis": "Availability guards touch _reduce/_authority/_effect; select bound reducing, both safe-box-page paths, real audit-first success/refusal and fixed effect refusal compatibility. No full533 composition module adoption/replay.",
+      "cases": 22,
+      "functions": 5,
+      "selectors": [
+        {
+          "cases": 1,
+          "function_AST": "99b5aea37d97b71ec20b8d331796f5436aef415a26d96654343d90b3ffab7def",
+          "selector": "tests/unit/service/test_admin_api.py::test_the_reducing_verbs_call_the_desk_as_the_kernel_peer"
+        },
+        {
+          "cases": 1,
+          "function_AST": "6fc60a0545269e719f09cfb0e0e3b2f10c9ef3033a17ce114d22a41751d6df18",
+          "selector": "tests/unit/service/test_admin_api.py::test_limits_set_of_a_ceiling_bound_key_points_to_the_safe_box_page"
+        },
+        {
+          "cases": 18,
+          "function_AST": "237e4ea46eef40b39b1b26034f6bef06475087fb8ab356b9ccfca633b4d5f441",
+          "selector": "tests/unit/service/test_admin_api.py::test_risk_resume_of_a_human_only_trip_points_to_the_safe_box_page"
+        },
+        {
+          "cases": 1,
+          "function_AST": "07582e2f52a4b5268d51140ec55a601007317bbad632cab380378858b9cabef5",
+          "selector": "tests/unit/service/test_admin_api.py::test_an_authority_verb_writes_its_audit_row_first_and_stops_when_it_cannot"
+        },
+        {
+          "cases": 1,
+          "function_AST": "856f70d476f776d5788d4b702d55df6da338784ca8291cbd384151b26e6589b4",
+          "selector": "tests/unit/service/test_admin_api.py::test_refused_effects_answer_fixed_codes"
+        }
+      ]
+    },
+    "old_bound_behavior_not_inherited_until_meaningful_current_input_qualification": true
+  },
+  "effective_scope": {
+    "P5_plan": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+    "SI_plan": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+    "P5_refs": [
+      "1682-1711 E17 same peer matrix/audit-before-effect/required arm64+container acceptance",
+      "2282-2289 AM5 preserves HUMAN-only and ceiling edit SafeBox ownership/no plaintext credential verb"
+    ],
+    "advisory_CORE": "Denial-only absent composition handling within E17; not a new effect/IO/peer/grant or default composition activation.",
+    "SIZE": {
+      "source_changed_lines": 36,
+      "test_lines": 276,
+      "source_test_total": 312,
+      "CORE400_limit": 400,
+      "headroom_for_actual_coordination": 88,
+      "final_bundle_numstat_classifier_manual_flags_required": true
+    },
+    "manual_TEST_WEAKENING": "No old test/assertion removal, skip/xfail, lowered budget or conftest change; retain final classifier flags/reviews as applicable."
+  },
+  "remaining": [
+    "Parent preserve actual10RED then claim/adopt/freeze proposed0c926 under existing owner.",
+    "First new42 and concretely affected22 old cases on real current inputs plus appropriate architecture/ARM/fullgate qualification.",
+    "Actual production service/factory/engine/control/portal/native-peer composition and all remaining E17 acceptance.",
+    "Final SIZE/manual classification/reviews/fullgates/verified merge/release; wholePhase5/6 remains OPEN."
+  ],
+  "merge_ready": false,
+  "phase5_closed": false,
+  "P6_judgement": "UNCHANGED",
+  "reviewer_native_Git_source_docs_actions": false,
+  "prior_report_sha256": "56b0b8b4bc009e315059b5b9b6289a5bdcccc46a5e97528c53982b994f9fe594"
+}

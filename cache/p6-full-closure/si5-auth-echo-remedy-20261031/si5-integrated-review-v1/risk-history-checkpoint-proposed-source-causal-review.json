@@ -1,0 +1,83 @@
+{
+  "format": "risk-history-checkpoint-proposed-source-and-actual-causal-review-v1",
+  "at_utc": "2026-10-31T23:07:52.811294+00:00",
+  "reviewer": "/root/p7_integrated_review",
+  "same_integrated_batch": true,
+  "source_review_status": "CLOSED0_BOUNDED_PROPOSED_SCENARIO_INPUT_SCHEDULING_ONLY",
+  "READY_sha256": "d8f6b36fc42ce3ada4a1af5c6ae4ceb29e37760a1c9a42d58f8a8fd4f5ec1d40",
+  "harness_v2_READY_sha256": "ff28cc1e93525aa012178d4c541427d444b53bb2b6c1f0a58cd91b3914d6dc2f",
+  "source": {
+    "proposed_support": "e7cec4028c65bb0f07167753c594b46962da760e6833d930a8bd87ddc16f7d91",
+    "unchanged_old_support": "a74b7b6bb04517f6c5c67bb96c02ea5bad3a5fdcbcbdcbf34ce29f804ea957f5",
+    "original_new_test": "a8965c47b170ec8a7d540ebf91e273e01ba867dde48449f1b9cedbf10d86185b",
+    "harness_v2_test": "74ed89e25d9ce82fecc59b90acec9e21c05edb136aa7dd23397772ff51415429",
+    "proposed_support_adopted": "NO_cache_only_at_review"
+  },
+  "source_assessment": [
+    {
+      "path": "tests/unit/ctl/risk_support.py",
+      "lines": "71-78;241-244",
+      "judgment": "Owned asyncio.Event and loop.call_later(0, ready.set) create an actual timer checkpoint, not a wall-clock delay. Already-due callbacks may enqueue their readers before this request resumes expensive history parsing. The TimerHandle is canceled in finally including task cancellation; no timer/task lifetime debt introduced."
+    },
+    {
+      "path": "tests/unit/ctl/risk_support.py",
+      "judgment": "Independently normalized only _history_turn await back to asyncio.sleep(0) and removed the new helper; complete old module AST exact. Old captured now_ms, bounds/row formula/Decimal/response/defaults/catalog atomicity, actual Clock/default preview/wait10/limits/credential oracle unchanged. No synthesized fresh mark/top/quality or changed product threshold."
+    },
+    {
+      "path": "tests/unit/ctl/test_risk_history_scheduling.py",
+      "judgment": "All three old async bodies/arguments are exact inside new ordinary sync pytest functions calling asyncio.run. Unsupported pytest-asyncio decorators removed without plugin/dependency addition, payload/assertion/time budgets preserved. Fixed actual loop due-timer ordering,32 exact wire cases over8frames×2limits×2end bounds, and cancellation/request accounting/next-request usability are meaningful."
+    }
+  ],
+  "findings": [],
+  "actual_causal_baseline": {
+    "result_sha256": "3f4d6c9474724843e228b66de2723c564066e3629f3eb4e54b69232b92c16291",
+    "raw_sha256": "f3af447041fb623c8834e4f9d126c31b3bc7ad2c1464cded5f8e2fd6562a675f",
+    "head": "08f85be9f0bb4d3984aec57f76b582b2cf78acaa",
+    "zip_sha256": "080999ab2f3a963f177fc87a8ca40b4be81a446e85a42dca97b658be84b15a97",
+    "files": 2025,
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "outcomes": {
+      "failed": 1
+    },
+    "failure": "Actual intended assert: history-response precedes timer-reader on unchanged a74 sleep(0) source.",
+    "source_before_after_empty": true,
+    "image_held": true,
+    "original_qualified_false_and_floor_message_preserved": true,
+    "causal_extent": "Reached intended scheduling assertion; this supports the specific synthetic response/timer ordering defect, not a repaired original cold risk0 or product performance requirement."
+  },
+  "preserved_collection_stop": {
+    "raw": "1fe677eb0170ef99645bdd9ed169886dde82dd63a95b785d9ac074596070811f",
+    "state": "UNQUALIFIED_COLLECTION_ERROR_NO_CAUSE",
+    "not_causal_proof": true
+  },
+  "retained_HTTP_facts": {
+    "source": "0fb53a202",
+    "raw": "0e49be3da13298e35049ba0cb857574f96e0266fc78e594ec0b79b7ac2c8b87b",
+    "extent": "216B two-row request ~2929.854ms vs isolated53KB history ~20–23ms and late tick; timer scheduling contributes a concrete hypothesis, not proof of complete latency recovery. pages0 reports completed HistoryReport collections, not no fetched pages."
+  },
+  "SIZE": {
+    "existing_support_changed_lines": 19,
+    "harness_v2_new_test_lines": 164,
+    "twofile_total": 183,
+    "CORE400_below": true,
+    "final_bundle_coordination_actual_numstat": "PARENT_FINAL_SCOPE_PROOF_REQUIRED",
+    "mechanical_TEST_WEAKENING": "No old test/assert/skip/xfail/Hypothesis/deadline change; shared synthetic input scheduling is a meaningful changed input, so do not inherit old full-graph passes."
+  },
+  "effective_scope": {
+    "P5_plan": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+    "SI_plan": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+    "ownership": "P5/R12 existing synthetic scenario repair only, no Phase9/product risk/Claude Gate source work.",
+    "class_advisory": "CORE; final SI925/955/958 classifier/manual/gates debt retained."
+  },
+  "remaining": [
+    "Parent claim/adopt/freeze proposed support after preserving actual causal baseline.",
+    "First repaired34 and meaningful affected full-graph scenario paths on exact new inputs; no old GREEN inheritance.",
+    "Actual unchanged original cold --wait-s10/result0/assert0/credentials oracle on target ARM (and affected x86) must be satisfied; no original failure upgrade from timer unit pass.",
+    "Required authoritative final gates/manual classification/reviews/verified merge/release and wholePhase5/6 remain OPEN."
+  ],
+  "merge_ready": false,
+  "whole_SI5_P5_P6_accepted": false,
+  "reviewer_native_Git_source_docs_actions": false,
+  "prior_report_sha256": "8f30c5e34c3a54ba0963ac726aaccfae4d104a6f8dfc92531e955af4ab804d71"
+}

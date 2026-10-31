@@ -1,0 +1,72 @@
+{
+  "risk_support-ruff-final": {
+    "exit": 0,
+    "argv": [
+      "check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+      "--stdin-filename",
+      "tests/unit/ctl/risk_support.py",
+      "-"
+    ]
+  },
+  "risk_support-format-final": {
+    "exit": 0,
+    "argv": [
+      "format",
+      "--check",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\risk-stream-remedy-20261101\\history-checkpoint-v1\\files\\tests\\unit\\ctl\\risk_support.py"
+    ]
+  },
+  "test_risk_history_scheduling-ruff-final": {
+    "exit": 0,
+    "argv": [
+      "check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+      "--stdin-filename",
+      "tests/unit/ctl/test_risk_history_scheduling.py",
+      "-"
+    ]
+  },
+  "test_risk_history_scheduling-format-final": {
+    "exit": 0,
+    "argv": [
+      "format",
+      "--check",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\risk-stream-remedy-20261101\\history-checkpoint-v1\\files\\tests\\unit\\ctl\\test_risk_history_scheduling.py"
+    ]
+  },
+  "mypy": {
+    "exit": 0,
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "mypy",
+      "--strict",
+      "--config-file",
+      "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\risk-stream-remedy-20261101\\history-checkpoint-v1\\mypy-cache",
+      "--shadow-file",
+      "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\ctl\\risk_support.py",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\risk-stream-remedy-20261101\\history-checkpoint-v1\\files\\tests\\unit\\ctl\\risk_support.py",
+      "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\ctl\\risk_support.py",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\risk-stream-remedy-20261101\\history-checkpoint-v1\\files\\tests\\unit\\ctl\\test_risk_history_scheduling.py"
+    ],
+    "locked": true,
+    "shadow_proposed_existing_source": true
+  },
+  "source_hashes": {
+    "tests/unit/ctl/risk_support.py": "e7cec4028c65bb0f07167753c594b46962da760e6833d930a8bd87ddc16f7d91",
+    "tests/unit/ctl/test_risk_history_scheduling.py": "a8965c47b170ec8a7d540ebf91e273e01ba867dde48449f1b9cedbf10d86185b"
+  }
+}

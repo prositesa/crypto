@@ -1,0 +1,23 @@
+line-too-long: Line too long (103 > 100)
+  --> tests\unit\ctl\test_risk_history_scheduling.py:79:101
+   |
+77 |         assert order == ["timer-reader", "history-response"]
+78 |         assert http.requests == [value]
+79 |         assert reply.body == response(_original_rows(value, http.clock.now_utc_ns() // NS_PER_MS)).body
+   |                                                                                                     ^^^
+80 |     finally:
+81 |         handle.cancel()
+   |
+
+line-too-long: Line too long (103 > 100)
+   --> tests\unit\ctl\test_risk_history_scheduling.py:119:101
+    |
+117 |         reply = await http.send(value, DEADLINES)
+118 |         assert http.requests == [value, value]
+119 |         assert reply.body == response(_original_rows(value, http.clock.now_utc_ns() // NS_PER_MS)).body
+    |                                                                                                     ^^^
+120 |     finally:
+121 |         handle.cancel()
+    |
+
+Found 2 errors.

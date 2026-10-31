@@ -1,0 +1,27 @@
+{
+  "new": [
+    "tests/unit/service/test_admin_composition.py::test_core_writer_getter_returns_only_the_same_open_native_owner",
+    "tests/unit/service/test_admin_composition.py::test_factory_is_deferred_and_actual_server_owns_endpoint_without_closing_store",
+    "tests/unit/service/test_admin_composition.py::test_composed_api_uses_real_rows_reads_and_audit_on_that_single_owner",
+    "tests/unit/service/test_admin_composition.py::test_production_ports_bind_same_unopened_runtime_to_deferred_factory",
+    "tests/unit/service/test_admin_composition.py::test_real_service_lifetime_closes_composed_server_before_same_store_on_every_path",
+    "tests/unit/service/test_admin_composition.py::test_uncomposed_live_stop_is_unavailable_before_audit"
+  ],
+  "case_counts": {
+    "test_core_writer_getter_returns_only_the_same_open_native_owner": 1,
+    "test_factory_is_deferred_and_actual_server_owns_endpoint_without_closing_store": 1,
+    "test_composed_api_uses_real_rows_reads_and_audit_on_that_single_owner": 1,
+    "test_production_ports_bind_same_unopened_runtime_to_deferred_factory": 1,
+    "test_real_service_lifetime_closes_composed_server_before_same_store_on_every_path": 4,
+    "test_uncomposed_live_stop_is_unavailable_before_audit": 1
+  },
+  "new_functions": 6,
+  "new_cases": 9,
+  "genuinely_affected_old_direct_production_factory": [
+    "tests/unit/service/test_app.py::test_actual_public_factory_receives_same_settings_and_resolves_real_group",
+    "tests/unit/service/test_execution_store.py::test_production_factory_binds_actual_runtime_with_validated_registered_wait_budget"
+  ],
+  "unchanged_early_refusal": "test_missing_or_unchecked_configuration_is_refused_before_external_owners reaches unchanged _journal_timeout_ms before new store/factory; no automatic replay requested.",
+  "other_injected_service_defaults": "ServerFactory interface and ServicePorts default CoreServer unchanged; copied four-phase new lifetime case explicitly covers composed factory.",
+  "native_UNRUN": true
+}

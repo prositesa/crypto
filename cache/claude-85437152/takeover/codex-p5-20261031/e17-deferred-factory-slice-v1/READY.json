@@ -1,0 +1,30 @@
+{
+  "format": "e17.deferred.factory.READY.v1",
+  "state": "READY_STATIC_ONLY",
+  "claim_sha256": "1ce1e604b6f266d393dbfb6254ff2e8d363f6b010bc4ca9294e6a284cb4a1d18",
+  "source": {
+    "src/trader/sys/service/admin_composition.py": "fc173832dcc1ed2296ce6e32b91648ece375338c6d84cb287122abfe8990c4bd",
+    "src/trader/store/runtime.py": "f1723706fdeaae1bfff32002ce7102182ac9414ae41bc9d22a913cb43de94609",
+    "src/trader/sys/service/app.py": "8fe1f88ca0f8a75fb6ecd04004c416f04a3c8fa26a2d431936bcf5b6718d458e",
+    "tests/unit/service/test_admin_composition.py": "ca3b3288d9c84e17fba24e9aa2093856a7fa5636350797aac7b1b29f8c6bd27d"
+  },
+  "CORE_changed_lines": 368,
+  "new_functions": 6,
+  "new_cases": 9,
+  "proofs": {
+    "source-inputs.json": "0e28edcfb13fd50188091d7b5c3426a54c9c54f564634ed1a128f0c2c516b666",
+    "AST-proof.json": "166295a8a9db613e7c63b0834f0455b17de3518c715de41a883f74efa4235480",
+    "selectors.json": "fbf75b29df2b9b24a72b91ae1b4d799c4cde7ebbe8c4f07350dd1970e8a8e5ba",
+    "SIZE.json": "427af9609c375f6cc19521ed3854f55b6eb470b8c78fafadcf98ae63d49bc352",
+    "API-dependencies.json": "d2e977b2167d4366caea74fe7d10a953b8e15c6c1d2a407aeeed053d2dadbabe",
+    "static-final.json": "8136f57f597dd582982f358d5351a73da0d3f9287a662ee31a8dc54fdeaa3988",
+    "type-view-final-inputs.json": "3c7abbf284247299d9e1b7424758e93d15a727249f250da558e5a124e4d1d6d6",
+    "mypy-first.log": "71144743c83babea384888a735db0c4daba3d4d7b7942b6839984bd5c21b52bb",
+    "mypy-final-test.log": "5d4b6d285b77932e3d08212c3b4974d0a803f98ec60408ac6ccf6a063fa6c19e",
+    "source.diff": "19b8527987098f9a781697bc23a5972a12562d5fdd8522e360d1b768f2d40dd5"
+  },
+  "static": "Canonical full scoped Ruff/format and strict mypy4 PASS, then added noeffect control final strict testPASS. Exact declared type dependency snapshot bound, no ignored rules.",
+  "native_executed": false,
+  "phase_ready": false,
+  "unadopted_dependencies_explicit": true
+}

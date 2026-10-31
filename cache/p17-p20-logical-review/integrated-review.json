@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "task": "Integrated logical review of delivered independent Phase17/18/19/20 parts",
+  "owner": "KimiCode session_bf64e024 / win-naji",
+  "claim_commit": "972dbffa431154e11d46ba0bd758ea32a53d695b",
+  "kind": "Author's integrated logical review, not independent review closure or phase acceptance",
+  "status": "COMPLETE: KIMI-FN0-CODE-01 repaired and qualified on x86 A/B; no additional finding; not independent review closure",
+  "source_identities": {
+    "PR26": "eeba037aa2122bd6ea8480fa0877fb54749d8f9a CODE_TEXT repair and HANDOFF result; earlier fdd6fe0c08dbc5ac482ae75c1021fbde419a6e91 before review",
+    "PR29": "0592e982338877794c1422a96dd0b15c4d957a44",
+    "PR33": "327ea94dfec6eeed648e0a839456a536c023f6e2",
+    "PR30": "15100bd67aee6b60c6e124b8b49533f5a8e20b9b",
+    "PR34": "341f981f405ac8bf7ab4ecde0b3b743efed80640",
+    "PR27": "2b9ed273a2e970fb78db2ead5204079025bde3fa",
+    "PR75": "9b88f66f1bf2c979136eeb291a168ef26ff16b8d",
+    "PR61": "b75541b5c registration source; 520bb728f documentation head"
+  },
+  "method": [
+    "Read current effective plan and user amendments; no new mapping and no repeated qualified GREEN.",
+    "Run a new cross-emitter CODE_TEXT diagnostic over all current native/documented emitter enums.",
+    "Inspect actual shared contracts, fail-closed facts and safety invariants in the delivered pure models.",
+    "Preserve original failures, exact sources and named producers; do not invent missing payload or runtime contracts."
+  ],
+  "findings": [
+    {
+      "id": "KIMI-FN0-CODE-01",
+      "severity": "MAJOR logical contract gap",
+      "evidence": "CODE_TEXT had 182 of 190 distinct current emitter codes; eight CashMarginRefusal RISK codes missing, no extras. RED exit1 in code-text-before.log.",
+      "disposition": "Exact CashMarginRefusal11 coverage added, three duplicate texts reused with conflict refusal, cross-emitter host audit now 190/190 and 16 host tests/static GREEN. Native x86 A/B pending; not merged."
+    }
+  ],
+  "no_additional_finding_in_reviewed_boundaries": [
+    "PR61 power outage_bounds and PR29 OutageWindow both use closed UTC-ms bounds and 10-second precision; both require end_ms after start_ms.",
+    "PR61 same_boot UUID equality and PR29 classify_boot use the same canonical lowercase UUID rule and PROCESS_RESTART/HOST_REBOOT meaning; no power-cut inference.",
+    "PR33 ResumeFacts requires reconciliation/protection/clock/journal/limit/account/key facts and pending HUMAN trips; no automatic crash-loop or unknown-evidence waiver was found.",
+    "PR34 requires every activation gate in order, preserves lva_at_start, maps STUCK_SAFE/human_stop to HUMAN and returns ACTIVE/ROLLED_BACK only through the resume predicate; no direct INSTALLED-to-ACTIVE path.",
+    "PR75 retention preserves 4/14/8/5 per kind, protects each newest kind, removes oldest unprotected overflow first and fails closed if the cap still cannot hold.",
+    "PR30 keeps ten ordered wizard steps, requires actual tested provider outcomes or explicit skip, at least one connected provider/local model, safe-box trust/pairing and final health/email/peer facts; no credential or activation behavior.",
+    "PR26 portal_view uses exact Decimal/Fraction display arithmetic and future/stale refusal; guard_view is LIVE-only, computes protection from actual legs and worst-case ages; notify_model uses fixed templates and strict non-secret fields with amount-off removal.",
+    "PR27 registration/monitoring has no direct data contract consumed by these pure models; its qualified evidence is retained and not replayed."
+  ],
+  "named_dependencies_not_in_scope": [
+    "FN1/FN6 and their named task owners produce request/response payload schemas and handlers; FN0 section4.4 alone is insufficient to invent them.",
+    "Other LE0 enums and learn vocabulary remain on PR44; Phase5 owns the separate admin_wire implementation.",
+    "ResumeFacts.positions_verified must come from genuine current after-position evidence and its Phase5/E13 producers, not a default from outage_model.",
+    "ReleaseFacts.snapshot_complete must come from an actual verified pre-activation snapshot producer; retention planning alone does not create one. G0/SI22 remains deferred by the release model's explicit contract.",
+    "Wizard status booleans/enums are reports from real owners; the pure model supplies no sign-in, key entry, PAPER or activation.",
+    "NTC.CLOCK_SKEW production, NTC.ON_BATTERY/root wrapper, full FN24/FN25/FN27/FN31/FN34 and FN15 runtime gates remain open.",
+    "Current main integration remains open after ordinary merge 6100b424b conflicted on shared docs and Phase5-owned admin_wire; stage copies are preserved and no foreign file or obsolete test was removed. AST comparison proves main lacks six symbols imported by the old PR26 test: ALLOWED_PEERS, FORBIDDEN_SETTINGS_NAMESPACES, SETTINGS_SET_NAMESPACES, VERB_SPECS, VerbSpec and require_settings_namespace. This needs an explicit owner/integration disposition, not silent replacement."
+  ],
+  "checks": "No test replay for this review. The only new execution was the cross-emitter CODE_TEXT diagnostic and its changed-source qualification.",
+  "safety": "No production runtime, router, deployment, LIVE, paid calls, secrets or new schedule."
+}

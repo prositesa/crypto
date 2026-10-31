@@ -1,0 +1,42 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\service\test_admin_fills.py:7:1
+   |
+ 5 |   """
+ 6 |
+ 7 | / from __future__ import annotations
+ 8 | |
+ 9 | | import asyncio
+10 | | from decimal import Decimal
+11 | | from threading import Event
+12 | | from typing import TYPE_CHECKING, cast
+13 | |
+14 | | import pytest
+15 | |
+16 | | from tests.unit.recon.test_compare import fill
+17 | | from tests.unit.service.test_admin_reads import changes, read
+18 | | from tests.unit.service.test_admin_wire import REQUESTS
+19 | | from tests.unit.store.conftest import clock as clock  # noqa: PLC0414 -- Actual Store fixture registration.
+20 | | from tests.unit.store.conftest import data_dir as data_dir  # noqa: PLC0414 -- Actual Store fixture registration.
+21 | | from tests.unit.store.e4_support import owner as owner  # noqa: PLC0414 -- Existing actual single WriterThread.
+22 | | from tests.unit.store.support import timeout_s
+23 | | from trader.store.audit_db import AuditContext
+24 | | from trader.store.repos.admin import AdminReadError, AdminReadRepository
+25 | | from trader.store.repos.base import Repository
+26 | | from trader.store.repos.portfolio import PortfolioRepository
+27 | | from trader.sys.service import admin_reads as service
+28 | | from trader_domain.admin_wire import FillsListRequest, ReadReply, encode_reply
+29 | | from trader_domain.contract_family import ContractVenue
+30 | | from trader_domain.health_wire import WireError
+31 | | from trader_domain.risk_intent import RiskBook
+32 | | from trader_domain.venue_models import VenueScope
+33 | | from trader_domain.venues import InstrumentKey, VenueId
+   | |_______________________________________________________^
+help: Organize imports
+   |
+34 |
+   -
+35 | if TYPE_CHECKING:
+   |
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

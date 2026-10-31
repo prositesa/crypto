@@ -1,0 +1,15 @@
+{
+  "compose_admin": "compose_admin(store: ExecutionStoreRuntime) -> AdminApi; exact native runtime only, same guarded core_writer owner; original registered journal_timeout_ms for real StoreAdminReads/StoreControlAudit.",
+  "factory": "AdminServerFactory(store)(hub, health, *, path, socket_gid, allowed_uids) -> CoreServer; no second writer; construction refuses until native Store open.",
+  "actual_composer": "app.production_ports creates one unopened ExecutionStoreRuntime and binds AdminServerFactory(same_store); existing run_service opens Store before factory and closes server before Store. Injected ServerFactory default unchanged.",
+  "available": "LIVE orders.list only from exact orders-only dependency; other reads uncomposed. desk/resumer/limits/recon/run_id None; no risk/engine/live/authority state manufactured.",
+  "dependency_requirements": [
+    "Parent separately adopt/qualify exact orders-only repo3323/reads6ef7 and optional API0c926 before operational factory qualification.",
+    "No full E17 effects/account/recon/subscription/portal engine producer completion claimed.",
+    "Ordinary tests: real Store/WriterThread/journal rows/Audit and real Unix endpoint lifecycle; direct API UID and lifecycle server seam explicitly DATA, no SO_PEERCRED/Root/Core1001/default-service/vault/ARM proof."
+  ],
+  "remaining": [
+    "Parent source CAS/adoption/frozen focused native9 + two concretely affected old factory functions and architecture; gates/integrated review/merge remain required.",
+    "Prior full f194 gates/native tests stay historical exact-source evidence, not acceptance of this bounded bundle/dependency set."
+  ]
+}

@@ -1,0 +1,263 @@
+{
+  "AdminPorts_only_changed_annotations": [
+    "desk",
+    "resumer",
+    "limits",
+    "recon",
+    "run_id"
+  ],
+  "Ruff_format_no_cache": true,
+  "UTF8_LF_AST_reserved_request": true,
+  "base_current_main_sha256": "a4dbbf4460d0e3fbed5b0d6f1a7bdc986d808fd7701970badd82e223ca67ede9",
+  "baseline_causal_selectors": [
+    {
+      "cases": 7,
+      "parametrize": [
+        {
+          "names": [
+            "verb"
+          ],
+          "values": [
+            "live.stop",
+            "emergency.stop",
+            "emergency.close_all",
+            "emergency.cancel_entries",
+            "risk.resume",
+            "limits.set",
+            "recon.resolve"
+          ]
+        }
+      ],
+      "selector": "tests/unit/service/test_admin_unavailable_effects.py::test_every_absent_effect_owner_refuses_before_audit_effect_or_run_identity"
+    },
+    {
+      "cases": 3,
+      "parametrize": [
+        {
+          "names": [
+            "verb"
+          ],
+          "values": [
+            "emergency.stop",
+            "emergency.close_all",
+            "emergency.cancel_entries"
+          ]
+        }
+      ],
+      "selector": "tests/unit/service/test_admin_unavailable_effects.py::test_missing_run_identity_refuses_even_when_real_desk_port_is_present"
+    }
+  ],
+  "changed_methods": [
+    "AdminApi._reduce",
+    "AdminApi._authority",
+    "AdminApi._effect"
+  ],
+  "effective_plans": {
+    ".cache/p5-design/PLAN.md": {
+      "bytes": 199276,
+      "sha256": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d"
+    },
+    ".cache/si-design/PLAN.md": {
+      "bytes": 572746,
+      "sha256": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d"
+    },
+    "docs/spec/RULES-PRECEDENCE.md": {
+      "bytes": 14947,
+      "sha256": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe"
+    }
+  },
+  "mypy_strict_scoped_log": "mypy-final.log",
+  "native_or_pytest_executed": false,
+  "new_cases": 42,
+  "new_method": "AdminApi._available",
+  "new_test_lines": 276,
+  "no_existing_test_writes": true,
+  "old_case_basis": "Four single-case functions plus strict literal TripKind enum18 from actual source, no test importing/pytest collection",
+  "old_cases": 22,
+  "old_concretely_affected_selectors": [
+    {
+      "cases": 1,
+      "function_AST": "99b5aea37d97b71ec20b8d331796f5436aef415a26d96654343d90b3ffab7def",
+      "selector": "tests/unit/service/test_admin_api.py::test_the_reducing_verbs_call_the_desk_as_the_kernel_peer"
+    },
+    {
+      "cases": 1,
+      "function_AST": "6fc60a0545269e719f09cfb0e0e3b2f10c9ef3033a17ce114d22a41751d6df18",
+      "selector": "tests/unit/service/test_admin_api.py::test_limits_set_of_a_ceiling_bound_key_points_to_the_safe_box_page"
+    },
+    {
+      "cases": 18,
+      "function_AST": "237e4ea46eef40b39b1b26034f6bef06475087fb8ab356b9ccfca633b4d5f441",
+      "selector": "tests/unit/service/test_admin_api.py::test_risk_resume_of_a_human_only_trip_points_to_the_safe_box_page"
+    },
+    {
+      "cases": 1,
+      "function_AST": "07582e2f52a4b5268d51140ec55a601007317bbad632cab380378858b9cabef5",
+      "selector": "tests/unit/service/test_admin_api.py::test_an_authority_verb_writes_its_audit_row_first_and_stops_when_it_cannot"
+    },
+    {
+      "cases": 1,
+      "function_AST": "856f70d476f776d5788d4b702d55df6da338784ca8291cbd384151b26e6589b4",
+      "selector": "tests/unit/service/test_admin_api.py::test_refused_effects_answer_fixed_codes"
+    }
+  ],
+  "proposed_test_sha256": "7bbfe12c9e31c6940cb8d703d6727d3be68810e5f2e0001ab8a03c46fd0a1c4b",
+  "readonly_inputs_before_after_held": {
+    "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+    "src/trader/admin/api/api.py": "a4dbbf4460d0e3fbed5b0d6f1a7bdc986d808fd7701970badd82e223ca67ede9",
+    "src/trader/admin/audit/audit.py": "2578bc295de99075d9efcd401fc9a061b3d5c4944a5644996bb5bc58f69ef29a",
+    "src/trader/store/audit_db.py": "d0cd6a3100e8a5523a812dc96ac35555c92f99653a9987d2ec2c64f3b17e1df5",
+    "src/trader/store/connection.py": "9afb2c6047e85165ad2d3a94f7fd70a369ec3707b7e1666eb999cfbbf22db68f",
+    "src/trader/store/writer_thread.py": "f2220c640c3e935731ce78ac45b12288583648f1e4ca66f045ddf29a1221ee56",
+    "src/trader/sys/service/admin_wiring.py": "02e1aaeacf03a8e52915e248ba738301289d6f9335b0d3df88f34d87f89f9929",
+    "src/trader_domain/admin_wire.py": "a5a0725af3b44477582df70ce4d89619dee6288c72af5691c5be505d0586a542",
+    "tests/unit/service/test_admin_api.py": "a03af10337ddd3e3322510002f8d800f515fe4cbd27713b23432a700ceecb738",
+    "tests/unit/service/test_admin_wire.py": "6436ad3884f5d5e9e6509674e10e84cac3daae7c50c5030be1a95f0db6ef0331",
+    "tests/unit/service/test_admin_wiring.py": "8dc31995ab9868369281b1da425c9634b0496190cddaa8e8103fdac7cab71078"
+  },
+  "retained_f194_exact_source_sha256": "0c92603e0f16465c9ecc78d9adba8de59435c7179faa51e23cfd0c2feb59d17b",
+  "selectors": [
+    {
+      "cases": 7,
+      "parametrize": [
+        {
+          "names": [
+            "verb"
+          ],
+          "values": [
+            "live.stop",
+            "emergency.stop",
+            "emergency.close_all",
+            "emergency.cancel_entries",
+            "risk.resume",
+            "limits.set",
+            "recon.resolve"
+          ]
+        }
+      ],
+      "selector": "tests/unit/service/test_admin_unavailable_effects.py::test_every_absent_effect_owner_refuses_before_audit_effect_or_run_identity"
+    },
+    {
+      "cases": 3,
+      "parametrize": [
+        {
+          "names": [
+            "verb"
+          ],
+          "values": [
+            "emergency.stop",
+            "emergency.close_all",
+            "emergency.cancel_entries"
+          ]
+        }
+      ],
+      "selector": "tests/unit/service/test_admin_unavailable_effects.py::test_missing_run_identity_refuses_even_when_real_desk_port_is_present"
+    },
+    {
+      "cases": 1,
+      "parametrize": [],
+      "selector": "tests/unit/service/test_admin_unavailable_effects.py::test_stop_live_needs_neither_run_identity_nor_a_writable_audit"
+    },
+    {
+      "cases": 21,
+      "parametrize": [
+        {
+          "names": [
+            "verb"
+          ],
+          "values": [
+            "live.stop",
+            "emergency.stop",
+            "emergency.close_all",
+            "emergency.cancel_entries",
+            "risk.resume",
+            "limits.set",
+            "recon.resolve"
+          ]
+        },
+        {
+          "names": [
+            "uid"
+          ],
+          "values": [
+            1000,
+            65534,
+            true
+          ]
+        }
+      ],
+      "selector": "tests/unit/service/test_admin_unavailable_effects.py::test_forbidden_peer_precedes_absent_owner_and_all_store_effects"
+    },
+    {
+      "cases": 4,
+      "parametrize": [
+        {
+          "names": [
+            "kind"
+          ],
+          "values": [
+            "limit",
+            "risk"
+          ]
+        },
+        {
+          "names": [
+            "uid"
+          ],
+          "values": [
+            0,
+            1002
+          ]
+        }
+      ],
+      "selector": "tests/unit/service/test_admin_unavailable_effects.py::test_human_safe_box_page_precedes_unavailable_without_audit"
+    },
+    {
+      "cases": 3,
+      "parametrize": [
+        {
+          "names": [
+            "verb"
+          ],
+          "values": [
+            "risk.resume",
+            "limits.set",
+            "recon.resolve"
+          ]
+        }
+      ],
+      "selector": "tests/unit/service/test_admin_unavailable_effects.py::test_bound_authority_commits_actual_audit_before_effect"
+    },
+    {
+      "cases": 3,
+      "parametrize": [
+        {
+          "names": [
+            "verb"
+          ],
+          "values": [
+            "risk.resume",
+            "limits.set",
+            "recon.resolve"
+          ]
+        }
+      ],
+      "selector": "tests/unit/service/test_admin_unavailable_effects.py::test_bound_owner_still_requires_real_audit_success"
+    }
+  ],
+  "source_added": 30,
+  "source_changed_lines": 36,
+  "source_removed": 6,
+  "total_before_coordination": 312,
+  "unchanged_functions": [
+    "AdminApi.__init__",
+    "AdminApi.handle",
+    "AdminApi._read",
+    "AdminApi._deadline",
+    "actor_of",
+    "_audit_payload",
+    "_done",
+    "_refused"
+  ],
+  "whole_API_AST_equal_after_only_claimed_optional_fields_and6_exact_guard_removals_plus_available_method": true
+}

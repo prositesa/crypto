@@ -1,0 +1,85 @@
+--- main/api.py
++++ proposed/api.py
+@@ -107,15 +107,15 @@
+ @dataclass(frozen=True, slots=True, kw_only=True)
+ class AdminPorts:
+     reads: AdminReads
+-    desk: StopDesk
+-    resumer: RiskResumer
+-    limits: LimitsWriter
+-    recon: ReconResolver
++    desk: StopDesk | None
++    resumer: RiskResumer | None
++    limits: LimitsWriter | None
++    recon: ReconResolver | None
+     audit: AuthorityAudit
+     safebox_keys: frozenset[str]
+     """The limit keys his ceilings bound (P4 AMENDMENT 8 M1): edited on the safe-box page."""
+     mono_ns: Callable[[], int]
+-    run_id: Callable[[], str]
++    run_id: Callable[[], str] | None
+ 
+ 
+ def actor_of(uid: int) -> str:
+@@ -169,9 +169,13 @@
+ 
+     async def _reduce(self, uid: int, request: AdminRequest) -> AdminReply:
+         desk, actor = self._ports.desk, actor_of(uid)
++        if desk is None:
++            return _refused(request, RefusalCode.UNAVAILABLE)
+         if isinstance(request, LiveStopRequest):
+             await desk.stop_live(actor=actor, deadline_ns=self._deadline())
+         else:
++            if self._ports.run_id is None:
++                return _refused(request, RefusalCode.UNAVAILABLE)
+             run = RunRef(run_id=self._ports.run_id(), actor=actor)
+             if isinstance(request, EmergencyStopRequest):
+                 await desk.emergency_stop(run, deadline_ns=self._deadline())
+@@ -188,6 +192,8 @@
+             return _refused(request, RefusalCode.EDIT_ON_SAFE_BOX_PAGE)
+         if isinstance(request, RiskResumeRequest) and _human_only(request.trip):
+             return _refused(request, RefusalCode.EDIT_ON_SAFE_BOX_PAGE)
++        if not self._available(request):
++            return _refused(request, RefusalCode.UNAVAILABLE)
+         actor = actor_of(uid)
+         try:
+             audit_id = self._ports.audit.append_first(request.verb, _audit_payload(request), actor)
+@@ -198,9 +204,23 @@
+             return _refused(request, refusal)
+         return _done(request, audit_id=audit_id, code=None)
+ 
+-    async def _effect(self, request: AdminRequest, actor: str) -> RefusalCode | None:
++    def _available(self, request: AdminRequest) -> bool:
++        """Pure composition check; a missing producer is neither an effect nor an audit."""
++        if isinstance(request, RiskResumeRequest):
++            return self._ports.resumer is not None
++        if isinstance(request, LimitsSetRequest):
++            return self._ports.limits is not None
++        if isinstance(request, ReconResolveRequest):
++            return self._ports.recon is not None
++        return True
++
++    async def _effect(  # noqa: PLR0911 - fixed effect branches plus absent-owner refusals
++        self, request: AdminRequest, actor: str
++    ) -> RefusalCode | None:
+         """The authority effect after its audit row; None when it took effect."""
+         if isinstance(request, RiskResumeRequest):
++            if self._ports.resumer is None:
++                return RefusalCode.UNAVAILABLE
+             try:
+                 await self._ports.resumer.resume_human(
+                     request.book, request.trip_id, reason=request.reason
+@@ -209,9 +229,13 @@
+                 return RefusalCode.CONDITION_HOLDS
+             return None
+         if isinstance(request, LimitsSetRequest):
++            if self._ports.limits is None:
++                return RefusalCode.UNAVAILABLE
+             code = await self._ports.limits.set_limit(request.key, request.value, actor=actor)
+             return None if code is None else RefusalCode.REFUSED
+         if isinstance(request, ReconResolveRequest):
++            if self._ports.recon is None:
++                return RefusalCode.UNAVAILABLE
+             cleared = self._ports.recon.resolve(request.book, request.venue)
+             if cleared is None:
+                 return RefusalCode.UNAVAILABLE

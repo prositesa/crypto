@@ -1,0 +1,14 @@
+typing-only-first-party-import: Move application import `trader.store.writer_thread.WriterThread` into a type-checking block
+  --> tests\unit\service\test_admin_fills.py:27:40
+   |
+25 | from trader.store.repos.base import Repository
+26 | from trader.store.repos.portfolio import PortfolioRepository
+27 | from trader.store.writer_thread import WriterThread
+   |                                        ^^^^^^^^^^^^
+28 | from trader.sys.service import admin_reads as service
+29 | from trader_domain.admin_wire import FillsListRequest, ReadReply, encode_reply
+   |
+help: Move into type-checking block
+
+Found 1 error.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

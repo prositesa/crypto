@@ -1,0 +1,26 @@
+typing-only-first-party-import: Move application import `trader_domain.risk_codes.RiskCode` into a type-checking block
+  --> tests\unit\service\test_admin_unavailable_effects.py:31:38
+   |
+29 |     RiskResumeRequest,
+30 | )
+31 | from trader_domain.risk_codes import RiskCode
+   |                                      ^^^^^^^^
+32 | from trader_domain.risk_intent import RiskBook
+33 | from trader_domain.risk_state import TripKind
+   |
+help: Move into type-checking block
+
+typing-only-first-party-import: Move application import `trader_domain.venues.VenueId` into a type-checking block
+  --> tests\unit\service\test_admin_unavailable_effects.py:34:34
+   |
+32 | from trader_domain.risk_intent import RiskBook
+33 | from trader_domain.risk_state import TripKind
+34 | from trader_domain.venues import VenueId
+   |                                  ^^^^^^^
+35 |
+36 | if TYPE_CHECKING:
+   |
+help: Move into type-checking block
+
+Found 2 errors.
+No fixes available (2 hidden fixes can be enabled with the `--unsafe-fixes` option).

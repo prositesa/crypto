@@ -1,0 +1,10 @@
+{
+  "full_old_module_AST_exact_after_only_history_await_normalized_and_new_helper_removed": true,
+  "all_prior_classes_defaults_functions_exact_except_one_await": true,
+  "original_history_row_formula_AST_exact_in_new_reference_control": true,
+  "now_ms_capture_and_rows_bounds_return_AST_unchanged": true,
+  "old_existing_test_files_unwritten": true,
+  "helper": "Owned Event + loop.call_later(0, ready.set), await Event, TimerHandle.cancel in finally; no catch/retry/thread/clock read or positive sleep/deadline.",
+  "test_scheduler": "Actual asyncio task/event and already-overdue call_later(-1) callback; negative offset only makes the DATA test callback already due, no sleep/clock advance or elapsed threshold. ManualClock affects only synthetic row formula.",
+  "new_assertions": "Exact timer-consumer before response; exact HTTP response/body over all 8 frames/2 limits/recent+older bounds; actual task cancellation, request accounting, next request succeeds; cleanup joins owned task and closes HTTP."
+}

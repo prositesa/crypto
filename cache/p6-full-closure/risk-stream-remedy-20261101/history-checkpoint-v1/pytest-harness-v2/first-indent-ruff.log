@@ -1,0 +1,23 @@
+line-too-long: Line too long (104 > 100)
+  --> tests\unit\ctl\test_risk_history_scheduling.py:95:101
+   |
+93 |             assert http.requests == [value]
+94 |             assert (
+95 |                 reply.body == response(_original_rows(value, http.clock.now_utc_ns() // NS_PER_MS)).body
+   |                                                                                                     ^^^^
+96 |             )
+97 |         finally:
+   |
+
+line-too-long: Line too long (104 > 100)
+   --> tests\unit\ctl\test_risk_history_scheduling.py:154:101
+    |
+152 |             assert http.requests == [value, value]
+153 |             assert (
+154 |                 reply.body == response(_original_rows(value, http.clock.now_utc_ns() // NS_PER_MS)).body
+    |                                                                                                     ^^^^
+155 |             )
+156 |         finally:
+    |
+
+Found 2 errors.

@@ -1,0 +1,41 @@
+{
+  "format": "risk.history.checkpoint.READY.v1",
+  "state": "READY_STATIC_ONLY",
+  "claim_sha256": "6fa96f6953615a241ecda883e1c6f3cf3d205d25381bc529d4806df79821f8cd",
+  "source": {
+    "tests/unit/ctl/risk_support.py": "e7cec4028c65bb0f07167753c594b46962da760e6833d930a8bd87ddc16f7d91",
+    "tests/unit/ctl/test_risk_history_scheduling.py": "a8965c47b170ec8a7d540ebf91e273e01ba867dde48449f1b9cedbf10d86185b"
+  },
+  "base_CAS": {
+    "tests/unit/ctl/risk_support.py": "a74b7b6bb04517f6c5c67bb96c02ea5bad3a5fdcbcbdcbf34ce29f804ea957f5",
+    "tests/unit/ctl/test_risk_history_scheduling.py": "ABSENT"
+  },
+  "CORE_changed_lines": 175,
+  "functions": 3,
+  "new_cases": 34,
+  "proofs": {
+    "source-inputs.json": "15ee7f449fb3779ea83cbea6a96d102f1225dae3135a86681dfe48826aef6c59",
+    "AST-proof.json": "f4362ae95a04bef9f87396b0e4214a16e75fa989367f452352ba03412e677e4b",
+    "selectors.json": "e2e3c44c39a1aff945cf58ed94ae4c5d237ade4b8fba2e21870a01b6fccefaa1",
+    "rationale.json": "1f8571c0af422d38010a19d7e9d07c445163adc2c9f7af5384076bae9cf08f43",
+    "SIZE.json": "b92a5168f1ea4f2c80de28454c3f3b8ad67248bce45357b919bd64781402ea2b",
+    "static-final.json": "28014c86bd148dde385c1c8156adf084cef2ec24881954c56aea431a91c37155",
+    "source.diff": "3ed4542b106f2d03e6bb99217b030786a7cb73e39eb68e0715868f30c55ad031",
+    "risk_support-ruff-final.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "test_risk_history_scheduling-ruff-final.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "risk_support-format-final.log": "fd2299c9f1c6dc869070883e281051bfe93aacf66c1a3b0069f45b4aa410ca50",
+    "test_risk_history_scheduling-format-final.log": "fd2299c9f1c6dc869070883e281051bfe93aacf66c1a3b0069f45b4aa410ca50",
+    "mypy-first.log": "f9b031e5c45aa702cd4fef028d465551cb20a2c4698e0913c7b00766b20ac4d8"
+  },
+  "static": "Canonical full scoped Ruff/format/locked strict mypy2 PASS, proposed existing source bound by --shadow-file. First two long-line lint issues retained; formatter only.",
+  "preservation": "Whole old module AST exact after normalizing only await asyncio.sleep(0) -> await _history_turn() and removing new helper. All original row generation/current clock capture/defaults/guard/old assertions exact.",
+  "remaining": [
+    "Parent adopt/freeze and run deterministic regression + exact body/cancel controls and actual failed original cold x86/ARM.",
+    "New timer checkpoint causal benefit/final cold exit0 remains UNRUN; original RED retained.",
+    "Existing affected full-graph scenario input tests require qualification; listed exact scope, no blanket old GREEN inheritance.",
+    "Phase5/6/fullgates/integrated review/actual target acceptance remainOPEN."
+  ],
+  "native_executed": false,
+  "original_failure_resolved": false,
+  "phase_ready": false
+}

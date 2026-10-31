@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "task": "Phase17 CODE_TEXT complete current emitter coverage",
+  "finding": "KIMI-FN0-CODE-01",
+  "owner": "KimiCode session_bf64e024 / win-naji",
+  "branch": "kimi/p17-portal-view",
+  "pull_request": 26,
+  "review_claim_commit": "972dbffa431154e11d46ba0bd758ea32a53d695b",
+  "repair_claim_commit": "750e94bea397e73a6bd64d53bfd2f2497cdfd083",
+  "result_commit": "eeba037aa2122bd6ea8480fa0877fb54749d8f9a",
+  "pr_comment": "6550269099",
+  "plan": {
+    "path": ".cache/p17-design/PLAN.md",
+    "sha256": "6f25a24fc8e9dfef7d652a90448b9c76d9f3d37456fa4ecfd5d3ae17746a7f06",
+    "contract": "FN0: every RISK/NTC/MODE/SYS/EXCH/LEARN/MissReason emitter enum member has exactly one CODE_TEXT row"
+  },
+  "exclusive_source_files": [
+    "src/trader_domain/portal_codes.py",
+    "tests/unit/domain/test_portal_codes.py"
+  ],
+  "before": {
+    "status": "RED exit1 from new cross-emitter diagnostic, not a replay of the old test",
+    "emitter_counts": {"RiskCode": 116, "NoTradeCode": 4, "CashMarginRefusal": 11, "MissReason": 35, "ReasonCode": 31},
+    "expected_distinct_codes": 190,
+    "catalogue_rows": 182,
+    "missing": [
+      "RISK.BORROW_RATE_TOO_HIGH",
+      "RISK.BORROW_UNAVAILABLE",
+      "RISK.CASH_INSUFFICIENT",
+      "RISK.INVENTORY_NOT_OWNED",
+      "RISK.LIMIT_INVENTORY",
+      "RISK.LIMIT_LIABILITY",
+      "RISK.MARGIN_NEEDS_STOP",
+      "RISK.SPOT_SHORT_NEEDS_MARGIN"
+    ],
+    "extra": [],
+    "log": ".cache/p17-p20-logical-review/code-text-before.log"
+  },
+  "implementation": {
+    "cash_margin_refusal_members_covered": 11,
+    "new_distinct_rows": 8,
+    "shared_rows_reused": ["RISK.LIMIT_RISK_PER_TRADE", "RISK.LIMIT_LEVERAGE", "RISK.LIMIT_LIQUIDATION_BUFFER"],
+    "duplicate_text_conflicts": "ValueError before publication",
+    "risk_code_changed": false,
+    "risk_cash_changed": false,
+    "admin_wire_changed": false,
+    "learn_vocab_changed": false
+  },
+  "changed_file_sha256": {
+    "src/trader_domain/portal_codes.py": "972419649abf5e836f2a3f8a57368345701e568d1c279f82a3c7c20c16a1a35d",
+    "tests/unit/domain/test_portal_codes.py": "121d29d4328f18740c74c3d37d474c09da94967296086f88fe5d1d5fbcc9b1ee"
+  },
+  "host": {
+    "pytest": "16 passed in 1.07s",
+    "log": ".cache/p17-p20-logical-review/code-text-host.log",
+    "cross_emitter_after": "190/190 rows; missing=[]; extra=[]",
+    "cross_emitter_after_log": ".cache/p17-p20-logical-review/code-text-after-host.log",
+    "ruff_check": "All checks passed",
+    "ruff_format": "2 files already formatted",
+    "mypy_strict": "Success: no issues found in 2 source files",
+    "preserved_static_failures": [
+      "Initial ruff-format requested one-line CodeText call in test_portal_codes.py",
+      "Initial strict mypy reported unused ignore[assignment] and read-only property misc; changed only the ignore code to misc"
+    ],
+    "ast_parametrize_preflight": "PASS; no reserved request parameter"
+  },
+  "main_integration": {
+    "attempted_origin_main": "6100b424b7807239a06711a6260d699f3aaa63f7",
+    "result": "ordinary merge stopped by conflicts in docs/HANDOFF.md, docs/spec/readme-answers.md and Phase5-owned src/trader_domain/admin_wire.py; all stage copies preserved, merge aborted before source changes",
+    "evidence": ".cache/p17-p20-logical-review/main-merge-20261101/",
+    "status": "OPEN dependency; no Phase5 file replacement or obsolete-test deletion"
+  },
+  "native_x86": {
+    "status": "GREEN for bounded CODE_TEXT repair only",
+    "labels": ["P17-CODE-TEXT-CASH-A", "P17-CODE-TEXT-CASH-B"],
+    "python": "3.14.8",
+    "machine": "x86_64",
+    "A": "1394 passed in 417.44s; snapshot 1888 files; zero failures/skips/deselected",
+    "A_summary": ".cache/p17-p20-logical-review/native/A-summary.json",
+    "A_summary_sha256": "79859ee479d013cf86670cbf6da6cd70912405d9074f7867285db616283b2e78",
+    "B": "1394 passed in 413.33s; snapshot 1888 files; zero failures/skips/deselected",
+    "B_summary": ".cache/p17-p20-logical-review/native/B-summary.json",
+    "B_summary_sha256": "66823296b653ccf380f7a50f69ed17015f8c7994c072e162b40af9e7751a3146",
+    "runner_log": ".cache/p17-p20-logical-review/native/runner.log",
+    "scope": "tests/unit/domain/test_portal_codes.py + tests/architecture",
+    "reason": "Changed source and import graph; no other model or phase test replay"
+  },
+  "sync": "Start sync at 2026-11-01T01:21+03:00 returned LOCK_BUSY and was respected; no override.",
+  "remaining": [
+    "Update HANDOFF, PR26 and shared memory; keep DRAFT, no merge or phase acceptance.",
+    "Run ordinary final sync without overriding its lock; current main integration remains an explicit dependency."
+  ],
+  "safety": "No real runtime, router, deployment, LIVE, paid calls, secrets or new schedule."
+}

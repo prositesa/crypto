@@ -1,0 +1,617 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_admin_unavailable_effects.py::test_every_absent_effect_owner_refuses_before_audit_effect_or_run_identity tests/unit/service/test_admin_unavailable_effects.py::test_missing_run_identity_refuses_even_when_real_desk_port_is_present
+FFFFFFFFFF                                                               [100%]
+=================================== FAILURES ===================================
+_ test_every_absent_effect_owner_refuses_before_audit_effect_or_run_identity[live.stop] _
+
+owner = <trader.store.writer_thread.WriterThread object at 0x7e8e00b742f0>
+verb = 'live.stop'
+
+    @pytest.mark.parametrize(
+        "verb",
+        [
+            "live.stop",
+            "emergency.stop",
+            "emergency.close_all",
+            "emergency.cancel_entries",
+            "risk.resume",
+            "limits.set",
+            "recon.resolve",
+        ],
+    )
+    def test_every_absent_effect_owner_refuses_before_audit_effect_or_run_identity(
+        owner: WriterThread,
+        verb: str,
+    ) -> None:
+        inputs = Inputs(owner)
+        before = snapshot(owner)
+        item = request_for(verb)
+>       reply = inputs.handle(item, absent=_OWNER[verb])
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/service/test_admin_unavailable_effects.py:147: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/service/test_admin_unavailable_effects.py:125: in handle
+    return asyncio.run(AdminApi(ports).handle(uid, request_))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+src/trader/admin/api/api.py:143: in handle
+    return await self._reduce(uid, request)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.admin.api.api.AdminApi object at 0x7e8dfeafc590>, uid = 1002
+request = LiveStopRequest(v=1, request_id='r11', verb='live.stop')
+
+    async def _reduce(self, uid: int, request: AdminRequest) -> AdminReply:
+        desk, actor = self._ports.desk, actor_of(uid)
+        if isinstance(request, LiveStopRequest):
+>           await desk.stop_live(actor=actor, deadline_ns=self._deadline())
+                  ^^^^^^^^^^^^^^
+E           AttributeError: 'NoneType' object has no attribute 'stop_live'
+
+src/trader/admin/api/api.py:173: AttributeError
+_ test_every_absent_effect_owner_refuses_before_audit_effect_or_run_identity[emergency.stop] _
+
+owner = <trader.store.writer_thread.WriterThread object at 0x7e8dfe9e8190>
+verb = 'emergency.stop'
+
+    @pytest.mark.parametrize(
+        "verb",
+        [
+            "live.stop",
+            "emergency.stop",
+            "emergency.close_all",
+            "emergency.cancel_entries",
+            "risk.resume",
+            "limits.set",
+            "recon.resolve",
+        ],
+    )
+    def test_every_absent_effect_owner_refuses_before_audit_effect_or_run_identity(
+        owner: WriterThread,
+        verb: str,
+    ) -> None:
+        inputs = Inputs(owner)
+        before = snapshot(owner)
+        item = request_for(verb)
+>       reply = inputs.handle(item, absent=_OWNER[verb])
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/service/test_admin_unavailable_effects.py:147: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/service/test_admin_unavailable_effects.py:125: in handle
+    return asyncio.run(AdminApi(ports).handle(uid, request_))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+src/trader/admin/api/api.py:143: in handle
+    return await self._reduce(uid, request)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.admin.api.api.AdminApi object at 0x7e8dfe9e9450>, uid = 1002
+request = EmergencyStopRequest(v=1, request_id='r12', confirmed=True, verb='emergency.stop')
+
+    async def _reduce(self, uid: int, request: AdminRequest) -> AdminReply:
+        desk, actor = self._ports.desk, actor_of(uid)
+        if isinstance(request, LiveStopRequest):
+            await desk.stop_live(actor=actor, deadline_ns=self._deadline())
+        else:
+            run = RunRef(run_id=self._ports.run_id(), actor=actor)
+            if isinstance(request, EmergencyStopRequest):
+>               await desk.emergency_stop(run, deadline_ns=self._deadline())
+                      ^^^^^^^^^^^^^^^^^^^
+E               AttributeError: 'NoneType' object has no attribute 'emergency_stop'
+
+src/trader/admin/api/api.py:177: AttributeError
+_ test_every_absent_effect_owner_refuses_before_audit_effect_or_run_identity[emergency.close_all] _
+
+owner = <trader.store.writer_thread.WriterThread object at 0x7e8dfe9e8a50>
+verb = 'emergency.close_all'
+
+    @pytest.mark.parametrize(
+        "verb",
+        [
+            "live.stop",
+            "emergency.stop",
+            "emergency.close_all",
+            "emergency.cancel_entries",
+            "risk.resume",
+            "limits.set",
+            "recon.resolve",
+        ],
+    )
+    def test_every_absent_effect_owner_refuses_before_audit_effect_or_run_identity(
+        owner: WriterThread,
+        verb: str,
+    ) -> None:
+        inputs = Inputs(owner)
+        before = snapshot(owner)
+        item = request_for(verb)
+>       reply = inputs.handle(item, absent=_OWNER[verb])
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/service/test_admin_unavailable_effects.py:147: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/service/test_admin_unavailable_effects.py:125: in handle
+    return asyncio.run(AdminApi(ports).handle(uid, request_))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+src/trader/admin/api/api.py:143: in handle
+    return await self._reduce(uid, request)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.admin.api.api.AdminApi object at 0x7e8dfe9ead50>, uid = 1002
+request = EmergencyCloseOutRequest(v=1, request_id='r13', confirmed=True, verb='emergency.close_all')
+
+    async def _reduce(self, uid: int, request: AdminRequest) -> AdminReply:
+        desk, actor = self._ports.desk, actor_of(uid)
+        if isinstance(request, LiveStopRequest):
+            await desk.stop_live(actor=actor, deadline_ns=self._deadline())
+        else:
+            run = RunRef(run_id=self._ports.run_id(), actor=actor)
+            if isinstance(request, EmergencyStopRequest):
+                await desk.emergency_stop(run, deadline_ns=self._deadline())
+            elif isinstance(request, EmergencyCloseOutRequest):
+>               await desk.close_out(run, deadline_ns=self._deadline())
+                      ^^^^^^^^^^^^^^
+E               AttributeError: 'NoneType' object has no attribute 'close_out'
+
+src/trader/admin/api/api.py:179: AttributeError
+_ test_every_absent_effect_owner_refuses_before_audit_effect_or_run_identity[emergency.cancel_entries] _
+
+owner = <trader.store.writer_thread.WriterThread object at 0x7e8dfeb5fce0>
+verb = 'emergency.cancel_entries'
+
+    @pytest.mark.parametrize(
+        "verb",
+        [
+            "live.stop",
+            "emergency.stop",
+            "emergency.close_all",
+            "emergency.cancel_entries",
+            "risk.resume",
+            "limits.set",
+            "recon.resolve",
+        ],
+    )
+    def test_every_absent_effect_owner_refuses_before_audit_effect_or_run_identity(
+        owner: WriterThread,
+        verb: str,
+    ) -> None:
+        inputs = Inputs(owner)
+        before = snapshot(owner)
+        item = request_for(verb)
+>       reply = inputs.handle(item, absent=_OWNER[verb])
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/service/test_admin_unavailable_effects.py:147: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/service/test_admin_unavailable_effects.py:125: in handle
+    return asyncio.run(AdminApi(ports).handle(uid, request_))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+src/trader/admin/api/api.py:143: in handle
+    return await self._reduce(uid, request)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.admin.api.api.AdminApi object at 0x7e8dfeab50f0>, uid = 1002
+request = EmergencyCancelEntriesRequest(v=1, request_id='r14', confirmed=True, verb='emergency.cancel_entries')
+
+    async def _reduce(self, uid: int, request: AdminRequest) -> AdminReply:
+        desk, actor = self._ports.desk, actor_of(uid)
+        if isinstance(request, LiveStopRequest):
+            await desk.stop_live(actor=actor, deadline_ns=self._deadline())
+        else:
+            run = RunRef(run_id=self._ports.run_id(), actor=actor)
+            if isinstance(request, EmergencyStopRequest):
+                await desk.emergency_stop(run, deadline_ns=self._deadline())
+            elif isinstance(request, EmergencyCloseOutRequest):
+                await desk.close_out(run, deadline_ns=self._deadline())
+            elif isinstance(request, EmergencyCancelEntriesRequest):
+>               await desk.cancel_entries(run, deadline_ns=self._deadline())
+                      ^^^^^^^^^^^^^^^^^^^
+E               AttributeError: 'NoneType' object has no attribute 'cancel_entries'
+
+src/trader/admin/api/api.py:181: AttributeError
+_ test_every_absent_effect_owner_refuses_before_audit_effect_or_run_identity[risk.resume] _
+
+owner = <trader.store.writer_thread.WriterThread object at 0x7e8dfeb5eea0>
+verb = 'risk.resume'
+
+    @pytest.mark.parametrize(
+        "verb",
+        [
+            "live.stop",
+            "emergency.stop",
+            "emergency.close_all",
+            "emergency.cancel_entries",
+            "risk.resume",
+            "limits.set",
+            "recon.resolve",
+        ],
+    )
+    def test_every_absent_effect_owner_refuses_before_audit_effect_or_run_identity(
+        owner: WriterThread,
+        verb: str,
+    ) -> None:
+        inputs = Inputs(owner)
+        before = snapshot(owner)
+        item = request_for(verb)
+>       reply = inputs.handle(item, absent=_OWNER[verb])
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/service/test_admin_unavailable_effects.py:147: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/service/test_admin_unavailable_effects.py:125: in handle
+    return asyncio.run(AdminApi(ports).handle(uid, request_))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+src/trader/admin/api/api.py:144: in handle
+    return await self._authority(uid, request)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/admin/api/api.py:196: in _authority
+    refusal = await self._effect(request, actor)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.admin.api.api.AdminApi object at 0x7e8dfeab5940>
+request = RiskResumeRequest(v=1, request_id='r15', verb='risk.resume', book=<RiskBook.LIVE: 'LIVE'>, trip_id='T-LIVE-7', trip=<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, reason='the venue answered again')
+actor = 'uid-1002'
+
+    async def _effect(self, request: AdminRequest, actor: str) -> RefusalCode | None:
+        """The authority effect after its audit row; None when it took effect."""
+        if isinstance(request, RiskResumeRequest):
+            try:
+>               await self._ports.resumer.resume_human(
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                    request.book, request.trip_id, reason=request.reason
+                )
+E               AttributeError: 'NoneType' object has no attribute 'resume_human'
+
+src/trader/admin/api/api.py:205: AttributeError
+_ test_every_absent_effect_owner_refuses_before_audit_effect_or_run_identity[limits.set] _
+
+owner = <trader.store.writer_thread.WriterThread object at 0x7e8dfeb3a0f0>
+verb = 'limits.set'
+
+    @pytest.mark.parametrize(
+        "verb",
+        [
+            "live.stop",
+            "emergency.stop",
+            "emergency.close_all",
+            "emergency.cancel_entries",
+            "risk.resume",
+            "limits.set",
+            "recon.resolve",
+        ],
+    )
+    def test_every_absent_effect_owner_refuses_before_audit_effect_or_run_identity(
+        owner: WriterThread,
+        verb: str,
+    ) -> None:
+        inputs = Inputs(owner)
+        before = snapshot(owner)
+        item = request_for(verb)
+>       reply = inputs.handle(item, absent=_OWNER[verb])
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/service/test_admin_unavailable_effects.py:147: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/service/test_admin_unavailable_effects.py:125: in handle
+    return asyncio.run(AdminApi(ports).handle(uid, request_))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+src/trader/admin/api/api.py:144: in handle
+    return await self._authority(uid, request)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/admin/api/api.py:196: in _authority
+    refusal = await self._effect(request, actor)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.admin.api.api.AdminApi object at 0x7e8dfeb3ae70>
+request = LimitsSetRequest(v=1, request_id='r16', verb='limits.set', key='risk.limits.max_concurrent_entries', value='3', typed='risk.limits.max_concurrent_entries')
+actor = 'uid-1002'
+
+    async def _effect(self, request: AdminRequest, actor: str) -> RefusalCode | None:
+        """The authority effect after its audit row; None when it took effect."""
+        if isinstance(request, RiskResumeRequest):
+            try:
+                await self._ports.resumer.resume_human(
+                    request.book, request.trip_id, reason=request.reason
+                )
+            except ResumeRefusedError:
+                return RefusalCode.CONDITION_HOLDS
+            return None
+        if isinstance(request, LimitsSetRequest):
+>           code = await self._ports.limits.set_limit(request.key, request.value, actor=actor)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'NoneType' object has no attribute 'set_limit'
+
+src/trader/admin/api/api.py:212: AttributeError
+_ test_every_absent_effect_owner_refuses_before_audit_effect_or_run_identity[recon.resolve] _
+
+owner = <trader.store.writer_thread.WriterThread object at 0x7e8dfeb45370>
+verb = 'recon.resolve'
+
+    @pytest.mark.parametrize(
+        "verb",
+        [
+            "live.stop",
+            "emergency.stop",
+            "emergency.close_all",
+            "emergency.cancel_entries",
+            "risk.resume",
+            "limits.set",
+            "recon.resolve",
+        ],
+    )
+    def test_every_absent_effect_owner_refuses_before_audit_effect_or_run_identity(
+        owner: WriterThread,
+        verb: str,
+    ) -> None:
+        inputs = Inputs(owner)
+        before = snapshot(owner)
+        item = request_for(verb)
+>       reply = inputs.handle(item, absent=_OWNER[verb])
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/service/test_admin_unavailable_effects.py:147: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/service/test_admin_unavailable_effects.py:125: in handle
+    return asyncio.run(AdminApi(ports).handle(uid, request_))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+src/trader/admin/api/api.py:144: in handle
+    return await self._authority(uid, request)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/admin/api/api.py:196: in _authority
+    refusal = await self._effect(request, actor)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.admin.api.api.AdminApi object at 0x7e8dfeb47ac0>
+request = ReconResolveRequest(v=1, request_id='r17', verb='recon.resolve', book=<RiskBook.LIVE: 'LIVE'>, venue=<VenueId.OKX: 'OKX'>, reason='the venue answered again')
+actor = 'uid-1002'
+
+    async def _effect(self, request: AdminRequest, actor: str) -> RefusalCode | None:
+        """The authority effect after its audit row; None when it took effect."""
+        if isinstance(request, RiskResumeRequest):
+            try:
+                await self._ports.resumer.resume_human(
+                    request.book, request.trip_id, reason=request.reason
+                )
+            except ResumeRefusedError:
+                return RefusalCode.CONDITION_HOLDS
+            return None
+        if isinstance(request, LimitsSetRequest):
+            code = await self._ports.limits.set_limit(request.key, request.value, actor=actor)
+            return None if code is None else RefusalCode.REFUSED
+        if isinstance(request, ReconResolveRequest):
+>           cleared = self._ports.recon.resolve(request.book, request.venue)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'NoneType' object has no attribute 'resolve'
+
+src/trader/admin/api/api.py:215: AttributeError
+_ test_missing_run_identity_refuses_even_when_real_desk_port_is_present[emergency.stop] _
+
+owner = <trader.store.writer_thread.WriterThread object at 0x7e8dfeb47350>
+verb = 'emergency.stop'
+
+    @pytest.mark.parametrize(
+        "verb", ["emergency.stop", "emergency.close_all", "emergency.cancel_entries"]
+    )
+    def test_missing_run_identity_refuses_even_when_real_desk_port_is_present(
+        owner: WriterThread,
+        verb: str,
+    ) -> None:
+        inputs = Inputs(owner)
+        before = snapshot(owner)
+>       reply = inputs.handle(request_for(verb), absent="run_id")
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/service/test_admin_unavailable_effects.py:165: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/service/test_admin_unavailable_effects.py:125: in handle
+    return asyncio.run(AdminApi(ports).handle(uid, request_))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+src/trader/admin/api/api.py:143: in handle
+    return await self._reduce(uid, request)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.admin.api.api.AdminApi object at 0x7e8dfeaacd10>, uid = 1002
+request = EmergencyStopRequest(v=1, request_id='r12', confirmed=True, verb='emergency.stop')
+
+    async def _reduce(self, uid: int, request: AdminRequest) -> AdminReply:
+        desk, actor = self._ports.desk, actor_of(uid)
+        if isinstance(request, LiveStopRequest):
+            await desk.stop_live(actor=actor, deadline_ns=self._deadline())
+        else:
+>           run = RunRef(run_id=self._ports.run_id(), actor=actor)
+                                ^^^^^^^^^^^^^^^^^^^^
+E           TypeError: 'NoneType' object is not callable
+
+src/trader/admin/api/api.py:175: TypeError
+_ test_missing_run_identity_refuses_even_when_real_desk_port_is_present[emergency.close_all] _
+
+owner = <trader.store.writer_thread.WriterThread object at 0x7e8dfeb26c50>
+verb = 'emergency.close_all'
+
+    @pytest.mark.parametrize(
+        "verb", ["emergency.stop", "emergency.close_all", "emergency.cancel_entries"]
+    )
+    def test_missing_run_identity_refuses_even_when_real_desk_port_is_present(
+        owner: WriterThread,
+        verb: str,
+    ) -> None:
+        inputs = Inputs(owner)
+        before = snapshot(owner)
+>       reply = inputs.handle(request_for(verb), absent="run_id")
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/service/test_admin_unavailable_effects.py:165: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/service/test_admin_unavailable_effects.py:125: in handle
+    return asyncio.run(AdminApi(ports).handle(uid, request_))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+src/trader/admin/api/api.py:143: in handle
+    return await self._reduce(uid, request)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.admin.api.api.AdminApi object at 0x7e8dfeb27b50>, uid = 1002
+request = EmergencyCloseOutRequest(v=1, request_id='r13', confirmed=True, verb='emergency.close_all')
+
+    async def _reduce(self, uid: int, request: AdminRequest) -> AdminReply:
+        desk, actor = self._ports.desk, actor_of(uid)
+        if isinstance(request, LiveStopRequest):
+            await desk.stop_live(actor=actor, deadline_ns=self._deadline())
+        else:
+>           run = RunRef(run_id=self._ports.run_id(), actor=actor)
+                                ^^^^^^^^^^^^^^^^^^^^
+E           TypeError: 'NoneType' object is not callable
+
+src/trader/admin/api/api.py:175: TypeError
+_ test_missing_run_identity_refuses_even_when_real_desk_port_is_present[emergency.cancel_entries] _
+
+owner = <trader.store.writer_thread.WriterThread object at 0x7e8dfeb26b50>
+verb = 'emergency.cancel_entries'
+
+    @pytest.mark.parametrize(
+        "verb", ["emergency.stop", "emergency.close_all", "emergency.cancel_entries"]
+    )
+    def test_missing_run_identity_refuses_even_when_real_desk_port_is_present(
+        owner: WriterThread,
+        verb: str,
+    ) -> None:
+        inputs = Inputs(owner)
+        before = snapshot(owner)
+>       reply = inputs.handle(request_for(verb), absent="run_id")
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/service/test_admin_unavailable_effects.py:165: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/service/test_admin_unavailable_effects.py:125: in handle
+    return asyncio.run(AdminApi(ports).handle(uid, request_))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+src/trader/admin/api/api.py:143: in handle
+    return await self._reduce(uid, request)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.admin.api.api.AdminApi object at 0x7e8dfeaf2050>, uid = 1002
+request = EmergencyCancelEntriesRequest(v=1, request_id='r14', confirmed=True, verb='emergency.cancel_entries')
+
+    async def _reduce(self, uid: int, request: AdminRequest) -> AdminReply:
+        desk, actor = self._ports.desk, actor_of(uid)
+        if isinstance(request, LiveStopRequest):
+            await desk.stop_live(actor=actor, deadline_ns=self._deadline())
+        else:
+>           run = RunRef(run_id=self._ports.run_id(), actor=actor)
+                                ^^^^^^^^^^^^^^^^^^^^
+E           TypeError: 'NoneType' object is not callable
+
+src/trader/admin/api/api.py:175: TypeError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_admin_unavailable_effects.py::test_every_absent_effect_owner_refuses_before_audit_effect_or_run_identity[live.stop]
+FAILED tests/unit/service/test_admin_unavailable_effects.py::test_every_absent_effect_owner_refuses_before_audit_effect_or_run_identity[emergency.stop]
+FAILED tests/unit/service/test_admin_unavailable_effects.py::test_every_absent_effect_owner_refuses_before_audit_effect_or_run_identity[emergency.close_all]
+FAILED tests/unit/service/test_admin_unavailable_effects.py::test_every_absent_effect_owner_refuses_before_audit_effect_or_run_identity[emergency.cancel_entries]
+FAILED tests/unit/service/test_admin_unavailable_effects.py::test_every_absent_effect_owner_refuses_before_audit_effect_or_run_identity[risk.resume]
+FAILED tests/unit/service/test_admin_unavailable_effects.py::test_every_absent_effect_owner_refuses_before_audit_effect_or_run_identity[limits.set]
+FAILED tests/unit/service/test_admin_unavailable_effects.py::test_every_absent_effect_owner_refuses_before_audit_effect_or_run_identity[recon.resolve]
+FAILED tests/unit/service/test_admin_unavailable_effects.py::test_missing_run_identity_refuses_even_when_real_desk_port_is_present[emergency.stop]
+FAILED tests/unit/service/test_admin_unavailable_effects.py::test_missing_run_identity_refuses_even_when_real_desk_port_is_present[emergency.close_all]
+FAILED tests/unit/service/test_admin_unavailable_effects.py::test_missing_run_identity_refuses_even_when_real_desk_port_is_present[emergency.cancel_entries]
+10 failed in 5.14s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-31T23:03:55.678088+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 119412, "steps": {"snapshot": {"exit": 0, "seconds": 23.2, "tail": "{\"files\": 2025, \"directories\": 183, \"skipped\": 0}", "files": 2025, "directories": 183, "skipped": 0}, "install": {"exit": 0, "seconds": 2.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 7.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 10}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_admin_unavailable_effects.py::test_every_absent_effect_owner_refuses_before_audit_effect_or_run_identity[live.stop]", "kind": "failed", "fingerprint": "905d6200243ee6e1e9e142aeddfb02434a7368e5b0db06fd13386f80c8369365", "lines": ["E           AttributeError: 'NoneType' object has no attribute 'stop_live'"]}, {"id": "tests/unit/service/test_admin_unavailable_effects.py::test_every_absent_effect_owner_refuses_before_audit_effect_or_run_identity[emergency.stop]", "kind": "failed", "fingerprint": "49ffdc33dc566e140d10297905bc2312a46f738a543ccf2dc32daf13d47a3380", "lines": ["E               AttributeError: 'NoneType' object has no attribute 'emergency_stop'"]}, {"id": "tests/unit/service/test_admin_unavailable_effects.py::test_every_absent_effect_owner_refuses_before_audit_effect_or_run_identity[emergency.close_all]", "kind": "failed", "fingerprint": "e15b0f38b8b818b311144d6ef5b4c909c93e64cca21d75171dadd4c8880b3e9d", "lines": ["E               AttributeError: 'NoneType' object has no attribute 'close_out'"]}, {"id": "tests/unit/service/test_admin_unavailable_effects.py::test_every_absent_effect_owner_refuses_before_audit_effect_or_run_identity[emergency.cancel_entries]", "kind": "failed", "fingerprint": "080c6c7a1abf0b29d199034a23261909fc82d005eb12662d28bdccd0808f97b9", "lines": ["E               AttributeError: 'NoneType' object has no attribute 'cancel_entries'"]}, {"id": "tests/unit/service/test_admin_unavailable_effects.py::test_every_absent_effect_owner_refuses_before_audit_effect_or_run_identity[risk.resume]", "kind": "failed", "fingerprint": "e411e00861a72517558d15e02d19c1bf2f27304ffac7e50ebf9a177f096c7d99", "lines": ["E               AttributeError: 'NoneType' object has no attribute 'resume_human'"]}, {"id": "tests/unit/service/test_admin_unavailable_effects.py::test_every_absent_effect_owner_refuses_before_audit_effect_or_run_identity[limits.set]", "kind": "failed", "fingerprint": "a247e764fbef56f3192e17c19589dcdfd52f2721acf6bc426b146287aa106a0b", "lines": ["E           AttributeError: 'NoneType' object has no attribute 'set_limit'"]}, {"id": "tests/unit/service/test_admin_unavailable_effects.py::test_every_absent_effect_owner_refuses_before_audit_effect_or_run_identity[recon.resolve]", "kind": "failed", "fingerprint": "901f600d6b7fb96450874823014fa68a742f51b5dc0edd1a91c2fdd81ee0b04c", "lines": ["E           AttributeError: 'NoneType' object has no attribute 'resolve'"]}, {"id": "tests/unit/service/test_admin_unavailable_effects.py::test_missing_run_identity_refuses_even_when_real_desk_port_is_present[emergency.stop]", "kind": "failed", "fingerprint": "216471112d6cd8a48d5f914b6d08846591f74c07e164d3163a15405a2f2c9634", "lines": ["E           TypeError: 'NoneType' object is not callable"]}, {"id": "tests/unit/service/test_admin_unavailable_effects.py::test_missing_run_identity_refuses_even_when_real_desk_port_is_present[emergency.close_all]", "kind": "failed", "fingerprint": "216471112d6cd8a48d5f914b6d08846591f74c07e164d3163a15405a2f2c9634", "lines": ["E           TypeError: 'NoneType' object is not callable"]}, {"id": "tests/unit/service/test_admin_unavailable_effects.py::test_missing_run_identity_refuses_even_when_real_desk_port_is_present[emergency.cancel_entries]", "kind": "failed", "fingerprint": "216471112d6cd8a48d5f914b6d08846591f74c07e164d3163a15405a2f2c9634", "lines": ["E           TypeError: 'NoneType' object is not callable"]}], "skips": {}, "skip_ids": {}}}}}

@@ -1,0 +1,33 @@
+{
+  "new": [
+    "tests/unit/ctl/test_risk_history_scheduling.py::test_history_response_yields_to_already_due_timer_consumer",
+    "tests/unit/ctl/test_risk_history_scheduling.py::test_history_checkpoint_preserves_exact_original_wire",
+    "tests/unit/ctl/test_risk_history_scheduling.py::test_cancelled_history_checkpoint_keeps_request_and_next_timer_usable"
+  ],
+  "case_counts": {
+    "test_history_response_yields_to_already_due_timer_consumer": 1,
+    "test_history_checkpoint_preserves_exact_original_wire": 32,
+    "test_cancelled_history_checkpoint_keeps_request_and_next_timer_usable": 1
+  },
+  "new_functions": 3,
+  "new_cases": 34,
+  "reserved_request_absent": true,
+  "old_causal_baseline_candidate": "tests/unit/ctl/test_risk_history_scheduling.py::test_history_response_yields_to_already_due_timer_consumer",
+  "old_source_expected_causal_result": "UNRUN prediction: bare sleep(0) resumes response path before the already-overdue timer consumer; preserve actual baseline if parent elects test-first.",
+  "genuinely_affected_existing_functions": [
+    "tests/unit/ctl/test_risk_command.py::test_r12_check_computes_a_preview_on_one_native_public_graph",
+    "tests/unit/ctl/test_risk_command.py::test_r12_catalog_read_recovery_requires_a_fresh_native_publication",
+    "tests/unit/ctl/test_risk_command.py::test_r12_full_command_missing_or_conflicted_listing_remains_refused",
+    "tests/unit/ctl/test_risk_command.py::test_r12_check_production_projection_keeps_missing_public_observations_unknown",
+    "tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict",
+    "tests/unit/ctl/test_risk_command.py::test_r12_nontrading_symbol_is_refused_without_requesting_its_depth",
+    "tests/unit/ctl/test_risk_command.py::test_r12_invalidated_clock_uses_a_fresh_native_probe_before_corrected_time",
+    "tests/unit/ctl/test_risk_command.py::test_r12_check_native_calculation_reads_every_position_of_the_explicit_book",
+    "tests/architecture/test_ctl_risk_scope.py::test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter"
+  ],
+  "excluded_unreached_checkpoint": [
+    "tests/unit/ctl/test_risk_command.py::test_r12_required_clock_and_unexpected_errors_remain_not_run",
+    "tests/unit/ctl/test_risk_command.py::test_r12_check_refuses_live_file_before_opening_any_public_resource"
+  ],
+  "excluded_reason": "LIVE file refusal opens no resource; clock/unexpected startup faults occur before history. Prior source branches exact. Other parameterized functions include actual history paths; parent owns final focused native selection."
+}

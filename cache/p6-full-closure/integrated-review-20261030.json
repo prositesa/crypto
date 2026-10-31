@@ -1,6 +1,6 @@
 {
-  "status": "SAME_BATCH_IR26_QUEUED_C_TRANSPORT_BOUNDED_CLOSED_ARM_SOCKET16_PROJECTION_LATE_C_PHASE6_OPEN",
-  "at_utc": "2026-10-31T22:10:19.123369+00:00",
+  "status": "SAME_BATCH_STATUS_CURRENT_BOUNDED_SOURCE_INPUT_NATIVE_QUALIFIED_AUTHENTICATED_DELIVERY_OPEN",
+  "at_utc": "2026-10-31T22:50:03.172508+00:00",
   "reviewer": "/root/p7_integrated_review (independent P6 batch)",
   "owner": "ROOT01a187fc / win-naji",
   "scope": "SAME integrated Phase6 batch. Current PR70 failed2 fixture/native10 plus exact prior26 input qualification closes that bounded new-test failure scope only. Original34P2F remainsRED; no fresh36/44 or old17/operational STATUS/fullgate claim. PR48 closedIR22/oldRootobserver retained; new relay witness source-only review separate. SIZE/finalsplit/manualflags/SI925/target/P0/gates/merge/phase/release remainOPEN.",
@@ -9058,8 +9058,8 @@
     "status": "STATIC_READY_ONLY_FOR_GENUINE_NEW_ROOT_WITHDRAW_SCOPE_NATIVE_UNRUN_NO_OLD_REPLAY"
   },
   "previous_report_backup_current": {
-    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-terminal16-arm-projection-13cacbdf.json",
-    "sha256": "13cacbdfaa39c512727cad11c19ec149995a52bafe1ab556ee2869f7fc4eec4f"
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-status-current-native-4000becb.json",
+    "sha256": "4000becbeadbff15e4c3762d7777122a0ed6f86a0be2bfd0c71fda9ad8742f2e"
   },
   "IR17_repair_114_integrated_review": {
     "state": "REPAIR_DELTA_REVIEWED_IR17_REMAINS_OPEN_WITH_COMPOSITION_ADDENDUM_AND_FAILED_ORDINARY_SETUP",
@@ -10418,7 +10418,7 @@
       "sha256": "1468a7e4ecfbb692e7c9b390191bf6161b1b61952cd8e8d3d2a9b66f8e82bbbd"
     }
   },
-  "IR26_current_root_transport_debt": "AcceptedqueuedC transport source/x8616+pairedRoot9295 andARM16 exactpolicyexecutionprojection areboundedqualified. OriginalARMattempt remainsUNQUAL2183-vs2184. FullGit/image/bootstrap/Rootfactory/P0/lateC/EPIPE/UNKNOWN/expiry/wholeIR26/gates/SIZE/release remainOPEN.",
+  "IR26_current_root_transport_debt": "AcceptedqueuedC transportsubfinding andproven-terminalEPIPEclientsubcase boundedclosed: native273retained+changed5separate, ARM13policyprojection andactualcurrent8aRootpair. Missing/unproventerminalEOF/peer/cleanup/time andcontextexpiry/genuineRootfencefailures stillUNKNOWN/held. FullIR26/publicSTATUS/factory/P0/pairedRootARM/fullgates/finalSIZE/class/release remainOPEN.",
   "IR26_root_terminal_transport_native_qualification": {
     "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\integrated-ir26-root-terminal-native-qualification.json",
     "sha256": "1468a7e4ecfbb692e7c9b390191bf6161b1b61952cd8e8d3d2a9b66f8e82bbbd"
@@ -10426,5 +10426,48 @@
   "IR26_terminal16_projected_ARM_qualification": {
     "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\integrated-ir26-terminal16-arm-policy-projection.json",
     "sha256": "0d975197fa6f1f648355a0448a2356a530426cb1731af64f8f24118c9f9491f0"
+  },
+  "IR26_proven_EPIPE_client_current_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\integrated-ir26-proven-EPIPE-current-source-native-review.json",
+    "sha256": "9db9f5516827327002d9c6526018ea0241a889ac0b7f420d039800f9262ab8ac"
+  },
+  "STATUS_current_producer_source_review": {
+    "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\integrated-status-current-producer-source-review.json",
+    "sha256": "42679536f2ddbd6203ade33e9d6d71131435a02a52f082fd7dbb8c8d45337aa8",
+    "source_head": "2041c77405d83c6d64a98b265b7d85db42f3ea49",
+    "source_pins": {
+      "src/trader/sys/service/brain_status_current.py": "f9943c8ad65e83db179f9cf26d448e0e0c9ccdff790538487a27a3f4979882a9",
+      "tests/unit/service/test_brain_status_current.py": "a1ad979590123fbef112154f1303eb85eba1aa36c6f58080002a93e2799f4034"
+    },
+    "source_verdict": "CLOSED0_BOUNDED_PRIMITIVE",
+    "native_verdict": "OPEN_RUNNING_NO_FINAL_ACCEPTANCE",
+    "fixture_observation": {
+      "id": "STATUS-CURRENT-INPUT-01",
+      "severity": "verification blocker",
+      "status": "SOURCE_CONFIRMED_REACHABILITY_HAZARD_AWAIT_ACTUAL_TRACE",
+      "path": "tests/unit/service/test_brain_status_current.py",
+      "line": 214,
+      "causal_source": "value.path.write_bytes attempts to overwrite actual protected STATUS file. Existing AccountContextPublisher._publish sets _FILE_MODE=0o444 at context.py:59,780; native unprivileged tester may fail before expected revalidate refusal at215-216. This is not evidence of a production permit bypass.",
+      "minimal_expected_remedy": "After actual trace confirms, alter only the owned DATA fixture using real protected replacement or other explicitly owned safe file mutation; preserve malformed bytes, final refusal assertions and all production guards. Run only previously unreached changed case, retain original failure and all unaffected inputs."
+    },
+    "actual_caller_and_authenticated_delivery": "OPEN",
+    "bounded_lines": 388,
+    "whole_PR48_SIZE_final_split": "OPEN",
+    "merge_ready": false
+  },
+  "STATUS_current_producer_bounded_native_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\integrated-status-current-fixture-native-input-qualification.json",
+    "sha256": "6c00dabd46d51fcb0965d210ccb6adb2cdc799bdde1b53c67590fd2ecf24e366",
+    "source_head": "2232521a8181614117731d6c2a3cb76b06b26560",
+    "source_pin": "f9943c8ad65e83db179f9cf26d448e0e0c9ccdff790538487a27a3f4979882a9",
+    "test_pin": "1a8c343c6b331d4f03ba09e130ed1ede143ad514118afe321b8dd69195a12c5c",
+    "verdict": "CLOSED0_BOUNDED_STATUS_CURRENT_SOURCE_AND_FIXTURE_INPUT_NATIVE_QUALIFIED",
+    "originalRED": "PRESERVED763P1F",
+    "native_retention": "old763 + failed-only1; notfresh764",
+    "firstARM13": "QUALIFIED_POLICY_PROJECTION_COMPONENT_ONLY",
+    "fixture_issue": "CLOSED",
+    "authenticated_delivery_factory": "OPEN",
+    "whole_phase6": "OPEN",
+    "merge_ready": false
   }
 }

@@ -1,0 +1,20 @@
+{
+  "actual_HTTP_witness": {
+    "source": "0fb53a202",
+    "log_sha256": "0e49be3da13298e35049ba0cb857574f96e0266fc78e594ec0b79b7ac2c8b87b",
+    "original_command_exit": 1,
+    "late_tick_wall_ms": 6482,
+    "known_example": "216-byte two-row HISTORY ordinal34 elapsed2929.854ms; 53KB H1 isolated sends ~20-23ms. Awaited send timing includes original sleep(0) scheduling, not just row generation."
+  },
+  "precise_fix": "Zero-latency scenario history completes through a timer/Event rather than the special bare-yield fast path. Already-due timer callbacks can wake their consumer before the caller resumes native parse/publication of the next response.",
+  "evidence_extent": "Actual native LATE_TICK and historical request delays proven; deterministic source-level scheduling regression added. The causal contribution/final original cold acceptance after this repair is UNRUN, not assumed.",
+  "not_changed": [
+    "production marketdata/RiskEngine/ResumeGuard/Clock/thresholds",
+    "original cold wait10/equity10000/assert0/credential oracle",
+    "history rows, frame depth/count/limit/endTime/Decimal/JSON formula and response fields",
+    "atomic catalog read/root association",
+    "all existing test assertions/decorators/parameters"
+  ],
+  "pages_correction": "bootstrap_pages updates on completed HistoryReport collection only; pages0 did not prove zero pages fetched.",
+  "scope_classification": "Existing synthetic scenario input scheduling regression repair; no product safety waiver, fake market view, native auth/Root/ARM acceptance claim, or Phase9 feature."
+}

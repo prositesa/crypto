@@ -22,6 +22,7 @@ Filled in: Phase 1 (AR-P-01, Step 1b); Phase 2 (AR-P-02) added ``PHASE_2_KEYS`` 
     ``exec.intent.ttl_s`` and ``exec.risk.max_verdict_age_ms`` here from the deferred table with
     their documented defaults. Phase 5 E2 registers PHASE_5_ENTRY_KEYS and removes the three
     promoted entry policy defaults from deferred; MARKET capping remains a fixed invariant.
+    Phase 5 E14 registers PHASE_5_TOOL_KEYS (the four ``exec.twap.*`` keys, C-26).
     The early brain (brain plan task B0, 2026-10-15) added the
     ``provider.<id>.enabled`` keys of the five new provider ids, refused as true until their
     adapter task or the user's opt-in, and let ``agy_cli`` be enabled; the user's decision of
@@ -88,6 +89,7 @@ from trader_domain.contract_family import ContractFamily
 from trader_domain.exchange_models import MarginType
 from trader_domain.key_model import ExchangeKeyModel
 from trader_domain.market_models import StreamHost
+from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_limits import (
     MANUAL_LOCK_SCOPE_KEY,
     ONE_VENUE_PER_UNDERLYING_KEY,
@@ -141,10 +143,55 @@ PHASE_1_EXIT_NAMES: Final = (
 )
 COMMON_EXIT_NAMES: Final = ("regression_green", "docs_updated", "user_approval")
 PHASE_4_EXIT_NAMES: Final = ("invariants_green", "property_cases")
+# AR-P-05, in the order of its exit cell. A name records ``passed`` true only when the measured
+# value is the AR-P-05 target: `duplicate_orders` 0; `unprotected_after_recovery` 0;
+# `live_writes_enabled` false, measured by the transport spy on the PRODUCTION wiring (and, after
+# the safe-box switch-over, at the gate's egress spy): zero non-GET requests to any non-loopback
+# origin (P5 plan E19); `required_sim_contracts` every SIM case of AR-DEMO-02 for this phase. A
+# ``phase_gate`` row is (name, passed), so ``passed`` true for `live_writes_enabled` says the
+# check "live writes are off" passed; it never says that live writes are on.
+PHASE_5_AR_EXIT_NAMES: Final = (
+    "duplicate_orders",
+    "unprotected_after_recovery",
+    "live_writes_enabled",
+    "required_sim_contracts",
+)
+# The Phase 5 plan's own acceptance on top of AR-P-05 (.cache/p5-design/PLAN.md sections 9, 10,
+# 15 and AMENDMENT 5). Registering them makes the gate stricter, never weaker.
+PHASE_5_PLAN_EXIT_NAMES: Final = (
+    # AMENDMENT 5, E19: zero categorical safe-box gate refusals in every campaign.
+    "categorical_gate_refusals",
+    # E2 P-file 1 under 3 s and E11 P-file 2 at or under 3 s at the dev profile; the examples are
+    # never lowered to meet them.
+    "p_file_limits",
+    # The arm64 legs of E4, E5, E7-E9 and E16-E19 run on the router itself, never emulated
+    # (readme-answers 2026-10-29, "Tests on the router itself").
+    "router_arm64_green",
+    # The container checks of E16-E19, C1-C4 re-run with core.sock and tool.sock (H3), and the
+    # safe-box checks C-SB1..C-SB10.
+    "container_checks_green",
+    # Section 10 and AMENDMENT 5: the four adversaries, the mutation round and the read-only
+    # final verifier V, each with AMENDMENT 5's safe-box write-path scope: H1 through
+    # gate.write; H2 with CP-SBX, CP-PWR and write.status UNKNOWN across a boot-id change; H3
+    # with the gate adversary and peer spoofing; H4 with sbox view differences and
+    # GUARD_BACKSTOP; H5 with the gate mutations; V with the scan "no signer, no vault and no
+    # listenKey in any core module; core sends no signed or non-GET request to an exchange
+    # host".
+    "hardening_h1_pass",
+    "hardening_h2_pass",
+    "hardening_h3_pass",
+    "hardening_h4_pass",
+    "hardening_h5_pass",
+    "verifier_v_pass",
+    # Section 15: the user-run acceptance checks after V (the approval itself is user_approval).
+    "user_acceptance_checks",
+)
+PHASE_5_EXIT_NAMES: Final = (*PHASE_5_AR_EXIT_NAMES, *PHASE_5_PLAN_EXIT_NAMES)
 PHASE_EXIT_NAMES: Final = MappingProxyType(
     {
         1: (*PHASE_1_EXIT_NAMES, *COMMON_EXIT_NAMES),
         4: (*PHASE_4_EXIT_NAMES, *COMMON_EXIT_NAMES),
+        5: (*PHASE_5_EXIT_NAMES, *COMMON_EXIT_NAMES),
     }
 )
 # The result an exit check must record for its phase to pass: "= true" in AR-P-01 and AR-P-00. A
@@ -2514,6 +2561,180 @@ PHASE_5_JOURNAL_KEYS: Final[tuple[AnyKey, ...]] = (
     ),
 )
 
+# --- Phase 5 E12 protection, Guard and closes (class H, AI reach NEVER) ------------------------
+_E12: Final = "P5 E12"
+EXEC_STOP_LOOSEN_POLICY: Final[Key[str]] = Key(
+    name="exec.stop.loosen_policy",
+    cls=KeyClass.H,
+    annotation=Literal["REFUSE", "RISK_ENGINE_DECIDES"],
+    type_name="str",
+    default=with_default("REFUSE"),
+    source=f"EXECUTION EX-50; {_E12}: a looser stop is refused or needs the full Risk chain",
+)
+EXEC_TP_KIND: Final[Key[str]] = Key(
+    name="exec.tp.kind",
+    cls=KeyClass.H,
+    annotation=Literal["REDUCE_ONLY_LIMIT", "TAKE_PROFIT_MARKET"],
+    type_name="str",
+    default=with_default("REDUCE_ONLY_LIMIT"),
+    source=f"EXECUTION 5.1; {_E12}: reduce-only LIMIT GTC or a TAKE_PROFIT_MARKET algo",
+)
+EXEC_CLOSE_METHOD_DEFAULT: Final[Key[str]] = Key(
+    name="exec.close.method_default",
+    cls=KeyClass.H,
+    annotation=Literal["MARKET", "LIMIT"],
+    type_name="str",
+    default=with_default("MARKET"),
+    source=f"EXECUTION 13; {_E12}: a normal close; every safety close is a reduce-only MARKET",
+)
+EXEC_CLOSE_LIMIT_TTL_S: Final = int_key(
+    "exec.close.limit_ttl_s",
+    default=30,
+    source=f"EXECUTION 13; {_E12}: a normal LIMIT close falls back to MARKET after this TTL",
+)
+PROTECT_VERIFY_DEADLINE_MS: Final = int_key(
+    "protect.verify_deadline_ms",
+    default=5000,
+    source=f"EXECUTION 9.2, C-02; {_E12}: verified within this of the first fill, else closed",
+)
+PROTECT_WORKING_TYPE: Final[Key[str]] = Key(
+    name="protect.working_type",
+    cls=KeyClass.H,
+    annotation=Literal["MARK_PRICE"],
+    type_name="str",
+    default=with_default("MARK_PRICE"),
+    source=f"si-design E12; {_E12}: a frozen mirror of the safe-box pin, not a HUMAN setting",
+)
+PROTECT_PRICE_PROTECT: Final = bool_key(
+    "protect.price_protect",
+    default=False,
+    source=f"si-design E12; {_E12}: a frozen mirror of the safe-box pin, not a HUMAN setting",
+    check=_never_true("a frozen mirror of the safe-box pin: changing it is a safe-box change"),
+)
+PROTECT_TRIGGER_STALL_MS: Final = int_key(
+    "protect.trigger_stall_ms",
+    default=3000,
+    source=f"EXECUTION 9.4; {_E12}: a TRIGGERING stall this long escalates to the close",
+)
+PROTECT_BACKSTOP_ENABLED: Final = bool_key(
+    "protect.backstop.enabled",
+    default=True,
+    source=f"EXECUTION 9.4; {_E12}: the local backstop supplements the exchange-side stop",
+)
+PROTECT_BACKSTOP_BREACH_HOLD_S: Final = int_key(
+    "protect.backstop.breach_hold_s",
+    default=5,
+    source=f"EXECUTION 9.4; {_E12}: the mark beyond the trigger this long with no progress",
+)
+PROTECT_REPLACE_MAX_GAP_MS: Final = int_key(
+    "protect.replace.max_gap_ms",
+    default=2000,
+    source=f"EXECUTION 9.4; {_E12}: the verification window of a protection move",
+)
+PROTECT_LIQ_REDUCE_FRACTION: Final = decimal_key(
+    "protect.liq.reduce_fraction",
+    default=Decimal("0.5"),
+    gt=Decimal(0),
+    le=Decimal(1),
+    source=f"RISK H5-07; {_E12} (new): the reduce-only share of a LIQ_REDUCE job",
+)
+RECON_POLL_S_COINM_ALGO: Final = int_key(
+    "recon.poll_s.coinm_algo",
+    default=10,
+    source=f"BX-CFG-11; {_E12} (new): COIN-M protection is polled, not trusted to the stream",
+)
+PHASE_5_PROTECTION_KEYS: Final[tuple[AnyKey, ...]] = (
+    PROTECT_VERIFY_DEADLINE_MS,
+    PROTECT_WORKING_TYPE,
+    PROTECT_PRICE_PROTECT,
+    PROTECT_TRIGGER_STALL_MS,
+    PROTECT_BACKSTOP_ENABLED,
+    PROTECT_BACKSTOP_BREACH_HOLD_S,
+    PROTECT_REPLACE_MAX_GAP_MS,
+    EXEC_STOP_LOOSEN_POLICY,
+    EXEC_TP_KIND,
+    EXEC_CLOSE_METHOD_DEFAULT,
+    EXEC_CLOSE_LIMIT_TTL_S,
+    PROTECT_LIQ_REDUCE_FRACTION,
+    RECON_POLL_S_COINM_ALGO,
+)
+"""The class H keys of P5 E12, in the order of the plan; their deferred rows are removed. The
+inert deadman.* rows stay deferred (no code path reads them, BX-DC-15)."""
+
+# --- Phase 5 execution tools (E14; C-26 TWAP default) ---------------------------------------
+# The slippage caps exec.entry.max_slippage_bps.<family> are not registered here: they are his
+# class-H numbers held by the safe box (si-design CeilingView) and reach core through it.
+TWAP_BOOKS_ALLOWED: Final[tuple[RiskBook, ...]] = (RiskBook.SIMULATION, RiskBook.PAPER)
+
+
+def _twap_books_check(value: object) -> str | None:
+    """No duplicate, and never the LIVE (or BACKTEST) book: C-26, P5 E14 "Must not"."""
+    if not isinstance(value, tuple):
+        return "the books are a list"
+    if len(set(value)) != len(value):
+        return "duplicate entry"
+    if not set(value) <= set(TWAP_BOOKS_ALLOWED):
+        return "TWAP runs in the SIMULATION and PAPER books only"
+    return None
+
+
+_P5_E14: Final = "P5 E14, C-26: proposed default, to be calibrated by evidence"
+EXEC_TWAP_BOOKS: Final[Key[tuple[RiskBook, ...]]] = Key(
+    name="exec.twap.books",
+    cls=KeyClass.H,
+    annotation=Annotated[tuple[RiskBook, ...], Field(strict=True)],
+    type_name="list[enum:RiskBook]",
+    default=with_default(TWAP_BOOKS_ALLOWED),
+    source=f"{_P5_E14}. The books whose capped IOC entries may be sliced; never LIVE",
+    check=_twap_books_check,
+)
+EXEC_TWAP_DEPTH_FRACTION_TRIGGER: Final = decimal_key(
+    "exec.twap.depth_fraction_trigger",
+    default=Decimal("0.10"),
+    gt=Decimal(0),
+    le=Decimal(1),
+    source=(
+        f"{_P5_E14}. An entry is sliced when its quantity exceeds this share of the visible "
+        "depth inside its slippage cap; each slice takes at most this share"
+    ),
+)
+EXEC_TWAP_MAX_SLICES: Final = int_key(
+    "exec.twap.max_slices",
+    default=10,
+    le=100,
+    source=f"{_P5_E14}. The most slices of one entry",
+)
+EXEC_TWAP_INTERVAL_S: Final = int_key(
+    "exec.twap.interval_s",
+    default=10,
+    le=3600,
+    source=f"{_P5_E14}. Seconds between two slices",
+)
+PHASE_5_TOOL_KEYS: Final[tuple[AnyKey, ...]] = (
+    EXEC_TWAP_BOOKS,
+    EXEC_TWAP_DEPTH_FRACTION_TRIGGER,
+    EXEC_TWAP_MAX_SLICES,
+    EXEC_TWAP_INTERVAL_S,
+)
+"""The execution tool keys registered by E14, in the order of the plan."""
+
+# E9: the private user-data stream (class H, AI reach NEVER). sbox owns the session and the key
+# (AMENDMENT 5); core judges silence on every relayed message, keepalive bounds sbox's renewal.
+PHASE_5_STREAM_KEYS: Final[tuple[AnyKey, ...]] = (
+    int_key(
+        "stream.user.keepalive_s",
+        default=1500,
+        le=3599,
+        source="P5 E9, L-G: listenKey keepalive PUT period; the key lapses after 60 minutes",
+    ),
+    int_key(
+        "stream.user.silence_s",
+        default=200,
+        le=3599,
+        source="P5 E9, L-F: no relayed message at all for this long is a stream gap",
+    ),
+)
+
 REGISTERED_KEYS: Final[tuple[AnyKey, ...]] = (
     *STEP_1B_KEYS,
     *PHASE_2_KEYS,
@@ -2523,6 +2744,9 @@ REGISTERED_KEYS: Final[tuple[AnyKey, ...]] = (
     *PHASE_4_KEYS,
     *PHASE_5_ENTRY_KEYS,
     *PHASE_5_JOURNAL_KEYS,
+    *PHASE_5_PROTECTION_KEYS,
+    *PHASE_5_TOOL_KEYS,
+    *PHASE_5_STREAM_KEYS,
     *MV_KEYS,
     *AGGREGATE_LAYER_KEYS,
     VENUE_KRAKEN_WS_PING_S,

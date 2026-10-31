@@ -425,6 +425,13 @@ SB_GRANTS: tuple[Grant, ...] = (
     Grant(
         "src/trader_safebox/gate/websock.py",
         "SCOPE-STREAM",
+        "literal '/private/ws/'",
+        SB_PLAN + " 4.4 User streams; SI5 private sessions (ATK-21); p5 PLAN E9 USD-M path",
+        "sbox's own USD-M user stream /private/ws/<listenKey> (DOC); the key never leaves sbox.",
+    ),
+    Grant(
+        "src/trader_safebox/gate/websock.py",
+        "SCOPE-STREAM",
         "literal '/v5/private'",
         SB_PLAN + " 4.4 User streams, 6.D; SI5 private sessions (ATK-21)",
         "Login, the fixed topic lists and pings only; inbound frames relayed to stream.attach.",
@@ -569,6 +576,55 @@ SB_GRANTS: tuple[Grant, ...] = (
         SB_PLAN + " 4.4 tls.portal_leaf; PC2-08; SI5-c",
         "Checks the CSR's proof of possession and builds the portal leaf; root only, 1 per 24 h.",
     ),
+    Grant(
+        "src/trader_safebox/guard/shell.py",
+        "SCOPE-STREAM",
+        "literal '/v5/order/realtime'",
+        SB_PLAN + " 4.5 U20 guard view; 4.6 B1 confirm read; SI6",
+        "Bybit PROTECT read: the guard's own signed GET of open stop orders on its GUARD lane.",
+    ),
+    Grant(
+        "src/trader_safebox/guard/shell.py",
+        "SCOPE-STREAM",
+        "literal '/v5/account/transaction-log'",
+        SB_PLAN + " 4.5 U20 guard view (flow book); SI6",
+        "Bybit LEDGER read: the guard's own signed GET feeding its flow book; never a write.",
+    ),
+    Grant(
+        "src/trader_safebox/guard/shell.py",
+        "SCOPE-STREAM",
+        "literal '/api/v5/account/bills'",
+        SB_PLAN + " 4.5 U20 guard view (flow book); SI6",
+        "OKX LEDGER read: the guard's own signed GET feeding its flow book; never a write.",
+    ),
+    Grant(
+        "src/trader_safebox/guard/shell.py",
+        "SCOPE-STREAM",
+        "literal '/derivatives/api/v3/leveragepreferences'",
+        SB_PLAN + " 4.5 L_g; 6.D Kraken rows; SI6",
+        "Kraken LEVERAGE read: the guard's own signed GET of L_g; it never sets leverage.",
+    ),
+    Grant(
+        "src/trader_safebox/guard/shell.py",
+        "SCOPE-STREAM",
+        "literal '/derivatives/api/v3/pnlpreferences'",
+        SB_PLAN + " 6.D KR-W5 PnL preference; SI6",
+        "Kraken PnL-currency read of the guard's own view (6.D KR-W5); a GET only.",
+    ),
+    Grant(
+        "src/trader_safebox/guard/shell.py",
+        "SCOPE-STREAM",
+        "literal '/fapi/v1/order'",
+        SB_PLAN + " 4.4 rule 5 (ii) listen after protect; SI6",
+        "Binance order-status GET of an unresolved journal row's client id; never a write.",
+    ),
+    Grant(
+        "src/trader_safebox/guard/shell.py",
+        "SCOPE-STREAM",
+        "literal '/fapi/v1/algoOrder'",
+        SB_PLAN + " 4.4 rule 5 (ii) listen after protect; SI6",
+        "Binance algo order-status GET of an unresolved journal row's client id; never a write.",
+    ),
 )
 """Exact owned rows: SI6A local transport and SI3 isolated vault."""
 
@@ -614,6 +670,7 @@ PINNED_SB_RESTRICTED: tuple[tuple[str, str, str], ...] = (
         "identifier trader_safebox.gate.listenkey",
     ),
     ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "kraken frame event"),
+    ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "literal '/private/ws/'"),
     ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "literal '/v5/private'"),
     ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "literal '/ws/v5/private'"),
     ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "literal 'account_log'"),
@@ -627,6 +684,21 @@ PINNED_SB_RESTRICTED: tuple[tuple[str, str, str], ...] = (
     ("src/trader_safebox/gate/bench.py", "SCOPE-CRED", "imports cryptography"),
     ("src/trader_safebox/gate/peerauth.py", "SCOPE-CRED", "imports cryptography"),
     ("src/trader_safebox/gate/portal.py", "SCOPE-CRED", "imports cryptography"),
+    ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/v5/order/realtime'"),
+    ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/v5/account/transaction-log'"),
+    ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/api/v5/account/bills'"),
+    (
+        "src/trader_safebox/guard/shell.py",
+        "SCOPE-STREAM",
+        "literal '/derivatives/api/v3/leveragepreferences'",
+    ),
+    (
+        "src/trader_safebox/guard/shell.py",
+        "SCOPE-STREAM",
+        "literal '/derivatives/api/v3/pnlpreferences'",
+    ),
+    ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/fapi/v1/order'"),
+    ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/fapi/v1/algoOrder'"),
 )
 """Restricted rows (path, rule, detail); SI3 adds four vault rows after SI0."""
 
@@ -685,6 +757,7 @@ PINNED_SB_GATE_STREAM: tuple[tuple[str, str, str], ...] = (
         "identifier trader_safebox.gate.listenkey",
     ),
     ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "kraken frame event"),
+    ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "literal '/private/ws/'"),
     ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "literal '/v5/private'"),
     ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "literal '/ws/v5/private'"),
     ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "literal 'account_log'"),
@@ -712,4 +785,41 @@ def pinned_safe_box_gate_stream_grants(
         if any(grant is owned for owned in SB_GRANTS)
         and grant.rule == "SCOPE-STREAM"
         and (grant.path, grant.rule, grant.detail) in PINNED_SB_GATE_STREAM
+    )
+
+
+PINNED_SB_GUARD_STREAM: tuple[tuple[str, str, str], ...] = (
+    ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/v5/order/realtime'"),
+    ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/v5/account/transaction-log'"),
+    ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/api/v5/account/bills'"),
+    (
+        "src/trader_safebox/guard/shell.py",
+        "SCOPE-STREAM",
+        "literal '/derivatives/api/v3/leveragepreferences'",
+    ),
+    (
+        "src/trader_safebox/guard/shell.py",
+        "SCOPE-STREAM",
+        "literal '/derivatives/api/v3/pnlpreferences'",
+    ),
+    ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/fapi/v1/order'"),
+    ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/fapi/v1/algoOrder'"),
+)
+"""The SI6 guard read rows of guard/shell.py: the guard's own signed GETs on its GUARD lane (4.5
+U20, 6.D) and the order-status reads of listen after protect (4.4 rule 5 (ii)); each pinned with
+its occurrence count in tests/architecture/test_tripwires.py. Paths only, never a write verb; core
+still names none of them."""
+
+
+def pinned_safe_box_guard_stream_grants(
+    table: tuple[Grant, ...] | None = None,
+) -> tuple[Grant, ...]:
+    """Only identity-owned, exactly pinned SI6 guard read rows may exempt a raw stream finding."""
+    rows = SB_GRANTS if table is None else table
+    return tuple(
+        grant
+        for grant in rows
+        if any(grant is owned for owned in SB_GRANTS)
+        and grant.rule == "SCOPE-STREAM"
+        and (grant.path, grant.rule, grant.detail) in PINNED_SB_GUARD_STREAM
     )

@@ -11,7 +11,7 @@ import asyncio
 import hashlib
 from typing import TYPE_CHECKING, Final
 
-from trader.adapters.binance.trade_face import DispatchContext
+from trader.adapters.base.face_context import DispatchContext
 from trader.execution.dispatch import AcceptanceBounds, send_window
 from trader.execution.ejournal import JournalChain
 from trader.store.journal_db import DbJournal, key_text
@@ -149,6 +149,7 @@ class StoreDispatchContexts:
                 envelope=wire.envelope,
                 gate_request_sha256=record.gate_request_sha256,
                 send_by_ns=cutoff,
+                stored_request=wire,
             ),
             cutoff,
         )

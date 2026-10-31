@@ -31,6 +31,7 @@ from tests.unit.execution.e11_support import (
     SimulatedCrash,
     Vacant,
 )
+from tests.unit.execution.e12_support import TRADE_ID, filled_rig
 from tests.unit.execution.test_engine import (
     DEADLINE,
     START_MONO,
@@ -52,6 +53,7 @@ from trader.execution.engine import (
 )
 from trader.execution.intake import IntentIntake, OccupiedInstruments
 from trader.execution.oms import OMS, OrderOutcomeTransition, OrderTransition
+from trader.execution.protection import ProtectionStatus
 from trader.store.repos.base import load_row
 from trader.store.repos.models import OrderRow
 from trader.sys.service.oms_publication import NativeOmsPublication
@@ -293,3 +295,57 @@ def test_resume_is_refused_while_a_row_of_this_instance_is_in_flight(tmp_path: P
         report = asyncio.run(in_flight())
         assert (report.status, report.order_state) == (ExecStatus.RECORDED, OrderState.ACKED)
         assert len(venue.calls) == 1
+
+
+# --- E12: CP-4 and CP-4s, the stop after a fill (P5 E12 "test_crash_points.py (+CP-4, CP-4s)") ---
+# CP-4: the stop reached the venue (executed there), core died before its reply. CP-4s: the
+# stop's TX2 was committed (row SENT), core died before any byte left. In both, a NEW engine
+# instance and a NEW desk over the same journal and venue protect the trade again: the stored
+# key answers DUPLICATE (nothing is sent twice), the desk queries by client id and verifies by
+# the three-way join, and a stop that never left is re-placed under a new attempt. Exit keys:
+# duplicate_orders = 0 (one executed stop at the venue), unprotected_after_recovery = 0.
+
+
+def test_cp4_stop_executed_reply_lost_restart_verifies_without_a_second_stop() -> None:
+    rig = filled_rig(facade=True)
+    assert rig.facade is not None
+    rig.facade.crash_after = "submit_algo"
+    with pytest.raises(SimulatedCrash):
+        asyncio.run(rig.desk.protect(rig.binding, rig.fills))
+    assert len(rig.executed("submit_algo")) == 1
+    rig.restart()
+    resumed = asyncio.run(rig.engine.resume_system())
+    assert [report.status.value for report in resumed] == ["UNKNOWN_OUTCOME"]
+    status = asyncio.run(rig.desk.protect(rig.binding, rig.fills))
+    assert status is ProtectionStatus.VERIFIED
+    assert len(rig.executed("submit_algo")) == 1
+    assert rig.desk.cover(TRADE_ID).trade.protection_verified_mono_ns is not None
+
+
+def test_cp4s_stop_claimed_never_sent_restart_replaces_it_once() -> None:
+    rig = filled_rig()
+    rig.sim.crash.point = CrashPoint.CP2A
+    with pytest.raises(SimulatedCrash):
+        asyncio.run(rig.desk.protect(rig.binding, rig.fills))
+    assert rig.calls("submit_algo") == []
+    rig.restart()
+    resumed = asyncio.run(rig.engine.resume_system())
+    assert [report.status.value for report in resumed] == ["UNKNOWN_OUTCOME"]
+    status = asyncio.run(rig.desk.protect(rig.binding, rig.fills))
+    assert status is ProtectionStatus.VERIFIED
+    assert len(rig.executed("submit_algo")) == 1
+    assert rig.desk.cover(TRADE_ID).attempt == 1
+
+
+def test_cp4_created_stop_row_is_settled_never_sent_by_the_system_resume() -> None:
+    rig = filled_rig()
+    rig.sim.crash.point = CrashPoint.CP1
+    with pytest.raises(SimulatedCrash):
+        asyncio.run(rig.desk.protect(rig.binding, rig.fills))
+    rig.restart()
+    resumed = asyncio.run(rig.engine.resume_system())
+    assert [report.status.value for report in resumed] == ["NOT_SENT"]
+    assert len(rig.sink.never) == 1
+    status = asyncio.run(rig.desk.protect(rig.binding, rig.fills))
+    assert status is ProtectionStatus.VERIFIED
+    assert len(rig.executed("submit_algo")) == 1

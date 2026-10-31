@@ -201,6 +201,17 @@ class Guard(Protocol):
     ) -> tuple[GateEffect, GuardCode | None]: ...
 
 
+class SignedEntries(Protocol):
+    """SI6's guard view of what sbox signs: an admitted entry is PENDING in A_v from the moment
+    its journal row is written and before it is signed, until sbox's own view resolves it."""
+
+    def entry_signing(
+        self, request: wire.WriteRequest, canonical: venues.CanonicalRequest
+    ) -> None: ...
+
+    def entry_answered(self, request: wire.WriteRequest, *, placed: bool | None) -> None: ...
+
+
 class RiskIncreasingRefused:
     """SI5's guard stub until SI6: refuses every request it cannot prove risk-reducing.
 
@@ -228,6 +239,23 @@ class RiskIncreasingRefused:
 
 def _reduce_only(request: wire.WriteRequest) -> bool:
     return any(request.params.get(name) == "true" for name in REDUCE_ONLY_PARAMS)
+
+
+_ENTRY_RETRY_MS: Final = 1_000
+_HTTP_OK: Final = range(200, 300)
+_HTTP_CLIENT_ERROR: Final = range(400, 500)
+
+
+def _placed(outcome: wire.GateOutcome) -> bool | None:
+    """Whether a signed write was placed: True on 2xx, False when nothing reached the venue or
+    it refused (4xx), None when indeterminate (a WRITE/READ fault or a 5xx)."""
+    if outcome.outcome is GateOutcomeKind.SENT and outcome.sent is not None:
+        if outcome.sent.status in _HTTP_OK:
+            return True
+        return False if outcome.sent.status in _HTTP_CLIENT_ERROR else None
+    if outcome.outcome is GateOutcomeKind.FAULT:
+        return False if outcome.fault_phase is FaultPhase.CONNECT else None
+    return False
 
 
 # ---------------------------------------------------------------------------------------------
@@ -330,6 +358,7 @@ class GateWrite:
         view: OrderView,
         events: Events,
         clock: Clock,
+        entries: SignedEntries | None = None,
     ) -> None:
         self._journal = journal
         self._clocks = clocks
@@ -340,6 +369,7 @@ class GateWrite:
         self._view = view
         self._events = events
         self._clock = clock
+        self._entries = entries
 
     def _now_ms(self) -> int:
         return self._clock.monotonic_ns() // _NS_PER_MS
@@ -538,7 +568,18 @@ class GateWrite:
         basis = self._journaled_basis(request, plan)
         if basis is None:
             return not_ready(request.request_id, NotReadyReason.CLOCK)
-        return self._send(request, plan, basis)
+        entries = self._entries if plan.effect is GateEffect.RISK_INCREASING else None
+        if entries is not None:
+            try:
+                entries.entry_signing(request, plan.canonical)
+            except (ValueError, KeyError, ArithmeticError):
+                # The guard cannot book the entry's PENDING term: nothing is signed.
+                self._close(request, plan, WriteState.NOT_SENT)
+                return refused(request.request_id, GuardCode.VIEW_STALE, _ENTRY_RETRY_MS)
+        outcome = self._send(request, plan, basis)
+        if entries is not None:
+            entries.entry_answered(request, placed=_placed(outcome))
+        return outcome
 
     def _journaled_basis(self, request: wire.WriteRequest, plan: _Planned) -> int | None:
         """The clock row of the fail-closed table, then the journal row before any signing.

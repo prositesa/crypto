@@ -64,8 +64,14 @@ _SERVICE_CONSTRUCTORS = frozenset(
 # (its one .write caller) and the service (its one constructor) may import it, and its
 # live_lock comes only from the licence (no write is even requested without it).
 SBOX_CLIENT = "trader.adapters.base.sbox_client"
+# MV17/MV18 (.cache/mv-design/PLAN.md): the shared Bybit/OKX face core catches the same client
+# errors as the Binance face (NOT_SENT before the gate, unknown after); it never constructs it.
 SBOX_CLIENT_IMPORTERS = frozenset(
-    {"src/trader/adapters/base/sbox_client.py", "src/trader/adapters/binance/trade_face.py"}
+    {
+        "src/trader/adapters/base/sbox_client.py",
+        "src/trader/adapters/binance/trade_face.py",
+        "src/trader/adapters/base/gate_face.py",
+    }
 )
 LICENCE_LOCK = "trader.adapters.binance.license.software_live_lock"
 _BROAD_EXCEPTIONS = frozenset({"BaseException", "builtins.BaseException"})

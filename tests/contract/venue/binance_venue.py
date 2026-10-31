@@ -80,6 +80,7 @@ class Order:
             "price": text(self.price, 8),
             "status": self.status,
             "reduceOnly": self.reduce_only,
+            "closePosition": False,  # BX-ORD-05: every order object has it; a normal order never
             "positionSide": "BOTH",
             "updateTime": self.updated_ms,
             "time": self.created_ms,
@@ -127,6 +128,7 @@ class Algo:
             "algoType": "CONDITIONAL",
             "symbol": self.symbol,
             "side": self.side,
+            "positionSide": "BOTH",  # BX-ALG-07: every algo row has it (one-way mode here)
             "orderType": self.kind,
             "timeInForce": self.tif,
             "quantity": text(self.quantity, 8),
@@ -944,16 +946,38 @@ class FakeBinance:
         )
 
     def _position(self, segment: str, symbol: str, quantity: Fraction) -> dict[str, object]:
-        entry = self.entries.get((segment, symbol))
+        """A positionRisk row (fapi v3 BX-ACC-06; dapi v1 BX-ACC-01). A fact the model does not
+        know (an unknown entry, no mark set) is left out, so a strict reader fails closed."""
+        key = segment, symbol
+        entry = self.entries.get(key)
+        mark = self.mark.get(key)
         result: dict[str, object] = {
             "symbol": symbol,
             "positionAmt": text(quantity, 8),
             "positionSide": "BOTH",
+            "liquidationPrice": "0",  # no liquidation is modelled: the venue's 0 is "none"
+            "updateTime": self._time()[0],
         }
         if entry is not None:
             result["entryPrice"] = text(entry, 8)
-        if (segment, symbol) in self.mark:
-            result["markPrice"] = text(self.mark[segment, symbol], 8)
+        if mark is not None:
+            result["markPrice"] = text(mark, 8)
+            size = self._rule(segment, symbol).contract_size
+            if segment == "dapi":
+                result["notionalValue"] = text(quantity * size / mark, 8)
+            else:
+                result["notional"] = text(quantity * mark, 8)
+            if entry is not None:
+                pnl = (
+                    quantity * size * (1 / entry - 1 / mark)
+                    if segment == "dapi" and entry
+                    else quantity * (mark - entry)
+                )
+                result["unRealizedProfit"] = text(pnl, 8)
+        if segment == "dapi":  # v3 fapi carries neither (symbolConfig has them)
+            result["leverage"] = str(self.leverages.get(key, self.initial_leverage))
+            native = self.margin.get(key, "ISOLATED")
+            result["marginType"] = "cross" if native == "CROSSED" else native.lower()
         return result
 
     def _set_leverage(self, segment: str, p: dict[str, str]) -> dict[str, object]:

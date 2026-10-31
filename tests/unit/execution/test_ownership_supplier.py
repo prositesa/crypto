@@ -26,6 +26,7 @@ from trader.execution.intake import _ownership_refusal
 from trader.risk.memory_store import PreparedStateEvents, StateEventsCommitted
 from trader.store import core_database_settings
 from trader.store.audit_db import AuditContext, AuditLog
+from trader.store.repos import execution as execution_repository
 from trader.store.repos.base import (
     Repository,
     RepositoryConflictError,
@@ -49,7 +50,7 @@ from trader_domain.guard_wire import decode as decode_write
 from trader_domain.guard_wire import encode as encode_write
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_intent import IntentOrigin, RiskBook, TradeIntent
-from trader_domain.risk_records import plain_object
+from trader_domain.risk_records import JsonObject, plain_object
 from trader_domain.risk_reservations import empty_ledger
 from trader_domain.risk_state import establish_restored, transition_records
 from trader_domain.venue_models import VenueBalance, VenueScope
@@ -871,3 +872,36 @@ def test_actual_fresh_terminal_metadata_does_not_relock_closed_history_but_econo
             )
             with pytest.raises(OwnershipUnavailableError):
                 source.occupied(candidate)
+
+
+def test_ownership_history_projects_only_audit_rows_after_its_verified_head(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """P5 RiskDelta: an observation no longer re-reads the book's whole audit history."""
+    with native_fill_rig(tmp_path) as rig:
+        intents = rig.risk.runtime.intents
+        repository = rig.risk.durable.repository
+        first = intents.ownership_snapshot(RiskBook.LIVE, repository.financial_digest())
+        projected: list[int] = []
+        original = execution_repository._ownership_order_projection
+
+        def counted(
+            payload: JsonObject,
+            action: str,
+            book: RiskBook,
+            sequence: int,
+            previous: dict[str, tuple[OrderRow, int, int]],
+        ) -> None:
+            projected.append(sequence)
+            original(payload, action, book, sequence, previous)
+
+        monkeypatch.setattr(execution_repository, "_ownership_order_projection", counted)
+        again = intents.ownership_snapshot(RiskBook.LIVE, repository.financial_digest())
+        assert projected == []  # nothing new since this writer's verified head
+        assert again.position_history == first.position_history
+        assert again.order_economic_sequences == first.order_economic_sequences
+        execution_repository._OWNERSHIP_HISTORY.clear()
+        full = intents.ownership_snapshot(RiskBook.LIVE, repository.financial_digest())
+        assert projected  # the order history exists and the full projection reads it
+        assert full.position_history == first.position_history
+        assert full.order_economic_sequences == first.order_economic_sequences

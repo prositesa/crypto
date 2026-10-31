@@ -68,40 +68,42 @@ def _original_rows(value: HttpRequest, now_ms: int) -> list[list[int | str]]:
     return rows
 
 
-@pytest.mark.asyncio
-async def test_history_response_yields_to_already_due_timer_consumer() -> None:
-    http = _http()
-    order: list[str] = []
-    entered, due = asyncio.Event(), asyncio.Event()
+def test_history_response_yields_to_already_due_timer_consumer() -> None:
+    async def scenario() -> None:
+        http = _http()
+        order: list[str] = []
+        entered, due = asyncio.Event(), asyncio.Event()
 
-    async def reader() -> None:
-        entered.set()
-        await due.wait()
-        order.append("timer-reader")
+        async def reader() -> None:
+            entered.set()
+            await due.wait()
+            order.append("timer-reader")
 
-    task = asyncio.create_task(reader())
-    await entered.wait()
-    loop = asyncio.get_running_loop()
-    # An already-overdue timer; no sleep, clock adjustment, or elapsed-time assertion.
-    handle = loop.call_later(-1, due.set)
-    try:
-        value = _message()
-        reply = await http.send(value, DEADLINES)
-        order.append("history-response")
-        await task
-        assert order == ["timer-reader", "history-response"]
-        assert http.requests == [value]
-        assert (
-            reply.body == response(_original_rows(value, http.clock.now_utc_ns() // NS_PER_MS)).body
-        )
-    finally:
-        handle.cancel()
-        task.cancel()
-        await asyncio.gather(task, return_exceptions=True)
-        await http.aclose()
+        task = asyncio.create_task(reader())
+        await entered.wait()
+        loop = asyncio.get_running_loop()
+        # An already-overdue timer; no sleep, clock adjustment, or elapsed-time assertion.
+        handle = loop.call_later(-1, due.set)
+        try:
+            value = _message()
+            reply = await http.send(value, DEADLINES)
+            order.append("history-response")
+            await task
+            assert order == ["timer-reader", "history-response"]
+            assert http.requests == [value]
+            assert (
+                reply.body
+                == response(_original_rows(value, http.clock.now_utc_ns() // NS_PER_MS)).body
+            )
+        finally:
+            handle.cancel()
+            task.cancel()
+            await asyncio.gather(task, return_exceptions=True)
+            await http.aclose()
+
+    asyncio.run(scenario())
 
 
-@pytest.mark.asyncio
 @pytest.mark.parametrize("older", [False, True])
 @pytest.mark.parametrize("limit", [2, 499])
 @pytest.mark.parametrize(
@@ -117,40 +119,46 @@ async def test_history_response_yields_to_already_due_timer_consumer() -> None:
         Timeframe.D1,
     ],
 )
-async def test_history_checkpoint_preserves_exact_original_wire(
+def test_history_checkpoint_preserves_exact_original_wire(
     frame: Timeframe,
     limit: int,
     older: bool,
 ) -> None:
-    http = _http()
-    value = _message(frame, limit, older)
-    try:
-        expected = response(_original_rows(value, http.clock.now_utc_ns() // NS_PER_MS))
-        actual = await http.send(value, DEADLINES)
-        assert actual == expected
-        assert http.requests == [value]
-    finally:
-        await http.aclose()
+    async def scenario() -> None:
+        http = _http()
+        value = _message(frame, limit, older)
+        try:
+            expected = response(_original_rows(value, http.clock.now_utc_ns() // NS_PER_MS))
+            actual = await http.send(value, DEADLINES)
+            assert actual == expected
+            assert http.requests == [value]
+        finally:
+            await http.aclose()
+
+    asyncio.run(scenario())
 
 
-@pytest.mark.asyncio
-async def test_cancelled_history_checkpoint_keeps_request_and_next_timer_usable() -> None:
-    http = _http()
-    value = _message()
-    task = asyncio.create_task(http.send(value, DEADLINES))
-    handle = asyncio.get_running_loop().call_soon(task.cancel)
-    try:
-        outcome = (await asyncio.gather(task, return_exceptions=True))[0]
-        assert task.cancelled()
-        assert isinstance(outcome, asyncio.CancelledError)
-        assert http.requests == [value]
-        reply = await http.send(value, DEADLINES)
-        assert http.requests == [value, value]
-        assert (
-            reply.body == response(_original_rows(value, http.clock.now_utc_ns() // NS_PER_MS)).body
-        )
-    finally:
-        handle.cancel()
-        task.cancel()
-        await asyncio.gather(task, return_exceptions=True)
-        await http.aclose()
+def test_cancelled_history_checkpoint_keeps_request_and_next_timer_usable() -> None:
+    async def scenario() -> None:
+        http = _http()
+        value = _message()
+        task = asyncio.create_task(http.send(value, DEADLINES))
+        handle = asyncio.get_running_loop().call_soon(task.cancel)
+        try:
+            outcome = (await asyncio.gather(task, return_exceptions=True))[0]
+            assert task.cancelled()
+            assert isinstance(outcome, asyncio.CancelledError)
+            assert http.requests == [value]
+            reply = await http.send(value, DEADLINES)
+            assert http.requests == [value, value]
+            assert (
+                reply.body
+                == response(_original_rows(value, http.clock.now_utc_ns() // NS_PER_MS)).body
+            )
+        finally:
+            handle.cancel()
+            task.cancel()
+            await asyncio.gather(task, return_exceptions=True)
+            await http.aclose()
+
+    asyncio.run(scenario())

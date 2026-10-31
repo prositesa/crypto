@@ -1,0 +1,40 @@
+{
+ "label": "P6-IR22-CENSUS83-1e1",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-31T05:38:38.332193+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 64772,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 25.6,
+   "tail": "{\"files\": 2030, \"directories\": 176, \"skipped\": 0}",
+   "files": 2030,
+   "directories": 176,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 83
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,76 @@
+{
+  "head": "1e1b410ce3032420ea82fda2d3e31c4e89b2b2d3",
+  "archive_sha256": "8e749d26bbf94e29e251b08575603d3f6784898ab27c13404af2d0cbb69626e3",
+  "file_count": 2030,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P6-IR22-CENSUS83-1e1",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/deploy/test_brain_child_census.py"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-census2\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-IR22-CENSUS83-1e1",
+    "--",
+    "tests/unit/deploy/test_brain_child_census.py"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 35.43174189992715,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-IR22-CENSUS83-1e1",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-10-31T05:38:38.332193+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 64772,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 25.6,
+        "tail": "{\"files\": 2030, \"directories\": 176, \"skipped\": 0}",
+        "files": 2030,
+        "directories": 176,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 3.1,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 2.5,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 83
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "364682fdadab83c651f9d3c2e2474925668455141a51ef45b5cf46304131141d"
+}

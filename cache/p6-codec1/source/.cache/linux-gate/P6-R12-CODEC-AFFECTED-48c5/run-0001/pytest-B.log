@@ -1,0 +1,8 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_account_status_wire.py tests/unit/brain/test_wire.py::test_every_message_round_trips_through_its_frame tests/unit/brain/test_wire.py::test_the_payload_is_the_canonical_envelope tests/unit/brain/test_wire.py::test_a_frame_of_exactly_512_kib_passes_and_one_byte_more_is_refused tests/unit/brain/test_wire.py::test_decode_frame_refuses tests/unit/brain/test_wire.py::test_a_frame_must_carry_the_body_model_of_its_verb
+........................................................................ [ 54%]
+.............................................................            [100%]
+133 passed in 0.65s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-31T05:32:56.121702+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 74888, "steps": {"snapshot": {"exit": 0, "seconds": 21.4, "tail": "{\"files\": 2027, \"directories\": 176, \"skipped\": 0}", "files": 2027, "directories": 176, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 2.8, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 133}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}

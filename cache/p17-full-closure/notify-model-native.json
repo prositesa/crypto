@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "task": "Phase17 notify_model pure notification contracts",
+  "source_commit": "8dfce5bf70933554bcebc15bd57c1697b15cd2d7",
+  "source_sha256": {
+    "src/trader_domain/notify_model.py": "c385f958afdc6ce8d90e1e210e02c28ef6afe42dd60c2b7c30110ba3a3aa982d",
+    "tests/unit/domain/test_notify_model.py": "681bfbe7fecb2aafd573e2034310667b662ed496a040c8f39630d262240353f1"
+  },
+  "selector_preflight": "11 AST test functions present; no reserved pytest request parameter",
+  "leg_A": {
+    "label": "P17-NOTIFY-MODEL-A",
+    "status": "GREEN",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "outcomes": {"passed": 1411, "failed": 0, "errors": 0, "skipped": 0, "deselected": 0},
+    "scope": "tests/unit/domain/test_notify_model.py + tests/architecture",
+    "seconds_pytest": 464.45,
+    "snapshot": {"files": 1886, "directories": 174, "skipped": 0},
+    "log": ".cache/linux-gate/P17-NOTIFY-MODEL-A"
+  },
+  "leg_B": {
+    "label": "P17-NOTIFY-MODEL-B",
+    "status": "GREEN",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "outcomes": {"passed": 1411, "failed": 0, "errors": 0, "skipped": 0, "deselected": 0},
+    "scope": "tests/unit/domain/test_notify_model.py + tests/architecture",
+    "seconds_pytest": 442.35,
+    "snapshot": {"files": 1886, "directories": 174, "skipped": 0},
+    "log": ".cache/linux-gate/P17-NOTIFY-MODEL-B"
+  },
+  "acceptance": "bounded changed-source logical checks only; no SMTP/outbox/runtime/fullFN12/Phase17 acceptance"
+}

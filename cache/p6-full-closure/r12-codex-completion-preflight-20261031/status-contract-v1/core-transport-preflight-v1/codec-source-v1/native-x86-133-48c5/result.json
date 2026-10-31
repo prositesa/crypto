@@ -1,0 +1,86 @@
+{
+  "head": "48c5f214bfc41db95216d4ae43bd934d57e6209f",
+  "archive_sha256": "86560c6b976672d6bb45d59eb4feda6766c05f0abe7687ba62c560835ddee9a2",
+  "file_count": 2027,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P6-R12-CODEC-AFFECTED-48c5",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/brain/test_account_status_wire.py",
+    "tests/unit/brain/test_wire.py::test_every_message_round_trips_through_its_frame",
+    "tests/unit/brain/test_wire.py::test_the_payload_is_the_canonical_envelope",
+    "tests/unit/brain/test_wire.py::test_a_frame_of_exactly_512_kib_passes_and_one_byte_more_is_refused",
+    "tests/unit/brain/test_wire.py::test_decode_frame_refuses",
+    "tests/unit/brain/test_wire.py::test_a_frame_must_carry_the_body_model_of_its_verb"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-codec1\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-R12-CODEC-AFFECTED-48c5",
+    "--",
+    "tests/unit/brain/test_account_status_wire.py",
+    "tests/unit/brain/test_wire.py::test_every_message_round_trips_through_its_frame",
+    "tests/unit/brain/test_wire.py::test_the_payload_is_the_canonical_envelope",
+    "tests/unit/brain/test_wire.py::test_a_frame_of_exactly_512_kib_passes_and_one_byte_more_is_refused",
+    "tests/unit/brain/test_wire.py::test_decode_frame_refuses",
+    "tests/unit/brain/test_wire.py::test_a_frame_must_carry_the_body_model_of_its_verb"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 31.727264099987224,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-R12-CODEC-AFFECTED-48c5",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-10-31T05:32:56.121702+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 74888,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 21.4,
+        "tail": "{\"files\": 2027, \"directories\": 176, \"skipped\": 0}",
+        "files": 2027,
+        "directories": 176,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.7,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 2.8,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 133
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "410291f0c09be404109516f146ea022142242db034cc1f9b45729574847c35e4"
+}

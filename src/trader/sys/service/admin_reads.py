@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import asyncio
 import re
-import sqlite3
 from typing import TYPE_CHECKING, Protocol
 
 from trader.admin.api.api import ReadResult
@@ -17,7 +16,6 @@ from trader.store.errors import StoreError
 from trader.store.migrate import MigrationError
 from trader.store.repos.admin import AdminReadError, AdminReadRepository, JournalEntry
 from trader.store.repos.base import RepositoryError
-from trader.store.repos.native import model_copy
 from trader.store.writer_thread import WriterClosedError
 from trader.sys.control.authority import AuthorityState
 from trader_domain.admin_wire import (
@@ -40,8 +38,11 @@ from trader_domain.contract_family import decimal_text
 from trader_domain.exchange_models import OrderKind, Side
 from trader_domain.exec_ids import Ownership
 from trader_domain.exec_machine import OrderState
+from trader_domain.risk_book import RiskScope
 from trader_domain.risk_intent import RiskBook
-from trader_domain.risk_state import RiskState
+from trader_domain.risk_scope import ScopeKind
+from trader_domain.risk_state import DayLedger, RiskState, StateStatus, Trip
+from trader_domain.venues import VenueId
 
 if TYPE_CHECKING:
     from trader.store.repos.models import FillRow, OrderRow
@@ -125,6 +126,35 @@ def _journal(value: JournalEntry) -> Row:
     )
 
 
+def _native_bool(value: object) -> bool:
+    return type(value) is bool
+
+
+def _risk_facts_are_native(state: RiskState) -> bool:
+    """Read exposed facts only; rebuilding a state would also rebuild working limits."""
+    if type(state) is not RiskState:
+        return False
+    try:
+        scope, day = state.scope, state.day
+        return (
+            type(state.book) is RiskBook
+            and type(scope) is RiskScope
+            and type(scope.kind) is ScopeKind
+            and (scope.venue is None or type(scope.venue) is VenueId)
+            and ((scope.kind is ScopeKind.VENUE) == (scope.venue is not None))
+            and _native_bool(state.durable)
+            and type(state.status) is StateStatus
+            and type(day) is DayLedger
+            and _native_bool(day.latched)
+            and type(state.trips) is tuple
+            and all(type(trip) is Trip for trip in state.trips)
+            and type(state.last_observed_ns) is int
+            and state.last_observed_ns >= 0
+        )
+    except AttributeError:
+        return False
+
+
 def _risk(source: RiskReadPort) -> tuple[Row, ...] | None:
     states = source.states()
     if states is None:
@@ -134,9 +164,9 @@ def _risk(source: RiskReadPort) -> tuple[Row, ...] | None:
     rows: list[Row] = []
     seen: set[tuple[str, str, str | None]] = set()
     for state in states:
-        if type(state) is not RiskState:
+        if not _risk_facts_are_native(state):
             raise AdminReadError("ADMIN_RISK_STATE_REFUSED")
-        checked = model_copy(RiskState, state)
+        checked = state
         scope = checked.scope
         venue = None if scope.venue is None else scope.venue.value
         key = (checked.book.value, scope.kind.value, venue)
@@ -203,7 +233,6 @@ class StoreAdminReads:
             StoreError,
             MigrationError,
             WriterClosedError,
-            sqlite3.Error,
             TimeoutError,
             ValueError,
             TypeError,

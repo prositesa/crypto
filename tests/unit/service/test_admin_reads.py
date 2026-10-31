@@ -509,3 +509,89 @@ def test_read_wait_budget_and_cancellation_do_not_turn_late_reads_into_writes(
     before = changes(owner)
     asyncio.run(scenario())
     assert changes(owner) == before
+
+
+@pytest.mark.parametrize(
+    ("statement", "kind"),
+    [
+        ('DROP TABLE "order"', "orders"),
+        ("DROP TABLE fill", "fills"),
+        ("DROP TABLE audit_log", "journal"),
+    ],
+)
+def test_native_sqlite_read_failure_is_translated_only_by_store(
+    owner: WriterThread, statement: str, kind: str
+) -> None:
+    owner.call(lambda writer: writer.execute(statement))
+    repository = AdminReadRepository(owner)
+
+    async def query() -> None:
+        if kind == "orders":
+            await repository.orders(RiskBook.LIVE, 1)
+        elif kind == "fills":
+            await repository.fills(RiskBook.LIVE, 1)
+        else:
+            await repository.journal(1)
+
+    with pytest.raises(AdminReadError, match=r"^ADMIN_READ_DATABASE_UNAVAILABLE$"):
+        asyncio.run(query())
+    requests: dict[str, AdminRequest] = {
+        "orders": orders(),
+        "fills": fills(),
+        "journal": JournalTailRequest(v=1, request_id="j", verb="journal.tail", limit=1),
+    }
+    assert read(StoreAdminReads(owner, timeout_ms=500), requests[kind]) is None
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("book", "LIVE"),
+        ("scope", "AGGREGATE"),
+        ("durable", "false"),
+        ("status", "UNRESTORED"),
+        ("day", "day"),
+        ("trips", []),
+        ("trips", (True,)),
+        ("last_observed_ns", True),
+        ("last_observed_ns", -1),
+    ],
+)
+def test_risk_projection_refuses_unsafe_exposed_facts_without_rebuilding_working_limits(
+    owner: WriterThread, field: str, value: object
+) -> None:
+    state = RiskState.start(
+        book=RiskBook.LIVE,
+        scope=RiskScope.aggregate(),
+        equity=Decimal(100),
+        durable=True,
+        now_ns=owner.clock.now_utc_ns(),
+    )
+    unsafe = state.model_copy(update={field: value})
+    working = unsafe.working
+    before = changes(owner)
+    adapter = StoreAdminReads(owner, timeout_ms=500, risk=ActualStates((unsafe,)))
+    assert read(adapter, RiskStatusRequest(v=1, request_id="r", verb="risk.status")) is None
+    assert unsafe.working is working
+    assert changes(owner) == before
+
+
+@pytest.mark.parametrize(
+    "field", ["book", "scope", "durable", "status", "day", "trips", "last_observed_ns"]
+)
+def test_risk_projection_refuses_missing_native_fact_without_raw_error(
+    owner: WriterThread, field: str
+) -> None:
+    state = RiskState.start(
+        book=RiskBook.LIVE,
+        scope=RiskScope.aggregate(),
+        equity=Decimal(100),
+        durable=True,
+        now_ns=owner.clock.now_utc_ns(),
+    )
+    unsafe = state.model_copy()
+    del unsafe.__dict__[field]  # Corrupt DATA only, outside every product writer.
+    before = changes(owner)
+    adapter = StoreAdminReads(owner, timeout_ms=500, risk=ActualStates((unsafe,)))
+    assert read(adapter, RiskStatusRequest(v=1, request_id="r", verb="risk.status")) is None
+    assert changes(owner) == before

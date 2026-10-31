@@ -248,7 +248,7 @@ def test_absent_effects_are_unavailable_before_audit_or_any_run_id(
             verb="risk.resume",
             book=RiskBook.LIVE,
             trip_id="trip-HUMAN",
-            trip=TripKind.DRAWDOWN,
+            trip=TripKind.USER_STOP,
             reason="human page required",
         ),
     ],

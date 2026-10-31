@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sqlite3
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
@@ -13,6 +14,8 @@ from trader_domain.admin_wire import MAX_ROWS
 from trader_domain.risk_intent import RiskBook
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from trader.store.connection import WriterConnection
 
 
@@ -65,6 +68,12 @@ class AdminReadRepository:
             raise AdminReadError("ADMIN_READ_OWNER_CHANGED")
         AuditLog(writer, self.owner.clock).verify_new()
 
+    async def _read[T](self, operation: Callable[[WriterConnection], T]) -> T:
+        try:
+            return await self.owner.run(operation)
+        except sqlite3.Error:
+            raise AdminReadError("ADMIN_READ_DATABASE_UNAVAILABLE") from None
+
     async def orders(self, book: RiskBook, limit: int) -> ReadSnapshot[OrderRow]:
         if type(book) is not RiskBook:
             raise AdminReadError("ADMIN_READ_BOOK_REFUSED")
@@ -85,7 +94,7 @@ class AdminReadRepository:
                 result.append(row)
             return ReadSnapshot(now(self.owner.clock), tuple(result))
 
-        return await self.owner.run(read)
+        return await self._read(read)
 
     async def fills(self, book: RiskBook, limit: int) -> ReadSnapshot[FillRow]:
         if type(book) is not RiskBook:
@@ -108,7 +117,7 @@ class AdminReadRepository:
                 result.append(row)
             return ReadSnapshot(now(self.owner.clock), tuple(result))
 
-        return await self.owner.run(read)
+        return await self._read(read)
 
     async def journal(self, limit: int) -> ReadSnapshot[JournalEntry]:
         _bound(None, limit)
@@ -140,4 +149,4 @@ class AdminReadRepository:
                 )
             return ReadSnapshot(now(self.owner.clock), tuple(result))
 
-        return await self.owner.run(read)
+        return await self._read(read)

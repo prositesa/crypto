@@ -98,6 +98,7 @@ include = ["trader", "trader.*", "trader_*"]
 
 [tool.setuptools.package-data]
 "*" = ["py.typed"]
+"trader.store" = ["migrations/*.sql"]
 "trader_safebox" = [
   "attestd/data/deciders.toml",
   "data/MANIFEST.toml",
@@ -582,7 +583,7 @@ broken_contract_guidance = "AR-SB-02 (si-design C28, TW3): nothing in trader* im
 id = "AR-SB-03"
 name = "AR-SB-03: outside the safe box nothing signs, seals or mails"
 type = "forbidden"
-source_modules = ["trader_domain", "trader_harness", "trader_shim", "trader_ctl", "trader_dash", "trader_lab", "trader.config", "trader.store", "trader.bus", "trader.sys", "trader.marketdata", "trader.intel", "trader.risk", "trader.execution", "trader.recon", "trader.agent", "trader.tools", "trader.learn", "trader.adapters.binance", "trader.adapters.bybit", "trader.adapters.okx", "trader.adapters.kraken", "trader.adapters.paper", "trader.adapters.sim", "trader.admin.ctl", "trader.plans"]
+source_modules = ["trader_domain", "trader_harness", "trader_shim", "trader_ctl", "trader_dash", "trader_lab", "trader.config", "trader.store", "trader.bus", "trader.sys", "trader.marketdata", "trader.intel", "trader.risk", "trader.execution", "trader.recon", "trader.agent", "trader.tools", "trader.learn", "trader.adapters.binance", "trader.adapters.bybit", "trader.adapters.okx", "trader.adapters.kraken", "trader.adapters.paper", "trader.adapters.sim", "trader.admin.ctl", "trader.plans", "trader.admin.audit"]
 forbidden_modules = ["cryptography", "smtplib"]
 # Direct imports only: trader.admin.ctl reaches the legacy vault, which imports cryptography until
 # LX L6 moves it into the safe box. import-linter cannot forbid a sub-package of an external

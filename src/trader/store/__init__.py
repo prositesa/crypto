@@ -1,14 +1,14 @@
 """Store: the only SQLite opener (single-writer guard, graded SQLite release, migrations).
 
 Owner document: ARCHITECTURE.md AR-D-07 (SW-1..SW-5), AR-DB-01..AR-DB-03 and GLOSSARY.md 1.10.
-Filled in: Phase 1 (AR-P-01, Step 1b: opener, grade, guard); repositories and migrations grow
-    from Phase 2.
+Filled in: Phase 1 opener/grade/guard and Phase 5 E4 numbered STRICT migrations,
+    single-writer executor, typed repositories, DbJournal, risk storage and per-file audit.
 
 Step 1b content: ``Store`` (opens ``core.db`` and ``market.db``), ``WriterConnection`` and
 ``ReaderConnection``, the OS-level ``WriterLock`` keyed on the identity of the database file
 (``DatabaseFile``), the volume grade (``VolumeAssessment``), the release grade (PASS, WARN,
-BLOCKER) with its invariant report, and the VP-07 measurement. No schema, repository, migration,
-audit chain or backup exists yet.
+BLOCKER) with its invariant report, and the VP-07 measurement. E4 lives in migrate,
+writer_thread, repos, journal_db and admin.audit; backup acceptance remains separate.
 """
 
 from trader.store.connection import (

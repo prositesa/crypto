@@ -1,0 +1,106 @@
+{
+  "case_count": 16,
+  "format": "helper-terminal-eof-static-selectors.v1",
+  "function_count": 7,
+  "reserved_request_absent": true,
+  "selectors": [
+    {
+      "ast_sha256": "4a4838e690aea4f4467f0964cb583438aa3ba47ca107656ffc5dc9d7b7f8e540",
+      "case_count": 1,
+      "parametrize": [],
+      "selector": "tests/safebox/attestd/test_helper_terminal_eof.py::test_terminal_frame_alone_remains_pending_until_real_peer_eof"
+    },
+    {
+      "ast_sha256": "ae605f59a5d5c47fe99c347934d257b01c102a248020ced4ccb95b87110d3167",
+      "case_count": 2,
+      "parametrize": [
+        {
+          "literal_values": [
+            "exit",
+            "signal"
+          ],
+          "names": [
+            "mode"
+          ]
+        }
+      ],
+      "selector": "tests/safebox/attestd/test_helper_terminal_eof.py::test_closed_terminal_returns_exact_raw_receipt_once"
+    },
+    {
+      "ast_sha256": "3b48691f21164a771ae48fbbdaf176255e07d18aa5cb278a8304e7ac87894f3a",
+      "case_count": 3,
+      "parametrize": [
+        {
+          "literal_values": [
+            "bytes",
+            "rights",
+            "truncated-rights"
+          ],
+          "names": [
+            "extra"
+          ]
+        }
+      ],
+      "selector": "tests/safebox/attestd/test_helper_terminal_eof.py::test_trailing_data_or_rights_closes_received_fds_and_holds"
+    },
+    {
+      "ast_sha256": "f485e9a5eac459bfa0424fed94058dd2840eac91641aa6bb6577ccc11b0aee64",
+      "case_count": 3,
+      "parametrize": [
+        {
+          "literal_values": [
+            "timeout",
+            "caller-cancel",
+            "cleanup-failed"
+          ],
+          "names": [
+            "fault"
+          ]
+        }
+      ],
+      "selector": "tests/safebox/attestd/test_helper_terminal_eof.py::test_terminal_eof_timeout_or_waiter_cancel_preserves_held_debt"
+    },
+    {
+      "ast_sha256": "ce9bbf32bc6eb645c820734c116405c6984d2d477510bac5585547e9a686f220",
+      "case_count": 1,
+      "parametrize": [],
+      "selector": "tests/safebox/attestd/test_helper_terminal_eof.py::test_cancel_sends_one_control_and_waits_for_terminal_plus_eof"
+    },
+    {
+      "ast_sha256": "4949d4d96de7ce027b6c7f55b80ef9cc12e0780c8c5a93921c5bf706ecd0707c",
+      "case_count": 4,
+      "parametrize": [
+        {
+          "literal_values": [
+            "closed",
+            "open",
+            "trailing",
+            "rights"
+          ],
+          "names": [
+            "closure"
+          ]
+        }
+      ],
+      "selector": "tests/safebox/attestd/test_helper_terminal_eof.py::test_typed_refusal_requires_same_closed_stream_before_no_child_classification"
+    },
+    {
+      "ast_sha256": "3a82668d2ca3ce56e30f63681f12a845b333a1a254ab2940baffd08b6b2297a4",
+      "case_count": 2,
+      "parametrize": [
+        {
+          "literal_values": [
+            "execution",
+            "signin"
+          ],
+          "names": [
+            "port"
+          ]
+        }
+      ],
+      "selector": "tests/safebox/attestd/test_helper_terminal_eof.py::test_real_execution_and_signin_ports_cannot_finish_on_receipt_only"
+    }
+  ],
+  "test_sha256": "67145a795e9a11b47d2a2237b6a37704a3c1a77b62cce004196f37e5afb35fc1",
+  "tests_imported": false
+}

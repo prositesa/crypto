@@ -1,0 +1,18 @@
+unformatted: File would be reformatted
+   --> src\trader_safebox\attestd\helper_client.py:791:19
+    |
+790 |
+    - async def _closed(
+    -     connection: socket.socket, peer: bytes, deadline: int, clock: Clock
+    - ) -> None:
+791 + async def _closed(connection: socket.socket, peer: bytes, deadline: int, clock: Clock) -> None:
+792 |     if _peer_credentials(connection) != peer:
+--------------------------------------------------------------------------------
+839 |                 now(self.client.clock)
+    -                 + min(self.client.frame_timeout_ms, self.client.cleanup_timeout_ms)
+    -                 * _MILLISECONDS,
+840 +                 + min(self.client.frame_timeout_ms, self.client.cleanup_timeout_ms) * _MILLISECONDS,
+841 |             )
+    |
+
+1 file would be reformatted

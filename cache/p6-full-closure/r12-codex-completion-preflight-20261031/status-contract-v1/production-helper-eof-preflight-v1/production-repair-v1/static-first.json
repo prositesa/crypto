@@ -1,0 +1,41 @@
+[
+  {
+    "name": "ruff-check-first",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "--no-cache",
+      "src/trader_safebox/attestd/helper_client.py"
+    ],
+    "exit_code": 0,
+    "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+  },
+  {
+    "name": "ruff-format-first",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "format",
+      "--no-cache",
+      "--check",
+      "src/trader_safebox/attestd/helper_client.py"
+    ],
+    "exit_code": 1,
+    "log_sha256": "5b8c23e56c5e6884fe0a3ece47c5db7bbc585ba26b20a81cf822d32f11c70e6f"
+  },
+  {
+    "name": "mypy-first",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "mypy",
+      "--strict",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-codex-completion-preflight-20261031\\status-contract-v1\\production-helper-eof-preflight-v1\\production-repair-v1\\mypy-cache-first",
+      "src/trader_safebox/attestd/helper_client.py"
+    ],
+    "exit_code": 1,
+    "log_sha256": "0a698df9c914a3ba3cf61b8fb0688602be0905f2afc180d1ac6250caf72b3679"
+  }
+]

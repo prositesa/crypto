@@ -1,0 +1,112 @@
+{
+  "state": "IR24_REBOUND_TWO_ORIGINAL_STRICT_V5_PACKAGES_PREPARED_NATIVE_UNRUN",
+  "qualified": false,
+  "native_executed": false,
+  "phase_ready": false,
+  "source_head": "bffb3c1875b0ec709a26c71ef544459ee857c2cf",
+  "files": 2031,
+  "archive_sha256": "ecae0d2f9b267fac6254b083cce50b2170dc7823eb53f1151be0462f55b074a7",
+  "manifest_sha256": "2b6ba2d36f307b72d425467099242899a91d22572ed7359ba96433485cbf5d97",
+  "source_test_sha256": "be870f112c587e9b64cb1afe00c95add2b685e1534b9ab177acfc4cd9006408a",
+  "all_production_and_stagehashes_unchanged": true,
+  "claim_sha256": "4325ee933a19de064b489ccfc2eda9f467352d4841587e994965669699f79436",
+  "packages": [
+    {
+      "kind": "positive",
+      "PREPARED": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\clock-ir24-p\\bound\\PREPARED.json",
+      "PREPARED_sha256": "86f6b2c275649cf522889b5fd7f44c708b5f2a95d26c592e6508158eb8bbc215",
+      "execute_argv": [
+        "C:/Python314/python.exe",
+        "-I",
+        "-B",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\clock-ir24-p\\bound\\runner.py",
+        "--label",
+        "P6-CLOCK-ROOT-IR24-positive"
+      ],
+      "envelope_margin": 20424,
+      "artifacts": {
+        "container_driver.py": "f0fa68b01205e17564e4a5ed4079b0d0e4ae3b16761d0b65d0bb77e05c862a56",
+        "frozen-proof.json": "936a650eec75ea7a553ad2cc335bdb0cc5d61c81b3a7b3d1586b0b3d19aeaa93",
+        "frozen_inputs.py": "951607455c4f414ef06198c1ebc4819ec80173f3b7c0a6945045b25140379361",
+        "module-AST-proof.json": "40cd3570d5dbe59906f3e16330a36bf0fb34300244172c3e7abc06488bacc7df",
+        "PREPARED.json": "86f6b2c275649cf522889b5fd7f44c708b5f2a95d26c592e6508158eb8bbc215",
+        "requirements.json": "513fc54ec1176158800c97ffddede976404c7f57920f7e1e96b935255476c71d",
+        "runner.py": "6425d3e03fa5f7b373892e3eb4f0d988b58f4cafd51916a4794a35670981a07b"
+      }
+    },
+    {
+      "kind": "negative",
+      "PREPARED": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\clock-ir24-n\\bound\\PREPARED.json",
+      "PREPARED_sha256": "606bdfa264f12f3f77dbe06079f65881f76c76b3b467ae070b98c6648a840f70",
+      "execute_argv": [
+        "C:/Python314/python.exe",
+        "-I",
+        "-B",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\clock-ir24-n\\bound\\runner.py",
+        "--label",
+        "P6-CLOCK-ROOT-IR24-negative"
+      ],
+      "envelope_margin": 20436,
+      "artifacts": {
+        "container_driver.py": "d1504d6509dbb34e479b060a438c109a738c97043240934c41be0216f0876b61",
+        "frozen-proof.json": "c1b99c5485fc4631dbe7125120601b20bbfa86fc305e21a3d80e93511296ddb6",
+        "frozen_inputs.py": "951607455c4f414ef06198c1ebc4819ec80173f3b7c0a6945045b25140379361",
+        "module-AST-proof.json": "e0febcd85a3bed8fcda3461e3253cac59b583087f6976c73e2a2641c9d25d0c3",
+        "PREPARED.json": "606bdfa264f12f3f77dbe06079f65881f76c76b3b467ae070b98c6648a840f70",
+        "requirements.json": "e4e77f9e388b5c1e7f2b259b6b44f786598c20b9abb22f3f2a72741b5ac87dc1",
+        "runner.py": "0d427bf2c950e411ced8c23e858be15ba468470d1dab9323e01cad916b7a0e05"
+      }
+    }
+  ],
+  "proof": "All original IR23 runner+driver function ASTs exact on BOTH packages; full modules restore after only top BINDING+embeddeddriver literal normalization. frozen_inputs whole AST restores after only named two origins+head literals. Typedjudges/passed/driver/proof/resource/custody/cleanup helpers unchanged. No diagnostics/locals metadata/source logic/prestage added.",
+  "unchanged_function_counts": {
+    "positive/runner.py": 18,
+    "positive/container_driver.py": 29,
+    "negative/runner.py": 18,
+    "negative/container_driver.py": 29
+  },
+  "typed_DATA_reuse": {
+    "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\actual-clock-relay-native-v1\\root-wrapper-v1\\pure-DATA-proof.json",
+    "sha256": "dcbd147beda35fdf1c5b549df8beece7fabbddffdaa62bbd0453779a945ef473",
+    "positive": 4,
+    "refused": 89,
+    "all_judge_AST_and_bytes_exact": true,
+    "native_evidence": false,
+    "replayed": false,
+    "copied_proof_sha256": "dcbd147beda35fdf1c5b549df8beece7fabbddffdaa62bbd0453779a945ef473"
+  },
+  "resource": "Exact71c73/defaultcaps/netnone/4g/5/45/300/slots6wait7200/SRCRO/privateRWrootfs/sixfile7dirnativecustody/heldFD-fullstamp-hash-postunlink/onlyowned64ID inspectOOM/remove+absence/fullsourceZIPimageinstrumentationFDprocessmount held.",
+  "statics": [
+    {
+      "tool": "locked Ruff --no-cache --select E9,F allbound6 and ownedprepare/finalizer/judges",
+      "exit": 0
+    },
+    {
+      "tool": "strict mypy typed judges exact retained bytes",
+      "exit": 0
+    },
+    {
+      "tool": "fullZIP2031/source/AST/literal selectors/reservedrequest/UTF8LF/compile",
+      "exit": 0
+    }
+  ],
+  "preserved": "All IR23/18c p/n/d/d2 native failures and original source/static packets immutable; no repeat native/DATA4+89.",
+  "native_order": "ROOT actual coldpositive first; inspect outcome before separately authorizing/executing negative. Both UNRUN by author.",
+  "open": "Currentfc59 deliberate standalonecomponent only. Gate71/currentauthoritativegates/fullfactory/roles/target/P0/Phase6/SIZE/manualclassifier/SI925/release/deploy remain OPEN. Source/static PREPARED is not acceptance.",
+  "artifacts": {
+    "binding-request-negative.json": "74b6c840efb714f1b3a0c13396e371a4745782e1436d2b1690fcb94a671a705f",
+    "binding-request-positive.json": "149f3b8924cbc45b7d258f99ce50bae719929d6f8b977fc61875bc8325785217",
+    "CLAIM.json": "4325ee933a19de064b489ccfc2eda9f467352d4841587e994965669699f79436",
+    "finalize_ready.py": "a40a29e316a4abb93411c6385e2c53ce90f7ec4b2bbcb2076d496502776a1174",
+    "judges.py": "fed9a00ab6fbb5decf31e3a31a45aa4554e22e579be1df2010e003ae8f3f2e5f",
+    "mypy.txt": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff",
+    "negative-AST-source-proof.json": "1fe279744fedf52629b7685a6abe9a91179f7e6e3107ee5435d112aae8fc6885",
+    "positive-AST-source-proof.json": "1f424b85cb8f71cb81b64aa9c7bb424dec322a80476a7f4ed63a3f36f1282e95",
+    "PREPARATION.json": "e9963a56c97d695f55c5ba193280027be7ee212a12e219d6adf75dc580ca38ff",
+    "prepare-output.txt": "511e45ced186defab525077e854287d32a57d573047c41c4b09444a7206d8175",
+    "prepare.py": "34f32904f48bc53e894f7b464ea1d0278ed3f5e9879cb73e053f7cbc8de58c4a",
+    "retained-DATA-proof.json": "dcbd147beda35fdf1c5b549df8beece7fabbddffdaa62bbd0453779a945ef473",
+    "ruff-prepare.txt": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "ruff.txt": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+  }
+}

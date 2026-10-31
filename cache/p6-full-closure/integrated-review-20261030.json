@@ -1,6 +1,6 @@
 {
-  "status": "SAME_BATCH_GATE71_PR70_COMPONENT_CLOSED_CLOCK_PRIVATE_FLAG_GUARD_DIAGNOSED_FIXTURE_REPAIR_PENDING_PHASE6_OPEN",
-  "at_utc": "2026-10-31T10:24:05.319329+00:00",
+  "status": "SAME_BATCH_IR24_FIXTURE_SOURCE_AND_R12_EOF_TEST_SOURCE_CLOSED0_NATIVE_SCOPES_UNRUN_PHASE6_OPEN",
+  "at_utc": "2026-10-31T10:37:28.753054+00:00",
   "reviewer": "/root/p7_integrated_review (independent P6 batch)",
   "owner": "ROOT01a187fc / win-naji",
   "scope": "SAME integrated Phase6 batch. Current PR70 failed2 fixture/native10 plus exact prior26 input qualification closes that bounded new-test failure scope only. Original34P2F remainsRED; no fresh36/44 or old17/operational STATUS/fullgate claim. PR48 closedIR22/oldRootobserver retained; new relay witness source-only review separate. SIZE/finalsplit/manualflags/SI925/target/P0/gates/merge/phase/release remainOPEN.",
@@ -1368,6 +1368,21 @@
       ],
       "source_repair": "4b0d/READY9616 independently CLOSED0 under f975006d3fd53dffe3ce7fbf477c0b193918c42cdc1445578d22b4efa3b9ca92; tuple5/nativeRoot protected-parent scope explicit; actual changed-source coldpositive pending. Finding staysOPEN.",
       "actual_native_review": "269846582a719bb5584bcd709f4b41c9dae2287eac8a05584de956dfc41eb57a"
+    },
+    {
+      "id": "P6-IR24",
+      "severity": "TEST_FIXTURE_ABI_GUARD",
+      "status": "OPEN_SOURCE_REPAIRED_NATIVE_COUPLED_CONTROL_UNRUN",
+      "production_IR": false,
+      "path": "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+      "lines": [
+        207,
+        366
+      ],
+      "source_sha256": "be870f112c587e9b64cb1afe00c95add2b685e1534b9ab177acfc4cd9006408a",
+      "review_sha256": "58f280421f493800eec2a3329781817e5a4cb0d2c99847a04f22e31fe08b30b2",
+      "actual_causal_result": "26e7cd65b6da5e4841bd8c8b521bdca84fdaa27afc8ddf6519e2803c3687ce73",
+      "scope": "ExpectedrequestedCMSGbit inprivatefixture receive/eof guards; noRoot/public wire permissionrelaxation."
     }
   ],
   "new_confirmed_source_findings": [
@@ -4751,6 +4766,13 @@
       "sha256": "102770bc64a0a41ce185819de02c6a16421790d58487877542ab36a5e7146920",
       "previous_receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\IR23-cold-calls-mode-v1\\packet-review-before-wording.json",
       "previous_sha256": "3d83c9875a06b78895ba8028e1852bb8338bdac05fa7c04182d0f16ac21dddd3"
+    },
+    {
+      "at_utc": "2026-10-31T10:37:28.753054+00:00",
+      "scope": "IR24be870 twofixtureguards +R12newhelperterminalEOF67145 causaltestsource only",
+      "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\integrated-ir24-eof-source-review.json",
+      "sha256": "58f280421f493800eec2a3329781817e5a4cb0d2c99847a04f22e31fe08b30b2",
+      "previous_report_sha256": "c6775c242382dc77ca922f15516bc842198a0418970314a344444da008e1bed1"
     }
   ],
   "current_continuation_evidence": {
@@ -8184,8 +8206,8 @@
     "status": "STATIC_READY_ONLY_FOR_GENUINE_NEW_ROOT_WITHDRAW_SCOPE_NATIVE_UNRUN_NO_OLD_REPLAY"
   },
   "previous_report_backup_current": {
-    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-wording-7ed5303c.json",
-    "sha256": "7ed5303cc22510d8412ab6d4e0d7b7c93b939580a9b571e2bdd7694ef257559c"
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-IR24-EOF-source-c6775c24.json",
+    "sha256": "c6775c242382dc77ca922f15516bc842198a0418970314a344444da008e1bed1"
   },
   "IR17_repair_114_integrated_review": {
     "state": "REPAIR_DELTA_REVIEWED_IR17_REMAINS_OPEN_WITH_COMPOSITION_ADDENDUM_AND_FAILED_ORDINARY_SETUP",
@@ -9184,5 +9206,33 @@
       "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\IR23-cold-calls-mode-v1\\packet-review-before-wording.json",
       "sha256": "3d83c9875a06b78895ba8028e1852bb8338bdac05fa7c04182d0f16ac21dddd3"
     }
+  },
+  "IR24_and_R12_EOF_source_review": {
+    "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\integrated-ir24-eof-source-review.json",
+    "sha256": "58f280421f493800eec2a3329781817e5a4cb0d2c99847a04f22e31fe08b30b2",
+    "status": "CLOSED0_BOUNDED_IR24_FIXTURE_SOURCE_AND_R12_EOF_CAUSAL_TEST_SOURCE_NATIVE_UNRUN",
+    "IR24_READY_sha256": "73a790a212d2aad2064a77c52ccec9efa1f58996b5442e10e287a74ffff07ebd",
+    "EOF_READY_sha256": "e25f73b0f7e6f88fe2531c4d7270420b8db5c257fe339818b1f31c0b65df0ccc",
+    "source_only": true
+  },
+  "CLOCK_IR24_fixture_source_current": {
+    "status": "SOURCE_CLOSED0_EXPECTED_CMSG_ONLY_TESTGUARDS_NATIVE_COUPLED_SCOPE_UNRUN",
+    "source": "bffb3c1875b0ec709a26c71ef544459ee857c2cf",
+    "sha256": "be870f112c587e9b64cb1afe00c95add2b685e1534b9ab177acfc4cd9006408a",
+    "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\integrated-ir24-eof-source-review.json",
+    "review_sha256": "58f280421f493800eec2a3329781817e5a4cb0d2c99847a04f22e31fe08b30b2",
+    "production_IR": false
+  },
+  "R12_helper_terminal_EOF_test_source_current": {
+    "status": "SOURCE_CLOSED0_CAUSAL_TEST_SCOPE_ONLY_BASELINE_UNRUN",
+    "source": "e90dccb3b41bcd356916e45886a4943ddacdba60",
+    "sha256": "67145a795e9a11b47d2a2237b6a37704a3c1a77b62cce004196f37e5afb35fc1",
+    "functions": 7,
+    "cases": 16,
+    "asserts": 62,
+    "helper_source": "16bd6784d414e2e73e4bbced45cb9282a2581671c3632fa0c4320dc557508d43",
+    "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\integrated-ir24-eof-source-review.json",
+    "review_sha256": "58f280421f493800eec2a3329781817e5a4cb0d2c99847a04f22e31fe08b30b2",
+    "native": "No baseline/native acceptance credited; no productIR yet"
   }
 }

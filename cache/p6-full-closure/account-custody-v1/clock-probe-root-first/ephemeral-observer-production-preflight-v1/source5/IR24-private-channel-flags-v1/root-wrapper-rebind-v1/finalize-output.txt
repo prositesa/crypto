@@ -1,0 +1,32 @@
+{
+  "READY": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\IR24-private-channel-flags-v1\\root-wrapper-rebind-v1\\READY.json",
+  "READY_sha256": "ddbff102e2c1969939c69bcab1d926a61e260e48b3963dc9caa2d28c22611d95",
+  "packages": [
+    {
+      "kind": "positive",
+      "PREPARED_sha256": "86f6b2c275649cf522889b5fd7f44c708b5f2a95d26c592e6508158eb8bbc215",
+      "margin": 20424,
+      "execute_argv": [
+        "C:/Python314/python.exe",
+        "-I",
+        "-B",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\clock-ir24-p\\bound\\runner.py",
+        "--label",
+        "P6-CLOCK-ROOT-IR24-positive"
+      ]
+    },
+    {
+      "kind": "negative",
+      "PREPARED_sha256": "606bdfa264f12f3f77dbe06079f65881f76c76b3b467ae070b98c6648a840f70",
+      "margin": 20436,
+      "execute_argv": [
+        "C:/Python314/python.exe",
+        "-I",
+        "-B",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\clock-ir24-n\\bound\\runner.py",
+        "--label",
+        "P6-CLOCK-ROOT-IR24-negative"
+      ]
+    }
+  ]
+}

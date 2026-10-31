@@ -1,0 +1,65 @@
+{
+  "state": "TWO_PACKAGES_PREPARED_STATIC_PENDING_NATIVE_UNRUN",
+  "packages": [
+    {
+      "kind": "positive",
+      "PREPARED": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\clock-ir24-p\\bound\\PREPARED.json",
+      "PREPARED_sha256": "86f6b2c275649cf522889b5fd7f44c708b5f2a95d26c592e6508158eb8bbc215",
+      "execute_argv": [
+        "C:/Python314/python.exe",
+        "-I",
+        "-B",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\clock-ir24-p\\bound\\runner.py",
+        "--label",
+        "P6-CLOCK-ROOT-IR24-positive"
+      ],
+      "margin": 20424,
+      "artifacts": {
+        "container_driver.py": "f0fa68b01205e17564e4a5ed4079b0d0e4ae3b16761d0b65d0bb77e05c862a56",
+        "frozen-proof.json": "936a650eec75ea7a553ad2cc335bdb0cc5d61c81b3a7b3d1586b0b3d19aeaa93",
+        "frozen_inputs.py": "951607455c4f414ef06198c1ebc4819ec80173f3b7c0a6945045b25140379361",
+        "module-AST-proof.json": "40cd3570d5dbe59906f3e16330a36bf0fb34300244172c3e7abc06488bacc7df",
+        "PREPARED.json": "86f6b2c275649cf522889b5fd7f44c708b5f2a95d26c592e6508158eb8bbc215",
+        "requirements.json": "513fc54ec1176158800c97ffddede976404c7f57920f7e1e96b935255476c71d",
+        "runner.py": "6425d3e03fa5f7b373892e3eb4f0d988b58f4cafd51916a4794a35670981a07b"
+      }
+    },
+    {
+      "kind": "negative",
+      "PREPARED": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\clock-ir24-n\\bound\\PREPARED.json",
+      "PREPARED_sha256": "606bdfa264f12f3f77dbe06079f65881f76c76b3b467ae070b98c6648a840f70",
+      "execute_argv": [
+        "C:/Python314/python.exe",
+        "-I",
+        "-B",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\clock-ir24-n\\bound\\runner.py",
+        "--label",
+        "P6-CLOCK-ROOT-IR24-negative"
+      ],
+      "margin": 20436,
+      "artifacts": {
+        "container_driver.py": "d1504d6509dbb34e479b060a438c109a738c97043240934c41be0216f0876b61",
+        "frozen-proof.json": "c1b99c5485fc4631dbe7125120601b20bbfa86fc305e21a3d80e93511296ddb6",
+        "frozen_inputs.py": "951607455c4f414ef06198c1ebc4819ec80173f3b7c0a6945045b25140379361",
+        "module-AST-proof.json": "e0febcd85a3bed8fcda3461e3253cac59b583087f6976c73e2a2641c9d25d0c3",
+        "PREPARED.json": "606bdfa264f12f3f77dbe06079f65881f76c76b3b467ae070b98c6648a840f70",
+        "requirements.json": "e4e77f9e388b5c1e7f2b259b6b44f786598c20b9abb22f3f2a72741b5ac87dc1",
+        "runner.py": "0d427bf2c950e411ced8c23e858be15ba468470d1dab9323e01cad916b7a0e05"
+      }
+    }
+  ],
+  "frozen_original_before_after": {
+    "manifest.json": "2b6ba2d36f307b72d425467099242899a91d22572ed7359ba96433485cbf5d97",
+    "frozen.zip": "ecae0d2f9b267fac6254b083cce50b2170dc7823eb53f1151be0462f55b074a7"
+  },
+  "typed_DATA4_89_reused_NOT_replayed": {
+    "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\actual-clock-relay-native-v1\\root-wrapper-v1\\pure-DATA-proof.json",
+    "sha256": "dcbd147beda35fdf1c5b549df8beece7fabbddffdaa62bbd0453779a945ef473",
+    "positive": 4,
+    "refused": 89,
+    "all_judge_AST_and_bytes_exact": true,
+    "native_evidence": false
+  },
+  "no_native_Git_source_or_oldartifact_changes": true,
+  "claim_sha256": "4325ee933a19de064b489ccfc2eda9f467352d4841587e994965669699f79436"
+}

@@ -15,8 +15,9 @@ PHASE_5_TOOL_KEYS values of the service's Settings (never a code default); the T
 refuses the LIVE book whatever a row says.
 """
 
+from trader.adapters.base.face_context import GateWriter, RegistryInput
 from trader.adapters.binance.trade_endpoints import WRITE_TABLE
-from trader.adapters.binance.trade_face import BinanceTradeFace, GateWriter, RegistryInput
+from trader.adapters.binance.trade_face import BinanceTradeFace
 from trader.config.keys import (
     EXEC_TWAP_BOOKS,
     EXEC_TWAP_DEPTH_FRACTION_TRIGGER,

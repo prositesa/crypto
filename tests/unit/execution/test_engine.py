@@ -29,9 +29,10 @@ from tests.unit.execution.test_native_tx1 import publication
 from tests.unit.execution.test_reservations_handoff import HandoffRig, handoff_rig
 from tests.unit.risk.input_support import make_spec
 from tests.unit.risk.support import make_intent, make_verdict
+from trader.adapters.base.face_context import RegistryBinding, RegistryInput
 from trader.adapters.binance.budget import WeightBudget
 from trader.adapters.binance.trade_endpoints import WRITE_TABLE, row_for
-from trader.adapters.binance.trade_face import BinanceTradeFace, RegistryBinding, RegistryInput
+from trader.adapters.binance.trade_face import BinanceTradeFace
 from trader.execution.dispatch import DispatchStage, send_window
 from trader.execution.engine import (
     ExecEngine,

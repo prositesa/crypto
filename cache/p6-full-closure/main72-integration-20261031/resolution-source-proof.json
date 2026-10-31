@@ -1,0 +1,29 @@
+{
+  "src/trader/sys/service/app.py": {
+    "all_parent_definitions_present": true,
+    "combined_definitions_needing_qualification": [
+      "ServicePorts"
+    ],
+    "ours": 44,
+    "incoming": 47,
+    "current": 48
+  },
+  "tests/architecture/rules/scope_sb.py": {
+    "all_parent_definitions_present": true,
+    "combined_definitions_needing_qualification": [],
+    "ours": 3,
+    "incoming": 3,
+    "current": 4
+  },
+  "tests/architecture/test_tripwires.py": {
+    "all_parent_definitions_present": true,
+    "combined_definitions_needing_qualification": [
+      "test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant",
+      "test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it",
+      "test_the_safe_box_adds_exactly_its_pinned_restricted_grants"
+    ],
+    "ours": 114,
+    "incoming": 115,
+    "current": 118
+  }
+}

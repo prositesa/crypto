@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "task": "Phase17 admin_wire verb permission pins",
+  "source_commit": "d2e47ad65e03b90fcbe55bb56024ee95ceae81f6",
+  "source_sha256": {
+    "src/trader_domain/admin_wire.py": "1c5c11ac9cbea3e0a9408c67acd8fd2867f7031c7337ae116fb2d478a1efaf25",
+    "tests/unit/domain/test_admin_wire.py": "d3d340415a0df938657af62b0652f775ef47ae2dddfa1938823d68267b96d5ed"
+  },
+  "host": {"pytest": "6PASS plus failed architecture node=7PASS", "ruff": "GREEN", "format": "GREEN", "mypy_strict": "GREEN"},
+  "leg_A_original": {
+    "label": "P17-ADMIN-WIRE-A",
+    "status": "RED",
+    "outcomes": {"passed": 1383, "failed": 1},
+    "failure": "HYG-1 import-time raise; removed only that raise, table test remains coverage guard"
+  },
+  "leg_A_repair": {
+    "label": "P17-ADMIN-WIRE-REPAIR-A",
+    "status": "GREEN",
+    "scope": "tests/unit/domain/test_admin_wire.py + tests/architecture",
+    "outcomes": {"passed": 1384, "failed": 0, "errors": 0, "skipped": 0, "deselected": 0},
+    "seconds_pytest": 342.16,
+    "snapshot": {"files": 1888, "directories": 174, "skipped": 0}
+  },
+  "leg_B": {
+    "label": "P17-ADMIN-WIRE-B",
+    "status": "GREEN",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "outcomes": {"passed": 1384, "failed": 0, "errors": 0, "skipped": 0, "deselected": 0},
+    "seconds_pytest": 365.22,
+    "snapshot": {"files": 1888, "directories": 174, "skipped": 0}
+  },
+  "acceptance": "changed-source permission-pin checks only; no payload handlers/full admin_wire/FN0/P17 acceptance"
+}

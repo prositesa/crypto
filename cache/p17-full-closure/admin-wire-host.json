@@ -11,7 +11,10 @@
   },
   "exclusive_source_paths": ["src/trader_domain/admin_wire.py", "tests/unit/domain/test_admin_wire.py"],
   "scope": "immutable typed kind/peer/confirmation pins and exact settings.set namespaces; no payload schemas, handlers, runtime or deployment",
-  "preserved_failures": ["import ordering, yoda comparisons, extra blank line and format-only findings, all corrected without table changes"],
+  "preserved_failures": [
+    "import ordering, yoda comparisons, extra blank line and format-only findings, all corrected without table changes",
+    "FIRST x86 A: 1383PASS+1FAIL, HYG-1 module-level raise; removed only import-time raise, exact table test remains coverage guard; failed node+new6 then7PASS"
+  ],
   "host": {"pytest": "6PASS zero other outcomes", "ruff": "GREEN", "format": "GREEN", "mypy_strict": "GREEN"},
   "next": "freeze source then FIRST x86 changed test+architecture; complex manual payload schemas remain explicit producer dependencies"
 }

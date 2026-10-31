@@ -1,0 +1,20 @@
+{
+  "ruff": {
+    "exit": 1,
+    "only": "app.py unsorted-imports after preserving bothowners imports"
+  },
+  "format": {
+    "exit": 0,
+    "files": 8
+  },
+  "toml": {
+    "exit": 0,
+    "files": [
+      "pyproject.toml",
+      "config/settings/defaults.export.toml",
+      "src/trader_safebox/data/MANIFEST.toml"
+    ]
+  },
+  "native": false,
+  "action": "Moved only emergency_mode import before service.brain; originalbytes saved; no function changes."
+}

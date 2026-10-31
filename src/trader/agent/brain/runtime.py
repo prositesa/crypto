@@ -886,7 +886,9 @@ class BrainRuntime:
         if row is None:
             return
         self._drop_status_receipts(row.session.provider_id, row.intent.account_id)
-        if row.phase in {_StatusPhase.QUEUED, _StatusPhase.REPORTED}:
+        if row.phase is _StatusPhase.REPORTED or (
+            row.phase is _StatusPhase.QUEUED and self._status_still_queued(row)
+        ):
             # Only an item never popped for send, or a genuinely received clean
             # report, establishes that no STATUS cleanup ACK remains to obtain.
             del self._status_exchanges[session_id]
@@ -906,6 +908,51 @@ class BrainRuntime:
                     row.session,
                     LinkFrame(LinkVerb.SIGNIN_CANCEL, SignInCancel(session_id=session_id)),
                 )
+        self._wake.set()
+
+    def _status_still_queued(self, row: _StatusExchange) -> bool:
+        return any(
+            session is row.session
+            and frame.verb is LinkVerb.ACCOUNT_CHECK
+            and type(frame.body) is AccountStatusCheckV1
+            and (
+                frame.body.account_id,
+                frame.body.session_id,
+                frame.body.operation_id,
+                frame.body.context_sha256,
+            )
+            == (
+                row.intent.account_id,
+                row.intent.session_id,
+                row.intent.operation_id,
+                row.intent.context_sha256,
+            )
+            for session, frame in self._outbox
+        )
+
+    def _finish_status_cleanup(self, row: _StatusExchange) -> None:
+        sid = row.intent.session_id
+        pending = self._status_pending.get(sid)
+        if (
+            self._status_exchanges.get(sid) is not row
+            or pending is None
+            or pending[0] is not row.session
+            or pending[1] is not row.intent
+        ):
+            raise RuntimeRefusedError("STATUS_CLEANUP_ACK_REFUSED")
+        # Actual correlated cleanup releases physical debt. Exact permit removal
+        # has its own immutable-file/fsync guards and retains genuine IO debt.
+        del self._status_exchanges[sid]
+        self._retire_status_permit(sid)
+        self._outbox = deque(
+            (session, frame)
+            for session, frame in self._outbox
+            if not (
+                session is row.session
+                and frame.verb is LinkVerb.SIGNIN_CANCEL
+                and getattr(frame.body, "session_id", None) == sid
+            )
+        )
         self._wake.set()
 
     def _status_cancelled_ack(self, session: Session, event: SignInEvent) -> bool:
@@ -928,8 +975,7 @@ class BrainRuntime:
             raise RuntimeRefusedError("STATUS_CLEANUP_ACK_REFUSED")
         # This is only native current-runner correlation. The future Runner must
         # emit this ACK after actual Root terminal+EOF/pipe cleanup, not a bool.
-        del self._status_exchanges[event.session_id]
-        self._wake.set()
+        self._finish_status_cleanup(row)
         return True
 
     def account_status(self, session: Session, report: AccountStatusReportV1) -> None:
@@ -945,7 +991,7 @@ class BrainRuntime:
         if (
             row is None
             or row.session is not session
-            or row.phase not in {_StatusPhase.SENDING, _StatusPhase.SENT}
+            or row.phase not in {_StatusPhase.SENDING, _StatusPhase.SENT, _StatusPhase.CANCELLING}
             or row.report is not None
             or row.intent.start_nonce != session.hello.start_nonce
             or (native.provider_id, native.account_id, native.operation_id, native.context_sha256)
@@ -960,6 +1006,12 @@ class BrainRuntime:
             or not row.issued_utc_ns <= native.observed_utc_ns <= self.clock.now_utc_ns()
         ):
             raise RuntimeRefusedError("STATUS_REPORT_REFUSED")
+        if row.phase is _StatusPhase.CANCELLING:
+            # Contract511: this exact current report follows real Root terminal,
+            # EOF and pipe cleanup. Cancellation already revoked admission; a
+            # late result can retire debt only, never be stored or become DONE_OK.
+            self._finish_status_cleanup(row)
+            return
         if self.pending_status(session, native.session_id) is not row.intent:
             raise RuntimeRefusedError("STATUS_REPORT_REFUSED")
         row.report, row.phase = native, _StatusPhase.REPORTED
@@ -1036,10 +1088,20 @@ class BrainRuntime:
             self._mark_status_unknown(row)
 
     def _retire_status(self, session_id: str) -> None:
+        if session_id not in self._status_pending:
+            return
+        self._cancel_status_exchange(session_id)
+        if session_id in self._status_exchanges:
+            # Keep this exact one-shot permit for an already dispatched/unknown
+            # operation's Root post-fence. Its original expiry is never renewed.
+            # The final sign-in/cancel phase and busy exchange deny all admission.
+            return
+        self._retire_status_permit(session_id)
+
+    def _retire_status_permit(self, session_id: str) -> None:
         pending = self._status_pending.get(session_id)
         if pending is None:
             return
-        self._cancel_status_exchange(session_id)
         _session, intent = pending
         owner = self._status_contexts
         try:

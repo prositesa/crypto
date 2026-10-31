@@ -1063,13 +1063,24 @@ def test_unknown_prepublication_then_confirmed_failure_keeps_only_deletion_prove
 
 def _fresh_projection_generation(owner: sup.Supervisor, source: ProjectionOwner) -> ProjectionOwner:
     """Reap actual invalidated helper, then construct a fresh DATA source owner."""
-    helper = owner.services["brain-helper"].child
-    if helper is not None:
-        assert helper.pid_fd is not None
-        with suppress(ProcessLookupError):
-            os.kill(helper.pid, signal.SIGKILL)
-        assert select.select([helper.pid_fd], [], [], _WAIT_SECONDS)[0]
-    owner._reap(owner.clock.mono_ns())
+    native_clock = sup.NativeClock()
+    deadline = native_clock.mono_ns() + _WAIT_SECONDS * sup.NS
+    while True:
+        owner._reap(owner.clock.mono_ns())
+        helper = owner.services["brain-helper"].child
+        if helper is None:
+            break
+        remaining = deadline - native_clock.mono_ns()
+        assert remaining > 0, "actual helper-reap fixture deadline"
+        # Prove this current Runtime child is still ours without reaping it.
+        # The original pidfd may already be correctly closed by invalidation.
+        descriptor = sup._owned_pidfd(helper.pid)
+        try:
+            with suppress(ProcessLookupError):
+                signal.pidfd_send_signal(descriptor, signal.SIGKILL)
+            assert select.select([descriptor], [], [], remaining / sup.NS)[0]
+        finally:
+            os.close(descriptor)
     cast("Clock", owner.clock).advance(source.helper_cleanup_timeout_ms // 1000)
     owner._helper_tick(owner.clock.mono_ns())
     replacement = ProjectionOwner(owner, source.path, source.state, source.failure_status)
@@ -1142,6 +1153,37 @@ def test_verified_empty_clears_deletion_ownership_without_admitting_new_consumer
     assert remaining is None or remaining.data == b""
     _complete(owner, source)
     assert not source.path.exists()
+
+
+def test_unknown_then_withdrawn_publication_recovers_only_after_new_accepted_measurement(
+    projection_owner: tuple[sup.Supervisor, ProjectionOwner],
+) -> None:
+    owner, source = projection_owner
+    initial = _prime_projection(owner, source)
+    for mode, advance in (("unknown-prepublication", 165), ("confirmed-failure", 5)):
+        source.mode = mode
+        cast("Clock", owner.clock).advance(advance)
+        owner._installation_tick(owner.clock.mono_ns())
+        _complete(owner, source)
+        with pytest.raises(sup.InstallationPendingError):
+            owner._require_installation("attestd", owner.clock.mono_ns())
+    assert not source.path.exists()
+    source.mode = "success"
+    cast("Clock", owner.clock).advance(5)
+    owner._installation_tick(owner.clock.mono_ns())
+    with pytest.raises(sup.InstallationPendingError):
+        owner._require_installation("attestd", owner.clock.mono_ns())
+    _complete(owner, source)
+    owner._require_installation("attestd", owner.clock.mono_ns())
+    owner._require_installation("runner@" + _P, owner.clock.mono_ns())
+    snapshot = installation.installed_snapshot(
+        ManualClock(0, owner.clock.mono_ns()), max_age_ms=source.observation_max_age_ms
+    )
+    assert list(snapshot.specs) == [ProviderId.CODEX_CLI]
+    assert snapshot.data == source.path.read_bytes()
+    assert snapshot.data != initial
+    observations = json.loads(snapshot.data)["observations"]
+    assert [row["measured_mono_ns"] for row in observations] == [owner.clock.mono_ns()]
 
 
 @pytest.mark.parametrize("refusal", ["accept", "final-common-check"])

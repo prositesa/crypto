@@ -1266,6 +1266,9 @@ class Supervisor:
         self._installation_owner = installation_owner
         self._installation_run: _InstallationRun | None = None
         self._installation_lease: InstallationLease | None = None
+        # Last fully accepted same-generation code facts for private compare/delete
+        # provenance. This never grants admission or suppresses a required retry.
+        self._installation_publication: InstallationLease | None = None
         self._installation_generation: HelperGeneration | None = None
         self._installation_retry_at = now
         self._installation_held = False
@@ -1335,6 +1338,7 @@ class Supervisor:
 
     def _installation_invalidate(self, now: int) -> None:
         self._installation_lease = None
+        self._installation_publication = None
         self._installation_generation = None
         self._installation_retry_at = self._installation_retry(now)
         run = self._installation_run
@@ -1393,7 +1397,12 @@ class Supervisor:
         owner = self._installation_owner
         if owner is None:
             return
-        retained = self._installation_lease if self._installation_generation == generation else None
+        if (
+            self._installation_generation is not None
+            and self._installation_generation != generation
+        ):
+            self._installation_invalidate(now)
+        retained = self._installation_publication
         self._installation_check(generation, retained or InstallationLease(b"", ()), now)
         child = owner.start(generation, retained, now)
         # Native ownership check does not reap. No unowned PID can be signalled
@@ -1434,23 +1443,40 @@ class Supervisor:
         if owner is None:
             raise SupervisorError("installation owner lost")
         try:
+            generation = self._generation(now)
+            if generation != run.generation:
+                self._installation_invalidate(now)
+                raise SupervisorError("installation helper generation changed")  # noqa: TRY301 -- Always close the reaped operation's owned channels.
+            self._installation_check(
+                generation, self._installation_publication or InstallationLease(b"", ()), now
+            )
             if run.cancelled_at is not None or run.wait_status != 0:
                 self._installation_lease = None
             else:
-                generation = self._generation(now)
-                if generation != run.generation:
-                    raise SupervisorError("installation helper generation changed")  # noqa: TRY301 -- Always close the reaped operation's owned channels.
-                self._installation_lease = owner.accept(
+                candidate = owner.accept(
                     generation, run.retained, run.started, bytes(run.pending), now
                 )
-                self._installation_check(generation, self._installation_lease, now)
+                self._installation_check(generation, candidate, now)
+                current = self._installation_run
+                if (
+                    current is None
+                    or current is not run
+                    or current.cancelled_at is not None
+                    or self._generation(now) != generation
+                ):
+                    self._installation_invalidate(now)
+                    raise SupervisorError("installation helper generation changed")  # noqa: TRY301 -- Always close the reaped operation's owned channels.
+                self._installation_lease = candidate
+                self._installation_publication = candidate if candidate.data else None
                 self._installation_generation = generation
         except (OSError, SupervisorError):
             self._installation_lease = None
             generation = self._generation(now)
+            if generation is None or generation != run.generation:
+                self._installation_invalidate(now)
             if generation is not None:
                 self._installation_check(
-                    generation, run.retained or InstallationLease(b"", ()), now
+                    generation, self._installation_publication or InstallationLease(b"", ()), now
                 )
         finally:
             os.close(run.child.log_fd)
@@ -1544,6 +1570,8 @@ class Supervisor:
             generation = self._generation(now)
             if generation is not None:
                 self._installation_begin(generation, now)
+            else:
+                self._installation_invalidate(now)
         except (OSError, SupervisorError):
             self._installation_lease = None
             self._installation_retry_at = self._installation_retry(now)
@@ -2029,6 +2057,7 @@ class Supervisor:
             or self._installation_run is not None
         ):
             raise SupervisorError("live children still owned")
+        self._installation_invalidate(self.clock.mono_ns())
         if self._helper_barrier is not None:
             self._helper_barrier.close()
             self._helper_barrier = None

@@ -352,7 +352,7 @@ def _run() -> None:
     sys.stdout.write(wiring.report(code).model_dump_json() + "\n")
 
 
-def test_native_arm_public_risk_cold_diagnostic() -> None:
+def test_native_arm_public_risk_cold_diagnostic(capsys: pytest.CaptureFixture[str]) -> None:
     source = Path(__file__).resolve()
     code = (
         f"import runpy,sys;sys.path.insert(0,{str(source.parents[2])!r});"
@@ -366,6 +366,8 @@ def test_native_arm_public_risk_cold_diagnostic() -> None:
     assert len(result.stdout) <= 32768
     assert len(result.stderr) <= 8192
     report = Report.model_validate_json(result.stdout)
+    with capsys.disabled():
+        sys.stdout.write(report.model_dump_json() + "\n")
     assert report.machine == "aarch64"
     assert report.hub_closed
     assert report.no_financial_effects
@@ -382,7 +384,6 @@ def test_native_arm_public_risk_cold_diagnostic() -> None:
     assert report.original_expected_exit == 0
     assert report.original_assertion_holds == (report.command_exit == 0)
     # This check validates diagnostics even on native rejection; it never repairs/asserts oldGREEN.
-    sys.stdout.write(report.model_dump_json() + "\n")
 
 
 if __name__ == "__main__":

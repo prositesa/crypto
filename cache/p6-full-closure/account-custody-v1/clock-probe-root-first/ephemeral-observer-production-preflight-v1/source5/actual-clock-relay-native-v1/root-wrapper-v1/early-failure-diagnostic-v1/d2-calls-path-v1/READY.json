@@ -1,0 +1,100 @@
+{
+  "state": "STRICT_V5_D2_FIFTH_PATH_DIAGNOSTIC_PREPARED_NATIVE_UNRUN",
+  "qualified": false,
+  "native_executed": false,
+  "phase_ready": false,
+  "claim_sha256": "a0cb3d7756842706dc94687fd59f095d4d7f3b4ea24ca6986d7a367e5739fddb",
+  "PREPARED": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\clock-relay18c-d2\\bound\\PREPARED.json",
+  "PREPARED_sha256": "41354379a3af0d6a806d31c45875df5f6c97822f0b224d9507a94e1551983bd9",
+  "execute_argv": [
+    "C:/Python314/python.exe",
+    "-I",
+    "-B",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\clock-relay18c-d2\\bound\\runner.py",
+    "--label",
+    "P6-CLOCK-ROOT-DIAG2-18c-calls"
+  ],
+  "margin": 26644,
+  "binding": {
+    "format": "p6.clock.root-daemon-relay.bound.v1",
+    "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\clock-relay18c-d2",
+    "head": "18c626f10464b4ae83a642239598b9bf2eff711a",
+    "archive_sha256": "6def5a03bf1284d7cce60e45ca2926bc882e16dc48067663a17bac8ccbca80b5",
+    "manifest_sha256": "dcfefc7e33333069bc2a989c13d4c58428db30466b2cb7b8d09841edea56d339",
+    "file_count": 2031,
+    "native_ast": {
+      "tests/unit/deploy/test_brain_clock_daemon_relay.py::_native_clock_daemon_relay_control": "7b5f390a3cfa38b6f3a6c7bed15a11a1d136f6c10d09590d0101864da7417fa8"
+    },
+    "critical_pins": {
+      "scripts/linux_gate.py": "fc59c869f6c96145c30a36d1e9fcdc9d307f4bcf7d3db4110dd417bc6b563ab5",
+      "deploy/router/brain_startup_coordinator.py": "1354689f8e0a3b00317fc172b6eb945da001b2ab5f5cd41afcd7492b8bc9041f",
+      "deploy/router/brain_clock_probe.py": "259b6ddff0f614e0e164498865614f6230748413c074484b558af55c678e9cf3",
+      "deploy/router/brain_account_homes.py": "323081ace9a36ba09bc18154df349da798460662fa446168d086543c7f42de07",
+      "deploy/router/brain_root_policy.py": "ae972b63524ddceb100efa19e74b6bbfd038f2e3cdbced30d04aa3893846989d",
+      "deploy/router/brain_spawn_helper.py": "884f72664d482a874d90b0f7fd162b7b4fcc05087448e7b60617ef939cc4d1f7",
+      "deploy/router/supervisor.py": "e9aa036273214a4932883cea8b8300589e45e9ab1b922c58ef611241e8b65594",
+      "deploy/router/supervisor_image.py": "76f81778225865f1ac3a1333518af6e2f06d957e8ea1de70f54c949ba07a551b",
+      "tests/unit/deploy/test_brain_clock_observer.py": "6dbc0da70b827a0c01b5f424805212c41f979636e96fa56899aac52429b27519",
+      "tests/unit/deploy/test_brain_clock_observer_lifecycle.py": "03f419044b2f2327a91a1507bfc4f97b4b07cda840ef3c3bfc6dc02da0e46ebf",
+      "tests/unit/deploy/test_brain_clock_proc_identity.py": "a0947eae603b3101ef3cff8250281eb9efd21a10c57b888cf7814ea339cc4972",
+      "tests/unit/deploy/test_image_context.py": "dd5ce9e293505bed0387a0a28c0c83080040e2ec34a2283eb838637457c7db73",
+      "tests/unit/deploy/test_brain_clock_daemon_relay.py": "bda59945e56725e85b42dd09e1e043b966b29aeed538bb38ac23af9e91669644",
+      "deploy/router/brain_runtime_policy.py": "965ec5801a1e2a48e27971c843867e3c15dcb36c6aaa0c45c0e0dd2f6d108d59",
+      "src/trader_safebox/attestd/helper_client.py": "16bd6784d414e2e73e4bbced45cb9282a2581671c3632fa0c4320dc557508d43"
+    },
+    "stage_hashes": {
+      "/usr/local/lib/trader-vps/brain_startup_coordinator.py": "1354689f8e0a3b00317fc172b6eb945da001b2ab5f5cd41afcd7492b8bc9041f",
+      "/usr/local/lib/trader-vps/brain_clock_probe.py": "259b6ddff0f614e0e164498865614f6230748413c074484b558af55c678e9cf3",
+      "/usr/local/lib/trader-vps/brain_account_homes.py": "323081ace9a36ba09bc18154df349da798460662fa446168d086543c7f42de07",
+      "/usr/local/lib/trader-vps/brain_root_policy.py": "ae972b63524ddceb100efa19e74b6bbfd038f2e3cdbced30d04aa3893846989d",
+      "/usr/local/lib/trader-vps/brain_spawn_helper.py": "884f72664d482a874d90b0f7fd162b7b4fcc05087448e7b60617ef939cc4d1f7",
+      "/run/brain/runtime-policy.json": "4af79eceb5b1912a04237821a4eac9004d5d3eae5f73b8ca3cafaafa306cf739"
+    },
+    "control_kind": "positive"
+  },
+  "delta": "ONLY fifth fixed lstat path /run/brain/calls; same dynamic typed schema, exact new d2 cache origin/step/binding. All D1 outer/inner function ASTs remain exact.",
+  "scope": "No logs/trace/errno/rawargs/locals/str/repr, no source/test/UID/guard/umask/fchown/cleanup repair. Originalfailure nonzero and qualifiedfalse remain. Negative original control not requested.",
+  "guards": "resource71c73/defaultcaps/netnone4g/5/45/300/slots6wait7200/SRCRO/privateRWrootfs/full2031ZIP/source-image-instrumentation/FDprocessmount/onlyowned64ID remove unchanged.",
+  "D1_actual_preserved": "d8a8/result8061 raw; inherited GID hypothesis disproved, calls700 remains candidate until Root actualD2.",
+  "statics": [
+    {
+      "tool": "ruff",
+      "exit": 0
+    },
+    {
+      "tool": "mypy",
+      "exit": 0
+    }
+  ],
+  "DATA_export": {
+    "state": "PURE_FIVE_PATH_SCHEMA_AND_FRESH2031_EXPORT_VALIDATED_NATIVE_UNRUN",
+    "D2_DATA_positive": 3,
+    "D2_DATA_refused": 8,
+    "D1_source_privacy_boundedchain_proofs_reused": true,
+    "reasoncodes": 77,
+    "frame_ranges": 208,
+    "paths": 5,
+    "umask_0700_and_0711_DATA_both_accepted_not_assumed_nativefacts": true,
+    "native_Gate_Docker": false
+  },
+  "cache_artifacts": {
+    "CLAIM.json": "a0cb3d7756842706dc94687fd59f095d4d7f3b4ea24ca6986d7a367e5739fddb",
+    "prepare.py": "89f35d30ca3fad12ffa25a66ee2bdb8570b2045c4ee0758703d2a78b58b7d71f",
+    "diagnostic.py": "11fa08060e167091517c31614f8286d8c875a4a42e4818f535dce173b2666da5",
+    "AST-D1-copy-proof.json": "58d9fb6545bc2d7bafe70d1e48041b7595fe3794eb00d4317ab70eb707a20184",
+    "DATA-export-proof.json": "4a7c943dd5940c63db03aa0fd09534aea92bd8a549221dd25129a6c0b50a69a2",
+    "prepare-output.txt": "89584c690655077125fb3410bc28a0be0708591d63bb7b43385c8f51b44b1417",
+    "ruff.txt": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "mypy.txt": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff"
+  },
+  "bound_artifacts": {
+    "container_driver.py": "30d34667e6dad5b90ca988bafffebeadca5cf015c6ab1e0ac75c7d481f60ab5b",
+    "frozen-proof.json": "83d9a3d08f67a6cbe76906451ed74952d842d4a6620398979a97674e641012db",
+    "frozen_inputs.py": "65e48c6b9c6737b628c527dc24ff2ff1ef5106e85bd841cfceceaedfe316c14c",
+    "module-AST-proof.json": "d402883c9b4d5a94a038401f51bad340b5b6ffd2c9d4938f7b0afe2367fdc17c",
+    "PREPARED.json": "41354379a3af0d6a806d31c45875df5f6c97822f0b224d9507a94e1551983bd9",
+    "requirements.json": "55dc17636d3bf32f48902ef7cd7c5382df0c57eeb4a12d61da19c417f003afe0",
+    "runner.py": "d55c241dcda9de5d6cba1dfb564e8755154f482431d7181257d55b294592f40a"
+  },
+  "next": "Same integrated review then Root once. Actual calls mode/source causality precedes any fresh repair claim. Source18c/bda and all D1/p/n/actualevidence unchanged."
+}

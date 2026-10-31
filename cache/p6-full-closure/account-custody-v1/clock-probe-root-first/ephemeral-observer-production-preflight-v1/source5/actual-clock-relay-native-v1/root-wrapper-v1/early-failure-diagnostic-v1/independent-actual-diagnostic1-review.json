@@ -1,0 +1,298 @@
+{
+  "state": "SAME_BATCH_ACTUAL_CLOCK_DIAGNOSTIC1_CAPTURED_NO_ACCEPTANCE_HELPER_FIRSTEXIT_CAUSE_OPEN",
+  "at_utc": "2026-10-31T09:07:18.919390+00:00",
+  "reviewer": "/root/p7_integrated_review",
+  "same_integrated_batch": true,
+  "scope": "Actual first limited diagnostic after positive7cfb failure; source18c/bda unchanged. Source/preparationbd000 does not imply any native CLOCK acceptance.",
+  "actual_diagnostic": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\clock-relay18c-d\\bound\\P6-CLOCK-ROOT-DIAG-18c-early\\result.json",
+    "sha256": "d8a8c13b2989815709196e4fa88f4c609d3f6ef709e1579acbb26e9eb1d77234",
+    "raw_sha256": "8061ee3e5cff5c869c68397b9f2d64f5e356cab76748f7d37e36aa54bf68b489",
+    "state": "DIAGNOSTIC_CAPTURE_ONLY_NO_ACCEPTANCE",
+    "qualified": false,
+    "phase_ready": false,
+    "exit": 1,
+    "diagnostic_only": true,
+    "diagnostic_captured": true,
+    "resources_held": true,
+    "driver_held": false,
+    "authored_proof_held": false,
+    "head": "18c626f10464b4ae83a642239598b9bf2eff711a",
+    "tracked_files": 2031,
+    "ZIP": "6def5a03bf1284d7cce60e45ca2926bc882e16dc48067663a17bac8ccbca80b5",
+    "source_ZIP_image_instrumentation_held": true,
+    "native": {
+      "machine": "x86_64",
+      "python": "3.14.8"
+    },
+    "exact_own_container_cleanup": {
+      "owned_id": "3d8fd8198fdd0c1b8b210b5665801679ae58f3bbf67697ba5090a1cfb4323fbd",
+      "created": true,
+      "removed": true,
+      "cleanup_completed": true,
+      "remove_exit": 0,
+      "attach_exit": 1,
+      "foreign_touches": 0
+    },
+    "native_process_FD_checks": {
+      "root_staged_source_removed": false,
+      "source_identity_held": true,
+      "work_identity_held": true,
+      "root_identity_held": true,
+      "fd_identity_held": true,
+      "process_identity_held": true,
+      "children_after": [],
+      "run_mount_identity_held": true,
+      "fixed_parent_mount_identity_held": true
+    },
+    "final_native_cleanup_complete": false
+  },
+  "actual_failure_chain": {
+    "chain": [
+      {
+        "relation": "RAISED",
+        "class": "AssertionError",
+        "reason_code": "FIXTURE_CALLS_DIRECTORY_CHANGED",
+        "frames": [
+          {
+            "path": "/work/tests/unit/deploy/test_brain_clock_daemon_relay.py",
+            "function": "_native_clock_daemon_relay_control",
+            "line": 1076
+          },
+          {
+            "path": "/work/tests/unit/deploy/test_brain_clock_daemon_relay.py",
+            "function": "close",
+            "line": 1001
+          },
+          {
+            "path": "/work/tests/unit/deploy/test_brain_clock_daemon_relay.py",
+            "function": "_remove_runtime",
+            "line": 967
+          },
+          {
+            "path": "/work/tests/unit/deploy/test_brain_clock_daemon_relay.py",
+            "function": "_require",
+            "line": 78
+          }
+        ],
+        "omitted_frames": 1,
+        "frames_truncated": false
+      },
+      {
+        "relation": "CONTEXT",
+        "class": "AssertionError",
+        "reason_code": "ACTUAL_HELPER_EXITED_BEFORE_READY",
+        "frames": [
+          {
+            "path": "/work/tests/unit/deploy/test_brain_clock_daemon_relay.py",
+            "function": "_native_clock_daemon_relay_control",
+            "line": 1042
+          },
+          {
+            "path": "/work/tests/unit/deploy/test_brain_clock_daemon_relay.py",
+            "function": "start",
+            "line": 792
+          },
+          {
+            "path": "/work/tests/unit/deploy/test_brain_clock_daemon_relay.py",
+            "function": "_require",
+            "line": 78
+          }
+        ],
+        "omitted_frames": 0,
+        "frames_truncated": false
+      }
+    ],
+    "chain_truncated": false,
+    "interpretation": "RAISED calls-directory cleanup refusal masks earlier CONTEXT helper exited before READY. Source start fails before peer_start is invoked, so no actual UID1120 peer/relay/observer progress is established by this run. Why helper first exited remains unproven.",
+    "source_locations": [
+      {
+        "path": "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+        "source_sha256": "bda59945e56725e85b42dd09e1e043b966b29aeed538bb38ac23af9e91669644",
+        "symbol": "_Fixture.start",
+        "line": 792
+      },
+      {
+        "path": "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+        "symbol": "_Fixture._remove_runtime",
+        "line": 967
+      }
+    ]
+  },
+  "measured_fixed_path_metadata": {
+    "paths_before": [
+      {
+        "path": "/usr/local/lib",
+        "state": "DIRECTORY",
+        "uid": 0,
+        "gid": 0,
+        "mode": "0o755",
+        "full_stamp": [
+          84,
+          149264,
+          16877,
+          0,
+          0,
+          1,
+          4096,
+          1791252011000000000,
+          1793436337394504183
+        ]
+      },
+      {
+        "path": "/run",
+        "state": "DIRECTORY",
+        "uid": 0,
+        "gid": 0,
+        "mode": "0o755",
+        "full_stamp": [
+          84,
+          145282,
+          16877,
+          0,
+          0,
+          3,
+          4096,
+          1791158400000000000,
+          1792041712248048988
+        ]
+      },
+      {
+        "path": "/usr/local/lib/trader-vps",
+        "state": "ABSENT",
+        "uid": null,
+        "gid": null,
+        "mode": null,
+        "full_stamp": null
+      },
+      {
+        "path": "/run/brain",
+        "state": "ABSENT",
+        "uid": null,
+        "gid": null,
+        "mode": null,
+        "full_stamp": null
+      }
+    ],
+    "paths_after": [
+      {
+        "path": "/usr/local/lib",
+        "state": "DIRECTORY",
+        "uid": 0,
+        "gid": 0,
+        "mode": "0o755",
+        "full_stamp": [
+          84,
+          149264,
+          16877,
+          0,
+          0,
+          1,
+          4096,
+          1793436375479228183,
+          1793436375479228183
+        ]
+      },
+      {
+        "path": "/run",
+        "state": "DIRECTORY",
+        "uid": 0,
+        "gid": 0,
+        "mode": "0o755",
+        "full_stamp": [
+          84,
+          145282,
+          16877,
+          0,
+          0,
+          1,
+          4096,
+          1793436375579234206,
+          1793436375579234206
+        ]
+      },
+      {
+        "path": "/usr/local/lib/trader-vps",
+        "state": "DIRECTORY",
+        "uid": 0,
+        "gid": 0,
+        "mode": "0o755",
+        "full_stamp": [
+          84,
+          235012,
+          16877,
+          0,
+          0,
+          2,
+          4096,
+          1793436375547232279,
+          1793436375547232279
+        ]
+      },
+      {
+        "path": "/run/brain",
+        "state": "DIRECTORY",
+        "uid": 0,
+        "gid": 0,
+        "mode": "0o711",
+        "full_stamp": [
+          84,
+          235014,
+          16841,
+          0,
+          0,
+          3,
+          4096,
+          1793436375883252513,
+          1793436375883252513
+        ]
+      }
+    ]
+  },
+  "hypothesis_disposition": {
+    "staff_gid_inheritance": "DISPROVED for the actual measured fixed parent/new IMAGE/RUN directories. Native uid=gid=0 on all existing measurements and exact755/711 modes; no fixture fchown or group repair is justified.",
+    "I_B": "Previously disproved and not revisited.",
+    "helper_first_exit": "UNKNOWN, no production IR assigned. Actual calls-directory mode/type/uid/gid/inode was not observed by four-path D1."
+  },
+  "source_candidate_only": {
+    "frozen_source_head": "18c626f10464b4ae83a642239598b9bf2eff711a",
+    "kernel": {
+      "path": "deploy/router/supervisor.py",
+      "sha256": "e9aa036273214a4932883cea8b8300589e45e9ab1b922c58ef611241e8b65594",
+      "symbol": "_child_exec",
+      "line": 747,
+      "fact": "Actual source sets os.umask(0o077) before exec."
+    },
+    "helper": {
+      "path": "deploy/router/brain_spawn_helper.py",
+      "sha256": "884f72664d482a874d90b0f7fd162b7b4fcc05087448e7b60617ef939cc4d1f7",
+      "symbol": "serve_forever",
+      "lines": [
+        2678,
+        2684
+      ],
+      "fact": "Checks RUN exact711; when calls absent mkdir(mode_RUN_MODE711) then strict _directory(runs,0,711). No normalization appears on that creation path; _directory602–610 rejects different mode."
+    },
+    "candidate": "Inherited077 interacting with new requested711 directory is a concrete source candidate for failure. D1 does not supply the actual calls mode, so this review does not attribute the actual helper exit to that interaction yet.",
+    "cleanup_source_fact": "start records runtime_paths only after helper readiness. With early exit the calls identity is unregistered, so _remove_runtime refuses any present/changed calls entry; that cleanup refusal is correctly preserved, not a proof of calls custody or mode."
+  },
+  "minimal_next_observation": {
+    "scope": "Fresh cache-only claimed short-d2 diagnostic, same source18c/bda and same originalpositivecontrol, adding only fixed /run/brain/calls lstat metadata to the existing4-path enum/typed judge. No raw helper logs/exception text/args/locals/credentials, no guard/mode/UID/GID/capability or source changes.",
+    "facts_needed": "Actual calls path state/type/mode/uid/gid/full stamp in the failed attempt, correlated with existing failure chain; unknown remains UNKNOWN.",
+    "ready_status": "New D2 lease/source not read or run; await immutable READY before review.",
+    "native_acceptance": "Any later diagnostic stays qualifiedfalse/phaseReadyfalse, originalpositive andD1 results/falseflags remain unchanged."
+  },
+  "acceptance_status": {
+    "native_clock_positive": false,
+    "negative_control": "UNRUN",
+    "shared_initialization": "Not established",
+    "production_first_exit_cause": "OPEN",
+    "new_production_IR": false,
+    "merge_ready": false,
+    "whole_phase6": "OPEN",
+    "P0_or_fullfactory_or_runtime_roles": "OPEN"
+  },
+  "preservation": "Original7cfb/raw4cb3 positiveRED, D1d8a8/raw8061 diagnostic-only, exact outer-container cleanup, and internal fixed-stage removal failure all retained separately. Cleanup cannot qualify a missing product/stage proof.",
+  "parallel_PR70": "0abb bounded source/path/native13+prior13 closure retained. New4file transitive repair READY75ee will be reviewed only when ROOT freezes/assigns that exact next scope; no source expansion/read here.",
+  "reviewer_actions": "Read actual sanitized result and hash raw file only; frozen source lines reviewed for current candidate. Cache-only report/backup. No native/tests/Docker/Git/HANDOFF/source edits/newagents or mutable D2/PR70 source read."
+}

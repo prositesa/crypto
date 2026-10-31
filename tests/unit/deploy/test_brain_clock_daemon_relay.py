@@ -510,12 +510,184 @@ def _credentials(process: _PinnedProcess, uid: int) -> dict[str, object]:
     }
 
 
+def _full_stamp(info: os.stat_result) -> list[int]:
+    return [
+        info.st_dev,
+        info.st_ino,
+        info.st_mode,
+        info.st_uid,
+        info.st_gid,
+        info.st_nlink,
+        info.st_size,
+        info.st_mtime_ns,
+        info.st_ctime_ns,
+    ]
+
+
+def _absent(path: Path) -> bool:
+    try:
+        path.lstat()
+    except FileNotFoundError:
+        return True
+    return False
+
+
+def _closed_descriptor(descriptor: int) -> bool:
+    os.close(descriptor)
+    try:
+        os.fstat(descriptor)
+    except OSError as error:
+        _require(error.errno == errno.EBADF, "STAGE_FD_CLOSURE_UNKNOWN")
+        return True
+    raise AssertionError("STAGE_FD_NOT_CLOSED")
+
+
+def _held_hash(descriptor: int, size: int) -> str:
+    _require(0 < size <= 1024 * 1024, "STAGE_FILE_SIZE_REFUSED")
+    first = _full_stamp(os.fstat(descriptor))
+    data = os.pread(descriptor, size + 1, 0)
+    _require(len(data) == size, "STAGE_FILE_READ_INCOMPLETE")
+    _require(_full_stamp(os.fstat(descriptor)) == first, "STAGE_FILE_READ_CHANGED")
+    return hashlib.sha256(data).hexdigest()
+
+
+@dataclass
+class _StageFile:
+    path: Path
+    descriptor: int
+    stamp: list[int]
+    sha256: str
+
+    @classmethod
+    def capture(cls, path: Path, expected: bytes, mode: int) -> _StageFile:
+        descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
+        try:
+            info = os.fstat(descriptor)
+            stamp = _full_stamp(info)
+            _require(
+                stat.S_ISREG(info.st_mode)
+                and info.st_uid == info.st_gid == 0
+                and stat.S_IMODE(info.st_mode) == mode
+                and info.st_nlink == 1
+                and _full_stamp(path.lstat()) == stamp,
+                "STAGED_FILE_NATIVE_CUSTODY_REFUSED",
+            )
+            measured = _held_hash(descriptor, info.st_size)
+            _require(measured == hashlib.sha256(expected).hexdigest(), "STAGED_ACTUAL_HASH_DIFFERS")
+        except BaseException:
+            os.close(descriptor)
+            raise
+        else:
+            return cls(path, descriptor, stamp, measured)
+
+    def close(self) -> bool:
+        descriptor, self.descriptor = self.descriptor, -1
+        return _closed_descriptor(descriptor) if descriptor >= 0 else False
+
+    def remove(self) -> dict[str, object]:
+        try:
+            before = _full_stamp(os.fstat(self.descriptor))
+            named = _full_stamp(self.path.lstat())
+            measured = _held_hash(self.descriptor, before[6])
+            _require(
+                before == named == self.stamp and measured == self.sha256, "STAGE_PREUNLINK_CHANGED"
+            )
+            self.path.unlink()
+            after = _full_stamp(os.fstat(self.descriptor))
+            _require(
+                after[:5] == before[:5] and after[5] == 0 and after[6:8] == before[6:8],
+                "STAGE_POSTUNLINK_IDENTITY_CHANGED",
+            )
+            post_hash = _held_hash(self.descriptor, after[6])
+            removed = _absent(self.path)
+            _require(post_hash == measured and removed, "STAGE_POSTUNLINK_READ_REFUSED")
+        finally:
+            closed = self.close()
+        return {
+            "path": str(self.path),
+            "sha256": measured,
+            "mode": stat.S_IMODE(before[2]),
+            "uid": before[3],
+            "gid": before[4],
+            "nlink": before[5],
+            "before_full_stamp": before,
+            "path_before_unlink_full_stamp": named,
+            "fd_after_unlink_full_stamp": after,
+            "post_unlink_sha256": post_hash,
+            "removed": removed,
+            "fd_closed": closed,
+        }
+
+
+@dataclass
+class _StageDirectory:
+    path: Path
+    descriptor: int
+    identity: list[int]
+
+    @classmethod
+    def capture(cls, path: Path, mode: int) -> _StageDirectory:
+        descriptor = os.open(path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+        try:
+            info = os.fstat(descriptor)
+            stamp = _full_stamp(info)
+            _require(
+                stat.S_ISDIR(info.st_mode)
+                and info.st_uid == info.st_gid == 0
+                and stat.S_IMODE(info.st_mode) == mode
+                and _full_stamp(path.lstat()) == stamp,
+                "STAGED_DIRECTORY_NATIVE_CUSTODY_REFUSED",
+            )
+        except BaseException:
+            os.close(descriptor)
+            raise
+        else:
+            return cls(path, descriptor, stamp[:5])
+
+    def close(self) -> bool:
+        descriptor, self.descriptor = self.descriptor, -1
+        return _closed_descriptor(descriptor) if descriptor >= 0 else False
+
+    def before(self) -> list[int]:
+        held = _full_stamp(os.fstat(self.descriptor))
+        _require(
+            held[:5] == self.identity and _full_stamp(self.path.lstat()) == held,
+            "STAGE_DIRECTORY_CHANGED",
+        )
+        return held
+
+    def removed(self, before: list[int]) -> dict[str, object]:
+        try:
+            after = _full_stamp(os.fstat(self.descriptor))
+            absent = _absent(self.path)
+            _require(
+                before[:5] == after[:5] == self.identity and after[5] == 0 and absent,
+                "STAGE_DIRECTORY_REMOVAL_UNCONFIRMED",
+            )
+        finally:
+            closed = self.close()
+        return {
+            "path": str(self.path),
+            "before_full_stamp": before,
+            "fd_after_rmdir_full_stamp": after,
+            "removed": absent,
+            "fd_closed": closed,
+        }
+
+    def remove(self) -> dict[str, object]:
+        before = self.before()
+        self.path.rmdir()
+        return self.removed(before)
+
+
 class _Fixture:
     def __init__(self, mode: str) -> None:
         _root()
         self.deadline = _now() + _NATIVE_SECONDS
-        self.files: list[tuple[Path, tuple[int, int]]] = []
-        self.directories: list[tuple[Path, tuple[int, int]]] = []
+        self.files: list[_StageFile] = []
+        self.directories: list[_StageDirectory] = []
+        self.file_receipts: list[dict[str, object]] = []
+        self.directory_receipts: list[dict[str, object]] = []
         self.safe: list[kernel.SafeDirectory] = []
         self.owner: kernel.Supervisor | None = None
         self.peer: _PinnedProcess | None = None
@@ -544,15 +716,13 @@ class _Fixture:
             (info.st_uid, info.st_gid, stat.S_IMODE(info.st_mode)) == (0, 0, mode),
             "FIXTURE_DIRECTORY_CUSTODY",
         )
-        self.directories.append((path, (info.st_dev, info.st_ino)))
+        self.directories.append(_StageDirectory.capture(path, mode))
 
     def _file(self, path: Path, data: bytes, mode: int) -> None:
         descriptor = os.open(
             path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC, mode
         )
         try:
-            info = os.fstat(descriptor)
-            self.files.append((path, (info.st_dev, info.st_ino)))
             with os.fdopen(descriptor, "wb", closefd=False) as output:
                 output.write(data)
                 output.flush()
@@ -560,6 +730,7 @@ class _Fixture:
             os.fchmod(descriptor, mode)
         finally:
             os.close(descriptor)
+        self.files.append(_StageFile.capture(path, data, mode))
 
     def start(self) -> None:
         kernel.harden_root()
@@ -571,8 +742,9 @@ class _Fixture:
             mode = 0o644 if name == "brain_startup_coordinator.py" else 0o555
             self._file(_IMAGE / name, (_REPOSITORY / "deploy/router" / name).read_bytes(), mode)
         budgets.publish()  # Actual protected ten-field default DATA writer/reader.
-        budget_info = budgets.PUBLIC_PATH.lstat()
-        self.files.append((budgets.PUBLIC_PATH, (budget_info.st_dev, budget_info.st_ino)))
+        self.files.append(
+            _StageFile.capture(budgets.PUBLIC_PATH, budgets.defaults().encode(), 0o444)
+        )
         self._directory(self.private, 0o700)
         for name in ("run", "logs", "state"):
             self._directory(self.private / name, 0o700)
@@ -800,16 +972,10 @@ class _Fixture:
             calls.rmdir()  # Refuse nonempty/unknown stages; never recursively remove them.
 
     def _remove_owned(self) -> None:
-        for path, identity in reversed(self.files):
-            info = path.lstat()
-            _require(
-                (info.st_dev, info.st_ino) == identity and info.st_nlink == 1,
-                "FIXTURE_FILE_IDENTITY_CHANGED",
-            )
-            path.unlink()
-        for path, identity in reversed(self.directories):
-            info = path.lstat()
-            _require((info.st_dev, info.st_ino) == identity, "FIXTURE_DIRECTORY_IDENTITY_CHANGED")
+        for custody in reversed(self.files):
+            self.file_receipts.append(custody.remove())
+        for directory in reversed(self.directories):
+            path = directory.path
             if path == self.private / "logs":
                 for log in path.iterdir():
                     details = log.lstat()
@@ -820,13 +986,52 @@ class _Fixture:
                         "FIXTURE_LOG_CUSTODY_CHANGED",
                     )
                     log.unlink()
-            path.rmdir()
+            self.directory_receipts.append(directory.remove())
 
     def close(self) -> None:
-        self._close_processes()
-        self._remove_runtime()
-        self._remove_owned()
+        calls: _StageDirectory | None = None
+        try:
+            self._close_processes()
+            if _RUN / "calls" in self.runtime_paths:
+                calls = _StageDirectory.capture(_RUN / "calls", 0o711)
+                before = calls.before()
+                self._remove_runtime()
+                self.directory_receipts.append(calls.removed(before))
+            else:
+                self._remove_runtime()
+            self._remove_owned()
+        finally:
+            if calls is not None:
+                calls.close()
+            for custody in self.files:
+                custody.close()
+            for directory in self.directories:
+                directory.close()
         _sources()
+        fixed_absence = {str(path): _absent(path) for path in (_IMAGE, _RUN)}
+        expected = {str(_IMAGE / name) for name in _PINS} | {str(budgets.PUBLIC_PATH)}
+        complete = (
+            {row["path"] for row in self.file_receipts} == expected
+            and len(self.file_receipts) == len(expected)
+            and all(
+                row["removed"] is True and row["fd_closed"] is True for row in self.file_receipts
+            )
+            and len(self.directory_receipts) == 7
+            and all(
+                row["removed"] is True and row["fd_closed"] is True
+                for row in self.directory_receipts
+            )
+            and all(fixed_absence.values())
+        )
+        _require(complete, "ACTUAL_STAGE_CUSTODY_RECEIPT_INCOMPLETE")
+        _emit(
+            "OWNED_FIXTURE_STAGE_AUDIT",
+            files=self.file_receipts,
+            directories=self.directory_receipts,
+            fixed_paths_absent=fixed_absence,
+            complete=complete,
+            fixture_evidence_only=True,
+        )
         _emit("OWNED_OUTER_FIXTURE_CLEANUP", complete=True, product_cleanup_authority=False)
 
 

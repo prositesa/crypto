@@ -23,6 +23,11 @@ from trader_safebox.attestd.helper_client import HelperHeldError, now, validate_
 from trader_safebox.attestd.identity import ContextIdentity, IdentityPort
 from trader_safebox.attestd.protocol import BoundCall, bind_call, encode_call
 from trader_safebox.attestd.spawn_profile import LaunchProfile, ProfileTable
+from trader_safebox.attestd.status_protocol import (
+    AccountStatusRequestV1,
+    StatusBinding,
+    validate_status_binding,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -213,6 +218,91 @@ def _decode(
     return binding
 
 
+def _decode_status(
+    raw: bytes,
+    profile: LaunchProfile,
+    request: AccountStatusRequestV1,
+    stamp: ContextIdentity,
+    clock_ns: int,
+) -> StatusBinding:
+    # This codec handles public DATA only. _load_status owns real UID/mount/FD/clock proof.
+    if type(raw) is not bytes or not 0 < len(raw) <= MAX_CONTEXT_BYTES:
+        raise _refuse()
+    request.__post_init__()
+    stamp.__post_init__()
+    profile.require_ready()
+    try:
+        row = json.loads(
+            raw.decode("ascii"),
+            object_pairs_hook=_pairs,
+            parse_float=_number,
+            parse_constant=_number,
+        )
+    except (ValueError, UnicodeError, RecursionError):
+        raise _refuse() from None
+    fields = _COMMON | {
+        "purpose",
+        "operation_id",
+        "core_signin_session_id",
+        "account_add_record_hash",
+        "signin_admin_record_hash",
+    }
+    if type(row) is not dict or set(row) != fields or _canonical(row) != raw:
+        raise _refuse()
+    issued, expires = row["issued_mono_ns"], row["expires_mono_ns"]
+    if (
+        row["format"] != "brain.account-status-context.v1"
+        or row["purpose"] != "POST_SIGNIN_STATUS"
+        or row["provider_id"] != profile.provider
+        or type(row["provider_id"]) is not str
+        or type(row["runner_uid"]) is not int
+        or row["runner_uid"] != profile.runner_uid
+        or row["account_id"] != request.account_id
+        or row["core_signin_session_id"] != request.session_id
+        or row["operation_id"] != request.operation_id
+        or hashlib.sha256(raw).hexdigest() != request.context_sha256
+        or row["boot_id"] != stamp.boot_id
+        or row["time_namespace"] != stamp.time_namespace
+        or type(clock_ns) is not int
+        or type(issued) is not int
+        or type(expires) is not int
+        or not 0 <= issued <= clock_ns < expires <= _MAX_NS
+        or not 0 < expires - issued <= _MAX_LIFETIME_NS
+        or not _matches(row["account_add_record_hash"], _SHA)
+        or not _matches(row["signin_admin_record_hash"], _SHA)
+        or not _matches(row["start_nonce"], _NONCE)
+    ):
+        raise _refuse()
+    identity = {
+        "format": "brain.post-signin-status-id.v1",
+        **{
+            key: row[key]
+            for key in (
+                "provider_id",
+                "account_id",
+                "core_signin_session_id",
+                "signin_admin_record_hash",
+                "start_nonce",
+            )
+        },
+    }
+    if hashlib.sha256(_canonical(identity)[:-1]).hexdigest() != request.operation_id:
+        raise _refuse()
+    binding = StatusBinding(
+        profile.provider,
+        profile.runner_uid,
+        profile.cli_uid,
+        request,
+        issued,
+        expires,
+        stamp.boot_id,
+        stamp.time_namespace,
+        row["start_nonce"],
+    )
+    validate_status_binding(binding, profile, request)
+    return binding
+
+
 def _directory_identity(info: os.stat_result) -> tuple[int, ...]:
     return info.st_dev, info.st_ino, info.st_uid, info.st_gid, info.st_mode
 
@@ -257,7 +347,7 @@ def _check_directories(
 
 @contextmanager
 def _parent(folder: str) -> Iterator[int]:
-    if folder not in {"calls", "login"}:
+    if folder not in {"calls", "login", "status"}:
         raise _refuse()
     names = (*CONTEXT_ROOT.parts[1:], folder)
     held: list[int] = []
@@ -300,7 +390,7 @@ def _read(reference: str, *, mounts: bytes) -> bytes:
         raise _refuse()
     if folder == "calls" and re.fullmatch(_CALL.pattern + r"\.[0-9a-f]{64}\.json", name) is None:
         raise _refuse()
-    if folder == "login" and re.fullmatch(r"[a-z][a-z0-9_]{0,31}\.json", name) is None:
+    if folder in {"login", "status"} and re.fullmatch(r"[a-z][a-z0-9_]{0,31}\.json", name) is None:
         raise _refuse()
     with _parent(folder) as directory:
         _readonly_export(mounts, device=os.fstat(directory).st_dev)
@@ -558,3 +648,59 @@ class AccountBindings:
         if checked != binding:
             raise _refuse()
         return checked
+
+    async def _load_status(
+        self,
+        profile: LaunchProfile,
+        request: AccountStatusRequestV1,
+        *,
+        cached: bool,
+    ) -> StatusBinding:
+        if (
+            sys.platform != "linux"
+            or os.getresuid() != (_ATTESTD_UID,) * 3
+            or type(profile) is not LaunchProfile
+            or self.profiles.for_peer(profile.runner_uid) != profile
+        ):
+            raise _refuse()
+        try:
+            before = await self._measure(cached=cached)
+            mounts = _mount_snapshot()
+            _readonly_export(mounts)
+            raw = _read("status/" + profile.provider + ".json", mounts=mounts)
+            result = _decode_status(raw, profile, request, before, now(self.clock))
+            after = await self._measure(cached=True)
+            if (
+                (after.boot_id, after.time_namespace) != (before.boot_id, before.time_namespace)
+                or after.measured_mono_ns < before.measured_mono_ns
+                or _mount_snapshot() != mounts
+            ):
+                raise _refuse()
+            if _decode_status(raw, profile, request, after, now(self.clock)) != result:
+                raise _refuse()
+        except (OSError, ValueError, AttributeError, OverflowError):
+            raise _refuse() from None
+        else:
+            return result
+
+    async def for_status(
+        self,
+        profile: LaunchProfile,
+        account_id: str,
+        core_signin_session_id: str,
+        operation_id: str,
+        context_sha256: str,
+    ) -> StatusBinding:
+        request = AccountStatusRequestV1(
+            account_id, core_signin_session_id, operation_id, context_sha256
+        )
+        return await self._load_status(profile, request, cached=False)
+
+    async def revalidate_status(
+        self, binding: StatusBinding, profile: LaunchProfile
+    ) -> StatusBinding:
+        validate_status_binding(binding, profile, binding.request)
+        current = await self._load_status(profile, binding.request, cached=True)
+        if current != binding:
+            raise _refuse()
+        return current

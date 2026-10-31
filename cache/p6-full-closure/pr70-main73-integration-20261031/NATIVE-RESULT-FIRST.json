@@ -1,0 +1,24 @@
+{
+  "head": "e4c28e2402ac9a50d547f940350794860536e00a",
+  "files": 2166,
+  "zip": "c043240ddb828ea057639d30974c469e9da0404fb47479513013353ed6a6fafb",
+  "outcomes": {
+    "failed": 1,
+    "passed": 1678
+  },
+  "result_sha256": "ddae9518fd6fd9b82ff47890b6d5e2e0ce7226c1f601d54cfc909fbd8a5624af",
+  "raw_sha256": "a75ac2e994eda8a0a60498429fac0ab885aa3fd21ad1ff5a3e69f18a8c53f9c3",
+  "source_zip_image_brackets_held": true,
+  "failure": [
+    {
+      "id": "tests/unit/boundary/test_scope_kr_rule.py::test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant",
+      "kind": "failed",
+      "fingerprint": "0a03535d6409f7a54d4feb391f39234b2a0ea4c6f72e01dd4c038ae2ab52958a",
+      "lines": [
+        "E       assert 65 == 64",
+        "E        +  where 65 = len([Grant(path='src/trader/adapters/bybit/trade_endpoints.py', rule='SCOPE-STREAM', detail=\"literal 'POST'\", document='.cache/mv-design/PLAN.md task MV17 (MV_GRANTS: SCOPE-TRADE defines in trade_face.py; SCOPE-STREAM literals)', reason='exact builder vocabulary of one SI2 allow-list row (id, method, path); not an HTTP route, a registry approval or a signing input: the SafeB",
+        "E        +  and   64 = len((Grant(path='src/trader/adapters/bybit/trade_endpoints.py', rule='SCOPE-STREAM', detail=\"literal 'POST'\", document='.cache/mv-design/PLAN.md task MV17 (MV_GRANTS: SCOPE-TRADE defines in trade_face.py; SCOPE-STREAM literals)', reason='exact builder vocabulary of one SI2 allow-list row (id, method, path); not an HTTP route, a registry approval or a signing input: the SafeB"
+      ]
+    }
+  ]
+}

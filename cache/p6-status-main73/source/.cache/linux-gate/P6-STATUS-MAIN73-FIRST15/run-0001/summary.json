@@ -1,0 +1,55 @@
+{
+ "label": "P6-STATUS-MAIN73-FIRST15",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/boundary/test_scope_kr_rule.py::test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant"
+ ],
+ "started_utc": "2026-10-31T15:23:38.138547+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 339592,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 24.8,
+   "tail": "{\"files\": 2166, \"directories\": 183, \"skipped\": 0}",
+   "files": 2166,
+   "directories": 183,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 368.9,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 1678
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/boundary/test_scope_kr_rule.py::test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant",
+      "kind": "failed",
+      "fingerprint": "0a03535d6409f7a54d4feb391f39234b2a0ea4c6f72e01dd4c038ae2ab52958a",
+      "lines": [
+       "E       assert 65 == 64",
+       "E        +  where 65 = len([Grant(path='src/trader/adapters/bybit/trade_endpoints.py', rule='SCOPE-STREAM', detail=\"literal 'POST'\", document='.cache/mv-design/PLAN.md task MV17 (MV_GRANTS: SCOPE-TRADE defines in trade_face.py; SCOPE-STREAM literals)', reason='exact builder vocabulary of one SI2 allow-list row (id, method, path); not an HTTP route, a registry approval or a signing input: the SafeB",
+       "E        +  and   64 = len((Grant(path='src/trader/adapters/bybit/trade_endpoints.py', rule='SCOPE-STREAM', detail=\"literal 'POST'\", document='.cache/mv-design/PLAN.md task MV17 (MV_GRANTS: SCOPE-TRADE defines in trade_face.py; SCOPE-STREAM literals)', reason='exact builder vocabulary of one SI2 allow-list row (id, method, path); not an HTTP route, a registry approval or a signing input: the SafeB"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

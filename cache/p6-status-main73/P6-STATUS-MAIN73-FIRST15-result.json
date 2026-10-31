@@ -1,0 +1,119 @@
+{
+  "head": "e4c28e2402ac9a50d547f940350794860536e00a",
+  "archive_sha256": "c043240ddb828ea057639d30974c469e9da0404fb47479513013353ed6a6fafb",
+  "file_count": 2166,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "RED_OR_UNQUALIFIED",
+  "label": "P6-STATUS-MAIN73-FIRST15",
+  "leg": "B",
+  "selectors": [
+    "tests/architecture/test_ctl_risk_scope.py",
+    "tests/architecture/test_exec_static.py",
+    "tests/architecture/test_import_contracts.py",
+    "tests/architecture/test_import_contracts_mv.py",
+    "tests/architecture/test_import_contracts_sb.py",
+    "tests/architecture/test_plans_static.py",
+    "tests/architecture/test_process_boundaries.py",
+    "tests/architecture/test_risk_static.py",
+    "tests/architecture/test_source_text.py",
+    "tests/architecture/test_tripwires.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/architecture/test_working_limits_writers.py",
+    "tests/unit/service/test_app.py",
+    "tests/safebox/frozen/test_boundary.py",
+    "tests/unit/boundary/test_scope_kr_rule.py"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-status-main73\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-STATUS-MAIN73-FIRST15",
+    "--",
+    "tests/architecture/test_ctl_risk_scope.py",
+    "tests/architecture/test_exec_static.py",
+    "tests/architecture/test_import_contracts.py",
+    "tests/architecture/test_import_contracts_mv.py",
+    "tests/architecture/test_import_contracts_sb.py",
+    "tests/architecture/test_plans_static.py",
+    "tests/architecture/test_process_boundaries.py",
+    "tests/architecture/test_risk_static.py",
+    "tests/architecture/test_source_text.py",
+    "tests/architecture/test_tripwires.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/architecture/test_working_limits_writers.py",
+    "tests/unit/service/test_app.py",
+    "tests/safebox/frozen/test_boundary.py",
+    "tests/unit/boundary/test_scope_kr_rule.py"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 1,
+  "seconds": 399.3055767000187,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-STATUS-MAIN73-FIRST15",
+    "head": "unknown",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-B failed with exit 1",
+      "failed: tests/unit/boundary/test_scope_kr_rule.py::test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant"
+    ],
+    "started_utc": "2026-10-31T15:23:38.138547+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 339592,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 24.8,
+        "tail": "{\"files\": 2166, \"directories\": 183, \"skipped\": 0}",
+        "files": 2166,
+        "directories": 183,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.1,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 368.9,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1,
+            "passed": 1678
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/boundary/test_scope_kr_rule.py::test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant",
+              "kind": "failed",
+              "fingerprint": "0a03535d6409f7a54d4feb391f39234b2a0ea4c6f72e01dd4c038ae2ab52958a",
+              "lines": [
+                "E       assert 65 == 64",
+                "E        +  where 65 = len([Grant(path='src/trader/adapters/bybit/trade_endpoints.py', rule='SCOPE-STREAM', detail=\"literal 'POST'\", document='.cache/mv-design/PLAN.md task MV17 (MV_GRANTS: SCOPE-TRADE defines in trade_face.py; SCOPE-STREAM literals)', reason='exact builder vocabulary of one SI2 allow-list row (id, method, path); not an HTTP route, a registry approval or a signing input: the SafeB",
+                "E        +  and   64 = len((Grant(path='src/trader/adapters/bybit/trade_endpoints.py', rule='SCOPE-STREAM', detail=\"literal 'POST'\", document='.cache/mv-design/PLAN.md task MV17 (MV_GRANTS: SCOPE-TRADE defines in trade_face.py; SCOPE-STREAM literals)', reason='exact builder vocabulary of one SI2 allow-list row (id, method, path); not an HTTP route, a registry approval or a signing input: the SafeB"
+              ]
+            }
+          ],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": false,
+  "log_sha256": "a75ac2e994eda8a0a60498429fac0ab885aa3fd21ad1ff5a3e69f18a8c53f9c3"
+}

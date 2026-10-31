@@ -1,0 +1,36 @@
+{
+  "format": "p6.root-status-api.v1",
+  "helper": {
+    "other_terminal": "CANCELLED/TIMEOUT/RSS/etc retain old actual cleanup/raw wait path; a retired/expired context cannot turn uncertain work into signed-in success.",
+    "post_run": "_status_result wraps old return only for CALL/STATUS/EXITED, including real raw exit1. Existing _finish_stage completes before the status-only fence, and held HOME/claim/UID descriptors remain owned until old _LeasedPolicy.close. A fence exception flows through unchanged helper.failure/error channel, retaining actual raw status and cleanup outcome; no helper.exit success.",
+    "pre_spawn": "_status_launch_timeout wraps old deadline value only for CALL/STATUS, immediately at old spawn call. Mandatory Root status_timeout is forwarded only through an acknowledged live UID/Home lease and native _require_lock.",
+    "unchanged": "CALL/LOGIN/CLOCK/logout/remove old decisions, protocol/CallRun6/enums/FD3pipes/PTY, UID/lease/ACK/census/orphansweep/RSS/cleanup/native clock source and all existing defaults/budgets."
+  },
+  "home": {
+    "AccountContext": "mode CALL/kind STATUS/model empty; operation_id reads the14-field document operation, never call_id/SID fallback.",
+    "AccountHomes.check_status(context,custody)->None": "Read/validate only. Exact StatusHomeIdentity/context, current protected context and original durable claim/HOME. No _store/mkdir/publish/provision/reclaim in post-run check.",
+    "AccountHomes.open_existing/_prepare": "Existing UID lease/ACK/orphan ordering unchanged. Root durable atomic one-shot STATUS:<provider>:<operation_id> claim fsynced by unchanged _publish_new before any spawn. Missing registered catalog/HOME refuses; STATUS never selects LOGIN create branch.",
+    "AccountHomes.resolve": "Exact status/<frozen provider>.json; existing protected CoreRO read/mount/fd/path/canonical/hash/native boot/domain/freshness guards reused. No provision.",
+    "AccountHomes.status_remaining_ms(context)->int": "Fresh protected read plus actual fixed measurement owner; floor native remaining milliseconds, zero/refused/expired holds. No new timer.",
+    "StatusHomeIdentity": "Adds held claim file/directory FDs alongside existing HOME/catalog FDs. Every check rechecks protected native current claims directory/path, exact original claim bytes and full original file identity (only atime excluded). Close releases all new owned FDs once; no credentials read."
+  },
+  "policy": {
+    "RootPolicy._status": "Requires exact model-free bounded empty-data frozen STATUS shape and trusted profile command. Uses original profile credential metadata rows, pin/timeout/uid. No runtime authority/approval manufactured.",
+    "RootPolicy.status_fence(launch)->None": "Existing verify_tree invokes current receipt/table/current protected context/current registered HOME+CLI tree pin; then current exact status claim + context and unchanged metadata judges. Missing or changed scope is HELD/error, no successful observation.",
+    "RootPolicy.status_timeout(launch)->int": "Min original trusted launch timeout, frozen current row ceiling, native context remaining. No widening."
+  },
+  "request": {
+    "constants": {
+      "helper_mode": "CALL",
+      "helper_version": 2,
+      "kind": "STATUS",
+      "prompt": "",
+      "schema": "",
+      "schema_id": "",
+      "system": ""
+    },
+    "model": "Forbidden, including empty/sentinel; no model placeholder allowed in frozen argv/env. Canonical sorted compact ASCII JSON without LF, <=8192. No caller path/UID/argv/env/purpose/operation fields.",
+    "routing": "Root selects fixed profile after native peer1120 authentication. Independent protected14 context owns operation/provider/runnerUID/account/current nonce and lineage hashes; operation id is recomputed from exact contract tuple.",
+    "shape": "Exact12 private fields: helper_mode/provider/kind/system/prompt/schema_id/schema/timeout_ms/helper_version/account_id/context_ref/context_sha256"
+  }
+}

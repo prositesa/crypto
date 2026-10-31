@@ -31,12 +31,14 @@ from typing import Final
 
 from trader.adapters.base.gate_read import GateReader, SignedReads, not_built
 from trader.adapters.base.read_parse import (
+    FillFacts,
     ReadShapeError,
     decimal,
     flag,
     millis,
     optional_text,
     required_decimal,
+    required_millis,
     required_text,
     rows,
     text,
@@ -146,6 +148,22 @@ def _whole_cover(row: Mapping[str, object]) -> bool | None:
     return True if fraction == "1" else None
 
 
+def algo_shape(row: Mapping[str, object]) -> tuple[AlgoType, Decimal | None, str | None]:
+    """(type, trigger price, trigger price type) of one algo row (the REST read and the MV19
+    orders-algo stream share it). Only a one-sided conditional is a stop or a take-profit."""
+    ord_type = text(row, "ordType")
+    stop = decimal(row, "slTriggerPx")
+    profit = decimal(row, "tpTriggerPx")
+    if ord_type == "move_order_stop":
+        return AlgoType.TRAILING_STOP_MARKET, None, None
+    if ord_type == "conditional" and (stop is None) != (profit is None):
+        if stop is not None:
+            return AlgoType.STOP_MARKET, stop, text(row, "slTriggerPxType")
+        return AlgoType.TAKE_PROFIT_MARKET, profit, text(row, "tpTriggerPxType")
+    # oco, trigger and any other shape: kept, never read as our protective stop.
+    return AlgoType.UNKNOWN, stop, None
+
+
 def _settle_ccy(value: str) -> str:
     if value != SETTLE_CCY:
         raise ReadShapeError("ccy")
@@ -157,6 +175,35 @@ def _side(row: Mapping[str, object]) -> OrderSide:
     if side is None:
         raise ReadShapeError("side")
     return side
+
+
+REST_FEE: Final = ("fee", "feeCcy")
+"""The fee fields of a ``trade/fills`` row (the amount with OKX's sign, and its currency)."""
+STREAM_FEE: Final = ("fillFee", "fillFeeCcy")
+"""The same per-fill fee on an orders-channel fill row (doc: "for the current update")."""
+
+
+def fill_facts(row: Mapping[str, object], fee_fields: tuple[str, str]) -> FillFacts:
+    """One fill as its facts, for ``trade/fills`` AND an orders-channel row with a tradeId
+    (MV19 review: one mapping, so a fill that arrives both ways has the same facts in both).
+
+    The time is ``fillTime`` in both (required: a fill without its time is malformed, never time
+    0). The doc copy's trade/fills: ``ts`` is when the fill RECORD was generated and differs from
+    fillTime, the trade time, which is the same as fillTime of the order channel. Only the fee's
+    field names differ between the sources (``REST_FEE``, ``STREAM_FEE``)."""
+    fee, fee_currency = fee_fields
+    return FillFacts(
+        trade_id=required_text(row, "tradeId"),
+        order_id=required_text(row, "ordId"),
+        client_id=optional_text(row, "clOrdId"),
+        side=_side(row),
+        quantity=required_decimal(row, "fillSz"),
+        price=required_decimal(row, "fillPx"),
+        commission=decimal(row, fee),
+        commission_asset=optional_text(row, fee_currency),
+        realized_pnl=decimal(row, "fillPnl"),
+        time_ms=required_millis(row, "fillTime"),
+    )
 
 
 class OkxReconReads:
@@ -234,18 +281,7 @@ class OkxReconReads:
         )
 
     def _algo(self, row: Mapping[str, object], key: InstrumentKey | None) -> VenueAlgo:
-        ord_type = text(row, "ordType")
-        stop = decimal(row, "slTriggerPx")
-        profit = decimal(row, "tpTriggerPx")
-        if ord_type == "move_order_stop":
-            algo_type, trigger, basis = AlgoType.TRAILING_STOP_MARKET, None, None
-        elif ord_type == "conditional" and (stop is None) != (profit is None):
-            algo_type = AlgoType.STOP_MARKET if stop is not None else AlgoType.TAKE_PROFIT_MARKET
-            trigger = stop if stop is not None else profit
-            basis = text(row, "slTriggerPxType" if stop is not None else "tpTriggerPxType")
-        else:
-            # oco, trigger and any other shape: kept, never read as our protective stop.
-            algo_type, trigger, basis = AlgoType.UNKNOWN, stop, None
+        algo_type, trigger, basis = algo_shape(row)
         client = optional_text(row, "algoClOrdId")
         close_position = _whole_cover(row)
         return VenueAlgo(
@@ -415,22 +451,21 @@ class OkxReconReads:
         return VenueResult(answer.outcome, found)
 
     def _fill(self, row: Mapping[str, object], key: InstrumentKey | None) -> VenueFill:
-        client = optional_text(row, "clOrdId")
-        fee = decimal(row, "fee")
+        facts = fill_facts(row, REST_FEE)
         return VenueFill(
             scope=self._scope,
             key=self._key(row, key),
-            trade_id=required_text(row, "tradeId"),
-            order_id=required_text(row, "ordId"),
-            client_id=client,
-            side=_side(row),
-            quantity=required_decimal(row, "fillSz"),
-            price=required_decimal(row, "fillPx"),
-            commission=fee,
-            commission_asset=optional_text(row, "feeCcy"),
-            realized_pnl=decimal(row, "fillPnl"),
-            event_time_ms=millis(row, "ts") or 0,
-            ownership=classify_client_id(client),
+            trade_id=facts.trade_id,
+            order_id=facts.order_id,
+            client_id=facts.client_id,
+            side=facts.side,
+            quantity=facts.quantity,
+            price=facts.price,
+            commission=facts.commission,
+            commission_asset=facts.commission_asset,
+            realized_pnl=facts.realized_pnl,
+            event_time_ms=facts.time_ms,
+            ownership=classify_client_id(facts.client_id),
         )
 
     async def fills_since(

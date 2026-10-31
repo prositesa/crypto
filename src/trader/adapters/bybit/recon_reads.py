@@ -32,6 +32,7 @@ from typing import Final
 
 from trader.adapters.base.gate_read import GateReader, ReadAnswer, SignedReads, not_built
 from trader.adapters.base.read_parse import (
+    FillFacts,
     ReadShapeError,
     decimal,
     flag,
@@ -39,6 +40,7 @@ from trader.adapters.base.read_parse import (
     millis,
     optional_text,
     required_decimal,
+    required_millis,
     required_text,
     rows,
     text,
@@ -163,6 +165,28 @@ def _side(row: Mapping[str, object]) -> OrderSide:
     if side is None:
         raise ReadShapeError("side")
     return side
+
+
+def fill_facts(row: Mapping[str, object]) -> FillFacts:
+    """One execution as its fill facts, for ``execution/list`` AND the ``execution`` stream topic
+    (MV19 review: one mapping, so a fill that arrives both ways has the same facts in both).
+
+    The time is ``execTime`` (required: a fill without its time is malformed, never time 0). The
+    realized PnL is read by neither source: the stream row carries ``execPnl``, but no saved
+    Bybit document shows it on the execution list, so both carry None rather than differ."""
+    fee = decimal(row, "execFee")
+    return FillFacts(
+        trade_id=required_text(row, "execId"),
+        order_id=required_text(row, "orderId"),
+        client_id=optional_text(row, "orderLinkId"),
+        side=_side(row),
+        quantity=required_decimal(row, "execQty"),
+        price=required_decimal(row, "execPrice"),
+        commission=fee,
+        commission_asset=SETTLE_COIN if fee is not None else None,
+        realized_pnl=None,
+        time_ms=required_millis(row, "execTime"),
+    )
 
 
 def _conditional_type(row: Mapping[str, object], side: OrderSide) -> AlgoType:
@@ -520,22 +544,21 @@ class BybitReconReads:
         return VenueResult(answer.outcome, found)
 
     def _fill(self, row: Mapping[str, object]) -> VenueFill:
-        client = optional_text(row, "orderLinkId")
-        fee = decimal(row, "execFee")
+        facts = fill_facts(row)
         return VenueFill(
             scope=self._scope,
             key=self._key(required_text(row, "symbol")),
-            trade_id=required_text(row, "execId"),
-            order_id=required_text(row, "orderId"),
-            client_id=client,
-            side=_side(row),
-            quantity=required_decimal(row, "execQty"),
-            price=required_decimal(row, "execPrice"),
-            commission=fee,
-            commission_asset=SETTLE_COIN if fee is not None else None,
-            realized_pnl=None,
-            event_time_ms=millis(row, "execTime") or 0,
-            ownership=classify_client_id(client),
+            trade_id=facts.trade_id,
+            order_id=facts.order_id,
+            client_id=facts.client_id,
+            side=facts.side,
+            quantity=facts.quantity,
+            price=facts.price,
+            commission=facts.commission,
+            commission_asset=facts.commission_asset,
+            realized_pnl=facts.realized_pnl,
+            event_time_ms=facts.time_ms,
+            ownership=classify_client_id(facts.client_id),
         )
 
     async def fills_since(

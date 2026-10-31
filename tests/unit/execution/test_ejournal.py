@@ -14,6 +14,7 @@ from typing import cast
 
 import pytest
 
+from tests.unit.execution.test_dispatch import BOUNDS
 from tests.unit.execution.test_journal_model import make_record as ordinary_record
 from tests.unit.execution.test_journal_model import wire_json
 from trader.execution.ejournal import ClaimingSink, EmergencyJournal, JournalChain
@@ -716,7 +717,9 @@ def test_rc_ft23_face_context_serves_the_emergency_claimed_exit_without_core_db(
         selected = chain(database, journal, VolatileJournal())
         record = safety_record(journal_source="DB")
         record = safety_record(journal_source="DB", gate_request_sha256=record.request_hash)
-        source = StoreDispatchContexts(database, boot_id=record.tx2_boot_id, chain=selected)
+        source = StoreDispatchContexts(
+            database, boot_id=record.tx2_boot_id, bounds=BOUNDS, chain=selected
+        )
         with monkeypatch.context() as patch:
             patch.setattr(WriterConnection, "execute", full)
             patch.setattr(WriterThread, "run", counted)
@@ -735,7 +738,7 @@ def test_rc_ft23_face_context_serves_the_emergency_claimed_exit_without_core_db(
         assert served.gate_request_sha256 == record.request_hash
         assert selected.fallback_handed(record.key) == selected.selected_record(record.key)
         # Another boot or an expired horizon never serves the old emergency claim.
-        other = StoreDispatchContexts(database, boot_id="next-boot", chain=selected)
+        other = StoreDispatchContexts(database, boot_id="next-boot", bounds=BOUNDS, chain=selected)
         with pytest.raises(DispatchContextError, match="DISPATCH_CONTEXT_STALE_TX2"):
             asyncio.run(other.context(record.key, deadline_ns=5_000_000_000))
     finally:
@@ -769,7 +772,10 @@ def test_only_this_chains_non_db_claim_is_served_from_the_chain(tmp_path: Path) 
         # A chain over another DbJournal is refused before any read.
         with pytest.raises(DispatchContextError, match="DISPATCH_CONTEXT_OWNER_REFUSED"):
             StoreDispatchContexts(
-                DbJournal(owner, timeout_ms=500), boot_id=record.tx2_boot_id, chain=selected
+                DbJournal(owner, timeout_ms=500),
+                boot_id=record.tx2_boot_id,
+                bounds=BOUNDS,
+                chain=selected,
             )
     finally:
         journal.close()

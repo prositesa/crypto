@@ -1,8 +1,11 @@
-"""L8 public local health/market service; kernel-authenticated and read-only.
+"""core.sock: the L8 public health/market service and the P5 E17 admin verbs.
 
 The listener is core.sock, never brain.sock. The actual SO_PEERCRED UID is
 checked before a request byte is read or any health/market provider is called.
 Only the caller's existing public MarketHub view/subscriptions are exposed.
+A frame that is not an L8 verb is decoded as an admin verb (trader_domain.admin_wire) and
+answered by the composed AdminApi with the kernel uid, which applies the per-verb 4.3 peer
+matrix; without an AdminApi every admin verb answers UNAVAILABLE.
 """
 
 import asyncio
@@ -19,6 +22,7 @@ from typing import Final, Literal, Protocol, cast
 from trader.marketdata.events import EventSubscription, MarketEvent, MarketEventKind
 from trader.marketdata.feeds import FeedClosedError, FeedPolicy
 from trader.marketdata.health import HubHealth
+from trader_domain import admin_wire
 from trader_domain.health_wire import (
     FRAME_HEADER_BYTES,
     MAX_FRAME_BYTES,
@@ -79,6 +83,12 @@ class PublicMarketHub(Protocol):
     ) -> EventSubscription: ...
 
 
+class AdminHandler(Protocol):
+    """The composed AdminApi (P5 E17): one decoded admin request of a kernel uid, answered."""
+
+    async def handle(self, uid: int, request: admin_wire.AdminRequest) -> admin_wire.AdminReply: ...
+
+
 class PeerSocket(Protocol):
     def getsockopt(self, level: int, optname: int, buflen: int) -> bytes: ...
 
@@ -130,6 +140,7 @@ class CoreServer:
         path: Path,
         socket_gid: int,
         allowed_uids: frozenset[int] = CORE_PEER_UIDS,
+        admin: AdminHandler | None = None,
     ) -> None:
         if not path.is_absolute() or path.name in {"", ".", ".."}:
             raise ValueError("public endpoint must be an absolute public socket path")
@@ -147,6 +158,7 @@ class CoreServer:
         self._path = path
         self._gid = socket_gid
         self._allowed = allowed_uids
+        self._admin = admin
         self._server: asyncio.Server | None = None
         self._tasks: set[asyncio.Task[None]] = set()
         self._writers: set[asyncio.StreamWriter] = set()
@@ -326,7 +338,9 @@ class CoreServer:
         view = self._hub.view
         return MarketRow(symbol=symbol, snapshot=view.symbol(symbol), verdict=view.verdict(symbol))
 
-    async def _serve(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
+    async def _serve(  # noqa: PLR0912 - one branch per verb family and per fixed refusal
+        self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter
+    ) -> None:
         request_id: str | None = None
         authorized = False
         try:
@@ -338,29 +352,16 @@ class CoreServer:
             async with asyncio.timeout(REQUEST_TIMEOUT_S):
                 header = await reader.readexactly(FRAME_HEADER_BYTES)
                 size = frame_length(header)
-                request = decode_request(header + await reader.readexactly(size))
+                frame = header + await reader.readexactly(size)
+            try:
+                request = decode_request(frame)
+            except WireError:
+                admin = admin_wire.decode_request(frame)
+                await self._answer_admin(writer, identity.uid, admin)
+                return
             request_id = request.request_id
             if isinstance(request, HealthRequest):
-                health = self._hub.health()
-                market = MarketHealth(
-                    as_of_mono_ns=health.as_of_mono_ns,
-                    connections=len(health.connections),
-                    parse_errors=health.parse_errors,
-                    unknown_events=health.unknown_events,
-                    dropped=health.feeds.dropped,
-                    conflated=health.feeds.conflated,
-                    rejected=health.feeds.rejected,
-                )
-                await self._send(
-                    writer,
-                    HealthReply(
-                        v=1,
-                        request_id=request_id,
-                        verb="health",
-                        health=self._health(),
-                        market=market,
-                    ),
-                )
+                await self._send(writer, self._health_reply(request_id))
             elif isinstance(request, SnapshotRequest):
                 await self._send(
                     writer,
@@ -390,6 +391,37 @@ class CoreServer:
         finally:
             self._writers.discard(writer)
             await _close_writer(writer)
+
+    def _health_reply(self, request_id: str) -> HealthReply:
+        health = self._hub.health()
+        market = MarketHealth(
+            as_of_mono_ns=health.as_of_mono_ns,
+            connections=len(health.connections),
+            parse_errors=health.parse_errors,
+            unknown_events=health.unknown_events,
+            dropped=health.feeds.dropped,
+            conflated=health.feeds.conflated,
+            rejected=health.feeds.rejected,
+        )
+        return HealthReply(
+            v=1, request_id=request_id, verb="health", health=self._health(), market=market
+        )
+
+    async def _answer_admin(
+        self, writer: asyncio.StreamWriter, uid: int, request: admin_wire.AdminRequest
+    ) -> None:
+        if self._admin is None:
+            reply: admin_wire.AdminReply = admin_wire.RefusedReply(
+                v=1,
+                request_id=request.request_id,
+                verb="refused",
+                code=admin_wire.RefusalCode.UNAVAILABLE,
+            )
+        else:
+            reply = await self._admin.handle(uid, request)
+        writer.write(admin_wire.encode_reply(reply))
+        async with asyncio.timeout(WRITE_TIMEOUT_S):
+            await writer.drain()
 
     async def _refuse(
         self, writer: asyncio.StreamWriter, request_id: str | None, code: LiteralError

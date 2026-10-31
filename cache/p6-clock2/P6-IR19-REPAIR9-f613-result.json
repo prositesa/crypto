@@ -1,0 +1,81 @@
+{
+  "head": "f6132938bfb5cfb6892148cccb61e9b8cf6d5c18",
+  "archive_sha256": "e99f54cc56c74ec92f25339c027527a49e01114cebabaad00c77708d9c2c4573",
+  "file_count": 2024,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P6-IR19-REPAIR9-f613",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/deploy/test_brain_spawn_helper.py::test_worker_uid_is_acknowledged_before_a_root_worker_can_continue",
+    "tests/unit/deploy/test_brain_clock_observer.py::test_real_private_fork_uid1101_ack_is_not_a_metadata_notice",
+    "tests/unit/deploy/test_brain_clock_observer.py::test_malformed_private_metadata_shapes_never_become_uid_or_observer",
+    "tests/unit/deploy/test_brain_clock_observer.py::test_exact_metadata_shape_stays_metadata_without_fabricating_a_producer"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-clock2\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-IR19-REPAIR9-f613",
+    "--",
+    "tests/unit/deploy/test_brain_spawn_helper.py::test_worker_uid_is_acknowledged_before_a_root_worker_can_continue",
+    "tests/unit/deploy/test_brain_clock_observer.py::test_real_private_fork_uid1101_ack_is_not_a_metadata_notice",
+    "tests/unit/deploy/test_brain_clock_observer.py::test_malformed_private_metadata_shapes_never_become_uid_or_observer",
+    "tests/unit/deploy/test_brain_clock_observer.py::test_exact_metadata_shape_stays_metadata_without_fabricating_a_producer"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 29.276133300038055,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-IR19-REPAIR9-f613",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-10-31T02:33:56.898932+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 80808,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 22.0,
+        "tail": "{\"files\": 2024, \"directories\": 175, \"skipped\": 0}",
+        "files": 2024,
+        "directories": 175,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.1,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 2.0,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 9
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "358cb4f517f405d4f8e4526e6b4fe886796390355e5cae504df6feda9a325377"
+}

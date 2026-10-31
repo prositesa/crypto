@@ -1,0 +1,23 @@
+{
+  "state": "READONLY_TEST_PROPOSAL_NO_SOURCE_LEASE_OR_NATIVE_RUN",
+  "pins": {
+    "deploy/router/supervisor.py": "1de052f31501df0ba8c7f072e7fe916b6f9c2b16b349a609e186a2efb7b5e94c",
+    "tests/unit/deploy/test_brain_clock_observer_lifecycle.py": "815fbbd659df012752e1e661347ef5e513fe7e6f8f2b106cca8b41ef243e8a17",
+    "tests/unit/deploy/test_brain_helper_barrier.py": "5271f5b5debc4980e671baefe3c49ddf9277278e6153600df91b85118ca13667"
+  },
+  "candidate_sha256": "588d1dde95355b9393b97b7d5d6e0b2707359ec487b447e2e96b6cc8bd71e75c",
+  "candidate_AST": true,
+  "embedded_process_DATA_AST": true,
+  "selector": "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_real_pending_helper_birth_survives_consumer_check_until_actual_ready",
+  "cases": 1,
+  "causal_source": "Group starts bound=False; _helper_tick binds only after actual ready marker+EOF and endpoint checks. _helper_allows currently invalidates on not group.bound while that genuine owner may merely be pending.",
+  "expected_baseline": "One real Linux current-UID causal RED at same barrier retained assertion; no result claimed until ROOT executes.",
+  "producer": "Actual Supervisor._start_helper/_fork_exec birth/proc/pidfd; no bound/native identity setters or early bind; controlled ARMED output is scheduling only.",
+  "cleanup": "Exact own birth pidfd signal, actual Supervisor._reap consuming wait, bounded actual SystemClock, then old fixture finalizer sees no live child/group. No manual waitpid of leader in fixture and no UID sweep.",
+  "required_source_lease": [
+    "tests/unit/deploy/test_brain_clock_observer_lifecycle.py additions only"
+  ],
+  "production_until_RED": "Kernel1de and all other production remain READONLY. No production repair or invented READY.",
+  "classification": "New causal control for pending-state source candidate; no new IR/native/Root/P0 acceptance. Existing six barrier fixture-only inference withdrawn; original69 60P9F untouched.",
+  "historical_static_failure": "PREP-FIRST-FAILED.json preserved; no native execution occurred."
+}

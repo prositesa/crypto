@@ -1,0 +1,41 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_genuine_pending_helper_holds_consumers_without_invalidating_owned_birth
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_genuine_pending_helper_holds_consumers_without_invalidating_owned_birth _
+
+barrier_owner = <deploy.router.supervisor.Supervisor object at 0x7d1956216120>
+
+    def test_genuine_pending_helper_holds_consumers_without_invalidating_owned_birth(
+        barrier_owner: kernel.Supervisor,
+    ) -> None:
+        """Real current-UID process lifecycle; existing directory profile is DATA.
+    
+        No Root/mount/full factory proof. No native PID/stat, bound or ready value
+        is supplied by this test. Actual production birth/poll/reap own those facts.
+        """
+        owner = barrier_owner
+        try:
+            child, barrier, group = _genuine_pending_birth(owner)
+            assert group.pid == child.pid
+            assert group.pidfd is not None
+            assert vars(group)["bound"] is False
+            assert kernel._proc_group_record(child.pid)[:3] == (os.getpid(), child.pid, child.pid)
+            assert os.waitid(os.P_PIDFD, group.pidfd, os.WEXITED | os.WNOHANG | os.WNOWAIT) is None
+    
+            assert not owner._helper_allows("attestd", owner.clock.mono_ns())
+>           assert owner._helper_barrier is barrier
+E           AssertionError: assert None is _HelperBarrier(child=Child(pid=17, log_fd=16, ready_fd=None, pid_fd=None), deadline=120000000000, pending=bytearray(b''), endpoint_fd=None, endpoint_identity=None, ready_mono_ns=None)
+E            +  where None = <deploy.router.supervisor.Supervisor object at 0x7d1956216120>._helper_barrier
+
+tests/unit/deploy/test_brain_clock_observer_lifecycle.py:276: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_genuine_pending_helper_holds_consumers_without_invalidating_owned_birth
+1 failed in 0.50s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-31T02:46:01.609925+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 72356, "steps": {"snapshot": {"exit": 0, "seconds": 21.2, "tail": "{\"files\": 2024, \"directories\": 175, \"skipped\": 0}", "files": 2024, "directories": 175, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_genuine_pending_helper_holds_consumers_without_invalidating_owned_birth", "kind": "failed", "fingerprint": "18148e5df4d3c9bc66358f9ca10e27404f39115aefb623a996a412f9baefd9d6", "lines": ["E           AssertionError: assert None is _HelperBarrier(child=Child(pid=N, log_fd=16, ready_fd=None, pid_fd=None), deadline=120000000000, pending=bytearray(b''), endpoint_fd=None, endpoint_identity=None, ready_mono_ns=None)", "E            +  where None = <deploy.router.supervisor.Supervisor object at 0x?>._helper_barrier"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_genuine_pending_helper_holds_consumers_without_invalidating_owned_birth
+RED P6-CLOCK-PENDING1-907: pytest-B: 3 finding(s)

@@ -1,0 +1,115 @@
+{
+  "state": "SAME_BATCH_IR19_REPAIR_SOURCE_CLOSED0_NATIVE_PENDING_ROOT_PRIMITIVE_WRAPPER_STATIC_PREPARED_ONLY",
+  "at_utc": "2026-10-31T02:37:27.737890+00:00",
+  "reviewer": "/root/p7_integrated_review (same independent integrated reviewer)",
+  "source_review": "CLOSED0 for the exact one-conditional IR19 repair and four added test functions only; no new source findings in this delta",
+  "IR19": {
+    "finding_status": "OPEN_PENDING_SOURCE_BOUND_NATIVE9_AND_FINAL_INPUT_QUALIFICATION",
+    "formal_IR_number": 19,
+    "ready_sha256": "09cd7081fa284df0b023be26bb9b69f906ee9be90b133e8201903dc57900607f",
+    "source_pins": {
+      "deploy/router/brain_spawn_helper.py": "884f72664d482a874d90b0f7fd162b7b4fcc05087448e7b60617ef939cc4d1f7",
+      "tests/unit/deploy/test_brain_clock_observer.py": "6dbc0da70b827a0c01b5f424805212c41f979636e96fa56899aac52429b27519"
+    },
+    "source_location": "deploy/router/brain_spawn_helper.py:2408",
+    "independent_whole_AST_proof": "Restored ONLY exact65-byte-and-M conditional to its old startswith expression: entire production module equals frozen7005. Removed ONLY the four named new functions: entire old test module equals frozen7005. Native underscored controls unchanged.",
+    "coverage": {
+      "new_functions": [
+        "_wait_notice_child",
+        "test_real_private_fork_uid1101_ack_is_not_a_metadata_notice",
+        "test_malformed_private_metadata_shapes_never_become_uid_or_observer",
+        "test_exact_metadata_shape_stays_metadata_without_fabricating_a_producer"
+      ],
+      "new_cases": 8,
+      "failed_old_cases": 1,
+      "expected_first_scope": 9,
+      "actual_fork_socket_ACK": true,
+      "malformed_payload_cases": 6,
+      "exact65_missing_owner_case": 1,
+      "reserved_request_absent": true,
+      "legacy_UID_table_ACK_NO_LAUNCH_rights_flags_and_metadata_guard_AST_held": true
+    },
+    "causal_limits": "Original actual60PASS9FAIL rawed05515b remains RED. New shape controls do not supply real UID1101 process credentials, daemon clock ownership, full worker lifecycle, or whole phase acceptance. No actual native9 result was received or credited in this review."
+  },
+  "root_wrapper": {
+    "disposition": "STATIC_PREPARED_NO_BLOCKING_WRAPPER_FINDING; ROOT alone executes first genuinely new bounded primitive scope",
+    "ready_sha256": "82a5c07da930ea8cfc5a93ba73d88234944e36a72874ffd41bef78f36beeb3d6",
+    "prepared_sha256": "18612f9ec8c5c40605bbccf65557b046437918665baa402520758a9802909d79",
+    "runner_sha256": "2d2403d0c9b6b42d13b783f14b7fc2b054a8726ebd83a282b337862ac65ded10",
+    "inner_sha256": "88aefc97d3d5eea94f1c4c04105e331a198e807123f912623692c966294e494c",
+    "inspector_sha256": "71c73a4e42111520269089d9447c4031f442bb5fa1c241d6d6374607a7c9ebf6",
+    "frozen_source": {
+      "head": "700533e4bd996a6545085e5cdd6850e84d75d1b9",
+      "files": 2024,
+      "archive_sha256": "e5b130adfd216dca51a6dcd165acfd85bff8ba23d3d5eef1e16986c75df5928f",
+      "manifest_sha256": "b7a040a3e45a56bd71ca07e7286968fd0b03bb45b3a633efe499a8ff63b3c878",
+      "independently_checked": "all2024 actual source byte hashes equal manifest; all ZIP members/hashes exact; strict no-extra file set; bound critical pins and both native function ASTs; embedded inner exact; no tests imported"
+    },
+    "bounds": {
+      "host_Isolated_NoBytecode_precedes_dynamic_source_gate_import": true,
+      "all_source_and_ZIP_before_after_required": true,
+      "instrumentation_exact7_files_before_after_required": true,
+      "PYC_exemption": false,
+      "unchanged_V5_six_slot_executor": true,
+      "full_owned_ID_only_inspect_remove_strict_absence": true,
+      "metadata_fields": "owner/label/step/name/image/user/network/memory/caps/security/AutoRemove/exit/OOM plus actual sanitized Mounts/Tmpfs/Volumes/ReadonlyRootfs",
+      "root_caps": "defaulta80425fb no capability/privilege additions",
+      "native_timeout_s": 300,
+      "worker_timeout_s": 45,
+      "slot_wait_s": 7200,
+      "native_stage": "exact root0:0 regular0644/nlink1 coordinator on private RW rootfs; held read-only FD; /src bind RO; mountinfo beforeafter; full file identity/hash held, own inode unlink+postunlink fstat/hash/stability/fsync; created parents removed",
+      "worker_scope": "two dedicated session-leader Root0 worker processes, actual pidfd/raw wait status/EOF, own children/process inventory/FD and source fences"
+    },
+    "independent_pure_DATA_only": {
+      "normalization_positive": 1,
+      "normalization_refusals": 5,
+      "strict_mount_positive": 1,
+      "strict_mount_refusals": 6,
+      "no_project_or_wrapper_module_imports": true
+    },
+    "source_applicability": "Both underscore primitive functions have exact frozen AST despite IR19 added functions; direct observer control calls Probe.begin_peer and manual group control calls _HelperGroup directly. Neither exercises helper private UID dispatch or production _helper_allows readiness. Running their first bounded controls on frozen7005 can qualify only these unchanged primitive paths and cannot qualify the known UID defect, pending readiness, daemon relay, or production central reaper.",
+    "acceptance_limits": [
+      "DirectProbe actual peer/observer/reap only",
+      "manual helper group stopped-child/adoption/reap only",
+      "not actual daemon private-control relay",
+      "not Supervisor central _reap/tick readiness acceptance",
+      "not cross-container deployed CLOCK/P0/ARM/wholePhase6",
+      "all original Root2/Root12 UNQUALIFIED evidence unchanged"
+    ],
+    "executed": false,
+    "qualified": false
+  },
+  "pending_kernel_readiness_candidate": {
+    "status": "SOURCE_ORDER_CONFIRMED_CANDIDATE_NATIVE_CAUSAL_WITNESS_PENDING_NOT_FORMAL_IR",
+    "source_sha256": "1de052f31501df0ba8c7f072e7fe916b6f9c2b16b349a609e186a2efb7b5e94c",
+    "source_head": "700533e4bd996a6545085e5cdd6850e84d75d1b9",
+    "path": "deploy/router/supervisor.py",
+    "lines": [
+      1257,
+      1264,
+      1601,
+      1604,
+      1943,
+      1944,
+      1975,
+      1981,
+      2325,
+      2331
+    ],
+    "causal_path": "A genuinely pending/partial readiness marker returns False; group remains unbound until marker+EOF accepted. _helper_allows treats not-bound as invalid, closes barrier and terminates helper. tick reaches consumer rows after starting helper, so valid pending birth can be invalidated before its deadline.",
+    "minimal_expected_contract": "Genuine owned pending birth must hold consumer admission without signals/invalidation; only completed marker+EOF+native group binding admits. Deadline/identity/group/EOF corruption remains invalidating. Requires real _start_helper with delayed/partial marker witness before formal finding/repair.",
+    "correction": "The earlier blanket classification of all six helper-barrier failures as fixture-only is withdrawn. Existing missing-_helper_group fixture gap is real but does not rule out this genuine production-order defect. Reclassify as provisional until actual witness."
+  },
+  "review_operations": {
+    "source_mutations": false,
+    "tests_or_native_executed": false,
+    "Docker_router_Git_provider_actions": false,
+    "pure_DATA_predicates_only": true,
+    "cache_writes_only": true
+  },
+  "merge_ready": false,
+  "whole_phase6": "OPEN",
+  "P0": "OPEN",
+  "prior_report_sha256": "46335b82fa2990236547b905ae6393e959e424e335587759e7b3687c456f95d0",
+  "prior_report_backup": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-ir19-source-wrapper-46335b82.json"
+}

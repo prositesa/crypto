@@ -1,0 +1,8 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/deploy/test_brain_spawn_helper.py::test_worker_uid_is_acknowledged_before_a_root_worker_can_continue tests/unit/deploy/test_brain_clock_observer.py::test_real_private_fork_uid1101_ack_is_not_a_metadata_notice tests/unit/deploy/test_brain_clock_observer.py::test_malformed_private_metadata_shapes_never_become_uid_or_observer tests/unit/deploy/test_brain_clock_observer.py::test_exact_metadata_shape_stays_metadata_without_fabricating_a_producer
+.........                                                                [100%]
+9 passed in 0.43s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-31T02:33:56.898932+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 80808, "steps": {"snapshot": {"exit": 0, "seconds": 22.0, "tail": "{\"files\": 2024, \"directories\": 175, \"skipped\": 0}", "files": 2024, "directories": 175, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 2.0, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 9}, "deselected": 0, "failures": [], "skips": {}}}}}
+GREEN P6-IR19-REPAIR9-f613: pytest-B

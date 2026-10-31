@@ -1,6 +1,6 @@
 {
-  "status": "SAME_BATCH_IR01_18_BOUNDED_CLOSED_CLOCK_VALID_UID_COLLISION_OPEN_ACTUAL69_RED_NO_PHASE_MERGE",
-  "at_utc": "2026-10-31T02:27:11.706332+00:00",
+  "status": "SAME_BATCH_IR01_19_BOUNDED_CLOSED_CLOCK_PENDING_GROUP_AND_INPUTS_OPEN_NO_PHASE_MERGE",
+  "at_utc": "2026-10-31T02:41:31.517042+00:00",
   "reviewer": "/root/p7_integrated_review (independent P6 batch)",
   "owner": "ROOT01a187fc / win-naji",
   "scope": "SAME continuing independent integrated Phase6 batch. Retained IR01-16 bounded closures preserved; IR18 source/a65 + one-Await fixture3c0 + x86/ARM14 closes that causal finding. IR17 Coordinator135/Kernel4953 source plus exact x86/ARM10 closes that causal finding. Original Root12/sourcePYC and Root2/missing-host-predicate strict qualification failures remain. CLOCK positive/lifecycle, production composition, P0/target/full authoritative gates/release/merge/deployment remain OPEN. No whole component or whole phase acceptance.",
@@ -1080,9 +1080,9 @@
     },
     {
       "id": "CLOCK-PRIVATE-UID-COLLISION",
-      "formal_IR_number": "ROOT-assigned later; none invented by this reviewer",
+      "formal_IR_number": 19,
       "severity": "MAJOR",
-      "status": "OPEN_CONFIRMED_BY_SOURCE_AND_ACTUAL_NATIVE_CAUSAL_RED",
+      "status": "CLOSED_BOUNDED_SOURCE_AND_FOCUSED_X86_REPAIR",
       "path": "deploy/router/brain_spawn_helper.py",
       "lines": [
         2395,
@@ -1103,7 +1103,16 @@
       "expected_legacy_bytes_hex": "4d040000",
       "minimal_fix": "Disambiguate exact closed packet shapes: metadata requires BOTH exact65-byte length and M prefix (with all existing nonce/rights/flags/phase checks). Exact4-byte permitted UID1101 must continue through unchanged UID table/ACK branch. Unknown lengths/prefixes/rights/truncation remain refused. No UID/table/public protocol widening.",
       "required_qualification": "Preserve original actual UID failure and native69 RED. ROOT claim minimal production dispatch repair; run the failed genuine UID ACK control and relevant exact private metadata/legacy UID shape controls only after frozen source proof. A finite actual valid UID table regression is reasonable; new33 unrelated passes need no blanket replay if input proof holds.",
-      "source_review_correction": "Prior independent-source7-review92ca source-only CLOSED0 missed the binary-prefix overlap. It remains immutable and is superseded for this dispatch finding; integrated CLOCK source review is now OPEN."
+      "source_review_correction": "Prior independent-source7-review92ca source-only CLOSED0 missed the binary-prefix overlap. It remains immutable and is superseded for this dispatch finding; integrated CLOCK source review is now OPEN.",
+      "repair_source_review": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\IR19-shape-repair\\independent-source-and-root-wrapper-review.json",
+        "sha256": "9ee30730d64878c0a7fcac286ddbf11acb42c9f4bf13ae5267812c0983d1b9a6"
+      },
+      "repaired_source_sha256": "884f72664d482a874d90b0f7fd162b7b4fcc05087448e7b60617ef939cc4d1f7",
+      "closure_receipt": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\IR19-shape-repair\\independent-bounded-closure-f613.json",
+        "sha256": "bc8bc3dbe0ed05c1f7135aedd1ef851062a60ddf42088b0f9d043aca30b4315e"
+      }
     }
   ],
   "new_confirmed_source_findings": [
@@ -4113,6 +4122,23 @@
       },
       "merge_ready": false,
       "whole_phase6": "OPEN"
+    },
+    {
+      "at_utc": "2026-10-31T02:37:27.737890+00:00",
+      "event": "IR19 source-only repair and Root primitive wrapper static review; real helper pending-binding candidate recorded, earlier blanket fixture classification corrected",
+      "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\IR19-shape-repair\\independent-source-and-root-wrapper-review.json",
+      "sha256": "9ee30730d64878c0a7fcac286ddbf11acb42c9f4bf13ae5267812c0983d1b9a6",
+      "previous_report": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-ir19-source-wrapper-46335b82.json",
+      "previous_sha256": "46335b82fa2990236547b905ae6393e959e424e335587759e7b3687c456f95d0"
+    },
+    {
+      "at_utc": "2026-10-31T02:41:31.517042+00:00",
+      "event": "IR19 native9 independently verified; narrow source+focused repair closed; pending group and fixture3 scope remain open",
+      "closure": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\IR19-shape-repair\\independent-bounded-closure-f613.json",
+      "closure_sha256": "bc8bc3dbe0ed05c1f7135aedd1ef851062a60ddf42088b0f9d043aca30b4315e",
+      "scope": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\first69-triage\\independent-fixture3-scope-preflight.json",
+      "scope_sha256": "2728fa6f4c7eda143c31984ce9cf5c9fd86108c589d9902e5df88a7d526c7f7d",
+      "previous_report_sha256": "7cb05327f8f4ce7a09470692297cdb60380e65faf562d7848531fde8a6c78526"
     }
   ],
   "current_continuation_evidence": {
@@ -7546,8 +7572,8 @@
     "status": "STATIC_READY_ONLY_FOR_GENUINE_NEW_ROOT_WITHDRAW_SCOPE_NATIVE_UNRUN_NO_OLD_REPLAY"
   },
   "previous_report_backup_current": {
-    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-clock69-uid-collision-676073d0.json",
-    "sha256": "676073d0dfce9082df664f6c5fd55d42e758ebb24e8d5c708355d10e9cb925fa"
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-ir19-bounded-closure-7cb05327.json",
+    "sha256": "7cb05327f8f4ce7a09470692297cdb60380e65faf562d7848531fde8a6c78526"
   },
   "IR17_repair_114_integrated_review": {
     "state": "REPAIR_DELTA_REVIEWED_IR17_REMAINS_OPEN_WITH_COMPOSITION_ADDENDUM_AND_FAILED_ORDINARY_SETUP",
@@ -7855,7 +7881,7 @@
     "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\independent-source7-review.json",
     "sha256": "92cae5c50d1d11303f2b34c3f0734f7b6a3c11ea3ee1f45325d3b6de0ea3924b"
   },
-  "CLOCK_current_source_status": "OPEN_CONFIRMED_VALID_UID_METADATA_DISPATCH_COLLISION_AND_NATIVE_COMPOSITION_DEBT",
+  "CLOCK_current_source_status": "IR19 bounded causal source+native9 repair closed onf613. Other8 native failures/input changes, real pending-birth candidate and full CLOCK/target acceptance remain OPEN. Original60PASS9FAIL preserved; no fresh69/77.",
   "R12_repair3_native_and_second_review": {
     "native": {
       "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-r12-core2\\P6-R12-REPAIR3-2e29-result.json",
@@ -7887,9 +7913,9 @@
   },
   "CLOCK_current_source_finding": {
     "id": "CLOCK-PRIVATE-UID-COLLISION",
-    "formal_IR_number": "ROOT-assigned later; none invented by this reviewer",
+    "formal_IR_number": 19,
     "severity": "MAJOR",
-    "status": "OPEN_CONFIRMED_BY_SOURCE_AND_ACTUAL_NATIVE_CAUSAL_RED",
+    "status": "CLOSED_BOUNDED_SOURCE_AND_FOCUSED_X86_REPAIR",
     "path": "deploy/router/brain_spawn_helper.py",
     "lines": [
       2395,
@@ -7910,6 +7936,53 @@
     "expected_legacy_bytes_hex": "4d040000",
     "minimal_fix": "Disambiguate exact closed packet shapes: metadata requires BOTH exact65-byte length and M prefix (with all existing nonce/rights/flags/phase checks). Exact4-byte permitted UID1101 must continue through unchanged UID table/ACK branch. Unknown lengths/prefixes/rights/truncation remain refused. No UID/table/public protocol widening.",
     "required_qualification": "Preserve original actual UID failure and native69 RED. ROOT claim minimal production dispatch repair; run the failed genuine UID ACK control and relevant exact private metadata/legacy UID shape controls only after frozen source proof. A finite actual valid UID table regression is reasonable; new33 unrelated passes need no blanket replay if input proof holds.",
-    "source_review_correction": "Prior independent-source7-review92ca source-only CLOSED0 missed the binary-prefix overlap. It remains immutable and is superseded for this dispatch finding; integrated CLOCK source review is now OPEN."
+    "source_review_correction": "Prior independent-source7-review92ca source-only CLOSED0 missed the binary-prefix overlap. It remains immutable and is superseded for this dispatch finding; integrated CLOCK source review is now OPEN.",
+    "repair_source_review": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\IR19-shape-repair\\independent-source-and-root-wrapper-review.json",
+      "sha256": "9ee30730d64878c0a7fcac286ddbf11acb42c9f4bf13ae5267812c0983d1b9a6"
+    },
+    "repaired_source_sha256": "884f72664d482a874d90b0f7fd162b7b4fcc05087448e7b60617ef939cc4d1f7",
+    "closure_receipt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\IR19-shape-repair\\independent-bounded-closure-f613.json",
+      "sha256": "bc8bc3dbe0ed05c1f7135aedd1ef851062a60ddf42088b0f9d043aca30b4315e"
+    }
+  },
+  "CLOCK_IR19_source_and_root_wrapper_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\IR19-shape-repair\\independent-source-and-root-wrapper-review.json",
+    "sha256": "9ee30730d64878c0a7fcac286ddbf11acb42c9f4bf13ae5267812c0983d1b9a6"
+  },
+  "CLOCK_pending_kernel_readiness_candidate": {
+    "status": "SOURCE_ORDER_CONFIRMED_CANDIDATE_NATIVE_CAUSAL_WITNESS_PENDING_NOT_FORMAL_IR",
+    "source_sha256": "1de052f31501df0ba8c7f072e7fe916b6f9c2b16b349a609e186a2efb7b5e94c",
+    "source_head": "700533e4bd996a6545085e5cdd6850e84d75d1b9",
+    "path": "deploy/router/supervisor.py",
+    "lines": [
+      1257,
+      1264,
+      1601,
+      1604,
+      1943,
+      1944,
+      1975,
+      1981,
+      2325,
+      2331
+    ],
+    "causal_path": "A genuinely pending/partial readiness marker returns False; group remains unbound until marker+EOF accepted. _helper_allows treats not-bound as invalid, closes barrier and terminates helper. tick reaches consumer rows after starting helper, so valid pending birth can be invalidated before its deadline.",
+    "minimal_expected_contract": "Genuine owned pending birth must hold consumer admission without signals/invalidation; only completed marker+EOF+native group binding admits. Deadline/identity/group/EOF corruption remains invalidating. Requires real _start_helper with delayed/partial marker witness before formal finding/repair.",
+    "correction": "The earlier blanket classification of all six helper-barrier failures as fixture-only is withdrawn. Existing missing-_helper_group fixture gap is real but does not rule out this genuine production-order defect. Reclassify as provisional until actual witness."
+  },
+  "IR19_review_cache_writes": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-ir19-source-wrapper-46335b82.json",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\IR19-shape-repair\\independent-source-and-root-wrapper-review.json",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\integrated-review-20261030.json"
+  ],
+  "CLOCK_IR19_bounded_closure_f613": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\IR19-shape-repair\\independent-bounded-closure-f613.json",
+    "sha256": "bc8bc3dbe0ed05c1f7135aedd1ef851062a60ddf42088b0f9d043aca30b4315e"
+  },
+  "CLOCK_fixture3_input_scope_preflight": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\first69-triage\\independent-fixture3-scope-preflight.json",
+    "sha256": "2728fa6f4c7eda143c31984ce9cf5c9fd86108c589d9902e5df88a7d526c7f7d"
   }
 }

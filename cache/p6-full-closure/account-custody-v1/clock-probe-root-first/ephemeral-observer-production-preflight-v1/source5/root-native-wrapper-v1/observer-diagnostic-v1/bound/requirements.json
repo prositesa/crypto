@@ -1,0 +1,36 @@
+{
+  "format": "p6.clock.root-observer-diagnostic.requirements.v1",
+  "expected_step": "native-root-clock-observer-diagnostic",
+  "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "image_tag": "trader-linux-test:c4c2f8cdce5c",
+  "gate_sha256": "d51039f5b44fdb679f97dad2514e31e743c3b43f137c94e1c1e529c00b830b67",
+  "coordinator_sha256": "1354689f8e0a3b00317fc172b6eb945da001b2ab5f5cd41afcd7492b8bc9041f",
+  "inspector_path": "C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/installed-projection-v1/model-independent-version-v1/root2-native-driver/future-owned-inspector-v5/owned_root_resource.py",
+  "inspector_sha256": "71c73a4e42111520269089d9447c4031f442bb5fa1c241d6d6374607a7c9ebf6",
+  "critical_paths": [
+    "scripts/linux_gate.py",
+    "deploy/router/brain_startup_coordinator.py",
+    "deploy/router/brain_clock_probe.py",
+    "deploy/router/brain_account_homes.py",
+    "deploy/router/brain_root_policy.py",
+    "deploy/router/brain_spawn_helper.py",
+    "deploy/router/supervisor.py",
+    "deploy/router/supervisor_image.py",
+    "tests/unit/deploy/test_brain_clock_observer.py",
+    "tests/unit/deploy/test_brain_clock_observer_lifecycle.py"
+  ],
+  "native_functions": {
+    "tests/unit/deploy/test_brain_clock_observer.py": "_native_observer_control"
+  },
+  "cases": [
+    "FAILED-only-direct-root-observer-sanitized-native-exception-diagnostic"
+  ],
+  "native_timeout_s": 300,
+  "worker_timeout_s": 45,
+  "manifest_target": "/root-clock-frozen-manifest.json",
+  "old_heads_rejected": [
+    "114dc7082558629604d410261e73b3d06291af5d",
+    "b10deb0702f7766ee5ad0aade8db52366cd76f1d"
+  ],
+  "diagnostic_only": true
+}

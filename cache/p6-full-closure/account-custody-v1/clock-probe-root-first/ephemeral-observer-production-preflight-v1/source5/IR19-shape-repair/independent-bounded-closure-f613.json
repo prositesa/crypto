@@ -1,0 +1,81 @@
+{
+  "state": "CLOSED_BOUNDED_IR19_SOURCE_AND_FOCUSED_X86_REPAIR_ONLY",
+  "at_utc": "2026-10-31T02:41:31.517042+00:00",
+  "reviewer": "/root/p7_integrated_review same integrated batch",
+  "finding": "IR19/CLOCK-PRIVATE-UID-COLLISION",
+  "severity": "MAJOR_REPAIRED",
+  "source_head": "f6132938bfb5cfb6892148cccb61e9b8cf6d5c18",
+  "file_count": 2024,
+  "archive_sha256": "e99f54cc56c74ec92f25339c027527a49e01114cebabaad00c77708d9c2c4573",
+  "source_pins": {
+    "deploy/router/brain_spawn_helper.py": "884f72664d482a874d90b0f7fd162b7b4fcc05087448e7b60617ef939cc4d1f7",
+    "tests/unit/deploy/test_brain_clock_observer.py": "6dbc0da70b827a0c01b5f424805212c41f979636e96fa56899aac52429b27519",
+    "tests/unit/deploy/test_brain_spawn_helper.py": "989c9a346f62f4dfefcc27d457f91e09282e920f3b038f803379c1a21a2cbe30",
+    "scripts/linux_gate.py": "d51039f5b44fdb679f97dad2514e31e743c3b43f137c94e1c1e529c00b830b67"
+  },
+  "source_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\IR19-shape-repair\\independent-source-and-root-wrapper-review.json",
+    "sha256": "9ee30730d64878c0a7fcac286ddbf11acb42c9f4bf13ae5267812c0983d1b9a6",
+    "disposition": "CLOSED0 exact one-conditional source repair with all pre-existing production/test AST held outside stated additions"
+  },
+  "actual_native": {
+    "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-clock2\\P6-IR19-REPAIR9-f613-result.json",
+    "receipt_sha256": "0cadeb00220fc37ce3ef5558e0a06e5557ae7e357e8d13d15fe348676f2aaa16",
+    "raw_sha256": "358cb4f517f405d4f8e4526e6b4fe886796390355e5cae504df6feda9a325377",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "leg": "B",
+    "passed": 9,
+    "failed": 0,
+    "errors": 0,
+    "skips": 0,
+    "deselected": 0,
+    "exit": 0,
+    "selectors": [
+      "tests/unit/deploy/test_brain_spawn_helper.py::test_worker_uid_is_acknowledged_before_a_root_worker_can_continue",
+      "tests/unit/deploy/test_brain_clock_observer.py::test_real_private_fork_uid1101_ack_is_not_a_metadata_notice",
+      "tests/unit/deploy/test_brain_clock_observer.py::test_malformed_private_metadata_shapes_never_become_uid_or_observer",
+      "tests/unit/deploy/test_brain_clock_observer.py::test_exact_metadata_shape_stays_metadata_without_fabricating_a_producer"
+    ],
+    "before": [],
+    "after": [],
+    "same_image": true,
+    "snapshot_files": 2024,
+    "snapshot_skipped": 0
+  },
+  "independent_identity_review": {
+    "actual_raw_and_summary_match": true,
+    "actual_all2024_tracked_hashes_verified": true,
+    "ZIP_all2024_members_and_hashes_verified": true,
+    "manifest_sha256": "2d5fe2a9d83f4a995b4d72a39185f9d37110bb3f80e53979a1e814d0ae72304e",
+    "literal_selector_cases": [
+      1,
+      1,
+      6,
+      1
+    ],
+    "reserved_request_absent": true,
+    "reported_before_after_and_image_held": true,
+    "summary_head_caveat": "unknown is preserved. External receipt/manifests bind actual frozen f613 head, all2024 source bytes, ZIP and exact source/test pins; not a new Git claim or rewrite of raw runner metadata.",
+    "filesystem_limit": "This ordinary gate checks all tracked source inputs and archive. Generated gate logs are not claimed absent or pruned; strict pure-export wrapper remains separate."
+  },
+  "causal_disposition": "The unchanged old real fork UID1101 ACK control now passes on repaired exact65-byte metadata discriminator. New real fork ACK plus six malformed shapes and exact metadata-without-owner refusal passed. No UID/table/grant/private/public payload widening. Narrow causal repair is closed.",
+  "preserved_original_failure": {
+    "receipt_sha256": "f717b4ef8d501101259ee4e3ebc26756923bf239d36d3d3e13b1aede6d654732",
+    "raw_sha256": "ed05515b22edd31d7df2c817945129b50a3f40930452dc49369d0b86c95664a4",
+    "outcomes": "60PASS9FAIL remains RED; it is not upgraded"
+  },
+  "still_open": [
+    "First69 other8 failures and changed shared-fixture inputs",
+    "Genuine pending helper group candidate until actual causal witness/disposition",
+    "Root primitive wrapper executing separately by ROOT; no outcome inferred",
+    "Full daemon worker/CLOCK relay and production central reaper lifecycle",
+    "First required target ARM affected qualification",
+    "SIZE/IMAGE/SI925/full authoritative gates/complete Phase6/P0/release/merge"
+  ],
+  "fresh69_or77_claim": false,
+  "old60_replayed": false,
+  "reviewer_native_execution": false,
+  "merge_ready": false,
+  "whole_phase6": "OPEN"
+}

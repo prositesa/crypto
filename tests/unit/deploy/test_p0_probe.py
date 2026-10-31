@@ -606,3 +606,67 @@ def test_receipt_parent_stat_failure_closes_actual_root_fd_before_propagating(
     assert measured == opened
     with pytest.raises(OSError, match="Bad file descriptor"):
         actual_fstat(opened[0])
+
+
+def shifted_ctime(info: os.stat_result, shift: int) -> os.stat_result:
+    """DATA: distinct path/handle ctime semantics, never a measured hardware fact."""
+    return os.stat_result(
+        tuple(info),
+        {
+            "st_atime_ns": info.st_atime_ns,
+            "st_mtime_ns": info.st_mtime_ns,
+            "st_ctime_ns": info.st_ctime_ns + shift,
+        },
+    )
+
+
+@pytest.mark.parametrize("mutation", ["path", "descriptor"])
+def test_image_input_keeps_both_ctime_domains_and_refuses_each_native_change(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mutation: str
+) -> None:
+    path = tmp_path / "input.bin"
+    path.write_bytes(b"unchanged")
+    native = Path.lstat
+    shift = 1_000_000_000
+    named_mutated = False
+
+    def lstat(owner: Path) -> os.stat_result:
+        result = native(owner)
+        return shifted_ctime(result, shift + int(named_mutated)) if owner == path else result
+
+    monkeypatch.setattr(Path, "lstat", lstat)
+    stream, before = image._input(path, 100)
+    with stream:
+        image._check_input(path, stream, before)
+        if mutation == "path":
+            named_mutated = True
+        else:
+            native_fstat = os.fstat
+
+            def fstat(fd: int) -> os.stat_result:
+                result = native_fstat(fd)
+                return shifted_ctime(result, 1) if fd == stream.fileno() else result
+
+            monkeypatch.setattr(os, "fstat", fstat)
+        with pytest.raises(image.ImageError, match=r"^INPUT_CHANGED$"):
+            image._check_input(path, stream, before)
+
+
+def test_image_output_digest_links_actual_file_without_equating_ctime_domains(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = tmp_path / "output.bin"
+    native = Path.lstat
+
+    def lstat(owner: Path) -> os.stat_result:
+        result = native(owner)
+        return shifted_ctime(result, 1_000_000_000) if owner == path else result
+
+    monkeypatch.setattr(Path, "lstat", lstat)
+    with path.open("x+b") as stream:
+        stream.write(b"actual output")
+        stream.flush()
+        os.fsync(stream.fileno())
+        digest_, size = image._output_digest(path, stream)
+    assert digest_ == hashlib.sha256(b"actual output").hexdigest()
+    assert size == len(b"actual output")

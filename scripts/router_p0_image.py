@@ -167,21 +167,29 @@ def _stamp(info: os.stat_result) -> tuple[int, ...]:
     )
 
 
-def _input(path: Path, limit: int) -> tuple[BinaryIO, os.stat_result]:
-    before = path.lstat()
-    if not stat.S_ISREG(before.st_mode) or before.st_nlink != 1 or not 0 < before.st_size <= limit:
+def _same_entry(named: os.stat_result, opened: os.stat_result) -> bool:
+    # Windows path/handle APIs expose different ctime meanings. Each complete
+    # timestamp is still checked within its own API domain before and after IO.
+    return _stamp(named)[:-1] == _stamp(opened)[:-1]
+
+
+def _input(path: Path, limit: int) -> tuple[BinaryIO, tuple[os.stat_result, os.stat_result]]:
+    named = path.lstat()
+    if not stat.S_ISREG(named.st_mode) or named.st_nlink != 1 or not 0 < named.st_size <= limit:
         raise ImageError("INPUT_FILE")
     stream = path.open("rb")
-    if _stamp(os.fstat(stream.fileno())) != _stamp(before):
+    opened = os.fstat(stream.fileno())
+    if not _same_entry(named, opened):
         stream.close()
         raise ImageError("INPUT_CHANGED")
-    return stream, before
+    return stream, (named, opened)
 
 
-def _check_input(path: Path, stream: BinaryIO, before: os.stat_result) -> None:
-    if _stamp(os.fstat(stream.fileno())) != _stamp(before) or _stamp(path.lstat()) != _stamp(
-        before
-    ):
+def _check_input(
+    path: Path, stream: BinaryIO, before: tuple[os.stat_result, os.stat_result]
+) -> None:
+    named, opened = before
+    if _stamp(os.fstat(stream.fileno())) != _stamp(opened) or _stamp(path.lstat()) != _stamp(named):
         raise ImageError("INPUT_CHANGED")
 
 
@@ -265,7 +273,8 @@ def _output_digest(path: Path, destination: BinaryIO) -> tuple[str, int]:
     after_write = os.fstat(destination.fileno())
     if not stat.S_ISREG(after_write.st_mode) or after_write.st_nlink != 1:
         raise ImageError("OUTPUT_CHANGED")
-    if _stamp(path.lstat()) != _stamp(after_write):
+    named = path.lstat()
+    if not _same_entry(named, after_write):
         raise ImageError("OUTPUT_CHANGED")
     destination.seek(0)
     artifact = hashlib.sha256()
@@ -273,7 +282,7 @@ def _output_digest(path: Path, destination: BinaryIO) -> tuple[str, int]:
         artifact.update(chunk)
     if _stamp(os.fstat(destination.fileno())) != _stamp(after_write) or _stamp(
         path.lstat()
-    ) != _stamp(after_write):
+    ) != _stamp(named):
         raise ImageError("OUTPUT_CHANGED")
     return artifact.hexdigest(), after_write.st_size
 

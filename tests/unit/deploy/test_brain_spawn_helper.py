@@ -646,6 +646,7 @@ def _run_native(
         os.close(report_read)
         _, status = os.waitpid(pid, 0)
         assert status == 0
+    assert result is None or isinstance(result, helper.Exit)
     return result, _report(raw)
 
 
@@ -1549,6 +1550,7 @@ def _pty_native(
                 run_root=fixture.runs,
                 request_timeout_ms=5000,
             )
+            assert isinstance(result, helper.Exit)
             assert result.reason == ("CANCELLED" if cancel else "EXITED")
             assert os.waitstatus_to_exitcode(result.wait_status) == (
                 -signal.SIGKILL if cancel else exit_code
@@ -2059,6 +2061,7 @@ def _native_protocol_case(fixture: _Fixture, mode: str) -> None:
                     run_root=fixture.runs,
                     request_timeout_ms=5000,
                 )
+                assert isinstance(result, helper.Exit)
                 assert result.wait_status == 7 << 8
                 assert result.protocol_version == 1
             else:

@@ -153,7 +153,7 @@ def test_account_modules_enter_exact_closed25_context_with_original_pins_and_whe
 ) -> None:
     pins = {
         "brain_account_homes.py": (
-            "323081ace9a36ba09bc18154df349da798460662fa446168d086543c7f42de07"
+            "b938d579fb98217e09aac7b5eaa248defdd23a5264540d3313a940333717d959"
         ),
         "brain_clock_probe.py": "259b6ddff0f614e0e164498865614f6230748413c074484b558af55c678e9cf3",
     }

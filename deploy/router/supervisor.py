@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import base64
 import ctypes
+import errno
 import fcntl
 import json
 import math
@@ -884,8 +885,7 @@ def _proc_group_read(pid: int, name: str) -> bytes:
             os.close(fd)
 
 
-def _proc_group_record(pid: int) -> tuple[int, int, int, int]:
-    data = _proc_group_read(pid, "stat")
+def _proc_decode_record(pid: int, data: bytes) -> tuple[int, int, int, int]:
     if (
         not data.startswith(str(pid).encode("ascii") + b" (")
         or not data.endswith(b"\n")
@@ -903,24 +903,309 @@ def _proc_group_record(pid: int) -> tuple[int, int, int, int]:
     return parent, group, session, ticks
 
 
-def _native_children() -> dict[int, tuple[int, int, int, int]]:
-    own = _proc_group_record(os.getpid())
-    if own[:3] != (os.getppid(), os.getpgrp(), os.getsid(0)):
-        raise SupervisorError("helper group native proc view differs")
-    data = _proc_group_read(os.getpid(), "children")
-    fields = data.split()
-    if any(not part.isdigit() or int(part) <= 0 for part in fields) or len(fields) != len(
-        set(fields)
+def _proc_group_record(pid: int) -> tuple[int, int, int, int]:
+    return _proc_decode_record(pid, _proc_group_read(pid, "stat"))
+
+
+_PROC_METADATA_LIMIT: Final = 1024 * 1024
+_PROC_PID_MAX: Final = (1 << 31) - 1
+_PROC_RESOLVE: Final = 0x0F  # NO_XDEV | NO_MAGICLINKS | NO_SYMLINKS | BENEATH.
+_ProcIdentity = tuple[int, int, int, int, int]
+
+
+def _proc_identity(info: os.stat_result) -> _ProcIdentity:
+    # proc root nlink varies with process population; it is not object identity.
+    return info.st_dev, info.st_ino, info.st_mode, info.st_uid, info.st_gid
+
+
+def _proc_native_fs(fd: int) -> None:
+    library = ctypes.CDLL(None, use_errno=True)
+    storage = ctypes.create_string_buffer(256)
+    if (
+        ctypes.sizeof(ctypes.c_long) != _NATIVE_LONG_BYTES
+        or library.fstatfs(fd, ctypes.byref(storage)) != 0
+        or ctypes.c_long.from_buffer(storage).value != _PROCFS_MAGIC
     ):
-        raise SupervisorError("helper group child census refused")
-    result = {}
-    for part in fields:
-        pid = int(part)
-        record = _proc_group_record(pid)
-        if record[0] != os.getpid():
-            raise SupervisorError("helper group native adoption unavailable")
-        result[pid] = record
+        raise SupervisorError("helper census requires native procfs")
+
+
+def _proc_open_beneath(root: int, relative: str, flags: int) -> int:
+    """Native fixed-descendant open: even a same-procfs bind mask is refused."""
+    if (
+        sys.platform != "linux"
+        or os.uname().machine not in {"x86_64", "aarch64"}
+        or not relative
+        or any(part in {"", ".", ".."} for part in relative.split("/"))
+    ):
+        raise SupervisorError("helper census native open unavailable")
+    how = (ctypes.c_uint64 * 3)(flags | os.O_NOFOLLOW | os.O_CLOEXEC, 0, _PROC_RESOLVE)
+    library = ctypes.CDLL(None, use_errno=True)
+    library.syscall.restype = ctypes.c_long
+    result = library.syscall(
+        ctypes.c_long(437),
+        ctypes.c_int(root),
+        ctypes.c_char_p(relative.encode("ascii")),
+        ctypes.byref(how),
+        ctypes.c_size_t(ctypes.sizeof(how)),
+    )
+    if result < 0:
+        raise OSError(ctypes.get_errno(), "helper census native open refused")
+    return int(result)
+
+
+def _proc_parent(pid: int, data: bytes) -> int:
+    """Read PPID before interpreting group/session of an unrelated kernel task."""
+    if (
+        not data.startswith(str(pid).encode("ascii") + b" (")
+        or not data.endswith(b"\n")
+        or b") " not in data
+    ):
+        raise SupervisorError("helper census process record refused")
+    fields = data.rsplit(b") ", 1)[1].split()
+    if len(fields) < 2 or not fields[1].isdigit():
+        raise SupervisorError("helper census process parent unavailable")
+    return int(fields[1])
+
+
+def _proc_namespace(data: bytes, pid: int) -> None:
+    """The proc mount must describe our active PID namespace, not an ancestor."""
+    required = {b"Pid", b"Tgid", b"NSpid", b"NStgid"}
+    values: dict[bytes, bytes] = {}
+    for line in data.splitlines():
+        key, separator, value = line.partition(b":")
+        if key in required:
+            if not separator or key in values:
+                raise SupervisorError("helper census namespace record ambiguous")
+            values[key] = value.strip()
+    if values != dict.fromkeys(required, str(pid).encode("ascii")):
+        raise SupervisorError("helper census PID namespace differs")
+
+
+def _proc_mount_id(data: bytes) -> int:
+    matches = [line.partition(b":")[2].strip() for line in data.splitlines() if line.startswith(b"mnt_id:")]
+    if len(matches) != 1 or not matches[0].isdigit() or int(matches[0]) <= 0:
+        raise SupervisorError("helper census proc mount ID unavailable")
+    return int(matches[0])
+
+
+def _proc_mount_path(raw: bytes) -> bytes:
+    escapes = {b"040": b" ", b"011": b"\t", b"012": b"\n", b"134": b"\\"}
+    pieces = raw.split(b"\\")
+    result = pieces[0]
+    for piece in pieces[1:]:
+        if piece[:3] not in escapes:
+            raise SupervisorError("helper census mount path malformed")
+        result += escapes[piece[:3]] + piece[3:]
     return result
+
+
+def _proc_complete_mount(data: bytes, mount_id: int, device: int) -> None:
+    """Pure metadata validation only; the caller supplies held native evidence."""
+    selected: list[list[bytes]] = []
+    ids: set[int] = set()
+    safe = {
+        b"rw", b"ro", b"nosuid", b"nodev", b"noexec", b"relatime", b"strictatime",
+        b"noatime", b"nodiratime", b"lazytime", b"sync", b"async", b"dirsync", b"seclabel",
+    }
+    for line in data.splitlines():
+        fields = line.split()
+        if (
+            len(fields) < 10
+            or not fields[0].isdigit()
+            or not fields[1].isdigit()
+            or int(fields[0]) <= 0
+            or int(fields[0]) in ids
+            or b"-" not in fields[6:]
+        ):
+            raise SupervisorError("helper census mount table malformed")
+        ids.add(int(fields[0]))
+        separator = fields.index(b"-", 6)
+        if len(fields) != separator + 4:
+            raise SupervisorError("helper census mount table incomplete")
+        mountpoint = _proc_mount_path(fields[4])
+        below = mountpoint.removeprefix(b"/proc/").split(b"/", 1)[0]
+        if mountpoint.startswith(b"/proc/") and (
+            below.isdigit() or below in {b"self", b"thread-self"}
+        ):
+            raise SupervisorError("helper census PID metadata mount masked")
+        if int(fields[0]) == mount_id or mountpoint == b"/proc":
+            selected.append(fields)
+    if len(selected) != 1:
+        raise SupervisorError("helper census proc mount ambiguous")
+    fields = selected[0]
+    separator = fields.index(b"-", 6)
+    expected_device = f"{os.major(device)}:{os.minor(device)}".encode("ascii")
+    if (
+        int(fields[0]) != mount_id
+        or fields[2] != expected_device
+        or _proc_mount_path(fields[3]) != b"/"
+        or _proc_mount_path(fields[4]) != b"/proc"
+        or fields[separator + 1] != b"proc"
+    ):
+        raise SupervisorError("helper census full proc mount unavailable")
+    options = fields[5].split(b",") + fields[separator + 3].split(b",")
+    seen: set[bytes] = set()
+    for option in options:
+        key, _, value = option.partition(b"=")
+        if key in {b"hidepid", b"gid"}:
+            if key in seen:
+                raise SupervisorError("helper census mount visibility ambiguous")
+            seen.add(key)
+            if (key == b"hidepid" and value not in {b"0", b"off"}) or (
+                key == b"gid" and not value.isdigit()
+            ):
+                raise SupervisorError("helper census mount visibility filtered")
+        elif option not in safe:
+            raise SupervisorError("helper census mount visibility unknown")
+
+
+def _proc_not_owned(pid: int) -> bool:
+    """Only ECHILD permits a vanished candidate to disappear from the census."""
+    try:
+        terminal = os.waitid(os.P_PID, pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+    except ChildProcessError:
+        return True
+    if terminal is not None and terminal.si_pid != pid:
+        raise SupervisorError("helper census native wait identity differs")
+    return False
+
+
+class _ProcCensus:
+    """Own the fixed native proc view for one complete, nonconsuming census."""
+
+    def __init__(self) -> None:
+        self.fd = -1
+        self.pid = os.getpid()
+        if sys.platform != "linux" or self.pid <= 0:
+            raise SupervisorError("helper census native platform unavailable")
+        try:
+            self.fd = os.open("/proc", os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+            self.identity = _proc_identity(os.fstat(self.fd))
+            self._root()
+            self.own = self._self()
+            self.mounts = self._read(f"{self.pid}/mountinfo", _PROC_METADATA_LIMIT)[0]
+            self.mount_id = _proc_mount_id(self._read(f"{self.pid}/fdinfo/{self.fd}", READ_BYTES)[0])
+            _proc_complete_mount(self.mounts, self.mount_id, self.identity[0])
+            self.check()
+        except BaseException:
+            self.close()
+            raise
+
+    def close(self) -> None:
+        descriptor, self.fd = self.fd, -1
+        if descriptor >= 0:
+            os.close(descriptor)
+
+    def _root(self) -> None:
+        _proc_native_fs(self.fd)
+        if (
+            not stat.S_ISDIR(self.identity[2])
+            or _proc_identity(os.fstat(self.fd)) != self.identity
+            or _proc_identity(Path("/proc").lstat()) != self.identity
+        ):
+            raise SupervisorError("helper census proc root changed")
+
+    def _read(self, relative: str, limit: int) -> tuple[bytes, _ProcIdentity]:
+        directory = relative.rsplit("/", 1)[0]
+        owned: list[int] = []
+        try:
+            parent = _proc_open_beneath(self.fd, directory, os.O_RDONLY | os.O_DIRECTORY)
+            owned.append(parent)
+            descriptor = _proc_open_beneath(self.fd, relative, os.O_RDONLY | os.O_NONBLOCK)
+            owned.append(descriptor)
+            parent_id, file_id = _proc_identity(os.fstat(parent)), _proc_identity(os.fstat(descriptor))
+            if not stat.S_ISDIR(parent_id[2]) or not stat.S_ISREG(file_id[2]):
+                raise SupervisorError("helper census metadata type refused")
+            _proc_native_fs(parent)
+            _proc_native_fs(descriptor)
+            data = bytearray()
+            while len(data) <= limit:
+                chunk = os.read(descriptor, min(READ_BYTES, limit + 1 - len(data)))
+                if not chunk:
+                    break
+                data.extend(chunk)
+            if len(data) > limit:
+                raise SupervisorError("helper census metadata exceeds bound")
+            for path, flags, identity, held in (
+                (directory, os.O_RDONLY | os.O_DIRECTORY, parent_id, parent),
+                (relative, os.O_RDONLY | os.O_NONBLOCK, file_id, descriptor),
+            ):
+                named = _proc_open_beneath(self.fd, path, flags)
+                owned.append(named)
+                _proc_native_fs(named)
+                if _proc_identity(os.fstat(named)) != identity or _proc_identity(os.fstat(held)) != identity:
+                    raise SupervisorError("helper census metadata identity changed")
+            return bytes(data), parent_id
+        finally:
+            for descriptor in reversed(owned):
+                os.close(descriptor)
+
+    def _self(self) -> tuple[int, int, int, int]:
+        if os.readlink("self", dir_fd=self.fd) != str(self.pid) or os.getpid() != self.pid:
+            raise SupervisorError("helper census native self link differs")
+        _proc_namespace(self._read(f"{self.pid}/status", READ_BYTES)[0], self.pid)
+        own = _proc_decode_record(self.pid, self._read(f"{self.pid}/stat", CONTROL_LIMIT)[0])
+        if own[:3] != (os.getppid(), os.getpgrp(), os.getsid(0)):
+            raise SupervisorError("helper census native proc view differs")
+        return own
+
+    def check(self) -> None:
+        self._root()
+        if (
+            self._self() != self.own
+            or self._read(f"{self.pid}/mountinfo", _PROC_METADATA_LIMIT)[0] != self.mounts
+            or _proc_mount_id(self._read(f"{self.pid}/fdinfo/{self.fd}", READ_BYTES)[0]) != self.mount_id
+        ):
+            raise SupervisorError("helper census native view changed")
+        _proc_complete_mount(self.mounts, self.mount_id, self.identity[0])
+
+    def children(self) -> dict[int, tuple[int, int, int, int]]:
+        result: dict[int, tuple[int, int, int, int]] = {}
+        seen: set[int] = set()
+        with os.scandir(self.fd) as entries:
+            for entry in entries:
+                name = entry.name
+                if not name.isascii() or not name.isdigit():
+                    continue
+                pid = int(name)
+                if pid <= 0 or pid > _PROC_PID_MAX or str(pid) != name or pid in seen:
+                    raise SupervisorError("helper census PID directory ambiguous")
+                seen.add(pid)
+                try:
+                    data, identity = self._read(f"{pid}/stat", CONTROL_LIMIT)
+                    if _proc_parent(pid, data) != self.pid:
+                        continue
+                    record = _proc_decode_record(pid, data)
+                    if _proc_not_owned(pid):
+                        raise SupervisorError("helper census adoption ownership unavailable")
+                    again, after = self._read(f"{pid}/stat", CONTROL_LIMIT)
+                    if (
+                        after != identity
+                        or _proc_decode_record(pid, again) != record
+                        or _proc_not_owned(pid)
+                    ):
+                        raise SupervisorError("helper census owned child changed")
+                    result[pid] = record
+                except OSError as error:
+                    if error.errno in {errno.ENOENT, errno.ESRCH} and _proc_not_owned(pid):
+                        continue
+                    raise SupervisorError("helper census candidate metadata unavailable") from error
+        self.check()
+        return result
+
+
+def _native_children() -> dict[int, tuple[int, int, int, int]]:
+    # task/<tid>/children is neither universal nor complete while children exit.
+    # Every process directory is considered; native wait ownership includes
+    # children created by other threads, without consuming the sole reaper's wait.
+    try:
+        view = _ProcCensus()
+        try:
+            return view.children()
+        finally:
+            view.close()
+    except OSError as error:
+        raise SupervisorError("helper census native evidence unavailable") from error
 
 
 @dataclass

@@ -10,12 +10,15 @@ from __future__ import annotations
 
 import hashlib
 import sqlite3
-from typing import TYPE_CHECKING, cast
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, Final, cast
+from weakref import WeakKeyDictionary
 
 from pydantic import TypeAdapter
 
 from trader.store.audit_db import AuditContext
 from trader.store.audit_db import AuditLog as Audit
+from trader.store.connection import WriterConnection
 from trader.store.errors import StoreError
 from trader.store.migrate import require_full
 from trader.store.repos.base import (
@@ -59,7 +62,6 @@ from trader_domain.risk_verdict import RiskVerdict
 from trader_domain.venues import VenueId, venue_of
 
 if TYPE_CHECKING:
-    from trader.store.connection import WriterConnection
     from trader.store.writer_thread import WriterThread
 
 _TYPES = {
@@ -269,6 +271,55 @@ class RiskAuditSink:
         return self.owner.call(read)
 
 
+@dataclass(frozen=True, slots=True)
+class _StateIndex:
+    """The latest sealed R8 state record per (book, scope), as of one verified risk record."""
+
+    sequence: int
+    record_hash: str
+    latest: dict[tuple[RiskBook, str], RiskStateRecord]
+
+
+# Per single-writer connection (this process only): a work bound for SqlRiskStore.save, never
+# authority. The entry is removed before it is advanced; a changed last record re-reads all.
+_STATE_INDEX: Final[WeakKeyDictionary[WriterConnection, _StateIndex]] = WeakKeyDictionary()
+
+
+def _state_index(writer: WriterConnection) -> _StateIndex:
+    cacheable = type(writer) is WriterConnection
+    index = _STATE_INDEX.pop(writer, None) if cacheable else None
+    if (
+        index is not None
+        and index.sequence
+        and writer.query("SELECT risk_record_hash FROM audit_log WHERE seq=?", (index.sequence,))
+        != [(index.record_hash,)]
+    ):
+        index = None
+    if index is None:
+        index = _StateIndex(0, GENESIS_HASH, {})
+    added: list[ChainedRecord] = []
+    sequence = index.sequence
+    for row in writer.query(
+        "SELECT seq,payload_json FROM audit_log WHERE risk_record_hash IS NOT NULL AND seq>? "
+        "ORDER BY seq",
+        (index.sequence,),
+    ):
+        payload = plain_object(loads_strict(str(row[1]).encode("ascii")))
+        record = _ADAPTER.validate_json(canonical_json(payload["record"]), strict=True)
+        record.verify()
+        added.append(record)
+        sequence = cast("int", row[0])
+    verify_chain(added, start=index.record_hash)
+    latest = index.latest
+    for item in added:
+        if type(item) is RiskStateRecord:
+            latest[(item.book, canonical_json(item.state.get("scope")))] = item
+    result = _StateIndex(sequence, added[-1].record_hash if added else index.record_hash, latest)
+    if cacheable:
+        _STATE_INDEX[writer] = result
+    return result
+
+
 def scope_key(scope: RiskScope) -> str:
     return scope.kind.value + ("" if scope.venue is None else ":" + scope.venue.value)
 
@@ -369,17 +420,12 @@ class SqlRiskStore:
                 # writer verified the whole chain at open and a changed head re-verifies it.
                 Audit(writer, self.owner.clock).verify_new()
                 # R8 owns state construction. SQL only materializes its latest
-                # actual sealed/audited state of this exact book/scope verbatim.
-                records = [
-                    item
-                    for item in RiskAuditSink(self.owner).records()
-                    if type(item) is RiskStateRecord
-                    and item.book is book
-                    and item.state.get("scope") == data.get("scope")
-                ]
-                if not records or canonical_json(records[-1].state) != canonical_json(data):
+                # actual sealed/audited state of this exact book/scope verbatim. The index
+                # reads, seals and chains only the risk records after its own verified one.
+                latest = _state_index(writer).latest
+                record = latest.get((book, canonical_json(data.get("scope"))))
+                if record is None or canonical_json(record.state) != canonical_json(data):
                     raise RiskStoreError("DB_RISK_AUDITED_STATE_REQUIRED")
-                record = records[-1]
                 parsed = RiskState.model_validate(data)
                 if parsed.book is not book or canonical_json(parsed) != canonical_json(data):
                     raise RiskStoreError("DB_RISK_VERBATIM_STATE_REQUIRED")

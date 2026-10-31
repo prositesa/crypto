@@ -1,0 +1,70 @@
+{
+  "Context362f_held": true,
+  "flags": [
+    "SIZE retained for bundle split/review",
+    "TEST_WEAKENING mechanical removed/renamed failed function; every original assertion retained on correct control, no skip/xfail/reduced payload coverage or flag waiver"
+  ],
+  "format": "p6.r12-disabled-idempotence-whole-AST-proof.v1",
+  "module_function_count": 24,
+  "module_total_cases": 46,
+  "new_repaired_cases": 3,
+  "new_test_imports": [
+    "from tests.unit.config.support import HUMAN, row, valid_bootstrap",
+    "from trader.config.keys import PROVIDER_ENABLED_KEYS",
+    "from trader.config.settings import build_settings",
+    "from trader_domain.brain_records import AdminVerb, BrainAdminRecord"
+  ],
+  "old_assert_map": [
+    {
+      "original": "assert P not in value.runtime.settings.enabled",
+      "retained_exact_AST_in": [
+        "test_already_false_disable_preserves_current_manual_preparation",
+        "test_same_validated_configuration_preserves_disabled_manual_preparation"
+      ]
+    },
+    {
+      "original": "assert type(reply) is aw.AdminStateV2",
+      "retained_exact_AST_in": [
+        "test_already_false_disable_preserves_current_manual_preparation",
+        "test_real_enabled_to_disabled_transition_retires_pending_status"
+      ]
+    },
+    {
+      "original": "assert reply.state == 'APPLIED'",
+      "retained_exact_AST_in": [
+        "test_real_enabled_to_disabled_transition_retires_pending_status"
+      ]
+    },
+    {
+      "original": "assert not value.path.exists()",
+      "retained_exact_AST_in": [
+        "test_real_enabled_to_disabled_transition_retires_pending_status"
+      ]
+    },
+    {
+      "original": "assert value.sid not in value.runtime._status_pending",
+      "retained_exact_AST_in": [
+        "test_real_enabled_to_disabled_transition_retires_pending_status"
+      ]
+    },
+    {
+      "original": "assert value.runtime.available",
+      "retained_exact_AST_in": [
+        "test_already_false_disable_preserves_current_manual_preparation",
+        "test_real_enabled_to_disabled_transition_retires_pending_status",
+        "test_same_validated_configuration_preserves_disabled_manual_preparation"
+      ]
+    }
+  ],
+  "removed_branch_AST_sha256": "1589b739e7ca81f6b46963d80df51dd4a4a42717c47eccbc4bc976ca89561e1d",
+  "reserved_request_absent": true,
+  "retained_old_cases": 43,
+  "reuse_proof": [
+    "All43 previously passed function/fixture/class ASTs are exact. Only new3 test bodies consume the new explicit imports; these modules were already transitively used by original owners fixture.",
+    "Runtime configure true-tofalse delta loop is exact aside from unused binding spelling; removed branch only ran with nonempty pending status and configure. Existing Rig/owners initialization configures before binding/session/pending intent. Remaining43 tests have no direct configure call while pending; their genuine Admin add/code/cancel/signout actions do not execute _write_request configure.",
+    "Alreadyfalse disable uses unchanged existing Controller early CURRENT return, no journal/publish/configure path; its old unsupported retirement expectation is retained as historical failure and corrected by scope, not a new production IR.",
+    "Other source methods, Context362f/native file/clock/custody grammar and all existing old test files remain untouched. First new/repaired native3 is ROOT-owned; no fresh46 or native replay of43 claimed."
+  ],
+  "runtime": "Whole module AST exactly equals original with only configure elif branch removed and its unused loop binding alpha-renamed intent->_intent for Ruff B007; all other AST held.",
+  "test": "Whole module nonimport AST exactly held except the one invalid failed function replaced by exact3 named functions. All old helper/class/function bodies and parameter payloads held."
+}

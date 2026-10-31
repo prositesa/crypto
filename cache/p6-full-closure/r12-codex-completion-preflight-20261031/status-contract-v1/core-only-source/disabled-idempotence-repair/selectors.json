@@ -1,0 +1,183 @@
+{
+  "all_current_selectors": [
+    "tests/unit/service/test_brain_account_status.py::test_real_current_verifying_publishes_fresh_status_intent",
+    "tests/unit/service/test_brain_account_status.py::test_duplicate_verifying_keeps_original_intent_without_control_frame",
+    "tests/unit/service/test_brain_account_status.py::test_foreign_or_retired_session_cannot_publish_status[session]",
+    "tests/unit/service/test_brain_account_status.py::test_foreign_or_retired_session_cannot_publish_status[account]",
+    "tests/unit/service/test_brain_account_status.py::test_foreign_or_retired_session_cannot_publish_status[runner]",
+    "tests/unit/service/test_brain_account_status.py::test_verifying_shape_and_late_state_cannot_mint_or_refresh[url]",
+    "tests/unit/service/test_brain_account_status.py::test_verifying_shape_and_late_state_cannot_mint_or_refresh[code]",
+    "tests/unit/service/test_brain_account_status.py::test_verifying_shape_and_late_state_cannot_mint_or_refresh[paste]",
+    "tests/unit/service/test_brain_account_status.py::test_verifying_shape_and_late_state_cannot_mint_or_refresh[reason]",
+    "tests/unit/service/test_brain_account_status.py::test_verifying_shape_and_late_state_cannot_mint_or_refresh[downgrade]",
+    "tests/unit/service/test_brain_account_status.py::test_real_journal_signout_defeats_old_signin_lineage",
+    "tests/unit/service/test_brain_account_status.py::test_status_file_requires_actual_protected_custody_and_canonical_bytes[mode]",
+    "tests/unit/service/test_brain_account_status.py::test_status_file_requires_actual_protected_custody_and_canonical_bytes[hardlink]",
+    "tests/unit/service/test_brain_account_status.py::test_status_file_requires_actual_protected_custody_and_canonical_bytes[symlink]",
+    "tests/unit/service/test_brain_account_status.py::test_status_file_requires_actual_protected_custody_and_canonical_bytes[unknown]",
+    "tests/unit/service/test_brain_account_status.py::test_newer_genuine_status_permit_is_preserved",
+    "tests/unit/service/test_brain_account_status.py::test_actual_lifecycle_retires_only_its_pending_status_intent[cancel]",
+    "tests/unit/service/test_brain_account_status.py::test_actual_lifecycle_retires_only_its_pending_status_intent[detach]",
+    "tests/unit/service/test_brain_account_status.py::test_actual_lifecycle_retires_only_its_pending_status_intent[switch]",
+    "tests/unit/service/test_brain_account_status.py::test_actual_lifecycle_retires_only_its_pending_status_intent[signout]",
+    "tests/unit/service/test_brain_account_status.py::test_expiry_retires_without_reissuing_same_session",
+    "tests/unit/service/test_brain_account_status.py::test_status_retirement_io_debt_keeps_binding_and_still_retires_login",
+    "tests/unit/service/test_brain_account_status.py::test_login_retirement_failure_does_not_skip_status_retirement",
+    "tests/unit/service/test_brain_account_status.py::test_actual_post_publish_io_failure_retains_uncertain_permit",
+    "tests/unit/service/test_brain_account_status.py::test_missing_consumer_and_direct_done_ok_never_claim_completion[False]",
+    "tests/unit/service/test_brain_account_status.py::test_missing_consumer_and_direct_done_ok_never_claim_completion[True]",
+    "tests/unit/service/test_brain_account_status.py::test_status_owner_requires_same_actual_journal_and_clock",
+    "tests/unit/service/test_brain_account_status.py::test_distinct_journal_owner_recovers_old_status_without_login_or_current_boot",
+    "tests/unit/service/test_brain_account_status.py::test_recovery_preserves_wrong_lineage_or_unsafe_status_permit[session]",
+    "tests/unit/service/test_brain_account_status.py::test_recovery_preserves_wrong_lineage_or_unsafe_status_permit[operation]",
+    "tests/unit/service/test_brain_account_status.py::test_recovery_preserves_wrong_lineage_or_unsafe_status_permit[lineage]",
+    "tests/unit/service/test_brain_account_status.py::test_recovery_preserves_wrong_lineage_or_unsafe_status_permit[mode]",
+    "tests/unit/service/test_brain_account_status.py::test_recovery_preserves_wrong_lineage_or_unsafe_status_permit[bool]",
+    "tests/unit/service/test_brain_account_status.py::test_recovery_preserves_wrong_lineage_or_unsafe_status_permit[extra]",
+    "tests/unit/service/test_brain_account_status.py::test_recovery_preserves_wrong_lineage_or_unsafe_status_permit[whitespace]",
+    "tests/unit/service/test_brain_account_status.py::test_recovery_preserves_wrong_lineage_or_unsafe_status_permit[duplicate]",
+    "tests/unit/service/test_brain_account_status.py::test_legacy_report_cannot_restore_prior_facts_while_status_is_pending",
+    "tests/unit/service/test_brain_account_status.py::test_transient_installation_hold_preserves_owner_and_exact_compensation[before-publication]",
+    "tests/unit/service/test_brain_account_status.py::test_transient_installation_hold_preserves_owner_and_exact_compensation[after-publication]",
+    "tests/unit/service/test_brain_account_status.py::test_recovery_checks_all_fixed_candidates_before_first_unlink",
+    "tests/unit/service/test_brain_account_status.py::test_already_false_disable_preserves_current_manual_preparation",
+    "tests/unit/service/test_brain_account_status.py::test_real_enabled_to_disabled_transition_retires_pending_status",
+    "tests/unit/service/test_brain_account_status.py::test_same_validated_configuration_preserves_disabled_manual_preparation",
+    "tests/unit/service/test_brain_account_status.py::test_missing_image_provisioned_status_directory_is_held_without_mkdir",
+    "tests/unit/service/test_brain_account_status.py::test_pending_intent_rechecks_real_file_and_current_domain_without_adoption[replacement]",
+    "tests/unit/service/test_brain_account_status.py::test_pending_intent_rechecks_real_file_and_current_domain_without_adoption[domain]"
+  ],
+  "case_count": 3,
+  "first_native_only": [
+    "tests/unit/service/test_brain_account_status.py::test_already_false_disable_preserves_current_manual_preparation",
+    "tests/unit/service/test_brain_account_status.py::test_real_enabled_to_disabled_transition_retires_pending_status",
+    "tests/unit/service/test_brain_account_status.py::test_same_validated_configuration_preserves_disabled_manual_preparation"
+  ],
+  "functions": [
+    {
+      "AST_sha256": "9f78adf9ef9be766b8fc63a1901ec4456292ea2be3d0451779a85df7917ae622",
+      "case_count": 1,
+      "name": "test_real_current_verifying_publishes_fresh_status_intent"
+    },
+    {
+      "AST_sha256": "8d53ccc81d0761452efb595d319e17f7994931211240fe8e58914bd6aafc2a6b",
+      "case_count": 1,
+      "name": "test_duplicate_verifying_keeps_original_intent_without_control_frame"
+    },
+    {
+      "AST_sha256": "6807a92281206045193b20b1fe4ceeeba9d74a2893834fb7d6d3e17b272a164f",
+      "case_count": 3,
+      "name": "test_foreign_or_retired_session_cannot_publish_status"
+    },
+    {
+      "AST_sha256": "649f712d23861cef93a75b8b0575ae4d8e906a3e8467545efd1587f1fc3f478e",
+      "case_count": 5,
+      "name": "test_verifying_shape_and_late_state_cannot_mint_or_refresh"
+    },
+    {
+      "AST_sha256": "b89ed9e448ce6af260fec14422eb8b0a119d4a74030dc17d36f879ffec681229",
+      "case_count": 1,
+      "name": "test_real_journal_signout_defeats_old_signin_lineage"
+    },
+    {
+      "AST_sha256": "a3f4817b06fb67f2d324baf7082e7b56ddca50901f27fa5ae8488a3784d40d3b",
+      "case_count": 4,
+      "name": "test_status_file_requires_actual_protected_custody_and_canonical_bytes"
+    },
+    {
+      "AST_sha256": "0c3a64c42c780af92be6d8662c0f8fcf9fd94a5bea0149d6f6c99a33a5b9b47c",
+      "case_count": 1,
+      "name": "test_newer_genuine_status_permit_is_preserved"
+    },
+    {
+      "AST_sha256": "443c64770e981ff5d3929a2d0b0baf4b1c7a1ead33b637ea42e0a0f720ac51ee",
+      "case_count": 4,
+      "name": "test_actual_lifecycle_retires_only_its_pending_status_intent"
+    },
+    {
+      "AST_sha256": "7149b0d37e590d750f380ae10c76b0a9799e9973d75bc334c63e433795a28056",
+      "case_count": 1,
+      "name": "test_expiry_retires_without_reissuing_same_session"
+    },
+    {
+      "AST_sha256": "5642e708ca18ef7be65c41bc09f16bba7372c20a19a3aec5c7f8d9428c41b0ea",
+      "case_count": 1,
+      "name": "test_status_retirement_io_debt_keeps_binding_and_still_retires_login"
+    },
+    {
+      "AST_sha256": "37477c653e3eee225e7ace3067b6346c4eae8cbe9d10ea08fe704ce99f506370",
+      "case_count": 1,
+      "name": "test_login_retirement_failure_does_not_skip_status_retirement"
+    },
+    {
+      "AST_sha256": "7a87ca7e22471db6fdf61adf026db2beb7886aaf895f1ce815864fa1662892de",
+      "case_count": 1,
+      "name": "test_actual_post_publish_io_failure_retains_uncertain_permit"
+    },
+    {
+      "AST_sha256": "bce0ec2bbb7b388786bcdcb81de9c0d9b96659cbafcf3a83bf399cc566eead93",
+      "case_count": 2,
+      "name": "test_missing_consumer_and_direct_done_ok_never_claim_completion"
+    },
+    {
+      "AST_sha256": "9e27f242e8739db7ad9c1a8e38f980b3134b64b42034b4c5e82b5ca2f764bbba",
+      "case_count": 1,
+      "name": "test_status_owner_requires_same_actual_journal_and_clock"
+    },
+    {
+      "AST_sha256": "2da14eb20dee9314f205ffaf675404f49a9da65532a1849bc5d0e72a78b49f4c",
+      "case_count": 1,
+      "name": "test_distinct_journal_owner_recovers_old_status_without_login_or_current_boot"
+    },
+    {
+      "AST_sha256": "d516d7f11f74e853daa55941d385ebfdb52ff7434b5c21a8ccdbb3932f76750e",
+      "case_count": 8,
+      "name": "test_recovery_preserves_wrong_lineage_or_unsafe_status_permit"
+    },
+    {
+      "AST_sha256": "cfc50c854d9cbd3b6e578757a7662cb13d2b815e90a356fa322a63da9a09d7b2",
+      "case_count": 1,
+      "name": "test_legacy_report_cannot_restore_prior_facts_while_status_is_pending"
+    },
+    {
+      "AST_sha256": "9d2211828c10ae8f1297e1f2746c1b79bfa814f72f51304c3b5d9ca2fcf258cf",
+      "case_count": 2,
+      "name": "test_transient_installation_hold_preserves_owner_and_exact_compensation"
+    },
+    {
+      "AST_sha256": "404c3e1ff0cce111331f797d7718dcf0a27254fc78b2ec80fc8b23f055e2e18d",
+      "case_count": 1,
+      "name": "test_recovery_checks_all_fixed_candidates_before_first_unlink"
+    },
+    {
+      "AST_sha256": "27aa807132c49c12663aa9c6907bb609af3d3d525ecd98ef3147e0a738c9f782",
+      "case_count": 1,
+      "name": "test_already_false_disable_preserves_current_manual_preparation"
+    },
+    {
+      "AST_sha256": "08eef1405f5a2c8fe3d9b6424a29939e91ef93ac85c5acbe4c5c0e2b35cfdf4c",
+      "case_count": 1,
+      "name": "test_real_enabled_to_disabled_transition_retires_pending_status"
+    },
+    {
+      "AST_sha256": "315ff2c05794b3bb511b4f8926a734dbee543d9fb35007a03325412e57d2c3fe",
+      "case_count": 1,
+      "name": "test_same_validated_configuration_preserves_disabled_manual_preparation"
+    },
+    {
+      "AST_sha256": "404a2ef3812d086ce725e7d50668be3d1512811152b277ee19eb33ae95f60c3f",
+      "case_count": 1,
+      "name": "test_missing_image_provisioned_status_directory_is_held_without_mkdir"
+    },
+    {
+      "AST_sha256": "2387c84d82be9adb000350ad1cc23f93868caa4d63cdcbeb06e3d4852bf9ad1d",
+      "case_count": 2,
+      "name": "test_pending_intent_rechecks_real_file_and_current_domain_without_adoption"
+    }
+  ],
+  "module_total_cases": 46,
+  "reserved_request_absent": true,
+  "retained_evidence": "2ae first44:43PASS1FAIL/result8aa3d597, not fresh46",
+  "retained_old_cases": 43,
+  "state": "AST_VALIDATED_NATIVE_UNRUN"
+}

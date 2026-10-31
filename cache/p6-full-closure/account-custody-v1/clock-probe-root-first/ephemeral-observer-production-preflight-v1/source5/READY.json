@@ -1,0 +1,114 @@
+{
+  "state": "STATIC_READY_FOR_ROOT_ADOPTION_NATIVE_UNRUN",
+  "owner": "ROOT01a187fc / p6_core_invocation / win-naji",
+  "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_9d669769-6a3-9",
+  "claim_sha256": "38ce16aef9c7f14dcfab52c6c2ceeec9bc4ae73657e012e73bc10de143d61976",
+  "accepted_design_sha256": "7e319b342d81b53cf0f0781c6a79cd02413219937f4f4eaffa47a731680a9a9f",
+  "independent_design_review_sha256": "2f1676573828496fe497467350492583bc6cf42abffa0b3a2f5e47872390e44d",
+  "source": {
+    "deploy/router/brain_clock_probe.py": {
+      "sha256": "f0669d8c86c6f592abcb79555cdbe2b472345ead3a0c5084c40cc110633fe2d0",
+      "bytes": 33641,
+      "AST_UTF8_LF_noBOM": true,
+      "format_stdin_equal": true
+    },
+    "deploy/router/brain_spawn_helper.py": {
+      "sha256": "3bd70372d591c13aceb5db14b3ac8de74246b3f42bbf2a9030370d9616e57941",
+      "bytes": 103311,
+      "AST_UTF8_LF_noBOM": true,
+      "format_stdin_equal": true
+    },
+    "deploy/router/brain_root_policy.py": {
+      "sha256": "e5fa37a6c87022313fcae584a6b6079f3b66f739c45cf878761132558374bacd",
+      "bytes": 58605,
+      "AST_UTF8_LF_noBOM": true,
+      "format_stdin_equal": true
+    },
+    "deploy/router/brain_account_homes.py": {
+      "sha256": "323081ace9a36ba09bc18154df349da798460662fa446168d086543c7f42de07",
+      "bytes": 32771,
+      "AST_UTF8_LF_noBOM": true,
+      "format_stdin_equal": true
+    },
+    "deploy/router/supervisor.py": {
+      "sha256": "1de052f31501df0ba8c7f072e7fe916b6f9c2b16b349a609e186a2efb7b5e94c",
+      "bytes": 99270,
+      "AST_UTF8_LF_noBOM": true,
+      "format_stdin_equal": true
+    },
+    "tests/unit/deploy/test_brain_clock_observer.py": {
+      "sha256": "12918dffa5c864cae5b9307b0fbea1fa0344c138c95cc64acfda0cc3deb770fb",
+      "bytes": 21730,
+      "AST_UTF8_LF_noBOM": true,
+      "format_stdin_equal": true
+    },
+    "tests/unit/deploy/test_brain_clock_observer_lifecycle.py": {
+      "sha256": "815fbbd659df012752e1e661347ef5e513fe7e6f8f2b106cca8b41ef243e8a17",
+      "bytes": 14211,
+      "AST_UTF8_LF_noBOM": true,
+      "format_stdin_equal": true
+    }
+  },
+  "artifacts": {
+    "source-pins.json": "aeb659ab25c022f83764461ad08ca17f17f131275485f39f479c9d4ec1b33eba",
+    "AST-scope-proof.json": "06a1b034a0db1f829917faf06690eac70bca8f550aa4fb49ee2693e5fcd38d45",
+    "selectors.json": "ba61aaaa9444e135ae713fd940cf67f6eed66962a7c0e7c55913996658127e93",
+    "selectors-new.txt": "2deb63f0c061d626c0f8f5136f09cca8cac5a7bef1f43295d1f7dfbf23ed5633",
+    "selectors-affected-old.txt": "965c0442e2459fe2d63b6b77ec479c96ff89c79f538c9c16274f3179a5d8c86c",
+    "fixture-program-AST.json": "bf75d524c5a82d1d3fdcbdf2032d8dffe051637056df358ae194d6fde16539e3",
+    "ruff-final.json": "b642ce8f208e0b6e275779616461d627826911e65f3122803b636a5f45abf162",
+    "mypy-final.json": "d168ae63836b6879efe67c01b3b2866ace0b9a6d4effaafc99d2cbdbb5587608"
+  },
+  "static": {
+    "ruff_no_cache_exit": 0,
+    "strict_scoped_mypy_exit": 0,
+    "format_via_stdin_equal": true,
+    "AST_UTF8_LF_no_BOM": true,
+    "reserved_request_names_absent": true,
+    "no_test_import_or_collection": true
+  },
+  "tests": {
+    "new_functions": 21,
+    "new_literal_cases": 33,
+    "affected_old_functions": 27,
+    "affected_old_literal_cases": 35,
+    "closed_native_functions": 2,
+    "native_or_pytest_executed": false
+  },
+  "implementation": {
+    "Probe": "Additive daemon-owned PeerOperation; unchanged old observe_peer/measure and all old function AST. Root opens original peer view; noexec UID1120 observer returns original-peer PRE/POST only; Root independently validates source/mount/boot/current-domain and stamps in between; exact exit0/reap precedes result, original peer stays alive.",
+    "Home_RootPolicy": "Additive typed async operation adapters; immutable actual Home/Probe source pins held; exact fixed protected RuntimePolicy reader supplies existing finite frame/cleanup limits, no defaults or callers override.",
+    "helper": "Existing authenticated accepted peer retained in worker lease; metadata phase separate from CLI UID notices; daemon direct-fork/sole observer waiter, bounded single operation, death debt survives worker EOF/reap and counts max3. UID1120 CLI notice remains denied. Existing absolute request deadline and earlier protected stop bounds retained.",
+    "Kernel": "Actual helper birth lease before exec/ready starts GROUP_UNBOUND; exact setsid group bind. Independent leader pidfd survives barrier close. Actual adopted group census/central wait consumes members before WNOWAIT leader; unrelated known exits progress without P_ALL anchor spin. Actual leader reap retires numeric PGID before later callbacks. No group cleanup proof from UID sweep or best-effort descendant emptiness.",
+    "debt": "Persistent group ownership reaches helper admission/restart/stop/abort/close/serve-finally. No successful release or closing retained custody while group debt remains. Cleanup deadline is min protected helper bound and existing application/SSH stop deadlines; no fresh window after expiry."
+  },
+  "unchanged": {
+    "all_old_Probe_functions": true,
+    "all_old_Home_functions": true,
+    "named_legacy_guard_function_AST_count": 28,
+    "public_CLOCK3_13_codec": true,
+    "CallRun6_R7_MATRIX_UID_caps_ceilings": true,
+    "coordinator_source_unedited": true,
+    "no_credentials_provider_network_native_Git_docs_grants_actions": true
+  },
+  "ROOT_required_pin_update": {
+    "path": "deploy/router/supervisor_image.py",
+    "literal": "KERNEL_SHA",
+    "required_sha256": "1de052f31501df0ba8c7f072e7fe916b6f9c2b16b349a609e186a2efb7b5e94c",
+    "agent_did_not_edit": true
+  },
+  "classification": "Manual advisory IMAGE/private-phase semantic refinement only. Future SI12 classifier unavailable; no SI12 PASS. SI925/fullgate/integrated review debt retained; no new public SafeBox verb/UID/MATRIX/protocol capability.",
+  "preexisting_causal_evidence": "Production-exec-peer diagnostic 7c58a3f6cdc242f25abc94a79c5b20c5bc5a10c786c36634372738f3876f91a8 stayed HELD errno13 before peer-domain comparison/Root stamp. No successful equality or unique capability cause is claimed; original RED/raw/source preserved.",
+  "known_acceptance_open": [
+    "All 33 new ordinary cases, 35 concretely affected old cases and two authored Root witnesses are UNRUN by this agent.",
+    "Old CLOCK private-control synchronous fixture has no daemon reader; old production factory DATA fixture lacks the new fixed policy-file budget owner; old barrier helper-child fixtures omit native group owner. Preserve actual failures and claim input repairs only after actual RED.",
+    "Native observer read rights for the original peer, actual daemon-worker relay/cleanup and exact Kernel lifecycle failure windows require actual ROOT qualification on frozen source. Synthetic socket/Clock/proc DATA is not native UID/namespace/account proof.",
+    "A live Kernel owns observer generation. Kernel SIGKILL/PID1 recovery remains separate existing P0 acceptance.",
+    "SO_PEERCRED alone does not pin connect-time generation before pidfd_open; required client nonce/current-own-PID/start/proc/ns anchors remain unchanged.",
+    "Actual target Root qualification requires qualified/merged PR69 official runner; ordinary prior ARM checks are not Root proof.",
+    "Actual full factory/SI7/SI9/P0/full Phase6 acceptance is OPEN."
+  ],
+  "source_edits_frozen": true,
+  "merge_ready": false,
+  "phase_ready": false
+}

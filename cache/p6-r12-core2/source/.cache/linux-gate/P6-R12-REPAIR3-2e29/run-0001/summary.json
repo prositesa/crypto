@@ -1,0 +1,39 @@
+{
+ "label": "P6-R12-REPAIR3-2e29",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-31T01:57:29.614024+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 160072,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 20.4,
+   "tail": "{\"files\": 2023, \"directories\": 175, \"skipped\": 0}",
+   "files": 2023,
+   "directories": 175,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 1.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 5.6,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 3
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

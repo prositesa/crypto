@@ -1,0 +1,79 @@
+{
+  "head": "2e29bb65bc27783ffa7359595162a464e38c1fe0",
+  "archive_sha256": "6ce8c6f9fc16c9d56145405f4a5095423b3b0a11dfad93d5377beac077f0410c",
+  "file_count": 2023,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P6-R12-REPAIR3-2e29",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/service/test_brain_account_status.py::test_already_false_disable_preserves_current_manual_preparation",
+    "tests/unit/service/test_brain_account_status.py::test_real_enabled_to_disabled_transition_retires_pending_status",
+    "tests/unit/service/test_brain_account_status.py::test_same_validated_configuration_preserves_disabled_manual_preparation"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-r12-core2\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-R12-REPAIR3-2e29",
+    "--",
+    "tests/unit/service/test_brain_account_status.py::test_already_false_disable_preserves_current_manual_preparation",
+    "tests/unit/service/test_brain_account_status.py::test_real_enabled_to_disabled_transition_retires_pending_status",
+    "tests/unit/service/test_brain_account_status.py::test_same_validated_configuration_preserves_disabled_manual_preparation"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 30.91044210002292,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-R12-REPAIR3-2e29",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-10-31T01:57:29.614024+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 160072,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 20.4,
+        "tail": "{\"files\": 2023, \"directories\": 175, \"skipped\": 0}",
+        "files": 2023,
+        "directories": 175,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 1.8,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 5.6,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 3
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "eea138b23a4cc63e9f69247805a096fa20b1c8e1af1115aeab2777ed66d9867e"
+}

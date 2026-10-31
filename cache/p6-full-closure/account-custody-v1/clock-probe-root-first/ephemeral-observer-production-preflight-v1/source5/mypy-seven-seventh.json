@@ -1,0 +1,32 @@
+{
+  "exit": 1,
+  "argv": [
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+    "-I",
+    "-B",
+    "-m",
+    "mypy",
+    "--strict",
+    "--follow-imports=silent",
+    "--cache-dir",
+    "C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/account-custody-v1/clock-probe-root-first/ephemeral-observer-production-preflight-v1/source5/mypy-cache",
+    "deploy/router/brain_clock_probe.py",
+    "deploy/router/brain_spawn_helper.py",
+    "deploy/router/brain_root_policy.py",
+    "deploy/router/brain_account_homes.py",
+    "deploy/router/supervisor.py",
+    "tests/unit/deploy/test_brain_clock_observer.py",
+    "tests/unit/deploy/test_brain_clock_observer_lifecycle.py"
+  ],
+  "stdout": "tests\\unit\\deploy\\test_brain_clock_observer.py:519: error: Statement is unreachable  [unreachable]\nFound 1 error in 1 file (checked 7 source files)\n",
+  "stderr": "",
+  "source": {
+    "deploy/router/brain_clock_probe.py": "f0669d8c86c6f592abcb79555cdbe2b472345ead3a0c5084c40cc110633fe2d0",
+    "deploy/router/brain_spawn_helper.py": "3bd70372d591c13aceb5db14b3ac8de74246b3f42bbf2a9030370d9616e57941",
+    "deploy/router/brain_root_policy.py": "e5fa37a6c87022313fcae584a6b6079f3b66f739c45cf878761132558374bacd",
+    "deploy/router/brain_account_homes.py": "323081ace9a36ba09bc18154df349da798460662fa446168d086543c7f42de07",
+    "deploy/router/supervisor.py": "1de052f31501df0ba8c7f072e7fe916b6f9c2b16b349a609e186a2efb7b5e94c",
+    "tests/unit/deploy/test_brain_clock_observer.py": "53e8b6da2b7674cecf4abbb3f929bfad6859c12dc3720989cce9dd1d921f9972",
+    "tests/unit/deploy/test_brain_clock_observer_lifecycle.py": "815fbbd659df012752e1e661347ef5e513fe7e6f8f2b106cca8b41ef243e8a17"
+  }
+}

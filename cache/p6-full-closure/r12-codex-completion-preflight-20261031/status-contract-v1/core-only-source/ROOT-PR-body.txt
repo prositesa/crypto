@@ -1,0 +1,7 @@
+After an official sign-in reaches VERIFYING, Core needs a separate STATUS intent tied to its current session and journal lineage. This candidate adds the protected one-shot intent publisher, immutable pending identity, native-file rechecks, retirement and restart recovery. Legacy or direct DONE_OK cannot complete it before the real correlated STATUS consumer exists.
+
+This draft is stacked on #48 and remains a WIP verification candidate. It adds no wire, production factory binding, CLI execution, canary or account readiness.
+
+Validation: Ruff, formatting and strict mypy pass; independent source review found no concrete source blocker. The first Linux x86 native run had 43 passed and 1 failed. The failure expected APPLIED for an unchanged provider-disable request; existing CURRENT behavior and manual account preparation while disabled are supported by the normative plan. The scoped correction preserves that idempotence and retains cleanup coverage under a genuine enabled-to-disabled transition. Original failures and source snapshots are retained; passed tests are not broadly replayed.
+
+Merge blockers: coupled transport/consumer and real IMAGE status-directory provisioning, full required gates/integrated review, and the SI4.9 SIZE split on final candidate bytes. Renaming the mistaken test also carries the mechanical TEST_WEAKENING flag for review; valid retirement assertions are preserved. Several commits do not clear SIZE. No auto-merge, release, deployment or whole-phase acceptance.

@@ -1,0 +1,135 @@
+{
+  "brain_clock_probe.py": {
+    "changed": [],
+    "new": [
+      "ClockProbe.begin_peer",
+      "PeerOperation.__init__",
+      "PeerOperation._close_owned",
+      "PeerOperation._start_child",
+      "PeerOperation._step",
+      "PeerOperation._terminal",
+      "PeerOperation.abort",
+      "PeerOperation.descriptors",
+      "PeerOperation.poll",
+      "_base_peer",
+      "_decode_observer",
+      "_drop_observer",
+      "_observer_child",
+      "_observer_packet",
+      "_packet_pairs",
+      "_private_receive",
+      "_root_mounts",
+      "_schedule_now"
+    ],
+    "held_count": 27,
+    "preimage_sha256": "25e0bbd1070fd2979fe12eeac5190eb730c35ce59f3c8e78e3f37a5c2fc2dd8d",
+    "current_sha256": "f0669d8c86c6f592abcb79555cdbe2b472345ead3a0c5084c40cc110633fe2d0"
+  },
+  "brain_spawn_helper.py": {
+    "changed": [
+      "_LeasedPolicy.clock_observation",
+      "_accept_loop",
+      "_clock_operation",
+      "_fork_worker",
+      "_reap_workers",
+      "_record_worker_uid",
+      "_serve_connection",
+      "_signal_workers",
+      "_stop_workers"
+    ],
+    "new": [
+      "ClockOperation.abort",
+      "ClockOperation.closed",
+      "ClockOperation.descriptors",
+      "ClockOperation.poll",
+      "_metadata_closed",
+      "_metadata_readers",
+      "_metadata_worker",
+      "_poll_metadata",
+      "_reap_metadata_worker",
+      "_record_metadata_request"
+    ],
+    "held_count": 131,
+    "preimage_sha256": "8d14ef14c623aa941fb83135bb16ad5978c9d043be5a9905fb2435b0eae4ff8f",
+    "current_sha256": "60d03bf1a30d56e4c2a637118df57a0016411baf4fc68330e64c033647678f3b"
+  },
+  "brain_root_policy.py": {
+    "changed": [
+      "RootPolicy.__init__",
+      "RootPolicy.production_from_paths"
+    ],
+    "new": [
+      "RootPolicy.begin_clock_observation",
+      "_AccountMeasurements.begin_peer",
+      "_AccountPeerOperation.__init__",
+      "_AccountPeerOperation.abort",
+      "_AccountPeerOperation.closed",
+      "_AccountPeerOperation.descriptors",
+      "_AccountPeerOperation.poll",
+      "_ClockReplyOperation.__init__",
+      "_ClockReplyOperation.abort",
+      "_ClockReplyOperation.closed",
+      "_ClockReplyOperation.descriptors",
+      "_ClockReplyOperation.poll",
+      "_NativePeerOperation.abort",
+      "_NativePeerOperation.descriptors",
+      "_NativePeerOperation.poll",
+      "_NativeProbe.begin_peer",
+      "_clock_budgets",
+      "_decode_clock_budgets"
+    ],
+    "held_count": 48,
+    "preimage_sha256": "01b2f1d8477308d577ef76c02c1bff2b5d248c8569b5bafc7d93464bf8c2b0ef",
+    "current_sha256": "43508d305074f4855da3d6bf0ceec4e189c435b95c7eea620a5d4e020f7670fd"
+  },
+  "brain_account_homes.py": {
+    "changed": [],
+    "new": [
+      "AccountHomes.begin_measure_peer",
+      "PeerMeasurementOperation.abort",
+      "PeerMeasurementOperation.descriptors",
+      "PeerMeasurementOperation.poll"
+    ],
+    "held_count": 41,
+    "preimage_sha256": "55fcccbc4c4ee6122328d29d0d5586543663525d89654feab32946c8599e9c08",
+    "current_sha256": "323081ace9a36ba09bc18154df349da798460662fa446168d086543c7f42de07"
+  },
+  "supervisor.py": {
+    "changed": [
+      "Supervisor.__init__",
+      "Supervisor._abort",
+      "Supervisor._helper_allows",
+      "Supervisor._helper_tick",
+      "Supervisor._reap",
+      "Supervisor._stop_tick",
+      "Supervisor.close",
+      "Supervisor.serve",
+      "Supervisor.start",
+      "_fork_exec"
+    ],
+    "new": [
+      "Supervisor._abort_helper_group",
+      "Supervisor._consume_child",
+      "Supervisor._owns_helper_group",
+      "Supervisor._reap_helper_group",
+      "Supervisor._reap_known_children",
+      "Supervisor._start_helper",
+      "_HelperGroup.bind",
+      "_HelperGroup.birth",
+      "_HelperGroup.capture",
+      "_HelperGroup.close",
+      "_HelperGroup.consumed",
+      "_HelperGroup.kill",
+      "_HelperGroup.observe_terminal",
+      "_native_children",
+      "_proc_group_read",
+      "_proc_group_record",
+      "_record_helper_birth",
+      "_require_helper_waiter",
+      "_rollback_spawn"
+    ],
+    "held_count": 90,
+    "preimage_sha256": "b8b0cc4bfb5b36ebaaaf585489fe11169ed79b2daf849238569cb1eb0276b7f5",
+    "current_sha256": "1c460b68f6d30df7b716b956b821ca52a9962a73a19536ea36d295020b737c9b"
+  }
+}

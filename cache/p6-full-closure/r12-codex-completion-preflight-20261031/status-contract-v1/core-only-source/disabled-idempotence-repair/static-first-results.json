@@ -1,0 +1,47 @@
+[
+  {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-codex-completion-preflight-20261031\\status-contract-v1\\core-only-source\\disabled-idempotence-repair\\ruff-cache",
+      "src/trader/agent/brain/runtime.py",
+      "tests/unit/service/test_brain_account_status.py"
+    ],
+    "exit_code": 1,
+    "output": "unused-loop-control-variable: Loop control variable `intent` not used within loop body\n    --> src\\trader\\agent\\brain\\runtime.py:1031:35\n     |\n1029 |         self.budget.configure(fresh)\n1030 |         self.settings, self._models = fresh, dict(models)\n1031 |         for session_id, (session, intent) in tuple(self._status_pending.items()):\n     |                                   ^^^^^^\n1032 |             if session.provider_id in disabled:\n1033 |                 self._retire_status(session_id)\n     |\nhelp: Rename unused `intent` to `_intent`\n\nFound 1 error.\nNo fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).\n",
+    "tool": "ruff"
+  },
+  {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "format",
+      "--check",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-codex-completion-preflight-20261031\\status-contract-v1\\core-only-source\\disabled-idempotence-repair\\ruff-cache",
+      "src/trader/agent/brain/runtime.py",
+      "tests/unit/service/test_brain_account_status.py"
+    ],
+    "exit_code": 0,
+    "output": "2 files already formatted\n",
+    "tool": "format"
+  },
+  {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "mypy",
+      "--strict",
+      "--follow-imports=silent",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-codex-completion-preflight-20261031\\status-contract-v1\\core-only-source\\disabled-idempotence-repair\\mypy-cache",
+      "src/trader/agent/brain/runtime.py",
+      "tests/unit/service/test_brain_account_status.py"
+    ],
+    "exit_code": 0,
+    "output": "Success: no issues found in 2 source files\r\n",
+    "tool": "mypy"
+  }
+]

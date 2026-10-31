@@ -1,0 +1,14 @@
+unused-loop-control-variable: Loop control variable `intent` not used within loop body
+    --> src\trader\agent\brain\runtime.py:1031:35
+     |
+1029 |         self.budget.configure(fresh)
+1030 |         self.settings, self._models = fresh, dict(models)
+1031 |         for session_id, (session, intent) in tuple(self._status_pending.items()):
+     |                                   ^^^^^^
+1032 |             if session.provider_id in disabled:
+1033 |                 self._retire_status(session_id)
+     |
+help: Rename unused `intent` to `_intent`
+
+Found 1 error.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

@@ -1,0 +1,32 @@
+{
+  "exit": 1,
+  "argv": [
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+    "-I",
+    "-B",
+    "-m",
+    "ruff",
+    "check",
+    "--no-cache",
+    "--output-format",
+    "json",
+    "deploy/router/brain_clock_probe.py",
+    "deploy/router/brain_spawn_helper.py",
+    "deploy/router/brain_root_policy.py",
+    "deploy/router/brain_account_homes.py",
+    "deploy/router/supervisor.py",
+    "tests/unit/deploy/test_brain_clock_observer.py",
+    "tests/unit/deploy/test_brain_clock_observer_lifecycle.py"
+  ],
+  "stdout": "[\n  {\n    \"cell\": null,\n    \"code\": \"PLR0911\",\n    \"end_location\": {\n      \"column\": 23,\n      \"row\": 1948\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\.claude\\\\worktrees\\\\wf_9d669769-6a3-9\\\\deploy\\\\router\\\\supervisor.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 9,\n      \"row\": 1948\n    },\n    \"message\": \"Too many return statements (7 > 6)\",\n    \"name\": \"too-many-return-statements\",\n    \"noqa_row\": 1948,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/too-many-return-statements\"\n  }\n]",
+  "stderr": "",
+  "source": {
+    "deploy/router/brain_clock_probe.py": "f0669d8c86c6f592abcb79555cdbe2b472345ead3a0c5084c40cc110633fe2d0",
+    "deploy/router/brain_spawn_helper.py": "60d03bf1a30d56e4c2a637118df57a0016411baf4fc68330e64c033647678f3b",
+    "deploy/router/brain_root_policy.py": "e5fa37a6c87022313fcae584a6b6079f3b66f739c45cf878761132558374bacd",
+    "deploy/router/brain_account_homes.py": "323081ace9a36ba09bc18154df349da798460662fa446168d086543c7f42de07",
+    "deploy/router/supervisor.py": "c4b9cde37126da05a4c8d7275379d8d6df31d59820fe7bbd839f99af60d791c2",
+    "tests/unit/deploy/test_brain_clock_observer.py": "38ff364c2f7f54303c681250c3c62432f2d20207b936a81e977cdf2926dde120",
+    "tests/unit/deploy/test_brain_clock_observer_lifecycle.py": "1bbe91fc9aed72ce4fcd945f4ed05e74beb8bf6b6647817525192d6be1a01508"
+  }
+}

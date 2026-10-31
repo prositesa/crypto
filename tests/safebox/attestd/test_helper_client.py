@@ -284,6 +284,7 @@ def test_cancel_is_one_byte_and_waits_for_complete_cleanup(
         await asyncio.get_running_loop().sock_sendall(
             pair[1], frame(terminal(status=signal.SIGTERM, reason="CANCELLED"))
         )
+        pair[1].shutdown(socket.SHUT_WR)
 
     async def run() -> None:
         peer = asyncio.create_task(root_fixture())
@@ -317,6 +318,7 @@ def test_cancel_during_start_finishes_grant_then_waits_for_actual_cleanup(
             await asyncio.get_running_loop().sock_sendall(
                 pair[1], frame(terminal(reason="CANCELLED"))
             )
+            pair[1].shutdown(socket.SHUT_WR)
 
         monkeypatch.setattr(native, "_grant", grant)
         peer = asyncio.create_task(root_fixture())

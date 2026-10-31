@@ -441,6 +441,7 @@ def test_bound_signin_owns_pty_and_wait_requires_normal_raw_exit(
         await process.write(b"CODE\n")
         assert os.read(slave, 64) == b"CODE\n"
         pipes.right.sendall(frame(terminal(status=signal.SIGTERM if signalled else 0)))
+        pipes.right.shutdown(socket.SHUT_WR)
         if signalled:
             with pytest.raises(SignInError, match="did not exit normally"):
                 await process.wait()

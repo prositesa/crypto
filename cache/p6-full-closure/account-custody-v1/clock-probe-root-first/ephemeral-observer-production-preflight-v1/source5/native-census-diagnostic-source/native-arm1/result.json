@@ -1,0 +1,36 @@
+{
+  "state": "DIAGNOSTIC_INFRA_OR_UNQUALIFIED",
+  "qualified": false,
+  "source": {
+    "head": "e96f12edad0b475d2f15c7af0a1c8cb7c4244931",
+    "archive_sha256": "4cd7ca68f926080abedcec4fdea80ca0373aee4b7a7fe076fb75baa43b7b7c35",
+    "file_count": 2029,
+    "all_git_blobs_match": true,
+    "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+    "worktree_status_at_freeze": ""
+  },
+  "command": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "-B",
+    "-X",
+    "utf8",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-native-validation\\CRYPTO\\scripts\\linux_gate.py",
+    "router-pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-CENSUS-DIAG1-e96f",
+    "--",
+    "-s",
+    "tests/unit/deploy/test_brain_native_census_diagnostic.py::test_native_owned_child_census_reports_the_actual_interface"
+  ],
+  "source_before_held": true,
+  "phase_ready": false,
+  "source_after_held": true,
+  "exit": 2,
+  "log_sha256": "101c4c5f4acae923c5ddf62b7f0d8fcd40a1c40d7c6d2949761c45e94e6f84c5",
+  "observations": [],
+  "no_native_phase_acceptance": true,
+  "actual_summary_metadata_unmodified": true
+}

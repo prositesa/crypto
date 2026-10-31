@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "task": "Phase17 FN0 portal_codes current native emitters only",
+  "owner": "KimiCode session_bf64e024 / win-naji",
+  "branch": "kimi/p17-portal-view",
+  "claim_commit": "917e1f0c3a3cac412441204bc9a9619934cc0fcc",
+  "plan": {
+    "path": ".cache/p17-design/PLAN.md",
+    "sha256": "6f25a24fc8e9dfef7d652a90448b9c76d9f3d37456fa4ecfd5d3ae17746a7f06",
+    "section": "FN0"
+  },
+  "exclusive_source_paths": [
+    "src/trader_domain/portal_codes.py",
+    "tests/unit/domain/test_portal_codes.py"
+  ],
+  "preserved_failures": [
+    "first host collection RED: editable install resolved trader_domain to the canonical checkout, so the new module was absent",
+    "first Ruff RED: unused INP001 directive; removed only that directive",
+    "first format RED: applied only the displayed Ruff formatting changes"
+  ],
+  "host": {
+    "pytest": "16PASS, 0 failed/error/skip/deselected after PYTHONPATH=src selected this worktree",
+    "ruff_check": "GREEN",
+    "ruff_format": "2 files already formatted",
+    "mypy_strict_source": "GREEN"
+  },
+  "dependency": {
+    "kind": "LEARN emitter vocabulary",
+    "status": "ABSENT in current src and effective learning-design/p12-design plans",
+    "effect": "full FN0 CODE_TEXT catalogue remains incomplete; no LEARN values invented",
+    "completed_scope": "exact current RiskCode and MissReason set coverage with immutable bilingual text"
+  },
+  "next": "commit exact source then FIRST x86 new16 plus affected architecture legs; no runtime/router/full phase acceptance"
+}

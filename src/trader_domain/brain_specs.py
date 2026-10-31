@@ -601,6 +601,16 @@ AGY_SPEC: Final = ProviderSpec(
         "menu_keys: the first-run menu was not captured (B6 login transcript)",
         "quota and model texts: not captured; they classify as CLI_ERROR until O2 sees them",
         "tree_sha256: pinned by the release channel (B10)",
+        (
+            "telemetry: settings.json enableTelemetry is ignored by the current schema; no "
+            "working off-switch is proven for the pinned version (B10 egress allow-list; B12 "
+            "capture)"
+        ),
+        (
+            "auto-update: AGY_CLI_DISABLE_AUTO_UPDATE is not proven for the pinned version (B12 "
+            "capture: tree digest unchanged and no executable under the account home after the "
+            "canary)"
+        ),
     ),
 )
 """Antigravity agy 1.3.5 (brain plan 5.2; O2 CAPTURED help, version, 02-success, 03-schema,

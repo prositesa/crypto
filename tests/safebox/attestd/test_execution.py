@@ -500,6 +500,7 @@ def test_real_early_stdin_close_retains_failures_but_never_accepts_incomplete_su
         await asyncio.get_running_loop().sock_sendall(
             pipes.right, frame(terminal(status=status, reason=reason))
         )
+        pipes.right.shutdown(socket.SHUT_WR)
 
     async def scenario() -> None:
         task = asyncio.create_task(peer())

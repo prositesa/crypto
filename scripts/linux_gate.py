@@ -85,8 +85,12 @@ is allowed to hide these differences.
 
 L7 strict policy: every pytest failure or collection/setup/teardown error and every mypy error
 is RED. No transition exception, owner move or known-failure baseline is read. The explicit
-non-Windows skip allowset starts empty; every unapproved skip is RED. Nonzero diagnostic exits
-without matching diagnostics are also RED, while the containers still collect all diagnostics.
+non-Windows skip allowset of the Docker gate (``ALLOWED_NONWINDOWS_SKIPS``) approves one exact
+reason for exact node ids only: the router-target-only SafeBox latency acceptance
+(``ROUTER_ONLY_TESTS``, si-design PLAN 4.4), which runs only where the router run's one marker
+``ROUTER_TARGET_VARIABLE`` is set and is judged there, since a router run allows no skip
+(``ROUTER_ALLOWED_SKIPS``). Every other skip is RED. Nonzero diagnostic exits without matching
+diagnostics are also RED, while the containers still collect all diagnostics.
 
 A leg is judged only by the report it wrote (review finding RV-L1-03): a pytest step without a
 report, with a report whose exit status is not the process's, or with fewer passed tests than
@@ -129,6 +133,7 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import datetime
 from pathlib import Path
+from types import MappingProxyType
 from typing import IO, Any, Final, Protocol, Self
 
 ROOT: Final = Path(__file__).resolve().parent.parent
@@ -338,6 +343,11 @@ NS_PER_S: Final = 1_000_000_000
 ROUTER_MANIFEST: Final = ROOT / ".cache" / "sync-router" / "manifest.json"
 ROUTER_TEST_HOST: Final = "root@172.31.0.3"
 ROUTER_TEST_HOSTNAME: Final = "trader-test"
+# The one exact marker of a router run: ``router_paths`` gives every child of a part's inner run on
+# trader-test this variable with this value (``child_environment``); a Docker leg's environment is
+# built whole from CONTAINER_PATHS and never has it. ``on_router_target`` reads it.
+ROUTER_TARGET_VARIABLE: Final = "LINUX_GATE_TARGET"
+ROUTER_TARGET_VALUE: Final = ROUTER_TEST_HOSTNAME
 ROUTER_DEFAULT_PORT: Final = 22
 TARGET_MARKER: Final = "LINUX-GATE-TARGET "
 TARGET_REFUSED: Final = "LINUX-GATE-TARGET-REFUSED "
@@ -438,7 +448,26 @@ SECRET_NAMES: Final = (
 PACK_UID: Final = 1000
 
 # --- strict observation policy -----------------------------------------------------------------
-ALLOWED_NONWINDOWS_SKIPS: Final[frozenset[str]] = frozenset()
+# Router-target-only acceptance tests. si-design PLAN 4.4 sets "Latency targets on the router";
+# the user decided that target-hardware tests run on the router itself (readme-answers 2026-10-29
+# "Tests on the router itself, never emulated") and set the SafeBox gate's p99 target to 5 ms
+# there (readme-answers 2026-10-31 "SafeBox gate latency target p99 raised to 5 ms"; p99.9 stays
+# 6 ms). The laptop Docker legs measure the laptop's Docker disk instead (its journal write(2)
+# stalls 5-22 ms), so these exact tests skip there with this one exact reason, and only there:
+# a router run allows no skip at all (``ROUTER_ALLOWED_SKIPS``) and must run and pass them.
+ROUTER_ONLY_REASON: Final = (
+    "router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on "
+    "trader-test, not on a laptop Docker leg"
+)
+ROUTER_ONLY_TESTS: Final = frozenset(
+    {"tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_5_ms_p99_and_6_ms_p999"}
+)
+# The strict allowset of the Docker gate: an approved reason and the exact node ids it may skip.
+ALLOWED_NONWINDOWS_SKIPS: Final[Mapping[str, frozenset[str]]] = MappingProxyType(
+    {ROUTER_ONLY_REASON: ROUTER_ONLY_TESTS}
+)
+# A router run (router-pytest, router-gate) allows no skip: the router-only tests are judged there.
+ROUTER_ALLOWED_SKIPS: Final[Mapping[str, frozenset[str]]] = MappingProxyType({})
 TAIL_LINES: Final = 40
 SKIP_LONGREPR_PARTS: Final = 3
 
@@ -606,7 +635,8 @@ class InnerPaths:
     """Where an inner run reads the tree, works, keeps its scratch, finds its venv and what
     environment its children get. ``copy``: snapshot ``source`` into ``work`` first (the
     container); the router run unpacked its snapshot already. ``tmp``: the TMPDIR of the
-    children ("" = the container's own /tmp)."""
+    children ("" = the container's own /tmp). ``target``: the value of ``ROUTER_TARGET_VARIABLE``
+    the children get ("" = none: a Docker leg)."""
 
     source: Path
     work: str
@@ -616,6 +646,7 @@ class InnerPaths:
     path: str
     copy: bool = True
     tmp: str = ""
+    target: str = ""
 
 
 CONTAINER_PATHS: Final = InnerPaths(
@@ -647,7 +678,8 @@ def validate_part(part: str) -> str:
 def router_paths(run: str, key: str, part: str) -> InnerPaths:
     """The paths of the inner run of one part on the router: its fresh tree in the part's own
     directory of the run directory, its private directory ``/scratch/<part>`` (its basetemp and
-    reports, HOME and TMPDIR: no path a test makes depends on the label) and the cached venv."""
+    reports, HOME and TMPDIR: no path a test makes depends on the label), the cached venv and the
+    router run's marker (``ROUTER_TARGET_VARIABLE``)."""
     base = f"{ROUTER_RUNS}/{validate_run(run)}/{validate_part(part)}"
     private = f"{ROUTER_SCRATCH}/{part}"
     venv = f"{ROUTER_VENVS}/{validate_venv_key(key)}"
@@ -660,6 +692,7 @@ def router_paths(run: str, key: str, part: str) -> InnerPaths:
         path=f"{venv}/bin:{ROUTER_SYSTEM_PATH}",
         copy=False,
         tmp=f"{private}/{PART_TMP}",
+        target=ROUTER_TARGET_VALUE,
     )
 
 
@@ -684,10 +717,17 @@ def leg_command(
 def child_environment(
     extra: Mapping[str, str], *, paths: InnerPaths = CONTAINER_PATHS
 ) -> dict[str, str]:
-    """The whole environment of a child process of an inner run: PATH, HOME, TMPDIR (the router)
-    and ``extra``."""
+    """The whole environment of a child process of an inner run: PATH, HOME, TMPDIR and the
+    router run's marker (the router) and ``extra``."""
     tmp = {"TMPDIR": paths.tmp} if paths.tmp else {}
-    return {"PATH": paths.path, "HOME": paths.home, **tmp, **extra}
+    target = {ROUTER_TARGET_VARIABLE: paths.target} if paths.target else {}
+    return {"PATH": paths.path, "HOME": paths.home, **tmp, **target, **extra}
+
+
+def on_router_target(environment: Mapping[str, str]) -> bool:
+    """Whether ``environment`` is a router run's (its one exact marker ``ROUTER_TARGET_VARIABLE``
+    = ``ROUTER_TARGET_VALUE``): the router-only tests (``ROUTER_ONLY_TESTS``) run only then."""
+    return environment.get(ROUTER_TARGET_VARIABLE) == ROUTER_TARGET_VALUE
 
 
 def validate_label(label: str) -> str:
@@ -774,13 +814,15 @@ def combined_fingerprint(fingerprints: Sequence[str]) -> str:
 @dataclass
 class Observed:
     """What one gate run saw. ``reports`` holds the pytest report of each leg (None when the leg
-    wrote none); ``fingerprints`` and ``failure_lines`` describe each failure."""
+    wrote none); ``fingerprints`` and ``failure_lines`` describe each failure; ``skip_ids`` the
+    node ids each skip reason skipped, by leg."""
 
     step_exits: dict[str, int] = field(default_factory=dict)
     step_tails: dict[str, str] = field(default_factory=dict)
     mypy_errors: list[MypyError] = field(default_factory=list)
     failures: set[tuple[str, str, str]] = field(default_factory=set)
     skips: dict[str, Counter[str]] = field(default_factory=dict)
+    skip_ids: dict[str, dict[str, list[str]]] = field(default_factory=dict)
     reports: dict[str, Mapping[str, Any] | None] = field(default_factory=dict)
     fingerprints: dict[tuple[str, str, str], str] = field(default_factory=dict)
     failure_lines: dict[tuple[str, str, str], list[str]] = field(default_factory=dict)
@@ -876,19 +918,43 @@ def _pytest_findings(observed: Observed) -> list[str]:
     return findings
 
 
-def _skip_findings(observed: Observed) -> list[str]:
-    """No unreviewed skip is accepted; the source-pinned non-Windows allowset starts empty."""
+def _approval_findings(
+    leg: str, reason: str, count: int, ids: Sequence[str], allowed: Mapping[str, frozenset[str]]
+) -> list[str]:
+    """Why ``count`` skips with ``reason`` (of the tests ``ids``) are not approved by
+    ``allowed``: an unlisted reason, skips that do not each name one distinct test, or a test the
+    reason does not list."""
+    tests = allowed.get(reason)
+    if tests is None:
+        return [f"skip {reason!r} in leg {leg}: {count} unapproved skips"]
+    findings: list[str] = []
+    if len(ids) != count or len(set(ids)) != count:
+        findings.append(f"skip {reason!r} in leg {leg}: {count} skips name {len(set(ids))} "
+                        "distinct tests")  # fmt: skip
+    stray = sorted(set(ids) - tests)
+    if stray:
+        findings.append(f"skip {reason!r} in leg {leg}: not approved for {', '.join(stray)}")
+    return findings
+
+
+def _skip_findings(
+    observed: Observed, allowed: Mapping[str, frozenset[str]] = ALLOWED_NONWINDOWS_SKIPS
+) -> list[str]:
+    """No unreviewed skip is accepted: a skip passes only when ``allowed`` lists its exact reason
+    and every test it skipped (the Docker gate: ``ALLOWED_NONWINDOWS_SKIPS``; a router run:
+    ``ROUTER_ALLOWED_SKIPS``, none)."""
     findings: list[str] = []
     for leg in observed.reported_legs():
         counts = observed.skips.get(leg, Counter())
+        named = observed.skip_ids.get(leg, {})
         accounted = 0
         for reason, count in sorted(counts.items()):
             if type(count) is not int or count < 0:
                 findings.append(f"skip {reason!r} in leg {leg}: invalid count {count!r}")
                 continue
             accounted += count
-            if count and reason not in ALLOWED_NONWINDOWS_SKIPS:
-                findings.append(f"skip {reason!r} in leg {leg}: {count} unapproved skips")
+            if count:
+                findings += _approval_findings(leg, reason, count, named.get(reason, []), allowed)
         report = observed.reports[leg]
         outcomes = report.get("outcomes") if isinstance(report, Mapping) else None
         if isinstance(outcomes, Mapping):
@@ -931,7 +997,8 @@ def router_leg_findings(
 ) -> list[str]:
     """The strict findings of a router run of ``legs``, by the gate's own rules: a missing or
     failed step, a report that does not prove its tests ran (fewer than ``floor`` passed), every
-    failure, error and collection error, and every unapproved skip."""
+    failure, error and collection error, and every skip (``ROUTER_ALLOWED_SKIPS`` is empty: the
+    router-only tests must run here)."""
     observed = observe({"router": {"steps": steps}})
     findings = _step_findings(observed, router_expected_steps(legs))
     for leg in legs:
@@ -940,7 +1007,8 @@ def router_leg_findings(
             findings += report_problems(
                 f"pytest-{leg}", code, observed.reports.get(leg), floor=floor
             )
-    return [*findings, *_pytest_findings(observed), *_skip_findings(observed)]
+    skips = _skip_findings(observed, ROUTER_ALLOWED_SKIPS)
+    return [*findings, *_pytest_findings(observed), *skips]
 
 
 def failure_evidence(observed: Observed) -> list[dict[str, Any]]:
@@ -970,6 +1038,9 @@ def observed_results(observed: Observed, about: Mapping[str, str]) -> dict[str, 
         "skips": {
             leg: dict(sorted(counts.items())) for leg, counts in sorted(observed.skips.items())
         },
+        "skip_ids": {
+            leg: dict(sorted(named.items())) for leg, named in sorted(observed.skip_ids.items())
+        },
         "step_exits": dict(sorted(observed.step_exits.items())),
     }
 
@@ -989,6 +1060,12 @@ def _observe_leg(observed: Observed, leg: str, report: object) -> None:
     for key, found in fingerprints.items():
         observed.fingerprints[key] = combined_fingerprint(found)
     observed.skips[leg] = Counter(report.get("skips", {}))
+    named = report.get("skip_ids", {})
+    observed.skip_ids[leg] = {
+        str(reason): [str(node) for node in ids]
+        for reason, ids in (named.items() if isinstance(named, Mapping) else ())
+        if isinstance(ids, list)
+    }
 
 
 def observe(results: Mapping[str, Mapping[str, Any]]) -> Observed:
@@ -1013,13 +1090,21 @@ def observe(results: Mapping[str, Mapping[str, Any]]) -> Observed:
 
 class PytestRecorder:
     """Every outcome of one pytest session, by node id, as a JSON-ready document. Each failure
-    carries its fingerprint and the normalised lines behind it (``failure_lines``)."""
+    carries its fingerprint and the normalised lines behind it (``failure_lines``); each skip
+    reason the node ids it skipped (``skip_ids``: the allowset approves exact tests only)."""
 
     def __init__(self) -> None:
         """Start empty."""
         self.outcomes: Counter[str] = Counter()
         self.failures: list[dict[str, Any]] = []
         self.skips: Counter[str] = Counter()
+        self.skip_ids: dict[str, list[str]] = {}
+
+    def _skip(self, report: object) -> None:
+        self.outcomes["skipped"] += 1
+        reason = skip_reason(getattr(report, "longrepr", ""))
+        self.skips[reason] += 1
+        self.skip_ids.setdefault(reason, []).append(str(getattr(report, "nodeid", "")))
 
     def _failure(self, report: object, kind: str) -> None:
         lines = failure_lines(str(getattr(report, "longreprtext", "") or ""))
@@ -1039,8 +1124,7 @@ class PytestRecorder:
             self.outcomes["collect"] += 1
             self._failure(report, "collect")
         elif outcome == "skipped":
-            self.outcomes["skipped"] += 1
-            self.skips[skip_reason(getattr(report, "longrepr", ""))] += 1
+            self._skip(report)
 
     def test_report(self, report: object) -> None:
         """One phase (setup, call, teardown) of one test."""
@@ -1056,8 +1140,7 @@ class PytestRecorder:
         elif outcome == "skipped" and expected_failure:
             self.outcomes["xfailed"] += 1
         elif outcome == "skipped":
-            self.outcomes["skipped"] += 1
-            self.skips[skip_reason(getattr(report, "longrepr", ""))] += 1
+            self._skip(report)
 
     def document(self, exit_status: int, deselected: int) -> dict[str, Any]:
         """The report written at the end of the session."""
@@ -1067,6 +1150,7 @@ class PytestRecorder:
             "deselected": deselected,
             "failures": self.failures,
             "skips": dict(sorted(self.skips.items())),
+            "skip_ids": {reason: sorted(ids) for reason, ids in sorted(self.skip_ids.items())},
         }
 
 
@@ -1639,6 +1723,12 @@ def _write_json(path: Path, document: Mapping[str, Any]) -> None:
     path.write_text(json.dumps(document, indent=1, sort_keys=False) + "\n", encoding="utf-8")
 
 
+def skip_policy(allowed: Mapping[str, frozenset[str]]) -> dict[str, Any]:
+    """The policy a summary records: strict, and each approved skip reason with its exact tests."""
+    approved = {reason: sorted(tests) for reason, tests in sorted(allowed.items())}
+    return {"mode": "strict", "allowed_nonwindows_skips": approved}
+
+
 def gate_main(label: str) -> int:
     """GATE(label): strict tools and both complete pytest legs, with no known-failure exceptions."""
     tag = ensure_image("amd64")
@@ -1653,7 +1743,7 @@ def gate_main(label: str) -> int:
         "head": git_head(),
         "image": {"tag": tag, "id": _image_id(tag)},
         "locks": {name: _sha256_of(ROOT / name) for name in IMAGE_LOCKS},
-        "policy": {"mode": "strict", "allowed_nonwindows_skips": sorted(ALLOWED_NONWINDOWS_SKIPS)},
+        "policy": skip_policy(ALLOWED_NONWINDOWS_SKIPS),
     }
     infra = _infra_problems(outcomes)
     results = {
@@ -2992,7 +3082,7 @@ def router_main(label: str, job: RouterJob, link: RouterLink | None = None) -> i
             "removed": removed,
         },
         "pack": counts,
-        "policy": {"mode": "strict", "allowed_nonwindows_skips": sorted(ALLOWED_NONWINDOWS_SKIPS)},
+        "policy": skip_policy(ROUTER_ALLOWED_SKIPS),
     }
     if result is None or not result.get("complete"):
         steps = (result or {}).get("steps", {})

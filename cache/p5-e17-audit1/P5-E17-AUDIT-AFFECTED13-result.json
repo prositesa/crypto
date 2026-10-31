@@ -1,0 +1,100 @@
+{
+  "head": "445d116aba9958bb47908fb7e0024458a85eae21",
+  "archive_sha256": "b3cb9ce771404c58399f5a3a14c323aa803a165070ac027cc6b578f03466fd78",
+  "file_count": 2024,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P5-E17-AUDIT-AFFECTED13",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/service/test_admin_wiring.py",
+    "tests/unit/service/test_admin_api.py",
+    "tests/architecture/test_ctl_risk_scope.py",
+    "tests/architecture/test_exec_static.py",
+    "tests/architecture/test_import_contracts.py",
+    "tests/architecture/test_import_contracts_mv.py",
+    "tests/architecture/test_import_contracts_sb.py",
+    "tests/architecture/test_plans_static.py",
+    "tests/architecture/test_process_boundaries.py",
+    "tests/architecture/test_risk_static.py",
+    "tests/architecture/test_tripwires.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/architecture/test_working_limits_writers.py"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-e17-audit1\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P5-E17-AUDIT-AFFECTED13",
+    "--",
+    "tests/unit/service/test_admin_wiring.py",
+    "tests/unit/service/test_admin_api.py",
+    "tests/architecture/test_ctl_risk_scope.py",
+    "tests/architecture/test_exec_static.py",
+    "tests/architecture/test_import_contracts.py",
+    "tests/architecture/test_import_contracts_mv.py",
+    "tests/architecture/test_import_contracts_sb.py",
+    "tests/architecture/test_plans_static.py",
+    "tests/architecture/test_process_boundaries.py",
+    "tests/architecture/test_risk_static.py",
+    "tests/architecture/test_tripwires.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/architecture/test_working_limits_writers.py"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 320.49995299999136,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P5-E17-AUDIT-AFFECTED13",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-10-31T17:45:08.567671+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 187420,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 24.2,
+        "tail": "{\"files\": 2024, \"directories\": 183, \"skipped\": 0}",
+        "files": 2024,
+        "directories": 183,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 1.7,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 291.4,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 1502
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "72830f0282a7d091cf71ba046887242e4664be1b52666ada25e671f20b59c305"
+}

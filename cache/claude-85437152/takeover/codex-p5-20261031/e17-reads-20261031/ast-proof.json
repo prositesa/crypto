@@ -1,0 +1,44 @@
+{
+  "format": "p5.e17-reads-ast-proof.v1",
+  "source_pins": {
+    "src/trader/store/repos/admin.py": "92fa2e8b4d5dbea4c1ad8710431f2e03eab3eccba79baa4bcef2456b7fd3bc80",
+    "src/trader/sys/service/admin_reads.py": "765714a25804fc8f4f02687f9f30fe49e7ea6c75996c12c8846c905441fe02d9",
+    "tests/unit/service/test_admin_reads.py": "83fa18af615a1e638479a5573e8d27ee55b2018fcca7745c8041d66f3cb3e043"
+  },
+  "new_files_only": true,
+  "old_claim_input_bytes_and_full_AST_held": true,
+  "old_test_bytes_unchanged": true,
+  "new_source_AST_sha256": {
+    "src/trader/store/repos/admin.py": "76579ffb771d96e385afec6c5d20f309fe442306321c1047d5a964233385f525",
+    "src/trader/sys/service/admin_reads.py": "c16ec33fabe93915e04de83545e7b2c9176016be7c7df7bed45978d07d9b598e",
+    "tests/unit/service/test_admin_reads.py": "366eba08a6cdb64861a32736f8c072dc421f5118337d195cb3cffe14e7aa308e"
+  },
+  "SQL_exact_three_fixed_SELECT_with_LIMIT_and_bound_values_in_Store_only": [
+    {
+      "sql": "SELECT client_id FROM \"order\" WHERE book=? ORDER BY ts_utc_ns DESC,client_id DESC LIMIT ?",
+      "bound_parameters_ast": "(book.value, limit)"
+    },
+    {
+      "sql": "SELECT venue_id,venue,symbol,trade_id FROM fill WHERE book=? ORDER BY event_time_ms DESC,venue_id DESC,venue DESC,symbol DESC,trade_id DESC LIMIT ?",
+      "bound_parameters_ast": "(book.value, limit)"
+    },
+    {
+      "sql": "SELECT seq,book,ts_utc_ns,component,action,row_hash FROM audit_log ORDER BY seq DESC LIMIT ?",
+      "bound_parameters_ast": "(limit,)"
+    }
+  ],
+  "no_new_connections_transactions_writes_or_arbreader": true,
+  "owner": "exact WriterThread/core.db plus existing run->_work/require_full native file/lock/pragma guards",
+  "canonical": "existing load_row audit effect/hash/canonical Decimal decoding; Journal verify_new; safe field projection + existing strict request/reply roundtrip/frame cap",
+  "clock_and_caps": "owner.clock via existing Audit.now; MAX_ROWS/MAX_TEXT/frame limits imported unchanged; required timeout_ms from existing trusted journal settings, no default/new registry key; asyncio cancellation propagates",
+  "risk": "actual revalidated RiskState through existing native.model_copy; no serialization/dump/private JSON; missing optional port None",
+  "new_test_functions": 19,
+  "new_cases": 38,
+  "reserved_request_absent": true,
+  "line_counts": {
+    "src/trader/store/repos/admin.py": 143,
+    "src/trader/sys/service/admin_reads.py": 239,
+    "tests/unit/service/test_admin_reads.py": 507
+  },
+  "scope_debt": "No production composition/factory/peer/native/Root/gate/phase acceptance. Existing service/config pins are observed read dependencies only; parent owns composition and subsequent affected-input qualification."
+}

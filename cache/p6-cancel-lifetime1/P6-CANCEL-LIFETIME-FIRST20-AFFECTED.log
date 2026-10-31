@@ -1,0 +1,1989 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_status_cancel_cleanup_lifetime.py tests/unit/service/test_brain_account_status_transport.py tests/architecture/test_source_text.py
+FFFFFFFFFFFFFFFF.FFF..................FF.....F............               [100%]
+=================================== FAILURES ===================================
+_ test_dispatched_cancel_keeps_exact_permit_but_denies_admission_until_cleanup _
+
+status_files = PosixPath('/scratch/basetemp/test_dispatched_cancel_keeps_e0/synthetic-context-mount')
+tmp_path = PosixPath('/scratch/basetemp/test_dispatched_cancel_keeps_e0')
+
+    def test_dispatched_cancel_keeps_exact_permit_but_denies_admission_until_cleanup(
+        status_files: Path,
+        tmp_path: Path,
+    ) -> None:
+        async def run() -> None:
+            async with pipeline(tmp_path, status_files) as value:
+                value.verify()
+                await value.deliver()
+                path = status_path(value)
+                raw = path.read_bytes()
+                before = path.stat()
+                cancel(value)
+                assert path.read_bytes() == raw
+                after = path.stat()
+                assert (
+                    after.st_dev,
+                    after.st_ino,
+                    after.st_mode,
+                    after.st_nlink,
+                    after.st_mtime_ns,
+                    after.st_ctime_ns,
+                ) == (
+                    before.st_dev,
+                    before.st_ino,
+                    before.st_mode,
+                    before.st_nlink,
+                    before.st_mtime_ns,
+                    before.st_ctime_ns,
+                )
+                assert value.sid in value.runtime._status_pending
+                assert value.sid in value.runtime._status_exchanges
+                assert not value.runtime._status_completed
+                with pytest.raises(RuntimeRefusedError, match="STATUS_SESSION_REFUSED"):
+                    value.runtime.pending_status(value.current, value.sid)
+                with pytest.raises(RuntimeRefusedError, match="STATUS_CLEANUP_UNCONFIRMED"):
+                    value.runtime.check_signin_start(P)
+                assert not value.runtime._installation_quiescent(value.installation, frozenset({P}))
+                await value.runtime._flush()
+                ack(value)
+                assert not path.exists()
+                assert value.sid not in value.runtime._status_pending
+                assert value.sid not in value.runtime._status_exchanges
+                assert not value.runtime._status_completed
+                assert value.runtime.check_signin_start(P) is value.current
+                assert state_of(value.runtime, value.account) is ProviderBookState.SIGN_IN_NEEDED
+    
+>       asyncio.run(run())
+
+tests/unit/brain/test_status_cancel_cleanup_lifetime.py:107: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_status_cancel_cleanup_lifetime.py:72: in run
+    cancel(value)
+tests/unit/brain/test_status_cancel_cleanup_lifetime.py:43: in cancel
+    action(AdminVerb.SIGNIN_CANCEL, account=value.account, session=value.sid)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+verb = <AdminVerb.SIGNIN_CANCEL: 'brain.signin.cancel'>
+provider = <ProviderId.CLAUDE_CLI: 'claude_cli'>
+account = 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', plan = None, reason = None
+session = 'sgn_JVYVZZSWA984RZBZBTS3VZ4277'
+
+    def action(
+        verb: AdminVerb,
+        *,
+        provider: ProviderId = P,
+        account: str | None = None,
+        plan: VendorPlan | None = None,
+        reason: SwitchReason | None = None,
+        session: str | None = None,
+    ) -> aw.AdminActionV2:
+>       return aw.AdminActionV2(
+            v=2,
+            request_id="synthetic-action",
+            verb=verb,
+            device_id="synthetic-portal-device",
+            provider_id=provider,
+            account_id=account,
+            plan=plan,
+            switch_reason=reason,
+            session_id=session,
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AdminActionV2
+E         Value error, action fields do not match the verb [type=value_error, input_value={'v': 2, 'request_id': 's...ZZSWA984RZBZBTS3VZ4277'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+tests/unit/brain/test_admin.py:133: ValidationError
+_____ test_known_unsent_or_already_clean_report_retires_immediately[False] _____
+
+status_files = PosixPath('/scratch/basetemp/test_known_unsent_or_already_c0/synthetic-context-mount')
+tmp_path = PosixPath('/scratch/basetemp/test_known_unsent_or_already_c0')
+reported = False
+
+    @pytest.mark.parametrize("reported", [False, True])
+    def test_known_unsent_or_already_clean_report_retires_immediately(
+        status_files: Path,
+        tmp_path: Path,
+        reported: bool,
+    ) -> None:
+        async def run() -> None:
+            async with pipeline(tmp_path, status_files) as value:
+                value.verify()
+                if reported:
+                    await value.deliver()
+                    value.runtime.account_status(value.current, value.report())
+                cancel(value)
+                assert not status_path(value).exists()
+                assert value.sid not in value.runtime._status_pending
+                assert value.sid not in value.runtime._status_exchanges
+                assert not value.runtime._status_completed
+                assert (
+                    not value.channel.publications
+                    if not reported
+                    else len(value.channel.publications) == 1
+                )
+    
+>       asyncio.run(run())
+
+tests/unit/brain/test_status_cancel_cleanup_lifetime.py:133: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_status_cancel_cleanup_lifetime.py:122: in run
+    cancel(value)
+tests/unit/brain/test_status_cancel_cleanup_lifetime.py:43: in cancel
+    action(AdminVerb.SIGNIN_CANCEL, account=value.account, session=value.sid)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+verb = <AdminVerb.SIGNIN_CANCEL: 'brain.signin.cancel'>
+provider = <ProviderId.CLAUDE_CLI: 'claude_cli'>
+account = 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', plan = None, reason = None
+session = 'sgn_8RF3ANFPW6NSKCV8KJ7WEPWNY9'
+
+    def action(
+        verb: AdminVerb,
+        *,
+        provider: ProviderId = P,
+        account: str | None = None,
+        plan: VendorPlan | None = None,
+        reason: SwitchReason | None = None,
+        session: str | None = None,
+    ) -> aw.AdminActionV2:
+>       return aw.AdminActionV2(
+            v=2,
+            request_id="synthetic-action",
+            verb=verb,
+            device_id="synthetic-portal-device",
+            provider_id=provider,
+            account_id=account,
+            plan=plan,
+            switch_reason=reason,
+            session_id=session,
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AdminActionV2
+E         Value error, action fields do not match the verb [type=value_error, input_value={'v': 2, 'request_id': 's...ANFPW6NSKCV8KJ7WEPWNY9'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+tests/unit/brain/test_admin.py:133: ValidationError
+_____ test_known_unsent_or_already_clean_report_retires_immediately[True] ______
+
+status_files = PosixPath('/scratch/basetemp/test_known_unsent_or_already_c1/synthetic-context-mount')
+tmp_path = PosixPath('/scratch/basetemp/test_known_unsent_or_already_c1')
+reported = True
+
+    @pytest.mark.parametrize("reported", [False, True])
+    def test_known_unsent_or_already_clean_report_retires_immediately(
+        status_files: Path,
+        tmp_path: Path,
+        reported: bool,
+    ) -> None:
+        async def run() -> None:
+            async with pipeline(tmp_path, status_files) as value:
+                value.verify()
+                if reported:
+                    await value.deliver()
+                    value.runtime.account_status(value.current, value.report())
+                cancel(value)
+                assert not status_path(value).exists()
+                assert value.sid not in value.runtime._status_pending
+                assert value.sid not in value.runtime._status_exchanges
+                assert not value.runtime._status_completed
+                assert (
+                    not value.channel.publications
+                    if not reported
+                    else len(value.channel.publications) == 1
+                )
+    
+>       asyncio.run(run())
+
+tests/unit/brain/test_status_cancel_cleanup_lifetime.py:133: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_status_cancel_cleanup_lifetime.py:122: in run
+    cancel(value)
+tests/unit/brain/test_status_cancel_cleanup_lifetime.py:43: in cancel
+    action(AdminVerb.SIGNIN_CANCEL, account=value.account, session=value.sid)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+verb = <AdminVerb.SIGNIN_CANCEL: 'brain.signin.cancel'>
+provider = <ProviderId.CLAUDE_CLI: 'claude_cli'>
+account = 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', plan = None, reason = None
+session = 'sgn_3DV3X58G24HB884V2HF8V1X954'
+
+    def action(
+        verb: AdminVerb,
+        *,
+        provider: ProviderId = P,
+        account: str | None = None,
+        plan: VendorPlan | None = None,
+        reason: SwitchReason | None = None,
+        session: str | None = None,
+    ) -> aw.AdminActionV2:
+>       return aw.AdminActionV2(
+            v=2,
+            request_id="synthetic-action",
+            verb=verb,
+            device_id="synthetic-portal-device",
+            provider_id=provider,
+            account_id=account,
+            plan=plan,
+            switch_reason=reason,
+            session_id=session,
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AdminActionV2
+E         Value error, action fields do not match the verb [type=value_error, input_value={'v': 2, 'request_id': 's...X58G24HB884V2HF8V1X954'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+tests/unit/brain/test_admin.py:133: ValidationError
+______ test_popped_queue_without_delivery_proof_is_not_relabelled_unsent _______
+
+status_files = PosixPath('/scratch/basetemp/test_popped_queue_without_deli0/synthetic-context-mount')
+tmp_path = PosixPath('/scratch/basetemp/test_popped_queue_without_deli0')
+
+    def test_popped_queue_without_delivery_proof_is_not_relabelled_unsent(
+        status_files: Path,
+        tmp_path: Path,
+    ) -> None:
+        async def run() -> None:
+            async with pipeline(tmp_path, status_files) as value:
+                value.verify()
+                session, frame = value.runtime._outbox.popleft()
+                assert session is value.current
+                assert frame.verb is bw.LinkVerb.ACCOUNT_CHECK
+                raw = status_path(value).read_bytes()
+                cancel(value)
+                assert status_path(value).read_bytes() == raw
+                assert value.sid in value.runtime._status_exchanges
+                assert not value.channel.publications
+                await value.runtime._flush()
+                ack(value)
+                assert not status_path(value).exists()
+    
+>       asyncio.run(run())
+
+tests/unit/brain/test_status_cancel_cleanup_lifetime.py:155: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_status_cancel_cleanup_lifetime.py:147: in run
+    cancel(value)
+tests/unit/brain/test_status_cancel_cleanup_lifetime.py:43: in cancel
+    action(AdminVerb.SIGNIN_CANCEL, account=value.account, session=value.sid)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+verb = <AdminVerb.SIGNIN_CANCEL: 'brain.signin.cancel'>
+provider = <ProviderId.CLAUDE_CLI: 'claude_cli'>
+account = 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', plan = None, reason = None
+session = 'sgn_5G015AWTQ94NF01GBHS5HH4VVG'
+
+    def action(
+        verb: AdminVerb,
+        *,
+        provider: ProviderId = P,
+        account: str | None = None,
+        plan: VendorPlan | None = None,
+        reason: SwitchReason | None = None,
+        session: str | None = None,
+    ) -> aw.AdminActionV2:
+>       return aw.AdminActionV2(
+            v=2,
+            request_id="synthetic-action",
+            verb=verb,
+            device_id="synthetic-portal-device",
+            provider_id=provider,
+            account_id=account,
+            plan=plan,
+            switch_reason=reason,
+            session_id=session,
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AdminActionV2
+E         Value error, action fields do not match the verb [type=value_error, input_value={'v': 2, 'request_id': 's...5AWTQ94NF01GBHS5HH4VVG'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+tests/unit/brain/test_admin.py:133: ValidationError
+_ test_late_clean_current_report_only_retires_cancelled_operation[False-False] _
+
+status_files = PosixPath('/scratch/basetemp/test_late_clean_current_report0/synthetic-context-mount')
+tmp_path = PosixPath('/scratch/basetemp/test_late_clean_current_report0')
+cancel_sent = False, positive = False
+
+    @pytest.mark.parametrize("cancel_sent", [False, True])
+    @pytest.mark.parametrize("positive", [False, True])
+    def test_late_clean_current_report_only_retires_cancelled_operation(
+        status_files: Path,
+        tmp_path: Path,
+        cancel_sent: bool,
+        positive: bool,
+    ) -> None:
+        async def run() -> None:
+            async with pipeline(tmp_path, status_files) as value:
+                value.verify()
+                await value.deliver()
+                report = (
+                    value.report()
+                    if positive
+                    else value.report(
+                        signed_in=False, auth_method=None, reason=bw.BrainReason.NOT_SIGNED_IN
+                    )
+                )
+                cancel(value)
+                view = value.runtime.signin_view(value.sid)
+                if cancel_sent:
+                    await value.runtime._flush()
+                value.runtime.account_status(value.current, report)
+                assert not status_path(value).exists()
+                assert value.sid not in value.runtime._status_exchanges
+                assert value.sid not in value.runtime._status_pending
+                assert value.runtime.signin_view(value.sid) == view
+                assert not value.runtime._status_completed
+                assert P not in value.runtime._reports
+                assert not any(
+                    frame.verb is bw.LinkVerb.SIGNIN_CANCEL for _, frame in value.runtime._outbox
+                )
+                with pytest.raises(RuntimeRefusedError):
+                    value.done()
+                with pytest.raises(RuntimeRefusedError):
+                    value.runtime.account_status(value.current, report)
+                assert value.runtime.signin_view(value.sid) == view
+    
+>       asyncio.run(run())
+
+tests/unit/brain/test_status_cancel_cleanup_lifetime.py:197: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_status_cancel_cleanup_lifetime.py:177: in run
+    cancel(value)
+tests/unit/brain/test_status_cancel_cleanup_lifetime.py:43: in cancel
+    action(AdminVerb.SIGNIN_CANCEL, account=value.account, session=value.sid)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+verb = <AdminVerb.SIGNIN_CANCEL: 'brain.signin.cancel'>
+provider = <ProviderId.CLAUDE_CLI: 'claude_cli'>
+account = 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', plan = None, reason = None
+session = 'sgn_PEC9J7R35NDY6YBMBRHSC08FP2'
+
+    def action(
+        verb: AdminVerb,
+        *,
+        provider: ProviderId = P,
+        account: str | None = None,
+        plan: VendorPlan | None = None,
+        reason: SwitchReason | None = None,
+        session: str | None = None,
+    ) -> aw.AdminActionV2:
+>       return aw.AdminActionV2(
+            v=2,
+            request_id="synthetic-action",
+            verb=verb,
+            device_id="synthetic-portal-device",
+            provider_id=provider,
+            account_id=account,
+            plan=plan,
+            switch_reason=reason,
+            session_id=session,
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AdminActionV2
+E         Value error, action fields do not match the verb [type=value_error, input_value={'v': 2, 'request_id': 's...J7R35NDY6YBMBRHSC08FP2'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+tests/unit/brain/test_admin.py:133: ValidationError
+_ test_late_clean_current_report_only_retires_cancelled_operation[False-True] __
+
+status_files = PosixPath('/scratch/basetemp/test_late_clean_current_report1/synthetic-context-mount')
+tmp_path = PosixPath('/scratch/basetemp/test_late_clean_current_report1')
+cancel_sent = True, positive = False
+
+    @pytest.mark.parametrize("cancel_sent", [False, True])
+    @pytest.mark.parametrize("positive", [False, True])
+    def test_late_clean_current_report_only_retires_cancelled_operation(
+        status_files: Path,
+        tmp_path: Path,
+        cancel_sent: bool,
+        positive: bool,
+    ) -> None:
+        async def run() -> None:
+            async with pipeline(tmp_path, status_files) as value:
+                value.verify()
+                await value.deliver()
+                report = (
+                    value.report()
+                    if positive
+                    else value.report(
+                        signed_in=False, auth_method=None, reason=bw.BrainReason.NOT_SIGNED_IN
+                    )
+                )
+                cancel(value)
+                view = value.runtime.signin_view(value.sid)
+                if cancel_sent:
+                    await value.runtime._flush()
+                value.runtime.account_status(value.current, report)
+                assert not status_path(value).exists()
+                assert value.sid not in value.runtime._status_exchanges
+                assert value.sid not in value.runtime._status_pending
+                assert value.runtime.signin_view(value.sid) == view
+                assert not value.runtime._status_completed
+                assert P not in value.runtime._reports
+                assert not any(
+                    frame.verb is bw.LinkVerb.SIGNIN_CANCEL for _, frame in value.runtime._outbox
+                )
+                with pytest.raises(RuntimeRefusedError):
+                    value.done()
+                with pytest.raises(RuntimeRefusedError):
+                    value.runtime.account_status(value.current, report)
+                assert value.runtime.signin_view(value.sid) == view
+    
+>       asyncio.run(run())
+
+tests/unit/brain/test_status_cancel_cleanup_lifetime.py:197: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_status_cancel_cleanup_lifetime.py:177: in run
+    cancel(value)
+tests/unit/brain/test_status_cancel_cleanup_lifetime.py:43: in cancel
+    action(AdminVerb.SIGNIN_CANCEL, account=value.account, session=value.sid)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+verb = <AdminVerb.SIGNIN_CANCEL: 'brain.signin.cancel'>
+provider = <ProviderId.CLAUDE_CLI: 'claude_cli'>
+account = 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', plan = None, reason = None
+session = 'sgn_2PV5NFC2Q3V86PPDNT72GKJW44'
+
+    def action(
+        verb: AdminVerb,
+        *,
+        provider: ProviderId = P,
+        account: str | None = None,
+        plan: VendorPlan | None = None,
+        reason: SwitchReason | None = None,
+        session: str | None = None,
+    ) -> aw.AdminActionV2:
+>       return aw.AdminActionV2(
+            v=2,
+            request_id="synthetic-action",
+            verb=verb,
+            device_id="synthetic-portal-device",
+            provider_id=provider,
+            account_id=account,
+            plan=plan,
+            switch_reason=reason,
+            session_id=session,
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AdminActionV2
+E         Value error, action fields do not match the verb [type=value_error, input_value={'v': 2, 'request_id': 's...NFC2Q3V86PPDNT72GKJW44'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+tests/unit/brain/test_admin.py:133: ValidationError
+_ test_late_clean_current_report_only_retires_cancelled_operation[True-False] __
+
+status_files = PosixPath('/scratch/basetemp/test_late_clean_current_report2/synthetic-context-mount')
+tmp_path = PosixPath('/scratch/basetemp/test_late_clean_current_report2')
+cancel_sent = False, positive = True
+
+    @pytest.mark.parametrize("cancel_sent", [False, True])
+    @pytest.mark.parametrize("positive", [False, True])
+    def test_late_clean_current_report_only_retires_cancelled_operation(
+        status_files: Path,
+        tmp_path: Path,
+        cancel_sent: bool,
+        positive: bool,
+    ) -> None:
+        async def run() -> None:
+            async with pipeline(tmp_path, status_files) as value:
+                value.verify()
+                await value.deliver()
+                report = (
+                    value.report()
+                    if positive
+                    else value.report(
+                        signed_in=False, auth_method=None, reason=bw.BrainReason.NOT_SIGNED_IN
+                    )
+                )
+                cancel(value)
+                view = value.runtime.signin_view(value.sid)
+                if cancel_sent:
+                    await value.runtime._flush()
+                value.runtime.account_status(value.current, report)
+                assert not status_path(value).exists()
+                assert value.sid not in value.runtime._status_exchanges
+                assert value.sid not in value.runtime._status_pending
+                assert value.runtime.signin_view(value.sid) == view
+                assert not value.runtime._status_completed
+                assert P not in value.runtime._reports
+                assert not any(
+                    frame.verb is bw.LinkVerb.SIGNIN_CANCEL for _, frame in value.runtime._outbox
+                )
+                with pytest.raises(RuntimeRefusedError):
+                    value.done()
+                with pytest.raises(RuntimeRefusedError):
+                    value.runtime.account_status(value.current, report)
+                assert value.runtime.signin_view(value.sid) == view
+    
+>       asyncio.run(run())
+
+tests/unit/brain/test_status_cancel_cleanup_lifetime.py:197: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_status_cancel_cleanup_lifetime.py:177: in run
+    cancel(value)
+tests/unit/brain/test_status_cancel_cleanup_lifetime.py:43: in cancel
+    action(AdminVerb.SIGNIN_CANCEL, account=value.account, session=value.sid)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+verb = <AdminVerb.SIGNIN_CANCEL: 'brain.signin.cancel'>
+provider = <ProviderId.CLAUDE_CLI: 'claude_cli'>
+account = 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', plan = None, reason = None
+session = 'sgn_S61ETRCFJFYHSY4X0HAK12907F'
+
+    def action(
+        verb: AdminVerb,
+        *,
+        provider: ProviderId = P,
+        account: str | None = None,
+        plan: VendorPlan | None = None,
+        reason: SwitchReason | None = None,
+        session: str | None = None,
+    ) -> aw.AdminActionV2:
+>       return aw.AdminActionV2(
+            v=2,
+            request_id="synthetic-action",
+            verb=verb,
+            device_id="synthetic-portal-device",
+            provider_id=provider,
+            account_id=account,
+            plan=plan,
+            switch_reason=reason,
+            session_id=session,
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AdminActionV2
+E         Value error, action fields do not match the verb [type=value_error, input_value={'v': 2, 'request_id': 's...TRCFJFYHSY4X0HAK12907F'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+tests/unit/brain/test_admin.py:133: ValidationError
+__ test_late_clean_current_report_only_retires_cancelled_operation[True-True] __
+
+status_files = PosixPath('/scratch/basetemp/test_late_clean_current_report3/synthetic-context-mount')
+tmp_path = PosixPath('/scratch/basetemp/test_late_clean_current_report3')
+cancel_sent = True, positive = True
+
+    @pytest.mark.parametrize("cancel_sent", [False, True])
+    @pytest.mark.parametrize("positive", [False, True])
+    def test_late_clean_current_report_only_retires_cancelled_operation(
+        status_files: Path,
+        tmp_path: Path,
+        cancel_sent: bool,
+        positive: bool,
+    ) -> None:
+        async def run() -> None:
+            async with pipeline(tmp_path, status_files) as value:
+                value.verify()
+                await value.deliver()
+                report = (
+                    value.report()
+                    if positive
+                    else value.report(
+                        signed_in=False, auth_method=None, reason=bw.BrainReason.NOT_SIGNED_IN
+                    )
+                )
+                cancel(value)
+                view = value.runtime.signin_view(value.sid)
+                if cancel_sent:
+                    await value.runtime._flush()
+                value.runtime.account_status(value.current, report)
+                assert not status_path(value).exists()
+                assert value.sid not in value.runtime._status_exchanges
+                assert value.sid not in value.runtime._status_pending
+                assert value.runtime.signin_view(value.sid) == view
+                assert not value.runtime._status_completed
+                assert P not in value.runtime._reports
+                assert not any(
+                    frame.verb is bw.LinkVerb.SIGNIN_CANCEL for _, frame in value.runtime._outbox
+                )
+                with pytest.raises(RuntimeRefusedError):
+                    value.done()
+                with pytest.raises(RuntimeRefusedError):
+                    value.runtime.account_status(value.current, report)
+                assert value.runtime.signin_view(value.sid) == view
+    
+>       asyncio.run(run())
+
+tests/unit/brain/test_status_cancel_cleanup_lifetime.py:197: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_status_cancel_cleanup_lifetime.py:177: in run
+    cancel(value)
+tests/unit/brain/test_status_cancel_cleanup_lifetime.py:43: in cancel
+    action(AdminVerb.SIGNIN_CANCEL, account=value.account, session=value.sid)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+verb = <AdminVerb.SIGNIN_CANCEL: 'brain.signin.cancel'>
+provider = <ProviderId.CLAUDE_CLI: 'claude_cli'>
+account = 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', plan = None, reason = None
+session = 'sgn_NTHX9EM24BB063CVS9YRE7ME3H'
+
+    def action(
+        verb: AdminVerb,
+        *,
+        provider: ProviderId = P,
+        account: str | None = None,
+        plan: VendorPlan | None = None,
+        reason: SwitchReason | None = None,
+        session: str | None = None,
+    ) -> aw.AdminActionV2:
+>       return aw.AdminActionV2(
+            v=2,
+            request_id="synthetic-action",
+            verb=verb,
+            device_id="synthetic-portal-device",
+            provider_id=provider,
+            account_id=account,
+            plan=plan,
+            switch_reason=reason,
+            session_id=session,
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AdminActionV2
+E         Value error, action fields do not match the verb [type=value_error, input_value={'v': 2, 'request_id': 's...9EM24BB063CVS9YRE7ME3H'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+tests/unit/brain/test_admin.py:133: ValidationError
+_ test_foreign_or_stale_late_report_cannot_retire_the_current_permit[account] __
+
+status_files = PosixPath('/scratch/basetemp/test_foreign_or_stale_late_rep0/synthetic-context-mount')
+tmp_path = PosixPath('/scratch/basetemp/test_foreign_or_stale_late_rep0')
+fault = 'account'
+
+    @pytest.mark.parametrize(
+        "fault", ["account", "sid", "operation", "hash", "tree", "past", "future", "foreign"]
+    )
+    def test_foreign_or_stale_late_report_cannot_retire_the_current_permit(
+        status_files: Path,
+        tmp_path: Path,
+        fault: str,
+    ) -> None:
+        async def run() -> None:
+            async with pipeline(tmp_path, status_files) as value:
+                value.verify()
+                await value.deliver()
+                cancel(value)
+                raw = status_path(value).read_bytes()
+                changes: dict[str, object] = {}
+                if fault == "account":
+                    changes["account_id"] = "acc_" + "2" * 26
+                elif fault == "sid":
+                    changes["session_id"] = "sgn_" + "2" * 26
+                elif fault == "operation":
+                    changes["operation_id"] = "f" * 64
+                elif fault == "hash":
+                    changes["context_sha256"] = "f" * 64
+                elif fault == "tree":
+                    changes["tree_sha256"] = "f" * 64
+                elif fault == "past":
+                    changes["observed_utc_ns"] = (
+                        value.runtime._status_exchanges[value.sid].issued_utc_ns - 1
+                    )
+                elif fault == "future":
+                    changes["observed_utc_ns"] = value.clock.now_utc_ns() + NS_PER_S
+                report = value.report(**changes)
+                with pytest.raises(RuntimeRefusedError):
+                    value.runtime.account_status(
+                        replace(value.current) if fault == "foreign" else value.current, report
+                    )
+                assert status_path(value).read_bytes() == raw
+                assert value.sid in value.runtime._status_exchanges
+                assert not value.runtime._status_completed
+                await value.runtime._flush()
+                ack(value)
+    
+>       asyncio.run(run())
+
+tests/unit/brain/test_status_cancel_cleanup_lifetime.py:242: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_status_cancel_cleanup_lifetime.py:212: in run
+    cancel(value)
+tests/unit/brain/test_status_cancel_cleanup_lifetime.py:43: in cancel
+    action(AdminVerb.SIGNIN_CANCEL, account=value.account, session=value.sid)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+verb = <AdminVerb.SIGNIN_CANCEL: 'brain.signin.cancel'>
+provider = <ProviderId.CLAUDE_CLI: 'claude_cli'>
+account = 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', plan = None, reason = None
+session = 'sgn_RYQX7TTAEQZ1E5AEJH1AZ9660E'
+
+    def action(
+        verb: AdminVerb,
+        *,
+        provider: ProviderId = P,
+        account: str | None = None,
+        plan: VendorPlan | None = None,
+        reason: SwitchReason | None = None,
+        session: str | None = None,
+    ) -> aw.AdminActionV2:
+>       return aw.AdminActionV2(
+            v=2,
+            request_id="synthetic-action",
+            verb=verb,
+            device_id="synthetic-portal-device",
+            provider_id=provider,
+            account_id=account,
+            plan=plan,
+            switch_reason=reason,
+            session_id=session,
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AdminActionV2
+E         Value error, action fields do not match the verb [type=value_error, input_value={'v': 2, 'request_id': 's...7TTAEQZ1E5AEJH1AZ9660E'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+tests/unit/brain/test_admin.py:133: ValidationError
+___ test_foreign_or_stale_late_report_cannot_retire_the_current_permit[sid] ____
+
+status_files = PosixPath('/scratch/basetemp/test_foreign_or_stale_late_rep1/synthetic-context-mount')
+tmp_path = PosixPath('/scratch/basetemp/test_foreign_or_stale_late_rep1')
+fault = 'sid'
+
+    @pytest.mark.parametrize(
+        "fault", ["account", "sid", "operation", "hash", "tree", "past", "future", "foreign"]
+    )
+    def test_foreign_or_stale_late_report_cannot_retire_the_current_permit(
+        status_files: Path,
+        tmp_path: Path,
+        fault: str,
+    ) -> None:
+        async def run() -> None:
+            async with pipeline(tmp_path, status_files) as value:
+                value.verify()
+                await value.deliver()
+                cancel(value)
+                raw = status_path(value).read_bytes()
+                changes: dict[str, object] = {}
+                if fault == "account":
+                    changes["account_id"] = "acc_" + "2" * 26
+                elif fault == "sid":
+                    changes["session_id"] = "sgn_" + "2" * 26
+                elif fault == "operation":
+                    changes["operation_id"] = "f" * 64
+                elif fault == "hash":
+                    changes["context_sha256"] = "f" * 64
+                elif fault == "tree":
+                    changes["tree_sha256"] = "f" * 64
+                elif fault == "past":
+                    changes["observed_utc_ns"] = (
+                        value.runtime._status_exchanges[value.sid].issued_utc_ns - 1
+                    )
+                elif fault == "future":
+                    changes["observed_utc_ns"] = value.clock.now_utc_ns() + NS_PER_S
+                report = value.report(**changes)
+                with pytest.raises(RuntimeRefusedError):
+                    value.runtime.account_status(
+                        replace(value.current) if fault == "foreign" else value.current, report
+                    )
+                assert status_path(value).read_bytes() == raw
+                assert value.sid in value.runtime._status_exchanges
+                assert not value.runtime._status_completed
+                await value.runtime._flush()
+                ack(value)
+    
+>       asyncio.run(run())
+
+tests/unit/brain/test_status_cancel_cleanup_lifetime.py:242: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_status_cancel_cleanup_lifetime.py:212: in run
+    cancel(value)
+tests/unit/brain/test_status_cancel_cleanup_lifetime.py:43: in cancel
+    action(AdminVerb.SIGNIN_CANCEL, account=value.account, session=value.sid)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+verb = <AdminVerb.SIGNIN_CANCEL: 'brain.signin.cancel'>
+provider = <ProviderId.CLAUDE_CLI: 'claude_cli'>
+account = 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', plan = None, reason = None
+session = 'sgn_KYBC55TPCKK8AHGAKCYQEN7K9Q'
+
+    def action(
+        verb: AdminVerb,
+        *,
+        provider: ProviderId = P,
+        account: str | None = None,
+        plan: VendorPlan | None = None,
+        reason: SwitchReason | None = None,
+        session: str | None = None,
+    ) -> aw.AdminActionV2:
+>       return aw.AdminActionV2(
+            v=2,
+            request_id="synthetic-action",
+            verb=verb,
+            device_id="synthetic-portal-device",
+            provider_id=provider,
+            account_id=account,
+            plan=plan,
+            switch_reason=reason,
+            session_id=session,
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AdminActionV2
+E         Value error, action fields do not match the verb [type=value_error, input_value={'v': 2, 'request_id': 's...55TPCKK8AHGAKCYQEN7K9Q'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+tests/unit/brain/test_admin.py:133: ValidationError
+_ test_foreign_or_stale_late_report_cannot_retire_the_current_permit[operation] _
+
+status_files = PosixPath('/scratch/basetemp/test_foreign_or_stale_late_rep2/synthetic-context-mount')
+tmp_path = PosixPath('/scratch/basetemp/test_foreign_or_stale_late_rep2')
+fault = 'operation'
+
+    @pytest.mark.parametrize(
+        "fault", ["account", "sid", "operation", "hash", "tree", "past", "future", "foreign"]
+    )
+    def test_foreign_or_stale_late_report_cannot_retire_the_current_permit(
+        status_files: Path,
+        tmp_path: Path,
+        fault: str,
+    ) -> None:
+        async def run() -> None:
+            async with pipeline(tmp_path, status_files) as value:
+                value.verify()
+                await value.deliver()
+                cancel(value)
+                raw = status_path(value).read_bytes()
+                changes: dict[str, object] = {}
+                if fault == "account":
+                    changes["account_id"] = "acc_" + "2" * 26
+                elif fault == "sid":
+                    changes["session_id"] = "sgn_" + "2" * 26
+                elif fault == "operation":
+                    changes["operation_id"] = "f" * 64
+                elif fault == "hash":
+                    changes["context_sha256"] = "f" * 64
+                elif fault == "tree":
+                    changes["tree_sha256"] = "f" * 64
+                elif fault == "past":
+                    changes["observed_utc_ns"] = (
+                        value.runtime._status_exchanges[value.sid].issued_utc_ns - 1
+                    )
+                elif fault == "future":
+                    changes["observed_utc_ns"] = value.clock.now_utc_ns() + NS_PER_S
+                report = value.report(**changes)
+                with pytest.raises(RuntimeRefusedError):
+                    value.runtime.account_status(
+                        replace(value.current) if fault == "foreign" else value.current, report
+                    )
+                assert status_path(value).read_bytes() == raw
+                assert value.sid in value.runtime._status_exchanges
+                assert not value.runtime._status_completed
+                await value.runtime._flush()
+                ack(value)
+    
+>       asyncio.run(run())
+
+tests/unit/brain/test_status_cancel_cleanup_lifetime.py:242: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_status_cancel_cleanup_lifetime.py:212: in run
+    cancel(value)
+tests/unit/brain/test_status_cancel_cleanup_lifetime.py:43: in cancel
+    action(AdminVerb.SIGNIN_CANCEL, account=value.account, session=value.sid)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+verb = <AdminVerb.SIGNIN_CANCEL: 'brain.signin.cancel'>
+provider = <ProviderId.CLAUDE_CLI: 'claude_cli'>
+account = 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', plan = None, reason = None
+session = 'sgn_YSEBQ7FR79WR3AMD193KEDCHRD'
+
+    def action(
+        verb: AdminVerb,
+        *,
+        provider: ProviderId = P,
+        account: str | None = None,
+        plan: VendorPlan | None = None,
+        reason: SwitchReason | None = None,
+        session: str | None = None,
+    ) -> aw.AdminActionV2:
+>       return aw.AdminActionV2(
+            v=2,
+            request_id="synthetic-action",
+            verb=verb,
+            device_id="synthetic-portal-device",
+            provider_id=provider,
+            account_id=account,
+            plan=plan,
+            switch_reason=reason,
+            session_id=session,
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AdminActionV2
+E         Value error, action fields do not match the verb [type=value_error, input_value={'v': 2, 'request_id': 's...Q7FR79WR3AMD193KEDCHRD'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+tests/unit/brain/test_admin.py:133: ValidationError
+___ test_foreign_or_stale_late_report_cannot_retire_the_current_permit[hash] ___
+
+status_files = PosixPath('/scratch/basetemp/test_foreign_or_stale_late_rep3/synthetic-context-mount')
+tmp_path = PosixPath('/scratch/basetemp/test_foreign_or_stale_late_rep3')
+fault = 'hash'
+
+    @pytest.mark.parametrize(
+        "fault", ["account", "sid", "operation", "hash", "tree", "past", "future", "foreign"]
+    )
+    def test_foreign_or_stale_late_report_cannot_retire_the_current_permit(
+        status_files: Path,
+        tmp_path: Path,
+        fault: str,
+    ) -> None:
+        async def run() -> None:
+            async with pipeline(tmp_path, status_files) as value:
+                value.verify()
+                await value.deliver()
+                cancel(value)
+                raw = status_path(value).read_bytes()
+                changes: dict[str, object] = {}
+                if fault == "account":
+                    changes["account_id"] = "acc_" + "2" * 26
+                elif fault == "sid":
+                    changes["session_id"] = "sgn_" + "2" * 26
+                elif fault == "operation":
+                    changes["operation_id"] = "f" * 64
+                elif fault == "hash":
+                    changes["context_sha256"] = "f" * 64
+                elif fault == "tree":
+                    changes["tree_sha256"] = "f" * 64
+                elif fault == "past":
+                    changes["observed_utc_ns"] = (
+                        value.runtime._status_exchanges[value.sid].issued_utc_ns - 1
+                    )
+                elif fault == "future":
+                    changes["observed_utc_ns"] = value.clock.now_utc_ns() + NS_PER_S
+                report = value.report(**changes)
+                with pytest.raises(RuntimeRefusedError):
+                    value.runtime.account_status(
+                        replace(value.current) if fault == "foreign" else value.current, report
+                    )
+                assert status_path(value).read_bytes() == raw
+                assert value.sid in value.runtime._status_exchanges
+                assert not value.runtime._status_completed
+                await value.runtime._flush()
+                ack(value)
+    
+>       asyncio.run(run())
+
+tests/unit/brain/test_status_cancel_cleanup_lifetime.py:242: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_status_cancel_cleanup_lifetime.py:212: in run
+    cancel(value)
+tests/unit/brain/test_status_cancel_cleanup_lifetime.py:43: in cancel
+    action(AdminVerb.SIGNIN_CANCEL, account=value.account, session=value.sid)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+verb = <AdminVerb.SIGNIN_CANCEL: 'brain.signin.cancel'>
+provider = <ProviderId.CLAUDE_CLI: 'claude_cli'>
+account = 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', plan = None, reason = None
+session = 'sgn_VQMC25EH22XVPAHQQM28Q0FJ45'
+
+    def action(
+        verb: AdminVerb,
+        *,
+        provider: ProviderId = P,
+        account: str | None = None,
+        plan: VendorPlan | None = None,
+        reason: SwitchReason | None = None,
+        session: str | None = None,
+    ) -> aw.AdminActionV2:
+>       return aw.AdminActionV2(
+            v=2,
+            request_id="synthetic-action",
+            verb=verb,
+            device_id="synthetic-portal-device",
+            provider_id=provider,
+            account_id=account,
+            plan=plan,
+            switch_reason=reason,
+            session_id=session,
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AdminActionV2
+E         Value error, action fields do not match the verb [type=value_error, input_value={'v': 2, 'request_id': 's...25EH22XVPAHQQM28Q0FJ45'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+tests/unit/brain/test_admin.py:133: ValidationError
+___ test_foreign_or_stale_late_report_cannot_retire_the_current_permit[tree] ___
+
+status_files = PosixPath('/scratch/basetemp/test_foreign_or_stale_late_rep4/synthetic-context-mount')
+tmp_path = PosixPath('/scratch/basetemp/test_foreign_or_stale_late_rep4')
+fault = 'tree'
+
+    @pytest.mark.parametrize(
+        "fault", ["account", "sid", "operation", "hash", "tree", "past", "future", "foreign"]
+    )
+    def test_foreign_or_stale_late_report_cannot_retire_the_current_permit(
+        status_files: Path,
+        tmp_path: Path,
+        fault: str,
+    ) -> None:
+        async def run() -> None:
+            async with pipeline(tmp_path, status_files) as value:
+                value.verify()
+                await value.deliver()
+                cancel(value)
+                raw = status_path(value).read_bytes()
+                changes: dict[str, object] = {}
+                if fault == "account":
+                    changes["account_id"] = "acc_" + "2" * 26
+                elif fault == "sid":
+                    changes["session_id"] = "sgn_" + "2" * 26
+                elif fault == "operation":
+                    changes["operation_id"] = "f" * 64
+                elif fault == "hash":
+                    changes["context_sha256"] = "f" * 64
+                elif fault == "tree":
+                    changes["tree_sha256"] = "f" * 64
+                elif fault == "past":
+                    changes["observed_utc_ns"] = (
+                        value.runtime._status_exchanges[value.sid].issued_utc_ns - 1
+                    )
+                elif fault == "future":
+                    changes["observed_utc_ns"] = value.clock.now_utc_ns() + NS_PER_S
+                report = value.report(**changes)
+                with pytest.raises(RuntimeRefusedError):
+                    value.runtime.account_status(
+                        replace(value.current) if fault == "foreign" else value.current, report
+                    )
+                assert status_path(value).read_bytes() == raw
+                assert value.sid in value.runtime._status_exchanges
+                assert not value.runtime._status_completed
+                await value.runtime._flush()
+                ack(value)
+    
+>       asyncio.run(run())
+
+tests/unit/brain/test_status_cancel_cleanup_lifetime.py:242: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_status_cancel_cleanup_lifetime.py:212: in run
+    cancel(value)
+tests/unit/brain/test_status_cancel_cleanup_lifetime.py:43: in cancel
+    action(AdminVerb.SIGNIN_CANCEL, account=value.account, session=value.sid)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+verb = <AdminVerb.SIGNIN_CANCEL: 'brain.signin.cancel'>
+provider = <ProviderId.CLAUDE_CLI: 'claude_cli'>
+account = 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', plan = None, reason = None
+session = 'sgn_QM8DEXZYKW7MX8NJJHAQ343CDC'
+
+    def action(
+        verb: AdminVerb,
+        *,
+        provider: ProviderId = P,
+        account: str | None = None,
+        plan: VendorPlan | None = None,
+        reason: SwitchReason | None = None,
+        session: str | None = None,
+    ) -> aw.AdminActionV2:
+>       return aw.AdminActionV2(
+            v=2,
+            request_id="synthetic-action",
+            verb=verb,
+            device_id="synthetic-portal-device",
+            provider_id=provider,
+            account_id=account,
+            plan=plan,
+            switch_reason=reason,
+            session_id=session,
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AdminActionV2
+E         Value error, action fields do not match the verb [type=value_error, input_value={'v': 2, 'request_id': 's...EXZYKW7MX8NJJHAQ343CDC'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+tests/unit/brain/test_admin.py:133: ValidationError
+___ test_foreign_or_stale_late_report_cannot_retire_the_current_permit[past] ___
+
+status_files = PosixPath('/scratch/basetemp/test_foreign_or_stale_late_rep5/synthetic-context-mount')
+tmp_path = PosixPath('/scratch/basetemp/test_foreign_or_stale_late_rep5')
+fault = 'past'
+
+    @pytest.mark.parametrize(
+        "fault", ["account", "sid", "operation", "hash", "tree", "past", "future", "foreign"]
+    )
+    def test_foreign_or_stale_late_report_cannot_retire_the_current_permit(
+        status_files: Path,
+        tmp_path: Path,
+        fault: str,
+    ) -> None:
+        async def run() -> None:
+            async with pipeline(tmp_path, status_files) as value:
+                value.verify()
+                await value.deliver()
+                cancel(value)
+                raw = status_path(value).read_bytes()
+                changes: dict[str, object] = {}
+                if fault == "account":
+                    changes["account_id"] = "acc_" + "2" * 26
+                elif fault == "sid":
+                    changes["session_id"] = "sgn_" + "2" * 26
+                elif fault == "operation":
+                    changes["operation_id"] = "f" * 64
+                elif fault == "hash":
+                    changes["context_sha256"] = "f" * 64
+                elif fault == "tree":
+                    changes["tree_sha256"] = "f" * 64
+                elif fault == "past":
+                    changes["observed_utc_ns"] = (
+                        value.runtime._status_exchanges[value.sid].issued_utc_ns - 1
+                    )
+                elif fault == "future":
+                    changes["observed_utc_ns"] = value.clock.now_utc_ns() + NS_PER_S
+                report = value.report(**changes)
+                with pytest.raises(RuntimeRefusedError):
+                    value.runtime.account_status(
+                        replace(value.current) if fault == "foreign" else value.current, report
+                    )
+                assert status_path(value).read_bytes() == raw
+                assert value.sid in value.runtime._status_exchanges
+                assert not value.runtime._status_completed
+                await value.runtime._flush()
+                ack(value)
+    
+>       asyncio.run(run())
+
+tests/unit/brain/test_status_cancel_cleanup_lifetime.py:242: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_status_cancel_cleanup_lifetime.py:212: in run
+    cancel(value)
+tests/unit/brain/test_status_cancel_cleanup_lifetime.py:43: in cancel
+    action(AdminVerb.SIGNIN_CANCEL, account=value.account, session=value.sid)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+verb = <AdminVerb.SIGNIN_CANCEL: 'brain.signin.cancel'>
+provider = <ProviderId.CLAUDE_CLI: 'claude_cli'>
+account = 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', plan = None, reason = None
+session = 'sgn_ZPM4QE6HSVHV4N88TCC0E2DYNZ'
+
+    def action(
+        verb: AdminVerb,
+        *,
+        provider: ProviderId = P,
+        account: str | None = None,
+        plan: VendorPlan | None = None,
+        reason: SwitchReason | None = None,
+        session: str | None = None,
+    ) -> aw.AdminActionV2:
+>       return aw.AdminActionV2(
+            v=2,
+            request_id="synthetic-action",
+            verb=verb,
+            device_id="synthetic-portal-device",
+            provider_id=provider,
+            account_id=account,
+            plan=plan,
+            switch_reason=reason,
+            session_id=session,
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AdminActionV2
+E         Value error, action fields do not match the verb [type=value_error, input_value={'v': 2, 'request_id': 's...QE6HSVHV4N88TCC0E2DYNZ'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+tests/unit/brain/test_admin.py:133: ValidationError
+__ test_foreign_or_stale_late_report_cannot_retire_the_current_permit[future] __
+
+status_files = PosixPath('/scratch/basetemp/test_foreign_or_stale_late_rep6/synthetic-context-mount')
+tmp_path = PosixPath('/scratch/basetemp/test_foreign_or_stale_late_rep6')
+fault = 'future'
+
+    @pytest.mark.parametrize(
+        "fault", ["account", "sid", "operation", "hash", "tree", "past", "future", "foreign"]
+    )
+    def test_foreign_or_stale_late_report_cannot_retire_the_current_permit(
+        status_files: Path,
+        tmp_path: Path,
+        fault: str,
+    ) -> None:
+        async def run() -> None:
+            async with pipeline(tmp_path, status_files) as value:
+                value.verify()
+                await value.deliver()
+                cancel(value)
+                raw = status_path(value).read_bytes()
+                changes: dict[str, object] = {}
+                if fault == "account":
+                    changes["account_id"] = "acc_" + "2" * 26
+                elif fault == "sid":
+                    changes["session_id"] = "sgn_" + "2" * 26
+                elif fault == "operation":
+                    changes["operation_id"] = "f" * 64
+                elif fault == "hash":
+                    changes["context_sha256"] = "f" * 64
+                elif fault == "tree":
+                    changes["tree_sha256"] = "f" * 64
+                elif fault == "past":
+                    changes["observed_utc_ns"] = (
+                        value.runtime._status_exchanges[value.sid].issued_utc_ns - 1
+                    )
+                elif fault == "future":
+                    changes["observed_utc_ns"] = value.clock.now_utc_ns() + NS_PER_S
+                report = value.report(**changes)
+                with pytest.raises(RuntimeRefusedError):
+                    value.runtime.account_status(
+                        replace(value.current) if fault == "foreign" else value.current, report
+                    )
+                assert status_path(value).read_bytes() == raw
+                assert value.sid in value.runtime._status_exchanges
+                assert not value.runtime._status_completed
+                await value.runtime._flush()
+                ack(value)
+    
+>       asyncio.run(run())
+
+tests/unit/brain/test_status_cancel_cleanup_lifetime.py:242: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_status_cancel_cleanup_lifetime.py:212: in run
+    cancel(value)
+tests/unit/brain/test_status_cancel_cleanup_lifetime.py:43: in cancel
+    action(AdminVerb.SIGNIN_CANCEL, account=value.account, session=value.sid)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+verb = <AdminVerb.SIGNIN_CANCEL: 'brain.signin.cancel'>
+provider = <ProviderId.CLAUDE_CLI: 'claude_cli'>
+account = 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', plan = None, reason = None
+session = 'sgn_5KEESXR8P8MGP8ST1E9QAX73FH'
+
+    def action(
+        verb: AdminVerb,
+        *,
+        provider: ProviderId = P,
+        account: str | None = None,
+        plan: VendorPlan | None = None,
+        reason: SwitchReason | None = None,
+        session: str | None = None,
+    ) -> aw.AdminActionV2:
+>       return aw.AdminActionV2(
+            v=2,
+            request_id="synthetic-action",
+            verb=verb,
+            device_id="synthetic-portal-device",
+            provider_id=provider,
+            account_id=account,
+            plan=plan,
+            switch_reason=reason,
+            session_id=session,
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AdminActionV2
+E         Value error, action fields do not match the verb [type=value_error, input_value={'v': 2, 'request_id': 's...SXR8P8MGP8ST1E9QAX73FH'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+tests/unit/brain/test_admin.py:133: ValidationError
+_ test_foreign_or_stale_late_report_cannot_retire_the_current_permit[foreign] __
+
+status_files = PosixPath('/scratch/basetemp/test_foreign_or_stale_late_rep7/synthetic-context-mount')
+tmp_path = PosixPath('/scratch/basetemp/test_foreign_or_stale_late_rep7')
+fault = 'foreign'
+
+    @pytest.mark.parametrize(
+        "fault", ["account", "sid", "operation", "hash", "tree", "past", "future", "foreign"]
+    )
+    def test_foreign_or_stale_late_report_cannot_retire_the_current_permit(
+        status_files: Path,
+        tmp_path: Path,
+        fault: str,
+    ) -> None:
+        async def run() -> None:
+            async with pipeline(tmp_path, status_files) as value:
+                value.verify()
+                await value.deliver()
+                cancel(value)
+                raw = status_path(value).read_bytes()
+                changes: dict[str, object] = {}
+                if fault == "account":
+                    changes["account_id"] = "acc_" + "2" * 26
+                elif fault == "sid":
+                    changes["session_id"] = "sgn_" + "2" * 26
+                elif fault == "operation":
+                    changes["operation_id"] = "f" * 64
+                elif fault == "hash":
+                    changes["context_sha256"] = "f" * 64
+                elif fault == "tree":
+                    changes["tree_sha256"] = "f" * 64
+                elif fault == "past":
+                    changes["observed_utc_ns"] = (
+                        value.runtime._status_exchanges[value.sid].issued_utc_ns - 1
+                    )
+                elif fault == "future":
+                    changes["observed_utc_ns"] = value.clock.now_utc_ns() + NS_PER_S
+                report = value.report(**changes)
+                with pytest.raises(RuntimeRefusedError):
+                    value.runtime.account_status(
+                        replace(value.current) if fault == "foreign" else value.current, report
+                    )
+                assert status_path(value).read_bytes() == raw
+                assert value.sid in value.runtime._status_exchanges
+                assert not value.runtime._status_completed
+                await value.runtime._flush()
+                ack(value)
+    
+>       asyncio.run(run())
+
+tests/unit/brain/test_status_cancel_cleanup_lifetime.py:242: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_status_cancel_cleanup_lifetime.py:212: in run
+    cancel(value)
+tests/unit/brain/test_status_cancel_cleanup_lifetime.py:43: in cancel
+    action(AdminVerb.SIGNIN_CANCEL, account=value.account, session=value.sid)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+verb = <AdminVerb.SIGNIN_CANCEL: 'brain.signin.cancel'>
+provider = <ProviderId.CLAUDE_CLI: 'claude_cli'>
+account = 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', plan = None, reason = None
+session = 'sgn_SZDF054KMVP4E4PJ9GF1A40D2T'
+
+    def action(
+        verb: AdminVerb,
+        *,
+        provider: ProviderId = P,
+        account: str | None = None,
+        plan: VendorPlan | None = None,
+        reason: SwitchReason | None = None,
+        session: str | None = None,
+    ) -> aw.AdminActionV2:
+>       return aw.AdminActionV2(
+            v=2,
+            request_id="synthetic-action",
+            verb=verb,
+            device_id="synthetic-portal-device",
+            provider_id=provider,
+            account_id=account,
+            plan=plan,
+            switch_reason=reason,
+            session_id=session,
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AdminActionV2
+E         Value error, action fields do not match the verb [type=value_error, input_value={'v': 2, 'request_id': 's...054KMVP4E4PJ9GF1A40D2T'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+tests/unit/brain/test_admin.py:133: ValidationError
+____ test_real_retirement_custody_failure_preserves_io_debt_after_clean_ack ____
+
+status_files = PosixPath('/scratch/basetemp/test_real_retirement_custody_f0/synthetic-context-mount')
+tmp_path = PosixPath('/scratch/basetemp/test_real_retirement_custody_f0')
+
+    def test_real_retirement_custody_failure_preserves_io_debt_after_clean_ack(
+        status_files: Path,
+        tmp_path: Path,
+    ) -> None:
+        async def run() -> None:
+            async with pipeline(tmp_path, status_files) as value:
+                value.verify()
+                await value.deliver()
+                cancel(value)
+                await value.runtime._flush()
+                path = status_path(value)
+                raw = path.read_bytes()
+                path.chmod(0o600)
+                before = path.stat()
+                ack(value)
+                assert path.read_bytes() == raw
+                assert (path.stat().st_dev, path.stat().st_ino, path.stat().st_mode) == (
+                    before.st_dev,
+                    before.st_ino,
+                    before.st_mode,
+                )
+                assert value.sid in value.runtime._status_pending
+                assert value.runtime._status_context_failed
+                assert not value.runtime.available
+                assert not value.runtime._status_completed
+                with pytest.raises(RuntimeRefusedError, match="STATUS_CONTEXT_RETIREMENT_UNCONFIRMED"):
+                    value.runtime.check_context_retirement()
+    
+>       asyncio.run(run())
+
+tests/unit/brain/test_status_cancel_cleanup_lifetime.py:318: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_status_cancel_cleanup_lifetime.py:298: in run
+    cancel(value)
+tests/unit/brain/test_status_cancel_cleanup_lifetime.py:43: in cancel
+    action(AdminVerb.SIGNIN_CANCEL, account=value.account, session=value.sid)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+verb = <AdminVerb.SIGNIN_CANCEL: 'brain.signin.cancel'>
+provider = <ProviderId.CLAUDE_CLI: 'claude_cli'>
+account = 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', plan = None, reason = None
+session = 'sgn_535G90YZK5YM2TNPYY9315KR38'
+
+    def action(
+        verb: AdminVerb,
+        *,
+        provider: ProviderId = P,
+        account: str | None = None,
+        plan: VendorPlan | None = None,
+        reason: SwitchReason | None = None,
+        session: str | None = None,
+    ) -> aw.AdminActionV2:
+>       return aw.AdminActionV2(
+            v=2,
+            request_id="synthetic-action",
+            verb=verb,
+            device_id="synthetic-portal-device",
+            provider_id=provider,
+            account_id=account,
+            plan=plan,
+            switch_reason=reason,
+            session_id=session,
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AdminActionV2
+E         Value error, action fields do not match the verb [type=value_error, input_value={'v': 2, 'request_id': 's...90YZK5YM2TNPYY9315KR38'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+tests/unit/brain/test_admin.py:133: ValidationError
+___ test_sending_cancel_retains_original_fence_input_until_late_clean_result ___
+
+status_files = PosixPath('/scratch/basetemp/test_sending_cancel_retains_or0/synthetic-context-mount')
+tmp_path = PosixPath('/scratch/basetemp/test_sending_cancel_retains_or0')
+
+    def test_sending_cancel_retains_original_fence_input_until_late_clean_result(
+        status_files: Path,
+        tmp_path: Path,
+    ) -> None:
+        async def run() -> None:
+            async with pipeline(tmp_path, status_files) as value:
+                value.verify()
+                value.channel.release = asyncio.Event()
+                flushing = asyncio.create_task(value.runtime._flush())
+                try:
+                    await value.channel.entered.wait()
+                    assert value.runtime._sending[P] == 1
+                    raw = status_path(value).read_bytes()
+                    cancel(value)
+                    assert status_path(value).read_bytes() == raw
+                    assert value.sid in value.runtime._status_pending
+                    value.channel.release.set()
+                    await flushing
+                    checks = []
+                    while not value.channel.sent.empty():
+                        frame = value.channel.sent.get_nowait()
+                        if frame.verb is bw.LinkVerb.ACCOUNT_CHECK:
+                            checks.append(frame.body)
+                    assert len(checks) == 1
+                    assert type(checks[0]) is bw.AccountStatusCheckV1
+                    value.check = checks[0]
+                    value.runtime.account_status(value.current, value.report())
+                    assert not status_path(value).exists()
+                    assert not value.runtime._status_exchanges
+                    assert not value.runtime._status_completed
+                    with pytest.raises(RuntimeRefusedError):
+                        value.done()
+                finally:
+                    value.channel.release.set()
+                    await asyncio.gather(flushing, return_exceptions=True)
+    
+>       asyncio.run(run())
+
+tests/unit/brain/test_status_cancel_cleanup_lifetime.py:357: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_status_cancel_cleanup_lifetime.py:334: in run
+    cancel(value)
+tests/unit/brain/test_status_cancel_cleanup_lifetime.py:43: in cancel
+    action(AdminVerb.SIGNIN_CANCEL, account=value.account, session=value.sid)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+verb = <AdminVerb.SIGNIN_CANCEL: 'brain.signin.cancel'>
+provider = <ProviderId.CLAUDE_CLI: 'claude_cli'>
+account = 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', plan = None, reason = None
+session = 'sgn_W27CYKZW2D7ZZM74H2F99ZG1GC'
+
+    def action(
+        verb: AdminVerb,
+        *,
+        provider: ProviderId = P,
+        account: str | None = None,
+        plan: VendorPlan | None = None,
+        reason: SwitchReason | None = None,
+        session: str | None = None,
+    ) -> aw.AdminActionV2:
+>       return aw.AdminActionV2(
+            v=2,
+            request_id="synthetic-action",
+            verb=verb,
+            device_id="synthetic-portal-device",
+            provider_id=provider,
+            account_id=account,
+            plan=plan,
+            switch_reason=reason,
+            session_id=session,
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AdminActionV2
+E         Value error, action fields do not match the verb [type=value_error, input_value={'v': 2, 'request_id': 's...YKZW2D7ZZM74H2F99ZG1GC'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+tests/unit/brain/test_admin.py:133: ValidationError
+_ test_installation_admission_hold_does_not_block_deny_only_cleanup_or_clear_io_debt _
+
+status_files = PosixPath('/scratch/basetemp/test_installation_admission_ho0/synthetic-context-mount')
+tmp_path = PosixPath('/scratch/basetemp/test_installation_admission_ho0')
+
+    def test_installation_admission_hold_does_not_block_deny_only_cleanup_or_clear_io_debt(
+        status_files: Path,
+        tmp_path: Path,
+    ) -> None:
+        async def run() -> None:
+            async with pipeline(tmp_path, status_files) as value:
+                value.verify()
+                await value.deliver()
+                report = value.report()
+                cancel(value)
+                value.installation.held = True
+                value.runtime.account_status(value.current, report)
+                assert not status_path(value).exists()
+                assert not value.runtime._status_exchanges
+                assert not value.runtime._status_completed
+                assert not value.runtime._status_context_failed
+                assert value.runtime.available
+                with pytest.raises(RuntimeRefusedError, match="INSTALLATION_UNAVAILABLE"):
+                    value.runtime.check_signin_start(P)
+    
+>       asyncio.run(run())
+
+tests/unit/brain/test_status_cancel_cleanup_lifetime.py:380: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_status_cancel_cleanup_lifetime.py:369: in run
+    cancel(value)
+tests/unit/brain/test_status_cancel_cleanup_lifetime.py:43: in cancel
+    action(AdminVerb.SIGNIN_CANCEL, account=value.account, session=value.sid)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+verb = <AdminVerb.SIGNIN_CANCEL: 'brain.signin.cancel'>
+provider = <ProviderId.CLAUDE_CLI: 'claude_cli'>
+account = 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', plan = None, reason = None
+session = 'sgn_Z7HS9HPVVHSSR6PXNPZ0JRZDDR'
+
+    def action(
+        verb: AdminVerb,
+        *,
+        provider: ProviderId = P,
+        account: str | None = None,
+        plan: VendorPlan | None = None,
+        reason: SwitchReason | None = None,
+        session: str | None = None,
+    ) -> aw.AdminActionV2:
+>       return aw.AdminActionV2(
+            v=2,
+            request_id="synthetic-action",
+            verb=verb,
+            device_id="synthetic-portal-device",
+            provider_id=provider,
+            account_id=account,
+            plan=plan,
+            switch_reason=reason,
+            session_id=session,
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AdminActionV2
+E         Value error, action fields do not match the verb [type=value_error, input_value={'v': 2, 'request_id': 's...9HPVVHSSR6PXNPZ0JRZDDR'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+tests/unit/brain/test_admin.py:133: ValidationError
+_____ test_cancelled_status_rejects_late_report_done_and_wrong_session_ack _____
+
+status_files = PosixPath('/scratch/basetemp/test_cancelled_status_rejects_0/synthetic-context-mount')
+tmp_path = PosixPath('/scratch/basetemp/test_cancelled_status_rejects_0')
+
+    def test_cancelled_status_rejects_late_report_done_and_wrong_session_ack(
+        status_files: Path, tmp_path: Path
+    ) -> None:
+        async def run() -> None:
+            async with pipeline(tmp_path, status_files) as value:
+                value.verify()
+                await value.deliver()
+                value.runtime.signin_cancel(P, value.sid)
+                await value.runtime._flush()
+                with pytest.raises(RuntimeRefusedError):
+                    value.runtime.account_status(value.current, value.report())
+                with pytest.raises(RuntimeRefusedError):
+                    value.done()
+                foreign = replace(value.current)
+                with pytest.raises(RuntimeRefusedError, match="CURRENT_SESSION_REQUIRED"):
+                    value.runtime.signin_event(
+                        foreign,
+                        value.event(bw.SignInState.CANCELLED, reason=bw.BrainReason.CANCELLED.value),
+                    )
+                assert value.sid in value.runtime._status_exchanges
+                value.runtime.signin_event(
+                    value.current,
+                    value.event(bw.SignInState.CANCELLED, reason=bw.BrainReason.CANCELLED.value),
+                )
+                assert not value.runtime._status_completed
+    
+>       asyncio.run(run())
+
+tests/unit/service/test_brain_account_status_transport.py:541: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def run() -> None:
+        async with pipeline(tmp_path, status_files) as value:
+            value.verify()
+            await value.deliver()
+            value.runtime.signin_cancel(P, value.sid)
+            await value.runtime._flush()
+>           with pytest.raises(RuntimeRefusedError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE RuntimeRefusedError
+
+tests/unit/service/test_brain_account_status_transport.py:524: Failed
+____ test_eof_fresh_hello_new_sid_and_elapsed_time_never_clear_unknown_work ____
+
+status_files = PosixPath('/scratch/basetemp/test_eof_fresh_hello_new_sid_a0/synthetic-context-mount')
+tmp_path = PosixPath('/scratch/basetemp/test_eof_fresh_hello_new_sid_a0')
+
+    def test_eof_fresh_hello_new_sid_and_elapsed_time_never_clear_unknown_work(
+        status_files: Path, tmp_path: Path
+    ) -> None:
+        async def run() -> None:
+            clock = ManualClock(old.AT_NS)
+            async with pipeline(tmp_path, status_files, clock=clock) as value:
+                value.verify()
+                await value.deliver()
+                value.runtime.detach(value.current)
+                assert not (status_files / "status" / f"{P.value}.json").exists()
+                assert not (status_files / "login" / f"{P.value}.json").exists()
+                assert value.runtime.available
+                assert state_of(value.runtime, value.account) is ProviderBookState.UNAVAILABLE
+                assert value.sid in value.runtime._status_exchanges
+                fresh = value.runtime.attach(
+                    RUNNER_UID_OF[P],
+                    hello().model_copy(update={"start_nonce": "f" * 32}),
+                    Channel(value.journal),
+                )
+                clock.advance_ns(1000 * NS_PER_S)
+                value.runtime._expire_statuses()
+                assert value.sid in value.runtime._status_exchanges
+                with pytest.raises(RuntimeRefusedError, match="STATUS_CLEANUP_UNCONFIRMED"):
+                    value.runtime.check_signin_start(P)
+                assert (
+                    value.runtime._installation_quiescent(value.installation, frozenset({P})) is False
+                )
+                assert (
+                    value.runtime._installation_quiescent(
+                        value.installation, frozenset({ProviderId.CODEX_CLI})
+                    )
+                    is True
+                )
+                other = value.runtime.attach(
+                    RUNNER_UID_OF[ProviderId.CODEX_CLI],
+                    bw.RunnerHello(
+                        provider_id=ProviderId.CODEX_CLI,
+                        cli_version=CODEX_SPEC.version_pin,
+                        tree_sha256=TREE,
+                        start_nonce="a" * 32,
+                    ),
+                    Channel(value.journal),
+                )
+                assert value.runtime.check_signin_start(ProviderId.CODEX_CLI) is other
+                assert value.runtime.runner_session(P) is fresh
+    
+>       asyncio.run(run())
+
+tests/unit/service/test_brain_account_status_transport.py:590: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def run() -> None:
+        clock = ManualClock(old.AT_NS)
+        async with pipeline(tmp_path, status_files, clock=clock) as value:
+            value.verify()
+            await value.deliver()
+            value.runtime.detach(value.current)
+>           assert not (status_files / "status" / f"{P.value}.json").exists()
+E           AssertionError: assert not True
+E            +  where True = exists()
+E            +    where exists = ((PosixPath('/scratch/basetemp/test_eof_fresh_hello_new_sid_a0/synthetic-context-mount') / 'status') / 'claude_cli.json').exists
+
+tests/unit/service/test_brain_account_status_transport.py:553: AssertionError
+__ test_actual_intent_expiry_never_executes_unsent_or_clears_sent_work[True] ___
+
+status_files = PosixPath('/scratch/basetemp/test_actual_intent_expiry_neve1/synthetic-context-mount')
+tmp_path = PosixPath('/scratch/basetemp/test_actual_intent_expiry_neve1')
+sent = True
+
+    @pytest.mark.parametrize("sent", [False, True])
+    def test_actual_intent_expiry_never_executes_unsent_or_clears_sent_work(
+        status_files: Path, tmp_path: Path, sent: bool
+    ) -> None:
+        async def run() -> None:
+            clock = ManualClock(old.AT_NS)
+            async with pipeline(tmp_path, status_files, clock=clock) as value:
+                value.verify()
+                intent = value.runtime.pending_status(value.current, value.sid)
+                assert intent is not None
+                if sent:
+                    await value.deliver()
+                clock.advance_ns(intent.expires_mono_ns - clock.monotonic_ns())
+                await value.runtime._flush()
+                view = value.runtime.signin_view(value.sid)
+                assert view is not None
+                assert view.state is bw.SignInState.EXPIRED
+                assert not (status_files / "status" / f"{P.value}.json").exists()
+                assert not value.runtime._status_completed
+                if sent:
+                    assert value.sid in value.runtime._status_exchanges
+                    assert len(value.channel.publications) == 1
+                    value.runtime.signin_event(
+                        value.current,
+                        value.event(bw.SignInState.CANCELLED, reason=bw.BrainReason.CANCELLED.value),
+                    )
+                    assert not value.runtime._status_exchanges
+                    assert value.runtime.signin_view(value.sid) == view
+                else:
+                    assert not value.runtime._status_exchanges
+                    assert not value.channel.publications
+    
+>       asyncio.run(run())
+
+tests/unit/service/test_brain_account_status_transport.py:681: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def run() -> None:
+        clock = ManualClock(old.AT_NS)
+        async with pipeline(tmp_path, status_files, clock=clock) as value:
+            value.verify()
+            intent = value.runtime.pending_status(value.current, value.sid)
+            assert intent is not None
+            if sent:
+                await value.deliver()
+            clock.advance_ns(intent.expires_mono_ns - clock.monotonic_ns())
+            await value.runtime._flush()
+            view = value.runtime.signin_view(value.sid)
+            assert view is not None
+            assert view.state is bw.SignInState.EXPIRED
+>           assert not (status_files / "status" / f"{P.value}.json").exists()
+E           AssertionError: assert not True
+E            +  where True = exists()
+E            +    where exists = ((PosixPath('/scratch/basetemp/test_actual_intent_expiry_neve1/synthetic-context-mount') / 'status') / 'claude_cli.json').exists
+
+tests/unit/service/test_brain_account_status_transport.py:666: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_dispatched_cancel_keeps_exact_permit_but_denies_admission_until_cleanup
+FAILED tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_known_unsent_or_already_clean_report_retires_immediately[False]
+FAILED tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_known_unsent_or_already_clean_report_retires_immediately[True]
+FAILED tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_popped_queue_without_delivery_proof_is_not_relabelled_unsent
+FAILED tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_late_clean_current_report_only_retires_cancelled_operation[False-False]
+FAILED tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_late_clean_current_report_only_retires_cancelled_operation[False-True]
+FAILED tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_late_clean_current_report_only_retires_cancelled_operation[True-False]
+FAILED tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_late_clean_current_report_only_retires_cancelled_operation[True-True]
+FAILED tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_foreign_or_stale_late_report_cannot_retire_the_current_permit[account]
+FAILED tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_foreign_or_stale_late_report_cannot_retire_the_current_permit[sid]
+FAILED tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_foreign_or_stale_late_report_cannot_retire_the_current_permit[operation]
+FAILED tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_foreign_or_stale_late_report_cannot_retire_the_current_permit[hash]
+FAILED tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_foreign_or_stale_late_report_cannot_retire_the_current_permit[tree]
+FAILED tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_foreign_or_stale_late_report_cannot_retire_the_current_permit[past]
+FAILED tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_foreign_or_stale_late_report_cannot_retire_the_current_permit[future]
+FAILED tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_foreign_or_stale_late_report_cannot_retire_the_current_permit[foreign]
+FAILED tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_real_retirement_custody_failure_preserves_io_debt_after_clean_ack
+FAILED tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_sending_cancel_retains_original_fence_input_until_late_clean_result
+FAILED tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_installation_admission_hold_does_not_block_deny_only_cleanup_or_clear_io_debt
+FAILED tests/unit/service/test_brain_account_status_transport.py::test_cancelled_status_rejects_late_report_done_and_wrong_session_ack
+FAILED tests/unit/service/test_brain_account_status_transport.py::test_eof_fresh_hello_new_sid_and_elapsed_time_never_clear_unknown_work
+FAILED tests/unit/service/test_brain_account_status_transport.py::test_actual_intent_expiry_never_executes_unsent_or_clears_sent_work[True]
+22 failed, 36 passed in 26.37s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-31T17:44:07.341879+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 314284, "steps": {"snapshot": {"exit": 0, "seconds": 29.9, "tail": "{\"files\": 2178, \"directories\": 183, \"skipped\": 0}", "files": 2178, "directories": 183, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 28.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 22, "passed": 36}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_dispatched_cancel_keeps_exact_permit_but_denies_admission_until_cleanup", "kind": "failed", "fingerprint": "5d2842c5cb6c752415a989ce8c2270d22f4496619c353b67f850373b1d34a9cb", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AdminActionV2", "E         Value error, action fields do not match the verb [type=value_error, input_value={'v': 2, 'request_id': 's...ZZSWA984RZBZBTS3VZ4277'}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}, {"id": "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_known_unsent_or_already_clean_report_retires_immediately[False]", "kind": "failed", "fingerprint": "ab9534d654dc16c2e5f3c01bebc48c63feb9afedfaf8aa7dcc2c4f62e0a2d299", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AdminActionV2", "E         Value error, action fields do not match the verb [type=value_error, input_value={'v': 2, 'request_id': 's...ANFPW6NSKCV8KJ7WEPWNY9'}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}, {"id": "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_known_unsent_or_already_clean_report_retires_immediately[True]", "kind": "failed", "fingerprint": "e9ea50f0678c598a069e995e5cf4e37c2595768157bde01f968e33e1b30a4153", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AdminActionV2", "E         Value error, action fields do not match the verb [type=value_error, input_value={'v': 2, 'request_id': 's...X58G24HB884V2HF8V1X954'}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}, {"id": "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_popped_queue_without_delivery_proof_is_not_relabelled_unsent", "kind": "failed", "fingerprint": "0dd3c1b9c039fb5e479f5b0fb0f73c48132377e6e1821137f9d7debbf69757bb", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AdminActionV2", "E         Value error, action fields do not match the verb [type=value_error, input_value={'v': 2, 'request_id': 's...5AWTQ94NF01GBHS5HH4VVG'}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}, {"id": "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_late_clean_current_report_only_retires_cancelled_operation[False-False]", "kind": "failed", "fingerprint": "69f4fa1e83685336d6d31305de394143d9873f3987f5bc7056e4f98bc59181c2", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AdminActionV2", "E         Value error, action fields do not match the verb [type=value_error, input_value={'v': 2, 'request_id': 's...J7R35NDY6YBMBRHSC08FP2'}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}, {"id": "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_late_clean_current_report_only_retires_cancelled_operation[False-True]", "kind": "failed", "fingerprint": "e783681da955698890626b672dfc317d2d24a8425f7f2d076edc9833b4239c0c", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AdminActionV2", "E         Value error, action fields do not match the verb [type=value_error, input_value={'v': 2, 'request_id': 's...NFC2Q3V86PPDNT72GKJW44'}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}, {"id": "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_late_clean_current_report_only_retires_cancelled_operation[True-False]", "kind": "failed", "fingerprint": "08405e94a6ef8b915a09ecfdac4047938e6ca9bf77c896567cecdc04b6c67497", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AdminActionV2", "E         Value error, action fields do not match the verb [type=value_error, input_value={'v': 2, 'request_id': 's...TRCFJFYHSY4X0HAK12907F'}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}, {"id": "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_late_clean_current_report_only_retires_cancelled_operation[True-True]", "kind": "failed", "fingerprint": "274149866625b2adf5dc039e0480d846e1126cd63747e32b900e5fddc3b7e34e", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AdminActionV2", "E         Value error, action fields do not match the verb [type=value_error, input_value={'v': 2, 'request_id': 's...9EM24BB063CVS9YRE7ME3H'}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}, {"id": "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_foreign_or_stale_late_report_cannot_retire_the_current_permit[account]", "kind": "failed", "fingerprint": "6f4cb52376a29f2e5833ac6ed314d3331e502ad1a81745a32b46fb558aa798d9", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AdminActionV2", "E         Value error, action fields do not match the verb [type=value_error, input_value={'v': 2, 'request_id': 's...7TTAEQZ1E5AEJH1AZ9660E'}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}, {"id": "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_foreign_or_stale_late_report_cannot_retire_the_current_permit[sid]", "kind": "failed", "fingerprint": "c27ac4c6a27ce4fc085793d47850a18ff8acc07e3656b9e74a88c54d35e5b1b8", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AdminActionV2", "E         Value error, action fields do not match the verb [type=value_error, input_value={'v': 2, 'request_id': 's...55TPCKK8AHGAKCYQEN7K9Q'}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}, {"id": "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_foreign_or_stale_late_report_cannot_retire_the_current_permit[operation]", "kind": "failed", "fingerprint": "7bd841f639cade3973225fcc35d9e1fa04f5da5581d51452238ec85d684938f1", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AdminActionV2", "E         Value error, action fields do not match the verb [type=value_error, input_value={'v': 2, 'request_id': 's...Q7FR79WR3AMD193KEDCHRD'}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}, {"id": "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_foreign_or_stale_late_report_cannot_retire_the_current_permit[hash]", "kind": "failed", "fingerprint": "79781e53bc10875bcc11872872f50155697c40126319703b33b07d35d11c2a9d", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AdminActionV2", "E         Value error, action fields do not match the verb [type=value_error, input_value={'v': 2, 'request_id': 's...25EH22XVPAHQQM28Q0FJ45'}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}, {"id": "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_foreign_or_stale_late_report_cannot_retire_the_current_permit[tree]", "kind": "failed", "fingerprint": "2d365fba83d8c7973a7e5cb8c2c1dd4a52c96972f33ac7d8b7d7f741e6c6f68d", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AdminActionV2", "E         Value error, action fields do not match the verb [type=value_error, input_value={'v': 2, 'request_id': 's...EXZYKW7MX8NJJHAQ343CDC'}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}, {"id": "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_foreign_or_stale_late_report_cannot_retire_the_current_permit[past]", "kind": "failed", "fingerprint": "3e9e34276e8ccf756d6b297a115a32e7143887775b628fe5d0b6b6f0892c05a7", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AdminActionV2", "E         Value error, action fields do not match the verb [type=value_error, input_value={'v': 2, 'request_id': 's...QE6HSVHV4N88TCC0E2DYNZ'}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}, {"id": "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_foreign_or_stale_late_report_cannot_retire_the_current_permit[future]", "kind": "failed", "fingerprint": "1fb0ef38f50d6743289bfa627843664ae5bea9ef837d3252a736e94ed8231b5b", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AdminActionV2", "E         Value error, action fields do not match the verb [type=value_error, input_value={'v': 2, 'request_id': 's...SXR8P8MGP8ST1E9QAX73FH'}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}, {"id": "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_foreign_or_stale_late_report_cannot_retire_the_current_permit[foreign]", "kind": "failed", "fingerprint": "923411824575a425cb67056408d63b10f90fbfd0e92f040e9517b5d5f21d85e3", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AdminActionV2", "E         Value error, action fields do not match the verb [type=value_error, input_value={'v': 2, 'request_id': 's...054KMVP4E4PJ9GF1A40D2T'}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}, {"id": "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_real_retirement_custody_failure_preserves_io_debt_after_clean_ack", "kind": "failed", "fingerprint": "c4a63d6b9f7007cb5c90d43c0bc47cb31d81ed053340e3550e99159e98766ff6", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AdminActionV2", "E         Value error, action fields do not match the verb [type=value_error, input_value={'v': 2, 'request_id': 's...90YZK5YM2TNPYY9315KR38'}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}, {"id": "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_sending_cancel_retains_original_fence_input_until_late_clean_result", "kind": "failed", "fingerprint": "3ee020c4f500b59223c143fdd37f2f715dc3a7575406dcbe215d453fc43ade6f", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AdminActionV2", "E         Value error, action fields do not match the verb [type=value_error, input_value={'v': 2, 'request_id': 's...YKZW2D7ZZM74H2F99ZG1GC'}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}, {"id": "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_installation_admission_hold_does_not_block_deny_only_cleanup_or_clear_io_debt", "kind": "failed", "fingerprint": "7f1807e443bca1611cd1b903296f24c2f58bcaa440869630acc0dee1c7d9cfff", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AdminActionV2", "E         Value error, action fields do not match the verb [type=value_error, input_value={'v': 2, 'request_id': 's...9HPVVHSSR6PXNPZ0JRZDDR'}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}, {"id": "tests/unit/service/test_brain_account_status_transport.py::test_cancelled_status_rejects_late_report_done_and_wrong_session_ack", "kind": "failed", "fingerprint": "6bb7fb2336bc741995451399c5cd9996bcf6436dd80ef7b6ce369e1f5037879e", "lines": ["E           Failed: DID NOT RAISE RuntimeRefusedError"]}, {"id": "tests/unit/service/test_brain_account_status_transport.py::test_eof_fresh_hello_new_sid_and_elapsed_time_never_clear_unknown_work", "kind": "failed", "fingerprint": "41587aa80e67017be016934fc3e9a796cbaaa14242510f05975621de30792587", "lines": ["E           AssertionError: assert not True", "E            +  where True = exists()", "E            +    where exists = ((PosixPath('<tmp>') / 'status') / 'claude_cli.json').exists"]}, {"id": "tests/unit/service/test_brain_account_status_transport.py::test_actual_intent_expiry_never_executes_unsent_or_clears_sent_work[True]", "kind": "failed", "fingerprint": "41587aa80e67017be016934fc3e9a796cbaaa14242510f05975621de30792587", "lines": ["E           AssertionError: assert not True", "E            +  where True = exists()", "E            +    where exists = ((PosixPath('<tmp>') / 'status') / 'claude_cli.json').exists"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_dispatched_cancel_keeps_exact_permit_but_denies_admission_until_cleanup
+  - failed: tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_known_unsent_or_already_clean_report_retires_immediately[False]
+  - failed: tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_known_unsent_or_already_clean_report_retires_immediately[True]
+  - failed: tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_popped_queue_without_delivery_proof_is_not_relabelled_unsent
+  - failed: tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_late_clean_current_report_only_retires_cancelled_operation[False-False]
+  - failed: tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_late_clean_current_report_only_retires_cancelled_operation[False-True]
+  - failed: tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_late_clean_current_report_only_retires_cancelled_operation[True-False]
+  - failed: tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_late_clean_current_report_only_retires_cancelled_operation[True-True]
+  - failed: tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_foreign_or_stale_late_report_cannot_retire_the_current_permit[account]
+  - failed: tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_foreign_or_stale_late_report_cannot_retire_the_current_permit[sid]
+  - failed: tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_foreign_or_stale_late_report_cannot_retire_the_current_permit[operation]
+  - failed: tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_foreign_or_stale_late_report_cannot_retire_the_current_permit[hash]
+  - failed: tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_foreign_or_stale_late_report_cannot_retire_the_current_permit[tree]
+  - failed: tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_foreign_or_stale_late_report_cannot_retire_the_current_permit[past]
+  - failed: tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_foreign_or_stale_late_report_cannot_retire_the_current_permit[future]
+  - failed: tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_foreign_or_stale_late_report_cannot_retire_the_current_permit[foreign]
+  - failed: tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_real_retirement_custody_failure_preserves_io_debt_after_clean_ack
+  - failed: tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_sending_cancel_retains_original_fence_input_until_late_clean_result
+  - failed: tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_installation_admission_hold_does_not_block_deny_only_cleanup_or_clear_io_debt
+  - failed: tests/unit/service/test_brain_account_status_transport.py::test_cancelled_status_rejects_late_report_done_and_wrong_session_ack
+  - failed: tests/unit/service/test_brain_account_status_transport.py::test_eof_fresh_hello_new_sid_and_elapsed_time_never_clear_unknown_work
+  - failed: tests/unit/service/test_brain_account_status_transport.py::test_actual_intent_expiry_never_executes_unsent_or_clears_sent_work[True]
+RED P6-CANCEL-LIFETIME-FIRST20-AFFECTED: pytest-B: 23 finding(s)

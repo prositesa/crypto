@@ -1,0 +1,187 @@
+{
+  "format": "p5.e17-reads-selectors.v1",
+  "function_count": 19,
+  "case_count": 38,
+  "reserved_request_absent": true,
+  "no_test_import_or_collection": true,
+  "selectors": [
+    {
+      "selector": "tests/unit/service/test_admin_reads.py::test_orders_are_verified_bounded_stably_ordered_and_never_write",
+      "cases": 1,
+      "params": [],
+      "ast_sha256": "1744f12dca6f5ed6336c051ed41cd5f7d67c9d5a1e3acc3f336acf1fcf58dcc8"
+    },
+    {
+      "selector": "tests/unit/service/test_admin_reads.py::test_fills_order_by_exchange_event_then_full_identity_and_keep_exact_money",
+      "cases": 1,
+      "params": [],
+      "ast_sha256": "7082f9ac19a9241547f0aef04d381591b0a2521b55bed802b2369217c6f9774f"
+    },
+    {
+      "selector": "tests/unit/service/test_admin_reads.py::test_other_book_selection_cannot_expose_live_or_claim_paper_db_rows",
+      "cases": 3,
+      "params": [
+        {
+          "names": [
+            "book"
+          ],
+          "values_ast": "List(elts=[Attribute(value=Name(id='RiskBook', ctx=Load()), attr='BACKTEST', ctx=Load()), Attribute(value=Name(id='RiskBook', ctx=Load()), attr='SIMULATION', ctx=Load()), Attribute(value=Name(id='RiskBook', ctx=Load()), attr='PAPER', ctx=Load())], ctx=Load())",
+          "literal_cases": 3
+        }
+      ],
+      "ast_sha256": "3d01c67ccb9304cbc82b3afe0ff6836b49d2ae328bc2f74b8ea28d98a5e90b6d"
+    },
+    {
+      "selector": "tests/unit/service/test_admin_reads.py::test_journal_tail_is_sequence_bounded_and_never_exports_private_payload",
+      "cases": 1,
+      "params": [],
+      "ast_sha256": "22b2a47ad0112c804dd84469c6326b57d614296bb19eac1a41dca862456edadf"
+    },
+    {
+      "selector": "tests/unit/service/test_admin_reads.py::test_closed_writer_returns_unavailable_without_raw_error",
+      "cases": 3,
+      "params": [
+        {
+          "names": [
+            "kind"
+          ],
+          "values_ast": "List(elts=[Constant(value='orders'), Constant(value='fills'), Constant(value='journal')], ctx=Load())",
+          "literal_cases": 3
+        }
+      ],
+      "ast_sha256": "77e0683dedb8635cec572ec1907293bc46fe2d0565bb3237a1f80a721350cc84"
+    },
+    {
+      "selector": "tests/unit/service/test_admin_reads.py::test_unsafe_request_limit_is_revalidated_not_used_as_sql",
+      "cases": 5,
+      "params": [
+        {
+          "names": [
+            "value"
+          ],
+          "values_ast": "List(elts=[Constant(value=True), Constant(value=0), UnaryOp(op=USub(), operand=Constant(value=1)), Constant(value=501), Constant(value='1')], ctx=Load())",
+          "literal_cases": 5
+        }
+      ],
+      "ast_sha256": "741ae3cbbc5d8f8c9e9b86c80539c8514e1b3ca8b56c0e2d7b6b1644f12e7ab6"
+    },
+    {
+      "selector": "tests/unit/service/test_admin_reads.py::test_repository_itself_refuses_invalid_native_bounds",
+      "cases": 3,
+      "params": [
+        {
+          "names": [
+            "value"
+          ],
+          "values_ast": "List(elts=[Constant(value=True), Constant(value=0), Constant(value=501)], ctx=Load())",
+          "literal_cases": 3
+        }
+      ],
+      "ast_sha256": "2dfff0da3fdb82ad33a122b69d49f7b56d494681646617986de77f37d26c009c"
+    },
+    {
+      "selector": "tests/unit/service/test_admin_reads.py::test_wrong_database_owner_is_refused_not_silently_queried",
+      "cases": 1,
+      "params": [],
+      "ast_sha256": "25d29c8fb400fd642b46e13bf9fc9387f8e7645dabf8245bcc4f23810a25f19c"
+    },
+    {
+      "selector": "tests/unit/service/test_admin_reads.py::test_actual_materialized_tamper_is_not_exposed_as_verified_rows",
+      "cases": 2,
+      "params": [
+        {
+          "names": [
+            "kind"
+          ],
+          "values_ast": "List(elts=[Constant(value='orders'), Constant(value='fills')], ctx=Load())",
+          "literal_cases": 2
+        }
+      ],
+      "ast_sha256": "1858702f348647af31a5652165e5307c580200fb82df1ef29c4fb7df15c9ca8e"
+    },
+    {
+      "selector": "tests/unit/service/test_admin_reads.py::test_unsafe_journal_metadata_is_refused_without_exporting_raw_text",
+      "cases": 1,
+      "params": [],
+      "ast_sha256": "8bb0b09b466b21fe7bc5cdc9c09726f16421810af1f9c8b8ec917de423436db8"
+    },
+    {
+      "selector": "tests/unit/service/test_admin_reads.py::test_live_status_observes_actual_authority_without_grant_or_store_write",
+      "cases": 1,
+      "params": [],
+      "ast_sha256": "97477000cbd77db135ca311e24693c301ad202a9128a21d27fb1cd63886c90e5"
+    },
+    {
+      "selector": "tests/unit/service/test_admin_reads.py::test_risk_status_requires_actual_typed_source_and_preserves_unrestored_facts",
+      "cases": 1,
+      "params": [],
+      "ast_sha256": "95f11c758b81bf96ffc39a8cae5a71af543542a03f3fa5c657ca8de26aa0995a"
+    },
+    {
+      "selector": "tests/unit/service/test_admin_reads.py::test_uncomposed_read_producers_stay_unavailable",
+      "cases": 5,
+      "params": [
+        {
+          "names": [
+            "request_"
+          ],
+          "values_ast": "List(elts=[Call(func=Name(id='AccountSnapshotRequest', ctx=Load()), keywords=[keyword(arg='v', value=Constant(value=1)), keyword(arg='request_id', value=Constant(value='a')), keyword(arg='verb', value=Constant(value='account.snapshot'))]), Call(func=Name(id='AccountSubscribeRequest', ctx=Load()), keywords=[keyword(arg='v', value=Constant(value=1)), keyword(arg='request_id', value=Constant(value='a')), keyword(arg='verb', value=Constant(value='account.subscribe'))]), Call(func=Name(id='ProtectionStatusRequest', ctx=Load()), keywords=[keyword(arg='v', value=Constant(value=1)), keyword(arg='request_id', value=Constant(value='p')), keyword(arg='verb', value=Constant(value='protection.status'))]), Call(func=Name(id='ReconReportRequest', ctx=Load()), keywords=[keyword(arg='v', value=Constant(value=1)), keyword(arg='request_id', value=Constant(value='r')), keyword(arg='verb', value=Constant(value='recon.report')), keyword(arg='venue', value=Attribute(value=Name(id='VenueId', ctx=Load()), attr='BINANCE', ctx=Load()))]), Call(func=Name(id='SafeboxStatusRequest', ctx=Load()), keywords=[keyword(arg='v', value=Constant(value=1)), keyword(arg='request_id', value=Constant(value='s')), keyword(arg='verb', value=Constant(value='safebox.status'))])], ctx=Load())",
+          "literal_cases": 5
+        }
+      ],
+      "ast_sha256": "499f0fc1b253ab9b9860173535d77449c63555351693fd5f7e9c2aecac3941cc"
+    },
+    {
+      "selector": "tests/unit/service/test_admin_reads.py::test_real_admin_api_encodes_store_projection_and_peer_refuses_before_read",
+      "cases": 1,
+      "params": [],
+      "ast_sha256": "20a576c2bf71593630416721fc904a1f418e1300f982585ff9a9c08e9ec6bac3"
+    },
+    {
+      "selector": "tests/unit/service/test_admin_reads.py::test_repository_refuses_non_native_book_before_query",
+      "cases": 3,
+      "params": [
+        {
+          "names": [
+            "book"
+          ],
+          "values_ast": "List(elts=[Constant(value=None), Constant(value='LIVE'), Constant(value=True)], ctx=Load())",
+          "literal_cases": 3
+        }
+      ],
+      "ast_sha256": "353b2edf59cac30facfd222091cb91476fe9e876fe8caef3a49d173242bb7fea"
+    },
+    {
+      "selector": "tests/unit/service/test_admin_reads.py::test_async_read_queues_on_actual_writer_without_blocking_event_loop",
+      "cases": 1,
+      "params": [],
+      "ast_sha256": "c49e0fa37a910ff5ec9bd893c4b38d2dccbbd3677775df5b40fe8c192301329b"
+    },
+    {
+      "selector": "tests/unit/service/test_admin_reads.py::test_valid_metadata_exceeding_existing_response_frame_cap_is_unavailable_not_truncated",
+      "cases": 1,
+      "params": [],
+      "ast_sha256": "85e2337050e9dc8c5b285e6be9a6ef1776013ecba85276d98996fe2d43eecf33"
+    },
+    {
+      "selector": "tests/unit/service/test_admin_reads.py::test_composition_requires_a_native_positive_wait_not_a_default",
+      "cases": 3,
+      "params": [
+        {
+          "names": [
+            "value"
+          ],
+          "values_ast": "List(elts=[Constant(value=True), Constant(value=0), UnaryOp(op=USub(), operand=Constant(value=1))], ctx=Load())",
+          "literal_cases": 3
+        }
+      ],
+      "ast_sha256": "f2285298d12583a4ab7d4af81153d7f96ca54b10908f494570992a1c7c52fb82"
+    },
+    {
+      "selector": "tests/unit/service/test_admin_reads.py::test_read_wait_budget_and_cancellation_do_not_turn_late_reads_into_writes",
+      "cases": 1,
+      "params": [],
+      "ast_sha256": "24ab987d6715bc5e73de53b8a4c07e3898f21c3a890d17fd8603e14f0da1875f"
+    }
+  ]
+}

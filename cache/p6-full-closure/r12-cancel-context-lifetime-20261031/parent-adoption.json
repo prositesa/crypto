@@ -1,0 +1,35 @@
+{
+  "format": "p6.cancel-lifetime-parent-adoption.v1",
+  "owner": "ROOT01a187fc/win-naji",
+  "source_before": "61bb62ac59f50939c8745cdbc60aa363e76d7596",
+  "ready_sha256": "5af1a62fe11a6dfea28af7e6dbce14feccd4bad96d194da9fc4e241da3513295",
+  "before_CAS": {
+    "src/trader/agent/brain/runtime.py": "75344d7c81b89139bc4a253191b6b912dd9355f16a508c7341e26a2b033e84da"
+  },
+  "source_after": {
+    "src/trader/agent/brain/runtime.py": "02cd62747742cb395bc1722f162ff2147e0f9f10017c035d2d260a594e2e9a15",
+    "tests/unit/brain/test_status_cancel_cleanup_lifetime.py": "2bad0bc946d87c1f928786d0d4ecaf7cc1bbe4b8dcf73a0451c21ba53694c17e"
+  },
+  "readonly_inputs_held": {
+    "deploy/router/brain_account_homes.py": "b938d579fb98217e09aac7b5eaa248defdd23a5264540d3313a940333717d959",
+    "deploy/router/brain_root_policy.py": "0dd54309e51bdfd27ede5d20f600a01b2742cadfce9c01db414b67780905bc31",
+    "deploy/router/brain_spawn_helper.py": "c4a8ad3f29959d9e4fc1bab20832fcd8dda40201154bf6f680360b82c373015c",
+    "pyproject.toml": "6352a7221d2a6ac8823f53aa77cac0f483c2b835c5cb85cfdc29227150d1b376",
+    "src/trader/sys/service/brain_account_context.py": "362f6517460d8617ae01a1893917ed9ea8633fdf69bfbf62694c5c0b9dee83ff",
+    "src/trader_domain/brain_adminwire.py": "4b6d3597937728e827e859ae2140bc28f476fcb6085907db454e86052077b786",
+    "src/trader_domain/brain_invocation.py": "eac61084fb07632bdd8762cdeb260ca04de1670c27b4f3489766cc1ac4701fc4",
+    "src/trader_safebox/attestd/status_execution.py": "ed88e89dad890f3dae78ef31ca3321ed9e5c095c3a7174f79624bb0f883ac5ed",
+    "tests/unit/brain/test_admin.py": "a632a2f530d7ba3c41a86d1596c557658fbcc59b9cd5e69595171327447085dd",
+    "tests/unit/brain/test_admin_accounts.py": "6fcd6804a827043a2da4949504c032ec42a6901b89693c0ad5e916bd4882e381",
+    "tests/unit/brain/test_runtime.py": "27a841cac2e5cd20f7300730da55e0980764e8ce8c4f71367a986ca24307db33",
+    "tests/unit/service/test_brain_account_context.py": "b3e39109a476eab7d7b87ccbfd953258246f907c0696f87086f76d75d187e03f",
+    "tests/unit/service/test_brain_account_status.py": "1a87a584a70640a899e932dce445101fab4893c9ea691e1e740f07ebb1f45133",
+    "tests/unit/service/test_brain_account_status_transport.py": "6601ca3e3a34fb06cafa9d462ff3a6d9435edda99e26aa71a2bf4233e3da0d7c"
+  },
+  "static_receipt_sha256": "ca97a1c4165d46b5a496e1f98232100b0135bde5f7fbffa1a4da73566fb1e71b",
+  "static_reused_on_exact_source_and_inputs": true,
+  "source_review": "Parent reviewed67line delta: cancellation blocks admission immediately, dispatched original permit held until matched cleanup, late current report is cleanup-only, UNKNOWN unchanged; no Rootfence/wire/budget change.",
+  "native": "UNRUN",
+  "IR26_actual_causal_Root_witness": "OPEN",
+  "phase_ready": false
+}

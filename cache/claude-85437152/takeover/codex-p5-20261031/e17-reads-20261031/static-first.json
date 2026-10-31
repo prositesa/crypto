@@ -1,0 +1,69 @@
+[
+  {
+    "rel": "src/trader/store/repos/admin.py",
+    "returncode": 0,
+    "cmd": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\pyproject.toml",
+      "--output-format",
+      "concise",
+      "--stdin-filename",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\src\\trader\\store\\repos\\admin.py",
+      "-"
+    ]
+  },
+  {
+    "rel": "src/trader/sys/service/admin_reads.py",
+    "returncode": 1,
+    "cmd": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\pyproject.toml",
+      "--output-format",
+      "concise",
+      "--stdin-filename",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\src\\trader\\sys\\service\\admin_reads.py",
+      "-"
+    ]
+  },
+  {
+    "rel": "tests/unit/service/test_admin_reads.py",
+    "returncode": 1,
+    "cmd": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\pyproject.toml",
+      "--output-format",
+      "concise",
+      "--stdin-filename",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\tests\\unit\\service\\test_admin_reads.py",
+      "-"
+    ]
+  },
+  {
+    "tool": "mypy",
+    "returncode": 1,
+    "cmd": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "mypy",
+      "--strict",
+      "--config-file",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\pyproject.toml",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\takeover\\codex-p5-20261031\\e17-reads-20261031\\mypy-first",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\takeover\\codex-p5-20261031\\e17-reads-20261031\\files\\src\\trader\\store\\repos\\admin.py",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\takeover\\codex-p5-20261031\\e17-reads-20261031\\files\\src\\trader\\sys\\service\\admin_reads.py",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\takeover\\codex-p5-20261031\\e17-reads-20261031\\files\\tests\\unit\\service\\test_admin_reads.py"
+    ]
+  }
+]

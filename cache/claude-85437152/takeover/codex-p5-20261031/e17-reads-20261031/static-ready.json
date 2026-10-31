@@ -1,0 +1,143 @@
+{
+  "format": "p5.e17-read-statics.v1",
+  "results": [
+    {
+      "tool": "ruff",
+      "rel": "src/trader/store/repos/admin.py",
+      "returncode": 0,
+      "cmd": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--output-format",
+        "concise",
+        "--no-cache",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\pyproject.toml",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\src\\trader\\store\\repos\\admin.py",
+        "-"
+      ],
+      "log": "ruff-final-admin.py.log"
+    },
+    {
+      "tool": "format",
+      "rel": "src/trader/store/repos/admin.py",
+      "returncode": 0,
+      "cmd": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "--no-cache",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\pyproject.toml",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\src\\trader\\store\\repos\\admin.py",
+        "-"
+      ],
+      "log": "format-final-admin.py.log"
+    },
+    {
+      "tool": "ruff",
+      "rel": "tests/unit/service/test_admin_reads.py",
+      "returncode": 0,
+      "cmd": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--output-format",
+        "concise",
+        "--no-cache",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\pyproject.toml",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\tests\\unit\\service\\test_admin_reads.py",
+        "-"
+      ],
+      "log": "ruff-final-test_admin_reads.py.log"
+    },
+    {
+      "tool": "format",
+      "rel": "tests/unit/service/test_admin_reads.py",
+      "returncode": 0,
+      "cmd": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "--no-cache",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\pyproject.toml",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\tests\\unit\\service\\test_admin_reads.py",
+        "-"
+      ],
+      "log": "format-final-test_admin_reads.py.log"
+    },
+    {
+      "tool": "ruff",
+      "rel": "src/trader/sys/service/admin_reads.py",
+      "returncode": 0,
+      "cmd": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--output-format",
+        "concise",
+        "--no-cache",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\pyproject.toml",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\src\\trader\\sys\\service\\admin_reads.py",
+        "-"
+      ],
+      "log": "ruff-ready-admin_reads.log"
+    },
+    {
+      "tool": "format",
+      "rel": "src/trader/sys/service/admin_reads.py",
+      "returncode": 0,
+      "cmd": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "--no-cache",
+        "--config",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\pyproject.toml",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\src\\trader\\sys\\service\\admin_reads.py",
+        "-"
+      ],
+      "log": "format-ready-admin_reads.log"
+    },
+    {
+      "tool": "mypy",
+      "returncode": 0,
+      "cmd": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "mypy",
+        "--strict",
+        "--config-file",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\takeover\\codex-p5-20261031\\e17-reads-20261031\\mypy-ready",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\takeover\\codex-p5-20261031\\e17-reads-20261031\\files\\src\\trader\\store\\repos\\admin.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\takeover\\codex-p5-20261031\\e17-reads-20261031\\files\\src\\trader\\sys\\service\\admin_reads.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\takeover\\codex-p5-20261031\\e17-reads-20261031\\files\\tests\\unit\\service\\test_admin_reads.py"
+      ],
+      "log": "mypy-ready.log",
+      "lock": "static.lock"
+    }
+  ],
+  "all_green": true,
+  "held_unchanged_previous_source": [
+    "src/trader/store/repos/admin.py",
+    "tests/unit/service/test_admin_reads.py"
+  ],
+  "config_sha256": "ce01fa674d0aaeaeabf70686ed79059981547f4b208a4de8b149c80662582ee6",
+  "no_native_test_or_source_import": true,
+  "prior_stops_preserved": [
+    "static-first.json",
+    "static-second.json",
+    "static-final.json"
+  ]
+}

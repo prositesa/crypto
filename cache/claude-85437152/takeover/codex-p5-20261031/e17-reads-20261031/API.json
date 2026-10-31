@@ -1,0 +1,36 @@
+{
+  "format": "p5.e17-reads-api.v1",
+  "repository": {
+    "constructor": "AdminReadRepository(owner: WriterThread)",
+    "methods": [
+      "async orders(book: RiskBook, limit: int) -> ReadSnapshot[OrderRow]",
+      "async fills(book: RiskBook, limit: int) -> ReadSnapshot[FillRow]",
+      "async journal(limit: int) -> ReadSnapshot[JournalEntry]"
+    ],
+    "ownership": "exact existing native WriterThread/core.db; no connection, callback reader, mutable selector/table/path or new write",
+    "ordering": "orders ts_utc_ns DESC/client_id DESC; fills event_time_ms DESC/full venue+symbol+trade identity DESC; journal seq DESC"
+  },
+  "adapter": {
+    "constructor": "StoreAdminReads(owner: WriterThread, *, timeout_ms: int, authority: AuthorityState | None = None, risk: RiskReadPort | None = None)",
+    "method": "async read(request: existing AdminRequest) -> existing ReadResult | None",
+    "served": [
+      "LIVE orders.list",
+      "LIVE fills.list",
+      "journal.tail"
+    ],
+    "optional": [
+      "live.status from actual exact AuthorityState",
+      "risk.status from actual detached current RiskState tuple only"
+    ],
+    "unavailable": [
+      "non-LIVE order/fill books: their actual database owners not composed",
+      "account.snapshot/account.subscribe/protection.status/recon.report/safebox.status",
+      "absent authority or risk source",
+      "invalid/unavailable/timeout Store or malformed data; no raw exception output"
+    ],
+    "budget": "Required native positive timeout_ms from existing trusted journal timeout settings. No default/new policy/key; no sleep/retry; canceled/late read only, no writes or authority effect. Cancellation propagates."
+  },
+  "risk_port": "RiskReadPort.states() -> tuple[RiskState, ...] | None, synchronous detached native in-memory read; not arbitrary I/O, no default healthy/FRESH or durable status invented",
+  "timestamp": "ReadResult.as_of_utc_ns is actual owner-clock read time; risk last_observed_ns is original typed fact; neither asserts venue freshness",
+  "parent_composition": "Once the separate reads goal is claimed/adopted, pass service-owned core WriterThread and existing journal timeout into StoreAdminReads and AdminPorts.reads. Actual AuthorityState may be injected; native risk snapshot producer remains precise optional debt. No changes here to app.py/admin_wiring.py/Server/API/Phase6."
+}

@@ -1,6 +1,6 @@
 {
-  "status": "SAME_BATCH_IR24_FIXTURE_SOURCE_AND_R12_EOF_TEST_SOURCE_CLOSED0_NATIVE_SCOPES_UNRUN_PHASE6_OPEN",
-  "at_utc": "2026-10-31T10:37:28.753054+00:00",
+  "status": "SAME_BATCH_IR23_IR24_BOUNDED_ROOT_CLOCK1_CLOSED_NEW_HELPER_EOF_IR25_CAUSAL_RED_OPEN_PHASE6_OPEN",
+  "at_utc": "2026-10-31T10:51:55.530906+00:00",
   "reviewer": "/root/p7_integrated_review (independent P6 batch)",
   "owner": "ROOT01a187fc / win-naji",
   "scope": "SAME integrated Phase6 batch. Current PR70 failed2 fixture/native10 plus exact prior26 input qualification closes that bounded new-test failure scope only. Original34P2F remainsRED; no fresh36/44 or old17/operational STATUS/fullgate claim. PR48 closedIR22/oldRootobserver retained; new relay witness source-only review separate. SIZE/finalsplit/manualflags/SI925/target/P0/gates/merge/phase/release remainOPEN.",
@@ -1298,7 +1298,7 @@
     {
       "id": "P6-IR23",
       "severity": "MAJOR_AVAILABILITY_BOOTSTRAP",
-      "status": "OPEN_SOURCE_REPAIRED_COLD_BOUNDARY_VERIFIED_COUPLED_POSITIVE_RED",
+      "status": "CLOSED_BOUNDED_SOURCE_AND_ACTUAL_X86_ROOT_FRESH_COLD_MODE_CLOCK_ENGINE1",
       "title": "Kernel-launched helper cannot initialize missing calls directory under its real umask077.",
       "source_head": "18c626f10464b4ae83a642239598b9bf2eff711a",
       "path": "deploy/router/brain_spawn_helper.py",
@@ -1367,12 +1367,13 @@
         "Keep Source18c original positive7cfb/D1d8a8/D2775e failures/flags unchanged; actual new-source full relay/worker/daemon/centralreaper/P0/full gates remain separate"
       ],
       "source_repair": "4b0d/READY9616 independently CLOSED0 under f975006d3fd53dffe3ce7fbf477c0b193918c42cdc1445578d22b4efa3b9ca92; tuple5/nativeRoot protected-parent scope explicit; actual changed-source coldpositive pending. Finding staysOPEN.",
-      "actual_native_review": "269846582a719bb5584bcd709f4b41c9dae2287eac8a05584de956dfc41eb57a"
+      "actual_native_review": "269846582a719bb5584bcd709f4b41c9dae2287eac8a05584de956dfc41eb57a",
+      "closure_review_sha256": "6f1d96d2aea7ea05e79f11b2a816533e32d7ed9fb5e758bf3500d114d01741a6"
     },
     {
       "id": "P6-IR24",
       "severity": "TEST_FIXTURE_ABI_GUARD",
-      "status": "OPEN_SOURCE_REPAIRED_NATIVE_COUPLED_CONTROL_UNRUN",
+      "status": "CLOSED_BOUNDED_FIXTURE_SOURCE_AND_ACTUAL_X86_ROOT_CLOCK_ENGINE1",
       "production_IR": false,
       "path": "tests/unit/deploy/test_brain_clock_daemon_relay.py",
       "lines": [
@@ -1382,7 +1383,36 @@
       "source_sha256": "be870f112c587e9b64cb1afe00c95add2b685e1534b9ab177acfc4cd9006408a",
       "review_sha256": "58f280421f493800eec2a3329781817e5a4cb0d2c99847a04f22e31fe08b30b2",
       "actual_causal_result": "26e7cd65b6da5e4841bd8c8b521bdca84fdaa27afc8ddf6519e2803c3687ce73",
-      "scope": "ExpectedrequestedCMSGbit inprivatefixture receive/eof guards; noRoot/public wire permissionrelaxation."
+      "scope": "ExpectedrequestedCMSGbit inprivatefixture receive/eof guards; noRoot/public wire permissionrelaxation.",
+      "closure_review_sha256": "6f1d96d2aea7ea05e79f11b2a816533e32d7ed9fb5e758bf3500d114d01741a6"
+    },
+    {
+      "id": "P6-IR25",
+      "severity": "MAJOR_PROTOCOL_CLEANUP",
+      "status": "OPEN_SOURCE_BOUND_CAUSAL_NATIVE_UNIT_RED_PRODUCTION_REPAIR_PENDING",
+      "title": "HelperClient settles receipt/refusal completion before same-stream EOF and ignores queued trailing data/rights.",
+      "source_head": "e90dccb3b41bcd356916e45886a4943ddacdba60",
+      "path": "src/trader_safebox/attestd/helper_client.py",
+      "source_sha256": "16bd6784d414e2e73e4bbced45cb9282a2581671c3632fa0c4320dc557508d43",
+      "lines": [
+        345,
+        353,
+        356,
+        801,
+        805,
+        806,
+        815,
+        816,
+        1000,
+        1022,
+        1024,
+        1026
+      ],
+      "causal_path": "HelperSession._terminal decodes one_frame, sets_completeTrue or cleanupCOMPLETE fromHelperFailureError, thenreturns/raises withoutsame-stream EOF. receive_handoff F branch raises typed_refusal after_frame; _grant COMPLETErefusal closes socket without firstproving EOF, leaving clientunheld. Actualowned open-stream controls observecompleteTrue and typedCOMPLETE despiteopen/trailing/rights. No connectionclosure observation precedes completion.",
+      "actual_bounds": "NativeLinux x86tester AF_UNIX/SCM_RIGHTS/FD/PTY/directsession or declaredgrantDATA unitports only; no fabricatedUID/stat/privateCoreSTATUSfact. New12failureasserts reach these targetsemantics. Highlevelcaller tests show actualsessionstatepremature, not proof that wholework/execute/processfuture finished beforeEOF.",
+      "repair_contract": "Singleexistingreader keeps terminal/refusal provisional until bounded same-stream EOF; reject trailingbytes/rights/trunc/unknown while disposingreceivedFDs; keepactualrawstatus/closedv1schemas; onunknown/timeout/cancel keephelddebt. Preserve originalabsoluteoperation/frame/cleanup budgets and shielded singlewaiter/onecancelbyte, no newUID/role/grant/fakecleanup/hugetimeout. Sourceclaimce276 ROOT-owned; mutablehelper notread/reviewed here.",
+      "coverage_caution": "All16 tests may be genuinelyaffected by sharedreader change, including original4closed/error controls; unchangedtestAST alone doesnotretaintheirbehavior. HelperFailureError cleanupCOMPLETE branch has same static omission but not claimed as oneofthese specific12native failures; qualify its actualaffected old/new coverage afterrepair.",
+      "production_Root_acceptance": "Not claimed; real Rootdaemon/authenticatedhandoff/currentFactory/status completion remainseparate."
     }
   ],
   "new_confirmed_source_findings": [
@@ -1923,6 +1953,34 @@
         "Same independent batch source delta/pin closure plus genuinely affected ordinary/native/target scopes; failed actual relay positive remains prerequisite and negative remainsUNRUN until initialization established",
         "Keep Source18c original positive7cfb/D1d8a8/D2775e failures/flags unchanged; actual new-source full relay/worker/daemon/centralreaper/P0/full gates remain separate"
       ]
+    },
+    {
+      "id": "P6-IR25",
+      "severity": "MAJOR_PROTOCOL_CLEANUP",
+      "status": "OPEN_SOURCE_BOUND_CAUSAL_NATIVE_UNIT_RED_PRODUCTION_REPAIR_PENDING",
+      "title": "HelperClient settles receipt/refusal completion before same-stream EOF and ignores queued trailing data/rights.",
+      "source_head": "e90dccb3b41bcd356916e45886a4943ddacdba60",
+      "path": "src/trader_safebox/attestd/helper_client.py",
+      "source_sha256": "16bd6784d414e2e73e4bbced45cb9282a2581671c3632fa0c4320dc557508d43",
+      "lines": [
+        345,
+        353,
+        356,
+        801,
+        805,
+        806,
+        815,
+        816,
+        1000,
+        1022,
+        1024,
+        1026
+      ],
+      "causal_path": "HelperSession._terminal decodes one_frame, sets_completeTrue or cleanupCOMPLETE fromHelperFailureError, thenreturns/raises withoutsame-stream EOF. receive_handoff F branch raises typed_refusal after_frame; _grant COMPLETErefusal closes socket without firstproving EOF, leaving clientunheld. Actualowned open-stream controls observecompleteTrue and typedCOMPLETE despiteopen/trailing/rights. No connectionclosure observation precedes completion.",
+      "actual_bounds": "NativeLinux x86tester AF_UNIX/SCM_RIGHTS/FD/PTY/directsession or declaredgrantDATA unitports only; no fabricatedUID/stat/privateCoreSTATUSfact. New12failureasserts reach these targetsemantics. Highlevelcaller tests show actualsessionstatepremature, not proof that wholework/execute/processfuture finished beforeEOF.",
+      "repair_contract": "Singleexistingreader keeps terminal/refusal provisional until bounded same-stream EOF; reject trailingbytes/rights/trunc/unknown while disposingreceivedFDs; keepactualrawstatus/closedv1schemas; onunknown/timeout/cancel keephelddebt. Preserve originalabsoluteoperation/frame/cleanup budgets and shielded singlewaiter/onecancelbyte, no newUID/role/grant/fakecleanup/hugetimeout. Sourceclaimce276 ROOT-owned; mutablehelper notread/reviewed here.",
+      "coverage_caution": "All16 tests may be genuinelyaffected by sharedreader change, including original4closed/error controls; unchangedtestAST alone doesnotretaintheirbehavior. HelperFailureError cleanupCOMPLETE branch has same static omission but not claimed as oneofthese specific12native failures; qualify its actualaffected old/new coverage afterrepair.",
+      "production_Root_acceptance": "Not claimed; real Rootdaemon/authenticatedhandoff/currentFactory/status completion remainseparate."
     }
   ],
   "input_qualification": {
@@ -3947,19 +4005,13 @@
       "causal_evidence_held": false
     },
     {
-      "id": "CLOCK_POSITIVE_C075_UNKNOWN_ASSERTION",
-      "status": "OPEN_FIXTURE_ONLY_CMSG_CLOEXEC_ZERO_FLAGS_GUARD_DIAGNOSED_SOURCE_REPAIR_PENDING",
-      "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\IR23-cold-calls-mode-v1\\independent-binding-native-first-review.json",
-      "sha256": "269846582a719bb5584bcd709f4b41c9dae2287eac8a05584de956dfc41eb57a",
-      "result_sha256": "60437cc7925a7d5bea70833038d7c3b8c1b9139e65f759304540d7414804b1d3",
-      "source_head": "c0758016577324c92c0ec52c7227e5e2f858bf7f",
-      "qualified": false,
-      "driver_held": true,
-      "authored_proof_held": false,
-      "diagnostic_review_sha256": "b8b1a4002f300c8c8daa46a6e631e9f89c0ef20eb87c309cbee6ec0046277d66",
-      "no_product_IR": true,
-      "packet_diagnostic_review_sha256": "102770bc64a0a41ce185819de02c6a16421790d58487877542ab36a5e7146920",
-      "production_IR": false
+      "id": "P6-IR25",
+      "status": "OPEN_SOURCE_BOUND_CAUSAL_NATIVE_UNIT_RED_PRODUCTION_REPAIR_PENDING",
+      "source_head": "e90dccb3b41bcd356916e45886a4943ddacdba60",
+      "source_sha256": "16bd6784d414e2e73e4bbced45cb9282a2581671c3632fa0c4320dc557508d43",
+      "result_sha256": "8276e440788dd178859c6104a217c1abe664966b987052594214d93cfa876f7f",
+      "review_sha256": "6f1d96d2aea7ea05e79f11b2a816533e32d7ed9fb5e758bf3500d114d01741a6",
+      "original_qualified": false
     }
   ],
   "resolved_actual_failures": [
@@ -4140,6 +4192,22 @@
       "outcome": "brain+brain-ssh desired admission failed beforetick; VPS+Core Root0 state intended denials pass. Direct nativeRoot controls only; no pytest/GREEN/P0.",
       "candidate_source_head": "e5247d739e9b16b92200a5e96c5d2d9a105ced02",
       "closure_evidence_field": "helper_generation_bounded_final_74f"
+    },
+    {
+      "id": "CLOCK_POSITIVE_C075_UNKNOWN_ASSERTION",
+      "status": "RESOLVED_BOUNDED_NEW_SOURCE_BFF_POSITIVE849D_ORIGINAL_C075_RED_PRESERVED",
+      "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\IR23-cold-calls-mode-v1\\independent-binding-native-first-review.json",
+      "sha256": "269846582a719bb5584bcd709f4b41c9dae2287eac8a05584de956dfc41eb57a",
+      "result_sha256": "60437cc7925a7d5bea70833038d7c3b8c1b9139e65f759304540d7414804b1d3",
+      "source_head": "c0758016577324c92c0ec52c7227e5e2f858bf7f",
+      "qualified": false,
+      "driver_held": true,
+      "authored_proof_held": false,
+      "diagnostic_review_sha256": "b8b1a4002f300c8c8daa46a6e631e9f89c0ef20eb87c309cbee6ec0046277d66",
+      "no_product_IR": true,
+      "packet_diagnostic_review_sha256": "102770bc64a0a41ce185819de02c6a16421790d58487877542ab36a5e7146920",
+      "production_IR": false,
+      "closure_review_sha256": "6f1d96d2aea7ea05e79f11b2a816533e32d7ed9fb5e758bf3500d114d01741a6"
     }
   ],
   "review_history": [
@@ -4773,6 +4841,13 @@
       "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\integrated-ir24-eof-source-review.json",
       "sha256": "58f280421f493800eec2a3329781817e5a4cb0d2c99847a04f22e31fe08b30b2",
       "previous_report_sha256": "c6775c242382dc77ca922f15516bc842198a0418970314a344444da008e1bed1"
+    },
+    {
+      "at_utc": "2026-10-31T10:51:55.530906+00:00",
+      "scope": "IR23/IR24boundedRootClock1 positive+helperEOF16causalbaselineIR25",
+      "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\integrated-ir24-positive-eof-baseline-review.json",
+      "sha256": "6f1d96d2aea7ea05e79f11b2a816533e32d7ed9fb5e758bf3500d114d01741a6",
+      "previous_report_sha256": "a2d60fcc2d51837b379cf228f0cd7d79c4a901f0e40205dd308c503abffaba67"
     }
   ],
   "current_continuation_evidence": {
@@ -8206,8 +8281,8 @@
     "status": "STATIC_READY_ONLY_FOR_GENUINE_NEW_ROOT_WITHDRAW_SCOPE_NATIVE_UNRUN_NO_OLD_REPLAY"
   },
   "previous_report_backup_current": {
-    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-IR24-EOF-source-c6775c24.json",
-    "sha256": "c6775c242382dc77ca922f15516bc842198a0418970314a344444da008e1bed1"
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-IR24-positive-EOF-baseline-a2d60fcc.json",
+    "sha256": "a2d60fcc2d51837b379cf228f0cd7d79c4a901f0e40205dd308c503abffaba67"
   },
   "IR17_repair_114_integrated_review": {
     "state": "REPAIR_DELTA_REVIEWED_IR17_REMAINS_OPEN_WITH_COMPOSITION_ADDENDUM_AND_FAILED_ORDINARY_SETUP",
@@ -8956,17 +9031,18 @@
     "sha256": "accc83569f027399fcf337ca4e1c6f6d06834be1acc0de572acafe199294819a"
   },
   "CLOCK_actual_daemon_relay_witness_current": {
-    "test_source_sha256": "e58587f04642c587658b7df518b1476846d7a3559a463f62fd185a117b6e681e",
+    "test_source_sha256": "be870f112c587e9b64cb1afe00c95add2b685e1534b9ab177acfc4cd9006408a",
     "source9412_preparation900c": "Historical source/preparation-only CLOSED0; not actual native acceptance",
-    "actual_positive": "Currentc075/2031/ZIPc7e actual6043/rawcee1 exit1/qualifiedfalse/authoredfalse; driver+resources/nativecleanupheld, originalAssertionError causeUNKNOWN/cleanupErrorNone/no productmarker. Actualcalls711+helper-ready boundary verified; no fullpositivePASS. Review269846582a719bb5584bcd709f4b41c9dae2287eac8a05584de956dfc41eb57a",
+    "actual_positive": "Currentbffb/2031/ZIPecae actual849d/raw75a3 exit0qualified/resources/driver/authoredtrue. ActualUID1120ownedpeer/roothelperClock13/observerraw0EOF_ECHILD/nativecustodycleanup; explicitenginefactoryDATA/no production_from_paths/P0/target. Bounded1only review6f1d96d2aea7ea05e79f11b2a816533e32d7ed9fb5e758bf3500d114d01741a6",
     "diagnostic35533": "D1 d8a8 preserves cleanupmask/helper-before-ready, staffGIDdisproved. ActualD2 775e/raw759b independently reviewed 4b22aa229aff8348b527539286b0818d395cf4f65a6574af07c0f6cbbd5359c3 confirms missing calls -> nativeRoot0:0 mode040700. P6-IR23 OPEN cold-bootstrap mode mismatch at Helper8842683/2684 under Kernel077747. Result remains qualifiedfalse/causal_evidencefalse/driverfalse; negative/relay-positive/Root/fullfactory/P0/wholephaseOPEN. Repair source not reviewed.",
-    "negative": "UNRUN; no positive publicCLOCK/peerACK/observer/group success inherited",
+    "negative": "Separateworkerbirthgap safetycontrol notexecuted/provenhere; noinheritance frompositive",
     "factory_P0_phase_SIZE_gates": "OPEN",
     "merge_ready": false,
     "historical_positive18c": "7cfb/4cb3 exit1 resourcesheld true driver/authored false, no product/stageaudit, fixedstaging removal false, outercontainer+FDprocess cleanup held; exact causeUNKNOWN",
     "helper_source_sha256": "4b0d031e77bae4399aeb0e5a95604f4833f43e9d61e32a7eae64412eca4dd096",
     "postready_diagnostic": "b727/615b source/framework rebindC0; actualae696/raw9c96 capturedPRIVATE_FIXTURE_PACKET_REFUSED atcontrol1043->peer_start823->_receive362->_require78. Driver/resources/nativecleanupheld, qualified/authored/causalfalse. BeforeJSONdecode/nativepeer1120ACKvalidation/MEASURE; failedcompoundtermunknown, no newproductIR. Receiptb8b1a4002f300c8c8daa46a6e631e9f89c0ef20eb87c309cbee6ec0046277d66",
-    "packet_predicate_diagnostic": "4c6b/7785 sourceprivacy/V5deltaC0, actual26e7/d6b2 OBSERVED: ancillaryempty/payloadwithin/nonempty good, flagszerofalse/onlyCMSGtrue/truncctruncunknownfalse. Privatefixture362 zeroflags fails alone. Qualified/authored/causalfalse, cleanup/resourcesdriverheld; beforedecode/UID1120ACK/MEASURE; no productIR/remoteEOFproof. Fixture2expr claimf5f3 active/mutableunreviewed. Receipt102770bc64a0a41ce185819de02c6a16421790d58487877542ab36a5e7146920"
+    "packet_predicate_diagnostic": "4c6b/7785 sourceprivacy/V5deltaC0, actual26e7/d6b2 OBSERVED: ancillaryempty/payloadwithin/nonempty good, flagszerofalse/onlyCMSGtrue/truncctruncunknownfalse. Privatefixture362 zeroflags fails alone. Qualified/authored/causalfalse, cleanup/resourcesdriverheld; beforedecode/UID1120ACK/MEASURE; no productIR/remoteEOFproof. Fixture2expr claimf5f3 active/mutableunreviewed. Receipt102770bc64a0a41ce185819de02c6a16421790d58487877542ab36a5e7146920",
+    "historical_positive_c075": "Currentc075/2031/ZIPc7e actual6043/rawcee1 exit1/qualifiedfalse/authoredfalse; driver+resources/nativecleanupheld, originalAssertionError causeUNKNOWN/cleanupErrorNone/no productmarker. Actualcalls711+helper-ready boundary verified; no fullpositivePASS. Review269846582a719bb5584bcd709f4b41c9dae2287eac8a05584de956dfc41eb57a"
   },
   "CLOCK_manual_group1_ir22_retained_review": {
     "state": "BOUNDED_NATIVE_ROOT_GROUP1_IR22_PASS_ONLY",
@@ -9138,7 +9214,8 @@
       "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\IR23-cold-calls-mode-v1\\independent-packet-metadata-review.json",
       "sha256": "102770bc64a0a41ce185819de02c6a16421790d58487877542ab36a5e7146920",
       "status": "Observedfixture guardcause only; coldmodeboundaryverified/coupledpositiveacceptanceOPEN/no newproductionIR"
-    }
+    },
+    "status": "CLOSED bounded under6f1d96d2aea7ea05e79f11b2a816533e32d7ed9fb5e758bf3500d114d01741a6; source4b0d/coldRoot711/helperready/engine1 actual849d; fullfactory/P0/phaseOPEN"
   },
   "CLOCK_actual_D2_coldstart_review": {
     "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\actual-clock-relay-native-v1\\root-wrapper-v1\\independent-D2-cause-review.json",
@@ -9216,7 +9293,7 @@
     "source_only": true
   },
   "CLOCK_IR24_fixture_source_current": {
-    "status": "SOURCE_CLOSED0_EXPECTED_CMSG_ONLY_TESTGUARDS_NATIVE_COUPLED_SCOPE_UNRUN",
+    "status": "CLOSED bounded sourcebe870+actual849dRootClockengine1; negative/fullfactory/P0OPEN",
     "source": "bffb3c1875b0ec709a26c71ef544459ee857c2cf",
     "sha256": "be870f112c587e9b64cb1afe00c95add2b685e1534b9ab177acfc4cd9006408a",
     "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\integrated-ir24-eof-source-review.json",
@@ -9233,6 +9310,45 @@
     "helper_source": "16bd6784d414e2e73e4bbced45cb9282a2581671c3632fa0c4320dc557508d43",
     "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\integrated-ir24-eof-source-review.json",
     "review_sha256": "58f280421f493800eec2a3329781817e5a4cb0d2c99847a04f22e31fe08b30b2",
-    "native": "No baseline/native acceptance credited; no productIR yet"
+    "native": "Actualfirst16 on e90d RED4P12F8276/dd68, targetfailuresconfirmed sourcebound; P6IR25OPEN productionclaimce276 WIPunreviewed"
+  },
+  "IR24_positive_and_EOF_baseline_review": {
+    "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\integrated-ir24-positive-eof-baseline-review.json",
+    "sha256": "6f1d96d2aea7ea05e79f11b2a816533e32d7ed9fb5e758bf3500d114d01741a6",
+    "status": "CLOSED_BOUNDED_IR23_IR24_SOURCE_AND_ACTUAL_ROOT_CLOCK_ENGINE1_NEW_EOF_CAUSAL_IR25_OPEN",
+    "Rootpositive_result": "849d096771b9edf1e2c2c4a393a88ed61956b761285e29a317c3468911f712bb",
+    "EOFbaseline_result": "8276e440788dd178859c6104a217c1abe664966b987052594214d93cfa876f7f"
+  },
+  "R12_helper_EOF_current_finding": {
+    "finding": {
+      "id": "P6-IR25",
+      "severity": "MAJOR_PROTOCOL_CLEANUP",
+      "status": "OPEN_SOURCE_BOUND_CAUSAL_NATIVE_UNIT_RED_PRODUCTION_REPAIR_PENDING",
+      "title": "HelperClient settles receipt/refusal completion before same-stream EOF and ignores queued trailing data/rights.",
+      "source_head": "e90dccb3b41bcd356916e45886a4943ddacdba60",
+      "path": "src/trader_safebox/attestd/helper_client.py",
+      "source_sha256": "16bd6784d414e2e73e4bbced45cb9282a2581671c3632fa0c4320dc557508d43",
+      "lines": [
+        345,
+        353,
+        356,
+        801,
+        805,
+        806,
+        815,
+        816,
+        1000,
+        1022,
+        1024,
+        1026
+      ],
+      "causal_path": "HelperSession._terminal decodes one_frame, sets_completeTrue or cleanupCOMPLETE fromHelperFailureError, thenreturns/raises withoutsame-stream EOF. receive_handoff F branch raises typed_refusal after_frame; _grant COMPLETErefusal closes socket without firstproving EOF, leaving clientunheld. Actualowned open-stream controls observecompleteTrue and typedCOMPLETE despiteopen/trailing/rights. No connectionclosure observation precedes completion.",
+      "actual_bounds": "NativeLinux x86tester AF_UNIX/SCM_RIGHTS/FD/PTY/directsession or declaredgrantDATA unitports only; no fabricatedUID/stat/privateCoreSTATUSfact. New12failureasserts reach these targetsemantics. Highlevelcaller tests show actualsessionstatepremature, not proof that wholework/execute/processfuture finished beforeEOF.",
+      "repair_contract": "Singleexistingreader keeps terminal/refusal provisional until bounded same-stream EOF; reject trailingbytes/rights/trunc/unknown while disposingreceivedFDs; keepactualrawstatus/closedv1schemas; onunknown/timeout/cancel keephelddebt. Preserve originalabsoluteoperation/frame/cleanup budgets and shielded singlewaiter/onecancelbyte, no newUID/role/grant/fakecleanup/hugetimeout. Sourceclaimce276 ROOT-owned; mutablehelper notread/reviewed here.",
+      "coverage_caution": "All16 tests may be genuinelyaffected by sharedreader change, including original4closed/error controls; unchangedtestAST alone doesnotretaintheirbehavior. HelperFailureError cleanupCOMPLETE branch has same static omission but not claimed as oneofthese specific12native failures; qualify its actualaffected old/new coverage afterrepair.",
+      "production_Root_acceptance": "Not claimed; real Rootdaemon/authenticatedhandoff/currentFactory/status completion remainseparate."
+    },
+    "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\integrated-ir24-positive-eof-baseline-review.json",
+    "sha256": "6f1d96d2aea7ea05e79f11b2a816533e32d7ed9fb5e758bf3500d114d01741a6"
   }
 }

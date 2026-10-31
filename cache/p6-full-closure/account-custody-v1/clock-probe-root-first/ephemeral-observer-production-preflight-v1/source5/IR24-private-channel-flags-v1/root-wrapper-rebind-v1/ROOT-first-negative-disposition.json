@@ -1,0 +1,78 @@
+{
+  "format": "p6.ir24.first-worker-window-safety-native-disposition.v1",
+  "result_sha256": "4823336b20396da2a5b303a27676fdc4bc45b3607d15cb3c4921ee540ffa27ca",
+  "raw_sha256": "a4952e5da647e7d6ba4a7e358e4c39853120c1dd6f6afd332fa20e8cde4f4c51",
+  "source": "bffb3c1875b0ec709a26c71ef544459ee857c2cf",
+  "archive_sha256": "ecae0d2f9b267fac6254b083cce50b2170dc7823eb53f1151be0462f55b074a7",
+  "qualified_bounded_safety_control": true,
+  "actual_product_observed_before_outer_cleanup": {
+    "P0_or_phase_acceptance": false,
+    "actual_adoption": false,
+    "actual_peer": {
+      "caps": {
+        "CapAmb": 0,
+        "CapBnd": 0,
+        "CapEff": 0,
+        "CapInh": 0,
+        "CapPrm": 0
+      },
+      "gids": [
+        1120,
+        1120,
+        1120,
+        1120
+      ],
+      "groups": [
+        1110
+      ],
+      "nnp": 1,
+      "pid": 17,
+      "start_ticks": 6742,
+      "uids": [
+        1120,
+        1120,
+        1120,
+        1120
+      ]
+    },
+    "actual_worker": {
+      "caps": {
+        "CapAmb": 0,
+        "CapBnd": 2818844155,
+        "CapEff": 2818844155,
+        "CapInh": 0,
+        "CapPrm": 2818844155
+      },
+      "gids": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "groups": [
+        0
+      ],
+      "nnp": 0,
+      "pid": 18,
+      "start_ticks": 6777,
+      "uids": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "event": "NATIVE_CLOCK_WORKER_BIRTH_RESULT",
+    "helper_group_released": true,
+    "new_helper_admission": true,
+    "observed_before_outer_cleanup": true,
+    "original_peer_alive": true,
+    "traced_after_real_setpgid_before_prctl": true,
+    "violation": false,
+    "worker_alive": false
+  },
+  "causal_evidence_held": false,
+  "meaning": "Controlled native RootUID0 worker stopped afterrealsetpgid/beforeprctl was dead at product observation; helper group released/newadmission/originalpeer alive, no unsafe state observed. Actual adoption false: do NOT claim reproduced adopted-live-root gap or its repair.",
+  "phase_ready": false,
+  "factory_target_P0_acceptance": false
+}

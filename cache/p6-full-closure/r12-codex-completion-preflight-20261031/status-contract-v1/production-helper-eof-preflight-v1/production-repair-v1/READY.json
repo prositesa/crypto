@@ -1,0 +1,77 @@
+{
+  "amendment1_sha256": "56ba803de5d7db97afd32b2b6cd7ce2e46b43f825adfef1298829395e3913ba2",
+  "before_source_sha256": "16bd6784d414e2e73e4bbced45cb9282a2581671c3632fa0c4320dc557508d43",
+  "claim_sha256": "ce276a35e759e4c24b8a4b1cfd40c14c583367cf774a3513866f4ac6a13ae6d8",
+  "closure_contract": "closure-contract.json",
+  "earlier_attempts_preserved": [
+    "static-first.json (format/mypy possibly-undefined stops)",
+    "static-final.json (intermediate source72b statics passed; superseded by immediate FAILED latch refinement)",
+    "Initial UTF8 display stop was read-only and repaired by stdout encoding, not by changing source."
+  ],
+  "evidence_hashes": {
+    "ast-input-proof.json": "b37aa33520b038eb0808b54048676a589da2f2619e42d21521909e616c66bb81",
+    "closure-contract.json": "654fa90450ebf8ecc1413e08c8ac2f7732ce7e75508d9410faa1b00f5ebfaf2d",
+    "helper_client.after.py": "86adab02bc9c987a67663a86aa27f7db08ddef9d5b65060ca0952643ede67243",
+    "minimal.diff": "9ff0890f818f5990498c5302c01c4a0f29669376d5fd06947ba146dca83d1f7b",
+    "mypy-source86ad.log": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff",
+    "ruff-check-source86ad.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "ruff-format-source86ad.log": "fd2299c9f1c6dc869070883e281051bfe93aacf66c1a3b0069f45b4aa410ca50",
+    "selectors.json": "4553925580d04974a5f2ff33e0c44cc939bdbcc042cd62748da852bdd3230982",
+    "source-before-proof.json": "48b2625b305993576b9a0cb5f2843cd0f9568b0d0129662e1af9368fb58ea333",
+    "source-before.py": "16bd6784d414e2e73e4bbced45cb9282a2581671c3632fa0c4320dc557508d43",
+    "static-source86ad.json": "c77a28eb221fe686943076e5c588fed1b9beb7e749f3dc8d1e9f38c899aec6b0"
+  },
+  "format": "p6.helper-terminal-eof-production-repair-ready.v1",
+  "minimal_diff": "minimal.diff",
+  "next_root_only": {
+    "author_executed_native": false,
+    "cases": 16,
+    "functions": 7,
+    "reason_all16_affected": "Shared terminal completion and/or refusal EOF paths changed; positive exact receipts, negative cleanup and both existing caller ports all consume those paths. No test source or old fixture was changed.",
+    "selector_file": "selectors.json",
+    "test_file": "tests/safebox/attestd/test_helper_terminal_eof.py",
+    "test_sha256": "67145a795e9a11b47d2a2237b6a37704a3c1a77b62cce004196f37e5afb35fc1"
+  },
+  "no_native_git_docs_old_tests_or_other_production_edits": true,
+  "original_failure_retained": {
+    "failed": 12,
+    "passed": 4,
+    "qualified": false,
+    "raw_sha256": "dd683a51beb79645436c3cd5df1a78ae2e9d3fa3f5c34154ed750328b5d12aaf",
+    "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-eof-base1\\P6-HELPER-TERMINAL-EOF-FIRST16-result.json",
+    "sha256": "8276e440788dd178859c6104a217c1abe664966b987052594214d93cfa876f7f",
+    "source": "e90dccb3b41bcd356916e45886a4943ddacdba60"
+  },
+  "pending": [
+    "ROOT adoption/frozen exact source/native16 and integrated batch review. No production acceptance from author static checks.",
+    "Old fixture files were not edited; some existing positive peers never close write side until caller returns, so their changed-input qualification/any repair requires a separate ROOT claim after actual failure. Known input points: test_helper_client cancellation peers and test_execution Pipes.peer/bound sign-in peer.",
+    "PR48 helper remains frozen16bd; CLOCK public functions are AST-exact here, but shared _read_exact/receive_handoff flags handling is stricter. Future integration must qualify actual affected CLOCK/Root inputs; old16bd acceptance is not inherited.",
+    "Full STATUS operational producer/factory/Runner/SBox/IMAGE integration, native Core1001/Root/target/P0, manual flags/SIZE/full gates and whole Phase6 remain open."
+  ],
+  "proof": "ast-input-proof.json",
+  "source_diff": {
+    "added_lines": 72,
+    "all_existing_signatures_defaults_returns_decorators_held": true,
+    "changed_existing_functions": [
+      "HelperClient._grant",
+      "HelperSession.__init__",
+      "HelperSession._terminal",
+      "HelperSession.cancel_and_wait",
+      "_read_exact",
+      "receive_handoff"
+    ],
+    "new_private_functions": [
+      "_closed",
+      "_peer_credentials"
+    ],
+    "removed_lines": 17,
+    "size_review_required": true,
+    "unchanged_existing_definitions": 51
+  },
+  "source_path": "src/trader_safebox/attestd/helper_client.py",
+  "source_sha256": "86adab02bc9c987a67663a86aa27f7db08ddef9d5b65060ca0952643ede67243",
+  "source_snapshot": "helper_client.after.py",
+  "state": "STATIC_READY_NATIVE_PENDING",
+  "static": "static-source86ad.json",
+  "worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-status-intent\\CRYPTO"
+}

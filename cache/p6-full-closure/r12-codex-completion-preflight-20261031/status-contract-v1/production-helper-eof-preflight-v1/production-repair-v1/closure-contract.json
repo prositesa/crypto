@@ -1,0 +1,17 @@
+{
+  "actual_consumers": [
+    "HelperExecution._collect -> HelperSession.wait/cancel_and_wait/close",
+    "HelperSignInPort.start -> OwnedPty wait/cleanup -> HelperSession.wait/close",
+    "HelperClient._start/_abandon_start -> _grant refusal or owned session.close"
+  ],
+  "concurrency": "Existing wait task is the only terminal reader and remains shielded; existing _cancel_sent-before-await enforces one C. close/_abandon_start AST held, driven through newly validated actual wait/grant results.",
+  "deadline": "EOF deadline=min(original absolute deadline, now+min(existing frame,cleanup)); refusal uses original request deadline min cleanup. Cancellation outer timeout=min(original session absolute remainder,existing cleanup). No new grace/sleep/retry/default/worker.",
+  "descriptors": "All newly received rights disposed before EOF/flag refusal; read_exact and receive_handoff retain owned FD cleanup and all directional/count/PTY guards. Full flags mask permits only int(MSG_CMSG_CLOEXEC), rejects old truncation bits and every other flag.",
+  "format": "helper-terminal-eof-closure-contract.v1",
+  "held_scope": "No STATUS/paid/credential operation or completion producer added; this is the existing transport prerequisite. Full STATUS factories/Runner/SBox/IMAGE and Root-authorized profile integration remain open.",
+  "peer": "Native AF_UNIX/SOCK_STREAM SO_PEERCRED bytes captured from actual owned stream, checked before/after EOF; authenticate_root in _connect stays exact and precedes request writes. Direct native tester pairs remain declared DATA, never proof of production Root auth.",
+  "public_api_changes": [],
+  "refusal": "Existing typed refusal propagates from actual _grant only after same-peer EOF within original request frame deadline narrowed by cleanup timeout. Trailing bytes/rights/open/unknown stream becomes generic transport HELD instead of a no-child classification. FAILED remains HELD.",
+  "terminal": "Decode existing exact receipt once; a COMPLETE terminal/failure becomes _complete only after same stream EOF, no bytes/ancillary/truncation/unknownflags, and original absolute deadline. FAILED latches client HELD immediately and never marks _complete, even with EOF.",
+  "wire_or_operation_changes": []
+}

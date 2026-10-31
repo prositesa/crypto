@@ -1,0 +1,267 @@
+{
+  "status": "CLOSED_BOUNDED_IR23_IR24_SOURCE_AND_ACTUAL_ROOT_CLOCK_ENGINE1_NEW_EOF_CAUSAL_IR25_OPEN",
+  "at_utc": "2026-10-31T10:51:55.530906+00:00",
+  "reviewer": "/root/p7_integrated_review SAME independent integrated batch",
+  "findings": [
+    {
+      "id": "P6-IR25",
+      "severity": "MAJOR_PROTOCOL_CLEANUP",
+      "status": "OPEN_SOURCE_BOUND_CAUSAL_NATIVE_UNIT_RED_PRODUCTION_REPAIR_PENDING",
+      "title": "HelperClient settles receipt/refusal completion before same-stream EOF and ignores queued trailing data/rights.",
+      "source_head": "e90dccb3b41bcd356916e45886a4943ddacdba60",
+      "path": "src/trader_safebox/attestd/helper_client.py",
+      "source_sha256": "16bd6784d414e2e73e4bbced45cb9282a2581671c3632fa0c4320dc557508d43",
+      "lines": [
+        345,
+        353,
+        356,
+        801,
+        805,
+        806,
+        815,
+        816,
+        1000,
+        1022,
+        1024,
+        1026
+      ],
+      "causal_path": "HelperSession._terminal decodes one_frame, sets_completeTrue or cleanupCOMPLETE fromHelperFailureError, thenreturns/raises withoutsame-stream EOF. receive_handoff F branch raises typed_refusal after_frame; _grant COMPLETErefusal closes socket without firstproving EOF, leaving clientunheld. Actualowned open-stream controls observecompleteTrue and typedCOMPLETE despiteopen/trailing/rights. No connectionclosure observation precedes completion.",
+      "actual_bounds": "NativeLinux x86tester AF_UNIX/SCM_RIGHTS/FD/PTY/directsession or declaredgrantDATA unitports only; no fabricatedUID/stat/privateCoreSTATUSfact. New12failureasserts reach these targetsemantics. Highlevelcaller tests show actualsessionstatepremature, not proof that wholework/execute/processfuture finished beforeEOF.",
+      "repair_contract": "Singleexistingreader keeps terminal/refusal provisional until bounded same-stream EOF; reject trailingbytes/rights/trunc/unknown while disposingreceivedFDs; keepactualrawstatus/closedv1schemas; onunknown/timeout/cancel keephelddebt. Preserve originalabsoluteoperation/frame/cleanup budgets and shielded singlewaiter/onecancelbyte, no newUID/role/grant/fakecleanup/hugetimeout. Sourceclaimce276 ROOT-owned; mutablehelper notread/reviewed here.",
+      "coverage_caution": "All16 tests may be genuinelyaffected by sharedreader change, including original4closed/error controls; unchangedtestAST alone doesnotretaintheirbehavior. HelperFailureError cleanupCOMPLETE branch has same static omission but not claimed as oneofthese specific12native failures; qualify its actualaffected old/new coverage afterrepair.",
+      "production_Root_acceptance": "Not claimed; real Rootdaemon/authenticatedhandoff/currentFactory/status completion remainseparate."
+    }
+  ],
+  "IR24_binding_and_actual_positive": {
+    "READY_sha256": "ddbff102e2c1969939c69bcab1d926a61e260e48b3963dc9caa2d28c22611d95",
+    "source": "bffb3c1875b0ec709a26c71ef544459ee857c2cf",
+    "source_count": 2031,
+    "ZIP": "ecae0d2f9b267fac6254b083cce50b2170dc7823eb53f1151be0462f55b074a7",
+    "native_test_sha256": "be870f112c587e9b64cb1afe00c95add2b685e1534b9ab177acfc4cd9006408a",
+    "helper_sha256": "4b0d031e77bae4399aeb0e5a95604f4833f43e9d61e32a7eae64412eca4dd096",
+    "client_sha256": "16bd6784d414e2e73e4bbced45cb9282a2581671c3632fa0c4320dc557508d43",
+    "p_PREPARED": "86f6b2c275649cf522889b5fd7f44c708b5f2a95d26c592e6508158eb8bbc215",
+    "n_PREPARED": "606bdfa264f12f3f77dbe06079f65881f76c76b3b467ae070b98c6648a840f70",
+    "binding_review": "All14cacheartifacts +all7boundartifactsp/n held. All18runner+29inner definitions ineachpackage exact priorIR23V5; no changedresources/judges/conjunction/control behavior except reviewedtestcallees/pins/head/sourcebindings. Full2031 expectedsourcebytes+ZIPfiles held bothp/n; no DATA4+89 or native replay byreviewer.",
+    "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\clock-ir24-p\\bound\\P6-CLOCK-ROOT-IR24-positive\\result.json",
+    "result_sha256": "849d096771b9edf1e2c2c4a393a88ed61956b761285e29a317c3468911f712bb",
+    "raw_sha256": "75a39d14518102353060109c04231ac584ceb1ecd8986b66b4577f5fe5373bc6",
+    "state": "BOUNDED_CLOCK_ENGINE_OR_SAFETY_CONTROL_PASS_ONLY",
+    "exit": 0,
+    "qualified": true,
+    "bounded_only": true,
+    "resources_held": true,
+    "driver_held": true,
+    "authored_proof_held": true,
+    "causal_evidence_held": false,
+    "causal_false_meaning": "Expected onpositive control; fieldbelongs distinctnegative safetywitness, not missingpositiveevidence. No negativeexecuted/provenhere.",
+    "actual_native_proof": {
+      "P0_or_phase_acceptance": false,
+      "actual_peer": {
+        "caps": {
+          "CapAmb": 0,
+          "CapBnd": 0,
+          "CapEff": 0,
+          "CapInh": 0,
+          "CapPrm": 0
+        },
+        "gids": [
+          1120,
+          1120,
+          1120,
+          1120
+        ],
+        "groups": [
+          1110
+        ],
+        "nnp": 1,
+        "pid": 17,
+        "start_ticks": 36019,
+        "uids": [
+          1120,
+          1120,
+          1120,
+          1120
+        ]
+      },
+      "actual_public_reply": {
+        "boot_id": "3ccc927d-5de3-4f40-a2bd-f958b0e2537d",
+        "helper_reply": "CLOCK",
+        "helper_version": 2,
+        "measured_mono_ns": 360563280010,
+        "nonce": "d29fbb6d56aeb8a90ae914e2854e479715603c299ff6444181528d0db0ec8339",
+        "peer_ns_dev": 93,
+        "peer_ns_ino": 18562,
+        "peer_pid": 17,
+        "peer_proc_dev": 93,
+        "peer_proc_ino": 18518,
+        "peer_start_ticks": 36019,
+        "peer_uid": 1120,
+        "time_namespace": "time:[4026532455]"
+      },
+      "engine_factory_DATA": true,
+      "event": "NATIVE_CLOCK_DAEMON_RELAY_RESULT",
+      "observer_audit": {
+        "actual_EOF": true,
+        "daemon": 16,
+        "duplicate_only_audit": true,
+        "event": "DATA_OBSERVER_TERMINAL",
+        "native_ECHILD": true,
+        "observer": 19,
+        "product_closed": true,
+        "raw_wait_status": 0
+      },
+      "original_peer_alive": true,
+      "production_from_paths_qualified": false
+    },
+    "peer_and_REPLY_scope": "Actualgetresuid/getresgid+procmeasurements all4IDs1120/caps0/group1110/nnp1/startticks; privateadvisoryACK ischeckedagainstnativeownedpeer, then existing authenticatedRoothelper-client/daemon/worker/actualRootPolicy-clock/AccountHomes/Probe pipeline returns exact13fields, nonce/peerPID/startticks/nativeIDs/rootmeasuredclock bound. Originalpeerremainsalive. These are actualmetadata observations, not copied desiredpins.",
+    "observer": "observe-only duplicateauditor delegates unchangedactual.poll; actualproductclosed/raw_wait_status0/EOF/nativeECHILD recorded before productresult; daemon16 observer19 actuallyreaped. No secondconsumer/earlyread or mockterminalfact. RemoteauditEOF condition now reached andpassed; this doesnotqualify separateHelperSession terminalEOF inIR25.",
+    "custody_cleanup": "All6stagedRootfiles expectedSHA/before-pathfull9/postunlinkSHA/nlink0/FDclosed and7actualdirectories includingcalls711 removed, fixedpathsabsent. Productresult isemitted before fixturecleanup. V571c73/defaultRootcaps/netnone4g/5-45-300/slot6wait7200/SRCRO/privateRWrootfs/imageb04/strictown64IDinspect+remove/absence; sourceZIP/instrumentation/work/root/FD/process/children/mount brackets held, owncontainerremovedtrue/cleanuptrue/nativecleanuptrue.",
+    "factory_limit": "engine_factory_DATA=true and production_from_paths_qualified=false areexplicit. RootPolicy view deliberatelycontains onlyactualClockengine prerequisites/protectedbudgetreader, no signedrelease/table/models/charter/trustanchor/approval. No P0/fullIMAGEstartup/nativeCore1001/target/officialCLI/STATUS/paidcall/fullphase acceptance."
+  },
+  "IR23_IR24_disposition": {
+    "IR23": "CLOSED bounded freshcoldmode/source4b0d+actualx86Roothelper-ready/calls711+CLOCKengine1. OriginalD2calls700/firstpositivefailures andallfalseflags preserved. No claimthat existingunsafe700 getshealed; unchangedexistingpathguards remain.",
+    "IR24": "CLOSED bounded twoexpectedCMSG-onlyfixtureguards/sourcebe870+actualsamecoupledpositive1; remoteobserverEOF isnowactualin thispipeline. Unknown/trunc/rights/payload guards unchanged. Enumcomplementdraft1057 remainsunqualified/unrun. No productionIR assignedtofixturefix.",
+    "negative": "Separatefirstactualworkerbirthgap control notexecuted/proven by thispositive; future negative outcome mustremain independent, no safety/crash-death inheritance."
+  },
+  "R12_EOF_baseline": {
+    "source": "e90dccb3b41bcd356916e45886a4943ddacdba60",
+    "file_count": 2030,
+    "ZIP": "6b781208dde840e2533f42ac80632ababe17a6e2e5f8a62853fbfdd6a2041637",
+    "helper_source_sha256": "16bd6784d414e2e73e4bbced45cb9282a2581671c3632fa0c4320dc557508d43",
+    "test_source_sha256": "67145a795e9a11b47d2a2237b6a37704a3c1a77b62cce004196f37e5afb35fc1",
+    "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-eof-base1\\P6-HELPER-TERMINAL-EOF-FIRST16-result.json",
+    "result_sha256": "8276e440788dd178859c6104a217c1abe664966b987052594214d93cfa876f7f",
+    "raw_sha256": "dd683a51beb79645436c3cd5df1a78ae2e9d3fa3f5c34154ed750328b5d12aaf",
+    "original_state": "RED_OR_UNQUALIFIED",
+    "original_qualified": false,
+    "exit": 1,
+    "actual_outcomes": {
+      "passed": 4,
+      "failed": 12
+    },
+    "all16_collected_zero_skip_deselect": true,
+    "source_zip_image_bracket_held": true,
+    "independent_identity": "Full2030 expectedsource andZIPfilememberbytes andrawSHA verified; all22priorpins matchsource-review58f2. Existingtests/fixtures/productionreadonly16bd, sourcebeforeafter=[]/imageb04held, x86_64/Python3.14.8. OriginalresultFalse/RED preserved; independentcausalinputqualification doesnotrewrite it.",
+    "failures": [
+      {
+        "id": "attestd/test_helper_terminal_eof.py::test_terminal_frame_alone_remains_pending_until_real_peer_eof",
+        "kind": "failed",
+        "fingerprint": "285fde48e419b2459d450f0ecd398bbb3d0ba45539a1c147292c37f8a13d23c6",
+        "lines": [
+          "E               assert not True",
+          "E                +  where True = _complete(<trader_safebox.attestd.helper_client.HelperSession object at 0x?>)"
+        ]
+      },
+      {
+        "id": "attestd/test_helper_terminal_eof.py::test_trailing_data_or_rights_closes_received_fds_and_holds[bytes]",
+        "kind": "failed",
+        "fingerprint": "21e0c49b3a8eaff104d05b01bf520c9ba94ee6cf381b7289a936169827941086",
+        "lines": [
+          "E               Failed: DID NOT RAISE HelperError"
+        ]
+      },
+      {
+        "id": "attestd/test_helper_terminal_eof.py::test_trailing_data_or_rights_closes_received_fds_and_holds[rights]",
+        "kind": "failed",
+        "fingerprint": "21e0c49b3a8eaff104d05b01bf520c9ba94ee6cf381b7289a936169827941086",
+        "lines": [
+          "E               Failed: DID NOT RAISE HelperError"
+        ]
+      },
+      {
+        "id": "attestd/test_helper_terminal_eof.py::test_trailing_data_or_rights_closes_received_fds_and_holds[truncated-rights]",
+        "kind": "failed",
+        "fingerprint": "21e0c49b3a8eaff104d05b01bf520c9ba94ee6cf381b7289a936169827941086",
+        "lines": [
+          "E               Failed: DID NOT RAISE HelperError"
+        ]
+      },
+      {
+        "id": "attestd/test_helper_terminal_eof.py::test_terminal_eof_timeout_or_waiter_cancel_preserves_held_debt[timeout]",
+        "kind": "failed",
+        "fingerprint": "dc8b20c2c18db5c4e2266eaf6e91fc4f57219c35a151e83c1c92a6fa350650c9",
+        "lines": [
+          "E                   Failed: DID NOT RAISE HelperError"
+        ]
+      },
+      {
+        "id": "attestd/test_helper_terminal_eof.py::test_terminal_eof_timeout_or_waiter_cancel_preserves_held_debt[caller-cancel]",
+        "kind": "failed",
+        "fingerprint": "9e359378f022739796e06637a135b1c5c1a15801e375433fdcf5f77ce86d1e7c",
+        "lines": [
+          "E                   assert not True",
+          "E                    +  where True = _complete(<trader_safebox.attestd.helper_client.HelperSession object at 0x?>)"
+        ]
+      },
+      {
+        "id": "attestd/test_helper_terminal_eof.py::test_cancel_sends_one_control_and_waits_for_terminal_plus_eof",
+        "kind": "failed",
+        "fingerprint": "285fde48e419b2459d450f0ecd398bbb3d0ba45539a1c147292c37f8a13d23c6",
+        "lines": [
+          "E               assert not True",
+          "E                +  where True = _complete(<trader_safebox.attestd.helper_client.HelperSession object at 0x?>)"
+        ]
+      },
+      {
+        "id": "attestd/test_helper_terminal_eof.py::test_typed_refusal_requires_same_closed_stream_before_no_child_classification[open]",
+        "kind": "failed",
+        "fingerprint": "80ca46692a1d0cf5750c6f84d66fe4b6dfc4547e82860a5fce58629a35f3dbd9",
+        "lines": [
+          "E                   AssertionError: assert not True",
+          "E                    +  where True = isinstance(HelperRefusalError('IMAGE refused the launch'), <class 'trader_safebox.attestd.helper_client.HelperRefusalError'>)",
+          "E                    +    where HelperRefusalError('IMAGE refused the launch') = <ExceptionInfo HelperRefusalError('IMAGE refused the launch') tblen=3>.value",
+          "E                    +    and   <class 'trader_safebox.attestd.helper_client.HelperRefusalError'> = owner.HelperRefusalError"
+        ]
+      },
+      {
+        "id": "attestd/test_helper_terminal_eof.py::test_typed_refusal_requires_same_closed_stream_before_no_child_classification[trailing]",
+        "kind": "failed",
+        "fingerprint": "80ca46692a1d0cf5750c6f84d66fe4b6dfc4547e82860a5fce58629a35f3dbd9",
+        "lines": [
+          "E                   AssertionError: assert not True",
+          "E                    +  where True = isinstance(HelperRefusalError('IMAGE refused the launch'), <class 'trader_safebox.attestd.helper_client.HelperRefusalError'>)",
+          "E                    +    where HelperRefusalError('IMAGE refused the launch') = <ExceptionInfo HelperRefusalError('IMAGE refused the launch') tblen=3>.value",
+          "E                    +    and   <class 'trader_safebox.attestd.helper_client.HelperRefusalError'> = owner.HelperRefusalError"
+        ]
+      },
+      {
+        "id": "attestd/test_helper_terminal_eof.py::test_typed_refusal_requires_same_closed_stream_before_no_child_classification[rights]",
+        "kind": "failed",
+        "fingerprint": "80ca46692a1d0cf5750c6f84d66fe4b6dfc4547e82860a5fce58629a35f3dbd9",
+        "lines": [
+          "E                   AssertionError: assert not True",
+          "E                    +  where True = isinstance(HelperRefusalError('IMAGE refused the launch'), <class 'trader_safebox.attestd.helper_client.HelperRefusalError'>)",
+          "E                    +    where HelperRefusalError('IMAGE refused the launch') = <ExceptionInfo HelperRefusalError('IMAGE refused the launch') tblen=3>.value",
+          "E                    +    and   <class 'trader_safebox.attestd.helper_client.HelperRefusalError'> = owner.HelperRefusalError"
+        ]
+      },
+      {
+        "id": "attestd/test_helper_terminal_eof.py::test_real_execution_and_signin_ports_cannot_finish_on_receipt_only[execution]",
+        "kind": "failed",
+        "fingerprint": "14d7cb135dce3f0df81bf34115105efd1e7a64cbe763eec6a1a820d789fcb859",
+        "lines": [
+          "E           assert not True",
+          "E            +  where True = <trader_safebox.attestd.helper_client.HelperSession object at 0x?>._complete",
+          "E            +    where <trader_safebox.attestd.helper_client.HelperSession object at 0x?> = <tests.safebox.attestd.test_execution.Pipes object at 0x?>.session"
+        ]
+      },
+      {
+        "id": "attestd/test_helper_terminal_eof.py::test_real_execution_and_signin_ports_cannot_finish_on_receipt_only[signin]",
+        "kind": "failed",
+        "fingerprint": "285fde48e419b2459d450f0ecd398bbb3d0ba45539a1c147292c37f8a13d23c6",
+        "lines": [
+          "E               assert not True",
+          "E                +  where True = _complete(<trader_safebox.attestd.helper_client.HelperSession object at 0x?>)"
+        ]
+      }
+    ],
+    "passed4": "Closedrawexit7, closedrawSIGKILL, explicitcleanupFAILED, closedtypedrefusal; existingdesiredbehaviorcontrols, no fixacceptance inferred.",
+    "failed12_reachability": "Openreceivedterminal _completeTrue; trailingbytes/rights/truncatedrights DIDNOTRAISE; timeout didnotraise andcallercancel/singlecancel seecompleteTrue; open/trailing/rightstypedrefusal remains HelperRefusalError(COMPLETE); actualexecution/signinports _completeTrue. These are targetfailures, not bootstrap/journal/fixturepreconditions. Assertionsafterfirstfailure remainunreached; no invented FDleak orwholefuturecompletion claim.",
+    "causal_source_review": "P6-IR25OPEN asabove. No productionrepairreview beforeimmutableREADY, no test weakening/clockbudget/grant changes or fakeSTATUSfacts."
+  },
+  "reuse_and_remaining": "Gate71PR70 current2+17 bounded8b4a retained; upstreamA/B2152/tools/router755 sourcegap notretroqualified. ThisClockpass is exactoldGatefc59/bff/16bd; no automatic reuseonfuturePR70helperclientrepair orPR48main/currentGateintegration withoutactualcallee/input/pinqualification. WholecoupledRuntime/roles/Rootfactory/Core1001/target/P0/SIZEactualsplit/manualflags/SI925/fullgates/integratedmerge/release/deploy/Phase6 OPEN.",
+  "operations": "Read-only frozenSource/JSON/AST/hash/ZIP/generatednativeevidence only; no livehelper_client WIP, source/docs/HANDOFF/Git/native/Docker/router/provider/credentials actions. No oldGreen replay.",
+  "merge_ready": false,
+  "whole_phase6": "OPEN"
+}

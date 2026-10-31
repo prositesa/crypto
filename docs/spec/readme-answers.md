@@ -1509,16 +1509,6 @@ available. The user cannot open WinBox now. Preserve the exact script and read-o
 evidence in.cache/sync-router, and resume the already authorized request when access is available.
 
 
-### HISTORICAL 2026-10-30 — Continue Phase 6 to actual acceptance and deployment
-
-The user confirmed the current ownership and continuation: Kimi Code owns the whole Phase 6 through
-actual acceptance and CCR2116 deployment; Claude owns Phase 5 and Codex owns Phase 7. The qualified
-PR46 foundation and the PR36 history fixture are on main. Preserve every prior source and check
-result and never repeat a GREEN check without changed inputs or an actual failure. Repair RED at its
-owner, then complete the real runner/CallPort/helper/attestd/B10, UID path and router acceptance;
-PR51 CallOutput alone is not Phase 6 closure. Record completed work, remaining work and the exact
-next step in HANDOFF and existing shared memory and continue without routine hand-over questions.
-No LIVE, paid calls, gate waiver or ownership collision with Phase 5 is authorized.
 ### 2026-10-30 — Codex continues Phase 8 while Claude and Kimi finish Phases 5 and 6
 
 The user to Codex01a187fc: «طيب كمل الثامنة الى ان ينتهون كيمي وكلاودي».
@@ -1536,24 +1526,6 @@ no LIVE, paid call, credential access, sign-in or RouterOS authority.
 
 The user to Codex01a187fc: «استلم مهمه ٦ من كمي وكمل. ٦ اول شي اغلقها تماما ثم ٧ اغلقها تماما ثم ٨ اغلاق تام». He then confirmed «كيمي وقفت الاستخدام مايحتاج ترسله».
 Codex succeeds Kimi on the SAME unfinished Phase6 branches/worktrees/evidence and existing shared memory. Kimi is usage-stopped as confirmed by the user; no message, resume, schedule or account action is needed. Complete Phase6 first, including its actual required scope, authoritative/target gates, integrated review, verified merges, qualified release/router deployment and formal acceptance; then complete7, then8. This supersedes the earlier P7/P8 work priority and transfers Phase6 ownership to Codex; Claude85437152 retains Phase5. Saved7/8 work is preserved; an already-running check may finish and be recorded, but no later-phase implementation/merge displaces Phase6. Work on named prerequisite producers needed for6 remains allowed with disjoint claims. No gate, authority, custody or LIVE/paid/user-only act is waived.
-
-## 2026-10-30: خريطة اعتماد المراحل 10–20
-
-قدّم المستخدم خريطة الاعتماد التالية للمتابعة. الأساسات والحسابات المذكورة قابلة للبناء قبل اكتمال الربط؛ قبول المرحلة كاملة يتطلب تبعياتها وفحوصها وتشغيلها. أولوية ROOT الحالية مستمرة: إغلاق 6 بالكامل ثم 7 ثم 8، مع حفظ العمل اللاحق القائم.
-
-| المرحلة | التبعيات المطلوبة للإقفال | الأجزاء الممكن بناؤها الآن |
-|---|---|---|
-| 10 كشف الفرص | 5: التنفيذ والحماية والتداول التجريبي؛ 9: موافقة العقول؛ 6: تشغيل العقول | الفحص والمؤشرات؛ OP2 في #45 |
-| 11 إدارة المراكز | 5: التخزين والتنفيذ والحماية والمطابقة؛ 10؛ مراجعة العقول | منطق الخروج والمراجعة في #28 |
-| 12 الاختبار على التاريخ | التخزين ومحاكي المنصة اللذان وصلا main مع #20 | أغلب أدوات المختبر في #28 |
-| 13 التداول التجريبي | #41 وبقية محرك التنفيذ من 5 | حسابات المعايرة والقياس |
-| 14–16 التعلم والمختبر والبطل والمتحدي | 12 و13 وأجزاء آخر 5 والعقول | الأساسات #44 والحسابات الصافية |
-| 17 لوحة التحكم | واجهة الإدارة من 5 وبوابة 6 | نماذج العرض، #26 |
-| 18 الأمان | أغلب الربط يحتاج 5 و6 | فاحص تسرب الأسرار #27 |
-| 19 الاستعادة بعد الانهيار | المطابقة وتسلسل بدء التشغيل من 5 | نماذج الانقطاع والاستئناف #29 و#33 |
-| 20 النشر | المراحل السابقة كلها | نماذج التثبيت والإصدار #30 و#34 |
-
-هذه إحالات تخطيطية كما قدّمها المستخدم، وليست شهادة دمج أو قبول حالي لطلبات الدمج المفتوحة. تظل نتائجها الفعلية وملاكها وحالة القبول في HANDOFF.
 
 ## 2026-10-30: التوازي داخل المرحلة السادسة
 
@@ -1588,3 +1560,29 @@ reason `ROUTER_ONLY_REASON`, the only entry of the gate's strict allowset `ALLOW
 node id alone; there the laptop measured its Docker disk (journal write(2) stalls of 5-22 ms), not the target. A router
 run allows no skip at all, so a skipped or failing latency test there is RED. The 5 ms p99 and 6 ms p99.9 limits and
 every other test are unchanged.
+
+## 2026-10-31 — Phase 5 order: the rest of E17 before SI9
+
+Told that SI9 (the trader-sbox container and the switch-over; Phase 6 depends on it) is slotted after E17 and
+needs the P0 probe and his RouterOS visit, the user was asked whether to start SI9 right after the first E17 slices
+merge or to finish E17 first. He answered «كمل»: the order stays as planned. Claude 85437152 finishes the rest of
+E17 (the service composition of AdminApi and its ports, the account.subscribe push), then builds SI9 (the image,
+the vault import/init/restore, the RouterOS kit with its rollback, the container checks). The trader_dash buttons
+of E17 wait for the Phase 6 portal. SI9's own preconditions are unchanged: the P0 probe (E24) and his RouterOS
+visit; Q25 keeps its default (the page stays at https://172.31.2.2:844 with his anti-phishing phrase).
+
+
+## 2026-10-31 — Codex takes Phase5 from stopped Claude; parallel Phase5 andPhase6
+
+The user says Claude has stopped and explicitly transfers his unfinished Phase5 to
+Codex01a187fc through complete closure, continuing from Claude's last task, then asks
+to finish Phase6 completely. His next instruction is «اشتغل بالتوازي عليهم».
+Codex therefore owns both5 and6 and progresses their independent work in parallel,
+using the SAME existing branches/PRs, preserved edits/checks and shared memory.
+The current Phase5 continuation is PR76/claude/p5-e17-compose after Claude's saved
+audit ports and actor repair; continue E17 reads/composition before SI9. Parallel
+work has disjoint file leases; dependencies still gate final acceptance. Full scope,
+authoritative x86/router checks, mutations, independent integrated review, verified
+merges, required release/deployment and formal acceptance remain required for each
+phase. Saved7/8 wait until5/6 are complete;9-20 ownership is not transferred here.
+No LIVE, paid request, credential access or user-only RouterOS/sign-in act is added.

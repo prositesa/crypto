@@ -27,15 +27,19 @@ every change on GitHub reaches every place, the router stays in step, and nothin
 
 ## 2. Who owns what (the latest is always in HANDOFF "Now")
 
-- Order (user 2026-10-29: «اول شي خلص ٥ كامل ثم ٦ كامل ثم ٧ كامل ...»): phases are closed one after
-  another, each to full closure. Inside the phase being closed, independent slices may run side by
-  side with disjoint files. Later phases wait; their branches, PRs and evidence are kept unchanged and
-  continued when their turn comes.
-- Phase 5: Claude (session 85437152), to full closure (user 2026-10-29).
-- Phase 6, then 7, then 8: Codex (session 01a187fc) (user 2026-10-29 for Phase 7; 2026-10-30 for
-  Phase 8 and for taking Phase 6 from Kimi: «٦ اول شي اغلقها تماما ثم ٧ اغلقها تماما ثم ٨ اغلاق تام»).
-  Codex integrates, gates, releases and deploys Phase 6; parallel slices inside it keep disjoint file
-  ownership. Saved Phase 7/8 work is preserved; a check already running may finish and be recorded.
+- Current ownership/order (user 2026-10-31): Claude has stopped; Codex (session
+  01a187fc) takes over his SAME unfinished Phase5 through full closure. The user then
+  explicitly asks «اشتغل بالتوازي عليهم»: independent Phase5 andPhase6 work runs in
+  parallel with disjoint file ownership. Dependencies and all phase acceptance gates
+  remain; complete5 and6 fully before continuing the saved7, then8 work.
+- Phase5: Codex01a187fc, successor to Claude85437152. Continue existing PR76 and its
+  branch/evidence; E17 reads/service composition follow the saved audit-port slice,
+  then SI9 under the existing E17-before-SI9 decision. No completed checks are replayed
+  without a changed input, failure or concrete unresolved concern.
+- Phase6, then7, then8: Codex01a187fc. Phase6 runs alongside5 now; temporary task
+  worktrees retain the canonical CRYPTO coordination/cache/memory owner. Each source
+  file has one current lease; integrate, gate, review, merge, release and deploy with
+  exact source identity. Preserved7/8 remain deferred until5/6 are fully complete.
 - Kimi Code helps with bounded slices under these owners; its open PRs and its follow-up rows are on
   the HANDOFF board.
 - Phases 9-20: the earlier decision that gave Claude phases 5-20 stays in force for every phase not

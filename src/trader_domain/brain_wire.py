@@ -106,6 +106,8 @@ from trader_domain.exchange_models import to_decimal
 
 WIRE_VERSION: Final = 1
 """The ``v`` of every frame (brain plan section 5.3: "versioned (v: 1)")."""
+MAX_ACCOUNT_STATUS_BYTES: Final = 8 * 1024
+"""The canonical body cap for the closed post-sign-in STATUS operation metadata."""
 FRAME_HEADER_BYTES: Final = 4
 """Brain plan section 5.3: a 4-byte big-endian length before every payload."""
 MAX_FRAME_BYTES: Final = 512 * 1024
@@ -795,6 +797,61 @@ class AccountCheck(WireModel):
     account_id: AccountId
 
 
+def _status_operation_version(value: object) -> int:
+    if type(value) is not int or value != 1:
+        raise ValueError("only native integer STATUS operation version1 is spoken")
+    return value
+
+
+StatusOperationVersion = Annotated[StrictInt, BeforeValidator(_status_operation_version)]
+
+
+class AccountStatusCheckV1(WireModel):
+    """Closed post-sign-in STATUS DATA under the existing ``account.check`` verb.
+
+    Identity comes from a separately owned Core intent, not from decoding this
+    message. No model, path, provider or execution permission is supplied here.
+    """
+
+    operation_version: StatusOperationVersion
+    account_id: AccountId
+    session_id: SignInSessionId
+    operation_id: Sha256Hex
+    context_sha256: Sha256Hex
+
+
+class AccountStatusReportV1(WireModel):
+    """Correlated STATUS DATA; deliberately separate from the legacy report type.
+
+    No Core receipt, native cleanup, signed-in admission or DONE_OK follows merely
+    from constructing or decoding this value. Those consumers are not this codec.
+    """
+
+    operation_version: StatusOperationVersion
+    session_id: SignInSessionId
+    operation_id: Sha256Hex
+    context_sha256: Sha256Hex
+    provider_id: ProviderId
+    account_id: AccountId
+    installed: StrictBool
+    cli_version: VersionText | None
+    tree_sha256: Sha256Hex | None
+    version_ok: StrictBool | None
+    signed_in: StrictBool | None
+    auth_method: WireCode | None
+    reason: BrainReason | None
+    observed_utc_ns: UtcNs
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        # Reuse the existing DATA consistency rule without inheriting its type:
+        # legacy isinstance handlers must never consume this operation report.
+        ProviderStatusReport.model_validate(
+            {name: getattr(self, name) for name in ProviderStatusReport.model_fields}, strict=True
+        )
+        return self
+
+
 LINK_BODY_MODELS: Final[Mapping[LinkVerb, type[WireModel]]] = MappingProxyType(
     {
         LinkVerb.HELLO: RunnerHello,
@@ -814,6 +871,13 @@ LINK_BODY_MODELS: Final[Mapping[LinkVerb, type[WireModel]]] = MappingProxyType(
     }
 )
 """The body model of every verb."""
+_ACCOUNT_STATUS_BODY_MODELS: Final[Mapping[LinkVerb, type[WireModel]]] = MappingProxyType(
+    {
+        LinkVerb.ACCOUNT_CHECK: AccountStatusCheckV1,
+        LinkVerb.STATUS_REPORT: AccountStatusReportV1,
+    }
+)
+
 _PURPOSE_OF_VERB: Final[Mapping[LinkVerb, CallPurpose]] = MappingProxyType(
     {LinkVerb.CALL_REQUEST: CallPurpose.DECISION, LinkVerb.PROBE_CANARY: CallPurpose.PROBE}
 )
@@ -856,11 +920,35 @@ class LinkFrame:
 
     def __post_init__(self) -> None:
         verb: object = self.verb
-        if not isinstance(verb, LinkVerb) or type(self.body) is not LINK_BODY_MODELS[verb]:
+        if not isinstance(verb, LinkVerb) or (
+            type(self.body) is not LINK_BODY_MODELS[verb]
+            and type(self.body) is not _ACCOUNT_STATUS_BODY_MODELS.get(verb)
+        ):
             raise FrameError(FrameFault.BAD_BODY, "the body is not the model of the verb")
         purpose = _PURPOSE_OF_VERB.get(verb)
         if purpose is not None and getattr(self.body, "purpose", None) is not purpose:
             raise FrameError(FrameFault.BAD_BODY, f"{verb.value} carries a {purpose.value} call")
+
+
+def _status_body_bound(data: bytes) -> None:
+    if len(data) > MAX_ACCOUNT_STATUS_BYTES:
+        raise FrameError(FrameFault.TOO_LARGE, "STATUS operation metadata exceeds its body cap")
+
+
+def _status_encode_body(verb: LinkVerb, body: WireModel) -> dict[str, object]:
+    model = _ACCOUNT_STATUS_BODY_MODELS.get(verb)
+    if model is None or type(body) is not model:
+        raise FrameError(FrameFault.BAD_BODY, "the STATUS body is not the model of the verb")
+    data: dict[str, object] = dict(body.__dict__)
+    if body.__pydantic_extra__ is not None or set(data) != set(model.model_fields):
+        raise FrameError(FrameFault.BAD_BODY, "the STATUS body fields differ from its model")
+    try:
+        native = model.model_validate(data, strict=True)
+    except ValidationError as exc:
+        raise FrameError(FrameFault.BAD_BODY, _refusal(verb, exc)) from None
+    result: dict[str, object] = native.model_dump(mode="python")
+    _status_body_bound(canonical_bytes(result))
+    return result
 
 
 def encode_frame(frame: LinkFrame) -> bytes:
@@ -869,11 +957,12 @@ def encode_frame(frame: LinkFrame) -> bytes:
     Raises:
         FrameError: TOO_LARGE when the payload is longer than ``MAX_FRAME_BYTES``.
     """
-    envelope = {
-        "v": WIRE_VERSION,
-        "verb": frame.verb.value,
-        "body": frame.body.model_dump(mode="python"),
-    }
+    if isinstance(frame.body, (AccountStatusCheckV1, AccountStatusReportV1)):
+        LinkFrame.__post_init__(frame)
+        body = _status_encode_body(frame.verb, frame.body)
+    else:
+        body = frame.body.model_dump(mode="python")
+    envelope = {"v": WIRE_VERSION, "verb": frame.verb.value, "body": body}
     payload = canonical_bytes(envelope)
     if len(payload) > MAX_FRAME_BYTES:
         raise FrameError(FrameFault.TOO_LARGE, f"{len(payload)} bytes > {MAX_FRAME_BYTES}")
@@ -924,8 +1013,13 @@ def _refusal(verb: LinkVerb, error: ValidationError) -> str:
 
 
 def _body_model(verb: LinkVerb, body: dict[str, object]) -> WireModel:
+    operation = _ACCOUNT_STATUS_BODY_MODELS.get(verb) if "operation_version" in body else None
+    model = LINK_BODY_MODELS[verb] if operation is None else operation
+    data = canonical_bytes(body)
+    if operation is not None:
+        _status_body_bound(data)
     try:
-        return LINK_BODY_MODELS[verb].model_validate_json(canonical_bytes(body))
+        return model.model_validate_json(data)
     except ValidationError as exc:
         raise FrameError(FrameFault.BAD_BODY, _refusal(verb, exc)) from None
 

@@ -208,7 +208,7 @@ async def _read_exact(connection: socket.socket, size: int, deadline: int, clock
     while remaining:
         payload, ancillary, flags = await _message(connection, remaining, deadline, clock)
         _close(_rights(ancillary))
-        if not payload or ancillary or flags & (socket.MSG_CTRUNC | socket.MSG_TRUNC):
+        if not payload or ancillary or flags & ~int(socket.MSG_CMSG_CLOEXEC):
             raise HelperError("IMAGE receipt transport refused")
         chunks.append(payload)
         remaining -= len(payload)
@@ -350,14 +350,14 @@ async def receive_handoff(
     descriptors = _rights(ancillary)
     try:
         if payload == b"F":
-            if ancillary or flags & (socket.MSG_CTRUNC | socket.MSG_TRUNC):
+            if ancillary or flags & ~int(socket.MSG_CMSG_CLOEXEC):
                 raise HelperError("IMAGE refusal cannot transfer descriptors")  # noqa: TRY301 - close all received FDs.
             raise _refusal(await _frame(connection, deadline, clock))  # noqa: TRY301
         expected = b"R" if kind is HandoffKind.CALL else b"P"
         if (
             type(kind) is not HandoffKind
             or payload != expected
-            or flags & (socket.MSG_CTRUNC | socket.MSG_TRUNC)
+            or flags & ~int(socket.MSG_CMSG_CLOEXEC)
             or len(ancillary) != 1
             or ancillary[0][:2] != (socket.SOL_SOCKET, socket.SCM_RIGHTS)
             or len(ancillary[0][2]) != len(descriptors) * _INTEGER.size
@@ -773,6 +773,32 @@ def _encode(value: dict[str, object]) -> bytes:
     return data
 
 
+def _peer_credentials(connection: socket.socket) -> bytes:
+    # Root authentication remains in _connect, before any request byte. Retain
+    # the actual native peer here so completion cannot switch to another stream.
+    if connection.family != socket.AF_UNIX or connection.type != socket.SOCK_STREAM:
+        raise HelperHeldError("local IMAGE completion stream required")
+    try:
+        credentials = connection.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, _UCRED.size)
+    except OSError:
+        raise HelperHeldError("IMAGE completion peer unavailable") from None
+    pid, uid, gid = _UCRED.unpack(credentials)
+    if pid <= 0 or uid < 0 or gid < 0:
+        raise HelperHeldError("IMAGE completion peer refused")
+    return credentials
+
+
+async def _closed(connection: socket.socket, peer: bytes, deadline: int, clock: Clock) -> None:
+    if _peer_credentials(connection) != peer:
+        raise HelperHeldError("IMAGE completion peer changed")
+    payload, ancillary, flags = await _message(connection, 1, deadline, clock)
+    _close(_rights(ancillary))
+    if payload or ancillary or flags & ~int(socket.MSG_CMSG_CLOEXEC):
+        raise HelperHeldError("IMAGE completion requires EOF without trailing DATA or rights")
+    if now(clock) >= deadline or _peer_credentials(connection) != peer:
+        raise HelperHeldError("IMAGE completion peer or deadline changed")
+
+
 class HelperSession:
     """Own control+handoff descriptors; terminal read is single-owner and cancellation-safe."""
 
@@ -784,6 +810,7 @@ class HelperSession:
         duration_ms: int,
     ) -> None:
         self.client, self.connection = client, connection
+        self._peer = _peer_credentials(connection)
         self._owned = descriptors
         self._deadline = (
             now(client.clock) + (duration_ms + client.cleanup_timeout_ms) * _MILLISECONDS
@@ -799,21 +826,30 @@ class HelperSession:
         return result
 
     async def _terminal(self) -> TerminalReceipt:
+        result: TerminalReceipt | HelperFailureError
         try:
-            result = decode_terminal(
-                await _frame(self.connection, self._deadline, self.client.clock)
+            try:
+                result = decode_terminal(
+                    await _frame(self.connection, self._deadline, self.client.clock)
+                )
+            except HelperFailureError as error:
+                result = error
+                if error.cleanup != "COMPLETE":
+                    self.client.hold()
+            deadline = min(
+                self._deadline,
+                now(self.client.clock)
+                + min(self.client.frame_timeout_ms, self.client.cleanup_timeout_ms) * _MILLISECONDS,
             )
-        except HelperFailureError as error:
-            self._complete = error.cleanup == "COMPLETE"
-            if not self._complete:
-                self.client.hold()
-            raise
+            await _closed(self.connection, self._peer, deadline, self.client.clock)
         except BaseException:
             self.client.hold()
             raise
-        else:
-            self._complete = True
-            return result
+        if isinstance(result, HelperFailureError):
+            self._complete = result.cleanup == "COMPLETE"
+            raise result
+        self._complete = True
+        return result
 
     async def wait(self) -> TerminalReceipt:
         if self._waiter is None:
@@ -822,7 +858,11 @@ class HelperSession:
 
     async def cancel_and_wait(self) -> TerminalReceipt:
         try:
-            async with asyncio.timeout(self.client.cleanup_timeout_ms / 1000):
+            remaining = min(
+                self._deadline - now(self.client.clock),
+                self.client.cleanup_timeout_ms * _MILLISECONDS,
+            )
+            async with asyncio.timeout(max(0, remaining) / _NANOSECONDS):
                 if not self._complete and not self._cancel_sent:
                     self._cancel_sent = True
                     await asyncio.get_running_loop().sock_sendall(self.connection, b"C")
@@ -1007,7 +1047,9 @@ class HelperClient:
         deadline = now(self.clock) + self.frame_timeout_ms * _MILLISECONDS
         connection = await self._connect(deadline)
         descriptors: tuple[int, ...] = ()
+        peer: bytes | None = None
         try:
+            peer = _peer_credentials(connection)
             async with asyncio.timeout(self.frame_timeout_ms / 1000):
                 if revalidate is not None:
                     await revalidate()
@@ -1023,7 +1065,20 @@ class HelperClient:
         except HelperRefusalError as error:
             if error.cleanup != "COMPLETE":
                 self.hold()
-            connection.close()
+            try:
+                if peer is None:
+                    raise HelperHeldError("IMAGE refusal peer unavailable")  # noqa: TRY301 - close owned connection.
+                await _closed(
+                    connection,
+                    peer,
+                    min(deadline, now(self.clock) + self.cleanup_timeout_ms * _MILLISECONDS),
+                    self.clock,
+                )
+            except BaseException:
+                self.hold()
+                raise
+            finally:
+                connection.close()
             raise
         except BaseException:
             _close(descriptors)

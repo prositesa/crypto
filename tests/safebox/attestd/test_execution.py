@@ -199,6 +199,7 @@ class Pipes:
                 reason="CANCELLED" if mode in {"prompt", "cancel"} else "EXITED",
             )
         await asyncio.get_running_loop().sock_sendall(self.right, frame(packet))
+        self.right.shutdown(socket.SHUT_WR)
 
     def close(self) -> None:
         transport._close(self.all)
@@ -441,6 +442,7 @@ def test_bound_signin_owns_pty_and_wait_requires_normal_raw_exit(
         await process.write(b"CODE\n")
         assert os.read(slave, 64) == b"CODE\n"
         pipes.right.sendall(frame(terminal(status=signal.SIGTERM if signalled else 0)))
+        pipes.right.shutdown(socket.SHUT_WR)
         if signalled:
             with pytest.raises(SignInError, match="did not exit normally"):
                 await process.wait()

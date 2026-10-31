@@ -13,8 +13,11 @@ from __future__ import annotations
 
 import asyncio
 import heapq
+import re
 from collections import deque
+from contextlib import suppress
 from dataclasses import dataclass, replace
+from enum import StrEnum
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Final, Protocol
 from urllib.parse import urlsplit
@@ -61,6 +64,8 @@ from trader_domain.brain_records import (
 from trader_domain.brain_specs import ProviderSpec, model_accepted, paste_code_accepted
 from trader_domain.brain_wire import (
     SIGNIN_FINAL_STATES,
+    AccountStatusCheckV1,
+    AccountStatusReportV1,
     BrainCallRequest,
     BrainCallResult,
     BrainInvocationV1,
@@ -94,8 +99,15 @@ if TYPE_CHECKING:
 _FAULT_TRIP = 3
 _MODEL_KEY_FIELDS = 2
 _TREE_SHA256_LENGTH: Final = 64
+_STATUS_HOST_CAP: Final = 3  # AMENDMENT6: shared actual attestd/helper host ceiling.
 _RELAY_VERBS: Final = frozenset(
-    {LinkVerb.SIGNIN_START, LinkVerb.SIGNIN_CODE, LinkVerb.SIGNIN_CANCEL, LinkVerb.SIGNOUT}
+    {
+        LinkVerb.SIGNIN_START,
+        LinkVerb.SIGNIN_CODE,
+        LinkVerb.SIGNIN_CANCEL,
+        LinkVerb.SIGNOUT,
+        LinkVerb.ACCOUNT_CHECK,
+    }
 )
 
 # AMENDMENT6 moves brn peers30 above the unchanged provider CLI uid table.
@@ -106,6 +118,75 @@ class RuntimeRefusedError(RuntimeError):
     def __init__(self, code: str) -> None:
         super().__init__(code)
         self.code = code
+
+
+class _StatusCapacityError(RuntimeRefusedError):
+    def __init__(self) -> None:
+        super().__init__("STATUS_CAPACITY_UNAVAILABLE")
+
+
+class StatusContextIOError(RuntimeRefusedError):
+    """The concrete publisher cannot confirm its owned STATUS filesystem effect."""
+
+    def __init__(self) -> None:
+        super().__init__("STATUS_CONTEXT_IO_UNCONFIRMED")
+
+
+@dataclass(frozen=True, slots=True)
+class StatusIntent:
+    """Actual publisher metadata; never execution, delivery or sign-in evidence."""
+
+    provider_id: ProviderId
+    account_id: str
+    session_id: str
+    operation_id: str
+    context_ref: str
+    context_sha256: str
+    start_nonce: str
+    issued_mono_ns: int
+    expires_mono_ns: int
+
+    def __post_init__(self) -> None:
+        if type(self.provider_id) is not ProviderId:
+            raise RuntimeRefusedError("STATUS_INTENT_REFUSED")
+        for value, pattern in (
+            (self.account_id, r"acc_[0-9A-HJKMNP-TV-Z]{26}"),
+            (self.session_id, r"sgn_[0-9A-HJKMNP-TV-Z]{26}"),
+            (self.operation_id, r"[0-9a-f]{64}"),
+            (self.context_sha256, r"[0-9a-f]{64}"),
+            (self.start_nonce, r"[0-9a-f]{32}"),
+        ):
+            if type(value) is not str or re.fullmatch(pattern, value) is None:
+                raise RuntimeRefusedError("STATUS_INTENT_REFUSED")
+        if (
+            type(self.context_ref) is not str
+            or self.context_ref != f"status/{self.provider_id.value}.json"
+            or type(self.issued_mono_ns) is not int
+            or type(self.expires_mono_ns) is not int
+            or not 0 <= self.issued_mono_ns < self.expires_mono_ns <= 2**63 - 1
+            or self.expires_mono_ns - self.issued_mono_ns > 300000 * 1_000_000
+        ):
+            raise RuntimeRefusedError("STATUS_INTENT_REFUSED")
+
+
+class StatusContextOwner(Protocol):
+    """Core-only publication/retirement owner; no STATUS execution port yet."""
+
+    @property
+    def clock(self) -> Clock: ...
+
+    @property
+    def journal(self) -> BrainJournal: ...
+
+    def publish_post_signin_status(
+        self, runner: Session, core_signin_session_id: str, *, deadline_utc_ns: int | None = None
+    ) -> StatusIntent: ...
+
+    def check_status(self, intent: StatusIntent) -> None: ...
+
+    def retire_status(
+        self, provider: ProviderId, session_id: str, operation_id: str, context_sha256: str
+    ) -> None: ...
 
 
 class InstallationHeldError(RuntimeRefusedError):
@@ -192,6 +273,32 @@ class _Pending:
     check: OutputCheck | None
 
 
+class _StatusPhase(StrEnum):
+    QUEUED = "QUEUED"
+    SENDING = "SENDING"
+    SENT = "SENT"
+    REPORTED = "REPORTED"
+    CANCELLING = "CANCELLING"
+    UNKNOWN = "UNKNOWN"
+
+
+@dataclass(slots=True, repr=False)
+class _StatusExchange:
+    session: Session
+    intent: StatusIntent
+    issued_utc_ns: int
+    phase: _StatusPhase = _StatusPhase.QUEUED
+    report: AccountStatusReportV1 | None = None
+    cancel_sent: bool = False
+
+
+@dataclass(frozen=True, slots=True, repr=False)
+class _CompletedStatus:
+    session: Session
+    intent: StatusIntent
+    report: AccountStatusReportV1
+
+
 @dataclass(slots=True, repr=False)
 class _SignIn:
     session_id: str
@@ -203,6 +310,7 @@ class _SignIn:
     user_code: str | None = None
     needs_paste: bool = False
     expires_utc_ns: int | None = None
+    status_intent: StatusIntent | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -482,6 +590,11 @@ class BrainRuntime:
         self._broken = False
         self._login_contexts: LoginContextRetirer | None = None
         self._login_context_failed = False
+        self._status_contexts: StatusContextOwner | None = None
+        self._status_pending: dict[str, tuple[Session, StatusIntent]] = {}
+        self._status_context_failed = False
+        self._status_exchanges: dict[str, _StatusExchange] = {}
+        self._status_completed: dict[tuple[ProviderId, str], _CompletedStatus] = {}
         self._installation_owner: InstallationAdmissionOwner | None = None
         self._installation_holds: set[ProviderId] = set()
         self._installation_waiting: set[ProviderId] = set()
@@ -595,6 +708,7 @@ class BrainRuntime:
         return not (
             any(row.session.provider_id in providers for row in self._pending.values())
             or any(self._sending.get(provider, 0) for provider in providers)
+            or any(row.session.provider_id in providers for row in self._status_exchanges.values())
             or any(
                 session.provider_id in providers and self._installation_relay_busy(session, frame)
                 for session, frame in self._outbox
@@ -669,6 +783,386 @@ class BrainRuntime:
         """Admin checks AFTER its cleanup effect and BEFORE acknowledging success."""
         if self._login_context_failed:
             raise RuntimeRefusedError("LOGIN_CONTEXT_RETIREMENT_UNCONFIRMED")
+        if self._status_context_failed:
+            raise RuntimeRefusedError("STATUS_CONTEXT_RETIREMENT_UNCONFIRMED")
+
+    def bind_status_contexts(self, owner: StatusContextOwner) -> None:
+        """Bind one genuine same-journal/Clock owner before any native session."""
+        if (
+            owner.clock is not self.clock
+            or owner.journal is not self.journal
+            or self._status_contexts is not None
+            or self._sessions
+            or self._queue
+            or self._task is not None
+            or self._closed
+        ):
+            raise RuntimeRefusedError("CORE_STATUS_CONTEXT_OWNER_REQUIRED")
+        self._status_contexts = owner
+
+    def _status_busy(self, provider: ProviderId) -> bool:
+        return any(row.session.provider_id is provider for row in self._status_exchanges.values())
+
+    def _status_active_count(self) -> int:
+        return sum(
+            row.phase not in {_StatusPhase.QUEUED, _StatusPhase.REPORTED}
+            for row in self._status_exchanges.values()
+        )
+
+    def _status_capacity(self, provider: ProviderId) -> bool:
+        return not any(
+            row.session.provider_id is provider for row in self._pending.values()
+        ) and len(self._pending) + self._status_active_count() < min(
+            _STATUS_HOST_CAP, self.settings.max_concurrent_calls
+        )
+
+    def _drop_status_receipts(self, provider: ProviderId, account: str | None = None) -> None:
+        self._status_completed = {
+            key: row
+            for key, row in self._status_completed.items()
+            if key[0] is not provider or (account is not None and key[1] != account)
+        }
+
+    @staticmethod
+    def _positive_status(report: AccountStatusReportV1) -> bool:
+        return (
+            report.installed is True
+            and report.version_ok is True
+            and report.signed_in is True
+            and report.reason is None
+            and report.auth_method is not None
+            and (report.provider_id is not ProviderId.CODEX_CLI or report.auth_method == "chatgpt")
+        )
+
+    def _completed_status(self, session: Session, account: str) -> AccountStatusReportV1:
+        if self._status_busy(session.provider_id):
+            raise RuntimeRefusedError("STATUS_OPERATION_IN_PROGRESS")
+        row = self._status_completed.get((session.provider_id, account))
+        if (
+            row is None
+            or row.session is not session
+            or self._sessions.get(session.provider_id) is not session
+        ):
+            raise RuntimeRefusedError("SIGNED_IN_CONTEXT_REQUIRED")
+        native = AccountStatusReportV1.model_validate(row.report.__dict__, strict=True)
+        spec = self._specs.get(session.provider_id)
+        record = AccountBook.of(self.journal).account(session.provider_id, account)
+        if (
+            row.intent.start_nonce != session.hello.start_nonce
+            or (
+                native.provider_id,
+                native.account_id,
+                native.session_id,
+                native.operation_id,
+                native.context_sha256,
+            )
+            != (
+                session.provider_id,
+                account,
+                row.intent.session_id,
+                row.intent.operation_id,
+                row.intent.context_sha256,
+            )
+            or (native.cli_version, native.tree_sha256)
+            != (session.hello.cli_version, session.hello.tree_sha256)
+            or spec is None
+            or (spec.version_pin, spec.tree_sha256) != (native.cli_version, native.tree_sha256)
+            or record is None
+            or record.removed_utc_ns is not None
+            or not self._positive_status(native)
+        ):
+            raise RuntimeRefusedError("SIGNED_IN_CONTEXT_REQUIRED")
+        return native
+
+    def _mark_status_unknown(self, row: _StatusExchange) -> None:
+        row.phase = _StatusPhase.UNKNOWN
+        self._drop_status_receipts(row.session.provider_id)
+        self._set_state(
+            row.session.provider_id, row.intent.account_id, ProviderBookState.UNAVAILABLE
+        )
+
+    def _cancel_status_exchange(self, session_id: str) -> None:
+        row = self._status_exchanges.get(session_id)
+        if row is None:
+            return
+        self._drop_status_receipts(row.session.provider_id, row.intent.account_id)
+        if row.phase in {_StatusPhase.QUEUED, _StatusPhase.REPORTED}:
+            # Only an item never popped for send, or a genuinely received clean
+            # report, establishes that no STATUS cleanup ACK remains to obtain.
+            del self._status_exchanges[session_id]
+            self._outbox = deque(
+                (session, frame)
+                for session, frame in self._outbox
+                if not (
+                    session is row.session
+                    and frame.verb is LinkVerb.ACCOUNT_CHECK
+                    and getattr(frame.body, "session_id", None) == session_id
+                )
+            )
+        elif row.phase is not _StatusPhase.UNKNOWN:
+            row.phase = _StatusPhase.CANCELLING
+            if not row.cancel_sent and self._sessions.get(row.session.provider_id) is row.session:
+                self._relay(
+                    row.session,
+                    LinkFrame(LinkVerb.SIGNIN_CANCEL, SignInCancel(session_id=session_id)),
+                )
+        self._wake.set()
+
+    def _status_cancelled_ack(self, session: Session, event: SignInEvent) -> bool:
+        row = self._status_exchanges.get(event.session_id)
+        if row is None or row.phase is not _StatusPhase.CANCELLING:
+            return False
+        if (
+            row.session is not session
+            or not row.cancel_sent
+            or self._sessions.get(session.provider_id) is not session
+            or row.intent.start_nonce != session.hello.start_nonce
+            or (event.provider_id, event.account_id) != (session.provider_id, row.intent.account_id)
+            or event.state is not SignInState.CANCELLED
+            or event.reason != BrainReason.CANCELLED.value
+            or event.url is not None
+            or event.user_code is not None
+            or event.needs_paste
+            or event.expires_utc_ns is not None
+        ):
+            raise RuntimeRefusedError("STATUS_CLEANUP_ACK_REFUSED")
+        # This is only native current-runner correlation. The future Runner must
+        # emit this ACK after actual Root terminal+EOF/pipe cleanup, not a bool.
+        del self._status_exchanges[event.session_id]
+        self._wake.set()
+        return True
+
+    def account_status(self, session: Session, report: AccountStatusReportV1) -> None:
+        if (
+            self._sessions.get(session.provider_id) is not session
+            or type(report) is not AccountStatusReportV1
+        ):
+            raise RuntimeRefusedError("CURRENT_SESSION_REQUIRED")
+        if report.model_extra:
+            raise RuntimeRefusedError("STATUS_REPORT_REFUSED")
+        native = AccountStatusReportV1.model_validate(report.__dict__, strict=True)
+        row = self._status_exchanges.get(native.session_id)
+        if (
+            row is None
+            or row.session is not session
+            or row.phase not in {_StatusPhase.SENDING, _StatusPhase.SENT}
+            or row.report is not None
+            or row.intent.start_nonce != session.hello.start_nonce
+            or (native.provider_id, native.account_id, native.operation_id, native.context_sha256)
+            != (
+                session.provider_id,
+                row.intent.account_id,
+                row.intent.operation_id,
+                row.intent.context_sha256,
+            )
+            or (native.cli_version, native.tree_sha256)
+            != (session.hello.cli_version, session.hello.tree_sha256)
+            or not row.issued_utc_ns <= native.observed_utc_ns <= self.clock.now_utc_ns()
+        ):
+            raise RuntimeRefusedError("STATUS_REPORT_REFUSED")
+        if self.pending_status(session, native.session_id) is not row.intent:
+            raise RuntimeRefusedError("STATUS_REPORT_REFUSED")
+        row.report, row.phase = native, _StatusPhase.REPORTED
+        self._wake.set()
+
+    def _status_completion(self, view: _SignIn) -> _CompletedStatus:
+        intent = self.pending_status(view.runner, view.session_id)
+        row = self._status_exchanges.get(view.session_id)
+        if (
+            intent is None
+            or row is None
+            or row.session is not view.runner
+            or row.intent is not intent
+            or row.phase is not _StatusPhase.REPORTED
+            or row.report is None
+            or not self._positive_status(row.report)
+        ):
+            raise RuntimeRefusedError("STATUS_COMPLETION_UNAVAILABLE")
+        return _CompletedStatus(view.runner, intent, row.report)
+
+    def _expire_statuses(self) -> None:
+        now = self.clock.monotonic_ns()
+        for sid, row in tuple(self._status_exchanges.items()):
+            if (
+                row.phase in {_StatusPhase.CANCELLING, _StatusPhase.UNKNOWN}
+                or now < row.intent.expires_mono_ns
+            ):
+                continue
+            view = self._signins.get(sid)
+            if view is not None and view.runner is row.session:
+                self._finish_signin(view, SignInState.EXPIRED)
+                self._relay(
+                    row.session, LinkFrame(LinkVerb.SIGNIN_CANCEL, SignInCancel(session_id=sid))
+                )
+
+    async def _flush_status(self, session: Session, frame: LinkFrame) -> None:
+        if type(frame.body) is not AccountStatusCheckV1:
+            raise RuntimeRefusedError("RUNNER_VERB_REFUSED")
+        row = self._status_exchanges.get(frame.body.session_id)
+        if row is None or row.session is not session or row.phase is not _StatusPhase.QUEUED:
+            return
+        # Popped/possibly sending is never rolled back to proven-unsent state.
+        row.phase = _StatusPhase.SENDING
+        try:
+            if self.pending_status(session, row.intent.session_id) is not row.intent:
+                raise RuntimeRefusedError("STATUS_SESSION_REFUSED")
+            await self._send(session, frame)
+        except (OSError, RuntimeError, TimeoutError):
+            view = self._signins.get(row.intent.session_id)
+            if (
+                view is not None
+                and view.runner is session
+                and view.state not in SIGNIN_FINAL_STATES
+            ):
+                self._finish_signin(view, SignInState.FAILED)
+            elif row.report is None:
+                self._mark_status_unknown(row)
+            else:
+                self._drop_status_receipts(session.provider_id, row.intent.account_id)
+        else:
+            if row.phase is _StatusPhase.SENDING:
+                row.phase = _StatusPhase.SENT
+
+    async def _close_statuses(self) -> None:
+        for sid, row in tuple(self._status_exchanges.items()):
+            if row.phase is _StatusPhase.CANCELLING and not row.cancel_sent:
+                row.cancel_sent = True
+                # No cleanup claim on failure: the exact row remains unknown below.
+                with suppress(OSError, RuntimeError, TimeoutError):
+                    await self._send(
+                        row.session, LinkFrame(LinkVerb.SIGNIN_CANCEL, SignInCancel(session_id=sid))
+                    )
+        for row in self._status_exchanges.values():
+            self._mark_status_unknown(row)
+
+    def _retire_status(self, session_id: str) -> None:
+        pending = self._status_pending.get(session_id)
+        if pending is None:
+            return
+        self._cancel_status_exchange(session_id)
+        _session, intent = pending
+        owner = self._status_contexts
+        try:
+            if owner is None:
+                raise RuntimeRefusedError("CORE_STATUS_CONTEXT_OWNER_REQUIRED")
+            owner.retire_status(
+                intent.provider_id, intent.session_id, intent.operation_id, intent.context_sha256
+            )
+        except (OSError, RuntimeError, ValueError):
+            # Keep the exact binding on uncertainty; LOGIN cleanup must still run.
+            self._status_context_failed = True
+            self._broken = True
+        else:
+            self._status_pending.pop(session_id, None)
+
+    def _status_current(self, view: _SignIn) -> None:
+        if (
+            self._closed
+            or not self.available
+            or self._sessions.get(view.provider_id) is not view.runner
+            or self._signins.get(view.session_id) is not view
+            or view.state is not SignInState.VERIFYING
+        ):
+            raise RuntimeRefusedError("STATUS_SESSION_REFUSED")
+
+    def _begin_status(self, view: _SignIn) -> None:
+        owner = self._status_contexts
+        if owner is None:
+            return  # No publisher means no executable STATUS check can be queued.
+        self._status_current(view)
+        self._installation_check(view.provider_id)
+        if view.status_intent is not None:
+            self.pending_status(view.runner, view.session_id)
+            return
+        try:
+            intent = owner.publish_post_signin_status(
+                view.runner, view.session_id, deadline_utc_ns=view.expires_utc_ns
+            )
+        except StatusContextIOError:
+            self._status_context_failed = True
+            self._broken = True
+            raise
+        except OSError:
+            self._status_context_failed = True
+            self._broken = True
+            raise StatusContextIOError from None
+        if type(intent) is not StatusIntent:
+            self._status_context_failed = True
+            self._broken = True
+            raise StatusContextIOError
+        try:
+            intent.__post_init__()
+        except RuntimeRefusedError:
+            self._status_context_failed = True
+            self._broken = True
+            raise StatusContextIOError from None
+        if (
+            intent.provider_id is not view.provider_id
+            or intent.account_id != view.account_id
+            or intent.session_id != view.session_id
+            or intent.start_nonce != view.runner.hello.start_nonce
+        ):
+            self._status_context_failed = True
+            self._broken = True
+            raise StatusContextIOError
+        # Retain the actual issued facts even after expiry/retirement. A repeated
+        # VERIFYING must not mint a second window for this same sign-in.
+        view.status_intent = intent
+        self._status_pending[view.session_id] = (view.runner, intent)
+        try:
+            self._status_current(view)
+            self._installation_check(view.provider_id)
+            owner.check_status(intent)
+            self._status_current(view)
+            self._installation_check(view.provider_id)
+        except (OSError, RuntimeError, ValueError):
+            self._retire_status(view.session_id)
+            self.check_context_retirement()
+            raise
+        self._status_exchanges[view.session_id] = _StatusExchange(
+            view.runner, intent, self.clock.now_utc_ns()
+        )
+        self._relay(
+            view.runner,
+            LinkFrame(
+                LinkVerb.ACCOUNT_CHECK,
+                AccountStatusCheckV1(
+                    operation_version=1,
+                    account_id=intent.account_id,
+                    session_id=intent.session_id,
+                    operation_id=intent.operation_id,
+                    context_sha256=intent.context_sha256,
+                ),
+            ),
+        )
+
+    def pending_status(self, session: Session, core_signin_session_id: str) -> StatusIntent | None:
+        """Expose current protected intent; never delivery or cleanup proof."""
+        view = self._signins.get(core_signin_session_id)
+        if view is None or view.runner is not session:
+            raise RuntimeRefusedError("STATUS_SESSION_REFUSED")
+        self._status_current(view)
+        self._installation_check(view.provider_id)
+        pending = self._status_pending.get(core_signin_session_id)
+        if pending is None:
+            return None
+        current, intent = pending
+        if current is not session or view.status_intent is not intent:
+            raise RuntimeRefusedError("STATUS_SESSION_REFUSED")
+        now = self.clock.monotonic_ns()
+        if type(now) is not int or not intent.issued_mono_ns <= now < intent.expires_mono_ns:
+            self._retire_status(core_signin_session_id)
+            self.check_context_retirement()
+            raise RuntimeRefusedError("STATUS_CONTEXT_EXPIRED")
+        owner = self._status_contexts
+        if owner is None:
+            raise RuntimeRefusedError("CORE_STATUS_CONTEXT_OWNER_REQUIRED")
+        owner.check_status(intent)
+        self._status_current(view)
+        self._installation_check(view.provider_id)
+        if self._status_pending.get(core_signin_session_id) is not pending:
+            raise RuntimeRefusedError("STATUS_SESSION_REFUSED")
+        return intent
 
     def _retire_login_context(self, provider: ProviderId, session_id: str) -> None:
         if self._login_contexts is not None:
@@ -681,6 +1175,7 @@ class BrainRuntime:
 
     def _retire_signin(self, view: _SignIn) -> None:
         self._signin_delivery.discard(view.session_id)
+        self._retire_status(view.session_id)
         self._retire_login_context(view.provider_id, view.session_id)
 
     def retire_unstarted_signin(self, provider: ProviderId, session_id: str) -> None:
@@ -738,17 +1233,17 @@ class BrainRuntime:
                 self._installation_check(provider)
             except InstallationHeldError:
                 continue
-            session, report = self._sessions.get(provider), self._reports.get(provider)
+            session = self._sessions.get(provider)
+            current = AccountBook.of(self.journal).current(provider, self.clock.now_utc_ns())
             model, spec = self._models.get((provider, "forecaster")), self._specs.get(provider)
-            if session is None or report is None or model is None or spec is None:
+            if session is None or current is None or model is None or spec is None:
                 continue
-            native = ProviderStatusReport.model_validate(
-                {name: getattr(report, name) for name in ProviderStatusReport.model_fields},
-                strict=True,
-            )
+            try:
+                native = self._completed_status(session, current.account_id)
+            except (RuntimeRefusedError, ValueError):
+                continue
             if (
-                native.account_id is None
-                or not native.installed
+                not native.installed
                 or not native.version_ok
                 or not native.signed_in
                 or not model_accepted(spec, model)
@@ -827,14 +1322,26 @@ class BrainRuntime:
             settings.configured_cadence_s,
             settings.frame_timeout_ms,
         )
+        disabled = self.settings.enabled - fresh.enabled
         self.budget.configure(fresh)
         self.settings, self._models = fresh, dict(models)
+        for session_id, (session, _intent) in tuple(self._status_pending.items()):
+            if session.provider_id in disabled:
+                view = self._signins.get(session_id)
+                if view is not None:
+                    self._finish_signin(view, SignInState.CANCELLED)
+                else:
+                    self._retire_status(session_id)
+        for provider in disabled:
+            self._drop_status_receipts(provider)
         self._canaries.clear()
         self._wake.set()
 
     def refuse_configuration(self) -> None:
         """A detected uncertain projection disables admission; no market owner is touched."""
         self._broken = True
+        for session_id in tuple(self._status_pending):
+            self._retire_status(session_id)
         self._canaries.clear()
         for row in self._queue:
             self._refuse(row[3], "BRAIN_OWNER_FAILED")
@@ -890,6 +1397,10 @@ class BrainRuntime:
             for view in self._signins.values():
                 if view.runner is session:
                     self._retire_signin(view)
+            for row in self._status_exchanges.values():
+                if row.session is session:
+                    self._mark_status_unknown(row)
+            self._drop_status_receipts(session.provider_id)
             del self._sessions[session.provider_id]
             self._reports.pop(session.provider_id, None)
             self._canaries = {row for row in self._canaries if row[0] is not session.provider_id}
@@ -905,6 +1416,11 @@ class BrainRuntime:
             or type(report) is not ProviderStatusReport
         ):
             raise RuntimeRefusedError("CURRENT_SESSION_REQUIRED")
+        if any(
+            view.runner is session and view.state not in SIGNIN_FINAL_STATES
+            for view in self._signins.values()
+        ):
+            raise RuntimeRefusedError("STATUS_OPERATION_REQUIRED")
         native = ProviderStatusReport.model_validate(
             {name: getattr(report, name) for name in ProviderStatusReport.model_fields}, strict=True
         )
@@ -916,6 +1432,10 @@ class BrainRuntime:
         if not session.attached_utc_ns <= native.observed_utc_ns <= self.clock.now_utc_ns():
             raise RuntimeRefusedError("STATUS_TIME_REFUSED")
         self._reports[session.provider_id] = native
+        if native.version_ok is not True or not native.installed:
+            self._drop_status_receipts(session.provider_id)
+        elif native.account_id is not None and native.signed_in is not True:
+            self._drop_status_receipts(session.provider_id, native.account_id)
         if native.signed_in is not True or native.version_ok is not True or not native.installed:
             self._canaries = {row for row in self._canaries if row[0] is not session.provider_id}
         self._wake.set()
@@ -963,6 +1483,13 @@ class BrainRuntime:
     def account_switched(self, provider: ProviderId) -> None:
         """A recorded switch changes the context; every canary of the provider re-runs."""
         self._canaries = {row for row in self._canaries if row[0] is not provider}
+        for session_id, (session, _intent) in tuple(self._status_pending.items()):
+            if session.provider_id is provider:
+                view = self._signins.get(session_id)
+                if view is not None and view.state not in SIGNIN_FINAL_STATES:
+                    self._finish_signin(view, SignInState.CANCELLED)
+                else:
+                    self._retire_status(session_id)
         self._wake.set()
 
     def set_account_state(
@@ -973,12 +1500,32 @@ class BrainRuntime:
     def _relay(self, session: Session, frame: LinkFrame) -> None:
         if type(frame) is not LinkFrame or frame.verb not in _RELAY_VERBS:
             raise RuntimeRefusedError("RUNNER_VERB_REFUSED")
+        if frame.verb is LinkVerb.ACCOUNT_CHECK:
+            if type(frame.body) is not AccountStatusCheckV1:
+                raise RuntimeRefusedError("STATUS_OPERATION_REQUIRED")
+            row = self._status_exchanges.get(frame.body.session_id)
+            if (
+                row is None
+                or row.session is not session
+                or (frame.body.account_id, frame.body.operation_id, frame.body.context_sha256)
+                != (row.intent.account_id, row.intent.operation_id, row.intent.context_sha256)
+            ):
+                raise RuntimeRefusedError("STATUS_SESSION_REFUSED")
+        if frame.verb is LinkVerb.SIGNIN_CANCEL and any(
+            owner is session
+            and queued.verb is LinkVerb.SIGNIN_CANCEL
+            and getattr(queued.body, "session_id", None) == getattr(frame.body, "session_id", None)
+            for owner, queued in self._outbox
+        ):
+            return
         self._outbox.append((session, frame))
         self._wake.set()
 
     def check_signin_start(self, provider: ProviderId) -> Session:
         self._installation_check(provider)
         session = self.runner_session(provider)
+        if self._status_busy(provider):
+            raise RuntimeRefusedError("STATUS_CLEANUP_UNCONFIRMED")
         if any(
             view.provider_id is provider and view.state not in SIGNIN_FINAL_STATES
             for view in self._signins.values()
@@ -995,6 +1542,9 @@ class BrainRuntime:
         self._signins[session_id] = _SignIn(
             session_id, provider, account, session, SignInState.STARTING
         )
+        self._reports.pop(provider, None)
+        self._drop_status_receipts(provider)
+        self._canaries = {row for row in self._canaries if row[0] is not provider}
         self._set_state(provider, account, ProviderBookState.SIGNING_IN)
         self._relay(session, frame)
 
@@ -1046,6 +1596,14 @@ class BrainRuntime:
 
     def signout(self, provider: ProviderId, account: str) -> None:
         session = self.runner_session(provider)
+        self._drop_status_receipts(provider, account)
+        for session_id, (_runner, intent) in tuple(self._status_pending.items()):
+            if intent.provider_id is provider and intent.account_id == account:
+                view = self._signins.get(session_id)
+                if view is not None and view.state not in SIGNIN_FINAL_STATES:
+                    self._finish_signin(view, SignInState.CANCELLED)
+                else:
+                    self._retire_status(session_id)
         self._canaries = {row for row in self._canaries if row[:2] != (provider, account)}
         self._set_state(provider, account, ProviderBookState.SIGN_IN_NEEDED)
         self._relay(session, LinkFrame(LinkVerb.SIGNOUT, SignOut(account_id=account)))
@@ -1066,15 +1624,22 @@ class BrainRuntime:
         )
 
     def _finish_signin(self, view: _SignIn, state: SignInState) -> None:
+        receipt = self._status_completion(view) if state is SignInState.DONE_OK else None
         self._retire_signin(view)
-        view.state, view.url, view.user_code, view.needs_paste = state, None, None, False
+        if receipt is not None:
+            self.check_context_retirement()
         self._set_state(
             view.provider_id,
             view.account_id,
-            ProviderBookState.CHECKING
-            if state is SignInState.DONE_OK
-            else ProviderBookState.SIGN_IN_NEEDED,
+            ProviderBookState.CHECKING if receipt is not None else ProviderBookState.SIGN_IN_NEEDED,
         )
+        view.state, view.url, view.user_code, view.needs_paste = state, None, None, False
+        if receipt is not None:
+            self._status_completed[(view.provider_id, view.account_id)] = receipt
+            self._reports[view.provider_id] = ProviderStatusReport.model_validate(
+                {name: getattr(receipt.report, name) for name in ProviderStatusReport.model_fields},
+                strict=True,
+            )
 
     def signin_event(self, session: Session, event: SignInEvent) -> None:
         """Called only by the native listener for its kernel-checked current runner."""
@@ -1083,6 +1648,8 @@ class BrainRuntime:
         native = SignInEvent.model_validate(
             {name: getattr(event, name) for name in SignInEvent.model_fields}, strict=True
         )
+        if self._status_cancelled_ack(session, native):
+            return
         view = self._signins.get(native.session_id)
         if (
             view is None
@@ -1091,6 +1658,21 @@ class BrainRuntime:
             or view.state in SIGNIN_FINAL_STATES
         ):
             raise RuntimeRefusedError("SIGNIN_EVENT_REFUSED")
+        if native.state is SignInState.DONE_OK:
+            self._finish_signin(view, native.state)
+            return
+        if native.state is SignInState.VERIFYING and (
+            native.url is not None
+            or native.user_code is not None
+            or native.needs_paste
+            or native.reason is not None
+        ):
+            raise RuntimeRefusedError("STATUS_SESSION_REFUSED")
+        if view.state is SignInState.VERIFYING and native.state not in {
+            SignInState.VERIFYING,
+            *SIGNIN_FINAL_STATES,
+        }:
+            raise RuntimeRefusedError("STATUS_SESSION_REFUSED")
         spec = self._specs.get(session.provider_id)
         if native.url is not None and (
             spec is None or urlsplit(native.url).hostname not in spec.login_url_hosts
@@ -1112,31 +1694,50 @@ class BrainRuntime:
             return
         view.state, view.url, view.user_code = native.state, native.url, native.user_code
         view.needs_paste, view.expires_utc_ns = native.needs_paste, native.expires_utc_ns
+        if native.state is SignInState.VERIFYING:
+            self._begin_status(view)
 
     async def _flush(self) -> None:
+        self._expire_statuses()
         for _index in range(len(self._outbox)):
+            if not self._outbox:
+                break
+            owner, head = self._outbox[0]
+            if head.verb is LinkVerb.ACCOUNT_CHECK and not self._status_capacity(owner.provider_id):
+                self._outbox.rotate(-1)  # Still queued, never popped for send.
+                continue
             session, frame = self._outbox.popleft()
             if self._sessions.get(session.provider_id) is not session:
                 continue
-            if frame.verb is LinkVerb.SIGNIN_START:
-                if type(frame.body) is not SignInStart:
-                    raise RuntimeRefusedError("RUNNER_VERB_REFUSED")
-                view = self._signins.get(frame.body.session_id)
-                if view is None or view.state in SIGNIN_FINAL_STATES:
-                    continue
-                try:
-                    self._installation_check(session.provider_id)
-                except InstallationHeldError:
-                    self._outbox.append((session, frame))
-                    continue
-                self._signin_delivery.add(view.session_id)
+            if frame.verb is LinkVerb.ACCOUNT_CHECK:
+                await self._flush_status(session, frame)
+                continue
+            await self._flush_relay(session, frame)
+
+    async def _flush_relay(self, session: Session, frame: LinkFrame) -> None:
+        if frame.verb is LinkVerb.SIGNIN_CANCEL:
+            row = self._status_exchanges.get(getattr(frame.body, "session_id", ""))
+            if row is not None and row.session is session:
+                row.cancel_sent = True
+        if frame.verb is LinkVerb.SIGNIN_START:
+            if type(frame.body) is not SignInStart:
+                raise RuntimeRefusedError("RUNNER_VERB_REFUSED")
+            view = self._signins.get(frame.body.session_id)
+            if view is None or view.state in SIGNIN_FINAL_STATES:
+                return
             try:
-                await self._send(session, frame)
-            except (OSError, RuntimeError, TimeoutError):
-                target = getattr(frame.body, "session_id", None)
-                view = None if target is None else self._signins.get(target)
-                if view is not None and view.state not in SIGNIN_FINAL_STATES:
-                    self._finish_signin(view, SignInState.FAILED)
+                self._installation_check(session.provider_id)
+            except InstallationHeldError:
+                self._outbox.append((session, frame))
+                return
+            self._signin_delivery.add(view.session_id)
+        try:
+            await self._send(session, frame)
+        except (OSError, RuntimeError, TimeoutError):
+            target = getattr(frame.body, "session_id", None)
+            view = None if target is None else self._signins.get(target)
+            if view is not None and view.state not in SIGNIN_FINAL_STATES:
+                self._finish_signin(view, SignInState.FAILED)
 
     def submit(self, job: BrainJob) -> asyncio.Future[CallReceipt]:
         if not self.available or type(job) is not BrainJob:
@@ -1173,16 +1774,14 @@ class BrainRuntime:
         provider = job.provider_id
         self._installation_check(provider)
         session = self._sessions.get(provider)
-        report = self._reports.get(provider)
-        if session is None or report is None:
+        if session is None:
             raise RuntimeRefusedError("RUNNER_CONTEXT_UNAVAILABLE")
-        if (
-            report.account_id != request.account_id
-            or report.signed_in is not True
-            or report.version_ok is not True
-            or not report.installed
+        self._completed_status(session, request.account_id)
+        active_status = self._status_active_count()
+        if active_status and len(self._pending) + active_status >= min(
+            _STATUS_HOST_CAP, self.settings.max_concurrent_calls
         ):
-            raise RuntimeRefusedError("SIGNED_IN_CONTEXT_REQUIRED")
+            raise _StatusCapacityError
         self._eligible_state(provider, request.account_id)
         activation, generation = (
             self._probe_context(provider, request.account_id)
@@ -1296,7 +1895,7 @@ class BrainRuntime:
             self._installation_check(queued.job.provider_id)
             debit = self.budget.reserve(debit)
             self._installation_waiting.discard(queued.job.provider_id)
-        except InstallationHeldError:
+        except (InstallationHeldError, _StatusCapacityError):
             return False
         except BudgetRefusedError as error:
             if error.retry_utc_ns is not None and error.retry_utc_ns <= request.deadline_utc_ns:
@@ -1384,6 +1983,11 @@ class BrainRuntime:
                     [row[3].retry_utc_ns for row in self._queue if row[3].retry_utc_ns > now]
                     + [row[3].job.request.deadline_utc_ns + 1 for row in self._queue]
                     + [p.debit.deadline_utc_ns + 1 for p in self._pending.values()]
+                    + [
+                        now + max(0, row.intent.expires_mono_ns - self.clock.monotonic_ns())
+                        for row in self._status_exchanges.values()
+                        if row.phase not in {_StatusPhase.CANCELLING, _StatusPhase.UNKNOWN}
+                    ]
                 )
                 if deadlines:
                     try:
@@ -1637,11 +2241,15 @@ class BrainRuntime:
             self._refuse(pending.queued, "CORE_STOPPED")
         self._queue.clear()
         self._pending.clear()
-        self._outbox.clear()
         for view in self._signins.values():
             self._retire_signin(view)
+        await self._close_statuses()
+        self._outbox.clear()
+        self._status_completed.clear()
         self._signins.clear()
         self._sessions.clear()
         self._reports.clear()
         self._canaries.clear()
         self.check_context_retirement()
+        if self._status_exchanges:
+            raise RuntimeRefusedError("STATUS_CLEANUP_UNCONFIRMED")

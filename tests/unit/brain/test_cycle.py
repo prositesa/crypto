@@ -12,8 +12,9 @@ import pytest
 
 from tests.unit.brain import pack_builders as packs
 from tests.unit.brain import record_builders as old
-from tests.unit.brain.test_budget import P, enabled
-from tests.unit.brain.test_runtime import Channel, activation, answer, connect, owner, probe
+from tests.unit.brain.test_budget import P
+from tests.unit.brain.test_runtime import Channel, answer, owner, probe
+from tests.unit.service import brain_status_fixture as status_data
 from trader.agent.brain.cycle import BrainCycleEngine, CyclePolicy, CycleRefusedError
 from trader.agent.brain.journal import BrainJournal
 from trader.agent.brain.pack import PackBuild, PackSkip
@@ -85,13 +86,20 @@ def prepare(
 
 
 async def activate_probe(
-    runtime: BrainRuntime, channel: Channel, session: Session, clock: ManualClock
+    runtime: BrainRuntime,
+    channel: Channel,
+    session: Session,
+    clock: ManualClock,
+    *,
+    completed: status_data.CompletedData | None = None,
 ) -> None:
     await runtime.start()
-    canary = probe(clock)
+    canary = probe(clock) if completed is None else completed.probe(clock)
     future = runtime.submit(canary)
     await asyncio.wait_for(channel.sent.get(), 1)
-    runtime.receive(session, answer(clock, canary))
+    runtime.receive(
+        session, answer(clock, canary) if completed is None else completed.answer(clock, canary)
+    )
     await future
 
 
@@ -120,68 +128,76 @@ def test_cycle_forecast_uses_one_pack_actual_journal_consume_once_and_replay(
 ) -> None:
     async def run() -> None:
         clock = ManualClock(old.AT_NS)
-        with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
-            enabled(journal, clock)
-            activation(journal, clock)
+        directory = tmp_path / "journal"
+        directory.mkdir(mode=0o700)
+        with BrainJournal.open(directory, clock, state_digest=provider_state_digest) as journal:
             runtime = owner(journal, clock, charter=True)
-            channel = Channel(journal)
-            session = connect(runtime, channel)
-            await activate_probe(runtime, channel, session, clock)
-            routes = runtime.forecast_routes()
-            assert len(routes) == 1
-            assert routes[0].provider_id is P
-            pack = packs.evidence_pack(as_of_ms=packs.AS_OF_MS + 20_000)
-            builds = []
+            with pytest.MonkeyPatch.context() as patch:
+                root = status_data.provision_owned_status_files(tmp_path, patch)
+                async with status_data.owned_runtime(runtime, root, tmp_path) as owner_data:
+                    channel = Channel(journal)
+                    session, answer = (
+                        (connected := await owner_data.connect(channel)).session,
+                        connected.answer,
+                    )
+                    await activate_probe(runtime, channel, session, clock, completed=connected)
+                    routes = runtime.forecast_routes()
+                    assert len(routes) == 1
+                    assert routes[0].provider_id is P
+                    pack = packs.evidence_pack(as_of_ms=packs.AS_OF_MS + 20_000)
+                    builds = []
 
-            def build(cut: int, symbols: tuple[str, ...]) -> PackBuild:
-                builds.append((cut, symbols))
-                return PackBuild(pack, ())
+                    def build(cut: int, symbols: tuple[str, ...]) -> PackBuild:
+                        builds.append((cut, symbols))
+                        return PackBuild(pack, ())
 
-            engine = BrainCycleEngine(
-                runtime,
-                clock,
-                build_pack=build,
-                exchange_ms=lambda: pack.as_of_exch_ms,
-                policy=policy,
-                prepare=prepare,
-            )
-            task = asyncio.create_task(engine.run_boundary(packs.AS_OF_MS))
-            frame = await asyncio.wait_for(channel.sent.get(), 1)
-            assert type(frame.body) is BrainCallRequest
-            job = BrainJob(P, frame.body, None, None, 0, 0, pack, None)
-            raw = json.dumps(packs.forecast_answer(pack))
-            receipt = runtime.receive(
-                session,
-                answer(
-                    clock,
-                    job,
-                    output_json=raw,
-                    output_sha256=hashlib.sha256(raw.encode()).hexdigest(),
-                ),
-            )
-            assert receipt is not None
-            result = await asyncio.wait_for(task, 1)
-            assert result.state == "COMPLETE"
-            assert len(result.prediction_ids) == 2
-            records = [entry.record for entry in journal.replay()]
-            terminal = records[-1]
-            assert type(terminal) is CycleFinishedRecord
-            assert terminal.state is CycleFinishState.COMPLETE
-            assert terminal.requests[0].result_record_hash == receipt.journal_hash
-            predictions = [r for r in records if type(r) is PredictionRecord]
-            assert len(predictions) == 2
-            assert {p.request_id for p in predictions} == {frame.body.request_id}
-            assert {p.pack_ref for p in predictions} == {pack.pack_ref}
-            assert len(builds) == 1
-            before = journal.replay()
-            assert (await engine.run_boundary(packs.AS_OF_MS)).state == "ALREADY_RECORDED"
-            assert journal.replay() == before
-            assert runtime.receive(session, answer(clock, job)) is None
-            assert not runtime.forecast_routes()  # durable DECISION cadence, not test READY.
-            engine.recover()
-            assert not any(type(e.record) is CycleAbortedRecord for e in journal.replay())
-            await engine.close()
-            await runtime.close()
+                    engine = BrainCycleEngine(
+                        runtime,
+                        clock,
+                        build_pack=build,
+                        exchange_ms=lambda: pack.as_of_exch_ms,
+                        policy=policy,
+                        prepare=prepare,
+                    )
+                    task = asyncio.create_task(engine.run_boundary(packs.AS_OF_MS))
+                    frame = await asyncio.wait_for(channel.sent.get(), 1)
+                    assert type(frame.body) is BrainCallRequest
+                    job = BrainJob(P, frame.body, None, None, 0, 0, pack, None)
+                    raw = json.dumps(packs.forecast_answer(pack))
+                    receipt = runtime.receive(
+                        session,
+                        answer(
+                            clock,
+                            job,
+                            output_json=raw,
+                            output_sha256=hashlib.sha256(raw.encode()).hexdigest(),
+                        ),
+                    )
+                    assert receipt is not None
+                    result = await asyncio.wait_for(task, 1)
+                    assert result.state == "COMPLETE"
+                    assert len(result.prediction_ids) == 2
+                    records = [entry.record for entry in journal.replay()]
+                    terminal = records[-1]
+                    assert type(terminal) is CycleFinishedRecord
+                    assert terminal.state is CycleFinishState.COMPLETE
+                    assert terminal.requests[0].result_record_hash == receipt.journal_hash
+                    predictions = [r for r in records if type(r) is PredictionRecord]
+                    assert len(predictions) == 2
+                    assert {p.request_id for p in predictions} == {frame.body.request_id}
+                    assert {p.pack_ref for p in predictions} == {pack.pack_ref}
+                    assert len(builds) == 1
+                    before = journal.replay()
+                    assert (await engine.run_boundary(packs.AS_OF_MS)).state == "ALREADY_RECORDED"
+                    assert journal.replay() == before
+                    assert runtime.receive(session, answer(clock, job)) is None
+                    assert (
+                        not runtime.forecast_routes()
+                    )  # durable DECISION cadence, not test READY.
+                    engine.recover()
+                    assert not any(type(e.record) is CycleAbortedRecord for e in journal.replay())
+                    await engine.close()
+                    await runtime.close()
 
     asyncio.run(run())
 
@@ -192,48 +208,60 @@ def test_missing_capabilities_never_fabricate_dispatch_or_provider_abstain(
 ) -> None:
     async def run() -> None:
         clock = ManualClock(old.AT_NS)
-        with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
-            enabled(journal, clock)
-            activation(journal, clock)
+        directory = tmp_path / "journal"
+        directory.mkdir(mode=0o700)
+        with BrainJournal.open(directory, clock, state_digest=provider_state_digest) as journal:
             runtime = owner(journal, clock, charter=missing != "charter")
-            channel = Channel(journal)
-            session = connect(runtime, channel)
-            await runtime.start()
-            if missing != "canary":
-                canary = probe(clock)
-                future = runtime.submit(canary)
-                await asyncio.wait_for(channel.sent.get(), 1)
-                runtime.receive(session, answer(clock, canary))
-                await future
-            baseline = journal.replay()
-            builds = []
+            with pytest.MonkeyPatch.context() as patch:
+                root = status_data.provision_owned_status_files(tmp_path, patch)
+                async with status_data.owned_runtime(runtime, root, tmp_path) as owner_data:
+                    channel = Channel(journal)
+                    connected = await owner_data.connect(channel)
+                    session = connected.session
+                    answer = connected.answer
+                    probe = connected.probe
+                    await runtime.start()
+                    if missing != "canary":
+                        canary = probe(clock)
+                        future = runtime.submit(canary)
+                        await asyncio.wait_for(channel.sent.get(), 1)
+                        runtime.receive(session, answer(clock, canary))
+                        await future
+                    baseline = journal.replay()
+                    builds = []
 
-            def build(cut: int, _symbols: tuple[str, ...]) -> PackBuild:
-                builds.append(cut)
-                return PackBuild(None, (PackSkip("BTCUSDT", "MISSING"),))
+                    def build(cut: int, _symbols: tuple[str, ...]) -> PackBuild:
+                        builds.append(cut)
+                        return PackBuild(None, (PackSkip("BTCUSDT", "MISSING"),))
 
-            selected = replace(policy(), horizons_s=(900,)) if missing == "horizon900" else policy()
-            engine = BrainCycleEngine(
-                runtime,
-                clock,
-                build_pack=build,
-                exchange_ms=lambda: packs.AS_OF_MS,
-                policy=lambda: selected,
-                prepare=None if missing == "preparer" else prepare,
-            )
-            if missing == "horizon900":
-                with pytest.raises(CycleRefusedError, match="HORIZON_CAPABILITY"):
-                    await engine.run_boundary(packs.AS_OF_MS)
-            else:
-                assert (await engine.run_boundary(packs.AS_OF_MS)).state == "CAPABILITY_UNAVAILABLE"
-            assert not builds
-            assert channel.sent.empty()
-            assert not any(
-                type(e.record) in {AiCallRecord, AiDispatchRecord, PredictionRecord}
-                for e in journal.replay()[len(baseline) :]
-            )
-            await engine.close()
-            await runtime.close()
+                    selected = (
+                        replace(policy(), horizons_s=(900,))
+                        if missing == "horizon900"
+                        else policy()
+                    )
+                    engine = BrainCycleEngine(
+                        runtime,
+                        clock,
+                        build_pack=build,
+                        exchange_ms=lambda: packs.AS_OF_MS,
+                        policy=lambda: selected,
+                        prepare=None if missing == "preparer" else prepare,
+                    )
+                    if missing == "horizon900":
+                        with pytest.raises(CycleRefusedError, match="HORIZON_CAPABILITY"):
+                            await engine.run_boundary(packs.AS_OF_MS)
+                    else:
+                        assert (
+                            await engine.run_boundary(packs.AS_OF_MS)
+                        ).state == "CAPABILITY_UNAVAILABLE"
+                    assert not builds
+                    assert channel.sent.empty()
+                    assert not any(
+                        type(e.record) in {AiCallRecord, AiDispatchRecord, PredictionRecord}
+                        for e in journal.replay()[len(baseline) :]
+                    )
+                    await engine.close()
+                    await runtime.close()
 
     asyncio.run(run())
 
@@ -241,35 +269,39 @@ def test_missing_capabilities_never_fabricate_dispatch_or_provider_abstain(
 def test_shutdown_joins_owned_requests_retains_uncertainty_without_refund(tmp_path: Path) -> None:
     async def run() -> None:
         clock = ManualClock(old.AT_NS)
-        with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
-            enabled(journal, clock)
-            activation(journal, clock)
+        directory = tmp_path / "journal"
+        directory.mkdir(mode=0o700)
+        with BrainJournal.open(directory, clock, state_digest=provider_state_digest) as journal:
             runtime = owner(journal, clock, charter=True)
-            channel = Channel(journal)
-            session = connect(runtime, channel)
-            await activate_probe(runtime, channel, session, clock)
-            pack = packs.evidence_pack(as_of_ms=packs.AS_OF_MS + 20_000)
-            engine = BrainCycleEngine(
-                runtime,
-                clock,
-                build_pack=lambda _cut, _symbols: PackBuild(pack, ()),
-                exchange_ms=lambda: pack.as_of_exch_ms,
-                policy=policy,
-                prepare=prepare,
-            )
-            task = asyncio.create_task(engine.run_boundary(packs.AS_OF_MS))
-            await asyncio.wait_for(channel.sent.get(), 1)
-            await engine.close()
-            with pytest.raises(asyncio.CancelledError):
-                await task
-            terminal = journal.replay()[-1].record
-            assert type(terminal) is CycleFinishedRecord
-            assert terminal.state is CycleFinishState.INCOMPLETE
-            assert terminal.requests[0].state is CycleRequestState.DELIVERY_UNKNOWN
-            assert not terminal.prediction_ids
-            assert runtime.budget.view(P).hour == 2
-            assert not any(type(e.record) is PredictionRecord for e in journal.replay())
-            await runtime.close()
+            with pytest.MonkeyPatch.context() as patch:
+                root = status_data.provision_owned_status_files(tmp_path, patch)
+                async with status_data.owned_runtime(runtime, root, tmp_path) as owner_data:
+                    channel = Channel(journal)
+                    connected = await owner_data.connect(channel)
+                    session = connected.session
+                    await activate_probe(runtime, channel, session, clock, completed=connected)
+                    pack = packs.evidence_pack(as_of_ms=packs.AS_OF_MS + 20_000)
+                    engine = BrainCycleEngine(
+                        runtime,
+                        clock,
+                        build_pack=lambda _cut, _symbols: PackBuild(pack, ()),
+                        exchange_ms=lambda: pack.as_of_exch_ms,
+                        policy=policy,
+                        prepare=prepare,
+                    )
+                    task = asyncio.create_task(engine.run_boundary(packs.AS_OF_MS))
+                    await asyncio.wait_for(channel.sent.get(), 1)
+                    await engine.close()
+                    with pytest.raises(asyncio.CancelledError):
+                        await task
+                    terminal = journal.replay()[-1].record
+                    assert type(terminal) is CycleFinishedRecord
+                    assert terminal.state is CycleFinishState.INCOMPLETE
+                    assert terminal.requests[0].state is CycleRequestState.DELIVERY_UNKNOWN
+                    assert not terminal.prediction_ids
+                    assert runtime.budget.view(P).hour == 2
+                    assert not any(type(e.record) is PredictionRecord for e in journal.replay())
+                    await runtime.close()
 
     asyncio.run(run())
 
@@ -373,35 +405,39 @@ def test_actual_cycle_exchange_window_refuses_before_or_after_deadline(
 ) -> None:
     async def run() -> None:
         clock = ManualClock(old.AT_NS)
-        with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
-            enabled(journal, clock)
-            activation(journal, clock)
+        directory = tmp_path / "journal"
+        directory.mkdir(mode=0o700)
+        with BrainJournal.open(directory, clock, state_digest=provider_state_digest) as journal:
             runtime = owner(journal, clock, charter=True)
-            channel = Channel(journal)
-            session = connect(runtime, channel)
-            await activate_probe(runtime, channel, session, clock)
-            assert runtime.forecast_routes()
-            builds = []
+            with pytest.MonkeyPatch.context() as patch:
+                root = status_data.provision_owned_status_files(tmp_path, patch)
+                async with status_data.owned_runtime(runtime, root, tmp_path) as owner_data:
+                    channel = Channel(journal)
+                    connected = await owner_data.connect(channel)
+                    session = connected.session
+                    await activate_probe(runtime, channel, session, clock, completed=connected)
+                    assert runtime.forecast_routes()
+                    builds = []
 
-            def build(cut: int, _symbols: tuple[str, ...]) -> PackBuild:
-                builds.append(cut)
-                return PackBuild(None, ())
+                    def build(cut: int, _symbols: tuple[str, ...]) -> PackBuild:
+                        builds.append(cut)
+                        return PackBuild(None, ())
 
-            engine = BrainCycleEngine(
-                runtime,
-                clock,
-                build_pack=build,
-                exchange_ms=lambda: packs.AS_OF_MS + delta,
-                policy=policy,
-                prepare=prepare,
-            )
-            before = journal.replay()
-            with pytest.raises(CycleRefusedError, match="EXCHANGE_WINDOW"):
-                await engine.run_boundary(packs.AS_OF_MS)
-            assert not builds
-            assert journal.replay() == before
-            assert channel.sent.empty()
-            await engine.close()
-            await runtime.close()
+                    engine = BrainCycleEngine(
+                        runtime,
+                        clock,
+                        build_pack=build,
+                        exchange_ms=lambda: packs.AS_OF_MS + delta,
+                        policy=policy,
+                        prepare=prepare,
+                    )
+                    before = journal.replay()
+                    with pytest.raises(CycleRefusedError, match="EXCHANGE_WINDOW"):
+                        await engine.run_boundary(packs.AS_OF_MS)
+                    assert not builds
+                    assert journal.replay() == before
+                    assert channel.sent.empty()
+                    await engine.close()
+                    await runtime.close()
 
     asyncio.run(run())

@@ -17,8 +17,8 @@ document over ``max_bytes`` or an array over ``max_elements`` is refused whole.
 
 import gc
 import json
-import os
 import sys
+import threading
 from collections.abc import Callable, Iterator, Sequence
 from contextlib import contextmanager
 from decimal import Decimal
@@ -28,19 +28,29 @@ from trader_safebox.vault.clock import SystemClock
 
 YIELD_EVERY_NS: Final = 300_000
 """Yield the GIL (time.sleep(0)) after at most 0.3 ms of decoding."""
+YIELD_WAIT_S: Final = 0.0001
+"""How long one yield keeps the GIL released: long enough for a write thread that waits for the
+GIL to wake and take it (0.1 ms)."""
 MAX_DOCUMENT_BYTES: Final = 16 * 1024 * 1024
 MAX_ELEMENTS: Final = 20_000
 _WHITESPACE: Final = " \t\n\r"
 
 
 _CLOCK: Final = SystemClock()
+_NEVER_SET: Final = threading.Event()
 
 
 def yield_gil() -> None:
-    """Give the GIL away once (the plan's time.sleep(0); host sleeps are banned, CLK-3):
-    os.sched_yield runs with the GIL released, so every waiting write thread may run."""
+    """Hand the GIL to a waiting write thread once (the plan's time.sleep(0); host sleeps are
+    banned, CLK-3, so this waits on an event that is never set, with a deadline).
+
+    A release that does not block (os.sched_yield, as this was) hands nothing over: the decoding
+    thread takes the GIL back before the woken writer runs, and CPython counts every take-back as
+    a switch, so the writer's switch-interval timeout never forces one. Measured in SI5 Perf
+    (Linux amd64): a write waited out a whole exchangeInfo reload, 23-36 ms. Waiting
+    ``YIELD_WAIT_S`` with the GIL released lets a waiting writer take it at every yield."""
     if sys.platform == "linux":
-        os.sched_yield()
+        _NEVER_SET.wait(YIELD_WAIT_S)
 
 
 class DecodeError(ValueError):
@@ -68,13 +78,17 @@ _DECODER: Final = json.JSONDecoder(
 @contextmanager
 def quiet_gc(*, reload: bool) -> Iterator[None]:
     """No collection runs while a document is decoded (gc.disable). A table RELOAD (exchangeInfo,
-    brackets, risk limits, tiers, instruments) also runs gc.collect before it and gc.freeze
-    (PC2-12); the 1 Hz arrays (markPrice) are not reloads and never collect.
+    brackets, risk limits, tiers, instruments) also runs gc.collect and gc.freeze before it, and
+    gc.freeze again at its end while collection is still disabled (PC2-12); the 1 Hz arrays
+    (markPrice) are not reloads and never collect.
 
     What a reload freezes stays frozen: the collector never scans it again, so no later
     collection holds the GIL over the long-lived tables (``settle_heap`` does the same once after
-    sbox's composition). The cost: a reference cycle among objects alive at a reload is not
-    reclaimed by the cyclic collector; reference counting still frees everything else."""
+    sbox's composition). The freeze at the end covers the new table itself: without it the first
+    young collection after gc.enable scans the whole table with the GIL held (measured in SI5
+    Perf: 2-6 ms, and one write of 5-8 ms). The cost: a reference cycle among objects alive at a
+    reload is not reclaimed by the cyclic collector; reference counting still frees everything
+    else."""
     was_enabled = gc.isenabled()
     if reload:
         gc.collect()
@@ -82,6 +96,8 @@ def quiet_gc(*, reload: bool) -> Iterator[None]:
     gc.disable()
     try:
         yield
+        if reload:
+            gc.freeze()
     finally:
         if was_enabled:
             gc.enable()

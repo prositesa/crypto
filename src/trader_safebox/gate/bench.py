@@ -3,7 +3,8 @@
 Owner document: .cache/si-design/PLAN.md task SI5 "Perf: the gate adds at most 3 ms p99 and
     6 ms p99.9 per write on amd64 for Ed25519 and HMAC, the socket hop and the sbox.db WAL commit
     included, measured with the all-market replay at 1 Hz plus an exchangeInfo reload and a
-    Kraken instruments reload inside the window" (the router figure is SI10's).
+    Kraken instruments reload inside the window" (the router figure is SI10's), with the p99
+    raised to 5 ms by the user (readme-answers 2026-10-31 SI5 p99 5 ms (user)); p99.9 stays 6 ms.
 
 What one measured write is: core's frame written to a real AF_UNIX socket, sbox's whole
 gate.write order (allow-list, the guard stub, G13, G18, the clock, the journal row with write(2),
@@ -48,7 +49,9 @@ from trader_safebox.vault.keys import HmacSigningKey
 from trader_safebox.vault.secret import Secret
 from trader_safebox.wire import Venue
 
-P99_MS: Final = 3.0
+P99_MS: Final = 5.0
+"""readme-answers 2026-10-31 SI5 p99 5 ms (user): the plan's 3 ms p99, raised on the router's
+measurement (p50 2.2 ms, p99 4.3 ms on trader-test); every other limit is unchanged."""
 P999_MS: Final = 6.0
 WRITES: Final = 3_000
 MARKET_SYMBOLS: Final = 700
@@ -294,6 +297,10 @@ def run(directory: Path, *, writes: int = WRITES, clock: Clock | None = None) ->
     times: list[float] = []
     core_end.settimeout(10)
     try:
+        # sbx's start self-test reads every venue's allow-list (selftest.py) before sbx settles
+        # its heap, so no write of sbox ever builds one; the bench's writes must not either.
+        for venue in Venue:
+            venues.table(venue)
         settle_heap()  # as sbx does once its composition is done
         with _Load(directory / "sbox.db") as load:
             for number in range(writes):

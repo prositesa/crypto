@@ -7,7 +7,9 @@ operation.
 """
 
 import json
+import ssl
 import threading
+from collections import Counter
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 
@@ -310,6 +312,66 @@ def test_bybit_authenticates_subscribes_pings_and_relays(
     assert json.loads(received[1]) == {"op": "subscribe", "args": list(BYBIT_TOPICS)}
     assert all(outbound_allowed(Venue.BYBIT, frame) for frame in received)
     assert not [item for item in collected.items if item is not None and '"auth"' in item]
+
+
+class TlsUse:
+    """Which threads are inside each client TLS connection's recv, send or sendall at a time."""
+
+    def __init__(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        self._lock = threading.Lock()
+        self._inside: dict[int, Counter[int]] = {}
+        self.calls = 0
+        self.overlaps: list[str] = []
+        for name in ("recv", "send", "sendall"):
+            monkeypatch.setattr(ssl.SSLSocket, name, self._watched(name))
+
+    def _watched(self, name: str) -> Callable[..., object]:
+        original = getattr(ssl.SSLSocket, name)
+
+        def watched(sock: ssl.SSLSocket, *args: object, **kwargs: object) -> object:
+            if sock.server_side:  # the fake venue's side
+                return original(sock, *args, **kwargs)
+            me = threading.get_ident()
+            with self._lock:
+                threads = self._inside.setdefault(id(sock), Counter())
+                if any(count for thread, count in threads.items() if thread != me):
+                    self.overlaps.append(name)
+                threads[me] += 1
+                self.calls += 1
+            try:
+                return original(sock, *args, **kwargs)
+            finally:
+                with self._lock:
+                    threads[me] -= 1
+
+        return watched
+
+
+def test_a_session_never_uses_its_tls_connection_from_two_threads_at_once(
+    certs: Certs, relay: Relay, bybit_ws: WsFake, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """OpenSSL does not allow one SSL object to be used by two threads at once, and websockets'
+    sync client reads in a thread of its own while the session writes. On a plain SSLSocket a TLS
+    1.3 NewSessionTicket read during the opening request lost the request (the handshake waited
+    out OPEN_TIMEOUT_S; 57 of 3,000 loopback handshakes) or crashed the process (SIGSEGV). Every
+    read and write of a session's TLS connection is serialised (SerialTls): no two threads are
+    ever inside it at once while the session authenticates, subscribes, pings and relays."""
+    use = TlsUse(monkeypatch)
+    collected = Collected(relay.attach(Venue.BYBIT))
+    stop, thread = running(session(certs, SPEC[Venue.BYBIT], bybit_ws, relay, ping_s=0.05))
+    events = [f'{{"topic":"order","data":[{{"orderLinkId":"{n}"}}]}}' for n in range(20)]
+    try:
+        assert bybit_ws.subscribed.wait(10)
+        for event in events:
+            bybit_ws.push(event)
+        assert wait_until(lambda: all(collected.has(event) for event in events))
+        assert wait_until(lambda: bybit_ws.received.count('{"op":"ping"}') >= 5)
+    finally:
+        stop.set()
+        thread.join(10)
+    assert not thread.is_alive()
+    assert use.calls > len(events)
+    assert use.overlaps == []
 
 
 def test_a_refused_logon_ends_the_session_with_a_gap_and_subscribes_nothing(

@@ -54,6 +54,7 @@ from tests.architecture.rules.scope_kr import (
 )
 from tests.architecture.rules.scope_mv import MV_GRANTS, pinned_mv_stream_grants
 from tests.architecture.rules.scope_sb import (
+    PINNED_SB_GATE_STREAM,
     PINNED_SB_SIGNING_STREAM,
     SB_GRANTS,
     pinned_safe_box_gate_stream_grants,
@@ -556,16 +557,25 @@ def test_each_pinned_kraken_stream_row_hides_exactly_one_finding() -> None:
 
 
 def test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant() -> None:
-    """Retain the exact KR2 identity oracle alongside the pinned SI4 pure signing rows."""
+    """Retain the exact KR2 identity oracle alongside the pinned SI4 pure signing rows and the
+    pinned SI5 gate I/O rows (.cache/si-design/PLAN.md 4.4 User streams, 4.5 G18, 4.6; scope_sb
+    PINNED_SB_GATE_STREAM, each row's occurrence count pinned in test_tripwires.py): sbox's own
+    listenKey and private sessions. The KR rule stays: no other table, and no equal copy of a
+    pinned row, exempts a stream finding (.cache/kr-design/PLAN.md KR AMENDMENT 2026-10-23,
+    KR4 IMPLEMENTATION RECONCILIATION 2026-10-24)."""
     every_table = PHASE_2_GRANTS + PHASE_3_GRANTS + PHASE_4_GRANTS + MV_GRANTS + SB_GRANTS
     every_table += KR_GRANTS
     stream_rows = [grant for grant in every_table if grant.rule == "SCOPE-STREAM"]
     kraken = pinned_kraken_stream_grants()
-    safe_box = pinned_safe_box_signing_stream_grants()
+    signing = pinned_safe_box_signing_stream_grants()
+    gate = pinned_safe_box_gate_stream_grants()
     assert len(kraken) == len(PINNED_KR_STREAM) == 2
-    assert len(safe_box) == len(PINNED_SB_SIGNING_STREAM) == 9
+    assert len(signing) == len(PINNED_SB_SIGNING_STREAM) == 9
+    assert len(gate) == len(PINNED_SB_GATE_STREAM) == 31
+    assert all(row.path.startswith("src/trader_safebox/gate/") for row in gate)
+    assert pinned_safe_box_gate_stream_grants(tuple(dataclasses.replace(r) for r in gate)) == ()
     # SI5 owns the identity-pinned gate stream rows and MV17/MV18 the write tables' and the Bybit
     # recon's rows (the tripwires pin both the same way); every other stream row is Kraken's.
-    exempt = pinned_mv_stream_grants() + safe_box + pinned_safe_box_gate_stream_grants() + kraken
+    exempt = pinned_mv_stream_grants() + signing + gate + kraken
     assert len(stream_rows) == len(exempt)
     assert all(sum(row is grant for grant in exempt) == 1 for row in stream_rows)

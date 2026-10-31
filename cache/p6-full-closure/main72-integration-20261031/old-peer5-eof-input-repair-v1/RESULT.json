@@ -1,0 +1,36 @@
+{
+  "format": "p6.oldpeer-actual-repair-result.v1",
+  "head": "a9880f7f16ba5a10259b36486173a2fc306ab58d",
+  "archive_sha256": "28919ef4a49d7b5ae906893a279f4ecdcf870faca2b0aa94ede96476e50d0a2d",
+  "file_count": 2124,
+  "result_sha256": "638572e9511d38351e7ea2a54386d374a1fd71f29cf17f1727206373586e2dd7",
+  "raw_sha256": "54530f961e38e057d4d1ab647dbcb0a72a76e4c1d82285ef91a755b6914b03bc",
+  "actual_passes": 12,
+  "failed4_rerun": 4,
+  "previous_pass1_rerun_because_shared_fixture_changed": 1,
+  "changed_input_scans": 7,
+  "strict_brackets_outcomes_held": true,
+  "other2121_frozen_files_identical_to_prior1b": true,
+  "changed_files": [
+    "docs/HANDOFF.md",
+    "src/trader_safebox/data/MANIFEST.toml",
+    "tests/safebox/attestd/test_execution.py"
+  ],
+  "composed_insert_only_proof": {
+    "tests/safebox/attestd/test_helper_client.py": {
+      "original_sha256": "19f8f95c3e8e45675b1459356e002d6ecfedbdf0260ee1825ea53d604ffea04a",
+      "current_sha256": "a48ff75d02401a15021bed9bfc6edeea400346f091fe4ffece5d9cdff7e3ffb4",
+      "original_bytes_AST_restored_by_removing_only_real_shutdown_calls": true,
+      "original_assert_count": 19
+    },
+    "tests/safebox/attestd/test_execution.py": {
+      "original_sha256": "165f38d933df2bd5cc4940bc67cf637706a093428c4a70e8c58dbc820a715537",
+      "current_sha256": "ecfc750883209b17eb00b02a20baff3ed3badb14cabbd273bb1d8930038e7203",
+      "original_bytes_AST_restored_by_removing_only_real_shutdown_calls": true,
+      "original_assert_count": 51
+    }
+  },
+  "original_first5_red_result": "d83fb424d90d913d2ec13622be23f3749ca17e85c1e24ec7e191ce4f9b827ffb",
+  "no_fresh_wholegate_phase_acceptance": true,
+  "actualRoot_or_factory_or_ARM_not_claimed": true
+}

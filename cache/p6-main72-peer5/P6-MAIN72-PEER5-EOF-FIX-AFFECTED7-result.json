@@ -1,0 +1,98 @@
+{
+  "head": "a9880f7f16ba5a10259b36486173a2fc306ab58d",
+  "archive_sha256": "28919ef4a49d7b5ae906893a279f4ecdcf870faca2b0aa94ede96476e50d0a2d",
+  "file_count": 2124,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P6-MAIN72-PEER5-EOF-FIX-AFFECTED7",
+  "leg": "B",
+  "selectors": [
+    "tests/safebox/attestd/test_execution.py::test_actual_render_stdin_owned_pipes_and_real_receipt_are_returned",
+    "tests/safebox/attestd/test_execution.py::test_live_prompt_cancels_before_eof_and_retains_actual_stop",
+    "tests/safebox/attestd/test_execution.py::test_cancellation_waits_for_helper_cleanup_before_propagating",
+    "tests/safebox/attestd/test_execution.py::test_pipe_eof_is_not_a_terminal_receipt",
+    "tests/safebox/attestd/test_execution.py::test_cleanup_failure_returns_no_output_and_holds_further_calls",
+    "tests/architecture/test_source_text.py::test_no_code_file_holds_text_damaged_by_a_windows_code_page",
+    "tests/architecture/test_source_text.py::test_the_scan_reads_the_characters_it_guards",
+    "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module",
+    "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+    "tests/architecture/test_tripwires.py::test_the_encoding_scan_recognises_real_opens",
+    "tests/architecture/test_tripwires.py::test_the_scans_look_at_real_files",
+    "tests/safebox/frozen/test_boundary.py::test_every_safe_box_file_matches_its_manifest_sha256"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-main72-peer5\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-MAIN72-PEER5-EOF-FIX-AFFECTED7",
+    "--",
+    "tests/safebox/attestd/test_execution.py::test_actual_render_stdin_owned_pipes_and_real_receipt_are_returned",
+    "tests/safebox/attestd/test_execution.py::test_live_prompt_cancels_before_eof_and_retains_actual_stop",
+    "tests/safebox/attestd/test_execution.py::test_cancellation_waits_for_helper_cleanup_before_propagating",
+    "tests/safebox/attestd/test_execution.py::test_pipe_eof_is_not_a_terminal_receipt",
+    "tests/safebox/attestd/test_execution.py::test_cleanup_failure_returns_no_output_and_holds_further_calls",
+    "tests/architecture/test_source_text.py::test_no_code_file_holds_text_damaged_by_a_windows_code_page",
+    "tests/architecture/test_source_text.py::test_the_scan_reads_the_characters_it_guards",
+    "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module",
+    "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+    "tests/architecture/test_tripwires.py::test_the_encoding_scan_recognises_real_opens",
+    "tests/architecture/test_tripwires.py::test_the_scans_look_at_real_files",
+    "tests/safebox/frozen/test_boundary.py::test_every_safe_box_file_matches_its_manifest_sha256"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 68.61595400003716,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-MAIN72-PEER5-EOF-FIX-AFFECTED7",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-10-31T12:33:57.066485+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 230452,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 23.9,
+        "tail": "{\"files\": 2124, \"directories\": 180, \"skipped\": 0}",
+        "files": 2124,
+        "directories": 180,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.0,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 39.8,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 12
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "54530f961e38e057d4d1ab647dbcb0a72a76e4c1d82285ef91a755b6914b03bc"
+}

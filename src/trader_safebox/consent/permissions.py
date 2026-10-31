@@ -536,6 +536,20 @@ class PermissionBook:
             and self.approved(venue)
         )
 
+    def start_ready(self, venue: Venue, now_ns: int) -> bool:
+        """His START of ``venue`` may go ahead: a fresh OFF read on it; for a venue that read ON,
+        a fresh OFF read taken after the ON (his START then clears the ON through ``start``)."""
+        slot = self._slots.get(venue)
+        if slot is None or not slot.on:
+            return self.fresh_off(venue, now_ns)
+        return (
+            slot.connected
+            and slot.off_after_on
+            and slot.last_off_ns is not None
+            and now_ns - slot.last_off_ns <= FRESH_OFF_NS
+            and self.approved(venue)
+        )
+
     def go_live_ready(self, now_ns: int) -> bool:
         """GO LIVE: a fresh OFF read on every connected venue (and at least one connected)."""
         connected = [v for v, s in self._slots.items() if s.connected]

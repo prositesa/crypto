@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import asyncio
 import heapq
+import re
 from collections import deque
 from dataclasses import dataclass, replace
 from types import MappingProxyType
@@ -106,6 +107,69 @@ class RuntimeRefusedError(RuntimeError):
     def __init__(self, code: str) -> None:
         super().__init__(code)
         self.code = code
+
+
+class StatusContextIOError(RuntimeRefusedError):
+    """The concrete publisher cannot confirm its owned STATUS filesystem effect."""
+
+    def __init__(self) -> None:
+        super().__init__("STATUS_CONTEXT_IO_UNCONFIRMED")
+
+
+@dataclass(frozen=True, slots=True)
+class StatusIntent:
+    """Actual publisher metadata; never execution, delivery or sign-in evidence."""
+
+    provider_id: ProviderId
+    account_id: str
+    session_id: str
+    operation_id: str
+    context_ref: str
+    context_sha256: str
+    start_nonce: str
+    issued_mono_ns: int
+    expires_mono_ns: int
+
+    def __post_init__(self) -> None:
+        if type(self.provider_id) is not ProviderId:
+            raise RuntimeRefusedError("STATUS_INTENT_REFUSED")
+        for value, pattern in (
+            (self.account_id, r"acc_[0-9A-HJKMNP-TV-Z]{26}"),
+            (self.session_id, r"sgn_[0-9A-HJKMNP-TV-Z]{26}"),
+            (self.operation_id, r"[0-9a-f]{64}"),
+            (self.context_sha256, r"[0-9a-f]{64}"),
+            (self.start_nonce, r"[0-9a-f]{32}"),
+        ):
+            if type(value) is not str or re.fullmatch(pattern, value) is None:
+                raise RuntimeRefusedError("STATUS_INTENT_REFUSED")
+        if (
+            self.context_ref != f"status/{self.provider_id.value}.json"
+            or type(self.issued_mono_ns) is not int
+            or type(self.expires_mono_ns) is not int
+            or not 0 <= self.issued_mono_ns < self.expires_mono_ns <= 2**63 - 1
+            or self.expires_mono_ns - self.issued_mono_ns > 300000 * 1_000_000
+        ):
+            raise RuntimeRefusedError("STATUS_INTENT_REFUSED")
+
+
+class StatusContextOwner(Protocol):
+    """Core-only publication/retirement owner; no STATUS execution port yet."""
+
+    @property
+    def clock(self) -> Clock: ...
+
+    @property
+    def journal(self) -> BrainJournal: ...
+
+    def publish_post_signin_status(
+        self, runner: Session, core_signin_session_id: str, *, deadline_utc_ns: int | None = None
+    ) -> StatusIntent: ...
+
+    def check_status(self, intent: StatusIntent) -> None: ...
+
+    def retire_status(
+        self, provider: ProviderId, session_id: str, operation_id: str, context_sha256: str
+    ) -> None: ...
 
 
 class InstallationHeldError(RuntimeRefusedError):
@@ -203,6 +267,7 @@ class _SignIn:
     user_code: str | None = None
     needs_paste: bool = False
     expires_utc_ns: int | None = None
+    status_intent: StatusIntent | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -482,6 +547,9 @@ class BrainRuntime:
         self._broken = False
         self._login_contexts: LoginContextRetirer | None = None
         self._login_context_failed = False
+        self._status_contexts: StatusContextOwner | None = None
+        self._status_pending: dict[str, tuple[Session, StatusIntent]] = {}
+        self._status_context_failed = False
         self._installation_owner: InstallationAdmissionOwner | None = None
         self._installation_holds: set[ProviderId] = set()
         self._installation_waiting: set[ProviderId] = set()
@@ -669,6 +737,132 @@ class BrainRuntime:
         """Admin checks AFTER its cleanup effect and BEFORE acknowledging success."""
         if self._login_context_failed:
             raise RuntimeRefusedError("LOGIN_CONTEXT_RETIREMENT_UNCONFIRMED")
+        if self._status_context_failed:
+            raise RuntimeRefusedError("STATUS_CONTEXT_RETIREMENT_UNCONFIRMED")
+
+    def bind_status_contexts(self, owner: StatusContextOwner) -> None:
+        """Bind one genuine same-journal/Clock owner before any native session."""
+        if (
+            owner.clock is not self.clock
+            or owner.journal is not self.journal
+            or self._status_contexts is not None
+            or self._sessions
+            or self._queue
+            or self._task is not None
+            or self._closed
+        ):
+            raise RuntimeRefusedError("CORE_STATUS_CONTEXT_OWNER_REQUIRED")
+        self._status_contexts = owner
+
+    def _retire_status(self, session_id: str) -> None:
+        pending = self._status_pending.get(session_id)
+        if pending is None:
+            return
+        _session, intent = pending
+        owner = self._status_contexts
+        try:
+            if owner is None:
+                raise RuntimeRefusedError("CORE_STATUS_CONTEXT_OWNER_REQUIRED")
+            owner.retire_status(
+                intent.provider_id, intent.session_id, intent.operation_id, intent.context_sha256
+            )
+        except (OSError, RuntimeError, ValueError):
+            # Keep the exact binding on uncertainty; LOGIN cleanup must still run.
+            self._status_context_failed = True
+            self._broken = True
+        else:
+            self._status_pending.pop(session_id, None)
+
+    def _status_current(self, view: _SignIn) -> None:
+        if (
+            self._closed
+            or not self.available
+            or self._sessions.get(view.provider_id) is not view.runner
+            or self._signins.get(view.session_id) is not view
+            or view.state is not SignInState.VERIFYING
+        ):
+            raise RuntimeRefusedError("STATUS_SESSION_REFUSED")
+
+    def _begin_status(self, view: _SignIn) -> None:
+        owner = self._status_contexts
+        if owner is None:
+            return  # No consumer/factory is supplied by this Core-only component.
+        self._status_current(view)
+        self._installation_check(view.provider_id)
+        if view.status_intent is not None:
+            self.pending_status(view.runner, view.session_id)
+            return
+        try:
+            intent = owner.publish_post_signin_status(
+                view.runner, view.session_id, deadline_utc_ns=view.expires_utc_ns
+            )
+        except StatusContextIOError:
+            self._status_context_failed = True
+            self._broken = True
+            raise
+        except OSError:
+            self._status_context_failed = True
+            self._broken = True
+            raise StatusContextIOError from None
+        if type(intent) is not StatusIntent:
+            self._status_context_failed = True
+            self._broken = True
+            raise StatusContextIOError
+        try:
+            intent.__post_init__()
+            if (
+                intent.provider_id is not view.provider_id
+                or intent.account_id != view.account_id
+                or intent.session_id != view.session_id
+                or intent.start_nonce != view.runner.hello.start_nonce
+            ):
+                raise RuntimeRefusedError("STATUS_INTENT_REFUSED")
+        except RuntimeRefusedError:
+            self._status_context_failed = True
+            self._broken = True
+            raise StatusContextIOError from None
+        # Retain the actual issued facts even after expiry/retirement. A repeated
+        # VERIFYING must not mint a second window for this same sign-in.
+        view.status_intent = intent
+        self._status_pending[view.session_id] = (view.runner, intent)
+        try:
+            self._status_current(view)
+            self._installation_check(view.provider_id)
+            owner.check_status(intent)
+            self._status_current(view)
+            self._installation_check(view.provider_id)
+        except (OSError, RuntimeError, ValueError):
+            self._retire_status(view.session_id)
+            self.check_context_retirement()
+            raise
+
+    def pending_status(self, session: Session, core_signin_session_id: str) -> StatusIntent | None:
+        """Expose only current protected intent; no control frame or execution yet."""
+        view = self._signins.get(core_signin_session_id)
+        if view is None or view.runner is not session:
+            raise RuntimeRefusedError("STATUS_SESSION_REFUSED")
+        self._status_current(view)
+        self._installation_check(view.provider_id)
+        pending = self._status_pending.get(core_signin_session_id)
+        if pending is None:
+            return None
+        current, intent = pending
+        if current is not session or view.status_intent is not intent:
+            raise RuntimeRefusedError("STATUS_SESSION_REFUSED")
+        now = self.clock.monotonic_ns()
+        if type(now) is not int or not intent.issued_mono_ns <= now < intent.expires_mono_ns:
+            self._retire_status(core_signin_session_id)
+            self.check_context_retirement()
+            raise RuntimeRefusedError("STATUS_CONTEXT_EXPIRED")
+        owner = self._status_contexts
+        if owner is None:
+            raise RuntimeRefusedError("CORE_STATUS_CONTEXT_OWNER_REQUIRED")
+        owner.check_status(intent)
+        self._status_current(view)
+        self._installation_check(view.provider_id)
+        if self._status_pending.get(core_signin_session_id) is not pending:
+            raise RuntimeRefusedError("STATUS_SESSION_REFUSED")
+        return intent
 
     def _retire_login_context(self, provider: ProviderId, session_id: str) -> None:
         if self._login_contexts is not None:
@@ -681,6 +875,7 @@ class BrainRuntime:
 
     def _retire_signin(self, view: _SignIn) -> None:
         self._signin_delivery.discard(view.session_id)
+        self._retire_status(view.session_id)
         self._retire_login_context(view.provider_id, view.session_id)
 
     def retire_unstarted_signin(self, provider: ProviderId, session_id: str) -> None:
@@ -827,14 +1022,28 @@ class BrainRuntime:
             settings.configured_cadence_s,
             settings.frame_timeout_ms,
         )
+        disabled = self.settings.enabled - fresh.enabled
         self.budget.configure(fresh)
         self.settings, self._models = fresh, dict(models)
+        for session_id, (session, intent) in tuple(self._status_pending.items()):
+            if session.provider_id in disabled:
+                self._retire_status(session_id)
+            elif self._status_contexts is not None:
+                try:
+                    # An explicit disable may keep an already-false setting.
+                    # The actual journal/current-context reader detects that
+                    # defeating effect without guessing from a boolean delta.
+                    self._status_contexts.check_status(intent)
+                except (OSError, RuntimeError, ValueError):
+                    self._retire_status(session_id)
         self._canaries.clear()
         self._wake.set()
 
     def refuse_configuration(self) -> None:
         """A detected uncertain projection disables admission; no market owner is touched."""
         self._broken = True
+        for session_id in tuple(self._status_pending):
+            self._retire_status(session_id)
         self._canaries.clear()
         for row in self._queue:
             self._refuse(row[3], "BRAIN_OWNER_FAILED")
@@ -905,6 +1114,11 @@ class BrainRuntime:
             or type(report) is not ProviderStatusReport
         ):
             raise RuntimeRefusedError("CURRENT_SESSION_REQUIRED")
+        if any(
+            view.runner is session and view.state not in SIGNIN_FINAL_STATES
+            for view in self._signins.values()
+        ):
+            raise RuntimeRefusedError("STATUS_OPERATION_REQUIRED")
         native = ProviderStatusReport.model_validate(
             {name: getattr(report, name) for name in ProviderStatusReport.model_fields}, strict=True
         )
@@ -963,6 +1177,9 @@ class BrainRuntime:
     def account_switched(self, provider: ProviderId) -> None:
         """A recorded switch changes the context; every canary of the provider re-runs."""
         self._canaries = {row for row in self._canaries if row[0] is not provider}
+        for session_id, (session, _intent) in tuple(self._status_pending.items()):
+            if session.provider_id is provider:
+                self._retire_status(session_id)
         self._wake.set()
 
     def set_account_state(
@@ -995,6 +1212,8 @@ class BrainRuntime:
         self._signins[session_id] = _SignIn(
             session_id, provider, account, session, SignInState.STARTING
         )
+        self._reports.pop(provider, None)
+        self._canaries = {row for row in self._canaries if row[0] is not provider}
         self._set_state(provider, account, ProviderBookState.SIGNING_IN)
         self._relay(session, frame)
 
@@ -1046,6 +1265,9 @@ class BrainRuntime:
 
     def signout(self, provider: ProviderId, account: str) -> None:
         session = self.runner_session(provider)
+        for session_id, (_runner, intent) in tuple(self._status_pending.items()):
+            if intent.provider_id is provider and intent.account_id == account:
+                self._retire_status(session_id)
         self._canaries = {row for row in self._canaries if row[:2] != (provider, account)}
         self._set_state(provider, account, ProviderBookState.SIGN_IN_NEEDED)
         self._relay(session, LinkFrame(LinkVerb.SIGNOUT, SignOut(account_id=account)))
@@ -1091,6 +1313,22 @@ class BrainRuntime:
             or view.state in SIGNIN_FINAL_STATES
         ):
             raise RuntimeRefusedError("SIGNIN_EVENT_REFUSED")
+        if native.state is SignInState.DONE_OK:
+            # The future coupled STATUS consumer alone can supply completion.
+            # Neither PTY exit nor a legacy runner event is that missing proof.
+            raise RuntimeRefusedError("STATUS_COMPLETION_UNAVAILABLE")
+        if native.state is SignInState.VERIFYING and (
+            native.url is not None
+            or native.user_code is not None
+            or native.needs_paste
+            or native.reason is not None
+        ):
+            raise RuntimeRefusedError("STATUS_SESSION_REFUSED")
+        if view.state is SignInState.VERIFYING and native.state not in {
+            SignInState.VERIFYING,
+            *SIGNIN_FINAL_STATES,
+        }:
+            raise RuntimeRefusedError("STATUS_SESSION_REFUSED")
         spec = self._specs.get(session.provider_id)
         if native.url is not None and (
             spec is None or urlsplit(native.url).hostname not in spec.login_url_hosts
@@ -1112,6 +1350,8 @@ class BrainRuntime:
             return
         view.state, view.url, view.user_code = native.state, native.url, native.user_code
         view.needs_paste, view.expires_utc_ns = native.needs_paste, native.expires_utc_ns
+        if native.state is SignInState.VERIFYING:
+            self._begin_status(view)
 
     async def _flush(self) -> None:
         for _index in range(len(self._outbox)):

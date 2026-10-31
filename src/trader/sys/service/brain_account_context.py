@@ -23,7 +23,12 @@ from typing import TYPE_CHECKING, Final, Protocol, cast
 
 from trader.agent.brain.accounts import AccountBook, signin_session_id_of
 from trader.agent.brain.journal import BrainJournal
-from trader.agent.brain.runtime import RuntimeRefusedError, Session
+from trader.agent.brain.runtime import (
+    RuntimeRefusedError,
+    Session,
+    StatusContextIOError,
+    StatusIntent,
+)
 from trader_domain.brain_catalog import UID_OF, ProviderId
 from trader_domain.brain_records import (
     GENESIS_HASH,
@@ -94,6 +99,7 @@ _LOGIN_FIELDS: Final = frozenset(
         "start_nonce",
     }
 )
+_STATUS_FIELDS: Final = _LOGIN_FIELDS | {"purpose", "operation_id"}
 
 
 def _held() -> RuntimeRefusedError:
@@ -218,7 +224,8 @@ class _Directories:
 
     def __init__(self, category: str) -> None:
         _require(
-            condition=os.getuid() == os.geteuid() == _CORE_UID and category in {"calls", "login"}
+            condition=os.getuid() == os.geteuid() == _CORE_UID
+            and category in {"calls", "login", "status"}
         )
         self._stack = ExitStack()
         self._held: list[tuple[Path, int, tuple[int, ...]]] = []
@@ -399,6 +406,87 @@ def _recovery_provenance(
     _require(condition=matches == 1)
 
 
+def _status_operation(document: Mapping[str, object]) -> str:
+    return canonical_sha256(
+        {
+            "format": "brain.post-signin-status-id.v1",
+            "provider_id": document["provider_id"],
+            "account_id": document["account_id"],
+            "core_signin_session_id": document["core_signin_session_id"],
+            "signin_admin_record_hash": document["signin_admin_record_hash"],
+            "start_nonce": document["start_nonce"],
+        }
+    )
+
+
+def _status_document(data: bytes) -> dict[str, object]:
+    value: object = json.loads(data)
+    _require(condition=type(value) is dict)
+    row = cast("dict[str, object]", value)
+    _require(
+        condition=set(row) == _STATUS_FIELDS
+        and _canonical(row) + b"\n" == data
+        and row["format"] == "brain.account-status-context.v1"
+        and row["purpose"] == "POST_SIGNIN_STATUS"
+    )
+    # Reuse the exact existing lineage/type/window grammar, without treating
+    # the old LOGIN window as a new execution permission.
+    lineage = {name: row[name] for name in _LOGIN_FIELDS}
+    lineage["format"] = "brain.account-login-context.v1"
+    _login_document(_canonical(lineage) + b"\n")
+    _require(condition=row["operation_id"] == _status_operation(row))
+    return row
+
+
+def _status_provenance(
+    entries: tuple[JournalEntry, ...], provider: ProviderId, document: dict[str, object]
+) -> None:
+    _recovery_provenance(entries, provider, document)
+    account = cast("str", document["account_id"])
+    row = AccountBook(entries).account(provider, account)
+    _require(
+        condition=row is not None
+        and row.removed_utc_ns is None
+        and row.added_hash == document["account_add_record_hash"]
+    )
+    index, _entry = _recovery_entry(entries, document["signin_admin_record_hash"])
+    for entry in entries[index + 1 :]:
+        record = entry.record
+        if type(record) not in {BrainAdminRecord, BrainAdminRecordV2}:
+            continue
+        if not isinstance(record, (BrainAdminRecord, BrainAdminRecordV2)):
+            raise _held()
+        if record.provider_id is not provider:
+            continue
+        _require(
+            condition=record.verb
+            not in {AdminVerb.SIGNIN_START, AdminVerb.ACCOUNT_ACTIVATE, AdminVerb.PROVIDER_DISABLE}
+            and not (
+                record.account_id == account
+                and record.verb
+                in {AdminVerb.SIGNIN_CANCEL, AdminVerb.ACCOUNT_SIGNOUT, AdminVerb.ACCOUNT_REMOVE}
+            )
+        )
+
+
+def _remove_status(directories: _Directories, candidate: _RecoveryLogin) -> None:
+    """Serialized Core owner, exact held inode; never an atomic conditional unlink claim."""
+    _check_recovery_candidate(directories, candidate)
+    before = os.fstat(candidate.descriptor)
+    os.unlink(candidate.name, dir_fd=directories.fd)
+    os.fsync(directories.fd)
+    directories.check()
+    after = os.fstat(candidate.descriptor)
+    _require(
+        condition=after.st_nlink == 0
+        and _directory_identity(after) == _directory_identity(before)
+        and (after.st_size, after.st_mtime_ns) == (before.st_size, before.st_mtime_ns)
+        and os.pread(candidate.descriptor, _CAP + 1, 0) == candidate.data
+        and _file_identity(os.fstat(candidate.descriptor)) == _file_identity(after)
+        and directories.read(candidate.name) is None
+    )
+
+
 class AccountContextPublisher:
     """Actual fixed-file publisher; journal lineage is checked before every effect."""
 
@@ -486,6 +574,181 @@ class AccountContextPublisher:
         _require(condition=type(identity) is ContextIdentity)
         identity.__post_init__()
         return identity
+
+    def publish_post_signin_status(
+        self, runner: Session, core_signin_session_id: str, *, deadline_utc_ns: int | None = None
+    ) -> StatusIntent:
+        """Current Runtime VERIFYING owns this call; no transport or completion follows here."""
+        try:
+            _require(condition=type(runner) is Session)
+            entries = self._entries()
+            with ExitStack() as stack:
+                login = _Directories("login")
+                stack.callback(login.close)
+                candidate = _recovery_candidate(login, f"{runner.provider_id.value}.json", stack)
+                _require(condition=candidate is not None)
+                if candidate is None:
+                    raise _held()
+                document = _login_document(candidate.data)
+                _require(
+                    condition=document["core_signin_session_id"] == core_signin_session_id
+                    and document["provider_id"] == runner.provider_id.value
+                    and runner.peer_uid == UID_OF[runner.provider_id] + 30
+                    and runner.hello.provider_id is runner.provider_id
+                    and document["start_nonce"] == runner.hello.start_nonce
+                )
+                _status_provenance(entries, runner.provider_id, document)
+                measured = self._measured()
+                _require(
+                    condition=(document["boot_id"], document["time_namespace"])
+                    == (measured.boot_id, measured.time_namespace)
+                )
+                # Fresh VERIFYING time, not SIGNIN_START's old staging deadline.
+                issued, expires = self._window(self.clock.now_utc_ns(), deadline_utc_ns)
+                document.update(
+                    format="brain.account-status-context.v1",
+                    purpose="POST_SIGNIN_STATUS",
+                    issued_mono_ns=issued,
+                    expires_mono_ns=expires,
+                )
+                document["operation_id"] = _status_operation(document)
+                raw = _canonical(document) + b"\n"
+                _status_document(raw)
+                intent = StatusIntent(
+                    runner.provider_id,
+                    cast("str", document["account_id"]),
+                    core_signin_session_id,
+                    cast("str", document["operation_id"]),
+                    f"status/{runner.provider_id.value}.json",
+                    hashlib.sha256(raw).hexdigest(),
+                    runner.hello.start_nonce,
+                    issued,
+                    expires,
+                )
+                _check_recovery_candidate(login, candidate)
+                _require(condition=self._entries() == entries)
+                result = self._publish("status", f"{runner.provider_id.value}.json", document)
+                _require(
+                    condition=(result.context_ref, result.context_sha256)
+                    == (intent.context_ref, intent.context_sha256)
+                )
+                # Runtime retains this exact returned binding before its final
+                # current-session/installation/check_status fence and compensation.
+                return intent
+        except (OSError, ValueError, RuntimeError):
+            if self._failed:
+                raise StatusContextIOError from None
+            raise _held() from None
+
+    def check_status(self, intent: StatusIntent) -> None:
+        """Read actual protected bytes and current lineage; cached DATA is insufficient."""
+        try:
+            _require(condition=type(intent) is StatusIntent)
+            intent.__post_init__()
+            before = self._measured()
+            with ExitStack() as stack:
+                status = _Directories("status")
+                stack.callback(status.close)
+                candidate = _recovery_candidate(status, f"{intent.provider_id.value}.json", stack)
+                _require(condition=candidate is not None)
+                if candidate is None:
+                    raise _held()
+                row = _status_document(candidate.data)
+                _require(
+                    condition=hashlib.sha256(candidate.data).hexdigest() == intent.context_sha256
+                    and row["provider_id"] == intent.provider_id.value
+                    and row["account_id"] == intent.account_id
+                    and row["core_signin_session_id"] == intent.session_id
+                    and row["operation_id"] == intent.operation_id
+                    and row["start_nonce"] == intent.start_nonce
+                    and (row["issued_mono_ns"], row["expires_mono_ns"])
+                    == (intent.issued_mono_ns, intent.expires_mono_ns)
+                    and (row["boot_id"], row["time_namespace"])
+                    == (before.boot_id, before.time_namespace)
+                    and intent.issued_mono_ns <= self.clock.monotonic_ns() < intent.expires_mono_ns
+                )
+                _status_provenance(self._entries(), intent.provider_id, row)
+                login = _Directories("login")
+                stack.callback(login.close)
+                previous = _recovery_candidate(login, f"{intent.provider_id.value}.json", stack)
+                _require(condition=previous is not None)
+                if previous is None:
+                    raise _held()
+                old = _login_document(previous.data)
+                _require(
+                    condition=all(
+                        old[name] == row[name]
+                        for name in _LOGIN_FIELDS - {"format", "issued_mono_ns", "expires_mono_ns"}
+                    )
+                )
+                _check_recovery_candidate(login, previous)
+                _check_recovery_candidate(status, candidate)
+                _require(condition=self._measured() == before)
+                _require(condition=self.clock.monotonic_ns() < intent.expires_mono_ns)
+        except (OSError, ValueError, RuntimeError, KeyError, TypeError):
+            raise _held() from None
+
+    def retire_status(
+        self, provider: ProviderId, session_id: str, operation_id: str, context_sha256: str
+    ) -> None:
+        """Exact cleanup is available even when a failed publication latched this owner."""
+        try:
+            _require(condition=type(provider) is ProviderId)
+            for value, pattern in (
+                (session_id, _SESSION),
+                (operation_id, _SHA),
+                (context_sha256, _SHA),
+            ):
+                _require(condition=type(value) is str and pattern.fullmatch(value) is not None)
+            with ExitStack() as stack:
+                directories = _Directories("status")
+                stack.callback(directories.close)
+                candidate = _recovery_candidate(directories, f"{provider.value}.json", stack)
+                if candidate is None:
+                    return
+                document = _status_document(candidate.data)
+                _require(
+                    condition=document["provider_id"] == provider.value
+                    and document["core_signin_session_id"] == session_id
+                    and document["operation_id"] == operation_id
+                    and hashlib.sha256(candidate.data).hexdigest() == context_sha256
+                )
+                _remove_status(directories, candidate)
+        except (OSError, ValueError, RuntimeError, KeyError, TypeError):
+            self._failed = True
+            raise StatusContextIOError from None
+
+    def recover_statuses(self) -> None:
+        """Fresh exclusive Journal owner revokes proven old permits, never resumes them."""
+        try:
+            _require(condition=self._sequence == 0 and not self._failed)
+            entries = self._entries()
+            with ExitStack() as stack:
+                directories = _Directories("status")
+                stack.callback(directories.close)
+                candidates: dict[str, _RecoveryLogin | None] = {}
+                for provider in _RECOVERY_PROVIDERS:
+                    name = f"{provider.value}.json"
+                    candidate = _recovery_candidate(directories, name, stack)
+                    if candidate is not None:
+                        _recovery_provenance(entries, provider, _status_document(candidate.data))
+                    candidates[name] = candidate
+                for name, candidate in candidates.items():
+                    if candidate is None:
+                        _require(condition=directories.read(name) is None)
+                    else:
+                        _check_recovery_candidate(directories, candidate)
+                _require(condition=self._entries() == entries)
+                for candidate in candidates.values():
+                    if candidate is not None:
+                        _remove_status(directories, candidate)
+                _require(condition=self._entries() == entries)
+                for provider in _RECOVERY_PROVIDERS:
+                    _require(condition=directories.read(f"{provider.value}.json") is None)
+                directories.check()
+        except (OSError, ValueError, RuntimeError, KeyError, TypeError):
+            self._failed = True
+            raise StatusContextIOError from None
 
     def _publish(self, category: str, name: str, value: dict[str, object]) -> PublishedContext:
         body = _canonical(value) + b"\n"

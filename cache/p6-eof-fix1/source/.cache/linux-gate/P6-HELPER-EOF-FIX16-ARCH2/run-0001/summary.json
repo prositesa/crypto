@@ -1,0 +1,40 @@
+{
+ "label": "P6-HELPER-EOF-FIX16-ARCH2",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-31T11:04:41.450290+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 92812,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 18.0,
+   "tail": "{\"files\": 2030, \"directories\": 176, \"skipped\": 0}",
+   "files": 2030,
+   "directories": 176,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 25.6,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 18
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

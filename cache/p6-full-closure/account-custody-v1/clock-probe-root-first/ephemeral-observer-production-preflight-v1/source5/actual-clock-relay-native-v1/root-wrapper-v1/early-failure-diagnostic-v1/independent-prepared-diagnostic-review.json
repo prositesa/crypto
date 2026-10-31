@@ -1,0 +1,140 @@
+{
+  "state": "SAME_BATCH_CLOCK_EARLY_FAILURE_DIAGNOSTIC_SOURCE_PREPARATION_CLOSED0_NATIVE_UNRUN",
+  "at_utc": "2026-10-31T08:42:55.713202+00:00",
+  "reviewer": "/root/p7_integrated_review",
+  "same_integrated_batch": true,
+  "verdict": "CLOSED0_DIAGNOSTIC_PREPARATION_ONLY",
+  "blocker_major_findings": [],
+  "scope": "Only cache metadata diagnostic for first failed positive exact18c/bda control. No production feature, source/guard/identity/capability repair, new native pass or causal product IR.",
+  "claim_sha256": "35533b7d9f6347207984b937c22560eacb992bbdcb1f5bf8b1470b92c6121c80",
+  "READY_sha256": "d9378953c76f4a962feeb919c7f3fe57e873139fe0cd421eb698b37c891ec1df",
+  "PREPARED_sha256": "e689ee63b473a81e64ccb96d9c74e8077b6d279a5d870da3af095eba46d1774d",
+  "binding": {
+    "format": "p6.clock.root-daemon-relay.bound.v1",
+    "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\clock-relay18c-d",
+    "head": "18c626f10464b4ae83a642239598b9bf2eff711a",
+    "archive_sha256": "6def5a03bf1284d7cce60e45ca2926bc882e16dc48067663a17bac8ccbca80b5",
+    "manifest_sha256": "dcfefc7e33333069bc2a989c13d4c58428db30466b2cb7b8d09841edea56d339",
+    "file_count": 2031,
+    "native_ast": {
+      "tests/unit/deploy/test_brain_clock_daemon_relay.py::_native_clock_daemon_relay_control": "7b5f390a3cfa38b6f3a6c7bed15a11a1d136f6c10d09590d0101864da7417fa8"
+    },
+    "critical_pins": {
+      "scripts/linux_gate.py": "fc59c869f6c96145c30a36d1e9fcdc9d307f4bcf7d3db4110dd417bc6b563ab5",
+      "deploy/router/brain_startup_coordinator.py": "1354689f8e0a3b00317fc172b6eb945da001b2ab5f5cd41afcd7492b8bc9041f",
+      "deploy/router/brain_clock_probe.py": "259b6ddff0f614e0e164498865614f6230748413c074484b558af55c678e9cf3",
+      "deploy/router/brain_account_homes.py": "323081ace9a36ba09bc18154df349da798460662fa446168d086543c7f42de07",
+      "deploy/router/brain_root_policy.py": "ae972b63524ddceb100efa19e74b6bbfd038f2e3cdbced30d04aa3893846989d",
+      "deploy/router/brain_spawn_helper.py": "884f72664d482a874d90b0f7fd162b7b4fcc05087448e7b60617ef939cc4d1f7",
+      "deploy/router/supervisor.py": "e9aa036273214a4932883cea8b8300589e45e9ab1b922c58ef611241e8b65594",
+      "deploy/router/supervisor_image.py": "76f81778225865f1ac3a1333518af6e2f06d957e8ea1de70f54c949ba07a551b",
+      "tests/unit/deploy/test_brain_clock_observer.py": "6dbc0da70b827a0c01b5f424805212c41f979636e96fa56899aac52429b27519",
+      "tests/unit/deploy/test_brain_clock_observer_lifecycle.py": "03f419044b2f2327a91a1507bfc4f97b4b07cda840ef3c3bfc6dc02da0e46ebf",
+      "tests/unit/deploy/test_brain_clock_proc_identity.py": "a0947eae603b3101ef3cff8250281eb9efd21a10c57b888cf7814ea339cc4972",
+      "tests/unit/deploy/test_image_context.py": "dd5ce9e293505bed0387a0a28c0c83080040e2ec34a2283eb838637457c7db73",
+      "tests/unit/deploy/test_brain_clock_daemon_relay.py": "bda59945e56725e85b42dd09e1e043b966b29aeed538bb38ac23af9e91669644",
+      "deploy/router/brain_runtime_policy.py": "965ec5801a1e2a48e27971c843867e3c15dcb36c6aaa0c45c0e0dd2f6d108d59",
+      "src/trader_safebox/attestd/helper_client.py": "16bd6784d414e2e73e4bbced45cb9282a2581671c3632fa0c4320dc557508d43"
+    },
+    "stage_hashes": {
+      "/usr/local/lib/trader-vps/brain_startup_coordinator.py": "1354689f8e0a3b00317fc172b6eb945da001b2ab5f5cd41afcd7492b8bc9041f",
+      "/usr/local/lib/trader-vps/brain_clock_probe.py": "259b6ddff0f614e0e164498865614f6230748413c074484b558af55c678e9cf3",
+      "/usr/local/lib/trader-vps/brain_account_homes.py": "323081ace9a36ba09bc18154df349da798460662fa446168d086543c7f42de07",
+      "/usr/local/lib/trader-vps/brain_root_policy.py": "ae972b63524ddceb100efa19e74b6bbfd038f2e3cdbced30d04aa3893846989d",
+      "/usr/local/lib/trader-vps/brain_spawn_helper.py": "884f72664d482a874d90b0f7fd162b7b4fcc05087448e7b60617ef939cc4d1f7",
+      "/run/brain/runtime-policy.json": "4af79eceb5b1912a04237821a4eac9004d5d3eae5f73b8ca3cafaafa306cf739"
+    },
+    "control_kind": "positive"
+  },
+  "artifact_pins": {
+    "CLAIM.json": "35533b7d9f6347207984b937c22560eacb992bbdcb1f5bf8b1470b92c6121c80",
+    "diagnostic.py": "01c1b1ff982b43962e75c20df79497049a65314f47f7fc0853020701de085e0f",
+    "diagnostic-bound-whitelist.py": "68941d854b84114ef9bcc6a42ac4d0f507abb642e2153c4da21c4a042ae1f4c9",
+    "prepare.py": "33acf03e43fff54b0a4ddb623bcfc5d96a5e823d070824b93487e3ad405e80c7",
+    "prepare-output.txt": "18576ec44ef006a03babe5d9986151e7b7020c5c76f4e9b1ad50625555632b07",
+    "AST-whitelist-proof.json": "2db9c9e98a869dc990a101ea5ef4ee00327de5c32552abd32f5e0ef23e83be28",
+    "DATA-export-proof.json": "2fc6637ea88eebde23a5c92d49865be3c24162846094369cae322f4f51978883",
+    "ruff-final.txt": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "strict-mypy-final.txt": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff"
+  },
+  "bound_artifact_pins": {
+    "container_driver.py": "245d7422a8359bdc6ef08cfe4932271c6c87109d0f7261a63b6a7d9bbbcf9570",
+    "frozen-proof.json": "2ce3f1ff7b8a3c4045bbd9c43062b712b83f7ab508d7dc1371b27021ee3f2d2f",
+    "frozen_inputs.py": "97661d30747fcb98407ce81b26c48ff5e69897bee5fe2803abac7a21a6455a6a",
+    "module-AST-proof.json": "d402883c9b4d5a94a038401f51bad340b5b6ffd2c9d4938f7b0afe2367fdc17c",
+    "PREPARED.json": "e689ee63b473a81e64ccb96d9c74e8077b6d279a5d870da3af095eba46d1774d",
+    "requirements.json": "0e1c606a08ed68ea128c173bc43fcda2287eaa2d626848431f5153d34383ff0c",
+    "runner.py": "c6fc082d399ff172108227ba9beb2cdc9f31a747d87558653f70a85ef3064472"
+  },
+  "independent_identity_checks": {
+    "all_READY_and7_bound_artifact_hashes_exact": true,
+    "fresh2031_source_inventory_and_every_ZIP_member_sha256_exact": true,
+    "archive_sha256": "6def5a03bf1284d7cce60e45ca2926bc882e16dc48067663a17bac8ccbca80b5",
+    "manifest_sha256": "dcfefc7e33333069bc2a989c13d4c58428db30466b2cb7b8d09841edea56d339",
+    "same_positive_control_AST7b5_and_bda_test_source": true,
+    "original_positive_negative_artifacts_unchanged": true,
+    "embedded_driver_bytes_match_standalone_driver": true,
+    "V5_inspector_retained_sha256": "71c73a4e42111520269089d9447c4031f442bb5fa1c241d6d6374607a7c9ebf6"
+  },
+  "independent_AST_delta": {
+    "all_unrelated_inner_outer_helpers_exact": true,
+    "resources_passed_driver_proof_ok_conjunction_AST_exact": true,
+    "only_existing_changed_functions": [
+      "container_driver.worker: fixed-path before snapshot and bounded diagnostic report in actual failure catch",
+      "runner.main: always-unqualified diagnostic receipt/capture field"
+    ],
+    "new_helper_functions": [
+      "diagnostic_paths",
+      "diagnostic_chain",
+      "diagnostic_judge"
+    ],
+    "frozen_validator": "Same strict full2031/ZIP/noPYC/API/constant/literal/source/control guards; only exact allowed frozen cache path changes from original p/n set to new claimed d path. sha/literal helper AST exact.",
+    "no_native_instrumentation_hooks": "No tracing/profiling/syscall replacement, UID/GID/fsuid/pdeath/dumpable setter, production callbody or actual native guard changed."
+  },
+  "sanitizer_review": {
+    "code_whitelist": "Exactly77 static _require/AssertionError literals derived from frozen bda source. AssertionError single exact builtin str arg is compared to this finite set; no arbitrary argument serialization/stringification. Everything else UNKNOWN.",
+    "class_whitelist": "15 fixed class-name enums, unknown names emitted only as UNKNOWN. No class/message repr.",
+    "frames": "Only /work/tests/unit/deploy/test_brain_clock_daemon_relay.py and /work/deploy/router/supervisor.py actual source functions/ranges.69+139 definitions independently derived from exact AST, including minimum decorator-start line. Only co_filename/co_name/tb_lineno read; no f_locals/f_globals/value/foreign source text.",
+    "bounds": "Cause/context max4 with seen-object cycle check, max64 traceback frames scanned per error, max8 frames emitted per error; omitted/truncated flags explicit. Suppressed context still inspected as bounded metadata to recover first error hidden by finally.",
+    "fixed_paths": [
+      "/usr/local/lib",
+      "/run",
+      "/usr/local/lib/trader-vps",
+      "/run/brain"
+    ],
+    "path_observation": "Actual lstat only before control and after actual failure. Emits only fixed path enum/state/full9 native dev/ino/mode/uid/gid/nlink/size/mtime/ctime. FileNotFound=>ABSENT; otherOSError=>UNKNOWN, never guessed absence/group/capability. No file content, passwd lookup, symlink target or arbitrary path.",
+    "DATA_evidence": "Author1 valid synthetic DATA+20 refused mutations; sensitive object raw text/repr never emitted, chain4 truncation proven. These are sanitizer DATA only, not native results; no reviewer replay.",
+    "DATA_receipt_sha256": "2fc6637ea88eebde23a5c92d49865be3c24162846094369cae322f4f51978883",
+    "strict_typed_judge": "Closed diagnostic top-level/chain/frame/path keysets, fixed positive function only, qualifiedFalse/diagnosticOnlyTrue/sourceUnchangedTrue, finite enums/sourceframe ranges and exact types; unknown or forbidden payload fields rejected."
+  },
+  "execution_and_verdict_boundary": {
+    "Root_future_dispatch": "Only exact new d PREPARED argv once under35533. No negative control, old passing observer/group/IR22 or broad replay.",
+    "same_real_control": "No prestage/cleanup change; actual bda control executes and originally raised error is reraised after metadata observation. Existing FD/child/root/source/import checks run as before.",
+    "qualification": "Receipt state DIAGNOSTIC_CAPTURE_ONLY_NO_ACCEPTANCE and qualified=False/phase_ready=False regardless observations or unexpected underlying pass. diagnostic_captured requires retained resource proof and exactly one typed valid diagnostic record; it is not acceptance.",
+    "exit_semantics": "Existing passed conjunction/return is retained: actual failed control remains nonzero. If underlying control unexpectedly fully passed, the receipt still stays diagnostic-only/unqualified and cannot rewrite original7cfb or qualify production.",
+    "resources": "Retained V5 only-owned64ID creation/immediate inspect/noOOM/cleanup/rm/absence/defaultRootcaps/netnone/4g/6slots7200/native300s/worker45s/authored5s/privateRWrootfs/SRCRO/manifestRO/scratchRW/fullsource-ZIP-image-instrumentation-nativeFD-process-mount checks. No native query/run performed by reviewer.",
+    "known_GID_candidate": "UNCONFIRMED until actual diagnostic metadata; no cause inferred from AssertionError."
+  },
+  "preservation": {
+    "original_first_result": "7cfb1012f92cb345a1f2b061d875f5ba03f8473b8a653812c4860924015b1165",
+    "original_raw": "4cb3d63ff065d2eb17c93bbb6ca1c4b96c3a9d149d206ef80ed72a0e9a5fef4f",
+    "original_disposition": "Exit1/resourcesheld true, driver/authored false, no product/stage markers, fixedstage not removed. These raw/false flags remain unchanged. No failure upgraded by diagnostic.",
+    "original_e091_0c94_and_source9412_preparation900c": "Historical source/preparation/bounded statuses preserved; no native acceptance inferred."
+  },
+  "reviewer_proof_stop_preserved": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\actual-clock-relay-native-v1\\root-wrapper-v1\\early-failure-diagnostic-v1\\independent-frame-proof-first-stop.json",
+    "sha256": "39495d1a36f2e68a59b8f3dbd114126cb366a4b287ab7da163dfa0105988eac8",
+    "scope": "First reviewer frame comparator assumed FunctionDef.lineno and rejected decorator-start ranges; corrected only source AST comparison to exact decorator minimum. Full2031/source/ZIP/code whitelist had held; successful exact independent source-range proof followed. No source/native mutation."
+  },
+  "native_executed": false,
+  "diagnostic_native_result": "UNRUN",
+  "qualified_native": false,
+  "cause_known": false,
+  "new_production_IR": false,
+  "negative_control": "UNRUN",
+  "merge_ready": false,
+  "whole_phase6": "OPEN",
+  "P0_fullfactory_SIZE_flags_SI925_gates_release": "OPEN",
+  "parallel_PR70": "0abb bounded old13 repair+prior13 retained. ROOT separately reports first transitive cohort10PASS53FAIL/result2027345a/raw1f12326b, separate diagnosis/claim pending; this packet neither reviews nor qualifies that scope.",
+  "reviewer_actions": "Read immutable source/AST/hash/ZIP checks, cache-only evidence and report. No project imports/tests/native/Docker/Git/HANDOFF/source edits or new agents."
+}

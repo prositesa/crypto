@@ -1,0 +1,88 @@
+--- tests/unit/brain/test_pool_runtime.py before
++++ tests/unit/brain/test_pool_runtime.py after
+@@ -19,9 +19,10 @@
+ 
+ from tests.unit.brain import pack_builders as packs
+ from tests.unit.brain import record_builders as old
+-from tests.unit.brain.test_budget import P, enabled
++from tests.unit.brain.test_budget import P
+ from tests.unit.brain.test_cycle import activate_probe, policy, prepare
+-from tests.unit.brain.test_runtime import Channel, activation, answer, connect, owner
++from tests.unit.brain.test_runtime import Channel, owner
++from tests.unit.service import brain_status_fixture as status_data
+ from trader.agent.brain.cycle import BrainCycleEngine
+ from trader.agent.brain.journal import BrainJournal
+ from trader.agent.brain.pack import PackBuild
+@@ -167,13 +168,12 @@
+     with (
+         BrainJournal.open(journal_dir, clock, state_digest=provider_state_digest) as journal,
+         PackStore(pack_dir) as store,
++        pytest.MonkeyPatch.context() as patch,
+     ):
++        root = status_data.provision_owned_status_files(directory, patch)
+         store.put(pack)
+-        enabled(journal, clock)
+-        activation(journal, clock)
+         runtime = owner(journal, clock, charter=True)
+         channel = Channel(journal)
+-        session = connect(runtime, channel)
+         minimum = [1]
+         pool = ForecastPool(journal, clock, load_pack=store.get, minimum_ok=lambda: minimum[0])
+         original = pool.persist
+@@ -192,29 +192,33 @@
+         )
+ 
+         async def run() -> str:
+-            await activate_probe(runtime, channel, session, clock)
+-            route = runtime.forecast_routes()[0]
+-            snapshots(journal, clock, pack, route.model_id, omit=omit)
+-            task = asyncio.create_task(engine.run_boundary(packs.AS_OF_MS))
+-            frame = await asyncio.wait_for(channel.sent.get(), 1)
+-            assert type(frame.body) is BrainCallRequest
+-            job = BrainJob(P, frame.body, None, None, 0, 0, pack, None)
+-            raw = json.dumps(packs.forecast_answer(pack))
+-            receipt = runtime.receive(
+-                session,
+-                answer(
+-                    clock,
+-                    job,
+-                    output_json=raw,
+-                    output_sha256=hashlib.sha256(raw.encode("utf-8")).hexdigest(),
+-                ),
+-            )
+-            assert receipt is not None
+-            result = await asyncio.wait_for(task, 2)
+-            assert result.state == "COMPLETE"
+-            await engine.close()
+-            await runtime.close()
+-            return result.cycle_id
++            async with status_data.owned_runtime(runtime, root, directory) as owner_data:
++                connected = await owner_data.connect(channel)
++                session = connected.session
++                answer = connected.answer
++                await activate_probe(runtime, channel, session, clock, completed=connected)
++                route = runtime.forecast_routes()[0]
++                snapshots(journal, clock, pack, route.model_id, omit=omit)
++                task = asyncio.create_task(engine.run_boundary(packs.AS_OF_MS))
++                frame = await asyncio.wait_for(channel.sent.get(), 1)
++                assert type(frame.body) is BrainCallRequest
++                job = BrainJob(P, frame.body, None, None, 0, 0, pack, None)
++                raw = json.dumps(packs.forecast_answer(pack))
++                receipt = runtime.receive(
++                    session,
++                    answer(
++                        clock,
++                        job,
++                        output_json=raw,
++                        output_sha256=hashlib.sha256(raw.encode("utf-8")).hexdigest(),
++                    ),
++                )
++                assert receipt is not None
++                result = await asyncio.wait_for(task, 2)
++                assert result.state == "COMPLETE"
++                await engine.close()
++                await runtime.close()
++                return result.cycle_id
+ 
+         cycle_id = asyncio.run(run())
+         if defer:

@@ -1,0 +1,148 @@
+{
+  "actual_outcomes": {
+    "failed": 53,
+    "passed": 10
+  },
+  "actual_source": "d03757cdfe79e6bff920be4d38e9bc0fdf00054a",
+  "cause": "All53 have same canary bootstrap Queue.get TimeoutError fingerprint; actual log future exceptions show RuntimeRefusedError SIGNED_IN_CONTEXT_REQUIRED. Old connect publishes only legacy _reports, no bound real current completed STATUS receipt, so _prepare correctly refuses pre-debit/pre-send. First failure never reaches cycle/pool decision logic.",
+  "failure_counts": {
+    "tests/unit/brain/test_cycle.py": 7,
+    "tests/unit/brain/test_cycle_repair.py": 24,
+    "tests/unit/brain/test_pool_runtime.py": 22
+  },
+  "future_native_count": 54,
+  "future_native_literal_cases": [
+    "tests/unit/brain/test_cycle.py::test_cycle_forecast_uses_one_pack_actual_journal_consume_once_and_replay",
+    "tests/unit/brain/test_cycle.py::test_missing_capabilities_never_fabricate_dispatch_or_provider_abstain[preparer]",
+    "tests/unit/brain/test_cycle.py::test_missing_capabilities_never_fabricate_dispatch_or_provider_abstain[charter]",
+    "tests/unit/brain/test_cycle.py::test_missing_capabilities_never_fabricate_dispatch_or_provider_abstain[horizon900]",
+    "tests/unit/brain/test_cycle.py::test_shutdown_joins_owned_requests_retains_uncertainty_without_refund",
+    "tests/unit/brain/test_cycle.py::test_actual_cycle_exchange_window_refuses_before_or_after_deadline[19999]",
+    "tests/unit/brain/test_cycle.py::test_actual_cycle_exchange_window_refuses_before_or_after_deadline[320001]",
+    "tests/unit/brain/test_cycle_repair.py::test_only_one_core_invalid_repair_uses_original_pack_deadline_and_exact_message[repair_valid]",
+    "tests/unit/brain/test_cycle_repair.py::test_only_one_core_invalid_repair_uses_original_pack_deadline_and_exact_message[repair_invalid]",
+    "tests/unit/brain/test_cycle_repair.py::test_only_one_core_invalid_repair_uses_original_pack_deadline_and_exact_message[stale]",
+    "tests/unit/brain/test_cycle_repair.py::test_only_one_core_invalid_repair_uses_original_pack_deadline_and_exact_message[quota]",
+    "tests/unit/brain/test_cycle_repair.py::test_only_one_core_invalid_repair_uses_original_pack_deadline_and_exact_message[deadline]",
+    "tests/unit/brain/test_cycle_repair.py::test_only_one_core_invalid_repair_uses_original_pack_deadline_and_exact_message[disabled]",
+    "tests/unit/brain/test_cycle_repair.py::test_only_one_core_invalid_repair_uses_original_pack_deadline_and_exact_message[missing_message]",
+    "tests/unit/brain/test_cycle_repair.py::test_only_one_core_invalid_repair_uses_original_pack_deadline_and_exact_message[wrong_id]",
+    "tests/unit/brain/test_cycle_repair.py::test_only_one_core_invalid_repair_uses_original_pack_deadline_and_exact_message[max_repair_zero]",
+    "tests/unit/brain/test_cycle_repair.py::test_actual_budget_admits_one_same_context_core_invalid_repair",
+    "tests/unit/brain/test_cycle_repair.py::test_repair_attempt_number_cannot_borrow_another_context_or_a_valid_original[context]",
+    "tests/unit/brain/test_cycle_repair.py::test_repair_attempt_number_cannot_borrow_another_context_or_a_valid_original[generation]",
+    "tests/unit/brain/test_cycle_repair.py::test_repair_attempt_number_cannot_borrow_another_context_or_a_valid_original[charter]",
+    "tests/unit/brain/test_cycle_repair.py::test_repair_attempt_number_cannot_borrow_another_context_or_a_valid_original[model]",
+    "tests/unit/brain/test_cycle_repair.py::test_repair_attempt_number_cannot_borrow_another_context_or_a_valid_original[account]",
+    "tests/unit/brain/test_cycle_repair.py::test_repair_attempt_number_cannot_borrow_another_context_or_a_valid_original[pack]",
+    "tests/unit/brain/test_cycle_repair.py::test_repair_attempt_number_cannot_borrow_another_context_or_a_valid_original[deadline]",
+    "tests/unit/brain/test_cycle_repair.py::test_repair_attempt_number_cannot_borrow_another_context_or_a_valid_original[schema]",
+    "tests/unit/brain/test_cycle_repair.py::test_repair_attempt_number_cannot_borrow_another_context_or_a_valid_original[parsed]",
+    "tests/unit/brain/test_cycle_repair.py::test_proven_invalid_repair_preserves_real_caps_gap_slot_quota_and_clock[cap]",
+    "tests/unit/brain/test_cycle_repair.py::test_proven_invalid_repair_preserves_real_caps_gap_slot_quota_and_clock[min_gap]",
+    "tests/unit/brain/test_cycle_repair.py::test_proven_invalid_repair_preserves_real_caps_gap_slot_quota_and_clock[slot]",
+    "tests/unit/brain/test_cycle_repair.py::test_proven_invalid_repair_preserves_real_caps_gap_slot_quota_and_clock[quota]",
+    "tests/unit/brain/test_cycle_repair.py::test_proven_invalid_repair_preserves_real_caps_gap_slot_quota_and_clock[clock]",
+    "tests/unit/brain/test_pool_runtime.py::test_pool_actual_core_cycle_records_native_start_policy_and_four_pools",
+    "tests/unit/brain/test_pool_runtime.py::test_pool_replay_uses_recorded_policy_and_byte_identical_durable_prefix",
+    "tests/unit/brain/test_pool_runtime.py::test_pool_reopens_real_files_and_backfills_only_missing_original_subjects",
+    "tests/unit/brain/test_pool_runtime.py::test_pool_missing_durable_facts_never_get_zero_uniform_or_current_substitution[weight]",
+    "tests/unit/brain/test_pool_runtime.py::test_pool_missing_durable_facts_never_get_zero_uniform_or_current_substitution[calibration]",
+    "tests/unit/brain/test_pool_runtime.py::test_pool_missing_durable_facts_never_get_zero_uniform_or_current_substitution[pack]",
+    "tests/unit/brain/test_pool_runtime.py::test_pool_post_start_snapshots_cannot_fill_missing_original_prefix",
+    "tests/unit/brain/test_pool_runtime.py::test_pool_native_cross_record_contradictions_refuse_before_any_pool_append[account]",
+    "tests/unit/brain/test_pool_runtime.py::test_pool_native_cross_record_contradictions_refuse_before_any_pool_append[probabilities]",
+    "tests/unit/brain/test_pool_runtime.py::test_pool_native_cross_record_contradictions_refuse_before_any_pool_append[cli_unknown]",
+    "tests/unit/brain/test_pool_runtime.py::test_pool_native_cross_record_contradictions_refuse_before_any_pool_append[cli_major]",
+    "tests/unit/brain/test_pool_runtime.py::test_pool_native_cross_record_contradictions_refuse_before_any_pool_append[weight_model]",
+    "tests/unit/brain/test_pool_runtime.py::test_pool_native_cross_record_contradictions_refuse_before_any_pool_append[weight_target]",
+    "tests/unit/brain/test_pool_runtime.py::test_pool_native_cross_record_contradictions_refuse_before_any_pool_append[weight_h4_target]",
+    "tests/unit/brain/test_pool_runtime.py::test_pool_native_cross_record_contradictions_refuse_before_any_pool_append[calibration_h4_missing]",
+    "tests/unit/brain/test_pool_runtime.py::test_pool_native_cross_record_contradictions_refuse_before_any_pool_append[calibration_model]",
+    "tests/unit/brain/test_pool_runtime.py::test_pool_native_cross_record_contradictions_refuse_before_any_pool_append[snapshot_future]",
+    "tests/unit/brain/test_pool_runtime.py::test_pool_native_cross_record_contradictions_refuse_before_any_pool_append[snapshot_clock_future]",
+    "tests/unit/brain/test_pool_runtime.py::test_pool_native_cross_record_contradictions_refuse_before_any_pool_append[incomplete]",
+    "tests/unit/brain/test_pool_runtime.py::test_pool_native_cross_record_contradictions_refuse_before_any_pool_append[legacy]",
+    "tests/unit/brain/test_pool_runtime.py::test_later_snapshot_with_old_asof_cannot_change_the_original_pool",
+    "tests/unit/brain/test_pool_runtime.py::test_partial_durable_pool_prefix_is_retained_and_only_missing_subjects_append",
+    "tests/unit/brain/test_cycle.py::test_missing_capabilities_never_fabricate_dispatch_or_provider_abstain[canary]"
+  ],
+  "input_design": [
+    "Reuse f658 owned_runtime/connect actual Admin add/old required active-account activation/enable/protected LOGIN/VERIFYING/strict5/current14/DONE+confirmed retirement; no receipt/journal/canary insertion.",
+    "Append explicit metadata provision function only; keep f658 old definitions/fixture/defaults exact. Each caller may use local pytest.MonkeyPatch.context; actual uid/stat/fsync and synthetic directory/kernel/peer DATA profile, never Core1001/Root/CLI/P0 proof.",
+    "Journal0700, context and SettingsFile must be separate siblings; never put context under journal leaf. World already has journal/packs children; preserve reopen paths.",
+    "activate_probe additive CompletedData opt-in retargets existing pure DATA request/result builders to actual generated account. All default-path behavior held; rg shows only these3 modules use it. No paid CLI is called.",
+    "All4 missing-capability params get genuine current STATUS/active account/model; canary param deliberately receives NO canary and preserves every original assertion. This is the one changed previouslypassing input.",
+    "Rig exposes actual generated account. reply uses actual request account and preserves explicit tamper kwargs precedence. Unrelated slot/quota probe must target same actual account, with all original caps/gap/slot/quota/clock payloads and assertions held.",
+    "Pool world only changes bootstrap/result-account plumbing; all8 test bodies, mutators, rebuilt, snapshots, defer/omit defaults held.",
+    "No superseded assertion/count boundary identified. All existing assertions/decorators/param payloads/deadlines/timeouts can remain exact; report real contradiction before edits."
+  ],
+  "native_raw_sha256": "1f12326bea0f656ae4da5ee58d21f888258f11c4ea9a9bb160c91b2872e1191c",
+  "native_result_sha256": "2027345ac6de865c764062c32f1cb99ae0f2ff42381c9e94d80bf5d9935bad0d",
+  "no_native_source_or_Git_by_author": true,
+  "other9_historical_pass_bridge": [
+    "tests/unit/brain/test_cycle.py::test_cycle_policy_rejects_native_invalid_inputs[offset]",
+    "tests/unit/brain/test_cycle.py::test_cycle_policy_rejects_native_invalid_inputs[deadline]",
+    "tests/unit/brain/test_cycle.py::test_cycle_policy_rejects_native_invalid_inputs[symbols]",
+    "tests/unit/brain/test_cycle.py::test_cycle_policy_rejects_native_invalid_inputs[horizons]",
+    "tests/unit/brain/test_cycle.py::test_cycle_policy_rejects_native_invalid_inputs[bool]",
+    "tests/unit/brain/test_cycle.py::test_open_cycle_recovers_as_crash_without_repeating_a_call",
+    "tests/unit/brain/test_cycle.py::test_replay_refuses_terminal_references_without_actual_bound_prefix[start_hash]",
+    "tests/unit/brain/test_cycle.py::test_replay_refuses_terminal_references_without_actual_bound_prefix[pack]",
+    "tests/unit/brain/test_cycle.py::test_replay_refuses_terminal_references_without_actual_bound_prefix[result_hash]"
+  ],
+  "pending": "ROOT before-source claim/release; substantial regression test inputs only, not Phase9 feature/logic or operational STATUS/phase acceptance.",
+  "scope_proposal": {
+    "tests/unit/brain/test_cycle.py": [
+      "activate_probe",
+      "test_cycle_forecast_uses_one_pack_actual_journal_consume_once_and_replay",
+      "test_missing_capabilities_never_fabricate_dispatch_or_provider_abstain",
+      "test_shutdown_joins_owned_requests_retains_uncertainty_without_refund",
+      "test_actual_cycle_exchange_window_refuses_before_or_after_deadline"
+    ],
+    "tests/unit/brain/test_cycle_repair.py": [
+      "Rig",
+      "rig",
+      "reply",
+      "test_proven_invalid_repair_preserves_real_caps_gap_slot_quota_and_clock"
+    ],
+    "tests/unit/brain/test_pool_runtime.py": [
+      "world"
+    ],
+    "tests/unit/service/brain_status_fixture.py": [
+      "NEW provision_owned_status_files(tmp_path, monkeypatch) ONLY"
+    ]
+  },
+  "source_preimages": {
+    "tests/unit/brain/test_cycle.py": {
+      "definitions": {
+        "activate_probe": "8256c0a07edacc4642b0f136a0fa3ea105961f5723104aaf6e81db55e9ed2a79",
+        "test_actual_cycle_exchange_window_refuses_before_or_after_deadline": "0f7aac5da66757777bba2fbf20d7c687295d8697593894b8dc5ace9c5e353655",
+        "test_cycle_forecast_uses_one_pack_actual_journal_consume_once_and_replay": "0c08561729cdf237aa505075949d8d6d267823ae95d51d476819057ce75d6b17",
+        "test_missing_capabilities_never_fabricate_dispatch_or_provider_abstain": "5cc1c841cf1189f13debde749488690858cf1aba462910d743432a0491954e6a",
+        "test_shutdown_joins_owned_requests_retains_uncertainty_without_refund": "59b0ea41e63888112eaa588cf0e0278832fcb16882978bd90316dfbeb26f668d"
+      },
+      "source_sha256": "f2b9ffd1d618dfe2827f9659f501cadb0f5ca6c9173717beafd09012e8b3123c"
+    },
+    "tests/unit/brain/test_cycle_repair.py": {
+      "definitions": {
+        "Rig": "d4ca236a3f40e5e08ebbc0a0f5bf0dd38a537f5b06709d2167b25dc0883a6a71",
+        "reply": "ca62b2cc0e50df8458c3175f3cdbd4451213024f4c02674f570e9524c1708673",
+        "rig": "ada5591b30c6aa73740763679498e84157fc60c1aa705c37fce7495a5f702015",
+        "test_proven_invalid_repair_preserves_real_caps_gap_slot_quota_and_clock": "d3e0df19baff12513eb2c23cdd7351d1f8326b7a2bf2516d24392bc241bad928"
+      },
+      "source_sha256": "a5bc45f7708d582d1296241484819f581d08cbb16156a5610478c13df19dced3"
+    },
+    "tests/unit/brain/test_pool_runtime.py": {
+      "definitions": {
+        "world": "833c35880f9779a2b2af73ba51c3839fa18f38deca7e26ae47a0259186822d12"
+      },
+      "source_sha256": "0de444c0d34542967bccbc35469606ffb6fcd36b35be4e6e118fa229904f48d1"
+    },
+    "tests/unit/service/brain_status_fixture.py": {
+      "definitions": {},
+      "source_sha256": "f65854695a38a982b7fdda3d7079579d0e28294faeb34bbc9f42f65e70841287"
+    }
+  },
+  "state": "READONLY_CAUSAL_PREFLIGHT_READY_NO_SOURCE_RELEASE"
+}

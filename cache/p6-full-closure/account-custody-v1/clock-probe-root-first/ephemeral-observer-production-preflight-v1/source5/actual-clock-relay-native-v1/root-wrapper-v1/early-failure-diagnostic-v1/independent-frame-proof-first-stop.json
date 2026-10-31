@@ -1,0 +1,7 @@
+{
+  "state": "REVIEWER_AST_COMPARISON_STOP_NO_SOURCE_NATIVE_FAILURE",
+  "at_utc": "2026-10-31T08:40:18.658054+00:00",
+  "error": "AssertionError comparing frame registry to function def lines only",
+  "cause": "Author registry correctly includes decorator-start line for decorated property/class methods; reviewer first comparator used FunctionDef.lineno only. Actual function/name/source remains bounded and source files/ZIP/code whitelist had already checked exact.",
+  "correction": "Use min(FunctionDef.lineno, each decorator.lineno) as first known source range; no source/diagnostic/native mutation."
+}

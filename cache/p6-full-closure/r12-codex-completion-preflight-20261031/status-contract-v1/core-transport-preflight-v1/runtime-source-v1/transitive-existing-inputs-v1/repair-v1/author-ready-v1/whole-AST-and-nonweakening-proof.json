@@ -1,0 +1,475 @@
+{
+  "tests/unit/brain/test_cycle.py": {
+    "after_sha256": "fb2ab687ce0acfdb21698ffbf53c12fb1c56b0a613f1ca039611ba0a6e7592ee",
+    "all_old_assertions_params_decorators_waits_held": true,
+    "all_unleased_definitions_AST_exact": true,
+    "before_sha256": "f2b9ffd1d618dfe2827f9659f501cadb0f5ca6c9173717beafd09012e8b3123c",
+    "definitions": [
+      {
+        "after_AST_sha256": "307f2b786d797d074b9a310d64ade5eebcf510f70d55af15867643bcc19a1647",
+        "all_old_wait_timeout_call_AST_held": true,
+        "before_AST_sha256": "307f2b786d797d074b9a310d64ade5eebcf510f70d55af15867643bcc19a1647",
+        "changed": false,
+        "decorators_held": true,
+        "definition": "policy",
+        "original_assertions_held": 0
+      },
+      {
+        "after_AST_sha256": "c51fcfb6820c6f5bd9be252afd983476d969d2b0193113537fbc2cb7dc7ab01c",
+        "all_old_wait_timeout_call_AST_held": true,
+        "before_AST_sha256": "c51fcfb6820c6f5bd9be252afd983476d969d2b0193113537fbc2cb7dc7ab01c",
+        "changed": false,
+        "decorators_held": true,
+        "definition": "prepare",
+        "original_assertions_held": 2
+      },
+      {
+        "after_AST_sha256": "83f4e0890548feb2bf63baf357bafcc9be4317a1ab70e0a0c054be908573ad90",
+        "all_old_wait_timeout_call_AST_held": true,
+        "before_AST_sha256": "8256c0a07edacc4642b0f136a0fa3ea105961f5723104aaf6e81db55e9ed2a79",
+        "changed": true,
+        "decorators_held": true,
+        "definition": "activate_probe",
+        "original_assertions_held": 0
+      },
+      {
+        "after_AST_sha256": "3edf6d00a66839d769526280d967c480d37b88dae95d7b7aea3d0164578d71a2",
+        "all_old_wait_timeout_call_AST_held": true,
+        "before_AST_sha256": "3edf6d00a66839d769526280d967c480d37b88dae95d7b7aea3d0164578d71a2",
+        "changed": false,
+        "decorators_held": true,
+        "definition": "test_cycle_policy_rejects_native_invalid_inputs",
+        "original_assertions_held": 0
+      },
+      {
+        "after_AST_sha256": "eaa272d54ccc3aae1646faabee2329fbc1f36d52012c96a9e2bd234db8b35b1f",
+        "all_old_wait_timeout_call_AST_held": true,
+        "before_AST_sha256": "0c08561729cdf237aa505075949d8d6d267823ae95d51d476819057ce75d6b17",
+        "changed": true,
+        "decorators_held": true,
+        "definition": "test_cycle_forecast_uses_one_pack_actual_journal_consume_once_and_replay",
+        "original_assertions_held": 18
+      },
+      {
+        "after_AST_sha256": "a01e439d554471cdf9306fa15d6c178c9cd58141c00a187ab3ad682383d92eb5",
+        "all_old_wait_timeout_call_AST_held": true,
+        "before_AST_sha256": "5cc1c841cf1189f13debde749488690858cf1aba462910d743432a0491954e6a",
+        "changed": true,
+        "decorators_held": true,
+        "definition": "test_missing_capabilities_never_fabricate_dispatch_or_provider_abstain",
+        "original_assertions_held": 4
+      },
+      {
+        "after_AST_sha256": "a98c4a87a1fef0b61643b4fdf743e593c182fe7487ac8d7ebdd4501c3b810634",
+        "all_old_wait_timeout_call_AST_held": true,
+        "before_AST_sha256": "59b0ea41e63888112eaa588cf0e0278832fcb16882978bd90316dfbeb26f668d",
+        "changed": true,
+        "decorators_held": true,
+        "definition": "test_shutdown_joins_owned_requests_retains_uncertainty_without_refund",
+        "original_assertions_held": 6
+      },
+      {
+        "after_AST_sha256": "74c64e67ef99f5d0bc6735e30f29b7215a20a5c4095f3eafc7137477c7f7035e",
+        "all_old_wait_timeout_call_AST_held": true,
+        "before_AST_sha256": "74c64e67ef99f5d0bc6735e30f29b7215a20a5c4095f3eafc7137477c7f7035e",
+        "changed": false,
+        "decorators_held": true,
+        "definition": "test_open_cycle_recovers_as_crash_without_repeating_a_call",
+        "original_assertions_held": 5
+      },
+      {
+        "after_AST_sha256": "a005257a59d044ef4b9e511cfd241ce8bbe7e8d8621166c29579fe3887c8438c",
+        "all_old_wait_timeout_call_AST_held": true,
+        "before_AST_sha256": "a005257a59d044ef4b9e511cfd241ce8bbe7e8d8621166c29579fe3887c8438c",
+        "changed": false,
+        "decorators_held": true,
+        "definition": "test_replay_refuses_terminal_references_without_actual_bound_prefix",
+        "original_assertions_held": 1
+      },
+      {
+        "after_AST_sha256": "0f969f67d1dc533812f5d2748e7278d41faf230889b5d2c3d6bf0c7def057c4d",
+        "all_old_wait_timeout_call_AST_held": true,
+        "before_AST_sha256": "0f7aac5da66757777bba2fbf20d7c687295d8697593894b8dc5ace9c5e353655",
+        "changed": true,
+        "decorators_held": true,
+        "definition": "test_actual_cycle_exchange_window_refuses_before_or_after_deadline",
+        "original_assertions_held": 4
+      }
+    ]
+  },
+  "tests/unit/brain/test_cycle_repair.py": {
+    "after_sha256": "8045646ec1708cdd76ef3d39921b384b591664df0a612df4d7e74ccda4687922",
+    "all_old_assertions_params_decorators_waits_held": true,
+    "all_unleased_definitions_AST_exact": true,
+    "before_sha256": "a5bc45f7708d582d1296241484819f581d08cbb16156a5610478c13df19dced3",
+    "definitions": [
+      {
+        "after_AST_sha256": "38f34fe801b3bd47aa77338720a4d2b23d11b48900748daf262871f1434f34b6",
+        "all_old_wait_timeout_call_AST_held": true,
+        "before_AST_sha256": "38f34fe801b3bd47aa77338720a4d2b23d11b48900748daf262871f1434f34b6",
+        "changed": false,
+        "decorators_held": true,
+        "definition": "Preparer",
+        "original_assertions_held": 0
+      },
+      {
+        "after_AST_sha256": "e1aaede05842d6f14051f16875eb2966320d5d650c0c32a7b80ead92dbae3f2c",
+        "all_old_wait_timeout_call_AST_held": true,
+        "before_AST_sha256": "d4ca236a3f40e5e08ebbc0a0f5bf0dd38a537f5b06709d2167b25dc0883a6a71",
+        "changed": true,
+        "decorators_held": true,
+        "definition": "Rig",
+        "original_assertions_held": 0
+      },
+      {
+        "after_AST_sha256": "d1f9236435001701218e1e2be956abed7af4acfe004478f6788caa900e3b6ae2",
+        "all_old_wait_timeout_call_AST_held": true,
+        "before_AST_sha256": "ada5591b30c6aa73740763679498e84157fc60c1aa705c37fce7495a5f702015",
+        "changed": true,
+        "decorators_held": true,
+        "definition": "rig",
+        "original_assertions_held": 0
+      },
+      {
+        "after_AST_sha256": "5f7533f8132d6df1fd02fc3dad6615708a635fa51811ade205180fff51f6ffa0",
+        "all_old_wait_timeout_call_AST_held": true,
+        "before_AST_sha256": "ca62b2cc0e50df8458c3175f3cdbd4451213024f4c02674f570e9524c1708673",
+        "changed": true,
+        "decorators_held": true,
+        "definition": "reply",
+        "original_assertions_held": 2
+      },
+      {
+        "after_AST_sha256": "1fcde11a9db411b34f54395e93176f14d8316c91820f58dcc672914e6c16113c",
+        "all_old_wait_timeout_call_AST_held": true,
+        "before_AST_sha256": "1fcde11a9db411b34f54395e93176f14d8316c91820f58dcc672914e6c16113c",
+        "changed": false,
+        "decorators_held": true,
+        "definition": "observed",
+        "original_assertions_held": 1
+      },
+      {
+        "after_AST_sha256": "1063e44a1b1627e9da3edc2065d18d7f94851b243d1859370e20e9deaca25f1d",
+        "all_old_wait_timeout_call_AST_held": true,
+        "before_AST_sha256": "1063e44a1b1627e9da3edc2065d18d7f94851b243d1859370e20e9deaca25f1d",
+        "changed": false,
+        "decorators_held": true,
+        "definition": "test_only_one_core_invalid_repair_uses_original_pack_deadline_and_exact_message",
+        "original_assertions_held": 22
+      },
+      {
+        "after_AST_sha256": "6fe738fc53e5b67e5b0f8d423106ae90fff4ae17a9a291ac5e6afbd91b69cc74",
+        "all_old_wait_timeout_call_AST_held": true,
+        "before_AST_sha256": "6fe738fc53e5b67e5b0f8d423106ae90fff4ae17a9a291ac5e6afbd91b69cc74",
+        "changed": false,
+        "decorators_held": true,
+        "definition": "test_actual_budget_admits_one_same_context_core_invalid_repair",
+        "original_assertions_held": 9
+      },
+      {
+        "after_AST_sha256": "c603e24e2f218d51ea12a79cc0d90ae6529b7d42598c1d988f7d03b7467f4e40",
+        "all_old_wait_timeout_call_AST_held": true,
+        "before_AST_sha256": "c603e24e2f218d51ea12a79cc0d90ae6529b7d42598c1d988f7d03b7467f4e40",
+        "changed": false,
+        "decorators_held": true,
+        "definition": "invalid_candidate",
+        "original_assertions_held": 1
+      },
+      {
+        "after_AST_sha256": "95abe7ad5b7802fc3d0e516c321b0cb4d0969d3c41257e8db98ab5505c0de53a",
+        "all_old_wait_timeout_call_AST_held": true,
+        "before_AST_sha256": "95abe7ad5b7802fc3d0e516c321b0cb4d0969d3c41257e8db98ab5505c0de53a",
+        "changed": false,
+        "decorators_held": true,
+        "definition": "test_repair_attempt_number_cannot_borrow_another_context_or_a_valid_original",
+        "original_assertions_held": 3
+      },
+      {
+        "after_AST_sha256": "f4c3104cbf33abfdc8e45f093c05a6d46c63a55f4e98944736cc9b94cedb7821",
+        "all_old_wait_timeout_call_AST_held": true,
+        "before_AST_sha256": "d3e0df19baff12513eb2c23cdd7351d1f8326b7a2bf2516d24392bc241bad928",
+        "changed": true,
+        "decorators_held": true,
+        "definition": "test_proven_invalid_repair_preserves_real_caps_gap_slot_quota_and_clock",
+        "original_assertions_held": 2
+      }
+    ]
+  },
+  "tests/unit/brain/test_pool_runtime.py": {
+    "after_sha256": "2b6858c5962ad38fe642891bcfeb4b42176c4819cbf6d893d824de67415155b4",
+    "all_old_assertions_params_decorators_waits_held": true,
+    "all_unleased_definitions_AST_exact": true,
+    "before_sha256": "0de444c0d34542967bccbc35469606ffb6fcd36b35be4e6e118fa229904f48d1",
+    "definitions": [
+      {
+        "after_AST_sha256": "f96b1182f295e98d6eb3259ed2b691406497dcf880ea12e22c023c4d039540f0",
+        "all_old_wait_timeout_call_AST_held": true,
+        "before_AST_sha256": "f96b1182f295e98d6eb3259ed2b691406497dcf880ea12e22c023c4d039540f0",
+        "changed": false,
+        "decorators_held": true,
+        "definition": "World",
+        "original_assertions_held": 0
+      },
+      {
+        "after_AST_sha256": "703aeeb8fd39312ddbcb606067dad420404a65a76eddf9de564e3f97ae23374c",
+        "all_old_wait_timeout_call_AST_held": true,
+        "before_AST_sha256": "703aeeb8fd39312ddbcb606067dad420404a65a76eddf9de564e3f97ae23374c",
+        "changed": false,
+        "decorators_held": true,
+        "definition": "changed",
+        "original_assertions_held": 0
+      },
+      {
+        "after_AST_sha256": "45d60eccf73e785a900dcadbe63fcd423f6d880f7828f0d8de36298f6d6f7862",
+        "all_old_wait_timeout_call_AST_held": true,
+        "before_AST_sha256": "45d60eccf73e785a900dcadbe63fcd423f6d880f7828f0d8de36298f6d6f7862",
+        "changed": false,
+        "decorators_held": true,
+        "definition": "snapshots",
+        "original_assertions_held": 0
+      },
+      {
+        "after_AST_sha256": "cecdd1664aeb5ccc27303ff700d7e6a5b374e4aff9dca9cc3beb0779024d47e4",
+        "all_old_wait_timeout_call_AST_held": true,
+        "before_AST_sha256": "833c35880f9779a2b2af73ba51c3839fa18f38deca7e26ae47a0259186822d12",
+        "changed": true,
+        "decorators_held": true,
+        "definition": "world",
+        "original_assertions_held": 3
+      },
+      {
+        "after_AST_sha256": "098cb34aebb29da1ebb58dacc6697b5fb9e1af789cf386a6a92a2605f6de75d5",
+        "all_old_wait_timeout_call_AST_held": true,
+        "before_AST_sha256": "098cb34aebb29da1ebb58dacc6697b5fb9e1af789cf386a6a92a2605f6de75d5",
+        "changed": false,
+        "decorators_held": true,
+        "definition": "pool_rows",
+        "original_assertions_held": 0
+      },
+      {
+        "after_AST_sha256": "1ccd5d1721a65365ee41f24508d82816ce7b097409032a88a7362d2f90ddbbbd",
+        "all_old_wait_timeout_call_AST_held": true,
+        "before_AST_sha256": "1ccd5d1721a65365ee41f24508d82816ce7b097409032a88a7362d2f90ddbbbd",
+        "changed": false,
+        "decorators_held": true,
+        "definition": "test_pool_actual_core_cycle_records_native_start_policy_and_four_pools",
+        "original_assertions_held": 8
+      },
+      {
+        "after_AST_sha256": "b37181452aa0ddaa7eef2d190da1bc9d9710b11f826b585c56c4a49c0e013c77",
+        "all_old_wait_timeout_call_AST_held": true,
+        "before_AST_sha256": "b37181452aa0ddaa7eef2d190da1bc9d9710b11f826b585c56c4a49c0e013c77",
+        "changed": false,
+        "decorators_held": true,
+        "definition": "test_pool_replay_uses_recorded_policy_and_byte_identical_durable_prefix",
+        "original_assertions_held": 5
+      },
+      {
+        "after_AST_sha256": "21bdcfc05c49bde2a5269bb1fb8ea1c5fc724aa3a791352780abdd64bbc245a8",
+        "all_old_wait_timeout_call_AST_held": true,
+        "before_AST_sha256": "21bdcfc05c49bde2a5269bb1fb8ea1c5fc724aa3a791352780abdd64bbc245a8",
+        "changed": false,
+        "decorators_held": true,
+        "definition": "test_pool_reopens_real_files_and_backfills_only_missing_original_subjects",
+        "original_assertions_held": 7
+      },
+      {
+        "after_AST_sha256": "339752f5bad12fa3b9f1a8992566524ca68a268115e3347ebc86845663c654da",
+        "all_old_wait_timeout_call_AST_held": true,
+        "before_AST_sha256": "339752f5bad12fa3b9f1a8992566524ca68a268115e3347ebc86845663c654da",
+        "changed": false,
+        "decorators_held": true,
+        "definition": "test_pool_missing_durable_facts_never_get_zero_uniform_or_current_substitution",
+        "original_assertions_held": 3
+      },
+      {
+        "after_AST_sha256": "4cdd9c60ef69f6b3d2876027bab9ad3edb8de134a77671c7219f8165bf443473",
+        "all_old_wait_timeout_call_AST_held": true,
+        "before_AST_sha256": "4cdd9c60ef69f6b3d2876027bab9ad3edb8de134a77671c7219f8165bf443473",
+        "changed": false,
+        "decorators_held": true,
+        "definition": "test_pool_post_start_snapshots_cannot_fill_missing_original_prefix",
+        "original_assertions_held": 2
+      },
+      {
+        "after_AST_sha256": "1305b5443a138195f2da13ac4bc40428161526fd23a83503710a22ff4c50f552",
+        "all_old_wait_timeout_call_AST_held": true,
+        "before_AST_sha256": "1305b5443a138195f2da13ac4bc40428161526fd23a83503710a22ff4c50f552",
+        "changed": false,
+        "decorators_held": true,
+        "definition": "rebuilt",
+        "original_assertions_held": 0
+      },
+      {
+        "after_AST_sha256": "2d7a2bdd3434ac96d7b3ca6e97751e02a4091d79f69343261a2b5503c0d39797",
+        "all_old_wait_timeout_call_AST_held": true,
+        "before_AST_sha256": "2d7a2bdd3434ac96d7b3ca6e97751e02a4091d79f69343261a2b5503c0d39797",
+        "changed": false,
+        "decorators_held": true,
+        "definition": "_mutate_prediction",
+        "original_assertions_held": 0
+      },
+      {
+        "after_AST_sha256": "bab206d8d482d85acca5e061b8189474c65991a292c44fa302384a8378089d73",
+        "all_old_wait_timeout_call_AST_held": true,
+        "before_AST_sha256": "bab206d8d482d85acca5e061b8189474c65991a292c44fa302384a8378089d73",
+        "changed": false,
+        "decorators_held": true,
+        "definition": "_mutate_weight",
+        "original_assertions_held": 0
+      },
+      {
+        "after_AST_sha256": "06ae6295befd674f8d3d842c5bfa08fd2c13ca9781f7bedfb532b64ffb94a368",
+        "all_old_wait_timeout_call_AST_held": true,
+        "before_AST_sha256": "06ae6295befd674f8d3d842c5bfa08fd2c13ca9781f7bedfb532b64ffb94a368",
+        "changed": false,
+        "decorators_held": true,
+        "definition": "_mutate_other",
+        "original_assertions_held": 0
+      },
+      {
+        "after_AST_sha256": "76c68f16bee2c8bee487f18917dccccb379242d09f39eaeca654b718c08742d1",
+        "all_old_wait_timeout_call_AST_held": true,
+        "before_AST_sha256": "76c68f16bee2c8bee487f18917dccccb379242d09f39eaeca654b718c08742d1",
+        "changed": false,
+        "decorators_held": true,
+        "definition": "_mutate",
+        "original_assertions_held": 0
+      },
+      {
+        "after_AST_sha256": "58876e5ba9122f24f8b1d7ab211ec40a6256b9cf22c2495655a02356228dde1f",
+        "all_old_wait_timeout_call_AST_held": true,
+        "before_AST_sha256": "58876e5ba9122f24f8b1d7ab211ec40a6256b9cf22c2495655a02356228dde1f",
+        "changed": false,
+        "decorators_held": true,
+        "definition": "test_pool_native_cross_record_contradictions_refuse_before_any_pool_append",
+        "original_assertions_held": 4
+      },
+      {
+        "after_AST_sha256": "8274c55ce40f9189c6dca4491fd5f47a9725604d4570535ac1185162a7c939af",
+        "all_old_wait_timeout_call_AST_held": true,
+        "before_AST_sha256": "8274c55ce40f9189c6dca4491fd5f47a9725604d4570535ac1185162a7c939af",
+        "changed": false,
+        "decorators_held": true,
+        "definition": "test_later_snapshot_with_old_asof_cannot_change_the_original_pool",
+        "original_assertions_held": 2
+      },
+      {
+        "after_AST_sha256": "88087ea079632b39589a6a7e631d326077dbb2a49e0c91b99d65006673ae8d3c",
+        "all_old_wait_timeout_call_AST_held": true,
+        "before_AST_sha256": "88087ea079632b39589a6a7e631d326077dbb2a49e0c91b99d65006673ae8d3c",
+        "changed": false,
+        "decorators_held": true,
+        "definition": "test_partial_durable_pool_prefix_is_retained_and_only_missing_subjects_append",
+        "original_assertions_held": 5
+      }
+    ]
+  },
+  "tests/unit/service/brain_status_fixture.py": {
+    "after_sha256": "9f083a19a85878ca125c83234a35e8a3c5b1bf95f3f6f60822be18297587fe6f",
+    "all_old_assertions_params_decorators_waits_held": true,
+    "all_unleased_definitions_AST_exact": true,
+    "before_sha256": "f65854695a38a982b7fdda3d7079579d0e28294faeb34bbc9f42f65e70841287",
+    "definitions": [
+      {
+        "after_AST_sha256": "6779f8e80288c6c2847f7097e4d7c4bba9e1208a193a133b40573ddd4862e558",
+        "all_old_wait_timeout_call_AST_held": true,
+        "before_AST_sha256": "6779f8e80288c6c2847f7097e4d7c4bba9e1208a193a133b40573ddd4862e558",
+        "changed": false,
+        "decorators_held": true,
+        "definition": "ChannelData",
+        "original_assertions_held": 0
+      },
+      {
+        "after_AST_sha256": "e03a10182d79457a7c987a09fe169011a9de34d94b3721a7d3b5a08bf030d041",
+        "all_old_wait_timeout_call_AST_held": true,
+        "before_AST_sha256": "e03a10182d79457a7c987a09fe169011a9de34d94b3721a7d3b5a08bf030d041",
+        "changed": false,
+        "decorators_held": true,
+        "definition": "_DirectoriesData",
+        "original_assertions_held": 1
+      },
+      {
+        "after_AST_sha256": "eed54c12d5a1179a49598acfd787b53f95e8a12f67ace0dadfd560ca55d6e47e",
+        "all_old_wait_timeout_call_AST_held": true,
+        "before_AST_sha256": "eed54c12d5a1179a49598acfd787b53f95e8a12f67ace0dadfd560ca55d6e47e",
+        "changed": false,
+        "decorators_held": true,
+        "definition": "owned_status_files",
+        "original_assertions_held": 0
+      },
+      {
+        "after_AST_sha256": "e434bb4b56d9c790e2b6656f755c92a82e6b855e3ca20f347a3c94fa76cddda1",
+        "all_old_wait_timeout_call_AST_held": true,
+        "before_AST_sha256": "e434bb4b56d9c790e2b6656f755c92a82e6b855e3ca20f347a3c94fa76cddda1",
+        "changed": false,
+        "decorators_held": true,
+        "definition": "_IdentityData",
+        "original_assertions_held": 0
+      },
+      {
+        "after_AST_sha256": "bc3f77d46056556b901067d0301422baf5dff7d529307d26199f9d935f8103b0",
+        "all_old_wait_timeout_call_AST_held": true,
+        "before_AST_sha256": "bc3f77d46056556b901067d0301422baf5dff7d529307d26199f9d935f8103b0",
+        "changed": false,
+        "decorators_held": true,
+        "definition": "_action",
+        "original_assertions_held": 0
+      },
+      {
+        "after_AST_sha256": "3ac68f0374fc3dc41839604f449ff42a4225b19e9f48ccbae2b7f82b6c32219c",
+        "all_old_wait_timeout_call_AST_held": true,
+        "before_AST_sha256": "3ac68f0374fc3dc41839604f449ff42a4225b19e9f48ccbae2b7f82b6c32219c",
+        "changed": false,
+        "decorators_held": true,
+        "definition": "_applied",
+        "original_assertions_held": 2
+      },
+      {
+        "after_AST_sha256": "84b31ca2b1022a35ce64f0d4370ec75f2423bab29e2862b13f4619cb8ae85dc4",
+        "all_old_wait_timeout_call_AST_held": true,
+        "before_AST_sha256": "84b31ca2b1022a35ce64f0d4370ec75f2423bab29e2862b13f4619cb8ae85dc4",
+        "changed": false,
+        "decorators_held": true,
+        "definition": "_base_for",
+        "original_assertions_held": 0
+      },
+      {
+        "after_AST_sha256": "7b43845135b7a0b0159611f5cbec3309cb0d4007e79ca666231b77ff038d604c",
+        "all_old_wait_timeout_call_AST_held": true,
+        "before_AST_sha256": "7b43845135b7a0b0159611f5cbec3309cb0d4007e79ca666231b77ff038d604c",
+        "changed": false,
+        "decorators_held": true,
+        "definition": "CompletedData",
+        "original_assertions_held": 0
+      },
+      {
+        "after_AST_sha256": "83792284879293a0d3380d920d41918ec741c5bdaa7b092ae2476505f30bb71a",
+        "all_old_wait_timeout_call_AST_held": true,
+        "before_AST_sha256": "83792284879293a0d3380d920d41918ec741c5bdaa7b092ae2476505f30bb71a",
+        "changed": false,
+        "decorators_held": true,
+        "definition": "StatusOwnerData",
+        "original_assertions_held": 17
+      },
+      {
+        "after_AST_sha256": "adb61e3e485ee0368519d7edc9b9c068bc2ffe017964c19146f25e8e90a4227f",
+        "all_old_wait_timeout_call_AST_held": true,
+        "before_AST_sha256": "adb61e3e485ee0368519d7edc9b9c068bc2ffe017964c19146f25e8e90a4227f",
+        "changed": false,
+        "decorators_held": true,
+        "definition": "bind_owner",
+        "original_assertions_held": 0
+      },
+      {
+        "after_AST_sha256": "09744c6b6fc97815be6cf3ef0c669b6b06bb22fbf657b140b8ef04785ecd2295",
+        "all_old_wait_timeout_call_AST_held": true,
+        "before_AST_sha256": "09744c6b6fc97815be6cf3ef0c669b6b06bb22fbf657b140b8ef04785ecd2295",
+        "changed": false,
+        "decorators_held": true,
+        "definition": "owned_runtime",
+        "original_assertions_held": 5
+      }
+    ]
+  }
+}

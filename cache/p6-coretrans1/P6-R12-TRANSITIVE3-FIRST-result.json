@@ -1,0 +1,614 @@
+{
+  "head": "d03757cdfe79e6bff920be4d38e9bc0fdf00054a",
+  "archive_sha256": "fdbffbdff3573a334e0e3a79772fc911d881c470be91764a6b72cc8dd9cf850a",
+  "file_count": 2029,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "RED_OR_UNQUALIFIED",
+  "label": "P6-R12-TRANSITIVE3-FIRST",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/brain/test_cycle.py",
+    "tests/unit/brain/test_cycle_repair.py",
+    "tests/unit/brain/test_pool_runtime.py"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-coretrans1\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-R12-TRANSITIVE3-FIRST",
+    "--",
+    "tests/unit/brain/test_cycle.py",
+    "tests/unit/brain/test_cycle_repair.py",
+    "tests/unit/brain/test_pool_runtime.py"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 1,
+  "seconds": 92.60364079999272,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-R12-TRANSITIVE3-FIRST",
+    "head": "unknown",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-B failed with exit 1",
+      "failed: tests/unit/brain/test_cycle.py::test_cycle_forecast_uses_one_pack_actual_journal_consume_once_and_replay",
+      "failed: tests/unit/brain/test_cycle.py::test_missing_capabilities_never_fabricate_dispatch_or_provider_abstain[preparer]",
+      "failed: tests/unit/brain/test_cycle.py::test_missing_capabilities_never_fabricate_dispatch_or_provider_abstain[charter]",
+      "failed: tests/unit/brain/test_cycle.py::test_missing_capabilities_never_fabricate_dispatch_or_provider_abstain[horizon900]",
+      "failed: tests/unit/brain/test_cycle.py::test_shutdown_joins_owned_requests_retains_uncertainty_without_refund",
+      "failed: tests/unit/brain/test_cycle.py::test_actual_cycle_exchange_window_refuses_before_or_after_deadline[19999]",
+      "failed: tests/unit/brain/test_cycle.py::test_actual_cycle_exchange_window_refuses_before_or_after_deadline[320001]",
+      "failed: tests/unit/brain/test_cycle_repair.py::test_only_one_core_invalid_repair_uses_original_pack_deadline_and_exact_message[repair_valid]",
+      "failed: tests/unit/brain/test_cycle_repair.py::test_only_one_core_invalid_repair_uses_original_pack_deadline_and_exact_message[repair_invalid]",
+      "failed: tests/unit/brain/test_cycle_repair.py::test_only_one_core_invalid_repair_uses_original_pack_deadline_and_exact_message[stale]",
+      "failed: tests/unit/brain/test_cycle_repair.py::test_only_one_core_invalid_repair_uses_original_pack_deadline_and_exact_message[quota]",
+      "failed: tests/unit/brain/test_cycle_repair.py::test_only_one_core_invalid_repair_uses_original_pack_deadline_and_exact_message[deadline]",
+      "failed: tests/unit/brain/test_cycle_repair.py::test_only_one_core_invalid_repair_uses_original_pack_deadline_and_exact_message[disabled]",
+      "failed: tests/unit/brain/test_cycle_repair.py::test_only_one_core_invalid_repair_uses_original_pack_deadline_and_exact_message[missing_message]",
+      "failed: tests/unit/brain/test_cycle_repair.py::test_only_one_core_invalid_repair_uses_original_pack_deadline_and_exact_message[wrong_id]",
+      "failed: tests/unit/brain/test_cycle_repair.py::test_only_one_core_invalid_repair_uses_original_pack_deadline_and_exact_message[max_repair_zero]",
+      "failed: tests/unit/brain/test_cycle_repair.py::test_actual_budget_admits_one_same_context_core_invalid_repair",
+      "failed: tests/unit/brain/test_cycle_repair.py::test_repair_attempt_number_cannot_borrow_another_context_or_a_valid_original[context]",
+      "failed: tests/unit/brain/test_cycle_repair.py::test_repair_attempt_number_cannot_borrow_another_context_or_a_valid_original[generation]",
+      "failed: tests/unit/brain/test_cycle_repair.py::test_repair_attempt_number_cannot_borrow_another_context_or_a_valid_original[charter]",
+      "failed: tests/unit/brain/test_cycle_repair.py::test_repair_attempt_number_cannot_borrow_another_context_or_a_valid_original[model]",
+      "failed: tests/unit/brain/test_cycle_repair.py::test_repair_attempt_number_cannot_borrow_another_context_or_a_valid_original[account]",
+      "failed: tests/unit/brain/test_cycle_repair.py::test_repair_attempt_number_cannot_borrow_another_context_or_a_valid_original[pack]",
+      "failed: tests/unit/brain/test_cycle_repair.py::test_repair_attempt_number_cannot_borrow_another_context_or_a_valid_original[deadline]",
+      "failed: tests/unit/brain/test_cycle_repair.py::test_repair_attempt_number_cannot_borrow_another_context_or_a_valid_original[schema]",
+      "failed: tests/unit/brain/test_cycle_repair.py::test_repair_attempt_number_cannot_borrow_another_context_or_a_valid_original[parsed]",
+      "failed: tests/unit/brain/test_cycle_repair.py::test_proven_invalid_repair_preserves_real_caps_gap_slot_quota_and_clock[cap]",
+      "failed: tests/unit/brain/test_cycle_repair.py::test_proven_invalid_repair_preserves_real_caps_gap_slot_quota_and_clock[min_gap]",
+      "failed: tests/unit/brain/test_cycle_repair.py::test_proven_invalid_repair_preserves_real_caps_gap_slot_quota_and_clock[slot]",
+      "failed: tests/unit/brain/test_cycle_repair.py::test_proven_invalid_repair_preserves_real_caps_gap_slot_quota_and_clock[quota]",
+      "failed: tests/unit/brain/test_cycle_repair.py::test_proven_invalid_repair_preserves_real_caps_gap_slot_quota_and_clock[clock]",
+      "failed: tests/unit/brain/test_pool_runtime.py::test_pool_actual_core_cycle_records_native_start_policy_and_four_pools",
+      "failed: tests/unit/brain/test_pool_runtime.py::test_pool_replay_uses_recorded_policy_and_byte_identical_durable_prefix",
+      "failed: tests/unit/brain/test_pool_runtime.py::test_pool_reopens_real_files_and_backfills_only_missing_original_subjects",
+      "failed: tests/unit/brain/test_pool_runtime.py::test_pool_missing_durable_facts_never_get_zero_uniform_or_current_substitution[weight]",
+      "failed: tests/unit/brain/test_pool_runtime.py::test_pool_missing_durable_facts_never_get_zero_uniform_or_current_substitution[calibration]",
+      "failed: tests/unit/brain/test_pool_runtime.py::test_pool_missing_durable_facts_never_get_zero_uniform_or_current_substitution[pack]",
+      "failed: tests/unit/brain/test_pool_runtime.py::test_pool_post_start_snapshots_cannot_fill_missing_original_prefix",
+      "failed: tests/unit/brain/test_pool_runtime.py::test_pool_native_cross_record_contradictions_refuse_before_any_pool_append[account]",
+      "failed: tests/unit/brain/test_pool_runtime.py::test_pool_native_cross_record_contradictions_refuse_before_any_pool_append[probabilities]",
+      "failed: tests/unit/brain/test_pool_runtime.py::test_pool_native_cross_record_contradictions_refuse_before_any_pool_append[cli_unknown]",
+      "failed: tests/unit/brain/test_pool_runtime.py::test_pool_native_cross_record_contradictions_refuse_before_any_pool_append[cli_major]",
+      "failed: tests/unit/brain/test_pool_runtime.py::test_pool_native_cross_record_contradictions_refuse_before_any_pool_append[weight_model]",
+      "failed: tests/unit/brain/test_pool_runtime.py::test_pool_native_cross_record_contradictions_refuse_before_any_pool_append[weight_target]",
+      "failed: tests/unit/brain/test_pool_runtime.py::test_pool_native_cross_record_contradictions_refuse_before_any_pool_append[weight_h4_target]",
+      "failed: tests/unit/brain/test_pool_runtime.py::test_pool_native_cross_record_contradictions_refuse_before_any_pool_append[calibration_h4_missing]",
+      "failed: tests/unit/brain/test_pool_runtime.py::test_pool_native_cross_record_contradictions_refuse_before_any_pool_append[calibration_model]",
+      "failed: tests/unit/brain/test_pool_runtime.py::test_pool_native_cross_record_contradictions_refuse_before_any_pool_append[snapshot_future]",
+      "failed: tests/unit/brain/test_pool_runtime.py::test_pool_native_cross_record_contradictions_refuse_before_any_pool_append[snapshot_clock_future]",
+      "failed: tests/unit/brain/test_pool_runtime.py::test_pool_native_cross_record_contradictions_refuse_before_any_pool_append[incomplete]",
+      "failed: tests/unit/brain/test_pool_runtime.py::test_pool_native_cross_record_contradictions_refuse_before_any_pool_append[legacy]",
+      "failed: tests/unit/brain/test_pool_runtime.py::test_later_snapshot_with_old_asof_cannot_change_the_original_pool",
+      "failed: tests/unit/brain/test_pool_runtime.py::test_partial_durable_pool_prefix_is_retained_and_only_missing_subjects_append"
+    ],
+    "started_utc": "2026-10-31T08:30:36.383486+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 104700,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 22.1,
+        "tail": "{\"files\": 2029, \"directories\": 176, \"skipped\": 0}",
+        "files": 2029,
+        "directories": 176,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.2,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 65.1,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 53,
+            "passed": 10
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/brain/test_cycle.py::test_cycle_forecast_uses_one_pack_actual_journal_consume_once_and_replay",
+              "kind": "failed",
+              "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+              "lines": [
+                "E               asyncio.exceptions.CancelledError",
+                "E                   TimeoutError"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_cycle.py::test_missing_capabilities_never_fabricate_dispatch_or_provider_abstain[preparer]",
+              "kind": "failed",
+              "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+              "lines": [
+                "E               asyncio.exceptions.CancelledError",
+                "E                   TimeoutError"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_cycle.py::test_missing_capabilities_never_fabricate_dispatch_or_provider_abstain[charter]",
+              "kind": "failed",
+              "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+              "lines": [
+                "E               asyncio.exceptions.CancelledError",
+                "E                   TimeoutError"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_cycle.py::test_missing_capabilities_never_fabricate_dispatch_or_provider_abstain[horizon900]",
+              "kind": "failed",
+              "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+              "lines": [
+                "E               asyncio.exceptions.CancelledError",
+                "E                   TimeoutError"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_cycle.py::test_shutdown_joins_owned_requests_retains_uncertainty_without_refund",
+              "kind": "failed",
+              "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+              "lines": [
+                "E               asyncio.exceptions.CancelledError",
+                "E                   TimeoutError"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_cycle.py::test_actual_cycle_exchange_window_refuses_before_or_after_deadline[19999]",
+              "kind": "failed",
+              "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+              "lines": [
+                "E               asyncio.exceptions.CancelledError",
+                "E                   TimeoutError"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_cycle.py::test_actual_cycle_exchange_window_refuses_before_or_after_deadline[320001]",
+              "kind": "failed",
+              "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+              "lines": [
+                "E               asyncio.exceptions.CancelledError",
+                "E                   TimeoutError"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_cycle_repair.py::test_only_one_core_invalid_repair_uses_original_pack_deadline_and_exact_message[repair_valid]",
+              "kind": "failed",
+              "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+              "lines": [
+                "E               asyncio.exceptions.CancelledError",
+                "E                   TimeoutError"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_cycle_repair.py::test_only_one_core_invalid_repair_uses_original_pack_deadline_and_exact_message[repair_invalid]",
+              "kind": "failed",
+              "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+              "lines": [
+                "E               asyncio.exceptions.CancelledError",
+                "E                   TimeoutError"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_cycle_repair.py::test_only_one_core_invalid_repair_uses_original_pack_deadline_and_exact_message[stale]",
+              "kind": "failed",
+              "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+              "lines": [
+                "E               asyncio.exceptions.CancelledError",
+                "E                   TimeoutError"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_cycle_repair.py::test_only_one_core_invalid_repair_uses_original_pack_deadline_and_exact_message[quota]",
+              "kind": "failed",
+              "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+              "lines": [
+                "E               asyncio.exceptions.CancelledError",
+                "E                   TimeoutError"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_cycle_repair.py::test_only_one_core_invalid_repair_uses_original_pack_deadline_and_exact_message[deadline]",
+              "kind": "failed",
+              "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+              "lines": [
+                "E               asyncio.exceptions.CancelledError",
+                "E                   TimeoutError"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_cycle_repair.py::test_only_one_core_invalid_repair_uses_original_pack_deadline_and_exact_message[disabled]",
+              "kind": "failed",
+              "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+              "lines": [
+                "E               asyncio.exceptions.CancelledError",
+                "E                   TimeoutError"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_cycle_repair.py::test_only_one_core_invalid_repair_uses_original_pack_deadline_and_exact_message[missing_message]",
+              "kind": "failed",
+              "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+              "lines": [
+                "E               asyncio.exceptions.CancelledError",
+                "E                   TimeoutError"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_cycle_repair.py::test_only_one_core_invalid_repair_uses_original_pack_deadline_and_exact_message[wrong_id]",
+              "kind": "failed",
+              "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+              "lines": [
+                "E               asyncio.exceptions.CancelledError",
+                "E                   TimeoutError"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_cycle_repair.py::test_only_one_core_invalid_repair_uses_original_pack_deadline_and_exact_message[max_repair_zero]",
+              "kind": "failed",
+              "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+              "lines": [
+                "E               asyncio.exceptions.CancelledError",
+                "E                   TimeoutError"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_cycle_repair.py::test_actual_budget_admits_one_same_context_core_invalid_repair",
+              "kind": "failed",
+              "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+              "lines": [
+                "E               asyncio.exceptions.CancelledError",
+                "E                   TimeoutError"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_cycle_repair.py::test_repair_attempt_number_cannot_borrow_another_context_or_a_valid_original[context]",
+              "kind": "failed",
+              "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+              "lines": [
+                "E               asyncio.exceptions.CancelledError",
+                "E                   TimeoutError"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_cycle_repair.py::test_repair_attempt_number_cannot_borrow_another_context_or_a_valid_original[generation]",
+              "kind": "failed",
+              "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+              "lines": [
+                "E               asyncio.exceptions.CancelledError",
+                "E                   TimeoutError"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_cycle_repair.py::test_repair_attempt_number_cannot_borrow_another_context_or_a_valid_original[charter]",
+              "kind": "failed",
+              "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+              "lines": [
+                "E               asyncio.exceptions.CancelledError",
+                "E                   TimeoutError"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_cycle_repair.py::test_repair_attempt_number_cannot_borrow_another_context_or_a_valid_original[model]",
+              "kind": "failed",
+              "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+              "lines": [
+                "E               asyncio.exceptions.CancelledError",
+                "E                   TimeoutError"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_cycle_repair.py::test_repair_attempt_number_cannot_borrow_another_context_or_a_valid_original[account]",
+              "kind": "failed",
+              "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+              "lines": [
+                "E               asyncio.exceptions.CancelledError",
+                "E                   TimeoutError"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_cycle_repair.py::test_repair_attempt_number_cannot_borrow_another_context_or_a_valid_original[pack]",
+              "kind": "failed",
+              "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+              "lines": [
+                "E               asyncio.exceptions.CancelledError",
+                "E                   TimeoutError"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_cycle_repair.py::test_repair_attempt_number_cannot_borrow_another_context_or_a_valid_original[deadline]",
+              "kind": "failed",
+              "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+              "lines": [
+                "E               asyncio.exceptions.CancelledError",
+                "E                   TimeoutError"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_cycle_repair.py::test_repair_attempt_number_cannot_borrow_another_context_or_a_valid_original[schema]",
+              "kind": "failed",
+              "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+              "lines": [
+                "E               asyncio.exceptions.CancelledError",
+                "E                   TimeoutError"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_cycle_repair.py::test_repair_attempt_number_cannot_borrow_another_context_or_a_valid_original[parsed]",
+              "kind": "failed",
+              "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+              "lines": [
+                "E               asyncio.exceptions.CancelledError",
+                "E                   TimeoutError"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_cycle_repair.py::test_proven_invalid_repair_preserves_real_caps_gap_slot_quota_and_clock[cap]",
+              "kind": "failed",
+              "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+              "lines": [
+                "E               asyncio.exceptions.CancelledError",
+                "E                   TimeoutError"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_cycle_repair.py::test_proven_invalid_repair_preserves_real_caps_gap_slot_quota_and_clock[min_gap]",
+              "kind": "failed",
+              "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+              "lines": [
+                "E               asyncio.exceptions.CancelledError",
+                "E                   TimeoutError"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_cycle_repair.py::test_proven_invalid_repair_preserves_real_caps_gap_slot_quota_and_clock[slot]",
+              "kind": "failed",
+              "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+              "lines": [
+                "E               asyncio.exceptions.CancelledError",
+                "E                   TimeoutError"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_cycle_repair.py::test_proven_invalid_repair_preserves_real_caps_gap_slot_quota_and_clock[quota]",
+              "kind": "failed",
+              "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+              "lines": [
+                "E               asyncio.exceptions.CancelledError",
+                "E                   TimeoutError"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_cycle_repair.py::test_proven_invalid_repair_preserves_real_caps_gap_slot_quota_and_clock[clock]",
+              "kind": "failed",
+              "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+              "lines": [
+                "E               asyncio.exceptions.CancelledError",
+                "E                   TimeoutError"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_pool_runtime.py::test_pool_actual_core_cycle_records_native_start_policy_and_four_pools",
+              "kind": "failed",
+              "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+              "lines": [
+                "E               asyncio.exceptions.CancelledError",
+                "E                   TimeoutError"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_pool_runtime.py::test_pool_replay_uses_recorded_policy_and_byte_identical_durable_prefix",
+              "kind": "failed",
+              "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+              "lines": [
+                "E               asyncio.exceptions.CancelledError",
+                "E                   TimeoutError"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_pool_runtime.py::test_pool_reopens_real_files_and_backfills_only_missing_original_subjects",
+              "kind": "failed",
+              "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+              "lines": [
+                "E               asyncio.exceptions.CancelledError",
+                "E                   TimeoutError"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_pool_runtime.py::test_pool_missing_durable_facts_never_get_zero_uniform_or_current_substitution[weight]",
+              "kind": "failed",
+              "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+              "lines": [
+                "E               asyncio.exceptions.CancelledError",
+                "E                   TimeoutError"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_pool_runtime.py::test_pool_missing_durable_facts_never_get_zero_uniform_or_current_substitution[calibration]",
+              "kind": "failed",
+              "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+              "lines": [
+                "E               asyncio.exceptions.CancelledError",
+                "E                   TimeoutError"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_pool_runtime.py::test_pool_missing_durable_facts_never_get_zero_uniform_or_current_substitution[pack]",
+              "kind": "failed",
+              "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+              "lines": [
+                "E               asyncio.exceptions.CancelledError",
+                "E                   TimeoutError"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_pool_runtime.py::test_pool_post_start_snapshots_cannot_fill_missing_original_prefix",
+              "kind": "failed",
+              "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+              "lines": [
+                "E               asyncio.exceptions.CancelledError",
+                "E                   TimeoutError"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_pool_runtime.py::test_pool_native_cross_record_contradictions_refuse_before_any_pool_append[account]",
+              "kind": "failed",
+              "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+              "lines": [
+                "E               asyncio.exceptions.CancelledError",
+                "E                   TimeoutError"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_pool_runtime.py::test_pool_native_cross_record_contradictions_refuse_before_any_pool_append[probabilities]",
+              "kind": "failed",
+              "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+              "lines": [
+                "E               asyncio.exceptions.CancelledError",
+                "E                   TimeoutError"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_pool_runtime.py::test_pool_native_cross_record_contradictions_refuse_before_any_pool_append[cli_unknown]",
+              "kind": "failed",
+              "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+              "lines": [
+                "E               asyncio.exceptions.CancelledError",
+                "E                   TimeoutError"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_pool_runtime.py::test_pool_native_cross_record_contradictions_refuse_before_any_pool_append[cli_major]",
+              "kind": "failed",
+              "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+              "lines": [
+                "E               asyncio.exceptions.CancelledError",
+                "E                   TimeoutError"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_pool_runtime.py::test_pool_native_cross_record_contradictions_refuse_before_any_pool_append[weight_model]",
+              "kind": "failed",
+              "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+              "lines": [
+                "E               asyncio.exceptions.CancelledError",
+                "E                   TimeoutError"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_pool_runtime.py::test_pool_native_cross_record_contradictions_refuse_before_any_pool_append[weight_target]",
+              "kind": "failed",
+              "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+              "lines": [
+                "E               asyncio.exceptions.CancelledError",
+                "E                   TimeoutError"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_pool_runtime.py::test_pool_native_cross_record_contradictions_refuse_before_any_pool_append[weight_h4_target]",
+              "kind": "failed",
+              "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+              "lines": [
+                "E               asyncio.exceptions.CancelledError",
+                "E                   TimeoutError"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_pool_runtime.py::test_pool_native_cross_record_contradictions_refuse_before_any_pool_append[calibration_h4_missing]",
+              "kind": "failed",
+              "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+              "lines": [
+                "E               asyncio.exceptions.CancelledError",
+                "E                   TimeoutError"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_pool_runtime.py::test_pool_native_cross_record_contradictions_refuse_before_any_pool_append[calibration_model]",
+              "kind": "failed",
+              "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+              "lines": [
+                "E               asyncio.exceptions.CancelledError",
+                "E                   TimeoutError"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_pool_runtime.py::test_pool_native_cross_record_contradictions_refuse_before_any_pool_append[snapshot_future]",
+              "kind": "failed",
+              "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+              "lines": [
+                "E               asyncio.exceptions.CancelledError",
+                "E                   TimeoutError"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_pool_runtime.py::test_pool_native_cross_record_contradictions_refuse_before_any_pool_append[snapshot_clock_future]",
+              "kind": "failed",
+              "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+              "lines": [
+                "E               asyncio.exceptions.CancelledError",
+                "E                   TimeoutError"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_pool_runtime.py::test_pool_native_cross_record_contradictions_refuse_before_any_pool_append[incomplete]",
+              "kind": "failed",
+              "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+              "lines": [
+                "E               asyncio.exceptions.CancelledError",
+                "E                   TimeoutError"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_pool_runtime.py::test_pool_native_cross_record_contradictions_refuse_before_any_pool_append[legacy]",
+              "kind": "failed",
+              "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+              "lines": [
+                "E               asyncio.exceptions.CancelledError",
+                "E                   TimeoutError"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_pool_runtime.py::test_later_snapshot_with_old_asof_cannot_change_the_original_pool",
+              "kind": "failed",
+              "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+              "lines": [
+                "E               asyncio.exceptions.CancelledError",
+                "E                   TimeoutError"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_pool_runtime.py::test_partial_durable_pool_prefix_is_retained_and_only_missing_subjects_append",
+              "kind": "failed",
+              "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+              "lines": [
+                "E               asyncio.exceptions.CancelledError",
+                "E                   TimeoutError"
+              ]
+            }
+          ],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": false,
+  "log_sha256": "1f12326bea0f656ae4da5ee58d21f888258f11c4ea9a9bb160c91b2872e1191c"
+}

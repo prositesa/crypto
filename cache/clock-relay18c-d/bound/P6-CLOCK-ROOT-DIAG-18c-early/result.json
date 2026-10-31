@@ -1,0 +1,477 @@
+{
+  "state": "DIAGNOSTIC_CAPTURE_ONLY_NO_ACCEPTANCE",
+  "qualified": false,
+  "phase_ready": false,
+  "binding": {
+    "format": "p6.clock.root-daemon-relay.bound.v1",
+    "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\clock-relay18c-d",
+    "head": "18c626f10464b4ae83a642239598b9bf2eff711a",
+    "archive_sha256": "6def5a03bf1284d7cce60e45ca2926bc882e16dc48067663a17bac8ccbca80b5",
+    "manifest_sha256": "dcfefc7e33333069bc2a989c13d4c58428db30466b2cb7b8d09841edea56d339",
+    "file_count": 2031,
+    "native_ast": {
+      "tests/unit/deploy/test_brain_clock_daemon_relay.py::_native_clock_daemon_relay_control": "7b5f390a3cfa38b6f3a6c7bed15a11a1d136f6c10d09590d0101864da7417fa8"
+    },
+    "critical_pins": {
+      "scripts/linux_gate.py": "fc59c869f6c96145c30a36d1e9fcdc9d307f4bcf7d3db4110dd417bc6b563ab5",
+      "deploy/router/brain_startup_coordinator.py": "1354689f8e0a3b00317fc172b6eb945da001b2ab5f5cd41afcd7492b8bc9041f",
+      "deploy/router/brain_clock_probe.py": "259b6ddff0f614e0e164498865614f6230748413c074484b558af55c678e9cf3",
+      "deploy/router/brain_account_homes.py": "323081ace9a36ba09bc18154df349da798460662fa446168d086543c7f42de07",
+      "deploy/router/brain_root_policy.py": "ae972b63524ddceb100efa19e74b6bbfd038f2e3cdbced30d04aa3893846989d",
+      "deploy/router/brain_spawn_helper.py": "884f72664d482a874d90b0f7fd162b7b4fcc05087448e7b60617ef939cc4d1f7",
+      "deploy/router/supervisor.py": "e9aa036273214a4932883cea8b8300589e45e9ab1b922c58ef611241e8b65594",
+      "deploy/router/supervisor_image.py": "76f81778225865f1ac3a1333518af6e2f06d957e8ea1de70f54c949ba07a551b",
+      "tests/unit/deploy/test_brain_clock_observer.py": "6dbc0da70b827a0c01b5f424805212c41f979636e96fa56899aac52429b27519",
+      "tests/unit/deploy/test_brain_clock_observer_lifecycle.py": "03f419044b2f2327a91a1507bfc4f97b4b07cda840ef3c3bfc6dc02da0e46ebf",
+      "tests/unit/deploy/test_brain_clock_proc_identity.py": "a0947eae603b3101ef3cff8250281eb9efd21a10c57b888cf7814ea339cc4972",
+      "tests/unit/deploy/test_image_context.py": "dd5ce9e293505bed0387a0a28c0c83080040e2ec34a2283eb838637457c7db73",
+      "tests/unit/deploy/test_brain_clock_daemon_relay.py": "bda59945e56725e85b42dd09e1e043b966b29aeed538bb38ac23af9e91669644",
+      "deploy/router/brain_runtime_policy.py": "965ec5801a1e2a48e27971c843867e3c15dcb36c6aaa0c45c0e0dd2f6d108d59",
+      "src/trader_safebox/attestd/helper_client.py": "16bd6784d414e2e73e4bbced45cb9282a2581671c3632fa0c4320dc557508d43"
+    },
+    "stage_hashes": {
+      "/usr/local/lib/trader-vps/brain_startup_coordinator.py": "1354689f8e0a3b00317fc172b6eb945da001b2ab5f5cd41afcd7492b8bc9041f",
+      "/usr/local/lib/trader-vps/brain_clock_probe.py": "259b6ddff0f614e0e164498865614f6230748413c074484b558af55c678e9cf3",
+      "/usr/local/lib/trader-vps/brain_account_homes.py": "323081ace9a36ba09bc18154df349da798460662fa446168d086543c7f42de07",
+      "/usr/local/lib/trader-vps/brain_root_policy.py": "ae972b63524ddceb100efa19e74b6bbfd038f2e3cdbced30d04aa3893846989d",
+      "/usr/local/lib/trader-vps/brain_spawn_helper.py": "884f72664d482a874d90b0f7fd162b7b4fcc05087448e7b60617ef939cc4d1f7",
+      "/run/brain/runtime-policy.json": "4af79eceb5b1912a04237821a4eac9004d5d3eae5f73b8ca3cafaafa306cf739"
+    },
+    "control_kind": "positive"
+  },
+  "label": "P6-CLOCK-ROOT-DIAG-18c-early",
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "resource_inspector_sha256": "71c73a4e42111520269089d9447c4031f442bb5fa1c241d6d6374607a7c9ebf6",
+  "native_controls": 1,
+  "old_root12_or_root2_replayed": false,
+  "owned_container": {
+    "owner": "P6-CLOCK-ROOT-DIAG-18c-early",
+    "owned_id": "3d8fd8198fdd0c1b8b210b5665801679ae58f3bbf67697ba5090a1cfb4323fbd",
+    "slot": "trader-linux-slot-0",
+    "created": true,
+    "started_immediately": true,
+    "removed": true,
+    "cleanup_completed": true,
+    "foreign_touches": 0,
+    "same_official_slots": 6,
+    "native_timeout_s": 300,
+    "slot_wait_bound_s": 7200,
+    "auto_remove": false,
+    "create_argv": [
+      "docker",
+      "create",
+      "--name",
+      "trader-linux-slot-0",
+      "--init",
+      "--pull=never",
+      "--platform",
+      "linux/amd64",
+      "--network",
+      "none",
+      "--user",
+      "0:0",
+      "--memory",
+      "4g",
+      "--workdir",
+      "/work",
+      "--label",
+      "trader.linux-gate=1",
+      "--label",
+      "trader.linux-gate.label=P6-CLOCK-ROOT-DIAG-18c-early",
+      "--label",
+      "trader.linux-gate.step=native-root-clock-early-failure-diagnostic",
+      "--label",
+      "trader.root-audit.owner=P6-CLOCK-ROOT-DIAG-18c-early",
+      "--mount",
+      "type=bind,source=C:\\Users\\NSDAA\\CRYPTO\\.cache\\clock-relay18c-d\\source,target=/src,readonly",
+      "--mount",
+      "type=volume,target=/scratch",
+      "--mount",
+      "type=bind,source=C:\\Users\\NSDAA\\CRYPTO\\.cache\\clock-relay18c-d\\manifest.json,target=/root-clock-frozen-manifest.json,readonly",
+      "trader-linux-test:c4c2f8cdce5c",
+      "/opt/venv/bin/python",
+      "-B",
+      "-I",
+      "/src/scripts/linux_gate.py",
+      "inner",
+      "run",
+      "--",
+      "/opt/venv/bin/python",
+      "-I",
+      "-B",
+      "-c",
+      "import base64,zlib,hashlib;d=zlib.decompress(base64.b64decode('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'));assert hashlib.sha256(d).hexdigest()=='245d7422a8359bdc6ef08cfe4932271c6c87109d0f7261a63b6a7d9bbbcf9570';exec(compile(d,'<owned-clock-driver>','exec'),{'__name__':'__main__'})",
+      "dcfefc7e33333069bc2a989c13d4c58428db30466b2cb7b8d09841edea56d339",
+      "18c626f10464b4ae83a642239598b9bf2eff711a",
+      "6def5a03bf1284d7cce60e45ca2926bc882e16dc48067663a17bac8ccbca80b5",
+      "2031"
+    ],
+    "immediate_inspect": {
+      "id": "3d8fd8198fdd0c1b8b210b5665801679ae58f3bbf67697ba5090a1cfb4323fbd",
+      "name": "/trader-linux-slot-0",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "state": "exited",
+      "running": false,
+      "exit_code": 1,
+      "oom": false,
+      "user": "0:0",
+      "owner": "P6-CLOCK-ROOT-DIAG-18c-early",
+      "label": "P6-CLOCK-ROOT-DIAG-18c-early",
+      "step": "native-root-clock-early-failure-diagnostic",
+      "network": "none",
+      "memory": 4294967296,
+      "privileged": false,
+      "cap_add": null,
+      "security_opt": null,
+      "auto_remove": false,
+      "mounts": [
+        {
+          "destination": "/root-clock-frozen-manifest.json",
+          "type": "bind",
+          "rw": false
+        },
+        {
+          "destination": "/scratch",
+          "type": "volume",
+          "rw": true
+        },
+        {
+          "destination": "/src",
+          "type": "bind",
+          "rw": false
+        }
+      ],
+      "tmpfs": {},
+      "configured_volumes": {},
+      "readonly_rootfs": false,
+      "optional_nulls_normalized": [
+        "tmpfs",
+        "configured_volumes"
+      ]
+    },
+    "remove_exit": 0,
+    "attach_exit": 1,
+    "timed_out": false,
+    "slot_wait_elapsed_ms": 106971
+  },
+  "instrumentation_before_after_held": true,
+  "source_zip_manifest_before_after_held": true,
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "bounded_only": true,
+  "exit": 1,
+  "timed_out": false,
+  "resources_held": true,
+  "driver_held": false,
+  "authored_proof_held": false,
+  "native": {
+    "started_utc": "2026-10-31T08:45:10.940266+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 55856,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 26.5,
+        "tail": "{\"files\": 2031, \"directories\": 176, \"skipped\": 0}",
+        "files": 2031,
+        "directories": 176,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 1.5,
+        "tail": "WARNING: The directory '/home/tester/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag."
+      },
+      "run": {
+        "exit": 1,
+        "seconds": 76.6,
+        "tail": ""
+      }
+    }
+  },
+  "preconditions": [
+    {
+      "status": "CLOCK_DRIVER_PRECONDITIONS",
+      "root": {
+        "pid": 14,
+        "uid": [
+          0,
+          0,
+          0
+        ],
+        "gid": [
+          0,
+          0,
+          0
+        ],
+        "cap_eff": "00000000a80425fb",
+        "cap_bnd": "00000000a80425fb"
+      },
+      "source_readonly": true,
+      "cwd": "/work",
+      "requested_controls": 1,
+      "run_mount": {
+        "root_mount": {
+          "mount_id": 446,
+          "parent_id": 333,
+          "device": "0:84",
+          "root_path_sha256": "8a5edab282632443219e051e4ade2d1d5bbc671c781051bf1437897cbdfea0f1",
+          "mountpoint": "/",
+          "filesystem": "overlay",
+          "writable": true
+        },
+        "cover_mount": {
+          "mount_id": 446,
+          "parent_id": 333,
+          "device": "0:84",
+          "root_path_sha256": "8a5edab282632443219e051e4ade2d1d5bbc671c781051bf1437897cbdfea0f1",
+          "mountpoint": "/",
+          "filesystem": "overlay",
+          "writable": true
+        },
+        "root_st_dev": 84,
+        "path_st_dev": 84,
+        "same_root_mount": true,
+        "raw_mountinfo_sha256": "ce597d2f66194c5a3d6431e1e00dabdf8996bfa5645e3699341dd6726ca76098"
+      },
+      "fixed_parent_mount": {
+        "root_mount": {
+          "mount_id": 446,
+          "parent_id": 333,
+          "device": "0:84",
+          "root_path_sha256": "8a5edab282632443219e051e4ade2d1d5bbc671c781051bf1437897cbdfea0f1",
+          "mountpoint": "/",
+          "filesystem": "overlay",
+          "writable": true
+        },
+        "cover_mount": {
+          "mount_id": 446,
+          "parent_id": 333,
+          "device": "0:84",
+          "root_path_sha256": "8a5edab282632443219e051e4ade2d1d5bbc671c781051bf1437897cbdfea0f1",
+          "mountpoint": "/",
+          "filesystem": "overlay",
+          "writable": true
+        },
+        "root_st_dev": 84,
+        "path_st_dev": 84,
+        "same_root_mount": true,
+        "raw_mountinfo_sha256": "ce597d2f66194c5a3d6431e1e00dabdf8996bfa5645e3699341dd6726ca76098"
+      },
+      "fixture_paths_absent": true,
+      "phase_ready": false
+    }
+  ],
+  "final_reports": [
+    {
+      "status": "CLOCK_DRIVER_FINAL",
+      "original_failure_reraised": true,
+      "controls_requested": 1,
+      "returned": [
+        {
+          "function": "_native_clock_daemon_relay_control",
+          "worker_pid": 15,
+          "native_wait_status": 256,
+          "eof": true,
+          "pidfd_owned_and_closed": true,
+          "reaped": true
+        }
+      ],
+      "native_cleanup_complete": false,
+      "checks": {
+        "root_staged_source_removed": false,
+        "source_identity_held": true,
+        "work_identity_held": true,
+        "root_identity_held": true,
+        "fd_identity_held": true,
+        "process_identity_held": true,
+        "children_after": [],
+        "run_mount_identity_held": true,
+        "fixed_parent_mount_identity_held": true
+      },
+      "fixture_owns_staging": true,
+      "full_installed_factory_or_P0": false,
+      "phase_ready": false
+    }
+  ],
+  "root_proofs": [],
+  "log_sha256": "8061ee3e5cff5c869c68397b9f2d64f5e356cab76748f7d37e36aa54bf68b489",
+  "provider_or_signature_acceptance": false,
+  "target_or_P0_acceptance": false,
+  "full_installed_factory_acceptance": false,
+  "relay_or_causal_control_executed": true,
+  "causal_evidence_held": false,
+  "diagnostic_reports": [
+    {
+      "status": "CLOCK_EARLY_FAILURE_DIAGNOSTIC",
+      "function": "_native_clock_daemon_relay_control",
+      "failure": {
+        "chain": [
+          {
+            "relation": "RAISED",
+            "class": "AssertionError",
+            "reason_code": "FIXTURE_CALLS_DIRECTORY_CHANGED",
+            "frames": [
+              {
+                "path": "/work/tests/unit/deploy/test_brain_clock_daemon_relay.py",
+                "function": "_native_clock_daemon_relay_control",
+                "line": 1076
+              },
+              {
+                "path": "/work/tests/unit/deploy/test_brain_clock_daemon_relay.py",
+                "function": "close",
+                "line": 1001
+              },
+              {
+                "path": "/work/tests/unit/deploy/test_brain_clock_daemon_relay.py",
+                "function": "_remove_runtime",
+                "line": 967
+              },
+              {
+                "path": "/work/tests/unit/deploy/test_brain_clock_daemon_relay.py",
+                "function": "_require",
+                "line": 78
+              }
+            ],
+            "omitted_frames": 1,
+            "frames_truncated": false
+          },
+          {
+            "relation": "CONTEXT",
+            "class": "AssertionError",
+            "reason_code": "ACTUAL_HELPER_EXITED_BEFORE_READY",
+            "frames": [
+              {
+                "path": "/work/tests/unit/deploy/test_brain_clock_daemon_relay.py",
+                "function": "_native_clock_daemon_relay_control",
+                "line": 1042
+              },
+              {
+                "path": "/work/tests/unit/deploy/test_brain_clock_daemon_relay.py",
+                "function": "start",
+                "line": 792
+              },
+              {
+                "path": "/work/tests/unit/deploy/test_brain_clock_daemon_relay.py",
+                "function": "_require",
+                "line": 78
+              }
+            ],
+            "omitted_frames": 0,
+            "frames_truncated": false
+          }
+        ],
+        "chain_truncated": false
+      },
+      "paths_before": [
+        {
+          "path": "/usr/local/lib",
+          "state": "DIRECTORY",
+          "stamp": [
+            84,
+            149264,
+            16877,
+            0,
+            0,
+            1,
+            4096,
+            1791252011000000000,
+            1793436337394504183
+          ]
+        },
+        {
+          "path": "/run",
+          "state": "DIRECTORY",
+          "stamp": [
+            84,
+            145282,
+            16877,
+            0,
+            0,
+            3,
+            4096,
+            1791158400000000000,
+            1792041712248048988
+          ]
+        },
+        {
+          "path": "/usr/local/lib/trader-vps",
+          "state": "ABSENT",
+          "stamp": null
+        },
+        {
+          "path": "/run/brain",
+          "state": "ABSENT",
+          "stamp": null
+        }
+      ],
+      "paths_after": [
+        {
+          "path": "/usr/local/lib",
+          "state": "DIRECTORY",
+          "stamp": [
+            84,
+            149264,
+            16877,
+            0,
+            0,
+            1,
+            4096,
+            1793436375479228183,
+            1793436375479228183
+          ]
+        },
+        {
+          "path": "/run",
+          "state": "DIRECTORY",
+          "stamp": [
+            84,
+            145282,
+            16877,
+            0,
+            0,
+            1,
+            4096,
+            1793436375579234206,
+            1793436375579234206
+          ]
+        },
+        {
+          "path": "/usr/local/lib/trader-vps",
+          "state": "DIRECTORY",
+          "stamp": [
+            84,
+            235012,
+            16877,
+            0,
+            0,
+            2,
+            4096,
+            1793436375547232279,
+            1793436375547232279
+          ]
+        },
+        {
+          "path": "/run/brain",
+          "state": "DIRECTORY",
+          "stamp": [
+            84,
+            235014,
+            16841,
+            0,
+            0,
+            3,
+            4096,
+            1793436375883252513,
+            1793436375883252513
+          ]
+        }
+      ],
+      "source_unchanged": true,
+      "diagnostic_only": true,
+      "qualified": false
+    }
+  ],
+  "diagnostic_only": true,
+  "diagnostic_captured": true
+}

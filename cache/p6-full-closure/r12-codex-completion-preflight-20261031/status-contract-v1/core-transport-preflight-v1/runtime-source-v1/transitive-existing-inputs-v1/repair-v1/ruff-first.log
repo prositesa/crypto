@@ -1,0 +1,164 @@
+too-many-statements: Too many statements (52 > 50)
+   --> tests\unit\brain\test_cycle.py:126:5
+    |
+126 | def test_cycle_forecast_uses_one_pack_actual_journal_consume_once_and_replay(
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+127 |     tmp_path: Path,
+128 | ) -> None:
+    |
+
+unused-variable: Local variable `answer` is assigned to but never used
+   --> tests\unit\brain\test_cycle.py:281:21
+    |
+279 |                     connected = await owner_data.connect(channel)
+280 |                     session = connected.session
+281 |                     answer = connected.answer
+    |                     ^^^^^^
+282 |                     await activate_probe(runtime, channel, session, clock, completed=connected)
+283 |                     pack = packs.evidence_pack(as_of_ms=packs.AS_OF_MS + 20_000)
+    |
+help: Remove assignment to unused variable `answer`
+
+unused-variable: Local variable `answer` is assigned to but never used
+   --> tests\unit\brain\test_cycle.py:418:21
+    |
+416 |                     connected = await owner_data.connect(channel)
+417 |                     session = connected.session
+418 |                     answer = connected.answer
+    |                     ^^^^^^
+419 |                     await activate_probe(runtime, channel, session, clock, completed=connected)
+420 |                     assert runtime.forecast_routes()
+    |
+help: Remove assignment to unused variable `answer`
+
+multiple-with-statements: [*] Use a single `with` statement with multiple contexts instead of nested `with` statements
+   --> tests\unit\brain\test_pool_runtime.py:168:5
+    |
+166 |       clock = ManualClock(old.AT_NS)
+167 |       pack = packs.evidence_pack(as_of_ms=packs.AS_OF_MS + 20_000)
+168 | /     with (
+169 | |         BrainJournal.open(journal_dir, clock, state_digest=provider_state_digest) as journal,
+170 | |         PackStore(pack_dir) as store,
+171 | |     ):
+172 | |         with pytest.MonkeyPatch.context() as patch:
+    | |___________________________________________________^
+173 |               root = status_data.provision_owned_status_files(directory, patch)
+174 |               store.put(pack)
+    |
+help: Combine `with` statements
+    |
+169 |         BrainJournal.open(journal_dir, clock, state_digest=provider_state_digest) as journal,
+    -         PackStore(pack_dir) as store,
+170 +         PackStore(pack_dir) as store,pytest.MonkeyPatch.context() as patch
+171 |     ):
+    -         with pytest.MonkeyPatch.context() as patch:
+    -             root = status_data.provision_owned_status_files(directory, patch)
+    -             store.put(pack)
+    -             runtime = owner(journal, clock, charter=True)
+    -             channel = Channel(journal)
+    -             minimum = [1]
+    -             pool = ForecastPool(journal, clock, load_pack=store.get, minimum_ok=lambda: minimum[0])
+    -             original = pool.persist
+    -             if defer:
+    -                 monkeypatch.setattr(
+    -                     pool, "persist", lambda cycle_id: PoolRun(cycle_id, (), "UNIT_DEFERRED")
+    -                 )
+    -             engine = BrainCycleEngine(
+    -                 runtime,
+    -                 clock,
+    -                 build_pack=lambda _cut, _symbols: PackBuild(pack, ()),
+    -                 exchange_ms=lambda: pack.as_of_exch_ms,
+    -                 policy=policy,
+    -                 prepare=prepare,
+    -                 pool=pool,
+172 +         root = status_data.provision_owned_status_files(directory, patch)
+173 +         store.put(pack)
+174 +         runtime = owner(journal, clock, charter=True)
+175 +         channel = Channel(journal)
+176 +         minimum = [1]
+177 +         pool = ForecastPool(journal, clock, load_pack=store.get, minimum_ok=lambda: minimum[0])
+178 +         original = pool.persist
+179 +         if defer:
+180 +             monkeypatch.setattr(
+181 +                 pool, "persist", lambda cycle_id: PoolRun(cycle_id, (), "UNIT_DEFERRED")
+182 |             )
+183 +         engine = BrainCycleEngine(
+184 +             runtime,
+185 +             clock,
+186 +             build_pack=lambda _cut, _symbols: PackBuild(pack, ()),
+187 +             exchange_ms=lambda: pack.as_of_exch_ms,
+188 +             policy=policy,
+189 +             prepare=prepare,
+190 +             pool=pool,
+191 +         )
+192 |
+    -             async def run() -> str:
+    -                 async with status_data.owned_runtime(runtime, root, directory) as owner_data:
+    -                     connected = await owner_data.connect(channel)
+    -                     session = connected.session
+    -                     answer = connected.answer
+    -                     await activate_probe(runtime, channel, session, clock, completed=connected)
+    -                     route = runtime.forecast_routes()[0]
+    -                     snapshots(journal, clock, pack, route.model_id, omit=omit)
+    -                     task = asyncio.create_task(engine.run_boundary(packs.AS_OF_MS))
+    -                     frame = await asyncio.wait_for(channel.sent.get(), 1)
+    -                     assert type(frame.body) is BrainCallRequest
+    -                     job = BrainJob(P, frame.body, None, None, 0, 0, pack, None)
+    -                     raw = json.dumps(packs.forecast_answer(pack))
+    -                     receipt = runtime.receive(
+    -                         session,
+    -                         answer(
+    -                             clock,
+    -                             job,
+    -                             output_json=raw,
+    -                             output_sha256=hashlib.sha256(raw.encode("utf-8")).hexdigest(),
+    -                         ),
+    -                     )
+    -                     assert receipt is not None
+    -                     result = await asyncio.wait_for(task, 2)
+    -                     assert result.state == "COMPLETE"
+    -                     await engine.close()
+    -                     await runtime.close()
+    -                     return result.cycle_id
+193 +         async def run() -> str:
+194 +             async with status_data.owned_runtime(runtime, root, directory) as owner_data:
+195 +                 connected = await owner_data.connect(channel)
+196 +                 session = connected.session
+197 +                 answer = connected.answer
+198 +                 await activate_probe(runtime, channel, session, clock, completed=connected)
+199 +                 route = runtime.forecast_routes()[0]
+200 +                 snapshots(journal, clock, pack, route.model_id, omit=omit)
+201 +                 task = asyncio.create_task(engine.run_boundary(packs.AS_OF_MS))
+202 +                 frame = await asyncio.wait_for(channel.sent.get(), 1)
+203 +                 assert type(frame.body) is BrainCallRequest
+204 +                 job = BrainJob(P, frame.body, None, None, 0, 0, pack, None)
+205 +                 raw = json.dumps(packs.forecast_answer(pack))
+206 +                 receipt = runtime.receive(
+207 +                     session,
+208 +                     answer(
+209 +                         clock,
+210 +                         job,
+211 +                         output_json=raw,
+212 +                         output_sha256=hashlib.sha256(raw.encode("utf-8")).hexdigest(),
+213 +                     ),
+214 +                 )
+215 +                 assert receipt is not None
+216 +                 result = await asyncio.wait_for(task, 2)
+217 +                 assert result.state == "COMPLETE"
+218 +                 await engine.close()
+219 +                 await runtime.close()
+220 +                 return result.cycle_id
+221 |
+    -             cycle_id = asyncio.run(run())
+    -             if defer:
+    -                 monkeypatch.setattr(pool, "persist", original)
+    -             yield World(journal, clock, pack, store, pool, cycle_id, minimum)
+222 +         cycle_id = asyncio.run(run())
+223 +         if defer:
+224 +             monkeypatch.setattr(pool, "persist", original)
+225 +         yield World(journal, clock, pack, store, pool, cycle_id, minimum)
+226 |
+    |
+
+Found 4 errors.
+[*] 1 fixable with the `--fix` option (2 hidden fixes can be enabled with the `--unsafe-fixes` option).

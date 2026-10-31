@@ -1,0 +1,41 @@
+{
+  "Phase9_assignment": "Claude/paused PR31 untouched; this is Phase6 changed-input qualification only",
+  "all_retained9_function_AST_exact": true,
+  "f658_old_defs_imports_fixture_defaults_AST_exact": true,
+  "imported_test_runtime_helpers": {
+    "Channel": "f960441ca231f96687991000ac56b224ba9d73d97a1e5212ee7a57dadc640d1f",
+    "activation": "ce6e8641a027870601ac4b459c507881bcac0b38501cf47257048ec0f9b42621",
+    "answer": "fb06acfdb551c480cc2b5160329c25b0f1800ebde7323fea19451c885eeb3d6f",
+    "connect": "d3f4df292e0c0e4e27fe12abe4728171e3c6a31579ad58c3352e86fea45eeaf7",
+    "owner": "e46608f928e9824219572345e5b6787a245116c3b9f948b413bb73a692fb3e6b",
+    "probe": "59f3c64b7d1eac8ae0557773590b37aaa98cc75b844a6b6051afea503bd55445"
+  },
+  "new_provision_has_no_import_time_IO": "Only appended function definition; not invoked for retained9",
+  "original53RED_retained": true,
+  "original_result_sha256": "2027345ac6de865c764062c32f1cb99ae0f2ff42381c9e94d80bf5d9935bad0d",
+  "prior_passes_not_relabelled_fresh63": true,
+  "production_phase9_algorithm_edits": false,
+  "retained9": [
+    "tests/unit/brain/test_cycle.py::test_cycle_policy_rejects_native_invalid_inputs[offset]",
+    "tests/unit/brain/test_cycle.py::test_cycle_policy_rejects_native_invalid_inputs[deadline]",
+    "tests/unit/brain/test_cycle.py::test_cycle_policy_rejects_native_invalid_inputs[symbols]",
+    "tests/unit/brain/test_cycle.py::test_cycle_policy_rejects_native_invalid_inputs[horizons]",
+    "tests/unit/brain/test_cycle.py::test_cycle_policy_rejects_native_invalid_inputs[bool]",
+    "tests/unit/brain/test_cycle.py::test_open_cycle_recovers_as_crash_without_repeating_a_call",
+    "tests/unit/brain/test_cycle.py::test_replay_refuses_terminal_references_without_actual_bound_prefix[start_hash]",
+    "tests/unit/brain/test_cycle.py::test_replay_refuses_terminal_references_without_actual_bound_prefix[pack]",
+    "tests/unit/brain/test_cycle.py::test_replay_refuses_terminal_references_without_actual_bound_prefix[result_hash]"
+  ],
+  "unchanged_readonly_pins": {
+    "src/trader/agent/brain/runtime.py": "75344d7c81b89139bc4a253191b6b912dd9355f16a508c7341e26a2b033e84da",
+    "src/trader/sys/service/brain.py": "fbb877cf0fa3132f695a3b4db0550924ca9cddae842200646e5b19fdbf40a7a2",
+    "src/trader/sys/service/brain_account_context.py": "362f6517460d8617ae01a1893917ed9ea8633fdf69bfbf62694c5c0b9dee83ff",
+    "src/trader/sys/service/server.py": "52c3cce5b4c8f08d716b0ab6d414c3a6a5b87db22f727fbb4427a77562344351",
+    "src/trader_domain/brain_wire.py": "df369b2f63fe234a5b23eef2ab9d2f1dd23342adbdabf4205be3871043188600",
+    "tests/unit/brain/test_admin_accounts.py": "6fcd6804a827043a2da4949504c032ec42a6901b89693c0ad5e916bd4882e381",
+    "tests/unit/brain/test_runtime.py": "27a841cac2e5cd20f7300730da55e0980764e8ce8c4f71367a986ca24307db33",
+    "tests/unit/service/test_brain_account_status.py": "1a87a584a70640a899e932dce445101fab4893c9ea691e1e740f07ebb1f45133",
+    "tests/unit/service/test_brain_account_status_transport.py": "6601ca3e3a34fb06cafa9d462ff3a6d9435edda99e26aa71a2bf4233e3da0d7c",
+    "tests/unit/service/test_brain_installation_refresh.py": "f6f655aca487d6cddb6c268c66575aececbc5416320ffd24494582013ae14fb3"
+  }
+}

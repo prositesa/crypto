@@ -1,0 +1,125 @@
+{
+  "state": "SAME_BATCH_FIRST_CLOCK_RELAY_POSITIVE_NATIVE_RED_UNQUAL_CAUSE_UNKNOWN_DIAGNOSTIC_REQUIRED",
+  "at_utc": "2026-10-31T08:27:50.714159+00:00",
+  "reviewer": "/root/p7_integrated_review",
+  "same_integrated_batch": true,
+  "scope": "Read-only disposition of first exact positive native entry, not new production review or diagnostic replay. Source9412/preparation900c remain historical source-only reviews, not actual execution acceptance.",
+  "actual_result": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\clock-relay18c-p\\bound\\P6-CLOCK-ROOT-RELAY-18c-positive\\result.json",
+    "sha256": "7cfb1012f92cb345a1f2b061d875f5ba03f8473b8a653812c4860924015b1165",
+    "raw_sha256": "4cb3d63ff065d2eb17c93bbb6ca1c4b96c3a9d149d206ef80ed72a0e9a5fef4f",
+    "state": "NATIVE_ROOT_CLOCK_RED_OR_UNQUALIFIED",
+    "qualified": false,
+    "phase_ready": false,
+    "exit": 1,
+    "timed_out": false,
+    "source_head": "18c626f10464b4ae83a642239598b9bf2eff711a",
+    "file_count": 2031,
+    "ZIP": "6def5a03bf1284d7cce60e45ca2926bc882e16dc48067663a17bac8ccbca80b5",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "snapshot": {
+      "exit": 0,
+      "seconds": 27.0,
+      "tail": "{\"files\": 2031, \"directories\": 176, \"skipped\": 0}",
+      "files": 2031,
+      "directories": 176,
+      "skipped": 0
+    },
+    "native_control_entry_invoked": true,
+    "production_CLOCK_engine_execution_proven": false,
+    "relay_flag_limit": "relay_or_causal_control_executed=True means the closed entry was invoked; absent authored marker does not establish actual relay/observer progress."
+  },
+  "proven_native_extent": {
+    "resources_held": true,
+    "source_ZIP_manifest_instrumentation_image_held": true,
+    "defaultRoot0_gid0_caps": "Actual worker15/session15 and driver14 uid/gid quartet basics0, capEff+capBnd a80425fb; no added capabilities/trace/profile.",
+    "worker_function_returned": false,
+    "worker_error_class": "AssertionError",
+    "worker_cleanup_error_class": null,
+    "worker_FD_identity_and_no_children": true,
+    "worker_cleanup_complete": "True means process/FD/root/import checks, not removal of fixed fixture paths.",
+    "native_worker_reaped": "Actual parent raw256/EOF/pidfdclosed/reaped for worker15; original exception reraised.",
+    "driver_process_FD_source_mount_checks": {
+      "source_identity_held": true,
+      "work_identity_held": true,
+      "root_identity_held": true,
+      "fd_identity_held": true,
+      "process_identity_held": true,
+      "children_after": [],
+      "run_mount_identity_held": true,
+      "fixed_parent_mount_identity_held": true
+    },
+    "exact_owned_container": {
+      "owned_id": "9fae75f78fe3e3f5a76367ee3b5710fe9b348d238a6b52483a3aaeca85303156",
+      "created": true,
+      "removed": true,
+      "cleanup_completed": true,
+      "remove_exit": 0,
+      "attach_exit": 1,
+      "foreign_touches": 0
+    },
+    "external_cleanup_limit": "Strict exact-owned container removal completed after fixed paths remained in its private writable rootfs. This does not change the original internal cleanup/driver/authored failure flags."
+  },
+  "unmet_proofs": {
+    "driver_held": false,
+    "authored_proof_held": false,
+    "driver_native_cleanup_complete": false,
+    "fixed_staging_removed": false,
+    "authored_product_marker": false,
+    "OWNED_FIXTURE_STAGE_AUDIT": false,
+    "root_proofs": [],
+    "causal_evidence_held": false,
+    "initialized_UID1120_ack_publicCLOCK_raw0_EOF_observer_reap": "Not established from this output. No positive factory/relay/lifecycle/P0 acceptance."
+  },
+  "source_observations": [
+    {
+      "path": "bound/container_driver.py",
+      "lines": [
+        257,
+        278
+      ],
+      "observation": "worker catches and records only final propagated exception class; current raw does not retain reason, source traceback or __context__/__cause__. AssertionError alone cannot identify which guard failed."
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+      "source_sha256": "bda59945e56725e85b42dd09e1e043b966b29aeed538bb38ac23af9e91669644",
+      "symbols": [
+        "_native_clock_daemon_relay_control",
+        "_Fixture.close"
+      ],
+      "observation": "Unchanged control calls fixture.close in finally. close requires complete sixfile/sevendirectory stage receipt after removal even when start partially failed. A cleanup AssertionError can replace the initial AssertionError and leave the initial cause only in exception context. This is a plausible masking path from source; actual first failing guard is unknown."
+    },
+    {
+      "path": "bound/container_driver.py",
+      "symbols": [
+        "fixture_absence",
+        "main"
+      ],
+      "observation": "Initial fixed paths absence was confirmed; final combined absence False proves one or both fixed paths remain. It does not identify which path or its metadata. The driver refuses complete/held accordingly."
+    }
+  ],
+  "cause_status": {
+    "exact_cause": "UNKNOWN",
+    "staff_GID_inheritance": "ROOT candidate only, unconfirmed. No actual fixed-parent/new-directory GID/mode recorded here; cannot infer from AssertionError/default Root gids.",
+    "I_B_hypothesis": "Disproved/rejected by ROOT; wrapper source requires isolated -I/-B and native sys.dont_write_bytecode/guard passed. No new source hypothesis asserted.",
+    "new_production_IR": false,
+    "no_guard_UID_GID_mode_or_caps_relaxation_recommended": true
+  },
+  "diagnostic_necessity": {
+    "ROOT_claim": "35533b7d (new cache-only closed diagnostic before edits), commitbaa90 from ROOT",
+    "scope": "Only first failed positive; source18c/bda and positive/negative original packages remain read-only. No negative run or successful Root observer replay.",
+    "permitted_facts": "Finite AST-literal _require codes, exception __context__/__cause__ chain capped4, known frozen source function/line metadata, and fixed path actual UID/GID/mode/full stamps. No raw message/args/locals/credential/foreign path/text disclosure, no trace, no mutated identity/syscall or relaxed native guard.",
+    "qualification": "Diagnostic must stay qualifiedfalse/phaseReadyfalse; it supplies cause metadata only. Retain original result/raw/false flags.",
+    "ready_status": "Diagnostic source/cache NOT READ until immutable READY. No diagnostic or native action by reviewer."
+  },
+  "negative_control": "UNRUN. Shared initialization not established by first positive, so static candidate is not an actual unsafe-worker IR yet.",
+  "remaining": "Actual diagnostic/precise fixture or wrapper repair qualification, future positive/negative native evidence, installed production_from_paths authority, sameUIDnegative/full lifecycle/roles/target/P0/SIZE/manualflags/SI925/whole gates/merge/release/Phase6 OPEN.",
+  "merge_ready": false,
+  "whole_phase6": "OPEN",
+  "native_CLOCK_positive_acceptance": false,
+  "P0_acceptance": false,
+  "PR70": "0abb source/actualfailed13+prior13 closure retained; this CLOCK failure does not change that bounded disposition.",
+  "reviewer_actions": "Read immutable actual raw/result/source observations and cache-only report update. No diagnostics/template read before READY, test/native/Docker/Git/source/HANDOFF edits or new agents."
+}

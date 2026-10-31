@@ -1,23 +1,45 @@
 {
-  "format": "p6.phase5-dependency-verification.v1",
-  "verified_at_utc": "2026-10-31T01:15:01.510470+00:00",
-  "canonical_head": "9119badf4dcc755f0057b4e9871222d315b7d099",
-  "canonical_handoff_sha256": "54815ec19a375c9dfd78c3da9c1483ed1eeb73ffd5698cf3ba247d6eadf4692d",
+  "format": "p6.phase5-dependency-verification.v2",
+  "verified_at_utc": "2026-10-31T08:26:40.949602+00:00",
+  "source": "Fresh actual gh pr view49,66,69 this turn; original66 head/body facts reused only on same0b78 source. Current canonical HANDOFF SI9 still-not-built line re-read. No credential/transcript/foreign source edit.",
+  "previous_receipt_sha256": "99d820fd486ad3a0abfd78c56cc94e6626b82b05b971bbd29f444d8b457a6996",
+  "previous_receipt_preserved_at": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\phase5-dependency-verification-20261031.pre-current-v2.json",
+  "si5": {
+    "PR": 49,
+    "state": "MERGED",
+    "head": "4ea23a2e70018593062d6d65f6a890a0f1613463",
+    "merge": "58f5bcec0fd67a0c96463b803474e097c99f2a01",
+    "merged_at": "2026-10-31T04:46:46Z",
+    "integrated_in_PR48_ancestry_verified": true,
+    "ordinary_import": "5ebde5478c0b928faa5f79e97a1284ae170f053c"
+  },
   "pr66": {
     "url": "https://github.com/prositesa/crypto/pull/66",
     "state": "OPEN",
     "draft": true,
-    "merged_at": null,
     "head": "0b78cac3db5e034cf3de7ceb76cfdeefd1aca434",
-    "body_explicit_left": "consent manual.py and charter.py; pairing/devices/cards and root wrappers",
-    "actual_head_tree_has_charter": false,
-    "checked_local_si7_worktrees_clean": true
+    "updated_at": "2026-10-30T19:14:43Z",
+    "body_explicit_left_reused_same_head": "manual.py/charter.py, pairing/devices/cards/root wrappers; exact previous source proof retained.",
+    "actual_approved_charter_permission_composition_complete": false
   },
   "si9": {
-    "canonical_current_handover": "Phase5 still not built after current PRs: SI8 then SI9; trader-sbox RouterOS by user",
-    "completed_confirmed_export_and_db_sequence": false
+    "canonical_handoff_sha256": "5bf072bf7987ce62a6d15eede0b78c416fa8e47cbb48377c74387f4bb59ffe23",
+    "current_still_not_built_line_sha256": "83d5c4f22eec360f750b2fe07619ca1ff15eb5908d259af3f51f26ff9fb4f98b",
+    "completed_confirmed_export_and_DB_sequence_composition": false,
+    "owner": "Claude85437152 Phase5; existing partial export/readers/key custody credited; no takeover."
   },
-  "claim_precision": "Existing ceilings/consent/permissions/key-custody work is credited; whole current Phase6 charter baseline and SI9 confirmed publisher/sequence composition are not complete. No takeover or edits to Claude Phase5 branches.",
-  "new_router_fact_read_from_current_claude_handoff": "User replaced trader-test with image0.1.3; PR69 root broker runner remainsDRAFT/open and must be verified/merged by owner before future wholetargetproof. Prior ARM14/10 ordinaryUIDfocused evidence unchanged; not Root acceptance.",
-  "qualified_phase6_dependency_complete": false
+  "router_runner_PR69": {
+    "state": "MERGED",
+    "head": "7642c585ec8af9be8147f9c66e76cb46b983a2c1",
+    "merge": "7e3a8ca7aaef6715dca1ffb544f095c08653c4a4",
+    "merged_at": "2026-10-31T02:14:31Z",
+    "old_DRAFT_claim_historical_only": true,
+    "native_target_acceptance_not_implied": true
+  },
+  "remaining_from_phase5_for_current_p6_integration": [
+    "SI7 approved charter/permission-store actual composition",
+    "SI9 confirmed export/DB-sequence actual composition"
+  ],
+  "qualified_phase6_dependency_complete": false,
+  "limits": "Existing ceilings/consent/permission/key-custody and partial CharterStore work credited. SI5 completion is not wholePhase5 orPhase6 completion. Root currentCLOCK/STATUS/native/factory/gates/release work also remains; actualtarget test-window BUSY is infrastructure, not missingSI5."
 }

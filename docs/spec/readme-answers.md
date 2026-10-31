@@ -1570,3 +1570,19 @@ E17 (the service composition of AdminApi and its ports, the account.subscribe pu
 the vault import/init/restore, the RouterOS kit with its rollback, the container checks). The trader_dash buttons
 of E17 wait for the Phase 6 portal. SI9's own preconditions are unchanged: the P0 probe (E24) and his RouterOS
 visit; Q25 keeps its default (the page stays at https://172.31.2.2:844 with his anti-phishing phrase).
+
+
+## 2026-10-31 — Codex takes Phase5 from stopped Claude; parallel Phase5 andPhase6
+
+The user says Claude has stopped and explicitly transfers his unfinished Phase5 to
+Codex01a187fc through complete closure, continuing from Claude's last task, then asks
+to finish Phase6 completely. His next instruction is «اشتغل بالتوازي عليهم».
+Codex therefore owns both5 and6 and progresses their independent work in parallel,
+using the SAME existing branches/PRs, preserved edits/checks and shared memory.
+The current Phase5 continuation is PR76/claude/p5-e17-compose after Claude's saved
+audit ports and actor repair; continue E17 reads/composition before SI9. Parallel
+work has disjoint file leases; dependencies still gate final acceptance. Full scope,
+authoritative x86/router checks, mutations, independent integrated review, verified
+merges, required release/deployment and formal acceptance remain required for each
+phase. Saved7/8 wait until5/6 are complete;9-20 ownership is not transferred here.
+No LIVE, paid request, credential access or user-only RouterOS/sign-in act is added.

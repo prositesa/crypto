@@ -1,0 +1,52 @@
+{
+  "source_pins": {
+    "deploy/router/supervisor.py": "09e2483232190b2276691b82e2ae763a600e2f66928e264d218056a6df55fe4e",
+    "tests/unit/deploy/test_brain_version_cold_start.py": "fd3739922b2040fd8415c09e341dea675814527f49f57e1dd48db6d87721afbc"
+  },
+  "results": [
+    {
+      "name": "ruff",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\source6-ir17-renewal-failure-v1\\ownership-token-and-data-fixture-addendum\\kernel-repair\\ruff",
+        "deploy/router/supervisor.py",
+        "tests/unit/deploy/test_brain_version_cold_start.py"
+      ],
+      "exit": 1,
+      "output": "line-too-long: Line too long (101 > 100)\n    --> deploy\\router\\supervisor.py:1400:101\n     |\n1398 |         if owner is None:\n1399 |             return\n1400 |         if self._installation_generation is not None and self._installation_generation != generation:\n     |                                                                                                     ^\n1401 |             self._installation_invalidate(now)\n1402 |         retained = self._installation_publication\n     |\n\nFound 1 error.\n"
+    },
+    {
+      "name": "format",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\source6-ir17-renewal-failure-v1\\ownership-token-and-data-fixture-addendum\\kernel-repair\\ruff",
+        "deploy/router/supervisor.py",
+        "tests/unit/deploy/test_brain_version_cold_start.py"
+      ],
+      "exit": 1,
+      "output": "unformatted: File would be reformatted\n    --> deploy\\router\\supervisor.py:1400:12\n     |\n1399 |             return\n     -         if self._installation_generation is not None and self._installation_generation != generation:\n1400 +         if (\n1401 +             self._installation_generation is not None\n1402 +             and self._installation_generation != generation\n1403 +         ):\n1404 |             self._installation_invalidate(now)\n     |\n\n1 file would be reformatted, 1 file already formatted\n"
+    },
+    {
+      "name": "mypy",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "--follow-imports=silent",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\source6-ir17-renewal-failure-v1\\ownership-token-and-data-fixture-addendum\\kernel-repair\\mypy",
+        "deploy/router/supervisor.py",
+        "tests/unit/deploy/test_brain_version_cold_start.py"
+      ],
+      "exit": 1,
+      "output": "deploy\\router\\supervisor.py:1457: error: Left operand of \"or\" is always false  [redundant-expr]\r\nFound 1 error in 1 file (checked 2 source files)\r\n"
+    }
+  ]
+}

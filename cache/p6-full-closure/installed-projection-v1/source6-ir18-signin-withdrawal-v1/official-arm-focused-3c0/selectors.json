@@ -1,0 +1,89 @@
+{
+  "state": "AST_ONLY_FIRST_ARM_IR18_14_NOT_X86_REPLAY",
+  "source_head": "3c0897b8da96a2b9a2729e347906678d48b03319",
+  "file_count": 2022,
+  "manifest_sha256": "d00a23792f1e92e074a379967db5769c13fd4b9547c356bc39387a4d71b3962e",
+  "archive_sha256": "4676a1d587d29ef67ec9ee4bf52b5143a33ff7ca44aee2faecf7494e19291d4c",
+  "functions": 6,
+  "literal_cases": 14,
+  "reserved_request_absent": true,
+  "no_tests_imported_or_executed": true,
+  "selectors": [
+    {
+      "selector": "tests/unit/service/test_brain_installation_refresh.py::test_real_signin_source_withdrawal_keeps_health_and_no_unowned_permit",
+      "literal_cases": 2,
+      "file_sha256": "f6f655aca487d6cddb6c268c66575aececbc5416320ffd24494582013ae14fb3",
+      "AST_sha256": "b9506ccf021027823c242ab150db5769c7e8cf98230240a358ee4be4d32dcdeb",
+      "literal_parameters": [
+        {
+          "names": "withdrawal",
+          "literal_values": [
+            "after-admin-fsync",
+            "after-context-publication"
+          ]
+        }
+      ],
+      "basis": "failed2"
+    },
+    {
+      "selector": "tests/unit/service/test_brain_installation_refresh.py::test_real_unstarted_retirement_permission_failure_latches_debt_without_start",
+      "literal_cases": 1,
+      "file_sha256": "f6f655aca487d6cddb6c268c66575aececbc5416320ffd24494582013ae14fb3",
+      "AST_sha256": "9c8b249bf126b176ec6ae7116ed2f0e6cd9af4f89c9d3be81f716070cdcb117b",
+      "literal_parameters": [],
+      "basis": "new2"
+    },
+    {
+      "selector": "tests/unit/service/test_brain_installation_refresh.py::test_unstarted_retirement_refuses_owned_sid_and_preserves_foreign_sid_permit",
+      "literal_cases": 1,
+      "file_sha256": "f6f655aca487d6cddb6c268c66575aececbc5416320ffd24494582013ae14fb3",
+      "AST_sha256": "3f9f4e0e0256f30eb0696546059a1a550e8a258c90891a4f5dece8239aea3767",
+      "literal_parameters": [],
+      "basis": "new2"
+    },
+    {
+      "selector": "tests/unit/service/test_brain_account_context.py::test_retirement_failure_never_discards_actual_cancel_detach_or_close",
+      "literal_cases": 8,
+      "file_sha256": "b3e39109a476eab7d7b87ccbfd953258246f907c0696f87086f76d75d187e03f",
+      "AST_sha256": "e874aa317534039a45b4331c8ca67fe1be06a18436362357e2e83856f7b678be",
+      "literal_parameters": [
+        {
+          "names": "event",
+          "literal_values": [
+            "cancel",
+            "terminal",
+            "detach",
+            "close"
+          ]
+        },
+        {
+          "names": "fail",
+          "literal_values": [
+            false,
+            true
+          ]
+        }
+      ],
+      "basis": "affected10"
+    },
+    {
+      "selector": "tests/unit/service/test_brain_account_context.py::test_retired_foreign_runner_never_retires_current_permit",
+      "literal_cases": 1,
+      "file_sha256": "b3e39109a476eab7d7b87ccbfd953258246f907c0696f87086f76d75d187e03f",
+      "AST_sha256": "dbda4abd67cfbae77a78741e2b8ac49c150add1137a2b0bcef2e39c87d7494d9",
+      "literal_parameters": [],
+      "basis": "affected10"
+    },
+    {
+      "selector": "tests/unit/brain/test_account_context_cleanup.py::test_existing_provider_cleanup_survives_another_provider_retirement_debt",
+      "literal_cases": 1,
+      "file_sha256": "898a64df84519cdd4312f8c139adbccd5353da1c8d35327b61f60af1f938cbe9",
+      "AST_sha256": "216efa3e1e48f17753f667607616f49c0c1e9d57b5357bede223246527d681b9",
+      "literal_parameters": [],
+      "basis": "affected10"
+    }
+  ],
+  "excluded_contextpin1": "tests/unit/deploy/test_image_context.py::test_account_modules_enter_exact_closed25_context_with_original_pins_and_wheels",
+  "excluded_reason": "IR18 runtime/Admin/retirement first ARM qualification is the changed goal; no new context artifact/pin input changed since the separately qualified ctxpin1. Do not replay it without concrete ARM dependency cause.",
+  "limits": "Synthetic journal/context fixtures under actual official test UID1000; no Root1001/HOME/1120 authority/CLK/P0/provider/canary/whole-phase claim."
+}

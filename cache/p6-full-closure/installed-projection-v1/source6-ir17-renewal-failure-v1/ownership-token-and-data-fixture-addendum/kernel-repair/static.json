@@ -1,0 +1,52 @@
+{
+  "source_pins": {
+    "deploy/router/supervisor.py": "b8b0cc4bfb5b36ebaaaf585489fe11169ed79b2daf849238569cb1eb0276b7f5",
+    "tests/unit/deploy/test_brain_version_cold_start.py": "fd3739922b2040fd8415c09e341dea675814527f49f57e1dd48db6d87721afbc"
+  },
+  "results": [
+    {
+      "name": "ruff",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\source6-ir17-renewal-failure-v1\\ownership-token-and-data-fixture-addendum\\kernel-repair\\ruff",
+        "deploy/router/supervisor.py",
+        "tests/unit/deploy/test_brain_version_cold_start.py"
+      ],
+      "exit": 0,
+      "output": "All checks passed!\n"
+    },
+    {
+      "name": "format",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\source6-ir17-renewal-failure-v1\\ownership-token-and-data-fixture-addendum\\kernel-repair\\ruff",
+        "deploy/router/supervisor.py",
+        "tests/unit/deploy/test_brain_version_cold_start.py"
+      ],
+      "exit": 0,
+      "output": "2 files already formatted\n"
+    },
+    {
+      "name": "mypy",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "--follow-imports=silent",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\source6-ir17-renewal-failure-v1\\ownership-token-and-data-fixture-addendum\\kernel-repair\\mypy",
+        "deploy/router/supervisor.py",
+        "tests/unit/deploy/test_brain_version_cold_start.py"
+      ],
+      "exit": 0,
+      "output": "Success: no issues found in 2 source files\r\n"
+    }
+  ]
+}

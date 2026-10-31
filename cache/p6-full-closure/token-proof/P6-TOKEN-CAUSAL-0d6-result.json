@@ -1,0 +1,106 @@
+{
+  "head": "0d6ce8ea0b4c8c486e0d4f45ce75eabd9ad69df2",
+  "archive_sha256": "a85802464e7ad862114a9e85d723be64bd66d3a12d7331880ef7676d5397b7f8",
+  "file_count": 2022,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "RED_OR_UNQUALIFIED",
+  "label": "P6-TOKEN-CAUSAL-0d6",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_post_unlink_requires_custody_and_full_new_snapshot_stability[post-read-ctime]",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_failed_accept_or_native_final_check_cannot_supply_next_ownership_facts",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_native_trust_invalidation_before_late_success_cannot_restore_publication_ownership",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_unknown_prepublication_then_confirmed_failure_keeps_only_deletion_provenance",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_verified_empty_clears_deletion_ownership_without_admitting_new_consumers"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\token-proof\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-TOKEN-CAUSAL-0d6",
+    "--",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_post_unlink_requires_custody_and_full_new_snapshot_stability[post-read-ctime]",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_failed_accept_or_native_final_check_cannot_supply_next_ownership_facts",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_native_trust_invalidation_before_late_success_cannot_restore_publication_ownership",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_unknown_prepublication_then_confirmed_failure_keeps_only_deletion_provenance",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_verified_empty_clears_deletion_ownership_without_admitting_new_consumers"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 1,
+  "seconds": 33.51241119997576,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-TOKEN-CAUSAL-0d6",
+    "head": "unknown",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-B failed with exit 1",
+      "failed: tests/unit/deploy/test_brain_version_cold_start.py::test_failed_accept_or_native_final_check_cannot_supply_next_ownership_facts[final-common-check]",
+      "failed: tests/unit/deploy/test_brain_version_cold_start.py::test_unknown_prepublication_then_confirmed_failure_keeps_only_deletion_provenance[False]"
+    ],
+    "started_utc": "2026-10-31T00:06:31.363670+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 83088,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 24.3,
+        "tail": "{\"files\": 2022, \"directories\": 175, \"skipped\": 0}",
+        "files": 2022,
+        "directories": 175,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.2,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 3.3,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 2,
+            "passed": 6
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/deploy/test_brain_version_cold_start.py::test_failed_accept_or_native_final_check_cannot_supply_next_ownership_facts[final-common-check]",
+              "kind": "failed",
+              "fingerprint": "321359470f2794e81699aa2899f52131dadf41562cd893a82bac48c7ba173ba7",
+              "lines": [
+                "E           assert None is not None",
+                "E            +  where None = Child(pid=N, log_fd=16, ready_fd=None, pid_fd=None).pid_fd"
+              ]
+            },
+            {
+              "id": "tests/unit/deploy/test_brain_version_cold_start.py::test_unknown_prepublication_then_confirmed_failure_keeps_only_deletion_provenance[False]",
+              "kind": "failed",
+              "fingerprint": "442cc4deadf88ae4ca00389bd7c3fe445ce036e8a19f45028d2144fac171016f",
+              "lines": [
+                "E           Failed: DID NOT RAISE InstallationUnavailableError"
+              ]
+            }
+          ],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "qualified": false,
+  "log_sha256": "819213f534e881a42f6eda8d7b7c8893ec4c920c39c42746c4ca0a27a0a8479f"
+}

@@ -1,0 +1,12 @@
+line-too-long: Line too long (101 > 100)
+    --> deploy\router\supervisor.py:1400:101
+     |
+1398 |         if owner is None:
+1399 |             return
+1400 |         if self._installation_generation is not None and self._installation_generation != generation:
+     |                                                                                                     ^
+1401 |             self._installation_invalidate(now)
+1402 |         retained = self._installation_publication
+     |
+
+Found 1 error.

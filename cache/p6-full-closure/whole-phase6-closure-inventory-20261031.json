@@ -1,0 +1,640 @@
+{
+  "format": "p6.whole-closure-readonly-production-inventory.v1",
+  "at_utc": "2026-10-31T00:15:00.747351+00:00",
+  "state": "WHOLE_PHASE6_OPEN_CONCRETE_PRODUCER_CALLER_AND_ACCEPTANCE_INVENTORY_NOT_A_CLAIM_OR_GATE",
+  "source_basis": {
+    "head": "a65a8706fd93253d5a132323507e38b3d9155056",
+    "file_count": 2022,
+    "archive_sha256": "9cc73ccfbf08a266051f5f56fa8f2dc70af4bb49ef1d81b8f5f08c5404b872b7",
+    "manifest_sha256": "5bb095bf387d0fd8f097185b7fde020f8b50fd3604b4b5eb9d3e3c02ae36e247",
+    "implementation_worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9",
+    "critical_production_current_hash_differences_without_WIP_content_review": [],
+    "note": "Frozen a65 used for all code findings. Later e73/3c/34b labels may be docs/test-only; any production hash difference listed is unreviewed until exact READY. No Git action or mutable repair review performed."
+  },
+  "plans": {
+    "brain": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\brain-design\\PLAN.md",
+      "sha256": "854c7307d482689a702533fac15ff865ad89749dada4db6f35532d8b91f8b2aa"
+    },
+    "si": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-design\\PLAN.md",
+      "sha256": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d"
+    },
+    "linux": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-design\\PLAN.md",
+      "sha256": "39918b4daaacbcf41361c751b203d5510f044552c6d5f105a37810fe41c552da"
+    }
+  },
+  "other_normative_pins": {
+    "C:\\Users\\NSDAA\\CRYPTO\\docs\\spec\\master-prompt.md": "1b97197631665b24bd62efd53eac1ab99544165871b3dead8a54a0ccf2365c87",
+    "C:\\Users\\NSDAA\\CRYPTO\\docs\\spec\\RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\ROADMAP.md": "5104665d84ed8d37d0b6d2203c255e0cc32790b96833f70d69618fff2ece943d",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p7-p10\\P78-2-design\\design.md": "ec553275fe00f37c485b55cbb387e190e1bcf9bece4f83bfff293a4cd0426f55"
+  },
+  "effective_scope": "Master256 Phase6=ChatGPT,7Claude,8Gemini,9multi-AI. Existing BrainB6/B7/B10 and AMD6/SI6A/IMAGE generic producers required for an actual ChatGPT runtime are P6 prerequisites; Brain plan as a whole spans later phases. User order6then7then8 and Claude5 ownership remain. This inventory does not turn all B8/B9/B17/SI9 work into new Phase6-owned scope.",
+  "current_open_IRs_and_CLOCK": "IR17 token/fixture13/newcausalbaseline active; IR18 narrow source7507/fd8e reviewed0 but native14/affected qualification pending at source review; realRootCLOCK positive remains diagnostic/RED. Their owners continue. Root12actual12 primitiveextent verified but originalstrict sourceinventory UNQUAL198d remains. No repeated test/native runs by reviewer.",
+  "credit_existing_completed_code": [
+    "Real runner __main__/processguard/HELLO and ControlWorker composition",
+    "Default attestd real finite factory+helper+SboxClient+AccountBindings",
+    "IMAGE real signed loader +offline venv/highwater/recovery +helper readiness +model-free VERSION after readiness and native sole-reaper observation owner",
+    "Core real factory/journal/Settings/Admin/invocation/context startup recovery +same-runtime quiescent live installation watcher",
+    "Real per-account HOME/catalog/one-shot permit binding +R7PTY bounds/cleanup +signed attestation transport/store primitives",
+    "Existing bounded IR01-16 closed/native/ARM evidence is retained, not remapped or replayed"
+  ],
+  "remaining_items": [
+    {
+      "id": "P6-R12-STATUS-FINISH",
+      "kind": "MISSING_PRODUCTION_CALLER",
+      "owner": "ROOT Phase6; reuse existing Core/R7/helper owners after current leases finish",
+      "scope": "Phase6 generic runner +ChatGPT/Codex",
+      "spec": [
+        "Brain857-902,1566-1569",
+        "P78-2-design R12:440 and acknowledged correction448-451"
+      ],
+      "present": [
+        {
+          "path": "src/trader_harness/supervisor/startup.py",
+          "lines": [
+            429,
+            455,
+            458,
+            464
+          ],
+          "meaning": "Actual runner has processguard/UID/observedCLI/exactHELLO and runs InvocationSession+ControlWorker.",
+          "sha256": "11125a321a5f00b724b0de34020e3c866543561775716fcd1418239e4aff78e3"
+        },
+        {
+          "path": "src/trader_harness/supervisor/control_worker.py",
+          "lines": [
+            601,
+            608,
+            652,
+            695,
+            697,
+            701
+          ],
+          "meaning": "Actual R7 PTY relay bound to genuine CoreSID; VERIFIED cleanup/VERIFYING is relayed honestly.",
+          "sha256": "bed52a70329039ad3e4e69ad4f23b6af7653e38b0318c9d631a4dddbe7ed6a4e"
+        }
+      ],
+      "missing": {
+        "path": "src/trader_harness/supervisor/control_worker.py",
+        "lines": [
+          591,
+          633,
+          634,
+          636,
+          697,
+          701
+        ],
+        "meaning": "No production post-VERIFYING official STATUS owner, no STATUS report emission/DONE_OK completion. account.check and signout controls are explicitly unsupported.",
+        "sha256": "bed52a70329039ad3e4e69ad4f23b6af7653e38b0318c9d631a4dddbe7ed6a4e"
+      },
+      "existing_reusable_parser": {
+        "path": "src/trader_domain/brain_cli.py",
+        "lines": [
+          992,
+          1073,
+          1082,
+          1083
+        ],
+        "meaning": "Codex official login-status parser already exists; do not reimplement credential parsing or accept PTY success as signed-in.",
+        "sha256": "614ac7c03485338925cccbc8f44586bb64dc87630f131b69ee4ac315238c77b3"
+      },
+      "smallest_goal": "One genuine frozen local STATUS operation for actual journal-owned account/HOME through helper/attestd, parse official status+measured CLI, emit correlated status/DONE_OK or explicit failure. Separate unsupported status remains UNKNOWN, never copied from login text.",
+      "acceptance": [
+        "Actual fakeCLI+native uid path after R7 VERIFYING, stale/foreigncontext/cleanup refuse",
+        "No DONE_OK on PTY exit alone, no code/password/rawPTY leak",
+        "Exact same-session native frame correlation and helper terminal+EOF custody; no new public verb/flag without explicit existing-contract amendment"
+      ]
+    },
+    {
+      "id": "P6-CANARY-TRIGGER",
+      "kind": "MISSING_PRODUCTION_PRODUCER_CALLER",
+      "owner": "ROOT Core Phase6 prerequisite; P9 budget/runtime guards reused",
+      "scope": "Shared gate needed for ChatGPT readiness; full ensemble is later Phase9",
+      "spec": [
+        "Brain899-902",
+        "P78 correction448-451;P9-d640-641"
+      ],
+      "present": [
+        {
+          "path": "src/trader/agent/brain/runtime.py",
+          "lines": [
+            935,
+            941,
+            1141,
+            1214,
+            1217,
+            1223,
+            1494,
+            1508,
+            1514
+          ],
+          "meaning": "Actual PROBE budget/context/strictnonce result and CURRENT_CANARY_REQUIRED exist.",
+          "sha256": "7507cf348cf122c4f44b2b7c103fa1b8dcd7efc8425f66cf0f9b3278307e830d"
+        }
+      ],
+      "missing": [
+        {
+          "path": "src/trader/sys/service/brain_admin.py",
+          "lines": [
+            13,
+            14
+          ],
+          "meaning": "brain.test still CAPABILITY_UNAVAILABLE.",
+          "sha256": "fd8e21da7e083db9b17055a450fe191f7a23ef2289581f5516417765dd2b0080"
+        },
+        {
+          "path": "src/trader/agent/brain/runtime.py",
+          "lines": [
+            1079,
+            1110,
+            1111,
+            1114
+          ],
+          "meaning": "DONE_OK currently ends signin/sets CHECKING; no actual bounded canary job producer/trigger attached.",
+          "sha256": "7507cf348cf122c4f44b2b7c103fa1b8dcd7efc8425f66cf0f9b3278307e830d"
+        }
+      ],
+      "smallest_goal": "Wire actual Core-owned randomnonce/schema/context/callid budgeted canary from real DONE_OK and existing manual test, plus declared version/QUOTA-reset/idle triggers/backoff; accept only canonical exact ok/echo, no direct _canaries injection or fake READY.",
+      "acceptance": [
+        "Real R7->STATUS->DONE_OK->budgetedPROBE->strictOKecho->readiness flow",
+        "Negative extra field/ok1/wrongecho/staleaccount/model/version cannot mark ready",
+        "No canary loop/quota bypass/account activation; preserve pending debt and no paid/provider execution in development"
+      ]
+    },
+    {
+      "id": "P6-PORTAL-CALLER",
+      "kind": "MISSING_PRODUCT_SURFACE",
+      "owner": "ROOT minimal Phase6 route composition; full P17 UI remains later owner",
+      "scope": "Required legitimate human caller for ChatGPT signup/settings/model/test; later compare/debate pages remain P9/P17",
+      "spec": [
+        "Brain1138-1159,1191",
+        "Brain110/C3,434-454",
+        "User portal-entry amendment precedence71-78"
+      ],
+      "present": [
+        {
+          "path": "src/trader/sys/service/app.py",
+          "lines": [
+            339,
+            355,
+            356
+          ],
+          "meaning": "CoreServer binds actual BrainAdmin only after real BrainService starts.",
+          "sha256": "5466ad928e8dab2ff2349f1a96a8cf0a3ff43afbe38c315659c78eb329fb110f"
+        },
+        {
+          "path": "src/trader/sys/service/brain_admin.py",
+          "lines": [
+            757,
+            795,
+            796,
+            926,
+            964,
+            970
+          ],
+          "meaning": "Durable HUMAN settings/account actions and portal UID1002 Core ABI exist.",
+          "sha256": "fd8e21da7e083db9b17055a450fe191f7a23ef2289581f5516417765dd2b0080"
+        }
+      ],
+      "missing": {
+        "path": "src/trader_dash/__init__.py",
+        "lines": [
+          1,
+          5
+        ],
+        "meaning": "Package contains only __init__.py and py.typed; no actual routes/gateway/static/templates/ASGI entrypoint in frozen source. IMAGE _portal_command expects the later installed module.",
+        "sha256": "995d5e351baa735cafad001d30be90067eb15b1659edc715cf4c613fd4521ab4"
+      },
+      "smallest_goal": "Authenticated local HTTPS paired-device portal-to-core adapter with existing Host/Origin/CSRF/no-store contract for status/addaccount/signin/code/cancel/modelchoices/test; no direct runner access/uid impersonation/new trust anchor.",
+      "acceptance": [
+        "Actual portalUID1002 ->Core brain.* ->real relay path",
+        "Unpaired/crossorigin/CSRF/Host refusals, no secret/code/email in generic SSE/logs",
+        "Phone/browser flows after real build/deploy; pairing in Codex app does not establish product portal acceptance"
+      ]
+    },
+    {
+      "id": "P6-ACCOUNT-OBSERVED-IDENTITY",
+      "kind": "MISSING_METADATA_PRODUCER_AND_PROJECTION",
+      "owner": "ROOT Phase6 existing account/status owners; provider-specific later parsers stay claimed",
+      "scope": "User linked-account-email amendment within B6/B7/B11",
+      "spec": [
+        "Brain1150",
+        "User decision2026-10-25 linked account email"
+      ],
+      "present": [
+        {
+          "path": "deploy/router/brain_account_homes.py",
+          "lines": [
+            715,
+            755,
+            814,
+            819
+          ],
+          "meaning": "Actual root-owned per-account HOME/catalog and one-shot permit provenance already implemented.",
+          "sha256": "55fcccbc4c4ee6122328d29d0d5586543663525d89654feab32946c8599e9c08"
+        },
+        {
+          "path": "src/trader_safebox/attestd/accounts.py",
+          "lines": [
+            445,
+            455,
+            521,
+            526,
+            544
+          ],
+          "meaning": "Actual per-operation protected Core account context/native measurement/revalidation already implemented.",
+          "sha256": "65d91287c92f354876d4fc649a78efe5aed792d18887186e9fe6e5d13dd8d9b5"
+        }
+      ],
+      "missing": "No email/identity field or authenticated display projection exists in current ProviderStatusReport/AdminState codecs; existing status parsing is sign-in/method metadata, not a producer of displayed verified email. Current account values were NOT read.",
+      "smallest_goal": "Use only official status/account metadata bound to actual provider/account/context generation; contract explicit KNOWN/ABSENT/UNKNOWN with stale-switch clearing. No authfile/JWT/token/username inference, no credentials read, no inference call for refresh.",
+      "acceptance": [
+        "Absent/unsupported output stays UNKNOWN",
+        "Context switch cannot retain previous email",
+        "Portal-only escaped+bidi-isolated+no-store, not prompts/journal/general SSE"
+      ]
+    },
+    {
+      "id": "P6-SAFEBOX-SERVER-DEPENDENCY",
+      "kind": "EXTERNAL_PHASE5_PRODUCTION_COMPOSITION_DEPENDENCY",
+      "owner": "Claude85437152 Phase5 SI6/SI7/SI8/SI9; ROOT coordinates shared seams and consumes qualified dependency",
+      "scope": "Needed by P6 actual attestd; not permission to take all SI5/7/9 files",
+      "spec": [
+        "SI782-805,1982-2006",
+        "SI2008-2025",
+        "SI2091-2172",
+        "Linux789-800"
+      ],
+      "present": [
+        {
+          "path": "src/trader_safebox/attestd/runtime.py",
+          "lines": [
+            148,
+            150,
+            157,
+            158,
+            159,
+            166,
+            562
+          ],
+          "meaning": "DEFAULT production factory now genuinely binds finite actual transport policy/helper/SboxClient/AccountBindings; not missing code.",
+          "sha256": "50c6ab317a6c90304856532ae7e3c7e98bf6c462a7a89b54bc2e01aaf02c9d36"
+        },
+        {
+          "path": "src/trader_safebox/attestd/sbox_client.py",
+          "lines": [
+            252,
+            270,
+            336,
+            378
+          ],
+          "meaning": "Concrete authenticated PA1 charter and attestation client exists.",
+          "sha256": "1f93d043416add4de724273ee3cb7ac2479ba7044ecfdbd137d39e2c127e1f9c"
+        },
+        {
+          "path": "src/trader_safebox/gate/attest.py",
+          "lines": [
+            222,
+            335,
+            395,
+            407,
+            525
+          ],
+          "meaning": "Concrete durable AttestStore/Receiver ABI exists.",
+          "sha256": "595954a6c91393c7af5f3b334edda9ddd4054639101c8d51bf602ced06c81024"
+        },
+        {
+          "path": "src/trader_safebox/consent/charter.py",
+          "lines": [
+            161,
+            168,
+            288,
+            292,
+            406
+          ],
+          "meaning": "Durable actual device/audit/expiry-bound charter store is implemented, including reviewed expiry repair.",
+          "sha256": "ecc1c3efe00d37fe38271294631ad3fc7b00bb583ea6a9aa88cebb3a96967bfe"
+        }
+      ],
+      "missing": [
+        {
+          "path": "src/trader_safebox/sbx.py",
+          "lines": [
+            155,
+            171,
+            176,
+            183,
+            334,
+            336,
+            347,
+            352
+          ],
+          "meaning": "Actual default server still supplies empty attest_handlers; no production Receiver/AttestStore/CharterStore constructor caller. WebActs has only existing generic halt/view/freeze handlers.",
+          "sha256": "fb113821e776b857288bad28a9041ef9a2c99311dd7726d9b35f4fade1358f83"
+        },
+        {
+          "path": "src/trader_safebox/attestd/export.py",
+          "lines": [
+            1,
+            5,
+            340,
+            384
+          ],
+          "meaning": "Signing/publication primitives explicitly need real confirmed-slot owner and sbox.db monotonic sequence; no production confirmed-start/sequence caller exists.",
+          "sha256": "7beb88f06558e3f12fd2b22be4152d071851462748b15d3a9df1580d9447f164"
+        }
+      ],
+      "smallest_goal": "After owner-approved SI7/SI9 producers exist, bind exact live Ledger/Devices/CharterStore/AttestStore+ApprovalKeyProducer to actual server handlers; wire confirmed activation/rollback exporter with transaction-owned sequence. Do not fabricate human baseline, fake approval key, fallback charter or sequence.",
+      "acceptance": [
+        "Genuine SI7 approved baseline (or honest held absence) +charter.get/attest interop over actualpeer UID1120/SBOX1010",
+        "Signed exact installed archive/manifest/seq exported only after actual start confirmed; rollback increments seq",
+        "SafeBox P5/SI9 required gates/ROOT+RO+target proofs under actual owner, no unit fixture upgraded"
+      ]
+    },
+    {
+      "id": "P6-ACTUAL-PINNED-ARTIFACTS",
+      "kind": "PRODUCTION_ARTIFACT_INPUT_AND_DEPLOYMENT_DEBT",
+      "owner": "ROOT IMAGE/release; signing and confirmed source Phase5 owner",
+      "scope": "Phase6 ChatGPT installed code plus shared SafeBox runtime; preserve provider-specific Phase7/8 scope",
+      "spec": [
+        "Brain1094-1136,1567-1568",
+        "SI785,1316",
+        "LinuxL10:482-502"
+      ],
+      "present": [
+        {
+          "path": "deploy/router/brain_release.py",
+          "lines": [
+            1
+          ],
+          "meaning": "Strict signed source/pin/highwater/rootcustody/offline venv loader and recovery implemented; actual bounded root recovery/offline evidence retained.",
+          "sha256": "a30f931241f1ff730fced91d7814930b4b694896fb956c37322c210f6ed9b3bb"
+        },
+        {
+          "path": "deploy/router/supervisor_image.py",
+          "lines": [
+            1103,
+            1310,
+            1473,
+            1509
+          ],
+          "meaning": "Actual BrainInstallationOwner +helperready/coordinator/coldrenewal+runner/attestd composition exists; source6 no longer API-only.",
+          "sha256": "056fd946d7cca08e16747c5e7178e8964c3dd6a5de52539a9dd5997f276262ae"
+        },
+        {
+          "path": "deploy/router/brain_startup_coordinator.py",
+          "lines": [
+            1399,
+            1414,
+            1435,
+            1459
+          ],
+          "meaning": "Model-independent VERSION is actual code-fact observation; no Core HUMAN-selection metadata export needed.",
+          "sha256": "1354689f8e0a3b00317fc172b6eb945da001b2ab5f5cd41afcd7492b8bc9041f"
+        }
+      ],
+      "missing": [
+        {
+          "path": "src/trader_safebox/attestd/data/deciders.toml",
+          "lines": [
+            1
+          ],
+          "meaning": "All four current source profiles claude/agy/codex/grok carry empty tree_sha256; binary/version/args rows are DATA, not measured installed authority.",
+          "sha256": "6a217613c8f3e212a9d10ab005da95a42b156436f14e6946bc025c35f1ff7cea"
+        },
+        {
+          "path": "deploy/router/brain_root_policy.py",
+          "lines": [
+            517,
+            826,
+            829,
+            834,
+            839
+          ],
+          "meaning": "Unknown approved pin is deliberately skipped/HELD; desired/version literals cannot supply measured tree.",
+          "sha256": "01b2f1d8477308d577ef76c02c1bff2b5d248c8569b5bafc7d93464bf8c2b0ef"
+        },
+        {
+          "path": "deploy/router/Dockerfile",
+          "lines": [
+            7,
+            95,
+            98,
+            100
+          ],
+          "meaning": "IMAGE contains trusted scripts/fourlocked SafeBox wheels, not the actual program/CLI release. Current same-source program wheel and approved signed CLI/runtime artifacts still need actual package/deployment source identity.",
+          "sha256": "bab574a3ea2e05f5711c8b58ecadc92d281549628d96d55eb673d4ea4ef566cc"
+        }
+      ],
+      "smallest_goal": "Build exact current program wheel and approved provider artifact offline bundle, measure original official pinned tree, bind signed table/subset hashes/receipt to genuine archive and current confirmed publisher, reproducible build identity; no synthetic production tree or default model/enable.",
+      "acceptance": [
+        "Artifact builds twice exact, all RECORD/MANIFEST/hash+ABI/source pins match",
+        "Real default startup success using native Root/helper/1120/Core1001 with genuine mounted inputs, not component fixtures",
+        "No unauthorized download/provider/signin/operator act; any required real human touchpoint remains explicit"
+      ]
+    },
+    {
+      "id": "P6-P0-TARGET-ISOLATION",
+      "kind": "MANDATORY_NATIVE_ACCEPTANCE_DEBT",
+      "owner": "ROOT scripts/image checks; RouterOS changes by user, runner by Claude owner",
+      "scope": "Phase6 B6/B7/B10 actualruntime topology",
+      "spec": [
+        "Brain286-314,508,1118-1130,1218-1234",
+        "SI1992-1995,2091,2138",
+        "Linux789-800",
+        "AGENTS current native-router-only rule supersedes Brain1203 emulation"
+      ],
+      "present": [
+        {
+          "path": "deploy/router/supervisor.py",
+          "lines": [
+            1184,
+            1336,
+            1579
+          ],
+          "meaning": "Native helper generation, sole P_ALL reaper, bounded cancellation/cleanup and SSH fallback are implemented, with retained bounded Root6/ARM98 evidence.",
+          "sha256": "6c020c566b8fa86180d57890946a192f63883936999f05e5b8c37058e9191688"
+        },
+        {
+          "path": "scripts/container_checks.py",
+          "lines": [
+            10,
+            147,
+            148,
+            149
+          ],
+          "meaning": "C8-C14 declared fact/ownership framework exists, source labels no default-Core false acceptance.",
+          "sha256": "53ec803fc41919b10d4641a36da8aa159eca8908836cd91e33ecd1a16a539250"
+        }
+      ],
+      "missing": "No accepted P0 two-container shared-folder SO_PEERCRED/uid-map result or actual deployed fixed RW/RO mount/authentication proof in this reviewed batch. Kernel/local fixtures/Root12/Root6/NoTimeNS proof are not cross-container/P0 acceptance. Actual RootCLOCK positive still RED/diagnostic, tracked separately.",
+      "acceptance": [
+        "Native CCR2116 actualUID1120/1133/1103/Core1001/Root isolation and same known group provisioning",
+        "C8forbidden-env/processenviron,C9HOMEs/rootcode denial,C10bothpeer directions,C11network,C12parentdeath,C13actualenv,C14secondconnection +C-AT1/2/3",
+        "Actual RO-remount residual documented, signedpin/highwater refusals; no privilege widening or invented PA2 fallback",
+        "Actual router tests through official runner/trader-test only; no emulation or productioncontainer testing"
+      ]
+    },
+    {
+      "id": "P6-AUTHORITATIVE-CLOSURE",
+      "kind": "REQUIRED_INTEGRATION_GATE_REVIEW_RELEASE_DEBT",
+      "owner": "ROOT integrated PR48/source receipts; Claude owns linux_gate.py and current Phase5 queue",
+      "scope": "Completion not implied by bounded component pass",
+      "spec": [
+        "Brain506-510,551-556,937,998,1130,1191,1323-1328",
+        "P78 R13:441",
+        "Master256/M84M85;AGENTS current merge/acceptance rules"
+      ],
+      "present": "Source-bound focused native/ARM results, original REDs, individual IR01-16 closures and later IR17/18 evidence preserved. No replay of unchanged passed scope is requested.",
+      "missing": [
+        {
+          "path": "scripts/linux_gate.py",
+          "lines": [
+            233,
+            291,
+            1278
+          ],
+          "meaning": "Current57 ARM64_SPOT_TESTS contain no brain/supervisor rows, and no --root-native authoritative hook in source. P78 R13 named integration still needs owner disposition, not a reviewer edit.",
+          "sha256": "d51039f5b44fdb679f97dad2514e31e743c3b43f137c94e1c1e529c00b830b67"
+        },
+        "Current whole PR48 authoritative two-seed/fulltools gate, required mutation/hardening/target/container receipts, final independent batch closure after IR17/18/CLOCK+dependencies, verified ordinary merge/release/deploy and current phase6 exit report are absent as qualified whole-phase evidence. No docs/evidence/phase-6/report.md is in frozen manifest."
+      ],
+      "smallest_goal": "After actual implementation prerequisites, integrate only actual qualified current-main dependencies under ROOT, qualify changed grant/package/doc/config inputs, run required remaining gates on exact source, finish ONE same batch review and verified merge/artifact deployment. Do not infer ready from draft/mergeable/emptyCI.",
+      "acceptance": [
+        "Every original failure/UNQUAL remains immutable including Root12 hostPYC strictinventory failure and oldRoot2 metadata deficit",
+        "Reuse source-applicable GREEN; run only changed/failed/affected focused scope then requiredwholegate at actual finalsource",
+        "New authoritative nativeRoot hook/target selector additions only with Claude-owned runner lease; no ROOT_REQUIRED metadata counted as actualRoot",
+        "Required deployment/operator checks explicit; no LIVE/paid/provider/secret/RouterOS action authorized by inventory"
+      ]
+    }
+  ],
+  "later_phase_or_external_dependencies": [
+    {
+      "scope": "Full B8/B9 multi-provider cycles, specialist DAG/debate/quorum/score/labels/readviews",
+      "owner": "Phase9/shared later lanes, ROOT after6then7then8 under current priority",
+      "refs": [
+        "Master256 Phase9",
+        "Brain1005-1055,1057-1092,1750-1819"
+      ],
+      "current_hold": {
+        "path": "src/trader/sys/service/brain_cycle.py",
+        "lines": [
+          66,
+          89,
+          95
+        ],
+        "meaning": "Real cycle/pool/pack owner wired, but production prepare=None and Core charter_hash=None at brain502. Actual forecast/decision pipeline remains HELD; it is not completed just because kernels exist.",
+        "sha256": "3b8d317d286440391f92891f3cfdf571d8ab2242e7c9449f769ee9aa71ab9382"
+      },
+      "boundary": "If P6 acceptance needs a specific genuine ChatGPT canary/forecast context, claim only that prerequisite; do not implement all specialist/debate/risk authority here."
+    },
+    {
+      "scope": "B16 RiskDryRun/B17 paper execution +B18 LIVE",
+      "owner": "Phase5 execution/P9 and later order; LIVE through phases1-19+actualhuman consent",
+      "refs": [
+        "Brain1277-1321",
+        "Master256;precedence30,50"
+      ],
+      "boundary": "No P6 task may claim trading ready or auto-run provider/paid/LIVE. Existing no-trade gate obligations stay mandatory, future full execution is dependency rather than P6 expansion."
+    },
+    {
+      "scope": "Claude Phase7/Gemini Phase8 provider-specific oracles/status/parser/fake corpora; full B11 compare/debate and Phase17 dashboard",
+      "owner": "Existing preserved claims; do after6 according user; no takeover/duplicate modules",
+      "refs": [
+        "Master256",
+        "P78 design1-9,425,440",
+        "Brain1138-1196"
+      ],
+      "boundary": "Generic R12 producer consumes retained provider-specific parsers later; no accepting whole7/8 from their foundation PRs."
+    },
+    {
+      "scope": "B14 local model and B15 opt-in Mistral/DeepSeek",
+      "owner": "Separate eligible provider/later goal",
+      "refs": [
+        "Brain1255-1275"
+      ],
+      "boundary": "Absent opt-in requires honest UNAVAILABLE, not invented enabling/default model and not an extra human permission question for existing authorized P6 engineering."
+    }
+  ],
+  "canonical_Phase5_queue_readonly": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\docs\\HANDOFF.md",
+    "sha256": "96ee3c9538b30036b23d7308cf5ce62930dddf49da2195eb669522c35011a4aa",
+    "current_lines": [
+      38,
+      43,
+      44,
+      46,
+      49,
+      57,
+      58,
+      60
+    ],
+    "owner": "Claude85437152 Phase5/linux_gate.py; ROOT explicit mergequeue",
+    "recorded_latest_dependency_state": "MainHANDOFF records PR49 SI5 currentc8d6 gate/target+PR69 nativeRoot test-runner prerequisite; stack afterSI5:58/60/59/56/57/55/63/64/62, then PR67recon/PR66SI7/PR65MV19 andE17/E18/SI8/SI9/hardening/V. This is recorded coordination evidence, not independent liveGitHub readiness. Do not reuse old Now absence when new code proves implementation or steal these leases."
+  },
+  "prioritized_concrete_next_goals_after_current_fixes": [
+    "Keep existing IR17/18/CLOCK owners and qualification first.",
+    "Claim Phase6 generic R12 official STATUS +actual post-VERIFYING completion (including missing account.check/signout handling) using genuine existing context/helper metadata, not fake success.",
+    "Attach actual Core canary producer/backoff/manualtest to existing budget+invocation guard; close ChatGPT readiness with controlled fake/native path.",
+    "Claim minimal paired portal-to-Core HUMAN caller needed for actual account/model/signin/test flow; full later dashboards stay separate.",
+    "Coordinate with Claude SI7/SI9 Receiver/CharterStore/confirmedexport producer and exact current-program/CLI artifacts; no independent baseline/secret action.",
+    "Then qualify actual default full startup/crosscontainerRO/P0/nativeTarget and required authoritative gate/mutation/review/merge/release/deployment on final integrated source."
+  ],
+  "source_pins": {
+    "src/trader_harness/supervisor/__main__.py": "2e1ceffe2bd3ed44fa337d6d44531f844507457ba4371e67b29bc9b963758f41",
+    "src/trader_harness/supervisor/startup.py": "11125a321a5f00b724b0de34020e3c866543561775716fcd1418239e4aff78e3",
+    "src/trader_harness/supervisor/control_worker.py": "bed52a70329039ad3e4e69ad4f23b6af7653e38b0318c9d631a4dddbe7ed6a4e",
+    "src/trader_harness/supervisor/invocation.py": "f0a6cfe395e107ba38a3a31022162c9aad4e3cc25a4873d4c5594ef1f7d475d3",
+    "src/trader_safebox/attestd/runtime.py": "50c6ab317a6c90304856532ae7e3c7e98bf6c462a7a89b54bc2e01aaf02c9d36",
+    "src/trader_safebox/attestd/accounts.py": "65d91287c92f354876d4fc649a78efe5aed792d18887186e9fe6e5d13dd8d9b5",
+    "src/trader_safebox/attestd/execution.py": "b48595501555483087a28c0e53f52217dab4cf899d3551478b69fcfbe2494520",
+    "src/trader_safebox/attestd/sbox_client.py": "1f93d043416add4de724273ee3cb7ac2479ba7044ecfdbd137d39e2c127e1f9c",
+    "src/trader_safebox/attestd/export.py": "7beb88f06558e3f12fd2b22be4152d071851462748b15d3a9df1580d9447f164",
+    "src/trader_safebox/attestd/data/deciders.toml": "6a217613c8f3e212a9d10ab005da95a42b156436f14e6946bc025c35f1ff7cea",
+    "src/trader_safebox/gate/attest.py": "595954a6c91393c7af5f3b334edda9ddd4054639101c8d51bf602ced06c81024",
+    "src/trader_safebox/consent/charter.py": "ecc1c3efe00d37fe38271294631ad3fc7b00bb583ea6a9aa88cebb3a96967bfe",
+    "src/trader_safebox/sbx.py": "fb113821e776b857288bad28a9041ef9a2c99311dd7726d9b35f4fade1358f83",
+    "src/trader_safebox/gate/web.py": "cef491711475dca3aec595ccd0796d38a565b6f9e94b7fea9548f69f4ddf7e9f",
+    "src/trader/sys/service/app.py": "5466ad928e8dab2ff2349f1a96a8cf0a3ff43afbe38c315659c78eb329fb110f",
+    "src/trader/sys/service/brain.py": "fbb877cf0fa3132f695a3b4db0550924ca9cddae842200646e5b19fdbf40a7a2",
+    "src/trader/sys/service/brain_admin.py": "fd8e21da7e083db9b17055a450fe191f7a23ef2289581f5516417765dd2b0080",
+    "src/trader/sys/service/brain_installation.py": "55ae3f2eb211cd13dcafc876a34a6b47fd62f2836048762fd5f5c1e3aff62536",
+    "src/trader/sys/service/brain_cycle.py": "3b8d317d286440391f92891f3cfdf571d8ab2242e7c9449f769ee9aa71ab9382",
+    "src/trader/agent/brain/runtime.py": "7507cf348cf122c4f44b2b7c103fa1b8dcd7efc8425f66cf0f9b3278307e830d",
+    "src/trader/agent/brain/cycle.py": "0510dd0f306b3f3ff2dc500a330f9a7d1a29e6f094bb78c89736cbed0ee5c1a0",
+    "src/trader/sys/service/brain_account_context.py": "68907dc10cc0cb15b8bb17aa86c5d989dccd4a06cc8d4b5611cf74b04b3d5497",
+    "src/trader/sys/service/server.py": "9971551d7405d4eb1c4c2fbcdc983a7298d4f5db45fda089f8065018b07b3f9f",
+    "src/trader_harness/providers/chatgpt/prep.py": "b8ed8345628fcaf2ee82722b3d3cefc8a27effdcf9b8a99b62ed8a25100b8f82",
+    "src/trader_domain/brain_cli.py": "614ac7c03485338925cccbc8f44586bb64dc87630f131b69ee4ac315238c77b3",
+    "src/trader_domain/brain_wire.py": "af208c5fac6ffcdfa2e7eb43ff389627675393fa6c6f2ec2ac3f3ce2393ef603",
+    "src/trader_domain/brain_adminwire.py": "4b6d3597937728e827e859ae2140bc28f476fcb6085907db454e86052077b786",
+    "src/trader_dash/__init__.py": "995d5e351baa735cafad001d30be90067eb15b1659edc715cf4c613fd4521ab4",
+    "deploy/router/supervisor.py": "6c020c566b8fa86180d57890946a192f63883936999f05e5b8c37058e9191688",
+    "deploy/router/supervisor_image.py": "056fd946d7cca08e16747c5e7178e8964c3dd6a5de52539a9dd5997f276262ae",
+    "deploy/router/brain_startup_coordinator.py": "1354689f8e0a3b00317fc172b6eb945da001b2ab5f5cd41afcd7492b8bc9041f",
+    "deploy/router/brain_spawn_helper.py": "8d14ef14c623aa941fb83135bb16ad5978c9d043be5a9905fb2435b0eae4ff8f",
+    "deploy/router/brain_account_homes.py": "55fcccbc4c4ee6122328d29d0d5586543663525d89654feab32946c8599e9c08",
+    "deploy/router/brain_runtime_policy.py": "965ec5801a1e2a48e27971c843867e3c15dcb36c6aaa0c45c0e0dd2f6d108d59",
+    "deploy/router/brain_release.py": "a30f931241f1ff730fced91d7814930b4b694896fb956c37322c210f6ed9b3bb",
+    "deploy/router/brain_clock_probe.py": "25e0bbd1070fd2979fe12eeac5190eb730c35ce59f3c8e78e3f37a5c2fc2dd8d",
+    "deploy/router/brain_root_policy.py": "01b2f1d8477308d577ef76c02c1bff2b5d248c8569b5bafc7d93464bf8c2b0ef",
+    "deploy/router/Dockerfile": "bab574a3ea2e05f5711c8b58ecadc92d281549628d96d55eb673d4ea4ef566cc",
+    "scripts/container_checks.py": "53ec803fc41919b10d4641a36da8aa159eca8908836cd91e33ecd1a16a539250",
+    "scripts/linux_gate.py": "d51039f5b44fdb679f97dad2514e31e743c3b43f137c94e1c1e529c00b830b67"
+  },
+  "reviewer_actions": {
+    "read_only_sources": true,
+    "cache_inventory_only": true,
+    "project_imports": false,
+    "tests_or_native": false,
+    "Docker_or_router": false,
+    "source_docs_Git_mutation": false,
+    "credentials_or_actual_settings_reads": false
+  },
+  "merge_ready": false,
+  "phase6_complete": false,
+  "later_phases_accepted": false
+}

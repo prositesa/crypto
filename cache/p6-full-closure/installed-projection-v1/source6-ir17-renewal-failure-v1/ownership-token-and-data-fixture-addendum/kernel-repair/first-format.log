@@ -1,0 +1,13 @@
+unformatted: File would be reformatted
+    --> deploy\router\supervisor.py:1400:12
+     |
+1399 |             return
+     -         if self._installation_generation is not None and self._installation_generation != generation:
+1400 +         if (
+1401 +             self._installation_generation is not None
+1402 +             and self._installation_generation != generation
+1403 +         ):
+1404 |             self._installation_invalidate(now)
+     |
+
+1 file would be reformatted, 1 file already formatted

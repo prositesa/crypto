@@ -1,0 +1,35 @@
+{
+  "source_pins_and_scope": {
+    "deploy/router/supervisor.py": {
+      "before_sha256": "6c020c566b8fa86180d57890946a192f63883936999f05e5b8c37058e9191688",
+      "after_sha256": "b8b0cc4bfb5b36ebaaaf585489fe11169ed79b2daf849238569cb1eb0276b7f5",
+      "changed_functions": [
+        "Supervisor.__init__",
+        "Supervisor._installation_begin",
+        "Supervisor._installation_finish",
+        "Supervisor._installation_invalidate",
+        "Supervisor._installation_tick",
+        "Supervisor.close"
+      ],
+      "added_functions": []
+    },
+    "tests/unit/deploy/test_brain_version_cold_start.py": {
+      "before_sha256": "2e9124cb3658b5d323639186239fce846aa06f1b0f5d38b7026888cc153236f7",
+      "after_sha256": "fd3739922b2040fd8415c09e341dea675814527f49f57e1dd48db6d87721afbc",
+      "changed_functions": [
+        "_fresh_projection_generation"
+      ],
+      "added_functions": [
+        "test_unknown_then_withdrawn_publication_recovers_only_after_new_accepted_measurement"
+      ]
+    }
+  },
+  "all_causal_test_functions_and_assertions_AST_exact": true,
+  "admission_and_retry_methods_AST_exact": true,
+  "all_source_outside_sixKernel_methods_AST_exact": true,
+  "all_test_outside_onehelper_and_oneNEWfunction_AST_exact": true,
+  "coordinator135_bytes_held": true,
+  "reserved_request_clear": true,
+  "pytest_imported_for_preflight": false,
+  "native_executed": false
+}

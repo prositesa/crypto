@@ -1,0 +1,34 @@
+{
+  "source_pins": {
+    "deploy/router/supervisor.py": "b8b0cc4bfb5b36ebaaaf585489fe11169ed79b2daf849238569cb1eb0276b7f5",
+    "tests/unit/deploy/test_brain_version_cold_start.py": "fd3739922b2040fd8415c09e341dea675814527f49f57e1dd48db6d87721afbc"
+  },
+  "failed_only": [
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_unknown_prepublication_then_confirmed_failure_keeps_only_deletion_provenance[False]",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_failed_accept_or_native_final_check_cannot_supply_next_ownership_facts[final-common-check]"
+  ],
+  "prior_passes_genuinely_changed_Kernel_input": [
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_unknown_prepublication_then_confirmed_failure_keeps_only_deletion_provenance[True]",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_native_trust_invalidation_before_late_success_cannot_restore_publication_ownership[helper]",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_native_trust_invalidation_before_late_success_cannot_restore_publication_ownership[common]",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_verified_empty_clears_deletion_ownership_without_admitting_new_consumers",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_failed_accept_or_native_final_check_cannot_supply_next_ownership_facts[accept]"
+  ],
+  "new": [
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_unknown_then_withdrawn_publication_recovers_only_after_new_accepted_measurement"
+  ],
+  "old_activeconsumer_regressions_concretely_affected": [
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_unknown_attempt_holds_new_admission_without_killing_existing_consumer",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_renewal_uses_protected_lead_and_preserves_existing_consumer"
+  ],
+  "counts": {
+    "failed": 2,
+    "new": 1,
+    "changed_existing_token_boundaries": 5,
+    "old_activeconsumer": 2,
+    "total": 10
+  },
+  "literal_ast_preflight": true,
+  "no_pytest_import": true,
+  "exclude_prior_passed_ctime_and_primitive12": "No Kernel dependency in directpublication fixture; retainqualifiedctime and earlier12, no rerun of Root12/Root2."
+}

@@ -460,6 +460,20 @@ def _private_receive(channel: socket.socket, peer: tuple[int, int, int]) -> byte
     return data
 
 
+def _peer_stat_identities(
+    guard: Guard, infos: tuple[os.stat_result, ...]
+) -> tuple[tuple[int, ...], ...]:
+    identities = tuple(guard._clock_identity(info) for info in infos)
+    width = len(("dev", "ino", "mode", "uid", "gid", "nlink"))
+    _require(
+        condition=len(identities) == _FEATURE_COUNT and all(len(row) == width for row in identities)
+    )
+    # proc-root nlink tracks process-count changes, including the observer's birth.
+    # Its stable structural identity still fences the held FD against the path.
+    # Peer and namespace directory link counts remain part of their identities.
+    return identities[0][:5], identities[1], identities[2]
+
+
 def _base_peer(view: _PeerView, mounts: bytes) -> tuple[tuple[tuple[int, ...], ...], int]:
     _alive(view.pidfd)
     fs_type, _open_at = view.native
@@ -471,8 +485,8 @@ def _base_peer(view: _PeerView, mounts: bytes) -> tuple[tuple[tuple[int, ...], .
         os.stat(str(view.pid), dir_fd=view.root, follow_symlinks=False),
         os.stat("ns", dir_fd=view.process, follow_symlinks=False),
     )
-    identities = tuple(view.guard._clock_identity(info) for info in held)
-    _require(condition=identities == tuple(view.guard._clock_identity(info) for info in paths))
+    identities = _peer_stat_identities(view.guard, held)
+    _require(condition=identities == _peer_stat_identities(view.guard, paths))
     _credentials(
         view.guard._clock_data(view.process, "status", _CAP, view.native),
         view.pid,

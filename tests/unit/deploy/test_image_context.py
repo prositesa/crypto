@@ -155,7 +155,7 @@ def test_account_modules_enter_exact_closed25_context_with_original_pins_and_whe
         "brain_account_homes.py": (
             "323081ace9a36ba09bc18154df349da798460662fa446168d086543c7f42de07"
         ),
-        "brain_clock_probe.py": "f0669d8c86c6f592abcb79555cdbe2b472345ead3a0c5084c40cc110633fe2d0",
+        "brain_clock_probe.py": "259b6ddff0f614e0e164498865614f6230748413c074484b558af55c678e9cf3",
     }
     source = dict(synthetic.source)
     for name, expected in pins.items():

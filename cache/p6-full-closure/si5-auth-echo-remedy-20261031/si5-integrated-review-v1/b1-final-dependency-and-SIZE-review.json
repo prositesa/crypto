@@ -1,0 +1,118 @@
+{
+  "format": "si5.auth-echo-same-batch-b1-dependency-and-manual-flags.v1",
+  "at_utc": "2026-10-31T20:41:55.843277+00:00",
+  "reviewer": "/root/p7_integrated_review",
+  "scope": "Same two-file SG1 bugfix source; ordinary main/Audit76 integration and final-candidate SIZE/manual flags only. Prior whole source review and actual40RED/440PASS reused; no duplicated review or native.",
+  "status": "SOURCE_CLOSED0_B1_DEPENDENCY_FACTS_QUALIFIED_SIZE_SPLIT_AND_FINAL_GATES_OPEN",
+  "prior_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\si5-auth-echo-remedy-20261031\\si5-integrated-review-v1\\review-before-b1-dependency-SIZE-7e7b64e4.json",
+    "sha256": "7e7b64e4cf503d263543af0ae81c83164d97238cb900813741153b47f8b95e30"
+  },
+  "candidate": {
+    "head": "b1c8c7a6e92504f674491349f3055e1c044b02e3",
+    "files": 2024,
+    "ZIP": "a6eff9ed4c18eeb5c631771944fa857a5ae8cc782f57529e304062c5a8beb575",
+    "manifest": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si5-echo-final1\\manifest.json",
+      "sha256": "d01d3034580779bc8f69369a922103e6c9445bb885a1db00f6b173a7273a0e20"
+    },
+    "all2024_actual_expanded_and_ZIP_names_bytes_hashes_verified": true,
+    "main_integration": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\si5-auth-echo-remedy-20261031\\main-integration.json",
+      "sha256": "5ea5ed573a8b51490380709be55bccc0efc75201845520f5804b1c1ee73d64ad"
+    },
+    "ordinary_main": "e7cd780571b82378c2933cb2051af2b279cc26b3",
+    "SI5_pins": {
+      "src/trader_safebox/gate/websock.py": "c75e071012ef83ca35a9c29e674b5ae471c9fa6cbfe7923a8090b746375bc633",
+      "tests/safebox/gate/test_websock.py": "40d7abe2494f73fe3edf356b0c4449655ac23391766e190c9485f349e822e6af"
+    }
+  },
+  "dependency_delta": {
+    "all_manifest_differences": [
+      "docs/HANDOFF.md",
+      "src/trader/admin/api/api.py",
+      "src/trader/store/audit_db.py",
+      "src/trader/sys/service/admin_wiring.py",
+      "tests/unit/service/test_admin_api.py",
+      "tests/unit/service/test_admin_wiring.py"
+    ],
+    "five_audit_source_test_pins_equal_independently_reviewed_and_fullgate_ARM_qualified445d": true,
+    "audit_final_review": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\takeover\\codex-p5-20261031\\e17-audit-final-review-v1\\review.json",
+      "sha256": "f94e1750a4ac15683eb4ac669b74f019047fa74a9c1aebe1ad69ac49fa468318"
+    },
+    "all_other_source_tests_packages_locks_grants_config_rules_effective_spec_docs_and_gate_held": true,
+    "pyproject_sha256": "ce01fa674d0aaeaeabf70686ed79059981547f4b208a4de8b149c80662582ee6",
+    "gate_sha256": "178b6c94c525a5b996c9fa0c0a6440eafa49ffa9ffb518865175609aed5e8107",
+    "shared_root_conftest_sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+    "HANDOFF": "Coordination/status/ownership only; no product scope, acceptance or policy waiver.",
+    "actual_pins_not_only_AST": "Same direct SI5 source/test/loopback/fakes/sign/key/listen/relay/send/http/weight module bytes and native inputs held. Changed audit modules are Core/service/Store inputs, not new reachable SafeBox imports; no import/package/grant/config changes. Tree-scanning architecture cannot borrow its old pass from unchanged test AST."
+  },
+  "retained_native_scope": {
+    "original40RED": "Retained exact eba46fa4/rawe4f6d171; never upgraded.",
+    "actual440": "Retained exact1d42c94c/raw3119d6e0 on3fb2022/ZIP0d903; no new execution. Actual all45new+affected17 and selectedarchitecture passed only on its recorded source.",
+    "current_applicability": "Source and meaningful direct TLS/grammar/session inputs held, supporting retained bounded SI5 source/direct-behavior findings. Previous package/global architecture results are historical until changed current-tree scanner inputs are actually checked; no blanket440 onb1 claim.",
+    "post_split": "Parent plans to retain first2 actual TLS causal regressions40cases, move last2 helper/signing regressions5cases to independent test-only follow-up without cutting assertions. Until immutable split hashes/proof arrive, no current40-only candidate or absent5 native acceptance is asserted."
+  },
+  "normative_classification": {
+    "plan": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-design\\PLAN.md",
+      "sha256": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d"
+    },
+    "refs": {
+      "922": "LOCKED triggers require explicit listed widening/frozen invariant alteration; none observed in this goal.",
+      "923": "Any byte src/trader_safebox/** or tests/safebox/** is SAFE_BOX (highest class); test-only LIGHT does not override this. SAFE_BOX also lists two reviewers from two vendors other than author and approval; no final bundle/token/install approval or vendor-attestation is claimed by this engineering same-batch review.",
+      "925": "CORE testing/reviewer/mutation/shadow/canary/watch requirements inherited as applicable release acceptance; no gate waiver.",
+      "947": "TEST_WEAKENING defined by deleted function/fewer asserts/newskip-xfail/lowerHypothesis/removedmutation/conftest; original baseline test functions/assertions/defaults/budgets held.",
+      "955": "SIZE more than200 changedlines for SAFE_BOX: Such a change must be split.",
+      "958": "Classifier authoritative only on final bundle bytes before token, not individual commits or advisory proposed class."
+    },
+    "SIZE": {
+      "status": "OPEN_MANDATORY_REAL_SPLIT",
+      "independent_difflib_preimage_count": {
+        "source_added": 56,
+        "source_removed": 11,
+        "test_added": 209,
+        "test_removed": 0,
+        "total": 276
+      },
+      "parent_git_final_main_count": {
+        "source_added": 54,
+        "source_removed": 9,
+        "test_added": 209,
+        "source_plus_test_total": 272,
+        "HANDOFF_extra": 2
+      },
+      "both_algorithms_exceed200": true,
+      "counter_difference": "Diff algorithms select alternate equal neighboring lines; no threshold ambiguity. Parent Git final-main endpoint is final classifier basis.",
+      "not_cleared_by": "Multiple commits, source-only counting, calling tests LIGHT, assertion cuts or preflight/fullgate passes.",
+      "proposed_real_split": "Fix/sourceexact plus first2 causal functions40cases about124testlines +63Git source (+2HANDOFF), approximately189<=200. Follow-up last2 full functions5cases about85testlines. Root must pin final actual diff and preserve complete original bytes/assertions/45history; no reviewer patch or computed final split acceptance yet."
+    },
+    "other_manual_flags": {
+      "TEST_WEAKENING": "Not raised by original main-to-reviewed goal: additions only, original full test module AST exact. Deferring new5 from earlier WIP is recorded scope change, not permission to delete baseline tests, and cannot claim those absent5 present/current PASS. Final split endpoint still requires explicit proof.",
+      "DEP_MIGRATION_PERMISSION_WIDENING_SEAM_SAFEBOX_IMITATION": "No observed trigger in these two SI5 endpoints; dependency main Audit76 source is separately reviewed. No policy/grant/host/peer/verb/ceiling/newruntimepackage change.",
+      "ENV_DETECTION_REACH_AROUND_TIME_BOMB_INJECTION": "No new production trigger. New test sign spy delegates real original class method and restores through monkeypatch; no module/builtins/sys.modules replacement or raw secret/AI instruction authority.",
+      "final_classifier": "Future SI12 authoritative producer is not supplied/run here. These are manual source facts, not a classifier PASS or required vendor/approval bypass."
+    }
+  },
+  "findings": [
+    {
+      "id": "SI5-SIZE-FINAL-BUNDLE",
+      "severity": "MERGE_PREREQUISITE",
+      "status": "OPEN_PARENT_REAL_SPLIT_PLANNED",
+      "path": "tests/safebox/gate/test_websock.py",
+      "line": 906,
+      "cause": "209 added test lines alone exceed SAFE_BOX200; combined source/test272(or276 alternate diff) clearly exceeds. NormativeSI955 requires split.",
+      "minimum_fix": "Actual reviewable fix+causal40 and deferred complete5 follow-up with exact endpoint delta/AST/assertion proof, no source/test weakness."
+    }
+  ],
+  "no_new_production_source_bug": true,
+  "pending": [
+    "Immutable actual split endpoint/hash/count/old-body/input proof and explicit absent5 provenance.",
+    "Changed current-tree architecture preflight on split finalsource, actual nativeARM and required authoritative fullgate; parent owns execution and receipts.",
+    "Manual final bundle/vendor/approval/release classification, verified expected-head merge and required release/deployment; no LIVE/provider/secret/P0/factory/wholephase acceptance."
+  ],
+  "merge_ready": false,
+  "whole_SI5_P5_P6_accepted": false,
+  "reviewer_source_WT_Git_native_docs_router_agents_mutations": false
+}

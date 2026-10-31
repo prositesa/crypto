@@ -1,0 +1,109 @@
+{
+  "format": "p6.ir26.v4-peer-diagnosis-safe-continuation-AST.v4",
+  "native_executed": false,
+  "source_before": "45653093281e3c32dd7299febae9613f460b0194eac5174d2896f08b34594aad",
+  "source_after": "dbf13831fb1717fcec182ddc7f2e7ac72adb036a3f848727eb7fef1b3abb9cb4",
+  "changed_functions": {
+    "_case": {
+      "before": "a3e22f19e5a05432dbed2db854aca8b23411cc334f71bfeb3e29e3f15c68c745",
+      "after": "1858020a99f6c51e9c54226920a1f4c5c7e88ea6983a5d4e6afb9d816f23790c"
+    },
+    "_receive": {
+      "before": "fa8504182f5ea7d918738c6e2f55ee4003b35e2e879bc44b1ab0796c7ea17813",
+      "after": "521ed138fde350caa03ba8f8f6d52ef57a20d3965dbfd7fc5368e4086e002288"
+    },
+    "_case_process": {
+      "before": "fe82566a5b54b8090282a18742c133aa365dc8756ba50fb05d9f014c4b9eb585",
+      "after": "c0abe61652c54384fc9ba2d18e7e2d40aaa0f5e53c3ba9eb186890a8f01b6d4d"
+    },
+    "_native_status_cancel_retention_control": {
+      "before": "961e553e9d4be8ee0088d5d13bdb0d842e4a346ebba0c2ab96531cd002bef0c0",
+      "after": "d527ee4b17952ea9a7b35e754524454a123d733a03ffbce61c2caf2fd6ac9ff8"
+    },
+    "_peer_entry": {
+      "before": "0f92234844040824d8c2e470ac8ad88387ca51269a2a984121e28c4d5f47a9d5",
+      "after": "0c278cf3b41ed7d794b905b257124da82eca0590510931af8e0ef6162ba22342"
+    }
+  },
+  "held_functions": {
+    "_role": "d2145f2c865cee5c3e81c5c5e8e1c0858d9904abb451a93f73ed923c748dc78c",
+    "_reap": "6d28fada1ddb0f28ee5945977c20adf26b662389982aadaca5c1ec826dee51d7",
+    "_core_entry": "3ea4c95dafb7c70bba83cda63b3c4da93c8821bbeb28638941a5f6ea8971997e",
+    "_raw": "c6c70d3985d3b8038c610ebc4b8c221aa6715181bb34a78006f239fce2d96d32",
+    "_public_stream": "43a424ae6b6e5b7745f98abd7800362c9cf60f8c8cd61c5c47ae5cdb4e96b64c",
+    "_failure_sites": "6e57f767b38811c65513b7881747c8f7e280e56399c0ac80165d08e8e07adbcc",
+    "_send": "302eb9ad05afaeca103f50059f7781edc711ccb67064f7685e37b2d5ac57c26f",
+    "_daemon_entry": "2531073d8bf2422fc9da26424fc06186432e406e197bc5f0613d8c7ffe31f580",
+    "_ProjectionData": "5b24c746c2b58ca54dae35dd64a64aec14c69701f1d5e1042816bcb797ca7cfa",
+    "_integer": "8a7be1e7b04b6195ea17b7f5fb411eb1f611e93c8115577dc28de9e502652f8e",
+    "_load": "4338f7cd80f18fbb6818516d26ea36ee409739a26589432def72759d0fec4375",
+    "_need": "fdc3bc0425089ebde98639887c41291ef9d287699e121386da4ffb7879d4b1e3",
+    "_mounts": "fe67a3e21df12c8903c40b7abf7dbab370866e4f61bea3f8762a70b0703a07cb",
+    "_emit": "5e36d1d173c57ee2d913e73f1facc926cac53ba9dab50e14b66591f11b49902d"
+  },
+  "new_functions": {
+    "_retained_fence": "188800b32fa8ff2688aec2beaab82dd060c177d3ea6df201d26b4a29eec3bbeb",
+    "_forward_peer_failure": "483732ff197a697cd43fdfa9ad1b34472d0a9082582231955a88e212ed3e640a",
+    "_closed_diagnosis": "4c9f4d3d31bb1edb4bb850fb6876b2b60a0e4742084a75729e5ac7efdc949c6b",
+    "_report_peer_failure": "f37b21c9a6e35a98c05ac8d114cf020613769e5d651d1d0259dd78594d36d1db",
+    "_descriptor_fence": "6a60ecc565ba2b259d243b0f1ebe085254c88ff40611c541496cdc7334054e40"
+  },
+  "case_exact_after_only_forward_statement_removal": true,
+  "receive_exact_after_only_observation_if_removal": true,
+  "peer_exact_after_only_report_handler_removal": true,
+  "original_terminal_complete_and_framing_guards_exact": true,
+  "resource_and_driver_and_volume_prep_v3_byteheld": true,
+  "v3_artifacts_held": {
+    "test_brain_status_cancel_native.py": "45653093281e3c32dd7299febae9613f460b0194eac5174d2896f08b34594aad",
+    "owned_context_resource.py": "378a1f91d4bc76145f46990da77bc54c56ab8dfd6fd928518bbac4f76a11b9e8",
+    "judge_ir26.py": "0aa1327553b132129828ec303d2201776c931d87cbf6906682b820073ad70d63",
+    "runner.py": "e87e30b183d46bdcbf5f38a0ba61df6dd08b9b6404e3a89786e757af317ae0a1",
+    "container_driver.py": "1168b9b58731b27109185de2863a3c93b8a03b91a2373599c0620535a5a6afa8",
+    "frozen_inputs.py": "301903012638cac355fea4a18b3b0b325ad35ed386298c5de4f992da8d6a0282",
+    "prepare_wrapper.py": "00cf7d0de75401b4df352ff5408c1f83f8be1fe8d7bbaf1ff25f4349143ab53b",
+    "finalize_wrapper.py": "dffce2b0b0e7fb244e0291e901db1ab6676bfb1c0a25bae199f1aa8ba797fd10",
+    "check_data.py": "ffd555610d57d56c7da4de94feba8e9fe807d848fb1f2fd585f77eb499aa3cc0",
+    "volume_prep.fragment.py": "df1db3f6d43c319aa920799fe6972d95190f522787dfe651259f8ba7f8fbcde3",
+    "requirements.json": "6ec797152a6a59b7cedf38bb4731c3b7e20e7c5cd7fbb6832f2da91ec4ed867e",
+    "module-AST-proof.json": "a75e132eaef269fbc320f2eb0ecf734a626ec28533b62dd0411d24eae5c21e45",
+    "DATA-checks.json": "dcf563d62e8c99785a45d3574aea850ec6f3eab5a755f7472ebd2625d2e66e12",
+    "cache-ruff-first.txt": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "judge-mypy-first.txt": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff",
+    "DATA-run-first.txt": "5d67165ec7150372160d51a7e88d98162c51d79b10f66ca8431633194a6bbe6a",
+    "SCOPE-before-code.json": "b9fcb695846991857737e6947f78ce35aa4053fc11f35cffb223ffb050c9a4ad"
+  },
+  "readonly_pins_held": {
+    "deploy/router/brain_account_homes.py": "b938d579fb98217e09aac7b5eaa248defdd23a5264540d3313a940333717d959",
+    "deploy/router/brain_clock_probe.py": "259b6ddff0f614e0e164498865614f6230748413c074484b558af55c678e9cf3",
+    "deploy/router/brain_root_policy.py": "0dd54309e51bdfd27ede5d20f600a01b2742cadfce9c01db414b67780905bc31",
+    "deploy/router/brain_runtime_policy.py": "965ec5801a1e2a48e27971c843867e3c15dcb36c6aaa0c45c0e0dd2f6d108d59",
+    "deploy/router/brain_spawn_helper.py": "c4a8ad3f29959d9e4fc1bab20832fcd8dda40201154bf6f680360b82c373015c",
+    "deploy/router/brain_startup_coordinator.py": "1354689f8e0a3b00317fc172b6eb945da001b2ab5f5cd41afcd7492b8bc9041f",
+    "deploy/router/supervisor.py": "e9aa036273214a4932883cea8b8300589e45e9ab1b922c58ef611241e8b65594",
+    "deploy/router/supervisor_image.py": "76f81778225865f1ac3a1333518af6e2f06d957e8ea1de70f54c949ba07a551b",
+    "scripts/linux-runner.Dockerfile": "23fd6428b283d635ec0d2557a2231a0419b03d392de72be14613f2bec2161edf",
+    "scripts/linux_gate.py": "178b6c94c525a5b996c9fa0c0a6440eafa49ffa9ffb518865175609aed5e8107",
+    "src/trader/agent/brain/runtime.py": "02cd62747742cb395bc1722f162ff2147e0f9f10017c035d2d260a594e2e9a15",
+    "src/trader_safebox/attestd/helper_client.py": "efc605c37db75815f31cdd2a148a0bd94d13d0b8b236624b0a14fac864281b48",
+    "src/trader_safebox/attestd/status_execution.py": "ed88e89dad890f3dae78ef31ca3321ed9e5c095c3a7174f79624bb0f883ac5ed",
+    "src/trader_safebox/attestd/transport_policy.py": "6569689054621ee8e5e4731a2253fb6b287de89645b69295f2763c17338a8d15",
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py": "aca9af0d5eda204bb87674dc92bfa11e11df75628e121ddccb0fb471897d3d1f",
+    "tests/unit/deploy/test_brain_clock_observer.py": "6dbc0da70b827a0c01b5f424805212c41f979636e96fa56899aac52429b27519",
+    "tests/unit/deploy/test_brain_clock_observer_lifecycle.py": "03f419044b2f2327a91a1507bfc4f97b4b07cda840ef3c3bfc6dc02da0e46ebf",
+    "tests/unit/deploy/test_brain_clock_proc_identity.py": "a0947eae603b3101ef3cff8250281eb9efd21a10c57b888cf7814ea339cc4972",
+    "tests/unit/deploy/test_brain_spawn_helper.py": "989c9a346f62f4dfefcc27d457f91e09282e920f3b038f803379c1a21a2cbe30",
+    "tests/unit/deploy/test_image_context.py": "a31d644bbfb920dae27b34682b6215cff9158a0181c1f41efce2f129e2e17602"
+  },
+  "continuation": "At most one retained case, only after actual FD/no-child ECHILD/path/shared-custody/hash fence; original early exception retained and reraised/grouped; no cleanup/ACK inference.",
+  "conjunctions": {
+    "resources": {
+      "all_old_atoms_exact": 27
+    },
+    "driver": {
+      "all_old_atoms_exact": 22
+    },
+    "passed": {
+      "all_old_atoms_exact": 5
+    }
+  }
+}

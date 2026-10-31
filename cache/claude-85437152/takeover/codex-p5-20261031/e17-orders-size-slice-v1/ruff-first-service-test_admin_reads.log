@@ -1,0 +1,13 @@
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\unit\service\test_admin_reads.py:152:50
+    |
+150 |     before = changes(owner)
+151 |     if fault == "sql":
+152 |         with pytest.raises(AdminReadError, match="^ADMIN_READ_DATABASE_UNAVAILABLE$"):
+    |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+153 |             asyncio.run(AdminReadRepository(owner).orders(RiskBook.LIVE, 1))
+154 |     assert read(StoreAdminReads(owner, timeout_ms=500), orders()) is None
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+Found 1 error.

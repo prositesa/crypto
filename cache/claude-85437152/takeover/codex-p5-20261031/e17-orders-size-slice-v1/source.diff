@@ -1,0 +1,396 @@
+--- /dev/null
++++ src/trader/store/repos/admin.py
+@@ -0,0 +1,66 @@
++"""E17 LIVE orders only, verified on the existing core.db single writer."""
++
++from __future__ import annotations
++
++import sqlite3
++from dataclasses import dataclass
++from typing import TYPE_CHECKING
++
++from trader.store.audit_db import AuditLog, now
++from trader.store.repos.base import RepositoryError, load_row
++from trader.store.repos.models import OrderRow
++from trader.store.writer_thread import WriterThread
++from trader_domain.admin_wire import MAX_ROWS
++from trader_domain.risk_intent import RiskBook
++
++if TYPE_CHECKING:
++    from trader.store.connection import WriterConnection
++
++
++class AdminReadError(ValueError):
++    """Closed unavailability; never export native SQL or venue error text."""
++
++
++@dataclass(frozen=True, slots=True)
++class ReadSnapshot:
++    as_of_utc_ns: int
++    rows: tuple[OrderRow, ...]
++
++
++class AdminReadRepository:
++    def __init__(self, owner: WriterThread) -> None:
++        if (
++            type(owner) is not WriterThread
++            or owner.settings.path.name != "core.db"
++            or owner.schema.database_name != "core.db"
++        ):
++            raise AdminReadError("ADMIN_READ_CORE_OWNER_REQUIRED")
++        self.owner = owner
++
++    async def orders(self, book: RiskBook, limit: int) -> ReadSnapshot:
++        if type(book) is not RiskBook or book is not RiskBook.LIVE:
++            raise AdminReadError("ADMIN_READ_BOOK_REFUSED")
++        if type(limit) is not int or not 1 <= limit <= MAX_ROWS:
++            raise AdminReadError("ADMIN_READ_LIMIT_REFUSED")
++
++        def read(writer: WriterConnection) -> ReadSnapshot:
++            if writer.settings != self.owner.settings:
++                raise AdminReadError("ADMIN_READ_OWNER_CHANGED")
++            AuditLog(writer, self.owner.clock).verify_new()
++            keys = writer.query(
++                'SELECT client_id FROM "order" WHERE book=? '
++                "ORDER BY ts_utc_ns DESC,client_id DESC LIMIT ?",
++                (book.value, limit),
++            )
++            result: list[OrderRow] = []
++            for key in keys:
++                row = load_row(writer, OrderRow, key, self.owner.clock)
++                if row is None or row.book is not book:
++                    raise RepositoryError("ADMIN_ORDER_CHANGED")
++                result.append(row)
++            return ReadSnapshot(now(self.owner.clock), tuple(result))
++
++        try:
++            return await self.owner.run(read)
++        except sqlite3.Error:
++            raise AdminReadError("ADMIN_READ_DATABASE_UNAVAILABLE") from None
+--- /dev/null
++++ src/trader/sys/service/admin_reads.py
+@@ -0,0 +1,110 @@
++"""E17 exact safe LIVE orders projection; every other read stays uncomposed."""
++
++from __future__ import annotations
++
++import asyncio
++import re
++from typing import TYPE_CHECKING
++
++from trader.admin.api.api import ReadResult
++from trader.store.audit_db import AuditIntegrityError
++from trader.store.errors import StoreError
++from trader.store.migrate import MigrationError
++from trader.store.repos.admin import AdminReadError, AdminReadRepository
++from trader.store.repos.base import RepositoryError
++from trader.store.writer_thread import WriterClosedError
++from trader_domain.admin_wire import (
++    MAX_TEXT,
++    AdminRequest,
++    OrdersListRequest,
++    ReadReply,
++    Row,
++    Scalar,
++    decode_request,
++    encode_reply,
++    encode_request,
++)
++from trader_domain.contract_family import decimal_text
++from trader_domain.exchange_models import OrderKind, Side
++from trader_domain.exec_machine import OrderState
++from trader_domain.risk_intent import RiskBook
++
++if TYPE_CHECKING:
++    from trader.store.repos.models import OrderRow
++    from trader.store.writer_thread import WriterThread
++
++_TOKEN = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:/-]*", re.ASCII)
++
++
++def _text(value: str | None) -> str | None:
++    if value is not None and (
++        type(value) is not str or len(value) > MAX_TEXT or _TOKEN.fullmatch(value) is None
++    ):
++        raise AdminReadError("ADMIN_PROJECTION_TEXT_REFUSED")
++    return value
++
++
++def _row(**values: Scalar) -> Row:
++    return tuple(values.items())
++
++
++def _order(value: OrderRow) -> Row:
++    # er/raw exchange text and internal authorization references are never projected.
++    state = "TRIGGERED" if value.state == "TRIGGERED" else OrderState(value.state).value
++    return _row(
++        client_id=_text(value.client_id),
++        book=value.book.value,
++        venue_id=value.venue_id.value,
++        venue=value.venue.value,
++        symbol=_text(value.symbol),
++        order_id=_text(value.order_id),
++        kind=OrderKind(value.kind).value,
++        side=None if value.side is None else Side(value.side).value,
++        state=state,
++        qty=None if value.qty is None else decimal_text(value.qty),
++        price=None if value.price is None else decimal_text(value.price),
++        cum_qty=decimal_text(value.cum_qty),
++        reduce_only=value.reduce_only,
++        revision=value.revision,
++        ts_utc_ns=value.ts_utc_ns,
++    )
++
++
++class StoreAdminReads:
++    def __init__(self, owner: WriterThread, *, timeout_ms: int) -> None:
++        if type(timeout_ms) is not int or timeout_ms <= 0:
++            raise AdminReadError("ADMIN_READ_WAIT_REQUIRED")
++        self._repository = AdminReadRepository(owner)
++        self._timeout_ms = timeout_ms
++
++    async def read(self, request: AdminRequest) -> ReadResult | None:
++        try:
++            checked = decode_request(encode_request(request))
++            if not isinstance(checked, OrdersListRequest) or checked.book is not RiskBook.LIVE:
++                return None
++            async with asyncio.timeout(self._timeout_ms / 1000):
++                orders = await self._repository.orders(checked.book, checked.limit)
++                result = ReadResult(orders.as_of_utc_ns, tuple(_order(row) for row in orders.rows))
++                encode_reply(
++                    ReadReply(
++                        v=1,
++                        request_id=checked.request_id,
++                        verb=checked.verb,
++                        as_of_utc_ns=result.as_of_utc_ns,
++                        rows=result.rows,
++                    )
++                )
++        except (
++            AdminReadError,
++            RepositoryError,
++            AuditIntegrityError,
++            StoreError,
++            MigrationError,
++            WriterClosedError,
++            TimeoutError,
++            ValueError,
++            TypeError,
++        ):
++            return None
++        else:
++            return result
+--- /dev/null
++++ tests/unit/service/test_admin_reads.py
+@@ -0,0 +1,211 @@
++"""LIVE orders Store integration DATA; no exchange, service or native-peer acceptance."""
++
++import asyncio
++from pathlib import Path
++from threading import Event
++from typing import cast
++
++import pytest
++
++from tests.unit.execution.test_journal_model import make_record
++from tests.unit.store.conftest import clock as clock  # noqa: PLC0414 - fixture registration
++from tests.unit.store.conftest import data_dir as data_dir  # noqa: PLC0414 - fixture registration
++from tests.unit.store.e4_support import owner as owner  # noqa: PLC0414 - fixture registration
++from tests.unit.store.support import timeout_s
++from tests.unit.store.test_amendments import observed
++from trader.admin.api.api import ReadResult
++from trader.store.audit_db import AuditLog
++from trader.store.journal_db import DbJournal
++from trader.store.migrate import paper_database_settings
++from trader.store.repos.admin import AdminReadError, AdminReadRepository
++from trader.store.writer_thread import WriterThread
++from trader.sys.service.admin_reads import StoreAdminReads, _order
++from trader_domain.admin_wire import (
++    AdminRequest,
++    JournalTailRequest,
++    OrdersListRequest,
++    ReadReply,
++    encode_reply,
++)
++from trader_domain.clock import ManualClock
++from trader_domain.health_wire import WireError
++from trader_domain.risk_intent import RiskBook
++
++
++def orders(limit: int = 5, book: RiskBook = RiskBook.LIVE) -> OrdersListRequest:
++    return OrdersListRequest(v=1, request_id="orders-1", verb="orders.list", book=book, limit=limit)
++
++
++def read(adapter: StoreAdminReads, request_: AdminRequest) -> ReadResult | None:
++    return asyncio.run(adapter.read(request_))
++
++
++def changes(owner: WriterThread) -> tuple[object, ...]:
++    return owner.call(
++        lambda writer: (
++            writer.query("SELECT total_changes()"),
++            AuditLog(writer, owner.clock).head(),
++            writer.query("SELECT COUNT(*) FROM event_outbox"),
++        )
++    )
++
++
++def test_orders_are_verified_bounded_stably_ordered_and_never_write(owner: WriterThread) -> None:
++    journal = DbJournal(owner, timeout_ms=500)
++    records = [make_record(seed) for seed in (0, 2, 1)]
++    for record in records:
++        journal.reserve(record)
++    before = changes(owner)
++    result = read(StoreAdminReads(owner, timeout_ms=500), orders(2))
++    assert result is not None
++    assert result.as_of_utc_ns == owner.clock.now_utc_ns()
++    assert [dict(row)["client_id"] for row in result.rows] == [
++        str(records[1].client_id),
++        str(records[2].client_id),
++    ]
++    first = dict(result.rows[0])
++    assert (first["qty"], first["cum_qty"], first["state"], first["reduce_only"]) == (
++        "1",
++        "0",
++        "CREATED",
++        False,
++    )
++    assert set(first) == {
++        "client_id",
++        "book",
++        "venue_id",
++        "venue",
++        "symbol",
++        "order_id",
++        "kind",
++        "side",
++        "state",
++        "qty",
++        "price",
++        "cum_qty",
++        "reduce_only",
++        "revision",
++        "ts_utc_ns",
++    }
++    assert changes(owner) == before
++
++
++def test_wrong_database_owner_is_refused_not_silently_queried(
++    tmp_path: Path,
++    clock: ManualClock,
++) -> None:
++    path = tmp_path / "paper"
++    path.mkdir()
++    paper = WriterThread(paper_database_settings(path, busy_timeout_ms=500), clock)
++    try:
++        with pytest.raises(AdminReadError, match="CORE_OWNER_REQUIRED"):
++            StoreAdminReads(paper, timeout_ms=500)
++    finally:
++        paper.close()
++
++
++def test_read_wait_budget_and_cancellation_do_not_turn_late_reads_into_writes(
++    owner: WriterThread,
++) -> None:
++    started, release = Event(), Event()
++
++    def block(_writer: object) -> None:
++        started.set()
++        assert release.wait(timeout_s())
++
++    async def scenario() -> None:
++        blocked = asyncio.create_task(owner.run(block))
++        try:
++            assert await asyncio.to_thread(started.wait, timeout_s())
++            assert await StoreAdminReads(owner, timeout_ms=1).read(orders()) is None
++            pending = asyncio.create_task(StoreAdminReads(owner, timeout_ms=500).read(orders()))
++            turn = asyncio.Event()
++            asyncio.get_running_loop().call_soon(turn.set)
++            await turn.wait()
++            assert not pending.done()
++            pending.cancel()
++            with pytest.raises(asyncio.CancelledError):
++                await pending
++        finally:
++            release.set()
++            await blocked
++
++    before = changes(owner)
++    asyncio.run(scenario())
++    assert changes(owner) == before
++
++
++@pytest.mark.parametrize("fault", ["tamper", "sql", "unsafe"])
++def test_real_materialized_or_sql_failure_is_unavailable_without_write(
++    owner: WriterThread,
++    fault: str,
++) -> None:
++    if fault == "unsafe":
++        observed(owner, order_id="unsafe\n")
++    else:
++        DbJournal(owner, timeout_ms=500).reserve(make_record())
++        statement = (
++            'UPDATE "order" SET cum_qty=9,revision=revision+1'
++            if fault == "tamper"
++            else 'DROP TABLE "order"'
++        )
++        owner.call(lambda writer: writer.execute(statement))
++    before = changes(owner)
++    if fault == "sql":
++        with pytest.raises(AdminReadError, match=r"^ADMIN_READ_DATABASE_UNAVAILABLE$"):
++            asyncio.run(AdminReadRepository(owner).orders(RiskBook.LIVE, 1))
++    assert read(StoreAdminReads(owner, timeout_ms=500), orders()) is None
++    assert changes(owner) == before
++
++
++@pytest.mark.parametrize("bad", [True, 0, -1, 501, "1"])
++def test_bounds_and_unsafe_request_are_refused(owner: WriterThread, bad: object) -> None:
++    before = changes(owner)
++    with pytest.raises(AdminReadError, match="LIMIT_REFUSED"):
++        asyncio.run(AdminReadRepository(owner).orders(RiskBook.LIVE, cast("int", bad)))
++    assert (
++        read(StoreAdminReads(owner, timeout_ms=500), orders().model_copy(update={"limit": bad}))
++        is None
++    )
++    assert changes(owner) == before
++
++
++@pytest.mark.parametrize("bad", [True, 0, -1, "500"])
++def test_wait_requires_explicit_native_positive_bound(owner: WriterThread, bad: object) -> None:
++    with pytest.raises(AdminReadError, match="WAIT_REQUIRED"):
++        StoreAdminReads(owner, timeout_ms=cast("int", bad))
++
++
++def test_uncomposed_and_closed_owner_never_claim_other_books(owner: WriterThread) -> None:
++    adapter = StoreAdminReads(owner, timeout_ms=500)
++    before = changes(owner)
++    with pytest.raises(AdminReadError, match="BOOK_REFUSED"):
++        asyncio.run(AdminReadRepository(owner).orders(RiskBook.PAPER, 1))
++    assert read(adapter, orders(book=RiskBook.PAPER)) is None
++    assert (
++        read(adapter, JournalTailRequest(v=1, request_id="j", verb="journal.tail", limit=1)) is None
++    )
++    assert changes(owner) == before
++    owner.close()
++    assert read(adapter, orders()) is None
++
++
++def test_full_frame_cap_refuses_actual_large_safe_order_rows(owner: WriterThread) -> None:
++    for index in range(500):
++        observed(owner, client_id=f"entL00{index:026d}", order_id="A" * 512)
++    before = changes(owner)
++    snapshot = asyncio.run(AdminReadRepository(owner).orders(RiskBook.LIVE, 500))
++    assert len(snapshot.rows) == 500
++    with pytest.raises(WireError):
++        encode_reply(
++            ReadReply(
++                v=1,
++                request_id="cap",
++                verb="orders.list",
++                as_of_utc_ns=snapshot.as_of_utc_ns,
++                rows=tuple(_order(row) for row in snapshot.rows),
++            )
++        )
++    adapter = StoreAdminReads(owner, timeout_ms=int(timeout_s() * 1000))
++    assert read(adapter, orders(500)) is None
++    assert changes(owner) == before

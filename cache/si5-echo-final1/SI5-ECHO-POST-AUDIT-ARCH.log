@@ -1,0 +1,13 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture/test_import_contracts.py tests/architecture/test_import_contracts_sb.py tests/architecture/test_ctl_risk_scope.py tests/unit/ctl/test_market_scope.py
+........................................................................ [ 19%]
+........................................................................ [ 38%]
+........................................................................ [ 57%]
+........................................................................ [ 77%]
+........................................................................ [ 96%]
+.............                                                            [100%]
+373 passed in 127.41s (0:02:07)
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-31T20:39:02.975705+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 156448, "steps": {"snapshot": {"exit": 0, "seconds": 24.3, "tail": "{\"files\": 2024, \"directories\": 183, \"skipped\": 0}", "files": 2024, "directories": 183, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 129.4, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 373}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN SI5-ECHO-POST-AUDIT-ARCH: pytest-B

@@ -1,0 +1,62 @@
+{
+  "format": "p5.e17.orders-first-capability.READY.v1",
+  "state": "READY_STATIC_ONLY",
+  "claim_sha256": "2063530d9d0964b43eeb2488aa63603c49d07067cc4b9839f315615e261fbac1",
+  "source_basis": "canonical main558ba7 + unchanged preserved full E17 original",
+  "source": {
+    "src/trader/store/repos/admin.py": "3323adc690857cda414f7ffc736412b05b89d6771ebd270a773ac7c7fa91c718",
+    "src/trader/sys/service/admin_reads.py": "6ef7ed6a46f7d8cc06aeedf730d6f4bb527ace7a4edcbdc3188048ef95b0a097",
+    "tests/unit/service/test_admin_reads.py": "ac9e3d84eb22e18f5a0edd82ac8f71b375a35be2c3e6fdd16ad178cbeacbb341"
+  },
+  "added_lines": 387,
+  "line_count": {
+    "src/trader/store/repos/admin.py": 66,
+    "src/trader/sys/service/admin_reads.py": 110,
+    "tests/unit/service/test_admin_reads.py": 211
+  },
+  "static": "Exact canonical main config full Ruff+format and locked strict mypy on all3 PASS. Initial Ruff regex literal stop and legacy JSON-metadata proof assumption stop retained; current fast-cache metadata confirms actual3 proposal modules. No native execution.",
+  "input_pins": {
+    "pyproject.toml": "ce01fa674d0aaeaeabf70686ed79059981547f4b208a4de8b149c80662582ee6",
+    "src/trader/admin/api/api.py": "a4dbbf4460d0e3fbed5b0d6f1a7bdc986d808fd7701970badd82e223ca67ede9",
+    "src/trader_domain/admin_wire.py": "a5a0725af3b44477582df70ce4d89619dee6288c72af5691c5be505d0586a542",
+    "src/trader/store/writer_thread.py": "f2220c640c3e935731ce78ac45b12288583648f1e4ca66f045ddf29a1221ee56",
+    "src/trader/store/connection.py": "9afb2c6047e85165ad2d3a94f7fd70a369ec3707b7e1666eb999cfbbf22db68f",
+    "src/trader/store/audit_db.py": "d0cd6a3100e8a5523a812dc96ac35555c92f99653a9987d2ec2c64f3b17e1df5",
+    "src/trader/store/repos/base.py": "93154fd8cfb64054eba5b0eadcbb0ef045d3ee9b7bf6a075976dcee32cfcd6df",
+    "src/trader/store/repos/models.py": "42d14e30ca8367285d62e76d61a4dde08c5039a4543496d1fc00800aa7b39b1d",
+    "tests/unit/store/e4_support.py": "91daf92f289f30e2ec997ee6f84f2c5fcdd79c484c00632c6abac4d2161ec6f5",
+    "tests/unit/store/conftest.py": "547a26b6ec581ed62a49c49958902854a7cad622a6c8d782a8ff94298b70acd2",
+    "tests/unit/store/support.py": "4ac18df31116b2a536c2c12542b0ad870b3b58b568c98d52c4ac3a3cd36f4570",
+    "tests/unit/execution/test_journal_model.py": "9921fe8ca74a89554d600a8bd55829c97f757a226a144d6632421fcfd2f6c4fd",
+    "tests/unit/store/test_amendments.py": "a63d409e49fac4d9fbc9f194f8e9901b0e367f5005c65b4540d0b7d01374ea64"
+  },
+  "proofs": {
+    "CLAIM-before-code.json": "2063530d9d0964b43eeb2488aa63603c49d07067cc4b9839f315615e261fbac1",
+    "source-inputs-before.json": "1c5a033d303e9ad9042262e7109c8ff0a46693456cf6ac0821cb1ffc2fd1ca45",
+    "source-inputs-after.json": "1c5a033d303e9ad9042262e7109c8ff0a46693456cf6ac0821cb1ffc2fd1ca45",
+    "selectors.json": "9521cc4c0dd80dffbf9128031deb8e6dd5200a2e211b576d1692eb57afa13c60",
+    "AST-proof.json": "1a92e026564e6922b1ac0e5c1a3a992c77f18a7208980146b54578e73623444a",
+    "static-final.json": "5fb60a1ac45aea8067ba3bf9801b6ab0010a7b56541c03ca292e92ef629244a6",
+    "mypy-final.log": "281a094c39385b4d7b53e5db635f52158036861433c2a4975b9039e77a627a24",
+    "mypy-module-resolution.json": "9ae84da904cac8670c156a90adfef660facf64cad60cefd87a4a7d91e6342084",
+    "source.diff": "7cc31a6e8ae3da672c4da7c9a9c142f7ec157cf95a113696e0d6feb8a190c06e"
+  },
+  "tests": {
+    "functions": 8,
+    "cases": 17,
+    "scope": "Actual E4 Store/single owner/native rows DATA: order ordering/projection/no-write; real paper owner refusal; writer queue timeout/cancellation; SQL failure/tamper/unsafe public metadata; strict native bounds and unsafe request copy; unsupported/PAPER/closed owner; actual500 safe rows with independent native frame cap oracle."
+  },
+  "API": [
+    "AdminReadRepository(owner: WriterThread).orders(book: RiskBook, limit: int) -> ReadSnapshot (async, LIVE orders only)",
+    "StoreAdminReads(owner: WriterThread, *, timeout_ms: int).read(request: AdminRequest) -> ReadResult | None (async)"
+  ],
+  "remaining": [
+    "Parent adopts into bounded branch, first meaningful native tests/gates/review/merge.",
+    "Existing AdminApi port consumer exists; actual Store/runtime/service composition intentionally not in this3-file slice.",
+    "All other read producers stay None/unavailable; original full E17 source/tests/native bundle retained unchanged for subsequent slices.",
+    "No native Core1001/peer/factory/ARM/router/vault/fullphase acceptance from these DATA controls.",
+    "Final SIZE and phase acceptance remain parent-owned; 387 includes all new code/tests/blank lines."
+  ],
+  "native_executed": false,
+  "phase_ready": false
+}

@@ -1,0 +1,113 @@
+try-except-pass: `try`-`except`-`pass` detected, consider logging the exception
+    --> tests\unit\deploy\test_brain_status_cancel_native.py:1326:5
+     |
+1324 |           if len(data) <= _CAP:
+1325 |               channel.send(data, socket.MSG_DONTWAIT | socket.MSG_NOSIGNAL)
+1326 | /     except BaseException:  # noqa: BLE001 -- bounded nonblocking observation only.
+1327 | |         pass
+     | |____________^
+
+os-listdir: Use `pathlib.Path.iterdir()` instead.
+    --> tests\unit\deploy\test_brain_status_cancel_native.py:1369:13
+     |
+1367 |     result = {}
+1368 |     vanished = 0
+1369 |     names = os.listdir("/proc/self/fd")
+     |             ^^^^^^^^^^
+1370 |     _need(len(names) <= 1024, "OWNED_DESCRIPTOR_BOUND")
+1371 |     for name in names:
+     |
+help: Replace with `Path(...).iterdir()`
+
+os-listdir: Use `pathlib.Path.iterdir()` instead.
+    --> tests\unit\deploy\test_brain_status_cancel_native.py:1404:15
+     |
+1402 |     else:
+1403 |         raise AssertionError("EARLY_CHILD_DEBT_REMAINS")
+1404 |     _need(set(os.listdir("/run")) == run_names, "EARLY_RUN_FIXTURE_CLEANUP_REQUIRED")
+     |               ^^^^^^^^^^
+1405 |     _need(
+1406 |         not any(p.exists() for p in (_IMAGE, _RUN, _HOME, Path("/data/brain"))),
+     |
+help: Replace with `Path(...).iterdir()`
+
+os-listdir: Use `pathlib.Path.iterdir()` instead.
+    --> tests\unit\deploy\test_brain_status_cancel_native.py:1411:13
+     |
+1409 |     _need(Path("/data").exists() is data_exists, "EARLY_DATA_PARENT_CLEANUP_REQUIRED")
+1410 |     _need(
+1411 |         set(os.listdir("/scratch")) == {"ir26-context.DATA.json"},
+     |             ^^^^^^^^^^
+1412 |         "EARLY_CONTEXT_DIRECTORY_CLEANUP_REQUIRED",
+1413 |     )
+     |
+help: Replace with `Path(...).iterdir()`
+
+os-listdir: Use `pathlib.Path.iterdir()` instead.
+    --> tests\unit\deploy\test_brain_status_cancel_native.py:1464:21
+     |
+1462 |     _need(not shared.exists(), "SHARED_CORE_DATA_MUST_BE_ABSENT")
+1463 |     descriptors = _descriptor_fence()
+1464 |     run_names = set(os.listdir("/run"))
+     |                     ^^^^^^^^^^
+1465 |     data_exists = Path("/data").exists()
+1466 |     errors: list[BaseException] = []
+     |
+help: Replace with `Path(...).iterdir()`
+
+blind-except: Do not catch blind exception: `BaseException`
+    --> tests\unit\deploy\test_brain_status_cancel_native.py:1470:16
+     |
+1468 |         try:
+1469 |             _case_process(early=True)
+1470 |         except BaseException as error:
+     |                ^^^^^^^^^^^^^
+1471 |             errors.append(error)
+1472 |         if not errors:
+     |
+
+blind-except: Do not catch blind exception: `BaseException`
+    --> tests\unit\deploy\test_brain_status_cancel_native.py:1478:20
+     |
+1476 |             try:
+1477 |                 held, stamp, digest = _retained_fence(descriptors, run_names, data_exists)
+1478 |             except BaseException as error:
+     |                    ^^^^^^^^^^^^^
+1479 |                 errors.append(error)
+1480 |             else:
+     |
+
+blind-except: Do not catch blind exception: `BaseException`
+    --> tests\unit\deploy\test_brain_status_cancel_native.py:1484:28
+     |
+1482 |                     try:
+1483 |                         _case_process(early=False)
+1484 |                     except BaseException as error:
+     |                            ^^^^^^^^^^^^^
+1485 |                         errors.append(error)
+1486 |                     try:
+     |
+
+blind-except: Do not catch blind exception: `BaseException`
+    --> tests\unit\deploy\test_brain_status_cancel_native.py:1492:28
+     |
+1490 |                             "RETAINED_SHARED_IDENTITY_OR_HASH_CHANGED",
+1491 |                         )
+1492 |                     except BaseException as error:
+     |                            ^^^^^^^^^^^^^
+1493 |                         errors.append(error)
+1494 |                 finally:
+     |
+
+blind-except: Do not catch blind exception: `BaseException`
+    --> tests\unit\deploy\test_brain_status_cancel_native.py:1510:16
+     |
+1508 |                 )
+1509 |                 shared.unlink()
+1510 |         except BaseException as error:
+     |                ^^^^^^^^^^^^^
+1511 |             errors.append(error)
+1512 |     if len(errors) == 1:
+     |
+
+Found 10 errors.

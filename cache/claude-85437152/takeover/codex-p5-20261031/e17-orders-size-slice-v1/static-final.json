@@ -1,0 +1,60 @@
+{
+  "state": "PASS_STATIC_ONLY",
+  "checks": [
+    {
+      "path": "src/trader/store/repos/admin.py",
+      "check": "Ruff full current canonical main config",
+      "exit": 0,
+      "log": "ruff-final-repos-admin.log"
+    },
+    {
+      "path": "src/trader/store/repos/admin.py",
+      "check": "format",
+      "exit": 0,
+      "log": "format-final-repos-admin.log"
+    },
+    {
+      "path": "src/trader/sys/service/admin_reads.py",
+      "check": "Ruff full current canonical main config",
+      "exit": 0,
+      "log": "ruff-final-service-admin_reads.log"
+    },
+    {
+      "path": "src/trader/sys/service/admin_reads.py",
+      "check": "format",
+      "exit": 0,
+      "log": "format-final-service-admin_reads.log"
+    },
+    {
+      "path": "tests/unit/service/test_admin_reads.py",
+      "check": "Ruff full current canonical main config",
+      "exit": 0,
+      "log": "ruff-final-service-test_admin_reads.log"
+    },
+    {
+      "path": "tests/unit/service/test_admin_reads.py",
+      "check": "format",
+      "exit": 0,
+      "log": "format-final-service-test_admin_reads.log"
+    },
+    {
+      "check": "locked strict mypy 3-source",
+      "exit": 0,
+      "log": "mypy-final.log",
+      "MYPYPATH": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\takeover\\codex-p5-20261031\\e17-orders-size-slice-v1\\files\\src",
+        "C:\\Users\\NSDAA\\CRYPTO\\src",
+        "C:\\Users\\NSDAA\\CRYPTO"
+      ]
+    }
+  ],
+  "line_count": {
+    "tests/unit/service/test_admin_reads.py": 211,
+    "src/trader/sys/service/admin_reads.py": 110,
+    "src/trader/store/repos/admin.py": 66
+  },
+  "changed_lines": 387,
+  "config_path": "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+  "config_sha256": "ce01fa674d0aaeaeabf70686ed79059981547f4b208a4de8b149c80662582ee6",
+  "native_executed": false
+}

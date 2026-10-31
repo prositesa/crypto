@@ -1,0 +1,67 @@
+{
+  "format": "p5.e17.orders-first-capability.AST-applicability.v1",
+  "new_only_main_paths_absent": true,
+  "main_input_pins_held": {
+    "pyproject.toml": "ce01fa674d0aaeaeabf70686ed79059981547f4b208a4de8b149c80662582ee6",
+    "src/trader/admin/api/api.py": "a4dbbf4460d0e3fbed5b0d6f1a7bdc986d808fd7701970badd82e223ca67ede9",
+    "src/trader_domain/admin_wire.py": "a5a0725af3b44477582df70ce4d89619dee6288c72af5691c5be505d0586a542",
+    "src/trader/store/writer_thread.py": "f2220c640c3e935731ce78ac45b12288583648f1e4ca66f045ddf29a1221ee56",
+    "src/trader/store/connection.py": "9afb2c6047e85165ad2d3a94f7fd70a369ec3707b7e1666eb999cfbbf22db68f",
+    "src/trader/store/audit_db.py": "d0cd6a3100e8a5523a812dc96ac35555c92f99653a9987d2ec2c64f3b17e1df5",
+    "src/trader/store/repos/base.py": "93154fd8cfb64054eba5b0eadcbb0ef045d3ee9b7bf6a075976dcee32cfcd6df",
+    "src/trader/store/repos/models.py": "42d14e30ca8367285d62e76d61a4dde08c5039a4543496d1fc00800aa7b39b1d",
+    "tests/unit/store/e4_support.py": "91daf92f289f30e2ec997ee6f84f2c5fcdd79c484c00632c6abac4d2161ec6f5",
+    "tests/unit/store/conftest.py": "547a26b6ec581ed62a49c49958902854a7cad622a6c8d782a8ff94298b70acd2",
+    "tests/unit/store/support.py": "4ac18df31116b2a536c2c12542b0ad870b3b58b568c98d52c4ac3a3cd36f4570",
+    "tests/unit/execution/test_journal_model.py": "9921fe8ca74a89554d600a8bd55829c97f757a226a144d6632421fcfd2f6c4fd",
+    "tests/unit/store/test_amendments.py": "a63d409e49fac4d9fbc9f194f8e9901b0e367f5005c65b4540d0b7d01374ea64"
+  },
+  "retained_full_bundle_unchanged": {
+    "src/trader/store/repos/admin.py": "95d494053690f6813f640c2c110b505c376015ea728b914a3b57fe57fa9cd376",
+    "src/trader/sys/service/admin_reads.py": "e0986ecac5587c5b09bd25c286232ffeaf39a0355a02a1d5d5b10c9a932e7fa7",
+    "tests/unit/service/test_admin_reads.py": "694d712e02252d996aa5fda9c8e1a9043897a650b88f9dc103230f2a21279cf6"
+  },
+  "effective_plans_held": {
+    ".cache/p5-design/PLAN.md": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+    ".cache/si-design/PLAN.md": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d"
+  },
+  "copied_exact_function_AST": {
+    "_text": "ecbcdcbf012283b1c600978a5db3e263ca50ae63e2001f12b72bfabb0599c833",
+    "_row": "8585f3bbf08fc9df6dfadbc023b2ccc040c805920d7276d7242234d922be7e56",
+    "_order": "594f4af6c2fa74dcc12987ebac39df5ba14e2fcb11eb363d8becb1e1c33db875"
+  },
+  "copied_exact_test_or_helper_AST": {
+    "orders": "6be0090b3fde65497854b3ed1233a44d2b99a43485bbb638a08382ec6cface40",
+    "read": "19fa7bbb4b7967f7a32a4255503ab14fa016f653a01b96ada3228275e216e18e",
+    "changes": "837410a2614ebd3f7c9a0034f3e4c765f241aa8de985c96ed715accac89cfb43",
+    "test_orders_are_verified_bounded_stably_ordered_and_never_write": "1744f12dca6f5ed6336c051ed41cd5f7d67c9d5a1e3acc3f336acf1fcf58dcc8",
+    "test_wrong_database_owner_is_refused_not_silently_queried": "25d29c8fb400fd642b46e13bf9fc9387f8e7645dabf8245bcc4f23810a25f19c",
+    "test_read_wait_budget_and_cancellation_do_not_turn_late_reads_into_writes": "24ab987d6715bc5e73de53b8a4c07e3898f21c3a890d17fd8603e14f0da1875f"
+  },
+  "core_owner_constructor_AST_held": true,
+  "fixed_SQL_query_row_loop_snapshot_AST_held": true,
+  "owner_identity_and_Audit_verify_new_AST_held": true,
+  "Store_only_SQLite_error_translation_handler_AST_held": true,
+  "strict_decode_encode_revalidation_and_closed_failure_handler_AST_held": true,
+  "intentional_slice_delta": [
+    "LIVE-only repository selection; exact same native limit ceiling500.",
+    "Only orders.list service branch; every other read and non-LIVE book unavailable.",
+    "Explicit positive native timeout required; cancellation propagates; safe projection and actual full response codec retained.",
+    "No future fills/journal/risk/authority/composition/native source imported or claimed."
+  ],
+  "mypy_new_module_resolution_proved": true,
+  "size": {
+    "new_lines": {
+      "src/trader/store/repos/admin.py": 66,
+      "src/trader/sys/service/admin_reads.py": 110,
+      "tests/unit/service/test_admin_reads.py": 211
+    },
+    "total_added": 387,
+    "removed_main_lines": 0,
+    "limit": 400,
+    "ordinary_readable_Ruff100_column_no_shared_statement_lines": true
+  },
+  "no_WT_Git_native_tests_agents_actions": true,
+  "full_E17_629tests_612native_retained_not_replayed": true,
+  "phase_ready": false
+}

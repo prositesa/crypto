@@ -1,0 +1,92 @@
+{
+  "selectors": [
+    {
+      "selector": "tests/unit/service/test_admin_reads.py::test_orders_are_verified_bounded_stably_ordered_and_never_write",
+      "cases": 1,
+      "params": [],
+      "AST_sha256": "1744f12dca6f5ed6336c051ed41cd5f7d67c9d5a1e3acc3f336acf1fcf58dcc8"
+    },
+    {
+      "selector": "tests/unit/service/test_admin_reads.py::test_wrong_database_owner_is_refused_not_silently_queried",
+      "cases": 1,
+      "params": [],
+      "AST_sha256": "25d29c8fb400fd642b46e13bf9fc9387f8e7645dabf8245bcc4f23810a25f19c"
+    },
+    {
+      "selector": "tests/unit/service/test_admin_reads.py::test_read_wait_budget_and_cancellation_do_not_turn_late_reads_into_writes",
+      "cases": 1,
+      "params": [],
+      "AST_sha256": "24ab987d6715bc5e73de53b8a4c07e3898f21c3a890d17fd8603e14f0da1875f"
+    },
+    {
+      "selector": "tests/unit/service/test_admin_reads.py::test_real_materialized_or_sql_failure_is_unavailable_without_write",
+      "cases": 3,
+      "params": [
+        {
+          "names": [
+            "fault"
+          ],
+          "values": [
+            "tamper",
+            "sql",
+            "unsafe"
+          ]
+        }
+      ],
+      "AST_sha256": "b57a7915ae2b33526038c16825650fc3bbb941310bbc0cbf5b26f7a64355ba76"
+    },
+    {
+      "selector": "tests/unit/service/test_admin_reads.py::test_bounds_and_unsafe_request_are_refused",
+      "cases": 5,
+      "params": [
+        {
+          "names": [
+            "bad"
+          ],
+          "values": [
+            true,
+            0,
+            -1,
+            501,
+            "1"
+          ]
+        }
+      ],
+      "AST_sha256": "2162ddf446d5f90312e9a3755452ee0c1704c1ead5b7de75066c071028ed63a6"
+    },
+    {
+      "selector": "tests/unit/service/test_admin_reads.py::test_wait_requires_explicit_native_positive_bound",
+      "cases": 4,
+      "params": [
+        {
+          "names": [
+            "bad"
+          ],
+          "values": [
+            true,
+            0,
+            -1,
+            "500"
+          ]
+        }
+      ],
+      "AST_sha256": "8bf443510478ffc5033bc4629fa6699bb3194ef05439d9d2fc72c04f16165cbd"
+    },
+    {
+      "selector": "tests/unit/service/test_admin_reads.py::test_uncomposed_and_closed_owner_never_claim_other_books",
+      "cases": 1,
+      "params": [],
+      "AST_sha256": "98da79dad9b561fdeaa43e4ad449de423e89059590ecccfbb4b1cdc959a32c7b"
+    },
+    {
+      "selector": "tests/unit/service/test_admin_reads.py::test_full_frame_cap_refuses_actual_large_safe_order_rows",
+      "cases": 1,
+      "params": [],
+      "AST_sha256": "bf2d8e07d5b668efacdf3246f1f94c89dc78828693477288a2a14605888b07ae"
+    }
+  ],
+  "function_count": 8,
+  "case_count": 17,
+  "reserved_request_absent": true,
+  "native_executed": false
+}

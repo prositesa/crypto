@@ -1,0 +1,153 @@
+{
+  "format": "si5.same-batch-real-size185-and-architecture373-input-closure.v1",
+  "at_utc": "2026-10-31T20:44:35.283357+00:00",
+  "reviewer": "/root/p7_integrated_review",
+  "scope": "Same SG1 bugfix; actual reviewable final-bundle split and post-Audit current source scan applicability. No repeated source/native review or new task mapping.",
+  "status": "CLOSED_SIZE_FINDING_AND_CURRENT_ARCHITECTURE_INPUTS_ONLY_REQUIRED_ARM_FULLGATE_OPEN",
+  "prior_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\si5-auth-echo-remedy-20261031\\si5-integrated-review-v1\\review-before-real-size185-closure-295aead6.json",
+    "sha256": "295aead6bbfd30ea0c6a8057d2dbdc81c83511f4a6e2a8b158284261ff9e98ad"
+  },
+  "supersedes_b1_open_SIZE_disposition": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\si5-auth-echo-remedy-20261031\\si5-integrated-review-v1\\b1-final-dependency-and-SIZE-review.json",
+    "sha256": "03b90ebb749c6a059e9dff729a2b190bce8779efaea95974d4139e7c9906c3e0"
+  },
+  "candidate": {
+    "head": "8bcd814134f4498a473cfe502438cbbb6d4bc5b3",
+    "files": 2024,
+    "ZIP": "b5d2efc9e24a97ab53247eebd43fac0f9f65a586c9e45e3d7a9ed85017d8612a",
+    "manifest": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si5-echo-size185-final1\\manifest.json",
+      "sha256": "5567d3f4e1ab0b4c33f9022f147e82a534aa33f7e2de687176b6e422d6fc997b"
+    },
+    "all2024_expanded_source_and_ZIP_members_bytes_hashes_independently_checked": true,
+    "source_sha256": "c75e071012ef83ca35a9c29e674b5ae471c9fa6cbfe7923a8090b746375bc633",
+    "test40_sha256": "05e47293ad820ce3a76a3b09fea30fa2024f9ba30febc9fa34481a963c932877",
+    "b1_to_8bc_full_manifest_delta": [
+      "docs/HANDOFF.md",
+      "tests/safebox/gate/test_websock.py"
+    ],
+    "all_source_packages_grants_config_locks_Gate_sharedfixtures_and_architecture_inputs_held": true
+  },
+  "SIZE_finding": {
+    "id": "SI5-SIZE-FINAL-BUNDLE",
+    "status": "CLOSED_ON_REAL8BCD_FIX_ENDPOINT",
+    "basis": {
+      "effective_plan_sha256": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+      "refs": [
+        "923 SAFE_BOX includes both source and tests",
+        "955 SAFE_BOX >200 changed lines must be split",
+        "958 finalbundlebytes classifier, not commit count"
+      ],
+      "parent_git_final_numstat": [
+        "54\t9\tsrc/trader_safebox/gate/websock.py",
+        "122\t0\ttests/safebox/gate/test_websock.py"
+      ],
+      "SAFE_BOX_changed_lines": 185,
+      "independent_preimage_diff_count": {
+        "source": 67,
+        "test_additions": 122,
+        "total": 189
+      },
+      "all_algorithms_below200": "Parent finalGit185; independentalternate189. Including two coordination HANDOFF changed lines still below200. No source-only/test-LIGHT/commit-count exemption."
+    },
+    "split_proof": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\si5-auth-echo-remedy-20261031\\size-split-v1\\RESULT.json",
+      "sha256": "ee110b2cbf398502fb7580e55b84ffda01cfbf9116dce66208f91a1beb2e88f2"
+    },
+    "assertions_not_cut": "Same original old tests plus exact first2 genuine TLS causal functions40cases remain. Last2 new helper/signing functions5cases deferred intact to a separate follow-up goal; no old baseline function/assertion deleted.",
+    "real_source_goal": "Fix and actual-captured-auth causal40 remain one complete bugfix; follow-up adds five validation controls without modifying the fixed source. No approval/test weakening waiver."
+  },
+  "all45_preservation": {
+    "original_full45": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\si5-auth-echo-remedy-20261031\\size-split-v1\\full45-original.py",
+      "sha256": "40d7abe2494f73fe3edf356b0c4449655ac23391766e190c9485f349e822e6af"
+    },
+    "deferred_fragment": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\si5-auth-echo-remedy-20261031\\size-split-v1\\five-cases-followup.fragment.py",
+      "sha256": "37a624013400b47c82f774de7df39213098e1cf2d31f9b3dc4c06df01b23af7d"
+    },
+    "followup_functions": [
+      "test_actual_logon_signs_once_with_same_key_and_retains_exact_sent_values",
+      "test_public_auth_builder_bytes_match_single_signed_internal_frame"
+    ],
+    "followup_cases": 5,
+    "independent_AST_proof": "Originalfull45 SHA40d7 held; fragment exactly both full decorated function ASTs including nested sign spies, all assertions/signatures/parameters. Removing only those two definitions restores entire8bc module AST, so imports/globals/fixtures/all remaining functions and actualfirst40 bodies are exact.",
+    "current_absent5_not_counted_as_current_PASS": true,
+    "original40RED_and_original440PASS": "Retained exact original epochs/files/results; no rewritten counts or deleted evidence."
+  },
+  "actual_architecture": {
+    "result": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si5-echo-final1\\SI5-ECHO-POST-AUDIT-ARCH-result.json",
+      "sha256": "6f6fd4fbc76adb56b851981693fd9685f03c50fadc81a4fda2d02b940f7a5fa3"
+    },
+    "raw": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si5-echo-final1\\SI5-ECHO-POST-AUDIT-ARCH.log",
+      "sha256": "43b48e3f1c69d41fe278a4ec2f4280f11942a52a75b488e4aab4a72f71c3228d"
+    },
+    "summary": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si5-echo-final1\\source\\.cache\\linux-gate\\SI5-ECHO-POST-AUDIT-ARCH\\run-0001\\summary.json",
+      "sha256": "bcaa5659b8f05301be739a7a339ffd1ce23256d075e423e68935c49c7246cea1"
+    },
+    "head": "b1c8c7a6e92504f674491349f3055e1c044b02e3",
+    "files": 2024,
+    "ZIP": "a6eff9ed4c18eeb5c631771944fa857a5ae8cc782f57529e304062c5a8beb575",
+    "actual": "373PASS0other/skip/deselect onx86_64/Python3.14.8, legB, before-after sourceZIPimage held. Raw and summary/result exactly agree; headunknown retained.",
+    "input_bridge": "All product src/ files, package inventory, pyprojectce01, locks/grants/effective docs, actualAudit5, plugin/scanner/architecture/caller/rootconftest bytes are equal b1->8bc. Only removed2 new test bodies in test_websock, imports/globals/fixtures identical; selected373 do not collect or import that module.",
+    "scanner_input_paths": [
+      {
+        "path": "tests/architecture/test_import_contracts.py",
+        "lines": [
+          97,
+          98,
+          107,
+          108
+        ],
+        "fact": "Actual pyproject config plus run_import_linter(PROJECT_ROOT); linter checks source package tree and frozen plugin/config."
+      },
+      {
+        "path": "tests/architecture/test_import_contracts_sb.py",
+        "lines": [
+          41,
+          44,
+          71,
+          72,
+          85,
+          86,
+          89
+        ],
+        "fact": "Packages and signing import scans enumerate SRC_ROOT package files."
+      },
+      {
+        "path": "tests/architecture/test_ctl_risk_scope.py",
+        "lines": [
+          63,
+          65,
+          74
+        ],
+        "fact": "Source dependency map enumerates SRC_ROOT/**/*.py."
+      },
+      {
+        "path": "tests/unit/ctl/test_market_scope.py",
+        "lines": [
+          138,
+          140,
+          142
+        ],
+        "fact": "Production scope-literal scan iterates SRC_ROOT only; seeded fixtures/helpers/config are held."
+      }
+    ],
+    "conclusion": "Actual373 remains applicable to split8bc because all meaningful scanned/executed inputs held, not just testAST. No duplicate native required by this removal alone.",
+    "not_claimed": "No fresh435, no fresh440, no finalfullgate or ARM from this bridge."
+  },
+  "source_status": "CLOSED0 same exactc75 production and first40/old native-fixture input scope; no new production finding.",
+  "remaining": [
+    "Actual required ARM and authoritative fullgate on split final frozen source; parent executing later, none received at this checkpoint.",
+    "Final SAFE_BOX/manual class/vendor/approval/token/release conditions remain explicit, no authoritative classifier PASS asserted.",
+    "Expected-head verified merge, operational Linux service/credentials/Root/P0/target/release/deploy/wholeSI5/P5/P6 acceptance remain separate.",
+    "Deferred intact5 require their own future follow-up publication/qualification; not hidden in the current fix scope."
+  ],
+  "merge_ready": false,
+  "whole_phase_accepted": false,
+  "no_WT_Git_source_docs_native_router_agents_actions": true
+}

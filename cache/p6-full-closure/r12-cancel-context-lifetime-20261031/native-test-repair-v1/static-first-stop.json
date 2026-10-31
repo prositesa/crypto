@@ -1,0 +1,31 @@
+{
+  "all_green": false,
+  "commands": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "tests/unit/brain/test_status_cancel_cleanup_lifetime.py",
+        "tests/unit/service/test_brain_account_status_transport.py"
+      ],
+      "exit": 0,
+      "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "tests/unit/brain/test_status_cancel_cleanup_lifetime.py",
+        "tests/unit/service/test_brain_account_status_transport.py"
+      ],
+      "exit": 1,
+      "log_sha256": "d21c8a08641735842f7c503357bd64b33903d98ef60bdd0414df79f35d5bcc4e"
+    }
+  ],
+  "source_pins": {
+    "tests/unit/brain/test_status_cancel_cleanup_lifetime.py": "5c77a4bdf3d65d1fdddf0a4e919bc859de3d854d50ed1eb62b70497dd4301cf6",
+    "tests/unit/service/test_brain_account_status_transport.py": "f3e7eec102594d174cc10eb32005ba18623000ea1c84385b93cdb4df71d5c89a"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "tests/unit/brain/test_status_cancel_cleanup_lifetime.py": {
+    "changed_functions": [
+      "cancel"
+    ],
+    "other_functions_AST_held": 11
+  },
+  "tests/unit/service/test_brain_account_status_transport.py": {
+    "changed_functions": [
+      "test_actual_intent_expiry_never_executes_unsent_or_clears_sent_work",
+      "test_cancelled_status_rejects_late_report_done_and_wrong_session_ack",
+      "test_eof_fresh_hello_new_sid_and_elapsed_time_never_clear_unknown_work"
+    ],
+    "other_functions_AST_held": 16
+  }
+}

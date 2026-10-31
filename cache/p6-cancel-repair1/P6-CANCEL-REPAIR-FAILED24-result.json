@@ -1,0 +1,96 @@
+{
+  "head": "84585a3c17209ef9c4e73b1ccab930cc6ac786ae",
+  "archive_sha256": "f1cb686d40c4d899de89a641b4d96b53c7d65f2697261d5cd5a42792a591ac3d",
+  "file_count": 2178,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P6-CANCEL-REPAIR-FAILED24",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_dispatched_cancel_keeps_exact_permit_but_denies_admission_until_cleanup",
+    "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_foreign_or_stale_late_report_cannot_retire_the_current_permit",
+    "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_installation_admission_hold_does_not_block_deny_only_cleanup_or_clear_io_debt",
+    "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_known_unsent_or_already_clean_report_retires_immediately",
+    "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_late_clean_current_report_only_retires_cancelled_operation",
+    "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_popped_queue_without_delivery_proof_is_not_relabelled_unsent",
+    "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_real_retirement_custody_failure_preserves_io_debt_after_clean_ack",
+    "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_sending_cancel_retains_original_fence_input_until_late_clean_result",
+    "tests/unit/service/test_brain_account_status_transport.py::test_actual_intent_expiry_never_executes_unsent_or_clears_sent_work",
+    "tests/unit/service/test_brain_account_status_transport.py::test_cancelled_status_rejects_late_report_done_and_wrong_session_ack",
+    "tests/unit/service/test_brain_account_status_transport.py::test_eof_fresh_hello_new_sid_and_elapsed_time_never_clear_unknown_work"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-cancel-repair1\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-CANCEL-REPAIR-FAILED24",
+    "--",
+    "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_dispatched_cancel_keeps_exact_permit_but_denies_admission_until_cleanup",
+    "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_foreign_or_stale_late_report_cannot_retire_the_current_permit",
+    "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_installation_admission_hold_does_not_block_deny_only_cleanup_or_clear_io_debt",
+    "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_known_unsent_or_already_clean_report_retires_immediately",
+    "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_late_clean_current_report_only_retires_cancelled_operation",
+    "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_popped_queue_without_delivery_proof_is_not_relabelled_unsent",
+    "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_real_retirement_custody_failure_preserves_io_debt_after_clean_ack",
+    "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_sending_cancel_retains_original_fence_input_until_late_clean_result",
+    "tests/unit/service/test_brain_account_status_transport.py::test_actual_intent_expiry_never_executes_unsent_or_clears_sent_work",
+    "tests/unit/service/test_brain_account_status_transport.py::test_cancelled_status_rejects_late_report_done_and_wrong_session_ack",
+    "tests/unit/service/test_brain_account_status_transport.py::test_eof_fresh_hello_new_sid_and_elapsed_time_never_clear_unknown_work"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 50.84776909998618,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-CANCEL-REPAIR-FAILED24",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-10-31T18:00:10.266753+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 163356,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 26.3,
+        "tail": "{\"files\": 2178, \"directories\": 183, \"skipped\": 0}",
+        "files": 2178,
+        "directories": 183,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.3,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 18.1,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 24
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "b56f476833a228aec5946d8d1e80ebad8b3bc714ff0a7ead909f4c39187d0ade"
+}

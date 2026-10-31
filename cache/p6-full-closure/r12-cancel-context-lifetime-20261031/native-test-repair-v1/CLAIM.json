@@ -1,0 +1,246 @@
+{
+  "format": "p6.actual-failed-test-repair.v1",
+  "owner": "ROOT01a187fc/win-naji",
+  "source": "79f3e5f091578c78828340ea9ceeb5d5ee90b05e",
+  "first_result_sha256": "3f88e68eee2848c6ec8eed6335efa9633d3a5147ba822b40f8ecef6d9c6a77bb",
+  "first_raw_sha256": "0673dd3bfc321fd30e2020a9f16b1bb4e9f8b67da809fde00a11804fb5b078fc",
+  "actual_outcomes": {
+    "failed": 22,
+    "passed": 36
+  },
+  "actual_failures": [
+    {
+      "id": "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_dispatched_cancel_keeps_exact_permit_but_denies_admission_until_cleanup",
+      "kind": "failed",
+      "fingerprint": "5d2842c5cb6c752415a989ce8c2270d22f4496619c353b67f850373b1d34a9cb",
+      "lines": [
+        "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AdminActionV2",
+        "E         Value error, action fields do not match the verb [type=value_error, input_value={'v': 2, 'request_id': 's...ZZSWA984RZBZBTS3VZ4277'}, input_type=dict]",
+        "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+    },
+    {
+      "id": "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_known_unsent_or_already_clean_report_retires_immediately[False]",
+      "kind": "failed",
+      "fingerprint": "ab9534d654dc16c2e5f3c01bebc48c63feb9afedfaf8aa7dcc2c4f62e0a2d299",
+      "lines": [
+        "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AdminActionV2",
+        "E         Value error, action fields do not match the verb [type=value_error, input_value={'v': 2, 'request_id': 's...ANFPW6NSKCV8KJ7WEPWNY9'}, input_type=dict]",
+        "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+    },
+    {
+      "id": "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_known_unsent_or_already_clean_report_retires_immediately[True]",
+      "kind": "failed",
+      "fingerprint": "e9ea50f0678c598a069e995e5cf4e37c2595768157bde01f968e33e1b30a4153",
+      "lines": [
+        "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AdminActionV2",
+        "E         Value error, action fields do not match the verb [type=value_error, input_value={'v': 2, 'request_id': 's...X58G24HB884V2HF8V1X954'}, input_type=dict]",
+        "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+    },
+    {
+      "id": "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_popped_queue_without_delivery_proof_is_not_relabelled_unsent",
+      "kind": "failed",
+      "fingerprint": "0dd3c1b9c039fb5e479f5b0fb0f73c48132377e6e1821137f9d7debbf69757bb",
+      "lines": [
+        "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AdminActionV2",
+        "E         Value error, action fields do not match the verb [type=value_error, input_value={'v': 2, 'request_id': 's...5AWTQ94NF01GBHS5HH4VVG'}, input_type=dict]",
+        "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+    },
+    {
+      "id": "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_late_clean_current_report_only_retires_cancelled_operation[False-False]",
+      "kind": "failed",
+      "fingerprint": "69f4fa1e83685336d6d31305de394143d9873f3987f5bc7056e4f98bc59181c2",
+      "lines": [
+        "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AdminActionV2",
+        "E         Value error, action fields do not match the verb [type=value_error, input_value={'v': 2, 'request_id': 's...J7R35NDY6YBMBRHSC08FP2'}, input_type=dict]",
+        "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+    },
+    {
+      "id": "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_late_clean_current_report_only_retires_cancelled_operation[False-True]",
+      "kind": "failed",
+      "fingerprint": "e783681da955698890626b672dfc317d2d24a8425f7f2d076edc9833b4239c0c",
+      "lines": [
+        "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AdminActionV2",
+        "E         Value error, action fields do not match the verb [type=value_error, input_value={'v': 2, 'request_id': 's...NFC2Q3V86PPDNT72GKJW44'}, input_type=dict]",
+        "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+    },
+    {
+      "id": "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_late_clean_current_report_only_retires_cancelled_operation[True-False]",
+      "kind": "failed",
+      "fingerprint": "08405e94a6ef8b915a09ecfdac4047938e6ca9bf77c896567cecdc04b6c67497",
+      "lines": [
+        "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AdminActionV2",
+        "E         Value error, action fields do not match the verb [type=value_error, input_value={'v': 2, 'request_id': 's...TRCFJFYHSY4X0HAK12907F'}, input_type=dict]",
+        "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+    },
+    {
+      "id": "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_late_clean_current_report_only_retires_cancelled_operation[True-True]",
+      "kind": "failed",
+      "fingerprint": "274149866625b2adf5dc039e0480d846e1126cd63747e32b900e5fddc3b7e34e",
+      "lines": [
+        "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AdminActionV2",
+        "E         Value error, action fields do not match the verb [type=value_error, input_value={'v': 2, 'request_id': 's...9EM24BB063CVS9YRE7ME3H'}, input_type=dict]",
+        "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+    },
+    {
+      "id": "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_foreign_or_stale_late_report_cannot_retire_the_current_permit[account]",
+      "kind": "failed",
+      "fingerprint": "6f4cb52376a29f2e5833ac6ed314d3331e502ad1a81745a32b46fb558aa798d9",
+      "lines": [
+        "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AdminActionV2",
+        "E         Value error, action fields do not match the verb [type=value_error, input_value={'v': 2, 'request_id': 's...7TTAEQZ1E5AEJH1AZ9660E'}, input_type=dict]",
+        "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+    },
+    {
+      "id": "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_foreign_or_stale_late_report_cannot_retire_the_current_permit[sid]",
+      "kind": "failed",
+      "fingerprint": "c27ac4c6a27ce4fc085793d47850a18ff8acc07e3656b9e74a88c54d35e5b1b8",
+      "lines": [
+        "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AdminActionV2",
+        "E         Value error, action fields do not match the verb [type=value_error, input_value={'v': 2, 'request_id': 's...55TPCKK8AHGAKCYQEN7K9Q'}, input_type=dict]",
+        "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+    },
+    {
+      "id": "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_foreign_or_stale_late_report_cannot_retire_the_current_permit[operation]",
+      "kind": "failed",
+      "fingerprint": "7bd841f639cade3973225fcc35d9e1fa04f5da5581d51452238ec85d684938f1",
+      "lines": [
+        "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AdminActionV2",
+        "E         Value error, action fields do not match the verb [type=value_error, input_value={'v': 2, 'request_id': 's...Q7FR79WR3AMD193KEDCHRD'}, input_type=dict]",
+        "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+    },
+    {
+      "id": "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_foreign_or_stale_late_report_cannot_retire_the_current_permit[hash]",
+      "kind": "failed",
+      "fingerprint": "79781e53bc10875bcc11872872f50155697c40126319703b33b07d35d11c2a9d",
+      "lines": [
+        "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AdminActionV2",
+        "E         Value error, action fields do not match the verb [type=value_error, input_value={'v': 2, 'request_id': 's...25EH22XVPAHQQM28Q0FJ45'}, input_type=dict]",
+        "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+    },
+    {
+      "id": "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_foreign_or_stale_late_report_cannot_retire_the_current_permit[tree]",
+      "kind": "failed",
+      "fingerprint": "2d365fba83d8c7973a7e5cb8c2c1dd4a52c96972f33ac7d8b7d7f741e6c6f68d",
+      "lines": [
+        "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AdminActionV2",
+        "E         Value error, action fields do not match the verb [type=value_error, input_value={'v': 2, 'request_id': 's...EXZYKW7MX8NJJHAQ343CDC'}, input_type=dict]",
+        "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+    },
+    {
+      "id": "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_foreign_or_stale_late_report_cannot_retire_the_current_permit[past]",
+      "kind": "failed",
+      "fingerprint": "3e9e34276e8ccf756d6b297a115a32e7143887775b628fe5d0b6b6f0892c05a7",
+      "lines": [
+        "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AdminActionV2",
+        "E         Value error, action fields do not match the verb [type=value_error, input_value={'v': 2, 'request_id': 's...QE6HSVHV4N88TCC0E2DYNZ'}, input_type=dict]",
+        "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+    },
+    {
+      "id": "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_foreign_or_stale_late_report_cannot_retire_the_current_permit[future]",
+      "kind": "failed",
+      "fingerprint": "1fb0ef38f50d6743289bfa627843664ae5bea9ef837d3252a736e94ed8231b5b",
+      "lines": [
+        "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AdminActionV2",
+        "E         Value error, action fields do not match the verb [type=value_error, input_value={'v': 2, 'request_id': 's...SXR8P8MGP8ST1E9QAX73FH'}, input_type=dict]",
+        "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+    },
+    {
+      "id": "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_foreign_or_stale_late_report_cannot_retire_the_current_permit[foreign]",
+      "kind": "failed",
+      "fingerprint": "923411824575a425cb67056408d63b10f90fbfd0e92f040e9517b5d5f21d85e3",
+      "lines": [
+        "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AdminActionV2",
+        "E         Value error, action fields do not match the verb [type=value_error, input_value={'v': 2, 'request_id': 's...054KMVP4E4PJ9GF1A40D2T'}, input_type=dict]",
+        "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+    },
+    {
+      "id": "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_real_retirement_custody_failure_preserves_io_debt_after_clean_ack",
+      "kind": "failed",
+      "fingerprint": "c4a63d6b9f7007cb5c90d43c0bc47cb31d81ed053340e3550e99159e98766ff6",
+      "lines": [
+        "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AdminActionV2",
+        "E         Value error, action fields do not match the verb [type=value_error, input_value={'v': 2, 'request_id': 's...90YZK5YM2TNPYY9315KR38'}, input_type=dict]",
+        "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+    },
+    {
+      "id": "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_sending_cancel_retains_original_fence_input_until_late_clean_result",
+      "kind": "failed",
+      "fingerprint": "3ee020c4f500b59223c143fdd37f2f715dc3a7575406dcbe215d453fc43ade6f",
+      "lines": [
+        "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AdminActionV2",
+        "E         Value error, action fields do not match the verb [type=value_error, input_value={'v': 2, 'request_id': 's...YKZW2D7ZZM74H2F99ZG1GC'}, input_type=dict]",
+        "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+    },
+    {
+      "id": "tests/unit/brain/test_status_cancel_cleanup_lifetime.py::test_installation_admission_hold_does_not_block_deny_only_cleanup_or_clear_io_debt",
+      "kind": "failed",
+      "fingerprint": "7f1807e443bca1611cd1b903296f24c2f58bcaa440869630acc0dee1c7d9cfff",
+      "lines": [
+        "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AdminActionV2",
+        "E         Value error, action fields do not match the verb [type=value_error, input_value={'v': 2, 'request_id': 's...9HPVVHSSR6PXNPZ0JRZDDR'}, input_type=dict]",
+        "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_brain_account_status_transport.py::test_cancelled_status_rejects_late_report_done_and_wrong_session_ack",
+      "kind": "failed",
+      "fingerprint": "6bb7fb2336bc741995451399c5cd9996bcf6436dd80ef7b6ce369e1f5037879e",
+      "lines": [
+        "E           Failed: DID NOT RAISE RuntimeRefusedError"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_brain_account_status_transport.py::test_eof_fresh_hello_new_sid_and_elapsed_time_never_clear_unknown_work",
+      "kind": "failed",
+      "fingerprint": "41587aa80e67017be016934fc3e9a796cbaaa14242510f05975621de30792587",
+      "lines": [
+        "E           AssertionError: assert not True",
+        "E            +  where True = exists()",
+        "E            +    where exists = ((PosixPath('<tmp>') / 'status') / 'claude_cli.json').exists"
+      ]
+    },
+    {
+      "id": "tests/unit/service/test_brain_account_status_transport.py::test_actual_intent_expiry_never_executes_unsent_or_clears_sent_work[True]",
+      "kind": "failed",
+      "fingerprint": "41587aa80e67017be016934fc3e9a796cbaaa14242510f05975621de30792587",
+      "lines": [
+        "E           AssertionError: assert not True",
+        "E            +  where True = exists()",
+        "E            +    where exists = ((PosixPath('<tmp>') / 'status') / 'claude_cli.json').exists"
+      ]
+    }
+  ],
+  "source_ZIP_image_brackets_held": true,
+  "files_before": {
+    "tests/unit/brain/test_status_cancel_cleanup_lifetime.py": "2bad0bc946d87c1f928786d0d4ecaf7cc1bbe4b8dcf73a0451c21ba53694c17e",
+    "tests/unit/service/test_brain_account_status_transport.py": "6601ca3e3a34fb06cafa9d462ff3a6d9435edda99e26aa71a2bf4233e3da0d7c"
+  },
+  "scope": "ONLY newsharedcancel helper removes invalid extraaccount field fromexistingclosedSIGNIN_CANCEL schema (session_id only), andthreeactualfailedoldtestfunctions adapttoexplicitlifetime/cleanup contract. Preserveorstrengthen all identity/UNKNOWN/no-positive/expiry/ACK/admission assertions, budgets and payloads. Runtime02cd/Root/auth/codec/production unchanged.",
+  "old_functions": [
+    "test_cancelled_status_rejects_late_report_done_and_wrong_session_ack",
+    "test_eof_fresh_hello_new_sid_and_elapsed_time_never_clear_unknown_work",
+    "test_actual_intent_expiry_never_executes_unsent_or_clears_sent_work"
+  ],
+  "new_checks": "Keep bothlatecleanreport andrealmatchedACK paths, wrong-session refusal, DONE_OKrefusedbefore/aftercleanup/no completedreceipt; UNKNOWN/expiredsent retainsidenticaloriginalpermit, knownunsent stillretired; originalexpiry notrenewed.",
+  "review": "Same integratedSourceRuntime02cd review9d82421aCLOSED0; IR26 actualRootcausalwitness/nativeacceptance remainsOPEN. No pytest/production weakening orskip.",
+  "next": "Statics2/AST proof, frozenrerunONLY19newpreviousfailedcases+changedold3functions(4\u21925cases) andactuallyaffected sourceText ifneeded. Earlier36passes stayonoriginalsource, no blanketfullgateGREEN.",
+  "phase_ready": false
+}

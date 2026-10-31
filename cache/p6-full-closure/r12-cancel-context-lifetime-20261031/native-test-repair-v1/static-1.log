@@ -1,0 +1,14 @@
+unformatted: File would be reformatted
+  --> tests\unit\brain\test_status_cancel_cleanup_lifetime.py:41:21
+   |
+40 | def cancel(value: Pipeline) -> None:
+   -     reply = applied(
+   -         value.controller.handle(
+   -         action(AdminVerb.SIGNIN_CANCEL, session=value.sid)
+   -         )
+   -     )
+41 +     reply = applied(value.controller.handle(action(AdminVerb.SIGNIN_CANCEL, session=value.sid)))
+42 |     assert reply.state == "APPLIED"
+   |
+
+1 file would be reformatted, 1 file already formatted

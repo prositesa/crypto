@@ -1,0 +1,206 @@
+{
+  "format": "p6.same-integrated-batch.ir26-cancel-lifetime-source-review.v1",
+  "at_utc": "2026-10-31T17:50:41.849736+00:00",
+  "reviewer": "/root/p7_integrated_review",
+  "same_batch": true,
+  "previous_report_sha256": "fcd4fc399195428c925f7ee2c8ca65acd0c4c15eff81d46b4294b700cec61e29",
+  "scope": "Immutable Core Runtime02cd + new genuine-Admin/Journal/tester-file DATA tests2bad, adopted79f3, remedy for the retained IR26 early permit-retirement cancellation composition path. No additional source/mapping/native/Git action.",
+  "source_review_status": "CLOSED0_BOUNDED_CORE_CANCELLATION_LIFETIME_REMEDY",
+  "new_source_findings": [],
+  "IR26_current_status": "OPEN_SOURCE_REMEDY_REVIEWED_CORE_NATIVE_AND_ACTUAL_ROOT_RACE_WITNESS_PENDING",
+  "source": {
+    "parent_reported_adoption_head": "79f3e5f091578c78828340ea9ceeb5d5ee90b05e",
+    "commit_identity_basis": "Parent-reported ordinary adopted commit; no reviewer Git command. Actual two adopted worktree file bytehashes independently match cache READY.",
+    "READY": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-cancel-context-lifetime-20261031\\READY.json",
+      "sha256": "5af1a62fe11a6dfea28af7e6dbce14feccd4bad96d194da9fc4e241da3513295"
+    },
+    "claim": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-cancel-context-lifetime-20261031\\CLAIM.json",
+      "sha256": "e8e50a50a59b3d6098da3b6c51b11619d8d4b7d1f6c6039add3351767669a205"
+    },
+    "parent_adoption": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-cancel-context-lifetime-20261031\\parent-adoption.json",
+      "sha256": "bae07a2399fcf44ff06afae543340033a6c9ac515a942dd81cd1a7b11204dd36"
+    },
+    "source_pins": {
+      "src/trader/agent/brain/runtime.py": "02cd62747742cb395bc1722f162ff2147e0f9f10017c035d2d260a594e2e9a15",
+      "tests/unit/brain/test_status_cancel_cleanup_lifetime.py": "2bad0bc946d87c1f928786d0d4ecaf7cc1bbe4b8dcf73a0451c21ba53694c17e"
+    },
+    "base_CAS": {
+      "src/trader/agent/brain/runtime.py": "75344d7c81b89139bc4a253191b6b912dd9355f16a508c7341e26a2b033e84da"
+    },
+    "API": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-cancel-context-lifetime-20261031\\API.json",
+      "sha256": "03e00c477897c8adbc4d85895438751daba910425154b77056c9fc5baf00f441"
+    },
+    "AST": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-cancel-context-lifetime-20261031\\ast-proof.json",
+      "sha256": "589fc8668f09d22887b8cb69eb83a38640e875531762049b1676509d9d092373"
+    },
+    "static": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-cancel-context-lifetime-20261031\\static-final.json",
+      "sha256": "ca97a1c4165d46b5a496e1f98232100b0135bde5f7fbffa1a4da73566fb1e71b"
+    },
+    "readonly14": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-cancel-context-lifetime-20261031\\readonly-input-pins.json",
+      "sha256": "920c0a7fac57fd83bbb15998b73b0e3a36dbcbabccea08fd89120ff624a97ab3"
+    },
+    "selectors": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-cancel-context-lifetime-20261031\\selectors.json",
+      "sha256": "5f6cdb119d71760d2d2fd591552775186d85418b8b8ddcc5184f0611c8869397"
+    },
+    "affected_old": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-cancel-context-lifetime-20261031\\affected-old-selectors.json",
+      "sha256": "fc17a2699ca7863bf2af28322d95345a46473c4cf441dee4dd0598a7e89c1e63"
+    },
+    "all7_READY_artifacts_plus_base1_source2_readonly14_config6352_exact": true,
+    "independent_AST": {
+      "changed_old_functions": [
+        "BrainRuntime._cancel_status_exchange",
+        "BrainRuntime._retire_status",
+        "BrainRuntime._status_cancelled_ack",
+        "BrainRuntime.account_status"
+      ],
+      "new_helpers": [
+        "BrainRuntime._status_still_queued",
+        "BrainRuntime._finish_status_cleanup",
+        "BrainRuntime._retire_status_permit"
+      ],
+      "old_unchanged_functions": 104,
+      "whole_other_module_AST_and_all_old_signatures_defaults_records_enums_wire_budgets_exact": true,
+      "original_ACK_guard_AST_exact": true,
+      "normal_report_tuple_nonce_code_UTC_guards_exact_except_explicit_cleanup_phase": true,
+      "owner_retire_body_extraction_AST_exact": true
+    }
+  },
+  "reviewed_code": [
+    {
+      "path": "src/trader/agent/brain/runtime.py",
+      "lines": [
+        884,
+        889,
+        913,
+        915,
+        917,
+        924,
+        930
+      ],
+      "finding": "_status_still_queued requires exact original Session and full AccountStatusCheckV1 account/SID/op/SHA still present in owned outbox. QUEUED phase alone no longer proves no possible delivery. REPORTED is only the existing guarded fully correlated clean result path. Removal is exact same-session/SID; no blanket cancel or other-provider slot release."
+    },
+    {
+      "path": "src/trader/agent/brain/runtime.py",
+      "lines": [
+        1090,
+        1093,
+        1094,
+        1095,
+        1099,
+        1120,
+        1126,
+        1201,
+        1206,
+        1238,
+        1240,
+        1688,
+        1690,
+        1698
+      ],
+      "finding": "Cancellation immediately changes the exchange to CANCELLING and revokes Core admission through unchanged final-view/current-session/busy gates. Possibly dispatched CANCELLING or UNKNOWN retains identical protected permit bytes/inode/original lifetime until physical cleanup proof. No expiry rewrite, reissue, new SID, fake unsent rollback or new Root authority."
+    },
+    {
+      "path": "src/trader/agent/brain/runtime.py",
+      "lines": [
+        958,
+        962,
+        973,
+        978,
+        981,
+        989,
+        994,
+        996,
+        997,
+        1004,
+        1006,
+        1009,
+        1013,
+        1014,
+        1015,
+        1017
+      ],
+      "finding": "Original CANCELLED ACK current Session/start_nonce/account/SID/cancel_sent/empty transient tuple remains exact. A fully correlated current late CANCELLING report may finish cleanup only; it returns before storing report/REPORTED/completed state and cannot authorize DONE_OK. Report guard remains strict, UNKNOWN is excluded and foreign/stale/new-HELLO reports cannot clear debt."
+    },
+    {
+      "path": "src/trader/agent/brain/runtime.py",
+      "lines": [
+        933,
+        935,
+        937,
+        939,
+        940,
+        945,
+        946,
+        947,
+        1101,
+        1110,
+        1113,
+        1115,
+        1116,
+        1118
+      ],
+      "finding": "_finish_status_cleanup first matches exact exchange, pending Session and same intent object. Native producer-correlated cleanup releases only physical exchange debt, then original owner.retire_status exact provider/SID/op/SHA/fsync path retires the permit. A real immutable-file/retirement IO failure retains pending plus _status_context_failed/_broken even after physical cleanup is known; no false admission, broken reset or fake refund."
+    }
+  ],
+  "contract_assessment": {
+    "contract_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-codex-completion-preflight-20261031\\status-contract-v1\\contract.json",
+    "contract_sha256": "511cc4f38e1a1b2ed39546bda094d88735db68e095b3516891894793d682ea65",
+    "applicable_passages": [
+      "retirement[1] requires exact native-custody retirement on cancellation; it does not state that physical unlink must precede cleanup ACK.",
+      "retirement[2] keeps genuine owner retirement IO debt; permit deletion is not CLI cleanup.",
+      "retirement[5] preserves durable Root one-shot claim/catalog independently; no cancellation revival or reuse.",
+      "attestd_to_runner.cancellation requires actual Root terminal+EOF/owned pipes and cannot turn locally cancelled work into report/DONE_OK.",
+      "runner_to_Core exact fully correlated report is produced only after the frozen cleanup chain; new late-report consumption relies on that trusted production guarantee."
+    ],
+    "interpretation": "Keeping the original unrenewed one-shot permit for an already possibly dispatched operation while Core admission is cancelled is a custody lifetime/order correction, not a new operation or permit renewal. Accepting an already produced correlated late report as cleanup-only is not permission for the future Runner to manufacture a new report after cancellation; the producer must still establish real Root terminal+EOF/pipe cleanup. No helper.failure/EOF/time/freshHELLO reinterpreted as evidence.",
+    "ROOT_postrun_fence_unchanged": true,
+    "no_new_public_wire_role_grant_budget_or_HUMAN_authority": true
+  },
+  "new_test_review": {
+    "source_sha256": "2bad0bc946d87c1f928786d0d4ecaf7cc1bbe4b8dcf73a0451c21ba53694c17e",
+    "functions": 9,
+    "literal_cases": 20,
+    "selectors_AST_and_reserved_request_check_verified": true,
+    "native_import_or_execution_by_reviewer": false,
+    "meaning": "Genuine existing Admin add/start/VERIFYING, Journal and actual protected tester files under existing custody fixture. Reports/ACK are explicit current-runner contract DATA; no native Root/UID1001/factory/CLI proof. Tests preserve exact permit inode/mode/mtime/ctime/content, distinguish known unsent/reported/popped/sending, deny admission, accept exact cleanup-only late reports, reject eight foreign/stale inputs, keep UNKNOWN after detach/time/newHELLO, preserve retirement IO debt and installation admission hold semantics.",
+    "coverage_limit": "This tests Core lifetime/correlation and real local file cleanup. It does not execute Root _monitor EXITED-before-C, postrun fence, authentic SBox/Runner cancellation producer or genuine Core1001/Root custody."
+  },
+  "native_pending": {
+    "parent_reported_frozen_head": "79f3e5f091578c78828340ea9ceeb5d5ee90b05e",
+    "file_count": 2178,
+    "archive_sha256_prefix": "1476d5f7",
+    "scope": "New20 + whole actually affected old status_transport + SourceText; ROOT running at dispatch. No final outcome received in this source-only review.",
+    "old_behaviors_expected_to_need_concrete_disposition": "Original immediate permit-absence and unconditional late-report raises assert deliberately superseded ordering. Old files are unchanged and no assertion/count weakening is granted here; parent must preserve actual RED then claim exact meaningful retarget if needed. Existing unaffected passes cannot be inherited merely from unchanged AST."
+  },
+  "IR26_remaining": [
+    "The original source finding93f07338 and exact old Core753/Rootc4a/Policy0dd/Homesb938 path remain preserved. Source02cd removes early cancellation unlink as an input to the ordinary valid-window Root postrun fence, but no actual Root causal witness or repaired native result has been observed here.",
+    "Actual Root normal EXITED/raw0 before C, real same-scope current permit preservation, Root post-fence/terminal+EOF/pipe closure and current Core cleanup-only completion must be witnessed without fabricated exit/ACK/identity or replay. Already in-flight late report and C-late schedule both need truthful producer behavior.",
+    "Original intent expiry and genuine current tree/release/HOME/common-fence failures may still hold. This source correctly does not renew context, skip Root fences, reinterpret helper.failure/JSON COMPLETE or clear UNKNOWN. Their actual cleanup/recovery remains explicit integration debt, not bounded success.",
+    "Genuine installed/current Core HELLO identity, RuntimeInputs/factory, Runner/SBox/Root STATUS producer/consumer, actual Core1001/Root/ARM/P0, IMAGE closure/SIZE final split/manual flags/SI925/current full gates/verified merge/release/deploy/whole Phase6 remain OPEN."
+  ],
+  "reviewer_query_stop": {
+    "preserved_fact": "One read-only selector audit first looked for function_ast_sha256 and stopped with KeyError; immutable selector schema actually uses ast_sha256. Only the reviewer query key was corrected; the dependent nine selector AST/20case proof then passed. No product/test/evidence inputs or native result changed.",
+    "source_hashes_still_exact": true
+  },
+  "SIZE": {
+    "manual_classification": "OPEN; no waiver/old assertion weakening",
+    "new_test_lines": 380,
+    "source_added": 67,
+    "source_removed": 5
+  },
+  "source_repair_review_only_not_full_IR26_closure": true,
+  "old_IR25_and_all_previous_closed_findings_retained": true,
+  "all_original_failures_unchanged": true,
+  "whole_phase6": "OPEN",
+  "merge_ready": false,
+  "native_qualified_by_this_receipt": false
+}

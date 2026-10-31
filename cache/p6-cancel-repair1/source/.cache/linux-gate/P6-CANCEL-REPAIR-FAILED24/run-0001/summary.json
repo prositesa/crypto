@@ -1,0 +1,40 @@
+{
+ "label": "P6-CANCEL-REPAIR-FAILED24",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-31T18:00:10.266753+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 163356,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 26.3,
+   "tail": "{\"files\": 2178, \"directories\": 183, \"skipped\": 0}",
+   "files": 2178,
+   "directories": 183,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 18.1,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 24
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

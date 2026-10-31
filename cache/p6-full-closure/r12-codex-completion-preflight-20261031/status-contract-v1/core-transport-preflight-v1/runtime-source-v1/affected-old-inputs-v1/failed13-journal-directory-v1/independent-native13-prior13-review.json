@@ -1,0 +1,114 @@
+{
+  "state": "SAME_BATCH_PR70_JOURNAL_PATH_SOURCE_NATIVE_FAILED13_PLUS_RETAINED13_BOUNDED_CLOSED",
+  "at_utc": "2026-10-31T08:15:33.904840+00:00",
+  "reviewer": "/root/p7_integrated_review",
+  "same_integrated_batch": true,
+  "verdict": "CLOSED0_BOUNDED_JOURNAL_FIXTURE_INPUT_AND_EXACT_AFFECTED_OLD18_SCOPE",
+  "blocker_major_findings_remaining_in_this_repair": [],
+  "finding_disposition": {
+    "id": "PR70_HARNESS_JOURNAL_NAMESPACE_01",
+    "classification": "Test fixture directory collision; never a production Journal/Runtime IR",
+    "status": "CLOSED_IN_EXACT_REPAIRED_SOURCE_AND_ACTUAL_FAILED13_WITH_PRIOR13_INPUT_BRIDGE",
+    "prior_actual_diagnosis": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-codex-completion-preflight-20261031\\status-contract-v1\\core-transport-preflight-v1\\runtime-source-v1\\affected-old-inputs-v1\\independent-first-native26-red-layout-diagnosis.json",
+      "sha256": "16b76ccdb9971e5ed973b3cec062f3ec6f27b13559f0c1d87b7d962b2bdf3b32"
+    },
+    "causal_fix": "Each of the six selected runtime test functions creates tmp_path/journal with requested0700 and opens that actual journal-only path. STATUS context and SettingsFile directories remain siblings. Product journal scanner/strict names/owner checks and original behavior assertions unchanged.",
+    "actual_postfix": "The same13 previously unreached runtime cases now execute and pass their original dispatch/debit/uncertainty/tamper/parser/guard/cooldown assertions. No bypass, name filtering, fake state, deleted assertion or relaxed production guard."
+  },
+  "claim_sha256": "e0ea8e16d5b92bb0cfe4dbc20ceb8eb92895570f4ce441a1ff38f3c23b32cbb1",
+  "READY_sha256": "fd3928ee6200425502e8f93ff760da075b9ee62334823ada9863a407931ac71a",
+  "source_head": "d435e16514cbb39d0a2be9822fec7be41b6522d5",
+  "source_before_head": "4f24ef2218914830da669f65460270d1326a52e3",
+  "source_file": "tests/unit/brain/test_runtime.py",
+  "source_before_sha256": "c62aca521e5920ca20aa80e7626cd8cae686e7be72090a46fcbfec2eb1ed503f",
+  "source_after_sha256": "27a841cac2e5cd20f7300730da55e0980764e8ce8c4f71367a986ca24307db33",
+  "file_count": 2029,
+  "archive_sha256": "60980ad1bc293e3337e412adeb5bd85536cad54498a87f421bbe4df86b71a66d",
+  "source_and_AST_review": {
+    "all_author_artifact_and_source_hashes_bound": "READYfd392/source27a matches actual frozen native tree; original sourcec62 matches original4f24 tree.",
+    "independently_normalized_whole_module_AST_exact": true,
+    "normalization": "Only remove exact directory=tmp_path/journal and directory.mkdir(mode0o700) in each selected inner run, and restore first BrainJournal.open argument directory to tmp_path; no other normalization.",
+    "all_original_assertions_decorators_params_imports_globals_classes_defaults_otherdefs_exact": true,
+    "shared_owner_connect_probe_answer_activation_Channel_AST_exact": true,
+    "changed_functions": [
+      "test_cancel_before_dispatch_is_removed_without_debit_and_uncertain_delivery_keeps_slot",
+      "test_missing_owner_context_never_debits_or_sends",
+      "test_probe_then_decision_reuses_outputcheck_parser_and_journals_semantic_result",
+      "test_real_dispatch_completion_and_duplicate_result_consume_once",
+      "test_result_binding_and_forged_nested_native_are_not_consumed",
+      "test_three_native_cli_faults_enter_measured_cooldown_without_account_switch"
+    ],
+    "reserved_request_or_collection_problem_added": false,
+    "no_production_or_helper_file_changed": true
+  },
+  "actual_native13": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-coreold2\\P6-R12-FAILED13-JOURNAL-PATH-result.json",
+    "sha256": "471a5aae1cc54e04f87f4e8e922a494c2399658522cf21ff1d62ccff7e2417c1",
+    "raw_sha256": "2c67e99fb2624aa7d08031bc5fb7cde23e9c8be75c9db66979def954582c60bb",
+    "state": "QUALIFIED_FOCUSED_ONLY",
+    "qualified_original": true,
+    "exit": 0,
+    "outcomes": {
+      "passed": 13
+    },
+    "no_other_outcomes_deselection_skip_failure": true,
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "source_ZIP_image_before_after_held": true,
+    "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "snapshot_files": 2029,
+    "inner_summary_head": "unknown",
+    "metadata_basis": "Original inner head=unknown retained. Exact external committed-head/all2029source+ZIP identity checks, native snapshot2029 skipped0, allGitblobs match, exact selected6functions13cases and unchanged image qualify this focused run; no inner summary rewritten."
+  },
+  "prior13_input_retention": {
+    "ROOT_bridge_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-codex-completion-preflight-20261031\\status-contract-v1\\core-transport-preflight-v1\\runtime-source-v1\\affected-old-inputs-v1\\failed13-journal-directory-v1\\ROOT-native13-and-prior13-input-bridge.json",
+    "ROOT_bridge_sha256": "b0569c9c002428f3496d68e19b998e199585df160147bd114a5cd4f67313fa2c",
+    "author_AST_proof_sha256": "0b4ae15bbebf16c657b6269a492a33bacad02b10cd473a24d2217e73a40c004b",
+    "independent_whole_frozen_manifest_delta": [
+      "docs/HANDOFF.md",
+      "tests/unit/brain/test_runtime.py"
+    ],
+    "all_other2027_files_byte_exact": true,
+    "both_full2029_source_and_every_ZIP_member_hash_inventory_independently_checked": true,
+    "retained_prior_cases": 13,
+    "fresh_cases": 13,
+    "overlap": 0,
+    "callpath_basis": "Other12 functions/13 passing cases live in three unchanged files and do not invoke the six changed test bodies. Their imported old owner/connect/probe/answer/classes/defaults and module globals/import-time effects are exact. Only local test-body journal-path I/O changed; shared helper fixture f658 and production/config/grants/packages remain byte-held. Actual source/input proof, not AST-only inference or new old13 replay.",
+    "counts_never_claimed": "No fresh26 or fresh39; exact affected-old18function26case cohort is covered by fresh previously-failed13 plus retained prior13. This is distinct from the separate transport prior26 cohort in ae48."
+  },
+  "original_failure_preserved": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-coreold1\\P6-R12-OLD18-REGRESSION26-4f24-result.json",
+    "sha256": "91fbe9cffbe4cd8b5723b7b700b1fb378417c5e10bb804eaa5c8f5b6b0f27cba",
+    "raw_sha256": "e11ee29cbb3e236acd7d6cce19e8953512eda277f90c13d984f984552945de52",
+    "state": "RED_OR_UNQUALIFIED",
+    "qualified_original": false,
+    "outcomes": {
+      "failed": 13,
+      "passed": 13
+    },
+    "remains_RED": true,
+    "unreached_then_reached": "Original failed13 are explicitly unreached before owner due fixture layout; later pass does not relabel those original failures."
+  },
+  "preserved_proof_stop": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-codex-completion-preflight-20261031\\status-contract-v1\\core-transport-preflight-v1\\runtime-source-v1\\affected-old-inputs-v1\\failed13-journal-directory-v1\\ROOT-bridge-first-static-stop.json",
+    "sha256": "88615efffb1e1e3c33632d54eba81b36ea404068c8ac5bcc568704d8b4019905",
+    "scope": "ROOT redundant walker assumed statement index; original stop preserved. Reused exact author proof bound to actual before/after source, and reviewer independently normalized whole module successfully. No source or native replay from the proof correction."
+  },
+  "nonweakening_and_manual_flags": {
+    "source": "Only real directory setup/input path fixed. All old assertions/defaults/decorators/payloads remain exact. Original effective18 source4836 and amendment0b4f stronger1bound/0unbound closed5 checks still apply.",
+    "final_flags": "SIZE actual final split and manual TEST_WEAKENING/SEAM/SAFEBOX_IMITATION/SI925/final classifier obligations OPEN. This is one continuing independent batch reviewer; ROOT author/native owner is not counted as an independent second reviewer for his authored source. No flag waiver or autoacceptance."
+  },
+  "remaining_OPEN": [
+    "Transitive nonselected cycle/pool/other legacy-default test and production package input qualification before full gates; unchanged helpers do not imply unchanged Runtime admission for every caller.",
+    "Actual coupled Factory/Runner/SBox/Root STATUS/report/DONE/cleanupACK after real terminal+EOF/drained pipes and canary/account lifecycle/operational STATUS.",
+    "Actual Core1001/IMAGE protected status parent/native ARM/target/Root/P0/roles where required; current x86 DATA component tests are not these proofs.",
+    "Final reviewable split/SIZE/manual flags/SI925/required authoritative whole gates+mutation/final integrated reviews/verified merge/release/deployment."
+  ],
+  "merge_ready": false,
+  "whole_phase6": "OPEN",
+  "operational_STATUS": false,
+  "P0_acceptance": false,
+  "reviewer_actions": "Read only immutable source/artifacts/results; independent AST/hash/ZIP comparisons; cache-only reports/backups. No native/test/project imports/Docker/Git/HANDOFF/source mutation or reviewer spawn.",
+  "parallel_CLOCK": "Both V5 wrapper packages preparation900c source CLOSED0 only and nativeUNRUN remain separate. No Root pass/causalIR or production readiness inferred here."
+}

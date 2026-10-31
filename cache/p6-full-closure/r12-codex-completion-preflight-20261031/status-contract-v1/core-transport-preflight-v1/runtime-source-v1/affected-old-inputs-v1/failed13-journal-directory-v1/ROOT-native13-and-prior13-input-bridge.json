@@ -1,0 +1,30 @@
+{
+  "state": "FRESH_FAILED13_NATIVE_PASS_WITH_EXACT_PRIOR13_INPUT_BRIDGE_ONLY",
+  "source_before": "4f24ef2218914830da669f65460270d1326a52e3",
+  "source_after": "d435e16514cbb39d0a2be9822fec7be41b6522d5",
+  "after_zip": "60980ad1bc293e3337e412adeb5bd85536cad54498a87f421bbe4df86b71a66d",
+  "files": 2029,
+  "changed_files": [
+    "docs/HANDOFF.md",
+    "tests/unit/brain/test_runtime.py"
+  ],
+  "changed_functions": [
+    "test_cancel_before_dispatch_is_removed_without_debit_and_uncertain_delivery_keeps_slot",
+    "test_missing_owner_context_never_debits_or_sends",
+    "test_probe_then_decision_reuses_outputcheck_parser_and_journals_semantic_result",
+    "test_real_dispatch_completion_and_duplicate_result_consume_once",
+    "test_result_binding_and_forged_nested_native_are_not_consumed",
+    "test_three_native_cli_faults_enter_measured_cooldown_without_account_switch"
+  ],
+  "reused_author_exact_AST_proof_sha256": "0b4ae15bbebf16c657b6269a492a33bacad02b10cd473a24d2217e73a40c004b",
+  "all_old_assertions_decorators_params_imports_globals_defaults_otherdefs_held": true,
+  "fresh_native_result_sha256": "471a5aae1cc54e04f87f4e8e922a494c2399658522cf21ff1d62ccff7e2417c1",
+  "fresh_raw_sha256": "2c67e99fb2624aa7d08031bc5fb7cde23e9c8be75c9db66979def954582c60bb",
+  "fresh_passes": 13,
+  "prior_original_result_sha256": "91fbe9cffbe4cd8b5723b7b700b1fb378417c5e10bb804eaa5c8f5b6b0f27cba",
+  "prior_original_RED": "13PASS13FAIL remains on4f24; failed bodies were unreached because of fixture-directory collision.",
+  "retained_prior_passes": 13,
+  "overlap": 0,
+  "input_qualification": "All other2027 source/config/grant/package/test files exact; shared imported owner/connect/probe/answer/class/default AST and top-level effects identical. Only six failed function bodies changed; these bodies are not invoked by other selected test functions. Prior13 passing cases in other files keep their actual inputs. No fresh26/39/fullgate claim.",
+  "remaining": "Same integrated source/native/input review, transitive nonselected cycle/pool qualification, actual SIZE split/manualclassifier/SI925/coupled producers/Core1001/target/P0/gates/phase/merge/release/deployOPEN."
+}

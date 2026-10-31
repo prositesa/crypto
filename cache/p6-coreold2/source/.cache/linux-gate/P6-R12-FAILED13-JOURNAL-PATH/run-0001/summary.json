@@ -1,0 +1,40 @@
+{
+ "label": "P6-R12-FAILED13-JOURNAL-PATH",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-31T08:04:11.583724+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 93748,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 22.0,
+   "tail": "{\"files\": 2029, \"directories\": 176, \"skipped\": 0}",
+   "files": 2029,
+   "directories": 176,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 10.1,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 13
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

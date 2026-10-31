@@ -1,0 +1,228 @@
+{
+  "state": "SAME_BATCH_CLOCK_RELAY_TWO_BOUND_V5_WRAPPERS_PREPARATION_REVIEW_CLOSED0_NATIVE_UNRUN",
+  "at_utc": "2026-10-31T08:11:28.871028+00:00",
+  "reviewer": "/root/p7_integrated_review",
+  "same_integrated_batch": true,
+  "verdict": "CLOSED0_PREPARATION_SOURCE_ONLY",
+  "blocker_major_findings": [],
+  "scope": "The immutable positive and separately immutable negative bound wrappers for new CLOCK relay witness bda. Review reuses source94126 and retained V5 resources; no native execution, production acceptance, old test/gate replay or new reviewer.",
+  "overall_READY_sha256": "893ff5ebb5e68ef0bc43bc154e3b0b189a2259725f0004cc8f86e6c13cb1f556",
+  "claim_sha256": "2530d0ad43da0e36058623559238b92f2d0f189a417df12104ce6326e878910e",
+  "short_output_lease_sha256": "6b6fc3334657c73de94e041dd20f9f9cee97f2ab981b03c65b9ef8b589967560",
+  "packages": [
+    {
+      "kind": "positive",
+      "PREPARED": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\clock-relay18c-p\\bound\\PREPARED.json",
+      "PREPARED_sha256": "79dd74d170710ed04f854524570a9d34f60ec27e898357d40bba1b6b49dd85dc",
+      "execute_argv": [
+        "C:/Python314/python.exe",
+        "-I",
+        "-B",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\clock-relay18c-p\\bound\\runner.py",
+        "--label",
+        "P6-CLOCK-ROOT-RELAY-18c-positive"
+      ],
+      "artifact_pins": {
+        "container_driver.py": "b6465f6db2f5fc667873842d6885ee6739afaada29a7a7db48e4193eb142f336",
+        "frozen-proof.json": "b729d38e84f2025e46626beeebe2681fa6993919e85cbe562fa152a1fb6fb861",
+        "frozen_inputs.py": "a50074a671c744b408664c109795d94733191e4dd38afc620b020ac4dc0f9dbc",
+        "module-AST-proof.json": "ff49a8447d23bf1c59d7418b3c0c491736c3cc64395b6c368f6ed967e6d98e4f",
+        "PREPARED.json": "79dd74d170710ed04f854524570a9d34f60ec27e898357d40bba1b6b49dd85dc",
+        "requirements.json": "5d45c39cc4d884cae8c89017dc022761aca3ba61b1dac08d9baba94a138c441a",
+        "runner.py": "75984e1b4f616360dfcc9d19cd9a3258c27dd54e5c99518f6c90ea0c73ea5489"
+      },
+      "envelope_margin": 20428,
+      "binding": {
+        "format": "p6.clock.root-daemon-relay.bound.v1",
+        "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\clock-relay18c-p",
+        "head": "18c626f10464b4ae83a642239598b9bf2eff711a",
+        "archive_sha256": "6def5a03bf1284d7cce60e45ca2926bc882e16dc48067663a17bac8ccbca80b5",
+        "manifest_sha256": "dcfefc7e33333069bc2a989c13d4c58428db30466b2cb7b8d09841edea56d339",
+        "file_count": 2031,
+        "native_ast": {
+          "tests/unit/deploy/test_brain_clock_daemon_relay.py::_native_clock_daemon_relay_control": "7b5f390a3cfa38b6f3a6c7bed15a11a1d136f6c10d09590d0101864da7417fa8"
+        },
+        "critical_pins": {
+          "scripts/linux_gate.py": "fc59c869f6c96145c30a36d1e9fcdc9d307f4bcf7d3db4110dd417bc6b563ab5",
+          "deploy/router/brain_startup_coordinator.py": "1354689f8e0a3b00317fc172b6eb945da001b2ab5f5cd41afcd7492b8bc9041f",
+          "deploy/router/brain_clock_probe.py": "259b6ddff0f614e0e164498865614f6230748413c074484b558af55c678e9cf3",
+          "deploy/router/brain_account_homes.py": "323081ace9a36ba09bc18154df349da798460662fa446168d086543c7f42de07",
+          "deploy/router/brain_root_policy.py": "ae972b63524ddceb100efa19e74b6bbfd038f2e3cdbced30d04aa3893846989d",
+          "deploy/router/brain_spawn_helper.py": "884f72664d482a874d90b0f7fd162b7b4fcc05087448e7b60617ef939cc4d1f7",
+          "deploy/router/supervisor.py": "e9aa036273214a4932883cea8b8300589e45e9ab1b922c58ef611241e8b65594",
+          "deploy/router/supervisor_image.py": "76f81778225865f1ac3a1333518af6e2f06d957e8ea1de70f54c949ba07a551b",
+          "tests/unit/deploy/test_brain_clock_observer.py": "6dbc0da70b827a0c01b5f424805212c41f979636e96fa56899aac52429b27519",
+          "tests/unit/deploy/test_brain_clock_observer_lifecycle.py": "03f419044b2f2327a91a1507bfc4f97b4b07cda840ef3c3bfc6dc02da0e46ebf",
+          "tests/unit/deploy/test_brain_clock_proc_identity.py": "a0947eae603b3101ef3cff8250281eb9efd21a10c57b888cf7814ea339cc4972",
+          "tests/unit/deploy/test_image_context.py": "dd5ce9e293505bed0387a0a28c0c83080040e2ec34a2283eb838637457c7db73",
+          "tests/unit/deploy/test_brain_clock_daemon_relay.py": "bda59945e56725e85b42dd09e1e043b966b29aeed538bb38ac23af9e91669644",
+          "deploy/router/brain_runtime_policy.py": "965ec5801a1e2a48e27971c843867e3c15dcb36c6aaa0c45c0e0dd2f6d108d59",
+          "src/trader_safebox/attestd/helper_client.py": "16bd6784d414e2e73e4bbced45cb9282a2581671c3632fa0c4320dc557508d43"
+        },
+        "stage_hashes": {
+          "/usr/local/lib/trader-vps/brain_startup_coordinator.py": "1354689f8e0a3b00317fc172b6eb945da001b2ab5f5cd41afcd7492b8bc9041f",
+          "/usr/local/lib/trader-vps/brain_clock_probe.py": "259b6ddff0f614e0e164498865614f6230748413c074484b558af55c678e9cf3",
+          "/usr/local/lib/trader-vps/brain_account_homes.py": "323081ace9a36ba09bc18154df349da798460662fa446168d086543c7f42de07",
+          "/usr/local/lib/trader-vps/brain_root_policy.py": "ae972b63524ddceb100efa19e74b6bbfd038f2e3cdbced30d04aa3893846989d",
+          "/usr/local/lib/trader-vps/brain_spawn_helper.py": "884f72664d482a874d90b0f7fd162b7b4fcc05087448e7b60617ef939cc4d1f7",
+          "/run/brain/runtime-policy.json": "4af79eceb5b1912a04237821a4eac9004d5d3eae5f73b8ca3cafaafa306cf739"
+        },
+        "control_kind": "positive"
+      }
+    },
+    {
+      "kind": "negative",
+      "PREPARED": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\clock-relay18c-n\\bound\\PREPARED.json",
+      "PREPARED_sha256": "09fa320d9acb93c728d9a129ae5dc8b85eee1f0fcbba860f51a83bf148e7c516",
+      "execute_argv": [
+        "C:/Python314/python.exe",
+        "-I",
+        "-B",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\clock-relay18c-n\\bound\\runner.py",
+        "--label",
+        "P6-CLOCK-ROOT-RELAY-18c-negative"
+      ],
+      "artifact_pins": {
+        "container_driver.py": "3cb1c0afaabb3c995859ba21d08a06615542ef6d75fd187fee6f97bfafe64ea4",
+        "frozen-proof.json": "6c283828628fc9a8f63962358c5221323a03da284f0bf76fd6e6e3852944a7d5",
+        "frozen_inputs.py": "a50074a671c744b408664c109795d94733191e4dd38afc620b020ac4dc0f9dbc",
+        "module-AST-proof.json": "72606438fc83ca7c0a94ed838202e8b52c9f58d4f7fe319a7039ebfc4618dfb7",
+        "PREPARED.json": "09fa320d9acb93c728d9a129ae5dc8b85eee1f0fcbba860f51a83bf148e7c516",
+        "requirements.json": "c7e79cff8a98105c5d8f6c6cb2836784fdbc58b159519429cda115ce50cc489d",
+        "runner.py": "26df317cf70cd9562839911a3ecc08886cca1de75e3dff4113f12c18f0295d0a"
+      },
+      "envelope_margin": 20444,
+      "binding": {
+        "format": "p6.clock.root-daemon-relay.bound.v1",
+        "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\clock-relay18c-n",
+        "head": "18c626f10464b4ae83a642239598b9bf2eff711a",
+        "archive_sha256": "6def5a03bf1284d7cce60e45ca2926bc882e16dc48067663a17bac8ccbca80b5",
+        "manifest_sha256": "dcfefc7e33333069bc2a989c13d4c58428db30466b2cb7b8d09841edea56d339",
+        "file_count": 2031,
+        "native_ast": {
+          "tests/unit/deploy/test_brain_clock_daemon_relay.py::_native_worker_birth_gap_control": "592891c8f268e7b8694055343f81bb02aa95562be2601308a01a9f0fc6cf3e1f"
+        },
+        "critical_pins": {
+          "scripts/linux_gate.py": "fc59c869f6c96145c30a36d1e9fcdc9d307f4bcf7d3db4110dd417bc6b563ab5",
+          "deploy/router/brain_startup_coordinator.py": "1354689f8e0a3b00317fc172b6eb945da001b2ab5f5cd41afcd7492b8bc9041f",
+          "deploy/router/brain_clock_probe.py": "259b6ddff0f614e0e164498865614f6230748413c074484b558af55c678e9cf3",
+          "deploy/router/brain_account_homes.py": "323081ace9a36ba09bc18154df349da798460662fa446168d086543c7f42de07",
+          "deploy/router/brain_root_policy.py": "ae972b63524ddceb100efa19e74b6bbfd038f2e3cdbced30d04aa3893846989d",
+          "deploy/router/brain_spawn_helper.py": "884f72664d482a874d90b0f7fd162b7b4fcc05087448e7b60617ef939cc4d1f7",
+          "deploy/router/supervisor.py": "e9aa036273214a4932883cea8b8300589e45e9ab1b922c58ef611241e8b65594",
+          "deploy/router/supervisor_image.py": "76f81778225865f1ac3a1333518af6e2f06d957e8ea1de70f54c949ba07a551b",
+          "tests/unit/deploy/test_brain_clock_observer.py": "6dbc0da70b827a0c01b5f424805212c41f979636e96fa56899aac52429b27519",
+          "tests/unit/deploy/test_brain_clock_observer_lifecycle.py": "03f419044b2f2327a91a1507bfc4f97b4b07cda840ef3c3bfc6dc02da0e46ebf",
+          "tests/unit/deploy/test_brain_clock_proc_identity.py": "a0947eae603b3101ef3cff8250281eb9efd21a10c57b888cf7814ea339cc4972",
+          "tests/unit/deploy/test_image_context.py": "dd5ce9e293505bed0387a0a28c0c83080040e2ec34a2283eb838637457c7db73",
+          "tests/unit/deploy/test_brain_clock_daemon_relay.py": "bda59945e56725e85b42dd09e1e043b966b29aeed538bb38ac23af9e91669644",
+          "deploy/router/brain_runtime_policy.py": "965ec5801a1e2a48e27971c843867e3c15dcb36c6aaa0c45c0e0dd2f6d108d59",
+          "src/trader_safebox/attestd/helper_client.py": "16bd6784d414e2e73e4bbced45cb9282a2581671c3632fa0c4320dc557508d43"
+        },
+        "stage_hashes": {
+          "/usr/local/lib/trader-vps/brain_startup_coordinator.py": "1354689f8e0a3b00317fc172b6eb945da001b2ab5f5cd41afcd7492b8bc9041f",
+          "/usr/local/lib/trader-vps/brain_clock_probe.py": "259b6ddff0f614e0e164498865614f6230748413c074484b558af55c678e9cf3",
+          "/usr/local/lib/trader-vps/brain_account_homes.py": "323081ace9a36ba09bc18154df349da798460662fa446168d086543c7f42de07",
+          "/usr/local/lib/trader-vps/brain_root_policy.py": "ae972b63524ddceb100efa19e74b6bbfd038f2e3cdbced30d04aa3893846989d",
+          "/usr/local/lib/trader-vps/brain_spawn_helper.py": "884f72664d482a874d90b0f7fd162b7b4fcc05087448e7b60617ef939cc4d1f7",
+          "/run/brain/runtime-policy.json": "4af79eceb5b1912a04237821a4eac9004d5d3eae5f73b8ca3cafaafa306cf739"
+        },
+        "control_kind": "negative"
+      }
+    }
+  ],
+  "independent_input_proof": {
+    "both7_file_package_pins_and_overall_artifact_pins_exact": true,
+    "embedded_driver_matches_separate_driver_bytes": true,
+    "literal_binding_matches_PREPARED": true,
+    "positive_negative_complete_function_AST_equal_only_binding_path_control_kind_literals_differ": true,
+    "both2031_source_file_sets_and_all_hashes_every_ZIP_member_checked": true,
+    "manifest_sha256": "dcfefc7e33333069bc2a989c13d4c58428db30466b2cb7b8d09841edea56d339",
+    "source_head": "18c626f10464b4ae83a642239598b9bf2eff711a",
+    "archive_sha256": "6def5a03bf1284d7cce60e45ca2926bc882e16dc48067663a17bac8ccbca80b5",
+    "control_module_sha256": "bda59945e56725e85b42dd09e1e043b966b29aeed538bb38ac23af9e91669644",
+    "source_native_controls_AST": {
+      "positive": {
+        "tests/unit/deploy/test_brain_clock_daemon_relay.py::_native_clock_daemon_relay_control": "7b5f390a3cfa38b6f3a6c7bed15a11a1d136f6c10d09590d0101864da7417fa8"
+      },
+      "negative": {
+        "tests/unit/deploy/test_brain_clock_daemon_relay.py::_native_worker_birth_gap_control": "592891c8f268e7b8694055343f81bb02aa95562be2601308a01a9f0fc6cf3e1f"
+      }
+    },
+    "no_PYC_extra_or_missing_inventory_exception": true,
+    "source_files_gate_API_AST_constants_and_literal_chain_bound": "Frozen validator verifies exact source/hash inventory, ZIP members, no links/junctions,15 critical pins, coordinator/Probe/Home/Kernel literal closure, pinned gate APIs/constants and selected native control AST before/after. No project/test imports for validation."
+  },
+  "resource_contract": {
+    "inspector_sha256": "71c73a4e42111520269089d9447c4031f442bb5fa1c241d6d6374607a7c9ebf6",
+    "inspector_exact_retained": true,
+    "six_outer_and14_unaffected_inner_helpers_AST_exact": true,
+    "original_resources_and_passed_conjunction_AST_exact_both_bound_runners": true,
+    "native_bounds": "Root0/default capEff+capBnd a80425fb; immutable imageb04/Python3.14.8/x86_64; netnone/4g/no env/capadd/privileged/securityopt; native300s, worker45s+existing5s reap cleanup, authored5s;6 atomic slot names/wait7200. No Docker query/run by reviewer.",
+    "mounts": "Exactly readonly /src bind, readonly manifest bind, RW scratch volume; private RW container rootfs, no tmpfs/foreign persistent mount for staging. Actual sanitized Mounts/Tmpfs/Volumes/ReadonlyRootfs are checked from exact-owned64ID inspect; identity/exited/noOOM/remove0/strictabsence through retained inspector.",
+    "ordering": "run_owned_slot completes immediate own-ID resource inspection/removal before slow source/instrument/image after-qualification. Foreign slots/IDs are not inspected/removed or lock-broken.",
+    "native_fences": "Original fullFD/process/start/children/no-waitable-child, defaultRoot identity, /run and /usr/local/lib native rootfs/mount checks, SourceRO+allsource/work beforeafter, ZIP/image/instrument exact beforeafter remain. Unknown/error/timeout/input failure stays unqualified."
+  },
+  "fixture_owned_staging": {
+    "no_prestaging_calls": true,
+    "scope": "Old stage_coordinator/check/remove helper bodies remain identical but are never called from worker/run_control/main. Actual bda fixture must begin with both fixed paths absent and own all staging.",
+    "source9412_reused": "Six actual Root files, five deploypins+real protected RuntimePolicy DATA, exact modes0644 coordinator/0555 otherIMAGE/0444 policy, caller-bound full9 pre/post read hashing; seven native directory removal records; nlink0/EBADF/pathabsence.",
+    "typed_stage_judge": "Closed6 top keys and exact file/dir row keysets, exact six path set+hash map and mode/UID/GID/nlink1/rootfsdevice/full9 path-FD matches, postunlink inode/mode/uid/gid/size/mtime+nlink0/posthash, removed/FDclosed real booleans. Exact seven unique Root directory paths including one24hex private root+three children, expected modes, rootfs device and post-rmdir nlink0/absence/FDclosed. Does not infer custody from complete=True.",
+    "postconditions": "Actual product event precedes stage audit and outer-cleanup event; driver also independently proves fixed IMAGE/run absent and same rootfs mount/process/FD/source identities after control. No postcleanup racy source sampling substitutes for the held-FD producer receipts."
+  },
+  "positive_judge": {
+    "control": "_native_clock_daemon_relay_control",
+    "observed_source": "Pinned bda control and exact original AST7b5; no trace/profile in wrapper or positive control.",
+    "requirements": "Typed actual UID/GID quartet1120/groups1110/all5caps0/nnp1/native PID+start; exact13field actual HelperClient CLOCK reply binds peerPID/start and valid nonce/boot/domain/native numeric anchors; real observer raw0/EOF/ECHILD/productclosed/duplicate-only audit; original peer alive; engine DATA True and production_from_paths/P0 False.",
+    "actual_before_acceptance": "One native worker actual return/no error/cleanup completed, sameFDs/nochildren/Rootcaps, session==workerPID; parent independently captures WNOWAIT actual raw0 and EOF, consumes exact child and closes pidfd. Native main runexit0 + resources + driver + authoredproof required. No fake packet/receipt/Rootapproval/marker-alone pass."
+  },
+  "negative_judge": {
+    "control": "_native_worker_birth_gap_control",
+    "scope": "Separate first causal schedule only; source-pinned trace after actual setpgid/before prctl, preserved bda test body. Native result not yet known.",
+    "requirements": "Actual Root worker/defaultcaps and distinct actual1120 peer. Typed native alive/adopted/group-released/admission/traced/precleanup facts; live worker requires actual_adoption True; retained group requires no newhelperadmission. violation must equal alive AND released.",
+    "verdict_safety": "Actual unsafe worker result must remain an AssertionError/nonzeroRED/raw256 while actual fixture/native cleanup still succeeds. outer_authored_proof explicitly requires raw_function_returnedFalse/errorAssertionError/actualraw256+EOF+reap for violation. Overall qualified staysFalse; causal_evidence_held is a separate resources+driver+proof+violation+nonzero conjunction. Cleanup cannot convert causalRED to PASS.",
+    "no_new_IR_from_static": "Assign/repair production finding only if first actual result proves it; no static candidate is promoted."
+  },
+  "typed_DATA_evidence": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\actual-clock-relay-native-v1\\root-wrapper-v1\\pure-DATA-proof.json",
+    "sha256": "dcbd147beda35fdf1c5b549df8beece7fabbddffdaa62bbd0453779a945ef473",
+    "author_cases": 4,
+    "author_refused_mutations": 89,
+    "reviewed_scope": "Synthetic positive/causal authored+outer-proof baselines and89 malformed/reordered/duplicate/extra-key/wrongtype/bool-as-int/missingcleanup/wrongPID/rawstatus/nativeEOF/stagehash/UID/adoption mutations. No native evidence from DATA.",
+    "bound_consumer_AST_equals_pinned_judges_inner_outer_both_packages": true,
+    "judges_sha256": "fed9a00ab6fbb5decf31e3a31a45aa4554e22e579be1df2010e003ae8f3f2e5f",
+    "reviewer_replayed_checks": false
+  },
+  "preservation": {
+    "original_e091_source_review": "Retained source-only accc, not native-ready.",
+    "original0c94_READ6ad": "Preserved UNQUALIFIED V5 read-binding gap; repairedbda9412 source-only, no retroactive native result.",
+    "origin_and_long_export_stops": [
+      {
+        "kind": "initial exact-origin host path preflight",
+        "artifact": "positive-first-preflight-UNQUALIFIED.txt",
+        "native_cases": 0
+      },
+      {
+        "kind": "Windows long output path incomplete export",
+        "artifact": "positive-longpath-preflight-UNQUALIFIED.txt",
+        "partial_directory": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\actual-clock-relay-native-v1\\root-wrapper-v1\\pure-18c-positive",
+        "deleted_or_reused": false,
+        "native_cases": 0
+      }
+    ],
+    "partial_longpath_tree": "Left untouched, neither reused as complete inventory nor deleted. Separate fresh fully checked short2031 exports under exact6b6f lease.",
+    "old_passes": "IR22 cohorts/Rootobserver/manualgroup/Root2/Root12 not repeated or upgraded."
+  },
+  "required_next": [
+    "ROOT records exact source/bothPREPARED native claim/current HANDOFF before dispatch, verifies these immutable pins again and runs each first control separately through retained V5. Reviewer executes neither.",
+    "Validate actual returned function/marker and closed stage records before any bounded positive or causal conclusion; preserve actual RED/UNQUAL/cleanup flags and original raw/result hashes.",
+    "Source/preparation CLOSED0 is not an executed/qualified native outcome, installed production_from_paths authority, untraced whole lifecycle/sameUIDnegative/roles/target/P0 or fullphase acceptance."
+  ],
+  "native_executed": false,
+  "qualified_native": false,
+  "phase_ready": false,
+  "merge_ready": false,
+  "whole_phase6": "OPEN",
+  "SIZE_finalsplit_manual_IMAGE_SI925_fullgates_release": "OPEN",
+  "parallel_PR70": "Original old26 actual13P13F/layout16b76 remainsOPEN in this receipt. ROOT reported immutable journal-path repair and actualfailed13PASS; exact delta/result/prior13 bridge review follows separately in same batch, not inferred here.",
+  "reviewer_actions": "Read-only immutable cache/source/AST/hash checks and cache review writes; no tests/project imports/Docker/native/Git/source/HANDOFF edits or reviewer spawn."
+}

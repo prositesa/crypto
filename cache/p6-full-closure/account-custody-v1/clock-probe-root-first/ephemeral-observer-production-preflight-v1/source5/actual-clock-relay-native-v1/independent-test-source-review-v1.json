@@ -1,0 +1,146 @@
+{
+  "state": "SAME_BATCH_PR48_ACTUAL_CLOCK_RELAY_NATIVE_WITNESS_SOURCE_REVIEW_CLOSED0_FIRST_NATIVE_OPEN",
+  "at_utc": "2026-10-31T07:16:40.501903+00:00",
+  "reviewer": "/root/p7_integrated_review",
+  "same_integrated_batch": true,
+  "scope": "ONE substantial new uncollected two-control native witness module. No PR48 IR22 source or old Root observer rereview; retained preflight5af6 applied to current exact pins.",
+  "source_review": {
+    "verdict": "CLOSED0",
+    "blocker_major_findings": [],
+    "meaning": "The test module has no identified concrete source blocker and may be adopted/frozen for ROOT-owned first actual controls. Not a production CLOCK/lifecycle pass, not pre-confirmed worker-gap IR, not release/wholephase approval."
+  },
+  "READY_sha256": "a6830229fe006002fbe97b6b4a6f3be4d1f9efabb977bdef665c62560d31128f",
+  "claim_sha256": "c8c32999e0f1d3e012b698e27d9bc2451290ce91a2942292a5bcab0de40d200b",
+  "source_path": "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+  "source_sha256": "e09139c8e14e3f57bbeba525f30e08179d3ba13a1b1507e3091b2e9fade2a7f8",
+  "source_live_immutable_exact": true,
+  "readonly_pins": {
+    "deploy/router/brain_spawn_helper.py": "884f72664d482a874d90b0f7fd162b7b4fcc05087448e7b60617ef939cc4d1f7",
+    "deploy/router/brain_clock_probe.py": "259b6ddff0f614e0e164498865614f6230748413c074484b558af55c678e9cf3",
+    "deploy/router/brain_root_policy.py": "ae972b63524ddceb100efa19e74b6bbfd038f2e3cdbced30d04aa3893846989d",
+    "deploy/router/brain_account_homes.py": "323081ace9a36ba09bc18154df349da798460662fa446168d086543c7f42de07",
+    "deploy/router/brain_startup_coordinator.py": "1354689f8e0a3b00317fc172b6eb945da001b2ab5f5cd41afcd7492b8bc9041f",
+    "deploy/router/supervisor.py": "e9aa036273214a4932883cea8b8300589e45e9ab1b922c58ef611241e8b65594",
+    "deploy/router/supervisor_image.py": "76f81778225865f1ac3a1333518af6e2f06d957e8ea1de70f54c949ba07a551b",
+    "src/trader_safebox/attestd/helper_client.py": "16bd6784d414e2e73e4bbced45cb9282a2581671c3632fa0c4320dc557508d43",
+    "tests/unit/deploy/test_brain_clock_observer_lifecycle.py": "03f419044b2f2327a91a1507bfc4f97b4b07cda840ef3c3bfc6dc02da0e46ebf"
+  },
+  "RuntimePolicy_sha256": "965ec5801a1e2a48e27971c843867e3c15dcb36c6aaa0c45c0e0dd2f6d108d59",
+  "retained_preflight": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\integrated-native-preflight-v1\\report-v2.json",
+    "sha256": "5af6f29bfe94b286cb9f03eee2844c0082e0fce8e89ecc0ef1ea0b9365a268b5"
+  },
+  "independent_source_checks": {
+    "two_noarg_closed_selectors_AST_and_source_exact": true,
+    "ordinary_pytest_cases": 0,
+    "nine_readonly_pins_plus_budget_exact": true,
+    "worker_identity_AST_and_actual_setpgid_before_trace_target_exact": true,
+    "trace_target_line": 2310,
+    "tests_or_project_code_executed": false,
+    "source_Git_native_docs_Docker_or_agents_actions": false
+  },
+  "positive_scope": [
+    {
+      "path": "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+      "lines": [
+        267,
+        301,
+        337,
+        347
+      ],
+      "conclusion": "CLOCK-engine DATA adapter is explicit. Only actual AccountHomes(_AccountMeasurements()) and genuine protected _clock_budgets are supplied to partial RootPolicy view; actual begin_clock_observation runs. Four nonCLOCK entries throw HeldError. No release/receipt/table/profiles/schemas/root.trust or approval is fabricated."
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+      "lines": [
+        162,
+        264
+      ],
+      "conclusion": "Audit delegates actual poll/abort and returns identical actual observation. Observer channel/pidfd duplicates are taken only after real birth; no early read/consuming wait. Success requires product closed/nonfailed/raw0, terminal pidfd, actual SCM-framed EOF without data/rights/flags, and ECHILD after actual product reap. Rights are closed on refusal."
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+      "lines": [
+        368,
+        413,
+        428,
+        510,
+        634,
+        663,
+        833,
+        871
+      ],
+      "conclusion": "Actual ServiceSpec exec UID/GID1120/groups1110/caps0/nnp1 peer invokes actual HelperClient.measure. Independent pidfd/proc start/inode/native credentials and original peer alive bracket prevent advisory ACK/PID notice from becoming identity. Actual client raw reply supplies exact13 fields; peer pid/uid/start match original, terminal observer audit must exist."
+    },
+    {
+      "production_path": "deploy/router/brain_clock_probe.py",
+      "lines": [
+        798,
+        808
+      ],
+      "adapter_paths": [
+        "deploy/router/brain_root_policy.py:_ClockReplyOperation.poll804",
+        "deploy/router/brain_root_policy.py:_AccountPeerOperation.poll770"
+      ],
+      "first_poll_capture": "On these exact pins, FORK branch unconditionally starts child then returns None; both adapters call native poll once. Thus the audit gets a post-birth capture opportunity before next poll. A later changed producer completing first poll would make AUDIT_HANDLES_MISSING a witness/input qualification failure, never fake success or a proven product CLOCK defect."
+    }
+  ],
+  "negative_scope": [
+    {
+      "path": "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+      "lines": [
+        308,
+        334,
+        874,
+        925
+      ],
+      "conclusion": "Only actual hash/code-object/AST-line-bound _worker_identity is traced. Native setpgid completes; trace disables itself and SIGSTOPs before ctypes/prctl. No function/syscall replacement, pdeath/dumpable/fsuid repair or fake native identity. Actual Root worker PPIDhelper/PGIDworkerPID/SIDhelperPID/stopped T is independently pinned before exact helper pidfd kill."
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+      "lines": [
+        688,
+        716,
+        898,
+        923
+      ],
+      "conclusion": "The same captured5s schedule calls actual Supervisor._reap/_helper_tick once. Product marker records actual live/adopted/group-release/admission facts before outer fixture cleanup; live worker plus released generation fails. Outer kill/reap never repairs that result. Native causal classification requires marker showing actual stopped worker lineage and actual adoption to this live Kernel; if adoption is false/unknown, retain that limitation instead of claiming confirmed adopted-worker defect."
+    }
+  ],
+  "fixture_custody_cleanup": {
+    "paths": "New protected /usr/local/lib/trader-vps and /run/brain required absent. Exact IMAGE source copied EXCL/no-follow with mode0555; coordinator0644 for actual native guard; RuntimePolicy canonical10 protected DATA. No secret/release/table input.",
+    "own_processes": "Actual helper birth/group and real Kernel central consuming reaper; separate fixture client has exactly one explicit fixture waiter. Extra child pidfds are native observed under held helper SID and not injected into product group; exact pidfd cleanup only after product sample.",
+    "owned_paths": "Regular single-link exact native inode files and own directories only; calls must be empty; fresh private0700 logs contain only guarded Root regular files. No recursive removal or UID sweep.",
+    "failure_limit": "Fixture cleanup can itself refuse if any known path/process identity or bound changes. Such failure must stay UNQUAL/RED, not overwritten from an earlier product marker. No blanket successful cleanup is inferred before ROOT result."
+  },
+  "ROOT_first_execution_requirements": [
+    "Freeze exact source/all dependencies/ZIP; no project or test import before instrument/source guards; same strict V5 owner/6slot/defaultcaps/resource/source/image proof.",
+    "Do not reuse an old wrapper that pre-stages /usr/local/lib/trader-vps/coordinator before this fixture: start567–568 requires both fixed directories absent. Let this fixture own them, audit metadata/mount/native source as it creates them, and prove complete exact-owned removal. No chmod/chown of input/source mount or unowned paths.",
+    "Two distinct controls and outcomes; positive relay must genuinely pass all current client/daemon/worker/Root/Home/Probe/observer/EOF checks. Any hold remains RED/UNQUAL until diagnosed.",
+    "Negative causal marker MUST precede outer cleanup; actual lineage/stopped/adoption/peer-alive facts needed before assigning new IR. Do not classify static predicted violation as actual causal RED.",
+    "Actual returned function, driver-final, source+ZIP+instrument/image beforeafter, FD/children/defaultRootcaps, mounts/stage, full sanitized own-ID metadata/remove/absence and exact fixture cleanup all required; no success merely from marker.",
+    "No replay of closed Root observer, IR22 cohorts or manual Root group1; genuinely new two-control scope only."
+  ],
+  "worker_gap_candidate": {
+    "status": "STATIC_CANDIDATE_NOT_NUMBERED_AWAIT_FIRST_NATIVE",
+    "preflight_remains_applicable": "Actual _worker_identity same AST; _HelperGroup.capture still accepts only record PGID/SID==helperPID. A stopped worker distinct PGID could escape group registry; no actual causal finding assigned until first native evidence.",
+    "minimal_post_RED_direction": "If genuine actual witness confirms, new ROOT claim for precise same-helper-SID native adopted worker custody/individual pidfd/reaper generation debt; no UID sweep or premature leader consumption. No production repair is authored or approved by this receipt."
+  },
+  "retained_manual_group1": {
+    "state": "BOUNDED_NATIVE_ROOT_GROUP1_IR22_PASS_ONLY",
+    "receipt_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\root-native-wrapper-v1\\group-ir22-first-v1\\bound\\P6-CLOCK-ROOT-GROUP-IR22-f398\\result.json",
+    "receipt_sha256": "2890b86cc5c74a91ad1f16ebe6cc079cb0d24018f1aa4434dee0a474eb971707",
+    "raw_sha256": "91a2af1bd4de72bfc7a44f2dd7b047a1e6f9a01f0b232cfa8de195ba7a5c9362",
+    "head": "f3988d512916b49c0e88bd9d9b192388b81bb266",
+    "tracked_files": 2030,
+    "ZIP": "24cadd39f8b94931d8f92e266b885d2dd196179071660ab6f6be207f86a36804",
+    "actual_verified": "Root0/defaultcaps, one manual synthetic group lifecycle, stopped observer/member consumed before held leader, source/ZIP/image/instrument/nativeFD/children/mount/stage and strict own-ID cleanup held; original actual marker/raw/result checked.",
+    "limit": "Unrelated synthetic peer UID not independently sampled. Not same-UID negative, actual daemon/worker/central Supervisor reaper/target/P0 proof. No expansion or native replay."
+  },
+  "native_new_controls": "UNRUN at this review cutoff",
+  "production_from_paths_and_signed_install_authority": "OPEN",
+  "merge_ready": false,
+  "whole_phase6": "OPEN",
+  "SIZE_finalsplit_manual_IMAGE_SI925_fullgates_P0_release": "OPEN",
+  "PR70_parallel_checkpoint": "Source6710744a retained. ROOT reports first new36=34PASS2FAIL (new fixture None schema and active-spare terms row), production75344d7c/52c3cce5 held; test-only repair under separate claim. Mutable PR70 test file not read or reviewed in this receipt. No old/fresh36 or production readiness inferred."
+}

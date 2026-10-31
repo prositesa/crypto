@@ -18,10 +18,23 @@
   },
   "leg_A": {
     "label": "P18-SINKS-CURRENT-A",
-    "status": "RUNNING",
+    "status": "GREEN",
     "scope": "tests/security/test_secret_sinks.py + tests/architecture",
-    "reason": "ordinary main integration changed architecture inputs and required the AR-SB-03 union"
+    "reason": "ordinary main integration changed architecture inputs and required the AR-SB-03 union",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "outcomes": {"passed": 1493, "failed": 0, "errors": 0, "skipped": 0, "deselected": 0},
+    "seconds_pytest": 384.86,
+    "snapshot": {"files": 1881, "directories": 175, "skipped": 0}
   },
-  "leg_B": {"label": "P18-SINKS-CURRENT-B", "status": "PENDING"},
+  "leg_B": {
+    "label": "P18-SINKS-CURRENT-B",
+    "status": "GREEN",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "outcomes": {"passed": 1493, "failed": 0, "errors": 0, "skipped": 0, "deselected": 0},
+    "seconds_pytest": 343.52,
+    "snapshot": {"files": 1881, "directories": 175, "skipped": 0}
+  },
   "acceptance": "bounded registration/monitoring checks only; no sink wiring/prompt guard/DB/bundle/runtime/fullFN15/Phase18 acceptance"
 }

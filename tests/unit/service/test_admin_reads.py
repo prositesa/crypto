@@ -247,7 +247,11 @@ def test_actual_materialized_tamper_is_not_exposed_as_verified_rows(
     DbJournal(owner, timeout_ms=500).reserve(make_record())
     PortfolioRepository(owner).fill(fill())
     if kind == "orders":
-        owner.call(lambda writer: writer.execute('UPDATE "order" SET cum_qty=?', ("9",)))
+        owner.call(
+            lambda writer: writer.execute(
+                'UPDATE "order" SET cum_qty=?,revision=revision+1', ("9",)
+            )
+        )
         request_: AdminRequest = orders()
     else:
         # Corruption DATA: deliberately remove the native append-only trigger first.

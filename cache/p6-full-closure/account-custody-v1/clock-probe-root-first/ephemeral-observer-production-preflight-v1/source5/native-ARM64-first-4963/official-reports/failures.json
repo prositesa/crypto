@@ -1,0 +1,655 @@
+{
+ "label": "P6-CLOCK-ARM64-4963",
+ "run": "run-0001",
+ "head": "unknown",
+ "failures": [
+  {
+   "id": "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_genuine_pending_helper_holds_consumers_without_invalidating_owned_birth",
+   "kind": "error",
+   "leg": "B",
+   "fingerprint": "e2de71ab81b086651ca2d7f5e5331e6e8e60a31a8c72a75f7e623f5c878f1015",
+   "lines": [
+    "E               RuntimeError: fixture native central cleanup not confirmed"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_genuine_pending_helper_holds_consumers_without_invalidating_owned_birth",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "3c2e769a7f5b98b4b2c5599aa02a41a3fcac5ce47c1a7ee549909d8bae00213b",
+   "lines": [
+    "E               RuntimeError: OWNED_HELPER_CENTRAL_REAP_TIMEOUT"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_clock_proc_identity.py::test_proc_root_process_counter_does_not_replace_structural_identity",
+   "kind": "error",
+   "leg": "B",
+   "fingerprint": "8aec065de3564055d9dc3cb7635aaf3de858e681fb5b461dfa66c6d486c03282",
+   "lines": [
+    "E       ResourceWarning: unclosed <socket.socket fd=190, family=1, type=1, proto=0, laddr=<tmp>",
+    "E                   pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=190, family=1, type=1, proto=0, laddr=<tmp>: None"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_helper_barrier.py::test_cleanup_timeout_latches_held_after_real_ready_and_actual_kill_reap",
+   "kind": "error",
+   "leg": "B",
+   "fingerprint": "e2de71ab81b086651ca2d7f5e5331e6e8e60a31a8c72a75f7e623f5c878f1015",
+   "lines": [
+    "E               RuntimeError: fixture native central cleanup not confirmed"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_helper_barrier.py::test_complete_marker_without_eof_remains_pending",
+   "kind": "error",
+   "leg": "B",
+   "fingerprint": "e2de71ab81b086651ca2d7f5e5331e6e8e60a31a8c72a75f7e623f5c878f1015",
+   "lines": [
+    "E               RuntimeError: fixture native central cleanup not confirmed"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_helper_barrier.py::test_control_socket_stays_responsive_during_pending_and_timeout",
+   "kind": "error",
+   "leg": "B",
+   "fingerprint": "e2de71ab81b086651ca2d7f5e5331e6e8e60a31a8c72a75f7e623f5c878f1015",
+   "lines": [
+    "E               RuntimeError: fixture native central cleanup not confirmed"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_helper_barrier.py::test_endpoint_mutation_revokes_actual_ack",
+   "kind": "error",
+   "leg": "B",
+   "fingerprint": "70939c089df74896e018eac946b5363e16f6a01668d8fbb71b6480d4c754a236",
+   "lines": [
+    "+ Exception Group Traceback (most recent call last):",
+    "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py\", line N, in from_call",
+    "  |     result: TResult | None = func()",
+    "  |                              ~~~~^^",
+    "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py\", line N, in <lambda>",
+    "  |     lambda: runtest_hook(item=item, **kwds),",
+    "  |             ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^",
+    "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py\", line N, in __call__",
+    "  |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)",
+    "  |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+    "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py\", line N, in _hookexec",
+    "  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)",
+    "  |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+    "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+    "  |     raise exception",
+    "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+    "  |     teardown.throw(exception)",
+    "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^",
+    "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/logging.py\", line N, in pytest_runtest_setup",
+    "  |     yield",
+    "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+    "  |     teardown.throw(exception)",
+    "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^",
+    "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/capture.py\", line N, in pytest_runtest_setup",
+    "  |     return (yield)",
+    "  |             ^^^^^",
+    "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+    "  |     res = hook_impl.function(*args)",
+    "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in pytest_runtest_setup",
+    "  |     collect_unraisable(item.config)",
+    "  |     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^",
+    "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable",
+    "  |     raise ExceptionGroup(\"multiple unraisable exception warnings\", errors)",
+    "  | ExceptionGroup: multiple unraisable exception warnings (4 sub-exceptions)",
+    "  +-+---------------- 1 ----------------",
+    "    | Traceback (most recent call last):",
+    "    |   File \"/usr/local/lib/python3.14/pathlib/__init__.py\", line N, in _raw_path",
+    "    |     @property",
+    "    |",
+    "    | ResourceWarning: unclosed <socket.socket fd=35, family=1, type=1, proto=0, laddr=<tmp>",
+    "    |",
+    "    | The above exception was the direct cause of the following exception:",
+    "    |",
+    "    | Traceback (most recent call last):",
+    "    |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable",
+    "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))",
+    "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+    "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=35, family=1, type=1, proto=0, laddr=<tmp>: None",
+    "    |",
+    "    +---------------- 2 ----------------",
+    "    | Traceback (most recent call last):",
+    "    |   File \"/usr/local/lib/python3.14/pathlib/__init__.py\", line N, in _raw_path",
+    "    |     @property",
+    "    |",
+    "    | ResourceWarning: unclosed <socket.socket fd=28, family=1, type=1, proto=0, laddr=<tmp>",
+    "    |",
+    "    | The above exception was the direct cause of the following exception:",
+    "    |",
+    "    | Traceback (most recent call last):",
+    "    |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable",
+    "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))",
+    "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+    "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=28, family=1, type=1, proto=0, laddr=<tmp>: None",
+    "    |",
+    "    +---------------- 3 ----------------",
+    "    | Traceback (most recent call last):",
+    "    |   File \"/usr/local/lib/python3.14/pathlib/__init__.py\", line N, in _raw_path",
+    "    |     @property",
+    "    |",
+    "    | ResourceWarning: unclosed <socket.socket fd=21, family=1, type=1, proto=0, laddr=<tmp>",
+    "    |",
+    "    | The above exception was the direct cause of the following exception:",
+    "    |",
+    "    | Traceback (most recent call last):",
+    "    |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable",
+    "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))",
+    "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+    "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=21, family=1, type=1, proto=0, laddr=<tmp>: None",
+    "    |",
+    "    +---------------- 4 ----------------"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_helper_barrier.py::test_helper_death_reaps_old_consumers_before_new_generation",
+   "kind": "error",
+   "leg": "B",
+   "fingerprint": "e2de71ab81b086651ca2d7f5e5331e6e8e60a31a8c72a75f7e623f5c878f1015",
+   "lines": [
+    "E               RuntimeError: fixture native central cleanup not confirmed"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_helper_barrier.py::test_helper_death_reaps_old_consumers_before_new_generation",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "7f35cdcb6af9fd578862074315947b401c200429019802678ecee68e52f71513",
+   "lines": [
+    "E       AssertionError: assert False",
+    "E        +  where False = _helper_allows('brain-helper', 0)",
+    "E        +    where _helper_allows = <deploy.router.supervisor.Supervisor object at 0x?>._helper_allows"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_helper_barrier.py::test_old_child_ack_is_not_new_owned_generation",
+   "kind": "error",
+   "leg": "B",
+   "fingerprint": "e2de71ab81b086651ca2d7f5e5331e6e8e60a31a8c72a75f7e623f5c878f1015",
+   "lines": [
+    "E               RuntimeError: fixture native central cleanup not confirmed"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_helper_barrier.py::test_old_child_ack_is_not_new_owned_generation",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "e2de71ab81b086651ca2d7f5e5331e6e8e60a31a8c72a75f7e623f5c878f1015",
+   "lines": [
+    "E               RuntimeError: fixture native central cleanup not confirmed"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_helper_barrier.py::test_partial_wrong_extra_ack_never_releases_consumers[empty-]",
+   "kind": "error",
+   "leg": "B",
+   "fingerprint": "e2de71ab81b086651ca2d7f5e5331e6e8e60a31a8c72a75f7e623f5c878f1015",
+   "lines": [
+    "E               RuntimeError: fixture native central cleanup not confirmed"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_helper_barrier.py::test_partial_wrong_extra_ack_never_releases_consumers[extra-brain-helper-ready-v1\\nx]",
+   "kind": "error",
+   "leg": "B",
+   "fingerprint": "e2de71ab81b086651ca2d7f5e5331e6e8e60a31a8c72a75f7e623f5c878f1015",
+   "lines": [
+    "E               RuntimeError: fixture native central cleanup not confirmed"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_helper_barrier.py::test_partial_wrong_extra_ack_never_releases_consumers[partial-brain-helper-ready-v1]",
+   "kind": "error",
+   "leg": "B",
+   "fingerprint": "e2de71ab81b086651ca2d7f5e5331e6e8e60a31a8c72a75f7e623f5c878f1015",
+   "lines": [
+    "E               RuntimeError: fixture native central cleanup not confirmed"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_helper_barrier.py::test_partial_wrong_extra_ack_never_releases_consumers[wrong-not-ready\\n]",
+   "kind": "error",
+   "leg": "B",
+   "fingerprint": "e2de71ab81b086651ca2d7f5e5331e6e8e60a31a8c72a75f7e623f5c878f1015",
+   "lines": [
+    "E               RuntimeError: fixture native central cleanup not confirmed"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_helper_barrier.py::test_pending_timeout_keeps_ssh_independent",
+   "kind": "error",
+   "leg": "B",
+   "fingerprint": "e2de71ab81b086651ca2d7f5e5331e6e8e60a31a8c72a75f7e623f5c878f1015",
+   "lines": [
+    "E               RuntimeError: fixture native central cleanup not confirmed"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_helper_barrier.py::test_socket_replacement_cannot_reuse_ack",
+   "kind": "error",
+   "leg": "B",
+   "fingerprint": "e2de71ab81b086651ca2d7f5e5331e6e8e60a31a8c72a75f7e623f5c878f1015",
+   "lines": [
+    "E               RuntimeError: fixture native central cleanup not confirmed"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_helper_barrier.py::test_supervisor_holds_consumers_until_owned_helper_generation_ready",
+   "kind": "error",
+   "leg": "B",
+   "fingerprint": "e2de71ab81b086651ca2d7f5e5331e6e8e60a31a8c72a75f7e623f5c878f1015",
+   "lines": [
+    "E               RuntimeError: fixture native central cleanup not confirmed"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_image.py::test_attestd_start_preserves_root_listener_and_never_takes_vault_pipe",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "e2de71ab81b086651ca2d7f5e5331e6e8e60a31a8c72a75f7e623f5c878f1015",
+   "lines": [
+    "E               RuntimeError: fixture native central cleanup not confirmed"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_version_cold_start.py::test_actual_helper_loss_cancels_observer_before_replacement_generation",
+   "kind": "error",
+   "leg": "B",
+   "fingerprint": "e2de71ab81b086651ca2d7f5e5331e6e8e60a31a8c72a75f7e623f5c878f1015",
+   "lines": [
+    "E               RuntimeError: fixture native central cleanup not confirmed"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_version_cold_start.py::test_actual_zero_exit_with_missing_wrong_or_empty_proof_has_no_admission[bad-marker]",
+   "kind": "error",
+   "leg": "B",
+   "fingerprint": "78d74fc9c039e015179919b23c15766003cd4a50d764009bddc9d4bd94c3b2b5",
+   "lines": [
+    "+ Exception Group Traceback (most recent call last):",
+    "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py\", line N, in from_call",
+    "  |     result: TResult | None = func()",
+    "  |                              ~~~~^^",
+    "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py\", line N, in <lambda>",
+    "  |     lambda: runtest_hook(item=item, **kwds),",
+    "  |             ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^",
+    "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py\", line N, in __call__",
+    "  |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)",
+    "  |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+    "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py\", line N, in _hookexec",
+    "  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)",
+    "  |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+    "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+    "  |     raise exception",
+    "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+    "  |     teardown.throw(exception)",
+    "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^",
+    "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/logging.py\", line N, in pytest_runtest_setup",
+    "  |     yield",
+    "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+    "  |     teardown.throw(exception)",
+    "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^",
+    "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/capture.py\", line N, in pytest_runtest_setup",
+    "  |     return (yield)",
+    "  |             ^^^^^",
+    "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+    "  |     res = hook_impl.function(*args)",
+    "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in pytest_runtest_setup",
+    "  |     collect_unraisable(item.config)",
+    "  |     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^",
+    "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable",
+    "  |     raise ExceptionGroup(\"multiple unraisable exception warnings\", errors)",
+    "  | ExceptionGroup: multiple unraisable exception warnings (5 sub-exceptions)",
+    "  +-+---------------- 1 ----------------",
+    "    | Traceback (most recent call last):",
+    "    |   File \"/usr/local/lib/python3.14/pathlib/__init__.py\", line N, in _raw_path",
+    "    |     @property",
+    "    |",
+    "    | ResourceWarning: unclosed <socket.socket fd=112, family=1, type=1, proto=0, laddr=<tmp>",
+    "    |",
+    "    | The above exception was the direct cause of the following exception:",
+    "    |",
+    "    | Traceback (most recent call last):",
+    "    |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable",
+    "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))",
+    "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+    "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=112, family=1, type=1, proto=0, laddr=<tmp>: None",
+    "    |",
+    "    +---------------- 2 ----------------",
+    "    | Traceback (most recent call last):",
+    "    |   File \"/usr/local/lib/python3.14/pathlib/__init__.py\", line N, in _raw_path",
+    "    |     @property",
+    "    |",
+    "    | ResourceWarning: unclosed <socket.socket fd=90, family=1, type=1, proto=0, laddr=<tmp>",
+    "    |",
+    "    | The above exception was the direct cause of the following exception:",
+    "    |",
+    "    | Traceback (most recent call last):",
+    "    |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable",
+    "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))",
+    "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+    "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=90, family=1, type=1, proto=0, laddr=<tmp>: None",
+    "    |",
+    "    +---------------- 3 ----------------",
+    "    | Traceback (most recent call last):",
+    "    |   File \"/usr/local/lib/python3.14/pathlib/__init__.py\", line N, in _raw_path",
+    "    |     @property",
+    "    |",
+    "    | ResourceWarning: unclosed <socket.socket fd=68, family=1, type=1, proto=0, laddr=<tmp>",
+    "    |",
+    "    | The above exception was the direct cause of the following exception:",
+    "    |",
+    "    | Traceback (most recent call last):",
+    "    |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable",
+    "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))",
+    "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+    "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=68, family=1, type=1, proto=0, laddr=<tmp>: None",
+    "    |",
+    "    +---------------- 4 ----------------"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_version_cold_start.py::test_actual_zero_exit_with_missing_wrong_or_empty_proof_has_no_admission[empty]",
+   "kind": "error",
+   "leg": "B",
+   "fingerprint": "e2de71ab81b086651ca2d7f5e5331e6e8e60a31a8c72a75f7e623f5c878f1015",
+   "lines": [
+    "E               RuntimeError: fixture native central cleanup not confirmed"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_version_cold_start.py::test_actual_zero_exit_with_missing_wrong_or_empty_proof_has_no_admission[exit-only]",
+   "kind": "error",
+   "leg": "B",
+   "fingerprint": "e2de71ab81b086651ca2d7f5e5331e6e8e60a31a8c72a75f7e623f5c878f1015",
+   "lines": [
+    "E               RuntimeError: fixture native central cleanup not confirmed"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_version_cold_start.py::test_expiry_gates_new_admission_without_killing_existing_consumer",
+   "kind": "error",
+   "leg": "B",
+   "fingerprint": "e2de71ab81b086651ca2d7f5e5331e6e8e60a31a8c72a75f7e623f5c878f1015",
+   "lines": [
+    "E               RuntimeError: fixture native central cleanup not confirmed"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_version_cold_start.py::test_failed_accept_or_native_final_check_cannot_supply_next_ownership_facts[accept]",
+   "kind": "error",
+   "leg": "B",
+   "fingerprint": "14d2a4eaf48fad02c539a99dd595cf3c984625576847044d4d499ca1e4c3b6ee",
+   "lines": [
+    "+ Exception Group Traceback (most recent call last):",
+    "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py\", line N, in from_call",
+    "  |     result: TResult | None = func()",
+    "  |                              ~~~~^^",
+    "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/runner.py\", line N, in <lambda>",
+    "  |     lambda: runtest_hook(item=item, **kwds),",
+    "  |             ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^",
+    "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_hooks.py\", line N, in __call__",
+    "  |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)",
+    "  |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+    "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_manager.py\", line N, in _hookexec",
+    "  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)",
+    "  |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+    "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+    "  |     raise exception",
+    "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+    "  |     teardown.throw(exception)",
+    "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^",
+    "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/logging.py\", line N, in pytest_runtest_setup",
+    "  |     yield",
+    "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+    "  |     teardown.throw(exception)",
+    "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^",
+    "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/capture.py\", line N, in pytest_runtest_setup",
+    "  |     return (yield)",
+    "  |             ^^^^^",
+    "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall",
+    "  |     res = hook_impl.function(*args)",
+    "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in pytest_runtest_setup",
+    "  |     collect_unraisable(item.config)",
+    "  |     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^",
+    "  |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable",
+    "  |     raise ExceptionGroup(\"multiple unraisable exception warnings\", errors)",
+    "  | ExceptionGroup: multiple unraisable exception warnings (14 sub-exceptions)",
+    "  +-+---------------- 1 ----------------",
+    "    | Traceback (most recent call last):",
+    "    |   File \"/usr/local/lib/python3.14/ctypes/__init__.py\", line N, in __init__",
+    "    |     class _FuncPtr(_CFuncPtr):",
+    "    |     ...<5 lines>...",
+    "    |             _flags_ |= _FUNCFLAG_USE_LASTERROR",
+    "    | ResourceWarning: unclosed <socket.socket fd=119, family=1, type=1, proto=0, laddr=<tmp>",
+    "    |",
+    "    | The above exception was the direct cause of the following exception:",
+    "    |",
+    "    | Traceback (most recent call last):",
+    "    |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable",
+    "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))",
+    "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+    "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=119, family=1, type=1, proto=0, laddr=<tmp>: None",
+    "    |",
+    "    +---------------- 2 ----------------",
+    "    | Traceback (most recent call last):",
+    "    |   File \"/usr/local/lib/python3.14/ctypes/__init__.py\", line N, in __init__",
+    "    |     class _FuncPtr(_CFuncPtr):",
+    "    |     ...<5 lines>...",
+    "    |             _flags_ |= _FUNCFLAG_USE_LASTERROR",
+    "    | ResourceWarning: unclosed <socket.socket fd=112, family=1, type=1, proto=0, laddr=<tmp>",
+    "    |",
+    "    | The above exception was the direct cause of the following exception:",
+    "    |",
+    "    | Traceback (most recent call last):",
+    "    |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable",
+    "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))",
+    "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+    "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=112, family=1, type=1, proto=0, laddr=<tmp>: None",
+    "    |",
+    "    +---------------- 3 ----------------",
+    "    | Traceback (most recent call last):",
+    "    |   File \"/usr/local/lib/python3.14/ctypes/__init__.py\", line N, in __init__",
+    "    |     class _FuncPtr(_CFuncPtr):",
+    "    |     ...<5 lines>...",
+    "    |             _flags_ |= _FUNCFLAG_USE_LASTERROR",
+    "    | ResourceWarning: unclosed <socket.socket fd=105, family=1, type=1, proto=0, laddr=<tmp>",
+    "    |",
+    "    | The above exception was the direct cause of the following exception:",
+    "    |",
+    "    | Traceback (most recent call last):",
+    "    |   File \"/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable",
+    "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))",
+    "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_version_cold_start.py::test_failed_accept_or_native_final_check_cannot_supply_next_ownership_facts[final-common-check]",
+   "kind": "error",
+   "leg": "B",
+   "fingerprint": "e2de71ab81b086651ca2d7f5e5331e6e8e60a31a8c72a75f7e623f5c878f1015",
+   "lines": [
+    "E               RuntimeError: fixture native central cleanup not confirmed"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_version_cold_start.py::test_failed_accept_or_native_final_check_cannot_supply_next_ownership_facts[final-common-check]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "605db004c6e900bad29436c2662c57d5b7988f79ead3e7f6e7521dc1da7f22ab",
+   "lines": [
+    "E           AssertionError: actual helper-reap fixture deadline",
+    "E           assert -33885 > 0"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_version_cold_start.py::test_fixture_projection_custody_is_still_required_at_accept_boundary",
+   "kind": "error",
+   "leg": "B",
+   "fingerprint": "e2de71ab81b086651ca2d7f5e5331e6e8e60a31a8c72a75f7e623f5c878f1015",
+   "lines": [
+    "E               RuntimeError: fixture native central cleanup not confirmed"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_version_cold_start.py::test_kernel_sole_reaper_retains_exact_observer_raw_waitstatus",
+   "kind": "error",
+   "leg": "B",
+   "fingerprint": "e2de71ab81b086651ca2d7f5e5331e6e8e60a31a8c72a75f7e623f5c878f1015",
+   "lines": [
+    "E               RuntimeError: fixture native central cleanup not confirmed"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_version_cold_start.py::test_native_control_peer_is_responsive_while_actual_observer_is_pending",
+   "kind": "error",
+   "leg": "B",
+   "fingerprint": "e2de71ab81b086651ca2d7f5e5331e6e8e60a31a8c72a75f7e623f5c878f1015",
+   "lines": [
+    "E               RuntimeError: fixture native central cleanup not confirmed"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_version_cold_start.py::test_native_trust_invalidation_before_late_success_cannot_restore_publication_ownership[common]",
+   "kind": "error",
+   "leg": "B",
+   "fingerprint": "e2de71ab81b086651ca2d7f5e5331e6e8e60a31a8c72a75f7e623f5c878f1015",
+   "lines": [
+    "E               RuntimeError: fixture native central cleanup not confirmed"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_version_cold_start.py::test_native_trust_invalidation_before_late_success_cannot_restore_publication_ownership[common]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "14e31b95704691cab8a2688b152a4a5251b246ba8205dfc382da885f1c7f0019",
+   "lines": [
+    "E           AssertionError: actual helper-reap fixture deadline",
+    "E           assert -395003 > 0"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_version_cold_start.py::test_native_trust_invalidation_before_late_success_cannot_restore_publication_ownership[helper]",
+   "kind": "error",
+   "leg": "B",
+   "fingerprint": "e2de71ab81b086651ca2d7f5e5331e6e8e60a31a8c72a75f7e623f5c878f1015",
+   "lines": [
+    "E               RuntimeError: fixture native central cleanup not confirmed"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_version_cold_start.py::test_native_trust_invalidation_before_late_success_cannot_restore_publication_ownership[helper]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "1a99b342423806dabb8b34cf973e39cdda532f0d8a932f50f809e33b5cd6bf41",
+   "lines": [
+    "E           AssertionError: actual helper-reap fixture deadline",
+    "E           assert -777227 > 0"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_version_cold_start.py::test_no_observation_or_consumer_before_owned_helper_ready",
+   "kind": "error",
+   "leg": "B",
+   "fingerprint": "e2de71ab81b086651ca2d7f5e5331e6e8e60a31a8c72a75f7e623f5c878f1015",
+   "lines": [
+    "E               RuntimeError: fixture native central cleanup not confirmed"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_version_cold_start.py::test_partial_lease_admits_only_its_real_observed_provider",
+   "kind": "error",
+   "leg": "B",
+   "fingerprint": "e2de71ab81b086651ca2d7f5e5331e6e8e60a31a8c72a75f7e623f5c878f1015",
+   "lines": [
+    "E               RuntimeError: fixture native central cleanup not confirmed"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_version_cold_start.py::test_renewal_uses_protected_lead_and_preserves_existing_consumer",
+   "kind": "error",
+   "leg": "B",
+   "fingerprint": "e2de71ab81b086651ca2d7f5e5331e6e8e60a31a8c72a75f7e623f5c878f1015",
+   "lines": [
+    "E               RuntimeError: fixture native central cleanup not confirmed"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_version_cold_start.py::test_stop_reaps_real_captured_escaped_descendant_through_sole_kernel_owner",
+   "kind": "error",
+   "leg": "B",
+   "fingerprint": "e2de71ab81b086651ca2d7f5e5331e6e8e60a31a8c72a75f7e623f5c878f1015",
+   "lines": [
+    "E               RuntimeError: fixture native central cleanup not confirmed"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_version_cold_start.py::test_unknown_attempt_holds_new_admission_without_killing_existing_consumer",
+   "kind": "error",
+   "leg": "B",
+   "fingerprint": "e2de71ab81b086651ca2d7f5e5331e6e8e60a31a8c72a75f7e623f5c878f1015",
+   "lines": [
+    "E               RuntimeError: fixture native central cleanup not confirmed"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_version_cold_start.py::test_unknown_cleanup_retains_owned_debt_and_ssh_admission",
+   "kind": "error",
+   "leg": "B",
+   "fingerprint": "e2de71ab81b086651ca2d7f5e5331e6e8e60a31a8c72a75f7e623f5c878f1015",
+   "lines": [
+    "E               RuntimeError: fixture native central cleanup not confirmed"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_version_cold_start.py::test_unknown_prepublication_then_confirmed_failure_keeps_only_deletion_provenance[False]",
+   "kind": "error",
+   "leg": "B",
+   "fingerprint": "e2de71ab81b086651ca2d7f5e5331e6e8e60a31a8c72a75f7e623f5c878f1015",
+   "lines": [
+    "E               RuntimeError: fixture native central cleanup not confirmed"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_version_cold_start.py::test_unknown_prepublication_then_confirmed_failure_keeps_only_deletion_provenance[True]",
+   "kind": "error",
+   "leg": "B",
+   "fingerprint": "e2de71ab81b086651ca2d7f5e5331e6e8e60a31a8c72a75f7e623f5c878f1015",
+   "lines": [
+    "E               RuntimeError: fixture native central cleanup not confirmed"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_version_cold_start.py::test_unknown_then_withdrawn_publication_recovers_only_after_new_accepted_measurement",
+   "kind": "error",
+   "leg": "B",
+   "fingerprint": "e2de71ab81b086651ca2d7f5e5331e6e8e60a31a8c72a75f7e623f5c878f1015",
+   "lines": [
+    "E               RuntimeError: fixture native central cleanup not confirmed"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_version_cold_start.py::test_verified_empty_clears_deletion_ownership_without_admitting_new_consumers",
+   "kind": "error",
+   "leg": "B",
+   "fingerprint": "e2de71ab81b086651ca2d7f5e5331e6e8e60a31a8c72a75f7e623f5c878f1015",
+   "lines": [
+    "E               RuntimeError: fixture native central cleanup not confirmed"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_version_cold_start.py::test_whole_operation_deadline_cancels_real_owned_child_without_early_acceptance",
+   "kind": "error",
+   "leg": "B",
+   "fingerprint": "e2de71ab81b086651ca2d7f5e5331e6e8e60a31a8c72a75f7e623f5c878f1015",
+   "lines": [
+    "E               RuntimeError: fixture native central cleanup not confirmed"
+   ]
+  }
+ ]
+}

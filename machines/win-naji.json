@@ -52,6 +52,7 @@
   "sync-backup/win-naji/si5-gate-work",
   "sync-backup/win-naji/si5-lat-aceeef",
   "sync-backup/win-naji/si5-latch-pa2-cdbf",
+  "sync-backup/win-naji/si5-router-only",
   "sync-backup/win-naji/si5fix",
   "sync-backup/win-naji/si5io",
   "sync-backup/win-naji/si6-fix",
@@ -78,6 +79,7 @@
   "sync-backup/win-naji/worktree-agent-a15a1020deff3b318",
   "sync-backup/win-naji/worktree-agent-a2206f88b177877a0",
   "sync-backup/win-naji/worktree-agent-a694022ceb8436b38",
+  "sync-backup/win-naji/worktree-agent-aa3908bec0c70c97e",
   "sync-backup/win-naji/worktree-agent-aa4e87b59b7782929",
   "sync-backup/win-naji/worktree-agent-ab75704756c399869",
   "sync-backup/win-naji/worktree-agent-aceeef5c7d19ece3c",
@@ -221,7 +223,7 @@
  ],
  "branch": "main",
  "busy_reason": "",
- "commit": "b32ff6b3d2e0a703ebd50c8bcb09432be87de82a",
+ "commit": "87d6dde236e1ec1dfcdc046699dc5d1752f91625",
  "conflicts": [],
  "dirty": false,
  "format": 1,
@@ -129730,14 +129732,29 @@
    "reason": "excluded suffix"
   },
   {
-   "bytes": 0,
-   "path": "cache/p6-full-closure/account-custody-v1/clock-probe-root-first/ephemeral-observer-production-preflight-v1/source5/native-ARM64-first-4963/raw.log",
-   "reason": "ChangedWhileReadingError"
+   "bytes": 238427,
+   "path": "cache/p6-full-closure/account-custody-v1/clock-probe-root-first/ephemeral-observer-production-preflight-v1/source5/native-ARM64-first-4963/official-reports/router-pytest-B.log",
+   "reason": "possible secret (secret assignment)"
   },
   {
-   "bytes": 5824,
+   "bytes": 38172,
+   "path": "cache/p6-full-closure/account-custody-v1/clock-probe-root-first/ephemeral-observer-production-preflight-v1/source5/native-ARM64-first-4963/official-reports/router-result.json",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 51356,
+   "path": "cache/p6-full-closure/account-custody-v1/clock-probe-root-first/ephemeral-observer-production-preflight-v1/source5/native-ARM64-first-4963/official-reports/summary.json",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 245743,
+   "path": "cache/p6-full-closure/account-custody-v1/clock-probe-root-first/ephemeral-observer-production-preflight-v1/source5/native-ARM64-first-4963/raw.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 63240,
    "path": "cache/p6-full-closure/account-custody-v1/clock-probe-root-first/ephemeral-observer-production-preflight-v1/source5/native-ARM64-first-4963/result.json",
-   "reason": "ChangedWhileReadingError"
+   "reason": "possible secret (secret assignment)"
   },
   {
    "bytes": 41,
@@ -144737,6 +144754,86 @@
   {
    "bytes": 720896,
    "path": "cache/p6-full-closure/mypy-image/3.13/cache.9.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 94208,
+   "path": "cache/p6-full-closure/native-census-diag-mypy/3.13/cache.0.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 139264,
+   "path": "cache/p6-full-closure/native-census-diag-mypy/3.13/cache.1.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 507904,
+   "path": "cache/p6-full-closure/native-census-diag-mypy/3.13/cache.10.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 69632,
+   "path": "cache/p6-full-closure/native-census-diag-mypy/3.13/cache.11.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 16384,
+   "path": "cache/p6-full-closure/native-census-diag-mypy/3.13/cache.12.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 155648,
+   "path": "cache/p6-full-closure/native-census-diag-mypy/3.13/cache.13.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 188416,
+   "path": "cache/p6-full-closure/native-census-diag-mypy/3.13/cache.14.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 307200,
+   "path": "cache/p6-full-closure/native-census-diag-mypy/3.13/cache.15.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 114688,
+   "path": "cache/p6-full-closure/native-census-diag-mypy/3.13/cache.2.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 28672,
+   "path": "cache/p6-full-closure/native-census-diag-mypy/3.13/cache.3.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 245760,
+   "path": "cache/p6-full-closure/native-census-diag-mypy/3.13/cache.4.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 118784,
+   "path": "cache/p6-full-closure/native-census-diag-mypy/3.13/cache.5.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 118784,
+   "path": "cache/p6-full-closure/native-census-diag-mypy/3.13/cache.6.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 45056,
+   "path": "cache/p6-full-closure/native-census-diag-mypy/3.13/cache.7.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 147456,
+   "path": "cache/p6-full-closure/native-census-diag-mypy/3.13/cache.8.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 466944,
+   "path": "cache/p6-full-closure/native-census-diag-mypy/3.13/cache.9.db",
    "reason": "excluded suffix"
   },
   {
@@ -160501,6 +160598,7 @@
   }
  ],
  "wip_refs": [
+  "sync-wip/win-naji/claude/p6-attestd-runkinds",
   "sync-wip/win-naji/claude/preserve-lanes-20261023",
   "sync-wip/win-naji/fix-e45-14",
   "sync-wip/win-naji/fix-e6e8-15",
@@ -160513,7 +160611,7 @@
  "worktrees": [
   {
    "branch": "main",
-   "commit": "b32ff6b3d2e0a703ebd50c8bcb09432be87de82a",
+   "commit": "87d6dde236e1ec1dfcdc046699dc5d1752f91625",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO"
   },
@@ -160582,6 +160680,12 @@
    "commit": "5f3a609fbe77977175727898a867a8c87ff9eafb",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\agent-a694022ceb8436b38"
+  },
+  {
+   "branch": "si5-router-only",
+   "commit": "0d6b7e386fc09ab4e1e7e86507e0c05ee7c14263",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\agent-aa3908bec0c70c97e"
   },
   {
    "branch": "c85-pr41-mut",
@@ -161485,8 +161589,8 @@
   },
   {
    "branch": "claude/p6-attestd-runkinds",
-   "commit": "2841bc853c9a7b1fe6eaf72d20f200297481b251",
-   "dirty": false,
+   "commit": "e628140e24288549055792767749faa4fa66dbb7",
+   "dirty": true,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9"
   },
   {

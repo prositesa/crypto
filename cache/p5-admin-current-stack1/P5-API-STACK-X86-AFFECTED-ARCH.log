@@ -1,0 +1,19 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_admin_unavailable_effects.py tests/unit/service/test_admin_api.py::test_the_reducing_verbs_call_the_desk_as_the_kernel_peer tests/unit/service/test_admin_api.py::test_limits_set_of_a_ceiling_bound_key_points_to_the_safe_box_page tests/unit/service/test_admin_api.py::test_risk_resume_of_a_human_only_trip_points_to_the_safe_box_page tests/unit/service/test_admin_api.py::test_an_authority_verb_writes_its_audit_row_first_and_stops_when_it_cannot tests/unit/service/test_admin_api.py::test_refused_effects_answer_fixed_codes tests/unit/ctl/test_risk_history_scheduling.py tests/architecture/test_ctl_risk_scope.py::test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter tests/unit/service/test_admin_reads.py tests/architecture/test_import_contracts.py tests/architecture/test_import_contracts_sb.py tests/architecture/test_exec_static.py tests/architecture/test_working_limits_writers.py tests/architecture/test_process_boundaries.py tests/architecture/test_tripwires.py
+........................................................................ [  8%]
+........................................................................ [ 16%]
+........................................................................ [ 25%]
+........................................................................ [ 33%]
+........................................................................ [ 41%]
+........................................................................ [ 50%]
+........................................................................ [ 58%]
+........................................................................ [ 66%]
+........................................................................ [ 75%]
+........................................................................ [ 83%]
+........................................................................ [ 91%]
+......................................................................   [100%]
+862 passed in 380.78s (0:06:20)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-01T00:43:45.335296+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 183732, "steps": {"snapshot": {"exit": 0, "seconds": 33.8, "tail": "{\"files\": 2029, \"directories\": 183, \"skipped\": 0}", "files": 2029, "directories": 183, "skipped": 0}, "install": {"exit": 0, "seconds": 3.2, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 383.6, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 862}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN P5-API-STACK-X86-AFFECTED-ARCH: pytest-B

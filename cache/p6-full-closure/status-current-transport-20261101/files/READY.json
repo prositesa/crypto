@@ -1,0 +1,186 @@
+{
+  "API": {
+    "close": "await close() cancels and joins owned accept/request tasks, then finally closes held request socket and listening FD (including unstarted request task). No pathname unlink/provisioning here.",
+    "constructor": "StatusCurrentRpc(runtime: BrainRuntime, producer: CoreStatusCurrentProducer, *, timeout_ms: int)",
+    "limits": "One active request, no hidden queue. Explicit native int timeout1..existing Core REQUEST_TIMEOUT_S5000ms, no constructor default. Request/reply canonical JSON body<=4096 bytes, 4-byte big-endian prefix.",
+    "start": "await start(listener: actual socket.socket) -> None; adopts only after real Linux/euid1001/fstat UID1001/AF_UNIX/STREAM/SO_ACCEPTCONN fence"
+  },
+  "Git_or_WT_writes": false,
+  "artifacts": {
+    "AST-scope-selectors-proof.json": "8b1f6ca4b104ddd4ddb90ac5f41589f666c9f208f53db42cdf97c8583eff4aa0",
+    "brain_status_rpc.py": "6e70e7c9bcdff3b847fba1aff31edd75624be16865cde5ebad8e272ee44b7f75",
+    "brain_status_rpc.py.format-2.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "brain_status_rpc.py.format-final.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "brain_status_rpc.py.ruff-2.log": "6a3c3f09c85d2073d8a039b0751bf8b3c301d3f93aa6fb1a64b8f69dcd462111",
+    "brain_status_rpc.py.ruff-final.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "brain_status_rpc.py.ruff-first.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "fixed-uid-negative-UNRUN.py": "ec7a0254e684cbed65e48316da252b1a83a94dfd8a59f6c0bf7e81b56f56e697",
+    "inputs-before.json": "b530ecc7f95735b0d37f01ca03cc62a589d1dc8dfc983f63f4cd9e66fd3972ca",
+    "mypy-final.log": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2",
+    "mypy-initial.log": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2",
+    "mypy_test_brain_status_rpc.py": "bdb7c1e3bc7bc0d8c63e930bba9f8cec119e1ce8cc02be1c42d3bddba3e96be0",
+    "source.ruff-initial.log": "a6427e5443fc97e9c1ff4cf8a12a6b471f4bc76dd627a0fed04591d5a9f3b94b",
+    "test_brain_status_rpc.py": "af043864707c9e208eb2e6160abb989240d3e7999026ac6184945c744788832d",
+    "test_brain_status_rpc.py.format-2.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "test_brain_status_rpc.py.format-final.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "test_brain_status_rpc.py.ruff-2.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "test_brain_status_rpc.py.ruff-final.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "test_brain_status_rpc.py.ruff-first.log": "c7e0ab57572e1598eb648c65f15158496f2d7c4efaf8b83081a01a1239288f60",
+    "test_rpc-first-UNRUN.py": "aac73fe7964880254484394b702c5d519294419fdd51382bb893bc37bc898530"
+  },
+  "authority": "Actual fixed Core process UID1001/native listener FD ownership and actual SO_PEERCRED1120 before bytes. Exact producer type bound to this exact Runtime, actual runner_session and pending_status object, exact account/SID/op/context SHA/startnonce; same actual publisher/Clock/journal/HELLO/installed facts through unchanged f994 current+revalidate. Listener/peer/deadline and still-live acceptor rechecked before bytes of reply. Exported record/JSON supplies no authority by itself.",
+  "claim": {
+    "owner": "ROOT01a187fc/win-naji; author /root/p6_core_invocation CACHE-only",
+    "published_commit": "bdedfdb0c",
+    "sha256": "df4ce4adc19e9e9d326f1235aa3dac5a6e8df58bf28abceeedcd2cf2d0396501",
+    "source_base": "3aee8ce46"
+  },
+  "effective_scope": {
+    "Brain_AM6": "No change to brain.sock brn1131..1139 allowlist/public verbs. Brain174 sole-file restriction belongs to brain link folder, not separately defined protected context mount.",
+    "consumer": "SafeBox default StatusIdentityPort remains missing/HELD; no Core import into SafeBox or ready flag.",
+    "no_path_authority": "Supplied actual listener component only. No new pathname/mount/group/grant is chosen/provisioned here.",
+    "plans": {
+      ".cache/brain-design/PLAN.md": "854c7307d482689a702533fac15ff865ad89749dada4db6f35532d8b91f8b2aa",
+      ".cache/linux-design/PLAN.md": "39918b4daaacbcf41361c751b203d5510f044552c6d5f105a37810fe41c552da",
+      "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe"
+    }
+  },
+  "native_executed": false,
+  "new_source": {
+    "src/trader/sys/service/brain_status_rpc.py": {
+      "UTF8_LF_AST": true,
+      "WT_path_absent": true,
+      "bytes": 8955,
+      "cache": "brain_status_rpc.py",
+      "lines": 222,
+      "sha256": "6e70e7c9bcdff3b847fba1aff31edd75624be16865cde5ebad8e272ee44b7f75"
+    },
+    "tests/unit/service/test_brain_status_rpc.py": {
+      "UTF8_LF_AST": true,
+      "WT_path_absent": true,
+      "bytes": 6103,
+      "cache": "test_brain_status_rpc.py",
+      "lines": 168,
+      "sha256": "af043864707c9e208eb2e6160abb989240d3e7999026ac6184945c744788832d"
+    }
+  },
+  "proof": {
+    "path": "AST-scope-selectors-proof.json",
+    "readonly_inputs_before_after_held": {
+      "src/trader/agent/brain/runtime.py": "02cd62747742cb395bc1722f162ff2147e0f9f10017c035d2d260a594e2e9a15",
+      "src/trader/sys/service/brain_account_context.py": "362f6517460d8617ae01a1893917ed9ea8633fdf69bfbf62694c5c0b9dee83ff",
+      "src/trader/sys/service/brain_installation.py": "55ae3f2eb211cd13dcafc876a34a6b47fd62f2836048762fd5f5c1e3aff62536",
+      "src/trader/sys/service/brain_status_current.py": "f9943c8ad65e83db179f9cf26d448e0e0c9ccdff790538487a27a3f4979882a9",
+      "src/trader/sys/service/server.py": "52c3cce5b4c8f08d716b0ab6d414c3a6a5b87db22f727fbb4427a77562344351",
+      "src/trader_domain/brain_wire.py": "df369b2f63fe234a5b23eef2ab9d2f1dd23342adbdabf4205be3871043188600",
+      "src/trader_domain/canonical_json.py": "f4e5109d6e6227e8ccf7413b0cead39f0d07d9c87def73b58acd9f1b80b13138",
+      "src/trader_domain/health_wire.py": "dcad0f90306ff1974e58a05b5b514016c6582c9d496f08628d94f7574a2a9eda",
+      "tests/unit/service/test_brain_account_status.py": "1a87a584a70640a899e932dce445101fab4893c9ea691e1e740f07ebb1f45133",
+      "tests/unit/service/test_brain_status_current.py": "1a8c343c6b331d4f03ba09e130ed1ede143ad514118afe321b8dd69195a12c5c"
+    },
+    "sha256": "8b1f6ca4b104ddd4ddb90ac5f41589f666c9f208f53db42cdf97c8583eff4aa0"
+  },
+  "protocol": {
+    "check": "Existing exact AccountStatusCheckV1 fields operation_version(native1),account_id,session_id,operation_id,context_sha256; brain_wire800-820 strict native version reused unchanged.",
+    "framing": "Single frame, then actual request write EOF before query. Ancillary/truncation/unknown flags refuse; only native MSG_CMSG_CLOEXEC normalized with integer complement. One complete reply+real connection close/EOF; reset/truncation is not success.",
+    "identity_keys": [
+      "provider_id",
+      "account_id",
+      "session_id",
+      "operation_id",
+      "context_sha256",
+      "runner_uid",
+      "cli_version",
+      "tree_sha256",
+      "start_nonce",
+      "boot_id",
+      "time_namespace",
+      "release",
+      "installation_sha256",
+      "measured_mono_ns",
+      "expires_mono_ns"
+    ],
+    "nonce": "Caller generates fresh32lowercasehex nonce; exact echo is correlation, never authority/replay-cache proof. start_nonce must equal actual pending intent/current HELLO.",
+    "refusal": "Close only, with no JSON error/request/nonce/context/exception disclosure.",
+    "release": "Canonical object decoded from actual StatusCurrent.release (sv,seq,bundle/table/receipt SHA). Native measured version/tree/etc are those of actual f994 producer; no desired profile or fake factory.",
+    "reply_format": "brain.status-current.reply.v1",
+    "reply_keys": [
+      "format",
+      "nonce",
+      "identity"
+    ],
+    "request_format": "brain.status-current.request.v1",
+    "request_keys": [
+      "format",
+      "provider_id",
+      "start_nonce",
+      "nonce",
+      "check"
+    ]
+  },
+  "pytest_executed": false,
+  "remaining_real_integration": [
+    "Root must claim/create actual protected Core UID1001 listener and filepath/inode/group/directory lifetime on existing intended mount; never create Root socket and substitute desired UID claims.",
+    "Root must bind same live production BrainService/Runtime/publisher/producer, start before admission, close before journal owners. No active default factory is supplied here.",
+    "SafeBox independent codec/actual server SO_PEERCRED1001 check/fresh nonce/request binding/pre+post current proof consumer and actual RuntimeInputs factory remain OPEN.",
+    "Actual cross-container RO-mount reachability/kernel roles/P0/Root/ARM/authoritative gates/integrated review/merge/release/deploy/fullPhase6 acceptance remain OPEN."
+  ],
+  "size": {
+    "classification": "Manual CORE component advisory only, actual final bundle classifier/SIZE/gates/ancestry remain parent-owned.",
+    "coordination_reserve_to400": 10,
+    "source": 222,
+    "test": 168,
+    "total_CORE_before_coordination": 390
+  },
+  "statics": {
+    "Ruff_no_cache": true,
+    "UTF8_LF_AST": true,
+    "full_stdin_format_check": true,
+    "literal_reserved_request_absent": true,
+    "mypy_import_alias_only_AST_proved": true,
+    "mypy_log": "mypy-final.log",
+    "strict_scoped_mypy_two_files": true
+  },
+  "status": "READY_CORE_ENDPOINT_COMPONENT_STATIC_ONLY_NOT_NATIVE_OR_FACTORY_ACCEPTED",
+  "tests": {
+    "cases": 11,
+    "functions": 2,
+    "not_proved": [
+      "Actual UID1001 Core server \u2194 UID1120 attestd client matrix",
+      "Root/native protected path/mount/IMAGE/factory or SafeBox transport consumer",
+      "Ancillary/kernel-role/cancel-during-IO target acceptance beyond source controls; parent native witnesses/gates required."
+    ],
+    "reuse": "Existing f994 producer/native13 bounded qualification stays unchanged; no replay of its mutation cases requested solely for this source delivery. Initial NEW test drafts retained UNRUN, not adopted/executed or pass receipts.",
+    "scope": "Real native Unix socket/recvmsg/frame+EOF/task/socket closure on actual tester UID. Expected role constants patched to actual tester UID as explicit DATA profile only. UID/stat/SO_PEERCRED not faked, no production config/caller override. Test requests reuse actual Runtime queued AccountStatusCheck and real journal/permit owner with labelled boot/installation/HUMAN/channel DATA. Two fresh requests each invoke current+revalidate; peer mismatch creates no request task and reads no producer data.",
+    "selectors": [
+      {
+        "cases": 1,
+        "parameters": [],
+        "selector": "tests/unit/service/test_brain_status_rpc.py::test_fresh_roundtrips_use_actual_pending_owner_and_revalidate_each_time"
+      },
+      {
+        "cases": 10,
+        "parameters": [
+          {
+            "names": [
+              "fault"
+            ],
+            "values": [
+              "extra",
+              "trailing",
+              "oversize",
+              "nonce",
+              "operation",
+              "context",
+              "start",
+              "session",
+              "account",
+              "peer"
+            ]
+          }
+        ],
+        "selector": "tests/unit/service/test_brain_status_rpc.py::test_bad_or_noncurrent_query_returns_no_identity"
+      }
+    ]
+  }
+}

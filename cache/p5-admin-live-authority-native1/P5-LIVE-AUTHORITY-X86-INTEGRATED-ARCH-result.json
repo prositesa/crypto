@@ -1,0 +1,100 @@
+{
+  "head": "9866c73f6bdfef714e734671a1092436b006ed42",
+  "archive_sha256": "c0cd0b3b204c491b1b277d905f5ae899167aec5d5802292f8ece526ca8d160d0",
+  "file_count": 2033,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P5-LIVE-AUTHORITY-X86-INTEGRATED-ARCH",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/service/test_admin_live_status.py",
+    "tests/unit/service/test_admin_reads.py",
+    "tests/unit/service/test_admin_fills.py",
+    "tests/unit/service/test_admin_journal.py",
+    "tests/unit/service/test_admin_composition.py",
+    "tests/unit/service/test_app.py::test_actual_public_factory_receives_same_settings_and_resolves_real_group",
+    "tests/unit/service/test_execution_store.py::test_production_factory_binds_actual_runtime_with_validated_registered_wait_budget",
+    "tests/architecture/test_import_contracts.py",
+    "tests/architecture/test_import_contracts_sb.py",
+    "tests/architecture/test_exec_static.py",
+    "tests/architecture/test_working_limits_writers.py",
+    "tests/architecture/test_process_boundaries.py",
+    "tests/architecture/test_tripwires.py"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-admin-live-authority-native1\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P5-LIVE-AUTHORITY-X86-INTEGRATED-ARCH",
+    "--",
+    "tests/unit/service/test_admin_live_status.py",
+    "tests/unit/service/test_admin_reads.py",
+    "tests/unit/service/test_admin_fills.py",
+    "tests/unit/service/test_admin_journal.py",
+    "tests/unit/service/test_admin_composition.py",
+    "tests/unit/service/test_app.py::test_actual_public_factory_receives_same_settings_and_resolves_real_group",
+    "tests/unit/service/test_execution_store.py::test_production_factory_binds_actual_runtime_with_validated_registered_wait_budget",
+    "tests/architecture/test_import_contracts.py",
+    "tests/architecture/test_import_contracts_sb.py",
+    "tests/architecture/test_exec_static.py",
+    "tests/architecture/test_working_limits_writers.py",
+    "tests/architecture/test_process_boundaries.py",
+    "tests/architecture/test_tripwires.py"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 440.4050392000936,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P5-LIVE-AUTHORITY-X86-INTEGRATED-ARCH",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-11-01T00:36:31.893660+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 189300,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 24.5,
+        "tail": "{\"files\": 2033, \"directories\": 183, \"skipped\": 0}",
+        "files": 2033,
+        "directories": 183,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.6,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 389.0,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 811
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "e1b9a5c38373dca3a65d14017b079239dd47a2c738d162bcc2d18e2a19507f49"
+}

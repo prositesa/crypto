@@ -1,0 +1,108 @@
+{
+  "head": "e5e3a6987f8c3a6a2a1ee2739d96064741c1eec9",
+  "archive_sha256": "68fc4de33f07aa20ac6c9ac3f79f42d599e50e98e6db6427bfb166db38ccb1f2",
+  "file_count": 2028,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P5-HISTORY-ORDERS-X86-AFFECTED-ARCH",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/ctl/test_risk_history_scheduling.py",
+    "tests/unit/ctl/test_risk_command.py::test_r12_check_computes_a_preview_on_one_native_public_graph",
+    "tests/unit/ctl/test_risk_command.py::test_r12_catalog_read_recovery_requires_a_fresh_native_publication",
+    "tests/unit/ctl/test_risk_command.py::test_r12_full_command_missing_or_conflicted_listing_remains_refused",
+    "tests/unit/ctl/test_risk_command.py::test_r12_check_production_projection_keeps_missing_public_observations_unknown",
+    "tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict",
+    "tests/unit/ctl/test_risk_command.py::test_r12_nontrading_symbol_is_refused_without_requesting_its_depth",
+    "tests/unit/ctl/test_risk_command.py::test_r12_invalidated_clock_uses_a_fresh_native_probe_before_corrected_time",
+    "tests/unit/ctl/test_risk_command.py::test_r12_check_native_calculation_reads_every_position_of_the_explicit_book",
+    "tests/architecture/test_ctl_risk_scope.py::test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter",
+    "tests/unit/service/test_admin_reads.py",
+    "tests/architecture/test_import_contracts.py",
+    "tests/architecture/test_import_contracts_sb.py",
+    "tests/architecture/test_exec_static.py",
+    "tests/architecture/test_working_limits_writers.py",
+    "tests/architecture/test_process_boundaries.py",
+    "tests/architecture/test_tripwires.py"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\risk-history-current-main1\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P5-HISTORY-ORDERS-X86-AFFECTED-ARCH",
+    "--",
+    "tests/unit/ctl/test_risk_history_scheduling.py",
+    "tests/unit/ctl/test_risk_command.py::test_r12_check_computes_a_preview_on_one_native_public_graph",
+    "tests/unit/ctl/test_risk_command.py::test_r12_catalog_read_recovery_requires_a_fresh_native_publication",
+    "tests/unit/ctl/test_risk_command.py::test_r12_full_command_missing_or_conflicted_listing_remains_refused",
+    "tests/unit/ctl/test_risk_command.py::test_r12_check_production_projection_keeps_missing_public_observations_unknown",
+    "tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict",
+    "tests/unit/ctl/test_risk_command.py::test_r12_nontrading_symbol_is_refused_without_requesting_its_depth",
+    "tests/unit/ctl/test_risk_command.py::test_r12_invalidated_clock_uses_a_fresh_native_probe_before_corrected_time",
+    "tests/unit/ctl/test_risk_command.py::test_r12_check_native_calculation_reads_every_position_of_the_explicit_book",
+    "tests/architecture/test_ctl_risk_scope.py::test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter",
+    "tests/unit/service/test_admin_reads.py",
+    "tests/architecture/test_import_contracts.py",
+    "tests/architecture/test_import_contracts_sb.py",
+    "tests/architecture/test_exec_static.py",
+    "tests/architecture/test_working_limits_writers.py",
+    "tests/architecture/test_process_boundaries.py",
+    "tests/architecture/test_tripwires.py"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 535.0908255999675,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P5-HISTORY-ORDERS-X86-AFFECTED-ARCH",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-11-01T00:39:05.615444+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 204292,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 23.9,
+        "tail": "{\"files\": 2028, \"directories\": 183, \"skipped\": 0}",
+        "files": 2028,
+        "directories": 183,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 3.1,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 483.9,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 816
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "89beb52077620fd889a4bed0acef61c2fbb55eb7d6f65e2ca84408b8334f0cea"
+}

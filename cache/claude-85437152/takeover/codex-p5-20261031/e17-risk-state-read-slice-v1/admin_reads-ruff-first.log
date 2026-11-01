@@ -1,0 +1,23 @@
+too-many-return-statements: Too many return statements (7 > 6)
+   --> src\trader\sys\service\admin_reads.py:203:15
+    |
+201 |         self._risk = risk
+202 |
+203 |     async def read(self, request: AdminRequest) -> ReadResult | None:
+    |               ^^^^
+204 |         try:
+205 |             checked = decode_request(encode_request(request))
+    |
+
+line-too-long: Line too long (112 > 100)
+   --> src\trader\sys\service\admin_reads.py:208:101
+    |
+206 |             if not isinstance(
+207 |                 checked,
+208 |                 (OrdersListRequest, FillsListRequest, JournalTailRequest, LiveStatusRequest, RiskStatusRequest),
+    |                                                                                                     ^^^^^^^^^^^^
+209 |             ):
+210 |                 return None
+    |
+
+Found 2 errors.

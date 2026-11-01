@@ -1,0 +1,21 @@
+{
+  "owner": "ROOT01a187fc/win-naji",
+  "author": "/root/p6_helper_runtime",
+  "effective_scope": "P5 E17 existing RiskStatusRequest typed current state read projection, retained f194 optionalRiskReadPort; P5AM5 no Core exchange writes",
+  "base": {
+    "head": "9866c73f6bdfef714e734671a1092436b006ed42",
+    "admin_reads_sha256": "dd3ab053e0e8749ad143362cf10a6f79d08cff6d93410fd321872879ae49344d"
+  },
+  "exclusive_files": [
+    "src/trader/sys/service/admin_reads.py",
+    "NEW tests/unit/service/test_admin_risk_status.py"
+  ],
+  "output": "CACHE-only exactsource/READY <=390 CORE changedlines incltests beforecoord; actual typed detached RiskState only, sourceNone/statesNone staysUNAVAILABLE",
+  "constraints": [
+    "retain old order/fill/journal/actualAuthorityState branch/body/guard AST and same configured wait/fullreply cap",
+    "reuse f194 _native_bool/_risk_facts_are_native/_risk semantics; no rebuilding RiskState/WorkingLimits or claiming unknown unrestored state ready",
+    "actual factory/engine/risk owner wiring remains separate; no injected DATA/native/health/authority credit",
+    "all old tests untouched; new testonly, Root handles any concrete old expectation change separately",
+    "Root adopts/runs native/architecture/gates/git; no pytest/native byauthor; locked scoped static only"
+  ]
+}

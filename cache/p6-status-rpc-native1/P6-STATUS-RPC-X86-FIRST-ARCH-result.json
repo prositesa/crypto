@@ -1,0 +1,42 @@
+{
+  "head": "41ffcf3d8f226a74418ab1077af249fa618761b5",
+  "archive_sha256": "60d2d00c4f984e20e17d276690015ee8904599571cc28e75fc1e86a7c5e66234",
+  "file_count": 2189,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "RUNNING",
+  "label": "P6-STATUS-RPC-X86-FIRST-ARCH",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/service/test_brain_status_rpc.py",
+    "tests/architecture/test_import_contracts.py",
+    "tests/architecture/test_import_contracts_sb.py",
+    "tests/architecture/test_exec_static.py",
+    "tests/architecture/test_working_limits_writers.py",
+    "tests/architecture/test_process_boundaries.py",
+    "tests/architecture/test_tripwires.py"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-status-rpc-native1\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-STATUS-RPC-X86-FIRST-ARCH",
+    "--",
+    "tests/unit/service/test_brain_status_rpc.py",
+    "tests/architecture/test_import_contracts.py",
+    "tests/architecture/test_import_contracts_sb.py",
+    "tests/architecture/test_exec_static.py",
+    "tests/architecture/test_working_limits_writers.py",
+    "tests/architecture/test_process_boundaries.py",
+    "tests/architecture/test_tripwires.py"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true
+}

@@ -1,0 +1,117 @@
+{
+  "format": "p6-status-current-rpc-substantive-source-review-v1",
+  "at_utc": "2026-11-01T01:11:03.473314+00:00",
+  "reviewer": "/root/p7_integrated_review",
+  "same_integrated_batch": true,
+  "status": "OPEN_STATIC_ACCEPT_LOOP_LIVENESS_CANDIDATE_AND_ACTUAL_TEST_FIXTURE_REACHABILITY",
+  "reviewed_head": "41ffcf3d8f226a74418ab1077af249fa618761b5",
+  "READY_sha256": "33f9d4020aa1f478102e3f65a20489521fe107e17df6c16ce50cd463c2f65377",
+  "source_pins": {
+    "src/trader/sys/service/brain_status_rpc.py": "6e70e7c9bcdff3b847fba1aff31edd75624be16865cde5ebad8e272ee44b7f75",
+    "tests/unit/service/test_brain_status_rpc.py": "af043864707c9e208eb2e6160abb989240d3e7999026ac6184945c744788832d"
+  },
+  "readonly10_pins_verified": {
+    "src/trader/agent/brain/runtime.py": "02cd62747742cb395bc1722f162ff2147e0f9f10017c035d2d260a594e2e9a15",
+    "src/trader/sys/service/brain_account_context.py": "362f6517460d8617ae01a1893917ed9ea8633fdf69bfbf62694c5c0b9dee83ff",
+    "src/trader/sys/service/brain_installation.py": "55ae3f2eb211cd13dcafc876a34a6b47fd62f2836048762fd5f5c1e3aff62536",
+    "src/trader/sys/service/brain_status_current.py": "f9943c8ad65e83db179f9cf26d448e0e0c9ccdff790538487a27a3f4979882a9",
+    "src/trader/sys/service/server.py": "52c3cce5b4c8f08d716b0ab6d414c3a6a5b87db22f727fbb4427a77562344351",
+    "src/trader_domain/brain_wire.py": "df369b2f63fe234a5b23eef2ab9d2f1dd23342adbdabf4205be3871043188600",
+    "src/trader_domain/canonical_json.py": "f4e5109d6e6227e8ccf7413b0cead39f0d07d9c87def73b58acd9f1b80b13138",
+    "src/trader_domain/health_wire.py": "dcad0f90306ff1974e58a05b5b514016c6582c9d496f08628d94f7574a2a9eda",
+    "tests/unit/service/test_brain_account_status.py": "1a87a584a70640a899e932dce445101fab4893c9ea691e1e740f07ebb1f45133",
+    "tests/unit/service/test_brain_status_current.py": "1a8c343c6b331d4f03ba09e130ed1ede143ad514118afe321b8dd69195a12c5c"
+  },
+  "identity_protocol_assessment": [
+    {
+      "path": "src/trader/sys/service/brain_status_rpc.py",
+      "lines": "87-119;127-137;175-200",
+      "judgment": "Exact same Runtime and concrete f994 producer; Linux/euid1001 and native supplied listener fstat UID1001/AF_UNIX/STREAM/listening checks before adoption. Actual peer UID1120 checked before bytes and same kernel identity/listener stamp checked before reply. No request-supplied UID, caller trust flag or desired-pin authority."
+    },
+    {
+      "path": "src/trader/sys/service/brain_status_rpc.py",
+      "lines": "58-83;139-173;185-201",
+      "judgment": "Strict single4-byte prefix/body<=4096 then actual request write EOF before query. Ancillary/truncation/unknown flags refuse. Closed canonical fields/current provider Session/pending intent/check account+SID+operation+contextSHA+start nonce; nonce echo correlation only. Actual current/revalidate uses same publisher/journal/HELLO/protected installation from f994. Response release and facts derive only from actual owned record; no failure payload or credential disclosure."
+    },
+    {
+      "path": "src/trader/sys/service/brain_status_rpc.py",
+      "lines": "175-222",
+      "judgment": "Existing same-loop explicit deadline wraps read/query/send and is checked after synchronous measurement. Peer finally closes; close cancels+joins accept/request tasks and closes listener/active peer even unstarted task. One request task only; no pathname unlink/provisioning. Actual ancillary/role/cancel/native lifetime proof remains open; no production identity bypass found in these guards."
+    }
+  ],
+  "findings": [
+    {
+      "id": "STATUS-RPC-ACCEPT-LIVENESS-CANDIDATE",
+      "severity": "MAJOR_candidate_availability_pending_native_or_explicit_input_contract",
+      "status": "STATIC_CAUSAL_PATH_NEEDS_NATIVE_WITNESS_NOT_NUMBERED_CONFIRMED_IR",
+      "path": "src/trader/sys/service/brain_status_rpc.py",
+      "lines": "121-137;183-185",
+      "cause": "whileTrue awaits loop.sock_accept, which completes synchronously while backlog remains readable. Valid first peer gets a created but unstarted _serve task. Busy/refused branches immediately continue and all branches lack a forced scheduling checkpoint. A continuously replenished connection stream can starve the handler and unrelated Core ready/timer tasks. The5s deadline is captured only inside _serve after it finally starts, so dispatch delay is uncovered.",
+      "primary_local_source": {
+        "path": "C:/Python314/Lib/asyncio/selector_events.py",
+        "sha256": "f4a52017fadd42996267db676bfa716dec9fd3085e9205c19f20c7384ad25ddc",
+        "lines": "700-714;716-731",
+        "fact": "sock_accept calls _sock_accept synchronously; native accept success sets future result before await, so awaiting an already-done future gives no turn. LinuxSelector implementation path, not assumption that async always yields."
+      },
+      "concrete_witness_oracle": "Real listening socket with first valid pending request, separate native process keeps backlog supplied, independent heartbeat/handler-start counter must progress before the flood stops; no loop/syscall/source mock. Cover busy and denied peers, with same request/identity/deadline predicates. No such native witness executed/reviewed yet.",
+      "decision_boundary": "If caller/path scope genuinely enforces a finite peer connection bound that rules this out, pin that actual contract and qualify it; no such bound in this supplied-listener component. Otherwise bounded accept scheduling plus an accept-time same-loop deadline may be required. No larger timeout/wallclock sleep/authority relaxation should substitute.",
+      "no_false_claim": "Not an identity bypass, not a proven native hang/IR; Root must classify/release causal control before production fix."
+    },
+    {
+      "id": "STATUS-RPC-TEST-FIXTURE-01",
+      "severity": "verification_blocker",
+      "status": "CONFIRMED_ACTUAL_SETUP_ERROR_NO_TEST_BODY",
+      "path": "tests/unit/service/test_brain_status_rpc.py",
+      "line": 13,
+      "cause": "Only current_data fixture imported. Its status_files dependency and status_files→files dependency are not registered in requesting RPC module. Ancestor conftests have neither fixture nor plugin registration.",
+      "actual_result_sha256": "a980ab8a8ff801401a9ca2253addc5ae115aeccd06fc2e02e1700fc19c64994f",
+      "actual_raw": "7051e2b10864abac0ce8a7ece783379db1fd8e5c7381bc4c298dc8325099bc6c",
+      "actual_outcomes": {
+        "error": 11
+      },
+      "actual_head": "41ffcf3d8f226a74418ab1077af249fa618761b5",
+      "actual_source_after": [],
+      "extent": "No transport/control body ran; no product RED or native authority proof. Original qualifiedfalse/result unchanged.",
+      "minimal_fix": "Owner claim adds only direct real files/status_files fixture registrations, keeps all functionAST/payload/assertions/role DATA profile and production6e70 exact, then run only previously uncollected11. Parent has confirmed/released this fix, not reviewed yet."
+    }
+  ],
+  "new_test_scope": {
+    "functions": 2,
+    "literal_cases": 11,
+    "positive": "Real tester-UID kernel UNIX stream and actual Runtime/Journal/context plus declared installation/HUMAN/channel DATA. Two fresh nonces require current+revalidate each; complete frame and EOF.",
+    "negative": "Extra/trailing/oversize/nonce/operation/context/start/session/account/peer wrong; wrong expected role produces no request task/no producer reads.",
+    "limits": "Role constants monkeypatched to actual testerUID as explicit DATA, not fake SO_PEERCRED. No actual1001↔1120, protected creator/path/mount/IMAGE/factory/SBox consumer/P0 proof.",
+    "reserved_request_absent": true
+  },
+  "statics": {
+    "actual_package_Ruff_format_strict_mypy2_exit0": true,
+    "parent_static_log_sha256": "b89bebd47569c2ace14c63d0754983d7bb3963506036645331d046d31193d4cf",
+    "scope": "Typed/static evidence only; not pytest fixture discovery or native pass."
+  },
+  "native": {
+    "first_ARM": "11setupERROR on41ff, source2189/officialexecutionprojection2188 excluding only bootstrap under existing policy. Body never read/copied; resultfalse preserved.",
+    "x86_first_with_architecture": "RUNNING_at_review; retain later actually passed architecture and rerun only uncollected scope.",
+    "actual1001_1120_ancillary_cancel_RO_factory_consumer": "OPEN"
+  },
+  "scope_and_SIZE": {
+    "CORE": true,
+    "source_lines": 222,
+    "new_test_lines": 168,
+    "source_test": 390,
+    "parent_adopted_with_coordination": 393,
+    "ownlimit400": true,
+    "final_actual_split_mainrelative_SIZE_classifier": "OPEN for overallPR48 and any subsequent fixes; no commit count or assertion cut waiver.",
+    "effective_scope": "Same Brain854c/Linux3991/RULESebf and fixed public AM6 runner allowlist. Private Core metadata endpoint on supplied listener; no public runner schema/verb/MATRIX/new path/mount/grant selected here. Eventual creator private ABI/path/native peer permission and IMAGE classification must be explicit, not implied by this component."
+  },
+  "remaining": [
+    "Actual fixture-import repair and first executed11/architecture/ARM qualification.",
+    "Static accept-loop liveness candidate requires native or genuine finite-connection input-bound qualification before integrated source closure.",
+    "Claimb136 creator/binding is future owned mutable CACHE source, not reviewed; do not infer failure merely from missing future capability.",
+    "Same actual BrainService/Runtime/publisher listener lifetime and independent SafeBox codec/peer/nonce/prepost/factory composition, Root/ARM/P0/fullphase/gates/release remain OPEN."
+  ],
+  "source_review_closed": false,
+  "merge_ready": false,
+  "whole_phase6": "OPEN",
+  "reviewer_native_Git_source_docs_grant_actions": false,
+  "prior_report_sha256": "50072ba3f1110e86c8b1e4caf83ec2abd008593f13042f8f96d60c52d190c5bd"
+}

@@ -1,0 +1,111 @@
+{
+  "CORE400_coordination_reserve": 10,
+  "Ruff_format_UTF8_LF_AST_reserved_request": true,
+  "effective_plan_hashes": {
+    ".cache/brain-design/PLAN.md": "854c7307d482689a702533fac15ff865ad89749dada4db6f35532d8b91f8b2aa",
+    ".cache/linux-design/PLAN.md": "39918b4daaacbcf41361c751b203d5510f044552c6d5f105a37810fe41c552da",
+    "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe"
+  },
+  "fixed_production_roles": {
+    "attestd": 1120,
+    "core": 1001
+  },
+  "health_input_note": "SHA was observed in first readonly tool before source and rechecked exactly; no health source edit.",
+  "literal_selectors": [
+    {
+      "cases": 1,
+      "parameters": [],
+      "selector": "tests/unit/service/test_brain_status_rpc.py::test_fresh_roundtrips_use_actual_pending_owner_and_revalidate_each_time"
+    },
+    {
+      "cases": 10,
+      "parameters": [
+        {
+          "names": [
+            "fault"
+          ],
+          "values": [
+            "extra",
+            "trailing",
+            "oversize",
+            "nonce",
+            "operation",
+            "context",
+            "start",
+            "session",
+            "account",
+            "peer"
+          ]
+        }
+      ],
+      "selector": "tests/unit/service/test_brain_status_rpc.py::test_bad_or_noncurrent_query_returns_no_identity"
+    }
+  ],
+  "mypy_import_alias_only_AST_proved": true,
+  "native_listener_and_peer_before_bytes_and_before_reply_AST_order_held": true,
+  "native_or_pytest_executed": false,
+  "native_test_seam": "Only expected policy constants patched to actual tester UID; UID/stat/SO_PEERCRED not faked. Actual1001/1120 matrix remains UNRUN.",
+  "nested_AccountStatusCheckV1_strict_native_version_validator_source": "brain_wire800-806/809-820",
+  "new_case_count": 11,
+  "new_function_count": 2,
+  "new_source": {
+    "src/trader/sys/service/brain_status_rpc.py": {
+      "UTF8_LF_AST": true,
+      "WT_path_absent": true,
+      "bytes": 8955,
+      "cache": "brain_status_rpc.py",
+      "lines": 222,
+      "sha256": "6e70e7c9bcdff3b847fba1aff31edd75624be16865cde5ebad8e272ee44b7f75"
+    },
+    "tests/unit/service/test_brain_status_rpc.py": {
+      "UTF8_LF_AST": true,
+      "WT_path_absent": true,
+      "bytes": 6103,
+      "cache": "test_brain_status_rpc.py",
+      "lines": 168,
+      "sha256": "af043864707c9e208eb2e6160abb989240d3e7999026ac6184945c744788832d"
+    }
+  },
+  "no_bind_unlink_path_mount_UID_cap_configuration_calls": true,
+  "no_constructor_expected_role_override": true,
+  "no_existing_test_or_producer_changes": true,
+  "one_request_frame_then_EOF_before_query": true,
+  "pure_fixed_reply_or_close_without_error_payload": true,
+  "readonly_inputs_before_after_held": {
+    "src/trader/agent/brain/runtime.py": "02cd62747742cb395bc1722f162ff2147e0f9f10017c035d2d260a594e2e9a15",
+    "src/trader/sys/service/brain_account_context.py": "362f6517460d8617ae01a1893917ed9ea8633fdf69bfbf62694c5c0b9dee83ff",
+    "src/trader/sys/service/brain_installation.py": "55ae3f2eb211cd13dcafc876a34a6b47fd62f2836048762fd5f5c1e3aff62536",
+    "src/trader/sys/service/brain_status_current.py": "f9943c8ad65e83db179f9cf26d448e0e0c9ccdff790538487a27a3f4979882a9",
+    "src/trader/sys/service/server.py": "52c3cce5b4c8f08d716b0ab6d414c3a6a5b87db22f727fbb4427a77562344351",
+    "src/trader_domain/brain_wire.py": "df369b2f63fe234a5b23eef2ab9d2f1dd23342adbdabf4205be3871043188600",
+    "src/trader_domain/canonical_json.py": "f4e5109d6e6227e8ccf7413b0cead39f0d07d9c87def73b58acd9f1b80b13138",
+    "src/trader_domain/health_wire.py": "dcad0f90306ff1974e58a05b5b514016c6582c9d496f08628d94f7574a2a9eda",
+    "tests/unit/service/test_brain_account_status.py": "1a87a584a70640a899e932dce445101fab4893c9ea691e1e740f07ebb1f45133",
+    "tests/unit/service/test_brain_status_current.py": "1a8c343c6b331d4f03ba09e130ed1ede143ad514118afe321b8dd69195a12c5c"
+  },
+  "reply_identity_fields_fixed_and_exact_f994_StatusCurrent": [
+    "provider_id",
+    "account_id",
+    "session_id",
+    "operation_id",
+    "context_sha256",
+    "runner_uid",
+    "cli_version",
+    "tree_sha256",
+    "start_nonce",
+    "boot_id",
+    "time_namespace",
+    "release",
+    "installation_sha256",
+    "measured_mono_ns",
+    "expires_mono_ns"
+  ],
+  "request_fixed_format_provider_nonce_start_check_only": true,
+  "source_calls_actual_current_and_revalidate_once_per_query": true,
+  "strict_mypy_two_files_log": "mypy-final.log",
+  "test_role_patches_only": [
+    "_CORE_UID",
+    "_ATTESTD_UID"
+  ],
+  "total_changed_CORE_lines": 390
+}

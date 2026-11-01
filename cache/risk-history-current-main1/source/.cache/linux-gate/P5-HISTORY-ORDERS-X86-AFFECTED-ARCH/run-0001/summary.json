@@ -1,0 +1,40 @@
+{
+ "label": "P5-HISTORY-ORDERS-X86-AFFECTED-ARCH",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-01T00:39:05.615444+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 204292,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 23.9,
+   "tail": "{\"files\": 2028, \"directories\": 183, \"skipped\": 0}",
+   "files": 2028,
+   "directories": 183,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 483.9,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 816
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

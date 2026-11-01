@@ -1,0 +1,22 @@
+{
+  "signature": "StoreAdminReads(owner, *, timeout_ms: int, authority: AuthorityState|None=None, risk: RiskReadPort|None=None)",
+  "port": "RiskReadPort.states() -> tuple[RiskState,...] | None: trusted actual owner must supply bounded nonblocking detached current native snapshots, or None. This slice supplies no actual owner/engine producer.",
+  "projection_fields": [
+    "book",
+    "scope",
+    "venue_id",
+    "durable",
+    "status",
+    "day_latched",
+    "trip_count",
+    "last_observed_ns"
+  ],
+  "guard": "Exact tuple/nonempty/MAX_ROWS bound; exact exposed native enum/bool/model facts; nonnegative native observation time; unique book/scope/venue. No reconstruction/normalization of RiskState or WorkingLimits. UNRESTORED is displayed unchanged, never upgraded to readiness.",
+  "test_extent": "Actual RiskState.start and real E4 Store/Audit no-write snapshots; typed port is explicitly DATA, not actual engine/native ownership/health or paper.db proof. Five functions/21 cases cover missing source/state, unrestored facts, distinct/duplicate scope, collection bounds/type, unsafe/missing native facts and WorkingLimits identity.",
+  "remaining": [
+    "Default AdminServerFactory still injects no risk; production Risk owner + trusted snapshot port/factory wiring remains separate OPEN.",
+    "No limits/settings/grants/authority/exchange IO/engine readiness or financial state mutation.",
+    "Parent adopts/freeze/native/architecture/gates/integrated review/merge; no native/ARM/fullphase credit from static packet."
+  ],
+  "first_static_stop": "Too-many-returns plus one long line preserved. New optional-risk null path combined before single refusal; no lint suppression or old branch change."
+}

@@ -1,0 +1,23 @@
+{
+  "new": [
+    "tests/unit/service/test_admin_risk_status.py::test_actual_unrestored_facts_are_not_rebuilt_or_claimed_ready",
+    "tests/unit/service/test_admin_risk_status.py::test_distinct_native_scopes_survive_and_duplicate_scope_refuses",
+    "tests/unit/service/test_admin_risk_status.py::test_unknown_or_unbounded_collection_is_unavailable",
+    "tests/unit/service/test_admin_risk_status.py::test_unsafe_exposed_fact_refuses_without_rebuilding_working_limits",
+    "tests/unit/service/test_admin_risk_status.py::test_missing_native_fact_is_unavailable_without_raw_error"
+  ],
+  "case_counts": {
+    "test_actual_unrestored_facts_are_not_rebuilt_or_claimed_ready": 1,
+    "test_distinct_native_scopes_survive_and_duplicate_scope_refuses": 1,
+    "test_unknown_or_unbounded_collection_is_unavailable": 3,
+    "test_unsafe_exposed_fact_refuses_without_rebuilding_working_limits": 9,
+    "test_missing_native_fact_is_unavailable_without_raw_error": 7
+  },
+  "new_functions": 5,
+  "new_cases": 21,
+  "reserved_request_absent_from_parametrize": true,
+  "old_obsolete_expectations": [],
+  "reason": "All previous callers default risk=None; existing UNAVAILABLE expectations stay correct. Orders/fills/journal/live.status branch bodies and default authority semantics exact. No old edits requested.",
+  "concrete_existing_default_path": "tests/unit/service/test_admin_live_status.py::test_missing_authority_is_unavailable_and_other_state_is_not_inferred (risk remains None; parent chooses focused changed-input qualification).",
+  "native_UNRUN": true
+}

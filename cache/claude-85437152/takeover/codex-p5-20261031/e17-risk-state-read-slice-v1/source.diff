@@ -1,0 +1,330 @@
+--- a/src/trader/sys/service/admin_reads.py
++++ b/src/trader/sys/service/admin_reads.py
+@@ -4,7 +4,7 @@
+ 
+ import asyncio
+ import re
+-from typing import TYPE_CHECKING
++from typing import TYPE_CHECKING, Protocol
+ 
+ from trader.admin.api.api import ReadResult
+ from trader.store.audit_db import AuditIntegrityError, now
+@@ -15,6 +15,7 @@
+ from trader.store.writer_thread import WriterClosedError
+ from trader.sys.control.authority import AuthorityState
+ from trader_domain.admin_wire import (
++    MAX_ROWS,
+     MAX_TEXT,
+     AdminRequest,
+     FillsListRequest,
+@@ -22,6 +23,7 @@
+     LiveStatusRequest,
+     OrdersListRequest,
+     ReadReply,
++    RiskStatusRequest,
+     Row,
+     Scalar,
+     decode_request,
+@@ -32,7 +34,11 @@
+ from trader_domain.exchange_models import OrderKind, Side
+ from trader_domain.exec_ids import Ownership
+ from trader_domain.exec_machine import OrderState
++from trader_domain.risk_book import RiskScope
+ from trader_domain.risk_intent import RiskBook
++from trader_domain.risk_scope import ScopeKind
++from trader_domain.risk_state import DayLedger, RiskState, StateStatus, Trip
++from trader_domain.venues import VenueId
+ 
+ if TYPE_CHECKING:
+     from trader.store.repos.admin import JournalEntry
+@@ -111,9 +117,82 @@
+     )
+ 
+ 
++class RiskReadPort(Protocol):
++    def states(self) -> tuple[RiskState, ...] | None:
++        """Detached actual current native states; None when their owner cannot supply them."""
++        ...
++
++
++def _native_bool(value: object) -> bool:
++    return type(value) is bool
++
++
++def _risk_facts_are_native(state: RiskState) -> bool:
++    """Read exposed facts only; rebuilding a state would also rebuild working limits."""
++    if type(state) is not RiskState:
++        return False
++    try:
++        scope, day = state.scope, state.day
++        return (
++            type(state.book) is RiskBook
++            and type(scope) is RiskScope
++            and type(scope.kind) is ScopeKind
++            and (scope.venue is None or type(scope.venue) is VenueId)
++            and ((scope.kind is ScopeKind.VENUE) == (scope.venue is not None))
++            and _native_bool(state.durable)
++            and type(state.status) is StateStatus
++            and type(day) is DayLedger
++            and _native_bool(day.latched)
++            and type(state.trips) is tuple
++            and all(type(trip) is Trip for trip in state.trips)
++            and type(state.last_observed_ns) is int
++            and state.last_observed_ns >= 0
++        )
++    except AttributeError:
++        return False
++
++
++def _risk(source: RiskReadPort) -> tuple[Row, ...] | None:
++    states = source.states()
++    if states is None:
++        return None
++    if type(states) is not tuple or not 0 < len(states) <= MAX_ROWS:
++        raise AdminReadError("ADMIN_RISK_STATES_REFUSED")
++    rows: list[Row] = []
++    seen: set[tuple[str, str, str | None]] = set()
++    for state in states:
++        if not _risk_facts_are_native(state):
++            raise AdminReadError("ADMIN_RISK_STATE_REFUSED")
++        checked = state
++        scope = checked.scope
++        venue = None if scope.venue is None else scope.venue.value
++        key = (checked.book.value, scope.kind.value, venue)
++        if key in seen:
++            raise AdminReadError("ADMIN_RISK_SCOPE_DUPLICATE")
++        seen.add(key)
++        rows.append(
++            _row(
++                book=checked.book.value,
++                scope=scope.kind.value,
++                venue_id=venue,
++                durable=checked.durable,
++                status=checked.status.value,
++                day_latched=checked.day.latched,
++                trip_count=len(checked.trips),
++                last_observed_ns=checked.last_observed_ns,
++            )
++        )
++    return tuple(rows)
++
++
+ class StoreAdminReads:
+     def __init__(
+-        self, owner: WriterThread, *, timeout_ms: int, authority: AuthorityState | None = None
++        self,
++        owner: WriterThread,
++        *,
++        timeout_ms: int,
++        authority: AuthorityState | None = None,
++        risk: RiskReadPort | None = None,
+     ) -> None:
+         if type(timeout_ms) is not int or timeout_ms <= 0:
+             raise AdminReadError("ADMIN_READ_WAIT_REQUIRED")
+@@ -123,13 +202,20 @@
+         self._timeout_ms = timeout_ms
+         self._clock = owner.clock
+         self._authority = authority
++        self._risk = risk
+ 
+     async def read(self, request: AdminRequest) -> ReadResult | None:
+         try:
+             checked = decode_request(encode_request(request))
+             if not isinstance(
+                 checked,
+-                (OrdersListRequest, FillsListRequest, JournalTailRequest, LiveStatusRequest),
++                (
++                    OrdersListRequest,
++                    FillsListRequest,
++                    JournalTailRequest,
++                    LiveStatusRequest,
++                    RiskStatusRequest,
++                ),
+             ):
+                 return None
+             if (
+@@ -151,7 +237,7 @@
+                     result = ReadResult(
+                         journal.as_of_utc_ns, tuple(_journal(row) for row in journal.rows)
+                     )
+-                else:
++                elif isinstance(checked, LiveStatusRequest):
+                     authority = self._authority
+                     if authority is None:
+                         return None
+@@ -165,6 +251,11 @@
+                             ),
+                         ),
+                     )
++                else:
++                    risk_rows = None if self._risk is None else _risk(self._risk)
++                    if risk_rows is None:
++                        return None
++                    result = ReadResult(now(self._clock), risk_rows)
+                 encode_reply(
+                     ReadReply(
+                         v=1,
+--- /dev/null
++++ b/tests/unit/service/test_admin_risk_status.py
+@@ -0,0 +1,161 @@
++"""Typed detached RiskState DATA only, with real Store no-write controls; no engine proof."""
++
++import asyncio
++from decimal import Decimal
++from typing import cast
++
++import pytest
++
++from tests.unit.store.conftest import clock as clock  # noqa: PLC0414 - fixture registration
++from tests.unit.store.conftest import data_dir as data_dir  # noqa: PLC0414 - fixture registration
++from tests.unit.store.e4_support import owner as owner  # noqa: PLC0414 - fixture registration
++from trader.store.audit_db import AuditLog
++from trader.store.writer_thread import WriterThread
++from trader.sys.service.admin_reads import StoreAdminReads
++from trader_domain.admin_wire import MAX_ROWS, RiskStatusRequest
++from trader_domain.risk_book import RiskScope
++from trader_domain.risk_intent import RiskBook
++from trader_domain.risk_state import RiskState
++from trader_domain.venues import VenueId
++
++
++class ActualStates:
++    """Typed state DATA; never inferred from Store or a default health flag."""
++
++    def __init__(self, states: tuple[RiskState, ...] | None) -> None:
++        self.current = states
++
++    def states(self) -> tuple[RiskState, ...] | None:
++        return self.current
++
++
++def _message() -> RiskStatusRequest:
++    return RiskStatusRequest(v=1, request_id="risk-DATA", verb="risk.status")
++
++
++def _changes(owner: WriterThread) -> tuple[object, ...]:
++    return owner.call(
++        lambda writer: (
++            writer.query("SELECT total_changes()"),
++            AuditLog(writer, owner.clock).head(),
++            writer.query("SELECT COUNT(*) FROM event_outbox"),
++        )
++    )
++
++
++def _state(owner: WriterThread, scope: RiskScope | None = None) -> RiskState:
++    return RiskState.start(
++        book=RiskBook.LIVE,
++        scope=RiskScope.aggregate() if scope is None else scope,
++        equity=Decimal(100),
++        durable=True,
++        now_ns=owner.clock.now_utc_ns(),
++    )
++
++
++def test_actual_unrestored_facts_are_not_rebuilt_or_claimed_ready(owner: WriterThread) -> None:
++    state = _state(owner)
++    source = ActualStates((state,))
++    adapter = StoreAdminReads(owner, timeout_ms=500, risk=source)
++    before = _changes(owner)
++    working = state.working
++    result = asyncio.run(adapter.read(_message()))
++    assert result is not None
++    assert result.as_of_utc_ns == owner.clock.now_utc_ns()
++    assert dict(result.rows[0]) == {
++        "book": "LIVE",
++        "scope": "AGGREGATE",
++        "venue_id": None,
++        "durable": True,
++        "status": "UNRESTORED",
++        "day_latched": False,
++        "trip_count": 0,
++        "last_observed_ns": state.last_observed_ns,
++    }
++    assert state.working is working
++    assert _changes(owner) == before
++    source.current = None
++    assert asyncio.run(adapter.read(_message())) is None
++    assert asyncio.run(StoreAdminReads(owner, timeout_ms=500).read(_message())) is None
++    assert _changes(owner) == before
++
++
++def test_distinct_native_scopes_survive_and_duplicate_scope_refuses(owner: WriterThread) -> None:
++    aggregate = _state(owner)
++    venue = _state(owner, RiskScope.of_venue(VenueId.BINANCE))
++    source = ActualStates((aggregate, venue))
++    before = _changes(owner)
++    adapter = StoreAdminReads(owner, timeout_ms=500, risk=source)
++    result = asyncio.run(adapter.read(_message()))
++    assert result is not None
++    assert [(dict(row)["scope"], dict(row)["venue_id"]) for row in result.rows] == [
++        ("AGGREGATE", None),
++        ("VENUE", "BINANCE"),
++    ]
++    source.current = (aggregate, aggregate)
++    assert asyncio.run(adapter.read(_message())) is None
++    assert _changes(owner) == before
++
++
++@pytest.mark.parametrize("kind", ["empty", "over-bound", "list"])
++def test_unknown_or_unbounded_collection_is_unavailable(owner: WriterThread, kind: str) -> None:
++    state = _state(owner)
++    values: object = () if kind == "empty" else (state,) * (MAX_ROWS + 1)
++    if kind == "list":
++        values = [state]
++    source = ActualStates(cast("tuple[RiskState, ...]", values))
++    before = _changes(owner)
++    assert asyncio.run(StoreAdminReads(owner, timeout_ms=500, risk=source).read(_message())) is None
++    assert _changes(owner) == before
++
++
++@pytest.mark.parametrize(
++    ("field", "value"),
++    [
++        ("book", "LIVE"),
++        ("scope", "AGGREGATE"),
++        ("durable", "false"),
++        ("status", "UNRESTORED"),
++        ("day", "day"),
++        ("trips", []),
++        ("trips", (True,)),
++        ("last_observed_ns", True),
++        ("last_observed_ns", -1),
++    ],
++)
++def test_unsafe_exposed_fact_refuses_without_rebuilding_working_limits(
++    owner: WriterThread,
++    field: str,
++    value: object,
++) -> None:
++    unsafe = _state(owner).model_copy(update={field: value})
++    working = unsafe.working
++    before = _changes(owner)
++    adapter = StoreAdminReads(owner, timeout_ms=500, risk=ActualStates((unsafe,)))
++    assert asyncio.run(adapter.read(_message())) is None
++    assert unsafe.working is working
++    assert _changes(owner) == before
++
++
++@pytest.mark.parametrize(
++    "field",
++    [
++        "book",
++        "scope",
++        "durable",
++        "status",
++        "day",
++        "trips",
++        "last_observed_ns",
++    ],
++)
++def test_missing_native_fact_is_unavailable_without_raw_error(
++    owner: WriterThread,
++    field: str,
++) -> None:
++    unsafe = _state(owner).model_copy()
++    del unsafe.__dict__[field]  # Invalid detached DATA, outside every product writer.
++    before = _changes(owner)
++    adapter = StoreAdminReads(owner, timeout_ms=500, risk=ActualStates((unsafe,)))
++    assert asyncio.run(adapter.read(_message())) is None
++    assert _changes(owner) == before

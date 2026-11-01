@@ -1,0 +1,34 @@
+{
+  "format": "e17.risk.state.READY.v1",
+  "state": "READY_STATIC_ONLY",
+  "claim_sha256": "8cbe0aa06970b5e4563f16eda1cee4cce3fb18c547ebbe0826f78c861c43e0a6",
+  "source": {
+    "src/trader/sys/service/admin_reads.py": "32e7b31d5278cc5263e460a0d6486a8c67e2f02bcc967364cf80f71ef87dc58b",
+    "tests/unit/service/test_admin_risk_status.py": "79947fe4d4e2585c7a3928c7704aa7e10be62dde5a686b0ee585714e0fd27047"
+  },
+  "base_CAS": {
+    "src/trader/sys/service/admin_reads.py": "dd3ab053e0e8749ad143362cf10a6f79d08cff6d93410fd321872879ae49344d",
+    "tests/unit/service/test_admin_risk_status.py": "ABSENT"
+  },
+  "CORE_changed_lines": 260,
+  "new_functions": 5,
+  "new_cases": 21,
+  "proofs": {
+    "source-inputs.json": "19ffd4fa088bbe97ba681abab628232fc0998437abdc98ba2e116f4f3e060dab",
+    "AST-proof.json": "6b3c4c3597386a83e9aed838056ae65b21ea6076c916d7ef337c6e188f552af0",
+    "selectors.json": "eb30efd5555c58274dd248352b44afae6999aadb90c33d3aa6ae7e94654d7b99",
+    "SIZE.json": "de7b0603b56d9ffba28ad6eded9992061e67b1cae904ea4f3d3edd071b9dfa10",
+    "API-debt.json": "dfd343159766dfc3e5ac5e7ff66573dbb144524c757af938c8ed054b122f2948",
+    "static-final.json": "2bd5abf455528531bc9e23c60f5c617ab6eb0214e3d8b5a59b62fe479dc42e50",
+    "source.diff": "1c3baa1e0eff900f65dfca81481c01ab54432ce4791d415cce6dc93f9cf5e4b7",
+    "admin_reads-ruff-final.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "admin_reads-format-check-final.log": "fd2299c9f1c6dc869070883e281051bfe93aacf66c1a3b0069f45b4aa410ca50",
+    "test_admin_risk_status-ruff-final.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "test_admin_risk_status-format-check-final.log": "fd2299c9f1c6dc869070883e281051bfe93aacf66c1a3b0069f45b4aa410ca50",
+    "mypy-first.log": "f9b031e5c45aa702cd4fef028d465551cb20a2c4698e0913c7b00766b20ac4d8"
+  },
+  "static": "Full scoped no-cache Ruff/format and locked shadow-bound strict mypy2 PASS; initial return-count/line-length stop preserved and fixed without suppression.",
+  "native_executed": false,
+  "phase_ready": false,
+  "actual_engine_owner_and_factory_uncomposed": true
+}

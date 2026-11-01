@@ -1,6 +1,6 @@
 {
-  "status": "SAME_BATCH_STATUS_CURRENT_BOUNDED_SOURCE_INPUT_NATIVE_QUALIFIED_AUTHENTICATED_DELIVERY_OPEN",
-  "at_utc": "2026-10-31T22:50:03.172508+00:00",
+  "status": "SAME_BATCH_STATUS_CURRENT_RPC_STATIC_LIVENESS_CANDIDATE_AND_TEST_SETUP_OPEN",
+  "at_utc": "2026-11-01T01:11:03.473314+00:00",
   "reviewer": "/root/p7_integrated_review (independent P6 batch)",
   "owner": "ROOT01a187fc / win-naji",
   "scope": "SAME integrated Phase6 batch. Current PR70 failed2 fixture/native10 plus exact prior26 input qualification closes that bounded new-test failure scope only. Original34P2F remainsRED; no fresh36/44 or old17/operational STATUS/fullgate claim. PR48 closedIR22/oldRootobserver retained; new relay witness source-only review separate. SIZE/finalsplit/manualflags/SI925/target/P0/gates/merge/phase/release remainOPEN.",
@@ -9058,8 +9058,8 @@
     "status": "STATIC_READY_ONLY_FOR_GENUINE_NEW_ROOT_WITHDRAW_SCOPE_NATIVE_UNRUN_NO_OLD_REPLAY"
   },
   "previous_report_backup_current": {
-    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-status-current-native-4000becb.json",
-    "sha256": "4000becbeadbff15e4c3762d7777122a0ed6f86a0be2bfd0c71fda9ad8742f2e"
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-status-current-rpc-50072ba3.json",
+    "sha256": "50072ba3f1110e86c8b1e4caf83ec2abd008593f13042f8f96d60c52d190c5bd"
   },
   "IR17_repair_114_integrated_review": {
     "state": "REPAIR_DELTA_REVIEWED_IR17_REMAINS_OPEN_WITH_COMPOSITION_ADDENDUM_AND_FAILED_ORDINARY_SETUP",
@@ -10468,6 +10468,21 @@
     "fixture_issue": "CLOSED",
     "authenticated_delivery_factory": "OPEN",
     "whole_phase6": "OPEN",
+    "merge_ready": false
+  },
+  "STATUS_current_RPC_source_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\status-current-transport-20261101\\files\\sources-review.json",
+    "sha256": "ba70cd99b16bce00bc71be710f3fe269a72d19d0696d1072c9ff8064e118b6ca",
+    "source_head": "41ffcf3d8f226a74418ab1077af249fa618761b5",
+    "source_pins": {
+      "src/trader/sys/service/brain_status_rpc.py": "6e70e7c9bcdff3b847fba1aff31edd75624be16865cde5ebad8e272ee44b7f75",
+      "tests/unit/service/test_brain_status_rpc.py": "af043864707c9e208eb2e6160abb989240d3e7999026ac6184945c744788832d"
+    },
+    "source_review_closed": false,
+    "identity_fences": "No concrete bypass found",
+    "open_candidate": "STATUS-RPC-ACCEPT-LIVENESS-CANDIDATE needsnativeoractualcontract",
+    "fixture": "11actualsetupERROR status_files missing; ownerfixpending",
+    "factory_consumer_actualroles": "OPEN",
     "merge_ready": false
   }
 }

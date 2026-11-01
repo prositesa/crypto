@@ -1,0 +1,33 @@
+private-member-access: Private member accessed: `_CORE_UID`
+  --> src\trader\sys\service\brain_status_listener.py:29:52
+   |
+28 | def _group() -> int:
+29 |     _need(condition=os.getuid() == os.geteuid() == context._CORE_UID)
+   |                                                    ^^^^^^^^^^^^^^^^^
+30 |     try:
+31 |         group = grp.getgrnam("brainrun").gr_gid
+   |
+
+private-member-access: Private member accessed: `_Directories`
+  --> src\trader\sys\service\brain_status_listener.py:69:25
+   |
+67 |         group = _group()
+68 |         try:
+69 |             directory = context._Directories("status")
+   |                         ^^^^^^^^^^^^^^^^^^^^
+70 |             self._directory = directory
+71 |             owned = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+   |
+
+private-member-access: Private member accessed: `_CORE_UID`
+  --> src\trader\sys\service\brain_status_listener.py:78:36
+   |
+76 |             _need(
+77 |                 condition=stat.S_ISSOCK(info.st_mode)
+78 |                 and info.st_uid == context._CORE_UID
+   |                                    ^^^^^^^^^^^^^^^^^
+79 |                 and info.st_nlink == 1
+80 |             )
+   |
+
+Found 3 errors.

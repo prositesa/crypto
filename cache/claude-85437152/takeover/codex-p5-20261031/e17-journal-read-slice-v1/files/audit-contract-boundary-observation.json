@@ -1,0 +1,9 @@
+{
+  "all_old_tests_and_asserts": "Untouched; draft NEW test was never frozen/adopted/executed.",
+  "author_unrun_draft_sha256": "c6212bedd7d848d2b3bc33a713d5ff248b2c8d9fdfe107f0a271fd6a70800557",
+  "fact": "verify_new caches a verified head, compares its row_hash column then verifies later rows. Full verify is distinct. Already verified append-only body integrity assumes Store/triggers/custody remain intact. This slice does not claim hostile live raw Root modification after the cache.",
+  "input": "src/trader/store/audit_db.py207-225",
+  "new_control_scope": "Genuine own-file action/hash corruption before first journal verification, in addition to bound/metadata/native writer controls. No cache reset, SourceAudit guard change or fullverify switch.",
+  "parent_notice": "Sent toROOT before correction. Possible separately claimed Audit cached-body guarantee/native causal test remains open, not guessed/qualified.",
+  "status": "READ_ONLY_SOURCE_CONTRACT_LIMIT_NOT_NATIVE_IR"
+}

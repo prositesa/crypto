@@ -1,0 +1,42 @@
+{
+  "head": "8b465f5de448ed2bb082e877ff654c4108ec9004",
+  "archive_sha256": "db051ed0ffbd95e2db8e7b0a92bf62983f5e96b3b3fba9db5768b1e23ffcd1a9",
+  "file_count": 2028,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "RUNNING",
+  "label": "P5-ADMIN-FILLS-X86-28",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/service/test_admin_fills.py",
+    "tests/unit/service/test_admin_reads.py::test_orders_are_verified_bounded_stably_ordered_and_never_write",
+    "tests/unit/service/test_admin_reads.py::test_read_wait_budget_and_cancellation_do_not_turn_late_reads_into_writes",
+    "tests/unit/service/test_admin_reads.py::test_real_materialized_or_sql_failure_is_unavailable_without_write",
+    "tests/unit/service/test_admin_reads.py::test_bounds_and_unsafe_request_are_refused",
+    "tests/unit/service/test_admin_reads.py::test_uncomposed_and_closed_owner_never_claim_other_books",
+    "tests/unit/service/test_admin_reads.py::test_full_frame_cap_refuses_actual_large_safe_order_rows"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-admin-fills-native1\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P5-ADMIN-FILLS-X86-28",
+    "--",
+    "tests/unit/service/test_admin_fills.py",
+    "tests/unit/service/test_admin_reads.py::test_orders_are_verified_bounded_stably_ordered_and_never_write",
+    "tests/unit/service/test_admin_reads.py::test_read_wait_budget_and_cancellation_do_not_turn_late_reads_into_writes",
+    "tests/unit/service/test_admin_reads.py::test_real_materialized_or_sql_failure_is_unavailable_without_write",
+    "tests/unit/service/test_admin_reads.py::test_bounds_and_unsafe_request_are_refused",
+    "tests/unit/service/test_admin_reads.py::test_uncomposed_and_closed_owner_never_claim_other_books",
+    "tests/unit/service/test_admin_reads.py::test_full_frame_cap_refuses_actual_large_safe_order_rows"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true
+}

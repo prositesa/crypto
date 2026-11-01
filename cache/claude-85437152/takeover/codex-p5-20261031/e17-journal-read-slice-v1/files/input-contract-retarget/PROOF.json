@@ -1,0 +1,23 @@
+{
+  "claim": "dd7e1bb6ff458d988e93e0e94bbf096ba8b1d01afd29de9ef8ad4c2e2be4fd0c",
+  "test_changes": {
+    "tests/unit/service/test_admin_reads.py": {
+      "before": "ac9e3d84eb22e18f5a0edd82ac8f71b375a35be2c3e6fdd16ad178cbeacbb341",
+      "after": "582e5a1a9d06e77bf9807d0ccc34c23bbe909f3371608372efb3ee52eebee83c",
+      "only_changed_function": "test_uncomposed_and_closed_owner_never_claim_other_books",
+      "all_other_definitions_AST_exact": true
+    },
+    "tests/unit/service/test_admin_fills.py": {
+      "before": "f25a4c84e857056d2ec85ca9e58b568d58b2f3483d8f3cf7be5e4a5a65b7a600",
+      "after": "82da84e971ef5cf70177a964e08b5d759d8c938a46e10a9cccb4f6337312176a",
+      "only_changed_function": "test_other_read_producers_and_closed_owner_stay_unavailable",
+      "all_other_definitions_AST_exact": true
+    }
+  },
+  "same_journal_requests_payloads": true,
+  "all_other_assertions_kept": true,
+  "production_and_newjournal_test_unchanged": true,
+  "old_first50P2F_raw": "1a4ba567c21b474a1033130e8c3f17d1fce92b657a9aa31a124d0eedf8434505",
+  "failed2_ARM": "NEXT",
+  "old50": "retained actual1891, no fresh52"
+}

@@ -1,0 +1,255 @@
+{
+  "UTF8_LF_AST_Ruff_format_strict_mypy": true,
+  "all_old_helpers_ctor_timeouts_framecap_catch_defaults_unchanged": true,
+  "append_only_contract": "Audit.verify_new unchanged; first-read own-file corruption controls. Warm raw physical rewrite of already-verified body remains UNEXECUTED/outside append-only trigger premise; audit-contract-boundary-observation.json and original NEW draft retained. Parent confirmed boundary.",
+  "journal_hash_pattern_AST_exact_retained": true,
+  "known_old_contract_input_deltas_no_edits": [
+    {
+      "AST_sha256": "98da79dad9b561fdeaa43e4ad449de423e89059590ecccfbb4b1cdc959a32c7b",
+      "cases": 1,
+      "selector": "tests/unit/service/test_admin_reads.py::test_uncomposed_and_closed_owner_never_claim_other_books"
+    },
+    {
+      "cases": 1,
+      "parameters": [],
+      "selector": "tests/unit/service/test_admin_fills.py::test_other_read_producers_and_closed_owner_stay_unavailable"
+    }
+  ],
+  "literal_reserved_request_absent": true,
+  "mypy_files": 5,
+  "mypy_log": "mypy-final.log",
+  "native_or_pytest_executed": false,
+  "new_JournalEntry_and_projection_AST_exact_retained": true,
+  "new_cases": 13,
+  "new_functions": 7,
+  "new_journal_limit_owner_guards_exact_old": true,
+  "new_journal_nested_SQL_materializer_AST_exact_retained_after_only_return_snapshot_and_existing_owner_guard_adapter": true,
+  "new_selectors": [
+    {
+      "cases": 1,
+      "parametrize": [],
+      "selector": "tests/unit/service/test_admin_journal.py::test_actual_sequence_head_bound_and_metadata_only_projection_never_write"
+    },
+    {
+      "cases": 1,
+      "parametrize": [],
+      "selector": "tests/unit/service/test_admin_journal.py::test_empty_audit_is_empty_data_and_later_real_append_is_current"
+    },
+    {
+      "cases": 2,
+      "parametrize": [
+        {
+          "names": [
+            "column"
+          ],
+          "values": [
+            "action",
+            "row_hash"
+          ]
+        }
+      ],
+      "selector": "tests/unit/service/test_admin_journal.py::test_actual_newest_row_corruption_before_first_read_is_never_exported"
+    },
+    {
+      "cases": 2,
+      "parametrize": [
+        {
+          "names": [
+            "field"
+          ],
+          "values": [
+            "action",
+            "component"
+          ]
+        }
+      ],
+      "selector": "tests/unit/service/test_admin_journal.py::test_valid_chain_with_unsafe_metadata_stays_unavailable"
+    },
+    {
+      "cases": 5,
+      "parametrize": [
+        {
+          "names": [
+            "bad"
+          ],
+          "values": [
+            true,
+            0,
+            -1,
+            501,
+            "1"
+          ]
+        }
+      ],
+      "selector": "tests/unit/service/test_admin_journal.py::test_journal_native_bounds_and_unsafe_request_copy_refuse_without_write"
+    },
+    {
+      "cases": 1,
+      "parametrize": [],
+      "selector": "tests/unit/service/test_admin_journal.py::test_closed_actual_owner_is_unavailable"
+    },
+    {
+      "cases": 1,
+      "parametrize": [],
+      "selector": "tests/unit/service/test_admin_journal.py::test_full_frame_cap_never_truncates_actual_large_safe_metadata"
+    }
+  ],
+  "old_contract_delta_explanation": "Both old tests assert journal.tail is unavailable; legitimate new empty metadata ReadResult changes that explicit input contract. No None-for-empty workaround. Parent must preserve actual old failure and separately claim retarget if required.",
+  "old_orders_fills_ReadSnapshot_FillSnapshot_signatures_bodies_unchanged": true,
+  "readonly_inputs_before_after_held": {
+    "prior_cache": {
+      "READY.json": "9318dd887a1945320a2aa0a8d5c455410507568e8ae938936bac2e6d2f68c637",
+      "repo.after.py": "89a33651c397d4db555a781ebfca757c467d8bd297c3f21a04eac0b9c70b7da5",
+      "service.after.py": "b7edcc3e467ee8f5f0737533c38ba39f2d5b0bf2134ffb917747ff6eab3ab90b",
+      "test_admin_fills.py": "f25a4c84e857056d2ec85ca9e58b568d58b2f3483d8f3cf7be5e4a5a65b7a600"
+    },
+    "readonly_WT": {
+      "src/trader/store/audit_db.py": "d0cd6a3100e8a5523a812dc96ac35555c92f99653a9987d2ec2c64f3b17e1df5",
+      "src/trader/store/authorizer.py": "d2908b8bda136b04638558c0540a843ea977b11f8ee41986f880ff5d5a8acd1b",
+      "src/trader/store/connection.py": "9afb2c6047e85165ad2d3a94f7fd70a369ec3707b7e1666eb999cfbbf22db68f",
+      "src/trader/store/migrations/0001_core.sql": "f5279abc3a7bbc8c532e689b1acb50e14efc481bcf1ab2bb6f55c9824f58340d",
+      "src/trader/store/writer_thread.py": "f2220c640c3e935731ce78ac45b12288583648f1e4ca66f045ddf29a1221ee56",
+      "src/trader_domain/admin_wire.py": "a5a0725af3b44477582df70ce4d89619dee6288c72af5691c5be505d0586a542",
+      "tests/unit/service/test_admin_reads.py": "ac9e3d84eb22e18f5a0edd82ac8f71b375a35be2c3e6fdd16ad178cbeacbb341",
+      "tests/unit/store/conftest.py": "547a26b6ec581ed62a49c49958902854a7cad622a6c8d782a8ff94298b70acd2",
+      "tests/unit/store/e4_support.py": "91daf92f289f30e2ec997ee6f84f2c5fcdd79c484c00632c6abac4d2161ec6f5",
+      "tests/unit/store/test_e4_audit.py": "148e6458352fd355296d9d4c2a77a6d16d7e23eddea081a53c1ecd5f91ae2bfb"
+    },
+    "retained": {
+      "src/trader/store/repos/admin.py": "95d494053690f6813f640c2c110b505c376015ea728b914a3b57fe57fa9cd376",
+      "src/trader/sys/service/admin_reads.py": "e0986ecac5587c5b09bd25c286232ffeaf39a0355a02a1d5d5b10c9a932e7fa7",
+      "tests/unit/service/test_admin_reads.py": "694d712e02252d996aa5fda9c8e1a9043897a650b88f9dc103230f2a21279cf6"
+    }
+  },
+  "source": {
+    "src/trader/store/repos/admin.py": {
+      "added_lines": 55,
+      "base_sha256": "89a33651c397d4db555a781ebfca757c467d8bd297c3f21a04eac0b9c70b7da5",
+      "bytes": 5930,
+      "cache": "repo.after.py",
+      "changed_lines": 56,
+      "removed_lines": 1,
+      "sha256": "20307aa31d61adbb5cc3849fff05444eaca143a188a58d1c8f1b6c8aecd03705"
+    },
+    "src/trader/sys/service/admin_reads.py": {
+      "added_lines": 27,
+      "base_sha256": "b7edcc3e467ee8f5f0737533c38ba39f2d5b0bf2134ffb917747ff6eab3ab90b",
+      "bytes": 6064,
+      "cache": "service.after.py",
+      "changed_lines": 31,
+      "removed_lines": 4,
+      "sha256": "790988c48e57020c31d824004764f68bf3ab0839d529391e3078658b72cab2f4"
+    },
+    "tests/unit/service/test_admin_journal.py": {
+      "added_lines": 184,
+      "base_sha256": null,
+      "bytes": 6767,
+      "cache": "test_admin_journal.py",
+      "changed_lines": 184,
+      "removed_lines": 0,
+      "sha256": "931e037e2719734179fb45a284f906db499827b2571f3ff664b4f7e304799653"
+    }
+  },
+  "stable_concretely_affected_old_cases": 26,
+  "stable_concretely_affected_old_functions": 12,
+  "stable_concretely_affected_old_selectors": [
+    {
+      "AST_sha256": "1744f12dca6f5ed6336c051ed41cd5f7d67c9d5a1e3acc3f336acf1fcf58dcc8",
+      "cases": 1,
+      "selector": "tests/unit/service/test_admin_reads.py::test_orders_are_verified_bounded_stably_ordered_and_never_write"
+    },
+    {
+      "AST_sha256": "24ab987d6715bc5e73de53b8a4c07e3898f21c3a890d17fd8603e14f0da1875f",
+      "cases": 1,
+      "selector": "tests/unit/service/test_admin_reads.py::test_read_wait_budget_and_cancellation_do_not_turn_late_reads_into_writes"
+    },
+    {
+      "AST_sha256": "b57a7915ae2b33526038c16825650fc3bbb941310bbc0cbf5b26f7a64355ba76",
+      "cases": 3,
+      "selector": "tests/unit/service/test_admin_reads.py::test_real_materialized_or_sql_failure_is_unavailable_without_write"
+    },
+    {
+      "AST_sha256": "2162ddf446d5f90312e9a3755452ee0c1704c1ead5b7de75066c071028ed63a6",
+      "cases": 5,
+      "selector": "tests/unit/service/test_admin_reads.py::test_bounds_and_unsafe_request_are_refused"
+    },
+    {
+      "AST_sha256": "bf2d8e07d5b668efacdf3246f1f94c89dc78828693477288a2a14605888b07ae",
+      "cases": 1,
+      "selector": "tests/unit/service/test_admin_reads.py::test_full_frame_cap_refuses_actual_large_safe_order_rows"
+    },
+    {
+      "cases": 1,
+      "parameters": [],
+      "selector": "tests/unit/service/test_admin_fills.py::test_fills_order_by_event_and_full_native_key_without_write"
+    },
+    {
+      "cases": 1,
+      "parameters": [],
+      "selector": "tests/unit/service/test_admin_fills.py::test_safe_projection_excludes_internal_reference_and_keeps_unknown_money"
+    },
+    {
+      "cases": 3,
+      "parameters": [
+        {
+          "names": [
+            "fault"
+          ],
+          "source_literal_values": [
+            "'tamper'",
+            "'sql'",
+            "'unsafe'"
+          ]
+        }
+      ],
+      "selector": "tests/unit/service/test_admin_fills.py::test_corrupt_or_unsafe_actual_fill_refuses_without_further_write"
+    },
+    {
+      "cases": 5,
+      "parameters": [
+        {
+          "names": [
+            "bad"
+          ],
+          "source_literal_values": [
+            "True",
+            "0",
+            "-1",
+            "501",
+            "'1'"
+          ]
+        }
+      ],
+      "selector": "tests/unit/service/test_admin_fills.py::test_fill_bounds_and_unsafe_copied_request_are_refused"
+    },
+    {
+      "cases": 3,
+      "parameters": [
+        {
+          "names": [
+            "book"
+          ],
+          "source_literal_values": [
+            "RiskBook.BACKTEST",
+            "RiskBook.SIMULATION",
+            "RiskBook.PAPER"
+          ]
+        }
+      ],
+      "selector": "tests/unit/service/test_admin_fills.py::test_other_book_is_not_redirected_to_core_or_paper_store"
+    },
+    {
+      "cases": 1,
+      "parameters": [],
+      "selector": "tests/unit/service/test_admin_fills.py::test_fill_timeout_and_cancellation_leave_single_writer_read_without_effect"
+    },
+    {
+      "cases": 1,
+      "parameters": [],
+      "selector": "tests/unit/service/test_admin_fills.py::test_full_frame_cap_refuses_real_large_safe_fills_without_truncation"
+    }
+  ],
+  "total_changed_lines_before_coordination": 271,
+  "whole_old_repo_AST_held_after_only_new_journal_types_method_doc": true,
+  "whole_old_service_AST_held_after_only_explicit_journal_import_hash_projection_guard_anddispatch_removal": true
+}

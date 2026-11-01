@@ -1,0 +1,34 @@
+{
+  "head": "b41ba445d03787b4e89262a0978ad5cc218f8c15",
+  "archive_sha256": "7da73a65288a09c8c0261e1e3368cd1eee8d0e83d9fdcd83d3d8e4fe5be81138",
+  "file_count": 2030,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "RUNNING",
+  "label": "P5-ADMIN-FACTORY-X86-11",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/service/test_admin_composition.py",
+    "tests/unit/service/test_app.py::test_actual_public_factory_receives_same_settings_and_resolves_real_group",
+    "tests/unit/service/test_execution_store.py::test_production_factory_binds_actual_runtime_with_validated_registered_wait_budget"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-admin-factory-native1\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P5-ADMIN-FACTORY-X86-11",
+    "--",
+    "tests/unit/service/test_admin_composition.py",
+    "tests/unit/service/test_app.py::test_actual_public_factory_receives_same_settings_and_resolves_real_group",
+    "tests/unit/service/test_execution_store.py::test_production_factory_binds_actual_runtime_with_validated_registered_wait_budget"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true
+}

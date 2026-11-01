@@ -1,0 +1,159 @@
+{
+  "format": "e17-factory-fills-ARM11-28-and-current39-input-qualification-v1",
+  "at_utc": "2026-10-31T23:59:45.425262+00:00",
+  "reviewer": "/root/p7_integrated_review",
+  "same_integrated_batch": true,
+  "status": "CLOSED0_BOUNDED_ARM_COMPONENT_AND_COMBINED_INPUT_SCOPE_X86_GATES_OPEN",
+  "source_reviews": {
+    "factory": "0e75fa9d73b7febde8c65d330a018758ef93c9ff3d884c817c1476d5bf070f7e",
+    "fills": "4a2a2a23c3c0bc40e12a550dabed4bdc0372d982ccf1f11356536e105ea5be78"
+  },
+  "native_ARM_receipts": [
+    {
+      "scope": "P5-ADMIN-FACTORY-ARM11",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-admin-factory-native1\\P5-ADMIN-FACTORY-ARM11-router-result.json",
+      "result_sha256": "55c70df332b4cbd2e28142568e1177be6ea613c97d49aab879d5d6b5af3aacad",
+      "log_sha256": "cc712242ab1410d09418f81e99fe96208711e565b44c79ced1fc9822228ea8b2",
+      "head": "b41ba445d03787b4e89262a0978ad5cc218f8c15",
+      "Git_file_count": 2030,
+      "zip_sha256": "7da73a65288a09c8c0261e1e3368cd1eee8d0e83d9fdcd83d3d8e4fe5be81138",
+      "outcomes": {
+        "passed": 11
+      },
+      "machine": "aarch64",
+      "python": "3.14.8",
+      "captured_pack": {
+        "verified": true,
+        "sha256": "7ba92e4ddfa2f493907477d84f1c5f73cfc3da78296528a39a0f09b044016bb4",
+        "files": 2030,
+        "job": {
+          "schema": "linux-gate-router-job-v1",
+          "label": "P5-ADMIN-FACTORY-ARM11",
+          "mode": "pytest",
+          "leg": "B",
+          "args": [
+            "tests/unit/service/test_admin_composition.py",
+            "tests/unit/service/test_app.py::test_actual_public_factory_receives_same_settings_and_resolves_real_group",
+            "tests/unit/service/test_execution_store.py::test_production_factory_binds_actual_runtime_with_validated_registered_wait_budget"
+          ],
+          "venv": "de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817",
+          "files": 2030
+        }
+      },
+      "source_after_empty": true,
+      "remote_removed": true,
+      "captured_pack_all_file_bytes_and_job_independently_verified": true,
+      "summary_head_unknown_external_source_binding_preserved": true
+    },
+    {
+      "scope": "P5-ADMIN-FILLS-ARM28",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-admin-fills-native1\\P5-ADMIN-FILLS-ARM28-router-result.json",
+      "result_sha256": "211b4703074ec25b0f4f0b801faa4bcfe4b522f7d0d52939ca3ae9df5b215630",
+      "log_sha256": "e2cba3beafa122f971f4ca6cf2090702db8e8f914ae0823ca3a2436f8ec05055",
+      "head": "8b465f5de448ed2bb082e877ff654c4108ec9004",
+      "Git_file_count": 2028,
+      "zip_sha256": "db051ed0ffbd95e2db8e7b0a92bf62983f5e96b3b3fba9db5768b1e23ffcd1a9",
+      "outcomes": {
+        "passed": 28
+      },
+      "machine": "aarch64",
+      "python": "3.14.8",
+      "captured_pack": {
+        "verified": true,
+        "sha256": "de302d8a3463154986600fb9dcea729e27b40634037529bd9df0ef35aa3b9eed",
+        "files": 2028,
+        "job": {
+          "schema": "linux-gate-router-job-v1",
+          "label": "P5-ADMIN-FILLS-ARM28",
+          "mode": "pytest",
+          "leg": "B",
+          "args": [
+            "tests/unit/service/test_admin_fills.py",
+            "tests/unit/service/test_admin_reads.py::test_orders_are_verified_bounded_stably_ordered_and_never_write",
+            "tests/unit/service/test_admin_reads.py::test_read_wait_budget_and_cancellation_do_not_turn_late_reads_into_writes",
+            "tests/unit/service/test_admin_reads.py::test_real_materialized_or_sql_failure_is_unavailable_without_write",
+            "tests/unit/service/test_admin_reads.py::test_bounds_and_unsafe_request_are_refused",
+            "tests/unit/service/test_admin_reads.py::test_uncomposed_and_closed_owner_never_claim_other_books",
+            "tests/unit/service/test_admin_reads.py::test_full_frame_cap_refuses_actual_large_safe_order_rows"
+          ],
+          "venv": "de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817",
+          "files": 2028
+        }
+      },
+      "source_after_empty": true,
+      "remote_removed": true,
+      "captured_pack_all_file_bytes_and_job_independently_verified": true,
+      "summary_head_unknown_external_source_binding_preserved": true
+    },
+    {
+      "scope": "P5-ADMIN-INTEGRATED-ARM39",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-admin-runtime-integration1\\P5-ADMIN-INTEGRATED-ARM39-router-result.json",
+      "result_sha256": "82af485f5d55f7cbe5112d34fab35f289a94cfd0508a1a1d96602701cbcd32c6",
+      "log_sha256": "ba5e923528c01e1d0eb11f0910f79b29290485292dc5365ae48a293897f62e15",
+      "head": "26c57e5c894095e8e265cb17ac45086d03a871d8",
+      "Git_file_count": 2031,
+      "zip_sha256": "e727e2e08cc73c6ce96023ac5865d059a640d0bcef974a55047508f2dc4db424",
+      "outcomes": {
+        "passed": 39
+      },
+      "machine": "aarch64",
+      "python": "3.14.8",
+      "captured_pack": {
+        "verified": true,
+        "sha256": "d91cce026b25eefddda98a57b50fc6c94897ed6af582263e22d66e2396f9fb03",
+        "files": 2031,
+        "job": {
+          "schema": "linux-gate-router-job-v1",
+          "label": "P5-ADMIN-INTEGRATED-ARM39",
+          "mode": "pytest",
+          "leg": "B",
+          "args": [
+            "tests/unit/service/test_admin_composition.py",
+            "tests/unit/service/test_app.py::test_actual_public_factory_receives_same_settings_and_resolves_real_group",
+            "tests/unit/service/test_execution_store.py::test_production_factory_binds_actual_runtime_with_validated_registered_wait_budget",
+            "tests/unit/service/test_admin_fills.py",
+            "tests/unit/service/test_admin_reads.py::test_orders_are_verified_bounded_stably_ordered_and_never_write",
+            "tests/unit/service/test_admin_reads.py::test_read_wait_budget_and_cancellation_do_not_turn_late_reads_into_writes",
+            "tests/unit/service/test_admin_reads.py::test_real_materialized_or_sql_failure_is_unavailable_without_write",
+            "tests/unit/service/test_admin_reads.py::test_bounds_and_unsafe_request_are_refused",
+            "tests/unit/service/test_admin_reads.py::test_uncomposed_and_closed_owner_never_claim_other_books",
+            "tests/unit/service/test_admin_reads.py::test_full_frame_cap_refuses_actual_large_safe_order_rows"
+          ],
+          "venv": "de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817",
+          "files": 2031
+        }
+      },
+      "source_after_empty": true,
+      "remote_removed": true,
+      "captured_pack_all_file_bytes_and_job_independently_verified": true,
+      "summary_head_unknown_external_source_binding_preserved": true
+    }
+  ],
+  "production6_pins": {
+    "src/trader/store/repos/admin.py": "89a33651c397d4db555a781ebfca757c467d8bd297c3f21a04eac0b9c70b7da5",
+    "src/trader/sys/service/admin_reads.py": "b7edcc3e467ee8f5f0737533c38ba39f2d5b0bf2134ffb917747ff6eab3ab90b",
+    "src/trader/admin/api/api.py": "0c92603e0f16465c9ecc78d9adba8de59435c7179faa51e23cfd0c2feb59d17b",
+    "src/trader/sys/service/admin_composition.py": "fc173832dcc1ed2296ce6e32b91648ece375338c6d84cb287122abfe8990c4bd",
+    "src/trader/store/runtime.py": "f1723706fdeaae1bfff32002ce7102182ac9414ae41bc9d22a913cb43de94609",
+    "src/trader/sys/service/app.py": "8fe1f88ca0f8a75fb6ecd04004c416f04a3c8fa26a2d431936bcf5b6718d458e"
+  },
+  "source_binding_receipt": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\takeover\\codex-p5-20261031\\e17-factory-fills-integration-v1\\SOURCE-BINDING.json",
+    "sha256": "32008ee359d69232fc9dc2e12552ee71782c097d29b32fee67022ed3971fd70e",
+    "original_binding_head": "bff0e910be19cec2caf7cdf78597af28359fedec",
+    "qualifier": "Binding receipt predates actual26c run; actual frozen26c manifest independently matches every one of its six pins. No claim that earlierbff head was the tested head."
+  },
+  "scope_disposition": "Standalone actualARM11 and28 stay bound to b41/8b465. Actual combinedARM39 on26c separately qualifies changed input pipeline with same six production blobs. This is not acceptance by adding11+28; combined actual run exists.",
+  "native_authority_limits": "Actual native WriterThread/SQLite/Unix endpoint and close sequencing unit/component controls; direct API UID/effects/group/lifecycle market/server seams remain DATA. No actualRoot/Core1001/SO_PEERCRED authenticated portal1002/default service/vault/control authority or wholeE17 claim.",
+  "x86": "Standalone11/28 stillRUNNING when inspected, no result inferred.",
+  "SIZE_and_dependencies": "Own factory368/fills330 code-test budgets remain source-slice bounds only; final actual main-relative SIZE/split/dependencies/manual flags/current global architecture/fullgates remain OPEN.",
+  "remaining": [
+    "Actual pending standalone x86 outcomes and their source identity receipts.",
+    "Final ordinary main/dependency integration + source/global architecture qualification and actual reviewable SIZE; no commit-count waiver.",
+    "Required authoritative gates/native-peer/container/fullE17/release/Phase5/6 acceptance."
+  ],
+  "merge_ready": false,
+  "phase5_closed": false,
+  "P6_judgement": "UNCHANGED",
+  "reviewer_native_source_Git_docs_actions": false
+}

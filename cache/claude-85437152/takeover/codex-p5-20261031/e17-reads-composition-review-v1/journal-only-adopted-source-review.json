@@ -1,0 +1,104 @@
+{
+  "format": "e17-journal-only-adopted-source-review-v1",
+  "at_utc": "2026-10-31T23:59:45.425262+00:00",
+  "reviewer": "/root/p7_integrated_review",
+  "same_integrated_batch": true,
+  "status": "CLOSED0_BOUNDED_JOURNAL_SOURCE_NATIVE_INPUT_QUALIFICATION_OPEN",
+  "READY_sha256": "b0153a00202840ae3db797f3a9fc0ee71a31af7affa2e1f2b9af41412be1c12e",
+  "source_pins": {
+    "src/trader/store/repos/admin.py": "20307aa31d61adbb5cc3849fff05444eaca143a188a58d1c8f1b6c8aecd03705",
+    "src/trader/sys/service/admin_reads.py": "790988c48e57020c31d824004764f68bf3ab0839d529391e3078658b72cab2f4",
+    "tests/unit/service/test_admin_journal.py": "931e037e2719734179fb45a284f906db499827b2571f3ff664b4f7e304799653"
+  },
+  "adopted_head_parent_reported": "1891e26b7",
+  "exact_fills_base": {
+    "repo": "89a33651c397d4db555a781ebfca757c467d8bd297c3f21a04eac0b9c70b7da5",
+    "service": "b7edcc3e467ee8f5f0737533c38ba39f2d5b0bf2134ffb917747ff6eab3ab90b"
+  },
+  "retained_source_review_basis": "Reuse corrected95d4/e098 metadata-query/projection qualification3da8e5ee699e0102728534ce6051eec3f267a9314c0333eca55851259b5a6ea5. No historical full f194/629/612/native13e49 acceptance inherited.",
+  "source_assessment": [
+    {
+      "path": "src/trader/store/repos/admin.py",
+      "lines": "118-157",
+      "judgment": "Same actual core.db owner/settings and finite owner.run; native int1..MAX_ROWS, AuditLog.verify_new then parameterized seqDESC LIMIT selecting exactly six public metadata columns. Strict seq/time/string/book checks, immutable rows, closed sqlite3 translation stays inside Store. No new connection, payload/actor/user/auth export or DB write."
+    },
+    {
+      "path": "src/trader/sys/service/admin_reads.py",
+      "lines": "99-111;119-160",
+      "judgment": "Strict existing request roundtrip and only declared JournalTailRequest branch added; orders/fills LIVE-only. Metadata hash lower64 + safe token projection and full final frame cap; current UTC is local read time, no freshness/authority invention. Empty valid journal is ReadResult empty, not unavailability. Core audit row book may beNone/LIVE/PAPER metadata without opening or granting PAPER DB."
+    },
+    {
+      "path": "src/trader/store/repos/admin.py;src/trader/sys/service/admin_reads.py",
+      "judgment": "All prior orders/fills/repository constructor and _order/_fill/_text/_row/constructor function AST independently exact; no changed codec/bounds/timeouts/defaults/grant/UID/peer/approval/risk/control authority."
+    }
+  ],
+  "findings": [],
+  "audit_contract_boundary": {
+    "status": "UNEXECUTED_LIMIT_PRESERVED_NOT_NEW_IR",
+    "source": "audit_db.py207-226 vs200-205; append-only no-update trigger/Store custody premise unchanged.",
+    "fact": "verify_new checks cached head row_hash and verifies subsequent rows; it does not re-hash already verified bodies on every read. This source retains that exact existing contract. No claim against hostile raw physical DB rewriting after cache, no fullverify/cache-reset substitution.",
+    "tests": "New raw SQL corruption targets newest row before first journal verification. append_pending does not promote _VERIFIED_HEADS; current cold control is meaningful. Original postcache NEW draft was never adopted/executed and is preserved UNRUN."
+  },
+  "new_tests": {
+    "functions": 7,
+    "literal_cases": 13,
+    "test_pin": "931e037e2719734179fb45a284f906db499827b2571f3ff664b4f7e304799653",
+    "meaningful": "Actual Audit append/WriterThread/own-file corruption DATA; exact descending metadata/head/hash, private payload+actor absence, current real append/valid empty, pre-first-read action/hash corruption, unsafe metadata token, exact limit/copy refusal, owner closed, full500 frame refusal and SQL no-write counters.",
+    "limits": "Actors/payloads/Clock/direct read DATA, no native peer/Root/credential/PAPER DB/factory/service authority. Native13 unrun at source review.",
+    "reserved_request_absent": true
+  },
+  "known_old_input_contract_debt": {
+    "selectors": [
+      {
+        "AST_sha256": "98da79dad9b561fdeaa43e4ad449de423e89059590ecccfbb4b1cdc959a32c7b",
+        "cases": 1,
+        "selector": "tests/unit/service/test_admin_reads.py::test_uncomposed_and_closed_owner_never_claim_other_books"
+      },
+      {
+        "cases": 1,
+        "parameters": [],
+        "selector": "tests/unit/service/test_admin_fills.py::test_other_read_producers_and_closed_owner_stay_unavailable"
+      }
+    ],
+    "status": "OPEN_UNCHANGED_UNTIL_ACTUAL_RESULT",
+    "required_disposition": "Existing unsupported-journal assertions become obsolete on genuine producer even with empty rows. Preserve actualRED if reached, then separately claim a meaningful unsupported-producer retarget keeping denials; do not fake empty=None, cut assertions or silently relabel old passes."
+  },
+  "required_focused_scope": {
+    "new": 13,
+    "stable_prior_dispatch": 26,
+    "known_old_contract_changes": 2,
+    "factory": 11,
+    "advisory_total": 52,
+    "source_SELECTORS": "READY literal functions/AST proof, parent freezes/validates and judges actual collection."
+  },
+  "statics": "Parent-adoption actual package Ruff/format3 strictmypy6 incl prior tests GREEN verified as saved source fact; no new checks executed by reviewer.",
+  "SIZE": {
+    "source_changed": 87,
+    "new_test_lines": 184,
+    "own_source_test_total": 271,
+    "CORE400_headroom": 129,
+    "conditional": "Final actual main-relative bundle/split and dependency order must be qualified after prior proposals merge; this own271 is not a combined-PR SIZE waiver.",
+    "manual_classifier_flags": "OPEN no authoritativeSI12 classification claimed."
+  },
+  "effective_scope": {
+    "no_expansion": [
+      "No Core exchange IO/write, UID/verb/grant/permission/threshold/codec/default/authority/secret/caller flags",
+      "No service/factory/Root/native peer/PAPER DB or completed E17/P5 claim"
+    ],
+    "plans": {
+      ".cache/p5-design/PLAN.md": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+      ".cache/si-design/PLAN.md": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+      "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe"
+    },
+    "reuse": "Same verified P5 E17/AMENDMENT5/SI SIZE and canonical memory owner scope as prior READY9318/9f77. OwnerROOT, disjoint5/6 parallel, no new memory/project/agents."
+  },
+  "remaining": [
+    "Parent actual new13 + stable26 + known2 + factory11 result and exact source/pack/native qualification; no inherited old pass by AST alone.",
+    "Any concrete failure repaired under owner with all original results/assertions preserved; no unrequested threat-model expansion.",
+    "Required actual current main/dependency architecture/fullgates/ARM/container/manual flags/verified merge/release and wholeE17/Phase5/6 acceptance."
+  ],
+  "merge_ready": false,
+  "phase5_closed": false,
+  "P6_judgement": "UNCHANGED",
+  "reviewer_native_source_Git_docs_actions": false
+}

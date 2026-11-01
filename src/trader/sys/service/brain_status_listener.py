@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import errno
+import fcntl
 import grp
 import os
 import socket
@@ -39,6 +41,14 @@ def _stamp(info: os.stat_result) -> tuple[int, ...]:
     return info.st_dev, info.st_ino, info.st_uid, info.st_gid, info.st_mode, info.st_nlink
 
 
+def _refused(directory: context._Directories) -> None:
+    """A nonblocking native probe: every result except ECONNREFUSED remains held."""
+    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as probe:
+        probe.setblocking(False)  # noqa: FBT003 -- Never wait on a live/full backlog.
+        result = probe.connect_ex(f"/proc/self/fd/{directory.fd}/{_NAME}")
+        _need(condition=result == errno.ECONNREFUSED)
+
+
 class BrainStatusListener:
     def __init__(
         self, runtime: BrainRuntime, publisher: context.AccountContextPublisher, *, timeout_ms: int
@@ -62,15 +72,59 @@ class BrainStatusListener:
         _need(condition=_stamp(info) == self._identity)
         return info
 
+    def _recover(self, group: int) -> None:
+        directory = self._directory
+        if directory is None:
+            raise RuntimeRefusedError("STATUS_CURRENT_LISTENER_UNAVAILABLE")
+        directory.check()
+        try:
+            before = os.stat(_NAME, dir_fd=directory.fd, follow_symlinks=False)
+        except FileNotFoundError:
+            return
+        _need(
+            condition=stat.S_ISSOCK(before.st_mode)
+            and before.st_uid == context._CORE_UID  # noqa: SLF001 -- Fixed Core custody.
+            and before.st_gid == group
+            and stat.S_IMODE(before.st_mode) == _MODE
+            and before.st_nlink == 1
+        )
+        held = os.open(_NAME, os.O_PATH | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=directory.fd)
+        try:
+            identity = _stamp(before)
+            _need(condition=_stamp(os.fstat(held)) == identity)
+            _refused(directory)
+            _need(
+                condition=_stamp(os.fstat(held))
+                == _stamp(os.stat(_NAME, dir_fd=directory.fd, follow_symlinks=False))
+                == identity
+            )
+            directory.check()
+            # All sanctioned socket writers hold this same directory lock. This is
+            # compare/delete under serialization, not a kernel conditional unlink.
+            os.unlink(_NAME, dir_fd=directory.fd)
+            _need(condition=_stamp(os.fstat(held)) == (*identity[:-1], 0))
+            os.fsync(directory.fd)
+            directory.check()
+            try:
+                os.stat(_NAME, dir_fd=directory.fd, follow_symlinks=False)
+            except FileNotFoundError:
+                return
+            raise RuntimeRefusedError("STATUS_CURRENT_LISTENER_UNAVAILABLE")
+        finally:
+            os.close(held)
+
     async def start(self) -> None:
         _need(condition=not self._closed and self._directory is None)
         group = _group()
         try:
             directory = context._Directories("status")  # noqa: SLF001 -- Reuse the actual protected status-category owner.
             self._directory = directory
+            fcntl.flock(directory.fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            directory.check()
             owned = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
             self._socket = owned
-            # Atomic bind never unlinks an existing path. Held directory, no chdir.
+            self._recover(group)
+            # Held directory and lifetime lock; bind never replaces a raced path.
             owned.bind(f"/proc/self/fd/{directory.fd}/{_NAME}")
             info = os.stat(_NAME, dir_fd=directory.fd, follow_symlinks=False)
             _need(

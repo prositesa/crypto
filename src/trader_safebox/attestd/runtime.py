@@ -55,6 +55,7 @@ from trader_safebox.vault.clock import SystemClock
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
+    from trader_safebox.attestd.status_execution import HelperStatusExecution
     from trader_safebox.vault.clock import Clock
 
 ATTESTD_UID: Final = 1120
@@ -143,10 +144,15 @@ class ReleaseIdentity:
 class _RuntimeComposition:
     inputs: RuntimeInputs
     helper: HelperClient
+    owner: _OwnedServer
 
 
 def _production_composition(identity: ReleaseIdentity, clock: Clock) -> _RuntimeComposition:
     """One owned Clock and helper; all production ports are actual implementations."""
+    from trader_safebox.attestd.status_core_rpc import StatusCoreRpc  # noqa: PLC0415 -- Actual owners depend on the fully initialized startup module.
+    from trader_safebox.attestd.status_execution import HelperStatusExecution  # noqa: PLC0415 -- Same actual factory boundary, not a callback.
+    from trader_safebox.attestd.status_identity_rpc import StatusIdentityRpc  # noqa: PLC0415 -- Avoid circular approved-release runtime measurement import.
+
     budgets = load_transport_budgets()
     helper = HelperClient(
         clock,
@@ -163,7 +169,19 @@ def _production_composition(identity: ReleaseIdentity, clock: Clock) -> _Runtime
             attestation=backend,
             accounts=accounts,
         )
-        return _RuntimeComposition(inputs, helper)
+        slots = SlotPool(identity.profiles)
+        status = HelperStatusExecution(
+            identity.profiles,
+            slots,
+            helper,
+            clock,
+            accounts=accounts,
+            identity=StatusIdentityRpc(
+                identity.path, accounts, StatusCoreRpc(clock, timeout_ms=inputs.frame_timeout_ms)
+            ),
+        )
+        owner = _OwnedServer(identity.profiles, slots, inputs=inputs, helper=helper, status=status)
+        return _RuntimeComposition(inputs, helper, owner)
     except BaseException:
         helper.close_identity()
         raise
@@ -455,6 +473,7 @@ class _OwnedServer(AttestServer):
         *,
         inputs: RuntimeInputs,
         helper: HelperClient,
+        status: HelperStatusExecution | None = None,
     ) -> None:
         super().__init__(
             profiles,
@@ -469,6 +488,7 @@ class _OwnedServer(AttestServer):
             attestation=inputs.attestation,
             frame_timeout_ms=inputs.frame_timeout_ms,
             signin=SignInRelay(slots, HelperSignInPort(helper, accounts=inputs.accounts)),
+            status=status,
         )
         self.connections: set[asyncio.Task[None]] = set()
         self._closing = False
@@ -555,6 +575,7 @@ async def run(
     identity = release_identity(release)
     listener = adopt_listener(descriptor)
     helper: HelperClient | None = None
+    owner: _OwnedServer
     try:
         clock = SystemClock()
         if inputs is None:
@@ -562,7 +583,7 @@ async def run(
                 composition = _production_composition(identity, clock)
             except (OSError, ValueError, RuntimeError, TypeError):
                 raise StartupHeldError(StartupCode.INPUTS) from None
-            inputs, helper = composition.inputs, composition.helper
+            inputs, helper, owner = composition.inputs, composition.helper, composition.owner
         if type(inputs) is not RuntimeInputs:
             raise StartupHeldError(StartupCode.INPUTS)
         inputs.__post_init__()
@@ -572,8 +593,8 @@ async def run(
                 frame_timeout_ms=inputs.frame_timeout_ms,
                 cleanup_timeout_ms=inputs.helper_cleanup_timeout_ms,
             )
-        slots = SlotPool(identity.profiles)
-        owner = _OwnedServer(identity.profiles, slots, inputs=inputs, helper=helper)
+            slots = SlotPool(identity.profiles)
+            owner = _OwnedServer(identity.profiles, slots, inputs=inputs, helper=helper)
         await relisten(listener, timeout_ms=inputs.frame_timeout_ms)
         service = await owner.start(listener)
         loop = asyncio.get_running_loop()

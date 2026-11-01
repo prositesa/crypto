@@ -24,6 +24,27 @@ SB_PACKAGES = frozenset({"trader_safebox"})
 
 SB_GRANTS: tuple[Grant, ...] = (
     Grant(
+        "src/trader_safebox/attestd/status_core_custody.py",
+        "SCOPE-NET",
+        "imports socket",
+        SB_PLAN + " 4.7; SI6A; Brain AMENDMENT 6 current STATUS",
+        "Own only fixed read-only Core STATUS context socket, native Core1001 and uid1120.",
+    ),
+    Grant(
+        "src/trader_safebox/attestd/status_core_rpc.py",
+        "SCOPE-NET",
+        "calls sock_connect",
+        SB_PLAN + " 4.7; SI6A; Brain AMENDMENT 6 current STATUS",
+        "Connect only the protected fixed Core STATUS socket after native custody checks.",
+    ),
+    Grant(
+        "src/trader_safebox/attestd/status_core_rpc.py",
+        "SCOPE-NET",
+        "calls sock_sendall",
+        SB_PLAN + " 4.7; SI6A; Brain AMENDMENT 6 current STATUS",
+        "Send one bounded canonical STATUS query only after actual Core1001 kernel peer.",
+    ),
+    Grant(
         "src/trader_safebox/attestd/sbox_client.py",
         "SCOPE-NET",
         "imports socket",

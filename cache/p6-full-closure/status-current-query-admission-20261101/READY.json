@@ -1,0 +1,38 @@
+{
+  "format": "status.current.query.framing.admission.READY.v1",
+  "state": "READY_STATIC_SOURCE_AND_NATIVE_BASELINE_ONLY_NOT_PR_READY",
+  "claim_sha256": "de0a9c2b41bd431fd12d7d175fe18c1d9e4120ce5aa10caadfa2af4bf0e25efa",
+  "extension_sha256": "ade6272c0a699c440a963a00a86c87a1d87c3228ead04895fcb7d42bee416b2f",
+  "source": {
+    "src/trader/sys/service/brain_status_query.py": "fa7c2e4ce3bc150cc91454a9d0a9cbe632a8e3fd3dd47040a4a5fbc54bac8cc0",
+    "src/trader/sys/service/brain_status_framing.py": "fcb29dc8fb3d392641c892a3060f8e2b853897e1027f7e96fa698fa78cae338e",
+    "src/trader/sys/service/brain_status_rpc.py": "22a50132a9f6dd52a0045b95ed4c67253064930a7ea3d15ce23cc2096d7438be",
+    "tests/unit/service/test_brain_status_query.py": "4990742de7234ec2aaa3383fb30ad774408ebef81cab45f5f78a1ecebe7acb02",
+    "tests/unit/service/test_brain_status_framing.py": "4a57f9eea0040aa0febd3c249e05b84bcd74a8bf3cbac15ef2007072c7df1a34",
+    "tests/unit/service/test_brain_status_rpc_admission.py": "2e336826414c28d79a6bf3d6ba2dfd9efc1ca25d3c662fedfdcc94be9c5f2a93"
+  },
+  "proofs": {
+    "source-inputs.json": "0dd195d442af32d3a62226fe11405f9441f4cd0630df55d966431678ee4ced0b",
+    "AST-move-proof.json": "c25d6e657abd90bc472d5614c868ce1189d6eda40fe0393d45d0272b869393f5",
+    "selectors.json": "a2a052ab6dcd85182e5591472721fb1f0765acfc1110a49b9d4f29f39a984a57",
+    "SIZE-real-goals.json": "348ea146741ff897fa8f88732f88b68e123c4813b3e71ff0cbfb45e3ed1b5ff5",
+    "API-and-debt.json": "c31a88e2297fce9febd4ca06539fffaab8e1372401516e449fa2d062df5a7057",
+    "static-final.json": "baad4298d24ecaf337980438f865e7d77a639bd81fbe23a8bfcd39fd24291e6e",
+    "type-view-final2-inputs.json": "7478fe81fd67fc4299d56ee226da6a9283932233dbc779a071025a447d84ad4a",
+    "mypy-final2.log": "050c52a2b0c61e8b681ef5c485e0bc03340b8d55148e0acef27d744c8be42033",
+    "source.diff": "96fa59d7b27005546f013fbef4851011dc14ae0aa29333fd92c0be5cca9e3564"
+  },
+  "new_cases": 21,
+  "unchanged_old_rpc_cases": 11,
+  "real_aggregate_before_parent_additions": 728,
+  "prospective_goals_before_parent_scope_and_coord": {
+    "measured_query": 210,
+    "native_framing": 153,
+    "authenticated_endpoint_with_all_original_tests": 365
+  },
+  "required_parent_scope_additions_count_pending": true,
+  "baseline_accept_AST_exact": true,
+  "native_executed": false,
+  "phase_ready": false,
+  "PR_ready": false
+}

@@ -1,0 +1,102 @@
+{
+  "head": "58dc7eafe7bd2313ced72cc8c2e0d0794fd0df23",
+  "archive_sha256": "f514e8dabafe4368bd15328dad9f869b7d7294bb7815b8828c93196ff8cf680b",
+  "file_count": 2197,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P6-CURRENT-RPC-ARCH-X86-1",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/service/test_brain_status_rpc.py",
+    "tests/architecture/test_ctl_risk_scope.py",
+    "tests/architecture/test_exec_static.py",
+    "tests/architecture/test_import_contracts.py",
+    "tests/architecture/test_import_contracts_mv.py",
+    "tests/architecture/test_import_contracts_sb.py",
+    "tests/architecture/test_plans_static.py",
+    "tests/architecture/test_process_boundaries.py",
+    "tests/architecture/test_risk_static.py",
+    "tests/architecture/test_source_text.py",
+    "tests/architecture/test_status_current_scope.py",
+    "tests/architecture/test_tripwires.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/architecture/test_working_limits_writers.py"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-status-current-affected1\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-CURRENT-RPC-ARCH-X86-1",
+    "--",
+    "tests/unit/service/test_brain_status_rpc.py",
+    "tests/architecture/test_ctl_risk_scope.py",
+    "tests/architecture/test_exec_static.py",
+    "tests/architecture/test_import_contracts.py",
+    "tests/architecture/test_import_contracts_mv.py",
+    "tests/architecture/test_import_contracts_sb.py",
+    "tests/architecture/test_plans_static.py",
+    "tests/architecture/test_process_boundaries.py",
+    "tests/architecture/test_risk_static.py",
+    "tests/architecture/test_source_text.py",
+    "tests/architecture/test_status_current_scope.py",
+    "tests/architecture/test_tripwires.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/architecture/test_working_limits_writers.py"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 496.82198679994326,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-CURRENT-RPC-ARCH-X86-1",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-11-01T02:11:18.953754+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 352160,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 25.1,
+        "tail": "{\"files\": 2197, \"directories\": 183, \"skipped\": 0}",
+        "files": 2197,
+        "directories": 183,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.6,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 462.5,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 1406
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "0c767b7e9cb61534af8a7c06b08c714e881b9c3c0ab14e2a508d5ba3e5bf0dcf"
+}

@@ -1,0 +1,89 @@
+{
+  "head": "a70ecac9f9a4dc6cbbfdd3057fde647dd054876e",
+  "archive_sha256": "79830466de3cb9a26ff909c1a35dc7654ae3080fe386d4e9d9443ed41ebefd4a",
+  "file_count": 2197,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "RED_OR_UNQUALIFIED",
+  "label": "P6-ADMISSION-BASELINE-X86-1",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/service/test_brain_status_rpc_admission.py::test_finite_backlog_yields_before_every_busy_peer_is_closed"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-status-query-admission-baseline1\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-ADMISSION-BASELINE-X86-1",
+    "--",
+    "tests/unit/service/test_brain_status_rpc_admission.py::test_finite_backlog_yields_before_every_busy_peer_is_closed"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 1,
+  "seconds": 38.992764799972065,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-ADMISSION-BASELINE-X86-1",
+    "head": "unknown",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-B failed with exit 1",
+      "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+      "failed: tests/unit/service/test_brain_status_rpc_admission.py::test_finite_backlog_yields_before_every_busy_peer_is_closed"
+    ],
+    "started_utc": "2026-11-01T02:00:18.257132+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 165276,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 24.3,
+        "tail": "{\"files\": 2197, \"directories\": 183, \"skipped\": 0}",
+        "files": 2197,
+        "directories": 183,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.6,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 6.7,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/service/test_brain_status_rpc_admission.py::test_finite_backlog_yields_before_every_busy_peer_is_closed",
+              "kind": "failed",
+              "fingerprint": "6f20e69d7293f2d7adb052d88d7df9d17eb518ad1085afab242182586a0020c9",
+              "lines": [
+                "E               assert 4 < 4"
+              ]
+            }
+          ],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": false,
+  "log_sha256": "73f0a7c00a83ed27c127a7846d247dcab70b8b912d8565b91189be58c8d472b4"
+}

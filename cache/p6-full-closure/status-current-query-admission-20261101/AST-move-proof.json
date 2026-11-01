@@ -1,0 +1,23 @@
+{
+  "moved_original_query_method_AST_exact": true,
+  "moved_native_reader_and_ready_helpers_AST_exact": true,
+  "shared_original_require_AST_exact_in_query_and_framing": true,
+  "original_constants_closed_fields_and4096_AST_exact": true,
+  "native_methods_AST_exact": [
+    "_native",
+    "start",
+    "_accept",
+    "_serve",
+    "close"
+  ],
+  "baseline_accept_loop_unchanged": true,
+  "public_constructor_signature_exact": true,
+  "constructor_semantics": "Original native type guard, then exact concrete query-owner constructor with identical producer._runtime identity fence, then unchanged timeout guard and original alias/state assignments; normalized ctor AST exact. No caller callback/path/role/boolean added.",
+  "producer_alias_preserved": true,
+  "query_wrapper": "Standalone query() checks native bytes/nonempty/<=4096 before exact moved _query(); same inbound cap previously enforced by unchanged endpoint.",
+  "endpoint_authenticates_before_reader": true,
+  "old_rpc_tests_93431_byte_exact_no_assertion_or_fixture_change": true,
+  "both_new_owner_modules_full_fixture_closure": true,
+  "f994_producer_source_unchanged": true,
+  "no_core_safebox_cross_import": true
+}

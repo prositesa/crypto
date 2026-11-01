@@ -1,0 +1,22 @@
+{
+  "owner": "ROOT01a187fc/win-naji; samecoreauthor CACHE-only",
+  "files": [
+    "src/trader_safebox/attestd/runtime.py",
+    "tests/safebox/attestd/test_status_runtime.py"
+  ],
+  "before": {
+    "src/trader_safebox/attestd/runtime.py": "50c6ab317a6c90304856532ae7e3c7e98bf6c462a7a89b54bc2e01aaf02c9d36",
+    "tests/safebox/attestd/test_status_runtime.py": null
+  },
+  "scope": "Bind actual approved StatusIdentityRpc/CoreRpc over SAME actual Clock, HelperClient, AccountBindings, ProfileTable, SlotPool and HelperStatusExecution into _OwnedServer production composition; existing absent explicit producer path remainsHELD; no caller identity authority",
+  "deps": "consumer READYc5bb9961 v2 immutable cache; actual Core/fa7query/framingfcb/RPCa6b643 ABI; BrainAM6/LinuxAM6/SI6A/QSI3A3/P5AM5",
+  "root_exclusive": [
+    "MANIFEST",
+    "scope grants",
+    "HANDOFF",
+    "git",
+    "native",
+    "gates",
+    "merges"
+  ]
+}

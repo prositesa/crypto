@@ -1,0 +1,120 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_brain_status_rpc_admission.py::test_finite_backlog_yields_before_every_busy_peer_is_closed
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________ test_finite_backlog_yields_before_every_busy_peer_is_closed __________
+
+current_data = (Rig(root=PosixPath('/tmp/br-rc5fzy9p/synthetic-context-mount'), clock=<trader_domain.clock.ManualClock object at 0x70...ducer object at 0x7003c45781a0>, <tests.unit.service.test_brain_status_current.InstalledData object at 0x7003c4af7cb0>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7003c4acbbb0>
+
+    def test_finite_backlog_yields_before_every_busy_peer_is_closed(
+        current_data: query_data.Data,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        monkeypatch.setattr(rpc, "_CORE_UID", os.geteuid())  # Expected roles DATA; kernel facts real.
+        monkeypatch.setattr(rpc, "_ATTESTD_UID", os.geteuid())
+    
+        async def case() -> None:
+            loop = asyncio.get_running_loop()
+            target = rpc.StatusCurrentRpc(current_data[0].runtime, current_data[1], timeout_ms=500)
+            with ExitStack() as stack:
+                listener = stack.enter_context(socket.socket(socket.AF_UNIX))
+                listener.bind(str(current_data[0].root.parent / "backlog"))
+                listener.listen(8)
+                peers = [stack.enter_context(socket.socket(socket.AF_UNIX)) for _ in range(5)]
+                for peer in peers:
+                    peer.settimeout(2)
+                    peer.connect(str(current_data[0].root.parent / "backlog"))
+                peers[0].sendall(query_data.frame(query_data.body(current_data)))
+                peers[0].shutdown(socket.SHUT_WR)
+                peers[0].setblocking(False)  # noqa: FBT003 -- Only this client uses async receive.
+                poller = select.poll()
+                for peer in peers[1:]:
+                    poller.register(peer, select.POLLHUP)
+                await target.start(listener)
+                ready = asyncio.Event()
+                observed: list[int] = []
+    
+                def heartbeat() -> None:
+                    observed.append(sum(bool(flags & select.POLLHUP) for _, flags in poller.poll(0)))
+                    ready.set()
+    
+                handle = loop.call_soon(heartbeat)
+                try:
+                    raw = bytearray()
+                    async with asyncio.timeout(2):
+                        await ready.wait()
+                        while part := await loop.sock_recv(peers[0], 8192):
+                            raw.extend(part)
+                            assert len(raw) <= 4100
+                    query_data.assert_reply(current_data, bytes(raw), "a" * 32)
+                    assert observed[0] < 4
+                finally:
+                    handle.cancel()
+                    await target.close()
+                    assert listener.fileno() == -1
+            assert all(peer.fileno() == -1 for peer in peers)
+    
+>       asyncio.run(case())
+
+tests/unit/service/test_brain_status_rpc_admission.py:71: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def case() -> None:
+        loop = asyncio.get_running_loop()
+        target = rpc.StatusCurrentRpc(current_data[0].runtime, current_data[1], timeout_ms=500)
+        with ExitStack() as stack:
+            listener = stack.enter_context(socket.socket(socket.AF_UNIX))
+            listener.bind(str(current_data[0].root.parent / "backlog"))
+            listener.listen(8)
+            peers = [stack.enter_context(socket.socket(socket.AF_UNIX)) for _ in range(5)]
+            for peer in peers:
+                peer.settimeout(2)
+                peer.connect(str(current_data[0].root.parent / "backlog"))
+            peers[0].sendall(query_data.frame(query_data.body(current_data)))
+            peers[0].shutdown(socket.SHUT_WR)
+            peers[0].setblocking(False)  # noqa: FBT003 -- Only this client uses async receive.
+            poller = select.poll()
+            for peer in peers[1:]:
+                poller.register(peer, select.POLLHUP)
+            await target.start(listener)
+            ready = asyncio.Event()
+            observed: list[int] = []
+    
+            def heartbeat() -> None:
+                observed.append(sum(bool(flags & select.POLLHUP) for _, flags in poller.poll(0)))
+                ready.set()
+    
+            handle = loop.call_soon(heartbeat)
+            try:
+                raw = bytearray()
+                async with asyncio.timeout(2):
+                    await ready.wait()
+                    while part := await loop.sock_recv(peers[0], 8192):
+                        raw.extend(part)
+                        assert len(raw) <= 4100
+                query_data.assert_reply(current_data, bytes(raw), "a" * 32)
+>               assert observed[0] < 4
+E               assert 4 < 4
+
+tests/unit/service/test_brain_status_rpc_admission.py:64: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_brain_status_rpc_admission.py::test_finite_backlog_yields_before_every_busy_peer_is_closed
+1 failed in 4.44s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-01T02:00:18.257132+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 165276, "steps": {"snapshot": {"exit": 0, "seconds": 24.3, "tail": "{\"files\": 2197, \"directories\": 183, \"skipped\": 0}", "files": 2197, "directories": 183, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 6.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_brain_status_rpc_admission.py::test_finite_backlog_yields_before_every_busy_peer_is_closed", "kind": "failed", "fingerprint": "6f20e69d7293f2d7adb052d88d7df9d17eb518ad1085afab242182586a0020c9", "lines": ["E               assert 4 < 4"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_brain_status_rpc_admission.py::test_finite_backlog_yields_before_every_busy_peer_is_closed
+RED P6-ADMISSION-BASELINE-X86-1: pytest-B: 3 finding(s)

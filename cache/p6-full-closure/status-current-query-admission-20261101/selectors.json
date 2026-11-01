@@ -1,0 +1,45 @@
+{
+  "new": {
+    "tests/unit/service/test_brain_status_query.py": [
+      "tests/unit/service/test_brain_status_query.py::test_query_uses_actual_pending_owner_and_revalidates_each_request",
+      "tests/unit/service/test_brain_status_query.py::test_closed_codec_refuses_invalid_or_noncurrent_query"
+    ],
+    "tests/unit/service/test_brain_status_framing.py": [
+      "tests/unit/service/test_brain_status_framing.py::test_native_fragmented_bytes_and_clean_eof_leave_socket_owned_by_caller",
+      "tests/unit/service/test_brain_status_framing.py::test_exact_refuses_eof_before_all_bytes_without_closing_callers_fd",
+      "tests/unit/service/test_brain_status_framing.py::test_native_rights_are_refused_without_accepting_owned_descriptor",
+      "tests/unit/service/test_brain_status_framing.py::test_cancellation_joins_read_and_removes_native_reader_registration"
+    ],
+    "tests/unit/service/test_brain_status_rpc_admission.py": [
+      "tests/unit/service/test_brain_status_rpc_admission.py::test_finite_backlog_yields_before_every_busy_peer_is_closed"
+    ]
+  },
+  "case_counts": {
+    "tests/unit/service/test_brain_status_query.py": {
+      "test_query_uses_actual_pending_owner_and_revalidates_each_request": 1,
+      "test_closed_codec_refuses_invalid_or_noncurrent_query": 13
+    },
+    "tests/unit/service/test_brain_status_framing.py": {
+      "test_native_fragmented_bytes_and_clean_eof_leave_socket_owned_by_caller": 1,
+      "test_exact_refuses_eof_before_all_bytes_without_closing_callers_fd": 3,
+      "test_native_rights_are_refused_without_accepting_owned_descriptor": 1,
+      "test_cancellation_joins_read_and_removes_native_reader_registration": 1
+    },
+    "tests/unit/service/test_brain_status_rpc_admission.py": {
+      "test_finite_backlog_yields_before_every_busy_peer_is_closed": 1
+    }
+  },
+  "new_functions": 7,
+  "new_cases": 21,
+  "query_cases": 14,
+  "framing_cases": 6,
+  "admission_baseline_cases": 1,
+  "reserved_request_absent_from_parametrize": true,
+  "no_pytest_asyncio_plugin_required": true,
+  "unchanged_old_rpc_selectors": [
+    "tests/unit/service/test_brain_status_rpc.py::test_fresh_roundtrips_use_actual_pending_owner_and_revalidate_each_time",
+    "tests/unit/service/test_brain_status_rpc.py::test_bad_or_noncurrent_query_returns_no_identity"
+  ],
+  "old_cases": 11,
+  "baseline_expected_not_run": "Finite no-turn-prefix test may fail observed[0]<4 on unchanged accept loop; no confirmed native IR or sustained deadline attack claimed. Parent runs real baseline before any fairness remedy."
+}

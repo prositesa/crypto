@@ -1,0 +1,21 @@
+{
+  "changed_dependency": {
+    "ABI_framing_helpers_AST_exact": true,
+    "ABI_query_AST_exact": true,
+    "changes": {
+      "src/trader/sys/service/brain_status_rpc.py": {
+        "before": "6e70e7c9bcdff3b847fba1aff31edd75624be16865cde5ebad8e272ee44b7f75",
+        "current": "a6b6431d8c7927031d0ae0e944fbd35175a2680633d25d82d3378fb07175051e"
+      }
+    },
+    "constants15fields_format_cap_nonce_AST_exact": true,
+    "current_pins": {
+      "src/trader/sys/service/brain_status_framing.py": "fcb29dc8fb3d392641c892a3060f8e2b853897e1027f7e96fa698fa78cae338e",
+      "src/trader/sys/service/brain_status_query.py": "fa7c2e4ce3bc150cc91454a9d0a9cbe632a8e3fd3dd47040a4a5fbc54bac8cc0",
+      "src/trader/sys/service/brain_status_rpc.py": "a6b6431d8c7927031d0ae0e944fbd35175a2680633d25d82d3378fb07175051e"
+    },
+    "qualification": "Static source compatibility only; no current dependency native acceptance claim"
+  },
+  "parent_confirmation": "ROOT confirmed deliberate query/framing extraction and fairness/deadline repair, private consumer ABI unchanged. Parent reports first finite-backlog causal FAIL1 per x86/ARM and remedy PASS1 per x86/ARM (raw prefixes6fd4/f560). This author ran no native and claims no additional native acceptance.",
+  "static_binding": "Query _query body/shape constants and framing helpers equal6e70 by AST; CAS stop retained unchanged"
+}

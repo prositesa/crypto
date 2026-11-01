@@ -1,0 +1,265 @@
+{
+  "cases": 49,
+  "coverage_migration": [
+    {
+      "cases": 6,
+      "kind": "same logical owner",
+      "new": "tests/safebox/attestd/test_status_core_rpc.py::test_real_stream_requires_nonce_closed_frame_and_actual_eof",
+      "old": "tests/safebox/attestd/test_status_core_rpc.py::test_real_stream_requires_nonce_closed_frame_and_actual_eof"
+    },
+    {
+      "cases": 1,
+      "kind": "same logical owner",
+      "new": "tests/safebox/attestd/test_status_core_rpc.py::test_wrong_actual_kernel_peer_uid_cannot_authenticate",
+      "old": "tests/safebox/attestd/test_status_core_rpc.py::test_wrong_actual_kernel_peer_uid_cannot_authenticate"
+    },
+    {
+      "cases": 1,
+      "kind": "same logical owner",
+      "new": "tests/safebox/attestd/test_status_current_wire.py::test_request_preserves_exact_existing_private_abi_and_metadata_only_reply",
+      "old": "tests/safebox/attestd/test_status_current_wire.py::test_request_preserves_exact_existing_private_abi_and_metadata_only_reply"
+    },
+    {
+      "cases": 10,
+      "kind": "same logical owner",
+      "new": "tests/safebox/attestd/test_status_current_wire.py::test_untrusted_wire_data_is_closed_and_bounded",
+      "old": "tests/safebox/attestd/test_status_current_wire.py::test_untrusted_wire_data_is_closed_and_bounded"
+    },
+    {
+      "cases": 4,
+      "kind": "same logical owner",
+      "new": "tests/safebox/attestd/test_status_current_release.py::test_actual_measurement_owners_are_recalled_and_release_swaps_refused",
+      "old": "tests/safebox/attestd/test_status_current_release.py::test_actual_measurement_owners_are_recalled_and_release_swaps_refused"
+    },
+    {
+      "kind": "actual native-owner integration",
+      "new": "tests/safebox/attestd/test_status_identity_rpc.py::test_owned_identity_rechecks_same_release_generation_and_cached_native_permit[refresh]",
+      "old": "tests/safebox/attestd/test_status_identity_rpc.py::test_owned_identity_rechecks_same_release_generation_and_cached_native_permit[refresh]"
+    },
+    {
+      "kind": "actual native-owner integration",
+      "new": "tests/safebox/attestd/test_status_identity_rpc.py::test_owned_identity_rechecks_same_release_generation_and_cached_native_permit[copy]",
+      "old": "tests/safebox/attestd/test_status_identity_rpc.py::test_owned_identity_rechecks_same_release_generation_and_cached_native_permit[copy]"
+    },
+    {
+      "kind": "actual native-owner integration",
+      "new": "tests/safebox/attestd/test_status_identity_rpc.py::test_owned_identity_rechecks_same_release_generation_and_cached_native_permit[release]",
+      "old": "tests/safebox/attestd/test_status_identity_rpc.py::test_owned_identity_rechecks_same_release_generation_and_cached_native_permit[release]"
+    },
+    {
+      "kind": "actual native-owner integration",
+      "new": "tests/safebox/attestd/test_status_identity_rpc.py::test_owned_identity_rechecks_same_release_generation_and_cached_native_permit[approval]",
+      "old": "tests/safebox/attestd/test_status_identity_rpc.py::test_owned_identity_rechecks_same_release_generation_and_cached_native_permit[approval]"
+    },
+    {
+      "kind": "actual native-owner integration",
+      "new": "tests/safebox/attestd/test_status_identity_rpc.py::test_owned_identity_rechecks_same_release_generation_and_cached_native_permit[helper]",
+      "old": "tests/safebox/attestd/test_status_identity_rpc.py::test_owned_identity_rechecks_same_release_generation_and_cached_native_permit[helper]"
+    },
+    {
+      "kind": "actual native-owner integration",
+      "new": "tests/safebox/attestd/test_status_identity_rpc.py::test_owned_identity_rechecks_same_release_generation_and_cached_native_permit[clock]",
+      "old": "tests/safebox/attestd/test_status_identity_rpc.py::test_owned_identity_rechecks_same_release_generation_and_cached_native_permit[clock]"
+    },
+    {
+      "kind": "actual native-owner integration",
+      "new": "tests/safebox/attestd/test_status_identity_rpc.py::test_owned_identity_rechecks_same_release_generation_and_cached_native_permit[profiles]",
+      "old": "tests/safebox/attestd/test_status_identity_rpc.py::test_owned_identity_rechecks_same_release_generation_and_cached_native_permit[profiles]"
+    },
+    {
+      "kind": "pure field DATA; original owner assertions retained in owner tests",
+      "new": "tests/safebox/attestd/test_status_identity_match.py::test_pure_match_refuses_foreign_fields_and_stale_data[account]",
+      "old": "tests/safebox/attestd/test_status_identity_rpc.py::test_owned_identity_rechecks_same_release_generation_and_cached_native_permit[account]"
+    },
+    {
+      "kind": "pure field DATA; original owner assertions retained in owner tests",
+      "new": "tests/safebox/attestd/test_status_identity_match.py::test_pure_match_refuses_foreign_fields_and_stale_data[session]",
+      "old": "tests/safebox/attestd/test_status_identity_rpc.py::test_owned_identity_rechecks_same_release_generation_and_cached_native_permit[session]"
+    },
+    {
+      "kind": "pure field DATA; original owner assertions retained in owner tests",
+      "new": "tests/safebox/attestd/test_status_identity_match.py::test_pure_match_refuses_foreign_fields_and_stale_data[operation]",
+      "old": "tests/safebox/attestd/test_status_identity_rpc.py::test_owned_identity_rechecks_same_release_generation_and_cached_native_permit[operation]"
+    },
+    {
+      "kind": "pure field DATA; original owner assertions retained in owner tests",
+      "new": "tests/safebox/attestd/test_status_identity_match.py::test_pure_match_refuses_foreign_fields_and_stale_data[context]",
+      "old": "tests/safebox/attestd/test_status_identity_rpc.py::test_owned_identity_rechecks_same_release_generation_and_cached_native_permit[context]"
+    },
+    {
+      "kind": "pure field DATA; original owner assertions retained in owner tests",
+      "new": "tests/safebox/attestd/test_status_identity_match.py::test_pure_match_refuses_foreign_fields_and_stale_data[start]",
+      "old": "tests/safebox/attestd/test_status_identity_rpc.py::test_owned_identity_rechecks_same_release_generation_and_cached_native_permit[start]"
+    },
+    {
+      "kind": "pure field DATA; original owner assertions retained in owner tests",
+      "new": "tests/safebox/attestd/test_status_identity_match.py::test_pure_match_refuses_foreign_fields_and_stale_data[boot]",
+      "old": "tests/safebox/attestd/test_status_identity_rpc.py::test_owned_identity_rechecks_same_release_generation_and_cached_native_permit[boot]"
+    },
+    {
+      "kind": "pure field DATA; original owner assertions retained in owner tests",
+      "new": "tests/safebox/attestd/test_status_identity_match.py::test_pure_match_refuses_foreign_fields_and_stale_data[domain]",
+      "old": "tests/safebox/attestd/test_status_identity_rpc.py::test_owned_identity_rechecks_same_release_generation_and_cached_native_permit[domain]"
+    },
+    {
+      "kind": "pure field DATA; original owner assertions retained in owner tests",
+      "new": "tests/safebox/attestd/test_status_identity_match.py::test_pure_match_refuses_foreign_fields_and_stale_data[version]",
+      "old": "tests/safebox/attestd/test_status_identity_rpc.py::test_owned_identity_rechecks_same_release_generation_and_cached_native_permit[version]"
+    },
+    {
+      "kind": "pure field DATA; original owner assertions retained in owner tests",
+      "new": "tests/safebox/attestd/test_status_identity_match.py::test_pure_match_refuses_foreign_fields_and_stale_data[tree]",
+      "old": "tests/safebox/attestd/test_status_identity_rpc.py::test_owned_identity_rechecks_same_release_generation_and_cached_native_permit[tree]"
+    },
+    {
+      "kind": "pure field DATA; original owner assertions retained in owner tests",
+      "new": "tests/safebox/attestd/test_status_identity_match.py::test_pure_match_refuses_foreign_fields_and_stale_data[stale]",
+      "old": "tests/safebox/attestd/test_status_identity_rpc.py::test_owned_identity_rechecks_same_release_generation_and_cached_native_permit[stale]"
+    },
+    {
+      "kind": "pure field DATA; original owner assertions retained in owner tests",
+      "new": "tests/safebox/attestd/test_status_identity_match.py::test_pure_match_refuses_foreign_fields_and_stale_data[future]",
+      "old": "tests/safebox/attestd/test_status_identity_rpc.py::test_owned_identity_rechecks_same_release_generation_and_cached_native_permit[future]"
+    },
+    {
+      "kind": "pure field DATA; original owner assertions retained in owner tests",
+      "new": "tests/safebox/attestd/test_status_identity_match.py::test_pure_match_refuses_foreign_fields_and_stale_data[bool]",
+      "old": "tests/safebox/attestd/test_status_identity_rpc.py::test_owned_identity_rechecks_same_release_generation_and_cached_native_permit[bool]"
+    },
+    {
+      "kind": "pure field DATA; original owner assertions retained in owner tests",
+      "new": "tests/safebox/attestd/test_status_identity_match.py::test_pure_match_refuses_foreign_fields_and_stale_data[extra]",
+      "old": "tests/safebox/attestd/test_status_identity_rpc.py::test_owned_identity_rechecks_same_release_generation_and_cached_native_permit[extra]"
+    }
+  ],
+  "execution": "UNRUN; roles/RO/ancestry/approved-release/nativeClock leaves declared DATA",
+  "functions": 8,
+  "original_cases_preserved": 27,
+  "reserved_request_absent": true,
+  "selectors": [
+    {
+      "cases": 6,
+      "parameters": [
+        {
+          "names": "fault",
+          "values": [
+            "valid",
+            "nonce",
+            "trailing",
+            "rights",
+            "no-eof",
+            "oversize"
+          ]
+        }
+      ],
+      "selector": "tests/safebox/attestd/test_status_core_rpc.py::test_real_stream_requires_nonce_closed_frame_and_actual_eof"
+    },
+    {
+      "cases": 1,
+      "parameters": [],
+      "selector": "tests/safebox/attestd/test_status_core_rpc.py::test_wrong_actual_kernel_peer_uid_cannot_authenticate"
+    },
+    {
+      "cases": 6,
+      "parameters": [
+        {
+          "names": "fault",
+          "values": [
+            "valid",
+            "regular",
+            "symlink",
+            "mode",
+            "swap",
+            "hardlink"
+          ]
+        }
+      ],
+      "selector": "tests/safebox/attestd/test_status_core_custody.py::test_fixed_socket_custody_refuses_nonowned_shape_and_retains_native_fd_lifetime"
+    },
+    {
+      "cases": 1,
+      "parameters": [],
+      "selector": "tests/safebox/attestd/test_status_current_wire.py::test_request_preserves_exact_existing_private_abi_and_metadata_only_reply"
+    },
+    {
+      "cases": 10,
+      "parameters": [
+        {
+          "names": "fault",
+          "values": [
+            "nonce",
+            "extra",
+            "identity",
+            "duplicate",
+            "float",
+            "whitespace",
+            "large",
+            "zero",
+            "oversize",
+            "header"
+          ]
+        }
+      ],
+      "selector": "tests/safebox/attestd/test_status_current_wire.py::test_untrusted_wire_data_is_closed_and_bounded"
+    },
+    {
+      "cases": 4,
+      "parameters": [
+        {
+          "names": "fault",
+          "values": [
+            "current",
+            "release",
+            "approval",
+            "profile"
+          ]
+        }
+      ],
+      "selector": "tests/safebox/attestd/test_status_current_release.py::test_actual_measurement_owners_are_recalled_and_release_swaps_refused"
+    },
+    {
+      "cases": 14,
+      "parameters": [
+        {
+          "names": "fault",
+          "values": [
+            "valid",
+            "account",
+            "session",
+            "operation",
+            "context",
+            "start",
+            "boot",
+            "domain",
+            "version",
+            "tree",
+            "stale",
+            "future",
+            "bool",
+            "extra"
+          ]
+        }
+      ],
+      "selector": "tests/safebox/attestd/test_status_identity_match.py::test_pure_match_refuses_foreign_fields_and_stale_data"
+    },
+    {
+      "cases": 7,
+      "parameters": [
+        {
+          "names": "fault",
+          "values": [
+            "refresh",
+            "copy",
+            "release",
+            "approval",
+            "helper",
+            "clock",
+            "profiles"
+          ]
+        }
+      ],
+      "selector": "tests/safebox/attestd/test_status_identity_rpc.py::test_owned_identity_rechecks_same_release_generation_and_cached_native_permit"
+    }
+  ],
+  "v1_cases_preserved": 42
+}

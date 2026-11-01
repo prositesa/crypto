@@ -1,0 +1,40 @@
+{
+ "label": "P6-SBOX-CURRENT-CONSUMER-X86-1",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-01T02:16:36.900689+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 67924,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 30.1,
+   "tail": "{\"files\": 2209, \"directories\": 183, \"skipped\": 0}",
+   "files": 2209,
+   "directories": 183,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.9,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 2.9,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 49
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

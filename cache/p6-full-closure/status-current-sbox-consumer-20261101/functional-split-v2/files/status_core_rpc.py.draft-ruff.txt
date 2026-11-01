@@ -1,0 +1,12 @@
+undefined-name: Undefined name `socket`
+  --> src\trader_safebox\attestd\status_core_rpc.py:55:76
+   |
+53 |                 _close(_rights(rights))
+54 |                 require(
+55 |                     condition=not tail and not rights and not flags & ~int(socket.MSG_CMSG_CLOEXEC)
+   |                                                                            ^^^^^^
+56 |                 )
+57 |                 require(condition=custody.peer() == peer and started <= now(self.clock) < deadline)
+   |
+
+Found 1 error.

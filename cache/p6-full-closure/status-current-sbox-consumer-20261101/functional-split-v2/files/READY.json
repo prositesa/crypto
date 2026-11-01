@@ -1,0 +1,238 @@
+{
+  "API": {
+    "channel": "StatusCoreRpc(clock,*,timeout_ms) borrows only actual fixed owned custody and preserves freshnonce/bounded frame/samepeer/strictEOF/deadline/FD behavior",
+    "custody": "core_custody() fixed/no args, owns real parent/RO/socket/peer/type/stamp/FD; CoreCustody.path/connection/peer()/write_eof()/check(); query takes no caller custody/path/role callback",
+    "identity": "StatusIdentityRpc actual same native owner composition current/revalidate unchanged; current aloneinitialfor_status, read uses cached account proof before+afterfreshquery andactualreleaseguard; own status identity object required",
+    "pure_match": "MatchInputs DATAlabels only + match_status(metadata,inputs) returns candidateCode/stablebytes/measured; no IO/Clock/Helper/current authority"
+  },
+  "Core_dependency_bridge": "dependency-bridge.json: one expected6e70→a6b643 dependency CAS stop preserved, current fa7query/fcbframing privateABI statically exact + parent-confirmed native fairness bridge; all other source inputs held",
+  "aggregate_including_MF_NET_and_reserved_companion_coord": 1073,
+  "aggregate_source_and_tests": 938,
+  "artifact_sha256": {
+    "CAS-STOP-planned-Core-refactor.json": "b8106a33d567aea6b0f42d0a01820955207add66ae2053dc2c02bb5a3b8ea02a",
+    "dependency-bridge.json": "c671b56d35a48785ecb3c8cbd84c7427861e1f08c018b85cb360619b28186b96",
+    "mypy-final.txt": "99774ae94d9c061d2ee8a3c00a79bb1c6dfd2b0998f7cb389be50e19a0dc7d15",
+    "mypy-first.txt": "99774ae94d9c061d2ee8a3c00a79bb1c6dfd2b0998f7cb389be50e19a0dc7d15",
+    "provenance-before.json": "6f59cec4b4760721f043e5a462e22c0bc34389f1c7d1fbeaa1c26fb77e7be9bf",
+    "selectors.json": "ec5cf6cfa27007ffe04c4859b9da1df66c3952519d899ed37be3a074228f3d92",
+    "source-proof.json": "c1ffbbef0f557ce8f2e2f8e2cd78c3cf254498789b243c0da2d863ed5bf6e922",
+    "static/status_core_custody.py": "277e5aaaa7a62a957650cd2990513f97588a2993e3e5bbdf9f51f8ac83e6d049",
+    "static/status_core_rpc.py": "af2db157879806a10f26eb2a3daa568eadf7ad49b43df93b65e5d822adb39ab6",
+    "static/status_current_release.py": "652e7c67c6d520910e6a71dae0322fe28b58b578093957eb9ae005d938fc9743",
+    "static/status_current_wire.py": "e73230ee6685dbb1637bd2395fe3b0c5a209305ccc4816ae21379317366ab7cb",
+    "static/status_identity_match.py": "6a3a551c931e4d82e8b6ef1b2f1fe386ffe6b3f594d78b9c50b9234255545d3c",
+    "static/status_identity_rpc.py": "090b8c1c0465482995e4bd798840fc8b41951958ac7251912ed46938107549df",
+    "static/test_status_core_custody.py": "ed07d4f84123b10f1bf4a06a719a14fecc088ad0204d528f5603a92895a60902",
+    "static/test_status_core_rpc.py": "c5c8aaa152a52e3f1aae4d2fbbd15663d7fa89332c84529b7d6e96e9c7c3f267",
+    "static/test_status_current_release.py": "f61cbefe321b0779fe51cbc8d7bc7d621ded32b57fff535e4074548056c6f57a",
+    "static/test_status_current_wire.py": "57286a21713f44479468fe00e94d7bb576fc414d16638e4ec3493326ba069f73",
+    "static/test_status_identity_match.py": "7d5e908b9a805d0568cafba4acc4afcd41d16b2cd04cb87739e8a4f92eddcbcd",
+    "static/test_status_identity_rpc.py": "0383c7738b594072f1a420815d6e95a9319162f17f1449e5d48fed3b052f5d46",
+    "status_core_custody.py": "74f618910ce20b20261629d8fd9ebad2fae8883f88e0c6ffc03eb8401a56921e",
+    "status_core_custody.ruff.txt": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "status_core_rpc.py": "680f2a5048640e5acc5c1ed3747fe915f40a5f1d2a6cca8b08f79218a013566b",
+    "status_core_rpc.ruff.txt": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "status_current_release.py": "f6518cdb3dc6428444da27a924f6cbdf3becad4f03113d196721498a281a3f72",
+    "status_current_release.ruff.txt": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "status_current_wire.py": "e73230ee6685dbb1637bd2395fe3b0c5a209305ccc4816ae21379317366ab7cb",
+    "status_current_wire.ruff.txt": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "status_identity_match.py": "c1ebe574265e6917d133fc1439c9a693adc228379b714be0d21a1d06a2c4b622",
+    "status_identity_match.ruff.txt": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "status_identity_rpc.py": "1202737bc0a9fa1c943716c00d9be3c3ceda89fee270bc2d8e1a40890446d898",
+    "status_identity_rpc.ruff.txt": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "test_status_core_custody.py": "e570ae14c370d070b1ddb167711139286f2559030a2a86139ea87c2ea64f918f",
+    "test_status_core_custody.ruff.txt": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "test_status_core_rpc.py": "5ba1dd063eab92cdae204bba17f623af47143ef97c0870727bfbac1f54d2d99a",
+    "test_status_core_rpc.ruff.txt": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "test_status_current_release.py": "03bb50ba2810a7eee32373fc9157ea2e3758acb84e460bc1aa445dfca85e28e2",
+    "test_status_current_release.ruff.txt": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "test_status_current_wire.py": "7ff77ff88e26919be6dda3658728e83b0a76ff2b48c6df63e1e8dc01572f3ee2",
+    "test_status_current_wire.ruff.txt": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "test_status_identity_match.py": "28c5ce21ebbee47483bf38918ddfda48e5c4fa1046b654e92da3f4569855ffd6",
+    "test_status_identity_match.ruff.txt": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "test_status_identity_rpc.py": "efe73837562179aaaeb1a75f75c472395e7f65a83235e77a9ede1a1d0623d087",
+    "test_status_identity_rpc.ruff.txt": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+  },
+  "claim_sha256": "8459b4a40b73336a577c34da37f416cca58918f11d5367ae85e7547dedb4c3a2",
+  "format": "sbox.status-current.functional-source-static.v2",
+  "frozen_history": "Original548/27 READY78a6 and v1 actual736/42 READY31138053 remain byte-exact; source-proof binds both",
+  "merge_or_gate_ready": false,
+  "metadata_qualification": "Actual required2FILE blocks8+4blank lines per goal, three exact NET Grant rows7lines each (custody socket, channel sock_connect/sock_sendall), plus reserved7 companion/coord EACH. All prospective goals <=200; channel exactly200, match/identity198. These are explicit budgets, not fabricated final edits: ROOT must hold any goal if actual metadata exceeds its allowance.",
+  "no_WT_Git_pytest_native": true,
+  "open": [
+    "Root exact metadata/coord count and real module MF/IO grants adoption",
+    "Actual runtime/status execution factory composition remains absent/defaultHELD",
+    "Native1001↔1120 /ROcrosscontainer /P0/target/gates/release acceptance not established here",
+    "Core listener refuses all existing sockets; crash-stale recovery still OPEN"
+  ],
+  "preservation": "All original27 and v1 42 logical cases/assert coverage retained. Native7 integrations remain in native channel; owner7 retain all original assertion AST; field13 move to pure matcher; custody6 and pure valid1 added. Owned public current/revalidate constructor AST exact; wire/release4files byte-exact; native entry routine AST exact; tuple/flag/clock guards retain real owners.",
+  "six_genuine_goals_metadata_inclusive": {
+    "channel": {
+      "MANIFEST_2blankseparators_each_block": 4,
+      "MANIFEST_2newFILE_blocks": 8,
+      "NET_existing_style_lines": 14,
+      "companion_coordination_reserved_lines": 7,
+      "exact_NET_rows": [
+        [
+          "src/trader_safebox/attestd/status_core_rpc.py",
+          "SCOPE-NET",
+          "calls sock_connect"
+        ],
+        [
+          "src/trader_safebox/attestd/status_core_rpc.py",
+          "SCOPE-NET",
+          "calls sock_sendall"
+        ]
+      ],
+      "prospective_total_with_all_these_rows": 200,
+      "qualification": "PENDING ROOT exact final metadata. Any excess must HOLD; reserved rows are not fabricated edits.",
+      "remaining_to_200": 0,
+      "source": 56,
+      "source_and_test": 167,
+      "test": 111
+    },
+    "custody": {
+      "MANIFEST_2blankseparators_each_block": 4,
+      "MANIFEST_2newFILE_blocks": 8,
+      "NET_existing_style_lines": 7,
+      "companion_coordination_reserved_lines": 7,
+      "exact_NET_rows": [
+        [
+          "src/trader_safebox/attestd/status_core_custody.py",
+          "SCOPE-NET",
+          "imports socket"
+        ]
+      ],
+      "prospective_total_with_all_these_rows": 189,
+      "qualification": "PENDING ROOT exact final metadata. Any excess must HOLD; reserved rows are not fabricated edits.",
+      "remaining_to_200": 11,
+      "source": 88,
+      "source_and_test": 163,
+      "test": 75
+    },
+    "identity": {
+      "MANIFEST_2blankseparators_each_block": 4,
+      "MANIFEST_2newFILE_blocks": 8,
+      "NET_existing_style_lines": 0,
+      "companion_coordination_reserved_lines": 7,
+      "exact_NET_rows": [],
+      "prospective_total_with_all_these_rows": 198,
+      "qualification": "PENDING ROOT exact final metadata. Any excess must HOLD; reserved rows are not fabricated edits.",
+      "remaining_to_200": 2,
+      "source": 85,
+      "source_and_test": 179,
+      "test": 94
+    },
+    "match": {
+      "MANIFEST_2blankseparators_each_block": 4,
+      "MANIFEST_2newFILE_blocks": 8,
+      "NET_existing_style_lines": 0,
+      "companion_coordination_reserved_lines": 7,
+      "exact_NET_rows": [],
+      "prospective_total_with_all_these_rows": 198,
+      "qualification": "PENDING ROOT exact final metadata. Any excess must HOLD; reserved rows are not fabricated edits.",
+      "remaining_to_200": 2,
+      "source": 67,
+      "source_and_test": 179,
+      "test": 112
+    },
+    "release": {
+      "MANIFEST_2blankseparators_each_block": 4,
+      "MANIFEST_2newFILE_blocks": 8,
+      "NET_existing_style_lines": 0,
+      "companion_coordination_reserved_lines": 7,
+      "exact_NET_rows": [],
+      "prospective_total_with_all_these_rows": 130,
+      "qualification": "PENDING ROOT exact final metadata. Any excess must HOLD; reserved rows are not fabricated edits.",
+      "remaining_to_200": 70,
+      "source": 48,
+      "source_and_test": 111,
+      "test": 63
+    },
+    "wire": {
+      "MANIFEST_2blankseparators_each_block": 4,
+      "MANIFEST_2newFILE_blocks": 8,
+      "NET_existing_style_lines": 0,
+      "companion_coordination_reserved_lines": 7,
+      "exact_NET_rows": [],
+      "prospective_total_with_all_these_rows": 158,
+      "qualification": "PENDING ROOT exact final metadata. Any excess must HOLD; reserved rows are not fabricated edits.",
+      "remaining_to_200": 42,
+      "source": 55,
+      "source_and_test": 139,
+      "test": 84
+    }
+  },
+  "source_proposals": {
+    "src/trader_safebox/attestd/status_core_custody.py": {
+      "file": "status_core_custody.py",
+      "lines": 88,
+      "sha256": "74f618910ce20b20261629d8fd9ebad2fae8883f88e0c6ffc03eb8401a56921e"
+    },
+    "src/trader_safebox/attestd/status_core_rpc.py": {
+      "file": "status_core_rpc.py",
+      "lines": 56,
+      "sha256": "680f2a5048640e5acc5c1ed3747fe915f40a5f1d2a6cca8b08f79218a013566b"
+    },
+    "src/trader_safebox/attestd/status_current_release.py": {
+      "file": "status_current_release.py",
+      "lines": 48,
+      "sha256": "f6518cdb3dc6428444da27a924f6cbdf3becad4f03113d196721498a281a3f72"
+    },
+    "src/trader_safebox/attestd/status_current_wire.py": {
+      "file": "status_current_wire.py",
+      "lines": 55,
+      "sha256": "e73230ee6685dbb1637bd2395fe3b0c5a209305ccc4816ae21379317366ab7cb"
+    },
+    "src/trader_safebox/attestd/status_identity_match.py": {
+      "file": "status_identity_match.py",
+      "lines": 67,
+      "sha256": "c1ebe574265e6917d133fc1439c9a693adc228379b714be0d21a1d06a2c4b622"
+    },
+    "src/trader_safebox/attestd/status_identity_rpc.py": {
+      "file": "status_identity_rpc.py",
+      "lines": 85,
+      "sha256": "1202737bc0a9fa1c943716c00d9be3c3ceda89fee270bc2d8e1a40890446d898"
+    },
+    "tests/safebox/attestd/test_status_core_custody.py": {
+      "file": "test_status_core_custody.py",
+      "lines": 75,
+      "sha256": "e570ae14c370d070b1ddb167711139286f2559030a2a86139ea87c2ea64f918f"
+    },
+    "tests/safebox/attestd/test_status_core_rpc.py": {
+      "file": "test_status_core_rpc.py",
+      "lines": 111,
+      "sha256": "5ba1dd063eab92cdae204bba17f623af47143ef97c0870727bfbac1f54d2d99a"
+    },
+    "tests/safebox/attestd/test_status_current_release.py": {
+      "file": "test_status_current_release.py",
+      "lines": 63,
+      "sha256": "03bb50ba2810a7eee32373fc9157ea2e3758acb84e460bc1aa445dfca85e28e2"
+    },
+    "tests/safebox/attestd/test_status_current_wire.py": {
+      "file": "test_status_current_wire.py",
+      "lines": 84,
+      "sha256": "7ff77ff88e26919be6dda3658728e83b0a76ff2b48c6df63e1e8dc01572f3ee2"
+    },
+    "tests/safebox/attestd/test_status_identity_match.py": {
+      "file": "test_status_identity_match.py",
+      "lines": 112,
+      "sha256": "28c5ce21ebbee47483bf38918ddfda48e5c4fa1046b654e92da3f4569855ffd6"
+    },
+    "tests/safebox/attestd/test_status_identity_rpc.py": {
+      "file": "test_status_identity_rpc.py",
+      "lines": 94,
+      "sha256": "efe73837562179aaaeb1a75f75c472395e7f65a83235e77a9ede1a1d0623d087"
+    }
+  },
+  "static": "Locked Ruff no-cache + idempotent formatter12 GREEN, strict scoped mypy12 GREEN; import-only aliases normalized AST exact; UTF8/LF, literal selectors and reserved request preflight GREEN",
+  "status": "SOURCE_STATIC_COMPLETE_METADATA_RESERVED_FINAL_SIZE_UNQUALIFIED",
+  "tests": {
+    "cases": 49,
+    "execution": "UNRUN by author; actual test kernel UID/socket/FD/EOF with explicit expected-role/RO/ancestry DATA; release/Clock DATA no native-authority claim",
+    "functions": 8,
+    "preserved_original": 27,
+    "preserved_v1": 42,
+    "selectors_file": "selectors.json"
+  }
+}

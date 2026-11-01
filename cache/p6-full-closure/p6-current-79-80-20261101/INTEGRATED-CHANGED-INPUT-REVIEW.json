@@ -1,0 +1,185 @@
+{
+  "status": "CLOSED_BOUNDED_CHANGED_INPUT_IMPACT_REVIEW_RETAINED_P6_SOURCE_FUNCTIONAL_EVIDENCE_APPLIES_CURRENT_CHECKS_PENDING",
+  "at_utc": "2026-11-01T04:07:54.604493+00:00",
+  "reviewer": "/root/p7_integrated_review; SAME independent batch; no source/test authorship/new reviewers",
+  "scope": "Only actual verified PR79/80 dependency integration impact on retained bounded P6 source/native reviews, necessary affected checks and concrete stale-current HANDOFF replacements. No full P6 source audit/phase map or native replay.",
+  "source_head_parent_reported": "59e13d4c0f7e6dba84f199a1e72bdb7c3fa7575e",
+  "actual_main": "b708877735b266297306c38bd6630ac7cf14afc6",
+  "old_p6_head": "876bddefbe01cb2a28901c4d2006a91e68651d15",
+  "qualification": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-current-79-80-20261101\\ACTUAL-PACKAGE-QUALIFICATION.json",
+    "sha256": "5e4ff4f1f06dd4f65ee08f3313f6d099fa30772c99e59587864c32eb25ff6332"
+  },
+  "critical_unchanged_pins": {
+    "src/trader/sys/service/server.py": "3b8e22d83abbdcf3c81cb705f661468b9cb7046c9431bc25a8815ef0ef6f23ed",
+    "src/trader/sys/service/brain.py": "857b88d326fd6c9634a14cb4f7beffa78a28424416a958c4a657894a96d9c8c8",
+    "src/trader/sys/service/brain_status_current.py": "f9943c8ad65e83db179f9cf26d448e0e0c9ccdff790538487a27a3f4979882a9",
+    "src/trader/sys/service/brain_status_listener.py": "70c533d81178a2798094b3dbe03406f9b4c8aec73fce16dde6b6cf33052000d0",
+    "src/trader/sys/service/brain_status_rpc.py": "a6b6431d8c7927031d0ae0e944fbd35175a2680633d25d82d3378fb07175051e",
+    "src/trader_safebox/attestd/runtime.py": "fffcb354acdba34c7ae22e09a94ad6d131f0d9f518b3c6014bccb2e3a8d6d506",
+    "src/trader_safebox/attestd/status_execution.py": "428ff785f0d5d3d4d5f4e265386ccbf73f233a1e76f86dd617536ffa3421813a",
+    "src/trader_safebox/attestd/status_identity_rpc.py": "1202737bc0a9fa1c943716c00d9be3c3ceda89fee270bc2d8e1a40890446d898",
+    "src/trader_safebox/data/MANIFEST.toml": "7c01557ce69bac39419c02be5ff968268eaa0fb4c14d70b55cfd3f2a764a3662",
+    "scripts/linux_gate.py": "178b6c94c525a5b996c9fa0c0a6440eafa49ffa9ffb518865175609aed5e8107",
+    "pyproject.toml": "ce01fa674d0aaeaeabf70686ed79059981547f4b208a4de8b149c80662582ee6"
+  },
+  "changed_inputs": {
+    "existing": {
+      "tests/unit/ctl/risk_support.py": "e7cec4028c65bb0f07167753c594b46962da760e6833d930a8bd87ddc16f7d91",
+      "src/trader/admin/api/api.py": "0c92603e0f16465c9ecc78d9adba8de59435c7179faa51e23cfd0c2feb59d17b"
+    },
+    "new_tests": {
+      "tests/unit/ctl/test_risk_history_scheduling.py": "74ed89e25d9ce82fecc59b90acec9e21c05edb136aa7dd23397772ff51415429",
+      "tests/unit/service/test_admin_unavailable_effects.py": "7bbfe12c9e31c6940cb8d703d6727d3be68810e5f2e0001ab8a03c46fd0a1c4b"
+    },
+    "independent_byte_check": "Compared every2223 permitted existing nonHANDOFF file from frozen3e manifest against current PR48 WT: only admin API and risk_support differ. All other Core/SBox/server/status/listener/helper/existing fixtures/config/MF/grants/locks/source bytes exact. Explicit bootstrap body skipped/notread; HANDOFF coordination excluded. New2 test bytes match independently reviewed/main-approved PR79/80 pins.",
+    "import_edge_check": "Existing API and risk_support top-level import ASTs unchanged. New API is denial-only existing optional effect-owner guard, no public schemas/UID/verb/NET/custody/clock/cleanup authority change. New history helper is test-scenario scheduling only, no runtime production risk source/oracle/time limit change."
+  },
+  "retained_source_review_applicability": {
+    "server_main_composition": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-current-main-20261101\\INTEGRATED-REVIEW-abef65b9.json",
+      "sha256": "520096ec6d4c82a36ecc382a81328f918aab57e53eccd0cc31d141b8b52efcf6"
+    },
+    "factory_listener_recovery": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\integrated-status-runtime-factory-listener-recovery-review.json",
+      "sha256": "582da070e6dc6d69d4f611a32f7d1f6c5b45f326f4a6bc1128603ef24a8d98c8"
+    },
+    "ownership_remedy": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\status-current-slot-ownership-20261101\\integrated-ownership-remedy-review.json",
+      "sha256": "4f98333f34f7f853085c5e76a11b98b7d8375395ed13608e851d9f1ebaf0465f"
+    },
+    "conclusion": "520096ec/582da070/4f98333f source dispositions remain applicable to exact critical P6 bytes and held inputs. Same independent P6 private owner split, UID-before-bytes, strict status current/EOF/rights, cooperative socket recovery and reserve-before-preflight/debt guards unchanged. No new source finding from this integration. Missing actual production role/RO/P0/final SIZE/full phase acceptance is not erased.",
+    "P5_dependency_reviews": {
+      "PR79": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\pr79-final-current-main-20261101\\REVIEW-CLOSED-ready.json",
+        "sha256": "b0a1d477e15e83ab5cc8632cac4b2a272265477cd08826bcc75bebe0fec18188"
+      },
+      "PR80": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\pr80-final-current-main-20261101\\REVIEW-CLOSED-ready.json",
+        "sha256": "f4ce15916af00fb8ae2bbef1acfe4456b69ea4defcea5a79eb189001259d9727"
+      },
+      "qualification": "Actualaf3/42ec verified merges reported by ROOT. Their exact local source/test pins and bounded reviews reusable; their 2028/2029 full gates do not qualify this larger P6 tree as a whole."
+    }
+  },
+  "retained_x86_completed_P6_functional_scope": {
+    "receipt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-current-main-architecture1\\P6-CURRENT-MAIN-AFFECTED-X86-1-result.json",
+      "sha256": "c3d66c81b3bca4ea30aabf8e5a1b44b1ab125199bc9ccacb243d8a95db19ab2f"
+    },
+    "raw_sha256": "a58f682db7b766be2ee508c460b87ac7885d7a731b7b24f6f76f7bbdc809c25e",
+    "head": "3e268e222bfcf7d6a51b216f3b3c5670a98c955e",
+    "actual_result": "1491PASS on3e own frozen inputs. This contains96 P6 functional cases +1395architecture; not a newly executed59e1491.",
+    "literal_AST_functional_counts": {
+      "test_server_admin.py": 7,
+      "test_server.py": 25,
+      "two_B7_literals": 4,
+      "test_brain_status_listener_recovery.py": 9,
+      "test_brain_status_listener.py": 7,
+      "test_status_slot_ownership.py": 4,
+      "test_account_status_operation.py": 20,
+      "test_status_runtime.py": 4,
+      "test_production_inputs.py": 15,
+      "explicit_runtime_literal": 1
+    },
+    "retention_basis": "All actual functional source/test/helper/owner graph inputs unchanged. This subset uses RecordingAdmin (not concrete changed AdminApi), BrainAdmin, actual P6 factories/status/SlotPool and declared measurement leaves; neither changed risk_support nor AdminApi is invoked by these execution paths. CoreServer protocol accepts generic AdminHandler; real AdminApi behavior has its own changed-input controls below. SafeBox cannot import Core/Admin API, and its runtime/helper/ProfileTable/AccountBindings/Clock/protected policy bytes remain exact. Source byte equality plus these actual call paths supports retaining own functional results, not blanket global scans.",
+    "effect": "Previously recorded x86UNRUN for slot/recovery/factory subsets is stale after this real3e focused execution. Source review4f983 and582da historical x86NOTRUN statements remain original-at-time snapshots; current HANDOFF should cite completed3e subset rather than replay it."
+  },
+  "old_architecture_RED": {
+    "receipt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-current-main-architecture1\\P6-CURRENT-MAIN-ARCHITECTURE-ARM1-router-result.json",
+      "sha256": "098e8697f8bf2635f774753803939ac490c1ef053739a1eee48092ee4121f973"
+    },
+    "raw_sha256": "30602299f291afe612aae5470dcc223124c982742d88f81da9cbbcc5614a9788",
+    "actual_outcomes": {
+      "passed": 1394,
+      "failed": 1
+    },
+    "disposition": "Original3060 remains RED/qualifiedfalse. Sole failed actualcold credential oracle used old a74 history scheduling. Current e7ce support is changed input, so old failure is not a finding in unchanged P6 code and cannot be upgraded without actual new result. No automatic1394 transfer to current global scanner/new collection inputs."
+  },
+  "concretely_affected_checks": {
+    "parent_list": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-current-79-80-20261101\\AFFECTED-SELECTORS.json",
+      "sha256": "366b2c4e4c714da75391b0617b1db25fc6b4953f1a889d95b3e6d76416ae3c03"
+    },
+    "cold_target_first": "tests/architecture/test_ctl_risk_scope.py::test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter on new actuale7ce. Parent running; no terminal result examined/credited in this receipt.",
+    "history34": "tests/unit/ctl/test_risk_history_scheduling.py: exact new34; actual zero-delay owned timer fairness/cancel/source semantics for imported scenario data under current P6 package.",
+    "API64_minimum": "tests/unit/service/test_admin_unavailable_effects.py new42 + retained sourcea200 selected old22: reducing desk/native UID, limits ceiling HUMAN page, risk HUMAN-only18, authority durable audit-first, fixed effect refusal. These touch changed availability branches; fullold test_admin_api.py is parent chosen superset, not necessary to replay unrelated P6 functional96.",
+    "global_package_scanners": "Actual current import contracts/main+SafeBox (same pyproject but new source/collection), current status ownership/MF/grant companion and current tripwires/source-scope affected by union. Parent AFFECTED list also selects full ctl_risk_scope to qualify exact dependency/credential probes, not only function ASTs. Other old architecture results retain only their own input-specific evidence; no whole1394 or wholegate GREEN assumed.",
+    "avoid_duplicate_focused_target": "After cold1 is actually PASS on same frozen input, retain it and do not rerun that literal inside another focused ARM whole test_ctl_risk_scope file merely for aggregation. Use remaining literals/other scopes if needed; required eventual full authoritative gate is a separate necessary scope. x86 current changed-input cold may still be needed on its leg.",
+    "whole_gate": "Complete authoritative current P6 gate still required after terminal new dependency/scanner qualification; PR79/80 gates are not this P6 source identity."
+  },
+  "HANDOFF_reconciliation_for_ROOT_only": {
+    "observed_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\docs\\HANDOFF.md",
+    "observed_sha256": "e22581e20220daa7b8a1ec37e2a733cd8e5653987b2ff395bbb8c28292b30437",
+    "qualification": "Concrete current Now/board replacements only, no edits by reviewer. Preserve original old checkpoints as historical; do not delete evidence or promote role/phase results. Root should re-read latest before writing result commit.",
+    "replacements": [
+      {
+        "locations": [
+          "Now28",
+          "board105"
+        ],
+        "old": "x86UNRUN / SAMEreviewactive for slot ownership",
+        "replace": "Source428ff ownership finding CLOSED by same review4f983; firstARM13 retained. Current3e native x861491 actually included newslot4 +whole oldaccountstatus20: source/input-qualified retained own x86 evidence now exists. Current architecture/new package/fullgate acceptance remains OPEN; originalbaseline1FAIL preserved."
+      },
+      {
+        "locations": [
+          "Now30",
+          "board109"
+        ],
+        "old": "Recovery x86UNRUNslotsbusy / SAMEreviewactive",
+        "replace": "Recovery70c source review582da CLOSED0 cooperative-writer scope; ARMnew9+old7=16 retained and exact same new9+old7 x86 were actually collected/passed within3e1491. No actual fixed Core/brainrun/1120/RO/P0 proof; no kernelCAS claim."
+      },
+      {
+        "locations": [
+          "Now32",
+          "board106"
+        ],
+        "old": "consumerIRb027 OPENownershipIR/b7dbfixauthorCACHEactive; factoryscope156 as currentfinal",
+        "replace": "Actual runtimefffcb graph implemented; original10P7F and failed7 repair/old10 bridge/ARM17 preserved, own 3e x86 includes new4+whole oldproduction15+directRuntime1. b027 historical static finding was remedied428ff and boundedclosed4f983. Initial156 was adoption snapshot before fixture companion; final actual bundle SIZE must be counted, not inherited."
+      },
+      {
+        "locations": [
+          "Now36",
+          "board107"
+        ],
+        "old": "runtimefactory4177 CACHEauthoractive / SAMEreviewactive / defaultcomposition absent",
+        "replace": "Consumer12 2179 source/native49 retained; actual factoryfffcb is adopted, shares same helper/Clock/accounts/SlotPool; ownership remedy428ff bounded review4f983 applies. Keep actual deployed approved-native factory/Core1001to1120/RO/P0 and aggregate finalSIZE/full gates OPEN; do not describe implemented factory source as still CACHE-only."
+      },
+      {
+        "locations": [
+          "Now38",
+          "board108"
+        ],
+        "old": "affected11/lifecycle/nativeframe next and SAMEreviewactive",
+        "replace": "Core query/frame/currentRPC bounded review54138dd is closed; finite1FAILboth->same1PASSboth preserved; actual58dc x861406 and ARM31 own-input receipts retained. Current dependency checks concern actual new API/history/collection inputs, not unexecuted old Core source scopes."
+      },
+      {
+        "locations": [
+          "Now42",
+          "board110"
+        ],
+        "old": "listener7483/allpreexistingstale refuse/crashrecoveryOPEN as current source; SAMEsource reviewactive",
+        "replace": "Keep 7483 startup fixture/native checkpoints historical. Current listener70c implements exact-mode cooperative lifetimeflock/native ECONNREFUSED/O_PATH stale recovery, boundedsource582da+ARM16 and current own x86 subset. Actual deployment/crash-role/RO acceptance still OPEN; do not call source recovery unimplemented."
+      },
+      {
+        "locations": [
+          "summary12",
+          "Now26",
+          "Now40",
+          "board103"
+        ],
+        "old": "next ordinary79/80integration / checksNEXT",
+        "replace": "Actual79af3/API8042ec mainb708 ordinary-integrated as59e, criticalP6/config/MF/grants exact. Parent is executing first new cold1 then genuinely affected newhistory/API/import/scope checks; insert only terminal receipts when received. Preserve original3e ARMarch1394P1F3060 RED and ownx861491. Do not transfer1394 automatically or call focused checks a wholegate."
+      }
+    ]
+  },
+  "remaining_open": [
+    "First actual current cold1 and affected newhistory/API/import/scope result/identity qualification; original ARM3060 stays RED regardless of later pass.",
+    "Current whole P6 full gates and exact final candidate/dependency bytes; final SIZE/manual classifier/reviewable split, currentexpected-head merges.",
+    "Actual Core1001↔1120/portal/group/native release/current HELLO/RO/P0, SI9/full IR26 expiry/unknown lifecycle and whole phase5/6 mutation/shadow/release/deploy acceptance."
+  ],
+  "operations": "Read-only qualified cache/source/AST/hash/limited current HANDOFF/native selector receipt analysis; one cache receipt and exact previous P6-report byte backup. No project imports/tests/native/Git/WT/source/docs/grants/provider/secrets/network/Docker/router or new agents.",
+  "source_review_closed_for_this_dependency_impact": true,
+  "merge_ready": false,
+  "whole_phase6": "OPEN"
+}

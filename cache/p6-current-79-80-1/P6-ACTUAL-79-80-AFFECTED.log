@@ -1,0 +1,16 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/ctl/test_risk_history_scheduling.py tests/unit/service/test_admin_unavailable_effects.py tests/unit/service/test_admin_api.py tests/architecture/test_ctl_risk_scope.py tests/architecture/test_import_contracts.py tests/architecture/test_import_contracts_sb.py tests/architecture/test_status_current_scope.py tests/architecture/test_tripwires.py
+........................................................................ [ 11%]
+........................................................................ [ 22%]
+........................................................................ [ 33%]
+........................................................................ [ 44%]
+........................................................................ [ 55%]
+........................................................................ [ 67%]
+........................................................................ [ 78%]
+........................................................................ [ 89%]
+....................................................................     [100%]
+644 passed in 273.15s (0:04:33)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-01T04:02:42.072640+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 181232, "steps": {"snapshot": {"exit": 0, "seconds": 25.8, "tail": "{\"files\": 2227, \"directories\": 184, \"skipped\": 0}", "files": 2227, "directories": 184, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 275.3, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 644}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN P6-ACTUAL-79-80-AFFECTED: pytest-B

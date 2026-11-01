@@ -1,0 +1,29 @@
+{
+  "source": "3e268/2225/ZIPa4bd",
+  "x86_current1491PASS": "a58f682db7b766be2ee508c460b87ac7885d7a731b7b24f6f76f7bbdc809c25e",
+  "ARM_original1394PASS1FAIL": "30602299f291afe612aae5470dcc223124c982742d88f81da9cbbcc5614a9788",
+  "ARM_original_wrapper_RED_preserved": true,
+  "ARM_failed": [
+    {
+      "id": "tests/architecture/test_ctl_risk_scope.py::test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter",
+      "kind": "failed",
+      "fingerprint": "7557a81d223831149e13608cb1825274d925d9ab86d4a0162f77c9bc86998b09",
+      "lines": [
+        "E       AssertionError: Traceback (most recent call last):",
+        "E           File \"<string>\", line N, in <module>",
+        "E             assert result_code==0,(result_code,out,err,wiring.results)",
+        "E                    ^^^^^^^^^^^^^^",
+        "E         AssertionError: (1, 'RISK CHECK (dry run; nothing sent or stored)\\nguard facts: OFFLINE (dry run)\\nbook: PAPER\\ndecision: REJECTED\\ncodes: RISK.CALC_FAILURE, RISK.LIQUIDITY_UNKNOWN\\nbinding constraint: none\\n  quantity                    unknown\\n  notional USD                unknown\\n  effective leverage          unknown\\n  margin                      unknown\\n  liquidation price estima",
+        "E",
+        "E       assert 1 == 0",
+        "E        +  where 1 = CompletedProcess(args=['/data/test-venv/de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817/bin/python', '-I', '-c', \"import json, sys\\nsys.path[:0] = ['<tmp>', '<tmp>']\\nresult_code = 0\\nfrom pathlib import Path\\nfrom tempfile import TemporaryDirectory\\nfrom tests.unit.ctl.risk_support import ScenarioRiskWiring,run_risk_check,scenario_intent\\nwith TemporaryDirec"
+      ]
+    }
+  ],
+  "execution2224projection_job_cleanup_allhashesheld": true,
+  "concrete_missing_actualmain_dependency": {
+    "old_P6_risk_support": "a74b7b6bb04517f6c5c67bb96c02ea5bad3a5fdcbcbdcbf34ce29f804ea957f5",
+    "now_verified_main_PR79_risk_support": "e7cec4028c65bb0f07167753c594b46962da760e6833d930a8bd87ddc16f7d91"
+  },
+  "next": "ordinaryactualmain79 andready80integration, qualifychangedinputs thenFAILEDcoldcase+affectedonly; retain1394owninputpasses,no oldREDupgrade"
+}

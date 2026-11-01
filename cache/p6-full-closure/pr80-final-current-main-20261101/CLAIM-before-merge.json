@@ -1,0 +1,34 @@
+{
+  "owner": "ROOT01a187fc/win-naji",
+  "PR": 80,
+  "before_head": "2d68c60f84ff21235c89618b153ef760faec62a9",
+  "actual_main": "357f7102a97e67e1aab00840daa29bc84d67f965",
+  "actual_history79": "af3da8da04ff129cfed853075cee9efb1116d34e",
+  "own_source": {
+    "src/trader/admin/api/api.py": "0c92603e0f16465c9ecc78d9adba8de59435c7179faa51e23cfd0c2feb59d17b",
+    "tests/unit/service/test_admin_unavailable_effects.py": "7bbfe12c9e31c6940cb8d703d6727d3be68810e5f2e0001ab8a03c46fd0a1c4b"
+  },
+  "tested_source_head": "fe0fff96f37aeec55d602554939a3c7a5aff7a1c",
+  "tested_ZIP": "f9273cfe6d0bd734af8b67390ecba7558881af4b0a3304dd77c50bfc31fbecc6",
+  "tested_count": 2029,
+  "actual_diff_to_main": [
+    "docs/HANDOFF.md",
+    "src/trader/admin/api/api.py",
+    "tests/unit/service/test_admin_unavailable_effects.py"
+  ],
+  "native_current": "862x86PASS/116ARMfunctionalPASS ownexact2029source/fullpack/removal, notARM862",
+  "full_gate_result_sha256": "33770bcfb5c5a1717461422f3d8458ae30777087e45b00876f2d6ff4fec309e7",
+  "fullA_B": {
+    "pytest-A": {
+      "passed": 46178,
+      "skipped": 1
+    },
+    "pytest-B": {
+      "passed": 46178,
+      "skipped": 1
+    }
+  },
+  "raw": "77451c1e5b256458cb947e2ae1d77fbea6ad87130f6fcbf4ba327b4dcba5620e",
+  "scope": "sameexistingabsent-effect-owner goal; ordinaryactualmain/history79 nowmerged ONLYHandoff conflict resolvedwithcanonicalcurrent, all2028otherblobs+modesmustmatchtestedfe0fff",
+  "remaining": "actualCOREsize/manualclassifier/SAMEfinalreview/directfinalheadbridge/expectedheadverifiedmerge; no phaseclosure"
+}

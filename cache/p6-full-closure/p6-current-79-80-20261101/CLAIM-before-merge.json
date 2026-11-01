@@ -1,0 +1,31 @@
+{
+  "owner": "ROOT01a187fc/win-naji",
+  "before_head": "876bddefbe01cb2a28901c4d2006a91e68651d15",
+  "actual_main": "b708877735b266297306c38bd6630ac7cf14afc6",
+  "mainbase": "60d69b61962ed2ca505671fa85a97b25ee0b8ae8",
+  "actual_changed_inputs": [
+    "docs/HANDOFF.md",
+    "src/trader/admin/api/api.py",
+    "tests/unit/ctl/risk_support.py",
+    "tests/unit/ctl/test_risk_history_scheduling.py",
+    "tests/unit/service/test_admin_unavailable_effects.py"
+  ],
+  "criticalP6_before": {
+    "src/trader/sys/service/server.py": "3b8e22d83abbdcf3c81cb705f661468b9cb7046c9431bc25a8815ef0ef6f23ed",
+    "src/trader/sys/service/brain.py": "857b88d326fd6c9634a14cb4f7beffa78a28424416a958c4a657894a96d9c8c8",
+    "src/trader/sys/service/brain_status_current.py": "f9943c8ad65e83db179f9cf26d448e0e0c9ccdff790538487a27a3f4979882a9",
+    "src/trader/sys/service/brain_status_listener.py": "70c533d81178a2798094b3dbe03406f9b4c8aec73fce16dde6b6cf33052000d0",
+    "src/trader/sys/service/brain_status_rpc.py": "a6b6431d8c7927031d0ae0e944fbd35175a2680633d25d82d3378fb07175051e",
+    "src/trader_safebox/attestd/runtime.py": "fffcb354acdba34c7ae22e09a94ad6d131f0d9f518b3c6014bccb2e3a8d6d506",
+    "src/trader_safebox/attestd/status_execution.py": "428ff785f0d5d3d4d5f4e265386ccbf73f233a1e76f86dd617536ffa3421813a",
+    "src/trader_safebox/attestd/status_identity_rpc.py": "1202737bc0a9fa1c943716c00d9be3c3ceda89fee270bc2d8e1a40890446d898",
+    "src/trader_safebox/data/MANIFEST.toml": "7c01557ce69bac39419c02be5ff968268eaa0fb4c14d70b55cfd3f2a764a3662",
+    "scripts/linux_gate.py": "178b6c94c525a5b996c9fa0c0a6440eafa49ffa9ffb518865175609aed5e8107",
+    "pyproject.toml": "ce01fa674d0aaeaeabf70686ed79059981547f4b208a4de8b149c80662582ee6"
+  },
+  "actual_merged_79": "af3da8da04ff129cfed853075cee9efb1116d34e",
+  "actual_merged_80": "42ec62fbf7c52f237701d9bfd5c639b2a20b4b18",
+  "scope": "ordinaryintegrateactualmerged79/80; preserveP6criticalsource+config unchanged, only4knownsource/test dependencyinputs pluscanonicalHandoff. Effectiveplans/precedence unchanged; no flags/permissions/deadlines/oracle relaxation.",
+  "existingP6native": "old3e x861491PASS/ARMarch1394P1F3060 onolda74; preserveRED/passes, no gateupgrade",
+  "required": "newactualsource+inputqualification/failedcold1 andaffectedhistory34/API64/importscope/contracts beforeexpensivegates, retainunaffected1394onlywithqualifiedinputs; latercurrentwholephasegates/mutations/SIZE/release/actualroles/P0open"
+}

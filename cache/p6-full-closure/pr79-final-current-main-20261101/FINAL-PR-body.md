@@ -1,0 +1,3 @@
+The synthetic public-risk scenario could resume history parsing ahead of already due input readers, invalidating fresh marks before the unchanged default preview. Give history responses one owned timer checkpoint, with ordering, wire-equivalence and cancellation coverage.
+
+Validation: full Linux legs A/B each pass 46,136 tests with the existing router-only latency skip; the current focused x86 and native-router scope each passes 816 tests. Independent integrated review is closed, and the final source/mode bridge is verified. This closes the bounded fixture remedy; full Phase 5 acceptance remains open.

@@ -1,6 +1,6 @@
 {
   "format": "p5.e17.admin-read-surface-integrated-independent-review.v1",
-  "at_utc": "2026-11-01T00:33:02.545629+00:00",
+  "at_utc": "2026-11-01T04:15:12.252346+00:00",
   "reviewer": "/root/p7_integrated_review",
   "scope": "SAME E17 integrated batch: current PR78 firstLIVEorders3newfiles/387CORElines; complete older E17 source/DATA/native work preserved separately, not claimed as operational completion.",
   "source_review_status": "CLOSED0_CURRENT_ORDERS387_SOURCE_BOUNDED_NEW17_ARCH746_NATIVE_BOTH_QUALIFIED",
@@ -61,7 +61,7 @@
   "native_acceptance_status": "CLOSED_CURRENT_ORDERS17_PLUS_AFFECTED746_X86_AND_NATIVE_ARM_ONLY_FULLGATE_OPEN",
   "merge_ready": false,
   "phase5_closed": false,
-  "phase6_judgement": "NOT_REOPENED_OR_CHANGED",
+  "phase6_judgement": "UNCHANGED_OPEN",
   "source": {
     "parent_reported_head": "4188c051404ea3316737cf05861467261d3f65cf",
     "branch": "codex/p5-e17-admin-reads",
@@ -380,8 +380,8 @@
     "no_old_GREEN_replay": true
   },
   "previous_source_review_backup": {
-    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\takeover\\codex-p5-20261031\\e17-reads-composition-review-v1\\review-before-PR78-final-ready-307a263c.json",
-    "sha256": "307a263c0dc48bd8241a8d27b4f64f4d182c8dbe838229e3035d9f8ec0e6302a"
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-e17-current-factory-20261101\\e17-review-before-current-factory-e0a268eb.json",
+    "sha256": "e0a268eb43c581d85473d5730d6c096d2988737ee73812e76178d18b926ce065"
   },
   "first_composition_actual_RED": {
     "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\takeover\\codex-p5-20261031\\e17-reads-composition-review-v1\\first-composition-red.json",
@@ -538,5 +538,29 @@
     "merge_ready_for_PR78_bounded_goal": true,
     "wholeE17_Phase5_Phase6": "OPEN"
   },
-  "merge_ready_scope": "Whole retained E17/open later slices remain not ready; bounded PR78 readiness is TRUE only at exact head in current_orders387_final_review."
+  "merge_ready_scope": "Whole retained E17/open later slices remain not ready; bounded PR78 readiness is TRUE only at exact head in current_orders387_final_review.",
+  "PR80_final_current_main_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\pr80-final-current-main-20261101\\REVIEW-CLOSED-ready.json",
+    "sha256": "f4ce15916af00fb8ae2bbef1acfe4456b69ea4defcea5a79eb189001259d9727",
+    "candidate_head": "f9774586223f3cf36fbd27df0db30ec3133e01fd",
+    "tested_head": "fe0fff96f37aeec55d602554939a3c7a5aff7a1c",
+    "source_review_closed": true,
+    "actual_final_CORE_SIZE": 316,
+    "actual_x86": "862PASS current affected functional+architecture",
+    "actual_ARM": "116PASS functional current full2029pack/removal; notARM862",
+    "actual_full_gate": "A46178/B46178+onlyheld routerlatency1skip each; all tools0/32contracts",
+    "bounded_PR80_merge_ready": true,
+    "remaining": "ROOT expected-head verified ordinary merge/direct bridge any later docs; full E17/phase/release authority OPEN."
+  },
+  "current_deferred_factory_main_source_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-e17-current-factory-20261101\\SOURCE-INPUT-REVIEW-e3dfc0b4.json",
+    "sha256": "007e1b29f97086ca763649d47ad761eeb98d07d3bd9b9662ddfc9511be1700ed",
+    "head": "e3dfc0b47230f2a2d7894429fe38abd8a4725d65",
+    "source_review_closed": true,
+    "actual_CORE_SIZE": 368,
+    "deps": "Actualmain Orders3323/reads6ef7/API0c926 now satisfy0e75 conditions; source4 held",
+    "native": "Retained70b69 oldARM component owninputs; currentfocused c2f pending; no fresh acceptance",
+    "merge_ready": false,
+    "remaining": "Current native/affected/full gate/finalhead evidence; real native authority/fullE17/phase OPEN."
+  }
 }

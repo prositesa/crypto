@@ -1,6 +1,6 @@
 {
   "format": "p5.e17.admin-read-surface-integrated-independent-review.v1",
-  "at_utc": "2026-10-31T23:22:49.807454+00:00",
+  "at_utc": "2026-11-01T00:33:02.545629+00:00",
   "reviewer": "/root/p7_integrated_review",
   "scope": "SAME E17 integrated batch: current PR78 firstLIVEorders3newfiles/387CORElines; complete older E17 source/DATA/native work preserved separately, not claimed as operational completion.",
   "source_review_status": "CLOSED0_CURRENT_ORDERS387_SOURCE_BOUNDED_NEW17_ARCH746_NATIVE_BOTH_QUALIFIED",
@@ -380,8 +380,8 @@
     "no_old_GREEN_replay": true
   },
   "previous_source_review_backup": {
-    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\takeover\\codex-p5-20261031\\e17-reads-composition-review-v1\\review-before-factory-fills-b24d00f0.json",
-    "sha256": "b24d00f09c44818bf5aea93ba592a50513f896ef7ffb23597b667803c615b0b9"
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\takeover\\codex-p5-20261031\\e17-reads-composition-review-v1\\review-before-PR78-final-ready-307a263c.json",
+    "sha256": "307a263c0dc48bd8241a8d27b4f64f4d182c8dbe838229e3035d9f8ec0e6302a"
   },
   "first_composition_actual_RED": {
     "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\takeover\\codex-p5-20261031\\e17-reads-composition-review-v1\\first-composition-red.json",
@@ -484,5 +484,59 @@
     "status": "CLOSED0_BOUNDED_SOURCE_ONLY",
     "code_test_lines": 330,
     "native": "UNRUN"
-  }
+  },
+  "factory_fills_ARM_combined_input_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\takeover\\codex-p5-20261031\\e17-reads-composition-review-v1\\factory-fills-ARM-combined39-input-qualification.json",
+    "sha256": "70b69a20e35cb99a5ada9d4bd1cd2ab98bcaa845cc90b1fbae0fa327bcd10d28",
+    "actualcombined": "26c57e5c894095e8e265cb17ac45086d03a871d8/2031/ARM39PASS",
+    "standalones": "ARM11b41/ARM28 8b465 qualified on owninputs",
+    "x86": "PENDING",
+    "fullgates_SIZE_main_authority": "OPEN"
+  },
+  "journal_only_source_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\takeover\\codex-p5-20261031\\e17-reads-composition-review-v1\\journal-only-adopted-source-review.json",
+    "sha256": "cc452c8710ddd7c2f1dc2551a47d9144f0e7cdc9f115401d112a2a515c37e252",
+    "status": "CLOSED0_BOUNDED_JOURNAL_SOURCE_NATIVE_INPUT_QUALIFICATION_OPEN",
+    "sourcepins": {
+      "src/trader/store/repos/admin.py": "20307aa31d61adbb5cc3849fff05444eaca143a188a58d1c8f1b6c8aecd03705",
+      "src/trader/sys/service/admin_reads.py": "790988c48e57020c31d824004764f68bf3ab0839d529391e3078658b72cab2f4",
+      "tests/unit/service/test_admin_journal.py": "931e037e2719734179fb45a284f906db499827b2571f3ff664b4f7e304799653"
+    },
+    "ownlines271": true,
+    "knownold2": "OPENuntilactual",
+    "warmphysicalrewrite": "UNEXECUTEDoutsideexistingappendonlypremise",
+    "native": "BoundedARM original50 retained + failed2PASS; currentx86/architecture/fullgates stillPENDING"
+  },
+  "journal_input_contract_retarget_source_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\takeover\\codex-p5-20261031\\e17-reads-composition-review-v1\\journal-first50P2F-retarget-source-review.json",
+    "sha256": "e4b38c67419ddedd78f12dcb0424c4a03b57648e51bf25732ad0bba0f6c92b35",
+    "head": "c764ff9fd3e595be9524b7193fd835bd78ca410b",
+    "status": "CLOSED0_RETARGET_SOURCE_NO_PRODUCTION_CHANGE_FAILED2_NATIVE_PENDING",
+    "firstARM": "50PASS2FAIL preserved",
+    "old50": "input-applicable13new+26stable+11factory",
+    "failed2": "QualifiedARM2 via separate current-input receipt; original50P2F staysRED"
+  },
+  "journal_failed2_ARM_current_input_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\takeover\\codex-p5-20261031\\e17-reads-composition-review-v1\\journal-failed2-ARM-current-input-qualification.json",
+    "sha256": "753405476fbcf5d868e8d0aabadfb1e55f766ca04815af678eee8454d474253e",
+    "source": "c764ff9fd3e595be9524b7193fd835bd78ca410b",
+    "status": "CLOSED0_BOUNDED_JOURNAL_ARM_SOURCE_INPUT_SCOPE_X86_GATES_PENDING",
+    "actualARM": "2PASSwith2032fullpackheld",
+    "old50": "retainedactual1891sourceinputs;nofresh52",
+    "first52RED": "PRESERVED",
+    "x86_and_full_acceptance": "OPEN"
+  },
+  "current_orders387_final_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\pr78-80-current-main-20261101\\REVIEW-CLOSED-ready.json",
+    "sha256": "c1711e806564223c831323243ae181975d53ed346a8eb6680f2bc30e5f456f28",
+    "status": "REVIEW_CLOSED_READY_FOR_VERIFIED_MERGE_BOUNDED_LIVE_ORDERS_ONLY",
+    "exact_head": "112c55411991c3199e08248f7c3b7db7f072389f",
+    "expected_main": "6f5743a9c7510780854145529b09be7a571b0ae9",
+    "SIZE": 391,
+    "fullgate": "GREEN_A46102_B46102_existinglatencyskip1each_tools32",
+    "ARM": "763qualifiedexact9734retained",
+    "merge_ready_for_PR78_bounded_goal": true,
+    "wholeE17_Phase5_Phase6": "OPEN"
+  },
+  "merge_ready_scope": "Whole retained E17/open later slices remain not ready; bounded PR78 readiness is TRUE only at exact head in current_orders387_final_review."
 }

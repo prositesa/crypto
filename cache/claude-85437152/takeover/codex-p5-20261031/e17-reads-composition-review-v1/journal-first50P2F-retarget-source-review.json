@@ -1,0 +1,101 @@
+{
+  "format": "e17-journal-first50P2F-and-input-retarget-source-review-v1",
+  "at_utc": "2026-11-01T00:02:24.429427+00:00",
+  "reviewer": "/root/p7_integrated_review",
+  "same_integrated_batch": true,
+  "status": "CLOSED0_RETARGET_SOURCE_NO_PRODUCTION_CHANGE_FAILED2_NATIVE_PENDING",
+  "source_head": "c764ff9fd3e595be9524b7193fd835bd78ca410b",
+  "Git_file_count": 2032,
+  "zip_sha256": "cd638246aac7fd3fcf48bf6deb583a97a7c7089a966028ce344bc216fe36754e",
+  "source_and_newjournal_pins_held": {
+    "src/trader/store/repos/admin.py": "20307aa31d61adbb5cc3849fff05444eaca143a188a58d1c8f1b6c8aecd03705",
+    "src/trader/sys/service/admin_reads.py": "790988c48e57020c31d824004764f68bf3ab0839d529391e3078658b72cab2f4",
+    "tests/unit/service/test_admin_journal.py": "931e037e2719734179fb45a284f906db499827b2571f3ff664b4f7e304799653"
+  },
+  "claim_sha256": "dd7e1bb6ff458d988e93e0e94bbf096ba8b1d01afd29de9ef8ad4c2e2be4fd0c",
+  "PROOF_sha256": "23ca0878d048eb7745a1949e3132e79bea6351d0725c368401ce6dc9582a6cb5",
+  "first_actual_ARM": {
+    "result_sha256": "6e36bf14f82f9e76e4bd6e0d0cb56684c663c606e5227b4d28fd445619a723f1",
+    "head": "1891e26b705acfd844e381ed57202018a5bdc9ba",
+    "zip_sha256": "98fb2807a2680a55f228a23ecfc29f79f0bcf013ac0977d16463316c8fba32ac",
+    "files": 2032,
+    "log_sha256": "1a4ba567c21b474a1033130e8c3f17d1fce92b657a9aa31a124d0eedf8434505",
+    "outcomes": {
+      "passed": 50,
+      "failed": 2
+    },
+    "skip_deselect_error": 0,
+    "state": "ORIGINAL_RED_AND_QUALIFIED_FALSE_PRESERVED",
+    "captured_full2032_member_bytes_job_rawlog_ZIP_independently_verified": true,
+    "remote_removed": true,
+    "source_after_empty": true,
+    "native": "aarch64/Py3.14.8",
+    "passed_scope": {
+      "new_journal": 13,
+      "stable_orders_fills": 26,
+      "factory": 11
+    },
+    "failed_scope": "Exactly two known old unsupported-journal None expectations, reached real valid empty ReadResult(actualUTC,()). Downstream assertions after those points not credited until repaired failed2."
+  },
+  "source_retarget": {
+    "changes": {
+      "tests/unit/service/test_admin_reads.py": {
+        "before": "ac9e3d84eb22e18f5a0edd82ac8f71b375a35be2c3e6fdd16ad178cbeacbb341",
+        "after": "582e5a1a9d06e77bf9807d0ccc34c23bbe909f3371608372efb3ee52eebee83c",
+        "only_function": "test_uncomposed_and_closed_owner_never_claim_other_books",
+        "whole_other_module_AST_exact_after_targetbody_one_public_import_restore": true,
+        "assert_counts_before_after": [
+          4,
+          4
+        ],
+        "changed_lines": 6
+      },
+      "tests/unit/service/test_admin_fills.py": {
+        "before": "f25a4c84e857056d2ec85ca9e58b568d58b2f3483d8f3cf7be5e4a5a65b7a600",
+        "after": "82da84e971ef5cf70177a964e08b5d759d8c938a46e10a9cccb4f6337312176a",
+        "only_function": "test_other_read_producers_and_closed_owner_stay_unavailable",
+        "whole_other_module_AST_exact_after_targetbody_one_public_import_restore": true,
+        "assert_counts_before_after": [
+          3,
+          4
+        ],
+        "changed_lines": 5
+      }
+    },
+    "assessment": [
+      "Same original JournalTailRequest payload retained in both cases. Expected value now exact public ReadResult(owner.clock.now_utc_ns(),()), not removed/skipped or weakened to generic nonNone. No empty=None source workaround.",
+      "All PAPER/BOOK_REFUSED, other still-unproduced verbs, closed-owner and no-write assertions stay. Second case adds explicit positive journal branch, preserving remaining unsupported branches.",
+      "Only new import is public ReadResult already loaded by existing service module; no import side effects/new authority/default fixture/class changes. Entire other AST exact after explicit claimed normalization; no fewer assertions."
+    ],
+    "finding": "No concrete source or retarget safety defect found. Legitimate producer changes old unsupported-input contract; this manual rationale does not waive final mechanical flags/review policy."
+  },
+  "old50_input_retention_basis": {
+    "manifest_delta": [
+      "docs/HANDOFF.md",
+      "tests/unit/service/test_admin_fills.py",
+      "tests/unit/service/test_admin_reads.py"
+    ],
+    "all_other2029_file_hashes_exact": true,
+    "call_path": "Production/store/codec/config/grant/package/old shared fixtures/constants/import initializers unchanged. Only two private test bodies run differently; public class binding newly imported from an already loaded module is used only by changed case. No global mutation or per-case fixture leakage.",
+    "retention": "50 original passes remain input-applicable; not a fresh52 and original wholeRED untouched."
+  },
+  "numeric_size": {
+    "journal_before_retarget": 271,
+    "retarget_changed_lines": 11,
+    "source_test_total_before_coordination": 282,
+    "under_CORE400_own_scope": true,
+    "final_actual_main_relative_SIZE_split_manual_classifier": "OPEN after dependencies; no combinedbundle waiver."
+  },
+  "failed2_native": "NOT_YET_PRESENT_AT_REVIEW; parent pending exact ARM failed2 only.",
+  "warm_physical_rewrite": "Unexecuted outside existing append-only premise; no new IR/no cache-reset/fullverify source change.",
+  "remaining": [
+    "Actual failed2 result and captured source/pack/cleanup qualification; then close bounded journal native/input scope if passed.",
+    "Pending standalone x86 factory11/fills28, current main/dependency/global architecture/gates/finalSIZE/manual flags.",
+    "Full actual production authority/nativepeer/service/vault/Root/E17/Phase5/6/verified merge/release remain OPEN."
+  ],
+  "merge_ready": false,
+  "phase5_closed": false,
+  "P6_judgement": "UNCHANGED",
+  "reviewer_native_source_Git_docs_actions": false,
+  "prior_report_sha256": "3202e538856295e8c601c5cdffc2d354876872590a7d8b189bda38722c301712"
+}

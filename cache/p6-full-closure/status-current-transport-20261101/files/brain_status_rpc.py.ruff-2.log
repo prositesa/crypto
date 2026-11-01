@@ -1,0 +1,23 @@
+split-static-string: [*] Consider using a list literal instead of `str.split`
+  --> src\trader\sys\service\brain_status_rpc.py:28:5
+   |
+26 |   _REPLY = "brain.status-current.reply.v1"
+27 |   _IDENTITY_FIELDS = frozenset(
+28 | /     "provider_id account_id session_id operation_id context_sha256 runner_uid cli_version "
+29 | |     "tree_sha256 start_nonce boot_id time_namespace release installation_sha256 "
+30 | |     "measured_mono_ns expires_mono_ns".split()
+   | |______________________________________________^
+31 |   )
+   |
+help: Replace with list literal
+   |
+27 | _IDENTITY_FIELDS = frozenset(
+   -     "provider_id account_id session_id operation_id context_sha256 runner_uid cli_version "
+   -     "tree_sha256 start_nonce boot_id time_namespace release installation_sha256 "
+   -     "measured_mono_ns expires_mono_ns".split()
+28 +     ["provider_id", "account_id", "session_id", "operation_id", "context_sha256", "runner_uid", "cli_version", "tree_sha256", "start_nonce", "boot_id", "time_namespace", "release", "installation_sha256", "measured_mono_ns", "expires_mono_ns"]
+29 | )
+   |
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

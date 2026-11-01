@@ -1,0 +1,31 @@
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+  --> tests\unit\service\test_brain_status_rpc.py:51:13
+   |
+49 |             await target.close()
+50 |             assert listener.fileno() == -1
+51 |             assert target._acceptor is not None and target._acceptor.done()
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+52 |             assert target._active is None or target._active[0].done()
+   |
+help: Break down assertion into multiple parts
+   |
+50 |             assert listener.fileno() == -1
+   -             assert target._acceptor is not None and target._acceptor.done()
+51 +             assert target._acceptor is not None
+52 +             assert target._acceptor.done()
+53 |             assert target._active is None or target._active[0].done()
+   |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+  --> tests\unit\service\test_brain_status_rpc.py:82:26
+   |
+80 |     loop = asyncio.get_running_loop()
+81 |     with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as peer:
+82 |         peer.setblocking(False)
+   |                          ^^^^^
+83 |         await loop.sock_connect(peer, str(path))
+84 |         native = rpc.peer_identity(peer)
+   |
+
+Found 2 errors.
+[*] 1 fixable with the `--fix` option.

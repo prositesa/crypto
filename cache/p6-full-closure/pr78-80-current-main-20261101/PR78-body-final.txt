@@ -1,0 +1,7 @@
+Add bounded LIVE orders reads over the existing core.db writer. Reads verify audit/materialized rows, preserve stable order and exact monetary text, and project safe public fields. Invalid input, cancelled or late work and oversized responses fail closed without writing.
+
+Validation: locked full x86 A/B gates each passed46,102 tests with only the existing router-only latency skip; all tool steps and32 import contracts are GREEN. Actual ARM passed763 checks (17new+746affected architecture) with the captured exact source pack and cleanup verified. The same final integrated review is closed without blockers.
+
+Final candidate 81d6de7a64d61bda050598ca9f9b4b9b4aa82b0c differs from tested9734b079c9fb615cc412c5a1cff4fcc205e86a25 only in HANDOFF; all2,026 other Git blobs and modes match. The current final CORE diff is391 changed lines including tests and coordination. Full-gate receipt cdb21312/rawa2e0e8a3; reviewc1711e80 and doc-only bridge are preserved in shared project evidence.
+
+This completes the bounded orders read capability. Default service integration, other E17 producers, full Phase5/6 acceptance, release and deployment remain open.

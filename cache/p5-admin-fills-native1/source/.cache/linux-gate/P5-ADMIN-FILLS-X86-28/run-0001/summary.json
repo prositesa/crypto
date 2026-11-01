@@ -1,0 +1,53 @@
+{
+ "label": "P5-ADMIN-FILLS-X86-28",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/service/test_admin_reads.py::test_real_materialized_or_sql_failure_is_unavailable_without_write[tamper]"
+ ],
+ "started_utc": "2026-11-01T00:28:02.473416+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 127952,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 61.3,
+   "tail": "{\"files\": 2028, \"directories\": 183, \"skipped\": 0}",
+   "files": 2028,
+   "directories": 183,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 29.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 27
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_admin_reads.py::test_real_materialized_or_sql_failure_is_unavailable_without_write[tamper]",
+      "kind": "failed",
+      "fingerprint": "17c43ab4c814de78170380dd0b2e072793fa86fc587002a2c8d97ff86b3ad948",
+      "lines": [
+       "E           trader_domain.exec_journal.SinkFailureError: DB_WRITE_FAILED"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

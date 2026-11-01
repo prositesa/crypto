@@ -1,0 +1,10 @@
+{
+  "signature": "StoreAdminReads(owner, *, timeout_ms: int, authority: AuthorityState | None = None)",
+  "behavior": "Only explicit actual AuthorityState enables existing live.status. Projection exactly live_authorized/stop_live/emergency booleans; no consent/package/account identifiers or private payload. Default None returns unavailable. Current finite timeout/full response encoder/error translation retained.",
+  "tests": "Actual E4 Store/WriterThread, StoreControlAudit and AuthorityState; default-false and two genuine reducing transitions, audit accepted/no fallback, read total_changes/audit/outbox stable. LIVE order presence without state remains unavailable; strict codec/API bool-only output/unsafe version and foreign object controls. Direct UID1002 and RecordingFallback are explicit DATA, no native peer/HUMAN consent proof.",
+  "remaining": [
+    "Default AdminServerFactory still supplies no authority: actual production state producer/wiring requires a separate claim; no factory activation in this slice.",
+    "No risk/engine/protection/reconciliation/SI9 producer, LIVE authorization or grant invented.",
+    "Parent CAS/adoption/frozen ordinary tests8 plus actual affected scope, integrated review/gates/merge pending; no native/ARM/Root/default-service/full E17 credit."
+  ]
+}

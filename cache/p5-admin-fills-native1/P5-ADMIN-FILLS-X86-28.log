@@ -1,0 +1,58 @@
+all slots are busy (other gates are running); waiting
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_admin_fills.py tests/unit/service/test_admin_reads.py::test_orders_are_verified_bounded_stably_ordered_and_never_write tests/unit/service/test_admin_reads.py::test_read_wait_budget_and_cancellation_do_not_turn_late_reads_into_writes tests/unit/service/test_admin_reads.py::test_real_materialized_or_sql_failure_is_unavailable_without_write tests/unit/service/test_admin_reads.py::test_bounds_and_unsafe_request_are_refused tests/unit/service/test_admin_reads.py::test_uncomposed_and_closed_owner_never_claim_other_books tests/unit/service/test_admin_reads.py::test_full_frame_cap_refuses_actual_large_safe_order_rows
+..................F.........                                             [100%]
+=================================== FAILURES ===================================
+__ test_real_materialized_or_sql_failure_is_unavailable_without_write[tamper] __
+
+owner = <trader.store.writer_thread.WriterThread object at 0x700292649230>
+fault = 'tamper'
+
+    @pytest.mark.parametrize("fault", ["tamper", "sql", "unsafe"])
+    def test_real_materialized_or_sql_failure_is_unavailable_without_write(
+        owner: WriterThread,
+        fault: str,
+    ) -> None:
+        if fault == "unsafe":
+            observed(owner, order_id="unsafe\n")
+        else:
+>           DbJournal(owner, timeout_ms=500).reserve(make_record())
+
+tests/unit/service/test_admin_reads.py:146: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/store/journal_db.py:256: in reserve
+    self._io(apply)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.store.journal_db.DbJournal object at 0x7002925439d0>
+operation = <function DbJournal.reserve.<locals>.apply at 0x700292b390c0>
+
+    def _io[T](self, operation: Callable[[WriterConnection], T]) -> T:
+        try:
+            return self.owner.call(operation, wait_timeout_ms=self.timeout_ms)
+        except sqlite3.IntegrityError as error:
+            code = getattr(error, "sqlite_errorcode", None)
+            if code in {sqlite3.SQLITE_CONSTRAINT_UNIQUE, sqlite3.SQLITE_CONSTRAINT_PRIMARYKEY}:
+                raise JournalConflictError("DB_UNIQUE_CONFLICT") from None
+            raise SinkFailureError("DB_CONSTRAINT_FAILED") from None
+        except (
+            sqlite3.Error,
+            StoreError,
+            MigrationError,
+            WriterClosedError,
+            OSError,
+            TimeoutError,
+        ):
+>           raise SinkFailureError("DB_WRITE_FAILED") from None
+E           trader_domain.exec_journal.SinkFailureError: DB_WRITE_FAILED
+
+src/trader/store/journal_db.py:101: SinkFailureError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_admin_reads.py::test_real_materialized_or_sql_failure_is_unavailable_without_write[tamper]
+1 failed, 27 passed in 27.31s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-01T00:28:02.473416+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 127952, "steps": {"snapshot": {"exit": 0, "seconds": 61.3, "tail": "{\"files\": 2028, \"directories\": 183, \"skipped\": 0}", "files": 2028, "directories": 183, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 29.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 27}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_admin_reads.py::test_real_materialized_or_sql_failure_is_unavailable_without_write[tamper]", "kind": "failed", "fingerprint": "17c43ab4c814de78170380dd0b2e072793fa86fc587002a2c8d97ff86b3ad948", "lines": ["E           trader_domain.exec_journal.SinkFailureError: DB_WRITE_FAILED"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/service/test_admin_reads.py::test_real_materialized_or_sql_failure_is_unavailable_without_write[tamper]
+RED P5-ADMIN-FILLS-X86-28: pytest-B: 2 finding(s)

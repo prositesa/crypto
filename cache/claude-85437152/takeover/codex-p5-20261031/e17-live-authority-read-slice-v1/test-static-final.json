@@ -1,0 +1,55 @@
+{
+  "format-test-final": {
+    "exit": 0,
+    "argv": [
+      "format",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-admin-composition\\CRYPTO\\pyproject.toml",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\takeover\\codex-p5-20261031\\e17-live-authority-read-slice-v1\\files\\tests\\unit\\service\\test_admin_live_status.py"
+    ]
+  },
+  "ruff-test-final": {
+    "exit": 0,
+    "argv": [
+      "check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-admin-composition\\CRYPTO\\pyproject.toml",
+      "--stdin-filename",
+      "tests/unit/service/test_admin_live_status.py",
+      "-"
+    ]
+  },
+  "format-test-check": {
+    "exit": 0,
+    "argv": [
+      "format",
+      "--no-cache",
+      "--check",
+      "--config",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-admin-composition\\CRYPTO\\pyproject.toml",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\takeover\\codex-p5-20261031\\e17-live-authority-read-slice-v1\\files\\tests\\unit\\service\\test_admin_live_status.py"
+    ]
+  },
+  "mypy-test-final": {
+    "exit": 0,
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "mypy",
+      "--strict",
+      "--config-file",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-admin-composition\\CRYPTO\\pyproject.toml",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\takeover\\codex-p5-20261031\\e17-live-authority-read-slice-v1\\mypy-cache",
+      "--shadow-file",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-admin-composition\\CRYPTO\\src\\trader\\sys\\service\\admin_reads.py",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\takeover\\codex-p5-20261031\\e17-live-authority-read-slice-v1\\files\\src\\trader\\sys\\service\\admin_reads.py",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\takeover\\codex-p5-20261031\\e17-live-authority-read-slice-v1\\files\\tests\\unit\\service\\test_admin_live_status.py"
+    ],
+    "locked": true
+  }
+}

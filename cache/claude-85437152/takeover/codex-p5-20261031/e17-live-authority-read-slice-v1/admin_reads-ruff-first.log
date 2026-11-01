@@ -1,0 +1,12 @@
+line-too-long: Line too long (101 > 100)
+   --> src\trader\sys\service\admin_reads.py:131:101
+    |
+129 |             checked = decode_request(encode_request(request))
+130 |             if not isinstance(
+131 |                 checked, (OrdersListRequest, FillsListRequest, JournalTailRequest, LiveStatusRequest)
+    |                                                                                                     ^
+132 |             ):
+133 |                 return None
+    |
+
+Found 1 error.

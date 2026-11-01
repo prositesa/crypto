@@ -1,0 +1,35 @@
+{
+  "format": "e17.live.authority.READY.v1",
+  "state": "READY_STATIC_ONLY",
+  "claim_sha256": "4806684dc35389d7fc4135beaa1f0dff83a96dbfe3766585fd2db88a0e114cb8",
+  "source": {
+    "src/trader/sys/service/admin_reads.py": "dd3ab053e0e8749ad143362cf10a6f79d08cff6d93410fd321872879ae49344d",
+    "tests/unit/service/test_admin_live_status.py": "ae42bf5a217edf48eeda42b36b4c4fcd12e5e428faf93305efb723448b653d75"
+  },
+  "base_CAS": {
+    "src/trader/sys/service/admin_reads.py": "790988c48e57020c31d824004764f68bf3ab0839d529391e3078658b72cab2f4",
+    "tests/unit/service/test_admin_live_status.py": "ABSENT"
+  },
+  "CORE_changed_lines": 206,
+  "new_functions": 5,
+  "new_cases": 8,
+  "proofs": {
+    "source-inputs.json": "fb16632103b60debf831c94a94576c94e128e4d6c976120f0ba91bcf5925e119",
+    "AST-proof.json": "31bc16c132ea86b02e366c4b074e79fbd810f6adeaa567b41fab08a0b7e7ad47",
+    "selectors.json": "ee8ade00e336d919c39b648e9fba82afab85751f2b54b69362a71111bee953cc",
+    "SIZE.json": "8b4434dc71dd84fca4d4c062a6f7afa7ef2b54446568c44f630043b95cee653a",
+    "static-final.json": "fa97ceb676c5f73684ff57651557f2d6ecd5d291757131ff996a795f30372a06",
+    "API-debt.json": "d550936b606e784066b0cfae1277bf0d99945193c1543b4a06c90180a37eb431",
+    "source.diff": "31a59ba21b69ad36314d71bdd3c62d44e50156db99b025255e92d852ceed4ac5",
+    "admin_reads-ruff-final.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "admin_reads-format-final.log": "fd2299c9f1c6dc869070883e281051bfe93aacf66c1a3b0069f45b4aa410ca50",
+    "ruff-test-final.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "format-test-check.log": "fd2299c9f1c6dc869070883e281051bfe93aacf66c1a3b0069f45b4aa410ca50",
+    "mypy-first.log": "f9b031e5c45aa702cd4fef028d465551cb20a2c4698e0913c7b00766b20ac4d8",
+    "mypy-test-final.log": "5d4b6d285b77932e3d08212c3b4974d0a803f98ec60408ac6ccf6a063fa6c19e"
+  },
+  "static": "Full scoped no-cache Ruff/format and locked strict mypy2 PASS; strengthened final new test rechecked PASS, production source held. Initial lint/cache stops retained.",
+  "native_executed": false,
+  "phase_ready": false,
+  "factory_authority_default_uncomposed": true
+}

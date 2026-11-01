@@ -1,0 +1,93 @@
+{
+  "format": "e17-journal-failed2-ARM-current-input-bounded-qualification-v1",
+  "at_utc": "2026-11-01T00:08:14.628044+00:00",
+  "reviewer": "/root/p7_integrated_review",
+  "same_integrated_batch": true,
+  "status": "CLOSED0_BOUNDED_JOURNAL_ARM_SOURCE_INPUT_SCOPE_X86_GATES_PENDING",
+  "source_retarget_review_sha256": "e4b38c67419ddedd78f12dcb0424c4a03b57648e51bf25732ad0bba0f6c92b35",
+  "tested_source": "c764ff9fd3e595be9524b7193fd835bd78ca410b",
+  "Git_file_count": 2032,
+  "zip_sha256": "cd638246aac7fd3fcf48bf6deb583a97a7c7089a966028ce344bc216fe36754e",
+  "source_test_pins": {
+    "src/trader/store/repos/admin.py": "20307aa31d61adbb5cc3849fff05444eaca143a188a58d1c8f1b6c8aecd03705",
+    "src/trader/sys/service/admin_reads.py": "790988c48e57020c31d824004764f68bf3ab0839d529391e3078658b72cab2f4",
+    "tests/unit/service/test_admin_journal.py": "931e037e2719734179fb45a284f906db499827b2571f3ff664b4f7e304799653",
+    "tests/unit/service/test_admin_reads.py": "582e5a1a9d06e77bf9807d0ccc34c23bbe909f3371608372efb3ee52eebee83c",
+    "tests/unit/service/test_admin_fills.py": "82da84e971ef5cf70177a964e08b5d759d8c938a46e10a9cccb4f6337312176a"
+  },
+  "actual_failed2": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-admin-journal-retarget1\\P5-ADMIN-JOURNAL-FAILED2-ARM-router-result.json",
+    "result_sha256": "303a56a3aa2ffcd932f7086110bc4158487a57035d71fefdc7b79499f30b2414",
+    "log_sha256": "9678969a9a36decc63f1c711bd704132f369ad87f4318a1f9f0aff0af8363847",
+    "qualified": true,
+    "machine": "aarch64",
+    "python": "3.14.8",
+    "outcomes": {
+      "passed": 2
+    },
+    "skip_deselect_error": 0,
+    "captured_pack": {
+      "verified": true,
+      "sha256": "f1ef49dce04412b032041ddd34c64bf0dd2c5235667242c5c42be26a403c21fd",
+      "files": 2032,
+      "job": {
+        "schema": "linux-gate-router-job-v1",
+        "label": "P5-ADMIN-JOURNAL-FAILED2-ARM",
+        "mode": "pytest",
+        "leg": "B",
+        "args": [
+          "tests/unit/service/test_admin_reads.py::test_uncomposed_and_closed_owner_never_claim_other_books",
+          "tests/unit/service/test_admin_fills.py::test_other_read_producers_and_closed_owner_stay_unavailable"
+        ],
+        "venv": "de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817",
+        "files": 2032
+      }
+    },
+    "all2032_captured_member_bytes_exact_to_frozen_manifest": true,
+    "exact_job_and_venv": true,
+    "source_after_empty": true,
+    "remote_removed": true,
+    "summary_head_unknown_preserved": true,
+    "extent": "Now reaches exact empty ReadResult assertion plus all retained PAPER/unsupported/closed-owner/no-write downstream guards on the two changed inputs."
+  },
+  "continuity": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\takeover\\codex-p5-20261031\\e17-journal-read-slice-v1\\files\\input-contract-retarget\\CONTINUITY.json",
+    "sha256": "4fb79b18cfec92809bb05606132d43060b815bd0a1089691cbe4055b112c5c9a",
+    "state_note": "Continuity proof prepared while native jobRUNNING; unchanged proof only establishes source/input continuity. Completed303a56... result separately supplies native2PASS; original continuity bytes not rewritten.",
+    "exact_manifest_delta": [
+      "docs/HANDOFF.md",
+      "tests/unit/service/test_admin_fills.py",
+      "tests/unit/service/test_admin_reads.py"
+    ],
+    "all_other2029_file_hashes_exact": true,
+    "source_and_newjournal13_unchanged": true,
+    "other50function_AST_and_sharedfixtures_held": true,
+    "one_import": "PublicReadResult class already runtime-loaded through service; new local name used only in changed case, no package/config/grant/runtime initializer change.",
+    "retention": "Original50=13newjournal+26stableorders/fills+11factory remain applicable; failed2 separately passes. This is not a new full52 run."
+  },
+  "original52_RED_preserved": {
+    "head": "1891e26b705acfd844e381ed57202018a5bdc9ba",
+    "zip_sha256": "98fb2807a2680a55f228a23ecfc29f79f0bcf013ac0977d16463316c8fba32ac",
+    "result_sha256": "6e36bf14f82f9e76e4bd6e0d0cb56684c663c606e5227b4d28fd445619a723f1",
+    "raw": "1a4ba567c21b474a1033130e8c3f17d1fce92b657a9aa31a124d0eedf8434505",
+    "outcomes": {
+      "passed": 50,
+      "failed": 2
+    },
+    "original_qualified_false_retained": true,
+    "cause": "Exactly old unsupported journal assumptions; no production source fix or threat-model relaxation."
+  },
+  "source_verdict": "CLOSED0 retained metadata-only journal source20307a/790988 and input-retarget; no new production finding. Empty journal remains real valid data, noNone fallback. Existing append-only/cache boundary unchanged and no postcache physical-rewrite guarantee invented.",
+  "current_doc_tip": "Parent reports b0d8fb53a docs-only over testedc764; qualified native/source head remains exactc764. No unarchived product change/native result inferred from later tip.",
+  "numeric_SIZE": "Own271+retarget11=282 before coordination; final actual main-relative source split/dependencies/SIZE/manual classifier remains OPEN.",
+  "remaining": [
+    "Current x86 functional52+affected architecture pending; standalone oldsource x8611/28 pending, not inferred.",
+    "Final main/dependency integration and actual global input/architecture/gate qualification; no freshfull52/wholegateGREEN claim from component retention.",
+    "Actual native peer/Core1001/portal/service/vault/Root authority, fullE17/Phase5/6/gates/manualflags/verified merge/release remain OPEN."
+  ],
+  "merge_ready": false,
+  "phase5_closed": false,
+  "P6_judgement": "UNCHANGED",
+  "reviewer_native_source_Git_docs_actions": false,
+  "prior_report_sha256": "228d1c83e21a4e38115bb60f918bba7d40ac804bc448e9f4ec0daeb2879b523f"
+}

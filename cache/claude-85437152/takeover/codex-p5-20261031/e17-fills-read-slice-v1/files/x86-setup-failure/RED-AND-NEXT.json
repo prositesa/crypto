@@ -1,0 +1,11 @@
+{
+  "state": "RED-preserved",
+  "head": "8b465f5de448ed2bb082e877ff654c4108ec9004",
+  "archive_sha256": "db051ed0ffbd95e2db8e7b0a92bf62983f5e96b3b3fba9db5768b1e23ffcd1a9",
+  "raw_sha256": "07d1a2d51e2ed338e3ec220a1cc9e26d125c9cdb064d8f957014b39a221f7020",
+  "exact_failed_case": "tests/unit/service/test_admin_reads.py::test_real_materialized_or_sql_failure_is_unavailable_without_write[tamper]",
+  "failure": "DbJournal.reserve(make_record()) raised DB_WRITE_FAILED before any tamper injection or tested read/assertion; concrete cause not established",
+  "original_x86_27_passes": "recorded but whole28 remains RED",
+  "previous_ARM28_and_combined39": "held on own exact sources; not replacement x86 pass",
+  "next": "same-source failed-only x86B retry as nonreproduction diagnostic, no product/timeout/assertion changes or waiver"
+}

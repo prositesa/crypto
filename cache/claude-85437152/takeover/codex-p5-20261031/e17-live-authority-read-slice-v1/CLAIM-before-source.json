@@ -1,0 +1,21 @@
+{
+  "owner": "ROOT01a187fc/win-naji",
+  "author": "/root/p6_helper_runtime",
+  "effective_scope": "P5 E17 AdminReads of actual AuthorityState using existing LiveStatusRequest; reuse retained full f194; P5AM5 no Core exchange writes",
+  "plan_sha256": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+  "base": {
+    "source": "b0d8fb53a",
+    "admin_reads_sha256": "790988c48e57020c31d824004764f68bf3ab0839d529391e3078658b72cab2f4"
+  },
+  "exclusive_files": [
+    "src/trader/sys/service/admin_reads.py",
+    "NEW tests/unit/service/test_admin_live_status.py"
+  ],
+  "output": "CACHE-only proposals/READY <=390CORE lines incl tests beforecoord; actual current AuthorityState only, default none remains UNAVAILABLE; no fabricated live consent/currenthealth",
+  "preserve": [
+    "all existing orders/fills/journal producer bodies/guards/shared caps/writer unchanged",
+    "retained full f194 source/tests/evidence remain",
+    "no factory activation/engine/risk/recon/venue writes; tests actual local authority with explicit DATA peer seam, no native claim",
+    "no other oldtest edits; root handles any concrete newlyaffected stale expectation underseparateclaim"
+  ]
+}

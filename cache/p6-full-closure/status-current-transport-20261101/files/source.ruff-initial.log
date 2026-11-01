@@ -1,0 +1,75 @@
+boolean-type-hint-positional-argument: Boolean-typed positional argument in function definition
+  --> src\trader\sys\service\brain_status_rpc.py:33:14
+   |
+33 | def _require(condition: bool) -> None:
+   |              ^^^^^^^^^
+34 |     if not condition:
+35 |         raise ValueError("STATUS_CURRENT_RPC_REFUSED")
+   |
+
+function-uses-loop-variable: Function definition does not bind loop variable `ready`
+  --> src\trader\sys\service\brain_status_rpc.py:48:57
+   |
+46 |             ready = loop.create_future()
+47 |             descriptor = peer.fileno()
+48 |             loop.add_reader(descriptor, lambda: None if ready.done() else ready.set_result(None))
+   |                                                         ^^^^^
+49 |             try:
+50 |                 await ready
+   |
+
+function-uses-loop-variable: Function definition does not bind loop variable `ready`
+  --> src\trader\sys\service\brain_status_rpc.py:48:75
+   |
+46 |             ready = loop.create_future()
+47 |             descriptor = peer.fileno()
+48 |             loop.add_reader(descriptor, lambda: None if ready.done() else ready.set_result(None))
+   |                                                                           ^^^^^
+49 |             try:
+50 |                 await ready
+   |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+  --> src\trader\sys\service\brain_status_rpc.py:97:30
+   |
+95 |         _require(not self._closed and self._listener is None)
+96 |         stamp = self._native(listener)
+97 |         listener.setblocking(False)
+   |                              ^^^^^
+98 |         self._listener, self._stamp = listener, stamp
+99 |         self._acceptor = asyncio.create_task(self._accept())
+   |
+
+assert: Use of `assert` detected
+   --> src\trader\sys\service\brain_status_rpc.py:108:9
+    |
+107 |     async def _accept(self) -> None:
+108 |         assert self._listener is not None
+    |         ^^^^^^
+109 |         loop = asyncio.get_running_loop()
+110 |         while True:
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> src\trader\sys\service\brain_status_rpc.py:112:30
+    |
+110 |         while True:
+111 |             peer, _ = await loop.sock_accept(self._listener)
+112 |             peer.setblocking(False)
+    |                              ^^^^^
+113 |             try:
+114 |                 _require(self._native(self._listener) == self._stamp)
+    |
+
+assert: Use of `assert` detected
+   --> src\trader\sys\service\brain_status_rpc.py:156:13
+    |
+154 |     async def _serve(self, peer: socket.socket) -> None:
+155 |         try:
+156 |             assert self._listener is not None
+    |             ^^^^^^
+157 |             _require(self._native(self._listener) == self._stamp)
+158 |             native = peer_identity(peer)
+    |
+
+Found 7 errors.

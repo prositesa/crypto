@@ -1,0 +1,9 @@
+all slots are busy (other gates are running); waiting
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_admin_composition.py tests/unit/service/test_app.py::test_actual_public_factory_receives_same_settings_and_resolves_real_group tests/unit/service/test_execution_store.py::test_production_factory_binds_actual_runtime_with_validated_registered_wait_budget
+...........                                                              [100%]
+11 passed in 11.85s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-01T00:27:39.566545+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 151580, "steps": {"snapshot": {"exit": 0, "seconds": 61.6, "tail": "{\"files\": 2030, \"directories\": 183, \"skipped\": 0}", "files": 2030, "directories": 183, "skipped": 0}, "install": {"exit": 0, "seconds": 3.1, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 14.6, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 11}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN P5-ADMIN-FACTORY-X86-11: pytest-B

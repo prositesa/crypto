@@ -1,9 +1,9 @@
-"""L8 public local health/market service; kernel-authenticated and read-only.
+"""core.sock: the L8 public health/market service and the P5 E17 admin verbs.
 
-CoreServer serves only core.sock public health/market reads. BrainServer adds
-a separate B7 listener using the same owned socket lifetime, with its own codec
-and fixed brn UID policy. Kernel peer checks precede HELLO; health and brain
-application verbs stay on separate sockets.
+CoreServer owns core.sock public health/market reads, P5 AdminApi verbs and the
+portal-only B7 admin projection. BrainServer has a separate runner-only listener
+and codec. Native peer checks precede bytes and every provider or admin call;
+each admin owner retains its own peer policy and UNAVAILABLE fallback.
 """
 
 import asyncio
@@ -23,6 +23,7 @@ from trader.marketdata.events import EventSubscription, MarketEvent, MarketEvent
 from trader.marketdata.feeds import FeedClosedError, FeedPolicy
 from trader.marketdata.health import HubHealth
 from trader.sys.service.brain_admin import BrainAdmin
+from trader_domain import admin_wire
 from trader_domain import brain_adminwire as aw
 from trader_domain import brain_wire as bw
 from trader_domain.brain_records import SecurityEventKind
@@ -87,6 +88,12 @@ class PublicMarketHub(Protocol):
     ) -> EventSubscription: ...
 
 
+class AdminHandler(Protocol):
+    """The composed AdminApi (P5 E17): one decoded admin request of a kernel uid, answered."""
+
+    async def handle(self, uid: int, request: admin_wire.AdminRequest) -> admin_wire.AdminReply: ...
+
+
 class PeerSocket(Protocol):
     def getsockopt(self, level: int, optname: int, buflen: int) -> bytes: ...
 
@@ -138,6 +145,7 @@ class CoreServer:
         path: Path,
         socket_gid: int,
         allowed_uids: frozenset[int] = CORE_PEER_UIDS,
+        admin: AdminHandler | None = None,
     ) -> None:
         if not path.is_absolute() or path.name in {"", ".", ".."}:
             raise ValueError("public endpoint must be an absolute public socket path")
@@ -150,12 +158,13 @@ class CoreServer:
             or not allowed_uids <= CORE_PEER_UIDS
         ):
             raise ValueError("peer UIDs must be a nonempty subset of 0/1002/1003")
-        self._admin: BrainAdmin | None = None
+        self._brain_admin: BrainAdmin | None = None
         self._hub = hub
         self._health = health
         self._path = path
         self._gid = socket_gid
         self._allowed = allowed_uids
+        self._admin = admin
         self._server: asyncio.Server | None = None
         self._tasks: set[asyncio.Task[None]] = set()
         self._writers: set[asyncio.StreamWriter] = set()
@@ -167,11 +176,11 @@ class CoreServer:
         if (
             type(self) is not CoreServer
             or type(admin) is not BrainAdmin
-            or self._admin is not None
+            or self._brain_admin is not None
             or self._closing
         ):
             raise ValueError("native Core brain admin owner required")
-        self._admin = admin
+        self._brain_admin = admin
 
     async def _admin_frame(
         self, frame: bytes, identity: PeerIdentity, native: PeerSocket, writer: asyncio.StreamWriter
@@ -184,7 +193,7 @@ class CoreServer:
             return True
         request = aw.decode_request(frame)
         reply: aw.AdminReply
-        if self._admin is None:
+        if self._brain_admin is None:
             if request.v == 1:
                 reply = aw.AdminRefused(
                     v=1,
@@ -200,7 +209,7 @@ class CoreServer:
                     code="CAPABILITY_UNAVAILABLE",
                 )
         else:
-            reply = self._admin.handle(request)
+            reply = self._brain_admin.handle(request)
         if peer_identity(native) != identity:
             return True
         writer.write(aw.encode_reply(reply))
@@ -395,7 +404,12 @@ class CoreServer:
                 frame = header + await reader.readexactly(size)
             if await self._admin_frame(frame, identity, native, writer):
                 return
-            request = decode_request(frame)
+            try:
+                request = decode_request(frame)
+            except WireError:
+                admin = admin_wire.decode_request(frame)
+                await self._answer_admin(writer, identity.uid, admin)
+                return
             request_id = request.request_id
             await self._public_request(reader, writer, request)
         except WireError:
@@ -456,6 +470,37 @@ class CoreServer:
             )
         else:
             await self._stream(reader, writer, request)
+
+    def _health_reply(self, request_id: str) -> HealthReply:
+        health = self._hub.health()
+        market = MarketHealth(
+            as_of_mono_ns=health.as_of_mono_ns,
+            connections=len(health.connections),
+            parse_errors=health.parse_errors,
+            unknown_events=health.unknown_events,
+            dropped=health.feeds.dropped,
+            conflated=health.feeds.conflated,
+            rejected=health.feeds.rejected,
+        )
+        return HealthReply(
+            v=1, request_id=request_id, verb="health", health=self._health(), market=market
+        )
+
+    async def _answer_admin(
+        self, writer: asyncio.StreamWriter, uid: int, request: admin_wire.AdminRequest
+    ) -> None:
+        if self._admin is None:
+            reply: admin_wire.AdminReply = admin_wire.RefusedReply(
+                v=1,
+                request_id=request.request_id,
+                verb="refused",
+                code=admin_wire.RefusalCode.UNAVAILABLE,
+            )
+        else:
+            reply = await self._admin.handle(uid, request)
+        writer.write(admin_wire.encode_reply(reply))
+        async with asyncio.timeout(WRITE_TIMEOUT_S):
+            await writer.drain()
 
     async def _refuse(
         self, writer: asyncio.StreamWriter, request_id: str | None, code: LiteralError

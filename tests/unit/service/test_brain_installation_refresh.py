@@ -26,10 +26,10 @@ from tests.unit.brain.test_admin_accounts import add, applied
 from tests.unit.brain.test_budget import enabled, policy
 from tests.unit.service import test_brain_installation as projection_data
 from tests.unit.service import test_brain_installation_factory as factory_data
-from tests.unit.service.test_brain_account_context import (
-    files as account_context_files,  # noqa: F401 -- Explicit non-autouse DATA path/custody fixture.
-)
 from tests.unit.service.test_brain_account_context import files as files  # noqa: PLC0414 -- Explicit public fixture re-export for IR18.
+from tests.unit.service.test_brain_account_status import (
+    status_files as account_context_files,  # noqa: F401 -- Complete STATUS category in the same DATA ownership profile.
+)
 from trader.agent.brain import journal as journal_module
 from trader.agent.brain.accounts import signin_session_id_of
 from trader.agent.brain.journal import BrainJournal

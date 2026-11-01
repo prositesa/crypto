@@ -18,8 +18,9 @@ import pytest
 from tests.unit.brain.short_paths import tmp_path as tmp_path  # noqa: PLC0414 -- Explicit scoped pytest fixture re-export.
 from tests.unit.config.support import row
 from tests.unit.service.test_app import settings_at
-from tests.unit.service.test_brain_account_context import (
-    files as account_context_files,  # noqa: F401 -- Non-autouse actual-files DATA fixture.
+from tests.unit.service.test_brain_account_context import files as files  # noqa: PLC0414 -- Complete actual-files DATA fixture closure.
+from tests.unit.service.test_brain_account_status import (
+    status_files as account_context_files,  # noqa: F401 -- Existing STATUS category in the declared DATA profile.
 )
 from trader.agent.brain.journal import BrainJournal, JournalBrokenError
 from trader.agent.brain.providers_state import provider_state_digest
@@ -27,6 +28,8 @@ from trader.agent.brain.runtime import BrainRuntime, RuntimeRefusedError
 from trader.config.brain_keys import MODEL_KEYS
 from trader.config.settings import build_settings
 from trader.sys.service import brain
+from trader.sys.service import brain_status_listener as listener_data
+from trader.sys.service import brain_status_rpc as rpc_data
 from trader.sys.service.brain_admin import BrainAdmin, SettingsFile
 from trader.sys.service.brain_installation import InstallationSnapshot, InstallationUnavailableError
 from trader.sys.service.brain_packs import PackStore
@@ -71,6 +74,9 @@ def _settings(tmp_path: Path, patch: pytest.MonkeyPatch) -> Settings:
     # Ordinary unit metadata seams only. The production native guard is unchanged.
     patch.setattr(brain, "_CORE_UID", os.geteuid())
     patch.setattr(brain, "_native_group", os.getegid)
+    # Declared tester-role DATA only; native UID/group/mount guards are not mocked.
+    patch.setattr(listener_data, "_group", os.getegid)
+    patch.setattr(rpc_data, "_CORE_UID", os.geteuid())
     patch.setattr(brain, "_BRAIN_SOCKET", endpoint / "brain.sock")
     return build_settings(
         base.bootstrap,

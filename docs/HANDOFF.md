@@ -23,6 +23,8 @@ historical entries are removed, user 2026-10-31).
 
 ## Now (current entries only; 2026-11-01)
 
+- **P5 E17 typed risk native CURRENT (ROOT01a187fc / win-naji):** Exact6f0b2/2034/ZIP926d actualARMnew21+old65reads/factory=86PASS/raw0f69744c/full2034pack/job/removal/after[]held; no fakeengine/nativepeer/factoryauthority. Currentx86new+affectedarchitecture stillRUNNING; source/staticinputs anddefaultNoneUNAVAILABLE held. Sameintegratedreview/deps/final-mainSIZE/wholegates/main/fullphaseOPEN.
+
 - **P5 E17 typed risk-state read CURRENT (ROOT01a187fc / win-naji):** AdoptREADY418982dd exactsource32e7b31d/newtest79947fe4;99source+161test=260precoord/new21. Retainedf1944helpers ASTexact; alloldorders/fills/journal/authority/timeout/codec/cap/errorguards held. SourceNone/statesNoneUNAVAILABLE; nativefacts only/no RiskState orWorkingLimits rebuild, no engineauthority. ExactCAS+readonlypackage/staticproofs qualified; actualnew+affected x86/ARM+architecture next, same integratedreview/deps/SIZE/finalgates/main/phaseOPEN.
 
 - **P6 actual current STATUS Core service binding CLAIM (ROOT01a187fc / win-naji):** b136a942fa8628d8 BEFORE source; same Coreauthor CACHE-only owns NEWbrain_status_listener.py/brain.py/NEWtest_brain_status_listener.py afterendpointREADY sealed. Fixedstatus/status-current.sock withinEXISTING protectedcontextmount; nativeCore:brainrun0660, existingbrainrunmembersCore+attestd, exactsameRuntime/publisher/producer/RPC/lifecycle. Brainlinksolefile/runner-onlyallowlist unchanged; no newmount/group/verb/RouterOS. Custody/stale/foreignpath/ownedcleanup failclosed; <=390CORE incltests precoord. ActualCore1001↔1120/RO/P0/IMAGE/factory/gates/review/main/phase proofOPEN untiltested.

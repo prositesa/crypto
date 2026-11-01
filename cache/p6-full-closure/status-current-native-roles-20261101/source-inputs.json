@@ -1,0 +1,53 @@
+{
+  "source_root": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9",
+  "head_claim_only": "59e13d4c0f7e6dba84f199a1e72bdb7c3fa7575e (docs-only HEAD movement accepted; no Git used)",
+  "hashes": {
+    "src/trader/sys/service/brain_status_listener.py": "70c533d81178a2798094b3dbe03406f9b4c8aec73fce16dde6b6cf33052000d0",
+    "src/trader/sys/service/brain_status_rpc.py": "a6b6431d8c7927031d0ae0e944fbd35175a2680633d25d82d3378fb07175051e",
+    "src/trader/sys/service/brain_status_current.py": "f9943c8ad65e83db179f9cf26d448e0e0c9ccdff790538487a27a3f4979882a9",
+    "src/trader/sys/service/server.py": "3b8e22d83abbdcf3c81cb705f661468b9cb7046c9431bc25a8815ef0ef6f23ed",
+    "src/trader/sys/service/brain_status_query.py": "fa7c2e4ce3bc150cc91454a9d0a9cbe632a8e3fd3dd47040a4a5fbc54bac8cc0",
+    "src/trader/sys/service/brain_status_framing.py": "fcb29dc8fb3d392641c892a3060f8e2b853897e1027f7e96fa698fa78cae338e",
+    "src/trader/sys/service/brain_account_context.py": "362f6517460d8617ae01a1893917ed9ea8633fdf69bfbf62694c5c0b9dee83ff",
+    "src/trader/sys/service/brain_installation.py": "55ae3f2eb211cd13dcafc876a34a6b47fd62f2836048762fd5f5c1e3aff62536",
+    "src/trader/agent/brain/runtime.py": "02cd62747742cb395bc1722f162ff2147e0f9f10017c035d2d260a594e2e9a15",
+    "src/trader_safebox/attestd/status_core_custody.py": "74f618910ce20b20261629d8fd9ebad2fae8883f88e0c6ffc03eb8401a56921e",
+    "src/trader_safebox/attestd/status_core_rpc.py": "680f2a5048640e5acc5c1ed3747fe915f40a5f1d2a6cca8b08f79218a013566b",
+    "src/trader_safebox/attestd/status_current_wire.py": "e73230ee6685dbb1637bd2395fe3b0c5a209305ccc4816ae21379317366ab7cb",
+    "src/trader_safebox/attestd/status_current_release.py": "f6518cdb3dc6428444da27a924f6cbdf3becad4f03113d196721498a281a3f72",
+    "src/trader_safebox/attestd/status_execution.py": "428ff785f0d5d3d4d5f4e265386ccbf73f233a1e76f86dd617536ffa3421813a",
+    "src/trader_safebox/attestd/status_protocol.py": "7fee150d4d7c4c6ae02aa3b9ea41ece364fb7e35b8f96da18e238fad6607b459",
+    "src/trader_safebox/attestd/helper_client.py": "8a515c868fc809962c1f5bf83ec0f8d798e01bb6487b55a25b3586cd639f7f8e",
+    "src/trader_safebox/attestd/accounts.py": "690170e1046337c4801aab254dfdbd0a82776be341fd5dff0e7d35e8fa0d235a",
+    "src/trader_safebox/attestd/runtime.py": "fffcb354acdba34c7ae22e09a94ad6d131f0d9f518b3c6014bccb2e3a8d6d506",
+    "tests/unit/brain/test_admin.py": "a632a2f530d7ba3c41a86d1596c557658fbcc59b9cd5e69595171327447085dd",
+    "tests/unit/brain/test_admin_accounts.py": "6fcd6804a827043a2da4949504c032ec42a6901b89693c0ad5e916bd4882e381",
+    "tests/unit/brain/test_budget.py": "d5f6d88d6d93c61814f8e75d895e90dc70c9c6af3c7af17cf557f397a5de3056",
+    "tests/unit/brain/test_runtime.py": "27a841cac2e5cd20f7300730da55e0980764e8ce8c4f71367a986ca24307db33",
+    "tests/unit/config/support.py": "759d1fda5bf1ed61a71f659e8d46888a9b82e7c1cadb882ab1b90212cc45b5bd",
+    "pyproject.toml": "ce01fa674d0aaeaeabf70686ed79059981547f4b208a4de8b149c80662582ee6",
+    "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+    "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46",
+    "scripts/linux_gate.py": "178b6c94c525a5b996c9fa0c0a6440eafa49ffa9ffb518865175609aed5e8107",
+    "scripts/linux-runner.Dockerfile": "23fd6428b283d635ec0d2557a2231a0419b03d392de72be14613f2bec2161edf"
+  },
+  "prefixes_checked": {
+    "src/trader/sys/service/brain_status_listener.py": "70c533",
+    "src/trader/sys/service/brain_status_rpc.py": "a6b643",
+    "src/trader/sys/service/brain_status_current.py": "f994",
+    "src/trader_safebox/attestd/status_core_custody.py": "74f618",
+    "src/trader_safebox/attestd/status_core_rpc.py": "680f2",
+    "src/trader_safebox/attestd/status_current_release.py": "f651",
+    "src/trader_safebox/attestd/runtime.py": "fffcb",
+    "src/trader_safebox/attestd/status_execution.py": "428ff"
+  },
+  "all_bases_read_only": true,
+  "only_direct_components_called": [
+    "Core BrainStatusListener/CoreStatusCurrentProducer/StatusCurrentRpc",
+    "SafeBox core_custody/StatusCoreRpc"
+  ],
+  "unexecuted_production_composition_dependencies": [
+    "SafeBox status_current_release/status_execution/runtime",
+    "official Root helper/CLI/Runner/authenticated HUMAN/factory"
+  ]
+}

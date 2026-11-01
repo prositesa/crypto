@@ -1,0 +1,91 @@
+{
+  "CLI": [
+    "<gate.VENV_PYTHON>",
+    "-I",
+    "-B",
+    "/witness/native_status_roles.py",
+    "core|sbox"
+  ],
+  "parent_only": "parent/ new owner code; do not edit files/",
+  "group_precondition": "Real brainrun name=>GID1110 in BOTH fresh owned private containers. Parent real groupadd only after native fixed-file custody checks; never host/product image or grp monkeypatch.",
+  "mount_matrix": {
+    "both": {
+      "/src": [
+        "bind",
+        "frozen-source",
+        true
+      ],
+      "/root-clock-frozen-manifest.json": [
+        "bind",
+        "frozen-manifest",
+        true
+      ],
+      "/witness": [
+        "bind",
+        "closed-instrumentation",
+        true
+      ],
+      "/scratch": [
+        "volume",
+        "owned-context",
+        false
+      ],
+      "/installation-prepare": [
+        "volume",
+        "owned-installation",
+        false
+      ],
+      "/run/trader-brain-installed": [
+        "volume",
+        "owned-installation",
+        true
+      ]
+    },
+    "Core_only": {
+      "/run/trader-brain-context": [
+        "volume",
+        "owned-context",
+        false
+      ]
+    },
+    "SBox_only": {
+      "/run/trader-brain-context": [
+        "volume",
+        "owned-context",
+        true
+      ]
+    }
+  },
+  "runtime_resource_contract": "Each ownedCIDRoot0/defaultcap/no additions/netnone/4g/TTYfalse/OpenStdintrue/privateRWrootfs; same six official slots, exact owned fullCID remove+absence and own two volume identities. No --pid=host/container, no tmpfs/extra anonymous mounts.",
+  "schedule": [
+    "Create/start both via own six-slot controls; parent outerdriver arming/official wait is outside role15s budgets.",
+    "Release SBox outerbarrier -> fixed Root prep subprocess and fixture.prepared then fixture.prep-reaped.",
+    "Release Core outerbarrier -> core.ready; send SBox innerR+EOF.",
+    "Read Core nativeprobe and actual SBox outcome; run UID1000 even when known query refusal.",
+    "After SBox exit/reap, send CoreF+EOF before slow inventory work; collect Core done/role.closed/root.done.",
+    "Strict actual metadata/image/ZIP/alltracked/instrumentation before+after; paths/FDs/children/contexts/owned resources complete before positive qualification."
+  ],
+  "reused_API_note": "Old public run_owned_slot supports ONEvolume/ONECID only; parent must adapt a CLOSED2CID/2volume scheme, not call it unchanged or loosen metadata. resource_profile/normalization/6slot ownership semantics reused.",
+  "references": {
+    "test_admin_native.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\takeover\\codex-p5-20261031\\e17-native-admin-peer-v1\\wrapper-v2\\test_admin_native.py",
+      "sha256": "fdfd589f89ab4ce0c833af4dfd9263352d241e9c8ceef7e596750e70b63572cd",
+      "lines": 612
+    },
+    "container_driver.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\takeover\\codex-p5-20261031\\e17-native-admin-peer-v1\\wrapper-v2\\container_driver.py",
+      "sha256": "99df0ec898a6f24f31d3cb6c97cfaeaf26033ac14e1b1b39b701a4c8b80275b3",
+      "lines": 586
+    },
+    "owned_context_resource.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\takeover\\codex-p5-20261031\\e17-native-admin-peer-v1\\wrapper-v2\\owned_context_resource.py",
+      "sha256": "378a1f91d4bc76145f46990da77bc54c56ab8dfd6fd928518bbac4f76a11b9e8",
+      "lines": 488
+    },
+    "runner.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\takeover\\codex-p5-20261031\\e17-native-admin-peer-v1\\wrapper-v2\\runner.py",
+      "sha256": "260056638481d091ffad39c357f3ad73adbe936be3e3e306ea1ac894ac317eb4",
+      "lines": 809
+    }
+  }
+}

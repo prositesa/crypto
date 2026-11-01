@@ -1,0 +1,31 @@
+{
+  "source": "202b62f4249df174940910d27e2875eda3eed7e4",
+  "archive": "6bb44c8138b98a81d4cdce972ec9c749d3f9d3bf8a0bac52c1ef19f669f53a6c",
+  "files": {
+    "src/trader/store/repos/admin.py": "89a33651c397d4db555a781ebfca757c467d8bd297c3f21a04eac0b9c70b7da5",
+    "src/trader/sys/service/admin_reads.py": "b7edcc3e467ee8f5f0737533c38ba39f2d5b0bf2134ffb917747ff6eab3ab90b",
+    "tests/unit/service/test_admin_fills.py": "f25a4c84e857056d2ec85ca9e58b568d58b2f3483d8f3cf7be5e4a5a65b7a600",
+    "src/trader/store/runtime.py": "f1723706fdeaae1bfff32002ce7102182ac9414ae41bc9d22a913cb43de94609",
+    "src/trader/sys/service/admin_composition.py": "fc173832dcc1ed2296ce6e32b91648ece375338c6d84cb287122abfe8990c4bd",
+    "src/trader/sys/service/app.py": "8fe1f88ca0f8a75fb6ecd04004c416f04a3c8fa26a2d431936bcf5b6718d458e",
+    "tests/unit/service/test_admin_composition.py": "ca3b3288d9c84e17fba24e9aa2093856a7fa5636350797aac7b1b29f8c6bd27d"
+  },
+  "commands": [
+    "ruff check --no-cache",
+    "ruff format --check --no-cache",
+    "python -I -m mypy --cache-dir <taskcache>/mypy-cache --strict"
+  ],
+  "exact_operands": [
+    "src/trader/store/repos/admin.py",
+    "src/trader/sys/service/admin_reads.py",
+    "tests/unit/service/test_admin_fills.py",
+    "src/trader/store/runtime.py",
+    "src/trader/sys/service/admin_composition.py",
+    "src/trader/sys/service/app.py",
+    "tests/unit/service/test_admin_composition.py"
+  ],
+  "all_exit": 0,
+  "log_sha256": "dc9f827767864b55e8e8b8d027a4a0f386ce6b82e933ca459da1f0b5edf56634",
+  "read_only_future_test_inputs": "same uncomposed live.stop test untouched; no other absenteffect owner fabricated",
+  "original_failures_preserved": true
+}

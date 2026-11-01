@@ -1,0 +1,181 @@
+{
+  "format": "native-status-role-events.v1",
+  "transport": "one compact JSON document per stdout line; discriminator event; private Root IPC uses retained SOCK_SEQPACKET helper",
+  "events": {
+    "sbox.done": {
+      "keys": [
+        "connections",
+        "core_modules_imported",
+        "event",
+        "fixed_readonly_custody_passed",
+        "identity",
+        "metadata_probe_request_bytes",
+        "observation",
+        "pid_namespace",
+        "probe_core_peer",
+        "production_query_succeeded",
+        "query_failure_class"
+      ],
+      "source": "native_status_roles.py"
+    },
+    "forbidden.done": {
+      "keys": [
+        "core_peer",
+        "event",
+        "identity",
+        "refused_with_eof",
+        "request_bytes"
+      ],
+      "source": "native_status_roles.py"
+    },
+    "core.done": {
+      "keys": [
+        "endpoint_removed",
+        "event",
+        "journal_unchanged_by_queries",
+        "query_has_owned_identity",
+        "status_and_login_permits_removed"
+      ],
+      "source": "native_status_roles.py"
+    },
+    "fixture.prep-reaped": {
+      "keys": [
+        "core_modules_in_parent",
+        "event",
+        "wait_status"
+      ],
+      "source": "native_status_roles.py"
+    },
+    "root.done": {
+      "keys": [
+        "core_context_entries_after",
+        "event",
+        "mode",
+        "owned_children_reaped",
+        "owned_fds_closed",
+        "positive",
+        "private_data_removed",
+        "target_or_factory_acceptance"
+      ],
+      "source": "native_status_roles.py"
+    },
+    "role.closed": {
+      "keys": [
+        "event",
+        "identity"
+      ],
+      "source": "native_status_roles.py"
+    },
+    "core.ready": {
+      "keys": [
+        "acceptor_state_before_native_probe",
+        "event",
+        "identity",
+        "pid_namespace",
+        "socket_inode"
+      ],
+      "source": "native_status_roles.py"
+    },
+    "core.native-probe": {
+      "keys": [
+        "connection",
+        "credentials",
+        "event",
+        "not_trace_of_second_connection",
+        "probe_fd_closed",
+        "request_bytes"
+      ],
+      "source": "native_status_roles.py"
+    },
+    "role.error": {
+      "keys": [
+        "class",
+        "event",
+        "role"
+      ],
+      "source": "native_status_roles.py"
+    },
+    "fixture.prepared": {
+      "keys": [
+        "ManualClock_zero_freshness_DATA",
+        "context",
+        "domain_from_actual_frozen_Core_reader",
+        "event",
+        "installation_DATA_only",
+        "installation_sha256",
+        "installed_ro_view",
+        "kernel_global_qualified_by_reader"
+      ],
+      "source": "prepare_fixture.py"
+    }
+  },
+  "identity_keys": [
+    "pid",
+    "start_ticks",
+    "uids",
+    "gids",
+    "groups",
+    "caps",
+    "nnp"
+  ],
+  "identity_caps_keys": [
+    "CapInh",
+    "CapPrm",
+    "CapEff",
+    "CapBnd",
+    "CapAmb"
+  ],
+  "closed_values": {
+    "roles": {
+      "core": {
+        "uid_gid": 1001,
+        "groups": [
+          1004,
+          1110
+        ]
+      },
+      "sbox": {
+        "uid_gid": 1120,
+        "groups": [
+          1110
+        ]
+      },
+      "forbidden": {
+        "uid_gid": 1000,
+        "groups": [
+          1110
+        ],
+        "membership_DATA_only": true
+      }
+    },
+    "global_time_domain": "kernel-global",
+    "namespace_domain_regex": "time:\\[[1-9][0-9]*\\]",
+    "core_acceptor_state": "CORO_CREATED",
+    "core_socket_mode_decimal": 49584,
+    "ordinary_role_exit": 0,
+    "fork_role_error_exit": 70,
+    "SBox_root_expected_query_refusal_exit": 1
+  },
+  "constraints": {
+    "core.ready": "native identity Core1001/caps0/NNP1; actual coroutine state measured before metadata accept",
+    "core.native-probe": "separate connection1/no request; native measured tuple [pid>=0,1120,1120]; fd actually closed; NOT a trace/authorization of query connection2",
+    "sbox.done": "nativeUID1120/caps0/NNP1; core_modules_imported false measured; connections2; native peer [pid>=0,1001,1001]; query_succeeded bool; failureclass HelperHeldError or null; genuine product query only",
+    "forbidden.done": "nativeUID1000/caps0/NNP1 with supplementary1110 DATA; no request bytes and EOF within2s (<5s frame budget). A pid0 common refusal does NOT isolate UID branch.",
+    "fixture.prep-reaped": "fixed subprocess returned0/was waited before1120; no Core modules in Rootparent",
+    "core.done": "actual listener/runtime close; status/login permits and socket absent; unchanged journal before close; owned identity bool is metadata observation only",
+    "root.done": "mode core|sbox; positive is per-mode (Core lifecycle, Sbox query); children reaped and FD inventory held; Core private data absent; Core context dirs empty; not target/factory acceptance",
+    "role.error": "closed exception class only; no raw error args or trace; causes exit70. Rootpreconditions/prepfailure may have no root.done and must remain unqualified."
+  },
+  "stdin_commands": {
+    "outer_parent_barrier": "parent-owned only, outside role program",
+    "Sbox_after_Core_ready": "exact bR followed by EOF",
+    "Core_after_SBox_exit_even_query_failure": "exact bF followed by EOF",
+    "role_command_deadline_seconds": 15,
+    "native_query_deadline_ms": 5000
+  },
+  "unexpected_fields": "strict judge refuses; no success from class/EOF alone",
+  "source_hashes": {
+    "native_status_roles.py": "4bacae20f4013e71368237439cd1ec946c49ef99df75c6388f85091a2096ebf3",
+    "prepare_fixture.py": "a699261c29c2dc36fd53274f5e62cbe5413853674d669b93172871128d5d1912"
+  }
+}

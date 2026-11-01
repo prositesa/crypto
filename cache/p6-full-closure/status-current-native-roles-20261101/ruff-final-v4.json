@@ -1,0 +1,68 @@
+[
+  {
+    "file": "native_status_roles.py",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\pyproject.toml",
+      "--stdin-filename",
+      "tests/probes/native_status_roles.py",
+      "-"
+    ],
+    "exit": 1,
+    "stdout": "unused-noqa: [*] Unused `noqa` directive (non-enabled: `S603`)\n   --> tests\\probes\\native_status_roles.py:402:26\n    |\n400 |     data_identity = None\n401 |     if role == \"sbox\":\n402 |         subprocess.run(  # noqa: S603 -- One fixed Root-only fixture program, not caller execution.\n    |                          ^^^^^^^^^^^^\n403 |             [sys.executable, \"-I\", \"-B\", \"/witness/prepare_fixture.py\"],\n404 |             stdin=subprocess.DEVNULL,\n    |\nhelp: Remove unused `noqa` directive\n    |\n401 |     if role == \"sbox\":\n    -         subprocess.run(  # noqa: S603 -- One fixed Root-only fixture program, not caller execution.\n402 +         subprocess.run(\n403 |             [sys.executable, \"-I\", \"-B\", \"/witness/prepare_fixture.py\"],\n    |\n\nFound 1 error.\n[*] 1 fixable with the `--fix` option.\n",
+    "stderr": ""
+  },
+  {
+    "file": "native_status_roles.py",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\pyproject.toml",
+      "--stdin-filename",
+      "tests/probes/native_status_roles.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "file": "prepare_fixture.py",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\pyproject.toml",
+      "--stdin-filename",
+      "tests/probes/prepare_fixture.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "file": "prepare_fixture.py",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\pyproject.toml",
+      "--stdin-filename",
+      "tests/probes/prepare_fixture.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+]

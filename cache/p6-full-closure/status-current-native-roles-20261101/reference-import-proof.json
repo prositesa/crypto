@@ -1,0 +1,36 @@
+{
+  "reference_sha256": "fdfd589f89ab4ce0c833af4dfd9263352d241e9c8ceef7e596750e70b63572cd",
+  "top_level_imports": [
+    "from __future__ import annotations",
+    "import ctypes",
+    "import errno",
+    "import hashlib",
+    "import json",
+    "import os",
+    "import re",
+    "import resource",
+    "import select",
+    "import signal",
+    "import socket",
+    "import stat",
+    "import struct",
+    "import sys",
+    "from contextlib import suppress",
+    "from pathlib import Path",
+    "from typing import TYPE_CHECKING, cast"
+  ],
+  "nonexecuted_TYPE_CHECKING_imports": [
+    "from trader.store.runtime import ExecutionStoreRuntime",
+    "from trader.sys.service.server import PublicMarketHub",
+    "from trader_domain.admin_wire import AdminReply, AdminRequest",
+    "from trader_domain.health_wire import CoreHealth"
+  ],
+  "future_annotations": true,
+  "TYPE_CHECKING_imported_from_stdlib_typing": true,
+  "run_name": "native_status_fixed_support (not __main__)",
+  "class_bodies_only_docstrings_or_pass": true,
+  "function_definitions_no_decorators_and_constant_defaults": true,
+  "no_Core_imports_executed_at_top_level": true,
+  "actual_runtime_census": "source asserts no trader/trader.* before and after SBox product imports; no sys.modules deletion/assignment exists",
+  "prep_process": "fixed subprocess -I -B, check=True, waited before1120; only that separate Root process loads qualified Core domain reader"
+}

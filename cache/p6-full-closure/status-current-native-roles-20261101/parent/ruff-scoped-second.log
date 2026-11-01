@@ -1,0 +1,14 @@
+B007 Loop control variable `lookup` not used within loop body
+  --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\status-current-native-roles-20261101\parent\container_driver.py:34:9
+   |
+32 |     """Only the fixed group inside our private, already-inspected container."""
+33 |     found: list[grp.struct_group | None] = []
+34 |     for lookup, value in ((grp.getgrnam, "brainrun"), (grp.getgrgid, 1110)):
+   |         ^^^^^^
+35 |         try:
+36 |             found.append(grp.getgrnam(value) if isinstance(value, str) else grp.getgrgid(value))
+   |
+help: Rename unused `lookup` to `_lookup`
+
+Found 1 error.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

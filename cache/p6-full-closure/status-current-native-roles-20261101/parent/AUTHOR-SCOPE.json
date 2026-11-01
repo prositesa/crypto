@@ -1,0 +1,22 @@
+{
+  "format": "p6.status-native.parent-author.v1",
+  "claim": "../PARENT-WRAPPER-SUBLEASE-before-code.json",
+  "writes": "parent/ only",
+  "native_executed": false,
+  "projection": {
+    "base_head": "59e13d4c0f7e6dba84f199a1e72bdb7c3fa7575e",
+    "base_files": 2227,
+    "execution_files": 2226,
+    "excluded": [
+      "deploy/router/bootstrap.toml"
+    ],
+    "bootstrap_body_read_or_copied": false
+  },
+  "limits": {
+    "outer_slot_window_s": 7200,
+    "case_s": 300,
+    "role_s": 15,
+    "query_ms": 5000
+  },
+  "size_status": "TO_BE_MEASURED; cache witness is not PR ready"
+}

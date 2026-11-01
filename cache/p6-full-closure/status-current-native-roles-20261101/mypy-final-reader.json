@@ -1,0 +1,20 @@
+{
+  "argv": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+    "-I",
+    "-B",
+    "-m",
+    "mypy",
+    "--strict",
+    "--config-file",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\pyproject.toml",
+    "--cache-dir",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\status-current-native-roles-20261101\\mypy-cache-v6",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\status-current-native-roles-20261101\\files\\native_status_roles.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\status-current-native-roles-20261101\\files\\prepare_fixture.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\deploy\\router\\brain_release.py"
+  ],
+  "exit": 1,
+  "stdout": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\status-current-native-roles-20261101\\files\\native_status_roles.py:223: error: Module \"trader.sys.service.brain_status_rpc\" does not explicitly export attribute \"peer_identity\"  [attr-defined]\nFound 1 error in 1 file (checked 3 source files)\n",
+  "stderr": ""
+}

@@ -69,6 +69,15 @@ class ExecutionStoreRuntime:
             raise WriterClosedError("EXECUTION_STORE_NOT_OPEN")
         return self._core
 
+    @property
+    def core_writer(self) -> WriterThread:
+        """The same opened native Core owner, never a new writer or admission grant."""
+        with self._lock:
+            owner = self._core_owner()
+            # Reuse the registered finite wait and original FULL/file/lock checks.
+            owner.call(lambda _writer: None, wait_timeout_ms=self.journal_timeout_ms)
+            return owner
+
     def _make_store(self) -> Store:
         # Called by WriterThread on its actual owning thread, before exposure.
         self._store = Store(self.clock)

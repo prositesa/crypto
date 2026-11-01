@@ -34,6 +34,7 @@ from trader.store import DatabaseSettings, SqliteGradeRecord, core_database_sett
 from trader.store.migrate import SchemaFact
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.control.emergency_mode import FLAG as EMERGENCY_FLAG
+from trader.sys.service.admin_composition import AdminServerFactory
 from trader.sys.service.server import CoreServer, PublicMarketHub
 from trader_domain.clock import Clock, SystemClock
 from trader_domain.health_wire import CoreHealth
@@ -191,13 +192,15 @@ def production_ports(settings: Settings, descriptor: KeyDescriptor, log: JsonLog
     """Bind actual native owners; no injected policy, fake engine or readiness flag."""
     timeout_ms = _journal_timeout_ms(settings)
     clock = SystemClock()
+    store = ExecutionStoreRuntime(clock, journal_timeout_ms=timeout_ms)
     return ServicePorts(
         clock=clock,
-        store=ExecutionStoreRuntime(clock, journal_timeout_ms=timeout_ms),
+        store=store,
         wiring=BinanceMarketWiring.production(settings),
         vault=NativeVault(clock, descriptor, log),
         socket_gid=grp.getgrnam("coresock").gr_gid,
         log=log,
+        server_factory=AdminServerFactory(store),
     )
 
 

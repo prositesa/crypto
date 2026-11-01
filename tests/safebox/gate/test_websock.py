@@ -901,3 +901,125 @@ def test_a_session_ran_healthily_only_when_live_for_healthy_s(
         stop.set()
         thread.join(10)
     assert results == [healthy]
+
+
+@pytest.mark.parametrize(
+    ("segment", "field"),
+    [
+        ("BYBIT_LINEAR", "apiKey"),
+        ("BYBIT_LINEAR", "sign"),
+        (OKX_SWAP, "apiKey"),
+        (OKX_SWAP, "passphrase"),
+        (OKX_SWAP, "sign"),
+        (OKX_BUSINESS, "apiKey"),
+        (OKX_BUSINESS, "passphrase"),
+        (OKX_BUSINESS, "sign"),
+    ],
+)
+@pytest.mark.parametrize("encoded", [False, True])
+def test_actual_sent_authentication_echo_is_withheld_with_gap_before_next_event(
+    certs: Certs, relay: Relay, segment: str, field: str, encoded: bool
+) -> None:
+    """Synthetic TLS venue echoes the actual captured auth, not a regenerated signature."""
+    spec = spec_of(segment)
+    ws = WsFake(certs, spec.venue)
+    collected = Collected(relay.attach(spec.venue))
+    stop, thread = running(session(certs, spec, ws, relay))
+    try:
+        assert ws.subscribed.wait(10)
+        assert wait_until(lambda: collected.has(None))
+        collected.items.clear()
+        auth = json.loads(ws.received[0])
+        value = (
+            auth["args"][0 if field == "apiKey" else 2]
+            if spec.venue is Venue.BYBIT
+            else auth["args"][0][field]
+        )
+        assert type(value) is str
+        assert value
+        base = {"topic": "order"} if spec.venue is Venue.BYBIT else {"arg": {"channel": "orders"}}
+        echo = json.dumps({**base, "data": [{"note": value}]})
+        if encoded:
+            escaped = "".join("\\u" + format(ord(char), "04x") for char in value)
+            echo = echo.replace(json.dumps(value), '"' + escaped + '"')
+            assert value not in echo
+            assert json.loads(echo)["data"][0]["note"] == value
+        ws.push(echo)
+        event = json.dumps({**base, "data": []})
+        ws.push(event)
+        assert wait_until(lambda: collected.has(event))
+        assert collected.items == [None, event]
+        assert echo not in collected.items
+        assert thread.is_alive()
+    finally:
+        stop.set()
+        thread.join(10)
+        ws.stop()
+    assert not thread.is_alive()
+
+
+@pytest.mark.parametrize(
+    ("segment", "field"),
+    [
+        ("BYBIT_LINEAR", "apiKey"),
+        ("BYBIT_LINEAR", "sign"),
+        (OKX_SWAP, "apiKey"),
+        (OKX_SWAP, "passphrase"),
+        (OKX_SWAP, "sign"),
+        (OKX_BUSINESS, "apiKey"),
+        (OKX_BUSINESS, "passphrase"),
+        (OKX_BUSINESS, "sign"),
+    ],
+)
+@pytest.mark.parametrize("echo_mode", ["duplicate-value", "duplicate-key", "malformed"])
+def test_duplicate_or_malformed_encoded_sent_auth_is_withheld_before_normal_event(
+    certs: Certs,
+    relay: Relay,
+    segment: str,
+    field: str,
+    echo_mode: str,
+) -> None:
+    """Real synthetic TLS session: every echoed byte comes from its captured sent login."""
+    spec = spec_of(segment)
+    ws = WsFake(certs, spec.venue)
+    collected = Collected(relay.attach(spec.venue))
+    stop, thread = running(session(certs, spec, ws, relay))
+    try:
+        assert ws.subscribed.wait(10)
+        assert wait_until(lambda: collected.has(None))
+        collected.items.clear()
+        auth = json.loads(ws.received[0])
+        value = (
+            auth["args"][0 if field == "apiKey" else 2]
+            if spec.venue is Venue.BYBIT
+            else auth["args"][0][field]
+        )
+        assert type(value) is str
+        assert value
+        escaped = "".join("\\u" + format(ord(char), "04x") for char in value)
+        quoted = '"' + escaped + '"'
+        base = {"topic": "order"} if spec.venue is Venue.BYBIT else {"arg": {"channel": "orders"}}
+        prefix = json.dumps(base)[:-1] + ',"data":['
+        if echo_mode == "duplicate-value":
+            echo = prefix + '{"note":' + quoted + ',"note":"public-data"}]}'
+            assert json.loads(echo)["data"][0]["note"] == "public-data"
+        elif echo_mode == "duplicate-key":
+            echo = prefix + "{" + quoted + ':"first",' + quoted + ':"public-data"}]}'
+            assert json.loads(echo)["data"][0][value] == "public-data"
+        else:
+            echo = prefix + '{"note":' + quoted + "}"
+            with pytest.raises(ValueError, match="delimiter"):
+                json.loads(echo)
+        assert value not in echo
+        ws.push(echo)
+        event = json.dumps({**base, "data": []})
+        ws.push(event)
+        assert wait_until(lambda: collected.has(event))
+        assert collected.items == [None, event]
+        assert echo not in collected.items
+        assert thread.is_alive()
+    finally:
+        stop.set()
+        thread.join(10)
+        ws.stop()
+    assert not thread.is_alive()

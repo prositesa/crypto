@@ -1,0 +1,25 @@
+{
+  "owner": "ROOT01a187fc/win-naji; CoreauthorCACHE-only",
+  "files": [
+    "src/trader_safebox/attestd/status_execution.py",
+    "tests/safebox/attestd/test_status_slot_ownership.py"
+  ],
+  "before": {
+    "src/trader_safebox/attestd/status_execution.py": "ed88e89dad890f3dae78ef31ca3321ed9e5c095c3a7174f79624bb0f883ac5ed",
+    "tests/safebox/attestd/test_status_slot_ownership.py": null
+  },
+  "same_integrated_reviewer_finding": "STATIC_CAUSAL_PATH_NEEDS_NATIVE_WITNESS: identity.current overwrites_owned[provider] beforeSlotPool.acquire; refusedsecondSTATUS caninvalidateownedidentityoffirstrunningoperation",
+  "goal": "Reserveactualsameprovider slotbeforemutable/currentidentity preflight; keepfullvalidation/Clock/freshness/isidentity/protectedrelease/permit checks andallcleanupdebt semantics. Oneconcreteavailabilityfix notnewauthority.",
+  "witness": "ActualHelperStatusExecution+actualStatusIdentityRpc+AccountBindings/HelperClient/SlotPool; unitrelease/permit/Clock leavesexplicitDATA, blockfirstownedhelperstart, secondrequestmustSLOT_BUSYwithoutpreflight/identitymutation, firstcodecontinuesrevalidate. No fakeRootsuccess orCLIreadiness. Test-onlybaselinebeforeproductionfix; authorno native.",
+  "budget": "SBOX200actualgoalincludingalltest/sourceadd-delete/MF/coord; holdhonestlyifover",
+  "rootexclusive": [
+    "MF",
+    "scope",
+    "HANDOFF",
+    "git",
+    "native",
+    "gates",
+    "review",
+    "merges"
+  ]
+}

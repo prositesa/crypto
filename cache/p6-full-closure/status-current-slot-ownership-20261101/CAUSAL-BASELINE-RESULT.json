@@ -1,0 +1,21 @@
+{
+  "head": "85e6e475aa96f72f1860b4b86d7aa855a5537278",
+  "archive_sha256": "e7f62f1f5c716a716437e5ce85cdd4af90884430555714fad152e6f273837cde",
+  "native": "ARM",
+  "execution_files": 2211,
+  "wrapper_remains_RED_qualified_false": true,
+  "actual_test_body_failed": {
+    "id": "attestd/test_status_slot_ownership.py::test_busy_duplicate_never_overwrites_first_actual_owned_identity",
+    "kind": "failed",
+    "fingerprint": "d757f64b5d9b9a267a64ba65e1d64848dd07f64de2fb826ed588e261d9850b68",
+    "lines": [
+      "E           trader_safebox.attestd.helper_client.HelperHeldError: foreign STATUS observation"
+    ]
+  },
+  "exact_genuine_causal_path": "duplicateactualSTATUSreturnedSLOT_BUSY thenactualStatusIdentityRpc.revalidate(originalA) refusedforeign; firsthelperblocked beforeanyRootrequest andknownnoStart cleanup completed",
+  "source_pack_job_cleanup_included_hashes_held": true,
+  "log_sha256": "d72eab8b63042afb8d270c6dd3a611ec18b22ba6c92847d344a0291a87026b21",
+  "no_collection_config_error": true,
+  "no_authority_bypass_or_Root_success": true,
+  "fix_UNAPPLIED": true
+}

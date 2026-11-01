@@ -1,0 +1,40 @@
+{
+  "SBOX200_metadata_inclusive": {
+    "MF_blank_separators": 2,
+    "MF_new_test_FILE": 4,
+    "MF_source_hash_update": 1,
+    "companion_coord_reserved": 7,
+    "new_NET_grants": 0,
+    "new_test": 170,
+    "source_added": 1,
+    "source_deleted": 1,
+    "total": 186
+  },
+  "after_sha256": "69254e46d9a9a97baaae9de11a7ca031952910cc318b453791e76630ea824a03",
+  "baseline": "Test-only READY below; actual baseline nativeUNRUN. Do not adopt source fix until parent records causal baseline.",
+  "before_sha256": "ed88e89dad890f3dae78ef31ca3321ed9e5c095c3a7174f79624bb0f883ac5ed",
+  "claim_sha256": "b7db0415f2209aff24bd1c0585086cb47c4b38f46236104bc9c790a6415f2f2d",
+  "format": "sbox.status-slot.source-proof.v1",
+  "full_preflight_and_all_other_functions_and_guards_AST_exact": true,
+  "inputs_CAS_before_after_held": {
+    "src/trader_safebox/attestd/accounts.py": "690170e1046337c4801aab254dfdbd0a82776be341fd5dff0e7d35e8fa0d235a",
+    "src/trader_safebox/attestd/helper_client.py": "8a515c868fc809962c1f5bf83ec0f8d798e01bb6487b55a25b3586cd639f7f8e",
+    "src/trader_safebox/attestd/slots.py": "d9c1f585d8fc2f206ba5d9ac1f98306af9ec941c261b4f7a0eb1e2c9c01c9252",
+    "src/trader_safebox/attestd/status_current_release.py": "f6518cdb3dc6428444da27a924f6cbdf3becad4f03113d196721498a281a3f72",
+    "src/trader_safebox/attestd/status_execution.py": "ed88e89dad890f3dae78ef31ca3321ed9e5c095c3a7174f79624bb0f883ac5ed",
+    "src/trader_safebox/attestd/status_identity_match.py": "c1ebe574265e6917d133fc1439c9a693adc228379b714be0d21a1d06a2c4b622",
+    "src/trader_safebox/attestd/status_identity_rpc.py": "1202737bc0a9fa1c943716c00d9be3c3ceda89fee270bc2d8e1a40890446d898",
+    "tests/safebox/attestd/test_account_status_operation.py": "7f4976fdb3cad041b6e2ffc3b7c82e63e8bd3d281b7e6e83d8c2e65030013514",
+    "tests/safebox/attestd/test_status_current_release.py": "03bb50ba2810a7eee32373fc9157ea2e3758acb84e460bc1aa445dfca85e28e2",
+    "tests/safebox/attestd/test_status_identity_match.py": "28c5ce21ebbee47483bf38918ddfda48e5c4fa1046b654e92da3f4569855ffd6"
+  },
+  "literal_selectors_reserved_request_UTF8_LF_AST": "GREEN",
+  "locked_static": "Ruff+formatter both GREEN; strict baseline mypytest1 and fixedactualmodule shadow+test2 GREEN",
+  "native_cleanup_and_unknown_work_debt_finally_AST_exact": true,
+  "no_WT_Git_pytest_native": true,
+  "only_changed_function": "HelperStatusExecution._operate",
+  "order": "absence guard + admission + actual slot acquisition, then existingtry preflight before attemptedTrue; refused/cancelled preflight releases exact lease by existingnotattemptedfinally",
+  "scope": "Actual class identity/slot ownership interference only. Release/permit/Clock/RPC leaves DATA. Controlled helper boundary never opens Root or creates Rootsession; StatusNotStartedError truthful localnoRoot fence, no CLI/cleanup/SIGNEDIN success receipt.",
+  "test_sha256": "92cc903989b7c3779e4e6c86292bab598197930851e3cf4c8713da1c3fdd296b",
+  "whole_module_AST_restores_by_moving_one_assignment_back": true
+}

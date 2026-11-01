@@ -1,0 +1,68 @@
+{
+  "affected_old": [
+    {
+      "basis": "Actual production factory/entrypoint or preserved explicit OwnedServer constructor dependency input",
+      "cases": 1,
+      "selector": "tests/safebox/attestd/test_runtime.py::test_actual_composition_uses_one_shared_slot_pool_and_existing_ports"
+    },
+    {
+      "basis": "Actual production factory/entrypoint or preserved explicit OwnedServer constructor dependency input",
+      "cases": 1,
+      "selector": "tests/safebox/attestd/test_production_inputs.py::test_actual_factory_constructs_one_shared_clock_profile_and_real_owner_graph"
+    },
+    {
+      "basis": "Actual production factory/entrypoint or preserved explicit OwnedServer constructor dependency input",
+      "cases": 2,
+      "selector": "tests/safebox/attestd/test_production_inputs.py::test_real_constructor_failure_closes_owned_helper_resources_once"
+    },
+    {
+      "basis": "Actual production factory/entrypoint or preserved explicit OwnedServer constructor dependency input",
+      "cases": 1,
+      "selector": "tests/safebox/attestd/test_production_inputs.py::test_release_refusal_precedes_listener_and_budget_composition"
+    },
+    {
+      "basis": "Actual production factory/entrypoint or preserved explicit OwnedServer constructor dependency input",
+      "cases": 5,
+      "selector": "tests/safebox/attestd/test_production_inputs.py::test_runtime_stop_closes_connections_then_identity_anchors_and_listener_even_on_error"
+    },
+    {
+      "basis": "Actual production factory/entrypoint or preserved explicit OwnedServer constructor dependency input",
+      "cases": 1,
+      "selector": "tests/safebox/attestd/test_production_inputs.py::test_actual_owned_server_retires_late_writer_before_any_backend_or_slot_admission"
+    },
+    {
+      "basis": "Actual production factory/entrypoint or preserved explicit OwnedServer constructor dependency input",
+      "cases": 2,
+      "selector": "tests/safebox/attestd/test_production_inputs.py::test_actual_shutdown_join_survives_repeated_caller_cancel_and_preserves_cleanup_result"
+    }
+  ],
+  "cases": 4,
+  "execution": "UNRUN by author; only AST selection",
+  "functions": 3,
+  "new": [
+    {
+      "cases": 1,
+      "parameters": [],
+      "selector": "tests/safebox/attestd/test_status_runtime.py::test_default_factory_status_owns_same_live_call_signin_pool_and_native_owners"
+    },
+    {
+      "cases": 2,
+      "parameters": [
+        {
+          "names": "cut",
+          "values": [
+            "approval",
+            "server"
+          ]
+        }
+      ],
+      "selector": "tests/safebox/attestd/test_status_runtime.py::test_factory_partial_initialization_closes_the_only_helper_identity"
+    },
+    {
+      "cases": 1,
+      "parameters": [],
+      "selector": "tests/safebox/attestd/test_status_runtime.py::test_explicit_missing_producers_stay_held_before_any_helper_status_work"
+    }
+  ],
+  "reserved_request_absent": true
+}

@@ -1,0 +1,40 @@
+{
+  "before_sha256": "74839e763bf68610b62dfcfc5032df0dd40aa54401f8488b24029edb34755865",
+  "after_sha256": "70c533d81178a2798094b3dbe03406f9b4c8aec73fce16dde6b6cf33052000d0",
+  "cas_current_implementation": true,
+  "old_methods_ast_held": {
+    "__init__": true,
+    "_current": true,
+    "close": true
+  },
+  "old_module_helpers_ast_held": [
+    "_need",
+    "_group",
+    "_stamp"
+  ],
+  "start_ast_held_after_removing_only": [
+    "fcntl.flock(directory.fd, fcntl.LOCK_EX | fcntl.LOCK_NB)",
+    "directory.check()",
+    "self._recover(group)"
+  ],
+  "new_methods": [
+    "_recover"
+  ],
+  "new_module_helpers": [
+    "_refused"
+  ],
+  "old_constants_exact": true,
+  "old_test_byte_and_ast_exact": "a8cf5c81a3c2e6716928f75731f36862215ab289aaed90b4b1adbce3eb30fd9a",
+  "no_existing_test_changes": true,
+  "new_test_synthetic_child_literal_parses": true,
+  "native_tests_run": false,
+  "core_budget": {
+    "production_added": 55,
+    "production_deleted": 1,
+    "new_test_lines": 263,
+    "source_and_tests_total": 319,
+    "limit": 400,
+    "remaining_for_coordination_and_parent_exact_scope_closure": 81
+  },
+  "whole_previous_module_ast_exact_after_removing_only_declared_imports_helpers_and_three_start_statements": true
+}

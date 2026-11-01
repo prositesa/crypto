@@ -1,0 +1,33 @@
+{
+  "after_fix_failed_plus_new": [
+    {
+      "cases": 1,
+      "parameters": [],
+      "selector": "tests/safebox/attestd/test_status_slot_ownership.py::test_busy_duplicate_never_overwrites_first_actual_owned_identity"
+    },
+    {
+      "cases": 2,
+      "parameters": [
+        {
+          "names": "fault",
+          "values": [
+            "refusal",
+            "cancel"
+          ]
+        }
+      ],
+      "selector": "tests/safebox/attestd/test_status_slot_ownership.py::test_preflight_failure_or_cancellation_releases_reserved_slot_without_root_debt"
+    }
+  ],
+  "baseline_first_only": [
+    {
+      "cases": 1,
+      "parameters": [],
+      "selector": "tests/safebox/attestd/test_status_slot_ownership.py::test_busy_duplicate_never_overwrites_first_actual_owned_identity"
+    }
+  ],
+  "execution": "UNRUN by author. Baseline expected causal RED is not asserted as observed. Parent runs the actual first case on sourceed88 before considering the separate fix.",
+  "new_cases": 3,
+  "new_functions": 2,
+  "reserved_request_absent": true
+}

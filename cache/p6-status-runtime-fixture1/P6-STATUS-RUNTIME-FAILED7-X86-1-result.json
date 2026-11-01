@@ -1,0 +1,80 @@
+{
+  "head": "e61e6b71f132f8a78e04f9ec2056b2128caa20ef",
+  "archive_sha256": "d4ee6e75f65550276a4946c59c6c992196858b945d510cb8797c18256fcb024d",
+  "file_count": 2210,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P6-STATUS-RUNTIME-FAILED7-X86-1",
+  "leg": "B",
+  "selectors": [
+    "tests/safebox/attestd/test_production_inputs.py::test_actual_factory_constructs_one_shared_clock_profile_and_real_owner_graph",
+    "tests/safebox/attestd/test_production_inputs.py::test_runtime_stop_closes_connections_then_identity_anchors_and_listener_even_on_error",
+    "tests/safebox/attestd/test_production_inputs.py::test_actual_owned_server_retires_late_writer_before_any_backend_or_slot_admission"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-status-runtime-fixture1\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-STATUS-RUNTIME-FAILED7-X86-1",
+    "--",
+    "tests/safebox/attestd/test_production_inputs.py::test_actual_factory_constructs_one_shared_clock_profile_and_real_owner_graph",
+    "tests/safebox/attestd/test_production_inputs.py::test_runtime_stop_closes_connections_then_identity_anchors_and_listener_even_on_error",
+    "tests/safebox/attestd/test_production_inputs.py::test_actual_owned_server_retires_late_writer_before_any_backend_or_slot_admission"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 35.23845950001851,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-STATUS-RUNTIME-FAILED7-X86-1",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-11-01T02:32:53.507029+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 67412,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 25.1,
+        "tail": "{\"files\": 2210, \"directories\": 183, \"skipped\": 0}",
+        "files": 2210,
+        "directories": 183,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.6,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 2.5,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 7
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "7fe6fd1f755011306108b7c4efc2bb84733ce8a16ce0b8cc75d8f1bf529082d8"
+}

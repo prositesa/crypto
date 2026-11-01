@@ -1,0 +1,45 @@
+{
+  "ready_sha256": "9e1d1d006f9ca10d1721396bd7885732eb830ca6b52602436de8c1927b5f7d7d",
+  "proposals": {
+    "src/trader_safebox/attestd/status_execution.py": {
+      "file": "../status_execution.after.py",
+      "sha256": "428ff785f0d5d3d4d5f4e265386ccbf73f233a1e76f86dd617536ffa3421813a"
+    },
+    "tests/safebox/attestd/test_status_slot_ownership.py": {
+      "file": "../test_status_slot_ownership.py",
+      "sha256": "f856930eca9f0f6263889630a6b36ed07e491ce2366348853c5bcfe261209f8d"
+    }
+  },
+  "actual_step_numstat": [
+    "2\t2\tdocs/HANDOFF.md",
+    "5\t2\tsrc/trader_safebox/attestd/status_execution.py",
+    "2\t2\tsrc/trader_safebox/data/MANIFEST.toml",
+    "24\t15\ttests/safebox/attestd/test_status_slot_ownership.py"
+  ],
+  "step_not_final_goal_SIZE": true,
+  "all_other_MF_rows_kinds_locks_grants_exact": true,
+  "static_log_sha256": "b89bebd47569c2ace14c63d0754983d7bb3963506036645331d046d31193d4cf",
+  "actual_baseline_before_fix": {
+    "head": "85e6e475aa96f72f1860b4b86d7aa855a5537278",
+    "archive_sha256": "e7f62f1f5c716a716437e5ce85cdd4af90884430555714fad152e6f273837cde",
+    "native": "ARM",
+    "execution_files": 2211,
+    "wrapper_remains_RED_qualified_false": true,
+    "actual_test_body_failed": {
+      "id": "attestd/test_status_slot_ownership.py::test_busy_duplicate_never_overwrites_first_actual_owned_identity",
+      "kind": "failed",
+      "fingerprint": "d757f64b5d9b9a267a64ba65e1d64848dd07f64de2fb826ed588e261d9850b68",
+      "lines": [
+        "E           trader_safebox.attestd.helper_client.HelperHeldError: foreign STATUS observation"
+      ]
+    },
+    "exact_genuine_causal_path": "duplicateactualSTATUSreturnedSLOT_BUSY thenactualStatusIdentityRpc.revalidate(originalA) refusedforeign; firsthelperblocked beforeanyRootrequest andknownnoStart cleanup completed",
+    "source_pack_job_cleanup_included_hashes_held": true,
+    "log_sha256": "d72eab8b63042afb8d270c6dd3a611ec18b22ba6c92847d344a0291a87026b21",
+    "no_collection_config_error": true,
+    "no_authority_bypass_or_Root_success": true,
+    "fix_UNAPPLIED": true
+  },
+  "remedy_native_UNRUN": true,
+  "finalactualPRSIZE": "OPEN afterprerequisiteintegration/currentcoord; 197candidate3coord vs201reserved7 truthful"
+}

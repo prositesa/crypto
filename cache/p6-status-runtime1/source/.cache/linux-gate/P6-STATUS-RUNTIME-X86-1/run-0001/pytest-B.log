@@ -1,0 +1,507 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/safebox/attestd/test_status_runtime.py tests/safebox/attestd/test_runtime.py::test_actual_composition_uses_one_shared_slot_pool_and_existing_ports tests/safebox/attestd/test_production_inputs.py::test_actual_factory_constructs_one_shared_clock_profile_and_real_owner_graph tests/safebox/attestd/test_production_inputs.py::test_real_constructor_failure_closes_owned_helper_resources_once tests/safebox/attestd/test_production_inputs.py::test_release_refusal_precedes_listener_and_budget_composition tests/safebox/attestd/test_production_inputs.py::test_runtime_stop_closes_connections_then_identity_anchors_and_listener_even_on_error tests/safebox/attestd/test_production_inputs.py::test_actual_owned_server_retires_late_writer_before_any_backend_or_slot_admission tests/safebox/attestd/test_production_inputs.py::test_actual_shutdown_join_survives_repeated_caller_cancel_and_preserves_cleanup_result
+.....F...FFFFFF..                                                        [100%]
+=================================== FAILURES ===================================
+_ test_actual_factory_constructs_one_shared_clock_profile_and_real_owner_graph _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a413c009d00>
+
+    def test_actual_factory_constructs_one_shared_clock_profile_and_real_owner_graph(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        identity, clock = release_data(), SystemClock()
+        loads: list[str] = []
+    
+        def protected_budget_leaf() -> AttestdBudgets:
+            loads.append("protected-policy-load")
+            return budget_data()
+    
+        monkeypatch.setattr(owner, "load_transport_budgets", protected_budget_leaf)
+        with trace_actual_owners(monkeypatch) as trace:
+>           composition = owner._production_composition(identity, clock)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/safebox/attestd/test_production_inputs.py:167: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_safebox/attestd/runtime.py:179: in _production_composition
+    identity=StatusIdentityRpc(
+src/trader_safebox/attestd/status_identity_rpc.py:38: in __init__
+    self._release = StatusCurrentRelease(release)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/attestd/status_current_release.py:22: in __init__
+    self._approval = installed_approval(path)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/attestd/sbox_client.py:145: in installed_approval
+    identity = release_identity(release)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/attestd/runtime.py:340: in release_identity
+    require_identity()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def require_identity() -> None:
+        if (
+            sys.platform != "linux"
+            or os.getresuid() != (ATTESTD_UID,) * 3
+            or os.getresgid() != (ATTESTD_UID,) * 3
+            or set(os.getgroups()) != {BRAINRUN_GID}
+        ):
+>           raise StartupHeldError(StartupCode.IDENTITY)
+E           trader_safebox.attestd.runtime.StartupHeldError: HELD_ATTESTD_PROCESS_IDENTITY
+
+src/trader_safebox/attestd/runtime.py:197: StartupHeldError
+_ test_runtime_stop_closes_connections_then_identity_anchors_and_listener_even_on_error[none] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a413c0ba7b0>
+capsys = <_pytest.capture.CaptureFixture object at 0x7a413c0496a0>
+failure = 'none'
+
+    @pytest.mark.parametrize(
+        "failure",
+        ["none", "service.close", "service.wait_closed", "connections.close", "identity.close"],
+    )
+    def test_runtime_stop_closes_connections_then_identity_anchors_and_listener_even_on_error(
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+        failure: str,
+    ) -> None:
+        with trace_actual_owners(
+            monkeypatch,
+            seed_resources=True,
+            close_error=failure == "identity.close",
+        ) as trace:
+            listener = ListenerLeaf(trace.events)
+            captured_servers: list[owner._OwnedServer] = []
+            actual_close_connections = owner._OwnedServer.close_connections
+    
+            def release_leaf(_path: Path) -> owner.ReleaseIdentity:
+                trace.events.append("release.identity")
+                return release_data()
+    
+            def adopt_leaf(_descriptor: int) -> socket.socket:
+                trace.events.append("listener.adopt")
+                return cast("socket.socket", listener)
+    
+            def budget_leaf() -> AttestdBudgets:
+                trace.events.append("protected-policy-load")
+                return budget_data()
+    
+            async def relisten_leaf(_listener: socket.socket, *, timeout_ms: int) -> None:
+                assert timeout_ms == FRAME_MS
+                trace.events.append("listener.relisten")
+    
+            async def start_leaf(self: owner._OwnedServer, _listener: socket.socket) -> asyncio.Server:
+                captured_servers.append(self)
+                trace.events.append("service.start")
+                await attach_waiting_connection(self, trace.events)
+                return cast("asyncio.Server", ServiceLeaf(trace.events, failure))
+    
+            async def close_connections(self: owner._OwnedServer, *, timeout_ms: int) -> None:
+                assert timeout_ms == FRAME_MS + CLEANUP_MS
+                trace.events.append("connections.close")
+                await actual_close_connections(self, timeout_ms=timeout_ms)
+                if failure == "connections.close":
+                    raise owner.StartupHeldError(owner.StartupCode.SHUTDOWN)
+    
+            monkeypatch.setattr(owner, "release_identity", release_leaf)
+            monkeypatch.setattr(owner, "adopt_listener", adopt_leaf)
+            monkeypatch.setattr(owner, "load_transport_budgets", budget_leaf)
+            monkeypatch.setattr(owner, "relisten", relisten_leaf)
+            monkeypatch.setattr(owner._OwnedServer, "start", start_leaf)
+            monkeypatch.setattr(owner._OwnedServer, "close_connections", close_connections)
+            try:
+                stopped = asyncio.Event()
+                stopped.set()
+                if failure == "none":
+>                   asyncio.run(owner.run(release_data().path, owner.LISTEN_FD, stop=stopped))
+
+tests/safebox/attestd/test_production_inputs.py:467: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+release = PosixPath('/opt/brain-sb/SYNTHETIC-inputs-v1'), descriptor = 3
+inputs = None, stop = <asyncio.locks.Event object at 0x7a413c073d90 [set]>
+
+    async def run(
+        release: Path,
+        descriptor: int,
+        *,
+        inputs: RuntimeInputs | None = None,
+        stop: asyncio.Event | None = None,
+    ) -> None:
+        identity = release_identity(release)
+        listener = adopt_listener(descriptor)
+        helper: HelperClient | None = None
+        owner: _OwnedServer
+        try:
+            clock = SystemClock()
+            if inputs is None:
+                try:
+                    composition = _production_composition(identity, clock)
+                except (OSError, ValueError, RuntimeError, TypeError):
+>                   raise StartupHeldError(StartupCode.INPUTS) from None
+E                   trader_safebox.attestd.runtime.StartupHeldError: HELD_ATTESTD_TRUSTED_PRODUCERS_UNAVAILABLE
+
+src/trader_safebox/attestd/runtime.py:585: StartupHeldError
+_ test_runtime_stop_closes_connections_then_identity_anchors_and_listener_even_on_error[service.close] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a413c0ba8a0>
+capsys = <_pytest.capture.CaptureFixture object at 0x7a413c073c50>
+failure = 'service.close'
+
+    @pytest.mark.parametrize(
+        "failure",
+        ["none", "service.close", "service.wait_closed", "connections.close", "identity.close"],
+    )
+    def test_runtime_stop_closes_connections_then_identity_anchors_and_listener_even_on_error(
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+        failure: str,
+    ) -> None:
+        with trace_actual_owners(
+            monkeypatch,
+            seed_resources=True,
+            close_error=failure == "identity.close",
+        ) as trace:
+            listener = ListenerLeaf(trace.events)
+            captured_servers: list[owner._OwnedServer] = []
+            actual_close_connections = owner._OwnedServer.close_connections
+    
+            def release_leaf(_path: Path) -> owner.ReleaseIdentity:
+                trace.events.append("release.identity")
+                return release_data()
+    
+            def adopt_leaf(_descriptor: int) -> socket.socket:
+                trace.events.append("listener.adopt")
+                return cast("socket.socket", listener)
+    
+            def budget_leaf() -> AttestdBudgets:
+                trace.events.append("protected-policy-load")
+                return budget_data()
+    
+            async def relisten_leaf(_listener: socket.socket, *, timeout_ms: int) -> None:
+                assert timeout_ms == FRAME_MS
+                trace.events.append("listener.relisten")
+    
+            async def start_leaf(self: owner._OwnedServer, _listener: socket.socket) -> asyncio.Server:
+                captured_servers.append(self)
+                trace.events.append("service.start")
+                await attach_waiting_connection(self, trace.events)
+                return cast("asyncio.Server", ServiceLeaf(trace.events, failure))
+    
+            async def close_connections(self: owner._OwnedServer, *, timeout_ms: int) -> None:
+                assert timeout_ms == FRAME_MS + CLEANUP_MS
+                trace.events.append("connections.close")
+                await actual_close_connections(self, timeout_ms=timeout_ms)
+                if failure == "connections.close":
+                    raise owner.StartupHeldError(owner.StartupCode.SHUTDOWN)
+    
+            monkeypatch.setattr(owner, "release_identity", release_leaf)
+            monkeypatch.setattr(owner, "adopt_listener", adopt_leaf)
+            monkeypatch.setattr(owner, "load_transport_budgets", budget_leaf)
+            monkeypatch.setattr(owner, "relisten", relisten_leaf)
+            monkeypatch.setattr(owner._OwnedServer, "start", start_leaf)
+            monkeypatch.setattr(owner._OwnedServer, "close_connections", close_connections)
+            try:
+                stopped = asyncio.Event()
+                stopped.set()
+                if failure == "none":
+                    asyncio.run(owner.run(release_data().path, owner.LISTEN_FD, stop=stopped))
+                else:
+>                   with pytest.raises(
+                        (OSError, owner.StartupHeldError),
+                        match=r"synthetic lifecycle failure|HELD_ATTESTD_CLEANUP_UNCONFIRMED",
+                    ):
+E                   AssertionError: Regex pattern did not match.
+E                     Expected regex: 'synthetic lifecycle failure|HELD_ATTESTD_CLEANUP_UNCONFIRMED'
+E                     Actual message: 'HELD_ATTESTD_TRUSTED_PRODUCERS_UNAVAILABLE'
+
+tests/safebox/attestd/test_production_inputs.py:469: AssertionError
+_ test_runtime_stop_closes_connections_then_identity_anchors_and_listener_even_on_error[service.wait_closed] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a413c08bd90>
+capsys = <_pytest.capture.CaptureFixture object at 0x7a413c073390>
+failure = 'service.wait_closed'
+
+    @pytest.mark.parametrize(
+        "failure",
+        ["none", "service.close", "service.wait_closed", "connections.close", "identity.close"],
+    )
+    def test_runtime_stop_closes_connections_then_identity_anchors_and_listener_even_on_error(
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+        failure: str,
+    ) -> None:
+        with trace_actual_owners(
+            monkeypatch,
+            seed_resources=True,
+            close_error=failure == "identity.close",
+        ) as trace:
+            listener = ListenerLeaf(trace.events)
+            captured_servers: list[owner._OwnedServer] = []
+            actual_close_connections = owner._OwnedServer.close_connections
+    
+            def release_leaf(_path: Path) -> owner.ReleaseIdentity:
+                trace.events.append("release.identity")
+                return release_data()
+    
+            def adopt_leaf(_descriptor: int) -> socket.socket:
+                trace.events.append("listener.adopt")
+                return cast("socket.socket", listener)
+    
+            def budget_leaf() -> AttestdBudgets:
+                trace.events.append("protected-policy-load")
+                return budget_data()
+    
+            async def relisten_leaf(_listener: socket.socket, *, timeout_ms: int) -> None:
+                assert timeout_ms == FRAME_MS
+                trace.events.append("listener.relisten")
+    
+            async def start_leaf(self: owner._OwnedServer, _listener: socket.socket) -> asyncio.Server:
+                captured_servers.append(self)
+                trace.events.append("service.start")
+                await attach_waiting_connection(self, trace.events)
+                return cast("asyncio.Server", ServiceLeaf(trace.events, failure))
+    
+            async def close_connections(self: owner._OwnedServer, *, timeout_ms: int) -> None:
+                assert timeout_ms == FRAME_MS + CLEANUP_MS
+                trace.events.append("connections.close")
+                await actual_close_connections(self, timeout_ms=timeout_ms)
+                if failure == "connections.close":
+                    raise owner.StartupHeldError(owner.StartupCode.SHUTDOWN)
+    
+            monkeypatch.setattr(owner, "release_identity", release_leaf)
+            monkeypatch.setattr(owner, "adopt_listener", adopt_leaf)
+            monkeypatch.setattr(owner, "load_transport_budgets", budget_leaf)
+            monkeypatch.setattr(owner, "relisten", relisten_leaf)
+            monkeypatch.setattr(owner._OwnedServer, "start", start_leaf)
+            monkeypatch.setattr(owner._OwnedServer, "close_connections", close_connections)
+            try:
+                stopped = asyncio.Event()
+                stopped.set()
+                if failure == "none":
+                    asyncio.run(owner.run(release_data().path, owner.LISTEN_FD, stop=stopped))
+                else:
+>                   with pytest.raises(
+                        (OSError, owner.StartupHeldError),
+                        match=r"synthetic lifecycle failure|HELD_ATTESTD_CLEANUP_UNCONFIRMED",
+                    ):
+E                   AssertionError: Regex pattern did not match.
+E                     Expected regex: 'synthetic lifecycle failure|HELD_ATTESTD_CLEANUP_UNCONFIRMED'
+E                     Actual message: 'HELD_ATTESTD_TRUSTED_PRODUCERS_UNAVAILABLE'
+
+tests/safebox/attestd/test_production_inputs.py:469: AssertionError
+_ test_runtime_stop_closes_connections_then_identity_anchors_and_listener_even_on_error[connections.close] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a413c08ba10>
+capsys = <_pytest.capture.CaptureFixture object at 0x7a413bb4cc30>
+failure = 'connections.close'
+
+    @pytest.mark.parametrize(
+        "failure",
+        ["none", "service.close", "service.wait_closed", "connections.close", "identity.close"],
+    )
+    def test_runtime_stop_closes_connections_then_identity_anchors_and_listener_even_on_error(
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+        failure: str,
+    ) -> None:
+        with trace_actual_owners(
+            monkeypatch,
+            seed_resources=True,
+            close_error=failure == "identity.close",
+        ) as trace:
+            listener = ListenerLeaf(trace.events)
+            captured_servers: list[owner._OwnedServer] = []
+            actual_close_connections = owner._OwnedServer.close_connections
+    
+            def release_leaf(_path: Path) -> owner.ReleaseIdentity:
+                trace.events.append("release.identity")
+                return release_data()
+    
+            def adopt_leaf(_descriptor: int) -> socket.socket:
+                trace.events.append("listener.adopt")
+                return cast("socket.socket", listener)
+    
+            def budget_leaf() -> AttestdBudgets:
+                trace.events.append("protected-policy-load")
+                return budget_data()
+    
+            async def relisten_leaf(_listener: socket.socket, *, timeout_ms: int) -> None:
+                assert timeout_ms == FRAME_MS
+                trace.events.append("listener.relisten")
+    
+            async def start_leaf(self: owner._OwnedServer, _listener: socket.socket) -> asyncio.Server:
+                captured_servers.append(self)
+                trace.events.append("service.start")
+                await attach_waiting_connection(self, trace.events)
+                return cast("asyncio.Server", ServiceLeaf(trace.events, failure))
+    
+            async def close_connections(self: owner._OwnedServer, *, timeout_ms: int) -> None:
+                assert timeout_ms == FRAME_MS + CLEANUP_MS
+                trace.events.append("connections.close")
+                await actual_close_connections(self, timeout_ms=timeout_ms)
+                if failure == "connections.close":
+                    raise owner.StartupHeldError(owner.StartupCode.SHUTDOWN)
+    
+            monkeypatch.setattr(owner, "release_identity", release_leaf)
+            monkeypatch.setattr(owner, "adopt_listener", adopt_leaf)
+            monkeypatch.setattr(owner, "load_transport_budgets", budget_leaf)
+            monkeypatch.setattr(owner, "relisten", relisten_leaf)
+            monkeypatch.setattr(owner._OwnedServer, "start", start_leaf)
+            monkeypatch.setattr(owner._OwnedServer, "close_connections", close_connections)
+            try:
+                stopped = asyncio.Event()
+                stopped.set()
+                if failure == "none":
+                    asyncio.run(owner.run(release_data().path, owner.LISTEN_FD, stop=stopped))
+                else:
+>                   with pytest.raises(
+                        (OSError, owner.StartupHeldError),
+                        match=r"synthetic lifecycle failure|HELD_ATTESTD_CLEANUP_UNCONFIRMED",
+                    ):
+E                   AssertionError: Regex pattern did not match.
+E                     Expected regex: 'synthetic lifecycle failure|HELD_ATTESTD_CLEANUP_UNCONFIRMED'
+E                     Actual message: 'HELD_ATTESTD_TRUSTED_PRODUCERS_UNAVAILABLE'
+
+tests/safebox/attestd/test_production_inputs.py:469: AssertionError
+_ test_runtime_stop_closes_connections_then_identity_anchors_and_listener_even_on_error[identity.close] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a413bd75b20>
+capsys = <_pytest.capture.CaptureFixture object at 0x7a413bb4d5b0>
+failure = 'identity.close'
+
+    @pytest.mark.parametrize(
+        "failure",
+        ["none", "service.close", "service.wait_closed", "connections.close", "identity.close"],
+    )
+    def test_runtime_stop_closes_connections_then_identity_anchors_and_listener_even_on_error(
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+        failure: str,
+    ) -> None:
+        with trace_actual_owners(
+            monkeypatch,
+            seed_resources=True,
+            close_error=failure == "identity.close",
+        ) as trace:
+            listener = ListenerLeaf(trace.events)
+            captured_servers: list[owner._OwnedServer] = []
+            actual_close_connections = owner._OwnedServer.close_connections
+    
+            def release_leaf(_path: Path) -> owner.ReleaseIdentity:
+                trace.events.append("release.identity")
+                return release_data()
+    
+            def adopt_leaf(_descriptor: int) -> socket.socket:
+                trace.events.append("listener.adopt")
+                return cast("socket.socket", listener)
+    
+            def budget_leaf() -> AttestdBudgets:
+                trace.events.append("protected-policy-load")
+                return budget_data()
+    
+            async def relisten_leaf(_listener: socket.socket, *, timeout_ms: int) -> None:
+                assert timeout_ms == FRAME_MS
+                trace.events.append("listener.relisten")
+    
+            async def start_leaf(self: owner._OwnedServer, _listener: socket.socket) -> asyncio.Server:
+                captured_servers.append(self)
+                trace.events.append("service.start")
+                await attach_waiting_connection(self, trace.events)
+                return cast("asyncio.Server", ServiceLeaf(trace.events, failure))
+    
+            async def close_connections(self: owner._OwnedServer, *, timeout_ms: int) -> None:
+                assert timeout_ms == FRAME_MS + CLEANUP_MS
+                trace.events.append("connections.close")
+                await actual_close_connections(self, timeout_ms=timeout_ms)
+                if failure == "connections.close":
+                    raise owner.StartupHeldError(owner.StartupCode.SHUTDOWN)
+    
+            monkeypatch.setattr(owner, "release_identity", release_leaf)
+            monkeypatch.setattr(owner, "adopt_listener", adopt_leaf)
+            monkeypatch.setattr(owner, "load_transport_budgets", budget_leaf)
+            monkeypatch.setattr(owner, "relisten", relisten_leaf)
+            monkeypatch.setattr(owner._OwnedServer, "start", start_leaf)
+            monkeypatch.setattr(owner._OwnedServer, "close_connections", close_connections)
+            try:
+                stopped = asyncio.Event()
+                stopped.set()
+                if failure == "none":
+                    asyncio.run(owner.run(release_data().path, owner.LISTEN_FD, stop=stopped))
+                else:
+>                   with pytest.raises(
+                        (OSError, owner.StartupHeldError),
+                        match=r"synthetic lifecycle failure|HELD_ATTESTD_CLEANUP_UNCONFIRMED",
+                    ):
+E                   AssertionError: Regex pattern did not match.
+E                     Expected regex: 'synthetic lifecycle failure|HELD_ATTESTD_CLEANUP_UNCONFIRMED'
+E                     Actual message: 'HELD_ATTESTD_TRUSTED_PRODUCERS_UNAVAILABLE'
+
+tests/safebox/attestd/test_production_inputs.py:469: AssertionError
+_ test_actual_owned_server_retires_late_writer_before_any_backend_or_slot_admission _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a413bd0f7d0>
+
+    def test_actual_owned_server_retires_late_writer_before_any_backend_or_slot_admission(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        monkeypatch.setattr(owner, "load_transport_budgets", budget_data)
+    
+        async def forbidden_base_handler(*_args: object) -> None:
+            raise AssertionError("late writer reached base handler/backend admission")
+    
+        monkeypatch.setattr(AttestServer, "handle_connection", forbidden_base_handler)
+        with trace_actual_owners(monkeypatch) as trace:
+            identity = release_data()
+>           composition = owner._production_composition(identity, SystemClock())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/safebox/attestd/test_production_inputs.py:506: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_safebox/attestd/runtime.py:179: in _production_composition
+    identity=StatusIdentityRpc(
+src/trader_safebox/attestd/status_identity_rpc.py:38: in __init__
+    self._release = StatusCurrentRelease(release)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/attestd/status_current_release.py:22: in __init__
+    self._approval = installed_approval(path)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/attestd/sbox_client.py:145: in installed_approval
+    identity = release_identity(release)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/attestd/runtime.py:340: in release_identity
+    require_identity()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def require_identity() -> None:
+        if (
+            sys.platform != "linux"
+            or os.getresuid() != (ATTESTD_UID,) * 3
+            or os.getresgid() != (ATTESTD_UID,) * 3
+            or set(os.getgroups()) != {BRAINRUN_GID}
+        ):
+>           raise StartupHeldError(StartupCode.IDENTITY)
+E           trader_safebox.attestd.runtime.StartupHeldError: HELD_ATTESTD_PROCESS_IDENTITY
+
+src/trader_safebox/attestd/runtime.py:197: StartupHeldError
+=========================== short test summary info ============================
+FAILED tests/safebox/attestd/test_production_inputs.py::test_actual_factory_constructs_one_shared_clock_profile_and_real_owner_graph
+FAILED tests/safebox/attestd/test_production_inputs.py::test_runtime_stop_closes_connections_then_identity_anchors_and_listener_even_on_error[none]
+FAILED tests/safebox/attestd/test_production_inputs.py::test_runtime_stop_closes_connections_then_identity_anchors_and_listener_even_on_error[service.close]
+FAILED tests/safebox/attestd/test_production_inputs.py::test_runtime_stop_closes_connections_then_identity_anchors_and_listener_even_on_error[service.wait_closed]
+FAILED tests/safebox/attestd/test_production_inputs.py::test_runtime_stop_closes_connections_then_identity_anchors_and_listener_even_on_error[connections.close]
+FAILED tests/safebox/attestd/test_production_inputs.py::test_runtime_stop_closes_connections_then_identity_anchors_and_listener_even_on_error[identity.close]
+FAILED tests/safebox/attestd/test_production_inputs.py::test_actual_owned_server_retires_late_writer_before_any_backend_or_slot_admission
+7 failed, 10 passed in 1.66s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-01T02:29:09.583602+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 67760, "steps": {"snapshot": {"exit": 0, "seconds": 25.6, "tail": "{\"files\": 2210, \"directories\": 183, \"skipped\": 0}", "files": 2210, "directories": 183, "skipped": 0}, "install": {"exit": 0, "seconds": 3.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 7, "passed": 10}, "deselected": 0, "failures": [{"id": "attestd/test_production_inputs.py::test_actual_factory_constructs_one_shared_clock_profile_and_real_owner_graph", "kind": "failed", "fingerprint": "96ea56f6c64369d7e0340b60431c83958ce771a7ee68f9598cb963fd5f3f0067", "lines": ["E           trader_safebox.attestd.runtime.StartupHeldError: HELD_ATTESTD_PROCESS_IDENTITY"]}, {"id": "attestd/test_production_inputs.py::test_runtime_stop_closes_connections_then_identity_anchors_and_listener_even_on_error[none]", "kind": "failed", "fingerprint": "188f9efb76495b0be7c729cad03222aa76f4cc665246bc46c4bc0b2c440caf49", "lines": ["E                   trader_safebox.attestd.runtime.StartupHeldError: HELD_ATTESTD_TRUSTED_PRODUCERS_UNAVAILABLE"]}, {"id": "attestd/test_production_inputs.py::test_runtime_stop_closes_connections_then_identity_anchors_and_listener_even_on_error[service.close]", "kind": "failed", "fingerprint": "7817a026235424dafeba97857086ed87726fbd17e35905c86a6390c63eaafb23", "lines": ["E                   AssertionError: Regex pattern did not match.", "E                     Expected regex: 'synthetic lifecycle failure|HELD_ATTESTD_CLEANUP_UNCONFIRMED'", "E                     Actual message: 'HELD_ATTESTD_TRUSTED_PRODUCERS_UNAVAILABLE'"]}, {"id": "attestd/test_production_inputs.py::test_runtime_stop_closes_connections_then_identity_anchors_and_listener_even_on_error[service.wait_closed]", "kind": "failed", "fingerprint": "7817a026235424dafeba97857086ed87726fbd17e35905c86a6390c63eaafb23", "lines": ["E                   AssertionError: Regex pattern did not match.", "E                     Expected regex: 'synthetic lifecycle failure|HELD_ATTESTD_CLEANUP_UNCONFIRMED'", "E                     Actual message: 'HELD_ATTESTD_TRUSTED_PRODUCERS_UNAVAILABLE'"]}, {"id": "attestd/test_production_inputs.py::test_runtime_stop_closes_connections_then_identity_anchors_and_listener_even_on_error[connections.close]", "kind": "failed", "fingerprint": "7817a026235424dafeba97857086ed87726fbd17e35905c86a6390c63eaafb23", "lines": ["E                   AssertionError: Regex pattern did not match.", "E                     Expected regex: 'synthetic lifecycle failure|HELD_ATTESTD_CLEANUP_UNCONFIRMED'", "E                     Actual message: 'HELD_ATTESTD_TRUSTED_PRODUCERS_UNAVAILABLE'"]}, {"id": "attestd/test_production_inputs.py::test_runtime_stop_closes_connections_then_identity_anchors_and_listener_even_on_error[identity.close]", "kind": "failed", "fingerprint": "7817a026235424dafeba97857086ed87726fbd17e35905c86a6390c63eaafb23", "lines": ["E                   AssertionError: Regex pattern did not match.", "E                     Expected regex: 'synthetic lifecycle failure|HELD_ATTESTD_CLEANUP_UNCONFIRMED'", "E                     Actual message: 'HELD_ATTESTD_TRUSTED_PRODUCERS_UNAVAILABLE'"]}, {"id": "attestd/test_production_inputs.py::test_actual_owned_server_retires_late_writer_before_any_backend_or_slot_admission", "kind": "failed", "fingerprint": "96ea56f6c64369d7e0340b60431c83958ce771a7ee68f9598cb963fd5f3f0067", "lines": ["E           trader_safebox.attestd.runtime.StartupHeldError: HELD_ATTESTD_PROCESS_IDENTITY"]}], "skips": {}, "skip_ids": {}}}}}

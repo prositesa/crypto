@@ -1,0 +1,54 @@
+{
+  "artifact_sha256": {
+    "mypy.txt": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2",
+    "selectors.json": "6e4db753c1053f82bea6add59f3011213d5b0b8e07a0df4e7242017d4f97ba39",
+    "source-proof.json": "d46c472c1c5d51acf29e26b8edb8b5cf6a9e4c7109b401727974c23f0d1dd638",
+    "status_execution.after.py": "428ff785f0d5d3d4d5f4e265386ccbf73f233a1e76f86dd617536ffa3421813a",
+    "status_execution.after.py.ruff.txt": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "test_status_slot_ownership.py": "f856930eca9f0f6263889630a6b36ed07e491ce2366348853c5bcfe261209f8d",
+    "test_status_slot_ownership.py.ruff.txt": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+  },
+  "baseline_TEST_ONLY_READY": {
+    "path": "../baseline/READY.json",
+    "sha256": "5caddb9f9887200fc54bb9a6ee2e8f84b314c4fed0018e13b1ec7820ec5a07d4",
+    "test_sha256": "92cc903989b7c3779e4e6c86292bab598197930851e3cf4c8713da1c3fdd296b"
+  },
+  "format": "sbox.status-slot.fix-ready.v3",
+  "merge_or_gate_ready": false,
+  "metadata_inclusive_SIZE": {
+    "MF_blank_separators": 2,
+    "MF_new_test_FILE": 4,
+    "MF_source_hash_update": 1,
+    "NET_grants": 0,
+    "companion_coord_reserved": 7,
+    "source_added": 5,
+    "source_deleted": 2,
+    "test": 179,
+    "total": 200
+  },
+  "no_WT_Git_pytest_native": true,
+  "old_affected_scopes": "../fix/affected-selectors.json:6function/9case candidatepacket only",
+  "open": [
+    "Root actualbaseline witness, exactmetadata/adoption/gates/review",
+    "ActualRoot1001/1120, officialprovider/CLI/HOME/status/P0/phaseacceptance outside this logicalownership witness"
+  ],
+  "preservation": "Baseline old witness falsecase normalizedwholeASTexact; harness andsecondtest exact. All oldassertions/guards retained, newexpectedlateCANCELLED conditional. Correctsource428ff preserved, earlyno-recheck draft remainsUNQUALIFIED.",
+  "prior208_packet_preserved": "59fdceeea8c20b7f24fcde4d2c4833c5928e765e718ce0c840f15fcef1fb60a1",
+  "qualification": "Exactly200 includes actualsource/test5+2+179 +MF7 +reserved7companioncoord. Root must HOLD any metadataexcess; no formattergaming/guard/assertiondrop. Baseline actualoutcome mustprecedefix adoption.",
+  "readonly_CAS_held": true,
+  "source_before": "ed88e89dad890f3dae78ef31ca3321ed9e5c095c3a7174f79624bb0f883ac5ed",
+  "source_change": "Actualslot covers fullcurrentpreflight, early and latestadmission checks retained beforeattemptedTrue. Existingnotattempted release handles denied/cancelledmetadata; all nativeuncertaincleanup debt semantics exact.",
+  "source_proposals": {
+    "src/trader_safebox/attestd/status_execution.py": {
+      "file": "status_execution.after.py",
+      "sha256": "428ff785f0d5d3d4d5f4e265386ccbf73f233a1e76f86dd617536ffa3421813a"
+    },
+    "tests/safebox/attestd/test_status_slot_ownership.py": {
+      "file": "test_status_slot_ownership.py",
+      "sha256": "f856930eca9f0f6263889630a6b36ed07e491ce2366348853c5bcfe261209f8d"
+    }
+  },
+  "static": "Ruff/formatter2 +strictmypyactualmoduleoverlay2 GREEN; UTF8/LFAST/reservedrequestliteral GREEN",
+  "status": "SOURCE_STATIC_COMPLETE_FINAL_METADATA_UNQUALIFIED_BASELINE_REQUIRED",
+  "tests": "2functions/4cases: sharedoperationlifetime ownership[False], lateEvent[True], unchangedpreflightrefusal andtaskcancel; knownneverRootboundary truthful, no CLI/cleanup/SIGNEDIN proof."
+}

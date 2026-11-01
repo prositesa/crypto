@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+    "-I",
+    "-B",
+    "-m",
+    "mypy",
+    "--strict",
+    "--config-file",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\pyproject.toml",
+    "--cache-dir",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\status-current-listener-recovery-20261101\\mypy-cache-v1",
+    "--shadow-file",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\src\\trader\\sys\\service\\brain_status_listener.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\status-current-listener-recovery-20261101\\files\\src\\trader\\sys\\service\\brain_status_listener.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\src\\trader\\sys\\service\\brain_status_listener.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\status-current-listener-recovery-20261101\\files\\tests\\unit\\service\\test_brain_status_listener_recovery.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\deploy\\router\\brain_release.py"
+  ],
+  "exit": 1,
+  "stdout": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\status-current-listener-recovery-20261101\\files\\tests\\unit\\service\\test_brain_status_listener_recovery.py:122: error: Name \"owner.context._Directories\" is not defined  [name-defined]\nFound 1 error in 1 file (checked 3 source files)\n",
+  "stderr": "",
+  "package_root": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9",
+  "config_sha256": "6352a7221d2a6ac8823f53aa77cac0f483c2b835c5cb85cfdc29227150d1b376",
+  "read_only_explicit_namespace_root": "deploy/router/brain_release.py",
+  "tests_imported_or_executed": false
+}

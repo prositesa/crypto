@@ -1,0 +1,79 @@
+{
+  "new": [
+    {
+      "selector": "tests/unit/service/test_brain_status_listener_recovery.py::test_live_legacy_socket_is_probed_and_preserved",
+      "cases": 1,
+      "literal_params": [],
+      "function_ast_sha256": "ed37c1a52503071037069f6ef3cd41e326d3b4186d8049ca0f95dff01e48b3e6"
+    },
+    {
+      "selector": "tests/unit/service/test_brain_status_listener_recovery.py::test_unsafe_native_entries_are_preserved",
+      "cases": 4,
+      "literal_params": [
+        {
+          "names": [
+            "kind"
+          ],
+          "values": [
+            "mode",
+            "hardlink",
+            "symlink",
+            "regular"
+          ]
+        }
+      ],
+      "function_ast_sha256": "305206e9a133151f03ba487da1773ca665eb60f1099fa50327d886e23f84d211"
+    },
+    {
+      "selector": "tests/unit/service/test_brain_status_listener_recovery.py::test_replacement_after_real_refused_probe_is_not_deleted",
+      "cases": 1,
+      "literal_params": [],
+      "function_ast_sha256": "0303860c0daf5638036d1f7fa90920fd65c090de8ba47b031841cbf797db06b3"
+    },
+    {
+      "selector": "tests/unit/service/test_brain_status_listener_recovery.py::test_actual_sigkill_releases_lifetime_lock_then_stale_socket_recovers",
+      "cases": 1,
+      "literal_params": [],
+      "function_ast_sha256": "48d02ac5c1ab5cbd7e24408cf0f1ed83c8786d419516ac3260aac022370d3bba"
+    },
+    {
+      "selector": "tests/unit/service/test_brain_status_listener_recovery.py::test_actual_start_cancellation_releases_own_inode_and_directory_lock",
+      "cases": 1,
+      "literal_params": [],
+      "function_ast_sha256": "a045057dbaba317d8d356eff2d28e512fd24c6a89a230653124a2316ecc09476"
+    },
+    {
+      "selector": "tests/unit/service/test_brain_status_listener_recovery.py::test_active_listener_holds_directory_lock_until_owned_close",
+      "cases": 1,
+      "literal_params": [],
+      "function_ast_sha256": "5a2a3e3da769e50418584f3165c2fb3487556fea11246f4cfa019c1a9e067a83"
+    }
+  ],
+  "new_cases": 9,
+  "affected_old": [
+    {
+      "selector": "tests/unit/service/test_brain_status_listener.py::test_created_socket_has_real_mode_and_owned_inode_removed_on_close",
+      "cases": 1,
+      "reason": "Direct actual listener.start path now takes directory lock and performs protected stale recovery; existing positive/failure/foreign-replacement assertions unchanged."
+    },
+    {
+      "selector": "tests/unit/service/test_brain_status_listener.py::test_any_preexisting_path_is_preserved_and_refused",
+      "cases": 3,
+      "reason": "Direct actual listener.start path now takes directory lock and performs protected stale recovery; existing positive/failure/foreign-replacement assertions unchanged."
+    },
+    {
+      "selector": "tests/unit/service/test_brain_status_listener.py::test_partial_start_after_bind_rolls_back_only_own_socket",
+      "cases": 1,
+      "reason": "Direct actual listener.start path now takes directory lock and performs protected stale recovery; existing positive/failure/foreign-replacement assertions unchanged."
+    },
+    {
+      "selector": "tests/unit/service/test_brain_status_listener.py::test_real_production_factory_same_owner_order_and_all_owners_released_even_on_swap",
+      "cases": 2,
+      "reason": "Direct actual listener.start path now takes directory lock and performs protected stale recovery; existing positive/failure/foreign-replacement assertions unchanged."
+    }
+  ],
+  "affected_old_cases": 7,
+  "reserved_request_names": [],
+  "ast_only_no_imports": true,
+  "bracket_selectors_used": false
+}

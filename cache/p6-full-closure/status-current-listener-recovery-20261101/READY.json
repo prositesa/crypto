@@ -1,0 +1,83 @@
+{
+  "state": "READY_SOURCE_STATIC_ONLY_UNRUN_NATIVE",
+  "claim_sha256": "023abe807032874eafd9e22d66807e0c05329eb20ceaa679b4dacd89729016f3",
+  "files": {
+    "src/trader/sys/service/brain_status_listener.py": "70c533d81178a2798094b3dbe03406f9b4c8aec73fce16dde6b6cf33052000d0",
+    "tests/unit/service/test_brain_status_listener_recovery.py": "9d63f7277f49683b848ed459ef720e5dea5a866268fc1633fbde0e0ec44a15ee"
+  },
+  "base_cas": {
+    "src/trader/sys/service/brain_status_listener.py": "74839e763bf68610b62dfcfc5032df0dd40aa54401f8488b24029edb34755865",
+    "tests/unit/service/test_brain_status_listener.py": "a8cf5c81a3c2e6716928f75731f36862215ab289aaed90b4b1adbce3eb30fd9a",
+    "tests/unit/service/test_brain_status_listener_recovery.py": null
+  },
+  "old_test_modified": false,
+  "receipts": {
+    "CLAIM-before-source.json": "023abe807032874eafd9e22d66807e0c05329eb20ceaa679b4dacd89729016f3",
+    "ast-proof.json": "35b635de772d9c591ed4df1c45dbe479bb557e206c886398a4a8f8ab0f0ff2bd",
+    "selectors.json": "1f1623adb057889f5b72a1bce68c6e9514c5c5e5f8ebb52e75876c4cdeff570d",
+    "read-only-inputs.json": "66a360d6c285cbdebd58eea3e82cba8e0f7b8665ed75080916288a58d7ce7e0d",
+    "static-ruff-final-v3.json": "f2b834c4302975f75a38156bc1423cfa7930691c6904aa59e7fc20b1ac058f41",
+    "static-mypy-v2.json": "fb8707b305f14715f1b5c5f35489d2f93c98e30fd6c8b792668a612b7a45ba08",
+    "listener.diff": "043a4495529722468095666664f3c480374c9c0fab61ba60fe7d74eb6ed4ceb5"
+  },
+  "api": {
+    "public_unchanged": [
+      "BrainStatusListener(runtime,publisher,*,timeout_ms)",
+      "start()",
+      "close()"
+    ],
+    "new_private": [
+      "_refused(directory: context._Directories) -> None",
+      "BrainStatusListener._recover(group: int) -> None"
+    ],
+    "authority": "No new path, directory, ownership, group, grant, peer, query, timeout, budget or readiness authority. Existing producer/current checks remain unchanged."
+  },
+  "mechanism": {
+    "serialization": "Actual existing protected status-directory FD LOCK_EX|LOCK_NB acquired before socket operations and held through listener cleanup/FD close. No lockfile or provisioning.",
+    "stale_proof": "Native nofollow socket with exact existing Core owner/group/mode0660/nlink1; matching O_PATH held inode; actual nonblocking connect_ex ECONNREFUSED only; strict path/FD/directory checks before unlink; postunlink held inode nlink0; directoryfsync plus fixed-path absence.",
+    "writer_contract": "Cooperating sanctioned Core listener writers use the same directory flock. Compare/delete under this serialization; NOT a kernel conditional-unlink/CAS guarantee against a noncooperating trusted UID0/1001 actor after the last fence.",
+    "live_or_unknown": "Successful connect, full/in-progress/unrecognized/error result, active directory lock, wrong custody/type/mode/nlink, or raced entry refuses and preserves the unowned entry."
+  },
+  "proof_extent": {
+    "new_tests": "6 functions / 9 actual filesystem/socket/FD/owned-process cases with explicit expected-role DATA. Real listener lifetime lock, actual SIGKILL/reap stale inode recovery, native live probe, unsafe entries, post-probe replacement, cancellation, and descriptor inventory.",
+    "not_proven": [
+      "Actual production Core1001/brainrun namespace and UID1120 peer/profile",
+      "Native x86 or ARM execution (none run)",
+      "Target mount/P0/default-service/full phase acceptance",
+      "Foreign UID/GID entry negative under a genuinely privileged native fixture",
+      "Independent integrated review and production deployment"
+    ]
+  },
+  "size": {
+    "production_added": 55,
+    "production_deleted": 1,
+    "new_test_lines": 263,
+    "source_and_tests_total": 319,
+    "limit": 400,
+    "remaining_for_coordination_and_parent_exact_scope_closure": 81
+  },
+  "selector_counts": {
+    "new_functions": 6,
+    "new_cases": 9,
+    "genuinely_affected_old_functions": 4,
+    "genuinely_affected_old_cases": 7
+  },
+  "static": {
+    "ruff": "2 scoped files PASS --no-cache, exact UTF-8 binary stdin and real PR48 config",
+    "format": "2 scoped files PASS; first text-stdin LF->CRLF orchestration mismatch preserved, not relabelled",
+    "mypy": "strict PASS; listener shadow + new test + explicit read-only brain_release namespace root, cache-only locked cache",
+    "ast": "Whole original module AST exact after removing only two imports, two new private helpers, and three additive start statements; existing old test byte exact. New parametrize literals checked; no reserved request."
+  },
+  "preserved_stops": [
+    "static-first.json (initial formatting/import/test issue reports)",
+    "static-ruff-final.json (Windows text-stdin newline translation failed check)",
+    "static-mypy-first.json (new test TYPE_CHECKING annotation name; corrected without product change)"
+  ],
+  "remaining_parent_closure": [
+    "CAS/adopt immutable proposals and freeze exact source",
+    "First native new9 and genuinely affected old7 on exact adopted inputs",
+    "Actual architecture scanner qualification. Parent confirms connect_ex is NOT an emitted NETWORK_CALL_NAMES call: do not add a fictitious grant. Existing exact listener socket-import row remains; any reason update/companion is parent-owned and consumes the remaining81 CORE lines.",
+    "Integrated review; no native or whole-phase acceptance inherited from prior packets"
+  ],
+  "no_wt_git_docs_tests_native_commands": true
+}

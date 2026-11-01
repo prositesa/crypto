@@ -1,0 +1,35 @@
+{
+  "afterfix": [
+    {
+      "cases": 2,
+      "parameters": [
+        {
+          "names": "late_event",
+          "values": [
+            false,
+            true
+          ]
+        }
+      ],
+      "selector": "tests/safebox/attestd/test_status_slot_ownership.py::test_busy_duplicate_never_overwrites_first_actual_owned_identity"
+    },
+    {
+      "cases": 2,
+      "parameters": [
+        {
+          "names": "fault",
+          "values": [
+            "refusal",
+            "cancel"
+          ]
+        }
+      ],
+      "selector": "tests/safebox/attestd/test_status_slot_ownership.py::test_preflight_failure_or_cancellation_releases_reserved_slot_without_root_debt"
+    }
+  ],
+  "baseline_first_only": "tests/safebox/attestd/test_status_slot_ownership.py::test_busy_duplicate_never_overwrites_first_actual_owned_identity",
+  "cases": 4,
+  "execution": "UNRUN",
+  "functions": 2,
+  "reserved_request_absent": true
+}

@@ -1,0 +1,68 @@
+{
+  "API": "_RuntimeComposition gains actual owner; _production_composition creates singleSlotPool + actual StatusCoreRpc/StatusIdentityRpc/HelperStatusExecution and passes concrete status to _OwnedServer. run(inputs=None) reuses that same owner. Explicit supplied-input branch keeps status=None/HELD. RuntimeInputs unchanged; no supplied identity callback.",
+  "CAS_runtime_before": "50c6ab317a6c90304856532ae7e3c7e98bf6c462a7a89b54bc2e01aaf02c9d36",
+  "SBOX200_metadata_inclusive": {
+    "MF_existing_runtime_hash": 1,
+    "MF_new_test_FILE_block": 4,
+    "MF_separating_blanks": 2,
+    "companion_coord_reserved": 7,
+    "new_NET_grants": 0,
+    "new_test": 116,
+    "runtime_added": 25,
+    "runtime_deleted": 4,
+    "total": 159
+  },
+  "artifact_sha256": {
+    "inputs-before.json": "6384f8688daad857ce9c816af20464e6cf2f1eb209565475f9dc75300579ba0f",
+    "mypy-final.txt": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2",
+    "mypy-first.txt": "1587384b8722e3f469f5f2fa79b89b345f8ed14e42700c6c1584cc90aac5ba31",
+    "runtime.after.py": "fffcb354acdba34c7ae22e09a94ad6d131f0d9f518b3c6014bccb2e3a8d6d506",
+    "runtime.after.py.draft-ruff.txt": "5d0500542afbb7126803d0b49f9d194f86d471111de2b54c21b4403444b0ae70",
+    "runtime.after.py.ruff.txt": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "runtime.before.py": "50c6ab317a6c90304856532ae7e3c7e98bf6c462a7a89b54bc2e01aaf02c9d36",
+    "selectors.json": "2aeda2ead82ef16514bccca17b12ebd09cffae12ca4831852b56acba19f15913",
+    "source-proof.json": "cd5fdb7c37955a3e385da254a81f05c3aa49a908140266b6d15f789edb9a0d29",
+    "test_status_runtime.py": "02e5d5a346c6560b6844b3b7758876501c29d04d652b0f0d6922942f05c4f5ae",
+    "test_status_runtime.py.draft-ruff.txt": "e8e47f867684d55042f97b4837a1db0c6c8cba238997a281bba7ccca3dccecab",
+    "test_status_runtime.py.ruff.txt": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+  },
+  "claim_sha256": "4177a349a800ae7f4e8eb10031ea1b34ddfb43cedfd3ee2258aa1f12f1c5eb59",
+  "consumer_dependency_READY": "c5bb9961d2612c9031ed2a2ffdd79ac8160218373d69774152fd4b14d981085a",
+  "final_metadata": "159 includes25add+4delete+116test+existingMFhash1+newtestMF4+2separators+reserved7companion/coord. No new NET grants. Root must validate actual metadata, not assume reserve is an edit.",
+  "format": "sbox.status-runtime.ready.v1",
+  "import_cycle": "All actual status constructor imports deferred inside factory after startup module initialized; only handler annotation under TYPE_CHECKING. No weaker native owner or typecast used for startup.",
+  "lifecycle": "Existing BaseException helper identity close exactly retained on constructor/refusal; owner/slots created inside same try before return. Existing run finally, close_connections, shutdown order/cancellation code and all other runtime guards exact. No constructor here opens a Core connection; actual helper/status operation lifetime remains owned by existing server and execution classes.",
+  "merge_or_gate_ready": false,
+  "no_WT_Git_pytest_native": true,
+  "old_changed_input_candidates": "selectors.json:7functions/13cases, original tests unedited; parent qualifies actual affected scopes/claims any fixture-only repair only after actual failure",
+  "open": [
+    "Root metadata/adoption/native/gates/integrated review",
+    "Actual native1120 startup approved slot and Core1001/RO cross-container proof",
+    "Core port refuses frames beyond existing5s cap; same actual configuredframebudget supplied, no timeout/default fallback",
+    "Listening is not official identity/account activation/canary/provider/P0 or phase readiness"
+  ],
+  "proofs": "Whole runtime AST restores exactly after claimed composition/constructor/run deltas. RuntimeInputs, original cleanup/cancellation/guards remain exact. Adopted v2 consumer12files byte-exact; readonly inputs held; deferred import and literal selector/reserved-request preflight saved.",
+  "source_proposals": {
+    "src/trader_safebox/attestd/runtime.py": {
+      "file": "runtime.after.py",
+      "sha256": "fffcb354acdba34c7ae22e09a94ad6d131f0d9f518b3c6014bccb2e3a8d6d506"
+    },
+    "tests/safebox/attestd/test_status_runtime.py": {
+      "file": "test_status_runtime.py",
+      "sha256": "02e5d5a346c6560b6844b3b7758876501c29d04d652b0f0d6922942f05c4f5ae"
+    }
+  },
+  "static": "Locked Ruff no-cache + idempotent formatter2 GREEN; strict scoped mypy2 with actual runtime shadow overlay GREEN; UTF8/LF AST",
+  "status": "SOURCE_STATIC_COMPLETE_FINAL_METADATA_UNQUALIFIED",
+  "tests": {
+    "cases": 4,
+    "execution": "UNRUN by author",
+    "functions": 3,
+    "qualification": "Unit approval/budget measurement leaves explicitly DATA, no approved-native-slot/Root/Core/HOME/startup acceptance",
+    "semantics": [
+      "Actual owner graph with shared clock/helper/accounts/ProfileTable/SlotPool and actual cross-call-slot contention",
+      "Partial native approval-owner or server construction refusal closes actual sole helper identity once",
+      "Explicit absent status dependencies remain HELD before helper work/slot debit"
+    ]
+  }
+}

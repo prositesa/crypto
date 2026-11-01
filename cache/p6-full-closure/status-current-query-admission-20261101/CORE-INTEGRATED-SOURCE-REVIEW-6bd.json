@@ -1,0 +1,334 @@
+{
+  "format": "p6-current-status-core-integrated-source-and-finite-admission-review-v1",
+  "at_utc": "2026-11-01T02:23:12.626747+00:00",
+  "reviewer": "/root/p7_integrated_review",
+  "same_integrated_batch": true,
+  "status": "CLOSED0_CORE_SOURCE_REVIEW_BOUNDED_FINITE_ADMISSION_FINDING_FIXED_OPERATIONAL_PHASE_OPEN",
+  "reviewed_exact_source_head": "6bd109aa18451137334e62a0ea8ec995bddcd882",
+  "frozen_manifest_sha256": "bd31cfc5269bf7c14fe7b5a1e5b567793a7b2508a92acdf4acf70a287bf1afbe",
+  "frozen_Git_files": 2197,
+  "ZIP": "004f14660c3a2f91f87695be1ac3889496a85c84754339455c8dbbbcd8756db2",
+  "source_pins": {
+    "src/trader/sys/service/brain_status_query.py": "fa7c2e4ce3bc150cc91454a9d0a9cbe632a8e3fd3dd47040a4a5fbc54bac8cc0",
+    "src/trader/sys/service/brain_status_framing.py": "fcb29dc8fb3d392641c892a3060f8e2b853897e1027f7e96fa698fa78cae338e",
+    "src/trader/sys/service/brain_status_rpc.py": "a6b6431d8c7927031d0ae0e944fbd35175a2680633d25d82d3378fb07175051e",
+    "src/trader/sys/service/brain_status_listener.py": "74839e763bf68610b62dfcfc5032df0dd40aa54401f8488b24029edb34755865",
+    "src/trader/sys/service/brain.py": "857b88d326fd6c9634a14cb4f7beffa78a28424416a958c4a657894a96d9c8c8",
+    "src/trader/sys/service/brain_status_current.py": "f9943c8ad65e83db179f9cf26d448e0e0c9ccdff790538487a27a3f4979882a9",
+    "src/trader/agent/brain/runtime.py": "02cd62747742cb395bc1722f162ff2147e0f9f10017c035d2d260a594e2e9a15",
+    "src/trader/sys/service/brain_account_context.py": "362f6517460d8617ae01a1893917ed9ea8633fdf69bfbf62694c5c0b9dee83ff",
+    "src/trader/sys/service/brain_installation.py": "55ae3f2eb211cd13dcafc876a34a6b47fd62f2836048762fd5f5c1e3aff62536",
+    "src/trader_domain/brain_wire.py": "df369b2f63fe234a5b23eef2ab9d2f1dd23342adbdabf4205be3871043188600",
+    "src/trader/sys/service/server.py": "52c3cce5b4c8f08d716b0ab6d414c3a6a5b87db22f727fbb4427a77562344351"
+  },
+  "previous_ba70_review_preserved": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\status-current-transport-20261101\\files\\sources-review.json",
+    "sha256": "ba70cd99b16bce00bc71be710f3fe269a72d19d0696d1072c9ff8064e118b6ca"
+  },
+  "source_assessment": [
+    {
+      "path": "src/trader/sys/service/brain_status_query.py",
+      "lines": "46-92",
+      "judgment": "Closed canonical<=4096 request, nativeAccountStatusCheck version, exact current Session/Intent/account/SID/op/context/start nonce; exact f994 producer current+revalidate before bounded identity response. No desired-pin or exported-record authority. Moved query body preserves old reviewed guards, adds bounded direct query entry."
+    },
+    {
+      "path": "src/trader/sys/service/brain_status_framing.py",
+      "lines": "19-44",
+      "judgment": "Actual recvmsg with zero ancillary capacity and strict known CMSG flag mask, truncation/extra rights refusal, complete exact bytes, genuine request write EOF required by RPC before query. Reader registration removed in finally on cancellation. Caller retains authentication/FD ownership; native-role/FD permissions not inferred by codec alone."
+    },
+    {
+      "path": "src/trader/sys/service/brain_status_rpc.py",
+      "lines": "37-74;79-125",
+      "judgment": "FixedCore euid1001/native actual listener socket UID+UNIX/STREAM/listening fence; exactpeer1120 before bytes and tuple/listener revalidation before response. Now original fixed same-loop budget captured immediately after accept and passed unchanged into _serve, rather than reset at task start. Every acceptedFD closed or assigned to active task before sleep(0) cancellation checkpoint, including busy/refused paths. Close joins and closes including unstarted task. No new frame/schema/UID/budget parameter or timeout extension."
+    },
+    {
+      "path": "src/trader/sys/service/brain_status_listener.py",
+      "lines": "28-95;97-127",
+      "judgment": "Actual real/effectiveCoreUID and nativebrainrun group membership; reuses held protected status directory. Atomic bind through held-dirfd never unlinks/adopts existing entry. Own pathname socket uid/nlink/devino/mode/gid stamped and native checked after permitted group/mode transitions; fsync before listening. Close first joinsRPC, removes only matching owned path, preserves missing/replaced/foreign paths and records failure, always closes helddir/socket. No chdir, arbitrarypath, broad delete or fabricated Root identity."
+    },
+    {
+      "path": "src/trader/sys/service/brain.py",
+      "lines": "324-355;418-480;503-543",
+      "judgment": "Core actual production binder IS implemented: same journal/Clock/Runtime publisher bound to login/status/invocation and used to construct listener. Installation owner first, listener before Runtime/server admission; shutdown closes admission then listener before existing owners/journal, and existing closure runs in finally on listener failure. Old optional constructor caller defaults retained. Actual Role/RO/factory acceptance remains distinct."
+    }
+  ],
+  "findings": [],
+  "previous_candidate_disposition": {
+    "id": "STATUS-RPC-ACCEPT-LIVENESS-CANDIDATE",
+    "status": "CLOSED_AS_BOUNDED_OBSERVED_FINITE_BACKLOG_DEFECT_WITH_REVIEWED_SOURCE_FIX",
+    "actual_original": [
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-status-query-admission-baseline1\\P6-ADMISSION-BASELINE-X86-1-result.json",
+        "sha256": "91f00d99adc9cc86311ed03eafb9c0d381cae68642cd64aeaa86e1c815ce717f",
+        "head": "a70ecac9f9a4dc6cbbfdd3057fde647dd054876e",
+        "ZIP": "79830466de3cb9a26ff909c1a35dc7654ae3080fe386d4e9d9443ed41ebefd4a",
+        "files": 2197,
+        "raw": "73f0a7c00a83ed27c127a7846d247dcab70b8b912d8565b91189be58c8d472b4",
+        "qualified": false,
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/service/test_brain_status_rpc_admission.py::test_finite_backlog_yields_before_every_busy_peer_is_closed",
+              "kind": "failed",
+              "fingerprint": "6f20e69d7293f2d7adb052d88d7df9d17eb518ad1085afab242182586a0020c9",
+              "lines": [
+                "E               assert 4 < 4"
+              ]
+            }
+          ],
+          "skips": {},
+          "skip_ids": {}
+        },
+        "source_after": [],
+        "packet": null,
+        "remote_removed": null
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-status-query-admission-baseline1\\P6-ADMISSION-BASELINE-ARM1-router-result.json",
+        "sha256": "07dd9a4c6295d8b934a8dafddb7cdd556eaf461c7196f18496c7efd6ba0f49e7",
+        "head": "a70ecac9f9a4dc6cbbfdd3057fde647dd054876e",
+        "ZIP": "79830466de3cb9a26ff909c1a35dc7654ae3080fe386d4e9d9443ed41ebefd4a",
+        "files": 2197,
+        "raw": "6d7a66d76b6fe2c1c955e0bed80477f4d6db412224f0167597a98b24f4142ae2",
+        "qualified": false,
+        "machine": "aarch64",
+        "python": "3.14.8",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/service/test_brain_status_rpc_admission.py::test_finite_backlog_yields_before_every_busy_peer_is_closed",
+              "kind": "failed",
+              "fingerprint": "6f20e69d7293f2d7adb052d88d7df9d17eb518ad1085afab242182586a0020c9",
+              "lines": [
+                "E               assert 4 < 4"
+              ]
+            }
+          ],
+          "skips": {},
+          "skip_ids": {}
+        },
+        "source_after": [],
+        "packet": {
+          "verified": true,
+          "sha256": "005161060c6370917a1f8a1952481286ef4b6291a961e3162fac3627f2c5969a",
+          "files": 2196,
+          "job": {
+            "schema": "linux-gate-router-job-v1",
+            "label": "P6-ADMISSION-BASELINE-ARM1",
+            "mode": "pytest",
+            "leg": "B",
+            "args": [
+              "tests/unit/service/test_brain_status_rpc_admission.py::test_finite_backlog_yields_before_every_busy_peer_is_closed"
+            ],
+            "venv": "de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817",
+            "files": 2196
+          }
+        },
+        "remote_removed": true
+      }
+    ],
+    "actual_repaired": [
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-status-admission-remedy1\\P6-ADMISSION-REMEDY-X86-1-result.json",
+        "sha256": "74f1a7cbf4c9eb3d80e7b5db3f59bcf1d911937a3e53ffc64ddb1b68a73f47ba",
+        "head": "6bd109aa18451137334e62a0ea8ec995bddcd882",
+        "ZIP": "004f14660c3a2f91f87695be1ac3889496a85c84754339455c8dbbbcd8756db2",
+        "files": 2197,
+        "raw": "6fd429dca6f291d17a95ebb117592720336a1345d2bf0a51334319751f504ff4",
+        "qualified": true,
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 1
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        },
+        "source_after": [],
+        "packet": null,
+        "remote_removed": null
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-status-admission-remedy1\\P6-ADMISSION-REMEDY-ARM1-router-result.json",
+        "sha256": "1755ae7ab9dd756734e0fb5e9ae0aa5a0d03f773633ba38008fb80568f97afaa",
+        "head": "6bd109aa18451137334e62a0ea8ec995bddcd882",
+        "ZIP": "004f14660c3a2f91f87695be1ac3889496a85c84754339455c8dbbbcd8756db2",
+        "files": 2197,
+        "raw": "f560571dded641c5fcab9047dd0f3b31c9d6a90615c0504d4644c9d3a02f582d",
+        "qualified": true,
+        "machine": "aarch64",
+        "python": "3.14.8",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 1
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        },
+        "source_after": [],
+        "packet": {
+          "verified": true,
+          "sha256": "237a77fb087f8bd3da45c9a2c64a2e79e7815aae43be5411cbbb9993d0cb5786",
+          "files": 2196,
+          "job": {
+            "schema": "linux-gate-router-job-v1",
+            "label": "P6-ADMISSION-REMEDY-ARM1",
+            "mode": "pytest",
+            "leg": "B",
+            "args": [
+              "tests/unit/service/test_brain_status_rpc_admission.py::test_finite_backlog_yields_before_every_busy_peer_is_closed"
+            ],
+            "venv": "de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817",
+            "files": 2196
+          }
+        },
+        "remote_removed": true
+      }
+    ],
+    "source_only_accept_serve_module_normalization_exact": true,
+    "PARENT_REMEDY_sha256": "a747b8b4ab0dc551d7e535fa26c366a5476544000618f37afcf0c263f2f3ae5c",
+    "oracle": "Actual finite5 prequeued UNIX connections, valid first request/reply/EOF plus owned cleanup; original bothfail4<4 at first heartbeat, same unchanged test passes after checkpoint.",
+    "limits": "This is finite first-turn ordering DATA, not sustainedattack/performance resistance or actualUID1001↔1120 proof. No originalRED/resultfalse upgraded or fresh aggregate inferred."
+  },
+  "fixture_issue_disposition": {
+    "id": "STATUS-RPC-TEST-FIXTURE-01",
+    "status": "Original setup11ERROR7051 retained; fixture imports fixed under owner; oldRPC11 passed on x86/ARM and included in actual current58dc tests.",
+    "no_test_weakening": "All prior controls/arguments/payloads retained; fixture profile remains explicit tester-role DATA, not real role authority."
+  },
+  "current_core_input_qualification": {
+    "tested_scope_source": "58dc7eafe7bd2313ced72cc8c2e0d0794fd0df23",
+    "ZIP": "f514e8dabafe4368bd15328dad9f869b7d7294bb7815b8828c93196ff8cf680b",
+    "files": 2197,
+    "all_reviewed_Core_codepins_identical_to6bd": true,
+    "delta_from6bd": [
+      "docs/HANDOFF.md",
+      "tests/architecture/rules/scope_brain.py",
+      "tests/architecture/test_status_current_scope.py"
+    ],
+    "grant_scope": "Exactly one file/site SCOPE-NET imports socket row for moved framing leaf; actual diff reviewed, no host/verb/peer/ceiling table broadening. Manual final classifier still separate.",
+    "actual_receipts": [
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-status-current-affected1\\P6-CURRENT-RPC-ARCH-X86-1-result.json",
+        "sha256": "2fe706aff66ae4fe595a5067511df1f76c71c008823f755941ff92c9e9f57d25",
+        "head": "58dc7eafe7bd2313ced72cc8c2e0d0794fd0df23",
+        "ZIP": "f514e8dabafe4368bd15328dad9f869b7d7294bb7815b8828c93196ff8cf680b",
+        "files": 2197,
+        "raw": "0c767b7e9cb61534af8a7c06b08c714e881b9c3c0ab14e2a508d5ba3e5bf0dcf",
+        "qualified": true,
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 1406
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        },
+        "source_after": [],
+        "packet": null,
+        "remote_removed": null
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-status-current-affected1\\P6-CURRENT-RPC-QUERY-FRAME-ARM1-router-result.json",
+        "sha256": "56effb207285bcb58eeeeb6b0a319627d894feb317f1347af8bfa3cd9bec52c6",
+        "head": "58dc7eafe7bd2313ced72cc8c2e0d0794fd0df23",
+        "ZIP": "f514e8dabafe4368bd15328dad9f869b7d7294bb7815b8828c93196ff8cf680b",
+        "files": 2197,
+        "raw": "2bb9c0513341d5272663d2b6beeea8bb6539a6ad459155e2bfb580a1896989ce",
+        "qualified": true,
+        "machine": "aarch64",
+        "python": "3.14.8",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 31
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        },
+        "source_after": [],
+        "packet": {
+          "verified": true,
+          "sha256": "c8cb32e829989c4994f80cdc497cc51399a38b466e9dae4dec6a15b61dc4a214",
+          "files": 2196,
+          "job": {
+            "schema": "linux-gate-router-job-v1",
+            "label": "P6-CURRENT-RPC-QUERY-FRAME-ARM1",
+            "mode": "pytest",
+            "leg": "B",
+            "args": [
+              "tests/unit/service/test_brain_status_rpc.py",
+              "tests/unit/service/test_brain_status_query.py",
+              "tests/unit/service/test_brain_status_framing.py"
+            ],
+            "venv": "de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817",
+            "files": 2196
+          }
+        },
+        "remote_removed": true
+      }
+    ],
+    "actual_x86_scope": "OldRPC11 plus complete1395 architecture cases=1406 actualPASS, noother.",
+    "actual_ARM_scope": "OldRPC11+query14+frame6=31 actualPASS, noother.",
+    "new_consumer_input_warning": "58dc ownCore inputs only. Later SafeBox MF12/source/grants addition is changed architecture input; this does not qualify architecture after that addition."
+  },
+  "native_projection_boundary": {
+    "fixed_ARM2196_pack_members_and_job_independently_verified": true,
+    "Git_count": 2197,
+    "execution_count": 2196,
+    "only_omission": "deploy/router/bootstrap.toml under existing pinned secret-name policy; body not read/copied",
+    "full_Git_bootstrap_image_acceptance": false,
+    "inner_head_unknown_preserved": true
+  },
+  "listener_test_source_review": {
+    "pin": "a8cf5c81a3c2e6716928f75731f36862215ab289aaed90b4b1adbce3eb30fd9a",
+    "meaningful": "Real UNIX inode/uid/gid/mode/nlink/listening/socket and dirFD closure; preexisting regular/symlink/live socket preserved, actualpartial start after bind cleanup, actual factory sameowner/start-close ordering and foreign path swap refusal while all other owners release.",
+    "DATA_limits": "Expected group/_CORE_UID/constants/boot/channel and injected lifecycle seams are DATA. No stat/UID truth faked, but actual1001/1120 access groups, nativeROmount, caps and P0 not accepted."
+  },
+  "explicit_operational_debts": [
+    "Stale owned socket after SIGKILL/powerloss is deliberately not adopted/deleted: existing path refuses bind and may be rejected by startup recovery inventory. Actual safe crash-recovery/generation/custody policy and causal native restart controls are REQUIRED before full operational closure; no blind unlink or privileged adversary guarantee invented.",
+    "Actual CoreUID1001↔attestdUID1120 group/mode/RO-cross-container path reachability, listener startup and full connection roles still OPEN.",
+    "Core query uses exact currentVERIFYING admission owner; new SafeBox consumer/factory must preserve cancellation/cleanup-only distinctions and remaining IR26 expiry/race debt without treating metadata denial/failure/EOF as ACK.",
+    "SBox consumer/default RuntimeInputs factory/rootbindings, P0, whole authoritative gates/target/release/deploy and Phase6 acceptance OPEN."
+  ],
+  "SIZE_and_governance": {
+    "query_framing_endpoint_ready_source_aggregate_before_parent_additions": 728,
+    "real_goal_prospective_budgets": {
+      "measured_query": 210,
+      "framing": 153,
+      "authenticated_endpoint": 365
+    },
+    "status": "Actual final source incl listener/binder/parent changes/coord and main-relative real reviewable splits still OPEN; no commit-count waiver, no discarded assertion controls.",
+    "CORE_private_metadata_scope": "Planned current STATUS proof, sameBrain854c/Linux3991/SI fef0; fixed public runner schema/MATRIX/AM6 unchanged. Actual IMAGE/path provisioning and operational approval remain separate."
+  },
+  "source_review_closed": true,
+  "component_full_acceptance": "OPEN",
+  "merge_ready": false,
+  "whole_phase6": "OPEN",
+  "reviewer_native_Git_WT_source_docs_grant_actions": false,
+  "prior_report_sha256": "9174f802646ef4378496b7f21e391bad4ddba621e51eec8f68990fc46b81e637"
+}

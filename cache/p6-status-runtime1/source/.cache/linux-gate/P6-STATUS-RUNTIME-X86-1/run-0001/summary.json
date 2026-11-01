@@ -1,0 +1,115 @@
+{
+ "label": "P6-STATUS-RUNTIME-X86-1",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: attestd/test_production_inputs.py::test_actual_factory_constructs_one_shared_clock_profile_and_real_owner_graph",
+  "failed: attestd/test_production_inputs.py::test_runtime_stop_closes_connections_then_identity_anchors_and_listener_even_on_error[none]",
+  "failed: attestd/test_production_inputs.py::test_runtime_stop_closes_connections_then_identity_anchors_and_listener_even_on_error[service.close]",
+  "failed: attestd/test_production_inputs.py::test_runtime_stop_closes_connections_then_identity_anchors_and_listener_even_on_error[service.wait_closed]",
+  "failed: attestd/test_production_inputs.py::test_runtime_stop_closes_connections_then_identity_anchors_and_listener_even_on_error[connections.close]",
+  "failed: attestd/test_production_inputs.py::test_runtime_stop_closes_connections_then_identity_anchors_and_listener_even_on_error[identity.close]",
+  "failed: attestd/test_production_inputs.py::test_actual_owned_server_retires_late_writer_before_any_backend_or_slot_admission"
+ ],
+ "started_utc": "2026-11-01T02:29:09.583602+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 67760,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 25.6,
+   "tail": "{\"files\": 2210, \"directories\": 183, \"skipped\": 0}",
+   "files": 2210,
+   "directories": 183,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.9,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 7,
+     "passed": 10
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "attestd/test_production_inputs.py::test_actual_factory_constructs_one_shared_clock_profile_and_real_owner_graph",
+      "kind": "failed",
+      "fingerprint": "96ea56f6c64369d7e0340b60431c83958ce771a7ee68f9598cb963fd5f3f0067",
+      "lines": [
+       "E           trader_safebox.attestd.runtime.StartupHeldError: HELD_ATTESTD_PROCESS_IDENTITY"
+      ]
+     },
+     {
+      "id": "attestd/test_production_inputs.py::test_runtime_stop_closes_connections_then_identity_anchors_and_listener_even_on_error[none]",
+      "kind": "failed",
+      "fingerprint": "188f9efb76495b0be7c729cad03222aa76f4cc665246bc46c4bc0b2c440caf49",
+      "lines": [
+       "E                   trader_safebox.attestd.runtime.StartupHeldError: HELD_ATTESTD_TRUSTED_PRODUCERS_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "attestd/test_production_inputs.py::test_runtime_stop_closes_connections_then_identity_anchors_and_listener_even_on_error[service.close]",
+      "kind": "failed",
+      "fingerprint": "7817a026235424dafeba97857086ed87726fbd17e35905c86a6390c63eaafb23",
+      "lines": [
+       "E                   AssertionError: Regex pattern did not match.",
+       "E                     Expected regex: 'synthetic lifecycle failure|HELD_ATTESTD_CLEANUP_UNCONFIRMED'",
+       "E                     Actual message: 'HELD_ATTESTD_TRUSTED_PRODUCERS_UNAVAILABLE'"
+      ]
+     },
+     {
+      "id": "attestd/test_production_inputs.py::test_runtime_stop_closes_connections_then_identity_anchors_and_listener_even_on_error[service.wait_closed]",
+      "kind": "failed",
+      "fingerprint": "7817a026235424dafeba97857086ed87726fbd17e35905c86a6390c63eaafb23",
+      "lines": [
+       "E                   AssertionError: Regex pattern did not match.",
+       "E                     Expected regex: 'synthetic lifecycle failure|HELD_ATTESTD_CLEANUP_UNCONFIRMED'",
+       "E                     Actual message: 'HELD_ATTESTD_TRUSTED_PRODUCERS_UNAVAILABLE'"
+      ]
+     },
+     {
+      "id": "attestd/test_production_inputs.py::test_runtime_stop_closes_connections_then_identity_anchors_and_listener_even_on_error[connections.close]",
+      "kind": "failed",
+      "fingerprint": "7817a026235424dafeba97857086ed87726fbd17e35905c86a6390c63eaafb23",
+      "lines": [
+       "E                   AssertionError: Regex pattern did not match.",
+       "E                     Expected regex: 'synthetic lifecycle failure|HELD_ATTESTD_CLEANUP_UNCONFIRMED'",
+       "E                     Actual message: 'HELD_ATTESTD_TRUSTED_PRODUCERS_UNAVAILABLE'"
+      ]
+     },
+     {
+      "id": "attestd/test_production_inputs.py::test_runtime_stop_closes_connections_then_identity_anchors_and_listener_even_on_error[identity.close]",
+      "kind": "failed",
+      "fingerprint": "7817a026235424dafeba97857086ed87726fbd17e35905c86a6390c63eaafb23",
+      "lines": [
+       "E                   AssertionError: Regex pattern did not match.",
+       "E                     Expected regex: 'synthetic lifecycle failure|HELD_ATTESTD_CLEANUP_UNCONFIRMED'",
+       "E                     Actual message: 'HELD_ATTESTD_TRUSTED_PRODUCERS_UNAVAILABLE'"
+      ]
+     },
+     {
+      "id": "attestd/test_production_inputs.py::test_actual_owned_server_retires_late_writer_before_any_backend_or_slot_admission",
+      "kind": "failed",
+      "fingerprint": "96ea56f6c64369d7e0340b60431c83958ce771a7ee68f9598cb963fd5f3f0067",
+      "lines": [
+       "E           trader_safebox.attestd.runtime.StartupHeldError: HELD_ATTESTD_PROCESS_IDENTITY"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

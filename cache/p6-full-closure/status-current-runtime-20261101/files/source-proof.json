@@ -1,0 +1,132 @@
+{
+  "actual_adopted_consumers_byte_exact": {
+    "src/trader_safebox/attestd/status_core_custody.py": "74f618910ce20b20261629d8fd9ebad2fae8883f88e0c6ffc03eb8401a56921e",
+    "src/trader_safebox/attestd/status_core_rpc.py": "680f2a5048640e5acc5c1ed3747fe915f40a5f1d2a6cca8b08f79218a013566b",
+    "src/trader_safebox/attestd/status_current_release.py": "f6518cdb3dc6428444da27a924f6cbdf3becad4f03113d196721498a281a3f72",
+    "src/trader_safebox/attestd/status_current_wire.py": "e73230ee6685dbb1637bd2395fe3b0c5a209305ccc4816ae21379317366ab7cb",
+    "src/trader_safebox/attestd/status_identity_match.py": "c1ebe574265e6917d133fc1439c9a693adc228379b714be0d21a1d06a2c4b622",
+    "src/trader_safebox/attestd/status_identity_rpc.py": "1202737bc0a9fa1c943716c00d9be3c3ceda89fee270bc2d8e1a40890446d898",
+    "tests/safebox/attestd/test_status_core_custody.py": "e570ae14c370d070b1ddb167711139286f2559030a2a86139ea87c2ea64f918f",
+    "tests/safebox/attestd/test_status_core_rpc.py": "5ba1dd063eab92cdae204bba17f623af47143ef97c0870727bfbac1f54d2d99a",
+    "tests/safebox/attestd/test_status_current_release.py": "03bb50ba2810a7eee32373fc9157ea2e3758acb84e460bc1aa445dfca85e28e2",
+    "tests/safebox/attestd/test_status_current_wire.py": "7ff77ff88e26919be6dda3658728e83b0a76ff2b48c6df63e1e8dc01572f3ee2",
+    "tests/safebox/attestd/test_status_identity_match.py": "28c5ce21ebbee47483bf38918ddfda48e5c4fa1046b654e92da3f4569855ffd6",
+    "tests/safebox/attestd/test_status_identity_rpc.py": "efe73837562179aaaeb1a75f75c472395e7f65a83235e77a9ede1a1d0623d087"
+  },
+  "before_runtime": "50c6ab317a6c90304856532ae7e3c7e98bf6c462a7a89b54bc2e01aaf02c9d36",
+  "changed_old_nodes": [
+    "_RuntimeComposition owner field",
+    "_production_composition actual status/slots/server graph",
+    "_OwnedServer.__init__ optional concrete status passed through actual Base guard",
+    "run reuse factory-owned server and build explicit server only in existing helperNone branch"
+  ],
+  "claim_sha256": "4177a349a800ae7f4e8eb10031ea1b34ddfb43cedfd3ee2258aa1f12f1c5eb59",
+  "consumer_ready_preserved": "c5bb9961d2612c9031ed2a2ffdd79ac8160218373d69774152fd4b14d981085a",
+  "deferred_concrete_imports_prevent_partial_runtime_import_cycle": true,
+  "final_metadata": "Root must keep actual companion/coord within reserved7; no new NET/source IO findings introduced; no final metadata edit asserted",
+  "format": "sbox.status-runtime.source-proof.v1",
+  "no_WT_Git_pytest_native": true,
+  "no_arbitrary_identity_or_caller_flags": true,
+  "old_changed_input_candidates": [
+    {
+      "basis": "Actual production factory/entrypoint or preserved explicit OwnedServer constructor dependency input",
+      "cases": 1,
+      "selector": "tests/safebox/attestd/test_runtime.py::test_actual_composition_uses_one_shared_slot_pool_and_existing_ports"
+    },
+    {
+      "basis": "Actual production factory/entrypoint or preserved explicit OwnedServer constructor dependency input",
+      "cases": 1,
+      "selector": "tests/safebox/attestd/test_production_inputs.py::test_actual_factory_constructs_one_shared_clock_profile_and_real_owner_graph"
+    },
+    {
+      "basis": "Actual production factory/entrypoint or preserved explicit OwnedServer constructor dependency input",
+      "cases": 2,
+      "selector": "tests/safebox/attestd/test_production_inputs.py::test_real_constructor_failure_closes_owned_helper_resources_once"
+    },
+    {
+      "basis": "Actual production factory/entrypoint or preserved explicit OwnedServer constructor dependency input",
+      "cases": 1,
+      "selector": "tests/safebox/attestd/test_production_inputs.py::test_release_refusal_precedes_listener_and_budget_composition"
+    },
+    {
+      "basis": "Actual production factory/entrypoint or preserved explicit OwnedServer constructor dependency input",
+      "cases": 5,
+      "selector": "tests/safebox/attestd/test_production_inputs.py::test_runtime_stop_closes_connections_then_identity_anchors_and_listener_even_on_error"
+    },
+    {
+      "basis": "Actual production factory/entrypoint or preserved explicit OwnedServer constructor dependency input",
+      "cases": 1,
+      "selector": "tests/safebox/attestd/test_production_inputs.py::test_actual_owned_server_retires_late_writer_before_any_backend_or_slot_admission"
+    },
+    {
+      "basis": "Actual production factory/entrypoint or preserved explicit OwnedServer constructor dependency input",
+      "cases": 2,
+      "selector": "tests/safebox/attestd/test_production_inputs.py::test_actual_shutdown_join_survives_repeated_caller_cancel_and_preserves_cleanup_result"
+    }
+  ],
+  "old_tests_edited": false,
+  "original_factory_BaseException_cleanup_AST_exact": true,
+  "qualification": "Actual source component, unit measurement leaves declared DATA. No native approved slot/Core1001-to1120/RO/factory startup/P0/phase acceptance.",
+  "readonly_source_CAS_held": {
+    "src/trader_safebox/attestd/accounts.py": "690170e1046337c4801aab254dfdbd0a82776be341fd5dff0e7d35e8fa0d235a",
+    "src/trader_safebox/attestd/execution.py": "b48595501555483087a28c0e53f52217dab4cf899d3551478b69fcfbe2494520",
+    "src/trader_safebox/attestd/helper_client.py": "8a515c868fc809962c1f5bf83ec0f8d798e01bb6487b55a25b3586cd639f7f8e",
+    "src/trader_safebox/attestd/runtime.py": "50c6ab317a6c90304856532ae7e3c7e98bf6c462a7a89b54bc2e01aaf02c9d36",
+    "src/trader_safebox/attestd/server.py": "fc58907313f2e3d1ab4de6aa4c11202697744421662d6fea0ea91ef496b8d44b",
+    "src/trader_safebox/attestd/signin.py": "7d8d92793c1a76d065c216c03ee9132c21b6b24d7f674fc55f3df535e9d82d50",
+    "src/trader_safebox/attestd/status_execution.py": "ed88e89dad890f3dae78ef31ca3321ed9e5c095c3a7174f79624bb0f883ac5ed",
+    "src/trader_safebox/attestd/transport_policy.py": "6569689054621ee8e5e4731a2253fb6b287de89645b69295f2763c17338a8d15",
+    "tests/safebox/attestd/test_production_inputs.py": "d011ead66f959106484773470d6eb8a58d5d14962124ee1a9cc24368a9ef9b6f",
+    "tests/safebox/attestd/test_runtime.py": "fd8a00a45ed25e552c939da802829c535b87531d0012a9e4761e7e21a4c8f9d1"
+  },
+  "single_clock_helper_accounts_pool_nativeproof": true,
+  "source_proposals": {
+    "src/trader_safebox/attestd/runtime.py": {
+      "file": "runtime.after.py",
+      "sha256": "fffcb354acdba34c7ae22e09a94ad6d131f0d9f518b3c6014bccb2e3a8d6d506"
+    },
+    "tests/safebox/attestd/test_status_runtime.py": {
+      "file": "test_status_runtime.py",
+      "sha256": "02e5d5a346c6560b6844b3b7758876501c29d04d652b0f0d6922942f05c4f5ae"
+    }
+  },
+  "source_tests_metadata_SIZE": {
+    "MF_existing_runtime_hash": 1,
+    "MF_new_test_FILE_block": 4,
+    "MF_separating_blanks": 2,
+    "companion_coord_reserved": 7,
+    "new_NET_grants": 0,
+    "new_test": 116,
+    "runtime_added": 25,
+    "runtime_deleted": 4,
+    "total": 159
+  },
+  "static": "Ruff no-cache+idempotent formatter2, strict scoped mypy with actual runtime shadow2 GREEN; UTF8/LF AST; no aliases/Native calls",
+  "tests": [
+    {
+      "cases": 1,
+      "parameters": [],
+      "selector": "tests/safebox/attestd/test_status_runtime.py::test_default_factory_status_owns_same_live_call_signin_pool_and_native_owners"
+    },
+    {
+      "cases": 2,
+      "parameters": [
+        {
+          "names": "cut",
+          "values": [
+            "approval",
+            "server"
+          ]
+        }
+      ],
+      "selector": "tests/safebox/attestd/test_status_runtime.py::test_factory_partial_initialization_closes_the_only_helper_identity"
+    },
+    {
+      "cases": 1,
+      "parameters": [],
+      "selector": "tests/safebox/attestd/test_status_runtime.py::test_explicit_missing_producers_stay_held_before_any_helper_status_work"
+    }
+  ],
+  "unchanged_RuntimeInputs_all_old_guards_shutdown_and_other_functions": true,
+  "whole_old_runtime_AST_restores_after_only_claimed_deltas": true
+}

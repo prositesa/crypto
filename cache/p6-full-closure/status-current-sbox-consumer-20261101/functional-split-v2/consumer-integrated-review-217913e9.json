@@ -1,0 +1,183 @@
+{
+  "status": "SOURCE_REVIEW_OPEN_ONE_STATIC_COMPOSITION_FINDING_NATIVE49_BOUNDED_QUALIFIED",
+  "at_utc": "2026-11-01T02:35:25.953197+00:00",
+  "reviewer": "/root/p7_integrated_review; same independent integrated batch; no source/test authorship of this packet",
+  "scope": "Frozen six new SafeBox current STATUS consumer production modules + six new tests, exact MF12/NET3 metadata and actual focused x86/ARM49, composed read-only with existing StatusExecution/Server/SlotPool. No active factory4177 or crash recovery023a WIP inspected.",
+  "source_head": "217913e98730c9911df3aab0b921f01db5139775",
+  "file_count": 2209,
+  "archive_sha256": "c577ef19e213635e5cc00513b01aa8dfaef5df13451a797b668eafafa918bbc0",
+  "ready": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\status-current-sbox-consumer-20261101\\functional-split-v2\\files\\READY.json",
+    "sha256": "c5bb9961d2612c9031ed2a2ffdd79ac8160218373d69774152fd4b14d981085a"
+  },
+  "source_pins": {
+    "src/trader_safebox/attestd/status_core_custody.py": "74f618910ce20b20261629d8fd9ebad2fae8883f88e0c6ffc03eb8401a56921e",
+    "src/trader_safebox/attestd/status_core_rpc.py": "680f2a5048640e5acc5c1ed3747fe915f40a5f1d2a6cca8b08f79218a013566b",
+    "src/trader_safebox/attestd/status_current_release.py": "f6518cdb3dc6428444da27a924f6cbdf3becad4f03113d196721498a281a3f72",
+    "src/trader_safebox/attestd/status_current_wire.py": "e73230ee6685dbb1637bd2395fe3b0c5a209305ccc4816ae21379317366ab7cb",
+    "src/trader_safebox/attestd/status_identity_match.py": "c1ebe574265e6917d133fc1439c9a693adc228379b714be0d21a1d06a2c4b622",
+    "src/trader_safebox/attestd/status_identity_rpc.py": "1202737bc0a9fa1c943716c00d9be3c3ceda89fee270bc2d8e1a40890446d898",
+    "tests/safebox/attestd/test_status_core_custody.py": "e570ae14c370d070b1ddb167711139286f2559030a2a86139ea87c2ea64f918f",
+    "tests/safebox/attestd/test_status_core_rpc.py": "5ba1dd063eab92cdae204bba17f623af47143ef97c0870727bfbac1f54d2d99a",
+    "tests/safebox/attestd/test_status_current_release.py": "03bb50ba2810a7eee32373fc9157ea2e3758acb84e460bc1aa445dfca85e28e2",
+    "tests/safebox/attestd/test_status_current_wire.py": "7ff77ff88e26919be6dda3658728e83b0a76ff2b48c6df63e1e8dc01572f3ee2",
+    "tests/safebox/attestd/test_status_identity_match.py": "28c5ce21ebbee47483bf38918ddfda48e5c4fa1046b654e92da3f4569855ffd6",
+    "tests/safebox/attestd/test_status_identity_rpc.py": "efe73837562179aaaeb1a75f75c472395e7f65a83235e77a9ede1a1d0623d087"
+  },
+  "dependency_pins": {
+    "src/trader/sys/service/brain_status_current.py": "f9943c8ad65e83db179f9cf26d448e0e0c9ccdff790538487a27a3f4979882a9",
+    "src/trader_safebox/attestd/accounts.py": "690170e1046337c4801aab254dfdbd0a82776be341fd5dff0e7d35e8fa0d235a",
+    "src/trader_safebox/attestd/helper_client.py": "8a515c868fc809962c1f5bf83ec0f8d798e01bb6487b55a25b3586cd639f7f8e",
+    "src/trader_safebox/attestd/runtime.py": "50c6ab317a6c90304856532ae7e3c7e98bf6c462a7a89b54bc2e01aaf02c9d36",
+    "src/trader_safebox/attestd/sbox_client.py": "1f93d043416add4de724273ee3cb7ac2479ba7044ecfdbd137d39e2c127e1f9c",
+    "src/trader_safebox/attestd/spawn_profile.py": "de7ed26167f92f803e312abae098e21c5422a0502fa665543dc52eec0516fe55",
+    "src/trader_safebox/attestd/status_execution.py": "ed88e89dad890f3dae78ef31ca3321ed9e5c095c3a7174f79624bb0f883ac5ed",
+    "src/trader_safebox/attestd/status_protocol.py": "7fee150d4d7c4c6ae02aa3b9ea41ece364fb7e35b8f96da18e238fad6607b459",
+    "tests/safebox/attestd/test_account_status_protocol.py": "00e33cd511477ddbe951bebaeea4edec906303525825c33f748b97e25c5a8da9",
+    "tests/safebox/attestd/test_slots.py": "630365f91de2fb13e5f9805a5265d7bcd694631ec3b57976898a8d30c8f3565f",
+    "src/trader_safebox/attestd/identity.py": "d95600106fd82011a0b4f2b0cc7d173c24c054699e54c773e3bd4365696b5d07",
+    "src/trader_safebox/gate/attest.py": "595954a6c91393c7af5f3b334edda9ddd4054639101c8d51bf602ced06c81024",
+    "src/trader_safebox/vault/clock.py": "118a167244a89537d1168e827c5fa8660c98aaa3c085076cfe65ded71ef5a6b3",
+    "tests/safebox/attestd/test_accounts.py": "d655b2dcb57f2ee8944a25448536b4af29b9663dbe6658467175ac3db1fb8d47",
+    "tests/unit/brain/short_paths.py": "f465b3e2518d0ced9f0a01e51e5326007971478505f8bed04f934662306641d6",
+    "src/trader/sys/service/brain_status_framing.py": "fcb29dc8fb3d392641c892a3060f8e2b853897e1027f7e96fa698fa78cae338e",
+    "src/trader/sys/service/brain_status_query.py": "fa7c2e4ce3bc150cc91454a9d0a9cbe632a8e3fd3dd47040a4a5fbc54bac8cc0",
+    "src/trader/sys/service/brain_status_rpc.py": "a6b6431d8c7927031d0ae0e944fbd35175a2680633d25d82d3378fb07175051e",
+    "src/trader_safebox/attestd/server.py": "fc58907313f2e3d1ab4de6aa4c11202697744421662d6fea0ea91ef496b8d44b",
+    "src/trader_safebox/attestd/slots.py": "d9c1f585d8fc2f206ba5d9ac1f98306af9ec941c261b4f7a0eb1e2c9c01c9252"
+  },
+  "findings": [
+    {
+      "id": "P6-STATUS-CONSUMER-OWNERSHIP-01",
+      "severity": "MAJOR",
+      "status": "OPEN_STATIC_CAUSAL_PATH_NEEDS_NATIVE_WITNESS",
+      "title": "A rejected overlapping STATUS request replaces the identity owned by an admitted operation",
+      "source": [
+        {
+          "path": "src/trader_safebox/attestd/status_identity_rpc.py",
+          "lines": [
+            73,
+            74,
+            80,
+            81,
+            82
+          ]
+        },
+        {
+          "path": "src/trader_safebox/attestd/status_execution.py",
+          "lines": [
+            190,
+            195,
+            197,
+            280,
+            284,
+            305
+          ]
+        },
+        {
+          "path": "src/trader_safebox/attestd/server.py",
+          "lines": [
+            630,
+            631,
+            657,
+            746,
+            753
+          ]
+        },
+        {
+          "path": "src/trader_safebox/attestd/slots.py",
+          "lines": [
+            63,
+            69,
+            70,
+            72
+          ]
+        }
+      ],
+      "causal_sequence": [
+        "A completes identity.current/revalidate, owns codeA in _owned[provider], acquires the actual provider SlotPool lease and starts STATUS.",
+        "While A awaits its owned helper/output, an authenticated second connection B uses the same still-current provider/request/permit. Server dispatch has no earlier per-provider STATUS lease. _preflight runs before slots.acquire.",
+        "B current() creates codeB and unconditionally replaces _owned[provider]; B revalidates its own codeB, then slots.acquire refuses SLOT_BUSY. B has already changed the identity owner.",
+        "A completes with a genuine admission-capable result. _output calls identity.revalidate(codeA); the exact is check rejects it as foreign because B replaced the record. The admitted result is discarded even though B was refused."
+      ],
+      "impact": "Availability/lifetime composition defect: a refused overlapping request can invalidate an already admitted STATUS result. It does not create unauthorized admission. A consequent Core UNKNOWN/cancellation debt is a possible downstream effect, not a native result established by this review.",
+      "qualification": "Static source order is established on exact frozen production pins; no causal native witness was run and no new production IR number/native RED is invented. Existing 49-case passes do not include this overlap.",
+      "minimal_contract": "Acquire and retain genuine provider operation ownership before mutating the current-identity record, releasing it on every preflight/refusal/error path; alternatively retain bounded per-operation exact identity ownership for the full operation lifetime. A request refused for SLOT_BUSY must not change the owner used by an admitted operation. Do not relax exact-object identity, current permit, release/clock/freshness, terminal/EOF or cleanup-debt guards.",
+      "required_causal_control": "Pause one genuinely admitted STATUS after provider lease acquisition/owned launch; submit a second authenticated same-provider same-current request through the real dispatch/preflight/SlotPool path; require second SLOT_BUSY and first unchanged identity revalidation/result. Preserve copied/foreign object refusal, actual current permit expiry/refusal, same-provider and shared-three limits. Explicit DATA authority leaves remain DATA; no fabricated Root/HELLO/release/native acceptance."
+    }
+  ],
+  "reviewed_safety_boundaries": [
+    "Core custody uses fixed status/status-current.sock under existing held nofollow ancestry, UID1120 gate, read-only export/mount snapshot, native socket Core1001:1110 mode0660/nlink1 and socket inode identity. Kernel Core credential checked before request bytes, retained peer and path/mount identity checked after reply.",
+    "Native channel sends one bounded canonical existing check+fresh nonce and SHUT_WR. Exact four-byte 1..4096 header/body, actual EOF and no unexpected tail/ancillary/unknown flags. Existing shared strict readers close received rights before refusal; context managers close connection and held ancestry on every path.",
+    "Release authority comes from actual running-package release_identity and installed_approval before/after, same captured approved table/profile, then exact remote release metadata comparison; no caller-supplied release object or desired pin becomes a measurement.",
+    "Owner re-reads actual AccountBindings protected 14-field current permit and cached helper clock identity before and after Core query, same helper/Clock/profile table; closed pure match includes actual current HELLO/code/release/account/session/op/context/nonce/boot/domain/expiry, freshness and monotone revalidation.",
+    "Copies/foreign identity objects remain rejected. Pure wire/match DATA cannot alone create trusted identity. New modules are not default-activated by this packet; missing factory remains HELD."
+  ],
+  "input_qualification": {
+    "twelve_packet_files_exact_to_READY_frozen_zip_and_manifest": true,
+    "adopted_and_dependency_pins_independently_matched": 30,
+    "prior_Core58dc_unchanged_inputs": "Frozen manifest delta from58dc is only HANDOFF, MF, scope_sb and 12 new files; no old product/test/package/config/source input changed.",
+    "metadata": "Independently parsed MF: all old file rows, kinds/hashes/binds and lock rows exact; only twelve new FILE entries bound to actual bytes. scope_sb whole-module AST becomes exact previous AST after removing exactly three new local socket import/connect/sendall grants (101 old +3). No broad NET/provider/CLI authority.",
+    "old_native_not_inherited_as_current_architecture": "Core58dc actual1406/31 belongs to its preconsumer inputs; current MF/new12/NET3 require their genuinely affected architecture/full-gate qualification. Author source split and statics are not this qualification.",
+    "test_preservation": "All15 explicit v1 Assert AST occurrences retained in v2 (21 assertions), old wire/release source+tests byte-exact, declared moved cases kept across owner and pure matcher; literal AST selectors total49, no reserved request parameter. Original27+v142 logical cases retained, not claimed freshly executed old packets."
+  },
+  "native_evidence": {
+    "x86": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-status-sbox-consumer1\\P6-SBOX-CURRENT-CONSUMER-X86-1-result.json",
+      "sha256": "aa98ecd67f47173a827681c80403c15ea09d3740cde61505dfd78f4a7822318e",
+      "raw_sha256": "741646d101e3e7b0bdf6899e04bd6a3d74a28b2bce8ccf7ec468c9e39cd679d8",
+      "state": "QUALIFIED_FOCUSED_ONLY",
+      "scope": "49 explicit DATA/tester-UID component cases; no actual fixed production roles/RO/factory/P0 claim",
+      "head": "217913e98730c9911df3aab0b921f01db5139775",
+      "archive_sha256": "c577ef19e213635e5cc00513b01aa8dfaef5df13451a797b668eafafa918bbc0",
+      "machine": "x86_64",
+      "python": "3.14.8"
+    },
+    "ARM": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-status-sbox-consumer1\\P6-SBOX-CURRENT-CONSUMER-ARM1-router-result.json",
+      "sha256": "0539bf70a7020fc9d38d01003172eb91abecd9272de3f98e35078a6a055817e5",
+      "raw_sha256": "b1fdf6d0c2ed5b07fe4270e7d3fc4dc68453d13990a361f04a4c25d397592d78",
+      "state": "QUALIFIED_CONSUMER_DATA_TESTER_UID_POLICY_PROJECTION_ONLY",
+      "scope": "49 explicit DATA/tester-UID component cases; no actual fixed production roles/RO/factory/P0 claim",
+      "head": "217913e98730c9911df3aab0b921f01db5139775",
+      "archive_sha256": "c577ef19e213635e5cc00513b01aa8dfaef5df13451a797b668eafafa918bbc0",
+      "machine": "aarch64",
+      "python": "3.14.8"
+    }
+  },
+  "native_identity_qualification": {
+    "raw_sha_and_strict_reports_verified": true,
+    "zero_fail_error_skip_deselect": true,
+    "x86_snapshot_2209_no_skip_and_image_b04_before_after": true,
+    "ARM": "Actual aarch64/Python3.14.8, strict49, complete actual job+venv and remote run removal; independently checked captured tar has exactly all2208 permitted source members, each SHA equals frozen manifest, and exact same selectors/job. Only deploy/router/bootstrap.toml omitted by pinned official secret-name policy; its body was not read/copied. No full-Git/bootstrap/image acceptance.",
+    "ARM_pack_sha256": "2b5896e751fb0db560033f9e67b0916e6b740c38986b970a9e76df95d467c76a",
+    "inner_head_unknown": "Preserved; external manifest/Git-at-freeze/ZIP and captured pack member/job proofs bind the actual focused executions. No raw/summary/result flags rewritten.",
+    "author_adoption_unrun_field": "PARENT-ADOPTION new49_authored_native_UNRUN is historical at adoption. Separate completed receipts supply actual49 results; adoption file is unchanged."
+  },
+  "governance": {
+    "effective_plans": {
+      "brain-design": "854c7307d482689a702533fac15ff865ad89749dada4db6f35532d8b91f8b2aa",
+      "linux-design": "39918b4daaacbcf41361c751b203d5510f044552c6d5f105a37810fe41c552da",
+      "si-design": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d"
+    },
+    "source_test_lines": 938,
+    "prospective_including_reserved_metadata": 1073,
+    "SIZE": "OPEN. Prospective six <=200 budgets are design arithmetic, not six actually reviewable final PR candidates. Integration PR48 is oversized. Actual final source/tests/MF/NET/companion/HANDOFF split and dependency inputs need final classification and independent integrated qualification; no commit-count or200 fiction.",
+    "manual_scope": "Current private STATUS metadata endpoint composition only; no new public runner verb, MATRIX/capability ceiling/UID/HUMAN approval/trading authority. Existing SI925/manual IMAGE/SafeBox vendor review/token/full gates remain applicable and OPEN; no nonexistent classifier marked PASS."
+  },
+  "remaining_open": [
+    "P6-STATUS-CONSUMER-OWNERSHIP-01 causal witness and owned-operation source/native remedy before this composition source review can close.",
+    "Genuine production factory composition/actual current release+installed Core HELLO producer-consumer lifetime; active4177 not reviewed here.",
+    "Actual native Core1001 to attestd1120, group1110, read-only mount/custody/default-rootfs and full runtime cleanup integration; 49 tester-UID/DATA cases prove none of these fixed-role boundaries.",
+    "Core stale-owned-socket crash recovery deliberately refused and OPEN (active023a not reviewed). Full IR26 expiry/racyEXITED/cancel/debt, actual current factory/Runner/SBox/Root composition and P0 remain separate open acceptance work.",
+    "Affected architecture on actual consumer MF/NET/new12 inputs, actual final SIZE/manual flags/SI925, complete authoritative gates, verified merges/release/deployment and whole Phase6 remain OPEN."
+  ],
+  "retained_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\status-current-query-admission-20261101\\CORE-INTEGRATED-SOURCE-REVIEW-6bd.json",
+    "sha256": "54138dd5591ace984726b33b8bf9d8e0627c0692db27683a72e5061ebbebe31c",
+    "qualification": "Earlier bounded Core source/native fairness closure remains unchanged; no old review/test replay or whole-phase promotion."
+  },
+  "operations": "Read-only source/AST/ZIP/tar member/hash and actual receipt/raw review; cache JSON receipt/byte backup only. No project import, test/native/Docker/Git/worktree/docs/grant/credential/provider or agent action.",
+  "merge_ready": false,
+  "whole_phase6": "OPEN"
+}

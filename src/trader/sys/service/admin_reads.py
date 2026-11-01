@@ -1,4 +1,4 @@
-"""E17 safe LIVE orders/fills and audit metadata; other reads stay uncomposed."""
+"""E17 safe Store reads and optional actual authority; timestamps mean read time only."""
 
 from __future__ import annotations
 
@@ -7,17 +7,19 @@ import re
 from typing import TYPE_CHECKING
 
 from trader.admin.api.api import ReadResult
-from trader.store.audit_db import AuditIntegrityError
+from trader.store.audit_db import AuditIntegrityError, now
 from trader.store.errors import StoreError
 from trader.store.migrate import MigrationError
 from trader.store.repos.admin import AdminReadError, AdminReadRepository
 from trader.store.repos.base import RepositoryError
 from trader.store.writer_thread import WriterClosedError
+from trader.sys.control.authority import AuthorityState
 from trader_domain.admin_wire import (
     MAX_TEXT,
     AdminRequest,
     FillsListRequest,
     JournalTailRequest,
+    LiveStatusRequest,
     OrdersListRequest,
     ReadReply,
     Row,
@@ -110,16 +112,25 @@ def _journal(value: JournalEntry) -> Row:
 
 
 class StoreAdminReads:
-    def __init__(self, owner: WriterThread, *, timeout_ms: int) -> None:
+    def __init__(
+        self, owner: WriterThread, *, timeout_ms: int, authority: AuthorityState | None = None
+    ) -> None:
         if type(timeout_ms) is not int or timeout_ms <= 0:
             raise AdminReadError("ADMIN_READ_WAIT_REQUIRED")
+        if authority is not None and type(authority) is not AuthorityState:
+            raise AdminReadError("ADMIN_AUTHORITY_OWNER_REQUIRED")
         self._repository = AdminReadRepository(owner)
         self._timeout_ms = timeout_ms
+        self._clock = owner.clock
+        self._authority = authority
 
     async def read(self, request: AdminRequest) -> ReadResult | None:
         try:
             checked = decode_request(encode_request(request))
-            if not isinstance(checked, (OrdersListRequest, FillsListRequest, JournalTailRequest)):
+            if not isinstance(
+                checked,
+                (OrdersListRequest, FillsListRequest, JournalTailRequest, LiveStatusRequest),
+            ):
                 return None
             if (
                 isinstance(checked, (OrdersListRequest, FillsListRequest))
@@ -135,10 +146,24 @@ class StoreAdminReads:
                 elif isinstance(checked, FillsListRequest):
                     fills = await self._repository.fills(checked.book, checked.limit)
                     result = ReadResult(fills.as_of_utc_ns, tuple(_fill(row) for row in fills.rows))
-                else:
+                elif isinstance(checked, JournalTailRequest):
                     journal = await self._repository.journal(checked.limit)
                     result = ReadResult(
                         journal.as_of_utc_ns, tuple(_journal(row) for row in journal.rows)
+                    )
+                else:
+                    authority = self._authority
+                    if authority is None:
+                        return None
+                    result = ReadResult(
+                        now(self._clock),
+                        (
+                            _row(
+                                live_authorized=authority.live_authorized,
+                                stop_live=authority.stop_live_active,
+                                emergency=authority.emergency_active,
+                            ),
+                        ),
                     )
                 encode_reply(
                     ReadReply(

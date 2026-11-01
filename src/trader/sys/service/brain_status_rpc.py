@@ -60,21 +60,23 @@ class StatusCurrentRpc:
         loop = asyncio.get_running_loop()
         while True:
             peer, _ = await loop.sock_accept(listener)
+            deadline = loop.time() + self._timeout_ms / 1000
             peer.setblocking(False)  # noqa: FBT003 -- Native nonblocking transport.
             try:
                 _require(condition=peer_identity(peer).uid == _ATTESTD_UID)
+                if self._active is not None and not self._active[0].done():
+                    peer.close()
+                else:
+                    self._active = asyncio.create_task(self._serve(peer, deadline)), peer
             except (OSError, ValueError):
                 peer.close()
-                continue
-            if self._active is not None and not self._active[0].done():
-                peer.close()
-                continue
-            self._active = asyncio.create_task(self._serve(peer)), peer
+            # Every accepted FD is now closed or owned before yielding/cancellation.
+            await asyncio.sleep(0)
 
     def _query(self, data: bytes) -> bytes:
         return self._query_owner.query(data)
 
-    async def _serve(self, peer: socket.socket) -> None:
+    async def _serve(self, peer: socket.socket, deadline: float) -> None:
         try:
             listener = self._listener
             if listener is None:
@@ -83,7 +85,6 @@ class StatusCurrentRpc:
             native = peer_identity(peer)
             _require(condition=native.uid == _ATTESTD_UID)
             loop = asyncio.get_running_loop()
-            deadline = loop.time() + self._timeout_ms / 1000
             async with asyncio.timeout_at(deadline):
                 size = int.from_bytes(await _exact(peer, FRAME_HEADER_BYTES), "big")
                 _require(condition=0 < size <= _CAP)

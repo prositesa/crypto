@@ -21,6 +21,7 @@ import pytest
 from tests.safebox.attestd.test_slots import profiles
 from trader_safebox.attestd import helper_client as helper_module
 from trader_safebox.attestd import runtime as owner
+from trader_safebox.attestd import status_current_release as status_release
 from trader_safebox.attestd.accounts import AccountBindings
 from trader_safebox.attestd.execution import AccountBindingPort, HelperExecution
 from trader_safebox.attestd.helper_client import HelperClient
@@ -85,6 +86,8 @@ def trace_actual_owners(
 ) -> Iterator[OwnerTrace]:
     """Instrument constructors, calling their real implementations unchanged."""
     trace = OwnerTrace()
+    monkeypatch.setattr(owner, "release_identity", lambda _path: release_data())
+    monkeypatch.setattr(status_release, "installed_approval", lambda _path: "c" * 64)
     helper_init, helper_close = HelperClient.__init__, HelperClient.close_identity
     backend_init, accounts_init = SboxClient.__init__, AccountBindings.__init__
 

@@ -47,7 +47,8 @@ from trader.sys.service.brain_installation import (
 )
 from trader.sys.service.brain_market import HubFacts
 from trader.sys.service.brain_packs import PackStore
-from trader.sys.service.server import BRAIN_PARENT_MODE, BrainServer
+from trader.sys.service.brain_status_listener import BrainStatusListener
+from trader.sys.service.server import BRAIN_PARENT_MODE, REQUEST_TIMEOUT_S, BrainServer
 from trader_domain.brain_ids import MAX_INT64
 from trader_domain.brain_specs import SPECS
 from trader_domain.clock import NS_PER_MS
@@ -320,7 +321,7 @@ class _InstallationOwner:
 
 
 class BrainService:
-    def __init__(
+    def __init__(  # noqa: PLR0913 -- Optional owned STATUS component preserves existing constructor callers.
         self,
         runtime: BrainRuntime,
         server: BrainServer,
@@ -330,12 +331,21 @@ class BrainService:
         packs: PackStore | None = None,
         admin: BrainAdmin | None = None,
         settings_file: SettingsFile | None = None,
+        status_listener: BrainStatusListener | None = None,
     ) -> None:
+        if status_listener is not None and (
+            type(status_listener) is not BrainStatusListener
+            or status_listener.runtime is not runtime
+            or status_listener.publisher.journal is not journal
+            or status_listener.publisher.clock is not runtime.clock
+        ):
+            raise RuntimeRefusedError("CORE_STATUS_LISTENER_OWNER_REQUIRED")
         self.runtime, self.server = runtime, server
         self._journal, self._log = journal, log
         self._packs = packs
         self.admin = admin
         self._settings_file = settings_file
+        self._status_listener = status_listener
         self._cycle: BrainCycleEngine | None = None
         self._events: EventSubscription | None = None
         self._event_task: asyncio.Task[None] | None = None
@@ -409,6 +419,8 @@ class BrainService:
         try:
             if self._installation is not None:
                 await self._installation.start()
+            if self._status_listener is not None:
+                await self._status_listener.start()
             await self.runtime.start()
             await self.server.start()
             if self._cycle is not None:
@@ -442,6 +454,13 @@ class BrainService:
                 await self._close_components()
 
     async def _close_components(self) -> None:
+        try:
+            if self._status_listener is not None:
+                await self._status_listener.close()
+        finally:
+            await self._close_existing_components()
+
+    async def _close_existing_components(self) -> None:
         try:
             if self._cycle is not None:
                 await self._cycle.close()
@@ -504,12 +523,22 @@ def production_brain(settings: Settings, clock: Clock, log: BrainLog) -> BrainSe
         contexts = AccountContextPublisher(journal, clock, _CoreContextIdentityReader())
         contexts.recover_logins()
         runtime.bind_login_contexts(contexts)
+        runtime.bind_status_contexts(contexts)
         runtime.bind_invocations(CoreInvocationProducer(journal, clock, publisher=contexts))
         settings_file = SettingsFile(brain_directory, journal, settings)
         admin = BrainAdmin(settings, runtime, settings_file, contexts=contexts)
         server = BrainServer(runtime, path=_BRAIN_SOCKET, socket_gid=group)
         service = BrainService(
-            runtime, server, journal, log, packs=packs, admin=admin, settings_file=settings_file
+            runtime,
+            server,
+            journal,
+            log,
+            packs=packs,
+            admin=admin,
+            settings_file=settings_file,
+            status_listener=BrainStatusListener(
+                runtime, contexts, timeout_ms=REQUEST_TIMEOUT_S * 1000
+            ),
         )
         service._bind_installation()  # noqa: SLF001 -- Actual production factory binds the sole native reader owner.
     except BaseException:

@@ -1,0 +1,34 @@
+[
+  {
+    "name": "native_status_roles.py",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\pyproject.toml",
+      "--stdin-filename",
+      "tests/probes/native_status_roles.py",
+      "-"
+    ],
+    "exit": 1,
+    "stdout": "blocking-path-method-in-async-function: Async functions should not perform blocking pathlib.Path operations\n   --> tests\\probes\\native_status_roles.py:202:42\n    |\n200 |                     \"event\": \"core.ready\",\n201 |                     \"identity\": IDENTITY(os.getpid()),\n202 |                     \"pid_namespace\": str(Path(\"/proc/self/ns/pid\").readlink()),\n    |                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n203 |                     \"socket_inode\": [identity.st_dev, identity.st_ino],\n204 |                     \"acceptor_first_turn_before_probe\": False,\n    |\n\nblocking-path-method-in-async-function: Async functions should not perform blocking pathlib.Path operations\n   --> tests\\probes\\native_status_roles.py:310:34\n    |\n308 |             \"event\": \"sbox.done\",\n309 |             \"identity\": IDENTITY(os.getpid()),\n310 |             \"pid_namespace\": str(Path(\"/proc/self/ns/pid\").readlink()),\n    |                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n311 |             \"probe_core_peer\": list(struct.unpack(\"3i\", native)),\n312 |             \"connections\": 2,\n    |\n\nFound 2 errors.\n",
+    "stderr": ""
+  },
+  {
+    "name": "prepare_fixture.py",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\pyproject.toml",
+      "--stdin-filename",
+      "tests/probes/prepare_fixture.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  }
+]

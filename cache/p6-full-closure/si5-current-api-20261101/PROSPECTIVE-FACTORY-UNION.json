@@ -1,0 +1,16 @@
+{
+  "old": "c4c43c180023b1e5cf0d21b10289890787802301",
+  "union": "3a5498120f42db9629a4544f86af0fb899907bbd",
+  "factory_pr81_exact": "e3dfc0b47230f2a2d7894429fe38abd8a4725d65",
+  "critical_echo_test_MF_tripwire_bytes_unchanged": {
+    "src/trader_safebox/gate/websock.py": "c75e071012ef83ca35a9c29e674b5ae471c9fa6cbfe7923a8090b746375bc633",
+    "tests/safebox/gate/test_websock.py": "05e47293ad820ce3a76a3b09fea30fa2024f9ba30febc9fa34481a963c932877",
+    "src/trader_safebox/data/MANIFEST.toml": "9d154e0156c08b30f5f060a4c4865b317aac13c2c7ec7d9da73cc4378dc9ce32",
+    "tests/architecture/test_tripwires.py": "656102216de167c3f6184c9bde62f7ad83f905fb312a8845e3591d61f76b2471"
+  },
+  "all4factory_files_byteexact": true,
+  "actualmain_relative_scope_HELD_before_PR81_merge": 559,
+  "projected_echo_only_SIZE_AFTER_actual_PR81_merge": 191,
+  "no_ready_or_mainmerge": true,
+  "required": "union actualscope architecture/native/fullgate; actualverifiedPR81mainmergefirst"
+}

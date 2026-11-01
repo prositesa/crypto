@@ -1,0 +1,73 @@
+{
+  "head": "c4c43c180023b1e5cf0d21b10289890787802301",
+  "archive_sha256": "2dda43be0e2cd96c2cd2134c7f733b8aa21f5bab7cb56c21560aed7c9118f19b",
+  "file_count": 2029,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "RED_OR_UNQUALIFIED",
+  "qualified": false,
+  "whole_phase_closed": false,
+  "label": "SI5-ACTUAL-API-FINAL-FULL",
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "-B",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si5-final-api1\\source\\scripts\\linux_gate.py",
+    "gate",
+    "--label",
+    "SI5-ACTUAL-API-FINAL-FULL"
+  ],
+  "wrapper_sha256": "24a9500876ee90414beb0bd92397cc643047a736c873f86db67e9df3306f6c72",
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "exit": 3,
+  "seconds": 246.72418180003297,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "SI5-ACTUAL-API-FINAL-FULL",
+    "run": "run-0001",
+    "head": "unknown",
+    "image": {
+      "tag": "trader-linux-test:c4c2f8cdce5c",
+      "id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+    },
+    "locks": {
+      "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+      "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+    },
+    "policy": {
+      "mode": "strict",
+      "allowed_nonwindows_skips": {
+        "router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": [
+          "tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_5_ms_p99_and_6_ms_p999"
+        ]
+      }
+    },
+    "containers": {
+      "tools": {
+        "started_utc": "2026-11-01T04:22:46.182572+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 252748,
+        "durations": {
+          "snapshot": 20.6,
+          "install": 3.7,
+          "ruff-check": 0.4,
+          "ruff-format": 0.3,
+          "mypy": 2.8,
+          "lint-imports": 2.7,
+          "lock-verify": 0.4
+        }
+      }
+    },
+    "counts": {},
+    "verdict": "INFRA",
+    "findings": [
+      "pytest-A: no result line (exit 143; C:\\Users\\NSDAA\\CRYPTO\\.cache\\si5-final-api1\\source\\.cache\\linux-gate\\SI5-ACTUAL-API-FINAL-FULL\\run-0001\\pytest-A.log)",
+      "pytest-B: no result line (exit 143; C:\\Users\\NSDAA\\CRYPTO\\.cache\\si5-final-api1\\source\\.cache\\linux-gate\\SI5-ACTUAL-API-FINAL-FULL\\run-0001\\pytest-B.log)"
+    ]
+  },
+  "log_sha256": "fe7533a3817408d97e4675e90779c3497f66f30022a92957b2de272c11ad1bf3",
+  "source_ZIP_wrapper_image_held": true
+}

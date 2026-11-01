@@ -1,0 +1,92 @@
+{
+  "head": "3a5498120f42db9629a4544f86af0fb899907bbd",
+  "archive_sha256": "d711e0a8c527ee691d3284fe6ab3ce06b368d82a1e3b0531e5461cb3938008fd",
+  "file_count": 2031,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "SI5-FACTORY-UNION-AFFECTED",
+  "leg": "B",
+  "selectors": [
+    "tests/safebox/gate/test_websock.py",
+    "tests/unit/service/test_admin_composition.py",
+    "tests/unit/service/test_app.py::test_actual_public_factory_receives_same_settings_and_resolves_real_group",
+    "tests/unit/service/test_execution_store.py::test_production_factory_binds_actual_runtime_with_validated_registered_wait_budget",
+    "tests/unit/service/test_admin_api.py",
+    "tests/unit/service/test_admin_unavailable_effects.py",
+    "tests/architecture/test_import_contracts.py",
+    "tests/architecture/test_import_contracts_sb.py",
+    "tests/architecture/test_tripwires.py"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si5-factory-union1\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "SI5-FACTORY-UNION-AFFECTED",
+    "--",
+    "tests/safebox/gate/test_websock.py",
+    "tests/unit/service/test_admin_composition.py",
+    "tests/unit/service/test_app.py::test_actual_public_factory_receives_same_settings_and_resolves_real_group",
+    "tests/unit/service/test_execution_store.py::test_production_factory_binds_actual_runtime_with_validated_registered_wait_budget",
+    "tests/unit/service/test_admin_api.py",
+    "tests/unit/service/test_admin_unavailable_effects.py",
+    "tests/architecture/test_import_contracts.py",
+    "tests/architecture/test_import_contracts_sb.py",
+    "tests/architecture/test_tripwires.py"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 296.800313499989,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "SI5-FACTORY-UNION-AFFECTED",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-11-01T04:27:23.799030+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 201916,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 22.7,
+        "tail": "{\"files\": 2031, \"directories\": 183, \"skipped\": 0}",
+        "files": 2031,
+        "directories": 183,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.1,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 267.3,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 680
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "2545b56cc94063cfcf1742887bf759af1acdb6cae0f580584c2105ec99f7f9a5"
+}

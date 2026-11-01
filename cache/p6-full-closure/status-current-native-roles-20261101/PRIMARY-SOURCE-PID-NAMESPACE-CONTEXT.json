@@ -1,0 +1,15 @@
+{
+  "purpose": "External primary context for measuring real cross-container credentials; NOT a native result, router proof, policy exception or product guard change.",
+  "manual": {
+    "url": "https://man7.org/linux/man-pages/man7/pid_namespaces.7.html",
+    "section": "Miscellaneous and nesting",
+    "summary": "Unix-socket process identifiers are translated into the receiving PID namespace; process visibility depends on namespace ancestry."
+  },
+  "kernel_primary_mirror": {
+    "url": "https://code.googlesource.com/linux/torvalds/linux/+/0c59ae1290741854b6cf597ef05bfa9bc811389f/net/core/sock.c",
+    "observed_SO_PEERCRED_call": "cred_to_ucred(sk->sk_peer_pid, sk->sk_peer_cred, &peercred)",
+    "observed_conversion": "ucred->pid = pid_vnr(pid)"
+  },
+  "inference_to_test": "Sibling default PID namespaces can lack a visible peer PID while kernel UID/GID remain available. Witness must capture native credentials, preserve current strict Core refusal, and diagnose before any narrow source remedy. No claim that RouterOS behavior has been measured.",
+  "fetch_note": "Attempted immutable GitHub raw commit67f fetch timed out; not credited as read."
+}

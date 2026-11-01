@@ -1,0 +1,84 @@
+{
+  "head": "c4c43c180023b1e5cf0d21b10289890787802301",
+  "archive_sha256": "2dda43be0e2cd96c2cd2134c7f733b8aa21f5bab7cb56c21560aed7c9118f19b",
+  "file_count": 2029,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "SI5-ACTUAL-API-AFFECTED",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/service/test_admin_api.py",
+    "tests/unit/service/test_admin_unavailable_effects.py",
+    "tests/architecture/test_import_contracts.py",
+    "tests/architecture/test_import_contracts_sb.py",
+    "tests/architecture/test_tripwires.py"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si5-final-api1\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "SI5-ACTUAL-API-AFFECTED",
+    "--",
+    "tests/unit/service/test_admin_api.py",
+    "tests/unit/service/test_admin_unavailable_effects.py",
+    "tests/architecture/test_import_contracts.py",
+    "tests/architecture/test_import_contracts_sb.py",
+    "tests/architecture/test_tripwires.py"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 293.72884180000983,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "SI5-ACTUAL-API-AFFECTED",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-11-01T04:17:01.669492+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 153248,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 21.2,
+        "tail": "{\"files\": 2029, \"directories\": 183, \"skipped\": 0}",
+        "files": 2029,
+        "directories": 183,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.6,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 264.9,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 568
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "8d4f2d3cc7fec0556ff5a5c2732b434c605818b76124fa042b52fdf4ff489fda"
+}

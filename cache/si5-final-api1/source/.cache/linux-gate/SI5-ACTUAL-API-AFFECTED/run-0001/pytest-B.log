@@ -1,0 +1,14 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_admin_api.py tests/unit/service/test_admin_unavailable_effects.py tests/architecture/test_import_contracts.py tests/architecture/test_import_contracts_sb.py tests/architecture/test_tripwires.py
+........................................................................ [ 12%]
+........................................................................ [ 25%]
+........................................................................ [ 38%]
+........................................................................ [ 50%]
+........................................................................ [ 63%]
+........................................................................ [ 76%]
+........................................................................ [ 88%]
+................................................................         [100%]
+568 passed in 262.67s (0:04:22)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-01T04:17:01.669492+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 153248, "steps": {"snapshot": {"exit": 0, "seconds": 21.2, "tail": "{\"files\": 2029, \"directories\": 183, \"skipped\": 0}", "files": 2029, "directories": 183, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 264.9, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 568}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}

@@ -78,16 +78,21 @@ def harness(
     return engine, identity, profile, check, helper
 
 
+@pytest.mark.parametrize("late_event", [False, True])
 def test_busy_duplicate_never_overwrites_first_actual_owned_identity(
     monkeypatch: pytest.MonkeyPatch,
+    late_event: bool,
 ) -> None:
     engine, identity, profile, check, helper = harness(monkeypatch)
     observed: list[StatusCodeIdentity] = []
+    cancel = asyncio.Event()
     actual = identity.current
 
     async def capture(p: LaunchProfile, c: AccountStatusRequestV1) -> StatusCodeIdentity:
         code = await actual(p, c)
         observed.append(code)
+        if late_event:
+            cancel.set()
         return code
 
     monkeypatch.setattr(
@@ -103,28 +108,32 @@ def test_busy_duplicate_never_overwrites_first_actual_owned_identity(
             raise StatusNotStartedError("controlled-before-any-root-request")
 
         monkeypatch.setattr(helper, "start_status", no_root_start)
-        first = asyncio.create_task(engine._operate(profile, check, asyncio.Event(), None))
+        first = asyncio.create_task(engine._operate(profile, check, cancel, None))
         try:
-            async with asyncio.timeout(1):
-                await entered.wait()
-            original = observed[0]
-            async with asyncio.timeout(1):
-                second = await engine._operate(profile, check, asyncio.Event(), None)
-            assert type(second.metadata) is StatusRefused
-            assert second.metadata.code == "SLOT_BUSY"
-            second.close()
-            await identity.revalidate(
-                original, profile, check
-            )  # Baseline witness: the actual owner must still accept its original object.
-            assert len(observed) == 1
-            assert engine.slots.snapshot().total == 1
+            if late_event:
+                async with asyncio.timeout(1):
+                    await asyncio.shield(first)
+            else:
+                async with asyncio.timeout(1):
+                    await entered.wait()
+                original = observed[0]
+                async with asyncio.timeout(1):
+                    second = await engine._operate(profile, check, asyncio.Event(), None)
+                assert type(second.metadata) is StatusRefused
+                assert second.metadata.code == "SLOT_BUSY"
+                second.close()
+                await identity.revalidate(
+                    original, profile, check
+                )  # Baseline witness: the actual owner must still accept its original object.
+                assert len(observed) == 1
+                assert engine.slots.snapshot().total == 1
         finally:
             resume.set()
             result = await first
             result.close()
             helper.close_identity()
         assert type(result.metadata) is StatusRefused
-        assert result.metadata.code == "ACCOUNT_METADATA_REFUSED"
+        assert result.metadata.code == ("CANCELLED" if late_event else "ACCOUNT_METADATA_REFUSED")
         assert engine.slots.snapshot().total == 0
         assert not engine._debts
 

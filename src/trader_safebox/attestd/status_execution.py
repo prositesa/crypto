@@ -177,7 +177,7 @@ class HelperStatusExecution:
         else:
             self._abandoned.add(work)
 
-    async def _operate(
+    async def _operate(  # noqa: PLR0912 -- Recheck late cancellation without changing existing cleanup/debt branches.
         self,
         profile: LaunchProfile,
         request: AccountStatusRequestV1,
@@ -187,7 +187,6 @@ class HelperStatusExecution:
         accounts, identity = self.accounts, self.identity
         if accounts is None or identity is None:
             raise HelperHeldError("STATUS trusted producer unavailable")
-        binding, code = await self._preflight(profile, request, accounts, identity)
         refusal = self._admission_code(profile, cancel, signin)
         if refusal is not None:
             return self._refused(profile, request, refusal)
@@ -199,6 +198,10 @@ class HelperStatusExecution:
         attempted = False
         confirmed = False
         try:
+            binding, code = await self._preflight(profile, request, accounts, identity)
+            refusal = self._admission_code(profile, cancel, signin)
+            if refusal is not None:
+                return self._refused(profile, request, refusal)
             attempted = True
             try:
                 session = await self.helper.start_status(

@@ -5,7 +5,7 @@
   "all_git_blobs_match": true,
   "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
   "worktree_status_at_freeze": "",
-  "state": "RUNNING",
+  "state": "RED_OR_UNQUALIFIED",
   "qualified": false,
   "whole_phase_closed": false,
   "label": "P5-RISK-HISTORY-FULL",
@@ -19,5 +19,55 @@
     "P5-RISK-HISTORY-FULL"
   ],
   "wrapper_sha256": "24a9500876ee90414beb0bd92397cc643047a736c873f86db67e9df3306f6c72",
-  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "exit": 3,
+  "seconds": 7042.219071500003,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P5-RISK-HISTORY-FULL",
+    "run": "run-0001",
+    "head": "unknown",
+    "image": {
+      "tag": "trader-linux-test:c4c2f8cdce5c",
+      "id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+    },
+    "locks": {
+      "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+      "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+    },
+    "policy": {
+      "mode": "strict",
+      "allowed_nonwindows_skips": {
+        "router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": [
+          "tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_5_ms_p99_and_6_ms_p999"
+        ]
+      }
+    },
+    "containers": {
+      "tools": {
+        "started_utc": "2026-10-31T23:19:38.409071+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 237536,
+        "durations": {
+          "snapshot": 18.6,
+          "install": 3.4,
+          "ruff-check": 0.4,
+          "ruff-format": 0.2,
+          "mypy": 2.0,
+          "lint-imports": 2.6,
+          "lock-verify": 0.4
+        }
+      }
+    },
+    "counts": {},
+    "verdict": "INFRA",
+    "findings": [
+      "pytest-A: no result line (exit 143; C:\\Users\\NSDAA\\CRYPTO\\.cache\\risk-history-final1\\source\\.cache\\linux-gate\\P5-RISK-HISTORY-FULL\\run-0001\\pytest-A.log)",
+      "pytest-B: no result line (exit 143; C:\\Users\\NSDAA\\CRYPTO\\.cache\\risk-history-final1\\source\\.cache\\linux-gate\\P5-RISK-HISTORY-FULL\\run-0001\\pytest-B.log)"
+    ]
+  },
+  "log_sha256": "e7d4e96d858a7e8c673b161f9535d8153be2e14d7de29c237b69e7c3221fb812",
+  "source_ZIP_wrapper_image_held": true
 }

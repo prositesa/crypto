@@ -1,0 +1,30 @@
+{
+  "selectors": [
+    "tests/unit/service/test_brain_status_listener.py",
+    "tests/unit/service/test_brain_installation_factory.py::test_unavailable_projection_keeps_live_admin_model_edit_without_provider_readiness",
+    "tests/unit/service/test_brain_installation_refresh.py::test_cold_same_factory_owner_keeps_human_admin_then_accepts_later_projection",
+    "tests/unit/service/test_brain_installation_refresh.py::test_changed_pin_retires_exact_real_writer_and_task_before_fresh_hello",
+    "tests/unit/service/test_brain_installation_refresh.py::test_source_change_during_actual_session_retirement_never_commits_old_candidate",
+    "tests/unit/service/test_brain_installation_refresh.py::test_foreign_and_stale_session_cannot_close_the_current_owned_socket",
+    "tests/unit/service/test_brain_installation_refresh.py::test_real_periodic_watcher_uses_same_clock_and_ceiling_without_replacement",
+    "tests/unit/service/test_brain_installation_refresh.py::test_close_joins_owned_refresh_and_native_channels_before_journal_close",
+    "tests/unit/service/test_brain_account_production.py::test_factory_owns_one_real_context_publisher_and_releases_all_locks",
+    "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners",
+    "tests/unit/service/test_brain_installation_factory.py::test_factory_uses_owned_clock_ceiling_and_only_observed_hello_with_real_owners",
+    "tests/unit/service/test_brain_installation_factory.py::test_unobserved_compiled_desired_trees_are_cleared_instead_of_becoming_installation"
+  ],
+  "basis": "new7 +oldactualstart8 +directsamefactory/bindingrefusals/observedclock/desiredclear10; no blanket39replay",
+  "old_inputs": {
+    "tests/unit/service/test_brain_account_production.py::test_factory_owns_one_real_context_publisher_and_releases_all_locks": "618478bc07d2260529919af1f81f225e293690f921b8afd4a27bd1243a1d3d5c",
+    "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners": "618478bc07d2260529919af1f81f225e293690f921b8afd4a27bd1243a1d3d5c",
+    "tests/unit/service/test_brain_installation_factory.py::test_factory_uses_owned_clock_ceiling_and_only_observed_hello_with_real_owners": "790ce9953b9397ebf0e634278c29a1fc140c96f5aaa89602f510cf1cc457ea42",
+    "tests/unit/service/test_brain_installation_factory.py::test_unobserved_compiled_desired_trees_are_cleared_instead_of_becoming_installation": "790ce9953b9397ebf0e634278c29a1fc140c96f5aaa89602f510cf1cc457ea42",
+    "tests/unit/service/test_brain_installation_factory.py::test_unavailable_projection_keeps_live_admin_model_edit_without_provider_readiness": "790ce9953b9397ebf0e634278c29a1fc140c96f5aaa89602f510cf1cc457ea42",
+    "tests/unit/service/test_brain_installation_refresh.py::test_cold_same_factory_owner_keeps_human_admin_then_accepts_later_projection": "f6f655aca487d6cddb6c268c66575aececbc5416320ffd24494582013ae14fb3",
+    "tests/unit/service/test_brain_installation_refresh.py::test_changed_pin_retires_exact_real_writer_and_task_before_fresh_hello": "f6f655aca487d6cddb6c268c66575aececbc5416320ffd24494582013ae14fb3",
+    "tests/unit/service/test_brain_installation_refresh.py::test_source_change_during_actual_session_retirement_never_commits_old_candidate": "f6f655aca487d6cddb6c268c66575aececbc5416320ffd24494582013ae14fb3",
+    "tests/unit/service/test_brain_installation_refresh.py::test_foreign_and_stale_session_cannot_close_the_current_owned_socket": "f6f655aca487d6cddb6c268c66575aececbc5416320ffd24494582013ae14fb3",
+    "tests/unit/service/test_brain_installation_refresh.py::test_real_periodic_watcher_uses_same_clock_and_ceiling_without_replacement": "f6f655aca487d6cddb6c268c66575aececbc5416320ffd24494582013ae14fb3",
+    "tests/unit/service/test_brain_installation_refresh.py::test_close_joins_owned_refresh_and_native_channels_before_journal_close": "f6f655aca487d6cddb6c268c66575aececbc5416320ffd24494582013ae14fb3"
+  }
+}

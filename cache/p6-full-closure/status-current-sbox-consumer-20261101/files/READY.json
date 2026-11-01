@@ -1,0 +1,77 @@
+{
+  "API": {
+    "identity_owner": "StatusIdentityRpc(release: Path, accounts: AccountBindings, channel: StatusCoreRpc); only actual native release_identity/installed_approval; same exact helper/Clock and actual measured ProfileTable; async current/revalidate StatusIdentityPort. Owned identity object only, cached native account evidence retained after helper, fresh Core query each time. Legitimate newer measurement/hash accepted within same stable code/release/boot/account/operation/context/start_nonce.",
+    "native_transport": "StatusCoreRpc(clock, *, timeout_ms), async query(provider, start_nonce, AccountStatusRequestV1) -> metadata dict; fixed1120/1001 path and RO ancestry, freshnonce/single<=4096 canonical frame/genuineEOF; owned descriptors always close"
+  },
+  "artifact_sha256": {
+    "inputs-before.json": "9ee3ac5aed2f05cd5e574dd31653bf9923c4c1111d3cdef7ec8a9fc269026b30",
+    "mypy-final.txt": "d9a5631f7d87a741fbecc3236286d1792d22d349ff13846d71cdc9217307bb76",
+    "mypy-first.txt": "52cf9f5d5a07a2df5b36a7dfee4ab4ddd20cdebf3b358ddbe321961d604aa5c1",
+    "selectors.json": "f6f8069917645555af9b0aa96df4fff2bc9c2c00b633dccf8f5ce8e71a445850",
+    "size-followup.json": "f8d5c9f9ff10b1bc77351e26b3d4a43ebd66b8634808b32ebcb90f2f18f5ad56",
+    "source-proof.json": "b8b74f72261b26df8ad9d52c5512a42d231cc1e647da77ccaa18f0a0b90f3152",
+    "static/status_core_rpc.py": "c5edacd7781a119a166f852222a67cd12cb4aa475c7d19b04b963052fdfe5c62",
+    "static/status_identity_rpc.py": "df30640e56273961c64f54eadc2c2ba92740e90380ff1f1fd196cc01019ab4b1",
+    "static/test_status_core_rpc.py": "b44a8118736a9c8737b2a33dd47c477b0eda70b954f80e4f5f9a08516665eadb",
+    "static/test_status_identity_rpc.py": "e8c42afac0b81d043e327dc166c16590aabde93736deb5fb5ef1026e6bb497df",
+    "status_core_rpc.py": "c5edacd7781a119a166f852222a67cd12cb4aa475c7d19b04b963052fdfe5c62",
+    "status_core_rpc.py.ruff.txt": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "status_identity_rpc.py": "27eef684d81de0f7891c004e023f4d0c63970d66f0196ec0aaafcc3cb8b02dcb",
+    "status_identity_rpc.py.ruff.txt": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "test_status_core_rpc.py": "b6748b5b0dfcb97570db841f574212693bbf8684140d06d97029a9e059f19819",
+    "test_status_core_rpc.py.ruff.txt": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "test_status_identity_rpc.py": "31b063fa63eefbb8bb077345c12f7dfdb1209e04a36f224fc9a293d2488fabd7",
+    "test_status_identity_rpc.py.ruff.txt": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+  },
+  "cap": "SafeBox200 per real goal incl source/tests/coord: NOT satisfied; no final-main SIZE or phase completion claim",
+  "claim_sha256": "f7edb152fb92ae7eb253e8d5aca0bcd92ef267a72bd94e1a0aba75cf1f90faeb",
+  "existing_production_files_modified": false,
+  "format": "sbox.status-current.source-static-size-held.v1",
+  "merge_or_gate_ready": false,
+  "open": [
+    "Fresh scoped source claim and functional repartition required before any SBOX200 adoption; see size-followup.json",
+    "Parent production RuntimeInputs/HelperStatusExecution factory and IO/grants/MANIFEST wiring",
+    "Actual native Core1001-toSafeBox1120 + RO mount reachability and group/custody checks",
+    "Existing Core listener refuses ALL preexisting sockets; crash-stale recovery still open",
+    "Full release/target/P0/gates/integrated review/phase6 remain OPEN; default missing STATUS owner remains HELD"
+  ],
+  "owner_inputs_unchanged": true,
+  "proofs": "source-proof.json; all original inputs and plans hashed, no Core production import into SafeBox, no public UID/path override/newmount/verb/factory activation",
+  "size_before_coordination": {
+    "aggregate": 548,
+    "identity": 297,
+    "transport": 251
+  },
+  "source_proposals": {
+    "src/trader_safebox/attestd/status_core_rpc.py": {
+      "file": "status_core_rpc.py",
+      "lines": 125,
+      "sha256": "c5edacd7781a119a166f852222a67cd12cb4aa475c7d19b04b963052fdfe5c62"
+    },
+    "src/trader_safebox/attestd/status_identity_rpc.py": {
+      "file": "status_identity_rpc.py",
+      "lines": 131,
+      "sha256": "27eef684d81de0f7891c004e023f4d0c63970d66f0196ec0aaafcc3cb8b02dcb"
+    },
+    "tests/safebox/attestd/test_status_core_rpc.py": {
+      "file": "test_status_core_rpc.py",
+      "lines": 126,
+      "sha256": "b6748b5b0dfcb97570db841f574212693bbf8684140d06d97029a9e059f19819"
+    },
+    "tests/safebox/attestd/test_status_identity_rpc.py": {
+      "file": "test_status_identity_rpc.py",
+      "lines": 166,
+      "sha256": "31b063fa63eefbb8bb077345c12f7dfdb1209e04a36f224fc9a293d2488fabd7"
+    }
+  },
+  "static": "Locked Ruff no-cache, idempotent formatter, strict scoped mypy 4 sources GREEN; static aliases differ only by NEW module imports, AST equality proven",
+  "status": "SOURCE_STATIC_COMPLETE_SIZE_HELD",
+  "tests": {
+    "cases": 27,
+    "execution": "UNRUN: no pytest/native by author",
+    "functions": 3,
+    "qualification": "Unix socket tests use actual tester kernel UID/FD/SO_PEERCRED/EOF with explicit DATA expected-role/mount/custody seams. Approved-release/account measurement tests are explicit DATA; no approval/native-factory proof.",
+    "reserved_request_absent": true,
+    "selectors": "selectors.json"
+  }
+}

@@ -1,0 +1,74 @@
+2 files left unchanged
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\service\test_brain_installation_refresh.py:8:1
+   |
+ 6 |   """
+ 7 |
+ 8 | / from __future__ import annotations
+ 9 | |
+10 | | import asyncio
+11 | | import copy
+12 | | import json
+13 | | import os
+14 | | from contextlib import suppress
+15 | | from dataclasses import FrozenInstanceError, replace
+16 | | from typing import TYPE_CHECKING
+17 | |
+18 | | import pytest
+19 | |
+20 | | from tests.unit.brain import record_builders as old
+21 | | from tests.unit.brain import test_runtime as rt_data
+22 | | from tests.unit.brain.pack_builders import ACCOUNT
+23 | | from tests.unit.brain.short_paths import tmp_path as tmp_path  # noqa: PLC0414 -- Explicit scoped pytest fixture re-export.
+24 | | from tests.unit.brain.test_admin import action
+25 | | from tests.unit.brain.test_admin_accounts import add, applied
+26 | | from tests.unit.brain.test_budget import enabled, policy
+27 | | from tests.unit.service import test_brain_installation as projection_data
+28 | | from tests.unit.service import test_brain_installation_factory as factory_data
+29 | | from tests.unit.service.test_brain_account_status import (
+30 | |     status_files as account_context_files,  # noqa: F401 -- Complete STATUS category in the same DATA ownership profile.
+31 | | )
+32 | | from tests.unit.service.test_brain_account_context import files as files  # noqa: PLC0414 -- Explicit public fixture re-export for I…
+33 | | from trader.agent.brain import journal as journal_module
+34 | | from trader.agent.brain.accounts import signin_session_id_of
+35 | | from trader.agent.brain.journal import BrainJournal
+36 | | from trader.agent.brain.providers_state import provider_state_digest
+37 | | from trader.agent.brain.runtime import BrainRuntime, InstallationHeldError, RuntimeRefusedError
+38 | | from trader.sys.service import brain
+39 | | from trader.sys.service import brain_account_context as account_context
+40 | | from trader.sys.service import brain_installation as reader
+41 | | from trader.sys.service import server as native
+42 | | from trader_domain import brain_adminwire as aw
+43 | | from trader_domain.brain_catalog import ProviderId
+44 | | from trader_domain.brain_records import AdminVerb, AiDispatchRecord, BrainAdminRecord
+45 | | from trader_domain.brain_specs import SPECS
+46 | | from trader_domain.brain_wire import (
+47 | |     LinkFrame,
+48 | |     LinkVerb,
+49 | |     ProviderStatusReport,
+50 | |     RunnerHello,
+51 | |     SignInEvent,
+52 | |     SignInStart,
+53 | |     SignInState,
+54 | |     decode_frame,
+55 | |     encode_frame,
+56 | | )
+57 | | from trader_domain.canonical_json import canonical_bytes
+58 | | from trader_domain.clock import ManualClock
+   | |___________________________________________^
+59 |
+60 |   if TYPE_CHECKING:
+   |
+help: Organize imports
+   |
+28 | from tests.unit.service import test_brain_installation_factory as factory_data
+29 + from tests.unit.service.test_brain_account_context import files as files  # noqa: PLC0414 -- Explicit public fixture re-export for IR18.
+30 | from tests.unit.service.test_brain_account_status import (
+31 |     status_files as account_context_files,  # noqa: F401 -- Complete STATUS category in the same DATA ownership profile.
+32 | )
+   - from tests.unit.service.test_brain_account_context import files as files  # noqa: PLC0414 -- Explicit public fixture re-export for IR18.
+33 | from trader.agent.brain import journal as journal_module
+   |
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

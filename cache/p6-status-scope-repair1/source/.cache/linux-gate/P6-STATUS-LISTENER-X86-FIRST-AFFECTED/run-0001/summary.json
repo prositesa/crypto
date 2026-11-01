@@ -1,0 +1,116 @@
+{
+ "label": "P6-STATUS-LISTENER-X86-FIRST-AFFECTED",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/service/test_brain_installation_factory.py::test_unavailable_projection_keeps_live_admin_model_edit_without_provider_readiness",
+  "failed: tests/unit/service/test_brain_installation_refresh.py::test_cold_same_factory_owner_keeps_human_admin_then_accepts_later_projection",
+  "failed: tests/unit/service/test_brain_installation_refresh.py::test_changed_pin_retires_exact_real_writer_and_task_before_fresh_hello",
+  "failed: tests/unit/service/test_brain_installation_refresh.py::test_source_change_during_actual_session_retirement_never_commits_old_candidate[different]",
+  "failed: tests/unit/service/test_brain_installation_refresh.py::test_source_change_during_actual_session_retirement_never_commits_old_candidate[missing]",
+  "failed: tests/unit/service/test_brain_installation_refresh.py::test_foreign_and_stale_session_cannot_close_the_current_owned_socket",
+  "failed: tests/unit/service/test_brain_installation_refresh.py::test_real_periodic_watcher_uses_same_clock_and_ceiling_without_replacement",
+  "failed: tests/unit/service/test_brain_installation_refresh.py::test_close_joins_owned_refresh_and_native_channels_before_journal_close"
+ ],
+ "started_utc": "2026-11-01T01:41:37.910614+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 166876,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 25.4,
+   "tail": "{\"files\": 2192, \"directories\": 183, \"skipped\": 0}",
+   "files": 2192,
+   "directories": 183,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 26.1,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 8,
+     "passed": 17
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_brain_installation_factory.py::test_unavailable_projection_keeps_live_admin_model_edit_without_provider_readiness",
+      "kind": "failed",
+      "fingerprint": "8b457ffac9bc80ce376e1830283bc044015570bbab843754ce698f65b8b0bb12",
+      "lines": [
+       "E           trader.agent.brain.runtime.RuntimeRefusedError: NATIVE_BRAINRUN_GROUP_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_installation_refresh.py::test_cold_same_factory_owner_keeps_human_admin_then_accepts_later_projection",
+      "kind": "failed",
+      "fingerprint": "8b457ffac9bc80ce376e1830283bc044015570bbab843754ce698f65b8b0bb12",
+      "lines": [
+       "E           trader.agent.brain.runtime.RuntimeRefusedError: NATIVE_BRAINRUN_GROUP_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_installation_refresh.py::test_changed_pin_retires_exact_real_writer_and_task_before_fresh_hello",
+      "kind": "failed",
+      "fingerprint": "8b457ffac9bc80ce376e1830283bc044015570bbab843754ce698f65b8b0bb12",
+      "lines": [
+       "E           trader.agent.brain.runtime.RuntimeRefusedError: NATIVE_BRAINRUN_GROUP_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_installation_refresh.py::test_source_change_during_actual_session_retirement_never_commits_old_candidate[different]",
+      "kind": "failed",
+      "fingerprint": "8b457ffac9bc80ce376e1830283bc044015570bbab843754ce698f65b8b0bb12",
+      "lines": [
+       "E           trader.agent.brain.runtime.RuntimeRefusedError: NATIVE_BRAINRUN_GROUP_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_installation_refresh.py::test_source_change_during_actual_session_retirement_never_commits_old_candidate[missing]",
+      "kind": "failed",
+      "fingerprint": "8b457ffac9bc80ce376e1830283bc044015570bbab843754ce698f65b8b0bb12",
+      "lines": [
+       "E           trader.agent.brain.runtime.RuntimeRefusedError: NATIVE_BRAINRUN_GROUP_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_installation_refresh.py::test_foreign_and_stale_session_cannot_close_the_current_owned_socket",
+      "kind": "failed",
+      "fingerprint": "8b457ffac9bc80ce376e1830283bc044015570bbab843754ce698f65b8b0bb12",
+      "lines": [
+       "E           trader.agent.brain.runtime.RuntimeRefusedError: NATIVE_BRAINRUN_GROUP_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_installation_refresh.py::test_real_periodic_watcher_uses_same_clock_and_ceiling_without_replacement",
+      "kind": "failed",
+      "fingerprint": "8b457ffac9bc80ce376e1830283bc044015570bbab843754ce698f65b8b0bb12",
+      "lines": [
+       "E           trader.agent.brain.runtime.RuntimeRefusedError: NATIVE_BRAINRUN_GROUP_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_installation_refresh.py::test_close_joins_owned_refresh_and_native_channels_before_journal_close",
+      "kind": "failed",
+      "fingerprint": "8b457ffac9bc80ce376e1830283bc044015570bbab843754ce698f65b8b0bb12",
+      "lines": [
+       "E           trader.agent.brain.runtime.RuntimeRefusedError: NATIVE_BRAINRUN_GROUP_REQUIRED"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

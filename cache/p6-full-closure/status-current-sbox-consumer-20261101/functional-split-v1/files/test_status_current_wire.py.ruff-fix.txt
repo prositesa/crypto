@@ -1,0 +1,12 @@
+line-too-long: Line too long (101 > 100)
+  --> tests\safebox\attestd\test_status_current_wire.py:77:101
+   |
+75 |         raw += b" " * 4096
+76 |     if fault in {"zero", "oversize", "header"}:
+77 |         header = {"zero": bytes(4), "oversize": (4097).to_bytes(4, "big"), "header": bytes(3)}[fault]
+   |                                                                                                     ^
+78 |         with pytest.raises(HelperHeldError):
+79 |             wire.reply_length(header)
+   |
+
+Found 2 errors (1 fixed, 1 remaining).

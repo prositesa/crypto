@@ -1,0 +1,14 @@
+typing-only-first-party-import: Move application import `trader_safebox.attestd.status_protocol.AccountStatusRequestV1` into a type-checking block
+  --> src\trader_safebox\attestd\status_core_rpc.py:32:52
+   |
+30 |     require,
+31 | )
+32 | from trader_safebox.attestd.status_protocol import AccountStatusRequestV1
+   |                                                    ^^^^^^^^^^^^^^^^^^^^^^
+33 |
+34 | if TYPE_CHECKING:
+   |
+help: Move into type-checking block
+
+Found 2 errors (1 fixed, 1 remaining).
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

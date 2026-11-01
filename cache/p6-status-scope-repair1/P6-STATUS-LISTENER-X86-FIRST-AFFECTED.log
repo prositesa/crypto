@@ -1,0 +1,737 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_brain_status_listener.py tests/unit/service/test_brain_installation_factory.py::test_unavailable_projection_keeps_live_admin_model_edit_without_provider_readiness tests/unit/service/test_brain_installation_refresh.py::test_cold_same_factory_owner_keeps_human_admin_then_accepts_later_projection tests/unit/service/test_brain_installation_refresh.py::test_changed_pin_retires_exact_real_writer_and_task_before_fresh_hello tests/unit/service/test_brain_installation_refresh.py::test_source_change_during_actual_session_retirement_never_commits_old_candidate tests/unit/service/test_brain_installation_refresh.py::test_foreign_and_stale_session_cannot_close_the_current_owned_socket tests/unit/service/test_brain_installation_refresh.py::test_real_periodic_watcher_uses_same_clock_and_ceiling_without_replacement tests/unit/service/test_brain_installation_refresh.py::test_close_joins_owned_refresh_and_native_channels_before_journal_close tests/unit/service/test_brain_account_production.py::test_factory_owns_one_real_context_publisher_and_releases_all_locks tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners tests/unit/service/test_brain_installation_factory.py::test_factory_uses_owned_clock_ceiling_and_only_observed_hello_with_real_owners tests/unit/service/test_brain_installation_factory.py::test_unobserved_compiled_desired_trees_are_cleared_instead_of_becoming_installation
+.......FFFFFFFF..........                                                [100%]
+=================================== FAILURES ===================================
+_ test_unavailable_projection_keeps_live_admin_model_edit_without_provider_readiness _
+
+tmp_path = PosixPath('/tmp/br-bspmc0x8')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x76663efe1a90>
+
+    @pytest.mark.usefixtures("account_context_files")
+    def test_unavailable_projection_keeps_live_admin_model_edit_without_provider_readiness(
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        settings = _settings(tmp_path, monkeypatch)
+    
+        def absent(_clock: Clock, *, max_age_ms: int) -> Mapping[ProviderId, ProviderSpec]:
+            assert max_age_ms == 300_000
+            raise InstallationUnavailableError("BRAIN_INSTALLATION_UNAVAILABLE")
+    
+        monkeypatch.setattr(brain, "installed_specs", absent)
+        monkeypatch.setattr(brain, "installed_snapshot", absent)
+    
+        async def run() -> None:
+            service = brain.production_brain(settings, ManualClock(_UTC), Log())
+            try:
+                await service.start()
+                assert brain._BRAIN_SOCKET.is_socket()
+                current = _status(service)
+                assert type(service.admin) is BrainAdmin
+                reply = service.admin.handle(
+                    aw.AdminWriteV2(
+                        v=2,
+                        request_id="fixture-model-edit",
+                        verb=AdminVerb.ROLES_SET,
+                        device_id="synthetic-unit-portal",
+                        provider_id=_P,
+                        if_settings_sha256=current.settings_sha256,
+                        changes=(
+                            aw.SettingChangeV2(key=MODEL_KEYS[_P, "forecaster"].name, value="opus"),
+                        ),
+                    )
+                )
+                assert type(reply) is aw.AdminStateV2
+                assert reply.state == "APPLIED"
+                assert reply.dispatch_capability == "UNVERIFIED"
+                assert {row.key: row.value for row in reply.values}[
+                    MODEL_KEYS[_P, "forecaster"].name
+                ] == "opus"
+                assert service.runtime._models[_P, "forecaster"] == "opus"
+                assert service.runtime._charter is None
+                assert service.runtime.available is True
+                assert service.runtime.forecast_routes() == ()
+                assert service.runtime.book.snapshot() == ()
+                records = service.runtime.journal.replay()
+                assert len(records) == 2
+                assert type(records[0].record) is DayAnchorRecord
+                assert type(records[1].record) is BrainAdminRecord
+                assert records[1].record.verb is AdminVerb.ROLES_SET
+                with pytest.raises(RuntimeRefusedError, match="INSTALLATION_UNAVAILABLE"):
+                    service.runtime.attach(UID_OF[_P] + 30, _hello(), NoSendChannel())
+            finally:
+                await service.close()
+            assert not brain._BRAIN_SOCKET.exists()
+    
+>       asyncio.run(run())
+
+tests/unit/service/test_brain_installation_factory.py:313: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_brain_installation_factory.py:274: in run
+    await service.start()
+src/trader/sys/service/brain.py:423: in start
+    await self._status_listener.start()
+src/trader/sys/service/brain_status_listener.py:67: in start
+    group = _group()
+            ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _group() -> int:
+        _need(condition=os.getuid() == os.geteuid() == context._CORE_UID)  # noqa: SLF001 -- Existing fixed Core custody policy.
+        try:
+            group = grp.getgrnam("brainrun").gr_gid
+        except KeyError:
+>           raise RuntimeRefusedError("NATIVE_BRAINRUN_GROUP_REQUIRED") from None
+E           trader.agent.brain.runtime.RuntimeRefusedError: NATIVE_BRAINRUN_GROUP_REQUIRED
+
+src/trader/sys/service/brain_status_listener.py:33: RuntimeRefusedError
+_ test_cold_same_factory_owner_keeps_human_admin_then_accepts_later_projection _
+
+tmp_path = PosixPath('/tmp/br-ow3056wa')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x76663ab4b7a0>
+
+    @pytest.mark.usefixtures("account_context_files")
+    def test_cold_same_factory_owner_keeps_human_admin_then_accepts_later_projection(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        async def run() -> None:
+            clock = _clock()
+            source = ProjectionData(tmp_path / "projection-DATA.json", clock, monkeypatch)
+            settings = factory_data._settings(tmp_path, monkeypatch)
+            _peer_data(monkeypatch)
+            service = brain.production_brain(settings, clock, factory_data.Log())
+            try:
+                await service.start()
+                assert service.runtime.available is True
+                assert service.runtime._specs[_P].tree_sha256 is None
+                current = factory_data._status(service)
+                assert service.admin is not None
+                reply = service.admin.handle(
+                    aw.AdminWriteV2(
+                        v=2,
+                        request_id="refresh-human-model-DATA",
+                        verb=AdminVerb.ROLES_SET,
+                        device_id="fixture-device",
+                        provider_id=_P,
+                        if_settings_sha256=current.settings_sha256,
+                        changes=(
+                            aw.SettingChangeV2(
+                                key="provider.claude_cli.models.forecaster", value="opus"
+                            ),
+                        ),
+                    )
+                )
+                assert type(reply) is aw.AdminStateV2
+                assert reply.state == "APPLIED"
+                assert service.runtime._models[_P, "forecaster"] == "opus"
+                held = _state_owners(service.runtime)
+                source.publish()
+                assert await _refresh(service) is True
+                stream, writer = await _connect(service, _hello())
+                assert stream.at_eof() is False
+                assert service.runtime.runner_session(_P).hello.tree_sha256 == _A
+                assert all(
+                    left is right
+                    for left, right in zip(held, _state_owners(service.runtime), strict=True)
+                )
+                assert service.runtime._canaries == set()
+                await _client_close(writer)
+            finally:
+                await service.close()
+            assert _owner(service)._closed is True
+            assert _owner(service)._task is None
+            assert _owner(service)._operation is None
+    
+>       asyncio.run(run())
+
+tests/unit/service/test_brain_installation_refresh.py:278: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_brain_installation_refresh.py:237: in run
+    await service.start()
+src/trader/sys/service/brain.py:423: in start
+    await self._status_listener.start()
+src/trader/sys/service/brain_status_listener.py:67: in start
+    group = _group()
+            ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _group() -> int:
+        _need(condition=os.getuid() == os.geteuid() == context._CORE_UID)  # noqa: SLF001 -- Existing fixed Core custody policy.
+        try:
+            group = grp.getgrnam("brainrun").gr_gid
+        except KeyError:
+>           raise RuntimeRefusedError("NATIVE_BRAINRUN_GROUP_REQUIRED") from None
+E           trader.agent.brain.runtime.RuntimeRefusedError: NATIVE_BRAINRUN_GROUP_REQUIRED
+
+src/trader/sys/service/brain_status_listener.py:33: RuntimeRefusedError
+____ test_changed_pin_retires_exact_real_writer_and_task_before_fresh_hello ____
+
+tmp_path = PosixPath('/tmp/br-2ok92ohb')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x76663b09f770>
+
+    @pytest.mark.usefixtures("account_context_files")
+    def test_changed_pin_retires_exact_real_writer_and_task_before_fresh_hello(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        async def run() -> None:
+            clock = _clock()
+            source = ProjectionData(tmp_path / "projection-DATA.json", clock, monkeypatch)
+            source.publish()
+            settings = factory_data._settings(tmp_path, monkeypatch)
+            _peer_data(monkeypatch)
+            service = brain.production_brain(settings, clock, factory_data.Log())
+            try:
+                await service.start()
+                stream, writer = await _connect(service, _hello())
+                session = service.runtime.runner_session(_P)
+                record = service.server._connections[1131]
+                owners = _state_owners(service.runtime)
+                source.publish(_B)
+                await _refresh(service)
+                async with asyncio.timeout(2):
+                    assert await stream.read() == b""
+                assert record[2].done() is True
+                assert record[1].writer.is_closing() is True
+                assert record[1].writer not in service.server._writers
+                assert 1131 not in service.server._peers
+                assert _P not in service.runtime._sessions
+                assert service.runtime._specs[_P].tree_sha256 == _B
+                assert all(
+                    left is right
+                    for left, right in zip(owners, _state_owners(service.runtime), strict=True)
+                )
+                await _client_close(writer)
+                stream2, writer2 = await _connect(
+                    service, _hello(_B, "fedcba9876543210fedcba9876543210")
+                )
+                assert service.runtime.runner_session(_P) is not session
+                assert stream2.at_eof() is False
+                assert service.runtime._reports == {}
+                assert service.runtime._canaries == set()
+                await _client_close(writer2)
+            finally:
+                await service.close()
+    
+>       asyncio.run(run())
+
+tests/unit/service/test_brain_installation_refresh.py:324: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_brain_installation_refresh.py:293: in run
+    await service.start()
+src/trader/sys/service/brain.py:423: in start
+    await self._status_listener.start()
+src/trader/sys/service/brain_status_listener.py:67: in start
+    group = _group()
+            ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _group() -> int:
+        _need(condition=os.getuid() == os.geteuid() == context._CORE_UID)  # noqa: SLF001 -- Existing fixed Core custody policy.
+        try:
+            group = grp.getgrnam("brainrun").gr_gid
+        except KeyError:
+>           raise RuntimeRefusedError("NATIVE_BRAINRUN_GROUP_REQUIRED") from None
+E           trader.agent.brain.runtime.RuntimeRefusedError: NATIVE_BRAINRUN_GROUP_REQUIRED
+
+src/trader/sys/service/brain_status_listener.py:33: RuntimeRefusedError
+_ test_source_change_during_actual_session_retirement_never_commits_old_candidate[different] _
+
+tmp_path = PosixPath('/tmp/br-09swbkx5')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x76663ef43850>
+mutation = 'different'
+
+    @pytest.mark.usefixtures("account_context_files")
+    @pytest.mark.parametrize("mutation", ["different", "missing"])
+    def test_source_change_during_actual_session_retirement_never_commits_old_candidate(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mutation: str
+    ) -> None:
+        async def run() -> None:
+            clock = _clock()
+            source = ProjectionData(tmp_path / "projection-DATA.json", clock, monkeypatch)
+            source.publish()
+            settings = factory_data._settings(tmp_path, monkeypatch)
+            _peer_data(monkeypatch)
+            service = brain.production_brain(settings, clock, factory_data.Log())
+            entered, release = asyncio.Event(), asyncio.Event()
+            original = service.server.retire_installation_sessions
+            committed: list[str | None] = []
+            commit = service.runtime._installation_commit
+    
+            async def interleaved(
+                sessions: tuple[Session, ...], *, owner: native.BrainServer.InstallationOwner
+            ) -> None:
+                entered.set()
+                await release.wait()
+                await original(
+                    sessions, owner=owner
+                )  # Actual native stream/task cleanup, never a fake result.
+    
+            def capture(
+                owner: brain._InstallationOwner,
+                specs: Mapping[ProviderId, ProviderSpec],
+                providers: frozenset[ProviderId],
+            ) -> None:
+                committed.append(specs[_P].tree_sha256)
+                commit(owner, specs, providers)
+    
+            try:
+                await service.start()
+                stream, writer = await _connect(service, _hello())
+                monkeypatch.setattr(service.server, "retire_installation_sessions", interleaved)
+                monkeypatch.setattr(service.runtime, "_installation_commit", capture)
+                source.publish(_B)
+                refresh = asyncio.create_task(_refresh(service))
+                async with asyncio.timeout(2):
+                    await entered.wait()
+                if mutation == "different":
+                    source.publish(_C)
+                else:
+                    source.path.unlink()
+                assert await _owner(service).refresh() is False  # Busy cannot race another commit.
+                release.set()
+                assert await refresh is False
+                assert _B not in committed
+                assert service.runtime._specs[_P].tree_sha256 != _B
+                async with asyncio.timeout(2):
+                    assert await stream.read() == b""
+                await _client_close(writer)
+            finally:
+                release.set()
+                await service.close()
+    
+>       asyncio.run(run())
+
+tests/unit/service/test_brain_installation_refresh.py:386: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_brain_installation_refresh.py:362: in run
+    await service.start()
+src/trader/sys/service/brain.py:423: in start
+    await self._status_listener.start()
+src/trader/sys/service/brain_status_listener.py:67: in start
+    group = _group()
+            ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _group() -> int:
+        _need(condition=os.getuid() == os.geteuid() == context._CORE_UID)  # noqa: SLF001 -- Existing fixed Core custody policy.
+        try:
+            group = grp.getgrnam("brainrun").gr_gid
+        except KeyError:
+>           raise RuntimeRefusedError("NATIVE_BRAINRUN_GROUP_REQUIRED") from None
+E           trader.agent.brain.runtime.RuntimeRefusedError: NATIVE_BRAINRUN_GROUP_REQUIRED
+
+src/trader/sys/service/brain_status_listener.py:33: RuntimeRefusedError
+_ test_source_change_during_actual_session_retirement_never_commits_old_candidate[missing] _
+
+tmp_path = PosixPath('/tmp/br-k0vp_ryn')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x76663ff624e0>
+mutation = 'missing'
+
+    @pytest.mark.usefixtures("account_context_files")
+    @pytest.mark.parametrize("mutation", ["different", "missing"])
+    def test_source_change_during_actual_session_retirement_never_commits_old_candidate(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mutation: str
+    ) -> None:
+        async def run() -> None:
+            clock = _clock()
+            source = ProjectionData(tmp_path / "projection-DATA.json", clock, monkeypatch)
+            source.publish()
+            settings = factory_data._settings(tmp_path, monkeypatch)
+            _peer_data(monkeypatch)
+            service = brain.production_brain(settings, clock, factory_data.Log())
+            entered, release = asyncio.Event(), asyncio.Event()
+            original = service.server.retire_installation_sessions
+            committed: list[str | None] = []
+            commit = service.runtime._installation_commit
+    
+            async def interleaved(
+                sessions: tuple[Session, ...], *, owner: native.BrainServer.InstallationOwner
+            ) -> None:
+                entered.set()
+                await release.wait()
+                await original(
+                    sessions, owner=owner
+                )  # Actual native stream/task cleanup, never a fake result.
+    
+            def capture(
+                owner: brain._InstallationOwner,
+                specs: Mapping[ProviderId, ProviderSpec],
+                providers: frozenset[ProviderId],
+            ) -> None:
+                committed.append(specs[_P].tree_sha256)
+                commit(owner, specs, providers)
+    
+            try:
+                await service.start()
+                stream, writer = await _connect(service, _hello())
+                monkeypatch.setattr(service.server, "retire_installation_sessions", interleaved)
+                monkeypatch.setattr(service.runtime, "_installation_commit", capture)
+                source.publish(_B)
+                refresh = asyncio.create_task(_refresh(service))
+                async with asyncio.timeout(2):
+                    await entered.wait()
+                if mutation == "different":
+                    source.publish(_C)
+                else:
+                    source.path.unlink()
+                assert await _owner(service).refresh() is False  # Busy cannot race another commit.
+                release.set()
+                assert await refresh is False
+                assert _B not in committed
+                assert service.runtime._specs[_P].tree_sha256 != _B
+                async with asyncio.timeout(2):
+                    assert await stream.read() == b""
+                await _client_close(writer)
+            finally:
+                release.set()
+                await service.close()
+    
+>       asyncio.run(run())
+
+tests/unit/service/test_brain_installation_refresh.py:386: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_brain_installation_refresh.py:362: in run
+    await service.start()
+src/trader/sys/service/brain.py:423: in start
+    await self._status_listener.start()
+src/trader/sys/service/brain_status_listener.py:67: in start
+    group = _group()
+            ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _group() -> int:
+        _need(condition=os.getuid() == os.geteuid() == context._CORE_UID)  # noqa: SLF001 -- Existing fixed Core custody policy.
+        try:
+            group = grp.getgrnam("brainrun").gr_gid
+        except KeyError:
+>           raise RuntimeRefusedError("NATIVE_BRAINRUN_GROUP_REQUIRED") from None
+E           trader.agent.brain.runtime.RuntimeRefusedError: NATIVE_BRAINRUN_GROUP_REQUIRED
+
+src/trader/sys/service/brain_status_listener.py:33: RuntimeRefusedError
+_____ test_foreign_and_stale_session_cannot_close_the_current_owned_socket _____
+
+tmp_path = PosixPath('/tmp/br-c7u31qqv')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x76663ac9db50>
+
+    @pytest.mark.usefixtures("account_context_files")
+    def test_foreign_and_stale_session_cannot_close_the_current_owned_socket(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        async def run() -> None:
+            clock = _clock()
+            source = ProjectionData(tmp_path / "projection-DATA.json", clock, monkeypatch)
+            source.publish()
+            settings = factory_data._settings(tmp_path, monkeypatch)
+            _peer_data(monkeypatch)
+            service = brain.production_brain(settings, clock, factory_data.Log())
+            try:
+                await service.start()
+                stream, writer = await _connect(service, _hello())
+                session = service.runtime.runner_session(_P)
+                record = service.server._connections[1131]
+                foreign = replace(session, hello=_hello(_B))
+                with pytest.raises(RuntimeRefusedError, match="CORE_INSTALLATION_OWNER_REQUIRED"):
+                    await service.server.retire_installation_sessions((session,), owner=object())  # type: ignore[arg-type]
+                with pytest.raises(RuntimeRefusedError, match="BRAIN_SESSION_RETIREMENT_REFUSED"):
+                    await service.server.retire_installation_sessions(
+                        (session, foreign), owner=_owner(service)
+                    )
+                assert record[2].done() is False
+                assert record[1].writer.is_closing() is False
+                assert stream.at_eof() is False
+                source.publish(_B)
+                await _refresh(service)
+                await _client_close(writer)
+                stream2, writer2 = await _connect(service, _hello(_B))
+                current = service.runtime.runner_session(_P)
+                with pytest.raises(RuntimeRefusedError, match="BRAIN_SESSION_RETIREMENT_REFUSED"):
+                    await service.server.retire_installation_sessions((session,), owner=_owner(service))
+                assert current is not session
+                assert service.runtime.runner_session(_P) is current
+                assert stream2.at_eof() is False
+                assert service.server._connections[1131][2].done() is False
+                await _client_close(writer2)
+            finally:
+                await service.close()
+    
+>       asyncio.run(run())
+
+tests/unit/service/test_brain_installation_refresh.py:570: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_brain_installation_refresh.py:541: in run
+    await service.start()
+src/trader/sys/service/brain.py:423: in start
+    await self._status_listener.start()
+src/trader/sys/service/brain_status_listener.py:67: in start
+    group = _group()
+            ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _group() -> int:
+        _need(condition=os.getuid() == os.geteuid() == context._CORE_UID)  # noqa: SLF001 -- Existing fixed Core custody policy.
+        try:
+            group = grp.getgrnam("brainrun").gr_gid
+        except KeyError:
+>           raise RuntimeRefusedError("NATIVE_BRAINRUN_GROUP_REQUIRED") from None
+E           trader.agent.brain.runtime.RuntimeRefusedError: NATIVE_BRAINRUN_GROUP_REQUIRED
+
+src/trader/sys/service/brain_status_listener.py:33: RuntimeRefusedError
+__ test_real_periodic_watcher_uses_same_clock_and_ceiling_without_replacement __
+
+tmp_path = PosixPath('/tmp/br-feajpkom')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x76663ac9ee10>
+
+    @pytest.mark.usefixtures("account_context_files")
+    def test_real_periodic_watcher_uses_same_clock_and_ceiling_without_replacement(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        async def run() -> None:
+            clock = _clock()
+            source = ProjectionData(tmp_path / "projection-DATA.json", clock, monkeypatch)
+            settings = factory_data._settings(tmp_path, monkeypatch)
+            calls: list[tuple[Clock, int]] = []
+            snapshot = reader.installed_snapshot
+    
+            def capture(owner_clock: Clock, *, max_age_ms: int) -> reader.InstallationSnapshot:
+                calls.append((owner_clock, max_age_ms))
+                return snapshot(owner_clock, max_age_ms=max_age_ms)
+    
+            monkeypatch.setattr(brain, "installed_snapshot", capture)
+            service = brain.production_brain(settings, clock, factory_data.Log())
+            same_runtime = service.runtime
+            committed = asyncio.Event()
+            commit = service.runtime._installation_commit
+    
+            def observed_commit(
+                owner: brain._InstallationOwner,
+                specs: Mapping[ProviderId, ProviderSpec],
+                providers: frozenset[ProviderId],
+            ) -> None:
+                commit(owner, specs, providers)
+                if _P in providers:
+                    committed.set()  # Observe the actual commit; never supplies readiness.
+    
+            monkeypatch.setattr(service.runtime, "_installation_commit", observed_commit)
+            try:
+                await service.start()
+                assert service.runtime._specs[_P].tree_sha256 is None
+                source.publish()
+                async with asyncio.timeout(3):
+                    await committed.wait()
+                assert service.runtime is same_runtime
+                assert service.runtime._specs[_P].tree_sha256 == _A
+                assert calls
+                assert all(owner_clock is clock and age == 300_000 for owner_clock, age in calls)
+                assert _owner(service)._task is not None
+            finally:
+                await service.close()
+            reads = len(source.reads)
+            await asyncio.sleep(0)
+            with pytest.raises(InstallationHeldError):
+                _owner(service).check(_P)
+            assert len(source.reads) == reads
+            assert service.runtime.available is False
+            assert _owner(service)._operation is None
+            assert _owner(service)._task is None
+    
+>       asyncio.run(run())
+
+tests/unit/service/test_brain_installation_refresh.py:626: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_brain_installation_refresh.py:605: in run
+    await service.start()
+src/trader/sys/service/brain.py:423: in start
+    await self._status_listener.start()
+src/trader/sys/service/brain_status_listener.py:67: in start
+    group = _group()
+            ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _group() -> int:
+        _need(condition=os.getuid() == os.geteuid() == context._CORE_UID)  # noqa: SLF001 -- Existing fixed Core custody policy.
+        try:
+            group = grp.getgrnam("brainrun").gr_gid
+        except KeyError:
+>           raise RuntimeRefusedError("NATIVE_BRAINRUN_GROUP_REQUIRED") from None
+E           trader.agent.brain.runtime.RuntimeRefusedError: NATIVE_BRAINRUN_GROUP_REQUIRED
+
+src/trader/sys/service/brain_status_listener.py:33: RuntimeRefusedError
+___ test_close_joins_owned_refresh_and_native_channels_before_journal_close ____
+
+tmp_path = PosixPath('/tmp/br-4m6t4nhb')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x76663ad2a4c0>
+
+    @pytest.mark.usefixtures("account_context_files")
+    def test_close_joins_owned_refresh_and_native_channels_before_journal_close(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        async def run() -> None:
+            clock = _clock()
+            source = ProjectionData(tmp_path / "projection-DATA.json", clock, monkeypatch)
+            source.publish()
+            settings = factory_data._settings(tmp_path, monkeypatch)
+            _peer_data(monkeypatch)
+            service = brain.production_brain(settings, clock, factory_data.Log())
+            entered = asyncio.Event()
+            release = asyncio.Event()
+            original_retire = service.server.retire_installation_sessions
+            journal_close = service.runtime.journal.close
+            checkpoints: list[str] = []
+    
+            async def interleaved(
+                sessions: tuple[Session, ...], *, owner: native.BrainServer.InstallationOwner
+            ) -> None:
+                entered.set()
+                await release.wait()
+                await original_retire(sessions, owner=owner)
+    
+            def close_journal() -> None:
+                assert _owner(service)._closed is True
+                assert _owner(service)._operation is None
+                assert _owner(service)._task is None
+                assert not service.server._writers
+                assert not service.server._connections
+                checkpoints.append("owned-refresh-and-channels-closed")
+                journal_close()
+    
+            await service.start()
+            stream, writer = await _connect(service, _hello())
+            owned_task = service.server._connections[1131][2]
+            monkeypatch.setattr(service.server, "retire_installation_sessions", interleaved)
+            monkeypatch.setattr(service.runtime.journal, "close", close_journal)
+            source.publish(_B)
+            refresh = asyncio.create_task(_refresh(service))
+            try:
+                async with asyncio.timeout(2):
+                    await entered.wait()
+                await service.close()
+                assert owned_task.done() is True
+                assert checkpoints == ["owned-refresh-and-channels-closed"]
+                async with asyncio.timeout(2):
+                    assert await stream.read() == b""
+                reads = len(source.reads)
+                await asyncio.sleep(0)
+                assert len(source.reads) == reads
+            finally:
+                release.set()
+                await asyncio.gather(refresh, return_exceptions=True)
+                await _client_close(writer)
+                await service.close()
+    
+>       asyncio.run(run())
+
+tests/unit/service/test_brain_installation_refresh.py:859: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_brain_installation_refresh.py:835: in run
+    await service.start()
+src/trader/sys/service/brain.py:423: in start
+    await self._status_listener.start()
+src/trader/sys/service/brain_status_listener.py:67: in start
+    group = _group()
+            ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _group() -> int:
+        _need(condition=os.getuid() == os.geteuid() == context._CORE_UID)  # noqa: SLF001 -- Existing fixed Core custody policy.
+        try:
+            group = grp.getgrnam("brainrun").gr_gid
+        except KeyError:
+>           raise RuntimeRefusedError("NATIVE_BRAINRUN_GROUP_REQUIRED") from None
+E           trader.agent.brain.runtime.RuntimeRefusedError: NATIVE_BRAINRUN_GROUP_REQUIRED
+
+src/trader/sys/service/brain_status_listener.py:33: RuntimeRefusedError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_brain_installation_factory.py::test_unavailable_projection_keeps_live_admin_model_edit_without_provider_readiness
+FAILED tests/unit/service/test_brain_installation_refresh.py::test_cold_same_factory_owner_keeps_human_admin_then_accepts_later_projection
+FAILED tests/unit/service/test_brain_installation_refresh.py::test_changed_pin_retires_exact_real_writer_and_task_before_fresh_hello
+FAILED tests/unit/service/test_brain_installation_refresh.py::test_source_change_during_actual_session_retirement_never_commits_old_candidate[different]
+FAILED tests/unit/service/test_brain_installation_refresh.py::test_source_change_during_actual_session_retirement_never_commits_old_candidate[missing]
+FAILED tests/unit/service/test_brain_installation_refresh.py::test_foreign_and_stale_session_cannot_close_the_current_owned_socket
+FAILED tests/unit/service/test_brain_installation_refresh.py::test_real_periodic_watcher_uses_same_clock_and_ceiling_without_replacement
+FAILED tests/unit/service/test_brain_installation_refresh.py::test_close_joins_owned_refresh_and_native_channels_before_journal_close
+8 failed, 17 passed in 23.55s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-01T01:41:37.910614+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 166876, "steps": {"snapshot": {"exit": 0, "seconds": 25.4, "tail": "{\"files\": 2192, \"directories\": 183, \"skipped\": 0}", "files": 2192, "directories": 183, "skipped": 0}, "install": {"exit": 0, "seconds": 2.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 26.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 8, "passed": 17}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_brain_installation_factory.py::test_unavailable_projection_keeps_live_admin_model_edit_without_provider_readiness", "kind": "failed", "fingerprint": "8b457ffac9bc80ce376e1830283bc044015570bbab843754ce698f65b8b0bb12", "lines": ["E           trader.agent.brain.runtime.RuntimeRefusedError: NATIVE_BRAINRUN_GROUP_REQUIRED"]}, {"id": "tests/unit/service/test_brain_installation_refresh.py::test_cold_same_factory_owner_keeps_human_admin_then_accepts_later_projection", "kind": "failed", "fingerprint": "8b457ffac9bc80ce376e1830283bc044015570bbab843754ce698f65b8b0bb12", "lines": ["E           trader.agent.brain.runtime.RuntimeRefusedError: NATIVE_BRAINRUN_GROUP_REQUIRED"]}, {"id": "tests/unit/service/test_brain_installation_refresh.py::test_changed_pin_retires_exact_real_writer_and_task_before_fresh_hello", "kind": "failed", "fingerprint": "8b457ffac9bc80ce376e1830283bc044015570bbab843754ce698f65b8b0bb12", "lines": ["E           trader.agent.brain.runtime.RuntimeRefusedError: NATIVE_BRAINRUN_GROUP_REQUIRED"]}, {"id": "tests/unit/service/test_brain_installation_refresh.py::test_source_change_during_actual_session_retirement_never_commits_old_candidate[different]", "kind": "failed", "fingerprint": "8b457ffac9bc80ce376e1830283bc044015570bbab843754ce698f65b8b0bb12", "lines": ["E           trader.agent.brain.runtime.RuntimeRefusedError: NATIVE_BRAINRUN_GROUP_REQUIRED"]}, {"id": "tests/unit/service/test_brain_installation_refresh.py::test_source_change_during_actual_session_retirement_never_commits_old_candidate[missing]", "kind": "failed", "fingerprint": "8b457ffac9bc80ce376e1830283bc044015570bbab843754ce698f65b8b0bb12", "lines": ["E           trader.agent.brain.runtime.RuntimeRefusedError: NATIVE_BRAINRUN_GROUP_REQUIRED"]}, {"id": "tests/unit/service/test_brain_installation_refresh.py::test_foreign_and_stale_session_cannot_close_the_current_owned_socket", "kind": "failed", "fingerprint": "8b457ffac9bc80ce376e1830283bc044015570bbab843754ce698f65b8b0bb12", "lines": ["E           trader.agent.brain.runtime.RuntimeRefusedError: NATIVE_BRAINRUN_GROUP_REQUIRED"]}, {"id": "tests/unit/service/test_brain_installation_refresh.py::test_real_periodic_watcher_uses_same_clock_and_ceiling_without_replacement", "kind": "failed", "fingerprint": "8b457ffac9bc80ce376e1830283bc044015570bbab843754ce698f65b8b0bb12", "lines": ["E           trader.agent.brain.runtime.RuntimeRefusedError: NATIVE_BRAINRUN_GROUP_REQUIRED"]}, {"id": "tests/unit/service/test_brain_installation_refresh.py::test_close_joins_owned_refresh_and_native_channels_before_journal_close", "kind": "failed", "fingerprint": "8b457ffac9bc80ce376e1830283bc044015570bbab843754ce698f65b8b0bb12", "lines": ["E           trader.agent.brain.runtime.RuntimeRefusedError: NATIVE_BRAINRUN_GROUP_REQUIRED"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/service/test_brain_installation_factory.py::test_unavailable_projection_keeps_live_admin_model_edit_without_provider_readiness
+  - failed: tests/unit/service/test_brain_installation_refresh.py::test_cold_same_factory_owner_keeps_human_admin_then_accepts_later_projection
+  - failed: tests/unit/service/test_brain_installation_refresh.py::test_changed_pin_retires_exact_real_writer_and_task_before_fresh_hello
+  - failed: tests/unit/service/test_brain_installation_refresh.py::test_source_change_during_actual_session_retirement_never_commits_old_candidate[different]
+  - failed: tests/unit/service/test_brain_installation_refresh.py::test_source_change_during_actual_session_retirement_never_commits_old_candidate[missing]
+  - failed: tests/unit/service/test_brain_installation_refresh.py::test_foreign_and_stale_session_cannot_close_the_current_owned_socket
+  - failed: tests/unit/service/test_brain_installation_refresh.py::test_real_periodic_watcher_uses_same_clock_and_ceiling_without_replacement
+  - failed: tests/unit/service/test_brain_installation_refresh.py::test_close_joins_owned_refresh_and_native_channels_before_journal_close
+RED P6-STATUS-LISTENER-X86-FIRST-AFFECTED: pytest-B: 9 finding(s)

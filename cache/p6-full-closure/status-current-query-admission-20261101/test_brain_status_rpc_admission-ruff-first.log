@@ -1,0 +1,12 @@
+boolean-positional-value-in-call: Boolean positional value in function call
+  --> tests\unit\service\test_brain_status_rpc_admission.py:45:34
+   |
+43 |             peers[0].shutdown(socket.SHUT_WR)
+44 |             for peer in peers:
+45 |                 peer.setblocking(False)
+   |                                  ^^^^^
+46 |             poller = select.poll()
+47 |             for peer in peers[1:]:
+   |
+
+Found 1 error.

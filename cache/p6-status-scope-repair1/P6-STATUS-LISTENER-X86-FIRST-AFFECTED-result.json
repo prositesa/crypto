@@ -1,0 +1,174 @@
+{
+  "head": "e7b0d91254a56b8850113b5e452c39174e71fb4f",
+  "archive_sha256": "1f9248f451ed3704937937b886a178bd980e1f4d9b1544058eebfafebcd49272",
+  "file_count": 2192,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "RED_OR_UNQUALIFIED",
+  "label": "P6-STATUS-LISTENER-X86-FIRST-AFFECTED",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/service/test_brain_status_listener.py",
+    "tests/unit/service/test_brain_installation_factory.py::test_unavailable_projection_keeps_live_admin_model_edit_without_provider_readiness",
+    "tests/unit/service/test_brain_installation_refresh.py::test_cold_same_factory_owner_keeps_human_admin_then_accepts_later_projection",
+    "tests/unit/service/test_brain_installation_refresh.py::test_changed_pin_retires_exact_real_writer_and_task_before_fresh_hello",
+    "tests/unit/service/test_brain_installation_refresh.py::test_source_change_during_actual_session_retirement_never_commits_old_candidate",
+    "tests/unit/service/test_brain_installation_refresh.py::test_foreign_and_stale_session_cannot_close_the_current_owned_socket",
+    "tests/unit/service/test_brain_installation_refresh.py::test_real_periodic_watcher_uses_same_clock_and_ceiling_without_replacement",
+    "tests/unit/service/test_brain_installation_refresh.py::test_close_joins_owned_refresh_and_native_channels_before_journal_close",
+    "tests/unit/service/test_brain_account_production.py::test_factory_owns_one_real_context_publisher_and_releases_all_locks",
+    "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners",
+    "tests/unit/service/test_brain_installation_factory.py::test_factory_uses_owned_clock_ceiling_and_only_observed_hello_with_real_owners",
+    "tests/unit/service/test_brain_installation_factory.py::test_unobserved_compiled_desired_trees_are_cleared_instead_of_becoming_installation"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-status-scope-repair1\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-STATUS-LISTENER-X86-FIRST-AFFECTED",
+    "--",
+    "tests/unit/service/test_brain_status_listener.py",
+    "tests/unit/service/test_brain_installation_factory.py::test_unavailable_projection_keeps_live_admin_model_edit_without_provider_readiness",
+    "tests/unit/service/test_brain_installation_refresh.py::test_cold_same_factory_owner_keeps_human_admin_then_accepts_later_projection",
+    "tests/unit/service/test_brain_installation_refresh.py::test_changed_pin_retires_exact_real_writer_and_task_before_fresh_hello",
+    "tests/unit/service/test_brain_installation_refresh.py::test_source_change_during_actual_session_retirement_never_commits_old_candidate",
+    "tests/unit/service/test_brain_installation_refresh.py::test_foreign_and_stale_session_cannot_close_the_current_owned_socket",
+    "tests/unit/service/test_brain_installation_refresh.py::test_real_periodic_watcher_uses_same_clock_and_ceiling_without_replacement",
+    "tests/unit/service/test_brain_installation_refresh.py::test_close_joins_owned_refresh_and_native_channels_before_journal_close",
+    "tests/unit/service/test_brain_account_production.py::test_factory_owns_one_real_context_publisher_and_releases_all_locks",
+    "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners",
+    "tests/unit/service/test_brain_installation_factory.py::test_factory_uses_owned_clock_ceiling_and_only_observed_hello_with_real_owners",
+    "tests/unit/service/test_brain_installation_factory.py::test_unobserved_compiled_desired_trees_are_cleared_instead_of_becoming_installation"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 1,
+  "seconds": 60.14270640001632,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-STATUS-LISTENER-X86-FIRST-AFFECTED",
+    "head": "unknown",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-B failed with exit 1",
+      "failed: tests/unit/service/test_brain_installation_factory.py::test_unavailable_projection_keeps_live_admin_model_edit_without_provider_readiness",
+      "failed: tests/unit/service/test_brain_installation_refresh.py::test_cold_same_factory_owner_keeps_human_admin_then_accepts_later_projection",
+      "failed: tests/unit/service/test_brain_installation_refresh.py::test_changed_pin_retires_exact_real_writer_and_task_before_fresh_hello",
+      "failed: tests/unit/service/test_brain_installation_refresh.py::test_source_change_during_actual_session_retirement_never_commits_old_candidate[different]",
+      "failed: tests/unit/service/test_brain_installation_refresh.py::test_source_change_during_actual_session_retirement_never_commits_old_candidate[missing]",
+      "failed: tests/unit/service/test_brain_installation_refresh.py::test_foreign_and_stale_session_cannot_close_the_current_owned_socket",
+      "failed: tests/unit/service/test_brain_installation_refresh.py::test_real_periodic_watcher_uses_same_clock_and_ceiling_without_replacement",
+      "failed: tests/unit/service/test_brain_installation_refresh.py::test_close_joins_owned_refresh_and_native_channels_before_journal_close"
+    ],
+    "started_utc": "2026-11-01T01:41:37.910614+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 166876,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 25.4,
+        "tail": "{\"files\": 2192, \"directories\": 183, \"skipped\": 0}",
+        "files": 2192,
+        "directories": 183,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.8,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 26.1,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 8,
+            "passed": 17
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/service/test_brain_installation_factory.py::test_unavailable_projection_keeps_live_admin_model_edit_without_provider_readiness",
+              "kind": "failed",
+              "fingerprint": "8b457ffac9bc80ce376e1830283bc044015570bbab843754ce698f65b8b0bb12",
+              "lines": [
+                "E           trader.agent.brain.runtime.RuntimeRefusedError: NATIVE_BRAINRUN_GROUP_REQUIRED"
+              ]
+            },
+            {
+              "id": "tests/unit/service/test_brain_installation_refresh.py::test_cold_same_factory_owner_keeps_human_admin_then_accepts_later_projection",
+              "kind": "failed",
+              "fingerprint": "8b457ffac9bc80ce376e1830283bc044015570bbab843754ce698f65b8b0bb12",
+              "lines": [
+                "E           trader.agent.brain.runtime.RuntimeRefusedError: NATIVE_BRAINRUN_GROUP_REQUIRED"
+              ]
+            },
+            {
+              "id": "tests/unit/service/test_brain_installation_refresh.py::test_changed_pin_retires_exact_real_writer_and_task_before_fresh_hello",
+              "kind": "failed",
+              "fingerprint": "8b457ffac9bc80ce376e1830283bc044015570bbab843754ce698f65b8b0bb12",
+              "lines": [
+                "E           trader.agent.brain.runtime.RuntimeRefusedError: NATIVE_BRAINRUN_GROUP_REQUIRED"
+              ]
+            },
+            {
+              "id": "tests/unit/service/test_brain_installation_refresh.py::test_source_change_during_actual_session_retirement_never_commits_old_candidate[different]",
+              "kind": "failed",
+              "fingerprint": "8b457ffac9bc80ce376e1830283bc044015570bbab843754ce698f65b8b0bb12",
+              "lines": [
+                "E           trader.agent.brain.runtime.RuntimeRefusedError: NATIVE_BRAINRUN_GROUP_REQUIRED"
+              ]
+            },
+            {
+              "id": "tests/unit/service/test_brain_installation_refresh.py::test_source_change_during_actual_session_retirement_never_commits_old_candidate[missing]",
+              "kind": "failed",
+              "fingerprint": "8b457ffac9bc80ce376e1830283bc044015570bbab843754ce698f65b8b0bb12",
+              "lines": [
+                "E           trader.agent.brain.runtime.RuntimeRefusedError: NATIVE_BRAINRUN_GROUP_REQUIRED"
+              ]
+            },
+            {
+              "id": "tests/unit/service/test_brain_installation_refresh.py::test_foreign_and_stale_session_cannot_close_the_current_owned_socket",
+              "kind": "failed",
+              "fingerprint": "8b457ffac9bc80ce376e1830283bc044015570bbab843754ce698f65b8b0bb12",
+              "lines": [
+                "E           trader.agent.brain.runtime.RuntimeRefusedError: NATIVE_BRAINRUN_GROUP_REQUIRED"
+              ]
+            },
+            {
+              "id": "tests/unit/service/test_brain_installation_refresh.py::test_real_periodic_watcher_uses_same_clock_and_ceiling_without_replacement",
+              "kind": "failed",
+              "fingerprint": "8b457ffac9bc80ce376e1830283bc044015570bbab843754ce698f65b8b0bb12",
+              "lines": [
+                "E           trader.agent.brain.runtime.RuntimeRefusedError: NATIVE_BRAINRUN_GROUP_REQUIRED"
+              ]
+            },
+            {
+              "id": "tests/unit/service/test_brain_installation_refresh.py::test_close_joins_owned_refresh_and_native_channels_before_journal_close",
+              "kind": "failed",
+              "fingerprint": "8b457ffac9bc80ce376e1830283bc044015570bbab843754ce698f65b8b0bb12",
+              "lines": [
+                "E           trader.agent.brain.runtime.RuntimeRefusedError: NATIVE_BRAINRUN_GROUP_REQUIRED"
+              ]
+            }
+          ],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": false,
+  "log_sha256": "2fac26a00bf8d9a5a2d17ce4d27f5313f7934b045d0f5af65c3ef6b9e57ea480"
+}

@@ -1,0 +1,11 @@
+pytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception
+  --> tests\safebox\attestd\test_status_current_release.py:61:24
+   |
+59 |         # belongs to the generation owner. Alter a real row's requested pin.
+60 |         profile = replace(profile, tree_sha256="f" * 64)
+61 |     with pytest.raises(ValueError):
+   |                        ^^^^^^^^^^
+62 |         target.current(profile)
+   |
+
+Found 2 errors (1 fixed, 1 remaining).

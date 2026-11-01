@@ -1,0 +1,23 @@
+blocking-path-method-in-async-function: Async functions should not perform blocking pathlib.Path operations
+  --> tests\unit\service\test_brain_status_framing.py:61:30
+   |
+59 |             read_fd, write_fd = os.pipe()
+60 |             try:
+61 |                 before = set(Path("/proc/self/fd").iterdir())
+   |                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+62 |                 assert (
+63 |                     writer.sendmsg(
+   |
+
+blocking-path-method-in-async-function: Async functions should not perform blocking pathlib.Path operations
+  --> tests\unit\service\test_brain_status_framing.py:72:28
+   |
+70 |                     with pytest.raises(ValueError, match="STATUS_CURRENT_RPC_REFUSED"):
+71 |                         await framing._chunk(reader, 1)
+72 |                 assert set(Path("/proc/self/fd").iterdir()) == before
+   |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+73 |                 os.fstat(read_fd)
+74 |                 os.fstat(write_fd)
+   |
+
+Found 2 errors.

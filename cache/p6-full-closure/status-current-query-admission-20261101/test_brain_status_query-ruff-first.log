@@ -1,0 +1,10 @@
+unused-function-argument: Unused function argument: `data`
+  --> tests\unit\service\test_brain_status_query.py:47:18
+   |
+47 | def assert_reply(data: Data, raw: bytes, nonce: str) -> None:
+   |                  ^^^^
+48 |     assert 0 < int.from_bytes(raw[:4], "big") == len(raw) - 4 <= 4096
+49 |     reply = cast("dict[str, object]", loads_strict(raw[4:]))
+   |
+
+Found 1 error.

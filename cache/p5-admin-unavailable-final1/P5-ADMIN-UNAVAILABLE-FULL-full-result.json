@@ -5,7 +5,7 @@
   "all_git_blobs_match": true,
   "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
   "worktree_status_at_freeze": "",
-  "state": "RUNNING",
+  "state": "RED_OR_UNQUALIFIED",
   "qualified": false,
   "whole_phase_closed": false,
   "label": "P5-ADMIN-UNAVAILABLE-FULL",
@@ -19,5 +19,55 @@
     "P5-ADMIN-UNAVAILABLE-FULL"
   ],
   "wrapper_sha256": "24a9500876ee90414beb0bd92397cc643047a736c873f86db67e9df3306f6c72",
-  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "exit": 3,
+  "seconds": 6976.953367299982,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P5-ADMIN-UNAVAILABLE-FULL",
+    "run": "run-0001",
+    "head": "unknown",
+    "image": {
+      "tag": "trader-linux-test:c4c2f8cdce5c",
+      "id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+    },
+    "locks": {
+      "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+      "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+    },
+    "policy": {
+      "mode": "strict",
+      "allowed_nonwindows_skips": {
+        "router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": [
+          "tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_5_ms_p99_and_6_ms_p999"
+        ]
+      }
+    },
+    "containers": {
+      "tools": {
+        "started_utc": "2026-10-31T23:20:46.298824+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 232912,
+        "durations": {
+          "snapshot": 20.3,
+          "install": 3.7,
+          "ruff-check": 0.5,
+          "ruff-format": 0.3,
+          "mypy": 2.0,
+          "lint-imports": 3.1,
+          "lock-verify": 0.5
+        }
+      }
+    },
+    "counts": {},
+    "verdict": "INFRA",
+    "findings": [
+      "pytest-A: no result line (exit 143; C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-admin-unavailable-final1\\source\\.cache\\linux-gate\\P5-ADMIN-UNAVAILABLE-FULL\\run-0001\\pytest-A.log)",
+      "pytest-B: no result line (exit 143; C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-admin-unavailable-final1\\source\\.cache\\linux-gate\\P5-ADMIN-UNAVAILABLE-FULL\\run-0001\\pytest-B.log)"
+    ]
+  },
+  "log_sha256": "0385fc4a7263903d197a460ee4f2a5bb525a2549c7a6607450ed03539e553c5e",
+  "source_ZIP_wrapper_image_held": true
 }

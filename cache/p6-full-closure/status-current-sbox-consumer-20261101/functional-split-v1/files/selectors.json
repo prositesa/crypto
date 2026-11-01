@@ -1,0 +1,109 @@
+{
+  "cases": 42,
+  "execution": "UNRUN; native expected-role/custody/approval seams DATA only",
+  "functions": 6,
+  "original_cases": 27,
+  "reserved_request_absent": true,
+  "selectors": [
+    {
+      "cases": 6,
+      "original_cases_retained": true,
+      "parameters": [
+        {
+          "names": "fault",
+          "values": [
+            "valid",
+            "nonce",
+            "trailing",
+            "rights",
+            "no-eof",
+            "oversize"
+          ]
+        }
+      ],
+      "selector": "tests/safebox/attestd/test_status_core_rpc.py::test_real_stream_requires_nonce_closed_frame_and_actual_eof"
+    },
+    {
+      "cases": 1,
+      "original_cases_retained": true,
+      "parameters": [],
+      "selector": "tests/safebox/attestd/test_status_core_rpc.py::test_wrong_actual_kernel_peer_uid_cannot_authenticate"
+    },
+    {
+      "cases": 1,
+      "original_cases_retained": false,
+      "parameters": [],
+      "selector": "tests/safebox/attestd/test_status_current_wire.py::test_request_preserves_exact_existing_private_abi_and_metadata_only_reply"
+    },
+    {
+      "cases": 10,
+      "original_cases_retained": false,
+      "parameters": [
+        {
+          "names": "fault",
+          "values": [
+            "nonce",
+            "extra",
+            "identity",
+            "duplicate",
+            "float",
+            "whitespace",
+            "large",
+            "zero",
+            "oversize",
+            "header"
+          ]
+        }
+      ],
+      "selector": "tests/safebox/attestd/test_status_current_wire.py::test_untrusted_wire_data_is_closed_and_bounded"
+    },
+    {
+      "cases": 4,
+      "original_cases_retained": false,
+      "parameters": [
+        {
+          "names": "fault",
+          "values": [
+            "current",
+            "release",
+            "approval",
+            "profile"
+          ]
+        }
+      ],
+      "selector": "tests/safebox/attestd/test_status_current_release.py::test_actual_measurement_owners_are_recalled_and_release_swaps_refused"
+    },
+    {
+      "cases": 20,
+      "original_cases_retained": true,
+      "parameters": [
+        {
+          "names": "fault",
+          "values": [
+            "refresh",
+            "copy",
+            "release",
+            "approval",
+            "helper",
+            "clock",
+            "profiles",
+            "account",
+            "session",
+            "operation",
+            "context",
+            "start",
+            "boot",
+            "domain",
+            "version",
+            "tree",
+            "stale",
+            "future",
+            "bool",
+            "extra"
+          ]
+        }
+      ],
+      "selector": "tests/safebox/attestd/test_status_identity_rpc.py::test_owned_identity_rechecks_same_release_generation_and_cached_native_permit"
+    }
+  ]
+}

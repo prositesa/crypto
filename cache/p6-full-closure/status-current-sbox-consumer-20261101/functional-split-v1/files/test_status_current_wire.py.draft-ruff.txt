@@ -1,0 +1,26 @@
+pytest-raises-with-multiple-statements: `pytest.raises()` block should contain a single simple statement
+  --> tests\safebox\attestd\test_status_current_wire.py:74:5
+   |
+72 |       elif fault == "large":
+73 |           raw += b" " * 4096
+74 | /     with pytest.raises(ValueError):
+75 | |         if fault in {"zero", "oversize", "header"}:
+76 | |             wire.reply_length(
+77 | |                 {"zero": bytes(4), "oversize": (4097).to_bytes(4, "big"), "header": bytes(3)}[fault]
+78 | |             )
+79 | |         else:
+80 | |             wire.decode_reply(raw, "a" * 32)
+   | |____________________________________________^
+
+pytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception
+  --> tests\safebox\attestd\test_status_current_wire.py:74:24
+   |
+72 |     elif fault == "large":
+73 |         raw += b" " * 4096
+74 |     with pytest.raises(ValueError):
+   |                        ^^^^^^^^^^
+75 |         if fault in {"zero", "oversize", "header"}:
+76 |             wire.reply_length(
+   |
+
+Found 3 errors (1 fixed, 2 remaining).

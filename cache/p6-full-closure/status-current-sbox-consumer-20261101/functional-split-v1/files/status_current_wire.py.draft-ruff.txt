@@ -1,0 +1,11 @@
+magic-value-comparison: Magic value used in comparison, consider replacing `4` with a constant variable
+  --> src\trader_safebox\attestd\status_current_wire.py:39:64
+   |
+38 | def reply_length(header: bytes) -> int:
+39 |     require(condition=type(header) is bytes and len(header) == 4)
+   |                                                                ^
+40 |     size = int.from_bytes(header, "big")
+41 |     require(condition=0 < size <= CAP)
+   |
+
+Found 2 errors (1 fixed, 1 remaining).

@@ -1,0 +1,30 @@
+{
+  "files": [
+    {
+      "format_idempotent": true,
+      "logical_filename": "src/trader/sys/service/brain_status_listener.py",
+      "ruff_check_no_cache_exit": 0,
+      "source": "brain_status_listener.py"
+    },
+    {
+      "format_idempotent": true,
+      "logical_filename": "src/trader/sys/service/brain.py",
+      "ruff_check_no_cache_exit": 0,
+      "source": "brain.after.py"
+    },
+    {
+      "format_idempotent": true,
+      "logical_filename": "tests/unit/service/test_brain_status_listener.py",
+      "ruff_check_no_cache_exit": 0,
+      "source": "test_brain_status_listener.py"
+    }
+  ],
+  "strict_mypy": {
+    "existing_file_shadow": "mypy_brain.py -> WT/src/trader/sys/service/brain.py",
+    "exit": 0,
+    "follow_imports": "silent",
+    "new_module_aliases": "Only absent WT module import aliases; AST equivalence in source-proof.json",
+    "sources": 3
+  },
+  "tools": "canonical .venv locked Ruff/strict mypy; no pytest/native"
+}

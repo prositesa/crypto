@@ -1,0 +1,134 @@
+{
+  "API": {
+    "measured_release": "StatusCurrentRelease(path) obtains actual installed_approval/release_identity internally; profiles property, current(profile)->canonical native-measured release metadata. No supplied identity/fingerprint/boolean",
+    "native_channel": "StatusCoreRpc(clock,*,timeout_ms).query(...), fixed1120-to1001/Core:brainrun0660 RO context path; native/custody/EOF code remains actual",
+    "owned_identity": "StatusIdentityRpc(releasePath, actual AccountBindings, actual StatusCoreRpc). current/revalidate hold actual same HelperClient/Clock/ProfileTable/native permit and owned StatusCodeIdentity. Only initial current calls for_status; all post-helper checks remain cached-native; fresh Core nonce on every read.",
+    "wire": "encode_request(provider,start_nonce,nonce,AccountStatusRequestV1); reply_length(header); decode_reply(payload,nonce); pure bounded DATA only"
+  },
+  "SIZE": "Wire139/release111 have source room but final metadata unqualified. Native225/identity261 violate SBOX200 before metadata and remain HELD; followup claim required, not commit slicing.",
+  "aggregate_before_metadata": 736,
+  "artifact_sha256": {
+    "mypy-first.txt": "7aefcacc6d445354a115cf76fcdea696165be7ad8cf9b86a60ea98727c6e96f6",
+    "provenance-before.json": "99c32add753fb87a67af9e6c44961ee0a63809919506ed05648dd5b2def0935a",
+    "selectors.json": "40fc229b8bb1beb658a4aa414e57ffff50e4c82e1a247b6d466477713e753889",
+    "size-followup.json": "4f88375e99b33cb8afbcb58300bc01c8a8c0761e312916b806ebe08c3694b09f",
+    "source-proof.json": "8dd5ac7bd9c10d0d4d0c68dcf5ad3771b6129c0618614c4abb7a1ed874e91237",
+    "static/status_core_rpc.py": "49ccd29d5e70e21cf14882e1e81a0d8c9c80ad5f51c751fe15cb44abe71b5e7a",
+    "static/status_current_release.py": "652e7c67c6d520910e6a71dae0322fe28b58b578093957eb9ae005d938fc9743",
+    "static/status_current_wire.py": "e73230ee6685dbb1637bd2395fe3b0c5a209305ccc4816ae21379317366ab7cb",
+    "static/status_identity_rpc.py": "0909411a5eda7966ad75317e6ab0fd22fb51fd0c50f842ac130e7f75a6082dc9",
+    "static/test_status_core_rpc.py": "b44a8118736a9c8737b2a33dd47c477b0eda70b954f80e4f5f9a08516665eadb",
+    "static/test_status_current_release.py": "f61cbefe321b0779fe51cbc8d7bc7d621ded32b57fff535e4074548056c6f57a",
+    "static/test_status_current_wire.py": "57286a21713f44479468fe00e94d7bb576fc414d16638e4ec3493326ba069f73",
+    "static/test_status_identity_rpc.py": "061d3d3d18b541e1c4ae6c23f112bdaf4c30655453ff268eae746600dd970556",
+    "status_core_rpc.py": "e31e4e2f970868249bd96d4b62e817f9b69a23680f585e863f8e3586c8debaff",
+    "status_core_rpc.py.ruff.txt": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "status_current_release.py": "f6518cdb3dc6428444da27a924f6cbdf3becad4f03113d196721498a281a3f72",
+    "status_current_release.py.ruff.txt": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "status_current_wire.py": "e73230ee6685dbb1637bd2395fe3b0c5a209305ccc4816ae21379317366ab7cb",
+    "status_current_wire.py.ruff.txt": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "status_identity_rpc.py": "8db87bfd82a4b76544657e4033ff8418f786fc319b17bcbbcaaa6de7289b2ca5",
+    "status_identity_rpc.py.ruff.txt": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "test_status_core_rpc.py": "b6748b5b0dfcb97570db841f574212693bbf8684140d06d97029a9e059f19819",
+    "test_status_core_rpc.py.ruff.txt": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "test_status_current_release.py": "03bb50ba2810a7eee32373fc9157ea2e3758acb84e460bc1aa445dfca85e28e2",
+    "test_status_current_release.py.ruff.txt": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "test_status_current_wire.py": "7ff77ff88e26919be6dda3658728e83b0a76ff2b48c6df63e1e8dc01572f3ee2",
+    "test_status_current_wire.py.ruff.txt": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "test_status_identity_rpc.py": "a0af5f72358db046a9d15b3ff0809096802beb7d736ed60b14c78ff76dceaa8f",
+    "test_status_identity_rpc.py.ruff.txt": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+  },
+  "claim_sha256": "a9f74a63869443fe52893014a1869f1e2b563561a110f13ec7619319907d862f",
+  "format": "sbox.status-current.functional-source-static.v1",
+  "four_actual_goals": {
+    "measured_release": {
+      "before_metadata": 111,
+      "remaining_to_200_before_metadata": 89,
+      "source": 48,
+      "status": "SOURCE_SIZE_WITH_ROOM_METADATA_UNQUALIFIED",
+      "test": 63
+    },
+    "native_channel": {
+      "before_metadata": 225,
+      "remaining_to_200_before_metadata": -25,
+      "source": 99,
+      "status": "SIZE_HELD",
+      "test": 126
+    },
+    "owned_identity": {
+      "before_metadata": 261,
+      "remaining_to_200_before_metadata": -61,
+      "source": 114,
+      "status": "SIZE_HELD",
+      "test": 147
+    },
+    "wire": {
+      "before_metadata": 139,
+      "remaining_to_200_before_metadata": 61,
+      "source": 55,
+      "status": "SOURCE_SIZE_WITH_ROOM_METADATA_UNQUALIFIED",
+      "test": 84
+    }
+  },
+  "merge_or_gate_ready": false,
+  "no_WT_Git_pytest_native": true,
+  "open": [
+    "Parent actual RuntimeInputs/STATUS execution composition, IO/MANIFEST and final scope counts",
+    "Actual UID1001↔1120 RO cross-container socket/native/group/custody proof",
+    "Core listener preexisting socket/crash-stale recovery still open",
+    "Whole native/target/P0/gates/phase/merge/release acceptance absent"
+  ],
+  "original548_27case_packet_preserved": "78a6a08a1b6dca1b09183d709912e067cc34c97e0984c4352af4bcc23c7f7d51",
+  "preservation": "Original native tests byte-exact; original identity20 parameter cases + all assertions and four nested current/cached/query/run functions AST exact. Public identity current/revalidate exact; native entry/peer/constructor exact; require relocated exact; native receipt object/hash expression exact. All original27cases retained.",
+  "source_proposals": {
+    "src/trader_safebox/attestd/status_core_rpc.py": {
+      "file": "status_core_rpc.py",
+      "lines": 99,
+      "sha256": "e31e4e2f970868249bd96d4b62e817f9b69a23680f585e863f8e3586c8debaff"
+    },
+    "src/trader_safebox/attestd/status_current_release.py": {
+      "file": "status_current_release.py",
+      "lines": 48,
+      "sha256": "f6518cdb3dc6428444da27a924f6cbdf3becad4f03113d196721498a281a3f72"
+    },
+    "src/trader_safebox/attestd/status_current_wire.py": {
+      "file": "status_current_wire.py",
+      "lines": 55,
+      "sha256": "e73230ee6685dbb1637bd2395fe3b0c5a209305ccc4816ae21379317366ab7cb"
+    },
+    "src/trader_safebox/attestd/status_identity_rpc.py": {
+      "file": "status_identity_rpc.py",
+      "lines": 114,
+      "sha256": "8db87bfd82a4b76544657e4033ff8418f786fc319b17bcbbcaaa6de7289b2ca5"
+    },
+    "tests/safebox/attestd/test_status_core_rpc.py": {
+      "file": "test_status_core_rpc.py",
+      "lines": 126,
+      "sha256": "b6748b5b0dfcb97570db841f574212693bbf8684140d06d97029a9e059f19819"
+    },
+    "tests/safebox/attestd/test_status_current_release.py": {
+      "file": "test_status_current_release.py",
+      "lines": 63,
+      "sha256": "03bb50ba2810a7eee32373fc9157ea2e3758acb84e460bc1aa445dfca85e28e2"
+    },
+    "tests/safebox/attestd/test_status_current_wire.py": {
+      "file": "test_status_current_wire.py",
+      "lines": 84,
+      "sha256": "7ff77ff88e26919be6dda3658728e83b0a76ff2b48c6df63e1e8dc01572f3ee2"
+    },
+    "tests/safebox/attestd/test_status_identity_rpc.py": {
+      "file": "test_status_identity_rpc.py",
+      "lines": 147,
+      "sha256": "a0af5f72358db046a9d15b3ff0809096802beb7d736ed60b14c78ff76dceaa8f"
+    }
+  },
+  "static": "Locked Ruff no-cache, idempotent formatter and strict scoped mypy8 GREEN; UTF8/LF AST and import-only alias proof GREEN",
+  "status": "SOURCE_STATIC_COMPLETE_PARTIAL_SIZE_HELD",
+  "tests": {
+    "cases": 42,
+    "execution": "UNRUN by author; explicit DATA approval/mount/expected-role seams only",
+    "functions": 6,
+    "literal_reserved_request_check": "GREEN",
+    "original_cases": 27
+  }
+}

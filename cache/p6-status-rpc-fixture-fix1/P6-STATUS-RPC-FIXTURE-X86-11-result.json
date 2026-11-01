@@ -1,0 +1,76 @@
+{
+  "head": "8512af18ca2487302051555e6dc85e27e0521b26",
+  "archive_sha256": "bc4fa8c30cc4682dc652d144b31a84baa2170367750ec82f86dc1a31db02c231",
+  "file_count": 2189,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P6-STATUS-RPC-FIXTURE-X86-11",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/service/test_brain_status_rpc.py"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-status-rpc-fixture-fix1\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-STATUS-RPC-FIXTURE-X86-11",
+    "--",
+    "tests/unit/service/test_brain_status_rpc.py"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 219.04499109997414,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-STATUS-RPC-FIXTURE-X86-11",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-11-01T01:17:11.796993+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 164764,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 33.1,
+        "tail": "{\"files\": 2189, \"directories\": 183, \"skipped\": 0}",
+        "files": 2189,
+        "directories": 183,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 3.2,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 15.0,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 11
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "69be04a46d7e9d7853017043a2b92e96976d80734934024df88c4f3f36792207"
+}

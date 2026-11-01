@@ -1,0 +1,54 @@
+{
+  "all_other_old_functions_and_defaults_exact": true,
+  "claim_sha256": "b136a942fa8628d8d85c88afef4fd1dd9d9e904a695161672e6d3f8ad240211a",
+  "effective_plan_pins": {
+    "brain-design": "854c7307d482689a702533fac15ff865ad89749dada4db6f35532d8b91f8b2aa",
+    "linux-design": "39918b4daaacbcf41361c751b203d5510f044552c6d5f105a37810fe41c552da",
+    "si-design": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d"
+  },
+  "endpoint_production_pin": "6e70e7c9bcdff3b847fba1aff31edd75624be16865cde5ebad8e272ee44b7f75",
+  "fixed_path": "/run/trader-brain-context/status/status-current.sock",
+  "format": "brain.status-current.listener.source-proof.v1",
+  "inputs_before_after_equal": {
+    "src/trader/agent/brain/runtime.py": "02cd62747742cb395bc1722f162ff2147e0f9f10017c035d2d260a594e2e9a15",
+    "src/trader/sys/service/brain.py": "fbb877cf0fa3132f695a3b4db0550924ca9cddae842200646e5b19fdbf40a7a2",
+    "src/trader/sys/service/brain_account_context.py": "362f6517460d8617ae01a1893917ed9ea8633fdf69bfbf62694c5c0b9dee83ff",
+    "src/trader/sys/service/brain_admin.py": "fd8e21da7e083db9b17055a450fe191f7a23ef2289581f5516417765dd2b0080",
+    "src/trader/sys/service/brain_status_current.py": "f9943c8ad65e83db179f9cf26d448e0e0c9ccdff790538487a27a3f4979882a9",
+    "tests/unit/service/test_brain_account_production.py": "618478bc07d2260529919af1f81f225e293690f921b8afd4a27bd1243a1d3d5c",
+    "tests/unit/service/test_brain_installation_factory.py": "790ce9953b9397ebf0e634278c29a1fc140c96f5aaa89602f510cf1cc457ea42",
+    "tests/unit/service/test_brain_status_current.py": "1a8c343c6b331d4f03ba09e130ed1ede143ad514118afe321b8dd69195a12c5c"
+  },
+  "native_input_gaps": [
+    "IMAGE must provision the existing fixed status directory and RO peer view",
+    "Actual native Core1001/group brainrun1110 and peer1120/cross-container socket reachability",
+    "SafeBox consumer and RuntimeInputs/factory binding",
+    "Target kernel chmod(dir_fd,follow_symlinks=False) behavior/native custody/P0",
+    "Unclean shutdown leaves stale socket: fixed refusal, crash-stale recovery not implemented"
+  ],
+  "only_changed_old_functions": [
+    "BrainService.__init__",
+    "BrainService.start",
+    "BrainService._close_components",
+    "production_brain"
+  ],
+  "original_cleanup_body_exact_in": "BrainService._close_existing_components",
+  "preexisting_paths": "ALL refused/preserved; no inactive/stale adoption or deletion",
+  "scope": "cache-only proposals; no WT/source/native/pytest/Git changes",
+  "size": {
+    "existing_added": 32,
+    "existing_deleted": 3,
+    "new_listener_lines": 127,
+    "new_test_lines": 193,
+    "total": 355
+  },
+  "source_pins": {
+    "brain.after.py": "857b88d326fd6c9634a14cb4f7beffa78a28424416a958c4a657894a96d9c8c8",
+    "brain.before.py": "fbb877cf0fa3132f695a3b4db0550924ca9cddae842200646e5b19fdbf40a7a2",
+    "brain_status_listener.py": "74839e763bf68610b62dfcfc5032df0dd40aa54401f8488b24029edb34755865",
+    "test_brain_status_listener.py": "a8cf5c81a3c2e6716928f75731f36862215ab289aaed90b4b1adbce3eb30fd9a"
+  },
+  "static_import_aliases_ast_equal": true,
+  "utf8_lf_bom_free_ast": true,
+  "whole_brain_ast_restores_exactly": true
+}

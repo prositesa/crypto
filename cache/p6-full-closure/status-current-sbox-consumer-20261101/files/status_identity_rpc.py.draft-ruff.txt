@@ -1,0 +1,14 @@
+typing-only-first-party-import: Move application import `trader_safebox.attestd.spawn_profile.LaunchProfile` into a type-checking block
+  --> src\trader_safebox\attestd\status_identity_rpc.py:13:50
+   |
+11 | from trader_safebox.attestd.runtime import release_identity
+12 | from trader_safebox.attestd.sbox_client import installed_approval
+13 | from trader_safebox.attestd.spawn_profile import LaunchProfile
+   |                                                  ^^^^^^^^^^^^^
+14 | from trader_safebox.attestd.status_core_rpc import StatusCoreRpc, require
+15 | from trader_safebox.attestd.status_execution import StatusCodeIdentity
+   |
+help: Move into type-checking block
+
+Found 2 errors (1 fixed, 1 remaining).
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

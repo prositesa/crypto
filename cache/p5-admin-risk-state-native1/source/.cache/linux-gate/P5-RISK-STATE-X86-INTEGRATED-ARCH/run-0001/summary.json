@@ -1,0 +1,40 @@
+{
+ "label": "P5-RISK-STATE-X86-INTEGRATED-ARCH",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-01T01:18:11.104140+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 189400,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 26.0,
+   "tail": "{\"files\": 2034, \"directories\": 183, \"skipped\": 0}",
+   "files": 2034,
+   "directories": 183,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 420.5,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 832
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,44 @@
+too-many-statements: Too many statements (66 > 50)
+  --> tests\safebox\attestd\test_status_core_rpc.py:27:5
+   |
+26 | @pytest.mark.parametrize("fault", ["valid", "nonce", "trailing", "rights", "no-eof", "oversize"])
+27 | def test_real_stream_requires_nonce_closed_frame_and_actual_eof(
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+28 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str
+29 | ) -> None:
+   |
+
+unused-lambda-argument: Unused lambda argument: `a`
+  --> tests\safebox\attestd\test_status_core_rpc.py:42:58
+   |
+40 |     monkeypatch.setattr(rpc, "_parent", directory)  # DATA custody profile only.
+41 |     monkeypatch.setattr(rpc, "_mount_snapshot", lambda: b"MOUNT-DATA")
+42 |     monkeypatch.setattr(rpc, "_readonly_export", lambda *a, **k: None)
+   |                                                          ^
+43 |     for name in ("_CORE_UID", "_ATTESTD_UID", "_BRAINRUN_GID"):
+44 |         monkeypatch.setattr(rpc, name, os.geteuid())
+   |
+
+unused-lambda-argument: Unused lambda argument: `k`
+  --> tests\safebox\attestd\test_status_core_rpc.py:42:63
+   |
+40 |     monkeypatch.setattr(rpc, "_parent", directory)  # DATA custody profile only.
+41 |     monkeypatch.setattr(rpc, "_mount_snapshot", lambda: b"MOUNT-DATA")
+42 |     monkeypatch.setattr(rpc, "_readonly_export", lambda *a, **k: None)
+   |                                                               ^
+43 |     for name in ("_CORE_UID", "_ATTESTD_UID", "_BRAINRUN_GID"):
+44 |         monkeypatch.setattr(rpc, name, os.geteuid())
+   |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+  --> tests\safebox\attestd\test_status_core_rpc.py:61:34
+   |
+59 |             path.chmod(0o660)
+60 |             listener.listen(1)
+61 |             listener.setblocking(False)
+   |                                  ^^^^^
+62 |
+63 |             async def serve() -> None:
+   |
+
+Found 7 errors (3 fixed, 4 remaining).

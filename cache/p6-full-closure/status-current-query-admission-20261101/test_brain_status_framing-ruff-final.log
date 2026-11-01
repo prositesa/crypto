@@ -1,0 +1,25 @@
+os-listdir: Use `pathlib.Path.iterdir()` instead.
+  --> tests\unit\service\test_brain_status_framing.py:60:30
+   |
+58 |             read_fd, write_fd = os.pipe()
+59 |             try:
+60 |                 before = set(os.listdir("/proc/self/fd"))
+   |                              ^^^^^^^^^^
+61 |                 assert (
+62 |                     writer.sendmsg(
+   |
+help: Replace with `Path(...).iterdir()`
+
+os-listdir: Use `pathlib.Path.iterdir()` instead.
+  --> tests\unit\service\test_brain_status_framing.py:71:28
+   |
+69 |                     with pytest.raises(ValueError, match="STATUS_CURRENT_RPC_REFUSED"):
+70 |                         await framing._chunk(reader, 1)
+71 |                 assert set(os.listdir("/proc/self/fd")) == before
+   |                            ^^^^^^^^^^
+72 |                 os.fstat(read_fd)
+73 |                 os.fstat(write_fd)
+   |
+help: Replace with `Path(...).iterdir()`
+
+Found 2 errors.

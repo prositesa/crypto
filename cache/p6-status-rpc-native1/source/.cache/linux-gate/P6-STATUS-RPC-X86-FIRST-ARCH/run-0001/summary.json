@@ -1,0 +1,165 @@
+{
+ "label": "P6-STATUS-RPC-X86-FIRST-ARCH",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "error: tests/unit/service/test_brain_status_rpc.py::test_fresh_roundtrips_use_actual_pending_owner_and_revalidate_each_time",
+  "error: tests/unit/service/test_brain_status_rpc.py::test_bad_or_noncurrent_query_returns_no_identity[extra]",
+  "error: tests/unit/service/test_brain_status_rpc.py::test_bad_or_noncurrent_query_returns_no_identity[trailing]",
+  "error: tests/unit/service/test_brain_status_rpc.py::test_bad_or_noncurrent_query_returns_no_identity[oversize]",
+  "error: tests/unit/service/test_brain_status_rpc.py::test_bad_or_noncurrent_query_returns_no_identity[nonce]",
+  "error: tests/unit/service/test_brain_status_rpc.py::test_bad_or_noncurrent_query_returns_no_identity[operation]",
+  "error: tests/unit/service/test_brain_status_rpc.py::test_bad_or_noncurrent_query_returns_no_identity[context]",
+  "error: tests/unit/service/test_brain_status_rpc.py::test_bad_or_noncurrent_query_returns_no_identity[start]",
+  "error: tests/unit/service/test_brain_status_rpc.py::test_bad_or_noncurrent_query_returns_no_identity[session]",
+  "error: tests/unit/service/test_brain_status_rpc.py::test_bad_or_noncurrent_query_returns_no_identity[account]",
+  "error: tests/unit/service/test_brain_status_rpc.py::test_bad_or_noncurrent_query_returns_no_identity[peer]",
+  "failed: tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src"
+ ],
+ "started_utc": "2026-11-01T01:18:13.395430+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 196720,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 73.0,
+   "tail": "{\"files\": 2189, \"directories\": 183, \"skipped\": 0}",
+   "files": 2189,
+   "directories": 183,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 393.2,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "error": 11,
+     "failed": 1,
+     "passed": 750
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_brain_status_rpc.py::test_fresh_roundtrips_use_actual_pending_owner_and_revalidate_each_time",
+      "kind": "error",
+      "fingerprint": "a21e6f2040c7ca042d52e5128674370270e13ae9f59aeee57f119835ea83f812",
+      "lines": [
+       "E       fixture 'status_files' not found"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_status_rpc.py::test_bad_or_noncurrent_query_returns_no_identity[extra]",
+      "kind": "error",
+      "fingerprint": "a21e6f2040c7ca042d52e5128674370270e13ae9f59aeee57f119835ea83f812",
+      "lines": [
+       "E       fixture 'status_files' not found"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_status_rpc.py::test_bad_or_noncurrent_query_returns_no_identity[trailing]",
+      "kind": "error",
+      "fingerprint": "a21e6f2040c7ca042d52e5128674370270e13ae9f59aeee57f119835ea83f812",
+      "lines": [
+       "E       fixture 'status_files' not found"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_status_rpc.py::test_bad_or_noncurrent_query_returns_no_identity[oversize]",
+      "kind": "error",
+      "fingerprint": "a21e6f2040c7ca042d52e5128674370270e13ae9f59aeee57f119835ea83f812",
+      "lines": [
+       "E       fixture 'status_files' not found"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_status_rpc.py::test_bad_or_noncurrent_query_returns_no_identity[nonce]",
+      "kind": "error",
+      "fingerprint": "a21e6f2040c7ca042d52e5128674370270e13ae9f59aeee57f119835ea83f812",
+      "lines": [
+       "E       fixture 'status_files' not found"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_status_rpc.py::test_bad_or_noncurrent_query_returns_no_identity[operation]",
+      "kind": "error",
+      "fingerprint": "a21e6f2040c7ca042d52e5128674370270e13ae9f59aeee57f119835ea83f812",
+      "lines": [
+       "E       fixture 'status_files' not found"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_status_rpc.py::test_bad_or_noncurrent_query_returns_no_identity[context]",
+      "kind": "error",
+      "fingerprint": "a21e6f2040c7ca042d52e5128674370270e13ae9f59aeee57f119835ea83f812",
+      "lines": [
+       "E       fixture 'status_files' not found"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_status_rpc.py::test_bad_or_noncurrent_query_returns_no_identity[start]",
+      "kind": "error",
+      "fingerprint": "a21e6f2040c7ca042d52e5128674370270e13ae9f59aeee57f119835ea83f812",
+      "lines": [
+       "E       fixture 'status_files' not found"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_status_rpc.py::test_bad_or_noncurrent_query_returns_no_identity[session]",
+      "kind": "error",
+      "fingerprint": "a21e6f2040c7ca042d52e5128674370270e13ae9f59aeee57f119835ea83f812",
+      "lines": [
+       "E       fixture 'status_files' not found"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_status_rpc.py::test_bad_or_noncurrent_query_returns_no_identity[account]",
+      "kind": "error",
+      "fingerprint": "a21e6f2040c7ca042d52e5128674370270e13ae9f59aeee57f119835ea83f812",
+      "lines": [
+       "E       fixture 'status_files' not found"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_status_rpc.py::test_bad_or_noncurrent_query_returns_no_identity[peer]",
+      "kind": "error",
+      "fingerprint": "a21e6f2040c7ca042d52e5128674370270e13ae9f59aeee57f119835ea83f812",
+      "lines": [
+       "E       fixture 'status_files' not found"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+      "kind": "failed",
+      "fingerprint": "e40ff35b848d697bea800c31e78077d4e424c75500a03b9d6a7100a8efcd093f",
+      "lines": [
+       "E       AssertionError: assert ['src/trader/sys/service/brain_status_rpc.py:N [SCOPE-NET] imports socket', 'src/trader/sys/service/brain_status_rpc.py:N [SCOPE-NET] calls sock_accept', 'src/trader/sys/service/brain_status_rpc.py:N [SCOPE-NET] calls sock_sendall'] == []",
+       "E",
+       "E         Left contains 3 more items, first extra item: 'src/trader/sys/service/brain_status_rpc.py:N [SCOPE-NET] imports socket'",
+       "E",
+       "E         Full diff:",
+       "E         - []",
+       "E         + [",
+       "E         +     'src/trader/sys/service/brain_status_rpc.py:N [SCOPE-NET] imports socket',",
+       "E         +     'src/trader/sys/service/brain_status_rpc.py:N [SCOPE-NET] calls '",
+       "E         +     'sock_accept',",
+       "E         +     'src/trader/sys/service/brain_status_rpc.py:N [SCOPE-NET] calls '",
+       "E         +     'sock_sendall',",
+       "E         + ]"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

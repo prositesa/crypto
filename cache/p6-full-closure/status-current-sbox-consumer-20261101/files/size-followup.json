@@ -1,0 +1,36 @@
+{
+  "actual_before_coordination": {
+    "aggregate": 548,
+    "identity": 297,
+    "transport": 251
+  },
+  "natural_boundaries_needing_fresh_claim": [
+    {
+      "boundary": "Closed canonical STATUS wire DATA codec vs native fixed endpoint custody/peer binding vs finite one-shot stream exchange",
+      "counts_not_yet_claimed": "No claimed new partition is asserted <=200 until actual source/tests/coord measured.",
+      "current_functions": [
+        "require",
+        "_entry",
+        "_peer",
+        "StatusCoreRpc.__init__",
+        "StatusCoreRpc.query"
+      ],
+      "current_goal": "Fixed Core native transport",
+      "reason": "Encoding/decoding is pure bounded DATA, while root/Core-owned RO directory/socket/SO_PEERCRED custody and owned connect/EOF lifecycle have independent native inputs and negative controls. Current full source+tests251 cannot be adopted as SBOX200. Existing assertions and native lifecycle cases must be allocated to their actual owning component, not dropped or hidden."
+    },
+    {
+      "boundary": "Actual verified installed approval/release snapshot owner vs operation-bound owned StatusCodeIdentity current/revalidate",
+      "counts_not_yet_claimed": "Future extraction must retain actual fixed native owners, cached post-helper account proof, all negative controls and real aggregate counts; no caller ReleaseIdentity/fingerprint/boolean.",
+      "current_functions": [
+        "StatusIdentityRpc.__init__",
+        "StatusIdentityRpc._read",
+        "StatusIdentityRpc.current",
+        "StatusIdentityRpc.revalidate"
+      ],
+      "current_goal": "Approved release + owned generation identity",
+      "reason": "release_identity/installed_approval and receipt/ProfileTable binding form a real local native owner. Generation/account/boot/nonce/code freshness and copy/replay rejection consume that owner and authenticated Core observations. Current full131+166=297 cannot be adopted as SBOX200."
+    }
+  ],
+  "no_new_framework_or_permission_requested": true,
+  "status": "SIZE_HELD; proposals only, no additional files or implementation authorized here"
+}

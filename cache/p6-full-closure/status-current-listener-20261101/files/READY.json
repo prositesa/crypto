@@ -1,0 +1,78 @@
+{
+  "API": "BrainStatusListener(runtime, publisher, *, timeout_ms); async start()/close(); fixed protected category/socket; exact CoreStatusCurrentProducer + StatusCurrentRpc; production_brain binds status contexts and always constructs listener; old explicit nonproduction BrainService may omit component",
+  "Git_native_pytest_execution": false,
+  "WT_edits": false,
+  "artifact_sha256": {
+    "brain.after.py": "857b88d326fd6c9634a14cb4f7beffa78a28424416a958c4a657894a96d9c8c8",
+    "brain.after.py.final-ruff.txt": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "brain.before.py": "fbb877cf0fa3132f695a3b4db0550924ca9cddae842200646e5b19fdbf40a7a2",
+    "brain_status_listener.py": "74839e763bf68610b62dfcfc5032df0dd40aa54401f8488b24029edb34755865",
+    "brain_status_listener.py.final-ruff.txt": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "final-mypy.txt": "281a094c39385b4d7b53e5db635f52158036861433c2a4975b9039e77a627a24",
+    "final-static.json": "8f727a9d189d928e82fa17fd50a668f89fddee778410af02b5cdfcfe599a3ecc",
+    "inputs-before.json": "910526573e8344b88b80deebc2e531739a582322e3ae1fa0532b87100268d843",
+    "mypy_brain.py": "2e0b52d3e338e8c167c2382fb1c10a2be6472e6a0873df60b03b484a44de377f",
+    "mypy_test_brain_status_listener.py": "46bd89e88da973d94e41ecc3d6a4540fef7d1390616ab166abb2231b9aba7af4",
+    "preflight-first-stop.json": "22abc60a96aac283dd743dea6a9ef9a2b1468aecc09e5aa302d11b8775c0cc7a",
+    "selectors.json": "8b102af4d981d9365385a3a98a3cdb8100a8a8929dcc85ca47a65667007aeafd",
+    "source-proof.json": "3f45c2cc519550ebb7b841bb01089277939f0f60d07b8e4a6b712db1479010a6",
+    "test_brain_status_listener.py": "a8cf5c81a3c2e6716928f75731f36862215ab289aaed90b4b1adbce3eb30fd9a",
+    "test_brain_status_listener.py.final-ruff.txt": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+  },
+  "base_CAS": {
+    "src/trader/sys/service/brain.py": "fbb877cf0fa3132f695a3b4db0550924ca9cddae842200646e5b19fdbf40a7a2"
+  },
+  "claim_sha256": "b136a942fa8628d8d85c88afef4fd1dd9d9e904a695161672e6d3f8ad240211a",
+  "deltas": [
+    "CoreStatus listener exact same runtime/publisher/journal/Clock constructor ownership",
+    "Production status context binder added: previous production factory only bound LOGIN/invocations",
+    "Fixed protected native path creation/listen group/mode; existing paths refused without deletion",
+    "Listener path/FD/tasks released before Runtime/journal even if cleanup refuses swapped path; all earlier owner cleanup retained"
+  ],
+  "endpoint_ready_sha256": "33f9d4020aa1f478102e3f65a20489521fe107e17df6c16ce50cd463c2f65377",
+  "format": "brain.status-current.listener.ready.v1",
+  "historical_stops": [
+    "preflight-first-stop.json: pure AST proof utility TypeError corrected; no tests/native",
+    "Earlier Ruff failures were new-test style only; final source shown by exact hashes"
+  ],
+  "ordering": "Actual installation owner starts; listener starts; Runtime starts; BrainServer starts. Service begin_close holds admission before await; listener closes before unchanged Runtime/server/packs/Admin/journal finally chain. All old cleanup body AST exact.",
+  "proposals": {
+    "src/trader/sys/service/brain.py": {
+      "file": "brain.after.py",
+      "sha256": "857b88d326fd6c9634a14cb4f7beffa78a28424416a958c4a657894a96d9c8c8"
+    },
+    "src/trader/sys/service/brain_status_listener.py": {
+      "file": "brain_status_listener.py",
+      "sha256": "74839e763bf68610b62dfcfc5032df0dd40aa54401f8488b24029edb34755865"
+    },
+    "tests/unit/service/test_brain_status_listener.py": {
+      "file": "test_brain_status_listener.py",
+      "sha256": "a8cf5c81a3c2e6716928f75731f36862215ab289aaed90b4b1adbce3eb30fd9a"
+    }
+  },
+  "qualification": "SOURCE/STATIC READY only; no pytest/native/Core1001-to1120/cross-container/P0/full phase acceptance",
+  "remaining": [
+    "IMAGE must provision the existing fixed status directory and RO peer view",
+    "Actual native Core1001/group brainrun1110 and peer1120/cross-container socket reachability",
+    "SafeBox consumer and RuntimeInputs/factory binding",
+    "Target kernel chmod(dir_fd,follow_symlinks=False) behavior/native custody/P0",
+    "Unclean shutdown leaves stale socket: fixed refusal, crash-stale recovery not implemented"
+  ],
+  "size": {
+    "existing_added": 32,
+    "existing_deleted": 3,
+    "new_listener_lines": 127,
+    "new_test_lines": 193,
+    "total": 355
+  },
+  "static": "Ruff no-cache + idempotent formatter GREEN; strict scoped mypy 3 source files GREEN; full old brain AST restores after declared deltas, import-only aliases proved; literal selectors and reserved request preflight GREEN; UTF8/LF",
+  "tests": {
+    "affected_old_factory_input_candidates_cases": 39,
+    "affected_old_factory_input_candidates_functions": 20,
+    "all_old_tests_unchanged": true,
+    "native_expected_role_group_seams": "explicit DATA only; real filesystem/path inode/socket/FD/mode and actual factory ownership; not native production UID/group/mount proof",
+    "new_cases": 7,
+    "new_functions": 4,
+    "selectors_file": "selectors.json"
+  }
+}

@@ -1,0 +1,331 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_brain_status_rpc.py tests/architecture/test_import_contracts.py tests/architecture/test_import_contracts_sb.py tests/architecture/test_exec_static.py tests/architecture/test_working_limits_writers.py tests/architecture/test_process_boundaries.py tests/architecture/test_tripwires.py
+EEEEEEEEEEE............................................................. [  9%]
+........................................................................ [ 18%]
+........................................................................ [ 28%]
+........................................................................ [ 37%]
+........................................................................ [ 47%]
+........................................................................ [ 56%]
+........................................................................ [ 66%]
+........................................................................ [ 75%]
+.........F.............................................................. [ 85%]
+........................................................................ [ 94%]
+..........................................                               [100%]
+==================================== ERRORS ====================================
+_ ERROR at setup of test_fresh_roundtrips_use_actual_pending_owner_and_revalidate_each_time _
+file /work/tests/unit/service/test_brain_status_rpc.py, line 86
+  def test_fresh_roundtrips_use_actual_pending_owner_and_revalidate_each_time(
+file /work/tests/unit/service/test_brain_status_current.py, line 78
+  @pytest.fixture
+  def current_data(
+E       fixture 'status_files' not found
+>       available fixtures: anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, cov, current_data, doctest_namespace, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, no_cover, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/work/tests/unit/service/test_brain_status_current.py:78
+__ ERROR at setup of test_bad_or_noncurrent_query_returns_no_identity[extra] ___
+file /work/tests/unit/service/test_brain_status_rpc.py, line 111
+  @pytest.mark.parametrize(
+      "fault",
+      [
+          "extra",
+          "trailing",
+          "oversize",
+          "nonce",
+          "operation",
+          "context",
+          "start",
+          "session",
+          "account",
+          "peer",
+      ],
+  )
+  def test_bad_or_noncurrent_query_returns_no_identity(
+file /work/tests/unit/service/test_brain_status_current.py, line 78
+  @pytest.fixture
+  def current_data(
+E       fixture 'status_files' not found
+>       available fixtures: anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, cov, current_data, doctest_namespace, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, no_cover, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/work/tests/unit/service/test_brain_status_current.py:78
+_ ERROR at setup of test_bad_or_noncurrent_query_returns_no_identity[trailing] _
+file /work/tests/unit/service/test_brain_status_rpc.py, line 111
+  @pytest.mark.parametrize(
+      "fault",
+      [
+          "extra",
+          "trailing",
+          "oversize",
+          "nonce",
+          "operation",
+          "context",
+          "start",
+          "session",
+          "account",
+          "peer",
+      ],
+  )
+  def test_bad_or_noncurrent_query_returns_no_identity(
+file /work/tests/unit/service/test_brain_status_current.py, line 78
+  @pytest.fixture
+  def current_data(
+E       fixture 'status_files' not found
+>       available fixtures: anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, cov, current_data, doctest_namespace, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, no_cover, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/work/tests/unit/service/test_brain_status_current.py:78
+_ ERROR at setup of test_bad_or_noncurrent_query_returns_no_identity[oversize] _
+file /work/tests/unit/service/test_brain_status_rpc.py, line 111
+  @pytest.mark.parametrize(
+      "fault",
+      [
+          "extra",
+          "trailing",
+          "oversize",
+          "nonce",
+          "operation",
+          "context",
+          "start",
+          "session",
+          "account",
+          "peer",
+      ],
+  )
+  def test_bad_or_noncurrent_query_returns_no_identity(
+file /work/tests/unit/service/test_brain_status_current.py, line 78
+  @pytest.fixture
+  def current_data(
+E       fixture 'status_files' not found
+>       available fixtures: anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, cov, current_data, doctest_namespace, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, no_cover, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/work/tests/unit/service/test_brain_status_current.py:78
+__ ERROR at setup of test_bad_or_noncurrent_query_returns_no_identity[nonce] ___
+file /work/tests/unit/service/test_brain_status_rpc.py, line 111
+  @pytest.mark.parametrize(
+      "fault",
+      [
+          "extra",
+          "trailing",
+          "oversize",
+          "nonce",
+          "operation",
+          "context",
+          "start",
+          "session",
+          "account",
+          "peer",
+      ],
+  )
+  def test_bad_or_noncurrent_query_returns_no_identity(
+file /work/tests/unit/service/test_brain_status_current.py, line 78
+  @pytest.fixture
+  def current_data(
+E       fixture 'status_files' not found
+>       available fixtures: anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, cov, current_data, doctest_namespace, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, no_cover, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/work/tests/unit/service/test_brain_status_current.py:78
+_ ERROR at setup of test_bad_or_noncurrent_query_returns_no_identity[operation] _
+file /work/tests/unit/service/test_brain_status_rpc.py, line 111
+  @pytest.mark.parametrize(
+      "fault",
+      [
+          "extra",
+          "trailing",
+          "oversize",
+          "nonce",
+          "operation",
+          "context",
+          "start",
+          "session",
+          "account",
+          "peer",
+      ],
+  )
+  def test_bad_or_noncurrent_query_returns_no_identity(
+file /work/tests/unit/service/test_brain_status_current.py, line 78
+  @pytest.fixture
+  def current_data(
+E       fixture 'status_files' not found
+>       available fixtures: anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, cov, current_data, doctest_namespace, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, no_cover, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/work/tests/unit/service/test_brain_status_current.py:78
+_ ERROR at setup of test_bad_or_noncurrent_query_returns_no_identity[context] __
+file /work/tests/unit/service/test_brain_status_rpc.py, line 111
+  @pytest.mark.parametrize(
+      "fault",
+      [
+          "extra",
+          "trailing",
+          "oversize",
+          "nonce",
+          "operation",
+          "context",
+          "start",
+          "session",
+          "account",
+          "peer",
+      ],
+  )
+  def test_bad_or_noncurrent_query_returns_no_identity(
+file /work/tests/unit/service/test_brain_status_current.py, line 78
+  @pytest.fixture
+  def current_data(
+E       fixture 'status_files' not found
+>       available fixtures: anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, cov, current_data, doctest_namespace, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, no_cover, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/work/tests/unit/service/test_brain_status_current.py:78
+__ ERROR at setup of test_bad_or_noncurrent_query_returns_no_identity[start] ___
+file /work/tests/unit/service/test_brain_status_rpc.py, line 111
+  @pytest.mark.parametrize(
+      "fault",
+      [
+          "extra",
+          "trailing",
+          "oversize",
+          "nonce",
+          "operation",
+          "context",
+          "start",
+          "session",
+          "account",
+          "peer",
+      ],
+  )
+  def test_bad_or_noncurrent_query_returns_no_identity(
+file /work/tests/unit/service/test_brain_status_current.py, line 78
+  @pytest.fixture
+  def current_data(
+E       fixture 'status_files' not found
+>       available fixtures: anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, cov, current_data, doctest_namespace, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, no_cover, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/work/tests/unit/service/test_brain_status_current.py:78
+_ ERROR at setup of test_bad_or_noncurrent_query_returns_no_identity[session] __
+file /work/tests/unit/service/test_brain_status_rpc.py, line 111
+  @pytest.mark.parametrize(
+      "fault",
+      [
+          "extra",
+          "trailing",
+          "oversize",
+          "nonce",
+          "operation",
+          "context",
+          "start",
+          "session",
+          "account",
+          "peer",
+      ],
+  )
+  def test_bad_or_noncurrent_query_returns_no_identity(
+file /work/tests/unit/service/test_brain_status_current.py, line 78
+  @pytest.fixture
+  def current_data(
+E       fixture 'status_files' not found
+>       available fixtures: anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, cov, current_data, doctest_namespace, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, no_cover, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/work/tests/unit/service/test_brain_status_current.py:78
+_ ERROR at setup of test_bad_or_noncurrent_query_returns_no_identity[account] __
+file /work/tests/unit/service/test_brain_status_rpc.py, line 111
+  @pytest.mark.parametrize(
+      "fault",
+      [
+          "extra",
+          "trailing",
+          "oversize",
+          "nonce",
+          "operation",
+          "context",
+          "start",
+          "session",
+          "account",
+          "peer",
+      ],
+  )
+  def test_bad_or_noncurrent_query_returns_no_identity(
+file /work/tests/unit/service/test_brain_status_current.py, line 78
+  @pytest.fixture
+  def current_data(
+E       fixture 'status_files' not found
+>       available fixtures: anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, cov, current_data, doctest_namespace, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, no_cover, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/work/tests/unit/service/test_brain_status_current.py:78
+___ ERROR at setup of test_bad_or_noncurrent_query_returns_no_identity[peer] ___
+file /work/tests/unit/service/test_brain_status_rpc.py, line 111
+  @pytest.mark.parametrize(
+      "fault",
+      [
+          "extra",
+          "trailing",
+          "oversize",
+          "nonce",
+          "operation",
+          "context",
+          "start",
+          "session",
+          "account",
+          "peer",
+      ],
+  )
+  def test_bad_or_noncurrent_query_returns_no_identity(
+file /work/tests/unit/service/test_brain_status_current.py, line 78
+  @pytest.fixture
+  def current_data(
+E       fixture 'status_files' not found
+>       available fixtures: anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, cov, current_data, doctest_namespace, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, no_cover, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/work/tests/unit/service/test_brain_status_current.py:78
+=================================== FAILURES ===================================
+_____________________ test_step_1b_scope_law_holds_in_src ______________________
+
+    def test_step_1b_scope_law_holds_in_src() -> None:
+        """No network, credential, process, order, later-phase or private-stream code anywhere in
+        src/, except the findings that PHASE_2_GRANTS and PHASE_3_GRANTS name one by one.
+    
+        The name is kept from Step 1b (the Step 1b report cites it); the scan is the same (plus the
+        SCOPE-STREAM rule of Phase 3) and the exceptions are the exact, documented grants of
+        tests/architecture/rules/scope.py.
+        """
+        _assert_e2_journal_denylist_context(_e2_journal_source())
+        findings = scan_files(scan_scope_law, SRC_CODE)
+>       assert _render(apply_grants(findings, ALL_GRANTS)) == []
+E       AssertionError: assert ['src/trader/sys/service/brain_status_rpc.py:8 [SCOPE-NET] imports socket', 'src/trader/sys/service/brain_status_rpc.py:127 [SCOPE-NET] calls sock_accept', 'src/trader/sys/service/brain_status_rpc.py:201 [SCOPE-NET] calls sock_sendall'] == []
+E         
+E         Left contains 3 more items, first extra item: 'src/trader/sys/service/brain_status_rpc.py:8 [SCOPE-NET] imports socket'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'src/trader/sys/service/brain_status_rpc.py:8 [SCOPE-NET] imports socket',
+E         +     'src/trader/sys/service/brain_status_rpc.py:127 [SCOPE-NET] calls '
+E         +     'sock_accept',
+E         +     'src/trader/sys/service/brain_status_rpc.py:201 [SCOPE-NET] calls '
+E         +     'sock_sendall',
+E         + ]
+
+tests/architecture/test_tripwires.py:336: AssertionError
+=========================== short test summary info ============================
+ERROR tests/unit/service/test_brain_status_rpc.py::test_fresh_roundtrips_use_actual_pending_owner_and_revalidate_each_time
+ERROR tests/unit/service/test_brain_status_rpc.py::test_bad_or_noncurrent_query_returns_no_identity[extra]
+ERROR tests/unit/service/test_brain_status_rpc.py::test_bad_or_noncurrent_query_returns_no_identity[trailing]
+ERROR tests/unit/service/test_brain_status_rpc.py::test_bad_or_noncurrent_query_returns_no_identity[oversize]
+ERROR tests/unit/service/test_brain_status_rpc.py::test_bad_or_noncurrent_query_returns_no_identity[nonce]
+ERROR tests/unit/service/test_brain_status_rpc.py::test_bad_or_noncurrent_query_returns_no_identity[operation]
+ERROR tests/unit/service/test_brain_status_rpc.py::test_bad_or_noncurrent_query_returns_no_identity[context]
+ERROR tests/unit/service/test_brain_status_rpc.py::test_bad_or_noncurrent_query_returns_no_identity[start]
+ERROR tests/unit/service/test_brain_status_rpc.py::test_bad_or_noncurrent_query_returns_no_identity[session]
+ERROR tests/unit/service/test_brain_status_rpc.py::test_bad_or_noncurrent_query_returns_no_identity[account]
+ERROR tests/unit/service/test_brain_status_rpc.py::test_bad_or_noncurrent_query_returns_no_identity[peer]
+FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+1 failed, 750 passed, 11 errors in 390.85s (0:06:30)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-01T01:18:13.395430+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 196720, "steps": {"snapshot": {"exit": 0, "seconds": 73.0, "tail": "{\"files\": 2189, \"directories\": 183, \"skipped\": 0}", "files": 2189, "directories": 183, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 393.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"error": 11, "failed": 1, "passed": 750}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_brain_status_rpc.py::test_fresh_roundtrips_use_actual_pending_owner_and_revalidate_each_time", "kind": "error", "fingerprint": "a21e6f2040c7ca042d52e5128674370270e13ae9f59aeee57f119835ea83f812", "lines": ["E       fixture 'status_files' not found"]}, {"id": "tests/unit/service/test_brain_status_rpc.py::test_bad_or_noncurrent_query_returns_no_identity[extra]", "kind": "error", "fingerprint": "a21e6f2040c7ca042d52e5128674370270e13ae9f59aeee57f119835ea83f812", "lines": ["E       fixture 'status_files' not found"]}, {"id": "tests/unit/service/test_brain_status_rpc.py::test_bad_or_noncurrent_query_returns_no_identity[trailing]", "kind": "error", "fingerprint": "a21e6f2040c7ca042d52e5128674370270e13ae9f59aeee57f119835ea83f812", "lines": ["E       fixture 'status_files' not found"]}, {"id": "tests/unit/service/test_brain_status_rpc.py::test_bad_or_noncurrent_query_returns_no_identity[oversize]", "kind": "error", "fingerprint": "a21e6f2040c7ca042d52e5128674370270e13ae9f59aeee57f119835ea83f812", "lines": ["E       fixture 'status_files' not found"]}, {"id": "tests/unit/service/test_brain_status_rpc.py::test_bad_or_noncurrent_query_returns_no_identity[nonce]", "kind": "error", "fingerprint": "a21e6f2040c7ca042d52e5128674370270e13ae9f59aeee57f119835ea83f812", "lines": ["E       fixture 'status_files' not found"]}, {"id": "tests/unit/service/test_brain_status_rpc.py::test_bad_or_noncurrent_query_returns_no_identity[operation]", "kind": "error", "fingerprint": "a21e6f2040c7ca042d52e5128674370270e13ae9f59aeee57f119835ea83f812", "lines": ["E       fixture 'status_files' not found"]}, {"id": "tests/unit/service/test_brain_status_rpc.py::test_bad_or_noncurrent_query_returns_no_identity[context]", "kind": "error", "fingerprint": "a21e6f2040c7ca042d52e5128674370270e13ae9f59aeee57f119835ea83f812", "lines": ["E       fixture 'status_files' not found"]}, {"id": "tests/unit/service/test_brain_status_rpc.py::test_bad_or_noncurrent_query_returns_no_identity[start]", "kind": "error", "fingerprint": "a21e6f2040c7ca042d52e5128674370270e13ae9f59aeee57f119835ea83f812", "lines": ["E       fixture 'status_files' not found"]}, {"id": "tests/unit/service/test_brain_status_rpc.py::test_bad_or_noncurrent_query_returns_no_identity[session]", "kind": "error", "fingerprint": "a21e6f2040c7ca042d52e5128674370270e13ae9f59aeee57f119835ea83f812", "lines": ["E       fixture 'status_files' not found"]}, {"id": "tests/unit/service/test_brain_status_rpc.py::test_bad_or_noncurrent_query_returns_no_identity[account]", "kind": "error", "fingerprint": "a21e6f2040c7ca042d52e5128674370270e13ae9f59aeee57f119835ea83f812", "lines": ["E       fixture 'status_files' not found"]}, {"id": "tests/unit/service/test_brain_status_rpc.py::test_bad_or_noncurrent_query_returns_no_identity[peer]", "kind": "error", "fingerprint": "a21e6f2040c7ca042d52e5128674370270e13ae9f59aeee57f119835ea83f812", "lines": ["E       fixture 'status_files' not found"]}, {"id": "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src", "kind": "failed", "fingerprint": "e40ff35b848d697bea800c31e78077d4e424c75500a03b9d6a7100a8efcd093f", "lines": ["E       AssertionError: assert ['src/trader/sys/service/brain_status_rpc.py:N [SCOPE-NET] imports socket', 'src/trader/sys/service/brain_status_rpc.py:N [SCOPE-NET] calls sock_accept', 'src/trader/sys/service/brain_status_rpc.py:N [SCOPE-NET] calls sock_sendall'] == []", "E", "E         Left contains 3 more items, first extra item: 'src/trader/sys/service/brain_status_rpc.py:N [SCOPE-NET] imports socket'", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     'src/trader/sys/service/brain_status_rpc.py:N [SCOPE-NET] imports socket',", "E         +     'src/trader/sys/service/brain_status_rpc.py:N [SCOPE-NET] calls '", "E         +     'sock_accept',", "E         +     'src/trader/sys/service/brain_status_rpc.py:N [SCOPE-NET] calls '", "E         +     'sock_sendall',", "E         + ]"]}], "skips": {}, "skip_ids": {}}}}}

@@ -1,0 +1,273 @@
+{
+  "affected_old_cases": 39,
+  "affected_old_factory_input_candidates": [
+    {
+      "basis": "Factory now constructs and binds actual STATUS owner; calls_start also consumes actual protected directory/group/socket producer",
+      "calls_start": false,
+      "cases": 1,
+      "parameters": [],
+      "selector": "tests/unit/service/test_brain_account_production.py::test_factory_owns_one_real_context_publisher_and_releases_all_locks",
+      "source_sha256": "618478bc07d2260529919af1f81f225e293690f921b8afd4a27bd1243a1d3d5c"
+    },
+    {
+      "basis": "Factory now constructs and binds actual STATUS owner; calls_start also consumes actual protected directory/group/socket producer",
+      "calls_start": false,
+      "cases": 7,
+      "parameters": [
+        {
+          "count": 7,
+          "names": [
+            "cut"
+          ],
+          "values": "['reader', 'publisher', 'settings', 'admin', 'server', 'bind-login', 'bind-call']"
+        }
+      ],
+      "selector": "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners",
+      "source_sha256": "618478bc07d2260529919af1f81f225e293690f921b8afd4a27bd1243a1d3d5c"
+    },
+    {
+      "basis": "Factory now constructs and binds actual STATUS owner; calls_start also consumes actual protected directory/group/socket producer",
+      "calls_start": false,
+      "cases": 2,
+      "parameters": [
+        {
+          "count": 2,
+          "names": [
+            "rollover"
+          ],
+          "values": "[False, True]"
+        }
+      ],
+      "selector": "tests/unit/service/test_brain_account_production.py::test_actual_admin_fsync_context_then_relay_and_durable_reopen",
+      "source_sha256": "618478bc07d2260529919af1f81f225e293690f921b8afd4a27bd1243a1d3d5c"
+    },
+    {
+      "basis": "Factory now constructs and binds actual STATUS owner; calls_start also consumes actual protected directory/group/socket producer",
+      "calls_start": false,
+      "cases": 2,
+      "parameters": [
+        {
+          "count": 2,
+          "names": [
+            "failure"
+          ],
+          "values": "['native-identity', 'context-write']"
+        }
+      ],
+      "selector": "tests/unit/service/test_brain_account_production.py::test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_lineage",
+      "source_sha256": "618478bc07d2260529919af1f81f225e293690f921b8afd4a27bd1243a1d3d5c"
+    },
+    {
+      "basis": "Factory now constructs and binds actual STATUS owner; calls_start also consumes actual protected directory/group/socket producer",
+      "calls_start": false,
+      "cases": 1,
+      "parameters": [],
+      "selector": "tests/unit/service/test_brain_account_production.py::test_actual_unlink_retirement_debt_relays_cancel_but_never_applied_and_releases_owners",
+      "source_sha256": "618478bc07d2260529919af1f81f225e293690f921b8afd4a27bd1243a1d3d5c"
+    },
+    {
+      "basis": "Factory now constructs and binds actual STATUS owner; calls_start also consumes actual protected directory/group/socket producer",
+      "calls_start": false,
+      "cases": 1,
+      "parameters": [],
+      "selector": "tests/unit/service/test_brain_installation_factory.py::test_factory_uses_owned_clock_ceiling_and_only_observed_hello_with_real_owners",
+      "source_sha256": "790ce9953b9397ebf0e634278c29a1fc140c96f5aaa89602f510cf1cc457ea42"
+    },
+    {
+      "basis": "Factory now constructs and binds actual STATUS owner; calls_start also consumes actual protected directory/group/socket producer",
+      "calls_start": false,
+      "cases": 6,
+      "parameters": [
+        {
+          "count": 6,
+          "names": [
+            "code"
+          ],
+          "values": "['BRAIN_INSTALLATION_UNAVAILABLE', 'BRAIN_INSTALLATION_CUSTODY_REFUSED', 'BRAIN_INSTALLATION_STALE_OR_FUTURE', 'BRAIN_INSTALLATION_KERNEL_BOOT_DIFFERS', 'BRAIN_INSTALLATION_TIME_NAMESPACE_DIFFERS', 'synthetic-private-native-detail']"
+        }
+      ],
+      "selector": "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration",
+      "source_sha256": "790ce9953b9397ebf0e634278c29a1fc140c96f5aaa89602f510cf1cc457ea42"
+    },
+    {
+      "basis": "Factory now constructs and binds actual STATUS owner; calls_start also consumes actual protected directory/group/socket producer",
+      "calls_start": false,
+      "cases": 1,
+      "parameters": [],
+      "selector": "tests/unit/service/test_brain_installation_factory.py::test_unobserved_compiled_desired_trees_are_cleared_instead_of_becoming_installation",
+      "source_sha256": "790ce9953b9397ebf0e634278c29a1fc140c96f5aaa89602f510cf1cc457ea42"
+    },
+    {
+      "basis": "Factory now constructs and binds actual STATUS owner; calls_start also consumes actual protected directory/group/socket producer",
+      "calls_start": true,
+      "cases": 1,
+      "parameters": [],
+      "selector": "tests/unit/service/test_brain_installation_factory.py::test_unavailable_projection_keeps_live_admin_model_edit_without_provider_readiness",
+      "source_sha256": "790ce9953b9397ebf0e634278c29a1fc140c96f5aaa89602f510cf1cc457ea42"
+    },
+    {
+      "basis": "Factory now constructs and binds actual STATUS owner; calls_start also consumes actual protected directory/group/socket producer",
+      "calls_start": false,
+      "cases": 1,
+      "parameters": [],
+      "selector": "tests/unit/service/test_brain_installation_factory.py::test_unexpected_projection_failure_is_not_masked_or_creates_brain_owners",
+      "source_sha256": "790ce9953b9397ebf0e634278c29a1fc140c96f5aaa89602f510cf1cc457ea42"
+    },
+    {
+      "basis": "Factory now constructs and binds actual STATUS owner; calls_start also consumes actual protected directory/group/socket producer",
+      "calls_start": false,
+      "cases": 1,
+      "parameters": [],
+      "selector": "tests/unit/service/test_brain_installation_factory.py::test_native_owner_refusal_precedes_installation_reader_and_any_journal_creation",
+      "source_sha256": "790ce9953b9397ebf0e634278c29a1fc140c96f5aaa89602f510cf1cc457ea42"
+    },
+    {
+      "basis": "Factory now constructs and binds actual STATUS owner; calls_start also consumes actual protected directory/group/socket producer",
+      "calls_start": true,
+      "cases": 1,
+      "parameters": [],
+      "selector": "tests/unit/service/test_brain_installation_refresh.py::test_cold_same_factory_owner_keeps_human_admin_then_accepts_later_projection",
+      "source_sha256": "f6f655aca487d6cddb6c268c66575aececbc5416320ffd24494582013ae14fb3"
+    },
+    {
+      "basis": "Factory now constructs and binds actual STATUS owner; calls_start also consumes actual protected directory/group/socket producer",
+      "calls_start": true,
+      "cases": 1,
+      "parameters": [],
+      "selector": "tests/unit/service/test_brain_installation_refresh.py::test_changed_pin_retires_exact_real_writer_and_task_before_fresh_hello",
+      "source_sha256": "f6f655aca487d6cddb6c268c66575aececbc5416320ffd24494582013ae14fb3"
+    },
+    {
+      "basis": "Factory now constructs and binds actual STATUS owner; calls_start also consumes actual protected directory/group/socket producer",
+      "calls_start": true,
+      "cases": 2,
+      "parameters": [
+        {
+          "count": 2,
+          "names": [
+            "mutation"
+          ],
+          "values": "['different', 'missing']"
+        }
+      ],
+      "selector": "tests/unit/service/test_brain_installation_refresh.py::test_source_change_during_actual_session_retirement_never_commits_old_candidate",
+      "source_sha256": "f6f655aca487d6cddb6c268c66575aececbc5416320ffd24494582013ae14fb3"
+    },
+    {
+      "basis": "Factory now constructs and binds actual STATUS owner; calls_start also consumes actual protected directory/group/socket producer",
+      "calls_start": true,
+      "cases": 1,
+      "parameters": [],
+      "selector": "tests/unit/service/test_brain_installation_refresh.py::test_foreign_and_stale_session_cannot_close_the_current_owned_socket",
+      "source_sha256": "f6f655aca487d6cddb6c268c66575aececbc5416320ffd24494582013ae14fb3"
+    },
+    {
+      "basis": "Factory now constructs and binds actual STATUS owner; calls_start also consumes actual protected directory/group/socket producer",
+      "calls_start": true,
+      "cases": 1,
+      "parameters": [],
+      "selector": "tests/unit/service/test_brain_installation_refresh.py::test_real_periodic_watcher_uses_same_clock_and_ceiling_without_replacement",
+      "source_sha256": "f6f655aca487d6cddb6c268c66575aececbc5416320ffd24494582013ae14fb3"
+    },
+    {
+      "basis": "Factory now constructs and binds actual STATUS owner; calls_start also consumes actual protected directory/group/socket producer",
+      "calls_start": false,
+      "cases": 4,
+      "parameters": [
+        {
+          "count": 4,
+          "names": [
+            "absence"
+          ],
+          "values": "['expired', 'missing', 'corrupt', 'unexpected']"
+        }
+      ],
+      "selector": "tests/unit/service/test_brain_installation_refresh.py::test_real_admission_rechecks_source_before_periodic_wake_and_recovers_only_hold",
+      "source_sha256": "f6f655aca487d6cddb6c268c66575aececbc5416320ffd24494582013ae14fb3"
+    },
+    {
+      "basis": "Factory now constructs and binds actual STATUS owner; calls_start also consumes actual protected directory/group/socket producer",
+      "calls_start": false,
+      "cases": 2,
+      "parameters": [
+        {
+          "count": 2,
+          "names": [
+            "debt"
+          ],
+          "values": "['broken', 'context-retirement']"
+        }
+      ],
+      "selector": "tests/unit/service/test_brain_installation_refresh.py::test_valid_projection_cannot_heal_existing_owner_or_context_debt",
+      "source_sha256": "f6f655aca487d6cddb6c268c66575aececbc5416320ffd24494582013ae14fb3"
+    },
+    {
+      "basis": "Factory now constructs and binds actual STATUS owner; calls_start also consumes actual protected directory/group/socket producer",
+      "calls_start": true,
+      "cases": 1,
+      "parameters": [],
+      "selector": "tests/unit/service/test_brain_installation_refresh.py::test_close_joins_owned_refresh_and_native_channels_before_journal_close",
+      "source_sha256": "f6f655aca487d6cddb6c268c66575aececbc5416320ffd24494582013ae14fb3"
+    },
+    {
+      "basis": "Factory now constructs and binds actual STATUS owner; calls_start also consumes actual protected directory/group/socket producer",
+      "calls_start": false,
+      "cases": 2,
+      "parameters": [
+        {
+          "count": 2,
+          "names": [
+            "withdrawal"
+          ],
+          "values": "['after-admin-fsync', 'after-context-publication']"
+        }
+      ],
+      "selector": "tests/unit/service/test_brain_installation_refresh.py::test_real_signin_source_withdrawal_keeps_health_and_no_unowned_permit",
+      "source_sha256": "f6f655aca487d6cddb6c268c66575aececbc5416320ffd24494582013ae14fb3"
+    }
+  ],
+  "affected_old_functions": 20,
+  "literal_reserved_request_absent": true,
+  "new": [
+    {
+      "cases": 1,
+      "parameters": [],
+      "selector": "tests/unit/service/test_brain_status_listener.py::test_created_socket_has_real_mode_and_owned_inode_removed_on_close"
+    },
+    {
+      "cases": 3,
+      "parameters": [
+        {
+          "count": 3,
+          "names": [
+            "kind"
+          ],
+          "values": "['regular', 'symlink', 'live-socket']"
+        }
+      ],
+      "selector": "tests/unit/service/test_brain_status_listener.py::test_any_preexisting_path_is_preserved_and_refused"
+    },
+    {
+      "cases": 1,
+      "parameters": [],
+      "selector": "tests/unit/service/test_brain_status_listener.py::test_partial_start_after_bind_rolls_back_only_own_socket"
+    },
+    {
+      "cases": 2,
+      "parameters": [
+        {
+          "count": 2,
+          "names": [
+            "swap"
+          ],
+          "values": "[False, True]"
+        }
+      ],
+      "selector": "tests/unit/service/test_brain_status_listener.py::test_real_production_factory_same_owner_order_and_all_owners_released_even_on_swap"
+    }
+  ],
+  "new_cases": 7,
+  "new_functions": 4,
+  "old_tests_edited": false,
+  "qualification": "AST selectors only, no test/native execution. Parent selects changed-input qualification and claims any old fixture retarget after actual failure; no blanket module replay."
+}

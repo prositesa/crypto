@@ -1,0 +1,32 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> src\trader\sys\service\brain_status_rpc.py:3:1
+   |
+ 1 |   """Core-only STATUS endpoint; external factory owns pathname/mount policy."""
+ 2 |
+ 3 | / from __future__ import annotations
+ 4 | |
+ 5 | | import asyncio
+ 6 | | import os
+ 7 | | import socket
+ 8 | | import stat
+ 9 | | import sys
+10 | |
+11 | | from trader.agent.brain.runtime import BrainRuntime
+12 | | from trader.sys.service.brain_status_current import CoreStatusCurrentProducer
+13 | | from trader.sys.service.brain_status_query import StatusCurrentQuery, _CAP, _require
+14 | | from trader.sys.service.server import REQUEST_TIMEOUT_S, peer_identity
+15 | | from trader_domain.health_wire import FRAME_HEADER_BYTES
+   | |________________________________________________________^
+16 |
+17 |   _CORE_UID, _ATTESTD_UID = 1001, 1120
+   |
+help: Organize imports
+   |
+12 | from trader.sys.service.brain_status_current import CoreStatusCurrentProducer
+   - from trader.sys.service.brain_status_query import StatusCurrentQuery, _CAP, _require
+13 + from trader.sys.service.brain_status_query import _CAP, StatusCurrentQuery, _require
+14 | from trader.sys.service.server import REQUEST_TIMEOUT_S, peer_identity
+   |
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

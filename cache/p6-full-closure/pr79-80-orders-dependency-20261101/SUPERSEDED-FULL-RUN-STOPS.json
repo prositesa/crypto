@@ -1,0 +1,65 @@
+{
+  "state": "INTERRUPTED_SUPERSEDED_SOURCE_OFFICIAL_RECEIPTS_PRESERVED",
+  "reason": "Original frozen9b4/f40 candidates lack now-mergedorders package/testinput. Current exact e5e3/fe0 candidates already qualified affected/native (history816each/API862x86+116ARM) and mandatory finalwholegates underway/queued. Original runs cannotqualify currentexactsource; preserve as INTERRUPTED_SUPERSEDED_SOURCE, never GREEN/acceptance. No timeout/profile/test/product limits changed.",
+  "targets": [
+    {
+      "id": "707a4a7d959599f255bbf0fdd07088e07f52c1788997b37cab5fd7bbe1f64d0c",
+      "name": "trader-linux-slot-1",
+      "labels": {
+        "trader.linux-gate": "1",
+        "trader.linux-gate.key": "c4c2f8cdce5c",
+        "trader.linux-gate.label": "P5-ADMIN-UNAVAILABLE-FULL",
+        "trader.linux-gate.step": "pytest-B"
+      }
+    },
+    {
+      "id": "d4bfea95a1d3cf3dcc61d6dbbe1d030cef99ccc808e5ea06d43a3e8f4cf6df1f",
+      "name": "trader-linux-slot-2",
+      "labels": {
+        "trader.linux-gate": "1",
+        "trader.linux-gate.key": "c4c2f8cdce5c",
+        "trader.linux-gate.label": "P5-RISK-HISTORY-FULL",
+        "trader.linux-gate.step": "pytest-B"
+      }
+    },
+    {
+      "id": "927b34fda34c0e4928b12099839a064646b2fe0cb862075bc68ae3404b481111",
+      "name": "trader-linux-slot-3",
+      "labels": {
+        "trader.linux-gate": "1",
+        "trader.linux-gate.key": "c4c2f8cdce5c",
+        "trader.linux-gate.label": "P5-RISK-HISTORY-FULL",
+        "trader.linux-gate.step": "pytest-A"
+      }
+    },
+    {
+      "id": "0c9c0f6465182c8238f5b1b50b2646f45987c5e8e75c0a41de18de650973c0ef",
+      "name": "trader-linux-slot-5",
+      "labels": {
+        "trader.linux-gate": "1",
+        "trader.linux-gate.key": "c4c2f8cdce5c",
+        "trader.linux-gate.label": "P5-ADMIN-UNAVAILABLE-FULL",
+        "trader.linux-gate.step": "pytest-A"
+      }
+    }
+  ],
+  "untouched": "CurrentHISTORY-ORDERS-FINAL2/NEWAPI-STACK final, allfocusedjobs, nativeRouter, backgroundsync andproduction untouched",
+  "phase_closed": false,
+  "at_utc": "2026-11-01T01:16:31.692252+00:00",
+  "terminal_receipts": {
+    ".cache/risk-history-final1/P5-RISK-HISTORY-FULL-full-result.json": {
+      "sha256": "13d74a5f9723e5825627a3a252b746a7c5f1e31a1bacf5a3af63441c413ee155",
+      "raw_sha256": "e7d4e96d858a7e8c673b161f9535d8153be2e14d7de29c237b69e7c3221fb812",
+      "official_state": "RED_OR_UNQUALIFIED",
+      "exit": 3,
+      "meaning": "owner stopped exact superseded sourcecontainers; 143 legs/no result lines, not judgement/pass/current acceptance"
+    },
+    ".cache/p5-admin-unavailable-final1/P5-ADMIN-UNAVAILABLE-FULL-full-result.json": {
+      "sha256": "a55d9410e9bf34f50ce4dd4dad90dcb9595219cdd68aef006531f7d1c6fcb9e3",
+      "raw_sha256": "0385fc4a7263903d197a460ee4f2a5bb525a2549c7a6607450ed03539e553c5e",
+      "official_state": "RED_OR_UNQUALIFIED",
+      "exit": 3,
+      "meaning": "owner stopped exact superseded sourcecontainers; 143 legs/no result lines, not judgement/pass/current acceptance"
+    }
+  }
+}

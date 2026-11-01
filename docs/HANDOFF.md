@@ -23,6 +23,8 @@ historical entries are removed, user 2026-10-31).
 
 ## Now (current entries only; 2026-11-01)
 
+- **PR80 current final gate CURRENT (ROOT01a187fc / win-naji):** Currentfe0fff/2029/ZIPf927 x86862PASS776a +actualARMfunctional116PASSf2ac/fullpack/removal/sourceheld; currentfinalfullRUNNING onexactfe0. No freshARM862claim. Supersededf40wholegate owner-interrupted aftercurrentreplacementqualified: officialexit3/143legs/raw0385fc4a/no treejudgement, partiallogs/receipt preserved. No test/profile/budget/productchange. UpstreamPR79verifiedmergefirst, finalcurrent-mainSIZE/sourcebridge/review/verifiedmerge remainOPEN.
+
 - **PR80 dependency stack qualification CURRENT (ROOT01a187fc / win-naji):** Ordinary integrated actualorders78 plusprospectivePR79 current-main candidate. OwnexactAPI0c926/test7bb unchanged, expectedunion Gitblobs/modes held. Originalf40 gate continuesonlyonoldsource; newcombo needsaffectedarchitecture/native thenfinalwholegate. PR79mustverifiedmergefirst; finalactual-mainSIZE312 conditionalonthatupstreammerge, combinedpendingdiffnotfinalSIZE. No defaultfactory/phase/deploy claim.
 
 - **PR79 orders dependency qualification CURRENT (ROOT01a187fc / win-naji):** Actualmergedorders78/main411391bc1 integrated, exacthistorye7ce/test74ed unchanged andactualorders3 sourcehashes held; onlyexpectedunion Gitblobs/modes. Original9b4 wholegate continuesonoldsource; finalcandidateaddsorders package/testinput so actualaffectedarchitecture+native thennewfinalwholegate required. No originalpass blankettransfer; ROOT keepsphaseOPEN/no deploy.

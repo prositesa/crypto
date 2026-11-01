@@ -23,6 +23,8 @@ historical entries are removed, user 2026-10-31).
 
 ## Now (current entries only; 2026-11-01)
 
+- **P6 actual current STATUS Core service binding CLAIM (ROOT01a187fc / win-naji):** b136a942fa8628d8 BEFORE source; same Coreauthor CACHE-only owns NEWbrain_status_listener.py/brain.py/NEWtest_brain_status_listener.py afterendpointREADY sealed. Fixedstatus/status-current.sock withinEXISTING protectedcontextmount; nativeCore:brainrun0660, existingbrainrunmembersCore+attestd, exactsameRuntime/publisher/producer/RPC/lifecycle. Brainlinksolefile/runner-onlyallowlist unchanged; no newmount/group/verb/RouterOS. Custody/stale/foreignpath/ownedcleanup failclosed; <=390CORE incltests precoord. ActualCore1001↔1120/RO/P0/IMAGE/factory/gates/review/main/phase proofOPEN untiltested.
+
 - **P5 E17 typed risk-state read CLAIM (ROOT01a187fc / win-naji):** 8cbe0aa06970b5e4 BEFORE source, helperauthor CACHE-only exclusive service/admin_reads.py+NEWtest_admin_risk_status.py on dd3ab053/9866. Reuse retainedf194 typedRiskReadPort/currentnativefacts projection; no RiskState/WorkingLimits rebuild, defaultNone staysUNAVAILABLE. Existingorders/fills/journal/authority sourceguards held; <=390CORE incltests precoord, P5a370/AM5. Actualproductionriskowner/factory/native/gates/review/phase OPEN.
 
 - **P5 current integrated candidates NEXT (ROOT01a187fc / win-naji):** Orders78 actualGitHub MERGED48d9f002608071fd343d0f0c6a4ba350a7759197, expected81d6/source9734/mergedtreee5c40ff7950b5a625d94b2989100cbc0c7833988 exact/parentsverified/fullA+B46102+ARM763/SAMEc171closed. Receipt PR78-VERIFIED-MERGE.json. Standaloneordersrowclosed/removed. Next ordinary integrate this actualnewpackage intoPR79, then stackPR80 onprospectivePR79; qualify readonlyinputs/affectedarchitecture beforefinalwholegates. Originalrunning9b4/f40gates preservedontheirownsource; no blankettransfer aftersourceaddition. No fullphase/release/deploy claim.
@@ -84,6 +86,7 @@ historical entries are removed, user 2026-10-31).
 
 | Task | Machine | State |
 |---|---|---|
+| P6 actual current STATUS Core service binding | ROOT01a187fc / win-naji; Coreauthor CACHE-only | CLAIMb136a942fa8628d8 fixedsocketunderexistingstatuscontext, Core:brainrun0660/actual1120peer; realproducer/RPC/service lifecycle, no newmount/brainlinkwidening. EndpointREADYpin beforewrite; actualnative/RO/P0/gates/review/phaseOPEN. |
 | P5 E17 typed risk-state read | ROOT01a187fc / win-naji; helperauthor CACHE-only | CLAIM 8cbe0aa06970b5e4 exactdd3ab053 base; optionalactual typedRiskState facts only/defaultNoneUNAVAILABLE; oldproducers preserved, no WorkingLimits rebuild/authority. Native/actualriskowner/factory/SIZE/gates/reviewOPEN. |
 | P5 E17 actual LIVE authority read | ROOT01a187fc / win-naji; source9866/2033/ZIPc0cd | Actualnew8+57oldreads/factory+746arch=811PASS x86/e1b9a5c3; actualARM65PASS81d1b435/fullpack/removal. Source206precoord/READY8ac1822d/CAS+16readonlyinputs/staticheld. ActualfactoryauthorityNone staysUNAVAILABLE; same integratedreview/deps/finalSIZE/gates/merge/defaultauthority/fullphaseOPEN. |
 | P6 authenticated current STATUS delivery | ROOT01a187fc / win-naji; coreauthor CACHE-only | CLAIM df4ce4adc19e9e9d; NEWCore endpoint/test only, actual kernel peer/current pending identity, producer unchanged. SafeBox consumer/factory/native/SIZE/gates/review open/defaultHELD. |

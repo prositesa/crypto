@@ -11,6 +11,7 @@ SRC_ROOT = Path(__file__).resolve().parents[2] / "src"
 def test_current_status_has_only_its_exact_named_local_network_rows() -> None:
     paths = {
         "src/trader/sys/service/brain_status_rpc.py",
+        "src/trader/sys/service/brain_status_framing.py",
         "src/trader/sys/service/brain_status_listener.py",
     }
     rows = tuple(row for row in EARLY_BRAIN_GRANTS if row.path in paths)
@@ -18,6 +19,7 @@ def test_current_status_has_only_its_exact_named_local_network_rows() -> None:
         ("src/trader/sys/service/brain_status_rpc.py", "SCOPE-NET", "imports socket"),
         ("src/trader/sys/service/brain_status_rpc.py", "SCOPE-NET", "calls sock_accept"),
         ("src/trader/sys/service/brain_status_rpc.py", "SCOPE-NET", "calls sock_sendall"),
+        ("src/trader/sys/service/brain_status_framing.py", "SCOPE-NET", "imports socket"),
         ("src/trader/sys/service/brain_status_listener.py", "SCOPE-NET", "imports socket"),
     ]
     assert all(row.document == BRAIN_PLAN + " AMENDMENT 6; B6/B7 current STATUS" for row in rows)

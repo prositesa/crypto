@@ -93,6 +93,13 @@ EARLY_BRAIN_GRANTS: tuple[Grant, ...] = (
         "Return bounded STATUS facts after actual pending-owner and kernel-peer revalidation.",
     ),
     Grant(
+        "src/trader/sys/service/brain_status_framing.py",
+        "SCOPE-NET",
+        "imports socket",
+        BRAIN_PLAN + " AMENDMENT 6; B6/B7 current STATUS",
+        "Read bounded native local frames with ancillary rejection and genuine EOF.",
+    ),
+    Grant(
         "src/trader/sys/service/brain_status_listener.py",
         "SCOPE-NET",
         "imports socket",

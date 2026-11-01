@@ -1,0 +1,52 @@
+{
+  "source_head": "e5e3a6987f8c3a6a2a1ee2739d96064741c1eec9",
+  "archive_sha256": "68fc4de33f07aa20ac6c9ac3f79f42d599e50e98e6db6427bfb166db38ccb1f2",
+  "log_sha256": "bf368bcb43989c6710685e6d243025ab54dc7b66e21eb0d44e2194043086f2e0",
+  "actual_leg_A": {
+    "started_utc": "2026-11-01T01:01:26.967775+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 1357276,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 16.3,
+        "tail": "{\"files\": 2028, \"directories\": 183, \"skipped\": 0}",
+        "files": 2028,
+        "directories": 183,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 3.0,
+        "tail": ""
+      },
+      "pytest-A": {
+        "exit": 0,
+        "seconds": 8227.9,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 46136,
+            "skipped": 1
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {
+            "router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": 1
+          },
+          "skip_ids": {
+            "router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": [
+              "tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_5_ms_p99_and_6_ms_p999"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "qualified_only_leg_A": true,
+  "full_gate_B_RUNNING": true,
+  "not_wholegate_GREEN": true,
+  "onlyexisting_routerlatency_skip": true
+}

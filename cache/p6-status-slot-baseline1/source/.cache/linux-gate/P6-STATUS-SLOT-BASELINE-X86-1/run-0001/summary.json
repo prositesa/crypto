@@ -1,0 +1,53 @@
+{
+ "label": "P6-STATUS-SLOT-BASELINE-X86-1",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: attestd/test_status_slot_ownership.py::test_busy_duplicate_never_overwrites_first_actual_owned_identity"
+ ],
+ "started_utc": "2026-11-01T03:21:43.327459+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 67684,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 24.8,
+   "tail": "{\"files\": 2212, \"directories\": 183, \"skipped\": 0}",
+   "files": 2212,
+   "directories": 183,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.4,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "attestd/test_status_slot_ownership.py::test_busy_duplicate_never_overwrites_first_actual_owned_identity",
+      "kind": "failed",
+      "fingerprint": "d757f64b5d9b9a267a64ba65e1d64848dd07f64de2fb826ed588e261d9850b68",
+      "lines": [
+       "E           trader_safebox.attestd.helper_client.HelperHeldError: foreign STATUS observation"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

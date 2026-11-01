@@ -1,0 +1,95 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/safebox/attestd/test_status_slot_ownership.py::test_busy_duplicate_never_overwrites_first_actual_owned_identity
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______ test_busy_duplicate_never_overwrites_first_actual_owned_identity _______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x71e5bf43e520>
+
+    def test_busy_duplicate_never_overwrites_first_actual_owned_identity(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        engine, identity, profile, check, helper = harness(monkeypatch)
+        observed: list[StatusCodeIdentity] = []
+        actual = identity.current
+    
+        async def capture(p: LaunchProfile, c: AccountStatusRequestV1) -> StatusCodeIdentity:
+            code = await actual(p, c)
+            observed.append(code)
+            return code
+    
+        monkeypatch.setattr(
+            identity, "current", capture
+        )  # Observe actual map mutation, never fake current.
+    
+        async def run() -> None:
+            entered, resume = asyncio.Event(), asyncio.Event()
+    
+            async def no_root_start(*_args: object, **_kwargs: object) -> None:
+                entered.set()
+                await resume.wait()
+                raise StatusNotStartedError("controlled-before-any-root-request")
+    
+            monkeypatch.setattr(helper, "start_status", no_root_start)
+            first = asyncio.create_task(engine._operate(profile, check, asyncio.Event(), None))
+            try:
+                async with asyncio.timeout(1):
+                    await entered.wait()
+                original = observed[0]
+                async with asyncio.timeout(1):
+                    second = await engine._operate(profile, check, asyncio.Event(), None)
+                assert type(second.metadata) is StatusRefused
+                assert second.metadata.code == "SLOT_BUSY"
+                second.close()
+                await identity.revalidate(
+                    original, profile, check
+                )  # Baseline witness: the actual owner must still accept its original object.
+                assert len(observed) == 1
+                assert engine.slots.snapshot().total == 1
+            finally:
+                resume.set()
+                result = await first
+                result.close()
+                helper.close_identity()
+            assert type(result.metadata) is StatusRefused
+            assert result.metadata.code == "ACCOUNT_METADATA_REFUSED"
+            assert engine.slots.snapshot().total == 0
+            assert not engine._debts
+    
+>       asyncio.run(run())
+
+tests/safebox/attestd/test_status_slot_ownership.py:131: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/safebox/attestd/test_status_slot_ownership.py:116: in run
+    await identity.revalidate(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader_safebox.attestd.status_identity_rpc.StatusIdentityRpc object at 0x71e5bf409be0>
+identity = StatusCodeIdentity(provider_id='codex_cli', runner_uid=1133, cli_version='0.162.1', tree_sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
+profile = LaunchProfile(provider='codex_cli', runner_uid=1133, cli_uid=1103, binary='/data/bin/codex_cli/0.162.1/bin/codex', ver...e_regex='(?!)', menu_keys=(), paste_prompts=(), success_detector=None), logout=None, sign_in_prompts=(), settings=None)
+request = AccountStatusRequestV1(account_id='acc_00000000000000000000000000', session_id='sgn_11111111111111111111111111', opera...aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', context_sha256='bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb')
+
+    async def revalidate(
+        self, identity: StatusCodeIdentity, profile: LaunchProfile, request: AccountStatusRequestV1
+    ) -> None:
+        owned = self._owned.get(profile.provider)
+        if owned is None or owned[0] is not identity:
+>           raise HelperHeldError("foreign STATUS observation")
+E           trader_safebox.attestd.helper_client.HelperHeldError: foreign STATUS observation
+
+src/trader_safebox/attestd/status_identity_rpc.py:82: HelperHeldError
+=========================== short test summary info ============================
+FAILED tests/safebox/attestd/test_status_slot_ownership.py::test_busy_duplicate_never_overwrites_first_actual_owned_identity
+1 failed in 1.34s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-01T03:21:43.327459+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 67684, "steps": {"snapshot": {"exit": 0, "seconds": 24.8, "tail": "{\"files\": 2212, \"directories\": 183, \"skipped\": 0}", "files": 2212, "directories": 183, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "attestd/test_status_slot_ownership.py::test_busy_duplicate_never_overwrites_first_actual_owned_identity", "kind": "failed", "fingerprint": "d757f64b5d9b9a267a64ba65e1d64848dd07f64de2fb826ed588e261d9850b68", "lines": ["E           trader_safebox.attestd.helper_client.HelperHeldError: foreign STATUS observation"]}], "skips": {}, "skip_ids": {}}}}}

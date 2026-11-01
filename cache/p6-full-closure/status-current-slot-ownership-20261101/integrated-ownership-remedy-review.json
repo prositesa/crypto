@@ -1,0 +1,139 @@
+{
+  "status": "CLOSED_BOUNDED_OWNERSHIP_FINDING_SOURCE_AND_NATIVE_ARM_CAUSAL_ONLY",
+  "at_utc": "2026-11-01T03:04:42.156594+00:00",
+  "reviewer": "/root/p7_integrated_review; SAME integrated batch; no authorship of reviewed source/tests",
+  "scope": "Only actual slot ownership source remedy428ff, immutable false/lateEvent/refusal/cancel DATA testf856, MF exact2 SHA refresh and actual original causalARM1RED/repairedARM13. No new map/reviewer/native run or current Root/factory authority claim.",
+  "finding": {
+    "id": "P6-STATUS-CONSUMER-OWNERSHIP-01",
+    "original_severity": "MAJOR",
+    "disposition": "CLOSED_BOUNDED_SOURCE_AND_ARM_CAUSAL_WITNESS",
+    "original_review": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\status-current-sbox-consumer-20261101\\functional-split-v2\\consumer-integrated-review-217913e9.json",
+      "sha256": "b02787af80d710c141c873d9efff0e7433671f6d7da354cc33e399028d8e27de"
+    },
+    "original_path": {
+      "path": "src/trader_safebox/attestd/status_identity_rpc.py",
+      "lines": [
+        73,
+        74,
+        80,
+        81,
+        82
+      ]
+    },
+    "closure": "Same shared provider SlotPool lease is now acquired before any mutable identity preflight. A concurrent same-provider request returns SLOT_BUSY without calling current()/replacing _owned; admitted A retains its original exact object. No relaxation of is/current permit/release/clock/freshness/terminal/EOF or cleanup-debt guards."
+  },
+  "source_before": {
+    "head": "85e6e475aa96f72f1860b4b86d7aa855a5537278",
+    "archive_sha256": "e7f62f1f5c716a716437e5ce85cdd4af90884430555714fad152e6f273837cde",
+    "status_execution": "ed88e89dad890f3dae78ef31ca3321ed9e5c095c3a7174f79624bb0f883ac5ed",
+    "test_sha256": "92cc903989b7c3779e4e6c86292bab598197930851e3cf4c8713da1c3fdd296b"
+  },
+  "source_after": {
+    "head": "478bb974d8b748b167a3c0fa93df88ee6408e89f",
+    "archive_sha256": "f04198127e44991b3985ac7f8775d935ea7f9f88a859589ec4aa441272453e36",
+    "file_count": 2212,
+    "status_execution_sha256": "428ff785f0d5d3d4d5f4e265386ccbf73f233a1e76f86dd617536ffa3421813a",
+    "new_test_sha256": "f856930eca9f0f6263889630a6b36ed07e491ce2366348853c5bcfe261209f8d",
+    "ready": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\status-current-slot-ownership-20261101\\fix-v3\\metadata-v4\\READY.json",
+      "sha256": "9e1d1d006f9ca10d1721396bd7885732eb830ca6b52602436de8c1927b5f7d7d"
+    },
+    "adoption": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\status-current-slot-ownership-20261101\\PARENT-REMEDY-ADOPTION.json",
+      "sha256": "2c90830ab0f4da131105a291105857798dc1da691e2b65ac40c0051befb86ae8"
+    },
+    "readonly_pins": {
+      "src/trader_safebox/attestd/accounts.py": "690170e1046337c4801aab254dfdbd0a82776be341fd5dff0e7d35e8fa0d235a",
+      "src/trader_safebox/attestd/helper_client.py": "8a515c868fc809962c1f5bf83ec0f8d798e01bb6487b55a25b3586cd639f7f8e",
+      "src/trader_safebox/attestd/slots.py": "d9c1f585d8fc2f206ba5d9ac1f98306af9ec941c261b4f7a0eb1e2c9c01c9252",
+      "src/trader_safebox/attestd/status_current_release.py": "f6518cdb3dc6428444da27a924f6cbdf3becad4f03113d196721498a281a3f72",
+      "src/trader_safebox/attestd/status_identity_match.py": "c1ebe574265e6917d133fc1439c9a693adc228379b714be0d21a1d06a2c4b622",
+      "src/trader_safebox/attestd/status_identity_rpc.py": "1202737bc0a9fa1c943716c00d9be3c3ceda89fee270bc2d8e1a40890446d898",
+      "tests/safebox/attestd/test_account_status_operation.py": "7f4976fdb3cad041b6e2ffc3b7c82e63e8bd3d281b7e6e83d8c2e65030013514",
+      "tests/safebox/attestd/test_status_current_release.py": "03bb50ba2810a7eee32373fc9157ea2e3758acb84e460bc1aa445dfca85e28e2",
+      "tests/safebox/attestd/test_status_identity_match.py": "28c5ce21ebbee47483bf38918ddfda48e5c4fa1046b654e92da3f4569855ffd6"
+    }
+  },
+  "source_review": [
+    "HelperStatusExecution._operate keeps missing-producer and early cancellation/sign-in refusal before reservation; provider/global3 SlotPool acquire refuses before mutable preflight.",
+    "Moved unchanged _preflight is inside existing main try while attempted=False. Timeout/refusal/CancelledError before Root launch now reaches unchanged finally and releases exactly this acquired lease via not attempted; no helper hold/debt is fabricated before work.",
+    "Exact _admission_code check is repeated after awaited preflight and before attempted=True; same cancel Event becoming set during measurement returns CANCELLED and releases reserved slot. No prompt/child/request is falsely reported started.",
+    "After attempted=True every previous owned-session validation/terminal/EOF/pipe close/confirmed cleanup branch is AST exact. Possibly dispatched unknown Root work retains the same lease/debt and helper hold; a busy request never returns another operation lease.",
+    "Reservation during bounded metadata preflight uses actual existing capacity/provider policy; no queue/capacity/UID/budget/default/runtime authority added. Identity data map itself and all exact-object/cached account/release/native clock guards remain unchanged."
+  ],
+  "source_proof": {
+    "whole_old_module_AST_restored_exact": true,
+    "only_semantic_changes": "Relocate exact preflight into protected owned-lease try and add exact post-await admission recheck. Source+5/-2 including style comment.",
+    "falsecase_entire_old_witness_AST_exact": true,
+    "proof_method": "Independently reduced only new late_event False branch, restored asyncio.Event expression, removed extra param/decorator/Event binding; entire original test module AST equals old92cc. Harness and second refusal/taskcancel function unchanged, all baseline payloads/assertions/timeout and cleanup preserved.",
+    "frozen_input_delta": "Baseline85e6 to remedy478b immutable manifests differ only HANDOFF, status_execution, own test and MF; every other source/test/package/grant/config file unchanged.",
+    "MF": "Independently parsed same row sets/kinds/binds/locks; exactly source/test FILE SHA values refreshed to actual bytes, every other row/lock and all grants held.",
+    "literal_selector_preflight": {
+      "tests/safebox/attestd/test_status_slot_ownership.py::test_busy_duplicate_never_overwrites_first_actual_owned_identity": 2,
+      "tests/safebox/attestd/test_status_slot_ownership.py::test_preflight_failure_or_cancellation_releases_reserved_slot_without_root_debt": 2,
+      "tests/safebox/attestd/test_account_status_operation.py::test_missing_current_measurement_holds_before_credential_helper": 1,
+      "tests/safebox/attestd/test_account_status_operation.py::test_real_terminal_plus_eof_and_owned_pipes_precede_output_and_slot_release": 2,
+      "tests/safebox/attestd/test_account_status_operation.py::test_unknown_root_work_keeps_the_exact_shared_provider_lease": 3,
+      "tests/safebox/attestd/test_account_status_operation.py::test_known_local_no_start_refusal_releases_only_its_own_slot": 1,
+      "tests/safebox/attestd/test_account_status_operation.py::test_mismatched_actual_code_observation_holds_before_helper": 1,
+      "tests/safebox/attestd/test_account_status_operation.py::test_status_busy_refusal_never_returns_another_operations_shared_lease": 1
+    },
+    "case_total": 13,
+    "reserved_request_absent": true,
+    "reviewer_extraction_stop": "First read-only local AST proof selected the earlier slot-acquire try rather than the main try and raised IndexError; it ran no dependent qualification/write. Corrected structural selection by exact preflight first statement then whole-module assertion passed. No source/native result changed."
+  },
+  "causal_baseline": {
+    "receipt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-status-slot-baseline1\\P6-STATUS-SLOT-BASELINE-ARM1-router-result.json",
+      "sha256": "28e7ff11da5017dff0ef1e64228d746212a4cfe16cd7996ee45959cdea529f62"
+    },
+    "parent_causal_disposition": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\status-current-slot-ownership-20261101\\CAUSAL-BASELINE-RESULT.json",
+      "sha256": "dd5788dc03d1ca4d3d921f9c16c7f44f8e60400718984f4e20f100859339ccc9"
+    },
+    "raw_sha256": "d72eab8b63042afb8d270c6dd3a611ec18b22ba6c92847d344a0291a87026b21",
+    "observed": "Actual aarch64/Python3.14.8 test body: duplicate STATUS returned SLOT_BUSY, then actual original StatusIdentityRpc.revalidate(A) raised foreign STATUS observation at identity_rpc82. First helper callback was held before any Root request and completed known-no-start cleanup in finally. Not an auth bypass or Root/CLI success proof.",
+    "original_flags_preserved": "Original wrapper remains RED_OR_UNQUALIFIED/qualified=false, with actual1FAIL/0PASS strict-floor finding and unchanged raw/result. This is a reviewed genuine causal body failure, not collection/config error and not gate GREEN.",
+    "pack_sha256": "e8879460f488b882b4175601667a870ec9063850e36d0fcb92089e3281058522",
+    "source_included_bytes": "All2211 permitted tar members independently SHA-matched to baseline Git2212 manifest; exact label/job/selected witness/nativevenv, actual router removal and after[] held."
+  },
+  "repaired_native": {
+    "receipt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-status-slot-remedy1\\P6-STATUS-SLOT-REMEDY-ARM1-router-result.json",
+      "sha256": "1d8326537c4097bba52dc1069e39781fbf6d9ac6f325f0ec966bac4bbaaccfa3"
+    },
+    "raw_sha256": "1ff062de3764bd725fc74b518a9c54c76201a289d96491f316cd1f331782cfd1",
+    "state": "QUALIFIED_SLOT_REMEDY_GUARDS_DATA_POLICY_PROJECTION_ONLY",
+    "actual": "FIRST ARM13PASS = four new false/lateEvent/refusal/taskcancel + nine genuinely affected old STATUS guard/cleanup/unknown/busy cases. Zero fail/error/skip/deselect; actual aarch64/Python3.14.8; no fresh whole consumer/factory/full-phase verdict.",
+    "pack_sha256": "a8429e2461c19fb02c459f8987035091328d24b2e2b1193fc2eb72a6654295db",
+    "source_included_bytes": "All2211 permitted tar members independently SHA-matched to remedy Git2212 manifest and exact same captured job/selectors; actual remote removal/sourceafter[]/ZIP identity held.",
+    "x86": "NOT RUN. All native x86 slots occupied; no emulator/manual Root workaround and no inherited x86 result for changed428ff inputs.",
+    "bounds": "All new local release/permit/clock/Core RPC leaves explicit DATA; native owns actual SlotPool/StatusIdentityRpc mutation and known-no-Root-start schedule. No genuine UID1001/1120, protected production release, CLI, Root terminal/reap or P0 claim."
+  },
+  "projection_and_metadata": "Both native ARM packs exclude only deploy/router/bootstrap.toml by pinned official policy; excluded body never read/copied. No full Git/bootstrap/image acceptance. Inner unknown head and all original flags retained, externally bound via exact freeze/ZIP/permitted-member/job proofs.",
+  "SIZE": {
+    "actual": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\status-current-slot-ownership-20261101\\PARENT-ACTUAL-GOAL-SIZE.json",
+      "sha256": "9e41544eda63c4ebceb956c3e00ff36e5b48b5c6edc70aabe5ef611d564eff6a"
+    },
+    "current_total_against_d5": 201,
+    "status": "HELD_OVER_SAFEBOX200",
+    "projected_after_actual_prerequisite_document_convergence": 197,
+    "qualification": "201 is current actual goal with CoreRecovery ARM16 coordination; 197 remains conditional until actual prerequisite/doc integration and final bundle classification. Do not omit coordination, count commits as split or waive SIZE. metadata-v4 correctly supersedes old incorrect one-line hash replacement arithmetic."
+  },
+  "remaining_open": [
+    "Genuine changed4+affected9 native x86 and actual affected current architecture/full authoritative gates. ARM13 bounds do not satisfy missing x86 or all gate requirements.",
+    "Actual final goal <=200 after true prerequisite/doc convergence, metadata/manual flags/SI925 and final reviewable PR split/current main source qualification; integration PR48 remains oversized.",
+    "Actual production Core1001 to attestd1120/group1110, RO/shared mounts/current installed release and HELLO clock identity, full factory/Runner/SBox/Root STATUS/cancel/expiry lifecycle, actual Root unknown debt and P0.",
+    "Verified merges/release/deployment, whole Phase6 and remaining phase5/6 acceptance remain OPEN."
+  ],
+  "retained_reviews": {
+    "Core54138dd": "CLOSED0 unchanged",
+    "factory_listener582da070": "No additional source finding; recovery ARM16 and factory ARM17/retainedx86 inputs remain their historical bounded scope. Their changed-input consumer dependency now has this source+ARM ownership remedy, not whole factory acceptance.",
+    "consumerb027": "Original OPEN static finding/report preserved immutable; this receipt supersedes only current finding disposition, not original49 inputs/results or full consumer activation qualification."
+  },
+  "operations": "Read-only cache source/AST/manifest/ZIP/tar member/job/raw receipt/hash examination; cache immutable review + prior-report exact bytes only. No project imports/test/native/Docker/router/Git/worktree/source/docs/grant/credential/provider changes or agents.",
+  "merge_ready": false,
+  "whole_phase6": "OPEN"
+}

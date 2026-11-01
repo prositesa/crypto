@@ -1,6 +1,6 @@
 {
-  "status": "SAME_BATCH_STATUS_CURRENT_RPC_STATIC_LIVENESS_CANDIDATE_AND_TEST_SETUP_OPEN",
-  "at_utc": "2026-11-01T01:11:03.473314+00:00",
+  "status": "SAME_BATCH_CURRENT_MAIN_SERVER_COMPOSITION_SOURCE_CLOSED0_ARM36_BOUNDED_GLOBAL_GATES_PHASE_OPEN",
+  "at_utc": "2026-11-01T03:22:10.026054+00:00",
   "reviewer": "/root/p7_integrated_review (independent P6 batch)",
   "owner": "ROOT01a187fc / win-naji",
   "scope": "SAME integrated Phase6 batch. Current PR70 failed2 fixture/native10 plus exact prior26 input qualification closes that bounded new-test failure scope only. Original34P2F remainsRED; no fresh36/44 or old17/operational STATUS/fullgate claim. PR48 closedIR22/oldRootobserver retained; new relay witness source-only review separate. SIZE/finalsplit/manualflags/SI925/target/P0/gates/merge/phase/release remainOPEN.",
@@ -1622,6 +1622,75 @@
         "Original intent expiry and genuine current tree/release/HOME/common-fence failures may still hold. This source correctly does not renew context, skip Root fences, reinterpret helper.failure/JSON COMPLETE or clear UNKNOWN. Their actual cleanup/recovery remains explicit integration debt, not bounded success.",
         "Genuine installed/current Core HELLO identity, RuntimeInputs/factory, Runner/SBox/Root STATUS producer/consumer, actual Core1001/Root/ARM/P0, IMAGE closure/SIZE final split/manual flags/SI925/current full gates/verified merge/release/deploy/whole Phase6 remain OPEN."
       ]
+    },
+    {
+      "id": "P6-STATUS-CONSUMER-OWNERSHIP-01",
+      "severity": "MAJOR",
+      "status": "CLOSED_BOUNDED_SOURCE_AND_ARM_CAUSAL_WITNESS",
+      "title": "A rejected overlapping STATUS request replaces the identity owned by an admitted operation",
+      "source": [
+        {
+          "path": "src/trader_safebox/attestd/status_identity_rpc.py",
+          "lines": [
+            73,
+            74,
+            80,
+            81,
+            82
+          ]
+        },
+        {
+          "path": "src/trader_safebox/attestd/status_execution.py",
+          "lines": [
+            190,
+            195,
+            197,
+            280,
+            284,
+            305
+          ]
+        },
+        {
+          "path": "src/trader_safebox/attestd/server.py",
+          "lines": [
+            630,
+            631,
+            657,
+            746,
+            753
+          ]
+        },
+        {
+          "path": "src/trader_safebox/attestd/slots.py",
+          "lines": [
+            63,
+            69,
+            70,
+            72
+          ]
+        }
+      ],
+      "causal_sequence": [
+        "A completes identity.current/revalidate, owns codeA in _owned[provider], acquires the actual provider SlotPool lease and starts STATUS.",
+        "While A awaits its owned helper/output, an authenticated second connection B uses the same still-current provider/request/permit. Server dispatch has no earlier per-provider STATUS lease. _preflight runs before slots.acquire.",
+        "B current() creates codeB and unconditionally replaces _owned[provider]; B revalidates its own codeB, then slots.acquire refuses SLOT_BUSY. B has already changed the identity owner.",
+        "A completes with a genuine admission-capable result. _output calls identity.revalidate(codeA); the exact is check rejects it as foreign because B replaced the record. The admitted result is discarded even though B was refused."
+      ],
+      "impact": "Availability/lifetime composition defect: a refused overlapping request can invalidate an already admitted STATUS result. It does not create unauthorized admission. A consequent Core UNKNOWN/cancellation debt is a possible downstream effect, not a native result established by this review.",
+      "qualification": "Static source order is established on exact frozen production pins; no causal native witness was run and no new production IR number/native RED is invented. Existing 49-case passes do not include this overlap.",
+      "minimal_contract": "Acquire and retain genuine provider operation ownership before mutating the current-identity record, releasing it on every preflight/refusal/error path; alternatively retain bounded per-operation exact identity ownership for the full operation lifetime. A request refused for SLOT_BUSY must not change the owner used by an admitted operation. Do not relax exact-object identity, current permit, release/clock/freshness, terminal/EOF or cleanup-debt guards.",
+      "required_causal_control": "Pause one genuinely admitted STATUS after provider lease acquisition/owned launch; submit a second authenticated same-provider same-current request through the real dispatch/preflight/SlotPool path; require second SLOT_BUSY and first unchanged identity revalidation/result. Preserve copied/foreign object refusal, actual current permit expiry/refusal, same-provider and shared-three limits. Explicit DATA authority leaves remain DATA; no fabricated Root/HELLO/release/native acceptance.",
+      "original_static_status": "OPEN_STATIC_CAUSAL_PATH_NEEDS_NATIVE_WITNESS",
+      "closure_review": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\status-current-slot-ownership-20261101\\integrated-ownership-remedy-review.json",
+        "sha256": "4f98333f34f7f853085c5e76a11b98b7d8375395ed13608e851d9f1ebaf0465f",
+        "source_head": "478bb974d8b748b167a3c0fa93df88ee6408e89f",
+        "source_sha256": "428ff785f0d5d3d4d5f4e265386ccbf73f233a1e76f86dd617536ffa3421813a",
+        "bounded_finding": "CLOSED_SOURCE_AND_ARM_CAUSAL_ONLY",
+        "native": "Actual baseline ARM1FAIL preserved; first remedy ARM13PASS; x86NOTRUN",
+        "SIZE": "201actual_HELD;197conditionalonly",
+        "merge_ready": false
+      }
     }
   ],
   "new_confirmed_source_findings": [
@@ -2575,6 +2644,75 @@
         "Original intent expiry and genuine current tree/release/HOME/common-fence failures may still hold. This source correctly does not renew context, skip Root fences, reinterpret helper.failure/JSON COMPLETE or clear UNKNOWN. Their actual cleanup/recovery remains explicit integration debt, not bounded success.",
         "Genuine installed/current Core HELLO identity, RuntimeInputs/factory, Runner/SBox/Root STATUS producer/consumer, actual Core1001/Root/ARM/P0, IMAGE closure/SIZE final split/manual flags/SI925/current full gates/verified merge/release/deploy/whole Phase6 remain OPEN."
       ]
+    },
+    {
+      "id": "P6-STATUS-CONSUMER-OWNERSHIP-01",
+      "severity": "MAJOR",
+      "status": "CLOSED_BOUNDED_SOURCE_AND_ARM_CAUSAL_WITNESS",
+      "title": "A rejected overlapping STATUS request replaces the identity owned by an admitted operation",
+      "source": [
+        {
+          "path": "src/trader_safebox/attestd/status_identity_rpc.py",
+          "lines": [
+            73,
+            74,
+            80,
+            81,
+            82
+          ]
+        },
+        {
+          "path": "src/trader_safebox/attestd/status_execution.py",
+          "lines": [
+            190,
+            195,
+            197,
+            280,
+            284,
+            305
+          ]
+        },
+        {
+          "path": "src/trader_safebox/attestd/server.py",
+          "lines": [
+            630,
+            631,
+            657,
+            746,
+            753
+          ]
+        },
+        {
+          "path": "src/trader_safebox/attestd/slots.py",
+          "lines": [
+            63,
+            69,
+            70,
+            72
+          ]
+        }
+      ],
+      "causal_sequence": [
+        "A completes identity.current/revalidate, owns codeA in _owned[provider], acquires the actual provider SlotPool lease and starts STATUS.",
+        "While A awaits its owned helper/output, an authenticated second connection B uses the same still-current provider/request/permit. Server dispatch has no earlier per-provider STATUS lease. _preflight runs before slots.acquire.",
+        "B current() creates codeB and unconditionally replaces _owned[provider]; B revalidates its own codeB, then slots.acquire refuses SLOT_BUSY. B has already changed the identity owner.",
+        "A completes with a genuine admission-capable result. _output calls identity.revalidate(codeA); the exact is check rejects it as foreign because B replaced the record. The admitted result is discarded even though B was refused."
+      ],
+      "impact": "Availability/lifetime composition defect: a refused overlapping request can invalidate an already admitted STATUS result. It does not create unauthorized admission. A consequent Core UNKNOWN/cancellation debt is a possible downstream effect, not a native result established by this review.",
+      "qualification": "Static source order is established on exact frozen production pins; no causal native witness was run and no new production IR number/native RED is invented. Existing 49-case passes do not include this overlap.",
+      "minimal_contract": "Acquire and retain genuine provider operation ownership before mutating the current-identity record, releasing it on every preflight/refusal/error path; alternatively retain bounded per-operation exact identity ownership for the full operation lifetime. A request refused for SLOT_BUSY must not change the owner used by an admitted operation. Do not relax exact-object identity, current permit, release/clock/freshness, terminal/EOF or cleanup-debt guards.",
+      "required_causal_control": "Pause one genuinely admitted STATUS after provider lease acquisition/owned launch; submit a second authenticated same-provider same-current request through the real dispatch/preflight/SlotPool path; require second SLOT_BUSY and first unchanged identity revalidation/result. Preserve copied/foreign object refusal, actual current permit expiry/refusal, same-provider and shared-three limits. Explicit DATA authority leaves remain DATA; no fabricated Root/HELLO/release/native acceptance.",
+      "original_static_status": "OPEN_STATIC_CAUSAL_PATH_NEEDS_NATIVE_WITNESS",
+      "closure_review": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\status-current-slot-ownership-20261101\\integrated-ownership-remedy-review.json",
+        "sha256": "4f98333f34f7f853085c5e76a11b98b7d8375395ed13608e851d9f1ebaf0465f",
+        "source_head": "478bb974d8b748b167a3c0fa93df88ee6408e89f",
+        "source_sha256": "428ff785f0d5d3d4d5f4e265386ccbf73f233a1e76f86dd617536ffa3421813a",
+        "bounded_finding": "CLOSED_SOURCE_AND_ARM_CAUSAL_ONLY",
+        "native": "Actual baseline ARM1FAIL preserved; first remedy ARM13PASS; x86NOTRUN",
+        "SIZE": "201actual_HELD;197conditionalonly",
+        "merge_ready": false
+      }
     }
   ],
   "input_qualification": {
@@ -5604,6 +5742,34 @@
       "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\integrated-ir26-cancel-lifetime-source-review.json",
       "sha256": "9d82421a907d0f48d86b974406e86922e0e370f2e85215a23b383de67cd635eb",
       "previous_report_sha256": "fcd4fc399195428c925f7ee2c8ca65acd0c4c15eff81d46b4294b700cec61e29"
+    },
+    {
+      "at_utc": "2026-11-01T02:35:25.953197+00:00",
+      "scope": "Frozen six new SafeBox current STATUS consumer production modules + six new tests, exact MF12/NET3 metadata and actual focused x86/ARM49, composed read-only with existing StatusExecution/Server/SlotPool. No active factory4177 or crash recovery023a WIP inspected.",
+      "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\status-current-sbox-consumer-20261101\\functional-split-v2\\consumer-integrated-review-217913e9.json",
+      "sha256": "b02787af80d710c141c873d9efff0e7433671f6d7da354cc33e399028d8e27de",
+      "previous_report_sha256": "b10b7de1d367ff9f9202da2026b481d9dd0d2a5cda526f1f1bc13a5ec0183726"
+    },
+    {
+      "at_utc": "2026-11-01T02:53:19.625221+00:00",
+      "scope": "Actual runtime factory delta fffcb + exact two-leaf old fixture input repair e61; Core listener cooperative stale-socket recovery70c + new actual native filesystem/socket/process DATA tests. No mutable provider Slot/preflight repair source or test reviewed; prior Core source closure and consumer finding retained.",
+      "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\integrated-status-runtime-factory-listener-recovery-review.json",
+      "sha256": "582da070e6dc6d69d4f611a32f7d1f6c5b45f326f4a6bc1128603ef24a8d98c8",
+      "previous_report_sha256": "ca6844c2e4a21e59661f96a32e852c573763ce402600c90ef138ac73c5190020"
+    },
+    {
+      "at_utc": "2026-11-01T03:04:42.156594+00:00",
+      "scope": "Only actual slot ownership source remedy428ff, immutable false/lateEvent/refusal/cancel DATA testf856, MF exact2 SHA refresh and actual original causalARM1RED/repairedARM13. No new map/reviewer/native run or current Root/factory authority claim.",
+      "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\status-current-slot-ownership-20261101\\integrated-ownership-remedy-review.json",
+      "sha256": "4f98333f34f7f853085c5e76a11b98b7d8375395ed13608e851d9f1ebaf0465f",
+      "previous_report_sha256": "ac2c92f9185e632f49a3f0d3f24717b076e11a838207b50a5e787b170efb7d9f"
+    },
+    {
+      "at_utc": "2026-11-01T03:22:10.026054+00:00",
+      "scope": "Actual ordinary current-main60d69 integration into P6, resolving CoreServer P5 AdminHandler/B7 BrainAdmin private owner collision and retaining actual prior P6 source. Read-only conflict-stage/source/config/actual ARM36 review; no whole phase or upstream P5 algorithm re-review/new map.",
+      "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-current-main-20261101\\INTEGRATED-REVIEW-abef65b9.json",
+      "sha256": "520096ec6d4c82a36ecc382a81328f918aab57e53eccd0cc31d141b8b52efcf6",
+      "previous_report_sha256": "4bb7497248a90489a1dc4c9dd80df178eef066cb248fffc05776998b8dc795ac"
     }
   ],
   "current_continuation_evidence": {
@@ -9058,8 +9224,8 @@
     "status": "STATIC_READY_ONLY_FOR_GENUINE_NEW_ROOT_WITHDRAW_SCOPE_NATIVE_UNRUN_NO_OLD_REPLAY"
   },
   "previous_report_backup_current": {
-    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-status-current-rpc-50072ba3.json",
-    "sha256": "50072ba3f1110e86c8b1e4caf83ec2abd008593f13042f8f96d60c52d190c5bd"
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-current-main-20261101\\integrated-review-before-main-integration-4bb74972.json",
+    "sha256": "4bb7497248a90489a1dc4c9dd80df178eef066cb248fffc05776998b8dc795ac"
   },
   "IR17_repair_114_integrated_review": {
     "state": "REPAIR_DELTA_REVIEWED_IR17_REMAINS_OPEN_WITH_COMPOSITION_ADDENDUM_AND_FAILED_ORDINARY_SETUP",
@@ -10480,9 +10646,134 @@
     },
     "source_review_closed": false,
     "identity_fences": "No concrete bypass found",
-    "open_candidate": "STATUS-RPC-ACCEPT-LIVENESS-CANDIDATE needsnativeoractualcontract",
-    "fixture": "11actualsetupERROR status_files missing; ownerfixpending",
+    "open_candidate": "Finite backlog defect confirmed and sourcefixed; both samecasePASS, exact bounded proof only.",
+    "fixture": "Original11setupERROR preserved; explicitfixtureclosure fixed and old11 subsequently qualified.",
     "factory_consumer_actualroles": "OPEN",
+    "merge_ready": false,
+    "superseded_by": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\status-current-query-admission-20261101\\CORE-INTEGRATED-SOURCE-REVIEW-6bd.json"
+  },
+  "CORE_STATUS_query_listener_admission_review_6bd": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\status-current-query-admission-20261101\\CORE-INTEGRATED-SOURCE-REVIEW-6bd.json",
+    "sha256": "54138dd5591ace984726b33b8bf9d8e0627c0692db27683a72e5061ebbebe31c",
+    "reviewed_code_head": "6bd109aa18451137334e62a0ea8ec995bddcd882",
+    "tested_core_scope_head": "58dc7eafe7bd2313ced72cc8c2e0d0794fd0df23",
+    "source_review_closed": true,
+    "finite_admission": "samecase1PASSx86+ARM after actual1FAILboth; no sustainedattack claim",
+    "current_core": "1406x86+31ARM actual own58dc inputs only",
+    "stale_owned_socket_recovery": "OPENdeliberateRefusal",
+    "nativeRole_RO_consumer_factory_P0_phase": "OPEN",
+    "merge_ready": false
+  },
+  "STATUS_SBOX_consumer12_review_2179": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\status-current-sbox-consumer-20261101\\functional-split-v2\\consumer-integrated-review-217913e9.json",
+    "sha256": "b02787af80d710c141c873d9efff0e7433671f6d7da354cc33e399028d8e27de",
+    "source_head": "217913e98730c9911df3aab0b921f01db5139775",
+    "source_review_closed": false,
+    "actual_native": "49PASS x86 +49PASS ARM policy projection; explicit DATA/tester roles only",
+    "finding": "P6-STATUS-CONSUMER-OWNERSHIP-01",
+    "SIZE": "OPEN938/1073 prospective aggregate; no actual final split acceptance",
+    "merge_ready": false,
+    "qualification_after_478b": "Historical2179 source review/findings and actual49 retained. Current ownership finding superseded only by bounded428ff source+ARM13 receipt; x86/current full gates/SIZE/fixed roles/P0/final merge OPEN."
+  },
+  "STATUS_SBOX_current_finding": {
+    "id": "P6-STATUS-CONSUMER-OWNERSHIP-01",
+    "severity": "MAJOR",
+    "status": "CLOSED_BOUNDED_SOURCE_AND_ARM_CAUSAL_WITNESS",
+    "title": "A rejected overlapping STATUS request replaces the identity owned by an admitted operation",
+    "source": [
+      {
+        "path": "src/trader_safebox/attestd/status_identity_rpc.py",
+        "lines": [
+          73,
+          74,
+          80,
+          81,
+          82
+        ]
+      },
+      {
+        "path": "src/trader_safebox/attestd/status_execution.py",
+        "lines": [
+          190,
+          195,
+          197,
+          280,
+          284,
+          305
+        ]
+      },
+      {
+        "path": "src/trader_safebox/attestd/server.py",
+        "lines": [
+          630,
+          631,
+          657,
+          746,
+          753
+        ]
+      },
+      {
+        "path": "src/trader_safebox/attestd/slots.py",
+        "lines": [
+          63,
+          69,
+          70,
+          72
+        ]
+      }
+    ],
+    "causal_sequence": [
+      "A completes identity.current/revalidate, owns codeA in _owned[provider], acquires the actual provider SlotPool lease and starts STATUS.",
+      "While A awaits its owned helper/output, an authenticated second connection B uses the same still-current provider/request/permit. Server dispatch has no earlier per-provider STATUS lease. _preflight runs before slots.acquire.",
+      "B current() creates codeB and unconditionally replaces _owned[provider]; B revalidates its own codeB, then slots.acquire refuses SLOT_BUSY. B has already changed the identity owner.",
+      "A completes with a genuine admission-capable result. _output calls identity.revalidate(codeA); the exact is check rejects it as foreign because B replaced the record. The admitted result is discarded even though B was refused."
+    ],
+    "impact": "Availability/lifetime composition defect: a refused overlapping request can invalidate an already admitted STATUS result. It does not create unauthorized admission. A consequent Core UNKNOWN/cancellation debt is a possible downstream effect, not a native result established by this review.",
+    "qualification": "Static source order is established on exact frozen production pins; no causal native witness was run and no new production IR number/native RED is invented. Existing 49-case passes do not include this overlap.",
+    "minimal_contract": "Acquire and retain genuine provider operation ownership before mutating the current-identity record, releasing it on every preflight/refusal/error path; alternatively retain bounded per-operation exact identity ownership for the full operation lifetime. A request refused for SLOT_BUSY must not change the owner used by an admitted operation. Do not relax exact-object identity, current permit, release/clock/freshness, terminal/EOF or cleanup-debt guards.",
+    "required_causal_control": "Pause one genuinely admitted STATUS after provider lease acquisition/owned launch; submit a second authenticated same-provider same-current request through the real dispatch/preflight/SlotPool path; require second SLOT_BUSY and first unchanged identity revalidation/result. Preserve copied/foreign object refusal, actual current permit expiry/refusal, same-provider and shared-three limits. Explicit DATA authority leaves remain DATA; no fabricated Root/HELLO/release/native acceptance.",
+    "original_static_status": "OPEN_STATIC_CAUSAL_PATH_NEEDS_NATIVE_WITNESS",
+    "closure_review": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\status-current-slot-ownership-20261101\\integrated-ownership-remedy-review.json",
+      "sha256": "4f98333f34f7f853085c5e76a11b98b7d8375395ed13608e851d9f1ebaf0465f",
+      "source_head": "478bb974d8b748b167a3c0fa93df88ee6408e89f",
+      "source_sha256": "428ff785f0d5d3d4d5f4e265386ccbf73f233a1e76f86dd617536ffa3421813a",
+      "bounded_finding": "CLOSED_SOURCE_AND_ARM_CAUSAL_ONLY",
+      "native": "Actual baseline ARM1FAIL preserved; first remedy ARM13PASS; x86NOTRUN",
+      "SIZE": "201actual_HELD;197conditionalonly",
+      "merge_ready": false
+    }
+  },
+  "STATUS_runtime_factory_listener_recovery_current_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\integrated-status-runtime-factory-listener-recovery-review.json",
+    "sha256": "582da070e6dc6d69d4f611a32f7d1f6c5b45f326f4a6bc1128603ef24a8d98c8",
+    "factory_source": "fffcb354acdba34c7ae22e09a94ad6d131f0d9f518b3c6014bccb2e3a8d6d506",
+    "factory_native": "original10P7F remains RED; retained10 input bridge +failed7x86 PASS; first ARM17 PASS only DATA scope",
+    "listener_source": "70c533d81178a2798094b3dbe03406f9b4c8aec73fce16dde6b6cf33052000d0",
+    "listener_source_review": "CLOSED0_BOUNDED_COOPERATIVE_RECOVERY",
+    "listener_native": "firstARM16PASS DATA policy projection; x86 UNRUN",
+    "inherited_finding": "P6-STATUS-CONSUMER-OWNERSHIP-01 remains OPEN; no native witness/remedy reviewed",
+    "no_additional_source_findings": true,
+    "merge_ready": false
+  },
+  "STATUS_slot_ownership_remedy_current_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\status-current-slot-ownership-20261101\\integrated-ownership-remedy-review.json",
+    "sha256": "4f98333f34f7f853085c5e76a11b98b7d8375395ed13608e851d9f1ebaf0465f",
+    "source_head": "478bb974d8b748b167a3c0fa93df88ee6408e89f",
+    "source_sha256": "428ff785f0d5d3d4d5f4e265386ccbf73f233a1e76f86dd617536ffa3421813a",
+    "bounded_finding": "CLOSED_SOURCE_AND_ARM_CAUSAL_ONLY",
+    "native": "Actual baseline ARM1FAIL preserved; first remedy ARM13PASS; x86NOTRUN",
+    "SIZE": "201actual_HELD;197conditionalonly",
+    "merge_ready": false
+  },
+  "P6_current_main_integration_review_abef": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-current-main-20261101\\INTEGRATED-REVIEW-abef65b9.json",
+    "sha256": "520096ec6d4c82a36ecc382a81328f918aab57e53eccd0cc31d141b8b52efcf6",
+    "source_head": "abef65b9423ee17647f92df781c34d4d6208aa9b",
+    "server_sha256": "3b8e22d83abbdcf3c81cb705f661468b9cb7046c9431bc25a8815ef0ef6f23ed",
+    "source_review_closed": true,
+    "actual_native": "ARM36PASS policy projection; role-positive DATA + genuine UID1000 deny only",
+    "dependency_qualification": "Current architecture/x86/full gates OPEN under actual new config/package inputs",
     "merge_ready": false
   }
 }

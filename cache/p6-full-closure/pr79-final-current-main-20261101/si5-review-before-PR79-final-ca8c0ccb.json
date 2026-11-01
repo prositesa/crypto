@@ -1,0 +1,314 @@
+{
+  "format": "si5.session-auth-echo-integrated-independent-source-review.v1",
+  "at_utc": "2026-10-31T23:20:37.364109+00:00",
+  "reviewer": "/root/p7_integrated_review",
+  "scope": "ONE separate substantial SI5 SG1 secret-echo remedy, two files/sourcec75e/test40d7 on branchcodex/si5-session-secret-echo. No E17 or P6 source work mixed.",
+  "source_review_status": "CLOSED0_BOUNDED_SECRET_WITHHOLDING_REMEDY_SOURCE",
+  "finding_status": {
+    "id": "KIMI-SI5-WS-01",
+    "severity": "MAJOR_SECRET_BOUNDARY",
+    "status": "CLOSED_BOUNDED_SOURCE_AND_ACTUAL_FOCUSED_X86_NATIVE",
+    "original_review": "Original Kimi finding identity retained from parent; actual current512cc causal baseline independently checked below. No claim to have re-reviewed unrelated Kimi scope."
+  },
+  "source": {
+    "head": "3fb2456a12eaddf0752cb6fdabe02fb7a9d26f07",
+    "branch": "codex/si5-session-secret-echo",
+    "identity_basis": "Parent reported ordinary new branch/head; no reviewer Git. All actual current source2 match immutable cacheREADY/files and frozen source/ZIP pins.",
+    "READY": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\si5-auth-echo-remedy-20261031\\READY.json",
+      "sha256": "1eb3e842965908cf2ccbc5f298095af1467b7e665048edbeb5ca8a38691b6e4a"
+    },
+    "claim": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\si5-auth-echo-remedy-20261031\\CLAIM.json",
+      "sha256": "8b8d414a4b90ef1f9bac18ffabb50ca502d631de41c80a96e02cdde1c354add4"
+    },
+    "source_pins": {
+      "src/trader_safebox/gate/websock.py": "c75e071012ef83ca35a9c29e674b5ae471c9fa6cbfe7923a8090b746375bc633",
+      "tests/safebox/gate/test_websock.py": "40d7abe2494f73fe3edf356b0c4449655ac23391766e190c9485f349e822e6af"
+    },
+    "before_CAS": {
+      "src/trader_safebox/gate/websock.py": "512cc99f63151b4184f4cd6ddb2eae1be1e2bfe7a6cbefbf55512db7db57de8c",
+      "tests/safebox/gate/test_websock.py": "eadec000b1c6b65238b1925c9bc41be3a33ed46a0b641724ea4ae1924c8d8798"
+    },
+    "API": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\si5-auth-echo-remedy-20261031\\API.json",
+      "sha256": "37aeaef30857a42c2e6067bd4ea323ccfade0c8ce37cd1fd932fd324ee1d75d3"
+    },
+    "AST": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\si5-auth-echo-remedy-20261031\\ast-proof.json",
+      "sha256": "6b70bf7cb2bd85664768ae6fb76e8204bea78b219c733e29749be0c2192f74a1"
+    },
+    "selectors": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\si5-auth-echo-remedy-20261031\\selectors.json",
+      "sha256": "b80357a4e64e97866be1444ec77a66f38295173b6b9f35130603e87439ffbcf8"
+    },
+    "affected_old": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\si5-auth-echo-remedy-20261031\\affected-old-selectors.json",
+      "sha256": "1f56ca80abce27fc9fd93e5ad41d6e995f1753ff3da4ba5ac9e1f1ddb2aaa22d"
+    },
+    "inputs": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\si5-auth-echo-remedy-20261031\\inputs.json",
+      "sha256": "9148d347e54acb4fc3ed51d3b4172dbb31f8b060a19c5181109eb7927d6f1009"
+    },
+    "adoption": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\si5-auth-echo-remedy-20261031\\parent-remedy-adoption.json",
+      "sha256": "d2c45ec24a1faa4286b4e210838bce1736cb38becf79ec0dc7cf55a21c86b200"
+    },
+    "all8_READY_evidence_hashes_checked": true,
+    "source_module_old4changes_new3helpers_otherAST_exact": true,
+    "old_tests_module_exact_after_only_four_new_test_functions_removed": true,
+    "new_tests": {
+      "functions": 4,
+      "cases": 45,
+      "causal_baseline_compatible": 40,
+      "new_private_helpers_signing_controls": 5,
+      "literal_params_reserved_request_absent": true
+    },
+    "current_manifest": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si5-echo-remedy1\\manifest.json",
+      "sha256": "03030284cae0ef90fefe72a3976a3a557c848870d76e7ef5d231c0ecc83be8c7"
+    },
+    "files": 2022,
+    "ZIP": "0d903b9eeec4cba5f8c613e98b4aee599a8f2b473df75b5551638ab71a71ec67",
+    "frozen_ZIP_hash_inventory_file_names_and_source2_config_pins_verified": true,
+    "baseline_to_remedy_full_manifest_delta": [
+      "docs/HANDOFF.md",
+      "src/trader_safebox/gate/websock.py"
+    ]
+  },
+  "effective_scope": {
+    "SI_PLAN": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-design\\PLAN.md",
+      "sha256": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d"
+    },
+    "refs": [
+      "SG1 line392: core/portal/brains hold no secret, signed bytes/signatures/logged-on exchange sessions/listenKey never leave sbox.",
+      "SI5 line1879 gate I/O ownership and private stream relay boundary."
+    ],
+    "P5_AM5_FV": "Same unchanged fef05/AM5/FV6240 source scope; no public opcode, endpoint, host, topic, keysource, role/grant/capability, clock, rate or policy/budget/default expansion."
+  },
+  "source_assessment": [
+    {
+      "path": "src/trader_safebox/gate/websock.py",
+      "lines": [
+        182,
+        183,
+        184,
+        185,
+        188,
+        192,
+        193,
+        195,
+        200,
+        619,
+        632,
+        638,
+        640,
+        778,
+        781,
+        782,
+        783,
+        784,
+        785,
+        790,
+        791,
+        792,
+        793,
+        794
+      ],
+      "assessment": "Private auth helper signs exactly once with same key and original stamp expression, creates the identical existing outbound frame and returns only that frame plus actual transmitted nonempty api-id/passphrase/signature strings. Public auth builders keep signatures/defaults/exact bytes by selecting that same helper frame. _logon sends once, waits original acknowledgment, then returns the actual session values; no regeneration, alternate key source, extra auth frame or signing-key material copy."
+    },
+    {
+      "path": "src/trader_safebox/gate/websock.py",
+      "lines": [
+        643,
+        651,
+        656,
+        658,
+        661,
+        662,
+        664,
+        667,
+        670,
+        674,
+        678
+      ],
+      "assessment": "Before Relay.publish, original raw-text/listenKey matching is followed by one JSON decoding tree whose object-pairs list preserves every duplicate key and value. Iterative nested string scan covers arrays/object pairs/string keys and values; escaped JSON strings cannot bypass raw matching. Invalid/nonfinite-constant or excessively deep JSON is conservatively withheld with a gap while auth values are known. No plaintext/auth payload is emitted in the gap; ordinary subsequent nonsecret data still takes original publish path."
+    },
+    {
+      "path": "src/trader_safebox/gate/websock.py",
+      "lines": [
+        589,
+        594,
+        604,
+        605,
+        619,
+        631,
+        637,
+        638,
+        683,
+        695,
+        703,
+        705,
+        719,
+        723,
+        729,
+        736,
+        743,
+        744,
+        754,
+        773,
+        775
+      ],
+      "assessment": "Session values are ephemeral local per-logon tuples, not global state or durable audit/log output. Login unknowns remain dropped by existing _await; subscribe/steady messages share exact retained values. Existing refusal/timeout/normal gap/liveness/keepalive/serialized TLS and frame cap remain AST exact. No extra thread/FD/resource lifetime; context manager shutdown/order unchanged."
+    }
+  ],
+  "actual_causal_baseline": {
+    "result": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si5-echo-baseline1\\SI5-ECHO-CAUSAL-BASELINE40-result.json",
+      "sha256": "eba46fa42d68a3d0f1bf6acc04ff41929a85d075bfe1d7900eb5c4f563204202"
+    },
+    "raw": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si5-echo-baseline1\\SI5-ECHO-CAUSAL-BASELINE40.log",
+      "sha256": "e4f6d171779411453e050b27359826b7a98eccdb95d1501460a7909e51b947d0"
+    },
+    "head": "114f4f2892eef42b4a0eb2641cec1c8c9596dae0",
+    "files": 2022,
+    "ZIP": "e5f004b784f3b73a2c2adb507bf3c448d64410b6e7bc891818494f069a976f68",
+    "state": "RED_OR_UNQUALIFIED",
+    "qualified": false,
+    "outcomes": {
+      "failed": 40
+    },
+    "zero_collection_or_fixture_failure_skip_deselect": true,
+    "causal_assertion": "Only collected.items == [None,event] fails after real loopbackTLS/logon/captured-sent-auth; actual relay list includes the credential echo and next ordinary event. Synthetic test auth only, no real credential/file/venue traffic. Two functions × raw/unicode/duplicate-key/value/malformed cases, not absent-private-helper failures.",
+    "source512cc_before_pins_and_ZIP_verified": true,
+    "source_zip_image_before_after_held": true,
+    "raw_SHA_matches_original_summary": true,
+    "baseline_config_ce01_equals_current_main": true,
+    "original_all40_failure_result_unchanged": true
+  },
+  "input_qualification": {
+    "author_old_config": "inputs.json contains historical P6 config6352; this is not assumed held.",
+    "actual_main_config": "ce01fa674d0aaeaeabf70686ed79059981547f4b208a4de8b149c80662582ee6",
+    "fresh_main_statics": [
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\si5-auth-echo-remedy-20261031\\main-config-static-0.log",
+        "sha256": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0"
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\si5-auth-echo-remedy-20261031\\main-config-static-1.log",
+        "sha256": "97d85b4b6c185a05396e2d09a3c304ff0f7cc77f8b7b7bb7989ec6cd875b3898"
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\si5-auth-echo-remedy-20261031\\main-config-static-2.log",
+        "sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2"
+      }
+    ],
+    "all_other10_readonly_dependency_bytes_held": true,
+    "actual_same_key_and_single_wsauth_call_AST": true,
+    "old_17_affected_selector_ASTs_independently_held": true,
+    "changed_input_caution": "Shared inbound old normal/refusal/decoded paths received actual affected17 native qualification within440, with fresh MAINce01 and exact source/dependencies. No broader old pass inference."
+  },
+  "new_test_assessment": "Two actual TLS causal functions40 use each session actual captured sent fields, encoded raw/duplicate-preserving JSON echoes and unchanged next-event/thread-alive assertions. Three session controls measure real HMAC sign count/same key/bytes and grammar; two public/internal builder controls independently sign twice only because they deliberately call each builder once. No source signing key/provider/receipt/UID/native peer fact is fabricated as production acceptance.",
+  "new_source_findings": [],
+  "native_repaired_status": "Actual frozen3fb/2022/ZIP0d903: B440PASS0other/skip/deselect, includes new45+affected17 selectors+architecture4; source/ZIP/image held. No fullgate/ARM/wholeSI5 acceptance.",
+  "SIZE_manual_classification": "SIZE closed on actual8bc source54+9+test122=185SAFE_BOX lines (alternateindependent189 also<200), real fix+causal40 endpoint. Complete5 follow-up preserved/ASTexact and not claimed present/currentPASS. SAFE_BOX otherfinalclass/reviewer/token/approval requirements unwaived.",
+  "remaining": [
+    "OriginalARMcoldriskOPEN. Newupstreamnativeobservercallsunchangeddefaultsuperpreview andstillreject1; mark/topalreadyabsent afteroneinvalidation withtop/depthlinksSUBSCRIBING/no frames. Exactcaller/no-replenishmentcausenotproven; no fix/assert0/budgetwaiver.",
+    "Required authoritative full gate/ARM/target/release/deploy/verified merge and whole SI5/P5/P6 remain OPEN; no real exchange/credentials/LIVE/paid operation or native service/factory/Root/P0 acceptance from synthetic TLS.",
+    "P5 E17 bounded read review kept separate; P6 IR26 report remains untouched until its own actual witness."
+  ],
+  "merge_ready": false,
+  "whole_SI5_P5_P6_accepted": false,
+  "no_source_Git_native_router_Docker_network_provider_docs_agents_actions": true,
+  "native_repaired_receipt": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\si5-auth-echo-remedy-20261031\\si5-integrated-review-v1\\native440-and-source-closure.json",
+    "sha256": "266c9e97943ab91571718ed78685be5dde242b6a242a24a10b44bada59a24795"
+  },
+  "before_update": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\si5-auth-echo-remedy-20261031\\si5-integrated-review-v1\\review-before-history-native-b207769f.json",
+    "sha256": "b207769fc9337c6f0040004f3433e110ec780fe6391fb80d82d268fe5650c8bb"
+  },
+  "latest_dependency_manual_classification": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\si5-auth-echo-remedy-20261031\\si5-integrated-review-v1\\size185-and-arch373-input-closure.json",
+    "sha256": "13e87555dae1ea1ef357efe09fbe5bb4aa0ed4eb7f7beb5cefe9066d52e0aadd"
+  },
+  "final_candidate_review_status": "SOURCE_CLOSED0_SIZE_CLOSED_ARM_RISK_DEFAULT_PREVIEW_REJECT_MISSING_MARK_TOP_CAUSE_OPEN",
+  "current_candidate": {
+    "head": "8bcd814134f4498a473cfe502438cbbb6d4bc5b3",
+    "files": 2024,
+    "ZIP": "b5d2efc9e24a97ab53247eebd43fac0f9f65a586c9e45e3d7a9ed85017d8612a",
+    "manifest": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si5-echo-size185-final1\\manifest.json",
+      "sha256": "5567d3f4e1ab0b4c33f9022f147e82a534aa33f7e2de687176b6e422d6fc997b"
+    },
+    "all2024_expanded_source_and_ZIP_members_bytes_hashes_independently_checked": true,
+    "source_sha256": "c75e071012ef83ca35a9c29e674b5ae471c9fa6cbfe7923a8090b746375bc633",
+    "test40_sha256": "05e47293ad820ce3a76a3b09fea30fa2024f9ba30febc9fa34481a963c932877",
+    "b1_to_8bc_full_manifest_delta": [
+      "docs/HANDOFF.md",
+      "tests/safebox/gate/test_websock.py"
+    ],
+    "all_source_packages_grants_config_locks_Gate_sharedfixtures_and_architecture_inputs_held": true,
+    "new_current_functions": 2,
+    "new_current_cases": 40,
+    "deferred_functions": 2,
+    "deferred_cases": 5
+  },
+  "actual_ARM_cold_failure_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\si5-auth-echo-remedy-20261031\\si5-integrated-review-v1\\arm-cold-risk-red-analysis.json",
+    "sha256": "8e0055c1299aecf2da86e6cdc15c1607f24d872472d6e7abf67711ac185275f9"
+  },
+  "actual_ARM_cold_diagnostic_facts_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\si5-auth-echo-remedy-20261031\\si5-integrated-review-v1\\arm-cold-risk-diag2-facts-review.json",
+    "sha256": "4413b45112556367a3b3ee70fe5de2c00a9e2fef666592080220d6278e69e95a"
+  },
+  "actual_ARM_upstream_default_preview_facts_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\si5-auth-echo-remedy-20261031\\si5-integrated-review-v1\\arm-risk-upstream-default-preview-facts-review.json",
+    "sha256": "a5e1b56e89dd8a9d8583d4ce667853d6f361966ca19b52052740c29e3bd21481"
+  },
+  "final_gate_red_metadata_source_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\si5-auth-echo-remedy-20261031\\si5-integrated-review-v1\\final-gate-red-metadata-repair-source-review.json",
+    "sha256": "e055462b58c8fa5562686bcb8f4fbd4fdd42450c68fe294ffcb48e0d3b872e06",
+    "source_head": "97d6ec804f22369c41029deeadd0ac7f5581cd5d",
+    "source_review_status": "CLOSED0_BOUNDED_METADATA_ORACLE_SOURCE",
+    "original_whole_gate": "RED_PRESERVED",
+    "current_affected_checks": "OPEN",
+    "final_SIZE_total_including_docs": "OPEN",
+    "code_test_metadata_lines": 191,
+    "ARM_cold_risk": "OPEN"
+  },
+  "final_metadata_native15_SIZE192_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\si5-auth-echo-remedy-20261031\\si5-integrated-review-v1\\final-metadata-native15-both-SIZE192-qualification.json",
+    "sha256": "09e380754cfe15c9acf49e7bf9649f87e1e7ad12c9c48a0d69c7854e3618a086",
+    "tested_source": "97d6ec804f22369c41029deeadd0ac7f5581cd5d",
+    "candidate": "7d91dacb220dd1821b2e3ebe220d8161a9c04472",
+    "native": "A15+B15 qualifiedfocused",
+    "SIZE": "CLOSED192<=200",
+    "current_inputs": "onlyHANDOFFdelta/all2023Gitblobs_modesheld;2023currentbyteschecked",
+    "originalwholegate": "RED",
+    "ARMcoldrisk": "OPEN",
+    "finalmanualflags_wholegate_releasereadiness": "OPEN"
+  },
+  "risk_history_checkpoint_proposed_source_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\si5-auth-echo-remedy-20261031\\si5-integrated-review-v1\\risk-history-checkpoint-proposed-source-causal-review.json",
+    "sha256": "4e7afc63f6132477a7543b8fa6dbb1b4c2048167d2dfb0ab2822d9843b1d7cfc",
+    "proposed_source": "e7cec4028c65bb0f07167753c594b46962da760e6833d930a8bd87ddc16f7d91",
+    "harness_v2_test": "74ed89e25d9ce82fecc59b90acec9e21c05edb136aa7dd23397772ff51415429",
+    "source_verdict": "CLOSED0_BOUNDED_PROPOSED_SCENARIO_INPUT_SCHEDULING_ONLY",
+    "actual_baseline": "intended timer-order1FAIL on unchangeda74",
+    "original_ARM_cold": "OPEN",
+    "remedy_native": "OPEN"
+  },
+  "risk_history_native_bounded_closure": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\si5-auth-echo-remedy-20261031\\si5-integrated-review-v1\\risk-history-native53-ARM35-bounded-closure.json",
+    "sha256": "908f7bade0b370df5fbeb941b60a7b937742869ee14387037f09eaf96dcb18ae",
+    "tested_source": "5606eee9513bbfcc5f0b6ffc2b0278871432cb67",
+    "current_doc_candidate": "9b4efa6a834345ceb4d84673835f0f02bb3d4727",
+    "native": "x8653/ARM35 boundedPASS",
+    "original_cold_unchanged_oracle": "PASS on5606 only",
+    "PR77_combined_dependency": "OPEN_NOT_INTEGRATED",
+    "PR79_fullgate": "PENDING"
+  }
+}

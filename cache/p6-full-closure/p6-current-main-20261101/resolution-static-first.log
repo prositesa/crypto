@@ -1,0 +1,113 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> src\trader\sys\service\server.py:9:1
+   |
+ 7 |   """
+ 8 |
+ 9 | / import asyncio
+10 | | import os
+11 | | import socket
+12 | | import stat
+13 | | import struct
+14 | | from collections import deque
+15 | | from collections.abc import Callable, Collection
+16 | | from contextlib import suppress
+17 | | from dataclasses import dataclass
+18 | | from pathlib import Path
+19 | | from typing import Final, Literal, Protocol, cast
+20 | |
+21 | | from trader.agent.brain.runtime import RUNNER_UID_OF, BrainRuntime, RuntimeRefusedError, Session
+22 | | from trader.marketdata.events import EventSubscription, MarketEvent, MarketEventKind
+23 | | from trader.marketdata.feeds import FeedClosedError, FeedPolicy
+24 | | from trader.marketdata.health import HubHealth
+25 | | from trader.sys.service.brain_admin import BrainAdmin
+26 | | from trader_domain import brain_adminwire as aw
+27 | | from trader_domain import brain_wire as bw
+28 | | from trader_domain.brain_records import SecurityEventKind
+29 | | from trader_domain import admin_wire
+30 | | from trader_domain.health_wire import (
+31 | |     FRAME_HEADER_BYTES,
+32 | |     MAX_FRAME_BYTES,
+33 | |     CoreHealth,
+34 | |     CoreReply,
+35 | |     ErrorReply,
+36 | |     HealthReply,
+37 | |     HealthRequest,
+38 | |     MarketHealth,
+39 | |     MarketRow,
+40 | |     MarketUpdate,
+41 | |     SnapshotReply,
+42 | |     SnapshotRequest,
+43 | |     Subscribed,
+44 | |     SubscribeRequest,
+45 | |     WireError,
+46 | |     decode_request,
+47 | |     encode_reply,
+48 | |     frame_length,
+49 | | )
+50 | | from trader_domain.market_ports import MarketView
+   | |_________________________________________________^
+51 |
+52 |   LiteralError = Literal["BAD_REQUEST", "UNAVAILABLE", "LIMIT"]
+   |
+help: Organize imports
+   |
+25 | from trader.sys.service.brain_admin import BrainAdmin
+26 + from trader_domain import admin_wire
+27 | from trader_domain import brain_adminwire as aw
+28 | from trader_domain import brain_wire as bw
+29 | from trader_domain.brain_records import SecurityEventKind
+   - from trader_domain import admin_wire
+30 | from trader_domain.health_wire import (
+   |
+
+unused-noqa: [*] Unused `noqa` directive (unused: `PLR0912`)
+   --> src\trader\sys\service\server.py:392:24
+    |
+390 |         return MarketRow(symbol=symbol, snapshot=view.symbol(symbol), verdict=view.verdict(symbol))
+391 |
+392 |     async def _serve(  # noqa: PLR0912 - one branch per verb family and per fixed refusal
+    |                        ^^^^^^^^^^^^^^^
+393 |         self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter
+394 |     ) -> None:
+    |
+help: Remove unused `noqa` directive
+    |
+391 |
+    -     async def _serve(  # noqa: PLR0912 - one branch per verb family and per fixed refusal
+392 +     async def _serve(
+393 |         self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\service\test_server_admin.py:208:101
+    |
+206 |                         writer.close()
+207 |                         await writer.wait_closed()
+208 |                 assert admin.seen == [(uid, LiveStopRequest(v=1, request_id="s1", verb="live.stop"))]
+    |                                                                                                     ^
+209 |                 assert len(rows(journal)) == (1 if uid == 1002 else 0)
+210 |             finally:
+    |
+
+Found 3 errors.
+[*] 2 fixable with the `--fix` option.
+unformatted: File would be reformatted
+   --> tests\unit\service\test_server_admin.py:173:33
+    |
+172 |             service = server.CoreServer(
+    -                 FakePublicHub(), health, path=tmp_path / "core.sock", socket_gid=os.getgid(),
+173 +                 FakePublicHub(),
+174 +                 health,
+175 +                 path=tmp_path / "core.sock",
+176 +                 socket_gid=os.getgid(),
+177 |                 admin=admin,
+--------------------------------------------------------------------------------
+210 |                         await writer.wait_closed()
+    -                 assert admin.seen == [(uid, LiveStopRequest(v=1, request_id="s1", verb="live.stop"))]
+211 +                 assert admin.seen == [
+212 +                     (uid, LiveStopRequest(v=1, request_id="s1", verb="live.stop"))
+213 +                 ]
+214 |                 assert len(rows(journal)) == (1 if uid == 1002 else 0)
+    |
+
+1 file would be reformatted, 1 file already formatted

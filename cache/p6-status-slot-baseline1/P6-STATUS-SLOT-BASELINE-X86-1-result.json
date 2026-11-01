@@ -1,0 +1,89 @@
+{
+  "head": "85e6e475aa96f72f1860b4b86d7aa855a5537278",
+  "archive_sha256": "e7f62f1f5c716a716437e5ce85cdd4af90884430555714fad152e6f273837cde",
+  "file_count": 2212,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "RED_OR_UNQUALIFIED",
+  "label": "P6-STATUS-SLOT-BASELINE-X86-1",
+  "leg": "B",
+  "selectors": [
+    "tests/safebox/attestd/test_status_slot_ownership.py::test_busy_duplicate_never_overwrites_first_actual_owned_identity"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-status-slot-baseline1\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-STATUS-SLOT-BASELINE-X86-1",
+    "--",
+    "tests/safebox/attestd/test_status_slot_ownership.py::test_busy_duplicate_never_overwrites_first_actual_owned_identity"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 1,
+  "seconds": 33.70583610003814,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-STATUS-SLOT-BASELINE-X86-1",
+    "head": "unknown",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-B failed with exit 1",
+      "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+      "failed: attestd/test_status_slot_ownership.py::test_busy_duplicate_never_overwrites_first_actual_owned_identity"
+    ],
+    "started_utc": "2026-11-01T03:21:43.327459+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 67684,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 24.8,
+        "tail": "{\"files\": 2212, \"directories\": 183, \"skipped\": 0}",
+        "files": 2212,
+        "directories": 183,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.7,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 2.4,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "attestd/test_status_slot_ownership.py::test_busy_duplicate_never_overwrites_first_actual_owned_identity",
+              "kind": "failed",
+              "fingerprint": "d757f64b5d9b9a267a64ba65e1d64848dd07f64de2fb826ed588e261d9850b68",
+              "lines": [
+                "E           trader_safebox.attestd.helper_client.HelperHeldError: foreign STATUS observation"
+              ]
+            }
+          ],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": false,
+  "log_sha256": "d6e2bcf60beb561cd3ad3ea8fdfe330c8aeb9f104cd2c7f94b034e21d8450c64"
+}

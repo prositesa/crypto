@@ -4,83 +4,18 @@ from __future__ import annotations
 
 import asyncio
 import os
-import re
 import socket
 import stat
 import sys
-from dataclasses import asdict
-from typing import cast
 
 from trader.agent.brain.runtime import BrainRuntime
 from trader.sys.service.brain_status_current import CoreStatusCurrentProducer
+from trader.sys.service.brain_status_framing import _chunk, _exact
+from trader.sys.service.brain_status_query import _CAP, StatusCurrentQuery, _require
 from trader.sys.service.server import REQUEST_TIMEOUT_S, peer_identity
-from trader_domain.brain_catalog import ProviderId
-from trader_domain.brain_wire import AccountStatusCheckV1
-from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.health_wire import FRAME_HEADER_BYTES
 
 _CORE_UID, _ATTESTD_UID = 1001, 1120
-_CAP = 4096
-_NONCE = re.compile(r"[0-9a-f]{32}", re.ASCII)
-_REQUEST = "brain.status-current.request.v1"
-_REPLY = "brain.status-current.reply.v1"
-_IDENTITY_FIELDS = frozenset(
-    [
-        "provider_id",
-        "account_id",
-        "session_id",
-        "operation_id",
-        "context_sha256",
-        "runner_uid",
-        "cli_version",
-        "tree_sha256",
-        "start_nonce",
-        "boot_id",
-        "time_namespace",
-        "release",
-        "installation_sha256",
-        "measured_mono_ns",
-        "expires_mono_ns",
-    ]
-)
-
-
-def _require(*, condition: bool) -> None:
-    if not condition:
-        raise ValueError("STATUS_CURRENT_RPC_REFUSED")
-
-
-def _ready(future: asyncio.Future[None]) -> None:
-    if not future.done():
-        future.set_result(None)
-
-
-async def _chunk(peer: socket.socket, size: int) -> bytes:
-    loop = asyncio.get_running_loop()
-    while True:
-        try:
-            # No descriptor is accepted; ancillary truncation is a refusal too.
-            raw, ancillary, flags, _ = peer.recvmsg(size, 0, socket.MSG_CMSG_CLOEXEC)
-            _require(condition=not ancillary and not flags & ~int(socket.MSG_CMSG_CLOEXEC))
-        except BlockingIOError:
-            ready: asyncio.Future[None] = loop.create_future()
-            descriptor = peer.fileno()
-            loop.add_reader(descriptor, _ready, ready)
-            try:
-                await ready
-            finally:
-                loop.remove_reader(descriptor)
-        else:
-            return raw
-
-
-async def _exact(peer: socket.socket, size: int) -> bytes:
-    result = bytearray()
-    while len(result) < size:
-        chunk = await _chunk(peer, size - len(result))
-        _require(condition=bool(chunk))
-        result.extend(chunk)
-    return bytes(result)
 
 
 class StatusCurrentRpc:
@@ -90,7 +25,7 @@ class StatusCurrentRpc:
         _require(
             condition=type(runtime) is BrainRuntime and type(producer) is CoreStatusCurrentProducer
         )
-        _require(condition=producer._runtime is runtime)  # noqa: SLF001 -- Exact concrete owner, never supplied metadata.
+        self._query_owner = StatusCurrentQuery(runtime, producer)
         _require(condition=type(timeout_ms) is int and 0 < timeout_ms <= REQUEST_TIMEOUT_S * 1000)
         self._runtime, self._producer, self._timeout_ms = runtime, producer, timeout_ms
         self._listener: socket.socket | None = None
@@ -137,40 +72,7 @@ class StatusCurrentRpc:
             self._active = asyncio.create_task(self._serve(peer)), peer
 
     def _query(self, data: bytes) -> bytes:
-        value = loads_strict(data)
-        _require(condition=type(value) is dict and canonical_bytes(value) == data)
-        body = cast("dict[str, object]", value)
-        _require(condition=set(body) == {"format", "provider_id", "start_nonce", "nonce", "check"})
-        _require(condition=body["format"] == _REQUEST and type(body["provider_id"]) is str)
-        for key in ("nonce", "start_nonce"):
-            _require(
-                condition=type(body[key]) is str
-                and _NONCE.fullmatch(cast("str", body[key])) is not None
-            )
-        provider = ProviderId(cast("str", body["provider_id"]))
-        check = AccountStatusCheckV1.model_validate(body["check"], strict=True)
-        session = self._runtime.runner_session(provider)
-        intent = self._runtime.pending_status(session, check.session_id)
-        if intent is None:
-            raise ValueError("STATUS_CURRENT_RPC_REFUSED")
-        _require(
-            condition=(
-                intent.account_id,
-                intent.operation_id,
-                intent.context_sha256,
-                intent.start_nonce,
-            )
-            == (check.account_id, check.operation_id, check.context_sha256, body["start_nonce"])
-        )
-        identity = self._producer.current(session, intent)
-        facts = asdict(identity)
-        _require(condition=set(facts) == _IDENTITY_FIELDS)
-        facts["provider_id"] = identity.provider_id.value
-        facts["release"] = loads_strict(identity.release)
-        result = canonical_bytes({"format": _REPLY, "nonce": body["nonce"], "identity": facts})
-        self._producer.revalidate(identity)
-        _require(condition=0 < len(result) <= _CAP)
-        return len(result).to_bytes(FRAME_HEADER_BYTES, "big") + result
+        return self._query_owner.query(data)
 
     async def _serve(self, peer: socket.socket) -> None:
         try:

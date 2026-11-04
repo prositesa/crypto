@@ -876,7 +876,8 @@ class DecisionContextV2(_Stored):
         context = type(self).from_bytes(
             self.to_bytes(), expected_context_hash=expected_context_hash
         )
-        return context._replay_checked(  # noqa: SLF001 - freshly reconstructed same-class instance
+        return DecisionContextV2._replay_checked(
+            context,
             expected_release_sha256=expected_release_sha256,
             expected_record_bytes=expected_record_bytes,
         )
@@ -1176,7 +1177,8 @@ class DecisionContextV3(_Stored):
         context = type(self).from_bytes(
             self.to_bytes(), expected_context_hash=expected_context_hash
         )
-        return context._replay_checked(  # noqa: SLF001 - freshly reconstructed same-class instance
+        return DecisionContextV3._replay_checked(
+            context,
             expected_release_sha256=expected_release_sha256,
             expected_record_bytes=expected_record_bytes,
         )

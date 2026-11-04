@@ -28,7 +28,7 @@ class ControlFallback:
         self._files = ControlFiles(owner, timeout_ms=timeout_ms)
         self._head: dict[str, object] | None = None
         try:
-            self._load()
+            self._head, _rows = self._files.read()
         except (OSError, ValueError, SinkFailureError):
             self.close()
             raise SinkFailureError("CONTROL_FALLBACK_UNAVAILABLE") from None
@@ -49,35 +49,22 @@ class ControlFallback:
         ControlFiles.create(owner, timeout_ms=timeout_ms)
         return cls(owner, timeout_ms=timeout_ms)
 
-    def _load(self) -> tuple[ControlRow, ...]:
-        self._head, rows = self._files.read(self._head)
-        return rows
-
     def note(self, action: str, payload: Mapping[str, object], actor: str) -> None:
         with self._files._mutex, self.owner._mutex:
             try:
                 started = self._files.start()
-                self._load()
-                if self._head is None:
-                    raise SinkFailureError("CONTROL_FALLBACK_UNAVAILABLE")  # noqa: TRY301 -- Initialization guard stays inside the failure fence.
-                pending = {**self._head, "pending": True}
-                self._files._anchor(
-                    canonical_bytes(pending) + b"\n", canonical_bytes(self._head) + b"\n", started
-                )
-                row, raw = encode_note(
-                    self._head, action, payload, actor, self.owner.clock.now_utc_ns()
-                )
-                end = cast("int", self._head["end"])
+                head, _rows = self._files.read(self._head)
+                poisoned = self._files.poison(canonical_bytes(head) + b"\n", started)
+                row, raw = encode_note(head, action, payload, actor, self.owner.clock.now_utc_ns())
+                end = cast("int", head["end"])
                 self._files.append(raw, end, started)
                 committed = {
-                    **self._head,
+                    **head,
                     "seq": row["seq"],
                     "head": row["hash"],
                     "end": end + len(raw),
                 }
-                self._files._anchor(
-                    canonical_bytes(committed) + b"\n", canonical_bytes(pending) + b"\n", started
-                )
+                self._files._anchor(canonical_bytes(committed) + b"\n", poisoned, started)
                 self._head = committed
             except (OSError, ValueError, SinkFailureError):
                 self._files._failed = True
@@ -86,7 +73,7 @@ class ControlFallback:
     def control_rows(self) -> tuple[ControlRow, ...]:
         with self._files._mutex, self.owner._mutex:
             try:
-                return self._load()
+                return self._files.read(self._head)[1]
             except (OSError, ValueError, SinkFailureError):
                 self._files._failed = True
                 raise SinkFailureError("CONTROL_FALLBACK_HELD") from None

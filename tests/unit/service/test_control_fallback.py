@@ -22,6 +22,7 @@ from trader_domain.exec_journal import SinkFailureError
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
+    from os import PathLike
     from pathlib import Path
 
     from trader_domain.clock import ManualClock
@@ -29,9 +30,11 @@ if TYPE_CHECKING:
 LOG, HEAD, TEMP = "control-notes.ejc", ".control-notes.head", ".control-notes.pending"
 ACTION = "control.stop_live"
 
+type Storage = tuple[EmergencyJournal, ControlFallback, RecordingAudit]
+
 
 @pytest.fixture
-def storage(tmp_path: Path) -> Iterator[tuple[EmergencyJournal, ControlFallback, RecordingAudit]]:
+def storage(tmp_path: Path) -> Iterator[Storage]:
     directory = tmp_path / "actual-ej"
     directory.mkdir(mode=0o700)
     owner = EmergencyJournal(
@@ -51,7 +54,7 @@ def _note(fallback: ControlFallback, owner: EmergencyJournal) -> None:
 
 
 def test_real_fsync_order_detached_readback_and_restart_without_db(
-    storage: tuple[EmergencyJournal, ControlFallback, RecordingAudit],
+    storage: Storage,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     owner, fallback, _audit = storage
@@ -90,9 +93,7 @@ def test_real_fsync_order_detached_readback_and_restart_without_db(
         reopened.close()
 
 
-def test_actual_authority_drops_before_fallback_and_never_restores_void(
-    storage: tuple[EmergencyJournal, ControlFallback, RecordingAudit],
-) -> None:
+def test_actual_authority_drops_before_fallback_and_never_restores_void(storage: Storage) -> None:
     owner, fallback, audit = storage
     state = AuthorityState(audit=audit, fallback=fallback, clock=owner.clock)
     built = package()
@@ -119,7 +120,7 @@ def test_actual_authority_drops_before_fallback_and_never_restores_void(
 @pytest.mark.parametrize("fault_at", [1, 2, 3, 4, 5])
 @pytest.mark.parametrize("fault_kind", ["failed", "late"])
 def test_every_fsync_failure_or_late_return_latches_and_never_reopens_empty(
-    storage: tuple[EmergencyJournal, ControlFallback, RecordingAudit],
+    storage: Storage,
     monkeypatch: pytest.MonkeyPatch,
     fault_at: int,
     fault_kind: str,
@@ -166,7 +167,7 @@ def test_every_fsync_failure_or_late_return_latches_and_never_reopens_empty(
     ],
 )
 def test_closed_reducing_data_and_bounds_never_persist_grants(
-    storage: tuple[EmergencyJournal, ControlFallback, RecordingAudit],
+    storage: Storage,
     action: str,
     payload: dict[str, object],
     actor: str,
@@ -213,9 +214,7 @@ def test_fresh_provision_is_explicit_and_requires_readable_empty_audit(tmp_path:
         owner.close()
 
 
-def test_isolated_old_log_prefix_cannot_remove_later_committed_note(
-    storage: tuple[EmergencyJournal, ControlFallback, RecordingAudit],
-) -> None:
+def test_isolated_old_log_prefix_cannot_remove_later_committed_note(storage: Storage) -> None:
     owner, fallback, _audit = storage
     _note(fallback, owner)
     log = fallback.directory.path / LOG
@@ -231,7 +230,7 @@ def test_isolated_old_log_prefix_cannot_remove_later_committed_note(
 
 
 def test_real_kill_after_log_fsync_leaves_required_anchor_pending(
-    storage: tuple[EmergencyJournal, ControlFallback, RecordingAudit],
+    storage: Storage,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     owner, fallback, _audit = storage
@@ -256,9 +255,7 @@ def test_real_kill_after_log_fsync_leaves_required_anchor_pending(
         ControlFallback(owner, timeout_ms=500)
 
 
-def test_capacity_refusal_durably_blocks_reopen_instead_of_losing_void(
-    storage: tuple[EmergencyJournal, ControlFallback, RecordingAudit],
-) -> None:
+def test_capacity_refusal_durably_blocks_reopen_instead_of_losing_void(storage: Storage) -> None:
     owner, fallback, _audit = storage
     for _ in range(owner.capacity // 3000 + 1):
         try:
@@ -273,3 +270,48 @@ def test_capacity_refusal_durably_blocks_reopen_instead_of_losing_void(
     fallback.close()
     with pytest.raises(SinkFailureError):
         ControlFallback(owner, timeout_ms=500)
+
+
+def test_first_temp_allocation_failure_cannot_revive_actual_voided_authority(
+    storage: Storage,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    owner, fallback, audit = storage
+    state = AuthorityState(audit=audit, fallback=fallback, clock=owner.clock)
+    built = package()
+    record = state.go_live(consent=consent(built), package=built, actor="HUMAN")
+    original, attempts = os.open, 0
+
+    def fail_first_temp(
+        path: str | bytes | PathLike[str] | PathLike[bytes],
+        flags: int,
+        mode: int = 0o777,
+        *,
+        dir_fd: int | None = None,
+    ) -> int:
+        nonlocal attempts
+        if path == ".control-notes.pending" and flags & os.O_EXCL and not attempts:
+            attempts += 1
+            raise OSError(errno.ENOSPC, "DATA first TEMP allocation failure")
+        return original(path, flags, mode, dir_fd=dir_fd)
+
+    audit.down = True
+    monkeypatch.setattr(os, "open", fail_first_temp)
+    receipt = state.void(VoidReason.STOP_LIVE, actor="HUMAN")
+    assert not state.live_authorized
+    assert not receipt.outcome.fallback_noted
+    assert attempts == 1
+    fallback.close()
+    audit.down = False
+    try:
+        restarted_fallback = ControlFallback(owner, timeout_ms=500)
+    except SinkFailureError:
+        return  # Genuine startup history refusal cannot construct a restoring owner.
+    try:
+        restarted = AuthorityState(audit=audit, fallback=restarted_fallback, clock=owner.clock)
+        assert not restarted.restore(
+            record, recovery_passed=True, current_consent_id=record.consent_id
+        )
+        assert not restarted.live_authorized
+    finally:
+        restarted_fallback.close()

@@ -23,6 +23,8 @@ historical entries are removed, user 2026-10-31).
 
 ## Now (current entries only; 2026-11-04)
 
+- **P5 E11 remaining actual configuration controls CLAIM (ROOT01a187fc / native_ej_existing / win-naji):** Cache-onlydeclaredkeys.py/deferred.py+NEWtest_e11_control_keys.py+exactgenerateddeferred-evidence rows andintegerpropertyDATA lease, basedonactualRootreportkey eafsource. PromoteexistingdocumentedE11 maxrevisions/settle/indeterminate/retrydefaults andregisterdocumentedfault/manualcontrols; verifyeffectiveP5a370E11/E6 constraints beforetypes. Report8000existingregisteredconstant remainsunchanged; no new numericpolicy/default/entryretryenable/AIrights/consumer/readiness inferred. Includegeneratedevidencetable withsamecode, no oldassertcuts. Actualconsumer/Engine/remainingdeadlinebindinglater; exactalltracked<=400orhonestHELD; Rootnative/SAMEreview/gatesneeded.
+
 - **P6 actual connection-worker parent-death guard kernel checks CLAIM (ROOT01a187fc / p6_helper_runtime / win-naji):** Cache-onlyNEWtests/unit/deploy/test_brain_worker_parent_death.py; actualunchangeddeploy/router/brain_spawn_helper.py::_worker_identity/_death_signal on realisolatedLinuxfork/parentdeath/rawstatus+pidfd/reaping, ordinaryUID1000. Exerciseguardbefore/afteroriginalparentdeathandpositivecontrol withoutfakegetppid/prctl/Rootmetadata. IsolatedcoordinatorownsONLYtestchildren/subreaperrestore/no foreignsignals; no Rootmanual/RouterOS/provider/network/credentials. DirectprimitiveevidenceONLY; fullRootbirth-beforepidfd/spawn/UIDdrop/SF1/IMAGE/P0 stillOPEN, no wholeRootclosureclaim. Officialkernelprimarydocs/read native testselectors/static first; <=400actualallfilesorHELD; Rootnativepaired/review/gatesNEXT.
 
 - **P5 E17 retained native-job owner exclusive lease (ROOT01a187fc / native_ej_existing / win-naji):** GoalA NEWsrc/trader/sys/service/retained_job.py +NEWtests/unit/service/test_retained_job.py/cache-onlyunderoriginalasyncownercache. Existingfinancialpublicationfunctions/lockorderandalloldpacketbytesuntouched. Boundcallerwaitdoesnotcanceloriginaljob; dependentborrowedStoreclosesonlyafteractualquiescence, notmerelyboundedclose-return. Rootnative/SAMEreview/finalSIZE required.
@@ -146,6 +148,7 @@ historical entries are removed, user 2026-10-31).
 
 | Task | Machine | State |
 |---|---|---|
+| P5 E11 remaining configuration controls | ROOT01a187fc / native_ej_existing / win-naji | Cache-onlyactualSettingskeypromotion/typedH+AI NEVER+generatedevidencetable, onRootreportkeydependency; effectiveplan/defaults/tests/native/review/gatesOPEN. |
 | P6 connection-worker parent death kernel controls | ROOT01a187fc / p6_helper_runtime / win-naji | NEWcache-onlyrealUID1000forkguard tests on unchangedhelper; no fakegetppid/Rootapproval; wholeRootbirthwindow/P0 stillOPEN; Rootnative/review/gatesNEXT. |
 | P5 E11 report wait key promotion | ROOT01a187fc / win-naji;44ae/eaf | Static3GREEN/SAME350codeclosed; ARM559PASS1tableFAIL→ONLYsamefailedcase1PASS86c99/docs-onlybridge; x86queued/finalSIZE/gates/minorreview/mergeOPEN. |
 | P5 E17 async financial publication ownership | ROOT01a187fc / native_ej_existing / win-naji | Original546HELD; genuineGoalA retained_job owner+8realcallbackcases, GoalB SAMEfinancialfacade+old3/bindingcases claimedBEFOREedits. Eachallfile<=400orHELD; oracles/lifetime/lease/native/review/gatesOPEN. |

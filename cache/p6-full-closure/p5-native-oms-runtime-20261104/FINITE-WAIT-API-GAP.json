@@ -1,0 +1,61 @@
+{
+  "state": "STATIC_EXISTING_PRODUCER_GAP_NOT_NATIVE_RED",
+  "bounded_actual_paths": [
+    "ExecutionStoreRuntime.core_writer registered wait",
+    "Runtime native binding verification using writer.call(... wait_timeout_ms=captured_budget)",
+    "OMS.acknowledge uses actual DbJournal.timeout_ms"
+  ],
+  "original_unbounded_paths": "NativeOmsPublication.fill/outcome -> native risk repository -> RiskPublicationRepository owner.call without timeout. Native financial lock-before-writer ordering must not be reversed by wrapping the whole operation on writer thread.",
+  "relevant_original_call_sites": [
+    {
+      "path": "src/trader/store/writer_thread.py",
+      "line": 97,
+      "source": "self.call",
+      "unbounded_default": "WriterThread.call wait_timeout_ms=None"
+    },
+    {
+      "path": "src/trader/store/repos/risk_publication.py",
+      "line": 206,
+      "source": "self.owner.call",
+      "unbounded_default": "WriterThread.call wait_timeout_ms=None"
+    },
+    {
+      "path": "src/trader/store/repos/risk_publication.py",
+      "line": 358,
+      "source": "self.owner.call",
+      "unbounded_default": "WriterThread.call wait_timeout_ms=None"
+    },
+    {
+      "path": "src/trader/store/repos/risk_publication.py",
+      "line": 441,
+      "source": "self.owner.call",
+      "unbounded_default": "WriterThread.call wait_timeout_ms=None"
+    },
+    {
+      "path": "src/trader/store/repos/risk_publication.py",
+      "line": 669,
+      "source": "original_writer.call",
+      "unbounded_default": "WriterThread.call wait_timeout_ms=None"
+    },
+    {
+      "path": "src/trader/execution/oms.py",
+      "line": 443,
+      "source": "original_writer.call",
+      "unbounded_default": "WriterThread.call wait_timeout_ms=None"
+    },
+    {
+      "path": "src/trader/execution/oms.py",
+      "line": 598,
+      "source": "original_writer.call",
+      "unbounded_default": "WriterThread.call wait_timeout_ms=None"
+    },
+    {
+      "path": "src/trader/execution/oms.py",
+      "line": 713,
+      "source": "original_writer.call",
+      "unbounded_default": "WriterThread.call wait_timeout_ms=None"
+    }
+  ],
+  "required_next": "Root claim existing native financial publication wait-owner API propagation and tests; no additional file edited by author. Do not wire this component as fully finite operational Engine owner before that debt is resolved.",
+  "late_commit": "Existing caller timeout does not cancel submitted native Store job; no rollback/physical cleanup/retry guarantee invented."
+}

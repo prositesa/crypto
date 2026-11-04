@@ -1,0 +1,26 @@
+{
+  "scope": "P5a370E11 existing report_wait_ms8000 classH promotion, no transaction timeout",
+  "before": {
+    "src/trader/config/keys.py": "53811d7de2f3dc5a01963ebaee32f4e70d2a4e2c3e8ede093c48594a122bafa1",
+    "src/trader/config/deferred.py": "7386492eaac4368d693cc49b1f957de2bd2c4687db4a16582f0c1933747933da",
+    "tests/unit/config/test_properties.py": "ccae5fe3998308cb4aa6142f37d4d1c6257f67d03c034151740f3f52ac8d2ce2"
+  },
+  "files": {
+    "src/trader/config/keys.py": "b14e2d576d681f4bb2695d1f7e2fd017a74dea59b0b53f103fdf2348f388f00d",
+    "src/trader/config/deferred.py": "117c92e73b9220b059279504fa5a22ca9e0f87bcacb77eaaad4fa554515978e4",
+    "tests/unit/config/test_properties.py": "f7914feb911ccb8531c3977e95ba9065174dde107cec696cd4ed92de4f9eadda",
+    "tests/unit/config/test_report_wait_key.py": "dff6071d614a17207c712757233917665a2192c46b172ce0ddf0d438fa2596e4"
+  },
+  "checks": [
+    {
+      "command": [
+        "ruff",
+        "check",
+        "--no-cache"
+      ],
+      "exit": 1
+    }
+  ],
+  "native": "NEXT",
+  "phase_closed": false
+}

@@ -1,0 +1,32 @@
+FFFF                                                                     [100%]
+================================== FAILURES ===================================
+__ test_selected_blob_lookup_failure_stops_before_any_import_or_base_change ___
+tests\unit\scaffold\test_sync_state.py:2372: in test_selected_blob_lookup_failure_stops_before_any_import_or_base_change
+    with pytest.raises(sync.SyncError, match="injected lookup failure"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE SyncError
+____________ test_sync_parses_the_recoverable_base_once_per_round _____________
+tests\unit\scaffold\test_sync_state.py:2290: in test_sync_parses_the_recoverable_base_once_per_round
+    assert reads == [laptop.state_dir]
+E   AssertionError: assert [WindowsPath(.../sync-state')] == [WindowsPath(.../sync-state')]
+E     
+E     Left contains one more item: WindowsPath('C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/sync-incremental-performance-20261104/root-baseline/pytest-temp-v2/test_sync_parses_the_recoverab0/laptop/.git/sync-state')
+E     Use -v to get more diff
+_ test_uncached_frozen_copies_scan_every_body_but_import_only_new_unique_bytes[False] _
+tests\unit\scaffold\test_sync_state.py:2342: in test_uncached_frozen_copies_scan_every_body_but_import_only_new_unique_bytes
+    assert len(imported) == int(new_body)
+E   AssertionError: assert 1 == 0
+E    +  where 1 = len([b'blob\ndata 3072\nalready stored evidence\nalready stored evidence\nalready stored evidence\nalready stored evidence...ored evidence\nalready stored evidence\nalready stored evidence\nalready stored evidence\nalready stored evidence\n\n'])
+E    +  and   0 = int(False)
+_ test_uncached_frozen_copies_scan_every_body_but_import_only_new_unique_bytes[True] _
+tests\unit\scaffold\test_sync_state.py:2344: in test_uncached_frozen_copies_scan_every_body_but_import_only_new_unique_bytes
+    assert imported[0].count(b"blob\n") == 1
+E   AssertionError: assert 6 == 1
+E    +  where 6 = <built-in method count of bytes object at 0x0000029B4F183020>(b'blob\n')
+E    +    where <built-in method count of bytes object at 0x0000029B4F183020> = b'blob\ndata 3200\nnew independent evidence\nnew independent evidence\nnew independent evidence\nnew independent evide...tored evidence\nalready stored evidence\nalready stored evidence\nalready stored evidence\nalready stored evidence\n\n'.count
+=========================== short test summary info ===========================
+FAILED tests/unit/scaffold/test_sync_state.py::test_selected_blob_lookup_failure_stops_before_any_import_or_base_change
+FAILED tests/unit/scaffold/test_sync_state.py::test_sync_parses_the_recoverable_base_once_per_round
+FAILED tests/unit/scaffold/test_sync_state.py::test_uncached_frozen_copies_scan_every_body_but_import_only_new_unique_bytes[False]
+FAILED tests/unit/scaffold/test_sync_state.py::test_uncached_frozen_copies_scan_every_body_but_import_only_new_unique_bytes[True]
+4 failed in 29.62s

@@ -1,0 +1,22 @@
+{
+  "changed_existing_functions": {
+    "src/trader/execution/oms.py": [
+      "OMS.verify_native_owner",
+      "OMS.prepare_fill",
+      "OMS.prepare_order_outcome"
+    ],
+    "src/trader/store/repos/risk_publication.py": [
+      "RiskPublicationRepository.head_digest",
+      "RiskPublicationRepository.load"
+    ]
+  },
+  "all_other_function_AST_exact": true,
+  "all_changed_functions_normalize_exactly_to_original_default_or_read_body": true,
+  "all_durable_write_functions_fences_transactions_payloads_original_AST": true,
+  "native_financial_store_seals_and_original_zeroarg_calls_unchanged": true,
+  "risk_wiring_and_durable_repository_not_edited": true,
+  "defaults": "None retains exact original zeroarg WriterThread.call shape in financial paths; no finite postcommit checks. OMS read phase uses original journal caller wait, owner-thread nested reads stay inline.",
+  "new_test_asserts": 21,
+  "test_ast_sha256": "04b895bbab2686fea64ad912c3793e3e6672d709b1b316e74ec100f5522943f4",
+  "no_test_native_import_execution": true
+}

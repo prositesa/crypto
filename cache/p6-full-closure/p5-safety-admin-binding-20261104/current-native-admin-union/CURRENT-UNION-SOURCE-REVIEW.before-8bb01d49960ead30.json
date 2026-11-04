@@ -1,0 +1,80 @@
+{
+  "schema": "same-integrated-current-safety-admin-union-source-review-v1",
+  "reviewer": "/root/p7_integrated_review",
+  "state": "CURRENT_UNION_SOURCE_CLOSED0_NATIVE_RUNNING",
+  "source_closed": true,
+  "merge_ready": false,
+  "phase_acceptance": false,
+  "frozen_input": {
+    "head": "733450c2e6f7bd325ae1fa90551aac3aa71caa5f",
+    "files": 2063,
+    "archive_sha256": "4af0479cc923155fb5f81ad2a5eca5cdb74a034b5ef059bfa8832b41470778c9",
+    "manifest_sha256": "7011b9d1e7d6aab7a044f266d9f3b017d741b4327a0f2e55c39ee6e63b067ab4",
+    "ordinary_Core_parent": "21eeb93f10169d6374adb1caef9ccd8638e8e973",
+    "ordinary_Safety_parent": "1b408bcfef6d9fe92d3b4f4725b31f8a9512499b",
+    "ordinary_parent_union": "cc1ab913877541643702b553b5135c049e9122bd"
+  },
+  "exact_Goal_B_adopted_pins": {
+    "src/trader/sys/service/admin_composition.py": "cb320c276eb1b10ee47d87980b622167343168b10c683bd8b1589748aadfa7c5",
+    "src/trader/sys/service/app.py": "5175b5e61f85ae81e0857ac0c2fd4ed3eb168316ae7a1b60dab9adbe887ddc83",
+    "tests/unit/service/test_admin_composition.py": "15776a80e5afd8fd85f7072df769f528ea57196ab0abed4d2d8821d8ff6e749c",
+    "tests/unit/service/test_safety_admin_binding.py": "884ebf51b9acfefb9f47f1b69b3fa11d3b61e9b3250b3bccbd5e0048d091da5c"
+  },
+  "current_Core_Safety_EJ_kernel_pins": {
+    "src/trader/sys/service/server.py": "023e6b0af37a54be7b7cb3e18a03fb148d6a4412374b8109beb7c21f818029b4",
+    "tests/unit/service/test_core_shutdown_owner.py": "143af85c5f5af4bd81aa2c44e8811ccf7d277b6ca88163b90f5271190f3fe848",
+    "src/trader/sys/service/safety_runtime.py": "5d9001cdd6e824d1d5429f431b1ef9c1e86b603fe34f9afc541202ace96737d1",
+    "tests/unit/service/test_safety_runtime.py": "cbe7a8fc50a94b9097a589b1e0eff1eec905903a4bc8e3d76e707040f2e31d63",
+    "src/trader/execution/ejournal.py": "103cf261851d0c50c35bf98b1c215d55f82f954f52b8aec379b26b61de740220",
+    "src/trader/sys/service/kernel_boot.py": "a8677e727ff617d03a0815b10e4cfc7fab055edf31ff7aaaa4892e8c282e5646"
+  },
+  "independent_source_checks": {
+    "GoalB_fourfiles_exact_cached_25010": true,
+    "dependency_only_cached_oldserver_not_copied": true,
+    "current_21e_server_and_case_hashes_exact": true,
+    "all_server_other_definitions_AST_exact_to24a": true,
+    "original_consumer_cleanup_AST_exact": true,
+    "new_before_stage_normalized_whole_core_test_module_AST_exact_to24a": true,
+    "original78byte_deadline_control_exact": true,
+    "same_original_GoalB8_assert_payload_signature_proof_reused": true,
+    "Safety1b_source_and_original_causal_test_byteexact_to_qualified11_each": true,
+    "actual_AdminReads_accepts_optional_actual_authority_keyword": "Verified actual32e source signature; default authority=None/risk=None. No desired or proxy Authority fabricated."
+  },
+  "before_exception_edge": {
+    "id": "P5-CORE-SHUTDOWN-02",
+    "source_disposition": "REPAIRED_SOURCE_PENDING_CURRENT_NATIVE_FOURTH_STAGE",
+    "mechanism": "close stops admission and creates ONE retained task; _finish_close captures/clears before hook, invokes it synchronously before first await, then original consumer cleanup. Error stays in same task, no before/dispose/tail callback retry or later cleanup/resource-success claim.",
+    "safe_scheduling_scope": "RAM end is established by actual hook execution in the retained task, not by setting _closing, creating task, caller cancellation or deadline return alone. Pending or failed task keeps shutdown_debt. No hard synchronous revocation before the task runs, no hard native syscall preemption, no completed cleanup on timeout.",
+    "new_control": "Same current failure function adds before as fourth stage. Before case asserts endpoint still exists/product debt before explicit fixture-only await original() removes the endpoint. Cleanup cannot change its earlier product failure/debt verdict. Old three case bodies/assertions normalize exactly."
+  },
+  "whole_borrowed_owner_composition": {
+    "actual_factory": "Successful adoption captures actual safety.control.authority and its actual end_lifetime bound method once; same authority passed to StoreAdminReads. Shutdown invokes no later I/O getter. No GO LIVE, restore, provisioning, second Store/Writer or effect/grant created.",
+    "owner_order": "Exact CoreServer gets owned.aclose before start. Front stack heartbeat -> server.close; ONE retained finish task: captured RAM end -> actual clients/subscriptions/writers quiesce -> Safety close (RAM/fallback/EJ) -> original runtime/hub/transports/Store/vault stack. Nonexact injected ServerPort keeps old stack path.",
+    "exceptions": "Resource-close/tail callbacks clear before invocation. Failed before/native cleanup/disposal/tail keeps task error+debt and forbids later callbacks; borrowed owners remain retained rather than disposed under nonquiescent clients. Constructor/adoption failures occur before server start and close owned Safety, leave borrowed Store lifetime to existing service owner.",
+    "lifetime_limits": "Task/event-loop/process supervision must retain or resolve debt; process exit is not evidence of completed cleanup. No automatic recovery or successful shutdown assertion from pending/failed task."
+  },
+  "static": {
+    "current_package_receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-safety-admin-binding-20261104\\current-native-admin-union\\CURRENT-UNION-STATIC.json",
+    "sha256": "2643308f398f6e1997143fbf86530dd891be5925d03017c53c4cc510275d8ed6",
+    "scoped_Ruff_format_strict_mypy3_exit0": true,
+    "before_once_repair_receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-safety-admin-binding-20261104\\before-callback-once-repair\\REPAIR-STATIC.json",
+    "repair_sha256": "532b6743f249ad13d876a15155214c0ae4eec134005e9a3289e2bcb7447e2700"
+  },
+  "native_status": {
+    "current_union": "RUNNING, no pass or closure inferred; Root owns terminal receipt. Intended current binding8/Core6/Safety11 plus concretely affected service/global11 architecture scopes.",
+    "old_scopes": "Historical24a5 each+affected81x86 and Safety1b11 each stay own frozen qualified scopes; source changes do not turn these into current combined totals.",
+    "early_stop": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-safety-admin-binding-20261104\\current-native-admin-union\\EARLY-LAUNCH-HARNESS-STOP.json",
+      "sha256": "a9f101e8a5d0dbf63c833b85a9c6084d49a5f4023874c88e0a75245fb00cc19e",
+      "state": "UNQUALIFIED_HARNESS_STOP_BEFORE_TEST_EXECUTION",
+      "cause": "Manifest absent because first dependent launch preceded freeze completion; no Docker/router/test launched. Freeze8092 actual2063/ZIP completed; only previously unstarted scope relaunched."
+    }
+  },
+  "remaining": [
+    "Actual current native terminal result, especially before fourth stage and real coupled Safety/default factory closure on same source.",
+    "Current-main/config/dependency identity and final actual metadata-inclusive SIZE for genuine split goals; aggregate641+ is still no singleCORE400 PR.",
+    "Current affected architecture then authoritative whole current-source gate, final readiness review/verified expected-head merge.",
+    "Real Core1001/Portal/native-role/deployment/production initialization/boot recovery/rotation/Engine/effects/risk/recon/SI9/LIVE/P0/fullP5/P6 remain OPEN."
+  ],
+  "actions": "Read frozen/cached source and AST/hash metadata only. No tests/project imports/native/Docker/Git/WT/source/docs/grants edits or new agents."
+}

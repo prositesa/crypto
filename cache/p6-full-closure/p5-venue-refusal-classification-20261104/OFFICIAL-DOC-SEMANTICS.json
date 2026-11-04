@@ -1,0 +1,39 @@
+{
+  "checked_date": "2026-11-04",
+  "sources": [
+    {
+      "url": "https://bybit-exchange.github.io/docs/v5/error",
+      "codes": {
+        "110009": "conditional/stop order count limit",
+        "110092": "rising trigger requested below/equal current price",
+        "110093": "falling trigger requested above/equal current price"
+      },
+      "inference": "These request constraints give existing REJECTED classification; no automatic retry authority"
+    },
+    {
+      "url": "https://www.okx.com/docs-v5/en/",
+      "sections": [
+        "API error codes",
+        "Trade error codes",
+        "Transaction Timeouts"
+      ],
+      "codes": {
+        "50120": "key lacks permission for requested API operation; existing auth HALT class",
+        "50036": "request deadline precedes current server time",
+        "50037": "expired request; transaction-timeout rule discards requests beyond expTime",
+        "51112": "close size exceeds available position size",
+        "51134": "close request conflicts with reduce-only holdings/pending-order constraints",
+        "51065": "algo client identifier collision; prior order state needs reconciliation"
+      },
+      "inference": "Four request/close constraints REJECTED; permission AUTH_OR_CLOCK/HALT; duplicate STATE_CONFLICT, no nonexecution or resend assertion"
+    },
+    {
+      "url": "https://bybit-exchange.github.io/docs/v5/order/create-order",
+      "section": "Response parameters",
+      "inference": "Success acknowledgement remains asynchronous; no classifier/ACK/fill change"
+    }
+  ],
+  "primary_sources_only": true,
+  "no_exchange_api_call": true,
+  "wording": "Paraphrases of selected error semantics, not a mirrored full manual"
+}

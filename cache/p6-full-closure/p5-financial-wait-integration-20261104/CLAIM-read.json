@@ -1,0 +1,9 @@
+{
+  "parent_before_code_claim": "96300b299",
+  "effective": "P5a370 E11 E17 AM3 AM5 QSI3A3",
+  "scope": "Only OMS + RiskPublicationRepository read/prepare goal and focused test; risk_wiring/durable_repository intentionally untouched",
+  "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-safety-current-callers1\\source",
+  "source_head": "1b408bcfe",
+  "safety_rationale": "Native financial write/postcommit checks retain zero-argument original unbounded behavior; no transaction timeout, outer writer wrapper or financial lock release with unknown commit.",
+  "operational_bound": "OMS order metadata/preparation reuses its actual existing DbJournal.timeout_ms, not a new wholefinancialdeadline. Risk repository readonly callers explicitly supply validated operational wait; no default numeric bound/configkey invented."
+}

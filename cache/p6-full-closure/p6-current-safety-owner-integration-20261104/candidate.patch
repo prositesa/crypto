@@ -1,0 +1,359 @@
+--- a/src/trader/sys/service/app.py
++++ b/src/trader/sys/service/app.py
+@@ -204,7 +204,7 @@
+         socket_gid=grp.getgrnam("coresock").gr_gid,
+         log=log,
+         brain_factory=production_brain,
+-        server_factory=AdminServerFactory(store),
++        server_factory=AdminServerFactory(store, settings=settings),
+     )
+ 
+ 
+@@ -389,7 +389,7 @@
+         ports.log.emit("brain", state="REFUSED", reason="OWNER_OR_CONTEXT_UNAVAILABLE")
+ 
+ 
+-async def run_service(
++async def run_service(  # noqa: PLR0915 -- One actual Core/Brain/shared-owner lifetime.
+     settings: Settings,
+     ports: ServicePorts,
+     *,
+@@ -400,6 +400,8 @@
+     halted = asyncio.Event() if stop is None else stop
+     health = HealthState(ports)
+     owned = AsyncExitStack()
++    shutdown = owned
++    brain_owned = owned
+     owned.callback(ports.vault.close)
+     owned.callback(ports.store.close)
+     installed: tuple[signal.Signals, ...] = ()
+@@ -445,11 +447,18 @@
+             socket_gid=ports.socket_gid,
+             allowed_uids=frozenset(settings.bootstrap.ipc.allowed_peer_uids),
+         )
+-        owned.push_async_callback(server.close)
++        if type(server) is CoreServer:
++            brain_owned = AsyncExitStack()
++            server.before_disposal(brain_owned.aclose)
++            server.after_quiescence(owned.aclose)
++            shutdown = AsyncExitStack()
++            shutdown.push_async_callback(server.close)
++        else:
++            owned.push_async_callback(server.close)
+         await server.start()
+-        await _start_brain(settings, ports, owned, runtime.hub, runtime.exchange_time, server)
++        await _start_brain(settings, ports, brain_owned, runtime.hub, runtime.exchange_time, server)
+         heartbeat = Heartbeat(Path(settings.bootstrap.paths.run_dir))
+-        owned.callback(heartbeat.close)
++        shutdown.callback(heartbeat.close)
+         health.service_state = "RUNNING"
+         ports.log.emit("service", state="RUNNING")
+         await _pulse(halted, heartbeat, health, settings.get(RUNTIME_HEARTBEAT_INTERVAL_S))
+@@ -461,7 +470,7 @@
+         finally:
+             try:
+                 async with asyncio.timeout(settings.bootstrap.service.shutdown_timeout_s):
+-                    await owned.aclose()
++                    await shutdown.aclose()
+             finally:
+                 for signum in installed:
+                     asyncio.get_running_loop().remove_signal_handler(signum)
+--- a/src/trader/sys/service/server.py
++++ b/src/trader/sys/service/server.py
+@@ -12,7 +12,7 @@
+ import stat
+ import struct
+ from collections import deque
+-from collections.abc import Callable, Collection
++from collections.abc import Awaitable, Callable, Collection
+ from contextlib import suppress
+ from dataclasses import dataclass
+ from pathlib import Path
+@@ -170,7 +170,14 @@
+         self._writers: set[asyncio.StreamWriter] = set()
+         self._inode: tuple[int, int] | None = None
+         self._closing = False
+-        self._close_lock = asyncio.Lock()
++        self._cleanup_task: asyncio.Task[None] | None = None
++        self._owned_shutdown: Callable[[], None] | None = None
++        self._before_shutdown: Callable[[], None] | None = None
++        self._after_quiescence: Callable[[], Awaitable[None]] | None = None
++        self._shutdown_registered = self._after_registered = self._start_attempted = False
++        self._close_complete = False
++        self._before_disposal: Callable[[], Awaitable[None]] | None = None
++        self._dependents_registered = False
+ 
+     def bind_brain_admin(self, admin: BrainAdmin) -> None:
+         if (
+@@ -217,6 +224,39 @@
+             await writer.drain()
+         return True
+ 
++    def own_shutdown(
++        self, callback: Callable[[], None], *, before: Callable[[], None] | None = None
++    ) -> None:
++        """Adopt one synchronous resource close and captured RAM revocation."""
++        if not callable(callback):
++            raise TypeError("owned shutdown callback must be callable")
++        if before is not None and not callable(before):
++            raise TypeError("RAM shutdown callback must be callable")
++        if self._closing or self._start_attempted or self._shutdown_registered:
++            raise RuntimeError("owned shutdown already registered, started or closed")
++        self._owned_shutdown, self._before_shutdown = callback, before
++        self._shutdown_registered = True
++
++    def after_quiescence(self, callback: Callable[[], Awaitable[None]]) -> None:
++        """Adopt the service's borrowed-owner stack before start, without recursion."""
++        if not callable(callback):
++            raise TypeError("quiescence callback must be callable")
++        if self._closing or self._start_attempted or self._after_registered:
++            raise RuntimeError("quiescence callback already registered, started or closed")
++        self._after_quiescence, self._after_registered = callback, True
++
++    @property
++    def shutdown_debt(self) -> bool:
++        return self._closing and not self._close_complete
++
++    def before_disposal(self, callback: Callable[[], Awaitable[None]]) -> None:
++        """Retain dependent owners until they quiesce, before disposing shared safety."""
++        if not callable(callback):
++            raise TypeError("dependent cleanup must be callable")
++        if self._closing or self._start_attempted or self._dependents_registered:
++            raise RuntimeError("dependent cleanup already registered, started or closed")
++        self._before_disposal, self._dependents_registered = callback, True
++
+     @property
+     def path(self) -> Path:
+         return self._path
+@@ -272,6 +312,7 @@
+     async def start(self) -> None:
+         if self._server is not None or self._closing:
+             raise RuntimeError("server already started or closed")
++        self._start_attempted = True
+         await self._prepare_path()
+         if self._closing:
+             raise RuntimeError("server closed while preparing the endpoint")
+@@ -338,8 +379,36 @@
+         task.add_done_callback(self._tasks.discard)
+ 
+     async def close(self) -> None:
+-        async with self._close_lock:
+-            await self._close_owned()
++        if type(self) is BrainServer:
++            async with self._close_lock:
++                await self._close_owned()
++            return
++        self._closing = True  # Stop admission before RAM revocation or consumer cancellation.
++        if self._cleanup_task is None:
++            self._cleanup_task = asyncio.create_task(self._finish_close())
++            self._cleanup_task.add_done_callback(self._observe_cleanup)
++        await asyncio.shield(self._cleanup_task)  # Once: the caller's deadline is authoritative.
++
++    @staticmethod
++    def _observe_cleanup(task: asyncio.Task[None]) -> None:
++        if not task.cancelled():
++            task.exception()  # Retain task/error/debt without an unobserved-task warning.
++
++    async def _finish_close(self) -> None:
++        before, self._before_shutdown = self._before_shutdown, None
++        if before is not None:
++            before()
++        await self._close_owned()
++        dependent, self._before_disposal = self._before_disposal, None
++        if dependent is not None:
++            await dependent()
++        callback, self._owned_shutdown = self._owned_shutdown, None
++        if callback is not None:
++            callback()
++        after, self._after_quiescence = self._after_quiescence, None
++        if after is not None:
++            await after()
++        self._close_complete = True
+ 
+     async def _close_owned(self) -> None:
+         self._closing = True
+--- /dev/null
++++ b/tests/unit/service/test_current_safety_owner_integration.py
+@@ -0,0 +1,182 @@
++"""Actual Core/Brain/Safety resource owners with explicit offline business DATA.
++
++Current installation/boot-domain/profile/UID-group fixture inputs are synthetic;
++getuid/stat/Store/EJ/journal/socket lifetimes are real. No provider/SO_PEERCRED,
++Root approval, readiness, production market/API, canary or target claim follows.
++"""
++
++from __future__ import annotations
++
++import asyncio
++import os
++from contextlib import asynccontextmanager
++from dataclasses import replace
++from types import MethodType
++from typing import TYPE_CHECKING
++
++import pytest
++
++from tests.unit.brain.short_paths import tmp_path as tmp_path  # noqa: PLC0414
++from tests.unit.marketdata.hubrig import make_hub
++from tests.unit.service.test_app import make_ports
++from tests.unit.service.test_brain_account_context import files as files  # noqa: PLC0414
++from tests.unit.service.test_brain_account_production import _factory_inputs, _released
++from tests.unit.service.test_brain_account_status import status_files as status_files  # noqa: PLC0414
++from trader.admin.ctl.market_wiring import MarketRuntime
++from trader.store import core_database_settings
++from trader.store.runtime import ExecutionStoreRuntime
++from trader.sys.service import admin_composition, app, brain
++from trader.sys.service.safety_runtime import SafetyRuntime
++from trader.sys.service.server import BrainServer, CoreServer
++
++if TYPE_CHECKING:
++    from collections.abc import AsyncIterator, Callable
++    from pathlib import Path
++
++    from trader.admin.ctl.market_wiring import MarketConfig
++    from trader.config.settings import Settings
++    from trader.sys.service.brain import BrainLog
++    from trader.sys.service.server import PublicMarketHub
++    from trader_domain.clock import Clock
++    from trader_domain.health_wire import CoreHealth
++
++
++def has_cleanup_debt(server: CoreServer) -> bool:
++    return server.shutdown_debt
++
++
++@pytest.mark.usefixtures("status_files")
++@pytest.mark.parametrize("cancel", [False, True])
++def test_actual_core_brain_and_safety_debt_quiesce_before_shared_store_disposal(  # noqa: PLR0915 -- Complete actual-owner lifetime.
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, cancel: bool
++) -> None:
++    settings, clock, _ = _factory_inputs(tmp_path, monkeypatch)
++    events: list[str] = []
++    ports = make_ports(events, clock=clock)
++    budget = settings.values["exec.journal.db_timeout_ms"]
++    assert type(budget) is int
++    store = ExecutionStoreRuntime(clock, journal_timeout_ms=budget)
++    emergency = tmp_path / "emergency-DATA"
++    emergency.mkdir(mode=0o700)
++    store.open_writer(
++        core_database_settings(settings.bootstrap.data_path()), wait_for_dead_holder=True
++    )
++    SafetyRuntime.provision_fresh(settings, store, emergency).close()
++    store.close()
++    store = ExecutionStoreRuntime(clock, journal_timeout_ms=budget)
++    monkeypatch.setattr(admin_composition, "EMERGENCY_DIRECTORY", emergency)
++    market = make_hub()
++    cores: list[CoreServer] = []
++    brains: list[brain.BrainService] = []
++
++    class Wiring:
++        def market_settings(self) -> MarketConfig:
++            raise AssertionError("Command metadata is outside this lifecycle DATA fixture")
++
++        @asynccontextmanager
++        async def runtime(self, clock: Clock, **_kwargs: object) -> AsyncIterator[MarketRuntime]:
++            try:
++                yield MarketRuntime(
++                    hub=market.hub,
++                    rest=market.owned_clock.metered,
++                    clock=clock,
++                    waiter=market.waiter,
++                    policy=market.policy,
++                    exchange_time=market.owned_clock.service.exchange_time,
++                )
++            finally:
++                await market.hub.stop()
++                events.append("market.closed")
++
++    async def case() -> None:  # noqa: PLR0915 -- Keep shared-owner ordering assertions together.
++        stop, entered, release = asyncio.Event(), asyncio.Event(), asyncio.Event()
++        factory = admin_composition.AdminServerFactory(store, settings=settings)
++
++        def core(
++            hub: PublicMarketHub,
++            health: Callable[[], CoreHealth],
++            *,
++            path: Path,
++            socket_gid: int,
++            allowed_uids: frozenset[int],
++        ) -> CoreServer:
++            result = factory(
++                hub, health, path=path, socket_gid=socket_gid, allowed_uids=allowed_uids
++            )
++            assert type(result) is CoreServer
++            cores.append(result)
++            return result
++
++        def make_brain(settings: Settings, clock: Clock, log: BrainLog) -> brain.BrainService:
++            result = brain.production_brain(settings, clock, log)
++            assert type(result.server) is BrainServer
++            original = result._close_existing_components
++
++            async def held() -> None:
++                entered.set()
++                await release.wait()
++                await original()
++                events.append("brain.closed")
++
++            monkeypatch.setattr(result, "_close_existing_components", held)
++            brains.append(result)
++            return result
++
++        real_write = app.Heartbeat.write
++
++        def pulse(owner: app.Heartbeat, value: CoreHealth) -> None:
++            real_write(owner, value)
++            assert cores[0]._brain_admin is brains[0].admin
++            assert brains[0].server._server is not None
++            stop.set()
++
++        monkeypatch.setattr(app.Heartbeat, "write", pulse)
++        actual = replace(
++            ports, store=store, wiring=Wiring(), server_factory=core, brain_factory=make_brain
++        )
++        service = asyncio.create_task(app.run_service(settings, actual, stop=stop))
++        try:
++            async with asyncio.timeout(settings.bootstrap.service.shutdown_timeout_s):
++                await entered.wait()
++            server = cores[0]
++            callback = server._owned_shutdown
++            assert isinstance(callback, MethodType)
++            safety = callback.__self__
++            assert type(safety) is SafetyRuntime
++            ej = safety.emergency
++            authority = safety._control._authority
++            assert authority is not None
++            assert authority._ended
++            assert has_cleanup_debt(server)
++            assert not ej._closed
++            assert os.fstat(ej._file).st_size == ej.capacity
++            assert store.core_writer.clock is clock
++            assert "market.closed" not in events
++            if cancel:
++                service.cancel()
++                with pytest.raises(asyncio.CancelledError):
++                    await service
++                assert has_cleanup_debt(server)
++                assert not ej._closed
++                assert store.core_writer.clock is clock
++            release.set()
++            if not cancel:
++                assert await service == 0
++            async with asyncio.timeout(settings.bootstrap.service.shutdown_timeout_s):
++                await server.close()
++            assert not has_cleanup_debt(server)
++            assert safety._emergency._closed
++            assert brains[0].runtime.available is False
++            assert not brains[0].server.path.exists()
++            assert not server.path.exists()
++            assert events.index("brain.closed") < events.index("market.closed")
++            _released(settings, clock)
++        finally:
++            release.set()
++            await asyncio.gather(service, return_exceptions=True)
++            if cores:
++                async with asyncio.timeout(settings.bootstrap.service.shutdown_timeout_s):
++                    await cores[0].close()
++            store.close()
++
++    asyncio.run(case())

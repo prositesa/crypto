@@ -1,0 +1,101 @@
+{
+  "state": "SOURCE_READY_STATIC_ONLY",
+  "claim": "main e95332cd9 / ROOT01a187fc / native_ej_existing / win-naji",
+  "files": {
+    "src/trader/adapters/bybit/outcomes.py": {
+      "before_sha256": "789c85d0d6847b52694c1e496b4b6be03ed8b7b8eb515044822d569062e792bc",
+      "after_sha256": "b039177fe76ed9e67c9b562accb9e09a2da2adc8b3cbf50f752d1831cf672004"
+    },
+    "src/trader/adapters/okx/outcomes.py": {
+      "before_sha256": "a406597955a7fe8dbd6587bd020060cfa0d85ff3ef5c926e77bb49f24443d2a7",
+      "after_sha256": "4510bd003220eae032ba5aa278fcead43a905b35834fad8db20059fdbea49de7"
+    },
+    "tests/unit/adapters/bybit/test_write_refusal_catalogue.py": {
+      "before_sha256": null,
+      "after_sha256": "0182093559c9de6c6c1a3cd333817c1c3b688bd13f9ea87c7e89453a63b7f550"
+    },
+    "tests/unit/adapters/okx/test_write_refusal_catalogue.py": {
+      "before_sha256": null,
+      "after_sha256": "67bbf8decda03d36aab22b9494855abd77898ce305a9e1c44cb72f966eced979"
+    }
+  },
+  "scope": "MV17/MV18 existing Bybit_LINEAR/OKX_SWAP write classifier catalogues only, current MV/FV amendments pinned; no FV grants/product activation, exchange/network sends or retry policy change",
+  "new_code_semantics": {
+    "src/trader/adapters/bybit/outcomes.py": {
+      "WRITE_REJECTED_CODES": [
+        110009,
+        110092,
+        110093
+      ],
+      "WRITE_HALT_CODES": [],
+      "WRITE_CONFLICT_CODES": []
+    },
+    "src/trader/adapters/okx/outcomes.py": {
+      "WRITE_REJECTED_CODES": [
+        50036,
+        50037,
+        51112,
+        51134
+      ],
+      "WRITE_HALT_CODES": [
+        50120
+      ],
+      "WRITE_CONFLICT_CODES": [
+        51065
+      ]
+    }
+  },
+  "critical_51065": "STATE_CONFLICT; existing algo identifier may denote an earlier accepted order. Keep reconciliation/query-by-id uncertainty; no REJECTED/nonexecution or automatic resend claim.",
+  "expiry": "50036/50037 use existing REJECTED class on valid response; no clock-resync/HALT or automatic retry added. Official transaction-timeout behavior is recorded as supporting inference.",
+  "source_test_diff": 180,
+  "with_four_coordination_lines": 184,
+  "new_cases": 62,
+  "proof": {
+    "path": "source-and-scope-proof.json",
+    "sha256": "3c6060450752449df3be1dc4b8de7946bbb3e08e3ebd929e545cb67f4bfebb07"
+  },
+  "official_docs": {
+    "path": "OFFICIAL-DOC-SEMANTICS.json",
+    "sha256": "eee9272178d75342892e68fdef4eac61b449e89d20e24872647a711c5dabc6f5",
+    "primary_only": true
+  },
+  "inputs": {
+    "path": "readonly-input-pins.json",
+    "sha256": "e668457b43a82193c422750be8cb9baafb647f26cc1b2bb081e4ec12eecc5ccb"
+  },
+  "selectors": {
+    "path": "selectors.json",
+    "sha256": "a2f5cdc04bcb7f90982c21c15d47fc7568f46fea7236215fbb3c89c6f26e2d20"
+  },
+  "baseline": {
+    "path": "baseline-v1/SOURCE_READY.json",
+    "sha256": "f05760e65a92a5a66eaaae317297c62aebd6fa81ce77cf6af2cdeb5ba57e16fe",
+    "native": "UNRUN / ROOT old-source causal regression first"
+  },
+  "statics": {
+    "ruff_check_format": {
+      "path": "ruff-first.json",
+      "sha256": "8012a93fa3f9302ff71f01d4e1705cdd7351a42730617552d4f709dcbd354280",
+      "all8_exit0": true
+    },
+    "strict_mypy": {
+      "path": "mypy-first.json",
+      "sha256": "7401e1f06253a95d15f746668b845f67ad652f94989bf6f04ef0f11efc191750",
+      "log_sha256": "71144743c83babea384888a735db0c4daba3d4d7b7942b6839984bd5c21b52bb",
+      "files": 4,
+      "exit": 0
+    }
+  },
+  "patch_sha256": "7687e7ad565963742b31f99b72b103c2140af0f38fb84892640795dfcfe7b369",
+  "concrete_old_input_qualification": [
+    "Bybit test_the_write_outcome_table collects new numeric rows; test_the_table_groups_are_disjoint_and_name_the_plan_codes consumes expanded set",
+    "OKX test_the_item_s_code_decides_a_failed_single_order collects new numeric rows; test_an_auth_or_clock_code_halts_every_later_write gets50120; test_the_okx_groups_are_disjoint consumes expanded groups",
+    "No read table/classifier, HTTP-status precedence, parser or retry/latch function changed; new tests cover unknown/malformed/mixed/duplicate JSON and5xx/rate overrides"
+  ],
+  "remaining": [
+    "No pytest/native/gate or venue API call performed; Root owns original failures then new/relevant old native cases, current-source review/gates/verified merge",
+    "Original Claude tests/venuefakes/recon/trailing/tdMode never edited",
+    "New permission refusal only uses existing HALT; server error text never changes reduce-only flags or enables products",
+    "Final actual PR metadata SIZE and full phase/router/release gates remain required; a catalogue pass is not phase closure"
+  ]
+}

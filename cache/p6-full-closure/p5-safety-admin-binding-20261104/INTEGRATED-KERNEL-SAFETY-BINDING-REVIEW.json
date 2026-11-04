@@ -1,7 +1,7 @@
 {
   "schema": "same-integrated-review-source-native-delta-v1",
   "reviewer": "/root/p7_integrated_review",
-  "state": "KERNEL_PROCFS_BOUNDED_CLOSED_TWO_NATIVE_CAUSAL_FINDINGS_OPEN",
+  "state": "CURRENT_ADMIN_SAFETY_SOURCE_AND_ARM106_QUALIFIED_X86_GATES_OPEN",
   "merge_ready": false,
   "phase_acceptance": false,
   "scope": "Same independent integrated P5 batch: immutable kernel producer, actual Root SafetyRuntime34e, frozen Safety/Admin binding f1c. No active WT read, no project imports/tests/native/Docker/Git execution, no code/docs/grants edits.",
@@ -100,7 +100,7 @@
     {
       "id": "P5-SAFETY-BINDING-01",
       "severity": "MAJOR",
-      "status": "OPEN_CAUSAL_NATIVE_RED_CONFIRMED_REMEDY_UNREVIEWED",
+      "status": "CLOSED_ADDRESSED_CORE_DEADLINE_MECHANISM_ONLY_GOAL_B_OPEN",
       "title": "CoreServer.close suppresses the configured shutdown deadline until arbitrary cleanup completion",
       "source_refs": [
         {
@@ -136,12 +136,13 @@
         "Caller settles with bounded failure/debt when quiescence is incomplete. Higher owner must retain/escalate that debt, forbid readiness/restart/success, and keep borrowed Store/EJ owners alive while consumers remain. app AsyncExitStack continues later runtime/Store callbacks after an exception, so a local bounded raise alone does not establish safe global ownership.",
         "Do not fabricate effects, grants, LIVE, new timeouts or native identity; no test/assertion/budget reduction."
       ],
-      "parent_disposition": "Root accepted MAJOR; actual causal1 native failure confirmed; new v2 binding is active and not reviewed."
+      "parent_disposition": "Root accepted MAJOR; actual causal1 native failure confirmed; new v2 binding is active and not reviewed.",
+      "bounded_closure": "Exact24a current source and native5 each+affected81x86 addresses unbounded shield/deadline/borrowed-owner stack. New minor before-error edge and GoalB source/native/current integration remain OPEN."
     },
     {
       "id": "P5-SAFETY-OPEN-01",
       "severity": "MAJOR",
-      "status": "OPEN_CAUSAL_NATIVE_RED_CONFIRMED_SOURCE_REMEDY_NATIVE_PENDING",
+      "status": "CLOSED_BOUNDED_CURRENT_SAFETY_NO_CREATE_RACE_SOURCE_NATIVE11_EACH",
       "title": "Open-existing preflight does not prevent subsequent missing EJ state from being auto-created",
       "source_refs": [
         {
@@ -168,7 +169,8 @@
       "causal_path": "_preflight opens/checks required currentboot files then closes file FDs and StateDirectory before EmergencyJournal construction. EmergencyJournal subsequently opens .journal.lock and active/spares with O_CREAT. If an expected file disappears after preflight but before that open, open_existing can create/preallocate it rather than refusing the missing-current-state condition. No retained presence/inode fence is compared. ControlRuntime readback does not establish that the active EJ is the same preflight inode.",
       "contract_basis": "Frozen Safety SOURCE_READY explicitly says missing current-native-boot state HELD, no automatic repair/provision, explicit E5/E13 initializer/recovery remains separate. This is an open-existing contract finding, not a hostile Root rollback claim or proof that an actual deployed journal was lost.",
       "required_oracle": "Genuinely provision/close valid native current state; inject deletion of the existing active EJ (and separately a required spare/lock as needed) at the actual preflight-to-constructor boundary without replacing UID/stat/approval; require HELD and no recreated file. Retain inventory/inode/hash observations and real cleanup; kernel preconditions must truly reach this seam.",
-      "minimal_safe_owner_contract": "Open-existing must use the same native owner lock and required held/path identities with a no-create existing-file path. A post-hoc refusal after already creating an empty journal is not the stated no-heal contract. Exact source lease/mechanics and native proof remain Root-owned."
+      "minimal_safe_owner_contract": "Open-existing must use the same native owner lock and required held/path identities with a no-create existing-file path. A post-hoc refusal after already creating an empty journal is not the stated no-heal contract. Exact source lease/mechanics and native proof remain Root-owned.",
+      "bounded_closure": "Exact1b source5d900 and genuine original causalAST11 each; initialization/recovery/main/gates/phase not closed."
     }
   ],
   "source_dispositions": {
@@ -593,8 +595,8 @@
     ]
   },
   "previous_exact_bytes": {
-    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-safety-admin-binding-20261104\\INTEGRATED-KERNEL-SAFETY-BINDING-REVIEW.before-c963011b16060201.json",
-    "sha256": "c963011b16060201e702b5c08013ab0aa5cc9dc5a152e71cbbdaeb7f0baae759"
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-safety-admin-binding-20261104\\INTEGRATED-KERNEL-SAFETY-BINDING-REVIEW.before-077b16cd219a5fd5.json",
+    "sha256": "077b16cd219a5fd5b66d62197fb1cb193590f4d166b8d59d4439ccd910e2c9b0"
   },
   "later_live_authority_and_EJ_status_review": {
     "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-e17-current-live-authority-20261104\\INTEGRATED-CURRENT-INPUT-AND-FULL-SOURCE-REVIEW.json",
@@ -603,6 +605,198 @@
     "EJ_standalone59_each": "qualified exact0fa, no Safety caller closure",
     "Safety_two_findings": "still OPEN pending exact caller/shutdown repair source+native review",
     "current_union_full_gate_required": true,
+    "merge_ready": false
+  },
+  "current_Safety_Core_remedy_review": {
+    "state": "ADDRESSED_SAFETY_NO_CREATE_AND_CORE_DEADLINE_BOUNDED_REMEDIES_QUALIFIED_GOAL_B_OPEN",
+    "native_evidence": {
+      "p5-safety-current-callers1": {
+        "head": "1b408bcfef6d9fe92d3b4f4725b31f8a9512499b",
+        "files": 2060,
+        "archive_sha256": "d6ec79b7881b0049f2053e12433b2b9e7f53e5ac1639435e6e015addffd5ca55",
+        "manifest_sha256": "f9a6f58cc7cf20f34e5a13f9e95ae93d2f3b90ce84f34d9697b53ba22c076344",
+        "results": [
+          {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-safety-current-callers1\\P5-SAFETY-CURRENT-CALLERS-ARM-router-result.json",
+            "sha256": "efbeaa8813d8b964135f46a9137995b484bf11480dcd46bfd3fff581421ac91e",
+            "qualified": true,
+            "state": "QUALIFIED_ROUTER_FOCUSED_ONLY",
+            "raw_sha256": "f37876d95912b0f8fafc91dc5050abce0ea8af43c8de2e61f0fc96877908644c",
+            "outcomes": {
+              "passed": 11
+            },
+            "selectors": [
+              "tests/unit/service/test_safety_runtime.py"
+            ],
+            "after": [],
+            "ARM_fullpack_all_members_job_and_removal_independently_verified": true,
+            "native_python": "3.14.8",
+            "machine": "aarch64"
+          },
+          {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-safety-current-callers1\\P5-SAFETY-CURRENT-CALLERS-X86-result.json",
+            "sha256": "b7233e692491917604800785ee1e3389784402f0bd933d95b3550601ff702a72",
+            "qualified": true,
+            "state": "QUALIFIED_FOCUSED_ONLY",
+            "raw_sha256": "a9ff9e080640949c2c3df9578e1c70a498c7d1fc0395d11eef72e210a09c269d",
+            "outcomes": {
+              "passed": 11
+            },
+            "selectors": [
+              "tests/unit/service/test_safety_runtime.py"
+            ],
+            "after": [],
+            "ARM_fullpack_all_members_job_and_removal_independently_verified": false,
+            "native_python": "3.14.8",
+            "machine": "x86_64"
+          }
+        ]
+      },
+      "p5-core-shutdown-first1": {
+        "head": "24a248db25265d6ac99150a73c2add50bf864a6f",
+        "files": 2048,
+        "archive_sha256": "37efe2259e6c75944921d55c24bd5a659f42414cdf1550b2fe6dcbe68636c320",
+        "manifest_sha256": "17b495568a7ba84511c13a98cd8c4dede6950e531f093ccd707508cefa84248a",
+        "results": [
+          {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-core-shutdown-first1\\P5-CORE-SHUTDOWN-AFFECTED-X86-result.json",
+            "sha256": "cd45e6e254aa64d1a9e0c0f9f07e01db91861ce9c62cec3a941b9009710636b0",
+            "qualified": true,
+            "state": "QUALIFIED_FOCUSED_ONLY",
+            "raw_sha256": "444db6b4bcb23445eeac89d7fc48e05a11a23e2671fe7e6c4abb0b8dde969915",
+            "outcomes": {
+              "passed": 81
+            },
+            "selectors": [
+              "tests/unit/service/test_app.py",
+              "tests/unit/service/test_server.py",
+              "tests/unit/service/test_admin_composition.py",
+              "tests/unit/service/test_execution_store.py",
+              "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+              "tests/architecture/test_import_contracts.py::test_the_linter_analysed_the_whole_source_tree",
+              "tests/architecture/test_import_contracts.py::test_session_options_cover_every_project_package_and_external_imports",
+              "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+              "tests/architecture/test_tripwires.py::test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach",
+              "tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it",
+              "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+              "tests/architecture/test_tripwires.py::test_no_code_rule_is_silenced_with_noqa_in_src",
+              "tests/architecture/test_tripwires.py::test_no_float_in_a_money_field",
+              "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+              "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module"
+            ],
+            "after": [],
+            "ARM_fullpack_all_members_job_and_removal_independently_verified": false,
+            "native_python": "3.14.8",
+            "machine": "x86_64"
+          },
+          {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-core-shutdown-first1\\P5-CORE-SHUTDOWN-FIRST-ARM-router-result.json",
+            "sha256": "605e21b023f6dfd1a0e6d5f8e3f25310e0520df4302ce0d2f9288e73286db139",
+            "qualified": true,
+            "state": "QUALIFIED_ROUTER_FOCUSED_ONLY",
+            "raw_sha256": "2d73a35bcf547e28c58513fff472ee0efefc0d674c853ae974711d107ba896eb",
+            "outcomes": {
+              "passed": 5
+            },
+            "selectors": [
+              "tests/unit/service/test_core_shutdown_owner.py",
+              "tests/unit/service/test_safety_shutdown_deadline.py"
+            ],
+            "after": [],
+            "ARM_fullpack_all_members_job_and_removal_independently_verified": true,
+            "native_python": "3.14.8",
+            "machine": "aarch64"
+          },
+          {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-core-shutdown-first1\\P5-CORE-SHUTDOWN-FIRST-X86-result.json",
+            "sha256": "046d88e9819d65c0cd12ece97eddb3610e33736ec9070e839ebc14d9e8aa6bbe",
+            "qualified": true,
+            "state": "QUALIFIED_FOCUSED_ONLY",
+            "raw_sha256": "93f2edd6303d3d4e26ceab150d5dec2951fd13b130e5ad8a68cc98b3b28ebb5e",
+            "outcomes": {
+              "passed": 5
+            },
+            "selectors": [
+              "tests/unit/service/test_core_shutdown_owner.py",
+              "tests/unit/service/test_safety_shutdown_deadline.py"
+            ],
+            "after": [],
+            "ARM_fullpack_all_members_job_and_removal_independently_verified": false,
+            "native_python": "3.14.8",
+            "machine": "x86_64"
+          }
+        ]
+      }
+    },
+    "Safety_current": {
+      "source_head": "1b408bcfef6d9fe92d3b4f4725b31f8a9512499b",
+      "source_sha256": "5d9001cdd6e824d1d5429f431b1ef9c1e86b603fe34f9afc541202ace96737d1",
+      "test_sha256": "cbe7a8fc50a94b9097a589b1e0eff1eec905903a4bc8e3d76e707040f2e31d63",
+      "kernel_dependency": "a8677e727ff617d03a0815b10e4cfc7fab055edf31ff7aaaa4892e8c282e5646",
+      "EJ_dependency": "103cf261851d0c50c35bf98b1c215d55f82f954f52b8aec379b26b61de740220",
+      "source_delta": "Delete duplicate oldUID0 boot reader, import exact reviewed kernel_boot_id as _boot_id, add existing_only=not fresh. Original validated settings/budget/SAME Store path/Clock/Writer checks and fresh explicit provision path retained. No new file/permission/time-budget authority.",
+      "causal_control": "Whole test_existing_safety_never_recreates_current_journal_lost_after_preflight AST exactly equals actual994 baseline; old10 functions and all their asserts exact. Actual old test failed DID NOT RAISE; current11 each reaches denial and no file recreation with real cleanup. No kernel reader/UID/stat fake in positive setup.",
+      "finding_disposition": "P5-SAFETY-OPEN-01 CLOSED for the addressed no-create current-journal race on exact source/native11 each only. Same-UID valid file replacement/privileged rollback/kernel CAS is not promised. Explicit bootstrap/recovery/rotation/default role/deployment remains OPEN.",
+      "actual_source_test_lines": 394,
+      "final_metadata_inclusive_SIZE": "OPEN; six lines of remaining headroom cannot be assumed sufficient before final current-base coordination count."
+    },
+    "Core_current": {
+      "source_head": "24a248db25265d6ac99150a73c2add50bf864a6f",
+      "server_sha256": "476aa6bf2ac0f1e68c1cf241cb847334fba3ddcfa2619db5edd782a9b048d36e",
+      "app_sha256": "07f59ae197974bc64e4ec5584a68303c502fb7d7c1bdc3d11bd523c8836b49cd",
+      "deadline_control_sha256": "7aad296e74edb78dd224535cf41d46335d24e552e7f82d97d56a75cb0d22fdcf",
+      "new_owner_control_sha256": "21686e82c9efdd9c188c125293ba3130eb18d80ee51da493645e28701962f852",
+      "source_delta": "Exactly one retained _cleanup_task, one shield await per close caller, original caller timeout propagates. Original _close_owned consumer-cleanup whole AST exact. Exact CoreServer accepts post-quiescence old owned.aclose stack before start; separate front stack closes heartbeat before server; retained task runs clients -> Safety disposal hook -> original runtime/hub/transports/Store/vault stack. Fake ServerPort original stack path held.",
+      "causal_control": "Original78 deadline test bytes exactly equal actualc996 causal baseline. New actual run_service/real CoreServer/Store/EJ control keeps cooperative Event held across original1s deadline; caller TimeoutError observed while Authority RAM false and EJ/Store/hub/transports/vault alive; release/drain then exactly-once closures and endpoint absence. Business/authority/ManualClock/audit/fallback remain DATA, no native role/LIVE authority proof.",
+      "failure_control": "cleanup/dispose/tail exceptions retain debt and same task failure; callbacks clear before invoke and are not retried. Runtime/Store remain retained when preceding disposal fails. No hard syscall or process-lifetime cleanup promise.",
+      "finding_disposition": "P5-SAFETY-BINDING-01 addressed unbounded shield-loop/deadline mechanism CLOSED on exact Core primitive and run_service owner-stack scope (native5 each + separate affected81 x86). Full actual Safety/Admin GoalB composition remains OPEN; this is not completion of the binding goal or phase.",
+      "new_exception_edge": {
+        "id": "P5-CORE-SHUTDOWN-02",
+        "severity": "MINOR",
+        "state": "OPEN_CURRENT24A_BEFORE_CALLBACK_REPEAT_ROOT_REPAIR_PENDING_REVIEW",
+        "path": "src/trader/sys/service/server.py:324",
+        "source_fact": "_before_shutdown is invoked before it is cleared and before _cleanup_task exists. A registered trusted before callback raising leaves the same callback for retry on second close. This contradicts the broad no-repeat/error-latch claim; actual GoalB Authority.end_lifetime is pure RAM so no renewed auth-bypass or native deadline failure inferred.",
+        "parent_disposition": "Root accepted; has prepared moving capture/clear/invoke into retained _finish_close before its first await and adding before as fourth failure case. New immutable head/source/native not yet supplied; do not read active WT or transfer current5 as new6.",
+        "scheduling_constraint": "Admission closes before task scheduling. RAM end is established by actual hook execution, not by task creation or caller cancellation alone; debt remains until all actual callbacks succeed."
+      },
+      "source_test_lines_before_new_edge_fix": 352,
+      "plus_four_coord_prospective": 356,
+      "new_actual_SIZE": "OPEN pending exact new Core source/test/meta count"
+    },
+    "Goal_B_cached_only": {
+      "READY_sha256": "25010ffa7d74bd8c6bbfd35b20cda0113628f9475972e4382301d18172e71725",
+      "state": "SOURCE_LOGIC_REVIEWED_NATIVE_AND_CURRENT_DEPENDENCY_OPEN",
+      "source_goalA_dependency": "476aa6bf server snapshot is dependency-only; Root new before-edge repair requires exact snapshot refresh before adoption.",
+      "source_behavior": "Capture actual safety.control.authority during valid factory adoption and save its actual end_lifetime method as before hook. Same real Authority passed to StoreAdminReads. No later Safety getter/I/O at shutdown. Close actual Safety only after real consumer quiescence; whole borrowed app stack then follows via Core retained task. Constructor/adoption failure closes owned Safety without closing borrowed Store; no effect producers fabricated.",
+      "test_preservation": "Original8 cases/assertions retained; adoption spy accepts new before keyword only, previous second-close success expectation strengthened to repeat same error plus debt; original once callback/original endpoint assertions held. Old composition setup unchanged.",
+      "native": "UNRUN / not adopted. Must qualify exact current Safety1b+kernel/EJ and refreshed Core dependency; no inheritance from separate11 or5 passes.",
+      "source_test_lines": 289,
+      "plus_four_coord_prospective": 293,
+      "aggregate_A_B_source_test_lines": 641,
+      "single_PR": "SIZE_HELD; genuine independent dependency-ordered goals and final exact metadata count required."
+    },
+    "preserved_reds": [
+      "994 Safety race raw2376ea811bdf45097ece0432780ac33dad0155b4d9116a0bbea09d359ef84b29 remains originalRED/qualifiedfalse.",
+      "0bb configureddeadline rawc996e65abb5a798bcca4bb0d3ae7d84ba84bbfcfb0c0fdc073015e52ce281035 remains originalRED/qualifiedfalse.",
+      "Original Safety402P8F/Kernel9P9F and overflow metadata diagnostic remain historical failures, not relabelled GREEN."
+    ],
+    "remaining": [
+      "New Core before-exception fix exact source/control/native and GoalB snapshot update.",
+      "GoalB adoption/native current whole borrowed-resource integration, real factory/roles/Core1001/Portal/target proof.",
+      "Current-main/dependency/global architecture for Safety/kernel/EJ and current final candidate, authoritative whole gates/independent final review/verified merges.",
+      "Actual final metadata-inclusive CORE400 for each genuine goal; do not combine641 into onePR or hide coordination.",
+      "Explicit fixed-directory initializer/recovery/rotation/wholeAM3/Engine/effects/risks/reconciliation/SI9/P0/full phases remain OPEN."
+    ],
+    "review_only_stops": "Own initial metadata display hit UnicodeEncodeError because console default; exact same UTF8 source reread with sys.stdout.reconfigure, no source mutation or native inference."
+  },
+  "current_admin_union_source_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-safety-admin-binding-20261104\\current-native-admin-union\\CURRENT-UNION-SOURCE-REVIEW.json",
+    "sha256": "fe98bc95f89a649ab45c67a8c9c04bf8c0bad99dbffa128507934c740fff4b08",
+    "head": "733450c2e6f7bd325ae1fa90551aac3aa71caa5f",
+    "state": "CURRENT_UNION_SOURCE_CLOSED0_ARM106_QUALIFIED_X86_PENDING",
+    "native": "ARM106 qualified/currentx86 pending",
+    "before_minor": "SOURCE_AND_ARM_BEHAVIOR_QUALIFIED_X86_PENDING",
+    "GoalB": "Adopted exact four source files, sourceCLOSED0/currentnative OPEN",
     "merge_ready": false
   }
 }

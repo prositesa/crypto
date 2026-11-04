@@ -1,0 +1,54 @@
+{
+  "state": "SOURCE_READY_WITH_FINITE_WAIT_INTEGRATION_BLOCKER",
+  "before_code_claim": "c14762506",
+  "files": {
+    "src/trader/sys/service/oms_runtime.py": {
+      "sha256": "d144d2c328e43a7781b900672b2b7f5459dd3d74c542b4b574ab89aeabfa74e3",
+      "lines": 139,
+      "before_absent": true
+    },
+    "tests/unit/service/test_oms_runtime.py": {
+      "sha256": "c5c52db4876cb05ace9c5101c540fcb200891c51053583bac5d59b942a661ee4",
+      "lines": 226,
+      "before_absent": true
+    }
+  },
+  "actual_source_tests_lines": 365,
+  "plus4coord": 369,
+  "APIs": [
+    "OmsRuntime(store: ExecutionStoreRuntime, financial: DurableRiskPublication)",
+    "oms -> actual original OMS; publication -> actual NativeOmsPublication",
+    "acknowledge/fill/outcome delegate original native methods after current binding validation",
+    "close() closes logical component only, not borrowed owner or escaped references"
+  ],
+  "API_scope": "Actual Core native composition/DB transactions, no runtime Engine/Guard/Recon/Bus/Timers/intake/venues/effect consumer, dispatch sender or permission producer.",
+  "proofs": {
+    "readonly17": "5d50e192b14a6cf34ad4de5d46283e630c47a2ff2912b51112f5b31f09e55b3d",
+    "AST": "0fb19913b81f6adbdba09cd570f03c99ba40ae5c13b671bcb01cbc82a7f0b431",
+    "selectors": "d9c55fe7bfb41ca36339703bc6bce0b9697a619698d42e8be070a3831cb86aff",
+    "finite_wait_gap": "56e54c970c51d4abf0cf53d5e16ed1e7e307e505389876db683604505d0df43c",
+    "patch": "e760b07ccd883e1f09c8c768567326dfde964fdb926660b1354f4c2de486acfe"
+  },
+  "statics": {
+    "ruff_check_format_receipt": "ruff-assertions-final.json",
+    "ruff_sha256": "aac96d57fee65ff5446aa20c95594236f1998f23c8115043aaebc807d028a004",
+    "strict_mypy_receipt": "mypy-assertions-final.json",
+    "mypy_sha256": "9058f768160734556621bad19e2546e8914319a01f6865456f0f225b97b6cf7d",
+    "mypy_log_sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2",
+    "files": 2,
+    "all_exit0": true
+  },
+  "cases": 10,
+  "preserved_stops": [
+    "first-read-path-stop.json",
+    "ruff-first.json",
+    "mypy-first.json/log (clock_config not reexported; fixed owner import)"
+  ],
+  "remaining": [
+    "No tests/native/gates/ARM executed; ROOT first meaningful10cases and new-source architecture qualification.",
+    "Existing original financial publication lacks registered finite wait propagation: precise blocker in FINITE-WAIT-API-GAP.json. No additional lease touched or lock-order workaround.",
+    "App/Engine composition, current financial restoration/risk inputs/effect consumer/Guard/Recon/Bus/Timers/intake/senders remain OPEN.",
+    "Actual native local tester SQLite/transactions use original fixtures; exchange evidence/world/market/time are synthetic DATA, no paid/live exchange, actual UID/Root approval, credentials, target or whole-phase claim.",
+    "Caller must quiesce before borrowed Store/publication teardown. Logical close does not revoke escaped actual native references; original late-commit and timeout semantics retained."
+  ]
+}

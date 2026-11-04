@@ -1,0 +1,371 @@
+--- /dev/null
++++ b/src/trader/sys/service/oms_runtime.py
+@@ -0,0 +1,139 @@
++"""Actual OMS/financial ports over borrowed native owners; no sender or authority.
++
++Close ends this logical component only. Escaped native ports are borrowed and
++not revoked; service callers must quiesce before Store teardown. Original native
++publication waits/late-commit semantics remain a separate bounded-wait debt.
++"""
++
++# ruff: noqa: SLF001 -- Validate actual native binding fields, never replacement metadata.
++from __future__ import annotations
++
++from threading import RLock
++from typing import TYPE_CHECKING
++
++from trader.execution.oms import OMS, FillTransition, OrderOutcomeTransition, OrderTransition
++from trader.risk.durable_repository import (
++    DurableRiskRepository,
++    NativeFinancialStore,
++    native_method_matches,
++)
++from trader.store.repos.risk_publication import RiskPublicationRepository
++from trader.store.runtime import ExecutionStoreRuntime
++from trader.store.writer_thread import WriterThread
++from trader.sys.service.oms_publication import NativeOmsPublication
++from trader.sys.service.risk_wiring import DurableRiskPublication
++
++if TYPE_CHECKING:
++    from trader.store.connection import WriterConnection
++    from trader_domain.exec_ids import DispatchKey
++    from trader_domain.exec_machine import LocalEvidence, OrderEvidence, OrderRecord
++
++
++class OmsRuntime:
++    def __init__(self, store: ExecutionStoreRuntime, financial: DurableRiskPublication) -> None:
++        if (
++            type(store) is not ExecutionStoreRuntime
++            or type(financial) is not DurableRiskPublication
++        ):
++            raise TypeError("OMS_ACTUAL_OWNERS_REQUIRED")
++        budget = store.journal_timeout_ms
++        if type(budget) is not int or budget <= 0:
++            raise ValueError("OMS_REGISTERED_WAIT_REQUIRED")
++        self._lock, self._closed = RLock(), False
++        self._store, self._financial, self._clock, self._budget = (
++            store,
++            financial,
++            store.clock,
++            budget,
++        )
++        self._writer, self._journal = store.core_writer, store.journal
++        self._repository, self._financial_store = financial.repository, financial._store
++        if type(self._repository) is not DurableRiskRepository:
++            raise TypeError("OMS_ACTUAL_FINANCIAL_REPOSITORY_REQUIRED")
++        self._native = self._repository._store
++        if (
++            type(self._native) is not NativeFinancialStore
++            or type(self._financial_store) is not RiskPublicationRepository
++            or self._native._writer is not self._writer
++            or self._financial_store.owner is not self._writer
++        ):
++            raise ValueError("OMS_SAME_FINANCIAL_WRITER_REQUIRED")
++        self._oms = OMS(self._journal)
++        self._publication = NativeOmsPublication(self._oms, financial)
++        self._check()
++
++    def _check(self) -> None:
++        if self._closed:
++            raise RuntimeError("OMS_RUNTIME_CLOSED")
++        if (
++            self._store.clock is not self._clock
++            or self._writer.clock is not self._clock
++            or type(self._store.journal_timeout_ms) is not int
++            or self._store.journal_timeout_ms != self._budget
++            or self._journal.timeout_ms != self._budget
++            or self._journal.owner is not self._writer
++            or self._journal.clock is not self._clock
++            or self._financial.repository is not self._repository
++            or self._financial._store is not self._financial_store
++            or self._repository._store is not self._native
++            or self._native._source is not self._financial_store
++            or self._native._writer is not self._writer
++            or self._financial_store.owner is not self._writer
++            or self._publication._oms is not self._oms
++            or self._publication._repository is not self._repository
++            or self._publication._writer is not self._writer
++        ):
++            raise ValueError("OMS_BORROWED_BINDING_CHANGED")
++        methods = (
++            (self._writer.call, self._writer, WriterThread.call),
++            (self._oms.acknowledge, self._oms, OMS.acknowledge),
++            (self._publication.fill, self._publication, NativeOmsPublication.fill),
++            (self._publication.outcome, self._publication, NativeOmsPublication.outcome),
++        )
++        for operation, owner, original in methods:
++            if not native_method_matches(operation, owner, original):
++                raise ValueError("OMS_ORIGINAL_OPERATION_CHANGED")
++        if self._store.core_writer is not self._writer:
++            raise ValueError("OMS_CORE_WRITER_CHANGED")
++
++        def verify(_writer: WriterConnection) -> None:
++            # No risk publication lock: preserve the existing lock-before-writer ordering.
++            self._oms.verify_native_owner()
++            self._native._check()
++
++        self._writer.call(verify, wait_timeout_ms=self._budget)
++
++    @property
++    def oms(self) -> OMS:
++        with self._lock:
++            self._check()
++            return self._oms
++
++    @property
++    def publication(self) -> NativeOmsPublication:
++        with self._lock:
++            self._check()
++            return self._publication
++
++    def acknowledge(
++        self, key: DispatchKey, order: OrderRecord, evidence: OrderEvidence
++    ) -> OrderTransition:
++        with self._lock:
++            self._check()
++            return self._oms.acknowledge(key, order, evidence)
++
++    def fill(self, key: DispatchKey, order: OrderRecord, evidence: OrderEvidence) -> FillTransition:
++        with self._lock:
++            self._check()
++            return self._publication.fill(key, order, evidence)
++
++    def outcome(
++        self, key: DispatchKey, order: OrderRecord, evidence: OrderEvidence | LocalEvidence
++    ) -> OrderOutcomeTransition:
++        with self._lock:
++            self._check()
++            return self._publication.outcome(key, order, evidence)
++
++    def close(self) -> None:
++        with self._lock:
++            self._closed = True  # Neither borrowed writer nor financial owner is closed.
+--- /dev/null
++++ b/tests/unit/service/test_oms_runtime.py
+@@ -0,0 +1,226 @@
++"""Real native OMS/financial Store transitions, synthetic exchange/business DATA.
++
++No live exchange, sender/effect consumer, UID/approval or whole-engine proof.
++NativeFillRig performs original native TX1; no receipt or financial root is forged.
++"""
++
++from dataclasses import replace
++from pathlib import Path
++from typing import NoReturn
++
++import pytest
++
++from tests.unit.execution.test_native_oms_outcome import (
++    assert_current,
++    dispatch_row,
++    financial_count,
++    native_created_rig,
++    native_fill_rig,
++    native_sent_rig,
++    partial,
++)
++from tests.unit.execution.test_oms import audit_head, evidence_count, outbox, stored_order
++from tests.unit.execution.test_oms_fills import fill_count
++from tests.unit.execution.test_order_table import native
++from tests.unit.execution.test_reservations_handoff import clock_config
++from trader.execution.oms import OMS
++from trader.store import core_database_settings
++from trader.store.runtime import ExecutionStoreRuntime
++from trader.store.writer_thread import WriterClosedError
++from trader.sys.service import oms_runtime as module
++from trader.sys.service.oms_publication import NativeOmsPublication
++from trader.sys.service.oms_runtime import OmsRuntime
++from trader.sys.service.risk_wiring import DurableRiskPublication
++from trader_domain.clock import ManualClock
++from trader_domain.exchange_models import OrderStatus
++from trader_domain.exec_machine import (
++    EffectKind,
++    EvidenceSource,
++    LocalAction,
++    LocalEvidence,
++    OrderState,
++)
++from trader_domain.risk_intent import RiskBook
++from trader_domain.risk_reservations import ReservationPhase, empty_ledger
++
++
++def test_real_ack_fill_successors_and_duplicates_use_same_owners_without_double_write(
++    tmp_path: Path,
++) -> None:
++    with native_sent_rig(tmp_path) as current:
++        owner = OmsRuntime(current.risk.runtime, current.risk.durable)
++        assert type(owner.oms) is OMS
++        assert type(owner.publication) is NativeOmsPublication
++        assert owner.oms._owner is current.fill.journal.owner
++        assert owner.publication._oms is owner.oms
++        initial = financial_count(current)
++        initial_audit = audit_head(current.fill)
++        ack = native(
++            current.fill.order, OrderStatus.NEW, source=EvidenceSource.QUERY, exchange_ms=1000
++        )
++        accepted = owner.acknowledge(current.fill.dispatch.key, current.fill.order, ack)
++        assert accepted.order.state is OrderState.ACKED
++        assert evidence_count(current.fill) == 1
++        assert audit_head(current.fill).sequence > initial_audit.sequence
++        assert outbox(current.fill)[-1].kind == "ORDER_SUBMITTED"
++        assert financial_count(current) == initial
++        previous = stored_order(current.fill), audit_head(current.fill), outbox(current.fill)
++        assert owner.acknowledge(current.fill.dispatch.key, current.fill.order, ack).duplicate
++        assert (
++            stored_order(current.fill),
++            audit_head(current.fill),
++            outbox(current.fill),
++        ) == previous
++        latest = replace(current, fill=replace(current.fill, order=accepted.order))
++        evidence = partial(latest)
++        filled = owner.fill(latest.fill.dispatch.key, latest.fill.order, evidence)
++        assert filled.order.state is OrderState.PARTIALLY_FILLED
++        assert tuple(e.kind for e in filled.effects) == (
++            EffectKind.PROTECT_FILL,
++            EffectKind.VERIFY_ORDER,
++        )
++        assert financial_count(current) == initial + 1
++        assert audit_head(current.fill).sequence > previous[1].sequence
++        published = current.risk.durable.repository.read(RiskBook.LIVE)
++        assert published is not None
++        assert published.ledger == filled.ledger
++        assert fill_count(current.fill) == 1
++        assert evidence_count(current.fill) == 2
++        assert outbox(current.fill)[-1].kind == "ORDER_PARTIAL_FILL"
++        snapshot = current.risk.durable.repository.financial_snapshot()
++        previous = stored_order(current.fill), audit_head(current.fill), outbox(current.fill)
++        assert owner.fill(latest.fill.dispatch.key, filled.order, evidence).duplicate
++        assert current.risk.durable.repository.financial_snapshot() == snapshot
++        assert (
++            stored_order(current.fill),
++            audit_head(current.fill),
++            outbox(current.fill),
++        ) == previous
++        assert_current(current)
++        owner.close()
++        owner.close()
++        with pytest.raises(RuntimeError, match="OMS_RUNTIME_CLOSED"):
++            _ = owner.oms
++        assert current.risk.runtime.core_writer is current.fill.journal.owner
++        assert current.risk.durable.is_durable()
++
++
++def test_real_never_sent_o2_releases_reservation_commits_audit_outbox_and_replays(
++    tmp_path: Path,
++) -> None:
++    with native_created_rig(tmp_path) as current:
++        owner = OmsRuntime(current.risk.runtime, current.risk.durable)
++        count = financial_count(current)
++        initial_audit = audit_head(current.fill)
++        evidence = LocalEvidence(LocalAction.NOT_SENT, 11_000_000_000)
++        result = owner.outcome(current.fill.dispatch.key, current.fill.order, evidence)
++        assert result.order.state is OrderState.REJECTED
++        assert audit_head(current.fill).sequence > initial_audit.sequence
++        published = current.risk.durable.repository.read(RiskBook.LIVE)
++        assert published is not None
++        assert published.ledger == result.ledger
++        assert result.ledger.items[0].phase is ReservationPhase.RELEASED
++        assert result.ledger.items[0].retained_units == 0
++        assert tuple(e.kind for e in result.effects) == (
++            EffectKind.INTENT_FAILED,
++            EffectKind.RELEASE_RESERVATION,
++        )
++        assert dispatch_row(current).state == "NOT_SENT"
++        assert outbox(current.fill)[-1].kind == "ORDER_REJECTED"
++        assert financial_count(current) == count + 1
++        previous = stored_order(current.fill), audit_head(current.fill), outbox(current.fill)
++        assert owner.outcome(current.fill.dispatch.key, current.fill.order, evidence).duplicate
++        assert (
++            stored_order(current.fill),
++            audit_head(current.fill),
++            outbox(current.fill),
++        ) == previous
++        assert financial_count(current) == count + 1
++        assert_current(current)
++
++
++@pytest.mark.parametrize("replace_owner", [False, True])
++def test_foreign_real_store_with_same_clock_refused_without_closing_either_owner(
++    tmp_path: Path, replace_owner: bool, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    original, other_path = tmp_path / "original", tmp_path / "other"
++    original.mkdir(mode=0o700)
++    other_path.mkdir(mode=0o700)
++    with native_fill_rig(original) as current:
++        store = current.risk.runtime
++        component = OmsRuntime(store, current.risk.durable)
++        other = ExecutionStoreRuntime(store.clock, journal_timeout_ms=store.journal_timeout_ms)
++        try:
++            other.open_writer(core_database_settings(other_path), wait_for_dead_holder=True)
++            assert other.clock is store.clock
++            if replace_owner:
++                with monkeypatch.context() as changed:
++                    changed.setattr(store, "_core", other.core_writer)
++                    with pytest.raises(ValueError, match="OMS_CORE_WRITER_CHANGED"):
++                        _ = component.publication
++            else:
++                with pytest.raises(ValueError, match="OMS_SAME_FINANCIAL_WRITER_REQUIRED"):
++                    OmsRuntime(other, current.risk.durable)
++            assert other.core_writer.clock is store.clock
++            assert_current(current)
++        finally:
++            other.close()
++
++
++@pytest.mark.parametrize("drift", ["wait", "store-clock", "writer-clock", "closed", "publication"])
++def test_closed_or_drifted_bindings_refuse_before_any_oms_write(
++    tmp_path: Path, drift: str, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    with native_fill_rig(tmp_path) as current:
++        store, financial = current.risk.runtime, current.risk.durable
++        component = OmsRuntime(store, financial)
++        previous = stored_order(current.fill), audit_head(current.fill), outbox(current.fill)
++        with monkeypatch.context() as changed:
++            if drift == "wait":
++                changed.setattr(store, "journal_timeout_ms", 501)
++            elif drift == "store-clock":
++                changed.setattr(store, "clock", ManualClock(current.risk.world.inputs.now_utc_ns))
++            elif drift == "writer-clock":
++                changed.setattr(current.fill.journal.owner, "clock", ManualClock(0))
++            elif drift == "closed":
++                current.fill.journal.owner.close()
++            else:
++                replacement = DurableRiskPublication(
++                    store.core_writer,
++                    states=(current.risk.world.state,),
++                    ledgers=(empty_ledger(RiskBook.LIVE),),
++                    clock_config=clock_config(current.risk.world),
++                )
++                changed.setattr(financial, "repository", replacement.repository)
++            with pytest.raises((ValueError, WriterClosedError)):
++                component.fill(current.fill.dispatch.key, current.fill.order, partial(current))
++        if drift != "closed":
++            assert (
++                stored_order(current.fill),
++                audit_head(current.fill),
++                outbox(current.fill),
++            ) == previous
++            assert_current(current)
++
++
++def test_partial_constructor_failure_does_not_close_or_mutate_borrowed_owners(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    with native_fill_rig(tmp_path) as current:
++        previous = stored_order(current.fill), audit_head(current.fill), outbox(current.fill)
++        snapshot = current.risk.durable.repository.financial_snapshot()
++
++        def refuse(_oms: OMS, _financial: DurableRiskPublication) -> NoReturn:
++            raise OSError("DATA constructor refused")
++
++        monkeypatch.setattr(module, "NativeOmsPublication", refuse)
++        with pytest.raises(OSError, match="DATA constructor refused"):
++            OmsRuntime(current.risk.runtime, current.risk.durable)
++        assert current.risk.runtime.core_writer is current.fill.journal.owner
++        assert (
++            stored_order(current.fill),
++            audit_head(current.fill),
++            outbox(current.fill),
++        ) == previous
++        assert current.risk.durable.repository.financial_snapshot() == snapshot
++        assert_current(current)

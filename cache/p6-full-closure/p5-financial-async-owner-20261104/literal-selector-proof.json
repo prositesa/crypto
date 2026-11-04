@@ -1,0 +1,58 @@
+{
+  "parsed_without_import": true,
+  "reserved_request_absent": true,
+  "selectors": [
+    {
+      "selector": "tests/unit/service/test_financial_owner.py::test_held_real_writer_keeps_one_original_job_after_caller_leaves_and_drains_before_release",
+      "cases": 8,
+      "literal_parametrize": [
+        {
+          "names": "action",
+          "values": [
+            "fill",
+            "outcome"
+          ]
+        },
+        {
+          "names": "stop",
+          "values": [
+            "deadline",
+            "cancel"
+          ]
+        },
+        {
+          "names": [
+            "report_ms",
+            "deadline_ms"
+          ],
+          "values": [
+            [
+              25,
+              10000
+            ],
+            [
+              40000,
+              25
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/service/test_financial_owner.py::test_worker_failure_is_observed_once_and_prevents_new_admission",
+      "cases": 1,
+      "literal_parametrize": []
+    },
+    {
+      "selector": "tests/unit/service/test_financial_owner.py::test_expired_deadline_refuses_before_any_job_or_financial_effect",
+      "cases": 1,
+      "literal_parametrize": []
+    },
+    {
+      "selector": "tests/unit/service/test_financial_owner.py::test_job_expiring_before_worker_start_never_calls_original_publication",
+      "cases": 1,
+      "literal_parametrize": []
+    }
+  ],
+  "cases": 11
+}

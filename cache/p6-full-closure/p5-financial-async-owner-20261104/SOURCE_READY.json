@@ -1,0 +1,74 @@
+{
+  "status": "SOURCE_READY_STATIC_ONLY_SIZE_HELD",
+  "canonical_claim": "ROOT main007b547c7; no tracked files, worktrees, Git, HANDOFF, native tests, gates or memory changed by this child",
+  "files": {
+    "src/trader/sys/service/financial_owner.py": {
+      "sha256": "701c0cee6fe8e8c4af004357147af38e4b8a20a22fbccf5ae85462b8a67424b3",
+      "bytes": 9712,
+      "lines": 218,
+      "original": "ABSENT; new file only",
+      "module_AST_sha256": "4659e179acc26165d325de6f8faad4387323fb19112b1a5a7fd4889b43616ac1"
+    },
+    "tests/unit/service/test_financial_owner.py": {
+      "sha256": "caa9604659d6960baec8bb3b15cf13dfeb80a1b9cf344c888af2978e26a7598f",
+      "bytes": 12611,
+      "lines": 328,
+      "original": "ABSENT; new file only",
+      "module_AST_sha256": "e9cd373ac2d092a1f6e8bd5ea2e12a941f179851b3057789ab38df34bd6b967e"
+    }
+  },
+  "goal": {
+    "description": "One bounded async lifetime owner of the original complete NativeOmsPublication job; no financial transaction/lock/seal changes",
+    "new_source_and_test_lines": 546,
+    "budget": 400,
+    "size_status": "SIZE_HELD; exceeds 400 before any parent coordination lines; no assertion cuts or minification performed"
+  },
+  "dependency": {
+    "head": "44ae3eaff4e543ee03a3daf57b2ce61b0e8a7f7c",
+    "SOURCE_READY_sha256": "4c59a0475bed5ea0473363636ae57cfa637ab9fd6d857decc63c0a4864f7e6fb",
+    "files": {
+      "src/trader/config/keys.py": "a84ae65109b2c40f61ec5177901896582753c2ba6596e92ed7ab8631d0833e95",
+      "src/trader/config/deferred.py": "117c92e73b9220b059279504fa5a22ca9e0f87bcacb77eaaad4fa554515978e4"
+    },
+    "status": "Exact genuine unmerged registration source; static overlay only, native/gates not accepted",
+    "owned_by": "ROOT config lease, not this agent"
+  },
+  "proofs": {
+    "readonly-input-pins.json": "7163c6bf2fc0963c96e0ea35f5c46cbbb39e10ebd3fd6c11a6fcc93554f782e7",
+    "original-input-proof.json": "17cd0e832e8353eee89c10cf6746495d4e7a43a32ee07beddf584103b6d68f54",
+    "effective-preflight.json": "b57ebc84213daef73026263f6d7cc62d82fdd9273b593f1a6b73ae402c412cc1",
+    "literal-selector-proof.json": "136caa1a54fa25ff3559254e346f8600b6c7eb66ef52578137bd7968751d7ae5",
+    "report-key-dependency.json": "69e5cdad400f2f25990875a07b74f79d454264c49a4f035dc76ae6e4c6cbd5ee"
+  },
+  "checks": {
+    "ruff_check_format": "4 checks GREEN, ruff-third.json",
+    "mypy_strict": "2 files GREEN, actual Root key registration --shadow-file overlay, mypy-third.json/log",
+    "failed_stops_preserved": [
+      "ruff-first.json",
+      "mypy-first.json",
+      "mypy-first.log",
+      "ruff-second.json",
+      "mypy-second.json",
+      "mypy-second.log"
+    ],
+    "native": "NOT RUN by this child; ROOT must adopt exact 2 files AND exact actual 44ae key dependency before native/gates",
+    "independent_review": "OPEN; author has not reviewed own source as independent"
+  },
+  "causal_controls": [
+    "Actual native FULL Store and SAME DurableRiskPublication/NativeOmsPublication NativeFillRig. Business exchange/order/settings/deadline facts are synthetic DATA, not dispatch authority.",
+    "Real WriterThread.call hold, original complete operation in max_workers=1 retained Future, caller control callback yields before writer release; fill/outcome × timeout/cancel × config-shorter/caller-shorter gives 8 cases.",
+    "One uncollected actual Future blocks duplicate admission; timed-out close retains SAME job and Store/root reference; finally release+reap then real ledger/outbox/order/fill count and SQL/RAM equality checks.",
+    "Actual original OMS conflict observed once, prevents future admission; no fabricated rollback/transaction result.",
+    "Already-expired admission creates no job and no native financial effects.",
+    "One actual executor DATA queue barrier advances SAME ManualClock to deadline before worker start; original native publication must never be called and count/outbox/root remain unchanged."
+  ],
+  "remaining_debt": [
+    "SIZE_HELD: 400-line goal not met; parent must disposition scope before acceptance.",
+    "Registration is exact genuine Root head44ae but not accepted native/main dependency at this packet; no fabricated Registry or fallback default.",
+    "Absolute deadline_ns is REQUIRED trusted composition DATA from SAME Store Clock, not an authenticated shim lease. Genuine Engine/shim producer binding and EX-03 runtime acceptance remain OPEN.",
+    "Actual Engine sync OutcomePublisher adaptation and later service/AsyncExitStack wiring remain OPEN. Caller Stack must not dispose borrowed Store until release_ready; timed/cancelled close is unfinished, not a successful cleanup.",
+    "Loop close/process kill/recovery of retained native job and physical thread reaping are separate OPEN integration/recovery concerns. release_ready asserts completed job plus shutdown requested, not physical pool reaping or financial success/rollback.",
+    "No native x86/ARM evidence, whole gates, mutation/phase acceptance, independent integrated review, merge, release or router deployment performed or claimed."
+  ],
+  "next": "ROOT adopts only two leased NEW files and exact genuine registration dependency into isolated owned branch, validates AST/source identity then native focused scope; one independent integrated reviewer and required gates follow. Existing native financial/writer/seal originals held byte-exact."
+}

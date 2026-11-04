@@ -1,0 +1,27 @@
+{
+  "state": "HOST_DEVELOPMENT_CAUSAL_BASELINE_ONLY",
+  "exit": 1,
+  "source_held": true,
+  "files": {
+    "scripts/sync_state.py": "58d7b0e59f3f14091cb9e254d3c94dfb0aecd9c8d331778b0096569079bacd8e",
+    "tests/unit/scaffold/test_sync_state.py": "2d73dcebee8092fabad04c7840629bdbce6368ec8f8967ca634bfdb27eb5e13b"
+  },
+  "command": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+    "-I",
+    "-m",
+    "pytest",
+    "-q",
+    "--tb=short",
+    "--basetemp",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\sync-incremental-performance-20261104\\root-baseline\\pytest-temp",
+    "-o",
+    "addopts=",
+    "tests/unit/scaffold/test_sync_state.py::test_selected_blob_lookup_failure_stops_before_any_import_or_base_change",
+    "tests/unit/scaffold/test_sync_state.py::test_sync_parses_the_recoverable_base_once_per_round",
+    "tests/unit/scaffold/test_sync_state.py::test_uncached_frozen_copies_scan_every_body_but_import_only_new_unique_bytes"
+  ],
+  "tail": "PTO\\.venv\\Lib\\site-packages\\pluggy\\_callers.py\", line 167, in _multicall\n    raise exception\n  File \"C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\pluggy\\_callers.py\", line 139, in _multicall\n    teardown.throw(exception)\n    ~~~~~~~~~~~~~~^^^^^^^^^^^\n  File \"C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\_pytest\\warnings.py\", line 129, in pytest_load_initial_conftests\n    return (yield)\n            ^^^^^\n  File \"C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\pluggy\\_callers.py\", line 116, in _multicall\n    next(function_gen)  # first yield\n    ~~~~^^^^^^^^^^^^^^\n  File \"C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\_pytest\\capture.py\", line 170, in pytest_load_initial_conftests\n    capman.start_global_capturing()\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^\n  File \"C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\_pytest\\capture.py\", line 773, in start_global_capturing\n    self._global_capturing = _get_multicapture(self._method)\n                             ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\_pytest\\capture.py\", line 714, in _get_multicapture\n    return MultiCapture(in_=FDCapture(0), out=FDCapture(1), err=FDCapture(2))\n                                              ~~~~~~~~~^^^\n  File \"C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\_pytest\\capture.py\", line 493, in __init__\n    TemporaryFile(buffering=0),\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"C:\\Python314\\Lib\\tempfile.py\", line 585, in NamedTemporaryFile\n    prefix, suffix, dir, output_type = _sanitize_params(prefix, suffix, dir)\n                                       ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Python314\\Lib\\tempfile.py\", line 127, in _sanitize_params\n    dir = gettempdir()\n  File \"C:\\Python314\\Lib\\tempfile.py\", line 312, in gettempdir\n    return _os.fsdecode(_gettempdir())\n                        ~~~~~~~~~~~^^\n  File \"C:\\Python314\\Lib\\tempfile.py\", line 305, in _gettempdir\n    tempdir = _get_default_tempdir()\n  File \"C:\\Python314\\Lib\\tempfile.py\", line 222, in _get_default_tempdir\n    raise FileNotFoundError(_errno.ENOENT,\n                            \"No usable temporary directory found in %s\" %\n                            dirlist)\nFileNotFoundError: [Errno 2] No usable temporary directory found in ['C:\\\\Users\\\\NSDAA\\\\AppData\\\\Local\\\\Temp', 'C:\\\\Users\\\\NSDAA\\\\AppData\\\\Local\\\\Temp', 'C:\\\\Users\\\\NSDAA\\\\AppData\\\\Local\\\\Temp', 'C:\\\\WINDOWS\\\\Temp', 'c:\\\\temp', 'c:\\\\tmp', '\\\\temp', '\\\\tmp', 'C:\\\\Users\\\\NSDAA\\\\.codex\\\\worktrees\\\\p5-audit-close\\\\CRYPTO']\n",
+  "authoritative_linux_gate": false,
+  "phase_acceptance": false
+}

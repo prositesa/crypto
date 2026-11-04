@@ -1,0 +1,38 @@
+{
+  "finding": "before callback raised before cleanup task existed, so repeated close retried it",
+  "repair": "Capture/clear/invoke before callback in ONE retained task before native cleanup first await; task retains same failure/debt, callbacks never retried",
+  "checks": [
+    {
+      "command": [
+        "ruff",
+        "check",
+        "--no-cache"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        "ruff",
+        "format",
+        "--no-cache",
+        "--check"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        "mypy",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-safety-admin-binding-20261104\\before-callback-once-repair\\mypy-cache"
+      ],
+      "exit": 0
+    }
+  ],
+  "native": "NEXT: changed before/cleanup/dispose/tail4 cases plus deadline cases affected by revocation scheduling",
+  "original24a_native5each_and_old81x86": "retained historical source; no blanket transfer",
+  "files": {
+    "src/trader/sys/service/server.py": "023e6b0af37a54be7b7cb3e18a03fb148d6a4412374b8109beb7c21f818029b4",
+    "tests/unit/service/test_core_shutdown_owner.py": "143af85c5f5af4bd81aa2c44e8811ccf7d277b6ca88163b90f5271190f3fe848"
+  },
+  "phase_closed": false
+}

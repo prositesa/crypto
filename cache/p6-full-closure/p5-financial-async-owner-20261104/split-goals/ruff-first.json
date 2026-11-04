@@ -1,0 +1,78 @@
+[
+  {
+    "file": "src/trader/sys/service/retained_job.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "file": "src/trader/sys/service/retained_job.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "file": "tests/unit/service/test_retained_job.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 1,
+    "stdout": "unused-variable: Local variable `financial` is assigned to but never used\n   --> tests\\unit\\service\\test_retained_job.py:143:16\n    |\n141 |     config = settings(tmp_path, report_ms)\n142 |     with native_fill_rig(native_directory(tmp_path)) as current:\n143 |         store, financial = current.risk.runtime, current.risk.durable\n    |                ^^^^^^^^^\n144 |         writer = current.fill.journal.owner\n145 |         before, events = financial_count(current), outbox(current.fill)\n    |\nhelp: Remove assignment to unused variable `financial`\n\nFound 1 error.\nNo fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).\n",
+    "stderr": ""
+  },
+  {
+    "file": "tests/unit/service/test_retained_job.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "file": "src/trader/sys/service/financial_owner.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "file": "src/trader/sys/service/financial_owner.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "file": "tests/unit/service/test_financial_owner.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "file": "tests/unit/service/test_financial_owner.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+]

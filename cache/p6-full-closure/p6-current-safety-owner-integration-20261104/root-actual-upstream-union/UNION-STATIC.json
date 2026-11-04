@@ -1,0 +1,40 @@
+{
+  "before": "2cf058279748e0244362ff025ff6858853e6fea6",
+  "incoming": "733450c2e6f7bd325ae1fa90551aac3aa71caa5f",
+  "conflicts_preserved": [
+    "docs/HANDOFF.md",
+    "src/trader/sys/service/app.py",
+    "src/trader/sys/service/server.py"
+  ],
+  "adopted_packet": "15792eed",
+  "checks": [
+    {
+      "command": [
+        "ruff",
+        "check",
+        "--no-cache"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        "ruff",
+        "format",
+        "--no-cache",
+        "--check"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        "mypy",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-current-safety-owner-integration-20261104\\root-actual-upstream-union\\mypy-cache"
+      ],
+      "exit": 0
+    }
+  ],
+  "native": "NEXT; alloldinput-dependentpasses retainedonlyownsource",
+  "phase_closed": false,
+  "head": "e3de93d0d4d7e7c97c9d1146ce5f5ff06deab4d8"
+}

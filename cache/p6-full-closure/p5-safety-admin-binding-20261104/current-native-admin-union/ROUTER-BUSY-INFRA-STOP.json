@@ -1,0 +1,10 @@
+{
+  "state": "INFRASTRUCTURE_RED_NOT_A_TEST_RESULT",
+  "original_label": "P5-ADMIN-SAFETY-CURRENT-ARM",
+  "original_raw_sha256": "720c2e2cad253cc15da05f190d718771a1ab5299f48a84caa1018220865e0efd",
+  "cause": "ROOT dispatched current Admin leg before the prior Live-authority ARM leg had released the one official router runner lock",
+  "source_held": "733450c2e / 2063 / ZIP4af0479c",
+  "prior_leg_terminal": "Live-authority ARM completed qualified11PASS, raw0e10e076, official run removal verified before retry",
+  "next": "Retry only unstarted current Admin scope under new label RETRY1; no successful test replay and no lock break",
+  "phase_acceptance": false
+}

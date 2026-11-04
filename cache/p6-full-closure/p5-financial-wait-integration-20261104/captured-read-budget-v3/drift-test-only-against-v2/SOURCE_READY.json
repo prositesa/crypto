@@ -1,0 +1,17 @@
+{
+  "state": "TEST_ONLY_READY_V2_BASELINE_UNRUN",
+  "requires_production": "EXACT v2 before captured-budget fix, not original73a production",
+  "production_v2_sha256": {
+    "src/trader/execution/oms.py": "abdacfae181630aaa47f8d6394dcaca706ee475fabaf20538b69849de87cb0d4",
+    "src/trader/store/repos/risk_publication.py": "ab2b7c8cd7e4b0ce8c107fe499e77060158907bb8d1870e8f8c713366a09fe4c"
+  },
+  "test": "tests/unit/service/test_financial_read_wait.py",
+  "test_sha256": "bcdaaf06591c6507ce511233f9bb33f286ea85671c3635a52f8cc0094ef21bf1",
+  "selector": "tests/unit/service/test_financial_read_wait.py::test_prepare_refuses_journal_wait_drift_before_real_held_writer_io",
+  "cases": 2,
+  "original9_oracles_and_helper_AST_exact": true,
+  "original_baseline1_bytes_exact": true,
+  "expected_RED": "None and5000 drift cause v2 prepare to wait on real held writer beyond existing1s observer; V3 must refuse actual read-budget drift before IO. No nativeRED claimed by author.",
+  "cleanup": "finally restore actualjournal budget before release, release+reap both real jobs, DB/audit/outbox/financial memory/store consistency checks run in finally even on causal assertion failure.",
+  "do_not_run_new_v3_zeroarg_case_on_v2": "That body uses captured field introduced by source repair; new1 control waits for V3."
+}

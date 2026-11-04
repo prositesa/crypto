@@ -1,0 +1,78 @@
+[
+  {
+    "file": "src/trader/sys/service/retained_job.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "file": "src/trader/sys/service/retained_job.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "file": "tests/unit/service/test_retained_job.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "file": "tests/unit/service/test_retained_job.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "file": "src/trader/sys/service/financial_owner.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "file": "src/trader/sys/service/financial_owner.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "file": "tests/unit/service/test_financial_owner.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 1,
+    "stdout": "too-many-statements: Too many statements (51 > 50)\n  --> tests\\unit\\service\\test_financial_owner.py:53:5\n   |\n51 |     [(\"native_conflict\", \"fill\"), (\"expired_deadline\", \"fill\"), (\"expired_deadline\", \"outcome\")],\n52 | )\n53 | def test_refusal_has_no_effect_and_retains_native_error_or_expired_admission_semantics(\n   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n54 |     tmp_path: Path,\n55 |     fault: str,\n   |\n\nundefined-name: Undefined name `action`\n   --> tests\\unit\\service\\test_financial_owner.py:99:44\n    |\n 97 |                     assert fill_count(current.fill) == 0\n 98 |                     assert_current(current)\n 99 |                     method = owner.fill if action == \"fill\" else owner.outcome\n    |                                            ^^^^^^\n100 |                     evidence = (\n101 |                         partial(current)\n    |\n\nundefined-name: Undefined name `action`\n   --> tests\\unit\\service\\test_financial_owner.py:102:28\n    |\n100 |                     evidence = (\n101 |                         partial(current)\n102 |                         if action == \"fill\"\n    |                            ^^^^^^\n103 |                         else native(\n104 |                             current.fill.order, OrderStatus.CANCELED, Decimal(0), exchange_ms=1200\n    |\n\nundefined-name: Undefined name `action`\n   --> tests\\unit\\service\\test_financial_owner.py:115:56\n    |\n113 |                     assert not result.duplicate\n114 |                     assert result.order.state is (\n115 |                         OrderState.PARTIALLY_FILLED if action == \"fill\" else OrderState.CANCELED\n    |                                                        ^^^^^^\n116 |                     )\n117 |                 assert await owner.close(deadline_ns=deadline) is None\n    |\n\nundefined-name: Undefined name `action`\n   --> tests\\unit\\service\\test_financial_owner.py:134:58\n    |\n132 |         else:\n133 |             assert outbox(current.fill) == events\n134 |         assert fill_count(current.fill) == int(added and action == \"fill\")\n    |                                                          ^^^^^^\n135 |         assert_current(current)\n    |\n\nFound 5 errors.\n",
+    "stderr": ""
+  },
+  {
+    "file": "tests/unit/service/test_financial_owner.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+]

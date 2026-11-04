@@ -1,0 +1,792 @@
+{
+  "schema": "same-integrated-review-source-native-delta-v1",
+  "reviewer": "/root/p7_integrated_review",
+  "state": "ADDRESSED_TWO_FINDINGS_BOUNDED_CLOSED_NEW_CORE_EDGE_AND_GOAL_B_OPEN",
+  "merge_ready": false,
+  "phase_acceptance": false,
+  "scope": "Same independent integrated P5 batch: immutable kernel producer, actual Root SafetyRuntime34e, frozen Safety/Admin binding f1c. No active WT read, no project imports/tests/native/Docker/Git execution, no code/docs/grants edits.",
+  "source_packets": {
+    "p5-native-kernel-boot-20261104": {
+      "ready_sha256": "ae922048eaa9bee6d9765512eb619b21a96f9ad35328c70950f72c2ecdfc4b4c",
+      "files": {
+        "src/trader/sys/service/kernel_boot.py": "68808cee51824fa9c1fe36371fa78234e3b0e5feb4dcefe439ddaedd188f8e5a",
+        "tests/unit/service/test_kernel_boot.py": "5eeb077e3ec7e4e4be59260ea6b937165dac73010b32dce3b0b3405e1a4f2fdf"
+      }
+    },
+    "p5-owned-safety-runtime-20261104": {
+      "ready_sha256": "43bd4b17ae7ded33cf5782a4abb7f8bec684f1c81181f8e3a0ebcb43ba6a3033",
+      "files": {
+        "src/trader/sys/service/safety_runtime.py": "6ab45c866b6ec413d7ed5d5666abfac6b299aa2fbb8965f972094f8cedc7abf0",
+        "tests/unit/service/test_safety_runtime.py": "800759693de3dbc9c9c77aeb5509a64fd634dcd681343d19e20637cfe93fed0a"
+      }
+    },
+    "p5-safety-admin-binding-20261104": {
+      "ready_sha256": "f1c1f1f884b99566000076c00badd6c66fa1595764afa4f4f64cf9af3ece67db",
+      "files": {
+        "src/trader/sys/service/app.py": "954c68c4242c206d4a163b1ba28555f4b422a1e523d42889bb75215e841a5965",
+        "src/trader/sys/service/admin_composition.py": "ff860f8be8d5df11b16c8ab106c0c67db3a167fc3532750c035392636db08842",
+        "src/trader/sys/service/server.py": "f89d7efe3fbc658b8937f396c105075f81d71aaaf6ed9dcde9d7ad04c78f6484",
+        "tests/unit/service/test_admin_composition.py": "15776a80e5afd8fd85f7072df769f528ea57196ab0abed4d2d8821d8ff6e749c",
+        "tests/unit/service/test_safety_admin_binding.py": "61e115e16f8061003f67f07015a2c5b5ff8484c9ea972039a095c9218b0b803c"
+      }
+    }
+  },
+  "actual_safety_source_pins": {
+    "src/trader/sys/service/safety_runtime.py": "efdc457f7d5f734777be277ac1362b56bd4c094a4f5a934128f82f1110cbcde0",
+    "tests/unit/service/test_safety_runtime.py": "eae7e15364d3395fcdb200f76fbdb9ae6fe0cab397da25afd9e5551433f800a5"
+  },
+  "readonly_dependency_pins_verified_against_frozen_34e": {
+    "pyproject.toml": "ce01fa674d0aaeaeabf70686ed79059981547f4b208a4de8b149c80662582ee6",
+    "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+    "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46",
+    "src/trader/config/keys.py": "53811d7de2f3dc5a01963ebaee32f4e70d2a4e2c3e8ede093c48594a122bafa1",
+    "src/trader/config/settings.py": "ac97430864bc334b22387a365083dc9db964c43103aa1af2b37856f55c0d6163",
+    "src/trader/execution/ejournal.py": "4ae5784d4c84fda6d8e4aec4bc1b4661fecea34e65880e1e7f566e14636a4239",
+    "src/trader/store/runtime.py": "f1723706fdeaae1bfff32002ce7102182ac9414ae41bc9d22a913cb43de94609",
+    "src/trader/sys/service/safety_runtime.py": "efdc457f7d5f734777be277ac1362b56bd4c094a4f5a934128f82f1110cbcde0",
+    "src/trader/sys/service/control_runtime.py": "1508a32d390a98bfb41522a11ab20f622ffd24ef3600c70396512a814c339da9",
+    "src/trader/sys/service/control_fallback.py": "93ab036bb22c31a91f4297683c95bbcdae5d3042ac055eab26f1768569688d64",
+    "src/trader/sys/service/control_fallback_files.py": "47d411cf8857d218a37fda84bc77deab21393e4ea2c8dcfebe26f87ca1a04848",
+    "src/trader/sys/control/authority.py": "eacd730315be85474ffdab712c3f40fb227fbf1ad979dfbe32f77367a224279d",
+    "src/trader/sys/service/admin_reads.py": "32e7b31d5278cc5263e460a0d6486a8c67e2f02bcc967364cf80f71ef87dc58b",
+    "src/trader/admin/api/api.py": "0c92603e0f16465c9ecc78d9adba8de59435c7179faa51e23cfd0c2feb59d17b",
+    "tests/unit/service/test_safety_runtime.py": "eae7e15364d3395fcdb200f76fbdb9ae6fe0cab397da25afd9e5551433f800a5",
+    "tests/unit/service/test_server.py": "d0fb5d1e2cdc6fa384f32c5dca62fdd133bc2cfbf0f9e0fbad0b867aa34b952d",
+    "tests/unit/service/test_execution_store.py": "fa850c23e25525cb01bcaf6c4edc1bfb734c50661e62aebbe40ecd49d37a4857"
+  },
+  "independent_AST_checks": {
+    "kernel_extraction_only_function_name_change": true,
+    "binding_existing_function_changes": {
+      "src/trader/sys/service/app.py": {
+        "changed_existing_functions": [
+          "production_ports"
+        ],
+        "other_existing_function_AST_exact": true,
+        "new_functions": []
+      },
+      "src/trader/sys/service/admin_composition.py": {
+        "changed_existing_functions": [
+          "AdminServerFactory.__call__",
+          "AdminServerFactory.__init__",
+          "compose_admin"
+        ],
+        "other_existing_function_AST_exact": true,
+        "new_functions": []
+      },
+      "src/trader/sys/service/server.py": {
+        "changed_existing_functions": [
+          "CoreServer.__init__",
+          "CoreServer.close",
+          "CoreServer.start"
+        ],
+        "other_existing_function_AST_exact": true,
+        "new_functions": [
+          "CoreServer.own_shutdown"
+        ]
+      },
+      "tests/unit/service/test_admin_composition.py": {
+        "changed_existing_functions": [
+          "test_production_ports_bind_same_unopened_runtime_to_deferred_factory"
+        ],
+        "other_existing_function_AST_exact": true,
+        "new_functions": []
+      }
+    },
+    "original_old_composition_assertions_exact": true,
+    "original_close_owned_AST_exact": true,
+    "run_service_shutdown_budget_stack_AST_exact": true
+  },
+  "findings": [
+    {
+      "id": "P5-SAFETY-BINDING-01",
+      "severity": "MAJOR",
+      "status": "CLOSED_ADDRESSED_CORE_DEADLINE_MECHANISM_ONLY_GOAL_B_OPEN",
+      "title": "CoreServer.close suppresses the configured shutdown deadline until arbitrary cleanup completion",
+      "source_refs": [
+        {
+          "path": "src/trader/sys/service/server.py",
+          "sha256": "f89d7efe3fbc658b8937f396c105075f81d71aaaf6ed9dcde9d7ad04c78f6484",
+          "lines": [
+            300,
+            316,
+            318,
+            338
+          ]
+        },
+        {
+          "path": "src/trader/sys/service/app.py",
+          "sha256": "954c68c4242c206d4a163b1ba28555f4b422a1e523d42889bb75215e841a5965",
+          "lines": [
+            375,
+            377,
+            411,
+            421,
+            435,
+            436
+          ]
+        }
+      ],
+      "causal_path": "run_service wraps owned.aclose in existing asyncio.timeout(shutdown_timeout_s). CoreServer.close creates a cleanup task, shields it, catches CancelledError and loops until cleanup.done. A cooperative awaited Event inside _close_owned can stay pending after deadline, so the outer timeout cannot settle until the Event is released. This is not a claim about preempting hung filesystem syscalls or cancellation-suppressing hostile children.",
+      "existing_test_gap": "New cancellation test releases its cooperative Event immediately after cancellation. It verifies order only, not original-deadline settlement while cleanup remains held.",
+      "required_oracle": "Root-owned actual CoreServer test with the original finite Settings shutdown_timeout_s / actual asyncio.timeout; hold cooperative cleanup Event across that deadline, require caller settles before fixture releases Event, then release/drain all actual resources. Baseline must not depend on Safety boot/proc guard.",
+      "minimal_safe_owner_contract": [
+        "Stop new admission/listener at shutdown start. Capture actual AuthorityState during valid adoption; permanently end that SAME RAM lifetime without a fresh Safety.control.authority I/O getter or durable consent burn. Existing authority audit-lock bounds still apply; no hard syscall preemption promise.",
+        "Keep one actual owned cleanup task and explicit Safety/EJ/fallback debt across cancellation and errors. Preserve the original absolute shutdown deadline; do not loop-shield, reset or enlarge it.",
+        "Dispose Safety exactly once only after actual consumer/subscription/writer quiescence. A cleanup exception/cancellation is not proof of quiescence; current unconditional finally callback must not release live owners.",
+        "Caller settles with bounded failure/debt when quiescence is incomplete. Higher owner must retain/escalate that debt, forbid readiness/restart/success, and keep borrowed Store/EJ owners alive while consumers remain. app AsyncExitStack continues later runtime/Store callbacks after an exception, so a local bounded raise alone does not establish safe global ownership.",
+        "Do not fabricate effects, grants, LIVE, new timeouts or native identity; no test/assertion/budget reduction."
+      ],
+      "parent_disposition": "Root accepted MAJOR; actual causal1 native failure confirmed; new v2 binding is active and not reviewed.",
+      "bounded_closure": "Exact24a current source and native5 each+affected81x86 addresses unbounded shield/deadline/borrowed-owner stack. New minor before-error edge and GoalB source/native/current integration remain OPEN."
+    },
+    {
+      "id": "P5-SAFETY-OPEN-01",
+      "severity": "MAJOR",
+      "status": "CLOSED_BOUNDED_CURRENT_SAFETY_NO_CREATE_RACE_SOURCE_NATIVE11_EACH",
+      "title": "Open-existing preflight does not prevent subsequent missing EJ state from being auto-created",
+      "source_refs": [
+        {
+          "path": "src/trader/sys/service/safety_runtime.py",
+          "sha256": "efdc457f7d5f734777be277ac1362b56bd4c094a4f5a934128f82f1110cbcde0",
+          "lines": [
+            100,
+            120,
+            155,
+            164
+          ]
+        },
+        {
+          "path": "src/trader/execution/ejournal.py",
+          "sha256": "4ae5784d4c84fda6d8e4aec4bc1b4661fecea34e65880e1e7f566e14636a4239",
+          "lines": [
+            275,
+            297,
+            338,
+            361
+          ]
+        }
+      ],
+      "causal_path": "_preflight opens/checks required currentboot files then closes file FDs and StateDirectory before EmergencyJournal construction. EmergencyJournal subsequently opens .journal.lock and active/spares with O_CREAT. If an expected file disappears after preflight but before that open, open_existing can create/preallocate it rather than refusing the missing-current-state condition. No retained presence/inode fence is compared. ControlRuntime readback does not establish that the active EJ is the same preflight inode.",
+      "contract_basis": "Frozen Safety SOURCE_READY explicitly says missing current-native-boot state HELD, no automatic repair/provision, explicit E5/E13 initializer/recovery remains separate. This is an open-existing contract finding, not a hostile Root rollback claim or proof that an actual deployed journal was lost.",
+      "required_oracle": "Genuinely provision/close valid native current state; inject deletion of the existing active EJ (and separately a required spare/lock as needed) at the actual preflight-to-constructor boundary without replacing UID/stat/approval; require HELD and no recreated file. Retain inventory/inode/hash observations and real cleanup; kernel preconditions must truly reach this seam.",
+      "minimal_safe_owner_contract": "Open-existing must use the same native owner lock and required held/path identities with a no-create existing-file path. A post-hoc refusal after already creating an empty journal is not the stated no-heal contract. Exact source lease/mechanics and native proof remain Root-owned.",
+      "bounded_closure": "Exact1b source5d900 and genuine original causalAST11 each; initialization/recovery/main/gates/phase not closed."
+    }
+  ],
+  "source_dispositions": {
+    "kernel": "No additional source relaxation or authority fabrication found in the exact extraction. Bounded source review only; actual ARM refusal prevents target producer qualification. No Store/EJ/control ownership or privileged mount-authenticity claim.",
+    "safety": "Actual bootstrap data-path Store guard verified before owned files; actual settings/captured budgets/SAME Store/Clock/Writer and ordered owned cleanup retained. Open-existing race above remains OPEN; actual ARM custody predicate prevents many intended test leaves.",
+    "binding": "Existing actual optional Admin/read/audit ports, same Store/Clock and native authority injection; construction/adoption error cleanup and single registration paths source-reviewed. No new effect producers/second writer/grants. Shutdown-budget and global quiescence ownership finding remains OPEN."
+  },
+  "native_evidence": {
+    "p5-kernel-boot-first1": {
+      "head": "cec496555b45b1f86cf44680d4f0a65a3cfbfdbc",
+      "manifest_sha256": "811782ea89d35a55bd87aa7617f4970233ef96c59754489cb0f5387d7d06e98f",
+      "archive_sha256": "45e7a1b68c9059bd75db274cd9ffb55ebabf35e8c2f32284d73b441bdd1ed711",
+      "files": 2035,
+      "legs": {
+        "x86": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-kernel-boot-first1\\P5-KERNEL-BOOT-FIRST-X86-result.json",
+          "sha256": "06d41748bcd584dcd4a721b17ad4e26a6548d18ef5eeb08f67fa4ccfa2687a8a",
+          "raw_sha256": "ebc1bc29c5356866ede79fcac1ef2f4a2e37642ec63851dbf230fe71e3dcf8e4",
+          "original_state": "QUALIFIED_FOCUSED_ONLY",
+          "original_qualified": true,
+          "exit": 0,
+          "outcomes": {
+            "passed": 416
+          },
+          "after": [],
+          "machine": "x86_64",
+          "python": "3.14.8",
+          "selectors": [
+            "tests/unit/service/test_kernel_boot.py",
+            "tests/architecture/test_import_contracts.py",
+            "tests/architecture/test_tripwires.py"
+          ],
+          "image_before_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+        },
+        "ARM": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-kernel-boot-first1\\P5-KERNEL-BOOT-FIRST-ARM-router-result.json",
+          "sha256": "0bd57947675455a615af2a0772a515a499f6e49dacaef30615e068c65580d960",
+          "raw_sha256": "010038d60e6ae38cda5ca79c8c27f521281d04e65460cfbc05ce91f0c1745692",
+          "original_state": "RED_OR_UNQUALIFIED",
+          "original_qualified": false,
+          "exit": 1,
+          "outcomes": {
+            "failed": 9,
+            "passed": 9
+          },
+          "after": [],
+          "machine": "aarch64",
+          "python": "3.14.8",
+          "selectors": [
+            "tests/unit/service/test_kernel_boot.py",
+            "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+            "tests/architecture/test_import_contracts.py::test_the_linter_analysed_the_whole_source_tree"
+          ],
+          "completed_fullpack_verified": true,
+          "all_included_member_hashes_verified": true,
+          "pack_sha256": "2d2558d1f46dd27531745fd21d779bbf1bb801966cdecc738ed8be37b52753c5",
+          "remote_removed": true,
+          "inner_head_unknown_retained": true,
+          "failed_ids": [
+            "tests/unit/service/test_kernel_boot.py::test_actual_fixed_kernel_identity_and_repeated_fd_lifetime",
+            "tests/unit/service/test_kernel_boot.py::test_open_failure_closes_every_owned_descriptor[sys]",
+            "tests/unit/service/test_kernel_boot.py::test_open_failure_closes_every_owned_descriptor[kernel]",
+            "tests/unit/service/test_kernel_boot.py::test_open_failure_closes_every_owned_descriptor[random]",
+            "tests/unit/service/test_kernel_boot.py::test_open_failure_closes_every_owned_descriptor[boot_id]",
+            "tests/unit/service/test_kernel_boot.py::test_real_proc_read_with_negative_data_bytes_refused_and_closed[short]",
+            "tests/unit/service/test_kernel_boot.py::test_real_proc_read_with_negative_data_bytes_refused_and_closed[malformed]",
+            "tests/unit/service/test_kernel_boot.py::test_real_proc_read_with_negative_data_bytes_refused_and_closed[extra]",
+            "tests/unit/service/test_kernel_boot.py::test_read_failure_closes_held_leaf_and_walk_fds"
+          ]
+        }
+      }
+    },
+    "p5-owned-safety-first1": {
+      "head": "34e2689d995c060984514900015e2f48960bfec7",
+      "manifest_sha256": "4361eb9913ef033bd3382ea28982d9ab6f660815cbe66a65cb7df59515bfe548",
+      "archive_sha256": "6db70980278484be182195b52443a57733e9583530e9edcef7cca128a41d03d7",
+      "files": 2046,
+      "legs": {
+        "x86": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-owned-safety-first1\\P5-OWNED-SAFETY-FIRST-X86-result.json",
+          "sha256": "002f878c6f8dbcced24952c8573895e67005cb307797222be7f7088674bff290",
+          "raw_sha256": "3ee7e50ccd546fe636cb22673d1af6bd2505c633716c84608c326724f118eb97",
+          "original_state": "QUALIFIED_FOCUSED_ONLY",
+          "original_qualified": true,
+          "exit": 0,
+          "outcomes": {
+            "passed": 410
+          },
+          "after": [],
+          "machine": "x86_64",
+          "python": "3.14.8",
+          "selectors": [
+            "tests/unit/service/test_safety_runtime.py",
+            "tests/architecture/test_import_contracts.py",
+            "tests/architecture/test_tripwires.py"
+          ],
+          "image_before_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+        },
+        "ARM": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-owned-safety-first1\\P5-OWNED-SAFETY-FIRST-ARM-router-result.json",
+          "sha256": "9abe904bef4f6deeb876dc7f5b931481dfa722b9aa64645ab11ba58915bd4f81",
+          "raw_sha256": "dc9e861f7d32b90bb28aceb9ec9a63a8fa37c0a5c95f65977e014dfd72dedfc9",
+          "original_state": "RED_OR_UNQUALIFIED",
+          "original_qualified": false,
+          "exit": 1,
+          "outcomes": {
+            "failed": 8,
+            "passed": 402
+          },
+          "after": [],
+          "machine": "aarch64",
+          "python": "3.14.8",
+          "selectors": [
+            "tests/unit/service/test_safety_runtime.py",
+            "tests/architecture/test_import_contracts.py",
+            "tests/architecture/test_tripwires.py"
+          ],
+          "completed_fullpack_verified": true,
+          "all_included_member_hashes_verified": true,
+          "pack_sha256": "39290b0ab74f36e9ec14fb3cc2ebcdde2cf79fadfa13ad04077a1461ebfa784f",
+          "remote_removed": true,
+          "inner_head_unknown_retained": true,
+          "failed_ids": [
+            "tests/unit/service/test_safety_runtime.py::test_config_derived_native_capacity_spares_boot_and_no_automatic_live",
+            "tests/unit/service/test_safety_runtime.py::test_end_fallback_ej_order_and_borrowed_store_survives",
+            "tests/unit/service/test_safety_runtime.py::test_open_existing_and_explicit_fresh_never_heal_missing_or_old_state",
+            "tests/unit/service/test_safety_runtime.py::test_refused_partial_constructor_preserves_files_and_releases_native_owners[head]",
+            "tests/unit/service/test_safety_runtime.py::test_refused_partial_constructor_preserves_files_and_releases_native_owners[spare-missing]",
+            "tests/unit/service/test_safety_runtime.py::test_refused_partial_constructor_preserves_files_and_releases_native_owners[hardlink]",
+            "tests/unit/service/test_safety_runtime.py::test_refused_partial_constructor_preserves_files_and_releases_native_owners[directory-mode]",
+            "tests/unit/service/test_safety_runtime.py::test_owned_emergency_remains_available_when_actual_borrowed_db_closes"
+          ]
+        }
+      }
+    }
+  },
+  "native_interpretation": {
+    "kernel_x86": "416 PASS on cec: new16 plus400 architecture; no fresh full gate/target approval.",
+    "kernel_ARM": "9 PASS/9 FAIL on exact cec: 18 total = new16 plus2 real-tree architecture. Parent custody predicate raises SAFETY_BOOT_CUSTODY; three byte-negative witnesses also fail their read-hit assertion because intended read was not reached. Which ancestor and which uid/mode term failed were not captured, so exact environmental cause is UNKNOWN. Original result remains RED/qualifiedfalse.",
+    "safety_x86": "410 PASS on exact34e = actualnew10 including Root foreign-Store control plus400 architecture. No source finding closure from this existing success.",
+    "safety_ARM": "402 PASS/8 FAIL on exact34e. All8 failures stop at parent custody guard line62 before leaf; exact parent/uid/mode remains UNKNOWN. No guard relaxation, no upgrade to target-ready."
+  },
+  "size": {
+    "kernel_source_tests": 205,
+    "kernel_plus_four_coord_prospective": 209,
+    "original_safety_source_tests": 396,
+    "actual_root_safety_source_tests": 414,
+    "actual_safety_size_state": "SIZE_HELD until genuine kernel dependency is integrated and actual final metadata-inclusive diff qualifies; no commit-count waiver",
+    "binding_actual_source_test_changed": 306,
+    "binding_plus_four_coord_prospective": 310,
+    "final_actual_candidate_budget": "OPEN; only immutable author packet counted, active Root changes not read"
+  },
+  "test_limits": "Actual tester Linux files/SQLite/locks/Unix sockets and kernel proc observations do not prove Core1001/Root/Portal1002 production authority, genuine HUMAN/consent approval, actual fixed production initializer, target deployment or full native lifecycle. ManualClock/business seams remain declared DATA.",
+  "open_debt": [
+    "Both concrete source findings and test-first/remedy/native scope remain OPEN.",
+    "Native ARM custody metadata/cause and meaningful downstream guard reachability are not yet qualified; preserve all original REDs.",
+    "Genuine kernel/Safety dependency composition and actual final metadata-inclusive CORE400 split remain OPEN.",
+    "Actual E5/E13 initialization/recovery/rotation, Engine/ControlDesk/risk/reconciliation/resumer/default effects and whole E16/E17/AM3 recovery remain OPEN.",
+    "Current-main/dependency affected qualification, authoritative full gates/independent final source delta/verified merges remain OPEN.",
+    "Actual roles/target/deployment/LIVE/P0/full P5/P6/phase acceptance unchanged OPEN."
+  ],
+  "incremental_procfs_existing_mode_review": {
+    "state": "PROCFS_BOUNDED_SOURCE_AND_NATIVE22_EACH_CLOSED_OTHER_REMEDIES_OPEN",
+    "source_pins": {
+      "src/trader/sys/service/kernel_boot.py": "a8677e727ff617d03a0815b10e4cfc7fab055edf31ff7aaaa4892e8c282e5646",
+      "tests/unit/service/test_kernel_boot.py": "562f50c0f7d679c31828d7d3bf8072dbc6bd1714fe2bae930d79b6e1cbfefef5"
+    },
+    "head": "9ea6552b756c79256c5227e4500fbdb3eeb30788",
+    "archive_sha256": "10b58c5798e460745e4f0876af17bc979f473bd1396b00e2c8a4f32dfad54e1d",
+    "kernel_old_to_new_manifest_delta": [
+      "docs/HANDOFF.md",
+      "src/trader/sys/service/kernel_boot.py",
+      "tests/unit/service/test_kernel_boot.py"
+    ],
+    "kernel_review": {
+      "disposition": "CLOSED0 for exact bounded native procfs boot producer; not Safety caller/full gate/phase acceptance",
+      "ABI": "Source is explicit Linux glibc LP64 120-byte statfs: c_long8, seven initial machine words, fsid int[2], three words, spare long[4]. Native fstatfs return/type checked on each held parent and leaf. Reviewed against glibc bits/statfs.h and actual amd64/aarch64 runs; unsupported ABI fails before call. No Windows/native-emulation invocation.",
+      "custody": "No UID65534 allowlist. Owner established from genuine held /proc descriptor after native procfs type; same measured UID required on every nonwriteable parent/leaf. Leaf regular0444/nlink1/full9/path equality/UUID/FD flags preserved. Linux namespace-visible UID is not Root-authentication or privileged mount authenticity.",
+      "old16_function_AST_held": true,
+      "old_tests_coverage_limit": "Four old unsafe-leaf DATA branches now fail at native procfs fence or NOFOLLOW; their actual refusal/FD assertions pass but do not individually witness the later leaf mode/nlink/owner checks. New actual procfs uniform-owner positive, non-proc regular-file refusal and closed-FD refusal are the three new cases; no false hostile mount or Root proof."
+    },
+    "measured_old_ARM_cause": {
+      "state": "BOUNDED_METADATA_DIAGNOSIS",
+      "observed": "All four fixed parent paths /proc, /proc/sys, /proc/sys/kernel, /proc/sys/kernel/random had actual namespace-visible UID65534 and directory mode0555. Old UID0-only expectation fails.",
+      "limits": "This proves observed metadata/predicate mismatch; user-namespace overflow semantics explain a compatible mechanism but no actual uid_map/proc-mount ownership origin was separately measured. Diagnostic old result remains RED/qualifiedfalse."
+    },
+    "existing_EJ_proposal": {
+      "READY_sha256": "db10dcc6b20ddbbdfe53e28c4660bdeda74cde35a9d7c67a0d86a64616d2b3fe",
+      "source_pins": {
+        "src/trader/execution/ejournal.py": "103cf261851d0c50c35bf98b1c215d55f82f954f52b8aec379b26b61de740220",
+        "tests/unit/execution/test_ejournal_existing.py": "920f37fe6da25cbe0c8fa096d67ba8bdf68277339cff31c0d6aa9e3f71a2bb84"
+      },
+      "changed_existing_methods": [
+        "EmergencyJournal.__init__",
+        "StateDirectory.acquire"
+      ],
+      "other43_existing_method_AST_exact": true,
+      "new_method": "EmergencyJournal._verify_spares",
+      "old_default_path": "existing_only=False retains old create/preallocate/replay/spare preparation under the same actual native flock. Exact bool checked before I/O.",
+      "existing_mode": "Acquire existing .journal.lock O_RDWR/no O_CREAT, hold same native flock, open active O_RDWR without create, old reload, read/check every pre-existing spare O_RDONLY/full capacity/native guards. No create/fallocate/fsync/spare promotion on this open-existing path; all partial-failure cleanup retains old close logic.",
+      "caller_companion_sha256": "70a1b89107088f802552d64641df4836c3676e424b944337d1c28e89060db983",
+      "caller_delta_proof": "Whole Safety AST exact after removing exactly existing_only=not fresh at sole EmergencyJournal construction. This candidate is not yet adopted/native-qualified; Safety currently remains actual34e old reader and create-capable call.",
+      "tests": "Six functions/14 literal cases: real native existing inode/bytes/sent fact, missing3, invalid5, native flock, read-only-open syscall observations, badmode3. DATA boot/Clock; no actual roles/approval. Old default E5 callers and actual Safety race repair are still required.",
+      "source_disposition": "CLOSED0 scoped proposal; P5-SAFETY-OPEN-01 remains OPEN until exact adopted caller/source+native repair proof.",
+      "source_test_diff": 201,
+      "plus_four_coord_prospective": 205,
+      "final_actual_SIZE": "OPEN current actual candidate must include all metadata"
+    },
+    "actual_evidence": {
+      "p5-kernel-boot-metadata-diag1": {
+        "head": "c77aa871d59d9f96965a60699b0c19ab3b899289",
+        "file_count": 2035,
+        "archive_sha256": "dbecc83cdccebef89f52022c30b55c6b8014ac1fe82907d9282603b7e37d84f0",
+        "manifest_sha256": "d53d2c69920ecafa339dc6066e143d5d2aeab319601ca9f09139dd148394c016",
+        "runs": [
+          {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-kernel-boot-metadata-diag1\\P5-KERNEL-BOOT-METADATA-ARM-router-result.json",
+            "sha256": "4f3187ec5af8f12014c541311f490a06b07478e0ffd46b4b15f274fd075ab0a3",
+            "state": "RED_OR_UNQUALIFIED",
+            "qualified": false,
+            "exit": 1,
+            "raw_sha256": "fcb6f776e81aad27754df9cf59c9fa03843b81108ac32eb781188f9b0ae38604",
+            "outcomes": {
+              "failed": 1
+            },
+            "failures": [
+              {
+                "id": "tests/unit/service/test_kernel_boot.py::test_actual_target_kernel_walk_metadata_diagnostic",
+                "kind": "failed",
+                "fingerprint": "ac00385cb90888035cf34051e1e258d7886066e32115d26a30d0fc6649e86058",
+                "lines": [
+                  "E       AssertionError: [('/proc', 65534, '0o40555'), ('/proc/sys', 65534, '0o40555'), ('/proc/sys/kernel', 65534, '0o40555'), ('/proc/sys/kernel/random', 65534, '0o40555')]",
+                  "E       assert False",
+                  "E        +  where False = all(<generator object test_actual_target_kernel_walk_metadata_diagnostic.<locals>.<genexpr> at 0x?>)"
+                ]
+              }
+            ],
+            "machine": "aarch64",
+            "python": "3.14.8",
+            "after": [],
+            "selectors": [
+              "tests/unit/service/test_kernel_boot.py::test_actual_target_kernel_walk_metadata_diagnostic"
+            ],
+            "pack_all_member_hashes_and_job_verified": true,
+            "pack_sha256": "cc29a7727329946d4f7eb446db08b8ea82deb82d3b32221b8538c429a43f00cd",
+            "remote_removed": true,
+            "inner_head": "unknown",
+            "pack_exact_frozen_Git_tree": true
+          }
+        ]
+      },
+      "p5-kernel-boot-procfs-repair1": {
+        "head": "9ea6552b756c79256c5227e4500fbdb3eeb30788",
+        "file_count": 2035,
+        "archive_sha256": "10b58c5798e460745e4f0876af17bc979f473bd1396b00e2c8a4f32dfad54e1d",
+        "manifest_sha256": "11476e88d4196761978dd941c852bcb16cce8ec1a084556f114f4b3bc3f4a4b3",
+        "runs": [
+          {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-kernel-boot-procfs-repair1\\P5-KERNEL-PROCFS-REPAIR-ARM-router-result.json",
+            "sha256": "7d047ec660089ca02021db62cf671b0a62c3aa76eadbd8f5280d289a84112fcd",
+            "state": "QUALIFIED_ROUTER_FOCUSED_ONLY",
+            "qualified": true,
+            "exit": 0,
+            "raw_sha256": "d33b8be3392678e48e42021f6db11a9c61b073290c28a948227a55b4807549cf",
+            "outcomes": {
+              "passed": 22
+            },
+            "failures": [],
+            "machine": "aarch64",
+            "python": "3.14.8",
+            "after": [],
+            "selectors": [
+              "tests/unit/service/test_kernel_boot.py",
+              "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+              "tests/architecture/test_import_contracts.py::test_the_linter_analysed_the_whole_source_tree",
+              "tests/architecture/test_import_contracts.py::test_session_options_cover_every_project_package_and_external_imports"
+            ],
+            "pack_all_member_hashes_and_job_verified": true,
+            "pack_sha256": "a00c6662612e4675d4b853d816c53cae376ed19812dff1e4ba4b7b2987e2e5d7",
+            "remote_removed": true,
+            "inner_head": "unknown",
+            "pack_exact_frozen_Git_tree": true
+          },
+          {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-kernel-boot-procfs-repair1\\P5-KERNEL-PROCFS-REPAIR-X86-result.json",
+            "sha256": "6915d62cef1d0c6ba539b099931ae33c8bba5e605f6359e4b0c7ae6d8ef81185",
+            "state": "QUALIFIED_FOCUSED_ONLY",
+            "qualified": true,
+            "exit": 0,
+            "raw_sha256": "a0f65538311c002d42b33b706a77947fbdfae4a9f2205a565586e60985cd18c6",
+            "outcomes": {
+              "passed": 22
+            },
+            "failures": [],
+            "machine": "x86_64",
+            "python": "3.14.8",
+            "after": [],
+            "selectors": [
+              "tests/unit/service/test_kernel_boot.py",
+              "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+              "tests/architecture/test_import_contracts.py::test_the_linter_analysed_the_whole_source_tree",
+              "tests/architecture/test_import_contracts.py::test_session_options_cover_every_project_package_and_external_imports"
+            ],
+            "image_before_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+          }
+        ]
+      },
+      "p5-safety-ej-race-baseline1": {
+        "head": "994528e134e817cc444b169717671894b8060d47",
+        "file_count": 2047,
+        "archive_sha256": "269f14324d7599fcece3a1c0bd4935a660e4aa59808e639e92ac0b9550f7e704",
+        "manifest_sha256": "487eeb0b3501677fee5c9835c93335e8ffde276559a4ccf7d862b0dfa365cf0b",
+        "runs": [
+          {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-safety-ej-race-baseline1\\P5-SAFETY-EJ-RACE-BASELINE-X86-result.json",
+            "sha256": "da7f0fdf3dcba0fe85c7acd8e06d9e273b7d548b338a3a673e97783ffd87c53d",
+            "state": "RED_OR_UNQUALIFIED",
+            "qualified": false,
+            "exit": 1,
+            "raw_sha256": "2376ea811bdf45097ece0432780ac33dad0155b4d9116a0bbea09d359ef84b29",
+            "outcomes": {
+              "failed": 1
+            },
+            "failures": [
+              {
+                "id": "tests/unit/service/test_safety_existing_race.py::test_existing_safety_never_recreates_current_journal_lost_after_preflight",
+                "kind": "failed",
+                "fingerprint": "cacf9feae2f8ccc3c4a533ca40fbcdf93cef6cc06519e5b731c63b80a059623a",
+                "lines": [
+                  "E           Failed: DID NOT RAISE any of (SinkFailureError, FileNotFoundError)"
+                ]
+              }
+            ],
+            "machine": "x86_64",
+            "python": "3.14.8",
+            "after": [],
+            "selectors": [
+              "tests/unit/service/test_safety_existing_race.py::test_existing_safety_never_recreates_current_journal_lost_after_preflight"
+            ],
+            "image_before_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+          }
+        ]
+      },
+      "p5-shutdown-deadline-baseline1": {
+        "head": "0bb384c253e3d357424236f26a291bc8af3dbadb",
+        "file_count": 2048,
+        "archive_sha256": "b04d66dda7a52d29ae20cd303c7eff556026384b9874534554091701dd67fd97",
+        "manifest_sha256": "51c94d74d514ad6a807e66a30a24784bf545f7ff55c73abaa73b4366c2a7c6ab",
+        "runs": [
+          {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-shutdown-deadline-baseline1\\P5-SHUTDOWN-DEADLINE-BASELINE-X86-result.json",
+            "sha256": "f358ed89776be3c939b00c3690efd8b588d3a349059840e24d2b06f22df167ec",
+            "state": "RED_OR_UNQUALIFIED",
+            "qualified": false,
+            "exit": 1,
+            "raw_sha256": "c996e65abb5a798bcca4bb0d3ae7d84ba84bbfcfb0c0fdc073015e52ce281035",
+            "outcomes": {
+              "failed": 1
+            },
+            "failures": [
+              {
+                "id": "tests/unit/service/test_safety_shutdown_deadline.py::test_configured_shutdown_deadline_returns_before_cooperative_cleanup_is_released",
+                "kind": "failed",
+                "fingerprint": "b5b770721fe783da2db1411c65d1345adf06c4b31e8aa4a617dee526b6dfd68d",
+                "lines": [
+                  "E           AssertionError: assert False",
+                  "E            +  where False = <built-in method done of _asyncio.Task object at 0x?>()",
+                  "E            +    where <built-in method done of _asyncio.Task object at 0x?> = <Task cancelling name='Task-2' coro=<test_configured_shutdown_deadline_returns_before_cooperative_cleanup_is_released.<locals>.case.<locals>.shutdown() running at /work/tests/unit/service/test_safety_shutdown_deadline.py:N> wait_for=<Future pending cb=[shield.<locals>._outer_done_callback() at /usr/local/lib/python3.14"
+                ]
+              }
+            ],
+            "machine": "x86_64",
+            "python": "3.14.8",
+            "after": [],
+            "selectors": [
+              "tests/unit/service/test_safety_shutdown_deadline.py::test_configured_shutdown_deadline_returns_before_cooperative_cleanup_is_released"
+            ],
+            "image_before_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+          }
+        ]
+      }
+    },
+    "changed_architecture_inputs": {
+      "qualified_current": "Only the three exact import-linter/tree/session-options functions present in actual22 per leg are current-source native-qualified. Old400 remain exact oldsource results; do not report current400 or fresh combined totals.",
+      "held_input_basis": "Full cec→9ea manifest differs only kernel_boot.py, test_kernel_boot.py and HANDOFF. Config/locks/scanner modules/generated contract-mutant fixtures and all other source hashes held.",
+      "remaining_narrow_global_scan_selectors": [
+        "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+        "tests/architecture/test_tripwires.py::test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach",
+        "tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it",
+        "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+        "tests/architecture/test_tripwires.py::test_no_code_rule_is_silenced_with_noqa_in_src",
+        "tests/architecture/test_tripwires.py::test_no_float_in_a_money_field",
+        "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+        "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module"
+      ],
+      "reason": "New ctypes class/function and source text are global source-scan inputs even with unchanged scan AST. Narrow current global source scans can qualify those contributions before final full gate; no blanket replay of unchanged generated contract mutations is warranted.",
+      "status": "RECOMMENDED_CONCRETELY_AFFECTED_CURRENT_GLOBAL_SCANS_NOT_EXECUTED_BY_REVIEWER"
+    },
+    "primary_references": [
+      {
+        "url": "https://man7.org/linux/man-pages/man7/user_namespaces.7.html",
+        "basis": "Stat-visible IDs are namespace-mapped; unmapped IDs may use overflow UID. This supports avoiding hardcoded UID0, not authenticating Root."
+      },
+      {
+        "url": "https://man7.org/linux/man-pages/man2/statfs.2.html",
+        "basis": "fstatfs describes the held descriptor filesystem type; PROC_SUPER_MAGIC identifies procfs, not a privileged mount trust anchor."
+      },
+      {
+        "url": "https://raw.githubusercontent.com/bminor/glibc/master/sysdeps/unix/sysv/linux/bits/statfs.h",
+        "basis": "Primary glibc statfs field layout checked for the stated LP64 source ABI; not an additional runtime measurement."
+      }
+    ],
+    "source_findings_updates": {
+      "P5-SAFETY-BINDING-01": "CAUSAL_NATIVE_RED_CONFIRMED on frozen f89 CoreServer: finite actual configured asyncio.timeout expired while cooperative Event held, close task not done. Original failed wrapper stays false. Mutable v2 binding not reviewed; no repair closure.",
+      "P5-SAFETY-OPEN-01": "CAUSAL_NATIVE_RED_CONFIRMED on old34e/old EJ: real current journal deleted at actual EmergencyJournal construction after genuine preflight; open_existing returned successfully so raises oracle failed. Old file/stat/UID/approval not forged. Proposal needs adopted caller/native before closure."
+    },
+    "limits": [
+      "Do not upgrade old Safety402P8F: it still has its own UID0 boot reader until genuine kernel producer dependency is adopted and affected callers qualify.",
+      "No closing of original source findings merely from kernel22/current native success.",
+      "Original ARM diagnostics and both causal RED wrappers remain unchanged/unqualified; tests are causal evidence, not gates.",
+      "Binding v2/deadline owner+full-stack quiescence, existing-only caller integration/native, current-main/finalSIZE/fullgates/verified merge/actual roles/initialization/recovery/LIVE/P0/whole P5/P6 remain OPEN."
+    ]
+  },
+  "previous_exact_bytes": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-safety-admin-binding-20261104\\INTEGRATED-KERNEL-SAFETY-BINDING-REVIEW.before-eb34ee64bc6f2fc4.json",
+    "sha256": "eb34ee64bc6f2fc474502854d6c4278369175c4243646bc25cd95e29cd2a33eb"
+  },
+  "later_live_authority_and_EJ_status_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-e17-current-live-authority-20261104\\INTEGRATED-CURRENT-INPUT-AND-FULL-SOURCE-REVIEW.json",
+    "sha256": "f2caa37dc791736b66c049ec00849a9794f896483d5b3fea5bcc6ac0a1ed3187",
+    "state": "BOUNDED_SOURCE_AND_5F2_GATE_QUALIFIED_CURRENT_UNION_GATE_OPEN",
+    "EJ_standalone59_each": "qualified exact0fa, no Safety caller closure",
+    "Safety_two_findings": "still OPEN pending exact caller/shutdown repair source+native review",
+    "current_union_full_gate_required": true,
+    "merge_ready": false
+  },
+  "current_Safety_Core_remedy_review": {
+    "state": "ADDRESSED_SAFETY_NO_CREATE_AND_CORE_DEADLINE_BOUNDED_REMEDIES_QUALIFIED_GOAL_B_OPEN",
+    "native_evidence": {
+      "p5-safety-current-callers1": {
+        "head": "1b408bcfef6d9fe92d3b4f4725b31f8a9512499b",
+        "files": 2060,
+        "archive_sha256": "d6ec79b7881b0049f2053e12433b2b9e7f53e5ac1639435e6e015addffd5ca55",
+        "manifest_sha256": "f9a6f58cc7cf20f34e5a13f9e95ae93d2f3b90ce84f34d9697b53ba22c076344",
+        "results": [
+          {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-safety-current-callers1\\P5-SAFETY-CURRENT-CALLERS-ARM-router-result.json",
+            "sha256": "efbeaa8813d8b964135f46a9137995b484bf11480dcd46bfd3fff581421ac91e",
+            "qualified": true,
+            "state": "QUALIFIED_ROUTER_FOCUSED_ONLY",
+            "raw_sha256": "f37876d95912b0f8fafc91dc5050abce0ea8af43c8de2e61f0fc96877908644c",
+            "outcomes": {
+              "passed": 11
+            },
+            "selectors": [
+              "tests/unit/service/test_safety_runtime.py"
+            ],
+            "after": [],
+            "ARM_fullpack_all_members_job_and_removal_independently_verified": true,
+            "native_python": "3.14.8",
+            "machine": "aarch64"
+          },
+          {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-safety-current-callers1\\P5-SAFETY-CURRENT-CALLERS-X86-result.json",
+            "sha256": "b7233e692491917604800785ee1e3389784402f0bd933d95b3550601ff702a72",
+            "qualified": true,
+            "state": "QUALIFIED_FOCUSED_ONLY",
+            "raw_sha256": "a9ff9e080640949c2c3df9578e1c70a498c7d1fc0395d11eef72e210a09c269d",
+            "outcomes": {
+              "passed": 11
+            },
+            "selectors": [
+              "tests/unit/service/test_safety_runtime.py"
+            ],
+            "after": [],
+            "ARM_fullpack_all_members_job_and_removal_independently_verified": false,
+            "native_python": "3.14.8",
+            "machine": "x86_64"
+          }
+        ]
+      },
+      "p5-core-shutdown-first1": {
+        "head": "24a248db25265d6ac99150a73c2add50bf864a6f",
+        "files": 2048,
+        "archive_sha256": "37efe2259e6c75944921d55c24bd5a659f42414cdf1550b2fe6dcbe68636c320",
+        "manifest_sha256": "17b495568a7ba84511c13a98cd8c4dede6950e531f093ccd707508cefa84248a",
+        "results": [
+          {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-core-shutdown-first1\\P5-CORE-SHUTDOWN-AFFECTED-X86-result.json",
+            "sha256": "cd45e6e254aa64d1a9e0c0f9f07e01db91861ce9c62cec3a941b9009710636b0",
+            "qualified": true,
+            "state": "QUALIFIED_FOCUSED_ONLY",
+            "raw_sha256": "444db6b4bcb23445eeac89d7fc48e05a11a23e2671fe7e6c4abb0b8dde969915",
+            "outcomes": {
+              "passed": 81
+            },
+            "selectors": [
+              "tests/unit/service/test_app.py",
+              "tests/unit/service/test_server.py",
+              "tests/unit/service/test_admin_composition.py",
+              "tests/unit/service/test_execution_store.py",
+              "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+              "tests/architecture/test_import_contracts.py::test_the_linter_analysed_the_whole_source_tree",
+              "tests/architecture/test_import_contracts.py::test_session_options_cover_every_project_package_and_external_imports",
+              "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+              "tests/architecture/test_tripwires.py::test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach",
+              "tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it",
+              "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+              "tests/architecture/test_tripwires.py::test_no_code_rule_is_silenced_with_noqa_in_src",
+              "tests/architecture/test_tripwires.py::test_no_float_in_a_money_field",
+              "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+              "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module"
+            ],
+            "after": [],
+            "ARM_fullpack_all_members_job_and_removal_independently_verified": false,
+            "native_python": "3.14.8",
+            "machine": "x86_64"
+          },
+          {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-core-shutdown-first1\\P5-CORE-SHUTDOWN-FIRST-ARM-router-result.json",
+            "sha256": "605e21b023f6dfd1a0e6d5f8e3f25310e0520df4302ce0d2f9288e73286db139",
+            "qualified": true,
+            "state": "QUALIFIED_ROUTER_FOCUSED_ONLY",
+            "raw_sha256": "2d73a35bcf547e28c58513fff472ee0efefc0d674c853ae974711d107ba896eb",
+            "outcomes": {
+              "passed": 5
+            },
+            "selectors": [
+              "tests/unit/service/test_core_shutdown_owner.py",
+              "tests/unit/service/test_safety_shutdown_deadline.py"
+            ],
+            "after": [],
+            "ARM_fullpack_all_members_job_and_removal_independently_verified": true,
+            "native_python": "3.14.8",
+            "machine": "aarch64"
+          },
+          {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-core-shutdown-first1\\P5-CORE-SHUTDOWN-FIRST-X86-result.json",
+            "sha256": "046d88e9819d65c0cd12ece97eddb3610e33736ec9070e839ebc14d9e8aa6bbe",
+            "qualified": true,
+            "state": "QUALIFIED_FOCUSED_ONLY",
+            "raw_sha256": "93f2edd6303d3d4e26ceab150d5dec2951fd13b130e5ad8a68cc98b3b28ebb5e",
+            "outcomes": {
+              "passed": 5
+            },
+            "selectors": [
+              "tests/unit/service/test_core_shutdown_owner.py",
+              "tests/unit/service/test_safety_shutdown_deadline.py"
+            ],
+            "after": [],
+            "ARM_fullpack_all_members_job_and_removal_independently_verified": false,
+            "native_python": "3.14.8",
+            "machine": "x86_64"
+          }
+        ]
+      }
+    },
+    "Safety_current": {
+      "source_head": "1b408bcfef6d9fe92d3b4f4725b31f8a9512499b",
+      "source_sha256": "5d9001cdd6e824d1d5429f431b1ef9c1e86b603fe34f9afc541202ace96737d1",
+      "test_sha256": "cbe7a8fc50a94b9097a589b1e0eff1eec905903a4bc8e3d76e707040f2e31d63",
+      "kernel_dependency": "a8677e727ff617d03a0815b10e4cfc7fab055edf31ff7aaaa4892e8c282e5646",
+      "EJ_dependency": "103cf261851d0c50c35bf98b1c215d55f82f954f52b8aec379b26b61de740220",
+      "source_delta": "Delete duplicate oldUID0 boot reader, import exact reviewed kernel_boot_id as _boot_id, add existing_only=not fresh. Original validated settings/budget/SAME Store path/Clock/Writer checks and fresh explicit provision path retained. No new file/permission/time-budget authority.",
+      "causal_control": "Whole test_existing_safety_never_recreates_current_journal_lost_after_preflight AST exactly equals actual994 baseline; old10 functions and all their asserts exact. Actual old test failed DID NOT RAISE; current11 each reaches denial and no file recreation with real cleanup. No kernel reader/UID/stat fake in positive setup.",
+      "finding_disposition": "P5-SAFETY-OPEN-01 CLOSED for the addressed no-create current-journal race on exact source/native11 each only. Same-UID valid file replacement/privileged rollback/kernel CAS is not promised. Explicit bootstrap/recovery/rotation/default role/deployment remains OPEN.",
+      "actual_source_test_lines": 394,
+      "final_metadata_inclusive_SIZE": "OPEN; six lines of remaining headroom cannot be assumed sufficient before final current-base coordination count."
+    },
+    "Core_current": {
+      "source_head": "24a248db25265d6ac99150a73c2add50bf864a6f",
+      "server_sha256": "476aa6bf2ac0f1e68c1cf241cb847334fba3ddcfa2619db5edd782a9b048d36e",
+      "app_sha256": "07f59ae197974bc64e4ec5584a68303c502fb7d7c1bdc3d11bd523c8836b49cd",
+      "deadline_control_sha256": "7aad296e74edb78dd224535cf41d46335d24e552e7f82d97d56a75cb0d22fdcf",
+      "new_owner_control_sha256": "21686e82c9efdd9c188c125293ba3130eb18d80ee51da493645e28701962f852",
+      "source_delta": "Exactly one retained _cleanup_task, one shield await per close caller, original caller timeout propagates. Original _close_owned consumer-cleanup whole AST exact. Exact CoreServer accepts post-quiescence old owned.aclose stack before start; separate front stack closes heartbeat before server; retained task runs clients -> Safety disposal hook -> original runtime/hub/transports/Store/vault stack. Fake ServerPort original stack path held.",
+      "causal_control": "Original78 deadline test bytes exactly equal actualc996 causal baseline. New actual run_service/real CoreServer/Store/EJ control keeps cooperative Event held across original1s deadline; caller TimeoutError observed while Authority RAM false and EJ/Store/hub/transports/vault alive; release/drain then exactly-once closures and endpoint absence. Business/authority/ManualClock/audit/fallback remain DATA, no native role/LIVE authority proof.",
+      "failure_control": "cleanup/dispose/tail exceptions retain debt and same task failure; callbacks clear before invoke and are not retried. Runtime/Store remain retained when preceding disposal fails. No hard syscall or process-lifetime cleanup promise.",
+      "finding_disposition": "P5-SAFETY-BINDING-01 addressed unbounded shield-loop/deadline mechanism CLOSED on exact Core primitive and run_service owner-stack scope (native5 each + separate affected81 x86). Full actual Safety/Admin GoalB composition remains OPEN; this is not completion of the binding goal or phase.",
+      "new_exception_edge": {
+        "id": "P5-CORE-SHUTDOWN-02",
+        "severity": "MINOR",
+        "state": "OPEN_CURRENT24A_BEFORE_CALLBACK_REPEAT_ROOT_REPAIR_PENDING_REVIEW",
+        "path": "src/trader/sys/service/server.py:324",
+        "source_fact": "_before_shutdown is invoked before it is cleared and before _cleanup_task exists. A registered trusted before callback raising leaves the same callback for retry on second close. This contradicts the broad no-repeat/error-latch claim; actual GoalB Authority.end_lifetime is pure RAM so no renewed auth-bypass or native deadline failure inferred.",
+        "parent_disposition": "Root accepted; has prepared moving capture/clear/invoke into retained _finish_close before its first await and adding before as fourth failure case. New immutable head/source/native not yet supplied; do not read active WT or transfer current5 as new6.",
+        "scheduling_constraint": "Admission closes before task scheduling. RAM end is established by actual hook execution, not by task creation or caller cancellation alone; debt remains until all actual callbacks succeed."
+      },
+      "source_test_lines_before_new_edge_fix": 352,
+      "plus_four_coord_prospective": 356,
+      "new_actual_SIZE": "OPEN pending exact new Core source/test/meta count"
+    },
+    "Goal_B_cached_only": {
+      "READY_sha256": "25010ffa7d74bd8c6bbfd35b20cda0113628f9475972e4382301d18172e71725",
+      "state": "SOURCE_LOGIC_REVIEWED_NATIVE_AND_CURRENT_DEPENDENCY_OPEN",
+      "source_goalA_dependency": "476aa6bf server snapshot is dependency-only; Root new before-edge repair requires exact snapshot refresh before adoption.",
+      "source_behavior": "Capture actual safety.control.authority during valid factory adoption and save its actual end_lifetime method as before hook. Same real Authority passed to StoreAdminReads. No later Safety getter/I/O at shutdown. Close actual Safety only after real consumer quiescence; whole borrowed app stack then follows via Core retained task. Constructor/adoption failure closes owned Safety without closing borrowed Store; no effect producers fabricated.",
+      "test_preservation": "Original8 cases/assertions retained; adoption spy accepts new before keyword only, previous second-close success expectation strengthened to repeat same error plus debt; original once callback/original endpoint assertions held. Old composition setup unchanged.",
+      "native": "UNRUN / not adopted. Must qualify exact current Safety1b+kernel/EJ and refreshed Core dependency; no inheritance from separate11 or5 passes.",
+      "source_test_lines": 289,
+      "plus_four_coord_prospective": 293,
+      "aggregate_A_B_source_test_lines": 641,
+      "single_PR": "SIZE_HELD; genuine independent dependency-ordered goals and final exact metadata count required."
+    },
+    "preserved_reds": [
+      "994 Safety race raw2376ea811bdf45097ece0432780ac33dad0155b4d9116a0bbea09d359ef84b29 remains originalRED/qualifiedfalse.",
+      "0bb configureddeadline rawc996e65abb5a798bcca4bb0d3ae7d84ba84bbfcfb0c0fdc073015e52ce281035 remains originalRED/qualifiedfalse.",
+      "Original Safety402P8F/Kernel9P9F and overflow metadata diagnostic remain historical failures, not relabelled GREEN."
+    ],
+    "remaining": [
+      "New Core before-exception fix exact source/control/native and GoalB snapshot update.",
+      "GoalB adoption/native current whole borrowed-resource integration, real factory/roles/Core1001/Portal/target proof.",
+      "Current-main/dependency/global architecture for Safety/kernel/EJ and current final candidate, authoritative whole gates/independent final review/verified merges.",
+      "Actual final metadata-inclusive CORE400 for each genuine goal; do not combine641 into onePR or hide coordination.",
+      "Explicit fixed-directory initializer/recovery/rotation/wholeAM3/Engine/effects/risks/reconciliation/SI9/P0/full phases remain OPEN."
+    ],
+    "review_only_stops": "Own initial metadata display hit UnicodeEncodeError because console default; exact same UTF8 source reread with sys.stdout.reconfigure, no source mutation or native inference."
+  }
+}

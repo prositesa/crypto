@@ -1,0 +1,42 @@
+{
+  "before_core": "21eeb93f10169d6374adb1caef9ccd8638e8e973",
+  "incoming_safety": "1b408bcfef6d9fe92d3b4f4725b31f8a9512499b",
+  "ordinary_union": "cc1ab913877541643702b553b5135c049e9122bd",
+  "adopted_goalB": {
+    "src/trader/sys/service/admin_composition.py": "cb320c276eb1b10ee47d87980b622167343168b10c683bd8b1589748aadfa7c5",
+    "src/trader/sys/service/app.py": "5175b5e61f85ae81e0857ac0c2fd4ed3eb168316ae7a1b60dab9adbe887ddc83",
+    "tests/unit/service/test_admin_composition.py": "15776a80e5afd8fd85f7072df769f528ea57196ab0abed4d2d8821d8ff6e749c",
+    "tests/unit/service/test_safety_admin_binding.py": "884ebf51b9acfefb9f47f1b69b3fa11d3b61e9b3250b3bccbd5e0048d091da5c"
+  },
+  "server21_before_callback_remedy_preserved": true,
+  "Safety1b_immutable_pins": true,
+  "checks": [
+    {
+      "command": [
+        "ruff",
+        "check",
+        "--no-cache"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        "ruff",
+        "format",
+        "--no-cache",
+        "--check"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        "mypy",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-safety-admin-binding-20261104\\current-native-admin-union\\mypy-cache"
+      ],
+      "exit": 0
+    }
+  ],
+  "native": "NEXT: actual combined current inputs, no prior whole source transfer",
+  "phase_closed": false
+}

@@ -1,0 +1,50 @@
+[
+  {
+    "file": "tests/unit/service/test_financial_read_wait.py",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-safety-current-callers1\\source\\pyproject.toml",
+      "--stdin-filename",
+      "tests/unit/service/test_financial_read_wait.py",
+      "-"
+    ],
+    "exit": 1,
+    "stdout": "line-too-long: Line too long (111 > 100)\n   --> tests\\unit\\service\\test_financial_read_wait.py:210:101\n    |\n208 |                 if reader is not None:\n209 |                     reader.exception()\n210 |                 assert (stored_order(current.fill), audit_head(current.fill), outbox(current.fill)) == previous\n    |                                                                                                     ^^^^^^^^^^^\n211 |                 assert current.risk.durable.repository.financial_snapshot() == snapshot\n212 |                 assert_current(current)\n    |\n\nline-too-long: Line too long (102 > 100)\n   --> tests\\unit\\service\\test_financial_read_wait.py:230:101\n    |\n228 |                     OMS(journal)\n229 |             journal.timeout_ms = cast(\"int\", None)\n230 |             oms._read_timeout_ms = cast(\"int\", None)  # Negative private-field DATA; not a permission.\n    |                                                                                                     ^^\n231 |             oms.verify_native_owner()  # Original zero-argument financial fence must not read budgets.\n232 |         finally:\n    |\n\nline-too-long: Line too long (102 > 100)\n   --> tests\\unit\\service\\test_financial_read_wait.py:231:101\n    |\n229 |             journal.timeout_ms = cast(\"int\", None)\n230 |             oms._read_timeout_ms = cast(\"int\", None)  # Negative private-field DATA; not a permission.\n231 |             oms.verify_native_owner()  # Original zero-argument financial fence must not read budgets.\n    |                                                                                                     ^^\n232 |         finally:\n233 |             journal.timeout_ms = original\n    |\n\nline-too-long: Line too long (103 > 100)\n   --> tests\\unit\\service\\test_financial_read_wait.py:235:101\n    |\n233 |             journal.timeout_ms = original\n234 |             oms._read_timeout_ms = captured\n235 |         assert (stored_order(current.fill), audit_head(current.fill), outbox(current.fill)) == previous\n    |                                                                                                     ^^^\n236 |         count = financial_count(current)\n237 |         result = current.publisher.fill(current.fill.dispatch.key, current.fill.order, partial(current))\n    |\n\nline-too-long: Line too long (104 > 100)\n   --> tests\\unit\\service\\test_financial_read_wait.py:237:101\n    |\n235 |         assert (stored_order(current.fill), audit_head(current.fill), outbox(current.fill)) == previous\n236 |         count = financial_count(current)\n237 |         result = current.publisher.fill(current.fill.dispatch.key, current.fill.order, partial(current))\n    |                                                                                                     ^^^^\n238 |         assert not result.duplicate\n239 |         assert financial_count(current) == count + 1\n    |\n\nFound 5 errors.\n",
+    "stderr": ""
+  },
+  {
+    "file": "src/trader/execution/oms.py",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-safety-current-callers1\\source\\pyproject.toml",
+      "--stdin-filename",
+      "src/trader/execution/oms.py",
+      "-"
+    ],
+    "exit": 1,
+    "stdout": "line-too-long: Line too long (105 > 100)\n   --> src\\trader\\execution\\oms.py:384:101\n    |\n382 |         captured = self._read_timeout_ms\n383 |         current = self._journal.timeout_ms if type(self._journal) is DbJournal else None\n384 |         if type(captured) is not int or captured <= 0 or type(current) is not int or current != captured:\n    |                                                                                                     ^^^^^\n385 |             raise OmsConflictError(\"OMS_READ_WAIT_CHANGED\")\n386 |         return captured\n    |\n\nFound 1 error.\n",
+    "stderr": ""
+  },
+  {
+    "file": "src/trader/store/repos/risk_publication.py",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-safety-current-callers1\\source\\pyproject.toml",
+      "--stdin-filename",
+      "src/trader/store/repos/risk_publication.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  }
+]

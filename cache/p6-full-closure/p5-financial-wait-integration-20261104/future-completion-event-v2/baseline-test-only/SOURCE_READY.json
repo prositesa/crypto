@@ -1,0 +1,17 @@
+{
+  "state": "TEST_ONLY_READY_UNRUN",
+  "source_basis": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-safety-current-callers1\\source",
+  "original_production_sha256": {
+    "src/trader/execution/oms.py": "f74e6c37263e41739b07de68b22bb62f7dbbe6e4980f51f33e14eacb78094333",
+    "src/trader/store/repos/risk_publication.py": "07dd87807ec5b2d1746642cb785467bcccdda1e2a3a22b90ea1f457ac7448f05"
+  },
+  "new_test": "tests/unit/service/test_financial_read_wait.py",
+  "new_test_sha256": "d9da52d83aa3dc7d82ef15194174986e658e04653632fe8d90d52184e0978a8b",
+  "selector": "tests/unit/service/test_financial_read_wait.py::test_existing_oms_prepare_cannot_wait_forever_on_real_blocked_writer",
+  "cases": 1,
+  "source_unchanged": true,
+  "expected": "Actual original prepare metadata blocks on held real WriterThread beyond existing500ms caller wait; returned.wait1 assertion expectedRED, finally releases/reaps/validates real DB+financial no mutation. No nativeRED claimed by author.",
+  "entire_test_module_scope": "Other8 new cases unrun until repair source; no top-level invocation of new API. Full module remains counted in concrete goal.",
+  "static": "ASTselector/reservedrequest validated; final component strict types on repaired source separate; no pytest/native run",
+  "future_event_observer_v2_bridge": "38919cca2c3fc7a57d7b72ae481cc4b665433532738618a5fda6e380b0619607"
+}

@@ -1,0 +1,40 @@
+[
+  {
+    "name": "src/trader/sys/service/financial_owner.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "name": "src/trader/sys/service/financial_owner.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "tests/unit/service/test_financial_owner.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 1,
+    "stdout": "unsorted-imports: [*] Import block is un-sorted or un-formatted\n  --> tests\\unit\\service\\test_financial_owner.py:39:5\n   |\n38 |   if TYPE_CHECKING:\n39 | /     from pathlib import Path\n40 | |\n41 | |     from tests.unit.execution.test_native_oms_outcome import NativeFillRig\n42 | |     from trader_domain.exec_machine import OrderEvidence\n43 | |     from trader.config.settings import Settings\n44 | |     from trader.store.connection import WriterConnection\n   | |________________________________________________________^\nhelp: Organize imports\n   |\n41 |     from tests.unit.execution.test_native_oms_outcome import NativeFillRig\n   -     from trader_domain.exec_machine import OrderEvidence\n42 |     from trader.config.settings import Settings\n43 |     from trader.store.connection import WriterConnection\n44 +     from trader_domain.exec_machine import OrderEvidence\n45 |\n   |\n\nFound 1 error.\n[*] 1 fixable with the `--fix` option.\n",
+    "stderr": ""
+  },
+  {
+    "name": "tests/unit/service/test_financial_owner.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+]

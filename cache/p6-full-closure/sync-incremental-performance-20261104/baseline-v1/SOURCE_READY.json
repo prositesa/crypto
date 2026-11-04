@@ -1,0 +1,18 @@
+{
+  "state": "BASELINE_SOURCE_READY_UNRUN",
+  "test_file": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\sync-incremental-performance-20261104\\baseline-v1\\tests\\unit\\scaffold\\test_sync_state.py",
+  "test_sha256": "2d73dcebee8092fabad04c7840629bdbce6368ec8f8967ca634bfdb27eb5e13b",
+  "production_source_before_sha256": "58d7b0e59f3f14091cb9e254d3c94dfb0aecd9c8d331778b0096569079bacd8e",
+  "selectors": [
+    "tests/unit/scaffold/test_sync_state.py::test_selected_blob_lookup_failure_stops_before_any_import_or_base_change",
+    "tests/unit/scaffold/test_sync_state.py::test_sync_parses_the_recoverable_base_once_per_round",
+    "tests/unit/scaffold/test_sync_state.py::test_uncached_frozen_copies_scan_every_body_but_import_only_new_unique_bytes"
+  ],
+  "expected_original_failures": {
+    "base_reads": "load_base called twice, expected once",
+    "warm_copies": "oldbody repeated fast-import instead of no import / one unique cold body",
+    "lookup_error": "old source never checks existing selected body and imports instead of aborting"
+  },
+  "all_original_test_functions_AST_held": true,
+  "native_run": false
+}

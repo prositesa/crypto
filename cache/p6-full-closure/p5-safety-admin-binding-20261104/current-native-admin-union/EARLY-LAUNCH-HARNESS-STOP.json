@@ -1,0 +1,8 @@
+{
+  "state": "UNQUALIFIED_HARNESS_STOP_BEFORE_TEST_EXECUTION",
+  "cause": "ROOT launched both dependent native wrappers while the source freeze session8092 was still running; neither manifest existed yet",
+  "observed": "FileNotFoundError manifest.json in both wrappers before preflight, Docker or Router execution",
+  "repair": "Collected freeze8092 exit0: source733450c2e, 2063 files, ZIP4af0479c; added explicit manifest prerequisite to launcher",
+  "retry_scope": "Only previously unstarted native scope; no passed or failed test replay",
+  "phase_acceptance": false
+}

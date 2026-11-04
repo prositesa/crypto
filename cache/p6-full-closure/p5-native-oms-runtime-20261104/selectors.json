@@ -1,0 +1,20 @@
+{
+  "literal_selectors": [
+    "tests/unit/service/test_oms_runtime.py::test_real_ack_fill_successors_and_duplicates_use_same_owners_without_double_write",
+    "tests/unit/service/test_oms_runtime.py::test_real_never_sent_o2_releases_reservation_commits_audit_outbox_and_replays",
+    "tests/unit/service/test_oms_runtime.py::test_foreign_real_store_with_same_clock_refused_without_closing_either_owner",
+    "tests/unit/service/test_oms_runtime.py::test_closed_or_drifted_bindings_refuse_before_any_oms_write",
+    "tests/unit/service/test_oms_runtime.py::test_partial_constructor_failure_does_not_close_or_mutate_borrowed_owners"
+  ],
+  "case_counts": {
+    "tests/unit/service/test_oms_runtime.py::test_real_ack_fill_successors_and_duplicates_use_same_owners_without_double_write": 1,
+    "tests/unit/service/test_oms_runtime.py::test_real_never_sent_o2_releases_reservation_commits_audit_outbox_and_replays": 1,
+    "tests/unit/service/test_oms_runtime.py::test_foreign_real_store_with_same_clock_refused_without_closing_either_owner": 2,
+    "tests/unit/service/test_oms_runtime.py::test_closed_or_drifted_bindings_refuse_before_any_oms_write": 5,
+    "tests/unit/service/test_oms_runtime.py::test_partial_constructor_failure_does_not_close_or_mutate_borrowed_owners": 1
+  },
+  "cases": 10,
+  "reserved_request": false,
+  "affected_old": "No old files changed; existing NativeFillRig/helpers are pinned inputs. Root qualifies actual new10 and architecture/new-source scope, no old acceptance transfer.",
+  "test_import_execution_by_author": false
+}

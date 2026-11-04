@@ -1,0 +1,58 @@
+{
+  "state": "SOURCE_READY_V3_TEST_FIRST_DRIFT2_PENDING",
+  "files": {
+    "src/trader/execution/oms.py": {
+      "added": 44,
+      "deleted": 7,
+      "sha256": "e1a448d4aae9bdf359f96a8d8da610e5a9b3920df8cedfd16407c81c201ce634",
+      "original_before_sha256": "f74e6c37263e41739b07de68b22bb62f7dbbe6e4980f51f33e14eacb78094333",
+      "v2_sha256": "abdacfae181630aaa47f8d6394dcaca706ee475fabaf20538b69849de87cb0d4"
+    },
+    "src/trader/store/repos/risk_publication.py": {
+      "added": 9,
+      "deleted": 4,
+      "sha256": "ab2b7c8cd7e4b0ce8c107fe499e77060158907bb8d1870e8f8c713366a09fe4c",
+      "original_before_sha256": "07dd87807ec5b2d1746642cb785467bcccdda1e2a3a22b90ea1f457ac7448f05",
+      "v2_sha256": "ab2b7c8cd7e4b0ce8c107fe499e77060158907bb8d1870e8f8c713366a09fe4c"
+    },
+    "tests/unit/service/test_financial_read_wait.py": {
+      "added": 251,
+      "deleted": 0,
+      "sha256": "bcdaaf06591c6507ce511233f9bb33f286ea85671c3635a52f8cc0094ef21bf1",
+      "original_before_sha256": null,
+      "v2_sha256": "d9da52d83aa3dc7d82ef15194174986e658e04653632fe8d90d52184e0978a8b"
+    }
+  },
+  "actual_changed_total_relative_original_before": 315,
+  "plus4coord": 319,
+  "API": "OMS constructor captures native positive original wait; read/prepare reject missing/bool/changed/widened journal wait before writer IO; optional explicit verify can only narrow. Zeroarg native financial verification sees no budget/value drift predicate.",
+  "source_goal": "Same read/prepare only goal; no write timeout, new config/default, coordinator, retry/rollback or broader journal500 financial deadline.",
+  "baseline_v2_drift2": {
+    "READY": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-financial-wait-integration-20261104\\captured-read-budget-v3\\drift-test-only-against-v2\\SOURCE_READY.json",
+    "sha256": "87fb27907e7e8ac2ecdbf30ef79adea8687327021847553498f26345044c7b9f",
+    "selector": "tests/unit/service/test_financial_read_wait.py::test_prepare_refuses_journal_wait_drift_before_real_held_writer_io",
+    "cases": 2,
+    "must_precede_repair_source_adoption": true
+  },
+  "original_baseline1": "Still unchanged byte/AST for Root73a old-production baseline queued/unrun; separate from V2 drift2.",
+  "repair_case_count": 12,
+  "proofs": {
+    "AST": "3e321910204c01fb993237dfdf1fcb88fe65d5f887fa2751713296e2fdebcb6b",
+    "selectors": "6a6b740fd1afd23bf8817d614b3f6c83512c8f9bb1ff10bd19dfdf1e65406f22",
+    "readonly17": "fc1eed9b912d590960343320c900439b6649ddf193d06d5b1006b01a594fe2e4",
+    "patch": "e6b1b21fbcbaec5119baec8c66447f6390e20c0669a2d78628e7c303cb163a8d"
+  },
+  "statics": {
+    "Ruff6": "98d2e6ebfe69c2521b02b83de019e30df082c06694e917fa24b664d4f77b583b",
+    "strict_mypy3": "7952263126d9e2a4d6c1d2eec6901fed46d4fcc12cec5767cfeb672c5c4d894c",
+    "mypy_log": "281a094c39385b4d7b53e5db635f52158036861433c2a4975b9039e77a627a24",
+    "all_exit0": true
+  },
+  "preserved": "V1/V2 packet bytes/evidence unchanged; firstRuff report v3 preserved. No native/test execution. P6integration15792 remains frozen.",
+  "remaining": [
+    "Root old-source baseline1 then V2 drift2 causal native proof; no actualRED claimed by author. Root repaired12 meaningful/affected checks/native architecture and same integrated review.",
+    "Whole financial mutation/postcommit/lock ownership wait and actualOMSRuntime/asyncowner purpose remain OPEN. No caller deadline release during unknown durablecommit.",
+    "Captured budget is a cooperating-owner private invariant; no hostile arbitrary memory rewrite proof. Zeroarg write-fence control deliberately mutates negative DATA to show no new postcommit value rejection.",
+    "No SourceRiskWiring/DurableRepository/otherRoot leases/WT/Git/docs/gates/paid/provider/secret operations."
+  ]
+}

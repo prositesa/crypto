@@ -1,0 +1,29 @@
+{
+  "v2_READY_sha256": "61e3f16abdf118a81e6f34149ce80c07b3271fc0db610f77ad601cee59ea9252",
+  "v2_all_old_functions_and_helper_AST_exact": true,
+  "original_baseline1_function_bytes_exact": true,
+  "old_test_function_names": [
+    "blocked_read_must_timeout",
+    "test_existing_oms_prepare_cannot_wait_forever_on_real_blocked_writer",
+    "test_explicit_read_only_waits_return_without_publication_or_row_effects",
+    "test_read_budget_is_native_positive_and_never_a_default_or_boolean",
+    "test_bounded_reads_match_legacy_and_zero_argument_native_fences_still_publish"
+  ],
+  "new_test_function_names": [
+    "test_constructor_budget_capture_does_not_add_zero_argument_write_fence_value_checks",
+    "test_prepare_refuses_journal_wait_drift_before_real_held_writer_io"
+  ],
+  "OMS_v2_changed_functions": [
+    "OMS.__init__",
+    "OMS.verify_native_owner",
+    "OMS.prepare_fill",
+    "OMS.prepare_order_outcome"
+  ],
+  "known_native_vars_seal": "Only exact permitted _read_timeout_ms field name added; no extra-field widening or budget value predicate on zeroarg path. All other native OMS vars seals grep found only this one.",
+  "zeroarg_verify_body_exact_after_known_field_and_explicit_nonNone_read_guard_normalization": true,
+  "all_write_functions_and_closures_AST_exact_to_v2": true,
+  "constructor": "Validate/capture original DbJournal nativepositive wait; no new number/key/default.",
+  "read_boundaries": "prepare gets captured/current matching read budget before any writer IO; explicit verify bound may narrow, never widen captured budget; defaultNone financial path never calls read-budget check.",
+  "RiskPub_bytes_exact_v2": true,
+  "source_mutation_scope": "OMS only beyond v2; cachedRiskPub retained exactly. No native/gates/tests/Git/WT."
+}

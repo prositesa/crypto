@@ -1,0 +1,20 @@
+{
+  "new_source_ast_sha256": "3172a61e0169c98424da172472e0618c70a5eaa489642e33bd8b569153211705",
+  "new_test_ast_sha256": "55baa2232242961911b832961341a835130ed99286b1d85f9ceb6eaf0f40303a",
+  "existing_function_AST_edits": 0,
+  "no_raw_SQL_no_secondwriter_no_financialstate_factory": true,
+  "delegates": [
+    "actual OMS.acknowledge",
+    "actual NativeOmsPublication.fill",
+    "actual NativeOmsPublication.outcome"
+  ],
+  "borrowed_native_checks": [
+    "same actual WriterThread/Clock/native positive capturedwait",
+    "exact original bound writer/ACK/fill/outcome methods",
+    "NativeFinancialStore seal/source/writer verification on existing native owner thread through bounded wait; no risk-publication lock acquired in that check",
+    "same financial repository/native-binding/OMS/publication identities before each runtime delegate"
+  ],
+  "close": "logical component closes only itself; escaped actual native references not revoked and borrowedStore/financial publication remain owned by caller",
+  "test_asserts": 44,
+  "finite_wait_qualification": "Only runtime checks/ACK existing DbJournal wait bound; original native financial publication has unbounded calls documented separately. No false bounded factory credit."
+}

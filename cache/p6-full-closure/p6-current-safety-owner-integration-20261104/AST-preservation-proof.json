@@ -1,0 +1,38 @@
+{
+  "modules": {
+    "src/trader/sys/service/app.py": {
+      "P6_changed_functions": [
+        "production_ports",
+        "run_service"
+      ],
+      "all_other_P6_function_AST_exact": true,
+      "P6_start_brain_AST_exact": true
+    },
+    "src/trader/sys/service/server.py": {
+      "P6_changed_functions": [
+        "CoreServer.__init__",
+        "CoreServer.start",
+        "CoreServer.close"
+      ],
+      "all_other_P6_function_AST_exact": true,
+      "entire_BrainServer_class_AST_exact": true,
+      "P5_exact_methods": [
+        "own_shutdown",
+        "after_quiescence",
+        "shutdown_debt",
+        "start",
+        "_observe_cleanup",
+        "_close_owned"
+      ],
+      "P5_close_exact_after_removing_exact_Brain_legacy_branch": true,
+      "P5_finish_exact_except_dependent_before_disposal_hook": true,
+      "P5_constructor_exact_except_P6brain_and_hook_fields": true
+    }
+  },
+  "conflicts": [
+    "Brain in shared tail would close after Safety; before_disposal hook keeps dependent close before Safety within one retained task.",
+    "BrainServer owns legacy constructor/lock; exact type BrainServer branch retains original super.close lock behavior, without altering Brain class AST or nested locks."
+  ],
+  "all_BrainService_Runtime_STATUS_installation_activation_guards_source_unmodified": true,
+  "new_test_assert_count": 24
+}

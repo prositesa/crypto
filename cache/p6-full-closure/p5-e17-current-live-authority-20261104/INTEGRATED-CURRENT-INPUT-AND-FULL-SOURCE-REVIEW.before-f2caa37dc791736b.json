@@ -1,0 +1,135 @@
+{
+  "schema": "same-integrated-live-authority-current-source-input-review-v1",
+  "reviewer": "/root/p7_integrated_review",
+  "state": "BOUNDED_SOURCE_AND_5F2_GATE_QUALIFIED_CURRENT_UNION_GATE_OPEN",
+  "merge_ready": false,
+  "phase_ready": false,
+  "actual_current_head": "329a2228fbe51b1b17abde99b9b65bda2664fabd",
+  "actual_branch": "codex/p5-e17-live-authority-read",
+  "worktree_read_only": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f",
+  "tested_source": {
+    "head": "5f2b0a5fb2b918b37e4a3fd1a4b9ac96f138b945",
+    "files": 2034,
+    "archive_sha256": "58f5a861dd5534999e9dc897f8f5ca1deee5fbda3b945a523469f39340143673",
+    "manifest_sha256": "521d5694876511333052d03bb65e83cb94215660fd031a2e9582c650bb1e74fd"
+  },
+  "source_pins": {
+    "src/trader/sys/service/admin_reads.py": "dd3ab053e0e8749ad143362cf10a6f79d08cff6d93410fd321872879ae49344d",
+    "tests/unit/service/test_admin_live_status.py": "ae42bf5a217edf48eeda42b36b4c4fcd12e5e428faf93305efb723448b653d75"
+  },
+  "held_current_direct_and_declared_dependencies": {
+    "pyproject.toml": "ce01fa674d0aaeaeabf70686ed79059981547f4b208a4de8b149c80662582ee6",
+    "src/trader/sys/control/authority.py": "c5e857f2983d5529c23f1bfe99474a4666c640831de687e4bfb28771a6cabeac",
+    "src/trader/sys/service/admin_composition.py": "fc173832dcc1ed2296ce6e32b91648ece375338c6d84cb287122abfe8990c4bd",
+    "src/trader/sys/service/admin_wiring.py": "02e1aaeacf03a8e52915e248ba738301289d6f9335b0d3df88f34d87f89f9929",
+    "src/trader/sys/service/app.py": "8fe1f88ca0f8a75fb6ecd04004c416f04a3c8fa26a2d431936bcf5b6718d458e",
+    "src/trader/store/repos/admin.py": "20307aa31d61adbb5cc3849fff05444eaca143a188a58d1c8f1b6c8aecd03705",
+    "src/trader/store/writer_thread.py": "f2220c640c3e935731ce78ac45b12288583648f1e4ca66f045ddf29a1221ee56",
+    "src/trader/store/audit_db.py": "d0cd6a3100e8a5523a812dc96ac35555c92f99653a9987d2ec2c64f3b17e1df5",
+    "src/trader_domain/admin_wire.py": "a5a0725af3b44477582df70ce4d89619dee6288c72af5691c5be505d0586a542",
+    "tests/unit/control/support.py": "d16b997de656df840158ae98d390f1d77e06b2a41ff7eaf2f730bd3c6c605d6f",
+    "tests/unit/store/e4_support.py": "91daf92f289f30e2ec997ee6f84f2c5fcdd79c484c00632c6abac4d2161ec6f5",
+    "tests/unit/store/conftest.py": "547a26b6ec581ed62a49c49958902854a7cad622a6c8d782a8ff94298b70acd2",
+    "tests/unit/service/test_admin_reads.py": "582e5a1a9d06e77bf9807d0ccc34c23bbe909f3371608372efb3ee52eebee83c",
+    "tests/unit/service/test_admin_fills.py": "82da84e971ef5cf70177a964e08b5d759d8c938a46e10a9cccb4f6337312176a",
+    "tests/unit/service/test_admin_journal.py": "931e037e2719734179fb45a284f906db499827b2571f3ff664b4f7e304799653",
+    "tests/unit/execution/test_journal_model.py": "9921fe8ca74a89554d600a8bd55829c97f757a226a144d6632421fcfd2f6c4fd",
+    "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+    "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46",
+    "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe"
+  },
+  "source_disposition": {
+    "state": "CLOSED0_UNCHANGED_BOUNDED_LIVE_AUTHORITY_READ_ADAPTER",
+    "basis": "Reuse retained E17 read projection/authority/governance reviews; exact two source/test bytes and all16 declared direct/read fixture inputs requalified against frozen5f2 and current329a. No repeated broad source audit.",
+    "behavior": "Optional exact actual AuthorityState enables only existing live.status with three actual boolean getters. None remains unavailable before effect; no order, audit, outbox, consent or LIVE grant created by read. Existing native request roundtrip/full reply encoding/read wait/error translation and old orders/fills/journal branches retained. UTC stamp is current owner-clock read time, not consent, provider or venue freshness.",
+    "lifetime_limit": "Adapter borrows actual AuthorityState/Store/Clock and does not create, revive or own their lifetime. It is not the separate Safety/Admin shutdown composition, automatic borrowed-owner monitor, native Core1001/Portal1002 authority or real LIVE authorization producer. Those owner obligations remain separately OPEN.",
+    "tests": "Five new functions/eight literal cases on actual Store/WriterThread+AuthorityState; defaultfalse/reducing actions/no-write/strict bool codec/unavailable/type/malformed requests. Direct API UID1002/ManualClock/RecordingFallback remain DATA, not kernel peer or HUMAN approval."
+  },
+  "qualified_full_gate_on_5f2_only": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-admin-live-authority-current1\\P5-LIVE-AUTHORITY-FULL-RETRY1-full-result.json",
+    "sha256": "def477afdb99f8051fd32763990225775c879b57add2d851fc06b094090fe75d",
+    "raw_sha256": "d2e9fdb9aedbf4bd967caee9451cd74f9ee950fe236d8bdf28e1670cf71c82e9",
+    "state": "FULL_GATE_PASS_SOURCE_BOUND",
+    "qualified": true,
+    "outcomes": {
+      "pytest-B": {
+        "passed": 46264,
+        "skipped": 1
+      },
+      "pytest-A": {
+        "passed": 46264,
+        "skipped": 1
+      }
+    },
+    "source_ZIP_wrapper_image_held": true,
+    "after": [],
+    "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "tools_observed_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-admin-live-authority-current1\\source\\.cache\\linux-gate\\P5-LIVE-AUTHORITY-FULL-RETRY1\\run-0001\\observed-results.json",
+    "tools_observed_sha256": "fc83ea7cc1a0781a44092a88e7eef1dcdabc0d2ba791dbc8025543c579c040ff",
+    "all_observed_step_exits_zero": true,
+    "contracts_kept": 32,
+    "only_skip_id_per_leg": "tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_5_ms_p99_and_6_ms_p999",
+    "skip_reason": "router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg",
+    "inner_head_unknown_retained": true,
+    "not_current_union_gate": true
+  },
+  "retained_native_scope": {
+    "x86_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-admin-live-authority-current1\\P5-LIVE-AUTHORITY-CURRENT-AFFECTED-result.json",
+    "x86_sha256": "324e403a4329238a10835f67d02d899ed9e5c7acb50b130591f83ab5f19b4644",
+    "ARM_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-admin-live-authority-current1\\P5-LIVE-AUTHORITY-CURRENT-ARM-router-result.json",
+    "ARM_sha256": "3db5a5e8c4210f0b13c23295cc88f6321454de6edc937276e72f966ef58467af",
+    "passed_each": 734,
+    "head": "5f2b0a5fb2b918b37e4a3fd1a4b9ac96f138b945",
+    "ARM_full2034pack_job_all_member_hashes_and_cleanup_independently_verified": true,
+    "limits": "Original qualified734 each remain exact5f2 source evidence. The live adapter/current held direct fixture closure is reusable; do not report new734 current-union results or transfer global architecture scans across incoming production/new tests."
+  },
+  "preserved_originals": {
+    "original_full_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-admin-live-authority-current1\\P5-LIVE-AUTHORITY-FINAL-FULL-full-result.json",
+    "original_full_sha256": "7b31f7977da89ad8864baf4ff897ec2a7ba0dde3bd75b8074685cf9640661372",
+    "original_raw_sha256": "acac30769bd3118ab21951a66873a7737eb3337a36a44193b94c9e407399043c",
+    "original_state": "RED_OR_UNQUALIFIED",
+    "original_qualified": false,
+    "cause": "Original three failures were nonreproduced by their exact unchanged failed-only scope. Cause remains UNKNOWN; neither those focused passes nor later full GREEN rewrites the original RED.",
+    "reason_receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-e17-current-live-authority-20261104\\FULL-RETRY-REASON.json"
+  },
+  "procedural_readme_qualification": {
+    "old_sha256": "53e2227d31daaf4263d2971a396b8ef7ddd8da230fa0c11cb3431d7ee22ece0f",
+    "current_sha256": "1142935e2d9bdd3d36b203e8e5df88b0c2e63d87e5a34074eb945a647387a052",
+    "old_bytes_prefix_exact": true,
+    "byte_reconstruction": "Current consists of exact old bytes plus the two procedural entries at the end. No replace/delete opcode.",
+    "scope": "Claude separate MV11/MV16 test ownership preserves Codex P5/E17-before-SI9, ordinary PR discipline and disjoint files; quota takeover threshold2percent→1percent changes continuity timing only. No product, grants, test budget, required gates, acceptance, LIVE or user-only act waiver.",
+    "not_a_gate_scan_claim": "No claim that the prior full gate scanned these later decision entries. Qualification is exact bytes plus reviewed procedural meaning."
+  },
+  "current_dependency_decision": {
+    "current_bridge_available": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-e17-current-live-authority-20261104\\current-main84\\CURRENT-INPUT-BRIDGE.json",
+    "bridge_sha256": "0969291e89b5cf94ffb1cd6f120cdee56e641ac42183d38d3141ed8b688f10b5",
+    "bridge_limit": "Existing bridge pins old930d procedural-only, not new329a current-main integration. Exact current incoming production/test/mode delta and final current-main numstat must be supplied by Root before final readiness.",
+    "incoming_inputs_parent_reported": "Six Bybit code paths plus MV11 large new test set and procedural coordination; not independently enumerated from a new current package manifest yet.",
+    "full_current_gate_required": true,
+    "reason": "Actual production and collected test inputs changed beyond procedural docs. A GREEN full gate on5f2 plus focused current parts or a GREEN gate on another main tree does not qualify both legs/tools over the actual union. Dependency-global architecture, import graph and collection inputs must qualify on the current candidate.",
+    "next_scope": "Root first runs the exact current changed production/test dependency controls and relevant global import/scope/plan/static architecture checks; use held live eight-case/direct-input evidence without blindly replaying old734. Then authoritative whole gate must be GREEN on the actual source being merged, followed only by a proven procedural/doc bridge if applicable. Root owns selector/native/gate dispatch."
+  },
+  "SIZE_and_classification": {
+    "category": "CORE",
+    "source_existing_added": 30,
+    "source_existing_deleted": 5,
+    "new_test_lines": 171,
+    "source_test_total": 206,
+    "budget": 400,
+    "old930d_actualCORE": 206,
+    "current_metadata_inclusive_actual_diff": "OPEN pending exact new main-relative source+test+coordination numstat; no exclusion/waiver by commits",
+    "manual_scope": "One read-only existing Admin live.status projection. No known new permission/contract/grant/seam/locked assertion or test weakening in the held two-file source. Final current candidate/manual classifier disposition still Root-owned."
+  },
+  "small_same_batch_status": {
+    "EJ_existing_mode": "Exact adopted0fa25c96/2045 ZIP6561 source103cf/test920f now actual59PASS each on original+new E5 and eleven architecture functions; ARM all2045 members/job/source/removal independently verified. This closes only standalone existing-only EJ behavior, not Safety caller race end-to-end. Full EJ gate remains parent-reported RUNNING/no final verdict.",
+    "Safety_caller": "Parent reports current1b408bcfe two-file394 kernel alias + existing_only=not fresh and same causal body moved into existing module. Immutable READY/native11 not yet supplied to this review; no source/native acceptance inferred. Old994/2376 causal RED preserved.",
+    "shutdown_binding": "Parent reports standalone Core24a5 five cases each+old81, v2actual3f9 statics; exact current repair packet/native owner closure not reviewed in this task. Frozen f1c/c996 MAJOR remains OPEN."
+  },
+  "open_debt": [
+    "Exact current package/delta/final metadata-inclusiveCORE budget and current affected native checks.",
+    "Full authoritative current-union gate, final independent readiness and verified expected-head merge.",
+    "Original nonreproduced full-gate failures retain unknown cause; current new GREEN does not rewrite old RED.",
+    "Real Safety/Admin owner lifetime, initialization/recovery/rotation, native roles/target/P0/SI9/default effect producers and fullE17/P5/P6 acceptance remain OPEN."
+  ],
+  "review_actions": "Read exact frozen/cache/WT bytes and narrow existing Git HEAD/ref files only. No Git commands, tests/project imports/native/Docker/WT/source/docs/grants edits or new agents."
+}

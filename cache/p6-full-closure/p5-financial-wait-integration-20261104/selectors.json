@@ -1,0 +1,25 @@
+{
+  "baseline_old_source_only": "tests/unit/service/test_financial_read_wait.py::test_existing_oms_prepare_cannot_wait_forever_on_real_blocked_writer",
+  "baseline_cases": 1,
+  "repair_whole_new_scope": [
+    "tests/unit/service/test_financial_read_wait.py::test_existing_oms_prepare_cannot_wait_forever_on_real_blocked_writer",
+    "tests/unit/service/test_financial_read_wait.py::test_explicit_read_only_waits_return_without_publication_or_row_effects",
+    "tests/unit/service/test_financial_read_wait.py::test_read_budget_is_native_positive_and_never_a_default_or_boolean",
+    "tests/unit/service/test_financial_read_wait.py::test_bounded_reads_match_legacy_and_zero_argument_native_fences_still_publish"
+  ],
+  "case_counts": {
+    "tests/unit/service/test_financial_read_wait.py::test_existing_oms_prepare_cannot_wait_forever_on_real_blocked_writer": 1,
+    "tests/unit/service/test_financial_read_wait.py::test_explicit_read_only_waits_return_without_publication_or_row_effects": 3,
+    "tests/unit/service/test_financial_read_wait.py::test_read_budget_is_native_positive_and_never_a_default_or_boolean": 4,
+    "tests/unit/service/test_financial_read_wait.py::test_bounded_reads_match_legacy_and_zero_argument_native_fences_still_publish": 1
+  },
+  "repair_cases": 9,
+  "request_reserved_absent": true,
+  "affected_old_modules": [
+    "tests/unit/execution/test_native_oms_outcome.py",
+    "tests/unit/execution/test_oms.py",
+    "tests/unit/execution/test_oms_fills.py",
+    "tests/unit/store/test_risk_publication.py if existing; literal preflight required before selection"
+  ],
+  "affected_reason": "OMS read prepare wait/native verification signature; RiskPublicationRepository explicit read kwargs/default branch. Root chooses concrete affected old controls, no old native acceptance upgrade."
+}

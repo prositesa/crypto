@@ -1,0 +1,29 @@
+{
+  "state": "HOST_DEVELOPMENT_CAUSAL_BASELINE_ONLY",
+  "prior_first_attempt": "Temporary directory unavailable before collection; preserved Windows original log/no test ran",
+  "explicit_runtime": "Python314 actual old WT source + existing locked venv packages and task-owned TEMP",
+  "exit": 1,
+  "source_held": true,
+  "files": {
+    "scripts/sync_state.py": "58d7b0e59f3f14091cb9e254d3c94dfb0aecd9c8d331778b0096569079bacd8e",
+    "tests/unit/scaffold/test_sync_state.py": "2d73dcebee8092fabad04c7840629bdbce6368ec8f8967ca634bfdb27eb5e13b"
+  },
+  "command": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "-B",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\sync-incremental-performance-20261104\\root-baseline\\host_pytest_entry.py",
+    "-q",
+    "--tb=short",
+    "--basetemp",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\sync-incremental-performance-20261104\\root-baseline\\pytest-temp-v2",
+    "-o",
+    "addopts=",
+    "tests/unit/scaffold/test_sync_state.py::test_selected_blob_lookup_failure_stops_before_any_import_or_base_change",
+    "tests/unit/scaffold/test_sync_state.py::test_sync_parses_the_recoverable_base_once_per_round",
+    "tests/unit/scaffold/test_sync_state.py::test_uncached_frozen_copies_scan_every_body_but_import_only_new_unique_bytes"
+  ],
+  "tail": "FFFF                                                                     [100%]\n================================== FAILURES ===================================\n__ test_selected_blob_lookup_failure_stops_before_any_import_or_base_change ___\ntests\\unit\\scaffold\\test_sync_state.py:2372: in test_selected_blob_lookup_failure_stops_before_any_import_or_base_change\n    with pytest.raises(sync.SyncError, match=\"injected lookup failure\"):\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   Failed: DID NOT RAISE SyncError\n____________ test_sync_parses_the_recoverable_base_once_per_round _____________\ntests\\unit\\scaffold\\test_sync_state.py:2290: in test_sync_parses_the_recoverable_base_once_per_round\n    assert reads == [laptop.state_dir]\nE   AssertionError: assert [WindowsPath(.../sync-state')] == [WindowsPath(.../sync-state')]\nE     \nE     Left contains one more item: WindowsPath('C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/sync-incremental-performance-20261104/root-baseline/pytest-temp-v2/test_sync_parses_the_recoverab0/laptop/.git/sync-state')\nE     Use -v to get more diff\n_ test_uncached_frozen_copies_scan_every_body_but_import_only_new_unique_bytes[False] _\ntests\\unit\\scaffold\\test_sync_state.py:2342: in test_uncached_frozen_copies_scan_every_body_but_import_only_new_unique_bytes\n    assert len(imported) == int(new_body)\nE   AssertionError: assert 1 == 0\nE    +  where 1 = len([b'blob\\ndata 3072\\nalready stored evidence\\nalready stored evidence\\nalready stored evidence\\nalready stored evidence...ored evidence\\nalready stored evidence\\nalready stored evidence\\nalready stored evidence\\nalready stored evidence\\n\\n'])\nE    +  and   0 = int(False)\n_ test_uncached_frozen_copies_scan_every_body_but_import_only_new_unique_bytes[True] _\ntests\\unit\\scaffold\\test_sync_state.py:2344: in test_uncached_frozen_copies_scan_every_body_but_import_only_new_unique_bytes\n    assert imported[0].count(b\"blob\\n\") == 1\nE   AssertionError: assert 6 == 1\nE    +  where 6 = <built-in method count of bytes object at 0x0000029B4F183020>(b'blob\\n')\nE    +    where <built-in method count of bytes object at 0x0000029B4F183020> = b'blob\\ndata 3200\\nnew independent evidence\\nnew independent evidence\\nnew independent evidence\\nnew independent evide...tored evidence\\nalready stored evidence\\nalready stored evidence\\nalready stored evidence\\nalready stored evidence\\n\\n'.count\n=========================== short test summary info ===========================\nFAILED tests/unit/scaffold/test_sync_state.py::test_selected_blob_lookup_failure_stops_before_any_import_or_base_change\nFAILED tests/unit/scaffold/test_sync_state.py::test_sync_parses_the_recoverable_base_once_per_round\nFAILED tests/unit/scaffold/test_sync_state.py::test_uncached_frozen_copies_scan_every_body_but_import_only_new_unique_bytes[False]\nFAILED tests/unit/scaffold/test_sync_state.py::test_uncached_frozen_copies_scan_every_body_but_import_only_new_unique_bytes[True]\n4 failed in 29.62s\n",
+  "linux_gate": false,
+  "phase_acceptance": false
+}

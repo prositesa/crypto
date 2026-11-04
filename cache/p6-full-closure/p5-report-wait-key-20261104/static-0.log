@@ -1,0 +1,67 @@
+line-too-long: Line too long (103 > 100)
+    --> src\trader\config\keys.py:2543:101
+     |
+2541 |     "exec.report_wait_ms",
+2542 |     default=8000,
+2543 |     source="EXECUTION EX-03; P5 E11: report caller wait below shim deadline, not transaction rollback",
+     |                                                                                                     ^^^
+2544 | )
+2545 | PHASE_5_REPORT_KEYS: Final[tuple[AnyKey, ...]] = (EXEC_REPORT_WAIT_MS,)
+     |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+  --> tests\unit\config\test_report_wait_key.py:17:5
+   |
+15 |     assert key.default.value == 8000
+16 |     assert key.cls is KeyClass.H
+17 |     assert "EX-03" in key.source and "P5 E11" in key.source
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+18 |     assert key.name not in {row.name for row in DEFERRED_KEYS}
+19 |     rule = registry.rule_for(key.name)
+   |
+help: Break down assertion into multiple parts
+   |
+16 |     assert key.cls is KeyClass.H
+   -     assert "EX-03" in key.source and "P5 E11" in key.source
+17 +     assert "EX-03" in key.source
+18 +     assert "P5 E11" in key.source
+19 |     assert key.name not in {row.name for row in DEFERRED_KEYS}
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+  --> tests\unit\config\test_report_wait_key.py:20:5
+   |
+18 |     assert key.name not in {row.name for row in DEFERRED_KEYS}
+19 |     rule = registry.rule_for(key.name)
+20 |     assert rule is not None and rule.ai_reach is AiReach.NEVER
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+21 |     with pytest.raises(ConfigError):
+22 |         registry.check_ai_read(key.name)
+   |
+help: Break down assertion into multiple parts
+   |
+19 |     rule = registry.rule_for(key.name)
+   -     assert rule is not None and rule.ai_reach is AiReach.NEVER
+20 +     assert rule is not None
+21 +     assert rule.ai_reach is AiReach.NEVER
+22 |     with pytest.raises(ConfigError):
+   |
+
+unnecessary-escaped-quote: [*] Unnecessary escape on inner quote character
+  --> tests\unit\config\test_report_wait_key.py:27:50
+   |
+27 | @pytest.mark.parametrize("wire", ["true", "1.0", '\"1\"', "0", "-1", "null"])
+   |                                                  ^^^^^^^
+28 | def test_wait_refuses_wrong_kinds_and_nonpositive_values(wire: str) -> None:
+29 |     registry = default_registry()
+   |
+help: Remove backslash
+   |
+26 |
+   - @pytest.mark.parametrize("wire", ["true", "1.0", '\"1\"', "0", "-1", "null"])
+27 + @pytest.mark.parametrize("wire", ["true", "1.0", '"1"', "0", "-1", "null"])
+28 | def test_wait_refuses_wrong_kinds_and_nonpositive_values(wire: str) -> None:
+   |
+
+Found 4 errors.
+[*] 3 fixable with the `--fix` option.

@@ -1,0 +1,98 @@
+[
+  {
+    "file": "tests/unit/service/test_financial_read_wait.py",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-safety-current-callers1\\source\\pyproject.toml",
+      "--stdin-filename",
+      "tests/unit/service/test_financial_read_wait.py",
+      "-"
+    ],
+    "exit": 1,
+    "stdout": "undefined-name: Undefined name `WriterThread`\n  --> tests\\unit\\service\\test_financial_read_wait.py:32:38\n   |\n32 | def blocked_read_must_timeout(owner: WriterThread, operation: Callable[[], object]) -> None:\n   |                                      ^^^^^^^^^^^^\n33 |     entered, release, returned = Event(), Event(), Event()\n   |\n\nundefined-name: Undefined name `Path`\n  --> tests\\unit\\service\\test_financial_read_wait.py:66:84\n   |\n66 | def test_existing_oms_prepare_cannot_wait_forever_on_real_blocked_writer(tmp_path: Path) -> None:\n   |                                                                                    ^^^^\n67 |     \"\"\"Test-first selector works against unchanged original source, with no new API.\"\"\"\n68 |     with native_fill_rig(tmp_path) as current:\n   |\n\nundefined-name: Undefined name `Path`\n  --> tests\\unit\\service\\test_financial_read_wait.py:92:15\n   |\n90 | @pytest.mark.parametrize(\"kind\", [\"outcome\", \"head\", \"load\"])\n91 | def test_explicit_read_only_waits_return_without_publication_or_row_effects(\n92 |     tmp_path: Path, kind: str\n   |               ^^^^\n93 | ) -> None:\n94 |     with native_created_rig(tmp_path) as current:\n   |\n\nundefined-name: Undefined name `Path`\n   --> tests\\unit\\service\\test_financial_read_wait.py:126:15\n    |\n124 | @pytest.mark.parametrize(\"bad\", [True, 0, -1, \"500\"])\n125 | def test_read_budget_is_native_positive_and_never_a_default_or_boolean(\n126 |     tmp_path: Path, bad: object\n    |               ^^^^\n127 | ) -> None:\n128 |     with native_fill_rig(tmp_path) as current:\n    |\n\nundefined-name: Undefined name `Path`\n   --> tests\\unit\\service\\test_financial_read_wait.py:144:15\n    |\n143 | def test_bounded_reads_match_legacy_and_zero_argument_native_fences_still_publish(\n144 |     tmp_path: Path,\n    |               ^^^^\n145 | ) -> None:\n146 |     with native_fill_rig(tmp_path) as current:\n    |\n\nFound 5 errors.\n",
+    "stderr": ""
+  },
+  {
+    "file": "tests/unit/service/test_financial_read_wait.py",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--check",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-safety-current-callers1\\source\\pyproject.toml",
+      "--stdin-filename",
+      "tests/unit/service/test_financial_read_wait.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "file": "src/trader/execution/oms.py",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-safety-current-callers1\\source\\pyproject.toml",
+      "--stdin-filename",
+      "src/trader/execution/oms.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "file": "src/trader/execution/oms.py",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--check",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-safety-current-callers1\\source\\pyproject.toml",
+      "--stdin-filename",
+      "src/trader/execution/oms.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "file": "src/trader/store/repos/risk_publication.py",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-safety-current-callers1\\source\\pyproject.toml",
+      "--stdin-filename",
+      "src/trader/store/repos/risk_publication.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "file": "src/trader/store/repos/risk_publication.py",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--check",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-safety-current-callers1\\source\\pyproject.toml",
+      "--stdin-filename",
+      "src/trader/store/repos/risk_publication.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+]

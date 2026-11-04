@@ -1,0 +1,59 @@
+{
+  "state": "SOURCE_READY_READ_PREPARE_ONLY_BASELINE_PENDING",
+  "files": {
+    "src/trader/execution/oms.py": {
+      "sha256": "abdacfae181630aaa47f8d6394dcaca706ee475fabaf20538b69849de87cb0d4",
+      "before_sha256": "f74e6c37263e41739b07de68b22bb62f7dbbe6e4980f51f33e14eacb78094333"
+    },
+    "src/trader/store/repos/risk_publication.py": {
+      "sha256": "ab2b7c8cd7e4b0ce8c107fe499e77060158907bb8d1870e8f8c713366a09fe4c",
+      "before_sha256": "07dd87807ec5b2d1746642cb785467bcccdda1e2a3a22b90ea1f457ac7448f05"
+    },
+    "tests/unit/service/test_financial_read_wait.py": {
+      "sha256": "d9da52d83aa3dc7d82ef15194174986e658e04653632fe8d90d52184e0978a8b",
+      "before_sha256": null
+    }
+  },
+  "actual_changed_total": 206,
+  "plus4coord": 210,
+  "API": [
+    "OMS.verify_native_owner(*, wait_timeout_ms: int | None = None); zeroarg financial native fences unchanged",
+    "OMS.prepare_fill/prepare_order_outcome keep original signatures and read bodies, enforce original DbJournal caller wait on native-owner and read phase before issuing prepared capability",
+    "RiskPublicationRepository.head_digest/load(*, wait_timeout_ms: int | None = None); explicit nativepositive readonly caller bound, defaultNone exact original path"
+  ],
+  "scope": "Per-native-read caller wait only. Not a whole financial transaction/operation deadline and not SQLite busy timeout. No new numeric default/key/authority/state or transaction cancellation.",
+  "baseline": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-financial-wait-integration-20261104\\future-completion-event-v2\\baseline-test-only\\SOURCE_READY.json",
+    "sha256": "19b86ca0439ffd0b8e8b4683ba643bf3320389bdc37863082b9cfa6a7f20a7a6",
+    "old_source_cases": 1,
+    "must_precede_source_adoption": true
+  },
+  "repair_cases": 9,
+  "proofs": {
+    "AST": "4660077e08201e171beb26cb74044acfb879dfdf71c7a3c6cd20c1fec588c3b7",
+    "selectors": "02ced85583ab8b4f6d2f6f20f4eed67d6f0a355e22d2edb96cb547526a069522",
+    "readonly17": "fc1eed9b912d590960343320c900439b6649ddf193d06d5b1006b01a594fe2e4",
+    "size": "02ea329fa3b71efa113757e369c3fa5e361b0760ceab87600a2940e0c46b064b",
+    "patch": "ed64809b90fa5b1bd42e320b5c86f4cb4d63f33b06840b73c3423d832b7f3856",
+    "future_event_bridge": "38919cca2c3fc7a57d7b72ae481cc4b665433532738618a5fda6e380b0619607"
+  },
+  "statics": {
+    "Ruffcheck_format6": "98d2e6ebfe69c2521b02b83de019e30df082c06694e917fa24b664d4f77b583b",
+    "strict_mypy3": "816cdebc168828c46d68a8233c598504ba263d16599d2fe82131bca26d2f878b",
+    "mypy_log": "281a094c39385b4d7b53e5db635f52158036861433c2a4975b9039e77a627a24",
+    "all_exit0": true
+  },
+  "preserved_stops": [
+    "../ruff-first.json",
+    "../ruff-second.json",
+    "../mypy-first.json/log",
+    "../SOURCE_READY.json unchanged v1 superseded before native"
+  ],
+  "remaining": [
+    "ROOT first causal native baseline1 on unchanged source, then current repair/new9 and genuinely affected old scope/native architecture/integrated review. No test/native/gate executed by author.",
+    "All native financial publish/postcommit zeroarg metadata fences remain original unbounded on purpose; caller timeout cannot release publication lock with unknown durable commit/stale RAM. Whole financial wait/physical operation/OMS runtime integration still HELD for separate owned-coordinator design.",
+    "Readonly timed-out jobs may finish later: no cancellation/preemption claim; original prepared capability issued only after observed read completion; tests prove no persistent/audit/outbox/financial changes.",
+    "One-second Event watchdog is fixture observation/cleanup only for existing500ms DbJournal case, no production limit/grace/default. System syscall hangs remain outer owned-native-harness debt.",
+    "No factory/Engine/Guard/Recon/Bus/Timers/intake/exchange/sender/approval/Root UID/target/fullphase proof."
+  ]
+}

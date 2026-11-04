@@ -1,0 +1,10 @@
+{
+  "original_v1_SOURCE_READY_sha256": "ff499f8dc084df91f9b65c0421fe9090b7bbf7236815dc991ada897d1d41b140",
+  "original_test_sha256": "397fad95143c63b57fed36f344892b3f87cbf269e9882d396c3f0922183c1506",
+  "new_test_sha256": "d9da52d83aa3dc7d82ef15194174986e658e04653632fe8d90d52184e0978a8b",
+  "all_original_assert_AST_exact": true,
+  "all_function_decorators_params_payloads_original": true,
+  "production_bytes_unchanged": true,
+  "helper_delta": "Remove worker finally Event signal; real concurrent Future.add_done_callback sets returned Event only after Future FINISHED. No gap between event and done() oracle. Direct submitted operation is identical; all timeout/cleanup/sideeffect oracles unchanged.",
+  "v1_status": "Preserved unexecuted static packet; superseded before adoption/native due concrete observer race."
+}

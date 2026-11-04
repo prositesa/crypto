@@ -1,0 +1,57 @@
+{
+  "state": "SOURCE_READY_STATIC_ONLY_UPSTREAM_P5_DEPENDENCY_REQUIRED",
+  "before_code_claim": "7f5f9de6e",
+  "P6_verified_HEAD": "2cf058279748e0244362ff025ff6858853e6fea6",
+  "P5_immutable": "733450c2/2063",
+  "files": {
+    "src/trader/sys/service/app.py": {
+      "added": 15,
+      "deleted": 6,
+      "sha256": "bbf36d0eb7889cc2d379ec4632760f70dd527729c916415075a516a2b8fc98d5",
+      "before_P6_sha256": "59c0ba74aa1f5e7ed2bdf9d9d737d0178b477f02bed62d843a71b181a26b9a9e",
+      "P5_reference_sha256": "5175b5e61f85ae81e0857ac0c2fd4ed3eb168316ae7a1b60dab9adbe887ddc83"
+    },
+    "src/trader/sys/service/server.py": {
+      "added": 73,
+      "deleted": 4,
+      "sha256": "3cb70473d3b9e67744900e35fc1f9953fec48ec1c8dee17b30246e0ae6c262c6",
+      "before_P6_sha256": "3b8e22d83abbdcf3c81cb705f661468b9cb7046c9431bc25a8815ef0ef6f23ed",
+      "P5_reference_sha256": "023e6b0af37a54be7b7cb3e18a03fb148d6a4412374b8109beb7c21f818029b4"
+    },
+    "tests/unit/service/test_current_safety_owner_integration.py": {
+      "added": 182,
+      "deleted": 0,
+      "sha256": "1b010e80e652fe7bc62bfe64f11de94950c5ad51f1b947820da024be682d20d1",
+      "before_absent": true
+    }
+  },
+  "source_tests_changed": 280,
+  "plus4coord": 284,
+  "API": "CoreServer.before_disposal(async callback), once before start, awaited after Core client cleanup and before captured Safety disposal. Actual Core retains P5 task/cancellation/debt. Exact BrainServer uses unchanged legacy lock close. Original _start_brain gets separate Brain stack, not discarded/shared tail.",
+  "proofs": {
+    "AST": "b302a0f7ea4bdf41c900beea72377e37be377c978f46bf5725c766b7c165f9ee",
+    "size": "220ab5b5b000b7203c524007aa9785e04779106937544865ff0c36e4e9324ddc",
+    "selectors": "b9378f94aff90e785ebbf4e81f1ded4dcfc652933bdc2a9185880f7b63f2b27c",
+    "typing_input_manifest": "fc10a188cd383475ec07eb98e0e472b646561ad82948a4164844b9ad270e9d38",
+    "patch": "ea6b20024a4226a76665a992bf5f02d8bb3acde053e9394c00a0f4d3880543d0"
+  },
+  "static": {
+    "Ruff6": "3cc6123fe2b84dd1379e6acfe8dc0797edbc088e761fba301a78cb15fc38c01f",
+    "strict_mypy3": "7be7fef7cf012744c861afa6568abc0d6c2b9de68bb54e80223844bee4ab305e",
+    "mypy_log": "281a094c39385b4d7b53e5db635f52158036861433c2a4975b9039e77a627a24",
+    "all_exit0": true,
+    "qualification": "Mypy against readonly recorded upstream source overlay; no imports/sideeffects from active WT. Overlay input origins for all1733 Python files explicit. P5 upstream Core/Store/Authority package required; P6 Brain/Box/Runner/market inputs preserved."
+  },
+  "preserved_stops": [
+    "ruff-first.json",
+    "mypy-first.json/log",
+    "mypy-final.json/log (false narrowing on mutable cleanup state; fresh actual getter observation fixed)"
+  ],
+  "remaining": [
+    "No pytest/native/gates/ARM executed by author. Root must qualify new2 and actual inherited BrainServer start/close/native lifecycle plus changed upstream package inputs.",
+    "P5 authority/end_lifetime, Safety/kernel/Admin/store source is upstream dependency, not extra proposed tracked edits or fake native replacement. Current P6 authority alone lacks that API; integrate genuine P5 source before operational binding.",
+    "Installation/model/clock/profile/role group and market REST inputs are explicit fixture DATA; actual filesystem/Store/EJ/journal/socket classes only. No actual Core1001/SO_PEERCRED/Root release/provider/HOME/paid/target/P0 proof.",
+    "Original full P6 gates, source carving/SIZE finalbundle, integrated review, full factory/CLI/caps/activation/refusal acceptance/releases/router deployment remain OPEN.",
+    "Pending or failed Brain cleanup keeps Safety/EJ/Store/runtime stack debt; no timeout/preemption/rollback or false cleanup success claim."
+  ]
+}

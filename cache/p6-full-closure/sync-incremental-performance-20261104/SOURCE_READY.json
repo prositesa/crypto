@@ -1,0 +1,66 @@
+{
+  "state": "SOURCE_READY_STATIC_ONLY",
+  "claim": "main3bdebfd11 / ROOT01a187fc native_ej_existing / win-naji",
+  "goal": "Avoid repeated checkpoint decoding and repeated Git import of identical selected bytes without changing what sync selects or preserves",
+  "files": {
+    "scripts/sync_state.py": {
+      "before_sha256": "58d7b0e59f3f14091cb9e254d3c94dfb0aecd9c8d331778b0096569079bacd8e",
+      "after_sha256": "fcc37fa81104e51088fb6c72307ea369fc82d46c855bba8e21929c326e69c341"
+    },
+    "tests/unit/scaffold/test_sync_state.py": {
+      "before_sha256": "44bf8e7bf749eb0505bd6c12b564ab0207b93cb34d22f737f6efd19fe1f73723",
+      "after_sha256": "2d73dcebee8092fabad04c7840629bdbce6368ec8f8967ca634bfdb27eb5e13b"
+    }
+  },
+  "concrete_source_cause": [
+    "run_sync formerly decoded/materialized load_base for ensure_manifest, then sync_state decoded same held-lock checkpoint again; observed base size503116044 from Root, contents not read here",
+    "_take formerly fast-imported each uncached accepted file body, including existing exact Git blobs and identical frozen copies; now batch-read exact objects, import only nonmatching unique byte bodies"
+  ],
+  "safety": [
+    "Every candidate body is still _read_checked, secret-scanned and hashed before selected imports",
+    "Existing Git bytes must compare exactly; bodies are deduplicated by actual bytes, not just object IDs, so distinct byte variants still go through normal Git import",
+    "Original batch bytes threshold retained; Git lookup errors fail before new import/checkpoint mutation",
+    "All filters, racy overwrite rehash, case/path conflicts, mass-deletion refusals, history, atomic checkpoint schema and lock/Router behavior unchanged"
+  ],
+  "source_test_diff": 133,
+  "with_four_coordination_lines": 137,
+  "new_cases": 4,
+  "proof": {
+    "path": "AST-and-size-proof.json",
+    "sha256": "770e091e9385f260870158b7915095797317d8f2fff5e4f51b73be33cd51d71f"
+  },
+  "inputs": {
+    "path": "readonly-input-pins.json",
+    "sha256": "490d1d6ee656700b7b6f20ef745a245b9de85bb38fff9c10dc0351c31e10068f"
+  },
+  "selectors": {
+    "path": "selectors.json",
+    "sha256": "06acf76586ad317e047a5682f8eeab63e1bad17c69ef26c8bd455c476716e25b"
+  },
+  "baseline": {
+    "path": "baseline-v1/SOURCE_READY.json",
+    "sha256": "d70a2ac31c0a3618076db5c550025086009997ac74da4d56edf68ab92db2a907",
+    "native": "UNRUN / ROOT original-source causal proof before fix"
+  },
+  "statics": {
+    "ruff_check_format": {
+      "path": "ruff-first.json",
+      "sha256": "e777d9b72ead7867bbc359670e42bdae30306e822e266ce3e15b591e980ef59e",
+      "all4_exit0": true
+    },
+    "strict_mypy": {
+      "path": "mypy-first.json",
+      "sha256": "c15b9e0c236a3714211ed6ad45b28a2a53275f9ac7aaa4b0dd9af9947218f757",
+      "log_sha256": "f9b031e5c45aa702cd4fef028d465551cb20a2c4698e0913c7b00766b20ac4d8",
+      "files": 2,
+      "exit": 0
+    }
+  },
+  "patch_sha256": "09091501995d8897ba9fea5eba6b9a563136d55ee3283abe8aae15362d92f9a3",
+  "remaining": [
+    "No pytest/native/Git operations or live sync/base manipulation by author; Root owns causal runs, full regression, review and verified delivery",
+    "No measured production wall-clock speedup claim: directory traversal, necessary changed-byte/secret scans, skipped content rescans, base serialization/size and network/object transfer remain real cost",
+    "Existing read_blobs_batched is reused within the original selected-body byte window; cold new blobs add one local batch lookup, while warm exact bodies avoid compression/import; keep failures explicit",
+    "Final actual PR metadata/source SIZE and phase gates remain Root-owned; no filters/deletions/lock breaking relaxed"
+  ]
+}

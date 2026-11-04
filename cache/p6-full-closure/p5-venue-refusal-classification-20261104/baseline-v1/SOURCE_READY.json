@@ -1,0 +1,20 @@
+{
+  "state": "BASELINE_TESTS_READY_UNRUN",
+  "production_before": {
+    "src/trader/adapters/bybit/outcomes.py": "789c85d0d6847b52694c1e496b4b6be03ed8b7b8eb515044822d569062e792bc",
+    "src/trader/adapters/okx/outcomes.py": "a406597955a7fe8dbd6587bd020060cfa0d85ff3ef5c926e77bb49f24443d2a7"
+  },
+  "tests": {
+    "tests/unit/adapters/bybit/test_write_refusal_catalogue.py": "0182093559c9de6c6c1a3cd333817c1c3b688bd13f9ea87c7e89453a63b7f550",
+    "tests/unit/adapters/okx/test_write_refusal_catalogue.py": "67bbf8decda03d36aab22b9494855abd77898ce305a9e1c44cb72f966eced979"
+  },
+  "selectors": [
+    "tests/unit/adapters/bybit/test_write_refusal_catalogue.py::test_documented_stop_count_and_wrong_trigger_side_are_definite_refusals",
+    "tests/unit/adapters/okx/test_write_refusal_catalogue.py::test_documented_expired_requests_and_close_constraints_are_definite_refusals",
+    "tests/unit/adapters/okx/test_write_refusal_catalogue.py::test_missing_function_permission_halts_instead_of_polling_or_resending",
+    "tests/unit/adapters/okx/test_write_refusal_catalogue.py::test_duplicate_algo_identifier_requires_reconciliation_and_never_certain_nonexecution"
+  ],
+  "expected_original_qualitative_failure": "New documented catalogue codes return INDETERMINATE instead of expected REJECTED/AUTH_OR_CLOCK/STATE_CONFLICT; no guard/parser fault is used as evidence",
+  "native_run": false,
+  "root_must_run_old_source_before_repair": true
+}

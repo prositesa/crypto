@@ -1,0 +1,48 @@
+{
+  "scope": "P5a370E11 existing classH/8000 report_wait_ms promoted fromdeferred, no new value or wholefinancialdeadline",
+  "files": {
+    "src/trader/config/keys.py": {
+      "sha256": "a84ae65109b2c40f61ec5177901896582753c2ba6596e92ed7ab8631d0833e95"
+    },
+    "src/trader/config/deferred.py": {
+      "sha256": "117c92e73b9220b059279504fa5a22ca9e0f87bcacb77eaaad4fa554515978e4"
+    },
+    "tests/unit/config/test_properties.py": {
+      "sha256": "f7914feb911ccb8531c3977e95ba9065174dde107cec696cd4ed92de4f9eadda"
+    },
+    "tests/unit/config/test_report_wait_key.py": {
+      "sha256": "2d7dee6040c31236d64b1ab4e34ac3d1e4ea39fef3ff5e2d9acf299c9db29d32"
+    }
+  },
+  "checks": [
+    {
+      "command": [
+        "ruff",
+        "check",
+        "--no-cache"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        "ruff",
+        "format",
+        "--no-cache",
+        "--check"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        "mypy",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-report-wait-key-20261104\\mypy-cache"
+      ],
+      "exit": 0
+    }
+  ],
+  "original_first_ruff4RED": "preserved; longsource literal wrap/compositeassert split without deletingconjuncts/unnecessaryescape only, samebadwirevalue",
+  "native": "NEXT",
+  "phase_closed": false,
+  "head": "44ae3eaff4e543ee03a3daf57b2ce61b0e8a7f7c"
+}

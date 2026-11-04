@@ -1,0 +1,40 @@
+[
+  {
+    "name": "src/trader/sys/service/financial_owner.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 1,
+    "stdout": "type-check-without-type-error: Prefer `TypeError` exception for invalid type\n   --> src\\trader\\sys\\service\\financial_owner.py:175:13\n    |\n173 |         result = await self.collect(deadline_ns=deadline_ns)\n174 |         if not isinstance(result, FillTransition):\n175 |             raise RuntimeError(\"FINANCIAL_FILL_COMPLETION_UNAVAILABLE\")\n    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n176 |         return result\n    |\n\ntype-check-without-type-error: Prefer `TypeError` exception for invalid type\n   --> src\\trader\\sys\\service\\financial_owner.py:189:13\n    |\n187 |         result = await self.collect(deadline_ns=deadline_ns)\n188 |         if not isinstance(result, OrderOutcomeTransition):\n189 |             raise RuntimeError(\"FINANCIAL_OUTCOME_COMPLETION_UNAVAILABLE\")\n    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n190 |         return result\n    |\n\nFound 2 errors.\n",
+    "stderr": ""
+  },
+  {
+    "name": "src/trader/sys/service/financial_owner.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "tests/unit/service/test_financial_owner.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 1,
+    "stdout": "typing-only-standard-library-import: Move standard library import `pathlib.Path` into a type-checking block\n  --> tests\\unit\\service\\test_financial_owner.py:14:21\n   |\n12 | from dataclasses import replace\n13 | from decimal import Decimal\n14 | from pathlib import Path\n   |                     ^^^^\n15 | from threading import Event\n16 | from typing import TYPE_CHECKING\n   |\nhelp: Move into type-checking block\n\ntoo-many-statements: Too many statements (76 > 50)\n  --> tests\\unit\\service\\test_financial_owner.py:56:5\n   |\n54 | @pytest.mark.parametrize(\"action\", [\"fill\", \"outcome\"])\n55 | @pytest.mark.parametrize(\"stop\", [\"deadline\", \"cancel\"])\n56 | def test_held_real_writer_keeps_one_original_job_after_caller_leaves_and_drains_before_release(\n   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n57 |     tmp_path: Path, action: str, stop: str\n58 | ) -> None:\n   |\n\nFound 2 errors.\nNo fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).\n",
+    "stderr": ""
+  },
+  {
+    "name": "tests/unit/service/test_financial_owner.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+]

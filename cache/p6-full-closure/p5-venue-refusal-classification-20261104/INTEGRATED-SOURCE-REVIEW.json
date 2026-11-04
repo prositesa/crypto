@@ -1,0 +1,183 @@
+{
+  "schema": "same-integrated-venue-refusal-catalogue-review-v1",
+  "reviewer": "/root/p7_integrated_review",
+  "state": "SOURCE_CLOSED0_NATIVE_CAUSAL_AND_CURRENT_GATES_OPEN",
+  "source_closed": true,
+  "merge_ready": false,
+  "phase_acceptance": false,
+  "SOURCE_READY_sha256": "0ad12e0b319b7150988a23f2635947f05c8f036a5561a83d0784f89f677544a4",
+  "source_pins": {
+    "src/trader/adapters/bybit/outcomes.py": {
+      "before_sha256": "789c85d0d6847b52694c1e496b4b6be03ed8b7b8eb515044822d569062e792bc",
+      "after_sha256": "b039177fe76ed9e67c9b562accb9e09a2da2adc8b3cbf50f752d1831cf672004"
+    },
+    "src/trader/adapters/okx/outcomes.py": {
+      "before_sha256": "a406597955a7fe8dbd6587bd020060cfa0d85ff3ef5c926e77bb49f24443d2a7",
+      "after_sha256": "4510bd003220eae032ba5aa278fcead43a905b35834fad8db20059fdbea49de7"
+    },
+    "tests/unit/adapters/bybit/test_write_refusal_catalogue.py": {
+      "before_sha256": null,
+      "after_sha256": "0182093559c9de6c6c1a3cd333817c1c3b688bd13f9ea87c7e89453a63b7f550"
+    },
+    "tests/unit/adapters/okx/test_write_refusal_catalogue.py": {
+      "before_sha256": null,
+      "after_sha256": "67bbf8decda03d36aab22b9494855abd77898ce305a9e1c44cb72f966eced979"
+    }
+  },
+  "readonly_files_held": {
+    "src/trader/adapters/bybit/outcomes.py": "789c85d0d6847b52694c1e496b4b6be03ed8b7b8eb515044822d569062e792bc",
+    "src/trader/adapters/okx/outcomes.py": "a406597955a7fe8dbd6587bd020060cfa0d85ff3ef5c926e77bb49f24443d2a7",
+    "src/trader/adapters/base/gate_face.py": "a3377a9e645fbf316d97577bb7031651d1d57a388b156e222fe707157e85ec94",
+    "src/trader_domain/outcomes.py": "4d891f64acda2d171994a9b00ee34ca43abf4c5be95617c88db7c8c6b5580985",
+    "src/trader_domain/venue_write_binding.py": "70dd55c605534dc1dc5db1895f23877eda0c46e8d71c0555276f40d8980b7859",
+    "tests/unit/adapters/bybit/test_trade_face.py": "d663304f306b6e0e5f3b2bc0d4744d33bf495b33f54596ea620eba7006f23fda",
+    "tests/unit/adapters/okx/test_trade_face.py": "e0504025d3a33961a0771bde8a36ba1b7d3f4458690f716ceed805c970bcf8a7",
+    "pyproject.toml": "ce01fa674d0aaeaeabf70686ed79059981547f4b208a4de8b149c80662582ee6",
+    "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+    "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+  },
+  "effective_plan_pins_verified": {
+    ".cache/mv-design/PLAN.md": "c3cc2d539ea348e4609eec26bca2d2456b88f57e715566206673696d74024619",
+    ".cache/fv-design/PLAN.md": "62407849afa86b739146198686cb73dd0869a2ecb57d735763f1278c39ad1b35",
+    ".cache/p5-design/PLAN.md": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+    "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe"
+  },
+  "effective_owner": "ROOT01a187fc/native_ej_existing; MV17/18 write outcome catalogues, FV MV AMENDMENT (FV-L9 grants remain); Claude MV16 tests-only disjoint",
+  "scope": "MV17/MV18 existing BYBIT_LINEAR/OKX_SWAP numeric SENT-write refusal catalogues only. Existing categories/segment/operation routes, venue licence, NOT_SENT gating, unknown uncertainty, retry/latch policy and all grants remain. No Claude venue fakes or existing tests edited; not FV product activation or independent later-phase expansion.",
+  "independent_AST": {
+    "whole_modules_exact_after_restoring_only_named_numeric_group_assignments_and_their_docstrings": true,
+    "changed_catalogues": {
+      "bybit": [
+        "WRITE_REJECTED_CODES"
+      ],
+      "okx": [
+        "WRITE_CONFLICT_CODES",
+        "WRITE_HALT_CODES",
+        "WRITE_REJECTED_CODES"
+      ]
+    },
+    "all_parser_HTTP_429_5xx_id_success_read_retry_latch_functions_and_classes_exact": true,
+    "all_other_imports_constants_and_read_tables_exact": true,
+    "actual_source_test_diff": 180,
+    "plus_four_coord_prospective": 184,
+    "new_literal_cases": {
+      "tests/unit/adapters/bybit/test_write_refusal_catalogue.py::test_documented_stop_count_and_wrong_trigger_side_are_definite_refusals": 6,
+      "tests/unit/adapters/bybit/test_write_refusal_catalogue.py::test_new_ret_codes_never_override_original_http_uncertainty_or_ban": 15,
+      "tests/unit/adapters/bybit/test_write_refusal_catalogue.py::test_malformed_unknown_and_duplicate_identifier_answers_keep_query_uncertainty": 5,
+      "tests/unit/adapters/okx/test_write_refusal_catalogue.py::test_documented_expired_requests_and_close_constraints_are_definite_refusals": 16,
+      "tests/unit/adapters/okx/test_write_refusal_catalogue.py::test_missing_function_permission_halts_instead_of_polling_or_resending": 2,
+      "tests/unit/adapters/okx/test_write_refusal_catalogue.py::test_duplicate_algo_identifier_requires_reconciliation_and_never_certain_nonexecution": 2,
+      "tests/unit/adapters/okx/test_write_refusal_catalogue.py::test_new_codes_never_upgrade_server_or_rate_answers": 9,
+      "tests/unit/adapters/okx/test_write_refusal_catalogue.py::test_malformed_mixed_success_and_unknown_answers_never_become_certain": 7
+    },
+    "baseline_positive_selectors": [
+      "tests/unit/adapters/bybit/test_write_refusal_catalogue.py::test_documented_stop_count_and_wrong_trigger_side_are_definite_refusals",
+      "tests/unit/adapters/okx/test_write_refusal_catalogue.py::test_documented_expired_requests_and_close_constraints_are_definite_refusals",
+      "tests/unit/adapters/okx/test_write_refusal_catalogue.py::test_missing_function_permission_halts_instead_of_polling_or_resending",
+      "tests/unit/adapters/okx/test_write_refusal_catalogue.py::test_duplicate_algo_identifier_requires_reconciliation_and_never_certain_nonexecution"
+    ],
+    "baseline_positive_count": 26,
+    "baseline_and_candidate_tests_bytes_same": true
+  },
+  "primary_doc_review": [
+    {
+      "url": "https://bybit-exchange.github.io/docs/v5/error",
+      "codes": [
+        110009,
+        110092,
+        110093
+      ],
+      "observation": "Stop-count limit and invalid rising/falling trigger-side constraints.",
+      "classification_inference": "Known request refusals fit existing REJECTED. This means rejection of this write attempt, not proof that a previously live order or earlier request never existed."
+    },
+    {
+      "url": "https://www.okx.com/docs-v5/en/",
+      "codes": [
+        50036,
+        50037,
+        51112,
+        51134
+      ],
+      "observation": "Request deadline/expiry and close-size/holdings constraints. Transaction Timeouts states expired request is not processed.",
+      "classification_inference": "Existing REJECTED on a valid decisive response; expTime relation is explicitly a supporting inference, not a new venue experiment or instruction to resend."
+    },
+    {
+      "url": "https://www.okx.com/docs-v5/en/",
+      "codes": [
+        50120,
+        51065
+      ],
+      "observation": "Permission refusal; duplicate algo client identifier.",
+      "classification_inference": "50120 uses existing AUTH_OR_CLOCK/HALT without clock-resync;51065 uses STATE_CONFLICT and query-by-id uncertainty. It cannot establish prior nonexecution or authorize an automatic resend."
+    },
+    {
+      "url": "https://bybit-exchange.github.io/docs/v5/order/create-order",
+      "observation": "Order acknowledgement remains asynchronous.",
+      "classification_inference": "No ACK-to-fill or ACCEPTED_PENDING change."
+    }
+  ],
+  "guard_review": {
+    "HTTP_and_JSON": "Bybit valid numeric retCode only under200, original403/429 throttling and5xx uncertainty first. OKX429 precedes body and5xx cannot become certainty. Original closed JSON parser duplicate/type/mixed-item/success guards unchanged; top/item decisions are preserved.",
+    "data_and_actions": "No server message enters rule selection or result text; numeric classifications do not alter reduceOnly, enable products or send exchange requests. data_trustworthy/read_retry_allowed remain false for refusals/conflicts. Error text suggesting disabling reduce-only is not a program action.",
+    "groups": "Only additions, no old members removed/reclassified; source values remain disjoint. Unknown codes outside expanded finite catalogues remain INDETERMINATE. Existing read classifiers use unchanged independent read tables, no writes/read policy cross-over."
+  },
+  "old_input_qualification": {
+    "concretely_affected_original_dynamic_selectors": [
+      {
+        "selector": "tests/unit/adapters/bybit/test_trade_face.py::test_the_write_outcome_table",
+        "old_case_count": 27,
+        "current_case_count": 30,
+        "reason": "_classes() consumes expanded known rejection catalogue; new3 literal rows added."
+      },
+      {
+        "selector": "tests/unit/adapters/bybit/test_trade_face.py::test_the_table_groups_are_disjoint_and_name_the_plan_codes",
+        "old_case_count": 1,
+        "current_case_count": 1,
+        "reason": "Reads expanded actual group sets; old disjoint proof does not cover new memberships."
+      },
+      {
+        "selector": "tests/unit/adapters/okx/test_trade_face.py::test_the_item_s_code_decides_a_failed_single_order",
+        "old_case_count": 49,
+        "current_case_count": 55,
+        "reason": "_classes() adds4REJECTED+1HALT+1CONFLICT; each tests both top and item decision inside original body."
+      },
+      {
+        "selector": "tests/unit/adapters/okx/test_trade_face.py::test_an_auth_or_clock_code_halts_every_later_write",
+        "old_case_count": 13,
+        "current_case_count": 14,
+        "reason": "sorted WRITE_HALT_CODES now includes50120; actual face send then later-write gate refusal must qualify."
+      },
+      {
+        "selector": "tests/unit/adapters/okx/test_trade_face.py::test_the_okx_groups_are_disjoint",
+        "old_case_count": 1,
+        "current_case_count": 1,
+        "reason": "Expanded mutually exclusive groups consumed."
+      }
+    ],
+    "expected_current_cases_across_those5_functions": 101,
+    "rule": "Run these actual expanded dynamic selectors; unchanged AST cannot inherit old rows/counts as new-code acceptance. This is planned AST count, not a native collected result.",
+    "held_legacy_scope": "Explicit fixed legacy-code/HTTP/malformed/id/order success tests and all old parser/latch/Retry bodies retain their old inputs/memberships; their existing evidence may be reused only on a proven current package/config/grant closure. No native PASS count or fake/whole-module acceptance inferred here.",
+    "additional_current_source_requirement": "Root current dependency/architecture scans and authoritative required gates still must qualify actual union; no classifier/raw-stream/grant/suppression waiver."
+  },
+  "test_meaning": {
+    "new62": "Independent literal expectations across refusal, permissionHALT, duplicate-id conflict, operations, top/item forms, HTTP precedence and malformed/mixed/unknown JSON. No real exchange request, permission, credential, paid, LIVE or venue drill proof.",
+    "baseline26": "Exactly four positive functions selected against original source; expected old INDETERMINATE difference needs real original-source causal failure before repair acceptance. Native UNRUN as of review; no failure manufactured from source alone.",
+    "old_Claude_scope": "Pinned original test_trade_face.py files unchanged; fakes/recon/trailing/tdMode untouched. No old assertions removed or loosened."
+  },
+  "manual_scope_SIZE": {
+    "category": "CORE adapter classification one goal",
+    "source_plus_new_tests": 180,
+    "with_four_coord_prospective": 184,
+    "final_actual_metadata_inclusive_budget": "Root must verify current-base all-file count before readiness; no hidden coordination/test cuts or finalflag waiver.",
+    "semantic_change": "Finite error knowledge changes classification intentionally; source functions being unchanged does not make behavior unchanged. This is engineering catalogue maintenance within existing classes, no new permission/IO/operation/automatic retry. Required independent/current native review remains."
+  },
+  "findings": [],
+  "remaining": [
+    "Original-source causal26, exact repaired62 and five concretely affected dynamic original functions; preserve collection/REDs and actual counts.",
+    "Current source/config/locks/grants/docs and required architecture/full-gate/target evidence.",
+    "Final source+test+metadata CORE400/manual scope and verified expected-head PR merge.",
+    "No venue/drill/real account/LICENCE/LIVE/default engine/recon/SI9/P0/full phase acceptance."
+  ],
+  "review_only_stops": "Own metadata console initially could not display one plan arrow using defaultencoding; repeated exact UTF8 read with explicit stdout encoding, no source/native change.",
+  "actions": "Cached source/AST/hash and official primary docs only; no project imports/tests/native/Git/WT/source/tracked docs/fakes changes or agents."
+}

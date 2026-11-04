@@ -1,0 +1,48 @@
+{
+  "sources": {
+    "src/trader/adapters/bybit/outcomes.py": {
+      "all_original_function_class_AST_exact": true,
+      "catalogue_additions_only": {
+        "WRITE_REJECTED_CODES": [
+          110009,
+          110092,
+          110093
+        ],
+        "WRITE_HALT_CODES": [],
+        "WRITE_CONFLICT_CODES": []
+      },
+      "old_members_removed": [],
+      "groups_disjoint": true
+    },
+    "src/trader/adapters/okx/outcomes.py": {
+      "all_original_function_class_AST_exact": true,
+      "catalogue_additions_only": {
+        "WRITE_REJECTED_CODES": [
+          50036,
+          50037,
+          51112,
+          51134
+        ],
+        "WRITE_HALT_CODES": [
+          50120
+        ],
+        "WRITE_CONFLICT_CODES": [
+          51065
+        ]
+      },
+      "old_members_removed": [],
+      "groups_disjoint": true
+    }
+  },
+  "source_test_add_delete": {
+    "src/trader/adapters/bybit/outcomes.py": 1,
+    "src/trader/adapters/okx/outcomes.py": 9,
+    "tests/unit/adapters/bybit/test_write_refusal_catalogue.py": 70,
+    "tests/unit/adapters/okx/test_write_refusal_catalogue.py": 100
+  },
+  "total": 180,
+  "plus_four_coordination": 184,
+  "all_readonly_inputs_and_plans_held": true,
+  "no_original_tests_or_fakes_edited": true,
+  "all_old_HTTP_parse_retry_latch_functions_AST_exact": true
+}

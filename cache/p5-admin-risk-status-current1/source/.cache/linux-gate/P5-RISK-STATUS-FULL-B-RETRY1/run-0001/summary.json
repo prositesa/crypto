@@ -1,0 +1,60 @@
+{
+ "label": "P5-RISK-STATUS-FULL-B-RETRY1",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/safebox/gate/test_si5c_system.py::test_halt_and_venue_stop_work_while_2000_connections_arrive"
+ ],
+ "started_utc": "2026-11-04T14:33:12.370183+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 1359300,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 25.2,
+   "tail": "{\"files\": 2035, \"directories\": 183, \"skipped\": 0}",
+   "files": 2035,
+   "directories": 183,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.9,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 9294.7,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 46284,
+     "skipped": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/safebox/gate/test_si5c_system.py::test_halt_and_venue_stop_work_while_2000_connections_arrive",
+      "kind": "failed",
+      "fingerprint": "45076f66aa4be7ff2a2afea93b5b9f84a31cb96466f864e76213099c5e810f73",
+      "lines": [
+       "E   scripts.linux_uid_peer_fixture.FixtureError: native UID fixture refused"
+      ]
+     }
+    ],
+    "skips": {
+     "router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": 1
+    },
+    "skip_ids": {
+     "router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": [
+      "tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_5_ms_p99_and_6_ms_p999"
+     ]
+    }
+   }
+  }
+ }
+}

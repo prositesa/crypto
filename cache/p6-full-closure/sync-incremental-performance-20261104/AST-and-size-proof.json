@@ -1,0 +1,33 @@
+{
+  "scripts/sync_state.py": {
+    "changed_original_functions": [
+      "_take",
+      "run_sync",
+      "sync_state"
+    ],
+    "added_functions": [
+      "write_selected_blobs"
+    ],
+    "unchanged_original_function_count": 199
+  },
+  "tests/unit/scaffold/test_sync_state.py": {
+    "changed_original_functions": [],
+    "added_functions": [
+      "test_selected_blob_lookup_failure_stops_before_any_import_or_base_change",
+      "test_sync_parses_the_recoverable_base_once_per_round",
+      "test_uncached_frozen_copies_scan_every_body_but_import_only_new_unique_bytes"
+    ],
+    "unchanged_original_function_count": 132
+  },
+  "all_original_tests_AST_unchanged": true,
+  "all_imports_classes_constants_filters_base_format_unchanged": true,
+  "all_selection_secret_scan_path_case_race_delete_history_lock_functions_AST_unchanged": true,
+  "no_actual_base_json_content_read": true,
+  "native_execution": false,
+  "source_test_diff_add_delete": {
+    "scripts/sync_state.py": 26,
+    "tests/unit/scaffold/test_sync_state.py": 107
+  },
+  "total_source_test_diff": 133,
+  "plus_four_coordination_lines": 137
+}

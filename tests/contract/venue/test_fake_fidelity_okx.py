@@ -1,4 +1,4 @@
-"""MV11 FakeOKX read-side fidelity rows (OKX V5 swap); every row cites its source.
+"""MV11/MV16 FakeOKX fidelity rows (OKX V5 swap), read and write side; every row cites its source.
 
 ``DOC Lnnnn`` is a line of the saved official copy .cache/mv-design/okx-v5/okx-docs-v5-en.txt
 (2026-10-15); ``LIVE`` is a keyless capture under tests/fixtures/okx; a row naming a SWITCH checks
@@ -8,16 +8,24 @@ recon reads, the WS reply decoder) against the independent model. The meta tests
 and prove the named rows then fail: FO-03 (a 31 s skew accepted), FO-04 (the passphrase
 unchecked, on REST and on the WS login), FO-06 (no inactivity expiry), plus the MV11 asset,
 idle-cut, 480-op, requesting-key and known-instrument witnesses.
+
+MV16 appends the write rows (placement, sz in contracts, the band, reduce-only and the position
+modes, cancel and the 2-hour retention, the algo types, cancel-algos, set-leverage, Cancel All
+After, write faults, the private and business channels) and drives the REAL write path against the
+model: OkxTradeFace (MV18) through the SafeBox allow-list builder and OKX signer, the MV19 frame
+decoder and the MV18 recon reads. Its meta tests kill FO-01 (a 33-character clOrdId accepted),
+FO-02 (reduceOnly in long_short_mode accepted) and FO-05 (sz read as coins), plus the MV16
+duplicate, trim, DOC L16713, attached-algo, expTime, band, snapshot and retention witnesses.
 """
 
 import asyncio
 import json
-from collections.abc import Callable, Mapping
-from dataclasses import dataclass, field
+from collections.abc import Callable, Coroutine, Mapping
+from dataclasses import dataclass, field, replace
 from decimal import Decimal
 from fractions import Fraction
 from types import MappingProxyType
-from typing import Final
+from typing import Any, Final
 
 import pytest
 
@@ -28,6 +36,12 @@ from tests.contract.venue.okx_venue import (
     LIVE_RECORDS,
     SERVED_LISTS,
     SYNTHETIC_CODE_BASE,
+    WRITE_ALGO,
+    WRITE_CAA,
+    WRITE_CANCEL,
+    WRITE_CANCEL_ALGOS,
+    WRITE_LEVERAGE,
+    WRITE_ORDER,
     FakeOKX,
     KeyState,
     OkxAlgo,
@@ -35,6 +49,8 @@ from tests.contract.venue.okx_venue import (
     OkxFill,
     OkxOrder,
     OkxWsSession,
+    OrderSpec,
+    ScriptFill,
     capture_objects,
     determinism_trace,
     okx_world,
@@ -43,6 +59,7 @@ from tests.contract.venue.okx_venue import (
 )
 from tests.contract.venue.okx_wire_facts import (
     ALGO_KEYS,
+    ALGO_PUSH_KEYS,
     BALANCE_DETAIL_KEYS,
     BALANCE_KEYS,
     CONFIG_BOOLEANS,
@@ -52,13 +69,17 @@ from tests.contract.venue.okx_wire_facts import (
     FILL_KEYS,
     FIXTURES,
     INACTIVITY_MS,
+    JSON_CONTENT,
     ORDER_KEYS,
+    ORDER_PUSH_KEYS,
     POSITION_KEYS,
+    SYNTHETIC_ACCOUNT,
     SYNTHETIC_KEY,
     SYNTHETIC_PHRASE,
     SYNTHETIC_SECRET,
     WS_IDLE_NS,
     WS_OPS_PER_HOUR,
+    OkxAccount,
     OkxKey,
     OkxRefusalError,
     OkxRequest,
@@ -66,25 +87,54 @@ from tests.contract.venue.okx_wire_facts import (
     Tamper,
     captured_body,
     captured_swap_rules,
+    exact_text,
     iso_ms,
     okx_profile,
     public_request,
+    rest_signature,
     signed_request,
+    signed_write,
     synthetic_key,
     ws_login_frame,
     ws_op_frame,
 )
-from tests.contract.venue.wire_facts import WireReply
+from tests.contract.venue.wire_facts import WireReply, json_bytes
+from tests.unit.execution.test_venue_models import dispatch_key
+from trader.adapters.base.face_context import DispatchContext, RegistryInput
 from trader.adapters.base.gate_read import ReadRequest
+from trader.adapters.base.user_stream import DecodedKind
 from trader.adapters.okx.key_reads import OkxKeyReads
 from trader.adapters.okx.recon_reads import SEGMENT, OkxReconReads
+from trader.adapters.okx.trade_endpoints import WRITE_TABLE
+from trader.adapters.okx.trade_face import OkxTradeFace
+from trader.adapters.okx.user_stream import decode_okx_frame
 from trader_domain.clock import NS_PER_MS, NS_PER_S, ManualClock
-from trader_domain.guard_wire import GateOutcome, GateOutcomeKind, SentAnswer
+from trader_domain.exec_ids import ClientIdRole
+from trader_domain.guard_wire import (
+    GateEnvelope,
+    GateOutcome,
+    GateOutcomeKind,
+    SentAnswer,
+    WriteRequest,
+)
+from trader_domain.linear_write import frame_sha256
 from trader_domain.outcomes import OutcomeClass
 from trader_domain.risk_intent import RiskBook
 from trader_domain.stream_seam import ControlDialect, DialectReplyKind, decode_dialect_reply
+from trader_domain.user_events import AccountEvent, AlgoEvent, OrderEvent
 from trader_domain.venue_keys import ModeSetting
-from trader_domain.venue_models import AlgoType, VenueScope
+from trader_domain.venue_models import (
+    AlgoRequest,
+    AlgoType,
+    CancelRequest,
+    OrderRequest,
+    OrderStore,
+    SettingRequest,
+    VenueResult,
+    VenueScope,
+)
+from trader_domain.venue_ports import DispatchToken
+from trader_domain.venue_write_binding import WriteOperation
 from trader_domain.venues import InstrumentKey, VenueId
 from trader_safebox.sign import okx as okx_sign
 from trader_safebox.vault.keys import HmacSigningKey
@@ -1808,3 +1858,2160 @@ def test_meta_mv11_ops_limit_witness_bites(monkeypatch: pytest.MonkeyPatch) -> N
 def test_seconds_constant_is_the_doc_value() -> None:
     assert WS_IDLE_NS == 30 * NS_PER_S
     assert OkxBalance("USDT", Fraction(1), Fraction(1)).row()["eq"] == "1"
+
+
+# =================================================================================================
+# MV16: the WRITE side (place, cancel, algo, cancel-algos, set-leverage, Cancel All After)
+# =================================================================================================
+#
+# Every write here is a POST signed as the SafeBox signs it (``signed_write``: the JSON body with
+# sorted keys, reduceOnly a Boolean, the expTime header). Prices are SYNTHETIC (``wworld``: mark,
+# last and index 100, band [50, 150]); BTC-USDT-SWAP's ctVal 0.01, lotSz and minSz 0.01 are LIVE.
+
+F: Final = Fraction
+MID: Final = Fraction(100)
+WRITE_FACTS: Final = "SYNTHETIC prices (wworld)"
+
+
+def _write_world(account: OkxAccount, changes: dict[str, object]) -> tuple[FakeOKX, ManualClock]:
+    venue, clock = okx_world(switches=okx_profile(**changes) if changes else None, account=account)
+    venue.set_balance(OkxBalance("USDT", F(10000), F(10000)))
+    venue.set_market(INST_ID, mark=MID, last=MID, index=MID, buy_lmt=F(150), sell_lmt=F(50))
+    return venue, clock
+
+
+def wworld(**changes: object) -> tuple[FakeOKX, ManualClock]:
+    """A net-mode write world: 10000 USDT available, BTC at 100 inside the band [50, 150]."""
+    return _write_world(SYNTHETIC_ACCOUNT, changes)
+
+
+def hedge_world(**changes: object) -> tuple[FakeOKX, ManualClock]:
+    """The same world in long/short position mode."""
+    return _write_world(replace(SYNTHETIC_ACCOUNT, pos_mode="long_short_mode"), changes)
+
+
+def order_doc(**changes: object) -> dict[str, object]:
+    """An ioc buy of 3 contracts at 100 (the product's entry shape); None drops a field."""
+    document: dict[str, object] = {
+        "clOrdId": "SYNTHETICo1",
+        "instId": INST_ID,
+        "ordType": "ioc",
+        "px": "100",
+        "side": "buy",
+        "sz": "3",
+        "tdMode": "isolated",
+    }
+    document.update(changes)
+    return {name: value for name, value in document.items() if value is not None}
+
+
+def stop_doc(**changes: object) -> dict[str, object]:
+    """A reduce-only sell stop of 3 contracts at mark 90, market execution (the product's)."""
+    document: dict[str, object] = {
+        "algoClOrdId": "SYNTHETICs1",
+        "instId": INST_ID,
+        "ordType": "conditional",
+        "reduceOnly": True,
+        "side": "sell",
+        "slOrdPx": "-1",
+        "slTriggerPx": "90",
+        "slTriggerPxType": "mark",
+        "sz": "3",
+        "tdMode": "isolated",
+    }
+    document.update(changes)
+    return {name: value for name, value in document.items() if value is not None}
+
+
+def post(
+    venue: FakeOKX,
+    path: str,
+    document: object,
+    *,
+    exp_time_ms: int | None = None,
+    tamper: Tamper | None = None,
+) -> WireReply:
+    request = signed_write(
+        path,
+        document,
+        key=key_of(venue),
+        timestamp_ms=world_ms(venue),
+        exp_time_ms=exp_time_ms,
+        tamper=tamper,
+    )
+    return venue.handle(request)
+
+
+def raw_post(venue: FakeOKX, path: str, body: bytes, *, content_type: bool = True) -> WireReply:
+    """A POST whose exact body bytes are signed (an empty or malformed body)."""
+    stamp = iso_ms(world_ms(venue))
+    headers = [
+        ("OK-ACCESS-KEY", SYNTHETIC_KEY),
+        ("OK-ACCESS-SIGN", rest_signature(SYNTHETIC_SECRET, stamp + "POST" + path, body)),
+        ("OK-ACCESS-TIMESTAMP", stamp),
+        ("OK-ACCESS-PASSPHRASE", SYNTHETIC_PHRASE),
+    ]
+    if content_type:
+        headers.append(("Content-Type", JSON_CONTENT))
+    return venue.handle(OkxRequest("POST", path, "", tuple(headers), body))
+
+
+def outcome(reply: WireReply) -> int:
+    """0, the first failed item's sCode (top code 1 or 2, HTTP 200), or the top-level code with
+    its DOC HTTP status."""
+    body = body_of(reply)
+    top = str(body["code"])
+    if top in {"1", "2"}:
+        assert reply.status == 200
+        failed = [str(item["sCode"]) for item in rows_of(body) if str(item["sCode"]) != "0"]
+        return int(failed[0])
+    code = int(top)
+    assert reply.status == (200 if code == 0 else ERRORS[code][0])
+    return code
+
+
+def placed(venue: FakeOKX, **changes: object) -> OkxOrder:
+    """Place ``order_doc(**changes)``; the order the answer names."""
+    item = rows_of(expect(post(venue, WRITE_ORDER, order_doc(**changes)), 0))[0]
+    return venue.orders[str(item["ordId"])]
+
+
+def rest(venue: FakeOKX, client: str = "SYNTHETICr1", **changes: object) -> OkxOrder:
+    """A resting limit order (no liquidity scripted)."""
+    return placed(venue, clOrdId=client, ordType="limit", **changes)
+
+
+def long_of(venue: FakeOKX, size: str = "3") -> None:
+    """Open a net long of ``size`` contracts at 100 through an ioc buy with a scripted fill."""
+    client = "SYNTHETICopen" + size.replace(".", "")
+    venue.script_fills(client, (ScriptFill(F(size), MID),))
+    placed(venue, clOrdId=client, sz=size)
+
+
+def net_pos(venue: FakeOKX) -> Fraction:
+    found = venue.positions.get(INST_ID)
+    return F(0) if found is None else found.pos
+
+
+def avail(venue: FakeOKX) -> Fraction:
+    return venue.balances["USDT"].avail_bal
+
+
+def algo_named(venue: FakeOKX, client: str) -> OkxAlgo:
+    return next(algo for algo in venue.algos.values() if algo.algo_cl_ord_id == client)
+
+
+def logged_in(venue: FakeOKX, path: str, *channels: Mapping[str, str]) -> OkxWsSession:
+    session = venue.connect_ws(path)
+    _login(venue, session)
+    if channels:
+        frames = session.receive(ws_op_frame("subscribe", [dict(arg) for arg in channels], "9"))
+        assert all(frame(text)["event"] == "subscribe" for text in frames[: len(channels)])
+    return session
+
+
+POSITIONS_CHANNEL: Final = MappingProxyType({"channel": "positions", "instType": "SWAP"})
+ALGO_CHANNEL: Final = MappingProxyType({"channel": "orders-algo", "instType": "SWAP"})
+
+
+# --- placement -----------------------------------------------------------------------------------
+
+
+def _place(**changes: object) -> int:
+    venue, _ = wworld()
+    return outcome(post(venue, WRITE_ORDER, order_doc(**changes)))
+
+
+def _place_with(document: dict[str, object], **switches: object) -> int:
+    venue, _ = wworld(**switches)
+    return outcome(post(venue, WRITE_ORDER, document))
+
+
+def _answer_shape() -> int:
+    venue, _ = wworld()
+    body = expect(post(venue, WRITE_ORDER, order_doc()), 0)
+    assert set(body) == {"code", "data", "inTime", "msg", "outTime"}
+    item = rows_of(body)[0]
+    assert set(item) == {"clOrdId", "ordId", "sCode", "sMsg", "subCode", "tag", "ts"}
+    assert str(item["ordId"]).isdigit()
+    assert item["clOrdId"] == "SYNTHETICo1"
+    return 0
+
+
+def _ack_is_not_state() -> int:
+    """DOC L10849-10889 (no state in the answer), L11404 (sCode 0 is acceptance only)."""
+    venue, _ = wworld()
+    venue.script_fills("SYNTHETICo1", (ScriptFill(F(3), MID),))
+    item = rows_of(expect(post(venue, WRITE_ORDER, order_doc()), 0))[0]
+    assert not {"state", "accFillSz", "fillSz", "avgPx"} & set(item)
+    assert venue.orders[str(item["ordId"])].state == "filled"
+    return 0
+
+
+def _omitted_client() -> int:
+    venue, _ = wworld()
+    item = rows_of(expect(post(venue, WRITE_ORDER, order_doc(clOrdId=None)), 0))[0]
+    assert item["clOrdId"] == ""
+    return 0
+
+
+def _case_sensitive() -> int:
+    venue, _ = wworld()
+    rest(venue, "SYNTHETICabc")
+    return outcome(post(venue, WRITE_ORDER, order_doc(clOrdId="SYNTHETICABC", ordType="limit")))
+
+
+def _duplicate() -> int:
+    venue, _ = wworld()
+    first = rest(venue, "SYNTHETICdup")
+    code = outcome(post(venue, WRITE_ORDER, order_doc(clOrdId="SYNTHETICdup", ordType="limit")))
+    assert [o.ord_id for o in venue.orders.values() if o.cl_ord_id == "SYNTHETICdup"] == [
+        first.ord_id
+    ]
+    return code
+
+
+def _reuse(terminal: str) -> int:
+    venue, _ = wworld()
+    if terminal == "filled":
+        venue.script_fills("SYNTHETICre", (ScriptFill(F(3), MID),))
+    first = placed(venue, clOrdId="SYNTHETICre")
+    assert first.state == terminal
+    return outcome(post(venue, WRITE_ORDER, order_doc(clOrdId="SYNTHETICre")))
+
+
+def _string_flag() -> int:
+    return _place(reduceOnly="true")
+
+
+def _item_form() -> int:
+    venue, _ = wworld(error_form="ITEM")
+    reply = post(venue, WRITE_ORDER, order_doc(clOrdId="A" * 33))
+    assert reply.status == 200
+    assert body_of(reply)["code"] == "1"
+    return outcome(reply)
+
+
+_PLACE: Final[Mapping[str, Callable[[], int]]] = MappingProxyType(
+    {
+        "shape": _answer_shape,
+        "ack-not-state": _ack_is_not_state,
+        "cid-32": lambda: _place(clOrdId="A" * 32),
+        "cid-33": lambda: _place(clOrdId="A" * 33),
+        "cid-dash": lambda: _place(clOrdId="SYNTHETIC-1"),
+        "cid-underscore": lambda: _place(clOrdId="SYNTHETIC_1"),
+        "cid-digits": lambda: _place(clOrdId="1234567890"),
+        "cid-omitted": _omitted_client,
+        "cid-case": _case_sensitive,
+        "cid-duplicate": _duplicate,
+        "cid-after-filled": lambda: _reuse("filled"),
+        "cid-after-canceled": lambda: _reuse("canceled"),
+        "tag-16": lambda: _place(tag="T" * 16),
+        "tag-17": lambda: _place(tag="T" * 17),
+        "no-sz": lambda: _place(sz=None),
+        "no-inst": lambda: _place(instId=None),
+        "unknown-inst": lambda: _place(instId="NOSUCHCOIN-USDT-SWAP"),
+        "preopen": lambda: _place(instId="DNA-USDT-SWAP"),
+        "ordtype": lambda: _place(ordType="stop"),
+        "side": lambda: _place(side="long"),
+        "limit-no-px": lambda: _place(ordType="limit", px=None),
+        "px-text": lambda: _place(px="abc"),
+        "fok-cancel-both": lambda: _place(ordType="fok", stpMode="cancel_both"),
+        "stp-unknown": lambda: _place(stpMode="cancel_none"),
+        "td-cash": lambda: _place(tdMode="cash"),
+        "td-cross": lambda: _place(tdMode="cross"),
+        "isolated-off": lambda: _place_with(order_doc(), isolated_swap=False),
+        "reduce-text": _string_flag,
+        "error-form-item": _item_form,
+    }
+)
+
+
+_TOP: Final = "top level: DOC HTTP 400; SWITCH ERROR_FORM=BY_STATUS UNVERIFIED"
+PLACE: Final = (
+    row("ioc entry accepted, answer shape", "shape", 0, "DOC L10711-10889"),
+    row("the answer carries no order state", "ack-not-state", 0, "DOC L10849-10889, L11404"),
+    row("clOrdId 32 alphanumerics", "cid-32", 0, "DOC L10777"),
+    row("clOrdId 33 alphanumerics (FO-01)", "cid-33", 51000, "DOC L10777, L54295; " + _TOP),
+    row("clOrdId with a dash", "cid-dash", 51000, "DOC L10777; " + _TOP),
+    row("clOrdId with an underscore", "cid-underscore", 51000, "DOC L10777; " + _TOP),
+    row("clOrdId all numbers", "cid-digits", 0, "DOC L10777"),
+    row("clOrdId omitted", "cid-omitted", 0, "DOC L10777 (Required: No)"),
+    row("clOrdId is case-sensitive", "cid-case", 0, "DOC L10777"),
+    row("clOrdId of a pending order", "cid-duplicate", 51016, "DOC L10929, L54381"),
+    row("clOrdId after its order filled", "cid-after-filled", 0, "DOC L10929"),
+    row("clOrdId after its order canceled", "cid-after-canceled", 0, "DOC L10929"),
+    row("tag 16 alphanumerics", "tag-16", 0, "DOC L10779"),
+    row("tag 17 alphanumerics", "tag-17", 51000, "DOC L10779; " + _TOP),
+    row("sz missing", "no-sz", 50014, "DOC L10787, L54133"),
+    row("instId missing", "no-inst", 50014, "DOC L10771, L54133"),
+    row("unknown instId", "unknown-inst", 51001, "DOC L54297"),
+    row("preopen instrument (LIVE DNA-USDT-SWAP)", "preopen", 51021, "LIVE; DOC L54391"),
+    row("ordType stop", "ordtype", 51000, "DOC L10785; " + _TOP),
+    row("side long", "side", 51000, "DOC L10781; " + _TOP),
+    row("limit without px", "limit-no-px", 50014, "DOC L10789, L54133"),
+    row("px not a decimal", "px-text", 51000, "DOC L10789; " + _TOP),
+    row("fok with cancel_both", "fok-cancel-both", 50016, "DOC L11091, L54137"),
+    row("unknown stpMode", "stp-unknown", 51000, "DOC L10809; " + _TOP),
+    row("tdMode cash on SWAP", "td-cash", 51000, "DOC L10773, L10911; " + _TOP),
+    row("tdMode cross on SWAP", "td-cross", 0, "DOC L10911"),
+    row(
+        "ISOLATED_SWAP=False refuses isolated",
+        "isolated-off",
+        51000,
+        "SWITCH ISOLATED_SWAP=False (counterfactual, DOC L10773 literal reading)",
+    ),
+    row("reduceOnly as the text true", "reduce-text", 51000, "DOC L10797 (Boolean); " + _TOP),
+    row(
+        "ERROR_FORM=ITEM answers 51000 per item",
+        "error-form-item",
+        51000,
+        "SWITCH ERROR_FORM=ITEM (counterfactual); DOC L54101",
+    ),
+)
+
+
+@pytest.mark.parametrize("case", PLACE, ids=cid)
+def test_place_order_rows(case: FidelityCase) -> None:
+    assert _PLACE[case.value]() == case.expected
+
+
+# --- sz in contracts, the lot and the minimum (DOC L10979, L38067-38069) ------------------------
+
+
+def _contracts() -> int:
+    """FO-05: sz 3 is 3 contracts: 3 x ctVal 0.01 x mark 100 / lever 5 = 0.6 USDT margin."""
+    venue, _ = wworld()
+    before = avail(venue)
+    venue.script_fills("SYNTHETICo1", (ScriptFill(F(3), MID),))
+    order = placed(venue)
+    assert (order.acc_fill_sz, order.state) == (F(3), "filled")
+    assert net_pos(venue) == 3
+    assert venue.positions[INST_ID].margin == F(6, 10)
+    assert before - avail(venue) == F(6, 10)
+    fill = venue.fills[-1].row()
+    assert (fill["fillSz"], fill["fillPx"]) == ("3", "100")
+    return 0
+
+
+def _eth_lot() -> int:
+    """ETH-USDT-SWAP (LIVE ctVal 0.1, lotSz 0.01): sz 2.5 is 250 lots of contracts."""
+    venue, _ = wworld()
+    venue.set_market(
+        "ETH-USDT-SWAP", mark=F(10), last=F(10), index=F(10), buy_lmt=F(20), sell_lmt=F(5)
+    )
+    venue.script_fills("SYNTHETICe", (ScriptFill(F(5, 2), F(10)),))
+    placed(venue, instId="ETH-USDT-SWAP", sz="2.5", px="10", clOrdId="SYNTHETICe")
+    position = venue.positions["ETH-USDT-SWAP"]
+    assert position.pos == F(5, 2)
+    assert position.margin == F(5, 2) * F(1, 10) * 10 / 5
+    return 0
+
+
+_SIZE: Final[Mapping[str, Callable[[], int]]] = MappingProxyType(
+    {
+        "three": _contracts,
+        "lot": lambda: _place(sz="0.015"),
+        "min": lambda: _place(sz="0.01"),
+        "zero": lambda: _place(sz="0"),
+        "negative": lambda: _place(sz="-1"),
+        "exponent": lambda: _place(sz="1e2"),
+        "eth": _eth_lot,
+    }
+)
+
+
+SIZE: Final = (
+    row("sz 3 is 3 contracts (FO-05)", "three", 0, "DOC L10979"),
+    row("sz not a multiple of lotSz (FO-05)", "lot", 51121, "DOC L38067, L54643"),
+    row("sz equal to minSz", "min", 0, "DOC L38069; LIVE minSz 0.01"),
+    row("sz 0 below minSz", "zero", 51020, "DOC L38069, L54389"),
+    row("sz negative", "negative", 51000, "DOC L10787; " + _TOP),
+    row("sz with an exponent", "exponent", 51000, "DOC L10787 (String decimal); " + _TOP),
+    row("ETH sz 2.5 contracts of ctVal 0.1", "eth", 0, "DOC L10979; LIVE ETH-USDT-SWAP rules"),
+)
+
+
+@pytest.mark.parametrize("case", SIZE, ids=cid)
+def test_size_in_contracts_rows(case: FidelityCase) -> None:
+    assert _SIZE[case.value]() == case.expected
+
+
+# --- the price band and margin (DOC L10803, L54333; L10713, L54339) -------------------------------
+
+
+def _band_refusal(side: str, px: str) -> int:
+    venue, _ = wworld()
+    reply = post(venue, WRITE_ORDER, order_doc(side=side, px=px))
+    message = str(rows_of(body_of(reply))[0]["sMsg"])
+    assert "max buy price: 150" in message
+    assert "min sell price: 50" in message
+    return outcome(reply)
+
+
+def _amend_to_band() -> int:
+    venue, _ = wworld()
+    order = placed(venue, px="160", pxAmendType="1", ordType="limit")
+    assert order.px == 150
+    return 0
+
+
+def _no_margin() -> int:
+    venue, _ = wworld()
+    venue.set_balance(OkxBalance("USDT", F(1, 100), F(1, 100)))
+    reply = post(venue, WRITE_ORDER, order_doc(sz="100"))
+    assert rows_of(body_of(reply))[0]["subCode"] == "1001"
+    return outcome(reply)
+
+
+def _reduce_needs_no_margin() -> int:
+    venue, _ = wworld()
+    long_of(venue)
+    venue.balances["USDT"].avail_bal = F(0)
+    return outcome(post(venue, WRITE_ORDER, order_doc(side="sell", reduceOnly=True)))
+
+
+def _frozen_released() -> int:
+    venue, _ = wworld()
+    before = avail(venue)
+    order = rest(venue)
+    assert before - avail(venue) == F(6, 10)
+    expect(post(venue, WRITE_CANCEL, {"instId": INST_ID, "ordId": order.ord_id}), 0)
+    assert avail(venue) == before
+    return 0
+
+
+def _lever_margin() -> int:
+    venue, _ = wworld()
+    lever = {"instId": INST_ID, "lever": "10", "mgnMode": "isolated"}
+    expect(post(venue, WRITE_LEVERAGE, lever), 0)
+    before = avail(venue)
+    rest(venue)
+    assert before - avail(venue) == F(3, 10)
+    return 0
+
+
+_BAND: Final[Mapping[str, Callable[[], int]]] = MappingProxyType(
+    {
+        "buy-over": lambda: _band_refusal("buy", "151"),
+        "sell-under": lambda: _band_refusal("sell", "49"),
+        "buy-edge": lambda: _place(px="150"),
+        "sell-edge": lambda: _place(side="sell", px="50"),
+        "sell-over-buy-limit": lambda: _place(side="sell", px="160"),
+        "amend": _amend_to_band,
+        "amend-bad": lambda: _place(pxAmendType="2"),
+        "margin": _no_margin,
+        "reduce-margin": _reduce_needs_no_margin,
+        "frozen": _frozen_released,
+        "lever": _lever_margin,
+    }
+)
+BAND: Final = (
+    row("buy px above buyLmt", "buy-over", 51006, "DOC L10803 (pxAmendType 0), L54333"),
+    row("sell px below sellLmt", "sell-under", 51006, "DOC L10803, L54333"),
+    row("buy px at buyLmt", "buy-edge", 0, "DOC L54333 (max buy price)"),
+    row("sell px at sellLmt", "sell-edge", 0, "DOC L54333 (min sell price)"),
+    row("sell px above buyLmt", "sell-over-buy-limit", 0, "DOC L38942-38944, L54333"),
+    row("pxAmendType 1 moves px to the band", "amend", 0, "DOC L10803"),
+    row("pxAmendType 2", "amend-bad", 51000, "DOC L10803; " + _TOP),
+    row("insufficient margin", "margin", 51008, "DOC L10713, L10979, L54339 (51008_1001)"),
+    row("reduce-only needs no margin", "reduce-margin", 0, "DOC L10983"),
+    row("a resting order's margin is released on cancel", "frozen", 0, "DOC L10713"),
+    row("set-leverage halves the margin", "lever", 0, "DOC L4618, L10979"),
+)
+
+
+@pytest.mark.parametrize("case", BAND, ids=cid)
+def test_band_and_margin_rows(case: FidelityCase) -> None:
+    assert _BAND[case.value]() == case.expected
+
+
+# --- execution by ordType (DOC L10955-10965) --------------------------------------------------
+
+
+def _executed(ord_type: str, fills: tuple[ScriptFill, ...], **changes: object) -> OkxOrder:
+    venue, _ = wworld(**changes)
+    if fills:
+        venue.script_fills("SYNTHETICx", fills)
+    px = None if ord_type in {"market", "optimal_limit_ioc"} else "100"
+    side = "sell" if ord_type == "optimal_limit_ioc" else "buy"
+    if side == "sell":
+        long_of(venue)
+    reduce = True if side == "sell" else None
+    return placed(
+        venue, clOrdId="SYNTHETICx", ordType=ord_type, px=px, side=side, reduceOnly=reduce
+    )
+
+
+def _state(order: OkxOrder) -> str:
+    return order.state + ":" + exact_text(order.acc_fill_sz)
+
+
+def _maker() -> str:
+    venue, _ = wworld()
+    order = rest(venue)
+    venue.fill(order.ord_id, F(1), MID, fee=F(-1, 100))
+    first = _state(order)
+    venue.fill(order.ord_id, F(2), F(99), fee=F(-2, 100))
+    assert venue.fills[-1].row()["execType"] == "M"
+    return first + "/" + _state(order)
+
+
+_EXEC: Final[Mapping[str, Callable[[], str]]] = MappingProxyType(
+    {
+        "ioc-empty": lambda: _state(_executed("ioc", ())),
+        "ioc-full": lambda: _state(_executed("ioc", (ScriptFill(F(3), F(99)),))),
+        "fok-short": lambda: _state(_executed("fok", (ScriptFill(F(2), MID),))),
+        "fok-full": lambda: _state(_executed("fok", (ScriptFill(F(3), MID),))),
+        "post-crosses": lambda: _state(_executed("post_only", (ScriptFill(F(1), MID),))),
+        "post-rests": lambda: _state(_executed("post_only", ())),
+        "limit-maker": _maker,
+        "olioc": lambda: _state(_executed("optimal_limit_ioc", (ScriptFill(F(1), F(50)),))),
+        "market-rests": lambda: _market_rest(market_rest_at_band=True),
+        "market-cancel": lambda: _market_rest(market_rest_at_band=False),
+    }
+)
+
+
+def _market_rest(**switches: object) -> str:
+    order = _executed("market", (ScriptFill(F(1), F(120)),), **switches)
+    return _state(order) + "@" + _opt_text(order.px)
+
+
+def _opt_text(value: Fraction | None) -> str:
+    return "" if value is None else exact_text(value)
+
+
+_MR: Final = "DOC L10957; SWITCH MARKET_REST_AT_BAND"
+EXEC: Final = (
+    row("ioc with no liquidity", "ioc-empty", 0, "DOC L10963"),
+    row("ioc filled in full", "ioc-full", 0, "DOC L10963"),
+    row("fok short of liquidity", "fok-short", 0, "DOC L10961"),
+    row("fok filled in full", "fok-full", 0, "DOC L10961"),
+    row("post_only that would execute", "post-crosses", 0, "DOC L10959"),
+    row("post_only resting", "post-rests", 0, "DOC L10959"),
+    row("limit rests, then maker fills", "limit-maker", 0, "DOC L10955; L13087 (execType)"),
+    row("optimal_limit_ioc at the band edge", "olioc", 0, "DOC L10965"),
+    row("market rest stays at the band", "market-rests", 0, _MR + "=True UNVERIFIED"),
+    row("MARKET_REST_AT_BAND=False", "market-cancel", 0, _MR + "=False (counterfactual)"),
+)
+_EXEC_STATES: Final[Mapping[str, str]] = MappingProxyType(
+    {
+        "ioc-empty": "canceled:0",
+        "ioc-full": "filled:3",
+        "fok-short": "canceled:0",
+        "fok-full": "filled:3",
+        "post-crosses": "canceled:0",
+        "post-rests": "live:0",
+        "limit-maker": "partially_filled:1/filled:3",
+        "olioc": "canceled:1",
+        "market-rests": "partially_filled:1@150",
+        "market-cancel": "canceled:1@",
+    }
+)
+
+
+@pytest.mark.parametrize("case", EXEC, ids=cid)
+def test_execution_rows(case: FidelityCase) -> None:
+    assert _EXEC[case.value]() == _EXEC_STATES[case.value]
+    assert case.expected == 0
+
+
+# --- the request prelude: content, body, permission, signature, expTime, rate -------------------
+
+
+_UNSIGNED: Final = OkxRequest(
+    "POST", WRITE_ORDER, "", (("Content-Type", JSON_CONTENT),), json_bytes(order_doc())
+)
+_PRELUDE_SENDS: Final[Mapping[str, Callable[[FakeOKX], WireReply]]] = MappingProxyType(
+    {
+        "content": lambda venue: post(
+            venue, WRITE_ORDER, order_doc(), tamper=Tamper(drop="Content-Type")
+        ),
+        "empty": lambda venue: raw_post(venue, WRITE_ORDER, b""),
+        "syntax": lambda venue: raw_post(venue, WRITE_ORDER, b'{"instId":'),
+        "array": lambda venue: post(venue, WRITE_ORDER, [order_doc()]),
+        "body-changed": lambda venue: post(
+            venue,
+            WRITE_ORDER,
+            order_doc(),
+            tamper=Tamper(sent_body=json_bytes(order_doc(sz="30"))),
+        ),
+        "unsigned": lambda venue: venue.handle(_UNSIGNED),
+        "get-cancel": lambda venue: call(venue, WRITE_CANCEL),
+    }
+)
+
+
+def _prelude(kind: str) -> int:
+    venue, _ = wworld()
+    code = outcome(_PRELUDE_SENDS[kind](venue))
+    assert not venue.orders
+    return code
+
+
+def _read_only() -> int:
+    venue, _ = wworld()
+    venue.keys[SYNTHETIC_KEY].perm = "read_only"
+    code = outcome(post(venue, WRITE_ORDER, order_doc()))
+    assert not venue.orders
+    return code
+
+
+def _exp_time(offset_ms: int, path: str = WRITE_ORDER, **switches: object) -> int:
+    venue, _ = wworld(**switches)
+    if path == WRITE_CANCEL:
+        rest(venue, "SYNTHETICx")
+        document: dict[str, object] = {"clOrdId": "SYNTHETICx", "instId": INST_ID}
+    else:
+        document = order_doc()
+    reply = post(venue, path, document, exp_time_ms=world_ms(venue) + offset_ms)
+    code = outcome(reply)
+    assert venue.log[-1].executed is (code == 0)
+    return code
+
+
+def _exp_text() -> int:
+    venue, _ = wworld()
+    request = signed_write(
+        WRITE_ORDER, order_doc(), key=key_of(venue), timestamp_ms=world_ms(venue)
+    )
+    headers = (*request.headers, ("expTime", "soon"))
+    return outcome(venue.handle(replace(request, headers=headers)))
+
+
+def _rate(*, other_inst: bool = False, wait_ms: int = 0) -> int:
+    venue, clock = wworld()
+    venue.set_market(
+        "ETH-USDT-SWAP", mark=F(10), last=F(10), index=F(10), buy_lmt=F(20), sell_lmt=F(5)
+    )
+    for index in range(60):
+        expect(post(venue, WRITE_ORDER, order_doc(clOrdId=f"SYNTHETICr{index}")), 0)
+    advance(clock, wait_ms)
+    if other_inst:
+        last = order_doc(instId="ETH-USDT-SWAP", px="10", clOrdId="SYNTHETICeth")
+    else:
+        last = order_doc(clOrdId="SYNTHETIClast")
+    return outcome(post(venue, WRITE_ORDER, last))
+
+
+_PRELUDE: Final[Mapping[str, Callable[[], int]]] = MappingProxyType(
+    {
+        "content": lambda: _prelude("content"),
+        "empty": lambda: _prelude("empty"),
+        "syntax": lambda: _prelude("syntax"),
+        "array": lambda: _prelude("array"),
+        "body-changed": lambda: _prelude("body-changed"),
+        "unsigned": lambda: _prelude("unsigned"),
+        "get-cancel": lambda: _prelude("get-cancel"),
+        "read-only": _read_only,
+        "exp-now": lambda: _exp_time(0),
+        "exp-past": lambda: _exp_time(-1),
+        "exp-37": lambda: _exp_time(-1, exptime_code=50037),
+        "exp-text": _exp_text,
+        "exp-cancel": lambda: _exp_time(-60_000, WRITE_CANCEL),
+        "rate-60": _rate,
+        "rate-inst": lambda: _rate(other_inst=True),
+        "rate-rolls": lambda: _rate(wait_ms=2_000),
+    }
+)
+_EXP: Final = "SWITCH EXPTIME_CODE"
+PRELUDE: Final = (
+    row("no Content-Type", "content", 50006, "DOC L54115"),
+    row("empty body", "empty", 50000, "DOC L54105"),
+    row("body not JSON", "syntax", 50002, "DOC L54109"),
+    row("place order body as an array", "array", 51000, "DOC L10727 (one object); " + _TOP),
+    row("body changed after signing", "body-changed", 50113, "DOC L1850-1872, L54271"),
+    row("unsigned write", "unsigned", 50103, "DOC L1828, L54251"),
+    row("GET on the cancel path", "get-cancel", 50115, "DOC L11326, L54275"),
+    row("key without trade permission", "read-only", 50120, "DOC L1802, L54283"),
+    row("expTime equal to the server time", "exp-now", 0, "DOC L2387 (AFTER expTime)"),
+    row("expTime 1 ms before", "exp-past", 50036, "DOC L2387, L54173; " + _EXP + " UNVERIFIED"),
+    row("EXPTIME_CODE=50037", "exp-37", 50037, "DOC L54175; " + _EXP + "=50037 (alternative)"),
+    row("expTime not a number", "exp-text", 51000, "DOC L2395 (milliseconds); " + _TOP),
+    row("expTime is not read on cancel", "exp-cancel", 0, "DOC L2397-2403 (place and amend only)"),
+    row("61st order in 2 s", "rate-60", 50011, "DOC L10715, L10719, L54127"),
+    row("the order window is per instId", "rate-inst", 0, "DOC L10719 (User ID + Instrument ID)"),
+    row("the order window rolls after 2 s", "rate-rolls", 0, "DOC L10715"),
+)
+
+
+@pytest.mark.parametrize("case", PRELUDE, ids=cid)
+def test_write_prelude_rows(case: FidelityCase) -> None:
+    assert _PRELUDE[case.value]() == case.expected
+
+
+# --- reduce-only and the position modes (DOC L10783, L10933, L10983-10995) ----------------------
+
+
+def _reduce(size: str, *, side: str = "sell", hold: str | None = "3", **switches: object) -> int:
+    venue, _ = wworld(**switches)
+    if hold is not None:
+        long_of(venue, hold)
+    held = net_pos(venue)
+    reply = post(venue, WRITE_ORDER, order_doc(side=side, sz=size, reduceOnly=True))
+    code = outcome(reply)
+    if code:
+        assert net_pos(venue) == held  # rejected, never trimmed (DOC L10995)
+    return code
+
+
+def _reduce_within() -> int:
+    venue, _ = wworld()
+    long_of(venue)
+    venue.script_fills("SYNTHETICcut", (ScriptFill(F(2), MID),))
+    placed(venue, clOrdId="SYNTHETICcut", side="sell", sz="2", reduceOnly=True)
+    assert net_pos(venue) == 1
+    return 0
+
+
+def _reduce_with_earlier() -> int:
+    venue, _ = wworld()
+    long_of(venue)
+    rest(venue, "SYNTHETICr2", side="sell", sz="2", px="120", reduceOnly=True)
+    return outcome(post(venue, WRITE_ORDER, order_doc(side="sell", sz="2", reduceOnly=True)))
+
+
+def _hedge(document: dict[str, object], **switches: object) -> int:
+    venue, _ = hedge_world(**switches)
+    return outcome(post(venue, WRITE_ORDER, document))
+
+
+def _hedge_reduce_ignored() -> int:
+    """FO-02: in long/short mode reduceOnly protects nothing: a reduce-only buy long OPENS."""
+    venue, _ = hedge_world()
+    venue.script_fills("SYNTHETICh", (ScriptFill(F(3), MID),))
+    document = order_doc(clOrdId="SYNTHETICh", posSide="long", reduceOnly=True)
+    code = outcome(post(venue, WRITE_ORDER, document))
+    if code == 0:
+        assert venue.hedged[INST_ID, "long"].pos == 3
+        assert not venue.positions
+    return code
+
+
+def _hedge_close(size: str) -> int:
+    venue, _ = hedge_world()
+    venue.script_fills("SYNTHETICh", (ScriptFill(F(3), MID),))
+    placed(venue, clOrdId="SYNTHETICh", posSide="long")
+    venue.script_fills("SYNTHETIChc", (ScriptFill(F(size), F(110)),))
+    document = order_doc(clOrdId="SYNTHETIChc", side="sell", posSide="long", sz=size, px="110")
+    code = outcome(post(venue, WRITE_ORDER, document))
+    if code == 0:
+        assert venue.hedged[INST_ID, "long"].pos == 3 - F(size)
+        assert venue.fills[-1].fill_pnl == F(size) * F(1, 100) * 10
+    return code
+
+
+def _mode_flip() -> int:
+    venue, _ = wworld()
+    venue.faults.append(Fault(FaultKind.ACCOUNT_MODE_FLIP))
+    code = outcome(post(venue, WRITE_ORDER, order_doc()))
+    assert venue.pos_mode == "long_short_mode"
+    return code
+
+
+_MODE: Final[Mapping[str, Callable[[], int]]] = MappingProxyType(
+    {
+        "no-position": lambda: _reduce("1", hold=None),
+        "same-side": lambda: _reduce("1", side="buy"),
+        "within": _reduce_within,
+        "oversize": lambda: _reduce("4"),
+        "oversize-alt": lambda: _reduce("4", reduce_oversize_code=51134),
+        "earlier": _reduce_with_earlier,
+        "net-net": lambda: _place(posSide="net"),
+        "net-long": lambda: _place(posSide="long"),
+        "hedge-no-side": lambda: _hedge(order_doc()),
+        "hedge-ignored": _hedge_reduce_ignored,
+        "hedge-205": lambda: _hedge(
+            order_doc(posSide="long", reduceOnly=True), long_short_reduce_only="REJECT_51205"
+        ),
+        "hedge-close": lambda: _hedge_close("2"),
+        "hedge-oversize": lambda: _hedge_close("4"),
+        "mode-flip": _mode_flip,
+    }
+)
+_OVR: Final = "DOC L10995 (rejected, not trimmed); SWITCH REDUCE_OVERSIZE_CODE"
+_LSR: Final = "SWITCH LONG_SHORT_REDUCE_ONLY"
+MODE: Final = (
+    row("reduce-only with no position", "no-position", 51169, "DOC L10991, L54709"),
+    row("reduce-only in the position's direction", "same-side", 51170, "DOC L10983, L54711"),
+    row("reduce-only within the position", "within", 0, "DOC L10983"),
+    row("reduce-only larger than the position", "oversize", 51112, _OVR + "=51112 UNVERIFIED"),
+    row("REDUCE_OVERSIZE_CODE=51134", "oversize-alt", 51134, _OVR + "=51134 (alternative)"),
+    row("reduce-only with earlier reduce-only orders", "earlier", 51112, "DOC L10987; " + _OVR),
+    row("posSide net in net mode", "net-net", 0, "DOC L10933, L10949"),
+    row("posSide long in net mode", "net-long", 51000, "DOC L10933; " + _TOP),
+    row("long/short without posSide", "hedge-no-side", 51000, "DOC L10783; " + _TOP),
+    row(
+        "long/short: reduceOnly ignored, buy long opens (FO-02)",
+        "hedge-ignored",
+        0,
+        "DOC L10797, L10991, L10993, L16808; " + _LSR + "=IGNORED",
+    ),
+    row(
+        "LONG_SHORT_REDUCE_ONLY=REJECT_51205",
+        "hedge-205",
+        51205,
+        "DOC L54759; " + _LSR + "=REJECT_51205 (UNVERIFIED alternative)",
+    ),
+    row("long/short sell long closes", "hedge-close", 0, "DOC L10943"),
+    row("long/short close larger than the long", "hedge-oversize", 51112, "DOC L10993; " + _OVR),
+    row(
+        "ACCOUNT_MODE_FLIP, then an order without posSide", "mode-flip", 51000, "DOC L10783; " + _FI
+    ),
+)
+
+
+@pytest.mark.parametrize("case", MODE, ids=cid)
+def test_reduce_only_and_mode_rows(case: FidelityCase) -> None:
+    assert _MODE[case.value]() == case.expected
+
+
+# --- cancel order and the 2-hour retention (DOC L11314-11404, L12481, L35237) ------------------
+
+
+def _cancel(document: Mapping[str, object]) -> int:
+    venue, _ = wworld()
+    order = rest(venue, "SYNTHETICc1")
+    reply = post(venue, WRITE_CANCEL, dict(document))
+    code = outcome(reply)
+    if code == 0:
+        assert set(rows_of(body_of(reply))[0]) == {"clOrdId", "ordId", "sCode", "sMsg", "ts"}
+        assert order.state == "canceled"
+    return code
+
+
+def _cancel_filled() -> int:
+    venue, _ = wworld()
+    venue.script_fills("SYNTHETICc1", (ScriptFill(F(3), MID),))
+    placed(venue, clOrdId="SYNTHETICc1")
+    return outcome(post(venue, WRITE_CANCEL, {"clOrdId": "SYNTHETICc1", "instId": INST_ID}))
+
+
+def _ord_id_wins() -> int:
+    venue, _ = wworld()
+    first = rest(venue, "SYNTHETICa")
+    second = rest(venue, "SYNTHETICb")
+    document = {"clOrdId": "SYNTHETICb", "instId": INST_ID, "ordId": first.ord_id}
+    code = outcome(post(venue, WRITE_CANCEL, document))
+    assert (first.state, second.state) == ("canceled", "live")
+    return code
+
+
+def _retained(gap_ms: int, *, filled: bool = False, **switches: object) -> int:
+    venue, clock = wworld(**switches)
+    if filled:
+        order = rest(venue, "SYNTHETICk")
+        venue.fill(order.ord_id, F(1), MID, fee=F(0))
+    else:
+        rest(venue, "SYNTHETICk")
+    expect(post(venue, WRITE_CANCEL, {"clOrdId": "SYNTHETICk", "instId": INST_ID}), 0)
+    advance(clock, gap_ms)
+    return code_of(
+        call(venue, "/api/v5/trade/order", (("instId", INST_ID), ("clOrdId", "SYNTHETICk")))
+    )
+
+
+_HOUR2: Final = 2 * 3_600_000
+_CANCEL: Final[Mapping[str, Callable[[], int]]] = MappingProxyType(
+    {
+        "by-client": lambda: _cancel({"clOrdId": "SYNTHETICc1", "instId": INST_ID}),
+        "filled": _cancel_filled,
+        "unknown": lambda: _cancel({"clOrdId": "SYNTHETICnone", "instId": INST_ID}),
+        "ord-id-wins": _ord_id_wins,
+        "no-ids": lambda: _cancel({"instId": INST_ID}),
+        "no-inst": lambda: _cancel({"clOrdId": "SYNTHETICc1"}),
+        "kept-2h-1ms": lambda: _retained(_HOUR2 - 1),
+        "gone-2h": lambda: _retained(_HOUR2),
+        "filled-kept": lambda: _retained(_HOUR2, filled=True),
+        "history-only": lambda: _retained(_HOUR2, unfilled_cancel_retention="HISTORY_ONLY"),
+    }
+)
+_RET: Final = "SWITCH UNFILLED_CANCEL_RETENTION"
+CANCEL: Final = (
+    row("cancel by clOrdId", "by-client", 0, "DOC L11356-11378"),
+    row("cancel a filled order", "filled", 51400, "DOC L55009"),
+    row("cancel an unknown order", "unknown", 51400, "DOC L55009"),
+    row("cancel: ordId wins over clOrdId", "ord-id-wins", 0, "DOC L11358"),
+    row("cancel without ordId or clOrdId", "no-ids", 50015, "DOC L11358, L54135"),
+    row("cancel without instId", "no-inst", 50014, "DOC L11356, L54133"),
+    row("unfilled canceled order at 2 h - 1 ms", "kept-2h-1ms", 0, "DOC L12481; " + _RET),
+    row("unfilled canceled order at 2 h", "gone-2h", 51603, "DOC L12481, L35237; " + _RET),
+    row("partly filled canceled order at 2 h", "filled-kept", 0, "DOC L35237 (filledSz = 0 only)"),
+    row(
+        "UNFILLED_CANCEL_RETENTION=HISTORY_ONLY",
+        "history-only",
+        0,
+        _RET + "=HISTORY_ONLY (counterfactual)",
+    ),
+)
+
+
+@pytest.mark.parametrize("case", CANCEL, ids=cid)
+def test_cancel_rows(case: FidelityCase) -> None:
+    assert _CANCEL[case.value]() == case.expected
+
+
+# --- algo orders: conditional, oco, trigger, move_order_stop (DOC L16527-16889) ----------------
+
+
+def _algo(document: Mapping[str, object], *, hold: bool = True, **switches: object) -> int:
+    venue, _ = wworld(**switches)
+    if hold:
+        long_of(venue)
+    return outcome(post(venue, WRITE_ALGO, dict(document)))
+
+
+def _algo_shape() -> int:
+    venue, _ = wworld()
+    long_of(venue)
+    item = rows_of(expect(post(venue, WRITE_ALGO, stop_doc()), 0))[0]
+    assert set(item) == {"algoClOrdId", "algoId", "clOrdId", "sCode", "sMsg", "tag"}
+    assert algo_named(venue, "SYNTHETICs1").state == "live"
+    return 0
+
+
+def _algo_duplicate() -> int:
+    venue, _ = wworld()
+    long_of(venue)
+    expect(post(venue, WRITE_ALGO, stop_doc()), 0)
+    return outcome(post(venue, WRITE_ALGO, stop_doc()))
+
+
+def _second_close_fraction() -> int:
+    venue, _ = wworld()
+    long_of(venue)
+    document = stop_doc(sz=None, closeFraction="1")
+    expect(post(venue, WRITE_ALGO, document), 0)
+    return outcome(post(venue, WRITE_ALGO, dict(document, algoClOrdId="SYNTHETICs2")))
+
+
+def _close_fraction(**switches: object) -> str:
+    """Placed on a long of 3, the long grows to 5, then the stop triggers."""
+    venue, _ = wworld(**switches)
+    long_of(venue)
+    expect(post(venue, WRITE_ALGO, stop_doc(sz=None, closeFraction="1")), 0)
+    long_of(venue, "2")
+    venue.move(INST_ID, mark=F(89))
+    algo = algo_named(venue, "SYNTHETICs1")
+    return algo.state + ":" + exact_text(net_pos(venue))
+
+
+def _check_price(**switches: object) -> int:
+    venue, _ = wworld(**switches)
+    long_of(venue)
+    venue.move(INST_ID, last=F(98))
+    return outcome(post(venue, WRITE_ALGO, stop_doc(slTriggerPx="99")))
+
+
+def _triggered_stop(kind: str | None, *, move: Mapping[str, Fraction]) -> str:
+    venue, _ = wworld()
+    long_of(venue)
+    expect(post(venue, WRITE_ALGO, stop_doc(slTriggerPxType=kind)), 0)
+    venue.move(INST_ID, **move)
+    algo = algo_named(venue, "SYNTHETICs1")
+    return algo.state + ":" + algo.actual_side + ":" + exact_text(net_pos(venue))
+
+
+def _net_tp_and_sl() -> str:
+    """DOC L16713: a net conditional with both legs: the TP price passes, nothing happens."""
+    venue, _ = wworld()
+    long_of(venue)
+    document = stop_doc(tpTriggerPx="110", tpOrdPx="-1", tpTriggerPxType="mark")
+    expect(post(venue, WRITE_ALGO, document), 0)
+    venue.move(INST_ID, mark=F(111))
+    first = algo_named(venue, "SYNTHETICs1").state
+    venue.move(INST_ID, mark=F(89))
+    algo = algo_named(venue, "SYNTHETICs1")
+    return first + "/" + algo.state + ":" + algo.actual_side
+
+
+def _oco() -> str:
+    venue, _ = wworld()
+    long_of(venue)
+    document = stop_doc(ordType="oco", tpTriggerPx="110", tpOrdPx="-1", tpTriggerPxType="mark")
+    expect(post(venue, WRITE_ALGO, document), 0)
+    venue.move(INST_ID, mark=F(111))
+    algo = algo_named(venue, "SYNTHETICs1")
+    return algo.state + ":" + algo.actual_side + ":" + exact_text(net_pos(venue))
+
+
+def _trigger_order(*, hedge: bool, **switches: object) -> int:
+    venue, _ = hedge_world(**switches) if hedge else wworld(**switches)
+    document: dict[str, object] = {
+        "algoClOrdId": "SYNTHETICt1",
+        "instId": INST_ID,
+        "orderPx": "-1",
+        "ordType": "trigger",
+        "side": "buy",
+        "sz": "1",
+        "tdMode": "isolated",
+        "triggerPx": "105",
+    }
+    if hedge:
+        document["posSide"] = "long"
+    return outcome(post(venue, WRITE_ALGO, document))
+
+
+def _trail_doc(**changes: object) -> dict[str, object]:
+    document: dict[str, object] = {
+        "algoClOrdId": "SYNTHETICtr",
+        "callbackRatio": "0.05",
+        "instId": INST_ID,
+        "ordType": "move_order_stop",
+        "reduceOnly": True,
+        "side": "sell",
+        "sz": "3",
+        "tdMode": "isolated",
+    }
+    document.update(changes)
+    return {name: value for name, value in document.items() if value is not None}
+
+
+def _trailing(*, active: str | None) -> str:
+    """DOC L16792: a sell trails the highest last price: 120 x 0.95 = 114 fires at 113."""
+    venue, _ = wworld()
+    long_of(venue)
+    expect(post(venue, WRITE_ALGO, _trail_doc(activePx=active)), 0)
+    for price in (110, 120, 115, 113):
+        venue.move(INST_ID, last=F(price))
+    algo = algo_named(venue, "SYNTHETICtr")
+    return algo.state + "@" + _opt_text(algo.move_trigger_px)
+
+
+def _no_freeze() -> int:
+    venue, _ = wworld()
+    before = avail(venue)
+    document = stop_doc(side="buy", reduceOnly=False, slTriggerPx="110")
+    expect(post(venue, WRITE_ALGO, document), 0)
+    assert avail(venue) == before
+    return 0
+
+
+def _algo_reject() -> str:
+    venue, _ = wworld()
+    long_of(venue)
+    expect(post(venue, WRITE_ALGO, stop_doc()), 0)
+    venue.faults.append(Fault(FaultKind.ALGO_REJECT))
+    venue.move(INST_ID, mark=F(89))
+    algo = algo_named(venue, "SYNTHETICs1")
+    return algo.state + ":" + algo.fail_code + ":" + exact_text(net_pos(venue))
+
+
+def _stop_without_position() -> str:
+    venue, _ = wworld()
+    long_of(venue)
+    expect(post(venue, WRITE_ALGO, stop_doc()), 0)
+    venue.script_fills("SYNTHETICflat", (ScriptFill(F(3), MID),))
+    placed(venue, clOrdId="SYNTHETICflat", side="sell", reduceOnly=True)
+    venue.move(INST_ID, mark=F(89))
+    algo = algo_named(venue, "SYNTHETICs1")
+    return algo.state + ":" + algo.fail_code
+
+
+_ATTACH: Final = (
+    {
+        "attachAlgoClOrdId": "SYNTHETICatt",
+        "slOrdPx": "-1",
+        "slTriggerPx": "90",
+        "slTriggerPxType": "mark",
+    },
+)
+
+
+def _attached(stage: str) -> str:
+    venue, _ = wworld()
+    order = rest(venue, "SYNTHETICpar", attachAlgoOrds=[dict(item) for item in _ATTACH])
+    if stage == "fill":
+        venue.fill(order.ord_id, F(3), MID, fee=F(0))
+    elif stage == "partial":
+        venue.fill(order.ord_id, F(1), MID, fee=F(0))
+    elif stage == "cancel":
+        expect(post(venue, WRITE_CANCEL, {"clOrdId": "SYNTHETICpar", "instId": INST_ID}), 0)
+    found = [algo for algo in venue.algos.values() if algo.algo_cl_ord_id == "SYNTHETICatt"]
+    return ",".join(algo.state + ":" + exact_text(algo.sz) for algo in found) or "none"
+
+
+_ALGO: Final[Mapping[str, Callable[[], object]]] = MappingProxyType(
+    {
+        "shape": _algo_shape,
+        "cid-33": lambda: _algo(stop_doc(algoClOrdId="A" * 33)),
+        "cid-dup": _algo_duplicate,
+        "no-size": lambda: _algo(stop_doc(sz=None)),
+        "cf-half": lambda: _algo(stop_doc(sz=None, closeFraction="0.5")),
+        "cf-not-reduce": lambda: _algo(stop_doc(sz=None, closeFraction="1", reduceOnly=False)),
+        "cf-second": _second_close_fraction,
+        "cf-trigger": _close_fraction,
+        "cf-placement": lambda: _close_fraction(closefraction_rule="AT_PLACEMENT"),
+        "sell-sl-high": lambda: _algo(stop_doc(slTriggerPx="101")),
+        "buy-sl-low": lambda: _algo(stop_doc(side="buy", reduceOnly=False, slTriggerPx="99")),
+        "sell-tp-low": lambda: _algo(
+            stop_doc(slTriggerPx=None, slOrdPx=None, tpTriggerPx="99", tpOrdPx="-1")
+        ),
+        "buy-tp-high": lambda: _algo(
+            stop_doc(
+                side="buy",
+                reduceOnly=False,
+                slTriggerPx=None,
+                slOrdPx=None,
+                tpTriggerPx="101",
+                tpOrdPx="-1",
+            )
+        ),
+        "check-type": _check_price,
+        "check-last": lambda: _check_price(trigger_check_price="LAST"),
+        "sl-no-ordpx": lambda: _algo(stop_doc(slOrdPx=None)),
+        "mark-fires": lambda: _triggered_stop("mark", move={"mark": F(89)}),
+        "last-default": lambda: _triggered_stop(None, move={"mark": F(89)}),
+        "net-tp-sl": _net_tp_and_sl,
+        "oco": _oco,
+        "oco-one-leg": lambda: _algo(stop_doc(ordType="oco")),
+        "trigger-net": lambda: _trigger_order(hedge=False),
+        "trigger-net-on": lambda: _trigger_order(hedge=False, trigger_in_net_mode=True),
+        "trigger-hedge": lambda: _trigger_order(hedge=True),
+        "trail": lambda: _trailing(active=None),
+        "trail-inactive": lambda: _trailing(active="130"),
+        "trail-both": lambda: _algo(_trail_doc(callbackSpread="1")),
+        "trail-none": lambda: _algo(_trail_doc(callbackRatio=None)),
+        "no-freeze": _no_freeze,
+        "reject": _algo_reject,
+        "no-position": _stop_without_position,
+        "attach-live": lambda: _attached("live"),
+        "attach-filled": lambda: _attached("fill"),
+        "attach-partial": lambda: _attached("partial"),
+        "attach-canceled": lambda: _attached("cancel"),
+        "attach-cid-33": lambda: _place(
+            ordType="limit", attachAlgoOrds=[{"attachAlgoClOrdId": "A" * 33, "slTriggerPx": "90"}]
+        ),
+    }
+)
+_CF: Final = "SWITCH CLOSEFRACTION_RULE"
+_TC: Final = "SWITCH TRIGGER_CHECK_PRICE"
+_TN: Final = "SWITCH TRIGGER_IN_NET_MODE"
+ALGO: Final = (
+    row("conditional stop accepted, answer shape", "shape", 0, "DOC L16858-16889"),
+    row("algoClOrdId 33 alphanumerics", "cid-33", 51000, "DOC L16678; " + _TOP),
+    row("algoClOrdId of a pending algo", "cid-dup", 51065, "DOC L54533"),
+    row("neither sz nor closeFraction", "no-size", 50015, "DOC L16672, L54135"),
+    row("closeFraction 0.5", "cf-half", 51000, "DOC L16680 (only 1); " + _TOP),
+    row("net closeFraction without reduceOnly", "cf-not-reduce", 51328, "DOC L16680, L54915"),
+    row("a second closeFraction algo", "cf-second", 51088, "DOC L16680, L54583"),
+    row("closeFraction at trigger closes 5", "cf-trigger", 0, _CF + "=AT_TRIGGER UNVERIFIED"),
+    row("CLOSEFRACTION_RULE=AT_PLACEMENT", "cf-placement", 0, _CF + "=AT_PLACEMENT (alternative)"),
+    row("sell SL above the price", "sell-sl-high", 51280, "DOC L54849; " + _TC),
+    row("buy SL below the price", "buy-sl-low", 51278, "DOC L54845; " + _TC),
+    row("sell TP below the price", "sell-tp-low", 51279, "DOC L54847; " + _TC),
+    row("buy TP above the price", "buy-tp-high", 51277, "DOC L54843; " + _TC),
+    row("mark-type stop checked on the mark", "check-type", 0, _TC + "=TRIGGER_TYPE UNVERIFIED"),
+    row("TRIGGER_CHECK_PRICE=LAST", "check-last", 51280, _TC + "=LAST (alternative)"),
+    row("slTriggerPx without slOrdPx", "sl-no-ordpx", 50014, "DOC L16701, L54133"),
+    row("mark stop fires on the mark", "mark-fires", 0, "DOC L16686, L16703"),
+    row("default-type stop ignores the mark", "last-default", 0, "DOC L16703 (default last)"),
+    row("net conditional with TP and SL runs only the SL", "net-tp-sl", 0, "DOC L16713"),
+    row("oco: the TP leg fires", "oco", 0, "DOC L16670 (one-cancels-the-other)"),
+    row("oco with one leg", "oco-one-leg", 51000, "DOC L16670; " + _TOP),
+    row("trigger order in net mode", "trigger-net", 51298, "DOC L54881; " + _TN + "=False"),
+    row("TRIGGER_IN_NET_MODE=True", "trigger-net-on", 0, "DOC L16738; " + _TN + "=True (alt)"),
+    row("trigger order in long/short mode", "trigger-hedge", 0, "DOC L16733-16760"),
+    row("move_order_stop trails the high and fires", "trail", 0, "DOC L16790-16794"),
+    row("move_order_stop before activePx", "trail-inactive", 0, "DOC L16806"),
+    row("callbackRatio and callbackSpread", "trail-both", 51000, "DOC L16802; " + _TOP),
+    row("neither callbackRatio nor callbackSpread", "trail-none", 50015, "DOC L16802-16804"),
+    row("a conditional freezes no margin", "no-freeze", 0, "DOC L16687"),
+    row("ALGO_REJECT at the trigger", "reject", 0, "DOC L17299 (failCode); " + _FI),
+    row("reduce-only stop with no position left", "no-position", 0, "DOC L17299, L54709"),
+    row("attachAlgoOrds before the parent fills", "attach-live", 0, "DOC L11043, L11045"),
+    row("attachAlgoOrds once the parent filled", "attach-filled", 0, "DOC L10817, L11045"),
+    row(
+        "attachAlgoOrds after a partial fill", "attach-partial", 0, "DOC L10817 (filled completely)"
+    ),
+    row("attachAlgoOrds of a parent canceled unfilled", "attach-canceled", 0, "DOC L11043"),
+    row("attachAlgoClOrdId 33 alphanumerics", "attach-cid-33", 51000, "DOC L10817; " + _TOP),
+)
+_ALGO_RESULTS: Final[Mapping[str, object]] = MappingProxyType(
+    {
+        "cf-trigger": "effective:0",
+        "cf-placement": "effective:2",
+        "mark-fires": "effective:sl:0",
+        "last-default": "live::3",
+        "net-tp-sl": "live/effective:sl",
+        "oco": "effective:tp:0",
+        "trail": "effective@114",
+        "trail-inactive": "live@",
+        "reject": "order_failed:51008:3",
+        "no-position": "order_failed:51169",
+        "attach-live": "none",
+        "attach-filled": "live:3",
+        "attach-partial": "none",
+        "attach-canceled": "none",
+    }
+)
+
+
+@pytest.mark.parametrize("case", ALGO, ids=cid)
+def test_algo_rows(case: FidelityCase) -> None:
+    result = _ALGO[case.value]()
+    assert result == _ALGO_RESULTS.get(case.value, case.expected)
+
+
+# --- cancel-algos (DOC L16891-16981) -------------------------------------------------------
+
+
+def _cancel_algos(elements: object, *, place: bool = True, **switches: object) -> int:
+    venue, _ = wworld(**switches)
+    long_of(venue)
+    if place:
+        expect(post(venue, WRITE_ALGO, stop_doc()), 0)
+        expect(post(venue, WRITE_ALGO, _trail_doc()), 0)
+    reply = post(venue, WRITE_CANCEL_ALGOS, elements)
+    code = outcome(reply)
+    if code == 0:
+        assert all(algo.state == "canceled" for algo in venue.algos.values())
+    return code
+
+
+def _algo_id_wins() -> int:
+    venue, _ = wworld()
+    long_of(venue)
+    stop = rows_of(expect(post(venue, WRITE_ALGO, stop_doc()), 0))[0]
+    expect(post(venue, WRITE_ALGO, _trail_doc()), 0)
+    element = {"algoClOrdId": "SYNTHETICtr", "algoId": stop["algoId"], "instId": INST_ID}
+    code = outcome(post(venue, WRITE_CANCEL_ALGOS, [element]))
+    states = (algo_named(venue, "SYNTHETICs1").state, algo_named(venue, "SYNTHETICtr").state)
+    assert states == ("canceled", "live")
+    return code
+
+
+def _mixed() -> int:
+    venue, _ = wworld()
+    long_of(venue)
+    expect(post(venue, WRITE_ALGO, stop_doc()), 0)
+    elements = [
+        {"algoClOrdId": "SYNTHETICs1", "instId": INST_ID},
+        {"algoClOrdId": "SYNTHETICnone", "instId": INST_ID},
+    ]
+    body = body_of(post(venue, WRITE_CANCEL_ALGOS, elements))
+    assert [item["sCode"] for item in rows_of(body)] == ["0", "51603"]
+    return int(str(body["code"]))
+
+
+def _cancel_effective() -> int:
+    venue, _ = wworld()
+    long_of(venue)
+    expect(post(venue, WRITE_ALGO, stop_doc()), 0)
+    venue.move(INST_ID, mark=F(89))
+    element = {"algoClOrdId": "SYNTHETICs1", "instId": INST_ID}
+    return outcome(post(venue, WRITE_CANCEL_ALGOS, [element]))
+
+
+_BOTH: Final = [
+    {"algoClOrdId": "SYNTHETICs1", "instId": INST_ID},
+    {"algoClOrdId": "SYNTHETICtr", "instId": INST_ID},
+]
+_CANCEL_ALGOS: Final[Mapping[str, Callable[[], int]]] = MappingProxyType(
+    {
+        "both": lambda: _cancel_algos(_BOTH),
+        "absent": lambda: _cancel_algos([{"algoClOrdId": "SYNTHETICnone", "instId": INST_ID}]),
+        "algo-id-wins": _algo_id_wins,
+        "eleven": lambda: _cancel_algos(
+            [{"algoClOrdId": f"SYNTHETICn{i}", "instId": INST_ID} for i in range(11)], place=False
+        ),
+        "object": lambda: _cancel_algos(dict(_BOTH[0])),
+        "mixed": _mixed,
+        "trailing-off": lambda: _cancel_algos([_BOTH[1]], cancel_algos_trailing=False),
+        "effective": _cancel_effective,
+        "no-ids": lambda: _cancel_algos([{"instId": INST_ID}]),
+    }
+)
+_CAT: Final = "SWITCH CANCEL_ALGOS_TRAILING"
+CANCEL_ALGOS: Final = (
+    row("cancel a stop and a trailing stop", "both", 0, "DOC L16893-16948; " + _CAT + "=True"),
+    row("cancel an unknown algo", "absent", 51603, "SWITCH ALGO_ABSENT_CODE=51603 UNVERIFIED"),
+    row("cancel-algos: algoId wins", "algo-id-wins", 0, "DOC L16946"),
+    row("cancel 11 algos", "eleven", 51406, "DOC L16893, L55023"),
+    row("cancel-algos body as an object", "object", 51000, "DOC L16893 (an array); " + _TOP),
+    row("one cancelled, one absent", "mixed", 2, "DOC L54103 (code 2)"),
+    row(
+        "CANCEL_ALGOS_TRAILING=False",
+        "trailing-off",
+        51000,
+        "DOC L16931 (SDK comment); " + _CAT + "=False (counterfactual)",
+    ),
+    row(
+        "cancel a triggered algo",
+        "effective",
+        51603,
+        "DOC L16893 (unfilled only); SWITCH ALGO_ABSENT_CODE=51603 UNVERIFIED",
+    ),
+    row("cancel-algos without ids", "no-ids", 50015, "DOC L16946-16948, L54135"),
+)
+
+
+@pytest.mark.parametrize("case", CANCEL_ALGOS, ids=cid)
+def test_cancel_algos_rows(case: FidelityCase) -> None:
+    assert _CANCEL_ALGOS[case.value]() == case.expected
+
+
+# --- set-leverage (DOC L4618-4821) and Cancel All After (DOC L14185-14258) -----------------------
+
+
+def _lever(document: Mapping[str, object], *, hedge: bool = False) -> int:
+    venue, _ = hedge_world() if hedge else wworld()
+    reply = post(venue, WRITE_LEVERAGE, dict(document))
+    code = outcome(reply)
+    if code == 0:
+        assert set(rows_of(body_of(reply))[0]) == {"instId", "lever", "mgnMode", "posSide"}
+    return code
+
+
+def _lever_rate() -> int:
+    venue, _ = wworld()
+    document = {"instId": INST_ID, "lever": "3", "mgnMode": "isolated"}
+    for _ in range(20):
+        expect(post(venue, WRITE_LEVERAGE, document), 0)
+    return outcome(post(venue, WRITE_LEVERAGE, document))
+
+
+def _caa(timeout: str) -> int:
+    venue, _ = wworld()
+    reply = post(venue, WRITE_CAA, {"timeOut": timeout})
+    code = outcome(reply)
+    if code == 0:
+        item = rows_of(body_of(reply))[0]
+        due = "0" if timeout == "0" else str(world_ms(venue) // 1000 + int(timeout))
+        assert item == {"tag": "", "triggerTime": due, "ts": str(world_ms(venue) // 1000)}
+    return code
+
+
+def _caa_fires(*, tag: str = "", off: bool = False, **switches: object) -> str:
+    venue, clock = wworld(**switches)
+    long_of(venue)
+    rest(venue, "SYNTHETICu")
+    rest(venue, "SYNTHETICt", tag="SYNTHETICtag")
+    expect(post(venue, WRITE_ALGO, stop_doc()), 0)
+    expect(post(venue, WRITE_CAA, {"tag": tag, "timeOut": "10"} if tag else {"timeOut": "10"}), 0)
+    if off:
+        advance(clock, 1_000)
+        expect(post(venue, WRITE_CAA, {"timeOut": "0"}), 0)
+    advance(clock, 10_000)
+    venue.tick()
+    states = [
+        next(o.state for o in venue.orders.values() if o.cl_ord_id == name)
+        for name in ("SYNTHETICu", "SYNTHETICt")
+    ]
+    return ",".join([*states, algo_named(venue, "SYNTHETICs1").state])
+
+
+def _caa_rate() -> int:
+    venue, _ = wworld()
+    expect(post(venue, WRITE_CAA, {"timeOut": "60"}), 0)
+    return outcome(post(venue, WRITE_CAA, {"timeOut": "60"}))
+
+
+_ISO: Final = {"instId": INST_ID, "mgnMode": "isolated"}
+_LEVER: Final[Mapping[str, Callable[[], object]]] = MappingProxyType(
+    {
+        "ten": lambda: _lever(_ISO | {"lever": "10"}),
+        "over-max": lambda: _lever(_ISO | {"lever": "101"}),
+        "zero": lambda: _lever(_ISO | {"lever": "0"}),
+        "fraction": lambda: _lever(_ISO | {"lever": "2.5"}),
+        "mode-cash": lambda: _lever({"instId": INST_ID, "lever": "3", "mgnMode": "cash"}),
+        "hedge-no-side": lambda: _lever(_ISO | {"lever": "3"}, hedge=True),
+        "hedge-long": lambda: _lever(_ISO | {"lever": "3", "posSide": "long"}, hedge=True),
+        "no-inst": lambda: _lever({"lever": "3", "mgnMode": "isolated"}),
+        "rate": _lever_rate,
+        "caa-9": lambda: _caa("9"),
+        "caa-121": lambda: _caa("121"),
+        "caa-10": lambda: _caa("10"),
+        "caa-0": lambda: _caa("0"),
+        "caa-fires": _caa_fires,
+        "caa-algos": lambda: _caa_fires(caa_cancels_algos=True),
+        "caa-tag": lambda: _caa_fires(tag="SYNTHETICtag"),
+        "caa-off": lambda: _caa_fires(off=True),
+        "caa-rate": _caa_rate,
+    }
+)
+_CAA: Final = "SWITCH CAA_CANCELS_ALGOS"
+LEVER: Final = (
+    row("set-leverage 10 isolated, answer shape", "ten", 0, "DOC L4786-4817"),
+    row("set-leverage above the max lever 100", "over-max", 59102, "DOC L2822; LIVE lever; L55761"),
+    row("set-leverage 0", "zero", 51000, "DOC L4786; " + _TOP),
+    row("set-leverage 2.5", "fraction", 51000, "DOC L4786; " + _TOP),
+    row("set-leverage mgnMode cash", "mode-cash", 51000, "DOC L4788; " + _TOP),
+    row("long/short isolated without posSide", "hedge-no-side", 51000, "DOC L4790; " + _TOP),
+    row("long/short isolated posSide long", "hedge-long", 0, "DOC L4790"),
+    row("set-leverage without instId", "no-inst", 50014, "DOC L4782, L54133"),
+    row("21st set-leverage in 2 s", "rate", 50011, "DOC L4648-4650, L54127"),
+    row("Cancel All After 9 s", "caa-9", 51000, "DOC L14226; " + _TOP),
+    row("Cancel All After 121 s", "caa-121", 51000, "DOC L14226; " + _TOP),
+    row("Cancel All After 10 s, answer", "caa-10", 0, "DOC L14226-14252"),
+    row("Cancel All After 0 disables", "caa-0", 0, "DOC L14226, L14248"),
+    row("Cancel All After fires on orders only", "caa-fires", 0, "DOC L14187; " + _CAA + "=False"),
+    row("CAA_CANCELS_ALGOS=True", "caa-algos", 0, _CAA + "=True UNVERIFIED (alternative)"),
+    row("tag-level Cancel All After", "caa-tag", 0, "DOC L14256"),
+    row("Cancel All After switched off in time", "caa-off", 0, "DOC L14226"),
+    row("2nd Cancel All After in 1 s", "caa-rate", 50011, "DOC L14189-14191"),
+)
+_LEVER_RESULTS: Final[Mapping[str, object]] = MappingProxyType(
+    {
+        "caa-fires": "canceled,canceled,live",
+        "caa-algos": "canceled,canceled,canceled",
+        "caa-tag": "live,canceled,live",
+        "caa-off": "live,live,live",
+    }
+)
+
+
+@pytest.mark.parametrize("case", LEVER, ids=cid)
+def test_leverage_and_cancel_all_after_rows(case: FidelityCase) -> None:
+    assert _LEVER[case.value]() == _LEVER_RESULTS.get(case.value, case.expected)
+
+
+# --- faults on a write (faults.py; the codes the DOC table gives) ------------------------------
+
+
+def _write_fault(kind: FaultKind, value: int = 0) -> int:
+    venue, _ = wworld()
+    venue.faults.append(Fault(kind, value=value))
+    if kind in {FaultKind.DROP_RESPONSE, FaultKind.CONNECT_FAIL}:
+        with pytest.raises(WireFaultError):
+            post(venue, WRITE_ORDER, order_doc(ordType="limit"))
+        code = 0
+    else:
+        code = outcome(post(venue, WRITE_ORDER, order_doc(ordType="limit")))
+    executed = bool(venue.orders)
+    assert venue.log[-1].executed is executed
+    assert venue.log[-1].client_id == "SYNTHETICo1"
+    expected = kind in {FaultKind.HTTP_503_UNKNOWN, FaultKind.HTTP_408, FaultKind.DROP_RESPONSE}
+    assert executed is expected
+    return code
+
+
+_WRITE_FAULTS: Final[Mapping[str, Callable[[], int]]] = MappingProxyType(
+    {
+        "unknown": lambda: _write_fault(FaultKind.HTTP_503_UNKNOWN),
+        "timeout": lambda: _write_fault(FaultKind.HTTP_408),
+        "drop": lambda: _write_fault(FaultKind.DROP_RESPONSE),
+        "connect": lambda: _write_fault(FaultKind.CONNECT_FAIL),
+        "rate": lambda: _write_fault(FaultKind.RATE_429),
+        "symbol": lambda: _write_fault(FaultKind.SYMBOL_RESTRICT),
+        "maintenance": lambda: _write_fault(FaultKind.MAINTENANCE, 60_000),
+        "perm-flip": lambda: _write_fault(FaultKind.PERMISSION_FLIP),
+    }
+)
+WRITE_FAULTS: Final = (
+    row("HTTP_503_UNKNOWN after the order", "unknown", 51149, "DOC L54693; " + _FI),
+    row("HTTP_408 after the order", "timeout", 50004, "DOC L54111; " + _FI),
+    row("DROP_RESPONSE after the order", "drop", 0, _FI),
+    row("CONNECT_FAIL before the order", "connect", 0, _FI),
+    row("RATE_429 refuses the order", "rate", 50011, "DOC L54127; " + _FI),
+    row("SYMBOL_RESTRICT refuses the order", "symbol", 50033, "DOC L54169; " + _FI),
+    row("MAINTENANCE refuses the order", "maintenance", 50001, "SWITCH MAINTENANCE_CODE; " + _FI),
+    row("PERMISSION_FLIP refuses the order", "perm-flip", 50120, "DOC L54283; " + _FI),
+)
+
+
+@pytest.mark.parametrize("case", WRITE_FAULTS, ids=cid)
+def test_write_fault_rows(case: FidelityCase) -> None:
+    assert _WRITE_FAULTS[case.value]() == case.expected
+
+
+# --- the private channels (orders, positions) and orders-algo on business ----------------------
+
+
+def _frames(session: OkxWsSession) -> list[dict[str, object]]:
+    return [frame(text) for text in session.poll()]
+
+
+def _orders_no_snapshot() -> int:
+    venue, _ = wworld()
+    rest(venue, "SYNTHETICbefore")
+    session = venue.connect_ws(PRIVATE_WS)
+    _login(venue, session)
+    frames = session.receive(ws_op_frame("subscribe", [dict(ORDERS_CHANNEL)], "1"))
+    assert [frame(text)["event"] for text in frames] == ["subscribe"]
+    return len(_frames(session))
+
+
+def _order_updates() -> list[str]:
+    venue, _ = wworld()
+    session = logged_in(venue, PRIVATE_WS, ORDERS_CHANNEL)
+    placed(venue)
+    found: list[str] = []
+    for document in _frames(session):
+        data = rows_of(document)
+        assert tuple(sorted(data[0])) == ORDER_PUSH_KEYS
+        assert document["arg"] == {
+            "channel": "orders",
+            "instType": "SWAP",
+            "uid": SYNTHETIC_ACCOUNT.uid,
+        }
+        found.append(str(data[0]["state"]))
+    return found
+
+
+def _fill_push() -> dict[str, object]:
+    venue, _ = wworld()
+    session = logged_in(venue, PRIVATE_WS, ORDERS_CHANNEL)
+    venue.script_fills("SYNTHETICo1", (ScriptFill(F(3), MID, F(-3, 100)),))
+    placed(venue)
+    fill = rows_of(_frames(session)[1])[0]
+    return {
+        name: fill[name]
+        for name in ("execType", "fillFee", "fillFeeCcy", "fillPx", "fillSz", "state", "tradeId")
+    }
+
+
+def _positions_snapshot() -> dict[str, object]:
+    venue, _ = wworld()
+    long_of(venue)
+    session = logged_in(venue, PRIVATE_WS)
+    frames = session.receive(ws_op_frame("subscribe", [dict(POSITIONS_CHANNEL)], "1"))
+    assert len(frames) == 2
+    snapshot = frame(frames[1])
+    data = rows_of(snapshot)
+    assert set(data[0]) == {*POSITION_KEYS, "pTime"}
+    return {
+        "eventType": snapshot["eventType"],
+        "curPage": snapshot["curPage"],
+        "lastPage": snapshot["lastPage"],
+        "pos": data[0]["pos"],
+    }
+
+
+def _positions_update() -> dict[str, object]:
+    venue, _ = wworld()
+    session = logged_in(venue, PRIVATE_WS, POSITIONS_CHANNEL)
+    session.poll()
+    long_of(venue)
+    update = _frames(session)[-1]
+    return {
+        "eventType": update["eventType"],
+        "pages": "curPage" in update or "lastPage" in update,
+        "pos": rows_of(update)[0]["pos"],
+    }
+
+
+def _algo_channel(path: str) -> object:
+    venue, _ = wworld()
+    long_of(venue)
+    session = venue.connect_ws(path)
+    _login(venue, session)
+    ack = session.receive(ws_op_frame("subscribe", [dict(ALGO_CHANNEL)], "1"))
+    code = _ws_code(ack[0])
+    if code:
+        return code
+    assert len(ack) == 1  # DOC L17944: no snapshot
+    expect(post(venue, WRITE_ALGO, stop_doc()), 0)
+    venue.move(INST_ID, mark=F(89))
+    rows = [rows_of(document)[0] for document in _frames(session)]
+    assert all(tuple(sorted(item)) == ALGO_PUSH_KEYS for item in rows)
+    return [str(item["state"]) for item in rows]
+
+
+def _dup_fill() -> int:
+    venue, _ = wworld()
+    session = logged_in(venue, PRIVATE_WS, ORDERS_CHANNEL)
+    venue.faults.append(Fault(FaultKind.STREAM_DUP, path=PRIVATE_WS))
+    venue.script_fills("SYNTHETICo1", (ScriptFill(F(3), MID),))
+    placed(venue)
+    return len(session.poll())
+
+
+_STREAMS: Final[Mapping[str, Callable[[], object]]] = MappingProxyType(
+    {
+        "orders-no-snapshot": _orders_no_snapshot,
+        "orders-updates": _order_updates,
+        "orders-fill": _fill_push,
+        "positions-snapshot": _positions_snapshot,
+        "positions-update": _positions_update,
+        "algo-business": lambda: _algo_channel(BUSINESS_WS),
+        "algo-private": lambda: _algo_channel(PRIVATE_WS),
+        "dup": _dup_fill,
+    }
+)
+STREAMS: Final = (
+    row("orders: no snapshot on subscribe", "orders-no-snapshot", 0, "DOC L14468"),
+    row(
+        "orders: placement then cancel, push keys", "orders-updates", 0, "DOC L14468, L14659-14730"
+    ),
+    row("orders: the fill fields of the update", "orders-fill", 0, "DOC L14659-14789"),
+    row(
+        "positions: snapshot on subscribe", "positions-snapshot", 0, "DOC L9447, L9642-9644, L9674"
+    ),
+    row("positions: event_update on a fill", "positions-update", 0, "DOC L9447, L9923-9927"),
+    row("orders-algo on /ws/v5/business", "algo-business", 0, "DOC L17944-17948, L18135-18180"),
+    row("orders-algo on /ws/v5/private", "algo-private", 60018, "DOC L17948, L56365"),
+    row("STREAM_DUP of the orders pushes", "dup", 0, _FI),
+)
+_STREAM_RESULTS: Final[Mapping[str, object]] = MappingProxyType(
+    {
+        "orders-updates": ["live", "canceled"],
+        "orders-fill": {
+            "execType": "T",
+            "fillFee": "-0.03",
+            "fillFeeCcy": "USDT",
+            "fillPx": "100",
+            "fillSz": "3",
+            "state": "filled",
+            "tradeId": "10000003",
+        },
+        "positions-snapshot": {"eventType": "snapshot", "curPage": 1, "lastPage": True, "pos": "3"},
+        "positions-update": {"eventType": "event_update", "pages": False, "pos": "3"},
+        "algo-business": ["live", "effective"],
+        "dup": 3,
+    }
+)
+
+
+@pytest.mark.parametrize("case", STREAMS, ids=cid)
+def test_private_channel_rows(case: FidelityCase) -> None:
+    assert _STREAMS[case.value]() == _STREAM_RESULTS.get(case.value, case.expected)
+
+
+# --- the REAL product write path: OkxTradeFace -> SafeBox allow-list -> OKX signer -> FakeOKX ----
+
+
+@dataclass
+class FakeWriteGate:
+    """gate.write stand-in: the REAL SafeBox allow-list builder and OKX signer, then FakeOKX."""
+
+    venue: FakeOKX
+    replies: list[WireReply] = field(default_factory=list)
+
+    async def write(
+        self, request: WriteRequest, *, send_by_ns: int, deadline_ns: int
+    ) -> GateOutcome:
+        from trader_safebox.venues import build  # noqa: PLC0415 - Linux-only SafeBox
+
+        assert 0 < send_by_ns <= deadline_ns
+        canonical = build(
+            Venue(request.venue.value), request.segment, request.endpoint_id, request.params
+        )
+        phrase = Secret(SYNTHETIC_PHRASE.encode("ascii"))
+        key = HmacSigningKey(Secret(SYNTHETIC_SECRET), SYNTHETIC_KEY, phrase)
+        try:
+            signed = okx_sign.sign(canonical, key, timestamp_ms=world_ms(self.venue))
+        finally:
+            key.close()
+        reply = self.venue.handle(
+            OkxRequest(signed.method, signed.path, signed.query, signed.headers, signed.body)
+        )
+        self.replies.append(reply)
+        return GateOutcome(
+            request_id=request.request_id,
+            outcome=GateOutcomeKind.SENT,
+            sent=SentAnswer(
+                status=reply.status,
+                rate_headers={},
+                body=reply.body.decode("utf-8"),
+                sign_ts=world_ms(self.venue),
+            ),
+            refusal=None,
+            not_ready=None,
+            fault_phase=None,
+        )
+
+
+type Native = OrderRequest | AlgoRequest | CancelRequest | SettingRequest
+
+
+def product_write(
+    venue: FakeOKX,
+    operation: WriteOperation,
+    request: Native,
+    given: GateEnvelope | None = None,
+    *,
+    horizon_ms: int = 60_000,
+) -> tuple[OutcomeClass, FakeWriteGate]:
+    """One write through the REAL OkxTradeFace (licence, registry, TX1 frame, band check) and
+    the REAL SafeBox builder and signer; the not_after horizon is the server time + horizon_ms."""
+    from tests.unit.adapters.gate_face_support import (  # noqa: PLC0415 - Linux-only SafeBox
+        OKX,
+        PIN,
+        SEND_BY,
+        BandData,
+        ContextData,
+        LanesData,
+        RegistryData,
+        frame_for,
+        licensing,
+        scope,
+    )
+
+    wire = frame_for(OKX, operation, request, given, not_after_ms=world_ms(venue) + horizon_ms)
+    context = DispatchContext(
+        key=request.dispatch_key,
+        scope=request.scope,
+        instrument=request.key,
+        request_id=wire.request_id,
+        client_id=wire.client_id,
+        envelope=wire.envelope,
+        gate_request_sha256=frame_sha256(wire),
+        send_by_ns=SEND_BY,
+        stored_request=wire,
+    )
+    gate = FakeWriteGate(venue)
+    face = OkxTradeFace(
+        scope(OKX),
+        ManualClock(0),
+        rows=WRITE_TABLE,
+        gate=gate,
+        registry=RegistryInput(RegistryData(WRITE_TABLE), PIN),
+        contexts=ContextData(context),
+        lanes=LanesData(),
+        licensing=licensing(VenueId.OKX),
+        bands=BandData(),
+    )
+    token = DispatchToken(dispatch_key())
+    verbs: dict[WriteOperation, Callable[..., Coroutine[Any, Any, VenueResult[Any]]]] = {
+        WriteOperation.ORDER_NEW: face.submit_order,
+        WriteOperation.ALGO_NEW: face.submit_algo,
+        WriteOperation.ORDER_CANCEL: face.cancel_order,
+        WriteOperation.ALGO_CANCEL: face.cancel_algo,
+        WriteOperation.LEVERAGE: face.set_leverage,
+    }
+    result = asyncio.run(verbs[operation](token, request, deadline_ns=DEADLINE))
+    assert result.snapshot is None  # ASYNC_ACCEPT: an answer is never the order's state
+    return result.outcome.outcome_class, gate
+
+
+def _support() -> Any:
+    from tests.unit.adapters import gate_face_support  # noqa: PLC0415 - Linux-only SafeBox
+
+    return gate_face_support
+
+
+def _product_entry() -> int:
+    support = _support()
+    venue, _ = wworld()
+    venue.script_fills(support.cid(ClientIdRole.ENT, support.OKX), (ScriptFill(F(3), MID),))
+    klass, gate = product_write(
+        venue, WriteOperation.ORDER_NEW, support.entry(support.OKX, quantity=Decimal(3))
+    )
+    assert klass is OutcomeClass.ACCEPTED
+    order = next(iter(venue.orders.values()))
+    assert (order.td_mode, order.tag, order.stp_mode, order.reduce_only) == (
+        "isolated",
+        "aitrader",
+        "cancel_taker",
+        False,
+    )
+    assert (order.ord_type, order.state, net_pos(venue)) == ("ioc", "filled", F(3))  # FO-05
+    assert venue.log[-1].phase == "WRITE"
+    assert venue.log[-1].executed
+    return outcome(gate.replies[-1])
+
+
+def _product_duplicate() -> int:
+    """A pending order of the account already holds the entry's clOrdId (DOC L10929)."""
+    support = _support()
+    venue, _ = wworld()
+    rest(venue, support.cid(ClientIdRole.ENT, support.OKX))
+    klass, gate = product_write(
+        venue, WriteOperation.ORDER_NEW, support.entry(support.OKX, quantity=Decimal(3))
+    )
+    assert klass is OutcomeClass.STATE_CONFLICT
+    return outcome(gate.replies[-1])
+
+
+def _product_lot() -> int:
+    """The rig's default quantity 0.125 is no multiple of lotSz 0.01: the venue rejects it."""
+    support = _support()
+    venue, _ = wworld()
+    klass, gate = product_write(venue, WriteOperation.ORDER_NEW, support.entry(support.OKX))
+    assert klass is OutcomeClass.REJECTED
+    return outcome(gate.replies[-1])
+
+
+def _product_stop() -> str:
+    support = _support()
+    venue, _ = wworld()
+    long_of(venue)
+    request = support.protect(support.OKX, quantity=Decimal(3))
+    klass, _ = product_write(venue, WriteOperation.ALGO_NEW, request)
+    assert klass is OutcomeClass.ACCEPTED
+    algo = next(iter(venue.algos.values()))
+    assert (algo.sl_trigger_px_type, algo.sl_ord_px, algo.reduce_only) == ("mark", "-1", True)
+    venue.move(INST_ID, mark=F(89))
+    return algo.state + ":" + exact_text(net_pos(venue))
+
+
+def _product_algo(algo_type: AlgoType, **changes: object) -> str:
+    support = _support()
+    venue, _ = wworld()
+    long_of(venue)
+    request = support.protect(support.OKX, algo_type, quantity=Decimal(3), **changes)
+    klass, _ = product_write(venue, WriteOperation.ALGO_NEW, request)
+    algo = next(iter(venue.algos.values()))
+    return str(klass) + ":" + algo.ord_type + ":" + algo.state
+
+
+def _product_cancel(store: str) -> str:
+    support = _support()
+    venue, _ = wworld()
+    long_of(venue)
+    if store == "ORDER":
+        role = ClientIdRole.ENT
+        rest(venue, support.cid(role, support.OKX))
+    else:
+        role = ClientIdRole.STP
+        stop = stop_doc(algoClOrdId=support.cid(role, support.OKX))
+        expect(post(venue, WRITE_ALGO, stop), 0)
+    request = support.cancel(support.OKX, OrderStore(store), role)
+    operation = WriteOperation.ORDER_CANCEL if store == "ORDER" else WriteOperation.ALGO_CANCEL
+    klass, _ = product_write(venue, operation, request)
+    found = [o.state for o in venue.orders.values() if o.cl_ord_id == request.client_id]
+    found += [a.state for a in venue.algos.values() if a.algo_cl_ord_id == request.client_id]
+    return str(klass) + ":" + ",".join(found)
+
+
+def _product_leverage() -> str:
+    support = _support()
+    venue, _ = wworld()
+    request, given = support.leverage(support.OKX, 10)
+    klass, _ = product_write(venue, WriteOperation.LEVERAGE, request, given)
+    return str(klass) + ":" + str(venue.leverage[INST_ID, "net"])
+
+
+def _product_close() -> str:
+    """The emergency close: optimal_limit_ioc reduce-only at the band edge."""
+    support = _support()
+    venue, _ = wworld()
+    long_of(venue)
+    client = support.cid(ClientIdRole.RED, support.OKX)
+    venue.script_fills(client, (ScriptFill(F(3), F(98)),))
+    request = support.reduce(support.OKX, quantity=Decimal(3))
+    klass, _ = product_write(venue, WriteOperation.ORDER_NEW, request)
+    order = next(o for o in venue.orders.values() if o.cl_ord_id == client)
+    assert (order.ord_type, order.reduce_only, order.px) == ("optimal_limit_ioc", True, F(50))
+    return str(klass) + ":" + order.state + ":" + exact_text(net_pos(venue))
+
+
+def _product_expired() -> int:
+    """The stored horizon passed before the frame reached the venue: nothing executes."""
+    support = _support()
+    venue, _ = wworld()
+    request = support.entry(support.OKX, quantity=Decimal(3))
+    klass, gate = product_write(venue, WriteOperation.ORDER_NEW, request, horizon_ms=-1)
+    assert klass is not OutcomeClass.ACCEPTED
+    assert not venue.orders
+    return outcome(gate.replies[-1])
+
+
+def _product_hedge() -> int:
+    support = _support()
+    venue, _ = hedge_world()
+    request = support.entry(support.OKX, quantity=Decimal(3))
+    klass, gate = product_write(venue, WriteOperation.ORDER_NEW, request)
+    assert klass is OutcomeClass.REJECTED
+    return outcome(gate.replies[-1])
+
+
+def _product_stream() -> str:
+    """The REAL OKX frame decoder reads the fake's orders, positions and orders-algo pushes."""
+    venue, _ = wworld()
+    private = logged_in(venue, PRIVATE_WS, ORDERS_CHANNEL, POSITIONS_CHANNEL)
+    business = logged_in(venue, BUSINESS_WS, ALGO_CHANNEL)
+    private.poll()
+    venue.script_fills("SYNTHETICo1", (ScriptFill(F(3), MID, F(-3, 100)),))
+    placed(venue)
+    expect(post(venue, WRITE_ALGO, stop_doc()), 0)
+    scope = VenueScope(book=RiskBook.LIVE, venue_id=VenueId.OKX, segment=SEGMENT)
+    kinds: list[str] = []
+    for text in (*private.poll(), *business.poll()):
+        verdict = decode_okx_frame(
+            text,
+            scope=scope,
+            listing=frozenset({INST_ID}),
+            received_mono_ns=1,
+            received_utc_ns=1,
+        )
+        assert verdict.kind is DecodedKind.EVENT
+        for event in verdict.events:
+            if isinstance(event, OrderEvent) and event.trade_id is not None:
+                assert (event.last_quantity, event.last_price) == (Decimal(3), Decimal(100))
+                assert event.commission == Decimal("-0.03")
+                kinds.append("fill")
+            elif isinstance(event, OrderEvent):
+                kinds.append("order")
+            elif isinstance(event, AlgoEvent):
+                assert event.order_type is AlgoType.STOP_MARKET
+                assert event.trigger_price == Decimal(90)
+                kinds.append("algo")
+            elif isinstance(event, AccountEvent):
+                assert event.positions is not None
+                assert event.positions[0].signed_quantity == Decimal(3)
+                kinds.append("position")
+    return ",".join(kinds)
+
+
+def _product_recon() -> str:
+    venue, _ = wworld()
+    rest(venue, "SYNTHETICr1")
+    venue.script_fills("SYNTHETICo1", (ScriptFill(F(3), MID, F(-3, 100)),))
+    placed(venue)
+    recon = OkxReconReads(
+        VenueScope(book=RiskBook.LIVE, venue_id=VenueId.OKX, segment=SEGMENT), FakeGate(venue)
+    )
+    key = InstrumentKey(SEGMENT, INST_ID)
+
+    async def scenario() -> str:
+        orders = await recon.working_orders(key, deadline_ns=DEADLINE)
+        fills = await recon.fills_since(key, 0, until_ms=None, deadline_ns=DEADLINE)
+        positions = await recon.positions(key, deadline_ns=DEADLINE)
+        assert orders.snapshot is not None
+        assert fills.snapshot is not None
+        assert positions.snapshot is not None
+        return ",".join(
+            [
+                *(o.client_id or "" for o in orders.snapshot),
+                *(str(f.quantity) for f in fills.snapshot),
+                *(str(p.signed_quantity) for p in positions.snapshot),
+            ]
+        )
+
+    return asyncio.run(scenario())
+
+
+_PRODUCT: Final[Mapping[str, Callable[[], object]]] = MappingProxyType(
+    {
+        "entry": _product_entry,
+        "duplicate": _product_duplicate,
+        "lot": _product_lot,
+        "stop": _product_stop,
+        "take-profit": lambda: _product_algo(
+            AlgoType.TAKE_PROFIT_MARKET, trigger_price=Decimal(120)
+        ),
+        "trailing": lambda: _product_algo(AlgoType.TRAILING_STOP_MARKET),
+        "cancel-order": lambda: _product_cancel("ORDER"),
+        "cancel-algo": lambda: _product_cancel("ALGO"),
+        "leverage": _product_leverage,
+        "close": _product_close,
+        "expired": _product_expired,
+        "hedge": _product_hedge,
+        "stream": _product_stream,
+        "recon": _product_recon,
+    }
+)
+_P: Final = "through the MV18 OkxTradeFace and the SafeBox OK-* rows"
+PRODUCT: Final = (
+    row("product entry, sz in contracts (FO-05)", "entry", 0, "DOC L10711-10979 " + _P),
+    row("product entry on a pending clOrdId", "duplicate", 51016, "DOC L10929, L54381 " + _P),
+    row("product quantity off the lot", "lot", 51121, "DOC L38067, L54643 " + _P),
+    row("product protective stop fires on mark", "stop", 0, "DOC L16686-16713 " + _P),
+    row("product take-profit", "take-profit", 0, "DOC L16693-16699 " + _P),
+    row("product trailing stop", "trailing", 0, "DOC L16788-16806 " + _P),
+    row("product cancel order", "cancel-order", 0, "DOC L11314-11404 " + _P),
+    row("product cancel algo", "cancel-algo", 0, "DOC L16891-16948 " + _P),
+    row("product set-leverage", "leverage", 0, "DOC L4618-4817 " + _P),
+    row("product emergency close", "close", 0, "DOC L10965, L10983 " + _P),
+    row("product entry past its expTime", "expired", 50036, "DOC L2387; SWITCH EXPTIME_CODE " + _P),
+    row("product entry in long/short mode", "hedge", 51000, "DOC L10783 " + _P),
+    row("product decoder reads the pushes", "stream", 0, "DOC L14468, L9447, L17944 (MV19 code)"),
+    row("product recon reads see the writes", "recon", 0, "DOC L12210, L13030, L3291 (MV18)"),
+)
+_PRODUCT_RESULTS: Final[Mapping[str, object]] = MappingProxyType(
+    {
+        "stop": "effective:0",
+        "take-profit": "ACCEPTED:conditional:live",
+        "trailing": "ACCEPTED:move_order_stop:live",
+        "cancel-order": "ACCEPTED:canceled",
+        "cancel-algo": "ACCEPTED:canceled",
+        "leverage": "ACCEPTED:10",
+        "close": "ACCEPTED:filled:0",
+        "stream": "order,position,fill,algo",
+        "recon": "SYNTHETICr1,3,3",
+    }
+)
+
+
+@pytest.mark.parametrize("case", PRODUCT, ids=cid)
+def test_product_write_path_rows(case: FidelityCase) -> None:
+    assert _PRODUCT[case.value]() == _PRODUCT_RESULTS.get(case.value, case.expected)
+
+
+# --- MV16 inventory and the meta-mutations ----------------------------------------------------
+
+
+def test_write_row_inventory() -> None:
+    groups = (
+        PLACE,
+        SIZE,
+        BAND,
+        EXEC,
+        PRELUDE,
+        MODE,
+        CANCEL,
+        ALGO,
+        CANCEL_ALGOS,
+        LEVER,
+        WRITE_FAULTS,
+        STREAMS,
+        PRODUCT,
+    )
+    cases = [case for group in groups for case in group]
+    assert len(cases) >= 90
+    assert len({(case.label, case.value) for case in cases}) == len(cases)
+    sources = ("DOC L", "LIVE", "SWITCH", "faults.py")
+    assert all(any(source in case.citation for source in sources) for case in cases)
+    unverified = [case for case in cases if "UNVERIFIED" in case.citation]
+    assert all("SWITCH" in case.citation for case in unverified)
+
+
+def test_write_switches_are_closed() -> None:
+    with pytest.raises(ValueError, match="closed"):
+        okx_profile(exptime_code=50038)
+    with pytest.raises(ValueError, match="boolean"):
+        okx_profile(caa_cancels_algos="yes")
+
+
+def test_meta_fo01_33_character_client_id_witness_bites(monkeypatch: pytest.MonkeyPatch) -> None:
+    """FO-01: a 33-character clOrdId accepted."""
+
+    def lenient(value: str) -> bool:
+        return value.isalnum() and len(value) <= 33
+
+    monkeypatch.setattr(FakeOKX, "_client_id_ok", staticmethod(lenient))
+    with pytest.raises(AssertionError):
+        test_place_order_rows(pick(PLACE, "clOrdId 33 alphanumerics (FO-01)"))
+
+
+def test_meta_fo02_long_short_reduce_only_witness_bites(monkeypatch: pytest.MonkeyPatch) -> None:
+    """FO-02: reduceOnly in long_short_mode accepted (as if it protected the position)."""
+
+    def everywhere(self: FakeOKX) -> bool:
+        del self
+        return True
+
+    monkeypatch.setattr(FakeOKX, "_reduce_only_applies", everywhere)
+    with pytest.raises(AssertionError):
+        test_reduce_only_and_mode_rows(
+            pick(MODE, "long/short: reduceOnly ignored, buy long opens (FO-02)")
+        )
+
+
+def _coins(record: Mapping[str, object], sz: Fraction) -> Fraction:
+    """FO-05: sz read as coins and converted to contracts."""
+    return sz / Fraction(str(record["ctVal"]))
+
+
+def test_meta_fo05_sz_as_coins_witness_bites(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(FakeOKX, "_contracts", staticmethod(_coins))
+    with pytest.raises(AssertionError):
+        test_size_in_contracts_rows(pick(SIZE, "sz 3 is 3 contracts (FO-05)"))
+    with pytest.raises(AssertionError):
+        test_size_in_contracts_rows(pick(SIZE, "sz not a multiple of lotSz (FO-05)"))
+
+
+def test_meta_fo05_product_entry_witness_bites(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(FakeOKX, "_contracts", staticmethod(_coins))
+    with pytest.raises(AssertionError):
+        test_product_write_path_rows(pick(PRODUCT, "product entry, sz in contracts (FO-05)"))
+
+
+def test_meta_mv16_duplicate_client_id_witness_bites(monkeypatch: pytest.MonkeyPatch) -> None:
+    def none_pending(self: FakeOKX) -> list[OkxOrder]:
+        del self
+        return []
+
+    monkeypatch.setattr(FakeOKX, "_pending_all", none_pending)
+    with pytest.raises(AssertionError):
+        test_place_order_rows(pick(PLACE, "clOrdId of a pending order"))
+
+
+def test_meta_mv16_reduce_trimmed_witness_bites(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A reduce-only order larger than the position accepted (trimmed instead of rejected)."""
+
+    def trimming(
+        self: FakeOKX, spec: OrderSpec, held: Fraction, counts: Callable[[OkxOrder], bool]
+    ) -> None:
+        del self, spec, held, counts
+
+    monkeypatch.setattr(FakeOKX, "_within", trimming)
+    with pytest.raises(AssertionError):
+        test_reduce_only_and_mode_rows(pick(MODE, "reduce-only larger than the position"))
+
+
+def test_meta_mv16_net_tp_and_sl_witness_bites(monkeypatch: pytest.MonkeyPatch) -> None:
+    """DOC L16713 ignored: a net conditional with TP and SL runs both legs."""
+
+    def both(algo: OkxAlgo) -> list[str]:
+        return [leg for leg, px in (("sl", algo.sl_trigger_px), ("tp", algo.tp_trigger_px)) if px]
+
+    monkeypatch.setattr(FakeOKX, "_legs_armed", staticmethod(both))
+    with pytest.raises(AssertionError):
+        test_algo_rows(pick(ALGO, "net conditional with TP and SL runs only the SL"))
+
+
+def test_meta_mv16_attached_before_fill_witness_bites(monkeypatch: pytest.MonkeyPatch) -> None:
+    """attachAlgoOrds live at placement (before the parent fills)."""
+    original = FakeOKX._admit
+
+    def eager(self: FakeOKX, spec: OrderSpec, now_ms: int) -> OkxOrder:
+        order = original(self, spec, now_ms)
+        if order.attach:
+            self._activate_attached(order, now_ms)
+        return order
+
+    monkeypatch.setattr(FakeOKX, "_admit", eager)
+    with pytest.raises(AssertionError):
+        test_algo_rows(pick(ALGO, "attachAlgoOrds before the parent fills"))
+
+
+def test_meta_mv16_exp_time_witness_bites(monkeypatch: pytest.MonkeyPatch) -> None:
+    def ignored(self: FakeOKX, request: OkxRequest, now_ms: int) -> None:
+        del self, request, now_ms
+
+    monkeypatch.setattr(FakeOKX, "_check_exp_time", ignored)
+    with pytest.raises(AssertionError):
+        test_write_prelude_rows(pick(PRELUDE, "expTime 1 ms before"))
+
+
+def test_meta_mv16_price_band_witness_bites(monkeypatch: pytest.MonkeyPatch) -> None:
+    def unbounded(self: FakeOKX, spec: OrderSpec, market: object) -> Fraction | None:
+        del self, market
+        return spec.px
+
+    monkeypatch.setattr(FakeOKX, "_band", unbounded)
+    with pytest.raises(AssertionError):
+        test_band_and_margin_rows(pick(BAND, "buy px above buyLmt"))
+
+
+def test_meta_mv16_positions_snapshot_witness_bites(monkeypatch: pytest.MonkeyPatch) -> None:
+    def silent(self: FakeOKX, session: OkxWsSession, arg: dict[str, str]) -> None:
+        del self, session, arg
+
+    monkeypatch.setattr(FakeOKX, "position_snapshot", silent)
+    with pytest.raises(AssertionError):
+        test_private_channel_rows(pick(STREAMS, "positions: snapshot on subscribe"))
+
+
+def test_meta_mv16_retention_witness_bites(monkeypatch: pytest.MonkeyPatch) -> None:
+    def forever(self: FakeOKX, order: OkxOrder) -> bool:
+        del self, order
+        return False
+
+    monkeypatch.setattr(FakeOKX, "_expired", forever)
+    with pytest.raises(AssertionError):
+        test_cancel_rows(pick(CANCEL, "unfilled canceled order at 2 h"))
+
+
+def _channel(document: Mapping[str, object]) -> object:
+    arg = document.get("arg")
+    return arg.get("channel") if isinstance(arg, dict) else None
+
+
+def test_determinism_trace_holds_one_write_and_its_fill() -> None:
+    document = json.loads(determinism_trace())
+    assert document["replies"][-2]["data"][0]["clOrdId"] == "SYNTHETICdet1"
+    pushes = [frame(text) for text in document["ws_private"]]
+    states = [
+        rows_of(push)[0]["state"]
+        for push in pushes
+        if _channel(push) == "orders" and "event" not in push
+    ]
+    assert states == ["live", "filled"]
+    assert [row["state"] for row in document["orders"] if row["clOrdId"] == "SYNTHETICdet1"] == [
+        "filled"
+    ]

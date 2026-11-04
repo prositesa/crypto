@@ -10,13 +10,23 @@ settles is a named ``OkxSwitches`` choice. Request logs are independent wire ora
 executes anything. Every /api/v5/asset path is recorded as FORBIDDEN_CALLED before any check.
 
 The order of the authentication checks is a model choice; each fidelity row changes one input.
-MV16 appends the write side (placement, cancel, algo orders, private channels) to this model.
+
+MV16 appends the WRITE side: POST place order, cancel order, order-algo (conditional, oco, trigger,
+move_order_stop), cancel-algos, set-leverage and Cancel All After, as the SafeBox signs and sends
+them (a JSON body with sorted keys, reduceOnly a Boolean, the expTime header), against a matching
+engine on explicit synthetic facts: ``set_market`` prices (BTC-USDT-SWAP defaults to its LIVE mark
+and price band), ``script_fills`` taker liquidity, ``fill`` maker fills, ``move`` for triggers and
+``tick`` for the Cancel All After clock. ``sz`` is contracts (DOC L10979). An accepted write
+changes state before its reply (sCode 0 is acceptance only, DOC L11404) and pushes the private
+orders and positions channels and the business orders-algo channel. What the DOC does not settle
+is a named MV16 switch of ``OkxSwitches``; a behaviour this model leaves out raises ValueError.
 """
 
 import copy
 import functools
 import hmac
 import json
+import re
 from collections import deque
 from collections.abc import Callable, Mapping
 from dataclasses import asdict, dataclass, field
@@ -27,6 +37,7 @@ from typing import Final, Literal
 from tests.contract.venue.faults import Fault, FaultKind, FaultSchedule, WireFaultError
 from tests.contract.venue.okx_wire_facts import (
     ALGO_KEYS,
+    ALGO_PUSH_KEYS,
     BALANCE_DETAIL_KEYS,
     BALANCE_KEYS,
     CONFIG_BOOLEANS,
@@ -35,12 +46,16 @@ from tests.contract.venue.okx_wire_facts import (
     DEFAULT_SWITCHES,
     DEMO_HEADER,
     DETAIL_BOOLEANS,
+    EXP_TIME_HEADER,
     FILL_KEYS,
     FORBIDDEN_PREFIX,
     HOUR_NS,
     INACTIVITY_MS,
+    JSON_CONTENT,
     ORDER_KEYS,
+    ORDER_PUSH_KEYS,
     POSITION_KEYS,
+    POSITION_PUSH_EXTRA,
     SYNTHETIC_ACCOUNT,
     TOLERANCE_MS,
     WS_ERRORS,
@@ -66,8 +81,10 @@ from tests.contract.venue.okx_wire_facts import (
     reply_body,
     rest_signature,
     signed_request,
+    signed_write,
     synthetic_key,
     under,
+    ws_login_frame,
     ws_op_frame,
 )
 from tests.contract.venue.wire_facts import RequestLog, WireReply, json_bytes
@@ -117,7 +134,12 @@ def _ids(value: str) -> None:
 
 @dataclass(slots=True)
 class OkxOrder:
-    """One order (DOC L12266 row); ``sz`` and ``acc_fill_sz`` are CONTRACTS (DOC trade/order)."""
+    """One order (DOC L12266 row); ``sz`` and ``acc_fill_sz`` are CONTRACTS (DOC trade/order).
+
+    MV16 fields (defaults keep a seeded MV11 row byte-identical): the write facts of a placed
+    order, its last fill (DOC L11999 fillPx/fillSz/tradeId/fillTime are the LAST fill), the
+    margin it holds frozen while it rests and when the model cancelled it (retention clock).
+    """
 
     ord_id: str
     cl_ord_id: str
@@ -132,6 +154,19 @@ class OkxOrder:
     reduce_only: bool = False
     c_time_ms: int = 0
     u_time_ms: int = 0
+    td_mode: str = "cross"
+    tag: str = ""
+    stp_mode: str = ""
+    pos_side: str = "net"
+    lever: str = ""
+    fee: Fraction | None = None
+    pnl: Fraction | None = None
+    algo_id: str = ""
+    algo_cl_ord_id: str = ""
+    attach: list[dict[str, str]] = field(default_factory=list)
+    last_fill: "OkxFill | None" = None
+    frozen: Fraction = Fraction(0)
+    canceled_ms: int | None = None
 
     def __post_init__(self) -> None:
         _ids(self.ord_id)
@@ -146,30 +181,67 @@ class OkxOrder:
 
     def row(self) -> dict[str, object]:
         row = _blank(ORDER_KEYS)
+        fill = self.last_fill
         row.update(
             {
                 "accFillSz": exact_text(self.acc_fill_sz),
-                "attachAlgoOrds": [],
+                "algoClOrdId": self.algo_cl_ord_id,
+                "algoId": self.algo_id,
+                "attachAlgoOrds": [dict(item) for item in self.attach],
                 "avgPx": _opt(self.avg_px),
                 "cTime": str(self.c_time_ms),
                 "category": "normal",
                 "clOrdId": self.cl_ord_id,
+                "fee": _opt(self.fee),
+                "feeCcy": "" if self.fee is None else "USDT",
+                "fillPx": "" if fill is None else exact_text(fill.fill_px),
+                "fillSz": "" if fill is None else exact_text(fill.fill_sz),
+                "fillTime": "" if fill is None else str(fill.fill_time_ms),
                 "instId": self.inst_id,
                 "instType": "SWAP",
                 "isTpLimit": "false",
+                "lever": self.lever,
                 "linkedAlgoOrd": {"algoId": ""},
                 "ordId": self.ord_id,
                 "ordType": self.ord_type,
-                "posSide": "net",
+                "pnl": _opt(self.pnl),
+                "posSide": self.pos_side,
                 "px": _opt(self.px),
                 "reduceOnly": "true" if self.reduce_only else "false",
                 "side": self.side,
                 "state": self.state,
+                "stpMode": self.stp_mode,
                 "sz": exact_text(self.sz),
-                "tdMode": "cross",
+                "tag": self.tag,
+                "tdMode": self.td_mode,
+                "tradeId": "" if fill is None else fill.trade_id,
                 "uTime": str(self.u_time_ms),
             }
         )
+        return row
+
+    def push_row(self, fill: "OkxFill | None") -> dict[str, object]:
+        """The orders-channel row (DOC L14659-14730): the REST facts on the push keys, and the
+        fill fields "for the current update" (DOC L14787-14789) only when ``fill`` is this one."""
+        rest = self.row()
+        row = _blank(ORDER_PUSH_KEYS)
+        row.update({name: value for name, value in rest.items() if name in row})
+        row.update({"code": "0", "msg": "", "amendResult": "", "lastPx": ""})
+        for name in ("fillPx", "fillSz", "fillTime", "tradeId"):
+            row[name] = ""
+        if fill is not None:
+            row.update(
+                {
+                    "execType": fill.exec_type,
+                    "fillFee": exact_text(fill.fee),
+                    "fillFeeCcy": fill.fee_ccy,
+                    "fillPnl": exact_text(fill.fill_pnl),
+                    "fillPx": exact_text(fill.fill_px),
+                    "fillSz": exact_text(fill.fill_sz),
+                    "fillTime": str(fill.fill_time_ms),
+                    "tradeId": fill.trade_id,
+                }
+            )
         return row
 
 
@@ -193,6 +265,27 @@ class OkxAlgo:
     reduce_only: bool = False
     c_time_ms: int = 0
     u_time_ms: int = 0
+    td_mode: str = "cross"
+    tag: str = ""
+    pos_side: str = "net"
+    sl_ord_px: str = ""
+    tp_ord_px: str = ""
+    trigger_px: Fraction | None = None
+    trigger_px_type: str = ""
+    ord_px: str = ""
+    callback_spread: str = ""
+    active_px: Fraction | None = None
+    move_trigger_px: Fraction | None = None
+    ord_id: str = ""
+    fail_code: str = ""
+    trigger_time_ms: int | None = None
+    actual_px: Fraction | None = None
+    actual_sz: Fraction | None = None
+    actual_side: str = ""
+    placed_position: Fraction | None = None
+    activated: bool = True
+    extreme: Fraction | None = None
+    above: bool = False
 
     def __post_init__(self) -> None:
         _ids(self.algo_id)
@@ -200,7 +293,7 @@ class OkxAlgo:
             self.side not in _SIDES
             or self.ord_type not in _ALGO_TYPES
             or self.state not in _ALGO_STATES
-            or self.sz <= 0
+            or (self.sz <= 0 and self.close_fraction != "1")
         ):
             raise ValueError("closed synthetic algo facts required")
 
@@ -208,30 +301,53 @@ class OkxAlgo:
         row = _blank(ALGO_KEYS)
         row.update(
             {
+                "activePx": _opt(self.active_px),
+                "actualPx": _opt(self.actual_px),
+                "actualSide": self.actual_side,
+                "actualSz": _opt(self.actual_sz),
                 "algoClOrdId": self.algo_cl_ord_id,
                 "algoId": self.algo_id,
                 "attachAlgoOrds": [],
                 "cTime": str(self.c_time_ms),
                 "callbackRatio": self.callback_ratio,
+                "callbackSpread": self.callback_spread,
                 "closeFraction": self.close_fraction,
+                "failCode": self.fail_code,
                 "instId": self.inst_id,
                 "instType": "SWAP",
                 "linkedOrd": {"ordId": ""},
-                "ordIdList": [],
+                "moveTriggerPx": _opt(self.move_trigger_px),
+                "ordId": self.ord_id,
+                "ordIdList": [self.ord_id] if self.ord_id else [],
+                "ordPx": self.ord_px,
                 "ordType": self.ord_type,
-                "posSide": "net",
+                "posSide": self.pos_side,
                 "reduceOnly": "true" if self.reduce_only else "false",
                 "side": self.side,
+                "slOrdPx": self.sl_ord_px,
                 "slTriggerPx": _opt(self.sl_trigger_px),
                 "slTriggerPxType": self.sl_trigger_px_type,
                 "state": self.state,
-                "sz": exact_text(self.sz),
-                "tdMode": "cross",
+                "sz": "" if self.close_fraction == "1" else exact_text(self.sz),
+                "tag": self.tag,
+                "tdMode": self.td_mode,
+                "tpOrdPx": self.tp_ord_px,
                 "tpTriggerPx": _opt(self.tp_trigger_px),
                 "tpTriggerPxType": self.tp_trigger_px_type,
+                "triggerPx": _opt(self.trigger_px),
+                "triggerPxType": self.trigger_px_type,
+                "triggerTime": "" if self.trigger_time_ms is None else str(self.trigger_time_ms),
                 "uTime": str(self.u_time_ms),
             }
         )
+        return row
+
+    def push_row(self) -> dict[str, object]:
+        """The orders-algo row (DOC L18135-18180): the REST facts on the push keys."""
+        rest = self.row()
+        row = _blank(ALGO_PUSH_KEYS)
+        row.update({name: value for name, value in rest.items() if name in row})
+        row.update({"amendResult": "", "amendPxOnTriggerType": "0", "isTradeBorrowMode": ""})
         return row
 
 
@@ -252,6 +368,7 @@ class OkxFill:
     fill_pnl: Fraction
     fill_time_ms: int
     ts_ms: int
+    exec_type: str = "T"
 
     def __post_init__(self) -> None:
         _ids(self.bill_id)
@@ -264,7 +381,7 @@ class OkxFill:
             {
                 "billId": self.bill_id,
                 "clOrdId": self.cl_ord_id,
-                "execType": "T",
+                "execType": self.exec_type,
                 "fee": exact_text(self.fee),
                 "feeCcy": self.fee_ccy,
                 "fillPnl": exact_text(self.fill_pnl),
@@ -296,6 +413,9 @@ class OkxPosition:
     upl: Fraction = Fraction(0)
     liq_px: Fraction | None = None
     u_time_ms: int = 0
+    pos_side: str = "net"
+    realized_pnl: Fraction | None = None
+    margin: Fraction | None = None
 
     def row(self, pos_id: str) -> dict[str, object]:
         row = _blank(POSITION_KEYS)
@@ -308,12 +428,14 @@ class OkxPosition:
                 "instType": "SWAP",
                 "lever": str(self.lever),
                 "liqPx": _opt(self.liq_px),
+                "margin": _opt(self.margin),
                 "markPx": exact_text(self.mark_px),
                 "mgnMode": self.mgn_mode,
                 "pos": exact_text(self.pos),
                 "posCcy": "",
                 "posId": pos_id,
-                "posSide": "net",
+                "posSide": self.pos_side,
+                "realizedPnl": _opt(self.realized_pnl),
                 "uTime": str(self.u_time_ms),
                 "upl": exact_text(self.upl),
             }
@@ -483,11 +605,11 @@ _UNMODELLED: Final = frozenset(
         FaultKind.ERROR_1007,
         FaultKind.LISTENKEY_EXPIRE,
         FaultKind.DISCONNECT_24H,
-        FaultKind.ALGO_REJECT,
         FaultKind.QUERY_LAG,
     }
 )
-"""FakeBinance fault names with no OKX read-side meaning: scheduling one is a test error."""
+"""FakeBinance fault names with no OKX meaning: scheduling one is a test error (MV16 models
+ALGO_REJECT: the next algo to trigger fails)."""
 STREAM_FAULTS: Final = frozenset(
     {
         FaultKind.STREAM_DROP,
@@ -510,6 +632,219 @@ _AFTER_FAULTS: Final[Mapping[FaultKind, int]] = MappingProxyType(
         FaultKind.HTTP_408: 50004,  # DOC L54111: "does not mean ... successful or failed"
     }
 )
+_WRITE_AFTER_FAULTS: Final[Mapping[FaultKind, int]] = MappingProxyType(
+    {
+        FaultKind.HTTP_503_UNKNOWN: 51149,  # DOC L54693, answered after the write executed
+        FaultKind.HTTP_408: 50004,  # DOC L54111
+    }
+)
+
+# --- MV16: the write side's routes, rules and synthetic market facts ----------------------------
+
+WRITE_ORDER: Final = "/api/v5/trade/order"
+WRITE_CANCEL: Final = "/api/v5/trade/cancel-order"
+WRITE_ALGO: Final = "/api/v5/trade/order-algo"
+WRITE_CANCEL_ALGOS: Final = "/api/v5/trade/cancel-algos"
+WRITE_LEVERAGE: Final = "/api/v5/account/set-leverage"
+WRITE_CAA: Final = "/api/v5/trade/cancel-all-after"
+
+
+@dataclass(frozen=True, slots=True)
+class WriteRoute:
+    """One write path: its DOC rate limit (requests per window, and what the window counts by)
+    and whether the expTime header applies (DOC L2397-2403: place and amend orders only)."""
+
+    limit: int
+    window_s: int
+    scope: Literal["INST", "UID", "TAG"]
+    exp_time: bool
+
+
+WRITE_ROUTES: Final[Mapping[str, WriteRoute]] = MappingProxyType(
+    {
+        WRITE_ORDER: WriteRoute(60, 2, "INST", exp_time=True),  # DOC L10715-10719, L2399
+        WRITE_CANCEL: WriteRoute(60, 2, "INST", exp_time=False),  # DOC L11318-11320
+        WRITE_ALGO: WriteRoute(20, 2, "INST", exp_time=False),  # DOC L16531-16535
+        WRITE_CANCEL_ALGOS: WriteRoute(20, 2, "INST", exp_time=False),  # DOC L16895-16897
+        WRITE_LEVERAGE: WriteRoute(20, 2, "UID", exp_time=False),  # DOC L4648-4650
+        WRITE_CAA: WriteRoute(1, 1, "TAG", exp_time=False),  # DOC L14189-14191
+    }
+)
+"""The closed write inventory: the product's five MV18 rows plus Cancel All After."""
+
+SWAP_ORDER_TYPES: Final = frozenset(
+    {"market", "limit", "post_only", "fok", "ioc", "optimal_limit_ioc"}
+)
+"""DOC L10785 (the SWAP order types this model executes)."""
+_PRICED: Final = frozenset({"limit", "post_only", "fok", "ioc"})
+"""DOC L10789: px is required for these."""
+_IMMEDIATE: Final = frozenset({"ioc", "fok", "optimal_limit_ioc"})
+"""DOC L10961-10965: the unfilled rest is cancelled at once."""
+_WRITE_ALGO_TYPES: Final = frozenset({"conditional", "oco", "trigger", "move_order_stop"})
+"""DOC L16670: the algo types this model places (chase, twap, smart_iceberg are not modelled)."""
+_TRIGGER_TYPES: Final = frozenset({"last", "index", "mark"})
+"""DOC L16695, L16703, L16760: the trigger price types (the default is last)."""
+_STP_MODES: Final = frozenset({"cancel_maker", "cancel_taker", "cancel_both"})
+"""DOC L10809 (the account default is cancel_maker)."""
+_CLIENT_ID: Final = re.compile(r"[A-Za-z0-9]{1,32}")
+"""DOC L10777, L16678: case-sensitive alphanumerics, up to 32 characters."""
+_TAG_TEXT: Final = re.compile(r"[A-Za-z0-9]{1,16}")
+"""DOC L10779, L16674, L14228: alphanumerics, up to 16 characters."""
+_PLAIN: Final = re.compile(r"[0-9]+(?:\.[0-9]+)?")
+_ATTACH_KEYS: Final = frozenset(
+    {
+        "attachAlgoClOrdId",
+        "tpTriggerPx",
+        "tpOrdPx",
+        "tpTriggerPxType",
+        "slTriggerPx",
+        "slOrdPx",
+        "slTriggerPxType",
+    }
+)
+"""DOC L10815-10835: the attachAlgoOrds fields this model keeps (TP/SL only)."""
+MARKET_PRICE: Final = "-1"
+"""DOC L16697, L16705: an ordPx of -1 executes at market when it triggers."""
+DEFAULT_LEVER: Final = 5
+"""SYNTHETIC account setting until a set-leverage write names one."""
+CANCEL_ALGOS_MAX: Final = 10
+"""DOC L16893: at most 10 algo orders per cancel-algos request (51406, DOC L55023)."""
+RETENTION_MS: Final = 2 * 3_600_000
+"""DOC L12481, L35237: an unfilled cancelled order is kept 2 hours."""
+CAA_SECONDS: Final = (10, 120)
+"""DOC L14226: timeOut is 0 (off) or 10 to 120 seconds."""
+ID_BASE: Final = 10_000_000
+"""SYNTHETIC origin of the ordId, algoId, billId and tradeId counter of the write side."""
+
+
+@dataclass(slots=True)
+class OkxMarket:
+    """The synthetic prices one instrument's write side matches and triggers against."""
+
+    mark: Fraction
+    last: Fraction
+    index: Fraction
+    buy_lmt: Fraction
+    sell_lmt: Fraction
+
+    def __post_init__(self) -> None:
+        values = (self.mark, self.last, self.index, self.buy_lmt, self.sell_lmt)
+        if any(type(value) is not Fraction or value <= 0 for value in values):
+            raise ValueError("positive exact synthetic prices required")
+        if self.sell_lmt > self.buy_lmt:
+            raise ValueError("a price band with sellLmt <= buyLmt required")
+
+    def feed(self, kind: str) -> Fraction:
+        """The price of one trigger price type (DOC L16760: last, index or mark)."""
+        return {"mark": self.mark, "last": self.last, "index": self.index}[kind]
+
+    def edge(self, side: str) -> Fraction:
+        """DOC L10965: the band edge (buyLmt for a buy, sellLmt for a sell)."""
+        return self.buy_lmt if side == "buy" else self.sell_lmt
+
+
+@functools.cache
+def _live_btc_market() -> tuple[Fraction, Fraction, Fraction]:
+    """LIVE mark_price_btc.json markPx and price_limit_btc.json buyLmt/sellLmt."""
+    mark = capture_objects("mark_price_btc.json")[0]["markPx"]
+    band = capture_objects("price_limit_btc.json")[0]
+    return Fraction(str(mark)), Fraction(str(band["buyLmt"])), Fraction(str(band["sellLmt"]))
+
+
+def market_default(inst_id: str) -> OkxMarket:
+    """BTC-USDT-SWAP's write prices: the LIVE mark and price band its reads serve, with last and
+    index SYNTHETIC copies of the mark; any other instrument needs ``set_market`` first."""
+    if inst_id != INST_ID:
+        raise ValueError("synthetic market facts required for " + inst_id)
+    mark, buy, sell = _live_btc_market()
+    return OkxMarket(mark, mark, mark, buy, sell)
+
+
+@dataclass(frozen=True, slots=True)
+class ScriptFill:
+    """One scripted taker fill a placement meets: contracts, price and the fee (OKX's sign)."""
+
+    sz: Fraction
+    px: Fraction
+    fee: Fraction = Fraction(0)
+
+    def __post_init__(self) -> None:
+        if any(type(value) is not Fraction for value in (self.sz, self.px, self.fee)):
+            raise ValueError("exact scripted fill required")
+        if self.sz <= 0 or self.px <= 0:
+            raise ValueError("positive scripted fill required")
+
+
+@dataclass(frozen=True, slots=True)
+class OrderSpec:
+    """One validated order the matching engine admits (a REST placement or a triggered child)."""
+
+    inst_id: str
+    td_mode: str
+    side: str
+    ord_type: str
+    sz: Fraction
+    px: Fraction | None
+    cl_ord_id: str
+    tag: str
+    reduce_only: bool
+    pos_side: str
+    stp_mode: str
+    amend_px: bool = False
+    attach: tuple[dict[str, str], ...] = ()
+    algo_id: str = ""
+    algo_cl_ord_id: str = ""
+
+
+def _rule(record: Mapping[str, object], name: str) -> Fraction:
+    return Fraction(str(record[name]))
+
+
+MONEY_PLACES: Final = 10
+"""SYNTHETIC precision of the model's derived numbers (averages, margins): half-even rounding to
+10 decimal places keeps every wire number an exact terminating decimal."""
+
+
+def money(value: Fraction) -> Fraction:
+    """``value`` rounded half-even to MONEY_PLACES decimal places (exact, never float)."""
+    scale = 10**MONEY_PLACES
+    return Fraction(round(value * scale), scale)
+
+
+def _refuse_constant(_: str) -> object:
+    raise ValueError("nonfinite JSON constant")
+
+
+def _unique_pairs(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    found: dict[str, object] = {}
+    for name, value in pairs:
+        if name in found:
+            raise ValueError("repeated JSON name")
+        found[name] = value
+    return found
+
+
+def _echo(body: Mapping[str, object], name: str) -> str:
+    value = body.get(name)
+    return value if type(value) is str else ""
+
+
+def _body_client(body: bytes) -> str | None:
+    """The clOrdId or algoClOrdId a raw write body names (best effort, for the request log)."""
+    try:
+        document: object = json.loads(body.decode("utf-8"))
+    except (ValueError, UnicodeDecodeError):
+        return None
+    if isinstance(document, list) and document:
+        document = document[0]
+    if not isinstance(document, dict):
+        return None
+    for name in ("clOrdId", "algoClOrdId"):
+        value = document.get(name)
+        if type(value) is str and value:
+            return value
+    return None
+
 
 type Handler = Callable[[dict[str, str]], list[object]]
 
@@ -557,6 +892,15 @@ class FakeOKX:
         self.world = instrument_world()
         self._windows: dict[tuple[str, ...], deque[int]] = {}
         self._captured: dict[str, dict[str, object]] = {}
+        self.markets: dict[str, OkxMarket] = {}
+        self.leverage: dict[tuple[str, str], int] = {}
+        self.hedged: dict[tuple[str, str], OkxPosition] = {}
+        self.scripted: dict[str, list[ScriptFill]] = {}
+        self.caa: dict[str, int] = {}
+        self._seq = ID_BASE
+        self._records: dict[str, Mapping[str, object]] = {
+            str(record["instId"]): record for record in self.world.records
+        }
         self._handlers: Mapping[str, Handler] = MappingProxyType(
             {
                 "/api/v5/public/time": self._time,
@@ -655,15 +999,27 @@ class FakeOKX:
         refused = {"code": "50030", "data": [], "msg": "SYNTHETIC FakeOKX forbidden route"}
         return WireReply(405, json_bytes(refused), ())
 
-    def _record(self, request: OkxRequest, params: dict[str, str], phase: str) -> None:
-        client = params.get("clOrdId", params.get("algoClOrdId"))
+    def _record(
+        self,
+        request: OkxRequest,
+        params: dict[str, str],
+        phase: str,
+        *,
+        write: bool = False,
+        executed: bool = False,
+    ) -> None:
+        client = (
+            _body_client(request.body)
+            if write
+            else params.get("clOrdId", params.get("algoClOrdId"))
+        )
         self.log.append(
             RequestLog(
                 request.method,
                 request.path,
                 client,
                 phase,
-                executed=False,
+                executed=executed,
                 params_sha256=request.params_hash,
             )
         )
@@ -679,24 +1035,32 @@ class FakeOKX:
         params = dict(pairs)
         if len(params) != len(pairs):
             raise ValueError("duplicate query name refused")
+        self._expire_caa(self.now()[0])
+        write = request.method == "POST" and request.path in WRITE_ROUTES
         fault = self.faults.take(request.method, request.path)
         if fault is not None and fault.kind in _UNMODELLED:
-            raise ValueError("FakeOKX read side does not model " + fault.kind.value)
+            raise ValueError("FakeOKX does not model " + fault.kind.value)
         if fault is not None and fault.kind is FaultKind.CONNECT_FAIL:
-            self._record(request, params, "CONNECT")
+            self._record(request, params, "CONNECT", write=write)
             raise WireFaultError("CONNECT", "CONNECT_FAIL")
+        executed = False
         try:
-            reply = WireReply(200, reply_body(self._answer(request, params, fault)), ())
+            if write:
+                reply, executed = self._write(request, fault)
+            else:
+                reply = WireReply(200, reply_body(self._answer(request, params, fault)), ())
         except OkxRefusalError as refusal:
             body = refusal.body(error_data=self.switches.error_data)
             reply = WireReply(refusal.status, json_bytes(body), ())
-        self._record(request, params, "READ")
-        return self._after_fault(reply, fault)
+        self._record(request, params, "WRITE" if write else "READ", write=write, executed=executed)
+        return self._after_fault(reply, fault, write=write)
 
     def _answer(
         self, request: OkxRequest, params: dict[str, str], fault: Fault | None
     ) -> list[object]:
         route = ROUTES.get(request.path)
+        if route is None and request.path in WRITE_ROUTES:
+            raise OkxRefusalError(50115)  # DOC L54275: a write path read with GET
         if route is None:
             raise OkxRefusalError(404, data=True)
         if request.method != "GET":
@@ -747,12 +1111,12 @@ class FakeOKX:
                 state.passphrase = "SYNTHETIC_ROTATED_" + str(now_ms)
 
     @staticmethod
-    def _after_fault(reply: WireReply, fault: Fault | None) -> WireReply:
+    def _after_fault(reply: WireReply, fault: Fault | None, *, write: bool = False) -> WireReply:
         if fault is None:
             return reply
         if fault.kind is FaultKind.DROP_RESPONSE:
             raise WireFaultError("READ", "DROP_RESPONSE")
-        code = _AFTER_FAULTS.get(fault.kind)
+        code = (_WRITE_AFTER_FAULTS if write else _AFTER_FAULTS).get(fault.kind)
         if code is None:
             return reply
         refusal = OkxRefusalError(code, data=True)
@@ -1077,11 +1441,17 @@ class FakeOKX:
         if params.get("instType", "SWAP") != "SWAP":
             return []
         wanted = set(params["instId"].split(",")) if params.get("instId") else None
-        return [
+        rows: list[object] = [
             position.row(str(900_000 + index))
             for index, (inst_id, position) in enumerate(sorted(self.positions.items()))
             if wanted is None or inst_id in wanted
         ]
+        rows += [  # MV16: long/short mode positions (DOC L3341 posSide long or short)
+            position.row(str(950_000 + index))
+            for index, ((inst_id, _), position) in enumerate(sorted(self.hedged.items()))
+            if wanted is None or inst_id in wanted
+        ]
+        return rows
 
     @staticmethod
     def _page[T](rows: list[T], ident: Callable[[T], str], params: dict[str, str]) -> list[T]:
@@ -1160,10 +1530,19 @@ class FakeOKX:
             for order in self.orders.values()
             if order.inst_id == inst_id
             and (order.ord_id == ord_id if ord_id else order.cl_ord_id == client)
+            and not self._expired(order)
         ]
         if not found:
             raise OkxRefusalError(51603)  # DOC L55131
         return [max(found, key=lambda row: int(row.ord_id)).row()]
+
+    def _expired(self, order: OkxOrder) -> bool:
+        """MV16: an order the MODEL cancelled with no fill is kept 2 hours (DOC L12481, L35237;
+        UNFILLED_CANCEL_RETENTION); a seeded read fact has no cancel time and stays."""
+        if self.switches.unfilled_cancel_retention != "DETAILS" or order.canceled_ms is None:
+            return False
+        unfilled = order.state == "canceled" and order.acc_fill_sz == 0
+        return unfilled and self.now()[0] - order.canceled_ms >= RETENTION_MS
 
     def _order_algo(self, params: dict[str, str]) -> list[object]:
         """DOC L17107-17131: algoId or algoClOrdId; absent is ALGO_ABSENT_CODE (UNVERIFIED)."""
@@ -1178,6 +1557,1303 @@ class FakeOKX:
         if not found:
             raise OkxRefusalError(self.switches.algo_absent_code)
         return [max(found, key=lambda row: int(row.algo_id)).row()]
+
+    # --- MV16 write side: synthetic market facts and scripted liquidity -----------------------
+
+    def market(self, inst_id: str) -> OkxMarket:
+        """The write prices of ``inst_id`` (``set_market``, else ``market_default``)."""
+        found = self.markets.get(inst_id)
+        if found is None:
+            found = market_default(inst_id)
+            self.markets[inst_id] = found
+        return found
+
+    def set_market(
+        self,
+        inst_id: str,
+        *,
+        mark: Fraction,
+        last: Fraction,
+        index: Fraction,
+        buy_lmt: Fraction,
+        sell_lmt: Fraction,
+    ) -> None:
+        """Replace the synthetic prices, then run the algo orders of ``inst_id`` against them."""
+        self.markets[inst_id] = OkxMarket(mark, last, index, buy_lmt, sell_lmt)
+        self._reprice(inst_id)
+
+    def move(
+        self,
+        inst_id: str,
+        *,
+        mark: Fraction | None = None,
+        last: Fraction | None = None,
+        index: Fraction | None = None,
+    ) -> None:
+        """Move the named price feeds (the band stays), then run the algo orders."""
+        current = self.market(inst_id)
+        self.set_market(
+            inst_id,
+            mark=current.mark if mark is None else mark,
+            last=current.last if last is None else last,
+            index=current.index if index is None else index,
+            buy_lmt=current.buy_lmt,
+            sell_lmt=current.sell_lmt,
+        )
+
+    def script_fills(self, cl_ord_id: str, fills: tuple[ScriptFill, ...]) -> None:
+        """The taker fills the next placement with ``cl_ord_id`` meets (none: no liquidity)."""
+        if not cl_ord_id or not fills or any(type(row) is not ScriptFill for row in fills):
+            raise ValueError("a client id and native scripted fills required")
+        self.scripted[cl_ord_id] = list(fills)
+
+    def fill(self, ord_id: str, sz: Fraction, px: Fraction, *, fee: Fraction) -> OkxFill:
+        """A scripted MAKER fill of a resting order (execType M, DOC L13087 field meaning)."""
+        order = self.orders[ord_id]
+        if order.state not in _OPEN_STATES or not 0 < sz <= order.sz - order.acc_fill_sz:
+            raise ValueError("invalid scripted maker fill")
+        if order.px is not None and (
+            (order.side == "buy" and px > order.px) or (order.side == "sell" and px < order.px)
+        ):
+            raise ValueError("a scripted fill violates the order price")
+        now_ms, _ = self.now()
+        return self._fill(order, sz, px, fee, "M", now_ms)
+
+    def tick(self) -> None:
+        """Apply the model clock: a due Cancel All After countdown fires (DOC L14187)."""
+        self._expire_caa(self.now()[0])
+
+    def _next_id(self) -> str:
+        self._seq += 1
+        return str(self._seq)
+
+    # --- MV16 write side: the request prelude (the order of the checks is a model choice) -----
+
+    def _write(self, request: OkxRequest, fault: Fault | None) -> tuple[WireReply, bool]:
+        route = WRITE_ROUTES[request.path]
+        now_ms, _ = self.now()
+        self._pre_fault(fault, request, now_ms)
+        now_ms, mono = self.now()
+        caller = self._authenticate(request, now_ms)
+        if self._in_maintenance(now_ms):
+            raise OkxRefusalError(self.switches.maintenance_code)
+        document = self._document(request)
+        if "trade" not in caller.perm.split(","):
+            raise OkxRefusalError(50120)  # DOC L1802 (Trade), L54283
+        if route.exp_time:
+            self._check_exp_time(request, now_ms)
+        self._write_rate(request.path, route, document, mono)
+        rows, executed = self._write_handler(request.path, document, now_ms)
+        return WireReply(200, self._envelope(request.path, rows, now_ms), ()), executed
+
+    def _write_handler(
+        self, path: str, document: object, now_ms: int
+    ) -> tuple[list[dict[str, object]], bool]:
+        if path == WRITE_ORDER:
+            return self._single(path, document, now_ms, self._place)
+        if path == WRITE_CANCEL:
+            return self._single(path, document, now_ms, self._cancel_request)
+        if path == WRITE_ALGO:
+            return self._single(path, document, now_ms, self._place_algo)
+        if path == WRITE_CANCEL_ALGOS:
+            return self._cancel_algos(document, now_ms)
+        if path == WRITE_LEVERAGE:
+            return self._set_leverage(self._object(document), now_ms)
+        return self._cancel_all_after(self._object(document), now_ms)
+
+    @staticmethod
+    def _document(request: OkxRequest) -> object:
+        content = request.header("Content-Type")
+        if content is None or content.split(";")[0].strip().lower() != JSON_CONTENT:
+            raise OkxRefusalError(50006)  # DOC L54115
+        if not request.body:
+            raise OkxRefusalError(50000)  # DOC L54105
+        try:
+            document: object = json.loads(
+                request.body.decode("utf-8"),
+                parse_constant=_refuse_constant,
+                object_pairs_hook=_unique_pairs,
+            )
+        except (ValueError, UnicodeDecodeError):
+            raise OkxRefusalError(50002) from None  # DOC L54109
+        return document
+
+    @staticmethod
+    def _object(document: object) -> dict[str, object]:
+        if not isinstance(document, dict):
+            raise OkxRefusalError(51000, params=("body",))
+        return document
+
+    def _check_exp_time(self, request: OkxRequest, now_ms: int) -> None:
+        """DOC L2387: not processed when the server time is AFTER expTime (EXPTIME_CODE)."""
+        raw = request.header(EXP_TIME_HEADER)
+        if raw is None:
+            return
+        if not raw.isascii() or not raw.isdigit():
+            raise OkxRefusalError(51000, params=(EXP_TIME_HEADER,))
+        if now_ms > int(raw):
+            raise OkxRefusalError(self.switches.exptime_code)
+
+    def _write_rate(self, path: str, route: WriteRoute, document: object, mono: int) -> None:
+        elements = document if isinstance(document, list) else [document]
+        keys: list[str] = []
+        for element in elements:
+            row = element if isinstance(element, dict) else {}
+            name = {"INST": "instId", "TAG": "tag", "UID": ""}[route.scope]
+            value = row.get(name, "") if name else ""
+            keys.append(value if type(value) is str else "")
+        span = route.window_s * NS_PER_S
+        for value in keys:
+            window = self._windows.setdefault((path, "POST", self.account.uid, value), deque())
+            while window and mono - window[0] >= span:
+                window.popleft()
+            if len(window) >= route.limit:
+                raise OkxRefusalError(50011)
+            window.append(mono)
+
+    def _single(
+        self,
+        path: str,
+        document: object,
+        now_ms: int,
+        act: Callable[[dict[str, object], int], tuple[dict[str, object], bool]],
+    ) -> tuple[list[dict[str, object]], bool]:
+        """One-item writes: a business refusal answers per item (code 1 and the sCode), unless
+        ERROR_FORM BY_STATUS and its DOC HTTP status is not 200 (then the top code decides)."""
+        body = self._object(document)
+        try:
+            item, executed = act(body, now_ms)
+        except OkxRefusalError as refusal:
+            if self.switches.error_form == "BY_STATUS" and refusal.status != 200:
+                raise
+            return [self._failed_item(path, body, refusal, now_ms)], False
+        return [item], executed
+
+    @staticmethod
+    def _failed_item(
+        path: str, body: Mapping[str, object], refusal: OkxRefusalError, now_ms: int
+    ) -> dict[str, object]:
+        common: dict[str, object] = {"sCode": str(refusal.code), "sMsg": refusal.message}
+        if path == WRITE_ORDER:  # DOC L10853-10861
+            return common | {
+                "clOrdId": _echo(body, "clOrdId"),
+                "ordId": "",
+                "subCode": refusal.sub,
+                "tag": _echo(body, "tag"),
+                "ts": str(now_ms),
+            }
+        if path == WRITE_CANCEL:  # DOC L11368-11373
+            return common | {
+                "clOrdId": _echo(body, "clOrdId"),
+                "ordId": _echo(body, "ordId"),
+                "ts": str(now_ms),
+            }
+        return common | {  # DOC L16860-16867, L16955-16961
+            "algoClOrdId": _echo(body, "algoClOrdId"),
+            "algoId": _echo(body, "algoId"),
+            "clOrdId": "",
+            "tag": _echo(body, "tag"),
+        }
+
+    @staticmethod
+    def _envelope(path: str, rows: list[dict[str, object]], now_ms: int) -> bytes:
+        """DOC L54101-54103: 0 every item succeeded, 1 every item failed, 2 some failed."""
+        codes = [row["sCode"] for row in rows if "sCode" in row]
+        top, message = "0", ""
+        if codes and all(code != "0" for code in codes):
+            top, message = "1", "Operation failed."
+        elif any(code != "0" for code in codes):
+            top, message = "2", "Bulk operation partially succeeded."
+        body: dict[str, object] = {"code": top, "data": rows, "msg": message}
+        if path in {WRITE_ORDER, WRITE_CANCEL}:  # DOC L10863-10864, L11376-11377
+            body |= {"inTime": str(now_ms * 1000), "outTime": str(now_ms * 1000)}
+        return json_bytes(body)
+
+    # --- MV16 write side: parameters --------------------------------------------------------
+
+    @staticmethod
+    def _text(body: Mapping[str, object], name: str, *, required: bool = False) -> str | None:
+        """A String parameter: absent or "" is None (50014 when required); any other JSON type
+        is a parameter error (the DOC types every value but the Boolean flags as String)."""
+        value = body.get(name)
+        if value is None or value == "":
+            if required:
+                raise OkxRefusalError(50014, params=(name,))  # DOC L54133
+            return None
+        if type(value) is not str:
+            raise OkxRefusalError(51000, params=(name,))
+        return value
+
+    def _need(self, body: Mapping[str, object], name: str) -> str:
+        value = self._text(body, name, required=True)
+        if value is None:  # pragma: no cover - _text raised
+            raise OkxRefusalError(50014, params=(name,))
+        return value
+
+    @staticmethod
+    def _flag(body: Mapping[str, object], name: str) -> bool:
+        """DOC L10797, L16709: reduceOnly is a JSON Boolean (default false)."""
+        value = body.get(name, False)
+        if type(value) is not bool:
+            raise OkxRefusalError(51000, params=(name,))
+        return value
+
+    @staticmethod
+    def _client_id_ok(value: str) -> bool:
+        """DOC L10777, L16678: up to 32 case-sensitive alphanumerics (FO-01)."""
+        return _CLIENT_ID.fullmatch(value) is not None
+
+    @staticmethod
+    def _price(text: str, name: str) -> Fraction:
+        if not _PLAIN.fullmatch(text) or Fraction(text) <= 0:
+            raise OkxRefusalError(51000, params=(name,))
+        return Fraction(text)
+
+    @staticmethod
+    def _contracts(record: Mapping[str, object], sz: Fraction) -> Fraction:
+        """DOC L10979: a FUTURES/SWAP sz IS the number of contracts (FO-05: never coins)."""
+        del record
+        return sz
+
+    def _size(self, record: Mapping[str, object], text: str) -> Fraction:
+        """DOC L38067-38069: a multiple of lotSz (51121) and at least minSz (51020)."""
+        if not _PLAIN.fullmatch(text):
+            raise OkxRefusalError(51000, params=("sz",))
+        contracts = self._contracts(record, Fraction(text))
+        if (contracts / _rule(record, "lotSz")).denominator != 1:
+            raise OkxRefusalError(51121)
+        if contracts < _rule(record, "minSz") or contracts <= 0:
+            raise OkxRefusalError(51020)
+        return contracts
+
+    def _instrument(self, inst_id: str) -> Mapping[str, object]:
+        """A served SWAP record (LIVE where captured): unknown 51001, preopen 51021 (the LIVE
+        DNA-USDT-SWAP record), any other non-live state 51022."""
+        record = self._records.get(inst_id)
+        if record is None:
+            raise OkxRefusalError(51001)  # DOC L54297
+        state = record.get("state")
+        if state == "preopen":
+            raise OkxRefusalError(51021)  # DOC L54391
+        if state != "live":
+            raise OkxRefusalError(51022)  # DOC L54393
+        return record
+
+    def _td_mode(self, value: str) -> None:
+        """DOC L10773, L10911 (cross for SWAP); isolated per ISOLATED_SWAP."""
+        if value == "isolated" and self.switches.isolated_swap:
+            return
+        if value != "cross":
+            raise OkxRefusalError(51000, params=("tdMode",))
+
+    def _pos_side(self, value: str | None) -> str:
+        """DOC L10783, L10933, L10949: net mode takes none or net; long/short needs long|short."""
+        if self.pos_mode == "net_mode":
+            if value not in {None, "net"}:
+                raise OkxRefusalError(51000, params=("posSide",))
+            return "net"
+        if value not in {"long", "short"}:
+            raise OkxRefusalError(51000, params=("posSide",))
+        return value
+
+    def _attach(self, value: object) -> tuple[dict[str, str], ...]:
+        if value is None:
+            return ()
+        if not isinstance(value, list) or not value:
+            raise OkxRefusalError(51000, params=("attachAlgoOrds",))
+        found: list[dict[str, str]] = []
+        for item in value:
+            if (
+                not isinstance(item, dict)
+                or not set(item) <= _ATTACH_KEYS
+                or any(type(text) is not str for text in item.values())
+                or not ({"slTriggerPx", "tpTriggerPx"} & set(item))
+            ):
+                raise OkxRefusalError(51000, params=("attachAlgoOrds",))
+            client = item.get("attachAlgoClOrdId", "")
+            if client and not self._client_id_ok(client):
+                raise OkxRefusalError(51000, params=("attachAlgoClOrdId",))
+            found.append({str(name): str(text) for name, text in item.items()})
+        return tuple(found)
+
+    # --- MV16 write side: place order (DOC L10711-11097) ------------------------------------
+
+    def _order_spec(self, body: Mapping[str, object]) -> OrderSpec:
+        inst_id = self._need(body, "instId")
+        td_mode = self._need(body, "tdMode")
+        side = self._need(body, "side")
+        ord_type = self._need(body, "ordType")
+        size = self._need(body, "sz")
+        record = self._instrument(inst_id)
+        self._td_mode(td_mode)
+        if side not in _SIDES:
+            raise OkxRefusalError(51000, params=("side",))
+        if ord_type not in SWAP_ORDER_TYPES:
+            raise OkxRefusalError(51000, params=("ordType",))
+        client = self._text(body, "clOrdId") or ""
+        if client and not self._client_id_ok(client):
+            raise OkxRefusalError(51000, params=("clOrdId",))
+        tag = self._text(body, "tag") or ""
+        if tag and _TAG_TEXT.fullmatch(tag) is None:
+            raise OkxRefusalError(51000, params=("tag",))
+        pos_side = self._pos_side(self._text(body, "posSide"))
+        sz = self._size(record, size)
+        px = self._price(self._need(body, "px"), "px") if ord_type in _PRICED else None
+        stp = self._text(body, "stpMode") or "cancel_maker"
+        if stp not in _STP_MODES:
+            raise OkxRefusalError(51000, params=("stpMode",))
+        if stp == "cancel_both" and ord_type == "fok":
+            raise OkxRefusalError(50016, params=("stpMode", "ordType"))  # DOC L11091
+        reduce_only = self._flag(body, "reduceOnly")
+        amend = self._text(body, "pxAmendType") or "0"
+        if amend not in {"0", "1"}:
+            raise OkxRefusalError(51000, params=("pxAmendType",))
+        return OrderSpec(
+            inst_id,
+            td_mode,
+            side,
+            ord_type,
+            sz,
+            px,
+            client,
+            tag,
+            reduce_only,
+            pos_side,
+            stp,
+            amend_px=amend == "1",
+            attach=self._attach(body.get("attachAlgoOrds")),
+        )
+
+    def _place(self, body: dict[str, object], now_ms: int) -> tuple[dict[str, object], bool]:
+        order = self._admit(self._order_spec(body), now_ms)
+        self._run_order(order, now_ms)
+        item: dict[str, object] = {  # DOC L10853-10861: no order state in the answer
+            "clOrdId": order.cl_ord_id,
+            "ordId": order.ord_id,
+            "sCode": "0",
+            "sMsg": "",
+            "subCode": "",
+            "tag": order.tag,
+            "ts": str(order.c_time_ms),
+        }
+        return item, True
+
+    def _pending(self, inst_id: str) -> list[OkxOrder]:
+        return [
+            order
+            for order in self.orders.values()
+            if order.inst_id == inst_id and order.state in _OPEN_STATES
+        ]
+
+    def _reduce_only_applies(self) -> bool:
+        """DOC L10797, L10991: reduceOnly applies to SWAP orders in NET mode only (FO-02)."""
+        return self.pos_mode == "net_mode"
+
+    def _held(self, inst_id: str, pos_side: str) -> Fraction:
+        """The signed net position, or the (positive) long or short position."""
+        if pos_side == "net":
+            found = self.positions.get(inst_id)
+        else:
+            found = self.hedged.get((inst_id, pos_side))
+        return Fraction(0) if found is None else found.pos
+
+    def _check_reduce(self, spec: OrderSpec) -> None:
+        """DOC L10983-10995: a reduce-only order never grows the position and is REJECTED, never
+        trimmed, when it (with the earlier reduce-only orders of its side) exceeds it."""
+        delta = spec.sz if spec.side == "buy" else -spec.sz
+        if spec.reduce_only and self._reduce_only_applies():
+            held = self._held(spec.inst_id, "net")
+            if held == 0:
+                raise OkxRefusalError(51169)  # DOC L54709
+            if held * delta > 0:
+                raise OkxRefusalError(51170)  # DOC L54711
+            self._within(spec, abs(held), lambda order: order.reduce_only)
+            return
+        if self.pos_mode != "long_short_mode":
+            return
+        if spec.reduce_only and self.switches.long_short_reduce_only == "REJECT_51205":
+            raise OkxRefusalError(51205)  # DOC L54759
+        if (spec.side == "sell") is not (spec.pos_side == "long"):
+            return  # opening long or short: reduceOnly protects nothing here (DOC L10993)
+        held = self._held(spec.inst_id, spec.pos_side)
+        if held == 0:
+            raise OkxRefusalError(51169)
+        self._within(spec, held, lambda order: order.pos_side == spec.pos_side)
+
+    def _within(self, spec: OrderSpec, held: Fraction, counts: Callable[[OkxOrder], bool]) -> None:
+        earlier = sum(
+            (
+                order.sz - order.acc_fill_sz
+                for order in self._pending(spec.inst_id)
+                if order.side == spec.side and counts(order)
+            ),
+            Fraction(0),
+        )
+        if spec.sz + earlier > held:
+            raise OkxRefusalError(self.switches.reduce_oversize_code)
+
+    def _band(self, spec: OrderSpec, market: OkxMarket) -> Fraction | None:
+        """DOC L10803, L54333: a buy above buyLmt or a sell below sellLmt is 51006 (pxAmendType
+        0, the default) or moved to the band edge (1); optimal_limit_ioc is at the edge."""
+        if spec.ord_type == "optimal_limit_ioc":
+            return market.edge(spec.side)
+        if spec.px is None:
+            return None
+        outside = (spec.side == "buy" and spec.px > market.buy_lmt) or (
+            spec.side == "sell" and spec.px < market.sell_lmt
+        )
+        if not outside:
+            return spec.px
+        if spec.amend_px:
+            return market.edge(spec.side)
+        limits = (exact_text(market.buy_lmt), exact_text(market.sell_lmt))
+        raise OkxRefusalError(51006, params=limits)
+
+    def _lever(self, inst_id: str, pos_side: str) -> int:
+        return self.leverage.get((inst_id, pos_side), DEFAULT_LEVER)
+
+    def _opening(self, spec: OrderSpec) -> Fraction:
+        """The contracts of ``spec`` that open exposure (they need margin; DOC L10713)."""
+        if spec.reduce_only and self._reduce_only_applies():
+            return Fraction(0)
+        if spec.pos_side != "net":
+            closes = (spec.side == "sell") is (spec.pos_side == "long")
+            return Fraction(0) if closes else spec.sz
+        held = self._held(spec.inst_id, "net")
+        delta = spec.sz if spec.side == "buy" else -spec.sz
+        closing = min(abs(held), spec.sz) if held * delta < 0 else Fraction(0)
+        return spec.sz - closing
+
+    def _usdt(self) -> OkxBalance:
+        found = self.balances.get("USDT")
+        if found is None:
+            found = OkxBalance("USDT", Fraction(0), Fraction(0))
+            self.balances["USDT"] = found
+        return found
+
+    def _adjust(self, *, avail: Fraction = Fraction(0), cash: Fraction = Fraction(0)) -> None:
+        if avail or cash:
+            balance = self._usdt()
+            balance.avail_bal += avail
+            balance.cash_bal += cash
+            balance.u_time_ms = self.now()[0]
+
+    def _admit(self, spec: OrderSpec, now_ms: int) -> OkxOrder:
+        """The business checks, then the order exists (state live, pushed on orders)."""
+        if spec.cl_ord_id and any(
+            order.cl_ord_id == spec.cl_ord_id for order in self._pending_all()
+        ):
+            raise OkxRefusalError(51016)  # DOC L10929, L54381
+        market = self.market(spec.inst_id)
+        self._check_reduce(spec)
+        px = self._band(spec, market)
+        record = self._records[spec.inst_id]
+        lever = self._lever(spec.inst_id, spec.pos_side)
+        margin = money(self._opening(spec) * _rule(record, "ctVal") * market.mark / lever)
+        available = self.balances["USDT"].avail_bal if "USDT" in self.balances else Fraction(0)
+        if margin > available:
+            raise OkxRefusalError(51008, params=("USDT",), sub="1001")  # DOC L54339
+        held = self.positions.get(spec.inst_id) if spec.pos_side == "net" else None
+        if held is not None and held.mgn_mode != spec.td_mode:
+            raise ValueError("one net position per instrument and margin mode is not modelled")
+        order = OkxOrder(
+            self._next_id(),
+            spec.cl_ord_id,
+            spec.inst_id,
+            spec.side,
+            spec.ord_type,
+            spec.sz,
+            px,
+            "live",
+            reduce_only=spec.reduce_only,
+            c_time_ms=now_ms,
+            u_time_ms=now_ms,
+            td_mode=spec.td_mode,
+            tag=spec.tag,
+            stp_mode=spec.stp_mode,
+            pos_side=spec.pos_side,
+            lever=str(lever),
+            algo_id=spec.algo_id,
+            algo_cl_ord_id=spec.algo_cl_ord_id,
+            attach=[dict(item) for item in spec.attach],
+            frozen=margin,
+        )
+        self._adjust(avail=-margin)
+        self.orders[order.ord_id] = order
+        self._push_order(order, None)
+        return order
+
+    def _pending_all(self) -> list[OkxOrder]:
+        return [order for order in self.orders.values() if order.state in _OPEN_STATES]
+
+    def _run_order(self, order: OkxOrder, now_ms: int) -> None:
+        """Match the scripted taker liquidity (DOC L10955-10965), then the unfilled rest."""
+        fills = self.scripted.pop(order.cl_ord_id, []) if order.cl_ord_id else []
+        market = self.market(order.inst_id)
+        bound = order.px if order.px is not None else market.edge(order.side)
+        for row in fills:
+            if (order.side == "buy" and row.px > bound) or (
+                order.side == "sell" and row.px < bound
+            ):
+                raise ValueError("a scripted fill crosses the order's price bound")
+        total = sum((row.sz for row in fills), Fraction(0))
+        if total > order.sz:
+            raise ValueError("scripted fills exceed the order size")
+        if order.ord_type == "post_only" and fills:
+            self._cancel(order, now_ms)  # DOC L10959: it would have executed
+            return
+        if order.ord_type == "fok" and total < order.sz:
+            self._cancel(order, now_ms)  # DOC L10961: never partially filled
+            return
+        for row in fills:
+            self._fill(order, row.sz, row.px, row.fee, "T", now_ms)
+        if order.state not in _OPEN_STATES:
+            return
+        if order.ord_type in _IMMEDIATE:
+            self._cancel(order, now_ms)  # DOC L10963, L10965
+        elif order.ord_type == "market":
+            if self.switches.market_rest_at_band:
+                order.px = market.edge(order.side)  # DOC L10957 (MARKET_REST_AT_BAND)
+                self._push_order(order, None)
+            else:
+                self._cancel(order, now_ms)
+
+    def _cancel(self, order: OkxOrder, now_ms: int) -> None:
+        """The order is canceled: its frozen margin is released; attached TP/SL orders are
+        discarded when nothing filled (DOC L11043) and generated after a partial fill (MODEL)."""
+        order.state = "canceled"
+        order.u_time_ms = now_ms
+        order.canceled_ms = now_ms
+        self._adjust(avail=order.frozen)
+        order.frozen = Fraction(0)
+        if order.acc_fill_sz > 0:
+            self._activate_attached(order, now_ms)
+        self._push_order(order, None)
+
+    def _fill(
+        self,
+        order: OkxOrder,
+        sz: Fraction,
+        px: Fraction,
+        fee: Fraction,
+        exec_type: str,
+        now_ms: int,
+    ) -> OkxFill:
+        record = self._records[order.inst_id]
+        remaining = order.sz - order.acc_fill_sz
+        released = money(order.frozen * sz / remaining)
+        order.frozen -= released
+        self._adjust(avail=released)
+        pnl = self._position_fill(order, sz, px, _rule(record, "ctVal"), now_ms)
+        self._adjust(avail=fee, cash=fee)
+        before = order.acc_fill_sz
+        order.avg_px = (
+            px if order.avg_px is None else money((order.avg_px * before + px * sz) / (before + sz))
+        )
+        order.acc_fill_sz = before + sz
+        order.fee = fee if order.fee is None else order.fee + fee
+        order.pnl = pnl if order.pnl is None else order.pnl + pnl
+        order.state = "filled" if order.acc_fill_sz == order.sz else "partially_filled"
+        order.u_time_ms = now_ms
+        fill = OkxFill(
+            self._next_id(),
+            self._next_id(),
+            order.ord_id,
+            order.cl_ord_id,
+            order.inst_id,
+            order.side,
+            sz,
+            px,
+            fee,
+            "USDT",
+            pnl,
+            now_ms,
+            now_ms + 1,  # DOC L13087: ts (record generated) differs from fillTime
+            exec_type,
+        )
+        self.fills.append(fill)
+        order.last_fill = fill
+        self._push_order(order, fill)
+        if order.state == "filled":
+            self._activate_attached(order, now_ms)
+        return fill
+
+    def _position_fill(
+        self, order: OkxOrder, sz: Fraction, px: Fraction, ct_val: Fraction, now_ms: int
+    ) -> Fraction:
+        """Net mode: signed contracts; long/short: the positive size of that side. Realized
+        PnL = closed contracts x ctVal x the price move (DOC L10979 notional, linear)."""
+        sign = -1 if order.pos_side == "short" else 1
+        current = self._position(order.inst_id, order.pos_side)
+        exposure = Fraction(0) if current is None else current.pos * sign
+        delta = sz if order.side == "buy" else -sz
+        closing = min(abs(exposure), sz) if exposure * delta < 0 else Fraction(0)
+        opening = sz - closing
+        realized = Fraction(0)
+        lever = int(order.lever) if order.lever else DEFAULT_LEVER
+        margin = Fraction(0) if current is None or current.margin is None else current.margin
+        if current is not None and closing:
+            entry = current.avg_px if current.avg_px is not None else px
+            realized = closing * ct_val * (px - entry) * (1 if exposure > 0 else -1)
+            freed = money(margin * closing / abs(exposure))
+            margin -= freed
+            self._adjust(avail=freed + realized, cash=realized)
+        new = exposure + delta
+        if opening:
+            added = money(opening * ct_val * px / lever)
+            margin += added
+            self._adjust(avail=-added)
+        pos_id = self._position_id(order.inst_id, order.pos_side)
+        market = self.market(order.inst_id)
+        if new == 0:
+            gone = OkxPosition(
+                order.inst_id,
+                Fraction(0),
+                None,
+                market.mark,
+                lever,
+                "isolated" if order.td_mode == "isolated" else "cross",
+                u_time_ms=now_ms,
+                pos_side=order.pos_side,
+                realized_pnl=realized
+                + (Fraction(0) if current is None else current.realized_pnl or Fraction(0)),
+                margin=Fraction(0),
+            )
+            self._store_position(order.inst_id, order.pos_side, None)
+            self._push_position(gone, pos_id, now_ms)
+            return realized
+        if current is None or exposure == 0 or exposure * new < 0:
+            entry_px = px
+        elif closing:
+            entry_px = current.avg_px if current.avg_px is not None else px
+        else:
+            base = current.avg_px if current.avg_px is not None else px
+            entry_px = money((abs(exposure) * base + sz * px) / abs(new))
+        realized_total = realized + (
+            Fraction(0) if current is None else current.realized_pnl or Fraction(0)
+        )
+        position = OkxPosition(
+            order.inst_id,
+            new * sign,
+            entry_px,
+            market.mark,
+            lever,
+            "isolated" if order.td_mode == "isolated" else "cross",
+            upl=new * ct_val * (market.mark - entry_px),
+            u_time_ms=now_ms,
+            pos_side=order.pos_side,
+            realized_pnl=realized_total,
+            margin=margin,
+        )
+        self._store_position(order.inst_id, order.pos_side, position)
+        self._push_position(position, self._position_id(order.inst_id, order.pos_side), now_ms)
+        return realized
+
+    def _position(self, inst_id: str, pos_side: str) -> OkxPosition | None:
+        if pos_side == "net":
+            return self.positions.get(inst_id)
+        return self.hedged.get((inst_id, pos_side))
+
+    def _store_position(self, inst_id: str, pos_side: str, position: OkxPosition | None) -> None:
+        if pos_side == "net":
+            if position is None:
+                self.positions.pop(inst_id, None)
+            else:
+                self.positions[inst_id] = position
+        elif position is None:
+            self.hedged.pop((inst_id, pos_side), None)
+        else:
+            self.hedged[inst_id, pos_side] = position
+
+    def _position_id(self, inst_id: str, pos_side: str) -> str:
+        """The posId of the positions read (net: 900000 + the sorted index; long/short:
+        950000 + it); a position about to close keeps the id it was read with."""
+        if pos_side == "net":
+            keys = sorted({*self.positions, inst_id})
+            return str(900_000 + keys.index(inst_id))
+        pairs = sorted({*self.hedged, (inst_id, pos_side)})
+        return str(950_000 + pairs.index((inst_id, pos_side)))
+
+    def _reprice(self, inst_id: str) -> None:
+        market = self.market(inst_id)
+        record = self._records.get(inst_id)
+        for position in [self.positions.get(inst_id)] + [
+            row for (name, _), row in self.hedged.items() if name == inst_id
+        ]:
+            if position is None or record is None:
+                continue
+            position.mark_px = market.mark
+            if position.avg_px is not None:
+                sign = -1 if position.pos_side == "short" else 1
+                move = market.mark - position.avg_px
+                position.upl = position.pos * sign * _rule(record, "ctVal") * move
+        self._run_algos(inst_id, self.now()[0])
+
+    # --- MV16 write side: cancel order (DOC L11314-11404) ----------------------------------
+
+    def _cancel_request(
+        self, body: dict[str, object], now_ms: int
+    ) -> tuple[dict[str, object], bool]:
+        inst_id = self._need(body, "instId")
+        ord_id, client = self._text(body, "ordId"), self._text(body, "clOrdId")
+        if ord_id is None and client is None:
+            raise OkxRefusalError(50015, params=("ordId", "clOrdId"))  # DOC L54135
+        pending = [
+            order
+            for order in self._pending(inst_id)
+            if (order.ord_id == ord_id if ord_id is not None else order.cl_ord_id == client)
+        ]
+        if not pending:
+            raise OkxRefusalError(51400)  # DOC L55009
+        order = max(pending, key=lambda row: int(row.ord_id))
+        self._cancel(order, now_ms)
+        item: dict[str, object] = {  # DOC L11368-11373; sCode 0 is acceptance (DOC L11404)
+            "clOrdId": order.cl_ord_id,
+            "ordId": order.ord_id,
+            "sCode": "0",
+            "sMsg": "",
+            "ts": str(now_ms),
+        }
+        return item, True
+
+    # --- MV16 write side: algo orders (DOC L16527-16889) -----------------------------------
+
+    def _place_algo(self, body: dict[str, object], now_ms: int) -> tuple[dict[str, object], bool]:
+        inst_id = self._need(body, "instId")
+        td_mode = self._need(body, "tdMode")
+        side = self._need(body, "side")
+        ord_type = self._need(body, "ordType")
+        record = self._instrument(inst_id)
+        self._td_mode(td_mode)
+        if side not in _SIDES:
+            raise OkxRefusalError(51000, params=("side",))
+        if ord_type not in _WRITE_ALGO_TYPES:
+            raise OkxRefusalError(51000, params=("ordType",))
+        client = self._text(body, "algoClOrdId") or ""
+        if client and not self._client_id_ok(client):
+            raise OkxRefusalError(51000, params=("algoClOrdId",))
+        if client and any(
+            algo.algo_cl_ord_id == client and algo.state in _ALGO_PENDING
+            for algo in self.algos.values()
+        ):
+            raise OkxRefusalError(51065)  # DOC L54533
+        tag = self._text(body, "tag") or ""
+        if tag and _TAG_TEXT.fullmatch(tag) is None:
+            raise OkxRefusalError(51000, params=("tag",))
+        pos_side = self._pos_side(self._text(body, "posSide"))
+        reduce_only = self._flag(body, "reduceOnly")
+        sz, fraction = self._algo_size(body, record, inst_id, pos_side, reduce_only)
+        if ord_type == "trigger" and (
+            self.pos_mode == "net_mode" and not self.switches.trigger_in_net_mode
+        ):
+            raise OkxRefusalError(51298)  # DOC L54881 (TRIGGER_IN_NET_MODE)
+        market = self.market(inst_id)
+        algo = OkxAlgo(
+            self._next_id(),
+            client,
+            inst_id,
+            ord_type,
+            side,
+            sz,
+            "live",
+            close_fraction=fraction,
+            reduce_only=reduce_only,
+            c_time_ms=now_ms,
+            u_time_ms=now_ms,
+            td_mode=td_mode,
+            tag=tag,
+            pos_side=pos_side,
+            placed_position=abs(self._held(inst_id, pos_side)) if fraction else None,
+        )
+        if ord_type in {"conditional", "oco"}:
+            self._legs(algo, body, market)
+        elif ord_type == "trigger":
+            self._trigger_leg(algo, body, market)
+        else:
+            self._trailing(algo, body, market)
+        self.algos[algo.algo_id] = algo
+        self._push_algo(algo)
+        item: dict[str, object] = {  # DOC L16860-16867
+            "algoClOrdId": client,
+            "algoId": algo.algo_id,
+            "clOrdId": "",
+            "sCode": "0",
+            "sMsg": "",
+            "tag": tag,
+        }
+        return item, True
+
+    def _algo_size(
+        self,
+        body: Mapping[str, object],
+        record: Mapping[str, object],
+        inst_id: str,
+        pos_side: str,
+        reduce_only: bool,
+    ) -> tuple[Fraction, str]:
+        """DOC L16672: sz or closeFraction; DOC L16680: closeFraction is only 1, needs
+        reduceOnly true when posSide is net (51328), one per position (51088)."""
+        size, fraction = self._text(body, "sz"), self._text(body, "closeFraction")
+        if size is None and fraction is None:
+            raise OkxRefusalError(50015, params=("sz", "closeFraction"))  # DOC L54135
+        if size is not None and fraction is not None:
+            raise OkxRefusalError(51000, params=("closeFraction",))
+        if size is not None:
+            return self._size(record, size), ""
+        if fraction != "1":
+            raise OkxRefusalError(51000, params=("closeFraction",))
+        if pos_side == "net" and not reduce_only:
+            raise OkxRefusalError(51328)  # DOC L54915
+        if any(
+            algo.close_fraction == "1"
+            and algo.inst_id == inst_id
+            and algo.pos_side == pos_side
+            and algo.state in _ALGO_PENDING
+            for algo in self.algos.values()
+        ):
+            raise OkxRefusalError(51088)  # DOC L54583
+        return Fraction(0), "1"
+
+    def _legs(self, algo: OkxAlgo, body: Mapping[str, object], market: OkxMarket) -> None:
+        """DOC L16691-16713: the TP and SL legs; an oco has both (DOC L16670)."""
+        stop, profit = self._text(body, "slTriggerPx"), self._text(body, "tpTriggerPx")
+        if stop is None and profit is None:
+            raise OkxRefusalError(51000, params=("slTriggerPx",))
+        if algo.ord_type == "oco" and (stop is None or profit is None):
+            raise OkxRefusalError(
+                51000, params=("tpTriggerPx" if profit is None else "slTriggerPx",)
+            )
+        for leg, trigger in (("sl", stop), ("tp", profit)):
+            if trigger is None:
+                continue
+            price = self._price(trigger, leg + "TriggerPx")
+            ord_px = self._need(body, leg + "OrdPx")
+            if ord_px != MARKET_PRICE:
+                self._price(ord_px, leg + "OrdPx")
+            kind = self._text(body, leg + "TriggerPxType") or "last"
+            if kind not in _TRIGGER_TYPES:
+                raise OkxRefusalError(51000, params=(leg + "TriggerPxType",))
+            self._direction(algo.side, leg, price, market, kind)
+            if leg == "sl":
+                algo.sl_trigger_px, algo.sl_ord_px, algo.sl_trigger_px_type = price, ord_px, kind
+            else:
+                algo.tp_trigger_px, algo.tp_ord_px, algo.tp_trigger_px_type = price, ord_px, kind
+
+    def _direction(
+        self, side: str, leg: str, trigger: Fraction, market: OkxMarket, kind: str
+    ) -> None:
+        """DOC L54843-54849: a TP or SL trigger on the wrong side of the price is refused."""
+        current = market.last if self.switches.trigger_check_price == "LAST" else market.feed(kind)
+        if leg == "sl":
+            if side == "sell" and trigger > current:
+                raise OkxRefusalError(51280)
+            if side == "buy" and trigger < current:
+                raise OkxRefusalError(51278)
+        elif side == "sell" and trigger < current:
+            raise OkxRefusalError(51279)
+        elif side == "buy" and trigger > current:
+            raise OkxRefusalError(51277)
+
+    def _trigger_leg(self, algo: OkxAlgo, body: Mapping[str, object], market: OkxMarket) -> None:
+        """DOC L16733-16760: triggerPx, orderPx (-1 market) and triggerPxType (default last)."""
+        trigger = self._price(self._need(body, "triggerPx"), "triggerPx")
+        ord_px = self._need(body, "orderPx")
+        if ord_px != MARKET_PRICE:
+            self._price(ord_px, "orderPx")
+        kind = self._text(body, "triggerPxType") or "last"
+        if kind not in _TRIGGER_TYPES:
+            raise OkxRefusalError(51000, params=("triggerPxType",))
+        algo.trigger_px, algo.ord_px, algo.trigger_px_type = trigger, ord_px, kind
+        algo.above = market.feed(kind) > trigger
+
+    def _trailing(self, algo: OkxAlgo, body: Mapping[str, object], market: OkxMarket) -> None:
+        """DOC L16788-16808: callbackRatio OR callbackSpread, and an optional activePx."""
+        ratio, spread = self._text(body, "callbackRatio"), self._text(body, "callbackSpread")
+        if ratio is not None and spread is not None:
+            raise OkxRefusalError(51000, params=("callbackSpread",))
+        if ratio is None and spread is None:
+            raise OkxRefusalError(50015, params=("callbackRatio", "callbackSpread"))
+        if ratio is not None:
+            if self._price(ratio, "callbackRatio") >= 1:
+                raise OkxRefusalError(51000, params=("callbackRatio",))
+            algo.callback_ratio = ratio
+        if spread is not None:
+            self._price(spread, "callbackSpread")
+            algo.callback_spread = spread
+        active = self._text(body, "activePx")
+        if active is not None:
+            algo.active_px = self._price(active, "activePx")
+            algo.activated = False
+        else:
+            algo.extreme = market.last
+            algo.move_trigger_px = self._trail_price(algo)
+
+    @staticmethod
+    def _trail_price(algo: OkxAlgo) -> Fraction:
+        """DOC L16792-16794: a sell trails the highest price down, a buy the lowest up."""
+        if algo.extreme is None:  # pragma: no cover - set when activated
+            raise ValueError("trailing extreme required")
+        if algo.callback_ratio:
+            ratio = Fraction(algo.callback_ratio)
+            return algo.extreme * (1 - ratio if algo.side == "sell" else 1 + ratio)
+        spread = Fraction(algo.callback_spread)
+        return algo.extreme - spread if algo.side == "sell" else algo.extreme + spread
+
+    def _run_algos(self, inst_id: str, now_ms: int) -> None:
+        if inst_id not in self.markets:
+            return
+        market = self.markets[inst_id]
+        for algo in sorted(self.algos.values(), key=lambda row: int(row.algo_id)):
+            if algo.inst_id != inst_id or algo.state not in _ALGO_PENDING:
+                continue
+            leg = self._fired(algo, market)
+            if leg is not None:
+                self._trigger(algo, leg, market, now_ms)
+
+    @staticmethod
+    def _legs_armed(algo: OkxAlgo) -> list[str]:
+        """DOC L16713: a NET conditional with both legs runs only the stop-loss."""
+        legs = ["sl"] if algo.sl_trigger_px is not None else []
+        if algo.tp_trigger_px is not None and (
+            algo.ord_type == "oco" or algo.sl_trigger_px is None or algo.pos_side != "net"
+        ):
+            legs.append("tp")
+        return legs
+
+    def _fired(self, algo: OkxAlgo, market: OkxMarket) -> str | None:
+        if algo.ord_type in {"conditional", "oco"}:
+            for leg in self._legs_armed(algo):
+                if leg == "sl":
+                    trigger, kind = algo.sl_trigger_px, algo.sl_trigger_px_type
+                else:
+                    trigger, kind = algo.tp_trigger_px, algo.tp_trigger_px_type
+                if trigger is None:  # pragma: no cover - armed legs have a trigger
+                    continue
+                price = market.feed(kind)
+                falls = (leg == "sl") is (algo.side == "sell")
+                if (price <= trigger) if falls else (price >= trigger):
+                    return leg
+            return None
+        if algo.ord_type == "trigger":
+            trigger = algo.trigger_px
+            if trigger is None:  # pragma: no cover - placed with one
+                return None
+            price = market.feed(algo.trigger_px_type)
+            return "trigger" if ((price <= trigger) if algo.above else (price >= trigger)) else None
+        return self._trail_fired(algo, market.last)
+
+    def _trail_fired(self, algo: OkxAlgo, last: Fraction) -> str | None:
+        """The trailing order follows the last price (MODEL: the DOC names "the market price")."""
+        sell = algo.side == "sell"
+        if not algo.activated:
+            active = algo.active_px
+            if active is None or not ((last >= active) if sell else (last <= active)):
+                return None
+            algo.activated, algo.extreme = True, last
+        extreme = algo.extreme if algo.extreme is not None else last
+        algo.extreme = max(extreme, last) if sell else min(extreme, last)
+        algo.move_trigger_px = self._trail_price(algo)
+        trigger = algo.move_trigger_px
+        return "trail" if ((last <= trigger) if sell else (last >= trigger)) else None
+
+    def _take_algo_reject(self) -> Fault | None:
+        for index, fault in enumerate(self.faults.pending):
+            if fault.kind is FaultKind.ALGO_REJECT:
+                return self.faults.pending.pop(index)
+        return None
+
+    def _trigger(self, algo: OkxAlgo, leg: str, market: OkxMarket, now_ms: int) -> None:
+        """The algo places its child order (DOC L16686, L16735, L16790); a child the engine
+        refuses leaves the algo order_failed with that failCode (DOC L17299). A market child
+        fills in full at the last price inside the band (MODEL)."""
+        algo.trigger_time_ms, algo.u_time_ms = now_ms, now_ms
+        fault = self._take_algo_reject()
+        if fault is not None:
+            algo.state, algo.fail_code = "order_failed", str(fault.value or 51008)
+            self._push_algo(algo)
+            return
+        size = algo.sz
+        if algo.close_fraction == "1":
+            held = abs(self._held(algo.inst_id, algo.pos_side))
+            limit = algo.placed_position if algo.placed_position is not None else held
+            size = held if self.switches.closefraction_rule == "AT_TRIGGER" else min(held, limit)
+        ord_px = {"sl": algo.sl_ord_px, "tp": algo.tp_ord_px, "trigger": algo.ord_px}.get(
+            leg, MARKET_PRICE
+        )
+        priced = ord_px != MARKET_PRICE
+        try:
+            child = self._admit_child(
+                OrderSpec(
+                    algo.inst_id,
+                    algo.td_mode,
+                    algo.side,
+                    "limit" if priced else "market",
+                    size,
+                    Fraction(ord_px) if priced else None,
+                    "",
+                    algo.tag,
+                    algo.reduce_only,
+                    algo.pos_side,
+                    "cancel_maker",
+                    algo_id=algo.algo_id,
+                    algo_cl_ord_id=algo.algo_cl_ord_id,
+                ),
+                now_ms,
+            )
+        except OkxRefusalError as refusal:
+            algo.state, algo.fail_code = "order_failed", str(refusal.code)
+            self._push_algo(algo)
+            return
+        algo.state, algo.ord_id, algo.actual_sz = "effective", child.ord_id, size
+        algo.actual_side = leg if leg in {"sl", "tp"} else ""
+        if not priced:
+            price = min(max(market.last, market.sell_lmt), market.buy_lmt)
+            self._fill(child, child.sz, price, Fraction(0), "T", now_ms)
+            algo.actual_px = price
+        else:
+            algo.actual_px = child.px
+        self._push_algo(algo)
+
+    def _admit_child(self, spec: OrderSpec, now_ms: int) -> OkxOrder:
+        """A closeFraction algo finding no position has nothing to close (51169)."""
+        if spec.sz <= 0:
+            raise OkxRefusalError(51169)
+        return self._admit(spec, now_ms)
+
+    def _activate_attached(self, order: OkxOrder, now_ms: int) -> None:
+        """DOC L11043-11045, L10817: attached TP/SL become live algo orders only once the
+        parent filled; the attachAlgoClOrdId becomes their algoClOrdId."""
+        attach, order.attach = order.attach, []
+        for item in attach:
+            algo = OkxAlgo(
+                self._next_id(),
+                item.get("attachAlgoClOrdId", ""),
+                order.inst_id,
+                "conditional",
+                "sell" if order.side == "buy" else "buy",
+                order.acc_fill_sz or order.sz,
+                "live",
+                reduce_only=True,
+                c_time_ms=now_ms,
+                u_time_ms=now_ms,
+                td_mode=order.td_mode,
+                tag=order.tag,
+                pos_side=order.pos_side,
+            )
+            for leg in ("sl", "tp"):
+                trigger = item.get(leg + "TriggerPx")
+                if trigger is None:
+                    continue
+                kind = item.get(leg + "TriggerPxType", "last")
+                ord_px = item.get(leg + "OrdPx", MARKET_PRICE)
+                if leg == "sl":
+                    algo.sl_trigger_px, algo.sl_ord_px = Fraction(trigger), ord_px
+                    algo.sl_trigger_px_type = kind
+                else:
+                    algo.tp_trigger_px, algo.tp_ord_px = Fraction(trigger), ord_px
+                    algo.tp_trigger_px_type = kind
+            self.algos[algo.algo_id] = algo
+            self._push_algo(algo)
+
+    # --- MV16 write side: cancel algos (DOC L16891-16981) ----------------------------------
+
+    def _cancel_algos(self, document: object, now_ms: int) -> tuple[list[dict[str, object]], bool]:
+        """DOC L16893: an array of at most 10; each item answers its own sCode (code 2 when
+        some failed, DOC L54103)."""
+        if not isinstance(document, list) or not document:
+            raise OkxRefusalError(51000, params=("body",))
+        if len(document) > CANCEL_ALGOS_MAX:
+            raise OkxRefusalError(51406, params=(str(CANCEL_ALGOS_MAX),))
+        items: list[dict[str, object]] = []
+        executed = False
+        for element in document:
+            body = element if isinstance(element, dict) else {}
+            try:
+                items.append(self._cancel_one_algo(element, now_ms))
+                executed = True
+            except OkxRefusalError as refusal:
+                items.append(self._failed_item(WRITE_CANCEL_ALGOS, body, refusal, now_ms))
+        return items, executed
+
+    def _cancel_one_algo(self, element: object, now_ms: int) -> dict[str, object]:
+        body = self._object(element)
+        inst_id = self._need(body, "instId")
+        algo_id, client = self._text(body, "algoId"), self._text(body, "algoClOrdId")
+        if algo_id is None and client is None:
+            raise OkxRefusalError(50015, params=("algoId", "algoClOrdId"))
+        found = [
+            algo
+            for algo in self.algos.values()
+            if algo.inst_id == inst_id
+            and algo.state in _ALGO_PENDING
+            and (algo.algo_id == algo_id if algo_id is not None else algo.algo_cl_ord_id == client)
+        ]
+        if not found:
+            raise OkxRefusalError(self.switches.algo_absent_code)
+        algo = max(found, key=lambda row: int(row.algo_id))
+        if algo.ord_type == "move_order_stop" and not self.switches.cancel_algos_trailing:
+            raise OkxRefusalError(51000, params=("algoId",))
+        algo.state, algo.u_time_ms = "canceled", now_ms
+        self._push_algo(algo)
+        return {
+            "algoClOrdId": algo.algo_cl_ord_id,
+            "algoId": algo.algo_id,
+            "clOrdId": "",
+            "sCode": "0",
+            "sMsg": "",
+            "tag": algo.tag,
+        }
+
+    # --- MV16 write side: set leverage (DOC L4618-4821) and Cancel All After (L14185-14258) --
+
+    def _set_leverage(
+        self, body: dict[str, object], now_ms: int
+    ) -> tuple[list[dict[str, object]], bool]:
+        """Every refusal answers at the top level (the answer has no sCode, DOC L4794-4817)."""
+        del now_ms
+        lever_text = self._need(body, "lever")
+        mode = self._need(body, "mgnMode")
+        inst_id = self._need(body, "instId")
+        record = self._instrument(inst_id)
+        if mode not in {"isolated", "cross"} or (
+            mode == "isolated" and not self.switches.isolated_swap
+        ):
+            raise OkxRefusalError(51000, params=("mgnMode",))
+        if not lever_text.isascii() or not lever_text.isdigit() or int(lever_text) < 1:
+            raise OkxRefusalError(51000, params=("lever",))
+        if int(lever_text) > int(str(record["lever"])):
+            raise OkxRefusalError(59102)  # DOC L2822 (max leverage), L55761
+        pos_side = self._text(body, "posSide")
+        if self.pos_mode == "long_short_mode" and mode == "isolated":
+            if pos_side not in {"long", "short"}:
+                raise OkxRefusalError(51000, params=("posSide",))  # DOC L4790
+            sides: tuple[str, ...] = (pos_side,)
+        else:
+            if pos_side not in {None, "net"}:
+                raise OkxRefusalError(51000, params=("posSide",))
+            sides = ("net", "long", "short")
+        for name in sides:
+            self.leverage[inst_id, name] = int(lever_text)
+            position = self._position(inst_id, name)
+            if position is not None:
+                position.lever = int(lever_text)
+        row: dict[str, object] = {
+            "instId": inst_id,
+            "lever": lever_text,
+            "mgnMode": mode,
+            "posSide": pos_side or "net",
+        }
+        return [row], True
+
+    def _cancel_all_after(
+        self, body: dict[str, object], now_ms: int
+    ) -> tuple[list[dict[str, object]], bool]:
+        """DOC L14226-14252: timeOut 0 (off) or 10-120 s; times in seconds (DOC L14237)."""
+        raw = self._need(body, "timeOut")
+        tag = self._text(body, "tag") or ""
+        if tag and _TAG_TEXT.fullmatch(tag) is None:
+            raise OkxRefusalError(51000, params=("tag",))
+        if not raw.isascii() or not raw.isdigit():
+            raise OkxRefusalError(51000, params=("timeOut",))
+        seconds = int(raw)
+        low, high = CAA_SECONDS
+        if seconds != 0 and not low <= seconds <= high:
+            raise OkxRefusalError(51000, params=("timeOut",))
+        if seconds == 0:
+            self.caa.pop(tag, None)
+            trigger = "0"
+        else:
+            self.caa[tag] = now_ms + seconds * 1000
+            trigger = str(self.caa[tag] // 1000)
+        return [{"tag": tag, "triggerTime": trigger, "ts": str(now_ms // 1000)}], True
+
+    def _expire_caa(self, now_ms: int) -> None:
+        """DOC L14187, L14256: a due countdown cancels the pending orders (of its tag, or all
+        for the account level); algo orders only with CAA_CANCELS_ALGOS."""
+        for tag, due in sorted(self.caa.items()):
+            if now_ms < due:
+                continue
+            del self.caa[tag]
+            for order in sorted(self._pending_all(), key=lambda row: int(row.ord_id)):
+                if not tag or order.tag == tag:
+                    self._cancel(order, due)
+            if not self.switches.caa_cancels_algos:
+                continue
+            for algo in sorted(self.algos.values(), key=lambda row: int(row.algo_id)):
+                if algo.state in _ALGO_PENDING and (not tag or algo.tag == tag):
+                    algo.state, algo.u_time_ms = "canceled", due
+                    self._push_algo(algo)
+
+    # --- MV16 private channels (orders, positions; orders-algo on business) -----------------
+
+    def _subscribers(
+        self, channel: str, inst_id: str
+    ) -> list[tuple["OkxWsSession", dict[str, str]]]:
+        route = "business" if channel in BUSINESS_PRIVATE else "private"
+        family = inst_id.removesuffix("-SWAP")
+        found: list[tuple[OkxWsSession, dict[str, str]]] = []
+        for session in self.sessions:
+            if session.closed or session.route != route or session.logged_in is None:
+                continue
+            found.extend(
+                (session, arg)
+                for arg in session.subscriptions
+                if arg.get("channel") == channel
+                and arg.get("instType", "") in {"SWAP", "ANY"}
+                and arg.get("instId", inst_id) == inst_id
+                and arg.get("instFamily", family) == family
+            )
+        return found
+
+    def _push(
+        self,
+        channel: str,
+        inst_id: str,
+        data: list[dict[str, object]],
+        extra: Mapping[str, object] | None = None,
+    ) -> None:
+        for session, arg in self._subscribers(channel, inst_id):
+            frame: dict[str, object] = {"arg": arg | {"uid": self.account.uid}, "data": data}
+            frame.update(extra or {})
+            session.deliver(json_bytes(frame).decode("utf-8"))
+
+    def _push_order(self, order: OkxOrder, fill: OkxFill | None) -> None:
+        """DOC L14468: every new order and every update; never a snapshot."""
+        self._push("orders", order.inst_id, [order.push_row(fill)])
+
+    def _push_algo(self, algo: OkxAlgo) -> None:
+        """DOC L17944-17948: orders-algo on the business URL; never a snapshot."""
+        self._push("orders-algo", algo.inst_id, [algo.push_row()])
+
+    @staticmethod
+    def _position_push_row(position: OkxPosition, pos_id: str) -> dict[str, object]:
+        row = position.row(pos_id)
+        row.update(dict.fromkeys(POSITION_PUSH_EXTRA, str(position.u_time_ms)))
+        return row
+
+    def _push_position(self, position: OkxPosition, pos_id: str, now_ms: int) -> None:
+        """DOC L9447, L9923-9927: an event_update carries the changed position only."""
+        del now_ms
+        row = self._position_push_row(position, pos_id)
+        self._push("positions", position.inst_id, [row], {"eventType": "event_update"})
+
+    def position_snapshot(self, session: "OkxWsSession", arg: dict[str, str]) -> None:
+        """DOC L9447, L9642-9644, L10087: the initial snapshot of the non-zero positions."""
+        rows: list[dict[str, object]] = []
+        for index, (inst_id, position) in enumerate(sorted(self.positions.items())):
+            if position.pos != 0 and arg.get("instId", inst_id) == inst_id:
+                rows.append(self._position_push_row(position, str(900_000 + index)))
+        for index, (pair, position) in enumerate(sorted(self.hedged.items())):
+            if position.pos != 0 and arg.get("instId", pair[0]) == pair[0]:
+                rows.append(self._position_push_row(position, str(950_000 + index)))
+        frame: dict[str, object] = {
+            "arg": arg | {"uid": self.account.uid},
+            "curPage": 1,
+            "data": rows,
+            "eventType": "snapshot",
+            "lastPage": True,
+        }
+        session.deliver(json_bytes(frame).decode("utf-8"))
 
     # --- WebSocket -----------------------------------------------------------------------------
 
@@ -1417,6 +3093,8 @@ class OkxWsSession:
             if type(request_id) is str:
                 ack["id"] = request_id
             self._push(json_bytes(ack).decode("utf-8"))
+            if op == "subscribe" and self.route == "private" and arg.get("channel") == "positions":
+                self.venue.position_snapshot(self, arg)  # MV16: DOC L9447 initial snapshot
 
     def _login_failure(self, code: int, **values: str) -> None:
         generic = self.venue.switches.login_failure == "GENERIC_60009"
@@ -1572,6 +3250,35 @@ _TRACE_READS: Final = (
 )
 
 
+TRACE_CLIENT: Final = "SYNTHETICdet1"
+
+
+def _trace_write(venue: FakeOKX, key: OkxKey, replies: list[object]) -> list[str]:
+    """MV16: one ioc buy of 2 contracts (BTC's LIVE band) meeting a scripted fill, watched on
+    the orders and positions channels of a logged-in private session."""
+    private = venue.connect_ws("/ws/v5/private")
+    frames = list(private.receive(ws_login_frame(key, world_ms(venue) // 1000)))
+    channels = [
+        {"channel": "orders", "instType": "SWAP"},
+        {"channel": "positions", "instType": "SWAP"},
+    ]
+    frames += private.receive(ws_op_frame("subscribe", channels, "2"))
+    venue.script_fills(TRACE_CLIENT, (ScriptFill(Fraction(2), Fraction(82000), Fraction(-1, 10)),))
+    order = {
+        "clOrdId": TRACE_CLIENT,
+        "instId": INST_ID,
+        "ordType": "ioc",
+        "px": "82000",
+        "side": "buy",
+        "sz": "2",
+        "tdMode": "cross",
+    }
+    request = signed_write(WRITE_ORDER, order, key=key, timestamp_ms=world_ms(venue))
+    replies.append(venue.handle(request).json())
+    frames += private.poll()
+    return frames
+
+
 def determinism_trace() -> bytes:
     """A bounded deterministic FakeOKX scenario as canonical JSON bytes (MV11 hash-seed oracle)."""
     venue, clock = okx_world()
@@ -1614,6 +3321,7 @@ def determinism_trace() -> bytes:
     frames += session.receive("ping")
     venue.publish("/ws/v5/public", {"channel": "tickers", "instId": INST_ID}, [{"last": "1"}])
     frames += session.poll()
+    private = _trace_write(venue, key, replies)
     clock.advance_ns(WS_IDLE_NS + NS_PER_MS)
     frames += session.poll()
     clock.advance_ns(INACTIVITY_MS * NS_PER_MS + 60 * NS_PER_S)
@@ -1629,5 +3337,10 @@ def determinism_trace() -> bytes:
             "forbidden": [list(row) for row in venue.forbidden],
             "ws": frames,
             "ws_close": session.close_code,
+            "ws_private": private,
+            "orders": [order.row() for _, order in sorted(venue.orders.items())],
+            "positions": [
+                position.row(inst_id) for inst_id, position in sorted(venue.positions.items())
+            ],
         }
     )

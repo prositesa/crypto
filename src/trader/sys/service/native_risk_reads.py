@@ -5,8 +5,6 @@ The original registered wait bounds all synchronous Store observations together.
 """
 
 # ruff: noqa: SLF001 -- Composition pins the existing native publication and writer.
-import sqlite3
-
 from trader.risk.durable_repository import DurableRiskRepository, NativeFinancialStore
 from trader.risk.memory_store import InvalidCommit
 from trader.store.audit_db import AuditIntegrityError
@@ -30,6 +28,9 @@ class NativeRiskReads:
             or type(publication) is not DurableRiskPublication
         ):
             raise ValueError("ADMIN_NATIVE_RISK_OWNER_REQUIRED")
+        wait_ms = runtime.journal_timeout_ms
+        if type(wait_ms) is not int or wait_ms <= 0:
+            raise ValueError("ADMIN_NATIVE_RISK_WAIT_REQUIRED")
         owner = runtime.core_writer
         repository, store = publication.repository, publication._store
         if (
@@ -45,13 +46,19 @@ class NativeRiskReads:
         self._runtime, self._publication = runtime, publication
         self._owner, self._repository, self._store = owner, repository, store
         self._clock = runtime.clock
+        self._wait_ms = wait_ms
 
     def states(self) -> tuple[RiskState, ...] | None:
         """One coherent existing LIVE view; unavailable on drift, failure or lateness."""
         started = self._clock.monotonic_ns()
-        if type(started) is not int or started < 0:
+        if (
+            type(self._runtime.journal_timeout_ms) is not int
+            or self._runtime.journal_timeout_ms != self._wait_ms
+            or type(started) is not int
+            or started < 0
+        ):
             return None
-        deadline = started + self._runtime.journal_timeout_ms * _NS_PER_MS
+        deadline = started + self._wait_ms * _NS_PER_MS
         try:
             if (
                 self._runtime.clock is not self._clock
@@ -83,7 +90,6 @@ class NativeRiskReads:
             AuditWriteError,
             InvalidCommit,
             AuditIntegrityError,
-            sqlite3.Error,
             StoreError,
             MigrationError,
             WriterClosedError,

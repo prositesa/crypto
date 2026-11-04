@@ -22,6 +22,7 @@ whole payload, so those costs still grow with the retained H1 items (see ``durab
 from __future__ import annotations
 
 import hashlib
+import sqlite3
 from dataclasses import dataclass
 from typing import Final
 from weakref import WeakKeyDictionary
@@ -223,7 +224,10 @@ class RiskPublicationRepository:
             row = RiskPublicationRepository._read(self, writer)
             return None if row is None else row.sha256
 
-        return self.owner.call(read, wait_timeout_ms=timeout_ms)
+        try:
+            return self.owner.call(read, wait_timeout_ms=timeout_ms)
+        except sqlite3.Error:
+            raise AuditWriteError("DB_FINANCIAL_READ_FAILED") from None
 
     def native_binding(self) -> NativeFinancialStore:
         self._verify_native_owner()

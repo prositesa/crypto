@@ -10,6 +10,7 @@ import pytest
 
 from tests.unit.execution.test_reservations_handoff import handoff_rig
 from trader.store.repos.risk_publication import RiskPublicationRepository
+from trader.store.writer_thread import WriterThread
 from trader.sys.service.native_risk_reads import NativeRiskReads
 from trader_domain.clock import ManualClock
 from trader_domain.risk_intent import RiskBook
@@ -113,6 +114,36 @@ def test_actual_financial_head_deletion_refuses_old_ram_snapshot(tmp_path: Path)
         assert reads.states() is None
 
 
+def test_missing_financial_table_is_translated_inside_store(tmp_path: Path) -> None:
+    with handoff_rig(tmp_path) as rig:
+        reads = NativeRiskReads(rig.runtime, rig.durable)
+        rig.runtime.core_writer.call(lambda writer: writer.execute("DROP TABLE risk_publication"))
+        assert reads.states() is None
+
+
+@pytest.mark.parametrize("changed", [True, 0, -1, None, "500", 501])
+def test_wait_kind_or_value_drift_refuses_before_any_writer_call(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, changed: object
+) -> None:
+    with handoff_rig(tmp_path) as rig:
+        reads = NativeRiskReads(rig.runtime, rig.durable)
+        original = rig.runtime.journal_timeout_ms
+
+        def unexpected_io(*_args: object, **_kwargs: object) -> object:
+            pytest.fail("changed wait reached a writer call")
+
+        rig.runtime.journal_timeout_ms = cast("int", changed)
+        try:
+            with monkeypatch.context() as patch:
+                patch.setattr(WriterThread, "call", unexpected_io)
+                assert reads.states() is None
+                if type(changed) is not int or changed <= 0:
+                    with pytest.raises(ValueError, match="ADMIN_NATIVE_RISK_WAIT_REQUIRED"):
+                        NativeRiskReads(rig.runtime, rig.durable)
+        finally:
+            rig.runtime.journal_timeout_ms = original
+
+
 def test_real_writer_queue_timeout_returns_unavailable_without_financial_write(
     tmp_path: Path,
 ) -> None:
@@ -137,6 +168,19 @@ def test_real_writer_queue_timeout_returns_unavailable_without_financial_write(
                 release.set()
             assert future.result(timeout=5) is None
         assert source.load() == before
+
+
+def test_real_busy_publication_lock_never_outlives_the_registered_read_wait(tmp_path: Path) -> None:
+    with handoff_rig(tmp_path) as rig:
+        reads = NativeRiskReads(rig.runtime, rig.durable)
+        lock = rig.durable.repository._publication
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            lock.acquire()
+            try:
+                future = pool.submit(reads.states)
+                assert future.result(timeout=rig.runtime.journal_timeout_ms / 1000) is None
+            finally:
+                lock.release()
 
 
 @pytest.mark.parametrize("wait", [True, 0, -1])

@@ -1247,6 +1247,15 @@ def write_blobs(git: Git, blobs: Sequence[bytes]) -> None:
         git.must("fast-import", "--quiet", stdin=stream, timeout=NETWORK_TIMEOUT_S)
 
 
+def write_selected_blobs(git: Git, blobs: Sequence[tuple[str, bytes]]) -> None:
+    """Import only selected bytes not already held exactly by Git; preserve every variant."""
+    present: dict[str, bytes] = {}
+    for batch in read_blobs_batched(git, {sha: len(data) for sha, data in blobs}):
+        present.update(batch)
+    needed = dict.fromkeys(data for sha, data in blobs if present.get(sha) != data)
+    write_blobs(git, list(needed))
+
+
 def read_blobs(git: Git, shas: Sequence[str]) -> dict[str, bytes]:
     """The contents of blobs, from one ``git cat-file --batch``."""
     if not shas:
@@ -1677,7 +1686,7 @@ def _take(
     store: bool,
 ) -> None:
     """Add each candidate (state path, scan) to ``local``, reading it unless ``cached`` has it."""
-    pending: list[bytes] = []
+    pending: list[tuple[str, bytes]] = []
     pending_bytes = 0
     for path, seen in candidates:
         sha = cached.get(path)
@@ -1693,16 +1702,16 @@ def _take(
                 continue
             sha = blob_id(data, ctx.algo)
             if store:
-                pending.append(data)
+                pending.append((sha, data))
                 pending_bytes += len(data)
             if pending_bytes > BLOB_BATCH_BYTES:
-                write_blobs(ctx.git, pending)
+                write_selected_blobs(ctx.git, pending)
                 pending, pending_bytes = [], 0
         local.versions[path] = Version(_local_mode(seen, ctx, known.get(path)), sha)
         local.seen[path] = seen
         local.stat[path] = (seen.size, seen.mtime_ns, sha)
     if store:
-        write_blobs(ctx.git, pending)
+        write_selected_blobs(ctx.git, pending)
 
 
 def unsafe_path(path: str) -> bool:
@@ -2420,9 +2429,9 @@ def fetch_state(ctx: Context) -> None:
         raise SyncError(f"fetch of {STATE_BRANCH} failed: {done.detail()}")
 
 
-def sync_state(ctx: Context, report: Report) -> None:
+def sync_state(ctx: Context, report: Report, *, base: Base | None = None) -> None:
     """The state folders' two-way merge, up to PUSH_ROUNDS rounds when pushes race."""
-    base = load_base(ctx)
+    base = load_base(ctx) if base is None else base
     for attempt in range(PUSH_ROUNDS):
         if attempt:
             fetch_state(ctx)
@@ -3396,12 +3405,13 @@ def run_sync(ctx: Context) -> Report:
         )
     report.head = ctx.git.rev("HEAD") or ""
     _step(report, "publish", lambda: publish(ctx, report))
-    ensure_manifest(ctx, remote, load_base(ctx))
+    base = load_base(ctx)
+    ensure_manifest(ctx, remote, base)
     if ctx.budget is None:
         report.router = router_step(ctx, write=True)
     else:
         report.router = RouterStatus(detail=ROUTER_NOT_CHECKED)
-    _step(report, "state", lambda: sync_state(ctx, report))
+    _step(report, "state", lambda: sync_state(ctx, report, base=base))
     return report
 
 

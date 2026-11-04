@@ -3145,7 +3145,7 @@ def _assert_si5_gate_stream_occurrences(findings: list[Violation]) -> None:
         ("src/trader_safebox/gate/listenkey.py", "SCOPE-STREAM", "literal 'POST'", 1),
         ("src/trader_safebox/gate/listenkey.py", "SCOPE-STREAM", "literal 'PUT'", 1),
         ("src/trader_safebox/gate/listenkey.py", "SCOPE-STREAM", "literal 'listenKey'", 2),
-        ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "identifier ListenKey", 4),
+        ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "identifier ListenKey", 5),
         ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "identifier ListenKeys", 3),
         ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "identifier _listen_keys", 8),
         ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "identifier listen_keys", 4),

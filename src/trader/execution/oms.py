@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from decimal import Decimal
 from fractions import Fraction
+from threading import get_ident
 from types import MethodType
 from typing import TYPE_CHECKING
 
@@ -344,7 +345,7 @@ class OMS:
             raise OmsConflictError("OMS_DUPLICATE_FILL_MISSING_OR_CHANGED")
         return self._commit_new_fill(writer, previous, reservation, request)
 
-    def verify_native_owner(self) -> None:
+    def verify_native_owner(self, *, wait_timeout_ms: int | None = None) -> None:
         if (
             type(self) is not OMS
             or set(vars(self)) != {"_owner", "_journal"}
@@ -361,13 +362,22 @@ class OMS:
             or operation.__func__ is not WriterThread.call
         ):
             raise OmsConflictError("OMS_NATIVE_ORIGINAL_WRITER_OPERATION_CHANGED")
-        operation(require_full)
+        if wait_timeout_ms is not None and (
+            type(wait_timeout_ms) is not int or wait_timeout_ms <= 0
+        ):
+            raise ValueError("native positive read wait required")
+        wait = None if get_ident() == self._owner._owner else wait_timeout_ms  # noqa: SLF001 -- Actual native writer-thread identity.
+        if wait is None:
+            operation(require_full)
+        else:
+            operation(require_full, wait_timeout_ms=wait)
 
     def prepare_fill(
         self, key: DispatchKey, order: OrderRecord, evidence: OrderEvidence
     ) -> PreparedFill:
         """Read original audited rows and native fill facts; publish no effect or authority."""
-        self.verify_native_owner()
+        timeout = self._journal.timeout_ms if type(self._journal) is DbJournal else None
+        self.verify_native_owner(wait_timeout_ms=timeout)
         if (
             type(key) is not DispatchKey
             or type(order) is not OrderRecord
@@ -440,7 +450,11 @@ class OMS:
                 events,
             )
 
-        data = original_writer.call(read)
+        wait = None if get_ident() == original_writer._owner else timeout  # noqa: SLF001 -- Actual native writer-thread identity.
+        if wait is None:
+            data = original_writer.call(read)
+        else:
+            data = original_writer.call(read, wait_timeout_ms=wait)
         if self._owner is not original_writer or self._journal.owner is not original_writer:
             raise OmsConflictError("OMS_NATIVE_ORIGINAL_WRITER_CHANGED")
         return _issue_prepared_fill(original_writer, data)
@@ -512,7 +526,8 @@ class OMS:
         REJECTED(NOT_SENT), its dispatch row closes NOT_SENT and the whole reservation is
         released in the same FULL financial transaction.
         """
-        self.verify_native_owner()
+        timeout = self._journal.timeout_ms if type(self._journal) is DbJournal else None
+        self.verify_native_owner(wait_timeout_ms=timeout)
         if (
             type(key) is not DispatchKey
             or type(order) is not OrderRecord
@@ -595,7 +610,11 @@ class OMS:
                 event,
             )
 
-        data = original_writer.call(read)
+        wait = None if get_ident() == original_writer._owner else timeout  # noqa: SLF001 -- Actual native writer-thread identity.
+        if wait is None:
+            data = original_writer.call(read)
+        else:
+            data = original_writer.call(read, wait_timeout_ms=wait)
         if self._owner is not original_writer or self._journal.owner is not original_writer:
             raise OmsConflictError("OMS_NATIVE_ORIGINAL_WRITER_CHANGED")
         return _issue_prepared_order_outcome(original_writer, data)

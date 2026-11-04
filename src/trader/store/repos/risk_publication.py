@@ -201,9 +201,12 @@ class RiskPublicationRepository:
         current = self.load()
         return None if current is None else current.snapshot
 
-    def head_digest(self) -> str | None:
+    def head_digest(self, *, wait_timeout_ms: int | None = None) -> str | None:
         """The verified head's digest: the bounded identity a native owner compares."""
-        row = self.owner.call(self._read)
+        if wait_timeout_ms is None:
+            row = self.owner.call(self._read)
+        else:
+            row = self.owner.call(self._read, wait_timeout_ms=wait_timeout_ms)
         return None if row is None else row.sha256
 
     def native_binding(self) -> NativeFinancialStore:
@@ -339,7 +342,7 @@ class RiskPublicationRepository:
         result = self._verified(writer)
         return None if result is None else result.row
 
-    def load(self) -> FinancialPublication | None:
+    def load(self, *, wait_timeout_ms: int | None = None) -> FinancialPublication | None:
         def read(writer: WriterConnection) -> FinancialPublication | None:
             result = self._verified(writer)
             if result is None:
@@ -355,7 +358,9 @@ class RiskPublicationRepository:
                 row.ts_utc_ns,
             )
 
-        return self.owner.call(read)
+        if wait_timeout_ms is None:
+            return self.owner.call(read)
+        return self.owner.call(read, wait_timeout_ms=wait_timeout_ms)
 
     def _append(
         self,

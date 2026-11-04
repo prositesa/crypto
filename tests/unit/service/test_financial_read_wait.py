@@ -21,6 +21,7 @@ from tests.unit.execution.test_native_oms_outcome import (
     partial,
 )
 from tests.unit.execution.test_oms import audit_head, outbox, stored_order
+from trader.execution.oms import OMS, OmsConflictError
 from trader_domain.exec_machine import LocalAction, LocalEvidence
 
 if TYPE_CHECKING:
@@ -158,5 +159,93 @@ def test_bounded_reads_match_legacy_and_zero_argument_native_fences_still_publis
         assert current.publisher.fill(
             current.fill.dispatch.key, result.order, partial(current)
         ).duplicate
+        assert financial_count(current) == count + 1
+        assert_current(current)
+
+
+@pytest.mark.parametrize("drift", [None, 5000])
+def test_prepare_refuses_journal_wait_drift_before_real_held_writer_io(
+    tmp_path: Path, drift: int | None
+) -> None:
+    with native_fill_rig(tmp_path) as current:
+        journal, oms = current.fill.journal, current.fill.oms
+        original = journal.timeout_ms
+        assert original == 500
+        evidence = partial(current)
+        previous = stored_order(current.fill), audit_head(current.fill), outbox(current.fill)
+        snapshot = current.risk.durable.repository.financial_snapshot()
+        entered, release, returned = Event(), Event(), Event()
+
+        def hold(_writer: WriterConnection) -> None:
+            entered.set()
+            release.wait()
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            blocker = pool.submit(journal.owner.call, hold)
+            reader: Future[object] | None = None
+            try:
+                assert entered.wait(1)
+                journal.timeout_ms = cast("int", drift)  # Negative public mutable-field DATA.
+
+                def prepare() -> object:
+                    return oms.prepare_fill(current.fill.dispatch.key, current.fill.order, evidence)
+
+                reader = pool.submit(prepare)
+                reader.add_done_callback(lambda _done: returned.set())
+                assert returned.wait(1)
+                assert reader.done()
+                assert not release.is_set()
+                with pytest.raises(OmsConflictError, match="OMS_READ_WAIT_CHANGED"):
+                    reader.result()
+            finally:
+                journal.timeout_ms = original
+                release.set()
+                futures = [cast("Future[object]", blocker)]
+                if reader is not None:
+                    futures.append(reader)
+                _, pending = wait(futures, timeout=1)
+                assert not pending
+                assert blocker.exception() is None
+                if reader is not None:
+                    reader.exception()
+                assert (
+                    stored_order(current.fill),
+                    audit_head(current.fill),
+                    outbox(current.fill),
+                ) == previous
+                assert current.risk.durable.repository.financial_snapshot() == snapshot
+                assert_current(current)
+
+
+def test_constructor_budget_capture_does_not_add_zero_argument_write_fence_value_checks(
+    tmp_path: Path,
+) -> None:
+    with native_fill_rig(tmp_path) as current:
+        journal, oms = current.fill.journal, current.fill.oms
+        original = journal.timeout_ms
+        captured = oms._read_timeout_ms
+        assert captured == original == 500
+        previous = stored_order(current.fill), audit_head(current.fill), outbox(current.fill)
+        try:
+            for invalid in (None, True):
+                journal.timeout_ms = cast("int", invalid)
+                with pytest.raises(ValueError, match="native positive"):
+                    OMS(journal)
+            journal.timeout_ms = cast("int", None)
+            oms._read_timeout_ms = cast("int", None)  # Negative private-field DATA.
+            oms.verify_native_owner()  # Zeroarg fences do not inspect budgets.
+        finally:
+            journal.timeout_ms = original
+            oms._read_timeout_ms = captured
+        assert (
+            stored_order(current.fill),
+            audit_head(current.fill),
+            outbox(current.fill),
+        ) == previous
+        count = financial_count(current)
+        result = current.publisher.fill(
+            current.fill.dispatch.key, current.fill.order, partial(current)
+        )
+        assert not result.duplicate
         assert financial_count(current) == count + 1
         assert_current(current)

@@ -14,6 +14,7 @@ from trader.risk.reservations import _reservation_from_replayed, reservation_spe
 from trader_domain.risk_replay import (
     DecisionContextV2,
     DecisionContextV3,
+    ReplayedDecision,
     _decode_replayed_context,
 )
 
@@ -91,10 +92,18 @@ def test_every_external_anchor_and_exact_byte_custody_remains_mandatory(
             _decode_replayed_context(bytearray(data), **refs)  # type: ignore[arg-type]
     else:
         match = {
-            "context": "canonical bytes or external reference changed",
+            "context": (
+                "v2 context differs from the external context reference"
+                if version == 2
+                else "canonical bytes or external reference changed"
+            ),
             "release": "external release reference",
             "record": "external record bytes are not canonical",
-            "bytes": "canonical bytes or external reference changed",
+            "bytes": (
+                "v2 context bytes are not canonical"
+                if version == 2
+                else "canonical bytes or external reference changed"
+            ),
         }[corrupt]
         with pytest.raises(ValueError, match=match):
             _decode_replayed_context(data, **refs)
@@ -120,3 +129,43 @@ def test_mutated_nested_caller_graph_is_revalidated_and_never_cached_between_cal
     object.__setattr__(original.payload.decision.inputs, "now_utc_ns", inputs.now_utc_ns)
     with pytest.raises(ValueError, match="context hash"):
         original.replay(**refs)
+
+
+@pytest.mark.parametrize("version", [2, 3])
+@pytest.mark.parametrize("anchor", ["release", "record"])
+def test_inherited_public_replay_cannot_dispatch_to_hostile_new_checked_hook(
+    version: int, anchor: str
+) -> None:
+    original, data, refs = evidence(version)
+    forged = original.replay(**refs)
+    calls: list[tuple[str, str, bytes]] = []
+
+    class HostileV2(DecisionContextV2):
+        def _replay_checked(
+            self, *, expected_release_sha256: str, expected_record_bytes: bytes
+        ) -> ReplayedDecision:
+            calls.append(("v2", expected_release_sha256, expected_record_bytes))
+            return forged
+
+    class HostileV3(DecisionContextV3):
+        def _replay_checked(
+            self, *, expected_release_sha256: str, expected_record_bytes: bytes
+        ) -> ReplayedDecision:
+            calls.append(("v3", expected_release_sha256, expected_record_bytes))
+            return forged
+
+    hostile = (
+        HostileV2.from_bytes(data, expected_context_hash=refs["expected_context_hash"])
+        if version == 2
+        else HostileV3.from_bytes(data, expected_context_hash=refs["expected_context_hash"])
+    )
+    assert type(hostile) is (HostileV2 if version == 2 else HostileV3)
+    if anchor == "release":
+        refs["expected_release_sha256"] = "f" * 64
+        match = "external release reference"
+    else:
+        refs["expected_record_bytes"] += b" "
+        match = "external record bytes are not canonical"
+    with pytest.raises(ValueError, match=match):
+        hostile.replay(**refs)
+    assert calls == []  # Neither inherited public API may call the new untrusted hook.

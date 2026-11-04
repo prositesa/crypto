@@ -1,9 +1,13 @@
-"""Bounded deterministic E6 scenario, executed under three explicit Python hash seeds."""
+"""Bounded deterministic E6 scenario, executed under three explicit Python hash seeds.
+
+mv-design MV11 adds the FakeBybit and FakeOKX scenarios beside FakeBinance's.
+"""
 
 import hashlib
 import sys
 from dataclasses import asdict
 
+from tests.contract.venue import bybit_venue, okx_venue
 from tests.contract.venue.faults import Fault, FaultKind
 from tests.contract.venue.fixtures import algo_request, order_request, request, world
 from tests.contract.venue.suite import placed
@@ -39,8 +43,19 @@ def trace_bytes() -> bytes:
     )
 
 
+def venue_traces() -> bytes:
+    """FakeBinance (E6), FakeBybit and FakeOKX (MV11): one trace of all three."""
+    return json_bytes(
+        {
+            "binance": trace_bytes().decode("utf-8"),
+            "bybit": bybit_venue.determinism_trace().decode("utf-8"),
+            "okx": okx_venue.determinism_trace().decode("utf-8"),
+        }
+    )
+
+
 def main() -> None:
-    trace = trace_bytes()
+    trace = venue_traces()
     sys.stdout.buffer.write(
         json_bytes(
             {

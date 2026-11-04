@@ -1,0 +1,78 @@
+{
+  "old_role_functions_AST_exact": {
+    "need": true,
+    "emit": true,
+    "peer": true,
+    "drop": true,
+    "spawn": true,
+    "descriptors": true,
+    "forbidden": true,
+    "command": true,
+    "clean_data": true
+  },
+  "core_AST_exact_after_removing_only_actualKernel_measure_and_observational_preflight": true,
+  "core_and_SBox_all_original_need_assertions_AST_exact": true,
+  "original_check_payload_AST_exact": true,
+  "original_observation_assignments_AST_exact_only_None_or_await_real_query": true,
+  "main_AST_exact_normalizing_record_reap_to_identical_REAP_forwarding": true,
+  "prepare_bytes_exact": "a699261c29c2dc36fd53274f5e62cbe5413853674d669b93172871128d5d1912",
+  "SDK_all_old_functions_module_AST_exact_except_main": true,
+  "SDK_main_AST_exact_after_only_early_quiescent_wait_validation_and_F_relocation": true,
+  "fixed_deadlines_unchanged": {
+    "roles": 15,
+    "query_ms": 5000,
+    "forbidden_seconds": 2,
+    "parent_container_wait_max": 45,
+    "parent_native_bound": 300
+  },
+  "metadata_scope": "no hooks, patches, PID/UID/stat/Clock/native attrs fabricated; no production source edits",
+  "new_functions": [
+    "closed_reason",
+    "installation_preflight",
+    "record_reap"
+  ],
+  "function_hashes": {
+    "native_status_roles.py::need": "a9d4a60d92fc5d194855f10269032c31431372589b19b8eb01c2c83548615a9d",
+    "native_status_roles.py::emit": "5a3a0a8d8f4de464e9d72c88217b04d6cef08c931b2236bce70259d909122222",
+    "native_status_roles.py::peer": "148ecf07be22ec2d0241316ccb0c12b85018361cbac701226a8e562009632f9f",
+    "native_status_roles.py::drop": "85ec7fb4af34a5aea3bfd12e3c5842958e2f4ca877f56ed3edc6374682f30b3a",
+    "native_status_roles.py::spawn": "1c5b3fd71984da631dabb7f582fdc4ca1c44b7c2c872c6fead18b0a14592a23a",
+    "native_status_roles.py::descriptors": "614246d2b2be251e078e98cea4262276931263ae2cea539494c758f1276a0023",
+    "native_status_roles.py::closed_reason": "f30f59038ccec88cd4d467c91c581b3b77875029be94775a5e825b9ff37b60f0",
+    "native_status_roles.py::installation_preflight": "6a65fd551fd1685e5bf04b68b88ebeef02416774a65667398e8b748d25efe808",
+    "native_status_roles.py::core": "bc89a56eb5fbe17be153b3f3fdf9456d64f8512cb53663261a93e700b6066d58",
+    "native_status_roles.py::sbox": "69aacc8a2b9c0facb27cefc35a3e6ac351d9298724db6c8ccff83978b510c8ff",
+    "native_status_roles.py::forbidden": "d5f6406aa9c25c385375e9fab9c28a943db3a9a7845e456080714fd266b36745",
+    "native_status_roles.py::command": "6ad4f37b61fb87656ea4d3a946368389ce93a962c07369c208b6cbbbe384a300",
+    "native_status_roles.py::clean_data": "7248e57363389d513168214c8d2f8343ec8b6293e14e78b727eb94233f35d5eb",
+    "native_status_roles.py::record_reap": "085d3f70e231ce3e56d074b562355bd75f8553622e666f791186e516a95e0607",
+    "native_status_roles.py::main": "e5cc19bed910b697e7408fe51abb61e6228d3f62501794c0c6cfce54a7f86767",
+    "prepare_fixture.py::main": "b38ab034f2c94e53f5ec8e6225a24376519c342bad1855b55a95ebdc8df96a6d",
+    "runner-timing-proposal.py::load": "53ed471081888b386b4c90ac097f7e0574f990ecb91ea8ba40779fda7129a785",
+    "runner-timing-proposal.py::docker": "d17f725467814cc8054b6054174b0bd9363234f1f8816c000d6c278347e9ff1b",
+    "runner-timing-proposal.py::success": "47beaee876427e0d88aa271322601287788658dace70886ae7768da9d4d40621",
+    "runner-timing-proposal.py::native_source": "847142f20085527ad5aca187d4f09bbacdbb97c5fbc860fb08fc42b257ab67d6",
+    "runner-timing-proposal.py::main": "30f3d992d099678bf9d292bb588c77b72a4ad8231148f424dd05ccb92545d3ea"
+  },
+  "line_counts": {
+    "native_status_roles.py": {
+      "added": 145,
+      "deleted": 4,
+      "changed": 149,
+      "whole_lines": 665
+    },
+    "prepare_fixture.py": {
+      "added": 0,
+      "deleted": 0,
+      "changed": 0,
+      "whole_lines": 146
+    },
+    "runner-timing-proposal.py": {
+      "added": 24,
+      "deleted": 1,
+      "changed": 25,
+      "whole_lines": 570
+    }
+  },
+  "no_tests_or_native_execution": true
+}

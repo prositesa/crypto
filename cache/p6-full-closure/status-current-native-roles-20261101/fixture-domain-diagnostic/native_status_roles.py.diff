@@ -1,0 +1,236 @@
+--- before/native_status_roles.py
++++ files/native_status_roles.py
+@@ -15,6 +15,7 @@
+ import inspect
+ import json
+ import os
++import re
+ import resource
+ import runpy
+ import select
+@@ -34,6 +35,7 @@
+     from types import CoroutineType
+ 
+     from trader.sys.service.server import PeerIdentity
++    from trader_domain.clock import Clock
+ 
+ REFERENCE = Path("/witness/native_admin_reference.py")
+ REFERENCE_SHA = "fdfd589f89ab4ce0c833af4dfd9263352d241e9c8ceef7e596750e70b63572cd"
+@@ -43,6 +45,32 @@
+ SECONDS = 15
+ GROUPS = {"core": (1004, 1110), "sbox": (1110,), "forbidden": (1110,)}
+ UIDS = {"core": 1001, "sbox": 1120, "forbidden": 1000}
++
++_HELPER_REASONS = frozenset(
++    {
++        "IMAGE receipt transport refused",
++        "IMAGE transport deadline",
++        "invalid SafeBox monotonic clock",
++        "Core STATUS observation unavailable",
++    }
++)
++_INSTALL_REASONS = frozenset(
++    [
++        "BRAIN_INSTALLATION_CUSTODY_REFUSED",
++        "BRAIN_INSTALLATION_DUPLICATE_PROVIDER",
++        "BRAIN_INSTALLATION_FILE_CHANGED",
++        "BRAIN_INSTALLATION_KERNEL_BOOT_DIFFERS",
++        "BRAIN_INSTALLATION_LINUX_REQUIRED",
++        "BRAIN_INSTALLATION_OBSERVATION_REFUSED",
++        "BRAIN_INSTALLATION_PARENT_CHANGED",
++        "BRAIN_INSTALLATION_PROVIDER_UNAVAILABLE",
++        "BRAIN_INSTALLATION_SCHEMA_REFUSED",
++        "BRAIN_INSTALLATION_SHARED_RO_MOUNT_REQUIRED",
++        "BRAIN_INSTALLATION_STALE_OR_FUTURE",
++        "BRAIN_INSTALLATION_TIME_NAMESPACE_DIFFERS",
++        "BRAIN_INSTALLATION_UNAVAILABLE",
++    ]
++)
+ 
+ 
+ class Reaper(Protocol):
+@@ -143,6 +171,79 @@
+     return result
+ 
+ 
++def closed_reason(error: BaseException, allowed: frozenset[str]) -> str:
++    if len(error.args) == 1 and type(error.args[0]) is str and error.args[0] in allowed:
++        return error.args[0]
++    return "UNCLASSIFIED"
++
++
++def installation_preflight(clock: Clock, boot: str, domain: str) -> None:
++    """Ordinary fixed protected reader calls in Core; no grant or altered premise."""
++    from trader.sys.service import brain_installation as installed  # noqa: PLC0415 -- Actual Core-only observation after native drop.
++    from trader_domain.canonical_json import loads_strict  # noqa: PLC0415 -- Core-only parser.
++
++    document: dict[str, object] = {}
++    digest = None
++    projection_error = None
++    projection_reason = None
++    try:
++        data = installed._protected_projection()
++        native = loads_strict(data)
++        if type(native) is not dict:
++            raise ValueError("BRAIN_INSTALLATION_SCHEMA_REFUSED")  # noqa: TRY301 -- Record malformed protected fixture DATA without granting authority.
++        document = cast("dict[str, object]", native)
++        digest = hashlib.sha256(data).hexdigest()
++    except (OSError, ValueError, installed.InstallationUnavailableError) as error:
++        projection_error = type(error).__name__
++        projection_reason = closed_reason(error, _INSTALL_REASONS)
++    accepted = False
++    error_class = None
++    reason = None
++    snapshot_digest = None
++    try:
++        snapshot = installed.installed_snapshot(clock, max_age_ms=300000)
++        snapshot_digest = hashlib.sha256(snapshot.data).hexdigest()
++    except (OSError, ValueError, installed.InstallationUnavailableError) as error:
++        error_class = type(error).__name__
++        reason = closed_reason(error, _INSTALL_REASONS)
++    else:
++        accepted = True
++    fixture_boot = document.get("boot_id")
++    fixture_domain = document.get("time_namespace")
++    if (
++        type(fixture_boot) is not str
++        or re.fullmatch(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", fixture_boot) is None
++    ):
++        fixture_boot = None
++    if (
++        type(fixture_domain) is not str
++        or re.fullmatch(r"(?:time:\[[1-9][0-9]*\]|kernel-global)", fixture_domain) is None
++    ):
++        fixture_domain = None
++    emit(
++        {
++            "event": "core.installation-preflight",
++            "identity": IDENTITY(os.getpid()),
++            "kernel_boot_id": boot,
++            "kernel_time_namespace": domain,
++            "fixture_boot_id": fixture_boot,
++            "fixture_time_namespace": fixture_domain,
++            "fixture_sha256": digest,
++            "reader_snapshot_sha256": snapshot_digest,
++            "projection_error_class": projection_error,
++            "projection_error_reason": projection_reason,
++            "reader_accepted": accepted,
++            "reader_error_class": error_class,
++            "reader_error_reason": reason,
++            "fixture_domain_matches_kernel": fixture_domain == domain,
++            "fixture_boot_matches_kernel": fixture_boot == boot,
++            "clock_mono_ns": clock.monotonic_ns(),
++            "fixture_Clock_DATA": True,
++            "authority_granted": False,
++        }
++    )
++
++
+ async def core(channel: socket.socket) -> None:  # noqa: PLR0915 -- One closed actual Core lifetime.
+     # All actual product/test business imports occur AFTER native Core1001 drop.
+     from tests.unit.brain.test_admin import action, owners  # noqa: PLC0415 -- Import only after the actual fixed-role drop.
+@@ -190,6 +291,8 @@
+             intent = runtime.pending_status(session, cast("str", reply.session_id))
+             need(intent is not None)
+             before = journal.replay()
++            measured = NativeKernel().measure()
++            installation_preflight(clock, measured.boot_id, measured.time_namespace)
+             target = BrainStatusListener(runtime, publisher, timeout_ms=5000)
+             resources.push_async_callback(target.close)
+             await target.start()
+@@ -286,7 +389,7 @@
+ async def sbox(channel: socket.socket) -> None:
+     need(not any(name == "trader" or name.startswith("trader.") for name in sys.modules))
+     from trader_safebox.attestd.accounts import _mount_snapshot, _read  # noqa: PLC0415 -- Import only after the actual fixed-role drop.
+-    from trader_safebox.attestd.helper_client import HelperHeldError  # noqa: PLC0415 -- Import only after the actual fixed-role drop.
++    from trader_safebox.attestd.helper_client import HelperError  # noqa: PLC0415 -- Import only after the actual fixed-role drop.
+     from trader_safebox.attestd.status_core_custody import core_custody  # noqa: PLC0415 -- Import only after the actual fixed-role drop.
+     from trader_safebox.attestd.status_core_rpc import StatusCoreRpc  # noqa: PLC0415 -- Import only after the actual fixed-role drop.
+     from trader_safebox.attestd.status_protocol import AccountStatusRequestV1  # noqa: PLC0415 -- Import only after the actual fixed-role drop.
+@@ -307,15 +410,29 @@
+             native = custody.peer()  # Actual Core UID proof BEFORE any bytes, probe only.
+             need(await loop.sock_recv(custody.connection, 1) == b"")
+             need(custody.peer() == native)
++    after_probe_body = _read("status/claude_cli.json", mounts=_mount_snapshot())
++    emit(
++        {
++            "event": "sbox.context-preflight",
++            "identity": IDENTITY(os.getpid()),
++            "before_sha256": hashlib.sha256(body).hexdigest(),
++            "after_probe_sha256": hashlib.sha256(after_probe_body).hexdigest(),
++            "bytes_unchanged": after_probe_body == body,
++            "original_check_preserved": True,
++            "authority_granted": False,
++        }
++    )
+     before = SOCKET.lstat()
+     observation = None
+     failure = None
++    failure_reason = None
+     try:
+         observation = await StatusCoreRpc(SystemClock(), timeout_ms=5000).query(
+             "claude_cli", document["start_nonce"], check
+         )
+-    except (HelperHeldError, OSError, TimeoutError) as error:
++    except (HelperError, OSError, TimeoutError) as error:
+         failure = type(error).__name__
++        failure_reason = closed_reason(error, _HELPER_REASONS)
+     if observation is not None:
+         need(
+             (
+@@ -352,6 +469,7 @@
+             "metadata_probe_request_bytes": 0,
+             "production_query_succeeded": observation is not None,
+             "query_failure_class": failure,
++            "query_failure_reason": failure_reason,
+             "fixed_readonly_custody_passed": True,
+             "observation": observation,
+         },
+@@ -404,6 +522,29 @@
+             path.unlink()
+     DATA.rmdir()
+     need(not DATA.exists())
++
++
++def record_reap(role: str, child: tuple[int, int, socket.socket]) -> int:
++    need(role in UIDS)
++    status = REAP(*child)
++    need(child[2].fileno() == -1)
++    try:
++        os.fstat(child[1])
++    except OSError as error:
++        need(error.errno == 9)
++    else:
++        raise AssertionError("OWNED_PIDFD_NOT_CLOSED")
++    emit(
++        {
++            "event": "role.reaped",
++            "role": role,
++            "pid": child[0],
++            "native_wait_status": status,
++            "pidfd_closed": True,
++            "channel_closed": True,
++        }
++    )
++    return status
+ 
+ 
+ def main() -> None:  # noqa: PLR0912, PLR0915 -- Fixed roles and exhaustive owned cleanup.
+@@ -465,7 +606,7 @@
+             need(first["event"] == "sbox.done")
+             success = first["production_query_succeeded"] is True
+         emit(RECEIVE(child[2]))
+-        need(REAP(*child) == 0)
++        need(record_reap(role, child) == 0)
+         owned.remove(child)
+         if role == "sbox":
+             negative = spawn("forbidden")
+@@ -474,7 +615,7 @@
+             need(reply["event"] == "forbidden.done")
+             emit(reply)
+             emit(RECEIVE(negative[2]))
+-            need(REAP(*negative) == 0)
++            need(record_reap("forbidden", negative) == 0)
+             owned.remove(negative)
+     finally:
+         errors: list[BaseException] = []

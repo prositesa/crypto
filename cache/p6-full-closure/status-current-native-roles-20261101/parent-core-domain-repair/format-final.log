@@ -1,0 +1,19 @@
+unformatted: File would be reformatted
+  --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\status-current-native-roles-20261101\parent-core-domain-repair\roles\core_domain_data.py:76:43
+   |
+75 |     need(
+   -         type(row["time_namespace"]) is str
+   -         and _DOMAIN.fullmatch(row["time_namespace"]) is not None
+76 +         type(row["time_namespace"]) is str and _DOMAIN.fullmatch(row["time_namespace"]) is not None
+77 |     )
+--------------------------------------------------------------------------------
+86 |     for name, text in cast("dict[str, object]", namespaces).items():
+   -         need(
+   -             type(text) is str
+   -             and re.fullmatch(name + r":\[[1-9][0-9]{0,19}\]", text) is not None
+   -         )
+87 +         need(type(text) is str and re.fullmatch(name + r":\[[1-9][0-9]{0,19}\]", text) is not None)
+88 |     need(type(row["raw_wait_status"]) is int and row["raw_wait_status"] == 0)
+   |
+
+1 file would be reformatted, 8 files already formatted

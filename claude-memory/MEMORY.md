@@ -13,4 +13,4 @@ The long dated status log that was here is now at the end of project_ai-trader-d
 - [Status reports credit others](feedback_status-reports-credit-others.md) — check Codex/Kimi branches before saying 'not started'; report logic-written vs wired vs merged
 
 - 2026-10-31 latest ownership: user transfers stoppedClaude85437152 Phase5 toROOTCodex01a187fc, continuingSAMEPR76/branch/work. His nextinstruction explicitly runs independent5/6 inparallel withdisjointfileleases. Fullyclose5/6, thenpreserved7then8. Samecanonicalmemory/GitHub/evidence; currentHANDOFF controls. No9-20transfer oracceptance/user-only waiver.
-- [Stop at 2% quota](feedback_stop-at-2-percent.md) — at 98% weekly used: stop, hand over to Codex with an exact prompt that reuses passed checks
+- [Stop at 1% quota left](feedback_stop-at-2-percent.md) — at 99% weekly used (user 2026-11-04; was 98%): stop, hand over to Codex to continue from the exact point with a prompt that reuses passed checks

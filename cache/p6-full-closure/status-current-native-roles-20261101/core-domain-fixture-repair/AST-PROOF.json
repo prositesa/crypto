@@ -1,0 +1,97 @@
+{
+  "performed": "AST/proof/formatting only; Root must run static and DATA/native checks",
+  "old_role_function_AST_exact": {
+    "need": true,
+    "emit": true,
+    "peer": true,
+    "drop": true,
+    "descriptors": true,
+    "closed_reason": true,
+    "installation_preflight": true,
+    "sbox": true,
+    "forbidden": true,
+    "command": true,
+    "clean_data": true,
+    "record_reap": true
+  },
+  "Core_business_AST_exact_after_only_new_measurement_receive_and_nativebinding_checks/event": true,
+  "SBox_business_and_original_request_query_assertions_AST_exact": true,
+  "original_15s_command_5s_query_2s_negative_and_native_reap_proof_functions_AST_exact": true,
+  "preparer_all_original_native_custody_and_fixed_write_calls_AST_exact": true,
+  "preparer_no_Core_or_domain_product_imports": true,
+  "SDK_all_old_functions_AST_exact_except_main": true,
+  "old_source_bytes_immutable": true,
+  "new_source_files": {
+    "container-driver-proposal.py": {
+      "lines": 217,
+      "sha256": "77ebebc4772a58511a6a75f67e8e9c6964c77cf290822ee6a2304c3fd77656cd"
+    },
+    "core_domain_data.py": {
+      "lines": 154,
+      "sha256": "d24d466ca72a325f5d8b22804c4a0f3ce161b89eee389a281faa59afcddf8686"
+    },
+    "domain_judge.py": {
+      "lines": 86,
+      "sha256": "01077a97493d7b3cd47be28c7fe2ac1f63166b9ef5a2ef5f7c5620a4ec172887"
+    },
+    "native_status_roles.py": {
+      "lines": 797,
+      "sha256": "e880c31912ef1eec9b285ca4b6ecc29e553dcac8561aa4c849472eedb6efaedb"
+    },
+    "prepare-binding-proposal.py": {
+      "lines": 163,
+      "sha256": "196a15c9f4f079ba7f621072aebbf6b4fb2fd044f051ab35a1c939a26d81357f"
+    },
+    "prepare_fixture.py": {
+      "lines": 154,
+      "sha256": "7c35e1d69fe1f098aa1af607833f8ec7c08c0abe3dd6b76c473528d7b9176bdb"
+    },
+    "runner-transfer-proposal.py": {
+      "lines": 591,
+      "sha256": "090768e52d364f4d66c8edf6b39e31d6f56ebc7ca71021660dd9da6f683025cf"
+    },
+    "test_core_domain_data.py": {
+      "lines": 143,
+      "sha256": "3a84787b4689c76c554766312ee5a4dd011fc3cf6130392de5aa402c8840ebef"
+    }
+  },
+  "changes": {
+    "native_status_roles.py": {
+      "added": 136,
+      "deleted": 4
+    },
+    "prepare_fixture.py": {
+      "added": 12,
+      "deleted": 4
+    },
+    "container-driver-proposal.py": {
+      "added": 23,
+      "deleted": 1
+    },
+    "runner-transfer-proposal.py": {
+      "added": 24,
+      "deleted": 3
+    },
+    "prepare-binding-proposal.py": {
+      "added": 6,
+      "deleted": 2
+    }
+  },
+  "new_DATA_selectors": [
+    {
+      "selector": "test_core_domain_data.py::test_exact_fixture_data_roundtrip_is_not_authority",
+      "cases": 2
+    },
+    {
+      "selector": "test_core_domain_data.py::test_closed_provenance_fields_refuse_invalid_DATA",
+      "cases": 19
+    },
+    {
+      "selector": "test_core_domain_data.py::test_framing_canonical_EOF_and_numbers_refuse",
+      "cases": 7
+    }
+  ],
+  "new_DATA_cases": 28,
+  "reserved_request": [],
+  "static_native_tests_executed": false
+}

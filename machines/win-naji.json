@@ -23,6 +23,7 @@
   "sync-backup/win-naji/fix-r8-live-watch",
   "sync-backup/win-naji/kimi/p6-cli-bundle",
   "sync-backup/win-naji/lane-newfiles",
+  "sync-backup/win-naji/main",
   "sync-backup/win-naji/op2-round2",
   "sync-backup/win-naji/p17-portal-fix-25",
   "sync-backup/win-naji/p17-portal-work",
@@ -236,7 +237,7 @@
  ],
  "branch": "main",
  "busy_reason": "",
- "commit": "2f276c0e5b65b463a1618e97aea5e06e06a441ec",
+ "commit": "5056c3a7ed23205dc0ad3cf0758c91dfddd01aa8",
  "conflicts": [],
  "dirty": false,
  "format": 1,
@@ -134075,29 +134076,19 @@
    "reason": "possible secret (private key)"
   },
   {
-   "bytes": 1702,
+   "bytes": 5805,
    "path": "cache/p5-admin-journal-current-arm1/P5-JOURNAL-CURRENT-ARM-router-result.json",
-   "reason": "ChangedWhileReadingError"
+   "reason": "possible secret (secret assignment)"
   },
   {
-   "bytes": 0,
+   "bytes": 3411,
    "path": "cache/p5-admin-journal-current-arm1/P5-JOURNAL-CURRENT-ARM-router.log",
-   "reason": "ChangedWhileReadingError"
+   "reason": "possible secret (secret assignment)"
   },
   {
    "bytes": 9099087,
    "path": "cache/p5-admin-journal-current-arm1/P5-JOURNAL-CURRENT-ARM-source-pack.tar.gz",
    "reason": "excluded suffix"
-  },
-  {
-   "bytes": 9099087,
-   "path": "cache/p5-admin-journal-current-arm1/P5-JOURNAL-CURRENT-ARM-tmp/linux-gate-router-b60bgkqu/router-pack.tar.gz",
-   "reason": "excluded suffix"
-  },
-  {
-   "bytes": 0,
-   "path": "cache/p5-admin-journal-current-arm1/P5-JOURNAL-FINAL-FULL-full.log",
-   "reason": "ChangedWhileReadingError"
   },
   {
    "bytes": 10400399,
@@ -134770,6 +134761,181 @@
    "reason": "possible secret (private key)"
   },
   {
+   "bytes": 6001,
+   "path": "cache/p5-admin-live-authority-current1/P5-LIVE-AUTHORITY-CURRENT-ARM-router-result.json",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 3505,
+   "path": "cache/p5-admin-live-authority-current1/P5-LIVE-AUTHORITY-CURRENT-ARM-router.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 9100125,
+   "path": "cache/p5-admin-live-authority-current1/P5-LIVE-AUTHORITY-CURRENT-ARM-source-pack.tar.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 10402556,
+   "path": "cache/p5-admin-live-authority-current1/frozen.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 7258,
+   "path": "cache/p5-admin-live-authority-current1/source/tests/contract/transport/test_secret_hygiene.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 2211,
+   "path": "cache/p5-admin-live-authority-current1/source/tests/integration/marketdata/data/exchange_info_dapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 5131,
+   "path": "cache/p5-admin-live-authority-current1/source/tests/integration/marketdata/data/exchange_info_fapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 4768,
+   "path": "cache/p5-admin-live-authority-current1/source/tests/integration/marketdata/data/klines_btcusdt.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 34393,
+   "path": "cache/p5-admin-live-authority-current1/source/tests/integration/marketdata/data/throttled_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 284982,
+   "path": "cache/p5-admin-live-authority-current1/source/tests/integration/marketdata/data/weekend.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 27988,
+   "path": "cache/p5-admin-live-authority-current1/source/tests/safebox/vault/test_intake.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 4407,
+   "path": "cache/p5-admin-live-authority-current1/source/tests/safebox/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 4888,
+   "path": "cache/p5-admin-live-authority-current1/source/tests/safebox/vault/test_secret_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 26925,
+   "path": "cache/p5-admin-live-authority-current1/source/tests/unit/binance_market/data/mark_arrays.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 13384,
+   "path": "cache/p5-admin-live-authority-current1/source/tests/unit/brain/test_runner.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 38602,
+   "path": "cache/p5-admin-live-authority-current1/source/tests/unit/config/test_bootstrap.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10931,
+   "path": "cache/p5-admin-live-authority-current1/source/tests/unit/config/test_export_and_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 31573,
+   "path": "cache/p5-admin-live-authority-current1/source/tests/unit/config/test_loader_fail_closed.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 9010,
+   "path": "cache/p5-admin-live-authority-current1/source/tests/unit/config/test_secret_names_and_depth.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10711,
+   "path": "cache/p5-admin-live-authority-current1/source/tests/unit/ctl/test_public_composition.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 87644,
+   "path": "cache/p5-admin-live-authority-current1/source/tests/unit/ctl/test_risk_command.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 50557,
+   "path": "cache/p5-admin-live-authority-current1/source/tests/unit/risk/data/klines_1d.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 48992,
+   "path": "cache/p5-admin-live-authority-current1/source/tests/unit/risk/data/klines_1h.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 135976,
+   "path": "cache/p5-admin-live-authority-current1/source/tests/unit/scanner/data/fx1_scan.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 354335,
+   "path": "cache/p5-admin-live-authority-current1/source/tests/unit/scanner/data/fx4_crash.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 16924,
+   "path": "cache/p5-admin-live-authority-current1/source/tests/unit/service/test_app.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5867,
+   "path": "cache/p5-admin-live-authority-current1/source/tests/unit/transport/test_hmac_key.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5136,
+   "path": "cache/p5-admin-live-authority-current1/source/tests/unit/transport/test_request_signer.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5737,
+   "path": "cache/p5-admin-live-authority-current1/source/tests/unit/transport/test_scrub_venue_headers.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5536,
+   "path": "cache/p5-admin-live-authority-current1/source/tests/unit/transport/test_scrubber.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 15817,
+   "path": "cache/p5-admin-live-authority-current1/source/tests/unit/transport/test_signing.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 9815,
+   "path": "cache/p5-admin-live-authority-current1/source/tests/unit/transport/test_signing_rsa.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5507,
+   "path": "cache/p5-admin-live-authority-current1/source/tests/unit/trigger/data/gt01_btc_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 18024,
+   "path": "cache/p5-admin-live-authority-current1/source/tests/unit/vault/test_keypairs_rsa.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 7211,
+   "path": "cache/p5-admin-live-authority-current1/source/tests/unit/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
    "bytes": 5069,
    "path": "cache/p5-admin-live-authority-native1/P5-LIVE-AUTHORITY-ARM-INTEGRATED-router-result.json",
    "reason": "possible secret (secret assignment)"
@@ -135437,6 +135603,181 @@
   {
    "bytes": 7211,
    "path": "cache/p5-admin-risk-state-native1/source/tests/unit/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 6159,
+   "path": "cache/p5-admin-risk-status-current1/P5-RISK-STATUS-CURRENT-ARM-router-result.json",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 3529,
+   "path": "cache/p5-admin-risk-status-current1/P5-RISK-STATUS-CURRENT-ARM-router.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 9101951,
+   "path": "cache/p5-admin-risk-status-current1/P5-RISK-STATUS-CURRENT-ARM-source-pack.tar.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 10405151,
+   "path": "cache/p5-admin-risk-status-current1/frozen.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 7258,
+   "path": "cache/p5-admin-risk-status-current1/source/tests/contract/transport/test_secret_hygiene.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 2211,
+   "path": "cache/p5-admin-risk-status-current1/source/tests/integration/marketdata/data/exchange_info_dapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 5131,
+   "path": "cache/p5-admin-risk-status-current1/source/tests/integration/marketdata/data/exchange_info_fapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 4768,
+   "path": "cache/p5-admin-risk-status-current1/source/tests/integration/marketdata/data/klines_btcusdt.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 34393,
+   "path": "cache/p5-admin-risk-status-current1/source/tests/integration/marketdata/data/throttled_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 284982,
+   "path": "cache/p5-admin-risk-status-current1/source/tests/integration/marketdata/data/weekend.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 27988,
+   "path": "cache/p5-admin-risk-status-current1/source/tests/safebox/vault/test_intake.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 4407,
+   "path": "cache/p5-admin-risk-status-current1/source/tests/safebox/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 4888,
+   "path": "cache/p5-admin-risk-status-current1/source/tests/safebox/vault/test_secret_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 26925,
+   "path": "cache/p5-admin-risk-status-current1/source/tests/unit/binance_market/data/mark_arrays.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 13384,
+   "path": "cache/p5-admin-risk-status-current1/source/tests/unit/brain/test_runner.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 38602,
+   "path": "cache/p5-admin-risk-status-current1/source/tests/unit/config/test_bootstrap.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10931,
+   "path": "cache/p5-admin-risk-status-current1/source/tests/unit/config/test_export_and_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 31573,
+   "path": "cache/p5-admin-risk-status-current1/source/tests/unit/config/test_loader_fail_closed.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 9010,
+   "path": "cache/p5-admin-risk-status-current1/source/tests/unit/config/test_secret_names_and_depth.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10711,
+   "path": "cache/p5-admin-risk-status-current1/source/tests/unit/ctl/test_public_composition.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 87644,
+   "path": "cache/p5-admin-risk-status-current1/source/tests/unit/ctl/test_risk_command.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 50557,
+   "path": "cache/p5-admin-risk-status-current1/source/tests/unit/risk/data/klines_1d.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 48992,
+   "path": "cache/p5-admin-risk-status-current1/source/tests/unit/risk/data/klines_1h.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 135976,
+   "path": "cache/p5-admin-risk-status-current1/source/tests/unit/scanner/data/fx1_scan.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 354335,
+   "path": "cache/p5-admin-risk-status-current1/source/tests/unit/scanner/data/fx4_crash.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 16924,
+   "path": "cache/p5-admin-risk-status-current1/source/tests/unit/service/test_app.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5867,
+   "path": "cache/p5-admin-risk-status-current1/source/tests/unit/transport/test_hmac_key.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5136,
+   "path": "cache/p5-admin-risk-status-current1/source/tests/unit/transport/test_request_signer.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5737,
+   "path": "cache/p5-admin-risk-status-current1/source/tests/unit/transport/test_scrub_venue_headers.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5536,
+   "path": "cache/p5-admin-risk-status-current1/source/tests/unit/transport/test_scrubber.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 15817,
+   "path": "cache/p5-admin-risk-status-current1/source/tests/unit/transport/test_signing.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 9815,
+   "path": "cache/p5-admin-risk-status-current1/source/tests/unit/transport/test_signing_rsa.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5507,
+   "path": "cache/p5-admin-risk-status-current1/source/tests/unit/trigger/data/gt01_btc_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 18024,
+   "path": "cache/p5-admin-risk-status-current1/source/tests/unit/vault/test_keypairs_rsa.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 7211,
+   "path": "cache/p5-admin-risk-status-current1/source/tests/unit/vault/test_scrub.py",
    "reason": "possible secret (private key)"
   },
   {
@@ -162595,6 +162936,186 @@
    "reason": "excluded suffix"
   },
   {
+   "bytes": 1306624,
+   "path": "cache/p6-full-closure/p5-e17-current-live-authority-20261104/mypy-cache/3.13/cache.0.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1503232,
+   "path": "cache/p6-full-closure/p5-e17-current-live-authority-20261104/mypy-cache/3.13/cache.1.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2072576,
+   "path": "cache/p6-full-closure/p5-e17-current-live-authority-20261104/mypy-cache/3.13/cache.10.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1028096,
+   "path": "cache/p6-full-closure/p5-e17-current-live-authority-20261104/mypy-cache/3.13/cache.11.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1015808,
+   "path": "cache/p6-full-closure/p5-e17-current-live-authority-20261104/mypy-cache/3.13/cache.12.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1404928,
+   "path": "cache/p6-full-closure/p5-e17-current-live-authority-20261104/mypy-cache/3.13/cache.13.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1171456,
+   "path": "cache/p6-full-closure/p5-e17-current-live-authority-20261104/mypy-cache/3.13/cache.14.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1351680,
+   "path": "cache/p6-full-closure/p5-e17-current-live-authority-20261104/mypy-cache/3.13/cache.15.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1511424,
+   "path": "cache/p6-full-closure/p5-e17-current-live-authority-20261104/mypy-cache/3.13/cache.2.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2887680,
+   "path": "cache/p6-full-closure/p5-e17-current-live-authority-20261104/mypy-cache/3.13/cache.3.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 3276800,
+   "path": "cache/p6-full-closure/p5-e17-current-live-authority-20261104/mypy-cache/3.13/cache.4.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1527808,
+   "path": "cache/p6-full-closure/p5-e17-current-live-authority-20261104/mypy-cache/3.13/cache.5.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1314816,
+   "path": "cache/p6-full-closure/p5-e17-current-live-authority-20261104/mypy-cache/3.13/cache.6.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1011712,
+   "path": "cache/p6-full-closure/p5-e17-current-live-authority-20261104/mypy-cache/3.13/cache.7.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 987136,
+   "path": "cache/p6-full-closure/p5-e17-current-live-authority-20261104/mypy-cache/3.13/cache.8.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1150976,
+   "path": "cache/p6-full-closure/p5-e17-current-live-authority-20261104/mypy-cache/3.13/cache.9.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1191936,
+   "path": "cache/p6-full-closure/p5-e17-current-risk-status-20261104/mypy-cache/3.13/cache.0.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1335296,
+   "path": "cache/p6-full-closure/p5-e17-current-risk-status-20261104/mypy-cache/3.13/cache.1.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1781760,
+   "path": "cache/p6-full-closure/p5-e17-current-risk-status-20261104/mypy-cache/3.13/cache.10.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1028096,
+   "path": "cache/p6-full-closure/p5-e17-current-risk-status-20261104/mypy-cache/3.13/cache.11.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 958464,
+   "path": "cache/p6-full-closure/p5-e17-current-risk-status-20261104/mypy-cache/3.13/cache.12.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1245184,
+   "path": "cache/p6-full-closure/p5-e17-current-risk-status-20261104/mypy-cache/3.13/cache.13.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 933888,
+   "path": "cache/p6-full-closure/p5-e17-current-risk-status-20261104/mypy-cache/3.13/cache.14.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1171456,
+   "path": "cache/p6-full-closure/p5-e17-current-risk-status-20261104/mypy-cache/3.13/cache.15.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1359872,
+   "path": "cache/p6-full-closure/p5-e17-current-risk-status-20261104/mypy-cache/3.13/cache.2.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2879488,
+   "path": "cache/p6-full-closure/p5-e17-current-risk-status-20261104/mypy-cache/3.13/cache.3.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 3063808,
+   "path": "cache/p6-full-closure/p5-e17-current-risk-status-20261104/mypy-cache/3.13/cache.4.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1417216,
+   "path": "cache/p6-full-closure/p5-e17-current-risk-status-20261104/mypy-cache/3.13/cache.5.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1290240,
+   "path": "cache/p6-full-closure/p5-e17-current-risk-status-20261104/mypy-cache/3.13/cache.6.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 958464,
+   "path": "cache/p6-full-closure/p5-e17-current-risk-status-20261104/mypy-cache/3.13/cache.7.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 909312,
+   "path": "cache/p6-full-closure/p5-e17-current-risk-status-20261104/mypy-cache/3.13/cache.8.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1048576,
+   "path": "cache/p6-full-closure/p5-e17-current-risk-status-20261104/mypy-cache/3.13/cache.9.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 3597,
+   "path": "cache/p6-full-closure/p5-e17-native-control-fallback-20261104/files/src/trader/sys/service/control_fallback.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 4453,
+   "path": "cache/p6-full-closure/p5-e17-native-control-fallback-20261104/files/src/trader/sys/service/control_fallback_codec.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 8188,
+   "path": "cache/p6-full-closure/p5-e17-native-control-fallback-20261104/files/src/trader/sys/service/control_fallback_files.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 13663,
+   "path": "cache/p6-full-closure/p5-e17-native-control-fallback-20261104/files/tests/unit/service/test_control_fallback.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
    "bytes": 1654784,
    "path": "cache/p6-full-closure/p6-current-79-80-20261101/mypy-cache/3.13/cache.0.db",
    "reason": "excluded suffix"
@@ -172570,19 +173091,84 @@
    "reason": "possible secret (private key)"
   },
   {
-   "bytes": 27326,
-   "path": "cache/p6-full-closure/status-current-native-roles-20261101/fixture-domain-diagnostic/files/native_status_roles.py",
-   "reason": "ChangedWhileReadingError"
+   "bytes": 2101248,
+   "path": "cache/p6-full-closure/status-current-native-roles-20261101/fixture-domain-diagnostic/mypy-cache-frozen/3.13/cache.0.db",
+   "reason": "excluded suffix"
   },
   {
-   "bytes": 5540,
-   "path": "cache/p6-full-closure/status-current-native-roles-20261101/fixture-domain-diagnostic/files/prepare_fixture.py",
-   "reason": "ChangedWhileReadingError"
+   "bytes": 1974272,
+   "path": "cache/p6-full-closure/status-current-native-roles-20261101/fixture-domain-diagnostic/mypy-cache-frozen/3.13/cache.1.db",
+   "reason": "excluded suffix"
   },
   {
-   "bytes": 23776,
-   "path": "cache/p6-full-closure/status-current-native-roles-20261101/fixture-domain-diagnostic/files/runner-timing-proposal.py",
-   "reason": "ChangedWhileReadingError"
+   "bytes": 2408448,
+   "path": "cache/p6-full-closure/status-current-native-roles-20261101/fixture-domain-diagnostic/mypy-cache-frozen/3.13/cache.10.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1851392,
+   "path": "cache/p6-full-closure/status-current-native-roles-20261101/fixture-domain-diagnostic/mypy-cache-frozen/3.13/cache.11.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1548288,
+   "path": "cache/p6-full-closure/status-current-native-roles-20261101/fixture-domain-diagnostic/mypy-cache-frozen/3.13/cache.12.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1830912,
+   "path": "cache/p6-full-closure/status-current-native-roles-20261101/fixture-domain-diagnostic/mypy-cache-frozen/3.13/cache.13.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1515520,
+   "path": "cache/p6-full-closure/status-current-native-roles-20261101/fixture-domain-diagnostic/mypy-cache-frozen/3.13/cache.14.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1642496,
+   "path": "cache/p6-full-closure/status-current-native-roles-20261101/fixture-domain-diagnostic/mypy-cache-frozen/3.13/cache.15.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2330624,
+   "path": "cache/p6-full-closure/status-current-native-roles-20261101/fixture-domain-diagnostic/mypy-cache-frozen/3.13/cache.2.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 3620864,
+   "path": "cache/p6-full-closure/status-current-native-roles-20261101/fixture-domain-diagnostic/mypy-cache-frozen/3.13/cache.3.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 3571712,
+   "path": "cache/p6-full-closure/status-current-native-roles-20261101/fixture-domain-diagnostic/mypy-cache-frozen/3.13/cache.4.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1957888,
+   "path": "cache/p6-full-closure/status-current-native-roles-20261101/fixture-domain-diagnostic/mypy-cache-frozen/3.13/cache.5.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2109440,
+   "path": "cache/p6-full-closure/status-current-native-roles-20261101/fixture-domain-diagnostic/mypy-cache-frozen/3.13/cache.6.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1568768,
+   "path": "cache/p6-full-closure/status-current-native-roles-20261101/fixture-domain-diagnostic/mypy-cache-frozen/3.13/cache.7.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1978368,
+   "path": "cache/p6-full-closure/status-current-native-roles-20261101/fixture-domain-diagnostic/mypy-cache-frozen/3.13/cache.8.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1703936,
+   "path": "cache/p6-full-closure/status-current-native-roles-20261101/fixture-domain-diagnostic/mypy-cache-frozen/3.13/cache.9.db",
+   "reason": "excluded suffix"
   },
   {
    "bytes": 2097152,
@@ -172663,16 +173249,6 @@
    "bytes": 1695744,
    "path": "cache/p6-full-closure/status-current-native-roles-20261101/fixture-domain-diagnostic/mypy-cache/3.13/cache.9.db",
    "reason": "excluded suffix"
-  },
-  {
-   "bytes": 1,
-   "path": "cache/p6-full-closure/status-current-native-roles-20261101/fixture-domain-diagnostic/mypy.lock",
-   "reason": "ChangedWhileReadingError"
-  },
-  {
-   "bytes": 1815,
-   "path": "cache/p6-full-closure/status-current-native-roles-20261101/fixture-domain-diagnostic/runner-timing.patch",
-   "reason": "ChangedWhileReadingError"
   },
   {
    "bytes": 2097152,
@@ -172992,6 +173568,246 @@
   {
    "bytes": 1695744,
    "path": "cache/p6-full-closure/status-current-native-roles-20261101/mypy-cache/3.13/cache.9.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2093056,
+   "path": "cache/p6-full-closure/status-current-native-roles-20261101/parent-core-domain-repair/mypy-cache/3.13/cache.0.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1978368,
+   "path": "cache/p6-full-closure/status-current-native-roles-20261101/parent-core-domain-repair/mypy-cache/3.13/cache.1.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2392064,
+   "path": "cache/p6-full-closure/status-current-native-roles-20261101/parent-core-domain-repair/mypy-cache/3.13/cache.10.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1851392,
+   "path": "cache/p6-full-closure/status-current-native-roles-20261101/parent-core-domain-repair/mypy-cache/3.13/cache.11.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1544192,
+   "path": "cache/p6-full-closure/status-current-native-roles-20261101/parent-core-domain-repair/mypy-cache/3.13/cache.12.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1835008,
+   "path": "cache/p6-full-closure/status-current-native-roles-20261101/parent-core-domain-repair/mypy-cache/3.13/cache.13.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1544192,
+   "path": "cache/p6-full-closure/status-current-native-roles-20261101/parent-core-domain-repair/mypy-cache/3.13/cache.14.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1654784,
+   "path": "cache/p6-full-closure/status-current-native-roles-20261101/parent-core-domain-repair/mypy-cache/3.13/cache.15.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2334720,
+   "path": "cache/p6-full-closure/status-current-native-roles-20261101/parent-core-domain-repair/mypy-cache/3.13/cache.2.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 3612672,
+   "path": "cache/p6-full-closure/status-current-native-roles-20261101/parent-core-domain-repair/mypy-cache/3.13/cache.3.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 3534848,
+   "path": "cache/p6-full-closure/status-current-native-roles-20261101/parent-core-domain-repair/mypy-cache/3.13/cache.4.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1961984,
+   "path": "cache/p6-full-closure/status-current-native-roles-20261101/parent-core-domain-repair/mypy-cache/3.13/cache.5.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2101248,
+   "path": "cache/p6-full-closure/status-current-native-roles-20261101/parent-core-domain-repair/mypy-cache/3.13/cache.6.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1564672,
+   "path": "cache/p6-full-closure/status-current-native-roles-20261101/parent-core-domain-repair/mypy-cache/3.13/cache.7.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1974272,
+   "path": "cache/p6-full-closure/status-current-native-roles-20261101/parent-core-domain-repair/mypy-cache/3.13/cache.8.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1695744,
+   "path": "cache/p6-full-closure/status-current-native-roles-20261101/parent-core-domain-repair/mypy-cache/3.13/cache.9.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 81920,
+   "path": "cache/p6-full-closure/status-current-native-roles-20261101/parent-core-domain-repair/sdk-mypy-cache/3.13/cache.0.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 139264,
+   "path": "cache/p6-full-closure/status-current-native-roles-20261101/parent-core-domain-repair/sdk-mypy-cache/3.13/cache.1.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 495616,
+   "path": "cache/p6-full-closure/status-current-native-roles-20261101/parent-core-domain-repair/sdk-mypy-cache/3.13/cache.10.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 98304,
+   "path": "cache/p6-full-closure/status-current-native-roles-20261101/parent-core-domain-repair/sdk-mypy-cache/3.13/cache.11.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 24576,
+   "path": "cache/p6-full-closure/status-current-native-roles-20261101/parent-core-domain-repair/sdk-mypy-cache/3.13/cache.12.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 106496,
+   "path": "cache/p6-full-closure/status-current-native-roles-20261101/parent-core-domain-repair/sdk-mypy-cache/3.13/cache.13.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 151552,
+   "path": "cache/p6-full-closure/status-current-native-roles-20261101/parent-core-domain-repair/sdk-mypy-cache/3.13/cache.14.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 303104,
+   "path": "cache/p6-full-closure/status-current-native-roles-20261101/parent-core-domain-repair/sdk-mypy-cache/3.13/cache.15.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 69632,
+   "path": "cache/p6-full-closure/status-current-native-roles-20261101/parent-core-domain-repair/sdk-mypy-cache/3.13/cache.2.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 49152,
+   "path": "cache/p6-full-closure/status-current-native-roles-20261101/parent-core-domain-repair/sdk-mypy-cache/3.13/cache.3.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 155648,
+   "path": "cache/p6-full-closure/status-current-native-roles-20261101/parent-core-domain-repair/sdk-mypy-cache/3.13/cache.4.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 110592,
+   "path": "cache/p6-full-closure/status-current-native-roles-20261101/parent-core-domain-repair/sdk-mypy-cache/3.13/cache.5.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 122880,
+   "path": "cache/p6-full-closure/status-current-native-roles-20261101/parent-core-domain-repair/sdk-mypy-cache/3.13/cache.6.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 36864,
+   "path": "cache/p6-full-closure/status-current-native-roles-20261101/parent-core-domain-repair/sdk-mypy-cache/3.13/cache.7.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 151552,
+   "path": "cache/p6-full-closure/status-current-native-roles-20261101/parent-core-domain-repair/sdk-mypy-cache/3.13/cache.8.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 466944,
+   "path": "cache/p6-full-closure/status-current-native-roles-20261101/parent-core-domain-repair/sdk-mypy-cache/3.13/cache.9.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 81920,
+   "path": "cache/p6-full-closure/status-current-native-roles-20261101/parent-domain-diagnostic/mypy-cache/3.13/cache.0.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 139264,
+   "path": "cache/p6-full-closure/status-current-native-roles-20261101/parent-domain-diagnostic/mypy-cache/3.13/cache.1.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 495616,
+   "path": "cache/p6-full-closure/status-current-native-roles-20261101/parent-domain-diagnostic/mypy-cache/3.13/cache.10.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 98304,
+   "path": "cache/p6-full-closure/status-current-native-roles-20261101/parent-domain-diagnostic/mypy-cache/3.13/cache.11.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 24576,
+   "path": "cache/p6-full-closure/status-current-native-roles-20261101/parent-domain-diagnostic/mypy-cache/3.13/cache.12.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 106496,
+   "path": "cache/p6-full-closure/status-current-native-roles-20261101/parent-domain-diagnostic/mypy-cache/3.13/cache.13.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 151552,
+   "path": "cache/p6-full-closure/status-current-native-roles-20261101/parent-domain-diagnostic/mypy-cache/3.13/cache.14.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 303104,
+   "path": "cache/p6-full-closure/status-current-native-roles-20261101/parent-domain-diagnostic/mypy-cache/3.13/cache.15.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 69632,
+   "path": "cache/p6-full-closure/status-current-native-roles-20261101/parent-domain-diagnostic/mypy-cache/3.13/cache.2.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 49152,
+   "path": "cache/p6-full-closure/status-current-native-roles-20261101/parent-domain-diagnostic/mypy-cache/3.13/cache.3.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 155648,
+   "path": "cache/p6-full-closure/status-current-native-roles-20261101/parent-domain-diagnostic/mypy-cache/3.13/cache.4.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 110592,
+   "path": "cache/p6-full-closure/status-current-native-roles-20261101/parent-domain-diagnostic/mypy-cache/3.13/cache.5.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 122880,
+   "path": "cache/p6-full-closure/status-current-native-roles-20261101/parent-domain-diagnostic/mypy-cache/3.13/cache.6.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 36864,
+   "path": "cache/p6-full-closure/status-current-native-roles-20261101/parent-domain-diagnostic/mypy-cache/3.13/cache.7.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 151552,
+   "path": "cache/p6-full-closure/status-current-native-roles-20261101/parent-domain-diagnostic/mypy-cache/3.13/cache.8.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 466944,
+   "path": "cache/p6-full-closure/status-current-native-roles-20261101/parent-domain-diagnostic/mypy-cache/3.13/cache.9.db",
    "reason": "excluded suffix"
   },
   {
@@ -194433,14 +195249,10 @@
    "bytes": 0,
    "path": "cache/verify/__pycache__/",
    "reason": "excluded directory"
-  },
-  {
-   "bytes": 121802,
-   "path": "claude-memory/project_pr-workflow.md",
-   "reason": "ChangedWhileReadingError"
   }
  ],
  "wip_refs": [
+  "sync-wip/win-naji/claude/p5-mv11-fakes",
   "sync-wip/win-naji/fix-e45-14",
   "sync-wip/win-naji/fix-e6e8-15",
   "sync-wip/win-naji/wf_cdbf6774-8c9-8",
@@ -194449,19 +195261,19 @@
  "worktrees": [
   {
    "branch": "main",
-   "commit": "2f276c0e5b65b463a1618e97aea5e06e06a441ec",
+   "commit": "5056c3a7ed23205dc0ad3cf0758c91dfddd01aa8",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO"
   },
   {
-   "branch": "codex/p5-e17-journal-read-runtime",
-   "commit": "48203adf6aec5087a8fbd2f8943e7e0953b467c8",
+   "branch": "codex/p5-e17-risk-state-read",
+   "commit": "d2e1409bd88adb1d0aa58f9c7bb6a816568df6f0",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-admin-composition\\CRYPTO"
   },
   {
-   "branch": "codex/si5-session-secret-echo",
-   "commit": "0f1db8222928150b79a66dafb1bc08504de3ca75",
+   "branch": "codex/p5-e17-live-authority-read",
+   "commit": "b0538e4fb97a8fcfb5955ec52bbbb3b26ea6cbde",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-audit-close\\CRYPTO"
   },
@@ -194502,8 +195314,8 @@
    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-si4-signing-keys\\CRYPTO"
   },
   {
-   "branch": "codex/p5-e17-fills-read",
-   "commit": "9015abc29db8383eb066bc5986db54fa3e1081a1",
+   "branch": "codex/p5-e17-journal-read-runtime",
+   "commit": "0b6f63089116f084bb94586a36e772f785d01745",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-status-intent\\CRYPTO"
   },
@@ -194568,10 +195380,22 @@
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\agent-aeb7d0d752eed71d9"
   },
   {
+   "branch": "claude/p5-bybit-no-expiry",
+   "commit": "0f2fad4bd131b54927d415915a5209a82b2739c6",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-bybit-exp"
+  },
+  {
    "branch": "claude/fix-enc3-linux-gate",
    "commit": "1ca9b84b19569e00650282ac0762bd71faae794d",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-enc"
+  },
+  {
+   "branch": "claude/p5-mv11-fakes",
+   "commit": "5890e285c8ef4be80fe9dd7b9037aebd61b4c37c",
+   "dirty": true,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-mv11"
   },
   {
    "branch": "c85-p5stack",
@@ -195463,7 +196287,7 @@
   },
   {
    "branch": "claude/p6-attestd-runkinds",
-   "commit": "f28a4a015ee8624c7537ad27f59a43a01105ced8",
+   "commit": "2444ae0af7b55398d6b3c8b5d4a348bbb8efe0c7",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9"
   },

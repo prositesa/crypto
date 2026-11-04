@@ -1,0 +1,128 @@
+{
+  "source": "3ab9010c517d5be1c150672814099ff463e48411",
+  "actual_result_sha256": "d13f12449dedb07084bbeb6f6312df22090939c112e88b40a32c8843fe75bbc7",
+  "actual_core_installation_preflight": {
+    "authority_granted": false,
+    "clock_mono_ns": 0,
+    "event": "core.installation-preflight",
+    "fixture_Clock_DATA": true,
+    "fixture_boot_id": "a9af0c59-4a0c-462a-af9f-1d908d822e31",
+    "fixture_boot_matches_kernel": true,
+    "fixture_domain_matches_kernel": false,
+    "fixture_sha256": "27e76f6883dabe428eb2d44cee4ae297d153e4279e5efb47db6b1489176b0a14",
+    "fixture_time_namespace": "time:[4026532825]",
+    "identity": {
+      "caps": {
+        "CapAmb": 0,
+        "CapBnd": 0,
+        "CapEff": 0,
+        "CapInh": 0,
+        "CapPrm": 0
+      },
+      "gids": [
+        1001,
+        1001,
+        1001,
+        1001
+      ],
+      "groups": [
+        1004,
+        1110
+      ],
+      "nnp": 1,
+      "pid": 19,
+      "start_ticks": 649500,
+      "uids": [
+        1001,
+        1001,
+        1001,
+        1001
+      ]
+    },
+    "kernel_boot_id": "a9af0c59-4a0c-462a-af9f-1d908d822e31",
+    "kernel_time_namespace": "time:[4026532603]",
+    "projection_error_class": null,
+    "projection_error_reason": null,
+    "reader_accepted": false,
+    "reader_error_class": "InstallationUnavailableError",
+    "reader_error_reason": "BRAIN_INSTALLATION_TIME_NAMESPACE_DIFFERS",
+    "reader_snapshot_sha256": null
+  },
+  "sbox_query": [
+    {
+      "connections": 2,
+      "core_modules_imported": false,
+      "event": "sbox.done",
+      "fixed_readonly_custody_passed": true,
+      "identity": {
+        "caps": {
+          "CapAmb": 0,
+          "CapBnd": 0,
+          "CapEff": 0,
+          "CapInh": 0,
+          "CapPrm": 0
+        },
+        "gids": [
+          1120,
+          1120,
+          1120,
+          1120
+        ],
+        "groups": [
+          1110
+        ],
+        "nnp": 1,
+        "pid": 19,
+        "start_ticks": 649931,
+        "uids": [
+          1120,
+          1120,
+          1120,
+          1120
+        ]
+      },
+      "metadata_probe_request_bytes": 0,
+      "observation": null,
+      "pid_namespace": "pid:[4026532755]",
+      "probe_core_peer": [
+        0,
+        1001,
+        1001
+      ],
+      "production_query_succeeded": false,
+      "query_failure_class": "HelperError",
+      "query_failure_reason": "IMAGE receipt transport refused"
+    }
+  ],
+  "root_closure": [
+    {
+      "core_context_entries_after": {
+        "calls": 0,
+        "login": 0,
+        "status": 0
+      },
+      "event": "root.done",
+      "mode": "core",
+      "owned_children_reaped": true,
+      "owned_fds_closed": true,
+      "positive": true,
+      "private_data_removed": true,
+      "target_or_factory_acceptance": false
+    },
+    {
+      "core_context_entries_after": null,
+      "event": "root.done",
+      "mode": "sbox",
+      "owned_children_reaped": true,
+      "owned_fds_closed": true,
+      "positive": false,
+      "private_data_removed": true,
+      "target_or_factory_acceptance": false
+    }
+  ],
+  "old_positive_verdict": false,
+  "resource_cleanup": true,
+  "source_image_instrumentation_held": true,
+  "diagnosis": "Fixture measured time domain in SBox root prep differs from actualCore1001 domain; unchanged native Core protected reader refuses it. Product guard must remain unchanged. No new querypositive claimed.",
+  "phase_closed": false
+}

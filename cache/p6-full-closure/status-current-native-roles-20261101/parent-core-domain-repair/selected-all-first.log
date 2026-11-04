@@ -1,0 +1,234 @@
+I001 [*] Import block is un-sorted or un-formatted
+  --> .cache\p6-full-closure\status-current-native-roles-20261101\parent-core-domain-repair\roles\domain_judge.py:3:1
+   |
+ 1 |   """Additive fixture DATA guards; original positive judge must still run afterwards."""
+ 2 |
+ 3 | / from __future__ import annotations
+ 4 | |
+ 5 | | from typing import cast
+ 6 | | from pathlib import Path
+ 7 | | import hashlib
+ 8 | | import sys
+   | |__________^
+ 9 |
+10 |   sys.path.insert(0, str(Path(__file__).resolve().parent))
+   |
+help: Organize imports
+  |
+4 |
+  - from typing import cast
+  - from pathlib import Path
+5 | import hashlib
+6 | import sys
+7 + from pathlib import Path
+8 + from typing import cast
+9 |
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+   --> .cache\p6-full-closure\status-current-native-roles-20261101\parent-core-domain-repair\roles\native_status_roles.py:167:5
+    |
+166 | def measure_core(channel: socket.socket) -> None:
+167 |     from trader.sys.service import brain_installation as installed  # noqa: PLC0415 -- Actual Core1001 only after native drop.
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+168 |
+169 |     need(os.getresuid() == os.getresgid() == (1001, 1001, 1001))
+    |
+help: Organize imports
+    |
+166 | def measure_core(channel: socket.socket) -> None:
+    -     from trader.sys.service import brain_installation as installed  # noqa: PLC0415 -- Actual Core1001 only after native drop.
+167 +     from trader.sys.service import (
+168 +         brain_installation as installed,  # noqa: PLC0415 -- Actual Core1001 only after native drop.
+169 +     )
+170 |
+    |
+
+I001 [*] Import block is un-sorted or un-formatted
+   --> .cache\p6-full-closure\status-current-native-roles-20261101\parent-core-domain-repair\roles\native_status_roles.py:291:5
+    |
+289 |   def installation_preflight(clock: Clock, boot: str, domain: str) -> None:
+290 |       """Ordinary fixed protected reader calls in Core; no grant or altered premise."""
+291 | /     from trader.sys.service import brain_installation as installed  # noqa: PLC0415 -- Actual Core-only observation after native dr…
+292 | |     from trader_domain.canonical_json import loads_strict  # noqa: PLC0415 -- Core-only parser.
+    | |_________________________________________________________^
+293 |
+294 |       document: dict[str, object] = {}
+    |
+help: Organize imports
+    |
+290 |     """Ordinary fixed protected reader calls in Core; no grant or altered premise."""
+    -     from trader.sys.service import brain_installation as installed  # noqa: PLC0415 -- Actual Core-only observation after native drop.
+    -     from trader_domain.canonical_json import loads_strict  # noqa: PLC0415 -- Core-only parser.
+291 +     from trader.sys.service import (
+292 +         brain_installation as installed,  # noqa: PLC0415 -- Actual Core-only observation after native drop.
+293 +     )
+294 +     from trader_domain.canonical_json import (
+295 +         loads_strict,  # noqa: PLC0415 -- Core-only parser.
+296 +     )
+297 |
+    |
+
+I001 [*] Import block is un-sorted or un-formatted
+   --> .cache\p6-full-closure\status-current-native-roles-20261101\parent-core-domain-repair\roles\native_status_roles.py:358:5
+    |
+356 |   async def core(channel: socket.socket) -> None:  # noqa: PLR0915 -- One closed actual Core lifetime.
+357 |       # All actual product/test business imports occur AFTER native Core1001 drop.
+358 | /     from tests.unit.brain.test_admin import action, owners  # noqa: PLC0415 -- Import only after the actual fixed-role drop.
+359 | |     from tests.unit.brain.test_admin_accounts import add, applied  # noqa: PLC0415 -- Import only after the actual fixed-role drop.
+360 | |     from tests.unit.brain.test_budget import P  # noqa: PLC0415 -- Import only after the actual fixed-role drop.
+361 | |     from tests.unit.brain.test_runtime import Channel, hello  # noqa: PLC0415 -- Import only after the actual fixed-role drop.
+362 | |     from trader.sys.service import brain_account_context as contexts  # noqa: PLC0415 -- Import only after the actual fixed-role dr…
+363 | |     from trader.sys.service import brain_installation as installed  # noqa: PLC0415 -- Import only after the actual fixed-role drop.
+364 | |     from trader.sys.service import brain_status_rpc as current_rpc  # noqa: PLC0415 -- Same actual reader used by the production ac…
+365 | |     from trader.sys.service.brain_admin import BrainAdmin  # noqa: PLC0415 -- Import only after the actual fixed-role drop.
+366 | |     from trader.sys.service.brain_status_listener import BrainStatusListener  # noqa: PLC0415 -- Import only after the actual fixed…
+367 | |     from trader_domain.brain_records import AdminVerb  # noqa: PLC0415 -- Import only after the actual fixed-role drop.
+368 | |     from trader_domain.brain_wire import SignInEvent, SignInState  # noqa: PLC0415 -- Import only after the actual fixed-role drop.
+    | |_________________________________________________________________^
+369 |
+370 |       class NativeKernel:
+    |
+help: Organize imports
+    |
+357 |     # All actual product/test business imports occur AFTER native Core1001 drop.
+    -     from tests.unit.brain.test_admin import action, owners  # noqa: PLC0415 -- Import only after the actual fixed-role drop.
+    -     from tests.unit.brain.test_admin_accounts import add, applied  # noqa: PLC0415 -- Import only after the actual fixed-role drop.
+    -     from tests.unit.brain.test_budget import P  # noqa: PLC0415 -- Import only after the actual fixed-role drop.
+    -     from tests.unit.brain.test_runtime import Channel, hello  # noqa: PLC0415 -- Import only after the actual fixed-role drop.
+    -     from trader.sys.service import brain_account_context as contexts  # noqa: PLC0415 -- Import only after the actual fixed-role drop.
+    -     from trader.sys.service import brain_installation as installed  # noqa: PLC0415 -- Import only after the actual fixed-role drop.
+    -     from trader.sys.service import brain_status_rpc as current_rpc  # noqa: PLC0415 -- Same actual reader used by the production acceptor.
+    -     from trader.sys.service.brain_admin import BrainAdmin  # noqa: PLC0415 -- Import only after the actual fixed-role drop.
+    -     from trader.sys.service.brain_status_listener import BrainStatusListener  # noqa: PLC0415 -- Import only after the actual fixed-role drop.
+    -     from trader_domain.brain_records import AdminVerb  # noqa: PLC0415 -- Import only after the actual fixed-role drop.
+    -     from trader_domain.brain_wire import SignInEvent, SignInState  # noqa: PLC0415 -- Import only after the actual fixed-role drop.
+358 +     from tests.unit.brain.test_admin import (  # noqa: PLC0415 -- Import only after the actual fixed-role drop.
+359 +         action,
+360 +         owners,
+361 +     )
+362 +     from tests.unit.brain.test_admin_accounts import (  # noqa: PLC0415 -- Import only after the actual fixed-role drop.
+363 +         add,
+364 +         applied,
+365 +     )
+366 +     from tests.unit.brain.test_budget import (
+367 +         P,  # noqa: PLC0415 -- Import only after the actual fixed-role drop.
+368 +     )
+369 +     from tests.unit.brain.test_runtime import (  # noqa: PLC0415 -- Import only after the actual fixed-role drop.
+370 +         Channel,
+371 +         hello,
+372 +     )
+373 +     from trader.sys.service.brain_admin import (
+374 +         BrainAdmin,  # noqa: PLC0415 -- Import only after the actual fixed-role drop.
+375 +     )
+376 +     from trader.sys.service.brain_status_listener import (
+377 +         BrainStatusListener,  # noqa: PLC0415 -- Import only after the actual fixed-role drop.
+378 +     )
+379 +
+380 +     from trader.sys.service import (
+381 +         brain_account_context as contexts,  # noqa: PLC0415 -- Import only after the actual fixed-role drop.
+382 +     )
+383 +     from trader.sys.service import (
+384 +         brain_installation as installed,  # noqa: PLC0415 -- Import only after the actual fixed-role drop.
+385 +     )
+386 +     from trader.sys.service import (
+387 +         brain_status_rpc as current_rpc,  # noqa: PLC0415 -- Same actual reader used by the production acceptor.
+388 +     )
+389 +     from trader_domain.brain_records import (
+390 +         AdminVerb,  # noqa: PLC0415 -- Import only after the actual fixed-role drop.
+391 +     )
+392 +     from trader_domain.brain_wire import (  # noqa: PLC0415 -- Import only after the actual fixed-role drop.
+393 +         SignInEvent,
+394 +         SignInState,
+395 +     )
+396 |
+    |
+
+I001 [*] Import block is un-sorted or un-formatted
+   --> .cache\p6-full-closure\status-current-native-roles-20261101\parent-core-domain-repair\roles\native_status_roles.py:517:5
+    |
+515 |   async def sbox(channel: socket.socket) -> None:
+516 |       need(not any(name == "trader" or name.startswith("trader.") for name in sys.modules))
+517 | /     from trader_safebox.attestd.accounts import _mount_snapshot, _read  # noqa: PLC0415 -- Import only after the actual fixed-role …
+518 | |     from trader_safebox.attestd.helper_client import HelperError  # noqa: PLC0415 -- Import only after the actual fixed-role drop.
+519 | |     from trader_safebox.attestd.status_core_custody import core_custody  # noqa: PLC0415 -- Import only after the actual fixed-role…
+520 | |     from trader_safebox.attestd.status_core_rpc import StatusCoreRpc  # noqa: PLC0415 -- Import only after the actual fixed-role dr…
+521 | |     from trader_safebox.attestd.status_protocol import AccountStatusRequestV1  # noqa: PLC0415 -- Import only after the actual fixe…
+522 | |     from trader_safebox.vault.clock import SystemClock  # noqa: PLC0415 -- Import only after the actual fixed-role drop.
+    | |______________________________________________________^
+523 |
+524 |       body = _read("status/claude_cli.json", mounts=_mount_snapshot())
+    |
+help: Organize imports
+    |
+516 |     need(not any(name == "trader" or name.startswith("trader.") for name in sys.modules))
+    -     from trader_safebox.attestd.accounts import _mount_snapshot, _read  # noqa: PLC0415 -- Import only after the actual fixed-role drop.
+    -     from trader_safebox.attestd.helper_client import HelperError  # noqa: PLC0415 -- Import only after the actual fixed-role drop.
+    -     from trader_safebox.attestd.status_core_custody import core_custody  # noqa: PLC0415 -- Import only after the actual fixed-role drop.
+    -     from trader_safebox.attestd.status_core_rpc import StatusCoreRpc  # noqa: PLC0415 -- Import only after the actual fixed-role drop.
+    -     from trader_safebox.attestd.status_protocol import AccountStatusRequestV1  # noqa: PLC0415 -- Import only after the actual fixed-role drop.
+    -     from trader_safebox.vault.clock import SystemClock  # noqa: PLC0415 -- Import only after the actual fixed-role drop.
+517 +     from trader_safebox.attestd.accounts import (  # noqa: PLC0415 -- Import only after the actual fixed-role drop.
+518 +         _mount_snapshot,
+519 +         _read,
+520 +     )
+521 +     from trader_safebox.attestd.helper_client import (
+522 +         HelperError,  # noqa: PLC0415 -- Import only after the actual fixed-role drop.
+523 +     )
+524 +     from trader_safebox.attestd.status_core_custody import (
+525 +         core_custody,  # noqa: PLC0415 -- Import only after the actual fixed-role drop.
+526 +     )
+527 +     from trader_safebox.attestd.status_core_rpc import (
+528 +         StatusCoreRpc,  # noqa: PLC0415 -- Import only after the actual fixed-role drop.
+529 +     )
+530 +     from trader_safebox.attestd.status_protocol import (
+531 +         AccountStatusRequestV1,  # noqa: PLC0415 -- Import only after the actual fixed-role drop.
+532 +     )
+533 +
+534 +     from trader_safebox.vault.clock import (
+535 +         SystemClock,  # noqa: PLC0415 -- Import only after the actual fixed-role drop.
+536 +     )
+537 |
+    |
+
+F821 Undefined name `BaseExceptionGroup`. Consider specifying `requires-python = ">= 3.11"` or `tool.ruff.target-version = "py311"` in your `pyproject.toml` file.
+   --> .cache\p6-full-closure\status-current-native-roles-20261101\parent-core-domain-repair\roles\native_status_roles.py:789:19
+    |
+787 |         if errors:
+788 |             active = sys.exception()
+789 |             raise BaseExceptionGroup(
+    |                   ^^^^^^^^^^^^^^^^^^
+790 |                 "STATUS_FIXTURE_CLEANUP_FAILED", ([active] if active is not None else []) + errors
+791 |             )
+    |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> .cache\p6-full-closure\status-current-native-roles-20261101\parent-core-domain-repair\roles\test_core_domain_data.py:3:1
+   |
+ 1 |   """Pure invented metadata DATA: these controls prove no native UID/namespace fact."""
+ 2 |
+ 3 | / from __future__ import annotations
+ 4 | |
+ 5 | | import copy
+ 6 | | import json
+ 7 | | from typing import cast
+ 8 | |
+ 9 | | import pytest
+10 | |
+11 | | import core_domain_data as wire
+   | |_______________________________^
+12 |
+13 |   SHA = "a" * 64
+   |
+help: Organize imports
+   |
+8  |
+   - import pytest
+   -
+9  | import core_domain_data as wire
+10 + import pytest
+11 |
+   |
+
+Found 7 errors.
+[*] 6 fixable with the `--fix` option.

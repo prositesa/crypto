@@ -1,0 +1,174 @@
+{
+  "format": "p6.same-integrated-actual-domain-diagnostic-review.v1",
+  "at_utc": "2026-11-04T08:58:39.613104+00:00",
+  "reviewer": "/root/p7_integrated_review",
+  "scope": "Incremental actual terminal facts from exact independently reviewed cc76/32a9/5c1a diagnostic; no new production/source audit or upcoming repair review.",
+  "state": "BOUNDED_DIAGNOSTIC_MEASURED_FIXTURE_DOMAIN_MISMATCH_AND_CLEANUP_VERIFIED_WHOLE_CASE_UNQUALIFIED",
+  "diagnostic_facts_qualified": true,
+  "whole_native_case_qualified": false,
+  "query_positive": false,
+  "merge_ready": false,
+  "phase_closed": false,
+  "new_product_finding": false,
+  "evidence": {
+    "source_review": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\status-current-native-roles-20261101\\fixture-domain-diagnostic\\INTEGRATED-DIAGNOSTIC-SOURCE-BINDING-REVIEW.json",
+      "sha256": "615204dd63c97e888edc718ec552fe7e4cb59f214629389b161e82dbb8fc1ba7"
+    },
+    "parent_READY": "3dffe85b13a0fd81c94ab160626b6758522cf08b9b26d720689b5bcbd4c2df63",
+    "PREPARED": "8d87a30dcb1a875da037c0a8b071dd0a35c7c696fb9d65270ed3dd82f86384f5",
+    "actual_summary_sha256": "6bbba39346d2f75de70fdf776e138423062b64ecd35b8597dc8b0a089615247a",
+    "original_result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\status-current-native-roles-20261101\\parent-domain-diagnostic\\P6-STATUS-ROLES-DOMAIN-FIRST\\result.json",
+    "original_result_sha256": "d13f12449dedb07084bbeb6f6312df22090939c112e88b40a32c8843fe75bbc7",
+    "core_raw_sha256": "2a160a331ccac56a1d0960985e560c82efe52ba4d2751c83859f92e0c0ea0316",
+    "sbox_raw_sha256": "42819b6c30dd935708e77eff0651bd96eea92e11c4f8a71dfaafc3d9dbf3d270"
+  },
+  "identity_inputs": {
+    "product_head": "3ab9010c517d5be1c150672814099ff463e48411",
+    "execution_files": 2226,
+    "manifest_sha256": "dde9a63e598591f6c6a7407a9f49b8dd077e591b5805e2f5b8e62de0c157cdca",
+    "archive_sha256": "b833bb20848dfb3ada18dd224df083afb0fd8e1e2654eb9c05f006704fcd002e",
+    "bootstrap_body_excluded_unread": true,
+    "current_bound_host_and_witness_hashes_match_frozen": true,
+    "actual_both_driver_instrumentation_maps_match_pinned_roles_cc76_preparea699_driverd276": true,
+    "no_namespace_override_source_or_guard_change": true
+  },
+  "measured_cause": {
+    "classification": "CONFIRMED_OWNED_FIXTURE_INPUT_DOMAIN_DISAGREEMENT_WITH_CORRECT_READER_REFUSAL",
+    "native_core_role": "Actual UID/GID1001 all four fields, groups1004+1110, all capabilities0/NNP1; preflight identity equals core.ready and final role.closed identity.",
+    "fixture_boot_id": "a9af0c59-4a0c-462a-af9f-1d908d822e31",
+    "actual_core_kernel_boot_id": "a9af0c59-4a0c-462a-af9f-1d908d822e31",
+    "boot_matches": true,
+    "fixture_time_domain": "time:[4026532825]",
+    "actual_core_kernel_time_domain": "time:[4026532603]",
+    "time_domain_matches": false,
+    "fixture_sha256": "27e76f6883dabe428eb2d44cee4ae297d153e4279e5efb47db6b1489176b0a14",
+    "fixture_digest_and_domain_equal_actual_SBoxRoot_prepared_event": true,
+    "protected_projection_custody_error_class": null,
+    "protected_projection_custody_error_reason": null,
+    "actual_reader_accepted": false,
+    "actual_reader_error_class": "InstallationUnavailableError",
+    "actual_reader_error_reason": "BRAIN_INSTALLATION_TIME_NAMESPACE_DIFFERS",
+    "reader_snapshot_digest": null,
+    "clock": "Original ManualClock0 DATA retained; authority_granted=false.",
+    "source_corroboration": "Frozen brain_installation.py:192-197 refuses a valid but unequal declared time_namespace; installed_snapshot:792-818 reads actual Core native domain and protected bytes. _time_namespace:766-770 also uses this closed reason for measurement refusal. The event proves an actual preflight refusal and independently measured fixture/kernel mismatch; no exact exception stack or per-query raising site is invented. Either way this fixture premise is invalid and must remain HELD, not bypassed."
+  },
+  "other_actual_facts": {
+    "core_metadata_probe": {
+      "credentials": [
+        0,
+        1120,
+        1120
+      ],
+      "reader_module": "trader.sys.service.brain_status_rpc",
+      "accepted": true,
+      "exception_class": null,
+      "connection": 1,
+      "request_bytes": 0,
+      "trace_of_query2": false
+    },
+    "sbox_context": "Actual UID/GID1120/capsall0/NNP1, no Core modules imported; protected RO bytes before/after metadata probe SHA02d58725c4db25161dc5c70b94ea20d9e3ea343abaf5da43813ace67aa0b786f identical; original check preserved, authority_granted=false.",
+    "production_query": {
+      "actual_call": true,
+      "production_query_succeeded": false,
+      "query_failure_class": "HelperError",
+      "query_failure_reason": "IMAGE receipt transport refused",
+      "observation": null
+    },
+    "negative": "Actual UID1000/caps0/NNP1 EOF refusal and real0 reap observed; remains a bounded refusal, not a new broad server-branch/production-authority claim."
+  },
+  "lifecycle_and_cleanup": {
+    "core_done": {
+      "endpoint_removed": true,
+      "journal_unchanged_by_queries": true,
+      "status_and_login_permits_removed": true,
+      "query_has_owned_identity": false
+    },
+    "actual_role_closed_and_native_reaps": [
+      {
+        "role": "core",
+        "pid": 19,
+        "raw_wait_status": 0,
+        "pidfd_closed": true,
+        "channel_closed": true
+      },
+      {
+        "role": "sbox",
+        "pid": 19,
+        "raw_wait_status": 0,
+        "pidfd_closed": true,
+        "channel_closed": true
+      },
+      {
+        "role": "forbidden",
+        "pid": 20,
+        "raw_wait_status": 0,
+        "pidfd_closed": true,
+        "channel_closed": true
+      }
+    ],
+    "PID_limit": "Core19 and SBox19 belong to different PID namespaces/containers; they are not treated as one host PID or cross-role authority. Each reap PID matches its own role.closed identity.",
+    "core_root_done": {
+      "positive": true,
+      "owned_children_reaped": true,
+      "owned_fds_closed": true,
+      "private_data_removed": true,
+      "context_entries_after": {
+        "calls": 0,
+        "login": 0,
+        "status": 0
+      }
+    },
+    "sbox_root_done": {
+      "positive": false,
+      "owned_children_reaped": true,
+      "owned_fds_closed": true,
+      "private_data_removed": true
+    },
+    "strict_scope": "Core positive=true is clean fixture lifecycle only. Core query_has_owned_identity remains false, so this is not a successful current STATUS response/identity proof.",
+    "driver_final": "Both source/work/root/FD/process/children/mount/private-mount/instrumentation checks true. Core returned=true, SBox returned=false.",
+    "native_root_exits": {
+      "core_attach": 0,
+      "core_native": 0,
+      "sbox_attach": 1,
+      "sbox_native": 1,
+      "OOM": false
+    },
+    "own_container_ids": [
+      "fa5e5737cba5f2c4ff7379f0c4f2432db1e55a497c227d974c46a3a7b18d7e42",
+      "2699eda6dd870d705e902b4b0d5a14b215529b31a8e1196617df9d264aa9f244"
+    ],
+    "both_final_profile_qualification_and_removal": true,
+    "both_fresh_owned_volumes_removed": true,
+    "outer_resource_cleanup": true,
+    "cleanup_errors": [],
+    "source_image_instrumentation_held": true,
+    "basis": "Frozen runner writes removal completion only after exact ownedCID/profile checks, successful own removal and strict absence, then exact owned-volume identity/removal/absence. No manual external recovery bridge needed here. Reviewer verified executed frozen pins/raw events/result; no Docker run by reviewer."
+  },
+  "strict_false_disposition": {
+    "original_qualified": false,
+    "original_error_class": "AssertionError",
+    "original_target_or_factory_acceptance": false,
+    "positive_conjuncts_not_met": [
+      "SBox native/attach exit1 violates mandatory bothRootExit0",
+      "Actual production query false/observationNone",
+      "Core producer-owned query identity false",
+      "Actual installed reader refused and fixture domain mismatch violates stronger new preflight checks"
+    ],
+    "limit": "The wrapper cannot qualify this case merely because all roles were reaped and resources removed. Its original false verdict stays false; no claim that the final nominal judge ran after the earlier root-exit assertion failure."
+  },
+  "causal_limits": [
+    "The wrong fixture time domain is now a measured input defect, not an assumed production clock/PID/UID/Root-policy defect. Keep native protected reader/domain/boot/readonly/currentness guards unchanged.",
+    "The generic IMAGE transport failure was emitted on actual query2; this run does not capture that request's exact internal exception frame. The preflight mismatch is independently demonstrated, not claimed as proof that no further query blocker exists.",
+    "No inference that the upcoming Core-domain fixture repair succeeds or is authorized by review. Its new sibling remains unread until parent supplies immutable READY.",
+    "New F scheduling edge has bounded actual evidence of clean closure in this run only; not sustained-load, factory, target, all-fault-path or whole-phase acceptance.",
+    "All FIRST7ef88/V2 2c05/repaired398082/domaind13f original results stay immutable false/UNQUALIFIED; no retroactive GREEN."
+  ],
+  "SIZE_and_acceptance": "Reviewed carriers2124 remain SIZE_HELD/cache-only, full-policy static debt/current product final split/gates/defaultfactory/approved installation/release/Runner/HUMAN/native freshness/fullSTATUS/SI9/P0/ARM target/Phase6/merge acceptance OPEN.",
+  "reviewer_actions": {
+    "native_tests_Docker_router_Git_WT_source_docs_changes": 0,
+    "project_imports": 0,
+    "new_reviewers": 0,
+    "writes": "This actual-result review only in existing diagnostic directory; original artifacts/shared reports untouched."
+  }
+}

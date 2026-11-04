@@ -1,0 +1,39 @@
+--- before/prepare_fixture.py
++++ proposed/prepare_fixture.py
+@@ -25,8 +25,12 @@
+ def main() -> None:  # noqa: PLR0915 -- One fixed empty-volume preparation.
+     assert os.getresuid() == os.getresgid() == (0, 0, 0)
+     assert sys.dont_write_bytecode
+-    sys.path[:0] = ["/work", "/work/src"]
+-    from trader.sys.service.brain_installation import _time_namespace  # noqa: PLC0415 -- Separate Root fixture process, never SBox1120.
++    sys.path.insert(0, "/witness")
++    import core_domain_data as domain_data  # noqa: PLC0415 -- Pure DATA, never Core import in preparer.
++
++    reader_file = Path("/work/src/trader/sys/service/brain_installation.py")
++    expected_reader = hashlib.sha256(reader_file.read_bytes()).hexdigest()
++    measured = domain_data.read_frame(0, expected_reader, eof=True)
+ 
+     assert hashlib.sha256(REFERENCE.read_bytes()).hexdigest() == REFERENCE_SHA
+     support = runpy.run_path(str(REFERENCE), run_name="native_status_volume_support")
+@@ -54,8 +58,8 @@
+         assert os.fstatvfs(ro).f_flag & os.ST_RDONLY
+         os.fchown(rw, 0, 0)
+         os.fchmod(rw, 0o755)
+-        boot = Path("/proc/sys/kernel/random/boot_id").read_text(encoding="utf-8").strip()
+-        domain = _time_namespace()
++        boot = str(measured["boot_id"])
++        domain = str(measured["time_namespace"])
+         assert re.fullmatch(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", boot)
+         assert re.fullmatch(r"(?:time:\[[1-9][0-9]*\]|kernel-global)", domain)
+         release: dict[str, object] = {
+@@ -129,6 +133,10 @@
+                     "ManualClock_zero_freshness_DATA": True,
+                     "installed_ro_view": True,
+                     "domain_from_actual_frozen_Core_reader": domain,
++                    "Core_measurement_identity": measured["identity"],
++                    "Core_measurement_frame_sha256": hashlib.sha256(
++                        domain_data.encode(measured, expected_reader)
++                    ).hexdigest(),
+                     "kernel_global_qualified_by_reader": domain == "kernel-global",
+                 }
+             )

@@ -1,0 +1,150 @@
+{
+  "format": "native-status-fixture-domain-diagnostic.v1",
+  "events": {
+    "core.installation-preflight": [
+      "authority_granted",
+      "clock_mono_ns",
+      "event",
+      "fixture_Clock_DATA",
+      "fixture_boot_id",
+      "fixture_boot_matches_kernel",
+      "fixture_domain_matches_kernel",
+      "fixture_sha256",
+      "fixture_time_namespace",
+      "identity",
+      "kernel_boot_id",
+      "kernel_time_namespace",
+      "projection_error_class",
+      "projection_error_reason",
+      "reader_accepted",
+      "reader_error_class",
+      "reader_error_reason",
+      "reader_snapshot_sha256"
+    ],
+    "sbox.context-preflight": [
+      "after_probe_sha256",
+      "authority_granted",
+      "before_sha256",
+      "bytes_unchanged",
+      "event",
+      "identity",
+      "original_check_preserved"
+    ],
+    "sbox.done": [
+      "connections",
+      "core_modules_imported",
+      "event",
+      "fixed_readonly_custody_passed",
+      "identity",
+      "metadata_probe_request_bytes",
+      "observation",
+      "pid_namespace",
+      "probe_core_peer",
+      "production_query_succeeded",
+      "query_failure_class",
+      "query_failure_reason"
+    ],
+    "forbidden.done": [
+      "core_peer",
+      "event",
+      "identity",
+      "refused_with_eof",
+      "request_bytes"
+    ],
+    "role.reaped": [
+      "channel_closed",
+      "event",
+      "native_wait_status",
+      "pid",
+      "pidfd_closed",
+      "role"
+    ],
+    "core.done": [
+      "endpoint_removed",
+      "event",
+      "journal_unchanged_by_queries",
+      "query_has_owned_identity",
+      "status_and_login_permits_removed"
+    ],
+    "fixture.prep-reaped": [
+      "core_modules_in_parent",
+      "event",
+      "wait_status"
+    ],
+    "root.done": [
+      "core_context_entries_after",
+      "event",
+      "mode",
+      "owned_children_reaped",
+      "owned_fds_closed",
+      "positive",
+      "private_data_removed",
+      "target_or_factory_acceptance"
+    ],
+    "role.closed": [
+      "event",
+      "identity"
+    ],
+    "core.ready": [
+      "acceptor_state_before_native_probe",
+      "event",
+      "identity",
+      "pid_namespace",
+      "socket_inode"
+    ],
+    "core.native-probe": [
+      "connection",
+      "credentials",
+      "event",
+      "not_trace_of_second_connection",
+      "probe_fd_closed",
+      "reader",
+      "request_bytes"
+    ],
+    "finish": [
+      "event"
+    ],
+    "role.error": [
+      "class",
+      "event",
+      "role"
+    ],
+    "fixture.prepared": [
+      "ManualClock_zero_freshness_DATA",
+      "context",
+      "domain_from_actual_frozen_Core_reader",
+      "event",
+      "installation_DATA_only",
+      "installation_sha256",
+      "installed_ro_view",
+      "kernel_global_qualified_by_reader"
+    ]
+  },
+  "new_events": [
+    "core.installation-preflight",
+    "sbox.context-preflight",
+    "role.reaped"
+  ],
+  "new_sbox_done_field": "query_failure_reason nullable, allowlisted/UNCLASSIFIED only",
+  "helper_error_reasons": [
+    "IMAGE receipt transport refused",
+    "IMAGE transport deadline",
+    "invalid SafeBox monotonic clock",
+    "Core STATUS observation unavailable"
+  ],
+  "unlisted_reason": "UNCLASSIFIED; never logs raw exception text/args",
+  "reader_error_reasons": "exact literal InstallationUnavailableError messages extracted from frozen brain_installation; schema/boot/time/custody/freshness refusal only",
+  "old_positive_requirement": "production_query_succeeded stays observation is not None from actual StatusCoreRpc.query; final need(success) unchanged",
+  "preflight": "normal Core NativeKernel.measure/_protected_projection/installed_snapshot(clock), no hook/patch/grant; values are observed BEFORE actual query",
+  "context_reread": "actual RO _read after metadata-only probe compares hashes/bytes; original check/account/session/operation/context/nonce retained",
+  "reaped": "actual retained REAP return status, pidfd verified EBADF and channel fileno -1; status0 still required; no fabricated raw wait facts",
+  "F_edge": "proposed only: require SBox root.done children/fds true +2 role.closed +2 real role.reaped raw0/closedFDs/PID correspondence +forbidden.done before F, then still require BOTH driver exit/source/cleanup/CID+volume guards",
+  "product_unchanged": true,
+  "fixed_timings": {
+    "roles_s": 15,
+    "query_ms": 5000,
+    "negative_s": 2,
+    "driver_wait_max_s": 45,
+    "native_max_s": 300
+  }
+}

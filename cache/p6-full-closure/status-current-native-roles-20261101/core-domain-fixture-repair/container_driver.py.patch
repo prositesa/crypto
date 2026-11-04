@@ -1,0 +1,40 @@
+--- before/container_driver.py
++++ proposed/container_driver.py
+@@ -139,6 +139,28 @@
+     private = {p: support["_private_rootfs_view"](Path(p)) for p in ("/run", "/usr/local/lib")}
+     mounts = mount_views(mode)
+     group = group_fixture()
++    if mode == "core":
++        codec = runpy.run_path(str(HERE / "core_domain_data.py"), run_name="core_domain_pure_codec")
++        measured = subprocess.run(
++            [sys.executable, "-I", "-B", str(HERE / "native_status_roles.py"), "measure-core"],
++            stdin=subprocess.DEVNULL,
++            capture_output=True,
++            timeout=15,
++            check=False,
++        )
++        assert measured.returncode == 0 and measured.stderr == b""
++        expected_reader = files["src/trader/sys/service/brain_installation.py"]
++        record = codec["decode"](measured.stdout, expected_reader)
++        assert descriptors() == initial_fds and processes() == initial_processes
++        assert support["children"]() == []
++        support["no_waitable_children"]()
++        emit(
++            "driver.core-measurement",
++            data=record,
++            frame_sha256=hashlib.sha256(measured.stdout).hexdigest(),
++            reader_sha256=expected_reader,
++            measurement_process_reaped=True,
++        )
+     signal.signal(signal.SIGTERM, stop)
+     emit(
+         "driver.armed",
+@@ -153,7 +175,7 @@
+         outer_wait_bound_s=7200,
+     )
+     assert select.select([0], [], [], 7200)[0] and os.read(0, 1) == b"R"
+-    # No role child or its 15s/5s clock exists before this exact outer release.
++    # No business/query child exists before release; Core metadata child already fully reaped.
+     failed = True
+     checks = {}
+     try:

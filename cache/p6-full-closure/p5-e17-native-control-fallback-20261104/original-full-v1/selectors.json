@@ -1,0 +1,104 @@
+[
+  {
+    "selector": "tests/unit/service/test_control_fallback.py::test_real_fsync_order_detached_readback_and_restart_without_db",
+    "cases": 1,
+    "ast_sha256": "1a28987b1264bf7d5c952ff6a3bb3be057280e7c4fac4e56b8ee31d7d41f71ce",
+    "assertion_ast": [
+      "Assert(test=Compare(left=Call(func=Name(id='len', ctx=Load()), args=[Name(id='events', ctx=Load())]), ops=[Eq()], comparators=[Constant(value=5)]))",
+      "Assert(test=Compare(left=Subscript(value=Name(id='events', ctx=Load()), slice=Constant(value=2), ctx=Load()), ops=[Eq()], comparators=[Tuple(elts=[Name(id='log_inode', ctx=Load()), Constant(value=True), Constant(value=0)], ctx=Load())]))",
+      "Assert(test=Compare(left=Subscript(value=Name(id='events', ctx=Load()), slice=UnaryOp(op=USub(), operand=Constant(value=1)), ctx=Load()), ops=[Eq()], comparators=[Tuple(elts=[Attribute(value=Call(func=Attribute(value=Name(id='directory', ctx=Load()), attr='stat', ctx=Load())), attr='st_ino', ctx=Load()), Constant(value=False), Constant(value=1)], ctx=Load())]))",
+      "Assert(test=Compare(left=Name(id='rows', ctx=Load()), ops=[Eq()], comparators=[Tuple(elts=[Tuple(elts=[Name(id='ACTION', ctx=Load()), Dict(keys=[Constant(value='at_utc_ns'), Constant(value='reason')], values=[Call(func=Attribute(value=Attribute(value=Name(id='owner', ctx=Load()), attr='clock', ctx=Load()), attr='now_utc_ns', ctx=Load())), Constant(value='STOP_LIVE')])], ctx=Load())], ctx=Load())]))",
+      "Assert(test=Compare(left=Subscript(value=Subscript(value=Subscript(value=Call(func=Attribute(value=Name(id='fallback', ctx=Load()), attr='control_rows', ctx=Load())), slice=Constant(value=0), ctx=Load()), slice=Constant(value=1), ctx=Load()), slice=Constant(value='reason'), ctx=Load()), ops=[Eq()], comparators=[Constant(value='STOP_LIVE')]))",
+      "Assert(test=Compare(left=Call(func=Attribute(value=BinOp(left=Name(id='directory', ctx=Load()), op=Div(), right=Attribute(value=Name(id='owner', ctx=Load()), attr='file_name', ctx=Load())), attr='read_bytes', ctx=Load())), ops=[Eq()], comparators=[Name(id='before_dispatch', ctx=Load())]))",
+      "Assert(test=Compare(left=Subscript(value=Subscript(value=Call(func=Attribute(value=Name(id='recovered', ctx=Load()), attr='control_rows', ctx=Load())), slice=Constant(value=0), ctx=Load()), slice=Constant(value=0), ctx=Load()), ops=[Eq()], comparators=[Name(id='ACTION', ctx=Load())]))",
+      "Assert(test=Compare(left=Attribute(value=Call(func=Attribute(value=Name(id='os', ctx=Load()), attr='fstat', ctx=Load()), args=[Attribute(value=Attribute(value=Name(id='recovered', ctx=Load()), attr='directory', ctx=Load()), attr='fd', ctx=Load())]), attr='st_uid', ctx=Load()), ops=[Eq()], comparators=[Call(func=Attribute(value=Name(id='os', ctx=Load()), attr='geteuid', ctx=Load()))]))"
+    ]
+  },
+  {
+    "selector": "tests/unit/service/test_control_fallback.py::test_actual_authority_drops_before_fallback_and_never_restores_void",
+    "cases": 1,
+    "ast_sha256": "492a9fb9489dd1a2a2a9c3552937c5f36f4f3c7fabe8b22a9fd18c9628027c11",
+    "assertion_ast": [
+      "Assert(test=BoolOp(op=And(), values=[Attribute(value=Attribute(value=Name(id='receipt', ctx=Load()), attr='outcome', ctx=Load()), attr='fallback_noted', ctx=Load()), UnaryOp(op=Not(), operand=Attribute(value=Attribute(value=Name(id='receipt', ctx=Load()), attr='outcome', ctx=Load()), attr='audited', ctx=Load()))]))",
+      "Assert(test=BoolOp(op=And(), values=[UnaryOp(op=Not(), operand=Attribute(value=Name(id='state', ctx=Load()), attr='live_authorized', ctx=Load())), Compare(left=Attribute(value=Name(id='state', ctx=Load()), attr='lva', ctx=Load()), ops=[Is()], comparators=[Constant(value=None)])]))",
+      "Assert(test=UnaryOp(op=Not(), operand=Call(func=Attribute(value=Name(id='restored', ctx=Load()), attr='restore', ctx=Load()), args=[Name(id='record', ctx=Load())], keywords=[keyword(arg='recovery_passed', value=Constant(value=True)), keyword(arg='current_consent_id', value=Attribute(value=Name(id='record', ctx=Load()), attr='consent_id', ctx=Load()))])))",
+      "Assert(test=UnaryOp(op=Not(), operand=Attribute(value=Name(id='restored', ctx=Load()), attr='live_authorized', ctx=Load())))"
+    ]
+  },
+  {
+    "selector": "tests/unit/service/test_control_fallback.py::test_every_fsync_failure_or_late_return_latches_and_never_reopens_empty",
+    "cases": 10,
+    "ast_sha256": "6679ab481e56bcb11072cdc9f0d7bc05d14b28b215a248bb634dc8b2db6cc1b9",
+    "assertion_ast": [
+      "Assert(test=Compare(left=Name(id='count', ctx=Load()), ops=[Eq()], comparators=[Name(id='fault_at', ctx=Load())]))",
+      "Assert(test=Compare(left=Subscript(value=Subscript(value=Call(func=Attribute(value=Name(id='reopened', ctx=Load()), attr='control_rows', ctx=Load())), slice=Constant(value=0), ctx=Load()), slice=Constant(value=0), ctx=Load()), ops=[Eq()], comparators=[Name(id='ACTION', ctx=Load())]))"
+    ]
+  },
+  {
+    "selector": "tests/unit/service/test_control_fallback.py::test_corrupt_partial_or_unsafe_files_refuse_without_repair",
+    "cases": 9,
+    "ast_sha256": "5c9811495e2234a2c6bb5ecf99b9912d0918c3cc189aadfc0181c01dfcbf6004",
+    "assertion_ast": [
+      "Assert(test=Compare(left=Call(func=Name(id='inventory', ctx=Load())), ops=[Eq()], comparators=[Name(id='before', ctx=Load())]))",
+      "Assert(test=Compare(left=Attribute(value=Call(func=Attribute(value=Name(id='log', ctx=Load()), attr='stat', ctx=Load())), attr='st_ino', ctx=Load()), ops=[NotEq()], comparators=[Attribute(value=Call(func=Attribute(value=BinOp(left=Name(id='directory', ctx=Load()), op=Div(), right=Constant(value='held-old')), attr='stat', ctx=Load())), attr='st_ino', ctx=Load())]))"
+    ]
+  },
+  {
+    "selector": "tests/unit/service/test_control_fallback.py::test_lifetime_flock_refuses_a_distinct_process_and_releases_after_close",
+    "cases": 1,
+    "ast_sha256": "03a0671ac4cb5d7459d9117fac59c6ae5f90e651af264743827c0bf4212ebe2f",
+    "assertion_ast": [
+      "Assert(test=BoolOp(op=And(), values=[Compare(left=Name(id='waited', ctx=Load()), ops=[Eq()], comparators=[Name(id='pid', ctx=Load())]), Compare(left=Call(func=Attribute(value=Name(id='os', ctx=Load()), attr='waitstatus_to_exitcode', ctx=Load()), args=[Name(id='status', ctx=Load())]), ops=[Eq()], comparators=[Constant(value=0)])]))"
+    ]
+  },
+  {
+    "selector": "tests/unit/service/test_control_fallback.py::test_closed_reducing_data_and_bounds_never_persist_grants",
+    "cases": 5,
+    "ast_sha256": "7d2f4e18c2e58f93009a693bcdec7a03a933bbd75f560c02de71270946103c4d",
+    "assertion_ast": [
+      "Assert(test=Compare(left=Call(func=Attribute(value=BinOp(left=Attribute(value=Attribute(value=Name(id='fallback', ctx=Load()), attr='directory', ctx=Load()), attr='path', ctx=Load()), op=Div(), right=Name(id='LOG', ctx=Load())), attr='read_bytes', ctx=Load())), ops=[Eq()], comparators=[Subscript(value=Name(id='before', ctx=Load()), slice=Name(id='LOG', ctx=Load()), ctx=Load())]))",
+      "Assert(test=Compare(left=Subscript(value=Name(id='head', ctx=Load()), slice=Constant(value='pending'), ctx=Load()), ops=[Is()], comparators=[Constant(value=True)]))",
+      "Assert(test=Compare(left=Subscript(value=Name(id='head', ctx=Load()), slice=Constant(value='seq'), ctx=Load()), ops=[Eq()], comparators=[Constant(value=0)]))"
+    ]
+  },
+  {
+    "selector": "tests/unit/service/test_control_fallback.py::test_fresh_provision_is_explicit_and_requires_readable_empty_audit",
+    "cases": 1,
+    "ast_sha256": "041b45238f94908e2cb27c5ec828af517205f8708d049aa70a04036403a877d0",
+    "assertion_ast": [
+      "Assert(test=Compare(left=Call(func=Name(id='set', ctx=Load()), args=[Call(func=Attribute(value=Name(id='directory', ctx=Load()), attr='iterdir', ctx=Load()))]), ops=[Eq()], comparators=[Name(id='before', ctx=Load())]))",
+      "Assert(test=Compare(left=Call(func=Name(id='set', ctx=Load()), args=[Call(func=Attribute(value=Name(id='directory', ctx=Load()), attr='iterdir', ctx=Load()))]), ops=[Eq()], comparators=[Name(id='before', ctx=Load())]))",
+      "Assert(test=Compare(left=Call(func=Name(id='set', ctx=Load()), args=[Call(func=Attribute(value=Name(id='directory', ctx=Load()), attr='iterdir', ctx=Load()))]), ops=[Eq()], comparators=[Name(id='before', ctx=Load())]))"
+    ]
+  },
+  {
+    "selector": "tests/unit/service/test_control_fallback.py::test_isolated_old_log_prefix_cannot_remove_later_committed_note",
+    "cases": 1,
+    "ast_sha256": "9a9711bd5925d69ecc0095e7fe5340001ce3aad28e39af60fc47ffb70bd8c995",
+    "assertion_ast": [
+      "Assert(test=Compare(left=Call(func=Attribute(value=Name(id='stream', ctx=Load()), attr='write', ctx=Load()), args=[Name(id='prefix', ctx=Load())]), ops=[Eq()], comparators=[Call(func=Name(id='len', ctx=Load()), args=[Name(id='prefix', ctx=Load())])]))"
+    ]
+  },
+  {
+    "selector": "tests/unit/service/test_control_fallback.py::test_real_kill_after_log_fsync_leaves_required_anchor_pending",
+    "cases": 1,
+    "ast_sha256": "58e1d3413a4d4e40a23ac13a806d644480ea245c9d8c56ddb445646231637b5e",
+    "assertion_ast": [
+      "Assert(test=BoolOp(op=And(), values=[Compare(left=Name(id='waited', ctx=Load()), ops=[Eq()], comparators=[Name(id='pid', ctx=Load())]), Compare(left=Call(func=Attribute(value=Name(id='os', ctx=Load()), attr='waitstatus_to_exitcode', ctx=Load()), args=[Name(id='status', ctx=Load())]), ops=[Eq()], comparators=[UnaryOp(op=USub(), operand=Call(func=Name(id='int', ctx=Load()), args=[Attribute(value=Name(id='signal', ctx=Load()), attr='SIGKILL', ctx=Load())]))])]))"
+    ]
+  },
+  {
+    "selector": "tests/unit/service/test_control_fallback.py::test_closed_owner_cannot_read_control_history_as_empty",
+    "cases": 1,
+    "ast_sha256": "e028c911d30bc84224d0fa37372585defa1533ee55b27f0f6654420c43f56c24",
+    "assertion_ast": []
+  },
+  {
+    "selector": "tests/unit/service/test_control_fallback.py::test_capacity_refusal_durably_blocks_reopen_instead_of_losing_void",
+    "cases": 1,
+    "ast_sha256": "a2a2fbd566f5b1b1e6607f4dae198bd55b8253983cd6b587be992b96d83d89ce",
+    "assertion_ast": [
+      "Assert(test=Compare(left=Attribute(value=Call(func=Attribute(value=BinOp(left=Attribute(value=Attribute(value=Name(id='fallback', ctx=Load()), attr='directory', ctx=Load()), attr='path', ctx=Load()), op=Div(), right=Name(id='LOG', ctx=Load())), attr='stat', ctx=Load())), attr='st_size', ctx=Load()), ops=[Eq()], comparators=[Attribute(value=Name(id='owner', ctx=Load()), attr='capacity', ctx=Load())]))"
+    ]
+  }
+]

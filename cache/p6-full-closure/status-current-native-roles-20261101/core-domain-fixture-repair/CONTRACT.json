@@ -1,0 +1,63 @@
+{
+  "format": "fixture-core-domain-source-contract.v1",
+  "scope": "Fixture DATA repair only; no production code, clocks, namespaces, grants, business request or authority changes.",
+  "measurement_command": [
+    "<fixedGate.VENV_PYTHON>",
+    "-I",
+    "-B",
+    "/witness/native_status_roles.py",
+    "measure-core"
+  ],
+  "measurement_stage": "Core container only, after realgroup1110/source/mount/root checks and before driver.armed. Fully reap metadata child+CLI before event. Same Core1001 primary/group profile/caps0/NNP1, actual frozen _boot_id/_time_namespace, source guarded hash.",
+  "wire": "4-byte big-endian length + compact sorted canonical ASCII JSON <=4096. Measurement subprocess stdout must equal one frame+EOF, returncode0/stderr empty. Decoder rejects duplicate/unknown fields,float/NaN,noncanonical/trailing/oversize,wrong UIDcaps/NNP/raw0/source/closure. Pure DATA validation alone grants nothing.",
+  "measurement_record_keys": [
+    "format",
+    "purpose",
+    "boot_id",
+    "time_namespace",
+    "namespaces",
+    "identity",
+    "reader_sha256",
+    "role_closed_identity",
+    "raw_wait_status",
+    "fd_inventory_held",
+    "pidfd_closed",
+    "channel_closed"
+  ],
+  "namespace_keys": [
+    "pid",
+    "mnt",
+    "user"
+  ],
+  "same_future_Core_proof": "Future actual Core1001 revalidates frame, measures NativeKernel again, requires boot/domain and native pid/mnt/user namespace equality, emits core.measurement-bound before preflight/query. Parent addon correlates measurement identity/raw0/source/digest and future Core ready/preflight. No PID/time namespace overrides.",
+  "flow": [
+    "Both owned Rootdrivers armed with existing6slot/2CID/2volume/7mounts/source,image,ZIP guards. Core metadata already measured/reaped.",
+    "Parent validates driver.core-measurement and re-encodes exactly same canonical frame, matching originalSHA.",
+    "SBox outerR then frame (pipe remains open). SBoxRootframevalidator precedes separateprep subprocess; input frame+EOF checked again byprep. No Core import/nativeSBox namespace measurement inpreparer.",
+    "Fixture.prepared/prep-reaped -> Core outerR then SAMEframe -> core measurement-bound/preflight/core.ready.",
+    "Original SBox innerR+EOF -> original metadata probe+actualquery+UID1000/actualreaps -> F at original reviewed quiescent edge.",
+    "Full original nominal+diagnostic positive judge AND new domain_judge guards; source/frame projection removes only newly added events/fields after validating them. Both Rootdriver exits/source/census/ownedcleanup remain mandatory."
+  ],
+  "fixed_limits": {
+    "frame_max": 4096,
+    "measurement_process_timeout_s": 15,
+    "existing_Role_s": 15,
+    "query_ms": 5000,
+    "UID1000_s": 2,
+    "outer_slot_wait_s": 7200
+  },
+  "bindings": "No new mount,path,UID,execution API. New mode is fixed metadata-only existingCore UID1001; otherrole bodies preserved. Parent-death SIGKILL only for metadata child prevents orphan on measurement-controller death.",
+  "new_SDK_events": [
+    "driver.core-measurement(data,frame_sha256,reader_sha256,measurement_process_reaped)"
+  ],
+  "new_role_events": [
+    "core.measurement-bound(identity,boot_id,time_namespace,namespaces,reader_sha256,measurement_pid)"
+  ],
+  "prepared_added_fields": [
+    "Core_measurement_identity",
+    "Core_measurement_frame_sha256"
+  ],
+  "old_positive_requirement": "Never replace old judge result with DATA validity. domain_judge projects only new metadata after all extra checks; actual querypositive,EOF/FD/nativepeers/currentSID/operation/hash/cleanup/source still required.",
+  "negative_DATA_controls": "28 AST-preflight cases; explicit invented pure DATA, no native UID/proc/namespace proof. Root must run.",
+  "Root_static_invocation": "Root uses canonical locked tools; MYPYPATH must include files +frozen source/src+source. Pure pytest use -o pythonpath=<new files> if needed; agent did not runchecks/tests."
+}

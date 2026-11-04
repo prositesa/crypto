@@ -1,0 +1,119 @@
+{
+  "format": "p5.PR82.same-integrated-current-input-precheck.v1",
+  "at_utc": "2026-11-04T08:34:43.312505+00:00",
+  "reviewer": "/root/p7_integrated_review",
+  "scope": "Existing bounded LIVE fills-read goal only; reuse immutable source review, qualify actual accepted package/dependency/procedural docs inputs. No repeated source audit, tests, Git or new reviewer.",
+  "state": "BOUNDED_SOURCE_INPUT_PRECHECK_CLOSED_NO_NEW_SOURCE_FINDING_FULL_GATE_RUNNING_NOT_READY",
+  "merge_ready": false,
+  "phase5_closed": false,
+  "full_E17_closed": false,
+  "P6_judgement": "Unchanged; native role diagnostic/failure review remains separate.",
+  "heads": {
+    "current_branch_parent_verified": "9015abc29db8383eb066bc5986db54fa3e1081a1",
+    "full_gate_frozen_source": "9a4121db30686ddc695a6ac19e227581e755c6b6",
+    "x86_focused_source": "202b62f4249df174940910d27e2875eda3eed7e4",
+    "bridge_actualmain": "da90ad4797a839aa9c8550c16d8434deb021a0c2",
+    "latest_procedural_main_parent_verified": "f2c9821f16cdd5301aaba4a65e85b8db493a81ef"
+  },
+  "evidence": {
+    "actual_verified_main_bridge": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-e17-current-fills-20261101\\ACTUAL-VERIFIED-MAIN-INPUT-BRIDGE.json",
+      "sha256": "fa9a4d0f2b830782102f26d803af1eadee336e32a986a86e78a133c3d9fbf706"
+    },
+    "post713_coord_bridge": "33c895694703fb241ab3c07cb924af5d5395943f18088cd7bc944b740d779e3b",
+    "current_static_input_proof": "ea74443c299e5c87c1ba3f0a9491155fb7d830075ade309c6f8206fb5dc664bd",
+    "current_scope_selectors": "096ec2ad83a6d99432b18c7b6b104e7ed2c969b00c2e6f4b7ad34a4f0b512337",
+    "original_retained_source_pins": "6e7efe44ed86331013cfde86db41e9468c9ac6c175db082a62c660e0939eaeae"
+  },
+  "prior_source_review": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/takeover/codex-p5-20261031/e17-reads-composition-review-v1/fills-only-proposed-source-review.json",
+    "sha256": "4a2a2a23c3c0bc40e12a550dabed4bdc0372d982ccf1f11356536e105ea5be78",
+    "status": "CLOSED0 bounded LIVE fills source; exact original three source pins retained. No code was written by reviewer and no full E17/source audit repeated."
+  },
+  "source_inputs": {
+    "store_repo": "89a33651c397d4db555a781ebfca757c467d8bd297c3f21a04eac0b9c70b7da5",
+    "service_projection": "b7edcc3e467ee8f5f0737533c38ba39f2d5b0bf2134ffb917747ff6eab3ab90b",
+    "fills_test": "f25a4c84e857056d2ec85ca9e58b568d58b2f3483d8f3cf7be5e4a5a65b7a600",
+    "manifest_sha256": "17eec2f0fea7835b99c3bc1385311f7851d2eaf1c2c6477a9194af6e6acfdafd",
+    "file_count": 2032,
+    "archive_sha256": "2e79ae8e13a1846cf8f3e16d0469baf04f3415fef54d7e8f1e2ed2c5c80154d9",
+    "current_nonHANDOFF_nonreadme_expected_file_hashes_independently_held": 2030,
+    "current_differences_among_those_files": [],
+    "Git_modes": "Parent verified all prod/test/config/grant/lock modes exact. Reviewer issued no Git command; independent file-byte comparison corroborates all2030 non-procedural inputs.",
+    "dependency_impact": "PR81 factory+PR77 echo are already in the tested ordered union/current accepted package. Their verified actual merges do not introduce new runtime/test/config/grant/lock bytes versus own tested inputs. No inherited old broad gate or prospective-dependency acceptance is claimed."
+  },
+  "verified_prerequisites": {
+    "PR81_merge": "83670c98dcf79e0317e13eabee1241cc9b3124fa",
+    "PR81_prior_verified_receipt": "e27b42082e87d32208e6c7e407342b5a2f812effbd319d74bf0dd3b95ffce4ee",
+    "PR77_merge": "3f13b07ad489f54ec5e8473dfbbfeaafbad745dc",
+    "PR77_verified_receipt_sha256": "3cd64b4394b715cdec06256a4a2640a23cdb64db3badf2748c2732fbd2a8f901",
+    "PR77_verified_tree": "e6ec225ff9d9fd508892ccdb10c281ba90c29c20",
+    "PR77_expected_head": "0f1db8222928150b79a66dafb1bc08504de3ca75",
+    "PR77_verified_parents": [
+      "8592be8cabc08da944e757a2d1f604592ed4a2ac",
+      "0f1db8222928150b79a66dafb1bc08504de3ca75"
+    ],
+    "note": "Both merge receipts bind actual expected heads/trees/parents and canonical FF; reuse prior closed independent source/readiness reviews, no fresh source/gate claim for merged components."
+  },
+  "procedural_docs": {
+    "tested_readme_sha256": "0c0eacc6e787a7a3e358b0aace85c74b38e704d04d56505032f71c07d3983694",
+    "current_branch_readme_sha256": "ac1e41c0153605f5aa190dd4f024a06777fb71d1d14073d37c19cc906de6c4e0",
+    "latest_canonical_readme_sha256": "3ca9cb68e6dbe1189045e17952746d55a926507842171dec00d84da7f39c8aac",
+    "priority_packet_sha256": "4cf4fae778244d1581409806ae5b423849ab308e5898bc5d60b78da1f66ddc98",
+    "independent_byte_reading": "Branch ac1e starts with the exact whole tested0c0e bytes; canonical3ca9 starts with the exact whole branchac1e bytes. Both new suffixes decoded strictly UTF-8 and read directly.",
+    "meaning": "First append authorizes continuing saved phases without routine questions while preserving all gates/identity/mutations/LIVE-paid/user-only restrictions. Second append expedites5+6 in parallel today and then7-19 in dependency order, explicitly states priority/schedule only and no completion/date/scope/acceptance/review/release/deployment or restriction waiver. It changes neither actual product/runtime/scanner input nor required gate semantics.",
+    "no_fake_doc_gate": "No source-plan/static test is claimed to scan readme; this qualification is independent exact-prefix plus direct normative meaning, reusing prior PR81/77 append review.",
+    "final_coordination_debt": "Current bridge names earliermainda90 and branch9015 still has only firstac1e append. Before final readiness/merge Root must converge latest mainf2 second appendix/HANDOFF and record exact direct bridge+actual metadata-inclusive diff. This procedural-only convergence does not by itself require replaying unchanged runtime/native checks."
+  },
+  "SIZE_and_manual_scope": {
+    "classification": "CORE",
+    "code_plus_tests_actual_numstat": "37+2 repo /37+5 projection /249newtest =330 total changed lines",
+    "actual_source_goal_lines": 330,
+    "current_bridge_coordination_diff": "No extra goal coordination counted in parent330 proof at its accepted base. Final current-main/docs convergence and exact metadata-inclusive total remain to be recorded; no hidden doc-budget or hypothetical under400 waiver.",
+    "review": "Retained source only bounded FillsListRequest LIVE Store read/projection; no PAPER/new writes/raw payload/new verb/authority/grants/assertion reductions/conftest/frozen/gate limits. Prior source review/manual rationale applies; actual final scope/classifier/independent-review closure must still be bound to merge candidate."
+  },
+  "focused_evidence": {
+    "x86": {
+      "source": "202b62f4249df174940910d27e2875eda3eed7e4",
+      "parent_current_receipt_sha256": "275db9a5f5d65b1c4969a6a31ed7c1b3bac9adf50fd8753272b56258168deeb6",
+      "passed": 713,
+      "raw_sha256": "d5db9f81d77b1e7a860165311339bdd1c3bee2743cf146d79a402e07f8c6b991",
+      "input_bridge": "POST713 records onlyHANDOFF vs9a; all2030 nonprocedural current bytes exact9a. No fresh713 run on9015 asserted."
+    },
+    "ARM": {
+      "source": "9a4121db30686ddc695a6ac19e227581e755c6b6",
+      "result_sha256": "1317bfb28f18d35ad24e9cd6c74ebeef839da4c1f16f5b0fad12f930cf94910d",
+      "raw_sha256": "5817f280cea44c35c0c1247ccc4b9879185b56a7db9bc0a8a0cb651be3b4b19b",
+      "passed": 713,
+      "other_outcomes": 0,
+      "deselected": 0,
+      "skipped": 0,
+      "native": "aarch64/Python3.14.8/legB",
+      "actual_remote_removed": true,
+      "after": [],
+      "packet_sha256": "dff42d319a137113e1e4b2373fd80e0397b4418a948e190a3cd9c8934928fb16",
+      "independent_packet_proof": "All2032 unique work/ member names and every fileSHA match full9a manifest plus unique exactjob.json; no special/symlink members. Job/label/selectors/venv/files exact receipt. Full captured pack/no refusals/job/removal held; innerheadunknown is not used as source identity.",
+      "scope": "Own current fills+actually affected API/factory/echo/import/tripwire package focus, not full E17/native peer service/phase proof."
+    }
+  },
+  "full_gate": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/p5-admin-fills-final1/P5-FILLS-FINAL-FULL-full-result.json",
+    "observed_sha256": "da74433a7a3560d84116ca49f87c610cc7963455657eb2f69077d9fb7a7125a1",
+    "state": "RUNNING",
+    "qualified": false,
+    "frozen_head": "9a4121db30686ddc695a6ac19e227581e755c6b6",
+    "verdict_credited": null
+  },
+  "preserved_failures": "Original07d1 journal reserve-before-tamper failure and2e8d nonreproduction remain historical originals. No earlier full E17/PAPER/default authority/native13e49/old focused results or interrupted/RED whole gates are relabelled by current713 evidence.",
+  "remaining": [
+    "Terminal authoritative fullx86 result on exact9a required before readiness; do not infer from focused713 or live leg progress",
+    "Converge current procedural docs, exact final head/current-main/source-mode bridge and metadata-inclusive CORE400/manual scope",
+    "Only then final independent bounded PR82 readiness and responsible expected-head/tree/parent verified merge; actual product/defaultfactory/peer/engine/fullE17/Phase5/Phase6/SI9/release/deploy acceptance stays separate"
+  ],
+  "reviewer_actions": {
+    "tests_Docker_router_Git_WT_source_docs_changes": 0,
+    "project_imports": 0,
+    "new_reviewers": 0,
+    "writes": "This one cache-only fills precheck; prior P5/P6 reports/source reviews unchanged."
+  }
+}

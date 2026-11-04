@@ -1,0 +1,38 @@
+--- parent-product-repair/runner.py
++++ proposed/runner.py
+@@ -460,11 +460,34 @@
+         owner.send("core", b"R")
+         owner.wait_event("core", "core.ready", min(native_deadline, time.monotonic() + 15))
+         owner.send("sbox", b"R", eof=True)
++        quiescent = owner.wait_event(
++            "sbox", "root.done", min(native_deadline, time.monotonic() + 15)
++        )
++        assert quiescent["mode"] == "sbox"
++        assert quiescent["owned_children_reaped"] is True
++        assert quiescent["owned_fds_closed"] is True
++        # These frozen role markers follow both exact native child reaps.
++        role_events = owner.rows("sbox")
++        assert len([row for row in role_events if row.get("event") == "role.closed"]) == 2
++        assert len([row for row in role_events if row.get("event") == "forbidden.done"]) == 1
++        reaped = [row for row in role_events if row.get("event") == "role.reaped"]
++        assert len(reaped) == 2 and {row["role"] for row in reaped} == {"sbox", "forbidden"}
++        assert all(
++            row["native_wait_status"] == 0
++            and row["pidfd_closed"] is True
++            and row["channel_closed"] is True
++            for row in reaped
++        )
++        closed_pids = {
++            row["identity"]["pid"] for row in role_events if row.get("event") == "role.closed"
++        }
++        assert {row["pid"] for row in reaped} == closed_pids
++        # Core stop precedes slow Root source/instrumentation post-hashes.
++        owner.send("core", b"F", eof=True)
+         owner.containers["sbox"]["process"].wait(
+             timeout=max(0.01, min(45, native_deadline - time.monotonic()))
+         )
+         owner.retire("sbox")
+-        owner.send("core", b"F", eof=True)
+         owner.containers["core"]["process"].wait(
+             timeout=max(0.01, min(45, native_deadline - time.monotonic()))
+         )

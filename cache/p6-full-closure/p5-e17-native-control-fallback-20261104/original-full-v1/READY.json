@@ -1,0 +1,37 @@
+{
+  "state": "SOURCE_READY_SIZE_HELD",
+  "files": {
+    "src/trader/sys/service/control_fallback.py": {
+      "sha256": "da660f821223db65bc0b9a996e92614cdf8552dff9852dc63b3e3dd6cdce6c7b",
+      "lines": 319,
+      "ast_sha256": "72083ad256cde9cb8af0b8c36ab994b3d6b571a817401a1fe5305c9a2d58026a"
+    },
+    "tests/unit/service/test_control_fallback.py": {
+      "sha256": "5d778107b765a7d32ff3841d4afd051c2586406b4cd31639912ea0d6577d44f8",
+      "lines": 372,
+      "ast_sha256": "03f094ea47e6528bf126a2577913babc37f99335dfcc8c208ee21e259e3c082b"
+    }
+  },
+  "source_lines": 691,
+  "case_count": 32,
+  "test_functions": 11,
+  "executed": [
+    "AST parse; literal selector/reserved-param preflight",
+    "Ruff formatter only"
+  ],
+  "not_executed": [
+    "Ruff lint",
+    "strict mypy",
+    "pytest",
+    "native",
+    "gates",
+    "Docker"
+  ],
+  "debt": [
+    "691 source+tests lines exceeds CORE400 before coordination",
+    "Integrated review and production composition remain OPEN",
+    "Timeout detects late return, not syscall preemption",
+    "No protection against privileged rollback of BOTH files"
+  ],
+  "preserves_claim": "CLAIM-before-code.json"
+}

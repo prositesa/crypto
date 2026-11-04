@@ -1,0 +1,149 @@
+{
+  "format": "p6.same-integrated-core-domain-fixture-source.v1",
+  "at_utc": "2026-11-04T09:44:51.537967+00:00",
+  "reviewer": "/root/p7_integrated_review",
+  "scope": "Same integrated native-role batch: immutable measured-Core fixture DATA transport/codec/provenance and Root adopted SDK, including deterministic closed-sender API repair. No product source, namespace/Clock or authority relaxation.",
+  "state": "BOUNDED_FIXTURE_SOURCE_AND_BINDING_REVIEW_CLOSED0_SENDER_BLOCKER_REPAIRED_NATIVE_ACCEPTANCE_OPEN",
+  "source_review_complete": true,
+  "remaining_concrete_execution_blockers": [],
+  "bounded_source_suitable_for_Root_owned_finite_native_experiment": true,
+  "native_result_reviewed_or_accepted": false,
+  "merge_ready": false,
+  "phase_closed": false,
+  "identity": {
+    "author_READY": "495320927f0d9c05be8b27e3aad741c61fd4b062f2b4d36b49ee76f6dd51f9af",
+    "final_SDK_READY_v2": "b1632a6effd17c497e0561e59c6448e402ab132ce717d1d590967568d8d296b4",
+    "final_PREPARED_v2": "30063f06d1db01a837fa7d3a4fa6f70f069573033be7552471cb87aaa9acb4c4",
+    "driver": "77ebebc4772a58511a6a75f67e8e9c6964c77cf290822ee6a2304c3fd77656cd",
+    "runner": "6e11afe5c3ae1377626c5d8b441c17f358ecb86b034b3d35f0ec761b6152ef39",
+    "prepare": "b71f321c7e9f2e73757c19f29b53726992b322caf9e4a6b92b3180435aec655d",
+    "old_judge_byte_exact": "5c1a9b3011e16c028cccb8e145321d4b68a23eae961cc30744c7fd6d6bc6abab",
+    "codec": "f12343689a51826625b3823e797160b9339af23a4554ade70737d8a61657e597",
+    "domain_judge": "19b07432e0f95fb0cdb1d327dc9f06ca193d00b23b1d800034e8f1deefd72c29",
+    "roles": "f538c10bde04fc1a49652c7d30e9357b921a57aed73a01b9b8580226ebc283b1",
+    "fixture_prepare": "7c35e1d69fe1f098aa1af607833f8ec7c08c0abe3dd6b76c473528d7b9176bdb",
+    "DATA_test": "d786e9e66b84aabc6299fa2bc87bcfca3b5ae5ac8e130697113712a1c4637cd3"
+  },
+  "input_continuity": {
+    "product_head": "3ab9010c517d5be1c150672814099ff463e48411",
+    "execution_files": 2226,
+    "manifest": "dde9a63e598591f6c6a7407a9f49b8dd077e591b5805e2f5b8e62de0c157cdca",
+    "ZIP": "b833bb20848dfb3ada18dd224df083afb0fd8e1e2654eb9c05f006704fcd002e",
+    "bootstrap_body_excluded_unread": true,
+    "all_final_host_witness_pins_verified": true,
+    "unchanged_product_projection_verification_reused": true,
+    "legacy_source_judge_resource_inputs_retained": true
+  },
+  "reviewed_code": [
+    {
+      "file": "roles/core_domain_data.py",
+      "lines": [
+        12,
+        51,
+        70,
+        94,
+        109,
+        126
+      ],
+      "conclusion": "Closed13-field canonical ASCII JSON plus4-byte length, body<=4096/frame<=4100. Exact keys, duplicate-key rejection at every object, no float/NaN/noncanonical/trailing data, explicit format/purpose FIXTURE_DATA_ONLY and pinned reader SHA. Exact Core1001 UID/GID4tuple/groups1004+1110/allcaps0/NNP1, bounded native PID/startticks, matching closed identity/raw status0 and FD closure booleans. read_frame has one15s deadline; EOF required for preparer, or no queued next-phase bytes for retained role stdin. DATA validity alone grants no native provenance or approval."
+    },
+    {
+      "file": "roles/native_status_roles.py",
+      "functions": [
+        "reader_digest",
+        "native_namespaces",
+        "measure_core",
+        "measurement_cli",
+        "spawn"
+      ],
+      "conclusion": "A separate fixed measure-core CLI forks actual UID/GID1001 with genuine groups/caps0/NNP under the already-inspected owned Core container. Actual frozen Core _boot_id/_time_namespace execute only after drop; module.__file__ exact fixed reader path. Native reader bytes are regularRoot0:0/nlink1/non-writable-by-others, O_NOFOLLOW/CLOEXEC and full9-field path/FD stamps before/after bounded hash read. PID/mount/user namespace IDs come from /proc/self. Child sends actual measurement then role.closed; sole original REAP must return0, channel-1/pidfdEBADF/FDinventory equality verified before one canonical frame is emitted. No Core imports in Root controller/preparer or SafeBox body; metadata process is ordinary fixed fixture IO."
+    },
+    {
+      "file": "container_driver.py",
+      "lines": [
+        142,
+        145,
+        151,
+        154,
+        156,
+        159
+      ],
+      "conclusion": "Runs fixed measurement CLI with DEVNULL stdin/captured frame and15s timeout in Core container before driver.armed; requires native process exit0/empty stderr, validates exact frame against frozen manifest reader SHA and verifies preexisting FD/process/children/no-waitable census. Measurement process and native child must be reaped before the metadata event; same Core-container namespace later used by business child."
+    },
+    {
+      "file": "roles/prepare_fixture.py",
+      "lines": [
+        28,
+        31,
+        34,
+        61,
+        136
+      ],
+      "conclusion": "Root preparer now consumes only the closed measured Core frame+EOF and hashes the fixed reader file; it does not import Core/domain product code or measure SBox Root namespace as expected Core authority. Original fixed native-owned-volume guards/write/fsync/protected modes and declared synthetic release/tree/ManualClock0 DATA remain. It records actual validated measurement identity/frame SHA, not a caller true or approved release."
+    },
+    {
+      "file": "roles/native_status_roles.py",
+      "functions": [
+        "core",
+        "main"
+      ],
+      "conclusion": "Same frame reaches and validates in the future actual Core child before business setup; its actual NativeKernel boot/domain and actual PID/mount/user namespace identities are compared again before listener/query. The received frame is never installed as a fake kernel/Clock or used to replace original STATUS check/nonce/currentSession/body. Entire SBox business function and12 old helper/custody/control functions AST exact; old query/UID/EOF/currentness/cleanup/reap assertions retained."
+    },
+    {
+      "file": "roles/domain_judge.py",
+      "lines": [
+        20,
+        31,
+        48,
+        65,
+        67,
+        68,
+        72,
+        76,
+        81
+      ],
+      "conclusion": "Correlates unique actual driver measurement/frameSHA/reaped flag/source; future Core ready identity/PID-namespace and native boot/domain/mount/user namespace binding; protected Core reader must accept. Verifies preparer identity/frame/domain, then removes only validated new metadata events/prepared fields. Parent runs unchanged old nominal+diagnostic judge afterward as AND: no original positive/query identity/actual result/raw0/retirement/resource requirement is replaced by DATA validation."
+    }
+  ],
+  "closed_sender_finding": {
+    "id": "CORE-DOMAIN-SENDER-API-01",
+    "kind": "CACHE_INSTRUMENTATION_EXECUTION_BLOCKER_NOT_PRODUCT_IR",
+    "initial_runner": "090768e52d364f4d66c8edf6b39e31d6f56ebc7ca71021660dd9da6f683025cf",
+    "initial_source": "runner.py:238 allowed only R/F while two new callsites sent framed domain payloads, necessarily AssertionError. Static contradiction found before any native dispatch; no need to waste a native run to demonstrate it.",
+    "preserved_stop_sha256": "bd4607c62f40d5024acd9e73dbccdc1a5c1d8a2b4071c6c4d5699e7e8a9b9a17",
+    "current_status": "CLOSED_SOURCE_REMEDY_ONLY_NO_NATIVE_TRANSFER_RESULT_ACCEPTED",
+    "repair_source": "runner.py:244-260",
+    "repair": "Separate send_domain restricts role to own core/sbox, bytes4<len<=4100; validates using pinned codec, exact same actual ownCore measurement data/reader/reaped flag and canonical frame SHA; rechecks full own target profile/running/native process/live stdin and complete write+flush. R/F send entire AST unchanged; no arbitrary send widening.",
+    "independent_proof": "All old Owned methods are AST exact. Whole repaired runner equals original090 after removing only new send_domain and normalizing exactly two callsites back to original calls. Original resource/qualification/exit/source/cleanup guards held.",
+    "Root_proof_sha256": "5c4ccba13714f96856335e241fbe748e4b8a854f1843720b49a2a32c82168abc",
+    "sender_static_sha256": "191b35dd7a6d7ef5b3448e1f5997f474c4800c6eb7049ca412bc951e5aa0087a"
+  },
+  "death_and_unknown_handling": {
+    "nominal": "Metadata child has parent-death SIGKILL set after native UID/cap drop and checks actual parent PID immediately. The CLI sole reaper and driver subprocess wait/FD/process/child census must all succeed before a record can qualify. No live process target is inferred from metadata PID after reaping.",
+    "explicit_limits": "fork still precedes pidfd registration and parent-death setup. Death or pidfd failure in that birth interval is not a proven rollback guarantee; original fail/unknown/no-closure case must stay UNQUALIFIED and exact owned container disposal is required. No UID-wide sweep, parent process-group kill, duplicate waiter, native fault-injection proof or production supervisor lifecycle acceptance is claimed.",
+    "source_protection": "Measurement is fixture DATA under pinned own-code/control pipes, not a new public helper verb, process-auth record, Root CLOCK stamp or signed installation approval. Future actual Core revalidation and all old positive guards remain mandatory."
+  },
+  "DATA_and_statics": {
+    "pure_DATA_cases": 28,
+    "Windows_DATA_only": true,
+    "receipt_sha256": "61b4201ced92bf6cccebd2afc24f6672d283d9baa984e38e0e0dcfcf704cc06b",
+    "raw_sha256": "16e982f9790586170659993cd51ad9c075cc36456e5b41386e058a7e2e44371d",
+    "meaning": "2 roundtrip/domain cases,19 closed provenance/identity/source/FD negatives,7 canonical/framing/numeric negatives. Invented records prove codec behavior only, no native UID/namespace/reap/factory facts or complete parent sender. First collection/Windows backslash ini failure preserved; corrected forward-slash invocation only, no test/assertion/source change.",
+    "selected_static_final_sha256": "eb23cb5e04045e1ed95cf341465cbeb1cf0885938f6465ed8e63bb42d51408be",
+    "selected_static": "Recorded selected canonical Ruff E,F,I,UP,B with inheritedE501 exclusion, format and strict mypy role6+SDK4 PASS; sender3 PASS. Full-policy57 initial failures remain debt, not fullRuffGREEN.",
+    "Root_adoption_delta": "Independent whole codec AST equality holds after only removing three redundant str casts from immutable author code; current f123 formatting pin correct. Import grouping/role SHA refresh preserves guards/values.",
+    "SIZE": "Author delta598/carriers2305 and final actual9carrier2708 remain SIZE_HELD before metadata; cache-only finite experiment, no PR400/200 waiver or fake split."
+  },
+  "prior_evidence": "Original FIRST7ef88/V2 2c05/repaired398082/domaind13f remain false/UNQUALIFIED. Measured domain mismatch/reader refusal and last clean Core lifecycle9d272 review retained; no previous failure becomes GREEN from this fixture change or pure DATA28.",
+  "remaining": [
+    "Root alone may run exact final READYb163/PREPARED30063 finite own2container/2volume diagnostic with unchanged six slots/networknone/defaultcaps/4g/sourceRO/profile/15s5s/ownedcleanup guards. This source review is no execution/native verdict.",
+    "Actual same-domain Core measurement/future binding/protected-reader acceptance plus actual SBox production query/identity/EOF/Core closure/raw0 reaps and complete source/image/own-resource proof still required together. Any unknown/refusal/resource issue stays false.",
+    "Final product split/SIZE/full-policy static/current authoritative gates/defaultfactory/approved installation/release/Runner/HUMAN/fullSTATUS/SI9/P0/ARM target/Phase6/PR48 merge acceptance stay OPEN."
+  ],
+  "reviewer_actions": {
+    "native_tests_Docker_router_Git_WT_source_docs_mutations": 0,
+    "project_imports": 0,
+    "new_reviewers": 0,
+    "writes": "This one immutable receipt in existing new author sibling only; old reports/evidence unchanged."
+  }
+}

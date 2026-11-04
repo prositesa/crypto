@@ -1,0 +1,640 @@
+implicit-namespace-package: File `.cache\p6-full-closure\status-current-native-roles-20261101\parent-core-domain-repair\roles\core_domain_data.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> .cache\p6-full-closure\status-current-native-roles-20261101\parent-core-domain-repair\roles\core_domain_data.py:1:1
+
+magic-value-comparison: Magic value used in comparison, consider replacing `4` with a constant variable
+   --> .cache\p6-full-closure\status-current-native-roles-20261101\parent-core-domain-repair\roles\core_domain_data.py:114:35
+    |
+113 | def decode(frame: bytes, expected_reader_sha256: str) -> dict[str, object]:
+114 |     need(type(frame) is bytes and 4 < len(frame) <= CAP + 4)
+    |                                   ^
+115 |     size = int.from_bytes(frame[:4], "big")
+116 |     need(0 < size <= CAP and len(frame) == size + 4)
+    |
+
+implicit-namespace-package: File `.cache\p6-full-closure\status-current-native-roles-20261101\parent-core-domain-repair\roles\domain_judge.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> .cache\p6-full-closure\status-current-native-roles-20261101\parent-core-domain-repair\roles\domain_judge.py:1:1
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> .cache\p6-full-closure\status-current-native-roles-20261101\parent-core-domain-repair\roles\domain_judge.py:3:1
+   |
+ 1 |   """Additive fixture DATA guards; original positive judge must still run afterwards."""
+ 2 |
+ 3 | / from __future__ import annotations
+ 4 | |
+ 5 | | from typing import cast
+ 6 | | from pathlib import Path
+ 7 | | import hashlib
+ 8 | | import sys
+   | |__________^
+ 9 |
+10 |   sys.path.insert(0, str(Path(__file__).resolve().parent))
+   |
+help: Organize imports
+  |
+4 |
+  - from typing import cast
+  - from pathlib import Path
+5 | import hashlib
+6 | import sys
+7 + from pathlib import Path
+8 + from typing import cast
+9 |
+  |
+
+unused-noqa: [*] Unused `noqa` directive (unused: `E402`)
+  --> .cache\p6-full-closure\status-current-native-roles-20261101\parent-core-domain-repair\roles\domain_judge.py:11:35
+   |
+10 | sys.path.insert(0, str(Path(__file__).resolve().parent))
+11 | import core_domain_data as codec  # noqa: E402 -- Pinned sibling, host and container use same bytes.
+   |                                   ^^^^^^^^^^^^
+help: Remove unused `noqa` directive
+   |
+10 | sys.path.insert(0, str(Path(__file__).resolve().parent))
+   - import core_domain_data as codec  # noqa: E402 -- Pinned sibling, host and container use same bytes.
+11 + import core_domain_data as codec
+12 |
+   |
+
+implicit-namespace-package: File `.cache\p6-full-closure\status-current-native-roles-20261101\parent-core-domain-repair\roles\native_status_roles.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> .cache\p6-full-closure\status-current-native-roles-20261101\parent-core-domain-repair\roles\native_status_roles.py:1:1
+
+magic-value-comparison: Magic value used in comparison, consider replacing `64` with a constant variable
+   --> .cache\p6-full-closure\status-current-native-roles-20261101\parent-core-domain-repair\roles\native_status_roles.py:115:22
+    |
+113 |     call.restype = ctypes.c_int
+114 |     last = int(Path("/proc/sys/kernel/cap_last_cap").read_text(encoding="utf-8"))
+115 |     need(0 <= last < 64)
+    |                      ^^
+116 |     for cap in range(last + 1):
+117 |         need(call(24, cap, 0, 0, 0) == 0)
+    |
+
+private-member-access: Private member accessed: `_boot_id`
+   --> .cache\p6-full-closure\status-current-native-roles-20261101\parent-core-domain-repair\roles\native_status_roles.py:174:24
+    |
+172 |         channel,
+173 |         {
+174 |             "boot_id": installed._boot_id(),
+    |                        ^^^^^^^^^^^^^^^^^^
+175 |             "time_namespace": installed._time_namespace(),
+176 |             "namespaces": native_namespaces(),
+    |
+
+private-member-access: Private member accessed: `_time_namespace`
+   --> .cache\p6-full-closure\status-current-native-roles-20261101\parent-core-domain-repair\roles\native_status_roles.py:175:31
+    |
+173 |         {
+174 |             "boot_id": installed._boot_id(),
+175 |             "time_namespace": installed._time_namespace(),
+    |                               ^^^^^^^^^^^^^^^^^^^^^^^^^
+176 |             "namespaces": native_namespaces(),
+177 |             "reader_sha256": reader_digest(),
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `9` with a constant variable
+   --> .cache\p6-full-closure\status-current-native-roles-20261101\parent-core-domain-repair\roles\native_status_roles.py:197:33
+    |
+195 |             os.fstat(child[1])
+196 |         except OSError as error:
+197 |             need(error.errno == 9)
+    |                                 ^
+198 |         else:
+199 |             raise AssertionError("OWNED_PIDFD_NOT_CLOSED")
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+   --> .cache\p6-full-closure\status-current-native-roles-20261101\parent-core-domain-repair\roles\native_status_roles.py:246:25
+    |
+244 |             for entry in Path("/proc/self/fd").iterdir():
+245 |                 fd = int(entry.name)
+246 |                 if fd > 2 and fd != child.fileno():
+    |                         ^
+247 |                     try:
+248 |                         os.close(fd)
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `9` with a constant variable
+   --> .cache\p6-full-closure\status-current-native-roles-20261101\parent-core-domain-repair\roles\native_status_roles.py:250:45
+    |
+248 |                         os.close(fd)
+249 |                     except OSError as error:
+250 |                         need(error.errno == 9)
+    |                                             ^
+251 |             before = descriptors()
+252 |             if role == "core":
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `9` with a constant variable
+   --> .cache\p6-full-closure\status-current-native-roles-20261101\parent-core-domain-repair\roles\native_status_roles.py:277:33
+    |
+275 |             info = os.fstat(int(entry.name))
+276 |         except OSError as error:
+277 |             need(error.errno == 9)
+    |                                 ^
+278 |         else:
+279 |             result[int(entry.name)] = [info.st_dev, info.st_ino, info.st_mode]
+    |
+
+private-member-access: Private member accessed: `_protected_projection`
+   --> .cache\p6-full-closure\status-current-native-roles-20261101\parent-core-domain-repair\roles\native_status_roles.py:299:16
+    |
+297 |     projection_reason = None
+298 |     try:
+299 |         data = installed._protected_projection()
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+300 |         native = loads_strict(data)
+301 |         if type(native) is not dict:
+    |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+   --> .cache\p6-full-closure\status-current-native-roles-20261101\parent-core-domain-repair\roles\native_status_roles.py:358:5
+    |
+356 |   async def core(channel: socket.socket) -> None:  # noqa: PLR0915 -- One closed actual Core lifetime.
+357 |       # All actual product/test business imports occur AFTER native Core1001 drop.
+358 | /     from tests.unit.brain.test_admin import action, owners  # noqa: PLC0415 -- Import only after the actual fixed-role drop.
+359 | |     from tests.unit.brain.test_admin_accounts import add, applied  # noqa: PLC0415 -- Import only after the actual fixed-role drop.
+360 | |     from tests.unit.brain.test_budget import P  # noqa: PLC0415 -- Import only after the actual fixed-role drop.
+361 | |     from tests.unit.brain.test_runtime import Channel, hello  # noqa: PLC0415 -- Import only after the actual fixed-role drop.
+362 | |     from trader.sys.service import brain_account_context as contexts  # noqa: PLC0415 -- Import only after the actual fixed-role dr…
+363 | |     from trader.sys.service import brain_installation as installed  # noqa: PLC0415 -- Import only after the actual fixed-role drop.
+364 | |     from trader.sys.service import brain_status_rpc as current_rpc  # noqa: PLC0415 -- Same actual reader used by the production ac…
+365 | |     from trader.sys.service.brain_admin import BrainAdmin  # noqa: PLC0415 -- Import only after the actual fixed-role drop.
+366 | |     from trader.sys.service.brain_status_listener import BrainStatusListener  # noqa: PLC0415 -- Import only after the actual fixed…
+367 | |     from trader_domain.brain_records import AdminVerb  # noqa: PLC0415 -- Import only after the actual fixed-role drop.
+368 | |     from trader_domain.brain_wire import SignInEvent, SignInState  # noqa: PLC0415 -- Import only after the actual fixed-role drop.
+    | |_________________________________________________________________^
+369 |
+370 |       class NativeKernel:
+    |
+help: Organize imports
+    |
+361 |     from tests.unit.brain.test_runtime import Channel, hello  # noqa: PLC0415 -- Import only after the actual fixed-role drop.
+362 +
+363 |     from trader.sys.service import brain_account_context as contexts  # noqa: PLC0415 -- Import only after the actual fixed-role drop.
+    |
+
+private-member-access: Private member accessed: `_boot_id`
+   --> .cache\p6-full-closure\status-current-native-roles-20261101\parent-core-domain-repair\roles\native_status_roles.py:372:45
+    |
+370 |     class NativeKernel:
+371 |         def measure(self) -> contexts.ContextIdentity:
+372 |             return contexts.ContextIdentity(installed._boot_id(), installed._time_namespace())
+    |                                             ^^^^^^^^^^^^^^^^^^
+373 |
+374 |     binding = domain_data.validate(RECEIVE(channel), reader_digest())
+    |
+
+private-member-access: Private member accessed: `_time_namespace`
+   --> .cache\p6-full-closure\status-current-native-roles-20261101\parent-core-domain-repair\roles\native_status_roles.py:372:67
+    |
+370 |     class NativeKernel:
+371 |         def measure(self) -> contexts.ContextIdentity:
+372 |             return contexts.ContextIdentity(installed._boot_id(), installed._time_namespace())
+    |                                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+373 |
+374 |     binding = domain_data.validate(RECEIVE(channel), reader_digest())
+    |
+
+private-member-access: Private member accessed: `_socket`
+   --> .cache\p6-full-closure\status-current-native-roles-20261101\parent-core-domain-repair\roles\native_status_roles.py:425:18
+    |
+423 |             resources.push_async_callback(target.close)
+424 |             await target.start()
+425 |             need(target._socket is not None and target.rpc._acceptor is not None)
+    |                  ^^^^^^^^^^^^^^
+426 |             raw = cast("socket.socket", target._socket)
+427 |             acceptor = target.rpc._acceptor
+    |
+
+private-member-access: Private member accessed: `_acceptor`
+   --> .cache\p6-full-closure\status-current-native-roles-20261101\parent-core-domain-repair\roles\native_status_roles.py:425:49
+    |
+423 |             resources.push_async_callback(target.close)
+424 |             await target.start()
+425 |             need(target._socket is not None and target.rpc._acceptor is not None)
+    |                                                 ^^^^^^^^^^^^^^^^^^^^
+426 |             raw = cast("socket.socket", target._socket)
+427 |             acceptor = target.rpc._acceptor
+    |
+
+private-member-access: Private member accessed: `_socket`
+   --> .cache\p6-full-closure\status-current-native-roles-20261101\parent-core-domain-repair\roles\native_status_roles.py:426:41
+    |
+424 |             await target.start()
+425 |             need(target._socket is not None and target.rpc._acceptor is not None)
+426 |             raw = cast("socket.socket", target._socket)
+    |                                         ^^^^^^^^^^^^^^
+427 |             acceptor = target.rpc._acceptor
+428 |             if acceptor is None:
+    |
+
+private-member-access: Private member accessed: `_acceptor`
+   --> .cache\p6-full-closure\status-current-native-roles-20261101\parent-core-domain-repair\roles\native_status_roles.py:427:24
+    |
+425 |             need(target._socket is not None and target.rpc._acceptor is not None)
+426 |             raw = cast("socket.socket", target._socket)
+427 |             acceptor = target.rpc._acceptor
+    |                        ^^^^^^^^^^^^^^^^^^^^
+428 |             if acceptor is None:
+429 |                 raise AssertionError("MISSING_ACTUAL_ACCEPTOR")
+    |
+
+private-member-access: Private member accessed: `_current`
+   --> .cache\p6-full-closure\status-current-native-roles-20261101\parent-core-domain-repair\roles\native_status_roles.py:467:13
+    |
+465 |                     accepted = True
+466 |             need(SOCKET.lstat().st_ino == identity.st_ino)
+467 |             target._current()
+    |             ^^^^^^^^^^^^^^^
+468 |             need(raw.fileno() >= 0)
+469 |             SEND(
+    |
+
+private-member-access: Private member accessed: `_owned`
+   --> .cache\p6-full-closure\status-current-native-roles-20261101\parent-core-domain-repair\roles\native_status_roles.py:507:50
+    |
+505 |             {
+506 |                 "event": "core.done",
+507 |                 "query_has_owned_identity": bool(target.producer._owned),
+    |                                                  ^^^^^^^^^^^^^^^^^^^^^^
+508 |                 "endpoint_removed": True,
+509 |                 "status_and_login_permits_removed": True,
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `64` with a constant variable
+   --> .cache\p6-full-closure\status-current-native-roles-20261101\parent-core-domain-repair\roles\native_status_roles.py:639:27
+    |
+637 |     )
+638 |     children = list(DATA.rglob("*"))
+639 |     need(len(children) <= 64)
+    |                           ^^
+640 |     for path in children:
+641 |         info = path.lstat()
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `1001` with a constant variable
+   --> .cache\p6-full-closure\status-current-native-roles-20261101\parent-core-domain-repair\roles\native_status_roles.py:642:44
+    |
+640 |     for path in children:
+641 |         info = path.lstat()
+642 |         need(info.st_uid == info.st_gid == 1001 and not info.st_mode & 0o022)
+    |                                            ^^^^
+643 |         need(stat.S_ISDIR(info.st_mode) or (stat.S_ISREG(info.st_mode) and info.st_nlink == 1))
+644 |     for path in sorted(children, key=lambda item: len(item.parts), reverse=True):
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `9` with a constant variable
+   --> .cache\p6-full-closure\status-current-native-roles-20261101\parent-core-domain-repair\roles\native_status_roles.py:660:29
+    |
+658 |         os.fstat(child[1])
+659 |     except OSError as error:
+660 |         need(error.errno == 9)
+    |                             ^
+661 |     else:
+662 |         raise AssertionError("OWNED_PIDFD_NOT_CLOSED")
+    |
+
+complex-structure: `main` is too complex (13 > 12)
+   --> .cache\p6-full-closure\status-current-native-roles-20261101\parent-core-domain-repair\roles\native_status_roles.py:676:5
+    |
+676 | def main() -> None:  # noqa: PLR0912, PLR0915 -- Fixed roles and exhaustive owned cleanup.
+    |     ^^^^
+677 |     global SEND, RECEIVE, IDENTITY, REAP  # noqa: PLW0603 -- Load only immutable fixed support before fork.
+678 |     need(sys.argv[1:] in [["core"], ["sbox"], ["measure-core"]])
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `1110` with a constant variable
+   --> .cache\p6-full-closure\status-current-native-roles-20261101\parent-core-domain-repair\roles\native_status_roles.py:681:45
+    |
+679 |     need(os.getresuid() == os.getresgid() == (0, 0, 0) and sys.dont_write_bytecode)
+680 |     need(sys.gettrace() is None and sys.getprofile() is None)
+681 |     need(grp.getgrnam("brainrun").gr_gid == 1110)
+    |                                             ^^^^
+682 |     need(hashlib.sha256(REFERENCE.read_bytes()).hexdigest() == REFERENCE_SHA)
+683 |     support = runpy.run_path(str(REFERENCE), run_name="native_status_fixed_support")
+    |
+
+implicit-namespace-package: File `.cache\p6-full-closure\status-current-native-roles-20261101\parent-core-domain-repair\roles\prepare_fixture.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> .cache\p6-full-closure\status-current-native-roles-20261101\parent-core-domain-repair\roles\prepare_fixture.py:1:1
+
+assert: Use of `assert` detected
+  --> .cache\p6-full-closure\status-current-native-roles-20261101\parent-core-domain-repair\roles\prepare_fixture.py:26:5
+   |
+25 | def main() -> None:  # noqa: PLR0915 -- One fixed empty-volume preparation.
+26 |     assert os.getresuid() == os.getresgid() == (0, 0, 0)
+   |     ^^^^^^
+27 |     assert sys.dont_write_bytecode
+28 |     sys.path.insert(0, "/witness")
+   |
+
+assert: Use of `assert` detected
+  --> .cache\p6-full-closure\status-current-native-roles-20261101\parent-core-domain-repair\roles\prepare_fixture.py:27:5
+   |
+25 | def main() -> None:  # noqa: PLR0915 -- One fixed empty-volume preparation.
+26 |     assert os.getresuid() == os.getresgid() == (0, 0, 0)
+27 |     assert sys.dont_write_bytecode
+   |     ^^^^^^
+28 |     sys.path.insert(0, "/witness")
+29 |     import core_domain_data as domain_data  # noqa: PLC0415 -- Pure DATA, never Core import in preparer.
+   |
+
+assert: Use of `assert` detected
+  --> .cache\p6-full-closure\status-current-native-roles-20261101\parent-core-domain-repair\roles\prepare_fixture.py:35:5
+   |
+33 |     measured = domain_data.read_frame(0, expected_reader, eof=True)
+34 |
+35 |     assert hashlib.sha256(REFERENCE.read_bytes()).hexdigest() == REFERENCE_SHA
+   |     ^^^^^^
+36 |     support = runpy.run_path(str(REFERENCE), run_name="native_status_volume_support")
+37 |     # Exact retained native alias/RO/empty/ownership/fsync helper, not new policy.
+   |
+
+assert: Use of `assert` detected
+  --> .cache\p6-full-closure\status-current-native-roles-20261101\parent-core-domain-repair\roles\prepare_fixture.py:45:9
+   |
+43 |         path.chmod(0o755)
+44 |         info = path.lstat()
+45 |         assert (info.st_uid, info.st_gid, info.st_mode) == (1001, 1001, stat.S_IFDIR | 0o755)
+   |         ^^^^^^
+46 |     flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+47 |     with ExitStack() as stack:
+   |
+
+assert: Use of `assert` detected
+  --> .cache\p6-full-closure\status-current-native-roles-20261101\parent-core-domain-repair\roles\prepare_fixture.py:53:9
+   |
+51 |         stack.callback(os.close, ro)
+52 |         a, b = os.fstat(rw), os.fstat(ro)
+53 |         assert (a.st_dev, a.st_ino) == (b.st_dev, b.st_ino)
+   |         ^^^^^^
+54 |         assert stat.S_ISDIR(a.st_mode)
+55 |         assert not a.st_mode & 0o022
+   |
+
+assert: Use of `assert` detected
+  --> .cache\p6-full-closure\status-current-native-roles-20261101\parent-core-domain-repair\roles\prepare_fixture.py:54:9
+   |
+52 |         a, b = os.fstat(rw), os.fstat(ro)
+53 |         assert (a.st_dev, a.st_ino) == (b.st_dev, b.st_ino)
+54 |         assert stat.S_ISDIR(a.st_mode)
+   |         ^^^^^^
+55 |         assert not a.st_mode & 0o022
+56 |         assert os.listdir(rw) == os.listdir(ro) == []  # noqa: PTH208 -- Inspect the actual held directory FDs.
+   |
+
+assert: Use of `assert` detected
+  --> .cache\p6-full-closure\status-current-native-roles-20261101\parent-core-domain-repair\roles\prepare_fixture.py:55:9
+   |
+53 |         assert (a.st_dev, a.st_ino) == (b.st_dev, b.st_ino)
+54 |         assert stat.S_ISDIR(a.st_mode)
+55 |         assert not a.st_mode & 0o022
+   |         ^^^^^^
+56 |         assert os.listdir(rw) == os.listdir(ro) == []  # noqa: PTH208 -- Inspect the actual held directory FDs.
+57 |         assert not os.fstatvfs(rw).f_flag & os.ST_RDONLY
+   |
+
+assert: Use of `assert` detected
+  --> .cache\p6-full-closure\status-current-native-roles-20261101\parent-core-domain-repair\roles\prepare_fixture.py:56:9
+   |
+54 |         assert stat.S_ISDIR(a.st_mode)
+55 |         assert not a.st_mode & 0o022
+56 |         assert os.listdir(rw) == os.listdir(ro) == []  # noqa: PTH208 -- Inspect the actual held directory FDs.
+   |         ^^^^^^
+57 |         assert not os.fstatvfs(rw).f_flag & os.ST_RDONLY
+58 |         assert os.fstatvfs(ro).f_flag & os.ST_RDONLY
+   |
+
+assert: Use of `assert` detected
+  --> .cache\p6-full-closure\status-current-native-roles-20261101\parent-core-domain-repair\roles\prepare_fixture.py:57:9
+   |
+55 |         assert not a.st_mode & 0o022
+56 |         assert os.listdir(rw) == os.listdir(ro) == []  # noqa: PTH208 -- Inspect the actual held directory FDs.
+57 |         assert not os.fstatvfs(rw).f_flag & os.ST_RDONLY
+   |         ^^^^^^
+58 |         assert os.fstatvfs(ro).f_flag & os.ST_RDONLY
+59 |         os.fchown(rw, 0, 0)
+   |
+
+assert: Use of `assert` detected
+  --> .cache\p6-full-closure\status-current-native-roles-20261101\parent-core-domain-repair\roles\prepare_fixture.py:58:9
+   |
+56 |         assert os.listdir(rw) == os.listdir(ro) == []  # noqa: PTH208 -- Inspect the actual held directory FDs.
+57 |         assert not os.fstatvfs(rw).f_flag & os.ST_RDONLY
+58 |         assert os.fstatvfs(ro).f_flag & os.ST_RDONLY
+   |         ^^^^^^
+59 |         os.fchown(rw, 0, 0)
+60 |         os.fchmod(rw, 0o755)
+   |
+
+assert: Use of `assert` detected
+  --> .cache\p6-full-closure\status-current-native-roles-20261101\parent-core-domain-repair\roles\prepare_fixture.py:63:9
+   |
+61 |         boot = str(measured["boot_id"])
+62 |         domain = str(measured["time_namespace"])
+63 |         assert re.fullmatch(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", boot)
+   |         ^^^^^^
+64 |         assert re.fullmatch(r"(?:time:\[[1-9][0-9]*\]|kernel-global)", domain)
+65 |         release: dict[str, object] = {
+   |
+
+assert: Use of `assert` detected
+  --> .cache\p6-full-closure\status-current-native-roles-20261101\parent-core-domain-repair\roles\prepare_fixture.py:64:9
+   |
+62 |         domain = str(measured["time_namespace"])
+63 |         assert re.fullmatch(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", boot)
+64 |         assert re.fullmatch(r"(?:time:\[[1-9][0-9]*\]|kernel-global)", domain)
+   |         ^^^^^^
+65 |         release: dict[str, object] = {
+66 |             "sv": "native-fixture-1",
+   |
+
+assert: Use of `assert` detected
+   --> .cache\p6-full-closure\status-current-native-roles-20261101\parent-core-domain-repair\roles\prepare_fixture.py:109:13
+    |
+107 |         )
+108 |         try:
+109 |             assert os.write(fd, raw) == len(raw)
+    |             ^^^^^^
+110 |             os.fchmod(fd, 0o444)
+111 |             os.fsync(fd)
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p6-full-closure\status-current-native-roles-20261101\parent-core-domain-repair\roles\prepare_fixture.py:116:9
+    |
+114 |         os.fsync(rw)
+115 |         info = os.stat("providers.json", dir_fd=ro, follow_symlinks=False)
+116 |         assert (info.st_uid, info.st_gid, info.st_mode, info.st_nlink) == (
+    |         ^^^^^^
+117 |             0,
+118 |             0,
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p6-full-closure\status-current-native-roles-20261101\parent-core-domain-repair\roles\prepare_fixture.py:122:9
+    |
+120 |             1,
+121 |         )
+122 |         assert (INSTALL / "providers.json").read_bytes() == raw
+    |         ^^^^^^
+123 |         after = os.fstat(rw)
+124 |         assert (after.st_dev, after.st_ino) == (a.st_dev, a.st_ino)
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p6-full-closure\status-current-native-roles-20261101\parent-core-domain-repair\roles\prepare_fixture.py:124:9
+    |
+122 |         assert (INSTALL / "providers.json").read_bytes() == raw
+123 |         after = os.fstat(rw)
+124 |         assert (after.st_dev, after.st_ino) == (a.st_dev, a.st_ino)
+    |         ^^^^^^
+125 |         assert (after.st_uid, after.st_gid, after.st_mode) == (0, 0, stat.S_IFDIR | 0o755)
+126 |         sys.stdout.write(
+    |
+
+assert: Use of `assert` detected
+   --> .cache\p6-full-closure\status-current-native-roles-20261101\parent-core-domain-repair\roles\prepare_fixture.py:125:9
+    |
+123 |         after = os.fstat(rw)
+124 |         assert (after.st_dev, after.st_ino) == (a.st_dev, a.st_ino)
+125 |         assert (after.st_uid, after.st_gid, after.st_mode) == (0, 0, stat.S_IFDIR | 0o755)
+    |         ^^^^^^
+126 |         sys.stdout.write(
+127 |             json.dumps(
+    |
+
+implicit-namespace-package: File `.cache\p6-full-closure\status-current-native-roles-20261101\parent-core-domain-repair\roles\test_core_domain_data.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> .cache\p6-full-closure\status-current-native-roles-20261101\parent-core-domain-repair\roles\test_core_domain_data.py:1:1
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> .cache\p6-full-closure\status-current-native-roles-20261101\parent-core-domain-repair\roles\test_core_domain_data.py:3:1
+   |
+ 1 |   """Pure invented metadata DATA: these controls prove no native UID/namespace fact."""
+ 2 |
+ 3 | / from __future__ import annotations
+ 4 | |
+ 5 | | import copy
+ 6 | | import json
+ 7 | | from typing import cast
+ 8 | |
+ 9 | | import pytest
+10 | |
+11 | | import core_domain_data as wire
+   | |_______________________________^
+12 |
+13 |   SHA = "a" * 64
+   |
+help: Organize imports
+   |
+8  |
+   - import pytest
+   -
+9  | import core_domain_data as wire
+10 + import pytest
+11 |
+   |
+
+unnecessary-dict-comprehension-for-iterable: [*] Unnecessary dict comprehension for iterable; use `dict.fromkeys` instead
+  --> .cache\p6-full-closure\status-current-native-roles-20261101\parent-core-domain-repair\roles\test_core_domain_data.py:23:17
+   |
+21 |         "gids": [1001] * 4,
+22 |         "groups": [1004, 1110],
+23 |         "caps": {name: 0 for name in ("CapInh", "CapPrm", "CapEff", "CapBnd", "CapAmb")},
+   |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+24 |         "nnp": 1,
+25 |     }
+   |
+help: Replace with `dict.fromkeys(iterable)`)
+   |
+22 |         "groups": [1004, 1110],
+   -         "caps": {name: 0 for name in ("CapInh", "CapPrm", "CapEff", "CapBnd", "CapAmb")},
+23 +         "caps": dict.fromkeys(("CapInh", "CapPrm", "CapEff", "CapBnd", "CapAmb"), 0),
+24 |         "nnp": 1,
+   |
+
+assert: Use of `assert` detected
+  --> .cache\p6-full-closure\status-current-native-roles-20261101\parent-core-domain-repair\roles\test_core_domain_data.py:47:5
+   |
+45 |     value["time_namespace"] = domain
+46 |     encoded = wire.encode(value, SHA)
+47 |     assert len(encoded) == int.from_bytes(encoded[:4], "big") + 4
+   |     ^^^^^^
+48 |     assert wire.decode(encoded, SHA) == value
+49 |     assert value["purpose"] == "FIXTURE_DATA_ONLY"
+   |
+
+assert: Use of `assert` detected
+  --> .cache\p6-full-closure\status-current-native-roles-20261101\parent-core-domain-repair\roles\test_core_domain_data.py:48:5
+   |
+46 |     encoded = wire.encode(value, SHA)
+47 |     assert len(encoded) == int.from_bytes(encoded[:4], "big") + 4
+48 |     assert wire.decode(encoded, SHA) == value
+   |     ^^^^^^
+49 |     assert value["purpose"] == "FIXTURE_DATA_ONLY"
+   |
+
+assert: Use of `assert` detected
+  --> .cache\p6-full-closure\status-current-native-roles-20261101\parent-core-domain-repair\roles\test_core_domain_data.py:49:5
+   |
+47 |     assert len(encoded) == int.from_bytes(encoded[:4], "big") + 4
+48 |     assert wire.decode(encoded, SHA) == value
+49 |     assert value["purpose"] == "FIXTURE_DATA_ONLY"
+   |     ^^^^^^
+
+invalid-function-name: Function name `test_closed_provenance_fields_refuse_invalid_DATA` should be lowercase
+  --> .cache\p6-full-closure\status-current-native-roles-20261101\parent-core-domain-repair\roles\test_core_domain_data.py:76:5
+   |
+74 |     ],
+75 | )
+76 | def test_closed_provenance_fields_refuse_invalid_DATA(fault: str) -> None:
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+77 |     value = record()
+78 |     own = cast("dict[str, object]", value["identity"])
+   |
+
+complex-structure: `test_closed_provenance_fields_refuse_invalid_DATA` is too complex (16 > 12)
+  --> .cache\p6-full-closure\status-current-native-roles-20261101\parent-core-domain-repair\roles\test_core_domain_data.py:76:5
+   |
+74 |     ],
+75 | )
+76 | def test_closed_provenance_fields_refuse_invalid_DATA(fault: str) -> None:
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+77 |     value = record()
+78 |     own = cast("dict[str, object]", value["identity"])
+   |
+
+too-many-branches: Too many branches (16 > 12)
+  --> .cache\p6-full-closure\status-current-native-roles-20261101\parent-core-domain-repair\roles\test_core_domain_data.py:76:5
+   |
+74 |     ],
+75 | )
+76 | def test_closed_provenance_fields_refuse_invalid_DATA(fault: str) -> None:
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+77 |     value = record()
+78 |     own = cast("dict[str, object]", value["identity"])
+   |
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> .cache\p6-full-closure\status-current-native-roles-20261101\parent-core-domain-repair\roles\test_core_domain_data.py:115:52
+    |
+113 |     else:
+114 |         cast("dict[str, object]", value["namespaces"])["pid"] = "pid:[0]"
+115 |     with pytest.raises(wire.DomainDataError, match="^CORE_DOMAIN_DATA_REFUSED$"):
+    |                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+116 |         wire.encode(value, SHA)
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+invalid-function-name: Function name `test_framing_canonical_EOF_and_numbers_refuse` should be lowercase
+   --> .cache\p6-full-closure\status-current-native-roles-20261101\parent-core-domain-repair\roles\test_core_domain_data.py:122:5
+    |
+120 |     "fault", ["truncated", "trailing", "oversize", "duplicate", "space", "float", "nan"]
+121 | )
+122 | def test_framing_canonical_EOF_and_numbers_refuse(fault: str) -> None:
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+123 |     value = record()
+124 |     raw = wire.canonical(value)
+    |
+
+Found 57 errors.
+[*] 5 fixable with the `--fix` option.

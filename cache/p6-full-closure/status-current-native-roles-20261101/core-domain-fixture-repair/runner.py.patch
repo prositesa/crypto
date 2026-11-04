@@ -1,0 +1,55 @@
+--- before/runner.py
++++ proposed/runner.py
+@@ -443,11 +443,28 @@
+                 armed["manifest_sha256"] == manifest_pin
+                 and armed["instrumentation"] == document["witness_pins"]
+             )
++        measured = judge.event(owner.rows("core"), "driver.core-measurement")
++        codec = load(
++            args.prepared.parent / "witness" / "core_domain_data.py",
++            "fixture_domain_codec",
++            document["witness_pins"]["core_domain_data.py"],
++        )
++        reader_pin = value["files"]["src/trader/sys/service/brain_installation.py"]
++        domain_frame = codec.encode(measured["data"], reader_pin)
++        assert measured["measurement_process_reaped"] is True
++        assert measured["reader_sha256"] == reader_pin
++        assert hashlib.sha256(domain_frame).hexdigest() == measured["frame_sha256"]
+         owner.send("sbox", b"R")
++        owner.send("sbox", domain_frame)
+         receipt = owner.wait_event(
+             "sbox", "fixture.prepared", min(native_deadline, time.monotonic() + 15)
+         )
+-        judge.prepared(receipt)
++        domain_judge = load(
++            args.prepared.parent / "witness" / "domain_judge.py",
++            "fixture_domain_judge",
++            document["witness_pins"]["domain_judge.py"],
++        )
++        judge.prepared(domain_judge.prepared_legacy(receipt, measured["data"], reader_pin))
+         owner.wait_event("sbox", "fixture.prep-reaped", min(native_deadline, time.monotonic() + 15))
+         a, b = (
+             judge.event(owner.rows(role), "driver.armed")["mounts"] for role in ("core", "sbox")
+@@ -458,6 +475,7 @@
+                 b[path]["inode"],
+             )
+         owner.send("core", b"R")
++        owner.send("core", domain_frame)
+         owner.wait_event("core", "core.ready", min(native_deadline, time.monotonic() + 15))
+         owner.send("sbox", b"R", eof=True)
+         quiescent = owner.wait_event(
+@@ -525,9 +543,12 @@
+                 "python": native["python"],
+                 "machine": native["machine"],
+             }
++        checked_core, checked_sbox = domain_judge.project_and_verify(
++            owner.rows("core"), owner.rows("sbox"), reader_pin
++        )
+         result["proof"] = judge.judge(
+-            owner.rows("core"),
+-            owner.rows("sbox"),
++            checked_core,
++            checked_sbox,
+             {**document["binding"], "witness_pins": document["witness_pins"]},
+         )
+         result["qualified"] = True

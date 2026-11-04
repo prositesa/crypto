@@ -1,0 +1,229 @@
+{
+  "error_class": "AssertionError",
+  "owned_resources": {
+    "containers": {
+      "core": {
+        "attach_exit": 0,
+        "final_inspect": {
+          "auto_remove": false,
+          "cap_add": null,
+          "cap_drop": null,
+          "configured_volumes": {},
+          "cpu_period": 0,
+          "cpu_quota": 0,
+          "cpuset_cpus": "",
+          "exit_code": 0,
+          "id": "fa5e5737cba5f2c4ff7379f0c4f2432db1e55a497c227d974c46a3a7b18d7e42",
+          "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+          "label": "P6-STATUS-ROLES-3a0b0faacc543ce6e919846d",
+          "memory": 4294967296,
+          "mounts": [
+            {
+              "destination": "/installation-prepare",
+              "name": "trader-p6-status-installed-3a0b0faacc543ce6e919846d",
+              "rw": true,
+              "source": "/var/lib/docker/volumes/trader-p6-status-installed-3a0b0faacc543ce6e919846d/_data",
+              "type": "volume"
+            },
+            {
+              "destination": "/root-clock-frozen-manifest.json",
+              "name": "",
+              "rw": false,
+              "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\status-current-native-roles-20261101\\execution-projection-3ab\\manifest.json",
+              "type": "bind"
+            },
+            {
+              "destination": "/scratch",
+              "name": "trader-p6-status-context-3a0b0faacc543ce6e919846d",
+              "rw": true,
+              "source": "/var/lib/docker/volumes/trader-p6-status-context-3a0b0faacc543ce6e919846d/_data",
+              "type": "volume"
+            },
+            {
+              "destination": "/src",
+              "name": "",
+              "rw": false,
+              "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\status-current-native-roles-20261101\\execution-projection-3ab\\source",
+              "type": "bind"
+            },
+            {
+              "destination": "/witness",
+              "name": "",
+              "rw": false,
+              "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\status-current-native-roles-20261101\\parent-domain-diagnostic\\bound\\witness",
+              "type": "bind"
+            },
+            {
+              "destination": "/run/trader-brain-context",
+              "name": "trader-p6-status-context-3a0b0faacc543ce6e919846d",
+              "rw": true,
+              "source": "/var/lib/docker/volumes/trader-p6-status-context-3a0b0faacc543ce6e919846d/_data",
+              "type": "volume"
+            },
+            {
+              "destination": "/run/trader-brain-installed",
+              "name": "trader-p6-status-installed-3a0b0faacc543ce6e919846d",
+              "rw": false,
+              "source": "/var/lib/docker/volumes/trader-p6-status-installed-3a0b0faacc543ce6e919846d/_data",
+              "type": "volume"
+            }
+          ],
+          "name": "/trader-linux-slot-2",
+          "nano_cpus": 0,
+          "network": "none",
+          "oom": false,
+          "open_stdin": true,
+          "optional_nulls_normalized": [
+            "tmpfs",
+            "configured_volumes"
+          ],
+          "owner": "P6-STATUS-ROLES-3a0b0faacc543ce6e919846d",
+          "pid_mode": "",
+          "privileged": false,
+          "readonly_rootfs": false,
+          "running": false,
+          "security_opt": null,
+          "state": "exited",
+          "step": "core",
+          "tmpfs": {},
+          "tty": false,
+          "user": "0:0"
+        },
+        "id": "fa5e5737cba5f2c4ff7379f0c4f2432db1e55a497c227d974c46a3a7b18d7e42",
+        "qualification_error": null,
+        "qualification_held": true,
+        "removed": true
+      },
+      "sbox": {
+        "attach_exit": 1,
+        "final_inspect": {
+          "auto_remove": false,
+          "cap_add": null,
+          "cap_drop": null,
+          "configured_volumes": {},
+          "cpu_period": 0,
+          "cpu_quota": 0,
+          "cpuset_cpus": "",
+          "exit_code": 1,
+          "id": "2699eda6dd870d705e902b4b0d5a14b215529b31a8e1196617df9d264aa9f244",
+          "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+          "label": "P6-STATUS-ROLES-3a0b0faacc543ce6e919846d",
+          "memory": 4294967296,
+          "mounts": [
+            {
+              "destination": "/installation-prepare",
+              "name": "trader-p6-status-installed-3a0b0faacc543ce6e919846d",
+              "rw": true,
+              "source": "/var/lib/docker/volumes/trader-p6-status-installed-3a0b0faacc543ce6e919846d/_data",
+              "type": "volume"
+            },
+            {
+              "destination": "/root-clock-frozen-manifest.json",
+              "name": "",
+              "rw": false,
+              "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\status-current-native-roles-20261101\\execution-projection-3ab\\manifest.json",
+              "type": "bind"
+            },
+            {
+              "destination": "/scratch",
+              "name": "trader-p6-status-context-3a0b0faacc543ce6e919846d",
+              "rw": true,
+              "source": "/var/lib/docker/volumes/trader-p6-status-context-3a0b0faacc543ce6e919846d/_data",
+              "type": "volume"
+            },
+            {
+              "destination": "/src",
+              "name": "",
+              "rw": false,
+              "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\status-current-native-roles-20261101\\execution-projection-3ab\\source",
+              "type": "bind"
+            },
+            {
+              "destination": "/witness",
+              "name": "",
+              "rw": false,
+              "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\status-current-native-roles-20261101\\parent-domain-diagnostic\\bound\\witness",
+              "type": "bind"
+            },
+            {
+              "destination": "/run/trader-brain-context",
+              "name": "trader-p6-status-context-3a0b0faacc543ce6e919846d",
+              "rw": false,
+              "source": "/var/lib/docker/volumes/trader-p6-status-context-3a0b0faacc543ce6e919846d/_data",
+              "type": "volume"
+            },
+            {
+              "destination": "/run/trader-brain-installed",
+              "name": "trader-p6-status-installed-3a0b0faacc543ce6e919846d",
+              "rw": false,
+              "source": "/var/lib/docker/volumes/trader-p6-status-installed-3a0b0faacc543ce6e919846d/_data",
+              "type": "volume"
+            }
+          ],
+          "name": "/trader-linux-slot-5",
+          "nano_cpus": 0,
+          "network": "none",
+          "oom": false,
+          "open_stdin": true,
+          "optional_nulls_normalized": [
+            "tmpfs",
+            "configured_volumes"
+          ],
+          "owner": "P6-STATUS-ROLES-3a0b0faacc543ce6e919846d",
+          "pid_mode": "",
+          "privileged": false,
+          "readonly_rootfs": false,
+          "running": false,
+          "security_opt": null,
+          "state": "exited",
+          "step": "sbox",
+          "tmpfs": {},
+          "tty": false,
+          "user": "0:0"
+        },
+        "id": "2699eda6dd870d705e902b4b0d5a14b215529b31a8e1196617df9d264aa9f244",
+        "qualification_error": null,
+        "qualification_held": true,
+        "removed": true
+      }
+    },
+    "errors": [],
+    "volumes": {
+      "trader-p6-status-context-3a0b0faacc543ce6e919846d": {
+        "identity": {
+          "created": "2026-11-04T08:43:26Z",
+          "driver": "local",
+          "labels": {
+            "trader.root-audit.nonce": "3a0b0faacc543ce6e919846d",
+            "trader.root-audit.owner": "P6-STATUS-ROLES-3a0b0faacc543ce6e919846d"
+          },
+          "mountpoint": "/var/lib/docker/volumes/trader-p6-status-context-3a0b0faacc543ce6e919846d/_data",
+          "name": "trader-p6-status-context-3a0b0faacc543ce6e919846d",
+          "options": null,
+          "scope": "local"
+        },
+        "removed": true
+      },
+      "trader-p6-status-installed-3a0b0faacc543ce6e919846d": {
+        "identity": {
+          "created": "2026-11-04T08:43:27Z",
+          "driver": "local",
+          "labels": {
+            "trader.root-audit.nonce": "3a0b0faacc543ce6e919846d",
+            "trader.root-audit.owner": "P6-STATUS-ROLES-3a0b0faacc543ce6e919846d"
+          },
+          "mountpoint": "/var/lib/docker/volumes/trader-p6-status-installed-3a0b0faacc543ce6e919846d/_data",
+          "name": "trader-p6-status-installed-3a0b0faacc543ce6e919846d",
+          "options": null,
+          "scope": "local"
+        },
+        "removed": true
+      }
+    }
+  },
+  "qualified": false,
+  "resource_cleanup": true,
+  "slot_wait_seconds": 183.59694950003177,
+  "source_image_instrumentation_held": true,
+  "target_or_factory_acceptance": false
+}

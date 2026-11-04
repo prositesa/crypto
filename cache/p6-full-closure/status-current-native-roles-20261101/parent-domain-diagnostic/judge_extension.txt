@@ -1,0 +1,70 @@
+
+
+def judge(core: Any, sbox: Any, binding: Any) -> Any:
+    """Require added measured facts AND every unchanged nominal positive predicate."""
+    assert [r["event"] for r in core] == [
+        "driver.armed", "core.installation-preflight", "core.ready",
+        "core.native-probe", "core.done", "role.closed", "role.reaped",
+        "root.done", "driver.final",
+    ]
+    assert [r["event"] for r in sbox] == [
+        "driver.armed", "fixture.prepared", "fixture.prep-reaped",
+        "sbox.context-preflight", "sbox.done", "role.closed", "role.reaped",
+        "forbidden.done", "role.closed", "role.reaped", "root.done", "driver.final",
+    ]
+    measured = closed(
+        event(core, "core.installation-preflight"),
+        "event identity kernel_boot_id kernel_time_namespace fixture_boot_id "
+        "fixture_time_namespace fixture_boot_matches_kernel fixture_domain_matches_kernel "
+        "fixture_sha256 projection_error_class projection_error_reason reader_accepted "
+        "reader_error_class reader_error_reason reader_snapshot_sha256 clock_mono_ns "
+        "fixture_Clock_DATA authority_granted",
+    )
+    identity(measured["identity"], 1001)
+    assert measured["identity"] == event(core, "core.ready")["identity"]
+    fixture = event(sbox, "fixture.prepared")
+    assert measured["authority_granted"] is False and measured["fixture_Clock_DATA"] is True
+    assert type(measured["clock_mono_ns"]) is int and measured["clock_mono_ns"] == 0
+    assert measured["fixture_boot_matches_kernel"] is True
+    assert measured["fixture_domain_matches_kernel"] is True
+    assert measured["fixture_boot_id"] == measured["kernel_boot_id"]
+    assert measured["fixture_time_namespace"] == measured["kernel_time_namespace"]
+    assert measured["kernel_time_namespace"] == fixture["domain_from_actual_frozen_Core_reader"]
+    assert type(measured["kernel_boot_id"]) is str and re.fullmatch(
+        r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", measured["kernel_boot_id"]
+    )
+    assert measured["reader_accepted"] is True
+    assert all(measured[k] is None for k in (
+        "projection_error_class", "projection_error_reason", "reader_error_class", "reader_error_reason"
+    ))
+    assert measured["fixture_sha256"] == measured["reader_snapshot_sha256"] == fixture["installation_sha256"]
+    context = closed(
+        event(sbox, "sbox.context-preflight"),
+        "event identity before_sha256 after_probe_sha256 bytes_unchanged original_check_preserved authority_granted",
+    )
+    actual = event(sbox, "sbox.done")
+    identity(context["identity"], 1120)
+    assert context["identity"] == actual["identity"]
+    assert context["authority_granted"] is False
+    assert context["bytes_unchanged"] is context["original_check_preserved"] is True
+    assert type(context["before_sha256"]) is str and re.fullmatch(r"[0-9a-f]{64}", context["before_sha256"])
+    assert context["before_sha256"] == context["after_probe_sha256"]
+    assert actual["query_failure_reason"] is None
+    for rows, expected in ((core, ["core"]), (sbox, ["sbox", "forbidden"])):
+        reap = [r for r in rows if r["event"] == "role.reaped"]
+        finished = [r for r in rows if r["event"] == "role.closed"]
+        assert len(reap) == len(finished) == len(expected)
+        for row, role, done in zip(reap, expected, finished, strict=True):
+            closed(row, "event role pid native_wait_status pidfd_closed channel_closed")
+            assert row["role"] == role
+            integer(row["pid"], 1)
+            assert row["pid"] == done["identity"]["pid"]
+            assert type(row["native_wait_status"]) is int and row["native_wait_status"] == 0
+            assert row["pidfd_closed"] is row["channel_closed"] is True
+    projected_core = [r for r in core if r["event"] not in ("core.installation-preflight", "role.reaped")]
+    projected_sbox = []
+    for row in sbox:
+        if row["event"] in ("sbox.context-preflight", "role.reaped"):
+            continue
+        projected_sbox.append({k: v for k, v in row.items() if k != "query_failure_reason"} if row["event"] == "sbox.done" else row)
+    return _nominal_judge(projected_core, projected_sbox, binding)

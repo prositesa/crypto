@@ -1,0 +1,9 @@
+{
+  "source_sha256": "090768e52d364f4d66c8edf6b39e31d6f56ebc7ca71021660dd9da6f683025cf",
+  "reviewer_finding": "Owned.send allows only R/F but new main attempted domain_frame twice. Every framed payload necessarily fails. No native dispatch occurred.",
+  "original_control_sender_must_remain_strict": true,
+  "repair": "Separate closed metadata sender validates exact pinned codec/frame/provenance to current owned Core measurement and current owned live pipe. No arbitrary send API.",
+  "native_executed": false,
+  "old_bound_and_READY_preserved": true,
+  "phase_closed": false
+}

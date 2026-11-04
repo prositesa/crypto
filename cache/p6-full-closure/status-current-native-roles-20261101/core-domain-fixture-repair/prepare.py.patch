@@ -1,0 +1,24 @@
+--- before/prepare.py
++++ proposed/prepare.py
+@@ -28,8 +28,10 @@
+ }
+ # Filled from the role author's immutable READY before parent READY is sealed.
+ ROLE_PINS = {
+-    "native_status_roles.py": "cc76eb135778f0ce139331c7f0c540dd49ef6fd1580b7ca5fb351253d0b78302",
+-    "prepare_fixture.py": "a699261c29c2dc36fd53274f5e62cbe5413853674d669b93172871128d5d1912",
++    "native_status_roles.py": "e880c31912ef1eec9b285ca4b6ecc29e553dcac8561aa4c849472eedb6efaedb",
++    "prepare_fixture.py": "7c35e1d69fe1f098aa1af607833f8ec7c08c0abe3dd6b76c473528d7b9176bdb",
++    "core_domain_data.py": "d24d466ca72a325f5d8b22804c4a0f3ce161b89eee389a281faa59afcddf8686",
++    "domain_judge.py": "01077a97493d7b3cd47be28c7fe2ac1f63166b9ef5a2ef5f7c5620a4ec172887",
+ }
+ 
+ 
+@@ -102,6 +104,8 @@
+     assert type(ROLE_PINS) is dict and set(ROLE_PINS) == {
+         "native_status_roles.py",
+         "prepare_fixture.py",
++        "core_domain_data.py",
++        "domain_judge.py",
+     }
+     projection, bound = args.projection.resolve(strict=True), args.bound.resolve()
+     assert not bound.exists() and bound.parent == HERE

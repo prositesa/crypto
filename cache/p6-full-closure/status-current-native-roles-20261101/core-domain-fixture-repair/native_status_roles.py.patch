@@ -1,0 +1,219 @@
+--- before/native_status_roles.py
++++ proposed/native_status_roles.py
+@@ -43,8 +43,8 @@
+ SOCKET = CONTEXT / "status/status-current.sock"
+ DATA = Path("/run/status-native-data")
+ SECONDS = 15
+-GROUPS = {"core": (1004, 1110), "sbox": (1110,), "forbidden": (1110,)}
+-UIDS = {"core": 1001, "sbox": 1120, "forbidden": 1000}
++GROUPS = {"core": (1004, 1110), "sbox": (1110,), "forbidden": (1110,), "measure-core": (1004, 1110)}
++UIDS = {"core": 1001, "sbox": 1120, "forbidden": 1000, "measure-core": 1001}
+ 
+ _HELPER_REASONS = frozenset(
+     {
+@@ -72,6 +72,10 @@
+     ]
+ )
+ 
++READER_FILE = Path("/work/src/trader/sys/service/brain_installation.py")
++sys.path.insert(0, "/witness")
++import core_domain_data as domain_data  # noqa: E402 -- Fixed hashed read-only instrumentation, no caller path.
++
+ 
+ class Reaper(Protocol):
+     def __call__(
+@@ -124,9 +128,101 @@
+     need(all(value == 0 for value in cast("dict[str, object]", identity["caps"]).values()))
+ 
+ 
++def reader_digest() -> str:
++    def stamp(info: os.stat_result) -> tuple[int, ...]:
++        return (
++            info.st_dev,
++            info.st_ino,
++            info.st_mode,
++            info.st_uid,
++            info.st_gid,
++            info.st_nlink,
++            info.st_size,
++            info.st_mtime_ns,
++            info.st_ctime_ns,
++        )
++
++    path = READER_FILE.lstat()
++    need(stat.S_ISREG(path.st_mode) and path.st_uid == path.st_gid == 0)
++    need(not path.st_mode & 0o022 and path.st_nlink == 1 and 0 < path.st_size <= 1024 * 1024)
++    fd = os.open(READER_FILE, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
++    try:
++        need(stamp(os.fstat(fd)) == stamp(path))
++        raw = bytearray()
++        while part := os.read(fd, 16384):
++            raw.extend(part)
++            need(len(raw) <= 1024 * 1024)
++        need(stamp(os.fstat(fd)) == stamp(READER_FILE.lstat()) == stamp(path))
++        need(len(raw) == path.st_size)
++        return hashlib.sha256(raw).hexdigest()
++    finally:
++        os.close(fd)
++
++
++def native_namespaces() -> dict[str, str]:
++    return {name: str((Path("/proc/self/ns") / name).readlink()) for name in ("pid", "mnt", "user")}
++
++
++def measure_core(channel: socket.socket) -> None:
++    from trader.sys.service import brain_installation as installed  # noqa: PLC0415 -- Actual Core1001 only after native drop.
++
++    need(os.getresuid() == os.getresgid() == (1001, 1001, 1001))
++    need(Path(installed.__file__) == READER_FILE)
++    SEND(
++        channel,
++        {
++            "boot_id": installed._boot_id(),
++            "time_namespace": installed._time_namespace(),
++            "namespaces": native_namespaces(),
++            "reader_sha256": reader_digest(),
++            "identity": IDENTITY(os.getpid()),
++        },
++    )
++
++
++def measurement_cli() -> None:
++    before = descriptors()
++    child = spawn("measure-core")
++    reaped = False
++    try:
++        value = RECEIVE(child[2])
++        closed = RECEIVE(child[2])
++        need(closed["event"] == "role.closed")
++        status = REAP(*child)
++        reaped = True
++        need(status == 0 and child[2].fileno() == -1)
++        try:
++            os.fstat(child[1])
++        except OSError as error:
++            need(error.errno == 9)
++        else:
++            raise AssertionError("OWNED_PIDFD_NOT_CLOSED")
++        need(descriptors() == before)
++        record = {
++            "format": domain_data.FORMAT,
++            "purpose": "FIXTURE_DATA_ONLY",
++            **value,
++            "role_closed_identity": closed["identity"],
++            "raw_wait_status": status,
++            "fd_inventory_held": True,
++            "pidfd_closed": True,
++            "channel_closed": True,
++        }
++        frame = domain_data.encode(record, reader_digest())
++        while frame:
++            count = os.write(1, frame)
++            need(count > 0)
++            frame = frame[count:]
++    finally:
++        if not reaped:
++            REAP(*child, stop=True)
++        need(descriptors() == before)
++
++
+ def spawn(role: str) -> tuple[int, int, socket.socket]:
+     need(role in UIDS)
+     parent, child = socket.socketpair(socket.AF_UNIX, socket.SOCK_SEQPACKET | socket.SOCK_CLOEXEC)
++    parent_pid = os.getpid()
+     pid = os.fork()
+     if pid == 0:
+         try:
+@@ -134,6 +230,17 @@
+             os.setsid()
+             signal.signal(signal.SIGTERM, signal.SIG_DFL)
+             drop(role)
++            if role == "measure-core":
++                call = ctypes.CDLL(None, use_errno=True).prctl
++                call.argtypes = [
++                    ctypes.c_int,
++                    ctypes.c_ulong,
++                    ctypes.c_ulong,
++                    ctypes.c_ulong,
++                    ctypes.c_ulong,
++                ]
++                call.restype = ctypes.c_int
++                need(call(1, signal.SIGKILL, 0, 0, 0) == 0 and os.getppid() == parent_pid)
+             for entry in Path("/proc/self/fd").iterdir():
+                 fd = int(entry.name)
+                 if fd > 2 and fd != child.fileno():
+@@ -146,6 +253,8 @@
+                 asyncio.run(core(child))
+             elif role == "sbox":
+                 asyncio.run(sbox(child))
++            elif role == "measure-core":
++                measure_core(child)
+             else:
+                 forbidden(child)
+             need(descriptors() == before)
+@@ -262,6 +371,7 @@
+         def measure(self) -> contexts.ContextIdentity:
+             return contexts.ContextIdentity(installed._boot_id(), installed._time_namespace())
+ 
++    binding = domain_data.validate(RECEIVE(channel), reader_digest())
+     with owners(DATA) as (base, clock, journal, runtime, settings, _unused):
+         async with AsyncExitStack() as resources:
+             resources.push_async_callback(runtime.close)
+@@ -292,6 +402,22 @@
+             need(intent is not None)
+             before = journal.replay()
+             measured = NativeKernel().measure()
++            need(
++                (measured.boot_id, measured.time_namespace)
++                == (binding["boot_id"], binding["time_namespace"])
++            )
++            need(native_namespaces() == binding["namespaces"])
++            emit(
++                {
++                    "event": "core.measurement-bound",
++                    "identity": IDENTITY(os.getpid()),
++                    "boot_id": measured.boot_id,
++                    "time_namespace": measured.time_namespace,
++                    "namespaces": native_namespaces(),
++                    "reader_sha256": reader_digest(),
++                    "measurement_pid": cast("dict[str, object]", binding["identity"])["pid"],
++                }
++            )
+             installation_preflight(clock, measured.boot_id, measured.time_namespace)
+             target = BrainStatusListener(runtime, publisher, timeout_ms=5000)
+             resources.push_async_callback(target.close)
+@@ -549,7 +675,7 @@
+ 
+ def main() -> None:  # noqa: PLR0912, PLR0915 -- Fixed roles and exhaustive owned cleanup.
+     global SEND, RECEIVE, IDENTITY, REAP  # noqa: PLW0603 -- Load only immutable fixed support before fork.
+-    need(sys.argv[1:] in [["core"], ["sbox"]])
++    need(sys.argv[1:] in [["core"], ["sbox"], ["measure-core"]])
+     need(os.getresuid() == os.getresgid() == (0, 0, 0) and sys.dont_write_bytecode)
+     need(sys.gettrace() is None and sys.getprofile() is None)
+     need(grp.getgrnam("brainrun").gr_gid == 1110)
+@@ -562,11 +688,15 @@
+     sys.path[:0] = ["/work", "/work/src"]
+     before = descriptors()
+     role = sys.argv[1]
++    if role == "measure-core":
++        measurement_cli()
++        return
++    binding = domain_data.read_frame(0, reader_digest(), eof=False)
+     data_identity = None
+     if role == "sbox":
+         subprocess.run(  # One fixed Root-only fixture program, not caller execution.
+             [sys.executable, "-I", "-B", "/witness/prepare_fixture.py"],
+-            stdin=subprocess.DEVNULL,
++            input=domain_data.encode(binding, reader_digest()),
+             timeout=SECONDS,
+             check=True,
+         )
+@@ -591,6 +721,8 @@
+     try:
+         child = spawn(role)
+         owned.append(child)
++        if role == "core":
++            SEND(child[2], binding)
+         first = RECEIVE(child[2])
+         emit(first)
+         if role == "core":

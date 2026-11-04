@@ -118,9 +118,21 @@ def test_closed_actual_writer_cannot_grant_even_on_borrowed_authority(owners: Ow
     runtime = ControlRuntime(store, ej, at)
     try:
         state = runtime.authority
-        store.close()
+        # Keep real history readable, but deny the actual audit INSERT first.
+        store.core_writer.call(
+            lambda writer: writer.execute(
+                "CREATE TEMP TRIGGER control_runtime_test_deny_audit "
+                "BEFORE INSERT ON main.audit_log BEGIN "
+                "SELECT RAISE(ABORT, 'DATA control append failure'); END"
+            )
+        )
         built = package()
         with pytest.raises(AuthorityRefusedError, match="AUDIT_FAILED"):
+            state.go_live(consent=consent(built), package=built, actor="HUMAN")
+        assert not state.live_authorized
+        store.close()
+        # Fully lost history must refuse before the append-only grant stage.
+        with pytest.raises(AuthorityRefusedError, match="CONSENT_VOIDED"):
             state.go_live(consent=consent(built), package=built, actor="HUMAN")
         assert not state.live_authorized
         with pytest.raises(WriterClosedError):

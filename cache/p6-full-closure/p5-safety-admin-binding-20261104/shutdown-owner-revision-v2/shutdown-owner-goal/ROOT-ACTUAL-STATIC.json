@@ -1,0 +1,67 @@
+{
+  "checks": [
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "src/trader/sys/service/app.py",
+        "src/trader/sys/service/server.py",
+        "tests/unit/service/test_core_shutdown_owner.py",
+        "tests/unit/service/test_safety_shutdown_deadline.py"
+      ],
+      "exit": 0,
+      "tail": "All checks passed!\n"
+    },
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--no-cache",
+        "--check",
+        "src/trader/sys/service/app.py",
+        "src/trader/sys/service/server.py",
+        "tests/unit/service/test_core_shutdown_owner.py",
+        "tests/unit/service/test_safety_shutdown_deadline.py"
+      ],
+      "exit": 0,
+      "tail": "4 files already formatted\n"
+    },
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-safety-admin-binding-20261104\\shutdown-owner-revision-v2\\shutdown-owner-goal\\root-mypy-cache",
+        "src/trader/sys/service/app.py",
+        "src/trader/sys/service/server.py",
+        "tests/unit/service/test_core_shutdown_owner.py",
+        "tests/unit/service/test_safety_shutdown_deadline.py"
+      ],
+      "exit": 0,
+      "tail": "Success: no issues found in 4 source files\n"
+    }
+  ],
+  "all_green": true,
+  "all_proposal_AST_held": true,
+  "baseline78_bytes_exact": true,
+  "baseline_native_RED_log": "c996e65abb5a798bcca4bb0d3ae7d84ba84bbfcfb0c0fdc073015e52ce281035",
+  "files": {
+    "src/trader/sys/service/app.py": "07f59ae197974bc64e4ec5584a68303c502fb7d7c1bdc3d11bd523c8836b49cd",
+    "src/trader/sys/service/server.py": "476aa6bf2ac0f1e68c1cf241cb847334fba3ddcfa2619db5edd782a9b048d36e",
+    "tests/unit/service/test_core_shutdown_owner.py": "21686e82c9efdd9c188c125293ba3130eb18d80ee51da493645e28701962f852",
+    "tests/unit/service/test_safety_shutdown_deadline.py": "7aad296e74edb78dd224535cf41d46335d24e552e7f82d97d56a75cb0d22fdcf"
+  },
+  "source_diff_goal": 352,
+  "dependency": "Exact34e stack including unmerged actual AuthorityState.end_lifetime eacd; unit actual authority dependency retained, final400 scope held until predecessors main. No standalone-on-main claim.",
+  "native": "NEXT",
+  "ready": false
+}

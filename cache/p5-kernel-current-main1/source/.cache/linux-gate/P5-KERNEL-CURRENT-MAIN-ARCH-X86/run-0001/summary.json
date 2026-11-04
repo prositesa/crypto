@@ -1,0 +1,40 @@
+{
+ "label": "P5-KERNEL-CURRENT-MAIN-ARCH-X86",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-04T15:01:07.402923+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 98640,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 25.7,
+   "tail": "{\"files\": 2046, \"directories\": 183, \"skipped\": 0}",
+   "files": 2046,
+   "directories": 183,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 156.5,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 11
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,68 @@
+{
+  "head": "1b408bcfef6d9fe92d3b4f4725b31f8a9512499b",
+  "proof": {
+    "checks": [
+      {
+        "command": [
+          "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+          "-I",
+          "-m",
+          "ruff",
+          "check",
+          "--no-cache",
+          "src/trader/sys/service/safety_runtime.py",
+          "tests/unit/service/test_safety_runtime.py"
+        ],
+        "exit": 0,
+        "tail": "All checks passed!\n"
+      },
+      {
+        "command": [
+          "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+          "-I",
+          "-m",
+          "ruff",
+          "format",
+          "--no-cache",
+          "--check",
+          "src/trader/sys/service/safety_runtime.py",
+          "tests/unit/service/test_safety_runtime.py"
+        ],
+        "exit": 0,
+        "tail": "2 files already formatted\n"
+      },
+      {
+        "command": [
+          "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+          "-I",
+          "-m",
+          "mypy",
+          "--cache-dir",
+          "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-owned-safety-runtime-20261104\\current-native-caller-repair\\mypy-cache",
+          "src/trader/sys/service/safety_runtime.py",
+          "tests/unit/service/test_safety_runtime.py"
+        ],
+        "exit": 0,
+        "tail": "Success: no issues found in 2 source files\n"
+      }
+    ],
+    "all_green": true,
+    "old10_test_case_functions_AST_held": true,
+    "causal_original_function_AST_exact_in_existing_module": true,
+    "original_baseline_bytes_and_Git_and_1FAIL2376_preserved": true,
+    "source_test_lines": 394,
+    "changes": [
+      "Import actual separately-qualified kernel_boot_id; remove exact duplicated producer from Safety, all callers retained",
+      "Native EmergencyJournal existing_only=not fresh; explicitfresh path remains defaultactualallocation, existing path cannot create missing files",
+      "Consolidate exact one causal function into same existing Safety test module, all assertions/cleanup AST preserved; original54line baseline preserved in Git/cache"
+    ],
+    "files": {
+      "src/trader/sys/service/safety_runtime.py": "5d9001cdd6e824d1d5429f431b1ef9c1e86b603fe34f9afc541202ace96737d1",
+      "tests/unit/service/test_safety_runtime.py": "cbe7a8fc50a94b9097a589b1e0eff1eec905903a4bc8e3d76e707040f2e31d63"
+    },
+    "native": "NEXT",
+    "phase_closed": false
+  },
+  "native": "NEXT",
+  "ready": false
+}

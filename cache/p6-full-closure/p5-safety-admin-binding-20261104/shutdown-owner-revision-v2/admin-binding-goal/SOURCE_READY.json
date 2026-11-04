@@ -1,0 +1,65 @@
+{
+  "state": "SOURCE_READY_STATIC_ONLY",
+  "goal": "admin-binding-goal",
+  "files": {
+    "src/trader/sys/service/admin_composition.py": {
+      "sha256": "cb320c276eb1b10ee47d87980b622167343168b10c683bd8b1589748aadfa7c5",
+      "before_sha256": "fc173832dcc1ed2296ce6e32b91648ece375338c6d84cb287122abfe8990c4bd",
+      "dependency_snapshot_only": false
+    },
+    "src/trader/sys/service/app.py": {
+      "sha256": "5175b5e61f85ae81e0857ac0c2fd4ed3eb168316ae7a1b60dab9adbe887ddc83",
+      "before_sha256": "07f59ae197974bc64e4ec5584a68303c502fb7d7c1bdc3d11bd523c8836b49cd",
+      "dependency_snapshot_only": false
+    },
+    "src/trader/sys/service/server.py": {
+      "sha256": "476aa6bf2ac0f1e68c1cf241cb847334fba3ddcfa2619db5edd782a9b048d36e",
+      "before_sha256": "476aa6bf2ac0f1e68c1cf241cb847334fba3ddcfa2619db5edd782a9b048d36e",
+      "dependency_snapshot_only": true
+    },
+    "tests/unit/service/test_admin_composition.py": {
+      "sha256": "15776a80e5afd8fd85f7072df769f528ea57196ab0abed4d2d8821d8ff6e749c",
+      "before_sha256": "ca3b3288d9c84e17fba24e9aa2093856a7fa5636350797aac7b1b29f8c6bd27d",
+      "dependency_snapshot_only": false
+    },
+    "tests/unit/service/test_safety_admin_binding.py": {
+      "sha256": "884ebf51b9acfefb9f47f1b69b3fa11d3b61e9b3250b3bccbd5e0048d091da5c",
+      "before_sha256": null,
+      "dependency_snapshot_only": false
+    }
+  },
+  "actual_changed_total": 289,
+  "plus4coord": 293,
+  "dependency": "shutdown-owner-goal must qualify/adopt before this dependent Admin binding; exact server snapshot only, no second source goal hidden",
+  "APIs": [
+    "CoreServer.own_shutdown(callback, *, before=None): captured RAM-end first/no getter; synchronous resource-close only after native clientcleanup",
+    "CoreServer.after_quiescence(callback: Callable[[], Awaitable[None]]): register exactlyonce before start, retains whole service owner stack",
+    "CoreServer.shutdown_debt: explicit lifetime debt only; never readiness/authority",
+    "CoreServer.close(): exactly ONE retained task and ONE shield await per caller; caller absolute cancellation/deadline propagates immediately; failures keep debt/task error; callbacks clear before invoke",
+    "app.run_service: exact CoreServer owns post-quiescence existing AsyncExitStack; separate front stack preserves heartbeat\u2192server\u2192hub/transports\u2192Store\u2192vault order. Injected FakeServerPort path unchanged."
+  ],
+  "proofs": {
+    "whole_preservation_sha256": "ed15338c7e6f304f1b7ec6ff258800b42494a9dee8a7d10a8d858ae792d1ee53",
+    "AST": "87a738df702adad66bda3b0a4217092944fa130565877953c4fa693fa2b4ac72",
+    "size": "91828d2aa1b08930f562f8b8506a84d168b288883eb0f4f94ec86b1ee4903c19",
+    "selectors": "2a11247226fcaf9976608b38ba535dfd1618e970ccb49242da3630e39e63d8bf",
+    "patch": "f90d6bd20899817fc4a46663ca886a47e24f9b56e8a5ef85fabdf7cd57eae454"
+  },
+  "static": {
+    "ruff_receipt": "../ruff-completed.json",
+    "ruff_sha256": "cdf139b6062580d1ab36ad099facb30c10baacaff39fcc3751ee81607bce4109",
+    "strict_mypy_receipt": "e724b0ac15a19eac970357c1846cb723c41b167463b2055e4877e47347735713",
+    "strict_mypy_log": "718df785efbbd4b57e63b5f64aff2c5b5592e433447681f759b307f97a3ec96a",
+    "exit": 0,
+    "fixed_source": "34e immutable; 17 prior readonly pins exactly match, package/config path and scoped types qualified on actual frozen source"
+  },
+  "remaining": [
+    "No tests/native/gates executed by author; ROOT actual configured baseline wasRED, v2 repair still requires meaningful new/affected qualification.",
+    "One retained task can remain pending/failed: no preemption of a hung syscall or proof of whole cleanup on timeout. Loop/process shutdown may cancel it; debt remains, no positive cleanup claim.",
+    "Actual app event loop/owner lifecycle must retain task until cleanup or external process supervision; no new worker, retries, timeouts, paid work, UID/grant/authority or boot recovery.",
+    "Binding goal retains actual Safety/kernel dependency; their separate source repairs/native pins must qualify before operational credit.",
+    "Actual production Engine/ControlDesk/risk/recon/boot init/rotation/full phases/target remain OPEN."
+  ],
+  "readonly_input_pins_sha256": "88f7d3b844cbbc9d7e28822c05480fb1ccccb0bebf191d2df87d0c32a8458998",
+  "superseded_input_stop": "../PACKAGING_STOP-input-drift.json preserved: mutable RootWT intentionally changed; final inputs now immutable34e, no false current-WT acceptance"
+}

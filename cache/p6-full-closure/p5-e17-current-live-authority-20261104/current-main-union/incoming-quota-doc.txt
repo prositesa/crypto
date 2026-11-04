@@ -1,0 +1,24 @@
+diff --git a/docs/spec/readme-answers.md b/docs/spec/readme-answers.md
+index b2dd143f2..44e489004 100644
+--- a/docs/spec/readme-answers.md
++++ b/docs/spec/readme-answers.md
+@@ -1601,3 +1601,19 @@ The user says «كمل حتى تنتهي من كل المراحل بشكل تا
+ ### 2026-11-04 — Expedite phases 5 and 6 today, then close phases 7 through 19 in order
+ 
+ The user prioritizes completing phases 5 and 6 today as quickly as possible, with their independent work continuing in parallel, then closing each phase from 7 through 19 in dependency order. This is a priority and schedule request, not evidence of completion or a waiver of scope, acceptance, authoritative gates, review, release, deployment, user-only actions, or existing LIVE/paid/secret restrictions. No completion date is asserted without the required results. Existing saved work and valid verification evidence are reused.
++
++## 2026-11-04 — Claude takes a separate Phase 5 slice beside Codex
++
++Told that Codex 01a187fc now owns Phase 5 (and 6) and works in Claude's former worktree, the user was asked whether
++Claude should review Codex's work or take a separate part. He answered «خذ جزء منفصل». Claude 85437152 takes a Phase 5
++slice that touches none of Codex's files: mv-design MV11 (FakeBybit and FakeOKX, read side, tests only), then MV16
++(their write side), in its own worktree and branch, claimed on the HANDOFF board. Codex keeps Phase 5 ownership,
++E17 and its order (E17 before SI9); Claude's slice merges by the ordinary PR rule.
++
++## 2026-11-04 — Claude hands over to Codex when 1% of its weekly quota is left
++
++The user to Claude (session 85437152): «لما يكون باقي لك واحد بالميه فقط ارسلها لكوديكس يكمل من محل ماوقفت». This
++replaces the 2026-10-31 threshold of 2%: at 99% of the weekly quota used, Claude stops, commits what is finished,
++writes the exact state into HANDOFF (branch, heads, checks already passed on which tree, failures, the exact next
++command) and gives a ready-to-paste prompt so Codex continues the same work from that point without repeating
++passed checks.

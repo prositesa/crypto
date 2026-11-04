@@ -1,0 +1,24 @@
+diff --git a/src/trader/adapters/bybit/key_reads.py b/src/trader/adapters/bybit/key_reads.py
+index 25be22e9a..3cdd07a3f 100644
+--- a/src/trader/adapters/bybit/key_reads.py
++++ b/src/trader/adapters/bybit/key_reads.py
+@@ -43,6 +43,7 @@ QUERY_API: Final = "BY-R-QUERY-API"
+ ACCOUNT_INFO: Final = "/v5/account/info"
+ RULE_SHAPE: Final = "read:shape"
+ _EXPIRY_FORMAT: Final = "%Y-%m-%dT%H:%M:%SZ"
++_NO_EXPIRY: Final = datetime(1970, 1, 1, tzinfo=UTC)
+ 
+ 
+ def _shape() -> ClassifiedOutcome:
+@@ -68,6 +69,11 @@ def _expiry_ms(row: Mapping[str, object]) -> int | None:
+         moment = datetime.strptime(value, _EXPIRY_FORMAT).replace(tzinfo=UTC)
+     except ValueError:
+         raise ReadShapeError("expiredAt") from None
++    if moment == _NO_EXPIRY:
++        # Bybit's own "no expiry" form: the IP-bound key of the official example (user/apikey-info,
++        # Response Example) shows expiredAt at the Unix epoch and deadlineDay -2. It is never 0
++        # (BybitKeyFacts), or judge_bybit would fail every IP-bound key as KEY_EXPIRED.
++        return None
+     return int(moment.timestamp()) * 1000
+ 
+ 

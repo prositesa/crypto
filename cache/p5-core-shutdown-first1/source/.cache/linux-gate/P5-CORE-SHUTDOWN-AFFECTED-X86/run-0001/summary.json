@@ -1,0 +1,40 @@
+{
+ "label": "P5-CORE-SHUTDOWN-AFFECTED-X86",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-04T15:01:05.171286+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 171948,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 26.8,
+   "tail": "{\"files\": 2048, \"directories\": 183, \"skipped\": 0}",
+   "files": 2048,
+   "directories": 183,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 172.3,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 81
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

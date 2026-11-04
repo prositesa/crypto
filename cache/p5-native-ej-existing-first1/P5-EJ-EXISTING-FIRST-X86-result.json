@@ -1,0 +1,100 @@
+{
+  "head": "0fa25c96d818982bda1e3ca759a4fda2e2621636",
+  "archive_sha256": "6561b7ac16929a2a6a6df30e72467a37fdc1ffc1acdfbefa80f1bc7f5476cdfd",
+  "file_count": 2045,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P5-EJ-EXISTING-FIRST-X86",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/execution/test_ejournal_existing.py",
+    "tests/unit/execution/test_ejournal.py",
+    "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+    "tests/architecture/test_import_contracts.py::test_the_linter_analysed_the_whole_source_tree",
+    "tests/architecture/test_import_contracts.py::test_session_options_cover_every_project_package_and_external_imports",
+    "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+    "tests/architecture/test_tripwires.py::test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach",
+    "tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it",
+    "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+    "tests/architecture/test_tripwires.py::test_no_code_rule_is_silenced_with_noqa_in_src",
+    "tests/architecture/test_tripwires.py::test_no_float_in_a_money_field",
+    "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+    "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-native-ej-existing-first1\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P5-EJ-EXISTING-FIRST-X86",
+    "--",
+    "tests/unit/execution/test_ejournal_existing.py",
+    "tests/unit/execution/test_ejournal.py",
+    "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+    "tests/architecture/test_import_contracts.py::test_the_linter_analysed_the_whole_source_tree",
+    "tests/architecture/test_import_contracts.py::test_session_options_cover_every_project_package_and_external_imports",
+    "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+    "tests/architecture/test_tripwires.py::test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach",
+    "tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it",
+    "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+    "tests/architecture/test_tripwires.py::test_no_code_rule_is_silenced_with_noqa_in_src",
+    "tests/architecture/test_tripwires.py::test_no_float_in_a_money_field",
+    "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+    "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 196.2194721000269,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P5-EJ-EXISTING-FIRST-X86",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-11-04T14:40:41.369853+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 135404,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 24.5,
+        "tail": "{\"files\": 2045, \"directories\": 183, \"skipped\": 0}",
+        "files": 2045,
+        "directories": 183,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.8,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 162.1,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 59
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "e3c2d7bb7e379a2f3bcaf00f086cb955f917454e04b13efc7fd01609cf8a5528"
+}

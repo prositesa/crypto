@@ -1,0 +1,41 @@
+{
+  "head_before": "34b1b73f0fd2d80d2ecdd7bd747ffacdb50ac421",
+  "incoming_main": "af6a47350a6559883945c34a1d4b13160a835435",
+  "merge": "29b4734e5d91f045979284836481c21622a1f90a",
+  "parents": [
+    "34b1b73f0fd2d80d2ecdd7bd747ffacdb50ac421",
+    "af6a47350a6559883945c34a1d4b13160a835435"
+  ],
+  "all_conflicting_sides_preserved": true,
+  "resolution": "Only one empty-ours/additional-main-current-claims conflict; retain incoming existing-only EJ and blocking binding rows, every other line unchanged",
+  "changed_inputs": [
+    "docs/HANDOFF.md",
+    "docs/spec/readme-answers.md",
+    "src/trader/adapters/bybit/key_reads.py",
+    "tests/contract/venue/bybit_server.py",
+    "tests/contract/venue/bybit_venue.py",
+    "tests/contract/venue/bybit_wire_facts.py",
+    "tests/contract/venue/determinism_child.py",
+    "tests/contract/venue/faults.py",
+    "tests/contract/venue/okx_server.py",
+    "tests/contract/venue/okx_venue.py",
+    "tests/contract/venue/okx_wire_facts.py",
+    "tests/contract/venue/test_fake_determinism.py",
+    "tests/contract/venue/test_fake_fidelity_bybit.py",
+    "tests/contract/venue/test_fake_fidelity_okx.py",
+    "tests/contract/venue/test_fake_loopback_bybit.py",
+    "tests/contract/venue/test_fake_loopback_okx.py",
+    "tests/unit/adapters/bybit/test_key_reads.py"
+  ],
+  "kernel_complete_declared_import_config_closure_byte_exact": {
+    "src/trader/sys/service/kernel_boot.py": "a8677e727ff617d03a0815b10e4cfc7fab055edf31ff7aaaa4892e8c282e5646",
+    "tests/unit/service/test_kernel_boot.py": "562f50c0f7d679c31828d7d3bf8072dbc6bd1714fe2bae930d79b6e1cbfefef5",
+    "pyproject.toml": "ce01fa674d0aaeaeabf70686ed79059981547f4b208a4de8b149c80662582ee6",
+    "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+    "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46",
+    "src/trader_domain/exec_journal.py": "bad48502e7b8f837ac770eb4a235630a91adb45883c5a2f44ef325b97c218dd0"
+  },
+  "new_global_architecture_qualification": "NEXT; source product Bybit and venue test harness input union must be explicitly qualified before expensive gate",
+  "old_native_kernel19_retained_only": true,
+  "current_whole_gate": false
+}

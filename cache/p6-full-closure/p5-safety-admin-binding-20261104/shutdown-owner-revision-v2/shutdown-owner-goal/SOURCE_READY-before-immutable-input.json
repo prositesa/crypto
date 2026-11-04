@@ -1,0 +1,57 @@
+{
+  "state": "SOURCE_READY_STATIC_ONLY",
+  "goal": "shutdown-owner-goal",
+  "files": {
+    "src/trader/sys/service/app.py": {
+      "sha256": "07f59ae197974bc64e4ec5584a68303c502fb7d7c1bdc3d11bd523c8836b49cd",
+      "before_sha256": "8fe1f88ca0f8a75fb6ecd04004c416f04a3c8fa26a2d431936bcf5b6718d458e",
+      "dependency_snapshot_only": false
+    },
+    "src/trader/sys/service/server.py": {
+      "sha256": "476aa6bf2ac0f1e68c1cf241cb847334fba3ddcfa2619db5edd782a9b048d36e",
+      "before_sha256": "49ed902e4b18ec348c049d227f8f5dcdc26bc1be5a7b9161c0e71006723792b4",
+      "dependency_snapshot_only": false
+    },
+    "tests/unit/service/test_core_shutdown_owner.py": {
+      "sha256": "21686e82c9efdd9c188c125293ba3130eb18d80ee51da493645e28701962f852",
+      "before_sha256": null,
+      "dependency_snapshot_only": false
+    },
+    "tests/unit/service/test_safety_shutdown_deadline.py": {
+      "sha256": "7aad296e74edb78dd224535cf41d46335d24e552e7f82d97d56a75cb0d22fdcf",
+      "before_sha256": null,
+      "dependency_snapshot_only": false
+    }
+  },
+  "actual_changed_total": 352,
+  "plus4coord": 356,
+  "dependency": "original34e modules",
+  "APIs": [
+    "CoreServer.own_shutdown(callback, *, before=None): captured RAM-end first/no getter; synchronous resource-close only after native clientcleanup",
+    "CoreServer.after_quiescence(callback: Callable[[], Awaitable[None]]): register exactlyonce before start, retains whole service owner stack",
+    "CoreServer.shutdown_debt: explicit lifetime debt only; never readiness/authority",
+    "CoreServer.close(): exactly ONE retained task and ONE shield await per caller; caller absolute cancellation/deadline propagates immediately; failures keep debt/task error; callbacks clear before invoke",
+    "app.run_service: exact CoreServer owns post-quiescence existing AsyncExitStack; separate front stack preserves heartbeat\u2192server\u2192hub/transports\u2192Store\u2192vault order. Injected FakeServerPort path unchanged."
+  ],
+  "proofs": {
+    "whole_preservation_sha256": "ed15338c7e6f304f1b7ec6ff258800b42494a9dee8a7d10a8d858ae792d1ee53",
+    "AST": "e4b74db80f1d3a4ad2c3e5fe4d03036274fb70d08bc755b4390d2363688902c3",
+    "size": "55a48df634b7441a9aa40218d3eb838b07f5286383600497bb72b2e936cc1ad7",
+    "selectors": "e331deb10046a600770eed3f60816143384310c14cba5b038472eda786ce62a5",
+    "patch": "bad69bfef5a881b88d6adb2f853fe167f4966e98fea5726392b8fd324e5918b9"
+  },
+  "static": {
+    "ruff_receipt": "../ruff-completed.json",
+    "ruff_sha256": "cdf139b6062580d1ab36ad099facb30c10baacaff39fcc3751ee81607bce4109",
+    "strict_mypy_receipt": "0629d5cc54ff20d49dd15e65f72cd286f11651b1c866ac73132b51a3e72af1f1",
+    "strict_mypy_log": "d9a5631f7d87a741fbecc3236286d1792d22d349ff13846d71cdc9217307bb76",
+    "exit": 0
+  },
+  "remaining": [
+    "No tests/native/gates executed by author; ROOT actual configured baseline wasRED, v2 repair still requires meaningful new/affected qualification.",
+    "One retained task can remain pending/failed: no preemption of a hung syscall or proof of whole cleanup on timeout. Loop/process shutdown may cancel it; debt remains, no positive cleanup claim.",
+    "Actual app event loop/owner lifecycle must retain task until cleanup or external process supervision; no new worker, retries, timeouts, paid work, UID/grant/authority or boot recovery.",
+    "Binding goal retains actual Safety/kernel dependency; their separate source repairs/native pins must qualify before operational credit.",
+    "Actual production Engine/ControlDesk/risk/recon/boot init/rotation/full phases/target remain OPEN."
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "head": "329a2228fbe51b1b17abde99b9b65bda2664fabd",
+  "actual_main_mergebase": "d5abc81fea75af8cd1a423fccbfa37d945996916",
+  "full_gate_native_source": "5f2b0a5fb2b918b37e4a3fd1a4b9ac96f138b945",
+  "own_goal_bytes_modes_exact": {
+    "src/trader/sys/service/admin_reads.py": {
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "33e04024ec9acbfee9079f259a07e98e1feabbc1"
+    },
+    "tests/unit/service/test_admin_live_status.py": {
+      "mode": "100644",
+      "kind": "blob",
+      "blob": "937fdef03289ea4a0ffbd903a8f47e7f92fd5f3b"
+    }
+  },
+  "all_changed_paths_from_old_full_gate": [
+    "docs/HANDOFF.md",
+    "docs/spec/readme-answers.md",
+    "src/trader/adapters/bybit/key_reads.py",
+    "tests/contract/venue/bybit_server.py",
+    "tests/contract/venue/bybit_venue.py",
+    "tests/contract/venue/bybit_wire_facts.py",
+    "tests/contract/venue/determinism_child.py",
+    "tests/contract/venue/faults.py",
+    "tests/contract/venue/okx_server.py",
+    "tests/contract/venue/okx_venue.py",
+    "tests/contract/venue/okx_wire_facts.py",
+    "tests/contract/venue/test_fake_determinism.py",
+    "tests/contract/venue/test_fake_fidelity_bybit.py",
+    "tests/contract/venue/test_fake_fidelity_okx.py",
+    "tests/contract/venue/test_fake_loopback_bybit.py",
+    "tests/contract/venue/test_fake_loopback_okx.py",
+    "tests/unit/adapters/bybit/test_key_reads.py"
+  ],
+  "no_other_product_configuration_or_core_source_changed": true,
+  "incoming_main_change": "Bybit6 product lines, MV11 collected test additions, procedural quota answer and HANDOFF. Current source gate not inferred from old GREEN.",
+  "full_original_counts": {
+    "pytest-B": {
+      "passed": 46264,
+      "skipped": 1
+    },
+    "pytest-A": {
+      "passed": 46264,
+      "skipped": 1
+    }
+  },
+  "full_original_raw": "d2e9fdb9aedbf4bd967caee9451cd74f9ee950fe236d8bdf28e1670cf71c82e9",
+  "original_RED3_preserved": true,
+  "current_source_readiness": false,
+  "next": "Current affected architecture qualification, independent source/input review, current authoritative gate and final all-file CORE400 before PR merge",
+  "phase_closed": false
+}

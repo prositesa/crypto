@@ -1,0 +1,79 @@
+{
+ "label": "P5-LIVE-AUTHORITY-FINAL-FULL",
+ "run": "run-0001",
+ "head": "unknown",
+ "image": {
+  "tag": "trader-linux-test:c4c2f8cdce5c",
+  "id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+ },
+ "locks": {
+  "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+  "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+ },
+ "policy": {
+  "mode": "strict",
+  "allowed_nonwindows_skips": {
+   "router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": [
+    "tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_5_ms_p99_and_6_ms_p999"
+   ]
+  }
+ },
+ "containers": {
+  "tools": {
+   "started_utc": "2026-11-04T08:54:33.923594+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 224748,
+   "durations": {
+    "snapshot": 23.2,
+    "install": 3.9,
+    "ruff-check": 0.4,
+    "ruff-format": 0.2,
+    "mypy": 2.0,
+    "lint-imports": 3.2,
+    "lock-verify": 0.6
+   }
+  },
+  "pytest-B": {
+   "started_utc": "2026-11-04T08:54:36.156258+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 1352956,
+   "durations": {
+    "snapshot": 25.2,
+    "install": 3.0,
+    "pytest-B": 8706.5
+   }
+  },
+  "pytest-A": {
+   "started_utc": "2026-11-04T08:54:34.883985+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 1349928,
+   "durations": {
+    "snapshot": 22.6,
+    "install": 3.0,
+    "pytest-A": 8747.7
+   }
+  }
+ },
+ "counts": {
+  "pytest-B": {
+   "failed": 1,
+   "passed": 46263,
+   "skipped": 1
+  },
+  "pytest-A": {
+   "failed": 2,
+   "passed": 46262,
+   "skipped": 1
+  }
+ },
+ "verdict": "RED",
+ "findings": [
+  "new pytest failed in leg A: tests/safebox/gate/test_si5c_system.py::test_the_peer_matrix_on_real_sockets_and_kernel_uids[sbgk.sock]",
+  "new pytest failed in leg B: tests/unit/execution/test_native_oms_outcome.py::test_changed_native_trade_fact_refuses_before_any_financial_write",
+  "new pytest failed in leg A: tests/unit/execution/test_native_oms_outcome.py::test_foreign_real_store_with_matching_native_state_cannot_publish_outcome"
+ ],
+ "notes": []
+}

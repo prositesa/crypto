@@ -1,0 +1,49 @@
+{
+  "ruff": {
+    "exit": 0,
+    "sha256": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "check",
+      "--no-cache",
+      "src\\trader\\sys\\service\\control_fallback_files.py",
+      "tests/unit/service/test_control_fallback_files.py"
+    ]
+  },
+  "format": {
+    "exit": 0,
+    "sha256": "97d85b4b6c185a05396e2d09a3c304ff0f7cc77f8b7b7bb7989ec6cd875b3898",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "--no-cache",
+      "src\\trader\\sys\\service\\control_fallback_files.py",
+      "tests/unit/service/test_control_fallback_files.py"
+    ]
+  },
+  "mypy": {
+    "exit": 0,
+    "sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "mypy",
+      "--strict",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-e17-native-control-fallback-20261104\\files-adoption\\mypy-cache",
+      "src\\trader\\sys\\service\\control_fallback_files.py",
+      "tests/unit/service/test_control_fallback_files.py"
+    ]
+  }
+}

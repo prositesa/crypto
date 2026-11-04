@@ -1,0 +1,293 @@
+{
+  "format": "same-integrated-bounded-native-result-review.v1",
+  "at_utc": "2026-11-04T11:19:41.808290+00:00",
+  "reviewer": "/root/p7_integrated_review",
+  "status": "CLOSED0_QUALIFIED_BOUNDED_NATIVE_CURRENT_STATUS_QUERY_ONLY",
+  "merge_ready": false,
+  "formal_phase_closed": false,
+  "scope": "Actual two owned local x86 containers with Core1001 and SBox1120, default distinct PID namespaces, protected Core installed-reader and native local current STATUS RPC/consumer/custody; finite fixture-only result, not approval/installation/factory/target acceptance.",
+  "source_review_reused": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\status-current-native-roles-20261101\\core-domain-fixture-repair\\INTEGRATED-CORE-DOMAIN-FIXTURE-SOURCE-REVIEW.json",
+    "sha256": "e1612b7a396b50b1b64530126744a11165c20e2073e3a3f8b0d5d3431f6a5a5b"
+  },
+  "READY_v2_sha256": "b1632a6effd17c497e0561e59c6448e402ab132ce717d1d590967568d8d296b4",
+  "PREPARED_sha256": "30063f06d1db01a837fa7d3a4fa6f70f069573033be7552471cb87aaa9acb4c4",
+  "product_source": "3ab9010c517d5be1c150672814099ff463e48411",
+  "parent_source_pins": {
+    "container_driver.py": "77ebebc4772a58511a6a75f67e8e9c6964c77cf290822ee6a2304c3fd77656cd",
+    "runner.py": "6e11afe5c3ae1377626c5d8b441c17f358ecb86b034b3d35f0ec761b6152ef39",
+    "prepare.py": "b71f321c7e9f2e73757c19f29b53726992b322caf9e4a6b92b3180435aec655d",
+    "judge.py": "5c1a9b3011e16c028cccb8e145321d4b68a23eae961cc30744c7fd6d6bc6abab"
+  },
+  "role_source_pins": {
+    "core_domain_data.py": "f12343689a51826625b3823e797160b9339af23a4554ade70737d8a61657e597",
+    "domain_judge.py": "19b07432e0f95fb0cdb1d327dc9f06ca193d00b23b1d800034e8f1deefd72c29",
+    "native_status_roles.py": "f538c10bde04fc1a49652c7d30e9357b921a57aed73a01b9b8580226ebc283b1",
+    "prepare_fixture.py": "7c35e1d69fe1f098aa1af607833f8ec7c08c0abe3dd6b76c473528d7b9176bdb",
+    "test_core_domain_data.py": "d786e9e66b84aabc6299fa2bc87bcfca3b5ae5ac8e130697113712a1c4637cd3"
+  },
+  "witness_pins": {
+    "admin_container_reference.py": "99df0ec898a6f24f31d3cb6c97cfaeaf26033ac14e1b1b39b701a4c8b80275b3",
+    "binding.json": "a3550bd846a314103ec4aeb6be6935dca2fb065fad5cafaca01268a1abde56a4",
+    "container_driver.py": "77ebebc4772a58511a6a75f67e8e9c6964c77cf290822ee6a2304c3fd77656cd",
+    "core_domain_data.py": "f12343689a51826625b3823e797160b9339af23a4554ade70737d8a61657e597",
+    "domain_judge.py": "19b07432e0f95fb0cdb1d327dc9f06ca193d00b23b1d800034e8f1deefd72c29",
+    "native_admin_reference.py": "fdfd589f89ab4ce0c833af4dfd9263352d241e9c8ceef7e596750e70b63572cd",
+    "native_status_roles.py": "f538c10bde04fc1a49652c7d30e9357b921a57aed73a01b9b8580226ebc283b1",
+    "prepare_fixture.py": "7c35e1d69fe1f098aa1af607833f8ec7c08c0abe3dd6b76c473528d7b9176bdb"
+  },
+  "resource_guard_sha256": "378a1f91d4bc76145f46990da77bc54c56ab8dfd6fd928518bbac4f76a11b9e8",
+  "actual_result": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\status-current-native-roles-20261101\\parent-core-domain-repair\\P6-STATUS-ROLES-CORE-DOMAIN-V2-FIRST\\result.json",
+    "sha256": "73ab8cc5a67d39297e8d9bb5e6256dbe93697c68f304fc9e05a8a1a300ad04bd",
+    "qualified": true,
+    "error_class": null,
+    "resource_cleanup": true,
+    "source_image_instrumentation_held": true,
+    "proof": {
+      "DATA_installation_and_runner": true,
+      "UID_branch_isolated": false,
+      "bounded_native_query": true,
+      "installed_factory_or_target_acceptance": false
+    },
+    "gate_projection": {
+      "core": {
+        "files": 2226,
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "skipped": 0,
+        "three_steps_exit0": true
+      },
+      "sbox": {
+        "files": 2226,
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "skipped": 0,
+        "three_steps_exit0": true
+      }
+    },
+    "slot_wait_seconds": 4089.493108000024,
+    "ownership_sha256": "6a495bebf25496a56c24bd462351ca11eeb594eca19106e5f8bf5e7c26a71c6c",
+    "logs_sha256": {
+      "core": "b061df3488c612d13d3187f6203091940d15f40b249684132bf3b53602ba6bec",
+      "sbox": "924f337f2ce011b0fd83337a09ca1b13223259abb4d8967811d4a3e281d63deb"
+    }
+  },
+  "independently_checked_events": {
+    "core_order": [
+      "driver.core-measurement",
+      "driver.armed",
+      "core.measurement-bound",
+      "core.installation-preflight",
+      "core.ready",
+      "core.native-probe",
+      "core.done",
+      "role.closed",
+      "role.reaped",
+      "root.done",
+      "driver.final"
+    ],
+    "sbox_order": [
+      "driver.armed",
+      "fixture.prepared",
+      "fixture.prep-reaped",
+      "sbox.context-preflight",
+      "sbox.done",
+      "role.closed",
+      "role.reaped",
+      "forbidden.done",
+      "role.closed",
+      "role.reaped",
+      "root.done",
+      "driver.final"
+    ],
+    "actual_Core_uid": 1001,
+    "actual_SBox_uid": 1120,
+    "actual_negative_uid": 1000,
+    "all_role_uid_gid_fs_records_native_exact": true,
+    "all_role_caps0_NNP1": true,
+    "PID_namespaces_distinct": true,
+    "actual_Core_measurement_reaped0_before_driver_armed": true,
+    "actual_core_and_fixture_boot_domain_equal": true,
+    "protected_installed_reader_accepted": true,
+    "protected_reader_fixture_sha256": "a94dae5d0fb66047a5639c5cce51e4e4c6286776fe53b822d1b9a38ccb53aad6",
+    "metadata_connection1_peer": [
+      0,
+      1120,
+      1120
+    ],
+    "production_connection2_required_and_succeeded": true,
+    "metadata_connection_zero_request_bytes_distinct_from_query": true,
+    "actual_SBox_view_Core_peer": [
+      0,
+      1001,
+      1001
+    ],
+    "current_observation_fields": [
+      "account_id",
+      "boot_id",
+      "cli_version",
+      "context_sha256",
+      "expires_mono_ns",
+      "installation_sha256",
+      "measured_mono_ns",
+      "operation_id",
+      "provider_id",
+      "release",
+      "runner_uid",
+      "session_id",
+      "start_nonce",
+      "time_namespace",
+      "tree_sha256"
+    ],
+    "Core_owned_identity_confirmed": true,
+    "original_RO_request_bytes_unchanged": true,
+    "Core_permits_after": {
+      "calls": 0,
+      "login": 0,
+      "status": 0
+    },
+    "Core_endpoint_removed_and_journal_unchanged": true,
+    "role_raw_reaps0_and_pidfd_channel_closed": true,
+    "both_Root_positive_and_final_source_proc_FD_children_mount_checks": true
+  },
+  "native_resources_sanitized": {
+    "containers": {
+      "core": {
+        "owned_CID": "de97ec8f2c83d23a239b4f0015fa6643378a8daf8c8e25598b12e2dd84a89c5c",
+        "attach_exit": 0,
+        "qualification_held": true,
+        "removed": true,
+        "exit_code": 0,
+        "oom": false,
+        "memory": 4294967296,
+        "network": "none",
+        "pid_mode": "",
+        "privileged": false,
+        "rootfs_readonly": false,
+        "mounts": [
+          {
+            "destination": "/installation-prepare",
+            "type": "volume",
+            "rw": true
+          },
+          {
+            "destination": "/root-clock-frozen-manifest.json",
+            "type": "bind",
+            "rw": false
+          },
+          {
+            "destination": "/scratch",
+            "type": "volume",
+            "rw": true
+          },
+          {
+            "destination": "/src",
+            "type": "bind",
+            "rw": false
+          },
+          {
+            "destination": "/witness",
+            "type": "bind",
+            "rw": false
+          },
+          {
+            "destination": "/run/trader-brain-context",
+            "type": "volume",
+            "rw": true
+          },
+          {
+            "destination": "/run/trader-brain-installed",
+            "type": "volume",
+            "rw": false
+          }
+        ]
+      },
+      "sbox": {
+        "owned_CID": "0084cb16f36024b9eb2e8444c89e9444c0aec71e48f48554a45200ecbbee88e8",
+        "attach_exit": 0,
+        "qualification_held": true,
+        "removed": true,
+        "exit_code": 0,
+        "oom": false,
+        "memory": 4294967296,
+        "network": "none",
+        "pid_mode": "",
+        "privileged": false,
+        "rootfs_readonly": false,
+        "mounts": [
+          {
+            "destination": "/installation-prepare",
+            "type": "volume",
+            "rw": true
+          },
+          {
+            "destination": "/root-clock-frozen-manifest.json",
+            "type": "bind",
+            "rw": false
+          },
+          {
+            "destination": "/scratch",
+            "type": "volume",
+            "rw": true
+          },
+          {
+            "destination": "/src",
+            "type": "bind",
+            "rw": false
+          },
+          {
+            "destination": "/witness",
+            "type": "bind",
+            "rw": false
+          },
+          {
+            "destination": "/run/trader-brain-context",
+            "type": "volume",
+            "rw": false
+          },
+          {
+            "destination": "/run/trader-brain-installed",
+            "type": "volume",
+            "rw": false
+          }
+        ]
+      }
+    },
+    "two_exact_owned_volumes_removed": true,
+    "foreign_touches": 0,
+    "errors": [],
+    "note": "Only sanitized mount destinations/type/RW retained here; no Env or hostSources copied into this review."
+  },
+  "source_projection": {
+    "head": "3ab9010c517d5be1c150672814099ff463e48411",
+    "included_files": 2226,
+    "manifest_sha256": "dde9a63e598591f6c6a7407a9f49b8dd077e591b5805e2f5b8e62de0c157cdca",
+    "ZIP_sha256": "b833bb20848dfb3ada18dd224df083afb0fd8e1e2654eb9c05f006704fcd002e",
+    "excluded_only": [
+      "deploy/router/bootstrap.toml"
+    ],
+    "all2226_current_projected_source_hashes_independently_held": true,
+    "all_host_and_witness_pins_held": true,
+    "source_and_instrumentation_before_after_native_checks": true,
+    "bootstrap_body_read_or_copied_by_reviewer": false,
+    "full_Git_tree_or_bootstrap_or_image_acceptance": false
+  },
+  "limits": [
+    "Clock monotonic zero/freshness, installation/release/approved HUMAN and HELLO/Runner business inputs are declared fixture DATA; no desired pin is upgraded to measured approval.",
+    "Actual query proves this frozen local transport/component path with native role UIDs and RO context custody, not actual production default factory/Runner/install composition.",
+    "UID1000 received native EOF before request bytes, but that does not isolate the UID branch from all other refusal conditions; UID_branch_isolated remains False.",
+    "The PID0 metadata probe is a first connection without request bytes; the real production query was required on a second connection and succeeded. No global peer/Root PID policy relaxation is credited.",
+    "Observed shared clock domain is the genuine Core measurement transported into the controlled fixture; no namespace sharing or local SBox-domain equivalence assumption was introduced.",
+    "Birth-before-pidfd/PDEATH setup fault scope remains UNKNOWN/unqualified; this successful normal lifecycle does not prove rollback of that gap.",
+    "2708-carrier SIZE_HELD and initial full-policy Ruff57 failures remain; selected static/DATA28 are not whole-policy GREEN or PR readiness.",
+    "No ARM/target hardware, P0/SI9/release/deploy, whole P6/P5 or full gates accepted by this witness."
+  ],
+  "preserved_failures": [
+    "Original Windows-bind ownership qualification stop and recovery remain unqualified.",
+    "Original FIRST/V2/PID0-rebound and old mismatched-domain result d13f12449dedb07084bbeb6f6312df22090939c112e88b40a32c8843fe75bbc7 remain unchanged and unqualified.",
+    "Original closed-sender API stop and preserved-v1 READY/bound remain UNRUN; no historical flag upgraded."
+  ],
+  "new_findings": [],
+  "reviewer_actions": "Read frozen source binding, closed metadata/logs and hashes only. No tests, imports of product/test modules, Docker/router/Git/WT/source/docs mutations or inspection of the active failed-void remedy."
+}

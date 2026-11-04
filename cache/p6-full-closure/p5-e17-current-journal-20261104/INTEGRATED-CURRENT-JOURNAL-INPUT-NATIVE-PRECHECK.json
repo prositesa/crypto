@@ -1,0 +1,127 @@
+{
+  "format": "p5.PR84.same-integrated-current-journal-precheck.v1",
+  "at_utc": "2026-11-04T10:16:33.394025+00:00",
+  "reviewer": "/root/p7_integrated_review",
+  "scope": "One existing bounded JournalTail LIVE read goal, current actual-main dependency/input qualification and exact companion tests only. Reuse retained source/retarget reviews; no repeated broad code audit.",
+  "state": "BOUNDED_SOURCE_AND_CURRENT_NATIVE_INPUT_PRECHECK_CLOSED_FULL_GATE_RUNNING_NOT_READY",
+  "new_source_findings": [],
+  "merge_ready": false,
+  "full_E17_closed": false,
+  "phase5_closed": false,
+  "P6_judgement": "Unchanged; no P6 result accepted by this P5 precheck.",
+  "heads": {
+    "current_ref_independently_read": "2fa63a7acc6e4fe84a3a3dc5bc6a12ccac288009",
+    "bridge_head": "0b6f63089116f084bb94586a36e772f785d01745",
+    "full_frozen_source": "31578d9065ef22162639a40ca339dba9874ef0fd",
+    "x86_focused_source": "48203adf6aec5087a8fbd2f8943e7e0953b467c8",
+    "bridge_actualmain": "d4bdbe02a8673af38271830cd28aa7c29515bcbc",
+    "verified_dependency_merge": "daec0f7840cf8fd1898ca576f7cd2bb9530b937b"
+  },
+  "current_input_proof": {
+    "bridge_sha256": "c0ac81eecf019661eeacf82260c3ca78c6c4ea4c30950e8c0686d80039bf48ac",
+    "x86_to_ARM_doc_bridge_sha256": "ee9e3552bf91500199d77c6b061f10c7d4b5e83b01cec2c88ea3860f43070385",
+    "manifest_sha256": "6dce8656a537cc85d7a5028f05c47239c510bf76af692addaeaecd4ec83cf58c",
+    "frozen_files": 2033,
+    "ZIP_sha256": "6c3e1a488f3a1892e0cc0b7222a800af85605a5b0afdd7c6c716c025dec32e06",
+    "all_current2031_nonprocedural_files_independently_SHA_exact31578": true,
+    "nonprocedural_Git_modes_exact_parent_bridge": true,
+    "current_changed_inputs": "Only HANDOFF/readme procedures differ from tested package. Current five source/test pins below match both retained review and frozen/current WT. Latest doc result-record head changes no runtime/test/config/grant/lock bytes.",
+    "reviewer_Git_commands": 0
+  },
+  "source_pins": {
+    "src/trader/store/repos/admin.py": "20307aa31d61adbb5cc3849fff05444eaca143a188a58d1c8f1b6c8aecd03705",
+    "src/trader/sys/service/admin_reads.py": "790988c48e57020c31d824004764f68bf3ab0839d529391e3078658b72cab2f4",
+    "tests/unit/service/test_admin_journal.py": "931e037e2719734179fb45a284f906db499827b2571f3ff664b4f7e304799653",
+    "tests/unit/service/test_admin_reads.py": "582e5a1a9d06e77bf9807d0ccc34c23bbe909f3371608372efb3ee52eebee83c",
+    "tests/unit/service/test_admin_fills.py": "82da84e971ef5cf70177a964e08b5d759d8c938a46e10a9cccb4f6337312176a"
+  },
+  "retained_review_applicability": {
+    "bounded_source_review": "cc452c8710ddd7c2f1dc2551a47d9144f0e7cdc9f115401d112a2a515c37e252",
+    "explicit_companion_retarget_source_review": "e4b38c67419ddedd78f12dcb0424c4a03b57648e51bf25732ad0bba0f6c92b35",
+    "prior_failed2_ARM_current_input_review": "753405476fbcf5d868e8d0aabadfb1e55f766ca04815af678eee8454d474253e",
+    "assessment": "Exact source/projection/newjournal and both companion hashes remain. No new producer/authority or IO scope beyond genuine bounded JournalTail read. Actual current726 whole-module/native/architecture inputs qualify changed accepted package; no old partial52/fresh arithmetic pass inference."
+  },
+  "companion_explicit_disposition": {
+    "changes": [
+      "test_admin_reads.py::test_uncomposed_and_closed_owner_never_claim_other_books",
+      "test_admin_fills.py::test_other_read_producers_and_closed_owner_stay_unavailable"
+    ],
+    "rationale": "Original same JournalTailRequest payload remains. Since this one goal now supplies that LIVE producer, unsupported None expectation is replaced with exact public ReadResult(owner.clock.now_utc_ns(),()). The result asserts exact observed UTC and exact empty tuple; no empty=None source workaround or generic nonNone weakening.",
+    "other_guards": "All PAPER/BOOK_REFUSED, other still-unproduced request, closed-owner and no-write assertions retained. Old reads case has4asserts before/after; old fills case3 becomes4 with explicit supported journal branch. All other module AST/defaults/sharedfixtures unchanged under prior explicit proof.",
+    "import": "Only public ReadResult name already loaded through service; no new dependency runtime effect/IO/authority.",
+    "current_native": "Both complete companion modules are literal selectors in actual current x86/ARM726 and are therefore exercised with actual current production inputs.",
+    "manual_flags": "Legitimate newly supported-input retarget; no assertion/scope cuts granted. This semantic source disposition does not waive final mechanical/manual flags or required review policy on the final merge bundle."
+  },
+  "procedural_docs": {
+    "tested_readme_sha256": "ac1e41c0153605f5aa190dd4f024a06777fb71d1d14073d37c19cc906de6c4e0",
+    "current_readme_sha256": "3adbe1c1817e69f0c973ffbd5eebcb3ec6dd5b57a72374151cae577740923f4f",
+    "original_is_prefix": false,
+    "exact_old_bytes_reconstructed_after_removing_only_insertions": true,
+    "no_old_text_deleted_or_modified": true,
+    "delta": "Exact subset of independently qualified PR82 four procedural sections: new Kimi17-only disjoint ownership insertion, expedite5+6 today priority, Claude separate MV11/MV16 tests-only lease; the earlier continuation/no-routine-question appendix is already in testedac1e.",
+    "meaning": "Scheduling/ownership only. Existing P5/P6/Admin_wire ownership, ordinary PR rules, product scope/gates/identity/mutations/Linux/runtime/router/LIVE/paid/user-only/final acceptance limits preserved. No product/scanner/required-gate semantics change or new authority.",
+    "qualification": "Direct UTF8 semantic reading and exact old-byte reconstruction, not an assumed prefix or fabricated docs-test scan. No runtime/native replay triggered by this procedural-only delta."
+  },
+  "verified_PR82_dependency": {
+    "receipt_sha256": "69037c451d8931bd7eb51dfc2b0066329a3281f753b5e818f2f23c132ac51601",
+    "state": "VERIFIED_MERGED",
+    "merge": "daec0f7840cf8fd1898ca576f7cd2bb9530b937b",
+    "expected_head": "65ba3bf691371ab9bcf95f1f264bc6fc437c6f51",
+    "merged_and_expected_tree": "ed915825ed96855b361c63ab831ac283dd4bcb30",
+    "verified_parents": [
+      "a4e19db599eb98ea7648b64ff0beca194c2cd97b",
+      "65ba3bf691371ab9bcf95f1f264bc6fc437c6f51"
+    ],
+    "canonical_FF": true,
+    "reviewed_final_source_continuity": "PR82 readyabf882 review + coordinator-only<=400 final direct bridge, verified actual merge. Current journal tested ordered package already contained exact fills input; actual merge does not create changed runtime/config/test/grant inputs or an unaccepted pending dependency."
+  },
+  "current_native": {
+    "x86": {
+      "head": "48203adf6aec5087a8fbd2f8943e7e0953b467c8",
+      "result_sha256": "ed07f2fe45f1b5df8f60d966c7a9c47eed05cfa7b8303af00982f3cc23a420f7",
+      "raw_sha256": "13c1fe251b22f9c62d7b16445a94086d1ff96face33ff6fe7b250637ccd51f7f",
+      "passed": 726,
+      "other_outcomes": 0,
+      "deselected": 0,
+      "before": [],
+      "after": [],
+      "qualified": true,
+      "bridge": "OnlyHANDOFF differs to31578 per exact source/mode bridge; current2031 nonprocedural hash comparison holds. No fresh726 on2fa claimed."
+    },
+    "ARM": {
+      "head": "31578d9065ef22162639a40ca339dba9874ef0fd",
+      "result_sha256": "16066441e3f0d5b3c8652d936d9798a28df47a96bcd1d2077c47cf69fb74ea95",
+      "raw_sha256": "210cb61fce2feabf047abf677288c7d7ddbfcdb95711291775ac14d1fa29dd1d",
+      "passed": 726,
+      "other_outcomes": 0,
+      "deselected": 0,
+      "after": [],
+      "qualified": true,
+      "native": "aarch64/Python3.14.8/official legB",
+      "pack_sha256": "2ebf36c28e8e1f4c05f51972e2e017e491b3f212a978f243bfb00e99451abacf",
+      "packet_proof": "Independent all2033 unique regular work/ members+everySHA match full frozen manifest, exact uniquejob/label/selectors/venv/count; no symlink/special/skipped/refused members, native job complete and remote_removed=true. Innerheadunknown retained, external archive/source/packet binding supplies identity.",
+      "scope": "Current journal+complete fills/reads/factory/API/echo and affected imports/tripwire bundle only, not fullE17/native1001↔1002/service/phase proof."
+    }
+  },
+  "current_SIZE_static": "Bridge0b6 gives282 source+test lines plus4HANDOFF=286CORE. Latest2fa result-record coordination is not yet an exact final current-main numstat proof; Root must bind actual final all-files/coordination/classification<=400 before readiness. Scoped canonical static3PASS recorded on current accepted seven/four inputs, reused while pins/config held. No SIZE/flag waiver.",
+  "full_gate": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/p5-admin-journal-current-arm1/P5-JOURNAL-FINAL-FULL-full-result.json",
+    "observed_sha256": "b82aa471677572ec537dc64b17217b34375e4cb810daf80e6d43851c594b6930",
+    "head": "31578d9065ef22162639a40ca339dba9874ef0fd",
+    "state": "RUNNING",
+    "qualified": false,
+    "verdict_credited": null
+  },
+  "preserved_debt": [
+    "Original1891 first ARM52=50PASS2FAIL remains RED; original failed2retarget passes retained under owninputs, never recomposed as fresh52. Current726 is its own actual current run.",
+    "Original oldsource/stops/current input failures remain unchanged, not reclassified by focused PASS. Warm physical audit rewrite concern is UNEXECUTED/outside retained append-only trigger premise, not an invented new acceptance or threat-model expansion.",
+    "Final whole authoritative gate, latest verified-main/head/input bridge, exact final all-file SIZE/manual flag disposition and same-review ready receipt still required.",
+    "Actual peer/service/default completeE17/engines/vault/Root/Phase5/Phase6/SI9/P0/release/deploy acceptance remains separate OPEN."
+  ],
+  "reviewer_actions": {
+    "tests_native_Docker_router_Git_commands_WT_source_docs_changes": 0,
+    "project_imports": 0,
+    "new_reviewers": 0,
+    "writes": "This one bounded current journal evidence receipt only; existing P5/P6 shared reports and immutable source reviews unchanged."
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "ruff": {
+    "exit": 0,
+    "raw_sha256": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "check",
+      "--no-cache",
+      "src/trader/sys/service/control_fallback_codec.py",
+      "tests/unit/service/test_control_fallback_codec.py"
+    ]
+  },
+  "format": {
+    "exit": 0,
+    "raw_sha256": "97d85b4b6c185a05396e2d09a3c304ff0f7cc77f8b7b7bb7989ec6cd875b3898",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "--no-cache",
+      "src/trader/sys/service/control_fallback_codec.py",
+      "tests/unit/service/test_control_fallback_codec.py"
+    ]
+  },
+  "mypy": {
+    "exit": 1,
+    "raw_sha256": "6c245291e7767fd86cef21b6dc3ffeba23465e0723216cb86ad8e35c8d00fca2",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "mypy",
+      "--strict",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-e17-native-control-fallback-20261104\\codec-adoption\\mypy-cache",
+      "src/trader/sys/service/control_fallback_codec.py",
+      "tests/unit/service/test_control_fallback_codec.py"
+    ]
+  }
+}

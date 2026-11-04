@@ -1,0 +1,295 @@
+{
+  "schema": "same-integrated-independent-source-review.v1",
+  "reviewer": "/root/p7_integrated_review",
+  "written_utc": "2026-11-04T11:10:18.155166+00:00",
+  "status": "OPEN_MAJOR_STATIC_LIFECYCLE_PATH_NEEDS_NATIVE_WITNESS",
+  "merge_ready": false,
+  "phase_complete": false,
+  "scope": "One cohesive review of closed codec, fixed native companion custody and reducing-note lifecycle; no runtime/test/import/Git/Docker/router action performed.",
+  "packet": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-e17-native-control-fallback-20261104",
+  "SOURCE_READY_sha256": "9fbebcc31d36d745feeeee809933688bce54ed0780de44e2e461e79c6381d71e",
+  "original_full_READY_sha256": "61a7ef93cb2fddb2bfab991bf02e67c74f5924a9568c903a345bb1869f66b088",
+  "base_reported": "2081777efb6c281786c00fefb3f7157ea7b07c0e",
+  "original_source_pins": {
+    "src/trader/sys/service/control_fallback.py": {
+      "sha256": "173742115b946f24ba2329e9342cb4b2c6097ee31d0213225a25cf5513875e7d",
+      "lines": 93,
+      "bytes": 3866,
+      "ast_sha256": "c56b1765850b24b41d9979ba425cb873a9bffa05cf659d4efb04d3c4ca6a8a49"
+    },
+    "src/trader/sys/service/control_fallback_codec.py": {
+      "sha256": "41190da11a95c0575d70b42a921359d3ffe2e6b71491f68d7110087a70eab181",
+      "lines": 136,
+      "bytes": 4554,
+      "ast_sha256": "999d7996c33ac719186b083183221ca894f73a5117847cb4138cfcd8aee07b28"
+    },
+    "src/trader/sys/service/control_fallback_files.py": {
+      "sha256": "12e760dd18dd316d016e40b56115e4bd4d757c18106890fab255faafbf30c28d",
+      "lines": 197,
+      "bytes": 8318,
+      "ast_sha256": "99ff457cc7d88f38e099bca8c9c97412fc8f96e90a8656c9e0daa789c11b7968"
+    },
+    "tests/unit/service/test_control_fallback.py": {
+      "sha256": "4f375147c04504a2aa7907bf6ce767e7bef69efbd5e71b0b72f3b360da54d1b8",
+      "lines": 272,
+      "bytes": 10430,
+      "ast_sha256": "fa9d45f7bc11f4e3d6e31713d99ac1266e355a94decb4ed0d9b35c87f6d0b988"
+    },
+    "tests/unit/service/test_control_fallback_codec.py": {
+      "sha256": "e945ba421dfd83d38dfc4be392ceaae759964860edec3430e1e6dad3b02f7c29",
+      "lines": 81,
+      "bytes": 2644,
+      "ast_sha256": "b557d87d477772045a93365a0959d2b26031d00643800124c724240ac756a735"
+    },
+    "tests/unit/service/test_control_fallback_files.py": {
+      "sha256": "df2c8780980cab9ca453b4f392c9440bfb6870e93b5281cbdee95f8a2235fc4d",
+      "lines": 158,
+      "bytes": 5260,
+      "ast_sha256": "09a7616b2564906de5f38a55424b059307d05a631fc5d1b24fadb308bb9c1b1e"
+    }
+  },
+  "adopted_inputs": {
+    "codec": {
+      "wt": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f",
+      "head_reported": "8c6bb70d3732f03f01268e4e22d60119fc4fca6d",
+      "source": "src/trader/sys/service/control_fallback_codec.py",
+      "test": "tests/unit/service/test_control_fallback_codec.py",
+      "pins": [
+        "6861501a2e1995a7b97347215ff3b196b9af1148f0ac11a8cdf480eaa42760bb",
+        "e5a2d48ad94a00334f550db5ed76455df25d0e72bb4ecbad64d854be5288dd6a"
+      ],
+      "readonly_actual10_exact": true,
+      "source_test_physical_lines": 220,
+      "independent_whole_AST_normalization_exact": true
+    },
+    "files": {
+      "wt": "C:/Users/NSDAA/.codex/worktrees/p5-admin-composition/CRYPTO",
+      "head_reported": "c6ae6ec766cc5b59e97f25e30557f38b743ec842",
+      "source": "src/trader/sys/service/control_fallback_files.py",
+      "test": "tests/unit/service/test_control_fallback_files.py",
+      "pins": [
+        "7f124b19ee4453fed22b5dbe89671293fee5be105fc3f087b0759ac4cbbfe904",
+        "50b01e1652ba2042ac5a08a9eec6d79494726ac74a71b6e89d4dd0a9af59dbbe"
+      ],
+      "readonly_actual10_exact": true,
+      "source_test_physical_lines": 361,
+      "independent_whole_AST_normalization_exact": true
+    }
+  },
+  "readonly_inputs": {
+    "pyproject.toml": {
+      "sha256": "ce01fa674d0aaeaeabf70686ed79059981547f4b208a4de8b149c80662582ee6",
+      "bytes": 40513
+    },
+    "src/trader/execution/ejournal.py": {
+      "sha256": "4ae5784d4c84fda6d8e4aec4bc1b4661fecea34e65880e1e7f566e14636a4239",
+      "bytes": 27646
+    },
+    "src/trader/sys/control/authority.py": {
+      "sha256": "c5e857f2983d5529c23f1bfe99474a4666c640831de687e4bfb28771a6cabeac",
+      "bytes": 22348
+    },
+    "src/trader/sys/service/admin_wiring.py": {
+      "sha256": "02e1aaeacf03a8e52915e248ba738301289d6f9335b0d3df88f34d87f89f9929",
+      "bytes": 2712
+    },
+    "src/trader_domain/exec_journal.py": {
+      "sha256": "bad48502e7b8f837ac770eb4a235630a91adb45883c5a2f44ef325b97c218dd0",
+      "bytes": 38158
+    },
+    "src/trader_domain/canonical_json.py": {
+      "sha256": "f4e5109d6e6227e8ccf7413b0cead39f0d07d9c87def73b58acd9f1b80b13138",
+      "bytes": 10559
+    },
+    "src/trader_domain/clock.py": {
+      "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+      "bytes": 47659
+    },
+    "src/trader/config/keys.py": {
+      "sha256": "53811d7de2f3dc5a01963ebaee32f4e70d2a4e2c3e8ede093c48594a122bafa1",
+      "bytes": 110863
+    },
+    "tests/unit/control/support.py": {
+      "sha256": "d16b997de656df840158ae98d390f1d77e06b2a41ff7eaf2f730bd3c6c605d6f",
+      "bytes": 11099
+    },
+    "tests/unit/control/test_authority.py": {
+      "sha256": "018fbfd9df25d893aeae5afb476844b9568fcc96855b1b8b6d8d8b4bf4f8038b",
+      "bytes": 18153
+    }
+  },
+  "independent_verification": {
+    "packet_all6_and_readonly10_hashes_held": true,
+    "current_adoptions_each_all10_readonly_hashes_held": true,
+    "current_whole_AST_exact_after_only_declared_constant_cast_TYPE_CHECKING_order_assert_conjunction_normalization": true,
+    "old11_test_definitions_all_original_assertions_and_decorators_held": [
+      {
+        "name": "test_real_fsync_order_detached_readback_and_restart_without_db",
+        "all_assertions_and_parameters_held": true
+      },
+      {
+        "name": "test_actual_authority_drops_before_fallback_and_never_restores_void",
+        "all_assertions_and_parameters_held": true
+      },
+      {
+        "name": "test_every_fsync_failure_or_late_return_latches_and_never_reopens_empty",
+        "all_assertions_and_parameters_held": true
+      },
+      {
+        "name": "test_corrupt_partial_or_unsafe_files_refuse_without_repair",
+        "all_assertions_and_parameters_held": true
+      },
+      {
+        "name": "test_lifetime_flock_refuses_a_distinct_process_and_releases_after_close",
+        "all_assertions_and_parameters_held": true
+      },
+      {
+        "name": "test_closed_reducing_data_and_bounds_never_persist_grants",
+        "all_assertions_and_parameters_held": true
+      },
+      {
+        "name": "test_fresh_provision_is_explicit_and_requires_readable_empty_audit",
+        "all_assertions_and_parameters_held": true
+      },
+      {
+        "name": "test_isolated_old_log_prefix_cannot_remove_later_committed_note",
+        "all_assertions_and_parameters_held": true
+      },
+      {
+        "name": "test_real_kill_after_log_fsync_leaves_required_anchor_pending",
+        "all_assertions_and_parameters_held": true
+      },
+      {
+        "name": "test_closed_owner_cannot_read_control_history_as_empty",
+        "all_assertions_and_parameters_held": true
+      },
+      {
+        "name": "test_capacity_refusal_durably_blocks_reopen_instead_of_losing_void",
+        "all_assertions_and_parameters_held": true
+      }
+    ],
+    "literal_cases": {
+      "tests/unit/service/test_control_fallback.py": 21,
+      "tests/unit/service/test_control_fallback_codec.py": 12,
+      "tests/unit/service/test_control_fallback_files.py": 11
+    },
+    "total_cases": 44,
+    "original32_plus_new_codec12": true,
+    "reserved_request_parameters_absent": true,
+    "tests_or_product_imported": false
+  },
+  "plan": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\PLAN.md",
+    "sha256": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+    "effective_refs": [
+      {
+        "lines": "1652-1655",
+        "meaning": "Initial grant is audited first; STOP LIVE is immediate and works with core.db unwritable. Earlier restart wording is superseded."
+      },
+      {
+        "lines": "2089-2092",
+        "meaning": "Amendment 3 makes the LVA record durable and restart recoverable, but audit/DB failure and STOP LIVE void it; new GO LIVE flow is then required."
+      },
+      {
+        "lines": "2210-2218",
+        "meaning": "AM5 binds Core LVA to current SBox consent; audit/DB failure and STOP LIVE keep void meaning; HALT and void LVA clear together only by GO LIVE on the SBox page."
+      },
+      {
+        "lines": "2240",
+        "meaning": "The existing EmergencyJournal dispatch format remains unchanged."
+      }
+    ]
+  },
+  "findings": [
+    {
+      "id": "P5-E17-FALLBACK-01",
+      "severity": "MAJOR",
+      "status": "STATIC_CAUSAL_PATH_NEEDS_NATIVE_WITNESS",
+      "component": "durable-reducing-note-lifecycle",
+      "title": "Failure before the first pending-file creation leaves no durable refusal visible after reopen",
+      "source_locations": [
+        {
+          "path": "src/trader/sys/service/control_fallback.py",
+          "sha256": "173742115b946f24ba2329e9342cb4b2c6097ee31d0213225a25cf5513875e7d",
+          "lines": "55-64,80-82",
+          "fact": "note calls first pending _anchor before log write; failure only latches this ControlFiles instance."
+        },
+        {
+          "path": "src/trader/sys/service/control_fallback_files.py",
+          "packet_sha256": "12e760dd18dd316d016e40b56115e4bd4d757c18106890fab255faafbf30c28d",
+          "packet_line": 138,
+          "adopted_sha256": "7f124b19ee4453fed22b5dbe89671293fee5be105fc3f087b0759ac4cbbfe904",
+          "adopted_line": 143,
+          "fact": "TEMP O_EXCL creation may raise before a new file or persistent byte change."
+        },
+        {
+          "path": "src/trader/sys/control/authority.py",
+          "sha256": "c5e857f2983d5529c23f1bfe99474a4666c640831de687e4bfb28771a6cabeac",
+          "lines": "397-409,440-466,470-496",
+          "fact": "Current state drops immediately; a fresh state explicit restore checks readable audit/fallback history, with in-memory void/latch absent."
+        }
+      ],
+      "causal_sequence": [
+        "Obtain a genuine old LVA through the existing AuthorityState.go_live with actual existing package/consent helpers; no fake DispatchKey or direct grant construction.",
+        "Make the primary audit append unavailable while preserving its readable old history.",
+        "Invoke a reducing void; AuthorityState immediately drops the current in-memory LVA.",
+        "The first actual TEMP file creation fails once, for example ENOSPC, before durable pending/log mutation. Existing catch returns fallback failure and latches only the current instance.",
+        "After close/reopen with the transient create failure gone, TEMP is absent and old HEAD+LOG still decode as a clean valid history; a fresh fallback has _failed False.",
+        "A new AuthorityState with genuine recovery/current-consent prerequisites can explicitly restore the old LVA because neither readable sink records the void. This is a static source path, not an observed native outcome."
+      ],
+      "coverage_gap": "The ten fsync failed/late controls invoke real fsync before faulting, so TEMP already exists; they do not cover the O_EXCL creation failure before any persistent poison. The existing authority restart test covers a successfully persisted fallback only.",
+      "minimum_closure_contract": "A failed void must not become a clean recoverable old-consent history merely by recreating the instance. Keep effect-first memory reduction, closed file/permission/dispatch vocabulary and explicit durability limits. Preserve the failed attempt as unavailable/void across reopen, or state and implement an equally explicit existing-owner recovery boundary that prevents old-LVA restore. A memory-only latch cannot supply that durable guarantee.",
+      "required_witness": "Test first with actual EmergencyJournal files and real AuthorityState go_live/void/restore, one first-TEMP-creation fault, close/reopen, audit recovery, and the unchanged genuine E13/current-consent preconditions. Confirm current reduction, no automatic boot authorization, and denial of old LVA on reopened restore. Preserve the original before/after files and failed result. Then minimally repair under the Root claim and run the changed causal and concretely affected lifecycle scope.",
+      "limits": [
+        "Not an automatic boot authorization: fresh live_authorized remains False until explicit restore.",
+        "No native causal test has been run or credited by this review.",
+        "Not a privileged rollback of both files and not hard preemption of a blocked fsync.",
+        "Not a codec or standalone custody authority bypass; neither dependency module grants LIVE.",
+        "Current production factory remains unbound/default authority None; no live exchange effect is claimed."
+      ]
+    }
+  ],
+  "source_dispositions": {
+    "closed_note_anchor_chain_codec": {
+      "status": "CLOSED0_SOURCE_ONLY",
+      "source": "6861501a2e1995a7b97347215ff3b196b9af1148f0ac11a8cdf480eaa42760bb",
+      "test": "e5a2d48ad94a00334f550db5ed76455df25d0e72bb4ecbad64d854be5288dd6a",
+      "review": "Closed canonical exact-key chain, strict numeric/native-fact matching, reducing action allowlist, payload bound and detached readback have no additional concrete defect found. New codec cases are pure DATA, no native measurement or authority proof.",
+      "native": "Not judged here; parent ARM run may be in progress."
+    },
+    "fixed_native_companion_custody": {
+      "status": "CLOSED0_SOURCE_ONLY",
+      "source": "7f124b19ee4453fed22b5dbe89671293fee5be105fc3f087b0759ac4cbbfe904",
+      "test": "50b01e1652ba2042ac5a08a9eec6d79494726ac74a71b6e89d4dd0a9af59dbbe",
+      "review": "Existing EJ directory and owner lifetime are checked, relative opens retain NOFOLLOW/NONBLOCK/CLOEXEC, actual regular 0600/nlink1 identity and full9 stable reads, lifetime nonblocking flock and fixed-path pair are held. Compare-and-replace relies on protected cooperating owner, not hostile-root kernel CAS. Partial provisioning is preserved and refuses future open/create. Close releases only companion FDs, not the EJ owner. Native syscall/file/fork tests do not establish Core1001/RO/full service authority.",
+      "native": "Not judged here."
+    },
+    "durable_reducing_note_lifecycle": {
+      "status": "OPEN_P5_E17_FALLBACK_01",
+      "source": "173742115b946f24ba2329e9342cb4b2c6097ee31d0213225a25cf5513875e7d",
+      "test": "4f375147c04504a2aa7907bf6ce767e7bef69efbd5e71b0b72f3b360da54d1b8",
+      "review": "Pending-before-log/committed-after-log fsync ordering, observed timeout checks, capacity poison and malformed-input refusal are meaningful, but do not cover the first-create failure. No close/restore acceptance until the causal gap is addressed."
+    }
+  },
+  "manual_scope": {
+    "class": "CORE",
+    "new_paths": "Fixed reducing companion files inside the existing EJ directory only; no config keys, new external paths, grants, DispatchKeys, E5 row format or live_authorized persistence.",
+    "split": "Three actual dependency goals can be reviewed separately; no final actual-main metadata-inclusive SIZE or required final split is waived.",
+    "physical_source_test_lines_current": {
+      "codec": 220,
+      "files": 361,
+      "lifecycle_cached": 365
+    },
+    "noqa_rationale": "The adopted local TRY004 preserves the fixed ValueError DATA contract; PTH208 preserves the required FD-relative listdir and original short circuit. This review does not call an unimplemented classifier PASS.",
+    "tests": "No old payload/assertion/parameter deletion found; split conjuncts preserve both checks. Retargeted custody tests remain native-file assertions, not lifecycle durability proof."
+  },
+  "remaining_required_evidence": [
+    "Root test-first causal before/after proof and minimal durable-void remedy for P5-E17-FALLBACK-01.",
+    "Exact final adopted source and metadata-inclusive per-goal CORE budget/current dependency inputs.",
+    "Parent meaningful native x86/official ARM and affected architecture; full authoritative gates on each actual merge source.",
+    "Real EJ owner/audit provisioning and composition/lifetime; actual Core UID1001, permissions/read-only and full service acceptance as required.",
+    "Effective E16/E17 mutations, full P5/phase/release acceptance, actual approval/LIVE boundaries remain open."
+  ],
+  "preservation": "All original full-v1 files, first lint/mypy/format failures and original READY remain unchanged. No later remedy WIP read; no native receipt upgraded by this source review.",
+  "shared_P6_debt_unchanged": true
+}

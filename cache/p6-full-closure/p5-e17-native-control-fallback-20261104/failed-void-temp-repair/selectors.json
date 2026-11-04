@@ -1,0 +1,16 @@
+{
+  "baseline": [
+    {
+      "selector": "tests/unit/service/test_control_fallback_temp_failure.py::test_first_temp_allocation_failure_cannot_revive_actual_voided_authority",
+      "cases": 1,
+      "target": "UNCHANGED original files from SOURCE_READY9fb; first run is causal baseline, no actualRED yet"
+    }
+  ],
+  "repair": [
+    {
+      "selector": "tests/unit/service/test_control_fallback.py::test_first_temp_allocation_failure_cannot_revive_actual_voided_authority",
+      "cases": 1
+    }
+  ],
+  "affected_existing": "All 21 original integration cases +11 native-file cases use changed HEAD access or note poison; 12 pure-codec cases unchanged/unreplayed. Full original case payloads/assertions/decorators held."
+}

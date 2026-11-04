@@ -1,0 +1,196 @@
+typing-only-standard-library-import: Move standard library import `collections.abc.Mapping` into a type-checking block
+  --> src\trader\sys\service\control_fallback.py:10:29
+   |
+ 8 | from __future__ import annotations
+ 9 |
+10 | from collections.abc import Mapping
+   |                             ^^^^^^^
+11 | from typing import TYPE_CHECKING, cast
+   |
+help: Move into type-checking block
+
+assert: Use of `assert` detected
+  --> src\trader\sys\service\control_fallback.py:60:17
+   |
+58 |                 started = self._files.start()
+59 |                 self._load()
+60 |                 assert self._head is not None
+   |                 ^^^^^^
+61 |                 pending = {**self._head, "pending": True}
+62 |                 self._files._anchor(
+   |
+
+unused-import: [*] `trader_domain.canonical_json.canonical_bytes` imported but unused
+  --> tests\unit\service\test_control_fallback.py:20:42
+   |
+18 | from trader.sys.control.authority import AuthorityState, VoidReason
+19 | from trader.sys.service.control_fallback import ControlFallback
+20 | from trader_domain.canonical_json import canonical_bytes, loads_strict
+   |                                          ^^^^^^^^^^^^^^^
+21 | from trader_domain.exec_journal import SinkFailureError
+   |
+help: Remove unused import: `trader_domain.canonical_json.canonical_bytes`
+   |
+19 | from trader.sys.service.control_fallback import ControlFallback
+   - from trader_domain.canonical_json import canonical_bytes, loads_strict
+20 + from trader_domain.canonical_json import loads_strict
+21 | from trader_domain.exec_journal import SinkFailureError
+   |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\service\test_control_fallback.py:24:5
+   |
+23 |   if TYPE_CHECKING:
+24 | /     from pathlib import Path
+25 | |     from collections.abc import Iterator
+26 | |
+27 | |     from trader_domain.clock import ManualClock
+   | |_______________________________________________^
+28 |
+29 |   LOG, HEAD, TEMP = "control-notes.ejc", ".control-notes.head", ".control-notes.pending"
+   |
+help: Organize imports
+   |
+23 | if TYPE_CHECKING:
+24 +     from collections.abc import Iterator
+25 |     from pathlib import Path
+   -     from collections.abc import Iterator
+26 |
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\service\test_control_fallback.py:102:5
+    |
+100 |     audit.down = True
+101 |     receipt = state.void(VoidReason.STOP_LIVE, actor="HUMAN")
+102 |     assert receipt.outcome.fallback_noted and not receipt.outcome.audited
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+103 |     assert not state.live_authorized and state.lva is None
+104 |     fallback.close()
+    |
+help: Break down assertion into multiple parts
+    |
+101 |     receipt = state.void(VoidReason.STOP_LIVE, actor="HUMAN")
+    -     assert receipt.outcome.fallback_noted and not receipt.outcome.audited
+102 +     assert receipt.outcome.fallback_noted
+103 +     assert not receipt.outcome.audited
+104 |     assert not state.live_authorized and state.lva is None
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\service\test_control_fallback.py:103:5
+    |
+101 |     receipt = state.void(VoidReason.STOP_LIVE, actor="HUMAN")
+102 |     assert receipt.outcome.fallback_noted and not receipt.outcome.audited
+103 |     assert not state.live_authorized and state.lva is None
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+104 |     fallback.close()
+105 |     restarted = ControlFallback(owner, timeout_ms=500)
+    |
+help: Break down assertion into multiple parts
+    |
+102 |     assert receipt.outcome.fallback_noted and not receipt.outcome.audited
+    -     assert not state.live_authorized and state.lva is None
+103 +     assert not state.live_authorized
+104 +     assert state.lva is None
+105 |     fallback.close()
+    |
+
+pytest-parametrize-names-wrong-type: Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`
+   --> tests\unit\service\test_control_fallback.py:157:5
+    |
+156 | @pytest.mark.parametrize(
+157 |     "action,payload,actor",
+    |     ^^^^^^^^^^^^^^^^^^^^^^
+158 |     [
+159 |         ("control.go_live", {"at_utc_ns": 0}, "HUMAN"),
+    |
+help: Use a `tuple` for the first argument
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\unit\service\test_control_fallback.py:198:50
+    |
+196 |             ControlFallback(owner, timeout_ms=500)
+197 |         assert set(directory.iterdir()) == before
+198 |         with pytest.raises(AuditDownError, match="core.db unreadable"):
+    |                                                  ^^^^^^^^^^^^^^^^^^^^
+199 |             ControlFallback.provision(owner, RecordingAudit(unreadable=True), timeout_ms=500)
+200 |         assert set(directory.iterdir()) == before
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\service\test_control_fallback.py:250:5
+    |
+248 |         os._exit(1)
+249 |     waited, status = os.waitpid(pid, 0)
+250 |     assert waited == pid and os.waitstatus_to_exitcode(status) == -int(signal.SIGKILL)
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+251 |     fallback.close()
+252 |     with pytest.raises(SinkFailureError):
+    |
+help: Break down assertion into multiple parts
+    |
+249 |     waited, status = os.waitpid(pid, 0)
+    -     assert waited == pid and os.waitstatus_to_exitcode(status) == -int(signal.SIGKILL)
+250 +     assert waited == pid
+251 +     assert os.waitstatus_to_exitcode(status) == -int(signal.SIGKILL)
+252 |     fallback.close()
+    |
+
+typing-only-third-party-import: Move third-party import `pytest` into a type-checking block
+  --> tests\unit\service\test_control_fallback_temp_failure.py:9:8
+   |
+ 7 | from typing import TYPE_CHECKING
+ 8 |
+ 9 | import pytest
+   |        ^^^^^^
+10 |
+11 | from tests.unit.control.support import RecordingAudit, consent, package
+   |
+help: Move into type-checking block
+
+useless-import-alias: Import alias does not rename original package
+  --> tests\unit\service\test_control_fallback_temp_failure.py:12:54
+   |
+11 | from tests.unit.control.support import RecordingAudit, consent, package
+12 | from tests.unit.service.test_control_fallback import storage as storage
+   |                                                      ^^^^^^^^^^^^^^^^^^
+13 | from trader.execution.ejournal import EmergencyJournal
+14 | from trader.sys.control.authority import AuthorityState, VoidReason
+   |
+help: Remove import alias
+
+typing-only-first-party-import: Move application import `trader.execution.ejournal.EmergencyJournal` into a type-checking block
+  --> tests\unit\service\test_control_fallback_temp_failure.py:13:39
+   |
+11 | from tests.unit.control.support import RecordingAudit, consent, package
+12 | from tests.unit.service.test_control_fallback import storage as storage
+13 | from trader.execution.ejournal import EmergencyJournal
+   |                                       ^^^^^^^^^^^^^^^^
+14 | from trader.sys.control.authority import AuthorityState, VoidReason
+15 | from trader.sys.service.control_fallback import ControlFallback
+   |
+help: Move into type-checking block
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+  --> tests\unit\service\test_control_fallback_temp_failure.py:48:5
+   |
+46 |     monkeypatch.setattr(os, "open", fail_first_temp)
+47 |     receipt = state.void(VoidReason.STOP_LIVE, actor="HUMAN")
+48 |     assert not state.live_authorized and not receipt.outcome.fallback_noted
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+49 |     assert attempts == 1
+50 |     fallback.close()
+   |
+help: Break down assertion into multiple parts
+   |
+47 |     receipt = state.void(VoidReason.STOP_LIVE, actor="HUMAN")
+   -     assert not state.live_authorized and not receipt.outcome.fallback_noted
+48 +     assert not state.live_authorized
+49 +     assert not receipt.outcome.fallback_noted
+50 |     assert attempts == 1
+   |
+
+Found 13 errors.
+[*] 6 fixable with the `--fix` option (5 hidden fixes can be enabled with the `--unsafe-fixes` option).

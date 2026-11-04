@@ -1,0 +1,63 @@
+{
+  "state": "CAUSAL_TEST_FIRST_AND_SEPARATE_REMEDY_SOURCE_READY_NOT_RUN",
+  "claim_sha256": "4374a75cffa5e565725fb6f7eaa2d3cf619168c22264c562064e03c0a72d7123",
+  "base_ready_sha256": "9fbebcc31d36d745feeeee809933688bce54ed0780de44e2e461e79c6381d71e",
+  "pins": {
+    "files/src/trader/sys/service/control_fallback.py": {
+      "sha256": "1a75f2c4883910ca9a020aa6f359cc2d983d21e5dcce96a2d12a34622e1cad54",
+      "lines": 84,
+      "ast_sha256": "7fd71fbbb8620e82e0a043a276dacbe5d14e804ab84a3492dedd3513eb0f2851"
+    },
+    "files/src/trader/sys/service/control_fallback_files.py": {
+      "sha256": "9bb3bc1a5d28382c7b7cdcdccc893f1009cebb5553cc3fe5e4cbc165e03f85b7",
+      "lines": 222,
+      "ast_sha256": "e591d9b209e6fd29aa7919f8efa150e97e2bf780ae769b844e75a7815b81f9df"
+    },
+    "files/tests/unit/service/test_control_fallback.py": {
+      "sha256": "48ab64128810157573a1b7979fbb0c50f234b1fd91bf1f100434adaa192afce8",
+      "lines": 313,
+      "ast_sha256": "c941b2b6bed4296a8ebefe34dc6c45117c0f38fbdf7a9631b1dbdd6c2831d504"
+    },
+    "test-first/tests/unit/service/test_control_fallback_temp_failure.py": {
+      "sha256": "ead14f4bb9277a94eca5abf91d2d770f7857222489166726adfec945d0242073",
+      "lines": 63,
+      "ast_sha256": "1b6ba1ec3a3c8c23dbe85bf300c4c399d274e62c68309281ba3d58bd12e37b89"
+    }
+  },
+  "baseline_source_selection": "Use only test-first addition against exact original SOURCE_READY9fb files; do not use remedy files for before proof",
+  "remedy_source_selection": "After actual causal result, candidate files contains 2 source edits + consolidated existing test module; 12 codec and 11 custody tests remain original unchanged files",
+  "counts": {
+    "original_total_cases": 44,
+    "new_causal": 1,
+    "proposed_final_cases": 45
+  },
+  "size": {
+    "goal2_source_plus_old_tests": 380,
+    "goal2_plus_3_coord_lines": 383,
+    "goal3_source_plus_consolidated_tests": 397,
+    "goal3_plus_3_coord_lines": 400,
+    "coordination_capacity_goal3": 3,
+    "standalone_baseline_artifact_lines": 63,
+    "standalone_artifact_is_same_test_not_omitted_final_requirement": true
+  },
+  "size_status": "Goal2 380 source+tests; Goal3 397 source+tests, so final Goal3 metadata MUST stay <=3 actual lines or SIZE_HELD. Standalone baseline63 is an additional retained duplicate verification artifact; aggregate physical delivery is not concealed.",
+  "preserved": {
+    "original937": true,
+    "original691": true,
+    "all_old_assertions_payloads_decorators": true,
+    "all_old_integration_functions_after_exact_annotation_alias_expansion": true
+  },
+  "evidence": {
+    "source-pins.json": "2a6ebfd680c5af74db3fed5d28e170aaf101a3524fed4db73ab2383c2d9bef19",
+    "proof.json": "7907741452ccf6e036577dd5c6c75453d168b604722a43b96b7f0ea9aeaebe3c",
+    "selectors.json": "6842b322c92617200d14c958e3ef2df4df4ba303316d519f63d402da2e3827df"
+  },
+  "checks": "AST/selector/reserved-param and formatter only. Root owns all static/test/native/gates/review and adoption.",
+  "limitations": [
+    "A failed/zero-length very first poison write may leave no persistent evidence; current owner latches HELD, but reopening cannot detect a fact never written. No impossible guarantee when all poison writes fail.",
+    "A failed or late fsync is never acknowledged; successful syscall return timing is only measured after return, not preempted. Power loss before successful poison fsync has no claimed durability.",
+    "Existing-inode writes can still require filesystem/CoW resources and fail; this remedy specifically removes first-TEMP-allocation as the pre-poison dependency.",
+    "No privileged rollback resistance if both files are restored; no new authority, files, config, retries or time budgets."
+  ],
+  "remaining": "No actual native causal RED or repair PASS; default None and full production/phase acceptance remain OPEN."
+}

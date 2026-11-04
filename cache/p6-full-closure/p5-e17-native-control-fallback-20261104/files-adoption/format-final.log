@@ -1,0 +1,12 @@
+unformatted: File would be reformatted
+  --> src\trader\sys\service\control_fallback_files.py:82:32
+   |
+81 |             if (
+   -                 owner._sequence
+   -                 or owner._end
+   -                 or set(os.listdir(directory.fd)) != allowed  # noqa: PTH208
+82 +                 owner._sequence or owner._end or set(os.listdir(directory.fd)) != allowed  # noqa: PTH208
+83 |             ):
+   |
+
+1 file would be reformatted, 1 file already formatted

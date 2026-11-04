@@ -1,0 +1,96 @@
+{
+  "original937_files_and_READY_unchanged": true,
+  "original691_full_snapshot_unchanged": true,
+  "old_integration_functions": [
+    {
+      "function": "storage",
+      "body_assertions_decorators_defaults_identical": true,
+      "only_annotation_alias_if_any": "Storage = original exact tuple type"
+    },
+    {
+      "function": "_note",
+      "body_assertions_decorators_defaults_identical": true,
+      "only_annotation_alias_if_any": "Storage = original exact tuple type"
+    },
+    {
+      "function": "test_real_fsync_order_detached_readback_and_restart_without_db",
+      "body_assertions_decorators_defaults_identical": true,
+      "only_annotation_alias_if_any": "Storage = original exact tuple type"
+    },
+    {
+      "function": "test_actual_authority_drops_before_fallback_and_never_restores_void",
+      "body_assertions_decorators_defaults_identical": true,
+      "only_annotation_alias_if_any": "Storage = original exact tuple type"
+    },
+    {
+      "function": "test_every_fsync_failure_or_late_return_latches_and_never_reopens_empty",
+      "body_assertions_decorators_defaults_identical": true,
+      "only_annotation_alias_if_any": "Storage = original exact tuple type"
+    },
+    {
+      "function": "test_closed_reducing_data_and_bounds_never_persist_grants",
+      "body_assertions_decorators_defaults_identical": true,
+      "only_annotation_alias_if_any": "Storage = original exact tuple type"
+    },
+    {
+      "function": "test_fresh_provision_is_explicit_and_requires_readable_empty_audit",
+      "body_assertions_decorators_defaults_identical": true,
+      "only_annotation_alias_if_any": "Storage = original exact tuple type"
+    },
+    {
+      "function": "test_isolated_old_log_prefix_cannot_remove_later_committed_note",
+      "body_assertions_decorators_defaults_identical": true,
+      "only_annotation_alias_if_any": "Storage = original exact tuple type"
+    },
+    {
+      "function": "test_real_kill_after_log_fsync_leaves_required_anchor_pending",
+      "body_assertions_decorators_defaults_identical": true,
+      "only_annotation_alias_if_any": "Storage = original exact tuple type"
+    },
+    {
+      "function": "test_capacity_refusal_durably_blocks_reopen_instead_of_losing_void",
+      "body_assertions_decorators_defaults_identical": true,
+      "only_annotation_alias_if_any": "Storage = original exact tuple type"
+    }
+  ],
+  "new_causal_test_body_assertions_identical_baseline_vs_consolidation": true,
+  "native_files_existing_methods_identical_except_HEAD_open_access": [
+    "directory",
+    "create",
+    "_guard",
+    "_read",
+    "_sync",
+    "_anchor",
+    "close",
+    "read",
+    "start",
+    "append"
+  ],
+  "files_ctor_only_edit": "HEAD os.O_RDONLY -> os.O_RDWR; same fixed native file/UID/mode/link/path guards",
+  "new_method": "poison(expected, started) overwrites existing false slot with same-width true-space; fsync/file binding/full post-read identity then directory fsync; returns exact expected poison bytes",
+  "flow_edits": [
+    "__init__ directly stores actual native reader result instead of redundant _load helper",
+    "note uses same pinned old head and codec bounds; durable poison precedes encode/append/new TEMP; final atomic commit expects exact returned poison bytes",
+    "control_rows directly reads with same prior-head equality guard; no head update is lost because decoder refuses any different supplied previous head",
+    "private redundant _load helper removed; no public API/default/authority behavior changed"
+  ],
+  "normal_schema_and_E5_formats_unchanged": true,
+  "five_existing_fsync_fault_sites_and_all_original_assertions_held": true,
+  "sizing": {
+    "goal2_source_plus_old_tests": 380,
+    "goal2_plus_3_coord_lines": 383,
+    "goal3_source_plus_consolidated_tests": 397,
+    "goal3_plus_3_coord_lines": 400,
+    "coordination_capacity_goal3": 3,
+    "standalone_baseline_artifact_lines": 63,
+    "standalone_artifact_is_same_test_not_omitted_final_requirement": true
+  },
+  "not_executed": [
+    "candidate imports",
+    "Ruff lint",
+    "mypy",
+    "pytest/native",
+    "Docker/gates",
+    "Git"
+  ]
+}

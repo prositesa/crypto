@@ -1,0 +1,16 @@
+{
+  "claim_sha256": "4374a75cffa5e565725fb6f7eaa2d3cf619168c22264c562064e03c0a72d7123",
+  "handoff_sha256": "4f45bd73cd7fb2efa1c8acdf647a7ae13caa182a45967b64c851d0aa601929a6",
+  "base_ready_sha256": "9fbebcc31d36d745feeeee809933688bce54ed0780de44e2e461e79c6381d71e",
+  "source_inputs": {
+    "src/trader/sys/service/control_fallback_files.py": "12e760dd18dd316d016e40b56115e4bd4d757c18106890fab255faafbf30c28d",
+    "src/trader/sys/service/control_fallback.py": "173742115b946f24ba2329e9342cb4b2c6097ee31d0213225a25cf5513875e7d",
+    "tests/unit/service/test_control_fallback.py": "4f375147c04504a2aa7907bf6ce767e7bef69efbd5e71b0b72f3b360da54d1b8"
+  },
+  "original_paths_untouched": true,
+  "prewrite_stops": [
+    "Initial directory inventory absent before Root materialized claim",
+    "First mkdir failed FileExistsError before copying/writing any source",
+    "Guessed CLAIM-before-source path absent; actual ROOT-CLAIM-before-remedy read before this write"
+  ]
+}

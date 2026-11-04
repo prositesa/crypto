@@ -1,0 +1,43 @@
+type-check-without-type-error: Prefer `TypeError` exception for invalid type
+  --> src\trader\sys\service\control_fallback_codec.py:53:9
+   |
+51 |         raise ValueError("CONTROL_NOTE_REFUSED")
+52 |     if not isinstance(payload, Mapping):
+53 |         raise ValueError("CONTROL_NOTE_REFUSED")
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+54 |     raw = canonical_bytes(dict(payload))
+55 |     at = payload.get("at_utc_ns")
+   |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `4096` with a constant variable
+  --> src\trader\sys\service\control_fallback_codec.py:57:20
+   |
+55 |     at = payload.get("at_utc_ns")
+56 |     if (
+57 |         len(raw) > 4096
+   |                    ^^^^
+58 |         or b'"live_authorized"' in raw
+59 |         or type(at) is not int
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+  --> tests\unit\service\test_control_fallback_codec.py:25:5
+   |
+23 |     value, rows = decode(head, data, device=5, inode=6, capacity=4096, now=8)
+24 |     assert rows == (("control.stop_live", {"at_utc_ns": 7}),)
+25 |     assert value["seq"] == 1 and cast("int", value["end"]) > 0
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+26 |     cast("dict[str, object]", rows[0][1])["at_utc_ns"] = 0
+27 |     assert decode(head, data, device=5, inode=6, capacity=4096, now=8)[1][0][1]["at_utc_ns"] == 7
+   |
+help: Break down assertion into multiple parts
+   |
+24 |     assert rows == (("control.stop_live", {"at_utc_ns": 7}),)
+   -     assert value["seq"] == 1 and cast("int", value["end"]) > 0
+25 +     assert value["seq"] == 1
+26 +     assert cast("int", value["end"]) > 0
+27 |     cast("dict[str, object]", rows[0][1])["at_utc_ns"] = 0
+   |
+
+Found 3 errors.
+[*] 1 fixable with the `--fix` option.

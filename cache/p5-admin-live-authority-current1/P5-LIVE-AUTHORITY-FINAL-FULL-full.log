@@ -2,3 +2,7 @@ gate P5-LIVE-AUTHORITY-FINAL-FULL: image trader-linux-test:c4c2f8cdce5c, logs .c
 started tools
 started pytest-A
 started pytest-B
+  - new pytest failed in leg A: tests/safebox/gate/test_si5c_system.py::test_the_peer_matrix_on_real_sockets_and_kernel_uids[sbgk.sock]
+  - new pytest failed in leg B: tests/unit/execution/test_native_oms_outcome.py::test_changed_native_trade_fact_refuses_before_any_financial_write
+  - new pytest failed in leg A: tests/unit/execution/test_native_oms_outcome.py::test_foreign_real_store_with_matching_native_state_cannot_publish_outcome
+RED P5-LIVE-AUTHORITY-FINAL-FULL: 3 strict finding(s); pytest-B {'failed': 1, 'passed': 46263, 'skipped': 1}; pytest-A {'failed': 2, 'passed': 46262, 'skipped': 1}; .cache/linux-gate/P5-LIVE-AUTHORITY-FINAL-FULL/run-0001

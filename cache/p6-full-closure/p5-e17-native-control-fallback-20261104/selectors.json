@@ -1,0 +1,121 @@
+[
+  {
+    "selector": "tests/unit/service/test_control_fallback.py::test_real_fsync_order_detached_readback_and_restart_without_db",
+    "cases": 1,
+    "parameters": [],
+    "function_ast_sha256": "1a28987b1264bf7d5c952ff6a3bb3be057280e7c4fac4e56b8ee31d7d41f71ce"
+  },
+  {
+    "selector": "tests/unit/service/test_control_fallback.py::test_actual_authority_drops_before_fallback_and_never_restores_void",
+    "cases": 1,
+    "parameters": [],
+    "function_ast_sha256": "492a9fb9489dd1a2a2a9c3552937c5f36f4f3c7fabe8b22a9fd18c9628027c11"
+  },
+  {
+    "selector": "tests/unit/service/test_control_fallback.py::test_every_fsync_failure_or_late_return_latches_and_never_reopens_empty",
+    "cases": 10,
+    "parameters": [
+      {
+        "names": [
+          "fault_at"
+        ],
+        "values_ast": "List(elts=[Constant(value=1), Constant(value=2), Constant(value=3), Constant(value=4), Constant(value=5)], ctx=Load())",
+        "count": 5
+      },
+      {
+        "names": [
+          "fault_kind"
+        ],
+        "values_ast": "List(elts=[Constant(value='failed'), Constant(value='late')], ctx=Load())",
+        "count": 2
+      }
+    ],
+    "function_ast_sha256": "6679ab481e56bcb11072cdc9f0d7bc05d14b28b215a248bb634dc8b2db6cc1b9"
+  },
+  {
+    "selector": "tests/unit/service/test_control_fallback.py::test_closed_reducing_data_and_bounds_never_persist_grants",
+    "cases": 5,
+    "parameters": [
+      {
+        "names": [
+          "action",
+          "payload",
+          "actor"
+        ],
+        "values_ast": "List(elts=[Tuple(elts=[Constant(value='control.go_live'), Dict(keys=[Constant(value='at_utc_ns')], values=[Constant(value=0)]), Constant(value='HUMAN')], ctx=Load()), Tuple(elts=[Name(id='ACTION', ctx=Load()), Dict(keys=[Constant(value='at_utc_ns')], values=[Constant(value=True)]), Constant(value='HUMAN')], ctx=Load()), Tuple(elts=[Name(id='ACTION', ctx=Load()), Dict(keys=[Constant(value='at_utc_ns'), Constant(value='live_authorized')], values=[Constant(value=0), Constant(value=True)]), Constant(value='HUMAN')], ctx=Load()), Tuple(elts=[Name(id='ACTION', ctx=Load()), Dict(keys=[Constant(value='at_utc_ns'), Constant(value='data')], values=[Constant(value=0), BinOp(left=Constant(value='x'), op=Mult(), right=Constant(value=4097))]), Constant(value='HUMAN')], ctx=Load()), Tuple(elts=[Name(id='ACTION', ctx=Load()), Dict(keys=[Constant(value='at_utc_ns')], values=[Constant(value=0)]), Constant(value='not a token')], ctx=Load())], ctx=Load())",
+        "count": 5
+      }
+    ],
+    "function_ast_sha256": "7d2f4e18c2e58f93009a693bcdec7a03a933bbd75f560c02de71270946103c4d"
+  },
+  {
+    "selector": "tests/unit/service/test_control_fallback.py::test_fresh_provision_is_explicit_and_requires_readable_empty_audit",
+    "cases": 1,
+    "parameters": [],
+    "function_ast_sha256": "041b45238f94908e2cb27c5ec828af517205f8708d049aa70a04036403a877d0"
+  },
+  {
+    "selector": "tests/unit/service/test_control_fallback.py::test_isolated_old_log_prefix_cannot_remove_later_committed_note",
+    "cases": 1,
+    "parameters": [],
+    "function_ast_sha256": "9a9711bd5925d69ecc0095e7fe5340001ce3aad28e39af60fc47ffb70bd8c995"
+  },
+  {
+    "selector": "tests/unit/service/test_control_fallback.py::test_real_kill_after_log_fsync_leaves_required_anchor_pending",
+    "cases": 1,
+    "parameters": [],
+    "function_ast_sha256": "58e1d3413a4d4e40a23ac13a806d644480ea245c9d8c56ddb445646231637b5e"
+  },
+  {
+    "selector": "tests/unit/service/test_control_fallback.py::test_capacity_refusal_durably_blocks_reopen_instead_of_losing_void",
+    "cases": 1,
+    "parameters": [],
+    "function_ast_sha256": "a2a2fbd566f5b1b1e6607f4dae198bd55b8253983cd6b587be992b96d83d89ce"
+  },
+  {
+    "selector": "tests/unit/service/test_control_fallback_codec.py::test_exact_closed_chain_roundtrip_and_detached_payload",
+    "cases": 1,
+    "parameters": [],
+    "function_ast_sha256": "3c54c25cbffa231b64e524f8db40c37ac818da65f6dee43c920e714dca735ea9"
+  },
+  {
+    "selector": "tests/unit/service/test_control_fallback_codec.py::test_closed_canonical_native_fields_chain_and_previous_state_refusal",
+    "cases": 11,
+    "parameters": [
+      {
+        "names": [
+          "damage"
+        ],
+        "values_ast": "List(elts=[Constant(value='duplicate'), Constant(value='noncanonical'), Constant(value='unknown'), Constant(value='bool-seq'), Constant(value='pending'), Constant(value='identity'), Constant(value='hash'), Constant(value='prefix'), Constant(value='tail'), Constant(value='future'), Constant(value='stale')], ctx=Load())",
+        "count": 11
+      }
+    ],
+    "function_ast_sha256": "758696d27f171957ee7b72b37d70420a3a710f7fe7de41c43093fef77862f9e0"
+  },
+  {
+    "selector": "tests/unit/service/test_control_fallback_files.py::test_corrupt_partial_or_unsafe_files_refuse_without_repair",
+    "cases": 9,
+    "parameters": [
+      {
+        "names": [
+          "damage"
+        ],
+        "values_ast": "List(elts=[Constant(value='log-truncate'), Constant(value='log-byte'), Constant(value='anchor-loss'), Constant(value='anchor-seq'), Constant(value='pending'), Constant(value='hardlink'), Constant(value='symlink'), Constant(value='mode'), Constant(value='replacement')], ctx=Load())",
+        "count": 9
+      }
+    ],
+    "function_ast_sha256": "183228f476609b560d09fa0870847c61c8c430d47a1ce9b5fada64e9d0d366e4"
+  },
+  {
+    "selector": "tests/unit/service/test_control_fallback_files.py::test_lifetime_flock_refuses_a_distinct_process_and_releases_after_close",
+    "cases": 1,
+    "parameters": [],
+    "function_ast_sha256": "f9b5b3bbf6427d4c8d4405418d801c83c9ce391a413ac48a4909121ca1380b49"
+  },
+  {
+    "selector": "tests/unit/service/test_control_fallback_files.py::test_closed_owner_cannot_read_control_history_as_empty",
+    "cases": 1,
+    "parameters": [],
+    "function_ast_sha256": "2866765f29880e8cba1f98cf66c544f065347c2ecccabe491ad38c3a368dbfe5"
+  }
+]

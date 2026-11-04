@@ -1,0 +1,12 @@
+raise-within-try: Abstract `raise` to an inner function
+  --> src\trader\sys\service\control_fallback.py:62:21
+   |
+60 |                 self._load()
+61 |                 if self._head is None:
+62 |                     raise SinkFailureError("CONTROL_FALLBACK_UNAVAILABLE")
+   |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+63 |                 pending = {**self._head, "pending": True}
+64 |                 self._files._anchor(
+   |
+
+Found 1 error.

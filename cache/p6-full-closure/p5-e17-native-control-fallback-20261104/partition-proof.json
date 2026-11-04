@@ -1,0 +1,119 @@
+{
+  "original_full_v1_sha256": "61a7ef93cb2fddb2bfab991bf02e67c74f5924a9568c903a345bb1869f66b088",
+  "original_exact_lines": 691,
+  "new_full_lines": 937,
+  "original_cases_preserved": 32,
+  "new_pure_codec_cases": 12,
+  "total_cases": 44,
+  "all_original_assertions_and_parameters_preserved": [
+    {
+      "name": "test_real_fsync_order_detached_readback_and_restart_without_db",
+      "new_file": "tests/unit/service/test_control_fallback.py",
+      "assertions": 8,
+      "assertions_identical": true,
+      "decorators_params_identical": true,
+      "whole_function_identical": true
+    },
+    {
+      "name": "test_actual_authority_drops_before_fallback_and_never_restores_void",
+      "new_file": "tests/unit/service/test_control_fallback.py",
+      "assertions": 4,
+      "assertions_identical": true,
+      "decorators_params_identical": true,
+      "whole_function_identical": true
+    },
+    {
+      "name": "test_every_fsync_failure_or_late_return_latches_and_never_reopens_empty",
+      "new_file": "tests/unit/service/test_control_fallback.py",
+      "assertions": 2,
+      "assertions_identical": true,
+      "decorators_params_identical": true,
+      "whole_function_identical": true
+    },
+    {
+      "name": "test_corrupt_partial_or_unsafe_files_refuse_without_repair",
+      "new_file": "tests/unit/service/test_control_fallback_files.py",
+      "assertions": 2,
+      "assertions_identical": true,
+      "decorators_params_identical": true,
+      "whole_function_identical": false
+    },
+    {
+      "name": "test_lifetime_flock_refuses_a_distinct_process_and_releases_after_close",
+      "new_file": "tests/unit/service/test_control_fallback_files.py",
+      "assertions": 1,
+      "assertions_identical": true,
+      "decorators_params_identical": true,
+      "whole_function_identical": false
+    },
+    {
+      "name": "test_closed_reducing_data_and_bounds_never_persist_grants",
+      "new_file": "tests/unit/service/test_control_fallback.py",
+      "assertions": 3,
+      "assertions_identical": true,
+      "decorators_params_identical": true,
+      "whole_function_identical": true
+    },
+    {
+      "name": "test_fresh_provision_is_explicit_and_requires_readable_empty_audit",
+      "new_file": "tests/unit/service/test_control_fallback.py",
+      "assertions": 3,
+      "assertions_identical": true,
+      "decorators_params_identical": true,
+      "whole_function_identical": true
+    },
+    {
+      "name": "test_isolated_old_log_prefix_cannot_remove_later_committed_note",
+      "new_file": "tests/unit/service/test_control_fallback.py",
+      "assertions": 1,
+      "assertions_identical": true,
+      "decorators_params_identical": true,
+      "whole_function_identical": true
+    },
+    {
+      "name": "test_real_kill_after_log_fsync_leaves_required_anchor_pending",
+      "new_file": "tests/unit/service/test_control_fallback.py",
+      "assertions": 1,
+      "assertions_identical": true,
+      "decorators_params_identical": true,
+      "whole_function_identical": true
+    },
+    {
+      "name": "test_closed_owner_cannot_read_control_history_as_empty",
+      "new_file": "tests/unit/service/test_control_fallback_files.py",
+      "assertions": 0,
+      "assertions_identical": true,
+      "decorators_params_identical": true,
+      "whole_function_identical": false
+    },
+    {
+      "name": "test_capacity_refusal_durably_blocks_reopen_instead_of_losing_void",
+      "new_file": "tests/unit/service/test_control_fallback.py",
+      "assertions": 1,
+      "assertions_identical": true,
+      "decorators_params_identical": true,
+      "whole_function_identical": true
+    }
+  ],
+  "pure_extraction_checks": {
+    "check_payload_body_identical_except_owned_clock_becomes_explicit_DATA": true,
+    "decode_body_identical_after_declared_IO_native_fact_substitution": true,
+    "native_identity_including_ctime_excluding_only_atime_identical": true,
+    "native_methods_AST_identical_after_fixed_constant_rename": [
+      "_guard",
+      "_read",
+      "_sync",
+      "close"
+    ]
+  },
+  "declared_semantic_changes": [
+    "Payload/chain DATA and native fixed-file ownership are real dependency modules; no authority produced by either",
+    "Flow starts observed timeout before loading notes; late-return detection only, no preemption",
+    "File tests seed exactly one valid codec note on actual private files before opening held reader; no append/durability claim from seed",
+    "Three native-file tests explicitly retarget to ControlFiles; original assertions and all fault parameters retained",
+    "Files._anchor receives exact canonical bytes bounded to existing 4096-byte anchor cap; Flow owns canonical conversion",
+    "Audit-readable-empty guard remains in explicit Flow.provision; native create independently requires actual empty EJ and absent companion set"
+  ],
+  "source_tests_not_imported": true,
+  "tracked_source_never_written": true
+}

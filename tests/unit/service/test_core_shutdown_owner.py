@@ -153,7 +153,7 @@ def test_actual_app_deadline_retains_whole_borrowed_stack_until_cleanup_finishes
     asyncio.run(case())
 
 
-@pytest.mark.parametrize("stage", ["cleanup", "dispose", "tail"])
+@pytest.mark.parametrize("stage", ["before", "cleanup", "dispose", "tail"])
 def test_failed_cleanup_or_disposal_retains_debt_without_repeating_callbacks(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, stage: str
 ) -> None:
@@ -161,6 +161,11 @@ def test_failed_cleanup_or_disposal_retains_debt_without_repeating_callbacks(
         FakePublicHub(), health, path=tmp_path / "fail.sock", socket_gid=os.getgid()
     )
     calls: list[str] = []
+
+    def before() -> None:
+        calls.append("end")
+        if stage == "before":
+            raise OSError("DATA revocation failed")
 
     def dispose() -> None:
         calls.append("dispose")
@@ -172,7 +177,7 @@ def test_failed_cleanup_or_disposal_retains_debt_without_repeating_callbacks(
         if stage == "tail":
             raise OSError("DATA tail failed")
 
-    server.own_shutdown(dispose, before=lambda: calls.append("end"))
+    server.own_shutdown(dispose, before=before)
     server.after_quiescence(tail)
 
     async def case() -> None:
@@ -189,10 +194,14 @@ def test_failed_cleanup_or_disposal_retains_debt_without_repeating_callbacks(
             with pytest.raises(OSError, match="DATA"):
                 await server.close()
         assert server.shutdown_debt
+        if stage == "before":
+            assert server.path.exists()
+            await original()  # Release the test endpoint; the failed owner keeps its debt.
         assert not server.path.exists()
         assert (
             calls
             == {
+                "before": ["end"],
                 "cleanup": ["end"],
                 "dispose": ["end", "dispose"],
                 "tail": ["end", "dispose", "tail"],

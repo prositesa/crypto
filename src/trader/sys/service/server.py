@@ -320,9 +320,6 @@ class CoreServer:
     async def close(self) -> None:
         self._closing = True  # Stop admission before RAM revocation or consumer cancellation.
         if self._cleanup_task is None:
-            if self._before_shutdown is not None:
-                self._before_shutdown()
-                self._before_shutdown = None
             self._cleanup_task = asyncio.create_task(self._finish_close())
             self._cleanup_task.add_done_callback(self._observe_cleanup)
         await asyncio.shield(self._cleanup_task)  # Once: the caller's deadline is authoritative.
@@ -333,6 +330,9 @@ class CoreServer:
             task.exception()  # Retain task/error/debt without an unobserved-task warning.
 
     async def _finish_close(self) -> None:
+        before, self._before_shutdown = self._before_shutdown, None
+        if before is not None:
+            before()
         await self._close_owned()
         callback, self._owned_shutdown = self._owned_shutdown, None
         if callback is not None:

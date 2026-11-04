@@ -1,4 +1,4 @@
-"""E17 exact safe LIVE orders projection; every other read stays uncomposed."""
+"""E17 safe LIVE orders/fills and audit metadata; other reads stay uncomposed."""
 
 from __future__ import annotations
 
@@ -16,6 +16,8 @@ from trader.store.writer_thread import WriterClosedError
 from trader_domain.admin_wire import (
     MAX_TEXT,
     AdminRequest,
+    FillsListRequest,
+    JournalTailRequest,
     OrdersListRequest,
     ReadReply,
     Row,
@@ -26,14 +28,17 @@ from trader_domain.admin_wire import (
 )
 from trader_domain.contract_family import decimal_text
 from trader_domain.exchange_models import OrderKind, Side
+from trader_domain.exec_ids import Ownership
 from trader_domain.exec_machine import OrderState
 from trader_domain.risk_intent import RiskBook
 
 if TYPE_CHECKING:
-    from trader.store.repos.models import OrderRow
+    from trader.store.repos.admin import JournalEntry
+    from trader.store.repos.models import FillRow, OrderRow
     from trader.store.writer_thread import WriterThread
 
 _TOKEN = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:/-]*", re.ASCII)
+_SHA = re.compile(r"[0-9a-f]{64}", re.ASCII)
 
 
 def _text(value: str | None) -> str | None:
@@ -70,6 +75,40 @@ def _order(value: OrderRow) -> Row:
     )
 
 
+def _fill(value: FillRow) -> Row:
+    return _row(
+        trade_id=_text(value.trade_id),
+        order_id=_text(value.order_id),
+        client_id=_text(value.client_id),
+        book=value.book.value,
+        venue_id=value.venue_id.value,
+        venue=value.venue.value,
+        symbol=_text(value.symbol),
+        side=Side(value.side).value,
+        qty=decimal_text(value.qty),
+        price=decimal_text(value.price),
+        commission=None if value.commission is None else decimal_text(value.commission),
+        commission_asset=_text(value.commission_asset),
+        realized_pnl=None if value.realized_pnl is None else decimal_text(value.realized_pnl),
+        ownership=Ownership(value.ownership).value,
+        event_time_ms=value.event_time_ms,
+        ts_utc_ns=value.ts_utc_ns,
+    )
+
+
+def _journal(value: JournalEntry) -> Row:
+    if _SHA.fullmatch(value.row_hash) is None:
+        raise AdminReadError("ADMIN_JOURNAL_HASH_REFUSED")
+    return _row(
+        sequence=value.sequence,
+        book=None if value.book is None else value.book.value,
+        ts_utc_ns=value.ts_utc_ns,
+        component=_text(value.component),
+        action=_text(value.action),
+        row_hash=value.row_hash,
+    )
+
+
 class StoreAdminReads:
     def __init__(self, owner: WriterThread, *, timeout_ms: int) -> None:
         if type(timeout_ms) is not int or timeout_ms <= 0:
@@ -80,11 +119,27 @@ class StoreAdminReads:
     async def read(self, request: AdminRequest) -> ReadResult | None:
         try:
             checked = decode_request(encode_request(request))
-            if not isinstance(checked, OrdersListRequest) or checked.book is not RiskBook.LIVE:
+            if not isinstance(checked, (OrdersListRequest, FillsListRequest, JournalTailRequest)):
+                return None
+            if (
+                isinstance(checked, (OrdersListRequest, FillsListRequest))
+                and checked.book is not RiskBook.LIVE
+            ):
                 return None
             async with asyncio.timeout(self._timeout_ms / 1000):
-                orders = await self._repository.orders(checked.book, checked.limit)
-                result = ReadResult(orders.as_of_utc_ns, tuple(_order(row) for row in orders.rows))
+                if isinstance(checked, OrdersListRequest):
+                    orders = await self._repository.orders(checked.book, checked.limit)
+                    result = ReadResult(
+                        orders.as_of_utc_ns, tuple(_order(row) for row in orders.rows)
+                    )
+                elif isinstance(checked, FillsListRequest):
+                    fills = await self._repository.fills(checked.book, checked.limit)
+                    result = ReadResult(fills.as_of_utc_ns, tuple(_fill(row) for row in fills.rows))
+                else:
+                    journal = await self._repository.journal(checked.limit)
+                    result = ReadResult(
+                        journal.as_of_utc_ns, tuple(_journal(row) for row in journal.rows)
+                    )
                 encode_reply(
                     ReadReply(
                         v=1,

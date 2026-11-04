@@ -23,6 +23,8 @@ historical entries are removed, user 2026-10-31).
 
 ## Now (current entries only; 2026-11-04)
 
+- **P5 E11 existing report-wait key promotion CLAIM (ROOT01a187fc / win-naji):** Asyncfinancialowner preflight found exec.report_wait_ms remainsdeferred/unusableinactualSettings. P5a370E11 expresslymovesexistingH/8000default fromdeferred (EX-03belowshimdeadline); no inventedbudget/policy. Exclusivekeys.py/deferred.py/newconfigtest+integerpropertyDATA tuple lease; genuinekeypromotionONLY, asyncowner separatedependency. NEXTactualstrict registry/AIreach/typedpositiveoverride/nativegate/SAMEreview; no operational/phaseclaim.
+
 - **P5 E17 owned async financial publication CLAIM (ROOT01a187fc / native_ej_existing / win-naji):** Cache-onlyNEWactualfinancialowner+meaningfulnativeintegrationtests over originalNativeOmsPublication/Store. Explore safe retained worker lifetime: callerwait bounded byexistingregisteredexec.report_wait_ms while actualnativepublication lock/transaction/RAMroot completion stayswholeinworker; no timeoutinsidepostcommitseals/no cancel-as-rollback/no duplicate retry. Stopadmission+retainpending task/borrowedStore ownership untilquiescence, explicitpending/error/debt on caller cancellation; no fabricatedexecutionresult/defaultlimit/signing/network. AsyncEngineconsumer/wiring remainslatergoal. ExistingE4/E11/E17/AM3/AM5scope; <=400orhonestHELD. NEXT concretecode+causalrealwriter tests/review/native; safe infeasibility keptasblocker, no wholefinancialdeadline/phaseclaim.
 
 - **P6 actual Brain/Core safety-owner integration CLAIM (ROOT01a187fc / p6_helper_runtime / win-naji):** Newcache-onlythree-way sourceproposal fromimmutableP6 2cf andP5 current733/2063, exactactualproduction_brain AND productionAdminSafety/sharedStore/Clock/Coreboundedquiescentowner. Lease app.py/server.py onP6integrationcandidate +ONE newfocusedactual-ownerintegrationtest; P5 frozen733continuesuntouched. Preserve entireexistingBrainServer/BrainService/currentinstallation/STATUS/Runner/authorityguards andP5actualCoreowner/error/debt semantics; no role/default/HELLO/provider activation fabrication. Existing effectivebrain/Linux/SI/P5amendments unchanged; no finishedcheckreplay. NEXT concreteintegrationcode/ASTproof/currentinputdiff/native/SAMEreview; finalgenuineSIZE/P0/wholephasesOPEN.
@@ -139,6 +141,7 @@ historical entries are removed, user 2026-10-31).
 
 | Task | Machine | State |
 |---|---|---|
+| P5 E11 report wait key promotion | ROOT01a187fc / win-naji | ExistingH/8000report_wait promoted fromdeferred for actualSettings dependency; focusedtyped/AIreachchecks/static/native/review/gatesOPEN. |
 | P5 E17 async financial publication ownership | ROOT01a187fc / native_ej_existing / win-naji | NEWcache-onlyretainedworker/nativefinancialowner+tests; configuredcallerwait without releasingnative lock before durable+RAM completion; native/review/currentEngineconsumerOPEN. |
 | P6 actual Brain + Core safety owner integration | ROOT01a187fc / p6_helper_runtime / win-naji | Cache-only current2cf +P5immutable733 app/server integration +newactualowner test; native/currentinputs/SAMEreview/SIZE/gates/P0OPEN. |
 | Generated obsolete caches local + GitHub | ROOT01a187fc / win-naji | Explicitusercleanup; directfinishedtaskgeneratedtypecachesonlyfirst; inventory/mtime/rootvalidation/local+exactremoteverificationNEXT, nohistory/source/evidencedeletion. |

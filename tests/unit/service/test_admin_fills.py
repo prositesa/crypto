@@ -20,6 +20,7 @@ from tests.unit.store.conftest import clock as clock  # noqa: PLC0414 -- Actual 
 from tests.unit.store.conftest import data_dir as data_dir  # noqa: PLC0414 -- Actual Store fixture registration.
 from tests.unit.store.e4_support import owner as owner  # noqa: PLC0414 -- Existing actual single WriterThread.
 from tests.unit.store.support import timeout_s
+from trader.admin.api.api import ReadResult
 from trader.store.audit_db import AuditContext
 from trader.store.repos.admin import AdminReadError, AdminReadRepository
 from trader.store.repos.base import Repository
@@ -183,7 +184,9 @@ def test_other_read_producers_and_closed_owner_stay_unavailable(owner: WriterThr
     adapter = service.StoreAdminReads(owner, timeout_ms=500)
     before = changes(owner)
     for item in REQUESTS[:10]:
-        if item.verb not in {"orders.list", "fills.list"}:
+        if item.verb == "journal.tail":
+            assert read(adapter, item) == ReadResult(owner.clock.now_utc_ns(), ())
+        elif item.verb not in {"orders.list", "fills.list"}:
             assert read(adapter, item) is None
     assert changes(owner) == before
     owner.close()

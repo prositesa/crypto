@@ -71,18 +71,17 @@ class NativeRiskReads:
                 or self._repository._store._source is not self._store
             ):
                 return None
-            digest = self._repository.financial_digest()
-            snapshot = self._repository.read(RiskBook.LIVE)
+            snapshot = self._repository.try_read_states(RiskBook.LIVE)
             now = self._clock.monotonic_ns()
-            if type(now) is not int or not started <= now < deadline:
+            if snapshot is None or type(now) is not int or not started <= now < deadline:
                 return None
+            digest, states = snapshot
             remaining_ms = (deadline - now) // _NS_PER_MS
             if (
                 remaining_ms <= 0
-                or snapshot is None
-                or self._repository.financial_digest() != digest
+                or not self._repository.digest_is_current(digest)
                 or self._store.observe_head(timeout_ms=remaining_ms) != digest
-                or self._repository.financial_digest() != digest
+                or not self._repository.digest_is_current(digest)
             ):
                 return None
             finished = self._clock.monotonic_ns()
@@ -98,6 +97,4 @@ class NativeRiskReads:
         ):
             return None
         else:
-            return (
-                snapshot.states if type(finished) is int and now <= finished <= deadline else None
-            )
+            return states if type(finished) is int and now <= finished <= deadline else None

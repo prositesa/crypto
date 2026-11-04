@@ -498,6 +498,29 @@ class DurableRiskRepository:
         with self._publication:
             return self._digest
 
+    def try_read_states(self, book: RiskBook) -> tuple[str, tuple[RiskState, ...]] | None:
+        """Detached states of one immutable root, or unavailable while publishing."""
+        if type(book) is not RiskBook:
+            raise InvalidCommit("exact RiskBook required")
+        if not self._publication.acquire(blocking=False):
+            return None
+        try:
+            current, digest = self._root.books.get(book), self._digest
+        finally:
+            self._publication.release()
+        if current is None:
+            return None
+        return digest, tuple(durable_state(state) for state in current.states)
+
+    def digest_is_current(self, digest: str) -> bool:
+        """No waiting on a publisher, including the final read-side version check."""
+        if type(digest) is not str or not self._publication.acquire(blocking=False):
+            return False
+        try:
+            return self._digest == digest
+        finally:
+            self._publication.release()
+
     def is_durable(self) -> bool:
         with self._publication:
             actual = self._store.head()

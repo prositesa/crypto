@@ -1,0 +1,59 @@
+[
+  {
+    "file": "src/trader/adapters/base/sbox_verbs.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "file": "src/trader/adapters/base/sbox_verbs.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "file": "src/trader/adapters/base/user_stream.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "file": "src/trader/adapters/base/user_stream.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "file": "tests/unit/adapters/test_stream_delivery_lifetime.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 1,
+    "stdout": "async-busy-wait: Use `asyncio.Event` instead of awaiting `asyncio.sleep` in a `while` loop\n  --> tests\\unit\\adapters\\test_stream_delivery_lifetime.py:23:9\n   |\n21 |   async def until(predicate: Callable[[], bool]) -> None:\n22 |       async with asyncio.timeout(2):\n23 | /         while not predicate():\n24 | |             await asyncio.sleep(0)\n   | |__________________________________^\n\nunused-noqa: [*] Unused `noqa` directive (non-enabled: `SLF001`)\n  --> tests\\unit\\adapters\\test_stream_delivery_lifetime.py:28:31\n   |\n27 | def subscription(user: BybitUserStream) -> HubSubscription:\n28 |     sub = user._subscription  # noqa: SLF001 - observe actual queue admission, not a mock epoch\n   |                               ^^^^^^^^^^^^^^\n29 |     assert sub is not None\n30 |     return sub\n   |\nhelp: Remove unused `noqa` directive\n   |\n27 | def subscription(user: BybitUserStream) -> HubSubscription:\n   -     sub = user._subscription  # noqa: SLF001 - observe actual queue admission, not a mock epoch\n28 +     sub = user._subscription\n29 |     assert sub is not None\n   |\n\nunused-noqa: [*] Unused `noqa` directive (non-enabled: `SLF001`)\n  --> tests\\unit\\adapters\\test_stream_delivery_lifetime.py:35:23\n   |\n33 | async def stop(hub: StreamHub) -> None:\n34 |     hub.close()\n35 |     task = hub._task  # noqa: SLF001 - reap the actual connection owner before leaving the loop\n   |                       ^^^^^^^^^^^^^^\n36 |     if task is not None:\n37 |         await asyncio.gather(task, return_exceptions=True)\n   |\nhelp: Remove unused `noqa` directive\n   |\n34 |     hub.close()\n   -     task = hub._task  # noqa: SLF001 - reap the actual connection owner before leaving the loop\n35 +     task = hub._task\n36 |     if task is not None:\n   |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n  --> tests\\unit\\adapters\\test_stream_delivery_lifetime.py:73:13\n   |\n71 |             assert (event.trade_id, current) == (\"e-1\", False)\n72 |             lost, opened = await next_event(events), await next_event(events)\n73 |             assert isinstance(lost, StreamState) and not lost.connected\n   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n74 |             assert isinstance(opened, StreamState) and opened.connected\n75 |             assert user.epoch == epoch + 1\n   |\nhelp: Break down assertion into multiple parts\n   |\n72 |             lost, opened = await next_event(events), await next_event(events)\n   -             assert isinstance(lost, StreamState) and not lost.connected\n73 +             assert isinstance(lost, StreamState)\n74 +             assert not lost.connected\n75 |             assert isinstance(opened, StreamState) and opened.connected\n   |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n  --> tests\\unit\\adapters\\test_stream_delivery_lifetime.py:74:13\n   |\n72 |             lost, opened = await next_event(events), await next_event(events)\n73 |             assert isinstance(lost, StreamState) and not lost.connected\n74 |             assert isinstance(opened, StreamState) and opened.connected\n   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n75 |             assert user.epoch == epoch + 1\n76 |             assert user.release(user.epoch)\n   |\nhelp: Break down assertion into multiple parts\n   |\n73 |             assert isinstance(lost, StreamState) and not lost.connected\n   -             assert isinstance(opened, StreamState) and opened.connected\n74 +             assert isinstance(opened, StreamState)\n75 +             assert opened.connected\n76 |             assert user.epoch == epoch + 1\n   |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n  --> tests\\unit\\adapters\\test_stream_delivery_lifetime.py:79:13\n   |\n77 |             link.frame(frame(\"execution\", exec_row(execId=\"e-2\"), frame_id=\"f-2\"))\n78 |             fresh = await next_event(events)\n79 |             assert isinstance(fresh, OrderEvent) and fresh.trade_id == \"e-2\"\n   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n80 |             assert user.delivery_current(user.delivery_token)\n81 |             user.close()\n   |\nhelp: Break down assertion into multiple parts\n   |\n78 |             fresh = await next_event(events)\n   -             assert isinstance(fresh, OrderEvent) and fresh.trade_id == \"e-2\"\n79 +             assert isinstance(fresh, OrderEvent)\n80 +             assert fresh.trade_id == \"e-2\"\n81 |             assert user.delivery_current(user.delivery_token)\n   |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\unit\\adapters\\test_stream_delivery_lifetime.py:111:13\n    |\n109 |             assert user.release(epoch)\n110 |             first = await pending\n111 |             assert isinstance(first, OrderEvent) and first.trade_id == \"e-1\"\n    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n112 |             token = user.delivery_token\n113 |             assert user.delivery_current(token)\n    |\nhelp: Break down assertion into multiple parts\n    |\n110 |             first = await pending\n    -             assert isinstance(first, OrderEvent) and first.trade_id == \"e-1\"\n111 +             assert isinstance(first, OrderEvent)\n112 +             assert first.trade_id == \"e-1\"\n113 |             token = user.delivery_token\n    |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\unit\\adapters\\test_stream_delivery_lifetime.py:120:13\n    |\n118 |             assert user.epoch == epoch\n119 |             second = await next_event(events)  # the already released list precedes the GAP\n120 |             assert isinstance(second, OrderEvent) and second.trade_id == \"e-2\"\n    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n121 |             assert second.stamp == first.stamp\n122 |             assert not user.delivery_current(token)\n    |\nhelp: Break down assertion into multiple parts\n    |\n119 |             second = await next_event(events)  # the already released list precedes the GAP\n    -             assert isinstance(second, OrderEvent) and second.trade_id == \"e-2\"\n120 +             assert isinstance(second, OrderEvent)\n121 +             assert second.trade_id == \"e-2\"\n122 |             assert second.stamp == first.stamp\n    |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\unit\\adapters\\test_stream_delivery_lifetime.py:125:13\n    |\n123 |             assert not user.delivery_current(user.delivery_token)\n124 |             lost, opened = await next_event(events), await next_event(events)\n125 |             assert isinstance(lost, StreamState) and not lost.connected\n    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n126 |             assert isinstance(opened, StreamState) and opened.connected\n127 |             assert user.release(user.epoch)\n    |\nhelp: Break down assertion into multiple parts\n    |\n124 |             lost, opened = await next_event(events), await next_event(events)\n    -             assert isinstance(lost, StreamState) and not lost.connected\n125 +             assert isinstance(lost, StreamState)\n126 +             assert not lost.connected\n127 |             assert isinstance(opened, StreamState) and opened.connected\n    |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\unit\\adapters\\test_stream_delivery_lifetime.py:126:13\n    |\n124 |             lost, opened = await next_event(events), await next_event(events)\n125 |             assert isinstance(lost, StreamState) and not lost.connected\n126 |             assert isinstance(opened, StreamState) and opened.connected\n    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n127 |             assert user.release(user.epoch)\n128 |             link.frame(frame(\"execution\", exec_row(execId=\"e-2\"), frame_id=\"duplicate\"))\n    |\nhelp: Break down assertion into multiple parts\n    |\n125 |             assert isinstance(lost, StreamState) and not lost.connected\n    -             assert isinstance(opened, StreamState) and opened.connected\n126 +             assert isinstance(opened, StreamState)\n127 +             assert opened.connected\n128 |             assert user.release(user.epoch)\n    |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\unit\\adapters\\test_stream_delivery_lifetime.py:131:13\n    |\n129 |             link.frame(frame(\"execution\", exec_row(execId=\"e-3\"), frame_id=\"fresh\"))\n130 |             fresh = await next_event(events)\n131 |             assert isinstance(fresh, OrderEvent) and fresh.trade_id == \"e-3\"\n    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n132 |             assert user.counters.duplicates == 1\n133 |             assert user.delivery_current(user.delivery_token)\n    |\nhelp: Break down assertion into multiple parts\n    |\n130 |             fresh = await next_event(events)\n    -             assert isinstance(fresh, OrderEvent) and fresh.trade_id == \"e-3\"\n131 +             assert isinstance(fresh, OrderEvent)\n132 +             assert fresh.trade_id == \"e-3\"\n133 |             assert user.counters.duplicates == 1\n    |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\unit\\adapters\\test_stream_delivery_lifetime.py:174:13\n    |\n172 |             assert sub.revision == 4\n173 |             implicit_gap = await sub.get()\n174 |             assert isinstance(implicit_gap, StreamItem) and implicit_gap.kind is StreamItemKind.GAP\n    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n175 |             assert await sub.get() is closed\n176 |             assert await sub.get() is latest\n    |\nhelp: Break down assertion into multiple parts\n    |\n173 |             implicit_gap = await sub.get()\n    -             assert isinstance(implicit_gap, StreamItem) and implicit_gap.kind is StreamItemKind.GAP\n174 +             assert isinstance(implicit_gap, StreamItem)\n175 +             assert implicit_gap.kind is StreamItemKind.GAP\n176 |             assert await sub.get() is closed\n    |\n\nFound 12 errors.\n[*] 11 fixable with the `--fix` option.\n",
+    "stderr": ""
+  },
+  {
+    "file": "tests/unit/adapters/test_stream_delivery_lifetime.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+]

@@ -1,0 +1,11 @@
+{
+  "claim": "ROOT88046af local commit before edits, lifecycle-only capability; independent of future Bybit consumer and GateTimeouts",
+  "goal": "Enqueue-time hub boundary revision carried through buffered event delivery; detect old delivery after asynchronous enrichment without altering public HubItem/UserEvent/order/stamps/gap/dedupe/overflow-release semantics",
+  "pins": {
+    "src/trader/adapters/base/sbox_verbs.py": "7b08e5267964b3a2ccc89e6b9c25cb81fb34fd0f7159b4406d5d20f1cebab596",
+    "src/trader/adapters/base/user_stream.py": "0bc364f639745b25555bef04fc46c4ea9f73b2adc65fbd2df1a11b16ef925f2c",
+    "tests/unit/adapters/stream_support.py": "c37b28ea27ba5b4e34eef6334c12a51377148cb5dc42efef60c1eb1db8f5e86e",
+    "src/trader/adapters/bybit/user_stream.py": "cec9aff3a87fae414b0be41def4a62d1820d61f18123cf57183a87df84f3abb7",
+    "pyproject.toml": "ce01fa674d0aaeaeabf70686ed79059981547f4b208a4de8b149c80662582ee6"
+  }
+}

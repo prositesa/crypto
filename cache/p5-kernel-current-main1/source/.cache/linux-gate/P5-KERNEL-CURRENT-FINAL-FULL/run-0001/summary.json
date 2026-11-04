@@ -1,0 +1,76 @@
+{
+ "label": "P5-KERNEL-CURRENT-FINAL-FULL",
+ "run": "run-0001",
+ "head": "unknown",
+ "image": {
+  "tag": "trader-linux-test:c4c2f8cdce5c",
+  "id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+ },
+ "locks": {
+  "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+  "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+ },
+ "policy": {
+  "mode": "strict",
+  "allowed_nonwindows_skips": {
+   "router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": [
+    "tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_5_ms_p99_and_6_ms_p999"
+   ]
+  }
+ },
+ "containers": {
+  "tools": {
+   "started_utc": "2026-11-04T17:13:41.621879+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 218664,
+   "durations": {
+    "snapshot": 65.2,
+    "install": 4.2,
+    "ruff-check": 0.4,
+    "ruff-format": 0.3,
+    "mypy": 2.8,
+    "lint-imports": 3.8,
+    "lock-verify": 0.6
+   }
+  },
+  "pytest-A": {
+   "started_utc": "2026-11-04T15:38:11.211774+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 1357448,
+   "durations": {
+    "snapshot": 28.5,
+    "install": 3.3,
+    "pytest-A": 9541.1
+   }
+  },
+  "pytest-B": {
+   "started_utc": "2026-11-04T17:15:09.612308+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 1362712,
+   "durations": {
+    "snapshot": 30.3,
+    "install": 4.3,
+    "pytest-B": 9308.6
+   }
+  }
+ },
+ "counts": {
+  "pytest-A": {
+   "failed": 1,
+   "passed": 46690,
+   "skipped": 1
+  },
+  "pytest-B": {
+   "passed": 46691,
+   "skipped": 1
+  }
+ },
+ "verdict": "RED",
+ "findings": [
+  "new pytest failed in leg A: tests/unit/execution/test_ownership_supplier.py::test_consecutive_origins_preserve_prior_flat_proof_after_current_position_replacement"
+ ],
+ "notes": []
+}

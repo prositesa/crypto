@@ -5,3 +5,7 @@ started pytest-B
 all slots are busy (other gates are running); waiting
 all slots are busy (other gates are running); waiting
 all slots are busy (other gates are running); waiting
+  - new pytest failed in leg A: tests/safebox/gate/test_si5c_system.py::test_the_peer_matrix_on_real_sockets_and_kernel_uids[root.sock]
+  - new pytest failed in leg B: tests/safebox/gate/test_si5c_system.py::test_the_peer_matrix_on_real_sockets_and_kernel_uids[sbgk.sock]
+  - new pytest failed in leg B: tests/safebox/gate/test_si5c_system.py::test_the_peer_matrix_on_real_sockets_and_kernel_uids[web.sock]
+RED P5-LIVE-CURRENT-FINAL-FULL: 3 strict finding(s); pytest-A {'failed': 1, 'passed': 46679, 'skipped': 1}; pytest-B {'failed': 2, 'passed': 46678, 'skipped': 1}; .cache/linux-gate/P5-LIVE-CURRENT-FINAL-FULL/run-0001

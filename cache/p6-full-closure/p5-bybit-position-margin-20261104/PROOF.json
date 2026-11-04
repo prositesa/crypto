@@ -1,0 +1,66 @@
+{
+  "original_input_hashes_held": true,
+  "functions": {
+    "src/trader/adapters/bybit/key_reads.py": {
+      "old_functions_AST_held": 7,
+      "authorized_changed": [
+        "account_facts"
+      ],
+      "new_functions": [
+        "BybitKeyReads.margin_facts",
+        "read_margin_facts"
+      ]
+    },
+    "src/trader/adapters/bybit/recon_reads.py": {
+      "old_functions_AST_held": 32,
+      "authorized_changed": [
+        "BybitReconReads._position",
+        "BybitReconReads.positions"
+      ],
+      "new_functions": []
+    },
+    "src/trader/adapters/bybit/user_stream.py": {
+      "old_functions_AST_held": 16,
+      "authorized_changed": [
+        "_position"
+      ],
+      "new_functions": []
+    }
+  },
+  "old_test_bytes_assertions_held": true,
+  "final_doc_wrap_only_non_doc_AST_exact": true,
+  "literal_selectors_no_reserved_request": [
+    {
+      "selector": "tests/unit/adapters/bybit/test_bybit_position_margin.py::test_unified_rest_margin_comes_from_actual_account_read_not_deprecated_position_mode",
+      "cases": 8,
+      "phase": "EXISTING_API_CAUSAL"
+    },
+    {
+      "selector": "tests/unit/adapters/bybit/test_bybit_position_margin.py::test_unknown_classic_portfolio_or_malformed_account_never_defaults_to_cross",
+      "cases": 8,
+      "phase": "EXISTING_API_CAUSAL"
+    },
+    {
+      "selector": "tests/unit/adapters/bybit/test_bybit_position_margin.py::test_failed_actual_account_read_does_not_publish_a_position_snapshot",
+      "cases": 1,
+      "phase": "EXISTING_API_CAUSAL"
+    },
+    {
+      "selector": "tests/unit/adapters/bybit/test_bybit_position_margin.py::test_repeated_rest_reads_refresh_the_actual_account_mode_without_cached_default",
+      "cases": 1,
+      "phase": "EXISTING_API_CAUSAL"
+    },
+    {
+      "selector": "tests/unit/adapters/bybit/test_bybit_position_margin.py::test_stream_without_current_account_facts_never_guesses_mode_or_isolated_wallet",
+      "cases": 5,
+      "phase": "EXISTING_API_CAUSAL"
+    },
+    {
+      "selector": "tests/unit/adapters/bybit/test_bybit_position_margin.py::test_reusable_actual_account_producer_reports_unread_position_indices_as_unknown",
+      "cases": 1,
+      "phase": "REPAIR_ONLY_NEW_API"
+    }
+  ],
+  "cases": 24,
+  "baseline_scope": "Only EXISTING_API_CAUSAL selectors on untouched old source; repair-only producer method must not be used as a fake missing-API baseline. Native not run."
+}

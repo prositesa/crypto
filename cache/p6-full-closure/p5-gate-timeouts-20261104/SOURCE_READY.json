@@ -1,0 +1,79 @@
+{
+  "status": "SOURCE_READY_NATIVE_UNRUN",
+  "claim_main": "23b4528b7",
+  "immutable_head": "2dbf1ede3d77279514f07c3dcc490c3c158f6922",
+  "archive_sha256": "908b1d76e9ba008f88d874006aa3a6562ea58c7ef9f8a2811944e945c04b6f3b",
+  "files": {
+    "docs/GLOSSARY.md": {
+      "sha256": "18659668a9ea7c26457336787c791d521b4872c1888d13c09ac95b58d7f98996",
+      "changed_lines": 1,
+      "lines": 1597,
+      "before_sha256": "2d559e71b3ca382560ccf3d7acd5ff37fd673f1b150deb110ea27777605e811e"
+    },
+    "src/trader/config/keys.py": {
+      "sha256": "33aa3ff736be7f388b285dc39ee1a7fba17a7cf1c4e6266dd55ad4307a80458f",
+      "changed_lines": 17,
+      "lines": 2956,
+      "before_sha256": "53c45db7ca9d1f506d910470b37cf855d9f60dc7048759fa32d0669520bb7dc1"
+    },
+    "src/trader/config/registry.py": {
+      "sha256": "200aa05480d63b0cad8fa41ea34651217947c856ce62f09ffb81ef1b7f5d45bd",
+      "changed_lines": 7,
+      "lines": 601,
+      "before_sha256": "45eb3e047f21dc7930af4834e0e12b893f207fb1797fbc0bec89155ef25c3ec6"
+    },
+    "src/trader/sys/service/gate_timeouts.py": {
+      "sha256": "2f309ee3ecbcf2a4f76aeeb863f316175b9fb23af0bc2ee819145f6bb28b716b",
+      "changed_lines": 64,
+      "lines": 64,
+      "before_sha256": null
+    },
+    "tests/unit/config/test_properties.py": {
+      "sha256": "bf8a642a20b816820cd048eafade301b29de722b96f34124745221b320789201",
+      "changed_lines": 2,
+      "lines": 484,
+      "before_sha256": "fbb754a4c4432fb1e49d50ad078a892c74d603defa226716297cb9dae67f5caa"
+    },
+    "tests/unit/service/test_gate_timeouts.py": {
+      "sha256": "99a399c3fb4f94e77286c463fe877fe2da5b1e9917b3831f630d387533f1ff15",
+      "changed_lines": 122,
+      "lines": 122,
+      "before_sha256": null
+    }
+  },
+  "actual_source_changed_lines": 213,
+  "default_export_and_coordination_reserve": 20,
+  "prospective_total": 233,
+  "CORE400": "WITHIN pending actual Root regenerated export/metadata finalcount",
+  "api": "GateTimeouts.from_settings(settings: Settings, clock: Clock); .clock same object; read_deadline_ns()/write_deadline_ns() fresh native-int ns",
+  "errors": "GateTimeoutRefusedError(ValueError) for malformed budgets/clock/rollback; actual Settings/Clock exceptions propagate, never fallback",
+  "new_case_count": 15,
+  "statics": {
+    "src/trader/config/keys.py:ruff": 0,
+    "src/trader/config/keys.py:format-check": 0,
+    "src/trader/config/registry.py:ruff": 0,
+    "src/trader/config/registry.py:format-check": 0,
+    "src/trader/sys/service/gate_timeouts.py:ruff": 0,
+    "src/trader/sys/service/gate_timeouts.py:format-check": 0,
+    "tests/unit/config/test_properties.py:ruff": 0,
+    "tests/unit/config/test_properties.py:format-check": 0,
+    "tests/unit/service/test_gate_timeouts.py:ruff": 0,
+    "tests/unit/service/test_gate_timeouts.py:format-check": 0,
+    "mypy": 0
+  },
+  "artifacts": {
+    "CLAIM_READ.json": "51daa57661af06bc49fa04e5c056b1fee813be8278a02f2aeed5a9759aad9007",
+    "static-results.json": "60df61402e13ca712921f5ecda35318f7bbfabfc94be437f5439debda2be731c",
+    "proof-selectors.json": "6d29ac9983b4779f1fb7a5e4bd4ae91e6714b6f627d3bd6986dada20d1f49a0c",
+    "readonly-overlay-inputs.json": "b1cfb1b2179877dcd199301061716ebb7dbb1865ec964570b5a5c0889018c3e6",
+    "candidate.patch": "efdbebe7fb817f783ddee2c39e4879ade09d41bff2e62ea3b900e4f514933dd1"
+  },
+  "checks": "Scoped Ruff+format5 each and strict mypy5 actual candidate modules; immutable1562-Python-input overlay with only candidate overrides; no runtime stub or activeWT import",
+  "native_or_pytest_by_author": false,
+  "pending": [
+    "ROOT actual new15+affected config/architecture/source identity checks",
+    "ROOT regenerate actual defaults export and count final source+metadata <=400",
+    "Actual Bybit consumer/factory coupling on SAME Settings/Clock; not a trading permission or completed phase",
+    "SAME integrated review/current required gates/merge/deployment remain ROOT-owned"
+  ]
+}

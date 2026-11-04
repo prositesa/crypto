@@ -1,0 +1,61 @@
+{
+  "schema": "same-integrated-EJ-full-gate-current-input-precheck-v1",
+  "reviewer": "/root/p7_integrated_review",
+  "reviewed_utc": "2026-11-04T19:36:39.060863+00:00",
+  "state": "EXACT_0FA_EJ_SOURCE_NATIVE_FULL_GATE_RETAINED_CURRENT_MAIN_QUALIFICATION_OPEN",
+  "merge_ready": false,
+  "phase_acceptance": false,
+  "qualified_old_source": {
+    "head": "0fa25c96d818982bda1e3ca759a4fda2e2621636",
+    "files": 2045,
+    "ZIP_sha256": "6561b7ac16929a2a6a6df30e72467a37fdc1ffc1acdfbefa80f1bc7f5476cdfd",
+    "full_result_sha256": "2e7e0b1fece5faf911b87ee3532346121fef0d4ccef702f68894d27f37b0577c",
+    "full_raw_sha256": "7e63960b200e4e8b7d911e2461f472ef261464884fb391344a3716467e90a517",
+    "A_B_counts": {
+      "pytest-A": {
+        "passed": 46686,
+        "skipped": 1
+      },
+      "pytest-B": {
+        "passed": 46686,
+        "skipped": 1
+      }
+    },
+    "skip_policy": {
+      "mode": "strict",
+      "allowed_nonwindows_skips": {
+        "router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": [
+          "tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_5_ms_p99_and_6_ms_p999"
+        ]
+      }
+    },
+    "source_after": [],
+    "image_before_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "source_ZIP_wrapper_image_held": true,
+    "prior_native": "Existing own source/native59each review retained, no new source audit or replay."
+  },
+  "current_input_status": "Parent reports intervening main delta only coordination/procedural docs and new MV16 fake TESTS, no other product/config/grant/lock changes. Exact current main HEAD/non-doc modes/path+input delta bridge was not present in this EJ packet at review; this category report is not a current-main wholeGate GREEN proof.",
+  "required_precise_qualification": [
+    {
+      "scope": "Unchanged EJ functional closure",
+      "action": "Ordinary merge actual current main preserving0fa EJournal/new existing-only test bytes and all actual caller/store/schema/locks/config/grant/native/helper inputs+modes. If exact closure held, reuse source/native59each/full0fa EJ functional evidence; do NOT blindly rerun passed59."
+    },
+    {
+      "scope": "Docs/procedural changes",
+      "action": "Pin actual incoming files/modes and reconstruct old bytes/exact insertion-only procedural scope; verify no product rule, gate requirement, budget, actor/ownership/grant or skip-policy weakening. A test scanning src only is not proof that readme was scanned."
+    },
+    {
+      "scope": "New MV16 tests",
+      "action": "Pin exact new test/support/fixture/conftest/discovery inputs and owner receipts. Reuse only actual qualified new scope under held dependencies and native legs; preserve original timing REDs/nonrepro evidence. Missing or still-failed changed scope remains OPEN; no assertion/timeout/skip relaxation."
+    },
+    {
+      "scope": "Current affected global checks",
+      "action": "After exact changed paths/input bridge, select the architecture/import/scanner/source-plan rules that actually consume added test tree/procedural docs; unchanged EJ59 need no replay. Exact selectors cannot honestly be declared from category-only delta without actual source path/input evidence."
+    },
+    {
+      "scope": "Final gate/merge",
+      "action": "Current-source authoritative gate or a policy-supported explicit full-scope conditional qualification must cover changed/new inputs and all tool/leg/source identity obligations. Old0fa Gate remains GREEN on0fa only; focused parts never upgrade prior/current whole REDs. Parent owns exact final head/SIZE205plusreal metadata, reviews, expected-head verified merge and sync."
+    }
+  ],
+  "limits": "Bounded existing-only EJ no-create/acquire/spare same-flock capability, not whole E16/E17/AM3/recovery/phase/native roles/actual runtime authority or router deployment. No unrelated source audit, test/Git/gate execution or current-main GREEN invented."
+}

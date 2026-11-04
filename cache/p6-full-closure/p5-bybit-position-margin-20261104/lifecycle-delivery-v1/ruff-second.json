@@ -1,0 +1,59 @@
+[
+  {
+    "file": "src/trader/adapters/base/sbox_verbs.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "file": "src/trader/adapters/base/sbox_verbs.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "file": "src/trader/adapters/base/user_stream.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "file": "src/trader/adapters/base/user_stream.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "file": "tests/unit/adapters/test_stream_delivery_lifetime.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 1,
+    "stdout": "too-many-statements: Too many statements (52 > 50)\n  --> tests\\unit\\adapters\\test_stream_delivery_lifetime.py:40:5\n   |\n40 | def test_queued_gap_invalidates_delivery_while_async_consumer_is_suspended() -> None:\n   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n41 |     async def scenario() -> None:\n42 |         link = VenueLink(VenueId.BYBIT)\n   |\n\ntoo-many-statements: Too many statements (52 > 50)\n   --> tests\\unit\\adapters\\test_stream_delivery_lifetime.py:98:5\n    |\n 98 | def test_released_buffer_keeps_original_revision_and_fill_dedupe_across_queued_gap() -> None:\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n 99 |     async def scenario() -> None:\n100 |         link = VenueLink(VenueId.BYBIT)\n    |\n\nFound 2 errors.\n",
+    "stderr": ""
+  },
+  {
+    "file": "tests/unit/adapters/test_stream_delivery_lifetime.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+]

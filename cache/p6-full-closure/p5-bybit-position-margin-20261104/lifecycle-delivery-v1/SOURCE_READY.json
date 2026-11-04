@@ -1,0 +1,54 @@
+{
+  "status": "SOURCE_READY_NATIVE_UNRUN",
+  "claim": "ROOT main88046af before edits",
+  "goal": "Opaque delivery provenance across queued relay boundaries and buffered releases",
+  "files": {
+    "src/trader/adapters/base/sbox_verbs.py": {
+      "sha256": "23b1476f82a96674c020b00c6fa75463bc8c7ff5ddc8d948bf3fed572a65d875",
+      "before_sha256": "7b08e5267964b3a2ccc89e6b9c25cb81fb34fd0f7159b4406d5d20f1cebab596",
+      "changed_lines": 34,
+      "lines": 655
+    },
+    "src/trader/adapters/base/user_stream.py": {
+      "sha256": "d8466e38906fea13e017f23cd59317ff74f258c05d27914928f24516438956ec",
+      "before_sha256": "0bc364f639745b25555bef04fc46c4ea9f73b2adc65fbd2df1a11b16ef925f2c",
+      "changed_lines": 76,
+      "lines": 388
+    },
+    "tests/unit/adapters/test_stream_delivery_lifetime.py": {
+      "sha256": "6daf03d347b8990631988f63e3782b527833f9bd3b36d9a35d1aa81cd408ef1b",
+      "before_sha256": null,
+      "changed_lines": 194,
+      "lines": 194
+    }
+  },
+  "actual_changed_lines": 304,
+  "CORE400": "304 source/test diff; final ROOT tracked coordination and integrated diff still to measure",
+  "api": "RelayedUserStream.delivery_token and delivery_current(token); HubSubscription lifetime/revision/dequeued_revision metadata. No exchange permission.",
+  "new_selectors": [
+    "tests/unit/adapters/test_stream_delivery_lifetime.py::test_queued_gap_invalidates_delivery_while_async_consumer_is_suspended",
+    "tests/unit/adapters/test_stream_delivery_lifetime.py::test_released_buffer_keeps_original_revision_and_fill_dedupe_across_queued_gap",
+    "tests/unit/adapters/test_stream_delivery_lifetime.py::test_hub_revision_tracks_boundaries_and_overflow_without_changing_public_items"
+  ],
+  "new_case_count": 3,
+  "static": "Ruff+format3 GREEN; strict mypy3 GREEN on candidate shadow. First two Ruff failures and first mypy failure preserved.",
+  "preserved_failures": [
+    "ruff-first.json",
+    "ruff-second.json",
+    "mypy-third.log"
+  ],
+  "native_by_author": false,
+  "pending": [
+    "ROOT real native races and existing adapter stream scopes, identity/review/gates",
+    "Bybit actual per-event account-read composition is a separate dependent goal",
+    "No full B2, Phase5/6 or runtime/deployment acceptance"
+  ],
+  "artifacts": {
+    "PREFLIGHT.json": "068a0e86a4031eb7de3c8b900cdc0e533e3a2f44684f3706ec2aab92daf73b9b",
+    "PROOF.json": "b01da4ed08a042c91b31cd7208f9ac8893ed7a4595eef977a032cde3039e1676",
+    "candidate.patch": "fefa7e6b723cebe1cbc6eb99d3eb6aa9e51f0b02e6647307274f5da7f4aef806",
+    "ruff-fourth.json": "f238190d261967ad52ee916482b650e69daf04267ae72eed21aa8d3ccaeca6dd",
+    "mypy-fourth.json": "8277aa187f074275cabab2dc879ca161e553c601faed3b75c6f485bc46084568",
+    "mypy-fourth.log": "8228fcc5ce46d42d01caf3cd941f4e9c5f2bcc372bb5b147a2f0572d2dd675a8"
+  }
+}

@@ -1,0 +1,78 @@
+[
+  {
+    "file": "src/trader/adapters/bybit/recon_reads.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 1,
+    "stdout": "line-too-long: Line too long (123 > 100)\n  --> src\\trader\\adapters\\bybit\\recon_reads.py:28:101\n   |\n27 | Not built here (NOT_SENT ``read:not_built``): the transaction log (funding, type SETTLEMENT), the\n28 | configuration reads beyond account margin facts and the liquidation history; each needs an exact read row in the scope rule\n   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^\n29 | (``tests/architecture/rules/scope.py`` VENUE_READS) that this task has not added.\n30 | \"\"\"\n   |\n\nFound 1 error.\n",
+    "stderr": ""
+  },
+  {
+    "file": "src/trader/adapters/bybit/recon_reads.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "file": "src/trader/adapters/bybit/user_stream.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "file": "src/trader/adapters/bybit/user_stream.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "file": "src/trader/adapters/bybit/key_reads.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "file": "src/trader/adapters/bybit/key_reads.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "file": "tests/unit/adapters/bybit/test_bybit_position_margin.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "file": "tests/unit/adapters/bybit/test_bybit_position_margin.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+]

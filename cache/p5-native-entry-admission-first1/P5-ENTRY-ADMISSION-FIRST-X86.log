@@ -1,0 +1,9 @@
+all slots are busy (other gates are running); waiting
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_entry_admission.py
+............                                                             [100%]
+12 passed in 18.66s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-04T20:09:55.395215+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 144792, "steps": {"snapshot": {"exit": 0, "seconds": 70.6, "tail": "{\"files\": 2046, \"directories\": 183, \"skipped\": 0}", "files": 2046, "directories": 183, "skipped": 0}, "install": {"exit": 0, "seconds": 3.4, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 21.2, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 12}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN P5-ENTRY-ADMISSION-FIRST-X86: pytest-B

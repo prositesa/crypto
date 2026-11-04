@@ -1,0 +1,18 @@
+runtime-import-in-type-checking-block: Move import `trader.config.registry.Key` out of type-checking block. Import is used for more than type hinting.
+  --> src\trader\sys\service\gate_timeouts.py:17:40
+   |
+16 | if TYPE_CHECKING:
+17 |     from trader.config.registry import Key
+   |                                        ^^^
+   |
+  ::: src\trader\sys\service\gate_timeouts.py:24:39
+   |
+24 | def _timeout(settings: Settings, key: Key[int]) -> int:
+   |                                       --- Used at runtime here
+25 |     value = settings.get(key)
+26 |     if type(value) is not int or not 1 <= value <= MAX_SAFE_INT:
+   |
+help: Move out of type-checking block
+
+Found 1 error.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

@@ -1,0 +1,89 @@
+{
+  "status": "FIRST_GOAL_SOURCE_READY_STATIC_ONLY; B2_FULL_AND_POSITIVE_WS_STILL_OPEN",
+  "claim": "ROOT a52e27547 B2 then exact key_reads producer extension before edits; native_ej_existing/win-naji; cache only, outcomes/Claude old tests/fakes untouched",
+  "files": {
+    "src/trader/adapters/bybit/key_reads.py": {
+      "sha256": "0e0146ec64a3e723d2bd527a975ea4db4f6754f09041a26557c4e323803ff9f3",
+      "before_sha256": "55090a25cd07cff61d49ae60c75c22dbce157b4e782ac071e3dca097bf7a2b98",
+      "added": 34,
+      "deleted": 10
+    },
+    "src/trader/adapters/bybit/recon_reads.py": {
+      "sha256": "1f7854dd9969b3af9e67694062795dbf410cb34f6b0b09de7acdaa35f47a89cd",
+      "before_sha256": "3b10ef7c7ebb486328e20d5ccb7b2f0872e77ed4eee902c56a03c2c7f6c411d9",
+      "added": 19,
+      "deleted": 8
+    },
+    "src/trader/adapters/bybit/user_stream.py": {
+      "sha256": "8f1fad01947a796f3c7e064a0f403bb268c8a8752becd42ca9b61cba9e8c49e3",
+      "before_sha256": "cec9aff3a87fae414b0be41def4a62d1820d61f18123cf57183a87df84f3abb7",
+      "added": 3,
+      "deleted": 5
+    },
+    "tests/unit/adapters/bybit/test_bybit_position_margin.py": {
+      "sha256": "1e71d12aceade9a6ae723068335145a0530d74ce9d68c74017e62a29fb9a6472",
+      "before_sha256": "ABSENT",
+      "added": 152,
+      "deleted": 0
+    }
+  },
+  "actual_source_test_diff_before_ROOT_coordination": 231,
+  "scope": "P5a370/MVc3cc2d539ea348e4609eec26bca2d2456b88f57e715566206673696d74024619/FV62407849 unchanged amendments; actual signed REST account margin + conservative WS deprecated-field refusal only",
+  "primary_contracts": {
+    "account": "https://bybit-exchange.github.io/docs/v5/account/account-info",
+    "positions": "https://bybit-exchange.github.io/docs/v5/position",
+    "stream": "https://bybit-exchange.github.io/docs/v5/websocket/private/position",
+    "account_modes": "https://bybit-exchange.github.io/docs/v5/acct-mode"
+  },
+  "contract_interpretation": "Current Bybit docs deprecate tradeMode/positionBalance, expose account marginMode and distinguish1 classic vs3/4/5/6 UTA. REST requires actual known UTA mode; unsupported/missing/portfolio fails closed. Initial margin is not asserted to be a complete wallet fact; WS without genuine mode/wallet uses UNKNOWN/None conservatively.",
+  "actual_producer": "key_reads.read_margin_facts uses SAME passed SignedReads.get(account/info,{},deadline_ns), original account_facts parser, honest position_indices=None. BybitKeyReads.margin_facts reuses it. recon.positions fetches each call, no cached/constructor mode or duplicate signed reader sequence.",
+  "checks": "Ruff8 effective GREEN (first doc123-char RED preserved; affected2 rerun GREEN). strictmypy4 GREEN; final pure doc-line wrap has exact non-doc AST. No native/pytest/Git/WT edits.",
+  "selectors": [
+    {
+      "selector": "tests/unit/adapters/bybit/test_bybit_position_margin.py::test_unified_rest_margin_comes_from_actual_account_read_not_deprecated_position_mode",
+      "cases": 8,
+      "phase": "EXISTING_API_CAUSAL"
+    },
+    {
+      "selector": "tests/unit/adapters/bybit/test_bybit_position_margin.py::test_unknown_classic_portfolio_or_malformed_account_never_defaults_to_cross",
+      "cases": 8,
+      "phase": "EXISTING_API_CAUSAL"
+    },
+    {
+      "selector": "tests/unit/adapters/bybit/test_bybit_position_margin.py::test_failed_actual_account_read_does_not_publish_a_position_snapshot",
+      "cases": 1,
+      "phase": "EXISTING_API_CAUSAL"
+    },
+    {
+      "selector": "tests/unit/adapters/bybit/test_bybit_position_margin.py::test_repeated_rest_reads_refresh_the_actual_account_mode_without_cached_default",
+      "cases": 1,
+      "phase": "EXISTING_API_CAUSAL"
+    },
+    {
+      "selector": "tests/unit/adapters/bybit/test_bybit_position_margin.py::test_stream_without_current_account_facts_never_guesses_mode_or_isolated_wallet",
+      "cases": 5,
+      "phase": "EXISTING_API_CAUSAL"
+    },
+    {
+      "selector": "tests/unit/adapters/bybit/test_bybit_position_margin.py::test_reusable_actual_account_producer_reports_unread_position_indices_as_unknown",
+      "cases": 1,
+      "phase": "REPAIR_ONLY_NEW_API"
+    }
+  ],
+  "proofs": {
+    "preflight_sha256": "6d35da3201717ca11a5535919e3f13d49ea755de8c7789ddf0482ce0e025b96f",
+    "proof_sha256": "6a72d7ffdf34beb895a1fb4c4f7f1a2d27e3748eb1a78f5af2b6e694145ac35b",
+    "patch_sha256": "faca2b8181d825571cdc3b1f741708b46d5282142a003586790166c316ac410a"
+  },
+  "existing_timeout_interfaces": {
+    "signed_reads": "src/trader/adapters/base/gate_read.py::SignedReads(reader,venue,segment,classify); get(target,params,*,deadline_ns) forwards exact mandatory caller deadline.",
+    "transport": "src/trader/adapters/base/sbox_verbs.py::SboxGateReader(opener:LinkOpener,clock:Clock,*,max_connections=READ_CONNECTIONS_MAX); read(request,*,deadline_ns) bounds semaphore/open/exchange via same Clock._remaining_s; NO default timeout budget.",
+    "stream": "src/trader/adapters/base/user_stream.py::RelayedUserStream.events is async; decode is sync. Preserve hub buffering/epoch/gaps/dedupe in positive WS follow-up. No Bybit factory/callsite found in current src/trader/sys/service; no ad hoc factory/config authored."
+  },
+  "required_followup": [
+    "Positive WS MUST await genuine current same-account/SignedReads account-info producer with finite actual per-call caller deadline/Clock; factory/runtime budget provenance is a mandatory future goal, never constructor mode forever, age/report renamed as timeout or caller-fabricated favourable facts. UNKNOWN interim is not B2/fullphase closure.",
+    "Existing signed-read position test lacks account-info DATA route, and old WS position test expects legacy isolated wallet24 with no genuine current account producer. Their bytes/assertions retained; ROOT/Claude must disposition original obsolete-oracle/fixture dependencies before whole-gate acceptance, not suppress failures.",
+    "Native causal baseline/repair/affected old adapter tests/architecture/SAME independent review/gates/final whole diff including coordination/merge/release/router deploy remain OPEN. No actual key reads/network/venue writes/credentials/paid calls by child."
+  ],
+  "next": "ROOT validates exact source/selector pins, runs existing-API causal scope against old source then adopted bounded first goal, preserves actual failures. Claim actual positive WS producer/freshness/runtime composition with authoritative budget provenance; never close B2 at UNKNOWN interim."
+}

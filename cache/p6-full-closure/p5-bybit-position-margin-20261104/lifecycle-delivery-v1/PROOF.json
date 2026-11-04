@@ -1,0 +1,110 @@
+{
+  "src/trader/adapters/base/sbox_verbs.py": {
+    "changed_functions": [
+      "HubSubscription.__init__",
+      "HubSubscription.put",
+      "HubSubscription.wake",
+      "HubSubscription.get"
+    ],
+    "unchanged_functions": [
+      "LinkFailureError.__init__",
+      "FrameLink.send",
+      "FrameLink.receive",
+      "FrameLink.close",
+      "LinkOpener.open",
+      "StreamLink.__init__",
+      "StreamLink.send",
+      "StreamLink.receive",
+      "StreamLink.close",
+      "_outer",
+      "_payload_of",
+      "GateReadRequest.__post_init__",
+      "read_request_body",
+      "decode_read_answer",
+      "SboxGateReader.__init__",
+      "SboxGateReader.connections",
+      "SboxGateReader._remaining_s",
+      "SboxGateReader.read",
+      "SboxGateReader._exchange",
+      "attach_body",
+      "_seq",
+      "_venue_named",
+      "decode_relay_item",
+      "decode_stream_item",
+      "HubSubscription.close",
+      "StreamHub.__init__",
+      "StreamHub.closed",
+      "StreamHub.subscribe",
+      "StreamHub.unsubscribe",
+      "StreamHub.start",
+      "StreamHub.close",
+      "StreamHub._wanted",
+      "StreamHub._signal",
+      "StreamHub.run",
+      "StreamHub._finish",
+      "StreamHub._read",
+      "StreamHub._dispatch",
+      "StreamHub._keep"
+    ],
+    "new_functions": [
+      "HubSubscription.lifetime",
+      "HubSubscription.revision",
+      "HubSubscription.dequeued_revision"
+    ]
+  },
+  "src/trader/adapters/base/user_stream.py": {
+    "changed_functions": [
+      "RelayedUserStream.__init__",
+      "RelayedUserStream._new_epoch",
+      "RelayedUserStream._remember",
+      "RelayedUserStream._drain",
+      "RelayedUserStream.events",
+      "RelayedUserStream._on_signal",
+      "RelayedUserStream._on_item",
+      "RelayedUserStream._inline_gap",
+      "RelayedUserStream._fresh"
+    ],
+    "unchanged_functions": [
+      "FrameVerdict.usable",
+      "fill_identity",
+      "RelayedUserStream.decode",
+      "RelayedUserStream.scope",
+      "RelayedUserStream.epoch",
+      "RelayedUserStream.counters",
+      "RelayedUserStream.release",
+      "RelayedUserStream.close",
+      "RelayedUserStream.closed",
+      "RelayedUserStream._state",
+      "RelayedUserStream._duplicate",
+      "RelayedUserStream._forget",
+      "RelayedUserStream._frame"
+    ],
+    "new_functions": [
+      "RelayedUserStream.delivery_token",
+      "RelayedUserStream.delivery_current",
+      "RelayedUserStream._tag",
+      "RelayedUserStream._deliver"
+    ]
+  },
+  "tests/unit/adapters/test_stream_delivery_lifetime.py": {
+    "changed_functions": [],
+    "unchanged_functions": [],
+    "new_functions": [
+      "until",
+      "subscription",
+      "stop",
+      "gap_states",
+      "test_queued_gap_invalidates_delivery_while_async_consumer_is_suspended",
+      "test_released_buffer_keeps_original_revision_and_fill_dedupe_across_queued_gap",
+      "test_hub_revision_tracks_boundaries_and_overflow_without_changing_public_items"
+    ]
+  },
+  "selectors": [
+    "tests/unit/adapters/test_stream_delivery_lifetime.py::test_queued_gap_invalidates_delivery_while_async_consumer_is_suspended",
+    "tests/unit/adapters/test_stream_delivery_lifetime.py::test_released_buffer_keeps_original_revision_and_fill_dedupe_across_queued_gap",
+    "tests/unit/adapters/test_stream_delivery_lifetime.py::test_hub_revision_tracks_boundaries_and_overflow_without_changing_public_items"
+  ],
+  "reserved_request_literal": "NONE (no parametrize)",
+  "canonical_pins_unchanged_after_static": true,
+  "old_tests": "No existing test edited; original Bybit stream_support and stream input pins retained."
+}

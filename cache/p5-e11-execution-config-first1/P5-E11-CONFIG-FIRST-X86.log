@@ -1,0 +1,192 @@
+all slots are busy (other gates are running); waiting
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture/test_ctl_risk_scope.py tests/architecture/test_exec_static.py tests/architecture/test_import_contracts.py tests/architecture/test_import_contracts_mv.py tests/architecture/test_import_contracts_sb.py tests/architecture/test_plans_static.py tests/architecture/test_process_boundaries.py tests/architecture/test_risk_static.py tests/architecture/test_tripwires.py tests/architecture/test_venue_static.py tests/architecture/test_working_limits_writers.py tests/unit/config/test_bootstrap.py tests/unit/config/test_defaults.py tests/unit/config/test_deferred_keys.py tests/unit/config/test_documented_names.py tests/unit/config/test_e11_control_keys.py tests/unit/config/test_engineering_bounds.py tests/unit/config/test_execution_keys.py tests/unit/config/test_export_and_scan.py tests/unit/config/test_history_keys.py tests/unit/config/test_hub_keys.py tests/unit/config/test_journal_keys.py tests/unit/config/test_key_model_config.py tests/unit/config/test_kraken_keys.py tests/unit/config/test_kraken_ping_key.py tests/unit/config/test_loader_fail_closed.py tests/unit/config/test_map_keys.py tests/unit/config/test_market_data_keys.py tests/unit/config/test_phase3_keys_used.py tests/unit/config/test_posture_and_phase_gate.py tests/unit/config/test_properties.py tests/unit/config/test_protection_keys.py tests/unit/config/test_recon_keys.py tests/unit/config/test_registry.py tests/unit/config/test_report_wait_key.py tests/unit/config/test_risk_keys.py tests/unit/config/test_secret_names_and_depth.py tests/unit/config/test_service_keys.py tests/unit/config/test_static_rules.py tests/unit/config/test_stream_keys.py tests/unit/config/test_tool_keys.py
+........................................................................ [  1%]
+........................................................................ [  3%]
+........................................................................ [  4%]
+........................................................................ [  6%]
+........................................................................ [  7%]
+........................................................................ [  9%]
+........................................................................ [ 10%]
+........................................................................ [ 12%]
+........................................................................ [ 13%]
+........................................................................ [ 15%]
+........................................................................ [ 17%]
+........................................................................ [ 18%]
+........................................................................ [ 20%]
+........................................................................ [ 21%]
+........................................................................ [ 23%]
+........................................................................ [ 24%]
+........................................................................ [ 26%]
+........................................................................ [ 27%]
+........................................................................ [ 29%]
+........................................................................ [ 31%]
+........................................................................ [ 32%]
+........................................................................ [ 34%]
+........................................................................ [ 35%]
+........................................................................ [ 37%]
+...................................F.................................... [ 38%]
+.............F.......................................................... [ 40%]
+........................................................................ [ 41%]
+........................................................................ [ 43%]
+........................................................................ [ 45%]
+........................................................................ [ 46%]
+........................................................................ [ 48%]
+........................................................................ [ 49%]
+........................................................................ [ 51%]
+........................................................................ [ 52%]
+........................................................................ [ 54%]
+........................................................................ [ 55%]
+........................................................................ [ 57%]
+........................................................................ [ 59%]
+........................................................................ [ 60%]
+........................................................................ [ 62%]
+........................................................................ [ 63%]
+........................................................................ [ 65%]
+........................................................................ [ 66%]
+........................................................................ [ 68%]
+........................................................................ [ 69%]
+........................................................................ [ 71%]
+........................................................................ [ 73%]
+........................................................................ [ 74%]
+........................................................................ [ 76%]
+........................................................F............... [ 77%]
+........................................................................ [ 79%]
+........................................................................ [ 80%]
+........................................................................ [ 82%]
+........................................................................ [ 83%]
+........................................................................ [ 85%]
+........................................................................ [ 87%]
+........................................................................ [ 88%]
+........................................................................ [ 90%]
+........................................................................ [ 91%]
+..............................................................F......... [ 93%]
+........................................................................ [ 94%]
+........................................................................ [ 96%]
+........................................................................ [ 97%]
+........................................................................ [ 99%]
+.........................                                                [100%]
+=================================== FAILURES ===================================
+__________ test_every_registered_default_is_covered_by_a_decision_row __________
+
+    def test_every_registered_default_is_covered_by_a_decision_row() -> None:
+        """A new key must come with a row in this file, so its default is a reviewed decision."""
+        covered = set(USER_DECISION_DEFAULTS) | set(SECURITY_TABLE_DEFAULTS)
+        covered |= set(EXCHANGE_READ_DEFAULTS)
+        covered |= set(MARKET_DATA_DEFAULTS)
+        covered |= set(MARKET_HUB_DEFAULTS)
+        covered |= set(MARKET_HISTORY_DEFAULTS)
+        covered |= set(PHASE_4_DEFAULTS)  # Phase 4 task R1: typed in from the plan in test_risk_keys.py
+        covered |= set(MAP_DEFAULTS)  # multi-venue task MV2: typed in in test_map_keys.py
+        covered |= set(AGGREGATE_DEFAULTS)  # multi-venue task MV14: typed in in test_risk_keys.py
+        covered |= set(KR1_DEFAULTS)  # Kraken task KR1: typed in from the accepted plan
+        # Phase 5 tasks E2 and E5 (P5 plan: "move from deferred", EX-15/16/18/32/34, RD-Q-33): typed
+        # in from the plan in test_execution_keys.py and test_journal_keys.py
+        covered |= set(PHASE_5_ENTRY_DEFAULTS)
+        covered |= set(PHASE_5_JOURNAL_DEFAULTS)
+        covered |= set(PHASE_5_PROTECTION_DEFAULTS)  # P5 E12: typed in in test_protection_keys.py
+        covered |= set(PHASE_5_TOOL_DEFAULTS)  # P5 E14 (C-26): typed in in test_tool_keys.py
+        covered |= set(PHASE_5_STREAM_DEFAULTS)  # Phase 5 task E9: typed in test_stream_keys.py
+        covered |= set(PHASE_5_PROTECTION_DEFAULTS)  # Phase 5 task E12: test_protection_keys.py
+        covered |= set(PHASE_5_RECON_DEFAULTS)  # Phase 5 task E13: test_recon_keys.py
+        covered |= {  # operational numbers of other documents, checked in test_other_defaults
+            k.RUNTIME_DB_BUSY_TIMEOUT_MS.name,
+            k.RUNTIME_HEARTBEAT_INTERVAL_S.name,
+            k.RUNTIME_DB_WAL_AUTOCHECKPOINT_PAGES.name,
+            k.RUNTIME_HARNESS_IDENTITY.name,
+            k.RUNTIME_HARNESS_ROOT.name,
+        }
+        optional = {
+            key.name for key in default_registry().keys if key.default.kind is not DefaultKind.VALUE
+        }
+        uncovered = {key.name for key in default_registry().keys} - covered - optional
+>       assert uncovered == set()
+E       AssertionError: assert {'exec.report_wait_ms', 'exec.retry.entry_attempts', 'exec.intent.max_revisions', 'exec.retry.reduce_only_attempts', 'exec.indeterminate.recheck_ms', 'exec.retry.backoff_ms', 'exec.settle_window_ms', 'exec.fault.unknown_trip_count', 'exec.manual.symbol_lock', 'exec.fault.unknown_trip_window_s', 'exec.indeterminate.max_wait_s'} == set()
+E         
+E         Extra items in the left set:
+E         'exec.report_wait_ms'
+E         'exec.intent.max_revisions'
+E         'exec.retry.reduce_only_attempts'
+E         'exec.indeterminate.recheck_ms'
+E         'exec.retry.backoff_ms'
+E         'exec.settle_window_ms'
+E         'exec.manual.symbol_lock'
+E         'exec.fault.unknown_trip_count'
+E         'exec.retry.entry_attempts'
+E         'exec.fault.unknown_trip_window_s'
+E         'exec.indeterminate.max_wait_s'
+E         
+E         Full diff:
+E         - set()
+E         + {
+E         +     'exec.fault.unknown_trip_count',
+E         +     'exec.fault.unknown_trip_window_s',
+E         +     'exec.indeterminate.max_wait_s',
+E         +     'exec.indeterminate.recheck_ms',
+E         +     'exec.intent.max_revisions',
+E         +     'exec.manual.symbol_lock',
+E         +     'exec.report_wait_ms',
+E         +     'exec.retry.backoff_ms',
+E         +     'exec.retry.entry_attempts',
+E         +     'exec.retry.reduce_only_attempts',
+E         +     'exec.settle_window_ms',
+E         + }
+
+tests/unit/config/test_defaults.py:315: AssertionError
+____________ test_the_table_is_not_empty_and_has_no_duplicate_name _____________
+
+    def test_the_table_is_not_empty_and_has_no_duplicate_name() -> None:
+        names = [row.name for row in DEFERRED_KEYS]
+>       assert len(names) > 50
+E       AssertionError: assert 44 > 50
+E        +  where 44 = len(['exec.http.write_timeout_ms', 'exec.resp_type.market_ioc_fok', 'deadman.enabled', 'deadman.countdown_ms', 'deadman.heartbeat_s', 'protect.preplace.enabled', 'protect.preplace.max_lead_ms', 'protect.watch.emergency_after_s', 'protect.watch.resume_grace_s', 'protect.watch.sweep_interval_s', 'recon.poll_s.api_permissions', 'exec.perm.poll_enabled', 'exec.perm.unknown_alert_s', 'paper.latency.*', 'paper.fee.*', 'paper.impact.coefficient', 'paper.queue.ahead_factor', 'paper.fault.rate', 'paper.seed', 'sim.*', 'runtime.autostart.enabled', 'runtime.restart.interval_s', 'runtime.restart.count', 'runtime.heartbeat.alert_after_s', 'runtime.power.gap_detect_s', 'runtime.backup.interval_h', 'runtime.backup.keep_daily', 'runtime.backup.encrypt', 'runtime.backup.dir', 'runtime.dash.session_idle_timeout_min', 'runtime.dash.token_bytes', 'runtime.dash.stepup_validity_s', 'runtime.audit.anchor_interval_min', 'runtime.log.max_file_mb', 'runtime.log.keep_days', 'runtime.disk.min_free_gb', 'runtime.mem.system_reserve_gib', 'notify.large_loss_r', 'notify.large_profit_r', 'notify.coalesce_s', 'notify.critical_repeat_s', 'notify.offpc.test_max_age_d', 'notify.alive.interval_h', 'ui.default_book'])
+
+tests/unit/config/test_deferred_keys.py:51: AssertionError
+____ test_every_human_only_namespace_is_class_h_and_never_reached_by_an_ai _____
+
+    def test_every_human_only_namespace_is_class_h_and_never_reached_by_an_ai() -> None:
+        human_only = [rule for rule in NAMESPACE_RULES if rule.human_rows_only]
+        assert "promo." in {rule.prefix for rule in human_only}
+        # The union of both plans, exactly (merge of 2026-10-16: one mechanism, one table).
+>       assert {rule.prefix for rule in human_only} == set(HUMAN_ROWS_ONLY_NAMESPACES)
+E       AssertionError: assert {'exec.manual.symbol_lock', 'risk.limits.', 'promo.', 'risk.guard.'} == {'risk.limits.', 'promo.', 'risk.guard.'}
+E         
+E         Extra items in the left set:
+E         'exec.manual.symbol_lock'
+E         
+E         Full diff:
+E           {
+E         +     'exec.manual.symbol_lock',
+E               'promo.',
+E               'risk.guard.',
+E               'risk.limits.',
+E           }
+
+tests/unit/config/test_registry.py:507: AssertionError
+_______________ test_k9_their_deferred_neighbours_stay_deferred ________________
+
+    def test_k9_their_deferred_neighbours_stay_deferred() -> None:
+        names = {row.name for row in DEFERRED_KEYS}
+>       assert {"exec.intent.max_revisions", "exec.report_wait_ms", "paper.fee.*"} <= names
+E       AssertionError: assert {'exec.report_wait_ms', 'exec.intent.max_revisions', 'paper.fee.*'} <= {'paper.impact.coefficient', 'paper.fee.*', 'protect.preplace.enabled', 'runtime.disk.min_free_gb', 'exec.resp_type.market_ioc_fok', 'protect.preplace.max_lead_ms', 'runtime.dash.stepup_validity_s', 'protect.watch.emergency_after_s', 'notify.alive.interval_h', 'ui.default_book', 'protect.watch.resume_grace_s', 'paper.latency.*', 'runtime.power.gap_detect_s', 'recon.poll_s.api_permissions', 'paper.fault.rate', 'deadman.enabled', 'exec.http.write_timeout_ms', 'paper.queue.ahead_factor', 'sim.*', 'notify.critical_repeat_s', 'notify.large_profit_r', 'runtime.mem.system_reserve_gib', 'runtime.backup.encrypt', 'runtime.backup.keep_daily', 'runtime.log.max_file_mb', 'paper.seed', 'exec.perm.poll_enabled', 'runtime.heartbeat.alert_after_s', 'runtime.restart.count', 'runtime.backup.dir', 'protect.watch.sweep_interval_s', 'runtime.dash.session_idle_timeout_min', 'runtime.audit.anchor_interval_min', 'deadman.countdown_ms', 'notify.large_loss_r', 'runtime.backup.interval_h', 'notify.coalesce_s', 'runtime.restart.interval_s', 'deadman.heartbeat_s', 'runtime.dash.token_bytes', 'notify.offpc.test_max_age_d', 'runtime.autostart.enabled', 'runtime.log.keep_days', 'exec.perm.unknown_alert_s'}
+E         
+E         Extra items in the left set:
+E         'exec.intent.max_revisions'
+E         'exec.report_wait_ms'
+
+tests/unit/config/test_risk_keys.py:978: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/config/test_defaults.py::test_every_registered_default_is_covered_by_a_decision_row
+FAILED tests/unit/config/test_deferred_keys.py::test_the_table_is_not_empty_and_has_no_duplicate_name
+FAILED tests/unit/config/test_registry.py::test_every_human_only_namespace_is_class_h_and_never_reached_by_an_ai
+FAILED tests/unit/config/test_risk_keys.py::test_k9_their_deferred_neighbours_stay_deferred
+4 failed, 4629 passed in 775.67s (0:12:55)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-04T19:51:02.228261+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 551276, "steps": {"snapshot": {"exit": 0, "seconds": 40.2, "tail": "{\"files\": 2046, \"directories\": 183, \"skipped\": 0}", "files": 2046, "directories": 183, "skipped": 0}, "install": {"exit": 0, "seconds": 5.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 779.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 4, "passed": 4629}, "deselected": 0, "failures": [{"id": "tests/unit/config/test_defaults.py::test_every_registered_default_is_covered_by_a_decision_row", "kind": "failed", "fingerprint": "92c2958ae4c3c7a97146dec76db7add8697c305ab8529eaf15a37ab6c4c1a74d", "lines": ["E       AssertionError: assert {'exec.report_wait_ms', 'exec.retry.entry_attempts', 'exec.intent.max_revisions', 'exec.retry.reduce_only_attempts', 'exec.indeterminate.recheck_ms', 'exec.retry.backoff_ms', 'exec.settle_window_ms', 'exec.fault.unknown_trip_count', 'exec.manual.symbol_lock', 'exec.fault.unknown_trip_window_s', 'exec.indeterminate.max_wait_s'} == set()", "E", "E         Extra items in the left set:", "E         'exec.report_wait_ms'", "E         'exec.intent.max_revisions'", "E         'exec.retry.reduce_only_attempts'", "E         'exec.indeterminate.recheck_ms'", "E         'exec.retry.backoff_ms'", "E         'exec.settle_window_ms'", "E         'exec.manual.symbol_lock'", "E         'exec.fault.unknown_trip_count'", "E         'exec.retry.entry_attempts'", "E         'exec.fault.unknown_trip_window_s'", "E         'exec.indeterminate.max_wait_s'", "E", "E         Full diff:", "E         - set()", "E         + {", "E         +     'exec.fault.unknown_trip_count',", "E         +     'exec.fault.unknown_trip_window_s',", "E         +     'exec.indeterminate.max_wait_s',", "E         +     'exec.indeterminate.recheck_ms',", "E         +     'exec.intent.max_revisions',", "E         +     'exec.manual.symbol_lock',", "E         +     'exec.report_wait_ms',", "E         +     'exec.retry.backoff_ms',", "E         +     'exec.retry.entry_attempts',", "E         +     'exec.retry.reduce_only_attempts',", "E         +     'exec.settle_window_ms',", "E         + }"]}, {"id": "tests/unit/config/test_deferred_keys.py::test_the_table_is_not_empty_and_has_no_duplicate_name", "kind": "failed", "fingerprint": "836f6b684e6dea5ff7541e9ea6bd6d55ecf0fc8593be198fa8d11c8d678fdea0", "lines": ["E       AssertionError: assert 44 > 50", "E        +  where 44 = len(['exec.http.write_timeout_ms', 'exec.resp_type.market_ioc_fok', 'deadman.enabled', 'deadman.countdown_ms', 'deadman.heartbeat_s', 'protect.preplace.enabled', 'protect.preplace.max_lead_ms', 'protect.watch.emergency_after_s', 'protect.watch.resume_grace_s', 'protect.watch.sweep_interval_s', 'recon.poll_s.api_permissions', 'exec.perm.poll_enabled', 'exec.perm.unknown_alert"]}, {"id": "tests/unit/config/test_registry.py::test_every_human_only_namespace_is_class_h_and_never_reached_by_an_ai", "kind": "failed", "fingerprint": "e6b4ef5d7f5954789c16c32ef72dba61f9ff0290a1729558425029fe6a2f63df", "lines": ["E       AssertionError: assert {'exec.manual.symbol_lock', 'risk.limits.', 'promo.', 'risk.guard.'} == {'risk.limits.', 'promo.', 'risk.guard.'}", "E", "E         Extra items in the left set:", "E         'exec.manual.symbol_lock'", "E", "E         Full diff:", "E           {", "E         +     'exec.manual.symbol_lock',", "E               'promo.',", "E               'risk.guard.',", "E               'risk.limits.',", "E           }"]}, {"id": "tests/unit/config/test_risk_keys.py::test_k9_their_deferred_neighbours_stay_deferred", "kind": "failed", "fingerprint": "1129d72de4c4f8635c905c642f9f071d91e8b6362c64405bc4714b3c8852a914", "lines": ["E       AssertionError: assert {'exec.report_wait_ms', 'exec.intent.max_revisions', 'paper.fee.*'} <= {'paper.impact.coefficient', 'paper.fee.*', 'protect.preplace.enabled', 'runtime.disk.min_free_gb', 'exec.resp_type.market_ioc_fok', 'protect.preplace.max_lead_ms', 'runtime.dash.stepup_validity_s', 'protect.watch.emergency_after_s', 'notify.alive.interval_h', 'ui.default_book', 'protect.watch.res", "E", "E         Extra items in the left set:", "E         'exec.intent.max_revisions'", "E         'exec.report_wait_ms'"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/config/test_defaults.py::test_every_registered_default_is_covered_by_a_decision_row
+  - failed: tests/unit/config/test_deferred_keys.py::test_the_table_is_not_empty_and_has_no_duplicate_name
+  - failed: tests/unit/config/test_registry.py::test_every_human_only_namespace_is_class_h_and_never_reached_by_an_ai
+  - failed: tests/unit/config/test_risk_keys.py::test_k9_their_deferred_neighbours_stay_deferred
+RED P5-E11-CONFIG-FIRST-X86: pytest-B: 5 finding(s)

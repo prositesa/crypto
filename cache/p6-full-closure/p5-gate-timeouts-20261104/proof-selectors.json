@@ -1,0 +1,49 @@
+{
+  "normalized_existing_module_AST_exact": [
+    "src/trader/config/keys.py",
+    "src/trader/config/registry.py",
+    "tests/unit/config/test_properties.py"
+  ],
+  "only_glossary_change": "one exec.gate.* HUMAN-only H/NEVER row",
+  "new_selectors": [
+    {
+      "selector": "tests/unit/service/test_gate_timeouts.py::test_documented_defaults_and_human_namespace_do_not_change_existing_report_wait",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_gate_timeouts.py::test_real_human_settings_and_same_clock_form_fresh_independent_deadlines",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_gate_timeouts.py::test_both_gate_keys_refuse_invalid_human_kinds_or_existing_integer_bound",
+      "cases": 7
+    },
+    {
+      "selector": "tests/unit/service/test_gate_timeouts.py::test_native_maximum_registered_integer_uses_exact_arithmetic_without_truncation",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_gate_timeouts.py::test_malformed_clock_data_never_creates_a_deadline",
+      "cases": 3
+    },
+    {
+      "selector": "tests/unit/service/test_gate_timeouts.py::test_no_constructor_clock_stamp_one_read_per_deadline_and_shared_rollback_fence",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_gate_timeouts.py::test_missing_or_unsafe_actual_settings_never_select_a_fallback",
+      "cases": 1
+    }
+  ],
+  "case_count": 15,
+  "reserved_request_absent": true,
+  "old_meaningfully_affected": [
+    "tests/unit/config/test_properties.py",
+    "tests/unit/config/test_documented_names.py",
+    "tests/unit/config/test_defaults.py",
+    "tests/unit/config/test_export_and_scan.py"
+  ],
+  "old_E11_report8000_and_all_existing_function_AST_preserved": true,
+  "scope": "P5 AMENDMENT5 section6 keys6000+fresh SAMEClock producer; no grant/network/default-live or SafeBox import",
+  "wire_range": "Existing gate client deadlines are local native positive ints; guard_wire integer decoder has no narrower bound. Existing key MAX_SAFE_INT only; exact Python arithmetic, no truncation or extra cap."
+}

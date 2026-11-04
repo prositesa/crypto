@@ -1,0 +1,125 @@
+{
+ "label": "P5-E11-CONFIG-FIRST-X86",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/config/test_defaults.py::test_every_registered_default_is_covered_by_a_decision_row",
+  "failed: tests/unit/config/test_deferred_keys.py::test_the_table_is_not_empty_and_has_no_duplicate_name",
+  "failed: tests/unit/config/test_registry.py::test_every_human_only_namespace_is_class_h_and_never_reached_by_an_ai",
+  "failed: tests/unit/config/test_risk_keys.py::test_k9_their_deferred_neighbours_stay_deferred"
+ ],
+ "started_utc": "2026-11-04T19:51:02.228261+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 551276,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 40.2,
+   "tail": "{\"files\": 2046, \"directories\": 183, \"skipped\": 0}",
+   "files": 2046,
+   "directories": 183,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 5.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 779.2,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 4,
+     "passed": 4629
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/config/test_defaults.py::test_every_registered_default_is_covered_by_a_decision_row",
+      "kind": "failed",
+      "fingerprint": "92c2958ae4c3c7a97146dec76db7add8697c305ab8529eaf15a37ab6c4c1a74d",
+      "lines": [
+       "E       AssertionError: assert {'exec.report_wait_ms', 'exec.retry.entry_attempts', 'exec.intent.max_revisions', 'exec.retry.reduce_only_attempts', 'exec.indeterminate.recheck_ms', 'exec.retry.backoff_ms', 'exec.settle_window_ms', 'exec.fault.unknown_trip_count', 'exec.manual.symbol_lock', 'exec.fault.unknown_trip_window_s', 'exec.indeterminate.max_wait_s'} == set()",
+       "E",
+       "E         Extra items in the left set:",
+       "E         'exec.report_wait_ms'",
+       "E         'exec.intent.max_revisions'",
+       "E         'exec.retry.reduce_only_attempts'",
+       "E         'exec.indeterminate.recheck_ms'",
+       "E         'exec.retry.backoff_ms'",
+       "E         'exec.settle_window_ms'",
+       "E         'exec.manual.symbol_lock'",
+       "E         'exec.fault.unknown_trip_count'",
+       "E         'exec.retry.entry_attempts'",
+       "E         'exec.fault.unknown_trip_window_s'",
+       "E         'exec.indeterminate.max_wait_s'",
+       "E",
+       "E         Full diff:",
+       "E         - set()",
+       "E         + {",
+       "E         +     'exec.fault.unknown_trip_count',",
+       "E         +     'exec.fault.unknown_trip_window_s',",
+       "E         +     'exec.indeterminate.max_wait_s',",
+       "E         +     'exec.indeterminate.recheck_ms',",
+       "E         +     'exec.intent.max_revisions',",
+       "E         +     'exec.manual.symbol_lock',",
+       "E         +     'exec.report_wait_ms',",
+       "E         +     'exec.retry.backoff_ms',",
+       "E         +     'exec.retry.entry_attempts',",
+       "E         +     'exec.retry.reduce_only_attempts',",
+       "E         +     'exec.settle_window_ms',",
+       "E         + }"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_deferred_keys.py::test_the_table_is_not_empty_and_has_no_duplicate_name",
+      "kind": "failed",
+      "fingerprint": "836f6b684e6dea5ff7541e9ea6bd6d55ecf0fc8593be198fa8d11c8d678fdea0",
+      "lines": [
+       "E       AssertionError: assert 44 > 50",
+       "E        +  where 44 = len(['exec.http.write_timeout_ms', 'exec.resp_type.market_ioc_fok', 'deadman.enabled', 'deadman.countdown_ms', 'deadman.heartbeat_s', 'protect.preplace.enabled', 'protect.preplace.max_lead_ms', 'protect.watch.emergency_after_s', 'protect.watch.resume_grace_s', 'protect.watch.sweep_interval_s', 'recon.poll_s.api_permissions', 'exec.perm.poll_enabled', 'exec.perm.unknown_alert"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_registry.py::test_every_human_only_namespace_is_class_h_and_never_reached_by_an_ai",
+      "kind": "failed",
+      "fingerprint": "e6b4ef5d7f5954789c16c32ef72dba61f9ff0290a1729558425029fe6a2f63df",
+      "lines": [
+       "E       AssertionError: assert {'exec.manual.symbol_lock', 'risk.limits.', 'promo.', 'risk.guard.'} == {'risk.limits.', 'promo.', 'risk.guard.'}",
+       "E",
+       "E         Extra items in the left set:",
+       "E         'exec.manual.symbol_lock'",
+       "E",
+       "E         Full diff:",
+       "E           {",
+       "E         +     'exec.manual.symbol_lock',",
+       "E               'promo.',",
+       "E               'risk.guard.',",
+       "E               'risk.limits.',",
+       "E           }"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_risk_keys.py::test_k9_their_deferred_neighbours_stay_deferred",
+      "kind": "failed",
+      "fingerprint": "1129d72de4c4f8635c905c642f9f071d91e8b6362c64405bc4714b3c8852a914",
+      "lines": [
+       "E       AssertionError: assert {'exec.report_wait_ms', 'exec.intent.max_revisions', 'paper.fee.*'} <= {'paper.impact.coefficient', 'paper.fee.*', 'protect.preplace.enabled', 'runtime.disk.min_free_gb', 'exec.resp_type.market_ioc_fok', 'protect.preplace.max_lead_ms', 'runtime.dash.stepup_validity_s', 'protect.watch.emergency_after_s', 'notify.alive.interval_h', 'ui.default_book', 'protect.watch.res",
+       "E",
+       "E         Extra items in the left set:",
+       "E         'exec.intent.max_revisions'",
+       "E         'exec.report_wait_ms'"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

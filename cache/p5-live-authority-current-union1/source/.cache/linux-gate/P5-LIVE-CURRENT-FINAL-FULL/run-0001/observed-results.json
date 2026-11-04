@@ -1,0 +1,71 @@
+{
+ "label": "P5-LIVE-CURRENT-FINAL-FULL",
+ "run": "run-0001",
+ "head": "unknown",
+ "schema": "linux-gate-observed-v1",
+ "pytest": [
+  {
+   "id": "tests/safebox/gate/test_si5c_system.py::test_the_peer_matrix_on_real_sockets_and_kernel_uids[root.sock]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "9a294e1dc1d4d85a284e9725c9fdf200fc99fc4f2baa163499f88f92f14263d7",
+   "lines": [
+    "E           scripts.linux_uid_peer_fixture.FixtureError: native UID fixture refused"
+   ]
+  },
+  {
+   "id": "tests/safebox/gate/test_si5c_system.py::test_the_peer_matrix_on_real_sockets_and_kernel_uids[sbgk.sock]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "9a294e1dc1d4d85a284e9725c9fdf200fc99fc4f2baa163499f88f92f14263d7",
+   "lines": [
+    "E           scripts.linux_uid_peer_fixture.FixtureError: native UID fixture refused"
+   ]
+  },
+  {
+   "id": "tests/safebox/gate/test_si5c_system.py::test_the_peer_matrix_on_real_sockets_and_kernel_uids[web.sock]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "9a294e1dc1d4d85a284e9725c9fdf200fc99fc4f2baa163499f88f92f14263d7",
+   "lines": [
+    "E           scripts.linux_uid_peer_fixture.FixtureError: native UID fixture refused"
+   ]
+  }
+ ],
+ "mypy": [],
+ "skips": {
+  "A": {
+   "router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": 1
+  },
+  "B": {
+   "router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": 1
+  }
+ },
+ "skip_ids": {
+  "A": {
+   "router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": [
+    "tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_5_ms_p99_and_6_ms_p999"
+   ]
+  },
+  "B": {
+   "router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": [
+    "tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_5_ms_p99_and_6_ms_p999"
+   ]
+  }
+ },
+ "step_exits": {
+  "lint-imports": 0,
+  "lock-verify": 0,
+  "mypy": 0,
+  "pytest-A": 1,
+  "pytest-A:install": 0,
+  "pytest-A:snapshot": 0,
+  "pytest-B": 1,
+  "pytest-B:install": 0,
+  "pytest-B:snapshot": 0,
+  "ruff-check": 0,
+  "ruff-format": 0,
+  "tools:install": 0,
+  "tools:snapshot": 0
+ }
+}

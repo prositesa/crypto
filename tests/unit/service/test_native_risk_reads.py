@@ -110,6 +110,10 @@ def test_actual_financial_head_deletion_refuses_old_ram_snapshot(tmp_path: Path)
     with handoff_rig(tmp_path) as rig:
         reads = NativeRiskReads(rig.runtime, rig.durable)
         assert reads.states() is not None
+        # Deliberate external corruption of this disposable test DB, after its append-only fence.
+        rig.runtime.core_writer.call(
+            lambda writer: writer.execute("DROP TRIGGER risk_publication_no_delete")
+        )
         rig.runtime.core_writer.call(lambda writer: writer.execute("DELETE FROM risk_publication"))
         assert reads.states() is None
 

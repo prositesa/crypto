@@ -1,0 +1,84 @@
+[
+  {
+    "file": "native_status_roles.py",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\pyproject.toml",
+      "--stdin-filename",
+      "tests/probes/native_status_roles.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "file": "native_status_roles.py",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\pyproject.toml",
+      "--stdin-filename",
+      "tests/probes/native_status_roles.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "file": "prepare_fixture.py",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\pyproject.toml",
+      "--stdin-filename",
+      "tests/probes/prepare_fixture.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "file": "prepare_fixture.py",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\pyproject.toml",
+      "--stdin-filename",
+      "tests/probes/prepare_fixture.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "file": "runner-timing-proposal.py",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "--select",
+      "E,F,I",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\pyproject.toml",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\status-current-native-roles-20261101\\fixture-domain-diagnostic\\files\\runner-timing-proposal.py"
+    ],
+    "exit": 1,
+    "stdout": "line-too-long: Line too long (127 > 100)\n   --> C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\status-current-native-roles-20261101\\fixture-domain-diagnostic\\files\\runner-timing-proposal.py:357:101\n    |\n355 |     document = json.loads(args.prepared.read_text(encoding=\"utf-8\"))\n356 |     assert set(document) == set(\n357 |         \"format projection binding witness_pins host_pins image resource_sha256 projection_only native_executed source\".split()\n    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n358 |     )\n359 |     assert document[\"projection_only\"] is True and document[\"native_executed\"] is False\n    |\n\nline-too-long: Line too long (119 > 100)\n   --> C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\status-current-native-roles-20261101\\fixture-domain-diagnostic\\files\\runner-timing-proposal.py:391:101\n    |\n389 |     inspect_format = literal[:-1] + (\n390 |         ',\"pid_mode\":{{json .HostConfig.PidMode}},\"open_stdin\":{{json .Config.OpenStdin}},'\n391 |         '\"tty\":{{json .Config.Tty}},\"cap_drop\":{{json .HostConfig.CapDrop}},\"cpu_quota\":{{json .HostConfig.CpuQuota}},'\n    |                                                                                                     ^^^^^^^^^^^^^^^^^^^\n392 |         '\"cpu_period\":{{json .HostConfig.CpuPeriod}},\"nano_cpus\":{{json .HostConfig.NanoCpus}},\"cpuset_cpus\":{{json .HostConfig.Cpuse\u2026\n393 |     )\n    |\n\nline-too-long: Line too long (142 > 100)\n   --> C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\status-current-native-roles-20261101\\fixture-domain-diagnostic\\files\\runner-timing-proposal.py:392:101\n    |\n390 | \u2026_stdin\":{{json .Config.OpenStdin}},'\n391 | \u2026HostConfig.CapDrop}},\"cpu_quota\":{{json .HostConfig.CpuQuota}},'\n392 | \u2026ano_cpus\":{{json .HostConfig.NanoCpus}},\"cpuset_cpus\":{{json .HostConfig.CpusetCpus}}}'\n    |                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n393 | \u2026\n394 | \u2026\n    |\n\nFound 3 errors.\n",
+    "stderr": ""
+  }
+]

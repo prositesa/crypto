@@ -1,0 +1,40 @@
+{
+ "label": "P5-JOURNAL-CURRENT-AFFECTED",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-04T08:12:16.012377+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 205828,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 26.8,
+   "tail": "{\"files\": 2033, \"directories\": 183, \"skipped\": 0}",
+   "files": 2033,
+   "directories": 183,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 294.3,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 726
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

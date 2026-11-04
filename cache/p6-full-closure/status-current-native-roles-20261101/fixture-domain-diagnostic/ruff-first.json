@@ -1,0 +1,34 @@
+[
+  {
+    "file": "native_status_roles.py",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\pyproject.toml",
+      "--stdin-filename",
+      "tests/probes/native_status_roles.py",
+      "-"
+    ],
+    "exit": 1,
+    "stdout": "raise-within-try: Abstract `raise` to an inner function\n   --> tests\\probes\\native_status_roles.py:193:13\n    |\n191 |         native = loads_strict(data)\n192 |         if type(native) is not dict:\n193 |             raise ValueError(\"BRAIN_INSTALLATION_SCHEMA_REFUSED\")\n    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n194 |         document = cast(\"dict[str, object]\", native)\n195 |         digest = hashlib.sha256(data).hexdigest()\n    |\n\nFound 1 error.\n",
+    "stderr": ""
+  },
+  {
+    "file": "prepare_fixture.py",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\pyproject.toml",
+      "--stdin-filename",
+      "tests/probes/prepare_fixture.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  }
+]

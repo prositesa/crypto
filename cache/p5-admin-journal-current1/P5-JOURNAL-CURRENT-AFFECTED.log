@@ -1,0 +1,18 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_admin_journal.py tests/unit/service/test_admin_fills.py tests/unit/service/test_admin_reads.py tests/unit/service/test_admin_composition.py tests/unit/service/test_app.py::test_actual_public_factory_receives_same_settings_and_resolves_real_group tests/unit/service/test_execution_store.py::test_production_factory_binds_actual_runtime_with_validated_registered_wait_budget tests/unit/service/test_admin_api.py tests/unit/service/test_admin_unavailable_effects.py tests/safebox/gate/test_websock.py tests/architecture/test_import_contracts.py tests/architecture/test_import_contracts_sb.py tests/architecture/test_tripwires.py
+........................................................................ [  9%]
+........................................................................ [ 19%]
+........................................................................ [ 29%]
+........................................................................ [ 39%]
+........................................................................ [ 49%]
+........................................................................ [ 59%]
+........................................................................ [ 69%]
+........................................................................ [ 79%]
+........................................................................ [ 89%]
+........................................................................ [ 99%]
+......                                                                   [100%]
+726 passed in 292.26s (0:04:52)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-04T08:12:16.012377+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 205828, "steps": {"snapshot": {"exit": 0, "seconds": 26.8, "tail": "{\"files\": 2033, \"directories\": 183, \"skipped\": 0}", "files": 2033, "directories": 183, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 294.3, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 726}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN P5-JOURNAL-CURRENT-AFFECTED: pytest-B

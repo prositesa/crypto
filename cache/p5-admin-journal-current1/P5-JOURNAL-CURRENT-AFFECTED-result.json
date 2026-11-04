@@ -1,0 +1,98 @@
+{
+  "head": "48203adf6aec5087a8fbd2f8943e7e0953b467c8",
+  "archive_sha256": "a2b25ecea7d8ec864f7db6bdcd9560cf20b99a1682017e43def38d8781a50dd3",
+  "file_count": 2033,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P5-JOURNAL-CURRENT-AFFECTED",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/service/test_admin_journal.py",
+    "tests/unit/service/test_admin_fills.py",
+    "tests/unit/service/test_admin_reads.py",
+    "tests/unit/service/test_admin_composition.py",
+    "tests/unit/service/test_app.py::test_actual_public_factory_receives_same_settings_and_resolves_real_group",
+    "tests/unit/service/test_execution_store.py::test_production_factory_binds_actual_runtime_with_validated_registered_wait_budget",
+    "tests/unit/service/test_admin_api.py",
+    "tests/unit/service/test_admin_unavailable_effects.py",
+    "tests/safebox/gate/test_websock.py",
+    "tests/architecture/test_import_contracts.py",
+    "tests/architecture/test_import_contracts_sb.py",
+    "tests/architecture/test_tripwires.py"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-admin-journal-current1\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P5-JOURNAL-CURRENT-AFFECTED",
+    "--",
+    "tests/unit/service/test_admin_journal.py",
+    "tests/unit/service/test_admin_fills.py",
+    "tests/unit/service/test_admin_reads.py",
+    "tests/unit/service/test_admin_composition.py",
+    "tests/unit/service/test_app.py::test_actual_public_factory_receives_same_settings_and_resolves_real_group",
+    "tests/unit/service/test_execution_store.py::test_production_factory_binds_actual_runtime_with_validated_registered_wait_budget",
+    "tests/unit/service/test_admin_api.py",
+    "tests/unit/service/test_admin_unavailable_effects.py",
+    "tests/safebox/gate/test_websock.py",
+    "tests/architecture/test_import_contracts.py",
+    "tests/architecture/test_import_contracts_sb.py",
+    "tests/architecture/test_tripwires.py"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 329.10268259991426,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P5-JOURNAL-CURRENT-AFFECTED",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-11-04T08:12:16.012377+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 205828,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 26.8,
+        "tail": "{\"files\": 2033, \"directories\": 183, \"skipped\": 0}",
+        "files": 2033,
+        "directories": 183,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.6,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 294.3,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 726
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "13c1fe251b22f9c62d7b16445a94086d1ff96face33ff6fe7b250637ccd51f7f"
+}

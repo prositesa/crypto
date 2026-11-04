@@ -1,0 +1,126 @@
+{
+  "format": "p6.same-integrated-status-PID0-review.v1",
+  "at_utc": "2026-11-04T07:51:13.695283+00:00",
+  "reviewer": "/root/p7_integrated_review",
+  "scope": "Same integrated batch: actual original-role v2 bounded facts plus narrow committed STATUS-only native PID namespace decoder delta. No global peer/Root/authority relaxation or repeated full source audit.",
+  "state": "BOUNDED_PID_METADATA_SOURCE_REVIEW_CLOSED0_NATIVE_REPAIR_AND_WHOLE_EXPERIMENT_OPEN",
+  "source_review_complete": true,
+  "new_source_findings": [],
+  "source_head": "3ab9010c517d5be1c150672814099ff463e48411",
+  "merge_ready": false,
+  "whole_phase6": "OPEN",
+  "native_repair_accepted": false,
+  "pins": {
+    "claim_before_code": "64a61dc0a5884cf3c996889e6420daf43f3b42fa2cc1734b53b36e748a867490",
+    "repair_committed": "54c59338ce46401ff0d781d5b26bae8111675e394df4720ee29c5acd96ba6f03",
+    "RPC_before": "a6b6431d8c7927031d0ae0e944fbd35175a2680633d25d82d3378fb07175051e",
+    "RPC_after": "56b3f76a2cde0a42f95b87418c983511ef9d76a03372832e7f71154e87d8ec7e",
+    "test_before": "93431e1ab43d540cd9eb73ea905429c05e4c2a794c53fd2e58f17dda2ad107d2",
+    "test_after": "5048628984ecdb61cec0a1645c2d68ef6cc3a70e52befd401d777cd3a9acb16c",
+    "shared_server_unchanged": "3b8e22d83abbdcf3c81cb705f661468b9cb7046c9431bc25a8815ef0ef6f23ed",
+    "source_manifest": "1ad0f9612a1b27d97c7a40691c7d115d85d6695fded2774f995f7e92c32d628b",
+    "frozen_Git_count": 2227,
+    "frozen_ZIP": "900107df55fa1227163ebfebec48a9d0669a9a562d953f1bff3b0cb6a966a1f0"
+  },
+  "source_proof": {
+    "entire_original_RPC_module_AST_exact_after_removing_only_new_decoder_definitions_imports_PEER_and_restoring_old_server_import": true,
+    "StatusCurrentRpc_whole_class_AST_exact": true,
+    "all_5_old_test_functions_AST_exact": true,
+    "shared_server_bytes_exact": true,
+    "new_test_functions": 3,
+    "new_literal_cases": 12,
+    "source_diff": "RPC25added/1removed; tests44added; coordination10added/13removed is recorded separately. Actual integration PR48 full SIZE/final split remains OPEN."
+  },
+  "authority_and_lifetime_review": [
+    {
+      "source": "src/trader/sys/service/brain_status_rpc.py",
+      "lines": [
+        24,
+        30,
+        32,
+        34,
+        38,
+        40,
+        41,
+        42
+      ],
+      "conclusion": "Private local tuple decodes only exact native bytes of native3-int size. Negative PID/UID/GID or malformed/wrong byte type refuse. Actual socket must be exact AF_UNIX STREAM and SO_PEERCRED is read directly. PID0 is retained as namespace metadata, never supplied in request, never used as process/Root authority."
+    },
+    {
+      "source": "src/trader/sys/service/brain_status_rpc.py",
+      "lines": [
+        62,
+        65,
+        90,
+        109,
+        110,
+        112,
+        116,
+        117,
+        119,
+        125,
+        126,
+        132
+      ],
+      "conclusion": "Actual CoreUID1001/listener custody, exact callerUID1120 before bytes and again before query, immutable absolute frame deadline, closed frame+EOF, current pending intent/producer/query owner, native peer tuple and listener revalidation, and owned FD/task cleanup are class-AST exact. Accepting PID0 cannot admit UID1000 or bypass currentness."
+    },
+    {
+      "source": "src/trader/sys/service/server.py",
+      "lines": [
+        102,
+        107,
+        110,
+        116,
+        579,
+        585,
+        586
+      ],
+      "conclusion": "Generic PeerIdentity still refuses PID<=0 and shared server bytes are exact. Existing separate Brain _brain_peer already permits nonnegative PID as metadata with native UID, consistent with status_core_custody._peer:39-48 exactUID1001/nonnegativePID. No global Core/Root helper/process authority exception."
+    },
+    {
+      "source": "tests/unit/service/test_brain_status_rpc.py",
+      "lines": [
+        175,
+        184,
+        205
+      ],
+      "conclusion": "New DATA codec cases cover0/positive and unchanged UID role separation, eight malformed/negative records, actual Unix socketpair credentials and DGRAM refusal, and retained generic PeerIdentity(0,..) refusal. Old wrong-role-before-read tests are unchanged. These cases alone do not prove actual cross-container success."
+    }
+  ],
+  "actual_original_v2": {
+    "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\status-current-native-roles-20261101\\parent\\P6-STATUS-ROLES-V2\\result.json",
+    "result_sha256": "2c0523007b392dfb8927d19f51f684dcb533fe61c3d127387000c4db41032a56",
+    "captured_events_sha256": "fde94da882709704f1e5c193744f143167de452b98062a037b1b68dde7bd128d",
+    "core_log_sha256": "e62825c59adc48db6e72a0b5863ba1c77f0ebffd9c93fe4e0ffb20a7c1b1f949",
+    "sbox_log_sha256": "202f3b2e86f39d667b9f5be4494826da90a35fe6e96da0955f87f15bfa09fb81",
+    "captured_rows_match_raw_logs": true,
+    "qualified": false,
+    "resource_cleanup": true,
+    "source_image_instrumentation_held": true,
+    "both_containers_profile_qualification_held": true,
+    "own_2_CID_and_2_volume_removed": true,
+    "native_facts": [
+      "Actual separate PID namespaces Core pid:[4026532533] and SBox pid:[4026532607] with no PID override",
+      "Core native role1001/GIDs1001/groups1004+1110/capsall0/NNP1 and SafeBox1120/GIDs1120/group1110/capsall0/NNP1",
+      "Metadata-only first connection actual SO_PEERCRED[0,1120,1120]; unchanged shared Core reader returns ValueError and closes probeFD",
+      "Actual SafeBox RO custody passed, genuine production query2 returned ConnectionResetError and no observation; actual1120 role closes",
+      "Actual1000 control EOF is native refusal only, not isolated UID proof under original common PID guard",
+      "Both actual driver.final FD/proc/child/source/work/root/mount/private-mount/instrumentation census true"
+    ],
+    "independent_failure_limit": "Whole v2 independently fails Core fixture lifecycle: no core.done or Core role.closed, root.done positive=false/owned_children_reaped=false with login1/status1, ExceptionGroup; SafeBox query false and Root exit1. Actual underlying Core exception chain is not captured here. Do not turn the separately observed PID0 reader branch into proof of the entire query2 failure path or the whole native case. No whole-v2 causal qualification/positive acceptance."
+  },
+  "scope_and_plan": "Claim precedes product edit and pins effective Brain854c. This is a correction of STATUS local kernel metadata decoding under existing exact UID1120 role, not a new caller/public verb/MATRIX/grant, shared PeerIdentity waiver, Root process predicate, paid/LIVE action, or desired-pin-as-measurement. Native query/factory/release/installation/Runner/HUMAN DATA limitations remain.",
+  "required_followup": [
+    "Parent owns terminal focused RPC/status_scope/import/tripwire result; currently frozen result state RUNNING, before[] only. No repair native PASS credited.",
+    "Rebind unchanged actual-role witness to exact3ab/2226 execution projection only, refresh actual reader label to trader.sys.service.brain_status_rpc.peer_identity; all other native positive/refusal/resource/cleanup conjuncts stay.",
+    "Core fixture closure/reaping/permit-retirement failure remains separate OPEN; no product timeout relaxation or accepting leftover permits. Actual successful query/EOF/current identity alone cannot waive failed Core closure.",
+    "No wholePhase6/finalSIZE/full-policy cache static/factory/approved release/SI9/P0/ARM/target/fullgate/merge acceptance."
+  ],
+  "reviewer_actions": {
+    "WT_source_docs_Git_edits": 0,
+    "native_Docker_router_provider_or_test_execution": 0,
+    "project_imports": 0,
+    "new_reviewers": 0,
+    "writes": "cache receipts and same-report exact backup only"
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "format": "p6.same-integrated-PID0-current-input-and-x86.v1",
+  "at_utc": "2026-11-04T07:54:05.427107+00:00",
+  "reviewer": "/root/p7_integrated_review",
+  "state": "SOURCE_AND_CHANGED_INPUT_BINDING_CLOSED0_X86_FOCUSED430_QUALIFIED_ONLY_ARM_AND_NATIVE_ROLES_OPEN",
+  "merge_ready": false,
+  "whole_phase6": "OPEN",
+  "new_source_findings": [],
+  "prior_source_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\status-current-native-roles-20261101\\pid-zero-repair\\INTEGRATED-PID0-SOURCE-AND-V2-ACTUAL-REVIEW.json",
+    "sha256": "c572615961ffe69994660e8acd224b19b74b817c02af453d526580ce1b5b7f0d"
+  },
+  "current_binding": {
+    "READY_sha256": "277be92e24bfb6bc84b1aaa119adee12269b836d98e376815ca471368f8e6a0a",
+    "PREPARED_sha256": "985f8a09f2cd49082dc523159ca317c573cba0489149b4d56a3743af8eedcd55",
+    "head": "3ab9010c517d5be1c150672814099ff463e48411",
+    "runner_sha256": "93a6e2ae1da3993418ed14f0d87f23dc49720d4d58057a55f615d2072b8528c9",
+    "driver_sha256": "d276129aac561f3174cfe441a0bf4a096dd152cc4aad538ce202d0e1a5b9afe5",
+    "prepare_sha256": "0bd1d3c5afb6b896f07102f97fa827598f32b91acd4355fed23451378a62c9d9",
+    "judge_sha256": "582643013c5fe4bfda56c8043c2bffb3bce92be64d2464a244fa2d9f982e8b24",
+    "role_and_all_other_witness_bytes_exact_v2": true
+  },
+  "independent_exact_delta": {
+    "prepare": "Only BASE plus HEAD/base-manifest/base-ZIP top-level constants changed; every function/class AST exact. Same actual source validator rejects excluded/extra member names before body reads.",
+    "judge": "Exactly one string literal changes trader.sys.service.server to trader.sys.service.brain_status_rpc, reflecting actual local production function module. Whole AST is exact after reversing that one literal; name peer_identity, accepted=true, exception_class=None, actual query2/UID/custody/reap/EOF/source/resource positive AND guards unchanged.",
+    "runner_driver": "Both byte exact to reviewed v2, including actual Windows bind normalization and separate qualification_held guard.",
+    "bounds": "Same metadata-only connection1, actual production query2, UID1000 negative, R/F barriers, 15s command/5s request/300s case/six7200s slots, actual owned PID/FD/mount/source/2CID+2volume cleanup conjuncts. No Core fixture lifecycle waiver or trace/approval adaptation."
+  },
+  "new_source_projection": {
+    "base_Git_files": 2227,
+    "base_manifest_sha256": "1ad0f9612a1b27d97c7a40691c7d115d85d6695fded2774f995f7e92c32d628b",
+    "base_ZIP_sha256_identity_only": "900107df55fa1227163ebfebec48a9d0669a9a562d953f1bff3b0cb6a966a1f0",
+    "execution_files": 2226,
+    "manifest_sha256": "dde9a63e598591f6c6a7407a9f49b8dd077e591b5805e2f5b8e62de0c157cdca",
+    "ZIP_sha256": "b833bb20848dfb3ada18dd224df083afb0fd8e1e2654eb9c05f006704fcd002e",
+    "actual_all_file_and_ZIP_member_hashes_checked": true,
+    "delta_vs_59e": [
+      "docs/HANDOFF.md",
+      "src/trader/sys/service/brain_status_rpc.py",
+      "tests/unit/service/test_brain_status_rpc.py"
+    ],
+    "excluded": [
+      "deploy/router/bootstrap.toml"
+    ],
+    "excluded_body_read_copied_or_hashed": false,
+    "all_host_and_witness_pins_held": true,
+    "qualification": "Execution projection only; no full-Git/bootstrap/deployed-image acceptance."
+  },
+  "actual_x86_focused": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/p6-pid-zero-repair1/P6-STATUS-NAMESPACE-PEER-AFFECTED-result.json",
+    "sha256": "4a6d71d5d2d173f4303b7f16bacc2344b3ecb892fc7d063e01e2057b4b804c19",
+    "raw_sha256": "fef5e4a6062e87640eaa495ff7c5716940ac066ed89dc10732e1a50769dc5af8",
+    "head": "3ab9010c517d5be1c150672814099ff463e48411",
+    "native": "x86_64/Python3.14.8/legB",
+    "state": "QUALIFIED_FOCUSED_ONLY",
+    "passed": 430,
+    "other_outcomes": 0,
+    "deselected": 0,
+    "skip_count": 0,
+    "snapshot_files": 2227,
+    "snapshot_skipped": 0,
+    "before": [],
+    "after": [],
+    "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "archive_sha256": "900107df55fa1227163ebfebec48a9d0669a9a562d953f1bff3b0cb6a966a1f0",
+    "selectors": [
+      "tests/unit/service/test_brain_status_rpc.py",
+      "tests/architecture/test_status_current_scope.py",
+      "tests/architecture/test_import_contracts.py",
+      "tests/architecture/test_tripwires.py"
+    ],
+    "summary_head": "unknown retained; outer frozen-source head/full manifest/ZIP identity bridge supplies exact source identity, not inner head inference.",
+    "bound": "Unit/component+architecture focus only; no actual cross-container positive/ARM/whole gate accepted."
+  },
+  "preserved_failures": [
+    "Original first wrapper7ef88 remains UNQUALIFIED before roles/query; recovered own-resource absence separately proved.",
+    "Original whole v2 result2c05 remains UNQUALIFIED: actual metadata[0,1120,1120]/readerValueError and genuine query2 reset retained, Core ExceptionGroup/reapfalse/permits1+1 independently OPEN.",
+    "No old failed result relabelled by source repair/x86430 or safe cleanup."
+  ],
+  "open": [
+    "Parent ARM430 terminal result",
+    "Parent current native role experiment terminal/raw: actual new reader + query2 and complete Core closure required together; no PID0 assumptions",
+    "Cache1854 SIZE/full-policy static debt and actual final P6 split/current authoritative full gates/approved installation/factory/HUMAN/Runner/STATUS/SI9/P0/target/phase/merge acceptance"
+  ],
+  "reviewer_actions": {
+    "native_tests_Docker_Git_source_or_WT_actions": 0,
+    "project_imports": 0,
+    "new_reviewers": 0,
+    "writes": "cache-only receipt/shared report exact backup"
+  }
+}

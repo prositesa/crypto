@@ -1,0 +1,13 @@
+unformatted: File would be reformatted
+   --> .cache\p6-full-closure\status-current-native-roles-20261101\parent-product-repair\judge.py:202:12
+    |
+201 |     reader = closed(probe["reader"], "module name accepted exception_class")
+    -     assert reader["module"] == "trader.sys.service.brain_status_rpc" and reader["name"] == "peer_identity"
+202 +     assert (
+203 +         reader["module"] == "trader.sys.service.brain_status_rpc"
+204 +         and reader["name"] == "peer_identity"
+205 +     )
+206 |     assert reader["accepted"] is True and reader["exception_class"] is None
+    |
+
+1 file would be reformatted, 3 files already formatted

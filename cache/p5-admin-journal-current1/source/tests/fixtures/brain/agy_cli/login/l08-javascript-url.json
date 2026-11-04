@@ -1,0 +1,23 @@
+{
+ "scenario": "L08",
+ "provider": "agy_cli",
+ "title": "a javascript: URL on the sign-in screen",
+ "provenance": "SYNTHETIC",
+ "source": "brain plan B6 (sign-in refusals, M61, M68); P78-2 design note, task T2",
+ "derivation": "a script URL has no host and is refused by its scheme",
+ "input": {
+  "pty_lines": [
+   "Open javascript:alert(document.cookie)"
+  ],
+  "slots": []
+ },
+ "expect": {
+  "url_ok": false,
+  "refusal": "SCHEME",
+  "refused_host": null,
+  "paste_prompt": false,
+  "password_prompt": false,
+  "token_shaped": false,
+  "success": false
+ }
+}

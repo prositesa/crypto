@@ -1,4 +1,7 @@
-"""Three actual child processes honour PYTHONHASHSEED; equal trace bytes are the oracle."""
+"""Three actual child processes honour PYTHONHASHSEED; equal trace bytes are the oracle.
+
+The trace holds the FakeBinance, FakeBybit and FakeOKX scenarios (E6, mv-design MV11).
+"""
 
 import json
 import os
@@ -31,3 +34,6 @@ def test_wire_truth_is_identical_under_three_actual_hash_seeds() -> None:
     assert len({record["hash_probe"] for record in records}) == 3
     assert len({record["sha256"] for record in records}) == 1
     assert records[0]["trace"] == records[1]["trace"] == records[2]["trace"]
+    venues = json.loads(str(records[0]["trace"]))
+    assert sorted(venues) == ["binance", "bybit", "okx"]
+    assert all(venues[name] for name in venues)

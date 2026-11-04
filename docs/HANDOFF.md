@@ -23,6 +23,8 @@ historical entries are removed, user 2026-10-31).
 
 ## Now (current entries only; 2026-11-04)
 
+- **P5 E5 existing-only EJ race CAUSAL BASELINE (ROOT01a187fc / win-naji):** SAMEreview staticMAJORpreflight→normalEJcreation; actualnormal4ae/Safety34e unchanged. Added immutablev4/26d7 one realfile loss immediatelyafterpreflight/realclassconstructor; actualreturnedowners closed even expectedDIDNOTRAISE. RootnativebaselineNEXT (x86actualkernel qualifies; no ARMmask). Candidateexisting-onlyrepairdb10/201diff/staticGREEN cachedONLY, not adopted beforeactualRED. No sourceguard/oracle weakening; wholephaseOPEN.
+
 - **P5 E17 owned emergency/control lifetime CURRENT (ROOT01a187fc / win-naji):** Actual43bd+bootstrapdata-path foreignStore guard; source+tests414/SIZE_HELD/static3GREEN/native10NEXT. Separate reusable kernel boot goal claimed; currentbootinit/rotation+actualappbinding/gates/reviewOPEN. No automaticrepair/provision/restore/LIVE.
 
 - **P6 current final2 fixture repair CURRENT (ROOT01a187fc / win-naji):** Actualv2662fARM3PASS2FAILcb4f6190/source2230packcleanupheld; prioraff7ARM10PASS retained/exactpassinghelperinputsheld. Final2fail atnewfixtureACCOUNT_ACTIVATE omitted mandatoryswitch_reason; RootaddsONLYSwitchReason.OTHER requiredbyexistingclosedwire/table. Alltestfunctions/asserts/params/payloads/deadlinesASTexact exceptnewfixturehelpercall; no productionguard/schema change/staticchanged1GREEN. NEXTactualONLYfinal2 thencurrentinputs/SAMEreview/gates/factory/P0; no fresh15wholeclaim/whole6OPEN.

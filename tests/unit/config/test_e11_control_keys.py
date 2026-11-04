@@ -35,6 +35,8 @@ DEFAULTS: Final[dict[str, object]] = {
 
 def test_existing_report_default_and_tuple_are_preserved_and_e11_is_single_definition() -> None:
     assert PHASE_5_REPORT_KEYS == (EXEC_REPORT_WAIT_MS,)
+    registry = default_registry()
+    assert registry.parse_value(registry.resolve("exec.retry.reduce_only_attempts"), "99") == 99
     assert EXEC_REPORT_WAIT_MS.default.value == 8000
     assert {key.name: key.default.value for key in PHASE_5_CONTROL_KEYS} == DEFAULTS
     assert not DEFAULTS.keys() & {key.name for key in DEFERRED_KEYS}
@@ -97,6 +99,7 @@ def test_allowed_human_overrides_reach_actual_settings_without_coercion(
         ("exec.retry.entry_attempts", "1"),
         ("exec.retry.entry_attempts", "false"),
         ("exec.retry.reduce_only_attempts", "-1"),
+        ("exec.retry.reduce_only_attempts", "100"),
         ("exec.fault.unknown_trip_count", "0"),
         ("exec.fault.unknown_trip_window_s", "9007199254740992"),
         ("exec.manual.symbol_lock", "1"),

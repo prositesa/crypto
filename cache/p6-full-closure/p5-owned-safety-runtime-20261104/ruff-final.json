@@ -1,0 +1,14 @@
+[
+  {
+    "path": "src/trader/sys/service/safety_runtime.py",
+    "exit": 1,
+    "stdout": "undefined-name: Undefined name `result`\n   --> src\\trader\\sys\\service\\safety_runtime.py:170:29\n    |\n168 |             control = ControlRuntime(store, emergency, store.clock)\n169 |             owned.callback(control.close)\n170 |             self._settings, result._store, result._clock = settings, store, store.clock\n    |                             ^^^^^^\n171 |             self._limits, result._boot, result._closed = limits, boot, False\n172 |             self._emergency, result._control = emergency, control\n    |\n\nundefined-name: Undefined name `result`\n   --> src\\trader\\sys\\service\\safety_runtime.py:170:44\n    |\n168 |             control = ControlRuntime(store, emergency, store.clock)\n169 |             owned.callback(control.close)\n170 |             self._settings, result._store, result._clock = settings, store, store.clock\n    |                                            ^^^^^^\n171 |             self._limits, result._boot, result._closed = limits, boot, False\n172 |             self._emergency, result._control = emergency, control\n    |\n\nundefined-name: Undefined name `result`\n   --> src\\trader\\sys\\service\\safety_runtime.py:171:27\n    |\n169 |             owned.callback(control.close)\n170 |             self._settings, result._store, result._clock = settings, store, store.clock\n171 |             self._limits, result._boot, result._closed = limits, boot, False\n    |                           ^^^^^^\n172 |             self._emergency, result._control = emergency, control\n173 |             self._check()\n    |\n\nundefined-name: Undefined name `result`\n   --> src\\trader\\sys\\service\\safety_runtime.py:171:41\n    |\n169 |             owned.callback(control.close)\n170 |             self._settings, result._store, result._clock = settings, store, store.clock\n171 |             self._limits, result._boot, result._closed = limits, boot, False\n    |                                         ^^^^^^\n172 |             self._emergency, result._control = emergency, control\n173 |             self._check()\n    |\n\nundefined-name: Undefined name `result`\n   --> src\\trader\\sys\\service\\safety_runtime.py:172:30\n    |\n170 |             self._settings, result._store, result._clock = settings, store, store.clock\n171 |             self._limits, result._boot, result._closed = limits, boot, False\n172 |             self._emergency, result._control = emergency, control\n    |                              ^^^^^^\n173 |             self._check()\n174 |             self._owned = owned.pop_all()\n    |\n\nFound 5 errors.\n",
+    "stderr": ""
+  },
+  {
+    "path": "tests/unit/service/test_safety_runtime.py",
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  }
+]

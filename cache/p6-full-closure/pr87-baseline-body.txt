@@ -1,0 +1,5 @@
+This branch preserves the native risk read baseline, including the real held-publication-lock failure. Its head 9397474c91b3b95b9ce6547ce2c2c3f9c2eaadb5 is not the repaired implementation.
+
+The baseline lock case fails on native ARM (b4cf76); the nonblocking implementation and its fixture companion continue on codex/p5-native-risk-reads-nonblocking at bbe785f00a4a84f1a7e4bc4086ac703b861fe3dd. That branch has bounded native validation, while final source size, dependency integration, full gates, service binding and acceptance remain open.
+
+Keep this pull request as a draft preservation pointer. It is not ready to merge or enable auto-merge. No source or original failed evidence has been discarded.

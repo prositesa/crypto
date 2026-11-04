@@ -1,0 +1,40 @@
+{
+ "label": "P5-RISK-FULL-INTERRUPTED-GUARD-CASES",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-04T13:44:27.139252+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 138772,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 25.0,
+   "tail": "{\"files\": 2035, \"directories\": 183, \"skipped\": 0}",
+   "files": 2035,
+   "directories": 183,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 55.5,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 2
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

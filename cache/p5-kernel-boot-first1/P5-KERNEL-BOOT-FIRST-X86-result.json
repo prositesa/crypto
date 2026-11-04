@@ -1,0 +1,80 @@
+{
+  "head": "cec496555b45b1f86cf44680d4f0a65a3cfbfdbc",
+  "archive_sha256": "45e7a1b68c9059bd75db274cd9ffb55ebabf35e8c2f32284d73b441bdd1ed711",
+  "file_count": 2035,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P5-KERNEL-BOOT-FIRST-X86",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/service/test_kernel_boot.py",
+    "tests/architecture/test_import_contracts.py",
+    "tests/architecture/test_tripwires.py"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-kernel-boot-first1\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P5-KERNEL-BOOT-FIRST-X86",
+    "--",
+    "tests/unit/service/test_kernel_boot.py",
+    "tests/architecture/test_import_contracts.py",
+    "tests/architecture/test_tripwires.py"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 328.56080420000944,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P5-KERNEL-BOOT-FIRST-X86",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-11-04T13:57:24.746361+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 122356,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 23.9,
+        "tail": "{\"files\": 2035, \"directories\": 183, \"skipped\": 0}",
+        "files": 2035,
+        "directories": 183,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.7,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 280.8,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 416
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "ebc1bc29c5356866ede79fcac1ef2f4a2e37642ec63851dbf230fe71e3dcf8e4"
+}

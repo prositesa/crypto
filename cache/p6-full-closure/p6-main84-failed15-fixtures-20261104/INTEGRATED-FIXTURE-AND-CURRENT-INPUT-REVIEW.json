@@ -1,0 +1,480 @@
+{
+  "format": "same-integrated-P6-fixture-source-native-input-review.v1",
+  "at_utc": "2026-11-04T13:43:26.456094+00:00",
+  "reviewer": "/root/p7_integrated_review",
+  "status": "CLOSED0_BOUNDED_FIXTURE_SOURCE_AND_STAGED_NATIVE_INPUT_SCOPE_ONLY",
+  "merge_ready": false,
+  "phase_closed": false,
+  "head": "2cf058279748e0244362ff025ff6858853e6fea6",
+  "ZIP_sha256": "d7b0b344862dff6f7f8cf87fb246c894b6cdc1456490ef8c591e5a947d0c2ab6",
+  "prior_source_main_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\status-current-native-roles-20261101\\current-main84-integration\\INTEGRATED-SOURCE-INPUT-DISPOSITION.json",
+    "sha256": "3a7bc499ba070325c2e1973ffa5207b4252b4bd8bf0b22ca959c7755ec386351"
+  },
+  "native_results": {
+    "original_x86": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-current-main84-affected1\\P6-MAIN84-AFFECTED-result.json",
+      "sha256": "ff30ff4619ee084efe28732a71162d9b35b47fdc01b4a1bfcbee621fa9c72116",
+      "head": "c3df3a10f45e7f253511b08e6a450c5baf685f30",
+      "ZIP_sha256": "890d3dc0b13a52974118e37ad63d81f53f7fdaa1521e06858dcb71b9c3cc8bb0",
+      "state": "RED_OR_UNQUALIFIED",
+      "qualified_original": false,
+      "exit": 1,
+      "outcomes": {
+        "failed": 15,
+        "passed": 2426
+      },
+      "raw_sha256": "8fb92136af420a506dbb0ed1016f2227186c11a555c7f944a3173749e8b77a67",
+      "after": [],
+      "failures": [
+        "tests/unit/service/test_brain_account_context.py::test_runtime_publication_refusal_sends_nothing_and_keeps_durable_debit",
+        "tests/unit/service/test_brain_account_production.py::test_actual_admin_fsync_context_then_relay_and_durable_reopen[False]",
+        "tests/unit/service/test_brain_account_production.py::test_actual_admin_fsync_context_then_relay_and_durable_reopen[True]",
+        "tests/unit/service/test_brain_account_production.py::test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_lineage[native-identity]",
+        "tests/unit/service/test_brain_account_production.py::test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_lineage[context-write]",
+        "tests/unit/service/test_brain_account_production.py::test_actual_unlink_retirement_debt_relays_cancel_but_never_applied_and_releases_owners",
+        "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_restart_revokes_durable_login_before_admission_and_new_human_start[False]",
+        "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_restart_revokes_durable_login_before_admission_and_new_human_start[True]",
+        "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[admin-lineage]",
+        "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[add-lineage]",
+        "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[session]",
+        "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[foreign-alias]",
+        "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[malformed]",
+        "tests/unit/service/test_brain_installation_refresh.py::test_transient_hold_preserves_queue_debit_pending_result_and_cancel",
+        "tests/unit/service/test_brain_installation_refresh.py::test_source_lost_after_real_durable_reserve_never_sends_or_refunds"
+      ],
+      "source_image_before_after_held": true
+    },
+    "original_ARM": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-current-main84-affected1\\P6-MAIN84-CURRENT-ARM-router-result.json",
+      "sha256": "ece997343ba914b86f9fb43cbff0b480d39ceb0e42e46b973530fe2af8b41b0a",
+      "head": "c3df3a10f45e7f253511b08e6a450c5baf685f30",
+      "ZIP_sha256": "890d3dc0b13a52974118e37ad63d81f53f7fdaa1521e06858dcb71b9c3cc8bb0",
+      "state": "RED_OR_UNQUALIFIED",
+      "qualified_original": false,
+      "exit": 1,
+      "outcomes": {
+        "failed": 15,
+        "passed": 2426
+      },
+      "raw_sha256": "aaa5a74e87ff4faa668809cd48db16a00e7c7d07daee0f655d85556768345512",
+      "after": [],
+      "failures": [
+        "tests/unit/service/test_brain_account_context.py::test_runtime_publication_refusal_sends_nothing_and_keeps_durable_debit",
+        "tests/unit/service/test_brain_account_production.py::test_actual_admin_fsync_context_then_relay_and_durable_reopen[False]",
+        "tests/unit/service/test_brain_account_production.py::test_actual_admin_fsync_context_then_relay_and_durable_reopen[True]",
+        "tests/unit/service/test_brain_account_production.py::test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_lineage[native-identity]",
+        "tests/unit/service/test_brain_account_production.py::test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_lineage[context-write]",
+        "tests/unit/service/test_brain_account_production.py::test_actual_unlink_retirement_debt_relays_cancel_but_never_applied_and_releases_owners",
+        "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_restart_revokes_durable_login_before_admission_and_new_human_start[False]",
+        "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_restart_revokes_durable_login_before_admission_and_new_human_start[True]",
+        "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[admin-lineage]",
+        "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[add-lineage]",
+        "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[session]",
+        "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[foreign-alias]",
+        "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[malformed]",
+        "tests/unit/service/test_brain_installation_refresh.py::test_transient_hold_preserves_queue_debit_pending_result_and_cancel",
+        "tests/unit/service/test_brain_installation_refresh.py::test_source_lost_after_real_durable_reserve_never_sends_or_refunds"
+      ],
+      "source_projection2230_all_members_independently_SHA_exact": true,
+      "packet_sha256": "93b75ae8833b6bbf0ab04c4badb978024af5938cb639d3cbd78c33a53441c51f",
+      "job": {
+        "schema": "linux-gate-router-job-v1",
+        "label": "P6-MAIN84-CURRENT-ARM",
+        "mode": "pytest",
+        "leg": "B",
+        "args": [
+          "tests/unit/service/test_admin_api.py",
+          "tests/unit/service/test_admin_composition.py",
+          "tests/unit/service/test_admin_fills.py",
+          "tests/unit/service/test_admin_journal.py",
+          "tests/unit/service/test_admin_reads.py",
+          "tests/unit/service/test_admin_unavailable_effects.py",
+          "tests/unit/service/test_admin_wire.py",
+          "tests/unit/service/test_admin_wiring.py",
+          "tests/unit/service/test_app.py",
+          "tests/unit/service/test_brain_account_context.py",
+          "tests/unit/service/test_brain_account_production.py",
+          "tests/unit/service/test_brain_account_status.py",
+          "tests/unit/service/test_brain_account_status_transport.py",
+          "tests/unit/service/test_brain_clock_domain.py",
+          "tests/unit/service/test_brain_context_crash.py",
+          "tests/unit/service/test_brain_context_startup_recovery.py",
+          "tests/unit/service/test_brain_context_temporary.py",
+          "tests/unit/service/test_brain_guarded_clock.py",
+          "tests/unit/service/test_brain_installation.py",
+          "tests/unit/service/test_brain_installation_factory.py",
+          "tests/unit/service/test_brain_installation_refresh.py",
+          "tests/unit/service/test_brain_status_current.py",
+          "tests/unit/service/test_brain_status_framing.py",
+          "tests/unit/service/test_brain_status_listener.py",
+          "tests/unit/service/test_brain_status_listener_recovery.py",
+          "tests/unit/service/test_brain_status_query.py",
+          "tests/unit/service/test_brain_status_rpc.py",
+          "tests/unit/service/test_brain_status_rpc_admission.py",
+          "tests/unit/service/test_execution_store.py",
+          "tests/unit/service/test_health_wire.py",
+          "tests/unit/service/test_selfcheck.py",
+          "tests/unit/service/test_server.py",
+          "tests/unit/service/test_server_admin.py",
+          "tests/unit/service/test_trade_rates.py",
+          "tests/architecture/test_ctl_risk_scope.py",
+          "tests/architecture/test_exec_static.py",
+          "tests/architecture/test_import_contracts.py",
+          "tests/architecture/test_import_contracts_mv.py",
+          "tests/architecture/test_import_contracts_sb.py",
+          "tests/architecture/test_plans_static.py",
+          "tests/architecture/test_process_boundaries.py",
+          "tests/architecture/test_risk_static.py",
+          "tests/architecture/test_source_text.py",
+          "tests/architecture/test_status_current_scope.py",
+          "tests/architecture/test_tripwires.py",
+          "tests/architecture/test_venue_static.py",
+          "tests/architecture/test_working_limits_writers.py",
+          "tests/safebox/gate/test_websock.py"
+        ],
+        "venv": "de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817",
+        "files": 2230
+      },
+      "remote_removed": true,
+      "bootstrap_body_read_copied": false,
+      "full_Git_bootstrap_image_acceptance": false
+    },
+    "v1_x86": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-main84-failed15-repair1\\P6-MAIN84-FAILED15-REPAIR-X86-result.json",
+      "sha256": "2c4da19dd8d465476165ce3a94fa864f60b47cf2ec1885de40af15ae6fe188a9",
+      "head": "aff7bf3bab6c7df0d2e2ceef29d59c3001fa4446",
+      "ZIP_sha256": "03372d136c338b9ad53ca880cf7b603cd260bfe263f5b2418af4e7eb764223b2",
+      "state": "RED_OR_UNQUALIFIED",
+      "qualified_original": false,
+      "exit": 1,
+      "outcomes": {
+        "failed": 5,
+        "passed": 10
+      },
+      "raw_sha256": "bf9557d24e3a07997ccbb308a5ea65d75e83edb26d216752aad9fef19be3a462",
+      "after": [],
+      "failures": [
+        "tests/unit/service/test_brain_account_production.py::test_actual_unlink_retirement_debt_relays_cancel_but_never_applied_and_releases_owners",
+        "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_restart_revokes_durable_login_before_admission_and_new_human_start[False]",
+        "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_restart_revokes_durable_login_before_admission_and_new_human_start[True]",
+        "tests/unit/service/test_brain_installation_refresh.py::test_transient_hold_preserves_queue_debit_pending_result_and_cancel",
+        "tests/unit/service/test_brain_installation_refresh.py::test_source_lost_after_real_durable_reserve_never_sends_or_refunds"
+      ],
+      "source_image_before_after_held": true
+    },
+    "v1_ARM": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-main84-failed15-repair1\\P6-MAIN84-FAILED15-REPAIR-ARM-router-result.json",
+      "sha256": "e0fdb063f8bf565e33b37af9ac85a0285ed00ce4be9c1d844aba6deacd20333b",
+      "head": "aff7bf3bab6c7df0d2e2ceef29d59c3001fa4446",
+      "ZIP_sha256": "03372d136c338b9ad53ca880cf7b603cd260bfe263f5b2418af4e7eb764223b2",
+      "state": "RED_OR_UNQUALIFIED",
+      "qualified_original": false,
+      "exit": 1,
+      "outcomes": {
+        "failed": 5,
+        "passed": 10
+      },
+      "raw_sha256": "d5a06c0e2f7998287e0fff619dc72f4145a478ab08fdb6faa372b54affcb5584",
+      "after": [],
+      "failures": [
+        "tests/unit/service/test_brain_account_production.py::test_actual_unlink_retirement_debt_relays_cancel_but_never_applied_and_releases_owners",
+        "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_restart_revokes_durable_login_before_admission_and_new_human_start[False]",
+        "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_restart_revokes_durable_login_before_admission_and_new_human_start[True]",
+        "tests/unit/service/test_brain_installation_refresh.py::test_transient_hold_preserves_queue_debit_pending_result_and_cancel",
+        "tests/unit/service/test_brain_installation_refresh.py::test_source_lost_after_real_durable_reserve_never_sends_or_refunds"
+      ],
+      "source_projection2230_all_members_independently_SHA_exact": true,
+      "packet_sha256": "a43cd076e1beac1884793e9e348d960b5d216acba0b72173552b1f780162d26c",
+      "job": {
+        "schema": "linux-gate-router-job-v1",
+        "label": "P6-MAIN84-FAILED15-REPAIR-ARM",
+        "mode": "pytest",
+        "leg": "B",
+        "args": [
+          "tests/unit/service/test_brain_account_context.py::test_runtime_publication_refusal_sends_nothing_and_keeps_durable_debit",
+          "tests/unit/service/test_brain_account_production.py::test_actual_admin_fsync_context_then_relay_and_durable_reopen[False]",
+          "tests/unit/service/test_brain_account_production.py::test_actual_admin_fsync_context_then_relay_and_durable_reopen[True]",
+          "tests/unit/service/test_brain_account_production.py::test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_lineage[native-identity]",
+          "tests/unit/service/test_brain_account_production.py::test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_lineage[context-write]",
+          "tests/unit/service/test_brain_account_production.py::test_actual_unlink_retirement_debt_relays_cancel_but_never_applied_and_releases_owners",
+          "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_restart_revokes_durable_login_before_admission_and_new_human_start[False]",
+          "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_restart_revokes_durable_login_before_admission_and_new_human_start[True]",
+          "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[admin-lineage]",
+          "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[add-lineage]",
+          "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[session]",
+          "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[foreign-alias]",
+          "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[malformed]",
+          "tests/unit/service/test_brain_installation_refresh.py::test_transient_hold_preserves_queue_debit_pending_result_and_cancel",
+          "tests/unit/service/test_brain_installation_refresh.py::test_source_lost_after_real_durable_reserve_never_sends_or_refunds"
+        ],
+        "venv": "de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817",
+        "files": 2230
+      },
+      "remote_removed": true,
+      "bootstrap_body_read_copied": false,
+      "full_Git_bootstrap_image_acceptance": false
+    },
+    "v2_x86": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-main84-failed5-repair2\\P6-MAIN84-FAILED5-REPAIR-X86-result.json",
+      "sha256": "a35f2d64bec7d50cdbf3b9aa6f0030831842436013ce840f2f10e40e2e9e4f0d",
+      "head": "662f7a72b081db0db318c8ea631de3367c601941",
+      "ZIP_sha256": "3aa48377296e7a1c9f248b8406cc020d4e428a67b633b937cc38c9ea7188118b",
+      "state": "RED_OR_UNQUALIFIED",
+      "qualified_original": false,
+      "exit": 1,
+      "outcomes": {
+        "failed": 2,
+        "passed": 3
+      },
+      "raw_sha256": "7fc3adb4de9bd48ae29319e98a538366a217a238d542d63f0c3ba8b024fa07c2",
+      "after": [],
+      "failures": [
+        "tests/unit/service/test_brain_installation_refresh.py::test_transient_hold_preserves_queue_debit_pending_result_and_cancel",
+        "tests/unit/service/test_brain_installation_refresh.py::test_source_lost_after_real_durable_reserve_never_sends_or_refunds"
+      ],
+      "source_image_before_after_held": true
+    },
+    "v2_ARM": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-main84-failed5-repair2\\P6-MAIN84-FAILED5-REPAIR-ARM-router-result.json",
+      "sha256": "b6cac36251b338004deb7493d470a7c24b0297f3d9aef53ff35b21aad6e787bb",
+      "head": "662f7a72b081db0db318c8ea631de3367c601941",
+      "ZIP_sha256": "3aa48377296e7a1c9f248b8406cc020d4e428a67b633b937cc38c9ea7188118b",
+      "state": "RED_OR_UNQUALIFIED",
+      "qualified_original": false,
+      "exit": 1,
+      "outcomes": {
+        "failed": 2,
+        "passed": 3
+      },
+      "raw_sha256": "cb4f61905bb657d2351f5e154ed5a9ad6a4395460f0a93fae78bc14b278bb26a",
+      "after": [],
+      "failures": [
+        "tests/unit/service/test_brain_installation_refresh.py::test_transient_hold_preserves_queue_debit_pending_result_and_cancel",
+        "tests/unit/service/test_brain_installation_refresh.py::test_source_lost_after_real_durable_reserve_never_sends_or_refunds"
+      ],
+      "source_projection2230_all_members_independently_SHA_exact": true,
+      "packet_sha256": "7baa5a438187afe90c5c3a87f72fc92635046ec02f3e111edb006ee657924666",
+      "job": {
+        "schema": "linux-gate-router-job-v1",
+        "label": "P6-MAIN84-FAILED5-REPAIR-ARM",
+        "mode": "pytest",
+        "leg": "B",
+        "args": [
+          "tests/unit/service/test_brain_account_production.py::test_actual_unlink_retirement_debt_relays_cancel_but_never_applied_and_releases_owners",
+          "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_restart_revokes_durable_login_before_admission_and_new_human_start[False]",
+          "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_restart_revokes_durable_login_before_admission_and_new_human_start[True]",
+          "tests/unit/service/test_brain_installation_refresh.py::test_transient_hold_preserves_queue_debit_pending_result_and_cancel",
+          "tests/unit/service/test_brain_installation_refresh.py::test_source_lost_after_real_durable_reserve_never_sends_or_refunds"
+        ],
+        "venv": "de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817",
+        "files": 2230
+      },
+      "remote_removed": true,
+      "bootstrap_body_read_copied": false,
+      "full_Git_bootstrap_image_acceptance": false
+    },
+    "final2_x86": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-main84-final2-repair3\\P6-MAIN84-FINAL2-REPAIR-X86-result.json",
+      "sha256": "e1adb525ccdba6414903a9af90303136c9392faff3c6bfac54d2799d2c49553a",
+      "head": "2cf058279748e0244362ff025ff6858853e6fea6",
+      "ZIP_sha256": "d7b0b344862dff6f7f8cf87fb246c894b6cdc1456490ef8c591e5a947d0c2ab6",
+      "state": "QUALIFIED_FOCUSED_ONLY",
+      "qualified_original": true,
+      "exit": 0,
+      "outcomes": {
+        "passed": 2
+      },
+      "raw_sha256": "bb90fe64125183e5ef6c0aeb535038601404c25b683bda32d247cca437b23e09",
+      "after": [],
+      "failures": [],
+      "source_image_before_after_held": true
+    },
+    "final2_ARM": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-main84-final2-repair3\\P6-MAIN84-FINAL2-REPAIR-ARM-router-result.json",
+      "sha256": "f8fb3098c57782a99f749c6f364fc364f90eed9fc48d3d483473ed80c10561bb",
+      "head": "2cf058279748e0244362ff025ff6858853e6fea6",
+      "ZIP_sha256": "d7b0b344862dff6f7f8cf87fb246c894b6cdc1456490ef8c591e5a947d0c2ab6",
+      "state": "QUALIFIED_NATIVE_STATUS_CURRENT_POLICY_PROJECTION_ONLY",
+      "qualified_original": true,
+      "exit": 0,
+      "outcomes": {
+        "passed": 2
+      },
+      "raw_sha256": "6f6c05c01d4ee826eea07b7ebef23e17f473ad8ed66b6925f45ca62a5e926d7b",
+      "after": [],
+      "failures": [],
+      "source_projection2230_all_members_independently_SHA_exact": true,
+      "packet_sha256": "78160813e065598d230ea9298ba77e87af6a15f71680e47bf5e950a82b95aa71",
+      "job": {
+        "schema": "linux-gate-router-job-v1",
+        "label": "P6-MAIN84-FINAL2-REPAIR-ARM",
+        "mode": "pytest",
+        "leg": "B",
+        "args": [
+          "tests/unit/service/test_brain_installation_refresh.py::test_transient_hold_preserves_queue_debit_pending_result_and_cancel",
+          "tests/unit/service/test_brain_installation_refresh.py::test_source_lost_after_real_durable_reserve_never_sends_or_refunds"
+        ],
+        "venv": "de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817",
+        "files": 2230
+      },
+      "remote_removed": true,
+      "bootstrap_body_read_copied": false,
+      "full_Git_bootstrap_image_acceptance": false
+    },
+    "additional_owner2_x86": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-main84-final2-repair3\\P6-MAIN84-OWNER-TWO-CURRENT-X86-result.json",
+      "sha256": "0b14ffab865703ceb45f90c79e84cce51ba81f1b779317b953936eedb219e740",
+      "head": "2cf058279748e0244362ff025ff6858853e6fea6",
+      "ZIP_sha256": "d7b0b344862dff6f7f8cf87fb246c894b6cdc1456490ef8c591e5a947d0c2ab6",
+      "state": "QUALIFIED_FOCUSED_ONLY",
+      "qualified_original": true,
+      "exit": 0,
+      "outcomes": {
+        "passed": 2
+      },
+      "raw_sha256": "425668cbef0df1d0489e24ec3d3560bd81ebc378d921e991523f32093aeb27ed",
+      "after": [],
+      "failures": [],
+      "source_image_before_after_held": true
+    },
+    "additional_owner2_ARM": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-main84-final2-repair3\\P6-MAIN84-OWNER-TWO-CURRENT-ARM-router-result.json",
+      "sha256": "743af35d5fe204c573692c57b77321d7cea5055ad9e914152d5ba660b446b374",
+      "head": "2cf058279748e0244362ff025ff6858853e6fea6",
+      "ZIP_sha256": "d7b0b344862dff6f7f8cf87fb246c894b6cdc1456490ef8c591e5a947d0c2ab6",
+      "state": "QUALIFIED_NATIVE_STATUS_CURRENT_POLICY_PROJECTION_ONLY",
+      "qualified_original": true,
+      "exit": 0,
+      "outcomes": {
+        "passed": 2
+      },
+      "raw_sha256": "632796b897ea971dc6ee953dfcbd7ec6b85eefaf8569ea304a1279e38327cd64",
+      "after": [],
+      "failures": [],
+      "source_projection2230_all_members_independently_SHA_exact": true,
+      "packet_sha256": "aec58f96168b872e52dbfc8bf1f4f8938fcf815e46c5b0d7b358c8a44f486850",
+      "job": {
+        "schema": "linux-gate-router-job-v1",
+        "label": "P6-MAIN84-OWNER-TWO-CURRENT-ARM",
+        "mode": "pytest",
+        "leg": "B",
+        "args": [
+          "tests/unit/service/test_brain_status_listener.py::test_real_production_factory_same_owner_order_and_all_owners_released_even_on_swap"
+        ],
+        "venv": "de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817",
+        "files": 2230
+      },
+      "remote_removed": true,
+      "bootstrap_body_read_copied": false,
+      "full_Git_bootstrap_image_acceptance": false
+    }
+  },
+  "source_proof": {
+    "manifest_delta_from_c3df": [
+      "docs/HANDOFF.md",
+      "tests/unit/service/test_brain_account_context.py",
+      "tests/unit/service/test_brain_account_production.py",
+      "tests/unit/service/test_brain_context_startup_recovery.py",
+      "tests/unit/service/test_brain_installation_refresh.py"
+    ],
+    "all_other2226_manifest_hashes_held": true,
+    "all_production_critical69_MF_config_requirements_held": true,
+    "old_assertion_decorator_payload_proof": [
+      {
+        "path": "tests/unit/service/test_brain_account_context.py",
+        "before_sha256": "b3e39109a476eab7d7b87ccbfd953258246f907c0696f87086f76d75d187e03f",
+        "after_sha256": "f210b18e7373853cf2a766b70ecb1af917e425ca4efb4a5fe3328821f57f87d9",
+        "old_defs": 25,
+        "all_assertions_and_decorators_exact": true,
+        "all_other_top_level_defs_exact": true,
+        "only_changed_old_defs": [
+          "test_runtime_publication_refusal_sends_nothing_and_keeps_durable_debit"
+        ],
+        "ProviderStatusReport_constructors_AST_exact": 0
+      },
+      {
+        "path": "tests/unit/service/test_brain_account_production.py",
+        "before_sha256": "618478bc07d2260529919af1f81f225e293690f921b8afd4a27bd1243a1d3d5c",
+        "after_sha256": "b4bf06d4048e0861e3923879bbc14bc1668503cb190ba0fae2edce3e7ae79ebf",
+        "old_defs": 13,
+        "all_assertions_and_decorators_exact": true,
+        "all_other_top_level_defs_exact": true,
+        "only_changed_old_defs": [
+          "_factory_inputs",
+          "test_actual_unlink_retirement_debt_relays_cancel_but_never_applied_and_releases_owners"
+        ],
+        "ProviderStatusReport_constructors_AST_exact": 0
+      },
+      {
+        "path": "tests/unit/service/test_brain_context_startup_recovery.py",
+        "before_sha256": "3a7fee5069c9fbca0bc3b61178750ff3f22989c4a688f32deb2464075be0b1e5",
+        "after_sha256": "e83ccbae63591da2b61b1a08ff12971abf9d4852377d0006c8222349b4a141af",
+        "old_defs": 15,
+        "all_assertions_and_decorators_exact": true,
+        "all_other_top_level_defs_exact": true,
+        "only_changed_old_defs": [
+          "_admission_witness"
+        ],
+        "ProviderStatusReport_constructors_AST_exact": 0
+      },
+      {
+        "path": "tests/unit/service/test_brain_installation_refresh.py",
+        "before_sha256": "8c6447dc5a84b98efbc189877dbabd6a513e38b0562d4809242cb196f0fd3bf8",
+        "after_sha256": "839fc2f146d921d4c68172cdbd0155e971b989d24d5b7aa264d1bb87660290e1",
+        "old_defs": 36,
+        "all_assertions_and_decorators_exact": true,
+        "all_other_top_level_defs_exact": true,
+        "only_changed_old_defs": [
+          "_runtime_service",
+          "test_source_lost_after_real_durable_reserve_never_sends_or_refunds",
+          "test_transient_hold_preserves_queue_debit_pending_result_and_cancel"
+        ],
+        "ProviderStatusReport_constructors_AST_exact": 2
+      }
+    ],
+    "legacy_true_whole_function_AST_reconstructs_exact_old_function": true,
+    "shared_status_fixture_bytes_held": true,
+    "four_test_text_changed_lines_before_coordination": 303,
+    "no_source_guard_or_deadline_or_skip_or_param_payload_reduction": true
+  },
+  "fixture_semantics": {
+    "account_current": "Same actual Runtime/Journal/SettingsFile/Clock and generated account through actual Admin activation/enable/SignIn, VERIFYING, strict5check, correlated14 report, DONE and exact LOGIN+STATUS retirement. Existing helper report_current/CompletedData builders are byte-exact. No private completed flag or fake status authority.",
+    "report_payloads": "Both original ProviderStatusReport constructors remain AST-exact; their ACCOUNT binding is now local genuine generated account. Original model/purpose/tree/deadline/timer inputs retained.",
+    "installation": "Add a typed InstallationSnapshot DATA observation at the actual live installed_snapshot leaf; it reuses original observed clock/maxage assertions and same catalog. This replaces an obsolete specs-only seam; it establishes no protected mount/native approval or CLI installation.",
+    "startup": "Observe actual BrainAdmin/BrainServer __init__ and delegate exact native original constructors; class symbols remain real so exact-class installation owner guard is exercised.",
+    "cancellation": "Actual START flush now occurs before injected unlink fault, so cancellation/debt assertions reach the intended already-delivered branch without altering expected frame assertions.",
+    "settings": "legacy_activation=False skips both legacy synthetic enable and activation before the genuine SettingsFile chain; defaultTrue reconstructs exact original statements/order.",
+    "final2": "Only new helper ACCOUNT_ACTIVATE adds mandatory existing SwitchReason.OTHER; no ACTION_FIELDS/enum/schema/production change or old payload alteration.",
+    "cleanup": "AsyncExitStack closes opt-in STATUS owner/settings and existing service; actual Runtime/journal/Clock/model/budget identity is retained. DATA fixtures do not prove Root/Core1001/UID1120/CLI/P0/production factory authority."
+  },
+  "retained_input_closure": {
+    "v1_passed10": "Account-context module identical through final. Four passed production cases/helper unchanged except the separate failed unlink case. Five startup negative cases reject unproven LOGIN in recover_logins before either constructor observation; same journal/context guards and immutable input bytes precede both old/new init seams. Do not relabel v1 whole RED.",
+    "v2_passed3": "Production unlink and two startup restart positives are byte-identical into final; final change only affects _current_session in refresh module, which none calls.",
+    "final2": "Two refresh failed oracles now pass on actual2cf each leg; their exact source/guards remain.",
+    "no_fresh_totals": "Original2426P15F and subsequent10P5F/3P2F remain RED. Separate passed scopes/input retention are not a fresh15/17/2441 whole verdict.",
+    "old2426_helper_callers": {
+      "needed_additional_function": "tests/unit/service/test_brain_status_listener.py::test_real_production_factory_same_owner_order_and_all_owners_released_even_on_swap",
+      "literal_cases": [
+        "tests/unit/service/test_brain_status_listener.py::test_real_production_factory_same_owner_order_and_all_owners_released_even_on_swap[False]",
+        "tests/unit/service/test_brain_status_listener.py::test_real_production_factory_same_owner_order_and_all_owners_released_even_on_swap[True]"
+      ],
+      "count": 2,
+      "not_two_functions_or_four_cases": true,
+      "why": "Imports _factory_inputs and starts the live installation owner, so the new snapshot DATA producer executes. Actual current2cf two cases pass separately each leg in receipts above.",
+      "other_factory8": "One factory-ownership case and seven constructor/binding cut cases exit before new _sample; their constructor prefix still uses unchanged installed_specs mapping and they never consume the new seam. No repeated pass required.",
+      "other_legacy_runtime_callers": "DefaultTrue AST and executed order exact; only the two explicitly repaired tests opt False. No other helper consumer imports _current_session.",
+      "listener_recovery": "Imports unchanged files/role_data fixtures only; does not invoke _factory_inputs. Mere module import adds no new runtime observation.",
+      "remaining_old_pass_scope": "Other prior passing functions retain source/callpath inputs under this explicit closure; no blanket fresh2426 claim."
+    }
+  },
+  "packet_provenance": {
+    "v1_READY_sha256": "0a747b5a62a4d34e375225fb860bb3797cae0b0445efe92645c843492f167acf",
+    "v1_scope_sha256": "5eab8152508e947f277f9546dce2f2e2512c5f9bfc6a5591cbee70c03689573c",
+    "v2_READY_sha256": "32530a441ba9b3acfd65fda6f805bc3eb00e80880b8103c3e111d0eec7d79edc",
+    "v2_scope_sha256": "ac6d8451256c11fa167f833b4fae249dabf8d84c2fed2ee667bb944a8de79a2d",
+    "final_commit_receipt_sha256": "4b468b7f2cea76fc5a4545fb6646017dcd5c69176286ed5eec17f476fd7623b4"
+  },
+  "manual_scope": "No semantic assertion weakening or authority change found. This finite fixture repair does not waive final mechanical/manual flags, actual PR48 genuine goal carving/metadata-inclusive SIZE, current full gates, Root factory/actual roles/CLI/target/P0/SI9/phase/merge acceptance.",
+  "preservation": "First packaging/format/shadow/static stops and all original RED/native records retained. Initial reviewer lookup used root-final-two at packet root and stopped; actual immutable path is repair-five-v2/root-final-two, read without source change. No WT/Git/docs/test/native/Docker/agent mutation or broad replay."
+}

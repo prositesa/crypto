@@ -1,0 +1,66 @@
+[
+  {
+    "file": "src/trader/sys/service/kernel_boot.py",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-audit-close\\CRYPTO\\pyproject.toml",
+      "--stdin-filename",
+      "src/trader/sys/service/kernel_boot.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "file": "src/trader/sys/service/kernel_boot.py",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--check",
+      "--config",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-audit-close\\CRYPTO\\pyproject.toml",
+      "--stdin-filename",
+      "src/trader/sys/service/kernel_boot.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "file": "tests/unit/service/test_kernel_boot.py",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-audit-close\\CRYPTO\\pyproject.toml",
+      "--stdin-filename",
+      "tests/unit/service/test_kernel_boot.py",
+      "-"
+    ],
+    "exit": 1,
+    "stdout": "pytest-raises-too-broad: `pytest.raises(OSError)` is too broad, set the `match` parameter or use a more specific exception\n  --> tests\\unit\\service\\test_kernel_boot.py:54:28\n   |\n52 |     assert descriptors() == before\n53 |     for fd in opened:\n54 |         with pytest.raises(OSError) as caught:\n   |                            ^^^^^^^\n55 |             os.fstat(fd)\n56 |         assert caught.value.errno == errno.EBADF\n   |\n\nFound 1 error.\n",
+    "stderr": ""
+  },
+  {
+    "file": "tests/unit/service/test_kernel_boot.py",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--check",
+      "--config",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-audit-close\\CRYPTO\\pyproject.toml",
+      "--stdin-filename",
+      "tests/unit/service/test_kernel_boot.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+]

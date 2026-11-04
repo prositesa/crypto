@@ -1,0 +1,13 @@
+{
+  "selectors": [
+    "tests/unit/execution/test_ejournal_existing.py::test_existing_reopen_keeps_original_inode_bytes_chain_and_sent_fact",
+    "tests/unit/execution/test_ejournal_existing.py::test_missing_existing_file_is_not_recreated_and_failed_owner_releases_lock",
+    "tests/unit/execution/test_ejournal_existing.py::test_invalid_existing_state_is_not_reallocated_or_repaired",
+    "tests/unit/execution/test_ejournal_existing.py::test_existing_owner_keeps_exclusive_native_flock",
+    "tests/unit/execution/test_ejournal_existing.py::test_existing_path_performs_no_create_fallocate_or_fsync",
+    "tests/unit/execution/test_ejournal_existing.py::test_open_mode_requires_native_bool_before_any_file"
+  ],
+  "cases": 14,
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true
+}

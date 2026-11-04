@@ -1,0 +1,54 @@
+{
+  "checks": [
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "src/trader/sys/service/safety_runtime.py",
+        "tests/unit/service/test_safety_runtime.py"
+      ],
+      "exit": 0,
+      "tail": "All checks passed!\n"
+    },
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--no-cache",
+        "--check",
+        "src/trader/sys/service/safety_runtime.py",
+        "tests/unit/service/test_safety_runtime.py"
+      ],
+      "exit": 0,
+      "tail": "2 files already formatted\n"
+    },
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-owned-safety-runtime-20261104\\root-mypy-cache",
+        "src/trader/sys/service/safety_runtime.py",
+        "tests/unit/service/test_safety_runtime.py"
+      ],
+      "exit": 0,
+      "tail": "Success: no issues found in 2 source files\n"
+    }
+  ],
+  "all_green": true,
+  "files": {
+    "src/trader/sys/service/safety_runtime.py": "efdc457f7d5f734777be277ac1362b56bd4c094a4f5a934128f82f1110cbcde0",
+    "tests/unit/service/test_safety_runtime.py": "eae7e15364d3395fcdb200f76fbdb9ae6fe0cab397da25afd9e5551433f800a5"
+  },
+  "source_test_lines": 414,
+  "SIZE": "HELD pending genuine independent kernel producer goal integration"
+}

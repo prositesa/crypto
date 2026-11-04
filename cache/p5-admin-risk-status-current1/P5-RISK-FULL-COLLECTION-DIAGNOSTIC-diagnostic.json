@@ -1,0 +1,26 @@
+{
+  "state": "DIAGNOSTIC_ONLY_NO_TEST_OR_GATE_ACCEPTANCE",
+  "command": [
+    "C:/Python314/python.exe",
+    "-I",
+    "-B",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-admin-risk-status-current1\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P5-RISK-FULL-COLLECTION-DIAGNOSTIC",
+    "--",
+    "--collect-only",
+    "-q"
+  ],
+  "exit": 1,
+  "seconds": 114.11002326011658,
+  "source_head": "3e538d3fb58a97ef9b5b4cb4c42553be28c62960",
+  "before": [],
+  "after": [],
+  "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "log_sha256": "2a4974653e2a34e0e5c1a9e278ca47c5911f81a68b0b0a9b974b5ff8d5e47a09",
+  "phase_or_gate_acceptance": false
+}

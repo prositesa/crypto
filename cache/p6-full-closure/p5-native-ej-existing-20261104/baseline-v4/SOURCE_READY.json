@@ -1,0 +1,26 @@
+{
+  "state": "BASELINE_SOURCE_READY_UNRUN",
+  "test_file": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-native-ej-existing-20261104\\baseline-v4\\test_safety_existing_race.py",
+  "sha256": "26d7f8575783e5ecfddc657d8f3088d35c9989ad87de40f55866fb6bbec1f61f",
+  "selector": "test_safety_existing_race.py::test_existing_safety_never_recreates_current_journal_lost_after_preflight",
+  "pins": {
+    "src/trader/execution/ejournal.py": "4ae5784d4c84fda6d8e4aec4bc1b4661fecea34e65880e1e7f566e14636a4239",
+    "src/trader/sys/service/safety_runtime.py": "efdc457f7d5f734777be277ac1362b56bd4c094a4f5a934128f82f1110cbcde0",
+    "src/trader/sys/service/control_fallback_files.py": "47d411cf8857d218a37fda84bc77deab21393e4ea2c8dcfebe26f87ca1a04848",
+    "tests/unit/service/test_safety_runtime.py": "eae7e15364d3395fcdb200f76fbdb9ae6fe0cab397da25afd9e5551433f800a5",
+    "pyproject.toml": "ce01fa674d0aaeaeabf70686ed79059981547f4b208a4de8b149c80662582ee6",
+    "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+    "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+  },
+  "expected_old_failure": "DID NOT RAISE after real current-boot EJ disappears after Safety preflight; real normal constructor silently recreates",
+  "kernel_guard_unchanged": true,
+  "native_run": false,
+  "source_edits": false,
+  "static": {
+    "ruff_exit": 0,
+    "format_AST_held": true,
+    "strict_mypy_3_files_exit": 0
+  },
+  "cleanup": "Capture and close actual returned Safety owner (RAM/fallback/EJ) as well as idempotent actual EJ; v1 superseded cleanup omission preserved",
+  "typed_binding": "Direct original public EmergencyJournal class, same pinned actual Safety import; avoids implicit-reexport typing error, no fake class/positive seam"
+}

@@ -1,0 +1,525 @@
+{
+  "format": "same-integrated-four-goal-source-native-delta-review.v1",
+  "at_utc": "2026-11-04T13:00:42.555818+00:00",
+  "reviewer": "/root/p7_integrated_review",
+  "status": "BOUNDED_SOURCE_AND_STAGED_NATIVE_FIXTURE_SCOPES_REVIEWED_FULL_GATES_AND_COMPOSITION_OPEN",
+  "merge_ready": false,
+  "phase_closed": false,
+  "native_results": {
+    "fallback_causal_x86": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-control-void-remedy1\\P5-CONTROL-VOID-CAUSAL-REPAIR-result.json",
+      "sha256": "c938120261e03a33dcbc3c4ace619fd9944e22526bc2a694c1f04f5b6aede972",
+      "head": "9cb7b6741e615205d6d821f89cc0ccd9abd043ab",
+      "state": "QUALIFIED_FOCUSED_ONLY",
+      "qualified": true,
+      "terminal": true,
+      "outcomes": {
+        "passed": 1
+      },
+      "exit": 0,
+      "raw_sha256": "f1873176dfd3ff687ff9a7395dda8e48164013ff4b1cf03e2037f028cadf0ac0",
+      "ZIP_sha256": "a89b48b9ec0ed499575c629e41fa2620585a754d3c322aed2d114d6a1b9e238d",
+      "files": 2041,
+      "machine": "x86_64",
+      "python": "3.14.8",
+      "after": [],
+      "source_image_before_after_held": true
+    },
+    "fallback_causal_ARM": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-control-void-remedy1\\P5-CONTROL-VOID-CAUSAL-REPAIR-ARM-router-result.json",
+      "sha256": "fc38a4652e28897ea1cf5ec93f0f4d8bb390fd0342746a8b539f76aab5ebea8e",
+      "head": "9cb7b6741e615205d6d821f89cc0ccd9abd043ab",
+      "state": "QUALIFIED_ROUTER_FOCUSED_ONLY",
+      "qualified": true,
+      "terminal": true,
+      "outcomes": {
+        "passed": 1
+      },
+      "exit": 0,
+      "raw_sha256": "2e8c9c6fc71dbeedc4df08d02babedc2f593ec9b26507c69555f8980a8c78983",
+      "ZIP_sha256": "a89b48b9ec0ed499575c629e41fa2620585a754d3c322aed2d114d6a1b9e238d",
+      "files": 2041,
+      "machine": "aarch64",
+      "python": "3.14.8",
+      "after": [],
+      "all_tar_source_members_independently_SHA_exact": true,
+      "packet_sha256": "87ccf988b54745d94fdebe08e650e5caa486f57bd8cee117925e0328e0f92f93",
+      "job": {
+        "schema": "linux-gate-router-job-v1",
+        "label": "P5-CONTROL-VOID-CAUSAL-REPAIR-ARM",
+        "mode": "pytest",
+        "leg": "B",
+        "args": [
+          "tests/unit/service/test_control_fallback.py::test_first_temp_allocation_failure_cannot_revive_actual_voided_authority"
+        ],
+        "venv": "de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817",
+        "files": 2041
+      },
+      "remote_removed": true,
+      "inner_head": "unknown preserved; external exact Git/ZIP/source-packet binding supplies identity"
+    },
+    "fallback_remaining_x86": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-control-void-remedy1\\P5-CONTROL-REMAINING-X86-result.json",
+      "sha256": "d631d2375412d66aea6cada269adad206f690444defe226d9e42a221062826be",
+      "head": "9cb7b6741e615205d6d821f89cc0ccd9abd043ab",
+      "state": "QUALIFIED_FOCUSED_ONLY",
+      "qualified": true,
+      "terminal": true,
+      "outcomes": {
+        "passed": 32
+      },
+      "exit": 0,
+      "raw_sha256": "26585a0ad416327ecd617c7b483e8acba8d60fb8dc14a0aede7c4d41eaa7437a",
+      "ZIP_sha256": "a89b48b9ec0ed499575c629e41fa2620585a754d3c322aed2d114d6a1b9e238d",
+      "files": 2041,
+      "machine": "x86_64",
+      "python": "3.14.8",
+      "after": [],
+      "source_image_before_after_held": true
+    },
+    "fallback_remaining_ARM": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-control-void-remedy1\\P5-CONTROL-REMAINING-NATIVE-ARM-router-result.json",
+      "sha256": "84c5534d116a07c1cfa3b4866014e69959b77dcb00d6c50237ec821df8b86c71",
+      "head": "9cb7b6741e615205d6d821f89cc0ccd9abd043ab",
+      "state": "QUALIFIED_ROUTER_FOCUSED_ONLY",
+      "qualified": true,
+      "terminal": true,
+      "outcomes": {
+        "passed": 32
+      },
+      "exit": 0,
+      "raw_sha256": "160f5c73f8c52e364ba15d02312fa7eab3c987a07970a8491fbb85a978c4f884",
+      "ZIP_sha256": "a89b48b9ec0ed499575c629e41fa2620585a754d3c322aed2d114d6a1b9e238d",
+      "files": 2041,
+      "machine": "aarch64",
+      "python": "3.14.8",
+      "after": [],
+      "all_tar_source_members_independently_SHA_exact": true,
+      "packet_sha256": "5bb1d411b011fe532fa039835e9bb99196173bb65b87c24177398bba963ddaa1",
+      "job": {
+        "schema": "linux-gate-router-job-v1",
+        "label": "P5-CONTROL-REMAINING-NATIVE-ARM",
+        "mode": "pytest",
+        "leg": "B",
+        "args": [
+          "tests/unit/service/test_control_fallback_files.py",
+          "tests/unit/service/test_control_fallback.py::test_real_fsync_order_detached_readback_and_restart_without_db",
+          "tests/unit/service/test_control_fallback.py::test_actual_authority_drops_before_fallback_and_never_restores_void",
+          "tests/unit/service/test_control_fallback.py::test_every_fsync_failure_or_late_return_latches_and_never_reopens_empty",
+          "tests/unit/service/test_control_fallback.py::test_closed_reducing_data_and_bounds_never_persist_grants",
+          "tests/unit/service/test_control_fallback.py::test_fresh_provision_is_explicit_and_requires_readable_empty_audit",
+          "tests/unit/service/test_control_fallback.py::test_isolated_old_log_prefix_cannot_remove_later_committed_note",
+          "tests/unit/service/test_control_fallback.py::test_real_kill_after_log_fsync_leaves_required_anchor_pending",
+          "tests/unit/service/test_control_fallback.py::test_capacity_refusal_durably_blocks_reopen_instead_of_losing_void"
+        ],
+        "venv": "de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817",
+        "files": 2041
+      },
+      "remote_removed": true,
+      "inner_head": "unknown preserved; external exact Git/ZIP/source-packet binding supplies identity"
+    },
+    "lifetime_x86": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-authority-lifetime-first1\\P5-AUTHORITY-LIFETIME-CURRENT-X86-result.json",
+      "sha256": "689b99ea55a966ea5e1469574f2855ea736a0c6c1624dd7d732a1f02095d21ad",
+      "head": "4b752cd2849df424549c7f05ae7579363296147a",
+      "state": "QUALIFIED_FOCUSED_ONLY",
+      "qualified": true,
+      "terminal": true,
+      "outcomes": {
+        "passed": 86
+      },
+      "exit": 0,
+      "raw_sha256": "bd29d8a4c28746707dcc8684d6cc85e22b90ef60e901d0e7c497518baba81bc0",
+      "ZIP_sha256": "a32d90b0127b6b03f1d00c20ff786b2bfac9fbfa11290bda2f22a7a4a79c6837",
+      "files": 2042,
+      "machine": "x86_64",
+      "python": "3.14.8",
+      "after": [],
+      "source_image_before_after_held": true
+    },
+    "lifetime_ARM": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-authority-lifetime-first1\\P5-AUTHORITY-LIFETIME-CURRENT-ARM-router-result.json",
+      "sha256": "0c8bb613def8a30ef478378462864a34afcefdbccf40fd77f06593512d130c95",
+      "head": "4b752cd2849df424549c7f05ae7579363296147a",
+      "state": "QUALIFIED_ROUTER_FOCUSED_ONLY",
+      "qualified": true,
+      "terminal": true,
+      "outcomes": {
+        "passed": 86
+      },
+      "exit": 0,
+      "raw_sha256": "5936fa277646721b05a82b816606415598a26c895eefab34e836292a2c1fcfc2",
+      "ZIP_sha256": "a32d90b0127b6b03f1d00c20ff786b2bfac9fbfa11290bda2f22a7a4a79c6837",
+      "files": 2042,
+      "machine": "aarch64",
+      "python": "3.14.8",
+      "after": [],
+      "all_tar_source_members_independently_SHA_exact": true,
+      "packet_sha256": "3ccf99237371ebc638c43dbee049bf0e4b17473f290b3013b88f9dad9eaabcc8",
+      "job": {
+        "schema": "linux-gate-router-job-v1",
+        "label": "P5-AUTHORITY-LIFETIME-CURRENT-ARM",
+        "mode": "pytest",
+        "leg": "B",
+        "args": [
+          "tests/unit/control/test_authority_lifetime.py",
+          "tests/unit/control/test_authority.py",
+          "tests/unit/service/test_admin_live_status.py",
+          "tests/unit/service/test_control_fallback.py::test_actual_authority_drops_before_fallback_and_never_restores_void",
+          "tests/unit/service/test_control_fallback.py::test_first_temp_allocation_failure_cannot_revive_actual_voided_authority"
+        ],
+        "venv": "de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817",
+        "files": 2042
+      },
+      "remote_removed": true,
+      "inner_head": "unknown preserved; external exact Git/ZIP/source-packet binding supplies identity"
+    },
+    "ControlRuntime_x86": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-control-runtime-first1\\P5-CONTROL-RUNTIME-FIRST-X86-result.json",
+      "sha256": "2ca493507851a8d1eb2a51a9946d143648a311a52d6c0741785f2cdb0b4c565a",
+      "head": "03bc2e2602b6a318d6d22b95c2d528fa83b7c738",
+      "state": "RED_OR_UNQUALIFIED",
+      "qualified": false,
+      "terminal": true,
+      "outcomes": {
+        "failed": 1,
+        "passed": 409
+      },
+      "raw_sha256": "9f6271f2216be0bf4a92d2b610b95f2572f633bb46a4c132536ed51fdb072e2e",
+      "ZIP_sha256": "06dc8142ea31ea43e2dc8b6907e8123051a7907cdd7442327ed4953057e3cfff",
+      "after": [],
+      "source_image_before_after_held": true
+    },
+    "risk_lock_baseline_ARM": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-native-risk-read-lock-baseline1\\P5-RISK-READ-LOCK-BASELINE-ARM-router-result.json",
+      "sha256": "00fd69b51814d7259bcf72e56a8eeaa00601334ef3d1a5e385febd206d36c168",
+      "head": "9397474c91b3b95b9ce6547ce2c2c3f9c2eaadb5",
+      "state": "RED_OR_UNQUALIFIED",
+      "qualified": false,
+      "terminal": true,
+      "outcomes": {
+        "failed": 1
+      },
+      "exit": 1,
+      "raw_sha256": "b4cf76c069e7c678bc58ca04480406d7cd1f211110e078c9bdbdfe40a30fe0ff",
+      "ZIP_sha256": "99e106dfc81753616e78c729ef9b93ca734cd5c5078589bf3598eb04bdab095b",
+      "files": 2037,
+      "machine": "aarch64",
+      "python": "3.14.8",
+      "after": [],
+      "all_tar_source_members_independently_SHA_exact": true,
+      "packet_sha256": "a19f9ee6cb90a856197f5e2e770fa278c47c228d8857fc5cf80e93709362e137",
+      "job": {
+        "schema": "linux-gate-router-job-v1",
+        "label": "P5-RISK-READ-LOCK-BASELINE-ARM",
+        "mode": "pytest",
+        "leg": "B",
+        "args": [
+          "tests/unit/service/test_native_risk_reads.py::test_real_busy_publication_lock_never_outlives_the_registered_read_wait"
+        ],
+        "venv": "de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817",
+        "files": 2037
+      },
+      "remote_removed": true,
+      "inner_head": "unknown preserved; external exact Git/ZIP/source-packet binding supplies identity"
+    },
+    "risk_lock_repair_ARM": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-native-risk-read-nonblocking1\\P5-RISK-READ-LOCK-REPAIR-ARM-router-result.json",
+      "sha256": "4343374cf2ae9674a6741ff9ea87f2308f2b2f84e3e20afc652262ba162cc6d1",
+      "head": "8bf2e2ee103424e6c41569b533dd5d0e9d9a3439",
+      "state": "QUALIFIED_ROUTER_FOCUSED_ONLY",
+      "qualified": true,
+      "terminal": true,
+      "outcomes": {
+        "passed": 1
+      },
+      "exit": 0,
+      "raw_sha256": "7e5b9a708f48245704a35b4f9078656758e26f681cc93315ca8a8270420f94b9",
+      "ZIP_sha256": "629cf6d1c777035ac56320e07bf318cf3e1cab4cd56b8873aab7842dcf908929",
+      "files": 2037,
+      "machine": "aarch64",
+      "python": "3.14.8",
+      "after": [],
+      "all_tar_source_members_independently_SHA_exact": true,
+      "packet_sha256": "179e32c8147a1dd17088008f880c167d1cccc69427e94af0bc223b196c38cd43",
+      "job": {
+        "schema": "linux-gate-router-job-v1",
+        "label": "P5-RISK-READ-LOCK-REPAIR-ARM",
+        "mode": "pytest",
+        "leg": "B",
+        "args": [
+          "tests/unit/service/test_native_risk_reads.py::test_real_busy_publication_lock_never_outlives_the_registered_read_wait"
+        ],
+        "venv": "de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817",
+        "files": 2037
+      },
+      "remote_removed": true,
+      "inner_head": "unknown preserved; external exact Git/ZIP/source-packet binding supplies identity"
+    },
+    "risk_remaining_ARM": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-native-risk-read-nonblocking-fixture2\\P5-NATIVE-RISK-READ-REMAINING-ARM-router-result.json",
+      "sha256": "6f2a987f2f690adfb5f6f7268df39e4ef47be7ca4b7b9e5957055be00da7af96",
+      "head": "bbe785f00a4a84f1a7e4bc4086ac703b861fe3dd",
+      "state": "QUALIFIED_ROUTER_FOCUSED_ONLY",
+      "qualified": true,
+      "terminal": true,
+      "outcomes": {
+        "passed": 420
+      },
+      "exit": 0,
+      "raw_sha256": "cb9e02a3430ebb484e538bf5c39b2b352224cb2e4fa2b6032a04fc7b5fcdcbf4",
+      "ZIP_sha256": "cfbe32e3ead9de8bd65f760962ab582b8a4d8b3643962ae1af84f72146643676",
+      "files": 2037,
+      "machine": "aarch64",
+      "python": "3.14.8",
+      "after": [],
+      "all_tar_source_members_independently_SHA_exact": true,
+      "packet_sha256": "b722ca809691731d54fc22cff5db31cdb869006a06894f5194950f2bfce33703",
+      "job": {
+        "schema": "linux-gate-router-job-v1",
+        "label": "P5-NATIVE-RISK-READ-REMAINING-ARM",
+        "mode": "pytest",
+        "leg": "B",
+        "args": [
+          "tests/unit/service/test_native_risk_reads.py::test_same_actual_published_states_are_detached_and_read_only",
+          "tests/unit/service/test_native_risk_reads.py::test_closing_original_store_makes_captured_reader_unavailable",
+          "tests/unit/service/test_native_risk_reads.py::test_actual_foreign_writer_cannot_supply_service_risk_state",
+          "tests/unit/service/test_native_risk_reads.py::test_replaced_store_writer_refuses_even_an_identical_foreign_financial_head",
+          "tests/unit/service/test_native_risk_reads.py::test_foreign_runtime_or_publication_refused",
+          "tests/unit/service/test_native_risk_reads.py::test_changed_service_clock_and_replaced_publication_never_show_ready_data",
+          "tests/unit/service/test_native_risk_reads.py::test_actual_financial_head_deletion_refuses_old_ram_snapshot",
+          "tests/unit/service/test_native_risk_reads.py::test_missing_financial_table_is_translated_inside_store",
+          "tests/unit/service/test_native_risk_reads.py::test_wait_kind_or_value_drift_refuses_before_any_writer_call",
+          "tests/unit/service/test_native_risk_reads.py::test_real_writer_queue_timeout_returns_unavailable_without_financial_write",
+          "tests/unit/service/test_native_risk_reads.py::test_native_observer_refuses_unregistered_wait_shapes",
+          "tests/architecture/test_import_contracts.py",
+          "tests/architecture/test_tripwires.py"
+        ],
+        "venv": "de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817",
+        "files": 2037
+      },
+      "remote_removed": true,
+      "inner_head": "unknown preserved; external exact Git/ZIP/source-packet binding supplies identity"
+    },
+    "risk_remaining_x86": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-native-risk-read-nonblocking-fixture2\\P5-NATIVE-RISK-READ-REMAINING-X86-result.json",
+      "sha256": "ddb391c5fc734194bef79ad6a0e8d1f587f409649428f6d6b595b32cac6be4e3",
+      "head": "bbe785f00a4a84f1a7e4bc4086ac703b861fe3dd",
+      "state": "QUALIFIED_FOCUSED_ONLY",
+      "qualified": true,
+      "terminal": true,
+      "outcomes": {
+        "passed": 420
+      },
+      "raw_sha256": "788559c786791b9b9f9bb175beeb50cbc9b4779d1543bac93aad7b0fb57370e1",
+      "ZIP_sha256": "cfbe32e3ead9de8bd65f760962ab582b8a4d8b3643962ae1af84f72146643676",
+      "after": [],
+      "source_image_before_after_held": true
+    },
+    "ControlRuntime_ARM_first": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-control-runtime-first1\\P5-CONTROL-RUNTIME-FIRST-ARM-router-result.json",
+      "sha256": "c7d4267e5dafedf312d9c6d2586b96c7cf9366918927c89bfa630f53ed89f886",
+      "head": "03bc2e2602b6a318d6d22b95c2d528fa83b7c738",
+      "state": "RED_OR_UNQUALIFIED",
+      "qualified": false,
+      "terminal": true,
+      "outcomes": {
+        "failed": 1,
+        "passed": 409
+      },
+      "raw_sha256": "17464b23444257fa75135a341da641a89ca4bc413bd4b0d050867a36c9311618",
+      "ZIP_sha256": "06dc8142ea31ea43e2dc8b6907e8123051a7907cdd7442327ed4953057e3cfff",
+      "after": [],
+      "all_full_packet_members_independently_SHA_exact": true,
+      "packet_sha256": "cc6f03eeba222911d0fc445152061ace4454bccf09f796986cad082db7814009",
+      "remote_removed": true,
+      "inner_head_unknown_preserved_external_source_binding": true
+    },
+    "ControlRuntime_failed1_ARM": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-control-runtime-fixture2\\P5-CONTROL-RUNTIME-FAILED1-REPAIR-ARM-router-result.json",
+      "sha256": "e147bc82f5dde1b38327a17c2d5e53238487dd5ecfd24b89721988dbccf890ea",
+      "head": "9ad2020e0a28669bc68027397e67ec2342edd46a",
+      "state": "QUALIFIED_ROUTER_FOCUSED_ONLY",
+      "qualified": true,
+      "terminal": true,
+      "outcomes": {
+        "passed": 1
+      },
+      "raw_sha256": "3f4ecc291850ee596159b09e91ef9e3010d4724286bc10e33259633c0d9f54b8",
+      "ZIP_sha256": "942e97f70e186ad58ef54f5327e3f7078742c327b379d17bf734c98fec6692b1",
+      "after": [],
+      "all_full_packet_members_independently_SHA_exact": true,
+      "packet_sha256": "37225f777cf8ec0d404f1e6cecd82bbef681bd4ccb4dbd1d593f4aa1754b0430",
+      "remote_removed": true,
+      "inner_head_unknown_preserved_external_source_binding": true
+    },
+    "ControlRuntime_failed1_x86": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-control-runtime-fixture2\\P5-CONTROL-RUNTIME-FAILED1-REPAIR-X86-result.json",
+      "sha256": "0df0df41e2ee40ea73078f5f1e9d7e5a92b00f45a7903b34b62921ffeb4bcfbd",
+      "head": "9ad2020e0a28669bc68027397e67ec2342edd46a",
+      "state": "QUALIFIED_FOCUSED_ONLY",
+      "qualified": true,
+      "terminal": true,
+      "outcomes": {
+        "passed": 1
+      },
+      "raw_sha256": "a4f6e2f0779dd50c2e769a8d23ebcba33686c2ca37dfc86001f4b2016781e1e1",
+      "ZIP_sha256": "942e97f70e186ad58ef54f5327e3f7078742c327b379d17bf734c98fec6692b1",
+      "after": [],
+      "source_image_before_after_held": true
+    }
+  },
+  "frozen_source_pins": {
+    "fallback": {
+      "src/trader/sys/service/control_fallback.py": "93ab036bb22c31a91f4297683c95bbcdae5d3042ac055eab26f1768569688d64",
+      "src/trader/sys/service/control_fallback_files.py": "47d411cf8857d218a37fda84bc77deab21393e4ea2c8dcfebe26f87ca1a04848",
+      "tests/unit/service/test_control_fallback.py": "11310e6c399379a2b82bd903c332181114bf40997a37834f53a89e6613e23d80",
+      "tests/unit/service/test_control_fallback_files.py": "50b01e1652ba2042ac5a08a9eec6d79494726ac74a71b6e89d4dd0a9af59dbbe",
+      "src/trader/sys/service/control_fallback_codec.py": "6861501a2e1995a7b97347215ff3b196b9af1148f0ac11a8cdf480eaa42760bb",
+      "tests/unit/service/test_control_fallback_codec.py": "e5a2d48ad94a00334f550db5ed76455df25d0e72bb4ecbad64d854be5288dd6a"
+    },
+    "lifetime": {
+      "src/trader/sys/control/authority.py": "eacd730315be85474ffdab712c3f40fb227fbf1ad979dfbe32f77367a224279d",
+      "tests/unit/control/test_authority_lifetime.py": "a603935aed9e8aff8d5f54bf20a0293739ebc3dbf7bfea58b63ca5b30d125a20"
+    },
+    "ControlRuntime": {
+      "src/trader/sys/service/control_runtime.py": "1508a32d390a98bfb41522a11ab20f622ffd24ef3600c70396512a814c339da9",
+      "tests/unit/service/test_control_runtime.py": "188cd5e5b54d37bfa7cf6924c5dc5ece57eba1389776f1f9b0e4ada737856b33"
+    },
+    "risk": {
+      "src/trader/risk/durable_repository.py": "71f138d17db385df6536ec716e3df601a4fe59093ffbbb21eac2fe762b50dd55",
+      "src/trader/store/repos/risk_publication.py": "8407f7d7bdd506e0e6c9ce892888469b05490cc45e8f1ccb11f61baef094b7d9",
+      "src/trader/sys/service/native_risk_reads.py": "80f2f2a724ab9ca4a8a568020b9d55097e48eda2d3dd335f033658068442c4f3",
+      "tests/unit/service/test_native_risk_reads.py": "69c3f7ddc8dab35dced369e05bd83b927f9a14dae94dfe9ae8a35acc8bc4c7c2"
+    }
+  },
+  "literal_test_cases": {
+    "fallback": {
+      "test_real_fsync_order_detached_readback_and_restart_without_db": 1,
+      "test_actual_authority_drops_before_fallback_and_never_restores_void": 1,
+      "test_every_fsync_failure_or_late_return_latches_and_never_reopens_empty": 10,
+      "test_closed_reducing_data_and_bounds_never_persist_grants": 5,
+      "test_fresh_provision_is_explicit_and_requires_readable_empty_audit": 1,
+      "test_isolated_old_log_prefix_cannot_remove_later_committed_note": 1,
+      "test_real_kill_after_log_fsync_leaves_required_anchor_pending": 1,
+      "test_capacity_refusal_durably_blocks_reopen_instead_of_losing_void": 1,
+      "test_first_temp_allocation_failure_cannot_revive_actual_voided_authority": 1
+    },
+    "custody": {
+      "test_corrupt_partial_or_unsafe_files_refuse_without_repair": 9,
+      "test_lifetime_flock_refuses_a_distinct_process_and_releases_after_close": 1,
+      "test_closed_owner_cannot_read_control_history_as_empty": 1
+    },
+    "codec": {
+      "test_exact_closed_chain_roundtrip_and_detached_payload": 1,
+      "test_closed_canonical_native_fields_chain_and_previous_state_refusal": 11
+    },
+    "lifetime": {
+      "test_idempotent_end_has_no_port_calls_or_durable_void_and_new_instance_can_restore": 1,
+      "test_ended_instance_cannot_grant_and_preserves_history": 3,
+      "test_end_waits_for_whole_inflight_grant_and_never_returns_before_ram_cleared": 3,
+      "test_reentrant_audit_end_cannot_be_followed_by_ram_revival": 3
+    },
+    "ControlRuntime": {
+      "test_same_actual_writer_readonly_startup_and_owned_only_close": 1,
+      "test_actual_audit_precedes_grant_and_normal_close_never_voids_durable_consent": 1,
+      "test_closed_actual_writer_cannot_grant_even_on_borrowed_authority": 1,
+      "test_constructor_refuses_real_closed_or_divergent_borrowed_owners": 3,
+      "test_existing_companion_required_without_automatic_provision": 1,
+      "test_native_custody_loss_permanently_closes_only_control_owner": 1,
+      "test_real_db_down_reducing_note_survives_control_owner_close": 1,
+      "test_real_ej_close_revokes_getter_and_leaves_borrowed_store_open": 1
+    },
+    "risk": {
+      "test_same_actual_published_states_are_detached_and_read_only": 1,
+      "test_closing_original_store_makes_captured_reader_unavailable": 1,
+      "test_actual_foreign_writer_cannot_supply_service_risk_state": 1,
+      "test_replaced_store_writer_refuses_even_an_identical_foreign_financial_head": 1,
+      "test_foreign_runtime_or_publication_refused": 3,
+      "test_changed_service_clock_and_replaced_publication_never_show_ready_data": 1,
+      "test_actual_financial_head_deletion_refuses_old_ram_snapshot": 1,
+      "test_missing_financial_table_is_translated_inside_store": 1,
+      "test_wait_kind_or_value_drift_refuses_before_any_writer_call": 6,
+      "test_real_writer_queue_timeout_returns_unavailable_without_financial_write": 1,
+      "test_real_busy_publication_lock_never_outlives_the_registered_read_wait": 1,
+      "test_native_observer_refuses_unregistered_wait_shapes": 3
+    }
+  },
+  "new_findings": [],
+  "fallback": {
+    "head": "9cb7b6741e615205d6d821f89cc0ccd9abd043ab",
+    "status": "CLOSED0_BOUNDED_FIRST_TEMP_REMEDY_SOURCE_NATIVE_X86_ARM",
+    "prior_review": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-e17-native-control-fallback-20261104\\failed-void-temp-repair\\INTEGRATED-BASELINE-REMEDY-SOURCE-REVIEW.json",
+      "sha256": "de04f3343d5017109e6142a2d301bdbcdf8964e1e26423d017abef82dfa88643"
+    },
+    "assessment": "Exact named true-space token/constants/FD-relative operations retain the reviewed in-place poison. Local nonoptional head comes from actual _files.read under prior-head equality; no assert workaround. Same causal oracle and all original assertions/params remain. First-TEMP-allocation dependency is addressed by actual before/after native1 per leg plus separate32 per leg; never fresh33/45 or baseline upgrade.",
+    "preserved": "41f38 baseline1FAIL/rawd5de remains RED. Codec12 is its own held goal, not a fresh run included by arithmetic.",
+    "AM3_OPEN": "Initial zero/no-poison-write can leave no persistent fact; power loss before successful poison fsync has no guarantee. Whole old-consent restart recovery/AM3 owner-start contract is OPEN. No wholeE16/E17, privileged both-file rollback or syscall-preemption claim.",
+    "SIZE": "Final metadata-inclusive actual-main custody/lifecycle budgets/split/dependencies remain HELD."
+  },
+  "authority_lifetime": {
+    "head": "4b752cd2849df424549c7f05ae7579363296147a",
+    "READY_sha256": "179303b984251a14123b4ad896430fdbe87d0aa07d16d2b8215b482e39ad1442",
+    "status": "CLOSED0_SOURCE_WITH_FOCUSED86_X86_ARM",
+    "assessment": "RLock serializes cooperating grant/restore/read with permanent end_lifetime. End clears only RAM LVA/VAU/authorization; it never appends void/burns durable consent. All audit-first/eligibility guards remain, including exact three-if left-to-right OR short circuit. Pure _lifetime_has_ended rechecks after reentrant audit; grant/restore cannot repopulate ended RAM. Normal fresh instance may restore genuine durable record through original recovery/current-consent guards.",
+    "tests": "New10 DATA real-thread/audit barriers and reentrant close, oldauthority/live-read/twofallback cases total actual86 per leg. No authenticated HUMAN/nativeCoreUID or hard hung-audit preemption proof.",
+    "limits": "Actual service must quiesce consumers and retain bounded ports. Initial hostTEMP/wrong editable10 failures remain unqualified. Source/test383 before coordination is not final actual-main SIZE or whole gate."
+  },
+  "ControlRuntime": {
+    "head": "03bc2e2602b6a318d6d22b95c2d528fa83b7c738",
+    "READY_revision_sha256": "589d692de41f26f6f38cdfe93fa7d7b0c3ce4dd1fe0389fcd782a81bfc3146ba",
+    "status": "CLOSED0_SOURCE_WITH_ORIGINAL409P1F_AND_SEPARATE_FAILED1_PASS_EACH_NO_FRESH410",
+    "assessment": "Actual borrowed Store/EJ/sharedClock, captured native-int positive budget, original writer/settings/path/custody and durable readbacks are pinned/rechecked. Existing-only fallback plus actual StoreControlAudit create AuthorityState without provision/grant/restore. Getter failure closes its own state; construction finally releases owned fallback.",
+    "lifetime": "close ends the actual captured AuthorityState before fallback.close, never closes borrowed Store/EJ. Frozen dependency bytes match reviewed4b authority and9cb fallback. Clock|None annotation preserves mandatoryNone refusal; explicit closed failures replace assertions, test tuples retain both LVA/live checks, FileNotFoundError strengthens rename refusal.",
+    "tests": "Actual original03bc410 selected cases ended409PASS1FAIL on both legs. One fixture did not reach its intended audit-append refusal because fully closed history correctly refuses earlier as CONSENT_VOIDED. Original whole runs remain RED; exact repaired9ad one case passes each leg. Other409 are eligible retained old-input passes, never a fresh410.",
+    "limits": "Requires actual owner quiescence/close before borrowed owner disposal; no auto-monitoring, total constructor deadline or hard syscall preemption. App/Admin/execution binding/deploy remain OPEN. Actual files122+215=337 before final metadata/main diff.",
+    "fixture_only_companion": {
+      "source": "9ad2020e0a28669bc68027397e67ec2342edd46a",
+      "ZIP_sha256": "942e97f70e186ad58ef54f5327e3f7078742c327b379d17bf734c98fec6692b1",
+      "test_before_sha256": "188cd5e5b54d37bfa7cf6924c5dc5ece57eba1389776f1f9b0e4ada737856b33",
+      "test_after_sha256": "a3acfe539c5dd81f076f2b7d80eb701593a5e968bec284b49ff9c4b57af3b199",
+      "all_other2042_manifest_hashes_held": true,
+      "all_production_bytes_held": true,
+      "all_other_module_AST_exact": true,
+      "all_original_assertions_and_pytest_raises_retained_in_order": true,
+      "assessment": "The real connection-local TEMP trigger denies only audit_log INSERT while history is still readable, so the original AUDIT_FAILED oracle is reached without changing authority guards. Then actual Store close exercises new CONSENT_VOIDED before append plus original no-live/getter-closed assertions. TEMP trigger dies with this disposable connection; no production schema/authorizer change.",
+      "no_source_waiver": "Source lifetime/eligibility semantics unchanged. AUDIT_FAILED is not substituted for unreadable history, and the new CONSENT_VOIDED assertion strengthens the original closure boundary.",
+      "old409_input_retention": "Only this function changes; all globals/imports/other functions, production/config/dependencies remain exact. No shared fixture mutation, no replay or fresh410 aggregation."
+    }
+  },
+  "NativeRiskReads": {
+    "head": "bbe785f00a4a84f1a7e4bc4086ac703b861fe3dd",
+    "prior_review": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-native-risk-reads-20261104\\INTEGRATED-SOURCE-REVIEW.json",
+      "sha256": "a33057e6127c72ca207079c9058a2f457ed5027a8e75ac86c8f953600f631d45"
+    },
+    "status": "CLOSED0_THREE_SOURCE_REMEDIES_BOUNDED_ARM_CURRENT_X86_PENDING",
+    "findings_disposition": {
+      "P5-NATIVE-RISK-READS-01": "Store-only SQLite error translation to fixed AuditWriteError; service no sqlite3 import. Current ARM import/affected scope passes.",
+      "P5-NATIVE-RISK-READS-02": "Captured constructor native wait and pre-IO unchanged kind/value guard; deadline derived from captured cap. Six meaningful drift controls prevent writer call.",
+      "P5-NATIVE-RISK-READS-03": "try_read_states captures coherent immutable root+digest under acquire(False), releases before detached durable_state copies. digest_is_current also nonblocking. No retries, widened cap or changed financial algorithms. Real held-lock939 oneFAIL/rawb4cf and8bf onePASS/raw7e5b remain separate results."
+    },
+    "independent_proofs": [
+      "Whole old DurableRiskRepository module/global/method AST exact after only two new observer methods removed.",
+      "Currentbbe production bytes equal8bf. Fixture companion adds only disposable DROP TRIGGER before same original DELETE; all other functions/assertions exact; no production migration/fence change.",
+      "Original Admin risk status module remains exact and exercises old Store/data ports, not new unbound view/APIs. Retain its old pass on unchanged callpath, not fresh current execution."
+    ],
+    "native": "Actual current remaining420 now PASS each x86/ARM onbbe. Held-lock repair1 remains separate8bf ARM proof with exact production/input bridge. No fresh421 or originald1a whole RED upgrade.",
+    "limits": "Pure read-only view, not actual runtime/Admin risk binding, working-limit/state writes, roles or target freshness. Final actual-main SIZE/dependencies/full gates OPEN."
+  },
+  "common_remaining": [
+    "Terminal current x86/required ARM scopes and meaningful actual failures only; no broad retained GREEN replay.",
+    "Exact current-main source/mode/manifest/dependency/manual scope, final all-file CORE budgets/real split and authoritative full gates.",
+    "Actual service owner composition/quiescence/native roles/install/HUMAN/Runner/engine/Root/target/P0/SI9/release/deploy/fullP5/P6 remain OPEN.",
+    "Whole-AM3 zero/no-initial-poison-write and pre-successful-fsync power-loss recovery cannot be credited solved."
+  ],
+  "metadata_reader_stop": "Initial reviewer metadata reader assumed ARM install key and stopped KeyError before receipt write; corrected to actual official install-B schema after reading keys. No native/source/result changed.",
+  "preservation": "All earlier source/native/failed/unqualified/unknown receipts retained. Frozen-cache reads only; no tests/imports/native/Docker/router/Git/WT/docs/source changes, new agents or active helper/P6 lifetime directory inspection.",
+  "followup_metadata": {
+    "at_utc": "2026-11-04T13:46:23.969181+00:00",
+    "prior_review_sha256": "055d89243c0957f6d0c7f0e535f7f3629812d43664b6785f49938eba8459a7e4",
+    "scope": "Only the precise ControlRuntime test companion and newly supplied terminal current risk x86 result; no new source audit.",
+    "root_reported_risk_gate_debt": "Root reports full risk leg B exited-9 around3055s without report, maxRSS4200444 and traceback in pytest dataclass failure formatting; A still running. No kernel/OOM/product/failing-case cause is independently established here. Original gate stays failed/unqualified and Root owns diagnosis; focused420 never overrides it."
+  }
+}

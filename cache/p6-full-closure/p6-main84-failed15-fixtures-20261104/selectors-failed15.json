@@ -1,0 +1,92 @@
+[
+  {
+    "selector": "tests/unit/service/test_brain_account_context.py::test_runtime_publication_refusal_sends_nothing_and_keeps_durable_debit",
+    "function_ast_sha256": "0a0b66504c35119c46f07ff23c031a9b92b9e267b3f181c9cbeb912dc0fd7d78",
+    "literal_param_id_verified": true,
+    "whole_function_cases": 1
+  },
+  {
+    "selector": "tests/unit/service/test_brain_account_production.py::test_actual_admin_fsync_context_then_relay_and_durable_reopen[False]",
+    "function_ast_sha256": "ec0190227b8710388385c0a28c8020116af4551783ea1c589c37d2c271dea819",
+    "literal_param_id_verified": true,
+    "whole_function_cases": 2
+  },
+  {
+    "selector": "tests/unit/service/test_brain_account_production.py::test_actual_admin_fsync_context_then_relay_and_durable_reopen[True]",
+    "function_ast_sha256": "ec0190227b8710388385c0a28c8020116af4551783ea1c589c37d2c271dea819",
+    "literal_param_id_verified": true,
+    "whole_function_cases": 2
+  },
+  {
+    "selector": "tests/unit/service/test_brain_account_production.py::test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_lineage[native-identity]",
+    "function_ast_sha256": "c7c2ccd74b82749b54005975cdaa6a1ebc28d0836b884ea00fb5339116f2f3de",
+    "literal_param_id_verified": true,
+    "whole_function_cases": 2
+  },
+  {
+    "selector": "tests/unit/service/test_brain_account_production.py::test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_lineage[context-write]",
+    "function_ast_sha256": "c7c2ccd74b82749b54005975cdaa6a1ebc28d0836b884ea00fb5339116f2f3de",
+    "literal_param_id_verified": true,
+    "whole_function_cases": 2
+  },
+  {
+    "selector": "tests/unit/service/test_brain_account_production.py::test_actual_unlink_retirement_debt_relays_cancel_but_never_applied_and_releases_owners",
+    "function_ast_sha256": "9408876d87fc4f30370e35f377d2a86a9dfc7f906ced2911b3cf03eb2a96f77f",
+    "literal_param_id_verified": true,
+    "whole_function_cases": 1
+  },
+  {
+    "selector": "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_restart_revokes_durable_login_before_admission_and_new_human_start[False]",
+    "function_ast_sha256": "9836a7311463e1ed085515c76ed113d4348e02dbb397589e1c66381972dc923c",
+    "literal_param_id_verified": true,
+    "whole_function_cases": 2
+  },
+  {
+    "selector": "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_restart_revokes_durable_login_before_admission_and_new_human_start[True]",
+    "function_ast_sha256": "9836a7311463e1ed085515c76ed113d4348e02dbb397589e1c66381972dc923c",
+    "literal_param_id_verified": true,
+    "whole_function_cases": 2
+  },
+  {
+    "selector": "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[admin-lineage]",
+    "function_ast_sha256": "ea715b7bce9ba457cbc6c3599306ef79379e5c882fd87e13f5859241fab9e519",
+    "literal_param_id_verified": true,
+    "whole_function_cases": 5
+  },
+  {
+    "selector": "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[add-lineage]",
+    "function_ast_sha256": "ea715b7bce9ba457cbc6c3599306ef79379e5c882fd87e13f5859241fab9e519",
+    "literal_param_id_verified": true,
+    "whole_function_cases": 5
+  },
+  {
+    "selector": "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[session]",
+    "function_ast_sha256": "ea715b7bce9ba457cbc6c3599306ef79379e5c882fd87e13f5859241fab9e519",
+    "literal_param_id_verified": true,
+    "whole_function_cases": 5
+  },
+  {
+    "selector": "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[foreign-alias]",
+    "function_ast_sha256": "ea715b7bce9ba457cbc6c3599306ef79379e5c882fd87e13f5859241fab9e519",
+    "literal_param_id_verified": true,
+    "whole_function_cases": 5
+  },
+  {
+    "selector": "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[malformed]",
+    "function_ast_sha256": "ea715b7bce9ba457cbc6c3599306ef79379e5c882fd87e13f5859241fab9e519",
+    "literal_param_id_verified": true,
+    "whole_function_cases": 5
+  },
+  {
+    "selector": "tests/unit/service/test_brain_installation_refresh.py::test_transient_hold_preserves_queue_debit_pending_result_and_cancel",
+    "function_ast_sha256": "91aefeca5dcc7a571aa37cbb1e16eea9e5351ef40e01a2cce839c1c44c455264",
+    "literal_param_id_verified": true,
+    "whole_function_cases": 1
+  },
+  {
+    "selector": "tests/unit/service/test_brain_installation_refresh.py::test_source_lost_after_real_durable_reserve_never_sends_or_refunds",
+    "function_ast_sha256": "10e4c808d7a4a92c19caebd26b5e15055b60ead086111a4200ab6e0a0c97e147",
+    "literal_param_id_verified": true,
+    "whole_function_cases": 1
+  }
+]

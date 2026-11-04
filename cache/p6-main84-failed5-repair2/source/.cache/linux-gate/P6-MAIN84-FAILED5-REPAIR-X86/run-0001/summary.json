@@ -1,0 +1,66 @@
+{
+ "label": "P6-MAIN84-FAILED5-REPAIR-X86",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/service/test_brain_installation_refresh.py::test_transient_hold_preserves_queue_debit_pending_result_and_cancel",
+  "failed: tests/unit/service/test_brain_installation_refresh.py::test_source_lost_after_real_durable_reserve_never_sends_or_refunds"
+ ],
+ "started_utc": "2026-11-04T13:33:34.506214+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 167300,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 75.3,
+   "tail": "{\"files\": 2231, \"directories\": 184, \"skipped\": 0}",
+   "files": 2231,
+   "directories": 184,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 13.2,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 3
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_brain_installation_refresh.py::test_transient_hold_preserves_queue_debit_pending_result_and_cancel",
+      "kind": "failed",
+      "fingerprint": "20d5e52976594633293d1a9935aa22be746470b37d89dde79c6ac91c0f42673c",
+      "lines": [
+       "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AdminActionV2",
+       "E         Value error, action fields do not match the verb [type=value_error, input_value={'v': 2, 'request_id': 's...one, 'session_id': None}, input_type=dict]",
+       "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_installation_refresh.py::test_source_lost_after_real_durable_reserve_never_sends_or_refunds",
+      "kind": "failed",
+      "fingerprint": "20d5e52976594633293d1a9935aa22be746470b37d89dde79c6ac91c0f42673c",
+      "lines": [
+       "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AdminActionV2",
+       "E         Value error, action fields do not match the verb [type=value_error, input_value={'v': 2, 'request_id': 's...one, 'session_id': None}, input_type=dict]",
+       "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,13 @@
+typing-only-standard-library-import: Move standard library import `pathlib.Path` into a type-checking block
+ --> tests\unit\service\test_safety_existing_race.py:6:21
+  |
+4 | """
+5 |
+6 | from pathlib import Path
+  |                     ^^^^
+7 | from typing import Any
+  |
+help: Move into type-checking block
+
+Found 1 error.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

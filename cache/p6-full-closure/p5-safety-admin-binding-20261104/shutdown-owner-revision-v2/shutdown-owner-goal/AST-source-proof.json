@@ -1,0 +1,35 @@
+{
+  "src/trader/sys/service/app.py": {
+    "changed_existing_functions": [
+      "run_service"
+    ],
+    "new_functions": []
+  },
+  "src/trader/sys/service/server.py": {
+    "changed_existing_functions": [
+      "CoreServer.__init__",
+      "CoreServer.start",
+      "CoreServer.close"
+    ],
+    "new_functions": [
+      "CoreServer.own_shutdown",
+      "CoreServer._finish_close",
+      "CoreServer.after_quiescence",
+      "CoreServer._observe_cleanup",
+      "CoreServer.shutdown_debt"
+    ]
+  },
+  "tests/unit/service/test_core_shutdown_owner.py": {
+    "changed_existing_functions": [],
+    "new_functions": [
+      "test_actual_app_deadline_retains_whole_borrowed_stack_until_cleanup_finishes",
+      "test_failed_cleanup_or_disposal_retains_debt_without_repeating_callbacks"
+    ]
+  },
+  "tests/unit/service/test_safety_shutdown_deadline.py": {
+    "changed_existing_functions": [],
+    "new_functions": [
+      "test_configured_shutdown_deadline_returns_before_cooperative_cleanup_is_released"
+    ]
+  }
+}

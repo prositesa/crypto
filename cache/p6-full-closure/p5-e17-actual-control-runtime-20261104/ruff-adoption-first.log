@@ -1,0 +1,130 @@
+assert: Use of `assert` detected
+  --> src\trader\sys\service\control_runtime.py:92:9
+   |
+90 |             raise ValueError("CONTROL_EJ_BINDING_CHANGED")
+91 |         self._directory.check()
+92 |         assert self._fallback is not None
+   |         ^^^^^^
+93 |         self._fallback.control_rows()
+94 |         tuple(self._audit.control_rows())
+   |
+
+assert: Use of `assert` detected
+   --> src\trader\sys\service\control_runtime.py:103:17
+    |
+101 |             try:
+102 |                 self._check()
+103 |                 assert self._authority is not None
+    |                 ^^^^^^
+104 |                 checked = True
+105 |                 return self._authority
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+  --> tests\unit\service\test_control_runtime.py:41:5
+   |
+39 |     at = clock()
+40 |     budget = settings.values["exec.journal.db_timeout_ms"]
+41 |     assert type(budget) is int and budget == 500
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+42 |     store = ExecutionStoreRuntime(at, journal_timeout_ms=budget)
+43 |     store.open_writer(
+   |
+help: Break down assertion into multiple parts
+   |
+40 |     budget = settings.values["exec.journal.db_timeout_ms"]
+   -     assert type(budget) is int and budget == 500
+41 +     assert type(budget) is int
+42 +     assert budget == 500
+43 |     store = ExecutionStoreRuntime(at, journal_timeout_ms=budget)
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+  --> tests\unit\service\test_control_runtime.py:73:5
+   |
+71 |     state = runtime.authority
+72 |     assert type(state) is AuthorityState
+73 |     assert not state.live_authorized and state.lva is None
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+74 |     assert sequence(store) == before
+75 |     assert store.core_writer is writer
+   |
+help: Break down assertion into multiple parts
+   |
+72 |     assert type(state) is AuthorityState
+   -     assert not state.live_authorized and state.lva is None
+73 +     assert not state.live_authorized
+74 +     assert state.lva is None
+75 |     assert sequence(store) == before
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\service\test_control_runtime.py:101:9
+    |
+ 99 |         rows = tuple(audit.control_rows())
+100 |         assert rows == (("control.go_live", record.payload()),)
+101 |         assert state.live_authorized and state.lva == record
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+102 |         before = sequence(store)
+103 |         runtime.close()
+    |
+help: Break down assertion into multiple parts
+    |
+100 |         assert rows == (("control.go_live", record.payload()),)
+    -         assert state.live_authorized and state.lva == record
+101 +         assert state.live_authorized
+102 +         assert state.lva == record
+103 |         before = sequence(store)
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\service\test_control_runtime.py:107:9
+    |
+105 |         assert sequence(store) == before
+106 |         # Actual captured reference is now permanently ended, without a durable void.
+107 |         assert not state.live_authorized and state.lva is None
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+108 |         with pytest.raises(RuntimeError, match="CONTROL_RUNTIME_CLOSED"):
+109 |             _ = runtime.authority
+    |
+help: Break down assertion into multiple parts
+    |
+106 |         # Actual captured reference is now permanently ended, without a durable void.
+    -         assert not state.live_authorized and state.lva is None
+107 +         assert not state.live_authorized
+108 +         assert state.lva is None
+109 |         with pytest.raises(RuntimeError, match="CONTROL_RUNTIME_CLOSED"):
+    |
+
+pytest-raises-too-broad: `pytest.raises(OSError)` is too broad, set the `match` parameter or use a more specific exception
+   --> tests\unit\service\test_control_runtime.py:172:28
+    |
+170 |     directory.rename(moved)
+171 |     try:
+172 |         with pytest.raises(OSError):
+    |                            ^^^^^^^
+173 |             _ = runtime.authority
+174 |     finally:
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\service\test_control_runtime.py:191:5
+    |
+189 |     store.close()
+190 |     receipt = state.void(VoidReason.STOP_LIVE, actor="HUMAN")
+191 |     assert receipt.outcome.fallback_noted and not receipt.outcome.audited
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+192 |     assert not state.live_authorized
+193 |     runtime.close()
+    |
+help: Break down assertion into multiple parts
+    |
+190 |     receipt = state.void(VoidReason.STOP_LIVE, actor="HUMAN")
+    -     assert receipt.outcome.fallback_noted and not receipt.outcome.audited
+191 +     assert receipt.outcome.fallback_noted
+192 +     assert not receipt.outcome.audited
+193 |     assert not state.live_authorized
+    |
+
+Found 8 errors.
+[*] 5 fixable with the `--fix` option.

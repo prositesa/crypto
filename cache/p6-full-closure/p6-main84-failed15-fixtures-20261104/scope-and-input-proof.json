@@ -1,0 +1,589 @@
+{
+  "frozen_source": "c3df3a10f45e7f253511b08e6a450c5baf685f30",
+  "original_result": "2426PASS15FAIL, not upgraded; first raw/result preserved",
+  "old_functions_assertions_decorators": [
+    {
+      "file": "tests/unit/service/test_brain_account_context.py",
+      "whole_old_function_or_class_AST_exact_except": [
+        "test_runtime_publication_refusal_sends_nothing_and_keeps_durable_debit"
+      ],
+      "all_original_assertions_and_parametrizations_exact": true,
+      "other_old_top_level_defs_identical": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_account_production.py",
+      "whole_old_function_or_class_AST_exact_except": [
+        "_factory_inputs"
+      ],
+      "all_original_assertions_and_parametrizations_exact": true,
+      "other_old_top_level_defs_identical": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_context_startup_recovery.py",
+      "whole_old_function_or_class_AST_exact_except": [],
+      "all_original_assertions_and_parametrizations_exact": true,
+      "other_old_top_level_defs_identical": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_installation_refresh.py",
+      "whole_old_function_or_class_AST_exact_except": [
+        "_runtime_service",
+        "test_source_lost_after_real_durable_reserve_never_sends_or_refunds",
+        "test_transient_hold_preserves_queue_debit_pending_result_and_cancel"
+      ],
+      "all_original_assertions_and_parametrizations_exact": true,
+      "other_old_top_level_defs_identical": true
+    }
+  ],
+  "assertion_inventory": [
+    {
+      "file": "tests/unit/service/test_brain_account_context.py",
+      "function": "files",
+      "asserts": 0,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_account_context.py",
+      "function": "produced",
+      "asserts": 0,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_account_context.py",
+      "function": "lineage",
+      "asserts": 0,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_account_context.py",
+      "function": "login_lineage",
+      "asserts": 0,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_account_context.py",
+      "function": "test_raw6_matches_actual_runner_and_safebox_oracles",
+      "asserts": 4,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_account_context.py",
+      "function": "test_hook_observes_real_fsync_and_recovered_invocation_before_return",
+      "asserts": 7,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_account_context.py",
+      "function": "test_runtime_publication_refusal_sends_nothing_and_keeps_durable_debit",
+      "asserts": 7,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_account_context.py",
+      "function": "test_call_publishes_closed_metadata_and_replay_preserves_original",
+      "asserts": 13,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_account_context.py",
+      "function": "test_stale_foreign_or_changed_composite_never_publishes",
+      "asserts": 1,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_account_context.py",
+      "function": "test_real_unsafe_existing_target_is_preserved_and_refused",
+      "asserts": 2,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_account_context.py",
+      "function": "test_real_directory_replacement_between_write_and_publish_refuses",
+      "asserts": 2,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_account_context.py",
+      "function": "test_login_real_journal_prefix_and_staging_permit_then_exact_retirement",
+      "asserts": 7,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_account_context.py",
+      "function": "test_login_mint_prefix_rejects_intervening_human_record",
+      "asserts": 1,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_account_context.py",
+      "function": "login_runtime",
+      "asserts": 0,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_account_context.py",
+      "function": "test_retirement_failure_never_discards_actual_cancel_detach_or_close",
+      "asserts": 11,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_account_context.py",
+      "function": "test_different_clock_is_refused_before_any_bind_or_effect",
+      "asserts": 1,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_account_context.py",
+      "function": "test_actual_context_fsync_failure_latches_without_replacing_durable_identity",
+      "asserts": 5,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_account_context.py",
+      "function": "test_identity_change_during_actual_write_is_not_published",
+      "asserts": 1,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_account_context.py",
+      "function": "test_call_deadline_and_staging_cap_both_narrow_actual_window",
+      "asserts": 2,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_account_context.py",
+      "function": "test_retired_foreign_runner_never_retires_current_permit",
+      "asserts": 4,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_account_context.py",
+      "function": "test_mountinfo_data_requires_exact_single_writable_mount",
+      "asserts": 0,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_account_context.py",
+      "function": "test_actual_wrong_uid_fails_before_any_protected_path_open",
+      "asserts": 1,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_account_production.py",
+      "function": "_factory_inputs",
+      "asserts": 2,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_account_production.py",
+      "function": "_released",
+      "asserts": 1,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_account_production.py",
+      "function": "_signin_entries",
+      "asserts": 0,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_account_production.py",
+      "function": "test_factory_owns_one_real_context_publisher_and_releases_all_locks",
+      "asserts": 12,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_account_production.py",
+      "function": "test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners",
+      "asserts": 0,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_account_production.py",
+      "function": "_checked_context",
+      "asserts": 11,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_account_production.py",
+      "function": "_owned_rollover",
+      "asserts": 1,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_account_production.py",
+      "function": "_restored",
+      "asserts": 3,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_account_production.py",
+      "function": "test_actual_admin_fsync_context_then_relay_and_durable_reopen",
+      "asserts": 9,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_account_production.py",
+      "function": "test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_lineage",
+      "asserts": 15,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_account_production.py",
+      "function": "test_actual_unlink_retirement_debt_relays_cancel_but_never_applied_and_releases_owners",
+      "asserts": 8,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_context_startup_recovery.py",
+      "function": "_write_result",
+      "asserts": 2,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_context_startup_recovery.py",
+      "function": "_read_result",
+      "asserts": 4,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_context_startup_recovery.py",
+      "function": "_wait",
+      "asserts": 0,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_context_startup_recovery.py",
+      "function": "_stop",
+      "asserts": 0,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_context_startup_recovery.py",
+      "function": "_snapshot",
+      "asserts": 0,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_context_startup_recovery.py",
+      "function": "_files",
+      "asserts": 0,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_context_startup_recovery.py",
+      "function": "_child_publish",
+      "asserts": 8,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_context_startup_recovery.py",
+      "function": "_crash",
+      "asserts": 13,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_context_startup_recovery.py",
+      "function": "_admission_witness",
+      "asserts": 0,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_context_startup_recovery.py",
+      "function": "_fresh_human_start",
+      "asserts": 9,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_context_startup_recovery.py",
+      "function": "_child_restart",
+      "asserts": 2,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_context_startup_recovery.py",
+      "function": "_restart",
+      "asserts": 2,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_context_startup_recovery.py",
+      "function": "_emit",
+      "asserts": 0,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_context_startup_recovery.py",
+      "function": "test_factory_restart_revokes_durable_login_before_admission_and_new_human_start",
+      "asserts": 22,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_context_startup_recovery.py",
+      "function": "test_factory_startup_holds_unproven_login_without_admission_or_file_mutation",
+      "asserts": 13,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_installation_refresh.py",
+      "function": "_clock",
+      "asserts": 0,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_installation_refresh.py",
+      "function": "_hello",
+      "asserts": 0,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_installation_refresh.py",
+      "function": "_owner",
+      "asserts": 1,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_installation_refresh.py",
+      "function": "_state_owners",
+      "asserts": 0,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_installation_refresh.py",
+      "function": "_peer_data",
+      "asserts": 0,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_installation_refresh.py",
+      "function": "test_snapshot_retains_and_decodes_one_exact_copy_under_aba",
+      "asserts": 3,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_installation_refresh.py",
+      "function": "test_legacy_specs_api_delegates_once_to_the_same_snapshot_producer",
+      "asserts": 3,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_installation_refresh.py",
+      "function": "test_cold_same_factory_owner_keeps_human_admin_then_accepts_later_projection",
+      "asserts": 14,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_installation_refresh.py",
+      "function": "test_changed_pin_retires_exact_real_writer_and_task_before_fresh_hello",
+      "asserts": 12,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_installation_refresh.py",
+      "function": "test_source_change_during_actual_session_retirement_never_commits_old_candidate",
+      "asserts": 5,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_installation_refresh.py",
+      "function": "_runtime_service",
+      "asserts": 0,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_installation_refresh.py",
+      "function": "test_transient_hold_preserves_queue_debit_pending_result_and_cancel",
+      "asserts": 13,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_installation_refresh.py",
+      "function": "test_popped_outbox_send_is_not_quiescent_and_cleanup_frame_still_drains",
+      "asserts": 5,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_installation_refresh.py",
+      "function": "test_foreign_and_stale_session_cannot_close_the_current_owned_socket",
+      "asserts": 7,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_installation_refresh.py",
+      "function": "test_real_periodic_watcher_uses_same_clock_and_ceiling_without_replacement",
+      "asserts": 10,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_installation_refresh.py",
+      "function": "test_real_admission_rechecks_source_before_periodic_wake_and_recovers_only_hold",
+      "asserts": 9,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_installation_refresh.py",
+      "function": "test_valid_projection_cannot_heal_existing_owner_or_context_debt",
+      "asserts": 3,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_installation_refresh.py",
+      "function": "test_source_lost_after_real_durable_reserve_never_sends_or_refunds",
+      "asserts": 4,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_installation_refresh.py",
+      "function": "test_held_queued_signin_start_cannot_block_its_real_cancel_relay",
+      "asserts": 7,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_installation_refresh.py",
+      "function": "test_close_joins_owned_refresh_and_native_channels_before_journal_close",
+      "asserts": 9,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_installation_refresh.py",
+      "function": "test_unbound_none_is_never_an_installation_owner_capability",
+      "asserts": 1,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_installation_refresh.py",
+      "function": "test_transient_absence_and_same_pin_restoration_keep_sent_signin_owned",
+      "asserts": 15,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_installation_refresh.py",
+      "function": "test_changed_pin_revokes_only_unsent_held_start_after_exact_channel_close",
+      "asserts": 11,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_installation_refresh.py",
+      "function": "test_changed_pin_waits_for_sent_signin_but_verifying_is_not_physical_work",
+      "asserts": 13,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_installation_refresh.py",
+      "function": "test_real_signin_source_withdrawal_keeps_health_and_no_unowned_permit",
+      "asserts": 1,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_installation_refresh.py",
+      "function": "test_real_unstarted_retirement_permission_failure_latches_debt_without_start",
+      "asserts": 13,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_brain_installation_refresh.py",
+      "function": "test_unstarted_retirement_refuses_owned_sid_and_preserves_foreign_sid_permit",
+      "asserts": 18,
+      "assertions_exact": true,
+      "decorators_and_param_payloads_exact": true
+    }
+  ],
+  "legacy_service_fixture_default_AST_exact": true,
+  "status_fixture_readonly": true,
+  "old_provider_status_payload_AST_exact": true,
+  "fixture_call_deviations": [
+    "account_context failed-only case moves journal into empty0700 sibling to avoid actual STATUS fixture directory in journal replay; replaces synthetic activation/legacy positive with genuine Admin/STATUS setup",
+    "probe account input retargeted only to the actual generated Admin account; original builder/schema/model/deadline/purpose retained",
+    "refresh2 use explicit legacy_activation=False only for their genuine Admin activation; all old _runtime_service default behavior preserved",
+    "refresh legacy ProviderStatusReport construction AST retained exactly; local ACCOUNT now actual generated account, no shared-global mutation",
+    "same native HELLO tree_A preserved through local current-session helper using existing readonly report_current; no fake completed receipt/nonce/approval",
+    "actual resource try/finally closes owned STATUS settings/runtime and original service; original target statements/assertions retained"
+  ],
+  "factory_fixture_cause": "Original factory fixture patches initial installed_specs but _InstallationOwner._sample directly invokes installed_snapshot. Add same typed unit DATA snapshot seam already used in existing installation_factory controls; original observed clock/age assertions reused. Native last_failure reason not captured in failure log, so none invented.",
+  "source_unchanged_not_used_as_cause": "69-production-file preservation is retained historical input evidence, not itself causal proof. Actual call graph and missing prerequisite examined.",
+  "new_flow": "Actual add/activate/enable/signin-start/VERIFYING -> strict5 check via report_current -> correlated14 report -> DONE_OK -> confirmed context retirement on actual tester-owned files. This is DATA, not CLI/Root/approval readiness.",
+  "timing": "Every original timeout/deadline literal retained; new prerequisite helper reuses existing2s fixture bound only. No production budgets modified.",
+  "scope": "3 candidate module edits; startup-recovery bytes unchanged and its7 failed cases inherit repaired factory fixture",
+  "size": {
+    "added": 184,
+    "removed": 92,
+    "changed_lines_total": 276
+  },
+  "static_status": "Ruff4 and strict mypy4 first passes; changed refresh then requalified Ruff+mypy1; startup exact original whitespace restored and requalified Ruff+mypy1. Other source inputs retained. No pytest/native.",
+  "startup_recovery_bytes_exact": true,
+  "format_preservation_note": "Unrelated formatter-only one-line predicate join was preserved in first packaging evidence then reverted to exact original bytes. No claim that original whitespace is formatter-clean."
+}

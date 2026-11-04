@@ -1,0 +1,75 @@
+{
+  "modules": {
+    "src/trader/sys/service/app.py": {
+      "changed_existing_functions": [
+        "production_ports"
+      ],
+      "new_functions": [],
+      "all_other_function_AST_exact": true,
+      "sha256": "954c68c4242c206d4a163b1ba28555f4b422a1e523d42889bb75215e841a5965",
+      "before_sha256": "8fe1f88ca0f8a75fb6ecd04004c416f04a3c8fa26a2d431936bcf5b6718d458e",
+      "WT_CAS_unchanged": true
+    },
+    "src/trader/sys/service/admin_composition.py": {
+      "changed_existing_functions": [
+        "compose_admin",
+        "AdminServerFactory.__init__",
+        "AdminServerFactory.__call__"
+      ],
+      "new_functions": [],
+      "all_other_function_AST_exact": true,
+      "sha256": "ff860f8be8d5df11b16c8ab106c0c67db3a167fc3532750c035392636db08842",
+      "before_sha256": "fc173832dcc1ed2296ce6e32b91648ece375338c6d84cb287122abfe8990c4bd",
+      "WT_CAS_unchanged": true
+    },
+    "src/trader/sys/service/server.py": {
+      "changed_existing_functions": [
+        "CoreServer.__init__",
+        "CoreServer.start",
+        "CoreServer.close"
+      ],
+      "new_functions": [
+        "CoreServer.own_shutdown"
+      ],
+      "all_other_function_AST_exact": true,
+      "sha256": "f89d7efe3fbc658b8937f396c105075f81d71aaaf6ed9dcde9d7ad04c78f6484",
+      "before_sha256": "49ed902e4b18ec348c049d227f8f5dcdc26bc1be5a7b9161c0e71006723792b4",
+      "WT_CAS_unchanged": true
+    },
+    "tests/unit/service/test_admin_composition.py": {
+      "changed_existing_functions": [
+        "test_production_ports_bind_same_unopened_runtime_to_deferred_factory"
+      ],
+      "new_functions": [],
+      "all_other_function_AST_exact": true,
+      "sha256": "15776a80e5afd8fd85f7072df769f528ea57196ab0abed4d2d8821d8ff6e749c",
+      "before_sha256": "ca3b3288d9c84e17fba24e9aa2093856a7fa5636350797aac7b1b29f8c6bd27d",
+      "WT_CAS_unchanged": true
+    },
+    "tests/unit/service/test_safety_admin_binding.py": {
+      "changed_existing_functions": [],
+      "new_functions": [
+        "create",
+        "factory",
+        "safety_of",
+        "test_actual_deferred_owner_live_read_and_endpoint_close_preserves_borrowed_store",
+        "test_cancelled_close_drains_real_subscription_before_ram_end_fallback_and_ej",
+        "test_factory_and_start_failure_release_actual_safety_without_healing_or_closing_store",
+        "test_foreign_companion_never_heals_and_borrowed_store_survives",
+        "test_shutdown_registration_is_single_before_start_and_callback_clears_before_error"
+      ],
+      "all_other_function_AST_exact": true,
+      "sha256": "61e115e16f8061003f67f07015a2c5b5ff8484c9ea972039a095c9218b0b803c",
+      "before_sha256": null,
+      "WT_CAS_unchanged": true
+    }
+  },
+  "old_production_fixture_normalized_AST_exact": true,
+  "fixture_delta": "Import SafetyRuntime and four explicit fresh-only isolated0700 directory setup statements before actual existing factory call. Original asserts/decorators/parameters/payloads all exact.",
+  "start_normalized_AST_exact": true,
+  "CoreServer_constructor_signature_unchanged": true,
+  "_close_owned_AST_exact": true,
+  "all_original_deadline_constants_unchanged": true,
+  "new_IO_grants": false,
+  "UID_peers_Codecs_unchanged": true
+}

@@ -1,0 +1,22 @@
+{
+  "selectors": [
+    "tests/unit/service/test_kernel_boot.py::test_actual_fixed_kernel_identity_and_repeated_fd_lifetime",
+    "tests/unit/service/test_kernel_boot.py::test_open_failure_closes_every_owned_descriptor",
+    "tests/unit/service/test_kernel_boot.py::test_real_proc_read_with_negative_data_bytes_refused_and_closed",
+    "tests/unit/service/test_kernel_boot.py::test_actual_unsafe_leaf_data_custody_is_refused_without_fd_leak",
+    "tests/unit/service/test_kernel_boot.py::test_read_failure_closes_held_leaf_and_walk_fds",
+    "tests/unit/service/test_kernel_boot.py::test_non_linux_is_closed_before_any_owned_open"
+  ],
+  "literal_case_counts": {
+    "test_actual_fixed_kernel_identity_and_repeated_fd_lifetime": 1,
+    "test_open_failure_closes_every_owned_descriptor": 6,
+    "test_real_proc_read_with_negative_data_bytes_refused_and_closed": 3,
+    "test_actual_unsafe_leaf_data_custody_is_refused_without_fd_leak": 4,
+    "test_read_failure_closes_held_leaf_and_walk_fds": 1,
+    "test_non_linux_is_closed_before_any_owned_open": 1
+  },
+  "cases": 16,
+  "new_functions": 6,
+  "old_affected_selectors": [],
+  "no_test_import_or_execution": true
+}

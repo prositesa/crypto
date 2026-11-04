@@ -1,0 +1,45 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_safety_existing_race.py::test_existing_safety_never_recreates_current_journal_lost_after_preflight
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__ test_existing_safety_never_recreates_current_journal_lost_after_preflight ___
+
+inputs = (Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/scratch/basetemp/test_existing_safety_never_rec0/dat...Runtime object at 0x76cb2a91dfd0>, PosixPath('/scratch/basetemp/test_existing_safety_never_rec0/owned-emergency-DATA'))
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x76cb2a854fc0>
+
+    def test_existing_safety_never_recreates_current_journal_lost_after_preflight(
+        inputs: Inputs, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        settings, store, directory = inputs
+        first = safety.SafetyRuntime.provision_fresh(settings, store, directory)
+        path = directory / (first.boot_id + ".ejl")
+        first.close()
+        original = EmergencyJournal
+        made: list[EmergencyJournal] = []
+        opened: list[safety.SafetyRuntime] = []
+        boundary: list[Path] = []
+    
+        def lose_after_preflight(*args: Any, **kwargs: Any) -> EmergencyJournal:
+            path.unlink()
+            boundary.append(path)
+            actual = original(*args, **kwargs)
+            made.append(actual)
+            return actual
+    
+        monkeypatch.setattr(safety, "EmergencyJournal", lose_after_preflight)
+        try:
+>           with pytest.raises((SinkFailureError, FileNotFoundError)):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE any of (SinkFailureError, FileNotFoundError)
+
+tests/unit/service/test_safety_existing_race.py:44: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_safety_existing_race.py::test_existing_safety_never_recreates_current_journal_lost_after_preflight
+1 failed in 4.04s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-04T14:26:58.764168+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 160544, "steps": {"snapshot": {"exit": 0, "seconds": 23.3, "tail": "{\"files\": 2047, \"directories\": 183, \"skipped\": 0}", "files": 2047, "directories": 183, "skipped": 0}, "install": {"exit": 0, "seconds": 2.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 6.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_safety_existing_race.py::test_existing_safety_never_recreates_current_journal_lost_after_preflight", "kind": "failed", "fingerprint": "cacf9feae2f8ccc3c4a533ca40fbcdf93cef6cc06519e5b731c63b80a059623a", "lines": ["E           Failed: DID NOT RAISE any of (SinkFailureError, FileNotFoundError)"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_safety_existing_race.py::test_existing_safety_never_recreates_current_journal_lost_after_preflight
+RED P5-SAFETY-EJ-RACE-BASELINE-X86: pytest-B: 3 finding(s)

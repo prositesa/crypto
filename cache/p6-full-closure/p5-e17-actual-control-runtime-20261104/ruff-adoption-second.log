@@ -1,0 +1,20 @@
+unused-noqa: [*] Unused `noqa` directive (unused: `TRY301`)
+   --> src\trader\sys\service\control_runtime.py:105:67
+    |
+103 |                 self._check()
+104 |                 if self._authority is None:
+105 |                     raise RuntimeError("CONTROL_RUNTIME_CLOSED")  # noqa: TRY301 -- Keep the guard inside the close-on-failure fence.
+    |                                                                   ^^^^^^^^^^^^^^
+106 |                 checked = True
+107 |                 return self._authority
+    |
+help: Remove unused `noqa` directive
+    |
+104 |                 if self._authority is None:
+    -                     raise RuntimeError("CONTROL_RUNTIME_CLOSED")  # noqa: TRY301 -- Keep the guard inside the close-on-failure fence.
+105 +                     raise RuntimeError("CONTROL_RUNTIME_CLOSED")
+106 |                 checked = True
+    |
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

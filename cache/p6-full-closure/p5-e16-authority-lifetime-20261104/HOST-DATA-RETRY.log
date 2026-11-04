@@ -1,0 +1,148 @@
+FFFFFFFFFF                                                               [100%]
+================================== FAILURES ===================================
+_ test_idempotent_end_has_no_port_calls_or_durable_void_and_new_instance_can_restore _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000026FD2767E10>
+
+    def test_idempotent_end_has_no_port_calls_or_durable_void_and_new_instance_can_restore(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        state, audit, fallback, record = active()
+        before = list(audit.rows)
+    
+        def forbidden(*_args: object, **_kwargs: object) -> None:
+            pytest.fail("end_lifetime must not call either durable port")
+    
+        with monkeypatch.context() as patch:
+            for port, name in [
+                (audit, "append"),
+                (audit, "control_rows"),
+                (fallback, "note"),
+                (fallback, "control_rows"),
+            ]:
+                patch.setattr(port, name, forbidden)
+>           state.end_lifetime()
+            ^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'AuthorityState' object has no attribute 'end_lifetime'
+
+tests\unit\control\test_authority_lifetime.py:76: AttributeError
+_________ test_ended_instance_cannot_grant_and_preserves_history[go] __________
+
+kind = 'go'
+
+    @pytest.mark.parametrize("kind", ["go", "restore", "mint"])
+    def test_ended_instance_cannot_grant_and_preserves_history(kind: str) -> None:
+        state, audit, fallback, record = active()
+>       state.end_lifetime()
+        ^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'AuthorityState' object has no attribute 'end_lifetime'
+
+tests\unit\control\test_authority_lifetime.py:94: AttributeError
+_______ test_ended_instance_cannot_grant_and_preserves_history[restore] _______
+
+kind = 'restore'
+
+    @pytest.mark.parametrize("kind", ["go", "restore", "mint"])
+    def test_ended_instance_cannot_grant_and_preserves_history(kind: str) -> None:
+        state, audit, fallback, record = active()
+>       state.end_lifetime()
+        ^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'AuthorityState' object has no attribute 'end_lifetime'
+
+tests\unit\control\test_authority_lifetime.py:94: AttributeError
+________ test_ended_instance_cannot_grant_and_preserves_history[mint] _________
+
+kind = 'mint'
+
+    @pytest.mark.parametrize("kind", ["go", "restore", "mint"])
+    def test_ended_instance_cannot_grant_and_preserves_history(kind: str) -> None:
+        state, audit, fallback, record = active()
+>       state.end_lifetime()
+        ^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'AuthorityState' object has no attribute 'end_lifetime'
+
+tests\unit\control\test_authority_lifetime.py:94: AttributeError
+_ test_end_waits_for_whole_inflight_grant_and_never_returns_before_ram_cleared[go] _
+
+kind = 'go'
+
+    @pytest.mark.parametrize("kind", ["go", "restore", "mint"])
+    def test_end_waits_for_whole_inflight_grant_and_never_returns_before_ram_cleared(kind: str) -> None:
+        old, initial, fallback, record = active()
+>       old.end_lifetime()
+        ^^^^^^^^^^^^^^^^
+E       AttributeError: 'AuthorityState' object has no attribute 'end_lifetime'
+
+tests\unit\control\test_authority_lifetime.py:112: AttributeError
+_ test_end_waits_for_whole_inflight_grant_and_never_returns_before_ram_cleared[restore] _
+
+kind = 'restore'
+
+    @pytest.mark.parametrize("kind", ["go", "restore", "mint"])
+    def test_end_waits_for_whole_inflight_grant_and_never_returns_before_ram_cleared(kind: str) -> None:
+        old, initial, fallback, record = active()
+>       old.end_lifetime()
+        ^^^^^^^^^^^^^^^^
+E       AttributeError: 'AuthorityState' object has no attribute 'end_lifetime'
+
+tests\unit\control\test_authority_lifetime.py:112: AttributeError
+_ test_end_waits_for_whole_inflight_grant_and_never_returns_before_ram_cleared[mint] _
+
+kind = 'mint'
+
+    @pytest.mark.parametrize("kind", ["go", "restore", "mint"])
+    def test_end_waits_for_whole_inflight_grant_and_never_returns_before_ram_cleared(kind: str) -> None:
+        old, initial, fallback, record = active()
+>       old.end_lifetime()
+        ^^^^^^^^^^^^^^^^
+E       AttributeError: 'AuthorityState' object has no attribute 'end_lifetime'
+
+tests\unit\control\test_authority_lifetime.py:112: AttributeError
+_______ test_reentrant_audit_end_cannot_be_followed_by_ram_revival[go] ________
+
+kind = 'go'
+
+    @pytest.mark.parametrize("kind", ["go", "restore", "mint"])
+    def test_reentrant_audit_end_cannot_be_followed_by_ram_revival(kind: str) -> None:
+        old, initial, fallback, record = active()
+>       old.end_lifetime()
+        ^^^^^^^^^^^^^^^^
+E       AttributeError: 'AuthorityState' object has no attribute 'end_lifetime'
+
+tests\unit\control\test_authority_lifetime.py:168: AttributeError
+_____ test_reentrant_audit_end_cannot_be_followed_by_ram_revival[restore] _____
+
+kind = 'restore'
+
+    @pytest.mark.parametrize("kind", ["go", "restore", "mint"])
+    def test_reentrant_audit_end_cannot_be_followed_by_ram_revival(kind: str) -> None:
+        old, initial, fallback, record = active()
+>       old.end_lifetime()
+        ^^^^^^^^^^^^^^^^
+E       AttributeError: 'AuthorityState' object has no attribute 'end_lifetime'
+
+tests\unit\control\test_authority_lifetime.py:168: AttributeError
+______ test_reentrant_audit_end_cannot_be_followed_by_ram_revival[mint] _______
+
+kind = 'mint'
+
+    @pytest.mark.parametrize("kind", ["go", "restore", "mint"])
+    def test_reentrant_audit_end_cannot_be_followed_by_ram_revival(kind: str) -> None:
+        old, initial, fallback, record = active()
+>       old.end_lifetime()
+        ^^^^^^^^^^^^^^^^
+E       AttributeError: 'AuthorityState' object has no attribute 'end_lifetime'
+
+tests\unit\control\test_authority_lifetime.py:168: AttributeError
+=========================== short test summary info ===========================
+FAILED tests/unit/control/test_authority_lifetime.py::test_idempotent_end_has_no_port_calls_or_durable_void_and_new_instance_can_restore
+FAILED tests/unit/control/test_authority_lifetime.py::test_ended_instance_cannot_grant_and_preserves_history[go]
+FAILED tests/unit/control/test_authority_lifetime.py::test_ended_instance_cannot_grant_and_preserves_history[restore]
+FAILED tests/unit/control/test_authority_lifetime.py::test_ended_instance_cannot_grant_and_preserves_history[mint]
+FAILED tests/unit/control/test_authority_lifetime.py::test_end_waits_for_whole_inflight_grant_and_never_returns_before_ram_cleared[go]
+FAILED tests/unit/control/test_authority_lifetime.py::test_end_waits_for_whole_inflight_grant_and_never_returns_before_ram_cleared[restore]
+FAILED tests/unit/control/test_authority_lifetime.py::test_end_waits_for_whole_inflight_grant_and_never_returns_before_ram_cleared[mint]
+FAILED tests/unit/control/test_authority_lifetime.py::test_reentrant_audit_end_cannot_be_followed_by_ram_revival[go]
+FAILED tests/unit/control/test_authority_lifetime.py::test_reentrant_audit_end_cannot_be_followed_by_ram_revival[restore]
+FAILED tests/unit/control/test_authority_lifetime.py::test_reentrant_audit_end_cannot_be_followed_by_ram_revival[mint]
+10 failed in 2.10s

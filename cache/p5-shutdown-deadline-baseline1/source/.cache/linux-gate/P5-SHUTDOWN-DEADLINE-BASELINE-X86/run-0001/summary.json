@@ -1,0 +1,55 @@
+{
+ "label": "P5-SHUTDOWN-DEADLINE-BASELINE-X86",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/service/test_safety_shutdown_deadline.py::test_configured_shutdown_deadline_returns_before_cooperative_cleanup_is_released"
+ ],
+ "started_utc": "2026-11-04T14:18:28.972334+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 142920,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 22.8,
+   "tail": "{\"files\": 2048, \"directories\": 183, \"skipped\": 0}",
+   "files": 2048,
+   "directories": 183,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 5.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_safety_shutdown_deadline.py::test_configured_shutdown_deadline_returns_before_cooperative_cleanup_is_released",
+      "kind": "failed",
+      "fingerprint": "b5b770721fe783da2db1411c65d1345adf06c4b31e8aa4a617dee526b6dfd68d",
+      "lines": [
+       "E           AssertionError: assert False",
+       "E            +  where False = <built-in method done of _asyncio.Task object at 0x?>()",
+       "E            +    where <built-in method done of _asyncio.Task object at 0x?> = <Task cancelling name='Task-2' coro=<test_configured_shutdown_deadline_returns_before_cooperative_cleanup_is_released.<locals>.case.<locals>.shutdown() running at /work/tests/unit/service/test_safety_shutdown_deadline.py:N> wait_for=<Future pending cb=[shield.<locals>._outer_done_callback() at /usr/local/lib/python3.14"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

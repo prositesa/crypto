@@ -1,0 +1,14 @@
+{
+  "selectors": [
+    "tests/unit/service/test_safety_runtime.py::test_config_derived_native_capacity_spares_boot_and_no_automatic_live",
+    "tests/unit/service/test_safety_runtime.py::test_end_fallback_ej_order_and_borrowed_store_survives",
+    "tests/unit/service/test_safety_runtime.py::test_open_existing_and_explicit_fresh_never_heal_missing_or_old_state",
+    "tests/unit/service/test_safety_runtime.py::test_refused_partial_constructor_preserves_files_and_releases_native_owners",
+    "tests/unit/service/test_safety_runtime.py::test_store_budget_mismatch_refuses_before_owned_files",
+    "tests/unit/service/test_safety_runtime.py::test_owned_emergency_remains_available_when_actual_borrowed_db_closes"
+  ],
+  "case_count": 9,
+  "requires": "native Linux locked dependencies; ROOT first run; no pytest import/execution here",
+  "concretely_affected_old_selectors": [],
+  "reason": "Two new files only; no existing caller bound until separate production composition."
+}

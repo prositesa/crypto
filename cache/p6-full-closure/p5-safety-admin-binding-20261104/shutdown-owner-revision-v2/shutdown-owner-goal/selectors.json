@@ -1,0 +1,22 @@
+{
+  "literal_selectors": [
+    "tests/unit/service/test_core_shutdown_owner.py::test_actual_app_deadline_retains_whole_borrowed_stack_until_cleanup_finishes",
+    "tests/unit/service/test_core_shutdown_owner.py::test_failed_cleanup_or_disposal_retains_debt_without_repeating_callbacks",
+    "tests/unit/service/test_safety_shutdown_deadline.py::test_configured_shutdown_deadline_returns_before_cooperative_cleanup_is_released"
+  ],
+  "case_counts": {
+    "tests/unit/service/test_core_shutdown_owner.py::test_actual_app_deadline_retains_whole_borrowed_stack_until_cleanup_finishes": 1,
+    "tests/unit/service/test_core_shutdown_owner.py::test_failed_cleanup_or_disposal_retains_debt_without_repeating_callbacks": 3,
+    "tests/unit/service/test_safety_shutdown_deadline.py::test_configured_shutdown_deadline_returns_before_cooperative_cleanup_is_released": 1
+  },
+  "total_cases": 5,
+  "request_param_absent": true,
+  "no_test_import_or_execution": true,
+  "affected_old_modules": [
+    "tests/unit/service/test_server.py",
+    "tests/unit/service/test_app.py",
+    "tests/unit/service/test_admin_composition.py",
+    "tests/unit/service/test_execution_store.py"
+  ],
+  "affected_reason": "actual retained close task/whole borrowed stack lifetime; exact default FakeServer path remains old ExitStack order; ROOT chooses genuinely affected old cases."
+}

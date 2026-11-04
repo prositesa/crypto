@@ -1,0 +1,14 @@
+all slots are busy (other gates are running); waiting
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_native_risk_reads.py::test_same_actual_published_states_are_detached_and_read_only tests/unit/service/test_native_risk_reads.py::test_closing_original_store_makes_captured_reader_unavailable tests/unit/service/test_native_risk_reads.py::test_actual_foreign_writer_cannot_supply_service_risk_state tests/unit/service/test_native_risk_reads.py::test_replaced_store_writer_refuses_even_an_identical_foreign_financial_head tests/unit/service/test_native_risk_reads.py::test_foreign_runtime_or_publication_refused tests/unit/service/test_native_risk_reads.py::test_changed_service_clock_and_replaced_publication_never_show_ready_data tests/unit/service/test_native_risk_reads.py::test_actual_financial_head_deletion_refuses_old_ram_snapshot tests/unit/service/test_native_risk_reads.py::test_missing_financial_table_is_translated_inside_store tests/unit/service/test_native_risk_reads.py::test_wait_kind_or_value_drift_refuses_before_any_writer_call tests/unit/service/test_native_risk_reads.py::test_real_writer_queue_timeout_returns_unavailable_without_financial_write tests/unit/service/test_native_risk_reads.py::test_native_observer_refuses_unregistered_wait_shapes tests/architecture/test_import_contracts.py tests/architecture/test_tripwires.py
+........................................................................ [ 17%]
+........................................................................ [ 34%]
+........................................................................ [ 51%]
+........................................................................ [ 68%]
+........................................................................ [ 85%]
+............................................................             [100%]
+420 passed in 310.99s (0:05:10)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-04T13:22:44.218467+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 163936, "steps": {"snapshot": {"exit": 0, "seconds": 69.2, "tail": "{\"files\": 2037, \"directories\": 183, \"skipped\": 0}", "files": 2037, "directories": 183, "skipped": 0}, "install": {"exit": 0, "seconds": 3.6, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 313.7, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 420}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN P5-NATIVE-RISK-READ-REMAINING-X86: pytest-B

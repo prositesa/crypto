@@ -1,0 +1,27 @@
+{
+  "state": "TEST_ONLY_READY_BASELINE_UNRUN",
+  "file": "tests/unit/service/test_safety_shutdown_deadline.py",
+  "source_sha256": "7aad296e74edb78dd224535cf41d46335d24e552e7f82d97d56a75cb0d22fdcf",
+  "lines": 78,
+  "cases": 1,
+  "selector": "tests/unit/service/test_safety_shutdown_deadline.py::test_configured_shutdown_deadline_returns_before_cooperative_cleanup_is_released",
+  "before_absent": true,
+  "frozen_product_server_sha256": "f89d7efe3fbc658b8937f396c105075f81d71aaaf6ed9dcde9d7ad04c78f6484",
+  "expected_baseline": "Old f1c suppresses deadline while Event held, so taskdone oracle shouldFAIL; not claimed actualRED until ROOT run",
+  "proof": {
+    "file": "AST-proof.json",
+    "sha256": "e982ca7390089b9aefcd88b7200ef631182e9c1319f7a8872ada24fc222c7322"
+  },
+  "input_pins": {
+    "file": "input-pins.json",
+    "sha256": "cbdd0c048c6d91cb73f736e99d2c3e5bcc1588a0a0d88bc740a55347a8063209"
+  },
+  "statics": {
+    "ruff_check_format": "65f1b15f5a87601f1a1d488c91a2206471a8de62abb08f85ab54935249a9709a",
+    "strict_mypy_receipt": "b8c953f27b714b3d96e8084cac9462178150101657beed93c380a65e6e91e40c",
+    "strict_mypy_log": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff",
+    "all_exit0": true,
+    "typed_against": "exact frozenf1c server shadow only; no production/test imports/native execution"
+  },
+  "remaining": "ROOT first causalnative run; no source repair authorized/implemented. One new DATA/cooperative lifecycle control, no Safety/kernel dependency or native UID/authority proof."
+}

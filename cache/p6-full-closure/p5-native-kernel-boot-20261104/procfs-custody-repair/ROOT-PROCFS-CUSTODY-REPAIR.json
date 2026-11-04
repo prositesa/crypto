@@ -1,0 +1,57 @@
+{
+  "checks": [
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "src/trader/sys/service/kernel_boot.py",
+        "tests/unit/service/test_kernel_boot.py"
+      ],
+      "exit": 0,
+      "tail": "All checks passed!\n"
+    },
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--no-cache",
+        "--check",
+        "src/trader/sys/service/kernel_boot.py",
+        "tests/unit/service/test_kernel_boot.py"
+      ],
+      "exit": 0,
+      "tail": "2 files already formatted\n"
+    },
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-native-kernel-boot-20261104\\procfs-custody-repair\\mypy-cache",
+        "src/trader/sys/service/kernel_boot.py",
+        "tests/unit/service/test_kernel_boot.py"
+      ],
+      "exit": 0,
+      "tail": "Success: no issues found in 2 source files\n"
+    }
+  ],
+  "all_green": true,
+  "old16_case_function_AST_all_held": true,
+  "diagnostic_old_UID0_precondition": "preserved beforebytes/c77Git/fcb6nativeFAIL; replaced only diagnostic oracle with actualFDprocfs/nativeownerconsistency proof",
+  "native_acceptance": false,
+  "source_test_lines": 280,
+  "reference": [
+    "https://man7.org/linux/man-pages/man7/user_namespaces.7.html",
+    "https://man7.org/linux/man-pages/man2/statfs.2.html"
+  ],
+  "approach": "No arbitrary65534allowlist. Require actualprocfs fstatfs on every held parent+leaf and same native kernel-proc owner across protected fixed path; all nonwriteable/mode/nlink/stamp/UUID/FD checks retained. This is not privileged mount/Root authentication."
+}

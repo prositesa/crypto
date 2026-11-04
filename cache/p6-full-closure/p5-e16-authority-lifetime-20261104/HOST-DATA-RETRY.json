@@ -1,0 +1,23 @@
+{
+  "exit": 1,
+  "raw_sha256": "1e464656e871786d211baf5ef943cb3ec3856a9ab21005ac702d4548cfa6b0c1",
+  "source_unchanged": true,
+  "reason": "First host run failed before collection: no usable default temporary directory. Task-only TEMP and sys capture for host DATA run; native gate command/policy unchanged.",
+  "platform": "Windows pure DATA/threads only, NOT native Linux or gate acceptance",
+  "argv": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+    "-I",
+    "-B",
+    "-m",
+    "pytest",
+    "--capture=sys",
+    "-q",
+    "-o",
+    "pythonpath=C:/Users/NSDAA/.codex/worktrees/p6-status-intent/CRYPTO",
+    "-o",
+    "addopts=",
+    "-o",
+    "cache_dir=C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/p5-e16-authority-lifetime-20261104/host-pytest-cache",
+    "tests/unit/control/test_authority_lifetime.py"
+  ]
+}

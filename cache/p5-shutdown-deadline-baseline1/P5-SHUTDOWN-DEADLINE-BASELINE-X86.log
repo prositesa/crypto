@@ -1,0 +1,130 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_safety_shutdown_deadline.py::test_configured_shutdown_deadline_returns_before_cooperative_cleanup_is_released
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_configured_shutdown_deadline_returns_before_cooperative_cleanup_is_released _
+
+tmp_path = PosixPath('/scratch/basetemp/test_configured_shutdown_deadl0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x71f808bc0510>
+
+    def test_configured_shutdown_deadline_returns_before_cooperative_cleanup_is_released(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        settings = settings_at(tmp_path, shutdown_s=1)
+        budget = settings.bootstrap.service.shutdown_timeout_s
+        assert budget == 1
+        path = Path(settings.bootstrap.paths.run_dir) / "deadline.sock"
+        server = CoreServer(FakePublicHub(), health, path=path, socket_gid=os.getgid())
+        disposed: list[tuple[int, int, bool]] = []
+    
+        def dispose() -> None:
+            disposed.append((server.active_clients, len(server._writers), path.exists()))
+    
+        server.own_shutdown(dispose)
+    
+        async def case() -> None:
+            await server.start()
+            started, release, expired = asyncio.Event(), asyncio.Event(), asyncio.Event()
+            original = server._close_owned
+    
+            async def held_cleanup() -> None:
+                started.set()
+                await release.wait()
+                await original()
+    
+            monkeypatch.setattr(server, "_close_owned", held_cleanup)
+            deadline = asyncio.timeout(budget)
+    
+            async def shutdown() -> None:
+                async with deadline:
+                    await server.close()
+    
+            closing = asyncio.create_task(shutdown())
+            timer: asyncio.TimerHandle | None = None
+            try:
+                await started.wait()
+                when = deadline.when()
+                assert when is not None
+                timer = asyncio.get_running_loop().call_at(when, expired.set)
+                await expired.wait()
+                for _ in range(8):
+                    await asyncio.sleep(0)  # Exactly finite loop turns, no added grace period.
+                assert deadline.expired()
+                assert not release.is_set()
+                assert disposed == []  # No resource disposal before actual task quiescence.
+                assert closing.done()  # Total service deadline must not wait for this Event.
+                with pytest.raises(TimeoutError):
+                    await closing
+            finally:
+                if timer is not None:
+                    timer.cancel()
+                release.set()
+                await asyncio.gather(closing, return_exceptions=True)
+                await server.close()
+                assert server.active_clients == 0
+                assert not server._writers
+                assert not path.exists()
+                assert disposed == [(0, 0, False)]
+    
+>       asyncio.run(case())
+
+tests/unit/service/test_safety_shutdown_deadline.py:78: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def case() -> None:
+        await server.start()
+        started, release, expired = asyncio.Event(), asyncio.Event(), asyncio.Event()
+        original = server._close_owned
+    
+        async def held_cleanup() -> None:
+            started.set()
+            await release.wait()
+            await original()
+    
+        monkeypatch.setattr(server, "_close_owned", held_cleanup)
+        deadline = asyncio.timeout(budget)
+    
+        async def shutdown() -> None:
+            async with deadline:
+                await server.close()
+    
+        closing = asyncio.create_task(shutdown())
+        timer: asyncio.TimerHandle | None = None
+        try:
+            await started.wait()
+            when = deadline.when()
+            assert when is not None
+            timer = asyncio.get_running_loop().call_at(when, expired.set)
+            await expired.wait()
+            for _ in range(8):
+                await asyncio.sleep(0)  # Exactly finite loop turns, no added grace period.
+            assert deadline.expired()
+            assert not release.is_set()
+            assert disposed == []  # No resource disposal before actual task quiescence.
+>           assert closing.done()  # Total service deadline must not wait for this Event.
+            ^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: assert False
+E            +  where False = <built-in method done of _asyncio.Task object at 0x71f808865a90>()
+E            +    where <built-in method done of _asyncio.Task object at 0x71f808865a90> = <Task cancelling name='Task-2' coro=<test_configured_shutdown_deadline_returns_before_cooperative_cleanup_is_released.<locals>.case.<locals>.shutdown() running at /work/tests/unit/service/test_safety_shutdown_deadline.py:49> wait_for=<Future pending cb=[shield.<locals>._outer_done_callback() at /usr/local/lib/python3.14/asyncio/tasks.py:1010, Task.task_wakeup()]>>.done
+
+tests/unit/service/test_safety_shutdown_deadline.py:64: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_safety_shutdown_deadline.py::test_configured_shutdown_deadline_returns_before_cooperative_cleanup_is_released
+1 failed in 3.50s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-04T14:18:28.972334+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 142920, "steps": {"snapshot": {"exit": 0, "seconds": 22.8, "tail": "{\"files\": 2048, \"directories\": 183, \"skipped\": 0}", "files": 2048, "directories": 183, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 5.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_safety_shutdown_deadline.py::test_configured_shutdown_deadline_returns_before_cooperative_cleanup_is_released", "kind": "failed", "fingerprint": "b5b770721fe783da2db1411c65d1345adf06c4b31e8aa4a617dee526b6dfd68d", "lines": ["E           AssertionError: assert False", "E            +  where False = <built-in method done of _asyncio.Task object at 0x?>()", "E            +    where <built-in method done of _asyncio.Task object at 0x?> = <Task cancelling name='Task-2' coro=<test_configured_shutdown_deadline_returns_before_cooperative_cleanup_is_released.<locals>.case.<locals>.shutdown() running at /work/tests/unit/service/test_safety_shutdown_deadline.py:N> wait_for=<Future pending cb=[shield.<locals>._outer_done_callback() at /usr/local/lib/python3.14"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_safety_shutdown_deadline.py::test_configured_shutdown_deadline_returns_before_cooperative_cleanup_is_released
+RED P5-SHUTDOWN-DEADLINE-BASELINE-X86: pytest-B: 3 finding(s)

@@ -1,0 +1,55 @@
+{
+ "label": "P5-CONTROL-RUNTIME-FIRST-X86",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/service/test_control_runtime.py::test_closed_actual_writer_cannot_grant_even_on_borrowed_authority"
+ ],
+ "started_utc": "2026-11-04T13:31:00.468318+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 176588,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 69.6,
+   "tail": "{\"files\": 2044, \"directories\": 183, \"skipped\": 0}",
+   "files": 2044,
+   "directories": 183,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 289.4,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 409
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_control_runtime.py::test_closed_actual_writer_cannot_grant_even_on_borrowed_authority",
+      "kind": "failed",
+      "fingerprint": "44db7c788c30fd8f10df1e904898a6383410087430c8738e8f7f98eb7fcb5966",
+      "lines": [
+       "E           AssertionError: Regex pattern did not match.",
+       "E             Expected regex: 'AUDIT_FAILED'",
+       "E             Actual message: 'CONSENT_VOIDED'"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

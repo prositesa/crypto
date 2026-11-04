@@ -1,0 +1,69 @@
+{
+  "checks": [
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "src/trader/sys/service/app.py",
+        "src/trader/sys/service/admin_composition.py",
+        "src/trader/sys/service/server.py",
+        "tests/unit/service/test_admin_composition.py",
+        "tests/unit/service/test_safety_admin_binding.py"
+      ],
+      "exit": 0,
+      "tail": "All checks passed!\n"
+    },
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--no-cache",
+        "--check",
+        "src/trader/sys/service/app.py",
+        "src/trader/sys/service/admin_composition.py",
+        "src/trader/sys/service/server.py",
+        "tests/unit/service/test_admin_composition.py",
+        "tests/unit/service/test_safety_admin_binding.py"
+      ],
+      "exit": 0,
+      "tail": "5 files already formatted\n"
+    },
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-safety-admin-binding-20261104\\root-mypy-cache",
+        "src/trader/sys/service/app.py",
+        "src/trader/sys/service/admin_composition.py",
+        "src/trader/sys/service/server.py",
+        "tests/unit/service/test_admin_composition.py",
+        "tests/unit/service/test_safety_admin_binding.py"
+      ],
+      "exit": 0,
+      "tail": "Success: no issues found in 5 source files\n"
+    }
+  ],
+  "all_green": true,
+  "all_inputs_held": true,
+  "all_candidate_AST_held": true,
+  "files": {
+    "src/trader/sys/service/app.py": "954c68c4242c206d4a163b1ba28555f4b422a1e523d42889bb75215e841a5965",
+    "src/trader/sys/service/admin_composition.py": "ff860f8be8d5df11b16c8ab106c0c67db3a167fc3532750c035392636db08842",
+    "src/trader/sys/service/server.py": "f89d7efe3fbc658b8937f396c105075f81d71aaaf6ed9dcde9d7ad04c78f6484",
+    "tests/unit/service/test_admin_composition.py": "15776a80e5afd8fd85f7072df769f528ea57196ab0abed4d2d8821d8ff6e749c",
+    "tests/unit/service/test_safety_admin_binding.py": "61e115e16f8061003f67f07015a2c5b5ff8484c9ea972039a095c9218b0b803c"
+  },
+  "native": "NEXT",
+  "phase_closed": false,
+  "dependent_kernel_ARM_approval": "OPEN; Safety34e native parent custody refusal eight cases preserved"
+}

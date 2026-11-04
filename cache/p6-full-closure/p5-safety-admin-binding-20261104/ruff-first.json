@@ -1,0 +1,82 @@
+[
+  {
+    "file": "src/trader/sys/service/app.py",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-audit-close\\CRYPTO\\pyproject.toml",
+      "--stdin-filename",
+      "src/trader/sys/service/app.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "file": "src/trader/sys/service/admin_composition.py",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-audit-close\\CRYPTO\\pyproject.toml",
+      "--stdin-filename",
+      "src/trader/sys/service/admin_composition.py",
+      "-"
+    ],
+    "exit": 1,
+    "stdout": "try-consider-else: Consider moving this statement to an `else` block\n  --> src\\trader\\sys\\service\\admin_composition.py:81:13\n   |\n79 |             if safety is not None:\n80 |                 server.own_shutdown(safety.close)\n81 |             return server\n   |             ^^^^^^^^^^^^^\n82 |         except BaseException:\n83 |             if safety is not None:\n   |\n\nFound 1 error.\n",
+    "stderr": ""
+  },
+  {
+    "file": "src/trader/sys/service/server.py",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-audit-close\\CRYPTO\\pyproject.toml",
+      "--stdin-filename",
+      "src/trader/sys/service/server.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "file": "tests/unit/service/test_admin_composition.py",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-audit-close\\CRYPTO\\pyproject.toml",
+      "--stdin-filename",
+      "tests/unit/service/test_admin_composition.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "file": "tests/unit/service/test_safety_admin_binding.py",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-audit-close\\CRYPTO\\pyproject.toml",
+      "--stdin-filename",
+      "tests/unit/service/test_safety_admin_binding.py",
+      "-"
+    ],
+    "exit": 1,
+    "stdout": "unsorted-imports: [*] Import block is un-sorted or un-formatted\n  --> tests\\unit\\service\\test_safety_admin_binding.py:7:1\n   |\n 5 |   \"\"\"\n 6 |\n 7 | / import asyncio\n 8 | | import os\n 9 | | from pathlib import Path\n10 | |\n11 | | import pytest\n12 | |\n13 | | from tests.unit.service.test_safety_runtime import Inputs, inputs as inputs  # noqa: PLC0414\n14 | | from tests.unit.service.test_server import FakePublicHub, allow_unit_peer, health, receive\n15 | | from trader.admin.api.api import AdminApi\n16 | | from trader.sys.service import admin_composition as composition\n17 | | from trader.sys.service.admin_reads import StoreAdminReads\n18 | | from trader.sys.service.safety_runtime import SafetyRuntime\n19 | | from trader.sys.service.server import CoreServer\n20 | | from trader_domain.admin_wire import LiveStatusRequest, ReadReply\n21 | | from trader_domain.health_wire import Subscribed, SubscribeRequest, encode_request\n   | |__________________________________________________________________________________^\nhelp: Organize imports\n   |\n12 |\n   - from tests.unit.service.test_safety_runtime import Inputs, inputs as inputs  # noqa: PLC0414\n13 + from tests.unit.service.test_safety_runtime import Inputs  # noqa: PLC0414\n14 + from tests.unit.service.test_safety_runtime import inputs as inputs\n15 | from tests.unit.service.test_server import FakePublicHub, allow_unit_peer, health, receive\n   |\n\nget-attr-with-constant: [*] Do not call `getattr` with a constant attribute value. It is not any safer than normal property access.\n  --> tests\\unit\\service\\test_safety_admin_binding.py:45:13\n   |\n43 |     server = create(build, directory.parent / \"a.sock\", FakePublicHub())\n44 |     assert type(server) is CoreServer\n45 |     owner = getattr(server._owned_shutdown, \"__self__\")\n   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n46 |     assert type(owner) is SafetyRuntime\n47 |     api = server._admin\n   |\nhelp: Replace `getattr` with attribute access\n   |\n44 |     assert type(server) is CoreServer\n   -     owner = getattr(server._owned_shutdown, \"__self__\")\n45 +     owner = server._owned_shutdown.__self__\n46 |     assert type(owner) is SafetyRuntime\n   |\n\nline-too-long: Line too long (104 > 100)\n  --> tests\\unit\\service\\test_safety_admin_binding.py:52:101\n   |\n50 |     assert type(reads) is StoreAdminReads\n51 |     assert reads._authority is owner.control.authority\n52 |     reply = asyncio.run(api.handle(1002, LiveStatusRequest(v=1, request_id=\"data\", verb=\"live.status\")))\n   |                                                                                                     ^^^^\n53 |     assert isinstance(reply, ReadReply)\n54 |     assert dict(reply.rows[0]) == {\"live_authorized\": False, \"stop_live\": False, \"emergency\": False}\n   |\n\nget-attr-with-constant: [*] Do not call `getattr` with a constant attribute value. It is not any safer than normal property access.\n   --> tests\\unit\\service\\test_safety_admin_binding.py:109:13\n    |\n107 |     hub = FakePublicHub()\n108 |     server = create(factory(inputs, monkeypatch), directory.parent / \"s.sock\", hub)\n109 |     owner = getattr(server._owned_shutdown, \"__self__\")\n    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n110 |     assert type(owner) is SafetyRuntime\n111 |     state, ej = owner.control.authority, owner.emergency\n    |\nhelp: Replace `getattr` with attribute access\n    |\n108 |     server = create(factory(inputs, monkeypatch), directory.parent / \"s.sock\", hub)\n    -     owner = getattr(server._owned_shutdown, \"__self__\")\n109 +     owner = server._owned_shutdown.__self__\n110 |     assert type(owner) is SafetyRuntime\n    |\n\nline-too-long: Line too long (106 > 100)\n   --> tests\\unit\\service\\test_safety_admin_binding.py:116:101\n    |\n115 |     def close() -> None:\n116 |         events.append((server.active_clients, len(server._writers), hub.broker.subscriptions, ej._closed))\n    |                                                                                                     ^^^^^^\n117 |         real_close()\n    |\n\nline-too-long: Line too long (126 > 100)\n   --> tests\\unit\\service\\test_safety_admin_binding.py:126:101\n    |\n124 |         reader, writer = await asyncio.open_unix_connection(server.path)\n125 |         try:\n126 |             writer.write(encode_request(SubscribeRequest(v=1, request_id=\"s\", verb=\"market.subscribe\", symbols=(\"BTCUSDT\",))))\n    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^\n127 |             await writer.drain()\n128 |             assert isinstance(await receive(reader), Subscribed)\n    |\n\nFound 6 errors.\n[*] 3 fixable with the `--fix` option.\n",
+    "stderr": ""
+  }
+]

@@ -1,0 +1,40 @@
+{
+ "label": "P5-RISK-FULL-COLLECTION-DIAGNOSTIC",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through"
+ ],
+ "started_utc": "2026-11-04T13:40:36.694914+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 551904,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 23.4,
+   "tail": "{\"files\": 2035, \"directories\": 183, \"skipped\": 0}",
+   "files": 2035,
+   "directories": 183,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.9,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 79.4,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {},
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

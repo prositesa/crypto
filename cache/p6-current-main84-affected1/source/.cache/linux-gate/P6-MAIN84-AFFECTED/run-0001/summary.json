@@ -1,0 +1,212 @@
+{
+ "label": "P6-MAIN84-AFFECTED",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/service/test_brain_account_context.py::test_runtime_publication_refusal_sends_nothing_and_keeps_durable_debit",
+  "failed: tests/unit/service/test_brain_account_production.py::test_actual_admin_fsync_context_then_relay_and_durable_reopen[False]",
+  "failed: tests/unit/service/test_brain_account_production.py::test_actual_admin_fsync_context_then_relay_and_durable_reopen[True]",
+  "failed: tests/unit/service/test_brain_account_production.py::test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_lineage[native-identity]",
+  "failed: tests/unit/service/test_brain_account_production.py::test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_lineage[context-write]",
+  "failed: tests/unit/service/test_brain_account_production.py::test_actual_unlink_retirement_debt_relays_cancel_but_never_applied_and_releases_owners",
+  "failed: tests/unit/service/test_brain_context_startup_recovery.py::test_factory_restart_revokes_durable_login_before_admission_and_new_human_start[False]",
+  "failed: tests/unit/service/test_brain_context_startup_recovery.py::test_factory_restart_revokes_durable_login_before_admission_and_new_human_start[True]",
+  "failed: tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[admin-lineage]",
+  "failed: tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[add-lineage]",
+  "failed: tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[session]",
+  "failed: tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[foreign-alias]",
+  "failed: tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[malformed]",
+  "failed: tests/unit/service/test_brain_installation_refresh.py::test_transient_hold_preserves_queue_debit_pending_result_and_cancel",
+  "failed: tests/unit/service/test_brain_installation_refresh.py::test_source_lost_after_real_durable_reserve_never_sends_or_refunds"
+ ],
+ "started_utc": "2026-11-04T12:12:33.577472+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 386308,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 33.1,
+   "tail": "{\"files\": 2231, \"directories\": 184, \"skipped\": 0}",
+   "files": 2231,
+   "directories": 184,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 734.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 15,
+     "passed": 2426
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_brain_account_context.py::test_runtime_publication_refusal_sends_nothing_and_keeps_durable_debit",
+      "kind": "failed",
+      "fingerprint": "889ccca2139bf4d4b913889788334e227962e189b9c9bd151896bb342f24b623",
+      "lines": [
+       "E           AssertionError: Regex pattern did not match.",
+       "E             Expected regex: 'DELIVERY_UNCERTAIN'",
+       "E             Actual message: 'SIGNED_IN_CONTEXT_REQUIRED'"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_account_production.py::test_actual_admin_fsync_context_then_relay_and_durable_reopen[False]",
+      "kind": "failed",
+      "fingerprint": "1df0e4f7d2550e1afbd4f155def93f9417353d01cd1b00c02dd04eda07db690e",
+      "lines": [
+       "E           trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_account_production.py::test_actual_admin_fsync_context_then_relay_and_durable_reopen[True]",
+      "kind": "failed",
+      "fingerprint": "1df0e4f7d2550e1afbd4f155def93f9417353d01cd1b00c02dd04eda07db690e",
+      "lines": [
+       "E           trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_account_production.py::test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_lineage[native-identity]",
+      "kind": "failed",
+      "fingerprint": "1df0e4f7d2550e1afbd4f155def93f9417353d01cd1b00c02dd04eda07db690e",
+      "lines": [
+       "E           trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_account_production.py::test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_lineage[context-write]",
+      "kind": "failed",
+      "fingerprint": "1df0e4f7d2550e1afbd4f155def93f9417353d01cd1b00c02dd04eda07db690e",
+      "lines": [
+       "E           trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_account_production.py::test_actual_unlink_retirement_debt_relays_cancel_but_never_applied_and_releases_owners",
+      "kind": "failed",
+      "fingerprint": "1df0e4f7d2550e1afbd4f155def93f9417353d01cd1b00c02dd04eda07db690e",
+      "lines": [
+       "E           trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_restart_revokes_durable_login_before_admission_and_new_human_start[False]",
+      "kind": "failed",
+      "fingerprint": "47f701e99bdd60cf5934c19f81c277ae9527f2a5c96cd9476538c42f8ef826e1",
+      "lines": [
+       "E           AssertionError: {'exception_type': 'InstallationHeldError', 'outcome': 'UNEXPECTED'}",
+       "E           assert 'UNEXPECTED' == 'FULLY_PUBLISHED_AND_FSYNCED'",
+       "E",
+       "E             - FULLY_PUBLISHED_AND_FSYNCED",
+       "E             + UNEXPECTED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_restart_revokes_durable_login_before_admission_and_new_human_start[True]",
+      "kind": "failed",
+      "fingerprint": "47f701e99bdd60cf5934c19f81c277ae9527f2a5c96cd9476538c42f8ef826e1",
+      "lines": [
+       "E           AssertionError: {'exception_type': 'InstallationHeldError', 'outcome': 'UNEXPECTED'}",
+       "E           assert 'UNEXPECTED' == 'FULLY_PUBLISHED_AND_FSYNCED'",
+       "E",
+       "E             - FULLY_PUBLISHED_AND_FSYNCED",
+       "E             + UNEXPECTED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[admin-lineage]",
+      "kind": "failed",
+      "fingerprint": "47f701e99bdd60cf5934c19f81c277ae9527f2a5c96cd9476538c42f8ef826e1",
+      "lines": [
+       "E           AssertionError: {'exception_type': 'InstallationHeldError', 'outcome': 'UNEXPECTED'}",
+       "E           assert 'UNEXPECTED' == 'FULLY_PUBLISHED_AND_FSYNCED'",
+       "E",
+       "E             - FULLY_PUBLISHED_AND_FSYNCED",
+       "E             + UNEXPECTED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[add-lineage]",
+      "kind": "failed",
+      "fingerprint": "47f701e99bdd60cf5934c19f81c277ae9527f2a5c96cd9476538c42f8ef826e1",
+      "lines": [
+       "E           AssertionError: {'exception_type': 'InstallationHeldError', 'outcome': 'UNEXPECTED'}",
+       "E           assert 'UNEXPECTED' == 'FULLY_PUBLISHED_AND_FSYNCED'",
+       "E",
+       "E             - FULLY_PUBLISHED_AND_FSYNCED",
+       "E             + UNEXPECTED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[session]",
+      "kind": "failed",
+      "fingerprint": "47f701e99bdd60cf5934c19f81c277ae9527f2a5c96cd9476538c42f8ef826e1",
+      "lines": [
+       "E           AssertionError: {'exception_type': 'InstallationHeldError', 'outcome': 'UNEXPECTED'}",
+       "E           assert 'UNEXPECTED' == 'FULLY_PUBLISHED_AND_FSYNCED'",
+       "E",
+       "E             - FULLY_PUBLISHED_AND_FSYNCED",
+       "E             + UNEXPECTED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[foreign-alias]",
+      "kind": "failed",
+      "fingerprint": "47f701e99bdd60cf5934c19f81c277ae9527f2a5c96cd9476538c42f8ef826e1",
+      "lines": [
+       "E           AssertionError: {'exception_type': 'InstallationHeldError', 'outcome': 'UNEXPECTED'}",
+       "E           assert 'UNEXPECTED' == 'FULLY_PUBLISHED_AND_FSYNCED'",
+       "E",
+       "E             - FULLY_PUBLISHED_AND_FSYNCED",
+       "E             + UNEXPECTED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[malformed]",
+      "kind": "failed",
+      "fingerprint": "47f701e99bdd60cf5934c19f81c277ae9527f2a5c96cd9476538c42f8ef826e1",
+      "lines": [
+       "E           AssertionError: {'exception_type': 'InstallationHeldError', 'outcome': 'UNEXPECTED'}",
+       "E           assert 'UNEXPECTED' == 'FULLY_PUBLISHED_AND_FSYNCED'",
+       "E",
+       "E             - FULLY_PUBLISHED_AND_FSYNCED",
+       "E             + UNEXPECTED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_installation_refresh.py::test_transient_hold_preserves_queue_debit_pending_result_and_cancel",
+      "kind": "failed",
+      "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730",
+      "lines": [
+       "E               asyncio.exceptions.CancelledError",
+       "E                   TimeoutError"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_installation_refresh.py::test_source_lost_after_real_durable_reserve_never_sends_or_refunds",
+      "kind": "failed",
+      "fingerprint": "889ccca2139bf4d4b913889788334e227962e189b9c9bd151896bb342f24b623",
+      "lines": [
+       "E           AssertionError: Regex pattern did not match.",
+       "E             Expected regex: 'DELIVERY_UNCERTAIN'",
+       "E             Actual message: 'SIGNED_IN_CONTEXT_REQUIRED'"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

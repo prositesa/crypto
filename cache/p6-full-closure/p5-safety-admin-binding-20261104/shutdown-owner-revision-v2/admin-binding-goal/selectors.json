@@ -1,0 +1,28 @@
+{
+  "literal_selectors": [
+    "tests/unit/service/test_admin_composition.py::test_production_ports_bind_same_unopened_runtime_to_deferred_factory",
+    "tests/unit/service/test_safety_admin_binding.py::test_actual_deferred_owner_live_read_and_endpoint_close_preserves_borrowed_store",
+    "tests/unit/service/test_safety_admin_binding.py::test_factory_and_start_failure_release_actual_safety_without_healing_or_closing_store",
+    "tests/unit/service/test_safety_admin_binding.py::test_cancelled_close_drains_real_subscription_before_ram_end_fallback_and_ej",
+    "tests/unit/service/test_safety_admin_binding.py::test_shutdown_registration_is_single_before_start_and_callback_clears_before_error",
+    "tests/unit/service/test_safety_admin_binding.py::test_foreign_companion_never_heals_and_borrowed_store_survives"
+  ],
+  "case_counts": {
+    "tests/unit/service/test_admin_composition.py::test_production_ports_bind_same_unopened_runtime_to_deferred_factory": 1,
+    "tests/unit/service/test_safety_admin_binding.py::test_actual_deferred_owner_live_read_and_endpoint_close_preserves_borrowed_store": 1,
+    "tests/unit/service/test_safety_admin_binding.py::test_factory_and_start_failure_release_actual_safety_without_healing_or_closing_store": 3,
+    "tests/unit/service/test_safety_admin_binding.py::test_cancelled_close_drains_real_subscription_before_ram_end_fallback_and_ej": 1,
+    "tests/unit/service/test_safety_admin_binding.py::test_shutdown_registration_is_single_before_start_and_callback_clears_before_error": 1,
+    "tests/unit/service/test_safety_admin_binding.py::test_foreign_companion_never_heals_and_borrowed_store_survives": 2
+  },
+  "total_cases": 9,
+  "request_param_absent": true,
+  "no_test_import_or_execution": true,
+  "affected_old_modules": [
+    "tests/unit/service/test_server.py",
+    "tests/unit/service/test_app.py",
+    "tests/unit/service/test_admin_composition.py",
+    "tests/unit/service/test_execution_store.py"
+  ],
+  "affected_reason": "actual retained close task/whole borrowed stack lifetime; exact default FakeServer path remains old ExitStack order; ROOT chooses genuinely affected old cases."
+}

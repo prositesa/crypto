@@ -1,0 +1,57 @@
+{
+  "source": "aff7bf3bab6c7df0d2e2ceef29d59c3001fa4446",
+  "production_and_shared_fixture_untouched": true,
+  "first_packet0a747_immutable": true,
+  "functions_and_payloads": [
+    {
+      "path": "tests/unit/service/test_brain_account_context.py",
+      "only_changed_old_defs": [],
+      "all_original_assertions_decorators_payloads_exact": true,
+      "every_other_old_function_and_class_AST_exact": true
+    },
+    {
+      "path": "tests/unit/service/test_brain_account_production.py",
+      "only_changed_old_defs": [
+        "test_actual_unlink_retirement_debt_relays_cancel_but_never_applied_and_releases_owners"
+      ],
+      "all_original_assertions_decorators_payloads_exact": true,
+      "every_other_old_function_and_class_AST_exact": true
+    },
+    {
+      "path": "tests/unit/service/test_brain_context_startup_recovery.py",
+      "only_changed_old_defs": [
+        "_admission_witness"
+      ],
+      "all_original_assertions_decorators_payloads_exact": true,
+      "every_other_old_function_and_class_AST_exact": true
+    },
+    {
+      "path": "tests/unit/service/test_brain_installation_refresh.py",
+      "only_changed_old_defs": [
+        "_runtime_service"
+      ],
+      "all_original_assertions_decorators_payloads_exact": true,
+      "every_other_old_function_and_class_AST_exact": true
+    }
+  ],
+  "runtime_fixture_default_normalization": true,
+  "passing10_impact": {
+    "passed_account_context1": "Entire module byte-identical to aff7; no changed inputs.",
+    "passed_production4": "All four passed test-case function bodies and _factory_inputs exact AST; only failed unlink-case gained actual pre-fault START delivery.",
+    "passed_startup_negative5": "All test bodies/fixtures except _admission_witness exact AST. recover_logins occurs before BrainAdmin/BrainServer construction; guard negatives fail before both measured init boundaries. New witness preserves actual class symbols and delegates exact native original init; no mutation to guard documents/journal/timers. This is the concrete shared-helper impact, not a blanket fresh-PASS claim.",
+    "other_refresh_legacy_callers": "legacy_activation=True signature/default and executed original statement AST/order identical. False used only by the still-failed two current-status setups, now without synthetic config before hashes."
+  },
+  "actual_causes": {
+    "unlink": "START had never been flushed. signin_cancel makes view final; _flush_relay skips final SIGNIN_START. Add actual flush before I/O fault; keep two original delivered-frame assertions.",
+    "restart": "Actual captured refusal code CORE_INSTALLATION_OWNER_REQUIRED. Observer replaced brain.BrainServer class symbol with function; actual exact-class owner guard rejected genuine instance. Observe true __init__ instead, retain concrete classes and all production handler/type/custody checks.",
+    "settings": "Trace SettingsFile.check previous/before_sha256 mismatch: opt-in bare runtime journal still had synthetic enabled() record before genuine settings base. Skip both legacy synthetic enable and activation only when legacy_activation=False; actual Admin later enables and activates."
+  },
+  "size": {
+    "added": 11,
+    "removed": 8,
+    "source_test_changed": 19,
+    "coord_allowance": 4,
+    "with_coord": 23
+  },
+  "native_status": "Not executed by author; ARM10PASS5FAIL retained, X86 outcome not inspected or assumed."
+}

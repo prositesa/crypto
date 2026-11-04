@@ -1,0 +1,27 @@
+{
+  "new": [
+    "tests/unit/service/test_safety_admin_binding.py::test_actual_deferred_owner_live_read_and_endpoint_close_preserves_borrowed_store",
+    "tests/unit/service/test_safety_admin_binding.py::test_factory_and_start_failure_release_actual_safety_without_healing_or_closing_store",
+    "tests/unit/service/test_safety_admin_binding.py::test_cancelled_close_drains_real_subscription_before_ram_end_fallback_and_ej",
+    "tests/unit/service/test_safety_admin_binding.py::test_shutdown_registration_is_single_before_start_and_callback_clears_before_error",
+    "tests/unit/service/test_safety_admin_binding.py::test_foreign_companion_never_heals_and_borrowed_store_survives"
+  ],
+  "literal_cases": {
+    "test_actual_deferred_owner_live_read_and_endpoint_close_preserves_borrowed_store": 1,
+    "test_factory_and_start_failure_release_actual_safety_without_healing_or_closing_store": 3,
+    "test_cancelled_close_drains_real_subscription_before_ram_end_fallback_and_ej": 1,
+    "test_shutdown_registration_is_single_before_start_and_callback_clears_before_error": 1,
+    "test_foreign_companion_never_heals_and_borrowed_store_survives": 2
+  },
+  "new_case_count": 8,
+  "changed_old": [
+    "tests/unit/service/test_admin_composition.py::test_production_ports_bind_same_unopened_runtime_to_deferred_factory"
+  ],
+  "concretely_affected_old_modules": [
+    "tests/unit/service/test_server.py (actual close/start/ctor lifecycle)",
+    "tests/unit/service/test_admin_composition.py (factory/read composition, None legacy path and production setup)",
+    "tests/unit/service/test_execution_store.py (production_ports same factory settings path; check actual factory invocation inputs before selecting)"
+  ],
+  "request_parameter_absent": true,
+  "no_test_import_or_execution": true
+}

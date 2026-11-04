@@ -1,0 +1,41 @@
+{
+  "files": {
+    "src/trader/sys/service/safety_runtime.py": {
+      "sha256": "6ab45c866b6ec413d7ed5d5666abfac6b299aa2fbb8965f972094f8cedc7abf0",
+      "lines": 216,
+      "before_absent": true
+    },
+    "tests/unit/service/test_safety_runtime.py": {
+      "sha256": "800759693de3dbc9c9c77aeb5509a64fd634dcd681343d19e20637cfe93fed0a",
+      "lines": 180,
+      "before_absent": true
+    }
+  },
+  "new_file_ast_sha256": {
+    "src/trader/sys/service/safety_runtime.py": "19b8ce1ee41b2d7115f98c45d38febda2b093702037799be7d142407a0eefabd",
+    "tests/unit/service/test_safety_runtime.py": "19b4602da0163f74c19cc70e2ec84496a019ec93c39d947b73e75595c5965a9d"
+  },
+  "before_existing_ast_changes": 0,
+  "new_source_no_go_live_restore_mint": true,
+  "new_source_no_second_store_or_writer_constructor": true,
+  "native_boot_exact_uuid_grammar_DATA_check": true,
+  "registered_keys": [
+    "exec.ejournal.prealloc_mb",
+    "exec.ejournal.spare_files",
+    "exec.journal.db_timeout_ms"
+  ],
+  "owned_cleanup": "ExitStack EJ then actual ControlRuntime; fresh temporary fallback closes before ControlRuntime; close ends actual RAM/fallback then EJ; borrowed Store not closed.",
+  "tests_native_claim": "Actual tester-owned filesystem/SQLite/locks/kernel proc path; ManualClock/consent/package DATA, not Core1001/Root/target/approval.",
+  "test_functions": 6,
+  "literal_case_counts": {
+    "test_config_derived_native_capacity_spares_boot_and_no_automatic_live": 1,
+    "test_end_fallback_ej_order_and_borrowed_store_survives": 1,
+    "test_open_existing_and_explicit_fresh_never_heal_missing_or_old_state": 1,
+    "test_refused_partial_constructor_preserves_files_and_releases_native_owners": 4,
+    "test_store_budget_mismatch_refuses_before_owned_files": 1,
+    "test_owned_emergency_remains_available_when_actual_borrowed_db_closes": 1
+  },
+  "total_cases": 9,
+  "reserved_request": [],
+  "all_other_WT_files_untouched": true
+}

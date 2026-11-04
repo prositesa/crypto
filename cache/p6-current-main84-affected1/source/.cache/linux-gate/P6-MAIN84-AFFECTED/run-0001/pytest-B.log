@@ -1,0 +1,1266 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_admin_api.py tests/unit/service/test_admin_composition.py tests/unit/service/test_admin_fills.py tests/unit/service/test_admin_journal.py tests/unit/service/test_admin_reads.py tests/unit/service/test_admin_unavailable_effects.py tests/unit/service/test_admin_wire.py tests/unit/service/test_admin_wiring.py tests/unit/service/test_app.py tests/unit/service/test_brain_account_context.py tests/unit/service/test_brain_account_production.py tests/unit/service/test_brain_account_status.py tests/unit/service/test_brain_account_status_transport.py tests/unit/service/test_brain_clock_domain.py tests/unit/service/test_brain_context_crash.py tests/unit/service/test_brain_context_startup_recovery.py tests/unit/service/test_brain_context_temporary.py tests/unit/service/test_brain_guarded_clock.py tests/unit/service/test_brain_installation.py tests/unit/service/test_brain_installation_factory.py tests/unit/service/test_brain_installation_refresh.py tests/unit/service/test_brain_status_current.py tests/unit/service/test_brain_status_framing.py tests/unit/service/test_brain_status_listener.py tests/unit/service/test_brain_status_listener_recovery.py tests/unit/service/test_brain_status_query.py tests/unit/service/test_brain_status_rpc.py tests/unit/service/test_brain_status_rpc_admission.py tests/unit/service/test_execution_store.py tests/unit/service/test_health_wire.py tests/unit/service/test_selfcheck.py tests/unit/service/test_server.py tests/unit/service/test_server_admin.py tests/unit/service/test_trade_rates.py tests/architecture/test_ctl_risk_scope.py tests/architecture/test_exec_static.py tests/architecture/test_import_contracts.py tests/architecture/test_import_contracts_mv.py tests/architecture/test_import_contracts_sb.py tests/architecture/test_plans_static.py tests/architecture/test_process_boundaries.py tests/architecture/test_risk_static.py tests/architecture/test_source_text.py tests/architecture/test_status_current_scope.py tests/architecture/test_tripwires.py tests/architecture/test_venue_static.py tests/architecture/test_working_limits_writers.py tests/safebox/gate/test_websock.py
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+........................................................................ [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+.............F...........................................FFFFF.......... [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 26%]
+..............................FFFFFFF................................... [ 29%]
+...........................F.........F.................................. [ 32%]
+........................................................................ [ 35%]
+........................................................................ [ 38%]
+........................................................................ [ 41%]
+........................................................................ [ 44%]
+........................................................................ [ 47%]
+........................................................................ [ 50%]
+........................................................................ [ 53%]
+........................................................................ [ 56%]
+........................................................................ [ 58%]
+........................................................................ [ 61%]
+........................................................................ [ 64%]
+........................................................................ [ 67%]
+........................................................................ [ 70%]
+........................................................................ [ 73%]
+........................................................................ [ 76%]
+........................................................................ [ 79%]
+........................................................................ [ 82%]
+........................................................................ [ 85%]
+........................................................................ [ 88%]
+........................................................................ [ 91%]
+........................................................................ [ 94%]
+........................................................................ [ 97%]
+.................................................................        [100%]
+=================================== FAILURES ===================================
+____ test_runtime_publication_refusal_sends_nothing_and_keeps_durable_debit ____
+
+tmp_path = PosixPath('/scratch/basetemp/test_runtime_publication_refus0')
+
+    def test_runtime_publication_refusal_sends_nothing_and_keeps_durable_debit(tmp_path: Path) -> None:
+        async def scenario() -> None:
+            clock = ManualClock(old.AT_NS)
+            with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+                enabled(journal, clock)
+                activation(journal, clock)
+                runtime = owner(journal, clock)
+    
+                class Refuser:
+                    def __init__(self) -> None:
+                        self.clock = clock
+    
+                    def publish_invocation(
+                        self,
+                        frame: BrainInvocationV1,
+                        dispatch_entry: JournalEntry,
+                        invocation: JournalEntry,
+                    ) -> None:
+                        assert frame.context.dispatch_record_hash == dispatch_entry.record_hash
+                        assert invocation in journal.replay()
+                        raise RuntimeRefusedError("synthetic-publication-failure")
+    
+                producer = CoreInvocationProducer(journal, clock, publisher=Refuser())
+                runtime.bind_invocations(producer)
+                channel = Channel(journal)
+                current = connect(runtime, channel)
+                await runtime.start()
+                job = replace(probe(clock), invocation=InvocationIntent.probe())
+                future = runtime.submit(job)
+                with pytest.raises(RuntimeRefusedError, match="DELIVERY_UNCERTAIN"):
+                    await asyncio.wait_for(future, 1)
+                assert channel.sent.empty()
+                assert runtime.budget.view(P).hour == 1
+                assert runtime.budget.view(P).in_flight == 1
+                assert len([e for e in journal.replay() if type(e.record) is AiInvocationRecord]) == 1
+                debit = lineage(journal)[0].record
+                assert type(debit) is AiDispatchRecord
+                with pytest.raises(RuntimeRefusedError, match="DURABLE_INVOCATION_DEBIT_REQUIRED"):
+                    producer.produce(job, current, debit)
+                await runtime.close()
+    
+>       asyncio.run(scenario())
+
+tests/unit/service/test_brain_account_context.py:333: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def scenario() -> None:
+        clock = ManualClock(old.AT_NS)
+        with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+            enabled(journal, clock)
+            activation(journal, clock)
+            runtime = owner(journal, clock)
+    
+            class Refuser:
+                def __init__(self) -> None:
+                    self.clock = clock
+    
+                def publish_invocation(
+                    self,
+                    frame: BrainInvocationV1,
+                    dispatch_entry: JournalEntry,
+                    invocation: JournalEntry,
+                ) -> None:
+                    assert frame.context.dispatch_record_hash == dispatch_entry.record_hash
+                    assert invocation in journal.replay()
+                    raise RuntimeRefusedError("synthetic-publication-failure")
+    
+            producer = CoreInvocationProducer(journal, clock, publisher=Refuser())
+            runtime.bind_invocations(producer)
+            channel = Channel(journal)
+            current = connect(runtime, channel)
+            await runtime.start()
+            job = replace(probe(clock), invocation=InvocationIntent.probe())
+            future = runtime.submit(job)
+>           with pytest.raises(RuntimeRefusedError, match="DELIVERY_UNCERTAIN"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: Regex pattern did not match.
+E             Expected regex: 'DELIVERY_UNCERTAIN'
+E             Actual message: 'SIGNED_IN_CONTEXT_REQUIRED'
+
+tests/unit/service/test_brain_account_context.py:321: AssertionError
+_____ test_actual_admin_fsync_context_then_relay_and_durable_reopen[False] _____
+
+files = PosixPath('/tmp/br-ylh2lfvq/synthetic-context-mount')
+tmp_path = PosixPath('/tmp/br-ylh2lfvq')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x79ff99827310>
+rollover = False
+
+    @pytest.mark.parametrize("rollover", [False, True])
+    def test_actual_admin_fsync_context_then_relay_and_durable_reopen(
+        files: Path,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        rollover: bool,
+    ) -> None:
+        async def scenario() -> None:
+            settings, clock, measured = _factory_inputs(tmp_path, monkeypatch)
+            service = brain.production_brain(settings, clock, Log())
+            journal = service.runtime.journal
+            witness = FsyncWitness(service, files)
+            monkeypatch.setattr(os, "fsync", witness.sync)
+            monkeypatch.setattr(journal_module, "_sync", witness.sync)
+            monkeypatch.setattr(context, "_write_all", witness.write)
+            try:
+                assert type(service.admin) is BrainAdmin
+                account = add(service.admin)
+                row = AccountBook.of(journal).account(P, account)
+                assert row is not None
+                channel = PublishedBeforeChannel(journal, files, witness.phases)
+                service.runtime.attach(1131, _hello(), channel)
+                mint_tip = journal.tip
+                if rollover:
+                    clock.advance_ns(86400 * NS_PER_S)
+                witness.phases.clear()
+                reply = applied(service.admin.handle(action(AdminVerb.SIGNIN_START, account=account)))
+                assert reply.session_id == signin_session_id_of(P, account, mint_tip)
+                assert channel.sent.empty()
+                path = files / "login" / f"{P.value}.json"
+                entry = _checked_context(files, service, reply, account, row.added_hash, witness)
+                assert measured
+                if rollover:
+                    _owned_rollover(journal, mint_tip, entry)
+                await service.runtime._flush()
+                delivered = channel.sent.get_nowait()
+                assert delivered.verb is LinkVerb.SIGNIN_START
+                assert witness.phases[-1] == "actual-channel-start-after-context"
+                assert reply.session_id is not None
+                service.runtime.signin_cancel(P, reply.session_id)
+                assert not path.exists()
+            finally:
+                await service.close()
+            _restored(settings, clock, entry, account)
+            _released(settings, clock)
+    
+>       asyncio.run(scenario())
+
+tests/unit/service/test_brain_account_production.py:335: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_brain_account_production.py:310: in scenario
+    service.runtime.attach(1131, _hello(), channel)
+src/trader/agent/brain/runtime.py:1441: in attach
+    self._installation_check(provider)
+src/trader/agent/brain/runtime.py:752: in _installation_check
+    self._installation_owner.check(provider)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.sys.service.brain._InstallationOwner object at 0x79ff9de81bd0>
+provider = <ProviderId.CLAUDE_CLI: 'claude_cli'>
+
+    def check(self, provider: ProviderId) -> None:
+        snapshot = self._sample()
+        if snapshot is None or provider not in snapshot.specs or provider in self._retire:
+>           raise InstallationHeldError
+E           trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE
+
+src/trader/sys/service/brain.py:223: InstallationHeldError
+_____ test_actual_admin_fsync_context_then_relay_and_durable_reopen[True] ______
+
+files = PosixPath('/tmp/br-p89cefwu/synthetic-context-mount')
+tmp_path = PosixPath('/tmp/br-p89cefwu')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x79ff9809ef90>
+rollover = True
+
+    @pytest.mark.parametrize("rollover", [False, True])
+    def test_actual_admin_fsync_context_then_relay_and_durable_reopen(
+        files: Path,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        rollover: bool,
+    ) -> None:
+        async def scenario() -> None:
+            settings, clock, measured = _factory_inputs(tmp_path, monkeypatch)
+            service = brain.production_brain(settings, clock, Log())
+            journal = service.runtime.journal
+            witness = FsyncWitness(service, files)
+            monkeypatch.setattr(os, "fsync", witness.sync)
+            monkeypatch.setattr(journal_module, "_sync", witness.sync)
+            monkeypatch.setattr(context, "_write_all", witness.write)
+            try:
+                assert type(service.admin) is BrainAdmin
+                account = add(service.admin)
+                row = AccountBook.of(journal).account(P, account)
+                assert row is not None
+                channel = PublishedBeforeChannel(journal, files, witness.phases)
+                service.runtime.attach(1131, _hello(), channel)
+                mint_tip = journal.tip
+                if rollover:
+                    clock.advance_ns(86400 * NS_PER_S)
+                witness.phases.clear()
+                reply = applied(service.admin.handle(action(AdminVerb.SIGNIN_START, account=account)))
+                assert reply.session_id == signin_session_id_of(P, account, mint_tip)
+                assert channel.sent.empty()
+                path = files / "login" / f"{P.value}.json"
+                entry = _checked_context(files, service, reply, account, row.added_hash, witness)
+                assert measured
+                if rollover:
+                    _owned_rollover(journal, mint_tip, entry)
+                await service.runtime._flush()
+                delivered = channel.sent.get_nowait()
+                assert delivered.verb is LinkVerb.SIGNIN_START
+                assert witness.phases[-1] == "actual-channel-start-after-context"
+                assert reply.session_id is not None
+                service.runtime.signin_cancel(P, reply.session_id)
+                assert not path.exists()
+            finally:
+                await service.close()
+            _restored(settings, clock, entry, account)
+            _released(settings, clock)
+    
+>       asyncio.run(scenario())
+
+tests/unit/service/test_brain_account_production.py:335: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_brain_account_production.py:310: in scenario
+    service.runtime.attach(1131, _hello(), channel)
+src/trader/agent/brain/runtime.py:1441: in attach
+    self._installation_check(provider)
+src/trader/agent/brain/runtime.py:752: in _installation_check
+    self._installation_owner.check(provider)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.sys.service.brain._InstallationOwner object at 0x79ff97e05310>
+provider = <ProviderId.CLAUDE_CLI: 'claude_cli'>
+
+    def check(self, provider: ProviderId) -> None:
+        snapshot = self._sample()
+        if snapshot is None or provider not in snapshot.specs or provider in self._retire:
+>           raise InstallationHeldError
+E           trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE
+
+src/trader/sys/service/brain.py:223: InstallationHeldError
+_ test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_lineage[native-identity] _
+
+files = PosixPath('/tmp/br-hfm5sef2/synthetic-context-mount')
+tmp_path = PosixPath('/tmp/br-hfm5sef2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x79ff9801ef90>
+failure = 'native-identity'
+
+    @pytest.mark.parametrize("failure", ["native-identity", "context-write"])
+    def test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_lineage(
+        files: Path,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        failure: str,
+    ) -> None:
+        async def scenario() -> None:
+            settings, clock, _measured = _factory_inputs(tmp_path, monkeypatch)
+            service = brain.production_brain(settings, clock, Log())
+            journal = service.runtime.journal
+            try:
+                assert type(service.admin) is BrainAdmin
+                account = add(service.admin)
+                channel = Channel(journal)
+                service.runtime.attach(1131, _hello(), channel)
+                mint_tip = journal.tip
+    
+                def unavailable_domain() -> str:
+                    assert _signin_entries(journal)
+                    raise InstallationUnavailableError("synthetic-native-permission-denied")
+    
+                original_write = context._write_all
+    
+                def failed_context_write(fd: int, data: bytes) -> None:
+                    assert _signin_entries(journal)
+                    original_write(fd, data)
+                    raise OSError("synthetic-context-write-failure")
+    
+                if failure == "native-identity":
+                    monkeypatch.setattr(brain, "installation_clock_domain", unavailable_domain)
+                else:
+                    monkeypatch.setattr(context, "_write_all", failed_context_write)
+                reply = service.admin.handle(action(AdminVerb.SIGNIN_START, account=account))
+                assert type(reply) is aw.AdminRefusedV2
+                assert reply.code == "PENDING_OR_BROKEN"
+                entries = _signin_entries(journal)
+                assert len(entries) == 1
+                record = entries[0].record
+                assert type(record) is BrainAdminRecord
+                assert record.account_id == account
+                expected_session = signin_session_id_of(P, account, mint_tip)
+                assert service.runtime.signin_view(expected_session) is None
+                assert not service.runtime._outbox
+                await service.runtime._flush()
+                assert channel.sent.empty()
+                assert list((files / "login").iterdir()) == []
+                assert not any(
+                    isinstance(item.record, ProviderStateRecord)
+                    and item.record.state is ProviderBookState.SIGNING_IN
+                    for item in journal.replay()
+                )
+                assert not service.runtime.available
+            finally:
+                await service.close()
+            with BrainJournal.open(
+                settings.bootstrap.data_path() / "brain/journal",
+                clock,
+                state_digest=provider_state_digest,
+            ) as reopened:
+                assert _signin_entries(reopened) == entries
+            _released(settings, clock)
+    
+>       asyncio.run(scenario())
+
+tests/unit/service/test_brain_account_production.py:401: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_brain_account_production.py:353: in scenario
+    service.runtime.attach(1131, _hello(), channel)
+src/trader/agent/brain/runtime.py:1441: in attach
+    self._installation_check(provider)
+src/trader/agent/brain/runtime.py:752: in _installation_check
+    self._installation_owner.check(provider)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.sys.service.brain._InstallationOwner object at 0x79ff97a3eea0>
+provider = <ProviderId.CLAUDE_CLI: 'claude_cli'>
+
+    def check(self, provider: ProviderId) -> None:
+        snapshot = self._sample()
+        if snapshot is None or provider not in snapshot.specs or provider in self._retire:
+>           raise InstallationHeldError
+E           trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE
+
+src/trader/sys/service/brain.py:223: InstallationHeldError
+_ test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_lineage[context-write] _
+
+files = PosixPath('/tmp/br-o6mtmfwt/synthetic-context-mount')
+tmp_path = PosixPath('/tmp/br-o6mtmfwt')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x79ff98003700>
+failure = 'context-write'
+
+    @pytest.mark.parametrize("failure", ["native-identity", "context-write"])
+    def test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_lineage(
+        files: Path,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        failure: str,
+    ) -> None:
+        async def scenario() -> None:
+            settings, clock, _measured = _factory_inputs(tmp_path, monkeypatch)
+            service = brain.production_brain(settings, clock, Log())
+            journal = service.runtime.journal
+            try:
+                assert type(service.admin) is BrainAdmin
+                account = add(service.admin)
+                channel = Channel(journal)
+                service.runtime.attach(1131, _hello(), channel)
+                mint_tip = journal.tip
+    
+                def unavailable_domain() -> str:
+                    assert _signin_entries(journal)
+                    raise InstallationUnavailableError("synthetic-native-permission-denied")
+    
+                original_write = context._write_all
+    
+                def failed_context_write(fd: int, data: bytes) -> None:
+                    assert _signin_entries(journal)
+                    original_write(fd, data)
+                    raise OSError("synthetic-context-write-failure")
+    
+                if failure == "native-identity":
+                    monkeypatch.setattr(brain, "installation_clock_domain", unavailable_domain)
+                else:
+                    monkeypatch.setattr(context, "_write_all", failed_context_write)
+                reply = service.admin.handle(action(AdminVerb.SIGNIN_START, account=account))
+                assert type(reply) is aw.AdminRefusedV2
+                assert reply.code == "PENDING_OR_BROKEN"
+                entries = _signin_entries(journal)
+                assert len(entries) == 1
+                record = entries[0].record
+                assert type(record) is BrainAdminRecord
+                assert record.account_id == account
+                expected_session = signin_session_id_of(P, account, mint_tip)
+                assert service.runtime.signin_view(expected_session) is None
+                assert not service.runtime._outbox
+                await service.runtime._flush()
+                assert channel.sent.empty()
+                assert list((files / "login").iterdir()) == []
+                assert not any(
+                    isinstance(item.record, ProviderStateRecord)
+                    and item.record.state is ProviderBookState.SIGNING_IN
+                    for item in journal.replay()
+                )
+                assert not service.runtime.available
+            finally:
+                await service.close()
+            with BrainJournal.open(
+                settings.bootstrap.data_path() / "brain/journal",
+                clock,
+                state_digest=provider_state_digest,
+            ) as reopened:
+                assert _signin_entries(reopened) == entries
+            _released(settings, clock)
+    
+>       asyncio.run(scenario())
+
+tests/unit/service/test_brain_account_production.py:401: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_brain_account_production.py:353: in scenario
+    service.runtime.attach(1131, _hello(), channel)
+src/trader/agent/brain/runtime.py:1441: in attach
+    self._installation_check(provider)
+src/trader/agent/brain/runtime.py:752: in _installation_check
+    self._installation_owner.check(provider)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.sys.service.brain._InstallationOwner object at 0x79ff97a3f5c0>
+provider = <ProviderId.CLAUDE_CLI: 'claude_cli'>
+
+    def check(self, provider: ProviderId) -> None:
+        snapshot = self._sample()
+        if snapshot is None or provider not in snapshot.specs or provider in self._retire:
+>           raise InstallationHeldError
+E           trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE
+
+src/trader/sys/service/brain.py:223: InstallationHeldError
+_ test_actual_unlink_retirement_debt_relays_cancel_but_never_applied_and_releases_owners _
+
+files = PosixPath('/tmp/br-_scab7pf/synthetic-context-mount')
+tmp_path = PosixPath('/tmp/br-_scab7pf')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x79ff98000520>
+
+    def test_actual_unlink_retirement_debt_relays_cancel_but_never_applied_and_releases_owners(
+        files: Path,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        async def scenario() -> None:
+            settings, clock, _measured = _factory_inputs(tmp_path, monkeypatch)
+            service = brain.production_brain(settings, clock, Log())
+            assert type(service.admin) is BrainAdmin
+            account = add(service.admin)
+            channel = Channel(service.runtime.journal)
+            service.runtime.attach(1131, _hello(), channel)
+            started = applied(service.admin.handle(action(AdminVerb.SIGNIN_START, account=account)))
+            assert started.session_id is not None
+            path = files / "login" / f"{P.value}.json"
+            original = path.read_bytes()
+            digest = hashlib.sha256(original).hexdigest()
+            real_unlink = os.unlink
+    
+            def failed_unlink(name: str, *, dir_fd: int | None = None) -> None:
+                if name == f"{P.value}.json":
+                    raise OSError("synthetic-actual-retirement-unlink-failure")
+                real_unlink(name, dir_fd=dir_fd)
+    
+            try:
+                with monkeypatch.context() as fault:
+                    fault.setattr(os, "unlink", failed_unlink)
+                    reply = service.admin.handle(
+                        action(AdminVerb.SIGNIN_CANCEL, session=started.session_id)
+                    )
+                    assert type(reply) is aw.AdminRefusedV2
+                    assert reply.code == "PENDING_OR_BROKEN"
+                    assert hashlib.sha256(path.read_bytes()).hexdigest() == digest
+                    assert not service.runtime.available
+                    await service.runtime._flush()
+                    assert [channel.sent.get_nowait().verb, channel.sent.get_nowait().verb] == [
+                        LinkVerb.SIGNIN_START,
+                        LinkVerb.SIGNIN_CANCEL,
+                    ]
+                    with pytest.raises(
+                        RuntimeRefusedError, match="LOGIN_CONTEXT_RETIREMENT_UNCONFIRMED"
+                    ):
+                        service.runtime.check_context_retirement()
+            finally:
+                with pytest.raises(RuntimeRefusedError, match="LOGIN_CONTEXT_RETIREMENT_UNCONFIRMED"):
+                    await service.close()
+            # Real cleanup was retried by close after the injected I/O fault was removed;
+            # the earlier failure remains latched and never becomes a success reply.
+            assert not path.exists()
+            _released(settings, clock)
+    
+>       asyncio.run(scenario())
+
+tests/unit/service/test_brain_account_production.py:455: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_brain_account_production.py:415: in scenario
+    service.runtime.attach(1131, _hello(), channel)
+src/trader/agent/brain/runtime.py:1441: in attach
+    self._installation_check(provider)
+src/trader/agent/brain/runtime.py:752: in _installation_check
+    self._installation_owner.check(provider)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.sys.service.brain._InstallationOwner object at 0x79ff97fac5f0>
+provider = <ProviderId.CLAUDE_CLI: 'claude_cli'>
+
+    def check(self, provider: ProviderId) -> None:
+        snapshot = self._sample()
+        if snapshot is None or provider not in snapshot.specs or provider in self._retire:
+>           raise InstallationHeldError
+E           trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE
+
+src/trader/sys/service/brain.py:223: InstallationHeldError
+_ test_factory_restart_revokes_durable_login_before_admission_and_new_human_start[False] _
+
+files = PosixPath('/tmp/br-w7k6hv9r/synthetic-context-mount')
+tmp_path = PosixPath('/tmp/br-w7k6hv9r')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x79ff996280c0>
+rollover = False
+
+    @pytest.mark.parametrize("rollover", [False, True])
+    def test_factory_restart_revokes_durable_login_before_admission_and_new_human_start(
+        files: Path,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        rollover: bool,
+    ) -> None:
+        settings, clock, _measured = _factory_inputs(tmp_path, monkeypatch)
+>       proof = _crash(settings, clock, files, rollover=rollover)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/service/test_brain_context_startup_recovery.py:408: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+settings = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/tmp/br-w7k6hv9r/service/data_dir', backups_dir='/tmp/...s': 0, 'ai.pack.bars.5m': 0, 'ai.pack.bars.15m': 0, 'ai.pack.bars.1h': 0, 'ai.pack.bars.4h': 0, 'ai.pack.bars.1d': 0}))
+clock = <trader_domain.clock.ManualClock object at 0x79ff97cf4b30>
+root = PosixPath('/tmp/br-w7k6hv9r/synthetic-context-mount'), rollover = False
+
+    def _crash(
+        settings: Settings,
+        clock: ManualClock,
+        root: Path,
+        *,
+        rollover: bool,
+    ) -> dict[str, object]:
+        notice_read, notice_write = os.pipe()
+        gate_read, gate_write = os.pipe()
+        pid = os.fork()
+        if pid == 0:
+            os.close(notice_read)
+            os.close(gate_write)
+            _child_publish(settings, clock, root, rollover, notice_write, gate_read)
+        os.close(notice_write)
+        os.close(gate_read)
+        alive = pid
+        try:
+            proof = _read_result(notice_read)
+>           assert proof["outcome"] == "FULLY_PUBLISHED_AND_FSYNCED", proof
+E           AssertionError: {'exception_type': 'InstallationHeldError', 'outcome': 'UNEXPECTED'}
+E           assert 'UNEXPECTED' == 'FULLY_PUBLISHED_AND_FSYNCED'
+E             
+E             - FULLY_PUBLISHED_AND_FSYNCED
+E             + UNEXPECTED
+
+tests/unit/service/test_brain_context_startup_recovery.py:215: AssertionError
+_ test_factory_restart_revokes_durable_login_before_admission_and_new_human_start[True] _
+
+files = PosixPath('/tmp/br-qudtsrva/synthetic-context-mount')
+tmp_path = PosixPath('/tmp/br-qudtsrva')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x79ff99609390>
+rollover = True
+
+    @pytest.mark.parametrize("rollover", [False, True])
+    def test_factory_restart_revokes_durable_login_before_admission_and_new_human_start(
+        files: Path,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        rollover: bool,
+    ) -> None:
+        settings, clock, _measured = _factory_inputs(tmp_path, monkeypatch)
+>       proof = _crash(settings, clock, files, rollover=rollover)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/service/test_brain_context_startup_recovery.py:408: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+settings = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/tmp/br-qudtsrva/service/data_dir', backups_dir='/tmp/...s': 0, 'ai.pack.bars.5m': 0, 'ai.pack.bars.15m': 0, 'ai.pack.bars.1h': 0, 'ai.pack.bars.4h': 0, 'ai.pack.bars.1d': 0}))
+clock = <trader_domain.clock.ManualClock object at 0x79ff98042b10>
+root = PosixPath('/tmp/br-qudtsrva/synthetic-context-mount'), rollover = True
+
+    def _crash(
+        settings: Settings,
+        clock: ManualClock,
+        root: Path,
+        *,
+        rollover: bool,
+    ) -> dict[str, object]:
+        notice_read, notice_write = os.pipe()
+        gate_read, gate_write = os.pipe()
+        pid = os.fork()
+        if pid == 0:
+            os.close(notice_read)
+            os.close(gate_write)
+            _child_publish(settings, clock, root, rollover, notice_write, gate_read)
+        os.close(notice_write)
+        os.close(gate_read)
+        alive = pid
+        try:
+            proof = _read_result(notice_read)
+>           assert proof["outcome"] == "FULLY_PUBLISHED_AND_FSYNCED", proof
+E           AssertionError: {'exception_type': 'InstallationHeldError', 'outcome': 'UNEXPECTED'}
+E           assert 'UNEXPECTED' == 'FULLY_PUBLISHED_AND_FSYNCED'
+E             
+E             - FULLY_PUBLISHED_AND_FSYNCED
+E             + UNEXPECTED
+
+tests/unit/service/test_brain_context_startup_recovery.py:215: AssertionError
+_ test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[admin-lineage] _
+
+files = PosixPath('/tmp/br-hssptlhq/synthetic-context-mount')
+tmp_path = PosixPath('/tmp/br-hssptlhq')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x79ff99609e10>
+guard = 'admin-lineage'
+
+    @pytest.mark.parametrize(
+        "guard", ["admin-lineage", "add-lineage", "session", "foreign-alias", "malformed"]
+    )
+    def test_factory_startup_holds_unproven_login_without_admission_or_file_mutation(
+        files: Path,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        guard: str,
+    ) -> None:
+        settings, clock, _measured = _factory_inputs(tmp_path, monkeypatch)
+>       proof = _crash(settings, clock, files, rollover=False)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/service/test_brain_context_startup_recovery.py:452: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+settings = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/tmp/br-hssptlhq/service/data_dir', backups_dir='/tmp/...s': 0, 'ai.pack.bars.5m': 0, 'ai.pack.bars.15m': 0, 'ai.pack.bars.1h': 0, 'ai.pack.bars.4h': 0, 'ai.pack.bars.1d': 0}))
+clock = <trader_domain.clock.ManualClock object at 0x79ff98041c70>
+root = PosixPath('/tmp/br-hssptlhq/synthetic-context-mount'), rollover = False
+
+    def _crash(
+        settings: Settings,
+        clock: ManualClock,
+        root: Path,
+        *,
+        rollover: bool,
+    ) -> dict[str, object]:
+        notice_read, notice_write = os.pipe()
+        gate_read, gate_write = os.pipe()
+        pid = os.fork()
+        if pid == 0:
+            os.close(notice_read)
+            os.close(gate_write)
+            _child_publish(settings, clock, root, rollover, notice_write, gate_read)
+        os.close(notice_write)
+        os.close(gate_read)
+        alive = pid
+        try:
+            proof = _read_result(notice_read)
+>           assert proof["outcome"] == "FULLY_PUBLISHED_AND_FSYNCED", proof
+E           AssertionError: {'exception_type': 'InstallationHeldError', 'outcome': 'UNEXPECTED'}
+E           assert 'UNEXPECTED' == 'FULLY_PUBLISHED_AND_FSYNCED'
+E             
+E             - FULLY_PUBLISHED_AND_FSYNCED
+E             + UNEXPECTED
+
+tests/unit/service/test_brain_context_startup_recovery.py:215: AssertionError
+_ test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[add-lineage] _
+
+files = PosixPath('/tmp/br-lob1e360/synthetic-context-mount')
+tmp_path = PosixPath('/tmp/br-lob1e360')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x79ff9962b4d0>
+guard = 'add-lineage'
+
+    @pytest.mark.parametrize(
+        "guard", ["admin-lineage", "add-lineage", "session", "foreign-alias", "malformed"]
+    )
+    def test_factory_startup_holds_unproven_login_without_admission_or_file_mutation(
+        files: Path,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        guard: str,
+    ) -> None:
+        settings, clock, _measured = _factory_inputs(tmp_path, monkeypatch)
+>       proof = _crash(settings, clock, files, rollover=False)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/service/test_brain_context_startup_recovery.py:452: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+settings = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/tmp/br-lob1e360/service/data_dir', backups_dir='/tmp/...s': 0, 'ai.pack.bars.5m': 0, 'ai.pack.bars.15m': 0, 'ai.pack.bars.1h': 0, 'ai.pack.bars.4h': 0, 'ai.pack.bars.1d': 0}))
+clock = <trader_domain.clock.ManualClock object at 0x79ff97cf4b30>
+root = PosixPath('/tmp/br-lob1e360/synthetic-context-mount'), rollover = False
+
+    def _crash(
+        settings: Settings,
+        clock: ManualClock,
+        root: Path,
+        *,
+        rollover: bool,
+    ) -> dict[str, object]:
+        notice_read, notice_write = os.pipe()
+        gate_read, gate_write = os.pipe()
+        pid = os.fork()
+        if pid == 0:
+            os.close(notice_read)
+            os.close(gate_write)
+            _child_publish(settings, clock, root, rollover, notice_write, gate_read)
+        os.close(notice_write)
+        os.close(gate_read)
+        alive = pid
+        try:
+            proof = _read_result(notice_read)
+>           assert proof["outcome"] == "FULLY_PUBLISHED_AND_FSYNCED", proof
+E           AssertionError: {'exception_type': 'InstallationHeldError', 'outcome': 'UNEXPECTED'}
+E           assert 'UNEXPECTED' == 'FULLY_PUBLISHED_AND_FSYNCED'
+E             
+E             - FULLY_PUBLISHED_AND_FSYNCED
+E             + UNEXPECTED
+
+tests/unit/service/test_brain_context_startup_recovery.py:215: AssertionError
+_ test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[session] _
+
+files = PosixPath('/tmp/br-6x902ojf/synthetic-context-mount')
+tmp_path = PosixPath('/tmp/br-6x902ojf')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x79ff9809eeb0>
+guard = 'session'
+
+    @pytest.mark.parametrize(
+        "guard", ["admin-lineage", "add-lineage", "session", "foreign-alias", "malformed"]
+    )
+    def test_factory_startup_holds_unproven_login_without_admission_or_file_mutation(
+        files: Path,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        guard: str,
+    ) -> None:
+        settings, clock, _measured = _factory_inputs(tmp_path, monkeypatch)
+>       proof = _crash(settings, clock, files, rollover=False)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/service/test_brain_context_startup_recovery.py:452: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+settings = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/tmp/br-6x902ojf/service/data_dir', backups_dir='/tmp/...s': 0, 'ai.pack.bars.5m': 0, 'ai.pack.bars.15m': 0, 'ai.pack.bars.1h': 0, 'ai.pack.bars.4h': 0, 'ai.pack.bars.1d': 0}))
+clock = <trader_domain.clock.ManualClock object at 0x79ff97fc6db0>
+root = PosixPath('/tmp/br-6x902ojf/synthetic-context-mount'), rollover = False
+
+    def _crash(
+        settings: Settings,
+        clock: ManualClock,
+        root: Path,
+        *,
+        rollover: bool,
+    ) -> dict[str, object]:
+        notice_read, notice_write = os.pipe()
+        gate_read, gate_write = os.pipe()
+        pid = os.fork()
+        if pid == 0:
+            os.close(notice_read)
+            os.close(gate_write)
+            _child_publish(settings, clock, root, rollover, notice_write, gate_read)
+        os.close(notice_write)
+        os.close(gate_read)
+        alive = pid
+        try:
+            proof = _read_result(notice_read)
+>           assert proof["outcome"] == "FULLY_PUBLISHED_AND_FSYNCED", proof
+E           AssertionError: {'exception_type': 'InstallationHeldError', 'outcome': 'UNEXPECTED'}
+E           assert 'UNEXPECTED' == 'FULLY_PUBLISHED_AND_FSYNCED'
+E             
+E             - FULLY_PUBLISHED_AND_FSYNCED
+E             + UNEXPECTED
+
+tests/unit/service/test_brain_context_startup_recovery.py:215: AssertionError
+_ test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[foreign-alias] _
+
+files = PosixPath('/tmp/br-u5f3ynxi/synthetic-context-mount')
+tmp_path = PosixPath('/tmp/br-u5f3ynxi')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x79ff996089f0>
+guard = 'foreign-alias'
+
+    @pytest.mark.parametrize(
+        "guard", ["admin-lineage", "add-lineage", "session", "foreign-alias", "malformed"]
+    )
+    def test_factory_startup_holds_unproven_login_without_admission_or_file_mutation(
+        files: Path,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        guard: str,
+    ) -> None:
+        settings, clock, _measured = _factory_inputs(tmp_path, monkeypatch)
+>       proof = _crash(settings, clock, files, rollover=False)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/service/test_brain_context_startup_recovery.py:452: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+settings = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/tmp/br-u5f3ynxi/service/data_dir', backups_dir='/tmp/...s': 0, 'ai.pack.bars.5m': 0, 'ai.pack.bars.15m': 0, 'ai.pack.bars.1h': 0, 'ai.pack.bars.4h': 0, 'ai.pack.bars.1d': 0}))
+clock = <trader_domain.clock.ManualClock object at 0x79ff98040b30>
+root = PosixPath('/tmp/br-u5f3ynxi/synthetic-context-mount'), rollover = False
+
+    def _crash(
+        settings: Settings,
+        clock: ManualClock,
+        root: Path,
+        *,
+        rollover: bool,
+    ) -> dict[str, object]:
+        notice_read, notice_write = os.pipe()
+        gate_read, gate_write = os.pipe()
+        pid = os.fork()
+        if pid == 0:
+            os.close(notice_read)
+            os.close(gate_write)
+            _child_publish(settings, clock, root, rollover, notice_write, gate_read)
+        os.close(notice_write)
+        os.close(gate_read)
+        alive = pid
+        try:
+            proof = _read_result(notice_read)
+>           assert proof["outcome"] == "FULLY_PUBLISHED_AND_FSYNCED", proof
+E           AssertionError: {'exception_type': 'InstallationHeldError', 'outcome': 'UNEXPECTED'}
+E           assert 'UNEXPECTED' == 'FULLY_PUBLISHED_AND_FSYNCED'
+E             
+E             - FULLY_PUBLISHED_AND_FSYNCED
+E             + UNEXPECTED
+
+tests/unit/service/test_brain_context_startup_recovery.py:215: AssertionError
+_ test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[malformed] _
+
+files = PosixPath('/tmp/br-hd8q5j3n/synthetic-context-mount')
+tmp_path = PosixPath('/tmp/br-hd8q5j3n')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x79ff990277e0>
+guard = 'malformed'
+
+    @pytest.mark.parametrize(
+        "guard", ["admin-lineage", "add-lineage", "session", "foreign-alias", "malformed"]
+    )
+    def test_factory_startup_holds_unproven_login_without_admission_or_file_mutation(
+        files: Path,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        guard: str,
+    ) -> None:
+        settings, clock, _measured = _factory_inputs(tmp_path, monkeypatch)
+>       proof = _crash(settings, clock, files, rollover=False)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/service/test_brain_context_startup_recovery.py:452: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+settings = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/tmp/br-hd8q5j3n/service/data_dir', backups_dir='/tmp/...s': 0, 'ai.pack.bars.5m': 0, 'ai.pack.bars.15m': 0, 'ai.pack.bars.1h': 0, 'ai.pack.bars.4h': 0, 'ai.pack.bars.1d': 0}))
+clock = <trader_domain.clock.ManualClock object at 0x79ff97a9ef90>
+root = PosixPath('/tmp/br-hd8q5j3n/synthetic-context-mount'), rollover = False
+
+    def _crash(
+        settings: Settings,
+        clock: ManualClock,
+        root: Path,
+        *,
+        rollover: bool,
+    ) -> dict[str, object]:
+        notice_read, notice_write = os.pipe()
+        gate_read, gate_write = os.pipe()
+        pid = os.fork()
+        if pid == 0:
+            os.close(notice_read)
+            os.close(gate_write)
+            _child_publish(settings, clock, root, rollover, notice_write, gate_read)
+        os.close(notice_write)
+        os.close(gate_read)
+        alive = pid
+        try:
+            proof = _read_result(notice_read)
+>           assert proof["outcome"] == "FULLY_PUBLISHED_AND_FSYNCED", proof
+E           AssertionError: {'exception_type': 'InstallationHeldError', 'outcome': 'UNEXPECTED'}
+E           assert 'UNEXPECTED' == 'FULLY_PUBLISHED_AND_FSYNCED'
+E             
+E             - FULLY_PUBLISHED_AND_FSYNCED
+E             + UNEXPECTED
+
+tests/unit/service/test_brain_context_startup_recovery.py:215: AssertionError
+_____ test_transient_hold_preserves_queue_debit_pending_result_and_cancel ______
+
+    async def run() -> None:
+        clock = _clock()
+        source = ProjectionData(tmp_path / "projection-DATA.json", clock, monkeypatch)
+        source.publish()
+        service = _runtime_service(tmp_path, clock)
+        runtime = service.runtime
+        channel = rt_data.Channel(runtime.journal)
+        session = runtime.attach(1131, _hello(), channel)
+        runtime.status(
+            session,
+            ProviderStatusReport(
+                provider_id=_P,
+                account_id=ACCOUNT,
+                installed=True,
+                cli_version=SPECS[_P].version_pin,
+                tree_sha256=_A,
+                version_ok=True,
+                signed_in=True,
+                auth_method="oauth",
+                reason=None,
+                observed_utc_ns=clock.now_utc_ns(),
+            ),
+        )
+        try:
+            await runtime.start()
+            first = rt_data.probe(clock)
+            future1 = runtime.submit(first)
+            async with asyncio.timeout(2):
+>               await channel.sent.get()
+
+tests/unit/service/test_brain_installation_refresh.py:450: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Queue at 0x79ff97d12dd0 maxsize=0>
+
+    async def get(self):
+        """Remove and return an item from the queue.
+    
+        If queue is empty, wait until an item is available.
+    
+        Raises QueueShutDown if the queue has been shut down and is empty,
+        or if the queue has been shut down immediately.
+        """
+        while self.empty():
+            if self._is_shutdown and self.empty():
+                raise QueueShutDown
+            getter = self._get_loop().create_future()
+            self._getters.append(getter)
+            try:
+>               await getter
+E               asyncio.exceptions.CancelledError
+
+/usr/local/lib/python3.14/asyncio/queues.py:186: CancelledError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/tmp/br-gok3cwbu')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x79ff996089f0>
+
+    def test_transient_hold_preserves_queue_debit_pending_result_and_cancel(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        async def run() -> None:
+            clock = _clock()
+            source = ProjectionData(tmp_path / "projection-DATA.json", clock, monkeypatch)
+            source.publish()
+            service = _runtime_service(tmp_path, clock)
+            runtime = service.runtime
+            channel = rt_data.Channel(runtime.journal)
+            session = runtime.attach(1131, _hello(), channel)
+            runtime.status(
+                session,
+                ProviderStatusReport(
+                    provider_id=_P,
+                    account_id=ACCOUNT,
+                    installed=True,
+                    cli_version=SPECS[_P].version_pin,
+                    tree_sha256=_A,
+                    version_ok=True,
+                    signed_in=True,
+                    auth_method="oauth",
+                    reason=None,
+                    observed_utc_ns=clock.now_utc_ns(),
+                ),
+            )
+            try:
+                await runtime.start()
+                first = rt_data.probe(clock)
+                future1 = runtime.submit(first)
+                async with asyncio.timeout(2):
+                    await channel.sent.get()
+                debit_count = sum(type(e.record) is AiDispatchRecord for e in runtime.journal.replay())
+                source.path.unlink()
+                second = rt_data.probe(clock, 1)
+                future2 = runtime.submit(second)
+                await asyncio.sleep(0)
+                await asyncio.sleep(0)
+                assert second.request.request_id in runtime._queued
+                assert future2.done() is False
+                assert (
+                    sum(type(e.record) is AiDispatchRecord for e in runtime.journal.replay())
+                    == debit_count
+                )
+                assert runtime.available is True
+                assert first.request.request_id in runtime._pending
+                await runtime.cancel(first.request.request_id)
+                async with asyncio.timeout(2):
+                    cancellation = await channel.sent.get()
+                assert cancellation.verb is LinkVerb.CALL_CANCEL
+                runtime.receive(session, rt_data.answer(clock, first))
+                assert first.request.request_id not in runtime._pending
+                error1 = future1.exception()
+                assert type(error1) is RuntimeRefusedError
+                assert error1.code == "CANCEL_REQUESTED"
+                assert future2.done() is False
+                await runtime.cancel(second.request.request_id)
+                error2 = future2.exception()
+                assert type(error2) is RuntimeRefusedError
+                assert error2.code == "CANCEL_REQUESTED"
+                assert (
+                    sum(type(e.record) is AiDispatchRecord for e in runtime.journal.replay())
+                    == debit_count
+                )
+            finally:
+                await service.close()
+    
+>       asyncio.run(run())
+
+tests/unit/service/test_brain_installation_refresh.py:486: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_brain_installation_refresh.py:449: in run
+    async with asyncio.timeout(2):
+               ^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Timeout [expired]>
+exc_type = <class 'asyncio.exceptions.CancelledError'>
+exc_val = CancelledError(), exc_tb = <traceback object at 0x79ff9792af40>
+
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> bool | None:
+        assert self._state in (_State.ENTERED, _State.EXPIRING)
+    
+        if self._timeout_handler is not None:
+            self._timeout_handler.cancel()
+            self._timeout_handler = None
+    
+        if self._state is _State.EXPIRING:
+            self._state = _State.EXPIRED
+    
+            if self._task.uncancel() <= self._cancelling and exc_type is not None:
+                # Since there are no new cancel requests, we're
+                # handling this.
+                if issubclass(exc_type, exceptions.CancelledError):
+>                   raise TimeoutError from exc_val
+E                   TimeoutError
+
+/usr/local/lib/python3.14/asyncio/timeouts.py:115: TimeoutError
+______ test_source_lost_after_real_durable_reserve_never_sends_or_refunds ______
+
+tmp_path = PosixPath('/tmp/br-s2esfy6b')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x79ff98e554e0>
+
+    def test_source_lost_after_real_durable_reserve_never_sends_or_refunds(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        async def run() -> None:
+            clock = _clock()
+            source = ProjectionData(tmp_path / "projection-DATA.json", clock, monkeypatch)
+            source.publish()
+            service = _runtime_service(tmp_path, clock)
+            runtime = service.runtime
+            channel = rt_data.Channel(runtime.journal)
+            session = runtime.attach(1131, _hello(), channel)
+            runtime.status(
+                session,
+                ProviderStatusReport(
+                    provider_id=_P,
+                    account_id=ACCOUNT,
+                    installed=True,
+                    cli_version=SPECS[_P].version_pin,
+                    tree_sha256=_A,
+                    version_ok=True,
+                    signed_in=True,
+                    auth_method="oauth",
+                    reason=None,
+                    observed_utc_ns=clock.now_utc_ns(),
+                ),
+            )
+            reserve = runtime.budget.reserve
+    
+            def reserve_then_lose(record: AiDispatchRecord) -> AiDispatchRecord:
+                committed = reserve(record)  # Real journal/fsync precedes the source loss.
+                source.path.unlink()
+                return committed
+    
+            monkeypatch.setattr(runtime.budget, "reserve", reserve_then_lose)
+            try:
+                await runtime.start()
+                job = rt_data.probe(clock)
+                future = runtime.submit(job)
+                with pytest.raises(RuntimeRefusedError, match="DELIVERY_UNCERTAIN"):
+                    await future
+                assert channel.sent.empty()
+                assert job.request.request_id in runtime._pending
+                assert sum(type(e.record) is AiDispatchRecord for e in runtime.journal.replay()) == 1
+                assert runtime._sending == {}
+            finally:
+                await service.close()
+    
+>       asyncio.run(run())
+
+tests/unit/service/test_brain_installation_refresh.py:768: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def run() -> None:
+        clock = _clock()
+        source = ProjectionData(tmp_path / "projection-DATA.json", clock, monkeypatch)
+        source.publish()
+        service = _runtime_service(tmp_path, clock)
+        runtime = service.runtime
+        channel = rt_data.Channel(runtime.journal)
+        session = runtime.attach(1131, _hello(), channel)
+        runtime.status(
+            session,
+            ProviderStatusReport(
+                provider_id=_P,
+                account_id=ACCOUNT,
+                installed=True,
+                cli_version=SPECS[_P].version_pin,
+                tree_sha256=_A,
+                version_ok=True,
+                signed_in=True,
+                auth_method="oauth",
+                reason=None,
+                observed_utc_ns=clock.now_utc_ns(),
+            ),
+        )
+        reserve = runtime.budget.reserve
+    
+        def reserve_then_lose(record: AiDispatchRecord) -> AiDispatchRecord:
+            committed = reserve(record)  # Real journal/fsync precedes the source loss.
+            source.path.unlink()
+            return committed
+    
+        monkeypatch.setattr(runtime.budget, "reserve", reserve_then_lose)
+        try:
+            await runtime.start()
+            job = rt_data.probe(clock)
+            future = runtime.submit(job)
+>           with pytest.raises(RuntimeRefusedError, match="DELIVERY_UNCERTAIN"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: Regex pattern did not match.
+E             Expected regex: 'DELIVERY_UNCERTAIN'
+E             Actual message: 'SIGNED_IN_CONTEXT_REQUIRED'
+
+tests/unit/service/test_brain_installation_refresh.py:759: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_brain_account_context.py::test_runtime_publication_refusal_sends_nothing_and_keeps_durable_debit
+FAILED tests/unit/service/test_brain_account_production.py::test_actual_admin_fsync_context_then_relay_and_durable_reopen[False]
+FAILED tests/unit/service/test_brain_account_production.py::test_actual_admin_fsync_context_then_relay_and_durable_reopen[True]
+FAILED tests/unit/service/test_brain_account_production.py::test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_lineage[native-identity]
+FAILED tests/unit/service/test_brain_account_production.py::test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_lineage[context-write]
+FAILED tests/unit/service/test_brain_account_production.py::test_actual_unlink_retirement_debt_relays_cancel_but_never_applied_and_releases_owners
+FAILED tests/unit/service/test_brain_context_startup_recovery.py::test_factory_restart_revokes_durable_login_before_admission_and_new_human_start[False]
+FAILED tests/unit/service/test_brain_context_startup_recovery.py::test_factory_restart_revokes_durable_login_before_admission_and_new_human_start[True]
+FAILED tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[admin-lineage]
+FAILED tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[add-lineage]
+FAILED tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[session]
+FAILED tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[foreign-alias]
+FAILED tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[malformed]
+FAILED tests/unit/service/test_brain_installation_refresh.py::test_transient_hold_preserves_queue_debit_pending_result_and_cancel
+FAILED tests/unit/service/test_brain_installation_refresh.py::test_source_lost_after_real_durable_reserve_never_sends_or_refunds
+15 failed, 2426 passed in 731.49s (0:12:11)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-04T12:12:33.577472+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 386308, "steps": {"snapshot": {"exit": 0, "seconds": 33.1, "tail": "{\"files\": 2231, \"directories\": 184, \"skipped\": 0}", "files": 2231, "directories": 184, "skipped": 0}, "install": {"exit": 0, "seconds": 3.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 734.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 15, "passed": 2426}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_brain_account_context.py::test_runtime_publication_refusal_sends_nothing_and_keeps_durable_debit", "kind": "failed", "fingerprint": "889ccca2139bf4d4b913889788334e227962e189b9c9bd151896bb342f24b623", "lines": ["E           AssertionError: Regex pattern did not match.", "E             Expected regex: 'DELIVERY_UNCERTAIN'", "E             Actual message: 'SIGNED_IN_CONTEXT_REQUIRED'"]}, {"id": "tests/unit/service/test_brain_account_production.py::test_actual_admin_fsync_context_then_relay_and_durable_reopen[False]", "kind": "failed", "fingerprint": "1df0e4f7d2550e1afbd4f155def93f9417353d01cd1b00c02dd04eda07db690e", "lines": ["E           trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"]}, {"id": "tests/unit/service/test_brain_account_production.py::test_actual_admin_fsync_context_then_relay_and_durable_reopen[True]", "kind": "failed", "fingerprint": "1df0e4f7d2550e1afbd4f155def93f9417353d01cd1b00c02dd04eda07db690e", "lines": ["E           trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"]}, {"id": "tests/unit/service/test_brain_account_production.py::test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_lineage[native-identity]", "kind": "failed", "fingerprint": "1df0e4f7d2550e1afbd4f155def93f9417353d01cd1b00c02dd04eda07db690e", "lines": ["E           trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"]}, {"id": "tests/unit/service/test_brain_account_production.py::test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_lineage[context-write]", "kind": "failed", "fingerprint": "1df0e4f7d2550e1afbd4f155def93f9417353d01cd1b00c02dd04eda07db690e", "lines": ["E           trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"]}, {"id": "tests/unit/service/test_brain_account_production.py::test_actual_unlink_retirement_debt_relays_cancel_but_never_applied_and_releases_owners", "kind": "failed", "fingerprint": "1df0e4f7d2550e1afbd4f155def93f9417353d01cd1b00c02dd04eda07db690e", "lines": ["E           trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"]}, {"id": "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_restart_revokes_durable_login_before_admission_and_new_human_start[False]", "kind": "failed", "fingerprint": "47f701e99bdd60cf5934c19f81c277ae9527f2a5c96cd9476538c42f8ef826e1", "lines": ["E           AssertionError: {'exception_type': 'InstallationHeldError', 'outcome': 'UNEXPECTED'}", "E           assert 'UNEXPECTED' == 'FULLY_PUBLISHED_AND_FSYNCED'", "E", "E             - FULLY_PUBLISHED_AND_FSYNCED", "E             + UNEXPECTED"]}, {"id": "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_restart_revokes_durable_login_before_admission_and_new_human_start[True]", "kind": "failed", "fingerprint": "47f701e99bdd60cf5934c19f81c277ae9527f2a5c96cd9476538c42f8ef826e1", "lines": ["E           AssertionError: {'exception_type': 'InstallationHeldError', 'outcome': 'UNEXPECTED'}", "E           assert 'UNEXPECTED' == 'FULLY_PUBLISHED_AND_FSYNCED'", "E", "E             - FULLY_PUBLISHED_AND_FSYNCED", "E             + UNEXPECTED"]}, {"id": "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[admin-lineage]", "kind": "failed", "fingerprint": "47f701e99bdd60cf5934c19f81c277ae9527f2a5c96cd9476538c42f8ef826e1", "lines": ["E           AssertionError: {'exception_type': 'InstallationHeldError', 'outcome': 'UNEXPECTED'}", "E           assert 'UNEXPECTED' == 'FULLY_PUBLISHED_AND_FSYNCED'", "E", "E             - FULLY_PUBLISHED_AND_FSYNCED", "E             + UNEXPECTED"]}, {"id": "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[add-lineage]", "kind": "failed", "fingerprint": "47f701e99bdd60cf5934c19f81c277ae9527f2a5c96cd9476538c42f8ef826e1", "lines": ["E           AssertionError: {'exception_type': 'InstallationHeldError', 'outcome': 'UNEXPECTED'}", "E           assert 'UNEXPECTED' == 'FULLY_PUBLISHED_AND_FSYNCED'", "E", "E             - FULLY_PUBLISHED_AND_FSYNCED", "E             + UNEXPECTED"]}, {"id": "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[session]", "kind": "failed", "fingerprint": "47f701e99bdd60cf5934c19f81c277ae9527f2a5c96cd9476538c42f8ef826e1", "lines": ["E           AssertionError: {'exception_type': 'InstallationHeldError', 'outcome': 'UNEXPECTED'}", "E           assert 'UNEXPECTED' == 'FULLY_PUBLISHED_AND_FSYNCED'", "E", "E             - FULLY_PUBLISHED_AND_FSYNCED", "E             + UNEXPECTED"]}, {"id": "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[foreign-alias]", "kind": "failed", "fingerprint": "47f701e99bdd60cf5934c19f81c277ae9527f2a5c96cd9476538c42f8ef826e1", "lines": ["E           AssertionError: {'exception_type': 'InstallationHeldError', 'outcome': 'UNEXPECTED'}", "E           assert 'UNEXPECTED' == 'FULLY_PUBLISHED_AND_FSYNCED'", "E", "E             - FULLY_PUBLISHED_AND_FSYNCED", "E             + UNEXPECTED"]}, {"id": "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[malformed]", "kind": "failed", "fingerprint": "47f701e99bdd60cf5934c19f81c277ae9527f2a5c96cd9476538c42f8ef826e1", "lines": ["E           AssertionError: {'exception_type': 'InstallationHeldError', 'outcome': 'UNEXPECTED'}", "E           assert 'UNEXPECTED' == 'FULLY_PUBLISHED_AND_FSYNCED'", "E", "E             - FULLY_PUBLISHED_AND_FSYNCED", "E             + UNEXPECTED"]}, {"id": "tests/unit/service/test_brain_installation_refresh.py::test_transient_hold_preserves_queue_debit_pending_result_and_cancel", "kind": "failed", "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730", "lines": ["E               asyncio.exceptions.CancelledError", "E                   TimeoutError"]}, {"id": "tests/unit/service/test_brain_installation_refresh.py::test_source_lost_after_real_durable_reserve_never_sends_or_refunds", "kind": "failed", "fingerprint": "889ccca2139bf4d4b913889788334e227962e189b9c9bd151896bb342f24b623", "lines": ["E           AssertionError: Regex pattern did not match.", "E             Expected regex: 'DELIVERY_UNCERTAIN'", "E             Actual message: 'SIGNED_IN_CONTEXT_REQUIRED'"]}], "skips": {}, "skip_ids": {}}}}}

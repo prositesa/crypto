@@ -1,0 +1,400 @@
+--- a/src/trader/sys/service/app.py
++++ b/src/trader/sys/service/app.py
+@@ -200,7 +200,7 @@
+         vault=NativeVault(clock, descriptor, log),
+         socket_gid=grp.getgrnam("coresock").gr_gid,
+         log=log,
+-        server_factory=AdminServerFactory(store),
++        server_factory=AdminServerFactory(store, settings=settings),
+     )
+ 
+ 
+--- a/src/trader/sys/service/admin_composition.py
++++ b/src/trader/sys/service/admin_composition.py
+@@ -1,6 +1,6 @@
+ """E17 deferred read-only AdminApi on the Core service's already-opened Store owner.
+ 
+-The factory owns no second writer, market runtime or authorization state. CoreServer
++The production factory owns the existing safety lifetime, never a second writer. CoreServer
+ continues to own its endpoint/clients; run_service's existing stack closes it before
+ its Store. Absent execution/control/risk/reconciliation producers remain unavailable.
+ """
+@@ -9,22 +9,27 @@
+ from pathlib import Path
+ 
+ from trader.admin.api.api import AdminApi, AdminPorts
++from trader.config.settings import Settings
+ from trader.risk.inputs import ceiling_bound_limit_keys
+ from trader.store.runtime import ExecutionStoreRuntime
++from trader.sys.control.authority import AuthorityState
+ from trader.sys.service.admin_reads import StoreAdminReads
+ from trader.sys.service.admin_wiring import StoreControlAudit
++from trader.sys.service.safety_runtime import EMERGENCY_DIRECTORY, SafetyRuntime
+ from trader.sys.service.server import CoreServer, PublicMarketHub
+ from trader_domain.health_wire import CoreHealth
+ 
+ 
+-def compose_admin(store: ExecutionStoreRuntime) -> AdminApi:
++def compose_admin(
++    store: ExecutionStoreRuntime, *, authority: AuthorityState | None = None
++) -> AdminApi:
+     """Compose only after open_writer; no LVA/run id or effect port is fabricated."""
+     if type(store) is not ExecutionStoreRuntime:
+         raise ValueError("Admin composition needs the actual execution Store runtime")
+     owner = store.core_writer
+     return AdminApi(
+         AdminPorts(
+-            reads=StoreAdminReads(owner, timeout_ms=store.journal_timeout_ms),
++            reads=StoreAdminReads(owner, timeout_ms=store.journal_timeout_ms, authority=authority),
+             audit=StoreControlAudit(owner, timeout_ms=store.journal_timeout_ms),
+             desk=None,
+             resumer=None,
+@@ -40,10 +45,10 @@
+ class AdminServerFactory:
+     """Same injected ServerFactory call shape, deferred until the native writer is open."""
+ 
+-    def __init__(self, store: ExecutionStoreRuntime) -> None:
++    def __init__(self, store: ExecutionStoreRuntime, *, settings: Settings | None = None) -> None:
+         if type(store) is not ExecutionStoreRuntime:
+             raise ValueError("Admin server factory needs the actual execution Store runtime")
+-        self._store = store
++        self._store, self._settings = store, settings
+ 
+     def __call__(
+         self,
+@@ -54,12 +59,28 @@
+         socket_gid: int,
+         allowed_uids: frozenset[int],
+     ) -> CoreServer:
+-        admin = compose_admin(self._store)
+-        return CoreServer(
+-            hub,
+-            health,
+-            path=path,
+-            socket_gid=socket_gid,
+-            allowed_uids=allowed_uids,
+-            admin=admin,
++        safety = (
++            None
++            if self._settings is None
++            else SafetyRuntime.open_existing(self._settings, self._store, EMERGENCY_DIRECTORY)
+         )
++        try:
++            admin = compose_admin(
++                self._store, authority=None if safety is None else safety.control.authority
++            )
++            server = CoreServer(
++                hub,
++                health,
++                path=path,
++                socket_gid=socket_gid,
++                allowed_uids=allowed_uids,
++                admin=admin,
++            )
++            if safety is not None:
++                server.own_shutdown(safety.close)
++        except BaseException:
++            if safety is not None:
++                safety.close()
++            raise
++        else:
++            return server
+--- a/src/trader/sys/service/server.py
++++ b/src/trader/sys/service/server.py
+@@ -165,6 +165,16 @@
+         self._inode: tuple[int, int] | None = None
+         self._closing = False
+         self._close_lock = asyncio.Lock()
++        self._owned_shutdown: Callable[[], None] | None = None
++        self._shutdown_registered = self._start_attempted = False
++
++    def own_shutdown(self, callback: Callable[[], None]) -> None:
++        """Adopt one synchronous resource close before any start attempt."""
++        if not callable(callback):
++            raise TypeError("owned shutdown must be callable")
++        if self._closing or self._start_attempted or self._shutdown_registered:
++            raise RuntimeError("owned shutdown already registered, started or closed")
++        self._owned_shutdown, self._shutdown_registered = callback, True
+ 
+     @property
+     def path(self) -> Path:
+@@ -221,6 +231,7 @@
+     async def start(self) -> None:
+         if self._server is not None or self._closing:
+             raise RuntimeError("server already started or closed")
++        self._start_attempted = True
+         await self._prepare_path()
+         if self._closing:
+             raise RuntimeError("server closed while preparing the endpoint")
+@@ -288,7 +299,21 @@
+ 
+     async def close(self) -> None:
+         async with self._close_lock:
+-            await self._close_owned()
++            cleanup = asyncio.create_task(self._close_owned())
++            cancelled = False
++            try:
++                while not cleanup.done():
++                    try:
++                        await asyncio.shield(cleanup)
++                    except asyncio.CancelledError:
++                        cancelled = True
++                cleanup.result()
++            finally:
++                callback, self._owned_shutdown = self._owned_shutdown, None
++                if callback is not None:
++                    callback()
++            if cancelled:
++                raise asyncio.CancelledError
+ 
+     async def _close_owned(self) -> None:
+         self._closing = True
+--- a/tests/unit/service/test_admin_composition.py
++++ b/tests/unit/service/test_admin_composition.py
+@@ -27,6 +27,7 @@
+ from trader.sys.service import app
+ from trader.sys.service.admin_reads import StoreAdminReads
+ from trader.sys.service.admin_wiring import StoreControlAudit
++from trader.sys.service.safety_runtime import SafetyRuntime
+ from trader.sys.service.server import CoreServer, PublicMarketHub
+ from trader_domain.admin_wire import (
+     AdminReply,
+@@ -181,6 +182,10 @@
+         ports.store.open_writer(
+             core_database_settings(settings.bootstrap.data_path()), wait_for_dead_holder=True
+         )
++        directory = tmp_path / "emergency-DATA"
++        directory.mkdir(mode=0o700)
++        monkeypatch.setattr(composition, "EMERGENCY_DIRECTORY", directory)
++        SafetyRuntime.provision_fresh(settings, ports.store, directory).close()
+         owner = ports.store.core_writer
+         server = ports.server_factory(
+             FakePublicHub(),
+--- /dev/null
++++ b/tests/unit/service/test_safety_admin_binding.py
+@@ -0,0 +1,225 @@
++"""Actual Store/EJ/server files and lifecycle; UID/business ports explicitly DATA.
++
++The existing allowed-peer unit seam tests task draining, not SO_PEERCRED, Core1001,
++Root/consent approval or target behavior. No effect/engine owner is composed.
++"""
++
++import asyncio
++import os
++from pathlib import Path
++from types import MethodType
++
++import pytest
++
++from tests.unit.service.test_safety_runtime import Inputs, inventory
++from tests.unit.service.test_safety_runtime import inputs as inputs  # noqa: PLC0414
++from tests.unit.service.test_server import FakePublicHub, allow_unit_peer, health, receive
++from trader.admin.api.api import AdminApi
++from trader.sys.service import admin_composition as composition
++from trader.sys.service.admin_reads import StoreAdminReads
++from trader.sys.service.safety_runtime import SafetyRuntime
++from trader.sys.service.server import CORE_PEER_UIDS, CoreServer
++from trader_domain.admin_wire import LiveStatusRequest, ReadReply
++from trader_domain.exec_journal import SinkFailureError
++from trader_domain.health_wire import Subscribed, SubscribeRequest, encode_request
++
++
++def factory(inputs: Inputs, monkeypatch: pytest.MonkeyPatch) -> composition.AdminServerFactory:
++    settings, store, directory = inputs
++    monkeypatch.setattr(composition, "EMERGENCY_DIRECTORY", directory)
++    return composition.AdminServerFactory(store, settings=settings)
++
++
++def create(factory: composition.AdminServerFactory, path: Path, hub: FakePublicHub) -> CoreServer:
++    return factory(hub, health, path=path, socket_gid=os.getgid(), allowed_uids=CORE_PEER_UIDS)
++
++
++def safety_of(server: CoreServer) -> SafetyRuntime:
++    callback = server._owned_shutdown
++    assert isinstance(callback, MethodType)
++    owner = callback.__self__
++    assert type(owner) is SafetyRuntime
++    return owner
++
++
++def test_actual_deferred_owner_live_read_and_endpoint_close_preserves_borrowed_store(
++    inputs: Inputs, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    settings, store, directory = inputs
++    build = factory(inputs, monkeypatch)
++    with pytest.raises(FileNotFoundError):
++        create(build, directory.parent / "a.sock", FakePublicHub())
++    assert list(directory.iterdir()) == []
++    SafetyRuntime.provision_fresh(settings, store, directory).close()
++    server = create(build, directory.parent / "a.sock", FakePublicHub())
++    assert type(server) is CoreServer
++    owner = safety_of(server)
++    api = server._admin
++    assert type(api) is AdminApi
++    reads = api._ports.reads
++    assert type(reads) is StoreAdminReads
++    assert reads._authority is owner.control.authority
++    reply = asyncio.run(
++        api.handle(1002, LiveStatusRequest(v=1, request_id="data", verb="live.status"))
++    )
++    assert isinstance(reply, ReadReply)
++    assert dict(reply.rows[0]) == {"live_authorized": False, "stop_live": False, "emergency": False}
++    ej = owner.emergency
++
++    async def case() -> None:
++        await server.start()
++        assert server.path.is_socket()
++        await server.close()
++        await server.close()
++
++    asyncio.run(case())
++    assert not server.path.exists()
++    assert ej._closed
++    assert store.core_writer.clock is store.clock
++    SafetyRuntime.open_existing(settings, store, directory).close()
++
++
++@pytest.mark.parametrize("phase", ["constructor", "start", "adoption"])
++def test_factory_and_start_failure_release_actual_safety_without_healing_or_closing_store(
++    inputs: Inputs, monkeypatch: pytest.MonkeyPatch, phase: str
++) -> None:
++    settings, store, directory = inputs
++    SafetyRuntime.provision_fresh(settings, store, directory).close()
++    build = factory(inputs, monkeypatch)
++    path = directory.parent / "fail.sock"
++    if phase == "constructor":
++        with pytest.raises(ValueError, match="socket_gid"):
++            build(FakePublicHub(), health, path=path, socket_gid=-1, allowed_uids=CORE_PEER_UIDS)
++    elif phase == "adoption":
++
++        def reject(_server: CoreServer, _callback: object) -> None:
++            raise RuntimeError("DATA adoption failed")
++
++        monkeypatch.setattr(CoreServer, "own_shutdown", reject)
++        with pytest.raises(RuntimeError, match="DATA adoption failed"):
++            create(build, path, FakePublicHub())
++    else:
++        server = create(build, path, FakePublicHub())
++        path.write_bytes(b"foreign DATA")
++
++        async def case() -> None:
++            try:
++                with pytest.raises(FileExistsError):
++                    await server.start()
++            finally:
++                await server.close()
++
++        asyncio.run(case())
++        assert path.read_bytes() == b"foreign DATA"
++    assert store.core_writer.clock is store.clock
++    SafetyRuntime.open_existing(settings, store, directory).close()
++
++
++def test_cancelled_close_drains_real_subscription_before_ram_end_fallback_and_ej(
++    inputs: Inputs, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    settings, store, directory = inputs
++    SafetyRuntime.provision_fresh(settings, store, directory).close()
++    hub = FakePublicHub()
++    server = create(factory(inputs, monkeypatch), directory.parent / "s.sock", hub)
++    owner = safety_of(server)
++    state, ej = owner.control.authority, owner.emergency
++    real_close = owner.close
++    events: list[tuple[int, int, int, bool]] = []
++
++    def close() -> None:
++        events.append(
++            (server.active_clients, len(server._writers), hub.broker.subscriptions, ej._closed)
++        )
++        real_close()
++
++    server._owned_shutdown = close  # DATA observation of the already-adopted actual close.
++    allow_unit_peer(monkeypatch)
++
++    async def case() -> None:
++        await server.start()
++        reader, writer = await asyncio.open_unix_connection(server.path)
++        try:
++            writer.write(
++                encode_request(
++                    SubscribeRequest(
++                        v=1, request_id="s", verb="market.subscribe", symbols=("BTCUSDT",)
++                    )
++                )
++            )
++            await writer.drain()
++            assert isinstance(await receive(reader), Subscribed)
++            original = server._close_owned
++            started, release = asyncio.Event(), asyncio.Event()
++
++            async def wait_then_close() -> None:
++                started.set()
++                await release.wait()
++                await original()
++
++            monkeypatch.setattr(server, "_close_owned", wait_then_close)
++            closing = asyncio.create_task(server.close())
++            await started.wait()
++            closing.cancel()
++            release.set()
++            with pytest.raises(asyncio.CancelledError):
++                await closing
++            assert await reader.read() == b""
++            await server.close()
++        finally:
++            writer.close()
++            await writer.wait_closed()
++            await server.close()
++
++    asyncio.run(case())
++    assert events == [(0, 0, 0, False)]
++    assert not state.live_authorized
++    assert ej._closed
++    assert store.core_writer.clock is store.clock
++
++
++def test_shutdown_registration_is_single_before_start_and_callback_clears_before_error(
++    tmp_path: Path,
++) -> None:
++    server = CoreServer(FakePublicHub(), health, path=tmp_path / "r.sock", socket_gid=os.getgid())
++    calls: list[str] = []
++
++    def close() -> None:
++        calls.append("owned")
++        raise OSError("DATA owned close failed")
++
++    server.own_shutdown(close)
++    with pytest.raises(RuntimeError, match="already registered"):
++        server.own_shutdown(close)
++
++    async def case() -> None:
++        await server.start()
++        with pytest.raises(RuntimeError, match="started"):
++            server.own_shutdown(close)
++        with pytest.raises(OSError, match="DATA owned close failed"):
++            await server.close()
++        await server.close()
++
++    asyncio.run(case())
++    assert calls == ["owned"]
++    assert not server.path.exists()
++
++
++@pytest.mark.parametrize("damage", ["corrupt", "alias"])
++def test_foreign_companion_never_heals_and_borrowed_store_survives(
++    inputs: Inputs, monkeypatch: pytest.MonkeyPatch, damage: str
++) -> None:
++    settings, store, directory = inputs
++    SafetyRuntime.provision_fresh(settings, store, directory).close()
++    head = directory / ".control-notes.head"
++    if damage == "corrupt":
++        head.write_bytes(b"!")
++    else:
++        os.link(head, directory / "foreign-alias")
++    before = inventory(directory)
++    with pytest.raises(
++        SinkFailureError, match=r"CONTROL_FALLBACK_UNAVAILABLE|JOURNAL_FILE_REFUSED"
++    ):
++        create(factory(inputs, monkeypatch), directory.parent / "c.sock", FakePublicHub())
++    assert inventory(directory) == before
++    assert store.core_writer.clock is store.clock

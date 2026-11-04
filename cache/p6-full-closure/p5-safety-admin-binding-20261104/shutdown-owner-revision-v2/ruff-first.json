@@ -1,0 +1,155 @@
+[
+  {
+    "goal": "admin-binding-goal",
+    "file": "tests/unit/service/test_admin_composition.py",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-audit-close\\CRYPTO\\pyproject.toml",
+      "--stdin-filename",
+      "tests/unit/service/test_admin_composition.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "goal": "admin-binding-goal",
+    "file": "tests/unit/service/test_safety_admin_binding.py",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-audit-close\\CRYPTO\\pyproject.toml",
+      "--stdin-filename",
+      "tests/unit/service/test_safety_admin_binding.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "goal": "admin-binding-goal",
+    "file": "src/trader/sys/service/admin_composition.py",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-audit-close\\CRYPTO\\pyproject.toml",
+      "--stdin-filename",
+      "src/trader/sys/service/admin_composition.py",
+      "-"
+    ],
+    "exit": 1,
+    "stdout": "raise-within-try: Abstract `raise` to an inner function\n  --> src\\trader\\sys\\service\\admin_composition.py:80:21\n   |\n78 |             if safety is not None:\n79 |                 if authority is None:\n80 |                     raise RuntimeError(\"actual safety authority unavailable\")\n   |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n81 |                 server.own_shutdown(safety.close, before=authority.end_lifetime)\n82 |         except BaseException:\n   |\n\nFound 1 error.\n",
+    "stderr": ""
+  },
+  {
+    "goal": "admin-binding-goal",
+    "file": "src/trader/sys/service/app.py",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-audit-close\\CRYPTO\\pyproject.toml",
+      "--stdin-filename",
+      "src/trader/sys/service/app.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "goal": "admin-binding-goal",
+    "file": "src/trader/sys/service/server.py",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-audit-close\\CRYPTO\\pyproject.toml",
+      "--stdin-filename",
+      "src/trader/sys/service/server.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "goal": "shutdown-owner-goal",
+    "file": "tests/unit/service/test_core_shutdown_owner.py",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-audit-close\\CRYPTO\\pyproject.toml",
+      "--stdin-filename",
+      "tests/unit/service/test_core_shutdown_owner.py",
+      "-"
+    ],
+    "exit": 1,
+    "stdout": "unsorted-imports: [*] Import block is un-sorted or un-formatted\n  --> tests\\unit\\service\\test_core_shutdown_owner.py:27:5\n   |\n26 |   if TYPE_CHECKING:\n27 | /     from collections.abc import Callable\n28 | |     from trader_domain.health_wire import CoreHealth\n   | |____________________________________________________^\nhelp: Organize imports\n   |\n27 |     from collections.abc import Callable\n28 +\n29 |     from trader_domain.health_wire import CoreHealth\n   |\n\nruntime-import-in-type-checking-block: Move import `collections.abc.Callable` out of type-checking block. Import is used for more than type hinting.\n  --> tests\\unit\\service\\test_core_shutdown_owner.py:27:33\n   |\n26 | if TYPE_CHECKING:\n27 |     from collections.abc import Callable\n   |                                 ^^^^^^^^\n28 |     from trader_domain.health_wire import CoreHealth\n   |\n  ::: tests\\unit\\service\\test_core_shutdown_owner.py:55:41\n   |\n54 |         def factory(\n55 |             hub: PublicMarketHub, read: Callable[[], CoreHealth], *, path: Path,\n   |                                         -------- Used at runtime here\n56 |             socket_gid: int, allowed_uids: frozenset[int]\n57 |         ) -> CoreServer:\n   |\nhelp: Move out of type-checking block\n\nruntime-import-in-type-checking-block: Move import `trader_domain.health_wire.CoreHealth` out of type-checking block. Import is used for more than type hinting.\n  --> tests\\unit\\service\\test_core_shutdown_owner.py:28:43\n   |\n26 | if TYPE_CHECKING:\n27 |     from collections.abc import Callable\n28 |     from trader_domain.health_wire import CoreHealth\n   |                                           ^^^^^^^^^^\n   |\n  ::: tests\\unit\\service\\test_core_shutdown_owner.py:55:54\n   |\n54 |         def factory(\n55 |             hub: PublicMarketHub, read: Callable[[], CoreHealth], *, path: Path,\n   |                                                      ---------- Used at runtime here\n56 |             socket_gid: int, allowed_uids: frozenset[int]\n57 |         ) -> CoreServer:\n   |\nhelp: Move out of type-checking block\n\ntoo-many-statements: Too many statements (79 > 50)\n  --> tests\\unit\\service\\test_core_shutdown_owner.py:31:5\n   |\n31 | def test_actual_app_deadline_retains_whole_borrowed_stack_until_cleanup_finishes(\n   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n32 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch\n33 | ) -> None:\n   |\n\ntoo-many-statements: Too many statements (63 > 50)\n  --> tests\\unit\\service\\test_core_shutdown_owner.py:51:15\n   |\n49 |     monkeypatch.setattr(store, \"close\", close_store)\n50 |\n51 |     async def case() -> None:\n   |               ^^^^\n52 |         stop, release, entered, expired = (asyncio.Event() for _ in range(4))\n   |\n\nline-too-long: Line too long (107 > 100)\n  --> tests\\unit\\service\\test_core_shutdown_owner.py:59:101\n   |\n57 |         ) -> CoreServer:\n58 |             ej = EmergencyJournal(directory, \"boot-DATA\", store.clock, owner_uid=os.geteuid())\n59 |             state = AuthorityState(audit=RecordingAudit(), fallback=RecordingFallback(), clock=store.clock)\n   |                                                                                                     ^^^^^^^\n60 |             built = package()\n61 |             state.go_live(consent=consent(built), package=built, actor=\"HUMAN\")\n   |\n\nline-too-long: Line too long (103 > 100)\n  --> tests\\unit\\service\\test_core_shutdown_owner.py:62:101\n   |\n60 |             built = package()\n61 |             state.go_live(consent=consent(built), package=built, actor=\"HUMAN\")\n62 |             server = CoreServer(hub, read, path=path, socket_gid=socket_gid, allowed_uids=allowed_uids)\n   |                                                                                                     ^^^\n63 |             original = server._close_owned\n   |\n\nline-too-long: Line too long (115 > 100)\n  --> tests\\unit\\service\\test_core_shutdown_owner.py:86:101\n   |\n85 |         monkeypatch.setattr(app.Heartbeat, \"write\", pulse)\n86 |         service = asyncio.create_task(app.run_service(settings, replace(ports, server_factory=factory), stop=stop))\n   |                                                                                                     ^^^^^^^^^^^^^^^\n87 |         timer: asyncio.TimerHandle | None = None\n88 |         try:\n   |\n\nline-too-long: Line too long (117 > 100)\n  --> tests\\unit\\service\\test_core_shutdown_owner.py:90:101\n   |\n88 |         try:\n89 |             await entered.wait()\n90 |             timer = asyncio.get_running_loop().call_later(settings.bootstrap.service.shutdown_timeout_s, expired.set)\n   |                                                                                                     ^^^^^^^^^^^^^^^^^\n91 |             await expired.wait()\n92 |             for _ in range(8):\n   |\n\nline-too-long: Line too long (101 > 100)\n   --> tests\\unit\\service\\test_core_shutdown_owner.py:134:101\n    |\n132 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, stage: str\n133 | ) -> None:\n134 |     server = CoreServer(FakePublicHub(), health, path=tmp_path / \"fail.sock\", socket_gid=os.getgid())\n    |                                                                                                     ^\n135 |     calls: list[str] = []\n    |\n\nline-too-long: Line too long (118 > 100)\n   --> tests\\unit\\service\\test_core_shutdown_owner.py:163:101\n    |\n161 |         assert server.shutdown_debt\n162 |         assert not server.path.exists()\n163 |         assert calls == {\"cleanup\": [\"end\"], \"dispose\": [\"end\", \"dispose\"], \"tail\": [\"end\", \"dispose\", \"tail\"]}[stage]\n    |                                                                                                     ^^^^^^^^^^^^^^^^^^\n164 |\n165 |     asyncio.run(case())\n    |\n\nFound 11 errors.\n[*] 1 fixable with the `--fix` option (2 hidden fixes can be enabled with the `--unsafe-fixes` option).\n",
+    "stderr": ""
+  },
+  {
+    "goal": "shutdown-owner-goal",
+    "file": "tests/unit/service/test_safety_shutdown_deadline.py",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-audit-close\\CRYPTO\\pyproject.toml",
+      "--stdin-filename",
+      "tests/unit/service/test_safety_shutdown_deadline.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "goal": "shutdown-owner-goal",
+    "file": "src/trader/sys/service/app.py",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-audit-close\\CRYPTO\\pyproject.toml",
+      "--stdin-filename",
+      "src/trader/sys/service/app.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "goal": "shutdown-owner-goal",
+    "file": "src/trader/sys/service/server.py",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-audit-close\\CRYPTO\\pyproject.toml",
+      "--stdin-filename",
+      "src/trader/sys/service/server.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  }
+]

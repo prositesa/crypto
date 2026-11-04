@@ -1,0 +1,17 @@
+{
+  "test_selector": "tests/unit/service/test_safety_shutdown_deadline.py::test_configured_shutdown_deadline_returns_before_cooperative_cleanup_is_released",
+  "literal_cases": 1,
+  "reserved_parametrize_request": false,
+  "production_close_not_replaced": true,
+  "only_test_seam": "CoreServer._close_owned held at cooperative Event then forwarded unchanged actual original",
+  "budget_source": "actual settings_at(shutdown_s=1).bootstrap.service.shutdown_timeout_s; same asyncio.timeout ownership as app.run_service435",
+  "native_timer": "Timeout.when() and same loop.call_at deadline, assert Timeout.expired then8finite asyncio.sleep(0) loopturns",
+  "oracles": [
+    "deadline expired, Event stillheld, disposecallbacknotcalled, closingtaskdone/TimeoutError",
+    "finally Event release, actual taskdrain and server.close, endpointabsence/writer/taskzero, callbackexactlyonce only afterquiescence"
+  ],
+  "no_new_timeout_or_grace": true,
+  "ast_sha256": "ca6ac9b10108072333f7f23a50e772620e04942cec14f40f96f46504418698f8",
+  "frozen_f1c_server_sha256": "f89d7efe3fbc658b8937f396c105075f81d71aaaf6ed9dcde9d7ad04c78f6484",
+  "frozen_f1c_READY_sha256": "f1c1f1f884b99566000076c00badd6c66fa1595764afa4f4f64cf9af3ece67db"
+}

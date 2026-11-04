@@ -1,0 +1,35 @@
+{
+  "original_full_result_sha256": "6adbd6448dd96556fe2e5e3646c6b999d4069c4d30a53bc2dc624f86b91c90a3",
+  "original_full_state": "RED_OR_UNQUALIFIED",
+  "retained_A_report_path": [
+    "steps",
+    "pytest-A"
+  ],
+  "retained_A_report": {
+    "exit_status": 0,
+    "outcomes": {
+      "passed": 46285,
+      "skipped": 1
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {
+      "router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": 1
+    },
+    "skip_ids": {
+      "router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": [
+        "tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_5_ms_p99_and_6_ms_p999"
+      ]
+    }
+  },
+  "B_retry_only": true,
+  "whole_gate_relabelled": false,
+  "wrapper_sha256": "4a25dd2b4eed2a9cd2e1ca1ae9f5bfca2640b0049b2d25c387bd8ad081c9e943",
+  "original_wrapper_sha256": "24a9500876ee90414beb0bd92397cc643047a736c873f86db67e9df3306f6c72",
+  "changes": [
+    "gate command becomes official pytest leg B only; no selectors, same entire test tree/seed/policy/image/resources",
+    "--tb=short only bounds traceback formatting after original process died in recursive repr_args; assertion verbosity2/oracles unchanged",
+    "explicit original full-A count/skip-ID/reason equality and official strict GREEN required; no whole-gate label"
+  ],
+  "reason": "Original full A and strict tools GREEN; B -9/no report. Isolated inferred2 + actual preceding module91 PASS without source change, cause remains OPEN. Retry failed whole B without replaying passed A/tools."
+}

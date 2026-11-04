@@ -1,0 +1,8 @@
+{
+  "parent_release": "SAMEreview MAJOR f1c unbounded close shield loop; test-only causal baseline before source repair",
+  "frozen_binding_READY_sha256": "f1c1f1f884b99566000076c00badd6c66fa1595764afa4f4f64cf9af3ece67db",
+  "frozen_server_sha256": "f89d7efe3fbc658b8937f396c105075f81d71aaaf6ed9dcde9d7ad04c78f6484",
+  "source_mutations": "none; only new control in new sibling baseline folder",
+  "expected_cause": "configured timeout cancellation suppressed while cooperative Event cleanup remains held",
+  "positive_oracle": "timeout expired +8 turns taskdone without Event release; callback deferred until actual originalcleanup; finally release/drain closes actual endpoint"
+}

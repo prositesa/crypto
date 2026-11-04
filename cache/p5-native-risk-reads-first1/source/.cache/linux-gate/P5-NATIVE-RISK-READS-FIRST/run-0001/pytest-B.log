@@ -1,0 +1,137 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_native_risk_reads.py tests/unit/service/test_admin_risk_status.py tests/architecture/test_import_contracts.py tests/architecture/test_tripwires.py
+........F............................................................... [ 16%]
+...............................................................F........ [ 33%]
+........................................................................ [ 49%]
+........................................................................ [ 66%]
+........................................................................ [ 82%]
+........................................................................ [ 99%]
+..                                                                       [100%]
+=================================== FAILURES ===================================
+_________ test_actual_financial_head_deletion_refuses_old_ram_snapshot _________
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_financial_head_del0')
+
+    def test_actual_financial_head_deletion_refuses_old_ram_snapshot(tmp_path: Path) -> None:
+        with handoff_rig(tmp_path) as rig:
+            reads = NativeRiskReads(rig.runtime, rig.durable)
+            assert reads.states() is not None
+>           rig.runtime.core_writer.call(lambda writer: writer.execute("DELETE FROM risk_publication"))
+
+tests/unit/service/test_native_risk_reads.py:112: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/store/writer_thread.py:88: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:70: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_risk_reads.py:112: in <lambda>
+    rig.runtime.core_writer.call(lambda writer: writer.execute("DELETE FROM risk_publication"))
+                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.store.connection.WriterConnection object at 0x7db70cd7a210>
+sql = 'DELETE FROM risk_publication', params = ()
+
+    def execute(self, sql: str, params: Params = ()) -> WriteResult:
+        """Run one write statement (autocommit unless inside ``transaction``).
+    
+        Raises:
+            StatementRefusedError: the statement is on the deny-list of ``WriterAuthorizer``.
+        """
+        with _writer_refusals(sql):
+>           cursor = self._connection().execute(sql, params)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           sqlite3.IntegrityError: risk_publication is append-only
+
+src/trader/store/connection.py:371: IntegrityError
+___________________ test_the_real_tree_keeps_every_contract ____________________
+
+real_tree_run = LinterRun(returncode=1, verdicts={'AR-R-01: satellite processes never import the process core': 'KEPT', 'AR-R-01: sate.../work/src/trader_shim/__init__.py", "sha256": "0115ad04b299a90d6c0b815a6d14ca137b866c2627586715a80121364d4195e2"}}}\n')
+
+    def test_the_real_tree_keeps_every_contract(real_tree_run: LinterRun) -> None:
+>       assert real_tree_run.returncode == 0, real_tree_run.output
+E       AssertionError: IMPORT_LINTER_ORIGINS {"tests.architecture.rules.vault_crypto": "/work/tests/architecture/rules/vault_crypto.py", "trader": "/work/src/trader/__init__.py", "trader_ctl": "/work/src/trader_ctl/__init__.py", "trader_dash": "/work/src/trader_dash/__init__.py", "trader_domain": "/work/src/trader_domain/__init__.py", "trader_harness": "/work/src/trader_harness/__init__.py", "trader_lab": "/work/src/trader_lab/__init__.py", "trader_safebox": "/work/src/trader_safebox/__init__.py", "trader_shim": "/work/src/trader_shim/__init__.py"}
+E         
+E         ---------
+E         Contracts
+E         ---------
+E         
+E         Analyzed 664 files, 6051 dependencies.
+E         --------------------------------------
+E         
+E         AR-R-01: satellite processes never import the process core KEPT
+E         AR-R-01: satellite processes do not import each other KEPT
+E         AR-D-01: trader_domain (L0) imports no other project package KEPT
+E         SW-4: shim, harness, lab and the shared domain never import a database library KEPT
+E         AR-B-01: satellite processes and the shared domain hold no credentials KEPT
+E         AR-R-01: engines never import adapters KEPT
+E         AR-R-01: SQL lives in the store package only BROKEN
+E         AR-B-01: credential backends stay within the admin package KEPT
+E         AR-D-01: core sub-packages form no import cycle KEPT
+E         AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT
+E         AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT
+E         AR-D-06: only the transport package speaks WebSocket KEPT
+E         AR-T-03: keyring is not used anywhere (CRED-04) KEPT
+E         AR-P-04: the risk engine imports no other core package and no satellite KEPT
+E         AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT
+E         AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT
+E         AR-MV: the four venue adapters do not import each other KEPT
+E         AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT
+E         AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT
+E         AR-SB-01: the safe box imports no trader package KEPT
+E         AR-SB-02: no trader package imports the safe box KEPT
+E         AR-SB-03: outside the safe box nothing signs, seals or mails KEPT
+E         AR-B-01: cipher and KDF primitives stay in admin KEPT
+E         AR-P-05: dispatch and emergency never reach durable services or engines KEPT
+E         AR-P-05: protection and reconciliation never call the risk engine KEPT
+E         AR-P-05: only the service composes the private Binance faces KEPT
+E         AR-P-05: simulation and paper never reach Binance or a database KEPT
+E         AR-P-05: AI-facing code ends at an intent and never reaches execution KEPT
+E         AR-B-10: the Core brain stays within its declared import boundary KEPT
+E         AR-P-10: intelligence imports only its own package and L0 ports KEPT
+E         AR-P-10: plans import only their own package and L0 ports KEPT
+E         AR-P-10: only the service composes intelligence and plans KEPT
+E         
+E         Contracts: 31 kept, 1 broken.
+E         
+E         
+E         ----------------
+E         Broken contracts
+E         ----------------
+E         
+E         AR-R-01: SQL lives in the store package only
+E         --------------------------------------------
+E         
+E         trader.sys is not allowed to import sqlite3:
+E         
+E         -   trader.sys.service.native_risk_reads -> sqlite3 (l.8)
+E         
+E         
+E         AR-R-01 / AR-D-07 SW-1: SQL lives in trader.store (and in read-only dash queries); every other core package reaches the database through a Store repository.
+E         
+E         LINTER-PROVENANCE {"plugin": {"path": "/work/tests/architecture/rules/exec_static.py", "sha256": "5c1f0b0229f03ad4ff755eb602abf4cbeb26f255b6a2f0b78aa1871910c91356"}, "pythonpath": ["/work/src", "/work"], "roots": {"trader": {"locations": ["/work/src/trader"], "origin": "/work/src/trader/__init__.py", "sha256": "56ce153960e967d0814a32f1d1a758a4fe64eb56a13384cc80799686dcf21559"}, "trader_ctl": {"locations": ["/work/src/trader_ctl"], "origin": "/work/src/trader_ctl/__init__.py", "sha256": "bee15a36088786eeff5793532d8bac2888a9c13f394134c92c954c89bafb74fc"}, "trader_dash": {"locations": ["/work/src/trader_dash"], "origin": "/work/src/trader_dash/__init__.py", "sha256": "995d5e351baa735cafad001d30be90067eb15b1659edc715cf4c613fd4521ab4"}, "trader_domain": {"locations": ["/work/src/trader_domain"], "origin": "/work/src/trader_domain/__init__.py", "sha256": "5543bdc44a8e683fe6b3cb0f5faa910fe082b86855cfc75adff1fe8fca52ad06"}, "trader_harness": {"locations": ["/work/src/trader_harness"], "origin": "/work/src/trader_harness/__init__.py", "sha256": "73ae2e2e0234aeca19ebe3650fbfcc3322f67e6d349f339a5e001c22689e4819"}, "trader_lab": {"locations": ["/work/src/trader_lab"], "origin": "/work/src/trader_lab/__init__.py", "sha256": "19fd7c7ecbdd1c7e3d1af9c794cac134ffb43c71dc01f2dca5b53dc7bad99e24"}, "trader_safebox": {"locations": ["/work/src/trader_safebox"], "origin": "/work/src/trader_safebox/__init__.py", "sha256": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58"}, "trader_shim": {"locations": ["/work/src/trader_shim"], "origin": "/work/src/trader_shim/__init__.py", "sha256": "0115ad04b299a90d6c0b815a6d14ca137b866c2627586715a80121364d4195e2"}}}
+E         
+E       assert 1 == 0
+E        +  where 1 = LinterRun(returncode=1, verdicts={'AR-R-01: satellite processes never import the process core': 'KEPT', 'AR-R-01: satellite processes do not import each other': 'KEPT', 'AR-D-01: trader_domain (L0) imports no other project package': 'KEPT', 'SW-4: shim, harness, lab and the shared domain never import a database library': 'KEPT', 'AR-B-01: satellite processes and the shared domain hold no credentials': 'KEPT', 'AR-R-01: engines never import adapters': 'KEPT', 'AR-R-01: SQL lives in the store package only': 'BROKEN', 'AR-B-01: credential backends stay within the admin package': 'KEPT', 'AR-D-01: core sub-packages form no import cycle': 'KEPT', 'AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam': 'KEPT', 'AR-D-08: market data imports L0 ports, never adapters, admin or config': 'KEPT', 'AR-D-06: only the transport package speaks WebSocket': 'KEPT', 'AR-T-03: keyring is not used anywhere (CRED-04)': 'KEPT', 'AR-P-04: the risk engine imports no other core package and no satellite': 'KEPT', 'AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam': 'KEPT', 'AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves': 'KEPT', 'AR-MV: the four venue adapters do not import each other': 'KEPT', 'AR-D-06: the Kraken adapter reaches HTTP only through the seam': 'KEPT', 'AR-D-06: the Kraken adapter does not speak WebSocket itself': 'KEPT', 'AR-SB-01: the safe box imports no trader package': 'KEPT', 'AR-SB-02: no trader package imports the safe box': 'KEPT', 'AR-SB-03: outside the safe box nothing signs, seals or mails': 'KEPT', 'AR-B-01: cipher and KDF primitives stay in admin': 'KEPT', 'AR-P-05: dispatch and emergency never reach durable services or engines': 'KEPT', 'AR-P-05: protection and reconciliation never call the risk engine': 'KEPT', 'AR-P-05: only the service composes the private Binance faces': 'KEPT', 'AR-P-05: simulation and paper never reach Binance or a database': 'KEPT', 'AR-P-05: AI-facing code ends at an intent and never reaches execution': 'KEPT', 'AR-B-10: the Core brain stays within its declared import boundary': 'KEPT', 'AR-P-10: intelligence imports only its own package and L0 ports': 'KEPT', 'AR-P-10: plans import only their own package and L0 ports': 'KEPT', 'AR-P-10: only the service composes intelligence and plans': 'KEPT'}, files=664, edges=6051, output='IMPORT_LINTER_ORIGINS {"tests.architecture.rules.vault_crypto": "/work/tests/architecture/rules/vault_crypto.py", "trader": "/work/src/trader/__init__.py", "trader_ctl": "/work/src/trader_ctl/__init__.py", "trader_dash": "/work/src/trader_dash/__init__.py", "trader_domain": "/work/src/trader_domain/__init__.py", "trader_harness": "/work/src/trader_harness/__init__.py", "trader_lab": "/work/src/trader_lab/__init__.py", "trader_safebox": "/work/src/trader_safebox/__init__.py", "trader_shim": "/work/src/trader_shim/__init__.py"}\n\n---------\nContracts\n---------\n\nAnalyzed 664 files, 6051 dependencies.\n--------------------------------------\n\nAR-R-01: satellite processes never import the process core KEPT\nAR-R-01: satellite processes do not import each other KEPT\nAR-D-01: trader_domain (L0) imports no other project package KEPT\nSW-4: shim, harness, lab and the shared domain never import a database library KEPT\nAR-B-01: satellite processes and the shared domain hold no credentials KEPT\nAR-R-01: engines never import adapters KEPT\nAR-R-01: SQL lives in the store package only BROKEN\nAR-B-01: credential backends stay within the admin package KEPT\nAR-D-01: core sub-packages form no import cycle KEPT\nAR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT\nAR-D-08: market data imports L0 ports, never adapters, admin or config KEPT\nAR-D-06: only the transport package speaks WebSocket KEPT\nAR-T-03: keyring is not used anywhere (CRED-04) KEPT\nAR-P-04: the risk engine imports no other core package and no satellite KEPT\nAR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT\nAR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT\nAR-MV: the four venue adapters do not import each other KEPT\nAR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT\nAR-D-06: the Kraken adapter does not speak WebSocket itself KEPT\nAR-SB-01: the safe box imports no trader package KEPT\nAR-SB-02: no trader package imports the safe box KEPT\nAR-SB-03: outside the safe box nothing signs, seals or mails KEPT\nAR-B-01: cipher and KDF primitives stay in admin KEPT\nAR-P-05: dispatch and emergency never reach durable services or engines KEPT\nAR-P-05: protection and reconciliation never call the risk engine KEPT\nAR-P-05: only the service composes the private Binance faces KEPT\nAR-P-05: simulation and paper never reach Binance or a database KEPT\nAR-P-05: AI-facing code ends at an intent and never reaches execution KEPT\nAR-B-10: the Core brain stays within its declared import boundary KEPT\nAR-P-10: intelligence imports only its own package and L0 ports KEPT\nAR-P-10: plans import only their own package and L0 ports KEPT\nAR-P-10: only the service composes intelligence and plans KEPT\n\nContracts: 31 kept, 1 broken.\n\n\n----------------\nBroken contracts\n----------------\n\nAR-R-01: SQL lives in the store package only\n--------------------------------------------\n\ntrader.sys is not allowed to import sqlite3:\n\n-   trader.sys.service.native_risk_reads -> sqlite3 (l.8)\n\n\nAR-R-01 / AR-D-07 SW-1: SQL lives in trader.store (and in read-only dash queries); every other core package reaches the database through a Store repository.\n\nLINTER-PROVENANCE {"plugin": {"path": "/work/tests/architecture/rules/exec_static.py", "sha256": "5c1f0b0229f03ad4ff755eb602abf4cbeb26f255b6a2f0b78aa1871910c91356"}, "pythonpath": ["/work/src", "/work"], "roots": {"trader": {"locations": ["/work/src/trader"], "origin": "/work/src/trader/__init__.py", "sha256": "56ce153960e967d0814a32f1d1a758a4fe64eb56a13384cc80799686dcf21559"}, "trader_ctl": {"locations": ["/work/src/trader_ctl"], "origin": "/work/src/trader_ctl/__init__.py", "sha256": "bee15a36088786eeff5793532d8bac2888a9c13f394134c92c954c89bafb74fc"}, "trader_dash": {"locations": ["/work/src/trader_dash"], "origin": "/work/src/trader_dash/__init__.py", "sha256": "995d5e351baa735cafad001d30be90067eb15b1659edc715cf4c613fd4521ab4"}, "trader_domain": {"locations": ["/work/src/trader_domain"], "origin": "/work/src/trader_domain/__init__.py", "sha256": "5543bdc44a8e683fe6b3cb0f5faa910fe082b86855cfc75adff1fe8fca52ad06"}, "trader_harness": {"locations": ["/work/src/trader_harness"], "origin": "/work/src/trader_harness/__init__.py", "sha256": "73ae2e2e0234aeca19ebe3650fbfcc3322f67e6d349f339a5e001c22689e4819"}, "trader_lab": {"locations": ["/work/src/trader_lab"], "origin": "/work/src/trader_lab/__init__.py", "sha256": "19fd7c7ecbdd1c7e3d1af9c794cac134ffb43c71dc01f2dca5b53dc7bad99e24"}, "trader_safebox": {"locations": ["/work/src/trader_safebox"], "origin": "/work/src/trader_safebox/__init__.py", "sha256": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58"}, "trader_shim": {"locations": ["/work/src/trader_shim"], "origin": "/work/src/trader_shim/__init__.py", "sha256": "0115ad04b299a90d6c0b815a6d14ca137b866c2627586715a80121364d4195e2"}}}\n').returncode
+
+tests/architecture/test_import_contracts.py:172: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_risk_reads.py::test_actual_financial_head_deletion_refuses_old_ram_snapshot
+FAILED tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract
+2 failed, 432 passed in 320.96s (0:05:20)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-04T12:11:21.993889+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 167136, "steps": {"snapshot": {"exit": 0, "seconds": 34.5, "tail": "{\"files\": 2037, \"directories\": 183, \"skipped\": 0}", "files": 2037, "directories": 183, "skipped": 0}, "install": {"exit": 0, "seconds": 2.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 324.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 432}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_risk_reads.py::test_actual_financial_head_deletion_refuses_old_ram_snapshot", "kind": "failed", "fingerprint": "12b2098062ca2882ef0f33faeb5012234aacd94adc68e467a0a9965402c3fb73", "lines": ["E           sqlite3.IntegrityError: risk_publication is append-only"]}, {"id": "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract", "kind": "failed", "fingerprint": "d69ad6192fa4e1143b071e66fa11b4e337dc29321b065e478a2691a7982313c1", "lines": ["E       AssertionError: IMPORT_LINTER_ORIGINS {\"tests.architecture.rules.vault_crypto\": \"/work/tests/architecture/rules/vault_crypto.py\", \"trader\": \"/work/src/trader/__init__.py\", \"trader_ctl\": \"/work/src/trader_ctl/__init__.py\", \"trader_dash\": \"/work/src/trader_dash/__init__.py\", \"trader_domain\": \"/work/src/trader_domain/__init__.py\", \"trader_harness\": \"/work/src/trader_harness/__init__.py\", \"tra", "E", "E         ---------", "E         Contracts", "E         ---------", "E", "E         Analyzed 664 files, 6051 dependencies.", "E         --------------------------------------", "E", "E         AR-R-01: satellite processes never import the process core KEPT", "E         AR-R-01: satellite processes do not import each other KEPT", "E         AR-D-01: trader_domain (L0) imports no other project package KEPT", "E         SW-4: shim, harness, lab and the shared domain never import a database library KEPT", "E         AR-B-01: satellite processes and the shared domain hold no credentials KEPT", "E         AR-R-01: engines never import adapters KEPT", "E         AR-R-01: SQL lives in the store package only BROKEN", "E         AR-B-01: credential backends stay within the admin package KEPT", "E         AR-D-01: core sub-packages form no import cycle KEPT", "E         AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT", "E         AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT", "E         AR-D-06: only the transport package speaks WebSocket KEPT", "E         AR-T-03: keyring is not used anywhere (CRED-04) KEPT", "E         AR-P-04: the risk engine imports no other core package and no satellite KEPT", "E         AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT", "E         AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT", "E         AR-MV: the four venue adapters do not import each other KEPT", "E         AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT", "E         AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT", "E         AR-SB-01: the safe box imports no trader package KEPT", "E         AR-SB-02: no trader package imports the safe box KEPT", "E         AR-SB-03: outside the safe box nothing signs, seals or mails KEPT", "E         AR-B-01: cipher and KDF primitives stay in admin KEPT", "E         AR-P-05: dispatch and emergency never reach durable services or engines KEPT", "E         AR-P-05: protection and reconciliation never call the risk engine KEPT", "E         AR-P-05: only the service composes the private Binance faces KEPT", "E         AR-P-05: simulation and paper never reach Binance or a database KEPT", "E         AR-P-05: AI-facing code ends at an intent and never reaches execution KEPT", "E         AR-B-10: the Core brain stays within its declared import boundary KEPT", "E         AR-P-10: intelligence imports only its own package and L0 ports KEPT", "E         AR-P-10: plans import only their own package and L0 ports KEPT", "E         AR-P-10: only the service composes intelligence and plans KEPT", "E", "E         Contracts: 31 kept, 1 broken.", "E", "E", "E         ----------------", "E         Broken contracts", "E         ----------------", "E", "E         AR-R-01: SQL lives in the store package only", "E         --------------------------------------------", "E", "E         trader.sys is not allowed to import sqlite3:", "E", "E         -   trader.sys.service.native_risk_reads -> sqlite3 (l.8)", "E", "E", "E         AR-R-01 / AR-D-07 SW-1: SQL lives in trader.store (and in read-only dash queries); every other core package reaches the database through a Store repository.", "E", "E         LINTER-PROVENANCE {\"plugin\": {\"path\": \"/work/tests/architecture/rules/exec_static.py\", \"sha256\": \"5c1f0b0229f03ad4ff755eb602abf4cbeb26f255b6a2f0b78aa1871910c91356\"}, \"pythonpath\": [\"/work/src\", \"/work\"], \"roots\": {\"trader\": {\"locations\": [\"/work/src/trader\"], \"origin\": \"/work/src/trader/__init__.py\", \"sha256\": \"56ce153960e967d0814a32f1d1a758a4fe64eb56a13384cc80799686dcf21559\"}, \"trader_c", "E", "E       assert 1 == 0", "E        +  where 1 = LinterRun(returncode=1, verdicts={'AR-R-01: satellite processes never import the process core': 'KEPT', 'AR-R-01: satellite processes do not import each other': 'KEPT', 'AR-D-01: trader_domain (L0) imports no other project package': 'KEPT', 'SW-4: shim, harness, lab and the shared domain never import a database library': 'KEPT', 'AR-B-01: satellite processes and the shared do"]}], "skips": {}, "skip_ids": {}}}}}

@@ -1,0 +1,73 @@
+{
+  "state": "SOURCE_READY_STATIC_ONLY",
+  "claim": "01da253b9 / ROOT01a187fc/native_ej_existing/win-naji",
+  "files": {
+    "src/trader/execution/ejournal.py": {
+      "before_sha256": "4ae5784d4c84fda6d8e4aec4bc1b4661fecea34e65880e1e7f566e14636a4239",
+      "after_sha256": "103cf261851d0c50c35bf98b1c215d55f82f954f52b8aec379b26b61de740220"
+    },
+    "tests/unit/execution/test_ejournal_existing.py": {
+      "before_sha256": null,
+      "after_sha256": "920f37fe6da25cbe0c8fa096d67ba8bdf68277339cff31c0d6aa9e3f71a2bb84"
+    }
+  },
+  "API": "EmergencyJournal(..., existing_only: bool = False); StateDirectory.acquire(name, *, existing_only: bool = False). True opens same native owner lock/active/spares without O_CREAT/fallocate/fsync/spare promotion; old default creation path preserved.",
+  "actual_goal_source_test_diff": 201,
+  "plus_four_coordination_lines": 205,
+  "new_tests": {
+    "functions": 6,
+    "literal_cases": 14,
+    "selector_receipt": "selectors.json",
+    "sha256": "6009c1eeca5e6ae7d8e4f0d10a4d019fd53138f1cc5da9a5474992c2cad88874"
+  },
+  "proof": {
+    "path": "source-proof.json",
+    "sha256": "47455f7227fb7c02cf826a139684fa3bc716e95a0a70dba1a8a2604d68bb2c42"
+  },
+  "inputs": {
+    "path": "readonly-input-pins.json",
+    "sha256": "99f156eb2fe39279f041030daab7591868d64d4d52e0afc8c7dadbe4f1196291"
+  },
+  "statics": {
+    "ruff": {
+      "path": "ruff-completed-green.json",
+      "sha256": "f2ba445195fb5c3258723d5e844b4f60ca718312f76887d25e16541d01af1bd5",
+      "all4_exit0": true
+    },
+    "strict_mypy": {
+      "path": "mypy-completed-green.json",
+      "sha256": "ba52e9f47cdb1498af6df330a733edeacbde9898d9396d4ab7f8fb769bfe5a3a",
+      "log_sha256": "8228fcc5ce46d42d01caf3cd941f4e9c5f2bcc372bb5b147a2f0572d2dd675a8",
+      "files": 3,
+      "exit": 0
+    },
+    "preserved_stops": [
+      "mypy-first.log inventory dict invariance",
+      "ruff-final.json CRLF format stop",
+      "mypy-final.log baseline implicit reexport stop"
+    ]
+  },
+  "baseline": {
+    "path": "baseline-v4/SOURCE_READY.json",
+    "sha256": "1095339ce656f29b1a6f28a3832cbb37fc6f5b3db7efd7dc27f6cc016be0ddd1",
+    "test_sha256": "26d7f8575783e5ecfddc657d8f3088d35c9989ad87de40f55866fb6bbec1f61f",
+    "native": "UNRUN; Root must preserve actual old-source race witness before adopting fix"
+  },
+  "caller_companion_separate_Safety_goal": {
+    "path": "caller-companion\\src\\trader\\sys\\service\\safety_runtime.py",
+    "before_sha256": "efdc457f7d5f734777be277ac1362b56bd4c094a4f5a934128f82f1110cbcde0",
+    "after_sha256": "70a1b89107088f802552d64641df4836c3676e424b944337d1c28e89060db983",
+    "only_keyword_added": "existing_only=not fresh",
+    "native": "UNRUN / ROOT integration after original baseline witness",
+    "original_Safety_test_functions_untouched": true
+  },
+  "patch_sha256": "679170fe80679455791462bbd9b5eec2a20d022aa365ec54f25910623e3a35cc",
+  "debt": [
+    "No pytest/native/gate/ARM run by author; Root first14 cases and concrete old E5 default callers required.",
+    "No automatic bootstrap creation/rotation/replay/permission or LIVE authorization added.",
+    "Caller preflight snapshots are not retained across unrelated same-UID replacement or privileged rollback; new EJ mode guarantees no creation/reallocation/promotion when opening, existing native path/inode checks remain. Do not claim kernel CAS or hostile writer exclusion.",
+    "ControlFiles existing constructor already opens LOCK/LOG/HEAD O_RDWR without O_CREAT; explicit create() remains separate.",
+    "Actual kernel boot parent custody on ARM remains an independent OPEN prerequisite; do not mask that failure with fake kernel metadata.",
+    "Final actual source+tests+coordination SIZE/full-gates/SAME independent review/verified merge and phase acceptance remain Root-owned."
+  ]
+}

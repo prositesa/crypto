@@ -1,0 +1,84 @@
+{
+  "state": "SOURCE_READY_NATIVE_FAILED15_PENDING",
+  "claim_commit": "5d23f77e4",
+  "input_commit": "c3df3a10f45e7f253511b08e6a450c5baf685f30",
+  "input_archive_sha256": "890d3dc0b13a52974118e37ad63d81f53f7fdaa1521e06858dcb71b9c3cc8bb0",
+  "original_result_sha256": "ece997343ba914b86f9fb43cbff0b480d39ceb0e42e46b973530fe2af8b41b0a",
+  "original_log_sha256": "aaa5a74e87ff4faa668809cd48db16a00e7c7d07daee0f655d85556768345512",
+  "original_failures": 15,
+  "qualified_retained_passes": 2426,
+  "files": {
+    "tests/unit/service/test_brain_account_context.py": {
+      "before_sha256": "b3e39109a476eab7d7b87ccbfd953258246f907c0696f87086f76d75d187e03f",
+      "after_sha256": "f210b18e7373853cf2a766b70ecb1af917e425ca4efb4a5fe3328821f57f87d9",
+      "added": 49,
+      "removed": 36,
+      "changed": true,
+      "ast_sha256": "659001026d327c2ce3ed8df7b68dfacb5810cd18d160e23ed3d959f0552098d9"
+    },
+    "tests/unit/service/test_brain_account_production.py": {
+      "before_sha256": "618478bc07d2260529919af1f81f225e293690f921b8afd4a27bd1243a1d3d5c",
+      "after_sha256": "01804974f257e74ec7d03b4878b50f6170372286d25ad816af825f71441e1b88",
+      "added": 10,
+      "removed": 1,
+      "changed": true,
+      "ast_sha256": "6822b8f9411ee07001b4a919cc2db7a4a96dfb0c2ad514e5a75d217908537f82"
+    },
+    "tests/unit/service/test_brain_context_startup_recovery.py": {
+      "before_sha256": "3a7fee5069c9fbca0bc3b61178750ff3f22989c4a688f32deb2464075be0b1e5",
+      "after_sha256": "3a7fee5069c9fbca0bc3b61178750ff3f22989c4a688f32deb2464075be0b1e5",
+      "added": 0,
+      "removed": 0,
+      "changed": false,
+      "ast_sha256": "f263a2d8d33e73bdaf87f580e2b55908e080b26eb5f43d8d6a8c6442e03ec561"
+    },
+    "tests/unit/service/test_brain_installation_refresh.py": {
+      "before_sha256": "8c6447dc5a84b98efbc189877dbabd6a513e38b0562d4809242cb196f0fd3bf8",
+      "after_sha256": "17fdaba260bf27df0317d82402a1c004baf7d7a2baae28c479d7e075f557c636",
+      "added": 125,
+      "removed": 55,
+      "changed": true,
+      "ast_sha256": "e026f2c5c91182fdbc1bfc3e44d4a37ed54b66ca7766c2a027a124997fdb18e1"
+    }
+  },
+  "candidate_edits": 3,
+  "unchanged_transitive_module": "test_brain_context_startup_recovery.py (all source bytes held)",
+  "selectors": "selectors-failed15.json",
+  "scope_proof": "scope-and-input-proof.json",
+  "size": {
+    "added": 184,
+    "removed": 92,
+    "changed_lines_total": 276
+  },
+  "SIZE": "276 changed source/test lines +4 coordination allowance =280; actual Root tracked diff/metadata still final authority.",
+  "checks": {
+    "Ruff4": "PASS after first failures preserved",
+    "strict_mypy4": "PASS on first scoped shadow input",
+    "refresh_resource_refactor": "Ruff+mypy changed1 PASS after refactor; other3 exact prior inputs retained",
+    "AST_literals_reserved_request": "PASS",
+    "pytest_native_gates": "NOT_RUN_ROOT_OWNED",
+    "startup_byte_preservation": "Exact original bytes restored; Ruff+strict mypy1 PASS; original formatting difference retained explicitly."
+  },
+  "evidence": {
+    "source-pins.json": "43a2e71e6def0d43055377a65a39cd97c621d62e048b91688f422ee6fa5be963",
+    "scope-and-input-proof.json": "5eab8152508e947f277f9546dce2f2e2512c5f9bfc6a5591cbee70c03689573c",
+    "selectors-failed15.json": "2a6183d53156f766598c990a4f402426566d1292d0b4ba385764f55b4b043c6a",
+    "readonly-inputs.json": "86cf636f01067956c564cbbb89dcc71e16d3d9ecf7aabed2eb894f0c91b426ac",
+    "ruff-first.json": "15dc8a50964230d93d76e932abde91a4333aab5e2957cc7e5146733f7fad972b",
+    "ruff-final.json": "b7a17c5085ac4f16f915264901e96889629c44e0e5357dc2f7c8db51df5fd23f",
+    "mypy-first.json": "a28bd72f58354a08cd9a5bc62fd0451592400be46b7154b54e2565cd5814c198",
+    "mypy-first.log": "d9a5631f7d87a741fbecc3236286d1792d22d349ff13846d71cdc9217307bb76",
+    "mypy-after-resource-refactor.json": "f5081974c956bfe8337db41cfa373354f70ef08587082e2e28faeee8b7114292",
+    "mypy-after-resource-refactor.log": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff",
+    "startup-preservation.json": "2202e1b65aaba341467f72605bfd61fa2e4e3e48ab720fc9a5b38bcf33562d6f",
+    "startup-original-whitespace-ruff.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "startup-original-whitespace-mypy.log": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff"
+  },
+  "remaining": [
+    "Root CAS/adoption and only failed15 native qualification",
+    "No protected mount/real CLI/native Core1001/approval/fullphase6 acceptance",
+    "Preserve current whole-bundle RED; no 2426 replay/whole-GREEN relabel",
+    "Actual first target path after setup may expose a later genuine issue; assertions unchanged, report it rather than weaken or patch guards."
+  ],
+  "size_with_coord_allowance": 280
+}

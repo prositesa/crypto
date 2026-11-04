@@ -1,0 +1,91 @@
+{
+  "head": "0bb384c253e3d357424236f26a291bc8af3dbadb",
+  "archive_sha256": "b04d66dda7a52d29ae20cd303c7eff556026384b9874534554091701dd67fd97",
+  "file_count": 2048,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "RED_OR_UNQUALIFIED",
+  "label": "P5-SHUTDOWN-DEADLINE-BASELINE-X86",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/service/test_safety_shutdown_deadline.py::test_configured_shutdown_deadline_returns_before_cooperative_cleanup_is_released"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-shutdown-deadline-baseline1\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P5-SHUTDOWN-DEADLINE-BASELINE-X86",
+    "--",
+    "tests/unit/service/test_safety_shutdown_deadline.py::test_configured_shutdown_deadline_returns_before_cooperative_cleanup_is_released"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 1,
+  "seconds": 34.6367559999926,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P5-SHUTDOWN-DEADLINE-BASELINE-X86",
+    "head": "unknown",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-B failed with exit 1",
+      "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+      "failed: tests/unit/service/test_safety_shutdown_deadline.py::test_configured_shutdown_deadline_returns_before_cooperative_cleanup_is_released"
+    ],
+    "started_utc": "2026-11-04T14:18:28.972334+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 142920,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 22.8,
+        "tail": "{\"files\": 2048, \"directories\": 183, \"skipped\": 0}",
+        "files": 2048,
+        "directories": 183,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.6,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 5.6,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/service/test_safety_shutdown_deadline.py::test_configured_shutdown_deadline_returns_before_cooperative_cleanup_is_released",
+              "kind": "failed",
+              "fingerprint": "b5b770721fe783da2db1411c65d1345adf06c4b31e8aa4a617dee526b6dfd68d",
+              "lines": [
+                "E           AssertionError: assert False",
+                "E            +  where False = <built-in method done of _asyncio.Task object at 0x?>()",
+                "E            +    where <built-in method done of _asyncio.Task object at 0x?> = <Task cancelling name='Task-2' coro=<test_configured_shutdown_deadline_returns_before_cooperative_cleanup_is_released.<locals>.case.<locals>.shutdown() running at /work/tests/unit/service/test_safety_shutdown_deadline.py:N> wait_for=<Future pending cb=[shield.<locals>._outer_done_callback() at /usr/local/lib/python3.14"
+              ]
+            }
+          ],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": false,
+  "log_sha256": "c996e65abb5a798bcca4bb0d3ae7d84ba84bbfcfb0c0fdc073015e52ce281035"
+}

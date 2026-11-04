@@ -1,0 +1,76 @@
+{
+  "state": "SOURCE_READY_STATIC_ONLY",
+  "before_code_claim": "0ecfd9981",
+  "source_basis": "34e2689d Root p5-audit-close readonly",
+  "files": {
+    "src/trader/sys/service/app.py": {
+      "after_sha256": "954c68c4242c206d4a163b1ba28555f4b422a1e523d42889bb75215e841a5965",
+      "before_sha256": "8fe1f88ca0f8a75fb6ecd04004c416f04a3c8fa26a2d431936bcf5b6718d458e"
+    },
+    "src/trader/sys/service/admin_composition.py": {
+      "after_sha256": "ff860f8be8d5df11b16c8ab106c0c67db3a167fc3532750c035392636db08842",
+      "before_sha256": "fc173832dcc1ed2296ce6e32b91648ece375338c6d84cb287122abfe8990c4bd"
+    },
+    "src/trader/sys/service/server.py": {
+      "after_sha256": "f89d7efe3fbc658b8937f396c105075f81d71aaaf6ed9dcde9d7ad04c78f6484",
+      "before_sha256": "49ed902e4b18ec348c049d227f8f5dcdc26bc1be5a7b9161c0e71006723792b4"
+    },
+    "tests/unit/service/test_admin_composition.py": {
+      "after_sha256": "15776a80e5afd8fd85f7072df769f528ea57196ab0abed4d2d8821d8ff6e749c",
+      "before_sha256": "ca3b3288d9c84e17fba24e9aa2093856a7fa5636350797aac7b1b29f8c6bd27d"
+    },
+    "tests/unit/service/test_safety_admin_binding.py": {
+      "after_sha256": "61e115e16f8061003f67f07015a2c5b5ff8484c9ea972039a095c9218b0b803c",
+      "before_sha256": null
+    }
+  },
+  "actual_add_delete_source_tests": 306,
+  "plus_four_coordination_lines": 310,
+  "API": [
+    "compose_admin(store, *, authority: AuthorityState | None = None) -> AdminApi",
+    "AdminServerFactory(store, *, settings: Settings | None = None): legacyNone keeps original DataServer seam; settings supplied binds open-existing Safety on same Store at fixed EMERGENCY_DIRECTORY after Store open",
+    "CoreServer.own_shutdown(callback: Callable[[], None]) -> None: trusted synchronous adoption exactly once before any start attempt; constructor unchanged",
+    "CoreServer.close(): actual _close_owned shielded to completion before exactly-once clear-beforecall callback; cancellation re-raised after resource close"
+  ],
+  "coupling": "Actual app.production_ports uses AdminServerFactory(store, settings=settings). Factory creates actual CoreServer/AdminApi/StoreAdminReads using Safety.control.authority; no desk/resumer/limits/recon/run_id or risk-owner fabrication. Factory closes Safety if construction/adoption fails; server owns it afterward. Borrowed Store survives.",
+  "proofs": {
+    "AST-preservation-proof.json": "0e2a4bfb95a90919bb67ae04a73adf157c0954f1a97903348c72c72b94915f39",
+    "readonly-input-pins.json": "1d8216ac291e04ca198dc2d9b82c7320732a00302d24c28c61c8f1daa418d346",
+    "selectors.json": "c1d690462f52ae4e596bc27e8d454cdd4d534edfb01b4a745c9506bb7380b661",
+    "source-size-proof.json": "95347e88e1cf7af72865226c856fbe36d55cbb4d670e81f92601cd05f84dc028",
+    "candidate.patch": "e5fd9dcd378c406422da4ba0f456a549656ee4c32d15c1e4e46f4ef044235f40"
+  },
+  "statics": {
+    "ruff_check_and_format": {
+      "path": "ruff-completed-green.json",
+      "sha256": "66e82b956d0d5e579d7dd7d03cbed1c8b0138e5307987bfb921b59d968d38aca",
+      "checks": 10,
+      "exit_all": 0
+    },
+    "strict_mypy": {
+      "path": "mypy-final.json",
+      "sha256": "51202fd182717c235fed8a70736b9e476983643054079efade4a7a1138e738b7",
+      "log_sha256": "718df785efbbd4b57e63b5f64aff2c5b5592e433447681f759b307f97a3ec96a",
+      "source_files": 5,
+      "exit": 0
+    },
+    "preserved_first_stops": [
+      "ruff-first.json",
+      "ruff-second.json",
+      "ruff-final.json",
+      "mypy-first.json",
+      "mypy-first.log"
+    ]
+  },
+  "new_test_functions": 5,
+  "new_literal_cases": 8,
+  "changed_old_fixture_cases": 1,
+  "remaining": [
+    "No pytest/native/gate/ARM runs by author. Parent executes new8 plus changed old1 and concretely affected old lifecycle/composition inputs.",
+    "Native endpoint/Store/EJ observations under actual tester UID; allowed-peer unit seam/direct UID1002 and ManualClock/business context/temp emergency directory are explicit DATA, not Core1001/Root/SO_PEERCRED/consent approval or target acceptance.",
+    "Production requires pre-existing private /data/state/emergency currentboot EJ/control companions. No auto provisioning/restore/GO LIVE/boot rotation or new budget/default/grant. Parent owns actual boot initialization/recovery.",
+    "Actual Engine/ControlDesk/risk/reconciliation/resumer/default service/vault/full phase and deployment remain OPEN; only LIVE status/read owner composed.",
+    "Quiescent consumers required; callback closes owned RAM/fallback/EJ, not borrowed Store. Shielding cancellation does not preempt hung native filesystems or a task that suppresses cancellation.",
+    "Parent will integrate reusable kernel producer separately; changed Safety/kernel dependency must be pinned and qualified, no inheritance of earlier native source acceptance."
+  ]
+}

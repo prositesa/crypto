@@ -1,0 +1,62 @@
+{
+  "head": "0fa25c96d818982bda1e3ca759a4fda2e2621636",
+  "proof": {
+    "checks": [
+      {
+        "command": [
+          "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+          "-I",
+          "-m",
+          "ruff",
+          "check",
+          "--no-cache",
+          "src/trader/execution/ejournal.py",
+          "tests/unit/execution/test_ejournal_existing.py"
+        ],
+        "exit": 0,
+        "tail": "All checks passed!\n"
+      },
+      {
+        "command": [
+          "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+          "-I",
+          "-m",
+          "ruff",
+          "format",
+          "--no-cache",
+          "--check",
+          "src/trader/execution/ejournal.py",
+          "tests/unit/execution/test_ejournal_existing.py"
+        ],
+        "exit": 0,
+        "tail": "2 files already formatted\n"
+      },
+      {
+        "command": [
+          "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+          "-I",
+          "-m",
+          "mypy",
+          "--cache-dir",
+          "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-native-ej-existing-20261104\\root-mypy-cache",
+          "src/trader/execution/ejournal.py",
+          "tests/unit/execution/test_ejournal_existing.py"
+        ],
+        "exit": 0,
+        "tail": "Success: no issues found in 2 source files\n"
+      }
+    ],
+    "all_green": true,
+    "all_inputs_held": true,
+    "all_candidate_AST_held": true,
+    "causal_baseline": "2376ea811bdf45097ece0432780ac33dad0155b4d9116a0bbea09d359ef84b29",
+    "source_files": {
+      "src/trader/execution/ejournal.py": "103cf261851d0c50c35bf98b1c215d55f82f954f52b8aec379b26b61de740220",
+      "tests/unit/execution/test_ejournal_existing.py": "920f37fe6da25cbe0c8fa096d67ba8bdf68277339cff31c0d6aa9e3f71a2bb84"
+    },
+    "native_remedy": "NEXT",
+    "phase_closed": false
+  },
+  "native": "NEXT",
+  "ready": false
+}

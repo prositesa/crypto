@@ -1,0 +1,66 @@
+[
+  {
+    "file": "src/trader/sys/service/kernel_boot.py",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-audit-close\\CRYPTO\\pyproject.toml",
+      "--stdin-filename",
+      "src/trader/sys/service/kernel_boot.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "file": "src/trader/sys/service/kernel_boot.py",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--check",
+      "--config",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-audit-close\\CRYPTO\\pyproject.toml",
+      "--stdin-filename",
+      "src/trader/sys/service/kernel_boot.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "file": "tests/unit/service/test_kernel_boot.py",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-audit-close\\CRYPTO\\pyproject.toml",
+      "--stdin-filename",
+      "tests/unit/service/test_kernel_boot.py",
+      "-"
+    ],
+    "exit": 1,
+    "stdout": "unused-function-argument: Unused function argument: `fd`\n   --> tests\\unit\\service\\test_kernel_boot.py:116:14\n    |\n114 |     before = descriptors()\n115 |\n116 |     def read(fd: int, count: int) -> bytes:\n    |              ^^\n117 |         raise OSError(\"injected read failure DATA\")\n    |\n\nunused-function-argument: Unused function argument: `count`\n   --> tests\\unit\\service\\test_kernel_boot.py:116:23\n    |\n114 |     before = descriptors()\n115 |\n116 |     def read(fd: int, count: int) -> bytes:\n    |                       ^^^^^\n117 |         raise OSError(\"injected read failure DATA\")\n    |\n\nFound 2 errors.\n",
+    "stderr": ""
+  },
+  {
+    "file": "tests/unit/service/test_kernel_boot.py",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--check",
+      "--config",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-audit-close\\CRYPTO\\pyproject.toml",
+      "--stdin-filename",
+      "tests/unit/service/test_kernel_boot.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+]

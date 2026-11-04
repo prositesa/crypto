@@ -1,0 +1,54 @@
+{
+  "checks": [
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "src/trader/sys/service/kernel_boot.py",
+        "tests/unit/service/test_kernel_boot.py"
+      ],
+      "exit": 0,
+      "tail": "All checks passed!\n"
+    },
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--no-cache",
+        "--check",
+        "src/trader/sys/service/kernel_boot.py",
+        "tests/unit/service/test_kernel_boot.py"
+      ],
+      "exit": 0,
+      "tail": "2 files already formatted\n"
+    },
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-native-kernel-boot-20261104\\root-mypy-cache",
+        "src/trader/sys/service/kernel_boot.py",
+        "tests/unit/service/test_kernel_boot.py"
+      ],
+      "exit": 0,
+      "tail": "Success: no issues found in 2 source files\n"
+    }
+  ],
+  "all_green": true,
+  "input_pins_all_held": true,
+  "source_test_lines": 205,
+  "files": {
+    "src/trader/sys/service/kernel_boot.py": "68808cee51824fa9c1fe36371fa78234e3b0e5feb4dcefe439ddaedd188f8e5a",
+    "tests/unit/service/test_kernel_boot.py": "5eeb077e3ec7e4e4be59260ea6b937165dac73010b32dce3b0b3405e1a4f2fdf"
+  }
+}

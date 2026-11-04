@@ -1,0 +1,84 @@
+{
+  "head": "4b752cd2849df424549c7f05ae7579363296147a",
+  "archive_sha256": "a32d90b0127b6b03f1d00c20ff786b2bfac9fbfa11290bda2f22a7a4a79c6837",
+  "file_count": 2042,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P5-AUTHORITY-LIFETIME-CURRENT-X86",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/control/test_authority_lifetime.py",
+    "tests/unit/control/test_authority.py",
+    "tests/unit/service/test_admin_live_status.py",
+    "tests/unit/service/test_control_fallback.py::test_actual_authority_drops_before_fallback_and_never_restores_void",
+    "tests/unit/service/test_control_fallback.py::test_first_temp_allocation_failure_cannot_revive_actual_voided_authority"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-authority-lifetime-first1\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P5-AUTHORITY-LIFETIME-CURRENT-X86",
+    "--",
+    "tests/unit/control/test_authority_lifetime.py",
+    "tests/unit/control/test_authority.py",
+    "tests/unit/service/test_admin_live_status.py",
+    "tests/unit/service/test_control_fallback.py::test_actual_authority_drops_before_fallback_and_never_restores_void",
+    "tests/unit/service/test_control_fallback.py::test_first_temp_allocation_failure_cannot_revive_actual_voided_authority"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 40.778713000006974,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P5-AUTHORITY-LIFETIME-CURRENT-X86",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-11-04T12:28:41.875635+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 121764,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 25.2,
+        "tail": "{\"files\": 2042, \"directories\": 183, \"skipped\": 0}",
+        "files": 2042,
+        "directories": 183,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 3.0,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 7.8,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 86
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "bd29d8a4c28746707dcc8684d6cc85e22b90ef60e901d0e7c497518baba81bc0"
+}

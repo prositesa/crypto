@@ -1,0 +1,12 @@
+{
+  "base_sha256": "367ed6085bece8d8a01c89fabc2280d7f437d56a7c3cc57e2dea4b0bf1d05f7b",
+  "wrapper_sha256": "480ffb8b8f57f7fd3c4f61d37cd6438820b211c3ebb3de0890d8f6b30fd8f95e",
+  "exact_text_change_only": {
+    "old": "'--label',label,'--',*selectors]",
+    "new": "'--label',label,'--','--tb=short',*selectors]"
+  },
+  "reason": "Full B stopped at unreported failing case while recursive dataclass repr_args exhausted process; native count2+5 isolated2PASS does not reproduce, qualify actual preceding module order to surface failure with bounded traceback formatting",
+  "diagnostic_only": true,
+  "no_budget_resource_seed_policy_assertion_or_source_change": true,
+  "no_whole_gate_acceptance": true
+}

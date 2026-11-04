@@ -1,0 +1,92 @@
+{
+  "head": "9cb7b6741e615205d6d821f89cc0ccd9abd043ab",
+  "archive_sha256": "a89b48b9ec0ed499575c629e41fa2620585a754d3c322aed2d114d6a1b9e238d",
+  "file_count": 2041,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P5-CONTROL-REMAINING-X86",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/service/test_control_fallback_files.py",
+    "tests/unit/service/test_control_fallback.py::test_real_fsync_order_detached_readback_and_restart_without_db",
+    "tests/unit/service/test_control_fallback.py::test_actual_authority_drops_before_fallback_and_never_restores_void",
+    "tests/unit/service/test_control_fallback.py::test_every_fsync_failure_or_late_return_latches_and_never_reopens_empty",
+    "tests/unit/service/test_control_fallback.py::test_closed_reducing_data_and_bounds_never_persist_grants",
+    "tests/unit/service/test_control_fallback.py::test_fresh_provision_is_explicit_and_requires_readable_empty_audit",
+    "tests/unit/service/test_control_fallback.py::test_isolated_old_log_prefix_cannot_remove_later_committed_note",
+    "tests/unit/service/test_control_fallback.py::test_real_kill_after_log_fsync_leaves_required_anchor_pending",
+    "tests/unit/service/test_control_fallback.py::test_capacity_refusal_durably_blocks_reopen_instead_of_losing_void"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-control-void-remedy1\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P5-CONTROL-REMAINING-X86",
+    "--",
+    "tests/unit/service/test_control_fallback_files.py",
+    "tests/unit/service/test_control_fallback.py::test_real_fsync_order_detached_readback_and_restart_without_db",
+    "tests/unit/service/test_control_fallback.py::test_actual_authority_drops_before_fallback_and_never_restores_void",
+    "tests/unit/service/test_control_fallback.py::test_every_fsync_failure_or_late_return_latches_and_never_reopens_empty",
+    "tests/unit/service/test_control_fallback.py::test_closed_reducing_data_and_bounds_never_persist_grants",
+    "tests/unit/service/test_control_fallback.py::test_fresh_provision_is_explicit_and_requires_readable_empty_audit",
+    "tests/unit/service/test_control_fallback.py::test_isolated_old_log_prefix_cannot_remove_later_committed_note",
+    "tests/unit/service/test_control_fallback.py::test_real_kill_after_log_fsync_leaves_required_anchor_pending",
+    "tests/unit/service/test_control_fallback.py::test_capacity_refusal_durably_blocks_reopen_instead_of_losing_void"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 78.61641719995532,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P5-CONTROL-REMAINING-X86",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-11-04T12:26:07.487683+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 92212,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 26.4,
+        "tail": "{\"files\": 2041, \"directories\": 183, \"skipped\": 0}",
+        "files": 2041,
+        "directories": 183,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 3.0,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 44.4,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 32
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "26585a0ad416327ecd617c7b483e8acba8d60fb8dc14a0aede7c4d41eaa7437a"
+}

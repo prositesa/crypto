@@ -1,0 +1,39 @@
+{
+  "src/trader/sys/service/admin_composition.py": {
+    "changed_existing_functions": [
+      "compose_admin",
+      "AdminServerFactory.__init__",
+      "AdminServerFactory.__call__"
+    ],
+    "new_functions": []
+  },
+  "src/trader/sys/service/app.py": {
+    "changed_existing_functions": [
+      "production_ports"
+    ],
+    "new_functions": []
+  },
+  "src/trader/sys/service/server.py": {
+    "changed_existing_functions": [],
+    "new_functions": []
+  },
+  "tests/unit/service/test_admin_composition.py": {
+    "changed_existing_functions": [
+      "test_production_ports_bind_same_unopened_runtime_to_deferred_factory"
+    ],
+    "new_functions": []
+  },
+  "tests/unit/service/test_safety_admin_binding.py": {
+    "changed_existing_functions": [],
+    "new_functions": [
+      "test_shutdown_registration_is_single_before_start_and_callback_clears_before_error",
+      "test_cancelled_close_drains_real_subscription_before_ram_end_fallback_and_ej",
+      "test_actual_deferred_owner_live_read_and_endpoint_close_preserves_borrowed_store",
+      "test_factory_and_start_failure_release_actual_safety_without_healing_or_closing_store",
+      "test_foreign_companion_never_heals_and_borrowed_store_survives",
+      "create",
+      "safety_of",
+      "factory"
+    ]
+  }
+}

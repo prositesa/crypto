@@ -1,0 +1,48 @@
+{
+  "basis_source_sha256": "6ab45c866b6ec413d7ed5d5666abfac6b299aa2fbb8965f972094f8cedc7abf0",
+  "exact_original_checks": {
+    "_BOOT": {
+      "export_name": "_BOOT",
+      "normalized_ast_sha256": "5bb5c37322a497917c1249763aa7112d40e4b05ae549df6c0fb58a47bbd7ab6d",
+      "exact": true
+    },
+    "_BOOT_BYTES": {
+      "export_name": "_BOOT_BYTES",
+      "normalized_ast_sha256": "afa87272e490aa61b00a9f3e229df890dc988b07c51da2c0a96c01a6acdd1a77",
+      "exact": true
+    },
+    "_BOOT_MODE": {
+      "export_name": "_BOOT_MODE",
+      "normalized_ast_sha256": "3c353689e2e30212163a65019c0e0da11175c164ba0eb5b5eab25de16527e219",
+      "exact": true
+    },
+    "_boot_stamp": {
+      "export_name": "_boot_stamp",
+      "normalized_ast_sha256": "df2750756254e25a3c9e942ba73ccefbca1769b312ed8b3160d7dfd9acba968f",
+      "exact": true
+    },
+    "_boot_id": {
+      "export_name": "kernel_boot_id",
+      "normalized_ast_sha256": "34b428f960f981cc177f7b581581013c860d0e19ca964456cbbb095122e592f5",
+      "exact": true
+    }
+  },
+  "only_function_name_changed": "_boot_id -> kernel_boot_id",
+  "all_original_safety_source_and_tests_untouched": true,
+  "scope_only_os_re_stat_sys_and_SinkFailureError": true,
+  "newfile_ast_sha256": {
+    "src/trader/sys/service/kernel_boot.py": "6bd596673044afc100c9d8acf57e6c15452ffb56da78d7bab3d6dceb36fa2028",
+    "tests/unit/service/test_kernel_boot.py": "46f2185f4753bfed2335811ad609d45d758fe0f567cf3d95047b9086eebf148d"
+  },
+  "assertion_count": {
+    "test_actual_fixed_kernel_identity_and_repeated_fd_lifetime": 3,
+    "test_open_failure_closes_every_owned_descriptor": 2,
+    "test_real_proc_read_with_negative_data_bytes_refused_and_closed": 4,
+    "test_actual_unsafe_leaf_data_custody_is_refused_without_fd_leak": 2,
+    "test_read_failure_closes_held_leaf_and_walk_fds": 1,
+    "test_non_linux_is_closed_before_any_owned_open": 1
+  },
+  "literal_parametrize_no_reserved_request": true,
+  "native_positive": "No monkeypatch; actual fixed proc path + repeated FD census",
+  "negative_DATA": "Actual unsafe tester-owned leaf files/path redirection, synthetic returned bytes after real native proc read, injected open/read errors, negative platform. No UID/stat metadata replacement or approval claims."
+}

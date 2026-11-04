@@ -1,0 +1,56 @@
+{
+  "baseline78_bytes_exact": true,
+  "f1c_8cases_preserved": true,
+  "f1c_only_two_declared_test_AST_deltas": [
+    "test_factory_and_start_failure_release_actual_safety_without_healing_or_closing_store",
+    "test_shutdown_registration_is_single_before_start_and_callback_clears_before_error"
+  ],
+  "signature_delta": "negative adoption spy keyword-only before; body unchanged after signature normalization",
+  "debt_delta": "second close still raises same original owned-close OSError and explicit shutdown_debt; calls once/endpoint asserts preserved",
+  "normalized_other_AST_exact": true,
+  "assertions": {
+    "factory": {
+      "old_asserts": 0,
+      "new_asserts": 0,
+      "all_old_assert_AST_present": true
+    },
+    "create": {
+      "old_asserts": 0,
+      "new_asserts": 0,
+      "all_old_assert_AST_present": true
+    },
+    "safety_of": {
+      "old_asserts": 2,
+      "new_asserts": 2,
+      "all_old_assert_AST_present": true
+    },
+    "test_actual_deferred_owner_live_read_and_endpoint_close_preserves_borrowed_store": {
+      "old_asserts": 11,
+      "new_asserts": 11,
+      "all_old_assert_AST_present": true
+    },
+    "test_factory_and_start_failure_release_actual_safety_without_healing_or_closing_store": {
+      "old_asserts": 2,
+      "new_asserts": 2,
+      "all_old_assert_AST_present": true
+    },
+    "test_cancelled_close_drains_real_subscription_before_ram_end_fallback_and_ej": {
+      "old_asserts": 6,
+      "new_asserts": 6,
+      "all_old_assert_AST_present": true
+    },
+    "test_shutdown_registration_is_single_before_start_and_callback_clears_before_error": {
+      "old_asserts": 2,
+      "new_asserts": 3,
+      "all_old_assert_AST_present": true
+    },
+    "test_foreign_companion_never_heals_and_borrowed_store_survives": {
+      "old_asserts": 2,
+      "new_asserts": 2,
+      "all_old_assert_AST_present": true
+    }
+  },
+  "frozen_f1c_READY_sha256": "f1c1f1f884b99566000076c00badd6c66fa1595764afa4f4f64cf9af3ece67db",
+  "frozen_baseline_READY_sha256": "71942909891f9f2fd18204e0670c0432dc0909ef482cb375859c3d9487282bb7",
+  "actual_baseline_parent_receipt": "c996e65abb5a798bcca4bb0d3ae7d84ba84bbfcfb0c0fdc073015e52ce281035 on0bb384c25/2048ZIPb04d66, closing.done failed after configureddeadline/8turns; ROOT owns evidence"
+}

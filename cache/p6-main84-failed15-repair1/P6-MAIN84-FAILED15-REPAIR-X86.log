@@ -1,0 +1,411 @@
+all slots are busy (other gates are running); waiting
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_brain_account_context.py::test_runtime_publication_refusal_sends_nothing_and_keeps_durable_debit tests/unit/service/test_brain_account_production.py::test_actual_admin_fsync_context_then_relay_and_durable_reopen[False] tests/unit/service/test_brain_account_production.py::test_actual_admin_fsync_context_then_relay_and_durable_reopen[True] tests/unit/service/test_brain_account_production.py::test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_lineage[native-identity] tests/unit/service/test_brain_account_production.py::test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_lineage[context-write] tests/unit/service/test_brain_account_production.py::test_actual_unlink_retirement_debt_relays_cancel_but_never_applied_and_releases_owners tests/unit/service/test_brain_context_startup_recovery.py::test_factory_restart_revokes_durable_login_before_admission_and_new_human_start[False] tests/unit/service/test_brain_context_startup_recovery.py::test_factory_restart_revokes_durable_login_before_admission_and_new_human_start[True] tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[admin-lineage] tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[add-lineage] tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[session] tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[foreign-alias] tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[malformed] tests/unit/service/test_brain_installation_refresh.py::test_transient_hold_preserves_queue_debit_pending_result_and_cancel tests/unit/service/test_brain_installation_refresh.py::test_source_lost_after_real_durable_reserve_never_sends_or_refunds
+.....FFF.....FF                                                          [100%]
+=================================== FAILURES ===================================
+_ test_actual_unlink_retirement_debt_relays_cancel_but_never_applied_and_releases_owners _
+
+files = PosixPath('/tmp/br-z68fjr0f/synthetic-context-mount')
+tmp_path = PosixPath('/tmp/br-z68fjr0f')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f063b3a7050>
+
+    def test_actual_unlink_retirement_debt_relays_cancel_but_never_applied_and_releases_owners(
+        files: Path,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        async def scenario() -> None:
+            settings, clock, _measured = _factory_inputs(tmp_path, monkeypatch)
+            service = brain.production_brain(settings, clock, Log())
+            assert type(service.admin) is BrainAdmin
+            account = add(service.admin)
+            channel = Channel(service.runtime.journal)
+            service.runtime.attach(1131, _hello(), channel)
+            started = applied(service.admin.handle(action(AdminVerb.SIGNIN_START, account=account)))
+            assert started.session_id is not None
+            path = files / "login" / f"{P.value}.json"
+            original = path.read_bytes()
+            digest = hashlib.sha256(original).hexdigest()
+            real_unlink = os.unlink
+    
+            def failed_unlink(name: str, *, dir_fd: int | None = None) -> None:
+                if name == f"{P.value}.json":
+                    raise OSError("synthetic-actual-retirement-unlink-failure")
+                real_unlink(name, dir_fd=dir_fd)
+    
+            try:
+                with monkeypatch.context() as fault:
+                    fault.setattr(os, "unlink", failed_unlink)
+                    reply = service.admin.handle(
+                        action(AdminVerb.SIGNIN_CANCEL, session=started.session_id)
+                    )
+                    assert type(reply) is aw.AdminRefusedV2
+                    assert reply.code == "PENDING_OR_BROKEN"
+                    assert hashlib.sha256(path.read_bytes()).hexdigest() == digest
+                    assert not service.runtime.available
+                    await service.runtime._flush()
+                    assert [channel.sent.get_nowait().verb, channel.sent.get_nowait().verb] == [
+                        LinkVerb.SIGNIN_START,
+                        LinkVerb.SIGNIN_CANCEL,
+                    ]
+                    with pytest.raises(
+                        RuntimeRefusedError, match="LOGIN_CONTEXT_RETIREMENT_UNCONFIRMED"
+                    ):
+                        service.runtime.check_context_retirement()
+            finally:
+                with pytest.raises(RuntimeRefusedError, match="LOGIN_CONTEXT_RETIREMENT_UNCONFIRMED"):
+                    await service.close()
+            # Real cleanup was retried by close after the injected I/O fault was removed;
+            # the earlier failure remains latched and never becomes a success reply.
+            assert not path.exists()
+            _released(settings, clock)
+    
+>       asyncio.run(scenario())
+
+tests/unit/service/test_brain_account_production.py:464: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_brain_account_production.py:448: in scenario
+    assert [channel.sent.get_nowait().verb, channel.sent.get_nowait().verb] == [
+                                            ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Queue at 0x7f063b67f2f0 maxsize=0 tasks=1>
+
+    def get_nowait(self):
+        """Remove and return an item from the queue.
+    
+        Return an item if one is immediately available, else raise
+        QueueEmpty.
+    
+        Raises QueueShutDown if the queue has been shut down and is empty,
+        or if the queue has been shut down immediately.
+        """
+        if self.empty():
+            if self._is_shutdown:
+                raise QueueShutDown
+>           raise QueueEmpty
+E           asyncio.queues.QueueEmpty
+
+/usr/local/lib/python3.14/asyncio/queues.py:215: QueueEmpty
+_ test_factory_restart_revokes_durable_login_before_admission_and_new_human_start[False] _
+
+files = PosixPath('/tmp/br-m5k3gb_f/synthetic-context-mount')
+tmp_path = PosixPath('/tmp/br-m5k3gb_f')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f063b44c500>
+rollover = False
+
+    @pytest.mark.parametrize("rollover", [False, True])
+    def test_factory_restart_revokes_durable_login_before_admission_and_new_human_start(
+        files: Path,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        rollover: bool,
+    ) -> None:
+        settings, clock, _measured = _factory_inputs(tmp_path, monkeypatch)
+        proof = _crash(settings, clock, files, rollover=rollover)
+        target = files / "login" / f"{P.value}.json"
+        exit_code, restarted = _restart(settings, clock, target, proof, guard=None)
+        proof.update({"case": "proven-old-permit", "restart_exit": exit_code, "restart": restarted})
+        _emit(tmp_path, proof)
+        assert exit_code == 0, restarted
+>       assert restarted["outcome"] == "FRESH_FACTORY_AND_EXPLICIT_START"
+E       AssertionError: assert 'STARTUP_HELD' == 'FRESH_FACTORY_AND_EXPLICIT_START'
+E         
+E         - FRESH_FACTORY_AND_EXPLICIT_START
+E         + STARTUP_HELD
+
+tests/unit/service/test_brain_context_startup_recovery.py:414: AssertionError
+----------------------------- Captured stdout call -----------------------------
+IR15_CAUSAL_PROOF {"account_add_record_hash":"ea8bc090f803ba68489dd1ccaae22f4004d72e2c1daeb19ad81ad29a616808f7","account_id":"acc_RXJNRX5R8WSE4ZCYE8Q948XMJD","case":"proven-old-permit","directory_profile":"OWNED_TEST_UID_DATA","files_after_kill":{"claude_cli.json":{"ctime_ns":1793799145152447497,"dev":89,"full_mode":33060,"gid":1000,"ino":345391,"mtime_ns":1793799145148447300,"nlink":1,"sha256":"d958d157991fd68805f72d9bd4d191c2c70185f5e0700d53919a0de54cc3e15f","size":570,"uid":1000}},"files_before_kill":{"claude_cli.json":{"ctime_ns":1793799145152447497,"dev":89,"full_mode":33060,"gid":1000,"ino":345391,"mtime_ns":1793799145148447300,"nlink":1,"sha256":"d958d157991fd68805f72d9bd4d191c2c70185f5e0700d53919a0de54cc3e15f","size":570,"uid":1000}},"fsync_phases":["journal-fsync","context-write-after-durable-admin","context-file-fsync","context-directory-fsync","journal-fsync"],"mint_tip":"9bc4fb8740e8d60de83a7f61b655e6af076ed19af9d3aa7c581de4aa9bd81498","mono_ns":1000000000,"old_nonce":"0123456789abcdef0123456789abcdef","old_session_id":"sgn_C3XXJHTACQXCPQV0CPV7Q93PCX","outcome":"FULLY_PUBLISHED_AND_FSYNCED","production_core1001_ro_p0_delivery_or_old_cli_cleanup_proof":false,"publisher_pid":23,"raw_wait_status":9,"restart":{"admission":[{"boundary":"admin-construction","old_permit_absent":true},{"boundary":"server-construction","old_permit_absent":true}],"code":"CORE_INSTALLATION_OWNER_REQUIRED","files_after_close":{},"outcome":"STARTUP_HELD","owners_released":true,"restart_pid":24},"restart_exit":0,"rollover":false,"signin_admin_record_hash":"737b8d8c827d5c044bacb363804e64bd460c55d7546dac9b84b23a527477d3ae","utc_ns":1700000000000000000}
+_ test_factory_restart_revokes_durable_login_before_admission_and_new_human_start[True] _
+
+files = PosixPath('/tmp/br-ig17y5tn/synthetic-context-mount')
+tmp_path = PosixPath('/tmp/br-ig17y5tn')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f063b4a4320>
+rollover = True
+
+    @pytest.mark.parametrize("rollover", [False, True])
+    def test_factory_restart_revokes_durable_login_before_admission_and_new_human_start(
+        files: Path,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        rollover: bool,
+    ) -> None:
+        settings, clock, _measured = _factory_inputs(tmp_path, monkeypatch)
+        proof = _crash(settings, clock, files, rollover=rollover)
+        target = files / "login" / f"{P.value}.json"
+        exit_code, restarted = _restart(settings, clock, target, proof, guard=None)
+        proof.update({"case": "proven-old-permit", "restart_exit": exit_code, "restart": restarted})
+        _emit(tmp_path, proof)
+        assert exit_code == 0, restarted
+>       assert restarted["outcome"] == "FRESH_FACTORY_AND_EXPLICIT_START"
+E       AssertionError: assert 'STARTUP_HELD' == 'FRESH_FACTORY_AND_EXPLICIT_START'
+E         
+E         - FRESH_FACTORY_AND_EXPLICIT_START
+E         + STARTUP_HELD
+
+tests/unit/service/test_brain_context_startup_recovery.py:414: AssertionError
+----------------------------- Captured stdout call -----------------------------
+IR15_CAUSAL_PROOF {"account_add_record_hash":"ea8bc090f803ba68489dd1ccaae22f4004d72e2c1daeb19ad81ad29a616808f7","account_id":"acc_RXJNRX5R8WSE4ZCYE8Q948XMJD","case":"proven-old-permit","directory_profile":"OWNED_TEST_UID_DATA","files_after_kill":{"claude_cli.json":{"ctime_ns":1793799146760526660,"dev":89,"full_mode":33060,"gid":1000,"ino":345439,"mtime_ns":1793799146748526069,"nlink":1,"sha256":"5182059068759f39aca880dc0ce07c0e415006aa5de4c1e3e2da03ca9518a221","size":576,"uid":1000}},"files_before_kill":{"claude_cli.json":{"ctime_ns":1793799146760526660,"dev":89,"full_mode":33060,"gid":1000,"ino":345439,"mtime_ns":1793799146748526069,"nlink":1,"sha256":"5182059068759f39aca880dc0ce07c0e415006aa5de4c1e3e2da03ca9518a221","size":576,"uid":1000}},"fsync_phases":["journal-fsync","journal-fsync","journal-fsync","context-write-after-durable-admin","context-file-fsync","context-directory-fsync","journal-fsync"],"mint_tip":"9bc4fb8740e8d60de83a7f61b655e6af076ed19af9d3aa7c581de4aa9bd81498","mono_ns":86401000000000,"old_nonce":"0123456789abcdef0123456789abcdef","old_session_id":"sgn_C3XXJHTACQXCPQV0CPV7Q93PCX","outcome":"FULLY_PUBLISHED_AND_FSYNCED","production_core1001_ro_p0_delivery_or_old_cli_cleanup_proof":false,"publisher_pid":26,"raw_wait_status":9,"restart":{"admission":[{"boundary":"admin-construction","old_permit_absent":true},{"boundary":"server-construction","old_permit_absent":true}],"code":"CORE_INSTALLATION_OWNER_REQUIRED","files_after_close":{},"outcome":"STARTUP_HELD","owners_released":true,"restart_pid":27},"restart_exit":0,"rollover":true,"signin_admin_record_hash":"2e26230f615b027f2970091c1c6162e669a3ab31752748af5ed0cdf9fc1b299b","utc_ns":1700086400000000000}
+_____ test_transient_hold_preserves_queue_debit_pending_result_and_cancel ______
+
+tmp_path = PosixPath('/tmp/br-3epiv3at')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f063b39d180>
+owned_status_files = PosixPath('/tmp/br-3epiv3at/owned-status-context-DATA')
+
+    def test_transient_hold_preserves_queue_debit_pending_result_and_cancel(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, owned_status_files: Path
+    ) -> None:
+        async def run() -> None:
+            clock = _clock()
+            source = ProjectionData(tmp_path / "projection-DATA.json", clock, monkeypatch)
+            source.publish()
+            service = _runtime_service(tmp_path, clock, legacy_activation=False)
+            setup = AsyncExitStack()
+            setup.push_async_callback(service.close)
+            try:
+                runtime = service.runtime
+                channel = rt_data.Channel(runtime.journal)
+                owner_data = await setup.enter_async_context(
+                    status_data.owned_runtime(runtime, owned_status_files, tmp_path)
+                )
+                completed = await _current_session(owner_data, channel)
+                session = completed.session
+                ACCOUNT = completed.account  # noqa: N806 -- Exact original report payload, local generated input only.
+                runtime.status(
+                    session,
+                    ProviderStatusReport(
+                        provider_id=_P,
+                        account_id=ACCOUNT,
+                        installed=True,
+                        cli_version=SPECS[_P].version_pin,
+                        tree_sha256=_A,
+                        version_ok=True,
+                        signed_in=True,
+                        auth_method="oauth",
+                        reason=None,
+                        observed_utc_ns=clock.now_utc_ns(),
+                    ),
+                )
+                await runtime.start()
+                first = completed.probe(clock)
+                future1 = runtime.submit(first)
+                async with asyncio.timeout(2):
+                    await channel.sent.get()
+                debit_count = sum(type(e.record) is AiDispatchRecord for e in runtime.journal.replay())
+                source.path.unlink()
+                second = completed.probe(clock, 1)
+                future2 = runtime.submit(second)
+                await asyncio.sleep(0)
+                await asyncio.sleep(0)
+                assert second.request.request_id in runtime._queued
+                assert future2.done() is False
+                assert (
+                    sum(type(e.record) is AiDispatchRecord for e in runtime.journal.replay())
+                    == debit_count
+                )
+                assert runtime.available is True
+                assert first.request.request_id in runtime._pending
+                await runtime.cancel(first.request.request_id)
+                async with asyncio.timeout(2):
+                    cancellation = await channel.sent.get()
+                assert cancellation.verb is LinkVerb.CALL_CANCEL
+                runtime.receive(session, rt_data.answer(clock, first))
+                assert first.request.request_id not in runtime._pending
+                error1 = future1.exception()
+                assert type(error1) is RuntimeRefusedError
+                assert error1.code == "CANCEL_REQUESTED"
+                assert future2.done() is False
+                await runtime.cancel(second.request.request_id)
+                error2 = future2.exception()
+                assert type(error2) is RuntimeRefusedError
+                assert error2.code == "CANCEL_REQUESTED"
+                assert (
+                    sum(type(e.record) is AiDispatchRecord for e in runtime.journal.replay())
+                    == debit_count
+                )
+            finally:
+                await setup.aclose()
+    
+>       asyncio.run(run())
+
+tests/unit/service/test_brain_installation_refresh.py:549: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_brain_installation_refresh.py:488: in run
+    owner_data = await setup.enter_async_context(
+/usr/local/lib/python3.14/contextlib.py:668: in enter_async_context
+    result = await _enter(cm)
+             ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/brain_status_fixture.py:303: in owned_runtime
+    files = admin.SettingsFile(directory, runtime.journal, base)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:457: in __init__
+    self.check()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.sys.service.brain_admin.SettingsFile object at 0x7f063b4a4d70>
+
+    def check(self) -> None:
+        self._parent()
+        if self._read() != (self._body, self._identity):
+            raise SettingsRefusedError
+        last = None
+        count = 0
+        previous = (
+            self._legacy_base_digest if self._journal_base_revision == 1 else self._base_digest
+        )
+        for entry in BrainJournal.replay(self._journal):
+            native = read_entry(entry.line())
+            record = native.record
+            if type(record) is BrainAdminRecord and record.verb in _SUPPORTED:
+                if record.before_sha256 != previous:
+>                   raise SettingsRefusedError
+E                   trader.sys.service.brain_admin.SettingsRefusedError: BRAIN_SETTINGS_REFUSED
+
+src/trader/sys/service/brain_admin.py:573: SettingsRefusedError
+______ test_source_lost_after_real_durable_reserve_never_sends_or_refunds ______
+
+tmp_path = PosixPath('/tmp/br-cgjkfzhh')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f063b452c50>
+owned_status_files = PosixPath('/tmp/br-cgjkfzhh/owned-status-context-DATA')
+
+    def test_source_lost_after_real_durable_reserve_never_sends_or_refunds(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, owned_status_files: Path
+    ) -> None:
+        async def run() -> None:
+            clock = _clock()
+            source = ProjectionData(tmp_path / "projection-DATA.json", clock, monkeypatch)
+            source.publish()
+            service = _runtime_service(tmp_path, clock, legacy_activation=False)
+            setup = AsyncExitStack()
+            setup.push_async_callback(service.close)
+            try:
+                runtime = service.runtime
+                channel = rt_data.Channel(runtime.journal)
+                owner_data = await setup.enter_async_context(
+                    status_data.owned_runtime(runtime, owned_status_files, tmp_path)
+                )
+                completed = await _current_session(owner_data, channel)
+                session = completed.session
+                ACCOUNT = completed.account  # noqa: N806 -- Exact original report payload, local generated input only.
+                runtime.status(
+                    session,
+                    ProviderStatusReport(
+                        provider_id=_P,
+                        account_id=ACCOUNT,
+                        installed=True,
+                        cli_version=SPECS[_P].version_pin,
+                        tree_sha256=_A,
+                        version_ok=True,
+                        signed_in=True,
+                        auth_method="oauth",
+                        reason=None,
+                        observed_utc_ns=clock.now_utc_ns(),
+                    ),
+                )
+                reserve = runtime.budget.reserve
+    
+                def reserve_then_lose(record: AiDispatchRecord) -> AiDispatchRecord:
+                    committed = reserve(record)  # Real journal/fsync precedes the source loss.
+                    source.path.unlink()
+                    return committed
+    
+                monkeypatch.setattr(runtime.budget, "reserve", reserve_then_lose)
+                await runtime.start()
+                job = completed.probe(clock)
+                future = runtime.submit(job)
+                with pytest.raises(RuntimeRefusedError, match="DELIVERY_UNCERTAIN"):
+                    await future
+                assert channel.sent.empty()
+                assert job.request.request_id in runtime._pending
+                assert sum(type(e.record) is AiDispatchRecord for e in runtime.journal.replay()) == 1
+                assert runtime._sending == {}
+            finally:
+                await setup.aclose()
+    
+>       asyncio.run(run())
+
+tests/unit/service/test_brain_installation_refresh.py:838: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_brain_installation_refresh.py:797: in run
+    owner_data = await setup.enter_async_context(
+/usr/local/lib/python3.14/contextlib.py:668: in enter_async_context
+    result = await _enter(cm)
+             ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/brain_status_fixture.py:303: in owned_runtime
+    files = admin.SettingsFile(directory, runtime.journal, base)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:457: in __init__
+    self.check()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.sys.service.brain_admin.SettingsFile object at 0x7f063b4a7d40>
+
+    def check(self) -> None:
+        self._parent()
+        if self._read() != (self._body, self._identity):
+            raise SettingsRefusedError
+        last = None
+        count = 0
+        previous = (
+            self._legacy_base_digest if self._journal_base_revision == 1 else self._base_digest
+        )
+        for entry in BrainJournal.replay(self._journal):
+            native = read_entry(entry.line())
+            record = native.record
+            if type(record) is BrainAdminRecord and record.verb in _SUPPORTED:
+                if record.before_sha256 != previous:
+>                   raise SettingsRefusedError
+E                   trader.sys.service.brain_admin.SettingsRefusedError: BRAIN_SETTINGS_REFUSED
+
+src/trader/sys/service/brain_admin.py:573: SettingsRefusedError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_brain_account_production.py::test_actual_unlink_retirement_debt_relays_cancel_but_never_applied_and_releases_owners
+FAILED tests/unit/service/test_brain_context_startup_recovery.py::test_factory_restart_revokes_durable_login_before_admission_and_new_human_start[False]
+FAILED tests/unit/service/test_brain_context_startup_recovery.py::test_factory_restart_revokes_durable_login_before_admission_and_new_human_start[True]
+FAILED tests/unit/service/test_brain_installation_refresh.py::test_transient_hold_preserves_queue_debit_pending_result_and_cancel
+FAILED tests/unit/service/test_brain_installation_refresh.py::test_source_lost_after_real_durable_reserve_never_sends_or_refunds
+5 failed, 10 passed in 19.89s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-04T13:30:46.582534+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 171116, "steps": {"snapshot": {"exit": 0, "seconds": 82.2, "tail": "{\"files\": 2231, \"directories\": 184, \"skipped\": 0}", "files": 2231, "directories": 184, "skipped": 0}, "install": {"exit": 0, "seconds": 3.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 22.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 5, "passed": 10}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_brain_account_production.py::test_actual_unlink_retirement_debt_relays_cancel_but_never_applied_and_releases_owners", "kind": "failed", "fingerprint": "458c62364cfdea3af3db169f8483f789ba4ba3d1468e36ebc51c5168057555ac", "lines": ["E           asyncio.queues.QueueEmpty"]}, {"id": "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_restart_revokes_durable_login_before_admission_and_new_human_start[False]", "kind": "failed", "fingerprint": "9bccba9ba8f864525a1fe5b7019f1a974eff4546ac12bdbac8aa512ee7e295a1", "lines": ["E       AssertionError: assert 'STARTUP_HELD' == 'FRESH_FACTORY_AND_EXPLICIT_START'", "E", "E         - FRESH_FACTORY_AND_EXPLICIT_START", "E         + STARTUP_HELD"]}, {"id": "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_restart_revokes_durable_login_before_admission_and_new_human_start[True]", "kind": "failed", "fingerprint": "9bccba9ba8f864525a1fe5b7019f1a974eff4546ac12bdbac8aa512ee7e295a1", "lines": ["E       AssertionError: assert 'STARTUP_HELD' == 'FRESH_FACTORY_AND_EXPLICIT_START'", "E", "E         - FRESH_FACTORY_AND_EXPLICIT_START", "E         + STARTUP_HELD"]}, {"id": "tests/unit/service/test_brain_installation_refresh.py::test_transient_hold_preserves_queue_debit_pending_result_and_cancel", "kind": "failed", "fingerprint": "8be2f1d4d1be3d347d31e5d1d96b66504e48bb16dcc5e15ba8b34f637427e767", "lines": ["E                   trader.sys.service.brain_admin.SettingsRefusedError: BRAIN_SETTINGS_REFUSED"]}, {"id": "tests/unit/service/test_brain_installation_refresh.py::test_source_lost_after_real_durable_reserve_never_sends_or_refunds", "kind": "failed", "fingerprint": "8be2f1d4d1be3d347d31e5d1d96b66504e48bb16dcc5e15ba8b34f637427e767", "lines": ["E                   trader.sys.service.brain_admin.SettingsRefusedError: BRAIN_SETTINGS_REFUSED"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/service/test_brain_account_production.py::test_actual_unlink_retirement_debt_relays_cancel_but_never_applied_and_releases_owners
+  - failed: tests/unit/service/test_brain_context_startup_recovery.py::test_factory_restart_revokes_durable_login_before_admission_and_new_human_start[False]
+  - failed: tests/unit/service/test_brain_context_startup_recovery.py::test_factory_restart_revokes_durable_login_before_admission_and_new_human_start[True]
+  - failed: tests/unit/service/test_brain_installation_refresh.py::test_transient_hold_preserves_queue_debit_pending_result_and_cancel
+  - failed: tests/unit/service/test_brain_installation_refresh.py::test_source_lost_after_real_durable_reserve_never_sends_or_refunds
+RED P6-MAIN84-FAILED15-REPAIR-X86: pytest-B: 6 finding(s)

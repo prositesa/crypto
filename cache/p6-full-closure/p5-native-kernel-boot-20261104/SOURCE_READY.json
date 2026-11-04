@@ -1,0 +1,60 @@
+{
+  "state": "SOURCE_READY_STATIC_ONLY",
+  "claim_commit": "d3cb14f97",
+  "files": {
+    "src/trader/sys/service/kernel_boot.py": {
+      "sha256": "68808cee51824fa9c1fe36371fa78234e3b0e5feb4dcefe439ddaedd188f8e5a",
+      "lines": 72,
+      "before_absent": true
+    },
+    "tests/unit/service/test_kernel_boot.py": {
+      "sha256": "5eeb077e3ec7e4e4be59260ea6b937165dac73010b32dce3b0b3405e1a4f2fdf",
+      "lines": 133,
+      "before_absent": true
+    }
+  },
+  "API": "kernel_boot_id() -> str; fixed no-argument native Linux proc boot UUID, no caller path/UUID/Clock",
+  "source_test_total_lines": 205,
+  "source_tests_plus_four_coord_lines": 209,
+  "SIZE": "CORE below400; count final actual metadata before adoption; no tests hidden/moved/deleted.",
+  "static": {
+    "ruff_check_format": {
+      "receipt": "ruff-after-typing-final.json",
+      "sha256": "37c66cfbf5ff1914082d0666187aaef53c8c823ee0778b4c43e2a78eb384cdb4",
+      "all4_exit0": true
+    },
+    "strict_mypy": {
+      "receipt": "mypy-final.json",
+      "sha256": "30cf7aaa84e6deabe0f0db8f3805e650a14ec8e7b912ba8a63f3429bbb160d8a",
+      "log_sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2",
+      "exit": 0,
+      "files": 2
+    },
+    "preserved_first_failures": [
+      "ruff-first.json (unused negative-injection args)",
+      "ruff-final.json (PT011 exact errno handling)",
+      "mypy-first.json/log (strict module implicit reexport refusal)"
+    ]
+  },
+  "proof": {
+    "path": "AST-extraction-proof.json",
+    "sha256": "ce362cf39ab92afb0339cba59e2a8d140ae2ff89aa127b48effc3854f3609c1e"
+  },
+  "inputs": {
+    "path": "readonly-input-pins.json",
+    "sha256": "37063a89de089a48f3b97f334ff7dffc928db7ece195cd3415f9671f4fabc108"
+  },
+  "selectors": {
+    "path": "selectors.json",
+    "sha256": "26c8c3ee91ba42d5740c01ffbc1d19d43dce3d4f7099b392605a8dffd8357617",
+    "cases": 16
+  },
+  "patch_sha256": "8c8511979123f16623089e29b8a57636ef1385ca7a4a5de0b8d696761b256638",
+  "remaining": [
+    "No pytest/native/gate/ARM executed; ROOT first meaningful16case execution required.",
+    "Actual normal proc protected path/metadata/FD checks only; no privileged mount authenticity or hostile-root pathname guarantee.",
+    "No Core1001/Root authentication/release approval/deployment/LIVE/P0 proof.",
+    "No Store/EJ/control ownership, recovery/provisioning or authority producer. Root must separately import kernel_boot_id into SafetyRuntime and qualify changed callers.",
+    "Original Safety396-line tests/asserts preserved; producer partition does not transfer its future native/phase acceptance."
+  ]
+}

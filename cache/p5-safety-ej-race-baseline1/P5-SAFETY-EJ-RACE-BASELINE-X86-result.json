@@ -1,0 +1,89 @@
+{
+  "head": "994528e134e817cc444b169717671894b8060d47",
+  "archive_sha256": "269f14324d7599fcece3a1c0bd4935a660e4aa59808e639e92ac0b9550f7e704",
+  "file_count": 2047,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "RED_OR_UNQUALIFIED",
+  "label": "P5-SAFETY-EJ-RACE-BASELINE-X86",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/service/test_safety_existing_race.py::test_existing_safety_never_recreates_current_journal_lost_after_preflight"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-safety-ej-race-baseline1\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P5-SAFETY-EJ-RACE-BASELINE-X86",
+    "--",
+    "tests/unit/service/test_safety_existing_race.py::test_existing_safety_never_recreates_current_journal_lost_after_preflight"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 1,
+  "seconds": 36.01185480004642,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P5-SAFETY-EJ-RACE-BASELINE-X86",
+    "head": "unknown",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-B failed with exit 1",
+      "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+      "failed: tests/unit/service/test_safety_existing_race.py::test_existing_safety_never_recreates_current_journal_lost_after_preflight"
+    ],
+    "started_utc": "2026-11-04T14:26:58.764168+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 160544,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 23.3,
+        "tail": "{\"files\": 2047, \"directories\": 183, \"skipped\": 0}",
+        "files": 2047,
+        "directories": 183,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.8,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 6.3,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/service/test_safety_existing_race.py::test_existing_safety_never_recreates_current_journal_lost_after_preflight",
+              "kind": "failed",
+              "fingerprint": "cacf9feae2f8ccc3c4a533ca40fbcdf93cef6cc06519e5b731c63b80a059623a",
+              "lines": [
+                "E           Failed: DID NOT RAISE any of (SinkFailureError, FileNotFoundError)"
+              ]
+            }
+          ],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": false,
+  "log_sha256": "2376ea811bdf45097ece0432780ac33dad0155b4d9116a0bbea09d359ef84b29"
+}

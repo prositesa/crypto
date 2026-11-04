@@ -1,0 +1,40 @@
+{
+ "label": "P6-MAIN84-OWNER-TWO-CURRENT-X86",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-04T13:37:11.210125+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 166644,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 31.2,
+   "tail": "{\"files\": 2231, \"directories\": 184, \"skipped\": 0}",
+   "files": 2231,
+   "directories": 184,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 11.6,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 2
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

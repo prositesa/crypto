@@ -5,7 +5,7 @@
   "all_git_blobs_match": true,
   "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
   "worktree_status_at_freeze": "",
-  "state": "RUNNING",
+  "state": "QUALIFIED_FOCUSED_ONLY",
   "label": "P5-LIVE-AUTHORITY-FAILED-OMS-A",
   "leg": "A",
   "selectors": [
@@ -26,5 +26,51 @@
   "before": [],
   "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
   "literal_AST_preflight": true,
-  "reserved_request_absent": true
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 3103.094790000003,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P5-LIVE-AUTHORITY-FAILED-OMS-A",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-11-04T12:17:27.794645+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 145960,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 61.0,
+        "tail": "{\"files\": 2034, \"directories\": 183, \"skipped\": 0}",
+        "files": 2034,
+        "directories": 183,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.7,
+        "tail": ""
+      },
+      "pytest-A": {
+        "exit": 0,
+        "seconds": 21.7,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 1
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "fb5d9173ea8ff2b3bc5f08a661e9d63773fdc4df5bc547cdc6d3d49069e4fecb"
 }

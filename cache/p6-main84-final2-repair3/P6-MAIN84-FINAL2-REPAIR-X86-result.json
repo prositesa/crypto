@@ -1,0 +1,78 @@
+{
+  "head": "2cf058279748e0244362ff025ff6858853e6fea6",
+  "archive_sha256": "d7b0b344862dff6f7f8cf87fb246c894b6cdc1456490ef8c591e5a947d0c2ab6",
+  "file_count": 2231,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P6-MAIN84-FINAL2-REPAIR-X86",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/service/test_brain_installation_refresh.py::test_transient_hold_preserves_queue_debit_pending_result_and_cancel",
+    "tests/unit/service/test_brain_installation_refresh.py::test_source_lost_after_real_durable_reserve_never_sends_or_refunds"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-main84-final2-repair3\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-MAIN84-FINAL2-REPAIR-X86",
+    "--",
+    "tests/unit/service/test_brain_installation_refresh.py::test_transient_hold_preserves_queue_debit_pending_result_and_cancel",
+    "tests/unit/service/test_brain_installation_refresh.py::test_source_lost_after_real_durable_reserve_never_sends_or_refunds"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 455.76780260005035,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-MAIN84-FINAL2-REPAIR-X86",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-11-04T13:32:40.363137+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 164896,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 30.2,
+        "tail": "{\"files\": 2231, \"directories\": 184, \"skipped\": 0}",
+        "files": 2231,
+        "directories": 184,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 3.0,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 9.3,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 2
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "bb90fe64125183e5ef6c0aeb535038601404c25b683bda32d247cca437b23e09"
+}

@@ -1,0 +1,308 @@
+[
+  {
+    "goal": "admin-binding-goal",
+    "file": "tests/unit/service/test_admin_composition.py",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-audit-close\\CRYPTO\\pyproject.toml",
+      "--stdin-filename",
+      "tests/unit/service/test_admin_composition.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "goal": "admin-binding-goal",
+    "file": "tests/unit/service/test_admin_composition.py",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--check",
+      "--config",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-audit-close\\CRYPTO\\pyproject.toml",
+      "--stdin-filename",
+      "tests/unit/service/test_admin_composition.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "goal": "admin-binding-goal",
+    "file": "tests/unit/service/test_safety_admin_binding.py",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-audit-close\\CRYPTO\\pyproject.toml",
+      "--stdin-filename",
+      "tests/unit/service/test_safety_admin_binding.py",
+      "-"
+    ],
+    "exit": 1,
+    "stdout": "unsorted-imports: [*] Import block is un-sorted or un-formatted\n  --> tests\\unit\\service\\test_safety_admin_binding.py:7:1\n   |\n 5 |   \"\"\"\n 6 |\n 7 | / import asyncio\n 8 | | import os\n 9 | | from pathlib import Path\n10 | | from collections.abc import Callable\n11 | | from types import MethodType\n12 | |\n13 | | import pytest\n14 | |\n15 | | from tests.unit.service.test_safety_runtime import Inputs, inventory\n16 | | from tests.unit.service.test_safety_runtime import inputs as inputs  # noqa: PLC0414\n17 | | from tests.unit.service.test_server import FakePublicHub, allow_unit_peer, health, receive\n18 | | from trader.admin.api.api import AdminApi\n19 | | from trader.sys.service import admin_composition as composition\n20 | | from trader.sys.service.admin_reads import StoreAdminReads\n21 | | from trader.sys.service.safety_runtime import SafetyRuntime\n22 | | from trader.sys.service.server import CORE_PEER_UIDS, CoreServer\n23 | | from trader_domain.admin_wire import LiveStatusRequest, ReadReply\n24 | | from trader_domain.exec_journal import SinkFailureError\n25 | | from trader_domain.health_wire import Subscribed, SubscribeRequest, encode_request\n   | |__________________________________________________________________________________^\nhelp: Organize imports\n   |\n8  | import os\n9  + from collections.abc import Callable\n10 | from pathlib import Path\n   - from collections.abc import Callable\n11 | from types import MethodType\n   |\n\nunused-function-argument: Unused function argument: `before`\n  --> tests\\unit\\service\\test_safety_admin_binding.py:97:56\n   |\n96 |         def reject(\n97 |             _server: CoreServer, _callback: object, *, before: Callable[[], None] | None = None\n   |                                                        ^^^^^^\n98 |         ) -> None:  # noqa: ARG001 -- Keyword-only before is the actual caller API.\n99 |             raise RuntimeError(\"DATA adoption failed\")\n   |\n\nunused-noqa: [*] Unused `noqa` directive (unused: `ARG001`)\n  --> tests\\unit\\service\\test_safety_admin_binding.py:98:21\n   |\n96 |         def reject(\n97 |             _server: CoreServer, _callback: object, *, before: Callable[[], None] | None = None\n98 |         ) -> None:  # noqa: ARG001 -- Keyword-only before is the actual caller API.\n   |                     ^^^^^^^^^^^^^^\n99 |             raise RuntimeError(\"DATA adoption failed\")\n   |\nhelp: Remove unused `noqa` directive\n   |\n97 |             _server: CoreServer, _callback: object, *, before: Callable[[], None] | None = None\n   -         ) -> None:  # noqa: ARG001 -- Keyword-only before is the actual caller API.\n98 +         ) -> None:\n99 |             raise RuntimeError(\"DATA adoption failed\")\n   |\n\nFound 3 errors.\n[*] 2 fixable with the `--fix` option.\n",
+    "stderr": ""
+  },
+  {
+    "goal": "admin-binding-goal",
+    "file": "tests/unit/service/test_safety_admin_binding.py",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--check",
+      "--config",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-audit-close\\CRYPTO\\pyproject.toml",
+      "--stdin-filename",
+      "tests/unit/service/test_safety_admin_binding.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "goal": "admin-binding-goal",
+    "file": "src/trader/sys/service/admin_composition.py",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-audit-close\\CRYPTO\\pyproject.toml",
+      "--stdin-filename",
+      "src/trader/sys/service/admin_composition.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "goal": "admin-binding-goal",
+    "file": "src/trader/sys/service/admin_composition.py",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--check",
+      "--config",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-audit-close\\CRYPTO\\pyproject.toml",
+      "--stdin-filename",
+      "src/trader/sys/service/admin_composition.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "goal": "admin-binding-goal",
+    "file": "src/trader/sys/service/app.py",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-audit-close\\CRYPTO\\pyproject.toml",
+      "--stdin-filename",
+      "src/trader/sys/service/app.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "goal": "admin-binding-goal",
+    "file": "src/trader/sys/service/app.py",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--check",
+      "--config",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-audit-close\\CRYPTO\\pyproject.toml",
+      "--stdin-filename",
+      "src/trader/sys/service/app.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "goal": "admin-binding-goal",
+    "file": "src/trader/sys/service/server.py",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-audit-close\\CRYPTO\\pyproject.toml",
+      "--stdin-filename",
+      "src/trader/sys/service/server.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "goal": "admin-binding-goal",
+    "file": "src/trader/sys/service/server.py",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--check",
+      "--config",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-audit-close\\CRYPTO\\pyproject.toml",
+      "--stdin-filename",
+      "src/trader/sys/service/server.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "goal": "shutdown-owner-goal",
+    "file": "tests/unit/service/test_core_shutdown_owner.py",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-audit-close\\CRYPTO\\pyproject.toml",
+      "--stdin-filename",
+      "tests/unit/service/test_core_shutdown_owner.py",
+      "-"
+    ],
+    "exit": 1,
+    "stdout": "typing-only-standard-library-import: Move standard library import `pathlib.Path` into a type-checking block\n  --> tests\\unit\\service\\test_core_shutdown_owner.py:13:21\n   |\n11 | import os\n12 | from dataclasses import replace\n13 | from pathlib import Path\n   |                     ^^^^\n14 | from typing import TYPE_CHECKING\n   |\nhelp: Move into type-checking block\n\nunsorted-imports: [*] Import block is un-sorted or un-formatted\n  --> tests\\unit\\service\\test_core_shutdown_owner.py:29:5\n   |\n28 |   if TYPE_CHECKING:\n29 | /     from collections.abc import Callable\n30 | |     from trader_domain.health_wire import CoreHealth\n   | |____________________________________________________^\nhelp: Organize imports\n   |\n29 |     from collections.abc import Callable\n30 +\n31 |     from trader_domain.health_wire import CoreHealth\n   |\n\nFound 2 errors.\n[*] 1 fixable with the `--fix` option (1 hidden fix can be enabled with the `--unsafe-fixes` option).\n",
+    "stderr": ""
+  },
+  {
+    "goal": "shutdown-owner-goal",
+    "file": "tests/unit/service/test_core_shutdown_owner.py",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--check",
+      "--config",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-audit-close\\CRYPTO\\pyproject.toml",
+      "--stdin-filename",
+      "tests/unit/service/test_core_shutdown_owner.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "goal": "shutdown-owner-goal",
+    "file": "tests/unit/service/test_safety_shutdown_deadline.py",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-audit-close\\CRYPTO\\pyproject.toml",
+      "--stdin-filename",
+      "tests/unit/service/test_safety_shutdown_deadline.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "goal": "shutdown-owner-goal",
+    "file": "tests/unit/service/test_safety_shutdown_deadline.py",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--check",
+      "--config",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-audit-close\\CRYPTO\\pyproject.toml",
+      "--stdin-filename",
+      "tests/unit/service/test_safety_shutdown_deadline.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "goal": "shutdown-owner-goal",
+    "file": "src/trader/sys/service/app.py",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-audit-close\\CRYPTO\\pyproject.toml",
+      "--stdin-filename",
+      "src/trader/sys/service/app.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "goal": "shutdown-owner-goal",
+    "file": "src/trader/sys/service/app.py",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--check",
+      "--config",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-audit-close\\CRYPTO\\pyproject.toml",
+      "--stdin-filename",
+      "src/trader/sys/service/app.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "goal": "shutdown-owner-goal",
+    "file": "src/trader/sys/service/server.py",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-audit-close\\CRYPTO\\pyproject.toml",
+      "--stdin-filename",
+      "src/trader/sys/service/server.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "goal": "shutdown-owner-goal",
+    "file": "src/trader/sys/service/server.py",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--check",
+      "--config",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-audit-close\\CRYPTO\\pyproject.toml",
+      "--stdin-filename",
+      "src/trader/sys/service/server.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+]

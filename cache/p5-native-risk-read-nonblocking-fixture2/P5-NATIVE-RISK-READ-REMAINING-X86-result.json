@@ -1,0 +1,100 @@
+{
+  "head": "bbe785f00a4a84f1a7e4bc4086ac703b861fe3dd",
+  "archive_sha256": "cfbe32e3ead9de8bd65f760962ab582b8a4d8b3643962ae1af84f72146643676",
+  "file_count": 2037,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P5-NATIVE-RISK-READ-REMAINING-X86",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/service/test_native_risk_reads.py::test_same_actual_published_states_are_detached_and_read_only",
+    "tests/unit/service/test_native_risk_reads.py::test_closing_original_store_makes_captured_reader_unavailable",
+    "tests/unit/service/test_native_risk_reads.py::test_actual_foreign_writer_cannot_supply_service_risk_state",
+    "tests/unit/service/test_native_risk_reads.py::test_replaced_store_writer_refuses_even_an_identical_foreign_financial_head",
+    "tests/unit/service/test_native_risk_reads.py::test_foreign_runtime_or_publication_refused",
+    "tests/unit/service/test_native_risk_reads.py::test_changed_service_clock_and_replaced_publication_never_show_ready_data",
+    "tests/unit/service/test_native_risk_reads.py::test_actual_financial_head_deletion_refuses_old_ram_snapshot",
+    "tests/unit/service/test_native_risk_reads.py::test_missing_financial_table_is_translated_inside_store",
+    "tests/unit/service/test_native_risk_reads.py::test_wait_kind_or_value_drift_refuses_before_any_writer_call",
+    "tests/unit/service/test_native_risk_reads.py::test_real_writer_queue_timeout_returns_unavailable_without_financial_write",
+    "tests/unit/service/test_native_risk_reads.py::test_native_observer_refuses_unregistered_wait_shapes",
+    "tests/architecture/test_import_contracts.py",
+    "tests/architecture/test_tripwires.py"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-native-risk-read-nonblocking-fixture2\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P5-NATIVE-RISK-READ-REMAINING-X86",
+    "--",
+    "tests/unit/service/test_native_risk_reads.py::test_same_actual_published_states_are_detached_and_read_only",
+    "tests/unit/service/test_native_risk_reads.py::test_closing_original_store_makes_captured_reader_unavailable",
+    "tests/unit/service/test_native_risk_reads.py::test_actual_foreign_writer_cannot_supply_service_risk_state",
+    "tests/unit/service/test_native_risk_reads.py::test_replaced_store_writer_refuses_even_an_identical_foreign_financial_head",
+    "tests/unit/service/test_native_risk_reads.py::test_foreign_runtime_or_publication_refused",
+    "tests/unit/service/test_native_risk_reads.py::test_changed_service_clock_and_replaced_publication_never_show_ready_data",
+    "tests/unit/service/test_native_risk_reads.py::test_actual_financial_head_deletion_refuses_old_ram_snapshot",
+    "tests/unit/service/test_native_risk_reads.py::test_missing_financial_table_is_translated_inside_store",
+    "tests/unit/service/test_native_risk_reads.py::test_wait_kind_or_value_drift_refuses_before_any_writer_call",
+    "tests/unit/service/test_native_risk_reads.py::test_real_writer_queue_timeout_returns_unavailable_without_financial_write",
+    "tests/unit/service/test_native_risk_reads.py::test_native_observer_refuses_unregistered_wait_shapes",
+    "tests/architecture/test_import_contracts.py",
+    "tests/architecture/test_tripwires.py"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 2558.2518445999594,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P5-NATIVE-RISK-READ-REMAINING-X86",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-11-04T13:22:44.218467+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 163936,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 69.2,
+        "tail": "{\"files\": 2037, \"directories\": 183, \"skipped\": 0}",
+        "files": 2037,
+        "directories": 183,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 3.6,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 313.7,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 420
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "788559c786791b9b9f9bb175beeb50cbc9b4779d1543bac93aad7b0fb57370e1"
+}

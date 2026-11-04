@@ -1,0 +1,69 @@
+{
+  "state": "SOURCE_READY_STATIC_ONLY",
+  "parent_claim": "e0e0276bf",
+  "files": {
+    "src/trader/sys/service/safety_runtime.py": {
+      "sha256": "6ab45c866b6ec413d7ed5d5666abfac6b299aa2fbb8965f972094f8cedc7abf0",
+      "lines": 216,
+      "before_absent": true
+    },
+    "tests/unit/service/test_safety_runtime.py": {
+      "sha256": "800759693de3dbc9c9c77aeb5509a64fd634dcd681343d19e20637cfe93fed0a",
+      "lines": 180,
+      "before_absent": true
+    }
+  },
+  "total_changed_source_test_lines": 396,
+  "coordination_line_headroom_to_400": 4,
+  "SIZE": "396 source+test lines; actual final coordination/metadata may add at most4 lines, otherwise SIZE_HELD. No waiver.",
+  "APIs": [
+    "SafetyRuntime.open_existing(settings: Settings, store: ExecutionStoreRuntime, directory: Path) -> SafetyRuntime",
+    "SafetyRuntime.provision_fresh(settings: Settings, store: ExecutionStoreRuntime, directory: Path) -> SafetyRuntime",
+    "boot_id -> str; emergency -> SAME owned EmergencyJournal; control -> SAME actual ControlRuntime; close() -> None"
+  ],
+  "input_pins_receipt": {
+    "path": "readonly-inputs.json",
+    "sha256": "557017a138a9f6977cfd435d9589fe156f04f048ff93c8d4a47a9c806419b92b"
+  },
+  "AST_proof": {
+    "path": "AST-source-proof.json",
+    "sha256": "a8ce97c0cd442fbd1e7d3ce7fca7e45af508cc57048cd908fe8edf1e2ccca100"
+  },
+  "selectors": {
+    "path": "selectors.json",
+    "sha256": "f7ac6aad67900b30546b96313c264dff5e0c3176cc81274597aa8fe6baf3ee5b",
+    "functions": 6,
+    "cases": 9
+  },
+  "statics": {
+    "ruff": {
+      "path": "ruff-final-after-grammar.json",
+      "sha256": "2d0ed268886b13a46ae403c061e37c2f6d36a57f5d7b343f4556f6c0e2b26188",
+      "checks": 4,
+      "all_exit0": true
+    },
+    "mypy": {
+      "path": "mypy-final.json",
+      "sha256": "e14c863619c92943ade219205c29cf6caa0069a242a862b8487f4c99cb07289b",
+      "log_sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2",
+      "exit": 0,
+      "source_files": 2
+    },
+    "preserved_stops": [
+      "ruff-first.json",
+      "ruff-final.json (stale constructor refactor identifiers)",
+      "mypy-first.log (absent new shadow paths)",
+      "proof-first-stop.json (wrong lock filename)"
+    ]
+  },
+  "patch_sha256": "f030c6ed8683b006cf82c37b6cc12985d8eace09fbcf12467be45f24414eaa20",
+  "debt": [
+    "No pytest/native/gate executed. First nine meaningful Linux cases ROOT-owned.",
+    "Actual app/server/Admin/Engine composition remains unbound; parent owns fixed production /data/state/emergency caller.",
+    "Open-existing requires complete current-native-boot EJ/spares/companions; missing boot state HELD. Explicit E5/E13 initializer/recovery/rotation remains owner task.",
+    "Quiescent consumers required before close; captured EJ subject to actual owner closure; no hostile-memory/arbitrary-caller guarantee.",
+    "Protected proc pathname/UID/mode/held-FD proof is not privileged mount authenticity, crosscontainer, Core1001, Root approval, ARM or target proof.",
+    "Hung filesystem syscall preemption not promised; actual registered EJ/fallback timeout/latch unchanged.",
+    "No startup restore, GO LIVE, mint, new keys/grants/vault/P6 imports or automatic repair."
+  ]
+}

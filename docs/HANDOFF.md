@@ -9,10 +9,10 @@ historical entries are removed, user 2026-10-31).
 - 2026-10-31: نُظّف الملف بطلبك: حُذف كل ما انتهى والمراحل المغلقة والسجلات القديمة؛ التاريخ كامل في git.
 - المراحل المغلقة: ١–٣ منجزة في الخطة، والرابعة مكتملة ومدموجة عبر PR9. لم تُغلق بعد أي مرحلة من ٥ إلى ٢٠ إغلاقًا كاملًا.
 - الخامسة والسادسة عند كوديكس01a187fc بقرارك بعد توقف كلاودي، والعمل عليهما بالتوازي. تدقيق الإدارة دُمج؛ قراءات الإدارة وربطها بالخدمة نجح لها اختبار Linux بصلاحيات Core/Portal الفعلية، وبقية التكامل والتحقق مطلوبة. إصلاح تصفية المصادقة PR77 قيد فحوص الراوتر والبوابة الشاملة. لا إغلاق كامل بعد.
-- ROOT current2026-11-01: Audit76/orders78/history79/API80 VERIFIEDmainmerged. P6affected644PASSeach+failedcoldARM1PASS/source59e→0a983coordonly/review0cbdheld; native-rolecodeauthorsactive/full5/6OPEN. PR81factorye3 current633PASSeachx86d0ed/ARMb8b2/full2031pack+cleanupheld/source007eCLOSED0/full84309RUNNING. PR77union3a/2031/ZIPd711 currentx86680PASS2545/scopedstatic7GREEN/ARM22597+full74342RUNNING; PR81verifiedmergefirst. Obsoletefullsownerinterrupted3/143/unjudged/alllogsheld. Actualroles/RO/P0/SI9/finalSIZE/phasegates/mutations/releasesOPEN.
+- ROOT current2026-11-04: Userauthorizesallremainingphasestofullclosure/no routinequestions, savedwork/dependencyorder/gates/user-onlyacts preserved. PR81e3fullA+B46187PASS+heldskip1each/alltools0/32contracts/raw44ebbf+native633each/source007eclosed; finalreadinessreviewactive. PR77union3afullA+B46227PASS+heldskip1each/alltools0/32contracts/raw84cd+native680each; exact81verifiedmergefirst/finalreviewOPEN. Fills9aARM713PASS5817+x86713d5db/coordbridge/sourceheld; fullnewRUNNING. P6nativeparentREADY1840combinedlinesSIZE_HELD/notexecuted; source-reviewunfinishedafterusagelimit,resumedSAMEreviewer. Actualfull5–20OPEN.
 - السادسة ثم السابعة ثم الثامنة عند كوديكس01a187fc بقرارك (2026-10-30)؛ السابعة والثامنة مؤجلتان حتى تُغلق السادسة، وشغلهما المحفوظ باقٍ.
 - كيمي كود يساعد بطلبات محدودة (PR51 وPR61 وPR68)؛ حالة تشغيله في سطري متابعة كيمي في Now.
-- المراحل ٩–٢٠: فروعها وطلباتها محفوظة كما هي وتنتظر دورها بالترتيب.
+- المراحل ٩–٢٠: كوديكس01a187fc يستكمل العمل المحفوظ حتى الإغلاق الكامل بطلبك2026-11-04؛ تأتي بعد إكمال٥/٦ ثم٧ ثم٨ وفق الاعتمادات.
 - حاوية اختبار الراوتر trader-test تعمل بصورة الاختبار 0.1.3 مع دخول root للاختبار فقط (PR69)؛ كل اختبارات الجهاز على الراوتر حسب AGENTS.md، لا داخل حاوية المنتج.
 - الحسابات الستة للذكاء مسجّل دخولها في سياق trader على الراوتر؛ واجهة البورتال وتوصيلها لم يكتملا.
 - المنتج كله على Linux في حاويات CCR2116؛ اللابتوب للتطوير والبناء والفحوص والمزامنة فقط.
@@ -21,7 +21,7 @@ historical entries are removed, user 2026-10-31).
 
 - Phases 1-3 are recorded done in `.cache/ROADMAP.md` (d343cfd, 8ee887c); Phase 4 is complete and merged via PR9 (main bcdf167c2; report `docs/evidence/phase-4/report.md`). No phase from 5 to 20 is fully closed yet; bounded pieces already on main are listed by `gh pr list --repo prositesa/crypto --state merged`.
 
-## Now (current entries only; 2026-11-01)
+## Now (current entries only; 2026-11-04)
 
 - **P6 actual native Core1001/SBox1120 current STATUS CLAIM (ROOT01a187fc / win-naji):** HelperrolesREADYc42753d4/code6ac195a3/prepa699/670newlinesSIZE_HELD/scopedRuff+format+strictmypyPASS; helpercompleted/cache-only/sourceallactualnative metadata+separateprobe/realquery/1120modulecensus preserved. Parent4filesimplemented/Core-invocationfinishingpins/staticdebt; SAMEintegratedreviewactive/notnativeexecuted. Rootprojection2226fce04e9b/ZIP7bb78f54/base59e2227 bootstrapbodyexcluded/allincludedbytesheld. Closed2containersRW/RO/defaultPID/realgroup1110/same6slots/strictcleanup; actualreaderpid0refusalmustremainREDuntilcausalproof+reviewedremedy. NoPR/phase/P0/fullimage/actualinstalledapprovalclaim. NEXTfinalparentREADY/review/Rootboundednativebaseline.
 

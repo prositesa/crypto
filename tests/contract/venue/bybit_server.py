@@ -5,6 +5,9 @@
   sent), so this bridge reads the head and a bounded Content-Length body itself.
 * ``BybitStreamServer``: a loopback WebSocket on ``/v5/public/linear`` (DOC v5/ws/connect) whose
   sessions are ``PublicStream`` models; ``pump`` pushes data frames and applies the idle cut.
+* ``BybitPrivateStreamServer`` (MV16): a loopback WebSocket on ``/v5/private`` whose sessions are
+  ``PrivateStream`` models (auth, the private topics, the private pong); ``pump`` pushes the
+  venue's order, execution, position and wallet frames.
 * ``BybitTransport``: the native ``HttpTransport`` GET seam without I/O, so the product's read
   client runs against the model in memory; it grants no write and no production origin.
 """
@@ -28,8 +31,8 @@ from tests.contract.transport.fake_server import (
     http_response,
 )
 from tests.contract.transport.tls_material import TlsMaterial
-from tests.contract.venue.bybit_venue import FakeBybit, PublicStream
-from tests.contract.venue.bybit_wire_facts import PUBLIC_LINEAR_PATH, BybitRequest
+from tests.contract.venue.bybit_venue import FakeBybit, PrivateStream, PublicStream
+from tests.contract.venue.bybit_wire_facts import PRIVATE_PATH, PUBLIC_LINEAR_PATH, BybitRequest
 from tests.contract.venue.faults import WireFaultError
 from trader.adapters.base.transport import Deadlines, HttpRequest, HttpResponse
 from trader.adapters.base.transport.faults import (
@@ -209,6 +212,73 @@ class BybitStreamServer:
 
     async def pump(self) -> None:
         """Push every pending data frame; close the sessions the model has cut (idle, fault)."""
+        for stream, connection in self.sessions:
+            with contextlib.suppress(ConnectionClosed):
+                for frame in stream.poll():
+                    await connection.send(frame)
+                if stream.closed:
+                    await connection.close(stream.close_code or 1000)
+
+    async def stop(self) -> None:
+        if self._server is not None:
+            self._server.close()
+            await self._server.wait_closed()
+            self._server = None
+
+
+class BybitPrivateStreamServer:
+    """A loopback WebSocket of the private stream (MV16); one ``PrivateStream`` per connection."""
+
+    def __init__(self, venue: FakeBybit, *, tls: TlsMaterial | None = None) -> None:
+        self.venue = venue
+        self._tls = tls
+        self._server: Server | None = None
+        self.port = 0
+        self.sessions: list[tuple[PrivateStream, ServerConnection]] = []
+        self.refused_paths: list[str] = []
+
+    @property
+    def origin(self) -> str:
+        scheme = "wss" if self._tls is not None else "ws"
+        return f"{scheme}://{LOOPBACK}:{self.port}"
+
+    async def start(self) -> None:
+        self._server = await serve(
+            self._handle,
+            LOOPBACK,
+            0,
+            process_request=self._process,
+            compression=None,
+            ping_interval=None,
+            ping_timeout=None,
+            close_timeout=1.0,
+            max_size=2**20,
+            ssl=self._tls.server_context() if self._tls is not None else None,
+        )
+        self.port = self._server.sockets[0].getsockname()[1]
+
+    def _process(self, connection: ServerConnection, request: Request) -> Response | None:
+        if request.path != PRIVATE_PATH:
+            self.refused_paths.append(request.path)
+            return connection.respond(HTTPStatus.NOT_FOUND, "synthetic route refused
+")
+        return None
+
+    async def _handle(self, connection: ServerConnection) -> None:
+        stream = self.venue.connect_private()
+        self.sessions.append((stream, connection))
+        with contextlib.suppress(ConnectionClosed):
+            async for message in connection:
+                if not isinstance(message, str):
+                    continue
+                for reply in stream.receive(message):
+                    await connection.send(reply)
+                if stream.closed:
+                    await connection.close(stream.close_code or 1000)
+                    return
+
+    async def pump(self) -> None:
+        """Push every pending private frame; close the sessions the model has cut."""
         for stream, connection in self.sessions:
             with contextlib.suppress(ConnectionClosed):
                 for frame in stream.poll():

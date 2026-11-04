@@ -373,6 +373,7 @@ async def run_service(
     halted = asyncio.Event() if stop is None else stop
     health = HealthState(ports)
     owned = AsyncExitStack()
+    shutdown = owned
     owned.callback(ports.vault.close)
     owned.callback(ports.store.close)
     installed: tuple[signal.Signals, ...] = ()
@@ -418,10 +419,15 @@ async def run_service(
             socket_gid=ports.socket_gid,
             allowed_uids=frozenset(settings.bootstrap.ipc.allowed_peer_uids),
         )
-        owned.push_async_callback(server.close)
+        if type(server) is CoreServer:
+            server.after_quiescence(owned.aclose)
+            shutdown = AsyncExitStack()
+            shutdown.push_async_callback(server.close)
+        else:
+            owned.push_async_callback(server.close)
         await server.start()
         heartbeat = Heartbeat(Path(settings.bootstrap.paths.run_dir))
-        owned.callback(heartbeat.close)
+        shutdown.callback(heartbeat.close)
         health.service_state = "RUNNING"
         ports.log.emit("service", state="RUNNING")
         await _pulse(halted, heartbeat, health, settings.get(RUNTIME_HEARTBEAT_INTERVAL_S))
@@ -433,7 +439,7 @@ async def run_service(
         finally:
             try:
                 async with asyncio.timeout(settings.bootstrap.service.shutdown_timeout_s):
-                    await owned.aclose()
+                    await shutdown.aclose()
             finally:
                 for signum in installed:
                     asyncio.get_running_loop().remove_signal_handler(signum)

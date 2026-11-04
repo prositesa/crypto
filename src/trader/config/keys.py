@@ -2569,7 +2569,11 @@ EXEC_RETRY_ENTRY_ATTEMPTS: Final = int_key(
     source="P5 E11/N3: entries never retry automatically; a new entry is a new decision",
 )
 EXEC_RETRY_REDUCE_ONLY_ATTEMPTS: Final = int_key(
-    "exec.retry.reduce_only_attempts", default=3, ge=0, source=f"EXECUTION EX-42; {_E11}"
+    "exec.retry.reduce_only_attempts",
+    default=3,
+    ge=0,
+    le=99,  # AMEND4 physical client-id attempt is exactly two decimal digits.
+    source=f"EXECUTION EX-42; {_E11}",
 )
 EXEC_RETRY_BACKOFF_MS: Final[Key[tuple[int, ...]]] = Key(
     name="exec.retry.backoff_ms",

@@ -206,6 +206,25 @@ class RiskPublicationRepository:
         row = self.owner.call(self._read)
         return None if row is None else row.sha256
 
+    def observe_head(self, *, timeout_ms: int) -> str | None:
+        """Read the same verified financial head under the caller's remaining wait."""
+        if type(timeout_ms) is not int or timeout_ms <= 0:
+            raise AuditWriteError("DB_FINANCIAL_READ_WAIT_REQUIRED")
+        if (
+            type(self) is not RiskPublicationRepository
+            or set(vars(self)) != {"owner"}
+            or type(self.owner) is not WriterThread
+            or not native_method_matches(self.owner.call, self.owner, WriterThread.call)
+        ):
+            raise AuditWriteError("DB_FINANCIAL_NATIVE_OWNER_REFUSED")
+
+        def read(writer: WriterConnection) -> str | None:
+            require_full(writer)
+            row = RiskPublicationRepository._read(self, writer)
+            return None if row is None else row.sha256
+
+        return self.owner.call(read, wait_timeout_ms=timeout_ms)
+
     def native_binding(self) -> NativeFinancialStore:
         self._verify_native_owner()
         methods = (

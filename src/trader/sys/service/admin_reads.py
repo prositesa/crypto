@@ -1,25 +1,29 @@
-"""E17 safe LIVE orders/fills and audit metadata; other reads stay uncomposed."""
+"""E17 safe Store reads and optional actual authority; timestamps mean read time only."""
 
 from __future__ import annotations
 
 import asyncio
 import re
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Protocol
 
 from trader.admin.api.api import ReadResult
-from trader.store.audit_db import AuditIntegrityError
+from trader.store.audit_db import AuditIntegrityError, now
 from trader.store.errors import StoreError
 from trader.store.migrate import MigrationError
 from trader.store.repos.admin import AdminReadError, AdminReadRepository
 from trader.store.repos.base import RepositoryError
 from trader.store.writer_thread import WriterClosedError
+from trader.sys.control.authority import AuthorityState
 from trader_domain.admin_wire import (
+    MAX_ROWS,
     MAX_TEXT,
     AdminRequest,
     FillsListRequest,
     JournalTailRequest,
+    LiveStatusRequest,
     OrdersListRequest,
     ReadReply,
+    RiskStatusRequest,
     Row,
     Scalar,
     decode_request,
@@ -30,7 +34,11 @@ from trader_domain.contract_family import decimal_text
 from trader_domain.exchange_models import OrderKind, Side
 from trader_domain.exec_ids import Ownership
 from trader_domain.exec_machine import OrderState
+from trader_domain.risk_book import RiskScope
 from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_scope import ScopeKind
+from trader_domain.risk_state import DayLedger, RiskState, StateStatus, Trip
+from trader_domain.venues import VenueId
 
 if TYPE_CHECKING:
     from trader.store.repos.admin import JournalEntry
@@ -109,17 +117,106 @@ def _journal(value: JournalEntry) -> Row:
     )
 
 
+class RiskReadPort(Protocol):
+    def states(self) -> tuple[RiskState, ...] | None:
+        """Detached actual current native states; None when their owner cannot supply them."""
+        ...
+
+
+def _native_bool(value: object) -> bool:
+    return type(value) is bool
+
+
+def _risk_facts_are_native(state: RiskState) -> bool:
+    """Read exposed facts only; rebuilding a state would also rebuild working limits."""
+    if type(state) is not RiskState:
+        return False
+    try:
+        scope, day = state.scope, state.day
+        return (
+            type(state.book) is RiskBook
+            and type(scope) is RiskScope
+            and type(scope.kind) is ScopeKind
+            and (scope.venue is None or type(scope.venue) is VenueId)
+            and ((scope.kind is ScopeKind.VENUE) == (scope.venue is not None))
+            and _native_bool(state.durable)
+            and type(state.status) is StateStatus
+            and type(day) is DayLedger
+            and _native_bool(day.latched)
+            and type(state.trips) is tuple
+            and all(type(trip) is Trip for trip in state.trips)
+            and type(state.last_observed_ns) is int
+            and state.last_observed_ns >= 0
+        )
+    except AttributeError:
+        return False
+
+
+def _risk(source: RiskReadPort) -> tuple[Row, ...] | None:
+    states = source.states()
+    if states is None:
+        return None
+    if type(states) is not tuple or not 0 < len(states) <= MAX_ROWS:
+        raise AdminReadError("ADMIN_RISK_STATES_REFUSED")
+    rows: list[Row] = []
+    seen: set[tuple[str, str, str | None]] = set()
+    for state in states:
+        if not _risk_facts_are_native(state):
+            raise AdminReadError("ADMIN_RISK_STATE_REFUSED")
+        checked = state
+        scope = checked.scope
+        venue = None if scope.venue is None else scope.venue.value
+        key = (checked.book.value, scope.kind.value, venue)
+        if key in seen:
+            raise AdminReadError("ADMIN_RISK_SCOPE_DUPLICATE")
+        seen.add(key)
+        rows.append(
+            _row(
+                book=checked.book.value,
+                scope=scope.kind.value,
+                venue_id=venue,
+                durable=checked.durable,
+                status=checked.status.value,
+                day_latched=checked.day.latched,
+                trip_count=len(checked.trips),
+                last_observed_ns=checked.last_observed_ns,
+            )
+        )
+    return tuple(rows)
+
+
 class StoreAdminReads:
-    def __init__(self, owner: WriterThread, *, timeout_ms: int) -> None:
+    def __init__(
+        self,
+        owner: WriterThread,
+        *,
+        timeout_ms: int,
+        authority: AuthorityState | None = None,
+        risk: RiskReadPort | None = None,
+    ) -> None:
         if type(timeout_ms) is not int or timeout_ms <= 0:
             raise AdminReadError("ADMIN_READ_WAIT_REQUIRED")
+        if authority is not None and type(authority) is not AuthorityState:
+            raise AdminReadError("ADMIN_AUTHORITY_OWNER_REQUIRED")
         self._repository = AdminReadRepository(owner)
         self._timeout_ms = timeout_ms
+        self._clock = owner.clock
+        self._authority = authority
+        self._risk = risk
 
     async def read(self, request: AdminRequest) -> ReadResult | None:
         try:
             checked = decode_request(encode_request(request))
-            if not isinstance(checked, (OrdersListRequest, FillsListRequest, JournalTailRequest)):
+            if not isinstance(
+                checked,
+                (
+                    OrdersListRequest,
+                    FillsListRequest,
+                    JournalTailRequest,
+                    LiveStatusRequest,
+                    RiskStatusRequest,
+                ),
+            ):
                 return None
             if (
                 isinstance(checked, (OrdersListRequest, FillsListRequest))
@@ -135,11 +232,30 @@ class StoreAdminReads:
                 elif isinstance(checked, FillsListRequest):
                     fills = await self._repository.fills(checked.book, checked.limit)
                     result = ReadResult(fills.as_of_utc_ns, tuple(_fill(row) for row in fills.rows))
-                else:
+                elif isinstance(checked, JournalTailRequest):
                     journal = await self._repository.journal(checked.limit)
                     result = ReadResult(
                         journal.as_of_utc_ns, tuple(_journal(row) for row in journal.rows)
                     )
+                elif isinstance(checked, LiveStatusRequest):
+                    authority = self._authority
+                    if authority is None:
+                        return None
+                    result = ReadResult(
+                        now(self._clock),
+                        (
+                            _row(
+                                live_authorized=authority.live_authorized,
+                                stop_live=authority.stop_live_active,
+                                emergency=authority.emergency_active,
+                            ),
+                        ),
+                    )
+                else:
+                    risk_rows = None if self._risk is None else _risk(self._risk)
+                    if risk_rows is None:
+                        return None
+                    result = ReadResult(now(self._clock), risk_rows)
                 encode_reply(
                     ReadReply(
                         v=1,

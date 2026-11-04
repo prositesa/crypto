@@ -204,7 +204,7 @@ def production_ports(settings: Settings, descriptor: KeyDescriptor, log: JsonLog
         socket_gid=grp.getgrnam("coresock").gr_gid,
         log=log,
         brain_factory=production_brain,
-        server_factory=AdminServerFactory(store),
+        server_factory=AdminServerFactory(store, settings=settings),
     )
 
 
@@ -389,7 +389,7 @@ async def _start_brain(
         ports.log.emit("brain", state="REFUSED", reason="OWNER_OR_CONTEXT_UNAVAILABLE")
 
 
-async def run_service(
+async def run_service(  # noqa: PLR0915 -- One actual Core/Brain/shared-owner lifetime.
     settings: Settings,
     ports: ServicePorts,
     *,
@@ -400,6 +400,8 @@ async def run_service(
     halted = asyncio.Event() if stop is None else stop
     health = HealthState(ports)
     owned = AsyncExitStack()
+    shutdown = owned
+    brain_owned = owned
     owned.callback(ports.vault.close)
     owned.callback(ports.store.close)
     installed: tuple[signal.Signals, ...] = ()
@@ -445,11 +447,18 @@ async def run_service(
             socket_gid=ports.socket_gid,
             allowed_uids=frozenset(settings.bootstrap.ipc.allowed_peer_uids),
         )
-        owned.push_async_callback(server.close)
+        if type(server) is CoreServer:
+            brain_owned = AsyncExitStack()
+            server.before_disposal(brain_owned.aclose)
+            server.after_quiescence(owned.aclose)
+            shutdown = AsyncExitStack()
+            shutdown.push_async_callback(server.close)
+        else:
+            owned.push_async_callback(server.close)
         await server.start()
-        await _start_brain(settings, ports, owned, runtime.hub, runtime.exchange_time, server)
+        await _start_brain(settings, ports, brain_owned, runtime.hub, runtime.exchange_time, server)
         heartbeat = Heartbeat(Path(settings.bootstrap.paths.run_dir))
-        owned.callback(heartbeat.close)
+        shutdown.callback(heartbeat.close)
         health.service_state = "RUNNING"
         ports.log.emit("service", state="RUNNING")
         await _pulse(halted, heartbeat, health, settings.get(RUNTIME_HEARTBEAT_INTERVAL_S))
@@ -461,7 +470,7 @@ async def run_service(
         finally:
             try:
                 async with asyncio.timeout(settings.bootstrap.service.shutdown_timeout_s):
-                    await owned.aclose()
+                    await shutdown.aclose()
             finally:
                 for signum in installed:
                     asyncio.get_running_loop().remove_signal_handler(signum)

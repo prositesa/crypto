@@ -1609,3 +1609,11 @@ Claude should review Codex's work or take a separate part. He answered «خذ ج
 slice that touches none of Codex's files: mv-design MV11 (FakeBybit and FakeOKX, read side, tests only), then MV16
 (their write side), in its own worktree and branch, claimed on the HANDOFF board. Codex keeps Phase 5 ownership,
 E17 and its order (E17 before SI9); Claude's slice merges by the ordinary PR rule.
+
+## 2026-11-04 — Claude hands over to Codex when 1% of its weekly quota is left
+
+The user to Claude (session 85437152): «لما يكون باقي لك واحد بالميه فقط ارسلها لكوديكس يكمل من محل ماوقفت». This
+replaces the 2026-10-31 threshold of 2%: at 99% of the weekly quota used, Claude stops, commits what is finished,
+writes the exact state into HANDOFF (branch, heads, checks already passed on which tree, failures, the exact next
+command) and gives a ready-to-paste prompt so Codex continues the same work from that point without repeating
+passed checks.

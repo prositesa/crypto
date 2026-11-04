@@ -12,7 +12,7 @@ import socket
 import stat
 import struct
 from collections import deque
-from collections.abc import Callable, Collection
+from collections.abc import Awaitable, Callable, Collection
 from contextlib import suppress
 from dataclasses import dataclass
 from pathlib import Path
@@ -170,7 +170,14 @@ class CoreServer:
         self._writers: set[asyncio.StreamWriter] = set()
         self._inode: tuple[int, int] | None = None
         self._closing = False
-        self._close_lock = asyncio.Lock()
+        self._cleanup_task: asyncio.Task[None] | None = None
+        self._owned_shutdown: Callable[[], None] | None = None
+        self._before_shutdown: Callable[[], None] | None = None
+        self._after_quiescence: Callable[[], Awaitable[None]] | None = None
+        self._shutdown_registered = self._after_registered = self._start_attempted = False
+        self._close_complete = False
+        self._before_disposal: Callable[[], Awaitable[None]] | None = None
+        self._dependents_registered = False
 
     def bind_brain_admin(self, admin: BrainAdmin) -> None:
         if (
@@ -216,6 +223,39 @@ class CoreServer:
         async with asyncio.timeout(WRITE_TIMEOUT_S):
             await writer.drain()
         return True
+
+    def own_shutdown(
+        self, callback: Callable[[], None], *, before: Callable[[], None] | None = None
+    ) -> None:
+        """Adopt one synchronous resource close and captured RAM revocation."""
+        if not callable(callback):
+            raise TypeError("owned shutdown callback must be callable")
+        if before is not None and not callable(before):
+            raise TypeError("RAM shutdown callback must be callable")
+        if self._closing or self._start_attempted or self._shutdown_registered:
+            raise RuntimeError("owned shutdown already registered, started or closed")
+        self._owned_shutdown, self._before_shutdown = callback, before
+        self._shutdown_registered = True
+
+    def after_quiescence(self, callback: Callable[[], Awaitable[None]]) -> None:
+        """Adopt the service's borrowed-owner stack before start, without recursion."""
+        if not callable(callback):
+            raise TypeError("quiescence callback must be callable")
+        if self._closing or self._start_attempted or self._after_registered:
+            raise RuntimeError("quiescence callback already registered, started or closed")
+        self._after_quiescence, self._after_registered = callback, True
+
+    @property
+    def shutdown_debt(self) -> bool:
+        return self._closing and not self._close_complete
+
+    def before_disposal(self, callback: Callable[[], Awaitable[None]]) -> None:
+        """Retain dependent owners until they quiesce, before disposing shared safety."""
+        if not callable(callback):
+            raise TypeError("dependent cleanup must be callable")
+        if self._closing or self._start_attempted or self._dependents_registered:
+            raise RuntimeError("dependent cleanup already registered, started or closed")
+        self._before_disposal, self._dependents_registered = callback, True
 
     @property
     def path(self) -> Path:
@@ -272,6 +312,7 @@ class CoreServer:
     async def start(self) -> None:
         if self._server is not None or self._closing:
             raise RuntimeError("server already started or closed")
+        self._start_attempted = True
         await self._prepare_path()
         if self._closing:
             raise RuntimeError("server closed while preparing the endpoint")
@@ -338,8 +379,36 @@ class CoreServer:
         task.add_done_callback(self._tasks.discard)
 
     async def close(self) -> None:
-        async with self._close_lock:
-            await self._close_owned()
+        if type(self) is BrainServer:
+            async with self._close_lock:
+                await self._close_owned()
+            return
+        self._closing = True  # Stop admission before RAM revocation or consumer cancellation.
+        if self._cleanup_task is None:
+            self._cleanup_task = asyncio.create_task(self._finish_close())
+            self._cleanup_task.add_done_callback(self._observe_cleanup)
+        await asyncio.shield(self._cleanup_task)  # Once: the caller's deadline is authoritative.
+
+    @staticmethod
+    def _observe_cleanup(task: asyncio.Task[None]) -> None:
+        if not task.cancelled():
+            task.exception()  # Retain task/error/debt without an unobserved-task warning.
+
+    async def _finish_close(self) -> None:
+        before, self._before_shutdown = self._before_shutdown, None
+        if before is not None:
+            before()
+        await self._close_owned()
+        dependent, self._before_disposal = self._before_disposal, None
+        if dependent is not None:
+            await dependent()
+        callback, self._owned_shutdown = self._owned_shutdown, None
+        if callback is not None:
+            callback()
+        after, self._after_quiescence = self._after_quiescence, None
+        if after is not None:
+            await after()
+        self._close_complete = True
 
     async def _close_owned(self) -> None:
         self._closing = True

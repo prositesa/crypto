@@ -205,8 +205,10 @@ class StateDirectory:
         ):
             raise SinkFailureError("JOURNAL_FILE_REFUSED")
 
-    def acquire(self, name: str) -> int:
-        descriptor = self.file(name, os.O_RDWR | os.O_CREAT)
+    def acquire(self, name: str, *, existing_only: bool = False) -> int:
+        if type(existing_only) is not bool:
+            raise ValueError("journal native open mode required")
+        descriptor = self.file(name, os.O_RDWR | (0 if existing_only else os.O_CREAT))
         try:
             fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except OSError:
@@ -251,7 +253,10 @@ class EmergencyJournal:
         owner_uid: int,
         prealloc_mb: int,
         spare_files: int,
+        existing_only: bool = False,
     ) -> None:
+        if type(existing_only) is not bool:
+            raise ValueError("journal native open mode required")
         if type(boot_id) is not str or BOOT.fullmatch(boot_id) is None or ".." in boot_id:
             raise ValueError("journal boot identity refused")
         self.capacity = _positive(prealloc_mb) * MIB
@@ -264,10 +269,17 @@ class EmergencyJournal:
         self._lock = self._file = -1
         self._closed = self._broken = False
         try:
-            self._lock = self._directory.acquire(".journal.lock")
-            self._file = self._open_active()
+            self._lock = self._directory.acquire(".journal.lock", existing_only=existing_only)
+            self._file = (
+                self._directory.file(self.file_name, os.O_RDWR)
+                if existing_only
+                else self._open_active()
+            )
             self._reload()
-            self._prepare_spares()
+            if existing_only:
+                self._verify_spares()
+            else:
+                self._prepare_spares()
         except (OSError, ValueError, SinkFailureError):
             self.close()
             raise SinkFailureError("EMERGENCY_JOURNAL_UNAVAILABLE") from None
@@ -334,6 +346,17 @@ class EmergencyJournal:
             else:
                 return descriptor
         raise SinkFailureError("JOURNAL_NO_PREALLOCATED_SPARE")
+
+    def _verify_spares(self) -> None:
+        """Existing-only ownership never creates, reallocates or promotes a spare."""
+        for index in range(self.spare_files):
+            name = f".spare-{index}.ejl"
+            descriptor = self._directory.file(name, os.O_RDONLY)
+            try:
+                self._check_spare(_read_file(self._directory, name, descriptor, self.capacity))
+            finally:
+                os.close(descriptor)
+        self.spares_ready = True
 
     def _prepare_spares(self) -> None:
         for index in range(self.spare_files):

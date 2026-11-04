@@ -133,7 +133,33 @@ def test_non_linux_is_closed_before_any_owned_open(monkeypatch: pytest.MonkeyPat
     assert descriptors() == before
 
 
-def test_actual_target_kernel_walk_metadata_diagnostic() -> None:
+def test_actual_target_kernel_walk_has_native_procfs_custody() -> None:
     paths = ("/proc", "/proc/sys", "/proc/sys/kernel", "/proc/sys/kernel/random")
     observed = [(name, Path(name).stat().st_uid, oct(Path(name).stat().st_mode)) for name in paths]
-    assert all(uid == 0 and int(mode, 8) & 0o022 == 0 for _, uid, mode in observed), observed
+    assert len({uid for _, uid, _ in observed}) == 1, observed
+    assert all(int(mode, 8) & 0o022 == 0 for _, _, mode in observed), observed
+    for name in paths:
+        fd = os.open(name, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC | os.O_NOFOLLOW)
+        try:
+            boot._require_procfs(fd)
+        finally:
+            os.close(fd)
+
+
+def test_native_regular_file_cannot_supply_procfs_custody(tmp_path: Path) -> None:
+    path = tmp_path / "not-kernel-data"
+    path.write_bytes(b"550e8400-e29b-41d4-a716-446655440000\n")
+    fd = os.open(path, os.O_RDONLY | os.O_CLOEXEC | os.O_NOFOLLOW)
+    try:
+        with pytest.raises(SinkFailureError, match="SAFETY_NATIVE_PROCFS_REQUIRED"):
+            boot._require_procfs(fd)
+        assert os.fstat(fd).st_size == 37  # Caller still owns this descriptor.
+    finally:
+        os.close(fd)
+
+
+def test_closed_native_descriptor_cannot_supply_procfs_custody() -> None:
+    fd = os.open("/proc", os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC | os.O_NOFOLLOW)
+    os.close(fd)
+    with pytest.raises(SinkFailureError, match="SAFETY_NATIVE_PROCFS_REQUIRED"):
+        boot._require_procfs(fd)

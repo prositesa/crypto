@@ -156,8 +156,12 @@ class OMS:
     def __init__(self, journal: DbJournal) -> None:
         if type(journal) is not DbJournal or type(journal.owner) is not WriterThread:
             raise TypeError("an actual DbJournal and its single writer are required")
+        budget = journal.timeout_ms
+        if type(budget) is not int or budget <= 0:
+            raise ValueError("native positive read wait required")
         self._journal = journal
         self._owner = journal.owner
+        self._read_timeout_ms = budget
 
     def acknowledge(
         self, key: DispatchKey, order: OrderRecord, evidence: OrderEvidence
@@ -348,7 +352,7 @@ class OMS:
     def verify_native_owner(self, *, wait_timeout_ms: int | None = None) -> None:
         if (
             type(self) is not OMS
-            or set(vars(self)) != {"_owner", "_journal"}
+            or set(vars(self)) != {"_owner", "_journal", "_read_timeout_ms"}
             or type(self._journal) is not DbJournal
             or type(self._owner) is not WriterThread
             or self._journal.owner is not self._owner
@@ -366,17 +370,31 @@ class OMS:
             type(wait_timeout_ms) is not int or wait_timeout_ms <= 0
         ):
             raise ValueError("native positive read wait required")
+        if wait_timeout_ms is not None and wait_timeout_ms > self._read_budget():
+            raise OmsConflictError("OMS_READ_WAIT_CHANGED")
         wait = None if get_ident() == self._owner._owner else wait_timeout_ms  # noqa: SLF001 -- Actual native writer-thread identity.
         if wait is None:
             operation(require_full)
         else:
             operation(require_full, wait_timeout_ms=wait)
 
+    def _read_budget(self) -> int:
+        captured = self._read_timeout_ms
+        current = self._journal.timeout_ms if type(self._journal) is DbJournal else None
+        if (
+            type(captured) is not int
+            or captured <= 0
+            or type(current) is not int
+            or current != captured
+        ):
+            raise OmsConflictError("OMS_READ_WAIT_CHANGED")
+        return captured
+
     def prepare_fill(
         self, key: DispatchKey, order: OrderRecord, evidence: OrderEvidence
     ) -> PreparedFill:
         """Read original audited rows and native fill facts; publish no effect or authority."""
-        timeout = self._journal.timeout_ms if type(self._journal) is DbJournal else None
+        timeout = self._read_budget()
         self.verify_native_owner(wait_timeout_ms=timeout)
         if (
             type(key) is not DispatchKey
@@ -526,7 +544,7 @@ class OMS:
         REJECTED(NOT_SENT), its dispatch row closes NOT_SENT and the whole reservation is
         released in the same FULL financial transaction.
         """
-        timeout = self._journal.timeout_ms if type(self._journal) is DbJournal else None
+        timeout = self._read_budget()
         self.verify_native_owner(wait_timeout_ms=timeout)
         if (
             type(key) is not DispatchKey

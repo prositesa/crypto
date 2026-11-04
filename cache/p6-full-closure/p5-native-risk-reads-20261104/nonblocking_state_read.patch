@@ -1,0 +1,51 @@
+*** Begin Patch
+*** Update File: C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/src/trader/risk/durable_repository.py
+@@
+     def financial_digest(self) -> str:
+@@
+         with self._publication:
+             return self._digest
++
++    def try_read_states(self, book: RiskBook) -> tuple[str, tuple[RiskState, ...]] | None:
++        """Detached states of one immutable root, or unavailable while publishing."""
++        if type(book) is not RiskBook:
++            raise InvalidCommit("exact RiskBook required")
++        if not self._publication.acquire(blocking=False):
++            return None
++        try:
++            current, digest = self._root.books.get(book), self._digest
++        finally:
++            self._publication.release()
++        if current is None:
++            return None
++        return digest, tuple(durable_state(state) for state in current.states)
++
++    def digest_is_current(self, digest: str) -> bool:
++        """No waiting on a publisher, including the final read-side version check."""
++        if type(digest) is not str or not self._publication.acquire(blocking=False):
++            return False
++        try:
++            return self._digest == digest
++        finally:
++            self._publication.release()
+*** Update File: C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/src/trader/sys/service/native_risk_reads.py
+@@
+-            digest = self._repository.financial_digest()
+-            snapshot = self._repository.read(RiskBook.LIVE)
++            snapshot = self._repository.try_read_states(RiskBook.LIVE)
+             now = self._clock.monotonic_ns()
+-            if type(now) is not int or not started <= now < deadline:
++            if snapshot is None or type(now) is not int or not started <= now < deadline:
+                 return None
++            digest, states = snapshot
+@@
+-                or snapshot is None
+-                or self._repository.financial_digest() != digest
++                or not self._repository.digest_is_current(digest)
+                 or self._store.observe_head(timeout_ms=remaining_ms) != digest
+-                or self._repository.financial_digest() != digest
++                or not self._repository.digest_is_current(digest)
+@@
+-            return snapshot.states if type(finished) is int and now <= finished <= deadline else None
++            return states if type(finished) is int and now <= finished <= deadline else None
+*** End Patch

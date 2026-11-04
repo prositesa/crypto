@@ -1,0 +1,43 @@
+{
+  "state": "SOURCE_READY_DEPENDENCY_AND_GATES_PENDING",
+  "authorized_by_parent_claim": "6c55cf69b follow-on separate revision",
+  "original_ready_sha256": "ec0bd7d7cdde7000b2816782d969958b91f28bdc45270da530ff529604fd0523",
+  "authority_dependency": {
+    "ready": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-e16-authority-lifetime-20261104\\SOURCE_READY.json",
+    "sha256": "179303b984251a14123b4ad896430fdbe87d0aa07d16d2b8215b482e39ad1442",
+    "source_sha256": "c6919b1b9caf08757b08e417058b54af2c980d08678323ad3d3968b432794f19"
+  },
+  "files": {
+    "src/trader/sys/service/control_runtime.py": {
+      "sha256": "9a2f1a8aebaed5b30662ad0772cafb0539279302121b310495039445e43d2da4",
+      "lines": 120,
+      "ast_sha256": "d85eff306088c2be13faa165ac34f803184a98afa80d8ff65a612c53546afac1"
+    },
+    "tests/unit/service/test_control_runtime.py": {
+      "sha256": "38959ca31093734d640063847d69ca198d08976d62cebef82b87117f3a76ef67",
+      "lines": 212,
+      "ast_sha256": "c27559a6d58991777aeb1e1ab4b2fda146d123f58a9b35398dcb73547b0f5638"
+    }
+  },
+  "size": {
+    "source": 120,
+    "test": 212,
+    "coord_allowance": 4,
+    "total_with_coord": 336
+  },
+  "cases": 10,
+  "api": "same ControlRuntime public API; close permanently ends the actual captured AuthorityState before owned fallback close, with no durable consent burn",
+  "checks": "AST exact other-method/test preservation, literal/reserved-param checks and formatter only; Root runs lint/mypy/native/gates",
+  "evidence": {
+    "source-pins.json": "f4911efde1ed9db3b32bac03b8d522aea52df63284a72caa00bf562af323cb7b",
+    "proof.json": "dd922a86012e75befd86612fa0cc79f412429ccabfb20537fb7cc9897cf63d8d",
+    "selectors.json": "93628bfba9ec16cc5bce2884aea537ed3191dabee7524b05bdb446aa9bea295b"
+  },
+  "remaining": [
+    "AuthorityState dependency must be integrated/qualified first or in exact static overlay",
+    "Fallback repair/native qualification",
+    "Actual service owns quiescence and must close ControlRuntime before borrowed Store/EJ; no automatic foreign-owner close monitoring",
+    "Whole-service/engine/Admin default-factory binding and Core1001/ARM proof OPEN",
+    "No hard syscall-preemption or new timing/authority/config claim"
+  ]
+}

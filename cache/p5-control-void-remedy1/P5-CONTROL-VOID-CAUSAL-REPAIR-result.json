@@ -1,0 +1,76 @@
+{
+  "head": "9cb7b6741e615205d6d821f89cc0ccd9abd043ab",
+  "archive_sha256": "a89b48b9ec0ed499575c629e41fa2620585a754d3c322aed2d114d6a1b9e238d",
+  "file_count": 2041,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P5-CONTROL-VOID-CAUSAL-REPAIR",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/service/test_control_fallback.py::test_first_temp_allocation_failure_cannot_revive_actual_voided_authority"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-control-void-remedy1\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P5-CONTROL-VOID-CAUSAL-REPAIR",
+    "--",
+    "tests/unit/service/test_control_fallback.py::test_first_temp_allocation_failure_cannot_revive_actual_voided_authority"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 1990.9550178000936,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P5-CONTROL-VOID-CAUSAL-REPAIR",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-11-04T12:09:43.317770+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 89732,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 79.9,
+        "tail": "{\"files\": 2041, \"directories\": 183, \"skipped\": 0}",
+        "files": 2041,
+        "directories": 183,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 4.2,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 5.4,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 1
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "f1873176dfd3ff687ff9a7395dda8e48164013ff4b1cf03e2037f028cadf0ac0"
+}

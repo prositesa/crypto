@@ -1,0 +1,95 @@
+{
+  "old_function_normalization": [
+    {
+      "function": "__init__",
+      "AST_identical_after_exact_lock_closed_guard_normalization": true
+    },
+    {
+      "function": "live_authorized",
+      "AST_identical_after_exact_lock_closed_guard_normalization": true
+    },
+    {
+      "function": "lva",
+      "AST_identical_after_exact_lock_closed_guard_normalization": true
+    },
+    {
+      "function": "stop_live_active",
+      "AST_identical_after_exact_lock_closed_guard_normalization": true
+    },
+    {
+      "function": "emergency_active",
+      "AST_identical_after_exact_lock_closed_guard_normalization": true
+    },
+    {
+      "function": "venue_authorized",
+      "AST_identical_after_exact_lock_closed_guard_normalization": true
+    },
+    {
+      "function": "vau",
+      "AST_identical_after_exact_lock_closed_guard_normalization": true
+    },
+    {
+      "function": "_grant",
+      "AST_identical_after_exact_lock_closed_guard_normalization": true
+    },
+    {
+      "function": "go_live",
+      "AST_identical_after_exact_lock_closed_guard_normalization": true
+    },
+    {
+      "function": "restore",
+      "AST_identical_after_exact_lock_closed_guard_normalization": true
+    },
+    {
+      "function": "mint_venue",
+      "AST_identical_after_exact_lock_closed_guard_normalization": true
+    },
+    {
+      "function": "_durable_void",
+      "AST_identical_after_exact_lock_closed_guard_normalization": true
+    },
+    {
+      "function": "_drop_lva",
+      "AST_identical_after_exact_lock_closed_guard_normalization": true
+    },
+    {
+      "function": "record_reducing",
+      "AST_identical_after_exact_lock_closed_guard_normalization": true
+    },
+    {
+      "function": "void",
+      "AST_identical_after_exact_lock_closed_guard_normalization": true
+    },
+    {
+      "function": "check_ceilings",
+      "AST_identical_after_exact_lock_closed_guard_normalization": true
+    }
+  ],
+  "outside_AuthorityState_AST_unchanged_except_RLock_import": true,
+  "whole_method_critical_sections": [
+    "go_live",
+    "restore",
+    "mint_venue"
+  ],
+  "permanent_closed_getters": [
+    "live_authorized",
+    "lva",
+    "venue_authorized",
+    "vau"
+  ],
+  "stop_and_emergency_safety_status_semantics_unchanged": true,
+  "reentrancy_fences": "before/after grant audit calls; stopped instance cannot regain RAM authority even if audit reenters end_lifetime",
+  "end_call_targets": [
+    "self._vau.clear"
+  ],
+  "no_end_audit_fallback_clock_config_or_void_calls": true,
+  "cooperative_scope": "In-process actual callers and injected audit ports; not arbitrary object-memory mutation or syscall preemption. Existing actual port budgets remain their responsibility.",
+  "size": {
+    "authority_added": 118,
+    "authority_removed": 69,
+    "new_tests": 172,
+    "all_changed_source_tests": 359,
+    "coord_allowance": 4,
+    "total_with_coord": 363
+  }
+}

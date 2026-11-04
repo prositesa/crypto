@@ -1,0 +1,22 @@
+[
+  {
+    "selector": "tests/unit/control/test_authority_lifetime.py::test_idempotent_end_has_no_port_calls_or_durable_void_and_new_instance_can_restore",
+    "cases": 1,
+    "ast_sha256": "f45a76c017150151ccbf805b70d70101cb961944225e95ed5864c024269ee360"
+  },
+  {
+    "selector": "tests/unit/control/test_authority_lifetime.py::test_ended_instance_cannot_grant_and_preserves_history",
+    "cases": 3,
+    "ast_sha256": "26ceeadbae2862f5fe1a49af19c8e99b798388f0a79158b3d80ab6b4ddd7db2a"
+  },
+  {
+    "selector": "tests/unit/control/test_authority_lifetime.py::test_end_waits_for_whole_inflight_grant_and_never_returns_before_ram_cleared",
+    "cases": 3,
+    "ast_sha256": "2a48ac5c4c7ca99b011d85b751f81c9430f9578a1c147af2310ad2067b198457"
+  },
+  {
+    "selector": "tests/unit/control/test_authority_lifetime.py::test_reentrant_audit_end_cannot_be_followed_by_ram_revival",
+    "cases": 3,
+    "ast_sha256": "78b13d45301314717b0706246d7378bf5571af9398ab0a4df38d0ab4c8423d71"
+  }
+]

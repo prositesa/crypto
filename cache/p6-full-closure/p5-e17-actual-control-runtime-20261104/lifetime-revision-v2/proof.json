@@ -1,0 +1,19 @@
+{
+  "original_ec0b_whole_packet_unchanged": true,
+  "all_source_methods_except_close_identical": true,
+  "close": "mark owner closed, then actual end_lifetime, finally release only owned fallback; no borrowed Store/EJ close or durable void",
+  "close_call_order_exact": [
+    "self._authority.end_lifetime",
+    "self._fallback.close"
+  ],
+  "all_test_functions_except_named_lifetime_constraint_identical": true,
+  "named_test_delta": "Existing captured-reference assertion strengthened from live_authorized true (old limitation) to live_authorized false AND lva None; existing audit rows/sequence/no-durable-void and closed getter assertions retained",
+  "all_selectors_parameters_unchanged": true,
+  "no_tests_or_candidate_imports_executed": true,
+  "size": {
+    "source": 120,
+    "test": 212,
+    "coord_allowance": 4,
+    "total_with_coord": 336
+  }
+}

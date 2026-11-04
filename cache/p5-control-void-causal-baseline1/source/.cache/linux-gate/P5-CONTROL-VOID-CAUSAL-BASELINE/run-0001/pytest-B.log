@@ -1,0 +1,61 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_control_fallback_temp_failure.py::test_first_temp_allocation_failure_cannot_revive_actual_voided_authority
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___ test_first_temp_allocation_failure_cannot_revive_actual_voided_authority ___
+
+storage = (<trader.execution.ejournal.EmergencyJournal object at 0x7e71f2e4a510>, <trader.sys.service.control_fallback.ControlFa...ha256': 'fee96d3963cbdfe9b3d09c24a7acaa212a192f665ebe5824f0b3da8085920f5d'}, 'SYSTEM')], down=False, unreadable=False))
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7e71f2e8d350>
+
+    def test_first_temp_allocation_failure_cannot_revive_actual_voided_authority(
+        storage: tuple[EmergencyJournal, ControlFallback, RecordingAudit],
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        owner, fallback, audit = storage
+        state = AuthorityState(audit=audit, fallback=fallback, clock=owner.clock)
+        built = package()
+        record = state.go_live(consent=consent(built), package=built, actor="HUMAN")
+        original, attempts = os.open, 0
+    
+        def fail_first_temp(
+            path: str | bytes | PathLike[str] | PathLike[bytes],
+            flags: int,
+            mode: int = 0o777,
+            *,
+            dir_fd: int | None = None,
+        ) -> int:
+            nonlocal attempts
+            if path == ".control-notes.pending" and flags & os.O_EXCL and not attempts:
+                attempts += 1
+                raise OSError(errno.ENOSPC, "DATA first TEMP allocation failure")
+            return original(path, flags, mode, dir_fd=dir_fd)
+    
+        audit.down = True
+        monkeypatch.setattr(os, "open", fail_first_temp)
+        receipt = state.void(VoidReason.STOP_LIVE, actor="HUMAN")
+        assert not state.live_authorized
+        assert not receipt.outcome.fallback_noted
+        assert attempts == 1
+        fallback.close()
+        audit.down = False
+        try:
+            restarted_fallback = ControlFallback(owner, timeout_ms=500)
+        except SinkFailureError:
+            return  # Genuine startup history refusal cannot construct a restoring owner.
+        try:
+            restarted = AuthorityState(audit=audit, fallback=restarted_fallback, clock=owner.clock)
+>           assert not restarted.restore(
+                record, recovery_passed=True, current_consent_id=record.consent_id
+            )
+E           AssertionError: assert not True
+E            +  where True = restore(LiveAuthorization(lva_id='lva_YC5MAY12E1D0P6A6XWMY2S1HY9', consent_id='con_01TEST', package_sha256='fdf8602adf6fdff06febe00db60352582eb6bf0299713783b5629914ebbc04f9', minted_utc_ns=1800000000000000000, record_sha256='fee96d3963cbdfe9b3d09c24a7acaa212a192f665ebe5824f0b3da8085920f5d'), recovery_passed=True, current_consent_id='con_01TEST')
+E            +    where restore = <trader.sys.control.authority.AuthorityState object at 0x7e71f46a1bd0>.restore
+E            +    and   'con_01TEST' = LiveAuthorization(lva_id='lva_YC5MAY12E1D0P6A6XWMY2S1HY9', consent_id='con_01TEST', package_sha256='fdf8602adf6fdff06febe00db60352582eb6bf0299713783b5629914ebbc04f9', minted_utc_ns=1800000000000000000, record_sha256='fee96d3963cbdfe9b3d09c24a7acaa212a192f665ebe5824f0b3da8085920f5d').consent_id
+
+tests/unit/service/test_control_fallback_temp_failure.py:60: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_control_fallback_temp_failure.py::test_first_temp_allocation_failure_cannot_revive_actual_voided_authority
+1 failed in 1.81s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-04T11:30:38.038842+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 90304, "steps": {"snapshot": {"exit": 0, "seconds": 27.3, "tail": "{\"files\": 2042, \"directories\": 183, \"skipped\": 0}", "files": 2042, "directories": 183, "skipped": 0}, "install": {"exit": 0, "seconds": 3.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 4.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_control_fallback_temp_failure.py::test_first_temp_allocation_failure_cannot_revive_actual_voided_authority", "kind": "failed", "fingerprint": "5ea54f58ff3c8e74a916cf4a5c7e125b610dface23648bdcaf352962ac612147", "lines": ["E           AssertionError: assert not True", "E            +  where True = restore(LiveAuthorization(lva_id='lva_YC5MAY12E1D0P6A6XWMY2S1HY9', consent_id='con_01TEST', package_sha256='fdf8602adf6fdff06febe00db60352582eb6bf0299713783b5629914ebbc04f9', minted_utc_ns=1800000000000000000, record_sha256='fee96d3963cbdfe9b3d09c24a7acaa212a192f665ebe5824f0b3da8085920f5d'), recovery_passed=True, current_consent_id='con_01TEST')", "E            +    where restore = <trader.sys.control.authority.AuthorityState object at 0x?>.restore", "E            +    and   'con_01TEST' = LiveAuthorization(lva_id='lva_YC5MAY12E1D0P6A6XWMY2S1HY9', consent_id='con_01TEST', package_sha256='fdf8602adf6fdff06febe00db60352582eb6bf0299713783b5629914ebbc04f9', minted_utc_ns=1800000000000000000, record_sha256='fee96d3963cbdfe9b3d09c24a7acaa212a192f665ebe5824f0b3da8085920f5d').consent_id"]}], "skips": {}, "skip_ids": {}}}}}

@@ -1,0 +1,61 @@
+{
+  "state": "SOURCE_READY_SERVICE_WIRING_HELD_LIFETIME_CONSTRAINT",
+  "declared_claim_commit": "adb6887c9",
+  "claim_read_sha256": "e2b9853cb8d9ccebf1507106f5d8f5a301263ea1fb95c4254e95178a4886036e",
+  "source_basis": "Root p5-audit-close actual existing owners; declared fallback9cb dependency, exact file hashes in readonly-inputs. No Git actions by author.",
+  "files": {
+    "src/trader/sys/service/control_runtime.py": {
+      "sha256": "1ed45f5612f079d14282427425c7e187aa5f9048472e77943415e587a7e89d3f",
+      "lines": 118,
+      "ast_sha256": "6408c90644c8909a9002bb0f154e25a7d259bbedc846adb46aa752c0ae6d6074",
+      "target_absent_CAS": true
+    },
+    "tests/unit/service/test_control_runtime.py": {
+      "sha256": "40386ec92711a131298905dbe3a56a9c040e2e6f70c3125aeeed834aa2514d3c",
+      "lines": 212,
+      "ast_sha256": "882534abb44ac1d20c4e5e7a2ccab8d1a2175ac592b228859f86d88104f4df4e",
+      "target_absent_CAS": true
+    }
+  },
+  "cases": 10,
+  "functions": 8,
+  "size": {
+    "source": 118,
+    "tests": 212,
+    "coordination_allowance": 4,
+    "total_with_allowance": 334
+  },
+  "api": [
+    "ControlRuntime(store: actual ExecutionStoreRuntime, emergency: actual EmergencyJournal, clock: same Clock)",
+    "authority -> actual AuthorityState, only after rechecking borrowed native owners and durable readback",
+    "close() revokes own getter and closes only owned fallback; borrowed Store/EJ not closed; no shutdown void or durable consent burn"
+  ],
+  "required_existing_source_delta_if_absolute_escaped_reference_revocation_required": {
+    "path": "src/trader/sys/control/authority.py",
+    "proposal": "Explicit permanent RAM-only end_lifetime API that clears LVA/VAU/read authorization and rejects future grants/restore on that instance, without audit void rows, new VoidReason, or durable consent revocation. ControlRuntime would invoke before closing fallback. Actual consumers must quiesce before borrowed Store/EJ closes.",
+    "implemented_here": false,
+    "why": "Existing methods offer durable voids, which are incorrect for normal shutdown; current escaped AuthorityState.live_authorized can remain true. No private-field mutation or wrong void workaround used."
+  },
+  "checks": {
+    "AST_and_reserved_param": "PASS",
+    "Ruff_format": "SUCCESS",
+    "Ruff_lint": "NOT_RUN_ROOT_OWNED",
+    "strict_mypy": "NOT_RUN_ROOT_OWNED",
+    "native_pytest_gates": "NOT_RUN_ROOT_OWNED"
+  },
+  "evidence": {
+    "source-pins.json": "f2c09dcaf5f0ad4e7f61263e144e3dd5c6c664ad4e97e8ecfaaa888805fa93ff",
+    "readonly-inputs.json": "95b395400c416f3d7a7679ffea6bd6be159942addad738609a57e0412e5ed97e",
+    "selectors.json": "dcdd87da21daecedcb02b5734a316fe45f6fc73549bab55dc0a0544ecd9dbcfb",
+    "scope-proof.json": "b3a03d412a35a190fe5b309b403a44ace767d2a3769f7e2c9a13fe11ad1b3c22"
+  },
+  "remaining": [
+    "Root static/native and integrated review",
+    "Fallback repair qualification before composition adoption",
+    "Actual app/admin/execution service wiring and native Core1001/ARM acceptance OPEN",
+    "Absolute escaped-reference lifetime enforcement requires the described existing-source change or strict quiescent lifetime ownership; no full fail-closed service claim",
+    "Synchronous native file operations and existing future wait budgets do not establish hard syscall preemption or one total constructor deadline",
+    "No production approval, LIVE consent, target readiness, E16/E17/P5 closure claimed"
+  ],
+  "scope": "Two NEW cache candidate files only; no WT/Git/HANDOFF/manifest/extra modules/agents/native operations."
+}

@@ -1,0 +1,14 @@
+{
+  "parent_claim_commit": "adb6887c9",
+  "owner": "ROOT01a187fc / p6_helper_runtime / win-naji",
+  "canonical_handoff_sha256": "c9e434a30fb535caa8b84fe7396451319b77020fcd0833f2141159150892114f",
+  "scope": [
+    "NEW src/trader/sys/service/control_runtime.py",
+    "NEW tests/unit/service/test_control_runtime.py"
+  ],
+  "effective_plan": "P5a370 E16/E17 AM3+AM5 QSI3A3",
+  "source_only_cache": true,
+  "prewrite_read_stops": [
+    "Task directory did not yet exist while reading borrowed-owner inputs; no source was written before current tracked HANDOFF claim was visible."
+  ]
+}

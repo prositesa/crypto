@@ -1,0 +1,157 @@
+{
+  "format": "same-integrated-new-source-review.v1",
+  "at_utc": "2026-11-04T12:05:07.886316+00:00",
+  "reviewer": "/root/p7_integrated_review",
+  "status": "OPEN_SOURCE_FINDINGS_ROOT_ACCEPTED_PINNED_REPAIR_AND_NATIVE_PENDING",
+  "merge_ready": false,
+  "phase_closed": false,
+  "scope": "One new read-only view of an existing actual DurableRiskPublication bound to the same native ExecutionStoreRuntime. No runtime composition, new financial state, working limits, grants or trading authority is supplied.",
+  "source": {
+    "head": "d1a973f3131a35582ba10e6e4be663c1167fd8de",
+    "file_count": 2037,
+    "ZIP_sha256": "deae0fadb5a5b14b9051f667562013bce8995ce647d94225c576377df31bcbfb",
+    "manifest_sha256": "e1395545fe35deaae576fc33cbe131d8f86df7b8147c683ea3207315800dbe20",
+    "source_committed_receipt_sha256": "e9db487b2271ef32910a8a749613ccebccfac863a6e54e61c212e86c91bcbb79",
+    "pins": {
+      "src/trader/store/repos/risk_publication.py": "a01fa5e6fe678496f7044395208b7a7ce95e6776e520d96530e9f5a9f6d40908",
+      "src/trader/sys/service/native_risk_reads.py": "24e4945e96c567a0580671f47ce16a64cfaa02a642f6171b6eec047e7193461f",
+      "tests/unit/service/test_native_risk_reads.py": "459c24609745ce92e4dba3f63fd79449ce8a5a62c40ae85378476f6cf409d25a"
+    },
+    "readonly_dependency_pins": {
+      "src/trader/store/runtime.py": "f1723706fdeaae1bfff32002ce7102182ac9414ae41bc9d22a913cb43de94609",
+      "src/trader/store/writer_thread.py": "f2220c640c3e935731ce78ac45b12288583648f1e4ca66f045ddf29a1221ee56",
+      "src/trader/sys/service/risk_wiring.py": "e5299b766c87f9f2dc87b4e604a522e9ac08fdca61c4d8567e52956a26e5aa0f",
+      "src/trader/risk/durable_repository.py": "73c663c37792ef4124ac7740c95fb8a86e28e87a797566b4d0d9c2f44344567b",
+      "src/trader_domain/risk_state.py": "0797ee10ea935f3bb3cb79c9cf009bb296ab557aa5260a82fb5be829f9d9fe1a",
+      "tests/unit/execution/test_reservations_handoff.py": "bc8cf1986fc2d3e8f2b12e9d05aae72d1d7c4aaaed939282c4e3d66612175649",
+      "pyproject.toml": "ce01fa674d0aaeaeabf70686ed79059981547f4b208a4de8b149c80662582ee6"
+    },
+    "all_scoped_current_frozen_hashes_held": true,
+    "clean_committed_freeze": true,
+    "source_basis": "committed Git tree only; separately-owned uncommitted files excluded"
+  },
+  "unchanged_repository_proof": {
+    "prior_source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-current-main84-affected1\\source\\src\\trader\\store\\repos\\risk_publication.py",
+    "prior_sha256": "07dd87807ec5b2d1746642cb785467bcccdda1e2a3a22b90ea1f457ac7448f05",
+    "whole_current_module_AST_exact_after_removing_only_new_observe_head": true,
+    "all_existing_method_signatures_bodies_defaults_and_import_AST_held": true,
+    "new_observer": "Exact caller positive-native-int timeout, actual WriterThread/call method provenance, require_full and class-owned existing verified _read; no new SQL/write operation or financial algorithm."
+  },
+  "findings": [
+    {
+      "id": "P5-NATIVE-RISK-READS-01",
+      "severity": "MAJOR",
+      "status": "SOURCE_CONFIRMED_ARCHITECTURE_BOUNDARY_VIOLATION",
+      "path": "src/trader/sys/service/native_risk_reads.py",
+      "lines": "8,82-87",
+      "title": "The service imports SQLite despite the existing Store-only SQL boundary",
+      "evidence": "native_risk_reads.py imports sqlite3 and catches sqlite3.Error. Frozen pyproject.toml:383-389 AR-R-01-SQL includes trader.sys and forbids direct sqlite3 imports; no exception is present. The narrow static Ruff/mypy checks do not prove import-linter acceptance.",
+      "minimal_fix": "Translate native sqlite3.Error inside Store observe_head at the SQL boundary to its existing appropriate AuditWriteError/Store failure, preserve no raw exception leakage, and remove the service sqlite3 dependency. Do not exempt the module or weaken the import contract.",
+      "test_obligation": "Run current affected import-linter/architecture scope after the source fix and a meaningful actual SELECT-failure refusal control. If a native SQLite interruption is used, restore the progress hook in finally; do not drop protected AuditLog tables or relax authorizers."
+    },
+    {
+      "id": "P5-NATIVE-RISK-READS-02",
+      "severity": "MAJOR",
+      "status": "STATIC_CAUSAL_PATH_NEEDS_FOCUSED_WITNESS",
+      "path": "src/trader/sys/service/native_risk_reads.py",
+      "lines": "27-48,51-59",
+      "title": "Mutable runtime timeout can widen the original registered read budget after reader creation",
+      "evidence": "The constructor pins owner/repository/store/clock but not journal_timeout_ms. states deadline uses current runtime.journal_timeout_ms at54; runtime.core_writer at59 independently passes the same mutable field to WriterThread.call (runtime.py:73-79). A later larger native int increases both permitted wait and deadline. None/string can fail arithmetic before try; bool/nonpositive fields can raise uncaught ValueError from native writer. Unlike clock/store drift, this input has no unchanged kind/value fence.",
+      "minimal_fix": "Capture and validate the intended registered native-int positive budget when establishing this reader. Reject changed kind/value before any blocking writer access; derive one deadline and remaining waits only from that captured cap. Ensure owner validation cannot secretly consume a widened or reset budget. No new configuration/default or larger limit.",
+      "test_obligation": "After constructing from the actual handoff runtime/publication, change only this metadata field to a larger int and invalid same-value bool/nonint/nonpositive shapes; require unavailable with no broadened native wait. Preserve healthy unchanged-budget reads and the actual writer-queue timeout/no-write control. Runtime/financial identity remains real, not mocked."
+    },
+    {
+      "id": "P5-NATIVE-RISK-READS-03",
+      "severity": "MAJOR",
+      "status": "STATIC_CAUSAL_PATH_NEEDS_FOCUSED_WITNESS",
+      "path": "src/trader/sys/service/native_risk_reads.py",
+      "lines": "67-78",
+      "title": "Blocking publication-lock acquisition defeats the bounded read deadline under real financial publication",
+      "evidence": "financial_digest calls at67/76/78 acquire DurableRiskRepository._publication with an unbounded Lock context (durable_repository.py:496-499). read at68 calls _capture_root which does the same at484-486/545-549. Actual publishing methods hold this lock across native Store work, e.g.701-706 and978-983. states can therefore block beyond the original budget before its next monotonic check. The existing queue test blocks WriterThread only; it does not hold the publication lock. A late return None is not a bounded wait.",
+      "minimal_fix": "Provide a genuinely bounded/nonblocking native published-root snapshot/digest observation using the same remaining deadline. Retain the actual repository/owner and detached-state semantics. Do not merely reset timeout, peek a lock then race into a blocking reacquire, change R8 financial algorithms, add fake state, or leak an unbounded worker task. Claim any additional owner API source before editing it.",
+      "test_obligation": "Use a real native publication lock/publisher contention control with finite Event release in finally. Demonstrate that the reader returns unavailable within its existing bound before fixture cleanup releases the publisher, then healthy reads recover. Preserve actual Store/financial data/no-write evidence. Do not infer a native result from this source reasoning."
+    }
+  ],
+  "other_source_assessment": {
+    "positive": "Exact runtime/publication/repository/store/native-financial-writer/source identities are checked, a detached actual LIVE snapshot is read, and its publication digest is compared around the current verified native Store head. It creates no RiskState/WorkingLimits or permission. The new Store observer calls the existing verified read under require_full, preserving native financial algorithms.",
+    "currentness_limits": "Snapshot consistency is by immutable published-root digest bracketing the Store observation, not a fabricated desired head or caller-ready flag. This does not itself compose an actual service or grant a financial write. Existing digest/head tamper checks and closed Store refusal are meaningful.",
+    "post_blocking_fence_recommendation": "When repairing the one-deadline flow, retain/recheck captured owner/clock/repository/source identities around the native observation so late lifecycle changes are refused. No separate unsupported authority-bypass finding is asserted here."
+  },
+  "test_scope": {
+    "literal_functions": 9,
+    "literal_cases": 13,
+    "case_counts": {
+      "test_same_actual_published_states_are_detached_and_read_only": 1,
+      "test_closing_original_store_makes_captured_reader_unavailable": 1,
+      "test_actual_foreign_writer_cannot_supply_service_risk_state": 1,
+      "test_replaced_store_writer_refuses_even_an_identical_foreign_financial_head": 1,
+      "test_foreign_runtime_or_publication_refused": 3,
+      "test_changed_service_clock_and_replaced_publication_never_show_ready_data": 1,
+      "test_actual_financial_head_deletion_refuses_old_ram_snapshot": 1,
+      "test_real_writer_queue_timeout_returns_unavailable_without_financial_write": 1,
+      "test_native_observer_refuses_unregistered_wait_shapes": 3
+    },
+    "reserved_request_absent": true,
+    "meaningful_controls": "Actual FULL Store handoff fixture/native financial owner, detached read/no-write, closed/foreign Store, equal digest but foreign owner, changed clock/replaced repository, deleted financial head, actual queued writer timeout and invalid observer wait shapes.",
+    "missing_controls_for_findings": [
+      "Pinned wait kind/value drift and actual publication-lock contention.",
+      "Store-level SQLite failure translation plus unchanged architecture contract."
+    ],
+    "fixture_limits": "Consent/market/clock are explicit DATA. Tests do not prove Core1001, Kernel UID, actual production/runtime binding, target freshness or full P5 acceptance.",
+    "native_receipt_credited": false,
+    "parent_dispatch_status": "First new module plus affected status/import/tripwire scope queued at task dispatch; no terminal result supplied or read by reviewer.",
+    "selectors": [
+      "tests/unit/service/test_native_risk_reads.py",
+      "tests/unit/service/test_admin_risk_status.py",
+      "tests/architecture/test_import_contracts.py",
+      "tests/architecture/test_tripwires.py"
+    ],
+    "selectors_sha256": "1c90b32ee3c849a357a04a8de044c72c51d3713396bba8da9f394c429e39decb",
+    "no_old_assertion_reduction_or_retained_GREEN_replay": true
+  },
+  "actual_SIZE": {
+    "observer_added_text_diff_lines_against_held_prior_repo": 19,
+    "new_service_physical_lines": 97,
+    "new_test_physical_lines": 149,
+    "scoped_source_test_sum": 265,
+    "CORE_limit": 400,
+    "status": "FINAL_ACTUAL_MAIN_DIFF_AND_COORDINATION_SIZE_HELD",
+    "rationale": "These are independently counted frozen source/test lines, not the final current-main metadata-inclusive Git diff. Source remedies/new causal tests may change it; no cut/minimization or multi-commit waiver.",
+    "class": "CORE",
+    "manual_flags": "No permission/seam/locked/input-limit/assertion relaxation authorized. New code is source-gated by the unchanged SQL boundary; passing scoped lint does not waive that contract."
+  },
+  "static": {
+    "receipt_sha256": "db14c569c3b35faaf33e0f55773f0c1fe9bd01f930789cfbbc44e7ca0053d91e",
+    "recorded": {
+      "ruff": {
+        "exit": 0,
+        "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+      },
+      "format": {
+        "exit": 0,
+        "sha256": "eee76f865de5a9f2456950f710ae5d5f9b5bd0ea02aa54f614c5eed6642a0bfd"
+      },
+      "mypy": {
+        "exit": 0,
+        "sha256": "281a094c39385b4d7b53e5db635f52158036861433c2a4975b9039e77a627a24"
+      }
+    },
+    "scope": "Ruff/format/scoped strict mypy only; not native or all import contracts/full gates. First static failures remain immutable."
+  },
+  "remaining": [
+    "Resolve the concrete source findings under Root ownership/claims and preserve the original frozen candidate/results.",
+    "Meaningful focused causal/affected tests on the adopted exact remedy, actual x86/official ARM and architecture/full gates as required.",
+    "Exact current-main source/dependency/mode/manifest/manual scope and metadata-inclusive SIZE proof.",
+    "Actual runtime binding/composition, Kernel roles, full E17/P5, release/router/LIVE/paid/user-only acceptance remain separate open."
+  ],
+  "preservation": "No tests/import execution, native/Docker/router/Git/WT/source/docs mutations. No active helper lifetime/control-runtime directory inspected. Earlier E17, P6 and fallback receipts remain unchanged.",
+  "Root_pending_disposition": {
+    "recorded_utc": "2026-11-04T12:05:45.499144+00:00",
+    "basis": "Root direct continuation message; reported pending work only, not source/native verification by reviewer.",
+    "all_three_findings_accepted": true,
+    "Root_reported_SQL_and_budget_remedy": "Store-level SQLite translation plus captured native wait/pre-IO kind-value guard and new oracle tests implemented with scoped static3GREEN; no immutable repair pins supplied here, so not reviewed/qualified.",
+    "lock_causal_baseline": "New real held publication-Lock case written before lock remedy; freeze/commit pending, native not run. Do not read this WIP or infer RED/PASS.",
+    "proposed_owner_API_extension": "Root proposes a separately claimed new nonblocking observation on DurableRiskRepository: capture immutable root+digest under acquire(False), release before detached durable_state copying; nonblocking digest_is_current after bounded Store-head observation. Existing algorithms and methods/retries/registered cap remain fixed. This is a proposed direction, not implemented-byte review or acceptance.",
+    "closure_requirements": "Preserve d1a/2037/ZIPdeae and original queued native input unchanged. Wait for immutable baseline/repair/source identity, actual causal witness and meaningful changed/affected native results. No finding closed by the reported implementation/static result."
+  }
+}

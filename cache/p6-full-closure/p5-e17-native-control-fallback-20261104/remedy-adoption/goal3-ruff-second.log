@@ -1,0 +1,26 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\service\test_control_fallback.py:24:5
+   |
+23 |   if TYPE_CHECKING:
+24 | /     from pathlib import Path
+25 | |     from os import PathLike
+26 | |     from collections.abc import Iterator
+27 | |
+28 | |     from trader_domain.clock import ManualClock
+   | |_______________________________________________^
+29 |
+30 |   LOG, HEAD, TEMP = "control-notes.ejc", ".control-notes.head", ".control-notes.pending"
+   |
+help: Organize imports
+   |
+23 | if TYPE_CHECKING:
+24 +     from collections.abc import Iterator
+25 +     from os import PathLike
+26 |     from pathlib import Path
+   -     from os import PathLike
+   -     from collections.abc import Iterator
+27 |
+   |
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

@@ -1,0 +1,34 @@
+[
+  {
+    "selector": "tests/unit/service/test_control_runtime.py::test_same_actual_writer_readonly_startup_and_owned_only_close",
+    "cases": 1
+  },
+  {
+    "selector": "tests/unit/service/test_control_runtime.py::test_actual_audit_precedes_grant_and_normal_close_never_voids_durable_consent",
+    "cases": 1
+  },
+  {
+    "selector": "tests/unit/service/test_control_runtime.py::test_closed_actual_writer_cannot_grant_even_on_borrowed_authority",
+    "cases": 1
+  },
+  {
+    "selector": "tests/unit/service/test_control_runtime.py::test_constructor_refuses_real_closed_or_divergent_borrowed_owners",
+    "cases": 3
+  },
+  {
+    "selector": "tests/unit/service/test_control_runtime.py::test_existing_companion_required_without_automatic_provision",
+    "cases": 1
+  },
+  {
+    "selector": "tests/unit/service/test_control_runtime.py::test_native_custody_loss_permanently_closes_only_control_owner",
+    "cases": 1
+  },
+  {
+    "selector": "tests/unit/service/test_control_runtime.py::test_real_db_down_reducing_note_survives_control_owner_close",
+    "cases": 1
+  },
+  {
+    "selector": "tests/unit/service/test_control_runtime.py::test_real_ej_close_revokes_getter_and_leaves_borrowed_store_open",
+    "cases": 1
+  }
+]

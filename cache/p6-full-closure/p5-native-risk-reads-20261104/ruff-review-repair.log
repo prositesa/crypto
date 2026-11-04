@@ -1,0 +1,12 @@
+too-many-return-statements: Too many return statements (7 > 6)
+  --> src\trader\sys\service\native_risk_reads.py:51:9
+   |
+49 |         self._wait_ms = wait_ms
+50 |
+51 |     def states(self) -> tuple[RiskState, ...] | None:
+   |         ^^^^^^
+52 |         """One coherent existing LIVE view; unavailable on drift, failure or lateness."""
+53 |         if (
+   |
+
+Found 1 error.

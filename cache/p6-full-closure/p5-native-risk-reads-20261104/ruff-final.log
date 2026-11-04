@@ -1,0 +1,53 @@
+unused-noqa: [*] Unused `noqa` directive (non-enabled: `SLF001`)
+  --> tests\unit\service\test_native_risk_reads.py:67:46
+   |
+65 |     with handoff_rig(tmp_path / "one") as one, handoff_rig(tmp_path / "two") as two:
+66 |         reads = NativeRiskReads(one.runtime, one.durable)
+67 |         original = one.durable._store.owner  # noqa: SLF001 -- Corrupt the actual owner binding.
+   |                                              ^^^^^^^^^^^^^^
+68 |         assert (
+69 |             one.durable.repository.financial_digest() == two.durable.repository.financial_digest()
+   |
+help: Remove unused `noqa` directive
+   |
+66 |         reads = NativeRiskReads(one.runtime, one.durable)
+   -         original = one.durable._store.owner  # noqa: SLF001 -- Corrupt the actual owner binding.
+67 +         original = one.durable._store.owner
+68 |         assert (
+   |
+
+unused-noqa: [*] Unused `noqa` directive (non-enabled: `SLF001`)
+  --> tests\unit\service\test_native_risk_reads.py:71:61
+   |
+69 |             one.durable.repository.financial_digest() == two.durable.repository.financial_digest()
+70 |         )
+71 |         one.durable._store.owner = two.runtime.core_writer  # noqa: SLF001
+   |                                                             ^^^^^^^^^^^^^^
+72 |         try:
+73 |             assert reads.states() is None
+   |
+help: Remove unused `noqa` directive
+   |
+70 |         )
+   -         one.durable._store.owner = two.runtime.core_writer  # noqa: SLF001
+71 +         one.durable._store.owner = two.runtime.core_writer
+72 |         try:
+   |
+
+unused-noqa: [*] Unused `noqa` directive (non-enabled: `SLF001`)
+  --> tests\unit\service\test_native_risk_reads.py:75:50
+   |
+73 |             assert reads.states() is None
+74 |         finally:
+75 |             one.durable._store.owner = original  # noqa: SLF001
+   |                                                  ^^^^^^^^^^^^^^
+help: Remove unused `noqa` directive
+   |
+74 |         finally:
+   -             one.durable._store.owner = original  # noqa: SLF001
+75 +             one.durable._store.owner = original
+76 |
+   |
+
+Found 3 errors.
+[*] 3 fixable with the `--fix` option.

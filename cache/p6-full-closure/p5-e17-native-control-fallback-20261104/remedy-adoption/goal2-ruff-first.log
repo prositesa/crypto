@@ -1,0 +1,12 @@
+magic-value-comparison: Magic value used in comparison, consider replacing `5` with a constant variable
+   --> src\trader\sys\service\control_fallback_files.py:159:21
+    |
+157 |         count = os.pwrite(self._anchor_fd, b"true ", offset)
+158 |         self._sync(self._anchor_fd, started)
+159 |         if count != 5:
+    |                     ^
+160 |             raise SinkFailureError("CONTROL_POISON_FAILED")
+161 |         after = _identity(os.fstat(self._anchor_fd))
+    |
+
+Found 1 error.

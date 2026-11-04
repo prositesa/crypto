@@ -1,0 +1,160 @@
+{
+  "format": "same-integrated-causal-baseline-and-bounded-remedy-source-review.v1",
+  "at_utc": "2026-11-04T11:36:20.055878+00:00",
+  "reviewer": "/root/p7_integrated_review",
+  "status": "SOURCE_CHANGE_REVIEWED_NATIVE_REPAIR_AND_WHOLE_AUTHORITY_DURABILITY_OPEN",
+  "merge_ready": false,
+  "phase_closed": false,
+  "prior_integrated_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-e17-native-control-fallback-20261104\\INTEGRATED-SOURCE-REVIEW.json",
+    "sha256": "2cb40322d1fa98445fa54b50e931a758c47586826863426163fcd8854635d38a",
+    "finding": "P5-E17-FALLBACK-01"
+  },
+  "READY_sha256": "051d1274e11214d055ad8ba10ab0f027e84d55bb3623f84271e992e52f1c7854",
+  "claim_sha256": "4374a75cffa5e565725fb6f7eaa2d3cf619168c22264c562064e03c0a72d7123",
+  "remedy_pins": {
+    "files/src/trader/sys/service/control_fallback.py": {
+      "sha256": "1a75f2c4883910ca9a020aa6f359cc2d983d21e5dcce96a2d12a34622e1cad54",
+      "lines": 84,
+      "ast_sha256": "7fd71fbbb8620e82e0a043a276dacbe5d14e804ab84a3492dedd3513eb0f2851"
+    },
+    "files/src/trader/sys/service/control_fallback_files.py": {
+      "sha256": "9bb3bc1a5d28382c7b7cdcdccc893f1009cebb5553cc3fe5e4cbc165e03f85b7",
+      "lines": 222,
+      "ast_sha256": "e591d9b209e6fd29aa7919f8efa150e97e2bf780ae769b844e75a7815b81f9df"
+    },
+    "files/tests/unit/service/test_control_fallback.py": {
+      "sha256": "48ab64128810157573a1b7979fbb0c50f234b1fd91bf1f100434adaa192afce8",
+      "lines": 313,
+      "ast_sha256": "c941b2b6bed4296a8ebefe34dc6c45117c0f38fbdf7a9631b1dbdd6c2831d504"
+    },
+    "test-first/tests/unit/service/test_control_fallback_temp_failure.py": {
+      "sha256": "ead14f4bb9277a94eca5abf91d2d770f7857222489166726adfec945d0242073",
+      "lines": 63,
+      "ast_sha256": "1b6ba1ec3a3c8c23dbe85bf300c4c399d274e62c68309281ba3d58bd12e37b89"
+    }
+  },
+  "before_original_snapshot_pins": {
+    "src/trader/sys/service/control_fallback.py": "173742115b946f24ba2329e9342cb4b2c6097ee31d0213225a25cf5513875e7d",
+    "src/trader/sys/service/control_fallback_files.py": "12e760dd18dd316d016e40b56115e4bd4d757c18106890fab255faafbf30c28d",
+    "tests/unit/service/test_control_fallback.py": "4f375147c04504a2aa7907bf6ce767e7bef69efbd5e71b0b72f3b360da54d1b8"
+  },
+  "actual_causal_baseline": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-control-void-causal-baseline1\\P5-CONTROL-VOID-CAUSAL-BASELINE-result.json",
+    "result_sha256": "a94b767ed87e88f60f80d69b259236fe234549fb1c3d2aa3a133f07d0b348e44",
+    "head": "41f38c632c7a7a9e10eb30a248773acf6424430d",
+    "ZIP_sha256": "cf05b18b2e787cfd858dd16b63892d62a1942d290675fa4df7a68a0142773f65",
+    "files": 2042,
+    "raw_sha256": "d5de6d0cca5997df39dd198110508e30061a7e96496682bd61eb77160e18908c",
+    "state_original": "RED_OR_UNQUALIFIED",
+    "qualified_original": false,
+    "exit": 1,
+    "outcomes": {
+      "failed": 1
+    },
+    "deselected": 0,
+    "source_image_before_after_held": true,
+    "independent_causal_disposition": "Actual one test reached the restored.restore(old genuine LVA, recovery_passed=True,current_consent_id=same) assertion and returned True. Prior current-memory-drop, fallback-not-acknowledged and exactly-one-TEMP-fault assertions were reached and passed. This is a source-bound causal RED, not collection/setup error, and not a wrapper GREEN.",
+    "literal_selector": "tests/unit/service/test_control_fallback_temp_failure.py::test_first_temp_allocation_failure_cannot_revive_actual_voided_authority",
+    "frozen_source_pins": {
+      "src/trader/sys/service/control_fallback.py": "553e9ab16de83933148c3321e050bd874c647c61c62f894c9f7b99c2c7a98806",
+      "src/trader/sys/service/control_fallback_files.py": "7f124b19ee4453fed22b5dbe89671293fee5be105fc3f087b0759ac4cbbfe904",
+      "tests/unit/service/test_control_fallback.py": "bd710f0f357c4e68903e575474073b819e41fa260f958cf50f9c04e55c3d7f38",
+      "tests/unit/service/test_control_fallback_temp_failure.py": "acd630d5d8d05974a630322ef071cd11b0ba3aa74c9ab93187eff7094e3cad48"
+    },
+    "baseline_adoption_rationale": "Initial baseline style-only changes/type imports, split conjunctions, tuple parametrize names and escaped literal regex do not introduce this failure. Its explicit None-head failure is a defensive initialization fence; retain it when adopting the cache remedy rather than regressing it to an assertion."
+  },
+  "bounded_source_disposition": {
+    "status": "CLOSED0_FOR_CONFIRMED_FIRST_TEMP_ALLOCATION_DEPENDENCY_ONLY",
+    "finding_status": "OPEN_NATIVE_REPAIR_PENDING_WITH_EXPLICIT_WHOLE_AUTHORITY_DURABILITY_DEBT",
+    "mechanism": "Before encode/log append/any new TEMP creation, poison rewrites the already-held HEAD false slot in place as same-width true-space, fsyncs, checks immutable native identity fields and exact readback, then fsyncs the directory. Final atomic commit expects those exact poisoned bytes.",
+    "line_map": {
+      "src/trader/sys/service/control_fallback.py": {
+        "57": "poisoned = self._files.poison(canonical_bytes(self._head) + b\"\\n\", started)",
+        "62": "self._files.append(raw, end, started)",
+        "69": "self._files._anchor(canonical_bytes(committed) + b\"\\n\", poisoned, started)"
+      },
+      "src/trader/sys/service/control_fallback_files.py": {
+        "135": "def poison(self, expected: bytes, started: int) -> bytes:",
+        "150": "count = os.pwrite(self._anchor_fd, b\"true \", offset)",
+        "151": "self._sync(self._anchor_fd, started)",
+        "157": "self._sync(self.directory.fd, started)",
+        "176": "self._sync(self.directory.fd, started)",
+        "183": "self._failed = True"
+      }
+    },
+    "positive_short_write_reasoning": "Any 1..4-byte prefix write replaces the first false byte and leaves a malformed token; the complete 5-byte true-space is valid JSON but noncanonical, so normal decode refuses it. Short counts are never acknowledged. This arithmetic/source reasoning is not a native short-write test PASS.",
+    "custody": "HEAD access changes only O_RDONLY to O_RDWR on the same existing owner-0600/nlink1/relative NOFOLLOW+CLOEXEC native checked file. No new files, namespace, permissions, config, dispatch keys, E5 schemas, grants, retries or deadlines. Existing lifetime locks, directory/FD/path guards and full9 stable reads remain.",
+    "post_write_identity": "Only own-write mtime/ctime are allowed to change in the pre/post immutable first7 tuple. The exact post-write _read independently checks full9 identity stable across read; ctime is not globally discarded.",
+    "ordering": "Poison file fsync + directory fsync, then existing log fsync, then final TEMP fsync + rename/directory fsync: five observed sync sites remain. No syscall preemption guarantee is added.",
+    "flow_inline": "Removed _load merely inlines the same read with prior-head equality. Constructor saves the real initial head; note/control_rows retain exact-current-head refusal. No head update is required on a read because decode rejects a different supplied previous head.",
+    "new_additional_defects_outside_disclosed_limits": []
+  },
+  "failure_fencing_limits_and_AM3": {
+    "AM3_refs": [
+      "Effective P5 PLAN a370c679... lines2089-2092: audit/DB failure and STOP LIVE void restart-recoverable LVA; new GO LIVE required.",
+      "AM5 lines2212,2218: voiding rules survive; HALT and void clear only by GO LIVE on SBox page."
+    ],
+    "current_memory_behavior": "Any caught OSError/ValueError/SinkFailure still latches the current ControlFiles and does not acknowledge note. Actual AuthorityState drops LIVE before attempting audit/fallback.",
+    "zero_or_no_write_limit": "If first poison pwrite returns0 or raises before changing any byte, old HEAD+LOG may remain valid and no persistent failure fact exists. After reopen a fresh owner can again read old history. The remedy removes the specific TEMP-allocation-before-poison dependency; it does not prove this residual AM3 recovery case solved.",
+    "fsync_limit": "Failed/late fsync is never acknowledged. In-process reread may observe positive poison, but no power-loss durability is claimed before a successful poison fsync return. Same-inode/CoW writes can still require storage and fail.",
+    "whole_authority_obligation": "Do not close all AM3 durable-void/restart semantics from this bounded remedy. The actual owner/start-recovery composition must prevent old-LVA restore when a failed reduction left no durable fact, or supply an explicitly bounded recovery contract/evidence. An instance-only latch cannot supply persistence, and no impossible all-storage-write-success or privileged-both-files-rollback guarantee is required.",
+    "no_automatic_boot_grant": "Fresh AuthorityState remains memory-live False. The confirmed/residual path concerns explicit restore under its genuine recovery/current-consent preconditions, not immediate boot authorization.",
+    "test_DATA_limits": "Actual EJ files and actual AuthorityState methods are used; RecordingAudit failure and package/consent/recovery inputs are declared DATA. No Core1001/Root/RO/service/real approval or exchange effect is proved."
+  },
+  "test_integrity": {
+    "old_original44_preserved": true,
+    "old_flow_functions_whole_AST_exact_after_exact_Storage_annotation_alias_expansion": [
+      "storage",
+      "_note",
+      "test_real_fsync_order_detached_readback_and_restart_without_db",
+      "test_actual_authority_drops_before_fallback_and_never_restores_void",
+      "test_every_fsync_failure_or_late_return_latches_and_never_reopens_empty",
+      "test_closed_reducing_data_and_bounds_never_persist_grants",
+      "test_fresh_provision_is_explicit_and_requires_readable_empty_audit",
+      "test_isolated_old_log_prefix_cannot_remove_later_committed_note",
+      "test_real_kill_after_log_fsync_leaves_required_anchor_pending",
+      "test_capacity_refusal_durably_blocks_reopen_instead_of_losing_void"
+    ],
+    "native_files_unchanged_method_AST": [
+      "directory",
+      "create",
+      "_guard",
+      "_read",
+      "_sync",
+      "_anchor",
+      "close",
+      "read",
+      "start",
+      "append"
+    ],
+    "test_first_native_actual_and_consolidated_causal_whole_function_AST_equal_after_assert_conjunction_normalization": true,
+    "literal_cases": {
+      "tests/unit/service/test_control_fallback.py": 22,
+      "tests/unit/service/test_control_fallback_codec.py": 12,
+      "tests/unit/service/test_control_fallback_files.py": 11
+    },
+    "total_logical_cases": 45,
+    "baseline_standalone_duplicate_artifact_retained": true,
+    "native_repair_executed_or_credited": false,
+    "happy_path_and_affected_scope_required": "New one causal case accepts genuine constructor refusal or explicit restore denial. It must be paired with retained happy-path/restart, five fsync failure/late sites and custody/codec controls so an unrelated blanket refusal cannot be called full success."
+  },
+  "SIZE_and_adoption": {
+    "goal2_source_plus_old_tests": 380,
+    "goal2_plus_3_coord_lines": 383,
+    "goal3_source_plus_consolidated_tests": 397,
+    "goal3_plus_3_coord_lines": 400,
+    "coordination_capacity_goal3": 3,
+    "standalone_baseline_artifact_lines": 63,
+    "standalone_artifact_is_same_test_not_omitted_final_requirement": true,
+    "status": "SIZE_HELD",
+    "reason": "Goal3 cache84+313=397 before Root style/coordination. Exact current-main metadata-inclusive budget is not yet demonstrated; do not cut payloads/assertions or treat multiple commits as a waiver. Preserve actual baseline style/None-head fence. Retain standalone test artifact in history/cache with exact consolidated causal body; do not double-count a proposed final45 as fresh native execution."
+  },
+  "remaining": [
+    "Root adopt the exact narrow remedy with explicit existing baseline initialization fence and canonical style/static proof.",
+    "Actual changed causal/native repair and meaningful affected lifecycle/custody/codec inputs on the frozen adopted source; no PASS yet.",
+    "Final exact source/dependency/modes/manual flags and all-files CORE budget; authoritative/native ARM/required gates before any ready claim.",
+    "Whole AM3 zero/no-initial-poison-write recovery obligation remains separate OPEN, as do real EJ/audit owner composition and E16/E17/phase acceptance."
+  ],
+  "preservation": "Original SOURCE_READY9fb, original937/full691, baseline41f38/RED, Root initial static failures and prior integrated finding receipt unchanged. No current mutable WT/helper repair paths read, no tests/imports/native/Docker/router/Git/docs/source edits."
+}

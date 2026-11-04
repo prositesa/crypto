@@ -1,0 +1,52 @@
+line-too-long: Line too long (105 > 100)
+  --> src\trader\sys\service\native_risk_reads.py:28:101
+   |
+26 | class NativeRiskReads:
+27 |     def __init__(self, runtime: ExecutionStoreRuntime, publication: DurableRiskPublication) -> None:
+28 |         if type(runtime) is not ExecutionStoreRuntime or type(publication) is not DurableRiskPublication:
+   |                                                                                                     ^^^^^
+29 |             raise ValueError("ADMIN_NATIVE_RISK_OWNER_REQUIRED")
+30 |         owner = runtime.core_writer
+   |
+
+too-many-return-statements: Too many return statements (7 > 6)
+  --> src\trader\sys\service\native_risk_reads.py:46:9
+   |
+44 |         self._clock = runtime.clock
+45 |
+46 |     def states(self) -> tuple[RiskState, ...] | None:
+   |         ^^^^^^
+47 |         """One coherent existing LIVE view; unavailable on drift, failure or lateness."""
+48 |         started = self._clock.monotonic_ns()
+   |
+
+try-consider-else: Consider moving this statement to an `else` block
+  --> src\trader\sys\service\native_risk_reads.py:77:13
+   |
+75 |             if type(finished) is not int or not now <= finished <= deadline:
+76 |                 return None
+77 |             return snapshot.states
+   |             ^^^^^^^^^^^^^^^^^^^^^^
+78 |         except (
+79 |             AuditWriteError,
+   |
+
+line-too-long: Line too long (102 > 100)
+  --> tests\unit\service\test_native_risk_reads.py:69:101
+   |
+69 | def test_changed_service_clock_and_replaced_publication_never_show_ready_data(tmp_path: Path) -> None:
+   |                                                                                                     ^^
+70 |     with handoff_rig(tmp_path) as rig:
+71 |         reads = NativeRiskReads(rig.runtime, rig.durable)
+   |
+
+line-too-long: Line too long (103 > 100)
+  --> tests\unit\service\test_native_risk_reads.py:96:101
+   |
+96 | def test_real_writer_queue_timeout_returns_unavailable_without_financial_write(tmp_path: Path) -> None:
+   |                                                                                                     ^^^
+97 |     with handoff_rig(tmp_path) as rig:
+98 |         reads = NativeRiskReads(rig.runtime, rig.durable)
+   |
+
+Found 5 errors.

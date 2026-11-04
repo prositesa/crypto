@@ -1,0 +1,246 @@
+too-many-return-statements: Too many return statements (8 > 6)
+   --> src\trader\sys\control\authority.py:419:9
+    |
+417 |             return record
+418 |
+419 |     def restore(
+    |         ^^^^^^^
+420 |         self,
+421 |         record: LiveAuthorization,
+    |
+
+typing-only-standard-library-import: Move standard library import `collections.abc.Mapping` into a type-checking block
+ --> tests\unit\control\test_authority_lifetime.py:5:29
+  |
+3 | from __future__ import annotations
+4 |
+5 | from collections.abc import Mapping
+  |                             ^^^^^^^
+6 | from threading import Event, Thread
+  |
+help: Move into type-checking block
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+  --> tests\unit\control\test_authority_lifetime.py:75:5
+   |
+73 |         state.end_lifetime()
+74 |         state.end_lifetime()
+75 |     assert not state.live_authorized and state.lva is None
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+76 |     assert all(not state.venue_authorized(v) and state.vau(v) is None for v in VenueId)
+77 |     assert not state.stop_live_active and not state.emergency_active
+   |
+help: Break down assertion into multiple parts
+   |
+74 |         state.end_lifetime()
+   -     assert not state.live_authorized and state.lva is None
+75 +     assert not state.live_authorized
+76 +     assert state.lva is None
+77 |     assert all(not state.venue_authorized(v) and state.vau(v) is None for v in VenueId)
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+  --> tests\unit\control\test_authority_lifetime.py:77:5
+   |
+75 |     assert not state.live_authorized and state.lva is None
+76 |     assert all(not state.venue_authorized(v) and state.vau(v) is None for v in VenueId)
+77 |     assert not state.stop_live_active and not state.emergency_active
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+78 |     assert audit.rows == before and fallback.rows == []
+79 |     restarted = AuthorityState(audit=audit, fallback=fallback, clock=clock())
+   |
+help: Break down assertion into multiple parts
+   |
+76 |     assert all(not state.venue_authorized(v) and state.vau(v) is None for v in VenueId)
+   -     assert not state.stop_live_active and not state.emergency_active
+77 +     assert not state.stop_live_active
+78 +     assert not state.emergency_active
+79 |     assert audit.rows == before and fallback.rows == []
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+  --> tests\unit\control\test_authority_lifetime.py:78:5
+   |
+76 |     assert all(not state.venue_authorized(v) and state.vau(v) is None for v in VenueId)
+77 |     assert not state.stop_live_active and not state.emergency_active
+78 |     assert audit.rows == before and fallback.rows == []
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+79 |     restarted = AuthorityState(audit=audit, fallback=fallback, clock=clock())
+80 |     assert restarted.restore(record, recovery_passed=True, current_consent_id=record.consent_id)
+   |
+help: Break down assertion into multiple parts
+   |
+77 |     assert not state.stop_live_active and not state.emergency_active
+   -     assert audit.rows == before and fallback.rows == []
+78 +     assert audit.rows == before
+79 +     assert fallback.rows == []
+80 |     restarted = AuthorityState(audit=audit, fallback=fallback, clock=clock())
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+  --> tests\unit\control\test_authority_lifetime.py:81:5
+   |
+79 |     restarted = AuthorityState(audit=audit, fallback=fallback, clock=clock())
+80 |     assert restarted.restore(record, recovery_passed=True, current_consent_id=record.consent_id)
+81 |     assert restarted.live_authorized and restarted.lva == record
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Break down assertion into multiple parts
+   |
+80 |     assert restarted.restore(record, recovery_passed=True, current_consent_id=record.consent_id)
+   -     assert restarted.live_authorized and restarted.lva == record
+81 +     assert restarted.live_authorized
+82 +     assert restarted.lva == record
+83 |
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+  --> tests\unit\control\test_authority_lifetime.py:94:5
+   |
+92 |         with pytest.raises(AuthorityRefusedError, match="AUTHORITY_LIFETIME_ENDED"):
+93 |             attempt(state, kind, record)
+94 |     assert not state.live_authorized and state.lva is None
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+95 |     assert not state.venue_authorized(VenueId.BINANCE) and state.vau(VenueId.BINANCE) is None
+96 |     assert audit.rows == before and fallback.rows == []
+   |
+help: Break down assertion into multiple parts
+   |
+93 |             attempt(state, kind, record)
+   -     assert not state.live_authorized and state.lva is None
+94 +     assert not state.live_authorized
+95 +     assert state.lva is None
+96 |     assert not state.venue_authorized(VenueId.BINANCE) and state.vau(VenueId.BINANCE) is None
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+  --> tests\unit\control\test_authority_lifetime.py:95:5
+   |
+93 |             attempt(state, kind, record)
+94 |     assert not state.live_authorized and state.lva is None
+95 |     assert not state.venue_authorized(VenueId.BINANCE) and state.vau(VenueId.BINANCE) is None
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+96 |     assert audit.rows == before and fallback.rows == []
+   |
+help: Break down assertion into multiple parts
+   |
+94 |     assert not state.live_authorized and state.lva is None
+   -     assert not state.venue_authorized(VenueId.BINANCE) and state.vau(VenueId.BINANCE) is None
+95 +     assert not state.venue_authorized(VenueId.BINANCE)
+96 +     assert state.vau(VenueId.BINANCE) is None
+97 |     assert audit.rows == before and fallback.rows == []
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+  --> tests\unit\control\test_authority_lifetime.py:96:5
+   |
+94 |     assert not state.live_authorized and state.lva is None
+95 |     assert not state.venue_authorized(VenueId.BINANCE) and state.vau(VenueId.BINANCE) is None
+96 |     assert audit.rows == before and fallback.rows == []
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Break down assertion into multiple parts
+   |
+95 |     assert not state.venue_authorized(VenueId.BINANCE) and state.vau(VenueId.BINANCE) is None
+   -     assert audit.rows == before and fallback.rows == []
+96 +     assert audit.rows == before
+97 +     assert fallback.rows == []
+98 |
+   |
+
+blind-except: Do not catch blind exception: `BaseException`
+   --> tests\unit\control\test_authority_lifetime.py:125:16
+    |
+123 |         try:
+124 |             attempt(state, kind, record)
+125 |         except BaseException as error:
+    |                ^^^^^^^^^^^^^
+126 |             errors.append(error)
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\control\test_authority_lifetime.py:145:5
+    |
+143 |         if closer.ident is not None:
+144 |             closer.join(2)
+145 |     assert not worker.is_alive() and not closer.is_alive() and ended.is_set()
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+146 |     assert not errors
+147 |     assert not state.live_authorized and state.lva is None
+    |
+help: Break down assertion into multiple parts
+    |
+144 |             closer.join(2)
+    -     assert not worker.is_alive() and not closer.is_alive() and ended.is_set()
+145 +     assert not worker.is_alive() and not closer.is_alive()
+146 +     assert ended.is_set()
+147 |     assert not errors
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\control\test_authority_lifetime.py:147:5
+    |
+145 |     assert not worker.is_alive() and not closer.is_alive() and ended.is_set()
+146 |     assert not errors
+147 |     assert not state.live_authorized and state.lva is None
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+148 |     assert not state.venue_authorized(VenueId.BINANCE) and state.vau(VenueId.BINANCE) is None
+    |
+help: Break down assertion into multiple parts
+    |
+146 |     assert not errors
+    -     assert not state.live_authorized and state.lva is None
+147 +     assert not state.live_authorized
+148 +     assert state.lva is None
+149 |     assert not state.venue_authorized(VenueId.BINANCE) and state.vau(VenueId.BINANCE) is None
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\control\test_authority_lifetime.py:148:5
+    |
+146 |     assert not errors
+147 |     assert not state.live_authorized and state.lva is None
+148 |     assert not state.venue_authorized(VenueId.BINANCE) and state.vau(VenueId.BINANCE) is None
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Break down assertion into multiple parts
+    |
+147 |     assert not state.live_authorized and state.lva is None
+    -     assert not state.venue_authorized(VenueId.BINANCE) and state.vau(VenueId.BINANCE) is None
+148 +     assert not state.venue_authorized(VenueId.BINANCE)
+149 +     assert state.vau(VenueId.BINANCE) is None
+150 |
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\control\test_authority_lifetime.py:171:5
+    |
+169 |         with pytest.raises(AuthorityRefusedError, match="AUTHORITY_LIFETIME_ENDED"):
+170 |             attempt(target, kind, record)
+171 |     assert not target.live_authorized and target.lva is None
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+172 |     assert not target.venue_authorized(VenueId.BINANCE) and target.vau(VenueId.BINANCE) is None
+    |
+help: Break down assertion into multiple parts
+    |
+170 |             attempt(target, kind, record)
+    -     assert not target.live_authorized and target.lva is None
+171 +     assert not target.live_authorized
+172 +     assert target.lva is None
+173 |     assert not target.venue_authorized(VenueId.BINANCE) and target.vau(VenueId.BINANCE) is None
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\control\test_authority_lifetime.py:172:5
+    |
+170 |             attempt(target, kind, record)
+171 |     assert not target.live_authorized and target.lva is None
+172 |     assert not target.venue_authorized(VenueId.BINANCE) and target.vau(VenueId.BINANCE) is None
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Break down assertion into multiple parts
+    |
+171 |     assert not target.live_authorized and target.lva is None
+    -     assert not target.venue_authorized(VenueId.BINANCE) and target.vau(VenueId.BINANCE) is None
+172 +     assert not target.venue_authorized(VenueId.BINANCE)
+173 +     assert target.vau(VenueId.BINANCE) is None
+    |
+
+Found 15 errors.
+[*] 12 fixable with the `--fix` option (1 hidden fix can be enabled with the `--unsafe-fixes` option).

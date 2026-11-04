@@ -1,0 +1,45 @@
+{
+  "state": "SOURCE_READY_NOT_TESTED",
+  "claim_commit": "6c55cf69b",
+  "base_sha256": "c5e857f2983d5529c23f1bfe99474a4666c640831de687e4bfb28771a6cabeac",
+  "source_file": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-e16-authority-lifetime-20261104\\files\\src\\trader\\sys\\control\\authority.py",
+  "test_file": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-e16-authority-lifetime-20261104\\files\\tests\\unit\\control\\test_authority_lifetime.py",
+  "files": {
+    "src/trader/sys/control/authority.py": {
+      "sha256": "c6919b1b9caf08757b08e417058b54af2c980d08678323ad3d3968b432794f19",
+      "lines": 606
+    },
+    "tests/unit/control/test_authority_lifetime.py": {
+      "sha256": "9241adc40d05fdb93460a18cd5fb255f25709a01a89d6c6427163c40b80236e4",
+      "lines": 172
+    }
+  },
+  "size": {
+    "authority_added": 118,
+    "authority_removed": 69,
+    "new_tests": 172,
+    "all_changed_source_tests": 359,
+    "coord_allowance": 4,
+    "total_with_coord": 363
+  },
+  "cases": 10,
+  "functions": 4,
+  "API": "AuthorityState.end_lifetime() -> None, idempotent permanent RAM-only end. go_live/mint_venue on ended instance raise AuthorityRefusedError(AUTHORITY_LIFETIME_ENDED); restore returns False. No durable consent void/new VoidReason.",
+  "tests": "DATA real threads/Events, audit barrier, reentrant audit close and same-history fresh-instance recovery. No native UID/auth/phase acceptance.",
+  "checks": "AST nested-lock normalization, literals/reserved-param and Ruff formatter only. Root owns lint/mypy/tests/native/gates.",
+  "evidence": {
+    "source-pins.json": "99c7a9f39b6a62c9d4cacc0d076623aea0c01ad44c4f284c7e71973da6a5833e",
+    "scope-proof.json": "e0b29372f2a4efa36d2a38dffb5976b9f0a520b6796488738867be8c398ac382",
+    "selectors.json": "deebd1597e4c456d3d6db6e28ce45cacdee0c8cdd98552cc2da6f69b5f954962"
+  },
+  "affected_existing": [
+    "tests/unit/control/test_authority.py: valid-lifetime public grant/restore/read methods now synchronize; bodies/params/payloads normalized exact. No old test edits.",
+    "Existing ControlRuntime needs a separately versioned close() call before owned fallback disposal."
+  ],
+  "debt": [
+    "Root checks and integrated review",
+    "RLock serializes cooperating threads; not hard bounded wall-time under a hung audit/filesystem syscall",
+    "Existing reducing actions remain reducing; end itself creates no durable event and does not erase genuine prior safety status",
+    "No actual service factory/lifecycle/native Core1001/ARM or phase closure claim."
+  ]
+}

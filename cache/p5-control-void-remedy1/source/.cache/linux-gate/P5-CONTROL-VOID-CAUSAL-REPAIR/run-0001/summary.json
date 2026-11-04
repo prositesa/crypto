@@ -1,0 +1,40 @@
+{
+ "label": "P5-CONTROL-VOID-CAUSAL-REPAIR",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-04T12:09:43.317770+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 89732,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 79.9,
+   "tail": "{\"files\": 2041, \"directories\": 183, \"skipped\": 0}",
+   "files": 2041,
+   "directories": 183,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 4.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 5.4,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 1
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

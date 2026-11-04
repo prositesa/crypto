@@ -1,0 +1,42 @@
+[
+  {
+    "selector": "tests/unit/service/test_control_runtime.py::test_same_actual_writer_readonly_startup_and_owned_only_close",
+    "cases": 1,
+    "ast_sha256": "df69804538c851d1c53396599ed8c7ac7ba43d8578fa9d547944ffaf5dd0d198"
+  },
+  {
+    "selector": "tests/unit/service/test_control_runtime.py::test_actual_audit_precedes_grant_and_normal_close_never_voids_durable_consent",
+    "cases": 1,
+    "ast_sha256": "e273986169aa01c52d94546aa6a8ea47c8b27102318962a387da9b67aa2c44c2"
+  },
+  {
+    "selector": "tests/unit/service/test_control_runtime.py::test_closed_actual_writer_cannot_grant_even_on_borrowed_authority",
+    "cases": 1,
+    "ast_sha256": "78fc83abefea3bac656b0e379a810eff47c12068bbd5bdfb055ad05c9ce5db59"
+  },
+  {
+    "selector": "tests/unit/service/test_control_runtime.py::test_constructor_refuses_real_closed_or_divergent_borrowed_owners",
+    "cases": 3,
+    "ast_sha256": "19bf3c6da687f65a2764b303b2dc8b06e02df7b26c1f4359bee4b3d53a4b530a"
+  },
+  {
+    "selector": "tests/unit/service/test_control_runtime.py::test_existing_companion_required_without_automatic_provision",
+    "cases": 1,
+    "ast_sha256": "43f9bc4d8caa76fcb142d610069c2806f624240e0cfa5453c01083de845c2d37"
+  },
+  {
+    "selector": "tests/unit/service/test_control_runtime.py::test_native_custody_loss_permanently_closes_only_control_owner",
+    "cases": 1,
+    "ast_sha256": "68a1292424b8b79d170cc2dc1ff39f48b33ebfa069be15320f8833a6e4bbe2ad"
+  },
+  {
+    "selector": "tests/unit/service/test_control_runtime.py::test_real_db_down_reducing_note_survives_control_owner_close",
+    "cases": 1,
+    "ast_sha256": "d34b5ecee92f2f91507053c47ccbad97fcd61d0b7996ddc2f4dd90365a401160"
+  },
+  {
+    "selector": "tests/unit/service/test_control_runtime.py::test_real_ej_close_revokes_getter_and_leaves_borrowed_store_open",
+    "cases": 1,
+    "ast_sha256": "1b748a459e499057539628f3088e7771f729190f07f3d2bf421c8cbb11d05a46"
+  }
+]

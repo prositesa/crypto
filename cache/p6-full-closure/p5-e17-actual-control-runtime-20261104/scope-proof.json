@@ -1,0 +1,40 @@
+{
+  "new_only_source_paths": [
+    "src/trader/sys/service/control_runtime.py",
+    "tests/unit/service/test_control_runtime.py"
+  ],
+  "no_candidate_imports_or_tests_executed": true,
+  "constructor_uses_exact_native_classes": [
+    "ExecutionStoreRuntime",
+    "EmergencyJournal",
+    "WriterThread"
+  ],
+  "owned_clock_is_same_object_on_runtime_writer_emergency": true,
+  "budget": "Borrowed actual ExecutionStoreRuntime.journal_timeout_ms, native-positive check; tested configured existing exec.journal.db_timeout_ms=500. No new default/budget.",
+  "writer_check": "Existing core_writer getter and actual bounded owner.call require_full validate native lock/file/pragmas; compare worker-opened settings to pinned settings. No second writer construction.",
+  "journal_check": "Actual StateDirectory.check, stable path/identity/file name/current native UID and existing ControlFallback.control_rows; no arbitrary new path or provision.",
+  "forbidden_source_call_set_absent": [
+    "EmergencyJournal",
+    "ExecutionStoreRuntime",
+    "WriterThread",
+    "go_live",
+    "open_paper",
+    "open_writer",
+    "provision",
+    "record_reducing",
+    "restore",
+    "void"
+  ],
+  "close_call_targets_exact": [
+    "self._fallback.close"
+  ],
+  "no_durable_void_or_consent_modification_on_close": true,
+  "escaping_known_constraint": "Existing AuthorityState can escape; no current API clears RAM permissions without a durable void. Test explicitly retains that limitation; current getter closes fail-closed only. Service wiring remains held until consumer lifetime is enforced or AuthorityState gets a RAM-only lifetime-end API.",
+  "size": {
+    "source": 118,
+    "tests": 212,
+    "coordination_allowance": 4,
+    "total_with_allowance": 334
+  },
+  "execution": "AST/literal/reserved-param proof and Ruff formatter only. Lint/mypy/native/gates Root-owned."
+}

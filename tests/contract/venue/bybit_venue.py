@@ -1397,6 +1397,8 @@ class FakeBybit:
 
     def _listed(self, path: str, p: dict[str, str]) -> list["Order"]:
         by_id, by_link = p.get("orderId"), p.get("orderLinkId")
+        if path == REALTIME and by_id is not None:
+            by_link = None  # DOC open-order tip: priority orderId > orderLinkId > symbol > baseCoin
         order_filter = p.get("orderFilter")
         found = [
             order
@@ -2248,18 +2250,21 @@ class FakeBybit:
         return realised, closed
 
     def _after_fills(self, order: "Order", filled: Fraction) -> None:
-        """After an order's fills: the attached TP/SL (DOC create-order tpslMode), the system
-        TP/SL orders follow the position (DOC trading-stop: cancelled when it is closed, the qty
-        adjusted to its size), then the position and wallet pushes."""
+        """After an order's fills: the system TP/SL orders follow the position (DOC trading-stop:
+        cancelled when it is closed, and a fill that flips it to the other side closes the old
+        side, so the old side's TP/SL go too; the qty adjusted to its size), the attached TP/SL
+        (DOC create-order tpslMode) of the new size, then the position and wallet pushes."""
         position = self.positions[order.symbol]
-        if (order.take_profit or order.stop_loss) and position.size:
-            self._attach_after_fill(order, position, filled)
-        if not position.size:
+        signed = position.signed()
+        before = signed - (filled if order.side == "Buy" else -filled)
+        if not position.size or before * signed < 0:
             for row in self.orders:
                 if row.symbol == order.symbol and row.open and row.stop_order_type in _TPSL_TYPES:
                     self._deactivate(row, "CancelByTpSlTsClear")
             position.take_profit = position.stop_loss = position.trailing = Fraction(0)
-        else:
+        if (order.take_profit or order.stop_loss) and position.size:
+            self._attach_after_fill(order, position, filled)
+        if position.size:
             for row in self.orders:
                 if row.symbol == order.symbol and row.open and row.stop_order_type in _FULL_TPSL:
                     row.qty = position.size

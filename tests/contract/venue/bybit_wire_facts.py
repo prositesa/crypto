@@ -97,6 +97,10 @@ DOC_OPEN_ONLY: Final = DOC + (
     "order/open-order (openOnly 0 open statuses only, 1 the recent 500 closed; ignored for an"
     " orderId or orderLinkId query)"
 )
+DOC_OPEN_ORDER_PRIORITY: Final = DOC + (
+    "order/open-order (tip: several params are processed by the priority orderId > orderLinkId"
+    " > symbol > baseCoin; read 2026-11-04)"
+)
 DOC_ENUM: Final = DOC + "enum (orderStatus, rejectReason, cancelType, stopOrderType)"
 DOC_POSITION_FIELDS: Final = DOC + "position (Response Parameters: tradeMode deprecated, always 0)"
 DOC_WS_PRIVATE: Final = DOC + "ws/connect (Authentication; private pong; Customise Private)"

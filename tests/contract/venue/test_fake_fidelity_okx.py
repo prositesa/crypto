@@ -15,7 +15,8 @@ After, write faults, the private and business channels) and drives the REAL writ
 model: OkxTradeFace (MV18) through the SafeBox allow-list builder and OKX signer, the MV19 frame
 decoder and the MV18 recon reads. Its meta tests kill FO-01 (a 33-character clOrdId accepted),
 FO-02 (reduceOnly in long_short_mode accepted) and FO-05 (sz read as coins), plus the MV16
-duplicate, trim, DOC L16713, attached-algo, expTime, band, snapshot and retention witnesses.
+duplicate, trim, DOC L10987 price-time priority (sum-everything and none-counted), DOC L16713,
+attached-algo, expTime, band, snapshot and retention witnesses.
 """
 
 import asyncio
@@ -2357,6 +2358,21 @@ def _maker() -> str:
     return first + "/" + _state(order)
 
 
+def _exact_pnl() -> str:
+    """Open 1 at 100 and 2 at 101, close 3 at 101: from the EXACT entry 302/3 (shown rounded as
+    100.6666666667) the realized PnL is exactly 3 x 0.01 x (101 - 302/3) = 0.01 USDT."""
+    venue, _ = wworld()
+    long_of(venue, "1")
+    venue.script_fills("SYNTHETICadd", (ScriptFill(F(2), F(101)),))
+    placed(venue, clOrdId="SYNTHETICadd", sz="2", px="101")
+    shown = str(venue.positions[INST_ID].row("900000")["avgPx"])
+    venue.script_fills("SYNTHETICout", (ScriptFill(F(3), F(101)),))
+    placed(venue, clOrdId="SYNTHETICout", side="sell", sz="3", px="101", reduceOnly=True)
+    pnl = venue.fills[-1].fill_pnl
+    assert venue.balances["USDT"].cash_bal == F(10000) + pnl
+    return shown + "/" + exact_text(pnl)
+
+
 _EXEC: Final[Mapping[str, Callable[[], str]]] = MappingProxyType(
     {
         "ioc-empty": lambda: _state(_executed("ioc", ())),
@@ -2369,6 +2385,7 @@ _EXEC: Final[Mapping[str, Callable[[], str]]] = MappingProxyType(
         "olioc": lambda: _state(_executed("optimal_limit_ioc", (ScriptFill(F(1), F(50)),))),
         "market-rests": lambda: _market_rest(market_rest_at_band=True),
         "market-cancel": lambda: _market_rest(market_rest_at_band=False),
+        "exact-pnl": _exact_pnl,
     }
 )
 
@@ -2394,6 +2411,12 @@ EXEC: Final = (
     row("optimal_limit_ioc at the band edge", "olioc", 0, "DOC L10965"),
     row("market rest stays at the band", "market-rests", 0, _MR + "=True UNVERIFIED"),
     row("MARKET_REST_AT_BAND=False", "market-cancel", 0, _MR + "=False (counterfactual)"),
+    row(
+        "exact entry price: no PnL digit lost",
+        "exact-pnl",
+        0,
+        "DOC L10979 (linear notional); SYNTHETIC MONEY_PLACES display rounding only",
+    ),
 )
 _EXEC_STATES: Final[Mapping[str, str]] = MappingProxyType(
     {
@@ -2407,6 +2430,7 @@ _EXEC_STATES: Final[Mapping[str, str]] = MappingProxyType(
         "olioc": "canceled:1",
         "market-rests": "partially_filled:1@150",
         "market-cancel": "canceled:1@",
+        "exact-pnl": "100.6666666667/0.01",
     }
 )
 
@@ -2565,11 +2589,16 @@ def _reduce_within() -> int:
     return 0
 
 
-def _reduce_with_earlier() -> int:
+def _reduce_priority(earlier: str, **new: object) -> int:
+    """DOC L10987: on a long of 3 a reduce-only limit sell 2 at ``earlier`` rests, then a new
+    reduce-only sell 2 (an ioc at 100 unless ``new`` says otherwise) arrives; the resting order
+    counts only when its price-time priority is higher (a lower sell price, or the same price
+    and earlier; a market order is first)."""
     venue, _ = wworld()
     long_of(venue)
-    rest(venue, "SYNTHETICr2", side="sell", sz="2", px="120", reduceOnly=True)
-    return outcome(post(venue, WRITE_ORDER, order_doc(side="sell", sz="2", reduceOnly=True)))
+    rest(venue, "SYNTHETICr2", side="sell", sz="2", px=earlier, reduceOnly=True)
+    document = order_doc(side="sell", sz="2", reduceOnly=True, **new)
+    return outcome(post(venue, WRITE_ORDER, document))
 
 
 def _hedge(document: dict[str, object], **switches: object) -> int:
@@ -2617,7 +2646,10 @@ _MODE: Final[Mapping[str, Callable[[], int]]] = MappingProxyType(
         "within": _reduce_within,
         "oversize": lambda: _reduce("4"),
         "oversize-alt": lambda: _reduce("4", reduce_oversize_code=51134),
-        "earlier": _reduce_with_earlier,
+        "earlier": lambda: _reduce_priority("120"),
+        "behind": lambda: _reduce_priority("100", ordType="limit", px="120"),
+        "same-price": lambda: _reduce_priority("110", ordType="limit", px="110"),
+        "market-first": lambda: _reduce_priority("100", ordType="market", px=None),
         "net-net": lambda: _place(posSide="net"),
         "net-long": lambda: _place(posSide="long"),
         "hedge-no-side": lambda: _hedge(order_doc()),
@@ -2632,13 +2664,19 @@ _MODE: Final[Mapping[str, Callable[[], int]]] = MappingProxyType(
 )
 _OVR: Final = "DOC L10995 (rejected, not trimmed); SWITCH REDUCE_OVERSIZE_CODE"
 _LSR: Final = "SWITCH LONG_SHORT_REDUCE_ONLY"
+_PT: Final = "DOC L10987 (price-time priority)"
 MODE: Final = (
     row("reduce-only with no position", "no-position", 51169, "DOC L10991, L54709"),
     row("reduce-only in the position's direction", "same-side", 51170, "DOC L10983, L54711"),
     row("reduce-only within the position", "within", 0, "DOC L10983"),
     row("reduce-only larger than the position", "oversize", 51112, _OVR + "=51112 UNVERIFIED"),
     row("REDUCE_OVERSIZE_CODE=51134", "oversize-alt", 51134, _OVR + "=51134 (alternative)"),
-    row("reduce-only with earlier reduce-only orders", "earlier", 51112, "DOC L10987; " + _OVR),
+    row("reduce-only priced ahead of an earlier reduce-only order", "earlier", 0, _PT),
+    row(
+        "reduce-only priced behind an earlier reduce-only order", "behind", 51112, _PT + "; " + _OVR
+    ),
+    row("reduce-only at an earlier order's price (time)", "same-price", 51112, _PT + "; " + _OVR),
+    row("reduce-only market order ahead of a resting limit", "market-first", 0, _PT),
     row("posSide net in net mode", "net-net", 0, "DOC L10933, L10949"),
     row("posSide long in net mode", "net-long", 51000, "DOC L10933; " + _TOP),
     row("long/short without posSide", "hedge-no-side", 51000, "DOC L10783; " + _TOP),
@@ -2667,7 +2705,7 @@ def test_reduce_only_and_mode_rows(case: FidelityCase) -> None:
     assert _MODE[case.value]() == case.expected
 
 
-# --- cancel order and the 2-hour retention (DOC L11314-11404, L12481, L35237) ------------------
+# --- cancel order and the 2-hour retention (DOC L11314-11404; history reads L12481, L35237) -----
 
 
 def _cancel(document: Mapping[str, object]) -> int:
@@ -2728,6 +2766,7 @@ _CANCEL: Final[Mapping[str, Callable[[], int]]] = MappingProxyType(
     }
 )
 _RET: Final = "SWITCH UNFILLED_CANCEL_RETENTION"
+_HIST: Final = "DOC L12481, L12489 (trade/orders-history), L35237, L35245 (sprd/orders-history)"
 CANCEL: Final = (
     row("cancel by clOrdId", "by-client", 0, "DOC L11356-11378"),
     row("cancel a filled order", "filled", 51400, "DOC L55009"),
@@ -2735,9 +2774,24 @@ CANCEL: Final = (
     row("cancel: ordId wins over clOrdId", "ord-id-wins", 0, "DOC L11358"),
     row("cancel without ordId or clOrdId", "no-ids", 50015, "DOC L11358, L54135"),
     row("cancel without instId", "no-inst", 50014, "DOC L11356, L54133"),
-    row("unfilled canceled order at 2 h - 1 ms", "kept-2h-1ms", 0, "DOC L12481; " + _RET),
-    row("unfilled canceled order at 2 h", "gone-2h", 51603, "DOC L12481, L35237; " + _RET),
-    row("partly filled canceled order at 2 h", "filled-kept", 0, "DOC L35237 (filledSz = 0 only)"),
+    row(
+        "unfilled canceled order at 2 h - 1 ms",
+        "kept-2h-1ms",
+        0,
+        _HIST + "; " + _RET + "=DETAILS UNVERIFIED",
+    ),
+    row(
+        "unfilled canceled order at 2 h",
+        "gone-2h",
+        51603,
+        _HIST + "; " + _RET + "=DETAILS UNVERIFIED (GET /api/v5/trade/order)",
+    ),
+    row(
+        "partly filled canceled order at 2 h",
+        "filled-kept",
+        0,
+        "DOC L35237 (filledSz = 0 only); " + _RET + "=DETAILS UNVERIFIED",
+    ),
     row(
         "UNFILLED_CANCEL_RETENTION=HISTORY_ONLY",
         "history-only",
@@ -2868,13 +2922,14 @@ def _trail_doc(**changes: object) -> dict[str, object]:
     return {name: value for name, value in document.items() if value is not None}
 
 
-def _trailing(*, active: str | None) -> str:
-    """DOC L16792: a sell trails the highest last price: 120 x 0.95 = 114 fires at 113."""
-    venue, _ = wworld()
+def _trailing(*, active: str | None, feed: str = "last", **switches: object) -> str:
+    """DOC L16792: a sell trails the highest price: 120 x 0.95 = 114 fires at 113 (``feed`` is
+    the price that moves; the one the order tracks is TRAILING_PRICE)."""
+    venue, _ = wworld(**switches)
     long_of(venue)
     expect(post(venue, WRITE_ALGO, _trail_doc(activePx=active)), 0)
     for price in (110, 120, 115, 113):
-        venue.move(INST_ID, last=F(price))
+        venue.move(INST_ID, **{feed: F(price)})
     algo = algo_named(venue, "SYNTHETICtr")
     return algo.state + "@" + _opt_text(algo.move_trigger_px)
 
@@ -2909,6 +2964,42 @@ def _stop_without_position() -> str:
     return algo.state + ":" + algo.fail_code
 
 
+def _stop_beside_take_profit() -> str:
+    """DOC L10987: a reduce-only TP limit sell 3 at 110 rests on the long of 3; the protective
+    stop's MARKET child is ahead of it in price-time priority, so it is admitted and closes."""
+    venue, _ = wworld()
+    long_of(venue)
+    rest(venue, "SYNTHETICtp", side="sell", sz="3", px="110", reduceOnly=True)
+    expect(post(venue, WRITE_ALGO, stop_doc()), 0)
+    venue.move(INST_ID, mark=F(89))
+    algo = algo_named(venue, "SYNTHETICs1")
+    return algo.state + ":" + algo.actual_side + ":" + exact_text(net_pos(venue))
+
+
+def _child_fill(**switches: object) -> str:
+    """A last-price stop fires as the last price drops to 40, below the band's sellLmt 50; under
+    SCRIPTED the child meets 2 contracts at 89 (fee -0.1) scripted under the algoClOrdId."""
+    venue, _ = wworld(**switches)
+    long_of(venue)
+    expect(post(venue, WRITE_ALGO, stop_doc(slTriggerPxType="last")), 0)
+    venue.script_fills("SYNTHETICs1", (ScriptFill(F(2), F(89), F(-1, 10)),))
+    venue.move(INST_ID, last=F(40))
+    algo = algo_named(venue, "SYNTHETICs1")
+    child = venue.orders[algo.ord_id]
+    texts = (_opt_text(algo.actual_px), _opt_text(child.fee), exact_text(net_pos(venue)))
+    return algo.state + ":" + child.state + ":" + "/".join(texts)
+
+
+def _algo_client_reuse(**switches: object) -> int:
+    """The stop is canceled (terminal), then a new stop reuses its algoClOrdId."""
+    venue, _ = wworld(**switches)
+    long_of(venue)
+    expect(post(venue, WRITE_ALGO, stop_doc()), 0)
+    canceled = [{"algoClOrdId": "SYNTHETICs1", "instId": INST_ID}]
+    expect(post(venue, WRITE_CANCEL_ALGOS, canceled), 0)
+    return outcome(post(venue, WRITE_ALGO, stop_doc()))
+
+
 _ATTACH: Final = (
     {
         "attachAlgoClOrdId": "SYNTHETICatt",
@@ -2917,19 +3008,40 @@ _ATTACH: Final = (
         "slTriggerPxType": "mark",
     },
 )
+_ATTACH_BOTH: Final = (
+    {
+        **_ATTACH[0],
+        "tpOrdPx": "-1",
+        "tpTriggerPx": "110",
+        "tpTriggerPxType": "mark",
+    },
+)
 
 
-def _attached(stage: str) -> str:
-    venue, _ = wworld()
+def _attached(stage: str, **switches: object) -> str:
+    venue, _ = wworld(**switches)
     order = rest(venue, "SYNTHETICpar", attachAlgoOrds=[dict(item) for item in _ATTACH])
     if stage == "fill":
         venue.fill(order.ord_id, F(3), MID, fee=F(0))
-    elif stage == "partial":
+    elif stage in {"partial", "partial-cancel"}:
         venue.fill(order.ord_id, F(1), MID, fee=F(0))
-    elif stage == "cancel":
+    if stage in {"cancel", "partial-cancel"}:
         expect(post(venue, WRITE_CANCEL, {"clOrdId": "SYNTHETICpar", "instId": INST_ID}), 0)
     found = [algo for algo in venue.algos.values() if algo.algo_cl_ord_id == "SYNTHETICatt"]
     return ",".join(algo.state + ":" + exact_text(algo.sz) for algo in found) or "none"
+
+
+def _attached_both(**switches: object) -> str:
+    """A parent with an attached SL (90) and TP (110) fills; the mark passes 110, then 89."""
+    venue, _ = wworld(**switches)
+    order = rest(venue, "SYNTHETICpar", attachAlgoOrds=[dict(item) for item in _ATTACH_BOTH])
+    venue.fill(order.ord_id, F(3), MID, fee=F(0))
+    algo = algo_named(venue, "SYNTHETICatt")
+    venue.move(INST_ID, mark=F(111))
+    first = algo.state
+    venue.move(INST_ID, mark=F(89))
+    tail = algo.state + ":" + algo.actual_side + ":" + exact_text(net_pos(venue))
+    return algo.ord_type + ":" + first + "/" + tail
 
 
 _ALGO: Final[Mapping[str, Callable[[], object]]] = MappingProxyType(
@@ -2970,16 +3082,27 @@ _ALGO: Final[Mapping[str, Callable[[], object]]] = MappingProxyType(
         "trigger-net-on": lambda: _trigger_order(hedge=False, trigger_in_net_mode=True),
         "trigger-hedge": lambda: _trigger_order(hedge=True),
         "trail": lambda: _trailing(active=None),
+        "trail-mark-ignored": lambda: _trailing(active=None, feed="mark"),
+        "trail-mark": lambda: _trailing(active=None, feed="mark", trailing_price="MARK"),
         "trail-inactive": lambda: _trailing(active="130"),
         "trail-both": lambda: _algo(_trail_doc(callbackSpread="1")),
         "trail-none": lambda: _algo(_trail_doc(callbackRatio=None)),
         "no-freeze": _no_freeze,
         "reject": _algo_reject,
         "no-position": _stop_without_position,
+        "stop-beside-tp": _stop_beside_take_profit,
+        "child-full": _child_fill,
+        "child-scripted": lambda: _child_fill(trigger_child_fill="SCRIPTED"),
+        "cid-reuse": _algo_client_reuse,
+        "cid-reuse-ever": lambda: _algo_client_reuse(algo_client_scope="EVER"),
         "attach-live": lambda: _attached("live"),
         "attach-filled": lambda: _attached("fill"),
         "attach-partial": lambda: _attached("partial"),
         "attach-canceled": lambda: _attached("cancel"),
+        "attach-partial-cancel": lambda: _attached("partial-cancel"),
+        "attach-partial-cancel-on": lambda: _attached("partial-cancel", partial_cancel_attach=True),
+        "attach-both": _attached_both,
+        "attach-both-cond": lambda: _attached_both(attached_algo_type="CONDITIONAL"),
         "attach-cid-33": lambda: _place(
             ordType="limit", attachAlgoOrds=[{"attachAlgoClOrdId": "A" * 33, "slTriggerPx": "90"}]
         ),
@@ -2988,6 +3111,11 @@ _ALGO: Final[Mapping[str, Callable[[], object]]] = MappingProxyType(
 _CF: Final = "SWITCH CLOSEFRACTION_RULE"
 _TC: Final = "SWITCH TRIGGER_CHECK_PRICE"
 _TN: Final = "SWITCH TRIGGER_IN_NET_MODE"
+_TP: Final = "SWITCH TRAILING_PRICE"
+_CH: Final = "SWITCH TRIGGER_CHILD_FILL"
+_AC: Final = "SWITCH ALGO_CLIENT_SCOPE"
+_PC: Final = "SWITCH PARTIAL_CANCEL_ATTACH"
+_AT: Final = "SWITCH ATTACHED_ALGO_TYPE"
 ALGO: Final = (
     row("conditional stop accepted, answer shape", "shape", 0, "DOC L16858-16889"),
     row("algoClOrdId 33 alphanumerics", "cid-33", 51000, "DOC L16678; " + _TOP),
@@ -3013,19 +3141,70 @@ ALGO: Final = (
     row("trigger order in net mode", "trigger-net", 51298, "DOC L54881; " + _TN + "=False"),
     row("TRIGGER_IN_NET_MODE=True", "trigger-net-on", 0, "DOC L16738; " + _TN + "=True (alt)"),
     row("trigger order in long/short mode", "trigger-hedge", 0, "DOC L16733-16760"),
-    row("move_order_stop trails the high and fires", "trail", 0, "DOC L16790-16794"),
+    row(
+        "move_order_stop trails the high and fires",
+        "trail",
+        0,
+        "DOC L16790-16794; " + _TP + "=LAST UNVERIFIED",
+    ),
+    row("move_order_stop ignores a mark move", "trail-mark-ignored", 0, _TP + "=LAST UNVERIFIED"),
+    row("TRAILING_PRICE=MARK", "trail-mark", 0, "DOC L16790; " + _TP + "=MARK (alternative)"),
     row("move_order_stop before activePx", "trail-inactive", 0, "DOC L16806"),
     row("callbackRatio and callbackSpread", "trail-both", 51000, "DOC L16802; " + _TOP),
     row("neither callbackRatio nor callbackSpread", "trail-none", 50015, "DOC L16802-16804"),
     row("a conditional freezes no margin", "no-freeze", 0, "DOC L16687"),
     row("ALGO_REJECT at the trigger", "reject", 0, "DOC L17299 (failCode); " + _FI),
     row("reduce-only stop with no position left", "no-position", 0, "DOC L17299, L54709"),
+    row("stop's market child beside a reduce-only TP limit", "stop-beside-tp", 0, _PT),
+    row(
+        "stop's market child fills at the last price in the band",
+        "child-full",
+        0,
+        _CH + "=FULL_AT_LAST UNVERIFIED (SYNTHETIC zero fee)",
+    ),
+    row(
+        "TRIGGER_CHILD_FILL=SCRIPTED",
+        "child-scripted",
+        0,
+        "DOC L10957; " + _CH + "=SCRIPTED (alternative)",
+    ),
+    row(
+        "algoClOrdId of a canceled algo reused",
+        "cid-reuse",
+        0,
+        "DOC L54533 (no scope), L10929 (clOrdId); " + _AC + "=PENDING UNVERIFIED",
+    ),
+    row("ALGO_CLIENT_SCOPE=EVER", "cid-reuse-ever", 51065, "DOC L54533; " + _AC + "=EVER (alt)"),
     row("attachAlgoOrds before the parent fills", "attach-live", 0, "DOC L11043, L11045"),
     row("attachAlgoOrds once the parent filled", "attach-filled", 0, "DOC L10817, L11045"),
     row(
         "attachAlgoOrds after a partial fill", "attach-partial", 0, "DOC L10817 (filled completely)"
     ),
     row("attachAlgoOrds of a parent canceled unfilled", "attach-canceled", 0, "DOC L11043"),
+    row(
+        "attachAlgoOrds of a parent canceled after a partial fill",
+        "attach-partial-cancel",
+        0,
+        "DOC L10817, L11045, L11591; " + _PC + "=False UNVERIFIED",
+    ),
+    row(
+        "PARTIAL_CANCEL_ATTACH=True",
+        "attach-partial-cancel-on",
+        0,
+        "DOC L11043 (other reading); " + _PC + "=True (alternative)",
+    ),
+    row(
+        "attached SL and TP: an oco, the TP fires",
+        "attach-both",
+        0,
+        "DOC L10815-10835; " + _AT + "=OCO_WHEN_BOTH UNVERIFIED",
+    ),
+    row(
+        "ATTACHED_ALGO_TYPE=CONDITIONAL",
+        "attach-both-cond",
+        0,
+        "DOC L16713; " + _AT + "=CONDITIONAL (alternative)",
+    ),
     row("attachAlgoClOrdId 33 alphanumerics", "attach-cid-33", 51000, "DOC L10817; " + _TOP),
 )
 _ALGO_RESULTS: Final[Mapping[str, object]] = MappingProxyType(
@@ -3037,13 +3216,22 @@ _ALGO_RESULTS: Final[Mapping[str, object]] = MappingProxyType(
         "net-tp-sl": "live/effective:sl",
         "oco": "effective:tp:0",
         "trail": "effective@114",
+        "trail-mark-ignored": "live@95",
+        "trail-mark": "effective@114",
         "trail-inactive": "live@",
         "reject": "order_failed:51008:3",
         "no-position": "order_failed:51169",
+        "stop-beside-tp": "effective:sl:0",
+        "child-full": "effective:filled:50/0/0",
+        "child-scripted": "effective:partially_filled:89/-0.1/1",
         "attach-live": "none",
         "attach-filled": "live:3",
         "attach-partial": "none",
         "attach-canceled": "none",
+        "attach-partial-cancel": "none",
+        "attach-partial-cancel-on": "live:1",
+        "attach-both": "oco:effective/effective:tp:0",
+        "attach-both-cond": "conditional:live/effective:sl:0",
     }
 )
 
@@ -3864,6 +4052,31 @@ def test_write_switches_are_closed() -> None:
         okx_profile(exptime_code=50038)
     with pytest.raises(ValueError, match="boolean"):
         okx_profile(caa_cancels_algos="yes")
+    with pytest.raises(ValueError, match="boolean"):
+        okx_profile(partial_cancel_attach="no")
+    for name, value in (
+        ("attached_algo_type", "OCO"),
+        ("trigger_child_fill", "LAST"),
+        ("trailing_price", "last"),
+        ("algo_client_scope", "ALL"),
+    ):
+        with pytest.raises(ValueError, match="closed"):
+            okx_profile(**{name: value})
+
+
+def test_reduce_only_fill_beyond_the_position_is_not_modelled() -> None:
+    """A lower-priority reduce-only order rests beyond what the position will be once the order
+    ahead of it fills (DOC L10987); a scripted maker fill past the position is a test error."""
+    venue, _ = wworld()
+    long_of(venue)
+    order = rest(venue, "SYNTHETICr2", side="sell", sz="2", px="120", reduceOnly=True)
+    venue.script_fills("SYNTHETICcut", (ScriptFill(F(2), MID),))
+    placed(venue, clOrdId="SYNTHETICcut", side="sell", sz="2", reduceOnly=True)
+    assert net_pos(venue) == 1
+    with pytest.raises(ValueError, match="beyond the position"):
+        venue.fill(order.ord_id, F(2), F(120), fee=F(0))
+    assert venue.fill(order.ord_id, F(1), F(120), fee=F(0)).fill_sz == 1
+    assert net_pos(venue) == 0
 
 
 def test_meta_fo01_33_character_client_id_witness_bites(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -3931,6 +4144,40 @@ def test_meta_mv16_reduce_trimmed_witness_bites(monkeypatch: pytest.MonkeyPatch)
     monkeypatch.setattr(FakeOKX, "_within", trimming)
     with pytest.raises(AssertionError):
         test_reduce_only_and_mode_rows(pick(MODE, "reduce-only larger than the position"))
+
+
+def test_meta_mv16_reduce_sum_everything_witness_bites(monkeypatch: pytest.MonkeyPatch) -> None:
+    """DOC L10987 ignored: EVERY pending same-side reduce-only order counts (the sum rule)."""
+
+    def every(self: FakeOKX, order: OkxOrder, spec: OrderSpec) -> bool:
+        del self, order, spec
+        return True
+
+    monkeypatch.setattr(FakeOKX, "_ahead", every)
+    for label in (
+        "reduce-only priced ahead of an earlier reduce-only order",
+        "reduce-only market order ahead of a resting limit",
+    ):
+        with pytest.raises(AssertionError):
+            test_reduce_only_and_mode_rows(pick(MODE, label))
+    with pytest.raises(AssertionError):
+        test_algo_rows(pick(ALGO, "stop's market child beside a reduce-only TP limit"))
+
+
+def test_meta_mv16_reduce_priority_ignored_witness_bites(monkeypatch: pytest.MonkeyPatch) -> None:
+    """No pending order ever counts (the earlier orders ahead of the new one forgotten)."""
+
+    def never(self: FakeOKX, order: OkxOrder, spec: OrderSpec) -> bool:
+        del self, order, spec
+        return False
+
+    monkeypatch.setattr(FakeOKX, "_ahead", never)
+    for label in (
+        "reduce-only priced behind an earlier reduce-only order",
+        "reduce-only at an earlier order's price (time)",
+    ):
+        with pytest.raises(AssertionError):
+            test_reduce_only_and_mode_rows(pick(MODE, label))
 
 
 def test_meta_mv16_net_tp_and_sl_witness_bites(monkeypatch: pytest.MonkeyPatch) -> None:

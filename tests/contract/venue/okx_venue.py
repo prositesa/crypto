@@ -124,6 +124,12 @@ def _opt(value: Fraction | None) -> str:
     return "" if value is None else exact_text(value)
 
 
+def _shown(value: Fraction | None) -> str:
+    """The wire text of a DERIVED amount (an entry price, a PnL, a balance): rounded half-even to
+    MONEY_PLACES for display only; the model keeps the exact Fraction (MV16)."""
+    return "" if value is None else exact_text(money(value))
+
+
 def _ids(value: str) -> None:
     if type(value) is not str or not value.isascii() or not value.isdigit():
         raise ValueError("numeric synthetic id required")
@@ -204,7 +210,7 @@ class OkxOrder:
                 "linkedAlgoOrd": {"algoId": ""},
                 "ordId": self.ord_id,
                 "ordType": self.ord_type,
-                "pnl": _opt(self.pnl),
+                "pnl": _shown(self.pnl),
                 "posSide": self.pos_side,
                 "px": _opt(self.px),
                 "reduceOnly": "true" if self.reduce_only else "false",
@@ -235,7 +241,7 @@ class OkxOrder:
                     "execType": fill.exec_type,
                     "fillFee": exact_text(fill.fee),
                     "fillFeeCcy": fill.fee_ccy,
-                    "fillPnl": exact_text(fill.fill_pnl),
+                    "fillPnl": _shown(fill.fill_pnl),
                     "fillPx": exact_text(fill.fill_px),
                     "fillSz": exact_text(fill.fill_sz),
                     "fillTime": str(fill.fill_time_ms),
@@ -384,7 +390,7 @@ class OkxFill:
                 "execType": self.exec_type,
                 "fee": exact_text(self.fee),
                 "feeCcy": self.fee_ccy,
-                "fillPnl": exact_text(self.fill_pnl),
+                "fillPnl": _shown(self.fill_pnl),
                 "fillPx": exact_text(self.fill_px),
                 "fillSz": exact_text(self.fill_sz),
                 "fillTime": str(self.fill_time_ms),
@@ -421,7 +427,7 @@ class OkxPosition:
         row = _blank(POSITION_KEYS)
         row.update(
             {
-                "avgPx": _opt(self.avg_px),
+                "avgPx": _shown(self.avg_px),
                 "ccy": "USDT",
                 "closeOrderAlgo": [],
                 "instId": self.inst_id,
@@ -435,9 +441,9 @@ class OkxPosition:
                 "posCcy": "",
                 "posId": pos_id,
                 "posSide": self.pos_side,
-                "realizedPnl": _opt(self.realized_pnl),
+                "realizedPnl": _shown(self.realized_pnl),
                 "uTime": str(self.u_time_ms),
-                "upl": exact_text(self.upl),
+                "upl": _shown(self.upl),
             }
         )
         return row
@@ -458,12 +464,12 @@ class OkxBalance:
         row.update(dict.fromkeys(DETAIL_BOOLEANS, False))
         row.update(
             {
-                "availBal": exact_text(self.avail_bal),
-                "cashBal": exact_text(self.cash_bal),
+                "availBal": _shown(self.avail_bal),
+                "cashBal": _shown(self.cash_bal),
                 "ccy": self.ccy,
-                "eq": exact_text(self.cash_bal + self.upl),
+                "eq": _shown(self.cash_bal + self.upl),
                 "uTime": str(self.u_time_ms),
-                "upl": exact_text(self.upl),
+                "upl": _shown(self.upl),
             }
         )
         return row
@@ -710,7 +716,9 @@ DEFAULT_LEVER: Final = 5
 CANCEL_ALGOS_MAX: Final = 10
 """DOC L16893: at most 10 algo orders per cancel-algos request (51406, DOC L55023)."""
 RETENTION_MS: Final = 2 * 3_600_000
-"""DOC L12481, L35237: an unfilled cancelled order is kept 2 hours."""
+"""DOC L12481 (GET /api/v5/trade/orders-history, L12489) and L35237 (GET
+/api/v5/sprd/orders-history, L35245): an unfilled canceled order is kept 2 hours in the history
+reads; the order details read applies it per UNFILLED_CANCEL_RETENTION (UNVERIFIED)."""
 CAA_SECONDS: Final = (10, 120)
 """DOC L14226: timeOut is 0 (off) or 10 to 120 seconds."""
 ID_BASE: Final = 10_000_000
@@ -1433,7 +1441,7 @@ class FakeOKX:
         )
         row = _blank(BALANCE_KEYS)
         stamp = max((b.u_time_ms for b in self.balances.values()), default=0)
-        row.update({"details": details, "totalEq": exact_text(total), "uTime": str(stamp)})
+        row.update({"details": details, "totalEq": _shown(total), "uTime": str(stamp)})
         return [row]
 
     def _positions(self, params: dict[str, str]) -> list[object]:
@@ -1537,8 +1545,9 @@ class FakeOKX:
         return [max(found, key=lambda row: int(row.ord_id)).row()]
 
     def _expired(self, order: OkxOrder) -> bool:
-        """MV16: an order the MODEL cancelled with no fill is kept 2 hours (DOC L12481, L35237;
-        UNFILLED_CANCEL_RETENTION); a seeded read fact has no cancel time and stays."""
+        """MV16: an order the MODEL cancelled with no fill is kept 2 hours; the DOC states it for
+        the history reads (L12481, L12489; L35237, L35245) and UNFILLED_CANCEL_RETENTION=DETAILS
+        (UNVERIFIED) applies it here; a seeded read fact has no cancel time and stays."""
         if self.switches.unfilled_cancel_retention != "DETAILS" or order.canceled_ms is None:
             return False
         unfilled = order.state == "canceled" and order.acc_fill_sz == 0
@@ -1616,8 +1625,23 @@ class FakeOKX:
             (order.side == "buy" and px > order.px) or (order.side == "sell" and px < order.px)
         ):
             raise ValueError("a scripted fill violates the order price")
+        if self._beyond_position(order, sz):
+            raise ValueError("a reduce-only fill beyond the position is not modelled")
         now_ms, _ = self.now()
         return self._fill(order, sz, px, fee, "M", now_ms)
+
+    def _beyond_position(self, order: OkxOrder, sz: Fraction) -> bool:
+        """A lower-priority reduce-only (long/short: closing) order may rest beyond the position
+        (DOC L10987 counts only the orders ahead of it); what OKX does when such an order would
+        then fill past the position is not in the DOC, so a scripted fill there is refused."""
+        if order.pos_side != "net":
+            closes = (order.side == "sell") is (order.pos_side == "long")
+            return closes and sz > self._held(order.inst_id, order.pos_side)
+        if not order.reduce_only or not self._reduce_only_applies():
+            return False
+        held = self._held(order.inst_id, "net")
+        delta = sz if order.side == "buy" else -sz
+        return held * delta >= 0 or sz > abs(held)
 
     def tick(self) -> None:
         """Apply the model clock: a due Cancel All After countdown fires (DOC L14187)."""
@@ -1959,7 +1983,8 @@ class FakeOKX:
 
     def _check_reduce(self, spec: OrderSpec) -> None:
         """DOC L10983-10995: a reduce-only order never grows the position and is REJECTED, never
-        trimmed, when it (with the earlier reduce-only orders of its side) exceeds it."""
+        trimmed, when it (with the pending reduce-only orders of its side AHEAD of it in
+        price-time priority, DOC L10987) exceeds it."""
         delta = spec.sz if spec.side == "buy" else -spec.sz
         if spec.reduce_only and self._reduce_only_applies():
             held = self._held(spec.inst_id, "net")
@@ -1981,16 +2006,35 @@ class FakeOKX:
         self._within(spec, held, lambda order: order.pos_side == spec.pos_side)
 
     def _within(self, spec: OrderSpec, held: Fraction, counts: Callable[[OkxOrder], bool]) -> None:
-        earlier = sum(
+        """DOC L10987: the new size plus the pending same-side reduce-only (long/short: closing)
+        orders whose price-time priority is HIGHER than the new order's cannot exceed ``held``."""
+        ahead = sum(
             (
                 order.sz - order.acc_fill_sz
                 for order in self._pending(spec.inst_id)
-                if order.side == spec.side and counts(order)
+                if order.side == spec.side and counts(order) and self._ahead(order, spec)
             ),
             Fraction(0),
         )
-        if spec.sz + earlier > held:
+        if spec.sz + ahead > held:
             raise OkxRefusalError(self.switches.reduce_oversize_code)
+
+    def _ahead(self, order: OkxOrder, spec: OrderSpec) -> bool:
+        """Price-time priority (DOC L10987): a market order comes first, then the better price
+        (higher for a buy, lower for a sell), then the earlier time; every pending order is
+        earlier than ``spec``, so an equal priority counts it. The new order's price is the one
+        it will carry (``_band``: the band edge for optimal_limit_ioc or pxAmendType 1)."""
+        if order.ord_type == "market" or order.px is None:
+            return True
+        if spec.ord_type == "market":
+            return False
+        try:
+            price = self._band(spec, self.market(spec.inst_id))
+        except OkxRefusalError:  # refused 51006 later; its own px decides here
+            price = spec.px
+        if price is None:  # pragma: no cover - every non-market order type has a price
+            return True
+        return order.px >= price if spec.side == "buy" else order.px <= price
 
     def _band(self, spec: OrderSpec, market: OkxMarket) -> Fraction | None:
         """DOC L10803, L54333: a buy above buyLmt or a sell below sellLmt is 51006 (pxAmendType
@@ -2086,9 +2130,11 @@ class FakeOKX:
     def _pending_all(self) -> list[OkxOrder]:
         return [order for order in self.orders.values() if order.state in _OPEN_STATES]
 
-    def _run_order(self, order: OkxOrder, now_ms: int) -> None:
-        """Match the scripted taker liquidity (DOC L10955-10965), then the unfilled rest."""
-        fills = self.scripted.pop(order.cl_ord_id, []) if order.cl_ord_id else []
+    def _run_order(self, order: OkxOrder, now_ms: int, script: str | None = None) -> None:
+        """Match the scripted taker liquidity (DOC L10955-10965), then the unfilled rest; the
+        liquidity is scripted under the clOrdId (an algo child: its algo's algoClOrdId)."""
+        client = order.cl_ord_id if script is None else script
+        fills = self.scripted.pop(client, []) if client else []
         market = self.market(order.inst_id)
         bound = order.px if order.px is not None else market.edge(order.side)
         for row in fills:
@@ -2120,13 +2166,15 @@ class FakeOKX:
 
     def _cancel(self, order: OkxOrder, now_ms: int) -> None:
         """The order is canceled: its frozen margin is released; attached TP/SL orders are
-        discarded when nothing filled (DOC L11043) and generated after a partial fill (MODEL)."""
+        discarded when nothing filled (DOC L11043) and, after a partial fill, generated only
+        under PARTIAL_CANCEL_ATTACH=True (UNVERIFIED; the default follows DOC L10817 "filled
+        completely")."""
         order.state = "canceled"
         order.u_time_ms = now_ms
         order.canceled_ms = now_ms
         self._adjust(avail=order.frozen)
         order.frozen = Fraction(0)
-        if order.acc_fill_sz > 0:
+        if order.acc_fill_sz > 0 and self.switches.partial_cancel_attach:
             self._activate_attached(order, now_ms)
         self._push_order(order, None)
 
@@ -2182,7 +2230,8 @@ class FakeOKX:
         self, order: OkxOrder, sz: Fraction, px: Fraction, ct_val: Fraction, now_ms: int
     ) -> Fraction:
         """Net mode: signed contracts; long/short: the positive size of that side. Realized
-        PnL = closed contracts x ctVal x the price move (DOC L10979 notional, linear)."""
+        PnL = closed contracts x ctVal x the price move from the EXACT entry price (DOC L10979
+        notional, linear); only the wire text is rounded (``_shown``)."""
         sign = -1 if order.pos_side == "short" else 1
         current = self._position(order.inst_id, order.pos_side)
         exposure = Fraction(0) if current is None else current.pos * sign
@@ -2226,9 +2275,9 @@ class FakeOKX:
             entry_px = px
         elif closing:
             entry_px = current.avg_px if current.avg_px is not None else px
-        else:
+        else:  # the exact average (displayed rounded, ``_shown``): PnL never loses a digit
             base = current.avg_px if current.avg_px is not None else px
-            entry_px = money((abs(exposure) * base + sz * px) / abs(new))
+            entry_px = (abs(exposure) * base + sz * px) / abs(new)
         realized_total = realized + (
             Fraction(0) if current is None else current.realized_pnl or Fraction(0)
         )
@@ -2332,11 +2381,12 @@ class FakeOKX:
         client = self._text(body, "algoClOrdId") or ""
         if client and not self._client_id_ok(client):
             raise OkxRefusalError(51000, params=("algoClOrdId",))
+        ever = self.switches.algo_client_scope == "EVER"
         if client and any(
-            algo.algo_cl_ord_id == client and algo.state in _ALGO_PENDING
+            algo.algo_cl_ord_id == client and (ever or algo.state in _ALGO_PENDING)
             for algo in self.algos.values()
         ):
-            raise OkxRefusalError(51065)  # DOC L54533
+            raise OkxRefusalError(51065)  # DOC L54533 (ALGO_CLIENT_SCOPE, UNVERIFIED)
         tag = self._text(body, "tag") or ""
         if tag and _TAG_TEXT.fullmatch(tag) is None:
             raise OkxRefusalError(51000, params=("tag",))
@@ -2485,8 +2535,13 @@ class FakeOKX:
             algo.active_px = self._price(active, "activePx")
             algo.activated = False
         else:
-            algo.extreme = market.last
+            algo.extreme = self._tracked(market)
             algo.move_trigger_px = self._trail_price(algo)
+
+    def _tracked(self, market: OkxMarket) -> Fraction:
+        """The price a move_order_stop tracks: DOC L16790 "the market price", read per
+        TRAILING_PRICE (UNVERIFIED, default LAST)."""
+        return market.feed(self.switches.trailing_price.lower())
 
     @staticmethod
     def _trail_price(algo: OkxAlgo) -> Fraction:
@@ -2540,10 +2595,10 @@ class FakeOKX:
                 return None
             price = market.feed(algo.trigger_px_type)
             return "trigger" if ((price <= trigger) if algo.above else (price >= trigger)) else None
-        return self._trail_fired(algo, market.last)
+        return self._trail_fired(algo, self._tracked(market))
 
     def _trail_fired(self, algo: OkxAlgo, last: Fraction) -> str | None:
-        """The trailing order follows the last price (MODEL: the DOC names "the market price")."""
+        """The trailing order follows ``last``, the TRAILING_PRICE feed (``_tracked``)."""
         sell = algo.side == "sell"
         if not algo.activated:
             active = algo.active_px
@@ -2564,8 +2619,8 @@ class FakeOKX:
 
     def _trigger(self, algo: OkxAlgo, leg: str, market: OkxMarket, now_ms: int) -> None:
         """The algo places its child order (DOC L16686, L16735, L16790); a child the engine
-        refuses leaves the algo order_failed with that failCode (DOC L17299). A market child
-        fills in full at the last price inside the band (MODEL)."""
+        refuses leaves the algo order_failed with that failCode (DOC L17299). How a market
+        child fills is TRIGGER_CHILD_FILL (UNVERIFIED); a limit child rests."""
         algo.trigger_time_ms, algo.u_time_ms = now_ms, now_ms
         fault = self._take_algo_reject()
         if fault is not None:
@@ -2606,12 +2661,15 @@ class FakeOKX:
             return
         algo.state, algo.ord_id, algo.actual_sz = "effective", child.ord_id, size
         algo.actual_side = leg if leg in {"sl", "tp"} else ""
-        if not priced:
+        if priced:
+            algo.actual_px = child.px
+        elif self.switches.trigger_child_fill == "SCRIPTED":
+            self._run_order(child, now_ms, script=algo.algo_cl_ord_id)
+            algo.actual_px = child.avg_px
+        else:  # TRIGGER_CHILD_FILL=FULL_AT_LAST (UNVERIFIED): last price in the band, no fee
             price = min(max(market.last, market.sell_lmt), market.buy_lmt)
             self._fill(child, child.sz, price, Fraction(0), "T", now_ms)
             algo.actual_px = price
-        else:
-            algo.actual_px = child.px
         self._push_algo(algo)
 
     def _admit_child(self, spec: OrderSpec, now_ms: int) -> OkxOrder:
@@ -2622,14 +2680,17 @@ class FakeOKX:
 
     def _activate_attached(self, order: OkxOrder, now_ms: int) -> None:
         """DOC L11043-11045, L10817: attached TP/SL become live algo orders only once the
-        parent filled; the attachAlgoClOrdId becomes their algoClOrdId."""
+        parent filled; the attachAlgoClOrdId becomes their algoClOrdId. Their ordType is
+        ATTACHED_ALGO_TYPE (UNVERIFIED; the DOC names none)."""
         attach, order.attach = order.attach, []
         for item in attach:
+            both = "slTriggerPx" in item and "tpTriggerPx" in item
+            oco = both and self.switches.attached_algo_type == "OCO_WHEN_BOTH"
             algo = OkxAlgo(
                 self._next_id(),
                 item.get("attachAlgoClOrdId", ""),
                 order.inst_id,
-                "conditional",
+                "oco" if oco else "conditional",
                 "sell" if order.side == "buy" else "buy",
                 order.acc_fill_sz or order.sz,
                 "live",

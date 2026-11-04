@@ -72,6 +72,7 @@ from tests.contract.venue.bybit_wire_facts import (
     DOC_MARKET,
     DOC_OPEN_ONLY,
     DOC_OPEN_ORDER,
+    DOC_OPEN_ORDER_PRIORITY,
     DOC_ORDER_HISTORY,
     DOC_ORDER_RETENTION,
     DOC_POSITION,
@@ -2495,6 +2496,7 @@ TPSL_ROWS: Final = (
         ("full-stop-loss-zero-cancels-it", "full_sl_zero", 0),
         ("full-tpsl-qty-follows-the-position", "follow", 0),
         ("closed-position-clears-its-tpsl", "cleared", 0),
+        ("flipped-position-clears-the-old-sides-tpsl", "flipped", 0),
         ("trailing-is-a-field-and-an-order", "ts_set", 0),
         ("trailing-zero-cancels-it", "ts_zero", 0),
         ("trailing-follows-the-high-and-fires", "ts_fire", 0),
@@ -2577,13 +2579,19 @@ def check_follow_and_clear(venue: FakeBybit, clock: ManualClock, case: FidelityC
             "0.02",
         )
         return
-    assert ret(post(venue, CREATE, market_sell())) == 0
+    if case.value == "flipped":  # one Market sell of 0.03 turns the long 0.01 into a short 0.02
+        venue.set_depth("BTCUSDT", bids=(("82262.6", "1"),), asks=())
+        assert ret(post(venue, CREATE, market_sell(reduceOnly=False, qty="0.03"))) == 0
+    else:
+        assert ret(post(venue, CREATE, market_sell())) == 0
     wait_lag(venue, clock)
     for kind in ("StopLoss", "TrailingStop"):
         row = tpsl(venue, kind)
         assert (row["orderStatus"], row["cancelType"]) == ("Deactivated", "CancelByTpSlTsClear")
     position = position_of(venue)
-    assert (position["size"], position["stopLoss"], position["trailingStop"]) == ("0", "0", "0")
+    size, side = ("0.02", "Sell") if case.value == "flipped" else ("0", "")
+    assert (position["size"], position["side"]) == (size, side)
+    assert (position["stopLoss"], position["trailingStop"]) == ("0", "0")
 
 
 def check_trailing(venue: FakeBybit, clock: ManualClock, case: FidelityCase) -> None:
@@ -2685,6 +2693,7 @@ TPSL_CHECKS: Final = {
     "full_sl_zero": check_full_stop,
     "follow": check_follow_and_clear,
     "cleared": check_follow_and_clear,
+    "flipped": check_follow_and_clear,
     "ts_set": check_trailing,
     "ts_zero": check_trailing,
     "ts_fire": check_trailing,
@@ -2980,6 +2989,7 @@ READ_BACK: Final = (
         ("realtime-by-link-has-any-status", "by_link", 0),
         ("realtime-newest-first", "newest", 0),
     )
+    + rows(DOC_OPEN_ORDER_PRIORITY, ("realtime-order-id-wins-over-order-link-id", "id_wins", 0))
     + rows(
         DOC_ORDER_RETENTION,
         ("history-lists-closed-orders", "history", 0),
@@ -3100,6 +3110,11 @@ def test_reads_after_writes(case: FidelityCase) -> None:
         "closed": lambda: realtime(venue, ("openOnly", "1")),
         "by_link": lambda: realtime(venue, ("orderLinkId", "mv16-filled")),
         "newest": lambda: realtime(venue),
+        "id_wins": lambda: realtime(
+            venue,
+            ("orderId", next(row.order_id for row in venue.orders if row.link_id == "mv16-filled")),
+            ("orderLinkId", "mv16-resting"),
+        ),
         "history": lambda: listed(query(venue, HISTORY, BTC)),
         "history_open": lambda: listed(query(venue, HISTORY, BTC)),
     }[case.value]()
@@ -3108,6 +3123,7 @@ def test_reads_after_writes(case: FidelityCase) -> None:
         "closed": ["mv16-filled"],
         "by_link": ["mv16-filled"],
         "newest": ["mv16-later", "mv16-resting"],
+        "id_wins": ["mv16-filled"],
         "history": ["mv16-filled"],
         "history_open": ["mv16-resting", "mv16-filled"],
     }[case.value]

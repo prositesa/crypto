@@ -496,9 +496,31 @@ class OkxSwitches:
     * ``trigger_check_price`` TRIGGER_CHECK_PRICE (UNVERIFIED, default TRIGGER_TYPE): a TP/SL
       trigger on the wrong side is refused 51277-51280 (DOC L54843-54849) against the price of
       the leg's own trigger type; LAST compares with the last price the messages name.
-    * ``unfilled_cancel_retention`` UNFILLED_CANCEL_RETENTION (UNVERIFIED, default DETAILS): an
-      order the model cancelled with no fill is kept 2 hours (DOC L12481, L35237: filledSz 0 and
-      canceled) in the order details read too; HISTORY_ONLY keeps it there.
+    * ``unfilled_cancel_retention`` UNFILLED_CANCEL_RETENTION (UNVERIFIED, default DETAILS): the
+      2-hour rule for a canceled order with no fill is stated for the HISTORY reads only (DOC
+      L12481 for GET /api/v5/trade/orders-history, L12489; L35237 for GET
+      /api/v5/sprd/orders-history, L35245: filledSz 0 and canceled); DETAILS applies it to the
+      order details read GET /api/v5/trade/order too; HISTORY_ONLY keeps the order there.
+    * ``attached_algo_type`` ATTACHED_ALGO_TYPE (UNVERIFIED, default OCO_WHEN_BOTH): the DOC
+      (L10815-10835, L11043-11045) does not say which ordType the algo order generated from
+      attachAlgoOrds gets; OCO_WHEN_BOTH makes an attached TP plus SL an oco (both legs armed)
+      and a single leg a conditional; CONDITIONAL always makes a conditional, so in net mode DOC
+      L16713 (written for order-algo) runs only its SL and drops the attached TP.
+    * ``partial_cancel_attach`` PARTIAL_CANCEL_ATTACH (UNVERIFIED, default False): a parent
+      canceled after a PARTIAL fill generates no attached TP/SL (DOC L10817, L11591 "filled
+      completely", L11045 "only when this order is filled"); True reads DOC L11043/L11045
+      ("cancelled before any fill" discards) the other way and generates it for the filled part.
+    * ``trigger_child_fill`` TRIGGER_CHILD_FILL (UNVERIFIED, default FULL_AT_LAST): the market
+      child of a triggered algo fills in full at the last price clamped into the price band,
+      with a SYNTHETIC zero fee (the model has no fee schedule); SCRIPTED makes it meet only the
+      taker liquidity scripted under the algo's algoClOrdId (``script_fills``), its rest handled
+      like any market order (MARKET_REST_AT_BAND).
+    * ``trailing_price`` TRAILING_PRICE (UNVERIFIED, default LAST): the price a move_order_stop
+      tracks (DOC L16790 says only "the market price"); MARK and INDEX are the alternatives.
+    * ``algo_client_scope`` ALGO_CLIENT_SCOPE (UNVERIFIED, default PENDING): DOC L54533 (51065
+      "algoClOrdId already exists") names no scope; PENDING refuses only the algoClOrdId of a
+      pending algo order (as DOC L10929 states for clOrdId); EVER refuses any algoClOrdId the
+      account has held, terminal algo orders included.
     """
 
     inactivity_expiry: bool
@@ -525,6 +547,11 @@ class OkxSwitches:
     isolated_swap: bool
     trigger_check_price: Literal["TRIGGER_TYPE", "LAST"]
     unfilled_cancel_retention: Literal["DETAILS", "HISTORY_ONLY"]
+    attached_algo_type: Literal["OCO_WHEN_BOTH", "CONDITIONAL"]
+    partial_cancel_attach: bool
+    trigger_child_fill: Literal["FULL_AT_LAST", "SCRIPTED"]
+    trailing_price: Literal["LAST", "MARK", "INDEX"]
+    algo_client_scope: Literal["PENDING", "EVER"]
 
     def __post_init__(self) -> None:
         for name in (
@@ -537,6 +564,7 @@ class OkxSwitches:
             "trigger_in_net_mode",
             "cancel_algos_trailing",
             "isolated_swap",
+            "partial_cancel_attach",
         ):
             if type(getattr(self, name)) is not bool:
                 raise ValueError("native switch boolean required")
@@ -555,6 +583,10 @@ class OkxSwitches:
             "long_short_reduce_only": frozenset({"IGNORED", "REJECT_51205"}),
             "trigger_check_price": frozenset({"TRIGGER_TYPE", "LAST"}),
             "unfilled_cancel_retention": frozenset({"DETAILS", "HISTORY_ONLY"}),
+            "attached_algo_type": frozenset({"OCO_WHEN_BOTH", "CONDITIONAL"}),
+            "trigger_child_fill": frozenset({"FULL_AT_LAST", "SCRIPTED"}),
+            "trailing_price": frozenset({"LAST", "MARK", "INDEX"}),
+            "algo_client_scope": frozenset({"PENDING", "EVER"}),
         }
         for name, allowed in choices.items():
             value: object = getattr(self, name)
@@ -590,6 +622,11 @@ DEFAULT_SWITCHES: Final = OkxSwitches(
     isolated_swap=True,
     trigger_check_price="TRIGGER_TYPE",
     unfilled_cancel_retention="DETAILS",
+    attached_algo_type="OCO_WHEN_BOTH",
+    partial_cancel_attach=False,
+    trigger_child_fill="FULL_AT_LAST",
+    trailing_price="LAST",
+    algo_client_scope="PENDING",
 )
 
 

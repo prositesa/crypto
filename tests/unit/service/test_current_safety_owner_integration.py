@@ -48,9 +48,16 @@ def has_cleanup_debt(server: CoreServer) -> bool:
 @pytest.mark.usefixtures("status_files")
 @pytest.mark.parametrize("cancel", [False, True])
 def test_actual_core_brain_and_safety_debt_quiesce_before_shared_store_disposal(  # noqa: PLR0915 -- Complete actual-owner lifetime.
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, cancel: bool
+    tmp_path: Path,
+    tmp_path_factory: pytest.TempPathFactory,
+    monkeypatch: pytest.MonkeyPatch,
+    cancel: bool,
 ) -> None:
     settings, clock, _ = _factory_inputs(tmp_path, monkeypatch)
+    # Keep sockets short, while the real Store uses the gate's local-disk scratch.
+    bootstrap = settings.bootstrap.model_dump()
+    bootstrap["paths"]["data_dir"] = str(tmp_path_factory.mktemp("core-disk-DATA"))
+    settings = replace(settings, bootstrap=type(settings.bootstrap).model_validate(bootstrap))
     events: list[str] = []
     ports = make_ports(events, clock=clock)
     budget = settings.values["exec.journal.db_timeout_ms"]

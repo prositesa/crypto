@@ -1617,3 +1617,8 @@ replaces the 2026-10-31 threshold of 2%: at 99% of the weekly quota used, Claude
 writes the exact state into HANDOFF (branch, heads, checks already passed on which tree, failures, the exact next
 command) and gives a ready-to-paste prompt so Codex continues the same work from that point without repeating
 passed checks.
+
+
+### 2026-11-04 — Remove obsolete generated caches locally and on GitHub
+
+The user asks «كل شي ماعاد محتاجه امسحه خلاص لو مامنه فايده نهائيا» and explicitly «في كثير مراحل فيها كاشات غير مهمه احذفها من الجهاز والجيت هب». Remove classified obsolete/regenerable cache outputs from the canonical laptop project and their mirrored sync-state paths on GitHub while Phase5/6 work continues. This is cache cleanup, not deletion of unique source, unmerged work, plans, authoritative verification evidence or required recovery archives. Validate the exact selected paths/content class and current producers; preserve unknown/unreadable entries and report incomplete cleanup honestly. Use ordinary history-preserving Git updates; no force push, sync-state checkout, credential access or active-lock break.

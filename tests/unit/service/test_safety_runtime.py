@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import pytest
 
@@ -16,6 +16,7 @@ from tests.unit.service.test_app import settings_at
 from trader.execution.ejournal import MIB, EmergencyJournal
 from trader.store import core_database_settings
 from trader.store.runtime import ExecutionStoreRuntime
+from trader.sys.service import safety_runtime as safety
 from trader.sys.service.control_fallback import ControlFallback
 from trader.sys.service.safety_runtime import SafetyRuntime
 from trader_domain.exec_journal import SinkFailureError
@@ -193,3 +194,36 @@ def test_foreign_bootstrap_store_refuses_before_owned_files(inputs: Inputs, tmp_
         assert store.core_writer.clock is original.clock
     finally:
         store.close()
+
+
+def test_existing_safety_never_recreates_current_journal_lost_after_preflight(
+    inputs: Inputs, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    settings, store, directory = inputs
+    first = safety.SafetyRuntime.provision_fresh(settings, store, directory)
+    path = directory / (first.boot_id + ".ejl")
+    first.close()
+    original = EmergencyJournal
+    made: list[EmergencyJournal] = []
+    opened: list[safety.SafetyRuntime] = []
+    boundary: list[Path] = []
+
+    def lose_after_preflight(*args: Any, **kwargs: Any) -> EmergencyJournal:
+        path.unlink()
+        boundary.append(path)
+        actual = original(*args, **kwargs)
+        made.append(actual)
+        return actual
+
+    monkeypatch.setattr(safety, "EmergencyJournal", lose_after_preflight)
+    try:
+        with pytest.raises((SinkFailureError, FileNotFoundError)):
+            opened.append(safety.SafetyRuntime.open_existing(settings, store, directory))
+        assert boundary == [path]
+        assert not path.exists()
+        assert store.core_writer.clock is store.clock
+    finally:
+        for owner in opened:
+            owner.close()
+        for actual in made:
+            actual.close()

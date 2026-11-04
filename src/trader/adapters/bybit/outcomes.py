@@ -213,8 +213,15 @@ def classify_bybit_read(
 
 WRITE_REJECTED_CODES: Final = frozenset(
     {10001, 10002, 10006, 10018, 110003, 110004, 110007, 110012, 110017, 110094}
+    | {110009, 110092, 110093}
 )
-"""Rejected: nothing executed; resend only after fixing (10002: re-sync the clock first)."""
+"""Rejected: nothing executed; resend only after fixing (10002: re-sync the clock first).
+
+110009 ("The number of stop orders exceeds the maximum allowable limit"), 110092 ("expect Rising,
+but trigger_price <= current") and 110093 ("expect Falling, but trigger_price >= current") are
+definite refusals of a conditional order (DOC docs/v5/error, UTA codes), added beside the plan's
+table after the MV16 FakeBybit work found them INDETERMINATE: a protective stop on the wrong side
+of the price is REJECTED at once instead of queried by id."""
 WRITE_HALT_CODES: Final = frozenset(
     {10003, 10004, 10005, 10007, 10009, 10010, 10024, 10027, 10028, 33004}
 )

@@ -24,6 +24,7 @@ if TYPE_CHECKING:
 LOG, HEAD = "control-notes.ejc", ".control-notes.head"
 TEMP, LOCK = ".control-notes.pending", ".control-notes.lock"
 _ANCHOR_MAX_BYTES = 4096
+_PENDING_POISON = b"true "
 
 
 def _identity(info: os.stat_result) -> tuple[int, ...]:
@@ -52,7 +53,7 @@ class ControlFiles:
             self._lock = self.directory.file(LOCK, os.O_RDWR)
             fcntl.flock(self._lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             self._file = self.directory.file(LOG, os.O_RDWR)
-            self._anchor_fd = self.directory.file(HEAD, os.O_RDONLY)
+            self._anchor_fd = self.directory.file(HEAD, os.O_RDWR)
             self.read()
         except (OSError, ValueError, SinkFailureError):
             self.close()
@@ -135,6 +136,37 @@ class ControlFiles:
         now = self.owner.clock.monotonic_ns()
         if type(now) is not int or not started <= now <= started + self.timeout_ns:
             raise SinkFailureError("CONTROL_FSYNC_LATE")
+
+    def poison(self, expected: bytes, started: int) -> bytes:
+        """Overwrite the existing false slot; poison is deliberately noncanonical.
+
+        Every positive short write changes false's first byte, so cannot leave a
+        valid old anchor. No inode/size growth or TEMP creation is used.
+        """
+        self._guard()
+        token = b'"pending":false'
+        if expected.count(token) != 1:
+            raise SinkFailureError("CONTROL_ANCHOR_CHANGED")
+        if (
+            len(expected) > _ANCHOR_MAX_BYTES
+            or self._read(HEAD, self._anchor_fd, _ANCHOR_MAX_BYTES) != expected
+        ):
+            raise SinkFailureError("CONTROL_ANCHOR_CHANGED")
+        before = _identity(os.fstat(self._anchor_fd))
+        offset = expected.index(token) + len(b'"pending":')
+        poisoned = expected[:offset] + _PENDING_POISON + expected[offset + len(_PENDING_POISON) :]
+        count = os.pwrite(self._anchor_fd, _PENDING_POISON, offset)
+        self._sync(self._anchor_fd, started)
+        if count != len(_PENDING_POISON):
+            raise SinkFailureError("CONTROL_POISON_FAILED")
+        after = _identity(os.fstat(self._anchor_fd))
+        if (
+            before[:7] != after[:7]
+            or self._read(HEAD, self._anchor_fd, _ANCHOR_MAX_BYTES) != poisoned
+        ):
+            raise SinkFailureError("CONTROL_ANCHOR_CHANGED")
+        self._sync(self.directory.fd, started)
+        return poisoned
 
     def _anchor(self, raw: bytes, expected: bytes, started: int) -> None:
         if len(raw) > _ANCHOR_MAX_BYTES or len(expected) > _ANCHOR_MAX_BYTES:

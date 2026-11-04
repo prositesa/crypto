@@ -1,0 +1,16 @@
+{
+ "label": "P5-RETAINED-JOB-CURRENT-FULL",
+ "run": "run-0001",
+ "head": "unknown",
+ "failures": [
+  {
+   "id": "tests/unit/service/test_retained_job.py::test_held_real_writer_keeps_one_original_job_after_caller_leaves_and_drains_before_release[25-10000-cancel-fill]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "17c43ab4c814de78170380dd0b2e072793fa86fc587002a2c8d97ff86b3ad948",
+   "lines": [
+    "E           trader_domain.exec_journal.SinkFailureError: DB_WRITE_FAILED"
+   ]
+  }
+ ]
+}

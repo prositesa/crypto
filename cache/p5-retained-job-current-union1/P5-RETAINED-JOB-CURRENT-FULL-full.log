@@ -5,3 +5,5 @@ started pytest-B
 all slots are busy (other gates are running); waiting
 all slots are busy (other gates are running); waiting
 all slots are busy (other gates are running); waiting
+  - new pytest failed in leg B: tests/unit/service/test_retained_job.py::test_held_real_writer_keeps_one_original_job_after_caller_leaves_and_drains_before_release[25-10000-cancel-fill]
+RED P5-RETAINED-JOB-CURRENT-FULL: 1 strict finding(s); pytest-A {'passed': 47096, 'skipped': 1}; pytest-B {'failed': 1, 'passed': 47095, 'skipped': 1}; .cache/linux-gate/P5-RETAINED-JOB-CURRENT-FULL/run-0001

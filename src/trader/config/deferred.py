@@ -89,11 +89,6 @@ DEFERRED_KEYS: Final[tuple[DeferredKey, ...]] = (
         f"{_EX13}, GL 2.11",
         ("exec.intent.max_revisions", 3),
     ),
-    *_rows(
-        _PHASE_EXEC,
-        f"{_EX13}, EX-03 (the report wait stays below the shim deadline)",
-        ("exec.report_wait_ms", 8000),
-    ),
     *_rows(_PHASE_EXEC, f"{_EX13}, BX-CFG-02", ("exec.http.write_timeout_ms", 10_000)),
     *_rows(
         _PHASE_EXEC,

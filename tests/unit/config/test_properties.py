@@ -147,6 +147,7 @@ _INT_KEYS: Final = (  # durations, counts, pages, steps (SC-14.2, AI_AGENT.md, D
     "intel.history.concurrency",
     "exec.entry.gtd_s",  # P5 E2: EXECUTION EX-34 (seconds)
     "exec.entry.gtx_ttl_s",  # P5 E2, C-12/C-13 (seconds)
+    "exec.report_wait_ms",  # P5 E11: existing EX-03 caller report wait (milliseconds)
     "exec.journal.db_timeout_ms",  # P5 E5: EXECUTION EX-16 (milliseconds)
     "exec.journal.db_retry_s",  # P5 E5: EXECUTION EX-16 (seconds)
     "exec.ejournal.prealloc_mb",  # P5 E5: EXECUTION EX-15 (megabytes)

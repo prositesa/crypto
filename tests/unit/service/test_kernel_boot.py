@@ -131,3 +131,9 @@ def test_non_linux_is_closed_before_any_owned_open(monkeypatch: pytest.MonkeyPat
     with pytest.raises(SinkFailureError, match="SAFETY_LINUX_REQUIRED"):
         boot.kernel_boot_id()
     assert descriptors() == before
+
+
+def test_actual_target_kernel_walk_metadata_diagnostic() -> None:
+    paths = ("/proc", "/proc/sys", "/proc/sys/kernel", "/proc/sys/kernel/random")
+    observed = [(name, Path(name).stat().st_uid, oct(Path(name).stat().st_mode)) for name in paths]
+    assert all(uid == 0 and int(mode, 8) & 0o022 == 0 for _, uid, mode in observed), observed

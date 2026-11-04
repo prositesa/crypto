@@ -1,0 +1,53 @@
+{
+  "schema": "independent-source-review-v1",
+  "reviewer": "Codex e11_integrated_review independent child / win-naji",
+  "head": "d4b680e834df99ea5768eb213dead469d03776de",
+  "goal_base": "f47512b42d3ea1639491735197554c294d5b2db5",
+  "scope": "Native TEST-ONLY broker initial peer-close lifecycle; actual authority/protocol/UID/reap semantics and all product files unchanged.",
+  "verdict": "CLOSED_BOUNDED_SOURCE_0_FINDINGS",
+  "findings": [],
+  "all_tracked_diff": [
+    {
+      "file": "docs/HANDOFF.md",
+      "added": 3,
+      "removed": 2
+    },
+    {
+      "file": "scripts/linux_uid_peer_fixture.py",
+      "added": 17,
+      "removed": 10
+    },
+    {
+      "file": "tests/unit/scaffold/test_uid_peer_first_send.py",
+      "added": 43,
+      "removed": 0
+    }
+  ],
+  "changed_lines": 75,
+  "CORE400": "75 <= 400 on exact reviewed goal; final docs/integration changes require final measurement",
+  "changed_script_AST": [
+    "_sender"
+  ],
+  "other_entire_script_AST_held": true,
+  "baseline": {
+    "source": "5d25b25ef",
+    "actual_native": "official ARM2 FAIL before remedy",
+    "log_sha256": "b43690555851669e97f87cb3b93e2a6fcba9d424012c64cd2b07291cca685183",
+    "preserved": true
+  },
+  "review_points": [
+    "Only BrokenPipeError/ConnectionResetError raised by INITIAL peer.sendall are classified as transport closure; connect/other send errors/timeout/UID errors/control errors still yield strict nonzero child exit.",
+    "Ready remains PID/established connection only; it never reports successful byte delivery, endpoint admission, authority or data consumption.",
+    "Closed first-send path skips subsequent data and finish_write shutdown on the already-closed transport, then still requires exact control EOF and existing exit0/reap receipt.",
+    "All UID/GID drop calls, supplementary groups clearing, timeout constants, endpoint whitelist, control protocol, SO_PEERCRED checks, child limit and broker reap unchanged by complete non-sender AST identity.",
+    "New two real-socket cases independently verify SO_PEERCRED(pid,1001,1001), no payload before shutdown and unchanged strict sender.close receipt.",
+    "Existing initial-byte delivery/admission/product assertions remain untouched; original peer and runner regression runs still required."
+  ],
+  "test_scheduling_caveat": "New test waits2.1s for original2s first-send delay. Severe descheduling after ready and before select can still make control EOF arrive early and cause strict failure; this is a possible false RED, not a false GREEN, because all original sender/close checks remain. No deterministic scheduling or exact cause timing claim beyond preserved causal baseline.",
+  "remaining": [
+    "Root native new2/originalpeer5/runner regressions and source/archive identity",
+    "Qualify original full live-authority gate failures/affected integration, no upgrade from focused result alone",
+    "Final ALLtracked diff/review/gates/verified merge/HANDOFF",
+    "No whole P5/P6 acceptance or production/router deployment implied"
+  ]
+}

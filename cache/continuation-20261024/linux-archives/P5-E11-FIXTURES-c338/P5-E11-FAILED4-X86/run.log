@@ -1,0 +1,8 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/config/test_defaults.py::test_every_registered_default_is_covered_by_a_decision_row tests/unit/config/test_deferred_keys.py::test_the_table_is_not_empty_and_has_no_duplicate_name tests/unit/config/test_registry.py::test_every_human_only_namespace_is_class_h_and_never_reached_by_an_ai tests/unit/config/test_risk_keys.py::test_k9_their_deferred_neighbours_stay_deferred
+....                                                                     [100%]
+4 passed in 1.63s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-04T22:46:50.148134+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 104444, "steps": {"snapshot": {"exit": 0, "seconds": 34.1, "tail": "{\"files\": 2046, \"directories\": 183, \"skipped\": 0}", "files": 2046, "directories": 183, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 3.6, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 4}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN P5-E11-FAILED4-X86: pytest-B

@@ -1,0 +1,60 @@
+{
+  "source_basis": "original frozen financial V3 source811, candidate only",
+  "original_sha256": {
+    "src/trader/risk/cash.py": "a1c83d2b48be4c037a21923ae192a96c41d521acdf716b813b70d329ea7bae83",
+    "src/trader/risk/reservations.py": "ad25c67a4dfda868c12fb76a3ebca4f4375cf1f0bc4466dd503fd46a972f979a",
+    "src/trader/risk/durable_state.py": "496c273d3c1b7a8b31bef904e0d19e7379f17f6759adcd65a059d20ef490aef3",
+    "src/trader_domain/risk_replay.py": "40de2eead5873b3bc49b05a6ac98020c5d64e002cbac58afb2532febedee26aa"
+  },
+  "candidate_sha256": {
+    "src/trader/risk/cash.py": "db93a1113465d70378e3702892a42813b1cae7700466b0ade4cfd01c140339a5",
+    "src/trader/risk/reservations.py": "b251723f62455c28b7da0d16260e713ebdf016fbec4e80a78e0a861d5a813e97",
+    "src/trader/risk/durable_state.py": "c0cf16e043e3246d29f79d2f5cf9906e1f2490fb7e6d9c201647c89a25ad5e6c",
+    "src/trader_domain/risk_replay.py": "779d58eefdf19c3c8e13b88724c4a36e194e5122a657791db415aed85a06c11f",
+    "tests/unit/risk/test_fresh_replay_derivation.py": "a5792f6942f17f5964e12ca15e844878cb8bf31b070100ca1c5eed580e7ea034"
+  },
+  "native_runs": "NOT_RUN; Root owns baseline/remedy on unchanged500ms",
+  "phase_closed": false,
+  "preservation_proof": {
+    "DecisionContextV2": {
+      "public_reconstruction_original_exact": true,
+      "all_checked_stage_AST_exact": true,
+      "all_other_method_AST_exact": true
+    },
+    "DecisionContextV3": {
+      "public_reconstruction_original_exact": true,
+      "all_checked_stage_AST_exact": true,
+      "all_other_method_AST_exact": true
+    }
+  },
+  "source_diff": [
+    {
+      "path": "src/trader/risk/cash.py",
+      "add": 8,
+      "delete": 9
+    },
+    {
+      "path": "src/trader/risk/reservations.py",
+      "add": 15,
+      "delete": 4
+    },
+    {
+      "path": "src/trader/risk/durable_state.py",
+      "add": 5,
+      "delete": 12
+    },
+    {
+      "path": "src/trader_domain/risk_replay.py",
+      "add": 43,
+      "delete": 2
+    }
+  ],
+  "new_test_lines": 122,
+  "total_source_and_test_diff": 220,
+  "anticipated_coordination_limit": 180,
+  "existing_tests_changed": false,
+  "selectors": [
+    "tests/unit/risk/test_fresh_replay_derivation.py"
+  ],
+  "cash_arithmetic_and_validation": "unchanged after fresh full external-anchor replay; constructor still independently rederives nested caller fields; no cross-call cache"
+}

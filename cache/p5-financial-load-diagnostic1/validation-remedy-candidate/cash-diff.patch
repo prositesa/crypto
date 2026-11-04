@@ -1,0 +1,50 @@
+--- src/trader/risk/cash.py
+
++++ src/trader/risk/cash.py
+
+@@ -15,7 +15,7 @@
+
+ from hashlib import sha256
+ from math import gcd
+ 
+-from trader.risk.reservations import reservation_spec_from_context
++from trader.risk.reservations import _reservation_from_replayed
+ from trader_domain.contract_family import ContractVenue
+ from trader_domain.exchange_models import (
+     DECIMAL_MAX_DIGITS,
+@@ -37,7 +37,11 @@
+
+ from trader_domain.risk_intent import OrderKind, RiskBook
+ from trader_domain.risk_money import MONEY_QUANTUM
+ from trader_domain.risk_records import canonical_json
+-from trader_domain.risk_replay import DecisionContextV3, decode_decision_context
++from trader_domain.risk_replay import (
++    DecisionContextV3,
++    _decode_replayed_context,
++    decode_decision_context,
++)
+ from trader_domain.risk_reservations import ReservationItem, ReservationPhase, ReservationSpec
+ from trader_domain.risk_verify import approval_pool_requirement_usd
+ from trader_domain.venue_core import CoreOrder
+@@ -160,18 +164,13 @@
+
+ ) -> _Values:
+     if type(data) is not bytes or type(expected_record_bytes) is not bytes:
+         raise ValueError("opening cash requires canonical stored bytes")
+-    context = decode_decision_context(data, expected_context_hash=expected_context_hash)
+-    result = context.replay(
+-        expected_context_hash=expected_context_hash,
+-        expected_release_sha256=expected_release_sha256,
+-        expected_record_bytes=expected_record_bytes,
+-    )
+-    reservation = reservation_spec_from_context(
++    context, result = _decode_replayed_context(
+         data,
+         expected_context_hash=expected_context_hash,
+         expected_release_sha256=expected_release_sha256,
+         expected_record_bytes=expected_record_bytes,
+     )
++    reservation = _reservation_from_replayed(context, result)
+     original, approval = context.payload.decision, result.answer.approval
+     if approval is None or approval.entry_price is None:
+         raise ValueError("opening cash requires an actual admitted ENTRY")

@@ -1,0 +1,33 @@
+{
+  "review_source": "c338e1deaffd7e5285d1de13cbbacd3d7120d2d4",
+  "integration_source": "77673cf33a8eecad56add09b9814f44ad88cb90c",
+  "all_E11_goal_nondoc_paths_byte_exact": {
+    "config/settings/defaults.export.toml": "a5ae7eca976b1a067f0cc50101e180533c3e0e4df5e70f30577a02643d0ea536",
+    "docs/GLOSSARY.md": "2d559e71b3ca382560ccf3d7acd5ff37fd673f1b150deb110ea27777605e811e",
+    "docs/evidence/step-1b/config-deferred-keys-and-bounds.md": "67fa07f0ace50ed6e80e26a2c4a7ea04790bd21488f165d77fe975105ac7b61e",
+    "src/trader/config/consistency.py": "d921869780b0c4d575ebdd50b6aaade5172327685829b352200ff9188ecfdc0a",
+    "src/trader/config/deferred.py": "83630e2cff6434b286195e524f7a1566d34fe5fa34787efd57094742e8bdd6a2",
+    "src/trader/config/keys.py": "53c45db7ca9d1f506d910470b37cf855d9f60dc7048759fa32d0669520bb7dc1",
+    "src/trader/config/registry.py": "45eb3e047f21dc7930af4834e0e12b893f207fb1797fbc0bec89155ef25c3ec6",
+    "tests/unit/config/test_defaults.py": "75d94c88b9399ef963623860bbfd57c48eb5503ea50051c3b9a402aa15c7c31c",
+    "tests/unit/config/test_deferred_keys.py": "c7fc31cd3e916f40f9c9bcededbd1f77b44e11307890b62a90c2b5add3e12fdf",
+    "tests/unit/config/test_e11_control_keys.py": "8ac4a33dcb5d51ae1b16a7353d3ef8319ba5a0de6b46706179b540a6e289a6f2",
+    "tests/unit/config/test_properties.py": "fbb754a4c4432fb1e49d50ad078a892c74d603defa226716297cb9dae67f5caa",
+    "tests/unit/config/test_protection_keys.py": "1fa6985d8c26d478106db1c72f202e2e1331588ae6e9d72d9925667219c2d091",
+    "tests/unit/config/test_registry.py": "ed096bfc185f57700bd677108716f07ca151980a8dee0d6c3fabaecc9584123b",
+    "tests/unit/config/test_report_wait_key.py": "2d7dee6040c31236d64b1ab4e34ac3d1e4ea39fef3ff5e2d9acf299c9db29d32",
+    "tests/unit/config/test_risk_keys.py": "55c312a1dddb9c83012e44d6be264c79ae55bf9b4bfb5d8dfc71a0196a88dda3"
+  },
+  "dependency_delta_paths": [
+    "docs/HANDOFF.md",
+    "docs/spec/readme-answers.md",
+    "src/trader/adapters/bybit/outcomes.py",
+    "src/trader/adapters/okx/outcomes.py",
+    "tests/unit/adapters/test_write_code_additions.py"
+  ],
+  "readme_delta_scope": "cleanup priority only; no E11 product/schema authority amendment",
+  "affected_architecture_result": "1386PASS on exact77673, loga5f8f334892d47991f67d9698d2916e883daa70e039d0e6a97a1155585320276",
+  "independent_review": "d66aea3ad6245dafc6fe8fd967c1a806d1f4dfaf66624677c7179d95043bfa43",
+  "authoritative_full_gate": "RUNNING 61222; no acceptance",
+  "phase_closed": false
+}

@@ -1,0 +1,90 @@
+{
+  "schema": "independent-source-review-v1",
+  "reviewer": "Codex e11_integrated_review independent child / win-naji",
+  "head": "684c42d49b4d28cbbd70734057d56cc00a67f450",
+  "goal_base": "18fb28dbbbe7fb4a7147c512e08d6bf8cc97a008",
+  "scope": "Complete new four-producer fresh replay derivation goal; no bounded readwait integration or phase acceptance.",
+  "verdict": "OPEN_FINDING_FRV_01",
+  "all_tracked_diff": [
+    {
+      "file": "docs/HANDOFF.md",
+      "added": 2,
+      "removed": 2
+    },
+    {
+      "file": "src/trader/risk/cash.py",
+      "added": 8,
+      "removed": 9
+    },
+    {
+      "file": "src/trader/risk/durable_state.py",
+      "added": 5,
+      "removed": 12
+    },
+    {
+      "file": "src/trader/risk/reservations.py",
+      "added": 15,
+      "removed": 4
+    },
+    {
+      "file": "src/trader_domain/risk_replay.py",
+      "added": 43,
+      "removed": 2
+    },
+    {
+      "file": "tests/unit/risk/test_fresh_replay_derivation.py",
+      "added": 122,
+      "removed": 0
+    }
+  ],
+  "all_tracked_changed_lines": 224,
+  "CORE400": "224 <= 400 on exact reviewed source, but OPEN source finding blocks closure. Final source/docs/integration remeasure required.",
+  "findings": [
+    {
+      "id": "FRV-01",
+      "priority": "P2",
+      "file": "src/trader_domain/risk_replay.py",
+      "lines": {
+        "DecisionContextV2": 879,
+        "DecisionContextV3": 1179
+      },
+      "title": "Inherited public replay now permits new subclass hook to bypass external anchor checks",
+      "cause": "Public replay reconstructs through type(self).from_bytes (classmethod cls.model_validate returns that subclass), then invokes context._replay_checked virtually. A model subclass overriding only the newly added private hook can return a fabricated ReplayedDecision without executing release-hash/external-record checks that were previously unconditional statements in public replay.",
+      "effect": "Pure bytes-only _decode_replayed_context still creates fixed base types and is safe. However existing public model replay has a new, unnecessary anchor-check bypass via subclass override. This review does not claim subclass Python code is a security sandbox or that any runtime write occurs.",
+      "minimal_remedy": "Use fixed-class checked-stage invocation in each public V2/V3 replay (e.g. DecisionContextV2._replay_checked(context,...)) or a nonvirtual module helper, preserving original reconstruction and exact checked-stage body. Add a hostile subclass regression with corrupt release/record anchors; inherited public replay must refuse rather than dispatch override.",
+      "proof": "Static concrete dispatch/classmethod witness only; reviewer ran no native/runtime/test/gate code."
+    }
+  ],
+  "other_review_points": [
+    "Fresh bytes-only internal producer validates exact bytes through decode_decision_context and retains all independently supplied context/release/record anchors. No cross-call cache, callback or await introduced.",
+    "Cash/reservation reuse is local to the uninterrupted call over freshly owned decoder/result graphs; arithmetic, constructor rederivation and downstream ledger/cash checks preserved.",
+    "New private reservation mapper is derivation, not a transferable approval/native authority; all introduced production call sites receive local fresh checked result only.",
+    "External bytearray/subclass bytes rejected by original exact type checks; public mutations still reconstructed as before except identified new virtual hook.",
+    "Import edges remain existing core-to-domain and same-package edges; no new package authority/Store/network effects.",
+    "Original tests retained; new semantic cases cover both V2/V3, anchors, nested mutation and fresh graphs. Native equivalent/affected/whole gates remain Root responsibility."
+  ],
+  "remaining": [
+    "FRV-01 remedy and meaningful hostile subclass regression",
+    "Native new semantic scope and original dependent oracles on repaired source",
+    "Original unchanged500ms integration witness after prerequisite acceptance",
+    "Final current-main input qualification/required authoritative gates/verified merge/HANDOFF; no phase closure"
+  ],
+  "AST_body_invariants": {
+    "DecisionContextV2": {
+      "public_reconstruction_assignment_exact": true,
+      "original_entire_checked_stage_exact": true,
+      "all_other_original_methods_exact": true
+    },
+    "DecisionContextV3": {
+      "public_reconstruction_assignment_exact": true,
+      "original_entire_checked_stage_exact": true,
+      "all_other_original_methods_exact": true
+    },
+    "src/trader/risk/reservations.py": {
+      "original_entire_mapping_or_arithmetic_tail_exact": true
+    },
+    "src/trader/risk/cash.py": {
+      "original_entire_mapping_or_arithmetic_tail_exact": true
+    }
+  }
+}

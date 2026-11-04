@@ -1,0 +1,44 @@
+[
+  {
+    "path": "src/trader_domain/risk_replay.py",
+    "args": [
+      "check",
+      "--no-cache"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "path": "src/trader_domain/risk_replay.py",
+    "args": [
+      "format",
+      "--check",
+      "--no-cache"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "path": "tests/unit/risk/test_fresh_replay_derivation.py",
+    "args": [
+      "check",
+      "--no-cache"
+    ],
+    "exit": 1,
+    "stdout": "unused-method-argument: Unused method argument: `expected_release_sha256`\n   --> tests\\unit\\risk\\test_fresh_replay_derivation.py:137:22\n    |\n135 |     class HostileV2(DecisionContextV2):\n136 |         def _replay_checked(\n137 |             self, *, expected_release_sha256: str, expected_record_bytes: bytes\n    |                      ^^^^^^^^^^^^^^^^^^^^^^^\n138 |         ) -> ReplayedDecision:\n139 |             calls.append(\"v2 overridden hook\")\n    |\n\nunused-method-argument: Unused method argument: `expected_record_bytes`\n   --> tests\\unit\\risk\\test_fresh_replay_derivation.py:137:52\n    |\n135 |     class HostileV2(DecisionContextV2):\n136 |         def _replay_checked(\n137 |             self, *, expected_release_sha256: str, expected_record_bytes: bytes\n    |                                                    ^^^^^^^^^^^^^^^^^^^^^\n138 |         ) -> ReplayedDecision:\n139 |             calls.append(\"v2 overridden hook\")\n    |\n\nunused-method-argument: Unused method argument: `expected_release_sha256`\n   --> tests\\unit\\risk\\test_fresh_replay_derivation.py:144:22\n    |\n142 |     class HostileV3(DecisionContextV3):\n143 |         def _replay_checked(\n144 |             self, *, expected_release_sha256: str, expected_record_bytes: bytes\n    |                      ^^^^^^^^^^^^^^^^^^^^^^^\n145 |         ) -> ReplayedDecision:\n146 |             calls.append(\"v3 overridden hook\")\n    |\n\nunused-method-argument: Unused method argument: `expected_record_bytes`\n   --> tests\\unit\\risk\\test_fresh_replay_derivation.py:144:52\n    |\n142 |     class HostileV3(DecisionContextV3):\n143 |         def _replay_checked(\n144 |             self, *, expected_release_sha256: str, expected_record_bytes: bytes\n    |                                                    ^^^^^^^^^^^^^^^^^^^^^\n145 |         ) -> ReplayedDecision:\n146 |             calls.append(\"v3 overridden hook\")\n    |\n\nFound 4 errors.\n",
+    "stderr": ""
+  },
+  {
+    "path": "tests/unit/risk/test_fresh_replay_derivation.py",
+    "args": [
+      "format",
+      "--check",
+      "--no-cache"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+]

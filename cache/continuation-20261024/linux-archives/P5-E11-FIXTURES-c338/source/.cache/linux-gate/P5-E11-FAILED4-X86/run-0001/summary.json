@@ -1,0 +1,40 @@
+{
+ "label": "P5-E11-FAILED4-X86",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-04T22:46:50.148134+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 104444,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 34.1,
+   "tail": "{\"files\": 2046, \"directories\": 183, \"skipped\": 0}",
+   "files": 2046,
+   "directories": 183,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 3.6,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 4
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

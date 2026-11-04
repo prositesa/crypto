@@ -1,0 +1,67 @@
+--- src/trader/risk/reservations.py
+
++++ src/trader/risk/reservations.py
+
+@@ -14,6 +14,7 @@
+
+ 
+ from dataclasses import dataclass
+ from decimal import Decimal
++from typing import TYPE_CHECKING
+ 
+ from trader_domain.contract_family import QuantityUnit
+ from trader_domain.exchange_models import PositionDirection, Side
+@@ -21,7 +22,7 @@
+
+ from trader_domain.risk_inputs import InstrumentRiskSpec, ReservationView
+ from trader_domain.risk_intent import ENTRY_ACTIONS, NEW_TRADE, IntentEffect
+ from trader_domain.risk_money import contract_linear_notional, initial_margin
+-from trader_domain.risk_replay import decode_decision_context
++from trader_domain.risk_replay import _decode_replayed_context
+ from trader_domain.risk_reservations import (
+     ReservationEvent,
+     ReservationInputError,
+@@ -38,6 +39,9 @@
+
+ )
+ from trader_domain.risk_verdict import ApprovedOrderIntent, VerdictDecision
+ from trader_domain.venues import venue_of
++
++if TYPE_CHECKING:
++    from trader_domain.risk_replay import DecisionContextV2, DecisionContextV3, ReplayedDecision
+ 
+ 
+ @dataclass(frozen=True, slots=True)
+@@ -161,7 +165,7 @@
+
+ ) -> ReservationSpec:
+     """Map only fresh stored originals and the fully verified actual ENTRY answer.
+ 
+-    All references are supplied unchanged to public v2 replay. Before an atomic
++    All references are supplied unchanged to the same checked replay stage. Before an atomic
+     commit these may be prospective references; matching them is not durability
+     or authenticated release/producer proof. This repeats pure Stage B and never
+     allocates IDs, reads a clock/source, or changes a ledger.
+@@ -172,12 +176,19 @@
+
+     """
+     if type(context_bytes) is not bytes:
+         raise ReservationInputError("reservation factory requires canonical context bytes")
+-    context = decode_decision_context(context_bytes, expected_context_hash=expected_context_hash)
+-    result = context.replay(
++    context, result = _decode_replayed_context(
++        context_bytes,
+         expected_context_hash=expected_context_hash,
+         expected_release_sha256=expected_release_sha256,
+         expected_record_bytes=expected_record_bytes,
+     )
++    return _reservation_from_replayed(context, result)
++
++
++def _reservation_from_replayed(
++    context: "DecisionContextV2 | DecisionContextV3", result: "ReplayedDecision"
++) -> ReservationSpec:
++    """Pure derivation for a SAME-call byte-owned fully checked replay, never a public proof."""
+     originals, answer = context.payload.decision, result.answer
+     approval, verdict = answer.approval, answer.verdict
+     if (

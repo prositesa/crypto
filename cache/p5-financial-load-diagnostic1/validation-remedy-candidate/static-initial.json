@@ -1,0 +1,107 @@
+[
+  {
+    "path": "tests/unit/risk/test_fresh_replay_derivation.py",
+    "tool": [
+      "check",
+      "--no-cache"
+    ],
+    "exit": 1,
+    "stdout": "line-too-long: Line too long (103 > 100)\n  --> tests\\unit\\risk\\test_fresh_replay_derivation.py:45:101\n   |\n44 | @pytest.mark.parametrize(\"version\", [2, 3])\n45 | def test_fresh_byte_replay_equals_original_public_reconstruction_and_reservation(version: int) -> None:\n   |                                                                                                     ^^^\n46 |     original, data, refs = evidence(version)\n47 |     expected = original.replay(**refs)  # Original public reconstruction/StageB is retained.\n   |\n\nline-too-long: Line too long (101 > 100)\n  --> tests\\unit\\risk\\test_fresh_replay_derivation.py:54:101\n   |\n52 |     assert fresh.to_bytes() == data\n53 |     assert replayed.record.to_json().encode(\"ascii\") == refs[\"expected_record_bytes\"]\n54 |     assert _reservation_from_replayed(fresh, replayed) == reservation_spec_from_context(data, **refs)\n   |                                                                                                     ^\n\npytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception\n  --> tests\\unit\\risk\\test_fresh_replay_derivation.py:82:28\n   |\n80 |         data += b\" \"\n81 |     if corrupt == \"mutable\":\n82 |         with pytest.raises(ValueError):\n   |                            ^^^^^^^^^^\n83 |             _decode_replayed_context(bytearray(data), **refs)  # type: ignore[arg-type]\n84 |     else:\n   |\n\npytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception\n  --> tests\\unit\\risk\\test_fresh_replay_derivation.py:85:28\n   |\n83 |             _decode_replayed_context(bytearray(data), **refs)  # type: ignore[arg-type]\n84 |     else:\n85 |         with pytest.raises(ValueError):\n   |                            ^^^^^^^^^^\n86 |             _decode_replayed_context(data, **refs)\n87 |     assert original.context_hash != \"f\" * 64\n   |\n\nline-too-long: Line too long (105 > 100)\n  --> tests\\unit\\risk\\test_fresh_replay_derivation.py:91:101\n   |\n90 | @pytest.mark.parametrize(\"version\", [2, 3])\n91 | def test_mutated_nested_caller_graph_is_revalidated_and_never_cached_between_calls(version: int) -> None:\n   |                                                                                                     ^^^^^\n92 |     original, data, refs = evidence(version)\n93 |     first, answer = _decode_replayed_context(data, **refs)\n   |\n\npytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception\n  --> tests\\unit\\risk\\test_fresh_replay_derivation.py:97:24\n   |\n95 |     inputs = first.payload.decision.inputs\n96 |     object.__setattr__(inputs, \"now_utc_ns\", inputs.now_utc_ns + 1)\n97 |     with pytest.raises(ValueError):\n   |                        ^^^^^^^^^^\n98 |         first.replay(**refs)  # Public model API must not trust even its previously checked object.\n99 |     second, repeated = _decode_replayed_context(data, **refs)\n   |\n\npytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception\n   --> tests\\unit\\risk\\test_fresh_replay_derivation.py:105:24\n    |\n103 |     assert repeated == answer\n104 |     object.__setattr__(original.payload.decision.inputs, \"now_utc_ns\", inputs.now_utc_ns)\n105 |     with pytest.raises(ValueError):\n    |                        ^^^^^^^^^^\n106 |         original.replay(**refs)\n    |\n\nFound 7 errors.\n",
+    "stderr": ""
+  },
+  {
+    "path": "tests/unit/risk/test_fresh_replay_derivation.py",
+    "tool": [
+      "format",
+      "--check",
+      "--no-cache"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "path": "src/trader_domain/risk_replay.py",
+    "tool": [
+      "check",
+      "--no-cache"
+    ],
+    "exit": 1,
+    "stdout": "unused-noqa: [*] Unused `noqa` directive (unused: `SLF001`)\n   --> src\\trader_domain\\risk_replay.py:897:45\n    |\n895 |         if external.to_json().encode(\"ascii\") != expected_record_bytes:\n896 |             raise ValueError(\"v2 external record bytes are not canonical\")\n897 |         answer = context._checked_answer()  # noqa: SLF001 - fresh same-class instance\n    |                                             ^^^^^^^^^^^^^^\n898 |         record = context._record(answer)  # noqa: SLF001 - fresh same-class instance\n899 |         if record.to_json().encode(\"ascii\") != expected_record_bytes:\n    |\nhelp: Remove unused `noqa` directive\n    |\n896 |             raise ValueError(\"v2 external record bytes are not canonical\")\n    -         answer = context._checked_answer()  # noqa: SLF001 - fresh same-class instance\n897 +         answer = context._checked_answer()\n898 |         record = context._record(answer)  # noqa: SLF001 - fresh same-class instance\n    |\n\nunused-noqa: [*] Unused `noqa` directive (unused: `SLF001`)\n   --> src\\trader_domain\\risk_replay.py:898:43\n    |\n896 |             raise ValueError(\"v2 external record bytes are not canonical\")\n897 |         answer = context._checked_answer()  # noqa: SLF001 - fresh same-class instance\n898 |         record = context._record(answer)  # noqa: SLF001 - fresh same-class instance\n    |                                           ^^^^^^^^^^^^^^\n899 |         if record.to_json().encode(\"ascii\") != expected_record_bytes:\n900 |             raise ValueError(\"v2 reconstructed record differs from the external record\")\n    |\nhelp: Remove unused `noqa` directive\n    |\n897 |         answer = context._checked_answer()  # noqa: SLF001 - fresh same-class instance\n    -         record = context._record(answer)  # noqa: SLF001 - fresh same-class instance\n898 +         record = context._record(answer)\n899 |         if record.to_json().encode(\"ascii\") != expected_record_bytes:\n    |\n\nFound 2 errors.\n[*] 2 fixable with the `--fix` option.\n",
+    "stderr": ""
+  },
+  {
+    "path": "src/trader_domain/risk_replay.py",
+    "tool": [
+      "format",
+      "--check",
+      "--no-cache"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "path": "src/trader/risk/cash.py",
+    "tool": [
+      "check",
+      "--no-cache"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "path": "src/trader/risk/cash.py",
+    "tool": [
+      "format",
+      "--check",
+      "--no-cache"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "path": "src/trader/risk/durable_state.py",
+    "tool": [
+      "check",
+      "--no-cache"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "path": "src/trader/risk/durable_state.py",
+    "tool": [
+      "format",
+      "--check",
+      "--no-cache"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "path": "src/trader/risk/reservations.py",
+    "tool": [
+      "check",
+      "--no-cache"
+    ],
+    "exit": 1,
+    "stdout": "unsorted-imports: [*] Import block is un-sorted or un-formatted\n  --> src\\trader\\risk\\reservations.py:15:1\n   |\n13 |   \"\"\"\n14 |\n15 | / from dataclasses import dataclass\n16 | | from decimal import Decimal\n17 | | from typing import TYPE_CHECKING\n18 | |\n19 | | from trader_domain.contract_family import QuantityUnit\n20 | | from trader_domain.exchange_models import PositionDirection, Side\n21 | | from trader_domain.risk_book import RiskScope\n22 | | from trader_domain.risk_inputs import InstrumentRiskSpec, ReservationView\n23 | | from trader_domain.risk_intent import ENTRY_ACTIONS, NEW_TRADE, IntentEffect\n24 | | from trader_domain.risk_money import contract_linear_notional, initial_margin\n25 | | from trader_domain.risk_replay import _decode_replayed_context\n26 | | from trader_domain.risk_reservations import (\n27 | |     ReservationEvent,\n28 | |     ReservationInputError,\n29 | |     ReservationLedger,\n30 | |     ReservationSpec,\n31 | |     ReservationTransition,\n32 | |     apply_fill,\n33 | |     confirm_terminal,\n34 | |     end_schedule,\n35 | |     mark_dispatched,\n36 | |     mark_slice,\n37 | |     mark_unknown,\n38 | |     revoke,\n39 | | )\n40 | | from trader_domain.risk_verdict import ApprovedOrderIntent, VerdictDecision\n41 | | from trader_domain.venues import venue_of\n   | |_________________________________________^\nhelp: Organize imports\n   |\n42 |\n   -\n43 | if TYPE_CHECKING:\n   |\n\nruntime-import-in-type-checking-block: Move import `trader_domain.risk_replay.DecisionContextV2` out of type-checking block. Import is used for more than type hinting.\n   --> src\\trader\\risk\\reservations.py:45:43\n    |\n 44 | if TYPE_CHECKING:\n 45 |     from trader_domain.risk_replay import DecisionContextV2, DecisionContextV3, ReplayedDecision\n    |                                           ^^^^^^^^^^^^^^^^^\n    |\n   ::: src\\trader\\risk\\reservations.py:190:14\n    |\n189 | def _reservation_from_replayed(\n190 |     context: DecisionContextV2 | DecisionContextV3, result: ReplayedDecision\n    |              ----------------- Used at runtime here\n191 | ) -> ReservationSpec:\n192 |     \"\"\"Pure derivation for a SAME-call byte-owned fully checked replay, never a public proof.\"\"\"\n    |\nhelp: Move out of type-checking block\n\nruntime-import-in-type-checking-block: Move import `trader_domain.risk_replay.DecisionContextV3` out of type-checking block. Import is used for more than type hinting.\n   --> src\\trader\\risk\\reservations.py:45:62\n    |\n 44 | if TYPE_CHECKING:\n 45 |     from trader_domain.risk_replay import DecisionContextV2, DecisionContextV3, ReplayedDecision\n    |                                                              ^^^^^^^^^^^^^^^^^\n    |\n   ::: src\\trader\\risk\\reservations.py:190:34\n    |\n189 | def _reservation_from_replayed(\n190 |     context: DecisionContextV2 | DecisionContextV3, result: ReplayedDecision\n    |                                  ----------------- Used at runtime here\n191 | ) -> ReservationSpec:\n192 |     \"\"\"Pure derivation for a SAME-call byte-owned fully checked replay, never a public proof.\"\"\"\n    |\nhelp: Move out of type-checking block\n\nruntime-import-in-type-checking-block: Move import `trader_domain.risk_replay.ReplayedDecision` out of type-checking block. Import is used for more than type hinting.\n   --> src\\trader\\risk\\reservations.py:45:81\n    |\n 44 | if TYPE_CHECKING:\n 45 |     from trader_domain.risk_replay import DecisionContextV2, DecisionContextV3, ReplayedDecision\n    |                                                                                 ^^^^^^^^^^^^^^^^\n    |\n   ::: src\\trader\\risk\\reservations.py:190:61\n    |\n189 | def _reservation_from_replayed(\n190 |     context: DecisionContextV2 | DecisionContextV3, result: ReplayedDecision\n    |                                                             ---------------- Used at runtime here\n191 | ) -> ReservationSpec:\n192 |     \"\"\"Pure derivation for a SAME-call byte-owned fully checked replay, never a public proof.\"\"\"\n    |\nhelp: Move out of type-checking block\n\nFound 4 errors.\n[*] 1 fixable with the `--fix` option (3 hidden fixes can be enabled with the `--unsafe-fixes` option).\n",
+    "stderr": ""
+  },
+  {
+    "path": "src/trader/risk/reservations.py",
+    "tool": [
+      "format",
+      "--check",
+      "--no-cache"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+]

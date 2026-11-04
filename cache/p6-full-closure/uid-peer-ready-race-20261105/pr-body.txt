@@ -1,0 +1,5 @@
+A refused native UID peer can close its data socket before the test sender writes its first byte. The fixture previously exited before completing the strict control lifecycle, making real permission-matrix tests fail in Sender.ready/close.
+
+Handle only initial BrokenPipeError/ConnectionResetError as a closed transport. Keep genuine setresuid/SO_PEERCRED, readiness protocol, exact EOF, strict exit0 and broker reaping. No product listener, UID policy, admission assertion or timeout changes.
+
+Validation: causal native router baseline2FAIL on unchanged broker; remedy new2+original peer matrix5+runner support domains268PASS each on native ARM and x86 Docker. All source identities held. Independent integrated bounded source review closed0; complete tracked goal75lines before result documentation. Authoritative full gate UID-PEER-INITIAL-CLOSE-FULL-d4b is running; PR remains unfinished and not ready for auto-merge. Original failures/evidence retained under .cache/p6-full-closure/uid-peer-ready-race-20261105 and frozen baseline/remedy archives.

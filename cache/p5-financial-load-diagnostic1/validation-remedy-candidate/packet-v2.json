@@ -1,0 +1,53 @@
+{
+  "finding": "FRV-01",
+  "candidate_dir": "candidate-v2",
+  "original_candidate_unchanged": true,
+  "source_sha256": {
+    "src/trader/risk/cash.py": "db93a1113465d70378e3702892a42813b1cae7700466b0ade4cfd01c140339a5",
+    "src/trader/risk/reservations.py": "b251723f62455c28b7da0d16260e713ebdf016fbec4e80a78e0a861d5a813e97",
+    "src/trader/risk/durable_state.py": "c0cf16e043e3246d29f79d2f5cf9906e1f2490fb7e6d9c201647c89a25ad5e6c",
+    "src/trader_domain/risk_replay.py": "3cffb1f3904ef73c745a129d7ac586edeeae78a0dcd489e19336ea65d89e87f9",
+    "tests/unit/risk/test_fresh_replay_derivation.py": "2e891183e8461ad06a0e37a7ec80aa5bcb2d8dfe18641539f690de185a3486e5"
+  },
+  "old15test_AST_preserved": true,
+  "new_hostile_subclass_cases": 4,
+  "source_diff_vs_original": [
+    {
+      "path": "src/trader/risk/cash.py",
+      "add": 8,
+      "delete": 9
+    },
+    {
+      "path": "src/trader/risk/reservations.py",
+      "add": 15,
+      "delete": 4
+    },
+    {
+      "path": "src/trader/risk/durable_state.py",
+      "add": 5,
+      "delete": 12
+    },
+    {
+      "path": "src/trader_domain/risk_replay.py",
+      "add": 45,
+      "delete": 2
+    }
+  ],
+  "test_lines": 163,
+  "all_source_test_lines": 263,
+  "preservation_proof": {
+    "DecisionContextV2": {
+      "public_reconstruction_AST_exact": true,
+      "all_checked_stage_AST_exact": true,
+      "checked_stage_class_qualified": true
+    },
+    "DecisionContextV3": {
+      "public_reconstruction_AST_exact": true,
+      "all_checked_stage_AST_exact": true,
+      "checked_stage_class_qualified": true
+    }
+  },
+  "native_runs": "NOT_RUN; Root baseline NEWtest only on prior source684 then actual remedy",
+  "new_selector": "tests/unit/risk/test_fresh_replay_derivation.py::test_inherited_public_replay_cannot_dispatch_to_hostile_new_checked_hook",
+  "phase_closed": false
+}

@@ -1,0 +1,138 @@
+{
+  "schema": "independent-source-review-v1",
+  "reviewer": "Codex e11_integrated_review independent child / win-naji",
+  "head": "c338e1deaffd7e5285d1de13cbbacd3d7120d2d4",
+  "goal_base": "1a2ac7a7b598e1efb9f388528b1ba577baafc68e",
+  "base_reason": "Merged canonical upstream 1a2ac7a7b lacks report key; this diff includes full report-wait and all10 original E11 controls, all generated/docs/coordination/test changes. No partition or excluded tracked file.",
+  "plan_sha256": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+  "plan_sections": [
+    "E11 lines1468-1509",
+    "section13 lines1919-1946",
+    "AMENDMENT4 E11 per venue",
+    "AMENDMENT5 E11 scope; no signing/network authority in this goal"
+  ],
+  "scope": "Configuration registration only: 11 typed defaults, original deferred promotion, manual switch HUMAN-only exact namespace, settlement consistency, export and fixtures. No actual ExecEngine/runtime consumer or whole-phase acceptance.",
+  "verdict": "CLOSED_BOUNDED_SOURCE_0_FINDINGS",
+  "findings": [],
+  "all_tracked_diff": [
+    {
+      "file": "config/settings/defaults.export.toml",
+      "added": 22,
+      "removed": 0
+    },
+    {
+      "file": "docs/GLOSSARY.md",
+      "added": 1,
+      "removed": 0
+    },
+    {
+      "file": "docs/HANDOFF.md",
+      "added": 6,
+      "removed": 3
+    },
+    {
+      "file": "docs/evidence/step-1b/config-deferred-keys-and-bounds.md",
+      "added": 0,
+      "removed": 8
+    },
+    {
+      "file": "src/trader/config/consistency.py",
+      "added": 16,
+      "removed": 0
+    },
+    {
+      "file": "src/trader/config/deferred.py",
+      "added": 0,
+      "removed": 20
+    },
+    {
+      "file": "src/trader/config/keys.py",
+      "added": 70,
+      "removed": 0
+    },
+    {
+      "file": "src/trader/config/registry.py",
+      "added": 7,
+      "removed": 0
+    },
+    {
+      "file": "tests/unit/config/test_defaults.py",
+      "added": 3,
+      "removed": 0
+    },
+    {
+      "file": "tests/unit/config/test_deferred_keys.py",
+      "added": 1,
+      "removed": 1
+    },
+    {
+      "file": "tests/unit/config/test_e11_control_keys.py",
+      "added": 149,
+      "removed": 0
+    },
+    {
+      "file": "tests/unit/config/test_properties.py",
+      "added": 11,
+      "removed": 0
+    },
+    {
+      "file": "tests/unit/config/test_protection_keys.py",
+      "added": 2,
+      "removed": 1
+    },
+    {
+      "file": "tests/unit/config/test_registry.py",
+      "added": 4,
+      "removed": 3
+    },
+    {
+      "file": "tests/unit/config/test_report_wait_key.py",
+      "added": 38,
+      "removed": 0
+    },
+    {
+      "file": "tests/unit/config/test_risk_keys.py",
+      "added": 4,
+      "removed": 1
+    }
+  ],
+  "added": 334,
+  "removed": 37,
+  "all_tracked_changed_lines": 371,
+  "core400_status": "371 <= 400 on reviewed exact goal source; final integration/coordination delta must be remeasured before merge",
+  "pins": {
+    "config/settings/defaults.export.toml": "a5ae7eca976b1a067f0cc50101e180533c3e0e4df5e70f30577a02643d0ea536",
+    "docs/GLOSSARY.md": "2d559e71b3ca382560ccf3d7acd5ff37fd673f1b150deb110ea27777605e811e",
+    "docs/HANDOFF.md": "c46f62a8914e0b2c4cbce5d450ac2f66a173c827b6d63c02b9df41da7f25663a",
+    "docs/evidence/step-1b/config-deferred-keys-and-bounds.md": "67fa07f0ace50ed6e80e26a2c4a7ea04790bd21488f165d77fe975105ac7b61e",
+    "src/trader/config/consistency.py": "d921869780b0c4d575ebdd50b6aaade5172327685829b352200ff9188ecfdc0a",
+    "src/trader/config/deferred.py": "83630e2cff6434b286195e524f7a1566d34fe5fa34787efd57094742e8bdd6a2",
+    "src/trader/config/keys.py": "53c45db7ca9d1f506d910470b37cf855d9f60dc7048759fa32d0669520bb7dc1",
+    "src/trader/config/registry.py": "45eb3e047f21dc7930af4834e0e12b893f207fb1797fbc0bec89155ef25c3ec6",
+    "tests/unit/config/test_defaults.py": "75d94c88b9399ef963623860bbfd57c48eb5503ea50051c3b9a402aa15c7c31c",
+    "tests/unit/config/test_deferred_keys.py": "c7fc31cd3e916f40f9c9bcededbd1f77b44e11307890b62a90c2b5add3e12fdf",
+    "tests/unit/config/test_e11_control_keys.py": "8ac4a33dcb5d51ae1b16a7353d3ef8319ba5a0de6b46706179b540a6e289a6f2",
+    "tests/unit/config/test_properties.py": "fbb754a4c4432fb1e49d50ad078a892c74d603defa226716297cb9dae67f5caa",
+    "tests/unit/config/test_protection_keys.py": "1fa6985d8c26d478106db1c72f202e2e1331588ae6e9d72d9925667219c2d091",
+    "tests/unit/config/test_registry.py": "ed096bfc185f57700bd677108716f07ca151980a8dee0d6c3fabaecc9584123b",
+    "tests/unit/config/test_report_wait_key.py": "2d7dee6040c31236d64b1ab4e34ac3d1e4ea39fef3ff5e2d9acf299c9db29d32",
+    "tests/unit/config/test_risk_keys.py": "55c312a1dddb9c83012e44d6be264c79ae55bf9b4bfb5d8dfc71a0196a88dda3"
+  },
+  "checks_performed": [
+    "Read full actual goal diff including previously promoted report key and all generated/coordination files",
+    "Compared defaults/semantics with immutable effective plan and later amendments",
+    "Checked exact namespace precedence and existing loader HUMAN-row enforcement",
+    "Checked strict numeric/list/bool typing and original0 automatic-entry retry",
+    "Checked independent expected defaults; coverage/deferred/properties/protection fixtures align with newly registered controls",
+    "Checked original test assertions retained; four changed assertions respond to actual documented promotion",
+    "Read source only; no tests/gates rerun or source changes"
+  ],
+  "preserved_evidence": "First E11 each4629PASS4FAIL remains RED; failed4-only repair runs do not create a fresh whole4633 result. Existing prior report-key/export results remain reusable only with unchanged inputs.",
+  "remaining": [
+    "Failed4 actual native results/source identity",
+    "Required authoritative whole gate on final qualified merged dependency inputs",
+    "Final integrated PR/base source identity and ALL tracked CORE400",
+    "Update stale E11 Now/board/summary to final current state instead of contradictory appended history",
+    "Actual E11 runtime/producer obligations, E7 HTTP5000 migration and whole5/6 closure outside configuration component"
+  ]
+}

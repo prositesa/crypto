@@ -1,0 +1,61 @@
+{
+  "source_head": "ec33f6109694c5531e0f4a514b38f4fa150d66bc",
+  "source_sha256": "0e768e005e9005d82fb34b6a9ec40dbca6dd49310d00bfdcd42e492ccb4cd373",
+  "source_goal": "fixture-only real peer close before initial send; no product authority or budget changes",
+  "candidate_script_sha256": "b718e261e559014bdff83b4a0cf3cd88cbdbe5438bb67e78173fd928def4d222",
+  "candidate_test_sha256": "ea6a84f492b6247945bafe0f23d83d9a67016eb115f4c75b55d92f525caf8b9f",
+  "native_runs": "NOT_RUN; Root owns baseline then remedy",
+  "selector": "tests/unit/scaffold/test_uid_peer_first_send.py::test_native_refused_peer_before_first_send_keeps_control_ready_and_clean_exit",
+  "original_test_files_changed": false,
+  "phase_closed": false,
+  "static": [
+    {
+      "path": "scripts/linux_uid_peer_fixture.py",
+      "args": [
+        "check",
+        "--no-cache"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "path": "scripts/linux_uid_peer_fixture.py",
+      "args": [
+        "format",
+        "--check",
+        "--no-cache"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "path": "tests/unit/scaffold/test_uid_peer_first_send.py",
+      "args": [
+        "check",
+        "--no-cache"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "path": "tests/unit/scaffold/test_uid_peer_first_send.py",
+      "args": [
+        "format",
+        "--check",
+        "--no-cache"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "changed_definitions": [
+    "_sender"
+  ],
+  "script_additions": 17,
+  "script_deletions": 10,
+  "test_lines": 43
+}

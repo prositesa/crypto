@@ -63,7 +63,10 @@ def _read_request(conn: Conn) -> tuple[RecordedRequest, bytes] | None:  # noqa: 
     raw_head, rest = data.split(HEAD_END, 1)
     raw_head += HEAD_END
     lines = raw_head.decode("latin-1").split("\r\n")
-    method, target, version = lines[0].split(" ", 2)
+    request_line = lines[0].split(" ", 2)
+    if len(request_line) != 3:
+        return None
+    method, target, version = request_line
     headers = tuple(
         (line.split(":", 1)[0], line.split(":", 1)[1].strip()) for line in lines[1:] if ":" in line
     )
@@ -84,8 +87,20 @@ def _read_request(conn: Conn) -> tuple[RecordedRequest, bytes] | None:  # noqa: 
     return head, rest[:length]
 
 
+def target_parts(target: str) -> tuple[str, str]:
+    """(path, raw query) of a request target as sent: origin-form, or the path of absolute-form."""
+    text = target.split("#", 1)[0]
+    path, _, query = text.partition("?")
+    if not path.startswith("/"):
+        with contextlib.suppress(ValueError):
+            path = urlsplit(text).path
+    return path, query
+
+
 class BybitServer:
-    """Loopback HTTP (or HTTPS) in front of one FakeBybit."""
+    """Loopback HTTP (or HTTPS) in front of one FakeBybit. FIRST, before any parse or check, a
+    forbidden path (PLAN MV11: any method, any body, any query, any spelling) goes to the model's
+    FORBIDDEN_CALLED recorder."""
 
     def __init__(self, venue: FakeBybit, *, tls: ssl.SSLContext | None = None) -> None:
         self.venue = venue
@@ -106,8 +121,11 @@ class BybitServer:
         if found is None:
             return
         head, body = found
+        path, query = target_parts(head.target)
         try:
-            reply = self.venue.handle(self._parse(head, body))
+            reply = self.venue.forbidden_call(head.method, path, query, body)
+            if reply is None:
+                reply = self.venue.handle(self._parse(head, body))
             status, payload, headers = reply.status, reply.body, reply.headers
         except WireFaultError:
             conn.server.end_request()

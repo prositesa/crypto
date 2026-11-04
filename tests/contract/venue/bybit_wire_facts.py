@@ -16,11 +16,13 @@ types; the shared E6 types of ``wire_facts`` (``WireReply``, ``RequestLog``) are
 import hashlib
 import hmac
 import json
+import posixpath
+import re
 from dataclasses import dataclass, field
 from fractions import Fraction
 from pathlib import Path
 from typing import Final, Literal, cast
-from urllib.parse import parse_qsl, quote
+from urllib.parse import parse_qsl, quote, unquote
 
 from tests.contract.venue.wire_facts import number
 
@@ -34,6 +36,7 @@ DOC_RATE_IP: Final = DOC + "rate-limit (IP Limit: HTTP IP limit)"
 DOC_RATE_API: Final = DOC + "rate-limit (API Rate Limit: API rate limit response headers)"
 DOC_ERROR: Final = DOC + "error (UTA / Common Error Codes)"
 DOC_ERROR_HTTP: Final = DOC + "error (HTTP Status Codes)"
+DOC_ERROR_WS_OE: Final = DOC + "error (WS OE General code)"
 DOC_APIKEY: Final = DOC + "user/apikey-info (Response Parameters, Response Example)"
 DOC_FAQ: Final = (
     "https://bybit-exchange.github.io/docs/faq (API key validity, 90 days without IP binding; "
@@ -68,6 +71,8 @@ UNMATCHED_IP: Final = 10010
 SERVER_ERROR: Final = 10016
 SYMBOL_WHITELIST: Final = 10029
 FREQUENCY: Final = 10429
+"""DOC v5/error lists 10429 ONLY in the WS OE General code table (WebSocket order entry), not as a
+REST code: the REST answer the REFUSE_1008 fault injects with it is SYNTHETIC."""
 KEY_EXPIRED: Final = 33004
 
 MESSAGES: Final = {
@@ -85,8 +90,9 @@ MESSAGES: Final = {
     FREQUENCY: "System level frequency protection",
     KEY_EXPIRED: "Your api key has expired",
 }
-"""DOC v5/error wording (10006: DOC v5/rate-limit "Too many visits!"). Untrusted text: the product
-never reads retMsg; the fake carries it only so the envelope is complete."""
+"""DOC v5/error wording (10006: DOC v5/rate-limit "Too many visits!"; 10429: the WS OE General code
+table, injected on REST only as a SYNTHETIC fault answer). Untrusted text: the product never reads
+retMsg; the fake carries it only so the envelope is complete."""
 
 HTTP_UNAUTHORIZED: Final = 401
 HTTP_FORBIDDEN: Final = 403
@@ -201,9 +207,11 @@ class BybitSwitches:
     idle_counts_control_frames: bool = False
     """SWITCH IDLE_COUNTS_CONTROL_FRAMES: whether a subscribe/unsubscribe exchange resets the
     10-minute idle cut (DOC names ping-pong and server data only)."""
-    pong_form: Literal["LIVE_LINEAR", "DOC_LINEAR"] = "LIVE_LINEAR"
-    """SWITCH PONG_FORM: LIVE 2026-10-15 public linear answered ping with success true, ret_msg
-    "pong", op "ping"; DOC v5/ws/connect shows op "pong" with args for linear."""
+    pong_form: Literal["LIVE_LINEAR", "DOC_PRIVATE"] = "LIVE_LINEAR"
+    """SWITCH PONG_FORM: the default is the public linear pong of LIVE 2026-10-15 AND of the DOC
+    v5/ws/connect Linear/Inverse example (success true, ret_msg "pong", op "ping"). DOC_PRIVATE is
+    the DOC v5/ws/connect PRIVATE-channel pong form (req_id, op "pong", args [ms], conn_id), a
+    counterfactual on the public linear stream."""
     resubscribe_refused: bool = True
     """SWITCH RESUBSCRIBE_REFUSED: subscribing a topic already subscribed answers success false."""
     args_overflow: Literal["REFUSE", "CLOSE"] = "REFUSE"
@@ -227,7 +235,7 @@ class BybitSwitches:
             "absent_window_in_payload": {"EMPTY", "DEFAULT_5000"},
             "ip_window": {"SLIDING", "FIXED"},
             "maintenance_reply": {"HTTP_503", "RET_10016"},
-            "pong_form": {"LIVE_LINEAR", "DOC_LINEAR"},
+            "pong_form": {"LIVE_LINEAR", "DOC_PRIVATE"},
             "args_overflow": {"REFUSE", "CLOSE"},
         }
         if any(getattr(self, name) not in allowed for name, allowed in choices.items()):
@@ -524,8 +532,46 @@ class BybitRequest:
 
     @property
     def params_hash(self) -> str:
-        canonical = query_text(tuple(sorted(self.params))).encode("utf-8")
-        return hashlib.sha256(canonical + b"\n" + self.body).hexdigest()
+        return params_digest(self.query, self.body)
+
+
+def params_digest(query: str, body: bytes = b"") -> str:
+    """The request-log digest: the sorted canonical query (a query that does not parse is hashed
+    exactly as sent), a newline, then the body."""
+    try:
+        pairs = parse_qsl(
+            query,
+            keep_blank_values=True,
+            strict_parsing=True,
+            encoding="utf-8",
+            errors="strict",
+            max_num_fields=64,
+        )
+        canonical = query_text(tuple(sorted(pairs))) if query else ""
+    except ValueError:
+        canonical = query
+    return hashlib.sha256(canonical.encode("utf-8", "backslashreplace") + b"\n" + body).hexdigest()
+
+
+def path_forms(path: str) -> frozenset[str]:
+    """The lower-case spellings one raw path may route to: as sent, and percent-decoded (until
+    stable) with repeated slashes and dot segments folded. FORBIDDEN_CALLED matches any of them
+    (an over-approximation, on purpose)."""
+    forms = {path.lower()}
+    decoded = path
+    for _ in range(4):
+        step = unquote(decoded)
+        if step == decoded:
+            break
+        decoded = step
+    folded = posixpath.normpath(re.sub("/+", "/", decoded)) if decoded else decoded
+    forms.update({decoded.lower(), folded.lower()})
+    return frozenset(forms)
+
+
+def under(path: str, prefix: str) -> bool:
+    """``path`` is ``prefix`` itself or below it."""
+    return path == prefix or path.startswith(prefix + "/")
 
 
 def sign_hmac(secret: bytes, payload: str) -> str:

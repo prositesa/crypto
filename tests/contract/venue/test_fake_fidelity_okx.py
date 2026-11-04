@@ -218,6 +218,7 @@ class FakeGate:
 # REST authentication (DOC L1824-1877; error table DOC L54245-54289)
 # =================================================================================================
 
+_SEGMENT: Final = "(network segment formats; the CIDR spelling is the model's reading)"
 AUTH: Final = (
     row("valid", "valid", 0, "DOC L1824-1877 signing; L1837 timestamp"),
     row("no OK-ACCESS-KEY", "no-key", 50103, "DOC L54251"),
@@ -234,6 +235,11 @@ AUTH: Final = (
     row("demo header on a live key", "demo-header", 50101, "DOC L2263, L54247"),
     row("IP not in the key's whitelist", "ip-not-bound", 50110, "DOC L1812, L54265"),
     row("IP in the key's whitelist", "ip-bound-match", 0, "DOC L1812"),
+    row("IP inside a bound network segment", "ip-segment-match", 0, "DOC L1812 " + _SEGMENT),
+    row(
+        "IP outside every bound segment", "ip-segment-miss", 50110, "DOC L1812, L54265 " + _SEGMENT
+    ),
+    row("IPv6 inside a bound IPv6 segment", "ip6-segment-match", 0, "DOC L1812 " + _SEGMENT),
     row("deleted key", "deleted-key", 50119, "DOC L54281; SWITCH GONE_KEY_CODE=50119 UNVERIFIED"),
 )
 _TAMPERS: Final[Mapping[str, Tamper]] = MappingProxyType(
@@ -253,11 +259,20 @@ _TAMPERS: Final[Mapping[str, Tamper]] = MappingProxyType(
         "demo-header": Tamper(demo_header=True),
         "ip-not-bound": Tamper(source_ip="203.0.113.9"),
         "ip-bound-match": Tamper(),
+        "ip-segment-match": Tamper(source_ip="198.51.100.77"),
+        "ip-segment-miss": Tamper(source_ip="198.51.101.1"),
+        "ip6-segment-match": Tamper(source_ip="2001:db8::7"),
         "deleted-key": Tamper(),
     }
 )
 _BOUND: Final[Mapping[str, tuple[str, ...]]] = MappingProxyType(
-    {"ip-not-bound": ("198.51.100.7",), "ip-bound-match": ("127.0.0.1",)}
+    {
+        "ip-not-bound": ("198.51.100.7",),
+        "ip-bound-match": ("127.0.0.1",),
+        "ip-segment-match": ("203.0.113.9", "198.51.100.0/24"),
+        "ip-segment-miss": ("203.0.113.9", "198.51.100.0/24"),
+        "ip6-segment-match": ("2001:db8::/32",),
+    }
 )
 
 
@@ -476,6 +491,27 @@ def _config_rate() -> WireReply:
     return refused
 
 
+def _config_requesting_key() -> WireReply:
+    """Two keys of one account: config answers each with ITS OWN perm and ip (DOC L4539, L4541)."""
+    trade = synthetic_key()
+    reader = synthetic_key(
+        api_key="SYNTHETIC-MV11-OKX-KEY-2",
+        secret=b"SYNTHETIC_MV11_OKX_SECRET_2",
+        passphrase="SYNTHETIC_MV11_phrase_2",
+        perm="read_only",
+        ip=("127.0.0.1",),
+    )
+    venue, _ = okx_world(keys=(trade, reader))
+    answers: list[tuple[object, object]] = []
+    reply = WireReply(0, b"", ())
+    for key in (reader, trade):
+        reply = venue.handle(signed_request(CONFIG, key=key, timestamp_ms=world_ms(venue)))
+        (found,) = rows_of(expect(reply, 0))
+        answers.append((found["perm"], found["ip"]))
+    assert answers == [("read_only", "127.0.0.1"), ("read_only,trade", "")]
+    return reply
+
+
 def _config_product(*, flip: bool) -> WireReply:
     venue, _ = okx_world()
     if flip:
@@ -518,6 +554,7 @@ _CONFIG: Final[Mapping[str, Callable[[], WireReply]]] = MappingProxyType(
         ),
         "perm-flip": lambda: _config_fault(FaultKind.PERMISSION_FLIP, "perm", "read_only"),
         "rate": _config_rate,
+        "requesting-key": _config_requesting_key,
         "product": lambda: _config_product(flip=False),
         "product-flip": lambda: _config_product(flip=True),
     }
@@ -532,6 +569,12 @@ CONFIG_ROWS: Final = (
     row("ACCOUNT_MODE_FLIP", "mode-flip", 0, "faults.py; DOC L4505"),
     row("PERMISSION_FLIP", "perm-flip", 0, "faults.py; DOC L4541"),
     row("5 per 2 s, then 50011", "rate", 50011, "DOC L4422 (5 per 2 s), L54127"),
+    row(
+        "perm and ip of the requesting key (two keys)",
+        "requesting-key",
+        0,
+        "DOC L4539, L4541 (current requesting API key)",
+    ),
     row("product OkxKeyReads judges it", "product", 0, "DOC L4418; the MV10 key read"),
     row("product sees long_short_mode", "product-flip", 0, "DOC L4505; MV2 okx_account_modes"),
 )
@@ -719,10 +762,10 @@ PUBLIC_ERRORS: Final = (
     row("bad bar", "", 51000, "LIVE error_candles_bad_bar.json (HTTP 200); DOC L54295"),
     row("instType missing", "", 50014, "DOC L37946 required, L54133"),
     row("instId missing", "", 50014, "DOC L28156 required, L54133"),
-    row("11th time call in 2 s", "", 50011, "DOC L39181-39183 (10 per 2 s), L54127"),
-    row("time window slides", "", 0, "DOC L39181-39183"),
-    row("2nd status call in 5 s", "", 50011, "DOC L53720 (1 per 5 s), L54127"),
-    row("status window slides", "", 0, "DOC L53720"),
+    row("11th time call in 2 s", "", 50011, "DOC L39185 (10 per 2 s), L54127"),
+    row("time window slides", "", 0, "DOC L39185"),
+    row("2nd status call in 5 s", "", 50011, "DOC L53718 (1 per 5 s), L54127"),
+    row("status window slides", "", 0, "DOC L53718"),
     row("public ignores key headers", "", 0, "DOC L1818"),
     row("books sz=5", "", 0, "DOC L28158"),
     row("books default depth 1", "", 0, "DOC L28158 (default 1)"),
@@ -946,11 +989,11 @@ PRIVATE: Final = (
     row("algo pending conditional only", "algo-conditional", 0, "DOC L17388"),
     row("algo pending oco only", "algo-oco", 0, "DOC L17388"),
     row("fills keys, ts and fillTime", "fills", 0, "DOC L13030-13087"),
-    row("fills last 3 days and begin", "fills-window", 0, "DOC L13030, L13080"),
+    row("fills last 3 days and begin", "fills-window", 0, "DOC L13030, L13079"),
     row("order by ordId", "order-by-client", 0, "DOC L11951-11999"),
-    row("order by clOrdId is the latest", "order-latest-client", 0, "DOC L11991"),
+    row("order by clOrdId is the latest", "order-latest-client", 0, "DOC L11995"),
     row("order absent", "order-absent", 51603, "DOC L55131"),
-    row("order without ordId or clOrdId", "order-no-id", 50015, "DOC L11989, L54135"),
+    row("order without ordId or clOrdId", "order-no-id", 50015, "DOC L11993, L54135"),
     row("algo absent", "algo-absent", 51603, "SWITCH ALGO_ABSENT_CODE=51603 UNVERIFIED"),
     row("private read unsigned", "unsigned", 50103, "DOC L1828, L54251"),
     row(

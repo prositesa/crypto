@@ -182,9 +182,9 @@ def test_uncomposed_and_closed_owner_never_claim_other_books(owner: WriterThread
     with pytest.raises(AdminReadError, match="BOOK_REFUSED"):
         asyncio.run(AdminReadRepository(owner).orders(RiskBook.PAPER, 1))
     assert read(adapter, orders(book=RiskBook.PAPER)) is None
-    assert (
-        read(adapter, JournalTailRequest(v=1, request_id="j", verb="journal.tail", limit=1)) is None
-    )
+    assert read(
+        adapter, JournalTailRequest(v=1, request_id="j", verb="journal.tail", limit=1)
+    ) == ReadResult(owner.clock.now_utc_ns(), ())
     assert changes(owner) == before
     owner.close()
     assert read(adapter, orders()) is None

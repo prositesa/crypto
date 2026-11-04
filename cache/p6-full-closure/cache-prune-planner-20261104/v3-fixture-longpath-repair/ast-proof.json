@@ -1,0 +1,22 @@
+{
+  "changed_tool_functions": [
+    "Planner.discover",
+    "Planner.walk",
+    "checked",
+    "held_file",
+    "windows_parents",
+    "windows_unlink"
+  ],
+  "only_added_tool_function": "native_path",
+  "only_added_constant": "WIN32_PATH_LIMIT=260",
+  "all_other_tool_AST_exact": true,
+  "all_old_test_function_AST_assertions_parameters_exact": true,
+  "only_fixture_delta": "frozen(): ordinary.py write_text(str LF) -> write_bytes(exact b VALUE=1 LF); no other fixture/body/import/assert changes",
+  "all_old_frozen_AST_exact_after_normalizing_one_write": true,
+  "new_test": "test_real_long_path_is_read_and_missing_leaf_is_not_ignored",
+  "total_functions": 15,
+  "total_cases": 18,
+  "reserved_request_absent": true,
+  "short_path_input_bridge": "For POSIX and Windows paths shorter than260 chars, native_path returns exactly os.fspath(path). Prior fixed fixture native paths measured/derived <=184 chars. lstat/open/scandir/CreateFileW flags and names otherwise identical; no long branch can execute in prior16 passed cases. Raw source fixture bytes now LF and still verified against the actual matching Git+ZIP blob, no content interpretation; only failed hardlink final LF assertion depends on literal ending.",
+  "long_branch": "Actual262-char path exists under extended syntax; no missing/denied/alias error ignored, all logical containment/relative/path/reparse/fstat/ctime/handle guards unchanged. Prefix changes syscall spelling only, no fallback/repair/schema/scope expansion."
+}

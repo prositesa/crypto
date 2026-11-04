@@ -1,0 +1,40 @@
+{
+ "label": "P5-RETAINED-JOB-FIRST-X86",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-04T18:35:08.812426+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 144476,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 26.8,
+   "tail": "{\"files\": 2046, \"directories\": 183, \"skipped\": 0}",
+   "files": 2046,
+   "directories": 183,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 69.1,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 8
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

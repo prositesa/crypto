@@ -1,0 +1,74 @@
+--- v1/prune_snapshots.py
++++ v2/prune_snapshots.py
+@@ -162,6 +162,21 @@
+     return path.lstat()
+ 
+ 
++def path_fd_match(path_info: os.stat_result, fd_info: os.stat_result) -> bool:
++    """Cross-object correlation, without conflating Windows time representations.
++
++    Python 3.14 on this Windows host exposes birth time as lstat ctime and a
++    different ctime through fstat. Both FULL identities still have independent
++    before/after fences; only their cross-comparison uses shared native fields.
++    """
++    if identity(path_info)[:-1] != identity(fd_info)[:-1]:
++        return False
++    if os.name == "nt":
++        birth = getattr(path_info, "st_birthtime_ns", None)
++        return type(birth) is int and birth == getattr(fd_info, "st_birthtime_ns", None)
++    return path_info.st_ctime_ns == fd_info.st_ctime_ns
++
++
+ @contextmanager
+ def held_file(path: Path) -> Iterator[BinaryIO]:
+     before = checked(path)
+@@ -170,10 +185,11 @@
+     flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_CLOEXEC", 0)
+     flags |= getattr(os, "O_NOFOLLOW", 0)
+     with os.fdopen(os.open(path, flags), "rb") as stream:
+-        if identity(os.fstat(stream.fileno())) != identity(before):
++        fd_before = os.fstat(stream.fileno())
++        if not path_fd_match(before, fd_before) or identity(checked(path)) != identity(before):
+             raise StopError("file changed at open")
+         yield stream
+-        if identity(os.fstat(stream.fileno())) != identity(before) or identity(
++        if identity(os.fstat(stream.fileno())) != identity(fd_before) or identity(
+             checked(path)
+         ) != identity(before):
+             raise StopError("file changed while read")
+@@ -665,9 +681,14 @@
+             if self.snapshot(self.path(group["label"]), self.heads()) != group:
+                 raise StopError("candidate changed before deletion")
+             source = self.path(group["label"]) / "source"
+-            with held_file(self.path(group["label"]) / "frozen.zip") as archive:
++            archive_path = self.path(group["label"]) / "frozen.zip"
++            with held_file(archive_path) as archive:
++                archive_fd_before = identity(os.fstat(archive.fileno()))
+                 for row in group["files"]:
+-                    if identity(os.fstat(archive.fileno())) != group["archive_identity"]:
++                    if (
++                        identity(os.fstat(archive.fileno())) != archive_fd_before
++                        or identity(checked(archive_path)) != group["archive_identity"]
++                    ):
+                         raise StopError("archive changed during application")
+                     path = source / relative(row["path"])
+                     unlink_exact(path, row)
+@@ -727,7 +748,8 @@
+ def verify_unlink_file(path: Path, stream: BinaryIO, row: dict[str, Any]) -> None:
+     fd = stream.fileno()
+     before = checked(path)
+-    if identity(before) != row["identity"] or identity(os.fstat(fd)) != row["identity"]:
++    fd_before = os.fstat(fd)
++    if identity(before) != row["identity"] or not path_fd_match(before, fd_before):
+         raise StopError("file identity changed before unlink")
+     if not stat.S_ISREG(before.st_mode) or before.st_nlink != 1:
+         raise StopError("unsafe unlink target")
+@@ -736,7 +758,7 @@
+         digest.update(chunk)
+     if (
+         digest.hexdigest() != row["sha256"]
+-        or identity(os.fstat(fd)) != row["identity"]
++        or identity(os.fstat(fd)) != identity(fd_before)
+         or identity(checked(path)) != row["identity"]
+     ):
+         raise StopError("file changed at unlink fence")

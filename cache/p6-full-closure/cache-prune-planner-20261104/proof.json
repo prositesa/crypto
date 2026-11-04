@@ -1,0 +1,51 @@
+{
+  "tool_ast_sha256": "0178f56e7c2da733364e80810a8e9893667f8990553a351cc5f330cd5acea1a3",
+  "tests_ast_sha256": "5af9e5cc1f1a6753de4e7560a19954cfe02d0dbae89e11322e22c62c15469f35",
+  "policy": {
+    "SCOPES": [
+      "continuation-20261024",
+      "p4-impl",
+      "review-p4"
+    ],
+    "CUTOFF": "2026-11-04",
+    "ACTIVE": [
+      "p6-full-closure",
+      "claude-85437152",
+      "linux-gate",
+      "sync-router",
+      "sync-incremental",
+      "p5-admin-risk-status-current1",
+      "p5-kernel-current-main1",
+      "p5-native-ej-existing-first1",
+      "p5-live-authority-current-union1",
+      "p5-admin-safety-current-union1",
+      "p5-safety-current-callers1",
+      "p6-safety-owner-current-union1",
+      "p5-report-wait-key",
+      "p5-financial-read"
+    ],
+    "RETIRED": {
+      "p5-admin-live-authority-current1": "5f2b0a5fb2b918b37e4a3fd1a4b9ac96f138b945",
+      "p5-core-shutdown-first1": "24a248db25265d6ac99150a73c2add50bf864a6f",
+      "p5-kernel-boot-procfs-repair1": "9ea6552b756c79256c5227e4500fbdb3eeb30788"
+    }
+  },
+  "author_mutations": "Only new task directory; no actual plan, apply, Git, network or existing-cache source mutation",
+  "credential_rule": "Only central ZIP metadata/Git tree IDs and opaque whole-archive SHA; protected member bodies are never opened/hashed/extracted and their source copies remain. Protected ambiguous result metadata cannot qualify inactivity.",
+  "source_proof": "Actual local commit+tree metadata; ZIP comment/file set/count/SHA and every nonprotected member SHA256+Git blob SHA1; actual singly linked regular source copy/current full stat except atime; all ancestors no symlink/reparse. Current refs and known active heads excluded.",
+  "full_gate_proof": "Exact matching FULL_GATE_PASS_SOURCE_BOUND, qualified true, exit0, source/ZIP/wrapper/image held, identical image, strict summary, actual gate argv shape, tools+A+B/counts, GREEN/no findings, matching saved log digest, no RUNNING result. Focused metadata cannot substitute.",
+  "discovery_unknowns": "Only three fixed old scopes; unknown/unclassified paths explicitly retained. Missing archive/unsupported format is KEEP. Unsafe paths, alias/reparse/unreadable/too-long/mutation is STOP, never empty success.",
+  "apply": "Explicit ROOT ack + exact immutable plan/tool hash; revalidate all groups before first unlink and again each candidate; held archive identity throughout each candidate; per-file hash/full identity fence immediately before unlink; no recursive deletion or directory removal. Append/fsync intent/progress receipt, partial failure stays visible/no automatic resume.",
+  "windows": "Native no-delete-sharing ancestor handles + no-follow exact file handle + native file disposition; unqualified until ROOT runs native tests/review.",
+  "posix": "Pinned no-follow directory/file FDs plus nonblocking cooperative directory flock and parent/full file fences. No kernel unlink-CAS claim against a noncooperating same-owner adversary.",
+  "remote": "Plan emits exact cache/... paths, expected SOURCE Git blob/mode. ROOT must independently compare actual current sync-state blob+mode before ordinary D-only commit; absent/different remote versions remain. Tool never modifies refs or publishes.",
+  "bounds": {
+    "metadata_bytes": 16777216,
+    "opaque_archive_bytes": 134217728,
+    "member_bytes": 33554432,
+    "candidate_nonprotected_bytes": 268435456
+  },
+  "actual_eligible_candidates": null,
+  "actual_deleted_files": 0,
+  "unit_fixture": "Tiny isolated local Git repositories, dates/qualified-result data explicitly synthetic, real files/ZIP/aliases; no trading tests or native/approval claim."
+}

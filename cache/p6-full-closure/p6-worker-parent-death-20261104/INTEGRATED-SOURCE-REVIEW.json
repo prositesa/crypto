@@ -1,0 +1,92 @@
+{
+  "schema": "same-integrated-native-worker-parent-death-witness-review-v1",
+  "reviewer": "/root/p7_integrated_review",
+  "reviewed_utc": "2026-11-04T18:51:08.652567+00:00",
+  "state": "ORDINARY_GUARD_SOURCE_SCOPE_REVIEWED_ARM_FIXTURE_PROC_ORACLE_OPEN",
+  "source_closed": false,
+  "production_guard_scope_review_closed0": true,
+  "merge_ready": false,
+  "phase_acceptance": false,
+  "SOURCE_READY_sha256": "60f44aa04caa426c4ebb68b75dd147369df4e7ee74afcd0c1aeda512d15f42f5",
+  "test_source": {
+    "path": "tests/unit/deploy/test_brain_worker_parent_death.py",
+    "sha256": "589fe55793fe4ee59b60b1b2579ddffccc115908eb982c4061cc7a050bf2ea0e",
+    "lines": 308,
+    "prospective_plus4coord": 312
+  },
+  "helper_sha256": "cd242f9f440fe1fe2b8180d9e747e22d15d9c49df0dbf30271a1fc8c662621fc",
+  "actual_original_results": {
+    "x86": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-worker-parent-death-first1\\P6-PARENT-DEATH-FIRST-X86-result.json",
+      "sha256": "20e1fab21c90751be1dbc6c3583537914b0d9df5be53cb759f014e224bd5e08d",
+      "raw_sha256": "0ddc342167b08c3b35b9e2670e361ab5887aba00587f630b069dc85ca9907282",
+      "original_state": "QUALIFIED_FOCUSED_ONLY",
+      "original_qualified": true,
+      "outcomes": {
+        "passed": 4
+      },
+      "source_after": [],
+      "head": "269070b70e4b1d06855a9efd395f591d68a2da47",
+      "archive_sha256": "35b67cf7c9d28091cd5e17c8d23283d74d1cdce251da6c1e17c0e9944f937ce4"
+    },
+    "ARM": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-worker-parent-death-first1\\P6-PARENT-DEATH-FIRST-ARM-router-result.json",
+      "sha256": "00a7f6d7d88f8ed16b0b99e4d53a771107001b02bff04e62be5c00aae57361a4",
+      "raw_sha256": "889f8a54abe2e3b83001cbd2b0c4289bd0d2c7861fb5b85d972457e4de6a57ad",
+      "original_state": "RED_OR_UNQUALIFIED",
+      "original_qualified": false,
+      "outcomes": {
+        "failed": 4
+      },
+      "source_after": [],
+      "head": "269070b70e4b1d06855a9efd395f591d68a2da47",
+      "archive_sha256": "35b67cf7c9d28091cd5e17c8d23283d74d1cdce251da6c1e17c0e9944f937ce4"
+    }
+  },
+  "source_review": {
+    "isolation": "Fresh isolated subprocess/session asserts actual UID/eUID1000. Only coordinator/worker change their own SIGCHLD/subreaper/process-group/death-signal state; pytest parent unchanged. Actual coordinator becomes sole subreaper; only captured own children or actual own direct adopted children can be signalled/reaped. No global UID/process-group sweep.",
+    "native_call": "Unchanged _worker_identity(original parent PID captured before worker fork), native death-signal getter/subreaper int-pointer getter/getppid/selfPGID checks; guard G precedes any launch-boundary L. No replaced syscall/PID/UID/ready/kernel fact.",
+    "cases": "Alive GL/raw0; original parent killed+reaped before guard => R/exit78; guard G then original parent killed before any worker pidfd => rawSIGKILL with no L; actual wrong expected parent =>R/exit78. Parent caller never opens worker pidfd; coordinator opens it only after parent reap/native adoption.",
+    "owned_reap": "Original SIGCHLD default/no competing reaper and unreaped child keeps zombie ownership until exact positive-PID wait. Verdict markers/rawstatus/EOF are checked before finally; cleanup cannot manufacture success. Owned pidfds/pipe FDs close in finally. ECHILD/initialization-hardkill/loop/process fault completeness are not inferred.",
+    "limits": "Launch marker is not provider/CLI/PTY/uid-drop/caps/Root/IMAGE/SF1/P0 or whole helper/Kernel composition proof. Fixture original coordinator PID birth/registration and hard-killed coordinator/unknown orphan faults remain separate bounds; no uninterruptible kernel cleanup guarantee."
+  },
+  "finding": {
+    "id": "P6-WORKER-PDEATH-FIXTURE-01",
+    "kind": "ACTUAL_ARM_TEST_ORACLE_PORTABILITY_BLOCKER",
+    "status": "OPEN_AWAITING_CLAIMED_TEST_ONLY_REPAIR_AND_CURRENT_NATIVE4",
+    "source_line": 232,
+    "actual": "All4 ARM recorded terminal failures are FileNotFoundError ENOENT at /proc/self/task/{getpid}/children read in finally. This does not identify missing kernel config vs procfs/PID-task namespace representation. Finally can mask a prior body failure, so preceding ARM product assertions are not qualified as passed. No production vulnerability established.",
+    "proposed_strict_oracle": "After ALL captured parent/worker own pidfd waits/reaps, actual os.waitpid(-1, os.WNOHANG) must raise ChildProcessError/ECHILD. Return0 means a current child remains; positive consumes an unexpected exited child; BOTH fail. No skip/empty-list/default success. Exact owned-PID cleanup and FD finally remain.",
+    "fault_limit": "The removed proc census also discovered unregistered adopted children when birth delivery/setup failed. Post-reap ECHILD detects but does not identify/kill a remaining live unknown child. Such a path must stay failed/unqualified with owned-container cleanup debt; never label complete cleanup from lack of captured PID.",
+    "qualification": "Preserve all4 params/expected native raw/status/markers/reaped2/fd-close assertions. Changed final native oracle affects x86 as well as ARM; oldx864PASS stays historical until current-oracle qualification, not automatically current source."
+  },
+  "primary_sources": [
+    {
+      "url": "https://man7.org/linux/man-pages/man2/PR_SET_PDEATHSIG.2const.html",
+      "applied": "Fork clears death-signal setting; setting it after prior parent death is not retrospective; native parent identity refusal is required. UID/fsUID credential-change paths are not tested."
+    },
+    {
+      "url": "https://man7.org/linux/man-pages/man2/PR_GET_CHILD_SUBREAPER.2const.html",
+      "applied": "GET writes int-pointer output and returns0, not subreaper value."
+    },
+    {
+      "url": "https://man7.org/linux/man-pages/man2/PR_SET_CHILD_SUBREAPER.2const.html",
+      "applied": "Living nearest ancestor subreaper adopts descendant orphans and can wait them."
+    },
+    {
+      "url": "https://man7.org/linux/man-pages/man2/pidfd_open.2.html",
+      "applied": "Unreaped child zombie is a stable pidfd target under default SIGCHLD/no competing waiter."
+    },
+    {
+      "url": "https://man7.org/linux/man-pages/man2/waitpid.2.html",
+      "applied": "-1 selects any current child; WNOHANG zero is not no-children; ECHILD is required for final empty-child oracle."
+    }
+  ],
+  "statics": "Pinned stored Ruff/format/mypy exit0, prior authoring stops preserved. Static pass did not qualify unsupported ARM final procfs oracle.",
+  "remaining": [
+    "Claimed test-only native child-oracle repair and meaningful current4 x86/ARM with exact source/selector/input identity.",
+    "Final actual metadata-inclusive per-goal CORE400/gates/current PR48 genuine source carving and integration review.",
+    "Full Root birth/spawn/UID-drop/helper/Kernel/IMAGE/SF1/P0/current roles/wholePhase6 remain OPEN."
+  ],
+  "actions": "Cache source/AST/hash/result-log metadata and public primary-doc reads only. No tests/native/Docker/Git/WT/source/docs changes or reviewer agents."
+}

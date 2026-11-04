@@ -1,0 +1,117 @@
+implicit-namespace-package: File `tests\unit\deploy\test_brain_worker_parent_death.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> tests\unit\deploy\test_brain_worker_parent_death.py:1:1
+
+os-readlink: `os.readlink()` should be replaced by `Path.readlink()`
+  --> tests\unit\deploy\test_brain_worker_parent_death.py:54:22
+   |
+52 |     for name in os.listdir("/proc/self/fd"):  # noqa: PTH208 -- Native FD facts only.
+53 |         try:
+54 |             target = os.readlink("/proc/self/fd/" + name)
+   |                      ^^^^^^^^^^^
+55 |         except FileNotFoundError:
+56 |             continue
+   |
+help: Replace with `Path(...).readlink()`
+
+line-too-long: Line too long (112 > 100)
+  --> tests\unit\deploy\test_brain_worker_parent_death.py:81:101
+   |
+81 | def _parent(coordinator: int, birth: int, gate: int, report: int, unused: tuple[int, ...], wrong: bool) -> None:
+   |                                                                                                     ^^^^^^^^^^^^
+82 |     try:
+83 |         for fd in unused:
+   |
+
+complex-structure: `_scenario` is too complex (21 > 12)
+   --> tests\unit\deploy\test_brain_worker_parent_death.py:106:5
+    |
+106 | def _scenario(case: str) -> dict[str, object]:  # noqa: PLR0915 -- Keep owned process lifecycle together.
+    |     ^^^^^^^^^
+107 |     assert case in _CASES
+108 |     assert os.getuid() == os.geteuid() == 1000
+    |
+
+too-many-branches: Too many branches (19 > 12)
+   --> tests\unit\deploy\test_brain_worker_parent_death.py:106:5
+    |
+106 | def _scenario(case: str) -> dict[str, object]:  # noqa: PLR0915 -- Keep owned process lifecycle together.
+    |     ^^^^^^^^^
+107 |     assert case in _CASES
+108 |     assert os.getuid() == os.geteuid() == 1000
+    |
+
+line-too-long: Line too long (113 > 100)
+   --> tests\unit\deploy\test_brain_worker_parent_death.py:147:101
+    |
+145 |         parent = os.fork()
+146 |         if parent == 0:
+147 |             _parent(os.getppid(), birth_w, gate_r, report_w, (birth_r, gate_w, report_r), case == "wrong-parent")
+    |                                                                                                     ^^^^^^^^^^^^^
+148 |             os._exit(70)
+149 |         owned["parent"] = parent
+    |
+
+line-too-long: Line too long (115 > 100)
+   --> tests\unit\deploy\test_brain_worker_parent_death.py:187:101
+    |
+185 |         assert select.select([report_r], [], [], _WAIT_S)[0]
+186 |         assert os.read(report_r, 1) == b""
+187 |         expected = 0 if case == "alive" else int(signal.SIGKILL) if case == "after-guard-before-pidfd" else 78 << 8
+    |                                                                                                     ^^^^^^^^^^^^^^^
+188 |         assert worker_status == expected
+189 |         if case != "alive":
+    |
+
+suppressible-exception: Use `contextlib.suppress(ProcessLookupError)` instead of `try`-`except`-`pass`
+   --> tests\unit\deploy\test_brain_worker_parent_death.py:208:17
+    |
+206 |                   if name not in pidfds:
+207 |                       pidfds[name] = os.pidfd_open(owned[name], 0)
+208 | /                 try:
+209 | |                     signal.pidfd_send_signal(pidfds[name], signal.SIGKILL)
+210 | |                 except ProcessLookupError:
+211 | |                     pass  # Still require waitpid; never infer reaping from ESRCH.
+    | |________________________^
+212 |                   reap(name)
+213 |           finally:
+    |
+help: Replace `try`-`except`-`pass` with `with contextlib.suppress(ProcessLookupError): ...`
+
+line-too-long: Line too long (258 > 100)
+   --> tests\unit\deploy\test_brain_worker_parent_death.py:220:101
+    |
+218 | …
+219 | …
+220 | …": statuses["parent"], "worker_wait": statuses["worker"], "caller_child_pidfds": 0, "worker_pidfd_opened_after_parent_reap": True, "reaped": 2, "fds_closed": True}
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+line-too-long: Line too long (135 > 100)
+   --> tests\unit\deploy\test_brain_worker_parent_death.py:238:101
+    |
+236 | …_reap"] is True
+237 | …ILL)
+238 | …alive" else int(signal.SIGKILL) if case == "after-guard-before-pidfd" else 78 << 8)
+    |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+239 | …
+240 | …
+    |
+
+line-too-long: Line too long (129 > 100)
+   --> tests\unit\deploy\test_brain_worker_parent_death.py:241:101
+    |
+239 |     assert receipt["reaped"] == 2
+240 |     assert receipt["fds_closed"] is True
+241 |     assert receipt["markers"] == {"alive": "GL", "before-guard": "R", "after-guard-before-pidfd": "G", "wrong-parent": "R"}[case]
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+print: `print` found
+   --> tests\unit\deploy\test_brain_worker_parent_death.py:247:5
+    |
+245 |     assert len(sys.argv) == 3
+246 |     assert sys.argv[1] == "--coordinator"
+247 |     print(json.dumps(_scenario(sys.argv[2]), sort_keys=True, separators=(",", ":")))
+    |     ^^^^^
+help: Remove `print`
+
+Found 12 errors.
+No fixes available (2 hidden fixes can be enabled with the `--unsafe-fixes` option).

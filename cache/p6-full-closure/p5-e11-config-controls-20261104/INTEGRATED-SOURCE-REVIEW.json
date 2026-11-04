@@ -1,0 +1,162 @@
+{
+  "schema": "same-integrated-P5-E11-configuration-promotion-source-review-v1",
+  "reviewer": "/root/p7_integrated_review",
+  "reviewed_utc": "2026-11-04T19:01:29.860591+00:00",
+  "state": "BOUNDED_CONFIGURATION_SOURCE_CLOSED0_CURRENT_EXPORT_NATIVE_AFFECTED_GATES_AND_FINAL_INPUTS_OPEN",
+  "source_closed": true,
+  "merge_ready": false,
+  "phase_acceptance": false,
+  "findings": [],
+  "SOURCE_READY_sha256": "709ba37b6a9157db8faec3bde3b3335e6515f1256445cc3e0777bf2158f3ce09",
+  "source_pins": {
+    "docs/evidence/step-1b/config-deferred-keys-and-bounds.md": {
+      "sha256": "67fa07f0ace50ed6e80e26a2c4a7ea04790bd21488f165d77fe975105ac7b61e",
+      "before_sha256": "6af76c46f98fd2cbe0185f3076c2471a3f801d00dbb2a641957c7e7378b0c52e",
+      "added": 0,
+      "removed": 7,
+      "diff_lines": 7
+    },
+    "docs/GLOSSARY.md": {
+      "sha256": "2d559e71b3ca382560ccf3d7acd5ff37fd673f1b150deb110ea27777605e811e",
+      "before_sha256": "9af38cd2f6c81e2a8fb57b8c1f74bda88ad7183ce6679b4c60af016906e208ec",
+      "added": 1,
+      "removed": 0,
+      "diff_lines": 1
+    },
+    "src/trader/config/consistency.py": {
+      "sha256": "d921869780b0c4d575ebdd50b6aaade5172327685829b352200ff9188ecfdc0a",
+      "before_sha256": "42dc907724b0992baf1d2148d365bdd55e95cc81a146105ac0948dd90a8913ae",
+      "added": 16,
+      "removed": 0,
+      "diff_lines": 16
+    },
+    "src/trader/config/deferred.py": {
+      "sha256": "83630e2cff6434b286195e524f7a1566d34fe5fa34787efd57094742e8bdd6a2",
+      "before_sha256": "117c92e73b9220b059279504fa5a22ca9e0f87bcacb77eaaad4fa554515978e4",
+      "added": 0,
+      "removed": 15,
+      "diff_lines": 15
+    },
+    "src/trader/config/keys.py": {
+      "sha256": "53c45db7ca9d1f506d910470b37cf855d9f60dc7048759fa32d0669520bb7dc1",
+      "before_sha256": "a84ae65109b2c40f61ec5177901896582753c2ba6596e92ed7ab8631d0833e95",
+      "added": 59,
+      "removed": 0,
+      "diff_lines": 59
+    },
+    "src/trader/config/registry.py": {
+      "sha256": "45eb3e047f21dc7930af4834e0e12b893f207fb1797fbc0bec89155ef25c3ec6",
+      "before_sha256": "dae6ff2a67cd51a52fb2a78159bd0ca0420ac9565e196d5e3eb78115d255e838",
+      "added": 7,
+      "removed": 0,
+      "diff_lines": 7
+    },
+    "tests/unit/config/test_e11_control_keys.py": {
+      "sha256": "8ac4a33dcb5d51ae1b16a7353d3ef8319ba5a0de6b46706179b540a6e289a6f2",
+      "before_sha256": "ABSENT",
+      "added": 149,
+      "removed": 0,
+      "diff_lines": 149
+    },
+    "tests/unit/config/test_properties.py": {
+      "sha256": "fbb754a4c4432fb1e49d50ad078a892c74d603defa226716297cb9dae67f5caa",
+      "before_sha256": "f7914feb911ccb8531c3977e95ba9065174dde107cec696cd4ed92de4f9eadda",
+      "added": 10,
+      "removed": 0,
+      "diff_lines": 10
+    },
+    "tests/unit/config/test_protection_keys.py": {
+      "sha256": "1fa6985d8c26d478106db1c72f202e2e1331588ae6e9d72d9925667219c2d091",
+      "before_sha256": "e9a2c6422e85acb3a7817d6d9dc47eada481f7d9df851538ba9c7ec2db163e3c",
+      "added": 2,
+      "removed": 1,
+      "diff_lines": 3
+    }
+  },
+  "preflight_sha256": "faba7afa11f903b084b8e597349636a66ed46f76bf296be9d88de63d64616bd1",
+  "author_proof_sha256": "8e1ac6b3f77b838c18c12da706e735c1e469e83ac379896a8ee5310169900a74",
+  "candidate_patch_sha256": "6a48a4e5370290bd4004f751cf1762c38627ddc8ca9e774f8b8d15a9202f2433",
+  "effective_scope": "One coherent P5 E11 configuration promotion, comprising exact existing report key registration + ten documented remaining controls, generated evidence/default export and required metadata. P5a370 E11/N3/N4/AM3/AM5 applies; no runtime consumer, retry/dispatch/venue IO, authenticated deadline, actual HUMAN action or native-role authority added.",
+  "normative_pins": {
+    ".cache/p5-design/PLAN.md": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+    "docs/EXECUTION.md": "a52871177500ec5dc4f6210fba415c9516caa16bc31eb3c0f277a6cd5e917d2b",
+    "docs/GLOSSARY.md": "9af38cd2f6c81e2a8fb57b8c1f74bda88ad7183ce6679b4c60af016906e208ec"
+  },
+  "normative_refs": [
+    {
+      "path": ".cache/p5-design/PLAN.md",
+      "line": 1492,
+      "meaning": "E11 exact11 key names/defaults: report8000, max_revisions3, settle5000, indeterminate1000/60, entry0, reduce3, backoff200/400/800, unknown count3/window3600 and manualtrue; classH/AI NEVER; manual HUMAN-only."
+    },
+    {
+      "path": ".cache/p5-design/PLAN.md",
+      "line": 797,
+      "meaning": "N3 no automatic entry retries; any new entry is a new decision."
+    },
+    {
+      "path": ".cache/p5-design/PLAN.md",
+      "line": 798,
+      "meaning": "N4 bound is configured reduce-only count with by-id query/backoff; numeric3 is the documented proposed default, not an invented immutable schema maximum."
+    },
+    {
+      "path": ".cache/p5-design/PLAN.md",
+      "line": 1946,
+      "meaning": "Each task regenerates actual defaults.export.toml and glossary; settle_window_ms must not exceed configured protect.verify_deadline_ms."
+    },
+    {
+      "path": ".cache/p5-design/PLAN.md",
+      "line": 1925,
+      "meaning": "P5 protection deadline default5000 supersedes older EXECUTION section13 table3000; existing actual protection registration already5000 is held."
+    },
+    {
+      "path": "docs/EXECUTION.md",
+      "line": 483,
+      "meaning": "Original documented max revisions/report/settle/indeterminate/retry defaults match; report wait is below genuine shim remaining deadline, not a transaction rollback."
+    },
+    {
+      "path": "docs/GLOSSARY.md",
+      "line": 967,
+      "meaning": "At most configured max_revisions; zero nonnegative allowance means no revisions as a schema interpretation, not consumer implementation proof."
+    }
+  ],
+  "source_judgment": {
+    "default_and_domain": "Eight new scalar ints use original strict int_key bounds/MAX_SAFE_INT; max revisions and reduce attempts permit nonnegative0. Entry attempts alone is strict int ge0/le0 by N3, excluding bool/positive retry. Fault count/window and time intervals retain positive native ints. No new default/budget/rollback or upper cap3 invented.",
+    "backoff": "Actual immutable tuple default(200,400,800); strict positive integer elements <=existingMAX_SAFE_INT, strict tuple adapter and type_name list[int]. Registry uses strict validate_json, so JSON-array representation is correctly validated without accepting bool/float/string elements. No fixed length/order/attempt-count relationship is invented; empty/different tuple/count may be schema-valid, but usable runtime scheduling/binding remains separately unproved.",
+    "manual_authority": "Exact NamespaceRule for exec.manual.symbol_lock has H/NEVER and human_rows_only=True. Original rule_for prioritizes exact match over generic exec prefix. Actual Settings._check_row refuses AI rows and independently refuses SYSTEM/nonHUMAN for this exact rule; ordinary other H rows retain original policy. Code defaulttrue remains default application, not a fabricated HUMAN override.",
+    "AI_reach": "All11 E11 keys remain H and AI NEVER through actual existing Registry read/write checks. No new caller boolean, signer, effect port, permission/grant, mount, actor authentication or LIVE authority.",
+    "consistency": "Only new _execution_windows and one existing check_consistency call. Native int presence/kind is checked; settle>protect returns CONTRADICTION. Missing/nonint values are not silently manufactured and ordinary Settings parser validates kinds before consistency. Existing protection default5000 and all original consistency branches remain held.",
+    "deferred_and_docs": "Exactly seven already-documented deferred rows removed after registration; three controls were new as E11 specifies. Evidence table deletes those same seven rows on already-eaf-corrected base; existing report row remains absent. Other deferred defaults and exec.http.write_timeout_ms10000 are untouched here; its amended5000 migration is a separate E7/C-03 obligation, not silently claimed complete.",
+    "report_8000": "Actual EXEC_REPORT_WAIT_MS=8000 and PHASE_5_REPORT_KEYS assignment/tuple full AST exact to genuine upstream44ae source. Larger schema-accepted report values do not establish real shim/lease lifetime; future consumer must clamp genuine remaining deadline and retain in-flight financial debt."
+  },
+  "independent_AST_and_tests": {
+    "unchanged_original_definitions": "All original keys/deferred/registry/property function/class AST exact. Existing check_consistency exact after removing only new helper call; all other consistency functions exact. Key/namespace tuple insertions do not alter old methods.",
+    "properties": "Only expected type catalogue grows: manual boolean, eight scalar ints, and actual int tuple. All21 original property functions/assertions/strategies/limits remain exact. Whole-key defaults/types and random strict parser properties now include new inputs, so actual affected module checks are required; no inherited whole-module PASS asserted.",
+    "protection_fixture": "Only authorized target function gets HUMAN settle4000 row alongside existing protect4000 and explicit from_settings settle argument4000 instead of5000. All eight assertions, default5000 controls, all other functions/imports/decorators remain exact. It fixes intended settings precondition for the new required cross-key relation; it does not wire a runtime consumer.",
+    "new45": "Six functions /45 literal cases: preserved report/single definitions1; strict documented H/NEVER defaults10; actual Settings HUMAN override10; wrong kinds/bounds/entry-positive/backoff elements19; SYSTEM/AI manual refusals2; configured settlement/protection relation3. All data rows are fixture actor/value DATA, not native/HUMAN authentication.",
+    "reserved_request_absent": true,
+    "no_assertions_removed": true
+  },
+  "static": {
+    "Ruff12_sha256": "088f53aab0d867a605681a314a495f0e7c4a43534f99d08fdbb3e69d52b8c00a",
+    "strict_mypy6_sha256": "b8905def716a0a765d18984142787739c095cdd83e2c22bb8d7c9329f2c21f47",
+    "fixture_Ruff2_sha256": "b5becbda2553c088ad3982a7b8662e8bfc6856862fe4cadfce1917094cc8198f",
+    "fixture_strict_mypy1_sha256": "0e96da6385fe88a3c176bcb215210db387aa26664e6dbcee55a655e40eb4589f",
+    "all_exit0": true,
+    "prior_stops_preserved": true
+  },
+  "upstream_report_evidence": "Earlier own p5-report-wait-key source review is reused because a84/117/f791/eaf preimages are exact. Parent reported old559+tableFAIL followed by failed-only table correction and exact export controls on each native leg; those are historical bounded scopes, not a fresh current E11 configuration/native/gate verdict. No new native result consumed here.",
+  "size_and_adoption": {
+    "candidate_source_test_doc_diff": 267,
+    "upstream_report_goal_source_approx": 55,
+    "parent_current_goal_including_required_export_coord_reported": 347,
+    "CORE400_status": "Source proposal fits genuine goal. Actual current main-relative all-tracked numstat/export/adopted exact-byte bridge is Root-owned and not yet consumed as final independent-ready proof; no excluded mandatory metadata or final-size waiver."
+  },
+  "remaining": [
+    "Bind actual Root adoption to these nine source pins + held report8000 registration, generate/review required actual defaults.export.toml from genuine registry and current coherent goal <=CORE400 including all metadata.",
+    "Actual new45 + affected current config/property/protection/deferred-doc/default-export scopes and package/grant/doc/config architecture, current authoritative gates/mutations and exact source identity; no oldfocused/whole RED upgrade.",
+    "Final current-input manual classification/any mechanical flags and independent premerge disposition; no classification/size/test-review waiver.",
+    "Actual Engine/intake/revision/manual locking/retry/query/fault scheduling, genuine report/deadline/retained financial owner composition remain OPEN; key registration is not operational E11 or fullphase acceptance.",
+    "Whole P5/P6 required gates, actual roles/P0/SI9/verified merges and required router release/deployment remain OPEN. Cleanup is explicitly deferred until full5/6 closure+router deployment under latest user decision."
+  ],
+  "actions": "Own cache source/AST/hash/spec/static-report review only. No source/WT/HANDOFF/docs/Git/test/native/Docker/router or reviewer-agent actions."
+}

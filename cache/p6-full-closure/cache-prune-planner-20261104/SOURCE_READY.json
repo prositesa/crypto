@@ -1,0 +1,54 @@
+{
+  "state": "SOURCE_READY_TESTS_AND_REAL_PLAN_UNRUN",
+  "claim": "82d2f699",
+  "files": {
+    "prune_snapshots.py": {
+      "sha256": "441d3a0d69cab941adb69cb03dacd827bc1f36661a891b3ffd8bc658b094f695",
+      "lines": 856
+    },
+    "test_prune_snapshots.py": {
+      "sha256": "0023175ecdcd770845de100f82a462231bb33a78a29c49076ab7b4d9c5f22322",
+      "lines": 284
+    }
+  },
+  "unit_function_count": 12,
+  "unit_case_count": 15,
+  "statics": {
+    "prune_snapshots.py.ruff": 0,
+    "prune_snapshots.py.format-check": 0,
+    "test_prune_snapshots.py.ruff": 0,
+    "test_prune_snapshots.py.format-check": 0,
+    "mypy": 0
+  },
+  "config": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-safety-owner-current-union1\\source\\pyproject.toml",
+    "sha256": "ce01fa674d0aaeaeabf70686ed79059981547f4b208a4de8b149c80662582ee6"
+  },
+  "dependency_pins": {
+    "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+    "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+  },
+  "artifacts": {
+    "CLAIM_READ.json": "63150d561a1b7a80ffd8ce588fa47cafbc42a106df5a3f1d4716f61509922c75",
+    "selectors.json": "be943a59142f9e4c45bebb379cbdb403cc54b9687dafd42548f10ef81fdb55bc",
+    "proof.json": "331ced970dc3e4384815f3753bfc88b7d38947fb86a216557f160c14f070e2b1",
+    "invocation.json": "221317fc1a2704ba7d39ba8c6f36d20a4f6c2dd599e2d12742ebf6ca281c8a02",
+    "static-results.json": "8a5383095fb3a0edc3683eed6edcebc54b486c2e2c7c182c2bd594a7140a600d"
+  },
+  "actual_plan_executed": false,
+  "actual_candidate_count": null,
+  "actual_deletions": 0,
+  "real_cache_inventory_owner": "ROOT separate old-generated-cache-inventory-20261104.json; not duplicated here",
+  "pending": [
+    "ROOT review/new hermetic tests including actual Windows delete path before apply",
+    "ROOT runs plan, accepts zero if no eligible snapshots, inspects candidate/preservation lists",
+    "ROOT alone exact hash-bound local apply then independent current remote blob/mode comparison + ordinary D-only sync-state commit",
+    "Broader unclassified/active/unique caches remain OPEN; no trading/phase acceptance claim"
+  ],
+  "first_errors_preserved": [
+    "first-static.json + *.ruff-first.log",
+    "static-first-combined.json + mypy-first.log",
+    "static-current.json",
+    "*.final-check.log"
+  ]
+}

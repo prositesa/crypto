@@ -1,0 +1,62 @@
+{
+ "label": "P6-CURRENT-SAFETY-FIRST-X86",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/service/test_current_safety_owner_integration.py::test_actual_core_brain_and_safety_debt_quiesce_before_shared_store_disposal[False]",
+  "failed: tests/unit/service/test_current_safety_owner_integration.py::test_actual_core_brain_and_safety_debt_quiesce_before_shared_store_disposal[True]"
+ ],
+ "started_utc": "2026-11-04T17:27:53.804840+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 166840,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 37.3,
+   "tail": "{\"files\": 2262, \"directories\": 184, \"skipped\": 0}",
+   "files": 2262,
+   "directories": 184,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 4.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 11.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 2
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_current_safety_owner_integration.py::test_actual_core_brain_and_safety_debt_quiesce_before_shared_store_disposal[False]",
+      "kind": "failed",
+      "fingerprint": "bb4a21e342f020c3ee18413b344634773e4e3b09522f3b88aba46cbe2987eaa9",
+      "lines": [
+       "E           trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: <tmp> resolves to <tmp> on overlay overlay (mounted at /), a union file system (a container's own layer); the database must live on a local disk (ext4, xfs or btrfs): WAL over a network, a memory or a container layer is unsafe (DB-01, DB-09, DB-10)"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_current_safety_owner_integration.py::test_actual_core_brain_and_safety_debt_quiesce_before_shared_store_disposal[True]",
+      "kind": "failed",
+      "fingerprint": "bb4a21e342f020c3ee18413b344634773e4e3b09522f3b88aba46cbe2987eaa9",
+      "lines": [
+       "E           trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: <tmp> resolves to <tmp> on overlay overlay (mounted at /), a union file system (a container's own layer); the database must live on a local disk (ext4, xfs or btrfs): WAL over a network, a memory or a container layer is unsafe (DB-01, DB-09, DB-10)"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

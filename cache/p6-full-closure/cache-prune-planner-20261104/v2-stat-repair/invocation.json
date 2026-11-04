@@ -1,0 +1,36 @@
+{
+  "tests_argv": [
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+    "-I",
+    "-B",
+    "-m",
+    "pytest",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\cache-prune-planner-20261104\\v2-stat-repair\\test_prune_snapshots.py",
+    "-q",
+    "--basetemp=C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\cache-prune-planner-20261104\\pytest-v2"
+  ],
+  "plan_argv": [
+    "C:/Python314/python.exe",
+    "-I",
+    "-B",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\cache-prune-planner-20261104\\v2-stat-repair\\prune_snapshots.py",
+    "plan",
+    "--id",
+    "old-20261104-v2"
+  ],
+  "plan_report": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\cache-prune-planner-20261104\\plan-old-20261104-v2.json",
+  "apply_argv": [
+    "C:/Python314/python.exe",
+    "-I",
+    "-B",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\cache-prune-planner-20261104\\v2-stat-repair\\prune_snapshots.py",
+    "apply",
+    "--id",
+    "old-20261104-v2",
+    "--sha256",
+    "<EXACT_INSPECTED_V2_PLAN_SHA>",
+    "--ack",
+    "ROOT_REVIEWED_REDUNDANT_GIT_SNAPSHOTS"
+  ],
+  "execution_owner": "ROOT only; no tests/plan/apply/Git executed by author"
+}

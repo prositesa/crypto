@@ -1,0 +1,106 @@
+{
+  "status": "PROSPECTIVE_SOURCE_READY_STATIC; FINAL_SIZE_UNMEASURED",
+  "claim": "ROOT01a187fc / native_ej_existing / win-naji; canonical2a0c82566; both goals claimed before code, no child tracked edits/Git/native/gates",
+  "goal": "Independent Core retained native-job lifetime capability",
+  "files": {
+    "src/trader/sys/service/retained_job.py": {
+      "sha256": "aa9653dcb5e4003dc6490f8412e1d76f06e120b3f767a143e45d72a094a00cfb",
+      "bytes": 5007,
+      "lines": 128,
+      "original": "ABSENT; new file",
+      "module_AST_sha256": "107b33d9411e115334b052b7ba359e29977d021efd7ced2dcfb41d398c222134"
+    },
+    "tests/unit/service/test_retained_job.py": {
+      "sha256": "2e224fb084a6294d98cfadb4b52702b678da339e7b001fc19057a6a9c4bc2a62",
+      "bytes": 7131,
+      "lines": 192,
+      "original": "ABSENT; new file",
+      "module_AST_sha256": "ed59bd17e413a614151f05986245eb064eddec3ea76772a123a8e43f3c323474"
+    }
+  },
+  "dependencies": {
+    "original_financial_inputs": "../PROOFS.json 20231ac72ae1bec2cb576766c2d7d645dfc056cf943357bc9af679506fa8aa3a",
+    "original_packet": "../../SOURCE_READY.json ee170d29827dc57aa73aec77d9a762bf46dcf45dc9cc4d066a87b2eebf6c6fd0",
+    "key_registration": {
+      "head": "44ae3eaff4e543ee03a3daf57b2ce61b0e8a7f7c",
+      "SOURCE_READY_sha256": "4c59a0475bed5ea0473363636ae57cfa637ab9fd6d857decc63c0a4864f7e6fb",
+      "files": {
+        "src/trader/config/keys.py": "a84ae65109b2c40f61ec5177901896582753c2ba6596e92ed7ab8631d0833e95",
+        "src/trader/config/deferred.py": "117c92e73b9220b059279504fa5a22ca9e0f87bcacb77eaaad4fa554515978e4"
+      },
+      "status": "Exact genuine unmerged registration source; static overlay only, native/gates not accepted",
+      "owned_by": "ROOT config lease, not this agent"
+    },
+    "retained_job": "SELF independent; no new financial facade dependency"
+  },
+  "counts": {
+    "actual_new_source_tests_support_lines": 320,
+    "new_support_files": 0,
+    "prospective_required_tracked_metadata_filenames": [
+      "docs/HANDOFF.md"
+    ],
+    "tracked_metadata_lines_by_child": 0,
+    "actual_ROOT_metadata_diff": "UNMEASURED; no mandatory new tracked metadata file identified. ROOT final actual Git diff is authoritative.",
+    "headroom_before_400": 80,
+    "cached_common_goal_plan_lines": 12,
+    "cached_proof_lines": 114,
+    "cache_is_not_automatically_tracked_PR_metadata": true
+  },
+  "plan": "../GOAL_PLAN.json cd60d5a934d715a1c6e6ec94544904eccaf3bb915152bd3d7aceced8bf71879b",
+  "checks": {
+    "Ruff_check_format": "8/8 GREEN over four combined files, ../ruff-fourth.json",
+    "strict_mypy": "4 files GREEN; exact real44ae keys/deferred --shadow-file overlay, ../mypy-fourth.json/log",
+    "old_static_failures_preserved": "original first/second; split ruff-first/mypy-first and ruff-third/mypy-third preserved",
+    "native": "NOT RUN",
+    "independent_review": "OPEN"
+  },
+  "selectors": [
+    {
+      "selector": "tests/unit/service/test_retained_job.py::test_held_real_writer_keeps_one_original_job_after_caller_leaves_and_drains_before_release",
+      "cases": 8,
+      "dimensions": [
+        {
+          "names": "action",
+          "values": [
+            "fill",
+            "outcome"
+          ]
+        },
+        {
+          "names": "stop",
+          "values": [
+            "deadline",
+            "cancel"
+          ]
+        },
+        {
+          "names": [
+            "report_ms",
+            "deadline_ms"
+          ],
+          "values": [
+            [
+              25,
+              10000
+            ],
+            [
+              40000,
+              25
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "oracles": "Original native financial publication callbacks, actual held FULL WriterThread, original SQL/RAM/outbox/endstate/fill oracles. All eleven prior cases mapped in PROOFS; no assertion cuts, no new external test support, no native fixture/seal/source edits.",
+  "lifetime": "Finite waits shield one retained actual native callback; timeout/cancel retains debt and refuses duplicate/inflight admission. quiesce stops admission and waits actual completion WITHOUT an inner timeout. Actual test pool join precedes borrowed Store fixture disposal. release_ready is callback quiescence plus shutdown requested, never physical reap, rollback or transaction success.",
+  "debt": [
+    "Final actual Git diff <=400 including ROOT required tracked coordination not yet measured; do not label final size accepted.",
+    "Actual absolute deadline input is trusted composition DATA in SAME Store Clock, not an authenticated shim lease or EX-03 runtime acceptance.",
+    "Root44ae actual report-key registration remains separate unmerged/unaccepted prerequisite at this packet. No new key/default/financial policy.",
+    "Actual Engine/OutcomePublisher/shim producer and retained Core before_disposal/AsyncExitStack adapter wiring OPEN. Pending/failed finite close cannot authorize Store disposal.",
+    "Loop close/process kill/recovery and physical pool reaping are separate integration obligations.",
+    "Native x86/ARM/gates/mutations/integrated independent review/merge/release/deploy/phase acceptance OPEN."
+  ],
+  "next": "ROOT adopts exact independent goal inputs in dependency order, measures actual whole Git diff including required metadata, validates selectors/source identity then runs native focused checks/review/gates. No whole-phase acceptance."
+}

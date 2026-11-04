@@ -1,0 +1,78 @@
+{
+  "head": "d879fd6db99e20271dca13dec672c153c9588f30",
+  "archive_sha256": "c11fb7e1928c005f5f98fc4143a6b9c6f630dd63ef3d2e8ad1e42fe9e3a1513a",
+  "file_count": 2045,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P5-REPORT-GENERATED-EXPORT-X86",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/config/test_deferred_keys.py::test_the_evidence_table_is_the_rendering_of_the_code",
+    "tests/unit/config/test_export_and_scan.py::test_the_committed_example_equals_the_rendering_of_the_registry"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-report-wait-generated-export1\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P5-REPORT-GENERATED-EXPORT-X86",
+    "--",
+    "tests/unit/config/test_deferred_keys.py::test_the_evidence_table_is_the_rendering_of_the_code",
+    "tests/unit/config/test_export_and_scan.py::test_the_committed_example_equals_the_rendering_of_the_registry"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 36.165377700002864,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P5-REPORT-GENERATED-EXPORT-X86",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-11-04T18:41:11.448261+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 82200,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 24.1,
+        "tail": "{\"files\": 2045, \"directories\": 183, \"skipped\": 0}",
+        "files": 2045,
+        "directories": 183,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.7,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 3.0,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 2
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "292aa18b07b1863b4c3cc925f350d196b4494036bdc964381b55f3dd70c545b0"
+}

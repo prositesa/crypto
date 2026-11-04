@@ -1,0 +1,53 @@
+{
+  "new_module_ast_sha256": "e340c3a8a830a92de440ca94fc98821de603b7a0f197fe5ff270ac8ca83563b7",
+  "functions": {
+    "_helper": "77f6e439632531e90e1bcc2f8c609dc83d357c609bf5b3302fbdc19480f6c122",
+    "_read": "0d5514d47eb6850fa6cd7a194c9860f0620737c08b535499e3ba2aec1b21b363",
+    "_pidfds": "d01eb3c1cab9b81bd1df3671d8c210f9693903237fd2bcac0cefdd40e0bb631f",
+    "_subreaper": "b73053e24cbf96c37085bf47e0a933d698463758f4e53b552cbc705d53058d76",
+    "_worker": "196c2b55cf6295a5bd1ec90d4bcf63da31edb2f311f318a2f1ce7dadf304c250",
+    "_parent": "12d1c50f096ac8e73a286c4bcf35998914451ba1004b634037040ae84818d3a7",
+    "_scenario": "9459e819348dff7892dacc499418151d1560802656176a70e09d450d5731d846",
+    "test_native_worker_parent_death_guard_in_isolated_coordinator": "97881769717eafb7aef6292342c7e6b6ad941827696cb64ea286d165b17716a5"
+  },
+  "production_byte_and_ast_unchanged": true,
+  "old_tests_untouched": true,
+  "source_changes": [
+    "NEW tests/unit/deploy/test_brain_worker_parent_death.py"
+  ],
+  "imports": [
+    "from __future__ import annotations",
+    "import ctypes",
+    "import importlib.util",
+    "import json",
+    "import os",
+    "import select",
+    "import signal",
+    "import struct",
+    "import subprocess",
+    "import sys",
+    "from contextlib import suppress",
+    "from pathlib import Path",
+    "from typing import TYPE_CHECKING",
+    "import pytest"
+  ],
+  "fixed_cli": [
+    "-I",
+    "-B",
+    "<frozen test file>",
+    "--coordinator",
+    "<one literal case>"
+  ],
+  "parent_pid_capture": "original=os.getpid() BEFORE worker fork; expected identity never remeasured after parent death",
+  "kernel_calls": "actual fork/prctl/getppid/getpgrp/pidfd_open/pidfd_send_signal/select/waitpid; no substituted syscall or identity",
+  "subreaper_isolation": "fresh subprocess session; only isolated coordinator and worker alter process group/subreaper/signals",
+  "cleanup_scope": "only captured PIDs or actual own direct adopted children from isolated coordinator /proc/self/task/selfpid/children; no UID census/sweep",
+  "parent_pidfd_count": "actual /proc/self/fd census BEFORE worker fork, caller never opens child pidfd or waits it",
+  "worker_pidfd_order": "coordinator opens worker pidfd only AFTER real original-parent reap; orphan/zombie held by sole subreaper/default SIGCHLD",
+  "bounds": {
+    "pipe_or_exit_seconds": 3,
+    "coordinator_alarm_seconds": 8,
+    "outer_watchdog_seconds": 15
+  },
+  "cleanup_limit": "Finite cooperative native fixture guards; no hard preemption guarantee for uninterruptible kernel faults."
+}

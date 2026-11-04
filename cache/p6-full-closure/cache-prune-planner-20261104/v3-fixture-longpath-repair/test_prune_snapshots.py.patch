@@ -1,0 +1,33 @@
+--- v2/test_prune_snapshots.py
++++ v3/test_prune_snapshots.py
+@@ -50,7 +50,7 @@
+     git(repo, "init", "-q")
+     git(repo, "config", "user.name", "Hermetic DATA")
+     git(repo, "config", "user.email", "data@example.invalid")
+-    (repo / "ordinary.py").write_text("VALUE = 1\n", encoding="utf-8")
++    (repo / "ordinary.py").write_bytes(b"VALUE = 1\n")
+     (repo / "bootstrap.toml").write_text("NOT_A_CREDENTIAL = 'DATA'\n", encoding="utf-8")
+     git(repo, "add", "ordinary.py", "bootstrap.toml")
+     git(repo, "commit", "-qm", "closed fixture")
+@@ -309,3 +309,21 @@
+     with pytest.raises(tool.StopError, match="file changed while read"):
+         read_and_mutate()
+     assert path.read_bytes() == b"different real content length"
++
++
++def test_real_long_path_is_read_and_missing_leaf_is_not_ignored(tmp_path: Path) -> None:
++    nested = tmp_path
++    for component in ("a" * 100, "b" * 100, "c" * 100):
++        nested /= component
++        Path(tool.native_path(nested)).mkdir()
++    path = nested / "owned.DATA"
++    assert len(str(path)) > 260
++    fd = os.open(tool.native_path(path), os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
++    try:
++        assert os.write(fd, b"real owned long-path DATA") == len(b"real owned long-path DATA")
++    finally:
++        os.close(fd)
++    with tool.held_file(path) as stream:
++        assert stream.read() == b"real owned long-path DATA"
++    with pytest.raises(FileNotFoundError):
++        tool.checked(nested / "missing.DATA")

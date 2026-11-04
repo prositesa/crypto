@@ -1,0 +1,33 @@
+{
+ "header": {
+  "source_url": "https://openapi.okx.com/api/v5/public/funding-rate-history?instId=H100-USDT-SWAP&limit=10",
+  "params": {
+   "instId": "H100-USDT-SWAP",
+   "limit": "10"
+  },
+  "captured_utc": "2026-10-15T23:08:28.666Z",
+  "http_status": 200,
+  "response_headers_subset": {
+   "Date": "Thu, 15 Oct 2026 23:08:27 GMT",
+   "Content-Type": "application/json;charset=UTF-8",
+   "Transfer-Encoding": "chunked",
+   "Connection": "close",
+   "CF-Ray": "a4b27c603aba97d8-JED",
+   "CF-Cache-Status": "DYNAMIC",
+   "Server": "cloudflare",
+   "b-locale": "en_US",
+   "x-brokerid": "0",
+   "x-routed-to": "TKY"
+  },
+  "trimmed": false,
+  "note": "GET funding-rate-history limit=10 for H100-USDT-SWAP: rows 2 h apart (interval is per instrument).",
+  "method": "GET",
+  "keyless": true,
+  "local_send_ms": 1792105708666,
+  "local_recv_ms": 1792105708978,
+  "rtt_ms": 311.2,
+  "original_body_bytes": 1952,
+  "body_vs_wire": "byte-identical"
+ },
+ "body": {"code":"0","data":[{"formulaType":"withRate","fundingRate":"0.0041473310151203","fundingTime":"1792101600000","instId":"H100-USDT-SWAP","instType":"SWAP","method":"current_period","realizedRate":"0.0041473310151203"},{"formulaType":"withRate","fundingRate":"0","fundingTime":"1792094400000","instId":"H100-USDT-SWAP","instType":"SWAP","method":"current_period","realizedRate":"0"},{"formulaType":"withRate","fundingRate":"0.0041992877303161","fundingTime":"1792087200000","instId":"H100-USDT-SWAP","instType":"SWAP","method":"current_period","realizedRate":"0.0041992877303161"},{"formulaType":"withRate","fundingRate":"0.0010254640257258","fundingTime":"1792080000000","instId":"H100-USDT-SWAP","instType":"SWAP","method":"current_period","realizedRate":"0.0010254640257258"},{"formulaType":"withRate","fundingRate":"0.0014213510548929","fundingTime":"1792072800000","instId":"H100-USDT-SWAP","instType":"SWAP","method":"current_period","realizedRate":"0.0014213510548929"},{"formulaType":"withRate","fundingRate":"0.0040879702784097","fundingTime":"1792065600000","instId":"H100-USDT-SWAP","instType":"SWAP","method":"current_period","realizedRate":"0.0040879702784097"},{"formulaType":"withRate","fundingRate":"0.0029733707808083","fundingTime":"1792058400000","instId":"H100-USDT-SWAP","instType":"SWAP","method":"current_period","realizedRate":"0.0029733707808083"},{"formulaType":"withRate","fundingRate":"-0.0010917393199272","fundingTime":"1792051200000","instId":"H100-USDT-SWAP","instType":"SWAP","method":"current_period","realizedRate":"-0.0010917393199272"},{"formulaType":"withRate","fundingRate":"-0.01","fundingTime":"1792036800000","instId":"H100-USDT-SWAP","instType":"SWAP","method":"current_period","realizedRate":"-0.01"},{"formulaType":"withRate","fundingRate":"-0.004308773547446","fundingTime":"1792022400000","instId":"H100-USDT-SWAP","instType":"SWAP","method":"current_period","realizedRate":"-0.004308773547446"}],"msg":""}
+}

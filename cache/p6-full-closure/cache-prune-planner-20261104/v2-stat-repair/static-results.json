@@ -1,0 +1,77 @@
+{
+  "prune_snapshots.py.ruff": {
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-safety-owner-current-union1\\source\\pyproject.toml",
+      "--stdin-filename",
+      "tools/prune_snapshots.py",
+      "-"
+    ],
+    "exit": 0,
+    "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+  },
+  "prune_snapshots.py.format-check": {
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--check",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-safety-owner-current-union1\\source\\pyproject.toml",
+      "--stdin-filename",
+      "tools/prune_snapshots.py",
+      "-"
+    ],
+    "exit": 0,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "test_prune_snapshots.py.ruff": {
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-safety-owner-current-union1\\source\\pyproject.toml",
+      "--stdin-filename",
+      "tests/unit/tools/test_prune_snapshots.py",
+      "-"
+    ],
+    "exit": 0,
+    "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+  },
+  "test_prune_snapshots.py.format-check": {
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--check",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-safety-owner-current-union1\\source\\pyproject.toml",
+      "--stdin-filename",
+      "tests/unit/tools/test_prune_snapshots.py",
+      "-"
+    ],
+    "exit": 0,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "mypy": {
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "mypy",
+      "--strict",
+      "--explicit-package-bases",
+      "--config-file",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-safety-owner-current-union1\\source\\pyproject.toml",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\cache-prune-planner-20261104\\v2-stat-repair\\mypy-cache",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\cache-prune-planner-20261104\\v2-stat-repair\\prune_snapshots.py",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\cache-prune-planner-20261104\\v2-stat-repair\\test_prune_snapshots.py"
+    ],
+    "exit": 0,
+    "log_sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2"
+  }
+}

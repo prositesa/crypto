@@ -1,0 +1,40 @@
+[
+  {
+    "file": "src/trader/sys/service/entry_admission.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "file": "src/trader/sys/service/entry_admission.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "file": "tests/unit/service/test_entry_admission.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 1,
+    "stdout": "hardcoded-sql-expression: Possible SQL injection vector through string-based query construction\n  --> tests\\unit\\service\\test_entry_admission.py:81:53\n   |\n79 |         ]:\n80 |             assert writer.call(\n81 |                 lambda connection: connection.query(\"SELECT state FROM \" + table)\n   |                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n82 |             ) == [(state,)]\n83 |         assert writer.call(lambda connection: AuditLog(connection, writer.clock).verify()) != head\n   |\n\nfunction-uses-loop-variable: Function definition does not bind loop variable `table`\n  --> tests\\unit\\service\\test_entry_admission.py:81:76\n   |\n79 |         ]:\n80 |             assert writer.call(\n81 |                 lambda connection: connection.query(\"SELECT state FROM \" + table)\n   |                                                                            ^^^^^\n82 |             ) == [(state,)]\n83 |         assert writer.call(lambda connection: AuditLog(connection, writer.clock).verify()) != head\n   |\n\nFound 2 errors.\n",
+    "stderr": ""
+  },
+  {
+    "file": "tests/unit/service/test_entry_admission.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+]

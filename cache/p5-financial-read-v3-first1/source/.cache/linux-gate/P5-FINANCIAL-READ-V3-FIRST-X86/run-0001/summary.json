@@ -1,0 +1,53 @@
+{
+ "label": "P5-FINANCIAL-READ-V3-FIRST-X86",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/service/test_financial_read_wait.py::test_bounded_reads_match_legacy_and_zero_argument_native_fences_still_publish"
+ ],
+ "started_utc": "2026-11-04T18:09:51.681262+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 146640,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 32.5,
+   "tail": "{\"files\": 2045, \"directories\": 183, \"skipped\": 0}",
+   "files": 2045,
+   "directories": 183,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 4.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 108.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 11
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_financial_read_wait.py::test_bounded_reads_match_legacy_and_zero_argument_native_fences_still_publish",
+      "kind": "failed",
+      "fingerprint": "54b6e0e784bc47b67f351516f426b4e38554074a444a615cd4c3930f9779578a",
+      "lines": [
+       "E                   TimeoutError"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

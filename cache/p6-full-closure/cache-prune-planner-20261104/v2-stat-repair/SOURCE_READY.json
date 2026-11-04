@@ -1,0 +1,43 @@
+{
+  "state": "SOURCE_READY_V2_REPAIR_TESTS_UNRUN",
+  "base_ready_sha256": "45c1ec80ed24f0e4b25dd40a5c100ac4d1cead8c2ad23cefa377910324ff7d94",
+  "base_tool_sha256": "441d3a0d69cab941adb69cb03dacd827bc1f36661a891b3ffd8bc658b094f695",
+  "base_test_sha256": "0023175ecdcd770845de100f82a462231bb33a78a29c49076ab7b4d9c5f22322",
+  "first_actual_failure_receipt": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\cache-prune-planner-20261104\\FIRST-ACTUAL-FAILURES.json",
+    "sha256": "dd9020447f5d3a76dfa308e3f654447a7c9588da4c9750120fb68bec1c787734",
+    "parent_result": "Rootplan failed before deletion; first15 allFAIL same open-identity mismatch; original packet untouched"
+  },
+  "files": {
+    "prune_snapshots.py": {
+      "sha256": "18f42e8744c717aa405c74de034054c46c4cd61433c9df1f8038d70dd4a67bd1",
+      "lines": 878
+    },
+    "test_prune_snapshots.py": {
+      "sha256": "2d7261620abc63aaecb1ccf2067293783c4b668a53369b0b64ddaed27419d4de",
+      "lines": 311
+    }
+  },
+  "statics": {
+    "prune_snapshots.py.ruff": 0,
+    "prune_snapshots.py.format-check": 0,
+    "test_prune_snapshots.py.ruff": 0,
+    "test_prune_snapshots.py.format-check": 0,
+    "mypy": 0
+  },
+  "artifacts": {
+    "actual-win-stat-fstat.json": "d175ed93bd9892243c7b79bac65a084a9fde2ed12c72b0bac6e1759f94c1d1dd",
+    "ast-proof.json": "bb3b637f929679822e5d8f5372cfe95734fea581f1c0a0da57d7bcc45b9dac02",
+    "selectors.json": "0e3667c3496f4ad047d081f6aec7cbe9ddb68372811733b79ae1bbcc1f7ad4d7",
+    "invocation.json": "f76bbd0006fade1c7f7d804380235097fe3d0b693e916e9e45e35365f01c98e3",
+    "static-results.json": "4a797bd9030e9169696b8937197fdc04f0cd65cb9658fbc1b73d9b54dd8f2eb7"
+  },
+  "unit_cases": 17,
+  "author_actual_deletions": 0,
+  "author_real_plan_executed": false,
+  "remaining": [
+    "ROOT tests all17, inspect real v2 plan (zero eligible valid), then exact apply only after review",
+    "Windows native disposition path and actual cache selection remain UNQUALIFIED until ROOT controls pass",
+    "Remote current sync-state comparison and ordinary D-only publication ROOT-owned; no authority/history/phase claim"
+  ]
+}

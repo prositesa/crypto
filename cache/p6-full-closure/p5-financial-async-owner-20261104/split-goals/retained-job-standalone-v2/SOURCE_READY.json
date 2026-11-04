@@ -1,0 +1,47 @@
+{
+  "original_packet": "43f8506f/sourceunchanged128",
+  "reason": "Independent genericjob capability takes nativepositive callerbudget; remove ONLYunneeded test-onlySettings/HUMANregistrysetupdependency, no behavior/guard/testassertioncuts. Actualfinancial facadeB still tests genuine configuredSettings.",
+  "all_assertions_AST_exact": true,
+  "all_eight_literal_cases_unchanged": true,
+  "product_source_byte_exact": true,
+  "checks": [
+    {
+      "command": [
+        "ruff",
+        "check",
+        "--no-cache"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        "ruff",
+        "format",
+        "--no-cache",
+        "--check"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        "mypy",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-financial-async-owner-20261104\\split-goals\\retained-job-standalone-v2\\mypy-cache"
+      ],
+      "exit": 0
+    }
+  ],
+  "files": {
+    "src/trader/sys/service/retained_job.py": {
+      "sha256": "aa9653dcb5e4003dc6490f8412e1d76f06e120b3f767a143e45d72a094a00cfb",
+      "lines": 128
+    },
+    "tests/unit/service/test_retained_job.py": {
+      "sha256": "b5bcf26016619fbf74ca573d76c45940aa47e85f5e8b1afe7799a90d18fb6c1f",
+      "lines": 181
+    }
+  },
+  "native": "NEXT8realheldWriter/fullfinancialoracles",
+  "phase_closed": false,
+  "head": "a02e6c60616bcbb1801444eb014227fdf99116a4"
+}

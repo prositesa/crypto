@@ -1,0 +1,23 @@
+...........F.....                                                        [100%]
+================================== FAILURES ===================================
+_________ test_hardlinked_copy_is_refused_and_foreign_alias_preserved _________
+
+frozen = (Planner(repo=WindowsPath('C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/cache-prune-planner-20261104/pytest-v2/test_ha...e/cache-prune-planner-20261104/pytest-v2/test_hardlinked_copy_is_refuse0/repo/.cache/continuation-20261024/completed'))
+
+    def test_hardlinked_copy_is_refused_and_foreign_alias_preserved(frozen: tuple[Any, Path]) -> None:
+        planner, folder = frozen
+        source = folder / "source/ordinary.py"
+        alias = planner.repo / "foreign-ordinary.DATA"
+        os.link(source, alias)
+        with pytest.raises(tool.StopError, match="singly linked"):
+            planner.plan()
+>       assert alias.read_bytes() == source.read_bytes() == b"VALUE = 1\n"
+E       AssertionError: assert b'VALUE = 1\r\n' == b'VALUE = 1\n'
+E         
+E         At index 9 diff: b'\r' != b'\n'
+E         Use -v to get more diff
+
+.cache\p6-full-closure\cache-prune-planner-20261104\v2-stat-repair\test_prune_snapshots.py:240: AssertionError
+=========================== short test summary info ===========================
+FAILED .cache/p6-full-closure/cache-prune-planner-20261104/v2-stat-repair/test_prune_snapshots.py::test_hardlinked_copy_is_refused_and_foreign_alias_preserved
+1 failed, 16 passed in 34.13s

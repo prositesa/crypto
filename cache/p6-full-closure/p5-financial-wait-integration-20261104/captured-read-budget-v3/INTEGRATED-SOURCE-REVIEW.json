@@ -1,0 +1,143 @@
+{
+  "schema": "same-integrated-financial-read-budget-remedy-source-review-v3",
+  "reviewer": "/root/p7_integrated_review",
+  "reviewed_utc": "2026-11-04T17:38:02.412028+00:00",
+  "state": "SOURCE_CLOSED0_MAJOR_NATIVE_CAUSAL_AND_REMEDY_QUALIFICATION_OPEN",
+  "source_closed": true,
+  "merge_ready": false,
+  "phase_acceptance": false,
+  "SOURCE_READY_sha256": "e6f5d82163d0df77aac7f2edfc2f5e5cab02eff1c3ad3f626cdec5ce440c991b",
+  "predecessor_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-financial-wait-integration-20261104\\future-completion-event-v2\\INTEGRATED-SOURCE-REVIEW.json",
+    "sha256": "9ed41df01f0efc79606ef836433db9f16455b77119db59428472f9d0b93a6cf9"
+  },
+  "source_pins": {
+    "src/trader/execution/oms.py": {
+      "added": 44,
+      "deleted": 7,
+      "sha256": "e1a448d4aae9bdf359f96a8d8da610e5a9b3920df8cedfd16407c81c201ce634",
+      "original_before_sha256": "f74e6c37263e41739b07de68b22bb62f7dbbe6e4980f51f33e14eacb78094333",
+      "v2_sha256": "abdacfae181630aaa47f8d6394dcaca706ee475fabaf20538b69849de87cb0d4"
+    },
+    "src/trader/store/repos/risk_publication.py": {
+      "added": 9,
+      "deleted": 4,
+      "sha256": "ab2b7c8cd7e4b0ce8c107fe499e77060158907bb8d1870e8f8c713366a09fe4c",
+      "original_before_sha256": "07dd87807ec5b2d1746642cb785467bcccdda1e2a3a22b90ea1f457ac7448f05",
+      "v2_sha256": "ab2b7c8cd7e4b0ce8c107fe499e77060158907bb8d1870e8f8c713366a09fe4c"
+    },
+    "tests/unit/service/test_financial_read_wait.py": {
+      "added": 251,
+      "deleted": 0,
+      "sha256": "bcdaaf06591c6507ce511233f9bb33f286ea85671c3635a52f8cc0094ef21bf1",
+      "original_before_sha256": null,
+      "v2_sha256": "d9da52d83aa3dc7d82ef15194174986e658e04653632fe8d90d52184e0978a8b"
+    }
+  },
+  "effective_source_scope": "Same pinned P5a370 E11/E17 AM3 AM5 Q-SI3A3 read/prepare goal; 17 readonly dependency identities retained from preceding review. No new write/rollback, financial transaction deadline, lock release, config or runtime owner.",
+  "independent_AST": {
+    "whole_OMS_module_exact_to_v2_after_restoring_only_4_changed_existing_methods_and_removing_new_read_budget_helper": true,
+    "changed_existing_methods": [
+      "OMS.__init__",
+      "OMS.verify_native_owner",
+      "OMS.prepare_fill",
+      "OMS.prepare_order_outcome"
+    ],
+    "zeroarg_verify_exact_after_only_new_field_seal_and_explicit_nonNone_cap_guard_normalization": true,
+    "RiskPub_bytes_exact_v2": true,
+    "all_old9_test_cases_and_helper_AST_exact": true,
+    "literal_cases": {
+      "old": 9,
+      "new_drift_None_and_5000": 2,
+      "new_zeroarg_write_fence_control": 1,
+      "total": 12
+    },
+    "parametrize_request_reserved_absent": true
+  },
+  "source_judgment": {
+    "budget_pin": "Constructor captures the actual DbJournal native positive int and refuses bool/None/nonpositive. _read_budget compares native kind/value to this captured budget before either prepare starts writer I/O. Each queued read uses captured finite timeout, so a later public field change cannot turn that already selected wait into None or widen it.",
+    "explicit_verify": "NonNone verification validates positive native int and refuses greater than captured budget; _read_budget also checks public drift. Smaller positive bound is permitted. Actual same owned writer-thread identity keeps original inline zeroarg execution rather than waiting on itself.",
+    "zeroarg_financial_boundary": "DefaultNone verifier never calls _read_budget or inspects current/captured budget values. Its body equals v2 after removing only explicit-nonNone cap guard and extra permitted private field name. Existing original write functions, financial transaction callbacks, postcommit verifier calls, publication lock/RAM swap and default repository zeroarg paths retain exact AST/bytes. No new failure predicate was introduced after durable commit.",
+    "owner_limits": "Captured private field is a cooperating-owner drift invariant. Simultaneous arbitrary mutation of both public/private memory is not prevented or claimed. This is not a total OMS deadline or SQLite busy timeout; original zeroarg NativeOmsPublication prechecks and write paths can still wait.",
+    "late_read": "Timeout does not cancel a queued WriterThread read. Original capability issuance remains after observed successful return and owner validation. Read-only queued jobs must be drained by actual owner cleanup; caller Future terminal alone is not proof that its underlying queued operation has ended."
+  },
+  "test_review": {
+    "drift2": "Real original500 DbJournal/native writer held by Event; public timeout changed only to None/5000; actual reader Future done callback must fire while blocker remains held and raise exact OmsConflict before I/O. Finally restores budget, releases/drains jobs and asserts same order/audit/outbox/financial snapshot.",
+    "zeroarg": "Rejects invalid constructor budget; temporarily mutates journal and private captured budget to None only to prove zeroarg verifier does not add postcommit value rejection. Restores both in finally before real financial successor; unchanged rows then real publish successor/currentness checked. It is a source-control DATA mutation, not native authority.",
+    "original_causal1": "Actual original source baseline uses unchanged v2 first test/helper, real writer/Event/Future done callback, failed at returned.wait(1) before release. Cleanup/read barriers and no-change assertions complete; this proves the old wait is not bounded by its registered500ms, not v3 repair success."
+  },
+  "finding": {
+    "id": "P5-FINANCIAL-READ-WAIT-01",
+    "severity": "MAJOR",
+    "status": "OPEN_SOURCE_REMEDY_REVIEWED_PENDING_V2_DRIFT_CAUSAL_RED_AND_REPAIRED_NATIVE",
+    "original_v2_source_defect_retained": true,
+    "required_order": "Actual v2-only test-first drift2 against immutable v2 production before accepting v3 source/native; then actual repaired12 and genuinely affected original financial/native-owner/architecture scopes."
+  },
+  "original_baseline_actual": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-financial-read-baseline1\\P5-FINANCIAL-READ-ORIGINAL-CAUSAL-ARM-router-result.json",
+    "result_sha256": "03a6a1d33fe831060ba5fececade8f9dabbf0db54c02ef292ca13a75f9228999",
+    "head": "73a04a3cdead77487e6607b354ca16a1871df574",
+    "Git_files": 2045,
+    "ZIP_sha256": "d33934d2aaee06189f25c0b97a87fbfc5811d1ab9346131f33e1ee92449c533b",
+    "manifest_sha256": "6d73b3c0ceb08e1acdcb8d2c1f92e67942e79befa4565c1eafcca9563a398288",
+    "execution_files": 2045,
+    "pack_sha256": "39cdbdfdba97fde13c6ca0c095507b2087426a2e9b0e126c4e0468f5bfa1aea4",
+    "raw_sha256": "a686e1500b9a1c3779d01e580e569a313455a1eab921b1dacd5f6c81c7b43e8d",
+    "outcomes": {
+      "failed": 1
+    },
+    "job": {
+      "schema": "linux-gate-router-job-v1",
+      "label": "P5-FINANCIAL-READ-ORIGINAL-CAUSAL-ARM",
+      "mode": "pytest",
+      "leg": "B",
+      "args": [
+        "tests/unit/service/test_financial_read_wait.py::test_existing_oms_prepare_cannot_wait_forever_on_real_blocked_writer"
+      ],
+      "venv": "de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817",
+      "files": 2045
+    },
+    "all_expected_member_bytes_verified": true,
+    "all_included_ZIP_member_bytes_verified": true,
+    "source_after": [],
+    "remote_removed": true,
+    "inner_head": "unknown",
+    "original_qualified_flag": false,
+    "excluded_body_read": false,
+    "execution_projection_excludes": []
+  },
+  "baseline_limits": "Original wrapper qualified=false/RED and inner unknown head remain unchanged; separately verified exact2045 archive/pack/job/raw/cleanup supports this actual causal failure only. No retrospective GREEN or v2 drift result invented.",
+  "source_refs": {
+    "src/trader/execution/oms.py": {
+      "constructor": 156,
+      "verify_native_owner": 352,
+      "read_budget": 381,
+      "prepare_fill": 393,
+      "prepare_order_outcome": 538
+    },
+    "tests/unit/service/test_financial_read_wait.py": {
+      "drift2": 167,
+      "zeroarg": 220
+    }
+  },
+  "statics": {
+    "Ruff6_receipt_sha256": "98d2e6ebfe69c2521b02b83de019e30df082c06694e917fa24b664d4f77b583b",
+    "all_Ruff_exits0": true,
+    "strict_mypy3_receipt_sha256": "7952263126d9e2a4d6c1d2eec6901fed46d4fcc12cec5767cfeb672c5c4d894c",
+    "strict_mypy_exit0": true,
+    "readonly17_receipt_sha256": "fc1eed9b912d590960343320c900439b6649ddf193d06d5b1006b01a594fe2e4",
+    "first_Ruff_stop_preserved": true
+  },
+  "size": {
+    "packet_source_test_diff": 315,
+    "prospective_plus4coord": 319,
+    "CORE400_source_packet_within_bound": true,
+    "final_actual_PR_main_relative_metadata_inclusive_budget_and_genuine_goal_carving_required": true
+  },
+  "remaining": [
+    "Actual v2 drift2 and repaired native12/affected qualification; finding stays OPEN until those are reviewed.",
+    "Authoritative current-source full gates/final main input bridge/manual scope and actual metadata-inclusive PR SIZE.",
+    "Actual runtime/async financial owner, whole financial commit/unknown outcome discipline, AM3 recovery and full P5/P6/phase/native-role/P0/SI9/release/deploy acceptance remain OPEN."
+  ],
+  "actions": "Source/AST/hash/archive/log metadata read and own cache receipts only; no project imports/test/native/Docker/Git/WT/source/docs/grants changes or reviewer agents."
+}

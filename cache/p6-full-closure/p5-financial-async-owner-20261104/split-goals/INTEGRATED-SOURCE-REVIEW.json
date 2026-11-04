@@ -1,0 +1,129 @@
+{
+  "schema": "same-integrated-financial-async-owner-split-source-review-v1",
+  "reviewer": "/root/p7_integrated_review",
+  "reviewed_utc": "2026-11-04T18:23:29.400497+00:00",
+  "state": "BOUNDED_SOURCE_CLOSED0_NATIVE_COMPOSITION_REAP_FINAL_SIZE_AND_GATES_OPEN",
+  "source_closed": true,
+  "merge_ready": false,
+  "phase_acceptance": false,
+  "findings": [],
+  "immutable_packets": {
+    "A": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-financial-async-owner-20261104\\split-goals\\retained-job-standalone-v2\\SOURCE_READY.json",
+      "sha256": "86bd18f95c028ec03a3396646b4686ca7b7b987a57e48ced3a991987bd5da78e",
+      "source_pins": {
+        "src/trader/sys/service/retained_job.py": {
+          "sha256": "aa9653dcb5e4003dc6490f8412e1d76f06e120b3f767a143e45d72a094a00cfb",
+          "lines": 128
+        },
+        "tests/unit/service/test_retained_job.py": {
+          "sha256": "b5bcf26016619fbf74ca573d76c45940aa47e85f5e8b1afe7799a90d18fb6c1f",
+          "lines": 181
+        }
+      }
+    },
+    "B": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-financial-async-owner-20261104\\split-goals\\financial-facade-v1\\SOURCE_READY.json",
+      "sha256": "44103fc74b1647422a67b3b9c8f2d6e5dbc8664b7ccc64659a54627731b1934e",
+      "source_pins": {
+        "src/trader/sys/service/financial_owner.py": {
+          "sha256": "54ff2169eb24281ffe9a5d9afbfe111e8f06f9a0a9ac46a0b62abe298ba0da24",
+          "bytes": 6574,
+          "lines": 158,
+          "original": "ABSENT; new file",
+          "module_AST_sha256": "80a017946bb7882433e6cc36feaf909fd022b73c11677b4115b7fb284fb4be59"
+        },
+        "tests/unit/service/test_financial_owner.py": {
+          "sha256": "372c2e248ec83e99a3465b2a30dd4a0513060257780bb5dd5a0811b926f9e2c8",
+          "bytes": 8816,
+          "lines": 222,
+          "original": "ABSENT; new file",
+          "module_AST_sha256": "31d37d775af802c02386b0f88e8ca640f2067300ebb8b9be554d4846fc20ff12"
+        }
+      }
+    },
+    "original_unified_READY_sha256": "ee170d29827dc57aa73aec77d9a762bf46dcf45dc9cc4d066a87b2eebf6c6fd0",
+    "split_PROOFS_sha256": "20231ac72ae1bec2cb576766c2d7d645dfc056cf943357bc9af679506fa8aa3a",
+    "GOAL_PLAN_sha256": "cd60d5a934d715a1c6e6ec94544904eccaf3bb915152bd3d7aceced8bf71879b",
+    "effective_preflight_sha256": "b57ebc84213daef73026263f6d7cc62d82fdd9273b593f1a6b73ae402c412cc1"
+  },
+  "scope": "Existing P5 E4/E11/E17; pinned a370 plan/AM3/AM5. A is an independent reusable same-loop synchronous callback lifetime owner; B is the separate SAME native financial/Settings/Store/publication facade depending on A. No Core venue IO, signing, approvals, native financial format/seal/transaction/lock/postcommit changes.",
+  "A_adoption_identity": {
+    "head": "a02e6c60616bcbb1801444eb014227fdf99116a4",
+    "manifest_sha256": "468f6d9df88ea1a04472695e8084ea9c19821e0f1966b24d060c8306ff83db34",
+    "Git_files": 2046,
+    "ZIP_sha256": "c5bc75ea559d6c95876661ca2019da67a23834f018ee8831532bb4a6d15ef0ba",
+    "two_new_source_test_hashes_equal_packet": true,
+    "all14_original_financial_config_test_lock_inputs_equal_preserved_original_input_proof": true,
+    "native_result_consumed": false
+  },
+  "A_review": {
+    "admission": "Same running loop is required; native positive int wait excludes bool, None and nonpositive. A trusted absolute deadline is checked before submission and again before callback start. Only one private native Future is retained; done-but-uncollected work still rejects a duplicate job.",
+    "finite_wait_and_cancel": "collect uses timeout(min captured wait, actual Clock remaining) around shielded bridge. Caller timeout/CancelledError releases only collection lock, retaining SAME native job and borrowed-resource debt. Cancellation does not flow to the concurrent native Future or financial callback. Serialized collectors consume completion once; a waiting second collector cannot authorize a second job.",
+    "work_boundary": "Callback runs original full synchronous transaction/publication/lock closure. It is not interrupted on caller timeout or checked for deadline after durable commit. _last_error records only terminal exception class and prevents new admission. No result implies rollback or retry permission.",
+    "close": "close stops admission and makes one finite shielded collection attempt. quiesce stops admission and awaits real callback completion without its own timeout; caller cancellation still propagates and leaves job retained. A genuine outer retained cleanup task must own quiesce before borrowed Store teardown.",
+    "release_ready": "Exactly closed admission + no retained native Future + pool shutdown requested. A successful or exceptional callback can both reach this state. It neither proves financial success/rollback, physical executor-thread join/reap, process recovery nor that a surrounding service cleanup callback completed. pending=False alone is especially insufficient while uncollected=True.",
+    "generic_budget": "A standalone caller supplies native positive wait. Removing A-only Settings/HUMAN registry fixture setup is justified because production A has no Settings/financial-facade dependency; business/config authorization remains B/composition responsibility."
+  },
+  "B_review": {
+    "binding": "Exact Settings/ExecutionStoreRuntime/DurableRiskPublication/NativeOmsPublication types. Genuine registry must contain exactly one exec.report_wait_ms; actual Settings.get is an in-memory validated-value lookup. Its captured nativepositive value must remain unchanged. All19 original binding predicates are retained in original order, with4 new job/type/Clock/budget predicates; original bound-method identity seal for exact native publication callbacks is AST exact.",
+    "dispatch": "Binding check occurs before submission on loop and again in worker before invoking captured original native fill/outcome. SAME writer/core.db, Clock, repository, native financial/source objects and original native operations are checked. Original NativeOmsPublication itself retains actual writer check, preparation/capability/commit/root swap and stale rejection. No desired pin is substituted for a measured owner.",
+    "lifecycle": "B delegates retained-job lifetime, finite caller waits/collection, failure latch, close and quiesce. No borrowed Store/EJ/publication disposal occurs here. Constructor foreign-binding refusal occurs before any worker starts; executor object allocation alone does not make a running thread.",
+    "deferred_integration": "Raw deadline is trusted same-Clock DATA, not an authenticated Engine/shim lease. These new modules are not actual Engine/OutcomePublisher/service factory/AsyncExitStack integration. Idle close intentionally can be idempotent after deadline without admitting work. No EX-03 total financial operation deadline claimed."
+  },
+  "test_and_nonweakening_review": {
+    "A8": "Exact original action(fill/outcome) x stop(deadline/cancel) x wait-shorter/deadline-shorter dimensions. Real held FULL WriterThread, actual original complete callback, yielded event-loop progress, SAME future retained across timeout/cancel/duplicate/close, actual financial SQL/RAM/order/fill/outbox oracles. Tests explicitly physically join actual private pool before original borrowed Store fixture teardown.",
+    "A_v1_to_standalone_v2": "Production bytes exact. Test delta removes only Settings/import/helper/dependency construction and supplies same literal report_ms to generic owner. Every assert AST, test decorator/signature/param payload and all8 cases remain exact.",
+    "B7": "Original native-conflict case, expired-fill admission case and queued-before-worker-expiry case remain semantically mapped. New expired-outcome success and real foreign Store/financial/publication refusals add4 cases. ManualClock/deadline and business evidence are explicit DATA, not native request authority.",
+    "original11": "Original11 behavioral cases map to A8 plus B3 originals; current source has15 literal cases total, not a native15/11 result. Shared B branch/factored no-effect helper means whole old test/assert-count AST identity is NOT claimed. On each original path, native error/refusal, no original rows/fill/outbox effect, last_error/debt, repeat-close/release-ready and actual current SQL/RAM oracles remain reached. Expired-admission no-effect is checked before separate successful successor; final exact one-success/nonduplicate oracle and original currentness retained.",
+    "queued_expiry": "Actual private queue Event barrier advances SAME ManualClock before worker starts; original publication must not run. Generic RETAINED_DEADLINE_EXPIRED replaces only owner-specific label; no relaxed timeout/error count. No early returned Event is used as physical worker completion.",
+    "reserved_request_param_absent": true
+  },
+  "size": {
+    "A_new_product_test_lines": 309,
+    "B_new_product_test_lines": 380,
+    "required_actual_tracked_metadata": "Root final main-relative diff INCLUDING required coordination must each be <=CORE400. Shared ignored cache proof/plan is not fabricated tracked metadata; final size not accepted from these source counts. Original unified546 source SIZE_HELD remains historical.",
+    "genuine_goal_boundary": "A is independent capability, imports no B; its tests invoke existing original callbacks directly. B depends only on A implementation and existing fixtures; no new shared external test-support or assertion cuts to save quota."
+  },
+  "statics": {
+    "A_standalone_reported_checks_exit0": [
+      {
+        "command": [
+          "ruff",
+          "check",
+          "--no-cache"
+        ],
+        "exit": 0
+      },
+      {
+        "command": [
+          "ruff",
+          "format",
+          "--no-cache",
+          "--check"
+        ],
+        "exit": 0
+      },
+      {
+        "command": [
+          "mypy",
+          "--cache-dir",
+          "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-financial-async-owner-20261104\\split-goals\\retained-job-standalone-v2\\mypy-cache"
+        ],
+        "exit": 0
+      }
+    ],
+    "combined_Ruff8_receipt_sha256": "b8113ac59afec2b60a3c9360a9c9252faa43202f3d53a8a93682835ec5929c2c",
+    "combined_strict_mypy4_receipt_sha256": "a42d9c74faaa1f62595a3b22a0690ee912537f39ea4df80787e390f573406e18",
+    "B_registration_overlay": "Hash-bound actual Root44ae keys/deferred source only; actual main/native prerequisite not inferred from shadow-file static pass.",
+    "prior_static_stops_preserved": true
+  },
+  "remaining": [
+    "Actual native x86/ARM focused scopes and genuinely affected imports/source/architecture, exact archive/source identity before/after; no result read or execution by reviewer.",
+    "B genuine report key dependency and current package inputs; final metadata-inclusive separate-goal CORE sizes, current-source full gates/independent final merged-input qualification.",
+    "Real authenticated Engine/shim remaining-deadline producer, original outcome adaptation and retained full borrowed-resource cleanup composition.",
+    "Executor physical reap, event-loop/process kill/recovery and financial unknown-outcome/reconciliation obligations; release_ready never satisfies these by itself.",
+    "Whole P5/P6/native-role/P0/SI9/release/deployment acceptance remains OPEN."
+  ],
+  "actions": "Own cached source/AST/hash/metadata review only; no tests/project imports/native/Docker/router/Git/WT/tracked source/docs/grants mutations or reviewer agents."
+}

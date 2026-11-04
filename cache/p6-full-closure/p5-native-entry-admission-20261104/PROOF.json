@@ -1,0 +1,131 @@
+{
+  "original_inputs": {
+    "src/trader/execution/engine.py": {
+      "sha256": "64ab29f758f21ed6bf5503c3727e89173f56ee33541eaa8e2cecc4276fc64c58",
+      "original_bytes_and_current_held": true,
+      "original_functions_AST_held": 54
+    },
+    "src/trader/risk/engine.py": {
+      "sha256": "db9dee7ac842a69a35ef0136a9eb8092d3fd64fca5fbda04d3b02c55417b2012",
+      "original_bytes_and_current_held": true,
+      "original_functions_AST_held": 67
+    },
+    "src/trader/risk/prepared.py": {
+      "sha256": "9ea14f73b0f3f825a40faed9127e858a9f5be4bbd8918fa48a733678529e33c2",
+      "original_bytes_and_current_held": true,
+      "original_functions_AST_held": 8
+    },
+    "src/trader/risk/durable_repository.py": {
+      "sha256": "73c663c37792ef4124ac7740c95fb8a86e28e87a797566b4d0d9c2f44344567b",
+      "original_bytes_and_current_held": true,
+      "original_functions_AST_held": 46
+    },
+    "src/trader/risk/memory_store.py": {
+      "sha256": "d05a0c572696575ed321ec26fcc07774e07880221c1ba71efb4ab4960e832e8a",
+      "original_bytes_and_current_held": true,
+      "original_functions_AST_held": 95
+    },
+    "src/trader/sys/service/entry_publication.py": {
+      "sha256": "78c609b24670ddbd3e782a07634c19f487ae4f59cd5d3a12f955f7d32fd94eb3",
+      "original_bytes_and_current_held": true,
+      "original_functions_AST_held": 4
+    },
+    "src/trader/store/runtime.py": {
+      "sha256": "f1723706fdeaae1bfff32002ce7102182ac9414ae41bc9d22a913cb43de94609",
+      "original_bytes_and_current_held": true,
+      "original_functions_AST_held": 21
+    },
+    "src/trader/store/writer_thread.py": {
+      "sha256": "f2220c640c3e935731ce78ac45b12288583648f1e4ca66f045ddf29a1221ee56",
+      "original_bytes_and_current_held": true,
+      "original_functions_AST_held": 8
+    },
+    "src/trader/store/repos/risk_publication.py": {
+      "sha256": "07dd87807ec5b2d1746642cb785467bcccdda1e2a3a22b90ea1f457ac7448f05",
+      "original_bytes_and_current_held": true,
+      "original_functions_AST_held": 35
+    },
+    "tests/unit/execution/test_native_tx1.py": {
+      "sha256": "fb660412028df4036f72dc3591eadd773badac1b3ae3b7e0a6ddc0b8d55dda56",
+      "original_bytes_and_current_held": true,
+      "original_functions_AST_held": 30
+    },
+    "tests/unit/execution/test_reservations_handoff.py": {
+      "sha256": "bc8cf1986fc2d3e8f2b12e9d05aae72d1d7c4aaaed939282c4e3d66612175649",
+      "original_bytes_and_current_held": true,
+      "original_functions_AST_held": 31
+    },
+    ".cache/p5-design/PLAN.md": {
+      "sha256": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+      "original_bytes_and_current_held": true
+    },
+    "docs/spec/RULES-PRECEDENCE.md": {
+      "sha256": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+      "original_bytes_and_current_held": true
+    },
+    "docs/RISK_PORTFOLIO.md": {
+      "sha256": "5071a00c767c7615d58371709a534d6b9a02fd382ed0b09630036c24682feb3d",
+      "original_bytes_and_current_held": true
+    },
+    "pyproject.toml": {
+      "sha256": "ce01fa674d0aaeaeabf70686ed79059981547f4b208a4de8b149c80662582ee6",
+      "original_bytes_and_current_held": true
+    }
+  },
+  "no_old_source_or_test_files_edited": true,
+  "source_AST_has_no_evaluate_forged_prepared_issuer_retirement_offload_or_new_task_call": true,
+  "native_context": "Only captured original RiskEngine.prepare_entry async-with, original context retires PreparedEntry. NativeEntryPublication.commit stays synchronous, SAME task/thread/book lease; no work is offloaded.",
+  "selectors_parsed_without_import": [
+    {
+      "selector": "tests/unit/service/test_entry_admission.py::test_actual_tx1_projects_approval_and_commits_one_full_unit_without_sending",
+      "cases": 1,
+      "literal_dimensions": []
+    },
+    {
+      "selector": "tests/unit/service/test_entry_admission.py::test_real_risk_refusal_is_published_before_engine_can_exit_the_context",
+      "cases": 1,
+      "literal_dimensions": []
+    },
+    {
+      "selector": "tests/unit/service/test_entry_admission.py::test_actual_clock_publication_stales_preparation_and_never_reports_tx1_success",
+      "cases": 1,
+      "literal_dimensions": []
+    },
+    {
+      "selector": "tests/unit/service/test_entry_admission.py::test_actual_foreign_owners_or_equal_reading_clock_cannot_enter_publication",
+      "cases": 4,
+      "literal_dimensions": [
+        {
+          "names": "foreign",
+          "values": [
+            "store",
+            "engine",
+            "publication",
+            "clock"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/service/test_entry_admission.py::test_original_task_thread_cancellation_and_context_lifetimes_are_not_replaced",
+      "cases": 5,
+      "literal_dimensions": [
+        {
+          "names": "fault",
+          "values": [
+            "other_task",
+            "other_thread",
+            "closed",
+            "cancel",
+            "after_context"
+          ]
+        }
+      ]
+    }
+  ],
+  "reserved_request_absent": true,
+  "cases": 12,
+  "test_data": "World/order/dispatch facts use existing genuine HandoffRig/NativeTX1 fixtures and are synthetic DATA. No claimed signing/LIVE/dispatch/network authority.",
+  "lifetime": "Task/thread/cancel/closed/after-context negative attempts, original lease-set empty and actual original book lock reacquired after exit. Other-thread use is adversarial TEST ONLY and must be refused before TX1, never a positive offload.",
+  "cash_scope": "Code maps actual native CashBudgetRejected like original RiskEngine._settle. No genuine native CashBudgetRejected witness authored/run; no fabricated native success or forced prepared data. Cash refusal-audit producer remains governed by original CashBudgetRejected contract and future Engine integration."
+}

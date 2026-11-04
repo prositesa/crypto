@@ -1,0 +1,48 @@
+{
+  "status": "SOURCE_READY_NATIVE_UNRUN",
+  "claim_commit": "bc0e519f5",
+  "files": {
+    "tests/unit/deploy/test_brain_worker_parent_death.py": "589fe55793fe4ee59b60b1b2579ddffccc115908eb982c4061cc7a050bf2ea0e"
+  },
+  "source_lines": 308,
+  "coordination_allowance_lines": 4,
+  "prospective_core_total": 312,
+  "core_400": "WITHIN",
+  "base_cas": {
+    "new_test_must_be_absent": true,
+    "helper_sha256": "cd242f9f440fe1fe2b8180d9e747e22d15d9c49df0dbf30271a1fc8c662621fc"
+  },
+  "static": {
+    "ruff": 0,
+    "format-check": 0,
+    "mypy": 0
+  },
+  "selector": "tests/unit/deploy/test_brain_worker_parent_death.py::test_native_worker_parent_death_guard_in_isolated_coordinator",
+  "case_count": 4,
+  "artifacts": {
+    "input-pins.json": "76f69dc4ba049183786ff79b1abdf2b87d6549941a2d707f5a33033560ed30ec",
+    "selectors.json": "ba3321170ac132931abce851f0df8ab93fb72e55bfc2f8af2b5c7d0bf20319f7",
+    "ast-proof.json": "1697dd825f4427f3791916ee193a02a12b886595806be3801f69fd6aeabfb653",
+    "primary-kernel-semantics.json": "9cdbe8f6a24c264024422508a4161998a56819650cf9587e5942dba5b0ebfaa8",
+    "static-results.json": "912d691e213f62999f5ebad4fa698bf99a286cdafb82711fe2e2bb3f5bb65f72",
+    "candidate.patch": "7c694e38c5119bb487f17e7ab3d978e9cb01762f1a2b681e98c78b4d89cac31c",
+    "native-api-authoring-correction.json": "e0e612be0e52a0c43dae73ec3bbe0efc25e90632ddfff9812470e6c1e3fc973a"
+  },
+  "native_argv_owner": "ROOT only, official linux_gate native x86/router CLI, one whole test function (four cases), normal UID1000. No native or pytest was executed by author.",
+  "pending": [
+    "First real x86 native four controls",
+    "First real ARM hardware four controls through official CLI",
+    "Same integrated review / source identity / required gates",
+    "Full Root birth-before-pidfd, spawn/PTY, uid-drop/caps, SF1/installed IMAGE/P0/full Phase6 remain OPEN"
+  ],
+  "historic_authoring_stops": [
+    "ruff-first.log: namespace/path/complexity/style defects, preserved",
+    "pre-import-order-ruff.log: import ordering only, preserved",
+    "native-api-authoring-correction.json: drafted GET subreaper return-value assumption corrected before native execution"
+  ],
+  "no_claims": [
+    "No actual Root authentication/approval",
+    "No provider or credential work",
+    "No whole Phase6 completion"
+  ]
+}

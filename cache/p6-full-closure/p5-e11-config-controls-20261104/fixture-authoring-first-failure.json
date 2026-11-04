@@ -1,0 +1,7 @@
+{
+  "status": "PRESERVED STOP BEFORE CANDIDATE WRITE",
+  "script": "write_fixture_and_static.py first invocation",
+  "error": "ValueError: substring not found; target function is last in module, next-def delimiter absent",
+  "scope": "Original bytes preserved, no tracked mutation or test/import executed",
+  "repair": "End target source span at EOF when no subsequent top-level def exists"
+}

@@ -1,0 +1,10 @@
+too-many-return-statements: Too many return statements (9 > 6)
+   --> tools\prune_snapshots.py:230:5
+    |
+230 | def full_gate_shape(data: dict[str, Any]) -> bool:
+    |     ^^^^^^^^^^^^^^^
+231 |     argv = data.get("argv")
+232 |     label = data.get("label")
+    |
+
+Found 1 error.

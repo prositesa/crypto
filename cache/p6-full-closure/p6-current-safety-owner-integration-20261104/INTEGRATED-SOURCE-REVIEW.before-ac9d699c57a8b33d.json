@@ -1,0 +1,105 @@
+{
+  "schema": "same-integrated-P6-current-safety-owner-source-review-v1",
+  "reviewer": "/root/p7_integrated_review",
+  "state": "SOURCE_CLOSED0_REQUIRES_ACTUAL_P5_UNION_AND_NATIVE",
+  "source_closed": true,
+  "merge_ready": false,
+  "phase_acceptance": false,
+  "SOURCE_READY_sha256": "15792eed752da6a5b9bb494aaa3f5b8af033bf11a1f3951da2a7b37ddc0e1c4d",
+  "source_pins": {
+    "src/trader/sys/service/app.py": {
+      "added": 15,
+      "deleted": 6,
+      "sha256": "bbf36d0eb7889cc2d379ec4632760f70dd527729c916415075a516a2b8fc98d5",
+      "before_P6_sha256": "59c0ba74aa1f5e7ed2bdf9d9d737d0178b477f02bed62d843a71b181a26b9a9e",
+      "P5_reference_sha256": "5175b5e61f85ae81e0857ac0c2fd4ed3eb168316ae7a1b60dab9adbe887ddc83"
+    },
+    "src/trader/sys/service/server.py": {
+      "added": 73,
+      "deleted": 4,
+      "sha256": "3cb70473d3b9e67744900e35fc1f9953fec48ec1c8dee17b30246e0ae6c262c6",
+      "before_P6_sha256": "3b8e22d83abbdcf3c81cb705f661468b9cb7046c9431bc25a8815ef0ef6f23ed",
+      "P5_reference_sha256": "023e6b0af37a54be7b7cb3e18a03fb148d6a4412374b8109beb7c21f818029b4"
+    },
+    "tests/unit/service/test_current_safety_owner_integration.py": {
+      "added": 182,
+      "deleted": 0,
+      "sha256": "1b010e80e652fe7bc62bfe64f11de94950c5ad51f1b947820da024be682d20d1",
+      "before_absent": true
+    }
+  },
+  "immutable_dependencies": {
+    "P6": "2cf058279748e0244362ff025ff6858853e6fea6",
+    "P5": "733450c2/2063",
+    "typing_manifest_sha256": "fc10a188cd383475ec07eb98e0e472b646561ad82948a4164844b9ad270e9d38",
+    "typing_overlay_kind": "readonly source DATA overlay, never imported/executed; not activeWT/replacement checkout",
+    "typing_overlay_order": "P6 baseline Python src/tests, P5 upstream nonBrain/nonSBox/nonHarness core modules; P6 market/ctl restored as actual Brain dependencies; all source origins below",
+    "typed_Python_origins_count": 1733
+  },
+  "independent_AST": {
+    "P6_comparison": {
+      "src/trader/sys/service/app.py": {
+        "changed_existing_functions": [
+          "production_ports",
+          "run_service"
+        ],
+        "all_other_existing_functions_AST_exact": true
+      },
+      "src/trader/sys/service/server.py": {
+        "changed_existing_functions": [
+          "CoreServer.__init__",
+          "CoreServer.close",
+          "CoreServer.start"
+        ],
+        "all_other_existing_functions_AST_exact": true
+      }
+    },
+    "entire_BrainServer_class_exact_to_P6": true,
+    "start_brain_whole_function_AST_exact": true,
+    "P5_exact_methods": [
+      "CoreServer.own_shutdown",
+      "CoreServer.after_quiescence",
+      "CoreServer.shutdown_debt",
+      "CoreServer.start",
+      "CoreServer._observe_cleanup",
+      "CoreServer._close_owned"
+    ],
+    "P5_close_exact_after_only_Brain_legacy_branch_removed": true,
+    "P5_finish_exact_after_only_before_disposal_hook_removed": true,
+    "actual_source_test_add_delete": 280,
+    "plus_four_coord_prospective": 284
+  },
+  "ownership_and_lock_review": {
+    "Brain_init": "Actual BrainServer initializer does not call CoreServer.__init__, but supplies its original _close_lock/server/tasks/writers/inode/closing fields. Exact-type BrainServer close branch uses only this old state and returns before accessing new P5 cleanup fields.",
+    "same_lock": "BrainServer.close itself does not acquire _close_lock; it awaits retirements then super.close. New exact Brain branch acquires that lock once and awaits unchanged _close_owned, so no new same-lock nesting/deadlock. Unknown subclasses are not an authorized new runtime shape; genuine factory supplies exact BrainServer.",
+    "Core_lifetime": "Genuine exact CoreServer retains ONE P5 cleanup task/debt. Prestart before_disposal registers a separate actual Brain stack; after_quiescence retains original whole service runtime/Hub/Store/vault stack. Front stack handles heartbeat and Core close only.",
+    "order": "Actual retained task executes captured RAM-end -> Core clients/transports quiescence -> await Brain stack (original BrainService/installation/runtime/server/Admin/journal cleanup) -> Safety RAM/fallback/EJ disposal -> original common runtime/Hub/Store/vault tail. Shared Store survives pending or failed Brain cleanup. No resource-success claim from merely clearing callback or creating task.",
+    "failure_and_cancellation": "Dependent callback cleared before await; error/cancellation of the retained task keeps debt and prevents later Safety/tail callbacks. Caller close still awaits shield once under original caller deadline; no repeated shield/timeout reset. Caller timeout/cancel alone does not establish RAM revocation or cleanup; real hook execution and terminal task/owners do. Event-loop/process/supervisor debt remains explicit.",
+    "start_fault": "Original _start_brain pushes close before binding/start and reports held start failures; its private stack remains retained for later cleanup even on partial start. Exact Core owner failure is registered before start; legacy injected ServerPort still receives old shared stack path. No new auto-provision/restore/GO LIVE/effect port."
+  },
+  "authority_and_protocol_review": {
+    "upstream_required": "P5 actual Authority.end_lifetime/Safety/Admin/Store types must be integrated. P6 old Authority alone lacks the API; readonly type overlay is not a production replacement or acceptance proof.",
+    "namespace": "P5 _admin and P6 _brain_admin remain distinct; all Core P6 auth/dispatch/portal/health and entire Brain routing, framing, current Session/STATUS/installation/nativepeer guards unchanged. No new UID, caller boolean, path/mount, helper frame, permission/grant or current-status identity producer.",
+    "native_scope": "Only internal trusted async cleanup registration. No new public wire/admin/Runner/SBox RPC. Genuine callbacks come from owned AsyncExitStacks/actual captured authority, not untrusted requests."
+  },
+  "new2_test_review": {
+    "scope": "Param normal/cancel uses actual production_brain, actual listening BrainServer/CoreServer, Safety/Store/EJ/Journal and real offline MarketHub. Registry/source/profile/installation/model/clock/role-group/auth approval leaves explicit DATA; getuid/stat/native FD/files/socket behavior real but not actual role/Root/venue proof.",
+    "positive_oracle": "Before stop, verifies actual Core bound actual BrainAdmin and Brain listener exists. While Brain cleanup held, authority actual RAM-ended, Core debt true, EJ FD/Store alive, market not closed. After release/drain requires runtime unavailable, both endpoints absent, EJ closed, Brain-before-market order and released owners.",
+    "cancel_oracle": "Cancels service while dependent close held; caller CancelledError returns while Safety/EJ/Store stay alive and debt true; explicit release+await Core.close completes the same task. No fake ready/lease/adoption flag bypass or fixture cleanup turning product RED into pass.",
+    "limits": "Two source controls are UNRUN; actual current native results still required. They do not reproduce actual UID1001/1120, SO_PEERCRED, Root release/provider/HOME/CLI/canary/P0 or target deployment."
+  },
+  "static": {
+    "Ruff6_receipt_sha256": "3cc6123fe2b84dd1379e6acfe8dc0797edbc088e761fba301a78cb15fc38c01f",
+    "strict_mypy3_sha256": "7be7fef7cf012744c861afa6568abc0d6c2b9de68bb54e80223844bee4ab305e",
+    "scope": "Reported GREEN on hash-bound readonly mixed-source overlay with1733 explicit Python origins/configs. No test import/native execution by author or reviewer; actual committed ordinary union still must match these inputs."
+  },
+  "findings": [],
+  "remaining": [
+    "Root ordinary merge P5 current733 into actual P6 and adopt only reviewed app/server/newtest; verify all source/MF/grant/config identity and preserve conflict stages.",
+    "New2 actual native plus concretely affected Core/Brain inherited start/close, service stacks/current-owner and scope/import architecture; no transfer of prior P5 passes as new P6 integration acceptance.",
+    "Final actual metadata-inclusive CORE400 for this genuine integration delta and whole PR48 source carving/SIZE/manual classification.",
+    "Authoritative current-source full gates, full factory/CLI/caps/refusal/activation/release/router deployment and independent final merged-input review.",
+    "Unmet underlying P6 ownership/IR26/installation/HUMAN/actual roles/SI9/P0 and wholeP5/P6/phase acceptance remain OPEN."
+  ],
+  "actions": "Cached source/AST/hash only. No active WT/Git/tests/native/Docker/trackeddocs/grants changes or reviewer agents."
+}

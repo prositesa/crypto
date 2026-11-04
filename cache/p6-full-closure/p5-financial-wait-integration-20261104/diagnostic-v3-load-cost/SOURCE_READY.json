@@ -1,0 +1,47 @@
+{
+  "status": "DIAGNOSTIC_ONLY_UNQUALIFIED; NEVER PRODUCTION_GATE_OR_REPAIR_ACCEPTANCE",
+  "scope": "ROOT authorized one NEW delegated-timing test; no optimizer from speculation, no production/original-test edits or active WT import/native run by child",
+  "files": {
+    "tests/unit/service/test_financial_read_load_diagnostic.py": {
+      "sha256": "8ae1ecf275783a0db8178e4e50a47b42bc861d80672db13f23a9a13f91736b71",
+      "lines": 120,
+      "original": "ABSENT; one diagnostic-only module"
+    }
+  },
+  "source_baseline": {
+    "scope": "ROOT diagnostic-only authorization after EntryAdmission3e1b freeze; no optimizer or acceptance claim",
+    "source": "Frozen actual failed V3 source02c4056685dff978ccca55de607f9675b873c48f; 11PASS1FAIL on BOTH native legs; original500ms/all12cases/assertions preserved",
+    "pins": {
+      "src/trader/execution/oms.py": "e1a448d4aae9bdf359f96a8d8da610e5a9b3920df8cedfd16407c81c201ce634",
+      "src/trader/store/repos/risk_publication.py": "ab2b7c8cd7e4b0ce8c107fe499e77060158907bb8d1870e8f8c713366a09fe4c",
+      "src/trader/risk/durable_state.py": "496c273d3c1b7a8b31bef904e0d19e7379f17f6759adcd65a059d20ef490aef3",
+      "src/trader/store/writer_thread.py": "f2220c640c3e935731ce78ac45b12288583648f1e4ca66f045ddf29a1221ee56",
+      "tests/unit/service/test_financial_read_wait.py": "bcdaaf06591c6507ce511233f9bb33f286ea85671c3635a52f8cc0094ef21bf1"
+    },
+    "logs": "Original .cache/p5-financial-read-v3-first1/P5-FINANCIAL-READ-V3-FIRST-{ARM-router,X86}.log unchanged; not copied whole cache",
+    "candidate_hypothesis": "load performs full canonical encode+decode under caller500ms, but no worker-stage timing yet; do not call hypothesis root cause",
+    "timing_status": "TEST-ONLY UNQUALIFIED instrumentation may alter native seals/scheduling. Every wrapper must delegate complete original operation; passing test or worker durations are never production gate evidence."
+  },
+  "method": "Trace wrappers delegate exactly the passed original callable with unchanged *args/**kwargs and return/raise its real result. Start recording only at first explicit bounded load. Record wall/cpu times, thread IDs and budget metadata for load/_verified/snapshot/_encode/decode_state. No validation step is skipped.",
+  "selector": "tests/unit/service/tests/unit/service/test_financial_read_load_diagnostic.py::test_original_positive_case_with_unqualified_delegated_native_stage_timing",
+  "original_case": "Calls exact unchanged tests/unit/service/test_financial_read_wait.py::test_bounded_reads_match_legacy_and_zero_argument_native_fences_still_publish(tmp_path); all its assertions and journal500ms remain byte-exact. Original fixture closes/drains writer before finally emits JSON.",
+  "root_run": "Diagnostic native only, isolated source exactly02c405 plus new test; run sole selector with -s to retain UNQUALIFIED-FINANCIAL-LOAD-TIMING JSON. ROOT must record claim/source identity and preserve original12 RED/11 PASS before dispatch.",
+  "checks": {
+    "Ruff": "2 GREEN, ruff-second.json",
+    "mypy": "strict2 GREEN (diagnostic plus exact frozen original module for import resolution), mypy-second.json/log",
+    "failed_authoring": "First Ruff complexity13/statements57 preserved with first-diagnostic.py; factored same logging/delegation into generic helper; no original assertion/budget changed",
+    "native": "NOT RUN"
+  },
+  "qualification": [
+    "Wrappers can affect scheduling/native method identity/seals. Any outcome including PASS is UNQUALIFIED diagnostic, never production acceptance.",
+    "Wall/cpu worker durations are observations only, not production latency promises or permission to increase500ms.",
+    "Hypothesis that snapshot encode/decode dominates is not yet a proven cause; wait for actual native stage timings. Cold snapshot memoization alone would not repair the first cold read.",
+    "Actual repaired source remains UNWRITTEN; original V3 actual11PASS1FAIL on both legs still RED. No passed native cases replayed by child."
+  ],
+  "proofs": {
+    "PREFLIGHT_sha256": "255f0d9a588687dd6501cd50cda970daef84a26ef2ef5e6b68fd39fcd59773f7",
+    "original_frozen_copies_verified": true,
+    "original_case_single_direct_invocation_AST": true
+  },
+  "next": "ROOT run one unqualified diagnostic; inspect queue-start vs verification vs full encode/validation CPU/wall costs after actual drain. Then claim actual causal safe remedy; preserve500ms/all original oracles/full validation/no unknown-commit release."
+}

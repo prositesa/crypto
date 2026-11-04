@@ -1,0 +1,20 @@
+os-mkdir: [*] `os.mkdir()` should be replaced by `Path.mkdir()`
+   --> tests\unit\tools\test_prune_snapshots.py:318:9
+    |
+316 |     for component in ("a" * 100, "b" * 100, "c" * 100):
+317 |         nested /= component
+318 |         os.mkdir(tool.native_path(nested))
+    |         ^^^^^^^^
+319 |     path = nested / "owned.DATA"
+320 |     assert len(str(path)) > 260
+    |
+help: Replace with `Path(...).mkdir()`
+    |
+317 |         nested /= component
+    -         os.mkdir(tool.native_path(nested))
+318 +         Path(tool.native_path(nested)).mkdir()
+319 |     path = nested / "owned.DATA"
+    |
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

@@ -1,0 +1,88 @@
+{
+  "schema": "same-integrated-cache-prune-native-stat-repair-source-review-v2",
+  "reviewer": "/root/p7_integrated_review",
+  "reviewed_utc": "2026-11-04T18:40:05.421643+00:00",
+  "state": "BOUNDED_SOURCE_CLOSED0_ROOT17_REAL_PLAN_AND_APPLY_CONDITIONS_OPEN",
+  "source_closed": true,
+  "apply_ready": false,
+  "merge_ready": false,
+  "phase_acceptance": false,
+  "new_findings": [],
+  "SOURCE_READY_sha256": "024bf4d05e91c7d7bbf96386f87331c50de8eb4e8d129e54f2b50f3e07015e9c",
+  "source_pins": {
+    "prune_snapshots.py": {
+      "sha256": "18f42e8744c717aa405c74de034054c46c4cd61433c9df1f8038d70dd4a67bd1",
+      "lines": 878
+    },
+    "test_prune_snapshots.py": {
+      "sha256": "2d7261620abc63aaecb1ccf2067293783c4b668a53369b0b64ddaed27419d4de",
+      "lines": 311
+    }
+  },
+  "predecessor_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\cache-prune-planner-20261104\\INTEGRATED-SOURCE-REVIEW.json",
+    "sha256": "33ebb2c007608726cdbdbfdf31e9b0b1ccbd2dc36d662f6c675259513b2c8ba0"
+  },
+  "actual_cause": {
+    "artifact_sha256": "d175ed93bd9892243c7b79bac65a084a9fde2ed12c72b0bac6e1759f94c1d1dd",
+    "scope": "Saved actual metadata-only lstat/open/fstat/lstat on owned current manifest; no body read. Same dev/ino/mode/nlink/uid/gid/size/mtime/birthtime and unchanged path before/after; only cross path-vs-FD ctime differs. This is the observed local representation mismatch, not proof of every Windows filesystem/host version.",
+    "original_failure_sha256": "dd9020447f5d3a76dfa308e3f654447a7c9588da4c9750120fb68bec1c787734",
+    "original15_and_first_plan_remain_FAILED_STOPPED_no_deletion": true
+  },
+  "independent_AST": {
+    "changed_existing_functions": [
+      "held_file",
+      "Planner.apply",
+      "verify_unlink_file"
+    ],
+    "only_new_function": "path_fd_match",
+    "whole_tool_exact_after_restoring_declared3_existing_defs_and_removing_new_helper": true,
+    "identity_function_full9_exact": true,
+    "all_other_scope_archive_current_source_hash_credential_alias_native_unlink_POSIX_Git_remote_policy_guards_exact": true,
+    "entire_old_test_module_AST_exact_after_removing_only2_added_tests": true,
+    "original15_cases_retained": true,
+    "current17_literal_cases": true
+  },
+  "source_judgment": {
+    "cross_correlation": "path_fd_match retains actual shared dev/ino/mode/nlink/uid/gid/size/mtime; Windows additionally requires actual native integer birthtime equality. It excludes only ctime from Windows cross-representation comparison. POSIX also compares ctime, so its full9 correlation remains unchanged.",
+    "held_read": "Captures independent full path identity and full FD identity including their own ctimes. Before yielding, correlates actual path/FD and rechecks full current path. After reading, rechecks full FD against its own baseline and full path against its own baseline. Ctime mutation is not globally discarded.",
+    "delete_fence": "Original planned full path identity, regular/nlink1 check, exact bytes SHA and native opened handle stay mandatory. Full FD before/after read is compared to the actual FD baseline; full path before/after is compared to planned path baseline. Exact native handle disposal + no-delete-sharing ancestors unchanged, including all reparse/path/hardlink refusal.",
+    "archive_fence": "Held archive cross-object proof uses same new correlator; apply separately pins actual full FD baseline and rechecks it and actual full path against group archive identity before each target. Existing held_file finally also checks both independent full baselines. No archive selection/deletion or wholesale identity weakening.",
+    "no_scope_expansion": "Fixed ROOT/scopes/cutoff/active exclusions/qualified-result+archive/member/Git/current-byte proof, all protected no-body-read rules, per-file unlink, journal fail-closed behavior and separate remote D-only precondition unchanged. Existing POSIX cooperative scope limitation remains explicit."
+  },
+  "test_review": {
+    "added2": "Actual unchanged local file after real os.utime, then actual held read/cross-correlation and path identity equality; actual in-place different-length write during held read must refuse while preserving newer content. No mocked stat/UID/device/ctime values or native handle deletion fake.",
+    "old15": "Original function bodies/decorators/params/assertions/imports/fixtures full AST exact. Therefore actual corrected17 must include previous real Windows native unlink/evidence preservation case; source and static proof alone do not qualify the deletion API.",
+    "execution": "Root is running17 and a new read-only real plan concurrently. No source-bound completed Root17 receipt or real plan was consumed for this source-only review; no actual execution/test/delete by reviewer."
+  },
+  "finding_disposition": {
+    "id": "CACHE-PRUNE-WIN-IDENTITY",
+    "status": "SOURCE_REMEDY_REVIEWED_PENDING_ROOT17_AND_NEW_REAL_PLAN",
+    "apply_blocker_resolution_condition": "Hash-bound current17 pass including actual Windows native temp-file unlink plus unchanged-tool/config/source evidence and successfully inspected real candidate/preservation plan. Original15FAIL/firstSTOP never upgraded."
+  },
+  "static": {
+    "receipt_sha256": "4a797bd9030e9169696b8937197fdc04f0cd65cb9658fbc1b73d9b54dd8f2eb7",
+    "reported_exit_codes": {
+      "prune_snapshots.py.ruff": 0,
+      "prune_snapshots.py.format-check": 0,
+      "test_prune_snapshots.py.ruff": 0,
+      "test_prune_snapshots.py.format-check": 0,
+      "mypy": 0
+    },
+    "scope": "Stored pinned-config full-policy Ruff/format/mypy only; no native acceptance inferred."
+  },
+  "remaining_apply_conditions": [
+    "Root must bind terminal17 actual results to exact18f42 tool/2d726 tests, preserving original failures. Any native failure leaves apply blocked.",
+    "Run/inspect new strict read-only real plan; zero candidates is valid, an exception is not a completed empty inventory. Root must verify candidate exact hashes/preservations and no active consumer of selected old snapshots.",
+    "Only explicit ACK + exact immutable plan/tool SHA apply; per-file guard failures remain fatal, partial progress/journal visible. No automatic partial resume capability is claimed.",
+    "Remote proposals still require independently CURRENT matching sync-state blobs AND modes; absent/different versions preserved, separately verified ordinary D-only commit only."
+  ],
+  "scope_limits": "Cache-only local cleanup safety review. No PR/phase gate, source/secret deletion authority beyond fixed selected redundant unprotected copies, broader cache classification, actual product/Router/LIVE/financial/Root/P0 acceptance or merge readiness. POSIX no noncooperating same-owner unlink-CAS guarantee.",
+  "actions": "Read exact frozen original+v2 files/metadata/AST, wrote own receipt and preserved predecessor link. No project/tool import, tests, native/Docker/router/Git/deletion/plan/apply or tracked source/docs mutations/new agents.",
+  "successor_v3_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\cache-prune-planner-20261104\\v3-fixture-longpath-repair\\INTEGRATED-SOURCE-REVIEW.json",
+    "sha256": "b2330f9e92d165ec2c4e3cd3a126ade5a88f6192616ed89a827426fef659322f",
+    "broad_plan": "STOP_UNCLASSIFIED",
+    "apply_ready": false
+  }
+}

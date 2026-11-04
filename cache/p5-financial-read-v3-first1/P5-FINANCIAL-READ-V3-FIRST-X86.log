@@ -1,0 +1,75 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_financial_read_wait.py
+........F...                                                             [100%]
+=================================== FAILURES ===================================
+_ test_bounded_reads_match_legacy_and_zero_argument_native_fences_still_publish _
+
+tmp_path = PosixPath('/scratch/basetemp/test_bounded_reads_match_legac0')
+
+    def test_bounded_reads_match_legacy_and_zero_argument_native_fences_still_publish(
+        tmp_path: Path,
+    ) -> None:
+        with native_fill_rig(tmp_path) as current:
+            repo = current.risk.durable._store
+            budget = current.fill.journal.timeout_ms
+            assert repo.head_digest(wait_timeout_ms=budget) == repo.head_digest()
+>           assert repo.load(wait_timeout_ms=budget) == repo.load()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/service/test_financial_read_wait.py:150: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/store/repos/risk_publication.py:363: in load
+    return self.owner.call(read, wait_timeout_ms=wait_timeout_ms)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:88: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = None, timeout = 0.5
+
+    def result(self, timeout=None):
+        """Return the result of the call that the future represents.
+    
+        Args:
+            timeout: The number of seconds to wait for the result if the
+                future isn't done.  If None, then there is no limit on the
+                wait time.
+    
+        Returns:
+            The result of the call that the future represents.
+    
+        Raises:
+            CancelledError: If the future was cancelled.
+            TimeoutError: If the future didn't finish executing before the
+                given timeout.
+            Exception: If the call raised then that exception will be
+                raised.
+        """
+        try:
+            with self._condition:
+                if self._state in [CANCELLED, CANCELLED_AND_NOTIFIED]:
+                    raise CancelledError()
+                elif self._state == FINISHED:
+                    return self.__get_result()
+    
+                self._condition.wait(timeout)
+    
+                if self._state in [CANCELLED, CANCELLED_AND_NOTIFIED]:
+                    raise CancelledError()
+                elif self._state == FINISHED:
+                    return self.__get_result()
+                else:
+>                   raise TimeoutError()
+E                   TimeoutError
+
+/usr/local/lib/python3.14/concurrent/futures/_base.py:456: TimeoutError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_financial_read_wait.py::test_bounded_reads_match_legacy_and_zero_argument_native_fences_still_publish
+1 failed, 11 passed in 105.54s (0:01:45)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-04T18:09:51.681262+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 146640, "steps": {"snapshot": {"exit": 0, "seconds": 32.5, "tail": "{\"files\": 2045, \"directories\": 183, \"skipped\": 0}", "files": 2045, "directories": 183, "skipped": 0}, "install": {"exit": 0, "seconds": 4.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 108.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 11}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_financial_read_wait.py::test_bounded_reads_match_legacy_and_zero_argument_native_fences_still_publish", "kind": "failed", "fingerprint": "54b6e0e784bc47b67f351516f426b4e38554074a444a615cd4c3930f9779578a", "lines": ["E                   TimeoutError"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/service/test_financial_read_wait.py::test_bounded_reads_match_legacy_and_zero_argument_native_fences_still_publish
+RED P5-FINANCIAL-READ-V3-FIRST-X86: pytest-B: 2 finding(s)

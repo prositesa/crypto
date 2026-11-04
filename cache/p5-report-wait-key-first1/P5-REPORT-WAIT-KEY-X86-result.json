@@ -1,0 +1,148 @@
+{
+  "head": "44ae3eaff4e543ee03a3daf57b2ce61b0e8a7f7c",
+  "archive_sha256": "5bd3989fa97037b7017b4f3c7628e0da919c18daeaea1ad7f841b28c51476824",
+  "file_count": 2045,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "RED_OR_UNQUALIFIED",
+  "label": "P5-REPORT-WAIT-KEY-X86",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/config/test_report_wait_key.py",
+    "tests/unit/config/test_deferred_keys.py",
+    "tests/unit/config/test_properties.py"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-report-wait-key-first1\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P5-REPORT-WAIT-KEY-X86",
+    "--",
+    "tests/unit/config/test_report_wait_key.py",
+    "tests/unit/config/test_deferred_keys.py",
+    "tests/unit/config/test_properties.py"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 1,
+  "seconds": 2916.09977239999,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P5-REPORT-WAIT-KEY-X86",
+    "head": "unknown",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-B failed with exit 1",
+      "failed: tests/unit/config/test_deferred_keys.py::test_the_evidence_table_is_the_rendering_of_the_code"
+    ],
+    "started_utc": "2026-11-04T17:30:11.681352+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 116044,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 62.2,
+        "tail": "{\"files\": 2045, \"directories\": 183, \"skipped\": 0}",
+        "files": 2045,
+        "directories": 183,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 3.0,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 64.3,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1,
+            "passed": 559
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/config/test_deferred_keys.py::test_the_evidence_table_is_the_rendering_of_the_code",
+              "kind": "failed",
+              "fingerprint": "911174ec9100dde688eb805a6d1b9c683acfb1b19b821d93bbffb1b2818a2968",
+              "lines": [
+                "E       assert '| Key | Owner phase | Default | Answer | Source |\\n|---|---|---|---|---|\\n| `exec.intent.max_revisions` | 5 | 3 |  | EX section 13, GL 2.11 |\\n| `exec.report_wait_ms` | 5 | 8000 |  | EX section 13, EX-03 (the report wait stays below the shim deadline) |\\n| `exec.http.write_timeout_ms` | 5 | 10000 |  | EX section 13, BX-CFG-02 |\\n| `exec.settle_window_ms` | 5 | 5000 |  | EX section ",
+                "E",
+                "E           | Key | Owner phase | Default | Answer | Source |",
+                "E           |---|---|---|---|---|",
+                "E           | `exec.intent.max_revisions` | 5 | 3 |  | EX section 13, GL 2.11 |",
+                "E         + | `exec.report_wait_ms` | 5 | 8000 |  | EX section 13, EX-03 (the report wait stays below the shim deadline) |",
+                "E           | `exec.http.write_timeout_ms` | 5 | 10000 |  | EX section 13, BX-CFG-02 |",
+                "E           | `exec.settle_window_ms` | 5 | 5000 |  | EX section 13, BX-CFG-04 |",
+                "E           | `exec.indeterminate.recheck_ms` | 5 | 1000 |  | EX section 13, BX-CFG-04 |",
+                "E           | `exec.indeterminate.max_wait_s` | 5 | 60 |  | EX section 13, BX-CFG-04 |",
+                "E           | `exec.retry.entry_attempts` | 5 | 0 |  | EX section 13, BX-CFG-06, BX-CFG-07 |",
+                "E           | `exec.retry.reduce_only_attempts` | 5 | 3 |  | EX section 13, BX-CFG-06, BX-CFG-07 |",
+                "E           | `exec.retry.backoff_ms` | 5 | [200, 400, 800] |  | EX section 13, BX-CFG-06, BX-CFG-07 |",
+                "E           | `exec.resp_type.market_ioc_fok` | 5 | \"RESULT\" |  | EX section 13, BX-CFG-06, BX-CFG-07 |",
+                "E           | `deadman.enabled` | 5 | false |  | EX section 13, BX-CFG-14 (the dead-man switch stays off, BX-DC-15) |",
+                "E           | `deadman.countdown_ms` | 5 | 120000 |  | EX section 13, BX-CFG-14 (the dead-man switch stays off, BX-DC-15) |",
+                "E           | `deadman.heartbeat_s` | 5 | 30 |  | EX section 13, BX-CFG-14 (the dead-man switch stays off, BX-DC-15) |",
+                "E           | `protect.preplace.enabled` | 5 | true | RD-Q-29 | EX section 13, EX-63, EX-64; inert: the armed stop cannot be proven without a demo account, so it stays UNPROVEN |",
+                "E           | `protect.preplace.max_lead_ms` | 5 | 2000 |  | EX section 13, EX-63, EX-64 |",
+                "E           | `protect.watch.emergency_after_s` | 19 | 120 |  | EX section 13, EX-66 (read by ctl watch) |",
+                "E           | `protect.watch.resume_grace_s` | 19 | 60 |  | EX section 13, EX-66 (read by ctl watch) |",
+                "E           | `protect.watch.sweep_interval_s` | 19 | 300 |  | EX section 13, EX-66 (read by ctl watch) |",
+                "E           | `recon.poll_s.api_permissions` | 5 | 900 |  | EX section 13, EX-75, EX-76, BX-PROBE-15 (recon.* is requested of RC, section 15) |",
+                "E           | `exec.perm.poll_enabled` | 5 | true |  | EX section 13, EX-75, EX-76, BX-PROBE-15 (recon.* is requested of RC, section 15) |",
+                "E           | `exec.perm.unknown_alert_s` | 5 | 3600 |  | EX section 13, EX-75, EX-76, BX-PROBE-15 (recon.* is requested of RC, section 15) |",
+                "E           | `paper.latency.*` | 13 | none fixed |  | EX section 13, section 11; the document fixes no literal and marks it UNCALIBRATED (latency measured on this PC, fees read from the account, no seed for the rest) |",
+                "E           | `paper.fee.*` | 13 | none fixed |  | EX section 13, section 11; the document fixes no literal and marks it UNCALIBRATED (latency measured on this PC, fees read from the account, no seed for the rest) |",
+                "E           | `paper.impact.coefficient` | 13 | none fixed |  | EX section 13, section 11; the document fixes no literal and marks it UNCALIBRATED (latency measured on this PC, fees read from the account, no seed for the rest) |",
+                "E           | `paper.queue.ahead_factor` | 13 | none fixed |  | EX section 13, section 11; the document fixes no literal and marks it UNCALIBRATED (latency measured on this PC, fees read from the account, no seed for the rest) |",
+                "E           | `paper.fault.rate` | 13 | none fixed |  | EX section 13, section 11; the document fixes no literal and marks it UNCALIBRATED (latency measured on this PC, fees read from the account, no seed for the rest) |",
+                "E           | `paper.seed` | 13 | none fixed |  | EX section 13, section 11; the document fixes no literal and marks it UNCALIBRATED (latency measured on this PC, fees read from the account, no seed for the rest) |",
+                "E           | `sim.*` | 5 | none fixed |  | EX section 13, section 11 (SimExchange); the document fixes no literal and marks it UNCALIBRATED |",
+                "E           | `runtime.autostart.enabled` | 19 | true |  | DP section 6, DP 8.1 |",
+                "E           | `runtime.restart.interval_s` | 19 | 60 |  | DP section 6, DP 8.1 |",
+                "E           | `runtime.restart.count` | 19 | 3 |  | DP section 6, DP 8.1 |",
+                "E           | `runtime.heartbeat.alert_after_s` | 19 | 120 |  | DP section 6, DP 8.1 |",
+                "E           | `runtime.power.gap_detect_s` | 19 | 30 |  | DP section 6, DP 8.1 |",
+                "E           | `runtime.backup.interval_h` | 19 | 6 |  | DP section 6, DP 8.1 |",
+                "E           | `runtime.backup.keep_daily` | 19 | 14 |  | DP section 6, DP 8.1 |",
+                "E           | `runtime.backup.encrypt` | 19 | true |  | DP section 6, DP 8.1 |",
+                "E           | `runtime.backup.dir` | 19 | none fixed |  | DP section 6, DP section 9; the document names no default; the installer chooses the directory |",
+                "E           | `runtime.dash.session_idle_timeout_min` | 17 | 30 |  | DP section 6, SC-14.2 |",
+                "E           | `runtime.dash.token_bytes` | 17 | 32 |  | DP section 6, SC-14.2 |",
+                "E           | `runtime.dash.stepup_validity_s` | 17 | 120 | RD-Q-19 | DP section 6, SC-14.2; SC-14.2 marks it NOT_APPLICABLE (no second factor); DP section 6 still names it as the validity of the second typed confirmation |",
+                "E           | `runtime.audit.anchor_interval_min` | 18 | 60 |  | DP section 6, SC-14.2 |",
+                "E           | `runtime.log.max_file_mb` | 18 | 50 |  | DP section 6, SC-14.2 |",
+                "E           | `runtime.log.keep_days` | 18 | 30 |  | DP section 6, SC-14.2 |",
+                "E           | `runtime.disk.min_free_gb` | 20 | 20 |  | DP section 6, DP 8.3 (health checks) |",
+                "E           | `runtime.mem.system_reserve_gib` | 20 | 10 |  | DP section 6, DP 8.3 (health checks) |",
+                "E           | `notify.large_loss_r` | 17 | 1.0 |  | DP section 6 (notification thresholds are R multiples, so they never touch the dollar benchmarks, INV-17) |",
+                "E           | `notify.large_profit_r` | 17 | 3.0 |  | DP section 6 (notification thresholds are R multiples, so they never touch the dollar benchmarks, INV-17) |",
+                "E           | `notify.coalesce_s` | 17 | 60 |  | DP section 6 (notification thresholds are R multiples, so they never touch the dollar benchmarks, INV-17) |",
+                "E           | `notify.critical_repeat_s` | 17 | 900 |  | DP section 6 (notification thresholds are R multiples, so they never touch the dollar benchmarks, INV-17) |",
+                "E           | `notify.offpc.test_max_age_d` | 17 | 30 |  | DP section 6 (notification thresholds are R multiples, so they never touch the dollar benchmarks, INV-17) |",
+                "E           | `notify.alive.interval_h` | 17 | 0 |  | DP section 6 (notification thresholds are R multiples, so they never touch the dollar benchmarks, INV-17) |",
+                "E           | `ui.default_book` | 17 | none fixed |  | DP section 6; the document's default is a rule, not a literal: the highest running book |"
+              ]
+            }
+          ],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": false,
+  "log_sha256": "9e7257001ec1e255edeed454e924a5c4ef143a9868fddfbb03671c6eab16bd64"
+}

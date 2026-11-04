@@ -1,0 +1,39 @@
+[
+  {
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-m",
+      "ruff",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+      "--stdin-filename",
+      "tests/unit/service/test_financial_read_load_diagnostic.py",
+      "-"
+    ],
+    "exit": 1,
+    "stdout": "complex-structure: `test_original_positive_case_with_unqualified_delegated_native_stage_timing` is too complex (13 > 12)\n  --> tests\\unit\\service\\test_financial_read_load_diagnostic.py:31:5\n   |\n31 | def test_original_positive_case_with_unqualified_delegated_native_stage_timing(\n   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n32 |     tmp_path: Path,\n33 |     monkeypatch: pytest.MonkeyPatch,\n   |\n\ntoo-many-statements: Too many statements (57 > 50)\n  --> tests\\unit\\service\\test_financial_read_load_diagnostic.py:31:5\n   |\n31 | def test_original_positive_case_with_unqualified_delegated_native_stage_timing(\n   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n32 |     tmp_path: Path,\n33 |     monkeypatch: pytest.MonkeyPatch,\n   |\n\nFound 2 errors.\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+      "--stdin-filename",
+      "tests/unit/service/test_financial_read_load_diagnostic.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+]

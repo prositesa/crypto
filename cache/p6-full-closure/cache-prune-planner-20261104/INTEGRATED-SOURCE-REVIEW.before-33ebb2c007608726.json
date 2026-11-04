@@ -1,0 +1,101 @@
+{
+  "schema": "same-integrated-cache-prune-planner-source-review-v1",
+  "reviewer": "/root/p7_integrated_review",
+  "reviewed_utc": "2026-11-04T18:35:05.312466+00:00",
+  "state": "SOURCE_SCOPE_REVIEWED_APPLY_BLOCKED_BY_ACTUAL_WINDOWS_IDENTITY_FAILURE",
+  "source_closed": false,
+  "apply_ready": false,
+  "merge_ready": false,
+  "phase_acceptance": false,
+  "SOURCE_READY_sha256": "45c1ec80ed24f0e4b25dd40a5c100ac4d1cead8c2ad23cefa377910324ff7d94",
+  "source_pins": {
+    "prune_snapshots.py": {
+      "sha256": "441d3a0d69cab941adb69cb03dacd827bc1f36661a891b3ffd8bc658b094f695",
+      "lines": 856
+    },
+    "test_prune_snapshots.py": {
+      "sha256": "0023175ecdcd770845de100f82a462231bb33a78a29c49076ab7b4d9c5f22322",
+      "lines": 284
+    }
+  },
+  "proof_sha256": "331ced970dc3e4384815f3753bfc88b7d38947fb86a216557f160c14f070e2b1",
+  "invocation_sha256": "221317fc1a2704ba7d39ba8c6f36d20a4f6c2dd599e2d12742ebf6ca281c8a02",
+  "scope": {
+    "root": "C:/Users/NSDAA/CRYPTO",
+    "CLI_root_override": false,
+    "allowed_cache_scopes": [
+      "continuation-20261024",
+      "p4-impl",
+      "review-p4"
+    ],
+    "cutoff": "2026-11-04",
+    "never_removed": [
+      "directories",
+      "frozen.zip",
+      "manifest.json",
+      "result/log evidence",
+      "protected member source copies",
+      "unlisted/unique paths",
+      "Git refs/history"
+    ],
+    "actual_selected_candidates": "UNKNOWN: first plan stopped, no valid real plan consumed",
+    "actual_deletions_by_reviewer": 0
+  },
+  "source_safety_review": {
+    "path_boundary": "CLI fixed root; public run ID closed alphanumeric-hyphen; approved targets reconstructed from .cache-relative labels in only three fixed old scopes. relative rejects absolute/drive/colon/backslash, empty/dot/dotdot/trailing-dot/space/control/oversize/device components; casefold aliases refused in manifest and ZIP. Every lexical ancestor lstat refuses symlink/reparse/non-directory/unreadable/too-long paths before traversal or resolve. No recursive deletion API or directory removal exists.",
+    "retention": "Requires standard clean committed-Git-only manifest, exact local commit/tree file set and native ordinary Git modes, old commit date, exact archive aggregate SHA/comment/file set, nonprotected decompressed member SHA256 AND Git blob digest, and current singly linked regular source SHA/full identity. Source differs/missing/unsupported/unknown format is never silently eligible. Exact archive/manifest/result/log remain, all unlisted files are retained.",
+    "protected_no_body_read": "Protected path-component check runs before ZIP member open/hash/extract or source body opening. Opaque whole ZIP aggregate SHA and Git/tree names/IDs are used; protected bodies are not decoded or separately hashed. Protected source copies remain; protected ambiguous result metadata cannot establish inactivity. qualification/walk checks aliases even where protected-directory body traversal is skipped.",
+    "qualification": "Exact matching FULL_GATE_PASS_SOURCE_BOUND + qualified true/exit0/sourceZIPwrapperimage held/identical pinned image/strict GREEN no findings/full gate argv and tools+A+B positive zero-failure-count structure, and existing matching saved log hash are required. Any found RUNNING result keeps candidate. Focused records do not qualify. Cache metadata is trusted local Root evidence, not an authenticated adversarial attestation API.",
+    "active_exclusions": "Declared ACTIVE prefixes, current heads/remotes ref tips, selected known active manifests, fixed current-date label and current/new commit dates are excluded. This is NOT a complete process/open-file/other-agent lease census. Root must inspect the actual candidate/preservation list and ensure no selected old snapshot is still being consumed before apply; no blanket active-job discovery claim.",
+    "plan_and_apply": "Apply requires explicit Root acknowledgement, exact saved plan SHA and current tool SHA/policy/counts. Recomputes every group against archive/result/source/ref evidence before first unlink; repeats each candidate immediately before its files; holds archive and checks its actual identity per file; per-target full file identity+nlink+SHA fence before native unlink. Mutation/unreadable input raises, no success fall-through.",
+    "Windows": "Native non-delete-sharing ancestor handles, reparse-point-aware delete handle, handle-owned read verification and SetFileInformationByHandle disposal target the opened exact file. Both lexical current path and held file identity must match selected row before disposal. No broad shutil/tree deletion. Native correctness currently blocked because original os.fstat and Path.lstat identities do not match on actual host; current successful handle/disposition semantics are unqualified.",
+    "POSIX": "No-follow pinned parent/file FDs, nonblocking cooperative directory flock and parent/file identity checks; unlink is relative to held parent then directory fsync. Explicitly NOT a kernel compare-and-unlink guarantee against a noncooperating same-owner attacker.",
+    "failure_and_partial_deletion": "Each removal progress record is flushed+fsynced; any failure prevents final APPLIED_LOCAL_ONLY. Already removed redundant bytes remain in retained exact archive/Git. A partial apply is fail-closed, NOT automatically resumable/idempotent completion: same-ID journal xb refuses overwrite, and a fresh plan keeps an incomplete source wholesale. This matches proof.json explicit no-automatic-resume limit; preserve journal and remainder for separate Root recovery/reclassification. No blind retry advice.",
+    "remote": "Tool makes no remote Git/history/network mutations. It emits exact cache/label/source/name plus expected source Git blob/mode only. Root must independently compare CURRENT actual sync-state blob+mode for every proposed path; absent/different versions remain; any remote operation must be a separate verified ordinary D-only commit. Local apply does not establish that this remote condition is met."
+  },
+  "findings": [
+    {
+      "id": "CACHE-PRUNE-WIN-IDENTITY",
+      "kind": "KNOWN_ACTUAL_TOOL_EXECUTION_BLOCKER",
+      "status": "OPEN_AWAITING_IMMUTABLE_NATIVE_IDENTITY_REPAIR_AND_FAILED_SCOPE",
+      "source_ref": {
+        "path": "prune_snapshots.py",
+        "sha256": "441d3a0d69cab941adb69cb03dacd827bc1f36661a891b3ffd8bc658b094f695",
+        "functions": [
+          "identity",
+          "held_file"
+        ],
+        "lines": [
+          136,
+          166,
+          174
+        ]
+      },
+      "actual": "Root first plan STOP before any deletion at held_file path-vs-fd identity fence. Root summary records all15 actual Windows test failures at same cause, not qualified safety-control passes. Exact mismatching stat field is not present in that summary; no invented field/cause.",
+      "artifact": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\cache-prune-planner-20261104\\FIRST-ACTUAL-FAILURES.json",
+        "sha256": "dd9020447f5d3a76dfa308e3f654447a7c9588da4c9750120fb68bec1c787734"
+      },
+      "obligation": "Review immutable v2 actual Windows identity/handle correction, preserve native same-object/full relevant metadata/no alias/hardlink/hash guards; qualify actual Windows failed15 including genuine temp-file native unlink, then inspect a new valid read-only real plan before apply. Do not drop identity fields just to suppress mismatch or upgrade original15/plan STOP."
+    }
+  ],
+  "other_findings": [],
+  "destructive_escape_found_in_reviewed_source": false,
+  "tests_and_static": {
+    "literal_functions": 12,
+    "literal_cases": 15,
+    "pytest_reserved_request_absent": true,
+    "actual_original15": "FIRST-ACTUAL-FAILURES.json says15FAILED33.91s, allheld_file. Original source/test/READY preserved; no original pass claim.",
+    "test_scope": "Explicit tiny isolated local Git/ZIP DATA, synthetic qualified-result records/not real gate acceptance. Test protected-name ZIP-open and source-open deny probes, tamper/traversal/duplicate JSON/RUNNING/archive/wrongresult/hardlink/currentref refusals, and actual one-file native unlink/evidence preservation. Their intended guards are not native-qualified by the failing original run.",
+    "statics": "Stored full-policy Ruff/format and mypy reported0 on pinned config/locks. Static success does not fix native Windows identity failure.",
+    "no_tests_run_by_reviewer": true
+  },
+  "size_and_acceptance": "856-line cache-only one-off cleanup tool plus284-line tests; not PR/source gate or phase acceptance. No broad feature/architecture expansion requested. Zero eligible real snapshots is a valid preserved result after a successful strict plan; an exception is not an empty completed inventory.",
+  "remaining": [
+    "Immutable v2 source proof/native identity review and actual Windows failed15 results; current apply remains BLOCKED.",
+    "Successful new read-only real plan and Root inspection of exact current candidates/preservations/active consumers before hash-bound apply.",
+    "Explicit partial-failure/recovery accounting if apply is interrupted; no automatic resumable cleanup claim.",
+    "Separate exact CURRENT remote blob/mode match and ordinary D-only sync-state operation; no remote action authorized by this receipt alone."
+  ],
+  "actions": "Read exact immutable cache tool/tests/proofs and Root original-failure summary; wrote this own review receipt only. No execution/import of tool/tests, real plan/apply, deletion, Git, native/Docker/router, WT/source/docs/grants changes or reviewer agents."
+}

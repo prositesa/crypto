@@ -1,0 +1,40 @@
+{
+ "label": "P6-PARENT-DEATH-FIRST-X86",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-04T18:44:21.025665+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 62836,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 32.1,
+   "tail": "{\"files\": 2263, \"directories\": 184, \"skipped\": 0}",
+   "files": 2263,
+   "directories": 184,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 3.8,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 4
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

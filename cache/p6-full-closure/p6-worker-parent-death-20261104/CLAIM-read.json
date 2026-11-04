@@ -1,0 +1,8 @@
+{
+  "parent_before_code_claim": "bc0e519f5",
+  "scope": "One new native UID1000 test module/cache only; unchanged helper kernel guards",
+  "helper_source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-safety-owner-current-union1\\source\\deploy\\router\\brain_spawn_helper.py",
+  "helper_sha256": "cd242f9f440fe1fe2b8180d9e747e22d15d9c49df0dbf30271a1fc8c662621fc",
+  "limits": "Isolated coordinator3s pipe/exit guards,8s coordinatoralarm+finallycleanup, outer15s fixture watchdog; no production budget changed",
+  "semantics": "Parent P never reaps W or opens W pidfd; coordinator subreaper owns orphan/zombie wait. Worker pidfd opened only after parentdeath/reap. Parent-alive positive worker exits0 while P alive, then P killed solely for orphan adoption/reap."
+}

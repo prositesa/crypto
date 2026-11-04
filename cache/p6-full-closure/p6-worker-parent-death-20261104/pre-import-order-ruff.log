@@ -1,0 +1,38 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\deploy\test_brain_worker_parent_death.py:11:1
+   |
+ 9 |   # ruff: noqa: INP001 -- Existing tests/unit/deploy is a namespace.
+10 |
+11 | / from __future__ import annotations
+12 | |
+13 | | import ctypes
+14 | | from contextlib import suppress
+15 | | import importlib.util
+16 | | import json
+17 | | import os
+18 | | import select
+19 | | import signal
+20 | | import struct
+21 | | import subprocess
+22 | | import sys
+23 | | from pathlib import Path
+24 | | from typing import TYPE_CHECKING
+25 | |
+26 | | import pytest
+   | |_____________^
+27 |
+28 |   if TYPE_CHECKING:
+   |
+help: Organize imports
+   |
+13 | import ctypes
+   - from contextlib import suppress
+14 | import importlib.util
+--------------------------------------------------------------------------------
+21 | import sys
+22 + from contextlib import suppress
+23 | from pathlib import Path
+   |
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

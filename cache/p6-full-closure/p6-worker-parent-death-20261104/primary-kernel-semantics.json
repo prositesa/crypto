@@ -1,0 +1,21 @@
+{
+  "sources": [
+    {
+      "url": "https://man7.org/linux/man-pages/man2/PR_SET_PDEATHSIG.2const.html",
+      "applied": "Fork clears PDEATHSIG. Setting it after the original parent already died cannot retrospectively signal; the native getppid check must refuse."
+    },
+    {
+      "url": "https://man7.org/linux/man-pages/man2/PR_GET_CHILD_SUBREAPER.2const.html",
+      "applied": "GET uses int* output and returns zero on success. The new fixture independently measures actual subreaper state."
+    },
+    {
+      "url": "https://man7.org/linux/man-pages/man2/PR_SET_CHILD_SUBREAPER.2const.html",
+      "applied": "Nearest living ancestor subreaper adopts orphans and can wait on them."
+    },
+    {
+      "url": "https://man7.org/linux/man-pages/man2/pidfd_open.2.html",
+      "applied": "An unreaped child zombie remains a valid pidfd target when SIGCHLD is default and there is no competing reaper."
+    }
+  ],
+  "scope": "Direct primitive verification only; not Root daemon/startup/uid-drop/PTY/IMAGE/SF1/P0."
+}

@@ -1,0 +1,37 @@
+{
+  "state": "SOURCE_READY_V3_TESTS_PLAN_UNRUN",
+  "base_v2_ready": "024bf4d05e91c7d7bbf96386f87331c50de8eb4e8d129e54f2b50f3e07015e9c",
+  "base_v2_tool": "18f42e8744c717aa405c74de034054c46c4cd61433c9df1f8038d70dd4a67bd1",
+  "base_v2_test": "2d7261620abc63aaecb1ccf2067293783c4b668a53369b0b64ddaed27419d4de",
+  "files": {
+    "prune_snapshots.py": {
+      "sha256": "9f611921696933a13fcb96ce54b1f020b234cd83d84d968253c4b4dc4edeb556",
+      "lines": 892
+    },
+    "test_prune_snapshots.py": {
+      "sha256": "5c7b18823c7d9a0ed906d33c36d8fc93e6da23117a1c0cbe2f65b70bb155d687",
+      "lines": 329
+    }
+  },
+  "statics": {
+    "prune_snapshots.py.ruff": 0,
+    "prune_snapshots.py.format-check": 0,
+    "test_prune_snapshots.py.ruff": 0,
+    "test_prune_snapshots.py.format-check": 0,
+    "mypy": 0
+  },
+  "artifacts": {
+    "actual-longpath-metadata.json": "48ba7da9261d2df764fc82c3b630576ee65daf7855a1e561caf6fc061a20a46f",
+    "prior-fixture-path-lengths.json": "47f7593bf97927031ccbd5ad8e83c7a086c3671f635c453d81e734ef81c62ea2",
+    "ast-proof.json": "840c10ff59452a677c06284647ef4a250f8a68351f95ca45eabc9a7ba9e550c6",
+    "selectors.json": "84d297efc2809350b900f88840983e8610df72885c1cb377da919959194f54a6",
+    "invocation.json": "aea6c2770a4686eef9dfc40808c61506fe9c40c75b998c195f55ced4698a0e48",
+    "static-results.json": "ab6c386b5bdf63ab6cd8531d3907e344eb6506e9453e6b2caafb6fbb81ff611a"
+  },
+  "original_actual_results": "V2 Root17=16PASS1FAIL hardlink LF assertion; original files/logs preserved. Rootplan stopped on real262-character file before deletion.",
+  "new_control_cases": 1,
+  "recommended_next_cases": 2,
+  "author_deletions": 0,
+  "author_tests_or_plan_executed": false,
+  "pending": "ROOT runs failed LF case+new real longpath control, reviews prior16 input bridge, then real conservative plan; any unrelated missing/unreadable input remains STOP/debt. No full cleanup/trading/phase claim."
+}

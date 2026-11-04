@@ -1,0 +1,89 @@
+{
+  "head": "02c4056685dff978ccca55de607f9675b873c48f",
+  "archive_sha256": "b014b0a429a81519afe26fc018a6050c310bc55237cb5256e78293d878434a6f",
+  "file_count": 2045,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "RED_OR_UNQUALIFIED",
+  "label": "P5-FINANCIAL-READ-V3-FIRST-X86",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/service/test_financial_read_wait.py"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-financial-read-v3-first1\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P5-FINANCIAL-READ-V3-FIRST-X86",
+    "--",
+    "tests/unit/service/test_financial_read_wait.py"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 1,
+  "seconds": 155.44131989998277,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P5-FINANCIAL-READ-V3-FIRST-X86",
+    "head": "unknown",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-B failed with exit 1",
+      "failed: tests/unit/service/test_financial_read_wait.py::test_bounded_reads_match_legacy_and_zero_argument_native_fences_still_publish"
+    ],
+    "started_utc": "2026-11-04T18:09:51.681262+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 146640,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 32.5,
+        "tail": "{\"files\": 2045, \"directories\": 183, \"skipped\": 0}",
+        "files": 2045,
+        "directories": 183,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 4.0,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 108.3,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1,
+            "passed": 11
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/service/test_financial_read_wait.py::test_bounded_reads_match_legacy_and_zero_argument_native_fences_still_publish",
+              "kind": "failed",
+              "fingerprint": "54b6e0e784bc47b67f351516f426b4e38554074a444a615cd4c3930f9779578a",
+              "lines": [
+                "E                   TimeoutError"
+              ]
+            }
+          ],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": false,
+  "log_sha256": "7353d2e182ad9be9fff83f32fc9ec208b2703d507e773ec6d6e1639acf0351d7"
+}

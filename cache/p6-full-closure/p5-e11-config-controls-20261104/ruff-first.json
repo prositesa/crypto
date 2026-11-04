@@ -1,0 +1,116 @@
+[
+  {
+    "file": "src/trader/config/keys.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "file": "src/trader/config/keys.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "file": "src/trader/config/deferred.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "file": "src/trader/config/deferred.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "file": "src/trader/config/registry.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "file": "src/trader/config/registry.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "file": "src/trader/config/consistency.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "file": "src/trader/config/consistency.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "file": "tests/unit/config/test_e11_control_keys.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 1,
+    "stdout": "runtime-import-in-type-checking-block: Move import `trader.config.rows.ActorRef` out of type-checking block. Import is used for more than type hinting.\n   --> tests\\unit\\config\\test_e11_control_keys.py:18:36\n    |\n 17 | if TYPE_CHECKING:\n 18 |     from trader.config.rows import ActorRef\n    |                                    ^^^^^^^^\n 19 |\n 20 | DEFAULTS: Final[dict[str, object]] = {\n    |\n   ::: tests\\unit\\config\\test_e11_control_keys.py:118:83\n    |\n117 | @pytest.mark.parametrize(\"actor\", [SYSTEM, GOVERNOR])\n118 | def test_manual_switch_accepts_only_human_rows_including_refusal_of_system(actor: ActorRef) -> None:\n    |                                                                                   -------- Used at runtime here\n119 |     key = default_registry().resolve(\"exec.manual.symbol_lock\")\n120 |     rule = default_registry().rule_for(key.name)\n    |\nhelp: Move out of type-checking block\n\nFound 1 error.\nNo fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).\n",
+    "stderr": ""
+  },
+  {
+    "file": "tests/unit/config/test_e11_control_keys.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "file": "tests/unit/config/test_properties.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "file": "tests/unit/config/test_properties.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+]

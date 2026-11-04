@@ -1,0 +1,64 @@
+{
+  "schema": "same-integrated-cache-prune-longpath-fixture-review-v3",
+  "reviewer": "/root/p7_integrated_review",
+  "reviewed_utc": "2026-11-04T18:54:33.742902+00:00",
+  "state": "BOUNDED_V3_SOURCE_AND_HOST_INPUT_BRIDGE_CLOSED_BROAD_PLAN_UNCLASSIFIED_NOT_APPLY_READY",
+  "source_closed": true,
+  "apply_ready": false,
+  "merge_ready": false,
+  "phase_acceptance": false,
+  "SOURCE_READY_sha256": "009512d54f419e1849febc5fcea647659d4f99b3cff14c5e7519b84b5f00cd26",
+  "source_pins": {
+    "prune_snapshots.py": {
+      "sha256": "9f611921696933a13fcb96ce54b1f020b234cd83d84d968253c4b4dc4edeb556",
+      "lines": 892
+    },
+    "test_prune_snapshots.py": {
+      "sha256": "5c7b18823c7d9a0ed906d33c36d8fc93e6da23117a1c0cbe2f65b70bb155d687",
+      "lines": 329
+    }
+  },
+  "predecessor_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\cache-prune-planner-20261104\\v2-stat-repair\\INTEGRATED-SOURCE-REVIEW.json",
+    "sha256": "b32a1a552851ea8c1d7abce857c52c28b06f87805e24637db0b4f92e9972a64c"
+  },
+  "findings": [],
+  "source_delta": "Independent whole-tool AST normalization matches only native_path +WIN32_PATH_LIMIT260 and6 declared syscall-argument/traversal methods. All identity, scope, protected-name/no-read, source/ZIP/Git/qualification, per-file handle disposition, journal and remote proposal policy remains exact. Native extended spelling is used only on Windows logical absolute drive paths >=260 after existing containment/component/ancestor guards; short and POSIX arguments unchanged. No UNC/relative/dotdot allowance, swallowed errors, scope expansion or DELETE fallback.",
+  "fixture_delta": "One ordinary.py fixture creation changes write_text LF to exact write_bytes LF. Entire old test-module AST exact after normalizing only that statement and removing one additive long-path test. No old assert/decorator/parameter/body relaxed; hardlink expected bVALUE LF remains unchanged. Original failure was CRLF-vs-LF fixture assertion after correct hardlink refusal.",
+  "host_controls": {
+    "v2_actual": {
+      "XML_sha256": "58a79d1ad16c96ef836df2e5a197aec4697e6c80045d308cc71e49f7c5aa6692",
+      "log_sha256": "eb1848a3a31355977edcb0544720a054aef527c3aca9076f1d2964b0209c5ff1",
+      "outcomes": "16PASS1FAIL: exact hardlink final LF assertion",
+      "original_15FAIL_and_v2_result_preserved": true
+    },
+    "v3_actual": {
+      "XML_sha256": "d48d4a6adc629a2ef59584695cbb0d3b9db46ca69e8fff5253a0a2e788a52bed",
+      "log_sha256": "5a788ab5699d1f3702bef718d545b59c2d5d3c83cbb54297ed68a592c766f8b9",
+      "outcomes": "2PASS: failed hardlink + new real long-path held read/missing-leaf refusal",
+      "case_names": [
+        "test_hardlinked_copy_is_refused_and_foreign_alias_preserved",
+        "test_real_long_path_is_read_and_missing_leaf_is_not_ignored"
+      ]
+    },
+    "continuity": "Retained16 +currentchanged/new2, NEVER a fresh18 run. Prior fixed fixture syscall argument bounds<=184, so the >=260 native-prefix branch cannot execute in those16. Original source/manifest/Git+ZIP hashes are generated consistently from the same fixture file; LF normalization changes their generated values together without changing comparison truth. Most negative guards reject before file-body verification or overwrite the fixture before reading; exact-source/native-unlink tests use dynamically generated matching Git/ZIP/current-body hashes rather than static CRLF literals. Only failed hardlink literal ending needed new execution. Current2 checks retain hardlink refusal and exercise actual long held read, with no mocked native identities.",
+    "limits": "Development Windows tiny isolated Git/ZIP fixtures only, no production/native-role/phase gate. New long-path control reads but DOES NOT execute long-path native handle deletion; no long-path apply/disposition acceptance inferred. Short-path actual native unlink remains qualified by retained16 unchanged syscall branch."
+  },
+  "actual_broad_plan_stop": {
+    "source": "Root terminal message for run43926",
+    "operation": "snapshot -> document(manifest_path)",
+    "failure": "metadata is not an object",
+    "classification": "Unsupported historical metadata remains UNCLASSIFIED. This is STOP, not successful zero-candidate inventory; no complete usable plan exists.",
+    "sourceplanner_apply_used": false,
+    "deletions_from_sourceplanner": false,
+    "artifact_path": "Root did not provide a sealed STOP-log path in this packet at review; preserve this provenance as parent-reported terminal outcome, not an independently replayed plan.",
+    "next": "No further cleanup framework/source expansion. Root user priority returned to Phases5/6; retain original/generated-cache cleanup evidence separately."
+  },
+  "preserved_limits": [
+    "Original15FAIL/first identitySTOP, v2hardlinkFAIL, v3broad planSTOP remain historical unchanged.",
+    "Sourceplanner apply NOTREADY and unused; no hashes/candidate list/active inspection certified from an incomplete plan.",
+    "Explicit no automatic partial-resume guarantee and separate CURRENT remote blob+mode/D-only requirement remain unchanged; no remote deletion qualification.",
+    "No broader cache deletion, product source/secret/history/Git mutation, trading/phase/native-role acceptance or sourceplanner whole-gate GREEN."
+  ],
+  "actions": "Read immutable source/delta/metadata/XML/log hashes, wrote own cache review only. No tool/project import, tests/native/Git/Docker/router/real plan/apply/deletion or tracked mutation."
+}

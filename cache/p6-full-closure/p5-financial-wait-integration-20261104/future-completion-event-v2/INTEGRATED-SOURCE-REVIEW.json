@@ -1,0 +1,165 @@
+{
+  "schema": "same-integrated-financial-read-wait-source-review-v1",
+  "reviewer": "/root/p7_integrated_review",
+  "state": "OPEN_STATIC_CAUSAL_MUTABLE_READ_BUDGET_BYPASS",
+  "source_closed": false,
+  "merge_ready": false,
+  "phase_acceptance": false,
+  "SOURCE_READY_sha256": "61e3f16abdf118a81e6f34149ce80c07b3271fc0db610f77ad601cee59ea9252",
+  "source_pins": {
+    "src/trader/execution/oms.py": {
+      "sha256": "abdacfae181630aaa47f8d6394dcaca706ee475fabaf20538b69849de87cb0d4",
+      "before_sha256": "f74e6c37263e41739b07de68b22bb62f7dbbe6e4980f51f33e14eacb78094333"
+    },
+    "src/trader/store/repos/risk_publication.py": {
+      "sha256": "ab2b7c8cd7e4b0ce8c107fe499e77060158907bb8d1870e8f8c713366a09fe4c",
+      "before_sha256": "07dd87807ec5b2d1746642cb785467bcccdda1e2a3a22b90ea1f457ac7448f05"
+    },
+    "tests/unit/service/test_financial_read_wait.py": {
+      "sha256": "d9da52d83aa3dc7d82ef15194174986e658e04653632fe8d90d52184e0978a8b",
+      "before_sha256": null
+    }
+  },
+  "independent_AST": {
+    "src/trader/execution/oms.py": {
+      "changed_existing_functions": [
+        "OMS.prepare_fill",
+        "OMS.prepare_order_outcome",
+        "OMS.verify_native_owner"
+      ],
+      "all_other_existing_function_AST_exact": true,
+      "original_definitions": 36
+    },
+    "src/trader/store/repos/risk_publication.py": {
+      "changed_existing_functions": [
+        "RiskPublicationRepository.head_digest",
+        "RiskPublicationRepository.load"
+      ],
+      "all_other_existing_function_AST_exact": true,
+      "original_definitions": 32
+    }
+  },
+  "readonly17_pins_verified": {
+    "pyproject.toml": "ce01fa674d0aaeaeabf70686ed79059981547f4b208a4de8b149c80662582ee6",
+    "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+    "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46",
+    "src/trader/execution/oms.py": "f74e6c37263e41739b07de68b22bb62f7dbbe6e4980f51f33e14eacb78094333",
+    "src/trader/store/repos/risk_publication.py": "07dd87807ec5b2d1746642cb785467bcccdda1e2a3a22b90ea1f457ac7448f05",
+    "src/trader/store/writer_thread.py": "f2220c640c3e935731ce78ac45b12288583648f1e4ca66f045ddf29a1221ee56",
+    "src/trader/store/journal_db.py": "b830f34faf0b43bcb6e16a703e7bbf667ec3931bd746fad2d643dd29b2008226",
+    "src/trader/store/migrate.py": "3639c6704e5fdd79efeb01ee21f93629633229c0fe0db028a617eaeb1fa96bfd",
+    "src/trader/sys/service/oms_publication.py": "cf5b4abfbe6ea7dd966e201868c8cdade1f5f28e50825e3476989f2d84cdacf2",
+    "src/trader/sys/service/risk_wiring.py": "e5299b766c87f9f2dc87b4e604a522e9ac08fdca61c4d8567e52956a26e5aa0f",
+    "src/trader/risk/durable_repository.py": "73c663c37792ef4124ac7740c95fb8a86e28e87a797566b4d0d9c2f44344567b",
+    "src/trader/execution/engine.py": "64ab29f758f21ed6bf5503c3727e89173f56ee33541eaa8e2cecc4276fc64c58",
+    "tests/unit/execution/test_native_oms_outcome.py": "09df673329a000e47966d783b3fe6b05c90b222c300b529d39e02d88854721b5",
+    "tests/unit/execution/test_oms.py": "ee4d3fd4509580f2048a6734a567f5845504f0d591511015f49254e523f79a0d",
+    "tests/unit/execution/test_oms_fills.py": "80724d1791a147eebf5e37977e0ba657ee9d41108f7bb91ffbdde12efedb08ba",
+    "tests/unit/execution/test_reservations_handoff.py": "bc8cf1986fc2d3e8f2b12e9d05aae72d1d7c4aaaed939282c4e3d66612175649",
+    "src/trader/config/keys.py": "53811d7de2f3dc5a01963ebaee32f4e70d2a4e2c3e8ede093c48594a122bafa1"
+  },
+  "actual_source_test_diff": 206,
+  "plus_four_coord_prospective": 210,
+  "literal_new_cases": {
+    "test_existing_oms_prepare_cannot_wait_forever_on_real_blocked_writer": 1,
+    "test_explicit_read_only_waits_return_without_publication_or_row_effects": 3,
+    "test_read_budget_is_native_positive_and_never_a_default_or_boolean": 4,
+    "test_bounded_reads_match_legacy_and_zero_argument_native_fences_still_publish": 1
+  },
+  "scope": "Only original OMS metadata/prepare reads and explicit optional repository head/load read wait. All financial transactions/publish/postcommit/root-lock/RAM-swap paths remain original and may still wait; this is not whole financial operation deadline, SQLite busy timeout, rollback, Engine/runtime/factory or actual native roles acceptance.",
+  "findings": [
+    {
+      "id": "P5-FINANCIAL-READ-WAIT-01",
+      "severity": "MAJOR",
+      "status": "STATIC_CAUSAL_PATH_NEEDS_NATIVE_WITNESS",
+      "title": "Mutable DbJournal timeout can disable or silently widen the new prepare wait",
+      "source_refs": [
+        {
+          "path": "src/trader/execution/oms.py",
+          "sha256": "abdacfae181630aaa47f8d6394dcaca706ee475fabaf20538b69849de87cb0d4",
+          "functions": [
+            "OMS.prepare_fill",
+            "OMS.prepare_order_outcome",
+            "OMS.verify_native_owner"
+          ],
+          "lines": [
+            365,
+            379,
+            529
+          ]
+        },
+        {
+          "path": "src/trader/store/journal_db.py",
+          "sha256": "b830f34faf0b43bcb6e16a703e7bbf667ec3931bd746fad2d643dd29b2008226",
+          "function": "DbJournal.__init__"
+        }
+      ],
+      "causal_path": "DbJournal is mutable; constructor validates positive timeout once then assigns self.timeout_ms. OMS keeps the same journal, without a captured budget pin. Each prepare reads current self._journal.timeout_ms. Changing the actual originally500 journal field to None is accepted by optional verify_native_owner default path and later original_writer.call zeroarg path, restoring unbounded waiting. A larger positive field value silently widens it. Native owner/method identity checks do not establish unchanged budget. Boolean/nonpositive explicit arguments are refused, but do not cover None drift or positive widening.",
+      "limits": "Read-bound availability/contract issue under existing mutable owner/budget drift scope. No claim of actual financial commit, unauthorized write, rollback, Root success or native reproduction. Current packet new9 lacks this drift witness; baseline1 against old source establishes a separate unbounded-read cause only after actual execution.",
+      "minimal_safe_obligation": "Capture the original actual DbJournal read budget at its owned binding boundary and refuse non-native/kind/value changes before metadata/prepare I/O. None is legitimate only for deliberate legacy zeroarg financial fences, not a corrupted prepare budget. Do not equate it with SQLite busy_timeout_ms. Any required shape/seal/source lease extension is Root-owned.",
+      "critical_repair_constraint": "Do not introduce new budget-drift rejection or a finite wait into zeroarg financial publish/postcommit verify paths after durable commit. That could release/fail publication before RAM swap. Read-only drift checking must be separated from unchanged durable write/postcommit semantics.",
+      "required_control": "Root test-first actual native journal initially500; mutate only its budget to None and a larger positive value, with actual held writer/no write, and require immediate explicit refusal/pre-I/O unchanged budget enforcement. Preserve original/read-source witnesses and cleanup; no source edit or test execution by reviewer."
+    }
+  ],
+  "qualified_source_observations": {
+    "financial_write_closure": "All functions except exact three OMS/two repository read functions retain full original AST. Native financial publication entry/payload/transaction methods, postcommit verify and RAM publication lock ownership are unchanged. risk_wiring/durable_repository/oms_publication bytes are held by17-input proof.",
+    "zeroarg_defaults": "Repository head_digest/load defaultNone branches execute identical original WriterThread.call shape; OMS verify_native_owner defaultNone still operation(require_full) without finite argument. NativeFinancialStore binding still captures actual methods; native_method_matches requires exact MethodType owner/__func__, and optional keyword signatures continue to accept zeroargs.",
+    "nested_writer": "OMS finite read validation rejects bool/nonpositive explicit values before call. Actual writer-thread identity converts only nested metadata read to original inline zeroarg path to avoid BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF. This is not new permission or off-thread financial execution.",
+    "repository_argument_validation": "Optional explicit head/load finite values flow to original WriterThread.call, which validates nativepositive values before queueing. None deliberately retains old unbounded financial path. No new persistent budget/default/state/grant is added there.",
+    "prepared_capability": "Original prepare read body and postread owner checks remain; capability is issued only after caller observes successful read completion. A timed-out caller cannot issue from the late result. Existing zeroarg NativeOmsPublication prechecks remain intentionally outside this bounded-read goal, so whole fill/outcome duration is not bounded by the new prepare change."
+  },
+  "test_and_late_completion_review": {
+    "observer_v2": "Returned Event is set by the actual concurrent Future done callback, so returned event implies Future terminal; no worker-finally-before-Future.done race. Full baseline module exact same current test hash, prior v1 original bytes retained unexecuted.",
+    "fixture": "Actual real single WriterThread is held by Event. One-second watchdog observes existing500ms caller wait and fixture scheduling only; it adds no production grace/default. Root must qualify actual baseline preconditions/failure, not infer native failure from source.",
+    "late_read": "WriterThread.call timeout does not cancel/preempt queued or running job. Test finally releases real blocker; later actual stored_order/audit/outbox/financial reads on that same writer serialize behind late work, and fixture owner close drains it. No transaction cancellation/rollback or completed cleanup is inferred from reader Future terminal alone.",
+    "new9_scope": "Original prepare baseline1, outcome/head/load3, bad native arg4 and successful legacy/full financial publication duplicate1. Business/DB fixture facts DATA; no exchange/sender/approval/native UID proof. No new async runtime owner or untrusted admission queue is implemented."
+  },
+  "remaining": [
+    "Concrete captured-budget drift witness/remedy under Root claim; preserve zeroarg postcommit write closure.",
+    "Actual original-source baseline1 then exact candidate/new9 plus genuinely affected old OMS/native-financial read/write/architecture scopes; none run by reviewer.",
+    "Current source/config/metadata-inclusiveCORE400 (provisional206+4), full required gate/independent final result review/verified merge.",
+    "Whole financial wait/owned coordinator/late-job admission/lease, Engine/Guard/Recon/Bus/intake/effects/factory/actual native roles/target/SI9/P0/full phases remain OPEN."
+  ],
+  "actions": "Frozen source/AST/hash only; no project imports/tests/Git/native/Docker/WT/source/docs/grant mutation or agents.",
+  "review_only_stops": "One bounded source-display range exceeded the short oms_publication file; corrected exact-file read, no source/native action.",
+  "successor_source_remedy_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-financial-wait-integration-20261104\\captured-read-budget-v3\\INTEGRATED-SOURCE-REVIEW.json",
+    "sha256": "de1eef39fcd3c4165d8da967db17208d03b6d2dfae79853685ad291dcc895eb0",
+    "bounded_source_closed": true,
+    "MAJOR_status": "OPEN_PENDING_V2_DRIFT_CAUSAL_RED_AND_REPAIRED_NATIVE",
+    "original_v2_and_original_causal1_not_upgraded": true
+  },
+  "original_baseline_actual": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-financial-read-baseline1\\P5-FINANCIAL-READ-ORIGINAL-CAUSAL-ARM-router-result.json",
+    "result_sha256": "03a6a1d33fe831060ba5fececade8f9dabbf0db54c02ef292ca13a75f9228999",
+    "head": "73a04a3cdead77487e6607b354ca16a1871df574",
+    "Git_files": 2045,
+    "ZIP_sha256": "d33934d2aaee06189f25c0b97a87fbfc5811d1ab9346131f33e1ee92449c533b",
+    "manifest_sha256": "6d73b3c0ceb08e1acdcb8d2c1f92e67942e79befa4565c1eafcca9563a398288",
+    "execution_files": 2045,
+    "pack_sha256": "39cdbdfdba97fde13c6ca0c095507b2087426a2e9b0e126c4e0468f5bfa1aea4",
+    "raw_sha256": "a686e1500b9a1c3779d01e580e569a313455a1eab921b1dacd5f6c81c7b43e8d",
+    "outcomes": {
+      "failed": 1
+    },
+    "job": {
+      "schema": "linux-gate-router-job-v1",
+      "label": "P5-FINANCIAL-READ-ORIGINAL-CAUSAL-ARM",
+      "mode": "pytest",
+      "leg": "B",
+      "args": [
+        "tests/unit/service/test_financial_read_wait.py::test_existing_oms_prepare_cannot_wait_forever_on_real_blocked_writer"
+      ],
+      "venv": "de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817",
+      "files": 2045
+    },
+    "all_expected_member_bytes_verified": true,
+    "all_included_ZIP_member_bytes_verified": true,
+    "source_after": [],
+    "remote_removed": true,
+    "inner_head": "unknown",
+    "original_qualified_flag": false,
+    "excluded_body_read": false,
+    "execution_projection_excludes": []
+  }
+}

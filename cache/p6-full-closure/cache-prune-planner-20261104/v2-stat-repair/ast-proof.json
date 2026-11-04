@@ -1,0 +1,20 @@
+{
+  "changed_existing_functions": [
+    "Planner.apply",
+    "held_file",
+    "verify_unlink_file"
+  ],
+  "added_function": "path_fd_match",
+  "all_other_tool_ast_exact": true,
+  "identity_function_full_fields_ast_exact": true,
+  "all_original_test_module_ast_exact_after_removing_two_additive_tests": true,
+  "old_functions": 12,
+  "old_cases": 15,
+  "total_functions": 14,
+  "total_cases": 17,
+  "reserved_request_absent": true,
+  "field_fences": "Full lstat/path and full fstat/FD identities remain independent pre/post fences, including each native ctime. Win cross-correlation retains dev/ino/mode/nlink/uid/gid/size/mtime and adds required native birthtime; POSIX cross-correlation still includes ctime. No alias/path/readonly/member/policy/Git/expiry/credential guards changed.",
+  "native_measurement": "actual-win-stat-fstat.json: only ctime differs in measured path vs fd representations; no body read or metadata substitution.",
+  "tool_ast_sha256": "d3ef393f5ad3f7080df6c23b9f2edfc48395d00e25d95bedd3ce3e0de4aad15c",
+  "tests_ast_sha256": "4ea9ac98c52cdb9dc52fb06fa0cc893ad357a71d85ec3a0fe31e6e089abc4aba"
+}

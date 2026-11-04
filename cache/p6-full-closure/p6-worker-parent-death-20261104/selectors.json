@@ -1,0 +1,24 @@
+{
+  "selectors": [
+    "tests/unit/deploy/test_brain_worker_parent_death.py::test_native_worker_parent_death_guard_in_isolated_coordinator"
+  ],
+  "functions": 1,
+  "cases": 4,
+  "parametrize": [
+    {
+      "function": "test_native_worker_parent_death_guard_in_isolated_coordinator",
+      "names": "case",
+      "values": [
+        "alive",
+        "before-guard",
+        "after-guard-before-pidfd",
+        "wrong-parent"
+      ],
+      "count": 4
+    }
+  ],
+  "imports_executed_for_preflight": false,
+  "reserved_request_absent": true,
+  "native_results": "UNRUN",
+  "old_scope_to_replay": []
+}

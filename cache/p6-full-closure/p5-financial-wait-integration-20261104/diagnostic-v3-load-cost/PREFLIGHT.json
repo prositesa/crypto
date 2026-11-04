@@ -1,0 +1,14 @@
+{
+  "scope": "ROOT diagnostic-only authorization after EntryAdmission3e1b freeze; no optimizer or acceptance claim",
+  "source": "Frozen actual failed V3 source02c4056685dff978ccca55de607f9675b873c48f; 11PASS1FAIL on BOTH native legs; original500ms/all12cases/assertions preserved",
+  "pins": {
+    "src/trader/execution/oms.py": "e1a448d4aae9bdf359f96a8d8da610e5a9b3920df8cedfd16407c81c201ce634",
+    "src/trader/store/repos/risk_publication.py": "ab2b7c8cd7e4b0ce8c107fe499e77060158907bb8d1870e8f8c713366a09fe4c",
+    "src/trader/risk/durable_state.py": "496c273d3c1b7a8b31bef904e0d19e7379f17f6759adcd65a059d20ef490aef3",
+    "src/trader/store/writer_thread.py": "f2220c640c3e935731ce78ac45b12288583648f1e4ca66f045ddf29a1221ee56",
+    "tests/unit/service/test_financial_read_wait.py": "bcdaaf06591c6507ce511233f9bb33f286ea85671c3635a52f8cc0094ef21bf1"
+  },
+  "logs": "Original .cache/p5-financial-read-v3-first1/P5-FINANCIAL-READ-V3-FIRST-{ARM-router,X86}.log unchanged; not copied whole cache",
+  "candidate_hypothesis": "load performs full canonical encode+decode under caller500ms, but no worker-stage timing yet; do not call hypothesis root cause",
+  "timing_status": "TEST-ONLY UNQUALIFIED instrumentation may alter native seals/scheduling. Every wrapper must delegate complete original operation; passing test or worker durations are never production gate evidence."
+}

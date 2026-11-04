@@ -1,0 +1,20 @@
+{
+  "state": "SOURCE_REPAIRED_NATIVE_PENDING",
+  "original_sha256": "589fe55793fe4ee59b60b1b2579ddffccc115908eb982c4061cc7a050bf2ea0e",
+  "new_sha256": "4de565631c458797a850b980e2467a42e4624a72009bde5aa9a52460b5f1eba9",
+  "all_original_assertions_retained": true,
+  "other_function_AST_exact": true,
+  "original_native": {
+    "x86": "4PASS0ddc3421",
+    "arm": "4FAIL889f8a54"
+  },
+  "cause": "ENOENT at finally proc-child census. The trace does not establish kernel config or previous body success.",
+  "new_oracle": "After actual known-positive-PID cleanup, native waitpid(-1,WNOHANG) must raise ECHILD. Returned0 orpositive fails. Available proc census still discovers adopted children. No missing proc path can imply empty success.",
+  "limitation": "If proc census is unavailable, an unreported live orphan is detected as failure but cannot be identified/killed by this fixture. Early birth-report initialization cleanup remains unqualified debt; full Root/IMAGE/P0/phase not accepted.",
+  "checks": {
+    "ruff": 0,
+    "format": 0,
+    "mypy": 0
+  },
+  "first_static_stops": "Line wrap/PT017 repaired without assertion loss; explicit optional children annotation repairs mypy. Original failure outputs preserved in session."
+}

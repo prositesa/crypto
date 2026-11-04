@@ -1,0 +1,104 @@
+{
+  "status": "SOURCE_READY_STATIC_ONLY; FINAL_WHOLE_DIFF_UNMEASURED",
+  "claim": "ROOT c7975cd26 / native_ej_existing / win-naji; two NEW file leases claimed before code, cache-only",
+  "effective_scope": "P5a370 E4/E11/E17 AM3/AM5; existing actual ExecEngine EntryAdmission/AdmittedEntry Protocols implemented nominally and strict-mypy checked",
+  "files": {
+    "src/trader/sys/service/entry_admission.py": {
+      "sha256": "c20636b2424276b46c9c1a8a6ce94fc97b7f9ba5d421bbc7ed954c52e5668538",
+      "bytes": 5835,
+      "new_lines": 135,
+      "original": "ABSENT; NEW only",
+      "module_AST_sha256": "ffe5b83b2255322242b333594811ad4881927543951b9a1b975140a19c265484"
+    },
+    "tests/unit/service/test_entry_admission.py": {
+      "sha256": "405a62bd789c6846979564aeb9a26da85a559ebc1edf43117afa32c12e9dfefe",
+      "bytes": 9612,
+      "new_lines": 237,
+      "original": "ABSENT; NEW only",
+      "module_AST_sha256": "3e977c79d513934dff24a84ad8a60df168f8f9b2d10683c33916c2b76e44b77d"
+    }
+  },
+  "behaviour": [
+    "Actual SAME ExecutionStoreRuntime Writer/Clock, RiskEngine repository and NativeEntryPublication bindings; native original prepare/commit method identity checked. Closed/foreign inputs fail before native publication.",
+    "Original async-with prepare_entry remains in SAME caller task/thread and real book admission; wrapper only exposes original approval/refusal while actual prepared lease remains live. No evaluate, prepared issuer/retirement replacement, forged approval or TX1 offload.",
+    "Initial genuine risk refusal is committed through original native commit(prepared,None) BEFORE yielding, since ExecEngine reads refusal and exits without invoking commit. No dispatch/order row is invented.",
+    "Approved TX1 delegates the original complete atomic native publication. Only actual EntryCommitted maps to None; CashBudgetRejected returns its actual RiskCode reason or existing CALC_FAILURE fallback, matching RiskEngine._settle; Stale maps CALC_FAILURE per RK-14. Native exceptions propagate and one attempt cannot be repeated after an unknown exception."
+  ],
+  "checks": {
+    "Ruff": "4 check/format GREEN, ruff-third.json",
+    "mypy": "strict 2 files GREEN, mypy-third.json/log",
+    "native": "NOT RUN",
+    "independent_review": "OPEN",
+    "preserved_failures": [
+      "ruff-first.json SQL construction/loop variable, mypy-first repository protocol typing",
+      "ruff-second.json long literal; original literal semantics kept, wrapped only"
+    ]
+  },
+  "proofs": {
+    "PREFLIGHT_sha256": "235f229a6a65f9913d514089414d7d35b4229a0b221c401877aad14f1bd8f1f4",
+    "PROOF_sha256": "887a6f1f7fd034e3acee60692ca242ca0c9fdd20ebfe10c3e6ffe122c0ac94e4"
+  },
+  "selectors": [
+    {
+      "selector": "tests/unit/service/test_entry_admission.py::test_actual_tx1_projects_approval_and_commits_one_full_unit_without_sending",
+      "cases": 1,
+      "literal_dimensions": []
+    },
+    {
+      "selector": "tests/unit/service/test_entry_admission.py::test_real_risk_refusal_is_published_before_engine_can_exit_the_context",
+      "cases": 1,
+      "literal_dimensions": []
+    },
+    {
+      "selector": "tests/unit/service/test_entry_admission.py::test_actual_clock_publication_stales_preparation_and_never_reports_tx1_success",
+      "cases": 1,
+      "literal_dimensions": []
+    },
+    {
+      "selector": "tests/unit/service/test_entry_admission.py::test_actual_foreign_owners_or_equal_reading_clock_cannot_enter_publication",
+      "cases": 4,
+      "literal_dimensions": [
+        {
+          "names": "foreign",
+          "values": [
+            "store",
+            "engine",
+            "publication",
+            "clock"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/service/test_entry_admission.py::test_original_task_thread_cancellation_and_context_lifetimes_are_not_replaced",
+      "cases": 5,
+      "literal_dimensions": [
+        {
+          "names": "fault",
+          "values": [
+            "other_task",
+            "other_thread",
+            "closed",
+            "cancel",
+            "after_context"
+          ]
+        }
+      ]
+    }
+  ],
+  "size": {
+    "actual_new_source_test_lines": 372,
+    "new_support_files": 0,
+    "required_ROOT_tracked_coordination": "docs/HANDOFF.md diff not measured by child; Root final actual Git diff <=400 is authoritative",
+    "remaining_headroom": 28,
+    "final_size_accepted": false
+  },
+  "debts": [
+    "Original native prepare/check/TX1 writer waits are synchronous and can block caller event loop. Whole-Engine finite job/task/loop ownership is NOT solved by this bridge.",
+    "No genuine native CashBudgetRejected witness yet; mapping follows existing _settle only. No new cash refusal audit is fabricated; future Engine handling of original result contract remains OPEN.",
+    "close stops exposure/publication; original contexts must still exit and retire leases before owning service disposes borrowed Store. No active-context drain/physical cleanup claim.",
+    "Actual native Engine/intake/precondition/plan/venue/Factory/startup wiring and complete runtime configuration/budget binding remain OPEN. No network/send/LIVE authority added.",
+    "Root native x86/ARM/architecture/gates/mutations/integrated review/merge/release/deployment/phase closure OPEN."
+  ],
+  "next": "Root adopts exact two files, validates source identity/selectors and actual whole tracked diff, runs native focused current-input scope, independently reviews and qualifies composition/gates. No phase closure claim."
+}

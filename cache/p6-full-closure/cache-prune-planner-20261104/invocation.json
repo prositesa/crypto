@@ -1,0 +1,37 @@
+{
+  "plan_argv": [
+    "C:/Python314/python.exe",
+    "-I",
+    "-B",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\cache-prune-planner-20261104\\prune_snapshots.py",
+    "plan",
+    "--id",
+    "old-20261104-1"
+  ],
+  "plan_report": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\cache-prune-planner-20261104\\plan-old-20261104-1.json",
+  "apply_argv": [
+    "C:/Python314/python.exe",
+    "-I",
+    "-B",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\cache-prune-planner-20261104\\prune_snapshots.py",
+    "apply",
+    "--id",
+    "old-20261104-1",
+    "--sha256",
+    "<EXACT_SHA_FROM_INSPECTED_PLAN>",
+    "--ack",
+    "ROOT_REVIEWED_REDUNDANT_GIT_SNAPSHOTS"
+  ],
+  "apply_receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\cache-prune-planner-20261104\\apply-old-20261104-1.jsonl",
+  "tests_argv": [
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+    "-I",
+    "-B",
+    "-m",
+    "pytest",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\cache-prune-planner-20261104\\test_prune_snapshots.py",
+    "-q"
+  ],
+  "execution_owner": "ROOT only; no command above executed by author",
+  "review_required_before_apply": true
+}

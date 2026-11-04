@@ -1,0 +1,33 @@
+--- v1/test_prune_snapshots.py
++++ v2/test_prune_snapshots.py
+@@ -282,3 +282,30 @@
+     plan = planner.plan()
+     assert plan["files"] == 0
+     assert (folder / "source/ordinary.py").is_file()
++
++
++def test_native_path_and_fd_time_baselines_allow_real_unchanged_file_read(tmp_path: Path) -> None:
++    path = tmp_path / "owned.DATA"
++    path.write_bytes(b"unchanged")
++    before = path.lstat()
++    os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns + 100_000_000))
++    before = path.lstat()
++    with tool.held_file(path) as stream:
++        opened = os.fstat(stream.fileno())
++        assert tool.path_fd_match(before, opened)
++        assert stream.read() == b"unchanged"
++    assert tool.identity(path.lstat()) == tool.identity(before)
++
++
++def test_real_mutation_during_held_read_still_refuses(tmp_path: Path) -> None:
++    path = tmp_path / "owned.DATA"
++    path.write_bytes(b"original")
++
++    def read_and_mutate() -> None:
++        with tool.held_file(path) as stream:
++            assert stream.read() == b"original"
++            path.write_bytes(b"different real content length")
++
++    with pytest.raises(tool.StopError, match="file changed while read"):
++        read_and_mutate()
++    assert path.read_bytes() == b"different real content length"

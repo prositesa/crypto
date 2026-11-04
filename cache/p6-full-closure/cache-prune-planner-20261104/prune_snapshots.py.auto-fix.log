@@ -1,0 +1,263 @@
+typing-only-standard-library-import: Move standard library import `collections.abc.Iterator` into a type-checking block
+  --> tools\prune_snapshots.py:21:29
+   |
+19 | import subprocess
+20 | import zipfile
+21 | from collections.abc import Iterator
+   |                             ^^^^^^^^
+22 | from contextlib import ExitStack, contextmanager
+23 | from dataclasses import dataclass
+   |
+help: Move into type-checking block
+
+line-too-long: Line too long (105 > 100)
+  --> tools\prune_snapshots.py:86:101
+   |
+84 |                 "secrets", "evidence", "id_rsa", "id_ed25519"}
+85 |                 or (name.startswith("bootstrap") and name.endswith(".toml"))
+86 |                 or any(word in name for word in ("privatekey", "private_key", "credential", "transcript",
+   |                                                                                                     ^^^^^
+87 |                                                  "password", "passphrase", "secret", "auth", "token"))
+88 |                 or name.endswith((".pem", ".key", ".p12", ".pfx", ".jks"))):
+   |
+
+line-too-long: Line too long (102 > 100)
+  --> tools\prune_snapshots.py:87:101
+   |
+85 |                 or (name.startswith("bootstrap") and name.endswith(".toml"))
+86 |                 or any(word in name for word in ("privatekey", "private_key", "credential", "transcript",
+87 |                                                  "password", "passphrase", "secret", "auth", "token"))
+   |                                                                                                     ^^
+88 |                 or name.endswith((".pem", ".key", ".p12", ".pfx", ".jks"))):
+89 |             return True
+   |
+
+line-too-long: Line too long (114 > 100)
+   --> tools\prune_snapshots.py:124:101
+    |
+122 |             raise StopError("file changed at open")
+123 |         yield stream
+124 |         if identity(os.fstat(stream.fileno())) != identity(before) or identity(checked(path)) != identity(before):
+    |                                                                                                     ^^^^^^^^^^^^^^
+125 |             raise StopError("file changed while read")
+    |
+
+line-too-long: Line too long (106 > 100)
+   --> tools\prune_snapshots.py:252:101
+    |
+250 |                 results.append((path, data))
+251 |         for path, data in results:
+252 |             same = all(data.get(key) == manifest[key] for key in ("head", "archive_sha256", "file_count"))
+    |                                                                                                     ^^^^^^
+253 |             summary = data.get("summary")
+254 |             if (same and data.get("state") == "FULL_GATE_PASS_SOURCE_BOUND"
+    |
+
+line-too-long: Line too long (109 > 100)
+   --> tools\prune_snapshots.py:255:101
+    |
+253 |             summary = data.get("summary")
+254 |             if (same and data.get("state") == "FULL_GATE_PASS_SOURCE_BOUND"
+255 |                     and data.get("qualified") is True and type(data.get("exit")) is int and data["exit"] == 0
+    |                                                                                                     ^^^^^^^^^
+256 |                     and data.get("all_git_blobs_match") is True
+257 |                     and data.get("source_ZIP_wrapper_image_held") is True
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> tools\prune_snapshots.py:273:101
+    |
+271 |                     return {"result": path.relative_to(self.cache).as_posix(),
+272 |                             "result_sha256": sha_file(path),
+273 |                             "log": log.relative_to(self.cache).as_posix(), "log_sha256": sha_file(log)}
+    |                                                                                                     ^^^
+274 |         raise KeepError("no matching qualified FULL_GATE_PASS_SOURCE_BOUND result/log")
+    |
+
+line-too-long: Line too long (107 > 100)
+   --> tools\prune_snapshots.py:284:101
+    |
+282 |         if CUTOFF.replace("-", "") in label:
+283 |             raise KeepError("current-date path")
+284 |         manifest_path, archive, source = folder / "manifest.json", folder / "frozen.zip", folder / "source"
+    |                                                                                                     ^^^^^^^
+285 |         manifest = document(manifest_path)
+286 |         head = manifest.get("head")
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> tools\prune_snapshots.py:294:101
+    |
+292 |                 or manifest.get("worktree_status_at_freeze") != ""
+293 |                 or manifest.get("source_basis") != BASIS or not isinstance(files, dict)
+294 |                 or type(manifest.get("file_count")) is not int or len(files) != manifest["file_count"]
+    |                                                                                                     ^^
+295 |                 or not files or any(not isinstance(k, str) or not isinstance(v, str)
+296 |                                     or HEX64.fullmatch(v) is None for k, v in files.items())):
+    |
+
+line-too-long: Line too long (115 > 100)
+   --> tools\prune_snapshots.py:319:101
+    |
+317 |             checked(source)
+318 |         except FileNotFoundError:
+319 |             reason = "already-retired" if RETIRED.get(label) == head else "source absent: preserve unknown history"
+    |                                                                                                     ^^^^^^^^^^^^^^^
+320 |             raise KeepError(reason) from None
+321 |         tree: dict[str, tuple[str, str]] = {}
+    |
+
+line-too-long: Line too long (107 > 100)
+   --> tools\prune_snapshots.py:355:101
+    |
+353 |             if set(members) != set(files):
+354 |                 raise StopError("ZIP/manifest members mismatch")
+355 |             if sum(entry.file_size for name, entry in members.items() if not protected(name)) > MAX_SOURCE:
+    |                                                                                                     ^^^^^^^
+356 |                 raise KeepError("bounded-source-cap")
+357 |             for name, entry in members.items():
+    |
+
+line-too-long: Line too long (140 > 100)
+   --> tools\prune_snapshots.py:359:101
+    |
+357 | …
+358 | …
+359 | …t_blob": tree[name][1], "reason": "protected name: body NOT opened/hashed/extracted"})
+    |                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+360 | …
+361 | …
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> tools\prune_snapshots.py:364:101
+    |
+362 |                     raise KeepError("bounded-member-cap")
+363 |                 sha = hashlib.sha256()
+364 |                 blob = hashlib.sha1(f"blob {entry.file_size}\0".encode("ascii"), usedforsecurity=False)
+    |                                                                                                     ^^^
+365 |                 with zipped.open(entry) as member:
+366 |                     while chunk := member.read(1024 * 1024):
+    |
+
+line-too-long: Line too long (112 > 100)
+   --> tools\prune_snapshots.py:381:101
+    |
+379 |                     raise StopError("copy changed during verification")
+380 |                 selected.append({"path": name, "identity": before, "sha256": files[name],
+381 |                                  "bytes": entry.file_size, "git_blob": tree[name][1], "git_mode": tree[name][0],
+    |                                                                                                     ^^^^^^^^^^^^
+382 |                                  "remote_path": "cache/" + label + "/source/" + name})
+383 |         return {"label": label, "head": head, "archive_sha256": manifest["archive_sha256"],
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> tools\prune_snapshots.py:386:101
+    |
+384 |                 "manifest_sha256": sha_file(manifest_path), "proof": proof,
+385 |                 "archive_identity": identity(checked(archive)),
+386 |                 "files": sorted(selected, key=lambda row: row["path"]), "protected_members": retained,
+    |                                                                                                     ^^
+387 |                 "preserve": [label + "/manifest.json", label + "/frozen.zip", proof["result"], proof["log"]],
+388 |                 "preserve_all_unlisted_paths": True}
+    |
+
+line-too-long: Line too long (109 > 100)
+   --> tools\prune_snapshots.py:387:101
+    |
+385 |                 "archive_identity": identity(checked(archive)),
+386 |                 "files": sorted(selected, key=lambda row: row["path"]), "protected_members": retained,
+387 |                 "preserve": [label + "/manifest.json", label + "/frozen.zip", proof["result"], proof["log"]],
+    |                                                                                                     ^^^^^^^^^
+388 |                 "preserve_all_unlisted_paths": True}
+    |
+
+line-too-long: Line too long (107 > 100)
+   --> tools\prune_snapshots.py:405:101
+    |
+403 |                     groups.append(self.snapshot(candidate, active))
+404 |                 except KeepError as exc:
+405 |                     kept.append({"path": candidate.relative_to(self.cache).as_posix(), "reason": str(exc)})
+    |                                                                                                     ^^^^^^^
+406 |         return {"format": "cache-prune-plan.v1", "root": str(self.repo),
+407 |                 "tool_sha256": sha_file(Path(__file__).absolute()), "cutoff": CUTOFF,
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> tools\prune_snapshots.py:408:101
+    |
+406 |         return {"format": "cache-prune-plan.v1", "root": str(self.repo),
+407 |                 "tool_sha256": sha_file(Path(__file__).absolute()), "cutoff": CUTOFF,
+408 |                 "scopes": list(SCOPES), "active_prefixes": list(ACTIVE), "active_heads": sorted(active),
+    |                                                                                                     ^^^^
+409 |                 "known_retired": RETIRED, "targets": groups, "kept": kept,
+410 |                 "files": sum(len(group["files"]) for group in groups),
+    |
+
+line-too-long: Line too long (107 > 100)
+   --> tools\prune_snapshots.py:412:101
+    |
+410 |                 "files": sum(len(group["files"]) for group in groups),
+411 |                 "bytes": sum(row["bytes"] for group in groups for row in group["files"]),
+412 |                 "preservation": ("Every unlisted path, directory, ZIP, manifest, report/log and protected "
+    |                                                                                                     ^^^^^^^
+413 |                                  "member retained; no ref/history/network operation."),
+414 |                 "remote": ("Expected source Git blob IDs supplied. ROOT must separately compare actual "
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> tools\prune_snapshots.py:414:101
+    |
+412 |                 "preservation": ("Every unlisted path, directory, ZIP, manifest, report/log and protected "
+413 |                                  "member retained; no ref/history/network operation."),
+414 |                 "remote": ("Expected source Git blob IDs supplied. ROOT must separately compare actual "
+    |                                                                                                     ^^^^
+415 |                            "sync-state blobs/modes before ordinary D-only commit; "
+416 |                            "absent/different remote versions MUST remain.")}
+    |
+
+line-too-long: Line too long (110 > 100)
+   --> tools\prune_snapshots.py:426:101
+    |
+424 |         if (type(plan.get("files")) is not int or type(plan.get("bytes")) is not int
+425 |                 or plan["files"] != sum(len(group["files"]) for group in plan["targets"])
+426 |                 or plan["bytes"] != sum(row["bytes"] for group in plan["targets"] for row in group["files"])):
+    |                                                                                                     ^^^^^^^^^^
+427 |             raise StopError("plan count mismatch")
+428 |         active = self.heads()
+    |
+
+line-too-long: Line too long (112 > 100)
+   --> tools\prune_snapshots.py:450:101
+    |
+448 |                     path = source / relative(row["path"])
+449 |                     unlink_exact(path, row)
+450 |                     self._record(journal, {"removed": row["remote_path"], "expected_git_blob": row["git_blob"]})
+    |                                                                                                     ^^^^^^^^^^^^
+451 |         self._record(journal, {"state": "APPLIED_LOCAL_ONLY", "files": plan["files"], "remote_deleted": False})
+    |
+
+line-too-long: Line too long (111 > 100)
+   --> tools\prune_snapshots.py:451:101
+    |
+449 |                     unlink_exact(path, row)
+450 |                     self._record(journal, {"removed": row["remote_path"], "expected_git_blob": row["git_blob"]})
+451 |         self._record(journal, {"state": "APPLIED_LOCAL_ONLY", "files": plan["files"], "remote_deleted": False})
+    |                                                                                                     ^^^^^^^^^^^
+452 |
+453 |     @staticmethod
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> tools\prune_snapshots.py:455:101
+    |
+453 |     @staticmethod
+454 |     def _record(stream: BinaryIO, value: dict[str, Any]) -> None:
+455 |         stream.write(json.dumps(value, sort_keys=True, separators=(",", ":")).encode("ascii") + b"\n")
+    |                                                                                                     ^^
+456 |         stream.flush()
+457 |         os.fsync(stream.fileno())
+    |
+
+Found 25 errors (1 fixed, 24 remaining).
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

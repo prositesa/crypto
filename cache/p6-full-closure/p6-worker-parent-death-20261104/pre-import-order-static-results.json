@@ -1,0 +1,51 @@
+{
+  "ruff": {
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-safety-owner-current-union1\\source\\pyproject.toml",
+      "--no-cache",
+      "--stdin-filename",
+      "tests/unit/deploy/test_brain_worker_parent_death.py",
+      "-"
+    ],
+    "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-safety-owner-current-union1\\source",
+    "returncode": 1,
+    "log_sha256": "7ca7d65d9217df156d6d56a3a8bfb543df4596682ece153f2d6a7c09488e090f"
+  },
+  "format-check": {
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--check",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-safety-owner-current-union1\\source\\pyproject.toml",
+      "--stdin-filename",
+      "tests/unit/deploy/test_brain_worker_parent_death.py",
+      "-"
+    ],
+    "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-safety-owner-current-union1\\source",
+    "returncode": 0,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "mypy": {
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "mypy",
+      "--strict",
+      "--explicit-package-bases",
+      "--config-file",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-safety-owner-current-union1\\source\\pyproject.toml",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-worker-parent-death-20261104\\mypy-cache",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-worker-parent-death-20261104\\files\\tests\\unit\\deploy\\test_brain_worker_parent_death.py"
+    ],
+    "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-safety-owner-current-union1\\source",
+    "returncode": 0,
+    "log_sha256": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff"
+  }
+}

@@ -1,0 +1,231 @@
+"""Real UID1000 fork/prctl parent-death guards in a fresh isolated coordinator.
+
+Only native guard branches are proved. A byte after the guard is a launch-boundary
+marker, not a provider launch, root IMAGE/UID-drop, PTY, SF1, cap or P0 proof.
+No test process changes its pytest parent's signals, subreaper or process group.
+"""
+
+from __future__ import annotations
+
+import ctypes
+import importlib.util
+import json
+import os
+import select
+import signal
+import struct
+import subprocess
+import sys
+from pathlib import Path
+from typing import TYPE_CHECKING
+
+import pytest
+
+if TYPE_CHECKING:
+    from types import ModuleType
+
+_CASES = ("alive", "before-guard", "after-guard-before-pidfd", "wrong-parent")
+_PAIR = struct.Struct("!II")
+_WAIT_S = 3
+
+
+def _helper() -> ModuleType:
+    path = Path(__file__).resolve().parents[3] / "deploy/router/brain_spawn_helper.py"
+    spec = importlib.util.spec_from_file_location("_native_parent_death_helper", path)
+    assert spec is not None
+    assert spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def _read(fd: int, size: int) -> bytes:
+    assert select.select([fd], [], [], _WAIT_S)[0], "owned pipe deadline"
+    value = os.read(fd, size)
+    assert len(value) == size
+    return value
+
+
+def _pidfds() -> int:
+    count = 0
+    for name in os.listdir("/proc/self/fd"):  # noqa: PTH208 -- Native FD facts only.
+        try:
+            target = os.readlink("/proc/self/fd/" + name)
+        except FileNotFoundError:
+            continue
+        count += target == "anon_inode:[pidfd]"
+    return count
+
+
+def _worker(expected: int, gate: int, report: int) -> None:
+    helper = _helper()
+    try:
+        assert _read(gate, 1) == b"S"
+        try:
+            helper._worker_identity(expected)
+        except helper.HelperError:
+            os.write(report, b"R")
+            os._exit(78)
+        assert helper._death_signal() == int(signal.SIGKILL)
+        assert helper._prctl(37) == 1
+        assert os.getppid() == expected
+        os.write(report, b"G")
+        assert _read(gate, 1) == b"L"
+        os.write(report, b"L")
+        os._exit(0)
+    except BaseException:  # noqa: BLE001 -- Isolated fixture child must not run pytest cleanup.
+        os._exit(70)
+
+
+def _parent(coordinator: int, birth: int, gate: int, report: int, unused: tuple[int, ...], wrong: bool) -> None:
+    try:
+        for fd in unused:
+            os.close(fd)
+        library = ctypes.CDLL(None, use_errno=True)
+        assert library.prctl(1, signal.SIGKILL, 0, 0, 0) == 0
+        assert os.getppid() == coordinator
+        child = os.fork()
+        if child == 0:
+            os.close(birth)
+            _worker(coordinator if wrong else os.getppid(), gate, report)
+            os._exit(70)
+        os.close(gate)
+        os.close(report)
+        os.write(birth, _PAIR.pack(child, _pidfds()))
+        os.close(birth)
+        # Do not open a child pidfd or reap it: coordinator owns the orphan wait.
+        signal.pause()
+    except BaseException:  # noqa: BLE001 -- Fixed child fault result, no external payload.
+        os._exit(71)
+    os._exit(72)
+
+
+def _scenario(case: str) -> dict[str, object]:  # noqa: PLR0915 -- Keep owned process lifecycle together.
+    assert case in _CASES
+    assert os.getuid() == os.geteuid() == 1000
+    signal.signal(signal.SIGCHLD, signal.SIG_DFL)
+    library = ctypes.CDLL(None, use_errno=True)
+    assert library.prctl(36, 1, 0, 0, 0) == 0
+    assert _helper()._prctl(37) == 1
+    before_fds = set(os.listdir("/proc/self/fd"))  # noqa: PTH208 -- Isolated census.
+    birth_r, birth_w = os.pipe2(os.O_CLOEXEC)
+    gate_r, gate_w = os.pipe2(os.O_CLOEXEC)
+    report_r, report_w = os.pipe2(os.O_CLOEXEC)
+    descriptors = {birth_r, birth_w, gate_r, gate_w, report_r, report_w}
+    owned: dict[str, int] = {}
+    pidfds: dict[str, int] = {}
+    statuses: dict[str, int] = {}
+
+    def close(fd: int) -> None:
+        if fd in descriptors:
+            descriptors.remove(fd)
+            os.close(fd)
+
+    def reap(name: str) -> int:
+        pid = owned[name]
+        if name not in pidfds:
+            pidfds[name] = os.pidfd_open(pid, 0)
+        assert select.select([pidfds[name]], [], [], _WAIT_S)[0], "owned child exit deadline"
+        waited, status = os.waitpid(pid, 0)
+        assert waited == pid
+        statuses[name] = status
+        del owned[name]
+        return status
+
+    def alarm(_signum: int, _frame: object) -> None:
+        raise TimeoutError("isolated coordinator deadline")
+
+    signal.signal(signal.SIGALRM, alarm)
+    signal.alarm(8)
+    markers = b""
+    try:
+        parent = os.fork()
+        if parent == 0:
+            _parent(os.getppid(), birth_w, gate_r, report_w, (birth_r, gate_w, report_r), case == "wrong-parent")
+            os._exit(70)
+        owned["parent"] = parent
+        pidfds["parent"] = os.pidfd_open(parent, 0)
+        for fd in (birth_w, gate_r, report_w):
+            close(fd)
+        worker, caller_pidfds = _PAIR.unpack(_read(birth_r, _PAIR.size))
+        assert worker > 0
+        owned["worker"] = worker
+        assert caller_pidfds == 0
+        close(birth_r)
+        if case == "before-guard":
+            signal.pidfd_send_signal(pidfds["parent"], signal.SIGKILL)
+            assert reap("parent") == int(signal.SIGKILL)
+            os.write(gate_w, b"S")
+            markers += _read(report_r, 1)
+            assert markers == b"R"
+        else:
+            os.write(gate_w, b"S")
+            markers += _read(report_r, 1)
+            if case == "wrong-parent":
+                assert markers == b"R"
+            else:
+                assert markers == b"G"
+                assert not select.select([pidfds["parent"]], [], [], 0)[0]
+                assert "worker" not in pidfds  # No coordinator child pidfd either at this boundary.
+                if case == "alive":
+                    os.write(gate_w, b"L")
+                    markers += _read(report_r, 1)
+                    assert markers == b"GL"
+            if case != "after-guard-before-pidfd":
+                assert select.select([report_r], [], [], _WAIT_S)[0]
+                assert os.read(report_r, 1) == b""  # Worker exited; parent never reaps it.
+            assert "worker" not in pidfds
+            signal.pidfd_send_signal(pidfds["parent"], signal.SIGKILL)
+            assert reap("parent") == int(signal.SIGKILL)
+        assert "worker" not in pidfds
+        worker_status = reap("worker")  # Open only AFTER original parent death/adoption.
+        assert select.select([report_r], [], [], _WAIT_S)[0]
+        assert os.read(report_r, 1) == b""
+        expected = 0 if case == "alive" else int(signal.SIGKILL) if case == "after-guard-before-pidfd" else 78 << 8
+        assert worker_status == expected
+        assert b"L" not in markers if case != "alive" else markers == b"GL"
+    finally:
+        signal.alarm(0)
+        for name in ("parent", "worker"):
+            if name in owned:
+                if name not in pidfds:
+                    pidfds[name] = os.pidfd_open(owned[name], 0)
+                signal.pidfd_send_signal(pidfds[name], signal.SIGKILL)
+        for name in ("parent", "worker"):
+            if name in owned:
+                reap(name)
+        for fd in tuple(descriptors):
+            close(fd)
+        for fd in pidfds.values():
+            os.close(fd)
+        assert not owned
+        assert set(os.listdir("/proc/self/fd")) == before_fds  # noqa: PTH208 -- No FD leak.
+    return {"case": case, "uid": os.geteuid(), "markers": markers.decode("ascii"), "parent_wait": statuses["parent"], "worker_wait": statuses["worker"], "caller_child_pidfds": 0, "worker_pidfd_opened_after_parent_reap": True, "reaped": 2, "fds_closed": True}
+
+
+@pytest.mark.parametrize("case", _CASES)
+def test_native_worker_parent_death_guard_in_isolated_coordinator(case: str) -> None:
+    result = subprocess.run(
+        [sys.executable, "-I", "-B", str(Path(__file__).resolve()), "--coordinator", case],
+        capture_output=True, text=True, encoding="utf-8", check=False, timeout=15,
+        start_new_session=True,
+    )
+    assert result.returncode == 0, result.stderr
+    assert len(result.stdout) <= 1024
+    receipt = json.loads(result.stdout)
+    assert receipt["case"] == case
+    assert receipt["uid"] == 1000
+    assert receipt["caller_child_pidfds"] == 0
+    assert receipt["worker_pidfd_opened_after_parent_reap"] is True
+    assert receipt["parent_wait"] == int(signal.SIGKILL)
+    assert receipt["worker_wait"] == (0 if case == "alive" else int(signal.SIGKILL) if case == "after-guard-before-pidfd" else 78 << 8)
+    assert receipt["reaped"] == 2
+    assert receipt["fds_closed"] is True
+    assert receipt["markers"] == {"alive": "GL", "before-guard": "R", "after-guard-before-pidfd": "G", "wrong-parent": "R"}[case]
+
+
+if __name__ == "__main__":
+    assert len(sys.argv) == 3
+    assert sys.argv[1] == "--coordinator"
+    print(json.dumps(_scenario(sys.argv[2]), sort_keys=True, separators=(",", ":")))

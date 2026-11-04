@@ -1,0 +1,14 @@
+{
+  "state": "FIXTURE_DATA_PATH_REPAIRED_NATIVE_PENDING",
+  "original_source": "e3de93d0d4d7e7c97c9d1146ce5f5ff06deab4d8",
+  "old_sha256": "1b010e80e652fe7bc62bfe64f11de94950c5ad51f1b947820da024be682d20d1",
+  "new_sha256": "3bd983cfcd3afdd9b148a41be4fcc52876b8ac6e979d7890395a9b3ff6f93d2e",
+  "assertions_unchanged": true,
+  "cause": "Short Unix-socket tmp fixture uses /tmp on Docker overlay. Real ExecutionStoreRuntime correctly rejects that filesystem. Only data_dir now uses official pytest local-disk scratch; all real filesystem policy remains unchanged.",
+  "original_x86": {
+    "passed": 2,
+    "failed": 2,
+    "raw": "729ab0d18c5864ddf61f1eaf92b10adbc5d87ef01b343881feec145683130bc1"
+  },
+  "native_next": "Only the changed two integration cases on x86 and official ARM policy projection. Existing listener cases unchanged and retained."
+}

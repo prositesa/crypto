@@ -1,0 +1,36 @@
+{
+  "adopted": "60f44aa0/test308+metadatafinalunmeasured",
+  "helper_byte_exact": true,
+  "helper_sha256": "cd242f9f440fe1fe2b8180d9e747e22d15d9c49df0dbf30271a1fc8c662621fc",
+  "checks": [
+    {
+      "command": [
+        "ruff",
+        "check",
+        "--no-cache"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        "ruff",
+        "format",
+        "--no-cache",
+        "--check"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        "mypy",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-worker-parent-death-20261104\\root-adoption\\mypy-cache"
+      ],
+      "exit": 0
+    }
+  ],
+  "native": "NEXT4realUID1000fork/prctl/pidfd/reapcontrols",
+  "scope": "Directworker-guardonly, nofullRootspawn/PTY/UIDdrop/SF1/IMAGE/P0proof",
+  "phase_closed": false,
+  "head": "269070b70e4b1d06855a9efd395f591d68a2da47"
+}

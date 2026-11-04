@@ -1,0 +1,62 @@
+{
+  "src/trader/config/keys.py": {
+    "all_original_function_class_AST_held": 30
+  },
+  "src/trader/config/deferred.py": {
+    "all_original_function_class_AST_held": 4
+  },
+  "src/trader/config/registry.py": {
+    "all_original_function_class_AST_held": 15
+  },
+  "tests/unit/config/test_properties.py": {
+    "all_original_function_class_AST_held": 21
+  },
+  "src/trader/config/consistency.py": {
+    "original_other_function_AST_held": 13,
+    "existing_check_consistency_only_added_call": "issues += _execution_windows(values)",
+    "new_helper": "_execution_windows"
+  },
+  "report_wait_8000_tuple_AST_exact": true,
+  "evidence_table_exactly_7_promoted_row_deletions": true,
+  "literal_selectors_parsed_without_import": [
+    {
+      "selector": "tests/unit/config/test_e11_control_keys.py::test_existing_report_default_and_tuple_are_preserved_and_e11_is_single_definition",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/config/test_e11_control_keys.py::test_original_documented_defaults_are_strictly_typed_h_never_ai",
+      "cases": 10
+    },
+    {
+      "selector": "tests/unit/config/test_e11_control_keys.py::test_allowed_human_overrides_reach_actual_settings_without_coercion",
+      "cases": 10
+    },
+    {
+      "selector": "tests/unit/config/test_e11_control_keys.py::test_wrong_kinds_bounds_and_any_automatic_entry_retry_are_refused",
+      "cases": 19
+    },
+    {
+      "selector": "tests/unit/config/test_e11_control_keys.py::test_manual_switch_accepts_only_human_rows_including_refusal_of_system",
+      "cases": 2
+    },
+    {
+      "selector": "tests/unit/config/test_e11_control_keys.py::test_settlement_window_cannot_outlive_actual_configured_protection_deadline",
+      "cases": 3
+    }
+  ],
+  "reserved_request_absent": true,
+  "case_count": 45,
+  "source_code_native_imports_executed": false,
+  "field_data_semantics": "N3 strictint0 only; max_revisions0 disables revision allowance per GL2.11; reduce_only_attempts>=0 configured count; existing MAX_SAFE_INT; backoff actual strict positive int tuple and exact original(200,400,800). Native consumer/dispatch policy remains OPEN.",
+  "known_affected_old_fixture": {
+    "path": "tests/unit/config/test_protection_keys.py",
+    "selector": "test_desk_keys_are_built_from_the_settings_snapshot",
+    "status": "EXACT authorized fixture DATA adaptation made under ROOT claim7f3227f2d",
+    "changes": "One HUMAN settle4000 row added; first configured from_settings settle argument5000→4000. Every original assertion and all default5000 control calls held.",
+    "other_function_class_AST_held": 2,
+    "target_assert_AST_held": 8,
+    "whole_target_AST_exact_when_two_DATA_edits_reverted": true,
+    "static": "Ruff2 + strictmypy1 GREEN, no pytest/native"
+  },
+  "source_leases": "ROOT e0dd41f05 then97c9d0518 exact registry/GL/consistency/property DATA, then7f3227f2d exact protection fixture DATA. All claimed before respective edits; child wrote cache only."
+}

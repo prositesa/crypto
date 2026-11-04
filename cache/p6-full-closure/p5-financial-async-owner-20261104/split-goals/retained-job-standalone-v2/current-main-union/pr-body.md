@@ -1,0 +1,3 @@
+Caller timeout or cancellation must leave a native callback owned until it actually finishes, so the service can wait for that work before releasing its borrowed resources. Add a single-job owner that retains the same future, stops new admission during shutdown, and exposes explicit unfinished cleanup debt.
+
+Eight tests using real native financial publications pass on x86 Linux and the router. The current-main change is 311 added/deleted lines including tests and coordination; the existing independent source review is closed. The full gate on source `1a8af5fa81554e67fba9ed5cac548f4697e379aa` is running. Financial facade, Execution Engine integration, physical thread reaping and phase acceptance remain separate unfinished work.

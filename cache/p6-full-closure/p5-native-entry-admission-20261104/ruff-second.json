@@ -1,0 +1,40 @@
+[
+  {
+    "file": "src/trader/sys/service/entry_admission.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "file": "src/trader/sys/service/entry_admission.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "file": "tests/unit/service/test_entry_admission.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 1,
+    "stdout": "line-too-long: Line too long (105 > 100)\n  --> tests\\unit\\service\\test_entry_admission.py:79:101\n   |\n77 |                 lambda connection: connection.query(\n78 |                     \"SELECT 'intent',state FROM trade_intent UNION ALL \"\n79 |                     \"SELECT 'dispatch',state FROM dispatch UNION ALL SELECT 'order',state FROM \\\"order\\\"\"\n   |                                                                                                     ^^^^^\n80 |                 )\n81 |             )\n   |\n\nFound 1 error.\n",
+    "stderr": ""
+  },
+  {
+    "file": "tests/unit/service/test_entry_admission.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+]

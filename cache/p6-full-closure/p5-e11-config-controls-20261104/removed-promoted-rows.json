@@ -1,0 +1,9 @@
+[
+  "| `exec.intent.max_revisions` | 5 | 3 |  | EX section 13, GL 2.11 |\n",
+  "| `exec.settle_window_ms` | 5 | 5000 |  | EX section 13, BX-CFG-04 |\n",
+  "| `exec.indeterminate.recheck_ms` | 5 | 1000 |  | EX section 13, BX-CFG-04 |\n",
+  "| `exec.indeterminate.max_wait_s` | 5 | 60 |  | EX section 13, BX-CFG-04 |\n",
+  "| `exec.retry.entry_attempts` | 5 | 0 |  | EX section 13, BX-CFG-06, BX-CFG-07 |\n",
+  "| `exec.retry.reduce_only_attempts` | 5 | 3 |  | EX section 13, BX-CFG-06, BX-CFG-07 |\n",
+  "| `exec.retry.backoff_ms` | 5 | [200, 400, 800] |  | EX section 13, BX-CFG-06, BX-CFG-07 |\n"
+]

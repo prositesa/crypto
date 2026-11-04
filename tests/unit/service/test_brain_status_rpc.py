@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import os
 import socket
+import struct
 from typing import TYPE_CHECKING, cast
 
 import pytest
@@ -168,3 +169,46 @@ def test_bad_or_noncurrent_query_returns_no_identity(
     assert raw == b""
     if fault == "peer":
         assert current_data[2].reads == 0
+
+
+@pytest.mark.parametrize("pid", [0, 1, 200])
+def test_namespace_pid_is_metadata_and_never_a_role_grant(pid: int) -> None:
+    # DATA codec control; actual cross-namespace PID0 comes from the native witness.
+    native = rpc._peer_credentials(struct.pack("3i", pid, 1120, 1120))
+    assert (native.pid, native.uid, native.gid) == (pid, 1120, 1120)
+    other = rpc._peer_credentials(struct.pack("3i", pid, 1000, 1000))
+    assert other.uid != rpc._ATTESTD_UID
+
+
+@pytest.mark.parametrize(
+    "record",
+    [
+        None,
+        bytearray(12),
+        b"",
+        b"x" * 11,
+        b"x" * 13,
+        struct.pack("3i", -1, 1120, 1120),
+        struct.pack("3i", 0, -1, 1120),
+        struct.pack("3i", 0, 1120, -1),
+    ],
+)
+def test_namespace_metadata_refuses_malformed_or_negative_records(record: object) -> None:
+    with pytest.raises(ValueError, match="STATUS_CURRENT_RPC_REFUSED"):
+        rpc._peer_credentials(cast("bytes", record))
+
+
+def test_status_reader_uses_actual_native_unix_stream_and_shared_policy_stays_strict() -> None:
+    from trader.sys.service.server import PeerIdentity  # noqa: PLC0415 -- Pin the independent unchanged generic Core policy.
+
+    left, right = socket.socketpair(socket.AF_UNIX, socket.SOCK_STREAM)
+    with left, right:
+        native = rpc.peer_identity(left)
+        assert (native.pid, native.uid, native.gid) == (os.getpid(), os.getuid(), os.getgid())
+    with (
+        socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM) as datagram,
+        pytest.raises(ValueError, match="STATUS_CURRENT_RPC_REFUSED"),
+    ):
+        rpc.peer_identity(datagram)
+    with pytest.raises(ValueError, match="invalid native peer identity"):
+        PeerIdentity(0, 1120, 1120)

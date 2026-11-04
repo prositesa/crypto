@@ -6,16 +6,40 @@ import asyncio
 import os
 import socket
 import stat
+import struct
 import sys
+from typing import NamedTuple
 
 from trader.agent.brain.runtime import BrainRuntime
 from trader.sys.service.brain_status_current import CoreStatusCurrentProducer
 from trader.sys.service.brain_status_framing import _chunk, _exact
 from trader.sys.service.brain_status_query import _CAP, StatusCurrentQuery, _require
-from trader.sys.service.server import REQUEST_TIMEOUT_S, peer_identity
+from trader.sys.service.server import REQUEST_TIMEOUT_S
 from trader_domain.health_wire import FRAME_HEADER_BYTES
 
 _CORE_UID, _ATTESTD_UID = 1001, 1120
+_PEER = struct.Struct("3i")
+
+
+class _CurrentPeer(NamedTuple):
+    pid: int
+    uid: int
+    gid: int
+
+
+def _peer_credentials(raw: bytes) -> _CurrentPeer:
+    # Kernel PID0 denotes a peer outside this PID namespace; it is not a UID grant.
+    _require(condition=type(raw) is bytes and len(raw) == _PEER.size)
+    native = _CurrentPeer(*_PEER.unpack(raw))
+    _require(condition=all(value >= 0 for value in native))
+    return native
+
+
+def peer_identity(peer: socket.socket) -> _CurrentPeer:
+    """STATUS-only native credentials; its caller still requires exact UID1120."""
+    _require(condition=type(peer) is socket.socket and peer.family == socket.AF_UNIX)
+    _require(condition=peer.getsockopt(socket.SOL_SOCKET, socket.SO_TYPE) == socket.SOCK_STREAM)
+    return _peer_credentials(peer.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, _PEER.size))
 
 
 class StatusCurrentRpc:

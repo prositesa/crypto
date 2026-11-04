@@ -36,7 +36,6 @@ The owner phase is PROPOSED: it is the first phase whose deliverable column in A
 | Key | Owner phase | Default | Answer | Source |
 |---|---|---|---|---|
 | `exec.intent.max_revisions` | 5 | 3 |  | EX section 13, GL 2.11 |
-| `exec.report_wait_ms` | 5 | 8000 |  | EX section 13, EX-03 (the report wait stays below the shim deadline) |
 | `exec.http.write_timeout_ms` | 5 | 10000 |  | EX section 13, BX-CFG-02 |
 | `exec.settle_window_ms` | 5 | 5000 |  | EX section 13, BX-CFG-04 |
 | `exec.indeterminate.recheck_ms` | 5 | 1000 |  | EX section 13, BX-CFG-04 |

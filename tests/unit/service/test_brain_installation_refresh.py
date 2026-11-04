@@ -395,8 +395,8 @@ def _runtime_service(
     directory = tmp_path / "journal"
     directory.mkdir(mode=0o700)
     journal = BrainJournal.open(directory, clock, state_digest=provider_state_digest)
-    enabled(journal, clock)
     if legacy_activation:
+        enabled(journal, clock)
         rt_data.activation(journal, clock)
     specs = {p: replace(spec, tree_sha256=None) for p, spec in SPECS.items()}
     specs[_P] = replace(SPECS[_P], tree_sha256=_A)

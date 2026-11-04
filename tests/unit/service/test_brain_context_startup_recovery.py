@@ -245,25 +245,27 @@ def _crash(
 
 
 def _admission_witness(target: Path, patch: pytest.MonkeyPatch) -> list[dict[str, object]]:
-    """Forward to the real constructors; record presence before either admission."""
+    """Observe real init boundaries without replacing exact production classes."""
     seen: list[dict[str, object]] = []
+    admin_init, server_init = BrainAdmin.__init__, BrainServer.__init__
 
     def admin(
+        self: BrainAdmin,
         base: Settings,
         runtime: BrainRuntime,
         settings_file: SettingsFile,
         *,
         contexts: context.AccountContextPublisher | None = None,
-    ) -> BrainAdmin:
+    ) -> None:
         seen.append({"boundary": "admin-construction", "old_permit_absent": not target.exists()})
-        return BrainAdmin(base, runtime, settings_file, contexts=contexts)
+        admin_init(self, base, runtime, settings_file, contexts=contexts)
 
-    def server(runtime: BrainRuntime, *, path: Path, socket_gid: int) -> BrainServer:
+    def server(self: BrainServer, runtime: BrainRuntime, *, path: Path, socket_gid: int) -> None:
         seen.append({"boundary": "server-construction", "old_permit_absent": not target.exists()})
-        return BrainServer(runtime, path=path, socket_gid=socket_gid)
+        server_init(self, runtime, path=path, socket_gid=socket_gid)
 
-    patch.setattr(brain, "BrainAdmin", admin)
-    patch.setattr(brain, "BrainServer", server)
+    patch.setattr(BrainAdmin, "__init__", admin)
+    patch.setattr(BrainServer, "__init__", server)
     return seen
 
 

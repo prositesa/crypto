@@ -424,6 +424,7 @@ def test_actual_unlink_retirement_debt_relays_cancel_but_never_applied_and_relea
         service.runtime.attach(1131, _hello(), channel)
         started = applied(service.admin.handle(action(AdminVerb.SIGNIN_START, account=account)))
         assert started.session_id is not None
+        await service.runtime._flush()  # Actual START delivery precedes cleanup fault.
         path = files / "login" / f"{P.value}.json"
         original = path.read_bytes()
         digest = hashlib.sha256(original).hexdigest()

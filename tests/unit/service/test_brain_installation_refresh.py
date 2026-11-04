@@ -43,7 +43,7 @@ from trader.sys.service import brain_installation as reader
 from trader.sys.service import server as native
 from trader_domain import brain_adminwire as aw
 from trader_domain.brain_catalog import ProviderId
-from trader_domain.brain_records import AdminVerb, AiDispatchRecord, BrainAdminRecord
+from trader_domain.brain_records import AdminVerb, AiDispatchRecord, BrainAdminRecord, SwitchReason
 from trader_domain.brain_specs import SPECS
 from trader_domain.brain_wire import (
     LinkFrame,
@@ -428,7 +428,11 @@ async def _current_session(
     runtime, controller = owner.runtime, owner.controller
     session = runtime.attach(1131, _hello(), channel)
     account = add(controller)
-    applied(controller.handle(action(AdminVerb.ACCOUNT_ACTIVATE, account=account)))
+    applied(
+        controller.handle(
+            action(AdminVerb.ACCOUNT_ACTIVATE, account=account, reason=SwitchReason.OTHER)
+        )
+    )
     enabled_reply = controller.handle(
         aw.AdminWriteV2(
             v=2,

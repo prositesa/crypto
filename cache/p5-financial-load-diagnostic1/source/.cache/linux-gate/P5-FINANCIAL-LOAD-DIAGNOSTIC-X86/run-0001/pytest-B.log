@@ -1,0 +1,101 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -s tests/unit/service/test_financial_read_load_diagnostic.py::test_original_positive_case_with_unqualified_delegated_native_stage_timing
+UNQUALIFIED-FINANCIAL-LOAD-TIMING {"status": "TEST_ONLY_UNQUALIFIED_NOT_PRODUCTION_GATE", "old_test_invoked_unchanged": true, "old_500ms_budget_changed": false, "writer_drained_by_original_fixture_before_output": true, "events": [{"stage": "load.caller", "start_ns": 47680366043790, "end_ns": 47680872517410, "wall_ns": 506473620, "cpu_ns": 173396, "thread_id": 132156802159488, "wait_timeout_ms": 500}, {"stage": "verified.writer", "start_ns": 47680366717747, "end_ns": 47680367015963, "wall_ns": 298216, "cpu_ns": 297186, "thread_id": 132156699453120, "wait_timeout_ms": null}, {"stage": "snapshot.writer", "start_ns": 47680367026688, "end_ns": 47681515049113, "wall_ns": 1148022425, "cpu_ns": 1147798871, "thread_id": 132156699453120, "wait_timeout_ms": null}, {"stage": "encode", "start_ns": 47680367049031, "end_ns": 47680371542638, "wall_ns": 4493607, "cpu_ns": 4496189, "thread_id": 132156699453120, "wait_timeout_ms": null}, {"stage": "decode_validate", "start_ns": 47680371558694, "end_ns": 47681514971298, "wall_ns": 1143412604, "cpu_ns": 1143189362, "thread_id": 132156699453120, "wait_timeout_ms": null}, {"stage": "encode", "start_ns": 47681509306083, "end_ns": 47681514943976, "wall_ns": 5637893, "cpu_ns": 5637440, "thread_id": 132156699453120, "wait_timeout_ms": null}]}
+F
+=================================== FAILURES ===================================
+__ test_original_positive_case_with_unqualified_delegated_native_stage_timing __
+
+tmp_path = PosixPath('/scratch/basetemp/test_original_positive_case_wi0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x783224a65220>
+
+    def test_original_positive_case_with_unqualified_delegated_native_stage_timing(
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        trace = Timings()
+        monkeypatch.setattr(
+            rp.RiskPublicationRepository,
+            "load",
+            trace.wrap(
+                rp.RiskPublicationRepository.load,
+                "load.caller",
+                activate=True,
+            ),
+        )
+        monkeypatch.setattr(
+            rp.RiskPublicationRepository,
+            "_verified",
+            trace.wrap(
+                rp.RiskPublicationRepository._verified,
+                "verified.writer",
+            ),
+        )
+        monkeypatch.setattr(
+            ds.FinancialHead, "snapshot", trace.wrap(ds.FinancialHead.snapshot, "snapshot.writer")
+        )
+        monkeypatch.setattr(ds, "_encode", trace.wrap(ds._encode, "encode"))
+        monkeypatch.setattr(ds, "decode_state", trace.wrap(ds.decode_state, "decode_validate"))
+        try:
+>           original_case(tmp_path)  # Exact old function/assertions/budget; no catches or replacement.
+            ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/service/test_financial_read_load_diagnostic.py:118: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/service/test_financial_read_wait.py:150: in test_bounded_reads_match_legacy_and_zero_argument_native_fences_still_publish
+    assert repo.load(wait_timeout_ms=budget) == repo.load()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_financial_read_load_diagnostic.py:51: in invoke
+    return function(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/risk_publication.py:363: in load
+    return self.owner.call(read, wait_timeout_ms=wait_timeout_ms)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:88: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = None, timeout = 0.5
+
+    def result(self, timeout=None):
+        """Return the result of the call that the future represents.
+    
+        Args:
+            timeout: The number of seconds to wait for the result if the
+                future isn't done.  If None, then there is no limit on the
+                wait time.
+    
+        Returns:
+            The result of the call that the future represents.
+    
+        Raises:
+            CancelledError: If the future was cancelled.
+            TimeoutError: If the future didn't finish executing before the
+                given timeout.
+            Exception: If the call raised then that exception will be
+                raised.
+        """
+        try:
+            with self._condition:
+                if self._state in [CANCELLED, CANCELLED_AND_NOTIFIED]:
+                    raise CancelledError()
+                elif self._state == FINISHED:
+                    return self.__get_result()
+    
+                self._condition.wait(timeout)
+    
+                if self._state in [CANCELLED, CANCELLED_AND_NOTIFIED]:
+                    raise CancelledError()
+                elif self._state == FINISHED:
+                    return self.__get_result()
+                else:
+>                   raise TimeoutError()
+E                   TimeoutError
+
+/usr/local/lib/python3.14/concurrent/futures/_base.py:456: TimeoutError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_financial_read_load_diagnostic.py::test_original_positive_case_with_unqualified_delegated_native_stage_timing
+1 failed in 8.43s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-04T20:11:36.718892+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 142344, "steps": {"snapshot": {"exit": 0, "seconds": 63.1, "tail": "{\"files\": 2046, \"directories\": 183, \"skipped\": 0}", "files": 2046, "directories": 183, "skipped": 0}, "install": {"exit": 0, "seconds": 2.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 10.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_financial_read_load_diagnostic.py::test_original_positive_case_with_unqualified_delegated_native_stage_timing", "kind": "failed", "fingerprint": "54b6e0e784bc47b67f351516f426b4e38554074a444a615cd4c3930f9779578a", "lines": ["E                   TimeoutError"]}], "skips": {}, "skip_ids": {}}}}}

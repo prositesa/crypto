@@ -1,0 +1,9 @@
+all slots are busy (other gates are running); waiting
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/deploy/test_brain_worker_parent_death.py::test_native_worker_parent_death_guard_in_isolated_coordinator
+....                                                                     [100%]
+4 passed in 1.96s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-04T20:10:12.330581+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 62556, "steps": {"snapshot": {"exit": 0, "seconds": 77.8, "tail": "{\"files\": 2263, \"directories\": 184, \"skipped\": 0}", "files": 2263, "directories": 184, "skipped": 0}, "install": {"exit": 0, "seconds": 3.1, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 4.4, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 4}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN P6-PARENT-ORACLE-REPAIR-X86: pytest-B

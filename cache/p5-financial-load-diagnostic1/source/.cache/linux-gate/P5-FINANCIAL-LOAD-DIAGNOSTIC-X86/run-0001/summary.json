@@ -1,0 +1,53 @@
+{
+ "label": "P5-FINANCIAL-LOAD-DIAGNOSTIC-X86",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/service/test_financial_read_load_diagnostic.py::test_original_positive_case_with_unqualified_delegated_native_stage_timing"
+ ],
+ "started_utc": "2026-11-04T20:11:36.718892+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 142344,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 63.1,
+   "tail": "{\"files\": 2046, \"directories\": 183, \"skipped\": 0}",
+   "files": 2046,
+   "directories": 183,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 10.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_financial_read_load_diagnostic.py::test_original_positive_case_with_unqualified_delegated_native_stage_timing",
+      "kind": "failed",
+      "fingerprint": "54b6e0e784bc47b67f351516f426b4e38554074a444a615cd4c3930f9779578a",
+      "lines": [
+       "E                   TimeoutError"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

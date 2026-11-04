@@ -11,6 +11,7 @@ No test process changes its pytest parent's signals, subreaper or process group.
 from __future__ import annotations
 
 import ctypes
+import errno
 import importlib.util
 import json
 import os
@@ -229,12 +230,19 @@ def _scenario(case: str) -> dict[str, object]:  # noqa: C901, PLR0912, PLR0915 -
                 with suppress(ProcessLookupError):
                     signal.pidfd_send_signal(pidfds["parent"], signal.SIGKILL)
                 reap("parent")
-            children = Path(f"/proc/self/task/{os.getpid()}/children").read_text(encoding="ascii")
-            for value in children.split():
-                pid = int(value)
-                assert pid > 0
-                if pid not in owned.values():
-                    owned[f"adopted-{pid}"] = pid
+            children: str | None
+            try:
+                children = Path(f"/proc/self/task/{os.getpid()}/children").read_text(
+                    encoding="ascii"
+                )
+            except FileNotFoundError:
+                children = None
+            if children is not None:
+                for value in children.split():
+                    pid = int(value)
+                    assert pid > 0
+                    if pid not in owned.values():
+                        owned[f"adopted-{pid}"] = pid
             for name in tuple(owned):
                 if name not in pidfds:
                     pidfds[name] = os.pidfd_open(owned[name], 0)
@@ -242,6 +250,15 @@ def _scenario(case: str) -> dict[str, object]:  # noqa: C901, PLR0912, PLR0915 -
                     signal.pidfd_send_signal(pidfds[name], signal.SIGKILL)
                 # Still require waitpid; never infer reaping from ESRCH.
                 reap(name)
+            # A missing proc census never means success: require the kernel's ECHILD.
+            unexpected = None
+            native_error = None
+            try:
+                unexpected = os.waitpid(-1, os.WNOHANG)
+            except ChildProcessError as error:
+                native_error = error.errno
+            assert native_error == errno.ECHILD
+            assert unexpected is None, "isolated coordinator has unreaped children"
         finally:
             for fd in tuple(descriptors):
                 close(fd)

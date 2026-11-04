@@ -35,7 +35,7 @@ from trader.agent.brain.runtime import BrainRuntime, RuntimeRefusedError
 from trader.sys.service import brain
 from trader.sys.service import brain_account_context as context
 from trader.sys.service.brain_admin import BrainAdmin, SettingsFile
-from trader.sys.service.brain_installation import InstallationUnavailableError
+from trader.sys.service.brain_installation import InstallationSnapshot, InstallationUnavailableError
 from trader.sys.service.brain_packs import PackStore
 from trader_domain import brain_adminwire as aw
 from trader_domain.brain_records import (
@@ -78,6 +78,14 @@ def _factory_inputs(
         assert max_age_ms == 300000
         return {P: replace(SPECS[P], tree_sha256=_TREE)}
 
+    def observed_snapshot(owner_clock: Clock, *, max_age_ms: int) -> InstallationSnapshot:
+        # Stable live-owner DATA, same compiled catalog as the original observation.
+        # This record establishes no protected-file, native mount or CLI authority.
+        return InstallationSnapshot(
+            b"account-factory-live-snapshot-DATA-v1",
+            observed(owner_clock, max_age_ms=max_age_ms),
+        )
+
     def boot_data() -> str:
         measured.append("synthetic-boot-leaf")
         return _BOOT
@@ -87,6 +95,7 @@ def _factory_inputs(
         return "kernel-global"
 
     patch.setattr(brain, "installed_specs", observed)
+    patch.setattr(brain, "installed_snapshot", observed_snapshot)
     patch.setattr(brain, "installation_boot_id", boot_data)
     patch.setattr(brain, "installation_clock_domain", domain_data)
     return settings, clock, measured

@@ -20,14 +20,16 @@ from typing import TYPE_CHECKING
 import pytest
 
 from tests.unit.brain import record_builders as old
-from tests.unit.brain.test_budget import P, enabled
+from tests.unit.brain.test_budget import P
 from tests.unit.brain.test_invocation_runtime import (
     discussion_job,
     dispatch,
     forecast_job,
     session,
 )
-from tests.unit.brain.test_runtime import Channel, activation, connect, owner, probe
+from tests.unit.brain.test_runtime import Channel, connect, owner, probe
+from tests.unit.service import brain_status_fixture as status_data
+from tests.unit.service.brain_status_fixture import owned_status_files as owned_status_files  # noqa: PLC0414 -- Explicit opt-in current-STATUS fixture.
 from trader.agent.brain import journal as journal_module
 from trader.agent.brain.accounts import signin_session_id_of
 from trader.agent.brain.journal import BrainJournal
@@ -289,46 +291,57 @@ def test_hook_observes_real_fsync_and_recovered_invocation_before_return(
         assert type(reopened.replay()[-1].record) is AiInvocationRecord
 
 
-def test_runtime_publication_refusal_sends_nothing_and_keeps_durable_debit(tmp_path: Path) -> None:
+def test_runtime_publication_refusal_sends_nothing_and_keeps_durable_debit(
+    tmp_path: Path, owned_status_files: Path
+) -> None:
     async def scenario() -> None:
         clock = ManualClock(old.AT_NS)
-        with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
-            enabled(journal, clock)
-            activation(journal, clock)
+        directory = tmp_path / "journal"
+        directory.mkdir(mode=0o700)
+        with BrainJournal.open(directory, clock, state_digest=provider_state_digest) as journal:
             runtime = owner(journal, clock)
 
-            class Refuser:
-                def __init__(self) -> None:
-                    self.clock = clock
+            async with status_data.owned_runtime(
+                runtime, owned_status_files, tmp_path
+            ) as status_owner:
 
-                def publish_invocation(
-                    self,
-                    frame: BrainInvocationV1,
-                    dispatch_entry: JournalEntry,
-                    invocation: JournalEntry,
-                ) -> None:
-                    assert frame.context.dispatch_record_hash == dispatch_entry.record_hash
-                    assert invocation in journal.replay()
-                    raise RuntimeRefusedError("synthetic-publication-failure")
+                class Refuser:
+                    def __init__(self) -> None:
+                        self.clock = clock
 
-            producer = CoreInvocationProducer(journal, clock, publisher=Refuser())
-            runtime.bind_invocations(producer)
-            channel = Channel(journal)
-            current = connect(runtime, channel)
-            await runtime.start()
-            job = replace(probe(clock), invocation=InvocationIntent.probe())
-            future = runtime.submit(job)
-            with pytest.raises(RuntimeRefusedError, match="DELIVERY_UNCERTAIN"):
-                await asyncio.wait_for(future, 1)
-            assert channel.sent.empty()
-            assert runtime.budget.view(P).hour == 1
-            assert runtime.budget.view(P).in_flight == 1
-            assert len([e for e in journal.replay() if type(e.record) is AiInvocationRecord]) == 1
-            debit = lineage(journal)[0].record
-            assert type(debit) is AiDispatchRecord
-            with pytest.raises(RuntimeRefusedError, match="DURABLE_INVOCATION_DEBIT_REQUIRED"):
-                producer.produce(job, current, debit)
-            await runtime.close()
+                    def publish_invocation(
+                        self,
+                        frame: BrainInvocationV1,
+                        dispatch_entry: JournalEntry,
+                        invocation: JournalEntry,
+                    ) -> None:
+                        assert frame.context.dispatch_record_hash == dispatch_entry.record_hash
+                        assert invocation in journal.replay()
+                        raise RuntimeRefusedError("synthetic-publication-failure")
+
+                producer = CoreInvocationProducer(journal, clock, publisher=Refuser())
+                runtime.bind_invocations(producer)
+                channel = Channel(journal)
+                completed = await status_owner.connect(channel)
+                current = completed.session
+                await runtime.start()
+                job = replace(
+                    probe(clock, account=completed.account), invocation=InvocationIntent.probe()
+                )
+                future = runtime.submit(job)
+                with pytest.raises(RuntimeRefusedError, match="DELIVERY_UNCERTAIN"):
+                    await asyncio.wait_for(future, 1)
+                assert channel.sent.empty()
+                assert runtime.budget.view(P).hour == 1
+                assert runtime.budget.view(P).in_flight == 1
+                assert (
+                    len([e for e in journal.replay() if type(e.record) is AiInvocationRecord]) == 1
+                )
+                debit = lineage(journal)[0].record
+                assert type(debit) is AiDispatchRecord
+                with pytest.raises(RuntimeRefusedError, match="DURABLE_INVOCATION_DEBIT_REQUIRED"):
+                    producer.produce(job, current, debit)
+                await runtime.close()
 
     asyncio.run(scenario())
 

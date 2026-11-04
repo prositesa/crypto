@@ -11,7 +11,7 @@ import asyncio
 import copy
 import json
 import os
-from contextlib import suppress
+from contextlib import AsyncExitStack, suppress
 from dataclasses import FrozenInstanceError, replace
 from typing import TYPE_CHECKING
 
@@ -24,8 +24,10 @@ from tests.unit.brain.short_paths import tmp_path as tmp_path  # noqa: PLC0414 -
 from tests.unit.brain.test_admin import action
 from tests.unit.brain.test_admin_accounts import add, applied
 from tests.unit.brain.test_budget import enabled, policy
+from tests.unit.service import brain_status_fixture as status_data
 from tests.unit.service import test_brain_installation as projection_data
 from tests.unit.service import test_brain_installation_factory as factory_data
+from tests.unit.service.brain_status_fixture import owned_status_files as owned_status_files  # noqa: PLC0414 -- Explicit opt-in fixture for current account lineage.
 from tests.unit.service.test_brain_account_context import files as files  # noqa: PLC0414 -- Explicit public fixture re-export for IR18.
 from tests.unit.service.test_brain_account_status import (
     status_files as account_context_files,  # noqa: F401 -- Complete STATUS category in the same DATA ownership profile.
@@ -386,13 +388,16 @@ def test_source_change_during_actual_session_retirement_never_commits_old_candid
     asyncio.run(run())
 
 
-def _runtime_service(tmp_path: Path, clock: ManualClock) -> brain.BrainService:
+def _runtime_service(
+    tmp_path: Path, clock: ManualClock, *, legacy_activation: bool = True
+) -> brain.BrainService:
     # Actual queue/journal/budget owners, legacy synthetic channel transport only.
     directory = tmp_path / "journal"
     directory.mkdir(mode=0o700)
     journal = BrainJournal.open(directory, clock, state_digest=provider_state_digest)
     enabled(journal, clock)
-    rt_data.activation(journal, clock)
+    if legacy_activation:
+        rt_data.activation(journal, clock)
     specs = {p: replace(spec, tree_sha256=None) for p, spec in SPECS.items()}
     specs[_P] = replace(SPECS[_P], tree_sha256=_A)
     runtime = BrainRuntime(
@@ -416,41 +421,99 @@ def _runtime_service(tmp_path: Path, clock: ManualClock) -> brain.BrainService:
     return service
 
 
+async def _current_session(
+    owner: status_data.StatusOwnerData, channel: rt_data.Channel
+) -> status_data.CompletedData:
+    """Same genuine fixture flow, bound to this test's actual A-tree HELLO DATA."""
+    runtime, controller = owner.runtime, owner.controller
+    session = runtime.attach(1131, _hello(), channel)
+    account = add(controller)
+    applied(controller.handle(action(AdminVerb.ACCOUNT_ACTIVATE, account=account)))
+    enabled_reply = controller.handle(
+        aw.AdminWriteV2(
+            v=2,
+            request_id="refresh-current-DATA",
+            verb=AdminVerb.PROVIDER_ENABLE,
+            device_id="synthetic-portal-device",
+            provider_id=_P,
+            if_settings_sha256=controller._files.current_digest,
+            changes=(),
+        )
+    )
+    assert type(enabled_reply) is aw.AdminStateV2
+    assert enabled_reply.state == "APPLIED"
+    reply = applied(controller.handle(action(AdminVerb.SIGNIN_START, account=account)))
+    sid = reply.session_id
+    assert sid is not None
+    await runtime._flush()
+    async with asyncio.timeout(2):
+        start = await channel.sent.get()
+    assert start.verb is LinkVerb.SIGNIN_START
+    assert type(start.body) is SignInStart
+    assert (start.body.session_id, start.body.account_id) == (sid, account)
+    await owner.report_current(session, sid, account, channel)
+    runtime.signin_event(
+        session,
+        SignInEvent(
+            session_id=sid,
+            provider_id=_P,
+            account_id=account,
+            state=SignInState.DONE_OK,
+            url=None,
+            user_code=None,
+            needs_paste=False,
+            expires_utc_ns=None,
+            reason=None,
+        ),
+    )
+    runtime.check_context_retirement()
+    assert not (owner.root / "status" / f"{_P.value}.json").exists()
+    assert not (owner.root / "login" / f"{_P.value}.json").exists()
+    return status_data.CompletedData(session, account)
+
+
 def test_transient_hold_preserves_queue_debit_pending_result_and_cancel(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, owned_status_files: Path
 ) -> None:
     async def run() -> None:
         clock = _clock()
         source = ProjectionData(tmp_path / "projection-DATA.json", clock, monkeypatch)
         source.publish()
-        service = _runtime_service(tmp_path, clock)
-        runtime = service.runtime
-        channel = rt_data.Channel(runtime.journal)
-        session = runtime.attach(1131, _hello(), channel)
-        runtime.status(
-            session,
-            ProviderStatusReport(
-                provider_id=_P,
-                account_id=ACCOUNT,
-                installed=True,
-                cli_version=SPECS[_P].version_pin,
-                tree_sha256=_A,
-                version_ok=True,
-                signed_in=True,
-                auth_method="oauth",
-                reason=None,
-                observed_utc_ns=clock.now_utc_ns(),
-            ),
-        )
+        service = _runtime_service(tmp_path, clock, legacy_activation=False)
+        setup = AsyncExitStack()
+        setup.push_async_callback(service.close)
         try:
+            runtime = service.runtime
+            channel = rt_data.Channel(runtime.journal)
+            owner_data = await setup.enter_async_context(
+                status_data.owned_runtime(runtime, owned_status_files, tmp_path)
+            )
+            completed = await _current_session(owner_data, channel)
+            session = completed.session
+            ACCOUNT = completed.account  # noqa: N806 -- Exact original report payload, local generated input only.
+            runtime.status(
+                session,
+                ProviderStatusReport(
+                    provider_id=_P,
+                    account_id=ACCOUNT,
+                    installed=True,
+                    cli_version=SPECS[_P].version_pin,
+                    tree_sha256=_A,
+                    version_ok=True,
+                    signed_in=True,
+                    auth_method="oauth",
+                    reason=None,
+                    observed_utc_ns=clock.now_utc_ns(),
+                ),
+            )
             await runtime.start()
-            first = rt_data.probe(clock)
+            first = completed.probe(clock)
             future1 = runtime.submit(first)
             async with asyncio.timeout(2):
                 await channel.sent.get()
             debit_count = sum(type(e.record) is AiDispatchRecord for e in runtime.journal.replay())
             source.path.unlink()
-            second = rt_data.probe(clock, 1)
+            second = completed.probe(clock, 1)
             future2 = runtime.submit(second)
             await asyncio.sleep(0)
             await asyncio.sleep(0)
@@ -481,7 +544,7 @@ def test_transient_hold_preserves_queue_debit_pending_result_and_cancel(
                 == debit_count
             )
         finally:
-            await service.close()
+            await setup.aclose()
 
     asyncio.run(run())
 
@@ -719,42 +782,49 @@ def test_valid_projection_cannot_heal_existing_owner_or_context_debt(
 
 
 def test_source_lost_after_real_durable_reserve_never_sends_or_refunds(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, owned_status_files: Path
 ) -> None:
     async def run() -> None:
         clock = _clock()
         source = ProjectionData(tmp_path / "projection-DATA.json", clock, monkeypatch)
         source.publish()
-        service = _runtime_service(tmp_path, clock)
-        runtime = service.runtime
-        channel = rt_data.Channel(runtime.journal)
-        session = runtime.attach(1131, _hello(), channel)
-        runtime.status(
-            session,
-            ProviderStatusReport(
-                provider_id=_P,
-                account_id=ACCOUNT,
-                installed=True,
-                cli_version=SPECS[_P].version_pin,
-                tree_sha256=_A,
-                version_ok=True,
-                signed_in=True,
-                auth_method="oauth",
-                reason=None,
-                observed_utc_ns=clock.now_utc_ns(),
-            ),
-        )
-        reserve = runtime.budget.reserve
-
-        def reserve_then_lose(record: AiDispatchRecord) -> AiDispatchRecord:
-            committed = reserve(record)  # Real journal/fsync precedes the source loss.
-            source.path.unlink()
-            return committed
-
-        monkeypatch.setattr(runtime.budget, "reserve", reserve_then_lose)
+        service = _runtime_service(tmp_path, clock, legacy_activation=False)
+        setup = AsyncExitStack()
+        setup.push_async_callback(service.close)
         try:
+            runtime = service.runtime
+            channel = rt_data.Channel(runtime.journal)
+            owner_data = await setup.enter_async_context(
+                status_data.owned_runtime(runtime, owned_status_files, tmp_path)
+            )
+            completed = await _current_session(owner_data, channel)
+            session = completed.session
+            ACCOUNT = completed.account  # noqa: N806 -- Exact original report payload, local generated input only.
+            runtime.status(
+                session,
+                ProviderStatusReport(
+                    provider_id=_P,
+                    account_id=ACCOUNT,
+                    installed=True,
+                    cli_version=SPECS[_P].version_pin,
+                    tree_sha256=_A,
+                    version_ok=True,
+                    signed_in=True,
+                    auth_method="oauth",
+                    reason=None,
+                    observed_utc_ns=clock.now_utc_ns(),
+                ),
+            )
+            reserve = runtime.budget.reserve
+
+            def reserve_then_lose(record: AiDispatchRecord) -> AiDispatchRecord:
+                committed = reserve(record)  # Real journal/fsync precedes the source loss.
+                source.path.unlink()
+                return committed
+
+            monkeypatch.setattr(runtime.budget, "reserve", reserve_then_lose)
             await runtime.start()
-            job = rt_data.probe(clock)
+            job = completed.probe(clock)
             future = runtime.submit(job)
             with pytest.raises(RuntimeRefusedError, match="DELIVERY_UNCERTAIN"):
                 await future
@@ -763,7 +833,7 @@ def test_source_lost_after_real_durable_reserve_never_sends_or_refunds(
             assert sum(type(e.record) is AiDispatchRecord for e in runtime.journal.replay()) == 1
             assert runtime._sending == {}
         finally:
-            await service.close()
+            await setup.aclose()
 
     asyncio.run(run())
 

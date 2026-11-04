@@ -2,6 +2,11 @@
 
 # User answers to the README open questions (RD-Q-nn)
 
+## 2026-11-04 — Kimi continues Phase17 only
+
+User explicitly says to have Kimi continue17. This supersedes prior roaming order17->19/20->18 for Kimi. Reuse existingPR26/source/evidence, verify current plan amendments and ownership, claim disjoint files and implement the next feasible17 component without repeating qualified GREEN. Preserve other assistants work and P5/P6/admin_wire ownership; report real producer dependencies and whole-phase acceptance debt explicitly. Earlier runtime/router/LIVE/deployment/final-acceptance exclusions remain. Existing follow-up stays every5hours.
+
+
 ## 2026-10-31 — Kimi independent partial work17–20 only
 
 User directs Kimi to independent components in this order:17 fixtures/logical gates;19 outage/resume and20 wizard/release logical contracts;18 registration/monitoring gates. This supersedes earlier P5/P6 prerequisite priority and B10/SI5 continuation for Kimi. Do not touch P5/P6 files; preserve existing work and reuse qualified evidence without duplicate GREEN.11–16 require producers/runtime and are excluded from this assignment. Runtime integration, router/LIVE, final acceptance and deployment for all11–20 are excluded; no whole-phase closure claims. Claim only unowned files against current plans/amendments and board, use existing PRs, continue next permitted independent component after a delivery/blocker. Existing external follow-up remains every five hours.
@@ -1586,3 +1591,13 @@ authoritative x86/router checks, mutations, independent integrated review, verif
 merges, required release/deployment and formal acceptance remain required for each
 phase. Saved7/8 wait until5/6 are complete;9-20 ownership is not transferred here.
 No LIVE, paid request, credential access or user-only RouterOS/sign-in act is added.
+
+
+## 2026-11-04 — Continue every remaining phase through full closure without routine questions
+
+The user says «كمل حتى تنتهي من كل المراحل بشكل تام وتغلقها», then «لاتطلبني شي كمل إلى النهايه ابي اجيك اشوفك انجزت». Codex01a187fc continues all remaining phases through their full required closure, taking over the stopped assistants' saved work in place. Independent5/6 continue in parallel; saved7 then8 and9–20 follow in their existing dependency order. Existing branches, PRs, source, memory and qualified evidence are preserved. Routine implementation, checks, review, verified ready merges and required permitted release/deployment proceed without repeat confirmation. This instruction does not waive authoritative gates, source identity, mutations, full acceptance, Linux runtime, absence of LIVE/paid authority or acts explicitly reserved for the user; those unresolved dependencies remain recorded while all independent authorized work continues. No routine question is re-asked.
+
+
+### 2026-11-04 — Expedite phases 5 and 6 today, then close phases 7 through 19 in order
+
+The user prioritizes completing phases 5 and 6 today as quickly as possible, with their independent work continuing in parallel, then closing each phase from 7 through 19 in dependency order. This is a priority and schedule request, not evidence of completion or a waiver of scope, acceptance, authoritative gates, review, release, deployment, user-only actions, or existing LIVE/paid/secret restrictions. No completion date is asserted without the required results. Existing saved work and valid verification evidence are reused.

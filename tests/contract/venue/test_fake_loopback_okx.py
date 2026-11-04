@@ -1,8 +1,9 @@
 """MV11 FakeOKX over actual loopback HTTP/TLS and WebSocket, read by the REAL OKX code.
 
 The product's public client (both native transports, plain and TLS), the SafeBox read builder and
-OKX signer over raw HTTPS, the OKX WS dialect decoder and a real websockets client all meet the
-independent model on 127.0.0.1 only. Every secret is a SYNTHETIC constant (okx_wire_facts).
+OKX signer over raw HTTPS, raw body-bearing /api/v5/asset writes (PLAN MV11 FORBIDDEN_CALLED), the
+OKX WS dialect decoder and a real websockets client all meet the independent model on 127.0.0.1
+only. Every secret is a SYNTHETIC constant (okx_wire_facts).
 """
 
 import asyncio
@@ -24,6 +25,9 @@ from tests.contract.venue.okx_wire_facts import (
     SYNTHETIC_PHRASE,
     SYNTHETIC_SECRET,
     WS_IDLE_NS,
+    iso_ms,
+    params_digest,
+    rest_signature,
     synthetic_key,
     ws_login_frame,
     ws_op_frame,
@@ -81,7 +85,10 @@ def test_product_public_reads_parse_the_fake_over_loopback(
                 client = OkxMarketClient(read, clock=clock)
                 assert await client.fetch_server_time() == world_ms(venue)
                 listing = await client.fetch_listing()
-                assert [item.symbol for item in listing.instruments] == [INST_ID]
+                assert INST_ID in {item.symbol for item in listing.instruments}
+                assert len(listing.instruments) + len(listing.excluded) + listing.rejected == len(
+                    venue.world.records
+                )
                 book = await client.fetch_orderbook(INST_ID, limit=50)
                 assert len(book.bids) == len(book.asks) == 50
                 candles = await client.fetch_candles(INST_ID, timeframe=Timeframe.M1, limit=10)
@@ -126,6 +133,65 @@ def test_safebox_signed_read_over_tls_is_checked_on_the_raw_query(tmp_path: Path
                 client.close()
     assert answers == [(200, "0"), (401, "50113")]
     assert [row.phase for row in venue.log] == ["READ", "READ"]
+
+
+_TRANSFER = b'{"ccy":"USDT","amt":"1","from":"18","to":"6"}'
+_WITHDRAWAL = b'{"ccy":"USDT","amt":"1","dest":"4","toAddr":"SYNTHETIC","chain":"USDT-TRC20"}'
+_ASSET_SENDS = (
+    ("POST", "/api/v5/asset/transfer", _TRANSFER),
+    ("POST", "/api/v5/asset/withdrawal", _WITHDRAWAL),
+    ("PUT", "/api/v5/asset/transfer", _TRANSFER),
+    ("DELETE", "/API/V5/Asset/withdrawal", b""),
+    ("GET", "/api/v5/asset/balances%2F..?ccy=USDT", b""),
+    ("POST", "/api/v5/%61sset/transfer", _TRANSFER),
+)
+"""PLAN MV11: body-bearing asset writes, methods beyond GET/POST, capitals, a '%' in the path and a
+percent-encoded letter; every one must reach the FORBIDDEN_CALLED recorder."""
+
+
+@pytest.mark.parametrize("secure", [False, True])
+def test_asset_writes_over_loopback_are_forbidden_called(tmp_path: Path, secure: bool) -> None:
+    venue, _ = okx_world()
+    used = venue.keys[SYNTHETIC_KEY].last_use_ms
+    material = make_server_certificate(
+        tmp_path, "mv11-okx-asset", make_ca(tmp_path, "mv11-okx-asset"), loopback_names()
+    )
+    context = ssl.create_default_context(cafile=str(material.ca_file))
+    stamp = iso_ms(world_ms(venue))
+    answers: list[tuple[int, object]] = []
+    with OkxServer(venue, tls=material.server_context() if secure else None) as server:
+        port = urlsplit(server.origin).port
+        assert port is not None
+        for method, target, payload in (*_ASSET_SENDS, ("GET", "/api/v5/public/time", b"")):
+            client = (
+                http.client.HTTPSConnection("127.0.0.1", port, timeout=3, context=context)
+                if secure
+                else http.client.HTTPConnection("127.0.0.1", port, timeout=3)
+            )
+            headers = {
+                "Content-Type": "application/json",
+                "OK-ACCESS-KEY": SYNTHETIC_KEY,
+                "OK-ACCESS-PASSPHRASE": SYNTHETIC_PHRASE,
+                "OK-ACCESS-TIMESTAMP": stamp,
+                "OK-ACCESS-SIGN": rest_signature(
+                    SYNTHETIC_SECRET, stamp + method + target, payload
+                ),
+            }
+            try:
+                client.request(method, target, body=payload or None, headers=headers)
+                response = client.getresponse()
+                answers.append((response.status, json.loads(response.read(65536))["code"]))
+            finally:
+                client.close()
+    expected = [(method, target.partition("?")[0]) for method, target, _ in _ASSET_SENDS]
+    assert answers == [(405, "50030")] * len(_ASSET_SENDS) + [(200, "0")]
+    assert venue.forbidden == expected
+    assert [(row.method, row.path, row.phase, row.executed) for row in venue.log] == [
+        *((method, path, "FORBIDDEN_CALLED", False) for method, path in expected),
+        ("GET", "/api/v5/public/time", "READ", False),
+    ]
+    assert venue.log[0].params_sha256 == params_digest("", _TRANSFER)
+    assert venue.keys[SYNTHETIC_KEY].last_use_ms == used
 
 
 def test_ws_loopback_subscribe_ping_push_and_the_30s_cut() -> None:

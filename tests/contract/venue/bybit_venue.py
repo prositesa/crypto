@@ -21,7 +21,7 @@ from dataclasses import asdict, dataclass, replace
 from datetime import UTC, datetime, timedelta
 from fractions import Fraction
 from typing import Final, cast
-from urllib.parse import unquote
+from urllib.parse import parse_qsl, unquote
 
 from tests.contract.venue.bybit_wire_facts import (
     ARGS_CHARS_MAX,
@@ -73,9 +73,12 @@ from tests.contract.venue.bybit_wire_facts import (
     captured_frames,
     captured_result,
     captured_symbols,
+    params_digest,
+    path_forms,
     plain,
     public_get,
     signed_get,
+    under,
     wire_json,
 )
 from tests.contract.venue.faults import Fault, FaultKind, FaultSchedule, WireFaultError
@@ -351,6 +354,9 @@ class FakeBybit:
         if type(request) is not BybitRequest:
             raise ValueError("native raw Bybit request required")
         request.__post_init__()
+        refused = self.forbidden_call(request.method, request.path, request.query, request.body)
+        if refused is not None:
+            return refused
         server_ms, mono = self._time()
         fault = self.faults.take(request.method, request.path)
         if fault is not None and fault.kind in _NOT_BYBIT:
@@ -359,9 +365,6 @@ class FakeBybit:
         if fault is not None and fault.kind is FaultKind.CONNECT_FAIL:
             self._record(request, client_id, "CONNECT")
             raise WireFaultError("CONNECT", "CONNECT_FAIL")
-        if self._forbidden(request):
-            self._record(request, client_id, "FORBIDDEN_CALLED")
-            return WireReply(FORBIDDEN_STATUS, b"", self._headers(server_ms, None))
         phase = "BANNED" if self._banned(mono) else "READ"
         try:
             self._admit_ip(mono)
@@ -385,12 +388,44 @@ class FakeBybit:
         )
 
     @staticmethod
-    def _forbidden(request: BybitRequest) -> bool:
-        """PLAN MV11: every /v5/asset path and every /v5/user write is FORBIDDEN_CALLED."""
-        lower = request.path.lower()
-        return lower.startswith("/v5/asset/") or (
-            lower.startswith("/v5/user/") and request.method != "GET"
+    def _forbidden(method: str, path: str) -> bool:
+        """PLAN MV11: every /v5/asset path and every /v5/user write (any method but GET) is
+        FORBIDDEN_CALLED, in any spelling (case, percent-encoding, doubled slashes, dot
+        segments)."""
+        return any(
+            under(form, "/v5/asset") or (under(form, "/v5/user") and method != "GET")
+            for form in path_forms(path)
         )
+
+    def forbidden_call(
+        self, method: str, path: str, query: str = "", body: bytes = b""
+    ) -> WireReply | None:
+        """PLAN MV11, FIRST of every request: a forbidden path is recorded FORBIDDEN_CALLED with
+        whatever method, query and body the wire carried (no request validation, no IP pool
+        admission, no fault taken: a pending fault stays pending) and refused with the SYNTHETIC
+        405; None for any other request."""
+        if type(method) is not str or type(path) is not str or type(query) is not str:
+            raise ValueError("native raw wire text required")
+        if type(body) is not bytes:
+            raise ValueError("native raw body required")
+        if not self._forbidden(method, path):
+            return None
+        server_ms, _ = self._time()
+        try:
+            client_id = dict(parse_qsl(query, keep_blank_values=True)).get("orderLinkId")
+        except ValueError:
+            client_id = None
+        self.log.append(
+            RequestLog(
+                method,
+                path,
+                client_id,
+                "FORBIDDEN_CALLED",
+                executed=False,
+                params_sha256=params_digest(query, body),
+            )
+        )
+        return WireReply(FORBIDDEN_STATUS, b"", self._headers(server_ms, None))
 
     def _headers(
         self, server_ms: int, code: int | None, path: str = ""
@@ -502,7 +537,8 @@ class FakeBybit:
 
     def _fault_refusal(self, kind: FaultKind) -> BybitRefusal | None:
         """The FakeBinance fault names mapped to Bybit answers (DOC v5/error codes and HTTP
-        statuses; BAN_418 is the DOC v5/rate-limit 403 ban)."""
+        statuses; BAN_418 is the DOC v5/rate-limit 403 ban). REFUSE_1008's 10429 is SYNTHETIC on
+        REST: DOC v5/error lists it only as a WS order-entry code."""
         statuses = {FaultKind.BAN_418: HTTP_FORBIDDEN, FaultKind.RATE_429: HTTP_TOO_MANY}
         statuses[FaultKind.REFUSE_503] = 503
         if kind in statuses:
@@ -1165,8 +1201,9 @@ class PublicStream:
         op, request_id = frame["op"], frame.get("req_id")
         if op == "ping":
             self.last_activity_ns = now
-            if self.venue.switches.pong_form == "LIVE_LINEAR":
+            if self.venue.switches.pong_form == "LIVE_LINEAR":  # LIVE and DOC Linear/Inverse
                 return self._send([self._reply("ping", request_id, success=True, message="pong")])
+            # SWITCH PONG_FORM=DOC_PRIVATE: the DOC private-channel pong form (counterfactual).
             row: dict[str, object] = {} if request_id is None else {"req_id": request_id}
             row |= {"op": "pong", "args": [str(self.venue.server_ms())], "conn_id": self.conn_id}
             return self._send([row])

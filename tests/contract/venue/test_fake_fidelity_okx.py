@@ -6,7 +6,8 @@ only that switch's stated default (okx_wire_facts.OkxSwitches) and is never a ve
 fact. Product witnesses drive the REAL OKX read code (SafeBox read builder and signer, key and
 recon reads, the WS reply decoder) against the independent model. The meta tests mutate the model
 and prove the named rows then fail: FO-03 (a 31 s skew accepted), FO-04 (the passphrase
-unchecked), FO-06 (no inactivity expiry), plus the MV11 asset, idle-cut and 480-op witnesses.
+unchecked, on REST and on the WS login), FO-06 (no inactivity expiry), plus the MV11 asset,
+idle-cut, 480-op, requesting-key and known-instrument witnesses.
 """
 
 import asyncio
@@ -24,6 +25,9 @@ from tests.contract.venue.faults import Fault, FaultKind, WireFaultError
 from tests.contract.venue.fidelity_matrix import FidelityCase
 from tests.contract.venue.okx_venue import (
     INST_ID,
+    LIVE_RECORDS,
+    SERVED_LISTS,
+    SYNTHETIC_CODE_BASE,
     FakeOKX,
     KeyState,
     OkxAlgo,
@@ -31,6 +35,7 @@ from tests.contract.venue.okx_venue import (
     OkxFill,
     OkxOrder,
     OkxWsSession,
+    capture_objects,
     determinism_trace,
     okx_world,
     seed_scenario,
@@ -55,12 +60,15 @@ from tests.contract.venue.okx_wire_facts import (
     WS_IDLE_NS,
     WS_OPS_PER_HOUR,
     OkxKey,
+    OkxRefusalError,
     OkxRequest,
     OkxSwitches,
     Tamper,
     captured_body,
+    captured_swap_rules,
     iso_ms,
     okx_profile,
+    public_request,
     signed_request,
     synthetic_key,
     ws_login_frame,
@@ -218,6 +226,7 @@ class FakeGate:
 # REST authentication (DOC L1824-1877; error table DOC L54245-54289)
 # =================================================================================================
 
+_SEGMENT: Final = "(network segment formats; the CIDR spelling is the model's reading)"
 AUTH: Final = (
     row("valid", "valid", 0, "DOC L1824-1877 signing; L1837 timestamp"),
     row("no OK-ACCESS-KEY", "no-key", 50103, "DOC L54251"),
@@ -234,6 +243,11 @@ AUTH: Final = (
     row("demo header on a live key", "demo-header", 50101, "DOC L2263, L54247"),
     row("IP not in the key's whitelist", "ip-not-bound", 50110, "DOC L1812, L54265"),
     row("IP in the key's whitelist", "ip-bound-match", 0, "DOC L1812"),
+    row("IP inside a bound network segment", "ip-segment-match", 0, "DOC L1812 " + _SEGMENT),
+    row(
+        "IP outside every bound segment", "ip-segment-miss", 50110, "DOC L1812, L54265 " + _SEGMENT
+    ),
+    row("IPv6 inside a bound IPv6 segment", "ip6-segment-match", 0, "DOC L1812 " + _SEGMENT),
     row("deleted key", "deleted-key", 50119, "DOC L54281; SWITCH GONE_KEY_CODE=50119 UNVERIFIED"),
 )
 _TAMPERS: Final[Mapping[str, Tamper]] = MappingProxyType(
@@ -253,11 +267,20 @@ _TAMPERS: Final[Mapping[str, Tamper]] = MappingProxyType(
         "demo-header": Tamper(demo_header=True),
         "ip-not-bound": Tamper(source_ip="203.0.113.9"),
         "ip-bound-match": Tamper(),
+        "ip-segment-match": Tamper(source_ip="198.51.100.77"),
+        "ip-segment-miss": Tamper(source_ip="198.51.101.1"),
+        "ip6-segment-match": Tamper(source_ip="2001:db8::7"),
         "deleted-key": Tamper(),
     }
 )
 _BOUND: Final[Mapping[str, tuple[str, ...]]] = MappingProxyType(
-    {"ip-not-bound": ("198.51.100.7",), "ip-bound-match": ("127.0.0.1",)}
+    {
+        "ip-not-bound": ("198.51.100.7",),
+        "ip-bound-match": ("127.0.0.1",),
+        "ip-segment-match": ("203.0.113.9", "198.51.100.0/24"),
+        "ip-segment-miss": ("203.0.113.9", "198.51.100.0/24"),
+        "ip6-segment-match": ("2001:db8::/32",),
+    }
 )
 
 
@@ -476,6 +499,27 @@ def _config_rate() -> WireReply:
     return refused
 
 
+def _config_requesting_key() -> WireReply:
+    """Two keys of one account: config answers each with ITS OWN perm and ip (DOC L4539, L4541)."""
+    trade = synthetic_key()
+    reader = synthetic_key(
+        api_key="SYNTHETIC-MV11-OKX-KEY-2",
+        secret=b"SYNTHETIC_MV11_OKX_SECRET_2",
+        passphrase="SYNTHETIC_MV11_phrase_2",
+        perm="read_only",
+        ip=("127.0.0.1",),
+    )
+    venue, _ = okx_world(keys=(trade, reader))
+    answers: list[tuple[object, object]] = []
+    reply = WireReply(0, b"", ())
+    for key in (reader, trade):
+        reply = venue.handle(signed_request(CONFIG, key=key, timestamp_ms=world_ms(venue)))
+        (found,) = rows_of(expect(reply, 0))
+        answers.append((found["perm"], found["ip"]))
+    assert answers == [("read_only", "127.0.0.1"), ("read_only,trade", "")]
+    return reply
+
+
 def _config_product(*, flip: bool) -> WireReply:
     venue, _ = okx_world()
     if flip:
@@ -518,6 +562,7 @@ _CONFIG: Final[Mapping[str, Callable[[], WireReply]]] = MappingProxyType(
         ),
         "perm-flip": lambda: _config_fault(FaultKind.PERMISSION_FLIP, "perm", "read_only"),
         "rate": _config_rate,
+        "requesting-key": _config_requesting_key,
         "product": lambda: _config_product(flip=False),
         "product-flip": lambda: _config_product(flip=True),
     }
@@ -532,6 +577,12 @@ CONFIG_ROWS: Final = (
     row("ACCOUNT_MODE_FLIP", "mode-flip", 0, "faults.py; DOC L4505"),
     row("PERMISSION_FLIP", "perm-flip", 0, "faults.py; DOC L4541"),
     row("5 per 2 s, then 50011", "rate", 50011, "DOC L4422 (5 per 2 s), L54127"),
+    row(
+        "perm and ip of the requesting key (two keys)",
+        "requesting-key",
+        0,
+        "DOC L4539, L4541 (current requesting API key)",
+    ),
     row("product OkxKeyReads judges it", "product", 0, "DOC L4418; the MV10 key read"),
     row("product sees long_short_mode", "product-flip", 0, "DOC L4505; MV2 okx_account_modes"),
 )
@@ -719,10 +770,10 @@ PUBLIC_ERRORS: Final = (
     row("bad bar", "", 51000, "LIVE error_candles_bad_bar.json (HTTP 200); DOC L54295"),
     row("instType missing", "", 50014, "DOC L37946 required, L54133"),
     row("instId missing", "", 50014, "DOC L28156 required, L54133"),
-    row("11th time call in 2 s", "", 50011, "DOC L39181-39183 (10 per 2 s), L54127"),
-    row("time window slides", "", 0, "DOC L39181-39183"),
-    row("2nd status call in 5 s", "", 50011, "DOC L53720 (1 per 5 s), L54127"),
-    row("status window slides", "", 0, "DOC L53720"),
+    row("11th time call in 2 s", "", 50011, "DOC L39185 (10 per 2 s), L54127"),
+    row("time window slides", "", 0, "DOC L39185"),
+    row("2nd status call in 5 s", "", 50011, "DOC L53718 (1 per 5 s), L54127"),
+    row("status window slides", "", 0, "DOC L53718"),
     row("public ignores key headers", "", 0, "DOC L1818"),
     row("books sz=5", "", 0, "DOC L28158"),
     row("books default depth 1", "", 0, "DOC L28158 (default 1)"),
@@ -742,6 +793,188 @@ def test_public_errors_and_limits(case: FidelityCase) -> None:
     assert reply.status == header["http_status"]
     assert body_of(reply) == document["body"]
     assert body_of(reply)["code"] == str(case.expected)
+
+
+# =================================================================================================
+# The instrument world: every instrument a read serves is known; 51001 only for an unknown one
+# =================================================================================================
+
+_UNKNOWN_ID: Final = "NOSUCHCOIN-USDT-SWAP"
+_INSTRUMENTS: Final = "/api/v5/public/instruments"
+_PER_INSTRUMENT: Final = (
+    ("/api/v5/market/books", ()),
+    ("/api/v5/market/candles", ()),
+    ("/api/v5/market/history-candles", (("bar", "1H"),)),
+    ("/api/v5/market/trades", ()),
+    ("/api/v5/public/funding-rate", ()),
+    ("/api/v5/public/funding-rate-history", ()),
+    ("/api/v5/public/price-limit", ()),
+    ("/api/v5/public/open-interest", (("instType", "SWAP"),)),
+    ("/api/v5/public/mark-price", (("instType", "SWAP"),)),
+)
+"""Every public read of the fake that takes one instId."""
+_SYNTHETIC_IDS: Final = frozenset(
+    {"CHIP-USDT-SWAP", "HPE-USDT-SWAP", "LLY-USDT-SWAP", "OPENAI-USDT-SWAP", "OURA-USDT-SWAP"}
+)
+
+
+def _swaps_served_by_lists() -> set[str]:
+    return {
+        str(item["instId"])
+        for name in SERVED_LISTS
+        for item in capture_objects(name)
+        if item.get("instType") == "SWAP"
+    }
+
+
+def _per_instrument_codes(inst_ids: frozenset[str]) -> int:
+    """Every per-instrument read for every id; the one code they all answered."""
+    venue, clock = okx_world()
+    codes: set[int] = set()
+    for inst_id in sorted(inst_ids):
+        for path, extra in _PER_INSTRUMENT:
+            advance(clock, 2_000)  # past every DOC IP window: only the instId decides
+            codes.add(code_of(venue.handle(public_request(path, (("instId", inst_id), *extra)))))
+    assert len(codes) == 1
+    return codes.pop()
+
+
+def _listing() -> int:
+    """instruments?instType=SWAP lists every SWAP the tickers, mark-price, open-interest and
+    funding answers serve: the LIVE records unedited, the rest SYNTHETIC."""
+    venue, _ = okx_world()
+    body = expect(venue.handle(public_request(_INSTRUMENTS, (("instType", "SWAP"),))), 0)
+    listed = [str(item["instId"]) for item in rows_of(body)]
+    live_records = {str(item["instId"]): item for item in capture_objects(LIVE_RECORDS)}
+    assert len(listed) == len(set(listed)) == len(venue.world.records)
+    assert _swaps_served_by_lists() <= set(listed)
+    assert set(listed) == set(live_records) | venue.world.synthetic
+    for item in rows_of(body):
+        if item["instId"] in live_records:
+            assert item == live_records[str(item["instId"])]
+    return len(listed)
+
+
+def _synthetic_records() -> int:
+    """The SYNTHETIC records: exactly the served SWAPs without a LIVE record; each carries its own
+    LIVE rule columns (instruments_swap_all_rules.json) and a synthetic instIdCode."""
+    venue, _ = okx_world()
+    assert venue.world.synthetic == _SYNTHETIC_IDS
+    rules = captured_swap_rules()
+    template = next(item for item in venue.world.records if item["instId"] == INST_ID)
+    codes: set[object] = set()
+    for record in venue.world.records:
+        inst_id = str(record["instId"])
+        if inst_id not in venue.world.synthetic:
+            continue
+        assert set(record) == set(template)
+        assert {name: record[name] for name in rules[inst_id]} == rules[inst_id]
+        assert record["instFamily"] == record["uly"] == inst_id.removesuffix("-SWAP")
+        codes.add(record["instIdCode"])
+    assert all(type(code) is int and code > SYNTHETIC_CODE_BASE for code in codes)
+    return len(codes)
+
+
+def _live_row(path: str, inst_id: str, capture: str, extra: tuple[tuple[str, str], ...]) -> int:
+    venue, _ = okx_world()
+    body = expect(venue.handle(public_request(path, (*extra, ("instId", inst_id)))), 0)
+    wanted = [item for item in capture_objects(capture) if item["instId"] == inst_id]
+    assert wanted
+    assert rows_of(body) == wanted
+    return 0
+
+
+def _synthetic_empty(path: str, inst_id: str) -> int:
+    venue, _ = okx_world()
+    assert inst_id in venue.world.known
+    body = expect(venue.handle(public_request(path, (("instId", inst_id),))), 0)
+    assert body["data"] == []
+    return 0
+
+
+_KNOWN: Final[Mapping[str, Callable[[], int]]] = MappingProxyType(
+    {
+        "all-known": lambda: _per_instrument_codes(okx_world()[0].world.known),
+        "unknown": lambda: _per_instrument_codes(frozenset({_UNKNOWN_ID})),
+        "listing": _listing,
+        "synthetic": _synthetic_records,
+        "funding-any": lambda: _live_row(
+            "/api/v5/public/funding-rate", "H100-USDT-SWAP", "funding_rate_any_selected.json", ()
+        ),
+        "funding-futures": lambda: _live_row(
+            "/api/v5/public/funding-rate",
+            "XAU-USD_UM_XPERP-310502",
+            "funding_rate_any_selected.json",
+            (),
+        ),
+        "mark-openai": lambda: _live_row(
+            "/api/v5/public/mark-price",
+            "OPENAI-USDT-SWAP",
+            "mark_price_swap_all_selected.json",
+            (("instType", "SWAP"),),
+        ),
+        "oi-anthropic": lambda: _live_row(
+            "/api/v5/public/open-interest",
+            "ANTHROPIC-USDT-SWAP",
+            "open_interest_swap_all_selected.json",
+            (("instType", "SWAP"),),
+        ),
+        "books-eth": lambda: _synthetic_empty("/api/v5/market/books", "ETH-USDT-SWAP"),
+        "trades-hpe": lambda: _synthetic_empty("/api/v5/market/trades", "HPE-USDT-SWAP"),
+        "price-limit-btc-usd": lambda: _synthetic_empty(
+            "/api/v5/public/price-limit", "BTC-USD-SWAP"
+        ),
+    }
+)
+_SY: Final = "SYNTHETIC empty: no capture of this read for this instrument (no BTC answer borrowed)"
+KNOWN: Final = (
+    row(
+        "no served instrument is 51001 on any per-instrument read",
+        "all-known",
+        0,
+        "LIVE tickers/mark-price/open-interest/funding ANY and instruments captures; DOC L54297",
+    ),
+    row(
+        "a truly unknown instId stays 51001 on every per-instrument read",
+        "unknown",
+        51001,
+        "LIVE error_books_unknown_instid.json; DOC L54297",
+    ),
+    row(
+        "instruments SWAP lists every served SWAP (16 LIVE + 5 SYNTHETIC)",
+        "listing",
+        21,
+        "DOC L37924; LIVE instruments_swap_all_selected.json and the four served list captures",
+    ),
+    row(
+        "SYNTHETIC records carry their LIVE rule columns",
+        "synthetic",
+        5,
+        "LIVE instruments_swap_all_rules.json (13 columns); every other value SYNTHETIC",
+    ),
+    row("funding-rate of a funding ANY SWAP", "funding-any", 0, "LIVE funding_rate_any_selected"),
+    row(
+        "funding-rate of a funding ANY FUTURES",
+        "funding-futures",
+        0,
+        "LIVE funding_rate_any_selected (FUTURES rows)",
+    ),
+    row("mark-price of one bulk instrument", "mark-openai", 0, "LIVE mark_price_swap_all_selected"),
+    row(
+        "open-interest of one bulk instrument",
+        "oi-anthropic",
+        0,
+        "LIVE open_interest_swap_all_selected",
+    ),
+    row("books of a tickers instrument", "books-eth", 0, "LIVE tickers_swap_all_selected; " + _SY),
+    row("trades of a SYNTHETIC-record instrument", "trades-hpe", 0, "LIVE tickers; " + _SY),
+    row("price-limit of BTC-USD-SWAP", "price-limit-btc-usd", 0, "LIVE tickers; " + _SY),
+)
+
+
+@pytest.mark.parametrize("case", KNOWN, ids=cid)
+def test_served_instruments_are_known(case: FidelityCase) -> None:
+    assert _KNOWN[case.value]() == case.expected
 
 
 # =================================================================================================
@@ -946,11 +1179,11 @@ PRIVATE: Final = (
     row("algo pending conditional only", "algo-conditional", 0, "DOC L17388"),
     row("algo pending oco only", "algo-oco", 0, "DOC L17388"),
     row("fills keys, ts and fillTime", "fills", 0, "DOC L13030-13087"),
-    row("fills last 3 days and begin", "fills-window", 0, "DOC L13030, L13080"),
+    row("fills last 3 days and begin", "fills-window", 0, "DOC L13030, L13079"),
     row("order by ordId", "order-by-client", 0, "DOC L11951-11999"),
-    row("order by clOrdId is the latest", "order-latest-client", 0, "DOC L11991"),
+    row("order by clOrdId is the latest", "order-latest-client", 0, "DOC L11995"),
     row("order absent", "order-absent", 51603, "DOC L55131"),
-    row("order without ordId or clOrdId", "order-no-id", 50015, "DOC L11989, L54135"),
+    row("order without ordId or clOrdId", "order-no-id", 50015, "DOC L11993, L54135"),
     row("algo absent", "algo-absent", 51603, "SWITCH ALGO_ABSENT_CODE=51603 UNVERIFIED"),
     row("private read unsigned", "unsigned", 50103, "DOC L1828, L54251"),
     row(
@@ -982,8 +1215,31 @@ FORBIDDEN: Final = (
     row("asset root", "GET /api/v5/asset", 1, _PLAN),
     row("asset spelled in capitals", "GET /api/v5/Asset/balances", 1, _PLAN),
     row("asset unsigned", "GET /api/v5/asset/balances|unsigned", 1, _PLAN),
+    row("asset PUT (any method)", "PUT /api/v5/asset/transfer|raw", 1, _PLAN),
+    row("asset DELETE in capitals", "DELETE /API/V5/ASSET/withdrawal|raw", 1, _PLAN),
+    row("asset path with a percent", "GET /api/v5/asset/balances%2F..|raw", 1, _PLAN),
+    row("asset spelled with %61 for a", "POST /api/v5/%61sset/transfer|raw", 1, _PLAN),
+    row("asset behind doubled slashes", "GET //api/v5//asset/bills|raw", 1, _PLAN),
+    row("asset with a repeated query name", "GET /api/v5/asset/balances|dup", 1, _PLAN),
+    row("asset call leaves a pending fault", "POST /api/v5/asset/transfer|fault", 1, _PLAN),
     row("account balance is not asset", "GET /api/v5/account/balance", 0, _PLAN),
+    row("assets is another path", "GET /api/v5/assets|unsigned", 0, _PLAN),
 )
+
+
+def _forbidden_reply(venue: FakeOKX, method: str, path: str, mode: str) -> WireReply:
+    """``raw``: the bridge's entry for any wire method or path text (no OkxRequest exists for
+    them); otherwise one OkxRequest through ``handle``."""
+    payload = b'{"ccy":"USDT","amt":"1"}' if method in {"POST", "PUT"} else b""
+    if mode == "raw":
+        reply = venue.forbidden_call(method, path, "ccy=USDT", payload)
+        assert reply is not None
+        return reply
+    if mode == "unsigned":
+        return venue.handle(OkxRequest(method, path))
+    base = signed_request(path, key=key_of(venue), timestamp_ms=world_ms(venue))
+    query = "ccy=BTC&ccy=ETH" if mode == "dup" else base.query
+    return venue.handle(OkxRequest(method, path, query, base.headers, payload))
 
 
 @pytest.mark.parametrize("case", FORBIDDEN, ids=cid)
@@ -993,22 +1249,28 @@ def test_asset_paths_are_forbidden_called(case: FidelityCase) -> None:
     spec, _, mode = case.value.partition("|")
     method, path = spec.split(" ", 1)
     used = state_of(venue).last_use_ms
-    if mode == "unsigned":
-        request = OkxRequest(method, path)
-    else:
-        base = signed_request(path, key=key_of(venue), timestamp_ms=world_ms(venue))
-        payload = b'{"ccy":"USDT"}' if method == "POST" else b""
-        request = OkxRequest(method, path, base.query, base.headers, payload)
-    reply = venue.handle(request)
+    pending = Fault(FaultKind.CONNECT_FAIL)
+    if mode == "fault":
+        venue.faults.append(pending)
+    reply = _forbidden_reply(venue, method, path, mode)
     recorded = venue.log[-1].phase == "FORBIDDEN_CALLED"
     assert int(recorded) == case.expected
     assert venue.forbidden == ([(method, path)] if case.expected else [])
+    assert (venue.log[-1].method, venue.log[-1].path) == (method, path)
     assert not venue.log[-1].executed
-    if case.expected:
-        assert reply.status == 405
-        assert state_of(venue).last_use_ms == used
-    else:
-        expect(reply, 0)
+    if not case.expected:
+        assert venue.log[-1].phase == "READ"
+        assert reply.status != 405
+        if path == BALANCE:
+            expect(reply, 0)
+        return
+    assert reply.status == 405
+    assert state_of(venue).last_use_ms == used
+    if mode == "fault":
+        assert venue.faults.pending == [pending]
+        with pytest.raises(WireFaultError):
+            call(venue)
+        assert venue.faults.pending == []
 
 
 # =================================================================================================
@@ -1424,7 +1686,19 @@ def test_switches_are_closed() -> None:
 
 
 def test_row_inventory() -> None:
-    groups = (AUTH, STAMP, IDLE, CONFIG_ROWS, PUBLIC, PUBLIC_ERRORS, PRIVATE, FORBIDDEN, WS, FAULTS)
+    groups = (
+        AUTH,
+        STAMP,
+        IDLE,
+        CONFIG_ROWS,
+        PUBLIC,
+        PUBLIC_ERRORS,
+        KNOWN,
+        PRIVATE,
+        FORBIDDEN,
+        WS,
+        FAULTS,
+    )
     cases = [case for group in groups for case in group]
     assert len(cases) >= 90
     assert len({(case.label, case.value) for case in cases}) == len(cases)
@@ -1449,6 +1723,46 @@ def test_meta_fo04_actual_fidelity_witness_bites(monkeypatch: pytest.MonkeyPatch
     monkeypatch.setattr(FakeOKX, "_check_passphrase", unchecked)
     with pytest.raises(AssertionError):
         test_signed_read_authentication(pick(AUTH, "wrong passphrase"))
+
+
+def test_meta_fo04_ws_login_passphrase_witness_bites(monkeypatch: pytest.MonkeyPatch) -> None:
+    """FO-04 on the WebSocket: the login passphrase unchecked (DOC L56371 60024)."""
+
+    def unchecked(state: KeyState, phrase: str) -> bool:
+        del state, phrase
+        return True
+
+    monkeypatch.setattr(OkxWsSession, "_passphrase_ok", staticmethod(unchecked))
+    with pytest.raises(AssertionError):
+        test_websocket_rows(pick(WS, "login wrong passphrase"))
+
+
+def test_meta_mv11_requesting_key_witness_bites(monkeypatch: pytest.MonkeyPatch) -> None:
+    """account/config answering from the first key of the account, not the requesting one."""
+    original = FakeOKX._config
+
+    def first_key(self: FakeOKX, state: KeyState) -> list[object]:
+        del state
+        return original(self, next(iter(self.keys.values())))
+
+    monkeypatch.setattr(FakeOKX, "_config", first_key)
+    with pytest.raises(AssertionError):
+        test_account_config_read(pick(CONFIG_ROWS, "perm and ip of the requesting key (two keys)"))
+
+
+def test_meta_mv11_known_instrument_witness_bites(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The original defect: only the one instruments_swap_btc.json record counts as known."""
+
+    def btc_only(self: FakeOKX, inst_id: str) -> None:
+        del self
+        if inst_id != INST_ID:
+            raise OkxRefusalError(51001, data=False)
+
+    monkeypatch.setattr(FakeOKX, "_known", btc_only)
+    with pytest.raises(AssertionError):
+        test_served_instruments_are_known(
+            pick(KNOWN, "no served instrument is 51001 on any per-instrument read")
+        )
 
 
 def test_meta_fo06_actual_fidelity_witness_bites(monkeypatch: pytest.MonkeyPatch) -> None:

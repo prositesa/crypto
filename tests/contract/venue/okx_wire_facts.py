@@ -12,7 +12,9 @@ Every secret here is a SYNTHETIC constant of this file; no environment or creden
 import base64
 import hashlib
 import hmac
+import ipaddress
 import json
+import posixpath
 import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field, replace
@@ -21,7 +23,7 @@ from fractions import Fraction
 from pathlib import Path
 from types import MappingProxyType
 from typing import Final, Literal
-from urllib.parse import parse_qsl, quote
+from urllib.parse import parse_qsl, quote, unquote
 
 from tests.contract.venue.wire_facts import json_bytes, text
 from trader_domain.clock import NS_PER_S
@@ -47,6 +49,39 @@ LOOPBACK_IP: Final = "127.0.0.1"
 FORBIDDEN_PREFIX: Final = "/api/v5/asset"
 """PLAN MV11: every /api/v5/asset path (funding account, transfer, withdrawal) is FORBIDDEN_CALLED.
 A test-model rule of this program, not vendor behaviour."""
+
+
+def path_forms(path: str) -> frozenset[str]:
+    """The lower-case spellings one raw path may route to: as sent, and percent-decoded (until
+    stable) with repeated slashes and dot segments folded. The FORBIDDEN_CALLED rule matches any of
+    them, so no spelling of an /api/v5/asset path slips past it (an over-approximation, on purpose).
+    """
+    forms = {path.lower()}
+    decoded = path
+    for _ in range(4):
+        step = unquote(decoded)
+        if step == decoded:
+            break
+        decoded = step
+    folded = posixpath.normpath(re.sub("/+", "/", decoded)) if decoded else decoded
+    forms.update({decoded.lower(), folded.lower()})
+    return frozenset(forms)
+
+
+def under(path: str, prefix: str) -> bool:
+    """``path`` is ``prefix`` itself or below it (``/api/v5/assets`` is not below it)."""
+    return path == prefix or path.startswith(prefix + "/")
+
+
+def ip_allowed(bound: tuple[str, ...], source: str) -> bool:
+    """DOC L1812: a key binds IPv4/IPv6 addresses AND network segments; the CIDR spelling of a
+    segment (``198.51.100.0/24``) is this model's reading of "network segment formats"."""
+    try:
+        address = ipaddress.ip_address(source)
+    except ValueError:
+        return False
+    return any(address in ipaddress.ip_network(entry, strict=False) for entry in bound)
+
 
 ERRORS: Final[Mapping[int, tuple[int, str]]] = MappingProxyType(
     {
@@ -208,6 +243,9 @@ CAPTURED_SHA256: Final[Mapping[str, str]] = MappingProxyType(
         "instruments_swap_btc.json": (
             "7dc4986e7a741956a8b1503a64e94068d7bad4e8d316c22a1f96a158096f0493"
         ),
+        "instruments_swap_all_selected.json": (
+            "b6cbcc71470021176f6a099714711c27b84a0cc73d307f60476a0e749de210f5"
+        ),
         "funding_rate_btc.json": "cae23c2eb72e6a354c5bf257b8ce0ca8a1842cab3b6fa80f791b092248b70eba",
         "funding_rate_any_selected.json": (
             "734d10c1551dcef2918524984d37b47e1e418149ddb39c72386a8e184a411670"
@@ -244,19 +282,46 @@ CAPTURED_SHA256: Final[Mapping[str, str]] = MappingProxyType(
 )
 
 
+def _pinned(name: str, digest: str) -> object:
+    data = (FIXTURES / name).read_bytes()
+    if hashlib.sha256(data).hexdigest() != digest:
+        raise ValueError("retained OKX LIVE capture changed")
+    document: object = json.loads(data)
+    return document
+
+
 def captured_body(name: str) -> dict[str, object]:
     """The unedited ``body`` of one pinned LIVE capture (fails closed when its bytes changed)."""
     digest = CAPTURED_SHA256.get(name)
     if digest is None:
         raise ValueError("not a pinned OKX capture")
-    data = (FIXTURES / name).read_bytes()
-    if hashlib.sha256(data).hexdigest() != digest:
-        raise ValueError("retained OKX LIVE capture changed")
-    document: object = json.loads(data)
+    document = _pinned(name, digest)
     body = document.get("body") if isinstance(document, dict) else None
     if not isinstance(body, dict) or body.get("code") != "0" or "data" not in body:
         raise ValueError("captured OKX success envelope required")
     return body
+
+
+SWAP_RULES_CAPTURE: Final = "instruments_swap_all_rules.json"
+SWAP_RULES_SHA256: Final = "7f4924277854003b2b853866b66df17a5e998b0e70ace4d9a5b41fb28afa226e"
+
+
+def captured_swap_rules() -> dict[str, dict[str, object]]:
+    """LIVE (a projection capture): the 13 rule columns of all 505 SWAP rows of the full
+    instruments answer, by instId, in the vendor's answer order."""
+    document = _pinned(SWAP_RULES_CAPTURE, SWAP_RULES_SHA256)
+    columns = document.get("columns") if isinstance(document, dict) else None
+    rows = document.get("rows") if isinstance(document, dict) else None
+    if not isinstance(columns, list) or not isinstance(rows, list) or columns[0] != "instId":
+        raise ValueError("captured OKX rules projection required")
+    found: dict[str, dict[str, object]] = {}
+    for row in rows:
+        if not isinstance(row, list) or len(row) != len(columns):
+            raise ValueError("captured OKX rules row required")
+        found[str(row[0])] = dict(zip((str(name) for name in columns), row, strict=True))
+    if len(found) != len(rows):
+        raise ValueError("captured OKX instIds repeat")
+    return found
 
 
 # --- switches ----------------------------------------------------------------------------------
@@ -394,6 +459,8 @@ class OkxKey:
             raise ValueError("closed OKX permission text required")
         if type(self.ip) is not tuple or any(type(row) is not str or not row for row in self.ip):
             raise ValueError("native IP binding required")
+        for row in self.ip:
+            ipaddress.ip_network(row, strict=False)  # DOC L1812: an address or a segment
         if type(self.demo) is not bool:
             raise ValueError("native demo flag required")
 
@@ -514,13 +581,40 @@ class OkxRequest:
 
     @property
     def params_hash(self) -> str:
-        pairs = sorted(self.params)
-        return hashlib.sha256(encode_query(tuple(pairs)).encode("utf-8")).hexdigest()
+        return params_digest(self.query, self.body)
 
 
 def encode_query(pairs: Sequence[tuple[str, str]]) -> str:
     """A client's query text: pairs in the given order, each value percent-encoded."""
     return "&".join(quote(k, safe="-._~") + "=" + quote(v, safe="-._~") for k, v in pairs)
+
+
+def raw_params(query: str) -> tuple[tuple[str, str], ...] | None:
+    """The pairs of a raw query, or None when it is not a strict ``name=value&...`` text."""
+    if not query:
+        return ()
+    try:
+        return tuple(
+            parse_qsl(
+                query,
+                keep_blank_values=True,
+                strict_parsing=True,
+                encoding="utf-8",
+                errors="strict",
+                max_num_fields=64,
+            )
+        )
+    except ValueError:
+        return None
+
+
+def params_digest(query: str, body: bytes = b"") -> str:
+    """The request-log digest: the sorted canonical query (a query that does not parse is hashed
+    exactly as sent), then the body when there is one."""
+    pairs = raw_params(query)
+    canonical = query if pairs is None else encode_query(tuple(sorted(pairs)))
+    tail = b"\n" + body if body else b""
+    return hashlib.sha256(canonical.encode("utf-8", "backslashreplace") + tail).hexdigest()
 
 
 class OkxRefusalError(Exception):

@@ -14,6 +14,7 @@ MV16 appends the write side (placement, cancel, algo orders, private channels) t
 """
 
 import copy
+import functools
 import hmac
 import json
 from collections import deque
@@ -54,13 +55,19 @@ from tests.contract.venue.okx_wire_facts import (
     OkxSwitches,
     Tamper,
     captured_body,
+    captured_swap_rules,
     exact_text,
+    ip_allowed,
+    params_digest,
     parse_iso_ms,
+    path_forms,
     public_request,
+    raw_params,
     reply_body,
     rest_signature,
     signed_request,
     synthetic_key,
+    under,
     ws_op_frame,
 )
 from tests.contract.venue.wire_facts import RequestLog, WireReply, json_bytes
@@ -69,6 +76,7 @@ from trader_domain.clock import NS_PER_MS, NS_PER_S, Clock, ManualClock
 WORLD_UTC_NS: Final = 1_790_000_000_000 * NS_PER_MS
 INST_ID: Final = "BTC-USDT-SWAP"
 STATUS_PATH: Final = "/api/v5/system/status"
+CONFIG_PATH: Final = "/api/v5/account/config"
 PAGE_MAX: Final = 100
 """DOC L12262, L13084, L17398: limit default and maximum 100 on the signed list reads."""
 FILLS_WINDOW_MS: Final = 3 * 86_400_000
@@ -377,7 +385,7 @@ ROUTES: Final[Mapping[str, Route]] = MappingProxyType(
         "/api/v5/market/history-candles": Route(20, 2, (), private=False),  # L28505
         "/api/v5/market/trades": Route(100, 2, (), private=False),  # L28608
         STATUS_PATH: Route(1, 5, (), private=False),  # DOC L53722
-        "/api/v5/account/config": Route(5, 2, (), private=True),  # DOC L4428
+        CONFIG_PATH: Route(5, 2, (), private=True),  # DOC L4422 (5 per 2 s), L4428
         "/api/v5/account/balance": Route(10, 2, (), private=True),  # DOC L2908
         "/api/v5/account/positions": Route(10, 2, (), private=True),  # DOC L3301
         "/api/v5/trade/orders-pending": Route(60, 2, (), private=True),  # DOC L12220
@@ -388,6 +396,83 @@ ROUTES: Final[Mapping[str, Route]] = MappingProxyType(
     }
 )
 """The closed read inventory: the product's MV8 public table plus its signed reads."""
+
+# --- the instrument world (LIVE records; SYNTHETIC records named as such) ----------------------
+
+LIVE_RECORDS: Final = "instruments_swap_all_selected.json"
+"""LIVE: 16 full SWAP records of the full instruments answer (BTC-USDT-SWAP's is byte-equal to
+instruments_swap_btc.json)."""
+SERVED_LISTS: Final = (
+    "tickers_swap_all_selected.json",
+    "mark_price_swap_all_selected.json",
+    "open_interest_swap_all_selected.json",
+    "funding_rate_any_selected.json",
+)
+"""The LIVE multi-instrument answers this fake serves: every instId in them is a served
+instrument, so no per-instrument read may answer it 51001."""
+SYNTHETIC_CODE_BASE: Final = 900_000_000
+"""SYNTHETIC instIdCode origin of a synthetic record (the LIVE codes run 10458..509901)."""
+
+
+@dataclass(frozen=True, slots=True)
+class InstrumentWorld:
+    """The instruments of this fake: the SWAP records the instruments read serves (vendor order of
+    the LIVE full answer), which of them are SYNTHETIC, and every instId any read serves."""
+
+    records: tuple[Mapping[str, object], ...]
+    synthetic: frozenset[str]
+    known: frozenset[str]
+
+
+def _synthetic_record(
+    template: Mapping[str, object], rules: Mapping[str, object], code: int
+) -> dict[str, object]:
+    """SYNTHETIC: a served SWAP with no LIVE full record. The 13 LIVE rule columns are its own
+    (instruments_swap_all_rules.json); instFamily and uly come from its id; instIdCode is a
+    synthetic number; EVERY other value is copied from the LIVE BTC-USDT-SWAP record."""
+    record = dict(copy.deepcopy(template))
+    record.update(copy.deepcopy(dict(rules)))
+    family = str(rules["instId"]).removesuffix("-SWAP")
+    record.update({"instFamily": family, "uly": family, "instIdCode": code})
+    return record
+
+
+def capture_objects(name: str) -> list[dict[str, object]]:
+    """The data rows of one pinned LIVE capture, each a JSON object (shared: copy before use)."""
+    rows = captured_body(name)["data"]
+    if not isinstance(rows, list) or not all(isinstance(row, dict) for row in rows):
+        raise TypeError("captured data objects required")
+    return rows
+
+
+@functools.cache
+def instrument_world() -> InstrumentWorld:
+    """Every instrument the fake serves from its pinned captures, read once per process."""
+    live = {str(row["instId"]): row for row in capture_objects(LIVE_RECORDS)}
+    known: set[str] = set(live)
+    swaps: set[str] = set(live)
+    for name in SERVED_LISTS:
+        for row in capture_objects(name):
+            known.add(str(row["instId"]))
+            if row.get("instType") == "SWAP":
+                swaps.add(str(row["instId"]))
+    rules = captured_swap_rules()
+    if not swaps <= set(rules):
+        raise ValueError("a served SWAP is missing from the LIVE full answer")
+    order = [inst_id for inst_id in rules if inst_id in swaps]
+    synthetic = sorted(swaps - set(live))
+    made = {
+        inst_id: _synthetic_record(live[INST_ID], rules[inst_id], SYNTHETIC_CODE_BASE + index)
+        for index, inst_id in enumerate(synthetic, start=1)
+    }
+    records = tuple(
+        MappingProxyType(dict(live[inst_id]))
+        if inst_id in live
+        else MappingProxyType(made[inst_id])
+        for inst_id in order
+    )
+    return InstrumentWorld(records, frozenset(synthetic), frozenset(known))
+
 
 _UNMODELLED: Final = frozenset(
     {
@@ -469,6 +554,7 @@ class FakeOKX:
         self.forbidden: list[tuple[str, str]] = []
         self.faults = FaultSchedule()
         self.sessions: list[OkxWsSession] = []
+        self.world = instrument_world()
         self._windows: dict[tuple[str, ...], deque[int]] = {}
         self._captured: dict[str, dict[str, object]] = {}
         self._handlers: Mapping[str, Handler] = MappingProxyType(
@@ -487,7 +573,6 @@ class FakeOKX:
                 "/api/v5/market/history-candles": self._history_candles,
                 "/api/v5/market/trades": self._trades,
                 STATUS_PATH: self._status,
-                "/api/v5/account/config": self._config,
                 "/api/v5/account/balance": self._balance,
                 "/api/v5/account/positions": self._positions,
                 "/api/v5/trade/orders-pending": self._orders_pending,
@@ -539,9 +624,36 @@ class FakeOKX:
 
     @staticmethod
     def _forbidden(path: str) -> bool:
-        """PLAN MV11: any /api/v5/asset path, any method, any spelling case."""
-        lower = path.lower()
-        return lower == FORBIDDEN_PREFIX or lower.startswith(FORBIDDEN_PREFIX + "/")
+        """PLAN MV11: any /api/v5/asset path, any method, any spelling (case, percent-encoding,
+        doubled slashes, dot segments)."""
+        return any(under(form, FORBIDDEN_PREFIX) for form in path_forms(path))
+
+    def forbidden_call(
+        self, method: str, path: str, query: str = "", body: bytes = b""
+    ) -> WireReply | None:
+        """PLAN MV11, FIRST of every request: an /api/v5/asset path is recorded FORBIDDEN_CALLED
+        with whatever method, query and body the wire carried (no request validation, no fault
+        taken, no key touched) and refused with a SYNTHETIC 405; None for any other path."""
+        if type(method) is not str or type(path) is not str or type(query) is not str:
+            raise ValueError("native raw wire text required")
+        if type(body) is not bytes:
+            raise ValueError("native raw body required")
+        if not self._forbidden(path):
+            return None
+        pairs = dict(raw_params(query) or ())
+        self.forbidden.append((method, path))
+        self.log.append(
+            RequestLog(
+                method,
+                path,
+                pairs.get("clOrdId", pairs.get("algoClOrdId")),
+                "FORBIDDEN_CALLED",
+                executed=False,
+                params_sha256=params_digest(query, body),
+            )
+        )
+        refused = {"code": "50030", "data": [], "msg": "SYNTHETIC FakeOKX forbidden route"}
+        return WireReply(405, json_bytes(refused), ())
 
     def _record(self, request: OkxRequest, params: dict[str, str], phase: str) -> None:
         client = params.get("clOrdId", params.get("algoClOrdId"))
@@ -560,15 +672,13 @@ class FakeOKX:
         if type(request) is not OkxRequest:
             raise ValueError("native OKX request required")
         request.__post_init__()
+        refused = self.forbidden_call(request.method, request.path, request.query, request.body)
+        if refused is not None:
+            return refused
         pairs = request.params
         params = dict(pairs)
         if len(params) != len(pairs):
             raise ValueError("duplicate query name refused")
-        if self._forbidden(request.path):
-            self.forbidden.append((request.method, request.path))
-            self._record(request, params, "FORBIDDEN_CALLED")
-            refused = {"code": "50030", "data": [], "msg": "SYNTHETIC FakeOKX forbidden route"}
-            return WireReply(405, json_bytes(refused), ())
         fault = self.faults.take(request.method, request.path)
         if fault is not None and fault.kind in _UNMODELLED:
             raise ValueError("FakeOKX read side does not model " + fault.kind.value)
@@ -594,11 +704,12 @@ class FakeOKX:
         now_ms, _ = self.now()
         self._pre_fault(fault, request, now_ms)
         now_ms, mono = self.now()
-        if route.private:
-            self._authenticate(request, now_ms)
+        caller = self._authenticate(request, now_ms) if route.private else None
         if request.path != STATUS_PATH and self._in_maintenance(now_ms):
             raise OkxRefusalError(self.switches.maintenance_code)
         self._rate(request, route, params, mono)
+        if request.path == CONFIG_PATH and caller is not None:
+            return self._config(caller)
         return self._handlers[request.path](params)
 
     def _targets(self, request: OkxRequest) -> list[KeyState]:
@@ -714,8 +825,8 @@ class FakeOKX:
             raise OkxRefusalError(50101)  # DOC L2263, L54247
         if self.key_gone(state, now_ms):
             raise OkxRefusalError(self.switches.gone_key_code)
-        if state.key.ip and request.source_ip not in state.key.ip:
-            raise OkxRefusalError(50110, params=(request.source_ip,))  # DOC L54265
+        if state.key.ip and not ip_allowed(state.key.ip, request.source_ip):
+            raise OkxRefusalError(50110, params=(request.source_ip,))  # DOC L1812, L54265
 
     def _skewed(self, stamp_ms: int, now_ms: int) -> bool:
         """DOC L1837: differs from server time by MORE than 30 seconds."""
@@ -766,13 +877,20 @@ class FakeOKX:
         return value
 
     def _known(self, inst_id: str) -> None:
-        listed = {
-            row.get("instId")
-            for row in self._capture("instruments_swap_btc.json")
-            if isinstance(row, dict)
-        }
-        if inst_id not in listed:
+        """51001 only for an instId no read of this fake serves (``InstrumentWorld.known``)."""
+        if inst_id not in self.world.known:
             raise OkxRefusalError(51001, data=False)  # LIVE error_books_unknown_instid.json
+
+    def _captured_for(self, inst_id: str, name: str) -> list[object]:
+        """The BTC-USDT-SWAP capture ``name``; any other served instrument has no capture of this
+        read here: a SYNTHETIC empty answer (code 0, data []), never a borrowed BTC answer."""
+        self._known(inst_id)
+        return self._capture(name) if inst_id == INST_ID else []
+
+    def _live_rows(self, name: str, inst_id: str) -> list[object]:
+        """The LIVE rows of the multi-instrument capture ``name`` for one served instrument."""
+        self._known(inst_id)
+        return [row for row in self._capture(name) if _field(row, "instId") == inst_id]
 
     @staticmethod
     def _limit(params: dict[str, str], default: int, maximum: int) -> int:
@@ -811,30 +929,38 @@ class FakeOKX:
         return rows
 
     def _instruments(self, params: dict[str, str]) -> list[object]:
+        """Every served SWAP record (LIVE where captured, else SYNTHETIC, see InstrumentWorld);
+        FUTURES rows appear only in the LIVE funding ANY answer, so other types list none."""
         if self._inst_type(params) != "SWAP":
             return []
-        rows = self._capture("instruments_swap_btc.json")
         wanted = params.get("instId")
-        return [row for row in rows if wanted is None or _field(row, "instId") == wanted]
+        return [
+            copy.deepcopy(dict(record))
+            for record in self.world.records
+            if wanted is None or record.get("instId") == wanted
+        ]
 
     def _funding(self, params: dict[str, str]) -> list[object]:
         inst_id = self._required(params, "instId")
         if inst_id == "ANY":
             return self._capture("funding_rate_any_selected.json")
-        self._known(inst_id)
-        return self._capture("funding_rate_btc.json")
+        if inst_id == INST_ID:
+            return self._captured_for(inst_id, "funding_rate_btc.json")
+        return self._live_rows("funding_rate_any_selected.json", inst_id)
 
     def _funding_history(self, params: dict[str, str]) -> list[object]:
-        self._known(self._required(params, "instId"))
-        return self._capture("funding_rate_history_btc_l10.json")[: self._limit(params, 100, 400)]
+        inst_id = self._required(params, "instId")
+        rows = self._captured_for(inst_id, "funding_rate_history_btc_l10.json")
+        return rows[: self._limit(params, 100, 400)]
 
     def _one_or_all(self, params: dict[str, str], one: str, every: str) -> list[object]:
         self._inst_type(params)
         inst_id = params.get("instId")
         if inst_id is None:
             return self._capture(every)
-        self._known(inst_id)
-        return self._capture(one)
+        if inst_id == INST_ID:
+            return self._captured_for(inst_id, one)
+        return self._live_rows(every, inst_id)
 
     def _open_interest(self, params: dict[str, str]) -> list[object]:
         return self._one_or_all(
@@ -845,8 +971,7 @@ class FakeOKX:
         return self._one_or_all(params, "mark_price_btc.json", "mark_price_swap_all_selected.json")
 
     def _price_limit(self, params: dict[str, str]) -> list[object]:
-        self._known(self._required(params, "instId"))
-        return self._capture("price_limit_btc.json")
+        return self._captured_for(self._required(params, "instId"), "price_limit_btc.json")
 
     def _position_tiers(self, params: dict[str, str]) -> list[object]:
         inst_type = self._inst_type(params)
@@ -862,9 +987,10 @@ class FakeOKX:
         return self._capture("tickers_swap_all_selected.json")
 
     def _books(self, params: dict[str, str]) -> list[object]:
-        self._known(self._required(params, "instId"))
+        inst_id = self._required(params, "instId")
+        self._known(inst_id)
         depth = self._limit({"limit": params.get("sz", "1")}, 1, 400)  # DOC L28158 default 1
-        rows = self._capture("books_btc_sz50.json")
+        rows = self._captured_for(inst_id, "books_btc_sz50.json")
         for row in rows:
             if isinstance(row, dict):
                 row["asks"] = row["asks"][:depth]
@@ -872,15 +998,16 @@ class FakeOKX:
         return rows
 
     def _candle_rows(self, params: dict[str, str], *, history: bool) -> list[object]:
-        self._known(self._required(params, "instId"))
+        inst_id = self._required(params, "instId")
+        self._known(inst_id)
         bar = params.get("bar", "1m")
         if bar not in BARS:
             raise OkxRefusalError(51000, params=("bar",), data=True, status=200)  # LIVE
         limit = self._limit(params, 100, 300)
         if history and bar == "1H":
-            return self._capture("history_candles_btc_1h_l5.json")[:limit]
+            return self._captured_for(inst_id, "history_candles_btc_1h_l5.json")[:limit]
         if not history and bar == "1m":
-            return self._capture("candles_btc_1m_l10.json")[:limit]
+            return self._captured_for(inst_id, "candles_btc_1m_l10.json")[:limit]
         return []  # a valid bar this world holds no capture of: synthetic empty
 
     def _candles(self, params: dict[str, str]) -> list[object]:
@@ -890,15 +1017,14 @@ class FakeOKX:
         return self._candle_rows(params, history=True)
 
     def _trades(self, params: dict[str, str]) -> list[object]:
-        self._known(self._required(params, "instId"))
-        return self._capture("trades_btc_l20.json")[: self._limit(params, 100, 500)]
+        rows = self._captured_for(self._required(params, "instId"), "trades_btc_l20.json")
+        return rows[: self._limit(params, 100, 500)]
 
     # --- signed reads (DOC sections cited per handler; state is synthetic) ---------------------
 
-    def _config(self, params: dict[str, str]) -> list[object]:
-        """DOC L4418-4560: one row of exactly the documented keys."""
-        del params
-        state = next(iter(self.keys.values()))
+    def _config(self, state: KeyState) -> list[object]:
+        """DOC L4418-4560: one row of exactly the documented keys; ``ip`` and ``perm`` describe the
+        CURRENT REQUESTING key (DOC L4539, L4541), never another key of the account."""
         row = _blank(CONFIG_KEYS)
         row.update(dict.fromkeys(CONFIG_BOOLEANS, False))
         row.update({name: [] for name in CONFIG_LISTS})
@@ -1084,7 +1210,8 @@ def _field(row: object, name: str) -> object:
 WS_ROUTES: Final[Mapping[str, str]] = MappingProxyType(
     {"/ws/v5/public": "public", "/ws/v5/business": "business", "/ws/v5/private": "private"}
 )
-"""DOC L1888-1898 (public, private) and the business service (LIVE ws_control_business.json)."""
+"""DOC L2237-2241 (the public, private and business WebSocket URLs); LIVE ws_control_public.json
+and ws_control_business.json."""
 PUBLIC_CHANNELS: Final = frozenset(
     {
         "tickers",
@@ -1335,18 +1462,18 @@ class OkxWsSession:
         checks = (
             (self.venue.key_gone(state, now_ms), 60032),
             (abs(now_ms // 1000 - int(stamp)) > WS_LOGIN_TOLERANCE_S, 60006),
-            (
-                not hmac.compare_digest(
-                    values["passphrase"].encode("utf-8"), state.passphrase.encode("utf-8")
-                ),
-                60024,
-            ),
+            (not self._passphrase_ok(state, values["passphrase"]), 60024),
             (
                 not hmac.compare_digest(values["sign"].encode("utf-8"), expected.encode("ascii")),
                 60007,
             ),
         )
         return next((code for failed, code in checks if failed), None)
+
+    @staticmethod
+    def _passphrase_ok(state: KeyState, phrase: str) -> bool:
+        """DOC L1796, L56371: the WS login carries the passphrase given at key creation."""
+        return hmac.compare_digest(phrase.encode("utf-8"), state.passphrase.encode("utf-8"))
 
 
 # --- the synthetic world and the deterministic trace -------------------------------------------

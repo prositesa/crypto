@@ -83,8 +83,19 @@ def test_real_market_client_reads_the_fake_over_loopback(
     assert [(row.phase, row.executed) for row in venue.log] == [("READ", False)] * 4
 
 
+_FORBIDDEN_SENDS = (
+    ("POST", "/v5/asset/transfer/inter-transfer"),
+    ("PATCH", "/v5/asset/transfer/inter-transfer"),
+    ("POST", "/V5/Asset/withdraw:create"),
+    ("POST", "/v5/%61sset/withdraw/create"),
+    ("PUT", "/v5/user/update-api"),
+)
+"""JSON-body writes; PATCH, a ':' in the path, capitals and a percent-encoded letter are wire
+texts no BybitRequest admits, so they must reach the recorder before any parse."""
+
+
 def test_raw_signed_read_and_forbidden_write_over_tls(tmp_path: Path) -> None:
-    """DOC v5/guide headers over TLS; PLAN MV11 FORBIDDEN_CALLED for a JSON-body asset write."""
+    """DOC v5/guide headers over TLS; PLAN MV11 FORBIDDEN_CALLED for JSON-body asset/user writes."""
     venue, _ = bybit_world()
     material = make_server_certificate(
         tmp_path, "mv11-bybit-raw", make_ca(tmp_path, "mv11-bybit-raw"), loopback_names()
@@ -103,21 +114,22 @@ def test_raw_signed_read_and_forbidden_write_over_tls(tmp_path: Path) -> None:
             assert response.getheader("X-Bapi-Limit") == "10"
         finally:
             client.close()
-        client = http.client.HTTPSConnection("127.0.0.1", port, timeout=3, context=context)
-        try:
-            client.request(
-                "POST",
-                "/v5/asset/transfer/inter-transfer",
-                body=b'{"coin":"USDT","amount":"1"}',
-                headers={"Content-Type": "application/json"},
-            )
-            response = client.getresponse()
-            assert (response.status, response.read(65536)) == (405, b"")
-        finally:
-            client.close()
-    assert [(row.method, row.phase, row.executed) for row in venue.log] == [
-        ("GET", "READ", False),
-        ("POST", "FORBIDDEN_CALLED", False),
+        for method, path in _FORBIDDEN_SENDS:
+            client = http.client.HTTPSConnection("127.0.0.1", port, timeout=3, context=context)
+            try:
+                client.request(
+                    method,
+                    path,
+                    body=b'{"coin":"USDT","amount":"1"}',
+                    headers={"Content-Type": "application/json"},
+                )
+                response = client.getresponse()
+                assert (response.status, response.read(65536)) == (405, b"")
+            finally:
+                client.close()
+    assert [(row.method, row.path, row.phase, row.executed) for row in venue.log] == [
+        ("GET", QUERY_API, "READ", False),
+        *((method, path, "FORBIDDEN_CALLED", False) for method, path in _FORBIDDEN_SENDS),
     ]
 
 

@@ -45,6 +45,7 @@ from tests.contract.venue.bybit_wire_facts import (
     DOC_APIKEY,
     DOC_ERROR,
     DOC_ERROR_HTTP,
+    DOC_ERROR_WS_OE,
     DOC_EXECUTION,
     DOC_FAQ,
     DOC_GUIDE,
@@ -1119,6 +1120,72 @@ def test_forbidden_paths_are_recorded_never_served(case: FidelityCase) -> None:
         assert venue.wallet["USDT"] == Fraction(10000)
 
 
+FORBIDDEN_RAW: Final = rows(
+    PLAN_MV11 + ": the bridge's raw entry, for wire text no BybitRequest admits (405 SYNTHETIC)",
+    ("asset-patch", "PATCH /v5/asset/transfer/inter-transfer", 405),
+    ("asset-capitals", "GET /V5/Asset/coin/query-info", 405),
+    ("asset-percent-letter", "POST /v5/%61sset/withdraw/create", 405),
+    ("asset-colon-in-path", "POST /v5/asset/withdraw:create", 405),
+    ("asset-doubled-slashes", "POST //v5//asset/transfer/inter-transfer", 405),
+    ("asset-root", "GET /v5/asset", 405),
+    ("user-write-any-method", "DELETE /v5/user/delete-api", 405),
+    ("user-percent-letter", "POST /v5/%75ser/update-api", 405),
+    ("assets-is-another-path", "POST /v5/assets/transfer", 0),
+    ("user-read-not-forbidden", "GET /v5/user/query-api", 0),
+)
+
+
+@pytest.mark.parametrize("case", FORBIDDEN_RAW, ids=cid)
+def test_forbidden_raw_spellings_are_recorded(case: FidelityCase) -> None:
+    venue, _ = bybit_world()
+    method, path = case.value.split(" ")
+    reply = venue.forbidden_call(method, path, "", b'{"coin":"USDT","amount":"1"}')
+    if case.expected == 0:
+        assert reply is None
+        assert venue.log == []
+        return
+    assert reply is not None
+    assert (reply.status, reply.body) == (case.expected, b"")
+    assert [(row.method, row.path, row.phase, row.executed) for row in venue.log] == [
+        (method, path, "FORBIDDEN_CALLED", False)
+    ]
+
+
+FORBIDDEN_FIRST: Final = rows(
+    PLAN_MV11 + ": FORBIDDEN_CALLED is recorded before any fault; a pending fault stays pending",
+    ("connect-fault-not-taken", "CONNECT_FAIL", 405),
+    ("pathless-rate-fault-not-taken", "RATE_429", 405),
+    ("pathless-ban-fault-not-taken", "BAN_418", 405),
+)
+
+
+@pytest.mark.parametrize("case", FORBIDDEN_FIRST, ids=cid)
+def test_forbidden_call_leaves_pending_faults(case: FidelityCase) -> None:
+    venue, _ = bybit_world()
+    fault = Fault(FaultKind(case.value))
+    venue.faults.append(fault)
+    body = b'{"coin":"USDT","amount":"1"}'
+    request = BybitRequest(
+        "POST",
+        "/v5/asset/transfer/inter-transfer",
+        "",
+        body,
+        (("Content-Type", "application/json"),),
+    )
+    reply = venue.handle(request)
+    assert reply.status == case.expected
+    assert (venue.log[-1].phase, venue.log[-1].executed) == ("FORBIDDEN_CALLED", False)
+    assert venue.faults.pending == [fault]
+    read = signed(venue, WALLET, WALLET_PAIRS)
+    if fault.kind is FaultKind.CONNECT_FAIL:
+        with pytest.raises(WireFaultError) as raised:
+            venue.handle(read)
+        assert raised.value.phase == "CONNECT"
+    else:
+        assert venue.handle(read).status == (429 if fault.kind is FaultKind.RATE_429 else 403)
+    assert not venue.faults.pending
+
+
 # =============================================================================================
 # Faults (faults.py names, mapped to Bybit DOC codes)
 # =============================================================================================
@@ -1138,11 +1205,17 @@ FAULTS: Final = (
         ("ban-403", "BAN_418", 403),
     )
     + rows(
-        INJECT + DOC_ERROR + " (10000 Server Timeout, 10016 Server error, 10429)",
+        INJECT + DOC_ERROR + " (10000 Server Timeout, 10016 Server error)",
         ("unknown-10016", "ERROR_1006", 10016),
         ("timeout-10000", "ERROR_1007", 10000),
-        ("throttle-10429", "REFUSE_1008", 10429),
         ("server-10016", "REFUSE_1001", 10016),
+    )
+    + rows(
+        INJECT
+        + "a SYNTHETIC REST answer: "
+        + DOC_ERROR_WS_OE
+        + " lists 10429 only as a WebSocket order-entry code, not a REST code",
+        ("throttle-10429-synthetic", "REFUSE_1008", 10429),
     )
     + rows(
         "faults.py MV11 names; " + DOC_ERROR,
@@ -1429,8 +1502,12 @@ STREAM_SWITCHES: Final = (
         ("subscribe-is-activity", "idle_control:True", 0),
     )
     + rows(
-        SWITCH + "PONG_FORM (default LIVE_LINEAR; DOC shows op pong with args for linear)",
-        ("pong-doc-linear-form", "pong:DOC_LINEAR", 0),
+        SWITCH
+        + "PONG_FORM (default LIVE_LINEAR: LIVE and the "
+        + DOC_WS
+        + " Linear/Inverse pong, op ping; DOC_PRIVATE: the DOC private-channel pong, op pong with"
+        + " args, a counterfactual here)",
+        ("pong-doc-private-form", "pong:DOC_PRIVATE", 0),
     )
     + rows(
         SWITCH + "RESUBSCRIBE_REFUSED (default True)",
@@ -1450,7 +1527,7 @@ def test_public_stream_switches(case: FidelityCase) -> None:
     if name == "idle_control":
         switches = BybitSwitches(idle_counts_control_frames=detail == "True")
     elif name == "pong":
-        switches = BybitSwitches(pong_form="DOC_LINEAR")
+        switches = BybitSwitches(pong_form="DOC_PRIVATE")
     elif name == "resubscribe":
         switches = BybitSwitches(resubscribe_refused=detail == "True")
     else:
@@ -1578,9 +1655,32 @@ def test_meta_fbm2_no_idle_cut_bites(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_meta_fbm3_forbidden_path_served_bites(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(FakeBybit, "_forbidden", staticmethod(lambda _request: False))
+    monkeypatch.setattr(FakeBybit, "_forbidden", staticmethod(lambda _method, _path: False))
     with pytest.raises(AssertionError):
         test_forbidden_paths_are_recorded_never_served(case_of(FORBIDDEN, "asset-withdraw"))
+
+
+def test_meta_fbm5_fault_taken_before_forbidden_bites(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The original order: the pending fault is taken first, so a CONNECT_FAIL turns the forbidden
+    call into phase CONNECT and a path-less fault is used up by the 405."""
+    original = FakeBybit.handle
+
+    def fault_first(self: FakeBybit, request: BybitRequest) -> WireReply:
+        fault = self.faults.take(request.method, request.path)
+        if fault is not None and fault.kind is FaultKind.CONNECT_FAIL:
+            self._record(request, None, "CONNECT")
+            raise WireFaultError("CONNECT", "CONNECT_FAIL")
+        return original(self, request)
+
+    monkeypatch.setattr(FakeBybit, "handle", fault_first)
+    with pytest.raises((AssertionError, WireFaultError)):
+        test_forbidden_call_leaves_pending_faults(
+            case_of(FORBIDDEN_FIRST, "connect-fault-not-taken")
+        )
+    with pytest.raises(AssertionError):
+        test_forbidden_call_leaves_pending_faults(
+            case_of(FORBIDDEN_FIRST, "pathless-rate-fault-not-taken")
+        )
 
 
 def test_meta_fbm4_no_uid_limit_bites(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -1615,6 +1715,8 @@ def test_row_inventory_is_read_side_and_cited() -> None:
         CURSOR_SWITCH,
         REAL_MARKET,
         FORBIDDEN,
+        FORBIDDEN_RAW,
+        FORBIDDEN_FIRST,
         FAULTS,
         MAINTENANCE,
         STREAM,

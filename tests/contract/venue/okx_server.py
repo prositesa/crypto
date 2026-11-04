@@ -3,7 +3,10 @@
 REST runs on the retained transport harness (tests/contract/transport/fake_server.py). The RAW
 query of the request target is kept exactly as the client sent it: OKX signs the requestPath
 WITH its query (DOC L1872), so the model verifies the bytes on the wire, not a re-encoding. The
-read side has no body: a request with one is refused before the model sees it.
+bridge reads the head and a bounded Content-Length body itself. FIRST, before any parse or check,
+every /api/v5/asset path (any method, any body, any query, any spelling) goes to the model's
+FORBIDDEN_CALLED recorder (PLAN MV11). Any other request carrying a body is refused before the
+model sees it: the read side has none.
 
 WebSocket runs on websockets' asyncio server inside the test's event loop. Each connection is one
 ``OkxWsSession``; ``tick`` applies the model clock (the DOC L1904 idle cut, delayed frames) with
@@ -23,6 +26,8 @@ from websockets.exceptions import ConnectionClosed
 from websockets.http11 import Request, Response
 
 from tests.contract.transport.fake_server import (
+    HEAD_END,
+    MAX_HEAD_BYTES,
     Conn,
     LoopbackServer,
     RecordedRequest,
@@ -38,6 +43,58 @@ MAX_TARGET_CHARS = 8192
 CLOSE_TIMEOUT_S = 1.0
 GUARD_S = 5.0
 WS_MAX_MESSAGE_BYTES = 2**20
+MAX_BODY_BYTES = 65_536
+
+
+def _read_request(conn: Conn) -> tuple[RecordedRequest, bytes, bool] | None:  # noqa: PLR0911
+    """One request head (recorded like ``Conn.read_head``), its Content-Length body, and whether a
+    declared body was left unread (not a length, or over ``MAX_BODY_BYTES``)."""
+    data = b""
+    while HEAD_END not in data:
+        if len(data) > MAX_HEAD_BYTES:
+            return None
+        try:
+            piece = conn.sock.recv(4096)
+        except OSError:
+            return None
+        if not piece:
+            return None
+        data += piece
+    raw_head, rest = data.split(HEAD_END, 1)
+    raw_head += HEAD_END
+    lines = raw_head.decode("latin-1").split("\r\n")
+    request_line = lines[0].split(" ", 2)
+    if len(request_line) != 3:
+        return None
+    method, target, version = request_line
+    headers = tuple(
+        (line.split(":", 1)[0], line.split(":", 1)[1].strip()) for line in lines[1:] if ":" in line
+    )
+    head = RecordedRequest(conn.number, raw_head, method, target, version, headers)
+    conn.server.record(head)
+    length_text = head.header("content-length") or "0"
+    if not length_text.isascii() or not length_text.isdigit() or int(length_text) > MAX_BODY_BYTES:
+        return head, b"", True
+    length = int(length_text)
+    while len(rest) < length:
+        try:
+            piece = conn.sock.recv(4096)
+        except OSError:
+            return None
+        if not piece:
+            return None
+        rest += piece
+    return head, rest[:length], False
+
+
+def target_parts(target: str) -> tuple[str, str]:
+    """(path, raw query) of a request target as sent: origin-form, or the path of absolute-form."""
+    text = target.split("#", 1)[0]
+    path, _, query = text.partition("?")
+    if not path.startswith("/"):
+        with contextlib.suppress(ValueError):
+            path = urlsplit(text).path
+    return path, query
 
 
 class OkxServer:
@@ -59,26 +116,34 @@ class OkxServer:
             conn.close()
 
     def _serve_request(self, conn: Conn) -> None:
-        head = conn.read_head()
-        if head is None:
+        found = _read_request(conn)
+        if found is None:
             return
+        head, body, unread = found
+        path, query = target_parts(head.target)
         try:
-            request = self._parse(head, str(conn.sock.getpeername()[0]))
             with self._lock:
-                reply = self.venue.handle(request)
-            status, body = reply.status, reply.body
+                reply = self.venue.forbidden_call(head.method, path, query, body)
+                if reply is None:
+                    request = self._parse(head, str(conn.sock.getpeername()[0]), body, unread)
+                    reply = self.venue.handle(request)
+            status, payload = reply.status, reply.body
         except WireFaultError:
             conn.server.end_request()
             conn.close()
             return
         except (ValueError, UnicodeError):
             status = 400
-            body = json_bytes({"code": "51000", "data": [], "msg": "SYNTHETIC malformed request"})
+            payload = json_bytes(
+                {"code": "51000", "data": [], "msg": "SYNTHETIC malformed request"}
+            )
         conn.server.end_request()
-        conn.send(http_response(status, "Synthetic", body, (("Content-Type", "application/json"),)))
+        conn.send(
+            http_response(status, "Synthetic", payload, (("Content-Type", "application/json"),))
+        )
 
     @staticmethod
-    def _parse(head: RecordedRequest, source_ip: str) -> OkxRequest:
+    def _parse(head: RecordedRequest, source_ip: str, body: bytes, unread: bool) -> OkxRequest:
         parts = urlsplit(head.target)
         if (
             parts.scheme
@@ -87,7 +152,8 @@ class OkxServer:
             or "#" in head.target
             or len(head.target) > MAX_TARGET_CHARS
             or head.header("transfer-encoding") is not None
-            or head.header("content-length") not in {None, "0"}
+            or body
+            or unread
         ):
             raise ValueError("bodiless origin-form read request required")
         return OkxRequest(head.method, parts.path, parts.query, head.headers, b"", source_ip)

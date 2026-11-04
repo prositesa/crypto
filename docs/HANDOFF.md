@@ -23,6 +23,8 @@ historical entries are removed, user 2026-10-31).
 
 ## Now (current entries only; 2026-11-04)
 
+- **P5 E17 actual safety/Admin binding CURRENT RED REVIEW (ROOT01a187fc / win-naji):** Adoptedf1c/5actualfiles/static3GREEN; sameStore+settings/fixedopenexisting/actualAuthorityread/serverownedclose. SAMEreviewMAJOR: unboundedshieldloop suppresses existing shutdown_timeout_s; NOTREADY. Addedimmutable719429 ONE actualconfigureddeadline control preservingall8oldnewcases/oracles; nativecausalbaselineNEXT. Rootwillseparate genuine CoreServer shutdownowner goal from Adminbinding beforefinalCORE400, no testcuts. Safety34eARMparentrefusal and existing-onlyEJrace remainseparateOPEN dependencies; wholephaseOPEN.
+
 - **P5 E17 owned emergency/control lifetime CURRENT (ROOT01a187fc / win-naji):** Actual43bd+bootstrapdata-path foreignStore guard; source+tests414/SIZE_HELD/static3GREEN/native10NEXT. Separate reusable kernel boot goal claimed; currentbootinit/rotation+actualappbinding/gates/reviewOPEN. No automaticrepair/provision/restore/LIVE.
 
 - **P6 current final2 fixture repair CURRENT (ROOT01a187fc / win-naji):** Actualv2662fARM3PASS2FAILcb4f6190/source2230packcleanupheld; prioraff7ARM10PASS retained/exactpassinghelperinputsheld. Final2fail atnewfixtureACCOUNT_ACTIVATE omitted mandatoryswitch_reason; RootaddsONLYSwitchReason.OTHER requiredbyexistingclosedwire/table. Alltestfunctions/asserts/params/payloads/deadlinesASTexact exceptnewfixturehelpercall; no productionguard/schema change/staticchanged1GREEN. NEXTactualONLYfinal2 thencurrentinputs/SAMEreview/gates/factory/P0; no fresh15wholeclaim/whole6OPEN.

@@ -165,6 +165,16 @@ class CoreServer:
         self._inode: tuple[int, int] | None = None
         self._closing = False
         self._close_lock = asyncio.Lock()
+        self._owned_shutdown: Callable[[], None] | None = None
+        self._shutdown_registered = self._start_attempted = False
+
+    def own_shutdown(self, callback: Callable[[], None]) -> None:
+        """Adopt one synchronous resource close before any start attempt."""
+        if not callable(callback):
+            raise TypeError("owned shutdown must be callable")
+        if self._closing or self._start_attempted or self._shutdown_registered:
+            raise RuntimeError("owned shutdown already registered, started or closed")
+        self._owned_shutdown, self._shutdown_registered = callback, True
 
     @property
     def path(self) -> Path:
@@ -221,6 +231,7 @@ class CoreServer:
     async def start(self) -> None:
         if self._server is not None or self._closing:
             raise RuntimeError("server already started or closed")
+        self._start_attempted = True
         await self._prepare_path()
         if self._closing:
             raise RuntimeError("server closed while preparing the endpoint")
@@ -288,7 +299,21 @@ class CoreServer:
 
     async def close(self) -> None:
         async with self._close_lock:
-            await self._close_owned()
+            cleanup = asyncio.create_task(self._close_owned())
+            cancelled = False
+            try:
+                while not cleanup.done():
+                    try:
+                        await asyncio.shield(cleanup)
+                    except asyncio.CancelledError:
+                        cancelled = True
+                cleanup.result()
+            finally:
+                callback, self._owned_shutdown = self._owned_shutdown, None
+                if callback is not None:
+                    callback()
+            if cancelled:
+                raise asyncio.CancelledError
 
     async def _close_owned(self) -> None:
         self._closing = True

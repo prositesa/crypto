@@ -27,6 +27,7 @@ from trader.sys.service import admin_composition as composition
 from trader.sys.service import app
 from trader.sys.service.admin_reads import StoreAdminReads
 from trader.sys.service.admin_wiring import StoreControlAudit
+from trader.sys.service.safety_runtime import SafetyRuntime
 from trader.sys.service.server import CoreServer, PublicMarketHub
 from trader_domain.admin_wire import (
     AdminReply,
@@ -181,6 +182,10 @@ def test_production_ports_bind_same_unopened_runtime_to_deferred_factory(
         ports.store.open_writer(
             core_database_settings(settings.bootstrap.data_path()), wait_for_dead_holder=True
         )
+        directory = tmp_path / "emergency-DATA"
+        directory.mkdir(mode=0o700)
+        monkeypatch.setattr(composition, "EMERGENCY_DIRECTORY", directory)
+        SafetyRuntime.provision_fresh(settings, ports.store, directory).close()
         owner = ports.store.core_writer
         server = ports.server_factory(
             FakePublicHub(),

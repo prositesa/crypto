@@ -1,6 +1,6 @@
 """E17 deferred read-only AdminApi on the Core service's already-opened Store owner.
 
-The factory owns no second writer, market runtime or authorization state. CoreServer
+The production factory owns the existing safety lifetime, never a second writer. CoreServer
 continues to own its endpoint/clients; run_service's existing stack closes it before
 its Store. Absent execution/control/risk/reconciliation producers remain unavailable.
 """
@@ -9,22 +9,27 @@ from collections.abc import Callable
 from pathlib import Path
 
 from trader.admin.api.api import AdminApi, AdminPorts
+from trader.config.settings import Settings
 from trader.risk.inputs import ceiling_bound_limit_keys
 from trader.store.runtime import ExecutionStoreRuntime
+from trader.sys.control.authority import AuthorityState
 from trader.sys.service.admin_reads import StoreAdminReads
 from trader.sys.service.admin_wiring import StoreControlAudit
+from trader.sys.service.safety_runtime import EMERGENCY_DIRECTORY, SafetyRuntime
 from trader.sys.service.server import CoreServer, PublicMarketHub
 from trader_domain.health_wire import CoreHealth
 
 
-def compose_admin(store: ExecutionStoreRuntime) -> AdminApi:
+def compose_admin(
+    store: ExecutionStoreRuntime, *, authority: AuthorityState | None = None
+) -> AdminApi:
     """Compose only after open_writer; no LVA/run id or effect port is fabricated."""
     if type(store) is not ExecutionStoreRuntime:
         raise ValueError("Admin composition needs the actual execution Store runtime")
     owner = store.core_writer
     return AdminApi(
         AdminPorts(
-            reads=StoreAdminReads(owner, timeout_ms=store.journal_timeout_ms),
+            reads=StoreAdminReads(owner, timeout_ms=store.journal_timeout_ms, authority=authority),
             audit=StoreControlAudit(owner, timeout_ms=store.journal_timeout_ms),
             desk=None,
             resumer=None,
@@ -40,10 +45,10 @@ def compose_admin(store: ExecutionStoreRuntime) -> AdminApi:
 class AdminServerFactory:
     """Same injected ServerFactory call shape, deferred until the native writer is open."""
 
-    def __init__(self, store: ExecutionStoreRuntime) -> None:
+    def __init__(self, store: ExecutionStoreRuntime, *, settings: Settings | None = None) -> None:
         if type(store) is not ExecutionStoreRuntime:
             raise ValueError("Admin server factory needs the actual execution Store runtime")
-        self._store = store
+        self._store, self._settings = store, settings
 
     def __call__(
         self,
@@ -54,12 +59,28 @@ class AdminServerFactory:
         socket_gid: int,
         allowed_uids: frozenset[int],
     ) -> CoreServer:
-        admin = compose_admin(self._store)
-        return CoreServer(
-            hub,
-            health,
-            path=path,
-            socket_gid=socket_gid,
-            allowed_uids=allowed_uids,
-            admin=admin,
+        safety = (
+            None
+            if self._settings is None
+            else SafetyRuntime.open_existing(self._settings, self._store, EMERGENCY_DIRECTORY)
         )
+        try:
+            admin = compose_admin(
+                self._store, authority=None if safety is None else safety.control.authority
+            )
+            server = CoreServer(
+                hub,
+                health,
+                path=path,
+                socket_gid=socket_gid,
+                allowed_uids=allowed_uids,
+                admin=admin,
+            )
+            if safety is not None:
+                server.own_shutdown(safety.close)
+        except BaseException:
+            if safety is not None:
+                safety.close()
+            raise
+        else:
+            return server

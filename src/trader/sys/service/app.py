@@ -200,7 +200,7 @@ def production_ports(settings: Settings, descriptor: KeyDescriptor, log: JsonLog
         vault=NativeVault(clock, descriptor, log),
         socket_gid=grp.getgrnam("coresock").gr_gid,
         log=log,
-        server_factory=AdminServerFactory(store),
+        server_factory=AdminServerFactory(store, settings=settings),
     )
 
 

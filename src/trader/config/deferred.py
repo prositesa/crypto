@@ -84,25 +84,10 @@ DEFERRED_KEYS: Final[tuple[DeferredKey, ...]] = (
     # --- EXECUTION.md section 13 (class H, AI reach NEVER) ---------------------------------
     # Phase 4 (task R1) registered exec.intent.ttl_s (60) and exec.risk.max_verdict_age_ms (5000)
     # with these defaults and removed their rows (GL 4.1).
-    *_rows(
-        _PHASE_EXEC,
-        f"{_EX13}, GL 2.11",
-        ("exec.intent.max_revisions", 3),
-    ),
     *_rows(_PHASE_EXEC, f"{_EX13}, BX-CFG-02", ("exec.http.write_timeout_ms", 10_000)),
     *_rows(
         _PHASE_EXEC,
-        f"{_EX13}, BX-CFG-04",
-        ("exec.settle_window_ms", 5000),
-        ("exec.indeterminate.recheck_ms", 1000),
-        ("exec.indeterminate.max_wait_s", 60),
-    ),
-    *_rows(
-        _PHASE_EXEC,
         f"{_EX13}, BX-CFG-06, BX-CFG-07",
-        ("exec.retry.entry_attempts", 0),
-        ("exec.retry.reduce_only_attempts", 3),
-        ("exec.retry.backoff_ms", (200, 400, 800)),
         ("exec.resp_type.market_ioc_fok", "RESULT"),
     ),
     # P5 E12 registered exec.stop.loosen_policy, exec.tp.kind, exec.close.* and protect.*

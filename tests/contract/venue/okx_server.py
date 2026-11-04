@@ -1,12 +1,13 @@
-"""MV11 loopback bridges for FakeOKX: HTTP/TLS REST and WebSocket, on 127.0.0.1 only.
+"""MV11/MV16 loopback bridges for FakeOKX: HTTP/TLS REST and WebSocket, on 127.0.0.1 only.
 
 REST runs on the retained transport harness (tests/contract/transport/fake_server.py). The RAW
 query of the request target is kept exactly as the client sent it: OKX signs the requestPath
 WITH its query (DOC L1872), so the model verifies the bytes on the wire, not a re-encoding. The
 bridge reads the head and a bounded Content-Length body itself. FIRST, before any parse or check,
 every /api/v5/asset path (any method, any body, any query, any spelling) goes to the model's
-FORBIDDEN_CALLED recorder (PLAN MV11). Any other request carrying a body is refused before the
-model sees it: the read side has none.
+FORBIDDEN_CALLED recorder (PLAN MV11). MV16: a POST to one of the model's write paths carries its
+JSON body (with its headers: Content-Type, expTime) to the model; any other request carrying a
+body is refused before the model sees it: the read side has none.
 
 WebSocket runs on websockets' asyncio server inside the test's event loop. Each connection is one
 ``OkxWsSession``; ``tick`` applies the model clock (the DOC L1904 idle cut, delayed frames) with
@@ -34,7 +35,7 @@ from tests.contract.transport.fake_server import (
     http_response,
 )
 from tests.contract.venue.faults import WireFaultError
-from tests.contract.venue.okx_venue import WS_ROUTES, FakeOKX, OkxWsSession
+from tests.contract.venue.okx_venue import WRITE_ROUTES, WS_ROUTES, FakeOKX, OkxWsSession
 from tests.contract.venue.okx_wire_facts import OkxRequest
 from tests.contract.venue.wire_facts import json_bytes
 
@@ -145,6 +146,7 @@ class OkxServer:
     @staticmethod
     def _parse(head: RecordedRequest, source_ip: str, body: bytes, unread: bool) -> OkxRequest:
         parts = urlsplit(head.target)
+        write = head.method == "POST" and parts.path in WRITE_ROUTES
         if (
             parts.scheme
             or parts.netloc
@@ -152,11 +154,11 @@ class OkxServer:
             or "#" in head.target
             or len(head.target) > MAX_TARGET_CHARS
             or head.header("transfer-encoding") is not None
-            or body
+            or (body and not write)
             or unread
         ):
-            raise ValueError("bodiless origin-form read request required")
-        return OkxRequest(head.method, parts.path, parts.query, head.headers, b"", source_ip)
+            raise ValueError("origin-form request required (a body only on a write path)")
+        return OkxRequest(head.method, parts.path, parts.query, head.headers, body, source_ip)
 
     def __enter__(self) -> Self:
         self.server.start()

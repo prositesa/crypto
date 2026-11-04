@@ -1,4 +1,4 @@
-"""MV11 FakeOKX wire facts: the OKX V5 (swap) read-side request, keys, switches and doc constants.
+"""MV11/MV16 FakeOKX wire facts: the OKX V5 (swap) requests, keys, switches and doc constants.
 
 Independent of src: only the shared E6 reply/log helpers (wire_facts) and the L0 clock unit. Each
 constant names its source. ``DOC Lnnnn`` is a line of the saved official copy
@@ -132,9 +132,87 @@ ERRORS: Final[Mapping[int, tuple[int, str]]] = MappingProxyType(
         51063: (200, "OrdId does not exist"),  # err-selected.txt (ALGO_ABSENT_CODE alternative)
         50026: (500, "System error. Try again later"),  # DOC L54157 (MAINTENANCE_CODE alternative)
         404: (404, "Not Found"),  # LIVE error_unknown_path_404.json (not an OKX code table row)
+        # MV16, the write side (DOC error table; the HTTP status column decides the ERROR_FORM)
+        50000: (400, "Body for POST request cannot be empty."),  # DOC L54105
+        50002: (400, "JSON syntax error"),  # DOC L54109
+        50006: (400, 'Invalid Content-Type. Please use "application/JSON".'),  # DOC L54115
+        50016: (400, "Parameter {param0} does not match parameter {param1}"),  # DOC L54137
+        50036: (  # DOC L54173
+            200,
+            (
+                "The expTime can't be earlier than the current system time. Please adjust the "
+                "expTime and try again."
+            ),
+        ),
+        50037: (200, "Order expired."),  # DOC L54175 (EXPTIME_CODE alternative)
+        50120: (200, "This API key doesn't have permission to use this function"),  # DOC L54283
+        51006: (  # DOC L54333
+            200,
+            (
+                "Order price is not within the price limit (max buy price: {param0} , min sell "
+                "price: {param1} )"
+            ),
+        ),
+        51008: (200, "Order failed. Insufficient {param0} margin in account"),  # L54339 (_1001)
+        51016: (200, "Client order ID already exists."),  # DOC L54381
+        51020: (200, "Your order should meet or exceed the minimum order amount."),  # L54389
+        51021: (200, "The pair or contract is not yet listed"),  # DOC L54391
+        51022: (200, "Contract suspended."),  # DOC L54393
+        51065: (200, "algoClOrdId already exists."),  # DOC L54533
+        51088: (200, "You can only place 1 TP/SL order to close an entire position"),  # L54583
+        51112: (200, "Close order size exceeds available size for this position."),  # L54631
+        51121: (200, "Order quantity must be a multiple of the lot size."),  # DOC L54643
+        51134: (  # DOC L54669 (REDUCE_OVERSIZE_CODE alternative)
+            200,
+            (
+                "Closing failed. Please check your margin holdings and pending orders. Turn off "
+                "the Reduce-only to continue."
+            ),
+        ),
+        51149: (  # DOC L54693
+            500,
+            (
+                "Order timed out. Please try again. (does not mean that the request was "
+                "successful or failed, please check the request result)"
+            ),
+        ),
+        51169: (  # DOC L54709
+            200,
+            (
+                "Order failed because you don't have any positions in this direction for this "
+                "contract to reduce or close."
+            ),
+        ),
+        51170: (  # DOC L54711
+            200,
+            (
+                "Failed to place order. A reduce-only order can\N{RIGHT SINGLE QUOTATION MARK}t be "
+                "the same trading "
+                "direction as your existing positions."
+            ),
+        ),
+        51205: (200, "Reduce Only is not available."),  # DOC L54759
+        51277: (200, "TP trigger price cannot be higher than the last price."),  # DOC L54843
+        51278: (200, "SL trigger price cannot be lower than the last price."),  # DOC L54845
+        51279: (200, "TP trigger price cannot be lower than the last price."),  # DOC L54847
+        51280: (200, "SL trigger price cannot be higher than the last price."),  # DOC L54849
+        51298: (  # DOC L54881
+            200,
+            (
+                "Trigger orders are not available in the net mode of Expiry Futures and "
+                "Perpetual Futures"
+            ),
+        ),
+        51328: (200, "closeFraction is only available for reduceOnly orders"),  # DOC L54915
+        51400: (  # DOC L55009
+            200,
+            "Order cancellation failed as the order has been filled, canceled or does not exist.",
+        ),
+        51406: (400, "Canceled - order count exceeds the limit {param0}."),  # DOC L55023
+        59102: (200, "Leverage exceeds the maximum limit. Please lower the leverage."),  # L55761
     }
 )
-"""The HTTP status and message of each REST code the read side answers (DOC error table)."""
+"""The HTTP status and message of each REST code the model answers (DOC error table)."""
 
 WS_ERRORS: Final[Mapping[int, str]] = MappingProxyType(
     {
@@ -234,6 +312,31 @@ FILL_KEYS: Final = _words(
     "subType tag tradeId tradeQuoteCcy ts"
 )
 """DOC L13087: the response example of trade/fills."""
+
+ORDER_PUSH_KEYS: Final = _words(
+    "accFillSz algoClOrdId algoId amendResult amendSource attachAlgoClOrdId attachAlgoOrds "
+    "avgPx cTime cancelSource category ccy clOrdId code execType fee feeCcy fillFee "
+    "fillFeeCcy fillFwdPx fillIdxPx fillMarkPx fillMarkVol fillNotionalUsd fillPnl fillPx "
+    "fillPxUsd fillPxVol fillSz fillTime instId instType isTpLimit lastPx lever "
+    "linkedAlgoOrd msg notionalUsd ordId ordType pnl posSide px pxType pxUsd pxVol "
+    "quickMgnType rebate rebateCcy reduceOnly reqId riskBypassResult side slOrdPx "
+    "slTriggerPx slTriggerPxType source state stpId stpMode sz tag tdMode tgtCcy tpOrdPx "
+    "tpTriggerPx tpTriggerPxType tradeId tradeQuoteCcy uTime"
+)
+"""DOC L14659-14730: the push data example of the orders channel (one order row)."""
+
+ALGO_PUSH_KEYS: Final = _words(
+    "actualPx actualSide actualSz algoClOrdId algoId amendPxOnTriggerType amendResult "
+    "attachAlgoOrds cTime ccy clOrdId closeFraction failCode instId instType "
+    "isTradeBorrowMode last lever linkedOrd notionalUsd ordId ordIdList ordPx ordType posSide "
+    "quickMgnType reduceOnly reqId side slOrdPx slTriggerPx slTriggerPxType state sz tag "
+    "tdMode tgtCcy tpOrdPx tpTriggerPx tpTriggerPxType tradeQuoteCcy triggerPx triggerTime "
+    "uTime"
+)
+"""DOC L18135-18180: the push data example of the orders-algo channel (one algo row)."""
+
+POSITION_PUSH_EXTRA: Final = ("pTime",)
+"""DOC L9674: the positions channel row carries ``pTime`` beside the REST row (DOC L3341)."""
 
 # --- LIVE captures (byte-pinned) ----------------------------------------------------------------
 
@@ -355,6 +458,69 @@ class OkxSwitches:
       hour; FIXED counts whole hours since the connect.
     * ``login_failure`` LOGIN_FAILURE (UNVERIFIED, default SPECIFIC): a failed WS login names its
       reason (60005, 60006, 60007, 60024, 60032; DOC L56345-56381) or GENERIC_60009 (DOC L2002).
+
+    MV16, the write side:
+
+    * ``closefraction_rule`` CLOSEFRACTION_RULE (UNVERIFIED, default AT_TRIGGER): a closeFraction
+      "1" algo closes the whole position as it is WHEN IT TRIGGERS (DOC L16680 "Fraction of
+      position to be closed when the algo order is triggered"); AT_PLACEMENT closes at most the
+      position held when it was placed.
+    * ``caa_cancels_algos`` CAA_CANCELS_ALGOS (UNVERIFIED, default False): Cancel All After
+      cancels pending orders "through order book" (DOC L14187) and leaves algo orders live; True
+      cancels the pending algo orders as well.
+    * ``market_rest_at_band`` MARKET_REST_AT_BAND (UNVERIFIED, default True): a SWAP market
+      order "will be placed to order book with most aggressive price allowed by Price Limit"
+      (DOC L10957), so its unfilled rest stays live at the band edge; False cancels the rest.
+    * ``trigger_in_net_mode`` TRIGGER_IN_NET_MODE (UNVERIFIED, default False): a trigger algo in
+      net mode is refused 51298 (DOC L54881); True accepts it (DOC L16738 lists SWAP).
+    * ``exptime_code`` EXPTIME_CODE (UNVERIFIED, default 50036, DOC L54173): the answer to a
+      place order whose expTime header is before the server time (DOC L2387); 50037 (DOC L54175)
+      is the alternative.
+    * ``reduce_oversize_code`` REDUCE_OVERSIZE_CODE (UNVERIFIED, default 51112, DOC L54631): the
+      code of a reduce-only order larger than the position, which is rejected and never trimmed
+      (DOC L10995, verified); 51134 (DOC L54669) is the alternative.
+    * ``error_form`` ERROR_FORM (UNVERIFIED, default BY_STATUS): a business refusal whose DOC
+      HTTP status is 200 answers per item (top code "1", DOC L54101, with the item's sCode, DOC
+      L10885); one with another status (51000 is 400, DOC L54295) answers at the top level. ITEM
+      answers every business refusal per item, HTTP 200.
+    * ``long_short_reduce_only`` LONG_SHORT_REDUCE_ONLY (default IGNORED, the reading of DOC
+      L10993 "not affected by this parameter" and L16808 "ignored in the long/short mode"):
+      reduceOnly protects nothing in long/short mode; REJECT_51205 (DOC L54759) is the
+      UNVERIFIED alternative.
+    * ``cancel_algos_trailing`` CANCEL_ALGOS_TRAILING (UNVERIFIED, default True): cancel-algos
+      cancels a move_order_stop ("Cancel unfilled algo orders", DOC L16893); False follows the
+      DOC L16931 SDK comment (trailing stops excluded): its item answers sCode 51000.
+    * ``isolated_swap`` ISOLATED_SWAP (UNVERIFIED, default True): tdMode isolated is accepted for
+      SWAP (DOC L4618-4660 set-leverage scenario 10, L9669 an isolated position); False is the
+      literal reading of DOC L10773 ("isolated is only applicable to spot margin isolated").
+    * ``trigger_check_price`` TRIGGER_CHECK_PRICE (UNVERIFIED, default TRIGGER_TYPE): a TP/SL
+      trigger on the wrong side is refused 51277-51280 (DOC L54843-54849) against the price of
+      the leg's own trigger type; LAST compares with the last price the messages name.
+    * ``unfilled_cancel_retention`` UNFILLED_CANCEL_RETENTION (UNVERIFIED, default DETAILS): the
+      2-hour rule for a canceled order with no fill is stated for the HISTORY reads only (DOC
+      L12481 for GET /api/v5/trade/orders-history, L12489; L35237 for GET
+      /api/v5/sprd/orders-history, L35245: filledSz 0 and canceled); DETAILS applies it to the
+      order details read GET /api/v5/trade/order too; HISTORY_ONLY keeps the order there.
+    * ``attached_algo_type`` ATTACHED_ALGO_TYPE (UNVERIFIED, default OCO_WHEN_BOTH): the DOC
+      (L10815-10835, L11043-11045) does not say which ordType the algo order generated from
+      attachAlgoOrds gets; OCO_WHEN_BOTH makes an attached TP plus SL an oco (both legs armed)
+      and a single leg a conditional; CONDITIONAL always makes a conditional, so in net mode DOC
+      L16713 (written for order-algo) runs only its SL and drops the attached TP.
+    * ``partial_cancel_attach`` PARTIAL_CANCEL_ATTACH (UNVERIFIED, default False): a parent
+      canceled after a PARTIAL fill generates no attached TP/SL (DOC L10817, L11591 "filled
+      completely", L11045 "only when this order is filled"); True reads DOC L11043/L11045
+      ("cancelled before any fill" discards) the other way and generates it for the filled part.
+    * ``trigger_child_fill`` TRIGGER_CHILD_FILL (UNVERIFIED, default FULL_AT_LAST): the market
+      child of a triggered algo fills in full at the last price clamped into the price band,
+      with a SYNTHETIC zero fee (the model has no fee schedule); SCRIPTED makes it meet only the
+      taker liquidity scripted under the algo's algoClOrdId (``script_fills``), its rest handled
+      like any market order (MARKET_REST_AT_BAND).
+    * ``trailing_price`` TRAILING_PRICE (UNVERIFIED, default LAST): the price a move_order_stop
+      tracks (DOC L16790 says only "the market price"); MARK and INDEX are the alternatives.
+    * ``algo_client_scope`` ALGO_CLIENT_SCOPE (UNVERIFIED, default PENDING): DOC L54533 (51065
+      "algoClOrdId already exists") names no scope; PENDING refuses only the algoClOrdId of a
+      pending algo order (as DOC L10929 states for clOrdId); EVER refuses any algoClOrdId the
+      account has held, terminal algo orders included.
     """
 
     inactivity_expiry: bool
@@ -369,9 +535,37 @@ class OkxSwitches:
     ops_over_limit: Literal["ERROR_60014", "CLOSE"]
     ops_window: Literal["ROLLING", "FIXED"]
     login_failure: Literal["SPECIFIC", "GENERIC_60009"]
+    closefraction_rule: Literal["AT_TRIGGER", "AT_PLACEMENT"]
+    caa_cancels_algos: bool
+    market_rest_at_band: bool
+    trigger_in_net_mode: bool
+    exptime_code: Literal[50036, 50037]
+    reduce_oversize_code: Literal[51112, 51134]
+    error_form: Literal["BY_STATUS", "ITEM"]
+    long_short_reduce_only: Literal["IGNORED", "REJECT_51205"]
+    cancel_algos_trailing: bool
+    isolated_swap: bool
+    trigger_check_price: Literal["TRIGGER_TYPE", "LAST"]
+    unfilled_cancel_retention: Literal["DETAILS", "HISTORY_ONLY"]
+    attached_algo_type: Literal["OCO_WHEN_BOTH", "CONDITIONAL"]
+    partial_cancel_attach: bool
+    trigger_child_fill: Literal["FULL_AT_LAST", "SCRIPTED"]
+    trailing_price: Literal["LAST", "MARK", "INDEX"]
+    algo_client_scope: Literal["PENDING", "EVER"]
 
     def __post_init__(self) -> None:
-        for name in ("inactivity_expiry", "error_data", "refused_call_is_use", "unsubscribed_cut"):
+        for name in (
+            "inactivity_expiry",
+            "error_data",
+            "refused_call_is_use",
+            "unsubscribed_cut",
+            "caa_cancels_algos",
+            "market_rest_at_band",
+            "trigger_in_net_mode",
+            "cancel_algos_trailing",
+            "isolated_swap",
+            "partial_cancel_attach",
+        ):
             if type(getattr(self, name)) is not bool:
                 raise ValueError("native switch boolean required")
         choices: dict[str, frozenset[object]] = {
@@ -382,6 +576,17 @@ class OkxSwitches:
             "ops_over_limit": frozenset({"ERROR_60014", "CLOSE"}),
             "ops_window": frozenset({"ROLLING", "FIXED"}),
             "login_failure": frozenset({"SPECIFIC", "GENERIC_60009"}),
+            "closefraction_rule": frozenset({"AT_TRIGGER", "AT_PLACEMENT"}),
+            "exptime_code": frozenset({50036, 50037}),
+            "reduce_oversize_code": frozenset({51112, 51134}),
+            "error_form": frozenset({"BY_STATUS", "ITEM"}),
+            "long_short_reduce_only": frozenset({"IGNORED", "REJECT_51205"}),
+            "trigger_check_price": frozenset({"TRIGGER_TYPE", "LAST"}),
+            "unfilled_cancel_retention": frozenset({"DETAILS", "HISTORY_ONLY"}),
+            "attached_algo_type": frozenset({"OCO_WHEN_BOTH", "CONDITIONAL"}),
+            "trigger_child_fill": frozenset({"FULL_AT_LAST", "SCRIPTED"}),
+            "trailing_price": frozenset({"LAST", "MARK", "INDEX"}),
+            "algo_client_scope": frozenset({"PENDING", "EVER"}),
         }
         for name, allowed in choices.items():
             value: object = getattr(self, name)
@@ -405,6 +610,23 @@ DEFAULT_SWITCHES: Final = OkxSwitches(
     ops_over_limit="ERROR_60014",
     ops_window="ROLLING",
     login_failure="SPECIFIC",
+    closefraction_rule="AT_TRIGGER",
+    caa_cancels_algos=False,
+    market_rest_at_band=True,
+    trigger_in_net_mode=False,
+    exptime_code=50036,
+    reduce_oversize_code=51112,
+    error_form="BY_STATUS",
+    long_short_reduce_only="IGNORED",
+    cancel_algos_trailing=True,
+    isolated_swap=True,
+    trigger_check_price="TRIGGER_TYPE",
+    unfilled_cancel_retention="DETAILS",
+    attached_algo_type="OCO_WHEN_BOTH",
+    partial_cancel_attach=False,
+    trigger_child_fill="FULL_AT_LAST",
+    trailing_price="LAST",
+    algo_client_scope="PENDING",
 )
 
 
@@ -627,11 +849,12 @@ class OkxRefusalError(Exception):
         params: tuple[str, ...] = (),
         data: bool | None = None,
         status: int | None = None,
+        sub: str = "",
     ) -> None:
         default_status, message = ERRORS[code]
         for index, value in enumerate(params):
             message = message.replace("{param" + str(index) + "}", value)
-        self.code, self.message, self.data = code, message, data
+        self.code, self.message, self.data, self.sub = code, message, data, sub
         self.status = default_status if status is None else status
         super().__init__(f"SYNTHETIC_OKX_{code}")
 
@@ -713,6 +936,7 @@ class Tamper:
     demo_header: bool = False
     sent_query: str | None = None
     source_ip: str = LOOPBACK_IP
+    sent_body: bytes | None = None
 
 
 def signed_request(
@@ -753,6 +977,45 @@ def signed_request(
 
 def public_request(path: str, params: Sequence[tuple[str, str]] = ()) -> OkxRequest:
     return OkxRequest("GET", path, encode_query(params))
+
+
+JSON_CONTENT: Final = "application/json"
+"""DOC L54115 (50006): a POST body is ``application/JSON``."""
+EXP_TIME_HEADER: Final = "expTime"
+"""DOC L2391-2395: the request header of the place-order deadline (milliseconds)."""
+
+
+def signed_write(
+    path: str,
+    document: object,
+    *,
+    key: OkxKey,
+    timestamp_ms: int,
+    exp_time_ms: int | None = None,
+    tamper: Tamper | None = None,
+) -> OkxRequest:
+    """A POST with a JSON body (sorted keys, no white space: the SafeBox's canonical form)
+    signed as DOC L1850-1872 says (timestamp + "POST" + requestPath + body), with at most the one
+    deviation ``tamper`` names (``drop`` may name Content-Type or expTime as well)."""
+    change = tamper or Tamper()
+    body = json_bytes(document)
+    stamp = change.stamp if change.stamp is not None else iso_ms(timestamp_ms)
+    secret = change.secret if change.secret is not None else key.secret
+    sign = rest_signature(secret, stamp + "POST" + path, body)
+    headers = [
+        ("Content-Type", JSON_CONTENT),
+        ("OK-ACCESS-KEY", change.api_key if change.api_key is not None else key.api_key),
+        ("OK-ACCESS-SIGN", sign),
+        ("OK-ACCESS-TIMESTAMP", stamp),
+        ("OK-ACCESS-PASSPHRASE", change.passphrase or key.passphrase),
+    ]
+    if exp_time_ms is not None:
+        headers.append((EXP_TIME_HEADER, str(exp_time_ms)))
+    if change.demo_header or key.demo:
+        headers.append((DEMO_HEADER, "1"))
+    kept = tuple(row for row in headers if row[0] != change.drop)
+    sent = change.sent_body if change.sent_body is not None else body
+    return OkxRequest("POST", path, "", kept, sent, change.source_ip)
 
 
 def ws_login_frame(

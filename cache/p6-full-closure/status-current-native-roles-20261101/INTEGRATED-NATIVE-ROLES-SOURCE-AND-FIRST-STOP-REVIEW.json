@@ -1,0 +1,179 @@
+{
+  "format": "p6.same-integrated-native-roles-review.v1",
+  "at_utc": "2026-11-04T07:23:57.783762+00:00",
+  "reviewer": "/root/p7_integrated_review",
+  "scope": "Same independent P6 integrated batch: six cache-only native role/parent files and exact bound inputs; finite first two-container current STATUS experiment only.",
+  "state": "ORIGINAL_SOURCE_REVIEW_COMPLETE_WRAPPER_FAILURE_CONFIRMED_REPAIR_AND_NATIVE_QUALIFICATION_OPEN",
+  "unsafe_foreign_resource_or_product_authority_blocker_found": false,
+  "current_wrapper_qualification_blocker": true,
+  "native_positive_accepted": false,
+  "merge_ready": false,
+  "whole_phase6": "OPEN",
+  "roles_READY_sha256": "c42753d4c8a5e5e771b55109d9ee1431df02d7b981427ef15842b12a5751fcc2",
+  "parent_READY_sha256": "a50fcd6a0ec9b89c157a24570f93f790930bdf05f2365f98dcb5dfb3a713007f",
+  "PREPARED_sha256": "1b3dd927d44fd6f3a2007e21c1c30fbc0d78ff913a06a420505cafb59eb43e97",
+  "source_pins": {
+    "files/native_status_roles.py": "6ac195a396e52776ef66a45f8c2956967110546e31ed7f8de80e2dbc94ddc6eb",
+    "files/prepare_fixture.py": "a699261c29c2dc36fd53274f5e62cbe5413853674d669b93172871128d5d1912",
+    "parent/container_driver.py": "d276129aac561f3174cfe441a0bf4a096dd152cc4aad538ce202d0e1a5b9afe5",
+    "parent/judge.py": "674279894291c519187c8d7b5ff81d1360afdcd464963295480e6b0fe7282832",
+    "parent/prepare.py": "4c0b92b99851926c9b350bc44afaabaf25925eca0ea22e58024a9cacd38f5238",
+    "parent/runner.py": "85e2cd1afddf93df4e8187326197ed94443fef2ae391fff6510f418f951a23f5"
+  },
+  "frozen_input": {
+    "head": "59e13d4c0f7e6dba84f199a1e72bdb7c3fa7575e",
+    "execution_files": 2226,
+    "base_Git_files": 2227,
+    "manifest_sha256": "fce04e9b97f7e75efac3dd45272fc4bb3b258f4e370f4726a14a68a51c776e20",
+    "ZIP_sha256": "7bb78f54af491afcf4dd8640f465e86edd9487855b3183377021cd9eb6ac7e4e",
+    "excluded": [
+      "deploy/router/bootstrap.toml"
+    ],
+    "excluded_body_read_or_copied_by_reviewer": false,
+    "qualification": "All 2226 filesystem regular-file names and SHA256, all unique 2226 ZIP names/member SHA256, host/witness pins and role-copy equality checked read-only. No project/test/driver imports/execution. No full-Git/bootstrap/image acceptance."
+  },
+  "binding_check": {
+    "all_parent_function_AST_hashes_match_source_proof": true,
+    "functions_by_file": {
+      "container_driver.py": 6,
+      "judge.py": 8,
+      "prepare.py": 5,
+      "runner.py": 6
+    },
+    "first_overbroad_comparison_stop": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\status-current-native-roles-20261101\\independent-review-binding-exact-first-stop.json",
+      "sha256": "c3a8cfc81f5b2a79c7e8c5f2f98d315846304f40eb3acba511441ae917138d4a"
+    },
+    "exact_continuation": "prepare.py:125-137 serializes witness binding before shared pins gains its own binding.json SHA. PREPARED serializes that aliased instrumentation map afterward. Independently verified only this one own externally pinned hash differs; the resulting exact map equals witness_pins, exactly matching container_driver.py:122. No source/native/guard changed."
+  },
+  "reviewed_guards": [
+    {
+      "path": "files/native_status_roles.py",
+      "lines": [
+        76,
+        99,
+        146,
+        286,
+        361,
+        409
+      ],
+      "conclusion": "Actual Root fork/drop to 1001/1120/1000, role proc UID/GID/caps/NNP/FD/namespace facts; no forced PID, fake native credentials, hidden Core import, or changed product peer function. Protected preparation runs in a separate subprocess actually reaped before UID1120. UID1000 EOF is a native refusal control, not isolated UID-branch proof."
+    },
+    {
+      "path": "files/native_status_roles.py",
+      "lines": [
+        146,
+        286,
+        409
+      ],
+      "conclusion": "Connection1 invokes actual Core peer_identity naturally and reports its result with zero request bytes. Connection2 is actual StatusCoreRpc.query and must return its real observation; first probe is no authority or trace for second. DATA ManualClock/installation/release/tree/Runner/HUMAN/channel leaves are explicit, not native approved-release/factory/CLI authority."
+    },
+    {
+      "path": "parent/judge.py",
+      "lines": [
+        155,
+        164,
+        203,
+        216,
+        259,
+        270
+      ],
+      "conclusion": "Exact event order/schema; actual reader accepted AND actual production query success AND Core producer-owned identity/retirement; original role identity equality; no missing/extra/error event accepted. PID0 refusal, absent observation or failed cleanup cannot become PASS."
+    },
+    {
+      "path": "parent/runner.py",
+      "lines": [
+        154,
+        197,
+        215,
+        262,
+        301,
+        415,
+        433,
+        447,
+        453,
+        459,
+        491,
+        523
+      ],
+      "conclusion": "Two fresh labelled volumes; only six atomic slot names, immediate start on returned64CID; fixed Root0/no-network/4g/default caps/private PID and exact7mount checks. Root holds roles behind closed R/F barriers. Both native exits0/noOOM, all Gate steps0, strict snapshots, judge, owned CID/volume cleanup and source/ZIP/image/instrumentation after proof are all required; no foreign inspect/stop/delete path found."
+    },
+    {
+      "path": "parent/container_driver.py",
+      "lines": [
+        60,
+        111,
+        155,
+        163
+      ],
+      "conclusion": "Native RW/RO volume aliases and seven unique mount IDs checked before/after. Exact included source/work hashes, Root identity, FDs, process/child census, private rootfs/mounts, instrumentation and no waitable child must hold. Original projection and own resources only."
+    }
+  ],
+  "wrapper_finding": {
+    "id": "NATIVE-ROLES-WRAPPER-BIND-01",
+    "classification": "INSTRUMENTATION_QUALIFICATION_BLOCKER_NOT_PRODUCT_IR",
+    "status": "CONFIRMED_ORIGINAL_FIRST_ATTEMPT_UNQUALIFIED_FIX_PENDING",
+    "source": "parent/runner.py",
+    "lines": [
+      52,
+      142,
+      266,
+      303
+    ],
+    "cause": "native_source normalizes expected backslashes to slashes; inspect compares actual source.lower() without separator normalization. Actual Docker Windows bind Source retains backslashes, so legitimate declared /src bind fails equality. retire calls same full qualification inspect, so the path predicate also blocks owned-CID retirement and dependent volume removal.",
+    "minimal_remedy": "Normalize actual bind separators before the same closed equivalence comparison. Separate exact returned-CID/slot/owner/step identity checks needed for safe own cleanup from qualification-only mount/profile assertions; keep every original qualification assertion mandatory for any PASS and preserve strict volume identity. Review frozen v2 only; no product guard, source, UID, deadline or resource expansion."
+  },
+  "original_actual_attempt": {
+    "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\status-current-native-roles-20261101\\parent\\P6-STATUS-ROLES-FIRST\\result.json",
+    "result_sha256": "7ef88f5d407ff306a3451256754a018181cbe3fb218476eaca51020dc857f23d",
+    "core_log_sha256": "cc3cc997ca6be5c6aceb10be191880c2e2e5b3edb1b07a32a6e83c9ac2002c7f",
+    "ownership_sha256": "55de643b92b97069d374d26ef47705a7a405673035f951bd597c3b4d4df8a92e",
+    "qualified": false,
+    "resource_cleanup": false,
+    "source_image_instrumentation_held": true,
+    "actual_events": [
+      "driver.armed",
+      "driver.error:AssertionError"
+    ],
+    "owned_roles_created": [
+      "core"
+    ],
+    "owned_volumes_created": 2,
+    "role_or_query_body_executed": false,
+    "PID0_or_production_causal_fact": false,
+    "original_flags_never_upgraded": true
+  },
+  "external_recovery": {
+    "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\status-current-native-roles-20261101\\ROOT-FIRST-OWNED-RECOVERY.json",
+    "sha256": "6bc90efc6bbf9abd0aa91dc771e7173b8cbed511e917883079c28b6386a7a5da",
+    "owned_CID": "a5b8e0359242dcd828c7b78e23af7df6aef3694261b6fa4489736b79e1c7f0dd",
+    "captured": "Original ownership hash, full exact-CID exited1/noOOM native inspect, owner/step/image/exact7mounts and two labelled volume identities match own creation. Parent records manual recovery complete and zero foreign touches.",
+    "independent_limit": "This receipt does not retain actual rm exit/strict absence command results. Parent-reported recovery is preserved as such; do not derive independent absence or change original qualified=false/resource_cleanup=false from its completion boolean."
+  },
+  "known_nonacceptance_faultpath": {
+    "source": "files/native_status_roles.py:99-131",
+    "fact": "fork precedes pidfd_open and owned registration. pidfd-open exception can leave an unregistered fixture child. This was already explicitly retained in parent READY; no role source repair was authorized/performed.",
+    "required_disposition": "Missing closure/native census/no-waitable checks or any setup failure remains UNQUALIFIED; exact owned container namespace disposal is required. A successful nominal baseline is not a tested birth-rollback claim."
+  },
+  "SIZE_static_and_authority": {
+    "new_role_lines": 670,
+    "new_parent_lines": 1170,
+    "new_total": 1840,
+    "CORE400": "SIZE_HELD before metadata, cache-only experiment; not PR merge-ready",
+    "parent_static": "Selected Ruff E,F,I,UP,B excluding E501 / formatter / strict mypy4 actual PASS retained. First full-project-policy Ruff FAIL and Any/dynamic cache-tool debt remain; no whole-gate GREEN inferred.",
+    "scope": "No production source, public ABI, grant/MATRIX, UID/capability, budget, paid/LIVE or approval change. This review allows no operator action or phase/release acceptance."
+  },
+  "remaining": [
+    "Review only frozen parent v2 source/binding delta after original source/result preservation",
+    "Actual finite first role/query experiment with strict conjunctive resources and original product guards; any PID0/refusal/unknown failure stays RED",
+    "Final SIZE split/full-policy/static/current whole-gates/actual approved installation, factory, full STATUS, target/P0/SI9/Phase6 acceptance remain OPEN"
+  ],
+  "reviewer_actions": {
+    "project_source_edits": 0,
+    "Git_actions": 0,
+    "native_Docker_router_provider_actions": 0,
+    "tests_or_project_imports": 0,
+    "new_reviewers": 0,
+    "writes": "cache review receipts and exact prior shared-report backup only"
+  }
+}

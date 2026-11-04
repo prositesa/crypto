@@ -1,0 +1,14 @@
+multiple-with-statements: Use a single `with` statement with multiple contexts instead of nested `with` statements
+   --> tests\unit\service\test_brain_status_rpc.py:208:5
+    |
+206 |           native = rpc.peer_identity(left)
+207 |           assert (native.pid, native.uid, native.gid) == (os.getpid(), os.getuid(), os.getgid())
+208 | /     with socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM) as datagram:
+209 | |         with pytest.raises(ValueError, match="STATUS_CURRENT_RPC_REFUSED"):
+    | |___________________________________________________________________________^
+210 |               rpc.peer_identity(datagram)
+211 |       with pytest.raises(ValueError, match="invalid native peer identity"):
+    |
+help: Combine `with` statements
+
+Found 1 error.

@@ -1,0 +1,26 @@
+{
+  "state": "REVIEWER_DATA_COMPARISON_UNQUALIFIED_NOT_PRODUCT_FINDING",
+  "operation": "Compare serialized witness binding with in-memory PREPARED binding as whole maps after all projection/ZIP/source/witness hash checks passed",
+  "actual": "AssertionError at final whole-binding equality assertion",
+  "cause_scope": "prepare.py:125-137 binding.instrumentation shares pins dict; witness binding is saved before pins gains its own binding.json hash; PREPARED serializes alias after that addition. Must compare exact stored binding plus the one explicit externally pinned binding hash, matching container_driver.py:122. No production/native test or original artifact was executed/changed.",
+  "differences": {
+    "instrumentation": {
+      "file_keys": [
+        "admin_container_reference.py",
+        "container_driver.py",
+        "native_admin_reference.py",
+        "native_status_roles.py",
+        "prepare_fixture.py"
+      ],
+      "prepared_keys": [
+        "admin_container_reference.py",
+        "binding.json",
+        "container_driver.py",
+        "native_admin_reference.py",
+        "native_status_roles.py",
+        "prepare_fixture.py"
+      ]
+    }
+  },
+  "production_or_native_failure": false
+}

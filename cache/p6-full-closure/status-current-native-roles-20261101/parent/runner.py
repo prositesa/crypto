@@ -122,14 +122,16 @@ class Owned:
         row = json.loads(success("volume", "inspect", "--format", fmt, name))
         return self.resource.volume_identity(row, name, self.labels)
 
-    def inspect(self, role: Any, profile: Any = True) -> Any:
+    def inspect(self, role: Any, profile: Any = True, *, ownership_only: bool = False) -> Any:
         owned = self.containers[role]
-        row = self.resource.normalize_inspected_mount_metadata(
-            json.loads(success("inspect", "--format", self.inspect_format, owned["id"]))
-        )
+        row = json.loads(success("inspect", "--format", self.inspect_format, owned["id"]))
+        assert type(row) is dict
         assert row["id"] == owned["id"] and row["name"] == "/" + owned["slot"]
         assert row["owner"] == row["label"] == self.label and row["step"] == role
         assert row["image"] == self.prepared["image"] and type(row["running"]) is bool
+        if ownership_only:
+            return row
+        row = self.resource.normalize_inspected_mount_metadata(row)
         mounts = {m["destination"]: m for m in row["mounts"]}
         assert len(mounts) == len(row["mounts"]) == 7 and set(mounts) == set(owned["mounts"])
         for destination, (kind, rw, source) in owned["mounts"].items():
@@ -139,7 +141,9 @@ class Owned:
                 assert actual["name"] == source
                 assert actual["source"] == self.volumes[source]["mountpoint"]
             else:
-                assert actual["name"] == "" and actual["source"].lower() in native_source(source)
+                assert actual["name"] == "" and actual["source"].replace(
+                    "\\", "/"
+                ).lower() in native_source(source)
         if profile:
             self.resource.resource_profile(row)
             assert row["pid_mode"] == "" and row["open_stdin"] is True and row["tty"] is False
@@ -264,19 +268,19 @@ class Owned:
         if role in self.cleanup["containers"]:
             return
         row = self.inspect(
-            role, profile=False
+            role, profile=False, ownership_only=True
         )  # Exact ownership is required even after native RED.
         if row["running"]:
             signalled = docker("kill", "--signal", "TERM", owned["id"])
             if signalled.returncode != 0:
-                assert not self.inspect(role, profile=False)["running"]
+                assert not self.inspect(role, profile=False, ownership_only=True)["running"]
             try:
                 owned["process"].wait(timeout=15)
             except subprocess.TimeoutExpired:
-                self.inspect(role, profile=False)
+                self.inspect(role, profile=False, ownership_only=True)
                 success("kill", owned["id"])
                 owned["process"].wait(timeout=15)
-            row = self.inspect(role, profile=False)
+            row = self.inspect(role, profile=False, ownership_only=True)
         assert not row["running"] and row["state"] in ("created", "exited", "dead")
         if "process" in owned:
             owned["process"].wait(timeout=15)
@@ -284,7 +288,14 @@ class Owned:
         pipe = owned["process"].stdin if "process" in owned else None
         if pipe is not None:
             pipe.close()
-        # Inspect/remove now, BEFORE slow host source hashes or judgement.
+        qualification_error = None
+        try:
+            qualified_row = self.inspect(role)
+        except BaseException as error:
+            qualification_error = type(error).__name__
+        else:
+            row = qualified_row
+        # Qualification failure never prevents exact owned-CID removal.
         success("rm", owned["id"])
         absent = docker("inspect", owned["id"])
         assert absent.returncode == 1 and absent.stdout.strip() == "[]"
@@ -293,6 +304,8 @@ class Owned:
         )
         self.cleanup["containers"][role] = {
             "id": owned["id"],
+            "qualification_held": qualification_error is None,
+            "qualification_error": qualification_error,
             "final_inspect": row,
             "attach_exit": owned["process"].returncode if "process" in owned else None,
             "removed": True,
@@ -457,7 +470,8 @@ def main() -> Any:
         )
         owner.retire("core")
         assert all(
-            row["attach_exit"] == 0
+            row["qualification_held"] is True
+            and row["attach_exit"] == 0
             and row["final_inspect"]["exit_code"] == 0
             and row["final_inspect"]["oom"] is False
             for row in owner.cleanup["containers"].values()

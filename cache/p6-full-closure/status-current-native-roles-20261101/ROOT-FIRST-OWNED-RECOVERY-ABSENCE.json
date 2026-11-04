@@ -1,0 +1,44 @@
+{
+  "actual_absence_commands": [
+    {
+      "argv": [
+        "docker",
+        "inspect",
+        "a5b8e0359242dcd828c7b78e23af7df6aef3694261b6fa4489736b79e1c7f0dd"
+      ],
+      "exit": 1,
+      "stdout": "[]\n",
+      "stderr": "error: no such object: a5b8e0359242dcd828c7b78e23af7df6aef3694261b6fa4489736b79e1c7f0dd\n"
+    },
+    {
+      "argv": [
+        "docker",
+        "volume",
+        "ls",
+        "--filter",
+        "name=^trader-p6-status-context-adfff5d62349240ea530db32$",
+        "--format",
+        "{{.Name}}"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "docker",
+        "volume",
+        "ls",
+        "--filter",
+        "name=^trader-p6-status-installed-adfff5d62349240ea530db32$",
+        "--format",
+        "{{.Name}}"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "original_run_cleanup_remains_false": true,
+  "separate_manual_recovery_now_proven": true
+}

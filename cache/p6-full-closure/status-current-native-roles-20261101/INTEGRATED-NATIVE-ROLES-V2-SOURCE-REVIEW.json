@@ -1,0 +1,117 @@
+{
+  "format": "p6.same-integrated-native-roles-v2-delta-review.v1",
+  "at_utc": "2026-11-04T07:28:39.626119+00:00",
+  "reviewer": "/root/p7_integrated_review",
+  "scope": "Same integrated roles/parent batch; only frozen v2 host wrapper changed edges, unchanged role/source binding and separately captured original own-resource absence.",
+  "source_review_complete": true,
+  "source_disposition": "CLOSED0_FOR_FINITE_CACHE_DIAGNOSTIC_NOMINAL_CONTROL_ONLY_WITH_EXPLICIT_FAILURE_PATH_LIMITS",
+  "unsafe_execution_blocker_found": false,
+  "new_product_findings": [],
+  "native_positive_accepted": false,
+  "merge_ready": false,
+  "whole_phase6": "OPEN",
+  "original_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\status-current-native-roles-20261101\\INTEGRATED-NATIVE-ROLES-SOURCE-AND-FIRST-STOP-REVIEW.json",
+    "sha256": "ad2fa2ad4c16b9be23908f65eb18ecbfe633391e4c45e36429f9c92c1dbde847"
+  },
+  "frozen_pins": {
+    "READY_v2": "5e12368cddcac89743af80ef81aab7242bc9182949bea72f051d46c91188c137",
+    "runner": "93a6e2ae1da3993418ed14f0d87f23dc49720d4d58057a55f615d2072b8528c9",
+    "PREPARED_bound_v2": "245dcd3fc7287613469029495ce9df1ba1222764c9124a9be58eed1ffd80f2e1",
+    "container_driver": "d276129aac561f3174cfe441a0bf4a096dd152cc4aad538ce202d0e1a5b9afe5",
+    "judge": "674279894291c519187c8d7b5ff81d1360afdcd464963295480e6b0fe7282832",
+    "prepare": "4c0b92b99851926c9b350bc44afaabaf25925eca0ea22e58024a9cacd38f5238",
+    "roles": "6ac195a396e52776ef66a45f8c2956967110546e31ed7f8de80e2dbc94ddc6eb",
+    "fixture": "a699261c29c2dc36fd53274f5e62cbe5413853674d669b93172871128d5d1912",
+    "roles_READY": "c42753d4c8a5e5e771b55109d9ee1431df02d7b981427ef15842b12a5751fcc2"
+  },
+  "exact_delta_proof": {
+    "only_changed_runner_AST": [
+      "Owned.inspect",
+      "Owned.retire",
+      "main"
+    ],
+    "all_other_runner_AST_identical_to_preserved85e": true,
+    "main_exact_old_AST_after_removing_only_new_qualification_held_conjunct": true,
+    "all_other_parent_sources_held": true,
+    "all_bound_witness_files_byte_exact_old_bound": true,
+    "PREPARED_document_only_host_runner_hash_changed": true,
+    "projection": "Same59e/2226 manifestfce04e9b and ZIP7bb78f54, opaque hashes held. Prior full included-name/file/ZIP-member checks reused; no bootstrap body read/copied. No production/package/config/grant or role input change."
+  },
+  "changed_edge_review": [
+    {
+      "source": "parent/runner.py",
+      "lines": [
+        125,
+        132,
+        142,
+        145
+      ],
+      "fact": "ownership_only returns only after exact returned fullCID, slot name, owner+label+step, expected image and bool running checks. Normal path still normalizes/validates all seven mount entries and all resource predicates. Actual bind source replaces backslashes with slashes before existing lower-case closed equivalence.",
+      "disposition": "Closes identified legitimate-Windows-path rejection without accepting foreign suffix/path. Recomputed all three captured actual Windows bind cases as pure DATA; old false, normalized true, foreign suffix false."
+    },
+    {
+      "source": "parent/runner.py",
+      "lines": [
+        266,
+        270,
+        278,
+        294,
+        302,
+        307
+      ],
+      "fact": "retire signals/removes only ownership-verified fullCID. It captures full profile/mount qualification separately, preserves qualification_error, then removes own stopped container and requires exact same-ID absence. Strict volume identity and exact-name absence remain unchanged.",
+      "disposition": "Qualification-only mount/profile failure no longer strands known own CID. Cleanup success alone carries no proof of a valid role/product result."
+    },
+    {
+      "source": "parent/runner.py",
+      "lines": [
+        473,
+        474,
+        475,
+        476,
+        505,
+        537
+      ],
+      "fact": "Main now requires qualification_held is True in addition to original attach0/nativeExit0/noOOM. Existing Gate snapshot/install/run0, exact event/schema/actual query2+owned identity, driver/source/FD/proc/mount checks and final cleanup+source/image/instrumentation conjunction are otherwise AST exact.",
+      "disposition": "No route from failed role/query, PID0 reader refusal, profile failure or manual/external cleanup to qualified PASS."
+    }
+  ],
+  "original_wrapper_finding": {
+    "id": "NATIVE-ROLES-WRAPPER-BIND-01",
+    "status": "CLOSED_BOUNDED_SOURCE_REPAIR_ONLY_ACTUAL_V2_RESULT_PENDING",
+    "original_result_preserved_sha256": "7ef88f5d407ff306a3451256754a018181cbe3fb218476eaca51020dc857f23d",
+    "original_qualified": false,
+    "original_resource_cleanup": false,
+    "original_roles_queries_UNRUN": true,
+    "product_causal_finding_or_PID0_fact": false
+  },
+  "separate_manual_recovery_absence": {
+    "original_recovery_sha256": "6bc90efc6bbf9abd0aa91dc771e7173b8cbed511e917883079c28b6386a7a5da",
+    "new_absence_sha256": "3943f5162df9e621dc2104e50538ff0c474c226dc2a10196583bc255eaf82734",
+    "independently_checked_captured_facts": [
+      "Exact original fullCID docker inspect exit1, stdout[] and matching no-such-object stderr",
+      "Both exact original owned labelled volume names docker volume ls anchored-filter exit0/empty stdout+stderr",
+      "Original result bytes remain7ef88, false flags unchanged"
+    ],
+    "qualification": "External captured absence now closes previously missing evidence of final own-resource disposal only. Reviewer executed no Docker. Original failed wrapper/resource flags and lack of role/query native facts remain unchanged."
+  },
+  "static_provenance": {
+    "V2_STATIC_sha256": "5d2218dcb4db05ad1f10030881755c287e17dfeb896467f0108fe53ed0306f43",
+    "captured_bind_control_sha256": "b717bd82e2886b4c82cfc67fc9c91d48422a387467c25b5d8293ff0644b88702",
+    "actual_selected_checks": "Recorded selected Ruff/format/strict mypy all exit0; no reviewer rerun. Full repository-policy Ruff first FAIL/dynamic cache-tool typing/style debt remains OPEN, not whole gate GREEN.",
+    "older_metadata": "ROOT-PARENT-V2-PATCH.json contains intermediate pre-format runner aef066 hash; original source-proof.json describes v1 85e. Neither is current source authority. Current verified READY-v2+PREPARED+actual93a6 bytes and this independent exact-delta proof are authoritative for this bounded review."
+  },
+  "limits": [
+    "1854 new cache-code lines (1184 parent+670 roles), SIZE_HELD before metadata; no PR merge/signed bundle/token/install/phase acceptance",
+    "Known fork-before-pidfd-open/registration fault path remains explicitly unqualified; no tested birth rollback is claimed. Missing closure/native census must fail and exact own container disposal remains necessary.",
+    "Actual native role/query result not reviewed here. Connection1 metadata/reader is no trace or authority of production query2. Genuine query2 success remains mandatory.",
+    "Business release/installation/tree/ManualClock0/Runner/HUMAN/channel inputs stay DATA. UID1000 EOF is not an isolated UID-guard claim; no P0/defaultfactory/approved installation/fullSTATUS/ARM/target/fullgate/currentPhase6 acceptance."
+  ],
+  "reviewer_actions": {
+    "source_or_WT_docs_Git_changes": 0,
+    "native_Docker_router_tests_or_project_imports": 0,
+    "new_reviewers": 0,
+    "writes": "cache-only independent receipt and exact prior shared-report backup"
+  }
+}

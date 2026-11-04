@@ -1,0 +1,189 @@
+{
+  "state": "PREPARED_V2_CACHE_DIAGNOSTIC_SOURCE_AND_BINDING_ONLY_SIZE_HELD_NATIVE_UNRUN",
+  "source_files": {
+    "container_driver.py": "d276129aac561f3174cfe441a0bf4a096dd152cc4aad538ce202d0e1a5b9afe5",
+    "judge.py": "674279894291c519187c8d7b5ff81d1360afdcd464963295480e6b0fe7282832",
+    "prepare.py": "4c0b92b99851926c9b350bc44afaabaf25925eca0ea22e58024a9cacd38f5238",
+    "runner.py": "93a6e2ae1da3993418ed14f0d87f23dc49720d4d58057a55f615d2072b8528c9"
+  },
+  "source_lines": {
+    "container_driver.py": 195,
+    "judge.py": 283,
+    "prepare.py": 159,
+    "runner.py": 547
+  },
+  "parent_new_lines": 1184,
+  "role_new_lines": 670,
+  "combined_new_lines": 1854,
+  "CORE400": "SIZE_HELD before metadata; no arbitrary split/minification or PR acceptance",
+  "SBOX200": "No SafeBox production change; no whole-bundle size qualification",
+  "claim": {
+    "path": "../PARENT-WRAPPER-SUBLEASE-before-code.json",
+    "sha256": "88e50aeaad2361d90d77dc3377f38757b126ae258814f55315ef0875f3464d93"
+  },
+  "role_dependency": {
+    "READY": "../READY.json",
+    "READY_sha256": "c42753d4c8a5e5e771b55109d9ee1431df02d7b981427ef15842b12a5751fcc2",
+    "native_status_roles_sha256": "6ac195a396e52776ef66a45f8c2956967110546e31ed7f8de80e2dbc94ddc6eb",
+    "prepare_fixture_sha256": "a699261c29c2dc36fd53274f5e62cbe5413853674d669b93172871128d5d1912",
+    "event_schema_sha256": "11847f01063d8b692417e363c5db2a7b534f6d2aab477546fe2d0fd7a2b1f137"
+  },
+  "prepared": {
+    "path": "bound-v2/PREPARED.json",
+    "sha256": "245dcd3fc7287613469029495ce9df1ba1222764c9124a9be58eed1ffd80f2e1",
+    "witness_pins": {
+      "admin_container_reference.py": "99df0ec898a6f24f31d3cb6c97cfaeaf26033ac14e1b1b39b701a4c8b80275b3",
+      "binding.json": "8fb58764eff41109b21238e4126d71cd12090899214e4be17f334312e6f16bdf",
+      "container_driver.py": "d276129aac561f3174cfe441a0bf4a096dd152cc4aad538ce202d0e1a5b9afe5",
+      "native_admin_reference.py": "fdfd589f89ab4ce0c833af4dfd9263352d241e9c8ceef7e596750e70b63572cd",
+      "native_status_roles.py": "6ac195a396e52776ef66a45f8c2956967110546e31ed7f8de80e2dbc94ddc6eb",
+      "prepare_fixture.py": "a699261c29c2dc36fd53274f5e62cbe5413853674d669b93172871128d5d1912"
+    },
+    "head": "59e13d4c0f7e6dba84f199a1e72bdb7c3fa7575e",
+    "execution_files": 2226,
+    "base_files": 2227,
+    "base_full_manifest_sha256": "9c289cbeb07cf632c53f05ccf23f303663089750dd786111fcd8a954445137ad",
+    "base_full_archive_sha256_identity_only": "5ebaddc29af7f44df356ed4edd776200127feb0d14bbf6a15f91d04f8f1d84e9",
+    "projection_manifest_sha256": "fce04e9b97f7e75efac3dd45272fc4bb3b258f4e370f4726a14a68a51c776e20",
+    "projection_archive_sha256": "7bb78f54af491afcf4dd8640f465e86edd9487855b3183377021cd9eb6ac7e4e",
+    "excluded": [
+      "deploy/router/bootstrap.toml"
+    ],
+    "bootstrap_body_read_or_copied": false
+  },
+  "static": {
+    "selected_Ruff": "PASS E,F,I,UP,B with E501 excluded, isolated no-cache; exact command/log in seal-static.json",
+    "format": "PASS locked no-cache on four files",
+    "strict_mypy": "PASS four files, explicit parent/mypy-cache, dynamic Any metadata/module seams present; not whole gate",
+    "full_repository_Ruff_policy": "FAIL first-static retained; cache-tool assertions/print/dynamic Any/complexity/style diagnostics remain review debt; not claimed GREEN",
+    "initial_static_scope_note": "First mypy inherited .cache/mypy from implementation pyproject; no WT source edited and no cache deleted. Final uses explicit parent cache. Earlier static outputs preserved."
+  },
+  "resource_contract": {
+    "containers": 2,
+    "fresh_owned_volumes": 2,
+    "mounts_per_container": 7,
+    "default_separate_PID_namespaces": true,
+    "six_atomic_slot_names": "trader-linux-slot-0..5",
+    "outer_slot_wait_s": 7200,
+    "native_case_s": 300,
+    "role_command_s": 15,
+    "query_ms": 5000,
+    "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "user": "0:0 Root fixture then immutable source drops actual 1001/1120/1000",
+    "network": "none",
+    "memory": "4g",
+    "extra_caps_or_privileged": false,
+    "only_full_returned_owned_CIDs_cleanup": true,
+    "cleanup_even_native_RED": true,
+    "foreign_inspect_stop_remove": false
+  },
+  "ordering": [
+    "both owned containers created then immediately started and native armed",
+    "SBox outer R, validate fixture.prepared and actual prep reap",
+    "Core outer R, require actual core.ready",
+    "SBox role R+EOF",
+    "wait real SBox root exit then exact ownedCID inspect/remove",
+    "Core role F+EOF even when SBox query refused",
+    "wait Core exit then exact ownedCID inspect/remove",
+    "remove exact metadata-matched owned volumes, prove absence",
+    "full included-source/ZIP/image/instrumentation after checks"
+  ],
+  "qualification": "Only both native root exits0, no OOM, all3 Gate steps0/files2226/skipped0, exact closed event sequences/native UID+caps+namespace+custody fields, actual query2 succeeded and observation15+Core-owned identity, original role identity equality at closure, full FD/process/mount/source cleanup, exact CID+volume removals and all after-pins. Any missing/extra/failed event or PID0 refusal remains RED. Cleanup alone never success.",
+  "limits": [
+    "Fresh installation/release/tree and ManualClock0/Runner/HELLO/HUMAN business inputs are declared DATA, no approved installation/factory/official CLI/native freshness/status identity claim",
+    "Nativeprobe connection1 is not a trace or authorization of query2",
+    "UID1000 EOF does not isolate UID branch when common PID guard may refuse first",
+    "Role pidfd_open failure before owned registration can leave a fixture child; missing closure/actual driver process census or source cleanup forbids qualification, and exact ownedCID namespace disposal remains required",
+    "Full-policy Ruff and dynamic typing review debt; no full gate/phase/PR/P0/ARM/release/target acceptance"
+  ],
+  "artifacts": {
+    "AUTHOR-SCOPE.json": "43510860b59f914cb2664cb75a577877c1fe4145fbfc88f96b33809ef968ee9e",
+    "source-proof.json": "d9237fdc75ded3b9fb9cad3e5b25048b057c138855a61dcc664771df28dc995f",
+    "seal-static.json": "b821516953f67a7aaf34b7e4ed772f24e0293bd5fb0cfde4b3c31142c5bb4f5b",
+    "first-static.json": "ba81b518aa8fe597d85add5a4c2fff9de99701a5854d701020ed3d4daa0e2d37",
+    "ruff-first.log": "0526014db170af19aebea2ef9d4fed379ca5b43e89b24000fa294c7b9f706228",
+    "mypy-first.log": "28cc2e6ffd059a7b37af8384079c981453c65d4fabfe190a21dea9f339bcac25",
+    "prepare-bound.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "root_invocation": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "-B",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\status-current-native-roles-20261101\\parent\\runner.py",
+    "--prepared",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\status-current-native-roles-20261101\\parent\\bound-v2\\PREPARED.json",
+    "--output",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\status-current-native-roles-20261101\\parent\\P6-STATUS-ROLES-V2"
+  ],
+  "author_native_execution": false,
+  "production_worktree_source_edits": false,
+  "Git_Docker_router_provider_execution": false,
+  "remaining": [
+    "SAME integrated reviewer disposition of this exact parent source/binding",
+    "ROOT only actual first native diagnostic; preserve any refusal/failure without fixing source inside witness",
+    "Actual complete-production factory/approved-release/genuine Runner and P0/target qualification remain separate"
+  ],
+  "v2_static": {
+    "ruff-selected": {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "check",
+        "--isolated",
+        "--no-cache",
+        "--select",
+        "E,F,I,UP,B",
+        "--ignore",
+        "E501",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\status-current-native-roles-20261101\\parent\\container_driver.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\status-current-native-roles-20261101\\parent\\judge.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\status-current-native-roles-20261101\\parent\\prepare.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\status-current-native-roles-20261101\\parent\\runner.py"
+      ],
+      "exit": 0,
+      "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    "mypy-strict-canonical-cache": {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "mypy",
+        "--strict",
+        "--follow-imports=silent",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\status-current-native-roles-20261101\\parent\\mypy-cache",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\status-current-native-roles-20261101\\parent\\container_driver.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\status-current-native-roles-20261101\\parent\\judge.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\status-current-native-roles-20261101\\parent\\prepare.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\status-current-native-roles-20261101\\parent\\runner.py"
+      ],
+      "exit": 0,
+      "log_sha256": "d9a5631f7d87a741fbecc3236286d1792d22d349ff13846d71cdc9217307bb76"
+    },
+    "format-no-cache": {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "--no-cache",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\status-current-native-roles-20261101\\parent\\container_driver.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\status-current-native-roles-20261101\\parent\\judge.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\status-current-native-roles-20261101\\parent\\prepare.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\status-current-native-roles-20261101\\parent\\runner.py"
+      ],
+      "exit": 0,
+      "log_sha256": "177f260a5645724013185e4b140c7045cc39e56c0c97b120f5cb23599f85f0de"
+    }
+  },
+  "first_run_preserved_UNQUALIFIED": true,
+  "manual_owned_recovery_absence_proven": true
+}

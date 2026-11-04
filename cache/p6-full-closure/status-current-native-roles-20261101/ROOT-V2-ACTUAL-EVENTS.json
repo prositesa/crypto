@@ -1,0 +1,237 @@
+{
+  "result_sha256": "2c0523007b392dfb8927d19f51f684dcb533fe61c3d127387000c4db41032a56",
+  "result_qualified": false,
+  "actual_events": {
+    "core": [
+      {
+        "connection": 1,
+        "credentials": [
+          0,
+          1120,
+          1120
+        ],
+        "event": "core.native-probe",
+        "not_trace_of_second_connection": true,
+        "probe_fd_closed": true,
+        "reader": {
+          "accepted": false,
+          "exception_class": "ValueError",
+          "module": "trader.sys.service.server",
+          "name": "peer_identity"
+        },
+        "request_bytes": 0
+      },
+      {
+        "core_context_entries_after": {
+          "calls": 0,
+          "login": 1,
+          "status": 1
+        },
+        "event": "root.done",
+        "mode": "core",
+        "owned_children_reaped": false,
+        "owned_fds_closed": true,
+        "positive": false,
+        "private_data_removed": true,
+        "target_or_factory_acceptance": false
+      },
+      {
+        "checks": {
+          "children": true,
+          "fds": true,
+          "instrumentation": true,
+          "mounts": true,
+          "private_mounts": true,
+          "processes": true,
+          "root": true,
+          "source": true,
+          "work": true
+        },
+        "cleanup_complete": true,
+        "event": "driver.final",
+        "mode": "core",
+        "returned": false,
+        "target_or_factory_acceptance": false
+      },
+      {
+        "error_class": "ExceptionGroup",
+        "event": "driver.error"
+      }
+    ],
+    "sbox": [
+      {
+        "connections": 2,
+        "core_modules_imported": false,
+        "event": "sbox.done",
+        "fixed_readonly_custody_passed": true,
+        "identity": {
+          "caps": {
+            "CapAmb": 0,
+            "CapBnd": 0,
+            "CapEff": 0,
+            "CapInh": 0,
+            "CapPrm": 0
+          },
+          "gids": [
+            1120,
+            1120,
+            1120,
+            1120
+          ],
+          "groups": [
+            1110
+          ],
+          "nnp": 1,
+          "pid": 20,
+          "start_ticks": 185628,
+          "uids": [
+            1120,
+            1120,
+            1120,
+            1120
+          ]
+        },
+        "metadata_probe_request_bytes": 0,
+        "observation": null,
+        "pid_namespace": "pid:[4026532607]",
+        "probe_core_peer": [
+          0,
+          1001,
+          1001
+        ],
+        "production_query_succeeded": false,
+        "query_failure_class": "ConnectionResetError"
+      },
+      {
+        "event": "role.closed",
+        "identity": {
+          "caps": {
+            "CapAmb": 0,
+            "CapBnd": 0,
+            "CapEff": 0,
+            "CapInh": 0,
+            "CapPrm": 0
+          },
+          "gids": [
+            1120,
+            1120,
+            1120,
+            1120
+          ],
+          "groups": [
+            1110
+          ],
+          "nnp": 1,
+          "pid": 20,
+          "start_ticks": 185628,
+          "uids": [
+            1120,
+            1120,
+            1120,
+            1120
+          ]
+        }
+      },
+      {
+        "core_peer": [
+          0,
+          1001,
+          1001
+        ],
+        "event": "forbidden.done",
+        "identity": {
+          "caps": {
+            "CapAmb": 0,
+            "CapBnd": 0,
+            "CapEff": 0,
+            "CapInh": 0,
+            "CapPrm": 0
+          },
+          "gids": [
+            1000,
+            1000,
+            1000,
+            1000
+          ],
+          "groups": [
+            1110
+          ],
+          "nnp": 1,
+          "pid": 21,
+          "start_ticks": 185653,
+          "uids": [
+            1000,
+            1000,
+            1000,
+            1000
+          ]
+        },
+        "refused_with_eof": true,
+        "request_bytes": 0
+      },
+      {
+        "event": "role.closed",
+        "identity": {
+          "caps": {
+            "CapAmb": 0,
+            "CapBnd": 0,
+            "CapEff": 0,
+            "CapInh": 0,
+            "CapPrm": 0
+          },
+          "gids": [
+            1000,
+            1000,
+            1000,
+            1000
+          ],
+          "groups": [
+            1110
+          ],
+          "nnp": 1,
+          "pid": 21,
+          "start_ticks": 185653,
+          "uids": [
+            1000,
+            1000,
+            1000,
+            1000
+          ]
+        }
+      },
+      {
+        "core_context_entries_after": null,
+        "event": "root.done",
+        "mode": "sbox",
+        "owned_children_reaped": true,
+        "owned_fds_closed": true,
+        "positive": false,
+        "private_data_removed": true,
+        "target_or_factory_acceptance": false
+      },
+      {
+        "checks": {
+          "children": true,
+          "fds": true,
+          "instrumentation": true,
+          "mounts": true,
+          "private_mounts": true,
+          "processes": true,
+          "root": true,
+          "source": true,
+          "work": true
+        },
+        "cleanup_complete": true,
+        "event": "driver.final",
+        "mode": "sbox",
+        "returned": false,
+        "target_or_factory_acceptance": false
+      },
+      {
+        "error_class": "AssertionError",
+        "event": "driver.error"
+      }
+    ]
+  },
+  "original_raws_preserved": true
+}

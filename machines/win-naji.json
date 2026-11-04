@@ -236,7 +236,7 @@
  ],
  "branch": "main",
  "busy_reason": "",
- "commit": "8ea34fd26316ac95517f098278539a55446331b2",
+ "commit": "9166b897a0f37176f0a09b07b636eccca334d18a",
  "conflicts": [],
  "dirty": false,
  "format": 1,
@@ -133230,6 +133230,166 @@
    "reason": "possible secret (private key)"
   },
   {
+   "bytes": 10394212,
+   "path": "cache/p5-admin-factory-merge1/frozen.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 7258,
+   "path": "cache/p5-admin-factory-merge1/source/tests/contract/transport/test_secret_hygiene.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 2211,
+   "path": "cache/p5-admin-factory-merge1/source/tests/integration/marketdata/data/exchange_info_dapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 5131,
+   "path": "cache/p5-admin-factory-merge1/source/tests/integration/marketdata/data/exchange_info_fapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 4768,
+   "path": "cache/p5-admin-factory-merge1/source/tests/integration/marketdata/data/klines_btcusdt.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 34393,
+   "path": "cache/p5-admin-factory-merge1/source/tests/integration/marketdata/data/throttled_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 284982,
+   "path": "cache/p5-admin-factory-merge1/source/tests/integration/marketdata/data/weekend.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 27988,
+   "path": "cache/p5-admin-factory-merge1/source/tests/safebox/vault/test_intake.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 4407,
+   "path": "cache/p5-admin-factory-merge1/source/tests/safebox/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 4888,
+   "path": "cache/p5-admin-factory-merge1/source/tests/safebox/vault/test_secret_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 26925,
+   "path": "cache/p5-admin-factory-merge1/source/tests/unit/binance_market/data/mark_arrays.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 13384,
+   "path": "cache/p5-admin-factory-merge1/source/tests/unit/brain/test_runner.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 38602,
+   "path": "cache/p5-admin-factory-merge1/source/tests/unit/config/test_bootstrap.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10931,
+   "path": "cache/p5-admin-factory-merge1/source/tests/unit/config/test_export_and_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 31573,
+   "path": "cache/p5-admin-factory-merge1/source/tests/unit/config/test_loader_fail_closed.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 9010,
+   "path": "cache/p5-admin-factory-merge1/source/tests/unit/config/test_secret_names_and_depth.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10711,
+   "path": "cache/p5-admin-factory-merge1/source/tests/unit/ctl/test_public_composition.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 87644,
+   "path": "cache/p5-admin-factory-merge1/source/tests/unit/ctl/test_risk_command.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 50557,
+   "path": "cache/p5-admin-factory-merge1/source/tests/unit/risk/data/klines_1d.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 48992,
+   "path": "cache/p5-admin-factory-merge1/source/tests/unit/risk/data/klines_1h.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 135976,
+   "path": "cache/p5-admin-factory-merge1/source/tests/unit/scanner/data/fx1_scan.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 354335,
+   "path": "cache/p5-admin-factory-merge1/source/tests/unit/scanner/data/fx4_crash.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 16924,
+   "path": "cache/p5-admin-factory-merge1/source/tests/unit/service/test_app.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5867,
+   "path": "cache/p5-admin-factory-merge1/source/tests/unit/transport/test_hmac_key.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5136,
+   "path": "cache/p5-admin-factory-merge1/source/tests/unit/transport/test_request_signer.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5737,
+   "path": "cache/p5-admin-factory-merge1/source/tests/unit/transport/test_scrub_venue_headers.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5536,
+   "path": "cache/p5-admin-factory-merge1/source/tests/unit/transport/test_scrubber.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 15817,
+   "path": "cache/p5-admin-factory-merge1/source/tests/unit/transport/test_signing.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 9815,
+   "path": "cache/p5-admin-factory-merge1/source/tests/unit/transport/test_signing_rsa.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5507,
+   "path": "cache/p5-admin-factory-merge1/source/tests/unit/trigger/data/gt01_btc_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 18024,
+   "path": "cache/p5-admin-factory-merge1/source/tests/unit/vault/test_keypairs_rsa.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 7211,
+   "path": "cache/p5-admin-factory-merge1/source/tests/unit/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
    "bytes": 4399,
    "path": "cache/p5-admin-factory-native1/P5-ADMIN-FACTORY-ARM11-router-result.json",
    "reason": "possible secret (secret assignment)"
@@ -133578,11 +133738,6 @@
    "bytes": 9099780,
    "path": "cache/p5-admin-fills-final1/P5-FILLS-CURRENT-ARM-source-pack.tar.gz",
    "reason": "excluded suffix"
-  },
-  {
-   "bytes": 0,
-   "path": "cache/p5-admin-fills-final1/P5-FILLS-FINAL-FULL-full.log",
-   "reason": "ChangedWhileReadingError"
   },
   {
    "bytes": 10398042,
@@ -159673,6 +159828,11 @@
    "bytes": 8644,
    "path": "cache/p6-full-closure/installed-projection-v1/source6-ir18-signin-withdrawal-v1/official-arm-focused-3c0/execution/result.json",
    "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 691035,
+   "path": "cache/p6-full-closure/integrated-review-20261030.json",
+   "reason": "ChangedWhileReadingError"
   },
   {
    "bytes": 9438568,
@@ -193249,19 +193409,19 @@
  "worktrees": [
   {
    "branch": "main",
-   "commit": "8ea34fd26316ac95517f098278539a55446331b2",
+   "commit": "9166b897a0f37176f0a09b07b636eccca334d18a",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO"
   },
   {
    "branch": "codex/p5-e17-deferred-factory",
-   "commit": "5f79a96d1edcfed9f783308133e0e3ce4a242e77",
+   "commit": "54ef97d0167e8bcfe7ccf186db2ad5f01bfb7204",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-admin-composition\\CRYPTO"
   },
   {
    "branch": "codex/si5-session-secret-echo",
-   "commit": "e3c38b35ae77f10611bcd7d5b20f5cb3f3392c11",
+   "commit": "0f1db8222928150b79a66dafb1bc08504de3ca75",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-audit-close\\CRYPTO"
   },
@@ -193303,7 +193463,7 @@
   },
   {
    "branch": "codex/p5-e17-fills-read",
-   "commit": "9a4121db30686ddc695a6ac19e227581e755c6b6",
+   "commit": "9015abc29db8383eb066bc5986db54fa3e1081a1",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-status-intent\\CRYPTO"
   },

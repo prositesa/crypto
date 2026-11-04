@@ -1,0 +1,364 @@
+{
+  "ownership_original_sha256": "55de643b92b97069d374d26ef47705a7a405673035f951bd597c3b4d4df8a92e",
+  "ownedCID": "a5b8e0359242dcd828c7b78e23af7df6aef3694261b6fa4489736b79e1c7f0dd",
+  "actual_owned_inspect": {
+    "Id": "a5b8e0359242dcd828c7b78e23af7df6aef3694261b6fa4489736b79e1c7f0dd",
+    "Created": "2026-11-04T07:17:21.144460667Z",
+    "Path": "/opt/venv/bin/python",
+    "Args": [
+      "-B",
+      "-I",
+      "/src/scripts/linux_gate.py",
+      "inner",
+      "run",
+      "--",
+      "/opt/venv/bin/python",
+      "-I",
+      "-B",
+      "/witness/container_driver.py",
+      "core",
+      "8fb58764eff41109b21238e4126d71cd12090899214e4be17f334312e6f16bdf"
+    ],
+    "State": {
+      "Status": "exited",
+      "Running": false,
+      "Paused": false,
+      "Restarting": false,
+      "OOMKilled": false,
+      "Dead": false,
+      "Pid": 0,
+      "ExitCode": 1,
+      "Error": "",
+      "StartedAt": "2026-11-04T07:17:21.63386392Z",
+      "FinishedAt": "2026-11-04T07:18:30.378475724Z"
+    },
+    "Image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "ResolvConfPath": "/var/lib/docker/containers/a5b8e0359242dcd828c7b78e23af7df6aef3694261b6fa4489736b79e1c7f0dd/resolv.conf",
+    "HostnamePath": "/var/lib/docker/containers/a5b8e0359242dcd828c7b78e23af7df6aef3694261b6fa4489736b79e1c7f0dd/hostname",
+    "HostsPath": "/var/lib/docker/containers/a5b8e0359242dcd828c7b78e23af7df6aef3694261b6fa4489736b79e1c7f0dd/hosts",
+    "LogPath": "",
+    "Name": "/trader-linux-slot-2",
+    "RestartCount": 0,
+    "Driver": "overlayfs",
+    "Platform": "linux",
+    "MountLabel": "",
+    "ProcessLabel": "",
+    "AppArmorProfile": "",
+    "ExecIDs": null,
+    "HostConfig": {
+      "Binds": null,
+      "ContainerIDFile": "",
+      "LogConfig": {
+        "Type": "local",
+        "Config": {}
+      },
+      "NetworkMode": "none",
+      "PortBindings": {},
+      "RestartPolicy": {
+        "Name": "no",
+        "MaximumRetryCount": 0
+      },
+      "AutoRemove": false,
+      "VolumeDriver": "",
+      "VolumesFrom": null,
+      "ConsoleSize": [
+        0,
+        0
+      ],
+      "CapAdd": null,
+      "CapDrop": null,
+      "CgroupnsMode": "private",
+      "Dns": null,
+      "DnsOptions": [],
+      "DnsSearch": [],
+      "ExtraHosts": null,
+      "GroupAdd": null,
+      "IpcMode": "private",
+      "Cgroup": "",
+      "Links": null,
+      "OomScoreAdj": 0,
+      "PidMode": "",
+      "Privileged": false,
+      "PublishAllPorts": false,
+      "ReadonlyRootfs": false,
+      "SecurityOpt": null,
+      "UTSMode": "",
+      "UsernsMode": "",
+      "ShmSize": 67108864,
+      "Runtime": "runc",
+      "Isolation": "",
+      "CpuShares": 0,
+      "Memory": 4294967296,
+      "NanoCpus": 0,
+      "CgroupParent": "",
+      "BlkioWeight": 0,
+      "BlkioWeightDevice": [],
+      "BlkioDeviceReadBps": [],
+      "BlkioDeviceWriteBps": [],
+      "BlkioDeviceReadIOps": [],
+      "BlkioDeviceWriteIOps": [],
+      "CpuPeriod": 0,
+      "CpuQuota": 0,
+      "CpuRealtimePeriod": 0,
+      "CpuRealtimeRuntime": 0,
+      "CpusetCpus": "",
+      "CpusetMems": "",
+      "Devices": [],
+      "DeviceCgroupRules": null,
+      "DeviceRequests": null,
+      "MemoryReservation": 0,
+      "MemorySwap": 8589934592,
+      "MemorySwappiness": null,
+      "OomKillDisable": null,
+      "PidsLimit": null,
+      "Ulimits": null,
+      "CpuCount": 0,
+      "CpuPercent": 0,
+      "IOMaximumIOps": 0,
+      "IOMaximumBandwidth": 0,
+      "Mounts": [
+        {
+          "Type": "bind",
+          "Source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\status-current-native-roles-20261101\\execution-projection-59e\\source",
+          "Target": "/src",
+          "ReadOnly": true
+        },
+        {
+          "Type": "bind",
+          "Source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\status-current-native-roles-20261101\\execution-projection-59e\\manifest.json",
+          "Target": "/root-clock-frozen-manifest.json",
+          "ReadOnly": true
+        },
+        {
+          "Type": "bind",
+          "Source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\status-current-native-roles-20261101\\parent\\bound\\witness",
+          "Target": "/witness",
+          "ReadOnly": true
+        },
+        {
+          "Type": "volume",
+          "Source": "trader-p6-status-context-adfff5d62349240ea530db32",
+          "Target": "/scratch"
+        },
+        {
+          "Type": "volume",
+          "Source": "trader-p6-status-context-adfff5d62349240ea530db32",
+          "Target": "/run/trader-brain-context"
+        },
+        {
+          "Type": "volume",
+          "Source": "trader-p6-status-installed-adfff5d62349240ea530db32",
+          "Target": "/installation-prepare"
+        },
+        {
+          "Type": "volume",
+          "Source": "trader-p6-status-installed-adfff5d62349240ea530db32",
+          "Target": "/run/trader-brain-installed",
+          "ReadOnly": true
+        }
+      ],
+      "MaskedPaths": [
+        "/proc/acpi",
+        "/proc/asound",
+        "/proc/interrupts",
+        "/proc/kcore",
+        "/proc/keys",
+        "/proc/latency_stats",
+        "/proc/sched_debug",
+        "/proc/scsi",
+        "/proc/timer_list",
+        "/proc/timer_stats",
+        "/sys/devices/virtual/powercap",
+        "/sys/firmware"
+      ],
+      "ReadonlyPaths": [
+        "/proc/bus",
+        "/proc/fs",
+        "/proc/irq",
+        "/proc/sys",
+        "/proc/sysrq-trigger"
+      ],
+      "Init": true
+    },
+    "Storage": {
+      "RootFS": {
+        "Snapshot": {
+          "Name": "overlayfs"
+        }
+      }
+    },
+    "Mounts": [
+      {
+        "Type": "volume",
+        "Name": "trader-p6-status-installed-adfff5d62349240ea530db32",
+        "Source": "/var/lib/docker/volumes/trader-p6-status-installed-adfff5d62349240ea530db32/_data",
+        "Destination": "/installation-prepare",
+        "Driver": "local",
+        "Mode": "z",
+        "RW": true,
+        "Propagation": ""
+      },
+      {
+        "Type": "bind",
+        "Source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\status-current-native-roles-20261101\\execution-projection-59e\\manifest.json",
+        "Destination": "/root-clock-frozen-manifest.json",
+        "Mode": "",
+        "RW": false,
+        "Propagation": "rprivate"
+      },
+      {
+        "Type": "volume",
+        "Name": "trader-p6-status-context-adfff5d62349240ea530db32",
+        "Source": "/var/lib/docker/volumes/trader-p6-status-context-adfff5d62349240ea530db32/_data",
+        "Destination": "/scratch",
+        "Driver": "local",
+        "Mode": "z",
+        "RW": true,
+        "Propagation": ""
+      },
+      {
+        "Type": "bind",
+        "Source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\status-current-native-roles-20261101\\execution-projection-59e\\source",
+        "Destination": "/src",
+        "Mode": "",
+        "RW": false,
+        "Propagation": "rprivate"
+      },
+      {
+        "Type": "bind",
+        "Source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\status-current-native-roles-20261101\\parent\\bound\\witness",
+        "Destination": "/witness",
+        "Mode": "",
+        "RW": false,
+        "Propagation": "rprivate"
+      },
+      {
+        "Type": "volume",
+        "Name": "trader-p6-status-context-adfff5d62349240ea530db32",
+        "Source": "/var/lib/docker/volumes/trader-p6-status-context-adfff5d62349240ea530db32/_data",
+        "Destination": "/run/trader-brain-context",
+        "Driver": "local",
+        "Mode": "z",
+        "RW": true,
+        "Propagation": ""
+      },
+      {
+        "Type": "volume",
+        "Name": "trader-p6-status-installed-adfff5d62349240ea530db32",
+        "Source": "/var/lib/docker/volumes/trader-p6-status-installed-adfff5d62349240ea530db32/_data",
+        "Destination": "/run/trader-brain-installed",
+        "Driver": "local",
+        "Mode": "z",
+        "RW": false,
+        "Propagation": ""
+      }
+    ],
+    "Config": {
+      "Hostname": "a5b8e0359242",
+      "Domainname": "",
+      "User": "0:0",
+      "AttachStdin": true,
+      "AttachStdout": true,
+      "AttachStderr": true,
+      "Tty": false,
+      "OpenStdin": true,
+      "StdinOnce": true,
+      "Env": [
+        "PATH=/opt/venv/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin",
+        "PYTHON_VERSION=3.14.8",
+        "PYTHON_SHA256=c2215904f02b175596dc49351585104f4bc20341e1c47378b26a2c274360ce73",
+        "HOME=/home/tester"
+      ],
+      "Cmd": [
+        "/opt/venv/bin/python",
+        "-B",
+        "-I",
+        "/src/scripts/linux_gate.py",
+        "inner",
+        "run",
+        "--",
+        "/opt/venv/bin/python",
+        "-I",
+        "-B",
+        "/witness/container_driver.py",
+        "core",
+        "8fb58764eff41109b21238e4126d71cd12090899214e4be17f334312e6f16bdf"
+      ],
+      "Image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "Volumes": null,
+      "WorkingDir": "/work",
+      "Entrypoint": null,
+      "Labels": {
+        "trader.linux-gate": "1",
+        "trader.linux-gate.key": "c4c2f8cdce5c",
+        "trader.linux-gate.label": "P6-STATUS-ROLES-adfff5d62349240ea530db32",
+        "trader.linux-gate.step": "core",
+        "trader.root-audit.owner": "P6-STATUS-ROLES-adfff5d62349240ea530db32"
+      }
+    },
+    "NetworkSettings": {
+      "SandboxID": "",
+      "SandboxKey": "",
+      "Ports": {},
+      "Networks": {
+        "none": {
+          "IPAMConfig": null,
+          "Links": null,
+          "Aliases": null,
+          "DriverOpts": null,
+          "GwPriority": 0,
+          "NetworkID": "ed3ad227b16713f31facecd08f0ebfbdafc9536307bee0af1642459147e2064e",
+          "EndpointID": "",
+          "Gateway": "",
+          "IPAddress": "",
+          "MacAddress": "",
+          "IPPrefixLen": 0,
+          "IPv6Gateway": "",
+          "GlobalIPv6Address": "",
+          "GlobalIPv6PrefixLen": 0,
+          "DNSNames": null
+        }
+      }
+    },
+    "ImageManifestDescriptor": {
+      "mediaType": "application/vnd.oci.image.manifest.v1+json",
+      "digest": "sha256:aed569d667456c689802d6b5f77cce9ce13e8ac9fea1c01dc93056d25ff560e2",
+      "size": 2006,
+      "platform": {
+        "architecture": "amd64",
+        "os": "linux"
+      }
+    }
+  },
+  "ownedvolumes_before": {
+    "trader-p6-status-context-adfff5d62349240ea530db32": {
+      "name": "trader-p6-status-context-adfff5d62349240ea530db32",
+      "driver": "local",
+      "scope": "local",
+      "created": "2026-11-04T07:17:19Z",
+      "labels": {
+        "trader.root-audit.nonce": "adfff5d62349240ea530db32",
+        "trader.root-audit.owner": "P6-STATUS-ROLES-adfff5d62349240ea530db32"
+      },
+      "options": null,
+      "mountpoint": "/var/lib/docker/volumes/trader-p6-status-context-adfff5d62349240ea530db32/_data"
+    },
+    "trader-p6-status-installed-adfff5d62349240ea530db32": {
+      "name": "trader-p6-status-installed-adfff5d62349240ea530db32",
+      "driver": "local",
+      "scope": "local",
+      "created": "2026-11-04T07:17:20Z",
+      "labels": {
+        "trader.root-audit.nonce": "adfff5d62349240ea530db32",
+        "trader.root-audit.owner": "P6-STATUS-ROLES-adfff5d62349240ea530db32"
+      },
+      "options": null,
+      "mountpoint": "/var/lib/docker/volumes/trader-p6-status-installed-adfff5d62349240ea530db32/_data"
+    }
+  },
+  "source_profile_failure_never_relabeledpass": true,
+  "native_ROLE_PID_probe_UNRUN": true,
+  "foreign_touches": 0,
+  "manual_owned_recovery_cleanup_complete": true,
+  "original_result_stays_UNQUALIFIED": true
+}

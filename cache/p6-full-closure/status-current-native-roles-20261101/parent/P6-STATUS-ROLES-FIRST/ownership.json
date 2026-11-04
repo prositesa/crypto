@@ -1,0 +1,46 @@
+{
+  "owner": "P6-STATUS-ROLES-adfff5d62349240ea530db32",
+  "nonce": "adfff5d62349240ea530db32",
+  "volumes": {
+    "trader-p6-status-context-adfff5d62349240ea530db32": {
+      "name": "trader-p6-status-context-adfff5d62349240ea530db32",
+      "driver": "local",
+      "scope": "local",
+      "created": "2026-11-04T07:17:19Z",
+      "labels": {
+        "trader.root-audit.nonce": "adfff5d62349240ea530db32",
+        "trader.root-audit.owner": "P6-STATUS-ROLES-adfff5d62349240ea530db32"
+      },
+      "options": null,
+      "mountpoint": "/var/lib/docker/volumes/trader-p6-status-context-adfff5d62349240ea530db32/_data"
+    },
+    "trader-p6-status-installed-adfff5d62349240ea530db32": {
+      "name": "trader-p6-status-installed-adfff5d62349240ea530db32",
+      "driver": "local",
+      "scope": "local",
+      "created": "2026-11-04T07:17:20Z",
+      "labels": {
+        "trader.root-audit.nonce": "adfff5d62349240ea530db32",
+        "trader.root-audit.owner": "P6-STATUS-ROLES-adfff5d62349240ea530db32"
+      },
+      "options": null,
+      "mountpoint": "/var/lib/docker/volumes/trader-p6-status-installed-adfff5d62349240ea530db32/_data"
+    }
+  },
+  "containers": {
+    "core": {
+      "id": "a5b8e0359242dcd828c7b78e23af7df6aef3694261b6fa4489736b79e1c7f0dd",
+      "slot": "trader-linux-slot-2"
+    }
+  },
+  "cleanup": {
+    "containers": {},
+    "volumes": {},
+    "errors": [
+      "AssertionError",
+      "AssertionError",
+      "AssertionError"
+    ]
+  },
+  "foreign_touches": 0
+}

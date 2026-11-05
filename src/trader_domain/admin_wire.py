@@ -11,7 +11,8 @@ risk.resume of HUMAN-only trips to that page; core's AdminApi refuses them with
 ``EDIT_ON_SAFE_BOX_PAGE``. No verb exists for margin type, leverage, position or asset mode,
 transfers, credentials, configuration other than limits, or any AI path; no verb returns secret
 material, a signature, signed bytes or a listenKey (AMENDMENT 5 section 8). The MV22 venue.*
-verbs join this table with MV22; Phase 17 FN0 adds its own verbs later (kimi/p17-portal-view).
+verbs join this table with MV22. Phase 17 FN0 pins its own verbs at the end of this module
+(``PORTAL_VERB_SPECS``, P17 PLAN 4.4); core.sock serves none of them until its handler task lands.
 
 Read replies carry ``rows``: each row an ordered tuple of (field, value) pairs whose values are
 closed scalars (text, integer, boolean or null; decimals travel as text). AdminApi maps the
@@ -425,3 +426,182 @@ def peer_may(verb: AdminVerb, uid: int) -> bool:
     """The 4.3 peer matrix by SO_PEERCRED uid; the trader uid 1000 is never a peer."""
     rule = VERB_RULES.get(verb)
     return rule is not None and uid != TRADER_UID and uid in rule.peers
+
+
+# Phase 17 FN0 (P17 PLAN 4.4): declarative permission pins of the portal verbs; no handlers or
+# payload schemas yet. Complex manual-order payload schemas need their own producer contracts and
+# are not invented here. These verbs are disjoint from AdminVerb, so rule_of and peer_may refuse
+# them.
+
+
+class PortalVerb(StrEnum):
+    MARKET_WATCH = "market.watch"
+    MARKET_UNWATCH = "market.unwatch"
+    MARKET_CANDLES = "market.candles"
+    ACCOUNT_INCOME = "account.income"
+    ACCOUNT_EQUITY_SERIES = "account.equity_series"
+    SETTINGS_VIEW = "settings.view"
+    ARCHIVE_STATUS = "archive.status"
+    TAPE_STATUS = "tape.status"
+    LIVE_LADDER_FREEZE = "live.ladder.freeze"
+    LIVE_LADDER_STEP_DOWN = "live.ladder.step_down"
+    LIVE_LADDER_UNFREEZE = "live.ladder.unfreeze"
+    ORDERS_MANUAL_PREVIEW = "orders.manual.preview"
+    ORDERS_MANUAL_SUBMIT = "orders.manual.submit"
+    ORDERS_MANUAL_AMEND = "orders.manual.amend"
+    ORDERS_MANUAL_CANCEL = "orders.manual.cancel"
+    ORDERS_MANUAL_CLOSE = "orders.manual.close"
+    ORDERS_MANUAL_PROTECT = "orders.manual.protect"
+    FASTPATH_OFF = "fastpath.off"
+    FASTPATH_ON = "fastpath.on"
+    NOTIFY_LIST = "notify.list"
+    NOTIFY_ACK = "notify.ack"
+    NOTIFY_TEST = "notify.test"
+    SETTINGS_SET = "settings.set"
+    SECURITY_STATUS = "security.status"
+    AUDIT_TAIL = "audit.tail"
+    AUDIT_VERIFY = "audit.verify"
+    RELEASE_STATUS = "release.status"
+    GUARD_STATUS = "guard.status"
+    OUTAGE_LIST = "outage.list"
+    DRILLS_STATUS = "drills.status"
+    SYSTEM_RELEASE_ACTIVATE = "system.release.activate"
+    SYSTEM_RELEASE_ROLLBACK = "system.release.rollback"
+    BACKUP_EXPORT = "backup.export"
+    WIZARD_STATUS = "wizard.status"
+
+
+class PortalConfirmation(StrEnum):
+    NONE = "none"
+    ONE_CLICK = "one click"
+    ONE = "one"
+    TYPED = "typed"
+    CONFIRMATION_SHEET = "confirmation sheet"
+    TIGHTEN_ONE_LOOSEN_TYPED = "tighten one; loosen typed"
+    TYPED_VERSION = "typed version string"
+
+
+PORTAL_PEERS: Final = frozenset({ROOT_UID, PORTAL_UID, DEPLOY_UID})
+PORTAL_KINDS: Final = frozenset(
+    {
+        "lease (at most 2 symbols, 60 s)",
+        "read, DATA lane, capped",
+        "read",
+        "read (dry_run, no reservation)",
+        "read (sealed)",
+        "risk-reducing",
+        "authority",
+        "manual trade (full chain)",
+        "ack",
+        "admin",
+    }
+)
+
+
+@dataclass(frozen=True, slots=True)
+class PortalVerbSpec:
+    kind: str
+    peers: frozenset[int]
+    confirmation: PortalConfirmation
+
+    def __post_init__(self) -> None:
+        if type(self.kind) is not str or self.kind not in PORTAL_KINDS:
+            raise ValueError("an exact plan verb kind is required")
+        if type(self.peers) is not frozenset or not self.peers:
+            raise TypeError("a non-empty frozenset of peer UIDs is required")
+        if any(type(peer) is not int or peer not in PORTAL_PEERS for peer in self.peers):
+            raise ValueError("only the plan's root, portal and tape peer UIDs are admitted")
+        if type(self.confirmation) is not PortalConfirmation:
+            raise TypeError("a native confirmation kind is required")
+
+
+def _portal_row(
+    kind: str, peers: tuple[int, ...], confirmation: PortalConfirmation
+) -> PortalVerbSpec:
+    return PortalVerbSpec(kind, frozenset(peers), confirmation)
+
+
+PORTAL_VERB_SPECS: Final = MappingProxyType(
+    {
+        PortalVerb.MARKET_WATCH: _portal_row(
+            "lease (at most 2 symbols, 60 s)", (1002,), PortalConfirmation.NONE
+        ),
+        PortalVerb.MARKET_UNWATCH: _portal_row(
+            "lease (at most 2 symbols, 60 s)", (1002,), PortalConfirmation.NONE
+        ),
+        PortalVerb.MARKET_CANDLES: _portal_row(
+            "read, DATA lane, capped", (1002,), PortalConfirmation.NONE
+        ),
+        PortalVerb.ACCOUNT_INCOME: _portal_row("read", (0, 1002), PortalConfirmation.NONE),
+        PortalVerb.ACCOUNT_EQUITY_SERIES: _portal_row("read", (0, 1002), PortalConfirmation.NONE),
+        PortalVerb.SETTINGS_VIEW: _portal_row("read", (0, 1002), PortalConfirmation.NONE),
+        PortalVerb.ARCHIVE_STATUS: _portal_row("read", (0, 1002, 1003), PortalConfirmation.NONE),
+        PortalVerb.TAPE_STATUS: _portal_row("read", (0, 1002, 1003), PortalConfirmation.NONE),
+        PortalVerb.LIVE_LADDER_FREEZE: _portal_row(
+            "risk-reducing", (0, 1002, 1003), PortalConfirmation.ONE_CLICK
+        ),
+        PortalVerb.LIVE_LADDER_STEP_DOWN: _portal_row(
+            "risk-reducing", (0, 1002), PortalConfirmation.ONE
+        ),
+        PortalVerb.LIVE_LADDER_UNFREEZE: _portal_row(
+            "authority", (0, 1002), PortalConfirmation.TYPED
+        ),
+        PortalVerb.ORDERS_MANUAL_PREVIEW: _portal_row(
+            "read (dry_run, no reservation)", (1002,), PortalConfirmation.NONE
+        ),
+        PortalVerb.ORDERS_MANUAL_SUBMIT: _portal_row(
+            "manual trade (full chain)", (1002,), PortalConfirmation.CONFIRMATION_SHEET
+        ),
+        PortalVerb.ORDERS_MANUAL_AMEND: _portal_row(
+            "manual trade (full chain)", (1002,), PortalConfirmation.CONFIRMATION_SHEET
+        ),
+        PortalVerb.ORDERS_MANUAL_CANCEL: _portal_row(
+            "risk-reducing", (1002,), PortalConfirmation.ONE
+        ),
+        PortalVerb.ORDERS_MANUAL_CLOSE: _portal_row(
+            "risk-reducing", (0, 1002), PortalConfirmation.ONE
+        ),
+        PortalVerb.ORDERS_MANUAL_PROTECT: _portal_row(
+            "risk-reducing", (1002,), PortalConfirmation.ONE
+        ),
+        PortalVerb.FASTPATH_OFF: _portal_row(
+            "risk-reducing", (0, 1002, 1003), PortalConfirmation.ONE_CLICK
+        ),
+        PortalVerb.FASTPATH_ON: _portal_row("authority", (0, 1002), PortalConfirmation.TYPED),
+        PortalVerb.NOTIFY_LIST: _portal_row("read", (1002,), PortalConfirmation.NONE),
+        PortalVerb.NOTIFY_ACK: _portal_row("ack", (1002,), PortalConfirmation.NONE),
+        PortalVerb.NOTIFY_TEST: _portal_row("admin", (1002,), PortalConfirmation.ONE),
+        PortalVerb.SETTINGS_SET: _portal_row(
+            "admin", (0, 1002), PortalConfirmation.TIGHTEN_ONE_LOOSEN_TYPED
+        ),
+        PortalVerb.SECURITY_STATUS: _portal_row("read", (0, 1002), PortalConfirmation.NONE),
+        PortalVerb.AUDIT_TAIL: _portal_row("read", (0, 1002), PortalConfirmation.NONE),
+        PortalVerb.AUDIT_VERIFY: _portal_row("read", (0, 1002), PortalConfirmation.NONE),
+        PortalVerb.RELEASE_STATUS: _portal_row("read", (0, 1002, 1003), PortalConfirmation.NONE),
+        PortalVerb.GUARD_STATUS: _portal_row("read", (0, 1002, 1003), PortalConfirmation.NONE),
+        PortalVerb.OUTAGE_LIST: _portal_row("read", (0, 1002, 1003), PortalConfirmation.NONE),
+        PortalVerb.DRILLS_STATUS: _portal_row("read", (0, 1002, 1003), PortalConfirmation.NONE),
+        PortalVerb.SYSTEM_RELEASE_ACTIVATE: _portal_row(
+            "authority", (1002,), PortalConfirmation.TYPED_VERSION
+        ),
+        PortalVerb.SYSTEM_RELEASE_ROLLBACK: _portal_row(
+            "authority", (1002,), PortalConfirmation.TYPED_VERSION
+        ),
+        PortalVerb.BACKUP_EXPORT: _portal_row("read (sealed)", (1002,), PortalConfirmation.ONE),
+        PortalVerb.WIZARD_STATUS: _portal_row("read", (0, 1002), PortalConfirmation.NONE),
+    }
+)
+
+SETTINGS_SET_NAMESPACES: Final = frozenset(
+    {"notify.", "ui.", "bench.", "runtime.dash.sse.", "runtime.dash.stale_ms."}
+)
+FORBIDDEN_SETTINGS_NAMESPACES: Final = frozenset(
+    {"risk.limits.", "learn.", "brain.", "phase.", "sec.", "exec.", "protect.", "promo."}
+)
+
+
+def require_settings_namespace(namespace: str) -> str:
+    """Return an allowed settings prefix, never a broader write authority."""
+    if type(namespace) is not str or namespace not in SETTINGS_SET_NAMESPACES:
+        raise ValueError("settings namespace is outside the FN0 pin")
+    return namespace

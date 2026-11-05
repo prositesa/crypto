@@ -164,6 +164,8 @@ INTAKE_VENUES: Final = frozenset({"bybit", "okx"})
 INTAKE_PURPOSES: Final = ("CONNECT", "RENEW")
 INTAKE_ID: Final = re.compile(r"[0-9a-f]{32}\Z", re.ASCII)
 INTAKE_POINT_BYTES: Final = 65
+SEC1_UNCOMPRESSED: Final = 4
+"""The first byte of an uncompressed SEC1 point (the only form vault/intake.py accepts)."""
 INTAKE_FINGERPRINT_HEX: Final = 16
 ENVELOPE_MAX: Final = 8192
 """vault/intake.py: the whole sealed envelope is at most 8 KiB."""
@@ -738,7 +740,7 @@ def intake_fingerprint(public_key: object) -> str | None:
         raw = base64.urlsafe_b64decode(public_key + "=" * (-len(public_key) % 4))
     except (ValueError, binascii.Error):
         return None
-    if len(raw) != INTAKE_POINT_BYTES or raw[0] != 4:  # noqa: PLR2004 - SEC1 uncompressed point
+    if len(raw) != INTAKE_POINT_BYTES or raw[0] != SEC1_UNCOMPRESSED:
         return None
     if base64.urlsafe_b64encode(raw).rstrip(b"=").decode("ascii") != public_key:
         return None

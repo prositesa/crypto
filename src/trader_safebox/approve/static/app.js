@@ -95,13 +95,13 @@
 
   var ENC = new TextEncoder();
 
-  function b64url(bytes) {
+  function encodeB64(bytes) {
     var text = "";
     bytes.forEach(function (b) { text += String.fromCharCode(b); });
-    return btoa(text).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    return btoa(text).split("+").join("-").split("/").join("_").replace(/=+$/, "");
   }
 
-  function fromB64url(text) {
+  function decodeB64(text) {
     var plain = atob(text.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((text.length + 3) % 4));
     var out = new Uint8Array(plain.length);
     for (var i = 0; i < plain.length; i += 1) { out[i] = plain.charCodeAt(i); }
@@ -119,7 +119,7 @@
 
   function seal(offer, plaintext) {
     var subtle = window.crypto.subtle;
-    var raw = fromB64url(offer.publicKey);
+    var raw = decodeB64(offer.publicKey);
     var curve = { name: "ECDH", namedCurve: "P-256" };
     return fingerprintOf(raw).then(function (shown) {
       if (shown !== offer.fingerprint) { throw new Error("FINGERPRINT"); }
@@ -148,10 +148,10 @@
         ]);
       }).then(function (parts) {
         return JSON.stringify({
-          ciphertext: b64url(new Uint8Array(parts[0])),
-          ephemeral_public_key: b64url(new Uint8Array(parts[1])),
+          ciphertext: encodeB64(new Uint8Array(parts[0])),
+          ephemeral_public_key: encodeB64(new Uint8Array(parts[1])),
           intake_id: offer.intakeId,
-          iv: b64url(parts[2]),
+          iv: encodeB64(parts[2]),
           purpose: offer.purpose,
           v: 1,
           venue: offer.venue

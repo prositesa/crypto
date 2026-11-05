@@ -31,6 +31,7 @@ from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Final, Protocol, cast
 
 from trader_safebox import wire
+from trader_safebox.attestd.account_protocol import AccountOperationRequest, AccountProtocolError
 from trader_safebox.attestd.answer import extract_answer
 from trader_safebox.attestd.call_fault_execution import ObservedToolFault
 from trader_safebox.attestd.drain import DRAIN_STOPS, Drained
@@ -87,6 +88,7 @@ from trader_safebox.attestd.status_protocol import (
 )
 
 if TYPE_CHECKING:
+    from trader_safebox.attestd.account_execution import HelperAccountExecution
     from trader_safebox.attestd.status_execution import HelperStatusExecution
 
 _LENGTH_BYTES = 4
@@ -374,7 +376,7 @@ class AttestServer:
     turn an injected fake backend/receiver into a verified service or an authority.
     """
 
-    def __init__(
+    def __init__(  # noqa: PLR0913 - Explicit owners share one existing admission pool.
         self,
         profiles: ProfileTable,
         slots: SlotPool,
@@ -384,6 +386,7 @@ class AttestServer:
         frame_timeout_ms: int | None = None,
         signin: SignInRelay | None = None,
         status: "HelperStatusExecution | None" = None,
+        account_operations: "HelperAccountExecution | None" = None,
     ) -> None:
         if type(profiles) is not ProfileTable or type(slots) is not SlotPool:
             raise ServiceRefusedError("invalid admission domain")
@@ -405,6 +408,14 @@ class AttestServer:
             if type(status) is not HelperStatusExecution or not status.uses(profiles, slots):
                 raise ServiceRefusedError("STATUS and call pools differ")
         self._status = status
+        if account_operations is not None:
+            from trader_safebox.attestd.account_execution import HelperAccountExecution  # noqa: PLC0415 - execution imports legacy server records.
+
+            if type(
+                account_operations
+            ) is not HelperAccountExecution or not account_operations.uses(profiles, slots):
+                raise ServiceRefusedError("account operation and call pools differ")
+        self._account_operations = account_operations
 
     def _ready(self) -> int:
         if self._execution is None or self._attestation is None:
@@ -627,11 +638,15 @@ class AttestServer:
             return
         try:
             relay = self._signin
-            if relay is None and self._status is None:
+            if relay is None and self._status is None and self._account_operations is None:
                 await self._admitted_connection(reader, writer, profile)
                 return
             request = await read_request(reader, frame_timeout_ms=self._ready())
-            if isinstance(request, AccountStatusRequestV1):
+            if isinstance(request, AccountOperationRequest):
+                if request.provider_id != profile.provider:
+                    raise ServiceRefusedError("account operation native provider differs")
+                await self._account_operation_connection(reader, writer, profile, request)
+            elif isinstance(request, AccountStatusRequestV1):
                 await self._status_connection(reader, writer, profile, request)
             elif isinstance(request, CallRun):
                 if relay is not None and relay.active(profile.provider):
@@ -646,6 +661,36 @@ class AttestServer:
             await self._refuse_admission(writer, listed, PreSpawnCode.SLOT_BUSY)
         except ProfileHeldError:
             await self._refuse_admission(writer, listed, PreSpawnCode.PROFILE_HELD)
+
+    async def _account_operation_connection(
+        self,
+        reader: asyncio.StreamReader,
+        writer: asyncio.StreamWriter,
+        profile: LaunchProfile,
+        request: AccountOperationRequest,
+    ) -> None:
+        owner = self._account_operations
+        if owner is None:
+            raise ServiceRefusedError("account operation native producer unavailable")
+        cancel = asyncio.Event()
+        work = asyncio.create_task(owner.execute(profile, request, cancel, signin=self._signin))
+        control = asyncio.create_task(self._status_control(reader, cancel))
+        try:
+            done, _ = await asyncio.wait((work, control), return_when=asyncio.FIRST_COMPLETED)
+            if control in done:
+                await work  # Local disconnect/C cannot replace genuine cleanup/completion.
+                return
+            result = work.result()
+            # DATA notification only: native Core completion has already been independently ACKed.
+            await self._send(writer, (result.raw, None), self._ready())
+        except (HelperError, AccountProtocolError):
+            raise ServiceRefusedError("account operation execution held") from None
+        finally:
+            cancel.set()
+            control.cancel()
+            await asyncio.gather(control, return_exceptions=True)
+            if not work.done():
+                await asyncio.shield(work)
 
     async def _status_connection(
         self,

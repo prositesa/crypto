@@ -24,11 +24,34 @@ SB_PACKAGES = frozenset({"trader_safebox"})
 
 SB_GRANTS: tuple[Grant, ...] = (
     Grant(
+        "src/trader_safebox/attestd/account_core_rpc.py",
+        "SCOPE-NET",
+        "calls sock_connect",
+        SB_PLAN + " 4.7; brain-design AMENDMENT 6 B6/B7 HUMAN account operation",
+        (
+            "Connect only to fixed Core context status.sock for distinct ACCOUNTOP "
+            "current/claim/cancel/complete; authenticate native Core1001 before bytes."
+        ),
+    ),
+    Grant(
+        "src/trader_safebox/attestd/account_core_rpc.py",
+        "SCOPE-NET",
+        "calls sock_sendall",
+        SB_PLAN + " 4.7; brain-design AMENDMENT 6 B6/B7 HUMAN account operation",
+        (
+            "Send only closed ACCOUNTOP frames on the authenticated owned Core1001 context "
+            "channel; never borrow STATUS purpose or report effect authority."
+        ),
+    ),
+    Grant(
         "src/trader_safebox/attestd/status_core_custody.py",
         "SCOPE-NET",
         "imports socket",
-        SB_PLAN + " 4.7; SI6A; Brain AMENDMENT 6 current STATUS",
-        "Own only fixed read-only Core STATUS context socket, native Core1001 and uid1120.",
+        SB_PLAN + " 4.7; SI6A; Brain AMENDMENT 6 STATUS and ACCOUNTOP transport",
+        (
+            "Own only protected Core context transport for native Core1001/uid1120; STATUS "
+            "and ACCOUNTOP retain distinct authority checks."
+        ),
     ),
     Grant(
         "src/trader_safebox/attestd/status_core_rpc.py",

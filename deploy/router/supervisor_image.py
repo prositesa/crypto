@@ -20,6 +20,7 @@ import importlib.util
 import json
 import os
 import re
+import secrets
 import select
 import signal
 import socket
@@ -28,13 +29,13 @@ import struct
 import subprocess
 import sys
 import tempfile
-from contextlib import suppress
+from contextlib import AbstractContextManager, contextmanager, suppress
 from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import TYPE_CHECKING, Final, Literal, Protocol, cast
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Mapping, Sequence
+    from collections.abc import Callable, Iterator, Mapping, Sequence
     from types import ModuleType
 
     from deploy.router import supervisor as kernel_types
@@ -207,6 +208,36 @@ class PolicyClass(Protocol):
 
 class BrainPolicyModule(Protocol):
     RootPolicy: PolicyClass
+
+
+class AccountOperationRegistration(Protocol):
+    provider: str
+    version: str
+    timeout_ms: int
+    purposes: tuple[str, ...]
+    logout: Mapping[str, object]
+    verifier: Mapping[str, object]
+    logout_sha256: str
+    verifier_sha256: str
+
+
+class AccountOperationPolicy(Protocol):
+    def account_operation_profile(self, provider: str) -> AccountOperationRegistration | None: ...
+
+    def account_operation_approved_tree_pin(self, provider: str) -> str: ...
+
+
+class AccountOperationPolicyClass(Protocol):
+    def from_paths(self, release: Path) -> AccountOperationPolicy: ...
+
+
+class AccountOperationPolicyModule(Protocol):
+    RootPolicy: AccountOperationPolicyClass
+    helper: AccountOperationPolicyErrors
+
+
+class AccountOperationPolicyErrors(Protocol):
+    HelperError: type[Exception]
 
 
 class TransportSettings(Protocol):
@@ -902,6 +933,8 @@ class InstallationCoordinator(Protocol):
     def _time_namespace(self) -> str: ...
     def verify_installed_projection_absence(self) -> None: ...
 
+    def _publication_parent(self) -> AbstractContextManager[int]: ...
+
     def read_installed_projection(
         self,
         trusted_release: BrainRelease,
@@ -1163,6 +1196,7 @@ class BrainInstallationOwner:
             (BRAIN_COORDINATOR, 0o644),
             (LIB / "brain_clock_probe.py", 0o555),
             (LIB / "brain_account_homes.py", 0o555),
+            (LIB / "brain_account_operations.py", 0o644),
             (_BRAIN_POLICY_DATA, 0o444),
             (self._release.path / "root.trust.json", 0o444),
             (self._release.path / "trader_safebox/attestd/data/deciders.toml", 0o444),
@@ -1276,11 +1310,13 @@ class BrainInstallationOwner:
         receipt: bytes,
         now: int,
     ) -> kernel_types.InstallationLease:
+        published_policy: bytes | None = None
         try:
             self._common(generation)
             expected = _installation_receipt(generation.ready_mono_ns, started, receipt, now)
             if expected is None:
                 self._coordinator.verify_installed_projection_absence()
+                self._withdraw_account_operation_policy(generation)
                 self._common(generation)
                 return self._kernel.InstallationLease(b"", ())
             data, providers = self._coordinator.read_installed_projection(
@@ -1291,9 +1327,355 @@ class BrainInstallationOwner:
                 expected_sha256=expected,
             )
             self._common(generation)
+            published_policy = self._publish_account_operation_policy(
+                generation, data, started, now
+            )
+            self._common(generation)
             return self._kernel.InstallationLease(data, providers)
         except (OSError, ImageError, self._coordinator.InstallationHeldError) as error:
+            if published_policy is not None:
+                try:
+                    self._retire_account_operation_attempt(published_policy)
+                except (OSError, ImageError, self._coordinator.InstallationHeldError):
+                    raise self._kernel.SupervisorError(
+                        "IMAGE account operation final retirement unconfirmed"
+                    ) from None
             raise self._kernel.SupervisorError("IMAGE installation projection refused") from error
+
+    def _account_operation_policy_body(self, data: bytes) -> dict[str, object]:
+        """Approved registration plus independently measured installation, never VERSION output."""
+        module = cast(
+            "AccountOperationPolicyModule", _image_module(BRAIN_POLICY, "_brain_operation_policy")
+        )
+        try:
+            policy = module.RootPolicy.from_paths(self._release.path)
+            return self._account_operation_policy_body_inner(data, policy)
+        except (module.helper.HelperError, ValueError):
+            raise ImageError("IMAGE account operation approved policy refused") from None
+
+    def _account_operation_policy_body_inner(
+        self, data: bytes, policy: AccountOperationPolicy
+    ) -> dict[str, object]:
+        document = json.loads(data)
+        release = _account_operation_release(document, self._release)
+        rows: list[dict[str, object]] = []
+        seen: set[str] = set()
+        for observation in document["observations"]:
+            if type(observation) is not dict:
+                raise ImageError("IMAGE account operation observation refused")
+            provider = observation.get("provider_id")
+            if (
+                type(provider) is not str
+                or provider not in self._kernel.PROVIDER_UIDS
+                or provider in seen
+                or observation.get("cli_uid") != self._kernel.PROVIDER_UIDS[provider]
+                or observation.get("runner_uid") != self._kernel.PROVIDER_UIDS[provider] + 30
+            ):
+                raise ImageError("IMAGE account operation provider refused")
+            seen.add(provider)
+            profile = policy.account_operation_profile(provider)
+            # Known unsupported operation registration holds this capability only.
+            # It does not invent approval or invalidate the original VERSION receipt.
+            if profile is None:
+                continue
+            pin = policy.account_operation_approved_tree_pin(provider)
+            if (
+                type(pin) is not str
+                or re.fullmatch(r"[0-9a-f]{64}", pin) is None
+                or observation.get("tree_pin_sha256") != pin
+                or observation.get("tree_sha256") != pin
+            ):
+                raise ImageError("IMAGE account operation native tree refused")
+            if observation.get("cli_version") != profile.version:
+                continue
+            if (
+                profile.provider != provider
+                or type(profile.timeout_ms) is not int
+                or not 1 <= profile.timeout_ms <= _ACCOUNT_OPERATION_MAX_MS
+                or type(profile.purposes) is not tuple
+                or len(set(profile.purposes)) != len(profile.purposes)
+                or set(profile.purposes) - {"LOGOUT", "REMOVE"}
+            ):
+                raise ImageError("IMAGE account operation registration refused")
+            if not profile.purposes:
+                continue
+            for registration, expected in (
+                (profile.logout, profile.logout_sha256),
+                (profile.verifier, profile.verifier_sha256),
+            ):
+                actual = hashlib.sha256(_account_operation_json(dict(registration))).hexdigest()
+                if type(expected) is not str or actual != expected:
+                    raise ImageError("IMAGE account operation registration identity refused")
+            rows.append(
+                {
+                    "provider_id": provider,
+                    "runner_uid": self._kernel.PROVIDER_UIDS[provider] + 30,
+                    "cli_uid": self._kernel.PROVIDER_UIDS[provider],
+                    "cli_version": profile.version,
+                    "tree_pin_sha256": pin,
+                    "tree_sha256": pin,
+                    "purposes": list(profile.purposes),
+                    "account_operation_timeout_ms": profile.timeout_ms,
+                    "logout_registration_sha256": profile.logout_sha256,
+                    "verifier_registration_sha256": profile.verifier_sha256,
+                }
+            )
+        return {
+            "format": "brain.account-operation.policy-body.v1",
+            "release": release,
+            "providers": sorted(rows, key=lambda row: cast("str", row["provider_id"])),
+        }
+
+    def _publish_account_operation_policy(
+        self, generation: kernel_types.HelperGeneration, data: bytes, started: int, now: int
+    ) -> bytes:
+        """Root publishes separate protected DATA after the actual installed observation check."""
+        require_root()
+        self._common(generation)
+        body = self._account_operation_policy_body(data)
+        document = json.loads(data)
+        boot, domain = _account_operation_clock(self._coordinator)
+        if (
+            type(now) is not int
+            or not 0 < now < 2**63
+            or document["boot_id"] != boot
+            or document["time_namespace"] != domain
+        ):
+            raise ImageError("IMAGE account operation clock refused")
+        envelope = {
+            "format": "brain.account-operation.policy.v1",
+            "boot_id": boot,
+            "time_namespace": domain,
+            "published_mono_ns": now,
+            "installation_projection_sha256": hashlib.sha256(data).hexdigest(),
+            "policy": body,
+            "policy_sha256": hashlib.sha256(_account_operation_json(body)).hexdigest(),
+        }
+        encoded = _account_operation_json(envelope) + b"\n"
+        if len(encoded) > MAX_ENV:
+            raise ImageError("IMAGE account operation policy size refused")
+        self._common(generation)
+        # The coordinator just authenticated the fixed Root-RW installed projection
+        # mount and its protected ancestry. Re-read that exact publication before
+        # and after committing the companion; caller data cannot select a path.
+        try:
+            with self._coordinator._publication_parent() as directory:  # noqa: SLF001 -- Same verified IMAGE owner's sanctioned writer lock.
+                self._recheck_account_operation_projection(generation, data, started)
+                _publish_account_operation_bytes(directory, encoded)
+                self._recheck_account_operation_projection(generation, data, started)
+                _account_operation_clock_equal(self._coordinator, (boot, domain))
+                self._common(generation)
+        except (OSError, ImageError, self._coordinator.InstallationHeldError):
+            # The exact attempted bytes are retired; a different newer companion
+            # is preserved. Failure to establish that remains explicitly HELD.
+            try:
+                with self._coordinator._publication_parent() as directory:  # noqa: SLF001 -- Actual shared writer/retirement serialization, never a caller lock.
+                    _withdraw_account_operation_bytes(directory, encoded)
+            except (OSError, ImageError, self._coordinator.InstallationHeldError):
+                raise ImageError("IMAGE account operation retirement unconfirmed") from None
+            raise
+        return encoded
+
+    def _retire_account_operation_attempt(self, data: bytes) -> None:
+        require_root()
+        with self._coordinator._publication_parent() as directory:  # noqa: SLF001 -- Retire only the exact successful attempt under its genuine writer lock.
+            _withdraw_account_operation_bytes(directory, data)
+
+    def _recheck_account_operation_projection(
+        self, generation: kernel_types.HelperGeneration, data: bytes, started: int
+    ) -> None:
+        verified, _providers = self._coordinator.read_installed_projection(
+            self._release,
+            generation_mono_ns=generation.ready_mono_ns,
+            started_mono_ns=started,
+            retained=data,
+            expected_sha256=hashlib.sha256(data).hexdigest(),
+        )
+        if verified != data:
+            raise ImageError("IMAGE account operation installation changed")
+
+    def _withdraw_account_operation_policy(self, generation: kernel_types.HelperGeneration) -> None:
+        require_root()
+        self._common(generation)
+        with self._coordinator._publication_parent() as directory:  # noqa: SLF001 -- Absence and retirement share the sanctioned writer lock.
+            if _account_operation_current(directory, "providers.json") is not None:
+                raise ImageError("IMAGE account operation installation appeared")
+            _withdraw_account_operation_bytes(directory, None)
+            if _account_operation_current(directory, "providers.json") is not None:
+                raise ImageError("IMAGE account operation installation appeared")
+            self._common(generation)
+
+
+_ACCOUNT_OPERATION_MAX_MS: Final = 300000
+_ACCOUNT_OPERATION_DIRECTORY_MODE: Final = 0o755
+
+
+def _account_operation_release(value: object, approved: BrainRelease) -> dict[str, object]:
+    if type(value) is not dict or type(value.get("release")) is not dict:
+        raise ImageError("IMAGE account operation installation refused")
+    release = value["release"]
+    if (
+        set(release) != {"sv", "seq", "bundle_sha256", "table_sha256", "receipt_sha256"}
+        or release["sv"] != approved.sv
+        or type(release["seq"]) is not int
+        or release["seq"] != approved.sequence
+        or release["bundle_sha256"] != approved.bundle_sha256
+        or release["table_sha256"] != approved.table_sha256
+        or type(release["receipt_sha256"]) is not str
+        or re.fullmatch(r"[0-9a-f]{64}", release["receipt_sha256"]) is None
+        or type(value.get("observations")) is not list
+    ):
+        raise ImageError("IMAGE account operation release refused")
+    return cast("dict[str, object]", release)
+
+
+def _account_operation_clock(coordinator: InstallationCoordinator) -> tuple[str, str]:
+    # Actual held IMAGE owner, not a caller-provided clock callback/token.
+    return (
+        coordinator._boot_id(),  # noqa: SLF001 -- Fixed verified IMAGE native measurement owner.
+        coordinator._time_namespace(),  # noqa: SLF001 -- Fixed verified IMAGE native measurement owner.
+    )
+
+
+def _account_operation_json(value: object) -> bytes:
+    return json.dumps(
+        value, ensure_ascii=True, sort_keys=True, separators=(",", ":"), allow_nan=False
+    ).encode("ascii")
+
+
+def _account_operation_clock_equal(
+    coordinator: InstallationCoordinator, expected: tuple[str, str]
+) -> None:
+    if _account_operation_clock(coordinator) != expected:
+        raise ImageError("IMAGE account operation publication clock changed")
+
+
+def _account_operation_current(parent: int, name: str) -> tuple[int, ...] | None:
+    try:
+        return _installation_file(os.stat(name, dir_fd=parent, follow_symlinks=False), 0o444)
+    except FileNotFoundError:
+        return None
+
+
+@contextmanager
+def _account_operation_temporary(parent: int, data: bytes) -> Iterator[tuple[str, tuple[int, ...]]]:
+    name = ".account-operation-policy-" + secrets.token_hex(16)
+    descriptor = os.open(
+        name,
+        os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC,
+        0o600,
+        dir_fd=parent,
+    )
+    try:
+        _installation_write(descriptor, data)
+        os.fchmod(descriptor, 0o444)
+        os.fsync(descriptor)
+        yield name, _installation_file(os.fstat(descriptor), 0o444)
+    finally:
+        try:
+            current: os.stat_result | None
+            try:
+                current = os.stat(name, dir_fd=parent, follow_symlinks=False)
+            except FileNotFoundError:
+                current = None
+            if current is not None:
+                if _installation_stamp(current) != _installation_stamp(os.fstat(descriptor)):
+                    raise ImageError("IMAGE account operation temporary changed")
+                os.unlink(name, dir_fd=parent)
+        finally:
+            os.close(descriptor)
+
+
+def _publish_account_operation_bytes(parent: int, data: bytes) -> None:
+    """Fixed leaf, using only the actual coordinator-owned locked parent FD."""
+    require_root()
+    if type(data) is not bytes or not 0 < len(data) <= MAX_ENV:
+        raise ImageError("IMAGE account operation policy size refused")
+    path = Path("/run/trader-brain-installed/account-operation-policy.json")
+    held = _installation_directory(parent, path.parent)
+    if stat.S_IMODE(os.fstat(parent).st_mode) != _ACCOUNT_OPERATION_DIRECTORY_MODE:
+        raise ImageError("IMAGE account operation parent refused")
+    old = _account_operation_current(parent, path.name)
+    with _account_operation_temporary(parent, data) as (temporary, fresh):
+        if _installation_directory(parent, path.parent) != held:
+            raise ImageError("IMAGE account operation parent changed")
+        if _account_operation_current(parent, path.name) != old:
+            raise ImageError("IMAGE account operation target changed")
+        os.replace(temporary, path.name, src_dir_fd=parent, dst_dir_fd=parent)
+        os.fsync(parent)
+        descriptor = os.open(
+            path.name, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=parent
+        )
+        try:
+            committed = _installation_file(os.fstat(descriptor), 0o444)
+            if (
+                # Only ctime can change through rename. Every other native field
+                # plus the complete committed bytes must match our fsynced file.
+                committed[:-1] != fresh[:-1]
+                or _installation_file_bytes(descriptor, path, committed) != data
+            ):
+                raise ImageError("IMAGE account operation committed bytes changed")
+        finally:
+            os.close(descriptor)
+        if _installation_directory(parent, path.parent) != held:
+            raise ImageError("IMAGE account operation committed parent changed")
+
+
+def _account_operation_unlinked(descriptor: int, before: tuple[int, ...], expected: bytes) -> None:
+    unlinked = _installation_stamp(os.fstat(descriptor))
+    if before[:5] != unlinked[:5] or unlinked[5] != 0 or before[6:8] != unlinked[6:8]:
+        raise ImageError("IMAGE account operation unlinked inode changed")
+    os.lseek(descriptor, 0, os.SEEK_SET)
+    data = bytearray()
+    while len(data) <= MAX_ENV:
+        part = os.read(descriptor, min(8192, MAX_ENV + 1 - len(data)))
+        if not part:
+            break
+        data.extend(part)
+    if bytes(data) != expected or _installation_stamp(os.fstat(descriptor)) != unlinked:
+        raise ImageError("IMAGE account operation unlinked bytes changed")
+
+
+def _withdraw_account_operation_bytes(parent: int, expected: bytes | None) -> bool:
+    """Retire this exact companion, preserving any different newer Root publication.
+
+    The caller must hold the same actual coordinator parent flock through this
+    entire operation. A false return means different bytes were preserved; it
+    never claims retirement, approval or success for the failed installation.
+    """
+    require_root()
+    path = Path("/run/trader-brain-installed/account-operation-policy.json")
+    held = _installation_directory(parent, path.parent)
+    before = _account_operation_current(parent, path.name)
+    if before is None:
+        os.fsync(parent)
+        if _account_operation_current(parent, path.name) is not None:
+            raise ImageError("IMAGE account operation retirement target appeared")
+        return True
+    descriptor = os.open(
+        path.name, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=parent
+    )
+    try:
+        data = _installation_file_bytes(descriptor, path, before)
+        if expected is not None and data != expected:
+            return False
+        if (
+            _installation_directory(parent, path.parent) != held
+            or _installation_stamp(os.fstat(descriptor)) != before
+            or _account_operation_current(parent, path.name) != before
+        ):
+            raise ImageError("IMAGE account operation retirement changed")
+        os.unlink(path.name, dir_fd=parent)
+        _account_operation_unlinked(descriptor, before, data)
+        os.fsync(parent)
+        if (
+            _installation_directory(parent, path.parent) != held
+            or _account_operation_current(parent, path.name) is not None
+        ):
+            raise ImageError("IMAGE account operation retirement unconfirmed")
+        return True
+    finally:
+        os.close(descriptor)
 
 
 def _runner_program_ready(k: Kernel, release: ActiveRelease, provider: str) -> None:

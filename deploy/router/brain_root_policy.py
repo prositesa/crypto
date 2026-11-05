@@ -27,7 +27,8 @@ import sys
 import tomllib
 from dataclasses import dataclass, replace
 from pathlib import Path
-from typing import Final, Protocol, cast
+from types import MappingProxyType, ModuleType
+from typing import TYPE_CHECKING, Final, Protocol, cast
 
 
 def _load_kernel() -> None:
@@ -81,11 +82,18 @@ if "brain_account_homes" in sys.modules:
 else:
     from deploy.router import brain_account_homes as accounts
 
+if TYPE_CHECKING:
+    from collections.abc import Mapping
+
+    from deploy.router import brain_account_operations as operations
+
+_ACCOUNT_OPERATION_MAX_MS: Final = 300000
+_OPERATION_SOURCE_MODE: Final = 0o644
 _RELEASE_ROOT: Final = Path("/opt/brain-sb")
 _BIN_ROOT: Final = Path("/data/bin")
 _HOME_ROOT: Final = Path("/home/ai")
 _PRODUCTION_HOME_FILE: Final = Path("/usr/local/lib/trader-vps/brain_account_homes.py")
-_PRODUCTION_HOME_SHA: Final = "b938d579fb98217e09aac7b5eaa248defdd23a5264540d3313a940333717d959"
+_PRODUCTION_HOME_SHA: Final = "e17a5a6ca2617b51ab48783c7fd4e100118cceec5e5d44502a211818fdd6d4a7"
 _PRODUCTION_PROBE_FILE: Final = Path("/usr/local/lib/trader-vps/brain_clock_probe.py")
 _PRODUCTION_PROBE_SHA: Final = "259b6ddff0f614e0e164498865614f6230748413c074484b558af55c678e9cf3"
 _PRODUCTION_MODULE_MODE: Final = 0o555
@@ -198,6 +206,8 @@ _OPTIONAL: Final = frozenset(
         "account",
         "login",
         "logout",
+        "account_operation_timeout_ms",
+        "account_operation_registration",
         "sign_in_prompts",
         "settings",
     }
@@ -1421,6 +1431,338 @@ class RootPolicy:
             launch.prompt,
             launch.schema,
         )
+
+    @property
+    def helper_module(self) -> ModuleType:
+        return cast("ModuleType", helper)
+
+    @property
+    def accounts_module(self) -> ModuleType:
+        return cast("ModuleType", accounts)
+
+    @property
+    def operation_module(self) -> ModuleType:
+        name = "brain_account_operations"
+        if name not in sys.modules:
+            path = Path(__file__).absolute().with_name(name + ".py")
+            helper._root_file(path)  # noqa: SLF001 -- Same protected IMAGE sibling loader.
+            specification = importlib.util.spec_from_file_location(name, path)
+            if specification is None or specification.loader is None:
+                raise helper.HeldError("Root account operation loader unavailable")
+            module = importlib.util.module_from_spec(specification)
+            sys.modules[name] = module
+            try:
+                specification.loader.exec_module(module)
+            except BaseException:
+                sys.modules.pop(name, None)
+                raise
+        return sys.modules[name]
+
+    def account_operation_approved_tree_pin(self, provider: str) -> str:
+        """Approved expected pin from this same verified release; not an observation."""
+        self._current()
+        return cast("str", self._selected(provider).pin)
+
+    def account_operation_profile(
+        self, provider: str
+    ) -> operations.RegisteredAccountOperationProfile | None:
+        self._current()
+        matches = [item for item in self.profiles if item.provider == provider]
+        if len(matches) != 1:
+            raise helper.HelperError("unknown account operation provider")
+        selected = matches[0]
+        table = tomllib.loads(self._table.decode("utf-8"), parse_float=_no_float)
+        row = next(item for item in table["profiles"] if item["provider"] == provider)
+        if "account_operation_timeout_ms" in row:
+            timeout = row["account_operation_timeout_ms"]
+            if type(timeout) is not int or not 1 <= timeout <= _ACCOUNT_OPERATION_MAX_MS:
+                raise helper.HelperError("malformed approved account operation budget")
+        if "account_operation_registration" not in row:
+            return None
+        module = self.operation_module
+        registration = row["account_operation_registration"]
+        if type(registration) is not dict:
+            raise helper.HelperError("malformed approved account operation registration")
+        captured_version = registration.get("cli_version")
+        # Validate the complete old capture on its OWN version before compatibility.
+        _purposes, logout, verifier = module.validated_registration(
+            provider, captured_version, registration
+        )
+        # Missing budget cannot hide a present registration's unapproved command.
+        if tuple(logout["argv"]) != dict(selected.commands).get("LOGOUT") or tuple(
+            verifier["status_argv"]
+        ) != dict(selected.commands).get("STATUS"):
+            raise helper.HeldError("captured account commands differ from installed table")
+        if "account_operation_timeout_ms" not in row:
+            return None
+        profile = module.registered_profile(provider, captured_version, row)
+        current_source = self._operation_source_sha256()
+        if (
+            captured_version != selected.version
+            or profile.verifier["parser_source_sha256"] != current_source
+        ):
+            return None
+        return cast("operations.RegisteredAccountOperationProfile", profile)
+
+    def _operation_source_sha256(self) -> str:
+        """Hash only actual protected sibling bytes; a supplied digest is not authority."""
+        module = self.operation_module
+        path = Path(__file__).absolute().with_name("brain_account_operations.py")
+        if module.__file__ != str(path):
+            raise helper.HeldError("Root verifier source path refused")
+        helper._root_file(path)  # noqa: SLF001 -- Existing protected IMAGE source guard.
+        descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
+        try:
+            before = os.fstat(descriptor)
+            identity = _file_identity(before)
+            if (
+                not stat.S_ISREG(before.st_mode)
+                or before.st_uid != 0
+                or before.st_gid != 0
+                or before.st_nlink != 1
+                or stat.S_IMODE(before.st_mode) != _OPERATION_SOURCE_MODE
+                or identity != _file_identity(path.lstat())
+            ):
+                raise helper.HeldError("Root verifier source custody refused")
+            result = hashlib.sha256()
+            while part := os.read(descriptor, _READ_CHUNK):
+                result.update(part)
+            if (
+                _file_identity(os.fstat(descriptor)) != identity
+                or _file_identity(path.lstat()) != identity
+            ):
+                raise helper.HeldError("Root verifier source changed during read")
+            helper._root_file(path)  # noqa: SLF001 -- Retain protected ancestry after read.
+            return result.hexdigest()
+        finally:
+            os.close(descriptor)
+
+    def require_account_operation_profile(
+        self, provider: str
+    ) -> operations.RegisteredAccountOperationProfile:
+        profile = self.account_operation_profile(provider)
+        if profile is None:
+            raise helper.HeldError("approved captured account operation unavailable")
+        self._selected(provider)
+        return profile
+
+    def resolve_account_operation(
+        self, value: Mapping[str, object]
+    ) -> operations.OwnedAccountOperationLaunch:
+        self._current()
+        module = self.operation_module
+        if (
+            type(value) is not dict
+            or set(value) != {"format", "request", "core_dispatch_claim_sha256"}
+            or value["format"] != "helper.account-operation.request.v1"
+        ):
+            raise helper.HelperError("invalid Root account operation request")
+        request = module.request(value["request"])
+        claim = value["core_dispatch_claim_sha256"]
+        if type(claim) is not str or _PIN.fullmatch(claim) is None:
+            raise helper.HelperError("invalid Core dispatch claim")
+        try:
+            profile = self.require_account_operation_profile(request["provider_id"])
+        except (module.OperationRefusedError, helper.HeldError):
+            profile = None
+        if profile is not None and request["purpose"] not in profile.purposes:
+            profile = None
+        return cast(
+            "operations.OwnedAccountOperationLaunch",
+            module.OwnedAccountOperationLaunch(self, MappingProxyType(request), claim, profile),
+        )
+
+    def account_operation_not_started(
+        self, value: Mapping[str, object], reason: str
+    ) -> dict[str, object]:
+        """Only the native Root dispatcher's pre-child refusal uses this DATA encoder."""
+        helper._root_main()  # noqa: SLF001 -- Existing native Root/main-thread guard.
+        if reason not in {"ACCOUNT_BUSY", "PROFILE_HELD"}:
+            raise helper.HelperError("unknown pre-child refusal")
+        module = self.operation_module
+        request = module.request(value["request"])
+        claim = value["core_dispatch_claim_sha256"]
+        if type(claim) is not str or _PIN.fullmatch(claim) is None:
+            raise helper.HelperError("invalid refused dispatch claim")
+        terminal = {
+            k: v
+            for k, v in request.items()
+            if k
+            not in {
+                "account_operation_version",
+                "action",
+                "boot_id",
+                "time_namespace",
+                "issued_mono_ns",
+                "expires_mono_ns",
+            }
+        }
+        terminal.update(
+            format="helper.account-operation.exit.v1",
+            core_dispatch_claim_sha256=claim,
+            root_claim_id=None,
+            root_claim_sha256=None,
+            disposition="REFUSED",
+            effect="NONE_PROVEN",
+            cleanup="NOT_STARTED",
+            reason=reason,
+            phases=[],
+            home_custody_sha256=None,
+            home_outcome="UNCHANGED",
+        )
+        return cast("dict[str, object]", terminal)
+
+    def _operation_public_bytes(self, name: str) -> bytes:
+        if name not in {"providers.json", "account-operation-policy.json"}:
+            raise helper.HeldError("unregistered account policy path")
+        path = Path("/run/trader-brain-installed")
+        parent = accounts._open_root(path, 0o755)  # noqa: SLF001 -- Reuse native Root directory custody.
+        try:
+            before = os.stat(name, dir_fd=parent, follow_symlinks=False)
+            if (
+                not stat.S_ISREG(before.st_mode)
+                or before.st_uid != 0
+                or before.st_gid != 0
+                or stat.S_IMODE(before.st_mode) != accounts._IMMUTABLE_MODE  # noqa: SLF001 -- Existing immutable-file mode.
+                or before.st_nlink != 1
+            ):
+                raise helper.HeldError("account policy public file custody refused")
+            raw = _protected_bytes(path / name, 65536)
+            if _file_identity(before) != _file_identity(
+                os.stat(name, dir_fd=parent, follow_symlinks=False)
+            ) or accounts._directory_identity(path.lstat()) != accounts._directory_identity(  # noqa: SLF001 -- Same native directory identity.
+                os.fstat(parent)
+            ):
+                raise helper.HeldError("account policy directory or file changed")
+            return raw
+        finally:
+            os.close(parent)
+
+    def validate_operation_policy(  # noqa: C901, PLR0912, PLR0915 -- One native two-file installation/policy fence.
+        self,
+        launch: operations.OwnedAccountOperationLaunch,
+        context: Mapping[str, object],
+        stamp: accounts.KernelStamp,
+    ) -> None:
+        self._current()
+        module = self.operation_module
+        profile = self.require_account_operation_profile(cast("str", launch.request["provider_id"]))
+        if profile != launch.profile:
+            raise helper.HeldError("account operation registration changed")
+        installation = self._operation_public_bytes("providers.json")
+        raw = self._operation_public_bytes("account-operation-policy.json")
+        if self._operation_public_bytes("providers.json") != installation:
+            raise helper.HeldError("installation changed during account policy read")
+        envelope = module.decode(raw)
+        if (
+            set(envelope)
+            != {
+                "format",
+                "boot_id",
+                "time_namespace",
+                "published_mono_ns",
+                "installation_projection_sha256",
+                "policy",
+                "policy_sha256",
+            }
+            or envelope["format"] != "brain.account-operation.policy.v1"
+        ):
+            raise helper.HeldError("account policy envelope refused")
+        observed = module.decode(installation)
+        if observed.get("format") != "brain.installation.v1" or envelope[
+            "installation_projection_sha256"
+        ] != module.digest(installation):
+            raise helper.HeldError("account policy installation binding refused")
+        for document in (observed, envelope):
+            published = document.get("published_mono_ns")
+            if (
+                (document.get("boot_id"), document.get("time_namespace"))
+                != (stamp.boot_id, stamp.time_namespace)
+                or type(published) is not int
+                or not 0 <= published <= stamp.monotonic_ns
+            ):
+                raise helper.HeldError("account policy clock refused")
+            age = observed.get("observation_max_age_ms")
+            if (
+                type(age) is not int
+                or not 1 <= age <= 2**63 - 1
+                or stamp.monotonic_ns - published > age * 1000000
+            ):
+                raise helper.HeldError("account policy stale")
+        body = envelope["policy"]
+        if (
+            type(body) is not dict
+            or set(body) != {"format", "release", "providers"}
+            or body["format"] != "brain.account-operation.policy-body.v1"
+            or module.digest(module.canonical(body)) != envelope["policy_sha256"]
+            or envelope["policy_sha256"] != context["budget_policy_sha256"]
+        ):
+            raise helper.HeldError("account policy body refused")
+        receipt = cast("dict[str, object]", _json(self._receipt))
+        release = body["release"]
+        expected = {k: v for k, v in receipt.items() if k != "format"}
+        expected["receipt_sha256"] = module.digest(self._receipt)
+        if release != expected or observed.get("release") != release:
+            raise helper.HeldError("account policy release changed")
+        rows, observations = body["providers"], observed.get("observations")
+        if type(rows) is not list or type(observations) is not list:
+            raise helper.HeldError("account policy provider rows refused")
+        provider = cast("str", launch.request["provider_id"])
+        selected = self._selected(provider)
+        matches = [row for row in rows if type(row) is dict and row.get("provider_id") == provider]
+        measured = [
+            row for row in observations if type(row) is dict and row.get("provider_id") == provider
+        ]
+        if len(matches) != 1 or len(measured) != 1:
+            raise helper.HeldError("account policy provider missing")
+        row, native = matches[0], measured[0]
+        sampled = native.get("measured_mono_ns")
+        published = observed["published_mono_ns"]
+        age = observed["observation_max_age_ms"]
+        if (
+            native.get("format") != "brain.startup.v1"
+            or any(native.get(k) != v for k, v in expected.items())
+            or type(sampled) is not int
+            or not 0 <= sampled <= published
+            or published - sampled > age * 1000000
+        ):
+            raise helper.HeldError("account policy observation stale or foreign")
+        expected_row = {
+            "provider_id": provider,
+            "runner_uid": selected.uid + 30,
+            "cli_uid": selected.uid,
+            "cli_version": selected.version,
+            "tree_pin_sha256": selected.pin,
+            "tree_sha256": selected.pin,
+            "purposes": list(profile.purposes),
+            "account_operation_timeout_ms": profile.timeout_ms,
+            "logout_registration_sha256": profile.logout_sha256,
+            "verifier_registration_sha256": profile.verifier_sha256,
+        }
+        if row != expected_row or any(
+            native.get(k) != expected_row[k]
+            for k in (
+                "provider_id",
+                "runner_uid",
+                "cli_uid",
+                "cli_version",
+                "tree_pin_sha256",
+                "tree_sha256",
+            )
+        ):
+            raise helper.HeldError("account policy observed identity changed")
+        if context["cli_version"] != selected.version or context["tree_sha256"] != selected.pin:
+            raise helper.HeldError("account operation installation changed")
+        launch_check = helper.Launch(
+            provider,
+            selected.uid,
+            selected.binary,
+            _HOME_ROOT / provider.removesuffix("_cli"),
+            selected.pin,
+            profile.timeout_ms,
+            kind="VERSION",
+        )
+        self.verify_tree(launch_check)
 
 
 def _status_request(request: bytes, value: dict[str, object]) -> None:

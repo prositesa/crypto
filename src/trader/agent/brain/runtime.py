@@ -64,6 +64,7 @@ from trader_domain.brain_records import (
 from trader_domain.brain_specs import ProviderSpec, model_accepted, paste_code_accepted
 from trader_domain.brain_wire import (
     SIGNIN_FINAL_STATES,
+    AccountOperationReportV1,
     AccountStatusCheckV1,
     AccountStatusReportV1,
     BrainCallRequest,
@@ -552,6 +553,14 @@ class CoreInvocationProducer:
         return frame
 
 
+class AccountOperationRetirement(Protocol):
+    """Risk-reducing retirement only; this port grants no operation or result authority."""
+
+    def retire_provider(self, provider: ProviderId) -> None: ...
+
+    def observe_runner_report(self, session: Session, report: AccountOperationReportV1) -> None: ...
+
+
 class BrainRuntime:
     def __init__(
         self,
@@ -587,6 +596,7 @@ class BrainRuntime:
         self._wake = asyncio.Event()
         self._task: asyncio.Task[None] | None = None
         self._closed = False
+        self._account_operation_retirement: AccountOperationRetirement | None = None
         self._broken = False
         self._login_contexts: LoginContextRetirer | None = None
         self._login_context_failed = False
@@ -632,8 +642,14 @@ class BrainRuntime:
         self._installation_owned(owner)
         if not providers <= self._specs.keys():
             raise RuntimeRefusedError("CORE_INSTALLATION_PROVIDER_REFUSED")
-        if providers - self._installation_holds:
-            self._installation_holds.update(providers)
+        changed = bool(providers - self._installation_holds)
+        self._installation_holds.update(providers)
+        # A prior IO failure may have latched the hold without retiring its native
+        # permit. Every repeated hold retries the risk-reducing operation.
+        if self._account_operation_retirement is not None:
+            for provider in providers:
+                self._account_operation_retirement.retire_provider(provider)
+        if changed:
             self._wake.set()
 
     def _installation_stage(
@@ -1456,6 +1472,13 @@ class BrainRuntime:
 
     def detach(self, session: Session) -> None:
         if self._sessions.get(session.provider_id) is session:
+            retirement_error: Exception | None = None
+            if self._account_operation_retirement is not None:
+                try:
+                    self._account_operation_retirement.retire_provider(session.provider_id)
+                except Exception as error:  # noqa: BLE001 -- Preserve after original session cleanup, never claim retirement.
+                    retirement_error = error
+                    self.refuse_configuration()
             for view in self._signins.values():
                 if view.runner is session:
                     self._retire_signin(view)
@@ -1471,6 +1494,10 @@ class BrainRuntime:
             self._signins = {k: v for k, v in self._signins.items() if v.runner is not session}
             # An uncertain in-flight call keeps its durable slot until its deadline.
             self._wake.set()
+            if retirement_error is not None:
+                raise RuntimeRefusedError(
+                    "ACCOUNT_OPERATION_RETIREMENT_UNCONFIRMED"
+                ) from retirement_error
 
     def status(self, session: Session, report: ProviderStatusReport) -> None:
         if (
@@ -1533,6 +1560,66 @@ class BrainRuntime:
 
     # --- B7 admin effects: called by BrainAdmin only AFTER its durable BRAIN_ADMIN ---
 
+    def bind_account_operation_retirement(self, owner: AccountOperationRetirement) -> None:
+        if self._account_operation_retirement is not None or self._closed:
+            raise RuntimeRefusedError("ACCOUNT_OPERATION_OWNER_REQUIRED")
+        self._account_operation_retirement = owner
+
+    def check_account_operation_idle(self, provider: ProviderId) -> None:
+        if self._account_operation_retirement is not None:
+            check = getattr(self._account_operation_retirement, "check_provider_idle", None)
+            if not callable(check):
+                raise RuntimeRefusedError("ACCOUNT_OPERATION_OWNER_REQUIRED")
+            check(provider)
+
+    def account_operation_report(self, session: Session, report: AccountOperationReportV1) -> None:
+        if (
+            self.runner_session(session.provider_id) is not session
+            or type(report) is not AccountOperationReportV1
+        ):
+            raise RuntimeRefusedError("CURRENT_SESSION_REQUIRED")
+        owner = self._account_operation_retirement
+        if owner is None:
+            raise RuntimeRefusedError("ACCOUNT_OPERATION_OWNER_REQUIRED")
+        owner.observe_runner_report(session, report)
+
+    def account_operation_signed_out(self, session: Session, account: str) -> None:
+        """Local projection only, called by the fsynced native completion owner."""
+        if self.runner_session(session.provider_id) is not session:
+            raise RuntimeRefusedError("CURRENT_SESSION_REQUIRED")
+        self._set_state(session.provider_id, account, ProviderBookState.SIGN_IN_NEEDED)
+
+    def _retire_account_operation_context(self, provider: ProviderId) -> Exception | None:
+        try:
+            if self._account_operation_retirement is not None:
+                self._account_operation_retirement.retire_provider(provider)
+        except Exception as error:  # noqa: BLE001 -- Return visible debt after original local cleanup.
+            try:
+                self.refuse_configuration()
+            except Exception as cleanup_error:  # noqa: BLE001 -- Preserve both IO failures; caller still runs local cleanup.
+                return ExceptionGroup(
+                    "ACCOUNT_OPERATION_RETIREMENT_UNCONFIRMED", [error, cleanup_error]
+                )
+            return error
+        return None
+
+    def revoke_account_controls(self, provider: ProviderId, account: str) -> None:
+        """Local revocation only; no official sign-out/success/state receipt is minted."""
+        retirement_error = self._retire_account_operation_context(provider)
+        self._drop_status_receipts(provider, account)
+        for session_id, (_runner, intent) in tuple(self._status_pending.items()):
+            if intent.provider_id is provider and intent.account_id == account:
+                view = self._signins.get(session_id)
+                if view is not None and view.state not in SIGNIN_FINAL_STATES:
+                    self._finish_signin(view, SignInState.CANCELLED)
+                else:
+                    self._retire_status(session_id)
+        self._canaries = {row for row in self._canaries if row[:2] != (provider, account)}
+        if retirement_error is not None:
+            raise RuntimeRefusedError(
+                "ACCOUNT_OPERATION_RETIREMENT_UNCONFIRMED"
+            ) from retirement_error
+
     def runner_session(self, provider: ProviderId) -> Session:
         session = self._sessions.get(provider)
         if not self.available or session is None:
@@ -1544,6 +1631,7 @@ class BrainRuntime:
 
     def account_switched(self, provider: ProviderId) -> None:
         """A recorded switch changes the context; every canary of the provider re-runs."""
+        retirement_error = self._retire_account_operation_context(provider)
         self._canaries = {row for row in self._canaries if row[0] is not provider}
         for session_id, (session, _intent) in tuple(self._status_pending.items()):
             if session.provider_id is provider:
@@ -1553,6 +1641,10 @@ class BrainRuntime:
                 else:
                     self._retire_status(session_id)
         self._wake.set()
+        if retirement_error is not None:
+            raise RuntimeRefusedError(
+                "ACCOUNT_OPERATION_RETIREMENT_UNCONFIRMED"
+            ) from retirement_error
 
     def set_account_state(
         self, provider: ProviderId, account: str, state: ProviderBookState
@@ -1584,6 +1676,7 @@ class BrainRuntime:
         self._wake.set()
 
     def check_signin_start(self, provider: ProviderId) -> Session:
+        self.check_account_operation_idle(provider)
         self._installation_check(provider)
         session = self.runner_session(provider)
         if self._status_busy(provider):
@@ -1922,6 +2015,7 @@ class BrainRuntime:
         return session, debit, check
 
     def _eligible_state(self, provider: ProviderId, account_id: str) -> None:
+        self.check_account_operation_idle(provider)
         self.book.rebuild()
         now = self.clock.now_utc_ns()
         for account in (None, account_id):
@@ -2288,6 +2382,13 @@ class BrainRuntime:
         self._wake.set()
 
     async def close(self) -> None:
+        retirement_errors: list[Exception] = []
+        if self._account_operation_retirement is not None:
+            for provider in tuple(self._sessions):
+                try:
+                    self._account_operation_retirement.retire_provider(provider)
+                except Exception as error:  # noqa: BLE001 -- Rethrown after original shutdown cleanup.
+                    retirement_errors.append(error)
         self._closed = True
         self._wake.set()
         task, self._task = self._task, None
@@ -2315,3 +2416,5 @@ class BrainRuntime:
         self.check_context_retirement()
         if self._status_exchanges:
             raise RuntimeRefusedError("STATUS_CLEANUP_UNCONFIRMED")
+        if retirement_errors:
+            raise ExceptionGroup("ACCOUNT_OPERATION_RETIREMENT_UNCONFIRMED", retirement_errors)

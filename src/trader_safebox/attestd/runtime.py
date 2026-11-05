@@ -55,6 +55,7 @@ from trader_safebox.vault.clock import SystemClock
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
+    from trader_safebox.attestd.account_execution import HelperAccountExecution
     from trader_safebox.attestd.status_execution import HelperStatusExecution
     from trader_safebox.vault.clock import Clock
 
@@ -149,6 +150,8 @@ class _RuntimeComposition:
 
 def _production_composition(identity: ReleaseIdentity, clock: Clock) -> _RuntimeComposition:
     """One owned Clock and helper; all production ports are actual implementations."""
+    from trader_safebox.attestd.account_core_rpc import AccountCoreRpc  # noqa: PLC0415 - actual same Clock native Core owner.
+    from trader_safebox.attestd.account_execution import HelperAccountExecution  # noqa: PLC0415 - actual shared pool composition.
     from trader_safebox.attestd.status_core_rpc import StatusCoreRpc  # noqa: PLC0415 -- Actual owners depend on the fully initialized startup module.
     from trader_safebox.attestd.status_execution import HelperStatusExecution  # noqa: PLC0415 -- Same actual factory boundary, not a callback.
     from trader_safebox.attestd.status_identity_rpc import StatusIdentityRpc  # noqa: PLC0415 -- Avoid circular approved-release runtime measurement import.
@@ -180,7 +183,18 @@ def _production_composition(identity: ReleaseIdentity, clock: Clock) -> _Runtime
                 identity.path, accounts, StatusCoreRpc(clock, timeout_ms=inputs.frame_timeout_ms)
             ),
         )
-        owner = _OwnedServer(identity.profiles, slots, inputs=inputs, helper=helper, status=status)
+        operation_rpc = AccountCoreRpc(clock, frame_timeout_ms=inputs.frame_timeout_ms)
+        account_operations = HelperAccountExecution(
+            identity.profiles, slots, helper, clock, current=operation_rpc, budgets=operation_rpc
+        )
+        owner = _OwnedServer(
+            identity.profiles,
+            slots,
+            inputs=inputs,
+            helper=helper,
+            status=status,
+            account_operations=account_operations,
+        )
         return _RuntimeComposition(inputs, helper, owner)
     except BaseException:
         helper.close_identity()
@@ -474,6 +488,7 @@ class _OwnedServer(AttestServer):
         inputs: RuntimeInputs,
         helper: HelperClient,
         status: HelperStatusExecution | None = None,
+        account_operations: HelperAccountExecution | None = None,
     ) -> None:
         super().__init__(
             profiles,
@@ -489,7 +504,9 @@ class _OwnedServer(AttestServer):
             frame_timeout_ms=inputs.frame_timeout_ms,
             signin=SignInRelay(slots, HelperSignInPort(helper, accounts=inputs.accounts)),
             status=status,
+            account_operations=account_operations,
         )
+        self.account_operations = account_operations
         self.connections: set[asyncio.Task[None]] = set()
         self._closing = False
         self._close_frame_ms = inputs.frame_timeout_ms
@@ -512,16 +529,21 @@ class _OwnedServer(AttestServer):
             self.connections.discard(task)
 
     async def close_connections(self, *, timeout_ms: int) -> None:
-        self._closing = True
-        tasks = tuple(self.connections)
-        if not tasks:
-            return
-        for task in tasks:
-            task.cancel()
-        done, pending = await asyncio.wait(tasks, timeout=timeout_ms / 1000)
-        await asyncio.gather(*done, return_exceptions=True)
-        if pending:
-            raise StartupHeldError(StartupCode.SHUTDOWN)
+        try:
+            self._closing = True
+            tasks = tuple(self.connections)
+            if not tasks:
+                return
+            for task in tasks:
+                task.cancel()
+            done, pending = await asyncio.wait(tasks, timeout=timeout_ms / 1000)
+            await asyncio.gather(*done, return_exceptions=True)
+            if pending:
+                raise StartupHeldError(StartupCode.SHUTDOWN)
+
+        finally:
+            if self.account_operations is not None:
+                await self.account_operations.aclose()
 
 
 async def _shutdown_owned(

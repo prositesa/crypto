@@ -31,6 +31,7 @@ from trader.marketdata.events import MarketEventKind
 from trader.marketdata.feeds import FeedClosedError, FeedPolicy
 from trader.marketdata.session import MarketHub
 from trader.sys.service.brain_account_context import AccountContextPublisher, ContextIdentity
+from trader.sys.service.brain_account_operation import AccountOperationOwner
 from trader.sys.service.brain_admin import BrainAdmin, SettingsFile, _value, snapshot
 from trader.sys.service.brain_cycle import production_cycle
 from trader.sys.service.brain_installation import (
@@ -528,6 +529,9 @@ def production_brain(settings: Settings, clock: Clock, log: BrainLog) -> BrainSe
         settings_file = SettingsFile(brain_directory, journal, settings)
         admin = BrainAdmin(settings, runtime, settings_file, contexts=contexts)
         server = BrainServer(runtime, path=_BRAIN_SOCKET, socket_gid=group)
+        status_listener = BrainStatusListener(
+            runtime, contexts, timeout_ms=REQUEST_TIMEOUT_S * 1000
+        )
         service = BrainService(
             runtime,
             server,
@@ -536,11 +540,19 @@ def production_brain(settings: Settings, clock: Clock, log: BrainLog) -> BrainSe
             packs=packs,
             admin=admin,
             settings_file=settings_file,
-            status_listener=BrainStatusListener(
-                runtime, contexts, timeout_ms=REQUEST_TIMEOUT_S * 1000
-            ),
+            status_listener=status_listener,
         )
         service._bind_installation()  # noqa: SLF001 -- Actual production factory binds the sole native reader owner.
+        operations = AccountOperationOwner(runtime, contexts)
+        try:
+            operations.recover()
+        except (OSError, RuntimeRefusedError) as error:
+            # Missing/unavailable OPTIONAL operation category holds this capability
+            # only. Journal corruption/broken ownership is not caught here.
+            log.emit("brain", account_operation="HELD", error_type=type(error).__name__)
+        runtime.bind_account_operation_retirement(operations)
+        admin.bind_account_operations(operations)
+        status_listener.rpc.bind_account_operations(operations)
     except BaseException:
         try:
             if packs is not None:

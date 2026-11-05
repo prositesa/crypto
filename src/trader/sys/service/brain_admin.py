@@ -56,6 +56,7 @@ from trader.config.registry import DefaultKind
 from trader.config.settings import Settings
 from trader.config.vocab import AiReach, KeyClass
 from trader.sys.service.brain_account_context import AccountContextPublisher
+from trader.sys.service.brain_account_operation import AccountOperationOwner
 from trader_domain import brain_adminwire as aw
 from trader_domain.brain_catalog import API_KEY_PROVIDERS, ProviderId, TermsStatus, terms_of
 from trader_domain.brain_ids import MAX_INT64, Sha256Hex
@@ -675,6 +676,7 @@ class BrainAdmin:
             raise SettingsRefusedError
         self._runtime, self._files = runtime, files
         self._contexts = contexts
+        self._account_operations: AccountOperationOwner | None = None
         self._cycle_wake: Callable[[], None] | None = None
         files.validate_base(base)
         files.check()
@@ -863,7 +865,13 @@ class BrainAdmin:
         else:
             raise ActionRefusedError("ACCOUNT_REFUSED")
         row = book.account(provider, account)
-        if row is None or row.removed_utc_ns is not None:
+        if row is None or (
+            row.removed_utc_ns is not None
+            and not (
+                native.verb is AdminVerb.ACCOUNT_REMOVE
+                and book.remove_retry_completion(provider, account) is not None
+            )
+        ):
             raise ActionRefusedError("ACCOUNT_REFUSED")
         terms = _shown_terms(row)
         if native.verb is AdminVerb.ACCOUNT_REMOVE:
@@ -923,13 +931,43 @@ class BrainAdmin:
             runtime.refuse_configuration()
             raise RuntimeRefusedError("ACCOUNT_CONTEXT_UNAVAILABLE") from None
 
-    def _action(self, native: aw.AdminActionV2) -> aw.AdminReply:
+    def bind_account_operations(self, owner: AccountOperationOwner) -> None:
+        if (
+            type(owner) is not AccountOperationOwner
+            or owner.runtime is not self._runtime
+            or owner.contexts is not self._contexts
+            or self._account_operations is not None
+        ):
+            raise SettingsRefusedError
+        self._account_operations = owner
+
+    def _action(self, native: aw.AdminActionV2) -> aw.AdminReply:  # noqa: C901, PLR0912 -- Durable metadata, retained outcome and physical DEFERRED ordering.
+        if native.verb is AdminVerb.SIGNIN_START:
+            self._runtime.check_account_operation_idle(native.provider_id)
         if native.verb is AdminVerb.ACCOUNT_ACTIVATE:
             return self._activate(native)
         if native.verb not in _GENERIC_ACTIONS:
             raise ActionRefusedError("CAPABILITY_UNAVAILABLE")
         self._files.check()
         runtime, provider = self._runtime, native.provider_id
+        physical = native.verb in {AdminVerb.ACCOUNT_SIGNOUT, AdminVerb.ACCOUNT_REMOVE}
+        if physical and self._account_operations is None:
+            raise ActionRefusedError("CAPABILITY_UNAVAILABLE")
+        if physical and self._account_operations is not None:
+            retained = self._account_operations.retained_action(native)
+            if retained is not None:
+                terminal, applied = retained
+                return self._action_reply(
+                    native,
+                    native.verb,
+                    terminal.record_hash,
+                    account=native.account_id,
+                    session_id=None,
+                    effective=terminal.record.at_utc_ns if applied else None,
+                    deferred=not applied,
+                )
+        if physical and self._account_operations is not None:
+            self._account_operations.preflight(native)
         now = runtime.clock.now_utc_ns()
         book = AccountBook.of(runtime.journal)
         if native.verb is not AdminVerb.SIGNIN_CANCEL:
@@ -965,8 +1003,13 @@ class BrainAdmin:
         # Effects only after the durable record; each is synchronous on this event loop.
         if native.verb is AdminVerb.ACCOUNT_ADD:
             runtime.set_account_state(provider, account, ProviderBookState.NEW)
-        elif native.verb is AdminVerb.ACCOUNT_SIGNOUT:
-            runtime.signout(provider, account)
+        elif physical:
+            operations = self._account_operations
+            if operations is None:
+                raise ActionRefusedError("CAPABILITY_UNAVAILABLE")
+            runtime.revoke_account_controls(provider, account)
+            pending = operations.prepare(native, entry)
+            operations.publish(pending.operation_id)
         elif native.verb is AdminVerb.SIGNIN_START and session_id is not None:
             self._publish_signin_context(native, entry, session_id=session_id, mint_tip=mint_tip)
             try:
@@ -986,12 +1029,14 @@ class BrainAdmin:
             entry.record_hash,
             account=account,
             session_id=session_id,
-            effective=now,
+            effective=None if physical else now,
+            deferred=physical,
         )
 
     def _activate(self, native: aw.AdminActionV2) -> aw.AdminReply:
         """The ONLY writer of ACCOUNT_ACTIVATE; C13 rules, never a ledger reset."""
         self._files.check()
+        self._runtime.check_account_operation_idle(native.provider_id)
         runtime, provider = self._runtime, native.provider_id
         account, reason = native.account_id, native.switch_reason
         if account is None or reason is None:

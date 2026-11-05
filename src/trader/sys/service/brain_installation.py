@@ -11,6 +11,7 @@ qualification remains a deployment prerequisite, not a caller-supplied flag.
 from __future__ import annotations
 
 import errno
+import hashlib
 import os
 import re
 import stat
@@ -39,6 +40,7 @@ MOUNTINFO: Final = Path("/proc/self/mountinfo")
 FORMAT: Final = "brain.installation.v1"
 MAX_BYTES: Final = 64 * 1024
 _OBSERVATION_CAP: Final = 4096
+_ACCOUNT_OPERATION_TIMEOUT_MAX_MS: Final = 300000
 _DIR_MODE: Final = 0o755
 _FILE_MODE: Final = 0o444
 _MOUNT_FIELDS: Final = 10
@@ -821,3 +823,162 @@ def installed_snapshot(clock: Clock, *, max_age_ms: int) -> InstallationSnapshot
 def installed_specs(clock: Clock, *, max_age_ms: int) -> Mapping[ProviderId, ProviderSpec]:
     """Compatibility API over the same single native retained-copy producer."""
     return installed_snapshot(clock, max_age_ms=max_age_ms).specs
+
+
+def _protected_account_policy() -> bytes:
+    with _parent() as directory:
+        prior = os.stat("account-operation-policy.json", dir_fd=directory, follow_symlinks=False)
+        _file(prior)
+        descriptor = os.open(
+            "account-operation-policy.json",
+            os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC,
+            dir_fd=directory,
+        )
+        try:
+            before = os.fstat(descriptor)
+            _file(before)
+            if _file_identity(prior) != _file_identity(before):
+                raise InstallationUnavailableError("BRAIN_INSTALLATION_FILE_CHANGED")
+            data = bytearray()
+            while len(data) <= MAX_BYTES:
+                part = os.read(descriptor, MAX_BYTES + 1 - len(data))
+                if not part:
+                    break
+                data.extend(part)
+            current = os.stat(
+                "account-operation-policy.json", dir_fd=directory, follow_symlinks=False
+            )
+            if (
+                _file_identity(before) != _file_identity(os.fstat(descriptor))
+                or _file_identity(before) != _file_identity(current)
+                or len(data) != before.st_size
+            ):
+                raise InstallationUnavailableError("BRAIN_INSTALLATION_FILE_CHANGED")
+            return bytes(data)
+        finally:
+            os.close(descriptor)
+
+
+@dataclass(frozen=True, slots=True)
+class AccountOperationPolicySnapshot:
+    """Retained native-reader DATA; constructing this DTO confers no authority."""
+
+    data: bytes
+    installation: InstallationSnapshot
+    policy_sha256: str
+
+
+def decode_account_operation_policy(data: bytes, installation: InstallationSnapshot) -> str:
+    """Strict projection DATA validation; native custody belongs to the fixed reader."""
+    value = _mapping(
+        loads_strict(data),
+        frozenset(
+            {
+                "format",
+                "boot_id",
+                "time_namespace",
+                "published_mono_ns",
+                "installation_projection_sha256",
+                "policy",
+                "policy_sha256",
+            }
+        ),
+    )
+    observed = _mapping(loads_strict(installation.data), _FIELDS)
+    body = _mapping(value["policy"], frozenset({"format", "release", "providers"}))
+    if (
+        canonical_bytes(value) + b"\n" != data
+        or value["format"] != "brain.account-operation.policy.v1"
+        or body["format"] != "brain.account-operation.policy-body.v1"
+        or body["release"] != observed["release"]
+        or (value["boot_id"], value["time_namespace"])
+        != (observed["boot_id"], observed["time_namespace"])
+        or value["installation_projection_sha256"] != hashlib.sha256(installation.data).hexdigest()
+        or value["policy_sha256"] != hashlib.sha256(canonical_bytes(body)).hexdigest()
+        or type(value["published_mono_ns"]) is not int
+        or not 0 <= value["published_mono_ns"] <= MAX_INT64
+    ):
+        raise InstallationUnavailableError("ACCOUNT_OPERATION_POLICY_REFUSED")
+    rows = body["providers"]
+    if type(rows) is not list or len(rows) > len(UID_OF):
+        raise InstallationUnavailableError("ACCOUNT_OPERATION_POLICY_REFUSED")
+    observations = cast("list[dict[str, object]]", observed["observations"])
+    names: list[str] = []
+    fields = frozenset(
+        {
+            "provider_id",
+            "runner_uid",
+            "cli_uid",
+            "cli_version",
+            "tree_pin_sha256",
+            "tree_sha256",
+            "purposes",
+            "account_operation_timeout_ms",
+            "logout_registration_sha256",
+            "verifier_registration_sha256",
+        }
+    )
+    for item in rows:
+        row = _mapping(item, fields)
+        provider = ProviderId(cast("str", row["provider_id"]))
+        native = next(
+            (entry for entry in observations if entry["provider_id"] == provider.value), None
+        )
+        timeout = row["account_operation_timeout_ms"]
+        purposes = row["purposes"]
+        if (
+            native is None
+            or type(timeout) is not int
+            or not 1 <= timeout <= _ACCOUNT_OPERATION_TIMEOUT_MAX_MS
+            or type(purposes) is not list
+            or purposes not in [[], ["LOGOUT"], ["REMOVE"], ["LOGOUT", "REMOVE"]]
+            or any(
+                row[key] != native[key]
+                for key in (
+                    "provider_id",
+                    "runner_uid",
+                    "cli_uid",
+                    "cli_version",
+                    "tree_pin_sha256",
+                    "tree_sha256",
+                )
+            )
+            or type(row["runner_uid"]) is not int
+            or type(row["cli_uid"]) is not int
+            or row["runner_uid"] != UID_OF[provider] + 30
+            or row["cli_uid"] != UID_OF[provider]
+        ):
+            raise InstallationUnavailableError("ACCOUNT_OPERATION_POLICY_REFUSED")
+        for key in ("logout_registration_sha256", "verifier_registration_sha256"):
+            if row[key] is not None:
+                _digest(row[key])
+            elif purposes:
+                raise InstallationUnavailableError("ACCOUNT_OPERATION_POLICY_REFUSED")
+        names.append(provider.value)
+    if names != sorted(set(names)):
+        raise InstallationUnavailableError("ACCOUNT_OPERATION_POLICY_REFUSED")
+    return value["policy_sha256"]
+
+
+def account_operation_policy_snapshot(
+    clock: Clock, *, max_age_ms: int
+) -> AccountOperationPolicySnapshot:
+    """One native protected policy read between identical qualified installation reads."""
+    try:
+        before = installed_snapshot(clock, max_age_ms=max_age_ms)
+        started = clock.monotonic_ns()
+        data = _protected_account_policy()
+        digest = decode_account_operation_policy(data, before)
+        after = installed_snapshot(clock, max_age_ms=max_age_ms)
+        now = clock.monotonic_ns()
+        value = cast("dict[str, object]", loads_strict(data))
+        published = cast("int", value["published_mono_ns"])
+        if (
+            before.data != after.data
+            or now < started
+            or not 0 <= now - published <= max_age_ms * NS_PER_MS
+        ):
+            raise InstallationUnavailableError("ACCOUNT_OPERATION_POLICY_REFUSED")
+        return AccountOperationPolicySnapshot(data, before, digest)
+    except (OSError, ValueError, TypeError, KeyError, StopIteration):
+        raise InstallationUnavailableError("ACCOUNT_OPERATION_POLICY_UNAVAILABLE") from None

@@ -27,6 +27,9 @@ from trader_domain.brain_ids import MAX_INT64, AccountId
 from trader_domain.brain_specs import ProviderSpec, paste_code_accepted
 from trader_domain.brain_wire import (
     AccountCheck,
+    AccountOperationCancelV1,
+    AccountOperationReportV1,
+    AccountOperationRequestV1,
     AccountStatusCheckV1,
     AccountStatusReportV1,
     DeviceCode,
@@ -42,7 +45,7 @@ from trader_domain.brain_wire import (
     SignOut,
 )
 from trader_harness.supervisor import attest_client
-from trader_harness.supervisor.account_control import AccountStatusClient
+from trader_harness.supervisor.account_control import AccountOperationClient, AccountStatusClient
 from trader_harness.supervisor.invocation import InvocationSession, InvocationSessionError
 
 _ENDPOINT: Final = "/run/brain/attestd.sock"
@@ -238,6 +241,11 @@ class StatusTransport(Protocol):
     async def check(self, check: AccountStatusCheckV1) -> AccountStatusReportV1: ...
 
 
+class AccountOperationTransport(Protocol):
+    async def execute(self, request: AccountOperationRequestV1) -> AccountOperationReportV1: ...
+    async def cancel(self, operation_id: str) -> None: ...
+
+
 class SignInTransport(Protocol):
     async def start(self, account_id: str) -> SignInConnection: ...
 
@@ -423,6 +431,13 @@ class _Pair:
     status_report_sent: bool = False
 
 
+@dataclass(slots=True)
+class _AccountOperation:
+    request: AccountOperationRequestV1
+    task: asyncio.Task[AccountOperationReportV1]
+    report: AccountOperationReportV1 | None = None
+
+
 class ControlWorker:
     """One session's sign-in consumer; the existing session remains the sole pump."""
 
@@ -435,6 +450,7 @@ class ControlWorker:
         cancel_timeout_ms: int,
         transport: SignInTransport | None = None,
         status_transport: StatusTransport | None = None,
+        operation_transport: AccountOperationTransport | None = None,
     ) -> None:
         if type(session) is not InvocationSession or type(spec) is not ProviderSpec:
             raise ControlWorkerError("native_control_session_required")
@@ -472,6 +488,20 @@ class ControlWorker:
                 cancel_timeout_ms=cancel_timeout_ms,
             )
         )
+        self._operation_transport = (
+            operation_transport
+            if operation_transport is not None
+            else AccountOperationClient(
+                hello,
+                self._spec,
+                session._clock,  # noqa: SLF001 - Same owned InvocationSession Clock.
+                frame_timeout_ms=frame_timeout_ms,
+                cancel_timeout_ms=cancel_timeout_ms,
+            )
+        )
+        self._operation_start_nonce = hello.start_nonce
+        self._operation: _AccountOperation | None = None
+        self._operation_debt = False
         self._status_debt = False
         self._pair: _Pair | None = None
         self._next: asyncio.Task[LinkFrame] | None = None
@@ -482,7 +512,7 @@ class ControlWorker:
         self._started = self._closed = False
         self.last_refusal: str | None = None
 
-    async def run(self) -> None:
+    async def run(self) -> None:  # noqa: PLR0912 - Single existing pump arbitrates received controls before all outcomes.
         if self._started or self._closed:
             raise ControlWorkerError("control_worker_already_used")
         self._started = True
@@ -500,6 +530,10 @@ class ControlWorker:
                         tasks.add(pair.event)
                 if pair is not None and pair.status is not None:
                     tasks.add(pair.status)
+                if self._operation is not None and not self._operation.task.done():
+                    tasks.add(self._operation.task)
+                elif self._operation is not None and not self._control_ready():
+                    await self._advance_operation()
                 done, _pending = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
                 if stop in done:
                     return
@@ -513,6 +547,7 @@ class ControlWorker:
                         done.clear()  # Do not retain a completed task carrying a pasted code.
                         tasks.clear()
                     self._next = asyncio.create_task(self._session.next_control())
+                await self._advance_operation()
                 await self._advance()
                 done.clear()
                 tasks.clear()
@@ -620,7 +655,7 @@ class ControlWorker:
         if not settled:
             raise ControlWorkerError("signin_cleanup_unconfirmed")
 
-    async def _dispatch(self, frame: LinkFrame) -> None:
+    async def _dispatch(self, frame: LinkFrame) -> None:  # noqa: C901, PLR0912 - Closed legacy plus correlated operation ABI.
         if type(frame) is not LinkFrame:
             raise ControlWorkerError("native_core_control_required")
         try:
@@ -631,6 +666,9 @@ class ControlWorker:
         except (ValueError, TypeError):
             raise ControlWorkerError("core_control_refused") from None
         if frame.verb is LinkVerb.SIGNIN_START and type(body) is SignInStart:
+            if self._operation is not None or self._operation_debt:
+                self.last_refusal = "account_operation_busy_or_unconfirmed"
+                return
             if self._status_debt:
                 self.last_refusal = "status_cleanup_unconfirmed"
                 return
@@ -655,6 +693,10 @@ class ControlWorker:
                 raise ControlWorkerError("signin_code_not_expected")
             pair.code_pending = True
             await pair.stream.code(body.code)
+        elif frame.verb is LinkVerb.SIGNOUT and isinstance(
+            body, (AccountOperationRequestV1, AccountOperationCancelV1)
+        ):
+            await self._operation_control(body)
         elif frame.verb in {LinkVerb.ACCOUNT_CHECK, LinkVerb.SIGNOUT}:
             await self._account_control(frame.verb, body)
         elif frame.verb is LinkVerb.SIGNIN_CANCEL and type(body) is SignInCancel:
@@ -671,6 +713,108 @@ class ControlWorker:
             # No existing Core failure frame for account.check/signout exists.
             # A status or successful sign-out must never be fabricated for them.
             raise ControlWorkerError("unsupported_core_control_abi")
+
+    def _operation_cleanup_held(self) -> bool:
+        return self._operation_debt or self._status_debt
+
+    async def _operation_control(
+        self, body: AccountOperationRequestV1 | AccountOperationCancelV1
+    ) -> None:
+        if isinstance(body, AccountOperationCancelV1):
+            operation = self._operation
+            if operation is None:
+                return
+            expected = operation.request.model_dump(mode="json", warnings="error")
+            cancel = body.model_dump(mode="json", warnings="error")
+            if any(
+                cancel.get(name) != value for name, value in expected.items() if name != "action"
+            ):
+                self.last_refusal = "account_operation_foreign_cancel"
+                return
+            await self._operation_transport.cancel(operation.request.operation_id)
+            return
+        if (
+            body.provider_id != self._spec.provider
+            or body.start_nonce != self._operation_start_nonce
+            or self._operation is not None
+            or self._operation_cleanup_held()
+        ):
+            self.last_refusal = "account_operation_busy_or_unconfirmed"
+            return
+        if self._pair is not None:
+            if self._pair.account_id != body.account_id:
+                self.last_refusal = "account_operation_foreign_signin_busy"
+                return
+            await self._retire_status(self._pair)
+            await self._close_pair()
+            if self._operation_cleanup_held():
+                self.last_refusal = "account_operation_cleanup_unconfirmed"
+                return
+        request = body.model_copy(deep=True)
+        self._operation = _AccountOperation(
+            request, asyncio.create_task(self._operation_transport.execute(request))
+        )
+
+    async def _advance_operation(self) -> None:
+        operation = self._operation
+        if (
+            operation is None
+            or self._operation_debt
+            or self._control_ready()
+            or self._stop.is_set()
+        ):
+            return
+        if operation.report is None:
+            if not operation.task.done():
+                return
+            try:
+                operation.report = operation.task.result()
+            except (OSError, ValueError, RuntimeError, TimeoutError, asyncio.CancelledError):
+                self._operation_debt = True
+                self.last_refusal = "account_operation_cleanup_unconfirmed"
+                return
+        report = operation.report
+        if type(report) is not AccountOperationReportV1:
+            self._operation_debt = True
+            raise ControlWorkerError("account_operation_result_refused")
+        expected = operation.request.model_dump(mode="json", warnings="error")
+        actual = report.result.model_dump(mode="json", warnings="error")
+        if any(
+            actual.get(name) != expected[name]
+            for name in expected.keys()
+            - {
+                "action",
+                "account_operation_version",
+                "boot_id",
+                "time_namespace",
+                "issued_mono_ns",
+                "expires_mono_ns",
+            }
+        ):
+            self._operation_debt = True
+            raise ControlWorkerError("account_operation_result_correlation_refused")
+        if self._control_ready():
+            return
+        await self._session.send_control(LinkFrame(LinkVerb.STATUS_REPORT, report))
+        if self._operation is operation:
+            self._operation = None  # Notification only; Core already owns terminal acceptance.
+
+    async def _retire_operation(self) -> None:
+        operation = self._operation
+        if operation is None:
+            return
+        try:
+            try:
+                await self._operation_transport.cancel(operation.request.operation_id)
+            finally:
+                async with asyncio.timeout(self._cancel_s):
+                    await asyncio.shield(operation.task)
+        except (OSError, ValueError, RuntimeError, TimeoutError, asyncio.CancelledError):
+            self._operation_debt = True
+            self.last_refusal = "account_operation_cleanup_unconfirmed"
+            raise ControlWorkerError("account operation cleanup unconfirmed") from None
+        else:
+            self._operation = None
 
     async def _account_control(self, verb: LinkVerb, body: object) -> None:
         if verb is LinkVerb.ACCOUNT_CHECK and type(body) is AccountStatusCheckV1:
@@ -920,13 +1064,16 @@ class ControlWorker:
         if self._closed:
             return
         try:
-            if self._pair is not None:
-                await self._retire_status(self._pair)
-            await self._close_pair()
-            if self._next is not None:
-                self._next.cancel()
-                await asyncio.gather(self._next, return_exceptions=True)
-                self._next = None
-            self._closed = True
+            await self._retire_operation()
         finally:
-            await self._session.aclose()
+            try:
+                if self._pair is not None:
+                    await self._retire_status(self._pair)
+                await self._close_pair()
+                if self._next is not None:
+                    self._next.cancel()
+                    await asyncio.gather(self._next, return_exceptions=True)
+                    self._next = None
+                self._closed = True
+            finally:
+                await self._session.aclose()

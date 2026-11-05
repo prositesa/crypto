@@ -93,6 +93,7 @@ RUN set -eux; \
         install -d -m 0700 -o "$runner" -g "$runner" "/home/brn/$name"; \
     done
 COPY --chmod=0644 brain_spawn_helper.py brain_root_policy.py brain_release.py /usr/local/lib/trader-vps/
+COPY --chmod=0644 brain_account_operations.py /usr/local/lib/trader-vps/
 COPY --chown=0:0 --chmod=0555 brain_account_homes.py brain_clock_probe.py /usr/local/lib/trader-vps/
 COPY --chmod=0644 brain_startup.py brain_runtime_policy.py brain_startup_coordinator.py /usr/local/lib/trader-vps/
 # The generated frozen context admits only the four hash-locked SafeBox wheels.

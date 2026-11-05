@@ -11,12 +11,13 @@ deadline, CLI execution duration, successful sign-in or official account identit
 from __future__ import annotations
 
 import ctypes
+import fcntl
 import hashlib
 import json
 import os
 import re
 import stat
-from contextlib import ExitStack
+from contextlib import ExitStack, suppress
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Final, Protocol, cast
@@ -49,6 +50,7 @@ from trader_domain.canonical_json import canonical_sha256
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
+    from trader_domain.brain_wire import AccountOperationRequestV1
     from trader_domain.clock import Clock
 
 _ROOT: Final = Path("/run/trader-brain-context")
@@ -225,7 +227,7 @@ class _Directories:
     def __init__(self, category: str) -> None:
         _require(
             condition=os.getuid() == os.geteuid() == _CORE_UID
-            and category in {"calls", "login", "status"}
+            and category in {"calls", "login", "status", "operations"}
         )
         self._stack = ExitStack()
         self._held: list[tuple[Path, int, tuple[int, ...]]] = []
@@ -750,10 +752,19 @@ class AccountContextPublisher:
             self._failed = True
             raise StatusContextIOError from None
 
+    def _publication_clock(self, value: dict[str, object], previous: int | None) -> int | None:
+        current = self.clock.monotonic_ns()
+        _require(
+            condition=current < cast("int", value["expires_mono_ns"])
+            and (previous is None or current >= previous)
+        )
+        return None if previous is None else current
+
     def _publish(self, category: str, name: str, value: dict[str, object]) -> PublishedContext:
         body = _canonical(value) + b"\n"
         _require(condition=0 < len(body) <= _CAP and not self._failed)
         identity = self._measured()
+        previous = cast("int", value["issued_mono_ns"]) if category == "operations" else None
         _require(
             condition=(identity.boot_id, identity.time_namespace)
             == (value["boot_id"], value["time_namespace"])
@@ -781,13 +792,13 @@ class AccountContextPublisher:
             os.fsync(opened)
             directories.check()
             _require(condition=self._measured() == identity)
-            _require(condition=self.clock.monotonic_ns() < cast("int", value["expires_mono_ns"]))
+            previous = self._publication_clock(value, previous)
             _rename_new(directories.fd, temporary, name)
             temporary = None
             os.fsync(directories.fd)
             _require(condition=directories.read(name) == (body, _file_identity(os.fstat(opened))))
             _require(condition=self._measured() == identity)
-            _require(condition=self.clock.monotonic_ns() < cast("int", value["expires_mono_ns"]))
+            previous = self._publication_clock(value, previous)
             return PublishedContext(f"{category}/{name}", hashlib.sha256(body).hexdigest())
         except (OSError, ValueError, RuntimeError):
             self._failed = True
@@ -803,6 +814,365 @@ class AccountContextPublisher:
                 except FileNotFoundError:
                     pass
             directories.close()
+
+    def publish_account_operation_context(self, value: dict[str, object]) -> PublishedContext:
+        """Actual journal-owned operation context; category must already be provisioned."""
+        from trader_domain.brain_records import AccountOperationRecordV1  # noqa: PLC0415
+        from trader_domain.brain_wire import AccountOperationContextV1  # noqa: PLC0415
+
+        AccountOperationContextV1.model_validate_json(_canonical(value))
+        entries = self._entries()
+        intent = next(
+            (entry for entry in entries if entry.record_hash == value.get("intent_record_hash")),
+            None,
+        )
+        _require(condition=intent is not None and type(intent.record) is AccountOperationRecordV1)
+        if intent is None or not isinstance(intent.record, AccountOperationRecordV1):
+            raise _held()
+        record = intent.record
+        _require(
+            condition=record.stage == "INTENT"
+            and all(
+                value.get(name) == getattr(record, name)
+                for name in (
+                    "provider_id",
+                    "account_id",
+                    "request_id",
+                    "purpose",
+                    "operation_id",
+                    "admin_record_hash",
+                    "account_add_record_hash",
+                )
+            )
+        )
+        name = f"context.{record.provider_id.value}.{record.operation_id}.json"
+        return self._publish("operations", name, value)
+
+    def check_operation_context(self, value: dict[str, object], digest: str) -> None:
+        directories = _Directories("operations")
+        try:
+            name = f"context.{value['provider_id']}.{value['operation_id']}.json"
+            found = directories.read(name)
+            raw = _canonical(value) + b"\n"
+            _require(
+                condition=found is not None
+                and found[0] == raw
+                and hashlib.sha256(raw).hexdigest() == digest
+            )
+        finally:
+            directories.close()
+
+    def read_operation_current(self, provider: ProviderId, account: str) -> bytes | None:
+        """Retained protected bytes only, never a caller-supplied ready flag."""
+        from trader_domain.brain_wire import SignOut  # noqa: PLC0415
+
+        _require(condition=type(provider) is ProviderId)
+        SignOut.model_validate({"account_id": account}, strict=True)
+        directories = _Directories("operations")
+        try:
+            found = directories.read(f"current.{provider.value}.{account}.json")
+            return None if found is None else found[0]
+        finally:
+            directories.close()
+
+    def retire_operation(
+        self, request: AccountOperationRequestV1, *, expected: bytes | None
+    ) -> None:
+        """Remove only this journal-owned operation's native permits, even after IO failure.
+
+        Revocation is not a claimed journal stage. Context removal precedes current removal;
+        every completed unlink is directory-fsynced and tied to a held guarded inode.
+        """
+        from trader_domain.brain_records import AccountOperationRecordV1  # noqa: PLC0415
+        from trader_domain.brain_wire import AccountOperationRequestV1  # noqa: PLC0415
+
+        _require(condition=type(request) is AccountOperationRequestV1)
+        request = AccountOperationRequestV1.model_validate_json(request.model_dump_json())
+        _require(condition=type(self.journal) is BrainJournal)
+        entries = tuple(read_entry(entry.line()) for entry in self.journal.replay())
+        publication = next(
+            (entry for entry in entries if entry.record_hash == request.publication_record_hash),
+            None,
+        )
+        _require(
+            condition=publication is not None
+            and type(publication.record) is AccountOperationRecordV1
+            and publication.record.stage == "PUBLISHED"
+            and publication.record.operation_id == request.operation_id
+            and publication.record.context_sha256 == request.context_sha256
+            and publication.record.previous_operation_record_hash == request.intent_record_hash
+        )
+        if publication is None or not isinstance(publication.record, AccountOperationRecordV1):
+            raise _held()
+        _require(
+            condition=all(
+                getattr(publication.record, key) == getattr(request, key)
+                for key in (
+                    "provider_id",
+                    "account_id",
+                    "purpose",
+                    "request_id",
+                    "operation_id",
+                    "admin_record_hash",
+                    "start_nonce",
+                )
+            )
+        )
+        with ExitStack() as stack:
+            directories = _Directories("operations")
+            stack.callback(directories.close)
+            fcntl.flock(directories.fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            context_name = f"context.{request.provider_id.value}.{request.operation_id}.json"
+            context = _recovery_candidate(directories, context_name, stack)
+            if context is not None:
+                _require(
+                    condition=hashlib.sha256(context.data).hexdigest() == request.context_sha256
+                )
+                # Generic held-inode unlink mechanics; no STATUS purpose or permit is used.
+                _remove_status(directories, context)
+            current_name = f"current.{request.provider_id.value}.{request.account_id}.json"
+            current = _recovery_candidate(directories, current_name, stack)
+            if current is not None:
+                value = cast("dict[str, object]", json.loads(current.data))
+                _require(condition=_canonical(value) + b"\n" == current.data)
+                actual = AccountOperationRequestV1.model_validate_json(
+                    _canonical(cast("dict[str, object]", value["request"]))
+                )
+                if actual == request:
+                    _require(condition=expected is not None and current.data == expected)
+                    _remove_status(directories, current)
+                # A different current operation is never overwritten or removed.
+            os.fsync(directories.fd)
+            _require(condition=directories.read(context_name) is None)
+
+    def check_operation_retired(self, request: AccountOperationRequestV1) -> None:
+        """Native absence proof only; never authorizes a RUN or an effect."""
+        from trader_domain.brain_wire import AccountOperationRequestV1  # noqa: PLC0415
+
+        _require(condition=type(request) is AccountOperationRequestV1)
+        directories = _Directories("operations")
+        try:
+            fcntl.flock(directories.fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            _require(
+                condition=directories.read(
+                    f"context.{request.provider_id.value}.{request.operation_id}.json"
+                )
+                is None
+            )
+            current = directories.read(
+                f"current.{request.provider_id.value}.{request.account_id}.json"
+            )
+            if current is not None:
+                value = cast("dict[str, object]", json.loads(current[0]))
+                _require(condition=_canonical(value) + b"\n" == current[0])
+                actual = AccountOperationRequestV1.model_validate_json(
+                    _canonical(cast("dict[str, object]", value["request"]))
+                )
+                _require(condition=actual != request or value.get("stage") == "TERMINAL")
+            os.fsync(directories.fd)
+            directories.check()
+        finally:
+            directories.close()
+
+    def publish_operation_current(  # noqa: PLR0912, PLR0915 -- Full journal/context/native publication and unconditional FD cleanup.
+        self, value: dict[str, object], *, expected: bytes | None
+    ) -> bytes:
+        """Durable journal stage FIRST, guarded atomic witness replacement SECOND."""
+        from trader_domain.brain_records import AccountOperationRecordV1  # noqa: PLC0415
+
+        entries = self._entries()
+        _require(
+            condition=set(value)
+            == {
+                "format",
+                "request",
+                "account_add_record_hash",
+                "context_sha256",
+                "publication_record_hash",
+                "core_dispatch_claim_sha256",
+                "stage",
+                "boot_id",
+                "time_namespace",
+                "issued_mono_ns",
+                "expires_mono_ns",
+                "budget_policy_sha256",
+                "installation_sha256",
+            }
+            and value["format"] == "brain.account-operation.current-witness.v1"
+        )
+        request = value["request"]
+        _require(condition=type(request) is dict)
+        from trader_domain.brain_wire import AccountOperationRequestV1  # noqa: PLC0415
+
+        native_request = AccountOperationRequestV1.model_validate_json(
+            _canonical(cast("dict[str, object]", request))
+        )
+        provider, account = native_request.provider_id, native_request.account_id
+        publication = next(
+            (
+                entry
+                for entry in entries
+                if entry.record_hash == native_request.publication_record_hash
+            ),
+            None,
+        )
+        intent = next(
+            (entry for entry in entries if entry.record_hash == native_request.intent_record_hash),
+            None,
+        )
+        _require(condition=publication is not None and intent is not None)
+        if publication is None or intent is None:
+            raise _held()
+        _require(
+            condition=type(publication.record) is AccountOperationRecordV1
+            and type(intent.record) is AccountOperationRecordV1
+        )
+        if not isinstance(publication.record, AccountOperationRecordV1) or not isinstance(
+            intent.record, AccountOperationRecordV1
+        ):
+            raise _held()
+        _require(
+            condition=publication.record.stage == "PUBLISHED"
+            and intent.record.stage == "INTENT"
+            and publication.record.previous_operation_record_hash == intent.record_hash
+            and entries.index(intent) < entries.index(publication)
+            and publication.record.context_sha256 == native_request.context_sha256
+            and publication.record.start_nonce == native_request.start_nonce
+            and publication.record.budget_policy_sha256 == value["budget_policy_sha256"]
+            and publication.record.installation_sha256 == value["installation_sha256"]
+        )
+        for record in (intent.record, publication.record):
+            _require(
+                condition=all(
+                    getattr(record, key) == getattr(native_request, key)
+                    for key in (
+                        "provider_id",
+                        "account_id",
+                        "request_id",
+                        "purpose",
+                        "operation_id",
+                        "admin_record_hash",
+                    )
+                )
+            )
+        stage_hash = value["core_dispatch_claim_sha256"] or value["publication_record_hash"]
+        stage = next((entry for entry in entries if entry.record_hash == stage_hash), None)
+        _require(condition=stage is not None and type(stage.record) is AccountOperationRecordV1)
+        if stage is None or not isinstance(stage.record, AccountOperationRecordV1):
+            raise _held()
+        _require(condition=stage.record.operation_id == native_request.operation_id)
+        if value["core_dispatch_claim_sha256"] is not None:
+            _require(
+                condition=stage.record.stage == "DISPATCH_CLAIMED"
+                and stage.record.request == native_request
+                and entries.index(publication) < entries.index(stage)
+            )
+        # Retirement witnesses are backed by the newest durable operation record,
+        # not an old claim's ACTIVE stage.
+        related = [
+            entry
+            for entry in entries
+            if isinstance(entry.record, AccountOperationRecordV1)
+            and entry.record.operation_id == stage.record.operation_id
+        ]
+        _require(
+            condition=bool(related)
+            and cast("AccountOperationRecordV1", related[-1].record).stage == value["stage"]
+        )
+        raw = _canonical(value) + b"\n"
+        _require(condition=0 < len(raw) <= _CAP)
+        name = f"current.{provider.value}.{account}.json"
+        directories = _Directories("operations")
+        temporary: str | None = None
+        opened: int | None = None
+        owned: tuple[int, int] | None = None
+        try:
+            fcntl.flock(directories.fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            found_context = directories.read(
+                f"context.{provider.value}.{native_request.operation_id}.json"
+            )
+            _require(condition=found_context is not None)
+            if found_context is None:
+                raise _held()
+            context_raw = found_context[0]
+            context = cast("dict[str, object]", json.loads(context_raw))
+            _require(
+                condition=_canonical(context) + b"\n" == context_raw
+                and hashlib.sha256(context_raw).hexdigest() == native_request.context_sha256
+            )
+            _require(
+                condition=all(
+                    value[key] == context[key]
+                    for key in (
+                        "account_add_record_hash",
+                        "boot_id",
+                        "time_namespace",
+                        "issued_mono_ns",
+                        "expires_mono_ns",
+                        "budget_policy_sha256",
+                        "installation_sha256",
+                    )
+                )
+            )
+            _require(
+                condition=all(
+                    getattr(native_request, key) == context[key]
+                    for key in (
+                        "provider_id",
+                        "account_id",
+                        "request_id",
+                        "purpose",
+                        "operation_id",
+                        "admin_record_hash",
+                        "intent_record_hash",
+                        "start_nonce",
+                        "boot_id",
+                        "time_namespace",
+                        "issued_mono_ns",
+                        "expires_mono_ns",
+                    )
+                )
+            )
+            previous = directories.read(name)
+            _require(condition=(None if previous is None else previous[0]) == expected)
+            temporary = f".operation.{os.getpid()}.{os.urandom(_TEMP_NONCE_BYTES).hex()}"
+            opened = os.open(temporary, _NEW, _TEMP_MODE, dir_fd=directories.fd)
+            info = os.fstat(opened)
+            owned = info.st_dev, info.st_ino
+            _require(
+                condition=stat.S_ISREG(info.st_mode)
+                and info.st_nlink == 1
+                and (info.st_uid, info.st_gid) == (_CORE_UID, _CORE_UID)
+            )
+            _write_all(opened, raw)
+            os.fchmod(opened, _FILE_MODE)
+            os.fsync(opened)
+            directories.check()
+            _require(condition=directories.read(name) == previous)
+            os.replace(temporary, name, src_dir_fd=directories.fd, dst_dir_fd=directories.fd)
+            temporary = None
+            os.fsync(directories.fd)
+            _require(condition=directories.read(name) == (raw, _file_identity(os.fstat(opened))))
+        except (OSError, ValueError, RuntimeError):
+            self._failed = True
+            raise _held() from None
+        else:
+            return raw
+        finally:
+            try:
+                if opened is not None:
+                    os.close(opened)
+            finally:
+                try:
+                    if temporary is not None and owned is not None:
+                        with suppress(FileNotFoundError):
+                            current = os.stat(
+                                temporary, dir_fd=directories.fd, follow_symlinks=False
+                            )
+                            if (current.st_dev, current.st_ino) == owned:
+                                os.unlink(temporary, dir_fd=directories.fd)
+                finally:
+                    directories.close()
 
     def publish_invocation(
         self, frame: BrainInvocationV1, dispatch: JournalEntry, invocation: JournalEntry

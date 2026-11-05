@@ -17,12 +17,13 @@ ACCOUNT_ACTIVATE (static call-site test); the QUOTA/SIGN_IN handlers have no swi
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
-from typing import TYPE_CHECKING, Final
+from typing import TYPE_CHECKING, Final, cast
 
 from trader.agent.brain.journal import BrainJournal, JournalBrokenError
 from trader_domain.brain_ids import ACCOUNT_PREFIX, SIGNIN_SESSION_PREFIX
 from trader_domain.brain_records import (
     GENESIS_HASH,
+    AccountOperationRecordV1,
     AdminVerb,
     BrainAdminRecord,
     BrainAdminRecordV2,
@@ -31,6 +32,7 @@ from trader_domain.brain_records import (
     ProviderStateRecord,
     SwitchReason,
     read_entry,
+    verify_chain,
 )
 from trader_domain.canonical_json import canonical_sha256, content_id
 from trader_domain.clock import NS_PER_S
@@ -180,6 +182,166 @@ class _Projection:
             self.waiting[provider] = (len(history) - 1, old.account_id)
 
 
+def _remove_retry_completion(  # noqa: C901, PLR0911, PLR0912 -- Complete ordered prefix/lineage refusal, no supplied approval flag.
+    entries: tuple[JournalEntry, ...],
+    provider: ProviderId,
+    account: str,
+    added_hash: str,
+) -> JournalEntry | None:
+    """Pure prefix-derived eligibility, never a supplied ready/result DTO.
+
+    The live writer calls fresh AccountBook.of(actualJournal). A retry is consumed
+    by its new HUMAN record; another needs that attempt's own native completion.
+    """
+    try:
+        native = verify_chain(tuple(entry.line() for entry in entries))
+    except (ValueError, TypeError):
+        return None
+    by_hash = {entry.record_hash: (index, entry) for index, entry in enumerate(native)}
+    additions = by_hash.get(added_hash)
+    if additions is None:
+        return None
+    add_index, addition = additions
+    if (
+        not isinstance(addition.record, _ADMIN_TYPES)
+        or type(addition.record) not in _ADMIN_TYPES
+        or addition.record.verb is not AdminVerb.ACCOUNT_ADD
+    ):
+        return None
+    if (addition.record.provider_id, addition.record.account_id) != (provider, account):
+        return None
+    humans = [
+        (index, entry)
+        for index, entry in enumerate(native)
+        if isinstance(entry.record, _ADMIN_TYPES)
+        and type(entry.record) in _ADMIN_TYPES
+        and (entry.record.provider_id, entry.record.account_id) == (provider, account)
+    ]
+    if not humans:
+        return None
+    human_index, human = humans[-1]
+    if not isinstance(human.record, _ADMIN_TYPES):
+        return None
+    if human.record.verb is not AdminVerb.ACCOUNT_REMOVE or add_index >= human_index:
+        return None
+    operations = [
+        (index, entry)
+        for index, entry in enumerate(native)
+        if isinstance(entry.record, AccountOperationRecordV1)
+        and type(entry.record) is AccountOperationRecordV1
+        and (entry.record.provider_id, entry.record.account_id) == (provider, account)
+        and index > human_index
+    ]
+    if not operations:
+        return None
+    terminal_index, terminal = operations[-1]
+    record = terminal.record
+    if not isinstance(record, AccountOperationRecordV1):
+        return None
+    if tuple(cast("AccountOperationRecordV1", entry.record).stage for _, entry in operations) != (
+        "INTENT",
+        "PUBLISHED",
+        "DISPATCH_CLAIMED",
+        "TERMINAL",
+    ):
+        return None
+    if any(
+        cast("AccountOperationRecordV1", entry.record).operation_id != record.operation_id
+        or cast("AccountOperationRecordV1", entry.record).admin_record_hash != human.record_hash
+        for _, entry in operations
+    ):
+        return None
+    result, request = record.result, record.request
+    if (
+        record.stage != "TERMINAL"
+        or result is None
+        or request is None
+        or record.purpose != "REMOVE"
+        or record.admin_record_hash != human.record_hash
+        or record.account_add_record_hash != added_hash
+        or result.cleanup != "NOT_STARTED"
+        or result.effect != "NONE_PROVEN"
+        or result.disposition not in {"REFUSED", "CANCELLED"}
+        or result.phases
+        or result.root_claim_id is not None
+        or result.root_claim_sha256 is not None
+        or result.home_outcome != "UNCHANGED"
+    ):
+        return None
+    anchors = [
+        by_hash.get(digest)
+        for digest in (
+            request.intent_record_hash,
+            request.publication_record_hash,
+            result.core_dispatch_claim_sha256,
+        )
+    ]
+    if any(item is None for item in anchors):
+        return None
+    intent_item, publication_item, claim_item = anchors
+    if intent_item is None or publication_item is None or claim_item is None:
+        return None
+    intent_index, intent = intent_item
+    publication_index, publication = publication_item
+    claim_index, claim = claim_item
+    if not human_index < intent_index < publication_index < claim_index < terminal_index:
+        return None
+    expected_id = canonical_sha256(
+        {
+            "format": "brain.account-operation.id.v1",
+            "purpose": "REMOVE",
+            "provider_id": provider.value,
+            "account_id": account,
+            "request_id": record.request_id,
+            "admin_record_hash": human.record_hash,
+            "account_add_record_hash": added_hash,
+        }
+    )
+    if request.operation_id != record.operation_id or record.operation_id != expected_id:
+        return None
+    expected_stages = ("INTENT", "PUBLISHED", "DISPATCH_CLAIMED")
+    for entry, stage in zip((intent, publication, claim), expected_stages, strict=True):
+        part = entry.record
+        if type(part) is not AccountOperationRecordV1 or part.stage != stage:
+            return None
+        if any(
+            getattr(part, key) != getattr(record, key)
+            for key in (
+                "provider_id",
+                "account_id",
+                "purpose",
+                "request_id",
+                "operation_id",
+                "admin_record_hash",
+                "account_add_record_hash",
+            )
+        ):
+            return None
+    debit = claim.record
+    published = publication.record
+    if not isinstance(debit, AccountOperationRecordV1) or not isinstance(
+        published, AccountOperationRecordV1
+    ):
+        return None
+    if (
+        debit.request != request
+        or debit.previous_operation_record_hash != publication.record_hash
+        or published.previous_operation_record_hash != intent.record_hash
+        or record.previous_operation_record_hash != claim.record_hash
+        or published.context_sha256 != request.context_sha256
+        or published.start_nonce != request.start_nonce
+        or any(
+            getattr(part.record, key) != getattr(record, key)
+            for part in (publication, claim)
+            for key in ("budget_policy_sha256", "installation_sha256")
+        )
+    ):
+        return None
+    # Full result/request correlation is also enforced by the native record codec;
+    # revalidate above through verify_chain instead of trusting model instances.
+    return terminal
+
+
 class AccountBook:
     """Immutable projection of one consistent native journal prefix."""
 
@@ -190,7 +352,7 @@ class AccountBook:
             raise JournalBrokenError
         self._entries = entries
         projection = _Projection()
-        for entry in entries:
+        for index, entry in enumerate(entries):
             record = entry.record
             if isinstance(record, ProviderStateRecord):
                 projection.state(record)
@@ -200,6 +362,21 @@ class AccountBook:
                 and record.provider_id is not None
             ):
                 if record.verb in {AdminVerb.ACCOUNT_ADD, AdminVerb.ACCOUNT_REMOVE}:
+                    existing = projection.accounts.get((record.provider_id, _account(record)))
+                    if (
+                        record.verb is AdminVerb.ACCOUNT_REMOVE
+                        and existing is not None
+                        and existing.removed_utc_ns is not None
+                        and _remove_retry_completion(
+                            entries[:index],
+                            record.provider_id,
+                            existing.account_id,
+                            existing.added_hash,
+                        )
+                        is not None
+                    ):
+                        # Immutable tombstone/history; new HUMAN consumes prior eligibility.
+                        continue
                     projection.account(entry, record, record.provider_id)
                 elif record.verb is AdminVerb.ACCOUNT_ACTIVATE:
                     projection.activate(entry, record, record.provider_id)
@@ -227,6 +404,13 @@ class AccountBook:
 
     def account(self, provider: ProviderId, account_id: str) -> AccountRow | None:
         return self._accounts.get((provider, account_id))
+
+    def remove_retry_completion(self, provider: ProviderId, account: str) -> JournalEntry | None:
+        """Read the narrow actual-prefix fact; this DATA is not actuation authority."""
+        row = self.account(provider, account)
+        if row is None or row.removed_utc_ns is None:
+            return None
+        return _remove_retry_completion(self._entries, provider, account, row.added_hash)
 
     def activations(self, provider: ProviderId) -> tuple[Activation, ...]:
         return self._activations.get(provider, ())

@@ -29,6 +29,9 @@ from typing import TYPE_CHECKING, Final, Protocol, cast
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
+    from deploy.router import brain_account_operations as operations
+    from deploy.router.brain_root_policy import RootPolicy
+
 CONTEXT_ROOT: Final = Path("/run/trader-brain-context")
 CATALOG_ROOT: Final = Path("/data/brain/account-homes")
 HOME_ROOT: Final = Path("/home/ai")
@@ -832,6 +835,23 @@ def _chain(context: AccountContext, *, create: bool) -> tuple[_DirectoryBinding,
         raise
 
 
+def _owned_operation_policy(value: object, owner: AccountHomes) -> RootPolicy:
+    modules = (
+        sys.modules.get("brain_root_policy"),
+        sys.modules.get("deploy.router.brain_root_policy"),
+    )
+    if (
+        type(owner) is not AccountHomes
+        or not any(
+            module is not None and type(value) is getattr(module, "RootPolicy", None)
+            for module in modules
+        )
+        or getattr(value, "account_homes", None) is not owner
+    ):
+        raise AccountHeldError("ACCOUNT_OPERATION_ROOT_POLICY_OWNER_REQUIRED")
+    return cast("RootPolicy", value)
+
+
 class AccountHomes:
     """Native root owner, instantiated by fixed IMAGE composition, never IPC fields."""
 
@@ -1072,3 +1092,48 @@ class AccountHomes:
             os.close(homes)
             os.close(root)
         return identity
+
+    def resolve_account_operation(
+        self,
+        request: operations.OwnedAccountOperationLaunch,
+        actualnativepeer: tuple[int, int, int],
+        currentcontext: object,
+    ) -> operations.AccountOperationLease:
+        """Resolve only the exact RootPolicy-owned operation against native files."""
+        if currentcontext is not None:
+            raise AccountHeldError("ACCOUNT_OPERATION_CALLER_CONTEXT_REFUSED")
+        policy = _owned_operation_policy(getattr(request, "policy", None), self)
+        module = policy.operation_module
+        if (
+            type(request) is not module.OwnedAccountOperationLaunch
+            or policy.account_homes is not self
+        ):
+            raise AccountHeldError("ACCOUNT_OPERATION_ROOT_FACTORY_REQUIRED")
+        return cast(
+            "operations.AccountOperationLease",
+            module.resolve_lease(self, request, actualnativepeer),
+        )
+
+    def require_operation_current(
+        self, lease: operations.AccountOperationLease, phase: str
+    ) -> None:
+        if type(phase) is not str or not phase:
+            raise AccountHeldError("ACCOUNT_OPERATION_PHASE_REQUIRED")
+        policy = _owned_operation_policy(lease.launch.policy, self)
+        module = policy.operation_module
+        if type(lease) is not module.AccountOperationLease or lease.owner is not self:
+            raise AccountHeldError("ACCOUNT_OPERATION_OWNED_LEASE_REQUIRED")
+        context, _witness = module.read_current(self, lease.launch)
+        stamp = self._stamp()
+        if context != lease.context or stamp.monotonic_ns < lease.last:
+            raise AccountHeldError("ACCOUNT_OPERATION_CLOCK_OR_CONTEXT_CHANGED")
+        lease.last = stamp.monotonic_ns
+
+    def claim_account_operation(
+        self, lease: operations.AccountOperationLease
+    ) -> operations.RootAccountClaim:
+        policy = _owned_operation_policy(lease.launch.policy, self)
+        module = policy.operation_module
+        if type(lease) is not module.AccountOperationLease or lease.owner is not self:
+            raise AccountHeldError("ACCOUNT_OPERATION_OWNED_LEASE_REQUIRED")
+        return cast("operations.RootAccountClaim", module.claim_lease(lease))

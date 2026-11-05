@@ -8,16 +8,25 @@ import socket
 import stat
 import struct
 import sys
-from typing import NamedTuple
+from typing import NamedTuple, cast
 
 from trader.agent.brain.runtime import BrainRuntime
+from trader.sys.service.brain_account_operation import AccountOperationOwner
 from trader.sys.service.brain_status_current import CoreStatusCurrentProducer
 from trader.sys.service.brain_status_framing import _chunk, _exact
 from trader.sys.service.brain_status_query import _CAP, StatusCurrentQuery, _require
 from trader.sys.service.server import REQUEST_TIMEOUT_S
+from trader_domain.brain_wire import (
+    AccountOperationCancelAckV1,
+    AccountOperationRequestV1,
+    AccountOperationResultV1,
+    WireModel,
+)
+from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.health_wire import FRAME_HEADER_BYTES
 
 _CORE_UID, _ATTESTD_UID = 1001, 1120
+_NONCE_HEX_LEN = 32
 _PEER = struct.Struct("3i")
 
 
@@ -57,6 +66,7 @@ class StatusCurrentRpc:
         self._acceptor: asyncio.Task[None] | None = None
         self._active: tuple[asyncio.Task[None], socket.socket] | None = None
         self._closed = False
+        self._account_operations: AccountOperationOwner | None = None
 
     def _native(self, listener: socket.socket) -> tuple[int, ...]:
         _require(condition=sys.platform == "linux" and os.geteuid() == _CORE_UID)
@@ -97,8 +107,76 @@ class StatusCurrentRpc:
             # Every accepted FD is now closed or owned before yielding/cancellation.
             await asyncio.sleep(0)
 
-    def _query(self, data: bytes) -> bytes:
-        return self._query_owner.query(data)
+    def bind_account_operations(self, owner: AccountOperationOwner) -> None:
+        _require(
+            condition=type(owner) is AccountOperationOwner
+            and owner.runtime is self._runtime
+            and owner.contexts is self._producer._contexts  # noqa: SLF001 -- Same actual protected publisher used by STATUS, no new identity port.
+            and self._account_operations is None
+            and not self._closed
+        )
+        self._account_operations = owner
+
+    def _query(self, data: bytes, peer: socket.socket | None = None) -> bytes:
+        value = loads_strict(data)
+        if type(value) is not dict or not str(value.get("format", "")).startswith(
+            "brain.account-operation."
+        ):
+            return self._query_owner.query(data)
+        _require(condition=canonical_bytes(value) == data and len(data) <= _CAP)
+        _require(condition=peer is not None and peer_identity(peer).uid == _ATTESTD_UID)
+        owner = self._account_operations
+        _require(condition=owner is not None and not self._closed)
+        if owner is None or peer is None:
+            raise ValueError("ACCOUNT_OPERATION_RPC_REFUSED")
+        nonce = value.get("nonce")
+        _require(
+            condition=type(nonce) is str
+            and len(nonce) == _NONCE_HEX_LEN
+            and all(char in "0123456789abcdef" for char in nonce)
+        )
+        nonce = cast("str", nonce)
+        reply: WireModel
+        fmt = value.get("format")
+        if fmt == "brain.account-operation.complete.request.v1":
+            _require(condition=set(value) == {"format", "nonce", "result"})
+            result = AccountOperationResultV1.model_validate_json(canonical_bytes(value["result"]))
+            reply = owner.complete(peer, result, nonce)
+        else:
+            _require(
+                condition=set(value)
+                == (
+                    {"format", "nonce", "request", "reason"}
+                    if fmt == "brain.account-operation.cancel.request.v1"
+                    else {"format", "nonce", "request"}
+                )
+            )
+            request = AccountOperationRequestV1.model_validate_json(
+                canonical_bytes(value["request"])
+            )
+            if fmt == "brain.account-operation.current.request.v1":
+                reply = owner.current(request, nonce)
+            elif fmt == "brain.account-operation.claim.request.v1":
+                reply = owner.claim(request, nonce)
+            elif fmt == "brain.account-operation.cancel.request.v1":
+                _require(
+                    condition=type(value["reason"]) is str
+                    and value["reason"]
+                    in {"CANCELLED", "DEADLINE", "SESSION_ENDED", "ACCOUNT_REVOKED"}
+                )
+                retained = owner.cancel_request(request, value["reason"])
+                reply = AccountOperationCancelAckV1(
+                    format="brain.account-operation.cancel.reply.v1",
+                    nonce=nonce,
+                    operation_id=request.operation_id,
+                    state="RETAINED_REVOKED" if retained else "REVOKED",
+                    root_cleanup="NOT_ASSERTED",
+                )
+            else:
+                raise ValueError("ACCOUNT_OPERATION_RPC_REFUSED")
+        body = canonical_bytes(reply.model_dump(mode="json"))
+        _require(condition=len(body) <= _CAP)
+        return len(body).to_bytes(FRAME_HEADER_BYTES, "big") + body
 
     async def _serve(self, peer: socket.socket, deadline: float) -> None:
         try:
@@ -114,7 +192,7 @@ class StatusCurrentRpc:
                 _require(condition=0 < size <= _CAP)
                 data = await _exact(peer, size)
                 _require(condition=await _chunk(peer, 1) == b"")
-                result = self._query(data)
+                result = self._query(data, peer)
                 _require(
                     condition=loop.time() < deadline
                     and not self._closed

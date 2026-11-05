@@ -8,16 +8,27 @@ import os
 import signal
 import socket
 import struct
+import sys
+import tempfile
+from dataclasses import replace
 from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pytest
 
+from tests.safebox.attestd.test_accounts import SyntheticAccounts, bound, decode, row
+from tests.safebox.attestd.test_slots import profiles
 from trader_safebox.attestd import helper_client as owner
+from trader_safebox.attestd.execution import AccountBinding
+from trader_safebox.attestd.render import render_prompt
+from trader_safebox.attestd.status_protocol import StatusNotStartedError
 from trader_safebox.vault.clock import SystemClock
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
+
+    from trader_safebox.attestd.protocol import BoundCall
+    from trader_safebox.attestd.spawn_profile import LaunchProfile
 
 
 def frame(value: dict[str, object]) -> bytes:
@@ -364,3 +375,308 @@ def test_receipt_json_refuses_duplicates_wrong_shape_and_nonfinite(
             await owner._frame(pair[0], owner.now(clock) + 1_000_000_000, clock)
 
     asyncio.run(run())
+
+
+# These socketpair/connection ports are DATA transport seams, not Root admission.
+# Production _connect authentication remains unchanged and has its native denial test.
+@pytest.mark.parametrize("caller_cancelled", [False, True])
+def test_owned_local_no_write_refusal_preserves_error_or_caller_cancel_without_hold(
+    pair: tuple[socket.socket, socket.socket],
+    monkeypatch: pytest.MonkeyPatch,
+    caller_cancelled: bool,
+) -> None:
+    async def exercise() -> None:
+        native = client()
+        entered, release = asyncio.Event(), asyncio.Event()
+        original = StatusNotStartedError("DATA local fence before any request write")
+
+        async def connect_data(_deadline: int) -> socket.socket:
+            return pair[0]
+
+        async def revalidate() -> None:
+            entered.set()
+            await release.wait()
+            raise original
+
+        monkeypatch.setattr(native, "_connect", connect_data)
+        pending = asyncio.create_task(
+            native._start(b"{}", owner.HandoffKind.CALL, 1000, revalidate)
+        )
+        try:
+            async with asyncio.timeout(3):
+                await entered.wait()
+                with pytest.raises(BlockingIOError):
+                    pair[1].recv(1)
+                if caller_cancelled:
+                    pending.cancel()
+                    await asyncio.sleep(0)  # Let _start hand its real grant to abandonment.
+                release.set()
+                if caller_cancelled:
+                    with pytest.raises(asyncio.CancelledError):
+                        await pending
+                else:
+                    with pytest.raises(StatusNotStartedError) as caught:
+                        await pending
+                    assert caught.value is original
+                assert await asyncio.get_running_loop().sock_recv(pair[1], 1) == b""
+            assert pair[0].fileno() == -1
+            assert not native._held
+            assert not native._pending_starts
+        finally:
+            release.set()
+            await asyncio.gather(pending, return_exceptions=True)
+
+    asyncio.run(exercise())
+
+
+@pytest.mark.parametrize("fault", ["generic", "partial-send", "post-send", "unowned"])
+def test_no_start_exception_cannot_bypass_unknown_or_written_request_debt(
+    pair: tuple[socket.socket, socket.socket],
+    monkeypatch: pytest.MonkeyPatch,
+    fault: str,
+) -> None:
+    async def exercise() -> None:
+        native = client()
+        original = StatusNotStartedError("DATA typed error outside owned local fence")
+
+        async def connect_data(_deadline: int) -> socket.socket:
+            return pair[0]
+
+        async def revalidate() -> None:
+            if fault == "generic":
+                raise ValueError("DATA generic local failure is not no-start proof")
+            if fault == "unowned":
+                raise original
+
+        async def receive_data(*_args: object, **_kwargs: object) -> tuple[int, ...]:
+            raise original
+
+        monkeypatch.setattr(native, "_connect", connect_data)
+        monkeypatch.setattr(owner, "receive_handoff", receive_data)
+        loop = asyncio.get_running_loop()
+        actual_send = loop.sock_sendall
+
+        async def partial_send(connection: socket.socket, data: bytes) -> None:
+            await actual_send(connection, data[:1])
+            raise original
+
+        if fault == "partial-send":
+            monkeypatch.setattr(loop, "sock_sendall", partial_send)
+        start = native._grant if fault == "unowned" else native._start
+        with pytest.raises(ValueError, match="DATA"):
+            await start(b"{}", owner.HandoffKind.CALL, 1000, revalidate)
+        assert native._held
+        assert pair[0].fileno() == -1
+        data = await loop.sock_recv(pair[1], 100)
+        assert data == (
+            b"\x00" if fault == "partial-send" else frame({}) if fault == "post-send" else b""
+        )
+        assert not native._pending_starts
+
+    asyncio.run(exercise())
+
+
+def test_abandon_cannot_borrow_unrecorded_typed_no_start_or_clear_existing_hold() -> None:
+    async def exercise() -> None:
+        native = client()
+        original = StatusNotStartedError("DATA unowned pending task")
+
+        async def foreign_pending() -> owner.HelperSession:
+            raise original
+
+        pending = asyncio.create_task(foreign_pending())
+        await asyncio.gather(pending, return_exceptions=True)
+        with pytest.raises(StatusNotStartedError) as caught:
+            await native._abandon_start(pending)
+        assert caught.value is original
+        assert native._held
+        called = False
+
+        async def revalidate() -> None:
+            nonlocal called
+            called = True
+
+        with pytest.raises(owner.HelperHeldError):
+            await native._start(b"{}", owner.HandoffKind.CALL, 1000, revalidate)
+        assert not called
+        assert native._held
+        assert not native._pending_starts
+
+    asyncio.run(exercise())
+
+
+async def _root_authenticated_local_no_start_case(caller_cancelled: bool) -> None:  # noqa: PLR0915 - Keep owned socket, task and directory cleanup together.
+    """Actual Root peer/socket custody and zero-write only; no UID1120/CLI approval."""
+    if sys.platform != "linux" or os.geteuid() != 0 or os.getegid() != 0:
+        raise RuntimeError("native isolated Root fixture required")
+    if os.uname().machine != "x86_64" or not Path("/.dockerenv").is_file():  # noqa: ASYNC240 - Explicit isolated Root fixture setup.
+        raise RuntimeError("native x86 Docker fixture required")
+    root = Path(tempfile.mkdtemp(prefix="helper-no-start-", dir="/run"))
+    root.chmod(0o755)  # noqa: ASYNC240 - Synchronous owned Root fixture setup.
+    endpoint = root / "helper.sock"
+    listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    patcher = pytest.MonkeyPatch()
+    accepted: socket.socket | None = None
+    pending: asyncio.Task[owner.HelperSession] | None = None
+    release = asyncio.Event()
+    try:
+        listener.bind(str(endpoint))
+        os.chown(endpoint, 0, 1120)
+        endpoint.chmod(0o660)
+        listener.listen(1)
+        listener.settimeout(0.0)
+        patcher.setattr(owner, "HELPER_SOCKET", endpoint)
+        native = client()
+        entered = asyncio.Event()
+        original = StatusNotStartedError("actual Root authenticated local fence")
+
+        async def revalidate() -> None:
+            entered.set()
+            await release.wait()
+            raise original
+
+        pending = asyncio.create_task(
+            native._start(b"{}", owner.HandoffKind.CALL, 1000, revalidate)
+        )
+        async with asyncio.timeout(3):
+            accepted, _ = await asyncio.get_running_loop().sock_accept(listener)
+            accepted.settimeout(0.0)
+            await entered.wait()
+            with pytest.raises(BlockingIOError):
+                accepted.recv(1)
+            if caller_cancelled:
+                pending.cancel()
+                await asyncio.sleep(0)
+            release.set()
+            if caller_cancelled:
+                with pytest.raises(asyncio.CancelledError):
+                    await pending
+            else:
+                with pytest.raises(StatusNotStartedError) as caught:
+                    await pending
+                assert caught.value is original
+            assert await asyncio.get_running_loop().sock_recv(accepted, 1) == b""
+        assert not native._held
+        assert not native._pending_starts
+    finally:
+        release.set()
+        if pending is not None:
+            await asyncio.gather(pending, return_exceptions=True)
+        if accepted is not None:
+            accepted.close()
+        listener.close()
+        patcher.undo()
+        assert root.parent == Path("/run")
+        assert root.name.startswith("helper-no-start-")
+        endpoint.unlink(missing_ok=True)
+        root.rmdir()  # noqa: ASYNC240 - Retire only this isolated owned fixture.
+
+
+@pytest.mark.parametrize("mode", ["call", "login"])
+@pytest.mark.parametrize("fault", ["mismatch", "plain-held", "os-error"])
+@pytest.mark.parametrize("caller_cancelled", [False, True])
+def test_public_call_login_local_context_mismatch_is_not_generic_cleanup_proof(
+    pair: tuple[socket.socket, socket.socket],
+    monkeypatch: pytest.MonkeyPatch,
+    mode: str,
+    fault: str,
+    caller_cancelled: bool,
+) -> None:
+    """Old public APIs and real sockets; account/connection ports are declared DATA."""
+
+    async def exercise() -> None:
+        native = client()
+        call = bound()
+        profile = call.profile if mode == "call" else profiles().profiles[0]
+        binding = (
+            decode(row())
+            if mode == "call"
+            else AccountBinding(
+                "acc_" + "0" * 26,
+                profile.provider,
+                profile.cli_uid,
+                f"/home/ai/{profile.provider.removesuffix('_cli')}/accounts/acc_{'0' * 26}/home",
+                f"login/{profile.provider}.json",
+                "a" * 64,
+            )
+        )
+        entered, release = asyncio.Event(), asyncio.Event()
+        original = owner.HelperHeldError("DATA plain local failure")
+
+        class Accounts(SyntheticAccounts):
+            async def for_call(self, _call: BoundCall) -> AccountBinding:
+                return binding
+
+            async def revalidate(
+                self,
+                _binding: AccountBinding,
+                _profile: LaunchProfile,
+                *,
+                call: BoundCall | None = None,
+            ) -> AccountBinding:
+                del call
+                entered.set()
+                await release.wait()
+                if fault == "plain-held":
+                    raise original
+                if fault == "os-error":
+                    raise OSError("DATA local read failed")
+                return replace(binding, context_sha256="0" * 64)
+
+        async def connect_data(_deadline: int) -> socket.socket:
+            return pair[0]
+
+        monkeypatch.setattr(native, "_connect", connect_data)
+        accounts = Accounts(binding)
+        pending = asyncio.create_task(
+            native.start_call(
+                call, render_prompt(call, "SYNTHETIC charter DATA"), binding, accounts=accounts
+            )
+            if mode == "call"
+            else native.start_login(profile, binding, accounts=accounts)
+        )
+        try:
+            async with asyncio.timeout(3):
+                await entered.wait()
+                with pytest.raises(BlockingIOError):
+                    pair[1].recv(1)
+                if caller_cancelled:
+                    pending.cancel()
+                    await asyncio.sleep(0)
+                release.set()
+                if caller_cancelled and fault == "mismatch":
+                    with pytest.raises(asyncio.CancelledError):
+                        await pending
+                elif caller_cancelled:
+                    with pytest.raises(owner.HelperHeldError, match="cleanup unconfirmed"):
+                        await pending
+                elif fault == "os-error":
+                    with pytest.raises(OSError, match="DATA"):
+                        await pending
+                else:
+                    expected = (
+                        f"account {mode} context changed before send"
+                        if fault == "mismatch"
+                        else "DATA plain local failure"
+                    )
+                    with pytest.raises(owner.HelperHeldError, match=expected) as caught:
+                        await pending
+                    assert caught.value is pending.exception()
+                    if fault == "plain-held":
+                        assert caught.value is original
+                assert await asyncio.get_running_loop().sock_recv(pair[1], 1) == b""
+            assert native._held == (fault != "mismatch")
+            assert pair[0].fileno() == -1
+            assert not native._pending_starts
+        finally:
+            release.set()
+            await asyncio.gather(pending, return_exceptions=True)
+
+    asyncio.run(exercise())
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] != ["--root-no-start"]:
+        raise SystemExit("explicit isolated Root no-start selector required")
+    asyncio.run(_root_authenticated_local_no_start_case(caller_cancelled=False))
+    asyncio.run(_root_authenticated_local_no_start_case(caller_cancelled=True))

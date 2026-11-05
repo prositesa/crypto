@@ -20,11 +20,13 @@ import socket
 import stat
 import struct
 import sys
+from contextlib import suppress
 from dataclasses import asdict, dataclass
 from enum import StrEnum
 from pathlib import Path
 from typing import TYPE_CHECKING, Final, cast
 
+from trader_safebox.attestd import account_protocol as account_wire
 from trader_safebox.attestd.identity import ContextIdentity
 from trader_safebox.attestd.protocol import MAX_CALL_BYTES, BoundCall, encode_call
 from trader_safebox.attestd.render import RenderedPrompt, render_prompt
@@ -40,6 +42,11 @@ from trader_safebox.attestd.status_protocol import (
 if TYPE_CHECKING:
     from collections.abc import Awaitable, Callable
 
+    from trader_safebox.attestd.account_core_rpc import (
+        AccountCoreRpc,
+        CoreDispatchClaim,
+        OwnedAccountCurrent,
+    )
     from trader_safebox.attestd.execution import AccountBinding, AccountBindingPort
     from trader_safebox.vault.clock import Clock
 
@@ -106,6 +113,10 @@ class HelperError(ValueError):
 
 class HelperHeldError(HelperError):
     """The trusted helper or actual confirmed cleanup is unavailable."""
+
+
+class _LocalContextMismatchError(HelperHeldError):
+    """Only a proved CALL/LOGIN local comparison changed before request write."""
 
 
 class HelperRefusalError(HelperError):
@@ -908,6 +919,11 @@ class HelperClient:
         self.frame_timeout_ms = _timeout(frame_timeout_ms)
         self.cleanup_timeout_ms = _timeout(cleanup_timeout_ms)
         self._held = False
+        self._pending_starts: dict[
+            asyncio.Task[HelperSession], StatusNotStartedError | _LocalContextMismatchError | None
+        ] = {}
+        self._account_results: dict[str, OwnedAccountOperationResult] = {}
+        self._account_sessions: set[AccountOperationSession] = set()
         self._clock_cache: _ClockProof | None = None
         self._clock_view: _LocalClockView | None = None
         self._identity_generation = 0
@@ -1063,7 +1079,15 @@ class HelperClient:
             peer = _peer_credentials(connection)
             async with asyncio.timeout(self.frame_timeout_ms / 1000):
                 if revalidate is not None:
-                    await revalidate()
+                    try:
+                        await revalidate()
+                    except (StatusNotStartedError, _LocalContextMismatchError) as error:
+                        # Only this owned task's local fence, after Root authentication,
+                        # before entering sock_sendall, can prove no request was attempted.
+                        pending = asyncio.current_task()
+                        if pending in self._pending_starts:
+                            self._pending_starts[pending] = error
+                        raise
                 if now(self.clock) >= deadline:
                     raise HelperHeldError("IMAGE context validation deadline")  # noqa: TRY301 -- close owned connection.
                 await asyncio.get_running_loop().sock_sendall(
@@ -1091,9 +1115,11 @@ class HelperClient:
             finally:
                 connection.close()
             raise
-        except BaseException:
+        except BaseException as error:
             _close(descriptors)
-            self.hold()
+            pending = asyncio.current_task()
+            if pending is None or self._pending_starts.get(pending) is not error:
+                self.hold()
             connection.close()  # root independently treats disconnect as cancel+cleanup.
             raise
 
@@ -1106,11 +1132,19 @@ class HelperClient:
     ) -> HelperSession:
         if self._held:
             raise HelperHeldError("IMAGE transport held")
-        pending = asyncio.create_task(
-            self._grant(data, kind, duration_ms)
-            if revalidate is None
-            else self._grant(data, kind, duration_ms, revalidate)
-        )
+
+        async def grant_owned() -> HelperSession:
+            task = asyncio.current_task()
+            if task is None:
+                raise HelperHeldError("IMAGE start task unavailable")
+            self._pending_starts[task] = None
+            return await (
+                self._grant(data, kind, duration_ms)
+                if revalidate is None
+                else self._grant(data, kind, duration_ms, revalidate)
+            )
+
+        pending = asyncio.create_task(grant_owned())
         try:
             return await asyncio.shield(pending)
         except asyncio.CancelledError:
@@ -1121,12 +1155,23 @@ class HelperClient:
                 self.hold()
                 raise HelperHeldError("IMAGE start cleanup unconfirmed") from None
             raise
+        finally:
+            self._pending_starts.pop(pending, None)
 
     async def _abandon_start(self, pending: asyncio.Task[HelperSession]) -> None:
         try:
             async with asyncio.timeout((self.frame_timeout_ms + self.cleanup_timeout_ms) / 1000):
                 session = await asyncio.shield(pending)
                 await session.close()
+        except (StatusNotStartedError, _LocalContextMismatchError) as error:
+            if (
+                self._pending_starts.get(pending) is not error
+                or not pending.done()
+                or pending.cancelled()
+                or pending.exception() is not error
+            ):
+                self.hold()
+                raise
         except HelperRefusalError as error:
             if error.cleanup != "COMPLETE":
                 self.hold()
@@ -1137,6 +1182,112 @@ class HelperClient:
                 pending.cancel()
             await asyncio.gather(pending, return_exceptions=True)
             raise
+
+    def account_result_bytes(self, result: OwnedAccountOperationResult) -> bytes:
+        if (
+            type(result) is not OwnedAccountOperationResult
+            or self._account_results.get(result.provider) is not result
+        ):
+            raise HelperHeldError("actual account operation result owner required")
+        return result.raw
+
+    def retire_account_result(self, result: OwnedAccountOperationResult) -> None:
+        self.account_result_bytes(result)
+        del self._account_results[result.provider]
+
+    async def start_account_operation(  # noqa: C901, PLR0912, PLR0915 - Keep one native permit, channel, initial reader and cancellation lifecycle together.
+        self,
+        profile: LaunchProfile,
+        request: account_wire.AccountOperationRequest,
+        claim: CoreDispatchClaim,
+        current: OwnedAccountCurrent,
+        *,
+        owner: AccountCoreRpc,
+        cancel: asyncio.Event,
+    ) -> AccountOperationSession:
+        from trader_safebox.attestd.account_core_rpc import AccountCoreRpc  # noqa: PLC0415 - native owner cycle.
+
+        if type(owner) is not AccountCoreRpc or owner.clock is not self.clock:
+            raise HelperHeldError("actual account Core RPC owner required")
+        if self._held or request.provider_id in self._account_results:
+            raise HelperHeldError("account operation cleanup or completion held")
+        row = owner.owned(current, profile, request)
+        if owner.owned_claim(claim, request) is not current:
+            raise HelperHeldError("account operation claim owner differs")
+        if cancel.is_set():
+            raise HelperHeldError("account operation cancelled before Root binding")
+        before = now(self.clock)
+        identity = await self.measure()
+        generation = self._identity_generation
+        if (identity.boot_id, identity.time_namespace) != (row["boot_id"], row["time_namespace"]):
+            raise HelperHeldError("account operation native Clock domain differs")
+        deadline = cast("int", row["expires_mono_ns"])
+        if not before <= now(self.clock) < deadline:
+            raise HelperHeldError("account operation expired before Root connection")
+        data = account_wire.canonical(
+            {
+                "format": "helper.account-operation.request.v1",
+                "request": account_wire.decode(request.bytes()),
+                "core_dispatch_claim_sha256": claim.sha256,
+            }
+        )
+        if cancel.is_set():
+            raise HelperHeldError("account operation cancelled before Root binding")
+        handshake_end = min(deadline, now(self.clock) + self.frame_timeout_ms * _MILLISECONDS)
+        connection = await self._connect(handshake_end)
+        session = object.__new__(AccountOperationSession)
+        try:
+            session._initialize(  # noqa: SLF001 - Only this native current/claim/socket factory initializes a session.
+                self,
+                connection,
+                request,
+                claim.sha256,
+                deadline,
+                generation,
+                (identity.boot_id, identity.time_namespace),
+            )
+        except BaseException:
+            self.hold()
+            connection.close()
+            raise
+        self._account_sessions.add(session)
+        session._ready_deadline = handshake_end  # noqa: SLF001 - Factory-owned frame budget, never a caller permit.
+
+        async def grant() -> None:
+            # Exact native permit and owner are rechecked immediately before first bytes.
+            owner.owned(current, profile, request)
+            if not self._identity_owner_current(generation) or cancel.is_set():
+                raise HelperHeldError("account operation owner retired before send")
+            async with asyncio.timeout(max(0, handshake_end - now(self.clock)) / _NANOSECONDS):
+                await asyncio.get_running_loop().sock_sendall(
+                    connection, _LENGTH.pack(len(data)) + data
+                )
+            await session.ready()
+
+        grant_task = asyncio.create_task(grant())
+        session._ready_task = grant_task  # noqa: SLF001 - One factory-owned initial reader; terminal never races it.
+        cancelling = asyncio.create_task(cancel.wait())
+        try:
+            done, _ = await asyncio.wait(
+                (grant_task, cancelling), return_when=asyncio.FIRST_COMPLETED
+            )
+            if cancelling in done and cancel.is_set() and not grant_task.done():
+                # Only this already-authenticated native channel; never wait a journal ACK.
+                await session.send_cancel()
+            await asyncio.shield(grant_task)
+        except BaseException:
+            self.hold()
+            with suppress(BaseException):
+                await session.aclose()
+            raise
+        else:
+            return session
+        finally:
+            cancelling.cancel()
+            await asyncio.gather(cancelling, return_exceptions=True)
+            if not grant_task.done():
+                grant_task.cancel()
+                await asyncio.gather(grant_task, return_exceptions=True)
 
     async def start_call(
         self,
@@ -1162,7 +1313,7 @@ class HelperClient:
                 await accounts.revalidate(binding, call.profile, call=call) != binding
                 or _request(call, rendered, binding) != data
             ):
-                raise HelperHeldError("account call context changed before send")
+                raise _LocalContextMismatchError("account call context changed before send")
 
         return await self._start(data, HandoffKind.CALL, duration, revalidate)
 
@@ -1192,7 +1343,7 @@ class HelperClient:
             profile.require_ready()
             row.__post_init__()
             if current != binding or validate_account_binding(binding, profile) != context:
-                raise HelperHeldError("account login context changed before send")
+                raise _LocalContextMismatchError("account login context changed before send")
 
         return await self._start(data, HandoffKind.PTY, row.ttl_ms, revalidate)
 
@@ -1253,3 +1404,172 @@ class HelperClient:
                 raise StatusNotStartedError("STATUS local no-write fence refused") from None
 
         return await self._start(data, HandoffKind.CALL, duration, revalidate)
+
+
+@dataclass(frozen=True, slots=True)
+class OwnedAccountOperationResult:
+    """Immutable DATA; only its actual HelperClient registry grants completion provenance."""
+
+    provider: str
+    raw: bytes
+
+
+class AccountOperationSession:
+    """One native Root connection; no caller-created terminal can enter its result registry."""
+
+    def __init__(self) -> None:
+        raise HelperHeldError("actual account operation session factory required")
+
+    def _initialize(
+        self,
+        client: HelperClient,
+        connection: socket.socket,
+        request: account_wire.AccountOperationRequest,
+        claim_hash: str,
+        deadline: int,
+        generation: int,
+        domain: tuple[str, str],
+    ) -> None:
+        self.client, self.connection, self.request = client, connection, request
+        self._peer = _peer_credentials(connection)
+        authenticate_root(connection)
+        self._claim_hash, self._deadline, self._generation = claim_hash, deadline, generation
+        self._domain = domain
+        self._ready_deadline = min(
+            deadline, now(client.clock) + client.frame_timeout_ms * _MILLISECONDS
+        )
+        self._last = now(client.clock)
+        self._waiter: asyncio.Task[OwnedAccountOperationResult] | None = None
+        self._ready_task: asyncio.Task[None] | None = None
+        self._first: bytes | None = None
+        self._cancel_sent = self._complete = False
+
+    def _check(self, *, cleanup: bool = False) -> int:
+        value = now(self.client.clock)
+        end = (
+            self._deadline + self.client.cleanup_timeout_ms * _MILLISECONDS
+            if cleanup
+            else self._ready_deadline
+        )
+        if value < self._last or value >= end or _peer_credentials(self.connection) != self._peer:
+            raise HelperHeldError("account operation peer, rollback or deadline refused")
+        self._last = value
+        return end
+
+    async def _body(self, *, cleanup: bool = False) -> bytes:
+        end = self._check(cleanup=cleanup)
+        size = _LENGTH.unpack(await _read_exact(self.connection, 4, end, self.client.clock))[0]
+        if not 0 < size <= account_wire.MAX_BYTES:
+            raise HelperHeldError("account operation Root frame bound refused")
+        data = await _read_exact(self.connection, size, end, self.client.clock)
+        self._check(cleanup=cleanup)
+        account_wire.decode(data)
+        return data
+
+    async def ready(self) -> None:
+        data = await self._body()
+        row = account_wire.decode(data)
+        if row.get("format") == "helper.account-operation.exit.v1":
+            observed = account_wire.terminal(data, self.request, self._claim_hash)
+            account_wire.require(
+                condition=observed["disposition"] == "REFUSED"
+                and observed["effect"] == "NONE_PROVEN"
+                and observed["cleanup"] == "NOT_STARTED"
+                and observed["root_claim_id"] is None
+                and not observed["phases"]
+            )
+            self._first = data
+            return
+        account_wire.fields(row, {"format", "operation_id", "start_nonce"})
+        if row != {
+            "format": "helper.account-operation.ready.v1",
+            "operation_id": self.request.operation_id,
+            "start_nonce": self.request.start_nonce,
+        }:
+            raise HelperHeldError("account operation ready correlation refused")
+
+    def _accept(
+        self, data: bytes, row: dict[str, object], identity: ContextIdentity
+    ) -> OwnedAccountOperationResult:
+        if self not in self.client._account_sessions:  # noqa: SLF001 - Exact same-client factory identity, not caller DATA.
+            raise HelperHeldError("actual account operation session owner required")
+        if row["disposition"] == "COMPLETED" and self._last >= self._deadline:
+            raise HelperHeldError("account operation completed beyond original deadline")
+        if not self.client._identity_owner_current(self._generation):  # noqa: SLF001 - Same-module native client/session generation.
+            raise HelperHeldError("account operation native owner retired")
+        if (identity.boot_id, identity.time_namespace) != self._domain:
+            raise HelperHeldError("account operation native Clock domain changed")
+        public = {
+            **row,
+            "format": "brain.account-operation.result.v1",
+            "root_terminal_sha256": hashlib.sha256(data).hexdigest(),
+        }
+        result = OwnedAccountOperationResult(
+            self.request.provider_id, account_wire.canonical(public)
+        )
+        if self.request.provider_id in self.client._account_results:  # noqa: SLF001 - Same-module native result custody.
+            raise HelperHeldError("account operation prior completion retained")
+        self.client._account_results[self.request.provider_id] = result  # noqa: SLF001 - Only this native terminal+EOF path records provenance.
+        self._complete = True  # Protocol terminal+EOF, not a clean physical-effect assertion.
+        if row["cleanup"] == "UNCONFIRMED":
+            self.client.hold()
+        return result
+
+    async def _terminal(self) -> OwnedAccountOperationResult:
+        try:
+            data = self._first if self._first is not None else await self._body(cleanup=True)
+            row = account_wire.terminal(data, self.request, self._claim_hash)
+            end = self._check(cleanup=True)
+            await _closed(self.connection, self._peer, end, self.client.clock)
+            self._check(cleanup=True)
+            identity = await self.client.measure()
+            self._check(cleanup=True)
+            result = self._accept(data, row, identity)
+        except BaseException:
+            self.client.hold()
+            raise
+        else:
+            return result
+
+    async def wait_complete(self) -> OwnedAccountOperationResult:
+        if self._ready_task is None:
+            raise HelperHeldError("actual account operation initial reader required")
+        await asyncio.shield(self._ready_task)
+        if self._waiter is None:
+            self._waiter = asyncio.create_task(self._terminal())
+        return await asyncio.shield(self._waiter)
+
+    async def send_cancel(self) -> None:
+        if (
+            self not in self.client._account_sessions  # noqa: SLF001 - Exact same-module native factory membership.
+            or _peer_credentials(self.connection) != self._peer
+        ):
+            raise HelperHeldError("actual account operation cancellation channel required")
+        authenticate_root(self.connection)
+        if not self._complete and not self._cancel_sent:
+            self._cancel_sent = True
+            try:
+                async with asyncio.timeout(self.client.cleanup_timeout_ms / 1000):
+                    await asyncio.get_running_loop().sock_sendall(self.connection, b"C")
+            except BrokenPipeError:
+                pass  # Only actual terminal+EOF can confirm cleanup.
+
+    async def cancel_and_wait(self) -> OwnedAccountOperationResult:
+        await self.send_cancel()
+        try:
+            async with asyncio.timeout(self.client.cleanup_timeout_ms / 1000):
+                return await self.wait_complete()
+        except BaseException:
+            self.client.hold()
+            raise
+
+    async def aclose(self) -> None:
+        try:
+            if not self._complete:
+                await self.cancel_and_wait()
+        finally:
+            self.client._account_sessions.discard(self)  # noqa: SLF001 - Retire exactly this owned session.
+            self.connection.close()
+            if self._waiter is not None and not self._waiter.done():
+                self._waiter.cancel()
+                await asyncio.gather(self._waiter, return_exceptions=True)

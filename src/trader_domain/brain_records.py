@@ -152,6 +152,8 @@ from trader_domain.brain_targets import (
 )
 from trader_domain.brain_weights import WeightSnapshot
 from trader_domain.brain_wire import (
+    AccountOperationRequestV1,
+    AccountOperationResultV1,
     BrainCallResult,
     BrainReason,
     CallOutcome,
@@ -225,6 +227,7 @@ class RecordKind(StrEnum):
     AI_DISPATCH = "AI_DISPATCH"
     CYCLE_FINISHED = "CYCLE_FINISHED"
     AI_INVOCATION = "AI_INVOCATION"
+    ACCOUNT_OPERATION = "ACCOUNT_OPERATION"
 
 
 class AbortReason(StrEnum):
@@ -1495,6 +1498,86 @@ class CheckpointRecordV2(JournalRecord):
         return self
 
 
+class AccountOperationRecordV1(BrainRecord):
+    """Separate SYSTEM lifecycle, retaining actual HUMAN ancestor and request identity."""
+
+    kind: Literal[RecordKind.ACCOUNT_OPERATION] = RecordKind.ACCOUNT_OPERATION
+    stage: Literal["INTENT", "PUBLISHED", "DISPATCH_CLAIMED", "REVOKED", "TERMINAL", "UNKNOWN"]
+    provider_id: ProviderId
+    account_id: AccountId
+    purpose: Literal["LOGOUT", "REMOVE"]
+    request_id: Annotated[str, Field(strict=True, pattern=r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$")]
+    operation_id: Sha256Hex
+    admin_record_hash: Sha256Hex
+    account_add_record_hash: Sha256Hex
+    previous_operation_record_hash: Sha256Hex | None
+    context_sha256: Sha256Hex | None
+    budget_policy_sha256: Sha256Hex | None = None
+    installation_sha256: Sha256Hex | None = None
+    reason: Literal["CANCELLED", "DEADLINE", "SESSION_ENDED", "ACCOUNT_REVOKED"] | None = None
+    context_retirement: Literal["UNCONFIRMED"] | None = None
+    start_nonce: Annotated[str, Field(strict=True, pattern=r"^[0-9a-f]{32}$")] | None
+    request: AccountOperationRequestV1 | None
+    result: AccountOperationResultV1 | None
+
+    @model_validator(mode="after")
+    def operation_stage(self) -> Self:  # noqa: C901, PLR0912 -- Complete closed stage and lineage rules in one validator.
+        if self.stage == "INTENT":
+            if (
+                self.previous_operation_record_hash is not None
+                or self.request is not None
+                or self.result is not None
+                or self.context_sha256 is not None
+                or self.start_nonce is not None
+                or self.budget_policy_sha256 is not None
+                or self.installation_sha256 is not None
+            ):
+                raise ValueError("intent cannot claim later publication")
+        else:
+            if self.previous_operation_record_hash is None:
+                raise ValueError("operation predecessor required")
+            if self.stage in {"DISPATCH_CLAIMED", "TERMINAL"} and self.request is None:
+                raise ValueError("published request required")
+        if self.stage == "PUBLISHED" and (
+            self.request is not None or self.context_sha256 is None or self.start_nonce is None
+        ):
+            raise ValueError("publication retains preceding context without selfhash cycle")
+        if self.stage == "REVOKED":
+            if self.reason is None or self.context_retirement != "UNCONFIRMED":
+                raise ValueError(
+                    "revocation records intent before native retirement acknowledgement"
+                )
+        elif self.reason is not None or self.context_retirement is not None:
+            raise ValueError("retirement fields only at revocation")
+        if (self.stage == "TERMINAL" and self.result is None) or (
+            self.result is not None and self.stage not in {"TERMINAL", "UNKNOWN"}
+        ):
+            raise ValueError("result only at terminal or late UNKNOWN history")
+        if self.request is not None:
+            for name in (
+                "provider_id",
+                "account_id",
+                "purpose",
+                "request_id",
+                "operation_id",
+                "admin_record_hash",
+            ):
+                if getattr(self.request, name) != getattr(self, name):
+                    raise ValueError("request lineage mismatch")
+        if self.result is not None and self.request is not None:
+            for name in AccountOperationRequestV1.model_fields:
+                if name not in {
+                    "action",
+                    "account_operation_version",
+                    "boot_id",
+                    "time_namespace",
+                    "issued_mono_ns",
+                    "expires_mono_ns",
+                } and getattr(self.request, name) != getattr(self.result, name):
+                    raise ValueError("result lineage mismatch")
+        return self
+
+
 RECORD_MODELS: Final[Mapping[RecordKind, type[JournalRecord]]] = MappingProxyType(
     {
         RecordKind.CYCLE_STARTED: CycleStartedRecord,
@@ -1517,12 +1600,13 @@ RECORD_MODELS: Final[Mapping[RecordKind, type[JournalRecord]]] = MappingProxyTyp
         RecordKind.AI_DISPATCH: AiDispatchRecord,
         RecordKind.CYCLE_FINISHED: CycleFinishedRecord,
         RecordKind.AI_INVOCATION: AiInvocationRecord,
+        RecordKind.ACCOUNT_OPERATION: AccountOperationRecordV1,
     }
 )
 """The model of every record kind; a kind without a model is a test failure."""
 
 
-RECORD_READER_REVISION: Final = 5
+RECORD_READER_REVISION: Final = 6
 """Closed-kind reader revision, not a native release/readiness fact.
 
 Revision5 also reads AI_INVOCATION/version2, the explicit P6 Core context.

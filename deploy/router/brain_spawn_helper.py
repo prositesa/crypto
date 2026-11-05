@@ -34,10 +34,10 @@ import termios
 import threading
 import time
 from contextlib import suppress
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import StrEnum
 from pathlib import Path
-from typing import TYPE_CHECKING, Final, NoReturn, Protocol
+from typing import TYPE_CHECKING, Final, NoReturn, Protocol, cast
 
 if TYPE_CHECKING:
     from types import FrameType
@@ -66,6 +66,7 @@ _TIOCGPTN: Final = 0x80045430
 _PTY_ROWS: Final = 50
 _PTY_COLUMNS: Final = 500
 _EXIT_BYTES: Final = 1024
+_ACCOUNT_METADATA_BYTES: Final = 8192
 _MAX_WORKERS: Final = 3
 _REQUEST_TIMEOUT_MS: Final = 5000
 _SOCKET_MODE: Final = 0o660
@@ -1507,7 +1508,7 @@ def _authenticate_peer(connection: socket.socket, exchange: _Exchange) -> tuple[
     return peer
 
 
-def _serve_connection(
+def _serve_connection(  # noqa: PLR0912, PLR0915 -- Retain legacy supervision and its owned cleanup.
     connection: socket.socket,
     *,
     policy: RootPolicy | None = None,
@@ -1515,7 +1516,7 @@ def _serve_connection(
     run_root: Path | None = None,
     request_timeout_ms: int | None = None,
     exchange: _Exchange | None = None,
-) -> Exit | ClockObservation:
+) -> Exit | ClockObservation | AccountOperationTerminal:
     """Serve one authenticated1120 call and supervise it through teardown.
 
     Root composition owns listening/accept and supplies the real SF1 policy/Clock.
@@ -1535,6 +1536,11 @@ def _serve_connection(
     )
     if observation is not None:
         return observation
+    account_result = _dispatch_account_operation(
+        request, policy, clock, connection, peer, run_root, exchange
+    )
+    if account_result is not None:
+        return account_result
     launch = policy.resolve(request)
     if launch.account_context is None:
         timeout = _prepare_launch(launch, policy, clock, exchange)
@@ -2053,7 +2059,7 @@ def serve_connection(
     clock: ClockPort | None = None,
     run_root: Path | None = None,
     request_timeout_ms: int | None = None,
-) -> Exit | ClockObservation:
+) -> Exit | ClockObservation | AccountOperationTerminal:
     """Consume/close one connection, including queued rights on every refusal.
 
     All keyword arguments are root composition only. No socket payload can
@@ -2080,6 +2086,8 @@ def serve_connection(
                     "IMAGE operation and receipt failed", [error, receipt_error]
                 ) from None
             raise
+        if isinstance(result, AccountOperationTerminal):
+            return result
         if isinstance(result, ClockObservation):
             if type(result) is not ClockObservation:
                 raise HeldError("native IMAGE clock observation type refused")
@@ -2220,6 +2228,43 @@ class _LeasedPolicy:
             self.control.close()
             self.control = None
         return launch
+
+    def resolve_account_operation(self, value: dict[str, object]) -> object:
+        resolve = getattr(self.policy, "resolve_account_operation", None)
+        if not callable(resolve):
+            raise HeldError("Root account operation policy unavailable")
+        launch = resolve(value)
+        provider = launch.request["provider_id"]
+        uid = _UIDS.get(provider)
+        if uid is None or self.descriptor is not None:
+            raise HelperError("invalid account operation provider lease")
+        descriptor = os.open(
+            self.root / (provider + ".lock"),
+            os.O_RDWR | os.O_CREAT | os.O_CLOEXEC | os.O_NOFOLLOW,
+            _OWNER_MODE,
+        )
+        self.descriptor = descriptor
+        _require_lock(descriptor)
+        try:
+            fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise AccountOperationBusyError("provider already active") from None
+        if self.control is not None:
+            if self.clock is None:
+                raise HeldError("worker UID acknowledgement clock missing")
+            _announce_uid(self.control, uid, self.clock)
+            self.acknowledged_uid = uid
+            self.control.close()
+            self.control = None
+        return replace(launch, provider_lease=descriptor, acknowledged_uid=self.acknowledged_uid)
+
+    def account_operation_not_started(
+        self, value: dict[str, object], reason: str
+    ) -> dict[str, object]:
+        refuse = getattr(self.policy, "account_operation_not_started", None)
+        if not callable(refuse):
+            raise HeldError("Root account refusal owner unavailable")
+        return cast("dict[str, object]", refuse(value, reason))
 
     def verify_tree(self, launch: Launch) -> None:
         self.policy.verify_tree(launch)
@@ -2987,6 +3032,83 @@ def _fork_worker(
         raise
     finally:
         child_control.close()
+
+
+class AccountOperationBusyError(HelperError):
+    """Actual nonblocking provider flock refused; no operation child was created."""
+
+
+@dataclass(frozen=True)
+class AccountOperationTerminal:
+    value: dict[str, object]
+
+
+def _dispatch_account_operation(
+    request: bytes,
+    policy: RootPolicy,
+    clock: ClockPort,
+    connection: socket.socket,
+    peer: tuple[int, int, int],
+    run_root: Path,
+    exchange: _Exchange,
+) -> AccountOperationTerminal | None:
+    value = _operation_request(request)
+    if value is not None:
+        resolve = getattr(policy, "resolve_account_operation", None)
+        if not callable(resolve):
+            raise HeldError("Root account operation owner unavailable")
+        try:
+            launch = resolve(value)
+        except (AccountOperationBusyError, HeldError) as error:
+            refuse = getattr(policy, "account_operation_not_started", None)
+            if not callable(refuse):
+                raise
+            reason = (
+                "ACCOUNT_BUSY" if isinstance(error, AccountOperationBusyError) else "PROFILE_HELD"
+            )
+            terminal = refuse(value, reason)
+            exchange.receipt_started = True
+            _completed_control_input(connection, allow_cancel=True)
+            _send_account_operation_frame(connection, terminal)
+            return AccountOperationTerminal(terminal)
+        concrete = launch.policy
+        module = concrete.operation_module
+        operator = module.AccountOperationOperator(
+            concrete, concrete.account_homes, clock, concrete
+        )
+        terminal = operator.run(launch, peer, connection, run_root=run_root)
+        exchange.receipt_started = True
+        _completed_control_input(connection, allow_cancel=not operator.control_consumed)
+        _send_account_operation_frame(connection, terminal)
+        return AccountOperationTerminal(terminal)
+    return None
+
+
+def _operation_request(raw: bytes) -> dict[str, object] | None:
+    try:
+        value = json.loads(raw, object_pairs_hook=_exit_pairs)
+    except (ValueError, UnicodeError, RecursionError):
+        return None
+    if type(value) is not dict or value.get("format") != "helper.account-operation.request.v1":
+        return None
+    if (
+        len(raw) > _ACCOUNT_METADATA_BYTES
+        or json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode(
+            "ascii"
+        )
+        != raw
+    ):
+        raise HelperError("noncanonical account operation request")
+    return value
+
+
+def _send_account_operation_frame(connection: socket.socket, terminal: dict[str, object]) -> None:
+    raw = json.dumps(terminal, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode(
+        "ascii"
+    )
+    if not 0 < len(raw) <= _ACCOUNT_METADATA_BYTES:
+        raise HelperError("account operation terminal exceeds existing metadata cap")
+    connection.sendall(_LENGTH.pack(len(raw)) + raw)
 
 
 if __name__ == "__main__":

@@ -22,6 +22,13 @@ from enum import StrEnum
 from typing import Final, cast
 
 from trader_safebox import wire
+from trader_safebox.attestd.account_protocol import (
+    AccountOperationRequest,
+    AccountProtocolError,
+)
+from trader_safebox.attestd.account_protocol import (
+    decode_request as decode_account_operation,
+)
 from trader_safebox.attestd.signin import (
     RelayEvent,
     RelayReason,
@@ -499,7 +506,7 @@ class SignInCancel:
 
 
 type SignInRequest = SignInStart | SignInCode | SignInCancel
-type AttestRequest = CallRun | SignInRequest | AccountStatusRequestV1
+type AttestRequest = CallRun | SignInRequest | AccountStatusRequestV1 | AccountOperationRequest
 
 
 def _signin_json(value: dict[str, object]) -> bytes:
@@ -574,6 +581,11 @@ def decode_request(data: bytes) -> AttestRequest:
         marker: object = json.loads(data)
     except (ValueError, UnicodeError, RecursionError):
         marker = None
+    if type(marker) is dict and "account_operation_version" in marker:
+        try:
+            return decode_account_operation(data)
+        except (AccountProtocolError, TypeError):
+            raise ProtocolError("invalid account operation request") from None
     if type(marker) is dict and marker.get("type") == "account.status":
         try:
             return decode_status_request(data)

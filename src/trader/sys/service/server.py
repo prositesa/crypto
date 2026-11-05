@@ -894,6 +894,8 @@ class BrainServer(CoreServer):
     def _application(self, session: Session, body: object) -> None:
         if type(body) is bw.BrainCallResult:
             self.runtime.receive(session, body)
+        elif type(body) is bw.AccountOperationReportV1:
+            self.runtime.account_operation_report(session, body)
         elif type(body) is bw.AccountStatusReportV1:
             self.runtime.account_status(session, body)
         elif type(body) is bw.ProviderStatusReport:

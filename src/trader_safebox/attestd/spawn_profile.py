@@ -15,6 +15,8 @@ environment prefixes of brain plan 5.2 (B5) and keeps the stricter ``_TOKEN`` an
 rules.
 """
 
+import hashlib
+import json
 import re
 import tomllib
 from dataclasses import dataclass
@@ -120,8 +122,12 @@ _PROFILE_FIELDS: Final = frozenset(
         "model_pattern",
     }
 )
+_ACCOUNT_OPERATION_MAX_MS: Final = 300000
+
 _OPTIONAL_FIELDS: Final = frozenset(
     {
+        "account_operation_timeout_ms",
+        "account_operation_registration",
         "tree_sha256",
         "outer_timeout_ms",
         "stderr_cap_bytes",
@@ -458,6 +464,8 @@ class LaunchProfile:
     logout: LogoutRow | None = None
     sign_in_prompts: tuple[str, ...] = ()
     settings: SettingsRow | None = None
+    account_operation_timeout_ms: int | None = None
+    account_operation_registration: "AccountOperationRegistration | None" = None
 
     def __post_init__(self) -> None:
         provider = _token(self.provider)
@@ -499,7 +507,7 @@ class LaunchProfile:
             raise ProfileError("cloud timeout exceeds C9 ceiling")
         self._check_rows()
 
-    def _check_rows(self) -> None:
+    def _check_rows(self) -> None:  # noqa: C901, PLR0912 - Optional captured operation rows preserve all legacy row checks.
         """P78-2 R3 rows; each is optional, and a missing row keeps its use HELD."""
         if self.settings is not None:
             if self.provider != "agy_cli" or type(self.settings) is not SettingsRow:
@@ -523,6 +531,15 @@ class LaunchProfile:
                 raise ProfileError("invalid sign-out row type")
             self.logout.__post_init__()
         _patterns(self.sign_in_prompts)
+        if (
+            self.account_operation_timeout_ms is not None
+            and _integer(self.account_operation_timeout_ms) > _ACCOUNT_OPERATION_MAX_MS
+        ):
+            raise ProfileError("account operation budget exceeds approved bound")
+        if self.account_operation_registration is not None:
+            if type(self.account_operation_registration) is not AccountOperationRegistration:
+                raise ProfileError("account operation registration type refused")
+            self.account_operation_registration.check(self)
 
     def require_ready(self) -> None:
         """Refuse unknown pins without inventing release or timeout facts."""
@@ -647,6 +664,19 @@ class ProfileTable:
         profile.require_ready()
         return profile
 
+    def account_operation_profile(self, provider: str) -> "RegisteredAccountOperationProfile":
+        self.__post_init__()
+        for profile in self.profiles:
+            if profile.provider == provider:
+                profile.require_ready()
+                registration = profile.account_operation_registration
+                timeout = profile.account_operation_timeout_ms
+                if registration is None or timeout is None:
+                    raise ProfileHeldError("captured account operation registration unavailable")
+                registration.check(profile)
+                return RegisteredAccountOperationProfile(profile, registration, timeout)
+        raise ProfileHeldError("account operation provider unavailable")
+
     def allowed_schemas(self, kind: str) -> tuple[str, ...]:
         """The schema ids a call kind may carry; an unknown kind or an empty table admits none."""
         self.__post_init__()
@@ -751,6 +781,12 @@ def _profile(value: object) -> LaunchProfile:
         _logout(row["logout"]) if "logout" in row else None,
         _strings(row.get("sign_in_prompts", [])),
         _settings(row["settings"]) if "settings" in row else None,
+        _integer(row["account_operation_timeout_ms"])
+        if "account_operation_timeout_ms" in row
+        else None,
+        _operation_registration(row["account_operation_registration"])
+        if "account_operation_registration" in row
+        else None,
     )
 
 
@@ -782,4 +818,114 @@ def load_profiles(data: bytes) -> ProfileTable:
         tuple(_profile(item) for item in profiles),
         tuple((name, _integer(limits[name])) for name in sorted(limits)),
         _schemas(row["schemas"]),
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class AccountOperationRegistration:
+    """Protected reviewed capture metadata, never a measured installation or native effect."""
+
+    purposes: tuple[str, ...]
+    cli_version: str
+    logout_argv: tuple[str, ...]
+    logout_capture_sha256: str
+    parser_id: str
+    status_argv: tuple[str, ...]
+    stream: str
+    signed_out_wait_status: int
+    verifier_capture_sha256: str
+    parser_source_sha256: str
+
+    def check(self, profile: LaunchProfile) -> None:
+        expected = {
+            "claude_cli": ("CLAUDE_AUTH_STATUS_JSON_V1", "STDOUT", 256),
+            "codex_cli": ("CODEX_LOGIN_STATUS_TEXT_V1", "STDERR", 256),
+            "grok_cli": ("GROK_MODELS_TEXT_V1", "STDOUT", 0),
+        }
+        if (
+            type(self.purposes) is not tuple
+            or not self.purposes
+            or tuple(p for p in ("LOGOUT", "REMOVE") if p in self.purposes) != self.purposes
+            or self.cli_version != profile.version
+            or profile.logout is None
+            or profile.logout.argv != self.logout_argv
+            or profile.status_argv != self.status_argv
+            or (self.parser_id, self.stream, self.signed_out_wait_status)
+            != expected.get(profile.provider)
+            or type(self.signed_out_wait_status) is not int
+        ):
+            raise ProfileError("account operation captured rows differ")
+        _frozen_argv(self.logout_argv)
+        _frozen_argv(self.status_argv)
+        for value in (
+            self.logout_capture_sha256,
+            self.verifier_capture_sha256,
+            self.parser_source_sha256,
+        ):
+            if _PIN.fullmatch(_text(value)) is None:
+                raise ProfileError("account operation capture pin refused")
+
+    @property
+    def logout_registration_sha256(self) -> str:
+        return _operation_digest(
+            {"argv": list(self.logout_argv), "capture_sha256": self.logout_capture_sha256}
+        )
+
+    @property
+    def verifier_registration_sha256(self) -> str:
+        return _operation_digest(
+            {
+                "parser_id": self.parser_id,
+                "status_argv": list(self.status_argv),
+                "stream": self.stream,
+                "signed_out_wait_status": self.signed_out_wait_status,
+                "capture_sha256": self.verifier_capture_sha256,
+                "parser_source_sha256": self.parser_source_sha256,
+            }
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class RegisteredAccountOperationProfile:
+    profile: LaunchProfile
+    registration: AccountOperationRegistration
+    timeout_ms: int
+
+
+def _operation_digest(value: dict[str, object]) -> str:
+    return hashlib.sha256(
+        json.dumps(value, ensure_ascii=True, sort_keys=True, separators=(",", ":")).encode("ascii")
+    ).hexdigest()
+
+
+def _operation_registration(value: object) -> AccountOperationRegistration:
+    row = _mapping(value, frozenset({"purposes", "cli_version", "logout", "verifier"}))
+    logout = _mapping(row["logout"], frozenset({"argv", "capture_sha256"}))
+    verifier = _mapping(
+        row["verifier"],
+        frozenset(
+            {
+                "parser_id",
+                "status_argv",
+                "stream",
+                "signed_out_wait_status",
+                "capture_sha256",
+                "parser_source_sha256",
+            }
+        ),
+    )
+    status = verifier["signed_out_wait_status"]
+    if type(status) is not int or status not in {0, 256}:
+        raise ProfileError("account operation raw signed-out status refused")
+    return AccountOperationRegistration(
+        _strings(row["purposes"]),
+        _token(row["cli_version"]),
+        _strings(logout["argv"]),
+        _text(logout["capture_sha256"]),
+        _token(verifier["parser_id"]),
+        _strings(verifier["status_argv"]),
+        _token(verifier["stream"]),
+        status,
+        _text(verifier["capture_sha256"]),
+        _text(verifier["parser_source_sha256"]),
     )

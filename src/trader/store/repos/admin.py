@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from trader.store.audit_db import AuditLog, now
+from trader.store.migrate import MigrationError
 from trader.store.repos.base import RepositoryError, load_row
 from trader.store.repos.models import FillRow, OrderRow
 from trader.store.writer_thread import WriterThread
@@ -91,7 +92,7 @@ class AdminReadRepository:
 
         try:
             return await self.owner.read_snapshot(read, timeout_ms=self._timeout_ms)
-        except sqlite3.Error:
+        except (sqlite3.Error, MigrationError):
             raise AdminReadError("ADMIN_READ_DATABASE_UNAVAILABLE") from None
 
     async def fills(self, book: RiskBook, limit: int) -> FillSnapshot:
@@ -121,7 +122,7 @@ class AdminReadRepository:
 
         try:
             return await self.owner.read_snapshot(read, timeout_ms=self._timeout_ms)
-        except sqlite3.Error:
+        except (sqlite3.Error, MigrationError):
             raise AdminReadError("ADMIN_READ_DATABASE_UNAVAILABLE") from None
 
     async def journal(self, limit: int) -> JournalSnapshot:
@@ -160,5 +161,5 @@ class AdminReadRepository:
 
         try:
             return await self.owner.read_snapshot(read, timeout_ms=self._timeout_ms)
-        except sqlite3.Error:
+        except (sqlite3.Error, MigrationError):
             raise AdminReadError("ADMIN_READ_DATABASE_UNAVAILABLE") from None

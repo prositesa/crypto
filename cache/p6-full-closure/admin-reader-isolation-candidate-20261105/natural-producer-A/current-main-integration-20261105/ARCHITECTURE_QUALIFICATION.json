@@ -1,0 +1,241 @@
+{
+  "status": "SOURCE_IMPACT_QUALIFIED; SELECTED_CURRENT_ARCHITECTURE_UNRUN; FULLTOOLS+A+B_REQUIRED",
+  "source": "0de330b93002711c3a5df0e41363f0a1fee9df76",
+  "actual_merged_base": "89bf1122945fcd7a0b5869a45245c046aa86578a",
+  "old_component_source": "9b9956751bef341690599d59b01e13cc4c30f93a",
+  "all2048_frozen_SHA_verified": true,
+  "ZIP": "af4326fbf1ce3a829215d0f7f140e1ce3774ba6c5ba6d8dc38d09f29a337e301",
+  "own_pins": {
+    "src/trader/store/connection.py": "6835586f2780c33ef2db2aa4d5835f4f69845235b035e72e5ba72bd7f35e28a5",
+    "tests/unit/store/test_reader_abort_snapshot.py": "195d6d00ad99a94d3da29b574374d8c96e7e44a6285353043b492f4426b8155c"
+  },
+  "own_delta_vs_actualbase": "ONLY ReaderConnection API/queryabort/rollback retirement +WHOLE218additionaltest andHANDOFF. AllWriter/authorizer/defaultopen/schema/settings/locks unchanged. No newowner/thread/writer/credential/permission introduced byA.",
+  "current_changed_inputs_vs9b995": {
+    "production": [
+      "scripts/linux_uid_peer_fixture.py",
+      "src/trader/risk/cash.py",
+      "src/trader/risk/durable_state.py",
+      "src/trader/risk/reservations.py",
+      "src/trader_domain/risk_replay.py"
+    ],
+    "added_tests": [
+      "tests/unit/risk/test_fresh_replay_derivation.py",
+      "tests/unit/scaffold/test_uid_peer_first_send.py"
+    ],
+    "coordination": [
+      "docs/HANDOFF.md",
+      "docs/spec/readme-answers.md"
+    ],
+    "qualification": "OnlygenuinelyacceptedPR96UID/PR99pure frommain; no unmergedP6/SafeBox source. Actualbasealreadyincludes them. DirectReader95case SQLitefixtures do not invokeRiskreplay/financialcache code; acceptedUIDtransport is separategatefixtureowner. No AST-only transferofglobalbehavior."
+  },
+  "critical_input_matrix": {
+    "config/README.md": {
+      "current": "f0354597be7bbf549c6cd1b3bb949e00ffc45c7a3c8181dfb594998756a4067b",
+      "old9b995": "f0354597be7bbf549c6cd1b3bb949e00ffc45c7a3c8181dfb594998756a4067b",
+      "held": true
+    },
+    "config/settings/.gitkeep": {
+      "current": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "old9b995": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "held": true
+    },
+    "config/settings/defaults.export.toml": {
+      "current": "3d5510a01e15f0d87bdf0719e8417d5814d26ef234dc6afa2ad5d63b2175b94e",
+      "old9b995": "3d5510a01e15f0d87bdf0719e8417d5814d26ef234dc6afa2ad5d63b2175b94e",
+      "held": true
+    },
+    "docs/spec/RULES-PRECEDENCE.md": {
+      "current": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+      "old9b995": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+      "held": true
+    },
+    "pyproject.toml": {
+      "current": "ce01fa674d0aaeaeabf70686ed79059981547f4b208a4de8b149c80662582ee6",
+      "old9b995": "ce01fa674d0aaeaeabf70686ed79059981547f4b208a4de8b149c80662582ee6",
+      "held": true
+    },
+    "requirements-dev.lock": {
+      "current": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46",
+      "old9b995": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46",
+      "held": true
+    },
+    "requirements.lock": {
+      "current": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+      "old9b995": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+      "held": true
+    },
+    "scripts/linux_gate.py": {
+      "current": "178b6c94c525a5b996c9fa0c0a6440eafa49ffa9ffb518865175609aed5e8107",
+      "old9b995": "178b6c94c525a5b996c9fa0c0a6440eafa49ffa9ffb518865175609aed5e8107",
+      "held": true
+    },
+    "src/trader/store/__init__.py": {
+      "current": "3867e9596ef503cfb5de3fb61d77216525135c6b42dfef57f47b4f12d5ae31da",
+      "old9b995": "3867e9596ef503cfb5de3fb61d77216525135c6b42dfef57f47b4f12d5ae31da",
+      "held": true
+    },
+    "src/trader/store/authorizer.py": {
+      "current": "d2908b8bda136b04638558c0540a843ea977b11f8ee41986f880ff5d5a8acd1b",
+      "old9b995": "d2908b8bda136b04638558c0540a843ea977b11f8ee41986f880ff5d5a8acd1b",
+      "held": true
+    },
+    "src/trader/store/database_file.py": {
+      "current": "d2ebb03385908682b54ff150559806b3d4386e618805c8ceae6bff16a79ef3a7",
+      "old9b995": "d2ebb03385908682b54ff150559806b3d4386e618805c8ceae6bff16a79ef3a7",
+      "held": true
+    },
+    "src/trader/store/settings.py": {
+      "current": "dcfa46ff91bf89681a7156198ba1d83f560291286a0b947f63b40a41df211c1f",
+      "old9b995": "dcfa46ff91bf89681a7156198ba1d83f560291286a0b947f63b40a41df211c1f",
+      "held": true
+    },
+    "src/trader/store/writer_thread.py": {
+      "current": "f2220c640c3e935731ce78ac45b12288583648f1e4ca66f045ddf29a1221ee56",
+      "old9b995": "f2220c640c3e935731ce78ac45b12288583648f1e4ca66f045ddf29a1221ee56",
+      "held": true
+    },
+    "tests/architecture/rules/__init__.py": {
+      "current": "0e16fc343ab4094791ffb751a4ece72ec5d2b572e32045fb924ade8d914834f0",
+      "old9b995": "0e16fc343ab4094791ffb751a4ece72ec5d2b572e32045fb924ade8d914834f0",
+      "held": true
+    },
+    "tests/architecture/rules/clock.py": {
+      "current": "cc0a016f39094340c3983c883ba0fb8fc66a7e437eb891f716fe515a95193f60",
+      "old9b995": "cc0a016f39094340c3983c883ba0fb8fc66a7e437eb891f716fe515a95193f60",
+      "held": true
+    },
+    "tests/architecture/rules/contracts.py": {
+      "current": "e846f8db8902205a7aed778e0c2c666adbc238aa097dbdae0ff6a37fed083fec",
+      "old9b995": "e846f8db8902205a7aed778e0c2c666adbc238aa097dbdae0ff6a37fed083fec",
+      "held": true
+    },
+    "tests/architecture/rules/encoding.py": {
+      "current": "c8af4b5134789f055d59804e39a1c71b77ab69548e8398408816a1e862cf6f1e",
+      "old9b995": "c8af4b5134789f055d59804e39a1c71b77ab69548e8398408816a1e862cf6f1e",
+      "held": true
+    },
+    "tests/architecture/rules/exec_static.py": {
+      "current": "5c1f0b0229f03ad4ff755eb602abf4cbeb26f255b6a2f0b78aa1871910c91356",
+      "old9b995": "5c1f0b0229f03ad4ff755eb602abf4cbeb26f255b6a2f0b78aa1871910c91356",
+      "held": true
+    },
+    "tests/architecture/rules/hygiene.py": {
+      "current": "9076bebae76b39916294ae4e817b99cfd6893d8841c45d6b56b1348bd2250faa",
+      "old9b995": "9076bebae76b39916294ae4e817b99cfd6893d8841c45d6b56b1348bd2250faa",
+      "held": true
+    },
+    "tests/architecture/rules/imports.py": {
+      "current": "21b0e4cc1eca56f72fe524084c60208f36cbf4089482824f6ba28700e6f0beab",
+      "old9b995": "21b0e4cc1eca56f72fe524084c60208f36cbf4089482824f6ba28700e6f0beab",
+      "held": true
+    },
+    "tests/architecture/rules/linter.py": {
+      "current": "b76069822c1fffe7c71f95d1946fa15f47a5d5ee6f1ade20e7826994a0a6bd9b",
+      "old9b995": "b76069822c1fffe7c71f95d1946fa15f47a5d5ee6f1ade20e7826994a0a6bd9b",
+      "held": true
+    },
+    "tests/architecture/rules/money.py": {
+      "current": "7d5138bd07fe3faebddf22a603a6bcf18eaefe1f8d63daa806a127f89459000d",
+      "old9b995": "7d5138bd07fe3faebddf22a603a6bcf18eaefe1f8d63daa806a127f89459000d",
+      "held": true
+    },
+    "tests/architecture/rules/plans_static.py": {
+      "current": "a24263ef8cd50602117ce68d8f8daf3cb9874574172a9d1f361f5066bd603f8f",
+      "old9b995": "a24263ef8cd50602117ce68d8f8daf3cb9874574172a9d1f361f5066bd603f8f",
+      "held": true
+    },
+    "tests/architecture/rules/scope.py": {
+      "current": "6a49c549a3e6abdb615bc3eb349a24bc91fa3eace269a97f624302c7fe3843ab",
+      "old9b995": "6a49c549a3e6abdb615bc3eb349a24bc91fa3eace269a97f624302c7fe3843ab",
+      "held": true
+    },
+    "tests/architecture/rules/scope_brain.py": {
+      "current": "225b356cac6832c5f60d31121146c267af3ed0a2d438d13c432d47fdfe2e4726",
+      "old9b995": "225b356cac6832c5f60d31121146c267af3ed0a2d438d13c432d47fdfe2e4726",
+      "held": true
+    },
+    "tests/architecture/rules/scope_kr.py": {
+      "current": "73f05579c9eda057f8bf8034b34c62cc4c00f4f894c3e999851f265e152d144c",
+      "old9b995": "73f05579c9eda057f8bf8034b34c62cc4c00f4f894c3e999851f265e152d144c",
+      "held": true
+    },
+    "tests/architecture/rules/scope_mv.py": {
+      "current": "c9dca2b74a115b3b89599c38404c8471365b2844825c5c073ae60d777a369d09",
+      "old9b995": "c9dca2b74a115b3b89599c38404c8471365b2844825c5c073ae60d777a369d09",
+      "held": true
+    },
+    "tests/architecture/rules/scope_sb.py": {
+      "current": "642b89628a5124a49108cddf045b93fe4f859886ac7c4d0a3014cc5fa116a44a",
+      "old9b995": "642b89628a5124a49108cddf045b93fe4f859886ac7c4d0a3014cc5fa116a44a",
+      "held": true
+    },
+    "tests/architecture/rules/sources.py": {
+      "current": "d17c58ffa55b0eb9a729f76ba91276b137a2b9c72875d19974ee991343e2e83d",
+      "old9b995": "d17c58ffa55b0eb9a729f76ba91276b137a2b9c72875d19974ee991343e2e83d",
+      "held": true
+    },
+    "tests/architecture/rules/vault_crypto.py": {
+      "current": "c0d7f9c895d910f20f1b58e6d7da73c496131e559142f27d96e316c126e2b470",
+      "old9b995": "c0d7f9c895d910f20f1b58e6d7da73c496131e559142f27d96e316c126e2b470",
+      "held": true
+    },
+    "tests/conftest.py": {
+      "current": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+      "old9b995": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+      "held": true
+    },
+    "tests/unit/store/conftest.py": {
+      "current": "547a26b6ec581ed62a49c49958902854a7cad622a6c8d782a8ff94298b70acd2",
+      "old9b995": "547a26b6ec581ed62a49c49958902854a7cad622a6c8d782a8ff94298b70acd2",
+      "held": true
+    },
+    "tests/unit/store/support.py": {
+      "current": "4ac18df31116b2a536c2c12542b0ad870b3b58b568c98d52c4ac3a3cd36f4570",
+      "old9b995": "4ac18df31116b2a536c2c12542b0ad870b3b58b568c98d52c4ac3a3cd36f4570",
+      "held": true
+    },
+    "tests/unit/store/test_reader.py": {
+      "current": "e1f566959126b5bab6690f54e95397346abeffa09d5d2da22432aec8eb6017b0",
+      "old9b995": "e1f566959126b5bab6690f54e95397346abeffa09d5d2da22432aec8eb6017b0",
+      "held": true
+    }
+  },
+  "effective_plan_hashes": {
+    ".cache/p5-design/PLAN.md": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+    ".cache/si-design/PLAN.md": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d"
+  },
+  "architecture_selection": {
+    "literal_selectors": [
+      "tests/architecture/test_tripwires.py::test_the_scans_look_at_real_files",
+      "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+      "tests/architecture/test_tripwires.py::test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach",
+      "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+      "tests/architecture/test_tripwires.py::test_no_code_rule_is_silenced_with_noqa_in_src",
+      "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+      "tests/architecture/test_import_contracts.py::test_the_linter_analysed_the_whole_source_tree",
+      "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+      "tests/architecture/test_exec_static.py::test_the_real_tree_confines_execution_capabilities_and_venue_writes_to_their_owner"
+    ],
+    "count": 9,
+    "modules": 4,
+    "AST_exists_and_literal_reserved_request_preflight": true,
+    "why": [
+      "Tripwire realfileguard +actualscope/usedgrant scans covernewStoreSQLite/abort API and exactgrantcontext; realimport-time/suppression scans cover newcallbackstate/exceptionnoqa.",
+      "Actualimport-linterkept+coverageguard andprocess-boundaryactualsource scan validatewholefrozen module/import/installedlock closure; no mutantfixturematrix required beforefullgate because ruleimplementations/config/tests unchanged.",
+      "ActualExecownership scan catches unwanted capability/venuewrite introductions throughnewStoreentrypoints, without reusingunrelatedP6six orall11modules."
+    ],
+    "not_automatic_all11": true
+  },
+  "excluded_preflight_replays": {
+    "risk_static/plans_static/venue_static": "Scopedrootpaths unchangedvsactualbase; previouslyacceptedpure is notchangedbyA. Their fulltestmodule/mutants willrun mandatoryfullgate, no separateprematuregreenclaim.",
+    "import_contracts_mv/sb/ctlrisk": "No satellite/venue/SafeBox/CTL source change; existingprojectimportmodules/dependencyedges fromA remainoldmodulepaths (Callable addsmembertoexistingcollections.abc import). Wholeactualimports/process scans selectedratherthanunrelatedfixturevariants.",
+    "financial/prepared/fillissuer inventories": "Aaddsno nativeissuer/financialowner call orgrant. Existingcalltargets/rootpaths unchanged; globalExecboundary scanselected, unrelatedP6fixture/syntheticmutant replaynotjustified.",
+    "genericmoney/clock/encodingfixtures": "No newhostclock/moneyfloat/textopen boundary introduced; rule/config/fixtures byteexact. Mandatoryfullgate stillincludesall actualscans andmutants."
+  },
+  "behavior_validation_boundary": "Existing95EACH actualnative/IR66dc qualifiesexactReaderAPI/defaultRO/progress/rollbackcoherence+retiredhandle scope underheldStorefixtures. No needrepeatidentical95 beforecurrentarchitecture absentchangedcriticalinput/failure. Scopeanalysis is not actualarchitecturepass, notfullsource/runtimecompatibilityacceptance.",
+  "mandatory_next": "Rootnativearchitecture slot afterP6: run EXACT9literals fromTHISimmutable2048source, beforeexpensivecurrentauthoritative fullTools+A+B. Ifnewfailure/changedinput occurs preserveandrepairunderowner. No GREEN transferfromotherbranches/P6; finalhead/currentmain/alltracked/verifiedmerge remainOPEN.",
+  "fullgate_skips": "ExistingallowlistedSI5targetlatency policyonly; no newskip/timeout/assertion/limit changes.",
+  "phase_accepted": false,
+  "tests_run": false,
+  "actions": "Read-only frozenfile/AST/hashanalysis; no projectimports/tests/Docker/router/source/HANDOFF/memory/branch edits."
+}

@@ -1,0 +1,5 @@
+Store WriterThread now owns one independently admitted read-only snapshot worker. Long reads no longer occupy its financial writer queue. Admission remains held until the real reader finishes cleanup; cancellation, file/schema identity and the actual Clock deadline are checked. An executor submission failure retires the reader until owner reopen while the financial writer stays healthy, and owner close joins the actual worker.
+
+This is the reusable Store producer. Admin command composition is a separate consumer. Depends on the genuine reader snapshot API in PR105; merge readiness waits for that parent to be accepted and merged, then final current source qualification.
+
+Validation: the complete new 447-line module has 32 native arm64 passing cases, including real DbJournal progress under its original 500 ms bound, owner/thread/FD lifecycle, cancellation, identity changes, and actual executor Thread.start refusal. Exact source/archive identity and router cleanup held. Independent source review closed. x86, current architecture, full authoritative Tools+A+B, final integrated review and verified merge remain pending. No phase completion or deployment is claimed.

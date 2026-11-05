@@ -1,0 +1,18 @@
+{
+  "status": "UNRUN_ROOT_SCHEDULING_ONLY",
+  "preflight": "Freeze source and actual A/B/C commit pins, verify literal selectors against AST and reserved parameter names; source archive identity before AND after each native leg, strict cleanup/removal required.",
+  "baseline": {
+    "composition": "Actual A/B/C parent production sources plus OLD main D production admin.py/admin_reads.py; add entire untouched265 isolation test. C must exist so failure is not missing API/private admission.",
+    "selector": "tests/unit/service/test_admin_read_isolation.py::test_real_admin_snapshot_does_not_occupy_execution_writer_after_admission",
+    "count": 1,
+    "expected_cause": "Real admin AuditLog read gates on WriterConnection, then genuine journal reserve with its existing500ms budget cannot complete while execution writer is occupied. Preserve exact exception/report; only that causal failure qualifies.",
+    "safe_containment": "Existing fixture creates isolated data_dir with fresh SQLite and synthetic known fixture record. The gate delegates actual SQL before blocking. finally releases gate and awaits pending task; runtime fixture finally closes/reaps native owners. No network, real account, credentials, LIVE submission, RouterOS changes, or production database. Review baseline run outcome for any unrelated failure."
+  },
+  "remedy": {
+    "selector": "tests/unit/service/test_admin_read_isolation.py",
+    "expected_cases": 10,
+    "case_mapping": {"writer_isolation":1,"equal_reading_foreign_clock":2,"cancel_timeout_clock_expiry_close":4,"full_python_audit_deadline":1,"snapshot_consistent_during_commit":1,"admission_to_worker_clock_rollback":1},
+    "requirements": "Native ARM and x86 with genuine A/B/C current pins; same causal case succeeds on ReaderConnection and real journal reserve progresses. Entire new265 file retained. Original service/Store oracles require actual qualified integration and fixture-debt disposition; focused10 PASS is not full gate acceptance."
+  },
+  "remaining": "Parent A/B/C verified merges and current-input architecture qualification; original fixture compatibility disposition under precise lease; required Tools+both native legs and integrated review before verified merge."
+}

@@ -1,0 +1,31 @@
+{
+  "whole265_byte_exact": true,
+  "tests": [
+    {
+      "selector": "tests/unit/service/test_admin_read_isolation.py::test_real_admin_snapshot_does_not_occupy_execution_writer_after_admission",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_admin_read_isolation.py::test_equal_reading_foreign_clock_never_replaces_native_read_owner_clock",
+      "cases": 2
+    },
+    {
+      "selector": "tests/unit/service/test_admin_read_isolation.py::test_active_read_retires_without_late_result_and_writer_stays_usable",
+      "cases": 4
+    },
+    {
+      "selector": "tests/unit/service/test_admin_read_isolation.py::test_reader_full_audit_verification_honours_same_clock_inside_python_history",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_admin_read_isolation.py::test_readonly_snapshot_keeps_audit_and_rows_together_during_real_commit",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_admin_read_isolation.py::test_same_clock_rollback_between_admission_and_worker_never_lends_budget",
+      "cases": 1
+    }
+  ],
+  "service_all_except_constructor_AST_exact": true,
+  "all_three_original_methods_AST_exact_after_only_explicit_isolation_normalization": true
+}

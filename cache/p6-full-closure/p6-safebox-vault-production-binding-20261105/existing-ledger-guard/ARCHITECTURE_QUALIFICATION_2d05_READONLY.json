@@ -1,0 +1,128 @@
+{
+  "status": "READONLY_AFFECTED_ARCHITECTURE_QUALIFICATION_COMPLETE; PROPOSED6_NATIVE_SELECTORS_UNRUN",
+  "source": "2d05f138d351515d3e024c4381bc24a871022ce7",
+  "base": "9dfd050026680735fb052a36e225e7291c92663a",
+  "READY_product4pins": "EXACT committed head matches all4 SOURCE_READY candidates",
+  "changed_paths": [
+    "docs/HANDOFF.md",
+    "src/trader_safebox/data/MANIFEST.toml",
+    "src/trader_safebox/ledger.py",
+    "src/trader_safebox/sbx.py",
+    "tests/safebox/test_existing_state_startup.py"
+  ],
+  "import_module_delta": {
+    "src/trader_safebox/ledger.py": {
+      "added_import_module_roots": [
+        "dataclasses",
+        "stat"
+      ],
+      "removed_import_module_roots": []
+    },
+    "src/trader_safebox/sbx.py": {
+      "added_import_module_roots": [],
+      "removed_import_module_roots": []
+    }
+  },
+  "input_pin_equality": {
+    "all_src_package_paths": "EXACT same; no new source module/package",
+    "architecture_tests_rules_and_linterconfig": "EXACT",
+    "pyproject_and_all_dependency_locks": "EXACT",
+    "frozen_boundary.py": "EXACT",
+    "compared_unchanged_input_files": 40
+  },
+  "input_hashes": {
+    "deps/locks/core.lock": "430a88488e50f694aed8a89d4af9793e9d4769261858aea30cce881dfeb15e88",
+    "deps/locks/ctl.lock": "4ebf432edc4694a65aba205f9bfb0745d0337d6de9aae501e83a5226a69da07e",
+    "deps/locks/dash.lock": "03386c64f1d1a0dba5457fecdc5cc31ddc6e678d0a0148afe5c48c84bd6520c6",
+    "deps/locks/harness.lock": "7b0dc7623a37dc8633b08251e55f275f03554aab57476f541157c2501ef0dd7e",
+    "deps/locks/lab.lock": "d5e8a435ce5e07436d08ae56fe8847ed583ebefe224763d4ecfafc08d36e75bd",
+    "deps/locks/safebox.lock": "3543514eb79cd5cc7a8631efc1b71f93b0e33c3cee69e63886ca13f76944f98d",
+    "deps/locks/shim.lock": "c71e688eadb318d5af765a1fbe2959b6272bdc344083b27288e20b9a2dfd04d4",
+    "pyproject.toml": "ce01fa674d0aaeaeabf70686ed79059981547f4b208a4de8b149c80662582ee6",
+    "tests/architecture/__init__.py": "1dbdc8f998d37a067446d11524d218ef83a0339031b24bc795d18899991ca927",
+    "tests/architecture/rules/__init__.py": "0e16fc343ab4094791ffb751a4ece72ec5d2b572e32045fb924ade8d914834f0",
+    "tests/architecture/rules/clock.py": "cc0a016f39094340c3983c883ba0fb8fc66a7e437eb891f716fe515a95193f60",
+    "tests/architecture/rules/contracts.py": "e846f8db8902205a7aed778e0c2c666adbc238aa097dbdae0ff6a37fed083fec",
+    "tests/architecture/rules/encoding.py": "c8af4b5134789f055d59804e39a1c71b77ab69548e8398408816a1e862cf6f1e",
+    "tests/architecture/rules/exec_static.py": "5c1f0b0229f03ad4ff755eb602abf4cbeb26f255b6a2f0b78aa1871910c91356",
+    "tests/architecture/rules/hygiene.py": "9076bebae76b39916294ae4e817b99cfd6893d8841c45d6b56b1348bd2250faa",
+    "tests/architecture/rules/imports.py": "21b0e4cc1eca56f72fe524084c60208f36cbf4089482824f6ba28700e6f0beab",
+    "tests/architecture/rules/linter.py": "b76069822c1fffe7c71f95d1946fa15f47a5d5ee6f1ade20e7826994a0a6bd9b",
+    "tests/architecture/rules/money.py": "7d5138bd07fe3faebddf22a603a6bcf18eaefe1f8d63daa806a127f89459000d",
+    "tests/architecture/rules/plans_static.py": "a24263ef8cd50602117ce68d8f8daf3cb9874574172a9d1f361f5066bd603f8f",
+    "tests/architecture/rules/scope.py": "6a49c549a3e6abdb615bc3eb349a24bc91fa3eace269a97f624302c7fe3843ab",
+    "tests/architecture/rules/scope_brain.py": "225b356cac6832c5f60d31121146c267af3ed0a2d438d13c432d47fdfe2e4726",
+    "tests/architecture/rules/scope_kr.py": "73f05579c9eda057f8bf8034b34c62cc4c00f4f894c3e999851f265e152d144c",
+    "tests/architecture/rules/scope_mv.py": "c9dca2b74a115b3b89599c38404c8471365b2844825c5c073ae60d777a369d09",
+    "tests/architecture/rules/scope_sb.py": "642b89628a5124a49108cddf045b93fe4f859886ac7c4d0a3014cc5fa116a44a",
+    "tests/architecture/rules/sources.py": "d17c58ffa55b0eb9a729f76ba91276b137a2b9c72875d19974ee991343e2e83d",
+    "tests/architecture/rules/vault_crypto.py": "c0d7f9c895d910f20f1b58e6d7da73c496131e559142f27d96e316c126e2b470",
+    "tests/architecture/test_ctl_risk_scope.py": "c1e41a8b67c1c15c89d5ee0d4a3108a320484a4ca1c8599fbf2bad204c372bb1",
+    "tests/architecture/test_exec_static.py": "e3a1de39faef5ca1f8e541db3436f203e7a1d506f36ec2e573783a06ae78e850",
+    "tests/architecture/test_import_contracts.py": "77d04d4ef4881b3f10cf8df43a2efe1a3a2ff858cef7184c235b317a915ffa07",
+    "tests/architecture/test_import_contracts_mv.py": "136a99b563886be73df73f0cb891dfc56ea79776c27b3a44f98c0ab1402ffc95",
+    "tests/architecture/test_import_contracts_sb.py": "f909bb16add7cb9cb8d7077c4574e9add9859088576dcf8b4d3874af4d69fa9d",
+    "tests/architecture/test_plans_static.py": "7586a54f725bc572a4264c4297e113365b958ee876311346a31c0c290824ee08",
+    "tests/architecture/test_process_boundaries.py": "8fcdff3c3693221e674a88b2ea291014b9f1c9c6c0a5432f1e7781cbd1798bef",
+    "tests/architecture/test_risk_static.py": "392568ee343ac473b24253c4fc5fa9fb0bc6398cc57e0ec821d34199ff54ba38",
+    "tests/architecture/test_tripwires.py": "656102216de167c3f6184c9bde62f7ad83f905fb312a8845e3591d61f76b2471",
+    "tests/architecture/test_venue_static.py": "3edbeed890c8d7f66cf2d34d2db707559ce129940d69ab91527d183a9efb2d8c",
+    "tests/architecture/test_working_limits_writers.py": "424816bdee13cf6d0808420ba25de266c5e8bb1c1f7a342243f9f0a74b3c33f5",
+    "tests/conftest.py": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+    "tests/safebox/frozen/test_boundary.py": "1b006ea993b7548ea9cd210a13c870068a9e03d167fc87a7ba4c6bd557ac7a13",
+    "tests/unit/scaffold/test_layout.py": "81858261bb220311936338907815024bc06366c361a244aa3155499b7cbf546d"
+  },
+  "literal_native_selectors": [
+    {
+      "selector": "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+      "function_AST_sha256": "8f45066aad545baa12b32aac01ed86c9f081e421edf4ed7b0ecac9f89d5e143e",
+      "module_sha256": "77d04d4ef4881b3f10cf8df43a2efe1a3a2ff858cef7184c235b317a915ffa07",
+      "justification": "Actual native import-linter graph regenerated for changed SafeBox sources; validates project boundary contracts against current source inputs, not Snapshot13c graph.",
+      "literal_selector_and_reserved_param_preflight": "PASS"
+    },
+    {
+      "selector": "tests/architecture/test_import_contracts.py::test_the_linter_analysed_the_whole_source_tree",
+      "function_AST_sha256": "8fed30022219bd2ded9942bde2eb3e7404b2732f88da08e13b7e2e2ee4712742",
+      "module_sha256": "77d04d4ef4881b3f10cf8df43a2efe1a3a2ff858cef7184c235b317a915ffa07",
+      "justification": "Same real_tree_run must cover actual modules/edges, prevents successful empty/missed graph projection. Uses same fixture rather than author-created favourable graph.",
+      "literal_selector_and_reserved_param_preflight": "PASS"
+    },
+    {
+      "selector": "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+      "function_AST_sha256": "dc77b12b7391cdb10df4c26f079716e3c64acabe0b253774913e83c353138be5",
+      "module_sha256": "8fcdff3c3693221e674a88b2ea291014b9f1c9c6c0a5432f1e7781cbd1798bef",
+      "justification": "New stat/dataclasses imports and existing-sqlite read observer are checked against actual owning-process dependency closure; all other process fixtures/config unchanged.",
+      "literal_selector_and_reserved_param_preflight": "PASS"
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+      "function_AST_sha256": "2b2355ec867b90e5a2a8344092c831d34e5ad534c65d1ac7c451d84858bc3364",
+      "module_sha256": "656102216de167c3f6184c9bde62f7ad83f905fb312a8845e3591d61f76b2471",
+      "justification": "Actual new Data observation class/helper and call from main must remain within existing SafeBox scope grants; no new grant exemption.",
+      "literal_selector_and_reserved_param_preflight": "PASS"
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+      "function_AST_sha256": "b41c2db525d79b1e61c2095487f906a000f7a85c51febac81777dab6b2b4d62a",
+      "module_sha256": "656102216de167c3f6184c9bde62f7ad83f905fb312a8845e3591d61f76b2471",
+      "justification": "New frozen dataclass and helper definitions change import-time AST; prove no startup DB operation moved to module import and no new mutable singleton.",
+      "literal_selector_and_reserved_param_preflight": "PASS"
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module",
+      "function_AST_sha256": "9b829159d9c6bd57c45ff8ffcb8ecba98ab31135e05d015dab564ab9dfbff284",
+      "module_sha256": "656102216de167c3f6184c9bde62f7ad83f905fb312a8845e3591d61f76b2471",
+      "justification": "New path metadata/stat observation is not a new business-clock implementation; actual new source AST must respect host-clock rule with existing exception/config unchanged.",
+      "literal_selector_and_reserved_param_preflight": "PASS"
+    }
+  ],
+  "do_not_replay": [
+    "No blanket all11 architecture modules. P5 execution/risk/workinglimits/ctl/venue/plans-only fixtures, package-list/scope-grant identity pins, pure lock closures, fixture-door mutants and Core/L0/satellite import tests have unchanged relevant input/declarations and no newly reachable project import edge.",
+    "SafeBox exact stdlib/thirdparty closure + AR-SB1/2/3 + TW1 exact file set/hash and frozen policy are already part of the SAME2d05 focused60 run reported by Root: ARM746d17ea PASS/sourceheld/removed; x8659319 still pending at request time. Do not rerun that passed ARM scope without changed inputs or transfer x86 result before terminal evidence.",
+    "Source encoding scan has no new text open/decode operation; money-float scan has no new numeric float or money-field declaration; suppression scan has no new production noqa/suppress statement. Their relevant operation sets unchanged; no additional narrow rerun proposed.",
+    "Snapshot13c full11/1386EACH is DIFFERENT product source. Its passes are not architecture acceptance for this Phase6 head; only unchanged-input reuse rationale is retained, actual affected6 still requires execution on frozen2d05."
+  ],
+  "role_boundaries": "Core code/package/grants/config/locks unchanged. No FD3/vault/auth/key activation, permissionbooks, Rootpin or separatecontainer topology change; this is ledger DATA/startup refusal only.",
+  "qualification_limits": "No independent native pass claimed by this report. Root schedules exact literal selectors after existing jobs; actualarchive/config/import inputs must match head before/after run, source counts/gates/integratedreview/verifiedmerge still required. No shortcut from focused60 or mergeable status to fullgate.",
+  "execution": "Read committed git objects/source AST/hash only; no product imports, pytest, Docker, router, branch/source/HANDOFF/memory edits. Short2d05/9df initially ambiguous/unresolved; genuine2d05f138d and9dfd05002 resolved from actual task history before proof."
+}

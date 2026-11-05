@@ -1,0 +1,9 @@
+all slots are busy (other gates are running); waiting
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract tests/architecture/test_import_contracts.py::test_the_linter_analysed_the_whole_source_tree tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module
+......                                                                   [100%]
+6 passed in 76.70s (0:01:16)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-05T08:28:07.715917+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 98048, "steps": {"snapshot": {"exit": 0, "seconds": 74.5, "tail": "{\"files\": 2048, \"directories\": 183, \"skipped\": 0}", "files": 2048, "directories": 183, "skipped": 0}, "install": {"exit": 0, "seconds": 3.2, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 79.0, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 6}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN P6-EXISTING-STATE-CURRENT-ARCH6-X86: pytest-B

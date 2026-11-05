@@ -1,0 +1,40 @@
+{
+ "label": "P5-AUDIT-CURRENT-ARCH36-X86",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-05T08:28:07.390952+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 137212,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 75.0,
+   "tail": "{\"files\": 2048, \"directories\": 183, \"skipped\": 0}",
+   "files": 2048,
+   "directories": 183,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 311.7,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 44
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

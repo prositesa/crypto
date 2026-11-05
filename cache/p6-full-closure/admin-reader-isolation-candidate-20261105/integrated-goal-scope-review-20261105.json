@@ -1,0 +1,96 @@
+{
+  "disposition": "APPROVED AS ONE COHERENT END-TO-END DEVELOPMENT BUGFIX GOAL, architecture/scope only; no source/native/gate/adoption/merge acceptance",
+  "goal": "Remove actual Admin orders/fills/journal full-audit/SQL work from the execution Writer queue while preserving coherent verified read-only snapshots, current owner/Clock identity and cooperative cancellation/budgets. This fixes the concrete PR83 shared-Writer interference defect; it does NOT promise all-resource noninterference or hardwall finite shutdown.",
+  "basis": {
+    "GOV_SCOPE_01": "ad2154b5a60d6e035a07ee8ea6bf7083c174277b95bc0829b5ed4f46a1cbdd84, accepted; globaldevelopmentALLtracked400 withdrawn, actualSIbundleclassifierunchanged",
+    "earlier_natural_goals_review": "de4fca3b853a55586bf15bdc8880a526ef2919b537087ffa6d132043d3a65391",
+    "interpretation": "de4f demonstrated A/B/C are independentlyusable and forbade arbitrarycap-driven partitions; it did NOT establish a userrule requiring four separate merges. Its accepted-parent-first staging was Root-derived architecture workflow and may be amended beforeadoption to one fullyreviewed integratedgoal. No userphaseorder, gate, approvalpolicy or mandatorysourceidentity rule is waived."
+  },
+  "cohesion": [
+    "A supplies the actual existingStore reader with coherentWALsnapshot + query/progress abort and safe retirement afterrollbackfailure; D needs snapshot coherence and C needs this exactAPI.",
+    "B makes fullReader audit verification cooperativelyabortable withoutskippingmandatoryintegrity or cachingpartialproof. ActualAdmin closures usefullaudit; withoutthis Pythonhistorywork canholdnewworker past cancellation/cooperativeboundaries.",
+    "C binds ONE read-onlyworker to actualWriter/Store/file/schema/Clock lifecycle and percallbudget, singleadmission/noqueuegrowth/cancelgeneration/submitfailure safety; this is the producer that physically removes scans fromexecutionwriterqueue.",
+    "D wires existingregistered validatedAdmin budget and actualorders/fills/journal closures throughA/B/C; without D the concrete productionfactory stillusesoriginalWriter path. One end-to-endbugfix may naturally includecomplete producers and theirrealconsumer.",
+    "AdditionalrealStoreAPI tests remainwiththeiroriginal complete modules; WHOLE265consumer10tests and allidentity/rollback/submit/readonly assertions retained. No source/testminification, movement, oraclebudgetrelaxation or fakefinancial/nativeauthority. All four API layers shareonecausalacceptance witness plus focusedsafetycontracts."
+  ],
+  "actual_source_test_ownership": {
+    "A": [
+      "src/trader/store/connection.py",
+      "tests/unit/store/test_reader_abort_snapshot.py WHOLE218"
+    ],
+    "B": [
+      "src/trader/store/audit_db.py",
+      "tests/unit/store/test_audit_abort.py WHOLE128"
+    ],
+    "C": [
+      "src/trader/store/reader_thread.py",
+      "src/trader/store/writer_thread.py",
+      "tests/unit/store/test_reader_thread.py WHOLE447"
+    ],
+    "D": [
+      "src/trader/store/repos/admin.py",
+      "src/trader/sys/service/admin_reads.py",
+      "tests/unit/service/test_admin_read_isolation.py WHOLE265"
+    ]
+  },
+  "complete_scope_accounting": {
+    "own_source_test_estimates": {
+      "A": 277,
+      "B": 147,
+      "C": 642,
+      "D": 312
+    },
+    "sum_estimate_beforecoord": 1378,
+    "distinct_paths_beforecoord": 10,
+    "status": "Informativecount only, not a globalhardlimit orfinalGitdiff. Root must enumerateactualfullcurrentmain-to-final-source/test/config/doc delta and all relevant parent/conflictprovenance; extraH3/Kimi/SafeBox/source orunrelatedgoal changes are NOTimplicitlyallowed."
+  },
+  "required_pre_adoption_workflow": [
+    "Root updates SAME existinggoal claims/contracts/README-parentacceptance clauses BEFORE trackedD adoption/integration, namingoneend-to-endbugfix anddisjointsourceowners. ExplicitlypreserveA/B/C branches/evidence andwhole532/489/423 history; no falseclaimparentAPIs arealreadyacceptedmain.",
+    "Compose genuine actualA/B/C/D commits/snapshots with ordinary history-preserving integration, exactsource/testCAS/hashes andallconflictstages. Dmetadata currentparents are actualsource commits, not fictional acceptedmain. Sourceconflict requiresauthor/Rootsemanticdisposition andaffectedqualification.",
+    "Retain/coordinate currentfullgate jobs underexistingowner rules; scope decision alone doesnotcanceltests or authorize rereplayingvalidGREEN. No source canbeaccepted merelybecauseoldcomponentpassesexist."
+  ],
+  "native_and_gate_acceptance": [
+    "First actualfactory interferencebaseline uses SAMEactualA/B/C producerassembly plusOLDAdminproduction closures and unchangednewconsumerbaseline1. This is actual sharedWriter queue cause, not oldmainmissingAPI. Alwaysrelease/join/finallycleanup; realDbJournal500/assertions/budgets unchanged.",
+    "After actualRED disposition adopt D and qualify unchangedconsumer10 onexactcompleteassembly plus concretelyaffectedoldAdmin/directrepository/reader-stall fixtures underpreciselease. Preserveoldoracles untilactualRED/justifiedcontractdisposition; no blindfavorableexpectedresult changes.",
+    "Source-complete actualnativeA95each/B28each/C32ARM and allsourceIRs remainboundedcomponentevidence, reusableonlyifexactinputschecked; not wholeassembledacceptance orfullARMgate invented. FinalfullTools+A+B must run EXACTcompleteintegratedsource/currentdependencies/allassertions. Requiredcurrentaffectedarchitecture andtargetnative contracts also remainmandatory.",
+    "ONE finalindependentintegratedreview must coverALLsource/testpaths, ownerClock/file/schema snapshot lifecycle/cancel/submit/rollback andactualfactory/budget/currentinputs. Existingclosedreview findings maybereusedonexactpins butdo notskip cross-layerreview.",
+    "Beforeactualmerge verifyexpectedPRhead/base/completecoherentgoal/no unrelatedsource, actualgateimage/archive/sourceindexbeforeafter andactualGitHubordinarymerge result. UpdateHandoff/sharedmemory/syncafterverifiedmerge. No autoqueueunfinishedwork."
+  ],
+  "supersession_rules": [
+    "Do NOTmerge/closePR104/105/107 nowsolelybecausea combinedPRisplanned. Only AFTERactualend-to-endPRverifiedmerged and ALLtheircomplete source/tests/docs relevant changes provenincluded/hashchecked mayRoot close superseded originals withactualmergedPRlink. Uniqueunmerged code/evidence remainspreserved.",
+    "If separateproducerPRgates legitimatelycompletefirst, sequentialindependentmerges remain valid too; scope decisiondoesnotforceunnecessarycompetition/cancellation. Oneintegratedgoal is permitted, notmandatedregardlessstate."
+  ],
+  "not_coherent_if": [
+    "AdditionalnativeRiskfeature, newAuthorityState/risk.status projection, credentials/role changes, H3/Kimi changes, SafeBoxclassifier policy ornewunrelatedconsumer is bundled merelybecausecommonStorepackage. Those requireactualseparategoal/sourceownershipdisposition.",
+    "Claim expandsfromqueueisolation toallfinancial500timeouts fixed, arbitrarylargeJSON/kernelIO hardwall, asyncserviceclose completed, nativefullruntime/Root/P0/phaseclosure. Existingknownlimits remainexplicit untilgenuineevidence.",
+    "Parenttestmodules/wholeconsumer assertions cut/moved/hidden, failedscope omitted, oractualfullassembly substituted byunionofoldfocusedGREENcounts."
+  ],
+  "runtime_classifier_boundary": "ThisdevelopmentPRscope approval doesnotwaiveactualSI\u00a74.9 finalbundleSIZE caps/LOCKED/token/humanapproval/IMAGE/routerdeployment path. Atrealreleaseboundary useitsactualauthorizedclassifier/deploymentcontract; no automaticinitialimage/laptop/humanlead exemption inferred.",
+  "D_source_metadata_sha256": "4f5ea6bea9b8439af1d69127fd0a6a92b733ee17f197df9c3d92881e036babc2",
+  "D_pins_recorded_only": {
+    "src/trader/store/repos/admin.py": {
+      "base_sha256": "20307aa31d61adbb5cc3849fff05444eaca143a188a58d1c8f1b6c8aecd03705",
+      "sha256": "ac198b68ea3205e3bbc864a6ec7a4f5356b4d52bc70d1896ae149d9d66809e76",
+      "added": 27,
+      "deleted": 18
+    },
+    "src/trader/sys/service/admin_reads.py": {
+      "base_sha256": "790988c48e57020c31d824004764f68bf3ab0839d529391e3078658b72cab2f4",
+      "sha256": "f20bd9ec4e22188d3977668fc3d4b1d33c3414778a8d978dfdfefb586eff2b00",
+      "added": 1,
+      "deleted": 1
+    },
+    "tests/unit/service/test_admin_read_isolation.py": {
+      "base_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha256": "6b84764200a7e21fd08311481dc5e83037a3115dfafa45df0ea7f1a36ae5762a",
+      "added": 265,
+      "deleted": 0
+    }
+  },
+  "D_IR_status": "Pending separatecriticalsource review; this is not a source correctnessreview or native result.",
+  "independent_findings": [],
+  "scope_approved_only": true,
+  "phase_accepted": false,
+  "ready_for_merge": false,
+  "actions": "Read-only cachemetadata/spec/governance architecturalassessment; no code/HANDOFF/memory edits, imports/tests/native/Docker/router/branches/PRchanges. H3/Kimifilesuntouched."
+}

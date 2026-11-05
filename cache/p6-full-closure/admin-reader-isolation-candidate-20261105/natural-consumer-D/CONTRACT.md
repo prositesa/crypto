@@ -1,0 +1,13 @@
+# Actual Admin read isolation consumer D
+
+Claim b3a3a148 was published before this cache-only delivery. The existing V3 three-file implementation is reused, including every byte of the complete 265-line isolation test. No producer implementation is duplicated here.
+
+The actual compose_admin -> StoreAdminReads -> AdminReadRepository factory path forwards its already validated registered timeout_ms. Orders, fills and journal invoke public WriterThread.read_snapshot(operation, timeout_ms). The actual C owner captures its native writer generation, settings/schema, Store, writer, file and Clock; its admission/check/final-return predicate rejects substitution and rollback. D captures that same Clock for AuditLog, repository decoding and timestamps. The optional B abort callback applies throughout genuine full audit verification; no historical rows/checks are skipped. A provides the actual read transaction and SQLite interruption checkpoints.
+
+The query filters, ordering, limits, row decoding, LIVE checks, audit verification and projected data stay equivalent. The AST proof explicitly normalizes only the signature/abort/clock/API isolation changes before comparing all three original method bodies. Service projection, risk and authority code and all service methods except constructor forwarding have exact original AST. Existing 188-line tests and all appended Clock cases are retained together as the byte-exact complete 265-line file.
+
+This is a proposal, not accepted parent integration. A/B/C actual branch source is frozen as parent-inputs with commit and SHA256 pins. No source mocks or API facsimiles are used for static composition. Final acceptance requires parent merges, source qualification, native proof, required full gates and integrated review. The universal Git PR 400 cap was withdrawn by GOV-SCOPE-01; actual self-update bundle caps remain unchanged. The complete three-file addition/deletion count is recorded without splitting or trimming assertions; adoption coordination must be measured separately.
+
+Cancellation is cooperative. Sync close joins, kernel IO and a single enormous JSON operation have no hardwall guarantee. No caller-created financial truth, new budget default, history cap, writer preflight hop, extra executor, favourable Clock or synthetic SQL result is introduced.
+
+Known preserved fixture debt: tests/unit/service/test_admin_reads.py directly constructs AdminReadRepository without the newly mandatory budget at lines156/165/183/197; the blocked-writer timeout test at lines110 onward assumes admin reads occupy the execution queue. These are not silently edited or declared passing. They require separate owner disposition before a qualified full gate.

@@ -1,0 +1,395 @@
+"""The closed vocabulary of the universe scan: tiers, scan families, shortlist reasons, surge kinds
+and outcomes, feature states and value labels, the missed-opportunity reasons, and the ids ``srg_``
+and ``shl_`` (L0).
+
+"Which words does the scanner record with, so that a surge, a shortlist change or a missed move
+means the same thing in the scout, in core, in the journal and in a replay?" The answers are
+closed ``StrEnum`` sets; a member is appended, never renamed or removed.
+
+* ``Tier``: the stream tiers of plan section 4.1 (U scout universe, C core universe, W warm, H hot).
+* ``ScanFamily``: the four quota families of the hot set and of the brain candidates (crypto
+  perpetuals, TradFi, COIN-M, quarterlies). ``scan_family_of`` maps the Phase 3
+  ``ContractFamily`` onto them by a total table; ``UNKNOWN`` (and any family appended later that
+  no row names) maps to None: such a contract is never scanned for entry.
+* ``ShortlistAction`` and ``ShortlistReason``: why a symbol entered, left or was kept out of the
+  hot set.
+* ``SurgeKind`` (PUMP, DUMP) and ``SurgeOutcome`` (OPEN, TRADED, SKIPPED).
+* ``FeatureState``: OK, INSUFFICIENT_DATA (warm-up), STALE (input older than its age bound),
+  MISSING (no input). A value that is not OK never counts as present.
+* ``ValueLabel``: the honesty labels of plan law L15.
+* ``MissReason`` and ``MissGroup``: the FULL closed list of task OP14, pinned and append-only from
+  this task on (law PLN-8), so every later task records with it. The OP14 table first, in its
+  order; then NO_ROUTE (P10 AMENDMENT 2, multi-venue routing at FIRE) and GATE_REFUSED and
+  GUARD_BLOCKED (P10 AMENDMENT 3, the safe box; counted on LIVE only, ``LIVE_ONLY_MISS_REASONS``).
+  RISK_REJECTED carries the risk code in the record, not in the reason.
+* Ids (GLOSSARY 2.13 formula, ``canonical_json.content_id``): ``surge_id_of`` gives ``srg_`` + 26
+  Crockford characters of the SHA-256 of {v, symbol, kind, first qualifying E}; one move of one
+  symbol has one id in every process (OP14 O-1: exactly one record per symbol and move).
+  ``shortlist_change_id_of`` gives ``shl_`` from {v, as_of, symbol, action, reason}.
+
+Owner document: .cache/p10-design/PLAN.md (Phases 10-11, 2026-10-15), section 4.1 (tiers, hot
+    membership), 4.2 (scan_vocab.py), task OP7 (scan_vocab.MissReason holds the full closed list of
+    OP14), task OP14 (the MissReason table), task OP0 law PLN-8 (pinned and append-only), law L15
+    (labels), P10 AMENDMENT 2 (NO_ROUTE) and AMENDMENT 3 (GATE_REFUSED, GUARD_BLOCKED, LIVE only);
+    GLOSSARY.md 2.13 (ids).
+Filled in: Phase 10 Lane E (task OP7, L0 part), 2026-10-23. Decision taken here: a COIN-M
+    delivery contract is in the COINM family (its user group is "COIN-M" and its margin asset is
+    the coin), not in QUARTERLY.
+
+Pure L0: no I/O, no clock, no randomness.
+"""
+
+from enum import StrEnum
+from types import MappingProxyType
+from typing import Final
+
+from pydantic import TypeAdapter, ValidationError
+
+from trader_domain.canonical_json import CONTENT_ID_CHARS, content_id
+from trader_domain.contract_family import ContractFamily
+from trader_domain.exchange_models import Symbol
+
+ID_SCHEME_VERSION: Final = 1
+"""The ``v`` of every hashed scan id object. A change of the inputs of an id is a new version."""
+SURGE_ID_PREFIX: Final = "srg_"
+SHORTLIST_ID_PREFIX: Final = "shl_"
+MAX_TIME_MS: Final = 2**63 - 1
+"""Engineering bound, no document id: the largest exchange time accepted in an id."""
+
+_CROCKFORD_CLASS: Final = "[0-9A-HJKMNP-TV-Z]"
+SURGE_ID_PATTERN: Final = f"^{SURGE_ID_PREFIX}{_CROCKFORD_CLASS}{{{CONTENT_ID_CHARS}}}$"
+SHORTLIST_ID_PATTERN: Final = f"^{SHORTLIST_ID_PREFIX}{_CROCKFORD_CLASS}{{{CONTENT_ID_CHARS}}}$"
+
+_SYMBOL: Final = TypeAdapter(Symbol)
+
+
+# ---------------------------------------------------------------------------------------------
+# Tiers and families
+# ---------------------------------------------------------------------------------------------
+
+
+class Tier(StrEnum):
+    """The stream tiers of plan section 4.1; the value is the plan's letter."""
+
+    UNIVERSE = "U"
+    """Scout: every pair, the all-market arrays and kline_1m, scan-grade float decode."""
+    CORE = "C"
+    """Core, Phase 3: every pair, strict decode."""
+    WARM = "W"
+    """Core: entry-eligible pairs, partial depth kept raw, strict decode on demand."""
+    HOT = "H"
+    """Core: at most ``hot.max_symbols`` pairs with per-symbol strict streams."""
+
+
+class ScanFamily(StrEnum):
+    """The quota families of ``select_hot`` and ``brain_candidates`` (plan 4.1 and OP7)."""
+
+    CRYPTO = "CRYPTO"
+    TRADFI = "TRADFI"
+    COINM = "COINM"
+    QUARTERLY = "QUARTERLY"
+
+
+SCAN_FAMILY_OF: Final = MappingProxyType(
+    {
+        ContractFamily.CRYPTO_PERPETUAL: ScanFamily.CRYPTO,
+        ContractFamily.TRADIFI_PERPETUAL: ScanFamily.TRADFI,
+        ContractFamily.COIN_M_PERPETUAL: ScanFamily.COINM,
+        ContractFamily.COIN_M_DELIVERY: ScanFamily.COINM,
+        ContractFamily.QUARTERLY_DELIVERY: ScanFamily.QUARTERLY,
+    }
+)
+"""ContractFamily -> ScanFamily. UNKNOWN has no row on purpose (fail closed)."""
+
+
+def scan_family_of(family: ContractFamily) -> ScanFamily | None:
+    """The scan family of a Phase 3 contract family; None for UNKNOWN or any unlisted family.
+
+    Raises:
+        TypeError: ``family`` is not a ``ContractFamily``.
+    """
+    value: object = family
+    if not isinstance(value, ContractFamily):
+        raise TypeError("family must be a ContractFamily")
+    return SCAN_FAMILY_OF.get(value)
+
+
+# ---------------------------------------------------------------------------------------------
+# Shortlist (hot set) changes
+# ---------------------------------------------------------------------------------------------
+
+
+class ShortlistAction(StrEnum):
+    """What happened to a symbol at one ``select_hot`` evaluation."""
+
+    ADDED = "ADDED"
+    REMOVED = "REMOVED"
+    SKIPPED = "SKIPPED"
+
+
+class ShortlistReason(StrEnum):
+    """Why a symbol entered, left or was kept out of the hot set (plan 4.1)."""
+
+    PIN = "PIN"
+    """Entered as a pin (BTCUSDT, ETHUSDT, a position, an admitted plan, a watch symbol)."""
+    ALARM = "ALARM"
+    """Entered on a surge alarm."""
+    TOP_RANK = "TOP_RANK"
+    """Entered after ``rank_enter`` ranks held for ``enter_after_ms``."""
+    OUT_OF_TOP = "OUT_OF_TOP"
+    """Left after ``leave_after_ms`` outside the top ``rank_leave`` with no plan and no position."""
+    INELIGIBLE = "INELIGIBLE"
+    """Left (or kept out) because it is not eligible or its family is not known."""
+    SESSION_CLOSED = "SESSION_CLOSED"
+    """A TradFi symbol left (or was kept out) because its session is closed."""
+    EVICTED = "EVICTED"
+    """Left to make room for an alarm or a better ranked entrant."""
+    CHURN = "CHURN"
+    """Kept out by the churn cap (``max_adds_per_s`` in any 1000 ms)."""
+    FAMILY_MAX = "FAMILY_MAX"
+    """Kept out by its family's maximum (TradFi, COIN-M, quarterly)."""
+    FULL = "FULL"
+    """Kept out: the set is full and no member may be evicted for it."""
+
+
+# ---------------------------------------------------------------------------------------------
+# Surges
+# ---------------------------------------------------------------------------------------------
+
+
+class SurgeKind(StrEnum):
+    """The direction of a surge: the sign of its 60 s return."""
+
+    PUMP = "PUMP"
+    DUMP = "DUMP"
+
+
+class SurgeOutcome(StrEnum):
+    """Where a SurgeRecord stands: OPEN until it is TRADED or SKIPPED with a MissReason."""
+
+    OPEN = "OPEN"
+    TRADED = "TRADED"
+    SKIPPED = "SKIPPED"
+
+
+# ---------------------------------------------------------------------------------------------
+# Feature states and labels
+# ---------------------------------------------------------------------------------------------
+
+
+class FeatureState(StrEnum):
+    """The state of one feature or ranking component; anything but OK is not a value."""
+
+    OK = "OK"
+    INSUFFICIENT_DATA = "INSUFFICIENT_DATA"
+    """Warm-up: not enough history yet (the plan's warm-up UNKNOWN)."""
+    STALE = "STALE"
+    """The input is older than its age bound."""
+    MISSING = "MISSING"
+    """There is no input at all."""
+
+
+class ValueLabel(StrEnum):
+    """Honesty labels (plan law L15): what a number is, never what we wish it were."""
+
+    EXACT = "EXACT"
+    SCAN_GRADE = "SCAN_GRADE"
+    """A float feature of the scout's scan decode (dimensionless; plan 4.1 tier U)."""
+    APPROXIMATE = "APPROXIMATE"
+    SAMPLE = "SAMPLE"
+    """forceOrder data: at most one print per symbol and second reaches the stream."""
+    ESTIMATE = "ESTIMATE"
+    MODEL_ESTIMATE = "MODEL_ESTIMATE"
+    PROXY = "PROXY"
+    """A stand-in that is never an entry input (the !bookTicker spread)."""
+    UNCALIBRATED = "UNCALIBRATED"
+    """A model output before its M§72 calibration (scores, regime memberships)."""
+
+
+# ---------------------------------------------------------------------------------------------
+# Missed-opportunity reasons (OP14; pinned and append-only, PLN-8)
+# ---------------------------------------------------------------------------------------------
+
+
+class MissGroup(StrEnum):
+    """The groups of the OP14 MissReason table."""
+
+    AUTHORITY = "AUTHORITY"
+    """Authority and brains."""
+    DETECTION = "DETECTION"
+    """Detection and data."""
+    MARKET = "MARKET"
+    """Liquidity and market gates."""
+    LINEAGE = "LINEAGE"
+    EXECUTION = "EXECUTION"
+    """Risk and execution (and, appended, routing and the safe box)."""
+
+
+class MissReason(StrEnum):
+    """Why a qualifying move was not traded (OP14), closed, pinned and append-only (PLN-8)."""
+
+    # Authority and brains
+    NOT_ARMED = "NOT_ARMED"
+    ARMING_EXPIRED = "ARMING_EXPIRED"
+    NO_AUTHORITY = "NO_AUTHORITY"
+    AI_UNAVAILABLE = "AI_UNAVAILABLE"
+    QUOTA = "QUOTA"
+    # Detection and data
+    NOT_SHORTLISTED = "NOT_SHORTLISTED"
+    NOT_HOT = "NOT_HOT"
+    NO_BOOK = "NO_BOOK"
+    DATA_QUALITY = "DATA_QUALITY"
+    DATA_GAP = "DATA_GAP"
+    SCOUT_DOWN = "SCOUT_DOWN"
+    ROUTER_DOWN = "ROUTER_DOWN"
+    UNDETECTED = "UNDETECTED"
+    # Liquidity and market gates
+    BELOW_VOLUME_FLOOR = "BELOW_VOLUME_FLOOR"
+    SPREAD = "SPREAD"
+    LISTING_COOLDOWN = "LISTING_COOLDOWN"
+    SESSION_CLOSED = "SESSION_CLOSED"
+    BTC_SHOCK_VETO = "BTC_SHOCK_VETO"
+    REGIME_BLOCK = "REGIME_BLOCK"
+    # Lineage
+    LINEAGE_OFF = "LINEAGE_OFF"
+    STAGE_SIMULATION = "STAGE_SIMULATION"
+    COST_GATE = "COST_GATE"
+    # Risk and execution
+    RISK_REJECTED = "RISK_REJECTED"
+    FAST_BUDGET = "FAST_BUDGET"
+    SLIPPAGE_CAP = "SLIPPAGE_CAP"
+    IOC_NOT_FILLED = "IOC_NOT_FILLED"
+    LATE = "LATE"
+    CAPACITY = "CAPACITY"
+    ALGO_SLOTS = "ALGO_SLOTS"
+    MANUAL_LOCK = "MANUAL_LOCK"
+    POSITION_CONFLICT = "POSITION_CONFLICT"
+    MAX_POSITIONS = "MAX_POSITIONS"
+    # Appended: P10 AMENDMENT 2 (multi-venue routing at FIRE)
+    NO_ROUTE = "NO_ROUTE"
+    # Appended: P10 AMENDMENT 3 (the safe box; counted on LIVE only)
+    GATE_REFUSED = "GATE_REFUSED"
+    GUARD_BLOCKED = "GUARD_BLOCKED"
+
+
+MISS_REASON_GROUP: Final = MappingProxyType(
+    {
+        MissReason.NOT_ARMED: MissGroup.AUTHORITY,
+        MissReason.ARMING_EXPIRED: MissGroup.AUTHORITY,
+        MissReason.NO_AUTHORITY: MissGroup.AUTHORITY,
+        MissReason.AI_UNAVAILABLE: MissGroup.AUTHORITY,
+        MissReason.QUOTA: MissGroup.AUTHORITY,
+        MissReason.NOT_SHORTLISTED: MissGroup.DETECTION,
+        MissReason.NOT_HOT: MissGroup.DETECTION,
+        MissReason.NO_BOOK: MissGroup.DETECTION,
+        MissReason.DATA_QUALITY: MissGroup.DETECTION,
+        MissReason.DATA_GAP: MissGroup.DETECTION,
+        MissReason.SCOUT_DOWN: MissGroup.DETECTION,
+        MissReason.ROUTER_DOWN: MissGroup.DETECTION,
+        MissReason.UNDETECTED: MissGroup.DETECTION,
+        MissReason.BELOW_VOLUME_FLOOR: MissGroup.MARKET,
+        MissReason.SPREAD: MissGroup.MARKET,
+        MissReason.LISTING_COOLDOWN: MissGroup.MARKET,
+        MissReason.SESSION_CLOSED: MissGroup.MARKET,
+        MissReason.BTC_SHOCK_VETO: MissGroup.MARKET,
+        MissReason.REGIME_BLOCK: MissGroup.MARKET,
+        MissReason.LINEAGE_OFF: MissGroup.LINEAGE,
+        MissReason.STAGE_SIMULATION: MissGroup.LINEAGE,
+        MissReason.COST_GATE: MissGroup.LINEAGE,
+        MissReason.RISK_REJECTED: MissGroup.EXECUTION,
+        MissReason.FAST_BUDGET: MissGroup.EXECUTION,
+        MissReason.SLIPPAGE_CAP: MissGroup.EXECUTION,
+        MissReason.IOC_NOT_FILLED: MissGroup.EXECUTION,
+        MissReason.LATE: MissGroup.EXECUTION,
+        MissReason.CAPACITY: MissGroup.EXECUTION,
+        MissReason.ALGO_SLOTS: MissGroup.EXECUTION,
+        MissReason.MANUAL_LOCK: MissGroup.EXECUTION,
+        MissReason.POSITION_CONFLICT: MissGroup.EXECUTION,
+        MissReason.MAX_POSITIONS: MissGroup.EXECUTION,
+        MissReason.NO_ROUTE: MissGroup.EXECUTION,
+        MissReason.GATE_REFUSED: MissGroup.EXECUTION,
+        MissReason.GUARD_BLOCKED: MissGroup.EXECUTION,
+    }
+)
+"""Every MissReason -> its OP14 group (total; a test keeps it so)."""
+
+LIVE_ONLY_MISS_REASONS: Final = frozenset({MissReason.GATE_REFUSED, MissReason.GUARD_BLOCKED})
+"""P10 AMENDMENT 3: these two are counted on LIVE only."""
+
+
+def miss_group_of(reason: MissReason) -> MissGroup:
+    """The OP14 group of ``reason``.
+
+    Raises:
+        TypeError: ``reason`` is not a ``MissReason``.
+    """
+    value: object = reason
+    if not isinstance(value, MissReason):
+        raise TypeError("reason must be a MissReason")
+    return MISS_REASON_GROUP[value]
+
+
+# ---------------------------------------------------------------------------------------------
+# Ids
+# ---------------------------------------------------------------------------------------------
+
+
+def _symbol(value: object) -> str:
+    try:
+        return _SYMBOL.validate_python(value)
+    except ValidationError:
+        raise ValueError("not a valid exchange symbol") from None
+
+
+def _time(value: object, name: str) -> int:
+    if type(value) is not int or not 0 <= value <= MAX_TIME_MS:
+        raise ValueError(f"{name} must be an integer in 0..{MAX_TIME_MS}")
+    return value
+
+
+def surge_id_of(symbol: str, kind: SurgeKind, first_event_ms: int) -> str:
+    """``srg_`` + the content id of one move: its symbol, direction and first qualifying E.
+
+    Raises:
+        ValueError: the symbol is not an exchange symbol or the time is not a plain int.
+        TypeError: ``kind`` is not a ``SurgeKind``.
+    """
+    kind_value: object = kind
+    if not isinstance(kind_value, SurgeKind):
+        raise TypeError("kind must be a SurgeKind")
+    return content_id(
+        SURGE_ID_PREFIX,
+        {
+            "v": ID_SCHEME_VERSION,
+            "symbol": _symbol(symbol),
+            "kind": kind_value.value,
+            "first_event_ms": _time(first_event_ms, "first_event_ms"),
+        },
+    )
+
+
+def shortlist_change_id_of(
+    as_of_ms: int, symbol: str, action: ShortlistAction, reason: ShortlistReason
+) -> str:
+    """``shl_`` + the content id of one hot-set change at one evaluation time.
+
+    Raises:
+        ValueError: the symbol is not an exchange symbol or the time is not a plain int.
+        TypeError: ``action`` or ``reason`` is not of its enum.
+    """
+    action_value: object = action
+    reason_value: object = reason
+    if not isinstance(action_value, ShortlistAction):
+        raise TypeError("action must be a ShortlistAction")
+    if not isinstance(reason_value, ShortlistReason):
+        raise TypeError("reason must be a ShortlistReason")
+    return content_id(
+        SHORTLIST_ID_PREFIX,
+        {
+            "v": ID_SCHEME_VERSION,
+            "as_of_ms": _time(as_of_ms, "as_of_ms"),
+            "symbol": _symbol(symbol),
+            "action": action_value.value,
+            "reason": reason_value.value,
+        },
+    )

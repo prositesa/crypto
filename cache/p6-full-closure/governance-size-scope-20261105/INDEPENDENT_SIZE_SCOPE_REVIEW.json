@@ -1,0 +1,145 @@
+{
+  "disposition": "CONFIRMED_WRONG_SCOPE universal development-Git-PR ALLtracked400 hardcap; actual SIreleaseclassifier SIZE caps remain authoritative WITHIN their runtimebundle scope",
+  "independence": "Read primaryspec/userdecisions/projectrules and SIcontext directly; not inferred fromRoot/HANDOFF/cache repetitions. No transcript/credentials read.",
+  "source_hashes": {
+    ".cache/si-design/PLAN.md": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+    "docs/spec/master-prompt.md": "1b97197631665b24bd62efd53eac1ab99544165871b3dead8a54a0ccf2365c87",
+    "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+    "docs/spec/readme-answers.md": "070e9a9bb6d07531b9dcad0e8c11fd6f355d1d8d8317f6e2d589bc8dc62217ae",
+    "AGENTS.md": "cb48921e9494f68f6d338e9fd116befb79eb50675a18657bd130c9362320564b",
+    "docs/spec/dev-error-protection.md": "d0a6e7dcf1f1ac12d145c72c8943fa030e013190075bdac294b838b052319f2a",
+    ".cache/p5-design/PLAN.md": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+    ".cache/brain-design/PLAN.md": "854c7307d482689a702533fac15ff865ad89749dada4db6f35532d8b91f8b2aa",
+    ".cache/linux-design/PLAN.md": "39918b4daaacbcf41361c751b203d5510f044552c6d5f105a37810fe41c552da"
+  },
+  "primary_evidence": [
+    {
+      "path": ".cache/si-design/PLAN.md",
+      "date": "2026-10-16 design; hardened2026-10-17",
+      "line": 3,
+      "quote": "- Date: 2026-10-16. Role: planner. Status: design only. No product code, no git write, no download."
+    },
+    {
+      "path": ".cache/si-design/PLAN.md",
+      "line": 955,
+      "section": "4.9 Change classes/classifier/tripwires",
+      "quote": "| SIZE | more than 800 changed lines or 40 files (CORE: more than 400 lines; SAFE_BOX: more than 200 lines). Such a change must be split |",
+      "meaning": "SIZEflag thresholds800lines/40files, CORE400/SAFE_BOX200 mustsplit apply toclassifiedcandidate. Do notchange these limits/tests/policy."
+    },
+    {
+      "path": ".cache/si-design/PLAN.md",
+      "line": 958,
+      "quote": "**Who classifies.** The classifier runs ONLY on the final bundle bytes. sbgk runs it authoritatively before any token, inside its classify child (SI12: python -I, RLIMIT 128 MiB, one file at a time, only import edges kept; a file over 256 KiB or 60,000 tokens, or a child failure, gives UNCLASSIFIABLE and no token). The bench runs it early. The class the proposal claims is advisory only, and an under-claim is recorded against the proposer.",
+      "meaning": "Object is finalbundlebytes, classifiedby sbgk classifychild beforetoken andearlybench; not GitHubPRlinecount."
+    },
+    {
+      "path": ".cache/si-design/PLAN.md",
+      "line": 2216,
+      "quote": "**SI12 Classifier, tripwires, ratchet and policy (M; gate a).** Slot: after SI11. The safe box keeps its own copies of SI11's enums, with a parity test."
+    },
+    {
+      "path": ".cache/si-design/PLAN.md",
+      "line": 2218,
+      "quote": "  - src/trader_safebox/si/{classify.py, classify_child.py, tripwires.py, ratchet.py, policy.py, pins.py};",
+      "meaning": "Implementationowner actualtrader_safebox/si classifier/tripwires/ratchet/policy."
+    },
+    {
+      "path": ".cache/si-design/PLAN.md",
+      "line": 2224,
+      "quote": "  - classify(base, candidate) -> {class, flags, reasons}, using AST only and never executing code, in a CHILD process of sbgk (PLAT-08): python -I, uid 1011, oom_score_adj 1000, RLIMIT_DATA 128 MiB (the child raises its soft limit up to the 128 MiB hard limit the supervisor gave sbgk, MX-2), RLIMIT_CPU 300 s, RLIMIT_FSIZE 0, RLIMIT_NOFILE 64; one file at a time, only import edges, flags and per-file facts kept, each tree dropped before the next file. Before any parse sbgk verifies the SI-CERT signature and the review attestations, and refuses any .py member over 256 KiB or 60,000 tokenize tokens (the largest file today is 114,026 bytes). MemoryError, an RLIMIT kill, a timeout or a SyntaxError gives UNCLASSIFIABLE: no token, the proposal closes, and a digest line;",
+      "meaning": "classify(base,candidate) inside sbgk afterSI-CERT/reviewattestations; sizecaps partofthatproductmechanism, not blanketdevworkflow."
+    },
+    {
+      "path": ".cache/si-design/PLAN.md",
+      "line": 2498,
+      "quote": "**SI25 Repository of record and laptop sync (S; gate a).** Slot: after SI22."
+    },
+    {
+      "path": ".cache/si-design/PLAN.md",
+      "line": 2500,
+      "quote": "  - /data/si/repo.git is initialised on the workshop's private filesystem from the GO LIVE release;"
+    },
+    {
+      "path": ".cache/si-design/PLAN.md",
+      "line": 2501,
+      "quote": "  - repo-receive: a laptop git bundle signed by his laptop key is dropped into a workshop inbox; the bench verifies the laptop key before applying it, and it enters as HUMAN_LEAD through the same pipeline;",
+      "meaning": "HUMAN_LEAD signedlaptopgitbundles enteringinstalledworkshop pipeline ALSO subjecttoexistingpipeline; runtimecaps are notbot-only."
+    },
+    {
+      "path": ".cache/si-design/PLAN.md",
+      "line": 3357,
+      "quote": "- **Q17.** The lead's laptop changes enter through the router pipeline. A laptop-built bundle without a certificate needs his approval. [Yes.]",
+      "meaning": "Q17defaultYes concerns laptop-built releasebundles/certificate/humanapproval, not an ordinarycodingPR size rule."
+    },
+    {
+      "path": "docs/spec/master-prompt.md",
+      "line": 256,
+      "quote": "Do NOT build an enormous untested system in one step."
+    },
+    {
+      "path": "docs/spec/master-prompt.md",
+      "line": 259,
+      "quote": "For every component: Design -> Implement -> Test -> Run -> Validate -> Document -> Continue. No placeholder code pretending the feature is complete. If a feature cannot be legitimately implemented because a provider does not support the required integration, document the limitation and create the proper adapter interface for future support.",
+      "meaning": "Componentdesign/implement/test/run/validate/document, no numericPR400 cap."
+    },
+    {
+      "path": "AGENTS.md",
+      "line": 170,
+      "quote": "- One PR, one goal (user 2026-10-27): keep each PR to one concrete reviewable goal. Fix an actual RED",
+      "date": "User2026-10-27",
+      "meaning": "OneconcretereviewablePRgoal remainsmandatory; doesnotstate400."
+    },
+    {
+      "path": "AGENTS.md",
+      "line": 174,
+      "quote": "- Independent review (user, 2026-10-24; readme-answers.md, \"Cancel the per-slice independent-review",
+      "date": "User2026-10-24",
+      "meaning": "Oneintegratedbatchreview beforemerge remains; notperslice mandatorysplit."
+    }
+  ],
+  "negative_search_evidence": {
+    "exact_files_checked": [
+      ".cache/si-design/PLAN.md",
+      "docs/spec/master-prompt.md",
+      "docs/spec/RULES-PRECEDENCE.md",
+      "docs/spec/readme-answers.md",
+      "AGENTS.md",
+      "docs/spec/dev-error-protection.md",
+      ".cache/p5-design/PLAN.md",
+      ".cache/brain-design/PLAN.md",
+      ".cache/linux-design/PLAN.md"
+    ],
+    "master_AGENTS_dev_error_protection_400_occurrences": 0,
+    "readme_400_scope": "OnlyCoreDecimalprecision discussion at1308/1312 (400digits), notPRlines. No explicitlateruseranswer establishingglobal400/ALLtrackedPRcap found.",
+    "P5_brain_linux_plans": "No400line-sizeglobalPRrule found. SI4.9 is concretepositiveorigin; derivativecurrentHANDOFF/memory/reports donotextend its jurisdiction."
+  },
+  "effective_scope_interpretation": [
+    "ActualSIautonomous/selfupdate releasepipeline classifier appliesfinalbundlebytes/base-candidate changes, including HUMAN_LEAD laptopreleasebundles, beforetokens/install. ExistingSAFE_BOX/CORE/IMAGE/LOCKED classes andapprovalreservedacts unchanged.",
+    "DevelopmentGitHubPR, alltrackedGitdiff includingWHOLEtests/HANDOFF, andfinalpipelinebundle are NOTdeclared interchangeable objects. SItextdoesnot define a universalALLtrackedPRthreshold or its add+delete accounting. Treating everyPhase5/6 codePR as COREclassifierbundle andhardblockingabove400 was wrongscope.",
+    "Initialproductbuild/switch-over andIMAGE are separatelydescribed (SI9afterE17/L6/L9/L10/P0; SI14workshopafterSI12/13). That contextdistinguishes implementingthepipeline from runninga candidate throughit. ItdoesNOTcreateblanketinitial-image/humanleadexemption foractualclassifiedbundles; runtimeclassificationmuststillbequalified atitsrealdeploymentboundary."
+  ],
+  "correction_to_our_prior_reviews": {
+    "universal_ALLtracked400_requirement": "WITHDRAW asunsupported/wrongscopeglobaldevpolicy. Priorreportedactualsizes/hashes/historyremaintrue; cap-onlySIZE_HELD labels are notproductdefects/gateRED.",
+    "A_B_C_D_architecture": "Naturalcompleteproducercontractsremainvalidarchitecture/ownership choices; no numericalcap mandates theirsplit. Do not arbitrarilyminify/dropasserts/moveconsumer tests justtofitmistakencap.",
+    "C642_and_P6_binding510to860": "IfSOLEremainingblock was blanketdevelopment400, thatblock lacksestablishedauthority andshouldberemoved. Reassessonecoherentgoal/fullsource/dependencies/actualgates/integratedreview/verifiedmerge normally; sizeitselfdoesnotmake themready or waiveactualremainingissues.",
+    "existing_evidence": "Preserveall532/489/423/221 source/tests/failures/whole265consumer andallpreviousrecords. CorrectcurrentNow/queue reasons throughRootownedcoordination, notretroactivelyerasehistoricalreports orrelabelunrun/failedgatesGREEN."
+  },
+  "authorization": "No newuserpermission needed merelyto correctaself-imposedwrongscope workflowcap. Userauthorizedcontinuation/onegoal/gates/review/verifiedmerge stillgovern. ActualSafeBoxclassifier/LOCKED/approvalpolicy changes wouldbe separateauthority-sensitive productwork and are NOTauthorized/performedbythisreview.",
+  "mandatory_unchanged": [
+    "Oneconcretereviewablegoal perPR, actualfileownership andpreserveallwork.",
+    "Meaningfulnew/failed/affectedtests, authoritativegates/currentinputs/sourceidentity andrequiredtarget evidence.",
+    "ONE independentintegratedbatchreviewbeforemerge, actualverifiedordinaryGitHubmerge, currentHANDOFF/sharedmemory/sync.",
+    "RouterOS/LIVE/paid/secrets boundaries andproductclassifiercaps/tests/approvalpolicy unchanged; phaseclosureonlyafterfullscope/gates/deployment/release/acceptance."
+  ],
+  "findings": [
+    {
+      "id": "GOV-SCOPE-01",
+      "severity": "P2 workflow/governance",
+      "title": "RuntimeSIclassifier SIZEcaps incorrectlypromoted toglobalALLtrackeddevelopmentPRhardlimit",
+      "source": "DerivativeHANDOFF/cache/reviews includingours; notexplicitmaster/AGENTS/userdecision",
+      "remedy": "Rootreconcilecurrentcap-onlyblockers/reviewtemplates withcorrectscope, preserveactualcounts/evidence andallothermandatoryacceptance; do noteditclassifierlimits/tests."
+    }
+  ],
+  "actions": "Read-onlyprimarysources/localhashes; cache reportonly. No tests/imports/native/Docker/source/HANDOFF/memory/branch/PRpolicy edits.",
+  "phase_accepted": false
+}

@@ -1,0 +1,29 @@
+{
+  "records": [
+    {
+      "parent_key": "C-with-A",
+      "parent": "ee7fc9b949f2b9e062997fa334c3b904ae7c5ba1",
+      "before": "c62e8806f3abcd22de854f63b095d983bc9582c8",
+      "after": "3ab605c6e7811a33feadc5afcaadeeeadf81c0f5",
+      "conflict": true
+    },
+    {
+      "parent_key": "B",
+      "parent": "26af9660810b152638ee912667ece65af8559c3d",
+      "before": "3ab605c6e7811a33feadc5afcaadeeeadf81c0f5",
+      "after": "89a1357638ab47760c4ab5042eae0eb1aa21850d",
+      "conflict": true
+    }
+  ],
+  "producer_pins": {
+    "src/trader/store/connection.py": "6835586f2780c33ef2db2aa4d5835f4f69845235b035e72e5ba72bd7f35e28a5",
+    "src/trader/store/audit_db.py": "6371cad4931b0045310954a8733e0462e4c584a4e6acded311f273d286e19554",
+    "src/trader/store/reader_thread.py": "2f18cba21292d32efb0db1c73736ef4d1ac19c1ae062342a955db6df1b789ad8",
+    "src/trader/store/writer_thread.py": "e0eaba7ce565231880c49a37715877a379cdd402959d89da9f5a9e7e1bc9aeff"
+  },
+  "all_producer_pins_exact": true,
+  "D_production_unchanged_old_source": true,
+  "root_claim": "c62e8806f",
+  "independent_goal_review": "e94a00dc",
+  "no_parent_acceptance_or_phase_claim": true
+}

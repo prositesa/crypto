@@ -1,0 +1,81 @@
+{
+  "status": "CACHE_SOURCE_STATIC_READY_NATIVE_UNRUN_PARENTS_UNMERGED",
+  "main_CAS": "9493162737faf925973734b791b94a7b82b47bef",
+  "claim": "b3a3a148e6858ab721bf5e76d7f4c15bed3a07cc contained by origin/main",
+  "source": {
+    "src/trader/store/repos/admin.py": {
+      "base_sha256": "20307aa31d61adbb5cc3849fff05444eaca143a188a58d1c8f1b6c8aecd03705",
+      "sha256": "ac198b68ea3205e3bbc864a6ec7a4f5356b4d52bc70d1896ae149d9d66809e76",
+      "added": 27,
+      "deleted": 18
+    },
+    "src/trader/sys/service/admin_reads.py": {
+      "base_sha256": "790988c48e57020c31d824004764f68bf3ab0839d529391e3078658b72cab2f4",
+      "sha256": "f20bd9ec4e22188d3977668fc3d4b1d33c3414778a8d978dfdfefb586eff2b00",
+      "added": 1,
+      "deleted": 1
+    },
+    "tests/unit/service/test_admin_read_isolation.py": {
+      "base_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha256": "6b84764200a7e21fd08311481dc5e83037a3115dfafa45df0ea7f1a36ae5762a",
+      "added": 265,
+      "deleted": 0
+    }
+  },
+  "parents": {
+    "src/trader/store/connection.py": {
+      "commit": "0de330b93002711c3a5df0e41363f0a1fee9df76",
+      "sha256": "6835586f2780c33ef2db2aa4d5835f4f69845235b035e72e5ba72bd7f35e28a5"
+    },
+    "src/trader/store/audit_db.py": {
+      "commit": "26af9660810b152638ee912667ece65af8559c3d",
+      "sha256": "6371cad4931b0045310954a8733e0462e4c584a4e6acded311f273d286e19554"
+    },
+    "src/trader/store/reader_thread.py": {
+      "commit": "ee7fc9b949f2b9e062997fa334c3b904ae7c5ba1",
+      "sha256": "2f18cba21292d32efb0db1c73736ef4d1ac19c1ae062342a955db6df1b789ad8"
+    },
+    "src/trader/store/writer_thread.py": {
+      "commit": "ee7fc9b949f2b9e062997fa334c3b904ae7c5ba1",
+      "sha256": "e0eaba7ce565231880c49a37715877a379cdd402959d89da9f5a9e7e1bc9aeff"
+    }
+  },
+  "source_whole_test_add_delete": 312,
+  "coordination_not_yet_adopted_or_measured": true,
+  "test_cases": 10,
+  "native": "UNRUN by author; Root owns all native scheduling",
+  "limits": [
+    "Final acceptance waits A/B/C accepted merges and qualified composition/gates/integrated review.",
+    "Sync close joins can block; kernel IO and huge single JSON operation do not have hardwall proof.",
+    "Original direct AdminReadRepository fixtures missing new explicit timeout and old blocked-writer fixture are preserved; need separate precise disposition before modification.",
+    "No fake missing-API baseline; first baseline is actual A/B/C with OLD admin production factory plus whole new test."
+  ],
+  "baseline": "tests/unit/service/test_admin_read_isolation.py::test_real_admin_snapshot_does_not_occupy_execution_writer_after_admission",
+  "remedy_selectors": [
+    {
+      "selector": "tests/unit/service/test_admin_read_isolation.py::test_real_admin_snapshot_does_not_occupy_execution_writer_after_admission",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_admin_read_isolation.py::test_equal_reading_foreign_clock_never_replaces_native_read_owner_clock",
+      "cases": 2
+    },
+    {
+      "selector": "tests/unit/service/test_admin_read_isolation.py::test_active_read_retires_without_late_result_and_writer_stays_usable",
+      "cases": 4
+    },
+    {
+      "selector": "tests/unit/service/test_admin_read_isolation.py::test_reader_full_audit_verification_honours_same_clock_inside_python_history",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_admin_read_isolation.py::test_readonly_snapshot_keeps_audit_and_rows_together_during_real_commit",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_admin_read_isolation.py::test_same_clock_rollback_between_admission_and_worker_never_lends_budget",
+      "cases": 1
+    }
+  ],
+  "governance": "GOV-SCOPE-01 withdraws unsupported universal Git PR cap only; actual self-update bundle limits unchanged."
+}

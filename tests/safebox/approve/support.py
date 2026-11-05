@@ -17,6 +17,7 @@ can never pass as a killed mutant.
 """
 
 import asyncio
+import base64
 import datetime
 import http.client
 import ipaddress
@@ -68,6 +69,21 @@ def seconds() -> float:
 
 PHRASE = "الياسمين على الشرفة"
 UA_PHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Safari/604.1"
+CHARTER_ID = "apv_charter_0000000001"
+INTAKE_ID = "0123456789abcdef0123456789abcdef"
+
+
+def _intake_public_key() -> str:
+    """A fixed, valid P-256 public point (a test value only; its private half is the number 7)."""
+    point = (
+        ec.derive_private_key(7, ec.SECP256R1())
+        .public_key()
+        .public_bytes(serialization.Encoding.X962, serialization.PublicFormat.UncompressedPoint)
+    )
+    return base64.urlsafe_b64encode(point).rstrip(b"=").decode("ascii")
+
+
+INTAKE_PUBLIC = _intake_public_key()
 
 
 # --- TLS ----------------------------------------------------------------------------------------
@@ -132,11 +148,21 @@ def sample_views() -> dict[str, dict[str, object]]:
         "numbers": {
             "available": True, "section": "numbers", "version": 4, "sha256": "ab" * 32,
             "numbers": {"guard": {"gap_budget": True}, "LEVERAGE": "MARK-NUM-LEV-5"},
+            "limits": {"si": {"proposals_per_week": 1, "tag": "MARK-LIMIT-SI"}},
         },
         "approvals": {
             "available": True, "section": "approvals",
             "items": [{"approval_id": "apv_0011223344556677", "kind": "SB_RELEASE",
-                       "fingerprint": "1a2b3c4d", "expires_ns": 1_800_000_000_000_000_000}],
+                       "fingerprint": "1a2b3c4d", "expires_ns": 1_800_000_000_000_000_000},
+                      {"approval_id": CHARTER_ID, "kind": "CHARTER_CORE",
+                       "fingerprint": "5e6f7a8b", "expires_ns": 1_800_000_000_000_000_000}],
+        },
+        f"approval:{CHARTER_ID}": {
+            "available": True, "section": "approval", "approval_id": CHARTER_ID,
+            "kind": "CHARTER_CORE", "fingerprint": "5e6f7a8b", "state": "OPEN",
+            "content": {"rule": "MARK-CHARTER-rule-7", "value": "3"},
+            "expires_ns": 1_800_000_000_000_000_000, "origin": "BOT",
+            "facts": [{"k": "MARK-FACT-charter", "v": "3"}],
         },
         "approval": {
             "available": True, "section": "approval", "approval_id": "apv_0011223344556677",
@@ -169,6 +195,13 @@ def sample_views() -> dict[str, dict[str, object]]:
         "venue": {"available": True, "section": "venue", "venue_switch": "MARK-SWITCH",
                   "halt": False, "sbox_unstable": False, "latches": ["MARK-TRIP-LIQ"],
                   "r": "1000", "equity": "MARK-EQ-990", "t": "-5"},
+        # merged into view venue {v: OKX} only (FakeSbox): an open sealed intake and an account
+        # change waiting for his approval (G2)
+        "venue:OKX": {
+            "intake": {"intake_id": INTAKE_ID, "venue": "okx", "purpose": "CONNECT",
+                       "public_key": INTAKE_PUBLIC, "ttl_s": 600},
+            "account_change": {"old": "acc***1111", "new": "MARK-ACC-NEW-***2222"},
+        },
     }  # fmt: skip
 
 
@@ -199,7 +232,10 @@ class FakeSbox:
             section = str(args["section"])
             answer = dict(self.views[section])
             if section == "venue":
+                answer.update(self.views.get(f"venue:{args['v']}", {}))
                 answer["v"] = args["v"]
+            if section == "approval":
+                answer = dict(self.views.get(f"approval:{args['approval_id']}", answer))
             return answer
         return {"done": verb}
 
@@ -283,9 +319,17 @@ class Served:
         future = asyncio.run_coroutine_threadsafe(_count(self.server), self.loop)
         return future.result(5)
 
+    def handshaking(self) -> int:
+        future = asyncio.run_coroutine_threadsafe(_handshaking(self.server), self.loop)
+        return future.result(5)
+
 
 async def _count(server: web.SbwebServer) -> int:
     return server.open_connections
+
+
+async def _handshaking(server: web.SbwebServer) -> int:
+    return server.handshaking
 
 
 async def _shutdown(server: web.SbwebServer) -> None:

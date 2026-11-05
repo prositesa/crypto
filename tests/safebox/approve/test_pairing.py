@@ -127,6 +127,27 @@ def test_a_stolen_pre_pair_token_from_another_source_is_refused_and_voids_the_re
         devices.close()
 
 
+def test_a_stolen_pre_pair_token_used_while_pending_voids_the_request_before_its_approval(
+    tmp_path: Path,
+) -> None:
+    with book(tmp_path) as b:
+        p, devices = pairing(b)
+        started = must(p.start({"source": PHONE, "device": "iPhone Safari"}))
+        code, pre = str(started["display_id"]), str(started["pre"])
+        assert must(p.finish({"pre": pre, "source": LAPTOP})) == {"refused": "PAIR"}
+        assert security(b) == ["PAIR_THEFT"]
+        assert must(p.status({"pre": pre}))["state"] == "REJECTED"
+        assert must(p.list_root({})) == {"pending": []}
+        # The owner's later approval finds nothing to approve, so the thief cannot race him.
+        assert must(p.approve_root({"display_id": code})) == {"refused": "UNKNOWN"}
+        assert must(p.finish({"pre": pre, "source": PHONE})) == {"refused": "STATE"}
+        assert must(p.finish({"pre": pre, "source": LAPTOP})) == {"refused": "PAIR"}
+        assert security(b) == ["PAIR_THEFT", "PAIR_THEFT"]
+        assert devices.listing(b.clock.now_utc_ns()) == []
+        p.close()
+        devices.close()
+
+
 def test_a_request_from_a_source_outside_the_list_is_refused_and_writes_nothing(
     tmp_path: Path,
 ) -> None:

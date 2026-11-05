@@ -1,6 +1,7 @@
 /* The safe-box page's script: one confirmation per act, JSON POSTs with the CSRF token, job
-   polling through view, and pairing. No framework, nothing loaded from anywhere else, no
-   storage (no WebCrypto or IndexedDB keys, 4.4). sbox decides every act; this only asks. */
+   polling through view, pairing, and the sealed key intake. No framework, nothing loaded from
+   anywhere else, no storage: no stored WebCrypto or IndexedDB key (4.4); the sealing keys are
+   ephemeral, non-extractable and live only for one seal. sbox decides every act; this only asks. */
 (function () {
   "use strict";
 
@@ -24,6 +25,7 @@
     NOT_FLAT: "لا يمكن الفصل وهناك مركز أو أمر مفتوح.",
     CAP: "طلبات الاقتران المعلقة كثيرة. انتظر عشر دقائق.",
     RATE: "طلبات اقتران كثيرة من هذا العنوان خلال ساعة. انتظر.",
+    SEALED: "لم يُرسل المفتاح: يُقبل مختوماً فقط. ابدأ ربطاً مختوماً من جديد.",
     SBOX: "الصندوق الآمن لم يجب. حاول مرة أخرى بعد لحظة."
   };
 
@@ -68,20 +70,125 @@
   function act(verb, args, el) {
     say("جارٍ الإرسال...", false);
     return send("/act/" + verb, args, csrf).then(function (res) {
-      if (res.status === 401) { location.href = "/pair"; return; }
-      if (res.body.refused) { say(explain(res.body), true); return; }
+      if (res.status === 401) { location.href = "/pair"; return false; }
+      if (res.body.refused) { say(explain(res.body), true); return false; }
       if (el && el.dataset.show && res.body[el.dataset.show]) {
         var out = document.createElement("p");
         out.className = "pubkey";
         out.textContent = "المفتاح العام (ضعه في المنصة): " + res.body[el.dataset.show];
         el.insertAdjacentElement("afterend", out);
         say("تم. انسخ المفتاح العام إلى المنصة.", false);
-        return;
+        return true;
       }
-      if (el && el.dataset.job) { say("بدأ الفحص. تتحدث الصفحة عند انتهائه.", false); poll(el.dataset.job, args.v); return; }
+      if (el && el.dataset.job) { say("بدأ الفحص. تتحدث الصفحة عند انتهائه.", false); poll(el.dataset.job, args.v); return true; }
       say("تم.", false);
       setTimeout(function () { location.reload(); }, 800);
-    }, function () { say(FIX.SBOX, true); });
+      return true;
+    }, function () { say(FIX.SBOX, true); return false; });
+  }
+
+  // --- The sealed key intake (vault/intake.py's WebCrypto v1 envelope) -------------------------
+  // ECDH P-256 with sbox's intake key; HKDF-SHA256, salt = the intake id, info =
+  // "trader-venue-key-v1|<venue>|<purpose>"; AES-256-GCM, a 12-byte IV, a 128-bit tag; the AAD
+  // and the envelope are canonical JSON (sorted keys, no spaces); binary fields are unpadded
+  // base64url. Only the sealed envelope leaves the browser.
+
+  var ENC = new TextEncoder();
+
+  function b64url(bytes) {
+    var text = "";
+    bytes.forEach(function (b) { text += String.fromCharCode(b); });
+    return btoa(text).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  function fromB64url(text) {
+    var plain = atob(text.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((text.length + 3) % 4));
+    var out = new Uint8Array(plain.length);
+    for (var i = 0; i < plain.length; i += 1) { out[i] = plain.charCodeAt(i); }
+    return out;
+  }
+
+  function fingerprintOf(raw) {
+    return window.crypto.subtle.digest("SHA-256", raw).then(function (digest) {
+      var hex = Array.prototype.map.call(new Uint8Array(digest), function (b) {
+        return ("0" + b.toString(16)).slice(-2);
+      }).join("").slice(0, 16);
+      return hex.match(/.{4}/g).join(" ");
+    });
+  }
+
+  function seal(offer, plaintext) {
+    var subtle = window.crypto.subtle;
+    var raw = fromB64url(offer.publicKey);
+    var curve = { name: "ECDH", namedCurve: "P-256" };
+    return fingerprintOf(raw).then(function (shown) {
+      if (shown !== offer.fingerprint) { throw new Error("FINGERPRINT"); }
+      return Promise.all([
+        subtle.importKey("raw", raw, curve, false, []),
+        subtle.generateKey(curve, false, ["deriveBits"])
+      ]);
+    }).then(function (keys) {
+      var mine = keys[1];
+      return subtle.deriveBits({ name: "ECDH", public: keys[0] }, mine.privateKey, 256).then(function (bits) {
+        return subtle.importKey("raw", bits, "HKDF", false, ["deriveKey"]);
+      }).then(function (base) {
+        return subtle.deriveKey(
+          { name: "HKDF", hash: "SHA-256", salt: ENC.encode(offer.intakeId),
+            info: ENC.encode("trader-venue-key-v1|" + offer.venue + "|" + offer.purpose) },
+          base, { name: "AES-GCM", length: 256 }, false, ["encrypt"]);
+      }).then(function (aes) {
+        var iv = window.crypto.getRandomValues(new Uint8Array(12));
+        var aad = ENC.encode(JSON.stringify(
+          { intake_id: offer.intakeId, purpose: offer.purpose, v: 1, venue: offer.venue }));
+        return Promise.all([
+          subtle.encrypt({ name: "AES-GCM", iv: iv, additionalData: aad, tagLength: 128 }, aes,
+                         ENC.encode(JSON.stringify(plaintext))),
+          subtle.exportKey("raw", mine.publicKey),
+          iv
+        ]);
+      }).then(function (parts) {
+        return JSON.stringify({
+          ciphertext: b64url(new Uint8Array(parts[0])),
+          ephemeral_public_key: b64url(new Uint8Array(parts[1])),
+          intake_id: offer.intakeId,
+          iv: b64url(parts[2]),
+          purpose: offer.purpose,
+          v: 1,
+          venue: offer.venue
+        });
+      });
+    });
+  }
+
+  function clearFields(form) {
+    form.querySelectorAll("input").forEach(function (input) { input.value = ""; });
+  }
+
+  function sealAndSend(form) {
+    if (!window.crypto || !window.crypto.subtle || !window.TextEncoder) {
+      say("متصفحك لا يدعم الختم. اربط المفتاح عند الراوتر: trader-vault venue connect " + form.dataset.intakeVenue, true);
+      return;
+    }
+    var offer = {
+      intakeId: form.dataset.intake, venue: form.dataset.intakeVenue, purpose: form.dataset.purpose,
+      publicKey: form.dataset.publicKey, fingerprint: form.dataset.fingerprint
+    };
+    var plaintext = { api_key_id: form.elements.api_key_id.value.trim(), secret: form.elements.secret.value };
+    if (form.elements.passphrase) { plaintext.passphrase = form.elements.passphrase.value; }
+    if (!plaintext.api_key_id || !plaintext.secret || (form.elements.passphrase && !plaintext.passphrase)) {
+      say("املأ كل الحقول.", true);
+      return;
+    }
+    if (!window.confirm("تختم المفتاح لبصمة الصندوق " + offer.fingerprint + " وترسله؟ قارن البصمة بما يظهر عند الراوتر.")) { return; }
+    say("جارٍ الختم...", false);
+    seal(offer, plaintext).then(function (envelope) {
+      plaintext = null;
+      clearFields(form);
+      act(form.dataset.verb, { envelope: envelope, intake_id: offer.intakeId, v: form.dataset.v });
+    }, function () {
+      plaintext = null;
+      say("تعذّر الختم أو اختلفت البصمة. لم يُرسل شيء.", true);
+    });
   }
 
   function confirmTyped(el, args) {
@@ -108,7 +215,7 @@
       var field = document.querySelector('input[data-num="guard.gap_budget"]');
       if (!field) { say("مفتاح الفجوة غير موجود في أرقامك.", true); return; }
       field.value = gap.dataset.on === "true" ? "false" : "true";
-      saveNumbers(document.querySelector("form.numbers"));
+      saveNumbers(document.querySelector("form.numbers"), "numbers");
     }
   });
 
@@ -125,7 +232,7 @@
     return input.value.trim();
   }
 
-  function saveNumbers(form) {
+  function saveNumbers(form, field) {
     var numbers = {};
     var changes = [];
     var inputs = form.querySelectorAll("input[data-num]");
@@ -148,26 +255,29 @@
     }
     if (!changes.length) { say("لا تغيير.", false); return; }
     if (!window.confirm("القديم والجديد:\n" + changes.join("\n") + "\nتحفظ؟ يطبق فوراً ويصلك إيصال.")) { return; }
-    act("ceilings.save", { numbers: numbers, version: parseInt(form.dataset.version, 10) });
+    var body = { version: parseInt(form.dataset.version, 10) };
+    body[field] = numbers;
+    act(form.dataset.verb, body);
   }
 
   document.addEventListener("submit", function (ev) {
     var form = ev.target;
     ev.preventDefault();
-    if (form.classList.contains("numbers")) { saveNumbers(form); return; }
+    if (form.classList.contains("numbers")) { saveNumbers(form, "numbers"); return; }
+    if (form.classList.contains("limits")) { saveNumbers(form, "limits"); return; }
     if (form.classList.contains("recipient")) {
       var to = form.elements.recipient.value.trim();
       if (to && window.confirm("تغيّر بريد الاستلام إلى " + to + "؟ يصل بريد تجربة للعنوان الجديد.")) {
-        act("mail.recipient.save", { recipient: to });
+        act(form.dataset.verb, { recipient: to });
       }
       return;
     }
-    if (form.classList.contains("key-submit")) {
-      var key = { v: form.dataset.v, api_key: form.elements.api_key.value.trim() };
-      if (form.elements.secret.value) { key.secret = form.elements.secret.value; }
-      if (form.elements.passphrase.value) { key.passphrase = form.elements.passphrase.value; }
-      form.reset();
-      if (key.api_key && window.confirm("ترسل المفتاح مختوماً إلى الصندوق الآمن؟")) { act("key.submit", key); }
+    if (form.classList.contains("key-seal")) { sealAndSend(form); return; }
+    if (form.classList.contains("key-id")) {
+      var keyId = form.elements.key_id.value.trim();
+      if (keyId && window.confirm("ترسل معرّف المفتاح " + keyId + " للمفتاح المولَّد داخل الصندوق؟")) {
+        act(form.dataset.verb, { key_id: keyId, v: form.dataset.v }).then(function (ok) { if (ok) { form.reset(); } });
+      }
       return;
     }
     if (form.classList.contains("manual")) {
@@ -175,7 +285,7 @@
       var symbols = form.elements.symbols.value.split(",").map(function (s) { return s.trim().toUpperCase(); }).filter(Boolean);
       if (!venues.length || !symbols.length || symbols.length > 5) { say("اختر منصة ورمزاً واحداً على الأقل، وحتى 5 رموز.", true); return; }
       if (window.confirm("جلسة يدوية 60 دقيقة على " + venues.join("، ") + " للرموز " + symbols.join("، ") + "؟")) {
-        act("manual.open", { venues: venues, symbols: symbols });
+        act(form.dataset.verb, { venues: venues, symbols: symbols });
       }
       return;
     }
@@ -184,7 +294,7 @@
       if (!release) { return; }
       var typed = window.prompt("اكتب رقم النسخة مرة أخرى لتفعّلها: " + release);
       if (typed !== release) { say("ما كتبته لا يطابق، لم يُرسل شيء.", true); return; }
-      act("release.activate_nonparent", { release_id: release, typed: typed });
+      act(form.dataset.verb, { release_id: release, typed: typed });
     }
   });
 

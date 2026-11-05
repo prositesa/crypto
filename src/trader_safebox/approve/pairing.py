@@ -247,17 +247,22 @@ class Pairing:
                     "FROM pair_request WHERE pre_cookie_sha256 = ?",
                     (_sha(token),),
                 ).fetchone()
-                if found is None or str(found[3]) != APPROVED or now >= int(found[4]):
-                    refused = "PAIR" if found is None or str(found[3]) == FINISHED else "STATE"
-                    reason = "PAIR_REPLAY" if refused == "PAIR" else ""
-                    answer: Mapping[str, object] = {"refused": refused}
+                answer: Mapping[str, object]
+                if found is None:
+                    reason, answer = "PAIR_REPLAY", {"refused": "PAIR"}
                 elif str(found[1]) != source:
-                    # A token shown from another address was taken: the request is void.
+                    # A token shown from another address was taken, whatever the request's state
+                    # (a thief need not wait for the approval): a live request is void at once.
                     self._db.execute(
-                        "UPDATE pair_request SET state = ? WHERE request_id = ?",
-                        (REJECTED, found[0]),
+                        "UPDATE pair_request SET state = ? WHERE request_id = ? "
+                        "AND state IN (?, ?)",
+                        (REJECTED, found[0], PENDING, APPROVED),
                     )
                     reason, answer = "PAIR_THEFT", {"refused": "PAIR"}
+                elif str(found[3]) != APPROVED or now >= int(found[4]):
+                    refused = "PAIR" if str(found[3]) == FINISHED else "STATE"
+                    reason = "PAIR_REPLAY" if refused == "PAIR" else ""
+                    answer = {"refused": refused}
                 else:
                     closed = self._db.execute(
                         "UPDATE pair_request SET state = ? WHERE request_id = ? AND state = ?",

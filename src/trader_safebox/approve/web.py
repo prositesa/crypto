@@ -5,13 +5,20 @@ Owner document: .cache/si-design/PLAN.md 4.8 "The trusted surface: the safe-box 
     approval card carries NO AI prose) and task SI8.
 
 The server. A stdlib asyncio TLS server running as uid 1012. The root supervisor binds
-172.31.2.2:844 and passes the listening socket as fd 4: ``asyncio.start_server(sock=fd4,
-ssl=ctx, ssl_handshake_timeout=5)``, so the TLS handshake runs per connection in the event loop
-and never in the accept path, where one silent connect would stall every request. At most 16
-connections; a request head must arrive within 5 s; an idle keep-alive connection closes after
-10 s; when 16 are open the OLDEST IDLE one is closed to admit a new one, so a fresh press is never
-refused because of idle sockets. Threads, where any start (asyncio's default executor included),
-start with ``threading.stack_size(1 MiB)`` (MX-2: RLIMIT_DATA counts every thread stack).
+172.31.2.2:844 and passes the listening socket as fd 4: ``asyncio.start_server(sock=fd4)`` whose
+accept callback starts one task per connection, and that task runs the TLS handshake
+(``StreamWriter.start_tls``, timeout 5 s) in the event loop, never in the accept path, where one
+silent connect would stall every request. Doing the handshake in the task (rather than
+``start_server(ssl=ctx)``) lets the accept callback see each connection BEFORE its handshake: a
+source outside the allow-list is closed there at once and never counts toward the 16, and at most
+32 connections may be in their handshake at a time (each holds an fd and an SSL object under
+RLIMIT_DATA); more are closed at accept. At most 16 connections are admitted; a request head must
+arrive within 5 s (on a reused connection: within 5 s of its first byte, which may come up to the
+10 s idle limit); an idle keep-alive connection closes after 10 s; when 16 are open the OLDEST
+IDLE one is closed to admit a new one, so a fresh press is never refused because of idle sockets.
+Threads, where any start (asyncio's default executor included), start with
+``threading.stack_size(1 MiB)`` (MX-2: RLIMIT_DATA counts every thread stack); ``main`` sets it
+before anything else.
 
 sbox. sbweb forwards structured requests to sbox only over web.sock in the container's own
 /run/sbox-local (4.4) and never opens the vps link folder. Every web.sock call holds its own
@@ -30,19 +37,31 @@ comes from ``view header``, which sbox answers only after the device cookie veri
 appears before pairing.
 
 Every state-changing request is a POST that needs all of: a source address in {10.77.0.2,
-192.168.0.100}; Host and Origin equal to the page origin (and Sec-Fetch-Site, when sent,
-same-origin); application/json; a CSRF token bound to the cookie (HMAC under a per-process key,
-sent as X-CSRF-Token); and a paired device, checked by sbox. Nothing changes on GET. Every answer
-carries frame-ancestors 'none' (and X-Frame-Options DENY); a framed fetch is refused. Cookies are
-__Host- cookies, HttpOnly, Secure, SameSite=Strict.
+192.168.0.100} (checked at accept and again per request); Host and Origin equal to the page
+origin (and Sec-Fetch-Site, when sent, same-origin); application/json; a CSRF token bound to
+the cookie (HMAC under a per-process key, sent as X-CSRF-Token); and a paired device, checked by
+sbox. Nothing changes on GET. Every answer carries frame-ancestors 'none' (and X-Frame-Options
+DENY); a framed fetch is refused. Cookies are __Host- cookies, HttpOnly, Secure, SameSite=Strict.
 
 Pairing (ATK-13): POST /pair/start (Host, Origin, JSON, source; no cookie yet) opens a pending
 request in sbox and sets the pre-pair cookie (Max-Age 600); the page shows only the non-secret
 display id; GET /pair/status polls (read only); POST /pair/finish exchanges the pre-pair cookie
 for the device cookie (180 days). Neither token is ever in a response body.
+
+Keys (MV22 as moved here by MV AMENDMENT 5): a key is either generated inside the box
+(key.generate shows only its public key; he pastes the exchange's key id back, key.submit {v,
+key_id}) or entered through the SEALED intake: key.begin {v, mode SEALED, purpose} opens sbox's
+vault/intake.py session, view venue then carries its offer (intake_id, venue, purpose, the P-256
+public key, ttl_s) and the page shows the key's fingerprint (C-SB12); app.js seals {api_key_id,
+secret[, passphrase]} in the browser with WebCrypto (ECDH P-256, HKDF-SHA256, AES-256-GCM, the
+exact envelope of vault/intake.py, ephemeral keys only, nothing stored) and posts only the sealed
+envelope (key.submit {v, intake_id, envelope}). sbweb refuses any other key.submit shape, so a
+plaintext secret never reaches sbweb's forward path or web.sock (MV-M01).
 """
 
 import asyncio
+import base64
+import binascii
 import contextlib
 import hashlib
 import hmac
@@ -74,6 +93,8 @@ SOURCES: Final = frozenset({"10.77.0.2", "192.168.0.100"})
 WEB_SOCK: Final = "/run/sbox-local/web.sock"
 LISTEN_FD: Final = 4
 MAX_CONNECTIONS: Final = 16
+HANDSHAKES_MAX: Final = 32
+"""Connections still in their TLS handshake; one more is closed at accept (before any TLS)."""
 HANDSHAKE_S: Final = 5.0
 HEAD_S: Final = 5.0
 IDLE_S: Final = 10.0
@@ -138,6 +159,18 @@ STATUS_TEXT: Final = {
     429: "Too Many Requests", 500: "Internal Server Error", 502: "Bad Gateway",
 }  # fmt: skip
 SLOT: Final = re.compile(r"\{\{(csrf|phrase|sections)\}\}")
+INTAKE_VENUES: Final = frozenset({"bybit", "okx"})
+"""vault/intake.py's venues (lower case in the offer, the HKDF info and the AAD)."""
+INTAKE_PURPOSES: Final = ("CONNECT", "RENEW")
+INTAKE_ID: Final = re.compile(r"[0-9a-f]{32}\Z", re.ASCII)
+INTAKE_POINT_BYTES: Final = 65
+INTAKE_FINGERPRINT_HEX: Final = 16
+ENVELOPE_MAX: Final = 8192
+"""vault/intake.py: the whole sealed envelope is at most 8 KiB."""
+KEY_ID_MAX: Final = 256
+KEY_SUBMIT_SHAPES: Final = (frozenset({"v", "intake_id", "envelope"}), frozenset({"v", "key_id"}))
+"""The only key.submit args sbweb forwards: a sealed envelope, or the public key id of a key made
+inside the box. A plaintext secret field is refused before web.sock (MV-M01)."""
 """The three slots of the frozen templates, filled in one pass (a value is never re-read)."""
 
 
@@ -479,9 +512,11 @@ def _input(name: str, label: str, *, kind: str = "text") -> str:
     )
 
 
-def _form(cls: str, body: str, submit: str, *, extra: str = "") -> str:
+def _form(cls: str, verb: str, body: str, submit: str, *, extra: str = "") -> str:
+    """A form whose submit posts ``verb`` (app.js reads it from data-verb) after its own
+    confirmation."""
     return (
-        f'<form class="{cls}"{extra}>{body}'
+        f'<form class="{cls}" data-verb="{_e(verb)}"{extra}>{body}'
         f'<button type="submit" class="act-form">{_e(submit)}</button></form>'
     )
 
@@ -565,20 +600,37 @@ def _number_input(key: str, value: object) -> str:
     )
 
 
-def render_numbers(answer: Mapping[str, object] | None) -> str:
-    if answer is None or not _available(answer) or not isinstance(answer.get("numbers"), dict):
-        return _missing("numbers")
+def _numbers_form(cls: str, verb: str, values: object, version: str, submit: str) -> str:
     leaves: list[tuple[str, object]] = []
-    _flat("", answer["numbers"], leaves)
-    version = _e(_scalar("version", answer.get("version")))
-    numbers = _form(
-        "numbers",
+    _flat("", values, leaves)
+    return _form(
+        cls,
+        verb,
         "".join(_number_input(key, value) for key, value in leaves),
-        "حفظ (القديم والجديد وتأكيد واحد)",
+        submit,
         extra=f' data-version="{version}"',
     )
+
+
+def render_numbers(answer: Mapping[str, object] | None) -> str:
+    """His numbers (ceilings.save, the gap flag included), the SI policy limits when view numbers
+    carries them (limits.save: loosening them is his Save here, tightening applies at once) and
+    the e-mail recipient (mail.recipient.save), each with row :170's old and new values and one
+    confirmation."""
+    if answer is None or not _available(answer) or not isinstance(answer.get("numbers"), dict):
+        return _missing("numbers")
+    version = _e(_scalar("version", answer.get("version")))
+    numbers = _numbers_form(
+        "numbers", "ceilings.save", answer["numbers"], version, "حفظ (القديم والجديد وتأكيد واحد)"
+    )
+    limits = answer.get("limits")
+    if isinstance(limits, dict) and limits:
+        numbers += "<h3>حدود التطوير الذاتي</h3>" + _numbers_form(
+            "limits", "limits.save", limits, version, "حفظ الحدود (القديم والجديد وتأكيد واحد)"
+        )
     recipient = _form(
         "recipient",
+        "mail.recipient.save",
         _input("recipient", "بريد الاستلام", kind="email"),
         "حفظ البريد (يصل بريد تجربة للعنوان الجديد)",
     )
@@ -634,7 +686,29 @@ def _venue_card(name: str, answer: Mapping[str, object] | None) -> str:
         poll = f' data-poll="venue" data-v="{_e(name)}"'
     return (
         f'<div class="venue" id="venue-{_e(name)}"{poll}>{title}{_rows(answer, VENUE_ROWS)}{job}'
-        f'<div class="pair-buttons">{start}{stop}</div>{trips}</div>'
+        f'<div class="pair-buttons">{start}{stop}</div>{trips}{_account_change(name, answer)}</div>'
+    )
+
+
+def _account_change(name: str, answer: Mapping[str, object]) -> str:
+    """G2: a key or account fingerprint that differs from his baseline blocks the venue until he
+    approves the new masked fingerprint here (account.approve, one confirmation)."""
+    change = answer.get("account_change")
+    if not isinstance(change, dict):
+        return ""
+    old, new = change.get("old"), change.get("new")
+    if type(old) is not str or type(new) is not str or not new:
+        return ""
+    approve = _button(
+        "اعتماد الحساب الجديد", "account.approve", {"fingerprint": new, "v": name},
+        confirm=f"تعتمد الحساب {new} بدل {old} على {name}؟",
+    )  # fmt: skip
+    return (
+        '<div class="facts"><strong>تغيّر الحساب أو المفتاح: المنصة موقوفة حتى تعتمده</strong>'
+        + _row("السابق", old, ltr=True)
+        + _row("الجديد", new, ltr=True)
+        + approve
+        + "</div>"
     )
 
 
@@ -654,22 +728,100 @@ def render_venues(answers: Mapping[str, Mapping[str, object] | None]) -> str:
     return _section("venue", SECTION_TITLES["venue"], every + cards + fine)
 
 
-def _key_wizard(name: str) -> str:
+def intake_fingerprint(public_key: object) -> str | None:
+    """The fingerprint of a sealed-intake public key (C-SB12): the first 16 hex characters of
+    sha256 over the raw uncompressed P-256 point, in groups of 4; None for anything else. app.js
+    computes the same from the key it seals to and refuses to seal on a mismatch."""
+    if type(public_key) is not str or not public_key.isascii() or "=" in public_key:
+        return None
+    try:
+        raw = base64.urlsafe_b64decode(public_key + "=" * (-len(public_key) % 4))
+    except (ValueError, binascii.Error):
+        return None
+    if len(raw) != INTAKE_POINT_BYTES or raw[0] != 4:  # noqa: PLR2004 - SEC1 uncompressed point
+        return None
+    if base64.urlsafe_b64encode(raw).rstrip(b"=").decode("ascii") != public_key:
+        return None
+    digest = hashlib.sha256(raw).hexdigest()[:INTAKE_FINGERPRINT_HEX]
+    return " ".join(digest[index : index + 4] for index in range(0, len(digest), 4))
+
+
+def _offer(answer: Mapping[str, object] | None) -> dict[str, object] | None:
+    """The open sealed-intake offer of view venue (closed schema), or None."""
+    found = answer.get("intake") if answer is not None and _available(answer) else None
+    if not isinstance(found, dict):
+        return None
+    offer = cast("dict[str, object]", found)
+    intake_id, ttl = offer.get("intake_id"), offer.get("ttl_s")
+    if (
+        type(intake_id) is not str
+        or INTAKE_ID.fullmatch(intake_id) is None
+        or offer.get("venue") not in INTAKE_VENUES
+        or offer.get("purpose") not in INTAKE_PURPOSES
+        or type(ttl) is not int
+        or ttl <= 0
+        or intake_fingerprint(offer.get("public_key")) is None
+    ):
+        return None
+    return {key: offer[key] for key in ("intake_id", "venue", "purpose", "public_key", "ttl_s")}
+
+
+def _secret_input(name: str, label: str) -> str:
+    """MV-M06: a sealed-secret input is never type=password, never autocompleted, spell-checked,
+    capitalised or corrected; app.js clears it once sealed."""
+    return (
+        f'<label class="row"><span>{_e(label)}</span><input name="{_e(name)}" type="text" '
+        'dir="ltr" autocomplete="off" spellcheck="false" autocapitalize="off" autocorrect="off">'
+        "</label>"
+    )
+
+
+def _sealed_form(name: str, offer: Mapping[str, object]) -> str:
+    """The sealed intake form for sbox's open offer, with the key's fingerprint (C-SB12)."""
+    fingerprint = intake_fingerprint(offer["public_key"]) or ""
+    fields = _secret_input("api_key_id", "معرّف المفتاح") + _secret_input("secret", "السر")
+    if offer["venue"] == "okx":
+        fields += _secret_input("passphrase", "عبارة المرور")
+    data = {
+        "v": name, "intake": str(offer["intake_id"]), "intake-venue": str(offer["venue"]),
+        "purpose": str(offer["purpose"]), "public-key": str(offer["public_key"]),
+        "fingerprint": fingerprint,
+    }  # fmt: skip
+    extra = "".join(f' data-{key}="{_e(value)}"' for key, value in data.items())
+    head = (
+        _row("بصمة مفتاح الختم في الصندوق", fingerprint, cls="row core")
+        + _row("صالح لمدة (ثانية)", _scalar("ttl_s", offer["ttl_s"]))
+        + '<p class="muted">يُختم المفتاح في متصفحك لهذا المفتاح العام وحده، ولا يُرسل نصاً '
+        "مكشوفاً. إن لم يدعم متصفحك الختم فاربطه عند الراوتر: "
+        f'<span dir="ltr">trader-vault venue connect {_e(offer["venue"])}</span></p>'
+    )
+    return head + _form("key-seal", "key.submit", fields, "ختم وإرسال", extra=extra)
+
+
+def _key_wizard(name: str, answer: Mapping[str, object] | None) -> str:
     one = {"v": name}
-    submit = _form(
-        "key-submit",
-        _input("api_key", "معرّف المفتاح")
-        + _input("secret", "السر (للمنصات التي تطلبه)", kind="password")
-        + _input("passphrase", "عبارة المرور (OKX)", kind="password"),
-        "إرسال مختوم",
+    generated = _form(
+        "key-id",
+        "key.submit",
+        _input("key_id", "معرّف المفتاح الذي أعطتك المنصة (للمفتاح المولَّد هنا)"),
+        "إرسال المعرّف",
         extra=f' data-v="{_e(name)}"',
     )
+    offer = _offer(answer)
+    sealed = _sealed_form(name, offer) if offer is not None else ""
+    labels = ("بدء ربط مختوم", "بدء تجديد مختوم")
+    begin = "".join(
+        _button(label, "key.begin", {"mode": "SEALED", "purpose": purpose, "v": name},
+                confirm=f"{label} {name}؟")
+        for purpose, label in zip(INTAKE_PURPOSES, labels, strict=True)
+    )  # fmt: skip
     return (
         f'<div class="venue keys" data-v="{_e(name)}"><h3 dir="ltr">{_e(name)}</h3>'
         + _button("توليد مفتاح داخل الصندوق", "key.generate", one,
                   confirm=f"تولّد مفتاحاً جديداً لـ {name}؟", show="public_key")
-        + _button("بدء الربط", "key.begin", one, confirm=f"تبدأ ربط {name}؟")
-        + submit
+        + generated
+        + begin
+        + sealed
         + _button("فحص كامل للقراءة", "key.check", one, confirm=f"تفحص مفتاح {name}؟", job="venue")
         + _button("فحص ذاتي", "key.selftest", one, confirm=f"فحص ذاتي لـ {name}؟", job="venue")
         + _button("تفعيل (تبديل ذري)", "key.activate", one, confirm=f"تفعّل مفتاح {name}؟")
@@ -680,11 +832,35 @@ def _key_wizard(name: str) -> str:
     )  # fmt: skip
 
 
-def render_keys() -> str:
-    """The MV22 connect and renew wizard: keys made inside the box, the public key shown, a full
-    read-only check before the atomic swap; disconnect is typed. Key material is entered on this
-    page only, never on the portal."""
-    return _section("keys", "مفاتيح المنصات", "".join(_key_wizard(name) for name in VENUES))
+def render_keys(answers: Mapping[str, Mapping[str, object] | None]) -> str:
+    """The MV22 connect and renew wizard: keys made inside the box (the public key shown, the key
+    id pasted back), or the sealed intake (sbox's intake key fingerprint shown, sealed in the
+    browser); a full read-only check before the atomic swap; disconnect is typed. Key material is
+    entered on this page only, never on the portal, and leaves the browser only sealed."""
+    wizards = "".join(_key_wizard(name, answers.get(name)) for name in VENUES)
+    return _section("keys", "مفاتيح المنصات", wizards)
+
+
+def key_submit_refusal(args: Mapping[str, object]) -> str | None:
+    """MV-M01: key.submit carries a sealed envelope or a public key id, nothing else."""
+    shape = frozenset(args)
+    if shape not in KEY_SUBMIT_SHAPES or type(args.get("v")) is not str:
+        return "SEALED"
+    if "envelope" in args:
+        envelope, intake_id = args["envelope"], args["intake_id"]
+        if (
+            type(envelope) is not str
+            or not 0 < len(envelope) <= ENVELOPE_MAX
+            or not envelope.isascii()
+            or type(intake_id) is not str
+            or INTAKE_ID.fullmatch(intake_id) is None
+        ):
+            return "SEALED"
+        return None
+    key_id = args["key_id"]
+    if type(key_id) is not str or not 0 < len(key_id) <= KEY_ID_MAX:
+        return "SEALED"
+    return None
 
 
 def render_manual() -> str:
@@ -693,13 +869,21 @@ def render_manual() -> str:
         f'<span dir="ltr">{_e(name)}</span></label>'
         for name in VENUES
     )
-    form = _form("manual", boxes + _input("symbols", "الرموز (حتى 5، تفصلها فاصلة)"), "فتح الجلسة")
+    form = _form(
+        "manual",
+        "manual.open",
+        boxes + _input("symbols", "الرموز (حتى 5، تفصلها فاصلة)"),
+        "فتح الجلسة",
+    )
     return _section("manual", "جلسة يدوية (60 دقيقة)", form)
 
 
 def render_pipeline() -> str:
     body = _button("فك تجميد التطوير الذاتي", "si.unfreeze", {}, confirm="تفك التجميد؟") + _form(
-        "nonparent", _input("release_id", "تفعيل نسخة غير الأم (اكتب رقمها)"), "تفعيل"
+        "nonparent",
+        "release.activate_nonparent",
+        _input("release_id", "تفعيل نسخة غير الأم (اكتب رقمها)"),
+        "تفعيل",
     )
     return _section("pipeline", "التطوير الذاتي والنسخ", body)
 
@@ -847,6 +1031,10 @@ class Page:
             "/static/app.js": ("text/javascript; charset=utf-8", _asset("app.js")),
         }
 
+    def allows(self, peer_ip: str) -> bool:
+        """The source allow-list (4.8), asked at accept by the server and again per request."""
+        return peer_ip in self._config.sources
+
     def csrf(self, kind: str, token: str) -> str:
         digest = hashlib.sha256(token.encode("ascii")).digest()
         return hmac.new(self._secret, kind.encode("ascii") + b"\0" + digest, "sha256").hexdigest()
@@ -858,7 +1046,7 @@ class Page:
         )
 
     async def handle(self, request: HttpRequest) -> Response:  # noqa: PLR0911 - one refusal per check
-        if request.peer_ip not in self._config.sources:
+        if not self.allows(request.peer_ip):
             return _refused(403, "SOURCE")
         if request.headers.get("host") != self._config.host:
             return _refused(421, "HOST")
@@ -904,6 +1092,8 @@ class Page:
         args = _json_args(request.body)
         if args is None:
             return _refused(400, "ARGS")
+        if verb == "key.submit" and key_submit_refusal(args) is not None:
+            return _refused(400, "SEALED")
         answer = await self._sbox.ask(verb, {"args": args, "cookie": cookie})
         if answer is None:
             return _refused(502, "SBOX")
@@ -1052,7 +1242,7 @@ class Page:
             + render_venues(venues)
             + render_gap(views["gap"])
             + render_numbers(views["numbers"])
-            + render_keys()
+            + render_keys(venues)
             + render_manual()
             + render_pipeline()
             + render_devices(views["devices"])
@@ -1104,7 +1294,8 @@ def _peer_ip(writer: asyncio.StreamWriter) -> str:
 
 class SbwebServer:
     """The connection rules of 4.8: 16 connections, a 5 s head, a 10 s idle keep-alive, the
-    oldest idle connection closed to admit a new one, the handshake off the accept path."""
+    oldest idle connection closed to admit a new one, the handshake off the accept path; and at
+    accept, before any TLS: the source allow-list and at most 32 handshakes in flight."""
 
     def __init__(
         self,
@@ -1112,6 +1303,7 @@ class SbwebServer:
         context: ssl.SSLContext,
         *,
         max_connections: int = MAX_CONNECTIONS,
+        handshakes_max: int = HANDSHAKES_MAX,
         handshake_s: float = HANDSHAKE_S,
         head_s: float = HEAD_S,
         idle_s: float = IDLE_S,
@@ -1119,10 +1311,12 @@ class SbwebServer:
         self._page = page
         self._context = context
         self._max = max_connections
+        self._handshakes_max = handshakes_max
         self._handshake_s = handshake_s
         self._head_s = head_s
         self._idle_s = idle_s
         self._conns: set[_Conn] = set()
+        self._handshaking: set[asyncio.WriteTransport] = set()
         self._writers: set[asyncio.StreamWriter] = set()
         self._tasks: set[asyncio.Task[None]] = set()
         self._server: asyncio.Server | None = None
@@ -1131,15 +1325,13 @@ class SbwebServer:
     def open_connections(self) -> int:
         return len(self._conns)
 
+    @property
+    def handshaking(self) -> int:
+        return len(self._handshaking)
+
     async def start(self, sock: socket.socket) -> None:
-        self._server = await asyncio.start_server(
-            self._accept,
-            sock=sock,
-            ssl=self._context,
-            ssl_handshake_timeout=self._handshake_s,
-            ssl_shutdown_timeout=SHUTDOWN_S,
-            limit=HEAD_MAX,
-        )
+        """Plain accept; each connection's TLS handshake runs in its own task (``_handshake``)."""
+        self._server = await asyncio.start_server(self._accept, sock=sock, limit=HEAD_MAX)
 
     async def serve_forever(self) -> None:
         if self._server is None:
@@ -1150,6 +1342,8 @@ class SbwebServer:
         if self._server is None:
             return
         self._server.close()
+        for transport in list(self._handshaking):
+            transport.abort()
         for writer in list(self._writers):
             writer.transport.abort()
         self._server.abort_clients()
@@ -1162,12 +1356,50 @@ class SbwebServer:
                 await self._server.wait_closed()
 
     def _accept(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
-        """After the handshake: the writer is known before anything awaits, so the server's
-        close reaches it even when its task never ran."""
+        """At accept, before any TLS byte: a source outside the allow-list, or one connection
+        more than ``handshakes_max`` still in their handshake, is closed at once (it never counts
+        toward the 16 and never evicts his idle connections). The writer is known before
+        anything awaits, so the server's close reaches it even when its task never ran."""
+        plain = writer.transport
+        if not self._page.allows(_peer_ip(writer)) or self.handshaking >= self._handshakes_max:
+            plain.abort()
+            return
+        self._handshaking.add(plain)
         self._writers.add(writer)
         task = asyncio.get_running_loop().create_task(self._client(reader, writer))
         self._tasks.add(task)
         task.add_done_callback(self._tasks.discard)
+
+    async def _handshake(self, writer: asyncio.StreamWriter) -> bool:
+        """The TLS handshake of one connection, in its own task, under HANDSHAKE_S."""
+        plain = writer.transport
+        try:
+            await writer.start_tls(
+                self._context,
+                ssl_handshake_timeout=self._handshake_s,
+                ssl_shutdown_timeout=SHUTDOWN_S,
+            )
+        except Exception:  # noqa: BLE001 - a failed handshake ends only this connection
+            plain.abort()
+            return False
+        finally:
+            self._handshaking.discard(plain)
+        return True
+
+    async def _head(self, reader: asyncio.StreamReader, *, first: bool) -> bytes | None:
+        """The next request head: the first within head_s of the handshake; a later one may
+        start up to idle_s after the last answer and must then be complete within head_s of its
+        first byte. None closes the connection."""
+        try:
+            if first:
+                async with asyncio.timeout(self._head_s):
+                    return await reader.readuntil(b"\r\n\r\n")
+            async with asyncio.timeout(self._idle_s):
+                lead = await reader.readexactly(1)
+            async with asyncio.timeout(self._head_s):
+                return lead + await reader.readuntil(b"\r\n\r\n")
+        except (TimeoutError, OSError, EOFError, asyncio.LimitOverrunError):
+            return None
 
     def _admit(self, conn: _Conn) -> bool:
         if len(self._conns) >= self._max:
@@ -1185,15 +1417,15 @@ class SbwebServer:
         conn = _Conn(writer, loop.time())
         peer_ip = _peer_ip(writer)
         try:
+            if not await self._handshake(writer):
+                return
+            conn.since = loop.time()
             if not self._admit(conn):  # all 16 are busy with a request: this one is refused
                 return
             first = True
             while True:
-                timeout = self._head_s if first else self._idle_s
-                try:
-                    async with asyncio.timeout(timeout):
-                        head = await reader.readuntil(b"\r\n\r\n")
-                except (TimeoutError, OSError, EOFError, asyncio.LimitOverrunError):
+                head = await self._head(reader, first=first)
+                if head is None:
                     return
                 conn.busy = True
                 response, keep = await self._answer(reader, head, peer_ip)

@@ -37,9 +37,10 @@ def test_the_static_assets_load_nothing_from_anywhere_else() -> None:
         text = path.read_text(encoding="utf-8")
         assert EXTERNAL.search(text) is None, path.name
         assert "<iframe" not in text
-        assert "localStorage" not in text
-        assert "indexedDB" not in text
-        assert "crypto.subtle" not in text
+        # no stored key or token (4.4, U7): WebCrypto is used only for the ephemeral seal below
+        for storage in ("localStorage", "sessionStorage", "indexedDB", "caches.", "openDatabase"):
+            assert storage not in text, (path.name, storage)
+        assert 'type="password"' not in text  # MV-M06
     for page in ("index.html", "pair.html"):
         text = (STATIC / page).read_text(encoding="utf-8")
         assert '<html lang="ar" dir="rtl">' in text
@@ -59,6 +60,40 @@ def test_the_pairing_page_has_no_phrase_slot_and_no_secret() -> None:
     assert index.index("{{phrase}}") < index.index("{{sections}}")  # the phrase heads the page
     script = (STATIC / "app.js").read_text(encoding="utf-8")
     assert "document.cookie" not in script  # the cookies are HttpOnly; no script reads them
+
+
+def test_the_seal_is_vault_intake_s_webcrypto_v1_with_ephemeral_keys_only() -> None:
+    """app.js seals exactly as vault/intake.py opens (its docstring's WebCrypto v1), with a
+    non-extractable ephemeral key, and sends only the envelope; the plaintext never reaches a
+    POST (MV-M01). tests/safebox/approve/test_page.py opens the same envelope format in the box."""
+    script = (STATIC / "app.js").read_text(encoding="utf-8")
+    seal = script[script.index("function seal(") : script.index("function clearFields(")]
+    for fixed in (
+        'var curve = { name: "ECDH", namedCurve: "P-256" };',
+        'subtle.importKey("raw", raw, curve, false, [])',
+        'subtle.generateKey(curve, false, ["deriveBits"])',  # non-extractable, never stored
+        '{ name: "ECDH", public: keys[0] }, mine.privateKey, 256',
+        '{ name: "HKDF", hash: "SHA-256", salt: ENC.encode(offer.intakeId),',
+        'info: ENC.encode("trader-venue-key-v1|" + offer.venue + "|" + offer.purpose) }',
+        '{ name: "AES-GCM", length: 256 }, false, ["encrypt"]',
+        "window.crypto.getRandomValues(new Uint8Array(12))",
+        "{ intake_id: offer.intakeId, purpose: offer.purpose, v: 1, venue: offer.venue }",
+        '{ name: "AES-GCM", iv: iv, additionalData: aad, tagLength: 128 }',
+        'if (shown !== offer.fingerprint) { throw new Error("FINGERPRINT"); }',
+    ):
+        assert fixed in seal, fixed
+    envelope = seal[seal.index("return JSON.stringify({") :]
+    keys = re.findall(r"^\s+([a-z_]+): ", envelope, re.MULTILINE)
+    assert keys == sorted(keys) == [
+        "ciphertext", "ephemeral_public_key", "intake_id", "iv", "purpose", "v", "venue",
+    ]  # fmt: skip
+    sender = script[script.index("function sealAndSend(") :]
+    sender = sender[: sender.index("\n  }\n")]
+    (posted,) = re.findall(r"act\(form\.dataset\.verb, (\{[^}]*\})\)", sender)
+    assert posted == "{ envelope: envelope, intake_id: offer.intakeId, v: form.dataset.v }"
+    assert "clearFields(form)" in sender
+    assert "!window.crypto || !window.crypto.subtle" in sender  # refuses and shows the shell path
+    assert "trader-vault venue connect" in sender
 
 
 def test_the_renderer_names_no_ai_prose_field() -> None:

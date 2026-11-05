@@ -4,7 +4,8 @@ Owner document: .cache/si-design/PLAN.md task SI8: the Origin check removed; fra
 missing; approval on GET; the cookie without HttpOnly; the source allow-list skipped; the device
 check done in sbweb instead of sbox; the phrase rendered before pairing; stack_size removed with a
 threaded server; the handshake moved back into accept; idle eviction removed; the 10 s idle
-timeout removed (PC2-05).
+timeout removed (PC2-05). MV AMENDMENT 5 moves MV-M01 (a plaintext secret in a POST body) and
+MV-M06 (type=password or spellcheck on a sealed-secret input) here.
 
 Each test runs one scenario on the real module, then on an executed in-memory copy of the real
 source with ONE anchored replacement (support.py ``mutant``): the scenario passes on the real
@@ -15,6 +16,7 @@ renamed line can never make a mutant look killed.
 import socket
 import threading
 import types
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
@@ -27,6 +29,7 @@ from tests.safebox.approve.support import (
     PORTAL_ORIGIN,
     PRE,
     FakeSbox,
+    Reply,
     Tls,
     args_body,
     connection,
@@ -47,6 +50,8 @@ from tests.safebox.consent.support import book
 from trader_safebox.approve import web
 from trader_safebox.consent.live import ROOT_WRAPPER
 from trader_safebox.gate import web as gate_web
+
+DEVICE = f"{web.DEVICE_COOKIE}={GOOD}"
 
 
 @pytest.fixture(scope="module")
@@ -128,21 +133,26 @@ def test_the_cookie_without_httponly(tls: Tls) -> None:
 
 
 def test_the_source_allow_list_skipped(tls: Tls) -> None:
+    def status(attempt: Callable[[], Reply]) -> int:
+        try:
+            return attempt().status
+        except OSError:  # closed at accept, before TLS
+            return 0
+
     def scenario(module: types.ModuleType) -> None:
         sbox = FakeSbox()
         with serving(sbox, tls, module=module) as served:
-            stop = device_post(served, tls, "halt", {}, source=OUTSIDE)
-            start = fetch(served.port, tls, "POST", "/pair/start", headers=post_headers(),
-                          body=args_body({}), source=OUTSIDE)  # fmt: skip
-        assert (stop.status, start.status) == (403, 403)
+            stop = status(lambda: device_post(served, tls, "halt", {}, source=OUTSIDE))
+            start = status(lambda: fetch(served.port, tls, "POST", "/pair/start",
+                                         headers=post_headers(), body=args_body({}),
+                                         source=OUTSIDE))  # fmt: skip
+        assert stop != 200
+        assert start != 200
         assert sbox.calls == []
 
+    # the one allow-list both checks ask (at accept and per request)
     killed(
-        scenario,
-        web,
-        "        if request.peer_ip not in self._config.sources:\n"
-        '            return _refused(403, "SOURCE")\n',
-        "",
+        scenario, web, "        return peer_ip in self._config.sources\n", "        return True\n"
     )
 
 
@@ -195,7 +205,7 @@ def test_the_phrase_rendered_before_pairing(tmp_path: Path, tls: Tls) -> None:
     )
 
 
-def test_stack_size_removed_with_a_threaded_server() -> None:
+def test_stack_size_removed_with_a_threaded_server(tmp_path: Path) -> None:
     def scenario(module: types.ModuleType) -> None:
         threading.stack_size(0)
         try:
@@ -205,6 +215,19 @@ def test_stack_size_removed_with_a_threaded_server() -> None:
             threading.stack_size(0)
 
     killed(scenario, web, "    threading.stack_size(STACK_BYTES)\n", "    return\n")
+
+    def entry(module: types.ModuleType) -> None:
+        """main sets the 1 MiB stack before anything else (here a missing certificate stops it
+        right after, before any thread or loop starts)."""
+        threading.stack_size(0)
+        try:
+            with pytest.raises(FileNotFoundError):
+                module.main(["--cert", str(tmp_path / "no.crt"), "--key", str(tmp_path / "no.key")])
+            assert threading.stack_size() == 1024 * 1024
+        finally:
+            threading.stack_size(0)
+
+    killed(entry, web, "    prepare_process()\n", "")
 
 
 def test_the_handshake_moved_back_into_accept(tls: Tls) -> None:
@@ -229,33 +252,20 @@ def test_the_handshake_moved_back_into_accept(tls: Tls) -> None:
     killed(
         scenario,
         web,
-        "        self._server = await asyncio.start_server(\n"
-        "            self._accept,\n"
-        "            sock=sock,\n"
-        "            ssl=self._context,\n"
-        "            ssl_handshake_timeout=self._handshake_s,\n"
-        "            ssl_shutdown_timeout=SHUTDOWN_S,\n"
-        "            limit=HEAD_MAX,\n"
-        "        )\n",
-        # a plain accept loop that completes each TLS handshake before the next connection
-        "        serial = asyncio.Lock()\n"
-        "        context = self._context\n"
-        "\n"
-        "        async def accept_then_handshake(reader, writer):\n"
-        "            plain = writer.transport\n"
-        "            try:\n"
-        "                async with serial:\n"
-        "                    await writer.start_tls(context)\n"
-        "            except BaseException:\n"
-        "                writer._transport = plain  # a failed start_tls may leave None\n"
-        "                writer.close()\n"
-        "                raise\n"
-        "            self._writers.add(writer)\n"
-        "            await self._client(reader, writer)\n"
-        "\n"
-        "        self._server = await asyncio.start_server(\n"
-        "            accept_then_handshake, sock=sock, limit=HEAD_MAX\n"
-        "        )\n",
+        "            await writer.start_tls(\n"
+        "                self._context,\n"
+        "                ssl_handshake_timeout=self._handshake_s,\n"
+        "                ssl_shutdown_timeout=SHUTDOWN_S,\n"
+        "            )\n",
+        # an accept path that completes each TLS handshake before the next connection's
+        "            serial = type(self).__dict__.get('_serial') or asyncio.Lock()\n"
+        "            type(self)._serial = serial\n"
+        "            async with serial:\n"
+        "                await writer.start_tls(\n"
+        "                    self._context,\n"
+        "                    ssl_handshake_timeout=self._handshake_s,\n"
+        "                    ssl_shutdown_timeout=SHUTDOWN_S,\n"
+        "                )\n",
     )
 
 
@@ -297,6 +307,42 @@ def test_the_idle_timeout_removed(tls: Tls) -> None:
     killed(
         scenario,
         web,
-        "                timeout = self._head_s if first else self._idle_s\n",
-        "                timeout = self._head_s if first else None\n",
+        "            async with asyncio.timeout(self._idle_s):\n",
+        "            async with asyncio.timeout(None):\n",
     )
+
+
+def test_a_plaintext_secret_in_a_post_body(tls: Tls) -> None:
+    """MV-M01: sbweb forwards key.submit only as a sealed envelope or a public key id."""
+
+    def scenario(module: types.ModuleType) -> None:
+        sbox = FakeSbox()
+        plain = {"v": "OKX", "api_key_id": "SYNTHETIC_OKX_ID", "secret": "x", "passphrase": "y"}
+        with serving(sbox, tls, module=module) as served:
+            reply = device_post(served, tls, "key.submit", plain)
+        assert reply.status == 400
+        assert sbox.calls == []
+
+    killed(
+        scenario,
+        web,
+        '        if verb == "key.submit" and key_submit_refusal(args) is not None:\n'
+        '            return _refused(400, "SEALED")\n',
+        "",
+    )
+
+
+def test_a_sealed_secret_input_typed_password_or_spell_checked(tls: Tls) -> None:
+    """MV-M06: never type=password; never spell-checked."""
+
+    def scenario(module: types.ModuleType) -> None:
+        with serving(FakeSbox(), tls, module=module) as served:
+            text = fetch(served.port, tls, "GET", "/", headers={"Cookie": DEVICE}).text
+        assert 'name="secret" type="text"' in text
+        assert 'type="password"' not in text
+        assert 'spellcheck="true"' not in text
+        assert 'spellcheck="false"' in text
+
+    killed(scenario, web, """input name="{_e(name)}" type="text" '""",
+           """input name="{_e(name)}" type="password" '""")  # fmt: skip
+    killed(scenario, web, 'spellcheck="false"', 'spellcheck="true"')

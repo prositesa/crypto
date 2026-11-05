@@ -1,0 +1,40 @@
+{
+ "label": "P5-AUDIT-B-NEW14-OLD-X86",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-05T06:27:08.122200+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 82160,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 26.3,
+   "tail": "{\"files\": 2046, \"directories\": 183, \"skipped\": 0}",
+   "files": 2046,
+   "directories": 183,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 6.8,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 28
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

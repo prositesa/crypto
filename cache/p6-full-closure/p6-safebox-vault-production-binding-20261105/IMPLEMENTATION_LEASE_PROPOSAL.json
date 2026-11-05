@@ -1,0 +1,70 @@
+{
+  "status": "READ_ONLY_PRECLAIM_COMPLETE; FIRST_SOURCE_GOAL_SELECTED; NO_SOURCE_AUTHORED",
+  "correction_to_4308": "Core-only PR48 release_services and no sbox in its current table are intentional trader-vps behavior, NOT themselves a bug. Never add SafeBox to the Core container. Effective SI9/LX-AM6 specify a separate ROLE=sbox in trader-sbox using the image, with its own private /data/sb; vps/brain/sbox/workshop are separate planned runtime containers. Current role selector vps|brain simply means SI9 role producer is not implemented yet.",
+  "evidence_paths": [
+    ".cache/si-design/PLAN.md:2091 SI9 Files/deploy/router and V0-V8",
+    ".cache/linux-design/PLAN.md:790 LX AMENDMENT6, later Q-SI3-1/A3 supersedes TMP-SB-L6 text",
+    "docs/spec/readme-answers.md:818 and1033 retain CoreLinuxvault until actual SI9",
+    "PR48 4c1386f1 deploy/router/entrypoint.sh role selector permits vps|brain; supervisor_image.main selects core/brain only",
+    "main deploy/router/Dockerfile+entrypoint are oldVPS; no separateSafeBox Docker/entrypoint/root FD3/slot-state producer in current tracked tree; PR48 is published genuine image work, not yet separateSafeBox implementation"
+  ],
+  "first_complete_genuine_producer": {
+    "name": "SafeBox existing-state startup authentication guard, actually invoked before sbx can create/open mutable runtime state",
+    "reason_first": "It can be implemented with existing SafeBox FD3 parser, encrypted FileVault and sharedKAT now, independently of an unavailable signed SafeBox image-slot launcher or activation safe point. It fixes a concrete current entry hazard: serve currently selftests/opens Ledger and can create state. New guard must be called on actual sbx.main serve path BEFORE selftest.run/Ledger/listener/IO creation, not a dormant factory. It does NOT enable private signing/session keys yet.",
+    "bounded_contract": [
+      "Actual root-owned image will eventually supply UID1010 FD3. Missing fd3/invalidFIFO/malformed/wrongkey means unavailable; never inspect environment/usercredentials or borrow Core production_vault. Native read_key_intake owns/closes fd and original current/next master holders are wiped after derive_intake in finally.",
+      "Read ONLY existing separateSafeBox state under /data/sb. Verify actual separate-mount observation, owner/mode/no-follow identity and FileVault.open authentication with SafeBox namespace and SAME native sbxClock. Never create vault, DB, pins or STATE. Path/metadata alone is not an approval or root pin.",
+      "The plan already requires an authenticated vault binding with exactly sbox_db_genesis_sha256, pins_sha256, state_id. Define its storage name/canonical byte representation explicitly in the Root-reviewed contract BEFORE authoring; it is an encrypted entry in the existing FileVault format, not a new vault design. Expected values must come ONLY from the authenticated entry, observed values from actual existing DB/pins/STATE files, never caller kwargs or favourable injected dataclass.",
+      "The existing Ledger constructor is unsuitable for startup verification because it creates tables/files. Reuse its canonical/hash/chain verification via a real read-only existing-ledger observer, without creating a second SQL validation algorithm or running writer migrations. Verify actual nonempty genesis identity and full existing ledger as required; do not use the universal GENESIS zeros as an installation identifier.",
+      "Capture native vault generation before/after binding/file observation and SAMEClock/owner/file identity; refuse replacement/drift. Return a closed state observation/lifetime owner, never a favourable bool that grants signing. Seams.keys remains None until the genuine Image+activation generation producer is composed. No cached VaultKeys introduced prematurely.",
+      "On refusal do not call existing serve/selftest path that initializes state. An explicit fixed UNRESTORED startup outcome is required. Exact health/root-repair behavior must be stated by Root in the contract: current code has no root-only STUCK service, so this bounded guard cannot honestly claim full SI9 STUCK/init/restore acceptance. It may fail closed before service launch as an incomplete SI9 deployment while preserving no-signing/no-create guarantees; record that distinction rather than inventing a restored state."
+    ],
+    "actual_entry_invocation": "sbx.main serve constructs SAME SafeBox SystemClock/layout, invokes the native startup guard before selftest.run or serve; absent/invalid producer returns the fixed held/unrestored outcome and no mutable runtime objects. Successful fresh-fixture observation only reaches existing locked runtime path (keys=None); actual key-enabled production remains explicitly dependent on image+activation acceptance.",
+    "proposed_exact_lease": [
+      "NEW src/trader_safebox/startup.py: native read-only FD3/vault/binding/state observation and owned cleanup, no Core import",
+      "src/trader_safebox/ledger.py: minimal independently specified existing-ledger read-only observation sharing the original validation, no enum/row/hash/default change",
+      "src/trader_safebox/sbx.py: main serve startup guard invocation and fixed held outcome before mutation; no guard/permission/Live/signer changes",
+      "NEW WHOLE tests/safebox/test_startup_state.py: additional complete actual-entry/native-existing-state tests, original tests retained"
+    ],
+    "precode_contract_details_Root_must_choose": [
+      "Canonical binding entry storage name and exact existing STATE state_id representation (these are not implemented or pinned in current source). Reject unknown/malformed fields and invalid hash shape; no invented accepted startup fixture becomes deployment authority.",
+      "Read-only Ledger observer ABI and exact genesis identity definition grounded in original ledger canonical row/hash verification.",
+      "Fixed startup-refusal outcome before full root-only STUCK/repair service exists; no claim full SI9 health/root act completed. These are implementation decisions for Root review, not a new permission request to the user."
+    ]
+  },
+  "additional_native_test_acceptance": [
+    "Build a brand-new temporary SafeBox vault with existing public KAT keys/namespace and real FileVault create/batch, actual SQLite ledger/pins/STATE test files; encrypt the binding through existing FileVault. No existing credential paths or external network.",
+    "Invoke actual sbx.main serve control flow in a native throwaway UID1010 test child with an owned FIFO and controlled test paths. Do not return fake guard results or caller Root pins; test fixtures are DATA proving parser/authentication/control flow, not proof of real image installation or authorization.",
+    "Missing descriptor/image producer, wrong UID/FIFO/key/namespace, missing state/mount, empty database, changed genesis/pins/state_id, corrupt ciphertext and generation drift must refuse BEFORE any initialization/write/network/thread. Compare actual directory bytes/inodes before/after and assert no files created.",
+    "Positive existing-state fixture must use actual AEAD verification, actual read-only ledger verification and actual main call; preserve keys=None/LIVE_OFF/permission books and no automatic key activation. In-flight generation change refuses rather than re-labels cached credentials.",
+    "Old main has no guard and creates state; meaningful causal negative for missing/foreign state must preserve the original failure without touching real files. New helper API absence alone is missingproducer, not complete causal acceptance.",
+    "Preserve sharedKAT, original sbx SI7 tests, original vault and ledger tests. Exact-source x86/ARM and architecture/full gates/independent review/verified ordinary merge required. No native run by preflight author."
+  ],
+  "size": "HELD until exact contract/source is authored: source startup100-160 +ledger shared-observer40-80 +sbx main10-25 +WHOLE tests180-260 +coord gives330-525. No assertion minification, consumer split or hypothetical under400 claim. Root can count and reject/hold complete proposal; no source edits before lease.",
+  "next_genuine_separate_image_goal": {
+    "owner": "SI9/LX-AM6, after actual E17/L6/L9/L10 dependencies; separate trader-sbox role, not Core table deployment",
+    "files": [
+      "PR48 deploy/router/entrypoint.sh separateROLE=sbox branch beforeCore prep",
+      "SafeBox-specific image supervisor/selected-slot/nativeFD3 producer in deploy/router",
+      "Dockerfile UID1010-1013/copy bindings + scripts/deploy/build_image_context.py pinned inputs",
+      "WHOLE native image-root custody tests",
+      "reviewable routeros/sbox.rsc + rollback kit prepared only, actual RouterOS act held for user"
+    ],
+    "no_fake_positive": "Actual signed SafeBox release/slot/STATE producer is absent; Core active_release cannot be relabeled SafeBox approval. Root-only FD3 delivery must use the separately selected SafeBox image role and native UID1010, empty childenv/processguard/owned EOF. Prepare code/build/fixture first, hold only actual RouterOS commands/migration/user acceptance, not all source work.",
+    "later_binding": "After startup/image acceptance, compose FileVault→KeyManager→ONEVaultKeys into actual production_seams/VenueIo and implement actual KeyActivation checked/swap/unswap with session quiescence/generation drop. Until then keysNone is honest, not Phase6 completion."
+  },
+  "constraints": "No Core vault crossimport/copy/retirement, no TMP-SB-L6 or LOCKED changes, no new vault design/caps/defaults/authority, no real credentials/API/LIVE/paid/RouterOS actions. This is read-only lease/contract proposal, no source/native/import/tests/branch/HANDOFF/memory edits.",
+  "current_input_pins": {
+    ".cache/si-design/PLAN.md": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+    ".cache/linux-design/PLAN.md": "39918b4daaacbcf41361c751b203d5510f044552c6d5f105a37810fe41c552da",
+    ".cache/brain-design/PLAN.md": "854c7307d482689a702533fac15ff865ad89749dada4db6f35532d8b91f8b2aa",
+    ".cache/p5-design/PLAN.md": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+    "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+    "docs/spec/readme-answers.md": "bbb7667bd0a2d0972f0eaa7c8c592ecd30ec102d723e1bb12b19a6624c4324cc",
+    "src/trader_safebox/sbx.py": "106ce6e6e40ee11452678d6e212a956a505c38f0654ad99bc8ea0dd416425ae9",
+    "src/trader_safebox/ledger.py": "5645fc41595e2096c49aea2db0c75ddc3f6b7304992f2ec37325a2b88a83f14f",
+    "deploy/router/Dockerfile": "562733066c8147d6c561e1e368166619bd741230b4c33b237aeb10e472af3ae8",
+    "deploy/router/entrypoint.sh": "c1815f73b675632776d717acc49def1beb8b5741077ed2ad005189a3d52d8df9"
+  },
+  "main_readonly_head": "12cd6cc70295e9e7e25c49ffeec14833bb605fa4"
+}

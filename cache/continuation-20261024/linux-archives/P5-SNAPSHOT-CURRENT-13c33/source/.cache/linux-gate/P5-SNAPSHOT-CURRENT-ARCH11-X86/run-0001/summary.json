@@ -1,0 +1,40 @@
+{
+ "label": "P5-SNAPSHOT-CURRENT-ARCH11-X86",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-05T06:40:46.986071+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 159804,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 38.0,
+   "tail": "{\"files\": 2049, \"directories\": 183, \"skipped\": 0}",
+   "files": 2049,
+   "directories": 183,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 441.5,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 1386
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

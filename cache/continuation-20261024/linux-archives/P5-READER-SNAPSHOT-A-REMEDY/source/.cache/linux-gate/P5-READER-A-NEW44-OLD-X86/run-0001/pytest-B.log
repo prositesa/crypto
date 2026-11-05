@@ -1,0 +1,8 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/store/test_reader_abort_snapshot.py tests/unit/store/test_reader.py
+........................................................................ [ 75%]
+.......................                                                  [100%]
+95 passed in 9.34s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-05T06:25:56.860500+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 72736, "steps": {"snapshot": {"exit": 0, "seconds": 32.0, "tail": "{\"files\": 2046, \"directories\": 183, \"skipped\": 0}", "files": 2046, "directories": 183, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 11.4, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 95}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}

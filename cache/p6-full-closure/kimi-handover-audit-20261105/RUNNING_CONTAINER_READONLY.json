@@ -1,0 +1,186 @@
+{
+  "trader-linux-slot-0": {
+    "state": {
+      "Status": "running",
+      "Running": true,
+      "Paused": false,
+      "Restarting": false,
+      "OOMKilled": false,
+      "Dead": false,
+      "Pid": 87451,
+      "ExitCode": 0,
+      "Error": "",
+      "StartedAt": "2026-11-05T06:23:03.936788441Z",
+      "FinishedAt": "0001-01-01T00:00:00Z"
+    },
+    "args": [
+      "-I",
+      "/src/scripts/linux_uid_peer_fixture.py",
+      "--lifetime=10830",
+      "--",
+      "/opt/venv/bin/python",
+      "-I",
+      "/src/scripts/linux_gate.py",
+      "inner",
+      "--leg=A",
+      "pytest",
+      "--"
+    ],
+    "mounts": [
+      {
+        "source": "/var/lib/docker/volumes/3366ad1c5aed9d18f6ed0e2edcdc4b636fbd50c93eb905ce13d2caf8a733196a/_data",
+        "destination": "/scratch",
+        "rw": true
+      },
+      {
+        "source": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-kimi61",
+        "destination": "/src",
+        "rw": false
+      },
+      {
+        "source": "/var/lib/docker/volumes/trader-linux-hyp-A/_data",
+        "destination": "/work/.cache/hypothesis",
+        "rw": true
+      }
+    ],
+    "log_tail": "........................................................................ [ 44%]\n........................................................................ [ 44%]\n........................................................................ [ 44%]\n........................................................................ [ 45%]\n"
+  },
+  "trader-linux-slot-1": {
+    "state": {
+      "Status": "running",
+      "Running": true,
+      "Paused": false,
+      "Restarting": false,
+      "OOMKilled": false,
+      "Dead": false,
+      "Pid": 10094,
+      "ExitCode": 0,
+      "Error": "",
+      "StartedAt": "2026-11-05T06:00:05.602283642Z",
+      "FinishedAt": "0001-01-01T00:00:00Z"
+    },
+    "args": [
+      "-I",
+      "/src/scripts/linux_uid_peer_fixture.py",
+      "--lifetime=10830",
+      "--",
+      "/opt/venv/bin/python",
+      "-I",
+      "/src/scripts/linux_gate.py",
+      "inner",
+      "--leg=A",
+      "pytest",
+      "--"
+    ],
+    "mounts": [
+      {
+        "source": "/var/lib/docker/volumes/04ab9b661f74fa1bc8472ed08bf2e503eef3990a579d239cf8a72351b3d99d5a/_data",
+        "destination": "/scratch",
+        "rw": true
+      },
+      {
+        "source": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-kimi",
+        "destination": "/src",
+        "rw": false
+      },
+      {
+        "source": "/var/lib/docker/volumes/trader-linux-hyp-A/_data",
+        "destination": "/work/.cache/hypothesis",
+        "rw": true
+      }
+    ],
+    "log_tail": "........................................................................ [ 47%]\n........................................................................ [ 47%]\n........................................................................ [ 47%]\n........................................................................ [ 48%]\n"
+  },
+  "trader-linux-slot-2": {
+    "state": {
+      "Status": "running",
+      "Running": true,
+      "Paused": false,
+      "Restarting": false,
+      "OOMKilled": false,
+      "Dead": false,
+      "Pid": 10140,
+      "ExitCode": 0,
+      "Error": "",
+      "StartedAt": "2026-11-05T06:00:06.106541685Z",
+      "FinishedAt": "0001-01-01T00:00:00Z"
+    },
+    "args": [
+      "-I",
+      "/src/scripts/linux_uid_peer_fixture.py",
+      "--lifetime=10830",
+      "--",
+      "/opt/venv/bin/python",
+      "-I",
+      "/src/scripts/linux_gate.py",
+      "inner",
+      "--leg=B",
+      "pytest",
+      "--"
+    ],
+    "mounts": [
+      {
+        "source": "/var/lib/docker/volumes/e8ffceb08440729d912ea2019d4ca52a1db66656a41d511b788b5661adac8877/_data",
+        "destination": "/scratch",
+        "rw": true
+      },
+      {
+        "source": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-kimi",
+        "destination": "/src",
+        "rw": false
+      },
+      {
+        "source": "/var/lib/docker/volumes/trader-linux-hyp-B/_data",
+        "destination": "/work/.cache/hypothesis",
+        "rw": true
+      }
+    ],
+    "log_tail": "........................................................................ [ 47%]\n........................................................................ [ 47%]\n........................................................................ [ 47%]\n........................................................................ [ 48%]\n"
+  },
+  "trader-linux-slot-3": {
+    "state": {
+      "Status": "running",
+      "Running": true,
+      "Paused": false,
+      "Restarting": false,
+      "OOMKilled": false,
+      "Dead": false,
+      "Pid": 87502,
+      "ExitCode": 0,
+      "Error": "",
+      "StartedAt": "2026-11-05T06:23:05.982760925Z",
+      "FinishedAt": "0001-01-01T00:00:00Z"
+    },
+    "args": [
+      "-I",
+      "/src/scripts/linux_uid_peer_fixture.py",
+      "--lifetime=10830",
+      "--",
+      "/opt/venv/bin/python",
+      "-I",
+      "/src/scripts/linux_gate.py",
+      "inner",
+      "--leg=B",
+      "pytest",
+      "--"
+    ],
+    "mounts": [
+      {
+        "source": "/var/lib/docker/volumes/aad0613d63f5d659b2f84c6beeb2736e2f37b9f08fef7e9fe4ef94f59fdbf2f6/_data",
+        "destination": "/scratch",
+        "rw": true
+      },
+      {
+        "source": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-kimi61",
+        "destination": "/src",
+        "rw": false
+      },
+      {
+        "source": "/var/lib/docker/volumes/trader-linux-hyp-B/_data",
+        "destination": "/work/.cache/hypothesis",
+        "rw": true
+      }
+    ],
+    "log_tail": "........................................................................ [ 44%]\n........................................................................ [ 44%]\n........................................................................ [ 44%]\n........................................................................ [ 45%]\n"
+  }
+}

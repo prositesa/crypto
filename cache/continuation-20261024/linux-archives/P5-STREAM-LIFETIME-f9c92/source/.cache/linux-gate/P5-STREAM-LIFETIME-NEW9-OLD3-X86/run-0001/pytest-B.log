@@ -1,0 +1,8 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/adapters/test_stream_delivery_lifetime.py tests/unit/adapters/binance/test_user_stream.py tests/unit/adapters/bybit/test_user_stream.py tests/unit/adapters/okx/test_user_stream.py
+........................................................................ [ 74%]
+.........................                                                [100%]
+97 passed in 7.13s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-05T06:28:07.655765+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 110400, "steps": {"snapshot": {"exit": 0, "seconds": 27.4, "tail": "{\"files\": 2046, \"directories\": 183, \"skipped\": 0}", "files": 2046, "directories": 183, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 9.1, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 97}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}

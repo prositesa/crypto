@@ -1,0 +1,40 @@
+{
+ "label": "P5-READER-A-NEW44-OLD-X86",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-05T06:25:56.860500+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 72736,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 32.0,
+   "tail": "{\"files\": 2046, \"directories\": 183, \"skipped\": 0}",
+   "files": 2046,
+   "directories": 183,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 11.4,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 95
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,5 @@
+SafeBox automatic serve now refuses a missing, empty or corrupt existing ledger before selftest or mutable initialization. The new read-only observer reuses the original full chain checks and returns the verified first-row hash and head; explicit selftest and normal Ledger initialization retain their behavior. Required SafeBox manifest hashes and the whole new test module are included.
+
+This is an existing-ledger DATA prerequisite. Authenticated vault/pins/STATE binding, separate SafeBox Root/FD3 startup, key activation, P0, SI9 and deployment remain open.
+
+Validation: the unchanged old production source failed all three actual-main causal cases on native trader-test (missing/empty reached real ledger creation; corrupt reached selftest). Exact source/archive identity and cleanup held. Independent source review closed with no blocking finding. Ruff/strict mypy and manifest/AST proofs passed. The remedy and affected old ledger/SI7/frozen tests are running on native arm64 and x86. Full current authoritative acceptance, integrated review and verified merge are pending.

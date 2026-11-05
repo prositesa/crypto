@@ -1,0 +1,136 @@
+{
+  "observed_utc": "2026-11-05T06:44:52.944910+00:00",
+  "gates": {
+    "c85-kimi": {
+      "branch": "claude/kimi-l0-models",
+      "head": "3500c355468f560dcfcb2086443ddd83f7aaf2b8",
+      "status": "",
+      "merge_base": "e8e890e2f9aecf04b0f4b2782ee8184dc505e5b8",
+      "alltracked_numstat_sum": 1986,
+      "numstat": "123\t0\tsrc/trader_domain/backup_model.py\n430\t0\tsrc/trader_domain/release_model.py\n190\t0\tsrc/trader_domain/resume_model.py\n122\t0\ttests/unit/domain/test_backup_model.py\n776\t0\ttests/unit/domain/test_release_model.py\n345\t0\ttests/unit/domain/test_resume_model.py",
+      "logs": {
+        "pytest-A.log": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "pytest-B.log": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "tools.log": {
+          "bytes": 6431,
+          "sha256": "0753a9ab1fdffe29fb402735f1899c8d0c0bb78e39132661aa2c677ef8928653",
+          "step_exits": {
+            "snapshot": 0,
+            "install": 0,
+            "ruff-check": 0,
+            "ruff-format": 0,
+            "mypy": 0,
+            "lint-imports": 0,
+            "lock-verify": 0
+          },
+          "snapshot": {
+            "exit": 0,
+            "seconds": 21.3,
+            "tail": "{\"files\": 2053, \"directories\": 183, \"skipped\": 0}",
+            "files": 2053,
+            "directories": 183,
+            "skipped": 0
+          }
+        }
+      },
+      "host_git_manifest_sha256": "16dadf62df065fdd8592c27a406677a886d6b3a7cbe7f7d4707a622e94b58a30",
+      "identity_qualification": "Clean HEAD and read-only Docker source mount matched; original tools snapshot counts recorded. Full container snapshot identity before/after is NOT established by this read-only audit; full gate nonterminal."
+    },
+    "c85-kimi61": {
+      "branch": "claude/kimi-p19-power",
+      "head": "6f63920998e23e05212c5de1d8d0734c7b45e1ef",
+      "status": "",
+      "merge_base": "c6320545a8349f866359fa9ef14ee8ead1f16cea",
+      "alltracked_numstat_sum": 373,
+      "numstat": "6\t0\tdocs/spec/readme-answers.md\n2\t2\tpyproject.toml\n1\t0\tsrc/trader/sys/power/__init__.py\n33\t0\tsrc/trader/sys/power/boot.py\n93\t0\tsrc/trader/sys/power/heartbeat.py\n50\t0\tsrc/trader/sys/power/outage.py\n2\t0\ttests/architecture/rules/contracts.py\n2\t0\ttests/architecture/rules/scope.py\n4\t0\ttests/architecture/test_tripwires.py\n1\t0\ttests/unit/sys/__init__.py\n1\t0\ttests/unit/sys/power/__init__.py\n37\t0\ttests/unit/sys/power/test_boot.py\n77\t0\ttests/unit/sys/power/test_heartbeat.py\n62\t0\ttests/unit/sys/power/test_outage.py",
+      "logs": {
+        "pytest-A.log": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "pytest-B.log": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "tools.log": {
+          "bytes": 6431,
+          "sha256": "a7a7a80b44379e13cba85109ea48bd69e51bdcf2e6509ee5c53ff247e131a7e4",
+          "step_exits": {
+            "snapshot": 0,
+            "install": 0,
+            "ruff-check": 0,
+            "ruff-format": 0,
+            "mypy": 0,
+            "lint-imports": 0,
+            "lock-verify": 0
+          },
+          "snapshot": {
+            "exit": 0,
+            "seconds": 25.3,
+            "tail": "{\"files\": 2056, \"directories\": 186, \"skipped\": 0}",
+            "files": 2056,
+            "directories": 186,
+            "skipped": 0
+          }
+        }
+      },
+      "host_git_manifest_sha256": "008a74915ae7140c4b1bbff7951e9e25451b7c115d2c89030c4e57cec85c4239",
+      "identity_qualification": "Clean HEAD and read-only Docker source mount matched; original tools snapshot counts recorded. Full container snapshot identity before/after is NOT established by this read-only audit; full gate nonterminal."
+    }
+  },
+  "live_observations": {
+    "0": {
+      "bytes": 24613,
+      "sha256": "cccd7b77ad0b7969acadb1e3d08129013470060055588fcb3b2616d3ff5e076f",
+      "last_progress": [
+        "46"
+      ],
+      "terminal_result_present": false,
+      "failure_summary_present": false,
+      "collection_lines": []
+    },
+    "1": {
+      "bytes": 25973,
+      "sha256": "1e028d7141be1eb98308b695fdb8be7a767b18bd1390737238ddfd30415e5f77",
+      "last_progress": [
+        "48"
+      ],
+      "terminal_result_present": false,
+      "failure_summary_present": false,
+      "collection_lines": []
+    },
+    "2": {
+      "bytes": 25973,
+      "sha256": "91951b2a1ce7b3138f4347cfdb1997f9de09633c78644cb2af4385f3290b09e8",
+      "last_progress": [
+        "48"
+      ],
+      "terminal_result_present": false,
+      "failure_summary_present": false,
+      "collection_lines": []
+    },
+    "3": {
+      "bytes": 24613,
+      "sha256": "0a21df0368bd778b2fbf2f6098551785d1279d8194e7662da9c6f1b0ee60459d",
+      "last_progress": [
+        "46"
+      ],
+      "terminal_result_present": false,
+      "failure_summary_present": false,
+      "collection_lines": []
+    }
+  },
+  "ownership": "HANDOFF explicit Claude85437152 handover; Claude Desktop/code process exists, no dirty task source or other competing source writer established. This audit does not take source ownership.",
+  "prs": {
+    "assembled_branches": "No open PRs for either claude assembly branch",
+    "original_75_33_34_61": "All Draft; GitHub reviews empty and reviewDecision empty. External independent integrated review qualification NOT established."
+  },
+  "readiness": "NOT READY. Both full gates RUNNING; no terminal A/B counts. L01986 SIZE_HELD exceeds400 and combines3 goals. P19 scope373 before coordination, gates/review/source identity still pending. Any whole RED must remain RED even if isolated rerun passes; environment causation requires actual evidence.",
+  "actions": "Read-only git/gh/process/Docker inspect+logs only, cache evidence writes. No tests, source/branch/HANDOFF/memory edits, merge, router or process interruption."
+}

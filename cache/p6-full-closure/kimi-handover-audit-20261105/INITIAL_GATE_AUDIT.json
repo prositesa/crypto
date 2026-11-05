@@ -1,0 +1,80 @@
+{
+  "c85-kimi": {
+    "branch": "claude/kimi-l0-models",
+    "head": "3500c355468f560dcfcb2086443ddd83f7aaf2b8",
+    "status": "",
+    "merge_base": "e8e890e2f9aecf04b0f4b2782ee8184dc505e5b8",
+    "alltracked_numstat_sum": 1986,
+    "numstat": "123\t0\tsrc/trader_domain/backup_model.py\n430\t0\tsrc/trader_domain/release_model.py\n190\t0\tsrc/trader_domain/resume_model.py\n122\t0\ttests/unit/domain/test_backup_model.py\n776\t0\ttests/unit/domain/test_release_model.py\n345\t0\ttests/unit/domain/test_resume_model.py",
+    "logs": {
+      "pytest-A.log": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "pytest-B.log": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "tools.log": {
+        "bytes": 6431,
+        "sha256": "0753a9ab1fdffe29fb402735f1899c8d0c0bb78e39132661aa2c677ef8928653",
+        "step_exits": {
+          "snapshot": 0,
+          "install": 0,
+          "ruff-check": 0,
+          "ruff-format": 0,
+          "mypy": 0,
+          "lint-imports": 0,
+          "lock-verify": 0
+        },
+        "snapshot": {
+          "exit": 0,
+          "seconds": 21.3,
+          "tail": "{\"files\": 2053, \"directories\": 183, \"skipped\": 0}",
+          "files": 2053,
+          "directories": 183,
+          "skipped": 0
+        }
+      }
+    }
+  },
+  "c85-kimi61": {
+    "branch": "claude/kimi-p19-power",
+    "head": "6f63920998e23e05212c5de1d8d0734c7b45e1ef",
+    "status": "",
+    "merge_base": "c6320545a8349f866359fa9ef14ee8ead1f16cea",
+    "alltracked_numstat_sum": 373,
+    "numstat": "6\t0\tdocs/spec/readme-answers.md\n2\t2\tpyproject.toml\n1\t0\tsrc/trader/sys/power/__init__.py\n33\t0\tsrc/trader/sys/power/boot.py\n93\t0\tsrc/trader/sys/power/heartbeat.py\n50\t0\tsrc/trader/sys/power/outage.py\n2\t0\ttests/architecture/rules/contracts.py\n2\t0\ttests/architecture/rules/scope.py\n4\t0\ttests/architecture/test_tripwires.py\n1\t0\ttests/unit/sys/__init__.py\n1\t0\ttests/unit/sys/power/__init__.py\n37\t0\ttests/unit/sys/power/test_boot.py\n77\t0\ttests/unit/sys/power/test_heartbeat.py\n62\t0\ttests/unit/sys/power/test_outage.py",
+    "logs": {
+      "pytest-A.log": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "pytest-B.log": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "tools.log": {
+        "bytes": 6431,
+        "sha256": "a7a7a80b44379e13cba85109ea48bd69e51bdcf2e6509ee5c53ff247e131a7e4",
+        "step_exits": {
+          "snapshot": 0,
+          "install": 0,
+          "ruff-check": 0,
+          "ruff-format": 0,
+          "mypy": 0,
+          "lint-imports": 0,
+          "lock-verify": 0
+        },
+        "snapshot": {
+          "exit": 0,
+          "seconds": 25.3,
+          "tail": "{\"files\": 2056, \"directories\": 186, \"skipped\": 0}",
+          "files": 2056,
+          "directories": 186,
+          "skipped": 0
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "status": "SOURCE_STATIC_READY_NATIVE_UNRUN; FINAL_ALLTRACKED_COORDINATION_PENDING",
+  "claim": "e3e33dba0f8619e1ff4dbf00e2322ce1fe62961c verified contained in published origin/main f33f38c6354677931dd9cb3210e46d5dab2a0334 before source authoring; ordinary Claude merge preserved",
+  "contract_sha256": "e7e43b3a9f8837394020d95e4cfbfbba20bb1a7369cb761f701bf85981abb654",
+  "current_CAS_head": "9dfd050026680735fb052a36e225e7291c92663a",
+  "pins": {
+    "src/trader_safebox/ledger.py": {
+      "before_sha256": "5645fc41595e2096c49aea2db0c75ddc3f6b7304992f2ec37325a2b88a83f14f",
+      "candidate_sha256": "c727638145c476131ea6d1270a3fe9be3e65bf5d353a6fc3ba9f19860c797829",
+      "added": 78,
+      "deleted": 14
+    },
+    "src/trader_safebox/sbx.py": {
+      "before_sha256": "106ce6e6e40ee11452678d6e212a956a505c38f0654ad99bc8ea0dd416425ae9",
+      "candidate_sha256": "252595e88e05d42d0337ff044b204fc22dfeeafdb7795c237ce2e772ea4879c7",
+      "added": 7,
+      "deleted": 1
+    },
+    "tests/safebox/test_existing_state_startup.py": {
+      "before_sha256": null,
+      "candidate_sha256": "4ac4ae30dbde404680bc44a1b000383231ce56bf42a09fb816579a32b27e0f56",
+      "added": 189,
+      "deleted": 0
+    }
+  },
+  "whole_source_test_added_deleted": 289,
+  "whole_new_test_lines": 189,
+  "coordination_allowance_to400": 111,
+  "size_truth": "All3 source+WHOLE189newtest289; actual finaltrackedcoord not authored by child, must be counted by Root before adoption/readiness. No cuts/minification or otherproposal partition.",
+  "static": "First Ruff/check+format3 and strictmypy3 GREEN, intendedcanonicalpaths/sourceShadow, existing.venv. No native/imports/tests/Docker/router.",
+  "original_AST": {
+    "Ledger_all_methods_except_verify_AST": "EXACT",
+    "Ledger_original_top_level_functions_sha_fields_canonical_enums": "EXACT",
+    "Ledger_verify_shared_loop": "EXACT original full verification AST after only self._db→db parameterization and stripping added first/last observation bookkeeping. No original condition/order/row/hash check dropped.",
+    "original_Ledger_empty_verify": "Still returns None without refusing empty; ONLY new existing observer rejects empty observation.",
+    "sbx_all_other_nodes_AST": "EXACT",
+    "sbx_main": "EXACT after removing ONLY single new serve precondition; original explicit selftest branch and resource/signal/serve argument code unchanged.",
+    "CHILD_literal_AST": "VALID; original Ledger+selftest executed, no newAPI import/annotation required for negative3 collection",
+    "selectors": [
+      {
+        "selector": "tests/safebox/test_existing_state_startup.py::test_actual_main_refuses_before_real_selftest_or_runtime_mutation",
+        "cases": 3
+      },
+      {
+        "selector": "tests/safebox/test_existing_state_startup.py::test_explicit_selftest_still_runs_and_valid_existing_main_reaches_locked_runtime",
+        "cases": 1
+      },
+      {
+        "selector": "tests/safebox/test_existing_state_startup.py::test_observation_uses_actual_first_hash_and_committed_wal_without_writes",
+        "cases": 1
+      },
+      {
+        "selector": "tests/safebox/test_existing_state_startup.py::test_shared_original_verifier_and_observer_both_refuse_actual_tamper",
+        "cases": 5
+      },
+      {
+        "selector": "tests/safebox/test_existing_state_startup.py::test_missing_empty_or_symlink_never_becomes_an_initialized_ledger",
+        "cases": 4
+      },
+      {
+        "selector": "tests/safebox/test_existing_state_startup.py::test_observer_snapshot_stays_coherent_during_actual_writer_commit",
+        "cases": 1
+      }
+    ],
+    "new_total_cases": 15
+  },
+  "effective_hashes": {
+    ".cache/si-design/PLAN.md": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+    ".cache/linux-design/PLAN.md": "39918b4daaacbcf41361c751b203d5510f044552c6d5f105a37810fe41c552da",
+    ".cache/brain-design/PLAN.md": "854c7307d482689a702533fac15ff865ad89749dada4db6f35532d8b91f8b2aa",
+    ".cache/p5-design/PLAN.md": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+    "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+    "docs/spec/readme-answers.md": "070e9a9bb6d07531b9dcad0e8c11fd6f355d1d8d8317f6e2d589bc8dc62217ae"
+  },
+  "goal": "Actual sbx.main serve refuses missing/empty/corrupt existing ledger with fixed SBOX_STARTUP_UNRESTORED/78 before resource/selftest/Ledger/listener mutation; observes real firstrowsha/head/lastsequence through original shared full checks using mode=ro/query_only/BEGIN and currentWAL.",
+  "native_plan": {
+    "baseline_selector": {
+      "selector": "tests/safebox/test_existing_state_startup.py::test_actual_main_refuses_before_real_selftest_or_runtime_mutation",
+      "cases": 3
+    },
+    "baseline_source": "Exact original main ledger.py/sbx.py from originals plus SAMEwhole new test file. Negative3 collect without newAPI import. Run ONLY actualmain negative3 first: isolated -I -B child uses actual original sbx.main/selftest and real Ledger; fixture Layout onlyDATA. Stop after actual runtime Ledger constructor (closed before raise99) or ordinary real selftestfailure, BEFORE listener/network path. Always childbounded subprocess15s. Old missing/empty may actually mutate; corrupt may refuse later1, classify exact observed originalfailure, not guaranteed allcases changedbytes.",
+    "repair": "After precise adopted frozen3files identity and Root slot, baseline failed3 remedy first, remaining12 currentnewAPI cases, affected original tests/safebox/gate/test_ledger_sbx.py and tests/safebox/consent/test_sbx_si7.py. Native x86+ARM, source before/after, architecture/gates/integratedreview/verifiedmerge remain required.",
+    "new_count": 15,
+    "child_safety": "No fork/key/account/profile/Root authority fabricated. Existing actual production_seams reads manifest hash/defaultlocked seams only; child stop_after_real_ledger runs real nativeconstructor+close thenraises before any listener/IO, even on oldmain. subprocess timeout bounds test orchestration, not product kernelIO.",
+    "execution": "UNRUN"
+  },
+  "IO_truth": "Metadata lstat/resolve/prepostdevice-inode-mode-size-mtime/nlink guard; no atomicfd binding. mode=ro/query_only does not create/migrate primary; SQLite can create or update WAL/SHM operational files. Negative missing/zero verifies complete unchangeddirectory; corrupt existingSQLite allows ONLY knownoperational sidecars and requires primarybytes unchanged. No immutable=1 ignoringcommittedWAL.",
+  "boundaries": "DATA prerequisite only. Foreignvalidledger still unauthenticated until AEADvault/pins/STATE binding. Core Linuxvault remains untilSI9; no crossimport/credentials/TMP-SB-L6/LOCKED changes. keysNone/activation/permissionbooks unchanged. FullSF0/STUCK/rootrepair/FD3 separateimage/P0/deployment/currentruntime probes remain OPEN.",
+  "limits": "Existing ledger verification has no hard kernelIO/rowhash deadline; observer may conservatively refuse concurrent primarymetadata changes. Successful observation is not a current immutablehandle/OS authority or signing readiness. Existing serve/runtime may mutate after positiveguard; this is intentionally existinglocked path, not new key activation.",
+  "next": "Root independently reviews exact source/test pins then adopts/freezes baseline/remedy and finalactualALLtracked<=400. No native or deployment until actual owner release."
+}

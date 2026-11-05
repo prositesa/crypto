@@ -1,0 +1,110 @@
+{
+ "label": "P6-EXISTING-STATE-CAUSAL3-ARM",
+ "run": "run-0001",
+ "head": "unknown",
+ "schema": "linux-gate-observed-v1",
+ "pytest": [
+  {
+   "id": "test_existing_state_startup.py::test_actual_main_refuses_before_real_selftest_or_runtime_mutation[corrupt]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "1d132e8ebc6429a2893a36a032683bc1107d01df5ec6b72c78c304f328f1467a",
+   "lines": [
+    "E       AssertionError: assert {'exit': 1, 'selftest': True, 'runtime': False} == {'exit': 78, 'selftest': False, 'runtime': False}",
+    "E",
+    "E         Common items:",
+    "E         {'runtime': False}",
+    "E         Differing items:",
+    "E         {'exit': 1} != {'exit': 78}",
+    "E         {'selftest': True} != {'selftest': False}",
+    "E",
+    "E         Full diff:",
+    "E           {",
+    "E         -     'exit': 78,",
+    "E         ?             ^^",
+    "E         +     'exit': 1,",
+    "E         ?             ^",
+    "E         -     'selftest': False,",
+    "E         ?                 ^^^^",
+    "E         +     'selftest': True,",
+    "E         ?                 ^^^",
+    "E               'runtime': False,",
+    "E           }"
+   ]
+  },
+  {
+   "id": "test_existing_state_startup.py::test_actual_main_refuses_before_real_selftest_or_runtime_mutation[empty]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "0f139affbf7e637143ac97ac3e8657e9767c2ddc9e25114d6062e61b20973162",
+   "lines": [
+    "E       AssertionError: assert {'exit': 99, 'selftest': True, 'runtime': True} == {'exit': 78, 'selftest': False, 'runtime': False}",
+    "E",
+    "E         Differing items:",
+    "E         {'exit': 99} != {'exit': 78}",
+    "E         {'selftest': True} != {'selftest': False}",
+    "E         {'runtime': True} != {'runtime': False}",
+    "E",
+    "E         Full diff:",
+    "E           {",
+    "E         -     'exit': 78,",
+    "E         ?             ^^",
+    "E         +     'exit': 99,",
+    "E         ?             ^^",
+    "E         -     'selftest': False,",
+    "E         ?                 ^^^^",
+    "E         +     'selftest': True,",
+    "E         ?                 ^^^",
+    "E         -     'runtime': False,",
+    "E         ?                ^^^^",
+    "E         +     'runtime': True,",
+    "E         ?                ^^^",
+    "E           }"
+   ]
+  },
+  {
+   "id": "test_existing_state_startup.py::test_actual_main_refuses_before_real_selftest_or_runtime_mutation[missing]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "0f139affbf7e637143ac97ac3e8657e9767c2ddc9e25114d6062e61b20973162",
+   "lines": [
+    "E       AssertionError: assert {'exit': 99, 'selftest': True, 'runtime': True} == {'exit': 78, 'selftest': False, 'runtime': False}",
+    "E",
+    "E         Differing items:",
+    "E         {'exit': 99} != {'exit': 78}",
+    "E         {'selftest': True} != {'selftest': False}",
+    "E         {'runtime': True} != {'runtime': False}",
+    "E",
+    "E         Full diff:",
+    "E           {",
+    "E         -     'exit': 78,",
+    "E         ?             ^^",
+    "E         +     'exit': 99,",
+    "E         ?             ^^",
+    "E         -     'selftest': False,",
+    "E         ?                 ^^^^",
+    "E         +     'selftest': True,",
+    "E         ?                 ^^^",
+    "E         -     'runtime': False,",
+    "E         ?                ^^^^",
+    "E         +     'runtime': True,",
+    "E         ?                ^^^",
+    "E           }"
+   ]
+  }
+ ],
+ "mypy": [],
+ "skips": {
+  "B": {}
+ },
+ "skip_ids": {
+  "B": {}
+ },
+ "step_exits": {
+  "install-B": 0,
+  "pytest-B": 1,
+  "router:snapshot": 0,
+  "tree-B": 0,
+  "venv": 0
+ }
+}

@@ -1,0 +1,36 @@
+{
+  "Ledger_all_methods_except_verify_AST": "EXACT",
+  "Ledger_original_top_level_functions_sha_fields_canonical_enums": "EXACT",
+  "Ledger_verify_shared_loop": "EXACT original full verification AST after only self._db\u2192db parameterization and stripping added first/last observation bookkeeping. No original condition/order/row/hash check dropped.",
+  "original_Ledger_empty_verify": "Still returns None without refusing empty; ONLY new existing observer rejects empty observation.",
+  "sbx_all_other_nodes_AST": "EXACT",
+  "sbx_main": "EXACT after removing ONLY single new serve precondition; original explicit selftest branch and resource/signal/serve argument code unchanged.",
+  "CHILD_literal_AST": "VALID; original Ledger+selftest executed, no newAPI import/annotation required for negative3 collection",
+  "selectors": [
+    {
+      "selector": "tests/safebox/test_existing_state_startup.py::test_actual_main_refuses_before_real_selftest_or_runtime_mutation",
+      "cases": 3
+    },
+    {
+      "selector": "tests/safebox/test_existing_state_startup.py::test_explicit_selftest_still_runs_and_valid_existing_main_reaches_locked_runtime",
+      "cases": 1
+    },
+    {
+      "selector": "tests/safebox/test_existing_state_startup.py::test_observation_uses_actual_first_hash_and_committed_wal_without_writes",
+      "cases": 1
+    },
+    {
+      "selector": "tests/safebox/test_existing_state_startup.py::test_shared_original_verifier_and_observer_both_refuse_actual_tamper",
+      "cases": 5
+    },
+    {
+      "selector": "tests/safebox/test_existing_state_startup.py::test_missing_empty_or_symlink_never_becomes_an_initialized_ledger",
+      "cases": 4
+    },
+    {
+      "selector": "tests/safebox/test_existing_state_startup.py::test_observer_snapshot_stays_coherent_during_actual_writer_commit",
+      "cases": 1
+    }
+  ],
+  "new_total_cases": 15
+}

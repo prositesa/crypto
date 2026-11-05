@@ -1,0 +1,72 @@
+[
+  {
+    "args": [
+      "pr",
+      "view",
+      "99",
+      "--repo",
+      "prositesa/crypto",
+      "--json",
+      "state,isDraft,headRefOid,baseRefOid,mergeable,mergeStateStatus,statusCheckRollup"
+    ],
+    "exit": 0,
+    "stdout": "{\"baseRefOid\":\"c6320545a8349f866359fa9ef14ee8ead1f16cea\",\"headRefOid\":\"5c22b1f02538622287d45e6fad84b0c80fedda9f\",\"isDraft\":true,\"mergeStateStatus\":\"CLEAN\",\"mergeable\":\"MERGEABLE\",\"state\":\"OPEN\",\"statusCheckRollup\":[]}\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "pr",
+      "ready",
+      "99",
+      "--repo",
+      "prositesa/crypto"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "\u2713 Pull request prositesa/crypto#99 is marked as \"ready for review\"\n"
+  },
+  {
+    "args": [
+      "pr",
+      "view",
+      "99",
+      "--repo",
+      "prositesa/crypto",
+      "--json",
+      "state,isDraft,headRefOid,baseRefOid"
+    ],
+    "exit": 0,
+    "stdout": "{\"baseRefOid\":\"c6320545a8349f866359fa9ef14ee8ead1f16cea\",\"headRefOid\":\"5c22b1f02538622287d45e6fad84b0c80fedda9f\",\"isDraft\":false,\"state\":\"OPEN\"}\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "pr",
+      "merge",
+      "99",
+      "--repo",
+      "prositesa/crypto",
+      "--merge",
+      "--auto",
+      "--match-head-commit",
+      "5c22b1f02538622287d45e6fad84b0c80fedda9f"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "pr",
+      "view",
+      "99",
+      "--repo",
+      "prositesa/crypto",
+      "--json",
+      "state,mergedAt,mergeCommit,headRefOid,baseRefOid,url,autoMergeRequest"
+    ],
+    "exit": 0,
+    "stdout": "{\"autoMergeRequest\":null,\"baseRefOid\":\"c6320545a8349f866359fa9ef14ee8ead1f16cea\",\"headRefOid\":\"5c22b1f02538622287d45e6fad84b0c80fedda9f\",\"mergeCommit\":{\"oid\":\"12cd6cc70295e9e7e25c49ffeec14833bb605fa4\"},\"mergedAt\":\"2026-11-05T06:06:40Z\",\"state\":\"MERGED\",\"url\":\"https://github.com/prositesa/crypto/pull/99\"}\n",
+    "stderr": ""
+  }
+]

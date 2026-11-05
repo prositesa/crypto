@@ -29,9 +29,10 @@ and no non-GET request to an exchange host"). Written by a non-author of the cod
 
 ``assert_contained`` is the H3 verdict over the record: no non-GET, no signed or keyed request
 (unless the caller states the A3 interim signed GET reads), no socket, no bypass, no process, no
-datagram, no stream (except a refused connect to a stated public market-stream origin), and no
-Unix path the caller did not name. test_spies.py drives every seam once and requires the verdict
-to name it, so no ``log.rows == []`` here can pass because a spy stopped installing.
+datagram, no stream (except a refused connect to a stated public market-stream origin on a
+``StreamRoute`` whose access is PUBLIC), and no Unix path the caller did not name. test_spies.py
+drives every seam once and requires the verdict to name it, so no ``log.rows == []`` here can
+pass because a spy stopped installing.
 """
 
 import asyncio
@@ -70,8 +71,10 @@ from trader.adapters.base.transport.wire import (
 from trader.admin.ctl import market_real_wiring, real_wiring, risk_wiring
 from trader_domain.clock import Clock
 from trader_domain.stream_seam import (
+    StreamAccess,
     StreamDeadlines,
     StreamRefusedError,
+    StreamRoute,
     StreamSession,
     StreamTarget,
     StreamTransport,
@@ -186,13 +189,19 @@ class EgressLog:
 _ALWAYS_BAD: Final = frozenset({Channel.BYPASS, Channel.TCP, Channel.PROCESS, Channel.UDP})
 
 
+def _public_route(name: str) -> bool:
+    """True when ``name`` (a STREAM row's path: ``str(target.route)``) is a ``StreamRoute`` whose
+    access is PUBLIC. A name that is no route, or a private route appended later (MV19), is not."""
+    try:
+        route = StreamRoute(name)
+    except ValueError:
+        return False
+    return route.access is StreamAccess.PUBLIC
+
+
 def _public_stream(row: Egress, stream_origins: frozenset[str]) -> bool:
-    """A refused connect to a stated public market-stream origin, never a listenKey route."""
-    return (
-        row.refused
-        and row.origin in stream_origins
-        and "listenkey" not in (row.origin + row.path).lower()
-    )
+    """A refused connect to a stated public market-stream origin on a PUBLIC route."""
+    return row.refused and row.origin in stream_origins and _public_route(row.path)
 
 
 def violations(

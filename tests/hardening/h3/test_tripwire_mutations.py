@@ -338,20 +338,33 @@ def _add_stream_row(text: str) -> str:
     return _replace_once(text, _EMPTY_STREAM_TABLE, row)
 
 
-CORE_TABLE_MUTANTS: Final[Mapping[str, Transform]] = MappingProxyType(
+_CORE_ROWS: Final[Mapping[str, tuple[str, str, str, str, str]]] = MappingProxyType(
     {
-        "um-batch-orders": _add_core_row(
+        "um-batch-orders": (
             "BN-UM-BATCH-ORDERS", "USD_M", "ORDER_NEW", "POST", "/fapi/v1/batchOrders"
         ),
-        "cm-batch-orders": _add_core_row(
+        "cm-batch-orders": (
             "BN-CM-BATCH-ORDERS", "COIN_M", "ORDER_NEW", "POST", "/dapi/v1/batchOrders"
         ),
-        "um-listen-key-delete": _add_core_row(
+        "um-listen-key-delete": (
             "BN-UM-LISTEN-KEY-CLOSE", "USD_M", "ORDER_CANCEL", "DELETE", "/fapi/v1/listenKey"
         ),
-        "stream-table-listen-key-delete-literal-eval": _add_stream_row,
+    }
+)  # fmt: skip
+_STREAM_MUTANT: Final = "stream-table-listen-key-delete-literal-eval"
+CORE_TABLE_MUTANTS: Final[Mapping[str, Transform]] = MappingProxyType(
+    {
+        **{name: _add_core_row(*row) for name, row in _CORE_ROWS.items()},
+        _STREAM_MUTANT: _add_stream_row,
     }
 )
+INJECTED: Final[Mapping[str, tuple[str, str]]] = MappingProxyType(
+    {
+        **{name: (row[3], row[4]) for name, row in _CORE_ROWS.items()},
+        _STREAM_MUTANT: ("DELETE", "/fapi/v1/listenKey"),
+    }
+)
+"""The (method, path) each M05 mutant injects; every kill below is matched to it."""
 _LITERAL_EVAL_KILL: Final = (ValueError,), "malformed node"
 """The fail-closed path of a guard whose ``ast.literal_eval`` meets a computed value: the only
 mutants allowed to die on ValueError (their ids end in ``literal-eval``), and only with its text."""
@@ -361,18 +374,35 @@ mutants allowed to die on ValueError (their ids end in ``literal-eval``), and on
 def test_m05_a_batch_or_listen_key_delete_row_in_the_core_builder_table_is_refused(
     monkeypatch: pytest.MonkeyPatch, mutant: str
 ) -> None:
+    """Every kill is matched to the injected row, so a guard failing for another reason is no
+    kill. The endpoint-literal scan names the path (its own "refused endpoint <path>"); the
+    subset guard names the (method, path) pair (pytest's "Extra items in the left set").
+
+    Stated exception: the exact-table guard fails first on its row count, and that text does not
+    name the row (pytest abbreviates the table repr), so its kill on a core-row mutant is matched
+    to the count growing by exactly the one injected row; on the stream mutant it dies on the
+    literal_eval fail-closed ValueError."""
     wpc.test_the_core_write_builder_table_equals_exactly_the_plan_4_4_rows()
     _rewrite(monkeypatch, {TRADE_ENDPOINTS: CORE_TABLE_MUTANTS[mutant]})
-    stream = mutant.endswith("literal-eval")
-    expected, match = _LITERAL_EVAL_KILL if stream else ((AssertionError,), None)
+    method, path = INJECTED[mutant]
+    stream = mutant == _STREAM_MUTANT
+    rows = len(wpc.PLAN_4_4_ROWS)
+    one_more = (AssertionError,), rf"assert {rows + 1} == {rows}\b"
+    expected, match = _LITERAL_EVAL_KILL if stream else one_more
     _assert_bites(
         wpc.test_the_core_write_builder_table_equals_exactly_the_plan_4_4_rows,
         expected,
         match=match,
     )
-    _assert_bites(wpc.test_the_real_tree_has_no_refused_executable_endpoint_literal)
+    _assert_bites(
+        wpc.test_the_real_tree_has_no_refused_executable_endpoint_literal,
+        match=re.escape(f"refused endpoint {path}"),
+    )
     if not stream:
-        _assert_bites(wpc.test_every_gate_allow_list_file_is_checked_and_core_builders_are_subsets)
+        _assert_bites(
+            wpc.test_every_gate_allow_list_file_is_checked_and_core_builders_are_subsets,
+            match=re.escape(repr((method, path))),
+        )
 
 
 def _encoder(venue: Venue, document: Mapping[str, object]) -> Encoder:

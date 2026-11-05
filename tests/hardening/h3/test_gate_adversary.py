@@ -29,9 +29,13 @@ Cases (ids for the H5 table; each is killed by the test of the same name):
            signed by an unpinned key claiming core
     H3-G07 mail.send imitating a safe-box e-mail: an SBOX template from core, the safe-box
            marker, an address field, a newline-forged phrase line (sanitized, never a line)
-    H3-G08 timing: a send_by already past, a replay after it, send_by after the deadline (the
-           keyless client, live lock forced OPEN so the timing rule is the one that bites), and
-           a stale exchange-clock offset at the gate
+    H3-G08 timing: a stale exchange-clock offset at the gate; and core's OWN keyless client
+           refusing a send_by just past, a second past, or after the deadline (live lock forced
+           OPEN so the timing rule is the one that bites). The send_by cases pin core's client,
+           which an adversarial core could bypass; the gate-side timing defenses are H3-G02
+           (preset timestamp and recvWindow), H3-G05 (the frame deadline) and the stale clock.
+           No frame is replayed here: a gate-level replay or duplicate is H1's duplicate-order
+           adversary (PLAN H1)
 
 Observed and recorded, not a refusal: gate.read accepts unknown parameters into the GET it
 builds; a preset ``signature``/``timestamp`` there is refused only at signing (FAULT CONNECT,
@@ -645,11 +649,14 @@ def core_frame() -> CoreWriteRequest:
 @pytest.mark.parametrize(
     ("send_by", "deadline"),
     [(-1, 10**9), (-(10**9), 10**9), (2 * 10**9, 10**9)],
-    ids=["send-by-just-past", "replay-a-second-later", "send-by-after-the-deadline"],
+    ids=["send-by-just-past", "send-by-a-second-past", "send-by-after-the-deadline"],
 )
 def test_h3_g08_a_frame_past_its_send_by_never_reaches_sbox_sock_even_with_the_lock_open(
     monkeypatch: pytest.MonkeyPatch, send_by: int, deadline: int
 ) -> None:
+    """Core's own SignedVenueClient (not the gate): each send_by case is refused before a byte.
+    An adversarial core bypasses this client; the gate-side timing is H3-G02, H3-G05 and the
+    stale-clock test below, and no frame is replayed here (a replay is H1's)."""
     frame = core_frame()
     log = install_tripwire(monkeypatch)
     monkeypatch.setattr(base_license, "live_lock_open", always_open)

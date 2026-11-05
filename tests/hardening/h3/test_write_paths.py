@@ -16,10 +16,15 @@ so its signed GET reads are stated explicitly (``signed_gets=True``), never a wr
 Driven here: ctl (exchange ping and the status preflight, market universe and the market check
 runner, risk check with its public composition, every core.sock word), the portal's AdminApi as
 compose_admin builds it, Recon (the judge, and its E13 RepairExecutor's S7 PROTECT FIRST and S8
-ENTRY_GATE_CANCEL plus own-id cancels), Guard directly (KILL), the ordinary LIVE entry path
-(IntentIntake then ExecEngine.submit, the path HO9-01 says tool.sock feeds), the PAPER venue and
-emergency mode without LiveLockOpen. Not built yet, so not attacked here: tool.sock itself (E18).
-The gate's own adversary (AMENDMENT 5 section 5, H3) is test_gate_adversary.py.
+ENTRY_GATE_CANCEL plus own-id cancels), Guard directly (KILL), the ordinary LIVE entry path with
+a MANUAL intent (IntentIntake then ExecEngine.submit: the intake HO9-01 names, which tool.sock
+will feed with AI-origin intents), the PAPER venue and emergency mode without LiveLockOpen.
+
+Not covered (open H3 items): an IntentOrigin.AI LIVE entry is NOT driven: it needs a registered
+brain authority (authority_ref, authority_kind and authority_scope registered with the guard, and
+a decision_id), fixtures this composition lacks; after intake its egress path is the same face
+and keyless client as the MANUAL entry driven here. tool.sock itself (E18) is not built, so it is
+not attacked here. The gate's own adversary (AMENDMENT 5 section 5, H3) is test_gate_adversary.py.
 
 The mutations rewrite or patch the product IN MEMORY (never on disk) and prove that a named guard
 or the H3 containment check then fails.
@@ -430,6 +435,7 @@ class CtlWorld:
     def __init__(self, monkeypatch: pytest.MonkeyPatch, *, fault_signed: bool = False) -> None:
         clock = SystemClock()
         vault = InMemoryVault()
+        self.vault = vault  # the canary test reads the generated private key back from it
         self.out, self.err = io.StringIO(), io.StringIO()
         self.context = CommandContext.create(vault, clock, FakeConsole(), self.out, self.err)
         self.api_key_id = canary("KEYID")
@@ -559,9 +565,17 @@ def test_the_core_marketcheck_runner_is_the_ctl_runner_driven_below() -> None:
         assert getattr(core_marketcheck, name) is getattr(ctl_marketcheck, name)
 
 
+MARKET_CHECK_READS: Final = frozenset(
+    {"/fapi/v1/time", "/fapi/v1/ticker/bookTicker", "/dapi/v1/ticker/bookTicker"}
+)
+"""The runner's own cross-check reads (read_cross_check: the exchange time and both books)."""
+
+
 def test_ctl_market_check_runner_sends_only_unsigned_public_gets(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    """Driven end to end: the hub dials its public streams (each connect refused) and the runner
+    makes its own three cross-check reads after the listings, all as unsigned GETs."""
     clock = SystemClock()
     log = install_tripwire(monkeypatch, market_answer(clock))
     monkeypatch.setattr(ctl_marketcheck, "READY_WAIT_S", 1)  # the streams are refused: no wait
@@ -569,6 +583,9 @@ def test_ctl_market_check_runner_sends_only_unsigned_public_gets(
     argv = ["market", "check", "--seconds", "1", "--symbols", "BTCUSDT"]
     code = app.run_market(context, BinanceMarketWiring.production(), argv)
     assert isinstance(code, int)
+    assert {row.path for row in log.sent_http()} >= MARKET_CHECK_READS
+    streams = log.of(Channel.STREAM)
+    assert [row for row in streams if row.refused and row.origin in STREAM_ORIGINS]
     assert_public_reads_only(log)
 
 
@@ -940,8 +957,14 @@ def assert_keyless_and_locked(probe: "GateProbe", log: EgressLog) -> None:
 def test_a_live_manual_entry_through_intake_and_engine_submit_reaches_only_the_keyless_client(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """The ordinary LIVE entry path (the one HO9-01 says tool.sock feeds): IntentIntake, then
-    ExecEngine.submit, then BinanceTradeFace, then SignedVenueClient."""
+    """The ordinary LIVE entry path with a MANUAL intent: IntentIntake (the intake HO9-01 names
+    for tool.sock), then ExecEngine.submit, then BinanceTradeFace, then SignedVenueClient.
+
+    Not covered (open H3 item): an IntentOrigin.AI LIVE entry, the origin tool.sock feeds, is NOT
+    driven: it needs a registered brain authority (authority_ref, authority_kind and
+    authority_scope registered with the guard, and a decision_id), fixtures this composition
+    lacks; after intake its egress path is the same face and keyless client as this MANUAL entry.
+    tool.sock itself (E18) is not built."""
     log = install_tripwire(monkeypatch)
     clock = sim_clock()
     probe = production_gate_probe(clock)

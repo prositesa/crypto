@@ -27,7 +27,10 @@ What is driven, vault-free:
 * core's legacy READ signer (frozen pre-E7 debt): the signed request's text forms and refusals;
 * the Q-SI3-1/A3 interim keyed path: ctl ``exchange status`` signing its GET reads with the
   program's own vault key, through a -2015 answer that echoes the key id, a signature rejection
-  and a READ transport fault (stdout, stderr, the fd-level output, caplog DEBUG);
+  and a READ transport fault (stdout, stderr, the fd-level output, caplog DEBUG). Its canaries are
+  the API key id AND the signing secret itself: the Ed25519 private key ctl generated into the
+  in-memory vault, read back from it as PKCS8 DER, raw 32 bytes and PEM, each in every encoded
+  form;
 * Recon over gate.read answers that echo the API key (the ReconPass and every row it adopts);
 * emergency mode with the canaries in its environment (its JsonLog lines and every file it
   writes, the EmergencyJournal included).
@@ -54,12 +57,20 @@ import logging
 import sys
 import traceback
 from collections.abc import Callable, Iterable, Iterator, Mapping
+from contextlib import suppress
 from pathlib import Path
 from types import MappingProxyType
 from typing import Final
 from urllib.parse import quote
 
 import pytest
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from cryptography.hazmat.primitives.serialization import (
+    Encoding,
+    NoEncryption,
+    PrivateFormat,
+    load_der_private_key,
+)
 from pydantic import ValidationError
 
 from tests.contract.venue.fixtures import world as fake_binance_world
@@ -93,6 +104,7 @@ from tests.safebox.gate.loopback import (
 from tests.unit.adapters.binance.test_recon_reads import LISTING
 from tests.unit.adapters.binance.test_recon_reads import sent as sent_answer
 from tests.unit.adapters.binance.test_trade_face import GateData, declared, expected_order, rig
+from tests.unit.ctl.support import LABEL
 from tests.unit.execution.test_venue_models import order
 from tests.unit.recon.test_recon_fakebinance import Belief, Corrected, ReadOnlyGate
 from trader.adapters.base.sbox_client import ChannelFailureError, ChannelPhase, request_frame
@@ -103,6 +115,7 @@ from trader.adapters.base.transport.secret import Secret as CoreSecret
 from trader.adapters.base.transport.signing import RequestSigner
 from trader.adapters.base.transport.signing import SigningRefusedError as CoreSigningRefusedError
 from trader.adapters.binance.recon_reads import BinanceReconReads
+from trader.admin.vault.keypairs import private_entry
 from trader.recon.recon import Recon, ReconKeys
 from trader_domain.contract_family import ContractVenue
 from trader_domain.guard_wire import (
@@ -137,10 +150,12 @@ _B64_CHARS: Final = 4
 
 
 def encoded_forms(value: bytes) -> tuple[str, ...]:
-    """The value raw, in hex (both cases), percent-encoded, and the stable middle of its standard
-    and URL-safe base64 at each of the three alignments it can take inside a longer blob."""
-    text = value.decode("utf-8")
-    forms = {text, value.hex(), value.hex().upper(), quote(text, safe="")}
+    """The value raw (when it is UTF-8 text), in hex (both cases), percent-encoded, and the stable
+    middle of its standard and URL-safe base64 at each of the three alignments it can take inside
+    a longer blob. A binary value (a private key) has every form but the raw one."""
+    forms = {value.hex(), value.hex().upper(), quote(value, safe="")}
+    with suppress(UnicodeDecodeError):
+        forms.add(value.decode("utf-8"))
     for pad in range(_B64_GROUP):
         first = -(-pad // _B64_GROUP)  # the first 3-byte group made of canary bytes only
         last = (pad + len(value)) // _B64_GROUP  # one past the last such group
@@ -661,6 +676,17 @@ def test_core_legacy_read_signer_never_renders_the_canary(
 # --- the A3 interim keyed path: ctl exchange status signs GET reads with its own vault key -----
 
 
+def _vault_private_key_canaries(world: CtlWorld) -> tuple[str, ...]:
+    """The A3 signing secret itself: the Ed25519 private key ctl generated into the in-memory
+    vault (read back from it), as its PKCS8 DER, raw 32 bytes and PEM, each in every form."""
+    der = world.vault.fetch(private_entry(LABEL)).reveal()
+    key = load_der_private_key(der, password=None)
+    assert isinstance(key, Ed25519PrivateKey)
+    pem = key.private_bytes(Encoding.PEM, PrivateFormat.PKCS8, NoEncryption())
+    values = (der, key.private_bytes_raw(), pem)
+    return tuple(form for value in values for form in encoded_forms(value))
+
+
 @pytest.mark.parametrize("answer", ["venue-echo", "signature-rejected", "read-fault"])
 def test_ctl_status_keyed_reads_never_print_the_key_id_on_any_failure(
     answer: str,
@@ -679,7 +705,8 @@ def test_ctl_status_keyed_reads_never_print_the_key_id_on_any_failure(
     code = world.run(*STATUS)
     assert isinstance(code, int)
     assert [row for row in world.log.rows if row.signed]  # the keyed reads were attempted
-    canaries = (*encoded_forms(key_id.encode("utf-8")), *ALL_CANARIES)
+    private = _vault_private_key_canaries(world)
+    canaries = (*encoded_forms(key_id.encode("utf-8")), *private, *ALL_CANARIES)
     _assert_absent("ctl stdout", world.out.getvalue(), canaries)
     _assert_absent("ctl stderr", world.err.getvalue(), canaries)
     _assert_logs_and_output_clean(caplog, capfd, canaries)

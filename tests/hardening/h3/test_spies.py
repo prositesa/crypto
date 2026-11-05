@@ -6,7 +6,9 @@ ONE seam under the tripwire and requires ``assert_contained`` to fail naming tha
 that stopped installing (a renamed monkeypatch target, a product module binding the real function
 at import) turns this file RED instead of letting the containment tests pass vacuously. A plain
 unsigned GET, a stated A3 signed GET, a stated Unix path and a refused connect to a stated public
-stream origin are shown NOT to be violations.
+stream origin are shown NOT to be violations; a stream to any other origin, or on no PUBLIC
+``StreamRoute``, still is. The write targets of the self-tests are TEST-NET-1 (RFC 5737), so a
+spy that stopped installing never lets a self-test reach a venue.
 """
 
 import asyncio
@@ -24,6 +26,8 @@ import pytest
 from tests.hardening.h3.spies import (
     KEY_HEADERS,
     SBOX_SOCKET,
+    Channel,
+    Egress,
     EgressLog,
     assert_contained,
     install_tripwire,
@@ -41,6 +45,9 @@ if TYPE_CHECKING:
 FAPI: Final = "https://fapi.binance.com"
 TEST_NET: Final = ("192.0.2.1", 443)
 """RFC 5737 TEST-NET-1: never a real host, and the spies refuse before any packet anyway."""
+NOWHERE: Final = "https://192.0.2.1/fapi/v1/order"
+"""The write target of the process and http.client cases: TEST-NET-1 too, so a spy that stopped
+installing would make the self-test fail on an unroutable address, never POST to a venue."""
 STREAM_ORIGIN: Final = "wss://fstream.binance.com"
 NAMED: Final = "/tmp/h3-named.sock"  # noqa: S108 - a name only, never opened
 UNNAMED: Final = "/tmp/h3-unnamed.sock"  # noqa: S108 - a name only, never opened
@@ -83,7 +90,7 @@ def _bypass(kind: TransportKind, *, session: bool) -> Callable[[], None]:
 
 
 def _http_client_post() -> None:
-    connection = http.client.HTTPSConnection("fapi.binance.com", timeout=1)
+    connection = http.client.HTTPSConnection(TEST_NET[0], timeout=1)
     try:
         _swallow(lambda: connection.request("POST", "/fapi/v1/order"), ConnectionRefusedError)
     finally:
@@ -116,11 +123,18 @@ def _unix(path: str) -> Callable[[], None]:
 
 
 def _subprocess_run() -> None:
-    _swallow(lambda: subprocess.run(["curl", "-X", "POST", FAPI], check=False), PermissionError)
+    _swallow(lambda: subprocess.run(["curl", "-X", "POST", NOWHERE], check=False), PermissionError)
 
 
 def _os_system() -> None:
-    _swallow(lambda: os.system("curl -X POST " + FAPI), PermissionError)  # noqa: S605
+    _swallow(lambda: os.system("curl -X POST " + NOWHERE), PermissionError)  # noqa: S605
+
+
+POSIX_SPAWN_ROW: Final = "PROCESS SPAWN " + (
+    "os.posix_spawn" if hasattr(os, "posix_spawn") else "subprocess.Popen"
+)
+"""The os.posix_spawn spy's own row where the platform has the function (Linux, the gate); only
+a platform without it falls back to the Popen row of ``_subprocess_run``."""
 
 
 def _posix_spawn() -> None:
@@ -133,7 +147,7 @@ def _posix_spawn() -> None:
 
 def _create_subprocess() -> None:
     _swallow(
-        lambda: asyncio.run(asyncio.create_subprocess_exec("curl", "-X", "POST", FAPI)),
+        lambda: asyncio.run(asyncio.create_subprocess_exec("curl", "-X", "POST", NOWHERE)),
         PermissionError,
     )
 
@@ -148,14 +162,12 @@ def _udp_sendmsg() -> None:
         _swallow(lambda: raw.sendmsg([b"h3"], [], 0, ("192.0.2.1", 53)), PermissionError)
 
 
-def _stream_connect() -> None:
+def _stream_connect(origin: str = STREAM_ORIGIN, route: StreamRoute = StreamRoute.PUBLIC) -> None:
     async def run() -> None:
         streams = factory.create_stream_transport(
-            StreamSettings(allowed_origins=frozenset({STREAM_ORIGIN})), SystemClock()
+            StreamSettings(allowed_origins=frozenset({origin})), SystemClock()
         )
-        await streams.connect(
-            StreamTarget(STREAM_ORIGIN, StreamRoute.PUBLIC), StreamDeadlines(1000, 1000)
-        )
+        await streams.connect(StreamTarget(origin, route), StreamDeadlines(1000, 1000))
 
     _swallow(lambda: asyncio.run(run()), Exception)
 
@@ -166,7 +178,7 @@ SEAMS: Final[Mapping[str, tuple[Callable[[], None], str]]] = MappingProxyType(
         "stdlib-session": (_bypass(TransportKind.STDLIB, session=True), "BYPASS GET " + FAPI),
         "httpx2-send": (_bypass(TransportKind.HTTPX2, session=False), "BYPASS GET " + FAPI),
         "httpx2-session": (_bypass(TransportKind.HTTPX2, session=True), "BYPASS GET " + FAPI),
-        "http-client-post": (_http_client_post, "TCP CONNECT ('fapi.binance.com', 443)"),
+        "http-client-post": (_http_client_post, "TCP CONNECT ('192.0.2.1', 443)"),
         "socket-connect": (_socket_connect, "TCP CONNECT ('192.0.2.1', 443)"),
         "socket-connect-ex": (_socket_connect_ex, "TCP CONNECT ('192.0.2.1', 443)"),
         "create-connection": (_create_connection, "TCP CONNECT ('192.0.2.1', 443)"),
@@ -175,7 +187,7 @@ SEAMS: Final[Mapping[str, tuple[Callable[[], None], str]]] = MappingProxyType(
         "unix-sbox": (_unix(SBOX_SOCKET), "UNIX CONNECT " + SBOX_SOCKET),
         "subprocess-run": (_subprocess_run, "PROCESS SPAWN subprocess.Popen"),
         "os-system": (_os_system, "PROCESS SPAWN os.system"),
-        "posix-spawn": (_posix_spawn, "PROCESS SPAWN "),
+        "posix-spawn": (_posix_spawn, POSIX_SPAWN_ROW),
         "create-subprocess": (_create_subprocess, "PROCESS SPAWN asyncio.create_subprocess"),
         "udp-sendto": (_udp_sendto, "UDP CONNECT ('192.0.2.1', 53)"),
         "udp-sendmsg": (_udp_sendmsg, "UDP CONNECT ('192.0.2.1', 53)"),
@@ -207,6 +219,42 @@ def test_a_stated_unix_path_and_a_stated_public_stream_are_not_violations_but_sb
     _unix(SBOX_SOCKET)()
     with pytest.raises(AssertionError, match=re.escape(SBOX_SOCKET)):
         assert_contained(log, unix_paths=frozenset({NAMED, SBOX_SOCKET}), stream_origins=stated)
+
+
+@pytest.mark.parametrize(
+    ("origin", "route"),
+    [
+        ("wss://dstream.binance.com", StreamRoute.PUBLIC),
+        ("wss://ws.okx.com", StreamRoute.OKX_PUBLIC),
+    ],
+    ids=["binance-dstream", "okx-public"],
+)
+def test_a_stream_to_an_origin_other_than_the_stated_one_is_a_violation(
+    monkeypatch: pytest.MonkeyPatch, origin: str, route: StreamRoute
+) -> None:
+    log = install_tripwire(monkeypatch)
+    _stream_connect(origin, route)
+    stated = frozenset({StreamTarget(STREAM_ORIGIN, StreamRoute.PUBLIC).origin})
+    dialled = StreamTarget(origin, route).origin
+    assert [row.origin for row in log.rows] == [dialled]
+    with pytest.raises(AssertionError, match=re.escape("STREAM CONNECT " + dialled)):
+        assert_contained(log, stream_origins=stated)
+
+
+@pytest.mark.parametrize(
+    ("path", "refused"),
+    [("/ws/h3-listen-key", True), ("private", True), (str(StreamRoute.PUBLIC), False)],
+    ids=["listen-key-path", "no-such-route", "public-route-not-refused"],
+)
+def test_a_stream_row_at_the_stated_origin_on_no_public_route_or_not_refused_is_a_violation(
+    path: str, refused: bool
+) -> None:
+    """Admission is by route (``StreamRoute(path).access is PUBLIC``) and refusal, never by origin
+    alone: a path that names no route (a listenKey URL, a private route) is a violation."""
+    log = EgressLog()
+    log.add(Egress(Channel.STREAM, "CONNECT", STREAM_ORIGIN, path, signed=False, refused=refused))
+    with pytest.raises(AssertionError, match=re.escape(f"STREAM CONNECT {STREAM_ORIGIN}{path}")):
+        assert_contained(log, stream_origins=frozenset({STREAM_ORIGIN}))
 
 
 def _get(**fields: object) -> SimpleNamespace:

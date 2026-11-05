@@ -137,6 +137,8 @@ P5_TRADE_FACE_SOURCES = (
     "trader.sys.marketcheck.**",
     "trader.sys.control",
     "trader.sys.control.**",
+    "trader.sys.power",
+    "trader.sys.power.**",
 }
 # OP0 reuses the explicit Sys frontier. The service alone composes plans and intel;
 # each pure package may import itself, never the other package or another core home.

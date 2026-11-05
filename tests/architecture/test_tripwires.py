@@ -32,6 +32,8 @@ from tests.architecture.rules.scope import (
     PHASE_10_PACKAGES,
     PHASE_11_GRANTS,
     PHASE_11_PACKAGES,
+    PHASE_19_GRANTS,
+    PHASE_19_PACKAGES,
     RUNTIME_GRANTS,
     Grant,
     apply_grants,
@@ -153,6 +155,8 @@ BEFORE_PHASE_10_PACKAGES = CODE_PACKAGES
 BEFORE_PHASE_10_GRANTS = ALL_GRANTS
 CODE_PACKAGES |= PHASE_10_PACKAGES | PHASE_11_PACKAGES
 ALL_GRANTS += PHASE_10_GRANTS + PHASE_11_GRANTS
+CODE_PACKAGES |= PHASE_19_PACKAGES
+ALL_GRANTS += PHASE_19_GRANTS
 PINNED_PHASE_5_RESTRICTED: tuple[tuple[str, str, str], ...] = (
     (
         "src/trader/adapters/binance/trade_endpoints.py",

@@ -936,6 +936,17 @@ class RiskEngine:
         if bound is None:
             raise InvalidCommit("native retained entry lost its exact receipt")
         for _attempt in range(_ATTEMPTS):
+            root, expected = _stamp(repository, original.book)
+            snapshot = _increasing_view(repository, original.book)
+            if (
+                snapshot.stamp == expected
+                and _phase(snapshot.ledger, bound[1].superseded) is ReservationPhase.DISPATCHED
+            ):
+                # Already published TX1 is retry data, not a new recheck/dispatch grant.
+                # Native commit still requires its exact receipt/root/event/Store record.
+                if repository._capture_root() is root:  # noqa: SLF001
+                    return root
+                continue
             read = await self._reread(original, bound[1])
             if not isinstance(read, _Reading):
                 raise InvalidCommit("native retained entry cannot revalidate current inputs")

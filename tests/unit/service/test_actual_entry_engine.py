@@ -18,7 +18,7 @@ from tests.unit.execution.test_engine import (
     native_engine,
     snapshot_of,
 )
-from tests.unit.execution.test_native_tx1 import publication
+from tests.unit.execution.test_native_tx1 import counts, dispatch_data, publication
 from tests.unit.execution.test_reservations_handoff import HandoffSource, handoff_rig
 from trader.execution.engine import ExecStatus
 from trader.execution.intake import OccupiedInstruments
@@ -28,6 +28,7 @@ from trader.risk.memory_store import (
     LifecycleApplied,
     RecheckRequest,
 )
+from trader.risk.prepared import EntryCommitted
 from trader.risk.reservations import Revoke
 from trader.sys.service.entry_admission import NativeEntryAdmission
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
@@ -35,6 +36,7 @@ from trader_domain.exec_machine import OrderState
 from trader_domain.outcomes import OutcomeClass
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_ports import AuditWriteError
 from trader_domain.venue_models import OrderStatus, VenueScope
 from trader_domain.venues import venue_of
 
@@ -226,4 +228,32 @@ def test_actual_engine_keeps_k3_clock_check_current_after_awaited_plan(tmp_path:
         key = DispatchKey(intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
         assert risk.runtime.journal.dispatch_state(key) is None
         assert writes.calls == []
+        assert not risk.durable.repository._entry_leases
+
+
+def test_actual_dispatched_retry_cannot_publish_a_changed_retained_dispatch(tmp_path: Path) -> None:
+    with handoff_rig(tmp_path, requested_leverage=1) as risk:
+        service = publication(risk)
+        intent = risk.world.intents[0]
+
+        async def run() -> None:
+            async with risk.engine.prepare_entry(intent) as prepared:
+                first = service.commit(prepared, dispatch_data(prepared))
+                assert isinstance(first, EntryCommitted)
+                assert not first.duplicate
+            before = counts(risk)
+            snapshot = risk.durable.repository.financial_snapshot()
+            async with risk.engine.prepare_entry(intent) as prepared:
+                key = DispatchKey(intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
+                retained = service.retained(prepared, key)
+                assert retained is not None
+                changed = replace(retained, horizon_local_ns=retained.horizon_local_ns + 1)
+                assert changed.body() != retained.body()
+                with pytest.raises(AuditWriteError, match="native FULL entry Store did not commit"):
+                    service.commit(prepared, changed)
+            assert counts(risk) == before
+            assert risk.durable.repository.financial_snapshot() == snapshot
+            assert risk.durable.is_durable() is True
+
+        asyncio.run(run())
         assert not risk.durable.repository._entry_leases

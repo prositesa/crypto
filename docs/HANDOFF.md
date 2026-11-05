@@ -6,7 +6,7 @@ historical entries are removed, user 2026-10-31).
 
 ## ملخص للمستخدم (Arabic summary for the user)
 
-- ROOT PR48: فشل اختبار الربط الأول في6 حالات لأن fixture استخدم كائن صلاحيات من جدول مختلف؛ المصدر رفضه كما يجب. حُفظ الإخفاق وصُحح ربط fixture فقط، وإثبات عيب الرفض الأصلي وفحوص الإصلاح ما زالت مفتوحة.
+- ROOT PR48: أثبت اختبار الربط على الراوتر العيب الأصلي: حالة PROFILE_HELD تفشل والخمس الأخرى تنجح. اعتُمد إصلاح الأربع أسطر المراجع بعد حفظ الشاهد؛ اختبارات الإصلاح والمجاور والبوابة الكاملة ما زالت مطلوبة.
 
 - 2026-10-31: نُظّف الملف بطلبك: حُذف كل ما انتهى والمراحل المغلقة والسجلات القديمة؛ التاريخ كامل في git.
 - المراحل المغلقة: ١–٣ منجزة في الخطة، والرابعة مكتملة ومدموجة عبر PR9. لم تُغلق بعد أي مرحلة من ٥ إلى ٢٠ إغلاقًا كاملًا.
@@ -25,7 +25,7 @@ historical entries are removed, user 2026-10-31).
 
 ## Now (current entries only; 2026-11-04)
 
-- **P6 backend PROFILE_HELD routing CURRENT (Root01a187fc / win-naji):** Original native9786FAIL0PASS c3d183cf/source2263 held/removedtrue preserved; all six stopped BEFORE HelperExecution because test bound() built a different ProfileTable and server correctly requires exactprofile identity. NOT causal PROFILE_HELD proof, not production defect in identity guard. Fixture ONLY rebinds SAMErequest to ACTUALserver table via existingbind_call; all sixpayloads/assertions/budgets unchanged. Oldserverstill4c bytes; precise sourceIRde5a held with narrowfixture reviewdebt. Corrected failed6 native NEXT; remedy notadopted/fullP6OPEN.
+- **P6 backend PROFILE_HELD routing CURRENT (Root01a187fc / win-naji):** Actual oldsource2823 native6 gives1FAIL5PASS db1d3ec5, exactPROFILE_HELD-COMPLETE silent ServiceRefused afteractualHelperExecution; original6fixtureidentityFAILc3d preservedUNQUALIFIED. Source2263/ZIP48e4 heldbeforeafter, officialpack2262 perexistingbootstrap exclusion, strictremovedtrue. AFTERcausalproof adoptreviewedserver4line f786/de5a71closed; existingoldnegativeparamONLYPROFILE_HELD movedtoWHOLEnew6positive/negativeasserts, SLOT_BUSY+OTHER/alloldassertsunchanged; OLD_ORACLE_DISPOSITION retained. New6+affectedwholeoldServerOutput tests nextnative/x86; no fullGREEN/phaseacceptance/merged claim; PR48TW1/container13/high1-high3/root/P0/release/deploy debts OPEN.
 
 - **P6 current actual Brain/Core Safety union (ROOT01a187fc / win-naji):** OrdinarysamePR48union2cf+P5source733 preservedbothparents/alloriginalconflicts3stages; adopt15792actualapp/server+new2normal/canceltest. EntireBrainServer/_start_brainASTunchanged; CoreexactBrainlegacyclose branch preservesuninitialized-inheritedfields contract. before_disposal retainedinsideONECoretask closesBrainbeforeSafety/EJ thenborrowedStore/Hub/vaulttail. Actualsource/code-tests280/staticNEXT; readonlyoverlayevidence notblankettransferred. OldP6paired15fixtures+currentowner2passes retainedowninputsONLY; changedapp/server/upstreampackage/currentnew2+affectedlifecycles/architecture/native/SAMEreview/SIZE/gates/P0OPEN.
 
@@ -147,7 +147,7 @@ historical entries are removed, user 2026-10-31).
 
 | Task | Machine | State |
 |---|---|---|
-| P6 backend PROFILE_HELD routing | Root01a187fc / win-naji | Original native9786FAIL0PASS c3d183cf/source2263 held/removedtrue preserved; all six stopped BEFORE HelperExecution because test bound() built a different ProfileTable and server correctly requires exactprofile identity. NOT causal PROFILE_HELD proof, not production defect in identity guard. Fixture ONLY rebinds SAMErequest to ACTUALserver table via existingbind_call; all sixpayloads/assertions/budgets unchanged. Oldserverstill4c bytes; precise sourceIRde5a held with narrowfixture reviewdebt. Corrected failed6 native NEXT; remedy notadopted/fullP6OPEN. |
+| P6 backend PROFILE_HELD routing | Root01a187fc / win-naji | Actual oldsource2823 native6 gives1FAIL5PASS db1d3ec5, exactPROFILE_HELD-COMPLETE silent ServiceRefused afteractualHelperExecution; original6fixtureidentityFAILc3d preservedUNQUALIFIED. Source2263/ZIP48e4 heldbeforeafter, officialpack2262 perexistingbootstrap exclusion, strictremovedtrue. AFTERcausalproof adoptreviewedserver4line f786/de5a71closed; existingoldnegativeparamONLYPROFILE_HELD movedtoWHOLEnew6positive/negativeasserts, SLOT_BUSY+OTHER/alloldassertsunchanged; OLD_ORACLE_DISPOSITION retained. New6+affectedwholeoldServerOutput tests nextnative/x86; no fullGREEN/phaseacceptance/merged claim; PR48TW1/container13/high1-high3/root/P0/release/deploy debts OPEN. |
 | P5 E11 report wait key promotion | ROOT01a187fc / win-naji | ExistingH/8000report_wait promoted fromdeferred for actualSettings dependency; focusedtyped/AIreachchecks/static/native/review/gatesOPEN. |
 | P5 E17 async financial publication ownership | ROOT01a187fc / native_ej_existing / win-naji | NEWcache-onlyretainedworker/nativefinancialowner+tests; configuredcallerwait without releasingnative lock before durable+RAM completion; native/review/currentEngineconsumerOPEN. |
 | P6 actual Brain + Core safety owner integration | ROOT01a187fc / win-naji | Actual e3 union; ARM4 qualified policy PASS; x862 old PASS/new2 overlay-path FAIL retained. Fixture DATA path repaired with identical assertions; changed2 PASS each x86c9c8/ARM3ee6 policy projection, old2 retained by source/input bridge; final gates/P0 OPEN. |

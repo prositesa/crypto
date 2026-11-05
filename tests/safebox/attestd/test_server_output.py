@@ -344,7 +344,7 @@ def test_a_pre_spawn_refusal_is_a_closed_reply_bound_to_the_call(code: PreSpawnC
     assert backend.events == ["execute"]
 
 
-@pytest.mark.parametrize("code", [PreSpawnCode.SLOT_BUSY, PreSpawnCode.PROFILE_HELD, "OTHER"])
+@pytest.mark.parametrize("code", [PreSpawnCode.SLOT_BUSY, "OTHER"])
 def test_a_backend_cannot_send_an_admission_code_or_an_unknown_refusal(code: object) -> None:
     server, _, backend, _, profile = service()
     backend.result = PreSpawnRefusal(cast("PreSpawnCode", code))

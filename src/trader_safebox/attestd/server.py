@@ -509,6 +509,10 @@ class AttestServer:
             if isinstance(value, PreSpawnRefusal):
                 if type(value) is not PreSpawnRefusal:
                     raise ServiceRefusedError("invalid refusal result type")
+                if value.code is PreSpawnCode.PROFILE_HELD:
+                    # Root can hold the installation after peer admission, before
+                    # spawning. The existing wire omits call identity for this code.
+                    return encode_prespawn(admission_fault(call.profile, value.code)), None
                 return encode_prespawn(prespawn_fault_for_call(call, value.code)), None
             if isinstance(value, ExecutedCall):
                 return await self._executed(call, value, attestation)

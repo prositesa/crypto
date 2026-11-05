@@ -1,0 +1,32 @@
+{
+ "scenario": "S11",
+ "provider": "agy_cli",
+ "title": "the sign-in prompt on stderr during a call",
+ "provenance": "CAPTURED",
+ "source": ".cache/brain-design/captures/agy/s10-signed-out.txt (sha256 91eeb74697f60985..., captured 2026-10-15)",
+ "derivation": "the stderr of the capture, read as the runner reads it live",
+ "redactions": "redacted on the router (e-mail, JWT, keys, account ids, URL query values, long tokens) and again by .cache/brain-impl/B5/redact.py (uuids, session and vendor object ids, thinking signatures, cost figures)",
+ "input": {
+  "kind": "watch",
+  "now_utc": "2026-10-15T19:00:00Z",
+  "exit_code": null,
+  "signal": null,
+  "stop": null,
+  "model": null,
+  "stdout_lines": [],
+  "stderr_lines": [
+   "Authentication required. Please visit the URL to log in:",
+   "  https://accounts.google.com/o/oauth2/auth?access_type=<redacted:qv>&client_id=<redacted:qv>&code_challenge=<redacted:qv>&code_challenge_method=<redacted:qv>&prompt=<redacted:qv>&redirect_uri=<redacted:qv>&response_type=<redacted:qv>&scope=<redacted:qv>&state=<redacted:qv>",
+   "Waiting for authentication (timeout 60s)...",
+   "Or, paste the authorization code here and press Enter:",
+   "Error: authentication interrupted.",
+   "error: authentication failed or timed out"
+  ]
+ },
+ "expect": {
+  "reason": "PROV.NOT_SIGNED_IN",
+  "detail_code": null,
+  "quota_until_utc": null,
+  "output_json": null
+ }
+}

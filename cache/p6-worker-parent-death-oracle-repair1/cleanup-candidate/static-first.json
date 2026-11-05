@@ -1,0 +1,20 @@
+[
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-m",
+      "ruff",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\pyproject.toml",
+      "--stdin-filename",
+      "tests/unit/deploy/test_brain_worker_parent_death.py",
+      "-"
+    ],
+    "exit": 1,
+    "stdout": "pytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\unit\\deploy\\test_brain_worker_parent_death.py:283:13\n    |\n281 |         assert fds_closed\n282 |         if case == _FAULT_CASE:\n283 |             assert \"worker\" not in statuses and len(statuses) == 2\n    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n284 |             (unknown_wait,) = [\n285 |                 value for key, value in statuses.items() if key.startswith(\"adopted-\")\n    |\nhelp: Break down assertion into multiple parts\n    |\n282 |         if case == _FAULT_CASE:\n    -             assert \"worker\" not in statuses and len(statuses) == 2\n283 +             assert \"worker\" not in statuses\n284 +             assert len(statuses) == 2\n285 |             (unknown_wait,) = [\n    |\n\nFound 1 error.\n[*] 1 fixable with the `--fix` option.\n",
+    "stderr": ""
+  }
+]

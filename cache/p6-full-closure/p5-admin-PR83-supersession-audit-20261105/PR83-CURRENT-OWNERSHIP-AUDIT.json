@@ -1,0 +1,288 @@
+{
+  "disposition": "NOT_SUPERSEDED_COMPLETELY; DO_NOT_CLOSE_PR83_AS_FULLY_INCLUDED",
+  "actual_github_PR83": {
+    "additions": 2305,
+    "baseRefOid": "c6eeae59be49d22d8de47c4992bfe9ed3f1d9179",
+    "deletions": 10,
+    "files": [
+      {
+        "path": "docs/HANDOFF.md",
+        "additions": 3,
+        "deletions": 3,
+        "changeType": "MODIFIED"
+      },
+      {
+        "path": "src/trader/admin/api/api.py",
+        "additions": 30,
+        "deletions": 6,
+        "changeType": "MODIFIED"
+      },
+      {
+        "path": "src/trader/store/repos/admin.py",
+        "additions": 152,
+        "deletions": 0,
+        "changeType": "ADDED"
+      },
+      {
+        "path": "src/trader/store/runtime.py",
+        "additions": 9,
+        "deletions": 0,
+        "changeType": "MODIFIED"
+      },
+      {
+        "path": "src/trader/sys/service/admin_composition.py",
+        "additions": 65,
+        "deletions": 0,
+        "changeType": "ADDED"
+      },
+      {
+        "path": "src/trader/sys/service/admin_reads.py",
+        "additions": 268,
+        "deletions": 0,
+        "changeType": "ADDED"
+      },
+      {
+        "path": "src/trader/sys/service/app.py",
+        "additions": 4,
+        "deletions": 1,
+        "changeType": "MODIFIED"
+      },
+      {
+        "path": "tests/unit/service/test_admin_composition.py",
+        "additions": 533,
+        "deletions": 0,
+        "changeType": "ADDED"
+      },
+      {
+        "path": "tests/unit/service/test_admin_native.py",
+        "additions": 612,
+        "deletions": 0,
+        "changeType": "ADDED"
+      },
+      {
+        "path": "tests/unit/service/test_admin_reads.py",
+        "additions": 629,
+        "deletions": 0,
+        "changeType": "ADDED"
+      }
+    ],
+    "headRefName": "codex/p5-e17-admin-reads",
+    "headRefOid": "f194f8482d89cb8d73decdb79ad91308a474a35e",
+    "mergeCommit": null,
+    "mergedAt": null,
+    "number": 83,
+    "state": "OPEN"
+  },
+  "actual_currentmain": "9e27bc117fb861b93524a68344504cf90d015614",
+  "PR83_parent": "13e49b31f6f924e5dbc49cad9b832d013f8e7691",
+  "PR83_head_ancestor_currentmain": false,
+  "ALL_actual_PR83_paths_wholebyte_comparison": [
+    {
+      "path": "docs/HANDOFF.md",
+      "additions": 3,
+      "deletions": 3,
+      "changeType": "MODIFIED",
+      "PR83_sha256": "904f944d0ff52da1108012cd0626f1ec1246876ebfef28af1fa26a775b08fd23",
+      "main_sha256": "baf787b140ae4e4ed26607a7fcec6ca33768abae28ca5722970c70d77106561b",
+      "disposition": "DIFFERENT_WHOLE_BYTES",
+      "current_to_PR83_numstat": "20\t180\tdocs/HANDOFF.md"
+    },
+    {
+      "path": "src/trader/admin/api/api.py",
+      "additions": 30,
+      "deletions": 6,
+      "changeType": "MODIFIED",
+      "PR83_sha256": "0c92603e0f16465c9ecc78d9adba8de59435c7179faa51e23cfd0c2feb59d17b",
+      "main_sha256": "0c92603e0f16465c9ecc78d9adba8de59435c7179faa51e23cfd0c2feb59d17b",
+      "disposition": "EXACT_ALREADY_INCLUDED",
+      "current_to_PR83_numstat": ""
+    },
+    {
+      "path": "src/trader/store/repos/admin.py",
+      "additions": 152,
+      "deletions": 0,
+      "changeType": "ADDED",
+      "PR83_sha256": "95d494053690f6813f640c2c110b505c376015ea728b914a3b57fe57fa9cd376",
+      "main_sha256": "20307aa31d61adbb5cc3849fff05444eaca143a188a58d1c8f1b6c8aecd03705",
+      "disposition": "DIFFERENT_WHOLE_BYTES",
+      "current_to_PR83_numstat": "50\t53\tsrc/trader/store/repos/admin.py"
+    },
+    {
+      "path": "src/trader/store/runtime.py",
+      "additions": 9,
+      "deletions": 0,
+      "changeType": "MODIFIED",
+      "PR83_sha256": "f1723706fdeaae1bfff32002ce7102182ac9414ae41bc9d22a913cb43de94609",
+      "main_sha256": "f1723706fdeaae1bfff32002ce7102182ac9414ae41bc9d22a913cb43de94609",
+      "disposition": "EXACT_ALREADY_INCLUDED",
+      "current_to_PR83_numstat": ""
+    },
+    {
+      "path": "src/trader/sys/service/admin_composition.py",
+      "additions": 65,
+      "deletions": 0,
+      "changeType": "ADDED",
+      "PR83_sha256": "fc173832dcc1ed2296ce6e32b91648ece375338c6d84cb287122abfe8990c4bd",
+      "main_sha256": "fc173832dcc1ed2296ce6e32b91648ece375338c6d84cb287122abfe8990c4bd",
+      "disposition": "EXACT_ALREADY_INCLUDED",
+      "current_to_PR83_numstat": ""
+    },
+    {
+      "path": "src/trader/sys/service/admin_reads.py",
+      "additions": 268,
+      "deletions": 0,
+      "changeType": "ADDED",
+      "PR83_sha256": "e0986ecac5587c5b09bd25c286232ffeaf39a0355a02a1d5d5b10c9a932e7fa7",
+      "main_sha256": "790988c48e57020c31d824004764f68bf3ab0839d529391e3078658b72cab2f4",
+      "disposition": "DIFFERENT_WHOLE_BYTES",
+      "current_to_PR83_numstat": "137\t34\tsrc/trader/sys/service/admin_reads.py"
+    },
+    {
+      "path": "src/trader/sys/service/app.py",
+      "additions": 4,
+      "deletions": 1,
+      "changeType": "MODIFIED",
+      "PR83_sha256": "8fe1f88ca0f8a75fb6ecd04004c416f04a3c8fa26a2d431936bcf5b6718d458e",
+      "main_sha256": "8fe1f88ca0f8a75fb6ecd04004c416f04a3c8fa26a2d431936bcf5b6718d458e",
+      "disposition": "EXACT_ALREADY_INCLUDED",
+      "current_to_PR83_numstat": ""
+    },
+    {
+      "path": "tests/unit/service/test_admin_composition.py",
+      "additions": 533,
+      "deletions": 0,
+      "changeType": "ADDED",
+      "PR83_sha256": "5241c9ae799918e04ab775258c348f2236e3d0411878e81007b5ae82c553e21e",
+      "main_sha256": "ca3b3288d9c84e17fba24e9aa2093856a7fa5636350797aac7b1b29f8c6bd27d",
+      "disposition": "DIFFERENT_WHOLE_BYTES",
+      "current_to_PR83_numstat": "258\t14\ttests/unit/service/test_admin_composition.py"
+    },
+    {
+      "path": "tests/unit/service/test_admin_native.py",
+      "additions": 612,
+      "deletions": 0,
+      "changeType": "ADDED",
+      "PR83_sha256": "fdfd589f89ab4ce0c833af4dfd9263352d241e9c8ceef7e596750e70b63572cd",
+      "main_sha256": null,
+      "disposition": "MISSING_FILE",
+      "current_to_PR83_numstat": "612\t0\ttests/unit/service/test_admin_native.py"
+    },
+    {
+      "path": "tests/unit/service/test_admin_reads.py",
+      "additions": 629,
+      "deletions": 0,
+      "changeType": "ADDED",
+      "PR83_sha256": "694d712e02252d996aa5fda9c8e1a9043897a650b88f9dc103230f2a21279cf6",
+      "main_sha256": "582e5a1a9d06e77bf9807d0ccc34c23bbe909f3371608372efb3ee52eebee83c",
+      "disposition": "DIFFERENT_WHOLE_BYTES",
+      "current_to_PR83_numstat": "484\t66\ttests/unit/service/test_admin_reads.py"
+    }
+  ],
+  "verified_GitHub_merged_dependencies": [
+    {
+      "headRefOid": "3e2231ebe79d44ef9097a0266329cbe17a5a9f88",
+      "mergeCommit": {
+        "oid": "05f94aeee29a0aca2e326784209931a77ff571d0"
+      },
+      "number": 84,
+      "title": "Read bounded journal summaries through the Core Store owner",
+      "merge_parents": [
+        "7b753e922c856b54c6b2dc4848fc9a70a3c59519",
+        "3e2231ebe79d44ef9097a0266329cbe17a5a9f88"
+      ],
+      "merge_is_ancestor_currentmain": true
+    },
+    {
+      "headRefOid": "65ba3bf691371ab9bcf95f1f264bc6fc437c6f51",
+      "mergeCommit": {
+        "oid": "daec0f7840cf8fd1898ca576f7cd2bb9530b937b"
+      },
+      "number": 82,
+      "title": "Read bounded LIVE fills through the Core Store owner",
+      "merge_parents": [
+        "a4e19db599eb98ea7648b64ff0beca194c2cd97b",
+        "65ba3bf691371ab9bcf95f1f264bc6fc437c6f51"
+      ],
+      "merge_is_ancestor_currentmain": true
+    },
+    {
+      "headRefOid": "54ef97d0167e8bcfe7ccf186db2ad5f01bfb7204",
+      "mergeCommit": {
+        "oid": "83670c98dcf79e0317e13eabee1241cc9b3124fa"
+      },
+      "number": 81,
+      "title": "Bind the admin read service to the opened Core Store owner",
+      "merge_parents": [
+        "bb50f29ff95ff708991a40787bad591b08676809",
+        "54ef97d0167e8bcfe7ccf186db2ad5f01bfb7204"
+      ],
+      "merge_is_ancestor_currentmain": true
+    },
+    {
+      "headRefOid": "5e5595c8726ac072d6434484d4a7b127d9c0bce0",
+      "mergeCommit": {
+        "oid": "42ec62fbf7c52f237701d9bfd5c639b2a20b4b18"
+      },
+      "number": 80,
+      "title": "fix(admin): refuse missing effect owners before side effects",
+      "merge_parents": [
+        "f66f0e6580d41e6668e3a723e123ded2ff75d26d",
+        "5e5595c8726ac072d6434484d4a7b127d9c0bce0"
+      ],
+      "merge_is_ancestor_currentmain": true
+    },
+    {
+      "headRefOid": "81d6de7a64d61bda050598ca9f9b4b9b4aa82b0c",
+      "mergeCommit": {
+        "oid": "48d9f002608071fd343d0f0c6a4ba350a7759197"
+      },
+      "number": 78,
+      "title": "feat(p5): read verified LIVE orders through the existing Store owner",
+      "merge_parents": [
+        "6f5743a9c7510780854145529b09be7a571b0ae9",
+        "81d6de7a64d61bda050598ca9f9b4b9b4aa82b0c"
+      ],
+      "merge_is_ancestor_currentmain": true
+    },
+    {
+      "headRefOid": "a96422579b145bcd13329975f3ec7eb83adef229",
+      "mergeCommit": {
+        "oid": "08010189e8c7acc03764a1cc0b6213759e88557f"
+      },
+      "number": 76,
+      "title": "P5 E17: persist Core admin control audit and compatible UID actors",
+      "merge_parents": [
+        "c2c780ec98ba700bc314cfdd9a39cdbbcbe3c266",
+        "a96422579b145bcd13329975f3ec7eb83adef229"
+      ],
+      "merge_is_ancestor_currentmain": true
+    },
+    {
+      "headRefOid": "ded9b5805013799bfa514dded90bf6ff5401b958",
+      "mergeCommit": {
+        "oid": "684e5ede4e5f47f48392cbf37e8e6a42a14a4e37"
+      },
+      "number": 74,
+      "title": "P5 E17: admin_wire, the core.sock admin schemas (4.3 as amended by AMENDMENT 5)",
+      "merge_parents": [
+        "a94d554117a4c70b8fe0cde7cb59fd81acbfda26",
+        "ded9b5805013799bfa514dded90bf6ff5401b958"
+      ],
+      "merge_is_ancestor_currentmain": true
+    }
+  ],
+  "verified_exact_inclusion": [
+    "PR81 actualMERGED83670c98dcf79e0317e13eabee1241cc9b3124fa includes runtime/admin_composition/app exactPR83bytes; it does not include every PR83 change. Current AdminApi exactPR83wholefile too; historical wire/audit/effect/order/fill/journal PRs above are verified merged ancestors, not assumed by filename."
+  ],
+  "genuinely_remaining": [
+    "src/trader/store/repos/admin.py: generic ReadSnapshot, helpervalidation/verify/read factoring and book-query contract differ, not identical alreadymerged LIVE-only main implementation.",
+    "src/trader/sys/service/admin_reads.py: optional AuthorityState LiveStatus projection and typed optionalRiskReadPort/RiskStatus projection, associated outputwhitelists/refactor remain versusmain. PR97 narrower RiskStatus goal is separatelyowned; overlapping source cannot be concurrently adopted from this oldstack.",
+    "tests/unit/service/test_admin_native.py612lines entirely absentmain; test_admin_composition.py andtest_admin_reads.py retain substantial whole-file delta (including existing original receipt/test history). Not safe to close/remove as alreadyincluded."
+  ],
+  "scope": "ActualGH now2305add10del=2315 across10paths, not reported1970. These actualPR83paths include onlyHANDOFF asdoc and no configfiles. Large inherited stack remains SIZE_HELD; currentmain-to-PR83 source/test residual measured perpath, not an artificial ready partition.",
+  "HANDOFF_history": "PR83HANDOFF is historicalROOT01a187fc nativepeer13e49 evidence and explicit SIZE/ARM/gate/fullphase debt. CurrentmainHANDOFF much newer; do not restore oldhand-off or treat docdelta as fresh productwork. Preserve original13e49/testfdfd native evidence.",
+  "ownership_next": "ROOT must reconcile genuine residual with current claimed narrow goals and samewriter interference repair before deciding eventual supersession. Do not close/comment/merge PR83 from this audit; only after ALL residualsource/tests are provenincluded or explicitly preserved/dispositioned under genuinegoals canRoot close linked actualMERGED PRs. No transfer of active writer-repair files.",
+  "critical_open_issue": "MAJOR actualmain Writer interference remainsOPEN under current p6_parent_failure_cleanup owner. Supersession/inclusion of oldadminfactory code does not repair nativewriter behavior or qualify fullruntime/phase.",
+  "phase_accepted": false,
+  "actions": "Read-only git/GitHubmetadata and hashes; no comments/PRclosure/sourceedits/tests/gates/newbranches/worktrees."
+}

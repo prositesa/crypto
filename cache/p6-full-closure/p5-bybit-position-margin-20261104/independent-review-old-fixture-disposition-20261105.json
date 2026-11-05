@@ -1,0 +1,50 @@
+{
+  "disposition": "CLOSED same B2 first-producer integrated bounded source/old-fixture disposition review ZERO findings; fullB2 OPEN",
+  "source": "f242b604b29acc30a7a5a109094eeb1d0579689a",
+  "docs_head": "77c9b11809f19f4bbad6083a7b41a3a70221a817",
+  "parent_reviews": [
+    "d956ea5572615769b7fb8c4c02ad18822e7f600f2d98389b6712bc8b10910ef3",
+    "85d04d7f06edfc6e18bbe040f6e0c52f6efd3f47c0039924353230e775dfc4bc"
+  ],
+  "source_proof": "Independently compared frozen f242 all3production+whole152newtest to original SOURCE_READY pins: exact. Independently AST-removed only two named old tests and proved entire other modules AST identical c689->f242. Changed old tests equal docs77c9. gitf242->77c9 onlyHANDOFF.",
+  "oracle_disposition": [
+    "Signedpositions DATA fixture now routes actualaccountInfo5/ISOLATED and originalpositionlist separately. All original rows/shortquantity/isolatedmode/leverage/flat assertions retained. Exact original position params assert moves call0->call1; added accountInfo target and emptyparams checks. This fixes genuine missing producer fixture input rather than hiding a snapshot failure.",
+    "WS fixture rows still carry deprecated tradeMode/positionBalance and all original price/PnL/accountwallet assertions survive. Only unsupported mode/wallet positive claims become UNKNOWN/None: official fields prove neither current account mode nor isolated wallet. This is an evidence correction consistent with conservative decoder, not positiveWS capability acceptance. New24 separately exercises actualREST mode producer and honest missingWS facts.",
+    "Formatting initialRED preserved; correction adds blankline only, AST unchanged; saved Ruff/format/mypy green reused. No originalpayload or other assertion removed."
+  ],
+  "actual_native": {
+    "ZIP": "32a508967a02a4eb5f7f5a1fdd0a55a064e7f16502639e659197a0eed8f00fe0",
+    "source_files": 2046,
+    "prior_old6_x86": "194PASS2FAIL c689/log673b53cd retained; no fresh196x86 claim",
+    "corrected_failed2_x86": {
+      "passed": 2,
+      "exit": 0,
+      "source_unchanged": true,
+      "log": "9ef65539326f72ee70c762940025bb9d3a102ae418e84b091591fe0b060a3250"
+    },
+    "old6_ARM": {
+      "passed": 196,
+      "exit": 0,
+      "strict_refused": {},
+      "remote_removed": true,
+      "log": "a5b1d37dfa4d919cd16ec9d43dd65e8623bd4bbcd203832ebfd06169b317dad8",
+      "receipt": "native-old6-f242/summary.json actual read"
+    },
+    "reuse": "194old x86 retained +2changed x86, new24each8946/1eb6 exact production/newtest/dependency inputs held by saved reuse proof. First current old6 ARM196 fresh; not a fresh combined x86196 run."
+  },
+  "alltracked": {
+    "base": "33151340e5d73554a7a54dda521c5dd92e8d6b00",
+    "head": "77c9b11809f19f4bbad6083a7b41a3a70221a817",
+    "files": 7,
+    "actual_additions_plus_deletions": 258,
+    "note": "Independently summed gitnumstat including HANDOFF. Remeasure finalactualhead/currentmain beforemerge; not a generic future fit guarantee."
+  },
+  "remaining": [
+    "Architecture11 run not inferred GREEN while running. Current whole authoritative gate/source assembly/release/deploy/verifiedmerge remain OPEN.",
+    "No fullB2/positiveWS/current atomicREST/freshconfigbudget/factory/Phase5or6 closure. Existing sequential/account-mode-change and stale-event/epoch composition debts unchanged.",
+    "P6cleanup409SIZE_HELD/a320 source report preserved, no native/adoption claim.",
+    "No tests/gates/tracked edits by reviewer; no native/tool GREEN replay."
+  ],
+  "findings": [],
+  "phase_accepted": false
+}

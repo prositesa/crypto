@@ -1,0 +1,67 @@
+{
+  "status": "CACHE_SOURCE_PROPOSAL_STATIC_GREEN_NATIVE_UNRUN_SIZE_HELD",
+  "lease": "9763950670dbb2d64b042b3b48e712d3496d3c4c",
+  "source_head": "3dbfad01c983b7dcaf099e48f38aaa64c15dfcef",
+  "path": "tests/unit/deploy/test_brain_worker_parent_death.py",
+  "original_sha256": "4de565631c458797a850b980e2467a42e4624a72009bde5aa9a52460b5f1eba9",
+  "candidate_sha256": "3462c0a2fec1b1b1ce672d8d6657c3c2d2dfa1e6b51c514c5676a45207333c3c",
+  "production_helper_sha256": "cd242f9f440fe1fe2b8180d9e747e22d15d9c49df0dbf30271a1fc8c662621fc",
+  "reused_supervisor_sha256": "e9aa036273214a4932883cea8b8300589e45e9ab1b922c58ef611241e8b65594",
+  "effective_plans": {
+    ".cache/brain-design/PLAN.md": "854c7307d482689a702533fac15ff865ad89749dada4db6f35532d8b91f8b2aa",
+    ".cache/linux-design/PLAN.md": "39918b4daaacbcf41361c751b203d5510f044552c6d5f105a37810fe41c552da",
+    ".cache/si-design/PLAN.md": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+    "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+    "docs/spec/readme-answers.md": "bbb7667bd0a2d0972f0eaa7c8c592ecd30ec102d723e1bb12b19a6624c4324cc",
+    "AGENTS.md": "cb48921e9494f68f6d338e9fd116befb79eb50675a18657bd130c9362320564b"
+  },
+  "effective_scope": "Existing P6 B10 IMAGE/Brain AMENDMENT6/Linux3991/SIfef0 lifecycle test-only prerequisite, latest QSI3A3/Linux-only/p0 precedence unchanged. No production/helper/SafeBox manifest/Root authority changes.",
+  "ownership_reuse": {
+    "callsite": "_helper(census=True)._native_children()",
+    "implementation": "deploy/router/supervisor.py:_ProcCensus.children/_native_children/_proc_not_owned",
+    "proofs": "Held complete native proc view; actual PPid; stable stat identity+starttime/group/session; waitid(P_PID,WEXITED|WNOHANG|WNOWAIT) confirms own unreaped child, no numeric group or PID guesses; later original pidfd signal+positive waitpid.",
+    "admission": "Actual full census must be empty BEFORE pipes/fork; unsupported full proc refuses before children exist."
+  },
+  "body_preservation": {
+    "original_CASES_exact": true,
+    "unchanged_functions_AST": [
+      "_read",
+      "_pidfds",
+      "_subreaper",
+      "_worker",
+      "test_native_worker_parent_death_guard_in_isolated_coordinator"
+    ],
+    "original_scenario_try_body_exact_after_removing_newfault_branch_and_parent_false_keyword": true,
+    "ALL_original_scenario_assertions_present_except_case_membership_expanded_only_for_newfault": true,
+    "original_wait_3_alarm_8_outer_15_preserved": true,
+    "no_GUARD_or_getppid_or_UID_or_PDEATHSIG_mock": true,
+    "actual_tree_source_untouched": true
+  },
+  "new_fault_case": "Parent forks an actual live native UID1000 worker and checks native waitid(None), then reports one B marker WITHOUT PID. Coordinator raises real RuntimeError before PID registration; keeps existing gate open for this fault only until cleanup, making the unarmed worker actually wait. Original parent is pidfd-killed/reaped, complete native census discovers adopted worker, original pidfd SIGKILL+waitpid consumes it. After exact ECHILD and FD census, receipt requires unknown SIGKILL/2 reaps/UID1000, then original RuntimeError propagates/nonzero. New test requires both failure and strict successful cleanup receipt, never failure-as-success.",
+  "limits": [
+    "Only fixes missing optional task/<tid>/children when complete native /proc remains available. No guarantee when all proc metadata disappears after fork; that remains HELD/cleanup debt.",
+    "No installed Root/UIDdrop/parentbirth/P0/provider/PTY/factory/release/whole6 acceptance. New failure case is unreported pre-guard worker cleanup only.",
+    "Kernel/scheduler failure can still defeat existing per-child3s/outer15s deadlines; no timeout increase or success inference.",
+    "Do NOT run unsafe old fault case on router without a separately qualified outer cleanup owner; old cleanup may fail before reaping unknown. Initial causal comparison may use genuinely isolated throwaway x86 Docker PID namespace with automatic whole-container cleanup; never emulated ARM. Baseline new fault case has NOT been executed."
+  ],
+  "whole_goal_size": {
+    "base": "e3de93d0d4d7e7c97c9d1146ce5f5ff06deab4d8",
+    "new_test_file_all_additions": 375,
+    "current_HANDOFF_additions_plus_deletions": 34,
+    "actual_prospective_total_before_any_new_coordination": 409,
+    "CORE400": "SIZE_HELD:409>400, not ready for adoption/merge as currently based; do not minify/drop assertions. Genuine PR48 producer/9b703 fixture integration and coordination convergence must be performed and remeasured before claiming fit."
+  },
+  "checks": {
+    "Ruff": "PASS intended-path stdin, unchanged production inputs",
+    "format": "PASS",
+    "mypy": "strict1PASS",
+    "initial_composite_assertion_static_failure": "PRESERVED static-first.json; fixed only splitting the new composite assertion into two stronger native checks",
+    "native": "NOT_RUN"
+  },
+  "native_plan": [
+    "After legitimate source/helper dependency integration and exact whole-goal size disposition, freeze committed source; preflight literal old4 plus new1 selectors/reserved names and all source pins.",
+    "Run actual native x86 new1+changed original4 because cleanup/admission changed; then official trader-test router-pytest only after Root releases slot. No old4 automatic transfer, no emulation/product-container tests.",
+    "Require original four case payload/launch markers/raw wait statuses/callerpidfd0/delayed childpidfd+allFD/ECHILD assertions; new1 must remain NONZERO original RuntimeError with unknown SIGKILL+2 actual waits/UID1000/FD census receipt.",
+    "Preserve actual failed/setup/cleanup receipts and source/ZIP before+after, official run removal. Full proc unavailable must fail beforefork; no fabricated PID/UID/wait/proc positives."
+  ]
+}

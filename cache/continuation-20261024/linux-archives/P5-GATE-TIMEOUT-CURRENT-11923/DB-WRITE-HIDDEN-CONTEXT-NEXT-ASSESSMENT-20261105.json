@@ -1,0 +1,63 @@
+{
+  "status": "Actual fullgate RED remains; underlying cause UNKNOWN",
+  "source": "11923806cea38c19e35b88b3f47a601d3c14e7f3",
+  "gate_log_sha256": "2f369fc6993a65a07ab9840aabb43a166004f90a4d69033ff7c7f7a4da92a817",
+  "actual_failures": [
+    {
+      "id": "tests/unit/execution/test_dispatch_runtime.py::test_actual_risk_prepared_native_tx1_then_exclusive_tx2_and_one_handoff",
+      "kind": "failed",
+      "leg": "B",
+      "fingerprint": "17c43ab4c814de78170380dd0b2e072793fa86fc587002a2c8d97ff86b3ad948",
+      "lines": [
+        "E           trader_domain.exec_journal.SinkFailureError: DB_WRITE_FAILED"
+      ]
+    },
+    {
+      "id": "tests/unit/execution/test_dispatch_runtime.py::test_changed_original_record_is_refused_by_actual_store_even_with_same_key",
+      "kind": "failed",
+      "leg": "B",
+      "fingerprint": "17c43ab4c814de78170380dd0b2e072793fa86fc587002a2c8d97ff86b3ad948",
+      "lines": [
+        "E           trader_domain.exec_journal.SinkFailureError: DB_WRITE_FAILED"
+      ]
+    },
+    {
+      "id": "tests/unit/execution/test_oms.py::test_acknowledgement_commits_state_evidence_audit_and_outbox_together",
+      "kind": "failed",
+      "leg": "B",
+      "fingerprint": "17c43ab4c814de78170380dd0b2e072793fa86fc587002a2c8d97ff86b3ad948",
+      "lines": [
+        "E           trader_domain.exec_journal.SinkFailureError: DB_WRITE_FAILED"
+      ]
+    }
+  ],
+  "observed_stage": "All3legB. changed-record test setupreserve and OMSrig setupreserve fail before intended test effects; actual-risk nativeTX1 case fails dispatch.claim_sent. Shared normalizedDB_WRITE_FAILED fingerprint does not establish common rootcause.",
+  "retained_source_paths": [
+    "src/trader/store/journal_db.py::_io catches SQLite/Store/Migration/WriterClosed/OSError/TimeoutError then raisesfromNone. __context__ remains live during pytest hook but retained longrepr drops it. Connection wrappers may chain nativeSQLite exceptions; bounded cause/context inspection can recover types only on a fresh failure.",
+    "WriterThread.call submits native_work to one worker then Future.result with explicit caller bound, no cancel. Same suppressed type can represent caller wait, worker Store/SQLite failure, closure, or worker-thrownTimeoutError. No scheduling/disk/timeout inference from wrapper alone.",
+    "Execution fixtures use fresh tmp_path runtime and finallyclose; close joins actualexecutor. Actual module predecessor tests exercise transaction rollback, clock advance and reopen, but test-local fixture changes/triggerfinally cleanup do not prove global leak. FullB prior module imports/global seals/resource state are not retained. Currentresource readings do not prove paststate."
+  ],
+  "smallest_followup": {
+    "leg": "B exact original locale/profile, not A",
+    "selectors_in_original_module_order": [
+      "tests/unit/execution/test_dispatch_runtime.py::test_changed_original_record_is_refused_by_actual_store_even_with_same_key",
+      "tests/unit/execution/test_dispatch_runtime.py::test_actual_risk_prepared_native_tx1_then_exclusive_tx2_and_one_handoff",
+      "tests/unit/execution/test_oms.py::test_acknowledgement_commits_state_evidence_audit_and_outbox_together"
+    ],
+    "cases": 3,
+    "source": "Ignored frozen overlay built from exact11923 original2048 pins plus sole alreadyreviewed passiveV2plugin. Dedicatedrunner must allow exactlyreviewed3selectors, neverbypassoldsingle-node guard. ASTpreflight/sourceindex/archivebeforeafter mandatory; no tests launched now.",
+    "observer": "Existing passiveV2hookwrapper suffices to expose true hiddenTYPE and suppressedbool without altering original report/assertions/timeouts/returns/ports. Existing tracebacks already identify journalreserve vsclaim_sent on failure. Retain originalV2plugin and all prior results; allpass/context[] remainsNONREPRODUCTION UNKNOWN.",
+    "prefix_limit": "These3 recreate concretefailedscopes, not originalwholeB history. If none reproduces, do not repeatuntilgreen or replay47k. A subsequent bounded fulltwo-module diagnostic could retain localpredecessor context only with specific neworder concern; not whole-gate acceptance."
+  },
+  "optional_stage_observer_if_needed": {
+    "proposal_only": "New ignored version, preserveV2bytes. During same passivehook traverse each captured exception.__traceback__ and emit ONLY closed constant stagecodes selected by allowlisted module+function code identity (JOURNAL_RESERVE/JOURNAL_CLAIM_SENT/JOURNAL_IO/WRITER_CALL/WRITER_WORK/FUTURE_RESULT/CONNECTION_EXECUTE), bounded16frames/6chain/8events. No rawfilename/functionname/line/source/locals/args/SQL/messages/object repr or worker wrappers. Defaultyield/report unchanged, captureformaterrors isolated. Mustreview exact code/pins before execution.",
+    "value": "Existing hidden exception traceback may distinguish callerFuture wait path from exception traversing worker_work/connection; absent worker frames is not absolute queue/cause proof if another wrapper transforms traceback. No actualowner.call timing or asyncworker outcome can be invented from a terminal traceback. No sys/thread trace needed for first3scope."
+  },
+  "constraints": [
+    "No artificialdelay/budgetrise, limits change, fixtureassert edits, favorablemock, skip, directpending access, nativeguard/method monkeypatch or productionedits.",
+    "Originalfullanonymousscratch destroyed; hiddenexceptions/queue/writerstate cannot be causally reconstructed. Sameclass UID d4b case and allpassA diagnostics remain separate evidence, not inheritedcause.",
+    "Known finiteowner/eventloop blocking debt is genuine independent source concern, not proven cause of thesehistorical3fails.",
+    "ExclusiveUID59205 remainsuntouched; no Docker/router/tests/gates or newbranches performed byreviewer. FullPR98gate remainsRED regardless focuseddiagnostic outcome."
+  ],
+  "phase_accepted": false
+}

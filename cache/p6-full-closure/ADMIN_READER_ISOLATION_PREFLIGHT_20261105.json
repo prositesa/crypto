@@ -1,0 +1,93 @@
+{
+  "status": "READ_ONLY_COMPLETE; MAJOR_CONFIRMED_BY_SOURCE; NO_FIX_OR_NATIVE_RESULT_CLAIMED",
+  "main": "20ed38ae5f28a9e279b608e17344da26a3588d8f",
+  "actual_PR83_head": "f194f8482d89cb8d73decdb79ad91308a474a35e",
+  "short_ref_correction": "f194 is ambiguous with an unrelated brain commit. Resolved actual task branch to f194f8482d89cb8d73decdb79ad91308a474a35e, not guessed.",
+  "main_source_test_pins": {
+    "src/trader/store/repos/admin.py": "20307aa31d61adbb5cc3849fff05444eaca143a188a58d1c8f1b6c8aecd03705",
+    "src/trader/store/connection.py": "9afb2c6047e85165ad2d3a94f7fd70a369ec3707b7e1666eb999cfbbf22db68f",
+    "src/trader/store/store.py": "1c153a42346fb1e19ab72d660d3231653fed4171adb4cd9d18feab85d2b7c905",
+    "src/trader/store/writer_thread.py": "f2220c640c3e935731ce78ac45b12288583648f1e4ca66f045ddf29a1221ee56",
+    "src/trader/store/runtime.py": "f1723706fdeaae1bfff32002ce7102182ac9414ae41bc9d22a913cb43de94609",
+    "src/trader/store/audit_db.py": "d0cd6a3100e8a5523a812dc96ac35555c92f99653a9987d2ec2c64f3b17e1df5",
+    "src/trader/store/repos/base.py": "93154fd8cfb64054eba5b0eadcbb0ef045d3ee9b7bf6a075976dcee32cfcd6df",
+    "src/trader/store/repos/reader.py": "704a958c8c686f8551077409e878d9defffe7a0a8ae1e6f2296e90fb576e8d2d",
+    "src/trader/store/migrate.py": "3639c6704e5fdd79efeb01ee21f93629633229c0fe0db028a617eaeb1fa96bfd",
+    "src/trader/store/database_file.py": "d2ebb03385908682b54ff150559806b3d4386e618805c8ceae6bff16a79ef3a7",
+    "src/trader/sys/service/admin_reads.py": "790988c48e57020c31d824004764f68bf3ab0839d529391e3078658b72cab2f4",
+    "src/trader/sys/service/admin_composition.py": "fc173832dcc1ed2296ce6e32b91648ece375338c6d84cb287122abfe8990c4bd",
+    "tests/unit/service/test_admin_reads.py": "582e5a1a9d06e77bf9807d0ccc34c23bbe909f3371608372efb3ee52eebee83c",
+    "tests/unit/service/test_admin_fills.py": "82da84e971ef5cf70177a964e08b5d759d8c938a46e10a9cccb4f6337312176a",
+    "tests/unit/service/test_admin_journal.py": "931e037e2719734179fb45a284f906db499827b2571f3ff664b4f7e304799653",
+    "tests/unit/service/test_admin_composition.py": "ca3b3288d9c84e17fba24e9aa2093856a7fa5636350797aac7b1b29f8c6bd27d",
+    "tests/unit/store/test_reader.py": "e1f566959126b5bab6690f54e95397346abeffa09d5d2da22432aec8eb6017b0"
+  },
+  "effective_plan_hashes": {
+    ".cache/p5-design/PLAN.md": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+    ".cache/si-design/PLAN.md": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+    "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+    "docs/spec/dev-error-protection.md": "d0a6e7dcf1f1ac12d145c72c8943fa030e013190075bdac294b838b052319f2a",
+    "docs/spec/readme-answers.md": "bbb7667bd0a2d0972f0eaa7c8c592ecd30ec102d723e1bb12b19a6624c4324cc"
+  },
+  "scope": "P5 E17 read verbs and E4 Store SW1/SW2; AM3/AM5 durable authorization and SafeBox boundary unchanged. M84/M85 source/gate/review/verified merge required. No wallet, grants, limit, journal500ms or timeout default changes. HANDOFF PR91 financial prepare/replay/Store publication owners remain disjoint; no source edit permitted before Root exact lease.",
+  "actual_defect": "Main and actual PR83 AdminReadRepository submit full AuditLog verification and up to500 load_row checks onto same core.db WriterThread executor as DbJournal. asyncio.timeout cancels caller future but cannot stop a running worker. Heavy read therefore queues actual execution writes after caller timed out. This is source-established queue interference, not a claim that any particular historical DB_WRITE_FAILED gate failure has this cause.",
+  "existing_reuse": {
+    "Store.open_reader": "Existing precheck/volume/alias/sidecar identity/grade then ReaderConnection.open; use this public path, not sqlite3.connect or private writer handle.",
+    "ReaderConnection": "mode=ro, query_only and default-deny authorizer; query permits BEGIN/ROLLBACK for native WAL snapshot, refuses writes/checkpoints. SQLite connection must be created/used/closed on same reader thread.",
+    "AuditLog": "Accepts ReaderConnection; verify_new deliberately calls full verify for reader (no writer verified-head shortcut). Preserve complete seq/db/prev_hash/payload canonical JSON/payload_hash/row_hash checks. Full-chain scan can be costly but must move, not be weakened/capped.",
+    "load_row": "Already accepts ReaderConnection and validates actual row/effect hash/canonical typed decoding. Preserve default verify_effect=True and existing money/schema rules.",
+    "schema": "observe_schema(reader, SAMEclock) validates history/checksums/actual schema hash/STRICT/foreign keys. Compare identity fields with native writer schema, excluding observed time. Do not migrate or require writer synchronous/lock on reader.",
+    "file": "resolve_database_file returns native DatabaseFile identity/probs without opening/closing raw database descriptor (important SQLite POSIX lock warning). Pin and compare SAMEpath/device/inode, reject alias/replacement/hardlink before/after; never invent a path-only same DB proof.",
+    "thread_owner": "No existing readonly threaded owner found. Only WriterThread has an executor. ReaderRepository is synchronous over supplied reader, not a lifetime/thread owner.",
+    "old_native_oracles": "tests/unit/store/test_reader.py already covers WAL snapshot isolation/writer nonblocking, readonly/no checkpoint, and missing/non-WAL refusal. Reuse these; they do not prove admin factory routing or finite cancellation."
+  },
+  "one_complete_goal": "Isolate actual orders.list/fills.list/journal.tail verification/selection on one separately owned read-only WAL snapshot worker of the SAME native core writer lifetime, preserving all row/audit checks and current registered caller budget, so timed-out heavy admin reads cannot occupy execution WriterThread. Actual compose_admin→StoreAdminReads→AdminReadRepository must use it by construction, not an optional unused port.",
+  "recommended_runtime_binding": [
+    "One new readonly worker owned by existing WriterThread lifetime (or ExecutionStoreRuntime if Root assigns runtime.py owner). Lazy creation must be serialized; no new writer, no default executor/per-request leaked threads. Existing actual app.production_ports→ExecutionStoreRuntime→compose_admin path remains genuine.",
+    "Preferred minimum binding is WriterThread-owned read_snapshot(operation) used only by AdminReadRepository. This preserves direct existing StoreAdminReads(owner) tests and closes reader before writer; does not require changing actual admin response/schema/projection or risk/financial publications.",
+    "No new tiny writer hop merely to preserve incidental old blocked-writer assertions. Existing test_admin_reads/test_admin_fills timeout tests block the writer and expect None; read isolation can legitimately change that observation. Preserve original bytes/results and explicitly disposition these oracle assumptions; retain the actual timeout/cancellation/no-write requirements by stalling the real new reader, not by engineering unnecessary writer contention.",
+    "All heavy schema/audit/materialized read work executes on read-only thread inside BEGIN/ROLLBACK snapshot. Concurrent writer commit then remains outside snapshot, never a mixed audit+row truth. Release transaction in finally on success, failure, timeout, cancellation and close.",
+    "Reader worker must use bounded admission (one in-flight operation, no unbounded queue), cooperative cancellation Event plus actual SQLite progress/interrupt cancellation and Python between-query checks. asyncio.timeout alone cannot terminate reader SQL/Python chain. Cancellation signal must be generation-specific so late cleanup never interrupts next request.",
+    "ReaderConnection currently exposes no interrupt/progress API: a small trusted Store-layer API is a real prerequisite. Avoid private _conn access from admin or weakening authorizer. FULL Python audit verification also needs the SAME actual deadline/cancel checkpoint per existing verified row (including canonical JSON/hash work before/after), not merely next SQL batch. No existing cancellation hook found; genuine optional verification checkpoint plumbing in AuditLog is an additional source lease. Preserve every check and full history; no invented ledger cap. One enormous canonical row may still exceed hard wall deadline absent streaming/cooperative parser; explicitly qualify finite work limits rather than overclaim absolute boundedness.",
+    "Close rejects new admission, signals current cancellation, retires snapshot and closes actual reader/Store on owning thread, then joins executor off event loop where async lifecycle permits. Existing synchronous service close path needs explicit qualification; cannot claim a finite join for arbitrary uninterruptible kernel disk I/O.",
+    "Runtime close races must never serve stale reader after writer close/reopen/path replacement, leak transaction/thread/FD, or wait for reader while holding a writer lock needed by cleanup. Preserve actual SAMEclock/schema/file binding."
+  ],
+  "proposed_exact_lease_before_any_code": {
+    "minimum": [
+      "NEW src/trader/store/reader_thread.py",
+      "src/trader/store/writer_thread.py (only isolated reader lifetime/delegation; existing writer semantics unchanged)",
+      "src/trader/store/connection.py (ReaderConnection cancellation/snapshot support only)",
+      "src/trader/store/audit_db.py (optional full-verification deadline/cancel checkpoint without dropping any check)",
+      "src/trader/store/repos/admin.py (delegate all three read closures to isolated snapshot; WriterConnection annotations become ReaderConnection)",
+      "NEW tests/unit/service/test_admin_read_isolation.py"
+    ],
+    "read_only": [
+      "src/trader/store/repos/base.py",
+      "src/trader/store/runtime.py",
+      "src/trader/sys/service/admin_reads.py",
+      "src/trader/sys/service/admin_composition.py",
+      "all original admin/Store reader tests until explicit oracle-disposition lease"
+    ],
+    "fallback_if_lifecycle_requires": "Root must claim runtime.py/app lifecycle before any edit there; PR91 Store/financial changes are not implicitly leased. Do not create optional unused owner just to avoid ownership.",
+    "no_source_now": true
+  },
+  "causal_test_plan": [
+    "Use actual configured ExecutionStoreRuntime, compose_admin, native WAL core.db and original DbJournal with500ms. Record reader thread identity via actual ReadConnection query path. Native SQLite read gate can be held by test-installed SQL progress/UDF/trace synchronization that delegates original SELECT and checks (not fake snapshots/results). Wait until heavy admin SQL truly begins, then perform real journal reserve/claim on writer while read is still held; require commit and original hashes/audit.",
+    "Run this unchanged causal scenario on old source with safely released gate in finally: admin work occupies writer, actual finite DbJournal call fails by deadline. On repair, same actual read remains suspended while journal commits. No test sleeping to create guessed load; Event handshakes prove actual call order. No monkeypatch returning financial approval/data.",
+    "Trigger actual existing admin timeout and explicit cancellation after read started; verify separate reader SQL/loop sees cancellation, snapshot ends, no late result/write, bounded admission recovers, and following request returns genuine current data. Assert writer was never executing admin read closure.",
+    "Same-snapshot concurrent commit: pause after audit verification and before load_row, commit writer change; old snapshot returns consistent verified old row and next request sees new row. Actual corruption of effect row and earlier/new audit links still refused, full schema replacement/alias/hardlink/path change fails closed.",
+    "Close during admitted/queued/active read, repeat close, startup failure and worker exception: all readers/executors/FDs cleaned; old closed-owner oracles retained; no new writer/checkpointer. All original MAX_ROWS500/order/tie/fullframe/unknown money/safe projection/assertions retained.",
+    "Native Linux x86+ARM through Root runners after source freeze, plus affected old admin orders/fills/journal/composition and Store reader tests. Full gates/integrated review/current merge prerequisites remain separate. No tests run by this preflight."
+  ],
+  "size": "Exact <=400 not certified without source. Complete lease includes real cancellation/lifecycle/snapshot owner, three callers and whole new causal/integrity/race test module. Rough150-220 owner+40-80 caller/connection/lifetime+180-250 tests+coordination=370-550 changed lines; likely SIZE_HELD unless actual clean implementation genuinely fits. Preserve all original tests and no minifying/arbitrary partition. Actual inherited PR83 stack size must be measured after genuine required predecessors; do not equate historical bounded37 evidence with current new test total.",
+  "critical_limits": [
+    "Read-only WAL snapshot avoids writer queue occupancy but can retain WAL and share CPU/I/O; not a proof all disk/CPU contention disappears. Reader cancel/close qualification matters.",
+    "Do not infer current11923 normalized journal failure cause from this separate source defect.",
+    "Do not emit security/audit write from readonly connection; Claude minor missing tamper security event remains separate owner decision, preserve refusal now.",
+    "No source fixed, no native baseline/repair pass, no phase/gate/merge acceptance."
+  ],
+  "execution": "Read source/git only; short-ref and invalid glob/path diagnostics preserved in session. No project imports/tests/Docker/router/credentials/network/account. Only ignored cache report/helper written.",
+  "actual_existing_PR83_ancestral_stack_numstat": "3\t3\tdocs/HANDOFF.md\n30\t6\tsrc/trader/admin/api/api.py\n152\t0\tsrc/trader/store/repos/admin.py\n9\t0\tsrc/trader/store/runtime.py\n65\t0\tsrc/trader/sys/service/admin_composition.py\n268\t0\tsrc/trader/sys/service/admin_reads.py\n4\t1\tsrc/trader/sys/service/app.py\n533\t0\ttests/unit/service/test_admin_composition.py\n612\t0\ttests/unit/service/test_admin_native.py\n629\t0\ttests/unit/service/test_admin_reads.py\n",
+  "actual_existing_PR83_ancestral_stack_alltracked": 2315,
+  "stack_disposition": "Actual existing PR83 merge-base stack >400 and stale vs main; do not adopt old branch wholesale or call its component repair a fit. New repair must be precisely claimed against actual current main, retaining original source/tests and dispositions. Expected new goal is not exact until code is authorized and measured; presently HELD, not hypothetical GREEN."
+}

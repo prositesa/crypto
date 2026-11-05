@@ -1,0 +1,29 @@
+{
+  "disposition": "CLOSED bounded cache-source proposal review ZERO source findings; SIZE_HELD/NATIVE_UNRUN, not adopted or accepted",
+  "candidate_sha256": "3462c0a2fec1b1b1ce672d8d6657c3c2d2dfa1e6b51c514c5676a45207333c3c",
+  "original_sha256": "4de565631c458797a850b980e2467a42e4624a72009bde5aa9a52460b5f1eba9",
+  "source_head": "3dbfad01c983b7dcaf099e48f38aaa64c15dfcef",
+  "helper_sha256": "cd242f9f440fe1fe2b8180d9e747e22d15d9c49df0dbf30271a1fc8c662621fc",
+  "supervisor_sha256": "e9aa036273214a4932883cea8b8300589e45e9ab1b922c58ef611241e8b65594",
+  "pin_proof": "Independently hashed actual candidate/original and git producer helper/supervisor; all packet pins exact. Existing source/helper production unchanged. Reuses prior532 reviewb2b5 bounded old4 only; changed cleanup cannot inherit old native passes.",
+  "reasoning": [
+    "Complete genuine _ProcCensus checks held native proc mount/view and own identity; enumerates all numeric proc candidates, checks actual PPid and stable stat identity/starttime/group/session, and waitidWNOWAIT native unreaped ownership. Missing metadata cannot become empty success. Preflight empty census is before any fork/pipe, so admission refuses unsupported native proc before descendants exist.",
+    "Exclusive ownership is justified for this isolated coordinator: fresh subprocess, native subreaper, empty initial children, SIGCHLD default, synchronous fork path and no competing native waiter/thread introduced. After parent positive reap, only its actual adopted descendants can enter native census. Live and zombie children remain owned/unreaped; PID cannot be reused before this sole reaper consumes it. Later pidfd_open on that owned PID therefore cannot target a recycled unrelated process. No UID-wide/group-number killing occurs.",
+    "Pidfds are created by this coordinator, retained until its final descriptor close, never caller borrowed descriptors. SIGKILL sends use owned pidfd and ESRCH is not counted as reaping; actual waitpid exactPID/rawstatus is required. Native ECHILD after all known/adopted waits closes unknown child debt only on a successful complete-proc cleanup.",
+    "Fault parent proves actual live unreaped native child with waitid(None) before B marker, reports no worker PID, and gate remains open so worker cannot take normal EOF exit. Cleanup kills/reaps parent first, discovers adopted worker through genuine census, kills/reaps it; receipt requires2waits/unknown rawSIGKILL/nativeUID1000/allFDclosed, after ECHILD. RuntimeError propagates nonzero; outer test requires both exact real failure and cleanup receipt, so arbitrary early failure cannot pass. Receipt is test-local subprocess observation, not a production attestation or authority.",
+    "Original4 scenario body payload/launch markers/status/latepidfd/FD/ECHILD assertions remain by packet preservation proof and inspected patch; new branch adds a fault case rather than weakening successful outcomes. Production guard/getppid/UID/PDEATHSIG are not mocked."
+  ],
+  "native_prerequisites": [
+    "409alltracked=375test+34coord exceedsCORE400. Do not adopt/merge/minify/dropassertions to make fit. Root must legitimately integrate genuinePR48producer4c/9b703fixture and convergence, then recount whole actual goal. Current3db lacks9b703; main lacks genuine worker helper.",
+    "Freeze legitimate source assembly with actualcd242/e9aa dependencies and exactcandidate before changed old4+new1 native qualification. Literal AST selector/reserved parametrize preflight, original assertions, before-after archive/index source proof and official cleanup receipts mandatory. No old4 source-identity transfer.",
+    "Never execute old unreported fault on router without separately qualified outer cleanup owner; isolated throwaway x86 Docker PID namespace permits whole-container cleanup for causal baseline. First unqualified newfault target also needs Root explicit containment/outer-cleanup safety disposition because fullproc disappearing after fork still leaves unknown child cleanup unproved. Do not infer target safety from an x86pass; no emulation/product-container testing."
+  ],
+  "limits": [
+    "Complete/proc required throughout; taskchildren absence is fixed, not fullproc disappearance/incomplete proc/competing waiter/thread interference. On census failure after parent death, unknown child may remain and ECHILD success receipt cannot be emitted; this cleanup failure debt is HELD.",
+    "Existing wait3/alarm8/outer15 deadlines unchanged. Kernel/scheduler/proc failure may still prevent cleanup, and Python finally exceptions can supersede initial failure on cleanup failure; newcase only certifies originalRuntimeError preservation after successful cleanup.",
+    "No installed Root UIDdrop/birthwindow/P0/provider/PTY/factory/release/wholePhase6/full5/6 acceptance. Source review is not a proof of arbitrary hostile mutation of Python private globals.",
+    "No tracked edits/native/tests/gates/router/model/exchange calls or newbranches performed by reviewer."
+  ],
+  "findings": [],
+  "phase_accepted": false
+}

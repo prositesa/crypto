@@ -1,0 +1,59 @@
+[
+  {
+    "file": "src/trader/adapters/base/sbox_verbs.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "file": "src/trader/adapters/base/sbox_verbs.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "file": "src/trader/adapters/base/user_stream.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "file": "src/trader/adapters/base/user_stream.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "file": "tests/unit/adapters/test_stream_delivery_lifetime.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 1,
+    "stdout": "undefined-name: Undefined name `later`\n   --> tests\\unit\\adapters\\test_stream_delivery_lifetime.py:218:41\n    |\n216 |         await until(lambda: sub.revision >= revision + advance)\n217 |         if boundary == \"reconnect\":\n218 |             assert opener.opened[-1] is later\n    |                                         ^^^^^\n219 |     elif boundary == \"hub-close\":\n220 |         user._hub.close()\n    |\n\nFound 1 error.\n",
+    "stderr": ""
+  },
+  {
+    "file": "tests/unit/adapters/test_stream_delivery_lifetime.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+]

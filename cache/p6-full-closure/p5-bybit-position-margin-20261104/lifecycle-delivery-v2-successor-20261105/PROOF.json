@@ -1,0 +1,47 @@
+{
+  "source_and_test_changes": {
+    "src/trader/adapters/base/sbox_verbs.py": {
+      "added": 27,
+      "deleted": 7,
+      "candidate_sha256": "23b1476f82a96674c020b00c6fa75463bc8c7ff5ddc8d948bf3fed572a65d875",
+      "original_sha256": "7b08e5267964b3a2ccc89e6b9c25cb81fb34fd0f7159b4406d5d20f1cebab596"
+    },
+    "src/trader/adapters/base/user_stream.py": {
+      "added": 59,
+      "deleted": 17,
+      "candidate_sha256": "d8466e38906fea13e017f23cd59317ff74f258c05d27914928f24516438956ec",
+      "original_sha256": "0bc364f639745b25555bef04fc46c4ea9f73b2adc65fbd2df1a11b16ef925f2c"
+    },
+    "tests/unit/adapters/test_stream_delivery_lifetime.py": {
+      "added": 271,
+      "deleted": 0,
+      "candidate_sha256": "6b64417ac2ff4bc026d4d982caad4dfb731e4403ebbea42dce69f0e35fd50926"
+    }
+  },
+  "all_source_test_lines": 381,
+  "coordination_budget_remaining_to400": 19,
+  "alltracked_status": "CACHE proposal only; finalactualbranch+HANDOFF must measure <=400; otherwiseSIZE_HELD",
+  "v1_source_reuse": "Both source files byteexact SOURCE_READY v1, no rewrite",
+  "old_three_test_functions_AST_exact": true,
+  "parametrize": [
+    {
+      "names": "boundary",
+      "values": [
+        "ordinary",
+        "disconnect",
+        "reconnect",
+        "overflow",
+        "hub-close",
+        "subscription-close"
+      ]
+    }
+  ],
+  "new_native_cases": 9,
+  "original_CAS_held_now": true,
+  "tracked_newtest_absent": true,
+  "source_AST_proof": "v1 PROOF.json reused verbatim as source bytes exact; HubItem/HubSignal/StreamHub and all other unleased source functions unchanged. Only HubSubscription and internal RelayedUserStream provenance helpers altered. Public UserEvent/EventStamp source file pinned unchanged. Runtime allvenue regression stillrequired.",
+  "consumer_safety": "token identity must be current held native-delivery token, with actual subscription identity/queuedrevision/localepoch and actual closed flags; no caller-generated tuple accepted; boundaryenqueue increments native revision, ordinaryFRAME/wake do not. Buffered events retain their original token.",
+  "static": "Ruff/format3 +strictmypy3 PASS intendedfilename shadow; initialRufflongtest/helpername failures preserved",
+  "authority": "No wire/schema/grants/default/budget/rate/authority changes; DATAwait test is NOTaccountInfo/freshfactory/network evidence",
+  "native_by_author": false
+}

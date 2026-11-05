@@ -1,0 +1,50 @@
+{
+  "status": "CACHE_SOURCE_READY_STATIC_GREEN_NATIVE_UNRUN",
+  "lease": "2516e6149314a233aec3565e13a0c913ab9e21ee",
+  "source_reused_byteexact": "lifecycle-delivery-v1 SOURCE_READY source2 unchanged",
+  "pins": {
+    "src/trader/adapters/base/sbox_verbs.py": {
+      "added": 27,
+      "deleted": 7,
+      "candidate_sha256": "23b1476f82a96674c020b00c6fa75463bc8c7ff5ddc8d948bf3fed572a65d875",
+      "original_sha256": "7b08e5267964b3a2ccc89e6b9c25cb81fb34fd0f7159b4406d5d20f1cebab596"
+    },
+    "src/trader/adapters/base/user_stream.py": {
+      "added": 59,
+      "deleted": 17,
+      "candidate_sha256": "d8466e38906fea13e017f23cd59317ff74f258c05d27914928f24516438956ec",
+      "original_sha256": "0bc364f639745b25555bef04fc46c4ea9f73b2adc65fbd2df1a11b16ef925f2c"
+    },
+    "tests/unit/adapters/test_stream_delivery_lifetime.py": {
+      "added": 271,
+      "deleted": 0,
+      "candidate_sha256": "6b64417ac2ff4bc026d4d982caad4dfb731e4403ebbea42dce69f0e35fd50926"
+    }
+  },
+  "effective_plan_hashes": {
+    ".cache/p5-design/PLAN.md": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+    ".cache/mv-design/PLAN.md": "c3cc2d539ea348e4609eec26bca2d2456b88f57e715566206673696d74024619",
+    ".cache/fv-design/PLAN.md": "62407849afa86b739146198686cb73dd0869a2ecb57d735763f1278c39ad1b35",
+    "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe"
+  },
+  "all_source_test_lines": 381,
+  "coordination_headroom": 19,
+  "alltracked_completion": "Not yetadopted/tracked; finalactualsource+whole271test+HANDOFFmust<=400, elseSIZE_HELD. No minification/removal/partition.",
+  "existing3case_AST": "EXACT preserved; sourcelegacyHubItem/HubSignal/StreamHubAST exact; UserEvent/EventStamp definitions unchanged/pinned",
+  "static": "Canonicalexisting.venv Ruff+format3 andstrictmypy3 GREEN using intendedfilename+source-shadow; originalstaticfailures retained",
+  "new_cases": 9,
+  "authority": "Opaque native delivery provenance only; no userwire/protocol/grants/defaults/timeouts/permissions modified",
+  "native": "NONE byauthor; NATIVE_PLAN.json exactpendingqualification/baselineclassification",
+  "artifacts": {
+    "PREFLIGHT.json": "97c4e24ab64968efe5a24676d1aff623a2b19b4ec0682dfc5ec8c6fa32e10fc8",
+    "PROOF.json": "58ea2e83005f05c1a5c0cd301796f77a892c449b8dfb6010be4b2faf32faee93",
+    "NATIVE_PLAN.json": "2666f3248251bb87b4bad965fb526ab1b924054d66f7b372d728c4e683ce462d",
+    "candidate.patch": "c8af9aa862072611f60c24268879b2bd4bf6780f9d9557889c3d2515fe67b461",
+    "ruff-final.json": "f238190d261967ad52ee916482b650e69daf04267ae72eed21aa8d3ccaeca6dd",
+    "mypy-final.json": "5eb84a7817182874618e3d00eabbd1cefc69ab95dfaab944679dbc5a5aaf6122",
+    "mypy-final.log": "8228fcc5ce46d42d01caf3cd941f4e9c5f2bcc372bb5b147a2f0572d2dd675a8",
+    "ruff-initial-failure.json": "94044a2f3fb0e6685bb2738f8fa9c077d80115d3bd5f9ea967e8d0db4ec04969",
+    "ruff-helper-failure.json": "373802fd5a3dd4badf87d471d3bff32a7f1fdd8201f2a8b6ce688d450a519570",
+    "PREFLIGHT-before-static.json": "8924bb82541ff63e5fafe24e7b25bb40cbb54f92f39a79955341072bc15bc2f3"
+  }
+}

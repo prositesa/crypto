@@ -1,0 +1,85 @@
+{
+  "reviewer": "/root/p6_parent_failure_cleanup independent of uid_peer author",
+  "status": "BOUNDED_STATIC_REVIEW_CLOSED_NATIVE_AND_FINAL_SIZE_HELD",
+  "reviewed_main": "43c8d584d8b260333d210bac5946cdfa26f9ba8f",
+  "source_ready_sha256": "1edde7a4ab240bba4071af28f3306ba9513279e4001af799d944e80bba01b0c6",
+  "pins_CAS_and_size": {
+    "src/trader/adapters/base/sbox_verbs.py": {
+      "candidate_sha256": "23b1476f82a96674c020b00c6fa75463bc8c7ff5ddc8d948bf3fed572a65d875",
+      "added": 27,
+      "deleted": 7,
+      "current_CAS": true
+    },
+    "src/trader/adapters/base/user_stream.py": {
+      "candidate_sha256": "d8466e38906fea13e017f23cd59317ff74f258c05d27914928f24516438956ec",
+      "added": 59,
+      "deleted": 17,
+      "current_CAS": true
+    },
+    "tests/unit/adapters/test_stream_delivery_lifetime.py": {
+      "candidate_sha256": "6b64417ac2ff4bc026d4d982caad4dfb731e4403ebbea42dce69f0e35fd50926",
+      "added": 271,
+      "deleted": 0,
+      "current_CAS": true
+    }
+  },
+  "original_three_tests_AST_exact": [
+    "test_hub_revision_tracks_boundaries_and_overflow_without_changing_public_items",
+    "test_queued_gap_invalidates_delivery_while_async_consumer_is_suspended",
+    "test_released_buffer_keeps_original_revision_and_fill_dedupe_across_queued_gap"
+  ],
+  "unchanged_source_class_function_AST": {
+    "sbox_verbs.py": [
+      "VerbRefusedError",
+      "LinkPhase",
+      "LinkFailureError",
+      "FrameLink",
+      "LinkOpener",
+      "StreamLink",
+      "_outer",
+      "_payload_of",
+      "GateReadRequest",
+      "read_request_body",
+      "decode_read_answer",
+      "SboxGateReader",
+      "StreamItemKind",
+      "StreamItem",
+      "attach_body",
+      "_seq",
+      "_venue_named",
+      "decode_relay_item",
+      "decode_stream_item",
+      "LinkEnd",
+      "HubSignal",
+      "StreamHub"
+    ],
+    "user_stream.py": [
+      "DecodedKind",
+      "FrameVerdict",
+      "fill_identity",
+      "StreamCounters"
+    ]
+  },
+  "source_test_add_delete_total": 381,
+  "final_coordination_allowance": 19,
+  "final_size_status": "381 verified; final actual source+test+all coordination must be <=400, otherwise SIZE_HELD. No hypothetical final fit certified.",
+  "blocking_code_findings": [],
+  "reasoning": [
+    "HubSubscription advances revision synchronously before queueing every HubSignal/explicit GAP and implicit overflow GAP. Awaited observations see invalidation before async event consumer dequeues boundary.",
+    "Each queue item carries its enqueue revision; get records that revision; _fresh tags each accepted event before buffering. Released lists retain original token instead of being relabeled by newer queue revision.",
+    "delivery_current requires the exact held token identity, subscription lifetime/revision/epoch, and all stream/hub/subscription live flags. Newly manufactured equal tuples or arbitrary objects cannot become native delivery authority.",
+    "Ordinary FRAME and wake leave revision unchanged; 64 queued ordinary frames preserve an observation. Actual subsequent delivery changes held token intentionally, so consumers must capture synchronously before await and validate before use.",
+    "Overflow drains same old public item order, retains last signal and incoming object, and only adds internal tuple metadata. Existing wire decoding, UserEvent/EventStamp, order, dedupe identities, release/default/grant/timeout code is preserved.",
+    "The three earlier test ASTs are independently exact. New parametrized function contributes six cases, total nine. GAP and buffered case use genuine async generator and hub link queue; disconnect/reconnect reach actual link drop/reopen; close flags actual; overflow exercises actual subscription put cap.",
+    "No fake favourable lifecycle token, caller-created permission, exchange writes, account wallet proof, B2 factory proof or 6000 Clock proof introduced."
+  ],
+  "risks_and_remaining": [
+    "No tests executed by reviewer. Native new9 and affected Binance/Bybit/OKX stream regressions remain mandatory on exact adopted source and source identities.",
+    "API is latest-delivery provenance, not account freshness or permission; downstream consumer must capture token with event before await, then check immediately before using awaited data.",
+    "Ordinary progress guarantee applies below overflow and within unchanged lifecycle. Deliberate queue overflow correctly invalidates observations.",
+    "Two close cases only assert immediate provenance invalidation; these tests do not prove pending async iteration wakes/terminates on subscription or hub close. Existing shutdown mechanics unchanged, outside this bounded new API review.",
+    "New test on old source is missing-producer API, not a causal unsafe Bybit margin race; no baseline oracle shim accepted.",
+    "No whole Phase5/6 acceptance. Genuine wallet/fresh same-account factory, 6000 Clock, gates/review/verified merge and final coordination remain separate unmet prerequisites."
+  ],
+  "execution": "AST/hash/diff-only read checks; no project import, pytest, Docker, SSH or native tests; cache files only."
+}

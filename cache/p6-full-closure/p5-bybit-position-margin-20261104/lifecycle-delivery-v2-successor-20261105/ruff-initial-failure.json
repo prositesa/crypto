@@ -1,0 +1,59 @@
+[
+  {
+    "file": "src/trader/adapters/base/sbox_verbs.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "file": "src/trader/adapters/base/sbox_verbs.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "file": "src/trader/adapters/base/user_stream.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "file": "src/trader/adapters/base/user_stream.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "file": "tests/unit/adapters/test_stream_delivery_lifetime.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 1,
+    "stdout": "too-many-statements: Too many statements (57 > 50)\n   --> tests\\unit\\adapters\\test_stream_delivery_lifetime.py:203:5\n    |\n201 |     [\"ordinary\", \"disconnect\", \"reconnect\", \"overflow\", \"hub-close\", \"subscription-close\"],\n202 | )\n203 | def test_async_observation_uses_native_lifecycle_not_ordinary_frame_rate(boundary: str) -> None:\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n204 |     async def scenario() -> None:\n205 |         link, later = VenueLink(VenueId.BYBIT), VenueLink(VenueId.BYBIT)\n    |\n\ntoo-many-statements: Too many statements (55 > 50)\n   --> tests\\unit\\adapters\\test_stream_delivery_lifetime.py:204:15\n    |\n202 | )\n203 | def test_async_observation_uses_native_lifecycle_not_ordinary_frame_rate(boundary: str) -> None:\n204 |     async def scenario() -> None:\n    |               ^^^^^^^^\n205 |         link, later = VenueLink(VenueId.BYBIT), VenueLink(VenueId.BYBIT)\n206 |         opener = LinkOpener(link, later)\n    |\n\nFound 2 errors.\n",
+    "stderr": ""
+  },
+  {
+    "file": "tests/unit/adapters/test_stream_delivery_lifetime.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+]

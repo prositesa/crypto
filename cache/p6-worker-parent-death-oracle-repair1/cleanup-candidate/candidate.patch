@@ -1,0 +1,170 @@
+--- a/tests/unit/deploy/test_brain_worker_parent_death.py
++++ b/tests/unit/deploy/test_brain_worker_parent_death.py
+@@ -30,13 +30,16 @@
+     from types import ModuleType
+ 
+ _CASES = ("alive", "before-guard", "after-guard-before-pidfd", "wrong-parent")
++_FAULT_CASE = "unreported-worker"
+ _PAIR = struct.Struct("!II")
+ _WAIT_S = 3
+ 
+ 
+-def _helper() -> ModuleType:
+-    path = Path(__file__).resolve().parents[3] / "deploy/router/brain_spawn_helper.py"
+-    spec = importlib.util.spec_from_file_location("_native_parent_death_helper", path)
++def _helper(*, census: bool = False) -> ModuleType:
++    filename = "supervisor.py" if census else "brain_spawn_helper.py"
++    path = Path(__file__).resolve().parents[3] / "deploy/router" / filename
++    module_name = "_native_parent_census" if census else "_native_parent_death_helper"
++    spec = importlib.util.spec_from_file_location(module_name, path)
+     assert spec is not None
+     assert spec.loader is not None
+     module = importlib.util.module_from_spec(spec)
+@@ -92,7 +95,14 @@
+ 
+ 
+ def _parent(
+-    coordinator: int, birth: int, gate: int, report: int, unused: tuple[int, ...], wrong: bool
++    coordinator: int,
++    birth: int,
++    gate: int,
++    report: int,
++    unused: tuple[int, ...],
++    wrong: bool,
++    *,
++    unreported: bool = False,
+ ) -> None:
+     try:
+         for fd in unused:
+@@ -109,7 +119,11 @@
+             os._exit(70)
+         os.close(gate)
+         os.close(report)
+-        os.write(birth, _PAIR.pack(child, count))
++        if unreported:
++            assert os.waitid(os.P_PID, child, os.WEXITED | os.WNOHANG | os.WNOWAIT) is None
++            os.write(birth, b"B")  # Native child exists, but its PID is never reported.
++        else:
++            os.write(birth, _PAIR.pack(child, count))
+         os.close(birth)
+         # Do not open a child pidfd or reap it: coordinator owns the orphan wait.
+         signal.pthread_sigmask(signal.SIG_BLOCK, {signal.SIGCHLD})
+@@ -120,12 +134,13 @@
+ 
+ 
+ def _scenario(case: str) -> dict[str, object]:  # noqa: C901, PLR0912, PLR0915 -- One owned-process lifecycle.
+-    assert case in _CASES
++    assert case in (*_CASES, _FAULT_CASE)
+     assert os.getuid() == os.geteuid() == 1000
+     signal.signal(signal.SIGCHLD, signal.SIG_DFL)
+     library = ctypes.CDLL(None, use_errno=True)
+     assert library.prctl(36, 1, 0, 0, 0) == 0
+     assert _subreaper() == 1
++    assert _helper(census=True)._native_children() == {}  # Refuse before fork without full proc.
+     before_fds = set(os.listdir("/proc/self/fd"))  # noqa: PTH208 -- Isolated census.
+     birth_r, birth_w = os.pipe2(os.O_CLOEXEC)
+     gate_r, gate_w = os.pipe2(os.O_CLOEXEC)
+@@ -167,12 +182,16 @@
+                 report_w,
+                 (birth_r, gate_w, report_r),
+                 case == "wrong-parent",
++                unreported=case == _FAULT_CASE,
+             )
+             os._exit(70)
+         owned["parent"] = parent
+         pidfds["parent"] = os.pidfd_open(parent, 0)
+         for fd in (birth_w, gate_r, report_w):
+             close(fd)
++        if case == _FAULT_CASE:
++            assert _read(birth_r, 1) == b"B"
++            raise RuntimeError("unreported worker fixture fault")
+         worker, caller_pidfds = _PAIR.unpack(_read(birth_r, _PAIR.size))
+         assert worker > 0
+         owned["worker"] = worker
+@@ -221,7 +240,8 @@
+             assert b"L" not in markers
+     finally:
+         signal.alarm(0)
+-        close(gate_w)
++        if case != _FAULT_CASE:
++            close(gate_w)
+         try:
+             # Reparent first; /proc then names only THIS isolated subreaper's children.
+             if "parent" in owned:
+@@ -230,19 +250,11 @@
+                 with suppress(ProcessLookupError):
+                     signal.pidfd_send_signal(pidfds["parent"], signal.SIGKILL)
+                 reap("parent")
+-            children: str | None
+-            try:
+-                children = Path(f"/proc/self/task/{os.getpid()}/children").read_text(
+-                    encoding="ascii"
+-                )
+-            except FileNotFoundError:
+-                children = None
+-            if children is not None:
+-                for value in children.split():
+-                    pid = int(value)
+-                    assert pid > 0
+-                    if pid not in owned.values():
+-                        owned[f"adopted-{pid}"] = pid
++            # Reuse the native PPid/waitid/starttime census, never the optional task file.
++            for pid in _helper(census=True)._native_children():
++                assert pid > 0
++                if pid not in owned.values():
++                    owned[f"adopted-{pid}"] = pid
+             for name in tuple(owned):
+                 if name not in pidfds:
+                     pidfds[name] = os.pidfd_open(owned[name], 0)
+@@ -267,6 +279,23 @@
+         assert not owned
+         fds_closed = set(os.listdir("/proc/self/fd")) == before_fds  # noqa: PTH208 -- Native census.
+         assert fds_closed
++        if case == _FAULT_CASE:
++            assert "worker" not in statuses
++            assert len(statuses) == 2
++            (unknown_wait,) = [
++                value for key, value in statuses.items() if key.startswith("adopted-")
++            ]
++            assert unknown_wait == int(signal.SIGKILL)
++            sys.stdout.write(
++                json.dumps(
++                    {
++                        "reaped": 2,
++                        "unknown_wait": unknown_wait,
++                        "uid": os.geteuid(),
++                        "fds_closed": fds_closed,
++                    }
++                )
++            )
+     return {
+         "case": case,
+         "uid": os.geteuid(),
+@@ -319,6 +348,27 @@
+     )
+ 
+ 
++def test_unreported_worker_failure_is_preserved_after_native_cleanup() -> None:
++    result = subprocess.run(
++        [sys.executable, "-I", "-B", str(Path(__file__).resolve()), "--coordinator", _FAULT_CASE],
++        capture_output=True,
++        text=True,
++        encoding="utf-8",
++        check=False,
++        timeout=15,
++        start_new_session=True,
++    )
++    assert result.returncode != 0
++    assert "RuntimeError: unreported worker fixture fault" in result.stderr
++    assert len(result.stdout) <= 1024
++    assert json.loads(result.stdout) == {
++        "reaped": 2,
++        "unknown_wait": int(signal.SIGKILL),
++        "uid": 1000,
++        "fds_closed": True,
++    }
++
++
+ if __name__ == "__main__":
+     assert len(sys.argv) == 3
+     assert sys.argv[1] == "--coordinator"

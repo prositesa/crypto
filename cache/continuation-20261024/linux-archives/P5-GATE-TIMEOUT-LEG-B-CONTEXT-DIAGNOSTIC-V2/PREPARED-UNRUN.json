@@ -1,0 +1,28 @@
+{
+  "status": "PREPARED_UNRUN_REQUIRES_ROOT_INDEPENDENT_REVIEW",
+  "head": "11923806cea38c19e35b88b3f47a601d3c14e7f3",
+  "original_files": 2048,
+  "overlay_files": 2049,
+  "all_original_bytes_exact": true,
+  "only_extra": "scripts/uid_failure_context_diag.py",
+  "plugin_sha256": "198cda68aad6905b2c08cdea512a8e28a79def595b0dd97840a5e5f66576476e",
+  "plugin_unchanged_review": "56808ada41e64d99dc79dd9d16f875ad9385cca479e3d03c23b844dda77996c7",
+  "archive_sha256": "80fcbf430a7fbaddc365768b7b3b63075f57988f41f5f880339c525f07db6f14",
+  "manifest_sha256": "a5ece54eea7d768d23546b77fbcada1846c5498aa2eaee623674fa69e8d1f0b6",
+  "original_archive_sha256": "d25fac0d6b84df0a292979230c9913e8fa30f479b35aca7593c0a1aa5f5ceb21",
+  "original_manifest_sha256": "5ea90240eb6cb343c7af84ba748042d4749450df84303e7567cec6268d0a2cc0",
+  "runner": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\run_gate_timeout_context_diag_leg_b_v2.py",
+  "runner_sha256": "b9dfe399072492a8bd5c26336c3734127427cdc543ae55835f240adcd120262d",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/execution/test_dispatch_runtime.py::test_changed_original_record_is_refused_by_actual_store_even_with_same_key",
+    "tests/unit/execution/test_dispatch_runtime.py::test_actual_risk_prepared_native_tx1_then_exclusive_tx2_and_one_handoff",
+    "tests/unit/execution/test_oms.py::test_acknowledgement_commits_state_evidence_audit_and_outbox_together"
+  ],
+  "AST_preflight": true,
+  "reserved_literal_request_absent": true,
+  "tests_executed": false,
+  "original_gate_still_red": true,
+  "phase_accepted": false,
+  "classification_note": "Capture errors/empty context remain UNKNOWN; nonzero with captured types remains cause UNQUALIFIED; zero exit never upgrades original RED."
+}

@@ -1,0 +1,65 @@
+{
+  "source_head": "71c23db8082b037fb56556fd27fabf667763fbf7",
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-ACTUAL-ENGINE-CURRENT-71c23",
+  "archive_sha256": "2b79bcae49863a444a2c05fb15beadf3fc95457d2d461136b6ae99649edccba0",
+  "sourcefiles": 2048,
+  "ARM": {
+    "passed": 1694,
+    "failed": 0,
+    "skipped": 0,
+    "deselected": 0,
+    "proof": {
+      "head": "71c23db8082b037fb56556fd27fabf667763fbf7",
+      "exit": 0,
+      "source_archive_identity_held_before_after": true,
+      "literal_AST_preflight": true,
+      "selectors": [
+        "tests/unit/execution/test_native_tx1.py",
+        "tests/unit/execution/test_reservations_handoff.py",
+        "tests/unit/execution/test_native_oms_outcome.py",
+        "tests/unit/risk/test_prepared_entry_leases.py",
+        "tests/unit/execution/test_engine.py",
+        "tests/unit/execution/test_engine_preconditions.py",
+        "tests/unit/execution/test_write_outcome.py",
+        "tests/unit/adapters/test_write_code_additions.py",
+        "tests/architecture/test_ctl_risk_scope.py",
+        "tests/architecture/test_exec_static.py",
+        "tests/architecture/test_import_contracts.py",
+        "tests/architecture/test_import_contracts_mv.py",
+        "tests/architecture/test_import_contracts_sb.py",
+        "tests/architecture/test_plans_static.py",
+        "tests/architecture/test_process_boundaries.py",
+        "tests/architecture/test_risk_static.py",
+        "tests/architecture/test_tripwires.py",
+        "tests/architecture/test_venue_static.py",
+        "tests/architecture/test_working_limits_writers.py",
+        "tests/unit/service/test_actual_entry_engine.py"
+      ],
+      "log_sha256": "dff3b587b91e2cf2c5a6b2b3fbe1e02cd9fa956fe9f78b48c48e586bcde133db",
+      "phase_closed": false,
+      "state": "FOCUSED_ONLY"
+    },
+    "remote_removed": true
+  },
+  "x86_provenance": {
+    "initial_affected19": "9fa73 1684PASS2FAIL/c1bc preserved; bothactualoldnative regressions fixed",
+    "retry4modules": "56509 54PASS1FAIL668c; soleNEWnegative regexoracle mismatch, actualcorrectrefusal; firstbytes preserved",
+    "corrected_negative": "cc121 new1PASS5bdaad fullpostfailureassertions, all54otherinputs exact; notfresh55",
+    "risk_AST_3": "cc121 604PASS48f0, other8architecture and otheroldscope retain qualified9fa projections under current-input-reuse-proof.json"
+  },
+  "pins": {
+    "src/trader/execution/engine.py": "8ecfc98d4a5cddbe1c6d2197abdcb64ed80faaf6b7a38d6f6202cd60436dd505",
+    "src/trader/risk/engine.py": "bb524bb490aa9ea25d88f25a055b8f4c6fc72e69d0cf1a99aeb301479213ea81",
+    "src/trader/store/repos/risk_publication.py": "55f6011db52f0b962fd27f4d9f108ec01880d17a2a419cdf60d6ee65ae0d0ab3",
+    "tests/unit/service/test_actual_entry_engine.py": "187a4168eab3042df249e7128c2ecbb5ba87ba5ea9e5c088874d543a9d4436c8"
+  },
+  "review": "bounded eecb/source2+b49Store+f8e032dispatchedretry CLOSED0; integratedcurrentbatch acceptance stillpending",
+  "scope": "746vsmain33151340/517vsdaacc SIZE_HELD; genuinebridge dependency merge first, no artificialpartition",
+  "remaining": "Rootqueue currentfullgates, integratedreview, dependency/sourceframe/finite-sync/history/_prior/runtime/full5+6 acceptance OPEN",
+  "recorded_head": "4e774f1f09df3e2fc91a1b7e45bceb6b578ca8b6",
+  "current_count": {
+    "33151340e5d73554a7a54dda521c5dd92e8d6b00": 746,
+    "daacc7eb17a1f6d583ad82b65bcd2a79fe3ad4ca": 517
+  },
+  "after_ARM": "Onlydocs/HANDOFF changes; all2047 product/test/config/plan pins exact; branchclean"
+}

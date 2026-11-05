@@ -1643,6 +1643,12 @@ The user to Claude 85437152: «شوف طلبات كيمي المفتوحه خل�
 
 The user to Claude 85437152: «علم كوديكس يقراها لابد نقفل خمسه وسته اليوم». Phases 5 and 6 are to be closed today. Claude and Codex 01a187fc work in parallel by disjoint file leases claimed on the HANDOFF board; Codex reads Claude's Now entries (reviews, defects, claims) and acts on them. Closing still means the full scope, the authoritative gates on x86 and the router, mutations, the integrated review, verified merges and the required deployment; no gate is waived to meet the day.
 
+## 2026-11-01 — Resume the saved independent logical scope after the usage window
+
+At 01:19 Riyadh time the user asked Kimi Code to continue the same saved session and branches after the five-hour usage stop. Continue the CODE_TEXT claim `972dbffa` or the current independent part after checking HANDOFF, plans/amendments and ownership: Phase 17 fixtures/contracts and logical gates, then Phase 19/20 models, then Phase 18 registration/monitoring only. Preserve completed work and qualified GREEN checks; claim exclusive files, implement, test and document each missing part, then continue to the next.
+
+No Phase 5/6, B10/SI5 or 11–16 files, real runtime, router, LIVE, deployment or full-phase acceptance claim is authorized. Do not purchase usage, switch accounts or create another follow-up schedule. If the provider limit persists, record its time and save the state without retrying around it.
+
 ## 2026-11-05 — Router deployment and phase-closure approval delegated to the assistants
 
 Told that the remaining user-only steps for phases 5 and 6 include the deployment approvals on the router and the

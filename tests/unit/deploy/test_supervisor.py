@@ -9,6 +9,7 @@ Privileged IMAGE integration, account/group permissions and stop timing stay sep
 from __future__ import annotations
 
 import base64
+import errno
 import fcntl
 import hashlib
 import io
@@ -832,3 +833,252 @@ sys.exit(code)
         "restored_regular": True,
         "refusal": "file ownership refused",
     }
+
+
+_FLOOR_MARK = b"5000000000000"
+_MARK_DAMAGES = ["text", "digits", "symlink", "hardlink", "mode"]
+
+
+def _no_space(monkeypatch: pytest.MonkeyPatch, directory: sup.SafeDirectory) -> dict[str, bool]:
+    """Kernel-shaped ENOSPC for new files in one held directory; every other open is real."""
+    real = os.open
+    disk = {"full": True}
+
+    def guarded(path: str, flags: int, mode: int = 0o777, *, dir_fd: int | None = None) -> int:
+        if disk["full"] and dir_fd == directory.fd and flags & os.O_CREAT:
+            raise OSError(errno.ENOSPC, os.strerror(errno.ENOSPC), path)
+        return real(path, flags, mode, dir_fd=dir_fd)
+
+    monkeypatch.setattr(os, "open", guarded)
+    return disk
+
+
+def _fake_starts(
+    instance: sup.Supervisor, monkeypatch: pytest.MonkeyPatch
+) -> tuple[list[str], list[tuple[int, int]]]:
+    starts: list[str] = []
+    signals: list[tuple[int, int]] = []
+
+    def start(row: sup.Runtime, now: int) -> None:
+        starts.append(row.spec.name)
+        row.child, row.started, row.state = sup.Child(900 + len(starts), -1), now, sup.State.RUNNING
+
+    monkeypatch.setattr(instance, "start", start)
+    monkeypatch.setattr(instance, "_reap", lambda _now: None)
+    monkeypatch.setattr(sup, "_signal_group", lambda pid, number: signals.append((pid, number)))
+    return starts, signals
+
+
+def _damage_mark(state: sup.SafeDirectory, outside: Path, damage: str) -> None:
+    mark = state.path / "clock.mark"
+    if damage == "text":
+        state.write("clock.mark", b"+1")
+    elif damage == "digits":
+        # More digits than int() parses, still inside the LINE_LIMIT read bound.
+        limit = sys.get_int_max_str_digits()
+        assert 0 < limit < sup.LINE_LIMIT
+        state.write("clock.mark", b"9" * (limit + 1))
+    elif damage == "symlink":
+        outside.write_bytes(_FLOOR_MARK)
+        outside.chmod(0o600)
+        mark.symlink_to(outside)
+    else:
+        state.write("clock.mark", _FLOOR_MARK)
+        if damage == "hardlink":
+            os.link(mark, state.path / "clock.mark.alias")
+        else:
+            mark.chmod(0o640)
+
+
+def _mark_identity(state: sup.SafeDirectory) -> tuple[int, int, int, bytes]:
+    mark = state.path / "clock.mark"
+    info = mark.lstat()
+    content = os.fsencode(str(mark.readlink())) if mark.is_symlink() else mark.read_bytes()
+    return info.st_ino, info.st_mode, info.st_nlink, content
+
+
+def _assert_mark_kept(
+    state: sup.SafeDirectory, outside: Path, fault: str, kept: bytes | None
+) -> None:
+    """No fake mark is written and a refused path is never healed or followed."""
+    if fault == "symlink":
+        assert (state.path / "clock.mark").is_symlink()
+    else:
+        assert state.read("clock.mark", 8192) == kept
+    assert outside.read_bytes() == b"7"
+
+
+@pytest.mark.parametrize("damage", _MARK_DAMAGES)
+def test_core_writable_refused_clock_mark_keeps_ssh_supervised_and_product_held(
+    runtime: sup.Supervisor, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, damage: str
+) -> None:
+    state = runtime.state_dir
+    # The fixture state directory stands in for the actual Core-writable /data/state.
+    monkeypatch.setattr(sup, "CORE_UID", state.uid)
+    outside = tmp_path / "outside.mark"
+    _damage_mark(state, outside, damage)
+    before = _mark_identity(state)
+    clock = Clock()
+    held = sup.Supervisor(
+        [row.spec for row in runtime.services.values()],
+        clock=clock,
+        keys=runtime.keys,
+        run=runtime.run_dir,
+        logs=runtime.logs,
+        state=state,
+        heartbeat=runtime.heartbeat,
+        build_utc_ns=1000 * NS,
+        watchdog_poll_s=2,
+        jitter=lambda: 1.0,
+    )
+    starts, signals = _fake_starts(held, monkeypatch)
+    try:
+        for seconds in (0, 31, 30, 60, 600):
+            clock.advance(seconds)
+            held.tick()
+        assert starts == ["sshd"]
+        assert signals == []
+        # Refused bytes or paths are never healed or rewritten into a false floor.
+        assert _mark_identity(state) == before
+        if damage == "symlink":
+            assert outside.read_bytes() == _FLOOR_MARK
+        status = json.loads(runtime.run_dir.read("status.json", 8192) or b"")
+        assert status["ts_mono_ns"] == clock.mono
+        assert status["services"]["sshd"]["state"] == "RUNNING"
+        assert {status["services"][name]["state"] for name in ("core", "portal")} == {"WAITING"}
+    finally:
+        for row in held.services.values():
+            row.child = None
+        held.close()
+
+
+@pytest.mark.parametrize("damage", _MARK_DAMAGES)
+def test_root_or_self_owned_state_still_refuses_bad_clock_mark(
+    runtime: sup.Supervisor, tmp_path: Path, damage: str
+) -> None:
+    state = runtime.state_dir
+    assert state.uid != sup.CORE_UID
+    _damage_mark(state, tmp_path / "outside.mark", damage)
+    before = _mark_identity(state)
+    with pytest.raises(sup.SupervisorError, match="refused"):
+        sup.Supervisor(
+            [runtime.services["sshd"].spec],
+            clock=Clock(),
+            keys=runtime.keys,
+            run=runtime.run_dir,
+            logs=runtime.logs,
+            state=state,
+            heartbeat=None,
+            build_utc_ns=1000 * NS,
+            watchdog_poll_s=None,
+        )
+    assert _mark_identity(state) == before
+
+
+@pytest.mark.parametrize("fault", ["no-space", "symlink"])
+def test_clock_mark_write_failure_keeps_ssh_and_holds_only_new_product_starts(
+    runtime: sup.Supervisor, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, fault: str
+) -> None:
+    starts, signals = _fake_starts(runtime, monkeypatch)
+    clock = cast("Clock", runtime.clock)
+    state = runtime.state_dir
+    mark, outside = state.path / "clock.mark", tmp_path / "outside.mark"
+    outside.write_bytes(b"7")
+    outside.chmod(0o600)
+    disk = _no_space(monkeypatch, state)
+    disk["full"] = False
+
+    def damage(*, on: bool) -> None:
+        if fault == "no-space":
+            disk["full"] = on
+        elif on:
+            mark.unlink(missing_ok=True)
+            mark.symlink_to(outside)
+        else:
+            mark.unlink()
+
+    damage(on=True)
+    runtime.tick()
+    clock.advance(31)
+    runtime.tick()
+    assert starts == ["sshd"]
+    _assert_mark_kept(state, outside, fault, None)
+    damage(on=False)
+    clock.advance(30)
+    runtime.tick()
+    assert starts == ["sshd"]
+    assert state.read("clock.mark", 8192) == b"1061000000000"
+    clock.advance(1)
+    runtime.tick()
+    assert starts == ["sshd", "core", "portal"]
+    core = runtime.services["core"]
+    running = core.child
+    damage(on=True)
+    clock.advance(59)
+    runtime.tick()
+    # A failed write never gains kill rights over an already running Core.
+    assert core.child is running
+    assert core.state == sup.State.RUNNING
+    assert signals == []
+    core.child, core.state, core.retry_at = None, sup.State.BACKOFF, clock.mono
+    clock.advance(1)
+    runtime.tick()
+    assert starts == ["sshd", "core", "portal"]
+    assert runtime.services["sshd"].state == sup.State.RUNNING
+    _assert_mark_kept(state, outside, fault, b"1061000000000")
+
+
+def test_status_write_failure_keeps_ssh_supervised_and_status_honestly_stale(
+    runtime: sup.Supervisor, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    starts, signals = _fake_starts(runtime, monkeypatch)
+    clock = cast("Clock", runtime.clock)
+    disk = _no_space(monkeypatch, runtime.run_dir)
+    runtime.tick()
+    clock.advance(5)
+    runtime.tick()
+    assert starts == ["sshd"]
+    assert runtime.run_dir.read("status.json", 8192) is None
+    assert list(runtime.run_dir.path.iterdir()) == []
+    disk["full"] = False
+    clock.advance(5)
+    runtime.tick()
+    status = json.loads(runtime.run_dir.read("status.json", 8192) or b"")
+    assert status["ts_mono_ns"] == 10 * NS
+    assert status["services"]["sshd"]["state"] == "RUNNING"
+    assert signals == []
+
+
+def test_log_write_failure_drops_record_and_keeps_stdout_filter(
+    runtime: sup.Supervisor, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    disk = _no_space(monkeypatch, runtime.logs.directory)
+    runtime._feed_log(runtime.services["sshd"], b"Accepted publickey\nWARNING disk full\n", 0)
+    runtime.logs.emit("core", "state BACKOFF", 0, transition=True)
+    assert cast("io.StringIO", runtime.logs.stdout).getvalue() == (
+        "supervisor sshd: WARNING disk full\nsupervisor core: state BACKOFF\n"
+    )
+    assert list(runtime.logs.directory.path.iterdir()) == []
+    disk["full"] = False
+    runtime.logs.emit("sshd", "Accepted publickey after cleanup", NS)
+    assert (runtime.logs.directory.path / "sshd.log").read_text(encoding="utf-8") == (
+        "Accepted publickey after cleanup\n"
+    )
+
+
+class _ClosedPipe(io.StringIO):
+    def write(self, text: str, /) -> int:
+        del text
+        raise BrokenPipeError(errno.EPIPE, os.strerror(errno.EPIPE))
+
+
+def test_log_stdout_failure_keeps_file_record(runtime: sup.Supervisor) -> None:
+    sink = sup.LogSink(runtime.logs.directory, runtime.keys, _ClosedPipe())
+    try:
+        sink.emit("sshd", "WARNING stdout pipe gone", 0)
+        sink.emit("core", "state RUNNING", 0, transition=True)
+    finally:
+        sink.close()
+    directory = runtime.logs.directory.path
+    assert (directory / "sshd.log").read_text(encoding="utf-8") == "WARNING stdout pipe gone\n"
+    assert (directory / "core.log").read_text(encoding="utf-8") == "state RUNNING\n"

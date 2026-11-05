@@ -14,12 +14,14 @@ from typing import TYPE_CHECKING
 
 from trader.store import Store
 from trader.store.audit_db import AuditLog as Audit
+from trader.store.database_file import resolve_database_file
 from trader.store.migrate import SchemaFact, migrate, observe_schema, require_full
+from trader.store.reader_thread import ReaderThread
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from trader.store.connection import WriterConnection
+    from trader.store.connection import ReaderConnection, WriterConnection
     from trader.store.settings import DatabaseSettings
     from trader_domain.clock import Clock
 
@@ -46,9 +48,37 @@ class WriterThread:
         self._closed = False
         try:
             self.schema = self._executor.submit(self._open).result()
+            self._reader = self._make_reader()
         except BaseException:
-            self._executor.shutdown(wait=True, cancel_futures=True)
+            try:
+                self._executor.submit(self._close).result()
+            finally:
+                self._executor.shutdown(wait=True, cancel_futures=True)
             raise
+
+    def _make_reader(self) -> ReaderThread:
+        settings, clock, schema = self.settings, self.clock, self.schema
+        store, writer, database = self._store, self._writer, self._database
+
+        def same_owner() -> bool:
+            # Immutable settings/schema retain value semantics; native owners retain identity.
+            return (
+                not self._closed
+                and self.clock is clock
+                and type(self.settings) is type(settings)
+                and self.settings == settings
+                and type(self.schema) is type(schema)
+                and self.schema == schema
+                and self._database is database
+                and self._store is store
+                and store is not None
+                and not store.closed
+                and self._writer is writer
+                and writer is not None
+                and not writer.closed
+            )
+
+        return ReaderThread(settings, clock, schema, database, same_owner)
 
     def _open(self) -> SchemaFact:
         self._owner = threading.get_ident()
@@ -57,6 +87,7 @@ class WriterThread:
             writer = store.open_writer(self.settings, wait_for_dead_holder=True)
             observed = migrate(writer, self.clock)
             Audit(writer, self.clock).verify()
+            self._database = resolve_database_file(self.settings.path, create=False)
         except BaseException:
             store.close()
             raise
@@ -93,6 +124,13 @@ class WriterThread:
         loop = asyncio.get_running_loop()
         return await loop.run_in_executor(self._executor, self._work, operation)
 
+    async def read_snapshot[T](
+        self, operation: Callable[[ReaderConnection, Callable[[], None]], T], *, timeout_ms: int
+    ) -> T:
+        if self._closed:
+            raise WriterClosedError("WRITER_CLOSED")
+        return await self._reader.run(operation, timeout_ms=timeout_ms)
+
     def schema_fact(self) -> SchemaFact:
         result = self.call(lambda writer: observe_schema(writer, self.clock))
         if result is None:
@@ -108,10 +146,13 @@ class WriterThread:
     def close(self) -> None:
         if self._closed:
             return
-        if threading.get_ident() == self._owner:
+        if threading.get_ident() == self._owner or self._reader.owns_current_thread():
             raise WriterClosedError("CANNOT_JOIN_OWN_WRITER")
         self._closed = True
         try:
-            self._executor.submit(self._close).result()
+            try:
+                self._reader.close()
+            finally:
+                self._executor.submit(self._close).result()
         finally:
             self._executor.shutdown(wait=True, cancel_futures=False)

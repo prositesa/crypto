@@ -308,9 +308,7 @@ def test_an_unavailable_exchange_clock_means_no_signature_and_no_secret_in_the_e
     assert caught.value.__cause__ is None
 
 
-def test_an_unavailable_exchange_clock_chains_no_exception_that_could_carry_a_secret() -> (
-    None
-):
+def test_an_unavailable_exchange_clock_chains_no_exception_that_could_carry_a_secret() -> None:
     """H3 finding: ``from None`` inside ``except`` only hides the context from the default
     traceback; ``__context__`` still holds the estimator's exception (here carrying the API key),
     so any code that walks the chain (a logger, an error reporter) could print it."""

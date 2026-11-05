@@ -142,7 +142,7 @@ def test_corrupt_or_unsafe_actual_fill_refuses_without_further_write(
     before = changes(owner)
     if fault == "sql":
         with pytest.raises(AdminReadError, match=r"^ADMIN_READ_DATABASE_UNAVAILABLE$"):
-            asyncio.run(AdminReadRepository(owner).fills(RiskBook.LIVE, 1))
+            asyncio.run(AdminReadRepository(owner, timeout_ms=500).fills(RiskBook.LIVE, 1))
     assert read(service.StoreAdminReads(owner, timeout_ms=500), fills()) is None
     assert changes(owner) == before
 
@@ -153,7 +153,9 @@ def test_fill_bounds_and_unsafe_copied_request_are_refused(
 ) -> None:
     before = changes(owner)
     with pytest.raises(AdminReadError, match="LIMIT_REFUSED"):
-        asyncio.run(AdminReadRepository(owner).fills(RiskBook.LIVE, cast("int", bad)))
+        asyncio.run(
+            AdminReadRepository(owner, timeout_ms=500).fills(RiskBook.LIVE, cast("int", bad))
+        )
     assert (
         read(
             service.StoreAdminReads(owner, timeout_ms=500),
@@ -172,7 +174,7 @@ def test_other_book_is_not_redirected_to_core_or_paper_store(
     adapter = service.StoreAdminReads(owner, timeout_ms=500)
     before = changes(owner)
     with pytest.raises(AdminReadError, match="BOOK_REFUSED"):
-        asyncio.run(AdminReadRepository(owner).fills(book, 1))
+        asyncio.run(AdminReadRepository(owner, timeout_ms=500).fills(book, 1))
     assert read(adapter, fills(book=book)) is None
     live = read(adapter, fills())
     assert live is not None
@@ -195,31 +197,50 @@ def test_other_read_producers_and_closed_owner_stay_unavailable(owner: WriterThr
 
 def test_fill_timeout_and_cancellation_leave_single_writer_read_without_effect(
     owner: WriterThread,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    started, release = Event(), Event()
+    from trader.store.connection import Params, ReaderConnection, Row  # noqa: PLC0415
 
-    def block(_writer: object) -> None:
-        started.set()
-        assert release.wait(timeout_s())
+    started, release = Event(), Event()
+    original = ReaderConnection.query
+
+    def block(reader: ReaderConnection, sql: str, params: Params = ()) -> list[Row]:
+        result = original(reader, sql, params)
+        if "FROM audit_log WHERE seq>" in sql:
+            started.set()
+            assert release.wait(timeout_s())
+        return result
+
+    monkeypatch.setattr(ReaderConnection, "query", block)
+
+    async def retired() -> None:
+        async with asyncio.timeout(timeout_s()):
+            while owner._reader._admission.locked():  # noqa: ASYNC110
+                await asyncio.sleep(0)
 
     async def scenario() -> None:
-        blocked = asyncio.create_task(owner.run(block))
+        try:
+            assert await service.StoreAdminReads(owner, timeout_ms=1).read(fills()) is None
+        finally:
+            release.set()
+            await retired()
+        # No old worker or admission may lend BUSY to the next actual read.
+        started.clear()
+        release.clear()
+        pending = asyncio.create_task(service.StoreAdminReads(owner, timeout_ms=500).read(fills()))
         try:
             assert await asyncio.to_thread(started.wait, timeout_s())
-            assert await service.StoreAdminReads(owner, timeout_ms=1).read(fills()) is None
-            pending = asyncio.create_task(
-                service.StoreAdminReads(owner, timeout_ms=500).read(fills())
-            )
-            turn = asyncio.Event()
-            asyncio.get_running_loop().call_soon(turn.set)
-            await turn.wait()
             assert not pending.done()
             pending.cancel()
             with pytest.raises(asyncio.CancelledError):
                 await pending
         finally:
             release.set()
-            await blocked
+            try:
+                if not pending.done():
+                    await pending
+            finally:
+                await retired()
 
     before = changes(owner)
     asyncio.run(scenario())
@@ -234,7 +255,7 @@ def test_full_frame_cap_refuses_real_large_safe_fills_without_truncation(
             fill(trade_id=f"f{index:03d}" + "A" * 508, order_id="B" * 512)
         )
     before = changes(owner)
-    snapshot = asyncio.run(AdminReadRepository(owner).fills(RiskBook.LIVE, 500))
+    snapshot = asyncio.run(AdminReadRepository(owner, timeout_ms=500).fills(RiskBook.LIVE, 500))
     assert len(snapshot.rows) == 500
     with pytest.raises(WireError):
         encode_reply(

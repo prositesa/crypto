@@ -106,29 +106,50 @@ def test_wrong_database_owner_is_refused_not_silently_queried(
 
 def test_read_wait_budget_and_cancellation_do_not_turn_late_reads_into_writes(
     owner: WriterThread,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    started, release = Event(), Event()
+    from trader.store.connection import Params, ReaderConnection, Row  # noqa: PLC0415
 
-    def block(_writer: object) -> None:
-        started.set()
-        assert release.wait(timeout_s())
+    started, release = Event(), Event()
+    original = ReaderConnection.query
+
+    def block(reader: ReaderConnection, sql: str, params: Params = ()) -> list[Row]:
+        result = original(reader, sql, params)
+        if "FROM audit_log WHERE seq>" in sql:
+            started.set()
+            assert release.wait(timeout_s())
+        return result
+
+    monkeypatch.setattr(ReaderConnection, "query", block)
+
+    async def retired() -> None:
+        async with asyncio.timeout(timeout_s()):
+            while owner._reader._admission.locked():  # noqa: ASYNC110
+                await asyncio.sleep(0)
 
     async def scenario() -> None:
-        blocked = asyncio.create_task(owner.run(block))
+        try:
+            assert await StoreAdminReads(owner, timeout_ms=1).read(orders()) is None
+        finally:
+            release.set()
+            await retired()
+        # No old worker or admission may lend BUSY to the next actual read.
+        started.clear()
+        release.clear()
+        pending = asyncio.create_task(StoreAdminReads(owner, timeout_ms=500).read(orders()))
         try:
             assert await asyncio.to_thread(started.wait, timeout_s())
-            assert await StoreAdminReads(owner, timeout_ms=1).read(orders()) is None
-            pending = asyncio.create_task(StoreAdminReads(owner, timeout_ms=500).read(orders()))
-            turn = asyncio.Event()
-            asyncio.get_running_loop().call_soon(turn.set)
-            await turn.wait()
             assert not pending.done()
             pending.cancel()
             with pytest.raises(asyncio.CancelledError):
                 await pending
         finally:
             release.set()
-            await blocked
+            try:
+                if not pending.done():
+                    await pending
+            finally:
+                await retired()
 
     before = changes(owner)
     asyncio.run(scenario())
@@ -153,7 +174,7 @@ def test_real_materialized_or_sql_failure_is_unavailable_without_write(
     before = changes(owner)
     if fault == "sql":
         with pytest.raises(AdminReadError, match=r"^ADMIN_READ_DATABASE_UNAVAILABLE$"):
-            asyncio.run(AdminReadRepository(owner).orders(RiskBook.LIVE, 1))
+            asyncio.run(AdminReadRepository(owner, timeout_ms=500).orders(RiskBook.LIVE, 1))
     assert read(StoreAdminReads(owner, timeout_ms=500), orders()) is None
     assert changes(owner) == before
 
@@ -162,7 +183,9 @@ def test_real_materialized_or_sql_failure_is_unavailable_without_write(
 def test_bounds_and_unsafe_request_are_refused(owner: WriterThread, bad: object) -> None:
     before = changes(owner)
     with pytest.raises(AdminReadError, match="LIMIT_REFUSED"):
-        asyncio.run(AdminReadRepository(owner).orders(RiskBook.LIVE, cast("int", bad)))
+        asyncio.run(
+            AdminReadRepository(owner, timeout_ms=500).orders(RiskBook.LIVE, cast("int", bad))
+        )
     assert (
         read(StoreAdminReads(owner, timeout_ms=500), orders().model_copy(update={"limit": bad}))
         is None
@@ -180,7 +203,7 @@ def test_uncomposed_and_closed_owner_never_claim_other_books(owner: WriterThread
     adapter = StoreAdminReads(owner, timeout_ms=500)
     before = changes(owner)
     with pytest.raises(AdminReadError, match="BOOK_REFUSED"):
-        asyncio.run(AdminReadRepository(owner).orders(RiskBook.PAPER, 1))
+        asyncio.run(AdminReadRepository(owner, timeout_ms=500).orders(RiskBook.PAPER, 1))
     assert read(adapter, orders(book=RiskBook.PAPER)) is None
     assert read(
         adapter, JournalTailRequest(v=1, request_id="j", verb="journal.tail", limit=1)
@@ -194,7 +217,7 @@ def test_full_frame_cap_refuses_actual_large_safe_order_rows(owner: WriterThread
     for index in range(500):
         observed(owner, client_id=f"entL00{index:026d}", order_id="A" * 512)
     before = changes(owner)
-    snapshot = asyncio.run(AdminReadRepository(owner).orders(RiskBook.LIVE, 500))
+    snapshot = asyncio.run(AdminReadRepository(owner, timeout_ms=500).orders(RiskBook.LIVE, 500))
     assert len(snapshot.rows) == 500
     with pytest.raises(WireError):
         encode_reply(

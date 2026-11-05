@@ -144,7 +144,7 @@ def test_journal_native_bounds_and_unsafe_request_copy_refuse_without_write(
 ) -> None:
     before = changes(owner)
     with pytest.raises(AdminReadError, match="LIMIT_REFUSED"):
-        asyncio.run(AdminReadRepository(owner).journal(cast("int", bad)))
+        asyncio.run(AdminReadRepository(owner, timeout_ms=500).journal(cast("int", bad)))
     assert (
         read(
             service.StoreAdminReads(owner, timeout_ms=500),
@@ -165,7 +165,7 @@ def test_full_frame_cap_never_truncates_actual_large_safe_metadata(owner: Writer
     for _index in range(500):
         append(owner, "A" * 512, component="B" * 512)
     before = changes(owner)
-    snapshot = asyncio.run(AdminReadRepository(owner).journal(500))
+    snapshot = asyncio.run(AdminReadRepository(owner, timeout_ms=500).journal(500))
     assert len(snapshot.rows) == 500
     with pytest.raises(WireError):
         encode_reply(

@@ -322,15 +322,22 @@ def test_start_needs_no_prior_login_and_preserves_core_account_lineage_through_v
             assert all(relay(frame).state is not SignInState.DONE_OK for frame in core.sent)
             assert all(relay(frame).expires_utc_ns is None for frame in core.sent)
             core.incoming.put_nowait(cancel())
-            core.incoming.put_nowait(
-                LinkFrame(LinkVerb.ACCOUNT_CHECK, AccountCheck(account_id=ACCOUNT))
+            await observed_held_control(
+                monkeypatch,
+                worker,
+                core,
+                task,
+                LinkFrame(LinkVerb.ACCOUNT_CHECK, AccountCheck(account_id=ACCOUNT)),
             )
-            with pytest.raises(owner.ControlWorkerError, match="unsupported_core_control"):
-                await task
             assert not has_pair(worker)
             assert (
                 connection.cancel_calls == 0
             )  # Already observed actual terminal DATA in this unit.
+            assert not task.done()
+            assert not core.closed.is_set()
+            worker.request_stop()
+            await worker.shutdown()
+            await task
         finally:
             if not task.done():
                 await stop(task)
@@ -339,7 +346,7 @@ def test_start_needs_no_prior_login_and_preserves_core_account_lineage_through_v
 
 
 @pytest.mark.parametrize("verb", [LinkVerb.ACCOUNT_CHECK, LinkVerb.SIGNOUT])
-def test_missing_status_and_logout_abis_close_without_inventing_a_wire_reply(
+def test_legacy_status_and_logout_hold_without_inventing_a_wire_reply(
     verb: LinkVerb,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -350,12 +357,27 @@ def test_missing_status_and_logout_abis_close_without_inventing_a_wire_reply(
             if verb is LinkVerb.ACCOUNT_CHECK
             else SignOut(account_id=ACCOUNT)
         )
-        core.incoming.put_nowait(LinkFrame(verb, body))
-        with pytest.raises(owner.ControlWorkerError, match="unsupported_core_control_abi"):
-            await worker.run()
-        assert core.closed.is_set()
-        assert transport.accounts == []
-        assert core.sent == []
+        task = asyncio.create_task(worker.run())
+        try:
+            await observed_held_control(monkeypatch, worker, core, task, LinkFrame(verb, body))
+            assert not task.done()
+            assert not core.closed.is_set()
+            assert transport.accounts == []
+            assert core.sent == []
+            assert worker.last_refusal == (
+                "status_operation_required"
+                if verb is LinkVerb.ACCOUNT_CHECK
+                else "logout_producer_held"
+            )
+            worker.request_stop()
+            await worker.shutdown()
+            await task
+            assert core.closed.is_set()
+            assert transport.accounts == []
+            assert core.sent == []
+        finally:
+            if not task.done():
+                await stop(task)
 
     run_unit(exercise())
 
@@ -522,14 +544,21 @@ def test_cancel_waits_for_genuine_terminal_cleanup_before_cancelling_start_reade
         assert not connection.reader_cancelled_before_cleanup
         connection.cancel_release.set()
         await connection.closed.wait()
-        core.incoming.put_nowait(
-            LinkFrame(LinkVerb.ACCOUNT_CHECK, AccountCheck(account_id=ACCOUNT))
+        await observed_held_control(
+            monkeypatch,
+            worker,
+            core,
+            task,
+            LinkFrame(LinkVerb.ACCOUNT_CHECK, AccountCheck(account_id=ACCOUNT)),
         )
-        with pytest.raises(owner.ControlWorkerError, match="unsupported"):
-            await task
         assert reader.cancelled()
         assert not connection.reader_cancelled_before_cleanup
         assert [relay(frame).state for frame in core.sent] == [SignInState.STARTING]
+        assert not task.done()
+        assert not core.closed.is_set()
+        worker.request_stop()
+        await worker.shutdown()
+        await task
 
     run_unit(exercise())
 
@@ -549,14 +578,21 @@ def test_early_cancel_does_not_discard_the_pending_attestd_session_id(
         assert not opening.cancelled()
         transport.release.set()
         await transport.connection.closed.wait()
-        core.incoming.put_nowait(
-            LinkFrame(LinkVerb.ACCOUNT_CHECK, AccountCheck(account_id=ACCOUNT))
+        await observed_held_control(
+            monkeypatch,
+            worker,
+            core,
+            task,
+            LinkFrame(LinkVerb.ACCOUNT_CHECK, AccountCheck(account_id=ACCOUNT)),
         )
-        with pytest.raises(owner.ControlWorkerError, match="unsupported"):
-            await task
         assert not opening.cancelled()
         assert transport.connection.cancel_calls == 1
         assert core.sent == []
+        assert not task.done()
+        assert not core.closed.is_set()
+        worker.request_stop()
+        await worker.shutdown()
+        await task
 
     run_unit(exercise())
 
@@ -962,3 +998,35 @@ if __name__ == "__main__":
     if sys.argv[1:] != ["--root-control-peer"]:
         raise SystemExit("explicit native root control peer mode required")
     _root_peer_fixture()
+
+
+async def observed_held_control(
+    monkeypatch: pytest.MonkeyPatch,
+    worker: owner.ControlWorker,
+    core: SyntheticCore,
+    task: asyncio.Task[None],
+    frame: LinkFrame,
+) -> None:
+    """Observe real dispatch return; no artificial failure, delay or cleanup."""
+    handled = asyncio.Event()
+    dispatch = worker._dispatch
+
+    async def observe(value: LinkFrame) -> None:
+        await dispatch(value)
+        if value is frame:
+            handled.set()
+
+    with monkeypatch.context() as change:
+        change.setattr(worker, "_dispatch", observe)
+        core.incoming.put_nowait(frame)
+        witness = asyncio.create_task(handled.wait())
+        try:
+            done, _ = await asyncio.wait({task, witness}, return_when=asyncio.FIRST_COMPLETED)
+            if task in done:
+                await task  # Preserve an unexpected real worker failure without translating it.
+                raise AssertionError("worker ended before held control was handled")
+            await witness
+        finally:
+            if not witness.done():
+                witness.cancel()
+            await asyncio.gather(witness, return_exceptions=True)

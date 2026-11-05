@@ -1,0 +1,65 @@
+[
+  {
+    "path": "tests/unit/service/test_actual_entry_engine.py",
+    "args": [
+      "check",
+      "--no-cache"
+    ],
+    "exit": 1,
+    "stdout": "unsorted-imports: [*] Import block is un-sorted or un-formatted\n  --> tests\\unit\\service\\test_actual_entry_engine.py:3:1\n   |\n 1 |   \"\"\"Actual ExecEngine/intake/risk/native TX1; plans and sender answers are explicit DATA.\"\"\"\n 2 |\n 3 | / from __future__ import annotations\n 4 | |\n 5 | | import asyncio\n 6 | | from dataclasses import replace\n 7 | | from typing import TYPE_CHECKING, cast\n 8 | |\n 9 | | import pytest\n10 | |\n11 | | from tests.unit.execution.test_engine import (\n12 | |     DEADLINE,\n13 | |     START_MONO,\n14 | |     AnsweringWrites,\n15 | |     NativePlans,\n16 | |     Orders,\n17 | |     native_engine,\n18 | |     snapshot_of,\n19 | | )\n20 | | from tests.unit.execution.test_native_tx1 import publication\n21 | | from tests.unit.execution.test_reservations_handoff import HandoffSource, handoff_rig\n22 | | from trader.execution.engine import ExecStatus\n23 | | from trader.risk.memory_store import EvaluationRequest, InvalidCommit, LifecycleApplied, RecheckRequest\n24 | | from trader.risk.reservations import Revoke\n25 | | from trader.sys.service.entry_admission import NativeEntryAdmission\n26 | | from trader_domain.clock import ManualClock\n27 | | from trader_domain.exec_ids import DispatchKey, DispatchPurpose\n28 | | from trader_domain.exec_machine import OrderState\n29 | | from trader_domain.outcomes import OutcomeClass\n30 | | from trader_domain.risk_intent import RiskBook\n31 | | from trader_domain.venue_models import OrderStatus, VenueScope\n32 | | from trader_domain.venues import venue_of\n   | |_________________________________________^\n33 |\n34 |   if TYPE_CHECKING:\n   |\nhelp: Organize imports\n   |\n22 | from trader.execution.engine import ExecStatus\n   - from trader.risk.memory_store import EvaluationRequest, InvalidCommit, LifecycleApplied, RecheckRequest\n23 + from trader.risk.memory_store import (\n24 +     EvaluationRequest,\n25 +     InvalidCommit,\n26 +     LifecycleApplied,\n27 +     RecheckRequest,\n28 + )\n29 | from trader.risk.reservations import Revoke\n   |\n\nline-too-long: Line too long (103 > 100)\n  --> tests\\unit\\service\\test_actual_entry_engine.py:23:101\n   |\n21 | from tests.unit.execution.test_reservations_handoff import HandoffSource, handoff_rig\n22 | from trader.execution.engine import ExecStatus\n23 | from trader.risk.memory_store import EvaluationRequest, InvalidCommit, LifecycleApplied, RecheckRequest\n   |                                                                                                     ^^^\n24 | from trader.risk.reservations import Revoke\n25 | from trader.sys.service.entry_admission import NativeEntryAdmission\n   |\n\ntyping-only-first-party-import: Move application import `trader_domain.clock.ManualClock` into a type-checking block\n  --> tests\\unit\\service\\test_actual_entry_engine.py:26:33\n   |\n24 | from trader.risk.reservations import Revoke\n25 | from trader.sys.service.entry_admission import NativeEntryAdmission\n26 | from trader_domain.clock import ManualClock\n   |                                 ^^^^^^^^^^^\n27 | from trader_domain.exec_ids import DispatchKey, DispatchPurpose\n28 | from trader_domain.exec_machine import OrderState\n   |\nhelp: Move into type-checking block\n\nline-too-long: Line too long (102 > 100)\n  --> tests\\unit\\service\\test_actual_entry_engine.py:71:101\n   |\n69 |                 source.world,\n70 |                 policy=replace(\n71 |                     source.world.policy, verdict_max_age_ns=source.world.policy.verdict_max_age_ns - 1\n   |                                                                                                     ^^\n72 |                 ),\n73 |             )\n   |\n\nline-too-long: Line too long (102 > 100)\n   --> tests\\unit\\service\\test_actual_entry_engine.py:122:101\n    |\n120 |                 source.world,\n121 |                 policy=replace(\n122 |                     source.world.policy, verdict_max_age_ns=source.world.policy.verdict_max_age_ns - 1\n    |                                                                                                     ^^\n123 |                 ),\n124 |             )\n    |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\unit\\service\\test_actual_entry_engine.py:133:13\n    |\n131 |         if change == \"rechecked\":\n132 |             assert successor is not None\n133 |             assert successor.answer.approval is not None and original.answer.approval is not None\n    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n134 |             assert successor.answer.approval.approval_hash != original.answer.approval.approval_hash\n135 |             assert plans.approved is not None\n    |\nhelp: Break down assertion into multiple parts\n    |\n132 |             assert successor is not None\n    -             assert successor.answer.approval is not None and original.answer.approval is not None\n133 +             assert successor.answer.approval is not None\n134 +             assert original.answer.approval is not None\n135 |             assert successor.answer.approval.approval_hash != original.answer.approval.approval_hash\n    |\n\nFound 6 errors.\n[*] 2 fixable with the `--fix` option (1 hidden fix can be enabled with the `--unsafe-fixes` option).\n",
+    "stderr": ""
+  },
+  {
+    "path": "tests/unit/service/test_actual_entry_engine.py",
+    "args": [
+      "format",
+      "--check",
+      "--no-cache"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "path": "src/trader/execution/engine.py",
+    "args": [
+      "check",
+      "--no-cache"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "path": "src/trader/execution/engine.py",
+    "args": [
+      "format",
+      "--check",
+      "--no-cache"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "path": "src/trader/risk/engine.py",
+    "args": [
+      "check",
+      "--no-cache"
+    ],
+    "exit": 1,
+    "stdout": "complex-structure: `prepare_entry` is too complex (19 > 12)\n   --> src\\trader\\risk\\engine.py:866:15\n    |\n865 |     @asynccontextmanager\n866 |     async def prepare_entry(self, intent: TradeIntent) -> AsyncIterator[PreparedEntry]:\n    |               ^^^^^^^^^^^^^\n867 |         \"\"\"Hold the native book admission lease around an uncommitted E11 entry.\n    |\n\ntoo-many-branches: Too many branches (19 > 12)\n   --> src\\trader\\risk\\engine.py:866:15\n    |\n865 |     @asynccontextmanager\n866 |     async def prepare_entry(self, intent: TradeIntent) -> AsyncIterator[PreparedEntry]:\n    |               ^^^^^^^^^^^^^\n867 |         \"\"\"Hold the native book admission lease around an uncommitted E11 entry.\n    |\n\ntoo-many-statements: Too many statements (53 > 50)\n   --> src\\trader\\risk\\engine.py:866:15\n    |\n865 |     @asynccontextmanager\n866 |     async def prepare_entry(self, intent: TradeIntent) -> AsyncIterator[PreparedEntry]:\n    |               ^^^^^^^^^^^^^\n867 |         \"\"\"Hold the native book admission lease around an uncommitted E11 entry.\n    |\n\nline-too-long: Line too long (102 > 100)\n   --> src\\trader\\risk\\engine.py:884:101\n    |\n882 |             # this latest receipt to the exact approval returned by its intake.\n883 |             while known is not None:\n884 |                 following = repository.lookup(RecheckRequest(original, known.records[-1].record_hash))\n    |                                                                                                     ^^\n885 |                 if following is None:\n886 |                     break\n    |\n\nline-too-long: Line too long (101 > 100)\n   --> src\\trader\\risk\\engine.py:896:101\n    |\n894 |                     read = await self._reread(original, bound[1])\n895 |                     if not isinstance(read, _Reading):\n896 |                         raise InvalidCommit(\"native retained entry cannot revalidate current inputs\")\n    |                                                                                                     ^\n897 |                     if repository._capture_root() is not read.root:  # noqa: SLF001\n898 |                         continue\n    |\n\nFound 5 errors.\n",
+    "stderr": ""
+  },
+  {
+    "path": "src/trader/risk/engine.py",
+    "args": [
+      "format",
+      "--check",
+      "--no-cache"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": ""
+  }
+]

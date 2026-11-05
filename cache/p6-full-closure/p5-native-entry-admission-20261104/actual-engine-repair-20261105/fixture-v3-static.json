@@ -1,0 +1,21 @@
+[
+  {
+    "args": [
+      "check",
+      "--no-cache"
+    ],
+    "exit": 1,
+    "stdout": "pytest-assert-in-except: Found assertion on exception `error` in `except` block, use `pytest.raises()` instead\n   --> tests\\unit\\service\\test_actual_entry_engine.py:193:13\n    |\n191 |             report = asyncio.run(engine.submit(intent, deadline_ns=DEADLINE))\n192 |         except InvalidCommit as error:\n193 |             assert \"native retained entry\" in str(error)\n    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n194 |         else:\n195 |             assert report.status is ExecStatus.REFUSED\n    |\n\nFound 1 error.\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "format",
+      "--check",
+      "--no-cache"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+]

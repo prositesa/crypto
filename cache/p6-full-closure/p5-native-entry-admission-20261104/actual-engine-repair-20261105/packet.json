@@ -1,0 +1,53 @@
+{
+  "source_head": "daacc7eb17a1f6d583ad82b65bcd2a79fe3ad4ca",
+  "original_pins": {
+    "src/trader/execution/engine.py": "64ab29f758f21ed6bf5503c3727e89173f56ee33541eaa8e2cecc4276fc64c58",
+    "src/trader/risk/engine.py": "db9dee7ac842a69a35ef0136a9eb8092d3fd64fca5fbda04d3b02c55417b2012",
+    "src/trader/risk/prepared.py": "9ea14f73b0f3f825a40faed9127e858a9f5be4bbd8918fa48a733678529e33c2",
+    "src/trader/sys/service/entry_admission.py": "c20636b2424276b46c9c1a8a6ce94fc97b7f9ba5d421bbc7ed954c52e5668538"
+  },
+  "candidate_pins": {
+    "src/trader/execution/engine.py": "076d85f55d8396965df5477225e47d4db0900137390195ce1c2a18a0f6465390",
+    "src/trader/risk/engine.py": "bf23d628f6437b6c774e67624bdf7ccf05c6b11f0e9a3c4936053c571c940f0a",
+    "tests/unit/service/test_actual_entry_engine.py": "d6df1e46b46fb2e0a174d6abf4ed606c9a72a4bb9f50191a40cd4227147d6f49"
+  },
+  "source_diff": [
+    {
+      "path": "src/trader/execution/engine.py",
+      "add": 11,
+      "delete": 9
+    },
+    {
+      "path": "src/trader/risk/engine.py",
+      "add": 35,
+      "delete": 1
+    }
+  ],
+  "newtest_lines": 172,
+  "all_source_test_lines": 228,
+  "native_runs": "NOT_RUN; Root causal baseline NEWtest only on actualPR94 then remedy",
+  "host_static": "Ruff+format6GREEN; strictmypy3GREEN (mypy-first.json)",
+  "preservation_proof": {
+    "ExecEngine": {
+      "all_other_methods_AST_unchanged": true,
+      "new_methods": [],
+      "all_original_admission_binding_commit_AST_exact": true
+    },
+    "RiskEngine": {
+      "all_other_methods_AST_unchanged": true,
+      "new_methods": [
+        "_retained_entry_root"
+      ],
+      "original_fresh_unit_branch_AST_exact": true
+    }
+  },
+  "prepared_and_entry_admission_source_unchanged": true,
+  "original_tests_changed": false,
+  "newtest_cases": 6,
+  "selectors": [
+    "tests/unit/service/test_actual_entry_engine.py::test_actual_engine_dispatches_the_exact_latest_rechecked_receipt_after_planning",
+    "tests/unit/service/test_actual_entry_engine.py::test_actual_governing_changes_during_plan_never_dispatch_or_acquire_a_stale_lease"
+  ],
+  "phase_closed": false,
+  "remaining_scope": "No finite TX1/wholeEngine ownership or installedruntime/gate/deployment claim; same-root commit CAS unchanged. Actual focused originaltests/native/causal/batch review required."
+}

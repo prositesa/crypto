@@ -1,0 +1,55 @@
+{
+  "schema": "independent-critical-source-review-v1",
+  "reviewer": "Codex e11_integrated_review / win-naji",
+  "goal": "Actual ExecEngine/Risk native entry ordering/current retained receipt repair",
+  "original_PR94_head": "daacc7eb17a1f6d583ad82b65bcd2a79fe3ad4ca",
+  "proposal_packet": "packet-v2.json",
+  "candidate_pins": {
+    "src/trader/execution/engine.py": "8ecfc98d4a5cddbe1c6d2197abdcb64ed80faaf6b7a38d6f6202cd60436dd505",
+    "src/trader/risk/engine.py": "bf23d628f6437b6c774e67624bdf7ccf05c6b11f0e9a3c4936053c571c940f0a",
+    "tests/unit/service/test_actual_entry_engine.py": "adc8b5539ffe924f3792d402324eb63ce05d697c5fd75dd9f162cbb04d793ba9"
+  },
+  "verdict": "CLOSED_BOUNDED_PROPOSAL_SOURCE_0_FINDINGS_SIZE_HELD_NATIVE_UNPROVEN",
+  "findings": [],
+  "scope_disposition": {
+    "repair_source_test_lines": 271,
+    "original_PR94_entire_goal_lines": 374,
+    "combined_lower_bound_before_new_coordination": 645,
+    "CORE400": "Combined actual PR94+repair remains SIZE_HELD. This source review does not authorize merge/artificial partition; prerequisite bridge must qualify genuinely on its own actual scope or combined work remain HELD."
+  },
+  "AST_preservation": {
+    "src/trader/execution/engine.py": {
+      "entire_other_module_AST_held": true,
+      "unchanged_methods": 21,
+      "only_changed_methods": [
+        "submit"
+      ]
+    },
+    "src/trader/risk/engine.py": {
+      "entire_other_module_AST_held": true,
+      "unchanged_methods": 31,
+      "only_changed_methods": [
+        "_retained_entry_root",
+        "prepare_entry"
+      ]
+    }
+  },
+  "critical_review": [
+    "ExecEngine retains original per-instrument lock/duplicate gate/ownership+intake recheck. All plan/source/TWAP awaits in _stored finish before exposing actual prepared lease. Planning uses exact intake rechecked approval and the admitted approval must still have that same approval_hash, same intent/origin/native provenance before synchronous TX1.",
+    "Risk.prepare_entry follows actual persisted EvaluationRequest\u2192RecheckRequest receipt chain under original book admission. Latest receipt is not reconstructed/fabricated from planner flags; refusals remain refusals. No speculative evaluate/recheck commit is added for a retained approval.",
+    "New retained-root check uses original _prior/request binding, actual same-source _reread/_bind and native snapshot/root. Requires known.after==current snapshot stamp, original owned-time expiry check not due, and complete original _moved governing inputs predicate unchanged (validity, limits/policy, working/kill, guard/ceiling, position/instrument/aggregate). It refuses unsafe/unreadable changes, never relabels a stale receipt as current.",
+    "Repeated root observations reject publication movement before issuing lease; root returned is exact reread root. Existing native commit_entry and _commit_known_entry compare actual prepared root again and under publication lock; original PreparedEntry seal/task/thread/registry/lifetime/fingerprint/request checks and retirement remain unchanged. No offload of native TX1 or new authority.",
+    "V2 retains original pre-plan K3 predicate in unchanged _stored, then rereads actual uncertainty after awaited planning AND admission source collection immediately before synchronous _commit. Final cap is stored.bounds.clock_uncertainty_ns, the SAME original captured bound, not potentially loosened current bounds. Plainint/None/bool/negative/overcap semantics match original guard.",
+    "All non-submit execution methods (21) and all non-prepare original RiskEngine methods (31) plus entire remaining module AST are exact. Existing _reread/_moved/_due/_prior/root/publication semantics are reused rather than replaced.",
+    "New seven real composition cases explicitly separate DATA plans/sender answers from actual RiskEngine/intake/Store/native TX1: stable/latest rechecked/clock-only root success; policy/expiry/financial movement strict refusal without writes/leases; uncertainty becoming unknown after await returns CLOCK_SKEW before TX1. Actual target/real venue/provider/clock-custody proof not inferred."
+  ],
+  "explicit_debt": [
+    "Native execution tests not run by author/Root yet at task dispatch; Root owns causal original-source baseline before adopting remedy. Source-only review is not proof of actual engine progress or500ms acceptance.",
+    "Latest-recheck-chain while traversal plus existing _prior rescan/receipt copies are history-sized synchronous work; no finite event-loop/source/Store/TX1 wait ownership or deadline bound established. Existing native _reread collection lacks this Engine deadline parameter, and source/refusal InvalidCommit may propagate. Full finite Engine composition remains OPEN.",
+    "Plan/market facts are collected before final retained source reread; original approval/plan envelope, deadline and downstream actual gate freshness/band protections remain unchanged and still required. This review does not assert continuously fresh market facts across arbitrary awaits or waive actual runtime producer/factory qualification.",
+    "Source and prepared-root publications remain guarded, but no new cross-thread source custody/runtime factory/deployment proof is supplied by test DATA.",
+    "Actual combined645SIZE_HELD/final current-main dependency inputs, original affected risk/execution/architecture oracles/full gate/integrated review/verified merge/release/phase5/6 remain OPEN."
+  ],
+  "performance": "No timing/budget/original test loosened; no native/wholephase/LIVE/paid/operational acceptance claimed.",
+  "review_execution": "Read-only actual base source/proposal/AST/hash/contracts inspection; no tracked edits, tests, native runs, gate restarts or branch mutations."
+}

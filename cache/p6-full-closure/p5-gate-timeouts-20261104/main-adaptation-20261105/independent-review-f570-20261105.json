@@ -1,0 +1,103 @@
+{
+  "schema": "independent-integrated-source-review-v1",
+  "reviewer": "Codex e11_integrated_review / win-naji",
+  "pr": 98,
+  "head": "f570718c88d5dcaac474b5d2f15b1cebdfd0bdbf",
+  "goal_base": "16a800f0e769251e4795a3d7b78c3c7e31061775",
+  "verdict": "CLOSED_BOUNDED_SOURCE_0_FINDINGS",
+  "scope": "P5a370 AMENDMENT5 section6 exact Settings/Clock deadline producer plus two original6000 HUMAN-only keys. No actual Bybit/gate factory or runtime authority binding.",
+  "all_tracked_diff": [
+    {
+      "file": "config/settings/defaults.export.toml",
+      "added": 4,
+      "removed": 0
+    },
+    {
+      "file": "docs/GLOSSARY.md",
+      "added": 1,
+      "removed": 0
+    },
+    {
+      "file": "docs/HANDOFF.md",
+      "added": 1,
+      "removed": 1
+    },
+    {
+      "file": "src/trader/config/keys.py",
+      "added": 17,
+      "removed": 0
+    },
+    {
+      "file": "src/trader/config/registry.py",
+      "added": 7,
+      "removed": 0
+    },
+    {
+      "file": "src/trader/sys/service/gate_timeouts.py",
+      "added": 64,
+      "removed": 0
+    },
+    {
+      "file": "tests/unit/config/test_defaults.py",
+      "added": 2,
+      "removed": 0
+    },
+    {
+      "file": "tests/unit/config/test_properties.py",
+      "added": 2,
+      "removed": 0
+    },
+    {
+      "file": "tests/unit/config/test_registry.py",
+      "added": 4,
+      "removed": 3
+    },
+    {
+      "file": "tests/unit/service/test_gate_timeouts.py",
+      "added": 127,
+      "removed": 0
+    }
+  ],
+  "changed_lines": 233,
+  "CORE400": "233<=400 complete goal inclgenerated export/HANDOFF; final currentbase/coordination remeasure required.",
+  "findings": [],
+  "plan_sha256": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+  "contract_review": [
+    "Exact original read_timeout_ms/write_timeout_ms default6000, classH/AI NEVER/HUMAN rows only; SYSTEM and AI writes rejected by existing namespace mechanism. No permission, signing or readwait/report substitution.",
+    "Borrows exact actual Settings object and the passed Clock; validates actual settings on construction and again per call. No fallback/defaulting on missing/malformed settings; configured positive strict integers<=existing config MAX_SAFE_INT only.",
+    "No constructor time sample; each deadline performs one fresh same-clock monotonic read and exact Python integer arithmetic. Requires plainint>=0 and shared read/write monotonic rollback fence, exceptions propagate.",
+    "Clock Protocol monotonic_ns declares arbitrary-origin integer with no MAX_NS/INT64 bound. Existing SBoxVerbClient/SboxClient deadline_ns is a local integer used for remaining time, not serialized by read_request_body/request_frame. Therefore exact now+ms*NS_PER_MS above2**63 is not a wire violation; no unsupported nanosecond ceiling or clamp should be invented.",
+    "Gate64 producer bytes match saved adaptation packet; test first report8000 oracle is actual Settings.values if registered otherwise actual deferred row.default. Missing both paths fails; no constant fallback, no report-key-absence assertion; future E11 promotion remains meaningful.",
+    "Global independent defaults/type fixtures add only the two keys. Namespace fixture retains original exact HUMAN authority loop plus explicit AM5 namespace. No unrelated typed defaults loosened."
+  ],
+  "generated_export_independent_check": {
+    "new_two_typed_values": [
+      "config.exec.gate.read_timeout_ms",
+      "config.exec.gate.write_timeout_ms"
+    ],
+    "all_new_values6000": true,
+    "all_old_leaf_typed_defaults_exact": true,
+    "export_sha256": "11a707ebf06122b660898c7f68b7db89b5f8d2734ef59484499ca25d151ce579"
+  },
+  "pins": {
+    "src/trader/sys/service/gate_timeouts.py": "2f309ee3ecbcf2a4f76aeeb863f316175b9fb23af0bc2ee819145f6bb28b716b",
+    "tests/unit/service/test_gate_timeouts.py": "8541cb1d52b38076fb4a806ad48c326b1cf158a0a56147186d499fc1fedfa593",
+    "src/trader/config/keys.py": "260f7bf63d9a8faf87def88e198d52190766ff2c11d7ccdf8401ec5627306424",
+    "src/trader/config/registry.py": "2df6be539081ece84d4be0eb8dbc1983fb38d3bccf904349039d860e33be50b2"
+  },
+  "explicit_limits_and_debt": [
+    "ManualClock/settings15 cases are DATA semantics, not proof of native SystemClock custody or installed service/Bybit factory binding. Composition must bind the SAME actual clock at producer and consumer; numerical monotonic values from another origin are not valid.",
+    "Borrowed Settings is a snapshot; refreshing configuration ownership belongs to actual composition. No cross-snapshot dynamic settings hot-reload claim.",
+    "Shared rollback field is synchronous and not locked across arbitrary concurrent threads; this source review certifies sequential same-owner calls, not cross-thread rollback serialization. Actual usage/thread identity must be qualified at composition.",
+    "Actual transport/source limits remain enforced by consumers; local deadline arithmetic creates no permission or approved budget/LIVE authority.",
+    "Original15 test cases preserved except first report fixture stage-aware adaptation; native focused/affected/global inputs pending, no returned result inferred."
+  ],
+  "native_status": "Root x864783 was RUNNING at dispatch. Reviewer ran no tests/gates/native/source edits.",
+  "remaining": [
+    "Actual new15+affected config/native/source identity qualification",
+    "Current-main integration with E11 exact HUMAN namespaces/default fixture union and all other dependencies",
+    "Required full gates/finalallfileSIZE/verifiedmerge/HANDOFF",
+    "Actual Bybit account/runtime factory and fresh per-event composition",
+    "Whole5/6 operational/release/deployment acceptance remainsOPEN; no LIVE/paid/runtime authority"
+  ]
+}

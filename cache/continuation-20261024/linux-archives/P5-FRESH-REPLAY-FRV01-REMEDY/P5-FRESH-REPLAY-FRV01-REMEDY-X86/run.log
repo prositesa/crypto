@@ -1,0 +1,8 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk/test_fresh_replay_derivation.py::test_inherited_public_replay_cannot_dispatch_to_hostile_new_checked_hook tests/unit/risk/test_fresh_replay_derivation.py::test_fresh_byte_replay_equals_original_public_reconstruction_and_reservation
+......                                                                   [100%]
+6 passed in 70.34s (0:01:10)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-04T23:30:46.957088+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 122684, "steps": {"snapshot": {"exit": 0, "seconds": 47.0, "tail": "{\"files\": 2046, \"directories\": 183, \"skipped\": 0}", "files": 2046, "directories": 183, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 72.3, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 6}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN P5-FRESH-REPLAY-FRV01-REMEDY-X86: pytest-B

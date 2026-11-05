@@ -1,0 +1,102 @@
+{
+ "label": "P5-ACTUAL-ENGINE-BASE-X86",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/service/test_actual_entry_engine.py::test_actual_engine_dispatches_the_exact_latest_rechecked_receipt_after_planning[rechecked]",
+  "failed: tests/unit/service/test_actual_entry_engine.py::test_actual_engine_dispatches_the_exact_latest_rechecked_receipt_after_planning[clock]",
+  "failed: tests/unit/service/test_actual_entry_engine.py::test_actual_governing_changes_during_plan_never_dispatch_or_acquire_a_stale_lease[config]",
+  "failed: tests/unit/service/test_actual_entry_engine.py::test_actual_governing_changes_during_plan_never_dispatch_or_acquire_a_stale_lease[expiry]",
+  "failed: tests/unit/service/test_actual_entry_engine.py::test_actual_governing_changes_during_plan_never_dispatch_or_acquire_a_stale_lease[financial]",
+  "failed: tests/unit/service/test_actual_entry_engine.py::test_actual_engine_keeps_k3_clock_check_current_after_awaited_plan"
+ ],
+ "started_utc": "2026-11-05T00:58:43.454827+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 163484,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 32.5,
+   "tail": "{\"files\": 2047, \"directories\": 183, \"skipped\": 0}",
+   "files": 2047,
+   "directories": 183,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 39.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 6,
+     "passed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_actual_entry_engine.py::test_actual_engine_dispatches_the_exact_latest_rechecked_receipt_after_planning[rechecked]",
+      "kind": "failed",
+      "fingerprint": "f08509710851d1572e2c0177ea858b58f6c142b7f45c42c9f63fd738e75ac5d9",
+      "lines": [
+       "E               assert None is not None"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_actual_entry_engine.py::test_actual_engine_dispatches_the_exact_latest_rechecked_receipt_after_planning[clock]",
+      "kind": "failed",
+      "fingerprint": "a37a6ef9e876d87cdf12e468972ec6cf029b725c3bb19bc2ae8a446268fcd249",
+      "lines": [
+       "E           AssertionError: assert <ExecStatus.REFUSED: 'REFUSED'> is <ExecStatus.RECORDED: 'RECORDED'>",
+       "E            +  where <ExecStatus.REFUSED: 'REFUSED'> = ExecutionReport(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', status=<ExecStatus.REFUSED: 'REFUSED'>, client_id=None, order_state=None, code=<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>).status",
+       "E            +  and   <ExecStatus.RECORDED: 'RECORDED'> = ExecStatus.RECORDED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_actual_entry_engine.py::test_actual_governing_changes_during_plan_never_dispatch_or_acquire_a_stale_lease[config]",
+      "kind": "failed",
+      "fingerprint": "70f5bc1f1169d1edcaf79b1c38db4516127351a496200828ebc7fdc4fa168757",
+      "lines": [
+       "E           Failed: DID NOT RAISE InvalidCommit"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_actual_entry_engine.py::test_actual_governing_changes_during_plan_never_dispatch_or_acquire_a_stale_lease[expiry]",
+      "kind": "failed",
+      "fingerprint": "70f5bc1f1169d1edcaf79b1c38db4516127351a496200828ebc7fdc4fa168757",
+      "lines": [
+       "E           Failed: DID NOT RAISE InvalidCommit"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_actual_entry_engine.py::test_actual_governing_changes_during_plan_never_dispatch_or_acquire_a_stale_lease[financial]",
+      "kind": "failed",
+      "fingerprint": "70f5bc1f1169d1edcaf79b1c38db4516127351a496200828ebc7fdc4fa168757",
+      "lines": [
+       "E           Failed: DID NOT RAISE InvalidCommit"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_actual_entry_engine.py::test_actual_engine_keeps_k3_clock_check_current_after_awaited_plan",
+      "kind": "failed",
+      "fingerprint": "b80d5b86deaed1bf32f5c85edc47a26d531bc9cdfb6faaeb7aa154f488d9f4ed",
+      "lines": [
+       "E           AssertionError: assert <ExecStatus.RECORDED: 'RECORDED'> is <ExecStatus.REFUSED: 'REFUSED'>",
+       "E            +  where <ExecStatus.RECORDED: 'RECORDED'> = ExecutionReport(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', status=<ExecStatus.RECORDED: 'RECORDED'>, client_id='manL00PX00DS7EDGXR5YZNP0AVDSVJG1', order_state=<OrderState.ACKED: 'ACKED'>, code=None).status",
+       "E            +  and   <ExecStatus.REFUSED: 'REFUSED'> = ExecStatus.REFUSED"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

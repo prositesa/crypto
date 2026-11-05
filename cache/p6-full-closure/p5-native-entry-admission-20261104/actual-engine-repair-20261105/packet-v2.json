@@ -1,0 +1,55 @@
+{
+  "candidate": "candidate-v2",
+  "candidate_pins": {
+    "src/trader/execution/engine.py": "8ecfc98d4a5cddbe1c6d2197abdcb64ed80faaf6b7a38d6f6202cd60436dd505",
+    "src/trader/risk/engine.py": "bf23d628f6437b6c774e67624bdf7ccf05c6b11f0e9a3c4936053c571c940f0a",
+    "tests/unit/service/test_actual_entry_engine.py": "adc8b5539ffe924f3792d402324eb63ce05d697c5fd75dd9f162cbb04d793ba9"
+  },
+  "source_diff": [
+    {
+      "path": "src/trader/execution/engine.py",
+      "add": 22,
+      "delete": 9
+    },
+    {
+      "path": "src/trader/risk/engine.py",
+      "add": 35,
+      "delete": 1
+    }
+  ],
+  "new_test_lines": 204,
+  "repair_only_all_source_test": 271,
+  "old6_test_function_AST_preserved": true,
+  "new_k3_case": "tests/unit/service/test_actual_entry_engine.py::test_actual_engine_keeps_k3_clock_check_current_after_awaited_plan",
+  "original_preplan_K3_AST_unchanged": true,
+  "final_K3_identical_predicate_with_exact_stored_bounds_cap": true,
+  "all_other_execution_methods_AST_unchanged": true,
+  "risk_v1_source_unchanged": true,
+  "original_PR94_scope": {
+    "merge_base": "51259f0c6c5c0f341c6f83c5a3996a47d0524a01",
+    "head": "daacc7eb17a1f6d583ad82b65bcd2a79fe3ad4ca",
+    "all_tracked_diff": [
+      {
+        "path": "docs/HANDOFF.md",
+        "add": 1,
+        "delete": 1
+      },
+      {
+        "path": "src/trader/sys/service/entry_admission.py",
+        "add": 135,
+        "delete": 0
+      },
+      {
+        "path": "tests/unit/service/test_entry_admission.py",
+        "add": 237,
+        "delete": 0
+      }
+    ],
+    "all_tracked_diff_total": 374
+  },
+  "combined_bridge_plus_repair_lower_bound_before_newcoord": 645,
+  "combined_size_disposition": "SIZE_HELD if combined scope>400; genuine existing bridge must qualify/merge first or Root explicitly retain HELD. No artificial split or wholephase claim.",
+  "native_runs": "NOT_RUN; Root first causal original-source baseline, then remedy; original version1 preserved",
+  "static": "Ruff/format6GREEN; projectstrictmypy3GREEN; final pinned stored-cap ruff/format2+mypy1GREEN",
+  "phase_closed": false
+}

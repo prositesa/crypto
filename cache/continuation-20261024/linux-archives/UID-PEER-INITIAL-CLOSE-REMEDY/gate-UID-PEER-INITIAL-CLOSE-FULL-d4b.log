@@ -2,3 +2,5 @@ gate UID-PEER-INITIAL-CLOSE-FULL-d4b: image trader-linux-test:c4c2f8cdce5c, logs
 started tools
 started pytest-A
 started pytest-B
+  - new pytest failed in leg A: tests/unit/execution/test_native_oms_outcome.py::test_actual_sql_failure_rolls_back_order_h1_effects_and_all_financial_steps[fill]
+RED UID-PEER-INITIAL-CLOSE-FULL-d4b: 1 strict finding(s); pytest-B {'passed': 47109, 'skipped': 1}; pytest-A {'failed': 1, 'passed': 47108, 'skipped': 1}; .cache/linux-gate/UID-PEER-INITIAL-CLOSE-FULL-d4b/run-0001

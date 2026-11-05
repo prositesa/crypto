@@ -1,0 +1,86 @@
+[
+  {
+    "path": "tests/unit/risk/test_snapshot_replay_scope.py",
+    "args": [
+      "check",
+      "--no-cache"
+    ],
+    "exit": 1,
+    "stdout": "pytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n  --> tests\\unit\\risk\\test_snapshot_replay_scope.py:59:9\n   |\n57 |         second = scope._decode_replayed_context(data, **refs)\n58 |         assert seen.calls == 1\n59 |         assert first[0] is not second[0] and first[1] is not second[1]\n   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n60 |         for pair in (first, second):\n61 |             assert pair[0] is not seen.pairs[0][0]\n   |\nhelp: Break down assertion into multiple parts\n   |\n58 |         assert seen.calls == 1\n   -         assert first[0] is not second[0] and first[1] is not second[1]\n59 +         assert first[0] is not second[0]\n60 +         assert first[1] is not second[1]\n61 |         for pair in (first, second):\n   |\n\npytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw\n  --> tests\\unit\\risk\\test_snapshot_replay_scope.py:92:46\n   |\n90 |         else:\n91 |             wrong[\"expected_record_bytes\"] += b\" \"\n92 |         with pytest.raises(ValueError, match=\"external|canonical\"):\n   |                                              ^^^^^^^^^^^^^^^^^^^^\n93 |             scope._decode_replayed_context(data, **wrong)\n94 |         scope._decode_replayed_context(data, **refs)\n   |\nhelp: Use a raw string or `re.escape()` to make the intention explicit\n\nno-slots-in-str-subclass: Subclasses of `str` should define `__slots__`\n   --> tests\\unit\\risk\\test_snapshot_replay_scope.py:98:7\n    |\n 98 | class NativeTextData(str):\n    |       ^^^^^^^^^^^^^^\n 99 |     def __hash__(self) -> int:\n100 |         raise AssertionError(\"subclass must never be used as a cache key\")\n    |\n\nFound 3 errors.\n[*] 1 fixable with the `--fix` option.\n",
+    "stderr": ""
+  },
+  {
+    "path": "tests/unit/risk/test_snapshot_replay_scope.py",
+    "args": [
+      "format",
+      "--check",
+      "--no-cache"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "path": "src/trader/risk/cash.py",
+    "args": [
+      "check",
+      "--no-cache"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "path": "src/trader/risk/cash.py",
+    "args": [
+      "format",
+      "--check",
+      "--no-cache"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "path": "src/trader/risk/durable_state.py",
+    "args": [
+      "check",
+      "--no-cache"
+    ],
+    "exit": 1,
+    "stdout": "unsorted-imports: [*] Import block is un-sorted or un-formatted\n  --> src\\trader\\risk\\durable_state.py:29:1\n   |\n27 |   \"\"\"\n28 |\n29 | / import hashlib\n30 | | from collections.abc import Iterator, Mapping\n31 | | from dataclasses import dataclass, replace\n32 | | from functools import cache\n33 | | from itertools import compress, islice\n34 | | from operator import is_not\n35 | | from types import MappingProxyType\n36 | | from typing import ClassVar, Final, Literal\n37 | |\n38 | | from pydantic import ConfigDict, TypeAdapter\n39 | |\n40 | | from trader.risk.memory_store import (\n41 | |     AdmissionStamp,\n42 | |     AnchoredDecision,\n43 | |     AuditItem,\n44 | |     CashPublication,\n45 | |     ContextBinding,\n46 | |     DecisionReceipt,\n47 | |     DecisionRequest,\n48 | |     InvalidCommit,\n49 | |     PaperCashPublication,\n50 | |     RequestKey,\n51 | |     _Book,\n52 | |     _CashHold,\n53 | |     _ledger,\n54 | |     _model,\n55 | |     _receipt,\n56 | |     _request,\n57 | |     _Root,\n58 | |     _stamp,\n59 | | )\n60 | | from trader.risk.reservations import _reservation_from_replayed\n61 | | from trader_domain.canonical_json import canonical_bytes, loads_strict\n62 | | from trader_domain.risk_intent import IntentEffect, RiskBook\n63 | | from trader_domain.risk_ports import GateAnswer\n64 | | from trader_domain.risk_records import (\n65 | |     GENESIS_HASH,\n66 | |     RiskCheckRecord,\n67 | |     RiskEventRecord,\n68 | |     RiskStateRecord,\n69 | |     canonical_json,\n70 | |     verify_chain,\n71 | | )\n72 | | from trader.risk.replay_scope import _decode_replayed_context, _snapshot_replay_scope\n73 | | from trader_domain.risk_reservations import ReservationItem, ReservationLedger, ReservationSpec\n74 | | from trader_domain.risk_state import RiskState\n   | |______________________________________________^\nhelp: Organize imports\n   |\n59 | )\n60 + from trader.risk.replay_scope import _decode_replayed_context, _snapshot_replay_scope\n61 | from trader.risk.reservations import _reservation_from_replayed\n--------------------------------------------------------------------------------\n72 | )\n   - from trader.risk.replay_scope import _decode_replayed_context, _snapshot_replay_scope\n73 | from trader_domain.risk_reservations import ReservationItem, ReservationLedger, ReservationSpec\n   |\n\nFound 1 error.\n[*] 1 fixable with the `--fix` option.\n",
+    "stderr": ""
+  },
+  {
+    "path": "src/trader/risk/durable_state.py",
+    "args": [
+      "format",
+      "--check",
+      "--no-cache"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "path": "src/trader/risk/replay_scope.py",
+    "args": [
+      "check",
+      "--no-cache"
+    ],
+    "exit": 1,
+    "stdout": "raise-within-try: Abstract `raise` to an inner function\n   --> src\\trader\\risk\\replay_scope.py:100:13\n    |\n 98 |         detached = deepcopy(pair)\n 99 |         if detached is pair or detached[0] is pair[0] or detached[1] is pair[1]:\n100 |             raise ValueError(\"financial replay copy retained a private graph\")\n    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n101 |     except Exception:  # noqa: BLE001 - never expose pristine state after any failed copy\n102 |         frame.entry = None\n    |\n\nFound 1 error.\n",
+    "stderr": ""
+  },
+  {
+    "path": "src/trader/risk/replay_scope.py",
+    "args": [
+      "format",
+      "--check",
+      "--no-cache"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": ""
+  }
+]

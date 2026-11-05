@@ -1,0 +1,80 @@
+{
+ "label": "P5-FRESH-REPLAY-FRV01-BASELINE-X86",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/risk/test_fresh_replay_derivation.py::test_inherited_public_replay_cannot_dispatch_to_hostile_new_checked_hook[release-2]",
+  "failed: tests/unit/risk/test_fresh_replay_derivation.py::test_inherited_public_replay_cannot_dispatch_to_hostile_new_checked_hook[release-3]",
+  "failed: tests/unit/risk/test_fresh_replay_derivation.py::test_inherited_public_replay_cannot_dispatch_to_hostile_new_checked_hook[record-2]",
+  "failed: tests/unit/risk/test_fresh_replay_derivation.py::test_inherited_public_replay_cannot_dispatch_to_hostile_new_checked_hook[record-3]"
+ ],
+ "started_utc": "2026-11-04T23:26:10.814061+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 122656,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 28.5,
+   "tail": "{\"files\": 2046, \"directories\": 183, \"skipped\": 0}",
+   "files": 2046,
+   "directories": 183,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 49.2,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 4,
+     "passed": 2
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/risk/test_fresh_replay_derivation.py::test_inherited_public_replay_cannot_dispatch_to_hostile_new_checked_hook[release-2]",
+      "kind": "failed",
+      "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114",
+      "lines": [
+       "E       Failed: DID NOT RAISE ValueError"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_fresh_replay_derivation.py::test_inherited_public_replay_cannot_dispatch_to_hostile_new_checked_hook[release-3]",
+      "kind": "failed",
+      "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114",
+      "lines": [
+       "E       Failed: DID NOT RAISE ValueError"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_fresh_replay_derivation.py::test_inherited_public_replay_cannot_dispatch_to_hostile_new_checked_hook[record-2]",
+      "kind": "failed",
+      "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114",
+      "lines": [
+       "E       Failed: DID NOT RAISE ValueError"
+      ]
+     },
+     {
+      "id": "tests/unit/risk/test_fresh_replay_derivation.py::test_inherited_public_replay_cannot_dispatch_to_hostile_new_checked_hook[record-3]",
+      "kind": "failed",
+      "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114",
+      "lines": [
+       "E       Failed: DID NOT RAISE ValueError"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,119 @@
+{
+  "schema": "independent-integrated-source-native-review-v1",
+  "reviewer": "Codex e11_integrated_review / win-naji",
+  "actual_head": "532111c43814b777e1715b2c3a17d0ae8edbd067",
+  "whole_goal_base": "e3de93d0d4d7e7c97c9d1146ce5f5ff06deab4d8",
+  "verdict": "CLOSED_BOUNDED_FOUR_PRIMITIVE_SOURCE_NATIVE_0_NEW_FINDINGS_MAIN_DEPENDENCY_OPEN",
+  "scope": "Actual four UID1000 fork/prctl primitive cases plus strict postreap test-oracle repair. No production helper edits, Root UIDdrop/birth-window/installed-provider/PTTY/P0/full6 acceptance.",
+  "all_tracked_goal_diff": [
+    {
+      "file": "docs/HANDOFF.md",
+      "added": 21,
+      "removed": 11
+    },
+    {
+      "file": "tests/unit/deploy/test_brain_worker_parent_death.py",
+      "added": 325,
+      "removed": 0
+    }
+  ],
+  "whole_goal_changed_lines": 357,
+  "CORE400": "357<=400 on actual whole goal, including new325line test and HANDOFF21add11remove; not merely31line repair delta. Final integration/coordination remeasure required.",
+  "pins": {
+    "helper_sha256": "cd242f9f440fe1fe2b8180d9e747e22d15d9c49df0dbf30271a1fc8c662621fc",
+    "helper_269_to532_byteexact": true,
+    "test_sha256": "4de565631c458797a850b980e2467a42e4624a72009bde5aa9a52460b5f1eba9",
+    "frozen_archive_sha256": "050815aca6358bab7d80e699d3a53b2da41c4e68bb79c5b5ed00680f5c6805c7",
+    "frozen_archive_verified_now": true
+  },
+  "findings": [],
+  "cleanup_oracle_assessment": [
+    "FileNotFoundError for optional proc task-children census is no longer an implicit assertion failure; all other proc read/parse/permission errors remain errors. There is NO empty-success fallback.",
+    "Existing positive-PID/pidfd ownership, parent-before-worker reap, native SIGKILL/exit raw waitpid statuses, launch markers, bounded pipe/pidfd waits and FD census remain. ESRCH never substitutes for waitpid.",
+    "After all known/discovered children are killed and positively reaped, waitpid(-1,WNOHANG) must raise ChildProcessError with exact errno.ECHILD. A live unknown child returns(0,0) and fails; an unexpected exited child returns(pid,status) and also fails. Thus a missing proc census cannot create false GREEN for a remaining waitable child.",
+    "Current four repaired native runs complete original body/strict cleanup/receipt assertions and prove kernel no-child state for their isolated coordinator. Original ARM finally-ENOENT could mask earlier body errors, so those original4FAIL remain RED/unqualified, not retroactively treated as body passes.",
+    "Fresh isolated -I coordinator, UID1000, own SIGCHLD/default/subreaper/process session keep pytest parent unchanged. Original helper functions are actual ctypes prctl/getppid/setpgid checks, not emulated kernel or mocked peer facts."
+  ],
+  "known_failure_path_debt": "If a failure occurs before the parent reports a newly forked worker PID and the proc census is unavailable, ECHILD detects an unknown surviving/adopted child but does not itself identify/kill/reap it; the test still FAILS. Failure-path orphan cleanup/pre-report registration is not fully proved. This known debt is explicit and outside the bounded four successful primitive receipts; it remains required for full lifecycle/Root/P0 acceptance. No general all-failure cleanup guarantee.",
+  "actual_native_evidence": [
+    {
+      "label": "P6-PARENT-DEATH-FIRST",
+      "platform": "X86",
+      "head": "269070b70e4b1d06855a9efd395f591d68a2da47",
+      "outcomes": {
+        "passed": 4
+      },
+      "log_sha256": "0ddc342167b08c3b35b9e2670e361ab5887aba00587f630b069dc85ca9907282",
+      "result_sha256": "20e1fab21c90751be1dbc6c3583537914b0d9df5be53cb759f014e224bd5e08d",
+      "qualified": true,
+      "archive_sha256": "35b67cf7c9d28091cd5e17c8d23283d74d1cdce251da6c1e17c0e9944f937ce4",
+      "machine": "x86_64",
+      "python": "3.14.8"
+    },
+    {
+      "label": "P6-PARENT-DEATH-FIRST",
+      "platform": "ARM-router",
+      "head": "269070b70e4b1d06855a9efd395f591d68a2da47",
+      "outcomes": {
+        "failed": 4
+      },
+      "log_sha256": "889f8a54abe2e3b83001cbd2b0c4289bd0d2c7861fb5b85d972457e4de6a57ad",
+      "result_sha256": "00a7f6d7d88f8ed16b0b99e4d53a771107001b02bff04e62be5c00aae57361a4",
+      "qualified": false,
+      "archive_sha256": "35b67cf7c9d28091cd5e17c8d23283d74d1cdce251da6c1e17c0e9944f937ce4",
+      "machine": "aarch64",
+      "python": "3.14.8"
+    },
+    {
+      "label": "P6-PARENT-ORACLE-REPAIR",
+      "platform": "X86",
+      "head": "532111c43814b777e1715b2c3a17d0ae8edbd067",
+      "outcomes": {
+        "passed": 4
+      },
+      "log_sha256": "30f2e2b619727bdd9786c1cc92f9e2fd6486c2ccb83815a926e66e35a194e59c",
+      "result_sha256": "1db7a1ae088beaf264694d3c8a109e4c85f5000d3d61af947a0974e6389bbcdf",
+      "qualified": true,
+      "archive_sha256": "050815aca6358bab7d80e699d3a53b2da41c4e68bb79c5b5ed00680f5c6805c7",
+      "machine": "x86_64",
+      "python": "3.14.8"
+    },
+    {
+      "label": "P6-PARENT-ORACLE-REPAIR",
+      "platform": "ARM-router",
+      "head": "532111c43814b777e1715b2c3a17d0ae8edbd067",
+      "outcomes": {
+        "passed": 4
+      },
+      "log_sha256": "ae9ec6c88d3a6025ff4697f2003c1e0ad6840f22a44f19a8ecf74fea58ef1e80",
+      "result_sha256": "4bc8ba89fbd52e0fcbe3d102bcda493b4322060ff23d63e34a4a5e1552879995",
+      "qualified": true,
+      "archive_sha256": "050815aca6358bab7d80e699d3a53b2da41c4e68bb79c5b5ed00680f5c6805c7",
+      "machine": "aarch64",
+      "python": "3.14.8"
+    }
+  ],
+  "router_projection_caveats": [
+    "ARM executed actual aarch64/Python3.14.8 official router-pytest on trader-test; policy projection2262 of frozen2263 excludes bootstrap.toml by pinned secret-name policy; no fullbootstrap/image acceptance.",
+    "Saved summary.head unknown is unmodified; external committed archive/source and actual projected packet before/after qualification is the bounded evidence basis.",
+    "ARM receipt verifies packetSHA6d611ee021b5cecc563d995d605f4f7b7bead4ebe599ab4ae63543f3dc64cd01 and remote_removed true; do not broaden to deployed production helper acceptance."
+  ],
+  "current_main_gap": {
+    "main": "603db28d24cd5ae4f7d35e4153a2bd3ec79db1b0",
+    "helper_sha256": "1e00ebf3cb8a516d9b808e6dc00adab9af3849f3936ae237aa5eaa9677de0b32",
+    "accepted_helper_differs": true,
+    "missing_required_functions": [
+      "_worker_identity",
+      "_worker_shutdown"
+    ],
+    "disposition": "Actualmain currently has no required worker producer functions. Test-only main integration/merge cannot inherit frozen-branch passes until genuine helper dependency is integrated and current behavior/package/image inputs qualified. Do not rerun unchanged tests before resolving dependency. Unchanged individual _death_signal AST alone does not qualify missing producer inputs."
+  },
+  "remaining": [
+    "Genuine current-main P6 helper producer dependency, input identity and affected architecture/fullgate qualification",
+    "Failure-path pre-report unregistered-child cleanup debt",
+    "Actual Root birth/UIDdrop/death-signal-clearing/provider launch/roles/installation/P0/native target wholephase acceptance",
+    "Finalalltracked scope/verified main merge/release/deployment/HANDOFF/sharedmemory",
+    "Full5/6 closure cannot be claimed from these bounded4 passes; no LIVE/paid/production acceptance"
+  ],
+  "execution": "Read-only source/AST/archive/hash/saved-native evidence inspection; no tests/gates/restarts/edits to tracked files."
+}

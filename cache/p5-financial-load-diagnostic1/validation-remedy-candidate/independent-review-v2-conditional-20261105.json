@@ -1,0 +1,52 @@
+{
+  "schema": "independent-source-review-supplement-v1",
+  "reviewer": "SAME Codex e11_integrated_review independent child / win-naji",
+  "original_review": {
+    "head": "684c42d49b4d28cbbd70734057d56cc00a67f450",
+    "finding": "FRV-01",
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-financial-load-diagnostic1\\validation-remedy-candidate\\independent-review-684-20261105.json",
+    "sha256": "a8116b6a13bb31ecb0ddc4950e281e1aebfa730cf93ee7ac93c9c5d3520a8801",
+    "original_untouched": true
+  },
+  "actual_committed_test_head": "68f037d8f4a75236c5d22ba9368916b3cce1cb4c",
+  "actual_production_source_status": "STILL old684 unremedied during this review; no adoption/native remedy claim",
+  "proposed_source": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-financial-load-diagnostic1\\validation-remedy-candidate\\candidate-v2\\src\\trader_domain\\risk_replay.py",
+    "sha256": "3cffb1f3904ef73c745a129d7ac586edeeae78a0dcd489e19336ea65d89e87f9"
+  },
+  "test_pin": {
+    "path": "tests/unit/risk/test_fresh_replay_derivation.py",
+    "git_blob_sha256": "062843ace1b2cdb558cdb99cc88909044d0867b43d0c2b6c0c78f8e2d6b53f81",
+    "four_hostile_cases": "V2/V3 x wrong release/noncanonical record, actual reconstructed subclass asserted; hook calls must stay empty"
+  },
+  "verdict": "FRV01_CONDITIONALLY_CLOSED_BOUNDED_PROPOSED_SOURCE_ONLY",
+  "finding_disposition": "Proposed two fixed-class checked-stage invocations remove FRV01 virtual hook bypass. Closure is conditional on actual committed source equalling proposed hash and Root source identity/causal baseline/remedy native results. Original684 remains OPEN/unremedied. No new source finding.",
+  "AST_proof": {
+    "entire_module_except_two_public_replay_methods_exact_to684": true,
+    "V2_original_reconstruction_assignment_and_prior_body_exact": true,
+    "V3_original_reconstruction_assignment_and_prior_body_exact": true,
+    "V2_original_entire_checked_stage_exact_to684_and_pre684": true,
+    "V3_original_entire_checked_stage_exact_to684_and_pre684": true,
+    "all_external_anchor_keyword_AST_preserved": true,
+    "fixed_class_invocations": [
+      "DecisionContextV2._replay_checked(context, original release/record keywords)",
+      "DecisionContextV3._replay_checked(context, original release/record keywords)"
+    ]
+  },
+  "behavior_review": [
+    "Old684 inherited public replay reconstructed the same subclass then dispatched newly overridable _replay_checked, allowing it to skip unconditional release/record checks.",
+    "Proposed source retains type(self).from_bytes(self.to_bytes(), expected_context_hash=...) exactly and passes its reconstructed subclass as self into the trusted fixed-base checked body. It neither rejects subclasses nor substitutes another graph/type.",
+    "The trusted mandatory stage executes unchanged release/exact-record/canonical-record checks and StageB comparison before returning; the hostile new hook is never called. Existing deeper dynamic model methods/from_bytes behavior remains as before this goal.",
+    "New four-case test uses a real context, constructs each actual HostileV2/HostileV3 through inherited from_bytes, proves subclass type, supplies wrong external release or record, requires original ValueError message and verifies no hostile-hook invocation.",
+    "Only two original V2 expected-message regex literals were corrected for actual existing decoder messages; payloads and V3 checks unchanged. OriginalARM13PASS2FAIL remains preserved and is not upgraded by source review."
+  ],
+  "CORE400": "Actual test baseline68f full goal273 alltracked; proposed two public call changes add6 changed lines -> projected279 before later coordination/results. Recompute final actual goal diff, no excluded tracked files.",
+  "native_status": "NO tests/native/gates performed by reviewer. Root causal baseline new4+failed2 underway; do not infer outcome. Initial684 native15 is bounded/unqualified for FRV01 concern.",
+  "remaining": [
+    "Complete actual causal baseline on old source and preserve failure",
+    "Commit exact proposed remedy and qualify same actual fourproducer/test source",
+    "Root new4 and previously failed2 native plus affected/original semantic scopes as qualified",
+    "Actual500ms integration later; no performance claim from this review",
+    "Required current-main gates/final source identity/CORE400/integratedreview/verified merge/HANDOFF; whole5/6 OPEN"
+  ]
+}

@@ -1,0 +1,7 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_gate_timeouts.py tests/unit/config/test_defaults.py::test_every_registered_default_is_covered_by_a_decision_row tests/unit/config/test_registry.py::test_every_human_only_namespace_is_class_h_and_never_reached_by_an_ai tests/unit/config/test_properties.py::test_the_type_table_names_exactly_the_registered_keys tests/unit/config/test_export_and_scan.py::test_the_committed_example_equals_the_rendering_of_the_registry tests/unit/config/test_export_and_scan.py::test_the_example_values_equal_the_settings_defaults
+....................                                                     [100%]
+20 passed in 4.49s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-05T00:11:54.995808+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 103760, "steps": {"snapshot": {"exit": 0, "seconds": 23.2, "tail": "{\"files\": 2047, \"directories\": 183, \"skipped\": 0}", "files": 2047, "directories": 183, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 6.2, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 20}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}

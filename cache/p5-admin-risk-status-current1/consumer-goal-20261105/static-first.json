@@ -1,0 +1,44 @@
+[
+  {
+    "path": "src/trader/sys/service/admin_reads.py",
+    "args": [
+      "check",
+      "--no-cache"
+    ],
+    "exit": 1,
+    "stdout": "line-too-long: Line too long (101 > 100)\n   --> src\\trader\\sys\\service\\admin_reads.py:201:101\n    |\n199 |             checked = decode_request(encode_request(request))\n200 |             if not isinstance(\n201 |                 checked, (OrdersListRequest, FillsListRequest, JournalTailRequest, RiskStatusRequest)\n    |                                                                                                     ^\n202 |             ):\n203 |                 return None\n    |\n\nFound 1 error.\n",
+    "stderr": ""
+  },
+  {
+    "path": "src/trader/sys/service/admin_reads.py",
+    "args": [
+      "format",
+      "--check",
+      "--no-cache"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "path": "tests/unit/service/test_admin_risk_status.py",
+    "args": [
+      "check",
+      "--no-cache"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "path": "tests/unit/service/test_admin_risk_status.py",
+    "args": [
+      "format",
+      "--check",
+      "--no-cache"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+]

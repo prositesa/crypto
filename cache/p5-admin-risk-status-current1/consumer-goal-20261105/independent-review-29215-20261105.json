@@ -1,0 +1,65 @@
+{
+  "schema": "independent-integrated-source-review-v1",
+  "reviewer": "Codex e11_integrated_review / win-naji",
+  "pr": 97,
+  "head": "29215b80b86ec2edddde316e314f5f87cc22ede6",
+  "goal_base": "16a800f0e769251e4795a3d7b78c3c7e31061775",
+  "verdict": "CLOSED_BOUNDED_SOURCE_0_FINDINGS",
+  "scope": "Existing StoreAdminReads optional typed risk.status projection only. Actual NativeRiskSource/production service binding is separate and OPEN; inherited whole native-risk stack b94 stays805SIZE_HELD, including separate LiveAuthority.",
+  "all_tracked_diff": [
+    {
+      "file": "docs/HANDOFF.md",
+      "added": 1,
+      "removed": 1
+    },
+    {
+      "file": "src/trader/sys/service/admin_reads.py",
+      "added": 92,
+      "removed": 6
+    },
+    {
+      "file": "tests/unit/service/test_admin_risk_status.py",
+      "added": 161,
+      "removed": 0
+    }
+  ],
+  "changed_lines": 261,
+  "CORE400": "261<=400 complete goal inclHANDOFF; final actual base/coordination diff remeasure required. No file excluded.",
+  "findings": [],
+  "pins": {
+    "src/trader/sys/service/admin_reads.py": "6140d2f22d9747be38dc46d89337c28f13d308c52615975c674ca6caea6806d4",
+    "tests/unit/service/test_admin_risk_status.py": "79947fe4d4e2585c7a3928c7704aa7e10be62dde5a686b0ee585714e0fd27047"
+  },
+  "preservation": {
+    "original_order_fill_journal_helpers_AST_exact": {
+      "_text": true,
+      "_row": true,
+      "_order": true,
+      "_fill": true,
+      "_journal": true
+    },
+    "whole161line_risk_test_byteexact_b94": true,
+    "current_test_sha256": "79947fe4d4e2585c7a3928c7704aa7e10be62dde5a686b0ee585714e0fd27047"
+  },
+  "safety_review": [
+    "Optional absent/None producer answers unavailable; no default risk/ready/health/authority fact synthesized.",
+    "Whitelist projects only book/scope/venue/durable/status/day latch/trip count/last observed; no balances/limits/working-state reset/authority refs/secrets. Exact native type checks prevent accidental truthy strings/bools used as timestamps, missing facts fail unavailable.",
+    "Returned collection is exact nonempty tuple bounded by wire MAX_ROWS, scope/venue relationship is native enum consistent, duplicate book/scope/venue rows refuse; final encode_reply enforces public scalar/wire bounds.",
+    "Does not call RiskState validation/rebuild/evaluation, touching immutable state facts only; working limits/cash/ledger not rebuilt or modified.",
+    "Existing orders/fills/journal branches and exception/return behavior retained; risk as_of is read time from SAME WriterThread.clock using existing now(clock), not a claim of fresh engine observation. last_observed remains explicit.",
+    "No LiveAuthority/AuthorityState/control path added or replaced, no default consent or effects."
+  ],
+  "explicit_contract_debt": [
+    "RiskReadPort.states is synchronous inside async read; asyncio.timeout cannot preempt a blocking synchronous producer. This review DOES NOT certify bounded event-loop latency, actual Store worker offload, production owner capture or runtime binding. Genuine producer must satisfy nonblocking detached same-owner snapshot contract and separately qualify actual finite-service ownership.",
+    "Typed ActualStates tests are DATA/no-write controls, not native Engine/live authority producer proof. Exact RiskState instances/metadata do not authenticate source custody.",
+    "Only exposed fields are checked, intentionally avoiding rebuilding working limits; this is status projection, not complete financial/risk-state validation.",
+    "Producer owns detached snapshot/thread identity; concurrent mutation or cross-owner live graph cannot be claimed safe from this consumer alone."
+  ],
+  "native_status": "Root x86 newrisk+affected API selection was RUNNING at task dispatch; no result inferred. Reviewer ran no tests/gates/native.",
+  "remaining": [
+    "Actual focused/affected results/source identity",
+    "Actual NativeRiskSource/settings/Clock/runtime binding and sync producer boundedness",
+    "Broader full gate/finalallfileSIZE/verifiedmainmerge/HANDOFF/release",
+    "Whole5/6 acceptance remainsOPEN; no operational/LIVE claim"
+  ]
+}

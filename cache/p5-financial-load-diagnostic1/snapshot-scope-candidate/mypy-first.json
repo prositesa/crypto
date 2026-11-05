@@ -1,0 +1,16 @@
+{
+  "argv": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+    "-m",
+    "mypy",
+    "--cache-dir",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-financial-load-diagnostic1\\snapshot-scope-candidate\\mypy-cache",
+    "tests/unit/risk/test_snapshot_replay_scope.py",
+    "src/trader/risk/cash.py",
+    "src/trader/risk/durable_state.py",
+    "src/trader/risk/replay_scope.py"
+  ],
+  "exit": 1,
+  "stdout": "tests\\unit\\risk\\test_snapshot_replay_scope.py:34: error: Module \"trader.risk.replay_scope\" does not explicitly export attribute \"_full_decode\"  [attr-defined]\r\ntests\\unit\\risk\\test_snapshot_replay_scope.py:156: error: Argument 1 to \"submit\" of \"Executor\" has incompatible type \"Callable[[Callable[_P, _T], **_P], _T]\"; expected \"def (def _decode_replayed_context(data: bytes, *, expected_context_hash: str, expected_release_sha256: str, expected_record_bytes: bytes) -> tuple[DecisionContextV2 | DecisionContextV3, ReplayedDecision], bytes, /, **str, **str, **bytes) -> tuple[DecisionContextV2 | DecisionContextV3, ReplayedDecision]\"  [arg-type]\r\ntests\\unit\\risk\\test_snapshot_replay_scope.py:156: error: Argument 4 to \"submit\" of \"Executor\" has incompatible type \"**Anchors\"; expected \"str\"  [arg-type]\r\nFound 3 errors in 1 file (checked 4 source files)\r\n",
+  "stderr": ""
+}

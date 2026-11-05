@@ -1,0 +1,64 @@
+{
+  "original_head": "b863e2db12b14aad27ca17b9de119f404af5d2dd",
+  "original_pins": {
+    "src/trader/risk/cash.py": "db93a1113465d70378e3702892a42813b1cae7700466b0ade4cfd01c140339a5",
+    "src/trader/risk/durable_state.py": "c0cf16e043e3246d29f79d2f5cf9906e1f2490fb7e6d9c201647c89a25ad5e6c",
+    "src/trader_domain/risk_replay.py": "3cffb1f3904ef73c745a129d7ac586edeeae78a0dcd489e19336ea65d89e87f9"
+  },
+  "candidate_pins": {
+    "src/trader/risk/cash.py": "771f518beb675f5d1055ffc7005addd8f1c95db568b780aa643161677cc7a849",
+    "src/trader/risk/durable_state.py": "d3211eb43c2fba80b94b066c3e04cc245ede6e007d3224a1ff62600b9237eb14",
+    "src/trader/risk/replay_scope.py": "7cccd7e2c4eea9b593280b189686c88a2b46891770413edea7174a59b520c321",
+    "tests/unit/risk/test_snapshot_replay_scope.py": "aecd63d451993c8e0e4e0d18aa013c845972cee7946f5f9e5b76aac9387caf12"
+  },
+  "diff": [
+    {
+      "path": "src/trader/risk/cash.py",
+      "add": 1,
+      "delete": 1
+    },
+    {
+      "path": "src/trader/risk/durable_state.py",
+      "add": 9,
+      "delete": 8
+    },
+    {
+      "path": "src/trader/risk/replay_scope.py",
+      "add": 107,
+      "delete": 0
+    },
+    {
+      "path": "tests/unit/risk/test_snapshot_replay_scope.py",
+      "add": 213,
+      "delete": 0
+    }
+  ],
+  "all_source_test_diff": 339,
+  "CORE400_margin_before_coord": 61,
+  "proof": {
+    "src/trader/risk/cash.py": {
+      "ALL_original_functions_classes_AST_exact": true
+    },
+    "src/trader/risk/durable_state.py": {
+      "all_other_functions_classes_AST_exact": true,
+      "original_decode_body_AST_exact_inside_fresh_scope": true
+    }
+  },
+  "Domain_and_public_replay_untouched": true,
+  "reservations_standalone_unchanged": true,
+  "scope_only_site": "original decode_state synchronous body; new ContextVar/token/frame, ONEentry, no mutation append path wrapping",
+  "ownership": "same-thread AND native Token reset+renew Context identity, copiedContext fallback full original; finally active=False entryNone token reset",
+  "private_graph": "one pristine full-validation pair per exact nativebytes+ALL3anchors; fresh deepcopy on first+every hit; original fresh full fallback on copyexception/alias",
+  "key_guard": "exactbytes/str/str/bytes before keyhash/eq; owned nonexact newkey clears existingentry before fulllegacy; foreignContext doesnot mutate ownerframe",
+  "old_500ms_and_all_tests": "UNCHANGED",
+  "native_runs": "NOT_RUN; Root baseline/actual ARM500/original regressions/review required",
+  "host_static": "Ruff+format8GREEN; strictmypy4GREEN on actual b863 readonly1574-Python-input overlay; initial3testtyping findings retained/fixed without payload/assertion changes",
+  "selectors": [
+    "tests/unit/risk/test_snapshot_replay_scope.py"
+  ],
+  "case_count": 13,
+  "phase_closed": false,
+  "performance_acceptance": "UNPROVEN; no timing/budget changes or fullphase claim",
+  "final_static_input_hash_sweep_held": true,
+  "original_domain_CAS_held": true
+}

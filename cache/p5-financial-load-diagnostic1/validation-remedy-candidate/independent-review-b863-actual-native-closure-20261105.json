@@ -1,0 +1,135 @@
+{
+  "schema": "independent-integrated-review-supplement-v1",
+  "reviewer": "SAME Codex e11_integrated_review independent child / win-naji",
+  "actual_committed_remedy": "b863e2db12b14aad27ca17b9de119f404af5d2dd",
+  "source_sha256": "3cffb1f3904ef73c745a129d7ac586edeeae78a0dcd489e19336ea65d89e87f9",
+  "source_exact_to_conditionally_reviewed_v2": true,
+  "verdict": "FRV01_CLOSED_ACTUAL_SOURCE_AND_CAUSAL_NATIVE_0_OPEN_FINDINGS",
+  "scope": "Bounded fresh replay validation producer and FRV01 inherited-public replay regression only. This is not whole risk architecture, full phase acceptance or final merge readiness.",
+  "prior_reviews_preserved": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-financial-load-diagnostic1\\validation-remedy-candidate\\independent-review-684-20261105.json",
+      "sha256": "a8116b6a13bb31ecb0ddc4950e281e1aebfa730cf93ee7ac93c9c5d3520a8801"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-financial-load-diagnostic1\\validation-remedy-candidate\\independent-review-v2-conditional-20261105.json",
+      "sha256": "e50d80749e96f8708c52c4a646606bbcc0309f3d5fd546094efca2184cfa629e"
+    }
+  ],
+  "finding_disposition": {
+    "FRV-01": "CLOSED: actual committed public V2/V3 replay class-qualifies mandatory checked stage. Same reconstructed subclass/context and original keyword anchors retained; no subclass new-hook dispatch. Actual hostile cases fail on old source and pass on remedy on BOTH platforms."
+  },
+  "source_identity_proof": {
+    "risk_replay_exact_proposed_source": true,
+    "other_three_producers_exact_to684": true,
+    "semantic_test_exact68f_after_only_prior_twoV2regex_repairs": true,
+    "original_public_reconstruction_and_entire_checked_stage_AST_held": "See prior actual/conditional AST proofs; exact source equality above adopts same proof, not new inference.",
+    "arithmetic_and_validation_tail_AST_held": "Original cash/reservation tails held on684 and unchanged in actual remedy."
+  },
+  "native_causal_evidence": [
+    {
+      "label": "P5-FRESH-REPLAY-FRV01-BASELINE",
+      "platform": "X86",
+      "head": "68f037d8f4a75236c5d22ba9368916b3cce1cb4c",
+      "source_identity_result": {
+        "head": "68f037d8f4a75236c5d22ba9368916b3cce1cb4c",
+        "exit": 1,
+        "source_unchanged": true,
+        "log_sha256": "23695406fffbdfdef202399b941356647eea58e676f7013a5bbbce482a3fcb1c",
+        "acceptance_exit": 1
+      },
+      "archive_sha256": "be87f277f3b1dadde0ad83981de731efaaedfa81b000583be262aeec3fc893e6",
+      "archive_verified_now": true,
+      "log_sha256": "23695406fffbdfdef202399b941356647eea58e676f7013a5bbbce482a3fcb1c",
+      "machine": "x86_64",
+      "python": "3.14.8",
+      "outcomes": {
+        "failed": 4,
+        "passed": 2
+      }
+    },
+    {
+      "label": "P5-FRESH-REPLAY-FRV01-BASELINE",
+      "platform": "ARM",
+      "head": "68f037d8f4a75236c5d22ba9368916b3cce1cb4c",
+      "source_identity_result": {
+        "head": "68f037d8f4a75236c5d22ba9368916b3cce1cb4c",
+        "exit": 1,
+        "source_archive_identity_held_before_after": true,
+        "literal_AST_preflight": true,
+        "selectors": [
+          "tests/unit/risk/test_fresh_replay_derivation.py::test_inherited_public_replay_cannot_dispatch_to_hostile_new_checked_hook",
+          "tests/unit/risk/test_fresh_replay_derivation.py::test_every_external_anchor_and_exact_byte_custody_remains_mandatory[context-2]",
+          "tests/unit/risk/test_fresh_replay_derivation.py::test_every_external_anchor_and_exact_byte_custody_remains_mandatory[bytes-2]"
+        ],
+        "log_sha256": "7f8b893c777653944f4bacec05bcc49a123ceb51c134f105fd1e56edbba680a0",
+        "phase_closed": false,
+        "state": "RED_OR_UNQUALIFIED"
+      },
+      "archive_sha256": "be87f277f3b1dadde0ad83981de731efaaedfa81b000583be262aeec3fc893e6",
+      "archive_verified_now": true,
+      "log_sha256": "7f8b893c777653944f4bacec05bcc49a123ceb51c134f105fd1e56edbba680a0",
+      "machine": "aarch64",
+      "python": "3.14.8",
+      "outcomes": {
+        "failed": 4,
+        "passed": 2
+      }
+    },
+    {
+      "label": "P5-FRESH-REPLAY-FRV01-REMEDY",
+      "platform": "X86",
+      "head": "b863e2db12b14aad27ca17b9de119f404af5d2dd",
+      "source_identity_result": {
+        "head": "b863e2db12b14aad27ca17b9de119f404af5d2dd",
+        "exit": 0,
+        "source_unchanged": true,
+        "log_sha256": "b334869d96b526a9d915fad13c9d3eacff7582c33c03284b2f76a73fab9707fe",
+        "acceptance_exit": 0
+      },
+      "archive_sha256": "c98edc979a5fa0163a9d6be051026cae3d2657d91a94ec9d040ee29a90d76d7b",
+      "archive_verified_now": true,
+      "log_sha256": "b334869d96b526a9d915fad13c9d3eacff7582c33c03284b2f76a73fab9707fe",
+      "machine": "x86_64",
+      "python": "3.14.8",
+      "outcomes": {
+        "passed": 6
+      }
+    },
+    {
+      "label": "P5-FRESH-REPLAY-FRV01-REMEDY",
+      "platform": "ARM",
+      "head": "b863e2db12b14aad27ca17b9de119f404af5d2dd",
+      "source_identity_result": {
+        "head": "b863e2db12b14aad27ca17b9de119f404af5d2dd",
+        "exit": 0,
+        "source_archive_identity_held_before_after": true,
+        "literal_AST_preflight": true,
+        "selectors": [
+          "tests/unit/risk/test_fresh_replay_derivation.py::test_inherited_public_replay_cannot_dispatch_to_hostile_new_checked_hook",
+          "tests/unit/risk/test_fresh_replay_derivation.py::test_fresh_byte_replay_equals_original_public_reconstruction_and_reservation"
+        ],
+        "log_sha256": "fc13c7825cc058bb8e6088df4791204771c611d048322b32ed7e56659e6db1ae",
+        "phase_closed": false,
+        "state": "FOCUSED_ONLY"
+      },
+      "archive_sha256": "c98edc979a5fa0163a9d6be051026cae3d2657d91a94ec9d040ee29a90d76d7b",
+      "archive_verified_now": true,
+      "log_sha256": "fc13c7825cc058bb8e6088df4791204771c611d048322b32ed7e56659e6db1ae",
+      "machine": "aarch64",
+      "python": "3.14.8",
+      "outcomes": {
+        "passed": 6
+      }
+    }
+  ],
+  "counts": "Actual remedy run is new4hostile+normal2 =6PASS each. Old source68f actual4FAIL2PASS each retained. No fresh19 claim, no combined-suite synthetic acceptance. Earlier15 ARM13PASS2V2regexFAIL(log5d58) preserved; those two original V2 expected-message literals repaired and passed on both old-source causal runs BEFORE production remedy.",
+  "other_acceptance": "Root separately reports unchanged original PR91 combined12 x86PASS at500ms on93709/log63ae1206; this bounded FRV review does not requalify that integration. Target same12 was RUNNING when task supplied; no result inferred here.",
+  "remaining": [
+    "Broader affected risk/original consumer/architecture checks on qualified actual source",
+    "Final current-main dependency integration/whole authoritative gate and original500ms target acceptance",
+    "Final all-file CORE400/source identity/integrated review/verified merge/current HANDOFF+shared memory",
+    "Full user-required5/6 closure including actual runtime/release/deployment remains OPEN; component passes cannot close phases"
+  ],
+  "reviewer_execution": "Read-only source/evidence/hash/AST qualification; no tests/native/gates/source edits by reviewer."
+}

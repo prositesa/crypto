@@ -1,0 +1,40 @@
+--- src/trader/execution/engine.py
+
++++ src/trader/execution/engine.py
+
+@@ -551,6 +551,17 @@
+
+             rechecked = await self._preconditions(intent)
+             if isinstance(rechecked, RiskCode):
+                 return ExecutionReport(key.intent_id, ExecStatus.REFUSED, code=rechecked)
++            # All plan/source/TWAP awaits precede the native prepared root pin.
++            # Admission then revalidates the retained approval before synchronous TX1.
++            stored = await self._stored(
++                GateOrigin(intent.origin.value),
++                rechecked,
++                key,
++                deadline_ns,
++                partial(self._entry_request, rechecked, deadline_ns),
++            )
++            if isinstance(stored, RiskCode):
++                return ExecutionReport(key.intent_id, ExecStatus.REFUSED, code=stored)
+             async with self._admission.admit(intent) as admitted:
+                 approved = admitted.approval
+                 if approved is None:
+@@ -573,15 +584,6 @@
+
+                     return ExecutionReport(
+                         key.intent_id, ExecStatus.REFUSED, code=RiskCode.CALC_FAILURE
+                     )
+-                stored = await self._stored(
+-                    GateOrigin(intent.origin.value),
+-                    approved,
+-                    key,
+-                    deadline_ns,
+-                    partial(self._entry_request, approved, deadline_ns),
+-                )
+-                if isinstance(stored, RiskCode):
+-                    return ExecutionReport(key.intent_id, ExecStatus.REFUSED, code=stored)
+                 refused = self._commit(admitted, approved, stored)
+                 if refused is not None:
+                     return refused

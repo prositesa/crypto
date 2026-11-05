@@ -1,0 +1,7 @@
+Financial snapshot decoding repeatedly revalidates the same immutable context and external anchors. Scope one private replay pair to the original synchronous `decode_state` call and return a fresh deep copy on every use; original cash, audit, structural and re-encoding checks remain intact.
+
+This draft depends on the pure replay producer `b863e2db1`. Its standalone change is 346 tracked lines including HANDOFF; the combined diff against main remains SIZE_HELD until that dependency merges. No full gate or phase acceptance is claimed.
+
+Validation: source review `008fc7` closed without findings; new 13 adversarial tests passed on x86 Docker and native aarch64 trader-test on exact source `95fffa740` / 2048-file archive `02ce35faa2aa`. Both before/after source checks passed and the router run was removed. Documentation-only checkpoint `9884f2393` retains the same four source blobs.
+
+The unchanged original 500ms witness, affected old oracles, whole gates, current-main integration and verified merge remain Root-owned. Evidence: `.cache/p5-financial-load-diagnostic1/snapshot-scope-candidate/native-results-95ff.json` and `.cache/continuation-20261024/linux-archives/P5-SNAPSHOT-SCOPE-95ff/`.

@@ -1,0 +1,184 @@
+{
+  "schema": "independent-integrated-source-native-review-supplement-v1",
+  "reviewer": "SAME Codex e11_integrated_review / win-naji",
+  "prior_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-financial-load-diagnostic1\\snapshot-scope-candidate\\independent-review-snapshot-scope-20261105.json",
+    "sha256": "008fc7baad92a91fdefdaacaf44842811e9cc0ffe120fd65d6740da99c75eeb7",
+    "preserved": true
+  },
+  "actual_snapshot_source": "95fffa74087bd4f581a8085d8227d75d0daa4256",
+  "actual_composed_source": "866fdbd4f7619851c5712a05c1553d373d16d821",
+  "later_docs_only_head": "a50511dd485fc586122f345b11943d17de5f9102",
+  "verdict": "CLOSED_BOUNDED_ACTUAL_SOURCE_NATIVE_0_FINDINGS_FULL_ACCEPTANCE_OPEN",
+  "source_qualification": {
+    "all_four_proposal_pins_exact_in_actual95ff_and866fd": true,
+    "whole_original251line_financial_test_byteexact93709": true,
+    "original_test_sha256": "bcdaaf06591c6507ce511233f9bb33f286ea85671c3635a52f8cc0094ef21bf1",
+    "original500ms_untouched": true,
+    "composed_delta_vs93709": [
+      "docs/HANDOFF.md",
+      "src/trader/risk/cash.py",
+      "src/trader/risk/durable_state.py",
+      "src/trader/risk/replay_scope.py",
+      "tests/unit/risk/test_snapshot_replay_scope.py"
+    ],
+    "later_a505_only_HANDOFF": true,
+    "adopted_AST_graph_ownership_proof": "Exact candidate identity adopts prior008fc7baadependent source proof without repeating or broadening it."
+  },
+  "actual_native_evidence": [
+    {
+      "label": "P5-SNAPSHOT-SCOPE-95ff",
+      "platform": "X86",
+      "source": "95fffa74087bd4f581a8085d8227d75d0daa4256",
+      "log_sha256": "4414c05076923d125d9556390269a2660c87aa540fa53880739e872fab9ee7b0",
+      "result_sha256": "84a70d6d397be1364640252484d187470e3d9517f0569f0b4cf6504bb7530196",
+      "archive_sha256": "02ce35faa2aa1ebfb9dfbd4f077b9d685f339c934695f5478ac362459a82c229",
+      "file_count": 2048,
+      "archive_verified_now": true,
+      "source_identity_receipt": {
+        "head": "95fffa74087bd4f581a8085d8227d75d0daa4256",
+        "exit": 0,
+        "source_unchanged": true,
+        "log_sha256": "4414c05076923d125d9556390269a2660c87aa540fa53880739e872fab9ee7b0",
+        "acceptance_exit": 0
+      },
+      "native_machine": "x86_64",
+      "native_python": "3.14.8",
+      "outcomes": {
+        "passed": 13
+      }
+    },
+    {
+      "label": "P5-SNAPSHOT-SCOPE-95ff",
+      "platform": "ARM",
+      "source": "95fffa74087bd4f581a8085d8227d75d0daa4256",
+      "log_sha256": "5ff98768c5d9bcfc5490d51fc06e3dfb10e2b9294f347d50ce57ad54f1f8b2d0",
+      "result_sha256": "a599eca8141fa92d4cc90121caffc7e5076aebbeef2b105f318fe1c55ab43095",
+      "archive_sha256": "02ce35faa2aa1ebfb9dfbd4f077b9d685f339c934695f5478ac362459a82c229",
+      "file_count": 2048,
+      "archive_verified_now": true,
+      "source_identity_receipt": {
+        "head": "95fffa74087bd4f581a8085d8227d75d0daa4256",
+        "exit": 0,
+        "source_archive_identity_held_before_after": true,
+        "literal_AST_preflight": true,
+        "selectors": [
+          "tests/unit/risk/test_snapshot_replay_scope.py"
+        ],
+        "log_sha256": "5ff98768c5d9bcfc5490d51fc06e3dfb10e2b9294f347d50ce57ad54f1f8b2d0",
+        "phase_closed": false,
+        "state": "FOCUSED_ONLY"
+      },
+      "native_machine": "aarch64",
+      "native_python": "3.14.8",
+      "outcomes": {
+        "passed": 13
+      }
+    },
+    {
+      "label": "P5-FINANCIAL-SNAPSHOT-COMPOSED-866fd",
+      "platform": "X86",
+      "source": "866fdbd4f7619851c5712a05c1553d373d16d821",
+      "log_sha256": "e63d78f6a98398251aaca4adba2ae08c89041e98e5c77f2aa053aaac5b51673f",
+      "result_sha256": "d893bb81ce734af921cceeb275f201194e145b9a5498138da812148f217a1328",
+      "archive_sha256": "54325349d63506e6ba50eea9b8b0315391d536b53dfe49f6b47594efa80128f1",
+      "file_count": 2049,
+      "archive_verified_now": true,
+      "source_identity_receipt": {
+        "head": "866fdbd4f7619851c5712a05c1553d373d16d821",
+        "exit": 0,
+        "source_unchanged": true,
+        "log_sha256": "e63d78f6a98398251aaca4adba2ae08c89041e98e5c77f2aa053aaac5b51673f",
+        "acceptance_exit": 0
+      },
+      "native_machine": "x86_64",
+      "native_python": "3.14.8",
+      "outcomes": {
+        "passed": 1
+      }
+    },
+    {
+      "label": "P5-FINANCIAL-SNAPSHOT-COMPOSED-866fd",
+      "platform": "ARM",
+      "source": "866fdbd4f7619851c5712a05c1553d373d16d821",
+      "log_sha256": "7b419b1b143045ae7a1253abf5aa0eca7f7c7ab8b7302da2227e4f041f90c4d5",
+      "result_sha256": "c6d9d5c0d6932d6bd0f3158b1dec7daa709d8324f19ad38035e2c8e62c004b93",
+      "archive_sha256": "54325349d63506e6ba50eea9b8b0315391d536b53dfe49f6b47594efa80128f1",
+      "file_count": 2049,
+      "archive_verified_now": true,
+      "source_identity_receipt": {
+        "head": "866fdbd4f7619851c5712a05c1553d373d16d821",
+        "exit": 0,
+        "source_archive_identity_held_before_after": true,
+        "literal_AST_preflight": true,
+        "selectors": [
+          "tests/unit/service/test_financial_read_wait.py::test_bounded_reads_match_legacy_and_zero_argument_native_fences_still_publish"
+        ],
+        "log_sha256": "7b419b1b143045ae7a1253abf5aa0eca7f7c7ab8b7302da2227e4f041f90c4d5",
+        "phase_closed": false,
+        "state": "FOCUSED_ONLY"
+      },
+      "native_machine": "aarch64",
+      "native_python": "3.14.8",
+      "outcomes": {
+        "passed": 1
+      }
+    }
+  ],
+  "official_new13_router": {
+    "source_files": 2048,
+    "packet_refused": 0,
+    "remote_removed": true,
+    "archive_sha256": "02ce35faa2aa1ebfb9dfbd4f077b9d685f339c934695f5478ac362459a82c229",
+    "metadata_head_unknown_preserved": "External source/archive identity receipts qualify exact actual tested snapshot, not synthesized Git metadata."
+  },
+  "finding_disposition": "No open finding on current pinned same-snapshot L1 producer: actual13 adversarial cases pass on BOTH native platforms; actual original failedpositive case now passes on BOTH platforms at unchanged native500ms wait/test body. This closes only that bounded focused source/native concern.",
+  "prior_limits_unchanged": [
+    "Exact nativebytes+allthreeexternalanchors and full initial validation; SAMEthread/nativeToken SAMEContext; no copied/escaped/nested/crosscall cache acquisition.",
+    "One entry only, every return clone including first, clear+fullfreshfallback on copyexception/topalias; finally inactive/entryNone/reset.",
+    "Deepcopy safety qualification is CURRENT closed JSON-decoded graph and pinned Pydantic2.13.5 recursive model copying, NOT a generic theorem from top-level identity. Future customcopy/mutableidentity/runtimecapability/callback schema additions require requalification.",
+    "PureDomain/public replay/all original math/audit/canonical/reencode/constructor checks retained; no authority or nativeClock/source custody inferred.",
+    "Old target11PASS1FAIL/logb79, earlier failure/diagnosticUNQUALIFIED logs and priorreviews remain preserved, not rewritten as GREEN.",
+    "Unchanged500ms testcase PASS means actual test/original wait assertions passed; it is NOT an absolute CPU time or complete runtime latency bound, nor fresh whole12/wholephase acceptance."
+  ],
+  "scope": {
+    "snapshot_goal_rows_vs_b863": [
+      {
+        "file": "docs/HANDOFF.md",
+        "added": 6,
+        "removed": 1
+      },
+      {
+        "file": "src/trader/risk/cash.py",
+        "added": 1,
+        "removed": 1
+      },
+      {
+        "file": "src/trader/risk/durable_state.py",
+        "added": 9,
+        "removed": 8
+      },
+      {
+        "file": "src/trader/risk/replay_scope.py",
+        "added": 107,
+        "removed": 0
+      },
+      {
+        "file": "tests/unit/risk/test_snapshot_replay_scope.py",
+        "added": 213,
+        "removed": 0
+      }
+    ],
+    "snapshot_all_tracked_changed_lines": 346,
+    "snapshot_source_test_lines": 339,
+    "standalone_goal": "346<=400 including current coordination on95ff; final metadata/source diff must be remeasured.",
+    "composed_status": "PR91 composition proof records927ALLtracked vs main/SIZE_HELD_DEPENDENT_WIP. CombinedPR sizes remain HELD; source/native review does not authorize artificial split or merge."
+  },
+  "remaining": [
+    "Broader affected43/original risk/execution/architecture suites and current-main dependency/source qualification",
+    "Required authoritative whole gates and final actual alltracked scope/independent integration/verified merges",
+    "Actual finite runtime/Store/Engine owner waiting, source binding/thread custody and release/deployment acceptance",
+    "Current HANDOFF/sharedmemory and user full5/6 closure cannot derive from focused component passes; no LIVE/paid acceptance"
+  ],
+  "execution": "Read-only actualGit/source/evidence/archive/hash qualification; no tests, native runs, gate restarts or tracked edits."
+}

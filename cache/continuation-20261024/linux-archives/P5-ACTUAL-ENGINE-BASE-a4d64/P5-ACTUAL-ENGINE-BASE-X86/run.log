@@ -1,0 +1,226 @@
+all slots are busy (other gates are running); waiting
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_actual_entry_engine.py
+.FFFFFF                                                                  [100%]
+=================================== FAILURES ===================================
+_ test_actual_engine_dispatches_the_exact_latest_rechecked_receipt_after_planning[rechecked] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_engine_dispatches_1')
+change = 'rechecked'
+
+    @pytest.mark.parametrize("change", ["stable", "rechecked", "clock"])
+    def test_actual_engine_dispatches_the_exact_latest_rechecked_receipt_after_planning(
+        tmp_path: Path, change: str
+    ) -> None:
+        with handoff_rig(tmp_path, requested_leverage=1) as risk:
+            clock = cast("ManualClock", risk.runtime.clock)
+            clock.advance_ns(START_MONO)
+            clock.step_utc_ns(-START_MONO)
+            intent = risk.world.intents[0]
+            orders = Orders(risk.runtime.journal, OrderState.SENT)
+            writes = AnsweringWrites(
+                VenueScope(book=intent.book, venue_id=venue_of(intent.venue), segment=intent.venue),
+                OutcomeClass.ACCEPTED,
+                snapshot_of(orders, OrderStatus.NEW),
+            )
+            engine, _unused_test_admission = native_engine(risk, writes, orders, intent)
+            engine._admission = NativeEntryAdmission(risk.runtime, risk.engine, publication(risk))
+            plans = InterleavedPlans(risk, change)
+            engine._plans = plans
+            repository = risk.durable.repository
+            original = repository.lookup(EvaluationRequest(intent))
+            assert original is not None
+            if change == "rechecked":
+                source = cast("HandoffSource", risk.engine._source)
+                source.world = replace(
+                    source.world,
+                    policy=replace(
+                        source.world.policy,
+                        verdict_max_age_ns=source.world.policy.verdict_max_age_ns - 1,
+                    ),
+                )
+            report = asyncio.run(engine.submit(intent, deadline_ns=DEADLINE))
+            assert report.status is ExecStatus.RECORDED
+            assert report.order_state is OrderState.ACKED
+            assert len(writes.calls) == plans.calls == 1
+            assert not repository._entry_leases
+            successor = repository.lookup(RecheckRequest(intent, original.records[-1].record_hash))
+            if change == "rechecked":
+>               assert successor is not None
+E               assert None is not None
+
+tests/unit/service/test_actual_entry_engine.py:145: AssertionError
+_ test_actual_engine_dispatches_the_exact_latest_rechecked_receipt_after_planning[clock] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_engine_dispatches_2')
+change = 'clock'
+
+    @pytest.mark.parametrize("change", ["stable", "rechecked", "clock"])
+    def test_actual_engine_dispatches_the_exact_latest_rechecked_receipt_after_planning(
+        tmp_path: Path, change: str
+    ) -> None:
+        with handoff_rig(tmp_path, requested_leverage=1) as risk:
+            clock = cast("ManualClock", risk.runtime.clock)
+            clock.advance_ns(START_MONO)
+            clock.step_utc_ns(-START_MONO)
+            intent = risk.world.intents[0]
+            orders = Orders(risk.runtime.journal, OrderState.SENT)
+            writes = AnsweringWrites(
+                VenueScope(book=intent.book, venue_id=venue_of(intent.venue), segment=intent.venue),
+                OutcomeClass.ACCEPTED,
+                snapshot_of(orders, OrderStatus.NEW),
+            )
+            engine, _unused_test_admission = native_engine(risk, writes, orders, intent)
+            engine._admission = NativeEntryAdmission(risk.runtime, risk.engine, publication(risk))
+            plans = InterleavedPlans(risk, change)
+            engine._plans = plans
+            repository = risk.durable.repository
+            original = repository.lookup(EvaluationRequest(intent))
+            assert original is not None
+            if change == "rechecked":
+                source = cast("HandoffSource", risk.engine._source)
+                source.world = replace(
+                    source.world,
+                    policy=replace(
+                        source.world.policy,
+                        verdict_max_age_ns=source.world.policy.verdict_max_age_ns - 1,
+                    ),
+                )
+            report = asyncio.run(engine.submit(intent, deadline_ns=DEADLINE))
+>           assert report.status is ExecStatus.RECORDED
+E           AssertionError: assert <ExecStatus.REFUSED: 'REFUSED'> is <ExecStatus.RECORDED: 'RECORDED'>
+E            +  where <ExecStatus.REFUSED: 'REFUSED'> = ExecutionReport(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', status=<ExecStatus.REFUSED: 'REFUSED'>, client_id=None, order_state=None, code=<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>).status
+E            +  and   <ExecStatus.RECORDED: 'RECORDED'> = ExecStatus.RECORDED
+
+tests/unit/service/test_actual_entry_engine.py:139: AssertionError
+_ test_actual_governing_changes_during_plan_never_dispatch_or_acquire_a_stale_lease[config] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_governing_changes_0')
+change = 'config'
+
+    @pytest.mark.parametrize("change", ["config", "expiry", "financial"])
+    def test_actual_governing_changes_during_plan_never_dispatch_or_acquire_a_stale_lease(
+        tmp_path: Path, change: str
+    ) -> None:
+        with handoff_rig(tmp_path, requested_leverage=1) as risk:
+            clock = cast("ManualClock", risk.runtime.clock)
+            clock.advance_ns(START_MONO)
+            clock.step_utc_ns(-START_MONO)
+            intent = risk.world.intents[0]
+            orders = Orders(risk.runtime.journal, OrderState.SENT)
+            writes = AnsweringWrites(
+                VenueScope(book=intent.book, venue_id=venue_of(intent.venue), segment=intent.venue),
+                OutcomeClass.ACCEPTED,
+                snapshot_of(orders, OrderStatus.NEW),
+            )
+            engine, _unused_test_admission = native_engine(risk, writes, orders, intent)
+            engine._admission = NativeEntryAdmission(risk.runtime, risk.engine, publication(risk))
+            engine._plans = InterleavedPlans(risk, change)
+>           with pytest.raises(InvalidCommit, match="native retained entry"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE InvalidCommit
+
+tests/unit/service/test_actual_entry_engine.py:173: Failed
+_ test_actual_governing_changes_during_plan_never_dispatch_or_acquire_a_stale_lease[expiry] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_governing_changes_1')
+change = 'expiry'
+
+    @pytest.mark.parametrize("change", ["config", "expiry", "financial"])
+    def test_actual_governing_changes_during_plan_never_dispatch_or_acquire_a_stale_lease(
+        tmp_path: Path, change: str
+    ) -> None:
+        with handoff_rig(tmp_path, requested_leverage=1) as risk:
+            clock = cast("ManualClock", risk.runtime.clock)
+            clock.advance_ns(START_MONO)
+            clock.step_utc_ns(-START_MONO)
+            intent = risk.world.intents[0]
+            orders = Orders(risk.runtime.journal, OrderState.SENT)
+            writes = AnsweringWrites(
+                VenueScope(book=intent.book, venue_id=venue_of(intent.venue), segment=intent.venue),
+                OutcomeClass.ACCEPTED,
+                snapshot_of(orders, OrderStatus.NEW),
+            )
+            engine, _unused_test_admission = native_engine(risk, writes, orders, intent)
+            engine._admission = NativeEntryAdmission(risk.runtime, risk.engine, publication(risk))
+            engine._plans = InterleavedPlans(risk, change)
+>           with pytest.raises(InvalidCommit, match="native retained entry"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE InvalidCommit
+
+tests/unit/service/test_actual_entry_engine.py:173: Failed
+_ test_actual_governing_changes_during_plan_never_dispatch_or_acquire_a_stale_lease[financial] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_governing_changes_2')
+change = 'financial'
+
+    @pytest.mark.parametrize("change", ["config", "expiry", "financial"])
+    def test_actual_governing_changes_during_plan_never_dispatch_or_acquire_a_stale_lease(
+        tmp_path: Path, change: str
+    ) -> None:
+        with handoff_rig(tmp_path, requested_leverage=1) as risk:
+            clock = cast("ManualClock", risk.runtime.clock)
+            clock.advance_ns(START_MONO)
+            clock.step_utc_ns(-START_MONO)
+            intent = risk.world.intents[0]
+            orders = Orders(risk.runtime.journal, OrderState.SENT)
+            writes = AnsweringWrites(
+                VenueScope(book=intent.book, venue_id=venue_of(intent.venue), segment=intent.venue),
+                OutcomeClass.ACCEPTED,
+                snapshot_of(orders, OrderStatus.NEW),
+            )
+            engine, _unused_test_admission = native_engine(risk, writes, orders, intent)
+            engine._admission = NativeEntryAdmission(risk.runtime, risk.engine, publication(risk))
+            engine._plans = InterleavedPlans(risk, change)
+>           with pytest.raises(InvalidCommit, match="native retained entry"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE InvalidCommit
+
+tests/unit/service/test_actual_entry_engine.py:173: Failed
+______ test_actual_engine_keeps_k3_clock_check_current_after_awaited_plan ______
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_engine_keeps_k3_cl0')
+
+    def test_actual_engine_keeps_k3_clock_check_current_after_awaited_plan(tmp_path: Path) -> None:
+        with handoff_rig(tmp_path, requested_leverage=1) as risk:
+            clock = cast("ManualClock", risk.runtime.clock)
+            clock.advance_ns(START_MONO)
+            clock.step_utc_ns(-START_MONO)
+            intent = risk.world.intents[0]
+            orders = Orders(risk.runtime.journal, OrderState.SENT)
+            writes = AnsweringWrites(
+                VenueScope(book=intent.book, venue_id=venue_of(intent.venue), segment=intent.venue),
+                OutcomeClass.ACCEPTED,
+                snapshot_of(orders, OrderStatus.NEW),
+            )
+            engine, _unused_test_admission = native_engine(risk, writes, orders, intent)
+            engine._admission = NativeEntryAdmission(risk.runtime, risk.engine, publication(risk))
+            plans = InterleavedPlans(risk, "uncertainty")
+            plans.uncertainty = cast("Uncertainty", engine._uncertainty)
+            engine._plans = plans
+            report = asyncio.run(engine.submit(intent, deadline_ns=DEADLINE))
+>           assert report.status is ExecStatus.REFUSED
+E           AssertionError: assert <ExecStatus.RECORDED: 'RECORDED'> is <ExecStatus.REFUSED: 'REFUSED'>
+E            +  where <ExecStatus.RECORDED: 'RECORDED'> = ExecutionReport(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', status=<ExecStatus.RECORDED: 'RECORDED'>, client_id='manL00PX00DS7EDGXR5YZNP0AVDSVJG1', order_state=<OrderState.ACKED: 'ACKED'>, code=None).status
+E            +  and   <ExecStatus.REFUSED: 'REFUSED'> = ExecStatus.REFUSED
+
+tests/unit/service/test_actual_entry_engine.py:199: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_actual_entry_engine.py::test_actual_engine_dispatches_the_exact_latest_rechecked_receipt_after_planning[rechecked]
+FAILED tests/unit/service/test_actual_entry_engine.py::test_actual_engine_dispatches_the_exact_latest_rechecked_receipt_after_planning[clock]
+FAILED tests/unit/service/test_actual_entry_engine.py::test_actual_governing_changes_during_plan_never_dispatch_or_acquire_a_stale_lease[config]
+FAILED tests/unit/service/test_actual_entry_engine.py::test_actual_governing_changes_during_plan_never_dispatch_or_acquire_a_stale_lease[expiry]
+FAILED tests/unit/service/test_actual_entry_engine.py::test_actual_governing_changes_during_plan_never_dispatch_or_acquire_a_stale_lease[financial]
+FAILED tests/unit/service/test_actual_entry_engine.py::test_actual_engine_keeps_k3_clock_check_current_after_awaited_plan
+6 failed, 1 passed in 36.98s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-05T00:58:43.454827+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 163484, "steps": {"snapshot": {"exit": 0, "seconds": 32.5, "tail": "{\"files\": 2047, \"directories\": 183, \"skipped\": 0}", "files": 2047, "directories": 183, "skipped": 0}, "install": {"exit": 0, "seconds": 3.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 39.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 6, "passed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_actual_entry_engine.py::test_actual_engine_dispatches_the_exact_latest_rechecked_receipt_after_planning[rechecked]", "kind": "failed", "fingerprint": "f08509710851d1572e2c0177ea858b58f6c142b7f45c42c9f63fd738e75ac5d9", "lines": ["E               assert None is not None"]}, {"id": "tests/unit/service/test_actual_entry_engine.py::test_actual_engine_dispatches_the_exact_latest_rechecked_receipt_after_planning[clock]", "kind": "failed", "fingerprint": "a37a6ef9e876d87cdf12e468972ec6cf029b725c3bb19bc2ae8a446268fcd249", "lines": ["E           AssertionError: assert <ExecStatus.REFUSED: 'REFUSED'> is <ExecStatus.RECORDED: 'RECORDED'>", "E            +  where <ExecStatus.REFUSED: 'REFUSED'> = ExecutionReport(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', status=<ExecStatus.REFUSED: 'REFUSED'>, client_id=None, order_state=None, code=<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>).status", "E            +  and   <ExecStatus.RECORDED: 'RECORDED'> = ExecStatus.RECORDED"]}, {"id": "tests/unit/service/test_actual_entry_engine.py::test_actual_governing_changes_during_plan_never_dispatch_or_acquire_a_stale_lease[config]", "kind": "failed", "fingerprint": "70f5bc1f1169d1edcaf79b1c38db4516127351a496200828ebc7fdc4fa168757", "lines": ["E           Failed: DID NOT RAISE InvalidCommit"]}, {"id": "tests/unit/service/test_actual_entry_engine.py::test_actual_governing_changes_during_plan_never_dispatch_or_acquire_a_stale_lease[expiry]", "kind": "failed", "fingerprint": "70f5bc1f1169d1edcaf79b1c38db4516127351a496200828ebc7fdc4fa168757", "lines": ["E           Failed: DID NOT RAISE InvalidCommit"]}, {"id": "tests/unit/service/test_actual_entry_engine.py::test_actual_governing_changes_during_plan_never_dispatch_or_acquire_a_stale_lease[financial]", "kind": "failed", "fingerprint": "70f5bc1f1169d1edcaf79b1c38db4516127351a496200828ebc7fdc4fa168757", "lines": ["E           Failed: DID NOT RAISE InvalidCommit"]}, {"id": "tests/unit/service/test_actual_entry_engine.py::test_actual_engine_keeps_k3_clock_check_current_after_awaited_plan", "kind": "failed", "fingerprint": "b80d5b86deaed1bf32f5c85edc47a26d531bc9cdfb6faaeb7aa154f488d9f4ed", "lines": ["E           AssertionError: assert <ExecStatus.RECORDED: 'RECORDED'> is <ExecStatus.REFUSED: 'REFUSED'>", "E            +  where <ExecStatus.RECORDED: 'RECORDED'> = ExecutionReport(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', status=<ExecStatus.RECORDED: 'RECORDED'>, client_id='manL00PX00DS7EDGXR5YZNP0AVDSVJG1', order_state=<OrderState.ACKED: 'ACKED'>, code=None).status", "E            +  and   <ExecStatus.REFUSED: 'REFUSED'> = ExecStatus.REFUSED"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/service/test_actual_entry_engine.py::test_actual_engine_dispatches_the_exact_latest_rechecked_receipt_after_planning[rechecked]
+  - failed: tests/unit/service/test_actual_entry_engine.py::test_actual_engine_dispatches_the_exact_latest_rechecked_receipt_after_planning[clock]
+  - failed: tests/unit/service/test_actual_entry_engine.py::test_actual_governing_changes_during_plan_never_dispatch_or_acquire_a_stale_lease[config]
+  - failed: tests/unit/service/test_actual_entry_engine.py::test_actual_governing_changes_during_plan_never_dispatch_or_acquire_a_stale_lease[expiry]
+  - failed: tests/unit/service/test_actual_entry_engine.py::test_actual_governing_changes_during_plan_never_dispatch_or_acquire_a_stale_lease[financial]
+  - failed: tests/unit/service/test_actual_entry_engine.py::test_actual_engine_keeps_k3_clock_check_current_after_awaited_plan
+RED P5-ACTUAL-ENGINE-BASE-X86: pytest-B: 7 finding(s)

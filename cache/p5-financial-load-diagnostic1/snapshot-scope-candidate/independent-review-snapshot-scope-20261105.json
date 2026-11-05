@@ -1,0 +1,68 @@
+{
+  "schema": "independent-critical-source-review-v1",
+  "reviewer": "Codex e11_integrated_review / win-naji",
+  "goal": "L1 same-snapshot private fresh replay reuse proposal",
+  "claim_main": "1d53c0a69",
+  "source_base": "b863e2db12b14aad27ca17b9de119f404af5d2dd",
+  "candidate_pins": {
+    "src/trader/risk/cash.py": "771f518beb675f5d1055ffc7005addd8f1c95db568b780aa643161677cc7a849",
+    "src/trader/risk/durable_state.py": "d3211eb43c2fba80b94b066c3e04cc245ede6e007d3224a1ff62600b9237eb14",
+    "src/trader/risk/replay_scope.py": "7cccd7e2c4eea9b593280b189686c88a2b46891770413edea7174a59b520c321",
+    "tests/unit/risk/test_snapshot_replay_scope.py": "aecd63d451993c8e0e4e0d18aa013c845972cee7946f5f9e5b76aac9387caf12"
+  },
+  "verdict": "CLOSED_BOUNDED_PROPOSAL_SOURCE_0_FINDINGS_NATIVE_UNPROVEN",
+  "findings": [],
+  "scope": "Only4 claimed paths: L1 replay_scope plus cash/durable aliases and213line adversarial tests. Pure Domain/public replay/reservations standalone untouched. Actual committed adoption/current-main dependency identity still Root responsibility.",
+  "source_diff": [
+    {
+      "path": "src/trader/risk/cash.py",
+      "add": 1,
+      "delete": 1
+    },
+    {
+      "path": "src/trader/risk/durable_state.py",
+      "add": 9,
+      "delete": 8
+    },
+    {
+      "path": "src/trader/risk/replay_scope.py",
+      "add": 107,
+      "delete": 0
+    },
+    {
+      "path": "tests/unit/risk/test_snapshot_replay_scope.py",
+      "add": 213,
+      "delete": 0
+    }
+  ],
+  "all_source_test_changed_lines": 339,
+  "CORE400": "339 before coordination;61 remaining, final actual ALLtracked scope must be measured including metadata/results and dependency integration.",
+  "preservation_proof": {
+    "all_original_cash_function_class_AST_exact": true,
+    "all_other_durable_function_class_AST_exact": true,
+    "entire_original_decode_body_AST_exact_inside_scope": true,
+    "pure_domain_source_original_hash": "3cffb1f3904ef73c745a129d7ac586edeeae78a0dcd489e19336ea65d89e87f9",
+    "pure_domain_candidate_absent": true,
+    "public_original_replay_untouched": true
+  },
+  "critical_review": [
+    "Proof key admits only exact native bytes/str/str/bytes and contains complete context bytes plus ALL independently supplied context/release/record anchors; subclasses take full original route before any key hashing/equality. A changed or invalid key clears the earlier entry before original validation.",
+    "First key requires original full _decode_replayed_context; no supplied public cache/proof argument, no bypass of actual StageB/math/approval/release/record checks for first validation. Every return including first is separately copied, and copy exception/top-level alias clears entry then returns another original FULL fresh validation.",
+    "Scope begins only around the original synchronous decode_state body; all original validate_json/_validate/canonical/reencode/constructor/equality checks remain exact. L1 cash/_receipt_anchor aliases use scope; all standalone/outside-scope calls use full Domain validation. No append/publication/clock/wait/budget/limits altered.",
+    "Ownership requires active frame, same thread identifier and native Context Token.reset success. Copied Context on same thread holds same frame but not its native token context; failure occurs before frame mutation and falls back original. Foreign-thread copy fails identity check. Renewed token restores outer binding correctly for ordinary nesting; finally activeFalse+entryNone+reset prevent escaped contexts reusing results.",
+    "Frame contains one key/pair only; miss evicts it before validating a new key and finally clears it. Local entry/pair/clone references create bounded constant transient copies, not a history-sized memo table. The complete context graph itself may grow with original evidence; no absolute memory/performance bound is claimed.",
+    "The pristine pair is only constructed from exact JSON bytes via fixed native V2/V3 base schemas, not from caller-owned models/callbacks. Current stored context/result model graph uses Pydantic/data containers and immutable native scalars; Rational stores numerator/denominator models, not mutable Fraction instances; PAPER source stores its original JSON strings. No custom domain __deepcopy__/arbitrary runtime callback payload found.",
+    "Pinned installed Pydantic2.13.5 BaseModel.__deepcopy__ recursively copies model __dict__/extras/private data. Under current closed decoded graph, mutable descendants are detached. Sharing immutable native primitives/enums/classes does not supply a mutable caller graph under the stated root-trust boundary.",
+    "No runtime secret/payload output, I/O, new authority/approval issuer or native-source claim. New tests intentionally count pure validator calls as DATA and preserve original financial corruption refusal."
+  ],
+  "deepcopy_qualification": "Top-level identity guards alone are NOT a general deep-alias theorem. Closure applies to current pinned JSON-decoded graph and Pydantic implementation. Future domain fields with custom __deepcopy__, identity-preserving mutable values, runtime capabilities or callbacks require renewed qualification; generic arbitrary Python graphs are not supported. Arbitrary monkeypatch/mutation of private trusted globals is not a remote JSON boundary.",
+  "test_source_review": "13 literal cases cover V2/V3 first/hit separation+returned mutation, all anchors/eviction, exact primitive subclasses, copied-active/foreign-thread/nested/escaped contexts, copyexception/topalias full fallback, and real snapshot cash-field corruption after same proof. No test/native/gate executed by reviewer; source tests are not actual ARM500 proof.",
+  "remaining": [
+    "Root adopt exact four pinned paths on qualified actual prerequisite/current-main source; remeasure final ALLtracked CORE400",
+    "Actual native adversarial tests, unchanged original cash/context/receipt/durable-state/risk oracles and affected architecture/current input checks",
+    "Actual original500ms ARM witness remains RED11P1F/logb79 until new evidence; cProfile649999/logb46 is UNQUALIFIED diagnosis, not acceptance",
+    "Required whole gates/review/verified merges/release/deploy/HANDOFF/sharedmemory",
+    "Full5/6 cannot close from component/proposal source review or focused passes; no native/performance/LIVE/paid acceptance inferred"
+  ],
+  "execution": "Read-only source/AST/hash/type/library-source inspection; no tracked edits, tests, gates or native execution."
+}

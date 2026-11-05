@@ -1,0 +1,73 @@
+"""Pinned real registered task tree, original router-pytest, no source mutations."""
+import ast
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+root = Path('C:/Users/NSDAA/CRYPTO').resolve()
+tree, archive = (Path(v).resolve() for v in sys.argv[1:3])
+label, *nodes = sys.argv[3:]
+assert (tree.is_relative_to(root) or tree == Path(
+    'C:/Users/NSDAA/.codex/worktrees/p6-status-intent/CRYPTO').resolve())
+assert archive.is_relative_to(root / '.cache')
+assert label.replace('-', '').isalnum() and nodes
+m = json.loads((archive / 'manifest.json').read_text(encoding='utf-8'))
+pins = m['files']
+
+def git(*args):
+    return subprocess.check_output(['git', *args], cwd=tree, text=True).strip()
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+assert Path(git('rev-parse', '--path-format=absolute', '--git-common-dir')).resolve() == root / '.git'
+
+def check():
+    return (git('rev-parse', 'HEAD') == m['head']
+            and not git('status', '--porcelain', '-uno')
+            and all(digest(tree / n) == h for n, h in pins.items())
+            and all(digest(archive / 'source' / n) == h for n, h in pins.items())
+            and digest(archive / 'source.zip') == m['archive_sha256'])
+
+assert check(), 'original Git HEAD/index/actual source/archive identity failure'
+for selector in nodes:
+    filename, _, suffix = selector.partition('::')
+    path = tree / filename
+    assert path.resolve().is_relative_to(tree) and path.is_file()
+    syntax = ast.parse(path.read_text(encoding='utf-8'))
+    if suffix:
+        name = suffix.split('[', 1)[0]
+        assert any(isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))
+                   and n.name == name for n in syntax.body)
+    for n in ast.walk(syntax):
+        if (isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)
+                and n.func.attr == 'parametrize' and n.args):
+            names = n.args[0]
+            if isinstance(names, ast.Constant) and isinstance(names.value, str):
+                values = names.value.split(',')
+            elif isinstance(names, (ast.Tuple, ast.List)):
+                values = [v.value for v in names.elts if isinstance(v, ast.Constant)]
+            else:
+                continue
+            assert 'request' not in [str(v).strip() for v in values]
+
+log = archive / (label + '.log')
+assert not log.exists(), 'never overwrite evidence'
+command = [sys.executable, '-I', str(tree / 'scripts/linux_gate.py'),
+           'router-pytest', '--leg', 'B', '--label', label, '--', *nodes]
+with log.open('w', encoding='utf-8') as handle:
+    done = subprocess.run(command, cwd=tree, stdout=handle, stderr=subprocess.STDOUT)
+held = check()
+record = {'head': m['head'], 'exit': done.returncode,
+          'source_archive_identity_held_before_after': held,
+          'literal_AST_preflight': True, 'selectors': nodes,
+          'log_sha256': digest(log), 'phase_closed': False,
+          'state': 'FOCUSED_ONLY' if done.returncode == 0 and held
+                   else 'RED_OR_UNQUALIFIED'}
+(archive / (label + '-result.json')).write_text(
+    json.dumps(record, indent=2), encoding='utf-8')
+print(json.dumps(record), flush=True)
+print(log.read_text(encoding='utf-8')[-5000:], flush=True)
+raise SystemExit(done.returncode if held else 1)

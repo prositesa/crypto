@@ -403,6 +403,10 @@ def lifecycle_files_data(
                 "admin_record_hash": human.record_hash,
                 "account_add_record_hash": addition.record_hash,
                 "previous_operation_record_hash": None,
+                "context_sha256": None,
+                "start_nonce": None,
+                "request": None,
+                "result": None,
             },
             strict=True,
         )

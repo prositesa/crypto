@@ -1,0 +1,265 @@
+--- a/src/trader_harness/supervisor/control_worker.py
++++ b/src/trader_harness/supervisor/control_worker.py
+@@ -4,7 +4,8 @@
+ Core and attestd mint different session identifiers; only one live pairing is
+ held. A terminal R7 VERIFYING never becomes DONE_OK, identity or STATUS evidence.
+ No account/HOME owner, credential reader, model selector or canary is invented.
+-AccountCheck/SignOut lack an executable paired ABI and close with a typed error.
++Correlated STATUS uses the existing paired ABI; official LOGOUT remains HELD.
++SignOut revokes only matching local account work and never claims credential logout.
+ Injected transports are unit composition, never native authentication evidence.
+ """
+ 
+@@ -25,6 +26,9 @@
+ from trader_domain.brain_ids import MAX_INT64, AccountId
+ from trader_domain.brain_specs import ProviderSpec, paste_code_accepted
+ from trader_domain.brain_wire import (
++    AccountCheck,
++    AccountStatusCheckV1,
++    AccountStatusReportV1,
+     DeviceCode,
+     LinkFrame,
+     LinkVerb,
+@@ -35,8 +39,10 @@
+     SignInStart,
+     SignInState,
+     SignInUrl,
++    SignOut,
+ )
+ from trader_harness.supervisor import attest_client
++from trader_harness.supervisor.account_control import AccountStatusClient
+ from trader_harness.supervisor.invocation import InvocationSession, InvocationSessionError
+ 
+ _ENDPOINT: Final = "/run/brain/attestd.sock"
+@@ -228,6 +234,10 @@
+     async def aclose(self) -> None: ...
+ 
+ 
++class StatusTransport(Protocol):
++    async def check(self, check: AccountStatusCheckV1) -> AccountStatusReportV1: ...
++
++
+ class SignInTransport(Protocol):
+     async def start(self, account_id: str) -> SignInConnection: ...
+ 
+@@ -406,6 +416,9 @@
+     last: RelayEvent | None = None
+     closing: asyncio.Task[None] | None = None
+     code_pending: bool = False
++    status: asyncio.Task[AccountStatusReportV1] | None = None
++    status_used: bool = False
++    status_check: AccountStatusCheckV1 | None = None
+ 
+ 
+ class ControlWorker:
+@@ -419,6 +432,7 @@
+         frame_timeout_ms: int,
+         cancel_timeout_ms: int,
+         transport: SignInTransport | None = None,
++        status_transport: StatusTransport | None = None,
+     ) -> None:
+         if type(session) is not InvocationSession or type(spec) is not ProviderSpec:
+             raise ControlWorkerError("native_control_session_required")
+@@ -445,6 +459,18 @@
+                 cancel_timeout_ms=cancel_timeout_ms,
+             )
+         )
++        self._status_transport = (
++            status_transport
++            if status_transport is not None
++            else AccountStatusClient(
++                hello,
++                self._spec,
++                session._clock,  # noqa: SLF001 - same actual authenticated session Clock.
++                frame_timeout_ms=frame_timeout_ms,
++                cancel_timeout_ms=cancel_timeout_ms,
++            )
++        )
++        self._status_debt = False
+         self._pair: _Pair | None = None
+         self._next: asyncio.Task[LinkFrame] | None = None
+         self._seen: set[str] = set()
+@@ -470,6 +496,8 @@
+                         tasks.add(pair.opening)
+                     elif pair.event is not None:
+                         tasks.add(pair.event)
++                if pair is not None and pair.status is not None:
++                    tasks.add(pair.status)
+                 done, _pending = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
+                 if stop in done:
+                     return
+@@ -567,6 +595,8 @@
+         local tasks settle. No account replacement or model retry is performed.
+         """
+         settled = await self._retire_task(pair.opening, self._frame_s + self._cancel_s)
++        if pair.status is not None and not await self._retire_task(pair.status, self._cancel_s):
++            settled = False
+         stream = pair.stream
+         if (
+             stream is None
+@@ -599,6 +629,9 @@
+         except (ValueError, TypeError):
+             raise ControlWorkerError("core_control_refused") from None
+         if frame.verb is LinkVerb.SIGNIN_START and type(body) is SignInStart:
++            if self._status_debt:
++                self.last_refusal = "status_cleanup_unconfirmed"
++                return
+             if self._pair is not None or body.session_id in self._seen:
+                 raise ControlWorkerError("signin_session_busy_or_replayed")
+             self._seen.add(body.session_id)
+@@ -620,6 +653,8 @@
+                 raise ControlWorkerError("signin_code_not_expected")
+             pair.code_pending = True
+             await pair.stream.code(body.code)
++        elif frame.verb in {LinkVerb.ACCOUNT_CHECK, LinkVerb.SIGNOUT}:
++            await self._account_control(frame.verb, body)
+         elif frame.verb is LinkVerb.SIGNIN_CANCEL and type(body) is SignInCancel:
+             if body.session_id in self._seen and (
+                 self._pair is None or self._pair.core_id != body.session_id
+@@ -628,12 +663,47 @@
+                 # It must never cancel a subsequent account's live session.
+                 self.last_refusal = "signin_retired_cancel_ignored"
+                 return
+-            self._owned(body.session_id)
++            await self._retire_status(self._owned(body.session_id))
+             await self._close_pair()
+         else:
+             # No existing Core failure frame for account.check/signout exists.
+             # A status or successful sign-out must never be fabricated for them.
+             raise ControlWorkerError("unsupported_core_control_abi")
++
++    async def _account_control(self, verb: LinkVerb, body: object) -> None:
++        if verb is LinkVerb.ACCOUNT_CHECK and type(body) is AccountStatusCheckV1:
++            pair = self._pair
++            if (
++                pair is None
++                or pair.core_id != body.session_id
++                or pair.account_id != body.account_id
++                or pair.last is None
++                or pair.last.state is not SignInState.VERIFYING
++                or pair.status_used
++                or self._status_debt
++            ):
++                self.last_refusal = "status_operation_refused"
++                return
++            pair.status_used = True
++            pair.status_check = body.model_copy(deep=True)
++            pair.status = asyncio.create_task(self._status_transport.check(body))
++        elif verb is LinkVerb.ACCOUNT_CHECK and type(body) is AccountCheck:
++            # Legacy DATA has no operation/context binding. Never borrow a proof.
++            self.last_refusal = "status_operation_required"
++        elif verb is LinkVerb.SIGNOUT and type(body) is SignOut:
++            # Core already revoked its local status/canary admission. Root has no
++            # genuine LOGOUT context yet: no credential success/ack is invented.
++            self.last_refusal = "logout_producer_held"
++            if self._pair is not None and self._pair.account_id == body.account_id:
++                await self._retire_status(self._pair)
++                try:
++                    await self._close_pair()
++                except ControlWorkerError:
++                    self.last_refusal = "logout_cleanup_unconfirmed"
++                else:
++                    self.last_refusal = "logout_producer_held"
++        else:
++            raise ControlWorkerError("account_control_body_refused")
+ 
+     def _owned(self, core_id: str) -> _Pair:
+         if self._pair is None or self._pair.core_id != core_id:
+@@ -668,11 +738,79 @@
+             )
+         )
+ 
++    async def _retire_status(self, pair: _Pair) -> None:
++        task = pair.status
++        if task is None:
++            return
++        # Clear ownership before any await: a late completion cannot publish.
++        pair.status = None
++        if not task.done():
++            self._status_debt = True
++            task.cancel()
++        if not await self._retire_task(task, self._cancel_s):
++            self._status_debt = True
++            pair.status = task  # Retain uncertain local ownership; never forget a live task.
++        if task.cancelled() or (task.done() and task.exception() is not None):
++            self._status_debt = True
++        if self._status_debt:
++            self.last_refusal = "status_cleanup_unconfirmed"
++
++    async def _advance_status(self, pair: _Pair) -> None:
++        task = pair.status
++        if task is None or not task.done():
++            return
++        pair.status = None
++        try:
++            report = task.result()
++        except (OSError, ValueError, RuntimeError, TimeoutError, asyncio.CancelledError):
++            self._status_debt = True
++            self.last_refusal = "status_cleanup_unconfirmed"
++            return
++        if self._pair is not pair or self._stop.is_set() or self._status_debt:
++            return
++        if (
++            type(report) is not AccountStatusReportV1
++            or pair.status_check is None
++            or (report.cli_version, report.tree_sha256)
++            != (self._spec.version_pin, self._spec.tree_sha256)
++            or (report.operation_id, report.context_sha256)
++            != (pair.status_check.operation_id, pair.status_check.context_sha256)
++            or (report.session_id, report.account_id, report.provider_id)
++            != (pair.core_id, pair.account_id, self._spec.provider)
++        ):
++            self._status_debt = True
++            self.last_refusal = "status_result_refused"
++            return
++        await self._session.send_control(LinkFrame(LinkVerb.STATUS_REPORT, report))
++        if self._pair is not pair or self._stop.is_set():
++            return
++        positive = report.signed_in is True and report.version_ok is True and report.reason is None
++        await self._session.send_control(
++            LinkFrame(
++                LinkVerb.SIGNIN_EVENT,
++                SignInEvent(
++                    session_id=pair.core_id,
++                    provider_id=self._spec.provider,
++                    account_id=pair.account_id,
++                    state=SignInState.DONE_OK if positive else SignInState.FAILED,
++                    url=None,
++                    user_code=None,
++                    needs_paste=False,
++                    expires_utc_ns=None,
++                    reason=None if positive else "CLI_ERROR",
++                ),
++            )
++        )
++        self._pair = None
++
+     async def _advance(self) -> None:
+         pair = self._pair
+         if pair is None:
+             return
+         try:
++            await self._advance_status(pair)
++            if self._pair is not pair:
++                return
+             if pair.stream is None and pair.opening.done():
+                 pair.stream = pair.opening.result()
+                 _identifier(pair.stream.session_id)
+@@ -740,6 +878,8 @@
+         pair = self._pair
+         if pair is None:
+             return
++        if pair.status is not None and not pair.status.done():
++            raise ControlWorkerError("status_cleanup_unconfirmed")
+         if pair.closing is None:
+             pair.closing = asyncio.create_task(self._cleanup(pair))
+         try:
+@@ -756,6 +896,8 @@
+         if self._closed:
+             return
+         try:
++            if self._pair is not None:
++                await self._retire_status(self._pair)
+             await self._close_pair()
+             if self._next is not None:
+                 self._next.cancel()

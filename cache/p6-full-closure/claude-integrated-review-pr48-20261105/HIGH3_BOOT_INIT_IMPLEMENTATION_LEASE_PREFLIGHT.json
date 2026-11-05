@@ -1,0 +1,45 @@
+{
+  "status": "READONLY_PROPOSED_LEASE_NO_SOURCE_AUTHORED",
+  "published_PR48": "4c1386f1efd689b21a1f80d6f506fc2323129d60",
+  "rootcause": "Actual AdminServerFactory settings-bound path requires SafetyRuntime.open_existing current kernelboot.ejl; its _preflight requires current file before constructor; producer provision_fresh has only test callers and forbids existing history/controlaudit. Fresh install and newboot therefore fail closed before Core server starts. Existing-only refusal is correct consumer behavior, missing lifecycle producer is actual gap.",
+  "source_pins": {
+    "src/trader/sys/service/admin_composition.py": "cb320c276eb1b10ee47d87980b622167343168b10c683bd8b1589748aadfa7c5",
+    "src/trader/sys/service/safety_runtime.py": "5d9001cdd6e824d1d5429f431b1ef9c1e86b603fe34f9afc541202ace96737d1",
+    "src/trader/sys/service/app.py": "bbf36d0eb7889cc2d379ec4632760f70dd527729c916415075a516a2b8fc98d5",
+    "src/trader/execution/ejournal.py": "103cf261851d0c50c35bf98b1c215d55f82f954f52b8aec379b26b61de740220",
+    "src/trader/sys/service/control_fallback.py": "93ab036bb22c31a91f4297683c95bbcdae5d3042ac055eab26f1768569688d64",
+    "src/trader/admin/audit/replay.py": "018226c50e2bdaf8f5fcdca457be1106201432c3813e65727233364cccf3553c",
+    "tests/unit/service/test_safety_runtime.py": "cbe7a8fc50a94b9097a589b1e0eff1eec905903a4bc8e3d76e707040f2e31d63",
+    "tests/unit/service/test_safety_admin_binding.py": "884ebf51b9acfefb9f47f1b69b3fa11d3b61e9b3250b3bccbd5e0048d091da5c"
+  },
+  "proposed_lease": [
+    "NEW src/trader/sys/service/safety_boot.py",
+    "src/trader/sys/service/app.py ONLY explicit provisioning CLI and startup invocation/lifetime",
+    "src/trader/sys/service/admin_composition.py ONLY native existing-state boot preparation before unchanged open_existing",
+    "NEW WHOLE tests/unit/service/test_safety_boot.py",
+    "NEW WHOLE tests/unit/service/test_safety_provision_entry.py"
+  ],
+  "untouched": "SafetyRuntime.open_existing/_preflight and current EmergencyJournal existing_only guards remain unchanged initially; producer reuses existing real allocator, ControlFallback.provision and JournalArchive. Existing9b703 fixture and all tests preserved. If native public APIs cannot meet ownership/witness contract, stop and request precise extension before any other edit.",
+  "contract": [
+    "Explicit initial-provision CLI is a real app.main path before market hub/private sessions/vault/listeners. It uses actual Settings, registered budgets, same native Store/Clock and owned private data path. Missing state never triggers implicit fresh initialization. Existing nonempty directory or durable control rows refuses without erase/repair. Parent directory ownership and nofollow/create identity must be proved.",
+    "Normal actualfactory calls native prepare-existing-boot: validate global control notes and real history/ownership first, replay/merge via retained SQL verified archive APIs before entry can reopen, preserve forensic/torn-tail witnesses and native flock. Unknown/foreign/malformed lineage refuses, never fabricate outcome/NOT_SENT or grant.",
+    "Allocate current actualkernelboot file using retained allocation/spare behavior under native ownership, then close producer handles and call original existing-only consumer. Keep sameClock/settings/writer generation bindings across handoff; concurrent startup/partial install/preallocation failure and process death need native lifecycle witnesses.",
+    "Retain previous journals/controlaudit unchanged except existing verified replay/archive protocol. No ad-hoc deletion/clear/reinit. Do not quietly activate retention deletion; reuse only configured verified archive retention with explicit owner disposition if added to goal. No authority/live restoration inferred from provision success."
+  ],
+  "causal_tests": [
+    "Real previousboot fixture via retained EmergencyJournal and ControlFallback APIs under same Store; choose separate syntacticallyvalid historical boot ID as fixture data while production consumer obtains actual current kernelboot. No patched positive Root/boot reader. Old actualfactory refuses missingcurrentfile; remedy validates/replays old and prepares current before native consumer.",
+    "Sameboot reopen idempotent; previousvalidprefix/controlnotes retained, replay actualSQL once/idempotent; entry remainsclosed until real existing recovery/authority path.",
+    "Explicit firstinit app.main executes actual no-network branch; verify real files and subsequent ordinary existing-only consumer. Secondprovision/nonempty/controlrows/corruption refusals preservebytes.",
+    "Native identity/symlink/foreignowner/spare/fullspace/partialpreallocation/lock/close-error and crash checkpoints preserve original witnesses and failclosed. All timing budgets unchanged; no nativeexecution yet."
+  ],
+  "limits": "No hardwall kernelIO promise. Complete initial/boot source contract may exceed old assistant cap; global Git PR cap withdrawn, no minification/slicing. Exactnumstat only after authorized draft. Wholephase acceptance and actual deploy/router actions remain separate mandatory work.",
+  "effective_plans": {
+    ".cache/p5-design/PLAN.md": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+    ".cache/si-design/PLAN.md": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+    ".cache/linux-design/PLAN.md": "39918b4daaacbcf41361c751b203d5510f044552c6d5f105a37810fe41c552da",
+    "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+    "docs/spec/readme-answers.md": "4c2e3ea473174063a3cfb8226199b87907963050daed80fbbac0960477131260"
+  },
+  "authority": "P5 E5 lines1278–1285; SC9.2 engineering clarification2351–2373 retaining prefix/forensic/fsync/flock/lineage/witness/refusal; P5 AM5 Core keyless exchange boundary, Q-SI3-1/A3 Core Linux vault retained until SI9; boot producer supplies no Root custody or SafeBoxSTATE authentication.",
+  "H2_separate": "Review also confirms ACCOUNT_CHECK/SIGNOUT Core frames reach runner ControlWorker unhandledelse -> teardown. Existing account.status protocol exists but no runner consumer; rootpolicyLOGOUT/REMOVE HELD. This is a separate actual control producer/consumer goal, not included boot-init lease."
+}

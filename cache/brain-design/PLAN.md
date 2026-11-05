@@ -309,6 +309,8 @@ In p0b (`/container/shell` as root):
     cat /proc/self/uid_map
     setpriv --reuid=1000 --regid=1000 --clear-groups python3 -I -c 'import socket;s=socket.socket(socket.AF_UNIX);s.connect("/run/p0/t.sock");print("connected")'
 
+Verified2026-11-05: P0 run1093ee8b is ACCEPTEDGREEN byRoot after actualtwo-container RouterOS run, nativeuid/gid1000:1000+identicalmaps, officialrouterUID1000judgeGREEN1/aarch64/Python3.14.8, matchingimage8ac719b8/sourcec672ea3f andreadonlyreceiptchain. Evidence p0-native-router-kit-20261105/run-1093ee8b-receipts/ROOT_FINAL_ACCEPTANCE.json. SelectPA-1 (SI4.4). MeasuredcrosspeerPID0/notvisible is a separate B6/SI9 process-identity integration debt; do not substitutePID1, inventbirth or weakenmandatoryproc/nativeidentitychecks. Usercleanupb4b170161 removedallactiveP0containers/veths/mountlists, evidencekept. P0hardwarepass doesnotcloseB6/SI9/phase6 orqualifyunrun sourcegates.
+
 Reading the result:
 - PASS: both uid_map lines are identical AND p0a prints `uid 1000, gid 1000`. The link uses SO_PEERCRED (C2).
 - FAIL: 65534, or the connect fails. The link uses the TLS fallback (C2).

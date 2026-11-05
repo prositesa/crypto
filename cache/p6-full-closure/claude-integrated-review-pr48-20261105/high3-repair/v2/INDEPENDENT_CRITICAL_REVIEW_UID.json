@@ -1,0 +1,40 @@
+{
+  "status": "CLOSED_BOUNDED_SOURCE_DELTA_ZERO_BLOCKING_FINDINGS_NATIVE_UNRUN",
+  "reviewer": "uid_peer_causal_repair",
+  "SOURCE_READY_sha256": "311a09f54cfeee63db098ec7239b748ee3608223681db52881a1d31eeb24baa3",
+  "FREEZE_sha256": "e6cb615eb0bff6ff4cdbbd28551395ea586f9cea62f8e457a1cd6b824b50ba89",
+  "all7pins": {
+    "src/trader/admin/audit/replay.py": "99cee4df1ddde07ff2c5d4f47abd5e1acdc5f85b259283bce4b5e0ebeb49bff5",
+    "src/trader/execution/ejournal.py": "f83433b6fe1a4e09375378454942fd0858f803db70e96617e9a116a41515a89e",
+    "src/trader/sys/service/admin_composition.py": "a4ba59e45d7880c067e7891b1265393f56cd15d3e87d9716278e97c36cf9bb93",
+    "src/trader/sys/service/app.py": "4dc8abef9546d39def330be64e06dfb8599baf1880af649b2f629d056f5d6d33",
+    "src/trader/sys/service/safety_boot.py": "1af2abbedd03619815c4963c3f7adbaf554a6cd06b636abc71711d942dba886a",
+    "tests/unit/service/test_safety_boot.py": "98c07149216bfd93d440f5b29fbaebe0de1861e78c5bbd7eba72c26bdc1448b4",
+    "tests/unit/service/test_safety_provision_entry.py": "b78a001ad4d216a8d9f963c4f70d216e4101819853d3ae39639479eae51e6c23"
+  },
+  "changed_only": [
+    "src/trader/execution/ejournal.py",
+    "tests/unit/service/test_safety_boot.py"
+  ],
+  "whole_added_deleted": 964,
+  "delta_added_deleted": 195,
+  "finding_disposition": {
+    "H3-CUSTODY-ONEUSE-01": "SOURCE_REMEDIED_PENDING_NATIVE; V1 OPEN302e andfrozen30bdd retained historical; newsource perinstance lock makes consume/close atomic across nativechecks andfdrelease"
+  },
+  "independent_proof": [
+    "Allother5 files byteexact V1. Old310lineboot test is exactbyteprefix, provision68 wholeunchanged, allold16case/oracles retained; new2paramrace cases18total.",
+    "EntireEJ moduleAST exact outsideJournalCustody. EntireJournalCustodyAST exact afterremoving only2independent threading.Lock initializations and3with_state guards. Original owner/type/inode/exclusiveflock checks/closefinally are unchanged.",
+    "Both construction routes initialize separate perinstance Lock before owning/takingduplicatedresources. _duplicate_from holdsstate arounddup+nativecheck; it unwindswith before outerexceptclose reacquires, no selfdeadlock.",
+    "take holdsstate across snapshots/nativefile_check/flock/clearingfields/return; concurrenttake seesconsumed onlyafterfirst transfer. close holdsSAMEmutex throughclear+actualFD/native-directory close, so it cannot invalidate an inprogresschecked transfer. NoLOCK_UN introduced, original duplicatedOFdflock continuous.",
+    "Racehelper uses2realthreads and actualprivatefile_check/fstat/close, boundedEvent observation withoutfabricatedsuccess orreading_state; witnesses take/take andtake/close, validatesexactkernelownedFDremainsopen andoneexpectedoutcome. Finally releasesgates andjoins futures, alias-awarecleanup closesone returnedowner."
+  ],
+  "test_cleanup_caveat": "UnsafeV1 witness intentionally creates no replacementFD betweenclose andtake release; helperdeduplicates aliased returnedowners. Before closing returnedFD in pathological unrelated externalFD reuse, stronger identity assertion would be conservative testhardening; current fixedsource checkedheldidentity before cleanup. This is not a new productionfinding or nativepass claim.",
+  "native_status": "UNRUN. Newsource closure is bounded static disposition only; actualV1concurrencywitness baseline+v2remedy must be qualified byRoot. Nativeoriginalfeaturebaseline2/whole18/affectedoldtests/fullgates/integratedreview/verifiedmerge pending.",
+  "carry_forward": [
+    "PriorV1 inventory/SQLreceipt/witness/forensic/idempotence/companion/newboot/sameboot/SAFETY_HELD/provision review reused on exactunchanged5inputs andunchangedotherEJAST.",
+    "Originalfactoryraiseoraclesremainexplicitdebt, no testweakened or passinginferred.",
+    "Root619096b correctedseventhlease clericalpath aftercacheauthoring; notretroactiveexact7preclaim. No phase/fullH3/P5/P6 acceptance."
+  ],
+  "findings": [],
+  "actions": "Read-only source/AST/hashreview+thiscacheJSON only. No tests/imports/Docker/native/source/HEAD/main/docs/memory edits."
+}

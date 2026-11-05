@@ -1,0 +1,972 @@
+--- a/src/trader/admin/audit/replay.py
++++ b/src/trader/admin/audit/replay.py
+@@ -13,10 +13,18 @@
+ import stat
+ import threading
+ from dataclasses import dataclass
++from pathlib import Path
+ from typing import TYPE_CHECKING, cast
+ 
+ from trader.admin.audit.audit import Audit, AuditContext, now
+-from trader.execution.ejournal import BOOT, MERGED_RESERVE_BYTES, MIB, StateDirectory
++from trader.execution.ejournal import (
++    BOOT,
++    MERGED_RESERVE_BYTES,
++    MIB,
++    EmergencyJournal,
++    JournalCustody,
++    StateDirectory,
++)
+ from trader.store.journal_db import DbJournal, key_text
+ from trader.store.repos.base import load_row
+ from trader.store.repos.models import DispatchRow
+@@ -34,7 +42,7 @@
+ from trader_domain.risk_records import GENESIS_HASH, canonical_json, plain_object
+ 
+ if TYPE_CHECKING:
+-    from pathlib import Path
++    from collections.abc import Callable
+ 
+     from trader.store.connection import WriterConnection
+     from trader.store.writer_thread import WriterThread
+@@ -267,7 +275,7 @@
+ 
+     def __init__(
+         self,
+-        directory: Path,
++        directory: Path | JournalCustody,
+         owner: WriterThread,
+         *,
+         owner_uid: int,
+@@ -284,14 +292,20 @@
+         self.capacity = prealloc_mb * MIB
+         self.owner, self.current_boot_id, self.retain_days = owner, current_boot_id, retain_days
+         self.replay = EmergencyReplay(owner, db_timeout_ms=db_timeout_ms)
+-        self._root = StateDirectory(directory, owner_uid)
++        if type(directory) is JournalCustody:
++            self._root, self._lock = directory.take(owner_uid)
++        else:
++            if not isinstance(directory, Path):
++                raise ValueError("archive native path or custody required")
++            self._root, self._lock = StateDirectory(directory, owner_uid), -1
++        directory = self._root.path
+         self._archive: StateDirectory | None = None
+-        self._lock = -1
+         self._counter = 0
+         self._merged_run: set[str] = set()
+         self._mutex = threading.RLock()
+         try:
+-            self._lock = self._root.acquire(".journal.lock")
++            if self._lock < 0:
++                self._lock = self._root.acquire(".journal.lock")
+             try:
+                 os.mkdir("archive", PRIVATE_DIRECTORY_MODE, dir_fd=self._root.fd)
+                 os.fsync(self._root.fd)
+@@ -307,6 +321,115 @@
+         if self._archive is None:
+             raise SinkFailureError("ARCHIVE_CLOSED")
+         return self._archive
++
++    def _boot_inventory(self, spare_files: int) -> tuple[set[str], set[str]]:
++        if type(spare_files) is not int or spare_files < 0:
++            raise ValueError("native spare count required")
++        self._root.check()
++        self._root.file_check(".journal.lock", self._lock)
++        fixed = {
++            ".journal.lock",
++            "archive",
++            "control-notes.ejc",
++            ".control-notes.head",
++            ".control-notes.lock",
++            *(f".spare-{i}.ejl" for i in range(spare_files)),
++        }
++        names = set(os.listdir(self._root.fd))  # noqa: PTH208 -- Pinned native FD.
++        if not fixed <= names:
++            raise SinkFailureError("BOOT_EXISTING_INVENTORY_REQUIRED")
++        journals = names - fixed
++        for name in journals:
++            _archive_name(name)
++        historical = {name for name in journals if name != self.current_boot_id + ".ejl"}
++        for name in os.listdir(self.directory.fd):  # noqa: PTH208 -- Pinned native FD.
++            if name.endswith(".merged.ejl"):
++                historical.add(_archive_name(name, suffix=".merged.ejl") + ".ejl")
++            elif ".raw-" not in name and not (
++                name.startswith(".copy-") and name.endswith(".pending")
++            ):
++                raise SinkFailureError("BOOT_ARCHIVE_INVENTORY_REFUSED")
++        if not journals and not historical:
++            raise SinkFailureError("BOOT_HISTORY_REQUIRED")
++        for i in range(spare_files):
++            name = f".spare-{i}.ejl"
++            fd = self._root.file(name, os.O_RDONLY)
++            try:
++                data = os.pread(fd, self.capacity + 1, 0)
++                self._root.file_check(name, fd)
++                if len(data) != self.capacity or any(data):
++                    raise SinkFailureError("BOOT_SPARE_REFUSED")
++            finally:
++                os.close(fd)
++        return journals, historical
++
++    def _verify_boot_sources(self, journals: set[str]) -> None:
++        for name in sorted(journals):
++            fd = self._open(self._root, name, writing=False)
++            if fd is None:
++                raise SinkFailureError("BOOT_HISTORY_CHANGED")
++            try:
++                data = self._read(self._root, name, fd, readonly=False, links=(1, 2))
++                original, _marker = self._original(name, data)
++                if not ej_chain_verify(original).verified:
++                    raise SinkFailureError("BOOT_CHAIN_REFUSED")
++                replay = self.replay.merge(name, original)
++                if not replay.verified or replay.unresolved_keys:
++                    raise SinkFailureError("BOOT_REPLAY_REFUSED")
++            finally:
++                os.close(fd)
++
++    def recover_existing(
++        self,
++        *,
++        spare_files: int,
++        validate_companions: Callable[[StateDirectory], None],
++    ) -> tuple[ArchiveReceipt, ...]:
++        """Whole existing inventory/replay checkpoint; no current creation or pruning.
++
++        The mandatory callback only aborts on actual companion custody/codec failure;
++        it supplies no permission. Unknown artifacts stay preserved and refuse.
++        """
++        with self._mutex:
++            journals, historical = self._boot_inventory(spare_files)
++            validate_companions(self._root)
++            self._verify_boot_sources(journals)
++            receipts = []
++            for name in sorted(historical):
++                self._root.file_check(".journal.lock", self._lock)
++                receipts.append(self.finish(name))
++            expected = {receipt.archive_name for receipt in receipts}
++            expected.update(receipt.raw_artifact for receipt in receipts if receipt.raw_artifact)
++            if set(os.listdir(self.directory.fd)) != expected:  # noqa: PTH208 -- Held native FD.
++                raise SinkFailureError("BOOT_UNRECEIPTED_ARTIFACT")
++            validate_companions(self._root)
++            self._root.file_check(".journal.lock", self._lock)
++            return tuple(receipts)
++
++    def prepare_current(
++        self,
++        *,
++        spare_files: int,
++        validate_companions: Callable[[StateDirectory], None],
++    ) -> EmergencyJournal:
++        """Verify/recover and allocate while retaining the same kernel flock."""
++        with self._mutex:
++            clock = self.owner.clock
++            self.recover_existing(spare_files=spare_files, validate_companions=validate_companions)
++            if self.owner.clock is not clock:
++                raise SinkFailureError("BOOT_CLOCK_CHANGED")
++            custody = JournalCustody.duplicate(self._root, self._lock)
++            try:
++                return EmergencyJournal(
++                    custody,
++                    self.current_boot_id,
++                    clock,
++                    owner_uid=self._root.owner_uid,
++                    prealloc_mb=self.capacity // MIB,
++                    spare_files=spare_files,
++                )
++            finally:
++                custody.close()
+ 
+     def _check(
+         self,
+--- a/src/trader/execution/ejournal.py
++++ b/src/trader/execution/ejournal.py
+@@ -16,6 +16,7 @@
+ import threading
+ from contextlib import suppress
+ from dataclasses import replace
++from pathlib import Path
+ from typing import TYPE_CHECKING, Protocol
+ 
+ from trader_domain.exec_ids import DispatchKey, DispatchPurpose
+@@ -38,7 +39,6 @@
+ 
+ if TYPE_CHECKING:
+     from collections.abc import Callable, Iterable
+-    from pathlib import Path
+ 
+     from trader_domain.clock import Clock
+ 
+@@ -239,6 +239,66 @@
+     return data
+ 
+ 
++class JournalCustody:
++    """One-use native directory/flock owner; no permission or caller-ready proof.
++
++    Construction opens the existing private lock itself. Duplication preserves
++    the same kernel open-file-description lock and verifies native inode custody.
++    """
++
++    def __init__(self, directory: Path, owner_uid: int) -> None:
++        self._directory: StateDirectory | None = StateDirectory(directory, owner_uid)
++        self._lock = -1
++        try:
++            self._lock = self._directory.acquire(".journal.lock", existing_only=True)
++        except (OSError, SinkFailureError):
++            self.close()
++            raise
++
++    @classmethod
++    def duplicate(cls, source: StateDirectory, descriptor: int) -> JournalCustody:
++        if type(source) is not StateDirectory or type(descriptor) is not int or descriptor < 0:
++            raise SinkFailureError("JOURNAL_CUSTODY_REFUSED")
++        source.file_check(".journal.lock", descriptor)
++        fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
++        self = cls.__new__(cls)
++        self._directory, self._lock = None, -1
++        try:
++            self._directory = StateDirectory(source.path, source.owner_uid)
++            self._duplicate_from(source, descriptor)
++        except (OSError, SinkFailureError):
++            self.close()
++            raise
++        return self
++
++    def _duplicate_from(self, source: StateDirectory, descriptor: int) -> None:
++        if self._directory is None or self._directory.identity != source.identity:
++            raise SinkFailureError("JOURNAL_CUSTODY_CHANGED")
++        self._lock = os.dup(descriptor)
++        self._directory.file_check(".journal.lock", self._lock)
++
++    def take(self, owner_uid: int) -> tuple[StateDirectory, int]:
++        native, descriptor = self._directory, self._lock
++        if native is None or descriptor < 0:
++            raise SinkFailureError("JOURNAL_CUSTODY_CONSUMED")
++        if type(owner_uid) is not int or native.owner_uid != owner_uid or os.geteuid() != owner_uid:
++            raise SinkFailureError("JOURNAL_CUSTODY_REFUSED")
++        native.file_check(".journal.lock", descriptor)
++        fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
++        self._directory, self._lock = None, -1
++        return native, descriptor
++
++    def close(self) -> None:
++        native, descriptor = self._directory, self._lock
++        self._directory, self._lock = None, -1
++        try:
++            if descriptor >= 0:
++                os.close(descriptor)
++        finally:
++            if native is not None:
++                native.close()
++
++
+ class EmergencyJournal:
+     """Actual preallocated/fsynced JournalSink; a torn source is preserved for replay."""
+ 
+@@ -246,7 +306,7 @@
+ 
+     def __init__(
+         self,
+-        directory: Path,
++        directory: Path | JournalCustody,
+         boot_id: str,
+         clock: Clock,
+         *,
+@@ -265,11 +325,17 @@
+         self.spare_files = _positive(spare_files, zero=True)
+         self.clock, self.file_name = clock, boot_id + ".ejl"
+         self._mutex = threading.RLock()
+-        self._directory = StateDirectory(directory, owner_uid)
+         self._lock = self._file = -1
++        if type(directory) is JournalCustody:
++            self._directory, self._lock = directory.take(owner_uid)
++        else:
++            if not isinstance(directory, Path):
++                raise ValueError("journal native path or custody required")
++            self._directory = StateDirectory(directory, owner_uid)
+         self._closed = self._broken = False
+         try:
+-            self._lock = self._directory.acquire(".journal.lock", existing_only=existing_only)
++            if self._lock < 0:
++                self._lock = self._directory.acquire(".journal.lock", existing_only=existing_only)
+             self._file = (
+                 self._directory.file(self.file_name, os.O_RDWR)
+                 if existing_only
+--- a/src/trader/sys/service/admin_composition.py
++++ b/src/trader/sys/service/admin_composition.py
+@@ -5,18 +5,23 @@
+ its Store. Absent execution/control/risk/reconciliation producers remain unavailable.
+ """
+ 
++import sqlite3
+ from collections.abc import Callable
+ from pathlib import Path
+ 
+ from trader.admin.api.api import AdminApi, AdminPorts
+ from trader.config.settings import Settings
+ from trader.risk.inputs import ceiling_bound_limit_keys
++from trader.store.errors import StoreError
++from trader.store.migrate import MigrationError
+ from trader.store.runtime import ExecutionStoreRuntime
+ from trader.sys.control.authority import AuthorityState
+ from trader.sys.service.admin_reads import StoreAdminReads
+ from trader.sys.service.admin_wiring import StoreControlAudit
++from trader.sys.service.safety_boot import prepare_existing
+ from trader.sys.service.safety_runtime import EMERGENCY_DIRECTORY, SafetyRuntime
+ from trader.sys.service.server import CoreServer, PublicMarketHub
++from trader_domain.exec_journal import SinkFailureError
+ from trader_domain.health_wire import CoreHealth
+ 
+ 
+@@ -59,11 +64,28 @@
+         socket_gid: int,
+         allowed_uids: frozenset[int],
+     ) -> CoreServer:
+-        safety = (
+-            None
+-            if self._settings is None
+-            else SafetyRuntime.open_existing(self._settings, self._store, EMERGENCY_DIRECTORY)
+-        )
++        safety = None
++        if self._settings is not None:
++            try:
++                prepare_existing(self._settings, self._store, EMERGENCY_DIRECTORY)
++                safety = SafetyRuntime.open_existing(
++                    self._settings, self._store, EMERGENCY_DIRECTORY
++                )
++            except (
++                OSError,
++                ValueError,
++                SinkFailureError,
++                sqlite3.Error,
++                StoreError,
++                MigrationError,
++            ):
++                # Public health/reads survive; no safety authority is composed.
++                observed_health = health
++
++                def held_health() -> CoreHealth:
++                    return observed_health().model_copy(update={"preflight_state": "SAFETY_HELD"})
++
++                health = held_health
+         try:
+             authority = before = None
+             if safety is not None:
+--- a/src/trader/sys/service/app.py
++++ b/src/trader/sys/service/app.py
+@@ -11,10 +11,11 @@
+ import json
+ import os
+ import signal
++import sqlite3
+ import stat
+ import sys
+ from collections.abc import Callable, Sequence
+-from contextlib import AsyncExitStack, suppress
++from contextlib import AsyncExitStack, closing, suppress
+ from dataclasses import dataclass, field
+ from pathlib import Path
+ from typing import TYPE_CHECKING, Final, Literal, Protocol, TextIO
+@@ -31,7 +32,8 @@
+ )
+ from trader.config.settings import Settings, load_settings
+ from trader.store import DatabaseSettings, SqliteGradeRecord, core_database_settings
+-from trader.store.migrate import SchemaFact
++from trader.store.errors import StoreError
++from trader.store.migrate import MigrationError, SchemaFact
+ from trader.store.runtime import ExecutionStoreRuntime
+ from trader.sys.control.emergency_mode import FLAG as EMERGENCY_FLAG
+ from trader.sys.service.admin_composition import AdminServerFactory
+@@ -49,6 +51,7 @@
+ EXIT_CONFIG: Final = 78
+ _FD_MAX: Final = 2**31 - 1
+ _OPTION_WORDS: Final = 2
++_PROVISION_WORDS: Final = 3
+ HEARTBEAT_NAME: Final = "core.alive"
+ _FILE_MODE: Final = 0o600
+ _DIRECTORY_FLAGS: Final = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+@@ -516,12 +519,45 @@
+     return settings
+ 
+ 
++def _provision_entry(arguments: Sequence[str]) -> int:
++    """Called only after guarded entry; no key descriptor or network is accepted."""
++    from trader.sys.service.safety_boot import provision  # noqa: PLC0415
++
++    words = tuple(arguments)
++    if words[:2] != ("--provision-safety", "--bootstrap") or len(words) != _PROVISION_WORDS:
++        return EXIT_CONFIG
++    log = JsonLog(sys.stdout)
++    try:
++        settings = _load_configuration(parse_arguments(words[1:]))
++        budget = _journal_timeout_ms(settings)
++        with closing(ExecutionStoreRuntime(SystemClock(), journal_timeout_ms=budget)) as store:
++            store.open_writer(
++                core_database_settings(settings.bootstrap.data_path()), wait_for_dead_holder=True
++            )
++            provision(settings, store, settings.bootstrap.data_path() / "emergency")
++    except (
++        ConfigError,
++        OSError,
++        ValueError,
++        RuntimeError,
++        sqlite3.Error,
++        StoreError,
++        MigrationError,
++    ):
++        log.emit("service", state="SAFETY_PROVISION_REFUSED")
++        return EXIT_TEMPORARY
++    else:
++        return EXIT_OK
++
++
+ def main(arguments: Sequence[str]) -> int:
+     """Called by the already hardened entry; never log source exceptions or master material.
+ 
+     ``--emergency STOP|CLOSE_ALL --bootstrap PATH`` is P5 E16 emergency mode: it never opens
+     core.db and never starts this service (trader.sys.service.emergency_entry).
+     """
++    if "--provision-safety" in tuple(arguments):
++        return _provision_entry(arguments)
+     if EMERGENCY_FLAG in tuple(arguments):
+         from trader.sys.service.emergency_entry import main as emergency  # noqa: PLC0415
+ 
+--- a/src/trader/sys/service/safety_boot.py
++++ b/src/trader/sys/service/safety_boot.py
+@@ -0,0 +1,152 @@
++"""Explicit first install and verified per-boot preparation; never authority."""
++
++from __future__ import annotations
++
++import fcntl
++import os
++from contextlib import closing, suppress
++from typing import TYPE_CHECKING
++
++from trader.admin.audit.replay import JournalArchive
++from trader.config.keys import PHASE_5_JOURNAL_KEYS
++from trader.execution.ejournal import MIB, JournalCustody, StateDirectory, _read_file
++from trader.store.runtime import ExecutionStoreRuntime
++from trader.sys.service.control_fallback_codec import decode
++from trader.sys.service.control_fallback_files import _ANCHOR_MAX_BYTES, HEAD, LOCK, LOG, TEMP
++from trader.sys.service.kernel_boot import kernel_boot_id
++from trader.sys.service.safety_runtime import SafetyRuntime, _limits
++from trader_domain.exec_journal import SinkFailureError
++
++if TYPE_CHECKING:
++    from pathlib import Path
++
++    from trader.config.settings import Settings
++    from trader_domain.clock import Clock
++
++
++def _read_companions(native: StateDirectory, capacity: int, clock: Clock) -> None:
++    if TEMP in os.listdir(native.fd):  # noqa: PTH208 -- Pinned directory FD.
++        raise SinkFailureError("CONTROL_FALLBACK_INCOMPLETE")
++    lock = native.file(LOCK, os.O_RDWR)
++    try:
++        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
++        head = native.file(HEAD, os.O_RDONLY)
++        try:
++            log = native.file(LOG, os.O_RDONLY)
++            try:
++                raw = _read_file(native, HEAD, head, _ANCHOR_MAX_BYTES)
++                data = _read_file(native, LOG, log, capacity)
++                info = os.fstat(log)
++                decode(
++                    raw,
++                    data,
++                    device=info.st_dev,
++                    inode=info.st_ino,
++                    capacity=capacity,
++                    now=clock.now_utc_ns(),
++                )
++                native.file_check(LOCK, lock)
++            finally:
++                os.close(log)
++        finally:
++            os.close(head)
++    finally:
++        os.close(lock)
++
++
++def _bound(settings: Settings, store: ExecutionStoreRuntime) -> tuple[int, int, int]:
++    limits = _limits(settings)
++    if type(store) is not ExecutionStoreRuntime:
++        raise TypeError("ACTUAL_SAFETY_STORE_REQUIRED")
++    owner = store.core_writer
++    if (
++        owner.clock is not store.clock
++        or owner.settings.path != settings.bootstrap.data_path() / "core.db"
++        or type(store.journal_timeout_ms) is not int
++        or store.journal_timeout_ms != limits[2]
++    ):
++        raise ValueError("SAFETY_STORE_BINDING_DIFFERS")
++    return limits
++
++
++def provision(settings: Settings, store: ExecutionStoreRuntime, directory: Path) -> None:
++    """Explicit commissioning only; missing runtime state never calls this path."""
++    _bound(settings, store)
++    if directory != settings.bootstrap.data_path() / "emergency":
++        raise ValueError("SAFETY_INSTALL_PATH_REFUSED")
++    with closing(StateDirectory(directory.parent, os.geteuid())) as parent:
++        # No deletion on failure: partial installation is preserved and held.
++        with suppress(FileExistsError):
++            # Explicit commissioning still requires an observed empty directory.
++            os.mkdir(directory.name, mode=0o700, dir_fd=parent.fd)
++        os.fsync(parent.fd)
++        parent.check()
++    SafetyRuntime.provision_fresh(settings, store, directory).close()
++
++
++def prepare_existing(settings: Settings, store: ExecutionStoreRuntime, directory: Path) -> None:
++    """Replay observed history before current allocation, then strict consumer open."""
++    limits = _bound(settings, store)
++    owner, clock = store.core_writer, store.clock
++    boot = kernel_boot_id()
++
++    def companions(native: StateDirectory) -> None:
++        if (
++            store.core_writer is not owner
++            or store.clock is not clock
++            or owner.clock is not clock
++            or _bound(settings, store) != limits
++        ):
++            raise SinkFailureError("BOOT_OWNER_CHANGED")
++        _read_companions(native, limits[0] * MIB, clock)
++
++    # Refuse missing lock/state before JournalArchive's legacy creating constructor.
++    with closing(StateDirectory(directory, os.geteuid())) as native:
++        fd = native.file(".journal.lock", os.O_RDONLY)
++        os.close(fd)
++        companions(native)
++        identity = native.identity
++    # Existing archive owner supplies SQL lineage, torn-tail forensic capture and
++    # final MERGED witnesses. No retention deletion is activated by boot startup.
++    retention_key = tuple(
++        key for key in PHASE_5_JOURNAL_KEYS if key.name == "exec.ejournal.retain_days"
++    )
++    if len(retention_key) != 1:
++        raise ValueError("SAFETY_RETENTION_REGISTRATION")
++    retain_days = settings.get(retention_key[0])
++    if type(retain_days) is not int or retain_days <= 0:
++        raise ValueError("SAFETY_RETENTION_REFUSED")
++    with (
++        closing(JournalCustody(directory, os.geteuid())) as custody,
++        closing(
++            JournalArchive(
++                custody,
++                owner,
++                owner_uid=os.geteuid(),
++                prealloc_mb=limits[0],
++                current_boot_id=boot,
++                retain_days=retain_days,
++                db_timeout_ms=limits[2],
++            )
++        ) as archive,
++        closing(
++            archive.prepare_current(
++                spare_files=limits[1],
++                validate_companions=companions,
++            )
++        ),
++    ):
++        if kernel_boot_id() != boot:
++            raise SinkFailureError("BOOT_ID_CHANGED")
++        with closing(StateDirectory(directory, os.geteuid())) as native:
++            if native.identity != identity:
++                raise SinkFailureError("BOOT_DIRECTORY_CHANGED")
++            companions(native)
++    if (
++        store.core_writer is not owner
++        or store.clock is not clock
++        or _bound(settings, store) != limits
++    ):
++        raise SinkFailureError("BOOT_OWNER_CHANGED")
++    if kernel_boot_id() != boot:
++        raise SinkFailureError("BOOT_ID_CHANGED")
+--- a/tests/unit/service/test_safety_boot.py
++++ b/tests/unit/service/test_safety_boot.py
+@@ -0,0 +1,310 @@
++"""Real prior-boot files/SQLite and actual current kernel boot; no Root/entry grant."""
++
++import asyncio
++import os
++import sqlite3
++import subprocess
++import sys
++from collections.abc import Iterator
++from concurrent.futures import ThreadPoolExecutor
++from contextlib import closing
++from pathlib import Path
++from threading import Event
++from types import MethodType
++
++import pytest
++
++from tests.conftest import PROJECT_ROOT
++from tests.unit.execution.test_ejournal import safety_record
++from tests.unit.service.test_app import settings_at
++from tests.unit.service.test_server import FakePublicHub, health
++from tests.unit.store.support import timeout_s
++from trader.config.settings import Settings
++from trader.execution.ejournal import EmergencyJournal
++from trader.store import core_database_settings
++from trader.store.runtime import ExecutionStoreRuntime
++from trader.sys.service import admin_composition as composition
++from trader.sys.service.admin_wiring import StoreControlAudit
++from trader.sys.service.control_fallback import ControlFallback
++from trader.sys.service.kernel_boot import kernel_boot_id
++from trader.sys.service.safety_runtime import SafetyRuntime
++from trader.sys.service.server import CORE_PEER_UIDS, CoreServer
++from trader_domain.clock import ManualClock
++from trader_domain.exec_journal import SinkFailureError
++
++PRIOR = "fixture-previous-boot"
++type Inputs = tuple[Settings, ExecutionStoreRuntime, Path]
++
++
++@pytest.fixture
++def inputs(tmp_path: Path) -> Iterator[Inputs]:
++    settings = settings_at(tmp_path)
++    store = ExecutionStoreRuntime(ManualClock(1_800_000_000_000_000_000), journal_timeout_ms=500)
++    store.open_writer(
++        core_database_settings(settings.bootstrap.data_path()), wait_for_dead_holder=True
++    )
++    directory = settings.bootstrap.data_path() / "emergency"
++    directory.mkdir(mode=0o700)
++    try:
++        yield settings, store, directory
++    finally:
++        store.close()
++
++
++def previous(inputs: Inputs) -> bytes:
++    settings, store, directory = inputs
++    assert kernel_boot_id() != PRIOR
++    prealloc = settings.values["exec.ejournal.prealloc_mb"]
++    spares = settings.values["exec.ejournal.spare_files"]
++    assert type(prealloc) is int
++    assert type(spares) is int
++    with closing(
++        EmergencyJournal(
++            directory,
++            PRIOR,
++            store.clock,
++            owner_uid=os.geteuid(),
++            prealloc_mb=prealloc,
++            spare_files=spares,
++        )
++    ) as journal:
++        ControlFallback.provision(
++            journal, StoreControlAudit(store.core_writer, timeout_ms=500), timeout_ms=500
++        ).close()
++        journal.reserve(safety_record())
++    return (directory / (PRIOR + ".ejl")).read_bytes()
++
++
++def server(inputs: Inputs, monkeypatch: pytest.MonkeyPatch) -> CoreServer:
++    settings, store, directory = inputs
++    monkeypatch.setattr(composition, "EMERGENCY_DIRECTORY", directory)
++    return composition.AdminServerFactory(store, settings=settings)(
++        FakePublicHub(),
++        health,
++        path=directory.parent / "boot.sock",
++        socket_gid=os.getgid(),
++        allowed_uids=CORE_PEER_UIDS,
++    )
++
++
++@pytest.mark.parametrize("torn", [False, True])
++def test_actual_factory_recovers_previous_boot_before_opening_actual_current_boot(
++    inputs: Inputs, monkeypatch: pytest.MonkeyPatch, torn: bool
++) -> None:
++    _settings, store, directory = inputs
++    original = previous(inputs)
++    if torn:
++        path = directory / (PRIOR + ".ejl")
++        end = original.index(b"\0")
++        with path.open("r+b") as stream:
++            stream.seek(end)
++            stream.write(b'{"incomplete":')
++            stream.flush()
++            os.fsync(stream.fileno())
++        original = path.read_bytes()
++    current = directory / (kernel_boot_id() + ".ejl")
++    assert not current.exists()
++    built = server(inputs, monkeypatch)
++    try:
++        callback = built._owned_shutdown
++        assert isinstance(callback, MethodType)
++        owner = callback.__self__
++        assert type(owner) is SafetyRuntime
++        assert owner.boot_id == kernel_boot_id()
++        assert not owner.control.authority.live_authorized
++        assert owner.emergency.clock is store.clock
++        assert current.exists()
++        imported = store.core_writer.call(
++            lambda writer: writer.query("SELECT dk,state FROM dispatch")
++        )
++        assert len(imported) == 1
++        assert imported[0][1] == "CREATED"
++        archived = directory / "archive" / (PRIOR + ".merged.ejl")
++        assert archived.is_file()
++        prefix = original.split(b"\0", 1)[0]
++        if torn:
++            raw = list((directory / "archive").glob(PRIOR + ".raw-*.ejl"))
++            assert len(raw) == 1
++            assert raw[0].read_bytes() == original
++            prefix = prefix[: prefix.rfind(b"\n") + 1]
++        assert archived.read_bytes().startswith(prefix)
++        assert not (directory / (PRIOR + ".ejl")).exists()
++    finally:
++        asyncio.run(built.close())
++    reopened = server(inputs, monkeypatch)
++    try:
++        callback = reopened._owned_shutdown
++        assert isinstance(callback, MethodType)
++        owner = callback.__self__
++        assert type(owner) is SafetyRuntime
++        assert not owner.control.authority.live_authorized
++        assert (
++            store.core_writer.call(lambda writer: writer.query("SELECT dk,state FROM dispatch"))
++            == imported
++        )
++    finally:
++        asyncio.run(reopened.close())
++
++
++@pytest.mark.parametrize(
++    "fault", ["missing-lock", "missing-notes", "malformed", "unknown", "orphan", "replay"]
++)
++def test_unknown_history_keeps_public_health_and_refuses_safety_without_current_creation(
++    inputs: Inputs, monkeypatch: pytest.MonkeyPatch, fault: str
++) -> None:
++    _settings, _store, directory = inputs
++    previous(inputs)
++    if fault == "missing-lock":
++        (directory / ".journal.lock").unlink()
++    elif fault == "missing-notes":
++        (directory / ".control-notes.head").unlink()
++    elif fault == "malformed":
++        path = directory / (PRIOR + ".ejl")
++        raw = path.read_bytes()
++        path.write_bytes(b"!" + raw[1:])
++    elif fault == "unknown":
++        (directory / "unrecognised").write_bytes(b"preserve")
++    elif fault == "orphan":
++        archive = directory / "archive"
++        archive.mkdir(mode=0o700)
++        (archive / "unreceipted").write_bytes(b"preserve")
++    else:
++        # Deliberate native corruption outside the product authorizer in this
++        # fresh owned fixture only. Never bypass the production write guard.
++        with closing(
++            sqlite3.connect(_store.core_writer.settings.path, isolation_level=None)
++        ) as connection:
++            connection.execute("DROP TABLE audit_log")
++    before = {p: p.read_bytes() for p in directory.rglob("*") if p.is_file()}
++    built = server(inputs, monkeypatch)
++    try:
++        assert built._owned_shutdown is None
++        assert built._health().preflight_state == "SAFETY_HELD"
++        assert not (directory / (kernel_boot_id() + ".ejl")).exists()
++        assert all(p.read_bytes() == raw for p, raw in before.items())
++    finally:
++        asyncio.run(built.close())
++
++
++def test_missing_all_boot_history_is_not_fresh_initialisation(
++    inputs: Inputs, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    _settings, _store, directory = inputs
++    previous(inputs)
++    (directory / (PRIOR + ".ejl")).unlink()
++    built = server(inputs, monkeypatch)
++    try:
++        assert built._health().preflight_state == "SAFETY_HELD"
++        assert not (directory / (kernel_boot_id() + ".ejl")).exists()
++    finally:
++        asyncio.run(built.close())
++
++
++def test_same_kernel_flock_survives_history_to_allocation_barrier(
++    inputs: Inputs, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    from trader.execution.ejournal import StateDirectory  # noqa: PLC0415
++    from trader.sys.service.safety_boot import prepare_existing  # noqa: PLC0415
++
++    settings, store, directory = inputs
++    previous(inputs)
++    entered, release = Event(), Event()
++    original = EmergencyJournal._open_active
++
++    def blocked(journal: EmergencyJournal) -> int:
++        entered.set()
++        assert release.wait(timeout_s())
++        return original(journal)
++
++    monkeypatch.setattr(EmergencyJournal, "_open_active", blocked)
++    probe = (
++        "import os,fcntl,sys; fd=os.open("
++        + repr(str(directory / ".journal.lock"))
++        + ",os.O_RDWR|os.O_NOFOLLOW);\ntry: fcntl.flock(fd,fcntl.LOCK_EX|fcntl.LOCK_NB)"
++        + "\nexcept BlockingIOError: sys.exit(0)\nelse: sys.exit(2)\nfinally: os.close(fd)"
++    )
++    with ThreadPoolExecutor(max_workers=1) as pool:
++        future = pool.submit(prepare_existing, settings, store, directory)
++        try:
++            assert entered.wait(timeout_s())
++            competitor = subprocess.run(
++                [sys.executable, "-I", "-c", probe], check=False, timeout=timeout_s()
++            )
++            assert competitor.returncode == 0
++        finally:
++            release.set()
++            future.result(timeout_s())
++    with closing(StateDirectory(directory, os.geteuid())) as native:
++        descriptor = native.acquire(".journal.lock", existing_only=True)
++        os.close(descriptor)
++
++
++def test_native_custody_rejects_wrong_file_and_reuse(inputs: Inputs) -> None:
++    from trader.execution.ejournal import JournalCustody, StateDirectory  # noqa: PLC0415
++
++    _settings, _store, directory = inputs
++    previous(inputs)
++    with closing(StateDirectory(directory, os.geteuid())) as native:
++        wrong = native.file(".spare-0.ejl", os.O_RDWR)
++        try:
++            with pytest.raises(SinkFailureError):
++                JournalCustody.duplicate(native, wrong)
++        finally:
++            os.close(wrong)
++    with closing(JournalCustody(directory, os.geteuid())) as custody:
++        with pytest.raises(SinkFailureError, match="JOURNAL_CUSTODY_REFUSED"):
++            custody.take(owner_uid=True)
++        native, descriptor = custody.take(os.geteuid())
++        try:
++            with pytest.raises(SinkFailureError, match="JOURNAL_CUSTODY_CONSUMED"):
++                custody.take(os.geteuid())
++        finally:
++            os.close(descriptor)
++            native.close()
++
++
++def test_crash_during_current_preallocation_keeps_partial_state_held(
++    inputs: Inputs, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    settings, store, directory = inputs
++    previous(inputs)
++    store.close()  # Child owns a fresh real Store; never fork an active writer thread.
++    current = directory / (kernel_boot_id() + ".ejl")
++    code = (
++        "import sys,os; sys.path.insert(0," + repr(str(PROJECT_ROOT / "src")) + ");\n"
++        "from trader.config.settings import load_settings\n"
++        "from trader.store import core_database_settings\n"
++        "from trader.store.runtime import ExecutionStoreRuntime\n"
++        "from trader.sys.service.safety_boot import prepare_existing\n"
++        "from trader_domain.clock import ManualClock\n"
++        "from pathlib import Path\n"
++        "settings=load_settings(Path("
++        + repr(str(directory.parent.parent / "bootstrap.toml"))
++        + "))\n"
++        "store=ExecutionStoreRuntime(ManualClock(1800000000000000000),journal_timeout_ms=500)\n"
++        "store.open_writer(core_database_settings(settings.bootstrap.data_path()),wait_for_dead_holder=True)\n"
++        "original=os.posix_fallocate\n"
++        "def crash(fd,start,length):\n"
++        "    if os.readlink('/proc/self/fd/'+str(fd))==" + repr(str(current)) + ": os._exit(79)\n"
++        "    return original(fd,start,length)\n"
++        "os.posix_fallocate=crash\n"
++        "prepare_existing(settings,store,Path(" + repr(str(directory)) + "))\n"
++    )
++    child = subprocess.run([sys.executable, "-I", "-c", code], check=False, timeout=timeout_s())
++    assert child.returncode == 79
++    assert current.exists()
++    assert current.stat().st_size == 0
++    reopened = ExecutionStoreRuntime(ManualClock(1_800_000_000_000_000_000), journal_timeout_ms=500)
++    try:
++        reopened.open_writer(
++            core_database_settings(settings.bootstrap.data_path()), wait_for_dead_holder=True
++        )
++        built = server((settings, reopened, directory), monkeypatch)
++        try:
++            assert built._owned_shutdown is None
++            assert built._health().preflight_state == "SAFETY_HELD"
++            assert current.stat().st_size == 0
++        finally:
++            asyncio.run(built.close())
++    finally:
++        reopened.close()
+--- a/tests/unit/service/test_safety_provision_entry.py
++++ b/tests/unit/service/test_safety_provision_entry.py
+@@ -0,0 +1,68 @@
++"""Actual hardened Core entry subprocess, private fixtures, no vault or network."""
++
++import json
++import subprocess
++import sys
++from pathlib import Path
++
++import pytest
++
++from tests.conftest import PROJECT_ROOT
++from tests.unit.service.test_app import settings_at
++from tests.unit.store.support import timeout_s
++
++
++def invoke(bootstrap: Path, *extra: str) -> subprocess.CompletedProcess[str]:
++    code = (
++        "import sys; sys.path.insert(0," + repr(str(PROJECT_ROOT / "src")) + "); "
++        "from trader.sys.service.__main__ import main; "
++        "raise SystemExit(main("
++        + repr(["--provision-safety", "--bootstrap", str(bootstrap), *extra])
++        + "))"
++    )
++    return subprocess.run(
++        [sys.executable, "-I", "-c", code],
++        capture_output=True,
++        text=True,
++        encoding="utf-8",
++        timeout=timeout_s(),
++        check=False,
++    )
++
++
++def test_hardened_explicit_first_provision_and_repeated_refusal_preserve_state(
++    tmp_path: Path,
++) -> None:
++    settings = settings_at(tmp_path)
++    bootstrap = tmp_path / "bootstrap.toml"
++    first = invoke(bootstrap)
++    assert first.returncode == 0, first.stdout + first.stderr
++    directory = settings.bootstrap.data_path() / "emergency"
++    socket_path = settings.bootstrap.ipc_socket_path()
++    assert socket_path is not None
++    before = {p.name: p.read_bytes() for p in directory.iterdir()}
++    assert {"control-notes.ejc", ".control-notes.head", ".journal.lock"} <= set(before)
++    assert not socket_path.exists()
++    again = invoke(bootstrap)
++    assert again.returncode == 75
++    assert any(
++        json.loads(line).get("state") == "SAFETY_PROVISION_REFUSED"
++        for line in again.stdout.splitlines()
++    )
++    assert {p.name: p.read_bytes() for p in directory.iterdir()} == before
++    assert not socket_path.exists()
++
++
++@pytest.mark.parametrize(
++    "extra", [["--vault-key-fd", "3"], ["--provision-safety"], ["--emergency", "STOP"]]
++)
++def test_explicit_provision_rejects_mixed_modes_without_creating_safety_state(
++    tmp_path: Path, extra: list[str]
++) -> None:
++    settings = settings_at(tmp_path)
++    socket_path = settings.bootstrap.ipc_socket_path()
++    assert socket_path is not None
++    outcome = invoke(tmp_path / "bootstrap.toml", *extra)
++    assert outcome.returncode == 78
++    assert not (settings.bootstrap.data_path() / "emergency").exists()
++    assert not socket_path.exists()

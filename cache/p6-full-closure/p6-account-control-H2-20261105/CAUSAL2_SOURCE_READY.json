@@ -1,0 +1,26 @@
+{
+  "status": "OLD_SOURCE_CAUSAL2_STATIC_READY; NATIVE_UNRUN",
+  "claim": "619096b7b Root preclaimed exact newwholefile before cache edits",
+  "original_source": "4c1386f1efd689b21a1f80d6f506fc2323129d60",
+  "file": "tests/unit/brain/test_account_controls_lifecycle_causal.py",
+  "sha256": "39ecdd9e6e580ccebec1b29fed817f8471877d877af0487825cf685adaf753cd",
+  "whole39module_sha256_unchanged": "b76670a6589bf8f28f49a99e74c9d3bd0881022568dd544ac42b4d9dd0ef02da",
+  "literal_cases": 2,
+  "selector": "tests/unit/brain/test_account_controls_lifecycle_causal.py::test_account_control_preserves_original_worker_lifecycle",
+  "positive_original_selectors": [
+    "tests/unit/brain/test_control_worker.py::test_start_needs_no_prior_login_and_preserves_core_account_lineage_through_verify",
+    "tests/unit/brain/test_control_worker.py::test_completed_core_session_cannot_be_replayed"
+  ],
+  "all_literal_AST_reserved_request_preflight": "PASS",
+  "imports": [
+    "tests.unit.brain.test_control_worker",
+    "tests.unit.brain.test_wire",
+    "trader_domain.brain_wire"
+  ],
+  "static_context": "Exact complete original4c plus this one newtest ONLY; account_control.py does not exist in context. Ruff1 and strictmypy1 GREEN. No pytest/import/collection/native executed.",
+  "old_apis_only": "Original rig/run_unit/start/relay and Domain AccountStatusCheckV1/LinkFrame/LinkVerb/SignOut/SignInState, ControlWorker.run/shutdown, original Core queue. No new constructor keyword or new attribute/API; no source producer overlay required.",
+  "causal_design": "Actual old worker.run sees valid preexistingV1check orsignout thenqueued originalsigninstart; unsupported-control exception must propagate beforeSTARTING, genuine2causalFAIL expected. Cleanup via originalshutdown consumes no outcome and does not catch old failure. Separate originalpositive2 reused unchanged.",
+  "important_old_oracle_note": "First original positive witness includes later legacyAccountCheck unsupported_control expectation after verifying. It passes on oldsource, may fail afterremedy because legacyAccountCheck now held nonfatal. Preserve actualRED then precise originaloracle disposition; do not silently edit it now.",
+  "remaining": "Root owns oldnative2+positive2 baseline and actualfailures; independently review newtestsource, then remedy39/newcausal2/affected originaltests with explicitdisposition and currentgates. No fullHIGH2/LOGOUT/Phase6 closure.",
+  "phase_accepted": false
+}

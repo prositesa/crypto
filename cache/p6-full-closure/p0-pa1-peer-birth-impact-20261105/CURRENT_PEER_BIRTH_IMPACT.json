@@ -1,0 +1,287 @@
+{
+  "status": "READONLY_AUDIT_COMPLETE; NO_CONFIRMED_NEW_CROSS_PID0_SOURCE_BREAK; B6_SI9_HARDWARE_INTEGRATION_OPEN",
+  "actual_PR48_head": "bf4dee570b6598c6865143411c5671885ea32b59",
+  "baseline": "4c1386f1efd689b21a1f80d6f506fc2323129d60",
+  "source_pin_matrix": {
+    "src/trader_harness/supervisor/link.py": {
+      "current_sha256": "f75ed58a50b850b68ad7ea9233b7b68bd16c590ae4885ec102358269dda63106",
+      "whole_bytes_exact4c": true
+    },
+    "src/trader/sys/service/server.py": {
+      "current_sha256": "3cb70473d3b9e67744900e35fc1f9953fec48ec1c8dee17b30246e0ae6c262c6",
+      "whole_bytes_exact4c": true
+    },
+    "src/trader_safebox/attestd/status_core_custody.py": {
+      "current_sha256": "74f618910ce20b20261629d8fd9ebad2fae8883f88e0c6ffc03eb8401a56921e",
+      "whole_bytes_exact4c": true
+    },
+    "src/trader/sys/service/brain_status_rpc.py": {
+      "current_sha256": "56b3f76a2cde0a42f95b87418c983511ef9d76a03372832e7f71154e87d8ec7e",
+      "whole_bytes_exact4c": true
+    },
+    "src/trader_safebox/attestd/sbox_client.py": {
+      "current_sha256": "1f93d043416add4de724273ee3cb7ac2479ba7044ecfdbd137d39e2c127e1f9c",
+      "whole_bytes_exact4c": true
+    },
+    "src/trader_safebox/gate/admission.py": {
+      "current_sha256": "88b90b86b6455af02f1f7da29f0f177425e23159f5eb2448b5c6163ae7361f73",
+      "whole_bytes_exact4c": true
+    },
+    "src/trader_harness/supervisor/attest_client.py": {
+      "current_sha256": "f95e1007c9d9ae8d5ad490f12e4eb858e4924cb812565d91bcf9dafcd7cb8877",
+      "whole_bytes_exact4c": true
+    },
+    "src/trader_safebox/attestd/server.py": {
+      "current_sha256": "f786ee058f6b9cbd410582d93a7fad8bb306705a9de56ab9d5bda2763dea79eb",
+      "whole_bytes_exact4c": false
+    },
+    "src/trader_safebox/attestd/helper_client.py": {
+      "current_sha256": "8a515c868fc809962c1f5bf83ec0f8d798e01bb6487b55a25b3586cd639f7f8e",
+      "whole_bytes_exact4c": true
+    },
+    "deploy/router/brain_spawn_helper.py": {
+      "current_sha256": "cd242f9f440fe1fe2b8180d9e747e22d15d9c49df0dbf30271a1fc8c662621fc",
+      "whole_bytes_exact4c": true
+    },
+    "deploy/router/brain_clock_probe.py": {
+      "current_sha256": "259b6ddff0f614e0e164498865614f6230748413c074484b558af55c678e9cf3",
+      "whole_bytes_exact4c": true
+    },
+    "deploy/router/brain_account_homes.py": {
+      "current_sha256": "b938d579fb98217e09aac7b5eaa248defdd23a5264540d3313a940333717d959",
+      "whole_bytes_exact4c": true
+    },
+    "deploy/router/brain_startup.py": {
+      "current_sha256": "7e031c05610546e5cdf60039a04887d46a4248d0bf8aace80aa4fc1d633abe68",
+      "whole_bytes_exact4c": true
+    },
+    "src/trader/sys/service/brain_installation.py": {
+      "current_sha256": "55ae3f2eb211cd13dcafc876a34a6b47fd62f2836048762fd5f5c1e3aff62536",
+      "whole_bytes_exact4c": true
+    },
+    "src/trader/sys/service/brain.py": {
+      "current_sha256": "857b88d326fd6c9634a14cb4f7beffa78a28424416a958c4a657894a96d9c8c8",
+      "whole_bytes_exact4c": true
+    },
+    "src/trader_safebox/attestd/status_identity_rpc.py": {
+      "current_sha256": "1202737bc0a9fa1c943716c00d9be3c3ceda89fee270bc2d8e1a40890446d898",
+      "whole_bytes_exact4c": true
+    },
+    "src/trader_safebox/data/peers.toml": {
+      "current_sha256": "690db588526a20aeefd87435c19eb948a7ef197c8013a0cd1e020cbb9bd103f2",
+      "whole_bytes_exact4c": true
+    },
+    "src/trader_safebox/gate/peers.py": {
+      "current_sha256": "e941e0369c5b98f1d78c35da0dd565c48778341107fec517fd8dda710d8b1938",
+      "whole_bytes_exact4c": true
+    },
+    "deploy/router/brain_root_policy.py": {
+      "current_sha256": "0dd54309e51bdfd27ede5d20f600a01b2742cadfce9c01db414b67780905bc31",
+      "whole_bytes_exact4c": true
+    },
+    "deploy/router/supervisor_image.py": {
+      "current_sha256": "76f81778225865f1ac3a1333518af6e2f06d957e8ea1de70f54c949ba07a551b",
+      "whole_bytes_exact4c": true
+    },
+    "src/trader/sys/service/brain_status_current.py": {
+      "current_sha256": "f9943c8ad65e83db179f9cf26d448e0e0c9ccdff790538487a27a3f4979882a9",
+      "whole_bytes_exact4c": true
+    },
+    "src/trader_safebox/attestd/status_current_release.py": {
+      "current_sha256": "f6518cdb3dc6428444da27a924f6cbdf3becad4f03113d196721498a281a3f72",
+      "whole_bytes_exact4c": true
+    }
+  },
+  "matrix": [
+    {
+      "boundary": "cross Runner\u2192Core",
+      "file": "src/trader_harness/supervisor/link.py",
+      "function": "_peer_stamp",
+      "lines": [
+        76
+      ],
+      "function_AST_exact4c": true,
+      "assessment": "ALREADY accepts pid0, exact nativeUID1001+socket/path stamp+canonical HELLO echo."
+    },
+    {
+      "boundary": "cross Core\u2190Runner",
+      "file": "src/trader/sys/service/server.py",
+      "function": "_brain_peer",
+      "lines": [
+        648
+      ],
+      "function_AST_exact4c": true,
+      "assessment": "ALREADY accepts pid0 via dedicated Brain tuple; UID113x/provider/singleconnection/HELLO. Generic local Core PeerIdentity requires positivePID and is NOT used here."
+    },
+    {
+      "boundary": "cross attestd\u2192Core current RPC",
+      "file": "src/trader_safebox/attestd/status_core_custody.py",
+      "function": "_peer",
+      "lines": [
+        39
+      ],
+      "function_AST_exact4c": true,
+      "assessment": "ALREADY accepts pid0 with UID1001/protected mount/endpoint and repeated nativepeer checks; /proc/self/fd names OWN held FD not remote proc."
+    },
+    {
+      "boundary": "cross Core\u2190attestd current RPC",
+      "file": "src/trader/sys/service/brain_status_rpc.py",
+      "function": "_peer_credentials",
+      "lines": [
+        30
+      ],
+      "function_AST_exact4c": true,
+      "assessment": "ALREADY accepts nonnegative PID; actual accept requires UID1120 before requests, no root0 grant."
+    },
+    {
+      "boundary": "cross attestd\u2192sbox",
+      "file": "src/trader_safebox/attestd/sbox_client.py",
+      "function": "_open",
+      "lines": [
+        252
+      ],
+      "function_AST_exact4c": true,
+      "assessment": "ALREADY accepts pid0 with PA1 exactUID1010/endpoint/installedapproval; no newkeys based on zeroPID."
+    },
+    {
+      "boundary": "cross sbox matrix and LOCAL web/root",
+      "file": "src/trader_safebox/gate/admission.py",
+      "function": "_kernel_peer",
+      "lines": [
+        207
+      ],
+      "function_AST_exact4c": true,
+      "assessment": "Cross roles false pid_in_namespace accept0; actual peers.toml web1012/root0 rows true MUST reject0."
+    },
+    {
+      "boundary": "SAME brain Runner\u2192attestd",
+      "file": "src/trader_harness/supervisor/attest_client.py",
+      "function": "_peer_stamp",
+      "lines": [
+        436
+      ],
+      "function_AST_exact4c": true,
+      "assessment": "positivePID/UID1120 REQUIRED correctly. Signin/proposedSTATUS consumer use this SAMEbrain service."
+    },
+    {
+      "boundary": "SAME brain attestd\u2190Runner",
+      "file": "src/trader_safebox/attestd/server.py",
+      "function": "peer_identity",
+      "lines": [
+        180
+      ],
+      "function_AST_exact4c": true,
+      "assessment": "positivePID REQUIRED to bind signin to actual runnerPROCESS; retained."
+    },
+    {
+      "boundary": "SAME brain attestd\u2192Root",
+      "file": "src/trader_safebox/attestd/helper_client.py",
+      "function": "authenticate_root",
+      "lines": [
+        397
+      ],
+      "function_AST_exact4c": true,
+      "assessment": "positivePID/exactRootUID0 REQUIRED; terminal+EOF and CLOCK localview birth checks stay."
+    },
+    {
+      "boundary": "SAME brain Root\u2190attestd",
+      "file": "deploy/router/brain_spawn_helper.py",
+      "function": "_peer",
+      "lines": [
+        429
+      ],
+      "function_AST_exact4c": true,
+      "assessment": "positivePID/exactUID1120 REQUIRED before RootCLOCK/launch, not foreignCorePID."
+    },
+    {
+      "boundary": "SAME brain RootCLOCK peerbirth",
+      "file": "deploy/router/brain_clock_probe.py",
+      "function": "observe_peer",
+      "lines": [
+        362
+      ],
+      "function_AST_exact4c": true,
+      "assessment": "positivePID -> genuine pidfd/proc status/stat/startticks/proc+namespace identities/liveness/time-domain. Mandatory not weakened."
+    },
+    {
+      "boundary": "SAME brain RootHOME kerneladapter",
+      "file": "deploy/router/brain_account_homes.py",
+      "function": "measure_peer",
+      "lines": [
+        853
+      ],
+      "function_AST_exact4c": true,
+      "assessment": "Requires positive samebrain peerPID/startticks/proc/ns inode from actualRoot ClockProbe. begin_measure_peer binds exact operation, no foreignCore proc observer."
+    },
+    {
+      "boundary": "SAME brain startup\u2192Root",
+      "file": "deploy/router/brain_startup.py",
+      "function": "_authenticate",
+      "lines": [
+        158
+      ],
+      "function_AST_exact4c": true,
+      "assessment": "positivePID/exactUID0 REQUIRED; actual Root factory/sourcebirth receipt unchanged."
+    },
+    {
+      "boundary": "Core OWN nativeClock",
+      "file": "src/trader/sys/service/brain_installation.py",
+      "function": "_clock_domain",
+      "lines": [
+        733
+      ],
+      "function_AST_exact4c": true,
+      "assessment": "Explicit os.getpid()+own guardedproc descriptors; /proc/{pid} in _clock_mounts refers SELF, not crosspeerPID0."
+    },
+    {
+      "boundary": "Core nativeactualassembly",
+      "file": "src/trader/sys/service/brain.py",
+      "function": "production_brain",
+      "lines": [
+        503
+      ],
+      "function_AST_exact4c": true,
+      "assessment": "Actual Journal/context publisher/_CoreContextIdentityReader own boot/domain/nativeinstallation owner. No remoteproc PID substitution."
+    },
+    {
+      "boundary": "Core current/source identity consumer",
+      "file": "src/trader_safebox/attestd/status_identity_rpc.py",
+      "function": "_read",
+      "lines": [
+        41
+      ],
+      "function_AST_exact4c": true,
+      "assessment": "Own pending operation+protectedrelease+nativeCore RPC/captured Clock revalidation; metadata does not replace local Root birth."
+    }
+  ],
+  "only_audited_source_difference": "server._reply independently reviewed PROFILE_HELD4line remedy; all audited peer/birth functions ASTexact4c. No PID0 sourcefix inferred.",
+  "effective_plan_inputs": {
+    ".cache/brain-design/PLAN.md": "c588a63edf99ea01bb27a813451f146785e800fd7e0fbd63a33059612b22cbdc",
+    ".cache/si-design/PLAN.md": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d",
+    "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe"
+  },
+  "P0": "Root accepted1093ee8b maps/nativeUID1000:1000/8acimage/c672source/three receipts/nativejudge1PASS+usercleanupb4b170161. No rerun/reclassification by this audit; sourcebranch gates remain separate.",
+  "plan_mechanism": {
+    "Brain3.4": "P0 mapping/SO_PEERCRED mechanism selection; not every nativeprocessbirth/Clock/factory gate.",
+    "SI4.4": "PA1 identicalmaps. PA2 onlyoverflow65534; PA3 onlyconnectfailure. PID0 alone does not select keys/TLS. Localweb/root namespacePIDnonzero rule retained.",
+    "BrainAM6_B6_B10": "Root/helper/attestd/runner together in trader-brain; crossCore endpoint uses kernelUID+actual HELLO/context/release provenance, not foreignproc assumption."
+  },
+  "SO_PEERPIDFD": "No SO_PEERPIDFD/PEERPIDFD implementation found in4c src/deploy/tests. Hardwarecapability remains UNPROVEN, not drop-in birth/source/namespace proof. Never substitute PID1 or new signedkey design.",
+  "holds": [
+    "Actual current Core\u2194Runner HELLO/currentRPC/sbox mount/release composition and SAMEbrainRootClock/nativebirth factory target acceptance remain B6/SI9 debts, not failedP0.",
+    "Clockdomain equality/protected mounts/sourceinstallation receipt/birthwindow/group/reap/FD ownership still mandatory.",
+    "Contrary deployment splitting local positivePID peers across PID namespaces must remainHELD pending genuine nativeowner adapter, not weaken checks.",
+    "Audit does not prove actual router topology/procvisibility/peerpidfd capability, nor fullPhase5/6."
+  ],
+  "one_next_task": {
+    "name": "B6/SI9 PA1 actual production-factory namespace qualification",
+    "owner": "Rootpreclaim; coordinate Claude P0kit owner, preserve acceptedP0",
+    "scope": "Freeze actual approved Core/Brain/SBox assembly and exact process-role/source/Clock/endpoint producers. Prepare one bounded factory acceptance scope for crossCore HELLO/currentRPC/sbox UID+mount/source and SAMEbrainRoot/attestd/runner positivePID/pidfd/procbirth/Clock-generation. ReuseP0mappingreceipt; no newP0probe. Nativehardware only after containedscope/officialrunner/kitownership authorization. If mandatorybirth cannot be supplied, recordHELD and preclaim exact genuineprocessowneradapter rather than patching PIDchecks.",
+    "proof": "Actual produced process/source/installation/nativeClock/cleanup receipts tied to exact factory; focused unitPID0 DATA acceptance is not hardwareidentityproof."
+  },
+  "LOGOUT_preserved": {
+    "path": ".cache/p6-full-closure/p6-account-control-H2-20261105/LOGOUT_PRODUCER_PREFLIGHT.json",
+    "SHA256": "a9d8783868725ab5535d3b27c5276ceb8acc5e84421b821c563102b5f22ded08"
+  },
+  "actions": "Read-only Git/AST/plan/Handoff and ignoredreport. No probes/tests/native/source/kit/HEAD/main edits."
+}

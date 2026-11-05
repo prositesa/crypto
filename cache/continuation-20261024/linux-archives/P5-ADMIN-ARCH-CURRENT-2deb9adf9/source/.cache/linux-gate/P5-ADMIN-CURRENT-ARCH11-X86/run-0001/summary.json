@@ -1,0 +1,40 @@
+{
+ "label": "P5-ADMIN-CURRENT-ARCH11-X86",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-05T13:47:50.230422+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 109236,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 26.2,
+   "tail": "{\"files\": 2059, \"directories\": 183, \"skipped\": 0}",
+   "files": 2059,
+   "directories": 183,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 13.9,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 112.7,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 11
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

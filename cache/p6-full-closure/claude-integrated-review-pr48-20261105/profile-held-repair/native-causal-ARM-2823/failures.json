@@ -1,0 +1,16 @@
+{
+ "label": "P6-PROFILE-HELD-CAUSAL6-IDENTITY-ARM",
+ "run": "run-0001",
+ "head": "unknown",
+ "failures": [
+  {
+   "id": "attestd/test_backend_profile_held.py::test_actual_helper_refusal_survives_server_mapping_only_with_complete_cleanup[COMPLETE-PROFILE_HELD]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "3b7b92d52ceb3689e495c3c39bac5257f14987a524305be09fddc12c7c8f8452",
+   "lines": [
+    "E           AssertionError: assert ServiceRefusedError('trusted backend refused') is None"
+   ]
+  }
+ ]
+}

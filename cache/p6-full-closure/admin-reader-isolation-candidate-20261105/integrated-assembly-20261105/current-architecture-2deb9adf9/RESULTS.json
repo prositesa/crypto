@@ -1,0 +1,51 @@
+{
+  "head": "2deb9adf949c3c5d39314212ae245ec58a33b8fc",
+  "architecture": "11PASS_EACH_NATIVE_ARM_AND_X86",
+  "ARM": {
+    "head": "2deb9adf949c3c5d39314212ae245ec58a33b8fc",
+    "exit": 0,
+    "source_archive_identity_held_before_after": true,
+    "literal_AST_preflight": true,
+    "selectors": [
+      "tests/architecture/test_tripwires.py::test_the_scans_look_at_real_files",
+      "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+      "tests/architecture/test_tripwires.py::test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach",
+      "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+      "tests/architecture/test_tripwires.py::test_no_code_rule_is_silenced_with_noqa_in_src",
+      "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+      "tests/architecture/test_import_contracts.py::test_the_linter_analysed_the_whole_source_tree",
+      "tests/architecture/test_import_contracts.py::test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service",
+      "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+      "tests/architecture/test_exec_static.py::test_the_real_tree_confines_execution_capabilities_and_venue_writes_to_their_owner",
+      "tests/architecture/test_exec_static.py::test_real_financial_store_constructor_and_issuer_have_exact_single_owned_calls"
+    ],
+    "log_sha256": "2647a7051078a2c55a39c9987df8c0207fba37f6b559ce842f7078e547341510",
+    "phase_closed": false,
+    "state": "FOCUSED_ONLY"
+  },
+  "X86": {
+    "head": "2deb9adf949c3c5d39314212ae245ec58a33b8fc",
+    "exit": 0,
+    "source_unchanged": true,
+    "log_sha256": "3b96400a861551d76c1a660e33cd533542a2a482145e58c1ea9ea08d241349bd",
+    "acceptance_exit": 0
+  },
+  "router_removed": true,
+  "source_archive_identity_held": true,
+  "archive_sha256": "8853d949476acb99364c7dbf4d8a84d1eb22f2ce4a69fc135a1026496eddc5e5",
+  "receipt_pins": {
+    "P5-ADMIN-CURRENT-ARCH11-ARM-result.json": "f76a8b94790fc718c79f50969e8a5b4367013ad3ad4fec0b4a1774929f0d6ae2",
+    "P5-ADMIN-CURRENT-ARCH11-ARM.log": "2647a7051078a2c55a39c9987df8c0207fba37f6b559ce842f7078e547341510",
+    "ARM-raw/failures.json": "d8061165cdb87beb0b67f607d084f572f0e29f413e446a6d1b978d6c782e68e3",
+    "ARM-raw/observed-results.json": "96141d58b1ba1d8e4d52dd037283cdf1d7ca8925101a730f6bd4bc5c78ebbfe5",
+    "ARM-raw/router-pytest-B.log": "d6729b93c7b213e0eab7bc32a62ff4000cb998524f94731abf55ffb4b4a3a9e6",
+    "ARM-raw/router-result.json": "3b7fb6bb0deebc7905df0ac3fc4d20e37e2319ece41c526c2b4e194b555e9f26",
+    "ARM-raw/summary.json": "6c90ee2b5933a34eb34c18012bcc9a4f328468d2ee5f6df14a395748583af9f7",
+    "X86-outer/result.json": "1cb199c7e97315d25aba594f8826894490ae92db4632ea555419b71e21e1d185",
+    "X86-outer/run.log": "3b96400a861551d76c1a660e33cd533542a2a482145e58c1ea9ea08d241349bd",
+    "X86-outer/selection.json": "ffbff659ed95ca7541b260d4ede267563a1bef014c8334c4b2816cf7a66a20dc"
+  },
+  "whole_gate": "NOT_RUN",
+  "new_main_Kimi_PR111_inputs": "UNQUALIFIED for eventual merge; no blanket transfer",
+  "phase_accepted": false
+}

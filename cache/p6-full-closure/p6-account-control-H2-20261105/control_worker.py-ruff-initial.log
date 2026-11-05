@@ -1,0 +1,34 @@
+line-too-long: Line too long (107 > 100)
+   --> src\trader_harness\supervisor\control_worker.py:462:101
+    |
+460 |             )
+461 |         )
+462 |         self._status_transport = status_transport if status_transport is not None else AccountStatusClient(
+    |                                                                                                     ^^^^^^^
+463 |             hello, self._spec, session._clock,  # noqa: SLF001 - same actual authenticated session Clock.
+464 |             frame_timeout_ms=frame_timeout_ms, cancel_timeout_ms=cancel_timeout_ms,
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> src\trader_harness\supervisor\control_worker.py:667:101
+    |
+665 |             pair = self._pair
+666 |             if (
+667 |                 pair is None or pair.core_id != body.session_id or pair.account_id != body.account_id
+    |                                                                                                     ^
+668 |                 or pair.last is None or pair.last.state is not SignInState.VERIFYING
+669 |                 or pair.status_used or self._status_debt
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> src\trader_harness\supervisor\control_worker.py:772:101
+    |
+770 |         await self._session.send_control(LinkFrame(
+771 |             LinkVerb.SIGNIN_EVENT, SignInEvent(
+772 |                 session_id=pair.core_id, provider_id=self._spec.provider, account_id=pair.account_id,
+    |                                                                                                     ^
+773 |                 state=SignInState.DONE_OK if positive else SignInState.FAILED,
+774 |                 url=None, user_code=None, needs_paste=False, expires_utc_ns=None,
+    |
+
+Found 3 errors.

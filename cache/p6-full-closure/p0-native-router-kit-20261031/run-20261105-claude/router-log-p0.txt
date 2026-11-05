@@ -1,0 +1,19 @@
+2026-11-05 17:08:02 container,info,debug p0a: *** repull
+2026-11-05 17:08:02 container,info,debug p0a: *** extracting tar archived image: trader-p0-0.1.0-arm64.tar
+2026-11-05 17:08:02 container,info,debug p0b: *** repull
+2026-11-05 17:08:02 container,info,debug p0b: *** extracting tar archived image: trader-p0-0.1.0-arm64.tar
+2026-11-05 17:08:48 container,info,debug p0a: *** download/extract done
+2026-11-05 17:08:48 container,info,debug p0b: *** download/extract done
+2026-11-05 17:10:51 container,info,debug p0a: *** start
+2026-11-05 17:10:51 container,info,debug p0a: *** started /usr/local/bin/python3 -I -B /usr/local/lib/trader-p0/p0_probe.py server
+2026-11-05 17:10:52 container,info,debug p0a: Traceback: p0_probe.py line 673 main -> 666 serve -> 560 _run_directory(root) -> 549 raise ProbeError("RUN_DIRECTORY")
+2026-11-05 17:10:52 container,info,debug p0a: ProbeError: RUN_DIRECTORY
+2026-11-05 17:10:52 container,error,debug p0a: exited with status 1
+2026-11-05 17:10:54 container,info,debug p0a: *** start (second import of 02)
+2026-11-05 17:10:55 container,info,debug p0a: Traceback: 558 directory.mkdir(mode=0o1777) -> FileExistsError: [Errno 17] File exists: '/run/p0/aab47684f6504a208dbec37e8c95d52d'
+2026-11-05 17:10:55 container,error,debug p0a: exited with status 1
+2026-11-05 17:12:39 container,info,debug p0a: *** start (third import of 02)
+2026-11-05 17:12:40 container,info,debug p0a: FileExistsError: [Errno 17] File exists: '/run/p0/aab47684f6504a208dbec37e8c95d52d'
+2026-11-05 17:12:40 container,error,debug p0a: exited with status 1
+container print: p0a ";;; exited with status 1", p0b never started.
+04-rollback-stopped-block: Script Error: P0_FOREIGN_MOUNT (containers and veths already removed before that check)

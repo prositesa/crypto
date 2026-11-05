@@ -1,0 +1,71 @@
+{
+  "top_level_original_R7_functions_all_AST_exact": [
+    "_identifier",
+    "_seconds",
+    "_boolean",
+    "_canonical",
+    "encode_start",
+    "encode_code",
+    "encode_cancel",
+    "_pairs",
+    "_no_number",
+    "_event_bytes",
+    "decode_relay",
+    "_read",
+    "_send"
+  ],
+  "new_test_definitions": [
+    {
+      "name": "test_valid_account_control_never_closes_unrelated_runner_session",
+      "literal_cases": 2
+    },
+    {
+      "name": "test_status_request_matches_existing_independent_safebox_format_exactly",
+      "literal_cases": 1
+    },
+    {
+      "name": "test_status_identity_terminal_and_bounds_never_accept_unbound_data",
+      "literal_cases": 15
+    },
+    {
+      "name": "test_status_noncanonical_and_duplicate_frames_are_rejected",
+      "literal_cases": 6
+    },
+    {
+      "name": "test_real_sealed_output_is_exact_and_no_metadata_hash_can_replace_its_bytes",
+      "literal_cases": 5
+    },
+    {
+      "name": "test_native_status_client_refuses_actual_foreign_runner_uid_before_connect",
+      "literal_cases": 1
+    },
+    {
+      "name": "test_synthetic_paired_status_projects_report_before_terminal_event_only_after_result",
+      "literal_cases": 2
+    },
+    {
+      "name": "test_wrong_operation_report_cannot_become_core_status_or_done",
+      "literal_cases": 1
+    },
+    {
+      "name": "test_signout_cancels_only_matching_account_and_never_reports_credential_logout",
+      "literal_cases": 1
+    },
+    {
+      "name": "test_status_reply_known_format_matches_existing_safebox_codec_without_auth_claim",
+      "literal_cases": 1
+    },
+    {
+      "name": "test_late_status_after_cancel_retains_ownership_and_never_publishes_success",
+      "literal_cases": 1
+    },
+    {
+      "name": "test_real_ancillary_receiver_enforces_status_frame_bound_and_closes_rejected_fds",
+      "literal_cases": 3
+    }
+  ],
+  "literal_cases": 39,
+  "reserved_request": "PASS",
+  "original_test_sha256": "b8fa991e7a87149ea1469bdd91dbd9049941e8103f2c4bd713871531e5068f33",
+  "new_source_SafeBox_imports": false
+}

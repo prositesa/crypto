@@ -1,0 +1,63 @@
+{
+  "decision": "ACCEPTED_GREEN_P0_IDENTITY_AND_PA1_SELECTION",
+  "owner": "ROOT01a187fc / win-naji",
+  "basis": {
+    "brain_plan_before_sha256": "854c7307d482689a702533fac15ff865ad89749dada4db6f35532d8b91f8b2aa",
+    "brain_criterion": "3.4 identical uid maps and nativeuid/gid1000",
+    "si_plan_before_sha256": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+    "si_variant": "4.4 PA-1 whenmapsidentical"
+  },
+  "source_commit": "a7382e4fecc3a085defc6781311001861b7410be",
+  "source_sha256": "c672ea3f4de80accaaeb23fee9ce77fba18aabddbcdd62e0ff2581d59e466143",
+  "image_sha256": "8ac719b8dc60bb9a8b970c5e61428dca74b95ca18216454f144a2dfb1d0f16a6",
+  "image_bytes": 152995840,
+  "run_id": "1093ee8bcde7e7589b734d2ae05bd37a",
+  "kit_files_sha256": {
+    "01-setup.rsc": "a3c70bd66eb5924645b84794e7948450d8f1e6999ac4765f87e431e40064c246",
+    "02-start-server.rsc": "8d682a949b88307a4bea8fb844b327e864c5478c6e0a20a5515c2b60a152aca3",
+    "03-start-client.rsc": "111a9e86d324e039bcf709b2b5c8ff3caf871dd0e832b1a59aa103cadc61b6e2",
+    "04-rollback-stopped.rsc": "25937476ec1a5bcacf9fe19ca7a66ef7f13b47c6cb350ee947abc7af033672ee",
+    "RUNBOOK.txt": "8fb40a7c448a742c1868f974635f5ad519e2ea988531b7e9fdccce7b39b15035"
+  },
+  "receipt_sha256": {
+    "server.json": "9d04897b7deadbf653afd32034f7e9c65dd1a2904931f26c8947d777c2299680",
+    "client.json": "fe29e4d9691b5cccf02e9bdbd3055764439e06408a3db8d29bf0a62a4a6b95be",
+    "complete.json": "5d8964a7956183d24d77f6981b8ca3d5d49dfa9ab11dbe8de239ca7a4ac8ea4f"
+  },
+  "official_judge_log_sha256": "4e0555514e4f4cc53c0f7624aa65c31034b537a58fadc9321b273b1d3a3310d0",
+  "official_summary_sha256": "a0250ff3e7bfc0e1ac8029c04eb29df7f40c815a63797070039134be4dd9be69",
+  "official_judge": {
+    "verdict": "GREEN",
+    "passed": 1,
+    "machine": "aarch64",
+    "python": "3.14.8",
+    "ordinary_uid": 1000,
+    "removed": true,
+    "original_head": "unknown",
+    "pack": {
+      "files": 2262,
+      "directories": 184,
+      "skipped": 0,
+      "refused": {
+        "secret name": 1
+      }
+    },
+    "qualification": "Originalunknownheadkept. Hardware sourcehashincrossreceipts matches Git/a738 and exactimage/kit, externallyqualifiedforP0identityscope only; no new alltrackedprepostclaim."
+  },
+  "cleanup": {
+    "user_report_commit": "b4b17016172d762718014d80390e3a8bd340b573",
+    "active_containers_veths_mountlists": "REMOVED_BY_USER_ONE_PASS",
+    "retained": "receipts/images/root-layers only evidence; no further deletion requested"
+  },
+  "transport_decision": "PA-1 nativeSO_PEERCRED UID/GID perexistingmatrix; no PA-2/PA-3 newkeys/TLSfallback triggered",
+  "pid_decision": {
+    "observed_peer_pid": 0,
+    "visible": false,
+    "meaning": "SeparatePIDnamespace observed, not proof of peerprocessbirth or crossprocaccess",
+    "production_policy": "No fakePID1/no acceptingmissingprocbirth/no removalof mandatorychecks. Same-container checksremainstrict. CrosscontainerB6/SI9identityadapter mustbequalified beforeactualproduction path; auditclaimed separately. SO_PEERPIDFD is research candidate only/not hardwareproven."
+  },
+  "source_PR_merge": "P0branchintegrationintoPR48 NEXT; sourcewholegates notinferredfromhardwarepass",
+  "phase5_closed": false,
+  "phase6_closed": false,
+  "RouterOS_or_LIVE_new_action_authorized_by_this_report": false
+}

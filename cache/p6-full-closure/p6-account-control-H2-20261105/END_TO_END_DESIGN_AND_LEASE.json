@@ -1,0 +1,59 @@
+{
+  "status": "END_TO_END_DESIGN_AND_LEASE_DISPOSITION_REQUIRED_BEFORE_CODE",
+  "actual_source": "4c1386f1efd689b21a1f80d6f506fc2323129d60",
+  "claim": "Root published238040b9b/Now H1 H2 before edits; H2 leasedcontrolworker/newaccountcontrol/newtests only",
+  "effective_inputs": {
+    ".cache/brain-design/PLAN.md": "854c7307d482689a702533fac15ff865ad89749dada4db6f35532d8b91f8b2aa",
+    ".cache/linux-design/PLAN.md": "39918b4daaacbcf41361c751b203d5510f044552c6d5f105a37810fe41c552da",
+    ".cache/si-design/PLAN.md": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+    "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe"
+  },
+  "source_pins": {
+    "src/trader_harness/supervisor/control_worker.py": "bed52a70329039ad3e4e69ad4f23b6af7653e38b0318c9d631a4dddbe7ed6a4e",
+    "src/trader_harness/supervisor/attest_client.py": "f95e1007c9d9ae8d5ad490f12e4eb858e4924cb812565d91bcf9dafcd7cb8877",
+    "src/trader_harness/supervisor/attest_output.py": "31e1d3bcceb24c70b6a4272d0db5dd5236c653723244ff43f8713103189b3640",
+    "src/trader_harness/supervisor/invocation.py": "f0a6cfe395e107ba38a3a31022162c9aad4e3cc25a4873d4c5594ef1f7d475d3",
+    "src/trader_safebox/attestd/status_protocol.py": "7fee150d4d7c4c6ae02aa3b9ea41ece364fb7e35b8f96da18e238fad6607b459",
+    "src/trader_safebox/attestd/server.py": "fc58907313f2e3d1ab4de6aa4c11202697744421662d6fea0ea91ef496b8d44b",
+    "deploy/router/brain_root_policy.py": "0dd54309e51bdfd27ede5d20f600a01b2742cadfce9c01db414b67780905bc31",
+    "deploy/router/brain_account_homes.py": "b938d579fb98217e09aac7b5eaa248defdd23a5264540d3313a940333717d959",
+    "src/trader/agent/brain/runtime.py": "02cd62747742cb395bc1722f162ff2147e0f9f10017c035d2d260a594e2e9a15",
+    "src/trader/sys/service/brain_account_context.py": "362f6517460d8617ae01a1893917ed9ea8633fdf69bfbf62694c5c0b9dee83ff",
+    "src/trader_domain/brain_wire.py": "df369b2f63fe234a5b23eef2ab9d2f1dd23342adbdabf4205be3871043188600"
+  },
+  "confirmed_actual_cause": {
+    "control_worker.py:633": "Only SIGNIN_START/CODE/CANCEL handled. Valid ACCOUNT_CHECK (including existing V1) or SIGNOUT reaches unsupported_core_control_abi, escapes run and aclose closes whole InvocationSession, killing unrelated future/current runner calls.",
+    "status_ABI": "Already exists at trader_safebox/attestd/status_protocol.py (not gate/status_protocol). account.status version STRING1 carries account/session/operation/context; response canonical status.output/refused, exact identity, terminal, hashes/counts and optional single sealed FD. Server handles it and actual STATUS Root producer already exists. No SafeBox import from harness.",
+    "logout_boundary": "brain_root_policy.py1093 explicitly refuses LOGOUT/REMOVE with genuine logout operation context unavailable, despite frozen logout argv and helper mode support. brain_account_homes context DATA/current custody support only LOGIN and CALL/STATUS operation. Core SignOut contains account_id only, no correlated operation/context/result ABI. Three leased harness files cannot create genuine logout or deletion authority."
+  },
+  "proposed_existing_lease_implementation": [
+    "New account_control.py independently mirrors existing closed STATUS request/reply/terminal DATA schema, bounded/canonical exact types/keys/no duplicate or extra fields; shared known-answer fixtures compare existing SafeBox ABI in tests only, no crossprocess import. Reuse same-package attest_client peer_stamp/read_reply/close_exchange and attest_output.read_sealed for SCM_RIGHTS; do not loosen old CallOutput decoder or fabricate a CallOutput kind wrapper.",
+    "Construct account control from same actual InvocationSession HELLO/startup spec and captured session._clock; retain provider/runner native uid113x, actual peeruid1120 before request bytes and after reply/EOF. No mutable caller clock/endpoint/UID/account/HOME admission. Exact account/session/operation/context on request/reply, cli/tree bound to native HELLO, fixed timeout/cancel budgets and monotonic rollback refusal.",
+    "On STATUS output require exact one sealed output FD, seals/regular type/size+section hashes/counts, Root terminal cleanup COMPLETE and actual EOF on same authenticated peer, no extra descriptors/frames. Only parse verified STATUS bytes with existing Domain parse_status/provider parser (Codex stderr preserved). Wrong identity/tree/statusstop/nonzero terminal/invalid parser never signed_in true or DONE_OK. Output buffers/descriptors always retired and no secret text logged/retained in errors.",
+    "ControlWorker owns one STATUS task associated with current VERIFYING pair and exact correlated V1; add task to existing wait-set, never await entire Root exchange inline in _dispatch. Existing InvocationSession remains sole Core socket reader and ordinary call handling unaffected. Duplicate/current-other-account/replayed operations refuse exact operation without tearing down unrelated session. Project AccountStatusReportV1 then DONE_OK in ordered send only after all native evidence, positive same-session auth result and current uncancelledpair; otherwise fixed correlated failure/UNKNOWN, no fabricated status.",
+    "Cancel/shutdown/SIGNOUT for matching account retires only owned STATUS/signin operation. Native C plus authenticated terminal/EOF or known prestart refusal permits clean receipt; timeout/close alone is UNCONFIRMED and preserves debt. Late result cannot publish success, mark DONE_OK or touch subsequent pair; exactly-once completion/descriptor closure. Existing SIGNIN_CANCEL retired-session protection preserved.",
+    "SIGNOUT under present Root boundary may revoke local pairing/STATUS/canary usage and record fixed logout_producer_held nonfatally, preserving unrelated calls/runner. It MUST NOT claim official CLI logout, HOME deletion or completed signout. Legacy AccountCheck(account_id only) cannot borrow new STATUS operation context; must remain explicit unsupported/unknown rather than inventing account authority."
+  ],
+  "minimum_lease_disposition": {
+    "for_STATUS_plus_safe_held_SIGNOUT": "Existing three paths sufficient using same-package native helper functions and session captured private fields consistently with current ControlWorker. No attest_client/attest_output/InvocationSession source edit required initially. Existing old test_control_worker.py unchanged until actual causal red disposition. New test may import SafeBox codec ONLY test boundary to compare frozen format, not production harness.",
+    "if_full_executable_official_SIGNOUT_required": "A separate explicitly preclaimed genuine producer extension is required BEFORE implementation. Correlated Core logout intent/native context + closed result/cancellation ABI and Root ownership are absent; do not simply add LOGOUT to an allowlist or reuse STATUS context.",
+    "concrete_minimum_crossprocess_paths": [
+      "src/trader_domain/brain_wire.py: correlated logout request/result DATA extension under existing SIGNOUT, if actual account-only command cannot bind a real Core intent",
+      "src/trader/agent/brain/runtime.py: own and correlate logout lifecycle/terminal result without treating local revocation as completed logout",
+      "src/trader/sys/service/brain_account_context.py: publish/revoke actual separate logout operation context anchored to current session/account",
+      "deploy/router/brain_account_homes.py: validate operation-purpose/ownership/custody for LOGOUT, never STATUS proof substitution",
+      "deploy/router/brain_root_policy.py: consume genuine logout context and remove only its explicit HELD branch after native evidence/oracles exist",
+      "src/trader_safebox/attestd/protocol.py plus NEW logout_protocol.py/execution owner: runner\u2194attestd closed request/result and actual helper lifecycle",
+      "src/trader_safebox/attestd/server.py: authenticated dispatch and owned cleanup for logout",
+      "src/trader_safebox/attestd/helper_client.py: only if existing verified helper launch path cannot accept owned LOGOUT producer without new public port"
+    ],
+    "not_requested": "REMOVE/deletion must remain HELD; no need to extend account deletion for this H2 signout goal. Exact new source lease should follow chosen STATUS/held-signout vs genuine logout contract, not blanket permit all files."
+  },
+  "causal_and_acceptance_plan": [
+    "Before native run AST/reserved-param preflight on NEW whole account_control test; freeze OLD4c with exact new causal tests separately and preserve failures for validV1 ACCOUNT_CHECK and SIGNOUT killing worker; no actual user CLI credentials/model/router-production calls. Unit transport injections remain DATA-only and cannot prove positive native auth.",
+    "Then paired STATUS decoder-format tests, FD sealing/hash/count/extraFD/terminal/EOF/uid/session/Clock negatives, real controlled uid1120/runner113x socket fixture as existing native identity harness authorizes; no monkeypatch getuid into positive native evidence. Positive DONE_OK needs genuine Root fixture/code/source chain or remains target integration debt.",
+    "Race tests: cancel before connect/after request/FD arrival, timeout, peer change, operation/session replay, stale completions after signout/newpair, and unaffected ordinary call survives account refusal. Existing full test_control_worker only affected causal failures adapt after result with all old oracles preserved.",
+    "One source integrated review/current dependency qualification + meaningful changed focused native/x86 + authoritative full gate before merge. No phase acceptance from STATUS component or safe HELD logout."
+  ],
+  "actions": "Design/cache only. No source/test code authored, no tracked files/branches/docs/PR108 HEAD/native/Docker/tests changed."
+}

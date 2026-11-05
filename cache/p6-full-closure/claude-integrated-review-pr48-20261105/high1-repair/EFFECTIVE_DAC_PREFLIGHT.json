@@ -1,0 +1,54 @@
+{
+  "status": "READONLY_EFFECTIVE_DAC_DESIGN_PREFLIGHT_NO_CODE_EDITS",
+  "base": "4c1386f1efd689b21a1f80d6f506fc2323129d60",
+  "claim": "238040b9b publishedancestor beforecode; cacheonlyoriginals preserved",
+  "plans": {
+    ".cache/brain-design/PLAN.md": "854c7307d482689a702533fac15ff865ad89749dada4db6f35532d8b91f8b2aa",
+    ".cache/linux-design/PLAN.md": "39918b4daaacbcf41361c751b203d5510f044552c6d5f105a37810fe41c552da",
+    ".cache/si-design/PLAN.md": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d"
+  },
+  "sourcepins": {
+    "deploy/router/supervisor_image.py": "76f81778225865f1ac3a1333518af6e2f06d957e8ea1de70f54c949ba07a551b",
+    "deploy/router/trader_release.py": "8e2f69938cc4574ab9ecc182762702d2b9e88ca47c8c68162988aa7214f88c9e",
+    "deploy/router/brain_release.py": "a30f931241f1ff730fced91d7814930b4b694896fb956c37322c210f6ed9b3bb",
+    "deploy/router/Dockerfile": "bab574a3ea2e05f5711c8b58ecadc92d281549628d96d55eb673d4ea4ef566cc",
+    "src/trader_harness/supervisor/__main__.py": "2e1ceffe2bd3ed44fa337d6d44531f844507457ba4371e67b29bc9b963758f41",
+    "deps/locks/safebox.lock": "3543514eb79cd5cc7a8631efc1b71f93b0e33c3cee69e63886ca13f76944f98d"
+  },
+  "mandates": [
+    {
+      "plan": "Linux3991",
+      "line": 46,
+      "text": "Each release gets a venv under /data/releases/<v>, built offline from an aarch64 wheelhouse, owned by deploy and read-only to everyone else."
+    },
+    {
+      "plan": "Linux3991",
+      "line": 440,
+      "text": "releases: deploy0755"
+    },
+    {
+      "plan": "Linux3991",
+      "line": 919,
+      "text": "L9/L10 groupbinding fixes release root1003:1004 and preserves0755, not a versiondirectory0750 mandate."
+    },
+    {
+      "plan": "Brain854c AM6",
+      "constraint": "brn1131-1139 runner groupsONLYbrainrun1110; no coresock supplement"
+    }
+  ],
+  "implementation_facts": [
+    "Generic Directory.create always0750, including publishedversiondir. This is implementationchoice, no version0750planmandate found.",
+    "Receiver records+manifest/installrequirements/wheels remain0640 files, packages child0750. No code-only confidentiality requirement found; runtimekeys/HOME are outside codevenv.",
+    "NativeCommands.run subprocess has no umask argument, so venv/pip/compileall output inherits possibly restrictive parentumask. Assuming all codeworldreadable today is unqualified.",
+    "Dedicated brain_release SafeBoxvenv onlyverifiedSafeBox+4lockeddeps; not program/harness runtime. Switchinginterpreter would lose actualpackageclosure. No newprojection/installer is warranted merely by accidentalversion0750."
+  ],
+  "minimal_design_for_owner_review": [
+    "Allow ONLY final verifiedINSTALLED versionroot execute-only forothers0751 (no listing/no write); never changegenericDirectory.create or root/packages/metadata modes. Publishafterprecheck preserving all existingowner/pin/binary/receiptchecks.",
+    "NativeCommands child-onlyumask022 for controlled offlinebuild commands, so actualnonsecretPython/package dirs/files executable/readable to runner; no parent/globalumask mutation. Need verify nativevenv/wheelrecord actualoutput, notmockos.access.",
+    "Supervisor source remainsas-needed failclosedactualrunneraccess preflight/declarations; no alternatePython, usergroup or symlink bypass. Exactpreflightmechanism mustbe reviewedbeforecode.",
+    "NewWHOLEnativecase usesactualreceiver Directory layout+actualPythonvenv/package import and realsetresuid/brn113x groups1110; oldfailsEACCES; newactualexec/importsucceed while originalprivate metadata/packageartifact remainunreadable. Test restrictive inheritedumask andadversarialswap/ownership/modes withoutnetwork/credentials."
+  ],
+  "scope_caveat": "Globalreadonly sourceoutputs are nonsecretinstalledprogramcode only; never applychmod recursively towholeStore/release/HOME/credentials. Existing Directory.write mode640 is filteredbyparentumask; under077actual600 metadata is separateexistingfact, no silent expansion.",
+  "next": "Root reviews narrowmode/buildcontract before authorwritescode; no newfilesystemprojection/helper/Dockerfile lease requested now.",
+  "execution": "No tests/imports/Docker/native/router/source/branch/HANDOFF/memory edits."
+}

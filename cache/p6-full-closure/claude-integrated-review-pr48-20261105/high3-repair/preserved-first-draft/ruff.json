@@ -1,0 +1,104 @@
+[
+  {
+    "path": "tests/unit/service/test_safety_boot.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 1,
+    "output": "yoda-conditions: [*] Yoda condition detected\n  --> tests\\unit\\service\\test_safety_boot.py:49:12\n   |\n47 | def previous(inputs: Inputs) -> bytes:\n48 |     settings, store, directory = inputs\n49 |     assert PRIOR != kernel_boot_id()\n   |            ^^^^^^^^^^^^^^^^^^^^^^^^^\n50 |     prealloc = settings.values[\"exec.ejournal.prealloc_mb\"]\n51 |     spares = settings.values[\"exec.ejournal.spare_files\"]\n   |\nhelp: Rewrite as `kernel_boot_id() != PRIOR`\n   |\n48 |     settings, store, directory = inputs\n   -     assert PRIOR != kernel_boot_id()\n49 +     assert kernel_boot_id() != PRIOR\n50 |     prealloc = settings.values[\"exec.ejournal.prealloc_mb\"]\n   |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n  --> tests\\unit\\service\\test_safety_boot.py:52:5\n   |\n50 |     prealloc = settings.values[\"exec.ejournal.prealloc_mb\"]\n51 |     spares = settings.values[\"exec.ejournal.spare_files\"]\n52 |     assert type(prealloc) is int and type(spares) is int\n   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n53 |     with closing(\n54 |         EmergencyJournal(\n   |\nhelp: Break down assertion into multiple parts\n   |\n51 |     spares = settings.values[\"exec.ejournal.spare_files\"]\n   -     assert type(prealloc) is int and type(spares) is int\n52 +     assert type(prealloc) is int\n53 +     assert type(spares) is int\n54 |     with closing(\n   |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\unit\\service\\test_safety_boot.py:114:13\n    |\n112 |         if torn:\n113 |             raw = list((directory / \"archive\").glob(PRIOR + \".raw-*.ejl\"))\n114 |             assert len(raw) == 1 and raw[0].read_bytes() == original\n    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n115 |             prefix = prefix[: prefix.rfind(b\"\\n\") + 1]\n116 |         assert archived.read_bytes().startswith(prefix)\n    |\nhelp: Break down assertion into multiple parts\n    |\n113 |             raw = list((directory / \"archive\").glob(PRIOR + \".raw-*.ejl\"))\n    -             assert len(raw) == 1 and raw[0].read_bytes() == original\n114 +             assert len(raw) == 1\n115 +             assert raw[0].read_bytes() == original\n116 |             prefix = prefix[: prefix.rfind(b\"\\n\") + 1]\n    |\n\nFound 3 errors.\n[*] 3 fixable with the `--fix` option.\n"
+  },
+  {
+    "path": "tests/unit/service/test_safety_boot.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "output": ""
+  },
+  {
+    "path": "tests/unit/service/test_safety_provision_entry.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "tests/unit/service/test_safety_provision_entry.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "output": ""
+  },
+  {
+    "path": "src/trader/sys/service/admin_composition.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 1,
+    "output": "unsorted-imports: [*] Import block is un-sorted or un-formatted\n  --> src\\trader\\sys\\service\\admin_composition.py:8:1\n   |\n 6 |   \"\"\"\n 7 |\n 8 | / import sqlite3\n 9 | | from collections.abc import Callable\n10 | | from trader.store.errors import StoreError\n11 | | from trader.store.migrate import MigrationError\n12 | | from pathlib import Path\n13 | |\n14 | | from trader.admin.api.api import AdminApi, AdminPorts\n15 | | from trader.config.settings import Settings\n16 | | from trader.risk.inputs import ceiling_bound_limit_keys\n17 | | from trader.store.runtime import ExecutionStoreRuntime\n18 | | from trader.sys.control.authority import AuthorityState\n19 | | from trader.sys.service.admin_reads import StoreAdminReads\n20 | | from trader.sys.service.admin_wiring import StoreControlAudit\n21 | | from trader.sys.service.safety_boot import prepare_existing\n22 | | from trader_domain.exec_journal import SinkFailureError\n23 | | from trader.sys.service.safety_runtime import EMERGENCY_DIRECTORY, SafetyRuntime\n24 | | from trader.sys.service.server import CoreServer, PublicMarketHub\n25 | | from trader_domain.health_wire import CoreHealth\n   | |________________________________________________^\nhelp: Organize imports\n   |\n9  | from collections.abc import Callable\n   - from trader.store.errors import StoreError\n   - from trader.store.migrate import MigrationError\n10 | from pathlib import Path\n--------------------------------------------------------------------------------\n14 | from trader.risk.inputs import ceiling_bound_limit_keys\n15 + from trader.store.errors import StoreError\n16 + from trader.store.migrate import MigrationError\n17 | from trader.store.runtime import ExecutionStoreRuntime\n--------------------------------------------------------------------------------\n21 | from trader.sys.service.safety_boot import prepare_existing\n   - from trader_domain.exec_journal import SinkFailureError\n22 | from trader.sys.service.safety_runtime import EMERGENCY_DIRECTORY, SafetyRuntime\n23 | from trader.sys.service.server import CoreServer, PublicMarketHub\n24 + from trader_domain.exec_journal import SinkFailureError\n25 | from trader_domain.health_wire import CoreHealth\n   |\n\nFound 1 error.\n[*] 1 fixable with the `--fix` option.\n"
+  },
+  {
+    "path": "src/trader/sys/service/admin_composition.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "output": ""
+  },
+  {
+    "path": "src/trader/sys/service/app.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 1,
+    "output": "too-many-return-statements: Too many return statements (7 > 6)\n   --> src\\trader\\sys\\service\\app.py:519:5\n    |\n519 | def main(arguments: Sequence[str]) -> int:\n    |     ^^^^\n520 |     \"\"\"Called by the already hardened entry; never log source exceptions or master material.\n    |\n\nmagic-value-comparison: Magic value used in comparison, consider replacing `3` with a constant variable\n   --> src\\trader\\sys\\service\\app.py:531:30\n    |\n529 |         try:\n530 |             words = tuple(arguments)\n531 |             if len(words) != 3 or words[0] != \"--provision-safety\" or words[1] != \"--bootstrap\":\n    |                              ^\n532 |                 return EXIT_CONFIG\n533 |             settings = _load_configuration(parse_arguments(words[1:]))\n    |\n\ntry-consider-else: Consider moving this statement to an `else` block\n   --> src\\trader\\sys\\service\\app.py:541:13\n    |\n539 |                 )\n540 |                 provision(settings, store, settings.bootstrap.data_path() / \"emergency\")\n541 |             return EXIT_OK\n    |             ^^^^^^^^^^^^^^\n542 |         except (ConfigError, OSError, ValueError, RuntimeError):\n543 |             log.emit(\"service\", state=\"SAFETY_PROVISION_REFUSED\")\n    |\n\nFound 3 errors.\n"
+  },
+  {
+    "path": "src/trader/sys/service/app.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "output": ""
+  },
+  {
+    "path": "src/trader/sys/service/safety_boot.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 1,
+    "output": "unsorted-imports: [*] Import block is un-sorted or un-formatted\n  --> src\\trader\\sys\\service\\safety_boot.py:3:1\n   |\n 1 |   \"\"\"Explicit first install and verified per-boot preparation; never authority.\"\"\"\n 2 |\n 3 | / from __future__ import annotations\n 4 | |\n 5 | | import fcntl\n 6 | | import os\n 7 | | from contextlib import closing\n 8 | | from pathlib import Path\n 9 | |\n10 | | from trader.admin.audit.replay import JournalArchive\n11 | | from trader.config.keys import PHASE_5_JOURNAL_KEYS\n12 | | from trader.config.settings import Settings\n13 | | from trader.execution.ejournal import MIB, EmergencyJournal, StateDirectory, _read_file\n14 | | from trader.store.runtime import ExecutionStoreRuntime\n15 | | from trader.sys.service.control_fallback_codec import decode\n16 | | from trader.sys.service.control_fallback_files import HEAD, LOCK, LOG, TEMP, _ANCHOR_MAX_BYTES\n17 | | from trader.sys.service.kernel_boot import kernel_boot_id\n18 | | from trader.sys.service.safety_runtime import SafetyRuntime, _limits\n19 | | from trader_domain.exec_journal import SinkFailureError\n   | |_______________________________________________________^\nhelp: Organize imports\n   |\n15 | from trader.sys.service.control_fallback_codec import decode\n   - from trader.sys.service.control_fallback_files import HEAD, LOCK, LOG, TEMP, _ANCHOR_MAX_BYTES\n16 + from trader.sys.service.control_fallback_files import _ANCHOR_MAX_BYTES, HEAD, LOCK, LOG, TEMP\n17 | from trader.sys.service.kernel_boot import kernel_boot_id\n   |\n\ntyping-only-standard-library-import: Move standard library import `pathlib.Path` into a type-checking block\n  --> src\\trader\\sys\\service\\safety_boot.py:8:21\n   |\n 6 | import os\n 7 | from contextlib import closing\n 8 | from pathlib import Path\n   |                     ^^^^\n 9 |\n10 | from trader.admin.audit.replay import JournalArchive\n   |\nhelp: Move into type-checking block\n\ntyping-only-first-party-import: Move application import `trader.config.settings.Settings` into a type-checking block\n  --> src\\trader\\sys\\service\\safety_boot.py:12:36\n   |\n10 | from trader.admin.audit.replay import JournalArchive\n11 | from trader.config.keys import PHASE_5_JOURNAL_KEYS\n12 | from trader.config.settings import Settings\n   |                                    ^^^^^^^^\n13 | from trader.execution.ejournal import MIB, EmergencyJournal, StateDirectory, _read_file\n14 | from trader.store.runtime import ExecutionStoreRuntime\n   |\nhelp: Move into type-checking block\n\nsuppressible-exception: Use `contextlib.suppress(FileExistsError)` instead of `try`-`except`-`pass`\n  --> src\\trader\\sys\\service\\safety_boot.py:44:9\n   |\n42 |       with closing(StateDirectory(directory.parent, os.geteuid())) as parent:\n43 |           # No deletion on failure: partial installation is preserved and held.\n44 | /         try:\n45 | |             os.mkdir(directory.name, mode=0o700, dir_fd=parent.fd)\n46 | |         except FileExistsError:\n47 | |             pass  # Explicit commissioning still requires the native directory empty.\n   | |________________^\n48 |           os.fsync(parent.fd)\n49 |           parent.check()\n   |\nhelp: Replace `try`-`except`-`pass` with `with contextlib.suppress(FileExistsError): ...`\n\ntoo-many-statements: Too many statements (52 > 50)\n  --> src\\trader\\sys\\service\\safety_boot.py:53:5\n   |\n53 | def prepare_existing(settings: Settings, store: ExecutionStoreRuntime, directory: Path) -> None:\n   |     ^^^^^^^^^^^^^^^^\n54 |     \"\"\"Replay observed history before current allocation, then strict consumer open.\"\"\"\n55 |     limits = _bound(settings, store)\n   |\n\nos-listdir: Use `pathlib.Path.iterdir()` instead.\n  --> src\\trader\\sys\\service\\safety_boot.py:65:24\n   |\n63 |             or owner.clock is not clock\n64 |             or _bound(settings, store) != limits\n65 |             or TEMP in os.listdir(native.fd)\n   |                        ^^^^^^^^^^\n66 |         ):\n67 |             raise SinkFailureError(\"BOOT_OWNER_OR_COMPANION_CHANGED\")\n   |\nhelp: Replace with `Path(...).iterdir()`\n\nFound 6 errors.\n[*] 1 fixable with the `--fix` option (2 hidden fixes can be enabled with the `--unsafe-fixes` option).\n"
+  },
+  {
+    "path": "src/trader/sys/service/safety_boot.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "output": ""
+  },
+  {
+    "path": "src/trader/admin/audit/replay.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 1,
+    "output": "unsorted-imports: [*] Import block is un-sorted or un-formatted\n  --> src\\trader\\admin\\audit\\replay.py:37:5\n   |\n36 |   if TYPE_CHECKING:\n37 | /     from pathlib import Path\n38 | |     from collections.abc import Callable\n39 | |\n40 | |     from trader.store.connection import WriterConnection\n41 | |     from trader.store.writer_thread import WriterThread\n42 | |     from trader_domain.exec_ids import DispatchKey\n43 | |     from trader_domain.exec_journal import JournalReplay\n   | |________________________________________________________^\nhelp: Organize imports\n   |\n36 | if TYPE_CHECKING:\n37 +     from collections.abc import Callable\n38 |     from pathlib import Path\n   -     from collections.abc import Callable\n39 |\n   |\n\ncomplex-structure: `recover_existing` is too complex (16 > 12)\n   --> src\\trader\\admin\\audit\\replay.py:312:9\n    |\n310 |         return self._archive\n311 |\n312 |     def recover_existing(\n    |         ^^^^^^^^^^^^^^^^\n313 |         self,\n314 |         *,\n    |\n\ntoo-many-branches: Too many branches (17 > 12)\n   --> src\\trader\\admin\\audit\\replay.py:312:9\n    |\n310 |         return self._archive\n311 |\n312 |     def recover_existing(\n    |         ^^^^^^^^^^^^^^^^\n313 |         self,\n314 |         *,\n    |\n\ntoo-many-statements: Too many statements (55 > 50)\n   --> src\\trader\\admin\\audit\\replay.py:312:9\n    |\n310 |         return self._archive\n311 |\n312 |     def recover_existing(\n    |         ^^^^^^^^^^^^^^^^\n313 |         self,\n314 |         *,\n    |\n\nos-listdir: Use `pathlib.Path.iterdir()` instead.\n   --> src\\trader\\admin\\audit\\replay.py:337:25\n    |\n335 |                 *(f\".spare-{i}.ejl\" for i in range(spare_files)),\n336 |             }\n337 |             names = set(os.listdir(self._root.fd))\n    |                         ^^^^^^^^^^\n338 |             if not fixed <= names:\n339 |                 raise SinkFailureError(\"BOOT_EXISTING_INVENTORY_REQUIRED\")\n    |\nhelp: Replace with `Path(...).iterdir()`\n\nos-listdir: Use `pathlib.Path.iterdir()` instead.\n   --> src\\trader\\admin\\audit\\replay.py:343:28\n    |\n341 |             for name in journals:\n342 |                 _archive_name(name)\n343 |             archived = set(os.listdir(self.directory.fd))\n    |                            ^^^^^^^^^^\n344 |             historical = {name for name in journals if name != self.current_boot_id + \".ejl\"}\n345 |             for name in archived:\n    |\nhelp: Replace with `Path(...).iterdir()`\n\nos-listdir: Use `pathlib.Path.iterdir()` instead.\n   --> src\\trader\\admin\\audit\\replay.py:388:20\n    |\n386 |             expected = {receipt.archive_name for receipt in receipts}\n387 |             expected.update(receipt.raw_artifact for receipt in receipts if receipt.raw_artifact)\n388 |             if set(os.listdir(self.directory.fd)) != expected:\n    |                    ^^^^^^^^^^\n389 |                 raise SinkFailureError(\"BOOT_UNRECEIPTED_ARTIFACT\")\n390 |             validate_companions(self._root)\n    |\nhelp: Replace with `Path(...).iterdir()`\n\nFound 7 errors.\n[*] 1 fixable with the `--fix` option.\n"
+  },
+  {
+    "path": "src/trader/admin/audit/replay.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "output": ""
+  }
+]

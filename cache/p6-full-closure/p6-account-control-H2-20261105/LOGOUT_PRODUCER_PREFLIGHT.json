@@ -1,0 +1,144 @@
+{
+  "status": "READONLY_PREFLIGHT_ONLY; ROOT_PRECLAIM_REQUIRED_BEFORE_CODE",
+  "source": "4c1386f1efd689b21a1f80d6f506fc2323129d60",
+  "effective_inputs": {
+    ".cache/brain-design/PLAN.md": "854c7307d482689a702533fac15ff865ad89749dada4db6f35532d8b91f8b2aa",
+    ".cache/linux-design/PLAN.md": "39918b4daaacbcf41361c751b203d5510f044552c6d5f105a37810fe41c552da",
+    ".cache/si-design/PLAN.md": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+    "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+    "docs/spec/readme-answers.md": "cc06d14d2277bf881d794d92464d14d3e6a3ea593b71bf843d01a93e978f4b79"
+  },
+  "references": [
+    {
+      "path": ".cache/brain-design/PLAN.md",
+      "lines": [
+        443,
+        451,
+        901,
+        1565
+      ],
+      "meaning": "Core account verbs, officiallogout; REMOVE HOME only aftersignout; AM6 Root helper owns CLI UID/HOME, runner only protocol."
+    },
+    {
+      "path": "docs/spec/readme-answers.md",
+      "line": 147,
+      "meaning": "Human starts account switching, each history kept; no automatic rotation."
+    },
+    {
+      "path": ".cache/brain-design/PLAN.md",
+      "lines": [
+        1463,
+        1671
+      ],
+      "meaning": "Q12 trial cleanup/verified command/menu facts do not authorize deleting runtime HOME or guessing uncaptured interactive flow."
+    },
+    {
+      "path": ".cache/linux-design/PLAN.md",
+      "lines": [
+        792,
+        798
+      ],
+      "meaning": "L9 fixed UID/container ownership and L10 verified release source; no new vault/group/production platform."
+    }
+  ],
+  "actual_gaps": [
+    "RootPolicy1093 explicitly HELD LOGOUT/REMOVE; frozen argv existence is not operation authority.",
+    "Context schemas/export/current claim support LOGIN/CALL+POST_SIGNIN_STATUS only. A STATUS hash/file/ref or caller purpose flag cannot authorize logout/delete.",
+    "Core HUMAN BRAIN_ADMIN signout/remove is fsynced before effects, includes device/account/before+after hashes but no request_id/completion. Current signout is local revocation, remove metadata tombstone, generic APPLIED response is not actual logout/HOME proof.",
+    "Existing current RPC authenticates exact UID1120, not root0. Reuse transport with separate operation/current/completion formats, not wider UID allowlist or STATUS intent laundering."
+  ],
+  "one_goal": "Human-journalled account operation: actual official CLI logout, verified signed-out state, and REMOVE only then exact owned inactive HOME deletion, with durable correlated effect outcome and cancellation/recovery truth end to end. Not full Phase6, new vault, automatic account rotation or generic filesystem delete service.",
+  "closed_ABI": {
+    "request": "New AccountOperationV1 under existing SIGNOUT with account_operation_version=1, purpose LOGOUT|REMOVE, provider/account, operation_id, original human admin_record_hash, context_sha256 and current session/start_nonce binding. Existing account-only SignOut remains explicit HELD/localrevoke.",
+    "attestd": "account.operation request/reply version1 with exact correlated identity, fixed enums REFUSED/NOT_STARTED/UNKNOWN/SIGNED_OUT/REMOVED, verified Root terminal/cleanup/owned status evidence. No arbitrary argv/path/HOME, no caller-provided success/checked flags.",
+    "operation_id": "Deterministic canonical hash over separate format/purpose/provider/account/HUMAN journal entry hash/account-add lineage/current native session and request identity; Root independently validates actual protected Core current intent, not hash syntax alone.",
+    "completion": "Only native authenticated attestd1120 can commit Core operation completion after genuine helper-owned result. Runner report alone is DATA and cannot mark completed. No new peerUID grant/new key/signature/vault invented."
+  },
+  "journal_and_effect_order": [
+    "Authenticate existing human admin request and original action validation, snapshot native Journal/Clock/session/current account state. Keep actual BRAIN_ADMIN request unchanged; append distinct typed operation intent with request_id and actual admin-record link, fsync before Core export or Root spawn.",
+    "Re-read real journal prefix: actor HUMAN, matching device/provider/account/verb and account-add ownership, remove target not current/waiting, before/after AccountBook hashes valid. Serialize only that account/provider and revoke pending admission/status/canary immediately. Return DEFERRED, not physical completion.",
+    "Publish separate protected purpose document in fixed context namespace; no credential data. Bind actual Kernel boot/time namespace/current HELLO/runner UID/native CLI version+tree and operation deadline. Root native current RPC revalidates exact pending operation/journal state before each effect.",
+    "Root registers one exact operation claim against actual HOME custody/account-add identity; already-issued/replayed/expired/mismatched/latercancelled or other purpose refused. No STATUS/LOGIN context reuse.",
+    "Run ONLY existing captured frozen official logout command or captured menu sequence as actual ai UID through genuine Root helper. Unknown/unavailable/menu-not-captured remains HELD; never synthesize logout from local state/zero rows/EOF.",
+    "Verify terminal/reap/group+pipe EOF and actual signed-out STATUS with its OWN POST_LOGOUT_STATUS purpose linked to same Root-owned operation, no fresh arbitrary Core account status authority. Root-owned parser/producer reads actual bounded command output, not credential files and not caller boolean. Clock budget covers all phases without reset/lending.",
+    "LOGOUT retains HOME/history. REMOVE only after actual logout/signed-out proof and current remove eligibility; Root revalidates same registered HOME/parent descriptors/identity immediately before deletion, prevents symlink/hardlink/rename/cross-account targets, deletes only owned HOME and verifies exact absence/custody tombstone. Histories and account journal are never deleted.",
+    "Actual Root completion/cleanup from native attestd owner commits typed durable Core outcome; update user-facing operation state only after fsync. If reply/commit lost after effects, UNKNOWN debt, never repeat automatically or infer success from missing HOME. Completed same-id data may be replayed only from genuine retained durable completion."
+  ],
+  "failure_and_cleanup": [
+    "Beforefork refusal can prove NOT_STARTED; after possible spawn/cancel/disconnect/timeout without actual terminal/EOF cleanup remains UNKNOWN.",
+    "Cancellation revokes eligibility first, stops only owned operation group, always reaps/closes descriptors. Late truthful completion may retire historical debt only, never re-enable an account or clear newer human revocation.",
+    "Crash between logout/status/delete/commit is explicitly unqualified until Root-owned durable phase evidence establishes actual effects; pathabsence alone not cleanup/ownership proof. No automatic retry/rotation with old approval.",
+    "Whole Root descendant containment and process birth identity checks stay mandatory; P0 namespace UID mapping does not waive peerPID/birth checks."
+  ],
+  "minimum_chosen_architecture_lease": {
+    "existing_source_20": {
+      "src/trader_domain/brain_wire.py": "Closed correlated request/result variant under existing SIGNOUT; distinct account_operation_version/purpose, preserve STATUS/legacy ABI.",
+      "src/trader_domain/brain_records.py": "Append-only typed operation intent/terminal records, genuine request_id/admin record hash and effect outcome; never call SYSTEM completion HUMAN.",
+      "src/trader_domain/brain_adminwire.py": "Expose existing AdminAction DEFERRED versus terminal account operation truth on current status data; no completed credential claim from local revoke.",
+      "src/trader/agent/brain/runtime.py": "Own exact journal-backed operation/session lifecycle, account-scoped busy/revocation, matching root completion and late/replay/crash handling.",
+      "src/trader/sys/service/brain_admin.py": "After actual HUMAN BRAIN_ADMIN fsync publish intent and queue operation; SIGNOUT/REMOVE return DEFERRED until actual terminal effect, preserve inactive-remove/history rules.",
+      "src/trader/sys/service/brain_account_context.py": "Publish/recover/revoke separate purpose-bound native journal operation context; prove actual prefix/action/device/account lineage rather than supplied hashes.",
+      "src/trader/sys/service/brain_status_rpc.py": "On existing authenticated UID1120 endpoint dispatch distinct closed account-operation CURRENT/COMPLETE formats; no UID grant widening or STATUS proof reuse.",
+      "src/trader/sys/service/brain_status_listener.py": "Compose actual operation current/query owner with same real Runtime/Journal/Clock/protected listener.",
+      "src/trader/sys/service/brain.py": "Wire actual owner into production Core assembly, not unused injected port.",
+      "src/trader_harness/supervisor/control_worker.py": "Consume correlated SIGNOUT/REMOVE variants, isolate matching operation tasks, preserve all unrelated calls and strict local held legacy behavior.",
+      "src/trader_harness/supervisor/account_control.py": "Mirror distinct closed operation ABI and project native effects only; keep current STATUS source/tests whole.",
+      "src/trader_safebox/attestd/protocol.py": "Closed versioned account-operation request union, no arbitrary path/argv/commands/flags.",
+      "src/trader_safebox/attestd/server.py": "Authenticated UID113x dispatch/owned cancellation/cleanup/effect response; no report after unconfirmed cleanup.",
+      "src/trader_safebox/attestd/helper_client.py": "Real Root LOGOUT/REMOVE operation handoff with exact purpose/context, Root terminal/EOF/native receipt and descriptor ownership.",
+      "src/trader_safebox/attestd/runtime.py": "Genuine production account-operation factory/owner dependencies, fail closed if unavailable.",
+      "deploy/router/brain_root_policy.py": "Replace ONLY genuine-context HELD branch after independently validating actual current operation/custody/pinned command and finite deadline; keep uncaptured profiles HELD.",
+      "deploy/router/brain_account_homes.py": "Separate LOGOUT/REMOVE context purpose/current intent, durable exact operation claim, Root registered HOME/account-add ownership and prefix identity/revalidation.",
+      "deploy/router/brain_spawn_helper.py": "Whole logout/status/delete lifecycle delegated to real Root-owned operator; same pidfd/group/EOF/reap cleanup. Delete only exact registered inactive HOME after real signout proof.",
+      "deploy/router/supervisor_image.py": "Provision distinct CoreRW/RootRO account-operation context namespace and Root-only operation state; measured production module binding, no UID/group widening. H1 owner MUST release before this lease.",
+      "src/trader_safebox/data/MANIFEST.toml": "Regenerate actual frozen source inventory/pins, preserve old rows/oracles; no TW1 bypass."
+    },
+    "new_source_5": {
+      "src/trader/sys/service/brain_account_operation.py": "Concrete Core journal/current-query/completion owner with separate closed ABI and pending state; transport same native peer boundary.",
+      "src/trader_safebox/attestd/account_protocol.py": "Strict independent operation DATA codec and private typed lifecycle results, not proof flags.",
+      "src/trader_safebox/attestd/account_execution.py": "Actual attestd operation/slot owner: authenticate Root, enforce current context/cleanup, complete Core through native UID1120 RPC only after genuine helper result.",
+      "src/trader_safebox/attestd/account_core_rpc.py": "Independent current/claim/complete codecs plus existing native custody transport, no wrapping a STATUS intent.",
+      "deploy/router/brain_account_operations.py": "Root-owned fixed-command logout/postlogout STATUS verification/exact HOME removal and durable operation phase ownership. Root parses actual owned probe bytes against frozen approved provider parser; caller cannot assert signed_out."
+    },
+    "new_whole_tests_7": {
+      "tests/unit/brain/test_account_operation_wire.py": "Strict request/result/record discriminators, closed purpose/correlation and separate legacy/STATUS fixtures.",
+      "tests/unit/brain/test_account_operation_journal.py": "Actual BrainJournal HUMAN request lineage/fsync/before-effect guard, replay/recovery/tombstone/history/current-or-waiting account guard.",
+      "tests/unit/brain/test_account_operation_current_rpc.py": "Real controlled Core1001/attestd1120 SO_PEERCRED and actual current intent/completion; no patched UID positive proof.",
+      "tests/unit/deploy/test_brain_account_operation_policy.py": "Actual Root-owned protected context/Home registry, purpose/account/hashes/HELLO/Clock/replay/alias/symlink/native owner negatives.",
+      "tests/unit/deploy/test_brain_account_operation_lifecycle.py": "Contained real helper child/logout/status lifecycle and group/reap/FD/cancel/failure; exact HOME before/after/delete-race witnesses. Harmless frozen fixture executable is NOT real vendor evidence.",
+      "tests/safebox/attestd/test_account_execution.py": "Real helper/server/current RPC composition and precise cleanup/effect outcomes, no boolean authority.",
+      "tests/unit/brain/test_account_operation_control.py": "Actual paired Core\u2192Runner\u2192attestd\u2192Root\u2192completion path, unrelated invocation survival and cancelled/late/replayed operation guards; whole previous39+causal2 unchanged."
+    },
+    "conditional_only_if_actual_measured_factory_requires": "deploy/router/brain_runtime_policy.py and its genuine image/default pin export may need exact new operation owner module binding; preclaim before changing it. Do not change release/kit scripts or add unused port merely to fit this list.",
+    "not_needed_initially": "BrainJournal implementation is generic native RECORD_PAIRS and AccountBook can retain existing human history projection; their semantic source need not change unless actual strict record visitor/test proves a dependency, then extend exact lease before edits. No original tests cut/moved.",
+    "ownership": "Root must serialize supervisor_image.py lease with H1 author and avoid Claude P0 kit/H3 active files. Current STATUS3+whole39 and causalwhole2 preserved; existing test_control_worker modifications only after actual RED disposition."
+  },
+  "source_pins": {
+    "src/trader_domain/brain_wire.py": "df369b2f63fe234a5b23eef2ab9d2f1dd23342adbdabf4205be3871043188600",
+    "src/trader_domain/brain_records.py": "34283768c811cabc9ad03709daf808e189b1643e0e83e17a85633aa49803e72e",
+    "src/trader_domain/brain_adminwire.py": "4b6d3597937728e827e859ae2140bc28f476fcb6085907db454e86052077b786",
+    "src/trader/agent/brain/runtime.py": "02cd62747742cb395bc1722f162ff2147e0f9f10017c035d2d260a594e2e9a15",
+    "src/trader/sys/service/brain_admin.py": "fd8e21da7e083db9b17055a450fe191f7a23ef2289581f5516417765dd2b0080",
+    "src/trader/sys/service/brain_account_context.py": "362f6517460d8617ae01a1893917ed9ea8633fdf69bfbf62694c5c0b9dee83ff",
+    "src/trader/sys/service/brain_status_rpc.py": "56b3f76a2cde0a42f95b87418c983511ef9d76a03372832e7f71154e87d8ec7e",
+    "src/trader/sys/service/brain_status_listener.py": "70c533d81178a2798094b3dbe03406f9b4c8aec73fce16dde6b6cf33052000d0",
+    "src/trader/sys/service/brain.py": "857b88d326fd6c9634a14cb4f7beffa78a28424416a958c4a657894a96d9c8c8",
+    "src/trader_harness/supervisor/control_worker.py": "bed52a70329039ad3e4e69ad4f23b6af7653e38b0318c9d631a4dddbe7ed6a4e",
+    "src/trader_safebox/attestd/protocol.py": "20999b9c084922c356c317cb4b7e0ad5881dccf3fb65c9a5fae2a4ea559fef8e",
+    "src/trader_safebox/attestd/server.py": "fc58907313f2e3d1ab4de6aa4c11202697744421662d6fea0ea91ef496b8d44b",
+    "src/trader_safebox/attestd/helper_client.py": "8a515c868fc809962c1f5bf83ec0f8d798e01bb6487b55a25b3586cd639f7f8e",
+    "src/trader_safebox/attestd/runtime.py": "fffcb354acdba34c7ae22e09a94ad6d131f0d9f518b3c6014bccb2e3a8d6d506",
+    "deploy/router/brain_root_policy.py": "0dd54309e51bdfd27ede5d20f600a01b2742cadfce9c01db414b67780905bc31",
+    "deploy/router/brain_account_homes.py": "b938d579fb98217e09aac7b5eaa248defdd23a5264540d3313a940333717d959",
+    "deploy/router/brain_spawn_helper.py": "cd242f9f440fe1fe2b8180d9e747e22d15d9c49df0dbf30271a1fc8c662621fc",
+    "deploy/router/supervisor_image.py": "76f81778225865f1ac3a1333518af6e2f06d957e8ea1de70f54c949ba07a551b",
+    "src/trader_safebox/data/MANIFEST.toml": "3b7891aee7ac1b00bbddab47216682e4930feb2bd010e92ad4cfae9026ec6fd9"
+  },
+  "acceptance": [
+    "Old unchangedRoot LOGOUT/REMOVE context calls must be genuine causal HELD baseline, no missing-API collection. New minimal producer intent/parser tests may be author-added but must run on old actual producer where meaningful. Preserve all original failures.",
+    "New wire/journal/current/Root/native-helper/paired consumer tests plus existing old affected modules, both native x86/ARM, exact source before+after and remote cleanup. No routine passed component replay.",
+    "Actual vendor CLI officiallogout/menu/status format/custody captures are separate required target fixtures; harmless fake executable/transport cases never label actual vendor signedout or native Root production authentication.",
+    "One final integrated source/security review, current complete Tools+A+B, mutations/Root factory/runtime/release/deployment/verified merge. Genuine producer and required manual provider flows remain prerequisites to fullHIGH2/Phase6 closure."
+  ],
+  "actions": "Read-only source/spec/AST and ignored preflight JSON. No source/kit/HEAD/branch/test/native/credential or paid calls."
+}

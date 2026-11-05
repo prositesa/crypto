@@ -1,0 +1,43 @@
+unnecessary-collection-call: Unnecessary `dict()` call (rewrite as a literal)
+  --> tests\unit\brain\test_account_control.py:73:14
+   |
+72 |   def report(**changed: object) -> AccountStatusReportV1:
+73 |       values = dict(
+   |  ______________^
+74 | |         operation_version=1, account_id=ACCOUNT, session_id=SESSION,
+75 | |         operation_id="1" * 64, context_sha256="2" * 64,
+76 | |         provider_id=session()._hello.provider_id, installed=True,
+77 | |         cli_version=session()._hello.cli_version, tree_sha256=TREE,
+78 | |         version_ok=True, signed_in=True, auth_method="claude.ai", reason=None,
+79 | |         observed_utc_ns=session()._clock.now_utc_ns(),
+80 | |     )
+   | |_____^
+81 |       values.update(changed)
+82 |       return AccountStatusReportV1.model_validate(values, strict=True)
+   |
+help: Rewrite as a literal
+
+line-too-long: Line too long (102 > 100)
+  --> tests\unit\brain\test_account_control.py:90:101
+   |
+88 |     def __init__(self, value: AccountStatusReportV1) -> None:
+89 |         self.value = value
+90 |         self.entered, self.release, self.cancelled = asyncio.Event(), asyncio.Event(), asyncio.Event()
+   |                                                                                                     ^^
+91 |         self.release.set()
+92 |         self.calls: list[AccountStatusCheckV1] = []
+   |
+
+line-too-long: Line too long (104 > 100)
+   --> tests\unit\brain\test_account_control.py:148:101
+    |
+146 |             assert transport.accounts == []
+147 |             assert worker.last_refusal == (
+148 |                 "status_operation_refused" if verb is LinkVerb.ACCOUNT_CHECK else "logout_producer_held"
+    |                                                                                                     ^^^^
+149 |             )
+150 |             await worker._dispatch(start())
+    |
+
+Found 7 errors (4 fixed, 3 remaining).
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

@@ -1,0 +1,126 @@
+{
+  "status": "SOURCE_STATIC_READY_NATIVE_UNRUN",
+  "base": "4c1386f1efd689b21a1f80d6f506fc2323129d60 PR48 actualpublished source",
+  "before_edits_claim": "238040b9b verified publishedorigin/main ancestor; Root reviewedpreciseDAC35498e62 beforecode",
+  "pins": {
+    "deploy/router/supervisor_image.py": {
+      "original_sha256": "76f81778225865f1ac3a1333518af6e2f06d957e8ea1de70f54c949ba07a551b",
+      "candidate_sha256": "7d666a3089810918673186e5d22ca62bb10b904ce550d98ca4bfdff421c075da",
+      "added": 36,
+      "deleted": 0
+    },
+    "deploy/router/trader_release.py": {
+      "original_sha256": "8e2f69938cc4574ab9ecc182762702d2b9e88ca47c8c68162988aa7214f88c9e",
+      "candidate_sha256": "409135c9bb46cbd0ace59029c08ab9446d654bdd73e76dd744b27a37f0bc1e26",
+      "added": 7,
+      "deleted": 0
+    },
+    "tests/unit/deploy/test_brain_runner_release_access.py": {
+      "original_sha256": null,
+      "candidate_sha256": "044b210cacef89e99aeccc83b732dcd17fb3a974b91f244a0335e66851dd2be1",
+      "added": 322,
+      "deleted": 0
+    }
+  },
+  "whole_source_test_added_deleted": 365,
+  "whole_test": {
+    "whole_lines": 322,
+    "ordinary_cases": 5,
+    "selectors": [
+      {
+        "selector": "tests/unit/deploy/test_brain_runner_release_access.py::test_only_verified_installed_version_is_traversable",
+        "cases": 2
+      },
+      {
+        "selector": "tests/unit/deploy/test_brain_runner_release_access.py::test_build_child_code_modes_do_not_inherit_private_parent_umask",
+        "cases": 1
+      },
+      {
+        "selector": "tests/unit/deploy/test_brain_runner_release_access.py::test_native_entry_requires_actual_root_before_creating_files",
+        "cases": 1
+      },
+      {
+        "selector": "tests/unit/deploy/test_brain_runner_release_access.py::test_source_keeps_receiver_stage_and_record_privacy",
+        "cases": 1
+      }
+    ],
+    "root_entry": "tests.unit.deploy.test_brain_runner_release_access --root-native-release-access",
+    "root_controls": 6,
+    "native": "ALL_UNRUN; counts authoredAST only"
+  },
+  "AST": "Original ENTIRE2productionmoduleAST exact after only new NativeCommands childumask022/final4modepublishstatements OR added_runner_program_ready+single normal brain_declarations probe loop. AST-proof independent normalization saved. No oldtests changed.",
+  "implementation": [
+    "GenericstagingDirectory.create remains0750 and records/wheels remain0640; packages remains0750. Only finalINSTALLED+VERIFIED versionfd gains0751 after originalfullverify/binarychecks/receipt, followedfsync+identitycheck. Nootherlist/write.",
+    "NativeCommands actualofflinevenv/pip/compileall childumask022 only; parentumask unaffected, no persistentglobaldefault/group changes. Installednonsecretcode readforall implementsLinuxplan46; no recursively chmodStore/credentials.",
+    "Actual brain_declarations retains originalactive_release andsignedSafeBox/providerselection; then native exactrunnerUID/groups1110-only/capdrop subprocess imports actualtrader_harness.supervisor.startup before declarations. Fixeddata-only READY stdout; failclosedfixedImageError onerror/timeout. UsesexistingPROBE_SECONDS60, no newcap/default."
+  ],
+  "input_qualification": {
+    "status": "READONLY_EFFECTIVE_DAC_DESIGN_PREFLIGHT_NO_CODE_EDITS",
+    "base": "4c1386f1efd689b21a1f80d6f506fc2323129d60",
+    "claim": "238040b9b publishedancestor beforecode; cacheonlyoriginals preserved",
+    "plans": {
+      ".cache/brain-design/PLAN.md": "854c7307d482689a702533fac15ff865ad89749dada4db6f35532d8b91f8b2aa",
+      ".cache/linux-design/PLAN.md": "39918b4daaacbcf41361c751b203d5510f044552c6d5f105a37810fe41c552da",
+      ".cache/si-design/PLAN.md": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d"
+    },
+    "sourcepins": {
+      "deploy/router/supervisor_image.py": "76f81778225865f1ac3a1333518af6e2f06d957e8ea1de70f54c949ba07a551b",
+      "deploy/router/trader_release.py": "8e2f69938cc4574ab9ecc182762702d2b9e88ca47c8c68162988aa7214f88c9e",
+      "deploy/router/brain_release.py": "a30f931241f1ff730fced91d7814930b4b694896fb956c37322c210f6ed9b3bb",
+      "deploy/router/Dockerfile": "bab574a3ea2e05f5711c8b58ecadc92d281549628d96d55eb673d4ea4ef566cc",
+      "src/trader_harness/supervisor/__main__.py": "2e1ceffe2bd3ed44fa337d6d44531f844507457ba4371e67b29bc9b963758f41",
+      "deps/locks/safebox.lock": "3543514eb79cd5cc7a8631efc1b71f93b0e33c3cee69e63886ca13f76944f98d"
+    },
+    "mandates": [
+      {
+        "plan": "Linux3991",
+        "line": 46,
+        "text": "Each release gets a venv under /data/releases/<v>, built offline from an aarch64 wheelhouse, owned by deploy and read-only to everyone else."
+      },
+      {
+        "plan": "Linux3991",
+        "line": 440,
+        "text": "releases: deploy0755"
+      },
+      {
+        "plan": "Linux3991",
+        "line": 919,
+        "text": "L9/L10 groupbinding fixes release root1003:1004 and preserves0755, not a versiondirectory0750 mandate."
+      },
+      {
+        "plan": "Brain854c AM6",
+        "constraint": "brn1131-1139 runner groupsONLYbrainrun1110; no coresock supplement"
+      }
+    ],
+    "implementation_facts": [
+      "Generic Directory.create always0750, including publishedversiondir. This is implementationchoice, no version0750planmandate found.",
+      "Receiver records+manifest/installrequirements/wheels remain0640 files, packages child0750. No code-only confidentiality requirement found; runtimekeys/HOME are outside codevenv.",
+      "NativeCommands.run subprocess has no umask argument, so venv/pip/compileall output inherits possibly restrictive parentumask. Assuming all codeworldreadable today is unqualified.",
+      "Dedicated brain_release SafeBoxvenv onlyverifiedSafeBox+4lockeddeps; not program/harness runtime. Switchinginterpreter would lose actualpackageclosure. No newprojection/installer is warranted merely by accidentalversion0750."
+    ],
+    "minimal_design_for_owner_review": [
+      "Allow ONLY final verifiedINSTALLED versionroot execute-only forothers0751 (no listing/no write); never changegenericDirectory.create or root/packages/metadata modes. Publishafterprecheck preserving all existingowner/pin/binary/receiptchecks.",
+      "NativeCommands child-onlyumask022 for controlled offlinebuild commands, so actualnonsecretPython/package dirs/files executable/readable to runner; no parent/globalumask mutation. Need verify nativevenv/wheelrecord actualoutput, notmockos.access.",
+      "Supervisor source remainsas-needed failclosedactualrunneraccess preflight/declarations; no alternatePython, usergroup or symlink bypass. Exactpreflightmechanism mustbe reviewedbeforecode.",
+      "NewWHOLEnativecase usesactualreceiver Directory layout+actualPythonvenv/package import and realsetresuid/brn113x groups1110; oldfailsEACCES; newactualexec/importsucceed while originalprivate metadata/packageartifact remainunreadable. Test restrictive inheritedumask andadversarialswap/ownership/modes withoutnetwork/credentials."
+    ],
+    "scope_caveat": "Globalreadonly sourceoutputs are nonsecretinstalledprogramcode only; never applychmod recursively towholeStore/release/HOME/credentials. Existing Directory.write mode640 is filteredbyparentumask; under077actual600 metadata is separateexistingfact, no silent expansion.",
+    "next": "Root reviews narrowmode/buildcontract before authorwritescode; no newfilesystemprojection/helper/Dockerfile lease requested now.",
+    "execution": "No tests/imports/Docker/native/router/source/branch/HANDOFF/memory edits."
+  },
+  "static": "Ruff/check+format intendedPR48-relative3paths GREEN; strictmypy3 GREEN using immutablePR48 static-base/shadows. Earlierrawcache lint/mypy/template corrections preserved. No pytest/imports/native/Docker/router/sourcebranch/HANDOFF/memory edits.",
+  "root_boundary": "ROOT_X86_DAC_ONLY. Root supplement explicitactualRoot0+x86 beforefiles; realdeploy1003 process executesReceiver+NativeCommands venv/pip. Existing Fact/Broker records are declared fixtureDATA, notproductionRoot/auth/releaseacceptance. Onlyneutralactualharness/L0sourcewheel+existingneutralfixturedependencies pass unchangedARM DATAmanifest. ExacthostlockedPydantic/etc x86runtime dependencies fixture-populated separately in OWNfreshvenv, eachfileSHA/sourceversion inventory recorded; nofakeARMbinarywheel/tag/Targetrelaxation. Real1133nativeexec/import/metadataandlistingDENIED qualifiesDAC only, notARMreceiverdependencyproducer/hardware/P0 acceptance.",
+  "baseline_plan": [
+    "Adopt WHOLEnewtest only onoldPR48prod. Ordinaryunit5 selectors expectedoldinstalledversionmode andprivatechildumask failures+remainingcontrols; actualRootclassifies, no absentAPI imports.",
+    "Root narrowly adapts existingcanonicalroot_supplement.py declaredcase to newmoduleflag+retainedfixtureprefixtrader-runner-release-access-. No agentrunner edits. Freezeactualsource+imagepins beforeRootx86baseline.",
+    "Rootoldnativebaseline invokes actualreceiver/nativebuild+fixturedependencypopulation then exactkernelrunnerUID/groups import; expectedoldEACCES before any newhelper reference. Preserve rawoutcome; unrelated fixture/build failure doesNOTqualifycause.",
+    "After sourceIR and actualcausalRED, adopt exact2sourcepins, sameWHOLEtest; run meaningfulordinary5 +sameRootnative6controls. Originaloldtest_release_tool/test_image_release_coupling/test_brain_image and affectedarchitecture/gates after sourceinputqualification; no broadunrelatedreplay."
+  ],
+  "remaining": [
+    "NativeallUNRUN and independentreviewpending.",
+    "TargetARM Root fullreceiver/hardwareproducer/P0debtOPEN; officialordinaryARM5 doesNOTprovebrn113xidentity.",
+    "Crash afterverifiedreceipt beforemodepersistence failsclosed by restartactualnativeimportprobe; no automaticrepair/adoption invented.",
+    "KernelIO/largeartifactbuild harddeadline/cancellation unchangedexistingreceiverconstraints; Rootnativefixture retained under/run forcanonical evidence archive, no productionpaths.",
+    "PR48 otherintegratedfindings/sourcefullgates/acceptance/verifiedmerge remainRoot/Claude-owned; thisgoal closesnone alone."
+  ]
+}

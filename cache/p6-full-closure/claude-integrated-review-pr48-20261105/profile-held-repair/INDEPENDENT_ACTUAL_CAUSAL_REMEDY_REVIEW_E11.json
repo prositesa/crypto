@@ -1,0 +1,51 @@
+{
+  "verdict": "CLOSED_BOUNDED_ACTUAL_SOURCE_AND_NATIVE_ZERO_FINDINGS; WHOLE_ACCEPTANCE_OPEN",
+  "source_head": "119405d7e030f825c46a8e94447dfab94ef3d8bf",
+  "docs_head": "4bd9eaea344f8cfe9c16fffa00a2fc9bccc0d46b",
+  "docs_only_equivalence": true,
+  "pins": {
+    "src/trader_safebox/attestd/server.py": "f786ee058f6b9cbd410582d93a7fad8bb306705a9de56ab9d5bda2763dea79eb",
+    "tests/safebox/attestd/test_backend_profile_held.py": "d103c3e9cc829d349a0e3a8604766ba40c14b264f682b05fb06e823f6b03b342",
+    "tests/safebox/attestd/test_server_output.py": "835262707c8c7805fc4614fe0707142a1c041c4389e6dea6b2f19deb2ef1e596"
+  },
+  "prior_source_review": "de5a71d3857c861a1ed70dfec8355346aabc49c99bbeaaaee7cbb04b4a7b6dfe",
+  "assertion_proofs": {
+    "new_whole6_original_978_assert_AST_exact": 14,
+    "old_server_output_all_assert_AST_exact": 60
+  },
+  "fixture_disposition": "Only rebind unchanged call request against actual same ProfileTable via bind_call; original6FAILED beforebackend remain historical/unqualified as featurecausal. No payload/assertion/budget change. Corrected actualoldbackend1FAIL5PASS is causal PROFILE_HELD silentclose, not fixture failure.",
+  "old_oracle_disposition": "Remove only PROFILE_HELD from old negative paramlist after actual causalRED: this outcome now has stronger genuine HelperExecution\u2192server COMPLETE/FAILED cleanup witnesses in whole6. SLOT_BUSY/OTHER+all old assertions unchanged. No skip/xfail/loosening.",
+  "native": {
+    "causal_outcomes": {
+      "failed": 1,
+      "passed": 5
+    },
+    "causal_log_sha256": "db1d3ec51a576849d175b9bdc13ed70ba504797625af06626e02ac74be55d3a9",
+    "remedy_outcomes": {
+      "passed": 42
+    },
+    "remedy_log_sha256": "640fc7945df21a9e38ec80c6fb986c324c89b2b105bd8b8a68b870f453303999",
+    "machine": "aarch64",
+    "python": "3.14.8",
+    "strict": {
+      "mode": "strict",
+      "allowed_nonwindows_skips": {}
+    },
+    "removed": true,
+    "identity_held": true,
+    "receipt_pins": {
+      "native-causal-ARM-2823/summary.json": "6b45001d60cdd055b752547020071dbc4e8d5cea95d40f9ab0de9d60f943ead2",
+      "native-remedy-ARM-1194/summary.json": "bc1d9325289e474495e262673fcd4f56d451b4ccc354bf7ad541e9fd6405537b",
+      "native-remedy-ARM-1194/router-pytest-B.log": "ecdd015c21e2f163fc55bfd0a4b5f881a12144976845509dc79ff7006f58e5d7",
+      "native-remedy-ARM-1194/router-result.json": "1cbb636a67d8ed370bc25cd974bb2511230dce56589230712d5ade1636fcfccc",
+      "native-remedy-ARM-1194/P6-PROFILE-HELD-REMEDY-AFFECTED-ARM-result.json": "42416da98226287e6ea684e541c636d7e14d8e726414cd81057f9e22e78c6526"
+    }
+  },
+  "findings": [],
+  "limits": [
+    "42=whole6+oldServerOutput36, bounded actual ordinaryUID1000 target, synthetic Root refusal not genuineRoot/CLI/authentication/prodfactory acceptance",
+    "x86/fullcurrentgates/currentinputqualification/finalreview/merge/Phase6 remainOPEN; do not infer x86 current terminal from prior running status",
+    "Original6fixtureFAIL and genuine1FAIL5PASS preserved separately"
+  ],
+  "actions": "Read only Git/source/AST/receipts plus ignoredreviewJSON; no tests/imports/HEAD/source edits."
+}

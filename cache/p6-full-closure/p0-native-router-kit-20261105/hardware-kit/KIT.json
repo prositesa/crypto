@@ -1,0 +1,24 @@
+{
+ "format": "p6.P0-human-reviewable-hardware-kit.v2",
+ "run_id": "1093ee8bcde7e7589b734d2ae05bd37a",
+ "source_sha256": "c672ea3f4de80accaaeb23fee9ce77fba18aabddbcdd62e0ff2581d59e466143",
+ "source_commit": "a7382e4fe (claude/p6-p0-routeros)",
+ "image": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\router\\trader-p0-0.1.1-arm64.tar",
+ "image_sha256": "8ac719b8dc60bb9a8b970c5e61428dca74b95ca18216454f144a2dfb1d0f16a6",
+ "image_bytes": 152995840,
+ "files": {
+  "01-setup.rsc": "a3c70bd66eb5924645b84794e7948450d8f1e6999ac4765f87e431e40064c246",
+  "02-start-server.rsc": "8d682a949b88307a4bea8fb844b327e864c5478c6e0a20a5515c2b60a152aca3",
+  "03-start-client.rsc": "111a9e86d324e039bcf709b2b5c8ff3caf871dd0e832b1a59aa103cadc61b6e2",
+  "04-rollback-stopped.rsc": "25937476ec1a5bcacf9fe19ca7a66ef7f13b47c6cb350ee947abc7af033672ee",
+  "RUNBOOK.txt": "8fb40a7c448a742c1868f974635f5ad519e2ea988531b7e9fdccce7b39b15035"
+ },
+ "fixes_from_run_aab47684": [
+  "D1 block scope",
+  "D2 server tightens 0777 RouterOS root to 0755 (own_root)",
+  "D3 rollback accepts leading / on root-dir and mount src",
+  "per-run paths so the retained aab47684 evidence never collides"
+ ],
+ "execution_authority": "HUMAN-only RouterOS acts",
+ "phase_closed": false
+}

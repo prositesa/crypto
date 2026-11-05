@@ -1,0 +1,33 @@
+line-too-long: Line too long (101 > 100)
+   --> src\trader_harness\supervisor\account_control.py:146:101
+    |
+144 |     status = _count(terminal["wait_status"], 65535)
+145 |     if not (os.WIFEXITED(status) or (
+146 |         os.WIFSIGNALED(status) and status <= _STATUS_BYTE and 1 <= os.WTERMSIG(status) <= _MAX_SIGNAL
+    |                                                                                                     ^
+147 |     )):
+148 |         raise AccountControlError("status_terminal_refused")
+    |
+
+line-too-long: Line too long (106 > 100)
+   --> src\trader_harness\supervisor\account_control.py:225:101
+    |
+223 | …     writer.write(len(payload).to_bytes(4, "big") + payload)
+224 | …     await writer.drain()
+225 | …     body, descriptors = await attest_client._read_reply(reader, writer, self._frame_ms / 1000)  # noqa: SLF001 - existing sealed-FD…
+    |                                                                                           ^^^^^^
+226 | …     row = decode_status(body, check, self._hello)
+227 | …     if attest_client._peer_stamp(writer) != peer or await reader.read(1) != b"":  # noqa: SLF001 - same authenticated process until…
+    |
+
+unnecessary-assign: Unnecessary assignment to `report` before `return` statement
+   --> src\trader_harness\supervisor\account_control.py:273:16
+    |
+271 |             auth_method=method, reason=reason, observed_utc_ns=self._clock.now_utc_ns(),
+272 |         )
+273 |         return report
+    |                ^^^^^^
+help: Remove unnecessary assignment
+
+Found 4 errors (1 fixed, 3 remaining).
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

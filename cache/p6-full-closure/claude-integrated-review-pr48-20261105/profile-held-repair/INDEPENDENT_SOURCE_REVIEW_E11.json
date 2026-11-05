@@ -1,0 +1,12 @@
+{
+  "verdict": "CLOSED_BOUNDED_SOURCE_ZERO_FINDINGS; NATIVE_UNRUN",
+  "source_head": "4c1386f1efd689b21a1f80d6f506fc2323129d60",
+  "pins": {
+    "src/trader_safebox/attestd/server.py": "f786ee058f6b9cbd410582d93a7fad8bb306705a9de56ab9d5bda2763dea79eb",
+    "tests/safebox/attestd/test_backend_profile_held.py": "74a80cb8fe70a29baac90164d5c57194df444dfad046a854fbce9d4471152dae"
+  },
+  "review": "Specific PROFILE_HELD branch preserves existing closed PreSpawnCode wire shape: installation/admission refusal intentionally omits call identity; code reused from verified native execution result, no fallback success or broad catch. Other refusal branch and execution/attestation paths unchanged. New six cases compose actual HelperExecution with injected Root refusal through real AF_UNIX admitted exchange and original fd/slot cleanup; COMPLETE PROFILE_HELD uses admission fault, other COMPLETE refusals retain exact call identities; FAILED cleanup returns ServiceRefusedError/no data. Unit injection is explicitly not native Root authentication or launch proof.",
+  "findings": [],
+  "remaining": "Causal baseline six/new native/static source identity and eventual current gates remain Root; no phase acceptance.",
+  "actions": "Read only plus ignored review JSON; no source edits/tests/imports/native."
+}

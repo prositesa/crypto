@@ -1,0 +1,121 @@
+[
+  {
+    "path": "tests/unit/service/test_safety_boot.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 1,
+    "output": "complex-structure: `test_native_custody_one_use_is_serialized_across_real_syscalls` is too complex (17 > 12)\n   --> tests\\unit\\service\\test_safety_boot.py:314:5\n    |\n313 | @pytest.mark.parametrize(\"contender\", [\"take\", \"close\"])\n314 | def test_native_custody_one_use_is_serialized_across_real_syscalls(\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n315 |     inputs: Inputs, monkeypatch: pytest.MonkeyPatch, contender: str\n316 | ) -> None:\n    |\n\ntoo-many-statements: Too many statements (90 > 50)\n   --> tests\\unit\\service\\test_safety_boot.py:314:5\n    |\n313 | @pytest.mark.parametrize(\"contender\", [\"take\", \"close\"])\n314 | def test_native_custody_one_use_is_serialized_across_real_syscalls(\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n315 |     inputs: Inputs, monkeypatch: pytest.MonkeyPatch, contender: str\n316 | ) -> None:\n    |\n\nFound 2 errors.\n"
+  },
+  {
+    "path": "tests/unit/service/test_safety_boot.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "output": ""
+  },
+  {
+    "path": "tests/unit/service/test_safety_provision_entry.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "tests/unit/service/test_safety_provision_entry.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "output": ""
+  },
+  {
+    "path": "src/trader/execution/ejournal.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "src/trader/execution/ejournal.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "output": ""
+  },
+  {
+    "path": "src/trader/sys/service/admin_composition.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "src/trader/sys/service/admin_composition.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "output": ""
+  },
+  {
+    "path": "src/trader/sys/service/app.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "src/trader/sys/service/app.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "output": ""
+  },
+  {
+    "path": "src/trader/sys/service/safety_boot.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "src/trader/sys/service/safety_boot.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "output": ""
+  },
+  {
+    "path": "src/trader/admin/audit/replay.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "src/trader/admin/audit/replay.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "output": ""
+  }
+]

@@ -1,0 +1,17 @@
+[
+  {
+    "file": "tests/unit/deploy/test_brain_runner_release_access.py",
+    "exit": 1,
+    "output": "implicit-string-concatenation-in-collection-literal: Unparenthesized implicit string concatenation in collection\n  --> tests\\unit\\deploy\\test_brain_runner_release_access.py:60:17\n   |\n58 |                   \"-I\",\n59 |                   \"-c\",\n60 | /                 \"from pathlib import Path; Path('code').mkdir(); \"\n61 | |                 \"Path('code/module.py').write_text('VALUE = 1\\\\n', encoding='utf-8')\",\n   | |_____________________________________________________________________________________^\n62 |               ),\n63 |               tmp_path,\n   |\nhelp: Did you forget a comma?\nhelp: Wrap implicitly concatenated strings in parentheses\n\ncollection-literal-concatenation: Consider iterable unpacking instead of concatenation\n   --> tests\\unit\\deploy\\test_brain_runner_release_access.py:220:13\n    |\n218 |           assert stat.S_IMODE(path.stat().st_mode) == 0o640\n219 |           denied = subprocess.run(\n220 | /             _runner_command(python, \"import pathlib,sys; pathlib.Path(sys.argv[1]).read_bytes()\")\n221 | |             + (str(path),),\n    | |__________________________^\n222 |               cwd=version,\n223 |               capture_output=True,\n    |\nhelp: Replace with iterable unpacking\n\nline-too-long: Line too long (106 > 100)\n   --> tests\\unit\\deploy\\test_brain_runner_release_access.py:254:101\n    |\n252 |             \"unavailable-code-held\",\n253 |         ],\n254 |         \"scope\": \"X86_ROOT_SUPPLEMENT_ONLY; fixture facts/broker not release authority; ARM Root/P0 open\",\n    |                                                                                                     ^^^^^^\n255 |         \"retained_fixture\": str(base),\n256 |     }\n    |\n\nFound 3 errors.\nNo fixes available (2 hidden fixes can be enabled with the `--unsafe-fixes` option).\n"
+  },
+  {
+    "file": "deploy/router/supervisor_image.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "file": "deploy/router/trader_release.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  }
+]

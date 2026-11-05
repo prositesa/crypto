@@ -1,0 +1,112 @@
+{
+  "preserved_original_named_nodes": {
+    "JournalArchive": {
+      "ALL_original_methods_except_narrow_constructor": "EXACT_AST",
+      "old_methods": [
+        "directory",
+        "_check",
+        "_read",
+        "_open",
+        "_same_inode",
+        "_write",
+        "_audit_once",
+        "_capture",
+        "_recover_copy_link",
+        "_new_copy",
+        "_copy_raw",
+        "_original",
+        "_prepare",
+        "_marker",
+        "_seal",
+        "_move",
+        "finish",
+        "_finish",
+        "_archive_rows",
+        "_pruned",
+        "_prune_raw",
+        "_expired",
+        "_prune_identity",
+        "_prune_one",
+        "prune",
+        "close"
+      ]
+    },
+    "EmergencyJournal": {
+      "ALL_original_methods_except_narrow_constructor": "EXACT_AST",
+      "old_methods": [
+        "_open_active",
+        "_check_spare",
+        "_same_inode",
+        "_take_spare",
+        "_verify_spares",
+        "_prepare_spares",
+        "_reload",
+        "_write_all",
+        "_append",
+        "reserve",
+        "mark_sent",
+        "claim_sent",
+        "handed",
+        "note",
+        "load_keys",
+        "read_bytes",
+        "close"
+      ]
+    },
+    "app": "ALL_original_named_nodes_AST_EXACT_after_removing_only_explicit_provision_main_branch",
+    "admin_composition": "ALL_original_named_nodes_AST_EXACT_after_normalizing_only_safety_boot_health_initialization"
+  },
+  "all_original_forensic_capture_witness_replay_finish_prune_methods": "EXACT_AST",
+  "narrow_constructor_changes": "Path OR genuine JournalCustody; same native directory/flock descriptor transfer and ownership validation, defaultPath behavior/existing_only predicates retained. Imports Path now runtime only for strict sum-type guard.",
+  "whole_original_tests_sha256": {
+    "tests/unit/service/test_safety_runtime.py": "cbe7a8fc50a94b9097a589b1e0eff1eec905903a4bc8e3d76e707040f2e31d63",
+    "tests/unit/service/test_safety_admin_binding.py": "884ebf51b9acfefb9f47f1b69b3fa11d3b61e9b3250b3bccbd5e0048d091da5c",
+    "tests/unit/service/test_current_safety_owner_integration.py": "3bd983cfcd3afdd9b148a41be4fcc52876b8ac6e979d7890395a9b3ff6f93d2e",
+    "tests/unit/service/test_admin_composition.py": "15776a80e5afd8fd85f7072df769f528ea57196ab0abed4d2d8821d8ff6e749c",
+    "tests/unit/execution/test_ejournal.py": "e5b661bbaa230b3a15e39efad3bcba6d1de9afa5f4f5438eb8acd5b9972e20a5",
+    "tests/unit/execution/test_ej_replay.py": "c10b1fe17041dc88cc355f349728cbcd7116580d144c964030e7fb5bc8c2a1de"
+  },
+  "literal_reserved_parametrize": "PASS",
+  "cases": [
+    {
+      "selector": "tests/unit/service/test_safety_boot.py::test_actual_factory_recovers_previous_boot_before_opening_actual_current_boot",
+      "cases": 2
+    },
+    {
+      "selector": "tests/unit/service/test_safety_boot.py::test_unknown_history_keeps_public_health_and_refuses_safety_without_current_creation",
+      "cases": 6
+    },
+    {
+      "selector": "tests/unit/service/test_safety_boot.py::test_missing_all_boot_history_is_not_fresh_initialisation",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_safety_boot.py::test_same_kernel_flock_survives_history_to_allocation_barrier",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_safety_boot.py::test_native_custody_rejects_wrong_file_and_reuse",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_safety_boot.py::test_crash_during_current_preallocation_keeps_partial_state_held",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_safety_provision_entry.py::test_hardened_explicit_first_provision_and_repeated_refusal_preserve_state",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_safety_provision_entry.py::test_explicit_provision_rejects_mixed_modes_without_creating_safety_state",
+      "cases": 3
+    }
+  ],
+  "historical_six_file_lock_gap": {
+    "tests/unit/service/test_safety_boot.py": "65f9c04369ae7569a452c3cb42aeb7ec528cbca0411addb8c77547330aff67ea",
+    "tests/unit/service/test_safety_provision_entry.py": "b78a001ad4d216a8d9f963c4f70d216e4101819853d3ae39639479eae51e6c23",
+    "src/trader/sys/service/admin_composition.py": "a4ba59e45d7880c067e7891b1265393f56cd15d3e87d9716278e97c36cf9bb93",
+    "src/trader/sys/service/app.py": "4dc8abef9546d39def330be64e06dfb8599baf1880af649b2f629d056f5d6d33",
+    "src/trader/sys/service/safety_boot.py": "439102167a2d46c814585b3fd614b718333a83fa8cef834c15d016df975603ec",
+    "src/trader/admin/audit/replay.py": "eb031560b6e27e71928b531a685a7d56415be661f13143a66e7d9075c2655add"
+  }
+}

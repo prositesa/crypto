@@ -1,0 +1,7 @@
+{
+  "state": "FAILED",
+  "check": "Ruff on cache absolute paths",
+  "errors": 19,
+  "cause": "cache path had no package ancestry and canonical tests per-file settings did not apply; import sorting/type-only diagnostics also actual; no project tests ran",
+  "action": "check exact canonical relative --stdin-filename with SAME unmodified pyproject, fix genuine imports"
+}

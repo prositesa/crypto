@@ -1,0 +1,12 @@
+{
+  "actual_causal_source": "282323ca0",
+  "actual_native": "1FAIL5PASS",
+  "actual_failure": "COMPLETE-PROFILE_HELD silentlyclosedafterrealHelperExecution",
+  "log_sha256": "db1d3ec51a576849d175b9bdc13ed70ba504797625af06626e02ac74be55d3a9",
+  "source_prepost": true,
+  "remote_removed": true,
+  "change": "Remove ONLY PROFILE_HELD from negative backend admission-code parametrization because exact COMPLETE refusal now must return existing null-call PROFILE_HELD; identical case strengthened in whole new six-case actual HelperExecution-server composition. SLOT_BUSY/OTHER and all original assertions unchanged.",
+  "source_review": "de5a71d3857c861a1ed70dfec8355346aabc49c99bbeaaaee7cbb04b4a7b6dfe",
+  "whole_gate": "OPEN",
+  "phase_accepted": false
+}

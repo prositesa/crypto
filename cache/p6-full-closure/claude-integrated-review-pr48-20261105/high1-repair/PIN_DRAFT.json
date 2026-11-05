@@ -1,0 +1,55 @@
+{
+  "pins": {
+    "deploy/router/supervisor_image.py": {
+      "original_sha256": "76f81778225865f1ac3a1333518af6e2f06d957e8ea1de70f54c949ba07a551b",
+      "candidate_sha256": "7d666a3089810918673186e5d22ca62bb10b904ce550d98ca4bfdff421c075da",
+      "added": 36,
+      "deleted": 0
+    },
+    "deploy/router/trader_release.py": {
+      "original_sha256": "8e2f69938cc4574ab9ecc182762702d2b9e88ca47c8c68162988aa7214f88c9e",
+      "candidate_sha256": "409135c9bb46cbd0ace59029c08ab9446d654bdd73e76dd744b27a37f0bc1e26",
+      "added": 7,
+      "deleted": 0
+    },
+    "tests/unit/deploy/test_brain_runner_release_access.py": {
+      "original_sha256": null,
+      "candidate_sha256": "37ea4a70c9c38ba3b219660f58b04691e7345e325f77e7edf8885eb950d1a323",
+      "added": 313,
+      "deleted": 0
+    }
+  },
+  "whole_add_delete": 356,
+  "tests": {
+    "whole_lines": 313,
+    "ordinary_test_cases": 5,
+    "selectors": [
+      {
+        "selector": "tests/unit/deploy/test_brain_runner_release_access.py::test_only_verified_installed_version_is_traversable",
+        "cases": 2
+      },
+      {
+        "selector": "tests/unit/deploy/test_brain_runner_release_access.py::test_build_child_code_modes_do_not_inherit_private_parent_umask",
+        "cases": 1
+      },
+      {
+        "selector": "tests/unit/deploy/test_brain_runner_release_access.py::test_native_entry_requires_actual_root_before_creating_files",
+        "cases": 1
+      },
+      {
+        "selector": "tests/unit/deploy/test_brain_runner_release_access.py::test_source_keeps_receiver_stage_and_record_privacy",
+        "cases": 1
+      }
+    ],
+    "root_entry": "--root-native-release-access; actualRoot0+x86 only, no skip",
+    "root_controls": [
+      "actualdeploy1003 receiver/nativevenv+pip",
+      "actualrunner1133/groups1110-only/importrealharnessstartup",
+      "receipt/manifestreadDENIED",
+      "version/packageslistDENIED",
+      "restartoriginalactive_release selection",
+      "missingruntimeaccessfailclosed"
+    ],
+    "literal_reservedparam_AST": "PASS"
+  }
+}

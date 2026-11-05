@@ -1,0 +1,121 @@
+{
+  "status": "CACHE_SOURCE_STATIC_READY_NATIVE_UNRUN_INDEPENDENT_REVIEW_PENDING",
+  "base_PR48": "4c1386f1efd689b21a1f80d6f506fc2323129d60",
+  "claims": [
+    "dcca42341 initial5",
+    "02259edb2 replay6",
+    "2f0d3002c ejournal7"
+  ],
+  "pins": {
+    "src/trader/admin/audit/replay.py": {
+      "original_sha256": "018226c50e2bdaf8f5fcdca457be1106201432c3813e65727233364cccf3553c",
+      "sha256": "99cee4df1ddde07ff2c5d4f47abd5e1acdc5f85b259283bce4b5e0ebeb49bff5",
+      "added": 129,
+      "deleted": 6,
+      "whole_lines": 1088
+    },
+    "src/trader/execution/ejournal.py": {
+      "original_sha256": "103cf261851d0c50c35bf98b1c215d55f82f954f52b8aec379b26b61de740220",
+      "sha256": "3efe06d4d3c21709c1a56b1dc1ba7703dc78bf950448a366fdf7469fc577b0ed",
+      "added": 70,
+      "deleted": 4,
+      "whole_lines": 788
+    },
+    "src/trader/sys/service/admin_composition.py": {
+      "original_sha256": "cb320c276eb1b10ee47d87980b622167343168b10c683bd8b1589748aadfa7c5",
+      "sha256": "a4ba59e45d7880c067e7891b1265393f56cd15d3e87d9716278e97c36cf9bb93",
+      "added": 27,
+      "deleted": 5,
+      "whole_lines": 110
+    },
+    "src/trader/sys/service/app.py": {
+      "original_sha256": "bbf36d0eb7889cc2d379ec4632760f70dd527729c916415075a516a2b8fc98d5",
+      "sha256": "4dc8abef9546d39def330be64e06dfb8599baf1880af649b2f629d056f5d6d33",
+      "added": 38,
+      "deleted": 2,
+      "whole_lines": 582
+    },
+    "src/trader/sys/service/safety_boot.py": {
+      "original_sha256": null,
+      "sha256": "1af2abbedd03619815c4963c3f7adbaf554a6cd06b636abc71711d942dba886a",
+      "added": 152,
+      "deleted": 0,
+      "whole_lines": 152
+    },
+    "tests/unit/service/test_safety_boot.py": {
+      "original_sha256": null,
+      "sha256": "af4225139f1b6cb269e58b789f17803d0ee41fd1205f1c80067d20b2bc571ae7",
+      "added": 310,
+      "deleted": 0,
+      "whole_lines": 310
+    },
+    "tests/unit/service/test_safety_provision_entry.py": {
+      "original_sha256": null,
+      "sha256": "b78a001ad4d216a8d9f963c4f70d216e4101819853d3ae39639479eae51e6c23",
+      "added": 68,
+      "deleted": 0,
+      "whole_lines": 68
+    }
+  },
+  "whole_source_test_added_deleted": 811,
+  "new_whole_tests_authored_cases": 16,
+  "selectors": [
+    {
+      "selector": "tests/unit/service/test_safety_boot.py::test_actual_factory_recovers_previous_boot_before_opening_actual_current_boot",
+      "cases": 2
+    },
+    {
+      "selector": "tests/unit/service/test_safety_boot.py::test_unknown_history_keeps_public_health_and_refuses_safety_without_current_creation",
+      "cases": 6
+    },
+    {
+      "selector": "tests/unit/service/test_safety_boot.py::test_missing_all_boot_history_is_not_fresh_initialisation",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_safety_boot.py::test_same_kernel_flock_survives_history_to_allocation_barrier",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_safety_boot.py::test_native_custody_rejects_wrong_file_and_reuse",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_safety_boot.py::test_crash_during_current_preallocation_keeps_partial_state_held",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_safety_provision_entry.py::test_hardened_explicit_first_provision_and_repeated_refusal_preserve_state",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_safety_provision_entry.py::test_explicit_provision_rejects_mixed_modes_without_creating_safety_state",
+      "cases": 3
+    }
+  ],
+  "static": "Ruff/check+format14 and strictmypy7 GREEN against exactPR48 intended source projection, no product imports/native/tests.",
+  "history": "historical-six-file-lock-gap is preserved UNQUALIFIED, all6 pins inASTproof; first draft Ruff and firstmypy6 raw retained. Intermediate authoring errors summarized separately, never native acceptance.",
+  "scope": "ActualCore boot/init orchestration at real deferredfactory, explicit hardened provisioning main entry; no SafeBox vault/state binding, Rootpins/credentials/LIVE proof or newfinancialauthority. Caller callbacks only abort; no caller ready flag/expectedpin.",
+  "lifetime": "JournalCustody opens actualexisting private native lock, checks directory/UID/fileidentity andexclusiveflock; duplicate nativeownedFD shares SAME kernelOFD. Archive recover+allocation holds originalflock continuously; one-use custody transferred toEJ duplicate. All producerhandlesclose before independent unchangedSafetyRuntime.open_existing strict consumer rechecks actualrequiredstate.",
+  "health": "Typed refusal keeps CoreServer public health/readonlyreads alive withSAFETY_HELD, no composed safetyauthority. Existingfactory formerlyraised; old raise-oracles preserved and require explicit reviewed disposition under later exactlease, not falselyclaimedpassing.",
+  "native_plan": {
+    "baseline_actual_defect": "OLDactualPR48production +WHOLEnew2testfiles; select test_actual_factory_recovers_previous_boot_before_opening_actual_current_boot[False] and[True]. All collection imports existing APIs; no newhelper import used by those cases. Expect original missingcurrentboot_file refusal before actualfactory can own safety.",
+    "handoff_causal": "Historical6filelockgap implementation +WHOLEnewtests select test_same_kernel_flock_survives_history_to_allocation_barrier only. No missingAPI: actual6prepare_existing and existingEmergencyJournal active allocator used; nativecompetitor canacquiregap beforefix. Exactownedbarrier/finally release/awaitingfuture prevent leaked worker.",
+    "remedy": "Root schedules whole2newmodules16cases on exact7sources; meaningful affected originalEJ/replay/safety/factory scopes after known oracle disposition. No blanket old passes replay without changed-input need; full authoritativegates/integratedreview/verifiedmerge required.",
+    "fixture_limits": "NativeLinux/testerUID fixture/businessManualClockDATA only; actualcurrentkernelboot obtained natively. Hardenedentry called inside subprocess guard unchanged, no fakeRoot1001/targetproof. Crash subprocess ownsnewStore afterparentclosed; actualcurrentfallocate hook exitsownedprocess, zero nativefile preservedHELD onrestart. No network/credential/productionDB calls."
+  },
+  "remaining_limits": [
+    "No automatic repair of partialcurrent/torncurrent or unreceipted artifacts; preserve and reportheld, no newdeletedhistory/prune.",
+    "No hardwall kernelIO/fsync promise; existing configured budgets unchanged.",
+    "Currentmain/pendingD/H1/H2/etc integration source qualification stillrequired; staticPR48 projection isnotacceptedcurrentmain.",
+    "No foreignSafeBoxledger authentication claim; existingCore journal nativecustody and actualSQL lineage checks reused, not newcryptographicinstallationidentity."
+  ],
+  "effective_plan_hashes": {
+    ".cache/p5-design/PLAN.md": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+    ".cache/si-design/PLAN.md": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+    ".cache/linux-design/PLAN.md": "39918b4daaacbcf41361c751b203d5510f044552c6d5f105a37810fe41c552da",
+    "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+    "docs/spec/readme-answers.md": "4c2e3ea473174063a3cfb8226199b87907963050daed80fbbac0960477131260"
+  },
+  "authority": "P5E5/SC9.2 preservevalidprefix/forensic/witness/idempotentSQLreplay beforeentry; retentiondeletionDEFERRED/no prune. P5AM5/QSI3A3 unchanged. Actualself-updatebundleSIZE/LOCKED/approvalrules remain; no universalGitPRcap."
+}

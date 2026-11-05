@@ -1,0 +1,40 @@
+{
+ "label": "P6-PROFILE-HELD-REMEDY-AFFECTED-X86",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-05T14:35:25.097348+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 82804,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 42.0,
+   "tail": "{\"files\": 2263, \"directories\": 184, \"skipped\": 0}",
+   "files": 2263,
+   "directories": 184,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 4.8,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 42
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

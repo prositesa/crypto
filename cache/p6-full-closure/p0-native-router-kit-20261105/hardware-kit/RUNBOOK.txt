@@ -1,0 +1,11 @@
+P0 run 1093ee8b (Claude 85437152, 2026-11-05). Replaces the consumed run aab47684 (RED RUN_DIRECTORY).
+Image: .cache/router/trader-p0-0.1.1-arm64.tar. Its source deploy/router/p0_probe.py comes from branch claude/p6-p0-routeros a7382e4fe.
+The root server tightens the RouterOS-created 0777 mount root to 0755 before its unchanged strict checks.
+Per-run paths: nvme1/test/p0-1093ee8b/{a,b,layers}, share nvme1/test/data/p0-1093ee8b (trader-test sees /data/p0-1093ee8b), mount list p0-1093ee8b.
+Steps (the human runs them in the RouterOS terminal):
+ 0) /file/copy [find where name="nvme1/test/data/p0-image/trader-p0-0.1.1-arm64.tar"] name="nvme1/trader-p0-0.1.1-arm64.tar"
+ 1) /import file-name=nvme1/test/data/p0-kit2/01-setup.rsc verbose=yes   -> P0_CREATED_NOT_STARTED; wait for both containers to show S
+ 2) /import file-name=nvme1/test/data/p0-kit2/02-start-server.rsc        -> ONCE only
+ 3) /import file-name=nvme1/test/data/p0-kit2/03-start-client.rsc        -> repeat only while it says NO_P0_LISTEN_YET (60 s deadline)
+ 4) Receipts are judged by the official runner as uid 1000: linux_gate.py router-pytest --leg B -- tests/probes/test_router_p0.py -m probes
+ 5) After both have stopped: /import file-name=nvme1/test/data/p0-kit2/04-rollback-stopped.rsc

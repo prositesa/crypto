@@ -1,0 +1,41 @@
+{
+  "status": "CACHE_SOURCE_STATIC_READY; INDEPENDENT_SOURCE_REVIEW_AND_CAUSAL_NATIVE_UNRUN",
+  "original_source": "4c1386f1efd689b21a1f80d6f506fc2323129d60",
+  "claim": "238040b9b Root H2 exact threefile lease and565bd206 Root design disposition",
+  "files": {
+    "src/trader_harness/supervisor/account_control.py": "19ee08dcccee11b7762b3b2af1e0f236b2b79a85d17387a57c8471b9b56b5da4",
+    "src/trader_harness/supervisor/control_worker.py": "dda5d3ef6d8f3e3621c1d55d59d4b0d949c4e904002a90cf989bb61940adc9ee",
+    "tests/unit/brain/test_account_control.py": "b76670a6589bf8f28f49a99e74c9d3bd0881022568dd544ac42b4d9dd0ef02da"
+  },
+  "whole_new_test_cases": 39,
+  "whole_new_test_lines": 545,
+  "candidate_zip_sha256": "d642d7b42260ec4f8b55d565212c46458449c3b1f5a517acad7a9c7dfb0e9a07",
+  "pure_committed_source": false,
+  "ruff3": {
+    "src/trader_harness/supervisor/account_control.py": 0,
+    "src/trader_harness/supervisor/control_worker.py": 0,
+    "tests/unit/brain/test_account_control.py": 0
+  },
+  "strict_mypy3": true,
+  "static_context": "Complete original4c Gitarchive plus only leased3 candidates; no test imports/execution. Initial lint/type/preflight failures preserved in logs. Literal param count firstattempt failed on enum expressions; corrected AST-element counting, not source/test payload change.",
+  "AST_literal_reserved_preflight": true,
+  "causal_baseline_selector": "tests/unit/brain/test_account_control.py::test_valid_account_control_never_closes_unrelated_runner_session",
+  "causal_baseline_cases": 2,
+  "baseline_assembly": "Old4c ControlWorker + same NEW account_control module and WHOLE newtest. Actual worker.run valid ACCOUNT_CHECKV1/SIGNOUT then queued SIGNIN_START; old unsupported-control exception must be preserved, never catch/skip it. No guessed parameter IDs.",
+  "implementation": "Actual STATUS existing closed ABI; independent mirror/no SafeBox import. Native runner geteuid beforefixedendpoint, uid1120 peer beforebytes, actual SCM_RIGHTS with STATUS8KiB bound, exact account/session/operation/context+HELLO/spec, raw terminal cleanup COMPLETE, EOF, sealedFD sizes+digests and provider-specific STATUS parser. Same captured Clock monotonic deadline/rollback checks through local cleanup; task-owned ControlWorker sequencing report then DONE_OK only verifiedpositive/current uncancelledpair.",
+  "SIGNOUT": "Nonfatal matching local account revoke only; explicit logout_producer_held. No official CLIlogout acknowledgement/credentialdeletion. Other account pair and unrelated InvocationSession untouched. GenuineRootLOGOUT/REMOVE remain HELD.",
+  "cleanup_and_replay": "Sent-status cancellation has no Root terminal response in existing ABI. Local tasks/FD/transport retire but status_cleanup_unconfirmed debt remains; cancellation-ignoring task retained, late report cannotpublish, no new sign-in/status/account replacement until debt cleared by genuine producer/session restart. No invented Core clean cancellation event. Repeated operation on verifyingpair refused, report operation/context/tree checked again.",
+  "tests": "Actual worker.run causal2; cross-codec request/reply fixtures; strict schema/identity/size/terminal negatives; real sealed descriptors/hash/count/size; native actualwrongUID denial without UIDmonkeypatch/skip; synthetic pairedreport ordering/replay/foreignaccount/SIGNOUT/late-cancel task retention; actual socketpair ancillary frame/FDownership. Synthetic reports remain DATA-only, not native authproof.",
+  "remaining": [
+    "Independent source review OPEN before adoption",
+    "All newnative/x86 cases UNRUN",
+    "Original oldfatal-oracle tests unchanged and actual failure disposition required",
+    "Actual positive controlled uid1120/runner113x STATUS+Root/authenticator integration stillOPEN; synthetic/unit outcomes cannot close this",
+    "Genuine correlated RootLOGOUT producer exactlease extension retained in END_TO_END_DESIGN_AND_LEASE.json; fullHIGH2/Phase6 remainOPEN",
+    "Current full gates/finalsource qualification/verifiedmerge/runtime/deployment remainOPEN"
+  ],
+  "tracked_edits": false,
+  "PR108_HEAD_modified": false,
+  "native_or_pytest_executed": false,
+  "phase_accepted": false
+}

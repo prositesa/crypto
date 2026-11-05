@@ -1,0 +1,68 @@
+{
+ "label": "P6-HIGH1-HIGH2-ORIGINAL-CAUSAL-ARM",
+ "run": "run-0001",
+ "head": "unknown",
+ "schema": "linux-gate-observed-v1",
+ "pytest": [
+  {
+   "id": "tests/unit/brain/test_account_controls_lifecycle_causal.py::test_account_control_preserves_original_worker_lifecycle[account.check]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "0df9d21d2c6f3a252176d399e3d0d6de20b4825825eb2154bd47930560444b46",
+   "lines": [
+    "E           trader_harness.supervisor.control_worker.ControlWorkerError: unsupported_core_control_abi"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_account_controls_lifecycle_causal.py::test_account_control_preserves_original_worker_lifecycle[signout]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "0df9d21d2c6f3a252176d399e3d0d6de20b4825825eb2154bd47930560444b46",
+   "lines": [
+    "E           trader_harness.supervisor.control_worker.ControlWorkerError: unsupported_core_control_abi"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_runner_release_access.py::test_build_child_code_modes_do_not_inherit_private_parent_umask",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "67466da9569268f962c3bac06e2ec8deaa43ad2c14b98217be2b71297ab5d82c",
+   "lines": [
+    "E       AssertionError: assert 448 == 493",
+    "E        +  where 448 = <built-in function S_IMODE>(16832)",
+    "E        +    where <built-in function S_IMODE> = stat.S_IMODE",
+    "E        +    and   16832 = os.stat_result(st_mode=16832, st_ino=23992503, st_dev=66304, st_nlink=2, st_uid=1000, st_gid=1000, st_size=4096, st_atime=1793889999, st_mtime=1793889999, st_ctime=1793889999).st_mode",
+    "E        +      where os.stat_result(st_mode=16832, st_ino=23992503, st_dev=66304, st_nlink=2, st_uid=1000, st_gid=1000, st_size=4096, st_atime=1793889999, st_mtime=1793889999, st_ctime=1793889999) = stat()",
+    "E        +        where stat = (PosixPath('<tmp>') / 'code').stat"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_brain_runner_release_access.py::test_only_verified_installed_version_is_traversable[False]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "f5bc73625788cd6bbfed767f873d001cc9df5b9f08c315de68b3b0c8d98b814b",
+   "lines": [
+    "E           AssertionError: assert 488 == 489",
+    "E            +  where 488 = <built-in function S_IMODE>(16872)",
+    "E            +    where <built-in function S_IMODE> = stat.S_IMODE",
+    "E            +    and   16872 = os.stat_result(st_mode=16872, st_ino=23729663, st_dev=66304, st_nlink=4, st_uid=1000, st_gid=1000, st_size=4096, st_atime=1793889998, st_mtime=1793889998, st_ctime=1793889998).st_mode",
+    "E            +      where os.stat_result(st_mode=16872, st_ino=23729663, st_dev=66304, st_nlink=4, st_uid=1000, st_gid=1000, st_size=4096, st_atime=1793889998, st_mtime=1793889998, st_ctime=1793889998) = stat()",
+    "E            +        where stat = PosixPath('<tmp>').stat"
+   ]
+  }
+ ],
+ "mypy": [],
+ "skips": {
+  "B": {}
+ },
+ "skip_ids": {
+  "B": {}
+ },
+ "step_exits": {
+  "install-B": 0,
+  "pytest-B": 1,
+  "router:snapshot": 0,
+  "tree-B": 0,
+  "venv": 0
+ }
+}

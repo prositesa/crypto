@@ -1,0 +1,104 @@
+[
+  {
+    "path": "tests/unit/service/test_safety_boot.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "tests/unit/service/test_safety_boot.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "output": ""
+  },
+  {
+    "path": "tests/unit/service/test_safety_provision_entry.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "tests/unit/service/test_safety_provision_entry.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "output": ""
+  },
+  {
+    "path": "src/trader/sys/service/admin_composition.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "src/trader/sys/service/admin_composition.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "output": ""
+  },
+  {
+    "path": "src/trader/sys/service/app.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "src/trader/sys/service/app.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "output": ""
+  },
+  {
+    "path": "src/trader/sys/service/safety_boot.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "src/trader/sys/service/safety_boot.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "output": ""
+  },
+  {
+    "path": "src/trader/admin/audit/replay.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 1,
+    "output": "too-many-arguments: Too many arguments in function definition (8 > 7)\n   --> src\\trader\\admin\\audit\\replay.py:269:9\n    |\n267 |     \"\"\"\n268 |\n269 |     def __init__(\n    |         ^^^^^^^^\n270 |         self,\n271 |         directory: Path,\n    |\n\nFound 1 error.\n"
+  },
+  {
+    "path": "src/trader/admin/audit/replay.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "output": ""
+  }
+]

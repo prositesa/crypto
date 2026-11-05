@@ -1,0 +1,54 @@
+{
+  "status": "OPEN_P2_SOURCE_FINDING_NATIVE_UNRUN",
+  "reviewer": "uid_peer_causal_repair",
+  "SOURCE_READY_sha256": "3becc0b09f77a0511ef85b8035266d9e6ba3649d0371e87783c67f088847c128",
+  "candidateZIP_sha256": "d642d7b42260ec4f8b55d565212c46458449c3b1f5a517acad7a9c7dfb0e9a07",
+  "pins": {
+    "src/trader_harness/supervisor/account_control.py": {
+      "sha256": "19ee08dcccee11b7762b3b2af1e0f236b2b79a85d17387a57c8471b9b56b5da4",
+      "added_deleted": 364
+    },
+    "src/trader_harness/supervisor/control_worker.py": {
+      "sha256": "dda5d3ef6d8f3e3621c1d55d59d4b0d949c4e904002a90cf989bb61940adc9ee",
+      "added_deleted": 146
+    },
+    "tests/unit/brain/test_account_control.py": {
+      "sha256": "b76670a6589bf8f28f49a99e74c9d3bd0881022568dd544ac42b4d9dd0ef02da",
+      "added_deleted": 545
+    }
+  },
+  "actual_whole3source_add_delete": 1055,
+  "whole_new_test_lines": 545,
+  "authored_cases": 39,
+  "causal2_test_pin": "39ecdd9e6e580ccebec1b29fed817f8471877d877af0487825cf685adaf753cd",
+  "R7_preservation": "All old top-level functions/classes except _Pair/ControlWorker exact original4c AST; original full test_control_worker SHA exactb8fa991e; no oldtests modified",
+  "ABI_mirror": "Independent static _IDENTITY/_OUTPUT/_REFUSED/_CODES/_STOPS sets exactlymatch actualSafeBox status_protocol; frame8192 exact; no SafeBox imports in newproduction. Actual terminal/UID/descriptor helper ownership inspected; no producer/authentication inferred fromcodec parity.",
+  "findings": [
+    {
+      "id": "H2-LATE-CONTROL-01",
+      "severity": "P2",
+      "file": "src/trader_harness/supervisor/control_worker.py",
+      "line": 758,
+      "title": "Queued authenticated cancellation during STATUS_REPORT send can be followed by DONE_OK",
+      "scenario": "The actual ControlWorker.run has its separate _next task waiting for InvocationSession.next_control. A positive status completes and _advance_status awaits send_control(STATUS_REPORT), e.g. actual shared-link send lock/backpressure. During that await the genuine InvocationSession receive pump accepts matching SIGNIN_CANCEL or SIGNOUT and completes _next. Worker is still inside _advance_status, so _dispatch has not changed _pair or _stop. The post-send check sees the same pair and sends DONE_OK, clears _pair, then the next loop handles cancellation as retired/irrelevant. Existing late-status test cancels via direct _dispatch BEFORE completion and does not cover this real queue ordering.",
+      "impact": "Emits a successful terminal event after the runner has received/queued a cancelling control, contrary to the current uncancelled-pair/late-result contract. Core must still revalidate its own operation state, so this review does not claim an unauthorized authenticated Core approval or credential execution.",
+      "required_remedy": "Ensure already-received matching cancellation/revocation has precedence across the awaited STATUS_REPORT\u2192terminal boundary, without dropping foreign/unrelated controls, forging cleanup ACK or forgetting pending status ownership. Add actual worker.run + controlled send barrier + Core incoming cancellation witness and no-cancel/unrelated-control positives. Preserve whole545/39 original assertions and all R7/old tests; Root precise owner disposition before changes.",
+      "evidence": "Exact frozen source inspection; no native or test reproduction performed."
+    }
+  ],
+  "other_reviewed_boundaries": [
+    "DefaultStatusClient enforces actual geteuid113x before fixedUNIXendpoint and real peer1120/SO_PEERCRED/socketidentity before requestbytes, recheckspeer+EOF afterfullbounded8KiBframe. No caller-expectedUID proof.",
+    "Actual SCM_RIGHTS receiver/MSG_CTRUNC/count/sealedFD lengths/digests reused; borrowedDATA helpers do notmint authentication. Descriptor failure/cancel ownership closes through existing native helper finally.",
+    "Whole frame async timeout and same captured sessionClock monotonic/rollback checks cover rawresult/parsing/final localcleanup; cancelled/failed status becomesunconfirmeddebt, no positive result. Actual positive nativeUID/peer/cleanup/clock integration remainsUNRUN/OPEN.",
+    "Operation/session/account/provider/version/tree/context rechecked before report; report precedes terminal. Replays/foreignaccount operations held, no underlyingInvocationSession fatal path merely for legitimateunsupported legacy accountcontrol.",
+    "SentSTATUS cancellation has no remote terminalcancelACK in existing ABI. Debt staysheld; cancellation-ignoring taskretained and no account replacement/retry untilgenuineproducer/sessionrestart. No fakeCore cancelledevent.",
+    "SIGNOUT onlymatching localrevocation, explicitlogout_producer_held; no credentialdeletion/officialCLIlogout acknowledgement. GenuineRootLOGOUT/REMOVE producers remainOPEN.",
+    "Scalarinstalled onrefusal comes from capturedHELLO and not a newcurrentinstallation probe; no positiveAuth/currentRootintegration acceptance is qualified bythis review.",
+    "Oldfatal-oracle tests and all originalR7 tests are preserved; actualfailure/disposition required under preciselease after source adoption, no claimpassing. Separate oldAPI-only causal2 file safe collection avoids missingnewproducerAPI."
+  ],
+  "limits": [
+    "AllnewnativecasesUNRUN; synthetic paired reports/queues are DATAonly and cannotprove real113x/1120/Rootauth.",
+    "Source review only: no sourceedits/tests/imports/Docker/native/HEAD/main/HANDOFF/memory changes.",
+    "Current package/grant/config sourcequalification, meaningfulnative/architecture/fullgates/integratedreview/verifiedmerge/runtime/hardware/P0 stillrequired; no wholeHIGH2/Phase6 closure."
+  ]
+}

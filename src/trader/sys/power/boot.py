@@ -16,7 +16,8 @@ def valid_boot_id(value: object) -> str:
 
 
 def read_boot_id(path: Path = BOOT_ID_PATH) -> str:
-    payload = path.read_bytes()
+    with path.open("rb") as stream:
+        payload = stream.read(MAX_BOOT_ID_BYTES + 1)
     if len(payload) > MAX_BOOT_ID_BYTES:
         raise ValueError("boot id exceeds the size bound")
     try:

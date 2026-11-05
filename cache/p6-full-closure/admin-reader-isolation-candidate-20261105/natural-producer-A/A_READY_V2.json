@@ -1,0 +1,60 @@
+{
+  "status": "CACHE_SOURCE_STATIC_READY_NATIVE_UNRUN_FINAL_COORD_SIZE_PENDING",
+  "goal": "A",
+  "contract": "CONTRACT.md written before code; Root mainb05f82262 exact natural producer lease",
+  "main_CAS": "5b0c1bd51a2eb7e6b55683c03bf6eb613e73bd82",
+  "pins": {
+    "tests/unit/store/test_reader_abort_snapshot.py": {
+      "original_sha256": null,
+      "candidate_sha256": "195d6d00ad99a94d3da29b574374d8c96e7e44a6285353043b492f4426b8155c",
+      "added": 218,
+      "deleted": 0
+    },
+    "src/trader/store/connection.py": {
+      "original_sha256": "9afb2c6047e85165ad2d3a94f7fd70a369ec3707b7e1666eb999cfbbf22db68f",
+      "candidate_sha256": "6835586f2780c33ef2db2aa4d5835f4f69845235b035e72e5ba72bd7f35e28a5",
+      "added": 57,
+      "deleted": 2
+    }
+  },
+  "whole_source_plus_additional_test_add_delete": 277,
+  "coordination_allowance_to400": 123,
+  "size_truth": "Final actual source+WHOLEadditionaltest+alltrackedcoord must be measured; no minification/assertiondrop/consumer extraction. Parent whole532 preserved, not claimed accepted.",
+  "AST": {
+    "all_original_other_top_level_class_function_nodes": "EXACT",
+    "excluded_changed_class": "ReaderConnection"
+  },
+  "new_test_functions": [
+    "test_snapshot_is_coherent_while_actual_writer_commits_and_then_sees_new_rows",
+    "test_entry_body_query_and_sql_failures_reset_and_allow_fresh_snapshot",
+    "test_real_sqlite_progress_interrupt_preserves_callback_exception_and_recovers",
+    "test_nested_and_existing_transaction_are_refused_without_losing_outer_snapshot",
+    "test_snapshot_keeps_every_existing_readonly_denial",
+    "test_progress_setup_and_cleanup_failure_still_reset_and_rollback",
+    "test_native_refused_rollback_retires_handle_and_new_store_reader_is_healthy"
+  ],
+  "existing_tests_retained": [
+    "tests/unit/store/test_reader.py"
+  ],
+  "static": "Ruff/check+format2 and strictmypy2 GREEN; earlier static failures retained. No imports/pytest/Docker/router.",
+  "effective_hashes": {
+    ".cache/p5-design/PLAN.md": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+    ".cache/si-design/PLAN.md": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+    "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+    "docs/spec/readme-answers.md": "bbb7667bd0a2d0972f0eaa7c8c592ecd30ec102d723e1bb12b19a6624c4324cc"
+  },
+  "native": "NONE. Old source has no new API; new tests against old API absent classify missing producer, never unsafe admin/financial causal proof. Exact candidate new additionalStore module and affected originalStore scope require native x86+ARM, source identities before/after, integrated review/full gates/verified merge under Root.",
+  "limits": "Cooperative abort only; kernelIO/one enormousPythonoperation no hardwall claim; no account/approval/budget/trust/default change. Separate consumer532 and finite service close remain OPEN.",
+  "narrow_remedy": {
+    "finding": "A-SNAPSHOT-01 P2, Root recorded main5b0c1bd51 before edits; IRc47bdfb6/testplan9d2a7c61 preserved",
+    "original221": "preserved221-before-A-SNAPSHOT-01/files/pins/A_READY/INDEPENDENT_SOURCE_REVIEW/A-SNAPSHOT-01-NATIVE-TEST-PLAN",
+    "original_whole_test_AST": "EXACT after removing ONLY appended new test; all original169 lines/functions/assertions retained",
+    "source": "On actual fixedROLLBACK Exception close/invalidate ReaderConnection and rethrow original error; if native close also raises, original rollback error is raised with close error as explicit cause. Callback/state already reset in finally. No arbitrary cleanup SQL or authorizer bypass.",
+    "additional_test": "Actual SQLite authorizer denies ONLY SQLITE_TRANSACTION/ROLLBACK, delegates original read_only_authorizer for all other actions. Real BEGIN+SELECT succeed; teardown is truly denied, exact nativeerror propagated, handle closed/reuse refused, fresh Store.open_reader sameDB returns original rows/query_only1 and still refuses writes.",
+    "native_case_count": 44,
+    "native_plan": "FIRST freeze preservedA-v1 source221 with unchanged new rollback selector: it must expose closedFalse after nativeROLLBACK refusal; finally safely closes handle. This is a causal existingAPI baseline, unlike oldmain absentAPI. Then preciseV2 newcase and affected original43 plus originalStore reader scope on native x86/ARM via Root only; identities before/after. No native by author.",
+    "Store_lifetime_note": "Fresh recovery uses a new actual Store with same original Clock/path because existing Store grading retains closed reader entries and does not silently discard them. No change to Store lifecycle/grade under A lease.",
+    "scope": "A twofiles only; B_READY147/source unchanged; whole532/265consumer frozen. Finding remains OPEN for independent remedy disposition/native, no hardwall nativeclose/IO claim.",
+    "static_history": "Only new test nested-with Ruff error corrected; current Ruff/format2+strictmypy2 GREEN, native UNRUN."
+  }
+}

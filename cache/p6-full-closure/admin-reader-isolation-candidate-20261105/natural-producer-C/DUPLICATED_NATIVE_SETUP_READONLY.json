@@ -1,0 +1,108 @@
+{
+  "status": "READONLY_IDENTIFICATION_ONLY; NO_REFACTOR_AUTHORIZED_OR_PERFORMED",
+  "full_preserved": "preserved-complete-C-before-any-fit-refactor +C_READY_BEFORE_CRITICAL_FINDING.json",
+  "case_oracle_inventory": "PROOF.json:30cases,params/assertcounts; everysemanticcase/nativeDBcall/assertion/cleanupmuststayexecuted",
+  "actual_duplication": "Cancellation/generation/file tests repeatNativeTaskadmission+Gate.started +finallygate.release+gather; firstsnapshot hasreleasefinally thenawait outside (errorpathreap couldbeunified); close hasadditionalclosingtask+expectedTimeout andmustnotbecollapsedblindly. Nativeownerfixture andconstructor-recoveryduplicateopen/close pair butdifferentfailuretiming.",
+  "readable_possible_reuse": "A future specificallyreviewedasynccontextmanager couldownactualtask/gate/release/gather withbodyoracles leftinfunctions. Needpreserveclockmutation lifetime, actualcallbackcounts, cancelledworker draining, realFile/schema restorationorder andexternalclosetaskjoin. No hidingassertions orcallbackmockproof.",
+  "not_a_fit_claim": "Expectedlocalduplicationreuseonlymodestsaving; current542 requiresatleast143source/test/coord reduction tofit. No claimcommonfixturealonefits400. Combiningorremovingsemanticcases/wholeconsumer265/extractingassertions isnotauthorized.",
+  "locations": {
+    "test_actual_snapshot_does_not_occupy_dbjournal_500_or_queue_other_reads": [
+      {
+        "line": 84,
+        "call": "asyncio.create_task(owner.read_snapshot(held, timeout_ms=500))"
+      },
+      {
+        "line": 93,
+        "call": "gate.release.set()"
+      },
+      {
+        "line": 86,
+        "call": "gate.started()"
+      }
+    ],
+    "test_cancellation_retains_admission_until_real_worker_cleanup": [
+      {
+        "line": 118,
+        "call": "asyncio.create_task(owner.read_snapshot(operation, timeout_ms=500))"
+      },
+      {
+        "line": 127,
+        "call": "gate.release.set()"
+      },
+      {
+        "line": 120,
+        "call": "gate.started()"
+      },
+      {
+        "line": 128,
+        "call": "asyncio.gather(task, return_exceptions=True)"
+      }
+    ],
+    "test_admission_clock_and_exact_owner_generation_are_fenced": [
+      {
+        "line": 163,
+        "call": "asyncio.create_task(owner.read_snapshot(operation, timeout_ms=500))"
+      },
+      {
+        "line": 188,
+        "call": "gate.release.set()"
+      },
+      {
+        "line": 165,
+        "call": "gate.started()"
+      },
+      {
+        "line": 184,
+        "call": "gate.release.set()"
+      },
+      {
+        "line": 189,
+        "call": "asyncio.gather(task, return_exceptions=True)"
+      }
+    ],
+    "test_actual_file_or_schema_change_refuses_then_recovers": [
+      {
+        "line": 204,
+        "call": "asyncio.create_task(owner.read_snapshot(one, timeout_ms=500))"
+      },
+      {
+        "line": 213,
+        "call": "gate.release.set()"
+      },
+      {
+        "line": 217,
+        "call": "gate.release.set()"
+      },
+      {
+        "line": 206,
+        "call": "gate.started()"
+      },
+      {
+        "line": 218,
+        "call": "asyncio.gather(task, return_exceptions=True)"
+      }
+    ],
+    "test_operation_or_submit_errors_release_real_resources_and_recover": [],
+    "test_invalid_caller_budget_never_enters_callback": [],
+    "test_reader_callback_cannot_close_either_owner_or_join_itself": [],
+    "test_close_cancels_then_joins_real_reader_and_writer_and_releases_database_fds": [
+      {
+        "line": 321,
+        "call": "asyncio.create_task(owner.read_snapshot(operation, timeout_ms=500))"
+      },
+      {
+        "line": 327,
+        "call": "asyncio.create_task(asyncio.to_thread(owner.close))"
+      },
+      {
+        "line": 331,
+        "call": "gate.release.set()"
+      },
+      {
+        "line": 324,
+        "call": "gate.started()"
+      }
+    ],
+    "test_reader_construction_failure_closes_real_writer_and_lock": []
+  }
+}

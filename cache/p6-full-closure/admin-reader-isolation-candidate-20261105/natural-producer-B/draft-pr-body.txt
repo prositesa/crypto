@@ -1,0 +1,3 @@
+Audit verification can now stop cooperatively between batches and verified rows when a trusted Store owner cancels the read. The default path and every existing chain and cached-head integrity check remain intact.
+
+Adds 14 Store cases covering full/incremental cancellation, recovery and actual SQLite row corruption. Source review and scoped static checks pass; native runs and full authoritative gates remain pending. This is the independent Store producer, with actual Admin isolation and service lifecycle still open.

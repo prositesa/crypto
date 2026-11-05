@@ -1,0 +1,322 @@
+"""Generic real Store snapshots: ownership, lifecycle and independent writer progress."""
+
+import asyncio
+import os
+import sqlite3
+import threading
+from collections.abc import Callable, Iterator
+from dataclasses import replace
+from pathlib import Path
+from typing import Never, cast
+
+import pytest
+
+from tests.unit.execution.test_journal_model import make_record
+from trader.store import DatabaseSettings, ReaderConnection, ReadOnlyViolationError, Row
+from trader.store.journal_db import DbJournal
+from trader.store.migrate import MigrationError
+from trader.store.writer_thread import WriterClosedError, WriterThread
+from trader_domain.clock import ManualClock
+
+
+@pytest.fixture
+def owner(core_settings: DatabaseSettings, clock: ManualClock) -> Iterator[WriterThread]:
+    current = WriterThread(core_settings, clock)
+    try:
+        yield current
+    finally:
+        current.close()
+
+
+class Gate:
+    def __init__(self) -> None:
+        self.entered, self.release = threading.Event(), threading.Event()
+
+    def pause(self) -> None:
+        self.entered.set()
+        assert self.release.wait(5), "test gate not released"
+
+    async def started(self) -> None:
+        assert await asyncio.to_thread(self.entered.wait, 5)
+
+
+def entry_gate(owner: WriterThread, monkeypatch: pytest.MonkeyPatch, gate: Gate) -> None:
+    original = owner._reader._work
+
+    def work[T](
+        operation: Callable[[ReaderConnection, Callable[[], None]], T],
+        deadline: int, cancelled: threading.Event, admitted: int,
+    ) -> tuple[T, Callable[[], None]]:
+        gate.pause()
+        return original(operation, deadline, cancelled, admitted)
+
+    monkeypatch.setattr(owner._reader, "_work", work)
+
+
+def one(reader: ReaderConnection, check: Callable[[], None]) -> list[Row]:
+    check()
+    return reader.query("SELECT 41")
+
+
+def drained(owner: WriterThread) -> None:
+    lock = owner._reader._admission
+    assert lock.acquire(timeout=5)
+    lock.release()
+
+
+def test_actual_snapshot_does_not_occupy_dbjournal_500_or_queue_other_reads(owner: WriterThread) -> None:
+    gate, handles = Gate(), []
+
+    def held(reader: ReaderConnection, check: Callable[[], None]) -> list[Row]:
+        handles.append(reader)
+        assert threading.get_ident() != owner._owner
+        assert reader.pragma_problems() == []
+        assert reader.checkpoint_is_refused()
+        assert reader.query("SELECT COUNT(*) FROM dispatch") == [(0,)]
+        gate.pause()
+        check()
+        return reader.query("SELECT COUNT(*) FROM dispatch")
+
+    async def scenario() -> None:
+        pending = asyncio.create_task(owner.read_snapshot(held, timeout_ms=500))
+        try:
+            await gate.started()
+            with pytest.raises(TimeoutError, match="ADMIN_READER_UNAVAILABLE"):
+                await owner.read_snapshot(one, timeout_ms=500)
+            journal, record = DbJournal(owner, timeout_ms=500), make_record(7)
+            await asyncio.to_thread(journal.reserve, record)
+            assert tuple(journal.load_keys()) == (record.key,)
+        finally:
+            gate.release.set()
+        assert await pending == [(0,)]
+        assert handles[0].closed
+        assert await owner.read_snapshot(
+            lambda reader, _: reader.query("SELECT COUNT(*) FROM dispatch"), timeout_ms=500
+        ) == [(1,)]
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("phase", ["before", "inflight"])
+def test_cancellation_retains_admission_until_real_worker_cleanup(
+    owner: WriterThread, monkeypatch: pytest.MonkeyPatch, phase: str
+) -> None:
+    gate, handles = Gate(), []
+    if phase == "before":
+        entry_gate(owner, monkeypatch, gate)
+
+    def operation(reader: ReaderConnection, check: Callable[[], None]) -> list[Row]:
+        handles.append(reader)
+        if phase == "inflight":
+            gate.pause()
+        return one(reader, check)
+
+    async def scenario() -> None:
+        task = asyncio.create_task(owner.read_snapshot(operation, timeout_ms=500))
+        try:
+            await gate.started()
+            task.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await task
+            with pytest.raises(TimeoutError, match="UNAVAILABLE"):
+                await owner.read_snapshot(one, timeout_ms=500)
+        finally:
+            gate.release.set()
+            await asyncio.gather(task, return_exceptions=True)
+        await asyncio.to_thread(drained, owner)
+        assert bool(handles) is (phase == "inflight")
+        assert all(reader.closed for reader in handles)
+        assert await owner.read_snapshot(one, timeout_ms=500) == [(41,)]
+
+    asyncio.run(scenario())
+
+
+class EqualClock(ManualClock):
+    def __eq__(self, other: object) -> bool:
+        return isinstance(other, ManualClock)
+
+
+@pytest.mark.parametrize("phase", ["entry", "inflight"])
+@pytest.mark.parametrize("fault", ["rollback", "clock", "writer", "store", "database", "settings", "schema"])
+def test_admission_clock_and_exact_owner_generation_are_fenced(
+    owner: WriterThread, clock: ManualClock, monkeypatch: pytest.MonkeyPatch, fault: str, phase: str
+) -> None:
+    gate = Gate()
+    clock.advance_ns(2_000_000)
+    if phase == "entry":
+        entry_gate(owner, monkeypatch, gate)
+
+    def operation(reader: ReaderConnection, check: Callable[[], None]) -> list[Row]:
+        if phase == "inflight":
+            gate.pause()
+        return one(reader, check)
+
+    async def scenario() -> None:
+        task = asyncio.create_task(owner.read_snapshot(operation, timeout_ms=500))
+        try:
+            await gate.started()
+            with monkeypatch.context() as change:
+                if fault == "rollback":
+                    change.setattr(clock, "_monotonic_ns", 1_000_000)
+                else:
+                    field = {"clock": "clock", "settings": "settings", "schema": "schema"}.get(fault, "_" + fault)
+                    value: object = object()
+                    if fault == "clock":
+                        value = EqualClock(clock.now_utc_ns(), clock.monotonic_ns())
+                        assert value == clock
+                    elif fault == "settings":
+                        value = owner.settings.model_copy(update={"busy_timeout_ms": owner.settings.busy_timeout_ms + 1})
+                    elif fault == "schema":
+                        value = replace(owner.schema, version=owner.schema.version + 1)
+                    change.setattr(owner, field, value)
+                gate.release.set()
+                with pytest.raises(TimeoutError):
+                    await task
+        finally:
+            gate.release.set()
+            await asyncio.gather(task, return_exceptions=True)
+        assert await owner.read_snapshot(one, timeout_ms=500) == [(41,)]
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("fault", ["file", "schema"])
+def test_actual_file_or_schema_change_refuses_then_recovers(
+    owner: WriterThread, monkeypatch: pytest.MonkeyPatch, fault: str
+) -> None:
+    gate = Gate()
+    entry_gate(owner, monkeypatch, gate)
+    path, moved = owner.settings.path, owner.settings.path.with_suffix(".held")
+
+    async def scenario() -> None:
+        task = asyncio.create_task(owner.read_snapshot(one, timeout_ms=500))
+        try:
+            await gate.started()
+            if fault == "file":
+                path.rename(moved)
+            else:
+                owner.call(lambda writer: writer.execute("CREATE TABLE reader_probe(n INTEGER) STRICT"))
+            gate.release.set()
+            with pytest.raises((ValueError, MigrationError)):
+                await task
+        finally:
+            gate.release.set()
+            await asyncio.gather(task, return_exceptions=True)
+            if moved.exists():
+                moved.rename(path)
+            if fault == "schema":
+                owner.call(lambda writer: writer.execute("DROP TABLE IF EXISTS reader_probe"))
+        assert await owner.read_snapshot(one, timeout_ms=500) == [(41,)]
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("fault", ["sql", "readonly", "submit", "deadline"])
+def test_operation_or_submit_errors_release_real_resources_and_recover(
+    owner: WriterThread, clock: ManualClock, monkeypatch: pytest.MonkeyPatch, fault: str
+) -> None:
+    handles: list[ReaderConnection] = []
+
+    def operation(reader: ReaderConnection, check: Callable[[], None]) -> list[Row]:
+        handles.append(reader)
+        if fault == "deadline":
+            clock.advance_ns(500_000_000)
+            return [(99,)]
+        return reader.query("SELECT * FROM absent_reader_table" if fault == "sql" else "DELETE FROM schema_migrations")
+
+    def unavailable(*_args: object, **_kwargs: object) -> Never:
+        raise RuntimeError("actual submission refused")
+
+    async def scenario() -> None:
+        with monkeypatch.context() as change:
+            if fault == "submit":
+                change.setattr(owner._reader._executor, "submit", unavailable)
+            expected = {"sql": sqlite3.OperationalError, "readonly": ReadOnlyViolationError,
+                        "submit": RuntimeError, "deadline": TimeoutError}[fault]
+            with pytest.raises(expected) as raised:
+                await owner.read_snapshot(operation, timeout_ms=500)
+            assert type(raised.value) is expected
+        assert bool(handles) is (fault != "submit")
+        assert all(reader.closed for reader in handles)
+        assert owner._reader._active is None
+        assert await owner.read_snapshot(one, timeout_ms=500) == [(41,)]
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("budget", [True, 0, -1, 1.0])
+def test_invalid_caller_budget_never_enters_callback(owner: WriterThread, budget: object) -> None:
+    async def scenario() -> None:
+        with pytest.raises(TimeoutError, match="BUDGET_REFUSED"):
+            await owner.read_snapshot(one, timeout_ms=cast("int", budget))
+        assert await owner.read_snapshot(one, timeout_ms=500) == [(41,)]
+
+    asyncio.run(scenario())
+
+
+def test_reader_callback_cannot_close_either_owner_or_join_itself(owner: WriterThread) -> None:
+    def operation(reader: ReaderConnection, check: Callable[[], None]) -> list[Row]:
+        with pytest.raises(WriterClosedError, match="CANNOT_JOIN"):
+            owner.close()
+        with pytest.raises(RuntimeError, match="CANNOT_JOIN_OWN_READER"):
+            owner._reader.close()
+        assert not owner._closed and not owner._reader._closed
+        assert owner.call(lambda writer: writer.query("SELECT 7")) == [(7,)]
+        return one(reader, check)
+
+    async def scenario() -> None:
+        assert await owner.read_snapshot(operation, timeout_ms=500) == [(41,)]
+        assert await owner.read_snapshot(one, timeout_ms=500) == [(41,)]
+
+    asyncio.run(scenario())
+
+
+def test_close_cancels_then_joins_real_reader_and_writer_and_releases_database_fds(owner: WriterThread) -> None:
+    gate = Gate()
+    threads = [owner.call(lambda _: threading.current_thread())]
+
+    def operation(reader: ReaderConnection, check: Callable[[], None]) -> list[Row]:
+        threads.append(threading.current_thread())
+        gate.pause()
+        return one(reader, check)
+
+    async def scenario() -> None:
+        task = asyncio.create_task(owner.read_snapshot(operation, timeout_ms=500))
+        closing: asyncio.Task[None] | None = None
+        try:
+            await gate.started()
+            active = owner._reader._active
+            assert active is not None
+            closing = asyncio.create_task(asyncio.to_thread(owner.close))
+            assert await asyncio.to_thread(active.wait, 5)
+            assert not closing.done()
+        finally:
+            gate.release.set()
+            with pytest.raises(TimeoutError):
+                await task
+            if closing is not None:
+                await closing
+        assert len(threads) == 2 and all(not thread.is_alive() for thread in threads)
+        prefix = str(owner.settings.path)
+        assert not any(os.readlink(fd).startswith(prefix) for fd in Path("/proc/self/fd").iterdir() if fd.exists())
+        with pytest.raises(WriterClosedError):
+            await owner.read_snapshot(one, timeout_ms=500)
+
+    asyncio.run(scenario())
+
+
+def test_reader_construction_failure_closes_real_writer_and_lock(
+    core_settings: DatabaseSettings, clock: ManualClock, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def unavailable(*_args: object, **_kwargs: object) -> Never:
+        raise RuntimeError("reader construction refused")
+
+    with monkeypatch.context() as change:
+        change.setattr(WriterThread, "_make_reader", unavailable)
+        with pytest.raises(RuntimeError, match="reader construction refused"):
+            WriterThread(core_settings, clock)
+    recovered = WriterThread(core_settings, clock)
+    try:
+        assert recovered.call(lambda writer: writer.query("SELECT 8")) == [(8,)]
+    finally:
+        recovered.close()

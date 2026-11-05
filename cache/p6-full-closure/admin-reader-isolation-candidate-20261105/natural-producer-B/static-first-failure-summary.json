@@ -1,0 +1,7 @@
+{
+  "status": "HISTORICAL_STATIC_FAILURE_CORRECTED",
+  "source": "Author terminal Ruff run, no native execution",
+  "findings": ["unsorted test imports", "two broad ValueError pytest.raises missing match", "SQL literal-test-column noqa on wrong line", "nested with statement"],
+  "correction": "Only new test import order/error match/noqa placement/context syntax corrected; payloads/assertions retained. Current Ruff/format2 and strictmypy2 GREEN.",
+  "raw_log": "Initial tool output preserved in session; this is a factual summary, not a recreated raw log."
+}

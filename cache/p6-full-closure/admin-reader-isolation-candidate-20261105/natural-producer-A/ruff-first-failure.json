@@ -1,0 +1,40 @@
+[
+  {
+    "file": "src/trader/store/connection.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 1,
+    "stdout": "unused-noqa: [*] Unused `noqa` directive (unused: `BLE001`)\n   --> src\\trader\\store\\connection.py:530:32\n    |\n528 |             try:\n529 |                 conn.set_progress_handler(None, 0)\n530 |             except Exception:  # noqa: BLE001 - do not reuse a handle with an installed callback\n    |                                ^^^^^^^^^^^^^^\n531 |                 self.close()\n532 |                 raise\n    |\nhelp: Remove unused `noqa` directive\n    |\n529 |                 conn.set_progress_handler(None, 0)\n    -             except Exception:  # noqa: BLE001 - do not reuse a handle with an installed callback\n530 +             except Exception:\n531 |                 self.close()\n    |\n\nFound 1 error.\n[*] 1 fixable with the `--fix` option.\n",
+    "stderr": ""
+  },
+  {
+    "file": "src/trader/store/connection.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "file": "tests/unit/store/test_reader_abort_snapshot.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 1,
+    "stdout": "unsorted-imports: [*] Import block is un-sorted or un-formatted\n  --> tests\\unit\\store\\test_reader_abort_snapshot.py:3:1\n   |\n 1 |   \"\"\"Additional native SQLite snapshot API tests; no admin consumer tests are moved here.\"\"\"\n 2 |\n 3 | / import sqlite3\n 4 | | from collections.abc import Callable\n 5 | | from typing import Any\n 6 | |\n 7 | | import pytest\n 8 | |\n 9 | | from tests.unit.store.test_reader import (\n10 | |     REFUSED_STATEMENTS,\n11 | |     writer_and_reader as writer_and_reader,  # noqa: PLC0414 - existing actual Store fixture\n12 | | )\n13 | | from trader.store import ReadOnlyViolationError, ReaderConnection, Store, WriterConnection\n   | |__________________________________________________________________________________________^\n14 |\n15 |   type Pair = tuple[Store, WriterConnection, ReaderConnection]\n   |\nhelp: Organize imports\n   |\n10 |     REFUSED_STATEMENTS,\n11 + )\n12 + from tests.unit.store.test_reader import (\n13 |     writer_and_reader as writer_and_reader,  # noqa: PLC0414 - existing actual Store fixture\n14 | )\n   - from trader.store import ReadOnlyViolationError, ReaderConnection, Store, WriterConnection\n15 + from trader.store import ReaderConnection, ReadOnlyViolationError, Store, WriterConnection\n16 |\n   |\n\npytest-raises-with-multiple-statements: `pytest.raises()` block should contain a single simple statement\n  --> tests\\unit\\store\\test_reader_abort_snapshot.py:49:9\n   |\n48 |       with store:\n49 | /         with pytest.raises((ValueError, sqlite3.OperationalError)) as refused:\n50 | |             with reader.snapshot(check):\n51 | |                 if fault == \"body\":\n52 | |                     raise failure\n53 | |                 reader.query(\"SELECT * FROM absent\" if fault == \"sql\" else \"SELECT 1\")\n   | |______________________________________________________________________________________^\n54 |           if fault != \"sql\":\n55 |               assert refused.value is failure\n   |\n\nmultiple-with-statements: Use a single `with` statement with multiple contexts instead of nested `with` statements\n  --> tests\\unit\\store\\test_reader_abort_snapshot.py:49:9\n   |\n48 |       with store:\n49 | /         with pytest.raises((ValueError, sqlite3.OperationalError)) as refused:\n50 | |             with reader.snapshot(check):\n   | |________________________________________^\n51 |                   if fault == \"body\":\n52 |                       raise failure\n   |\nhelp: Combine `with` statements\n\nmultiple-with-statements: [*] Use a single `with` statement with multiple contexts instead of nested `with` statements\n  --> tests\\unit\\store\\test_reader_abort_snapshot.py:76:9\n   |\n75 |       with store:\n76 | /         with pytest.raises(error_type) as refused:\n77 | |             with reader.snapshot(check):\n   | |________________________________________^\n78 |                   reader.query(\n79 |                       \"WITH RECURSIVE n(x) AS (VALUES(0) UNION ALL SELECT x+1 FROM n \"\n   |\nhelp: Combine `with` statements\n   |\n75 |     with store:\n   -         with pytest.raises(error_type) as refused:\n   -             with reader.snapshot(check):\n   -                 reader.query(\n   -                     \"WITH RECURSIVE n(x) AS (VALUES(0) UNION ALL SELECT x+1 FROM n \"\n   -                     \"WHERE x<100000) SELECT sum(x) FROM n\"\n   -                 )\n76 +         with pytest.raises(error_type) as refused, reader.snapshot(check):\n77 +             reader.query(\n78 +                 \"WITH RECURSIVE n(x) AS (VALUES(0) UNION ALL SELECT x+1 FROM n \"\n79 +                 \"WHERE x<100000) SELECT sum(x) FROM n\"\n80 +             )\n81 |         assert refused.value is failure\n   |\n\nmultiple-with-statements: Use a single `with` statement with multiple contexts instead of nested `with` statements\n  --> tests\\unit\\store\\test_reader_abort_snapshot.py:95:13\n   |\n93 |       with store:\n94 |           with reader.snapshot(lambda: None):\n95 | /             with pytest.raises(ValueError, match=\"READER_SNAPSHOT_NESTED\"):\n96 | |                 with reader.snapshot(lambda: None):\n   | |___________________________________________________^\n97 |                       pytest.fail(\"nested body must not run\")\n98 |               assert reader.query(\"SELECT count(*) FROM t\") == [(2,)]\n   |\nhelp: Combine `with` statements\n\nmultiple-with-statements: Use a single `with` statement with multiple contexts instead of nested `with` statements\n   --> tests\\unit\\store\\test_reader_abort_snapshot.py:101:13\n    |\n 99 |           reader.query(\"BEGIN\")\n100 |           try:\n101 | /             with pytest.raises(ValueError, match=\"READER_SNAPSHOT_NESTED\"):\n102 | |                 with reader.snapshot(lambda: None):\n    | |___________________________________________________^\n103 |                       pytest.fail(\"manual transaction must not be replaced\")\n104 |           finally:\n    |\nhelp: Combine `with` statements\n\nmultiple-with-statements: Use a single `with` statement with multiple contexts instead of nested `with` statements\n   --> tests\\unit\\store\\test_reader_abort_snapshot.py:147:9\n    |\n145 |       monkeypatch.setattr(sqlite3, \"connect\", open_native)\n146 |       with store, ReaderConnection.open(existing.settings) as reader:\n147 | /         with pytest.raises(RuntimeError, match=\"native progress setup failure\"):\n148 | |             with reader.snapshot(lambda: None):\n    | |_______________________________________________^\n149 |                   assert reader.query(\"SELECT 1\") == [(1,)]\n150 |           assert reader._abort is None\n    |\nhelp: Combine `with` statements\n\nFound 7 errors.\n[*] 2 fixable with the `--fix` option.\n",
+    "stderr": ""
+  },
+  {
+    "file": "tests/unit/store/test_reader_abort_snapshot.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+]

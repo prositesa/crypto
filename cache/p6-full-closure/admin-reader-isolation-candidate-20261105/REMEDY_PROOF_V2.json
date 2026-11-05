@@ -1,0 +1,27 @@
+{
+  "finding": "ADMIN-ISO-01 P2; review f472d900 + supplement2606e91b",
+  "claim_before_source": "main00e874203; SAME existing7filecachelease",
+  "disposition": "SOURCE_REMEDY_PROPOSED; independent disposition and causal native still OPEN",
+  "preserved423": "preserved423-before-ADMIN-ISO-01/files plus old SOURCE_READY_HELD/AST-proof/pins. Whole original188 test a429 preserved byteexact.",
+  "all_original188_functions_AST_exact": [
+    "gate_queries",
+    "orders",
+    "retired",
+    "runtime",
+    "test_active_read_retires_without_late_result_and_writer_stays_usable",
+    "test_reader_full_audit_verification_honours_same_clock_inside_python_history",
+    "test_readonly_snapshot_keeps_audit_and_rows_together_during_real_commit",
+    "test_real_admin_snapshot_does_not_occupy_execution_writer_after_admission"
+  ],
+  "added_negative_test": "test_equal_reading_foreign_clock_never_replaces_native_read_owner_clock[moment=before-admission|inflight]",
+  "remedy": [
+    "WriterThread._make_reader captures original Clock by identity, original Store and WriterConnection and DatabaseFile by identity/live lifetime. Frozen Settings and SchemaFact preserve existing value semantics with exact original types; equal-value immutable replacement is allowed, incompatible metadata is refused. No gratuitous identity requirement on equivalent configuration.",
+    "ReaderThread admission checks captured owner predicate BEFORE forming any deadline. Fresh absolute deadline is built only from original captured Clock and actual forwarded StoreAdminReads timeout_ms. No busy_timeout/default/reported-age fallback and no dynamic owner.clock deadline mixed with worker old clock.",
+    "Repository keeps original Clock at composition for AuditLog, row decode and snapshot timestamps; native worker checks captured domain before callback/each query/audit row/after operation. Replacement Clock or owner handle never acquires new data authority.",
+    "Final eventloop handoff invokes SAME worker check closure with original last monotonic reading, cancel generation, captured deadline and owner predicate. This additionally refuses rollback between worker completion and result delivery; does not claim arbitrary concurrent-mutation atomicity.",
+    "Two tests substitute real equal-reading ManualClock into actual WriterThread before admission or while genuine delegated audit query is suspended. They use actual existing compose_admin/API/database and require RefusedReply; original clock restored, admitted work retired, following actual read succeeds. No SQL/financial response fabricated."
+  ],
+  "native_plan": "On preserved423 source, same NEW2 negative witnesses should fail accepted-vs-refused without missing API classification (they use existing consumer APIs). Keep all7 original native scenarios byte/AST semantics unchanged. After precise adoption and slots, run remedy new2 and affected original7 + original retained admin/Store scopes on both native x86/ARM with exact identities. No native run by author.",
+  "remaining": "SIZE489beforecoordHELD; review finding not self-closed; synchronous shutdown/kernelIO/hugeJSON limits, directRepository explicitbudget fixtures and obsoletewriter-stall oracle disposition remain OPEN. No source adoption/gate/merge/fullphase claim.",
+  "static": "Current complete V2 Ruff/format7 and strictmypy7 GREEN. v2 initialmypy capturedNone inference failure and transient cache-only helper-indentation/packager errors corrected; no product/native failure. No tests/imports/Docker/router."
+}

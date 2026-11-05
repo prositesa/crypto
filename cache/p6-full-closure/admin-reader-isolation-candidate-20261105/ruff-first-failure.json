@@ -1,0 +1,135 @@
+[
+  {
+    "file": "src/trader/store/reader_thread.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "file": "src/trader/store/reader_thread.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "file": "src/trader/store/writer_thread.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "file": "src/trader/store/writer_thread.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "file": "src/trader/store/connection.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "file": "src/trader/store/connection.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "file": "src/trader/store/audit_db.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 1,
+    "stdout": "typing-only-standard-library-import: Move standard library import `collections.abc.Callable` into a type-checking block\n  --> src\\trader\\store\\audit_db.py:11:29\n   |\n10 | import hashlib\n11 | from collections.abc import Callable\n   |                             ^^^^^^^^\n12 | from dataclasses import dataclass\n13 | from typing import TYPE_CHECKING, Final\n   |\nhelp: Move into type-checking block\n\nFound 1 error.\nNo fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).\n",
+    "stderr": ""
+  },
+  {
+    "file": "src/trader/store/audit_db.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "file": "src/trader/store/repos/admin.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 1,
+    "stdout": "implicit-namespace-package: File `src\\trader\\store\\repos\\admin.py` is part of an implicit namespace package. Add an `__init__.py`.\n--> src\\trader\\store\\repos\\admin.py:1:1\n\ntyping-only-standard-library-import: Move standard library import `collections.abc.Callable` into a type-checking block\n --> src\\trader\\store\\repos\\admin.py:6:29\n  |\n5 | import sqlite3\n6 | from collections.abc import Callable\n  |                             ^^^^^^^^\n7 | from dataclasses import dataclass\n8 | from typing import TYPE_CHECKING\n  |\nhelp: Move into type-checking block\n\nFound 2 errors.\nNo fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).\n",
+    "stderr": ""
+  },
+  {
+    "file": "src/trader/store/repos/admin.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "file": "src/trader/sys/service/admin_reads.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "file": "src/trader/sys/service/admin_reads.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "file": "tests/unit/service/test_admin_read_isolation.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 1,
+    "stdout": "unsorted-imports: [*] Import block is un-sorted or un-formatted\n  --> tests\\unit\\service\\test_admin_read_isolation.py:3:1\n   |\n 1 |   \"\"\"Actual factory/SQLite queue isolation; hooks delay work, never supply financial data.\"\"\"\n 2 |\n 3 | / import asyncio\n 4 | | from collections.abc import Iterator\n 5 | | from pathlib import Path\n 6 | | from threading import Event\n 7 | | from typing import Any\n 8 | |\n 9 | | import pytest\n10 | |\n11 | | from tests.unit.execution.test_journal_model import make_record\n12 | | from tests.unit.store.conftest import data_dir as data_dir  # noqa: PLC0414\n13 | | from tests.unit.store.support import timeout_s\n14 | | from trader.store import core_database_settings\n15 | | from trader.store.audit_db import AuditLog\n16 | | from trader.store.connection import ReaderConnection, WriterConnection\n17 | | from trader.store.runtime import ExecutionStoreRuntime\n18 | | from trader.sys.service.admin_composition import compose_admin\n19 | | from trader_domain.admin_wire import OrdersListRequest, ReadReply, RefusedReply\n20 | | from trader_domain.clock import ManualClock, NS_PER_MS\n21 | | from trader_domain.risk_intent import RiskBook\n   | |______________________________________________^\nhelp: Organize imports\n   |\n19 | from trader_domain.admin_wire import OrdersListRequest, ReadReply, RefusedReply\n   - from trader_domain.clock import ManualClock, NS_PER_MS\n20 + from trader_domain.clock import NS_PER_MS, ManualClock\n21 | from trader_domain.risk_intent import RiskBook\n   |\n\nFound 1 error.\n[*] 1 fixable with the `--fix` option.\n",
+    "stderr": ""
+  },
+  {
+    "file": "tests/unit/service/test_admin_read_isolation.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+]

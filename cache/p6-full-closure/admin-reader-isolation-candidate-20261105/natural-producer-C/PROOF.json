@@ -1,0 +1,155 @@
+{
+  "pins": {
+    "src/trader/store/reader_thread.py": {
+      "original_sha256": null,
+      "candidate_sha256": "6ce6a55d4b7e774bf0fdbe717b94f042e3311a4052b21489b10fc429adc6d604",
+      "added": 134,
+      "deleted": 0,
+      "whole_lines": 134
+    },
+    "src/trader/store/writer_thread.py": {
+      "original_sha256": "f2220c640c3e935731ce78ac45b12288583648f1e4ca66f045ddf29a1221ee56",
+      "candidate_sha256": "e0eaba7ce565231880c49a37715877a379cdd402959d89da9f5a9e7e1bc9aeff",
+      "added": 45,
+      "deleted": 4,
+      "whole_lines": 158
+    },
+    "tests/unit/store/test_reader_thread.py": {
+      "original_sha256": null,
+      "candidate_sha256": "f96c1ebce13bd05478b60a01dca4a0373f46ad9d1ba94c8f4f3a8f85f9c40e7d",
+      "added": 359,
+      "deleted": 0,
+      "whole_lines": 359
+    }
+  },
+  "whole_source_newtest_add_delete": 542,
+  "C_SIZE": "HELD: exceeds400BEFOREcoord; no readiness/adoption/fullgate claim",
+  "whole_consumer265": "Byteexact6b847642, no copy/move/split/edit. Entireparent532/history unchanged.",
+  "default_writer_methods_AST_exact": [
+    "_work",
+    "call",
+    "run",
+    "schema_fact",
+    "_close"
+  ],
+  "API": "WriterThread.read_snapshot(operation,timeout_ms) actualgenericStore/noAdminorAuditread import. SourceWriterconstructor retainsoriginalAuditverify default; B notdependency.",
+  "self_close_guard": "ActualcurrentThreadobject capturedin_work understate/resetbeforeadmissionrelease. BothWriteranddirectReader selfjoin refusedbeforeclosed/storestatechanges, no staleTID/names/Callerproof.",
+  "ISO01": "Sameowner clockidentity self.clock iscapturedclock (not ==) exactV3 guard; equalForeignClock testsentry+inflight.",
+  "ISO02": "Workerlast initializedto actualadmitted_mono_ns exactV3; sameClockpositive rollback beforeworker andinflight mustnotlendfreshbudget.",
+  "A_dependency": "PinnedimmutableV2connection6835586f source shadow only; snapshot(check)/query unchanged. A nativeacceptance+verifiedmerge required beforeC adoption.",
+  "B_dependency": "NONE; no generic AuditLog use.",
+  "tests": {
+    "test_actual_snapshot_does_not_occupy_dbjournal_500_or_queue_other_reads": {
+      "params": [],
+      "case_count": 1,
+      "assert_AST_count": 8
+    },
+    "test_cancellation_retains_admission_until_real_worker_cleanup": {
+      "params": [
+        {
+          "name": "phase",
+          "values": [
+            "before",
+            "inflight"
+          ]
+        }
+      ],
+      "case_count": 2,
+      "assert_AST_count": 3
+    },
+    "test_admission_clock_and_exact_owner_generation_are_fenced": {
+      "params": [
+        {
+          "name": "phase",
+          "values": [
+            "entry",
+            "inflight"
+          ]
+        },
+        {
+          "name": "fault",
+          "values": [
+            "rollback",
+            "clock",
+            "writer",
+            "store",
+            "database",
+            "settings",
+            "schema"
+          ]
+        }
+      ],
+      "case_count": 14,
+      "assert_AST_count": 2
+    },
+    "test_actual_file_or_schema_change_refuses_then_recovers": {
+      "params": [
+        {
+          "name": "fault",
+          "values": [
+            "file",
+            "schema"
+          ]
+        }
+      ],
+      "case_count": 2,
+      "assert_AST_count": 1
+    },
+    "test_operation_or_submit_errors_release_real_resources_and_recover": {
+      "params": [
+        {
+          "name": "fault",
+          "values": [
+            "sql",
+            "readonly",
+            "submit",
+            "deadline"
+          ]
+        }
+      ],
+      "case_count": 4,
+      "assert_AST_count": 5
+    },
+    "test_invalid_caller_budget_never_enters_callback": {
+      "params": [
+        {
+          "name": "budget",
+          "values": [
+            true,
+            0,
+            -1,
+            1.0
+          ]
+        }
+      ],
+      "case_count": 4,
+      "assert_AST_count": 1
+    },
+    "test_reader_callback_cannot_close_either_owner_or_join_itself": {
+      "params": [],
+      "case_count": 1,
+      "assert_AST_count": 5
+    },
+    "test_close_cancels_then_joins_real_reader_and_writer_and_releases_database_fds": {
+      "params": [],
+      "case_count": 1,
+      "assert_AST_count": 6
+    },
+    "test_reader_construction_failure_closes_real_writer_and_lock": {
+      "params": [],
+      "case_count": 1,
+      "assert_AST_count": 1
+    }
+  },
+  "native_case_count": 30,
+  "producer_only_imports": "Store API +DomainClock +existingpureDispatchRecordDATAhelper; noAdmin/serviceimports orborrowed265testfunctions",
+  "limitations": [
+    "Cooperative deadline rejectslatepublication butdoesnot preempt nativekernelIO/busyhandler/hugecallbackJSON/ignoredcheck; callerawait latency nothardbounded forarbitrarycallback.",
+    "Reader/Writerclose synchronouslyjoin actualworkers; mayblock caller/eventloop untilcooperativework ends. Newselfjoin guard addressesonlyownedcallbackselfclose, not arbitrarysyscallpreemption.",
+    "No globalepoch detection ofprivatefield replace-and-restore betweenchecks; no arbitraryPythonprivate-object mutation security boundary.",
+    "No admin/runtimeauthority/gates/release/phaseclaim; tests areStore-only source proposal nativeUNRUN."
+  ],
+  "native_by_author": false,
+  "static": "Ruff+format3 andstrictmypy3 GREEN withimmutableA shadow; firstRuff6failures andhashfixturemypyfailure preserved",
+  "preservation": "FullCfiles copiedunchanged to preserved-complete-C-before-any-fit-refactor BEFOREanyfitwork. No fitrefactor authorised/performed."
+}

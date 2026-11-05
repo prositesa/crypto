@@ -1,0 +1,59 @@
+[
+  {
+    "file": "src/trader/store/reader_thread.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "file": "src/trader/store/reader_thread.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "file": "src/trader/store/writer_thread.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "file": "src/trader/store/writer_thread.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "file": "tests/unit/store/test_reader_thread.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 1,
+    "stdout": "eq-without-hash: Object does not implement `__hash__` method\n   --> tests\\unit\\store\\test_reader_thread.py:138:7\n    |\n138 | class EqualClock(ManualClock):\n    |       ^^^^^^^^^^\n139 |     def __eq__(self, other: object) -> bool:\n140 |         return isinstance(other, ManualClock)\n    |\n\nunused-function-argument: Unused function argument: `check`\n   --> tests\\unit\\store\\test_reader_thread.py:232:45\n    |\n230 |     handles: list[ReaderConnection] = []\n231 |\n232 |     def operation(reader: ReaderConnection, check: Callable[[], None]) -> list[Row]:\n    |                                             ^^^^^\n233 |         handles.append(reader)\n234 |         if fault == \"deadline\":\n    |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\unit\\store\\test_reader_thread.py:283:9\n    |\n281 |         with pytest.raises(RuntimeError, match=\"CANNOT_JOIN_OWN_READER\"):\n282 |             owner._reader.close()\n283 |         assert not owner._closed and not owner._reader._closed\n    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n284 |         assert owner.call(lambda writer: writer.query(\"SELECT 7\")) == [(7,)]\n285 |         return one(reader, check)\n    |\nhelp: Break down assertion into multiple parts\n    |\n282 |             owner._reader.close()\n    -         assert not owner._closed and not owner._reader._closed\n283 +         assert not owner._closed\n284 +         assert not owner._reader._closed\n285 |         assert owner.call(lambda writer: writer.query(\"SELECT 7\")) == [(7,)]\n    |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\unit\\store\\test_reader_thread.py:321:9\n    |\n319 |             if closing is not None:\n320 |                 await closing\n321 |         assert len(threads) == 2 and all(not thread.is_alive() for thread in threads)\n    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n322 |         prefix = str(owner.settings.path)\n323 |         assert not any(\n    |\nhelp: Break down assertion into multiple parts\n    |\n320 |                 await closing\n    -         assert len(threads) == 2 and all(not thread.is_alive() for thread in threads)\n321 +         assert len(threads) == 2\n322 +         assert all(not thread.is_alive() for thread in threads)\n323 |         prefix = str(owner.settings.path)\n    |\n\nos-readlink: `os.readlink()` should be replaced by `Path.readlink()`\n   --> tests\\unit\\store\\test_reader_thread.py:324:13\n    |\n322 |         prefix = str(owner.settings.path)\n323 |         assert not any(\n324 |             os.readlink(fd).startswith(prefix)\n    |             ^^^^^^^^^^^\n325 |             for fd in Path(\"/proc/self/fd\").iterdir()\n326 |             if fd.exists()\n    |\nhelp: Replace with `Path(...).readlink()`\n\nblocking-path-method-in-async-function: Async functions should not perform blocking pathlib.Path operations\n   --> tests\\unit\\store\\test_reader_thread.py:325:23\n    |\n323 |         assert not any(\n324 |             os.readlink(fd).startswith(prefix)\n325 |             for fd in Path(\"/proc/self/fd\").iterdir()\n    |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n326 |             if fd.exists()\n327 |         )\n    |\n\nFound 6 errors.\n[*] 2 fixable with the `--fix` option (1 hidden fix can be enabled with the `--unsafe-fixes` option).\n",
+    "stderr": ""
+  },
+  {
+    "file": "tests/unit/store/test_reader_thread.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+]

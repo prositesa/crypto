@@ -1,0 +1,7 @@
+.cache\p6-full-closure\admin-reader-isolation-candidate-20261105\natural-producer-A\files\src\trader\store\connection.py:537: error: Statement is unreachable  [unreachable]
+.cache\p6-full-closure\admin-reader-isolation-candidate-20261105\natural-producer-A\files\tests\unit\store\test_reader_abort_snapshot.py:143: error: Signature of "set_progress_handler" incompatible with supertype "sqlite3.Connection"  [override]
+.cache\p6-full-closure\admin-reader-isolation-candidate-20261105\natural-producer-A\files\tests\unit\store\test_reader_abort_snapshot.py:143: note:      Superclass:
+.cache\p6-full-closure\admin-reader-isolation-candidate-20261105\natural-producer-A\files\tests\unit\store\test_reader_abort_snapshot.py:143: note:          def set_progress_handler(self, progress_handler: Callable[[], int | None] | None, n: int) -> None
+.cache\p6-full-closure\admin-reader-isolation-candidate-20261105\natural-producer-A\files\tests\unit\store\test_reader_abort_snapshot.py:143: note:      Subclass:
+.cache\p6-full-closure\admin-reader-isolation-candidate-20261105\natural-producer-A\files\tests\unit\store\test_reader_abort_snapshot.py:143: note:          def set_progress_handler(self, callback: Callable[[], int] | None, n: int = ...) -> None
+Found 2 errors in 2 files (checked 2 source files)

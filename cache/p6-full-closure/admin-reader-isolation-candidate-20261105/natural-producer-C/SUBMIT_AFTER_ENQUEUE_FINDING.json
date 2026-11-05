@@ -1,0 +1,10 @@
+{
+  "status": "SOURCE_CONFIRMED_CRITICAL_SUBMIT_AFTER_ENQUEUE_FINDING_OPEN; NATIVE_UNRUN",
+  "source": "C:\\Python314\\Lib\\concurrent\\futures\\thread.py",
+  "source_sha256": "f73774e60ae9d9b7b90b40b6fa26e1d057c75e00772e3beefcae88d6865715c0",
+  "actual_order": "ThreadPoolExecutor.submit: _work_queue.put(w); _adjust_thread_count(); returnfuture. _adjust_thread_count: constructThread; t.start(); addThread. A nativeThread.start refusal can therefore raiseafterenqueue.",
+  "C_affected": "ReaderThread.run except currentlyreleasesadmission/clearsactive withoutcancelorprivategenerationfence; stalequeuedjobcanlaterexecuteonrecovery anditsfinallyrelease/clearnewadmittedjob lease. Immediate-submitfailure fixturedoesnotreachthisorder.",
+  "required_reviewed_remedy": "Rootdispositionbeforeedits: privateactualcancelEvent generation mintedbyrun, cancelledonsubmitfailure; stale_work mustnotexecuteoperation orown/releaseanotheradmission. No callerproof/newcap/favourablehealthyflag; realThreadobjectself-closeguards remain.",
+  "native_test_plan": "AfterrealWriterfixturecreated butBEFOREfirstreaderjob, temporarilyrefuse actualthreading.Thread.start (notnames/PIDs); call actualread_snapshot andcaptureoriginalsubmissionfailure. Restorestart; recoveryread gatedinactualReader; requireoldcallbackNOTexecuted andcurrentadmissionstillrejectsthirdcallback; release/gather, subsequentread+writerhealthy. Before-fixfailure mustpreserveoriginalerror andexplicitlyreapownedworkers.",
+  "no_fix_yet": "Source/testfull542 preserved, no newcode/refactorafterfinding. Knownfindingblocksadoption independentlyofSIZE_HELD."
+}

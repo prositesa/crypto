@@ -1,0 +1,20 @@
+{
+  "disposition": "A-SNAPSHOT-01 SOURCE_REMEDIED_PENDING_NATIVE; CLOSED boundedremedy sourceZEROadditionalfindings",
+  "ready_sha256": "d942f52c846f32f95fd1c97188d050f1d1637af9cee4e8e16063fc47da57457b",
+  "all2pins_exact": true,
+  "wholeoriginal169test_AST_exact": true,
+  "literal_new_module_case_count": 44,
+  "reserved_request_absent": true,
+  "remedy": "FixedROLLBACKfailure invokesReader.close; _conn is setNone BEFOREnativeclose, so invalidated evenifclosefails. Originalrollbackerror remainsraised, closeerror explicitcause. Callbackstatesreset; fixedSQL/authorizer/default/querybehavior unchanged.",
+  "actual_test": "ActualSQLiteauthorizer deniesONLYTRANSACTION/ROLLBACK anddelegatesoriginalallotheractions. RealBEGIN/SELECT, nativeAUTHerror, closed/clearedcallbacks andStoreRefusal.HANDLE_CLOSED reuse checks; freshNEWStore originalClock/path healthyrows/query_only andactualINSERTdenial. Finallyreader.close also safelyretiresoldv1causalhandle. No fakequerydata/financialstate.",
+  "baseline_safety": "FreezeoldA-v1 cb082connectionAPI plusUNCHANGEDnewcase195d6wholemodule; expectedclosedassertfailure isactualproducerP2, notoldmainmissingAPI. Bothversions closeactualreadonlyhandlefinally, nofork/process/UID/network/grant. Routerrunner/sourceidentity/volume constraints stillrequired; no nativeexecutedbyreviewer.",
+  "scope": "277source+WHOLE218test; original221/169assertions/IRc47/testplan9d2a preserved. Wholeconsumer532/265+B147 unchanged. Finalalltrackedcoord<=400orHELD tobeRootmeasured.",
+  "remaining": [
+    "Native44+oldReader/default/security x86+ARM, exactsourceindex/archivebeforeafter, authoritativegates/currentinputs/verifiedmerge pending.",
+    "Nativeclose/kernelIO canfail/block; sourceinvalidation isnotboundedOSclose/hardwallpromise. No policy/budget/cap/permission/defaultchange.",
+    "No imports/tests/native/Docker/router/branches/sourceedits, historicalfailurecause orphaseacceptance byreviewer."
+  ],
+  "findings": [],
+  "phase_accepted": false,
+  "ready_for_merge": false
+}

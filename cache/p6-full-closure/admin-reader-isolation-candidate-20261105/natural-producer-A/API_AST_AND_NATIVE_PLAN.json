@@ -1,0 +1,21 @@
+{
+  "unchanged_original_methods_AST": [
+    "open",
+    "settings",
+    "closed",
+    "_connection",
+    "pragma_problems",
+    "checkpoint_is_refused",
+    "close",
+    "__enter__",
+    "__exit__"
+  ],
+  "no_source_adoption": true,
+  "native": "UNRUN",
+  "new_native_cases": 43,
+  "affected_original_scope": [
+    "tests/unit/store/test_reader.py"
+  ],
+  "native_oracles": "Actual coherent WAL snapshot+concurrent writer commit; entry/body/querypre/querypost/SQL fault reset; native SQLite recursive query progress interrupts with exact TimeoutError/ValueError; nested/manualtransaction refusal; all32 original refusedSQL payloads still cause refusal/noeffects; nativeConnection-subclass setup/removal fault delegates actualSQLite, removalfailure closes unsafehandle and newnativeReader recovers.",
+  "failure_path_note": "VACUUM inside a real transaction may natively refuse before authorizer, so inner snapshot test accepts native OperationalError or ReadOnlyViolationError with unchanged writer total_changes. Existing outside-snapshot original authorizer tests remain mandatory and untouched."
+}

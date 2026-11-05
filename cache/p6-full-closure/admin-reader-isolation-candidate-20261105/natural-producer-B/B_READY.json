@@ -1,0 +1,45 @@
+{
+  "status": "CACHE_SOURCE_STATIC_READY_NATIVE_UNRUN_FINAL_COORD_SIZE_PENDING",
+  "goal": "B",
+  "contract": "CONTRACT.md written before code; Root mainb05f82262 exact natural producer lease",
+  "main_CAS": "dd9ca13f7c814dbecb8a90a1796a2fbe2e0c6130",
+  "pins": {
+    "tests/unit/store/test_audit_abort.py": {
+      "original_sha256": null,
+      "candidate_sha256": "ec3784e545f240f58843daaac8bbfb57eaa4fce23bb8e57c46b9f546f239cc2b",
+      "added": 128,
+      "deleted": 0
+    },
+    "src/trader/store/audit_db.py": {
+      "original_sha256": "d0cd6a3100e8a5523a812dc96ac35555c92f99653a9987d2ec2c64f3b17e1df5",
+      "candidate_sha256": "6371cad4931b0045310954a8733e0462e4c584a4e6acded311f273d286e19554",
+      "added": 18,
+      "deleted": 1
+    }
+  },
+  "whole_source_plus_additional_test_add_delete": 147,
+  "coordination_allowance_to400": 253,
+  "size_truth": "Final actual source+WHOLEadditionaltest+alltrackedcoord must be measured; no minification/assertiondrop/consumer extraction. Parent whole532 preserved, not claimed accepted.",
+  "AST": {
+    "all_original_other_top_level_class_function_nodes": "EXACT",
+    "excluded_changed_class": "AuditLog"
+  },
+  "new_test_functions": [
+    "test_default_and_noop_full_incremental_verification_preserve_real_head_without_writes",
+    "test_incremental_abort_does_not_advance_partially_verified_writer_cache",
+    "test_full_abort_preserves_exception_and_recovers_on_actual_chain",
+    "test_optional_check_never_bypasses_real_tampered_chain"
+  ],
+  "existing_tests_retained": [
+    "tests/unit/store/test_e4_audit.py"
+  ],
+  "static": "Ruff/check+format2 and strictmypy2 GREEN; earlier static failures retained. No imports/pytest/Docker/router.",
+  "effective_hashes": {
+    ".cache/p5-design/PLAN.md": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+    ".cache/si-design/PLAN.md": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+    "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+    "docs/spec/readme-answers.md": "bbb7667bd0a2d0972f0eaa7c8c592ecd30ec102d723e1bb12b19a6624c4324cc"
+  },
+  "native": "NONE. Old source has no new API; new tests against old API absent classify missing producer, never unsafe admin/financial causal proof. Exact candidate new additionalStore module and affected originalStore scope require native x86+ARM, source identities before/after, integrated review/full gates/verified merge under Root.",
+  "limits": "Cooperative abort only; kernelIO/one enormousPythonoperation no hardwall claim; no account/approval/budget/trust/default change. Separate consumer532 and finite service close remain OPEN."
+}

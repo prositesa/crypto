@@ -1,0 +1,70 @@
+{
+  "status": "SIZE_HELD_542_STATIC_GREEN_NATIVE_UNRUN; CRITICAL_SUBMIT_AFTER_ENQUEUE_FINDING_OPEN_BLOCKS_ADOPTION",
+  "root_claim": "b05f82262 C; self-closeguard additionallyRootauthorized",
+  "original_V3": "SOURCE_READY_V3_HELD SHA045173 reference source532 unchanged; before-source snapshots preserved-v3; originalfiles untouched",
+  "pins": {
+    "src/trader/store/reader_thread.py": {
+      "original_sha256": null,
+      "candidate_sha256": "6ce6a55d4b7e774bf0fdbe717b94f042e3311a4052b21489b10fc429adc6d604",
+      "added": 134,
+      "deleted": 0,
+      "whole_lines": 134
+    },
+    "src/trader/store/writer_thread.py": {
+      "original_sha256": "f2220c640c3e935731ce78ac45b12288583648f1e4ca66f045ddf29a1221ee56",
+      "candidate_sha256": "e0eaba7ce565231880c49a37715877a379cdd402959d89da9f5a9e7e1bc9aeff",
+      "added": 45,
+      "deleted": 4,
+      "whole_lines": 158
+    },
+    "tests/unit/store/test_reader_thread.py": {
+      "original_sha256": null,
+      "candidate_sha256": "f96c1ebce13bd05478b60a01dca4a0373f46ad9d1ba94c8f4f3a8f85f9c40e7d",
+      "added": 359,
+      "deleted": 0,
+      "whole_lines": 359
+    }
+  },
+  "actual_source_plus_whole_test_added_deleted": 542,
+  "coordination": "NOTauthored; already>400, henceALLtrackedgoal necessarilySIZE_HELD",
+  "new_native_cases": 30,
+  "A_interface_dependency": {
+    "snapshot": "ReaderConnection.snapshot(check)->contextmanager; query(sql,params)",
+    "candidate_source_sha256": "6835586f2780c33ef2db2aa4d5835f4f69845235b035e72e5ba72bd7f35e28a5",
+    "trusted_static_shadow_copy": "dependency-A-6835586f/connection.py",
+    "accepted": "NO; actualacceptance/verifiedmerge required first"
+  },
+  "B_dependency": false,
+  "WHOLE_consumer265": "6b84764200a7e21fd08311481dc5e83037a3115dfafa45df0ea7f1a36ae5762a UNCHANGED, no copy/split/move/edit",
+  "static": "Canonical.venvRuff+format3 andstrictmypy3 GREEN usingintendedpaths+immutableA shadow. InitialRuff/mypyfailures retained.",
+  "fixed_source_edges": "V3equalforeignClockidentity+admissionbaseline/wholecallrollback preserved; newrealcurrentThreadobject self-close guards beforeownerstatechange/resetbeforeadmissionrelease.",
+  "explicit_limits": [
+    "Cooperative deadline rejectslatepublication butdoesnot preempt nativekernelIO/busyhandler/hugecallbackJSON/ignoredcheck; callerawait latency nothardbounded forarbitrarycallback.",
+    "Reader/Writerclose synchronouslyjoin actualworkers; mayblock caller/eventloop untilcooperativework ends. Newselfjoin guard addressesonlyownedcallbackselfclose, not arbitrarysyscallpreemption.",
+    "No globalepoch detection ofprivatefield replace-and-restore betweenchecks; no arbitraryPythonprivate-object mutation security boundary.",
+    "No admin/runtimeauthority/gates/release/phaseclaim; tests areStore-only source proposal nativeUNRUN."
+  ],
+  "original_writer_API_AST_held": [
+    "_work",
+    "call",
+    "run",
+    "schema_fact",
+    "_close"
+  ],
+  "native_by_author": "NONE; nopytest/Docker/router/branch/tracked/memory edits; UID59205exclusive honored",
+  "preserved_before_any_possible_fit_refactor": "preserved-complete-C-before-any-fit-refactor exactfull542/source2+WHOLE359test. No refactor/minification performed.",
+  "artifacts": {
+    "PREFLIGHT.json": "81b85f6cb34ac7f9358368bb9307753d5f69ba3f289d7aea5c1440076aacf9eb",
+    "PROOF.json": "2ad50c2bb32eff5c714384d8ab5d04c59bfaf77f75916611fe1be90c9122e0ac",
+    "NATIVE_PLAN.json": "52f0fa04cdca7a73b8e68b655250c834093506c8e982d19ee14810c9fe5e4a6d",
+    "candidate.patch": "db7ca5b29f7f9b8e054b1c6e81637fb4ad52d8a53d75853eeae0bd0d1e5dcc27",
+    "ruff-first.json": "302786cd950ec5e16ed38043256deb8a25084c54ab10f51504de3078336dae07",
+    "ruff-final.json": "b44c7daba67c0d13d39b7e7d863e7ebc8946ba4853a9d10cb13ff9b92fe1f21f",
+    "mypy-initial-failure.json": "8c3f096647119343d5c76897c654fe72080a208a0b18a79022813025f8bce1ca",
+    "mypy-final.json": "90d33364169c49bce5075ae9e1b814e47bcf2ca76b0f51127f16d87b4216f46a",
+    "SUBMIT_AFTER_ENQUEUE_FINDING.json": "fc0ffcede7cdda1490918948042c9d5cda45ea57ff327d8f0b94e6ddab16fd2a",
+    "DUPLICATED_NATIVE_SETUP_READONLY.json": "272363d209eac300ad8bbf058cff7a73c56c1e273d800ec4a7df0151d38f0d09"
+  },
+  "critical_open": "SUBMIT_AFTER_ENQUEUE_FINDING.json; no fixauthoredafterpreservation; Rootdispositionrequired",
+  "original_V3_ready_sha256": "04517314c80be6da9483b62dcf20a3be12a111e9575befb7cac8cae9a985368d"
+}

@@ -1,0 +1,68 @@
+{
+  "disposition": "ADMIN-ISO-02 SOURCE_REMEDIED_PENDING_NATIVE; ADMIN-ISO-01 source remedy retained. Zero additional bounded source findings;532SIZE_HELD/NATIVE10UNRUN",
+  "packet_sha256": "04517314c80be6da9483b62dcf20a3be12a111e9575befb7cac8cae9a985368d",
+  "source_pins": {
+    "src/trader/store/audit_db.py": {
+      "original": "d0cd6a3100e8a5523a812dc96ac35555c92f99653a9987d2ec2c64f3b17e1df5",
+      "candidate": "413b5fd3f6171e5293c2d78e3f7624f86431231607ee48362e4cebfe7fc140f2",
+      "added": 16,
+      "deleted": 1
+    },
+    "src/trader/store/connection.py": {
+      "original": "9afb2c6047e85165ad2d3a94f7fd70a369ec3707b7e1666eb999cfbbf22db68f",
+      "candidate": "d337ec92c42be758472a0c70b7613e3fbfb03071a7aa39ea6a755dce449cc4df",
+      "added": 33,
+      "deleted": 2
+    },
+    "src/trader/store/reader_thread.py": {
+      "original": null,
+      "candidate": "6681c41ffb68b4e330762935f1f4a4b45e091a0bb5f6a1e6df328dab0bab31c6",
+      "added": 123,
+      "deleted": 0
+    },
+    "src/trader/store/repos/admin.py": {
+      "original": "20307aa31d61adbb5cc3849fff05444eaca143a188a58d1c8f1b6c8aecd03705",
+      "candidate": "edf2ff414b1a440512e4aa9673b855db5422b89ff67142fb2865fa06ccb0662c",
+      "added": 26,
+      "deleted": 17
+    },
+    "src/trader/store/writer_thread.py": {
+      "original": "f2220c640c3e935731ce78ac45b12288583648f1e4ca66f045ddf29a1221ee56",
+      "candidate": "ef63a78bd9a44679839270e6f4cb9547210b368caa761adb4a0dd7ab90d439f7",
+      "added": 44,
+      "deleted": 3
+    },
+    "src/trader/sys/service/admin_reads.py": {
+      "original": "790988c48e57020c31d824004764f68bf3ab0839d529391e3078658b72cab2f4",
+      "candidate": "f20bd9ec4e22188d3977668fc3d4b1d33c3414778a8d978dfdfefb586eff2b00",
+      "added": 1,
+      "deleted": 1
+    },
+    "tests/unit/service/test_admin_read_isolation.py": {
+      "original": null,
+      "candidate": "6b84764200a7e21fd08311481dc5e83037a3115dfafa45df0ea7f1a36ae5762a",
+      "added": 265,
+      "deleted": 0
+    }
+  },
+  "independent_proof": "All7actualcandidatepins exact; WHOLEV2test223 moduleAST exactly preserved afterremovingonlynewrollbacktest. Original489/pins/V2reviews preserved, no productionimports/tests used byreviewer.",
+  "ADMIN_ISO_02_remedy": "run passes exactvalidatedadmission now sample alongsideactualderiveddeadline to_work; _worklast=admitted_mono_ns. Firstworkercheck now<last refusesrollback beforeStoreopen; laterchecks update SAMEstate, finaleventloophandoff stillinvokesSAMEclosure. No caps/defaults/budgetincrease orClocksubstitution introduced.",
+  "new_negative_test_assessment": "One actualworkerentrygate delegatesoriginalclass_work afterEventrelease. It faults SAMErealManualClockbackingstate aftergenuineadmission (publicadvance forbidsrollback), verifiesClockidentity unchanged, requiresactualAPIRefusedReply, releasesinfinally, restoresoriginalclockstate andretiredadmission beforefreshactualReadReply. No fabricatedSQLite/financialanswer orinstanceownerreplacement. This is a meaningful sourcecounterexample/repair witness, not yet nativepassed.",
+  "remaining": [
+    "Actualcausalbaselineonpreserved489 newcase +remedy10/affectedoriginalnative/currentinput/architecture/fullgates notrun. Sourceclosuredoesnotclaimnativefindingclosure orcauseofpastDB_WRITE_FAILED.",
+    "532source+WHOLEtestbeforecoordremainsSIZE_HELD; preservedfullsource/history nothidden. Root fourgenuineproducerclaims followde4f architectureonly, no arbitrarypartition/drop/minify/consumerassertmovement.",
+    "Completeproc/fileidentitybeforeafter andsameactualowner/schemachecks remain; hostileSQLiteopenreplace-and-restore atomicFDguarantee stillunproven.",
+    "HugeJSON/hash/kernelIOhardwall/synchronousclose/eventloopblocking/WALCPUdiskinterference limits remain. Singleadmission/cancelshield/perjobeventcleanup unchanged; no broadfiniteownerclaim.",
+    "Originaldirectrepositorybudgetfixture/oldwriterstalloracles preservedawaitpreciseownernativedisposition. No fullAdmin/runtime/Phase5/6/release/deploy acceptance."
+  ],
+  "prior_reviews": [
+    "f472d9003cc786bcf4a064f8dd07090e657ddd57a856d88b9e8bcc88f4270872",
+    "2606e91b2938710c68da874f2a6208085700599e4fa270c45d7e5b6ddeeafc22",
+    "da80f1910324d4e88f005cfe4c972171c75c5cf293f1336fa6e5e3c86bd6501a",
+    "de4fca3b853a55586bf15bdc8880a526ef2919b537087ffa6d132043d3a65391"
+  ],
+  "findings": [],
+  "phase_accepted": false,
+  "ready_for_adoption": false,
+  "actions": "Source/hash/ASTreviewonly; no edits/imports/tests/native/branches/Docker/router."
+}

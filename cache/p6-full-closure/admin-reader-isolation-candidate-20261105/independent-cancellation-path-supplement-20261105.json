@@ -1,0 +1,12 @@
+{
+  "parent_review": "f472d9003cc786bcf4a064f8dd07090e657ddd57a856d88b9e8bcc88f4270872",
+  "disposition": "No confirmed pre-start cancellation admission leak or cross-generation interrupt finding",
+  "actual_path": [
+    "run awaits asyncio.shield(wrapped); caller cancellation cancels shield future, not underlyingwrapped/concurrentfuture. exceptCancelledError sets only originalperjobEvent.",
+    "close shutdown(cancel_futures=False) retains submittedjob; _work always enterstry/finally evenwhen initialcheck raises. submitfailure releasesactive/admission immediately.",
+    "Oldworkerfinally clearsactive/releasesadmission within same_state lock; nextadmission acquiresonlyafterthat. Oldcaller cancellation retainsoldEventobject, cannot signalnextEvent. No nativeinterrupt call exists in thiscandidate."
+  ],
+  "limits": "Uninterruptibleworker can stilldelayclose/admissionretirement; this known limit is not cancellation-beforestart jobcancellation leak. ADMIN-ISO-01 remainsOPEN/SIZE423HELD/nativeunrun.",
+  "tests_run": false,
+  "phase_accepted": false
+}

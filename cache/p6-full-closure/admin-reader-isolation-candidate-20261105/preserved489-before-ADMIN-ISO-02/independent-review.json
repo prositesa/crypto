@@ -1,0 +1,46 @@
+{
+  "disposition": "ADMIN-ISO-01 SOURCE_REMEDIED_PENDING_NATIVE; OPEN newP2 ADMIN-ISO-02;489SIZE_HELD/NATIVE9UNRUN",
+  "packet_sha256": "2f5095b04a8bd18bf8c53c77c19dba2d0358b9af9f76fe77daaa33979030f076",
+  "independent_identity": "All7candidateSHA exactV2packet; removingonlynewparametrizedclocktest yields WHOLEoriginal188 moduleAST exact, not only selectedasserts. Preserved423/oldsource/staticfailures remain.",
+  "ADMIN_ISO_01": {
+    "source_disposition": "REMEDIED, native pending; originalf472/2606finding preserved",
+    "proof": "Writer._make_reader captures originalClock/Store/WriterConnection/DatabaseFile identity andliveowner lifetime; typed immutableSettings/SchemaFact equalvalue replacement allowed but mismatch refused. Predicate runs admission, workerchecks, finalhandoff. Deadline formed only fromcapturedClock afterpredicate, repositoryaudits/decode/timestamps usecapturedClock. ActualforeignClock beforeadmission/inflight tests invokeexistingAPI/realManualClocks, originalrestored/workerretired/freshreadproves recovery; no fakeSQLresults. Sharedworkercheckclosure atfinalreturn carriesworkerlastreading/cancelgeneration acrossworker\u2192eventloop handoff."
+  },
+  "findings": [
+    {
+      "id": "ADMIN-ISO-02",
+      "severity": "P2",
+      "title": "Admission Clock reading is not included in monotonic rollback fence",
+      "location": "src/trader/store/reader_thread.py::run/_work (run now sample vs _work last=-1)",
+      "exact_path": "run samples now>=0 and derives deadline=now+timeout_ms*NS_PER_MS, submits _work(operation,deadline,cancelled). _work initializeslast=-1. If SAMEClock rolls back afteradmission sample but beforefirstworkercheck, workerreading isnonnegative and>=-1 and<deadline, so accepted. Example admission1000/deadline1500 then firstworker100:500budget effectivelybecomes1400 inthatdomain. Finalcheck onlycomparesagainstworkerlast, neveradmission1000. This permits deadline lending acrossworkerhandoff without anyClockidentitysubstitution.",
+      "contract": "Root confirmed claimedrollbackrefusal/no budgetlending spansWHOLEcall, not onlywithinworker; sourcefindingonly, no nativeRED or historicalDB_WRITE_FAILED causeclaim.",
+      "required_narrow_remedy": "Carry actualadmissionreading into worker monotonicstate (last=actualsample, not-1) and preserveSAMEfinalcheck. No artificialclockcap/scalarbound/timeoutchange/substitution. Add onehonest admission\u2192worker rollback witness underoriginalClock andexistingAPI, preserving489/currenttwoidentitytests/old188assertions. FreezeoldV2forcausalbaselineifnativeauthorized."
+    }
+  ],
+  "remaining_source_assessment": [
+    "Constructorerror cleanup originalwriterStore/executor retained; Readerclose synchronous andcurrentWriterfinallyclosesoriginalwriter evenifreaderclose errors. No generalasyncclose/eventloop shutdownfix; giantrow/kernelIO maystillblock.",
+    "OneBEGIN/ROLLBACK read-only snapshot pinsaudit+rows atactualSQLite snapshot; schema/fullReaderaudit checks notskipped; progresscallback/queryprepost/Pythonrowcheck aborts cooperate. Fileidentitypathbeforeafter doesnot provehostilereplace-restore atomicfdidentity.",
+    "Singleactiveadmission released onlyworkerfinally afterStore/FDclose. Taskcancellation shield prevents cancelling submittedconcurrentFuture before_work; closecancel_futuresFalse. PerjobEvent preventsstaleinterrupt/crossgenerationcancel; noSQLinterruptAPI introduced.",
+    "Actualfactorybudgetforwarding remains, no default/busytimeout/agebudgetsubstitution. Directrepositoryfixtures andoldwriterstalloracles stillrequirepreciseactualreaderfixture disposition, no compatibilitypass inferred."
+  ],
+  "natural_complete_producer_goals": [
+    {
+      "goal": "Cooperative read-only SQLite snapshot API",
+      "public_contract": "ReaderConnection.snapshot(check), query pre/postcheck andSQLiteprogress abort; trueRO authorizer unchanged. OneBEGIN/ROLLBACK withcleanup evenwhencheck/SQL/bodyraises, nestedrefusal, nohardwallpromise.",
+      "source_ownership": "src/trader/store/connection.py plus genuinelynewStore-level tests such as tests/unit/store/test_reader_snapshot.py; existingStore/read-only/securitytests retained. NoAdmin/WriterThread/ReaderThread/service test extraction.",
+      "complete_tests_required": "RealSQLitecoherent snapshot underconcurrentwritercommit; cooperativeprogressabort/expiry andnextqueryrecovery; originalread-onlydenials/defaultquerybehavior; nested/errorcleanup/no open transaction/FDleak. Allsource+WHOLEnewtests+coordcount andnative/gate/review required.",
+      "independent_value": "ExistingStore readers can requireconsistentaudit+rowread/cancellableSQL withoutAdminproducer orgrant/factory. This is genuinelyreusable but currentlyunqualified, notpermissiontohide489."
+    },
+    {
+      "goal": "Cooperative audit verification checkpoint API",
+      "public_contract": "AuditLog(...,abort_check=None) optionalcallback inactualfull/incrementalbatch/row/posthashchecks, allintegrity/defaultsemantics retained. Abort raisesoriginalcallbackerror, nevermarksunverifiedheadtrusted.",
+      "source_ownership": "src/trader/store/audit_db.py plus genuineStoreauditproducer tests (existing tests/unit/store audit scope andoneboundednewmodule ifneeded). NoAdmin consumer/testsplitting.",
+      "complete_tests_required": "Actualvalid+corruptchain defaultfull/incremental behavior unchanged; callbackaborts existingReader/Writer verification before/betweenrows, fullcacheintegritynotadvancedpastabort; honest recoveryfreshverification. NoSQLhardwall/giantrowclaim.",
+      "independent_value": "Alltrusted auditconsumers cancooperativelystopPythonhistoryverification usingownpolicy independentlyofAdmin/snapshot API. Snapshotproducer prerequisite onlyif tests specificallyuse thatnewAPI; otherwiseexistingnativeReader/Writer suffice."
+    }
+  ],
+  "scope_rule": "Current489beforecoordremainsSIZE_HELD, notreadyadopt/merge. Naturalproducerdesigns requireowncompletecontracts/tests/claim/gates/review/verifiedmerge FIRST; cannotmerelymove489lines/tests acrossPRs or dropwholeoriginal188. Aftergenuineprerequisites merged, ordinarymergeandremeasurecompleteconsumer+alloriginaltests/coord; fullphase stillOPEN.",
+  "phase_accepted": false,
+  "native_run": false,
+  "actions": "Read-only source/AST/hashinspection; reportonly, no codeedits/imports/tests/Docker/router."
+}

@@ -1,0 +1,49 @@
+{
+  "disposition": "OPEN actual P2 A-SNAPSHOT-01; source221/nativeUNRUN, not adopted",
+  "ready_packet_sha256": "549ff93666d95ad5371d8e4b75c7cf4d5393efb236eea3a7450af1ae706af12c",
+  "all2pins_exact": true,
+  "findings": [
+    {
+      "id": "A-SNAPSHOT-01",
+      "severity": "P2",
+      "title": "Failed fixedROLLBACK leaves read handle reusable without fail-closed invalidation",
+      "location": "src/trader/store/connection.py::ReaderConnection.snapshot final cleanup",
+      "evidence": "Progress-handler removal failure closesconnection. In its finally, _abort and _progress_error are cleared; if handleopen and intransaction, conn.execute(ROLLBACK) is called bare. Any native rollback exception propagates while self._conn remains nonNone/reader.closedFalse, and no verified transaction completion or connectioninvalidation is performed. A native rollback error may leave transaction active/uncertain; subsequent query outside snapshot now has no abort callback and can reuseit. Cannot infer nativeSQLite alwaysautocleans afterevery rollback error.",
+      "required_narrow_repair": "On fixedROLLBACK failure, close/invalidate actualReader handle unconditionally then rethrow appropriate originalerror; do not suppressfailure or bypassROauthorizer/allow arbitrarycleanupSQL. Addone genuineSQLite subclass delegatedconnection rollbackfailure control verifyingclosed/unusable handle and freshactualreader works. Preserveallcurrent169testassertions/source221 proposal andrawfailurehistory.",
+      "qualification": "Sourceerror-path counterexample only, no nativeRED or rootcause ofoldfullgate failures."
+    }
+  ],
+  "positive_assessment": [
+    "RealWAL snapshot coherence test performs actualwritercommit/readersnapshot counts withno fakeSQLresults. Progressabort test executes actualrecursiveSQLiteVM, callbackraisesgenuineTimeoutError/ValueError; actualcaughtobjectidentity requires errorpreservation onexecute/fetchpaths.",
+    "API supports genericC snapshot(check) andexistingStore.RO protections. One active snapshot or manualtransaction refuses before replacement; fixedBEGIN/ROLLBACK preserveonegeneration. Defaultquery semantics retained exceptinternal new abortstate; writer/otheroriginal nodes held perproof and allotherReader method AST independentlyexact.",
+    "progress callback stores originalException andreturnsinterrupt; query mapsactualSQLiteDatabaseError backtoexactstoredException. Itdoesnot conferproof or returndata. Pre/postchecks and callbackremoval guardscover cooperativeSQL; hugekernelIO/Pythonwork hardwall notclaimed.",
+    "Newtests are trulyADDITIONAL Store-owned module, noneofwholeconsumer265moved. LiteralAST all6functions andreservedrequestnames preflightwithoutimports; all originalStore/read-only/source tests retained. Nativeabsencebaseline is missingAPIproduceronly, notcausalfinancialfix."
+  ],
+  "literal_new_test_functions": [
+    "test_snapshot_is_coherent_while_actual_writer_commits_and_then_sees_new_rows",
+    "test_entry_body_query_and_sql_failures_reset_and_allow_fresh_snapshot",
+    "test_real_sqlite_progress_interrupt_preserves_callback_exception_and_recovers",
+    "test_nested_and_existing_transaction_are_refused_without_losing_outer_snapshot",
+    "test_snapshot_keeps_every_existing_readonly_denial",
+    "test_progress_setup_and_cleanup_failure_still_reset_and_rollback"
+  ],
+  "unchanged_reader_method_AST": [
+    "open",
+    "settings",
+    "closed",
+    "_connection",
+    "pragma_problems",
+    "checkpoint_is_refused",
+    "close",
+    "__enter__",
+    "__exit__"
+  ],
+  "remaining": [
+    "Nativecandidate tests andactualaffectedStore security/default scope botharchitectures, sourcearchivebeforeafter, independentreviewremedy/fullgates/verifiedmerge pending.",
+    "Final221source+wholeadditional169test+coord currentalltrackedmust<=400orHELD; no finalcoordfitcertified. Whole532/history/consumer265 remainsheld/preserved.",
+    "Cooperativeabortonly, not hardwallIO. BaseException callbackbehavior beyondException is not certified; no favourablecallback/nativeaccount/Clock/grant/approval fabricated.",
+    "No production/source/testedits/imports/tests/Docker/router/branches orphase/fullgateacceptance byreviewer."
+  ],
+  "phase_accepted": false,
+  "ready_for_adoption": false
+}

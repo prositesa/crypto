@@ -1,0 +1,12 @@
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\unit\service\test_control_fallback_codec.py:99:48
+    |
+ 97 |     damaged = changed + data[end:]
+ 98 |     assert damaged != data
+ 99 |     with pytest.raises(SinkFailureError, match="^CONTROL_FALLBACK_CHAIN$"):
+    |                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^
+100 |         decode(head, damaged, device=5, inode=6, capacity=4096, now=8)
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+Found 1 error.

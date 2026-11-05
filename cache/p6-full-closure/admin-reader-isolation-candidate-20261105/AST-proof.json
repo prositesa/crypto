@@ -1,0 +1,63 @@
+{
+  "WriterConnection": {
+    "unchanged_original_methods_AST_exact": [
+      "__init__",
+      "open",
+      "settings",
+      "previous_exit_unclean",
+      "lock_acquisition",
+      "closed",
+      "_connection",
+      "pragma_problems",
+      "lock_still_held",
+      "file_problems",
+      "query",
+      "execute",
+      "executemany",
+      "transaction",
+      "checkpoint",
+      "close",
+      "__enter__",
+      "__exit__"
+    ]
+  },
+  "ReaderConnection": {
+    "unchanged_original_methods_AST_exact": [
+      "open",
+      "settings",
+      "closed",
+      "_connection",
+      "pragma_problems",
+      "checkpoint_is_refused",
+      "close",
+      "__enter__",
+      "__exit__"
+    ]
+  },
+  "WriterThread": {
+    "unchanged_original_methods_AST_exact": [
+      "_work",
+      "call",
+      "run",
+      "schema_fact",
+      "_close"
+    ]
+  },
+  "AuditLog": {
+    "unchanged_original_methods_AST_exact": [
+      "head",
+      "append_pending",
+      "append",
+      "verify",
+      "verify_new",
+      "rows_with_prefix",
+      "payload"
+    ],
+    "all_original_verify_after_AST_exact_after_removing_only_abort_checks": true
+  },
+  "StoreAdminReads": {
+    "unchanged_original_methods_AST_exact": [
+      "read"
+    ]
+  }
+}

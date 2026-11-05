@@ -1,0 +1,114 @@
+{
+  "status": "SIZE_HELD; STATIC_GREEN_CANDIDATE_NATIVE_UNRUN; NOT_READY_FOR_ADOPTION",
+  "lease_commits": [
+    "65bfb27ebbaf2d26c15454519ea8f6bdfa563a73",
+    "d1a38439f",
+    "00e874203"
+  ],
+  "current_CAS_main": "00e874203cfb7713493fdbebeab43157a000fa52",
+  "source_and_test_pins": {
+    "src/trader/store/audit_db.py": {
+      "original": "d0cd6a3100e8a5523a812dc96ac35555c92f99653a9987d2ec2c64f3b17e1df5",
+      "candidate": "413b5fd3f6171e5293c2d78e3f7624f86431231607ee48362e4cebfe7fc140f2",
+      "added": 16,
+      "deleted": 1
+    },
+    "src/trader/store/connection.py": {
+      "original": "9afb2c6047e85165ad2d3a94f7fd70a369ec3707b7e1666eb999cfbbf22db68f",
+      "candidate": "d337ec92c42be758472a0c70b7613e3fbfb03071a7aa39ea6a755dce449cc4df",
+      "added": 33,
+      "deleted": 2
+    },
+    "src/trader/store/reader_thread.py": {
+      "original": null,
+      "candidate": "97bb4e4d174248aab531a4f77f4ed3db7d8fb0615a699b209d9ef74639c668e2",
+      "added": 122,
+      "deleted": 0
+    },
+    "src/trader/store/repos/admin.py": {
+      "original": "20307aa31d61adbb5cc3849fff05444eaca143a188a58d1c8f1b6c8aecd03705",
+      "candidate": "edf2ff414b1a440512e4aa9673b855db5422b89ff67142fb2865fa06ccb0662c",
+      "added": 26,
+      "deleted": 17
+    },
+    "src/trader/store/writer_thread.py": {
+      "original": "f2220c640c3e935731ce78ac45b12288583648f1e4ca66f045ddf29a1221ee56",
+      "candidate": "ef63a78bd9a44679839270e6f4cb9547210b368caa761adb4a0dd7ab90d439f7",
+      "added": 44,
+      "deleted": 3
+    },
+    "src/trader/sys/service/admin_reads.py": {
+      "original": "790988c48e57020c31d824004764f68bf3ab0839d529391e3078658b72cab2f4",
+      "candidate": "f20bd9ec4e22188d3977668fc3d4b1d33c3414778a8d978dfdfefb586eff2b00",
+      "added": 1,
+      "deleted": 1
+    },
+    "tests/unit/service/test_admin_read_isolation.py": {
+      "original": null,
+      "candidate": "ca9b8f9729c88f4283b600bc67a82c67d948175e18b98351056137825907c27c",
+      "added": 223,
+      "deleted": 0
+    }
+  },
+  "whole_source_test_added_deleted": 489,
+  "coordination": "Further actual tracked coordination not yet authored. Source+WHOLEtest already exceeds400, so finalALLtracked necessarily SIZE_HELD. No code/test/assertion partition or minification used.",
+  "retained_original_test_bytes": {
+    "tests/unit/service/test_admin_composition.py": "ca3b3288d9c84e17fba24e9aa2093856a7fa5636350797aac7b1b29f8c6bd27d",
+    "tests/unit/service/test_admin_fills.py": "82da84e971ef5cf70177a964e08b5d759d8c938a46e10a9cccb4f6337312176a",
+    "tests/unit/service/test_admin_journal.py": "931e037e2719734179fb45a284f906db499827b2571f3ff664b4f7e304799653",
+    "tests/unit/service/test_admin_reads.py": "582e5a1a9d06e77bf9807d0ccc34c23bbe909f3371608372efb3ee52eebee83c"
+  },
+  "effective_hashes": {
+    ".cache/p5-design/PLAN.md": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+    ".cache/si-design/PLAN.md": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+    "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+    "docs/spec/readme-answers.md": "bbb7667bd0a2d0972f0eaa7c8c592ecd30ec102d723e1bb12b19a6624c4324cc",
+    "pyproject.toml": "ce01fa674d0aaeaeabf70686ed79059981547f4b208a4de8b149c80662582ee6"
+  },
+  "runtime": "Existing app production_ports→ExecutionStoreRuntime→compose_admin→StoreAdminReads realbudget→AdminReadRepository→SAMEWriterThread.read_snapshot→separateReaderThread. No unused optional port, no heavy audit/selection on writer, no new writerhop.",
+  "checks": "Current complete V2 Ruff/format7 and strictmypy7 GREEN. v2 initialmypy capturedNone inference failure and transient cache-only helper-indentation/packager errors corrected; no product/native failure. No tests/imports/Docker/router.",
+  "native_plan": {
+    "case_count": 9,
+    "baseline_first": "Freeze same new module against old currentmain and run only test_real_admin_snapshot_does_not_occupy_execution_writer_after_admission. It gates actual delegated auditSELECT after query, then real DbJournal500reserve executes before release; old writerserialization causes actual causal failure. Alwaysrelease/join finally, no false data/authority supplied.",
+    "repair_next": "After actual adopted source qualifies, same unchanged test plus other8 and affected original admin orders/fills/journal/composition+Store reader on native x86 and ARM via Root runners. Identity before/after, no green transfer from old sources.",
+    "old_oracle_disposition_required": "Original timeout tests stall WriterThread and assume admin must wait there: obsolete incidental executor assumption after isolation, preserve originals and add a real reader stall oracle. Direct AdminReadRepository(owner) fixtures need actual explicit timeout_ms; no default invented, no heavy unbounded fallback retained. Requires separate precise fixture lease before native old scope.",
+    "test_limits": "9 tests cover actual factory/writer interference, concurrent refusal, cancel/timeout/SAMEClockexpiry/close, Pythonauditclock checkpoint and consistent snapshot concurrent writer commit. Original corruption/effect/frame/bounds/read-only tests retained as required affected scope; no invented fresh passes. Added2 real equalreadingClock replacement witnesses, no fabricated data.",
+    "clock_replacement_baseline": "On preserved423 source, same NEW2 negative witnesses should fail accepted-vs-refused without missing API classification (they use existing consumer APIs). Keep all7 original native scenarios byte/AST semantics unchanged. After precise adoption and slots, run remedy new2 and affected original7 + original retained admin/Store scopes on both native x86/ARM with exact identities. No native run by author."
+  },
+  "critical_limits": [
+    "Threaded read-only worker and deadlines are a source proposal, not proven native results. No independent review yet.",
+    "Full JSON/canonical hash of ONE enormous audit row and uninterruptible kernel IO have no hard wall completion proof. Per-row and SQL checkpoints only bound cooperative work boundaries; no ledger cap introduced.",
+    "Reader.close joins synchronously through current WriterThread.close; actual service synchronous close can still block its eventloop while native disk/large Python work finishes. A separately claimed async lifecycle correction/qualification is required before a full finite shutdown claim; not hidden by asyncio.timeout.",
+    "Existing Store and DatabaseFile validations pin original writer path/device/inode and schema before/after snapshot. A hostile replace-and-restore during SQLite open is not independently proven excluded by these path checks; do not advertise a new atomic fd-level binding guarantee.",
+    "Reader WAL snapshots can retain WAL and share CPU/IO. Queue isolation does not prove absence of every resource interference.",
+    "Old direct repository timeout-fixture/oracle disposition remains OPEN and preserved; no wholegate/PR83/phase closure claim. No source adopted."
+  ],
+  "next": "Root keeps SIZE_HELD, reviews complete source and genuine prerequisites/oldfixtures/lifecycle limits. No native before Root exclusive slot/source lease; no arbitrary split to fit400.",
+  "review_remedy": {
+    "finding": "ADMIN-ISO-01 P2; review f472d900 + supplement2606e91b",
+    "claim_before_source": "main00e874203; SAME existing7filecachelease",
+    "disposition": "SOURCE_REMEDY_PROPOSED; independent disposition and causal native still OPEN",
+    "preserved423": "preserved423-before-ADMIN-ISO-01/files plus old SOURCE_READY_HELD/AST-proof/pins. Whole original188 test a429 preserved byteexact.",
+    "all_original188_functions_AST_exact": [
+      "gate_queries",
+      "orders",
+      "retired",
+      "runtime",
+      "test_active_read_retires_without_late_result_and_writer_stays_usable",
+      "test_reader_full_audit_verification_honours_same_clock_inside_python_history",
+      "test_readonly_snapshot_keeps_audit_and_rows_together_during_real_commit",
+      "test_real_admin_snapshot_does_not_occupy_execution_writer_after_admission"
+    ],
+    "added_negative_test": "test_equal_reading_foreign_clock_never_replaces_native_read_owner_clock[moment=before-admission|inflight]",
+    "remedy": [
+      "WriterThread._make_reader captures original Clock by identity, original Store and WriterConnection and DatabaseFile by identity/live lifetime. Frozen Settings and SchemaFact preserve existing value semantics with exact original types; equal-value immutable replacement is allowed, incompatible metadata is refused. No gratuitous identity requirement on equivalent configuration.",
+      "ReaderThread admission checks captured owner predicate BEFORE forming any deadline. Fresh absolute deadline is built only from original captured Clock and actual forwarded StoreAdminReads timeout_ms. No busy_timeout/default/reported-age fallback and no dynamic owner.clock deadline mixed with worker old clock.",
+      "Repository keeps original Clock at composition for AuditLog, row decode and snapshot timestamps; native worker checks captured domain before callback/each query/audit row/after operation. Replacement Clock or owner handle never acquires new data authority.",
+      "Final eventloop handoff invokes SAME worker check closure with original last monotonic reading, cancel generation, captured deadline and owner predicate. This additionally refuses rollback between worker completion and result delivery; does not claim arbitrary concurrent-mutation atomicity.",
+      "Two tests substitute real equal-reading ManualClock into actual WriterThread before admission or while genuine delegated audit query is suspended. They use actual existing compose_admin/API/database and require RefusedReply; original clock restored, admitted work retired, following actual read succeeds. No SQL/financial response fabricated."
+    ],
+    "native_plan": "On preserved423 source, same NEW2 negative witnesses should fail accepted-vs-refused without missing API classification (they use existing consumer APIs). Keep all7 original native scenarios byte/AST semantics unchanged. After precise adoption and slots, run remedy new2 and affected original7 + original retained admin/Store scopes on both native x86/ARM with exact identities. No native run by author.",
+    "remaining": "SIZE489beforecoordHELD; review finding not self-closed; synchronous shutdown/kernelIO/hugeJSON limits, directRepository explicitbudget fixtures and obsoletewriter-stall oracle disposition remain OPEN. No source adoption/gate/merge/fullphase claim.",
+    "static": "Current complete V2 Ruff/format7 and strictmypy7 GREEN. v2 initialmypy capturedNone inference failure and transient cache-only helper-indentation/packager errors corrected; no product/native failure. No tests/imports/Docker/router."
+  }
+}

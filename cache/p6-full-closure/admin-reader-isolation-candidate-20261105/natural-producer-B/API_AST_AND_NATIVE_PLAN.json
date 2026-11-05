@@ -1,0 +1,18 @@
+{
+  "unchanged_original_methods_AST": [
+    "head",
+    "append_pending",
+    "append",
+    "verify",
+    "rows_with_prefix",
+    "payload"
+  ],
+  "no_source_adoption": true,
+  "native": "UNRUN",
+  "mandatory_original_verification_AST": "EXACT for verify_new/_verify_after after removing only optionalabort guards; every canonical/hash/link/sequence/database/typed-row check retained.",
+  "new_native_cases": 14,
+  "affected_original_scope": [
+    "tests/unit/store/test_e4_audit.py"
+  ],
+  "native_oracles": "Default/noop actualfull/incremental heads+no writes; 3 incremental abort boundaries leave original cache; Writer/Reader full abort exception identity and recovery; realstored newest-row tamper action/payload_hash/row_hash/prev_hash refused with/without callback. No snapshotA dependency."
+}

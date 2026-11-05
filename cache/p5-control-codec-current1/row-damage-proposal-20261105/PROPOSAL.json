@@ -1,0 +1,78 @@
+{
+  "status": "CACHE_ONLY_PROPOSAL_STATIC_PASS",
+  "claimed_before_source": "Root main dc94fca03 samePR85 testgap repair; ONLY wholecodec test lease",
+  "PR85_source": "8c6bb70d3732f03f01268e4e22d60119fc4fca6d",
+  "path": "tests/unit/service/test_control_fallback_codec.py",
+  "original_sha256": "e5a2d48ad94a00334f550db5ed76455df25d0e72bb4ecbad64d854be5288dd6a",
+  "candidate_sha256": "202a1a92a2f1687394faa830c065126122b6ea19b442e3d7c3d7173bbebe3448",
+  "production_codec_sha256": "6861501a2e1995a7b97347215ff3b196b9af1148f0ac11a8cdf480eaa42760bb",
+  "production_edited": false,
+  "original_wholemodule_bytes_prefix_exact": true,
+  "all_original_module_nodes_AST_exact": true,
+  "new_test_lines": 18,
+  "new_test": "test_canonical_row_payload_damage_is_refused_under_unchanged_native_head",
+  "causal_design": "Decode original genuine encoded row positivecontrol; mutate only actual serialized row payloadat7->6 (validDATA sameone-digitwidth), preserve rowhash/previous/seq/actor/action, canonical encoding/newline/exactend/zero-padding and unchanged originalheadbytes. Expected exactSinkFailureError CONTROL_FALLBACK_CHAIN; no head-only/prefixzero standin.",
+  "plan_precedence_current_hashes": {
+    ".cache/p5-design/PLAN.md": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+    "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe"
+  },
+  "checks": [
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "--stdin-filename",
+        "tests/unit/service/test_control_fallback_codec.py",
+        "-"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO",
+      "exit": 0
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "--stdin-filename",
+        "tests/unit/service/test_control_fallback_codec.py",
+        "-"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO",
+      "exit": 0
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--no-incremental",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-control-codec-current1\\row-damage-proposal-20261105\\mypy-cache",
+        "--shadow-file",
+        "tests/unit/service/test_control_fallback_codec.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-control-codec-current1\\row-damage-proposal-20261105\\candidate\\tests\\unit\\service\\test_control_fallback_codec.py",
+        "tests/unit/service/test_control_fallback_codec.py"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-control-codec-current1\\source",
+      "exit": 0
+    }
+  ],
+  "static_input": "Existing frozen source exactoldtest bytes; mypy shadowfile only new whole test, no imports/execution of tests/native. Ruff check/format stdin uses intendedtestpath.",
+  "native": "NOT_RUN; old767each retained unchangedownsource inputs, not qualification of newtest. Root freeze/newnative scope later.",
+  "current_full_PR_scope": {
+    "observedmain": "dc94fca03f9f094a7ea1db249361ad0eca3107e0",
+    "alltracked_beforeproposal": 18791,
+    "new_test_delta": 18,
+    "prospective_total": 18809,
+    "CORE400": "SIZE_HELD inheritedactualbranchcurrentmain scope; no repartition/minify/oracle removal. Root dependency integration/currentcoordination required."
+  },
+  "phase_accepted": false,
+  "preserved_static_failure": "First Ruff required raw regex marker; changed only literal spelling to r-string, exact match semantics unchanged; static-0.log/PROPOSAL-first/candidate-first preserved."
+}

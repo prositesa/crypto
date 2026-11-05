@@ -1,0 +1,110 @@
+{
+  "disposition": "FOUR NATURAL COHESIVE GOALS VALID AS ARCHITECTURE ONLY; no extraction/adoption/gate approval",
+  "basis": "Existing489 proposal/currentV3remedy history, actual public Store/Writer APIs and preservedWHOLEconsumer test. Reuse priorintegratedsource review da80f191; ADMIN-ISO-02 remediation still independentpending.",
+  "goals": [
+    {
+      "id": "A",
+      "name": "Cooperative read-only WAL snapshot/query API",
+      "ownership": [
+        "src/trader/store/connection.py",
+        "NEW complete Store-level snapshot/cancellation tests; existing reader/read-only/security tests unchanged"
+      ],
+      "public_API": "ReaderConnection.snapshot(check) context plus query pre/post check and SQLiteprogress callback, no Admin import/owner or secondwriter.",
+      "independent_value": "Any existing Store read-only consumer can require coherent multi-query WAL snapshot and cooperative SQL cancellation. Usable directly with actualStore.open_reader, independently of C/Admin.",
+      "complete_contract": [
+        "Existing mode=ro/query_only/authorizer/file validation stays unchanged. NativeSQL denieswrites/checkpoints; callback never grantsauthority or suppliesquerydata.",
+        "One active snapshot/generation; nestedrefusal; fixedBEGIN and fixedROLLBACK only. Cleanup must clearprogresshandler/check state evenbody/query/check/setup raises; only fixedcleanupROLLBACK bypassesexpiredabort. Default query outsidecontext unchanged.",
+        "Checkreturnignored; exception stopswork. SQLiteprogress exceptions/interruption mustfailclosed with documentedrealSQLite error mapping, not fabricatedsuccess or undocumentedpromise toretaincallbackexceptiontype throughC. CooperativeSQL boundaries only, no kernelIO hardwall."
+      ],
+      "NEW_own_tests": [
+        "ActualSQLiteoneconsistent snapshot across concurrentactualwritercommit.",
+        "Realquery progressabort, pre/postexpiry, subsequentfreshquery/snapshotrecovery andcallbackreset.",
+        "Nested/setup/body/SQLerror cleanup, no lingeringtransaction/FD.",
+        "Originalread-onlydenials and defaultquery behavior stillqualify."
+      ],
+      "depends": "Existing acceptedStoreopen/read-only baseline; not B/C/D."
+    },
+    {
+      "id": "B",
+      "name": "Cooperative full/incremental audit verification checkpoints",
+      "ownership": [
+        "src/trader/store/audit_db.py",
+        "NEW complete nativeStoreaudit abort/default/cache-integrity tests; existing audit tests unchanged"
+      ],
+      "public_API": "AuditLog(handle,clock,abort_check=None), callback beforebatch/row/afterhash in existing verify/verify_new mechanics.",
+      "independent_value": "TrustednonAdmin auditconsumers can cancel Pythonhistoryverification usingtheirpolicy; existingReader/Writer bothsupported. Does not require new A unless own tests choose it as a dependency.",
+      "complete_contract": [
+        "All originalcanonical/hash/link/seq/schema/database checks remain unconditional; no callbackproof/acceptance data.",
+        "DefaultNone semantics exact. AbortpropagatesactualdirectPythonexception and no partiallyverifiedhead is cached/trusted; priorvalidcache remains valid onlyunderoriginalcachecheck rules.",
+        "Callbackboundary canbound cooperative iterations, not onehugeJSON/hash orSQLkernelcall; no fake ledger/history cap."
+      ],
+      "NEW_own_tests": [
+        "Realvalidandtamperedchain with callbackomitted/full/incremental behavior held.",
+        "Abortbefore/between actualrows and afterhash; no headadvancepastabort.",
+        "Recoverfreshfull/incrementalverification; existingcachedhead rewritten/rollbackinvalidations stillfailclosed."
+      ],
+      "depends": "Existing acceptedStoreaudit baseline. A optionalonlyifactuallyused/newSQLsnapshotcontract explicitlypartoftest; not C/D."
+    },
+    {
+      "id": "C",
+      "name": "Writer-owned isolated single read-only snapshot worker API",
+      "ownership": [
+        "src/trader/store/reader_thread.py NEW",
+        "src/trader/store/writer_thread.py",
+        "NEW complete nativeStoreAPIworker tests, without Admin/service imports"
+      ],
+      "public_API": "WriterThread.read_snapshot(operation,timeout_ms=...) onactualopenedWriter owner, delegatingonefreshread-only Store snapshot. Generic trusted readcallback over ReaderConnection/check, mirroringexistinggenericWriter.run ownership style.",
+      "independent_value": "AnyverifiedStoreconsumer may read coherent snapshots without occupying executionwriterqueue. This is concreteactualAPI independentofAdmin; future nativeRiskconsumer is a possibleconsumer, not requiredfakedfactory/proof.",
+      "complete_contract": [
+        "Actualcapturedfile/schema/Clock/Store/WriterConnection/databasegeneration andliveowner pinned; typedimmutablemetadata value semantics preserved. No caller-constructed owner witness orunusedfakeowner.",
+        "Singleactiveadmission, boundedactualpercall registeredcallerbudget forwarded, no backlog/unboundedqueue. SamecapturedClock deadline+WHOLEcallmonotonicfence fromadmissionsample throughworker/finaldelivery; cancelEvent scopedonegeneration, no staleinterrupt.",
+        "OneA-snapshot, allworker resources cleanup onentryfailure/cancel/timeout/error/close. No writerqueuehop forscan/fulaudit. Shield/submitfailure/shutdown rules preserve eventualrelease ifjobstartsorcooperativeabort.",
+        "Close behavior honest: synchronousjoin mayblockuntilworkerfinishes; no eventloop/hardwallclaim. Productionasync lifecycle remainsseparateactualdebt, not hiddenbyprotocol."
+      ],
+      "NEW_own_tests": [
+        "ActualWriter+realReader callback gated while realDbJournal500 operation completes; explicitnative handles/Clock/schema/file identities.",
+        "Concurrentadmissionrefusal; cancel beforeworkerstart/inflight and subsequentadmission; actual close/openerror FD/thread cleanup.",
+        "SameClockequalforeignreplacement/inflightdrift and admission\u2192worker/finalrollback negative controls.",
+        "ActualWALsnapshot/schemamismatch/read-only/no-cacheauthority. Callbacktest results mustdelegateactualSQLite, no fabricatedfinancialanswers."
+      ],
+      "depends": "A genuinelyaccepted first; B if C contract/ownconsumer callback genuinely includes auditverification. Currentgeneric C does not itself callAuditLog, so B is not logicallymandatoryfor C; D needs B. Declaredsequential A then B then C is permissible but do not invent C->B authoritydependence."
+    },
+    {
+      "id": "D",
+      "name": "Actual Admin read closures on isolated accepted Store producer",
+      "ownership": [
+        "src/trader/store/repos/admin.py",
+        "src/trader/sys/service/admin_reads.py",
+        "WHOLE tests/unit/service/test_admin_read_isolation.py original188 plusALLappendedclockcases preserved, not moved/split",
+        "Precisely leased old directrepository fixtures/reader-stall oracle corrections if necessary; originalfailures preserved"
+      ],
+      "public_API": "Existing actualcompose_admin/StoreAdminReads request path, registeredvalidatedtimeout_ms forwarded toactualWriter.read_snapshot; LIVEorders/fills/journal safeprojection contracts retained.",
+      "independent_value": "Complete existingAdminconsumer correction afteractualStoreprerequisites accepted. No independentserviceexpansion/AuthorityState/fakeNativeRisk/factory inserted.",
+      "complete_contract": [
+        "Actualvalidatedregisteredbudget, no default/age/busytimeout substitute; all3closures usecapturednativeowner andfullAuditB insideA/Csnapshot.",
+        "WHOLEoriginal188 andeveryV2/V3clocknegative/assertion stayswithconsumer; additionalA/B/Cproducer tests are ADDED, neverextracted fromthismodule.",
+        "Old directAdminRepository fixtures mustpassactualbudget; originalwriter-stall incidentaloracles require realreaderstall witness onlyafteractualRED disposition. Do notblindlyrewriteexpectedpass.",
+        "Preservefailures and currentfullscope/codechistory. No positivefiniteServiceclose/runtime/fullresourceisolation claim."
+      ],
+      "NEW_or_retained_tests": "Wholeconsumer moduletests plusaffected originalorders/fills/journal/composition/Store and actualcurrentarchitecture/inputqualification. No reuse ofoldsourceconsumerGREEN withoutchangeddependencies proof.",
+      "depends": "Actual accepted/verifiedmerged A+B+C, ordinarymerge preservescurrentmain+fullmodule."
+    }
+  ],
+  "ownership_and_scope_rules": [
+    "Root must claim exactgenuinegoals BEFORE extraction/newfiles; reviewers/author do notself-authorize here. Disjointsourceownership, no concurrentediting sameStorefiles.",
+    "Eachgoal includesALLsource+WHOLEnewownproducer tests+coord/docs/export diffs andmustfitCORE400orremainHELD. No guaranteedsize estimatefromAPIlinecounts; meaningfultests mayexceedlimit.",
+    "Preservefull489/V3/original423/188 andallfailures. Additionalproducer tests increase aggregate deliveredwork; do not conceal that aggregate or remove inheritedsource/assertions.",
+    "After genuineproducer acceptance/verifiedmerge, remeasureactualDdiff vsactualcurrentmain; dependencies included byverifiedhistory, not bymovinglinesoffPR. All requirednative/gates/integratedreview/currentinputs/verifiedmerge rules remain.",
+    "Architecturevalidity is NOT proofcurrentsourcecorrectness/ADMIN-ISO-02closure/native/gates/release/phaseacceptance. Current489 remainsSIZE_HELD until genuinecorrectproducerpathqualified."
+  ],
+  "rejected_interpretations": [
+    "Do not split eachworkerfunction/acrosstests bylinebudget.",
+    "Do not callA/B complete merely because APIs are reusable; ownactualtests+gates required.",
+    "Do not label generic C independent if implementedonlyasAdminadapter orrequiringfabricatedowner/testdata; actualWriter API+Storetests essential.",
+    "Do not detach/move188consumerassertions toproducerPRs or minifycode tofit."
+  ],
+  "phase_accepted": false,
+  "source_adopted": false,
+  "tests_run": false,
+  "actions": "Cacheplanreviewonly; no code/tests/native/imports/branches/Docker/router/sourceedits."
+}

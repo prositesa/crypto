@@ -1,0 +1,647 @@
+--- a/src/trader/store/audit_db.py
++++ b/src/trader/store/audit_db.py
+@@ -18,6 +18,8 @@
+ from trader_domain.risk_records import GENESIS_HASH, JsonObject, canonical_json, plain_object
+ 
+ if TYPE_CHECKING:
++    from collections.abc import Callable
++
+     from trader.store.connection import ReaderConnection
+     from trader_domain.clock import Clock
+ 
+@@ -89,8 +91,15 @@
+ 
+ 
+ class AuditLog:
+-    def __init__(self, handle: WriterConnection | ReaderConnection, clock: Clock) -> None:
++    def __init__(
++        self,
++        handle: WriterConnection | ReaderConnection,
++        clock: Clock,
++        *,
++        abort_check: Callable[[], None] | None = None,
++    ) -> None:
+         self.handle, self.clock = handle, clock
++        self._abort_check = abort_check
+         if handle.settings.path.name not in {"core.db", "paper.db"}:
+             raise AuditIntegrityError("AUDIT_DATABASE_REFUSED")
+         self.database_name = handle.settings.path.name
+@@ -227,6 +236,8 @@
+ 
+     def _verify_after(self, expected: AuditHead) -> AuditHead:
+         while True:
++            if self._abort_check is not None:
++                self._abort_check()
+             rows = self.handle.query(
+                 "SELECT " + _FIELDS + " FROM audit_log WHERE seq>? ORDER BY seq LIMIT ?",  # noqa: S608 - identifiers are fixed source constants; values are bound
+                 (expected.sequence, BATCH),
+@@ -234,6 +245,8 @@
+             if not rows:
+                 return expected
+             for values in rows:
++                if self._abort_check is not None:
++                    self._abort_check()
+                 row = dict(zip(_FIELDS.split(","), values, strict=True))
+                 if (
+                     row["seq"] != expected.sequence + 1
+@@ -254,6 +267,8 @@
+                 ).hexdigest()
+                 if digest != row["row_hash"]:
+                     raise AuditIntegrityError("AUDIT_ROW_CHANGED")
++                if self._abort_check is not None:
++                    self._abort_check()
+                 expected = AuditHead(self.database_name, expected.sequence + 1, digest)
+ 
+     def rows_with_prefix(self, prefix: str) -> tuple[tuple[str, JsonObject], ...]:
+--- a/src/trader/store/connection.py
++++ b/src/trader/store/connection.py
+@@ -18,7 +18,7 @@
+ """
+ 
+ import sqlite3
+-from collections.abc import Iterator, Mapping, Sequence
++from collections.abc import Callable, Iterator, Mapping, Sequence
+ from contextlib import contextmanager
+ from enum import StrEnum
+ from pathlib import Path
+@@ -445,6 +445,7 @@
+         """Wrap an already configured connection. Use ``open`` instead of calling this."""
+         self._settings = settings
+         self._conn: sqlite3.Connection | None = conn
++        self._abort: Callable[[], None] | None = None
+ 
+     @classmethod
+     def open(cls, settings: DatabaseSettings) -> Self:
+@@ -501,12 +502,39 @@
+             return _sqlite_error_code(exc) == sqlite3.SQLITE_AUTH
+         return False
+ 
++    @contextmanager
++    def snapshot(self, check: Callable[[], None]) -> Iterator[None]:
++        """One cancellable read transaction; rollback bypasses the expired read check."""
++        conn = self._connection()
++        if self._abort is not None:
++            raise ValueError("READER_SNAPSHOT_NESTED")
++
++        def progress() -> int:
++            try:
++                check()
++            except TimeoutError:
++                return 1
++            return 0
++
++        check()
++        conn.execute("BEGIN")
++        self._abort = check
++        conn.set_progress_handler(progress, 1000)
++        try:
++            yield
++        finally:
++            conn.set_progress_handler(None, 0)
++            self._abort = None
++            conn.execute("ROLLBACK")
++
+     def query(self, sql: str, params: Params = ()) -> list[Row]:
+         """Run a read statement and return all rows.
+ 
+         Raises:
+             ReadOnlyViolationError: the statement is denied by the read-only authorizer.
+         """
++        if self._abort is not None:
++            self._abort()
+         conn = self._connection()
+         try:
+             cursor = conn.execute(sql, params)
+@@ -515,7 +543,10 @@
+                 raise ReadOnlyViolationError(f"read-only connection refused: {sql!r}") from exc
+             raise
+         try:
+-            return [tuple(row) for row in cursor.fetchall()]
++            rows = [tuple(row) for row in cursor.fetchall()]
++            if self._abort is not None:
++                self._abort()
++            return rows
+         finally:
+             cursor.close()
+ 
+--- a/src/trader/store/reader_thread.py
++++ b/src/trader/store/reader_thread.py
+@@ -0,0 +1,117 @@
++"""One admitted read-only snapshot, separate from the execution writer queue."""
++
++import asyncio
++from collections.abc import Callable
++from concurrent.futures import ThreadPoolExecutor
++from threading import Event, Lock
++
++from trader.store import Store
++from trader.store.connection import ReaderConnection
++from trader.store.database_file import DatabaseFile
++from trader.store.migrate import SchemaFact, observe_schema
++from trader.store.settings import DatabaseSettings
++from trader_domain.clock import Clock
++
++
++class ReaderThread:
++    def __init__(
++        self,
++        settings: DatabaseSettings,
++        clock: Clock,
++        schema: SchemaFact,
++        database: DatabaseFile,
++        alive: Callable[[], bool],
++    ) -> None:
++        self._settings, self._clock, self._schema = settings, clock, schema
++        self._database, self._alive = database, alive
++        self._executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="store-reader")
++        self._admission, self._state = Lock(), Lock()
++        self._closed = False
++        self._active: Event | None = None
++
++    async def run[T](
++        self, operation: Callable[[ReaderConnection, Callable[[], None]], T], *, deadline_ns: int
++    ) -> T:
++        with self._state:
++            if self._closed or not self._alive() or not self._admission.acquire(blocking=False):
++                raise TimeoutError("ADMIN_READER_UNAVAILABLE")
++            cancelled = self._active = Event()
++            try:
++                future = self._executor.submit(self._work, operation, deadline_ns, cancelled)
++            except BaseException:
++                self._active = None
++                self._admission.release()
++                raise
++        wrapped = asyncio.wrap_future(future)
++        wrapped.add_done_callback(lambda done: None if done.cancelled() else done.exception())
++        try:
++            result = await asyncio.shield(wrapped)
++        except asyncio.CancelledError:
++            cancelled.set()
++            raise
++        else:
++            if not self._alive() or cancelled.is_set() or self._clock.monotonic_ns() >= deadline_ns:
++                raise TimeoutError("ADMIN_READER_EXPIRED")
++            return result
++
++    def _work[T](
++        self,
++        operation: Callable[[ReaderConnection, Callable[[], None]], T],
++        deadline_ns: int,
++        cancelled: Event,
++    ) -> T:
++        last = -1
++
++        def check() -> None:
++            nonlocal last
++            now = self._clock.monotonic_ns()
++            if (
++                cancelled.is_set()
++                or not self._alive()
++                or type(deadline_ns) is not int
++                or type(now) is not int
++                or now < 0
++                or now < last
++                or now >= deadline_ns
++            ):
++                raise TimeoutError("ADMIN_READER_EXPIRED")
++            last = now
++
++        try:
++            check()
++            if self._database.problems():
++                raise ValueError("ADMIN_READER_FILE_CHANGED")
++            with Store(self._clock) as store:
++                reader = store.open_reader(self._settings)
++                with reader.snapshot(check):
++                    observed = observe_schema(reader, self._clock)
++                    if observed is None or (
++                        observed.database_name,
++                        observed.version,
++                        observed.migration_name,
++                        observed.checksum,
++                        observed.schema_sha256,
++                    ) != (
++                        self._schema.database_name,
++                        self._schema.version,
++                        self._schema.migration_name,
++                        self._schema.checksum,
++                        self._schema.schema_sha256,
++                    ):
++                        raise ValueError("ADMIN_READER_SCHEMA_CHANGED")
++                    result = operation(reader, check)
++                    check()
++                    if self._database.problems():
++                        raise ValueError("ADMIN_READER_FILE_CHANGED")
++                    return result
++        finally:
++            with self._state:
++                self._active = None
++                self._admission.release()
++
++    def close(self) -> None:
++        with self._state:
++            self._closed = True
++            if self._active is not None:
++                self._active.set()
++        self._executor.shutdown(wait=True, cancel_futures=False)
+--- a/src/trader/store/repos/admin.py
++++ b/src/trader/store/repos/admin.py
+@@ -11,10 +11,13 @@
+ from trader.store.repos.models import FillRow, OrderRow
+ from trader.store.writer_thread import WriterThread
+ from trader_domain.admin_wire import MAX_ROWS
++from trader_domain.clock import NS_PER_MS
+ from trader_domain.risk_intent import RiskBook
+ 
+ if TYPE_CHECKING:
+-    from trader.store.connection import WriterConnection
++    from collections.abc import Callable
++
++    from trader.store.connection import ReaderConnection
+ 
+ 
+ class AdminReadError(ValueError):
+@@ -50,14 +53,17 @@
+ 
+ 
+ class AdminReadRepository:
+-    def __init__(self, owner: WriterThread) -> None:
++    def __init__(self, owner: WriterThread, *, timeout_ms: int) -> None:
+         if (
+-            type(owner) is not WriterThread
++            type(timeout_ms) is not int
++            or timeout_ms <= 0
++            or type(owner) is not WriterThread
+             or owner.settings.path.name != "core.db"
+             or owner.schema.database_name != "core.db"
+         ):
+             raise AdminReadError("ADMIN_READ_CORE_OWNER_REQUIRED")
+         self.owner = owner
++        self._timeout_ms = timeout_ms
+ 
+     async def orders(self, book: RiskBook, limit: int) -> ReadSnapshot:
+         if type(book) is not RiskBook or book is not RiskBook.LIVE:
+@@ -65,10 +71,10 @@
+         if type(limit) is not int or not 1 <= limit <= MAX_ROWS:
+             raise AdminReadError("ADMIN_READ_LIMIT_REFUSED")
+ 
+-        def read(writer: WriterConnection) -> ReadSnapshot:
++        def read(writer: ReaderConnection, check: Callable[[], None]) -> ReadSnapshot:
+             if writer.settings != self.owner.settings:
+                 raise AdminReadError("ADMIN_READ_OWNER_CHANGED")
+-            AuditLog(writer, self.owner.clock).verify_new()
++            AuditLog(writer, self.owner.clock, abort_check=check).verify_new()
+             keys = writer.query(
+                 'SELECT client_id FROM "order" WHERE book=? '
+                 "ORDER BY ts_utc_ns DESC,client_id DESC LIMIT ?",
+@@ -76,6 +82,7 @@
+             )
+             result: list[OrderRow] = []
+             for key in keys:
++                check()
+                 row = load_row(writer, OrderRow, key, self.owner.clock)
+                 if row is None or row.book is not book:
+                     raise RepositoryError("ADMIN_ORDER_CHANGED")
+@@ -83,7 +90,9 @@
+             return ReadSnapshot(now(self.owner.clock), tuple(result))
+ 
+         try:
+-            return await self.owner.run(read)
++            return await self.owner.read_snapshot(
++                read, deadline_ns=self.owner.clock.monotonic_ns() + self._timeout_ms * NS_PER_MS
++            )
+         except sqlite3.Error:
+             raise AdminReadError("ADMIN_READ_DATABASE_UNAVAILABLE") from None
+ 
+@@ -93,10 +102,10 @@
+         if type(limit) is not int or not 1 <= limit <= MAX_ROWS:
+             raise AdminReadError("ADMIN_READ_LIMIT_REFUSED")
+ 
+-        def read(writer: WriterConnection) -> FillSnapshot:
++        def read(writer: ReaderConnection, check: Callable[[], None]) -> FillSnapshot:
+             if writer.settings != self.owner.settings:
+                 raise AdminReadError("ADMIN_READ_OWNER_CHANGED")
+-            AuditLog(writer, self.owner.clock).verify_new()
++            AuditLog(writer, self.owner.clock, abort_check=check).verify_new()
+             keys = writer.query(
+                 "SELECT venue_id,venue,symbol,trade_id FROM fill WHERE book=? "
+                 "ORDER BY event_time_ms DESC,venue_id DESC,venue DESC,symbol DESC,trade_id DESC "
+@@ -105,6 +114,7 @@
+             )
+             result: list[FillRow] = []
+             for key in keys:
++                check()
+                 row = load_row(writer, FillRow, key, self.owner.clock)
+                 if row is None or row.book is not book:
+                     raise RepositoryError("ADMIN_FILL_CHANGED")
+@@ -112,7 +122,9 @@
+             return FillSnapshot(now(self.owner.clock), tuple(result))
+ 
+         try:
+-            return await self.owner.run(read)
++            return await self.owner.read_snapshot(
++                read, deadline_ns=self.owner.clock.monotonic_ns() + self._timeout_ms * NS_PER_MS
++            )
+         except sqlite3.Error:
+             raise AdminReadError("ADMIN_READ_DATABASE_UNAVAILABLE") from None
+ 
+@@ -120,10 +132,10 @@
+         if type(limit) is not int or not 1 <= limit <= MAX_ROWS:
+             raise AdminReadError("ADMIN_READ_LIMIT_REFUSED")
+ 
+-        def read(writer: WriterConnection) -> JournalSnapshot:
++        def read(writer: ReaderConnection, check: Callable[[], None]) -> JournalSnapshot:
+             if writer.settings != self.owner.settings:
+                 raise AdminReadError("ADMIN_READ_OWNER_CHANGED")
+-            AuditLog(writer, self.owner.clock).verify_new()
++            AuditLog(writer, self.owner.clock, abort_check=check).verify_new()
+             rows = writer.query(
+                 "SELECT seq,book,ts_utc_ns,component,action,row_hash "
+                 "FROM audit_log ORDER BY seq DESC LIMIT ?",
+@@ -131,6 +143,7 @@
+             )
+             result: list[JournalEntry] = []
+             for seq, book, at, component, action, digest in rows:
++                check()
+                 if (
+                     type(seq) is not int
+                     or seq < 1
+@@ -150,6 +163,8 @@
+             return JournalSnapshot(now(self.owner.clock), tuple(result))
+ 
+         try:
+-            return await self.owner.run(read)
++            return await self.owner.read_snapshot(
++                read, deadline_ns=self.owner.clock.monotonic_ns() + self._timeout_ms * NS_PER_MS
++            )
+         except sqlite3.Error:
+             raise AdminReadError("ADMIN_READ_DATABASE_UNAVAILABLE") from None
+--- a/src/trader/store/writer_thread.py
++++ b/src/trader/store/writer_thread.py
+@@ -14,12 +14,14 @@
+ 
+ from trader.store import Store
+ from trader.store.audit_db import AuditLog as Audit
++from trader.store.database_file import resolve_database_file
+ from trader.store.migrate import SchemaFact, migrate, observe_schema, require_full
++from trader.store.reader_thread import ReaderThread
+ 
+ if TYPE_CHECKING:
+     from collections.abc import Callable
+ 
+-    from trader.store.connection import WriterConnection
++    from trader.store.connection import ReaderConnection, WriterConnection
+     from trader.store.settings import DatabaseSettings
+     from trader_domain.clock import Clock
+ 
+@@ -46,8 +48,14 @@
+         self._closed = False
+         try:
+             self.schema = self._executor.submit(self._open).result()
++            self._reader = ReaderThread(
++                self.settings, self.clock, self.schema, self._database, lambda: not self._closed
++            )
+         except BaseException:
+-            self._executor.shutdown(wait=True, cancel_futures=True)
++            try:
++                self._executor.submit(self._close).result()
++            finally:
++                self._executor.shutdown(wait=True, cancel_futures=True)
+             raise
+ 
+     def _open(self) -> SchemaFact:
+@@ -57,6 +65,7 @@
+             writer = store.open_writer(self.settings, wait_for_dead_holder=True)
+             observed = migrate(writer, self.clock)
+             Audit(writer, self.clock).verify()
++            self._database = resolve_database_file(self.settings.path, create=False)
+         except BaseException:
+             store.close()
+             raise
+@@ -93,6 +102,13 @@
+         loop = asyncio.get_running_loop()
+         return await loop.run_in_executor(self._executor, self._work, operation)
+ 
++    async def read_snapshot[T](
++        self, operation: Callable[[ReaderConnection, Callable[[], None]], T], *, deadline_ns: int
++    ) -> T:
++        if self._closed:
++            raise WriterClosedError("WRITER_CLOSED")
++        return await self._reader.run(operation, deadline_ns=deadline_ns)
++
+     def schema_fact(self) -> SchemaFact:
+         result = self.call(lambda writer: observe_schema(writer, self.clock))
+         if result is None:
+@@ -112,6 +128,9 @@
+             raise WriterClosedError("CANNOT_JOIN_OWN_WRITER")
+         self._closed = True
+         try:
+-            self._executor.submit(self._close).result()
++            try:
++                self._reader.close()
++            finally:
++                self._executor.submit(self._close).result()
+         finally:
+             self._executor.shutdown(wait=True, cancel_futures=False)
+--- a/src/trader/sys/service/admin_reads.py
++++ b/src/trader/sys/service/admin_reads.py
+@@ -113,7 +113,7 @@
+     def __init__(self, owner: WriterThread, *, timeout_ms: int) -> None:
+         if type(timeout_ms) is not int or timeout_ms <= 0:
+             raise AdminReadError("ADMIN_READ_WAIT_REQUIRED")
+-        self._repository = AdminReadRepository(owner)
++        self._repository = AdminReadRepository(owner, timeout_ms=timeout_ms)
+         self._timeout_ms = timeout_ms
+ 
+     async def read(self, request: AdminRequest) -> ReadResult | None:
+--- a/tests/unit/service/test_admin_read_isolation.py
++++ b/tests/unit/service/test_admin_read_isolation.py
+@@ -0,0 +1,188 @@
++"""Actual factory/SQLite queue isolation; hooks delay work, never supply financial data."""
++
++import asyncio
++from collections.abc import Iterator
++from pathlib import Path
++from threading import Event
++from typing import Any
++
++import pytest
++
++from tests.unit.execution.test_journal_model import make_record
++from tests.unit.store.conftest import data_dir as data_dir  # noqa: PLC0414
++from tests.unit.store.support import timeout_s
++from trader.store import core_database_settings
++from trader.store.audit_db import AuditLog
++from trader.store.connection import ReaderConnection, WriterConnection
++from trader.store.runtime import ExecutionStoreRuntime
++from trader.sys.service.admin_composition import compose_admin
++from trader_domain.admin_wire import OrdersListRequest, ReadReply, RefusedReply
++from trader_domain.clock import NS_PER_MS, ManualClock
++from trader_domain.risk_intent import RiskBook
++
++
++@pytest.fixture
++def runtime(data_dir: Path) -> Iterator[ExecutionStoreRuntime]:
++    store = ExecutionStoreRuntime(ManualClock(1_800_000_000_000_000_000), journal_timeout_ms=500)
++    try:
++        store.open_writer(core_database_settings(data_dir), wait_for_dead_holder=True)
++        store.journal.reserve(make_record())
++        yield store
++    finally:
++        store.close()
++
++
++def orders() -> OrdersListRequest:
++    return OrdersListRequest(
++        v=1, request_id="isolation", verb="orders.list", book=RiskBook.LIVE, limit=500
++    )
++
++
++async def retired(runtime: ExecutionStoreRuntime) -> None:
++    async with asyncio.timeout(timeout_s()):
++        while runtime.core_writer._reader._admission.locked():  # noqa: ASYNC110
++            await asyncio.sleep(0)
++
++
++def gate_queries(monkeypatch: pytest.MonkeyPatch) -> tuple[Event, Event, list[type[Any]]]:
++    entered, release = Event(), Event()
++    handles: list[type[Any]] = []
++    for cls in (WriterConnection, ReaderConnection):
++        original = cls.query
++
++        def gated(self: Any, sql: str, params: Any = (), *, query: Any = original) -> Any:
++            result = query(self, sql, params)
++            if "FROM audit_log WHERE seq>" in sql and not entered.is_set():
++                handles.append(type(self))
++                entered.set()
++                assert release.wait(timeout_s())
++            return result
++
++        monkeypatch.setattr(cls, "query", gated)
++    return entered, release, handles
++
++
++def test_real_admin_snapshot_does_not_occupy_execution_writer_after_admission(
++    runtime: ExecutionStoreRuntime, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    api = compose_admin(runtime)
++    entered, release, handles = gate_queries(monkeypatch)
++
++    async def scenario() -> None:
++        pending = asyncio.create_task(api.handle(1002, orders()))
++        try:
++            assert await asyncio.to_thread(entered.wait, timeout_s())
++            # Same causal scenario on old source: actual admin read owns WriterThread,
++            # so this unchanged real500ms reserve fails before release. No fake result.
++            await asyncio.to_thread(runtime.journal.reserve, make_record(1))
++            assert not release.is_set()
++            assert handles == [ReaderConnection]
++        finally:
++            release.set()
++            await pending
++        await retired(runtime)
++        current = await api.handle(1002, orders())
++        assert isinstance(current, ReadReply)
++        assert len(current.rows) == 2
++
++    asyncio.run(scenario())
++
++
++@pytest.mark.parametrize("finish", ["cancel", "timeout", "clock-expiry", "close"])
++def test_active_read_retires_without_late_result_and_writer_stays_usable(
++    runtime: ExecutionStoreRuntime, monkeypatch: pytest.MonkeyPatch, finish: str
++) -> None:
++    api = compose_admin(runtime)
++    entered, release, handles = gate_queries(monkeypatch)
++
++    async def scenario() -> None:
++        pending = asyncio.create_task(api.handle(1002, orders()))
++        closing: asyncio.Task[None] | None = None
++        try:
++            assert await asyncio.to_thread(entered.wait, timeout_s())
++            # Single admission, not queued work. Concurrent read is refused immediately.
++            assert isinstance(await api.handle(1002, orders()), RefusedReply)
++            if finish == "cancel":
++                pending.cancel()
++                with pytest.raises(asyncio.CancelledError):
++                    await pending
++            elif finish == "timeout":
++                assert isinstance(await pending, RefusedReply)
++            elif finish == "clock-expiry":
++                clock = runtime.clock
++                assert isinstance(clock, ManualClock)
++                clock.advance_ns(500 * NS_PER_MS)
++            else:
++                closing = asyncio.create_task(asyncio.to_thread(runtime.close))
++                async with asyncio.timeout(timeout_s()):
++                    while not runtime._closed:  # noqa: ASYNC110
++                        await asyncio.sleep(0)
++            assert handles == [ReaderConnection]
++            if finish != "close":
++                await asyncio.to_thread(runtime.journal.reserve, make_record(2))
++        finally:
++            release.set()
++            if not pending.cancelled():
++                result = await pending
++                assert isinstance(result, RefusedReply)
++            if closing is not None:
++                await closing
++        if finish != "close":
++            # Reap the admitted operation before proving fresh subsequent admission.
++            await retired(runtime)
++            assert isinstance(await api.handle(1002, orders()), ReadReply)
++
++    asyncio.run(scenario())
++
++
++def test_reader_full_audit_verification_honours_same_clock_inside_python_history(
++    runtime: ExecutionStoreRuntime, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    from trader.store import audit_db  # noqa: PLC0415 - scoped real codec instrumentation
++
++    api = compose_admin(runtime)
++    original = audit_db._body
++    calls = 0
++
++    def advance(value: dict[str, object]) -> Any:
++        nonlocal calls
++        result = original(value)
++        calls += 1
++        clock = runtime.clock
++        assert isinstance(clock, ManualClock)
++        clock.advance_ns(500 * NS_PER_MS)
++        return result
++
++    monkeypatch.setattr(audit_db, "_body", advance)
++    reply = asyncio.run(api.handle(1002, orders()))
++    assert isinstance(reply, RefusedReply)
++    assert calls > 0
++
++
++def test_readonly_snapshot_keeps_audit_and_rows_together_during_real_commit(
++    runtime: ExecutionStoreRuntime, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    api = compose_admin(runtime)
++    entered, release, _ = gate_queries(monkeypatch)
++
++    async def scenario() -> None:
++        pending = asyncio.create_task(api.handle(1002, orders()))
++        try:
++            assert await asyncio.to_thread(entered.wait, timeout_s())
++            await asyncio.to_thread(runtime.journal.reserve, make_record(3))
++        finally:
++            release.set()
++        first = await pending
++        assert isinstance(first, ReadReply)
++        assert len(first.rows) == 1
++        second = await api.handle(1002, orders())
++        assert isinstance(second, ReadReply)
++        assert len(second.rows) == 2
++        assert (
++            runtime.core_writer.call(
++                lambda writer: AuditLog(writer, runtime.clock).verify().sequence
++            )
++            >= 3
++        )
++
++    asyncio.run(scenario())

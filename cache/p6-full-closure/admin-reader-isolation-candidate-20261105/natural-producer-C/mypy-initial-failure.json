@@ -1,0 +1,28 @@
+{
+  "argv": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+    "-I",
+    "-B",
+    "-m",
+    "mypy",
+    "--strict",
+    "--explicit-package-bases",
+    "--no-incremental",
+    "--config-file",
+    "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+    "--cache-dir",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\admin-reader-isolation-candidate-20261105\\natural-producer-C\\mypy-cache",
+    "--shadow-file",
+    "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\store\\connection.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\admin-reader-isolation-candidate-20261105\\natural-producer-C\\dependency-A-6835586f\\connection.py",
+    "--shadow-file",
+    "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\store\\writer_thread.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\admin-reader-isolation-candidate-20261105\\natural-producer-C\\files\\src\\trader\\store\\writer_thread.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\admin-reader-isolation-candidate-20261105\\natural-producer-C\\files\\src\\trader\\store\\reader_thread.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\admin-reader-isolation-candidate-20261105\\natural-producer-C\\files\\src\\trader\\store\\writer_thread.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\admin-reader-isolation-candidate-20261105\\natural-producer-C\\files\\tests\\unit\\store\\test_reader_thread.py"
+  ],
+  "exit": 1,
+  "stdout": ".cache\\p6-full-closure\\admin-reader-isolation-candidate-20261105\\natural-producer-C\\files\\tests\\unit\\store\\test_reader_thread.py:138: error: Incompatible types in assignment (expression has type \"None\", base class \"object\" defined the type as \"Callable[[], int]\")  [assignment]\nFound 1 error in 1 file (checked 3 source files)\n",
+  "stderr": ""
+}

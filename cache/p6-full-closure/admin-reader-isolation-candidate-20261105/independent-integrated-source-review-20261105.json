@@ -1,0 +1,40 @@
+{
+  "disposition": "OPEN SOURCE FINDING ADMIN-ISO-01; SIZE_HELD423beforecoord/NATIVE_UNRUN",
+  "reviewed_packet_sha256": "4ce89451c63038f450fa3dcf200a96369161de81d9d48f4fc89fd73967fd841b",
+  "all7_candidate_pins_independently_exact": true,
+  "findings": [
+    {
+      "id": "ADMIN-ISO-01",
+      "severity": "P2",
+      "title": "Read worker retains old Clock after actual Writer owner Clock changes",
+      "locations": [
+        "src/trader/store/writer_thread.py: ReaderThread construction and read_snapshot",
+        "src/trader/store/reader_thread.py: captured _clock, alive predicate and _work/check",
+        "src/trader/store/repos/admin.py: percall deadline and now(self.owner.clock)"
+      ],
+      "evidence": "Writer construction passes self.clock once and alive=lambda:notself._closed. read_snapshot checks only _closed. Repository derivesdeadline/currenttimestamp from currentowner.clock, while ReaderThread.check/finalexpiry use captured original_clock. Neither run/worker nor completion proves currentwriter.clock is capturedClock. Equal-reading foreignClock can be substituted afterconstruction, then diverge after admission: oldworkerClock can remain below originaldomain deadline while newownerClock supplies incompatible deadline/readtimestamp. All DB/schema checks can succeed, so returned row timestamp/deadline domain is not SAME actual owner Clock.",
+      "contract": "This proposal explicitly requires SAME actual Store/Clock/writer lifetime; equalreading is not identity. Existing native bridge owner replacement tests demonstrate this supported local owner-mismatch refusal boundary. No arbitrary private-global monkeypatch attack or remote JSON authority is assumed.",
+      "required_repair": "Pin and continuously verify original owner Clock identity at admission/check/finalresult (and compatible owner/settings/schema lifetime as required), failing closed on replacement. Add one honest clock-substitution negative witness with two real clocks, no fabricated result/budget change. Existing identity/path/schema checks and all188test assertions stay intact. Native unrun; sourcecounterexample only."
+    }
+  ],
+  "reviewed_positive_bounds": [
+    "Existing actualfactorytimeout passes through StoreAdminReads into AdminReadRepository explicittimeout; samecaller budget used to derive percallabsolute deadline. Readerworker executes fullaudit/selection offwriterqueue, rejects concurrentadmission instead of unbounded submitqueue; cancelEvent remains associated onlywith active admittedwork until nativeworkerfinally releases it.",
+    "ActualReader Store opens modeRO/query_only/deny-authorizer, compares originalDatabaseFile path/device/inode problems before/after, compares actualobservedschema in one BEGIN/ROLLBACK transaction. Actualauditverify_new onReader callsfullverify; optionalcallback checks batch/row/pre-posthash while omittedcallback retains allnative checks. SQLprogress abortsSQLite and querypre/post checkpoints fence expiry; rollback removesprogress first.",
+    "Worker finally clearsadmission onlyafter Storecontext closes; close signalsactivecancel thenjoins. Writerclose finally closesoriginalwriter even if readerclose raises. No newwriter queuehop or account/grant/approval fabrication. Source still cannot prove atomicSQLiteFD-level replace-and-restore exclusion or hardwallcompletion.",
+    "Newcausaltest gatesactualdelegatedauditSELECT and executes realDbJournal500 reserve before release; nofinancialresponse substituted. Cancellation/snapshot/fullPythonaudit witnesses cover meaningful bounded behaviors but unrun."
+  ],
+  "retained_open_limits": [
+    "Whole7source+WHOLE188test423beforecoord cannotmerge; preserved419/420/staticfailures remain, no minification/assertiondropping.",
+    "Huge one-row JSON/hash and kernelIO can evade cooperativecheck hardwall; async caller timeout is not kill. Readerclose joins synchronously and actual serviceclose mayblockloop; lifecyclecorrection stillOPEN. WALpins/CPU/disk contention remainpossible; queueisolation is not allresource noninterference.",
+    "DirectAdminReadRepository fixtures nowrequire explicittimeout and oldwriter-stall timeoutoracles require actualreaderstall disposition underlease; originals retained, no fullcompatibilitypass inferred.",
+    "Clock finalworker-toeventloop handoff also onlychecks >=deadline, not the lastworkerobservedreading; if invalidClockrollback is in scope ofnativecontract, finalcallback should sharemonotonicfence rather than claimcomplete rollbackproof. No new finding from hypothetical monotonic-protocol violation beyond concrete identitymismatch above.",
+    "No native/import/tests/Docker/router calls or edits performed; no wholefiniteEngine/runtime/Writerhistoricalcause/full5/6 acceptance."
+  ],
+  "natural_producer_assessment": {
+    "ReaderConnection_snapshot": "Genuinely independently usable read-only Store API: coherent WAL snapshot plus cooperative abort/query checks, nested-snapshot refusal and rollback cleanup. Could be a complete natural Storeproducer goal if its own full originalsecurity/read-only tests and new snapshot/cancel/progress/error/nestedcleanup tests independently qualify exactcontract. Current188consumer test alone is not that completed producer.",
+    "AuditLog_abort_check": "Genuinely independently usable cooperative full/incremental audit verification producer for Writer/Reader, preserving mandatoryintegritychecks/defaultbehavior. Natural independent goal requires actual valid/corrupt/full/incremental/default/abort boundary tests; callback doesnot promise hardwall giantrowprocessing.",
+    "scope_rule": "This is not approval to arbitrarily split423orhide its aggregate. Root may separatelyclaim actualcomplete reusableproducergoals, countALLsource/tests/coord and qualify/merge them first, then rebase consumer by ordinarymerge preserving full188test. Until genuineproduceracceptance/integration, currentproposal remains423SIZE_HELD; do not invent a line-budget partition."
+  },
+  "phase_accepted": false,
+  "ready_for_adoption": false
+}

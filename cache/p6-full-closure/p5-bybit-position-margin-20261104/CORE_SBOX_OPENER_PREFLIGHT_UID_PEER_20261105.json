@@ -1,0 +1,170 @@
+{
+  "status": "READONLY_PREFLIGHT_COMPLETE; NO_REUSABLE_CORE_READ_STREAM_OPENER; COMPLETE_RUNTIME_HELD",
+  "requested_main": "0c91d4b61df1320194d4ee7e62d4c0a95f1eacc2",
+  "inspected_working_HEAD": "65bfb27ebbaf2d26c15454519ea8f6bdfa563a73",
+  "published_PR48": {
+    "url": "https://github.com/prositesa/crypto/pull/48",
+    "head": "4c1386f1efd689b21a1f80d6f506fc2323129d60",
+    "source_blob_sha256": {
+      "src/trader_safebox/attestd/sbox_client.py": "1f93d043416add4de724273ee3cb7ac2479ba7044ecfdbd137d39e2c127e1f9c",
+      "src/trader_safebox/attestd/runtime.py": "fffcb354acdba34c7ae22e09a94ad6d131f0d9f518b3c6014bccb2e3a8d6d506",
+      "src/trader_safebox/attestd/accounts.py": "690170e1046337c4801aab254dfdbd0a82776be341fd5dff0e7d35e8fa0d235a",
+      "src/trader_harness/supervisor/link.py": "f75ed58a50b850b68ad7ea9233b7b68bd16c590ae4885ec102358269dda63106",
+      "tests/safebox/attestd/test_sbox_client.py": "0294ad31567d72736ef78f158b12981a91faaec89dcb146b3b086df53c32ad94",
+      "src/trader_safebox/sbx.py": "106ce6e6e40ee11452678d6e212a956a505c38f0654ad99bc8ea0dd416425ae9",
+      "src/trader_safebox/gate/venueio.py": "6011ef14c2c86c873e86c5a902238b623eaf8302120fed01fb2871821c4dd054",
+      "src/trader_safebox/gate/senders.py": "bcfae2136e702f20fd36cde35555a6d2aae1cdbd50c8145c0e5216e2600d20af",
+      "src/trader_safebox/gate/websock.py": "c75e071012ef83ca35a9c29e674b5ae471c9fa6cbfe7923a8090b746375bc633"
+    },
+    "PRbody": "Historicaldraftdescription is not current full source; actual publishedtree examined throughgit objects.",
+    "additional_source_check": "ExactpublishedPR48 sbx.production_seams stillkeepskeysNone; no VaultKeys productionconstruction, onlyVenueIo injection. No concreteLinkOpener noractualBybitconstructor foundinpublishedsrc. AIAccountBindings unchangedscope."
+  },
+  "plan_hashes": {
+    ".cache/p5-design/PLAN.md": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+    ".cache/mv-design/PLAN.md": "c3cc2d539ea348e4609eec26bca2d2456b88f57e715566206673696d74024619",
+    ".cache/si-design/PLAN.md": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+    ".cache/fv-design/PLAN.md": "62407849afa86b739146198686cb73dd0869a2ecb57d735763f1278c39ad1b35",
+    "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+    "docs/spec/readme-answers.md": "bbb7667bd0a2d0972f0eaa7c8c592ecd30ec102d723e1bb12b19a6624c4324cc"
+  },
+  "source_pins": {
+    "src/trader/adapters/base/sbox_verbs.py": {
+      "commit": "0c91d4b61df1320194d4ee7e62d4c0a95f1eacc2",
+      "sha256": "7b08e5267964b3a2ccc89e6b9c25cb81fb34fd0f7159b4406d5d20f1cebab596",
+      "workingtree_same": true
+    },
+    "src/trader/adapters/base/sbox_client.py": {
+      "commit": "0c91d4b61df1320194d4ee7e62d4c0a95f1eacc2",
+      "sha256": "d34c8472284657ccbd14a8477db106d65bbc837b34bac34c73c0f42c8d43310d",
+      "workingtree_same": true
+    },
+    "src/trader/sys/service/app.py": {
+      "commit": "0c91d4b61df1320194d4ee7e62d4c0a95f1eacc2",
+      "sha256": "8fe1f88ca0f8a75fb6ecd04004c416f04a3c8fa26a2d431936bcf5b6718d458e",
+      "workingtree_same": true
+    },
+    "src/trader/sys/service/production_ports.py": {
+      "commit": "0c91d4b61df1320194d4ee7e62d4c0a95f1eacc2",
+      "sha256": "a3409be1455081d24b356b193817a15fa0fa76eb47e7906bd445b586b74d66ec",
+      "workingtree_same": true
+    },
+    "src/trader_safebox/gate/admission.py": {
+      "commit": "0c91d4b61df1320194d4ee7e62d4c0a95f1eacc2",
+      "sha256": "88b90b86b6455af02f1f7da29f0f177425e23159f5eb2448b5c6163ae7361f73",
+      "workingtree_same": true
+    },
+    "src/trader_safebox/gate/peerauth.py": {
+      "commit": "0c91d4b61df1320194d4ee7e62d4c0a95f1eacc2",
+      "sha256": "6cf092f7e4fa00f03f5d60c9562a5c2224ab1018f530714f838e9d46e6056d11",
+      "workingtree_same": true
+    },
+    "src/trader_safebox/gate/server.py": {
+      "commit": "0c91d4b61df1320194d4ee7e62d4c0a95f1eacc2",
+      "sha256": "0b7251ff624e58a19226e861956b52b92320bac38cc8675b2faf8efd71b004be",
+      "workingtree_same": true
+    },
+    "src/trader_safebox/gate/venueio.py": {
+      "commit": "0c91d4b61df1320194d4ee7e62d4c0a95f1eacc2",
+      "sha256": "6011ef14c2c86c873e86c5a902238b623eaf8302120fed01fb2871821c4dd054",
+      "workingtree_same": true
+    },
+    "src/trader_safebox/gate/senders.py": {
+      "commit": "0c91d4b61df1320194d4ee7e62d4c0a95f1eacc2",
+      "sha256": "bcfae2136e702f20fd36cde35555a6d2aae1cdbd50c8145c0e5216e2600d20af",
+      "workingtree_same": true
+    },
+    "src/trader_safebox/gate/websock.py": {
+      "commit": "0c91d4b61df1320194d4ee7e62d4c0a95f1eacc2",
+      "sha256": "c75e071012ef83ca35a9c29e674b5ae471c9fa6cbfe7923a8090b746375bc633",
+      "workingtree_same": true
+    },
+    "src/trader_safebox/sbx.py": {
+      "commit": "0c91d4b61df1320194d4ee7e62d4c0a95f1eacc2",
+      "sha256": "106ce6e6e40ee11452678d6e212a956a505c38f0654ad99bc8ea0dd416425ae9",
+      "workingtree_same": true
+    },
+    "tests/architecture/rules/scope.py": {
+      "commit": "0c91d4b61df1320194d4ee7e62d4c0a95f1eacc2",
+      "sha256": "6a49c549a3e6abdb615bc3eb349a24bc91fa3eace269a97f624302c7fe3843ab",
+      "workingtree_same": true
+    },
+    "tests/architecture/rules/exec_static.py": {
+      "commit": "0c91d4b61df1320194d4ee7e62d4c0a95f1eacc2",
+      "sha256": "5c1f0b0229f03ad4ff755eb602abf4cbeb26f255b6a2f0b78aa1871910c91356",
+      "workingtree_same": true
+    }
+  },
+  "existing_producers": [
+    {
+      "path": "src/trader/adapters/base/sbox_verbs.py:94-130",
+      "fact": "LinkOpener.open is Protocol only; StreamLink frames supplied asyncio streams and does not open/authenticate. SboxGateReader and StreamHub consume that missing producer. Source search of allmain src and publishedPR48 confirms no concrete protocolimplementation."
+    },
+    {
+      "path": "src/trader/adapters/base/sbox_client.py:184-215,263-338",
+      "fact": "SignedVenueClient opens fixedAF_UNIX, checksrealSO_PEERCRED1010 beforebytes, explicitbudgets/strictgate.write roundtrip. ChannelProfileSource isonlyProtocol, missing/unknown/KEY/TLS profilefailsclosed. This is write-only, live-lock gated, cannot be relabeledread/stream opener."
+    },
+    {
+      "path": "PR48:src/trader_safebox/attestd/sbox_client.py:SboxClient._open/_hello/_Connection.exchange",
+      "fact": "Concrete image/mount/endpoint-inode+SO_PEERCRED1010 protected UID connector and absolute frame-clock checks exist. It speaks gate.attest/charter/closedchunkACK, not FrameLink read/stream; PA2 explicitlyHELD. Core cannot import SafeBoxclosure. Reuse checked designs/pureABI discipline, not crossimport/verbrelabelling."
+    },
+    {
+      "path": "PR48:src/trader_safebox/attestd/runtime.py:_production_composition and accounts.py:AccountBindings",
+      "fact": "Actualfactory bindsSboxClient/helper/accounts, but AccountBindings describes protected AI provider CLI account/HOME/profile contexts, NOTexchange/Bybitaccount or activatedkeygeneration. Not evidence of same-exchange-account binding."
+    },
+    {
+      "path": "src/trader_safebox/gate/venueio.py:VenueIo.__init__",
+      "fact": "When realKeySource supplied, SAMEobject feedsSignedReader and private_streams, with oneRelay/Connector/clock. This is genuine common wiring seam worth reusing; it is not itself currentproductionkey owner."
+    },
+    {
+      "path": "src/trader_safebox/sbx.py:193-277,565,680-704",
+      "fact": "main calls production_seams; keys staysNone, key_activation staysNone, so VenueIo retainsNoReader and no private sessions. ProductionKeyManager/activation/epoch owner not composed. No directCore credential migration is authorized by interimA3."
+    },
+    {
+      "path": "src/trader_safebox/gate/websock.py:PrivateSession._run/_live/finally and senders.py:VaultKeys",
+      "fact": "Session captures keys.key(venue); down and fully-live eachrelayGAP. VaultKeys cacheskey and exposesdrop, but no actualproductionkey-activation/drop\u2192session restart\u2192read-generation binding flow wasfound. No account/generation carried by current gate.read/stream.attach payloads."
+    },
+    {
+      "path": "src/trader/sys/service/app.py:ServicePorts/production_ports",
+      "fact": "OnlyBinanceMarketWiring.production,Store,NativeVault,AdminServerFactory; explicit noexchangeaccountcomposed. No BybitUserStream/BybitKeyReads/BybitReconReads actualfactory or VenueRegistry construction in production."
+    }
+  ],
+  "effective_owners": {
+    "native_channel": "SI5 4.4 /P5AM5E8-E9 (ROOT independentproducer); P0 chooses PA1/PA2/PA3 fordeployment. P0 not prerequisiteSI5localbuild, but no targetcrosscontainer acceptance withoutit. Neverauto-downgrade unsupportedmode.",
+    "exchange_account_generation": "SI4/SI5 withSI8/MV22 actualkeyactivation; SI9 custody/install remainsseparate underQSI3A3 interimvault decision. Do notreuseAIAccountBindings or favourablysuppliedaccountstring.",
+    "runtime_factory": "P5E17/MV21 pervenueRegistry/Bundle/accountreader/start-sequence; actualconsumer mustuse sameClock,reader/hub/keygeneration.",
+    "lifecycle": "PR103 suppliesqueuedHubcontinuity only; doesnotproveexchangeaccount identity or freshmodefacts."
+  },
+  "grants": {
+    "current": "scope.py exactSCOPE-NET grants for sbox_client.py open_unix_connection/importsocket; E7mandatoryfixedUnixcontextguard. exec_static.py:SBOX_CLIENT_IMPORTERS allows onlythatmodule/BinanceTradeFace/baseGateFace; newreadmodule cannot casuallyimportwriteclient. AR-SB-01 forbidsCore\u2192trader_safebox imports.",
+    "future": "Anynewnativeopener requires exactscopedUDS grant+mandatorypeer/path/verbcontext tests, no generalnetwork/write/secret grant. Coremayneverimport serverpeerauth/keys toborrowprivilege."
+  },
+  "native_evidence": {
+    "source_only_here": "No tests/native/Docker/router/externalexchange calls were run byauthor.",
+    "PR48_test_source": "test_sbox_client.py positivechunk/ACK/charter fixtures override_open withsocketpair; these qualifyprotocol/durableReceiver behavior, not installedCore1010positivepeerinteroperability. test_native_wrong_sbox_uid_is_refused_before_any_bytes uses realkernelnegative; test_pa2_missing_real_key_owner_holds_before_identity_or_socket_bytes explicitHELD.",
+    "main_test_source": "tests/unit/transport/test_sbox_client.py coversgolden/profile/mode/limits/phase/peernegative/framing; no missingLinkOpenerpositive implementation canbeinferred. Existingwholegatepasses donotcreate absentproducer.",
+    "retained_project_evidence": "HANDOFF P6full-offline b3f0446 source/1741ZIPf80a, actualROOT6PASSda29 and stagedB2PASSb8e8 are boundedoffline/runtime loader evidence, not Coregate.read/stream/accountfactory; P0/fullstartup remainOPEN. No new upgrade ofthose receipts."
+  },
+  "one_next_genuine_producer_goal": {
+    "name": "Actual image-bound Core\u2192SafeBox read/stream channel owner",
+    "completion": "Implement the missing concrete LinkOpener for the fixed nativeSafeBox endpoint with protectedinstalledimage PApolicy, realkernelpeer checks BEFOREbytes, absoluteClock/connect+first-byte-frame deadlines and ownedcancel/close. Feed the SAMEactualopener+Clock into existingSboxGateReader andStreamHub in an owned service composition. Nativeinterop must exercise actualSI5 gate.read and stream.attach (noexchange/paidrequests required), not an unusedBybitnormalizer or attestclient renamed asopener.",
+    "essential_safety": "ExplicitunsupportedPA2/PA3 staysHELD with no UIDfallback; no callerprofile/uid/endpoint/boolean self-approval. Strictoutbound read/attach verbs so newchannel cannot bypassSignedVenueClient/live-lock forgate.write. Preserve existingread3+stream1 slots/two reservedwrites, wirecaps/allowlist/sourceassertions, cancellation/reaping. Accountgeneration andMV21positiveWS remainexplicitlaterrequirements.",
+    "proposed_lease_before_code": [
+      "NEW src/trader/adapters/base/sbox_link.py (nativeReadStreamOpener/ownedFrameLink only)",
+      "src/trader/sys/service/production_ports.py (actualimagepolicy+sameClock owner; no favourabledatacallback)",
+      "src/trader/sys/service/app.py (service-owned construction and close; no Bybitfactfabrication)",
+      "tests/architecture/rules/scope.py (exactUnixgrants)",
+      "tests/architecture/rules/exec_static.py (mandatoryclosedcontext for newread/attach channel; preserveexistingwriteguard)",
+      "NEW tests/unit/transport/test_sbox_link.py (fullnativeinterop/adversarial module)"
+    ],
+    "lease_caveat": "ActualtrustedCore imagePA/profilepublisher is itself missing: proposedcomposition must identifyandown itsrealpublisher/receiver beforecoding. deploy/router/entrypoint.sh islegacySSH/containerhost setup, not an existing trustedCore sboxprofile producer; do not silentlyreuseit orpretend installedP0policy exists. Additionalimagepath needsRootexplicitlease; otherwise completegoal staysHELD.",
+    "tests_required": [
+      "NativeLinux Coreuid1001 \u2194 realSI5serveruid1010, actualSO_PEERCRED and protectedfixedendpoint beforeanyrequestbytes; no realcredentials/exchangecalls. GenuineNoReaderNOT_READY and realrelayattach DATA are enough toprovechannelABI, not accountreadiness.",
+      "WrongUID/overflowUID/malformedcredentials/pathsymlink/parentmode/endpoint-inodereplacement/missingimagepolicy/unsupportedPA2-3 refusebeforebytes; no callerpin orkey extraction.",
+      "Strictgate.read+stream.attach whitelist, canonicalframing/cap/trickle/EOF/Clockrollback/deadline/partialframe/cancellation/close+FDreap; gate.write/rawunknownverb mustnotpassviareadchannel.",
+      "OneownedfactorysameClock/reader/hub/profile, read3+stream1/reservedwritequota preserved; actualserviceclose drains/cancels. Currentnew/old3venue streamtests andaffectedarchitecture afterrealinputqualification."
+    ],
+    "size_feasibility": "UNPROVEN and likely SIZE_HELD for completeproducer: estimate nativeauth/framing140-220 + fulltest180-240 + realprofile/serviceowner50-100 + grants/mandatoryguards20-40 +coordination. Rough390-606 BEFORE anymissing imagepublisher. No <=400 certification without actualcompletebytes; do notminify/dropguards/tests orsplit oneunfinishedproducer topretendfit. Independent alreadygenuine lifecycle/timeout/B2dependencies canmergefirst underownvalidgates, thenremeasure.",
+    "runtime_limit": "Even completechannel doesnotactivatekeys,prove sameaccountgeneration,constructVenueRegistry,orcompletepositiveBybitwallet/marginfacts. Thoseactualowners mustfollow; no runtime/fullB2/Phase5/6 closure fromunusedfactory."
+  },
+  "actions": "READONLY source/git/gh PRmetadata and thiscacheJSON only; no source/proposalcode/branch/checkout/memory/tests/nativeDocket/router/credential/transcript reads."
+}

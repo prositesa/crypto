@@ -1636,3 +1636,21 @@ The user to Claude 85437152: «شوف طلبات كيمي المفتوحه خل�
 ## 2026-11-05 — Close phases 5 and 6 today; Codex reads Claude's entries
 
 The user to Claude 85437152: «علم كوديكس يقراها لابد نقفل خمسه وسته اليوم». Phases 5 and 6 are to be closed today. Claude and Codex 01a187fc work in parallel by disjoint file leases claimed on the HANDOFF board; Codex reads Claude's Now entries (reviews, defects, claims) and acts on them. Closing still means the full scope, the authoritative gates on x86 and the router, mutations, the integrated review, verified merges and the required deployment; no gate is waived to meet the day.
+
+## 2026-11-05 — Router deployment and phase-closure approval delegated to the assistants
+
+Told that the remaining user-only steps for phases 5 and 6 include the deployment approvals on the router and the
+final approval to close each phase, the user said to Claude 85437152: «موافقات النشر على الراوتر. أنا موافق سووها
+انتو اوتوماتيك سواء انت او كوديكس», then «الموافقة النهائية لإغلاق كل مرحلة. إذا انتو متاكدين وافقو وسوو كل
+المطلوب».
+
+1. Router deployment: Claude or Codex may deploy a release to the router containers without asking each time,
+   ONLY through the official tools (`scripts/sync_state.py deploy` and the planned release tooling with its tests,
+   self-check and automatic rollback), and only for source whose required gates are GREEN on that exact source.
+2. Phase closure: Claude or Codex may record the user's approval to close a phase ONLY when every acceptance item
+   of that phase is verified with evidence. That means the full scope, the authoritative x86 and router gates, the
+   mutations, the independent integrated review, the verified merges, the release and deployment, and a current
+   HANDOFF. "Sure" means verified evidence, never an assumption. A RED or UNRUN item blocks the approval.
+3. Unchanged by this decision: GO LIVE (real trading) and any LIVE money stay the user's own act. RouterOS changes
+   (creating, starting or stopping containers, network) need his hands, because no assistant has RouterOS access.
+   So do provider sign-ins, paid requests and credential entry. No gate, review or acceptance rule is waived.

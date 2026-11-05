@@ -1,0 +1,65 @@
+{
+  "disposition": "CLOSED_BOUNDED_FIRST_PRODUCER_SOURCE_ZERO_FINDINGS; B2/full phase and positive WS remain OPEN",
+  "observed_canonical_HEAD": "f4331cb14967637944437ae1efa2cb544cfbaa15",
+  "source_pins": {
+    "src/trader/adapters/bybit/key_reads.py": {
+      "sha256": "0e0146ec64a3e723d2bd527a975ea4db4f6754f09041a26557c4e323803ff9f3",
+      "before_sha256": "55090a25cd07cff61d49ae60c75c22dbce157b4e782ac071e3dca097bf7a2b98",
+      "added": 34,
+      "deleted": 10
+    },
+    "src/trader/adapters/bybit/recon_reads.py": {
+      "sha256": "1f7854dd9969b3af9e67694062795dbf410cb34f6b0b09de7acdaa35f47a89cd",
+      "before_sha256": "3b10ef7c7ebb486328e20d5ccb7b2f0872e77ed4eee902c56a03c2c7f6c411d9",
+      "added": 19,
+      "deleted": 8
+    },
+    "src/trader/adapters/bybit/user_stream.py": {
+      "sha256": "8f1fad01947a796f3c7e064a0f403bb268c8a8752becd42ca9b61cba9e8c49e3",
+      "before_sha256": "cec9aff3a87fae414b0be41def4a62d1820d61f18123cf57183a87df84f3abb7",
+      "added": 3,
+      "deleted": 5
+    },
+    "tests/unit/adapters/bybit/test_bybit_position_margin.py": {
+      "sha256": "1e71d12aceade9a6ae723068335145a0530d74ce9d68c74017e62a29fb9a6472",
+      "before_sha256": "ABSENT",
+      "added": 152,
+      "deleted": 0
+    }
+  },
+  "current_input_identity": "Independently SHA-checked every SOURCE_READY candidate and all PREFLIGHT pins against current canonical files. All match; three original production sources match before pins and new test is absent.",
+  "effective_plans": {
+    "P5": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+    "MV": "c3cc2d539ea348e4609eec26bca2d2456b88f57e715566206673696d74024619",
+    "FV": "62407849afa86b739146198686cb73dd0869a2ecb57d735763f1278c39ad1b35",
+    "scope": "Original B2 signed read producer under effective AM5 safe-box read boundary; no Core writes/new authority or later capability expansion."
+  },
+  "scope_delta_independently_counted": {
+    "src/trader/adapters/bybit/key_reads.py": 44,
+    "src/trader/adapters/bybit/recon_reads.py": 27,
+    "src/trader/adapters/bybit/user_stream.py": 8,
+    "tests/unit/adapters/bybit/test_bybit_position_margin.py": 152
+  },
+  "source_and_test_total": 231,
+  "findings": [],
+  "reasoning": [
+    "Fresh account/info is obtained through the SAME existing SignedReads object immediately before each REST position list. It preserves classified failures, same request sequence and caller-supplied absolute deadline for both account read and subsequent pages. It introduces no default, constructor mode, separate account identity, retry budget, endpoint signing authority or exchange write.",
+    "Existing account_facts exact-type parser is reused; unread indices are None rather than an invented empty observed set. Only known UTA statuses3/4/5/6 and account ISOLATED_MARGIN/REGULAR_MARGIN produce REST margin; absent/classic/portfolio/malformed facts fail closed. Deprecated per-position tradeMode no longer supplies margin.",
+    "WS synchronous decoder has no genuine current account-mode/wallet producer. UNKNOWN and None accurately preserve missing evidence and avoid manufacturing isolated wallet from initial margin. Existing stream epoch/buffering/gap/dedupe paths are untouched. This conservative interim behavior is not positive WS completion.",
+    "Local import inside positions occurs after module initialization, avoiding existing key_reads->recon_reads import cycle without creating runtime code execution during module import. Existing account_modes still passes actual positions and retains its prior indices behavior."
+  ],
+  "primary_contract_verification": {
+    "account": "https://bybit-exchange.github.io/docs/v5/account/account-info",
+    "position": "https://bybit-exchange.github.io/docs/v5/position",
+    "websocket": "https://bybit-exchange.github.io/docs/v5/websocket/private/position",
+    "verified": "Independently opened official pages during this review. Account response supplies unifiedMarginStatus/marginMode. Parent current official deprecation evidence is consistent with removing position tradeMode/positionBalance as authority. Initial margin is not asserted as a wallet balance."
+  },
+  "mandatory_open_debt": [
+    "REST account then positions is sequential observation, not an atomic exchange snapshot or invariant that account mode cannot change in between/pages. No account timestamp, event correlation, freshness/epoch fence or current positive WS composition is certified. Preserve this boundary in any later runtime consumer; do not advertise transactional same-time facts.",
+    "Positive WS requires genuine same-account current signed producer with finite actual caller deadline/Clock provenance, stream epoch/gap handling and stale/reordered-event safety. No factory/runtime/config timeout producer is added here, and UNKNOWN cannot close B2.",
+    "Existing signed-read and WS tests encode old response fixtures/deprecated expectations. Keep original bytes/assertions until actual native RED and owner disposition; source AST equality does not qualify changed dependencies. New causal23 selectors must baseline on old APIs; new margin_facts-only case cannot fabricate a missing-API causal baseline.",
+    "Final tracked coordination/config/generated deltas must be counted with this goal against CORE400. Current independently measured231 excludes future coordination; combined broader B2 debt cannot be hidden by this bounded producer disposition.",
+    "Native baseline/repair, affected original adapter and architecture checks, current full authoritative gates, exact committed source/archive identity, verified merge, deployment/release and full5/6 remain OPEN. No native tests, gates, imports of tests, credentials, model/exchange calls or tracked edits were performed by reviewer."
+  ],
+  "phase_accepted": false
+}

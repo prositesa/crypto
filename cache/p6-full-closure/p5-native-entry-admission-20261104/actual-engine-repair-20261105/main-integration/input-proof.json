@@ -1,0 +1,51 @@
+{
+  "origin_main": "33151340e5d73554a7a54dda521c5dd92e8d6b00",
+  "before": "4643d470be757841da4b232bcbaa97cf6d69cf9b",
+  "critical_pins_unchanged": {
+    "src/trader/execution/engine.py": "8ecfc98d4a5cddbe1c6d2197abdcb64ed80faaf6b7a38d6f6202cd60436dd505",
+    "src/trader/risk/engine.py": "bf23d628f6437b6c774e67624bdf7ccf05c6b11f0e9a3c4936053c571c940f0a",
+    "src/trader/store/repos/risk_publication.py": "55f6011db52f0b962fd27f4d9f108ec01880d17a2a419cdf60d6ee65ae0d0ab3",
+    "tests/unit/service/test_actual_entry_engine.py": "71ef54f7756c59cbb9e9b54ced31599e8f4bc43698b69902453052d660fd1f53"
+  },
+  "delta": [
+    "docs/HANDOFF.md",
+    "docs/spec/readme-answers.md",
+    "src/trader/adapters/bybit/outcomes.py",
+    "src/trader/adapters/okx/outcomes.py",
+    "tests/unit/adapters/test_write_code_additions.py"
+  ],
+  "configuration_grants_plans_packages": "NO changes",
+  "new7_reuse": "All inputs on genuine seven unchanged, plan/sender DATA fixtures unchanged; added adapter classifications not invoked by these DATA cases. No seven rerun.",
+  "affected_old_modules": [
+    "tests/unit/execution/test_native_tx1.py",
+    "tests/unit/execution/test_reservations_handoff.py",
+    "tests/unit/execution/test_native_oms_outcome.py",
+    "tests/unit/risk/test_prepared_entry_leases.py",
+    "tests/unit/execution/test_engine.py",
+    "tests/unit/execution/test_engine_preconditions.py",
+    "tests/unit/execution/test_write_outcome.py",
+    "tests/unit/adapters/test_write_code_additions.py"
+  ],
+  "architecture_files": [
+    "tests/architecture/test_ctl_risk_scope.py",
+    "tests/architecture/test_exec_static.py",
+    "tests/architecture/test_import_contracts.py",
+    "tests/architecture/test_import_contracts_mv.py",
+    "tests/architecture/test_import_contracts_sb.py",
+    "tests/architecture/test_plans_static.py",
+    "tests/architecture/test_process_boundaries.py",
+    "tests/architecture/test_risk_static.py",
+    "tests/architecture/test_tripwires.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/architecture/test_working_limits_writers.py"
+  ],
+  "literal_AST_reserved_parameter_preflight": true,
+  "source_conflicts": "NONE; HANDOFF stages preserved before reconciliation; main coordination retained plus current own task",
+  "scope_debt": "Combined dependency SIZE_HELD; whole gate/finite sync-history/runtime/open",
+  "actual_scope": {
+    "vs_origin_main33151340": 705,
+    "vs_historical_daacc": 476,
+    "historical_premerge_own335": "not current integrated branch scope",
+    "status": "SIZE_HELD"
+  }
+}

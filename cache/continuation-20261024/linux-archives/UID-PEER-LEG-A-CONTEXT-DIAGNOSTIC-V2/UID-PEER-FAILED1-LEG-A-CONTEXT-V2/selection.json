@@ -1,0 +1,18 @@
+{
+  "head": "d4b680e834df99ea5768eb213dead469d03776de",
+  "command": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\UID-PEER-LEG-A-CONTEXT-DIAGNOSTIC-V2\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "UID-PEER-FAILED1-LEG-A-CONTEXT-V2",
+    "--",
+    "-p",
+    "scripts.uid_failure_context_diag",
+    "tests/unit/execution/test_native_oms_outcome.py::test_actual_sql_failure_rolls_back_order_h1_effects_and_all_financial_steps[fill]"
+  ],
+  "literal_node_names_preflighted": true
+}

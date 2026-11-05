@@ -1,0 +1,61 @@
+{
+  "schema": "same-uid-fullgate-db-write-diagnostic-assessment-v1",
+  "owner": "ROOT successor / win-naji",
+  "assessor": "Codex e11_integrated_review",
+  "source": "d4b680e834df99ea5768eb213dead469d03776de",
+  "tracked_source_pins_verified": {
+    "src/trader/store/journal_db.py": "b830f34faf0b43bcb6e16a703e7bbf667ec3931bd746fad2d643dd29b2008226",
+    "src/trader/store/writer_thread.py": "f2220c640c3e935731ce78ac45b12288583648f1e4ca66f045ddf29a1221ee56",
+    "scripts/linux_gate.py": "178b6c94c525a5b996c9fa0c0a6440eafa49ffa9ffb518865175609aed5e8107",
+    "scripts/linux_uid_peer_fixture.py": "b718e261e559014bdff83b4a0cf3cd88cbdbe5438bb67e78173fd928def4d222",
+    "tests/unit/execution/test_native_oms_outcome.py": "09df673329a000e47966d783b3fe6b05c90b222c300b529d39e02d88854721b5"
+  },
+  "actual_RED_preserved": {
+    "full_log_sha256": "3c9dddaf2b8135136b410552500a928c56579922bf6c7031321fe696bae9f750",
+    "legA": "47108PASS1FAIL+same allowed target-onlyskip",
+    "legB": "47109PASS+same allowed target-onlyskip",
+    "tools": "GREEN",
+    "failed_node": "tests/unit/execution/test_native_oms_outcome.py::test_actual_sql_failure_rolls_back_order_h1_effects_and_all_financial_steps[fill]",
+    "stage": "native_fill_rig journal.mark_sent\u2192DbJournal._io before test synthetic SQL-fault body",
+    "cause": "UNKNOWN; fixed DB_WRITE_FAILED is not evidence of timeout/SQLite/Store/environment cause"
+  },
+  "nonreproduction_limit": {
+    "saved_exact_node_run": "UID-PEER-FULL-FAILED1-DIAG",
+    "outcome": "1PASS/logb0841e5b, NONREPRODUCTION ONLY",
+    "important_environment_gap": "Saved rerun actually used legB, whereas original failure was legA. A={PYTHONUTF8:0,LC_ALL:C}, B={PYTHONUTF8:1,LANG:C.UTF-8,TZ:UTC}. Do not infer locale cause either; next exact diagnostic should use original A.",
+    "full_gate_status": "Still RED; do not replay/upgrade whole gate from this pass."
+  },
+  "hidden_exception_capability": {
+    "in_process": "raise SinkFailureError(...) from None sets suppressed printing but leaves underlying exception in __context__; explicit __cause__ is None. pytest_runtest_makereport receives CallInfo.excinfo.value while real exception/traceback objects still exist.",
+    "saved_reports": "Existing linux_gate PytestRecorder._failure uses longreprtext\u2192normalized lines/fingerprint; pytest_runtest_logreport sees only report representation. No live excinfo/__context__ chain is persisted. Current raw reports contain only SinkFailureError:DB_WRITE_FAILED, so underlying type cannot be recovered after old process exits.",
+    "CLI": "--full-trace changes traceback detail but does not unsuppress fromNone context. Avoid --showlocals/message/SQL/argv/environment/payload dumps. No existing gate option persists hidden context types."
+  },
+  "smallest_proposal_not_implemented": {
+    "stageA": "ONE ignored test-only plugin in a NEW frozen diagnostic overlay, no tracked changes or newPR. All d4b tracked bytes remain exact; add only scripts/db_write_diagnostic.py to overlay (not inside its pruned .cache). Original frozen archive stays untouched.",
+    "passive_hooks": "pytest_runtest_makereport hookwrapper yields normal pytest handling without changing reports/outcomes; on exact selected-node failure inspect call.excinfo.value.__context__/__cause__ with cycle/depth bounds and TYPE-only sanitization. Store a small record and print it via pytest_terminal_summary with an UNQUALIFIED prefix so existing runner log capture retains it. No production method/port monkeypatch.",
+    "safe_fields": [
+      "exact fixed node/phase",
+      "exception module+qualname ASCII-sanitized, no exception str/repr/args",
+      "__suppress_context__ bool and cause/context linkage",
+      "native integer errno/sqlite_errorcode only, no SQL/path/message",
+      "traceback code module/function identifiers only, no locals dump",
+      "native wait_timeout_ms from actual WriterThread.call traceback frame if present, clearly post-error snapshot not timing"
+    ],
+    "classification_nuance": "concurrent.futures.TimeoutError aliases builtin TimeoutError. To distinguish caller Future.result wait expiration from a TimeoutError originally raised in worker, inspect only traceback code origins (__get_result/_work/apply vs direct Future.result timeout raise), not type name alone. No actual owner-call elapsed time exists in saved traceback; do not invent it.",
+    "no_reproduction": "If selected case passes, emit no exception observed and preserve UNKNOWN cause; do not count diagnostic PASS as repair or retry until green."
+  },
+  "existing_runner_transport": {
+    "docker": "linux_gate.py pytest --leg A --label <diagnostic> -- -p scripts.db_write_diagnostic EXACT_NODE is supported: Docker inner forwards pytest extra args, and existing native UID broker validates fixed inner executable/mode prefix, not a router-style pytest option allowlist.",
+    "ignored_overlay": "Docker snapshot walks regular files except fixed pruned directories; .cache/_wf/.git are pruned, so a plugin merely left under .cache inside source will not load. Add the one plugin at overlay scripts/ while the entire overlay itself remains in canonical ignored evidence.",
+    "wrapper_caveat": "Existing run_pinned_linux helper treats each argv element as a literal path selector, so it cannot accept -p unchanged. Root should keep AST/parametrize preflight for EXACT_NODE and pass controlled plugin options separately through unchanged official CLI; record all original source/archive and sole diagnostic-addition identities before/after. No runner source modification required.",
+    "router": "Official router-pytest explicitly refuses -p and nonallowlisted flags. Do not widen/bypass it or manually execute tests in product container. Initial full failure is DockerA, so this minimal diagnostic needs no ARM/router/plugin transport change."
+  },
+  "optional_stageB_only_if_needed": {
+    "purpose": "Actual owner.call queue/work/return timings after passive type classification, without modifying original ports, return values, budgets or assertions.",
+    "mechanism": "Separate diagnostic-only passive sys.settrace/threading.settrace hook targeting ORIGINAL WriterThread.call/_work and DbJournal._io code objects. Disable line/opcode events; capture native start/end wall+thread CPU/thread id, call budget, sanitized exception event type, and correlate the actual operation code identity/span. Install before test-created worker threads, restore prior hooks in finally; if existing tracer/worker coverage cannot be preserved, report unavailable rather than replace silently.",
+    "seals": "Do not monkeypatch WriterThread.call/_work, DbJournal._io, executor submit, Future.result or operation callbacks: native method/source seals may reject wrappers and alter the tested path.",
+    "observation_limits": "Tracing perturbs scheduling and may induce/avoid timeout, so all timings/results remain DIAGNOSTIC UNQUALIFIED, not proof of old gate cause or latency acceptance. Return events alone do not prove success; exception events/tracebacks distinguish raised outcomes. Future state sampled at report time may be AFTER fixture drain and is not state at timeout. No Future.cancel, result-wait, late-commit suppression or direct pending/SQL bypass."
+  },
+  "exact_next_action": "Root decides smallest ignored passive hook/overlay and runs ONLY exact failed node once on originallegA under unchanged original timeout/assertions and source identity. Classify actual exception if observed, otherwise retain UNKNOWN/nonreproduction. Only then choose a causal product/fixture/environment repair and required affected checks; old gate stays RED. Do not cancel/restart current Gate119/Pure4d checks.",
+  "assessor_execution": "Read-only exact frozen source/report/CLI assessment. No plugin/code/test/PR created, no tests/gates/restarts, no tracked edits or current gate cancellation."
+}

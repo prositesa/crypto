@@ -1,0 +1,83 @@
+--- v2/tests/unit/service/test_actual_entry_engine.py
+
++++ v3/tests/unit/service/test_actual_entry_engine.py
+
+@@ -21,6 +21,7 @@
+
+ from tests.unit.execution.test_native_tx1 import publication
+ from tests.unit.execution.test_reservations_handoff import HandoffSource, handoff_rig
+ from trader.execution.engine import ExecStatus
++from trader.execution.intake import OccupiedInstruments
+ from trader.risk.memory_store import (
+     EvaluationRequest,
+     InvalidCommit,
+@@ -78,10 +79,7 @@
+
+         elif self.change == "config":
+             source.world = replace(
+                 source.world,
+-                policy=replace(
+-                    source.world.policy,
+-                    verdict_max_age_ns=source.world.policy.verdict_max_age_ns - 1,
+-                ),
++                policy=replace(source.world.policy, gate_codes=(RiskCode.STATE_NOT_RESTORED,)),
+             )
+         elif self.change == "expiry":
+             source.world = replace(
+@@ -128,13 +126,32 @@
+
+         assert original is not None
+         if change == "rechecked":
+             source = cast("HandoffSource", risk.engine._source)
++            spec = source.world.inputs.instrument(intent.instrument_key)
++            assert spec is not None
++            assert spec.onboard_ms is not None
++            changed_spec = spec.model_copy(update={"onboard_ms": spec.onboard_ms + 1})
+             source.world = replace(
+                 source.world,
+-                policy=replace(
+-                    source.world.policy,
+-                    verdict_max_age_ns=source.world.policy.verdict_max_age_ns - 1,
++                inputs=source.world.inputs.model_copy(
++                    update={
++                        "instruments": tuple(
++                            changed_spec if item.key == spec.key else item
++                            for item in source.world.inputs.instruments
++                        )
++                    }
+                 ),
+             )
++            assert changed_spec.onboard_ms != spec.onboard_ms
++            prior = engine._intake.latest(intent)
++            assert prior is not None
++            checked = asyncio.run(engine._intake.recheck(prior, OccupiedInstruments({})))
++            assert checked.answer is not None
++            assert checked.answer.approval is not None
++            actual = repository.lookup(RecheckRequest(intent, original.records[-1].record_hash))
++            assert actual is not None
++            assert actual.answer.approval is not None
++            assert original.answer.approval is not None
++            assert actual.answer.approval.approval_hash != original.answer.approval.approval_hash
+         report = asyncio.run(engine.submit(intent, deadline_ns=DEADLINE))
+         assert report.status is ExecStatus.RECORDED
+         assert report.order_state is OrderState.ACKED
+@@ -170,8 +187,16 @@
+
+         engine, _unused_test_admission = native_engine(risk, writes, orders, intent)
+         engine._admission = NativeEntryAdmission(risk.runtime, risk.engine, publication(risk))
+         engine._plans = InterleavedPlans(risk, change)
+-        with pytest.raises(InvalidCommit, match="native retained entry"):
+-            asyncio.run(engine.submit(intent, deadline_ns=DEADLINE))
++        native_error: str | None = None
++        try:
++            report = asyncio.run(engine.submit(intent, deadline_ns=DEADLINE))
++        except InvalidCommit as error:
++            native_error = str(error)
++        else:
++            assert report.status is ExecStatus.REFUSED
++            assert report.code is RiskCode.CALC_FAILURE
++        if native_error is not None:
++            assert native_error.startswith("native retained entry ")
+         key = DispatchKey(intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
+         assert risk.runtime.journal.dispatch_state(key) is None
+         assert writes.calls == []

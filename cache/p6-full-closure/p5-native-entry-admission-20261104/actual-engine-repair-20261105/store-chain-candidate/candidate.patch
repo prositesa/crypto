@@ -1,0 +1,57 @@
+diff --git "a/C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-native-entry-admission-20261104\\actual-engine-repair-20261105\\store-chain-candidate\\original\\src\\trader\\store\\repos\\risk_publication.py" "b/C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-native-entry-admission-20261104\\actual-engine-repair-20261105\\store-chain-candidate\\candidate\\src\\trader\\store\\repos\\risk_publication.py"
+index 92e35c7bf..bd83245b6 100644
+--- "a/C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-native-entry-admission-20261104\\actual-engine-repair-20261105\\store-chain-candidate\\original\\src\\trader\\store\\repos\\risk_publication.py"
++++ "b/C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-native-entry-admission-20261104\\actual-engine-repair-20261105\\store-chain-candidate\\candidate\\src\\trader\\store\\repos\\risk_publication.py"
+@@ -43,7 +43,12 @@ from trader.risk.durable_state import (
+     is_step_body,
+     prepare_step,
+ )
+-from trader.risk.memory_store import DecisionReceipt, EvaluationRequest
++from trader.risk.memory_store import (
++    DecisionReceipt,
++    EvaluationRequest,
++    RecheckRequest,
++    _recheck_key,
++)
+ from trader.store.audit_db import AuditContext, AuditLog, now
+ from trader.store.connection import WriterConnection
+ from trader.store.journal_db import key_text
+@@ -521,7 +526,8 @@ class RiskPublicationRepository:
+         head: FinancialHead,
+     ) -> DecisionReceipt:
+         key = (intent.book, intent.intent_id)
+-        receipt = dict(decided.receipts).get(key) if decided is not None else None
++        pending = dict(decided.receipts) if decided is not None else {}
++        receipt = pending.get(key)
+         if receipt is None:
+             receipt = head.receipts.get(key)
+         if (
+@@ -531,7 +537,27 @@ class RiskPublicationRepository:
+             or type(receipt.records[-1]) is not RiskCheckRecord
+         ):
+             raise AuditWriteError("DB_FINANCIAL_TX1_NATIVE_RECEIPT_REQUIRED")
+-        return receipt
++        seen: set[str] = set()
++        while True:
++            parent = receipt.records[-1].record_hash
++            if parent in seen:
++                raise AuditWriteError("DB_FINANCIAL_TX1_NATIVE_RECEIPT_REQUIRED")
++            seen.add(parent)
++            key = _recheck_key(intent, parent)
++            following = pending.get(key)
++            if following is None:
++                following = head.receipts.get(key)
++            if following is None:
++                return receipt
++            if (
++                type(following.request) is not RecheckRequest
++                or following.request.intent != intent
++                or following.request.prior_record_hash != parent
++                or following.request_content != receipt.request_content
++                or type(following.records[-1]) is not RiskCheckRecord
++            ):
++                raise AuditWriteError("DB_FINANCIAL_TX1_NATIVE_RECEIPT_REQUIRED")
++            receipt = following
+ 
+     @staticmethod
+     def _entry_final(

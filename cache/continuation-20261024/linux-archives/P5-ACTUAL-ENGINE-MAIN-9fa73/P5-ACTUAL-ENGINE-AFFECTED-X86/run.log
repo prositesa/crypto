@@ -1,0 +1,193 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/execution/test_native_tx1.py tests/unit/execution/test_reservations_handoff.py tests/unit/execution/test_native_oms_outcome.py tests/unit/risk/test_prepared_entry_leases.py tests/unit/execution/test_engine.py tests/unit/execution/test_engine_preconditions.py tests/unit/execution/test_write_outcome.py tests/unit/adapters/test_write_code_additions.py tests/architecture/test_ctl_risk_scope.py tests/architecture/test_exec_static.py tests/architecture/test_import_contracts.py tests/architecture/test_import_contracts_mv.py tests/architecture/test_import_contracts_sb.py tests/architecture/test_plans_static.py tests/architecture/test_process_boundaries.py tests/architecture/test_risk_static.py tests/architecture/test_tripwires.py tests/architecture/test_venue_static.py tests/architecture/test_working_limits_writers.py
+.F.........F............................................................ [  4%]
+........................................................................ [  8%]
+........................................................................ [ 12%]
+........................................................................ [ 17%]
+........................................................................ [ 21%]
+........................................................................ [ 25%]
+........................................................................ [ 29%]
+........................................................................ [ 34%]
+........................................................................ [ 38%]
+........................................................................ [ 42%]
+........................................................................ [ 46%]
+........................................................................ [ 51%]
+........................................................................ [ 55%]
+........................................................................ [ 59%]
+........................................................................ [ 64%]
+........................................................................ [ 68%]
+........................................................................ [ 72%]
+........................................................................ [ 76%]
+........................................................................ [ 81%]
+........................................................................ [ 85%]
+........................................................................ [ 89%]
+........................................................................ [ 93%]
+........................................................................ [ 98%]
+..............................                                           [100%]
+=================================== FAILURES ===================================
+_______ test_twenty_actual_concurrent_preparations_publish_one_dispatch ________
+
+tmp_path = PosixPath('/scratch/basetemp/test_twenty_actual_concurrent_0')
+
+    def test_twenty_actual_concurrent_preparations_publish_one_dispatch(tmp_path: Path) -> None:
+        with handoff_rig(tmp_path) as current:
+            service = publication(current)
+            initial = counts(current)
+    
+            async def submit() -> EntryCommitted:
+                async with current.engine.prepare_entry(current.world.intents[0]) as prepared:
+                    key = DispatchKey(prepared.intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
+                    retained = service.retained(prepared, key)
+                    result = service.commit(prepared, retained or dispatch_data(prepared))
+                    assert isinstance(result, EntryCommitted)
+                    return result
+    
+            async def run() -> tuple[EntryCommitted, ...]:
+                return tuple(await asyncio.gather(*(submit() for _ in range(20))))
+    
+>           results = asyncio.run(run())
+                      ^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_native_tx1.py:171: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_tx1.py:169: in run
+    return tuple(await asyncio.gather(*(submit() for _ in range(20))))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_tx1.py:161: in submit
+    async with current.engine.prepare_entry(current.world.intents[0]) as prepared:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/engine.py:892: in prepare_entry
+    root = await self._retained_entry_root(original, known)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.risk.engine.RiskEngine object at 0x77902527ead0>
+original = TradeIntent(book=<RiskBook.LIVE: 'LIVE'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f...None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000)
+known = DecisionReceipt(request=EvaluationRequest(intent=TradeIntent(book=<RiskBook.LIVE: 'LIVE'>, origin=<IntentOrigin.MANUAL... prior_holds=(), available_native=Decimal('10000'), held_native=Fraction(0, 1), total_native=Fraction(4140069, 50000)))
+
+    async def _retained_entry_root(self, original: TradeIntent, known: DecisionReceipt) -> object:
+        """Read-only current-input check before pinning a retained receipt for native TX1."""
+        repository = self._repository
+        bound = self._prior(original, known.answer)
+        if bound is None:
+            raise InvalidCommit("native retained entry lost its exact receipt")
+        for _attempt in range(_ATTEMPTS):
+            read = await self._reread(original, bound[1])
+            if not isinstance(read, _Reading):
+>               raise InvalidCommit("native retained entry cannot revalidate current inputs")
+E               trader.risk.memory_store.InvalidCommit: native retained entry cannot revalidate current inputs
+
+src/trader/risk/engine.py:941: InvalidCommit
+___ test_restart_reuses_actual_committed_native_tx1_without_fresh_authority ____
+
+tmp_path = PosixPath('/scratch/basetemp/test_restart_reuses_actual_com0')
+
+    def test_restart_reuses_actual_committed_native_tx1_without_fresh_authority(tmp_path: Path) -> None:
+        with handoff_rig(tmp_path) as current:
+            service = publication(current)
+    
+            async def first() -> EntryCommitted:
+                async with current.engine.prepare_entry(current.world.intents[0]) as prepared:
+                    result = service.commit(prepared, dispatch_data(prepared))
+                    assert isinstance(result, EntryCommitted)
+                    return result
+    
+            original = asyncio.run(first())
+            retained = current.durable.repository.financial_snapshot()
+            before = counts(current)
+            current.runtime.close()
+            later = ExecutionStoreRuntime(
+                ManualClock(current.world.inputs.now_utc_ns), journal_timeout_ms=500
+            )
+            try:
+                later.open_writer(
+                    core_database_settings(tmp_path, busy_timeout_ms=500), wait_for_dead_holder=True
+                )
+                financial = DurableRiskPublication(
+                    later.journal.owner,
+                    states=(current.world.state,),
+                    ledgers=(empty_ledger(RiskBook.LIVE),),
+                    clock_config=clock_config(current.world),
+                )
+                engine = RiskEngine(
+                    financial.repository,
+                    HandoffSource(current.world, financial.repository),
+                    release_sha256=RELEASE,
+                )
+                successor = NativeEntryPublication(engine, financial, later.intents)
+                assert RepositoryClock(financial.repository).now_utc_ns() is None
+    
+                async def replay() -> EntryCommitted:
+                    async with engine.prepare_entry(current.world.intents[0]) as prepared:
+                        key = DispatchKey(prepared.intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
+                        record = successor.retained(prepared, key)
+                        assert record == original.dispatch
+                        result = successor.commit(prepared, record)
+                        assert isinstance(result, EntryCommitted)
+                        return result
+    
+>               again = asyncio.run(replay())
+                        ^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_native_tx1.py:339: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/execution/test_native_tx1.py:331: in replay
+    async with engine.prepare_entry(current.world.intents[0]) as prepared:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/engine.py:892: in prepare_entry
+    root = await self._retained_entry_root(original, known)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.risk.engine.RiskEngine object at 0x779023f934d0>
+original = TradeIntent(book=<RiskBook.LIVE: 'LIVE'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f...None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000)
+known = DecisionReceipt(request=EvaluationRequest(intent=TradeIntent(book=<RiskBook.LIVE: 'LIVE'>, origin=<IntentOrigin.MANUAL... prior_holds=(), available_native=Decimal('10000'), held_native=Fraction(0, 1), total_native=Fraction(4140069, 50000)))
+
+    async def _retained_entry_root(self, original: TradeIntent, known: DecisionReceipt) -> object:
+        """Read-only current-input check before pinning a retained receipt for native TX1."""
+        repository = self._repository
+        bound = self._prior(original, known.answer)
+        if bound is None:
+            raise InvalidCommit("native retained entry lost its exact receipt")
+        for _attempt in range(_ATTEMPTS):
+            read = await self._reread(original, bound[1])
+            if not isinstance(read, _Reading):
+>               raise InvalidCommit("native retained entry cannot revalidate current inputs")
+E               trader.risk.memory_store.InvalidCommit: native retained entry cannot revalidate current inputs
+
+src/trader/risk/engine.py:941: InvalidCommit
+=========================== short test summary info ============================
+FAILED tests/unit/execution/test_native_tx1.py::test_twenty_actual_concurrent_preparations_publish_one_dispatch
+FAILED tests/unit/execution/test_native_tx1.py::test_restart_reuses_actual_committed_native_tx1_without_fresh_authority
+2 failed, 1684 passed in 972.98s (0:16:12)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-05T01:57:20.304327+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 228976, "steps": {"snapshot": {"exit": 0, "seconds": 26.4, "tail": "{\"files\": 2048, \"directories\": 183, \"skipped\": 0}", "files": 2048, "directories": 183, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 975.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 1684}, "deselected": 0, "failures": [{"id": "tests/unit/execution/test_native_tx1.py::test_twenty_actual_concurrent_preparations_publish_one_dispatch", "kind": "failed", "fingerprint": "ecdedd70524aa6f82913f13acea809df6cc26b1bd94f76d938d0f011823a6751", "lines": ["E               trader.risk.memory_store.InvalidCommit: native retained entry cannot revalidate current inputs"]}, {"id": "tests/unit/execution/test_native_tx1.py::test_restart_reuses_actual_committed_native_tx1_without_fresh_authority", "kind": "failed", "fingerprint": "ecdedd70524aa6f82913f13acea809df6cc26b1bd94f76d938d0f011823a6751", "lines": ["E               trader.risk.memory_store.InvalidCommit: native retained entry cannot revalidate current inputs"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/execution/test_native_tx1.py::test_twenty_actual_concurrent_preparations_publish_one_dispatch
+  - failed: tests/unit/execution/test_native_tx1.py::test_restart_reuses_actual_committed_native_tx1_without_fresh_authority
+RED P5-ACTUAL-ENGINE-AFFECTED-X86: pytest-B: 3 finding(s)

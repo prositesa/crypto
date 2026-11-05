@@ -1,0 +1,16 @@
+{
+ "label": "P5-ACTUAL-ENGINE-REMEDY7-ARM",
+ "run": "run-0001",
+ "head": "unknown",
+ "failures": [
+  {
+   "id": "tests/unit/service/test_actual_entry_engine.py::test_actual_engine_dispatches_the_exact_latest_rechecked_receipt_after_planning[rechecked]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "89e9cc835b6f008d883bc27fe4f8f08c12f620dea5ff41afa45fd4277c7e6646",
+   "lines": [
+    "E           trader_domain.risk_ports.AuditWriteError: DB_FINANCIAL_TX1_NATIVE_DISPATCH_REFUSED"
+   ]
+  }
+ ]
+}

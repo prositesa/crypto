@@ -1,0 +1,39 @@
+[
+  {
+    "args": [
+      "-m",
+      "ruff",
+      "check",
+      "--no-cache",
+      "src/trader/store/repos/risk_publication.py"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "--no-cache",
+      "src/trader/store/repos/risk_publication.py"
+    ],
+    "exit": 0,
+    "stdout": "1 file already formatted\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "-m",
+      "mypy",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-native-entry-admission-20261104\\actual-engine-repair-20261105\\store-chain-candidate\\mypy-cache",
+      "src/trader/store/repos/risk_publication.py"
+    ],
+    "exit": 0,
+    "stdout": "Success: no issues found in 1 source file\n",
+    "stderr": ""
+  }
+]

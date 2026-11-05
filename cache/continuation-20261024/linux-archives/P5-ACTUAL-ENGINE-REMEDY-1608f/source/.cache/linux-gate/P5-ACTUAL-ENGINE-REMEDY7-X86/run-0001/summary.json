@@ -1,0 +1,53 @@
+{
+ "label": "P5-ACTUAL-ENGINE-REMEDY7-X86",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/service/test_actual_entry_engine.py::test_actual_engine_dispatches_the_exact_latest_rechecked_receipt_after_planning[rechecked]"
+ ],
+ "started_utc": "2026-11-05T01:17:55.225050+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 163400,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 35.3,
+   "tail": "{\"files\": 2047, \"directories\": 183, \"skipped\": 0}",
+   "files": 2047,
+   "directories": 183,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 40.1,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 6
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_actual_entry_engine.py::test_actual_engine_dispatches_the_exact_latest_rechecked_receipt_after_planning[rechecked]",
+      "kind": "failed",
+      "fingerprint": "89e9cc835b6f008d883bc27fe4f8f08c12f620dea5ff41afa45fd4277c7e6646",
+      "lines": [
+       "E           trader_domain.risk_ports.AuditWriteError: DB_FINANCIAL_TX1_NATIVE_DISPATCH_REFUSED"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

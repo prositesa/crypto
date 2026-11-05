@@ -1,0 +1,31 @@
+{
+  "schema": "passive-uid-context-diagnostic-v2-source-review-v1",
+  "reviewer": "Codex e11_integrated_review / win-naji",
+  "verdict": "CLOSED_BOUNDED_PASSIVE_DIAGNOSTIC_SOURCE_0_FINDINGS_SAFE_TO_RUN_EXACT_NODE_UNQUALIFIED",
+  "base_committed_source": "d4b680e834df99ea5768eb213dead469d03776de",
+  "original_manifest_files": 2046,
+  "overlay_files": 2047,
+  "original_manifest_pins_exact": true,
+  "known_gate_writer_journal_test_source_bytes_verified": true,
+  "sole_added_file": "scripts/uid_failure_context_diag.py",
+  "plugin_sha256": "198cda68aad6905b2c08cdea512a8e28a79def595b0dd97840a5e5f66576476e",
+  "runner_sha256": "63b3c654ef5682d2739b5b70428a3e0a2b38f927100e4b22327b349ee9633483",
+  "overlay_manifest_sha256": "93a8413019cd7f59d028bd8fe514e3307b3e5667477323a841cff6210345f355",
+  "overlay_archive_sha256": "6dea786134545936d1eacc8f8b5ee70278394a7aa9823c517997cd1e608b5237",
+  "reviewed_edges": [
+    "Native pytest hookwrapper yields default report handling first and never forces/gets/replaces its outcome, so firstresult ordering cannot skip passive wrapper observation.",
+    "Own extraction errors become constant DIAGNOSTIC_CAPTURE_FAILED; terminal formatting/reporting errors isolated. No arbitrary messages/args/locals/sql/dbpaths/budgets/results or production methods modified.",
+    "Bounded8events/6cause-context nodes and loop IDs; output only trusted-module native class metadata plus suppression boolean/phase. Unexpected formatting emits failure marker, not pytest report override.",
+    "Dedicated runner binds exact single original failed node and UNQUALIFIED authority; preserves selector AST/reserved-parameter preflight/source-before-after checks, only switches legB\u2192A and adds controlled-p option/result diagnostic flags.",
+    "Docker inner and native UID broker permit fixed inner pytest command with this extra plugin option; no router policy change. Plugin at overlay scripts path survives snapshot pruning and loads alongside existing gate plugin.",
+    "Original immutable d4b archive untouched; V1 remains preserved UNRUN, V2 overlay explicitly not pure committed source."
+  ],
+  "execution_condition": "Run ONLY exact test_actual_sql_failure_rolls_back_order_h1_effects_and_all_financial_steps[fill] on legA with these exact plugin/runner/overlay pins and unchanged native timeout/assertions. Require original source+archive identities before/after; preserve actual result and UNQUALIFIED terminal marker. No tests/native/gates executed by reviewer.",
+  "interpretation_limits": [
+    "Original full gate3c9ddd remains RED. Earlier exact-node legB1PASS is nonreproduction with different locale environment, not repair.",
+    "An empty observed array on PASS means no failure type observed; no cause concluded. Capture/report failure markers mean diagnostic unavailable, never substitute a default cause.",
+    "New type observation does not retroactively recover old process context. Builtin TimeoutError also aliases concurrent Future TimeoutError; type alone cannot establish caller wait vs worker-raised timeout or queue/CPU/SQLite latency. This passive version intentionally does not measure owner.call timings.",
+    "No owner native method wrapper, timeout increase, assertion change, Future cancellation, direct pending/SQL bypass, broad gate replay or current Gate119/Pure4d cancellation.",
+    "acceptance_exit in reused runner is process/source status only; explicit diagnostic_only and phase_accepted=false remain authoritative; no phase/merge/LIVE readiness from its PASS."
+  ]
+}

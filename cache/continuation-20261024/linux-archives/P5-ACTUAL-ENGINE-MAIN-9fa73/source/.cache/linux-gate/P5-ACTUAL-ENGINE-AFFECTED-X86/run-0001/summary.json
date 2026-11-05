@@ -1,0 +1,62 @@
+{
+ "label": "P5-ACTUAL-ENGINE-AFFECTED-X86",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/execution/test_native_tx1.py::test_twenty_actual_concurrent_preparations_publish_one_dispatch",
+  "failed: tests/unit/execution/test_native_tx1.py::test_restart_reuses_actual_committed_native_tx1_without_fresh_authority"
+ ],
+ "started_utc": "2026-11-05T01:57:20.304327+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 228976,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 26.4,
+   "tail": "{\"files\": 2048, \"directories\": 183, \"skipped\": 0}",
+   "files": 2048,
+   "directories": 183,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 975.9,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 1684
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/execution/test_native_tx1.py::test_twenty_actual_concurrent_preparations_publish_one_dispatch",
+      "kind": "failed",
+      "fingerprint": "ecdedd70524aa6f82913f13acea809df6cc26b1bd94f76d938d0f011823a6751",
+      "lines": [
+       "E               trader.risk.memory_store.InvalidCommit: native retained entry cannot revalidate current inputs"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_native_tx1.py::test_restart_reuses_actual_committed_native_tx1_without_fresh_authority",
+      "kind": "failed",
+      "fingerprint": "ecdedd70524aa6f82913f13acea809df6cc26b1bd94f76d938d0f011823a6751",
+      "lines": [
+       "E               trader.risk.memory_store.InvalidCommit: native retained entry cannot revalidate current inputs"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

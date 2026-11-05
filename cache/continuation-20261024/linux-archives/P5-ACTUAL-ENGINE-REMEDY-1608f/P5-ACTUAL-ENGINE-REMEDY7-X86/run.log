@@ -1,0 +1,163 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_actual_entry_engine.py
+.F.....                                                                  [100%]
+=================================== FAILURES ===================================
+_ test_actual_engine_dispatches_the_exact_latest_rechecked_receipt_after_planning[rechecked] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_engine_dispatches_1')
+change = 'rechecked'
+
+    @pytest.mark.parametrize("change", ["stable", "rechecked", "clock"])
+    def test_actual_engine_dispatches_the_exact_latest_rechecked_receipt_after_planning(
+        tmp_path: Path, change: str
+    ) -> None:
+        with handoff_rig(tmp_path, requested_leverage=1) as risk:
+            clock = cast("ManualClock", risk.runtime.clock)
+            clock.advance_ns(START_MONO)
+            clock.step_utc_ns(-START_MONO)
+            intent = risk.world.intents[0]
+            orders = Orders(risk.runtime.journal, OrderState.SENT)
+            writes = AnsweringWrites(
+                VenueScope(book=intent.book, venue_id=venue_of(intent.venue), segment=intent.venue),
+                OutcomeClass.ACCEPTED,
+                snapshot_of(orders, OrderStatus.NEW),
+            )
+            engine, _unused_test_admission = native_engine(risk, writes, orders, intent)
+            engine._admission = NativeEntryAdmission(risk.runtime, risk.engine, publication(risk))
+            plans = InterleavedPlans(risk, change)
+            engine._plans = plans
+            repository = risk.durable.repository
+            original = repository.lookup(EvaluationRequest(intent))
+            assert original is not None
+            if change == "rechecked":
+                source = cast("HandoffSource", risk.engine._source)
+                spec = source.world.inputs.instrument(intent.instrument_key)
+                assert spec is not None
+                assert spec.onboard_ms is not None
+                changed_spec = spec.model_copy(update={"onboard_ms": spec.onboard_ms + 1})
+                source.world = replace(
+                    source.world,
+                    inputs=source.world.inputs.model_copy(
+                        update={
+                            "instruments": tuple(
+                                changed_spec if item.key == spec.key else item
+                                for item in source.world.inputs.instruments
+                            )
+                        }
+                    ),
+                )
+                assert changed_spec.onboard_ms != spec.onboard_ms
+                prior = engine._intake.latest(intent)
+                assert prior is not None
+                checked = asyncio.run(engine._intake.recheck(prior, OccupiedInstruments({})))
+                assert checked.answer is not None
+                assert checked.answer.approval is not None
+                actual = repository.lookup(RecheckRequest(intent, original.records[-1].record_hash))
+                assert actual is not None
+                assert actual.answer.approval is not None
+                assert original.answer.approval is not None
+                assert actual.answer.approval.approval_hash != original.answer.approval.approval_hash
+>           report = asyncio.run(engine.submit(intent, deadline_ns=DEADLINE))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/service/test_actual_entry_engine.py:155: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+src/trader/execution/engine.py:598: in submit
+    refused = self._commit(admitted, approved, stored)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/execution/engine.py:612: in _commit
+    code = admitted.commit(record)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/entry_admission.py:77: in commit
+    return self._publish(record)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/entry_admission.py:69: in _publish
+    result = self._owner._commit(self._prepared, record)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/entry_publication.py:96: in commit
+    return self._repository.commit_entry(prepared, record, event)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/durable_repository.py:740: in commit_entry
+    return self._commit_known_entry(prepared, base, copied_record, event)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/durable_repository.py:706: in _commit_known_entry
+    self._store.publish_entry(
+src/trader/risk/durable_repository.py:211: in publish_entry
+    self._publish_entry(self._writer, parent, decision, dispatch, intent, record, event)
+src/trader/store/repos/risk_publication.py:669: in publish_entry
+    original_writer.call(write)
+src/trader/store/writer_thread.py:88: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:70: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/risk_publication.py:613: in write
+    final, dispatched = self._entry_final(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+receipt = DecisionReceipt(request=EvaluationRequest(intent=TradeIntent(book=<RiskBook.LIVE: 'LIVE'>, origin=<IntentOrigin.MANUAL... prior_holds=(), available_native=Decimal('10000'), held_native=Fraction(0, 1), total_native=Fraction(4140069, 50000)))
+proposed = StepBase(head='bfb35e697cdb3ef05a65c183f0e0be4b21ce3c449217376763613ba2c523b8f1', revision=3, states=(RiskState(book=<...}, reservations={'rsv_19f8f66bcbad8b91fc1569b78224441065640fac': 0, 'rsv_cdb488115503e69f39bbcbdb0ca5d0a5ca6004c2': 1})
+dispatch = FinancialStep(step=1, parent='718880b4d17b29a5def17ea03046a813dc2b7f28b8c8ccd9e76bff0218d082a3', revision=4, head='bfb...b6a7e839031c152acf37ea94f7f38cdc1e2efa6c886ebbced8c'),), expired_at_ns=None, conflicts=())),), receipts=(), records=())
+parent = '718880b4d17b29a5def17ea03046a813dc2b7f28b8c8ccd9e76bff0218d082a3'
+record = DispatchRecord(key=DispatchKey(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>...256='ac11d9591c855b6a7e839031c152acf37ea94f7f38cdc1e2efa6c886ebbced8c', tx2_boot_id='boot-e11-engine', sign_ts_ms=None)
+event = ReservationEvent(kind=<ReservationEventKind.DISPATCH: 'DISPATCH'>, event_id='1d79d433602b675aec2c9de7a73083029d521f417...7EDGXR5YZNP0AVDSVJG1'), units=None, evidence_sha256='ac11d9591c855b6a7e839031c152acf37ea94f7f38cdc1e2efa6c886ebbced8c')
+
+    @staticmethod
+    def _entry_final(
+        receipt: DecisionReceipt,
+        proposed: StepBase,
+        dispatch: FinancialStep | None,
+        parent: str,
+        record: DispatchRecord | None,
+        event: ReservationEvent | None,
+    ) -> tuple[ReservationLedger, PreparedStep | None]:
+        """The ledger after the dispatch fact (the original H1 transition, step-checked) and
+        that check of the dispatch step against ``proposed`` (None: no dispatch step)."""
+        approval = receipt.answer.approval
+        if approval is None:
+            if record is not None or event is not None or dispatch is not None:
+                raise AuditWriteError("DB_FINANCIAL_TX1_REFUSED_ENTRY")
+            return proposed.ledger, None
+        if (
+            record is None
+            or type(event) is not ReservationEvent
+            or event.kind is not ReservationEventKind.DISPATCH
+            or approval.reservation_id is None
+        ):
+            raise AuditWriteError("DB_FINANCIAL_TX1_NATIVE_DISPATCH_REQUIRED")
+        step = mark_dispatched(proposed.ledger, approval.reservation_id, event)
+        if step.faults or not (step.changed or step.duplicate):
+>           raise AuditWriteError("DB_FINANCIAL_TX1_NATIVE_DISPATCH_REFUSED")
+E           trader_domain.risk_ports.AuditWriteError: DB_FINANCIAL_TX1_NATIVE_DISPATCH_REFUSED
+
+src/trader/store/repos/risk_publication.py:561: AuditWriteError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_actual_entry_engine.py::test_actual_engine_dispatches_the_exact_latest_rechecked_receipt_after_planning[rechecked]
+1 failed, 6 passed in 37.85s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-05T01:17:55.225050+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 163400, "steps": {"snapshot": {"exit": 0, "seconds": 35.3, "tail": "{\"files\": 2047, \"directories\": 183, \"skipped\": 0}", "files": 2047, "directories": 183, "skipped": 0}, "install": {"exit": 0, "seconds": 2.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 40.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 6}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_actual_entry_engine.py::test_actual_engine_dispatches_the_exact_latest_rechecked_receipt_after_planning[rechecked]", "kind": "failed", "fingerprint": "89e9cc835b6f008d883bc27fe4f8f08c12f620dea5ff41afa45fd4277c7e6646", "lines": ["E           trader_domain.risk_ports.AuditWriteError: DB_FINANCIAL_TX1_NATIVE_DISPATCH_REFUSED"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/service/test_actual_entry_engine.py::test_actual_engine_dispatches_the_exact_latest_rechecked_receipt_after_planning[rechecked]
+RED P5-ACTUAL-ENGINE-REMEDY7-X86: pytest-B: 2 finding(s)

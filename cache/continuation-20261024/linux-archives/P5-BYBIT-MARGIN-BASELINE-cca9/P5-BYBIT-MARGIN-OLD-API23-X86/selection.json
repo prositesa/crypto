@@ -1,0 +1,20 @@
+{
+  "head": "cca9b7b8935393ec435a6d19a6bdb75166ccb7b4",
+  "command": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-BYBIT-MARGIN-BASELINE-cca9\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P5-BYBIT-MARGIN-OLD-API23-X86",
+    "--",
+    "tests/unit/adapters/bybit/test_bybit_position_margin.py::test_unified_rest_margin_comes_from_actual_account_read_not_deprecated_position_mode",
+    "tests/unit/adapters/bybit/test_bybit_position_margin.py::test_unknown_classic_portfolio_or_malformed_account_never_defaults_to_cross",
+    "tests/unit/adapters/bybit/test_bybit_position_margin.py::test_failed_actual_account_read_does_not_publish_a_position_snapshot",
+    "tests/unit/adapters/bybit/test_bybit_position_margin.py::test_repeated_rest_reads_refresh_the_actual_account_mode_without_cached_default",
+    "tests/unit/adapters/bybit/test_bybit_position_margin.py::test_stream_without_current_account_facts_never_guesses_mode_or_isolated_wallet"
+  ],
+  "literal_node_names_preflighted": true
+}

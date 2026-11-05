@@ -1,0 +1,588 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/adapters/bybit/test_bybit_position_margin.py::test_unified_rest_margin_comes_from_actual_account_read_not_deprecated_position_mode tests/unit/adapters/bybit/test_bybit_position_margin.py::test_unknown_classic_portfolio_or_malformed_account_never_defaults_to_cross tests/unit/adapters/bybit/test_bybit_position_margin.py::test_failed_actual_account_read_does_not_publish_a_position_snapshot tests/unit/adapters/bybit/test_bybit_position_margin.py::test_repeated_rest_reads_refresh_the_actual_account_mode_without_cached_default tests/unit/adapters/bybit/test_bybit_position_margin.py::test_stream_without_current_account_facts_never_guesses_mode_or_isolated_wallet
+FFFFFFFFFFFFFFFFFFFF...                                                  [100%]
+=================================== FAILURES ===================================
+_ test_unified_rest_margin_comes_from_actual_account_read_not_deprecated_position_mode[ISOLATED_MARGIN-0-ISOLATED-3] _
+
+status = 3, mode = 'ISOLATED_MARGIN', deprecated = 0
+expected = <MarginType.ISOLATED: 'ISOLATED'>
+
+    @pytest.mark.parametrize("status", [3, 4, 5, 6])
+    @pytest.mark.parametrize(
+        ("mode", "deprecated", "expected"),
+        [("ISOLATED_MARGIN", 0, MarginType.ISOLATED), ("REGULAR_MARGIN", 1, MarginType.CROSSED)],
+    )
+    def test_unified_rest_margin_comes_from_actual_account_read_not_deprecated_position_mode(
+        status: int,
+        mode: str,
+        deprecated: int,
+        expected: MarginType,
+    ) -> None:
+        reader = reader_for({"unifiedMarginStatus": status, "marginMode": mode}, trade_mode=deprecated)
+        result = asyncio.run(recon(reader).positions(None, deadline_ns=DEADLINE))
+        assert result.snapshot is not None
+>       assert result.snapshot[0].margin_type is expected
+E       AssertionError: assert <MarginType.CROSSED: 'CROSSED'> is <MarginType.ISOLATED: 'ISOLATED'>
+E        +  where <MarginType.CROSSED: 'CROSSED'> = VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.125'), qty_unit=<QuantityUnit.BASE: 'BASE'>, entry_price=Decimal('100'), mark_price=Decimal('101'), liquidation_price=Decimal('50'), leverage=5, margin_type=<MarginType.CROSSED: 'CROSSED'>, margin_asset='USDT', unrealized_pnl=Decimal('0'), update_time_ms=1790000000000).margin_type
+
+tests/unit/adapters/bybit/test_bybit_position_margin.py:54: AssertionError
+_ test_unified_rest_margin_comes_from_actual_account_read_not_deprecated_position_mode[ISOLATED_MARGIN-0-ISOLATED-4] _
+
+status = 4, mode = 'ISOLATED_MARGIN', deprecated = 0
+expected = <MarginType.ISOLATED: 'ISOLATED'>
+
+    @pytest.mark.parametrize("status", [3, 4, 5, 6])
+    @pytest.mark.parametrize(
+        ("mode", "deprecated", "expected"),
+        [("ISOLATED_MARGIN", 0, MarginType.ISOLATED), ("REGULAR_MARGIN", 1, MarginType.CROSSED)],
+    )
+    def test_unified_rest_margin_comes_from_actual_account_read_not_deprecated_position_mode(
+        status: int,
+        mode: str,
+        deprecated: int,
+        expected: MarginType,
+    ) -> None:
+        reader = reader_for({"unifiedMarginStatus": status, "marginMode": mode}, trade_mode=deprecated)
+        result = asyncio.run(recon(reader).positions(None, deadline_ns=DEADLINE))
+        assert result.snapshot is not None
+>       assert result.snapshot[0].margin_type is expected
+E       AssertionError: assert <MarginType.CROSSED: 'CROSSED'> is <MarginType.ISOLATED: 'ISOLATED'>
+E        +  where <MarginType.CROSSED: 'CROSSED'> = VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.125'), qty_unit=<QuantityUnit.BASE: 'BASE'>, entry_price=Decimal('100'), mark_price=Decimal('101'), liquidation_price=Decimal('50'), leverage=5, margin_type=<MarginType.CROSSED: 'CROSSED'>, margin_asset='USDT', unrealized_pnl=Decimal('0'), update_time_ms=1790000000000).margin_type
+
+tests/unit/adapters/bybit/test_bybit_position_margin.py:54: AssertionError
+_ test_unified_rest_margin_comes_from_actual_account_read_not_deprecated_position_mode[ISOLATED_MARGIN-0-ISOLATED-5] _
+
+status = 5, mode = 'ISOLATED_MARGIN', deprecated = 0
+expected = <MarginType.ISOLATED: 'ISOLATED'>
+
+    @pytest.mark.parametrize("status", [3, 4, 5, 6])
+    @pytest.mark.parametrize(
+        ("mode", "deprecated", "expected"),
+        [("ISOLATED_MARGIN", 0, MarginType.ISOLATED), ("REGULAR_MARGIN", 1, MarginType.CROSSED)],
+    )
+    def test_unified_rest_margin_comes_from_actual_account_read_not_deprecated_position_mode(
+        status: int,
+        mode: str,
+        deprecated: int,
+        expected: MarginType,
+    ) -> None:
+        reader = reader_for({"unifiedMarginStatus": status, "marginMode": mode}, trade_mode=deprecated)
+        result = asyncio.run(recon(reader).positions(None, deadline_ns=DEADLINE))
+        assert result.snapshot is not None
+>       assert result.snapshot[0].margin_type is expected
+E       AssertionError: assert <MarginType.CROSSED: 'CROSSED'> is <MarginType.ISOLATED: 'ISOLATED'>
+E        +  where <MarginType.CROSSED: 'CROSSED'> = VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.125'), qty_unit=<QuantityUnit.BASE: 'BASE'>, entry_price=Decimal('100'), mark_price=Decimal('101'), liquidation_price=Decimal('50'), leverage=5, margin_type=<MarginType.CROSSED: 'CROSSED'>, margin_asset='USDT', unrealized_pnl=Decimal('0'), update_time_ms=1790000000000).margin_type
+
+tests/unit/adapters/bybit/test_bybit_position_margin.py:54: AssertionError
+_ test_unified_rest_margin_comes_from_actual_account_read_not_deprecated_position_mode[ISOLATED_MARGIN-0-ISOLATED-6] _
+
+status = 6, mode = 'ISOLATED_MARGIN', deprecated = 0
+expected = <MarginType.ISOLATED: 'ISOLATED'>
+
+    @pytest.mark.parametrize("status", [3, 4, 5, 6])
+    @pytest.mark.parametrize(
+        ("mode", "deprecated", "expected"),
+        [("ISOLATED_MARGIN", 0, MarginType.ISOLATED), ("REGULAR_MARGIN", 1, MarginType.CROSSED)],
+    )
+    def test_unified_rest_margin_comes_from_actual_account_read_not_deprecated_position_mode(
+        status: int,
+        mode: str,
+        deprecated: int,
+        expected: MarginType,
+    ) -> None:
+        reader = reader_for({"unifiedMarginStatus": status, "marginMode": mode}, trade_mode=deprecated)
+        result = asyncio.run(recon(reader).positions(None, deadline_ns=DEADLINE))
+        assert result.snapshot is not None
+>       assert result.snapshot[0].margin_type is expected
+E       AssertionError: assert <MarginType.CROSSED: 'CROSSED'> is <MarginType.ISOLATED: 'ISOLATED'>
+E        +  where <MarginType.CROSSED: 'CROSSED'> = VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.125'), qty_unit=<QuantityUnit.BASE: 'BASE'>, entry_price=Decimal('100'), mark_price=Decimal('101'), liquidation_price=Decimal('50'), leverage=5, margin_type=<MarginType.CROSSED: 'CROSSED'>, margin_asset='USDT', unrealized_pnl=Decimal('0'), update_time_ms=1790000000000).margin_type
+
+tests/unit/adapters/bybit/test_bybit_position_margin.py:54: AssertionError
+_ test_unified_rest_margin_comes_from_actual_account_read_not_deprecated_position_mode[REGULAR_MARGIN-1-CROSSED-3] _
+
+status = 3, mode = 'REGULAR_MARGIN', deprecated = 1
+expected = <MarginType.CROSSED: 'CROSSED'>
+
+    @pytest.mark.parametrize("status", [3, 4, 5, 6])
+    @pytest.mark.parametrize(
+        ("mode", "deprecated", "expected"),
+        [("ISOLATED_MARGIN", 0, MarginType.ISOLATED), ("REGULAR_MARGIN", 1, MarginType.CROSSED)],
+    )
+    def test_unified_rest_margin_comes_from_actual_account_read_not_deprecated_position_mode(
+        status: int,
+        mode: str,
+        deprecated: int,
+        expected: MarginType,
+    ) -> None:
+        reader = reader_for({"unifiedMarginStatus": status, "marginMode": mode}, trade_mode=deprecated)
+        result = asyncio.run(recon(reader).positions(None, deadline_ns=DEADLINE))
+        assert result.snapshot is not None
+>       assert result.snapshot[0].margin_type is expected
+E       AssertionError: assert <MarginType.ISOLATED: 'ISOLATED'> is <MarginType.CROSSED: 'CROSSED'>
+E        +  where <MarginType.ISOLATED: 'ISOLATED'> = VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.125'), qty_unit=<QuantityUnit.BASE: 'BASE'>, entry_price=Decimal('100'), mark_price=Decimal('101'), liquidation_price=Decimal('50'), leverage=5, margin_type=<MarginType.ISOLATED: 'ISOLATED'>, margin_asset='USDT', unrealized_pnl=Decimal('0'), update_time_ms=1790000000000).margin_type
+
+tests/unit/adapters/bybit/test_bybit_position_margin.py:54: AssertionError
+_ test_unified_rest_margin_comes_from_actual_account_read_not_deprecated_position_mode[REGULAR_MARGIN-1-CROSSED-4] _
+
+status = 4, mode = 'REGULAR_MARGIN', deprecated = 1
+expected = <MarginType.CROSSED: 'CROSSED'>
+
+    @pytest.mark.parametrize("status", [3, 4, 5, 6])
+    @pytest.mark.parametrize(
+        ("mode", "deprecated", "expected"),
+        [("ISOLATED_MARGIN", 0, MarginType.ISOLATED), ("REGULAR_MARGIN", 1, MarginType.CROSSED)],
+    )
+    def test_unified_rest_margin_comes_from_actual_account_read_not_deprecated_position_mode(
+        status: int,
+        mode: str,
+        deprecated: int,
+        expected: MarginType,
+    ) -> None:
+        reader = reader_for({"unifiedMarginStatus": status, "marginMode": mode}, trade_mode=deprecated)
+        result = asyncio.run(recon(reader).positions(None, deadline_ns=DEADLINE))
+        assert result.snapshot is not None
+>       assert result.snapshot[0].margin_type is expected
+E       AssertionError: assert <MarginType.ISOLATED: 'ISOLATED'> is <MarginType.CROSSED: 'CROSSED'>
+E        +  where <MarginType.ISOLATED: 'ISOLATED'> = VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.125'), qty_unit=<QuantityUnit.BASE: 'BASE'>, entry_price=Decimal('100'), mark_price=Decimal('101'), liquidation_price=Decimal('50'), leverage=5, margin_type=<MarginType.ISOLATED: 'ISOLATED'>, margin_asset='USDT', unrealized_pnl=Decimal('0'), update_time_ms=1790000000000).margin_type
+
+tests/unit/adapters/bybit/test_bybit_position_margin.py:54: AssertionError
+_ test_unified_rest_margin_comes_from_actual_account_read_not_deprecated_position_mode[REGULAR_MARGIN-1-CROSSED-5] _
+
+status = 5, mode = 'REGULAR_MARGIN', deprecated = 1
+expected = <MarginType.CROSSED: 'CROSSED'>
+
+    @pytest.mark.parametrize("status", [3, 4, 5, 6])
+    @pytest.mark.parametrize(
+        ("mode", "deprecated", "expected"),
+        [("ISOLATED_MARGIN", 0, MarginType.ISOLATED), ("REGULAR_MARGIN", 1, MarginType.CROSSED)],
+    )
+    def test_unified_rest_margin_comes_from_actual_account_read_not_deprecated_position_mode(
+        status: int,
+        mode: str,
+        deprecated: int,
+        expected: MarginType,
+    ) -> None:
+        reader = reader_for({"unifiedMarginStatus": status, "marginMode": mode}, trade_mode=deprecated)
+        result = asyncio.run(recon(reader).positions(None, deadline_ns=DEADLINE))
+        assert result.snapshot is not None
+>       assert result.snapshot[0].margin_type is expected
+E       AssertionError: assert <MarginType.ISOLATED: 'ISOLATED'> is <MarginType.CROSSED: 'CROSSED'>
+E        +  where <MarginType.ISOLATED: 'ISOLATED'> = VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.125'), qty_unit=<QuantityUnit.BASE: 'BASE'>, entry_price=Decimal('100'), mark_price=Decimal('101'), liquidation_price=Decimal('50'), leverage=5, margin_type=<MarginType.ISOLATED: 'ISOLATED'>, margin_asset='USDT', unrealized_pnl=Decimal('0'), update_time_ms=1790000000000).margin_type
+
+tests/unit/adapters/bybit/test_bybit_position_margin.py:54: AssertionError
+_ test_unified_rest_margin_comes_from_actual_account_read_not_deprecated_position_mode[REGULAR_MARGIN-1-CROSSED-6] _
+
+status = 6, mode = 'REGULAR_MARGIN', deprecated = 1
+expected = <MarginType.CROSSED: 'CROSSED'>
+
+    @pytest.mark.parametrize("status", [3, 4, 5, 6])
+    @pytest.mark.parametrize(
+        ("mode", "deprecated", "expected"),
+        [("ISOLATED_MARGIN", 0, MarginType.ISOLATED), ("REGULAR_MARGIN", 1, MarginType.CROSSED)],
+    )
+    def test_unified_rest_margin_comes_from_actual_account_read_not_deprecated_position_mode(
+        status: int,
+        mode: str,
+        deprecated: int,
+        expected: MarginType,
+    ) -> None:
+        reader = reader_for({"unifiedMarginStatus": status, "marginMode": mode}, trade_mode=deprecated)
+        result = asyncio.run(recon(reader).positions(None, deadline_ns=DEADLINE))
+        assert result.snapshot is not None
+>       assert result.snapshot[0].margin_type is expected
+E       AssertionError: assert <MarginType.ISOLATED: 'ISOLATED'> is <MarginType.CROSSED: 'CROSSED'>
+E        +  where <MarginType.ISOLATED: 'ISOLATED'> = VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.125'), qty_unit=<QuantityUnit.BASE: 'BASE'>, entry_price=Decimal('100'), mark_price=Decimal('101'), liquidation_price=Decimal('50'), leverage=5, margin_type=<MarginType.ISOLATED: 'ISOLATED'>, margin_asset='USDT', unrealized_pnl=Decimal('0'), update_time_ms=1790000000000).margin_type
+
+tests/unit/adapters/bybit/test_bybit_position_margin.py:54: AssertionError
+_ test_unknown_classic_portfolio_or_malformed_account_never_defaults_to_cross[info0] _
+
+info = {}
+
+    @pytest.mark.parametrize(
+        "info",
+        [
+            {},
+            {"unifiedMarginStatus": 5},
+            {"marginMode": "ISOLATED_MARGIN"},
+            {"unifiedMarginStatus": 1, "marginMode": "REGULAR_MARGIN"},
+            {"unifiedMarginStatus": 5, "marginMode": "PORTFOLIO_MARGIN"},
+            {"unifiedMarginStatus": 7, "marginMode": "ISOLATED_MARGIN"},
+            {"unifiedMarginStatus": True, "marginMode": "ISOLATED_MARGIN"},
+            {"unifiedMarginStatus": 5, "marginMode": 0},
+        ],
+    )
+    def test_unknown_classic_portfolio_or_malformed_account_never_defaults_to_cross(
+        info: object,
+    ) -> None:
+        reader = reader_for(info)
+        result = asyncio.run(recon(reader).positions(None, deadline_ns=DEADLINE))
+>       assert result.snapshot is None
+E       AssertionError: assert (VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.125'), qty_unit=<QuantityUnit.BASE: 'BASE'>, entry_price=Decimal('100'), mark_price=Decimal('101'), liquidation_price=Decimal('50'), leverage=5, margin_type=<MarginType.CROSSED: 'CROSSED'>, margin_asset='USDT', unrealized_pnl=Decimal('0'), update_time_ms=1790000000000),) is None
+E        +  where (VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.125'), qty_unit=<QuantityUnit.BASE: 'BASE'>, entry_price=Decimal('100'), mark_price=Decimal('101'), liquidation_price=Decimal('50'), leverage=5, margin_type=<MarginType.CROSSED: 'CROSSED'>, margin_asset='USDT', unrealized_pnl=Decimal('0'), update_time_ms=1790000000000),) = VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='code:0', http_status=200, exchange_code=0, retry_after_s=None), snapshot=(VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.125'), qty_unit=<QuantityUnit.BASE: 'BASE'>, entry_price=Decimal('100'), mark_price=Decimal('101'), liquidation_price=Decimal('50'), leverage=5, margin_type=<MarginType.CROSSED: 'CROSSED'>, margin_asset='USDT', unrealized_pnl=Decimal('0'), update_time_ms=1790000000000),), native_code=None).snapshot
+
+tests/unit/adapters/bybit/test_bybit_position_margin.py:78: AssertionError
+_ test_unknown_classic_portfolio_or_malformed_account_never_defaults_to_cross[info1] _
+
+info = {'unifiedMarginStatus': 5}
+
+    @pytest.mark.parametrize(
+        "info",
+        [
+            {},
+            {"unifiedMarginStatus": 5},
+            {"marginMode": "ISOLATED_MARGIN"},
+            {"unifiedMarginStatus": 1, "marginMode": "REGULAR_MARGIN"},
+            {"unifiedMarginStatus": 5, "marginMode": "PORTFOLIO_MARGIN"},
+            {"unifiedMarginStatus": 7, "marginMode": "ISOLATED_MARGIN"},
+            {"unifiedMarginStatus": True, "marginMode": "ISOLATED_MARGIN"},
+            {"unifiedMarginStatus": 5, "marginMode": 0},
+        ],
+    )
+    def test_unknown_classic_portfolio_or_malformed_account_never_defaults_to_cross(
+        info: object,
+    ) -> None:
+        reader = reader_for(info)
+        result = asyncio.run(recon(reader).positions(None, deadline_ns=DEADLINE))
+>       assert result.snapshot is None
+E       AssertionError: assert (VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.125'), qty_unit=<QuantityUnit.BASE: 'BASE'>, entry_price=Decimal('100'), mark_price=Decimal('101'), liquidation_price=Decimal('50'), leverage=5, margin_type=<MarginType.CROSSED: 'CROSSED'>, margin_asset='USDT', unrealized_pnl=Decimal('0'), update_time_ms=1790000000000),) is None
+E        +  where (VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.125'), qty_unit=<QuantityUnit.BASE: 'BASE'>, entry_price=Decimal('100'), mark_price=Decimal('101'), liquidation_price=Decimal('50'), leverage=5, margin_type=<MarginType.CROSSED: 'CROSSED'>, margin_asset='USDT', unrealized_pnl=Decimal('0'), update_time_ms=1790000000000),) = VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='code:0', http_status=200, exchange_code=0, retry_after_s=None), snapshot=(VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.125'), qty_unit=<QuantityUnit.BASE: 'BASE'>, entry_price=Decimal('100'), mark_price=Decimal('101'), liquidation_price=Decimal('50'), leverage=5, margin_type=<MarginType.CROSSED: 'CROSSED'>, margin_asset='USDT', unrealized_pnl=Decimal('0'), update_time_ms=1790000000000),), native_code=None).snapshot
+
+tests/unit/adapters/bybit/test_bybit_position_margin.py:78: AssertionError
+_ test_unknown_classic_portfolio_or_malformed_account_never_defaults_to_cross[info2] _
+
+info = {'marginMode': 'ISOLATED_MARGIN'}
+
+    @pytest.mark.parametrize(
+        "info",
+        [
+            {},
+            {"unifiedMarginStatus": 5},
+            {"marginMode": "ISOLATED_MARGIN"},
+            {"unifiedMarginStatus": 1, "marginMode": "REGULAR_MARGIN"},
+            {"unifiedMarginStatus": 5, "marginMode": "PORTFOLIO_MARGIN"},
+            {"unifiedMarginStatus": 7, "marginMode": "ISOLATED_MARGIN"},
+            {"unifiedMarginStatus": True, "marginMode": "ISOLATED_MARGIN"},
+            {"unifiedMarginStatus": 5, "marginMode": 0},
+        ],
+    )
+    def test_unknown_classic_portfolio_or_malformed_account_never_defaults_to_cross(
+        info: object,
+    ) -> None:
+        reader = reader_for(info)
+        result = asyncio.run(recon(reader).positions(None, deadline_ns=DEADLINE))
+>       assert result.snapshot is None
+E       AssertionError: assert (VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.125'), qty_unit=<QuantityUnit.BASE: 'BASE'>, entry_price=Decimal('100'), mark_price=Decimal('101'), liquidation_price=Decimal('50'), leverage=5, margin_type=<MarginType.CROSSED: 'CROSSED'>, margin_asset='USDT', unrealized_pnl=Decimal('0'), update_time_ms=1790000000000),) is None
+E        +  where (VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.125'), qty_unit=<QuantityUnit.BASE: 'BASE'>, entry_price=Decimal('100'), mark_price=Decimal('101'), liquidation_price=Decimal('50'), leverage=5, margin_type=<MarginType.CROSSED: 'CROSSED'>, margin_asset='USDT', unrealized_pnl=Decimal('0'), update_time_ms=1790000000000),) = VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='code:0', http_status=200, exchange_code=0, retry_after_s=None), snapshot=(VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.125'), qty_unit=<QuantityUnit.BASE: 'BASE'>, entry_price=Decimal('100'), mark_price=Decimal('101'), liquidation_price=Decimal('50'), leverage=5, margin_type=<MarginType.CROSSED: 'CROSSED'>, margin_asset='USDT', unrealized_pnl=Decimal('0'), update_time_ms=1790000000000),), native_code=None).snapshot
+
+tests/unit/adapters/bybit/test_bybit_position_margin.py:78: AssertionError
+_ test_unknown_classic_portfolio_or_malformed_account_never_defaults_to_cross[info3] _
+
+info = {'unifiedMarginStatus': 1, 'marginMode': 'REGULAR_MARGIN'}
+
+    @pytest.mark.parametrize(
+        "info",
+        [
+            {},
+            {"unifiedMarginStatus": 5},
+            {"marginMode": "ISOLATED_MARGIN"},
+            {"unifiedMarginStatus": 1, "marginMode": "REGULAR_MARGIN"},
+            {"unifiedMarginStatus": 5, "marginMode": "PORTFOLIO_MARGIN"},
+            {"unifiedMarginStatus": 7, "marginMode": "ISOLATED_MARGIN"},
+            {"unifiedMarginStatus": True, "marginMode": "ISOLATED_MARGIN"},
+            {"unifiedMarginStatus": 5, "marginMode": 0},
+        ],
+    )
+    def test_unknown_classic_portfolio_or_malformed_account_never_defaults_to_cross(
+        info: object,
+    ) -> None:
+        reader = reader_for(info)
+        result = asyncio.run(recon(reader).positions(None, deadline_ns=DEADLINE))
+>       assert result.snapshot is None
+E       AssertionError: assert (VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.125'), qty_unit=<QuantityUnit.BASE: 'BASE'>, entry_price=Decimal('100'), mark_price=Decimal('101'), liquidation_price=Decimal('50'), leverage=5, margin_type=<MarginType.CROSSED: 'CROSSED'>, margin_asset='USDT', unrealized_pnl=Decimal('0'), update_time_ms=1790000000000),) is None
+E        +  where (VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.125'), qty_unit=<QuantityUnit.BASE: 'BASE'>, entry_price=Decimal('100'), mark_price=Decimal('101'), liquidation_price=Decimal('50'), leverage=5, margin_type=<MarginType.CROSSED: 'CROSSED'>, margin_asset='USDT', unrealized_pnl=Decimal('0'), update_time_ms=1790000000000),) = VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='code:0', http_status=200, exchange_code=0, retry_after_s=None), snapshot=(VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.125'), qty_unit=<QuantityUnit.BASE: 'BASE'>, entry_price=Decimal('100'), mark_price=Decimal('101'), liquidation_price=Decimal('50'), leverage=5, margin_type=<MarginType.CROSSED: 'CROSSED'>, margin_asset='USDT', unrealized_pnl=Decimal('0'), update_time_ms=1790000000000),), native_code=None).snapshot
+
+tests/unit/adapters/bybit/test_bybit_position_margin.py:78: AssertionError
+_ test_unknown_classic_portfolio_or_malformed_account_never_defaults_to_cross[info4] _
+
+info = {'unifiedMarginStatus': 5, 'marginMode': 'PORTFOLIO_MARGIN'}
+
+    @pytest.mark.parametrize(
+        "info",
+        [
+            {},
+            {"unifiedMarginStatus": 5},
+            {"marginMode": "ISOLATED_MARGIN"},
+            {"unifiedMarginStatus": 1, "marginMode": "REGULAR_MARGIN"},
+            {"unifiedMarginStatus": 5, "marginMode": "PORTFOLIO_MARGIN"},
+            {"unifiedMarginStatus": 7, "marginMode": "ISOLATED_MARGIN"},
+            {"unifiedMarginStatus": True, "marginMode": "ISOLATED_MARGIN"},
+            {"unifiedMarginStatus": 5, "marginMode": 0},
+        ],
+    )
+    def test_unknown_classic_portfolio_or_malformed_account_never_defaults_to_cross(
+        info: object,
+    ) -> None:
+        reader = reader_for(info)
+        result = asyncio.run(recon(reader).positions(None, deadline_ns=DEADLINE))
+>       assert result.snapshot is None
+E       AssertionError: assert (VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.125'), qty_unit=<QuantityUnit.BASE: 'BASE'>, entry_price=Decimal('100'), mark_price=Decimal('101'), liquidation_price=Decimal('50'), leverage=5, margin_type=<MarginType.CROSSED: 'CROSSED'>, margin_asset='USDT', unrealized_pnl=Decimal('0'), update_time_ms=1790000000000),) is None
+E        +  where (VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.125'), qty_unit=<QuantityUnit.BASE: 'BASE'>, entry_price=Decimal('100'), mark_price=Decimal('101'), liquidation_price=Decimal('50'), leverage=5, margin_type=<MarginType.CROSSED: 'CROSSED'>, margin_asset='USDT', unrealized_pnl=Decimal('0'), update_time_ms=1790000000000),) = VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='code:0', http_status=200, exchange_code=0, retry_after_s=None), snapshot=(VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.125'), qty_unit=<QuantityUnit.BASE: 'BASE'>, entry_price=Decimal('100'), mark_price=Decimal('101'), liquidation_price=Decimal('50'), leverage=5, margin_type=<MarginType.CROSSED: 'CROSSED'>, margin_asset='USDT', unrealized_pnl=Decimal('0'), update_time_ms=1790000000000),), native_code=None).snapshot
+
+tests/unit/adapters/bybit/test_bybit_position_margin.py:78: AssertionError
+_ test_unknown_classic_portfolio_or_malformed_account_never_defaults_to_cross[info5] _
+
+info = {'unifiedMarginStatus': 7, 'marginMode': 'ISOLATED_MARGIN'}
+
+    @pytest.mark.parametrize(
+        "info",
+        [
+            {},
+            {"unifiedMarginStatus": 5},
+            {"marginMode": "ISOLATED_MARGIN"},
+            {"unifiedMarginStatus": 1, "marginMode": "REGULAR_MARGIN"},
+            {"unifiedMarginStatus": 5, "marginMode": "PORTFOLIO_MARGIN"},
+            {"unifiedMarginStatus": 7, "marginMode": "ISOLATED_MARGIN"},
+            {"unifiedMarginStatus": True, "marginMode": "ISOLATED_MARGIN"},
+            {"unifiedMarginStatus": 5, "marginMode": 0},
+        ],
+    )
+    def test_unknown_classic_portfolio_or_malformed_account_never_defaults_to_cross(
+        info: object,
+    ) -> None:
+        reader = reader_for(info)
+        result = asyncio.run(recon(reader).positions(None, deadline_ns=DEADLINE))
+>       assert result.snapshot is None
+E       AssertionError: assert (VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.125'), qty_unit=<QuantityUnit.BASE: 'BASE'>, entry_price=Decimal('100'), mark_price=Decimal('101'), liquidation_price=Decimal('50'), leverage=5, margin_type=<MarginType.CROSSED: 'CROSSED'>, margin_asset='USDT', unrealized_pnl=Decimal('0'), update_time_ms=1790000000000),) is None
+E        +  where (VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.125'), qty_unit=<QuantityUnit.BASE: 'BASE'>, entry_price=Decimal('100'), mark_price=Decimal('101'), liquidation_price=Decimal('50'), leverage=5, margin_type=<MarginType.CROSSED: 'CROSSED'>, margin_asset='USDT', unrealized_pnl=Decimal('0'), update_time_ms=1790000000000),) = VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='code:0', http_status=200, exchange_code=0, retry_after_s=None), snapshot=(VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.125'), qty_unit=<QuantityUnit.BASE: 'BASE'>, entry_price=Decimal('100'), mark_price=Decimal('101'), liquidation_price=Decimal('50'), leverage=5, margin_type=<MarginType.CROSSED: 'CROSSED'>, margin_asset='USDT', unrealized_pnl=Decimal('0'), update_time_ms=1790000000000),), native_code=None).snapshot
+
+tests/unit/adapters/bybit/test_bybit_position_margin.py:78: AssertionError
+_ test_unknown_classic_portfolio_or_malformed_account_never_defaults_to_cross[info6] _
+
+info = {'unifiedMarginStatus': True, 'marginMode': 'ISOLATED_MARGIN'}
+
+    @pytest.mark.parametrize(
+        "info",
+        [
+            {},
+            {"unifiedMarginStatus": 5},
+            {"marginMode": "ISOLATED_MARGIN"},
+            {"unifiedMarginStatus": 1, "marginMode": "REGULAR_MARGIN"},
+            {"unifiedMarginStatus": 5, "marginMode": "PORTFOLIO_MARGIN"},
+            {"unifiedMarginStatus": 7, "marginMode": "ISOLATED_MARGIN"},
+            {"unifiedMarginStatus": True, "marginMode": "ISOLATED_MARGIN"},
+            {"unifiedMarginStatus": 5, "marginMode": 0},
+        ],
+    )
+    def test_unknown_classic_portfolio_or_malformed_account_never_defaults_to_cross(
+        info: object,
+    ) -> None:
+        reader = reader_for(info)
+        result = asyncio.run(recon(reader).positions(None, deadline_ns=DEADLINE))
+>       assert result.snapshot is None
+E       AssertionError: assert (VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.125'), qty_unit=<QuantityUnit.BASE: 'BASE'>, entry_price=Decimal('100'), mark_price=Decimal('101'), liquidation_price=Decimal('50'), leverage=5, margin_type=<MarginType.CROSSED: 'CROSSED'>, margin_asset='USDT', unrealized_pnl=Decimal('0'), update_time_ms=1790000000000),) is None
+E        +  where (VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.125'), qty_unit=<QuantityUnit.BASE: 'BASE'>, entry_price=Decimal('100'), mark_price=Decimal('101'), liquidation_price=Decimal('50'), leverage=5, margin_type=<MarginType.CROSSED: 'CROSSED'>, margin_asset='USDT', unrealized_pnl=Decimal('0'), update_time_ms=1790000000000),) = VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='code:0', http_status=200, exchange_code=0, retry_after_s=None), snapshot=(VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.125'), qty_unit=<QuantityUnit.BASE: 'BASE'>, entry_price=Decimal('100'), mark_price=Decimal('101'), liquidation_price=Decimal('50'), leverage=5, margin_type=<MarginType.CROSSED: 'CROSSED'>, margin_asset='USDT', unrealized_pnl=Decimal('0'), update_time_ms=1790000000000),), native_code=None).snapshot
+
+tests/unit/adapters/bybit/test_bybit_position_margin.py:78: AssertionError
+_ test_unknown_classic_portfolio_or_malformed_account_never_defaults_to_cross[info7] _
+
+info = {'unifiedMarginStatus': 5, 'marginMode': 0}
+
+    @pytest.mark.parametrize(
+        "info",
+        [
+            {},
+            {"unifiedMarginStatus": 5},
+            {"marginMode": "ISOLATED_MARGIN"},
+            {"unifiedMarginStatus": 1, "marginMode": "REGULAR_MARGIN"},
+            {"unifiedMarginStatus": 5, "marginMode": "PORTFOLIO_MARGIN"},
+            {"unifiedMarginStatus": 7, "marginMode": "ISOLATED_MARGIN"},
+            {"unifiedMarginStatus": True, "marginMode": "ISOLATED_MARGIN"},
+            {"unifiedMarginStatus": 5, "marginMode": 0},
+        ],
+    )
+    def test_unknown_classic_portfolio_or_malformed_account_never_defaults_to_cross(
+        info: object,
+    ) -> None:
+        reader = reader_for(info)
+        result = asyncio.run(recon(reader).positions(None, deadline_ns=DEADLINE))
+>       assert result.snapshot is None
+E       AssertionError: assert (VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.125'), qty_unit=<QuantityUnit.BASE: 'BASE'>, entry_price=Decimal('100'), mark_price=Decimal('101'), liquidation_price=Decimal('50'), leverage=5, margin_type=<MarginType.CROSSED: 'CROSSED'>, margin_asset='USDT', unrealized_pnl=Decimal('0'), update_time_ms=1790000000000),) is None
+E        +  where (VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.125'), qty_unit=<QuantityUnit.BASE: 'BASE'>, entry_price=Decimal('100'), mark_price=Decimal('101'), liquidation_price=Decimal('50'), leverage=5, margin_type=<MarginType.CROSSED: 'CROSSED'>, margin_asset='USDT', unrealized_pnl=Decimal('0'), update_time_ms=1790000000000),) = VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='code:0', http_status=200, exchange_code=0, retry_after_s=None), snapshot=(VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.125'), qty_unit=<QuantityUnit.BASE: 'BASE'>, entry_price=Decimal('100'), mark_price=Decimal('101'), liquidation_price=Decimal('50'), leverage=5, margin_type=<MarginType.CROSSED: 'CROSSED'>, margin_asset='USDT', unrealized_pnl=Decimal('0'), update_time_ms=1790000000000),), native_code=None).snapshot
+
+tests/unit/adapters/bybit/test_bybit_position_margin.py:78: AssertionError
+_____ test_failed_actual_account_read_does_not_publish_a_position_snapshot _____
+
+    def test_failed_actual_account_read_does_not_publish_a_position_snapshot() -> None:
+        def handler(target: str, _params: Mapping[str, str]) -> tuple[int, object]:
+            if target == "/v5/account/info":
+                return 503, {"retCode": 10016}
+            return 200, bybit_list([position_row(tradeMode=0)])
+    
+        reader = LoopbackReader(handler)
+>       assert asyncio.run(recon(reader).positions(None, deadline_ns=DEADLINE)).snapshot is None
+E       AssertionError: assert (VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.125'), qty_unit=<QuantityUnit.BASE: 'BASE'>, entry_price=Decimal('100'), mark_price=Decimal('101'), liquidation_price=Decimal('50'), leverage=5, margin_type=<MarginType.CROSSED: 'CROSSED'>, margin_asset='USDT', unrealized_pnl=Decimal('0'), update_time_ms=1790000000000),) is None
+E        +  where (VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.125'), qty_unit=<QuantityUnit.BASE: 'BASE'>, entry_price=Decimal('100'), mark_price=Decimal('101'), liquidation_price=Decimal('50'), leverage=5, margin_type=<MarginType.CROSSED: 'CROSSED'>, margin_asset='USDT', unrealized_pnl=Decimal('0'), update_time_ms=1790000000000),) = VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='code:0', http_status=200, exchange_code=0, retry_after_s=None), snapshot=(VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.125'), qty_unit=<QuantityUnit.BASE: 'BASE'>, entry_price=Decimal('100'), mark_price=Decimal('101'), liquidation_price=Decimal('50'), leverage=5, margin_type=<MarginType.CROSSED: 'CROSSED'>, margin_asset='USDT', unrealized_pnl=Decimal('0'), update_time_ms=1790000000000),), native_code=None).snapshot
+E        +    where VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='code:0', http_status=200, exchange_code=0, retry_after_s=None), snapshot=(VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.125'), qty_unit=<QuantityUnit.BASE: 'BASE'>, entry_price=Decimal('100'), mark_price=Decimal('101'), liquidation_price=Decimal('50'), leverage=5, margin_type=<MarginType.CROSSED: 'CROSSED'>, margin_asset='USDT', unrealized_pnl=Decimal('0'), update_time_ms=1790000000000),), native_code=None) = <function run at 0x7294a4b95fe0>(<coroutine object BybitReconReads.positions at 0x7294a16df400>)
+E        +      where <function run at 0x7294a4b95fe0> = asyncio.run
+E        +      and   <coroutine object BybitReconReads.positions at 0x7294a16df400> = positions(None, deadline_ns=1000000000000000)
+E        +        where positions = <trader.adapters.bybit.recon_reads.BybitReconReads object at 0x7294a1f14110>.positions
+E        +          where <trader.adapters.bybit.recon_reads.BybitReconReads object at 0x7294a1f14110> = recon(LoopbackReader(handler=<function test_failed_actual_account_read_does_not_publish_a_position_snapshot.<locals>.handler at 0x7294a1e16770>, calls=[ReadRequest(request_id='rd.BYBIT.1', venue=<VenueId.BYBIT: 'BYBIT'>, segment='BYBIT_LINEAR', target='/v5/position/list', params={'category': 'linear', 'settleCoin': 'USDT', 'limit': '50'})], refused=[], foreign=False))
+
+tests/unit/adapters/bybit/test_bybit_position_margin.py:90: AssertionError
+_ test_repeated_rest_reads_refresh_the_actual_account_mode_without_cached_default _
+
+    def test_repeated_rest_reads_refresh_the_actual_account_mode_without_cached_default() -> None:
+        modes = iter(["ISOLATED_MARGIN", "REGULAR_MARGIN"])
+    
+        def handler(target: str, _params: Mapping[str, str]) -> tuple[int, object]:
+            if target == "/v5/account/info":
+                return 200, {
+                    "retCode": 0,
+                    "result": {"unifiedMarginStatus": 5, "marginMode": next(modes)},
+                }
+            return 200, bybit_list([position_row(tradeMode=0)])
+    
+        reader = LoopbackReader(handler)
+        reads = recon(reader)
+    
+        async def case() -> None:
+            first = await reads.positions(None, deadline_ns=DEADLINE)
+            second = await reads.positions(None, deadline_ns=DEADLINE)
+            assert first.snapshot is not None
+            assert second.snapshot is not None
+            assert first.snapshot[0].margin_type is MarginType.ISOLATED
+            assert second.snapshot[0].margin_type is MarginType.CROSSED
+    
+>       asyncio.run(case())
+
+tests/unit/adapters/bybit/test_bybit_position_margin.py:116: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def case() -> None:
+        first = await reads.positions(None, deadline_ns=DEADLINE)
+        second = await reads.positions(None, deadline_ns=DEADLINE)
+        assert first.snapshot is not None
+        assert second.snapshot is not None
+>       assert first.snapshot[0].margin_type is MarginType.ISOLATED
+E       AssertionError: assert <MarginType.CROSSED: 'CROSSED'> is <MarginType.ISOLATED: 'ISOLATED'>
+E        +  where <MarginType.CROSSED: 'CROSSED'> = VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.125'), qty_unit=<QuantityUnit.BASE: 'BASE'>, entry_price=Decimal('100'), mark_price=Decimal('101'), liquidation_price=Decimal('50'), leverage=5, margin_type=<MarginType.CROSSED: 'CROSSED'>, margin_asset='USDT', unrealized_pnl=Decimal('0'), update_time_ms=1790000000000).margin_type
+E        +  and   <MarginType.ISOLATED: 'ISOLATED'> = MarginType.ISOLATED
+
+tests/unit/adapters/bybit/test_bybit_position_margin.py:113: AssertionError
+_ test_stream_without_current_account_facts_never_guesses_mode_or_isolated_wallet[0_0] _
+
+deprecated = 0
+
+    @pytest.mark.parametrize("deprecated", [0, 1, None, True, "0"])
+    def test_stream_without_current_account_facts_never_guesses_mode_or_isolated_wallet(
+        deprecated: object,
+    ) -> None:
+        verdict = decode(
+            frame(
+                "position",
+                stream_row(
+                    tradeMode=deprecated,
+                    positionBalance="999",
+                    positionIM="24",
+                    positionIMByMp="24",
+                ),
+            )
+        )
+        assert verdict.kind is DecodedKind.EVENT
+        (event,) = verdict.events
+        assert isinstance(event, AccountEvent)
+        assert event.positions is not None
+        (position,) = event.positions
+>       assert position.margin_type is MarginType.UNKNOWN
+E       AssertionError: assert <MarginType.CROSSED: 'CROSSED'> is <MarginType.UNKNOWN: 'UNKNOWN'>
+E        +  where <MarginType.CROSSED: 'CROSSED'> = AccountPositionUpdate(key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), position_side=<PositionSide.BOTH: 'BOTH'>, signed_quantity=Decimal('-0.004'), entry_price=Decimal('60000'), break_even_price=Decimal('60010'), cumulative_realized=Decimal('-0.1'), unrealized_pnl=Decimal('1.5'), margin_type=<MarginType.CROSSED: 'CROSSED'>, isolated_wallet=None).margin_type
+E        +  and   <MarginType.UNKNOWN: 'UNKNOWN'> = MarginType.UNKNOWN
+
+tests/unit/adapters/bybit/test_bybit_position_margin.py:140: AssertionError
+_ test_stream_without_current_account_facts_never_guesses_mode_or_isolated_wallet[1] _
+
+deprecated = 1
+
+    @pytest.mark.parametrize("deprecated", [0, 1, None, True, "0"])
+    def test_stream_without_current_account_facts_never_guesses_mode_or_isolated_wallet(
+        deprecated: object,
+    ) -> None:
+        verdict = decode(
+            frame(
+                "position",
+                stream_row(
+                    tradeMode=deprecated,
+                    positionBalance="999",
+                    positionIM="24",
+                    positionIMByMp="24",
+                ),
+            )
+        )
+        assert verdict.kind is DecodedKind.EVENT
+        (event,) = verdict.events
+        assert isinstance(event, AccountEvent)
+        assert event.positions is not None
+        (position,) = event.positions
+>       assert position.margin_type is MarginType.UNKNOWN
+E       AssertionError: assert <MarginType.ISOLATED: 'ISOLATED'> is <MarginType.UNKNOWN: 'UNKNOWN'>
+E        +  where <MarginType.ISOLATED: 'ISOLATED'> = AccountPositionUpdate(key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), position_side=<PositionSide.BOTH: 'BOTH'>, signed_quantity=Decimal('-0.004'), entry_price=Decimal('60000'), break_even_price=Decimal('60010'), cumulative_realized=Decimal('-0.1'), unrealized_pnl=Decimal('1.5'), margin_type=<MarginType.ISOLATED: 'ISOLATED'>, isolated_wallet=Decimal('999')).margin_type
+E        +  and   <MarginType.UNKNOWN: 'UNKNOWN'> = MarginType.UNKNOWN
+
+tests/unit/adapters/bybit/test_bybit_position_margin.py:140: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/adapters/bybit/test_bybit_position_margin.py::test_unified_rest_margin_comes_from_actual_account_read_not_deprecated_position_mode[ISOLATED_MARGIN-0-ISOLATED-3]
+FAILED tests/unit/adapters/bybit/test_bybit_position_margin.py::test_unified_rest_margin_comes_from_actual_account_read_not_deprecated_position_mode[ISOLATED_MARGIN-0-ISOLATED-4]
+FAILED tests/unit/adapters/bybit/test_bybit_position_margin.py::test_unified_rest_margin_comes_from_actual_account_read_not_deprecated_position_mode[ISOLATED_MARGIN-0-ISOLATED-5]
+FAILED tests/unit/adapters/bybit/test_bybit_position_margin.py::test_unified_rest_margin_comes_from_actual_account_read_not_deprecated_position_mode[ISOLATED_MARGIN-0-ISOLATED-6]
+FAILED tests/unit/adapters/bybit/test_bybit_position_margin.py::test_unified_rest_margin_comes_from_actual_account_read_not_deprecated_position_mode[REGULAR_MARGIN-1-CROSSED-3]
+FAILED tests/unit/adapters/bybit/test_bybit_position_margin.py::test_unified_rest_margin_comes_from_actual_account_read_not_deprecated_position_mode[REGULAR_MARGIN-1-CROSSED-4]
+FAILED tests/unit/adapters/bybit/test_bybit_position_margin.py::test_unified_rest_margin_comes_from_actual_account_read_not_deprecated_position_mode[REGULAR_MARGIN-1-CROSSED-5]
+FAILED tests/unit/adapters/bybit/test_bybit_position_margin.py::test_unified_rest_margin_comes_from_actual_account_read_not_deprecated_position_mode[REGULAR_MARGIN-1-CROSSED-6]
+FAILED tests/unit/adapters/bybit/test_bybit_position_margin.py::test_unknown_classic_portfolio_or_malformed_account_never_defaults_to_cross[info0]
+FAILED tests/unit/adapters/bybit/test_bybit_position_margin.py::test_unknown_classic_portfolio_or_malformed_account_never_defaults_to_cross[info1]
+FAILED tests/unit/adapters/bybit/test_bybit_position_margin.py::test_unknown_classic_portfolio_or_malformed_account_never_defaults_to_cross[info2]
+FAILED tests/unit/adapters/bybit/test_bybit_position_margin.py::test_unknown_classic_portfolio_or_malformed_account_never_defaults_to_cross[info3]
+FAILED tests/unit/adapters/bybit/test_bybit_position_margin.py::test_unknown_classic_portfolio_or_malformed_account_never_defaults_to_cross[info4]
+FAILED tests/unit/adapters/bybit/test_bybit_position_margin.py::test_unknown_classic_portfolio_or_malformed_account_never_defaults_to_cross[info5]
+FAILED tests/unit/adapters/bybit/test_bybit_position_margin.py::test_unknown_classic_portfolio_or_malformed_account_never_defaults_to_cross[info6]
+FAILED tests/unit/adapters/bybit/test_bybit_position_margin.py::test_unknown_classic_portfolio_or_malformed_account_never_defaults_to_cross[info7]
+FAILED tests/unit/adapters/bybit/test_bybit_position_margin.py::test_failed_actual_account_read_does_not_publish_a_position_snapshot
+FAILED tests/unit/adapters/bybit/test_bybit_position_margin.py::test_repeated_rest_reads_refresh_the_actual_account_mode_without_cached_default
+FAILED tests/unit/adapters/bybit/test_bybit_position_margin.py::test_stream_without_current_account_facts_never_guesses_mode_or_isolated_wallet[0_0]
+FAILED tests/unit/adapters/bybit/test_bybit_position_margin.py::test_stream_without_current_account_facts_never_guesses_mode_or_isolated_wallet[1]
+20 failed, 3 passed in 2.49s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-05T01:47:24.341431+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 104648, "steps": {"snapshot": {"exit": 0, "seconds": 30.4, "tail": "{\"files\": 2046, \"directories\": 183, \"skipped\": 0}", "files": 2046, "directories": 183, "skipped": 0}, "install": {"exit": 0, "seconds": 2.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 4.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 20, "passed": 3}, "deselected": 0, "failures": [{"id": "tests/unit/adapters/bybit/test_bybit_position_margin.py::test_unified_rest_margin_comes_from_actual_account_read_not_deprecated_position_mode[ISOLATED_MARGIN-0-ISOLATED-3]", "kind": "failed", "fingerprint": "af7581668b33ecb6c9c65d3dc693aecfe4adb7478eb94c6137c2655bca7c335a", "lines": ["E       AssertionError: assert <MarginType.CROSSED: 'CROSSED'> is <MarginType.ISOLATED: 'ISOLATED'>", "E        +  where <MarginType.CROSSED: 'CROSSED'> = VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.125'), qty_unit=<"]}, {"id": "tests/unit/adapters/bybit/test_bybit_position_margin.py::test_unified_rest_margin_comes_from_actual_account_read_not_deprecated_position_mode[ISOLATED_MARGIN-0-ISOLATED-4]", "kind": "failed", "fingerprint": "af7581668b33ecb6c9c65d3dc693aecfe4adb7478eb94c6137c2655bca7c335a", "lines": ["E       AssertionError: assert <MarginType.CROSSED: 'CROSSED'> is <MarginType.ISOLATED: 'ISOLATED'>", "E        +  where <MarginType.CROSSED: 'CROSSED'> = VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.125'), qty_unit=<"]}, {"id": "tests/unit/adapters/bybit/test_bybit_position_margin.py::test_unified_rest_margin_comes_from_actual_account_read_not_deprecated_position_mode[ISOLATED_MARGIN-0-ISOLATED-5]", "kind": "failed", "fingerprint": "af7581668b33ecb6c9c65d3dc693aecfe4adb7478eb94c6137c2655bca7c335a", "lines": ["E       AssertionError: assert <MarginType.CROSSED: 'CROSSED'> is <MarginType.ISOLATED: 'ISOLATED'>", "E        +  where <MarginType.CROSSED: 'CROSSED'> = VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.125'), qty_unit=<"]}, {"id": "tests/unit/adapters/bybit/test_bybit_position_margin.py::test_unified_rest_margin_comes_from_actual_account_read_not_deprecated_position_mode[ISOLATED_MARGIN-0-ISOLATED-6]", "kind": "failed", "fingerprint": "af7581668b33ecb6c9c65d3dc693aecfe4adb7478eb94c6137c2655bca7c335a", "lines": ["E       AssertionError: assert <MarginType.CROSSED: 'CROSSED'> is <MarginType.ISOLATED: 'ISOLATED'>", "E        +  where <MarginType.CROSSED: 'CROSSED'> = VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.125'), qty_unit=<"]}, {"id": "tests/unit/adapters/bybit/test_bybit_position_margin.py::test_unified_rest_margin_comes_from_actual_account_read_not_deprecated_position_mode[REGULAR_MARGIN-1-CROSSED-3]", "kind": "failed", "fingerprint": "fcc9e51f841340ad4beb978d622e74b6ea09907baa1c1f07dff98ea6380546a3", "lines": ["E       AssertionError: assert <MarginType.ISOLATED: 'ISOLATED'> is <MarginType.CROSSED: 'CROSSED'>", "E        +  where <MarginType.ISOLATED: 'ISOLATED'> = VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.125'), qty_unit"]}, {"id": "tests/unit/adapters/bybit/test_bybit_position_margin.py::test_unified_rest_margin_comes_from_actual_account_read_not_deprecated_position_mode[REGULAR_MARGIN-1-CROSSED-4]", "kind": "failed", "fingerprint": "fcc9e51f841340ad4beb978d622e74b6ea09907baa1c1f07dff98ea6380546a3", "lines": ["E       AssertionError: assert <MarginType.ISOLATED: 'ISOLATED'> is <MarginType.CROSSED: 'CROSSED'>", "E        +  where <MarginType.ISOLATED: 'ISOLATED'> = VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.125'), qty_unit"]}, {"id": "tests/unit/adapters/bybit/test_bybit_position_margin.py::test_unified_rest_margin_comes_from_actual_account_read_not_deprecated_position_mode[REGULAR_MARGIN-1-CROSSED-5]", "kind": "failed", "fingerprint": "fcc9e51f841340ad4beb978d622e74b6ea09907baa1c1f07dff98ea6380546a3", "lines": ["E       AssertionError: assert <MarginType.ISOLATED: 'ISOLATED'> is <MarginType.CROSSED: 'CROSSED'>", "E        +  where <MarginType.ISOLATED: 'ISOLATED'> = VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.125'), qty_unit"]}, {"id": "tests/unit/adapters/bybit/test_bybit_position_margin.py::test_unified_rest_margin_comes_from_actual_account_read_not_deprecated_position_mode[REGULAR_MARGIN-1-CROSSED-6]", "kind": "failed", "fingerprint": "fcc9e51f841340ad4beb978d622e74b6ea09907baa1c1f07dff98ea6380546a3", "lines": ["E       AssertionError: assert <MarginType.ISOLATED: 'ISOLATED'> is <MarginType.CROSSED: 'CROSSED'>", "E        +  where <MarginType.ISOLATED: 'ISOLATED'> = VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.125'), qty_unit"]}, {"id": "tests/unit/adapters/bybit/test_bybit_position_margin.py::test_unknown_classic_portfolio_or_malformed_account_never_defaults_to_cross[info0]", "kind": "failed", "fingerprint": "440fbef940522d751c9ec55bec950490f223e847ede59623a5f89dfe3b16f59f", "lines": ["E       AssertionError: assert (VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.125'), qty_unit=<QuantityUnit.BASE: '", "E        +  where (VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.125'), qty_unit=<QuantityUnit.BASE: 'BASE'>, entry"]}, {"id": "tests/unit/adapters/bybit/test_bybit_position_margin.py::test_unknown_classic_portfolio_or_malformed_account_never_defaults_to_cross[info1]", "kind": "failed", "fingerprint": "440fbef940522d751c9ec55bec950490f223e847ede59623a5f89dfe3b16f59f", "lines": ["E       AssertionError: assert (VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.125'), qty_unit=<QuantityUnit.BASE: '", "E        +  where (VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.125'), qty_unit=<QuantityUnit.BASE: 'BASE'>, entry"]}, {"id": "tests/unit/adapters/bybit/test_bybit_position_margin.py::test_unknown_classic_portfolio_or_malformed_account_never_defaults_to_cross[info2]", "kind": "failed", "fingerprint": "440fbef940522d751c9ec55bec950490f223e847ede59623a5f89dfe3b16f59f", "lines": ["E       AssertionError: assert (VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.125'), qty_unit=<QuantityUnit.BASE: '", "E        +  where (VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.125'), qty_unit=<QuantityUnit.BASE: 'BASE'>, entry"]}, {"id": "tests/unit/adapters/bybit/test_bybit_position_margin.py::test_unknown_classic_portfolio_or_malformed_account_never_defaults_to_cross[info3]", "kind": "failed", "fingerprint": "440fbef940522d751c9ec55bec950490f223e847ede59623a5f89dfe3b16f59f", "lines": ["E       AssertionError: assert (VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.125'), qty_unit=<QuantityUnit.BASE: '", "E        +  where (VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.125'), qty_unit=<QuantityUnit.BASE: 'BASE'>, entry"]}, {"id": "tests/unit/adapters/bybit/test_bybit_position_margin.py::test_unknown_classic_portfolio_or_malformed_account_never_defaults_to_cross[info4]", "kind": "failed", "fingerprint": "440fbef940522d751c9ec55bec950490f223e847ede59623a5f89dfe3b16f59f", "lines": ["E       AssertionError: assert (VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.125'), qty_unit=<QuantityUnit.BASE: '", "E        +  where (VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.125'), qty_unit=<QuantityUnit.BASE: 'BASE'>, entry"]}, {"id": "tests/unit/adapters/bybit/test_bybit_position_margin.py::test_unknown_classic_portfolio_or_malformed_account_never_defaults_to_cross[info5]", "kind": "failed", "fingerprint": "440fbef940522d751c9ec55bec950490f223e847ede59623a5f89dfe3b16f59f", "lines": ["E       AssertionError: assert (VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.125'), qty_unit=<QuantityUnit.BASE: '", "E        +  where (VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.125'), qty_unit=<QuantityUnit.BASE: 'BASE'>, entry"]}, {"id": "tests/unit/adapters/bybit/test_bybit_position_margin.py::test_unknown_classic_portfolio_or_malformed_account_never_defaults_to_cross[info6]", "kind": "failed", "fingerprint": "440fbef940522d751c9ec55bec950490f223e847ede59623a5f89dfe3b16f59f", "lines": ["E       AssertionError: assert (VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.125'), qty_unit=<QuantityUnit.BASE: '", "E        +  where (VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.125'), qty_unit=<QuantityUnit.BASE: 'BASE'>, entry"]}, {"id": "tests/unit/adapters/bybit/test_bybit_position_margin.py::test_unknown_classic_portfolio_or_malformed_account_never_defaults_to_cross[info7]", "kind": "failed", "fingerprint": "440fbef940522d751c9ec55bec950490f223e847ede59623a5f89dfe3b16f59f", "lines": ["E       AssertionError: assert (VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.125'), qty_unit=<QuantityUnit.BASE: '", "E        +  where (VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.125'), qty_unit=<QuantityUnit.BASE: 'BASE'>, entry"]}, {"id": "tests/unit/adapters/bybit/test_bybit_position_margin.py::test_failed_actual_account_read_does_not_publish_a_position_snapshot", "kind": "failed", "fingerprint": "85256405147dc875ea201649308a9137bf5404bdfb82b7e160c5677f66d2fc04", "lines": ["E       AssertionError: assert (VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.125'), qty_unit=<QuantityUnit.BASE: '", "E        +  where (VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.125'), qty_unit=<QuantityUnit.BASE: 'BASE'>, entry", "E        +    where VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='code:0', http_status=200, exchange_code=0, retry_after_s=None), snapshot=(VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBI", "E        +      where <function run at 0x?> = asyncio.run", "E        +      and   <coroutine object BybitReconReads.positions at 0x?> = positions(None, deadline_ns=1000000000000000)", "E        +        where positions = <trader.adapters.bybit.recon_reads.BybitReconReads object at 0x?>.positions", "E        +          where <trader.adapters.bybit.recon_reads.BybitReconReads object at 0x?> = recon(LoopbackReader(handler=<function test_failed_actual_account_read_does_not_publish_a_position_snapshot.<locals>.handler at 0x?>, calls=[ReadRequest(request_id='rd.BYBIT.1', venue=<VenueId.BYBIT: 'BYBIT'>, segment='BYBIT_LINEAR', target='/v5/position/list', params={'category': 'linear', 'settleCoin': "]}, {"id": "tests/unit/adapters/bybit/test_bybit_position_margin.py::test_repeated_rest_reads_refresh_the_actual_account_mode_without_cached_default", "kind": "failed", "fingerprint": "cf95faf0d8df903d9ba858cae51ef7ee267771e0d7f3d5a906e614ece1e49170", "lines": ["E       AssertionError: assert <MarginType.CROSSED: 'CROSSED'> is <MarginType.ISOLATED: 'ISOLATED'>", "E        +  where <MarginType.CROSSED: 'CROSSED'> = VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.125'), qty_unit=<", "E        +  and   <MarginType.ISOLATED: 'ISOLATED'> = MarginType.ISOLATED"]}, {"id": "tests/unit/adapters/bybit/test_bybit_position_margin.py::test_stream_without_current_account_facts_never_guesses_mode_or_isolated_wallet[0_0]", "kind": "failed", "fingerprint": "1dc063f7fb4e3d4db97372581a64b2847beda24cb01ca0f761aaed6c94f68314", "lines": ["E       AssertionError: assert <MarginType.CROSSED: 'CROSSED'> is <MarginType.UNKNOWN: 'UNKNOWN'>", "E        +  where <MarginType.CROSSED: 'CROSSED'> = AccountPositionUpdate(key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), position_side=<PositionSide.BOTH: 'BOTH'>, signed_quantity=Decimal('-0.004'), entry_price=Decimal('60000'), break_even_price=Decimal('60010'), cumulative_realized=Decimal('-0.1'), unrealized_pnl=Decimal('1.5'), margin_type=<MarginType.", "E        +  and   <MarginType.UNKNOWN: 'UNKNOWN'> = MarginType.UNKNOWN"]}, {"id": "tests/unit/adapters/bybit/test_bybit_position_margin.py::test_stream_without_current_account_facts_never_guesses_mode_or_isolated_wallet[1]", "kind": "failed", "fingerprint": "f21e2c2efefd554e68ddaced409e4d0398ace6bb60048727bb649d8fea3a1761", "lines": ["E       AssertionError: assert <MarginType.ISOLATED: 'ISOLATED'> is <MarginType.UNKNOWN: 'UNKNOWN'>", "E        +  where <MarginType.ISOLATED: 'ISOLATED'> = AccountPositionUpdate(key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), position_side=<PositionSide.BOTH: 'BOTH'>, signed_quantity=Decimal('-0.004'), entry_price=Decimal('60000'), break_even_price=Decimal('60010'), cumulative_realized=Decimal('-0.1'), unrealized_pnl=Decimal('1.5'), margin_type=<MarginTyp", "E        +  and   <MarginType.UNKNOWN: 'UNKNOWN'> = MarginType.UNKNOWN"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/adapters/bybit/test_bybit_position_margin.py::test_unified_rest_margin_comes_from_actual_account_read_not_deprecated_position_mode[ISOLATED_MARGIN-0-ISOLATED-3]
+  - failed: tests/unit/adapters/bybit/test_bybit_position_margin.py::test_unified_rest_margin_comes_from_actual_account_read_not_deprecated_position_mode[ISOLATED_MARGIN-0-ISOLATED-4]
+  - failed: tests/unit/adapters/bybit/test_bybit_position_margin.py::test_unified_rest_margin_comes_from_actual_account_read_not_deprecated_position_mode[ISOLATED_MARGIN-0-ISOLATED-5]
+  - failed: tests/unit/adapters/bybit/test_bybit_position_margin.py::test_unified_rest_margin_comes_from_actual_account_read_not_deprecated_position_mode[ISOLATED_MARGIN-0-ISOLATED-6]
+  - failed: tests/unit/adapters/bybit/test_bybit_position_margin.py::test_unified_rest_margin_comes_from_actual_account_read_not_deprecated_position_mode[REGULAR_MARGIN-1-CROSSED-3]
+  - failed: tests/unit/adapters/bybit/test_bybit_position_margin.py::test_unified_rest_margin_comes_from_actual_account_read_not_deprecated_position_mode[REGULAR_MARGIN-1-CROSSED-4]
+  - failed: tests/unit/adapters/bybit/test_bybit_position_margin.py::test_unified_rest_margin_comes_from_actual_account_read_not_deprecated_position_mode[REGULAR_MARGIN-1-CROSSED-5]
+  - failed: tests/unit/adapters/bybit/test_bybit_position_margin.py::test_unified_rest_margin_comes_from_actual_account_read_not_deprecated_position_mode[REGULAR_MARGIN-1-CROSSED-6]
+  - failed: tests/unit/adapters/bybit/test_bybit_position_margin.py::test_unknown_classic_portfolio_or_malformed_account_never_defaults_to_cross[info0]
+  - failed: tests/unit/adapters/bybit/test_bybit_position_margin.py::test_unknown_classic_portfolio_or_malformed_account_never_defaults_to_cross[info1]
+  - failed: tests/unit/adapters/bybit/test_bybit_position_margin.py::test_unknown_classic_portfolio_or_malformed_account_never_defaults_to_cross[info2]
+  - failed: tests/unit/adapters/bybit/test_bybit_position_margin.py::test_unknown_classic_portfolio_or_malformed_account_never_defaults_to_cross[info3]
+  - failed: tests/unit/adapters/bybit/test_bybit_position_margin.py::test_unknown_classic_portfolio_or_malformed_account_never_defaults_to_cross[info4]
+  - failed: tests/unit/adapters/bybit/test_bybit_position_margin.py::test_unknown_classic_portfolio_or_malformed_account_never_defaults_to_cross[info5]
+  - failed: tests/unit/adapters/bybit/test_bybit_position_margin.py::test_unknown_classic_portfolio_or_malformed_account_never_defaults_to_cross[info6]
+  - failed: tests/unit/adapters/bybit/test_bybit_position_margin.py::test_unknown_classic_portfolio_or_malformed_account_never_defaults_to_cross[info7]
+  - failed: tests/unit/adapters/bybit/test_bybit_position_margin.py::test_failed_actual_account_read_does_not_publish_a_position_snapshot
+  - failed: tests/unit/adapters/bybit/test_bybit_position_margin.py::test_repeated_rest_reads_refresh_the_actual_account_mode_without_cached_default
+  - failed: tests/unit/adapters/bybit/test_bybit_position_margin.py::test_stream_without_current_account_facts_never_guesses_mode_or_isolated_wallet[0_0]
+  - failed: tests/unit/adapters/bybit/test_bybit_position_margin.py::test_stream_without_current_account_facts_never_guesses_mode_or_isolated_wallet[1]
+RED P5-BYBIT-MARGIN-OLD-API23-X86: pytest-B: 21 finding(s)

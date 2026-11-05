@@ -1,0 +1,7 @@
+A refused native UID peer can close its data socket before its first send. Handle only that initial BrokenPipeError/ConnectionResetError as a closed transport, preserving genuine UID/SO_PEERCRED, ready/EOF protocol, strict exit0 and reaping. No admission, payload delivery or timeout changes.
+
+Causal router baseline2FAIL; remedy new2+old5 peer matrix+runner support268PASS on each platform. Source identity held; independent bounded source review52bb closed0.
+
+Authoritative full d4b is RED: toolsGREEN, A47108PASS1FAIL/B47109PASS with the documented router-only SI5 skip on both. Failure occurs before the tested SQL fault, in native_fill_rig -> journal.mark_sent -> DB_WRITE_FAILED. Underlying cause is UNKNOWN. Exact failed case on the same frozen source then passed once (b0841e5b), NONREPRODUCTION ONLY; no whole-gate upgrade. Original full log3c9ddd retained. Diagnostic causal work and required full acceptance remain pending. Draft, not ready for auto-merge.
+
+Measured ALL tracked additions+deletions at main 9daddd24a: 116 on head 247d74ff6. This is a dated measurement, to be remeasured before readiness.

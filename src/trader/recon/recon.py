@@ -654,7 +654,9 @@ class _Collected:
     positions: dict[InstrumentKey, VenuePosition] = field(default_factory=dict)
     cursors: dict[InstrumentKey, int] = field(default_factory=dict)
     """The history cursors this read proposes; applied only once it is judged and adopted."""
-    income_since: int | None = None
+    income_since: dict[ContractVenue, int] = field(default_factory=dict)
+    """The income cursor each listing segment proposes (H4-D2: one per segment, and only from
+    its complete income read)."""
     algo_rows: list[VenueAlgo] = field(default_factory=list)
     """Own algos found out of the open store (by id or in the allAlgoOrders window)."""
     liquidations: dict[ContractVenue, tuple[VenueFill, ...]] = field(default_factory=dict)
@@ -730,7 +732,9 @@ class Recon:
         self._permission_value: KeyPermissions | None = None
         self._permission_due_ns = 0
         self._cursor_ms: dict[InstrumentKey, int] = {}
-        self._income_since_ms: int | None = history_start_ms
+        self._income_since_ms: dict[ContractVenue, int] = {}
+        """The income window of each listing segment (H4-D2: one segment's complete read never
+        moves another segment's window past its failed read)."""
         self._history_start_ms = history_start_ms
         self._due: dict[Loop, int] = {}
         self._quick_keys: set[InstrumentKey] = set()
@@ -1224,7 +1228,31 @@ class Recon:
             raise ReconError("RECON_QUICK_NEEDS_KEYS")
         return await self._run(PassKind.QUICK, keys, trigger, boot=False, execute=execute)
 
-    async def _run(  # noqa: PLR0912, PLR0915, C901 - the pass is one ordered sequence of steps
+    async def _run(
+        self,
+        kind: PassKind,
+        keys: frozenset[InstrumentKey] | None,
+        trigger: str,
+        *,
+        boot: bool,
+        execute: bool,
+    ) -> ReconPass | None:
+        """H4-D6 (PLAN 7.3 UNKNOWN, M66): a pass that raises (a read port, sbox's write.status,
+        anything before it is judged and settled) proved nothing, so the last consistent pass
+        no longer speaks for the venue: the agreeing-read count restarts and risk-increasing
+        entries are refused (RECONCILIATION_PENDING) until recon.stable_reads_required
+        agreeing FULL reads. The error reaches the caller unchanged (never caught here)."""
+        finished = False
+        try:
+            result = await self._run_pass(kind, keys, trigger, boot=boot, execute=execute)
+            finished = True
+        finally:
+            if not finished:
+                self._consecutive_consistent = 0
+                self.incidents.append(f"RECON_PASS_RAISED:{kind.value}")
+        return result
+
+    async def _run_pass(  # noqa: PLR0912, PLR0915, C901 - the pass is one ordered sequence
         self,
         kind: PassKind,
         keys: frozenset[InstrumentKey] | None,
@@ -1338,8 +1366,8 @@ class Recon:
             # away for a ban, an outage or an unusable clock keeps the old window).
             for key, cursor in collected.cursors.items():
                 self._cursor_ms[key] = max(self._cursor_ms.get(key, 0), cursor)
-            if collected.income_since is not None:
-                self._income_since_ms = max(self._income_since_ms or 0, collected.income_since)
+            for segment, cursor in collected.income_since.items():
+                self._income_since_ms[segment] = max(self._income_since_ms.get(segment, 0), cursor)
         quarantine_effects = self._step_quarantines(
             local, read, observed, None if full else targets
         )
@@ -1774,6 +1802,8 @@ class Recon:
         )
         fills_reads: list[VenueResult[tuple[VenueFill, ...]]] = []
         history_reads: list[VenueResult[tuple[VenueOrder, ...]]] = []
+        algo_reads: list[VenueResult[tuple[VenueAlgo, ...]]] = []
+        forced_reads: list[VenueResult[tuple[VenueFill, ...]]] = []
         algo_history: list[VenueAlgo] = []
         earliest: int | None = None
         for key in history_keys:
@@ -1790,13 +1820,13 @@ class Recon:
                 algo_window = await reader.algos_since(
                     key, since, until_ms=None, deadline_ns=self._deadline()
                 )
-                self._count(algo_window, collected)
+                algo_reads.append(algo_window)
                 if algo_window.outcome.data_trustworthy and algo_window.snapshot is not None:
                     algo_history.extend(algo_window.snapshot)
                 forced = await reader.liquidations_since(
                     key, since, until_ms=None, deadline_ns=self._deadline()
                 )
-                self._count(forced, collected)
+                forced_reads.append(forced)
                 if forced.outcome.data_trustworthy and forced.snapshot is not None:
                     collected.liquidations[scope.segment] = (
                         *collected.liquidations.get(scope.segment, ()),
@@ -1812,11 +1842,20 @@ class Recon:
         all_orders = self._capture(
             scope, await self._combined(history_reads), collected, since_ms=earliest
         )
+        all_algos: CapturedRead[tuple[VenueAlgo, ...]] | None = None
+        force_orders: CapturedRead[tuple[VenueFill, ...]] | None = None
         balances: CapturedRead[tuple[VenueBalance, ...]] | None = None
         configs: CapturedRead[tuple[VenueConfig, ...]] | None = None
         income: CapturedRead[tuple[VenueIncome, ...]] | None = None
-        income_since: int | None = None
         if full:
+            # H4-D1: the allAlgoOrders and forceOrders windows travel with the packet, so a
+            # failed one is judged (UNKNOWN) instead of being only counted.
+            all_algos = self._capture(
+                scope, await self._combined(algo_reads), collected, since_ms=earliest
+            )
+            force_orders = self._capture(
+                scope, await self._combined(forced_reads), collected, since_ms=earliest
+            )
             balances = self._capture(
                 scope, await reader.balances(deadline_ns=self._deadline()), collected
             )
@@ -1829,10 +1868,10 @@ class Recon:
                     )
                 )
             configs = self._capture(scope, await self._combined(config_reads), collected)
-            income_since = (
-                self._income_since_ms if self._income_since_ms is not None else now_ms - DAY_MS
+            start = self._income_since_ms.get(scope.segment, self._history_start_ms)
+            income_since = max(
+                now_ms - DAY_MS if start is None else start, now_ms - HISTORY_WINDOW_MS
             )
-            income_since = max(income_since, now_ms - HISTORY_WINDOW_MS)
             income = self._capture(
                 scope,
                 await reader.income_window(income_since, now_ms, deadline_ns=self._deadline()),
@@ -1843,12 +1882,18 @@ class Recon:
         await self._algo_lookups(
             reader, local, keys if not full else None, algos, algo_history, collected
         )
-        if full and all(row is not None and row.complete for row in (fills, all_orders, income)):
+        if full:
             # Proposed only: ``_run`` moves the cursors after the read is judged and adopted.
+            # H4-D2: each cursor moves only past its own complete reads: the instruments' over
+            # userTrades, allOrders, allAlgoOrders and forceOrders, this segment's income over
+            # its own income read (never over another segment's).
             cursor = max(0, now_ms - self._lag_horizon_ms())
-            for key in history_keys:
-                collected.cursors[key] = cursor
-            collected.income_since = cursor
+            window = (fills, all_orders, all_algos, force_orders)
+            if all(row is not None and row.complete for row in window):
+                for key in history_keys:
+                    collected.cursors[key] = cursor
+            if income is not None and income.complete:
+                collected.income_since[scope.segment] = cursor
         events: tuple[AccountEvent, ...] = ()
         if full:
             events = tuple(self._account_events.pop(scope.segment, ()))
@@ -1863,6 +1908,8 @@ class Recon:
             balances=balances,
             configs=configs,
             income=income,
+            all_algos=all_algos,
+            force_orders=force_orders,
             by_id=by_id,
         )
 
@@ -2002,14 +2049,26 @@ class Recon:
         self, local: ReconLocalState, segments: list[SegmentReads]
     ) -> frozenset[ClientBinding]:
         """E13/AMENDMENT 5: before D14 is decided, every guard-minted (gps, gfl, gfd) client id
-        with no journal row is asked of sbox's write.status; only a SENT answer binds it."""
+        with no journal row is asked of sbox's write.status; only a SENT answer binds it.
+
+        H4-D3: the ids are taken from every complete read of the packet, not only the open
+        stores: a gfl or gfd reduce-only close fills at once and is seen only in userTrades and
+        allOrders (allAlgoOrders for a guard algo), and its fills explain D2 only once sbox has
+        said SENT (AMENDMENT 5 section 5 E3). Each binding is asked once per pass."""
         if self._sent_status is None:
             return frozenset()
         journal = {(b.scope, b.key, b.client_id) for b in local.journal_clients}
         found: set[ClientBinding] = set()
+        asked: set[ClientBinding] = set()
         for packet in segments:
-            rows: list[VenueOrder | VenueAlgo] = []
-            for read in (packet.orders, packet.algos):
+            rows: list[VenueOrder | VenueAlgo | VenueFill] = []
+            for read in (
+                packet.orders,
+                packet.algos,
+                packet.all_orders,
+                packet.all_algos,
+                packet.fills,
+            ):
                 snapshot = None if read is None else read.result.snapshot
                 if read is not None and read.complete and snapshot is not None:
                     rows.extend(snapshot)
@@ -2025,6 +2084,9 @@ class Recon:
                     binding = ClientBinding(packet.scope, row.key, cid)
                 except ValueError:
                     continue
+                if binding in asked:
+                    continue
+                asked.add(binding)
                 if await self._sent_status.sent(binding) is True:
                     found.add(binding)
         return frozenset(found)

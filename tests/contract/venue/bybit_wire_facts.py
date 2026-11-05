@@ -1,4 +1,4 @@
-"""MV11 FakeBybit wire facts: citations, switches, synthetic key/account facts and pinned captures.
+"""MV11/MV16 FakeBybit wire facts: citations, switches, synthetic key/account facts, captures.
 
 Every fact here is one of three kinds, and says which:
 
@@ -53,6 +53,62 @@ DOC_MARKET: Final = DOC + "market/"
 DOC_WS: Final = DOC + "ws/connect"
 LIVE: Final = "LIVE 2026-10-15 tests/unit/adapters/bybit/data/"
 PLAN_MV11: Final = ".cache/mv-design/PLAN.md task MV11"
+# MV16, the write side (read 2026-11-04 for this task).
+DOC_CREATE: Final = DOC + "order/create-order"
+DOC_CREATE_ASYNC: Final = DOC_CREATE + (
+    " (Response Parameters: the acknowledgement means the request was accepted; asynchronous)"
+)
+DOC_CREATE_LINK: Final = DOC_CREATE + " (orderLinkId: at most 36 characters, unique)"
+DOC_CREATE_MARKET: Final = DOC_CREATE + (
+    " (info: a market order becomes an IOC limit order; nothing executes outside the slippage"
+    " limit; Market always IOC)"
+)
+DOC_CREATE_POST_ONLY: Final = (
+    DOC_CREATE + " (info: a PostOnly that would fill at once is cancelled)"
+)
+DOC_CREATE_REDUCE: Final = DOC_CREATE + (
+    " (reduceOnly: the position can only reduce; no TP/SL with reduceOnly)"
+)
+DOC_CREATE_CONDITIONAL: Final = DOC_CREATE + (
+    " (triggerDirection 1 rise / 2 fall, triggerPrice, triggerBy; info: the conditional order"
+    " does not occupy margin and is cancelled at trigger if margin is insufficient; at most 10"
+    " active conditional orders per symbol; closeOnTrigger)"
+)
+DOC_CREATE_TPSL: Final = DOC_CREATE + (
+    " (tpslMode Full: entire position, Market only; Partial: tp/sl with the qty actually filled;"
+    " limit tp/sl requires Partial)"
+)
+DOC_CANCEL: Final = DOC + (
+    "order/cancel-order (orderId or orderLinkId required, orderId first; only unfilled or"
+    " partially filled orders; asynchronous acknowledgement)"
+)
+DOC_LEVERAGE: Final = DOC + (
+    "position/leverage (buyLeverage = sellLeverage in one-way mode; [1, max leverage]; result {})"
+)
+DOC_TRADING_STOP: Final = DOC + (
+    "position/trading-stop (tpslMode, positionIdx required; 0 cancels; trailingStop is a price"
+    " distance; activePrice; the system creates and cancels the conditional orders)"
+)
+DOC_ORDER_RETENTION: Final = DOC + (
+    "order/order-list (rule: Cancelled without fills, Rejected and Deactivated only for the last"
+    " 24 hours; 7 days by default)"
+)
+DOC_OPEN_ONLY: Final = DOC + (
+    "order/open-order (openOnly 0 open statuses only, 1 the recent 500 closed; ignored for an"
+    " orderId or orderLinkId query)"
+)
+DOC_OPEN_ORDER_PRIORITY: Final = DOC + (
+    "order/open-order (tip: several params are processed by the priority orderId > orderLinkId"
+    " > symbol > baseCoin; read 2026-11-04)"
+)
+DOC_ENUM: Final = DOC + "enum (orderStatus, rejectReason, cancelType, stopOrderType)"
+DOC_POSITION_FIELDS: Final = DOC + "position (Response Parameters: tradeMode deprecated, always 0)"
+DOC_WS_PRIVATE: Final = DOC + "ws/connect (Authentication; private pong; Customise Private)"
+DOC_WS_ORDER: Final = DOC + "websocket/private/order"
+DOC_WS_EXECUTION: Final = DOC + "websocket/private/execution"
+DOC_WS_POSITION: Final = DOC + "websocket/private/position"
+DOC_WS_WALLET: Final = DOC + "websocket/private/wallet (no snapshot on subscribe)"
+PLAN_MV16: Final = ".cache/mv-design/PLAN.md task MV16"
 
 # ---------------------------------------------------------------------------------------------
 # Codes and limits (DOC unless marked)
@@ -74,6 +130,20 @@ FREQUENCY: Final = 10429
 """DOC v5/error lists 10429 ONLY in the WS OE General code table (WebSocket order entry), not as a
 REST code: the REST answer the REFUSE_1008 fault injects with it is SYNTHETIC."""
 KEY_EXPIRED: Final = 33004
+# MV16 write codes, DOC v5/error (UTA table).
+ORDER_NOT_EXISTS: Final = 110001
+PRICE_RANGE: Final = 110003
+AVAILABLE_LOW: Final = 110007
+ORDER_COMPLETED: Final = 110008
+STOP_ORDERS_MAX: Final = 110009
+ORDER_CANCELLED: Final = 110010
+TRUNCATED_ZERO: Final = 110017
+LEVERAGE_UNCHANGED: Final = 110043
+LINK_ID_DUPLICATE: Final = 110072
+PROCESSING: Final = 110079
+EXPECT_RISING: Final = 110092
+EXPECT_FALLING: Final = 110093
+NOTIONAL_LOW: Final = 110094
 
 MESSAGES: Final = {
     SERVER_TIMEOUT: "Server Timeout",
@@ -89,6 +159,19 @@ MESSAGES: Final = {
     SYMBOL_WHITELIST: "The requested symbol is invalid, please check symbol whitelist",
     FREQUENCY: "System level frequency protection",
     KEY_EXPIRED: "Your api key has expired",
+    ORDER_NOT_EXISTS: "Order does not exist",
+    PRICE_RANGE: "Order price exceeds the allowable range.",
+    AVAILABLE_LOW: "Available balance is insufficient",
+    ORDER_COMPLETED: "The order has been completed or cancelled.",
+    STOP_ORDERS_MAX: "The number of stop orders exceeds the maximum allowable limit",
+    ORDER_CANCELLED: "The order has been cancelled",
+    TRUNCATED_ZERO: "orderQty will be truncated to zero",
+    LEVERAGE_UNCHANGED: "Set leverage has not been modified.",
+    LINK_ID_DUPLICATE: "OrderLinkedID is duplicate",
+    PROCESSING: "The order is processing and can not be operated, please try again later",
+    EXPECT_RISING: "expect Rising, but trigger_price <= current",
+    EXPECT_FALLING: "expect Falling, but trigger_price >= current",
+    NOTIONAL_LOW: "Order notional value below the lower limit",
 }
 """DOC v5/error wording (10006: DOC v5/rate-limit "Too many visits!"; 10429: the WS OE General code
 table, injected on REST only as a SYNTHETIC fault answer). Untrusted text: the product never reads
@@ -125,6 +208,25 @@ ARGS_CHARS_MAX: Final = 21_000
 """DOC v5/ws/connect: the args of one public connection may not exceed 21,000 characters."""
 PUBLIC_LINEAR_PATH: Final = "/v5/public/linear"
 """DOC v5/ws/connect: wss://stream.bybit.com/v5/public/linear (LIVE 2026-10-15)."""
+PRIVATE_PATH: Final = "/v5/private"
+"""DOC v5/ws/connect: wss://stream.bybit.com/v5/private (the sbox StreamSpec path)."""
+PRIVATE_TOPICS: Final = ("order", "execution", "position", "wallet")
+"""DOC v5/websocket/private/*: the all-in-one topics the product subscribes."""
+LINK_ID_MAX: Final = 36
+LINK_ID_CHARS: Final = re.compile(r"[A-Za-z0-9_-]+")
+"""DOC order/create-order: orderLinkId at most 36 characters of numbers, letters (upper and lower
+case), dashes and underscores; unique."""
+CONDITIONAL_MAX: Final = 10
+"""DOC order/create-order (Perps & Futures): at most 10 active conditional orders per symbol."""
+CLOSED_RECENT_MAX: Final = 500
+"""DOC order/open-order: openOnly 1 returns at most the most recent 500 closed orders."""
+SHORT_RETENTION_MS: Final = DAY_MS
+"""DOC order/order-list: Cancelled (no fill), Rejected and Deactivated only for the last 24 h."""
+OPEN_STATUSES: Final = frozenset({"New", "PartiallyFilled", "Untriggered"})
+"""DOC enum orderStatus: the open statuses (every other status is closed)."""
+AUTH_SIGN_PREFIX: Final = "GET/realtime"
+"""DOC v5/ws/connect: the private auth signature is HMAC_SHA256(secret, "GET/realtime" + expires),
+lower-case hex; expires (ms) must be greater than the current time."""
 
 AUTH_CHECK_ORDER: Final = (
     "IP_BAN",
@@ -217,6 +319,58 @@ class BybitSwitches:
     args_overflow: Literal["REFUSE", "CLOSE"] = "REFUSE"
     """SWITCH ARGS_OVERFLOW: a subscribe over the 21,000-character args limit is refused (success
     false) or the connection is closed; the limit itself is DOC."""
+    # -- MV16, the write side --------------------------------------------------------------------
+    closed_link_id_reusable: bool = False
+    """SWITCH CLOSED_LINK_ID_REUSABLE: whether the orderLinkId of a CLOSED order may be used again
+    (DOC says only "unique"; the default refuses any known id with 110072)."""
+    market_slippage: Literal["RATIO_X", "NONE"] = "RATIO_X"
+    """SWITCH MARKET_SLIPPAGE: the slippage limit of a market order, as a ratio of the mark (DOC:
+    a percentage from the mark price, value not stated). RATIO_X: the captured instrument's
+    riskParameters.priceLimitRatioX; NONE: no limit."""
+    limit_price_band: Literal["RATIO_Y", "OFF"] = "RATIO_Y"
+    """SWITCH LIMIT_PRICE_BAND: a limit price beyond mark x (1 +/- priceLimitRatioY) of the captured
+    instrument answers 110003 (the code is DOC; the band's formula is not)."""
+    reduce_only_excess: Literal["TRUNCATE", "REJECT_110017"] = "TRUNCATE"
+    """SWITCH REDUCE_ONLY_EXCESS: a reduce-only order larger than the position is cut to the
+    position (DOC 110017 says the qty is "truncated") or refused with 110017."""
+    qty_off_step: Literal["TRUNCATE", "REFUSE_10001"] = "TRUNCATE"
+    """SWITCH QTY_OFF_STEP: a qty off the qtyStep is truncated to the step (zero: 110017) or
+    refused with 10001."""
+    price_off_tick: Literal["REFUSE_10001", "ACCEPT"] = "REFUSE_10001"
+    """SWITCH PRICE_OFF_TICK: a price, trigger price or stop price off the tickSize."""
+    trailing_off_tick: Literal["ACCEPT", "REFUSE_10001"] = "ACCEPT"
+    """SWITCH TRAILING_OFF_TICK: a trailingStop distance off the tickSize (the product keeps the
+    tick fit UNVERIFIED until the drill)."""
+    trailing_price: Literal["LastPrice", "MarkPrice"] = "LastPrice"
+    """SWITCH TRAILING_PRICE: the price a position trailing stop follows (DOC names none)."""
+    cancel_finished_code: int = ORDER_NOT_EXISTS
+    """SWITCH CANCEL_FINISHED_CODE: the answer to a cancel of a closed order (DOC: only unfilled or
+    partially filled orders can be cancelled; 110001, 110008 and 110010 are all DOC codes)."""
+    cancel_pending_code: int = PROCESSING
+    """SWITCH CANCEL_PENDING_CODE: the answer to a cancel of an order still inside its ACK_LAG
+    (DOC 110079 "The order is processing")."""
+    json_types_strict: bool = True
+    """SWITCH JSON_TYPES_STRICT: a JSON body value of another type than the DOC parameter type
+    (positionIdx and triggerDirection integer, reduceOnly and closeOnTrigger boolean, the rest
+    string) answers 10001; False coerces the text forms."""
+    write_permission_by_name: bool = True
+    """SWITCH WRITE_PERMISSION_BY_NAME: an order write needs ContractTrade "Order" and a position
+    write ContractTrade "Position" (DOC user/apikey-info names; the per-path map is not DOC)."""
+    subscribe_before_auth_refused: bool = True
+    """SWITCH SUBSCRIBE_BEFORE_AUTH_REFUSED: a private subscribe before a successful auth answers
+    success false (the form is SYNTHETIC)."""
+    history_includes_open: bool = False
+    """SWITCH HISTORY_INCLUDES_OPEN: order/history also lists open orders (DOC names closed
+    statuses only)."""
+    conditional_cap_counts_tpsl: bool = False
+    """SWITCH CONDITIONAL_CAP_COUNTS_TPSL: the 10-per-symbol cap also counts the position TP/SL
+    orders (default: only conditional orders, stopOrderType Stop)."""
+    tpsl_side_check: bool = True
+    """SWITCH TPSL_SIDE_CHECK: trading-stop refuses (10001) a long's stopLoss at or above, or its
+    takeProfit at or below, the trigger price (a short's the other way)."""
+    partial_size_required: bool = True
+    """SWITCH PARTIAL_SIZE_REQUIRED: trading-stop Partial refuses (10001) a TP or SL without its
+    tpSize / slSize (DOC: the sizes are "valid for TP/SL partial mode" and must be equal)."""
 
     def __post_init__(self) -> None:
         for name in (
@@ -225,18 +379,41 @@ class BybitSwitches:
             "cursor_unescaped_accepted",
             "idle_counts_control_frames",
             "resubscribe_refused",
+            "closed_link_id_reusable",
+            "json_types_strict",
+            "write_permission_by_name",
+            "subscribe_before_auth_refused",
+            "history_includes_open",
+            "conditional_cap_counts_tpsl",
+            "tpsl_side_check",
+            "partial_size_required",
         ):
             if type(getattr(self, name)) is not bool:
                 raise ValueError("native switch boolean required")
-        for name in ("error_http_status", "non_unified_account_code", "limit_out_of_range_code"):
+        for name in (
+            "error_http_status",
+            "non_unified_account_code",
+            "limit_out_of_range_code",
+            "cancel_finished_code",
+            "cancel_pending_code",
+        ):
             if type(getattr(self, name)) is not int:
                 raise ValueError("native switch integer required")
+        if self.cancel_finished_code not in {ORDER_NOT_EXISTS, ORDER_COMPLETED, ORDER_CANCELLED}:
+            raise ValueError("DOC cancel code required")
         choices = {
             "absent_window_in_payload": {"EMPTY", "DEFAULT_5000"},
             "ip_window": {"SLIDING", "FIXED"},
             "maintenance_reply": {"HTTP_503", "RET_10016"},
             "pong_form": {"LIVE_LINEAR", "DOC_PRIVATE"},
             "args_overflow": {"REFUSE", "CLOSE"},
+            "market_slippage": {"RATIO_X", "NONE"},
+            "limit_price_band": {"RATIO_Y", "OFF"},
+            "reduce_only_excess": {"TRUNCATE", "REJECT_110017"},
+            "qty_off_step": {"TRUNCATE", "REFUSE_10001"},
+            "price_off_tick": {"REFUSE_10001", "ACCEPT"},
+            "trailing_off_tick": {"ACCEPT", "REFUSE_10001"},
+            "trailing_price": {"LastPrice", "MarkPrice"},
         }
         if any(getattr(self, name) not in allowed for name, allowed in choices.items()):
             raise ValueError("closed switch choice required")
@@ -300,14 +477,35 @@ class BybitSettings:
         ("/v5/order/realtime", 50),
         ("/v5/order/history", 50),
         ("/v5/execution/list", 50),
+        ("/v5/order/create", 10),
+        ("/v5/order/cancel", 10),
+        ("/v5/position/trading-stop", 10),
+        ("/v5/position/set-leverage", 10),
     )
     """Per-UID per-endpoint requests a second as the DOC v5/rate-limit table read 2026-11-04
-    (query-api 10/s, the others 50/s); scenario values, the mechanism (headers, 10006) is DOC."""
+    (query-api 10/s, the others 50/s); scenario values, the mechanism (headers, 10006) is DOC. The
+    write rows are the PLAN MV17 reading (10/s); the table's linear column is not legible in the
+    page text, so these four are scenario values only."""
     ip_limit: int = IP_POOL_REQUESTS
+    ack_lag_ms: int = 5
+    """MV16 ACK_LAG: DOC order/create-order says the request is asynchronous and gives no time; the
+    order's state appears this many ms after the acknowledgement (SYNTHETIC scenario value)."""
+    default_leverage: int = 5
+    """SYNTHETIC: the leverage of a symbol with no position and no set-leverage yet (the MV11
+    read side showed 5)."""
+    taker_fee: str = "0.00055"
+    maker_fee: str = "0.0002"
+    """SYNTHETIC fee rates (scenario data, never a product default or an account fact)."""
 
     def __post_init__(self) -> None:
         if type(self.key) is not BybitKey:
             raise ValueError("native synthetic key required")
+        if type(self.ack_lag_ms) is not int or self.ack_lag_ms < 0:
+            raise ValueError("native nonnegative ack lag required")
+        if type(self.default_leverage) is not int or self.default_leverage < 1:
+            raise ValueError("native leverage required")
+        if number(self.taker_fee) < 0 or number(self.maker_fee) < 0:
+            raise ValueError("nonnegative synthetic fees required")
         if any(number(amount) < 0 for _, amount in self.wallet):
             raise ValueError("nonnegative synthetic wallet required")
         if self.margin_mode not in {"ISOLATED_MARGIN", "REGULAR_MARGIN", "PORTFOLIO_MARGIN"}:
@@ -608,3 +806,58 @@ def signed_get(  # noqa: PLR0913 - every auth header is a knob of the fidelity r
 
 def public_get(path: str, pairs: tuple[tuple[str, str], ...] = ()) -> BybitRequest:
     return BybitRequest("GET", path, query_text(pairs))
+
+
+def decimal_text(value: Fraction, places: int = 10) -> str:
+    """``plain`` when ``value`` terminates within ``places`` decimals, else truncated toward zero
+    at ``places`` (a SYNTHETIC display precision for averages; the exact Fraction stays the
+    model's truth)."""
+    if type(value) is not Fraction or type(places) is not int or places < 0:
+        raise ValueError("native exact formatting inputs required")
+    scale = 10**places
+    scaled = value * scale
+    if scaled.denominator == 1:
+        return plain(value)
+    truncated = abs(scaled.numerator) // scaled.denominator
+    return plain(Fraction(truncated if value >= 0 else -truncated, scale))
+
+
+def body_json(value: dict[str, object]) -> bytes:
+    """A request body as a client writes it here: compact JSON with sorted keys, UTF-8."""
+    return json.dumps(
+        value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False
+    ).encode("utf-8")
+
+
+def signed_post(
+    path: str,
+    body: dict[str, object] | bytes,
+    *,
+    timestamp_ms: int,
+    window: str = "5000",
+    api_key: str = SYNTHETIC_API,
+    secret: bytes = SYNTHETIC_SECRET,
+    sign_type: str | None = "2",
+) -> BybitRequest:
+    """An independently signed POST (DOC v5/guide: timestamp + API key + recv_window + the JSON
+    body exactly as sent). ``sign_type`` "2" is what the SafeBox SI4 signer sends."""
+    raw = body if type(body) is bytes else body_json(cast("dict[str, object]", body))
+    stamp = str(timestamp_ms)
+    headers = [
+        ("Content-Type", "application/json"),
+        ("X-BAPI-API-KEY", api_key),
+        ("X-BAPI-TIMESTAMP", stamp),
+        ("X-BAPI-RECV-WINDOW", window),
+        ("X-BAPI-SIGN", sign_hmac(secret, stamp + api_key + window + raw.decode("utf-8"))),
+    ]
+    if sign_type is not None:
+        headers.append(("X-BAPI-SIGN-TYPE", sign_type))
+    return BybitRequest("POST", path, "", raw, tuple(headers))
+
+
+def private_auth(
+    expires_ms: int, *, api_key: str = SYNTHETIC_API, secret: bytes = SYNTHETIC_SECRET
+) -> str:
+    """DOC v5/ws/connect: {"op": "auth", "args": [api_key, expires, signature]}."""
+    signature = sign_hmac(secret, AUTH_SIGN_PREFIX + str(expires_ms))
+    return json.dumps({"op": "auth", "args": [api_key, expires_ms, signature]})

@@ -57,7 +57,7 @@ from trader.risk.memory_store import (
     _Root,
     _stamp,
 )
-from trader.risk.reservations import reservation_spec_from_context
+from trader.risk.reservations import _reservation_from_replayed
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.risk_intent import IntentEffect, RiskBook
 from trader_domain.risk_ports import GateAnswer
@@ -69,7 +69,7 @@ from trader_domain.risk_records import (
     canonical_json,
     verify_chain,
 )
-from trader_domain.risk_replay import decode_decision_context
+from trader_domain.risk_replay import _decode_replayed_context
 from trader_domain.risk_reservations import ReservationItem, ReservationLedger, ReservationSpec
 from trader_domain.risk_state import RiskState
 
@@ -154,10 +154,8 @@ def _receipt_anchor(
             raise InvalidCommit("financial executable context missing")
         return None
     final = receipt.records[-1]
-    context = decode_decision_context(
-        binding.context_bytes, expected_context_hash=binding.context_hash
-    )
-    replayed = context.replay(
+    context, replayed = _decode_replayed_context(
+        binding.context_bytes,
         expected_context_hash=binding.context_hash,
         expected_release_sha256=binding.release_sha256,
         expected_record_bytes=final.to_json().encode("ascii"),
@@ -167,12 +165,7 @@ def _receipt_anchor(
     ) != canonical_json(answer):
         raise InvalidCommit("financial context answer changed")
     if answer.approval is not None:
-        spec = reservation_spec_from_context(
-            binding.context_bytes,
-            expected_context_hash=binding.context_hash,
-            expected_release_sha256=binding.release_sha256,
-            expected_record_bytes=final.to_json().encode("ascii"),
-        )
+        spec = _reservation_from_replayed(context, replayed)
         installed = _installed(receipt.ledger_after, answer.approval.reservation_id, index)
         if installed != [spec]:
             raise InvalidCommit("financial receipt lost its actual reservation")

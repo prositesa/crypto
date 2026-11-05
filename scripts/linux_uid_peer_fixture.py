@@ -296,18 +296,25 @@ def _sender(control: socket.socket, plan: SenderPlan) -> None:
             if plan.before_ms:
                 _send(control, {"pid": os.getpid(), "ready": True})
                 _require(not select.select([control], [], [], plan.before_ms / 1000)[0])
-            peer.sendall(plan.data)
+            # A real listener can refuse this UID and close before the first send.
+            # Readiness reports a connected test peer, never delivery or admission.
+            closed = False
+            try:
+                peer.sendall(plan.data)
+            except (BrokenPipeError, ConnectionResetError):
+                closed = True
             if not plan.before_ms:
                 _send(control, {"pid": os.getpid(), "ready": True})
-            for delay, data in plan.later:
-                if select.select([control], [], [], delay / 1000)[0]:
-                    break
-                try:
-                    peer.sendall(data)
-                except BrokenPipeError:
-                    break
-            if plan.finish_write:
-                peer.shutdown(socket.SHUT_WR)
+            if not closed:
+                for delay, data in plan.later:
+                    if select.select([control], [], [], delay / 1000)[0]:
+                        break
+                    try:
+                        peer.sendall(data)
+                    except BrokenPipeError:
+                        break
+                if plan.finish_write:
+                    peer.shutdown(socket.SHUT_WR)
             _require(control.recv(1) == b"")
         code = 0
     finally:

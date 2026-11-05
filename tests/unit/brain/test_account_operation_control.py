@@ -114,7 +114,7 @@ def cancellation(value: AccountOperationRequestV1, **changes: object) -> Account
     fields = value.model_dump(mode="json", warnings="error")
     fields.update(action="CANCEL", reason="CANCELLED")
     fields.update(changes)
-    return AccountOperationCancelV1.model_validate(fields)
+    return AccountOperationCancelV1.model_validate_json(canonical_bytes(fields))
 
 
 def test_actual_native_runner_uid_required_before_any_operation_connection() -> None:

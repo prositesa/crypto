@@ -18,6 +18,7 @@ from tests.unit.service.test_brain_account_context import files as files  # noqa
 from trader.agent.brain.accounts import AccountBook
 from trader.agent.brain.journal import BrainJournal, JournalBrokenError
 from trader.agent.brain.runtime import RuntimeRefusedError
+from trader.sys.service.brain_admin import BrainAdmin
 from trader_domain.brain_adminwire import AdminActionStateV2
 from trader_domain.brain_catalog import VendorPlan
 from trader_domain.brain_records import (
@@ -334,8 +335,10 @@ def test_different_account_provider_busy_refuses_before_any_human_effect(
     verb: AdminVerb, files: Path, tmp_path: Path
 ) -> None:
 
-    with owners(tmp_path) as (_base, clock, journal, runtime, _files, controller):
-        added = controller.handle(action(AdminVerb.ACCOUNT_ADD, plan=VendorPlan.CLAUDE_TEAM))
+    with owners(tmp_path) as (base, clock, journal, runtime, settings_file, initial_controller):
+        added = initial_controller.handle(
+            action(AdminVerb.ACCOUNT_ADD, plan=VendorPlan.CLAUDE_TEAM)
+        )
         assert type(added) is AdminActionStateV2
         other = added.account_id
         assert other is not None
@@ -343,6 +346,7 @@ def test_different_account_provider_busy_refuses_before_any_human_effect(
             files, clock, journal, runtime
         )
         runtime.bind_account_operation_retirement(owner)
+        controller = BrainAdmin(base, runtime, settings_file, contexts=owner.contexts)
         controller.bind_account_operations(owner)
         before = tuple(entry.line() for entry in journal.replay())
         book = AccountBook.of(journal)

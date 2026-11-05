@@ -1617,3 +1617,14 @@ replaces the 2026-10-31 threshold of 2%: at 99% of the weekly quota used, Claude
 writes the exact state into HANDOFF (branch, heads, checks already passed on which tree, failures, the exact next
 command) and gives a ready-to-paste prompt so Codex continues the same work from that point without repeating
 passed checks.
+
+
+### 2026-11-04 — Remove obsolete generated caches locally and on GitHub
+
+The user asks «كل شي ماعاد محتاجه امسحه خلاص لو مامنه فايده نهائيا» and explicitly «في كثير مراحل فيها كاشات غير مهمه احذفها من الجهاز والجيت هب». Remove classified obsolete/regenerable cache outputs from the canonical laptop project and their mirrored sync-state paths on GitHub while Phase5/6 work continues. This is cache cleanup, not deletion of unique source, unmerged work, plans, authoritative verification evidence or required recovery archives. Validate the exact selected paths/content class and current producers; preserve unknown/unreadable entries and report incomplete cleanup honestly. Use ordinary history-preserving Git updates; no force push, sync-state checkout, credential access or active-lock break.
+
+### 2026-11-04 — Finish and deploy phases 5 and 6 before further cleanup
+
+The user's later instruction is «ركز عالخامسه والسادسه إلى ان تنهيها تماما وارفعها عالراوتر بعدها أبدا تنظيف الملفات القديمه». This supersedes the earlier concurrent-cleanup priority: stop further old-file/cache cleanup now, complete phases 5 and 6 through their full required scope, gates, review, verified merges, release and permitted router deployment, then resume cleanup. Previously verified deletions and their evidence remain recorded. Preserve the existing E17-before-SI9 dependency order and all source-identity and acceptance requirements; no phase is complete merely because a component passes. RouterOS changes and other acts explicitly reserved for the user remain reserved, while all independent authorized work continues.
+
+The user reaffirmed on 2026-11-05 that phases 5 and 6 must be closed completely; this continuation keeps all capacity on their actual prerequisites, full acceptance and permitted deployment before later-phase expansion or cleanup. Existing gates, review, verified-merge and user-reserved RouterOS/LIVE acts remain unchanged.

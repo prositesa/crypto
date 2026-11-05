@@ -1,0 +1,36 @@
+{
+  "original_ruff_check_reused_AST_exact": true,
+  "only_blankline_added": true,
+  "checks": [
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "tests/unit/adapters/bybit/test_signed_reads.py",
+        "tests/unit/adapters/bybit/test_user_stream.py"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--no-incremental",
+        "tests/unit/adapters/bybit/test_signed_reads.py",
+        "tests/unit/adapters/bybit/test_user_stream.py"
+      ],
+      "exit": 0
+    }
+  ],
+  "green": true,
+  "hashes": {
+    "tests/unit/adapters/bybit/test_signed_reads.py": "cad98004cc98f34445559c7eb1c15936ddae96c910720c608ae5ca1773cc96f3",
+    "tests/unit/adapters/bybit/test_user_stream.py": "79449eccb418b992d65908df75a7f106cc2bf90e5f30b717f3182840b6ca1b32"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "lease": "ae21d7db12b0247ba7a68a99cecd0179b4191173",
+  "old_result": "194PASS2FAIL sourcec689/log673b53cd",
+  "files": {
+    "tests/unit/adapters/bybit/test_signed_reads.py": {
+      "original": "5a2e74f1e2ecf548ddadf78ffb2e18a20ad292d3bb0153dde8ca182d02bbcaac",
+      "after": "ffce5ddcde1ab676b9a4d149c1e4765ff94d2e76cf8232432d11d0b1c0110cf0",
+      "only_function": "test_positions_are_signed_and_flat_rows_are_zero",
+      "ALL_other_functions_classes_globals_imports_AST_exact": true
+    },
+    "tests/unit/adapters/bybit/test_user_stream.py": {
+      "original": "b1a99314ac6aa013cfea1f349af57a7929bdb52a2bfcfd0124a99b65987998c8",
+      "after": "79449eccb418b992d65908df75a7f106cc2bf90e5f30b717f3182840b6ca1b32",
+      "only_function": "test_position_and_wallet_rows_are_account_events",
+      "ALL_other_functions_classes_globals_imports_AST_exact": true
+    }
+  },
+  "all_production_unchanged": true,
+  "new24_test_unchanged": true,
+  "checks": [
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "tests/unit/adapters/bybit/test_signed_reads.py",
+        "tests/unit/adapters/bybit/test_user_stream.py"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "tests/unit/adapters/bybit/test_signed_reads.py",
+        "tests/unit/adapters/bybit/test_user_stream.py"
+      ],
+      "exit": 1
+    }
+  ],
+  "focused_static_green": false
+}

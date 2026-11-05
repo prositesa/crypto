@@ -1,0 +1,68 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/adapters/bybit/test_key_reads.py tests/unit/adapters/bybit/test_signed_reads.py tests/unit/adapters/bybit/test_user_stream.py tests/unit/adapters/bybit/test_stream_codec.py tests/unit/adapters/bybit/test_stream_catalog.py tests/unit/adapters/bybit/test_review_regressions.py
+...........F.....................................F...................... [ 36%]
+........................................................................ [ 73%]
+....................................................                     [100%]
+=================================== FAILURES ===================================
+_______________ test_positions_are_signed_and_flat_rows_are_zero _______________
+
+    def test_positions_are_signed_and_flat_rows_are_zero() -> None:
+        rows: list[dict[str, object]] = [
+            {
+                "symbol": "BTCUSDT",
+                "side": "Sell",
+                "size": "0.5",
+                "avgPrice": "100",
+                "markPrice": "101",
+                "liqPrice": "150",
+                "leverage": "5",
+                "tradeMode": 1,
+                "positionIdx": 0,
+                "unrealisedPnl": "-0.5",
+                "updatedTime": "1790000000000",
+            },
+            {
+                "symbol": "ETHUSDT",
+                "side": "",
+                "size": "0",
+                "avgPrice": "0",
+                "markPrice": "10",
+                "liqPrice": "",
+                "leverage": "10",
+                "tradeMode": 0,
+                "positionIdx": 0,
+                "unrealisedPnl": "0",
+                "updatedTime": "1790000000000",
+            },
+        ]
+        reader = LoopbackReader(lambda _t, _p: (200, bybit_list(rows)))
+        result = asyncio.run(recon(reader).positions(None, deadline_ns=DEADLINE))
+>       assert result.snapshot is not None
+E       AssertionError: assert None is not None
+E        +  where None = VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.INDETERMINATE: 'INDETERMINATE'>, rule='read:shape', http_status=None, exchange_code=None, retry_after_s=None), snapshot=None, native_code=None).snapshot
+
+tests/unit/adapters/bybit/test_signed_reads.py:218: AssertionError
+_______________ test_position_and_wallet_rows_are_account_events _______________
+
+    def test_position_and_wallet_rows_are_account_events() -> None:
+        (position_event,) = events_of(
+            frame("position", position_row(), position_row(symbol="ETHUSDT", side="", size="0"))
+        )
+        assert isinstance(position_event, AccountEvent)
+        assert position_event.positions is not None
+        short, flat = position_event.positions
+        assert short.key == BTC
+        assert short.signed_quantity == Decimal("-0.004")
+>       assert short.margin_type is MarginType.ISOLATED
+E       AssertionError: assert <MarginType.UNKNOWN: 'UNKNOWN'> is <MarginType.ISOLATED: 'ISOLATED'>
+E        +  where <MarginType.UNKNOWN: 'UNKNOWN'> = AccountPositionUpdate(key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), position_side=<PositionSide.BOTH: 'BOTH'>, signed_quantity=Decimal('-0.004'), entry_price=Decimal('60000'), break_even_price=Decimal('60010'), cumulative_realized=Decimal('-0.1'), unrealized_pnl=Decimal('1.5'), margin_type=<MarginType.UNKNOWN: 'UNKNOWN'>, isolated_wallet=None).margin_type
+E        +  and   <MarginType.ISOLATED: 'ISOLATED'> = MarginType.ISOLATED
+
+tests/unit/adapters/bybit/test_user_stream.py:241: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/adapters/bybit/test_signed_reads.py::test_positions_are_signed_and_flat_rows_are_zero
+FAILED tests/unit/adapters/bybit/test_user_stream.py::test_position_and_wallet_rows_are_account_events
+2 failed, 194 passed in 4.08s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-05T02:35:18.151236+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 117036, "steps": {"snapshot": {"exit": 0, "seconds": 25.2, "tail": "{\"files\": 2046, \"directories\": 183, \"skipped\": 0}", "files": 2046, "directories": 183, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 6.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 194}, "deselected": 0, "failures": [{"id": "tests/unit/adapters/bybit/test_signed_reads.py::test_positions_are_signed_and_flat_rows_are_zero", "kind": "failed", "fingerprint": "ed0f0e40427c910e3223a764c9570318bc26e730b4c6ffbbcc7f7066961c8336", "lines": ["E       AssertionError: assert None is not None", "E        +  where None = VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.INDETERMINATE: 'INDETERMINATE'>, rule='read:shape', http_status=None, exchange_code=None, retry_after_s=None), snapshot=None, native_code=None).snapshot"]}, {"id": "tests/unit/adapters/bybit/test_user_stream.py::test_position_and_wallet_rows_are_account_events", "kind": "failed", "fingerprint": "ebd58979f4c3616f5a1cbf6e2f637a69a6097d95af04167fe2ded86ae72080af", "lines": ["E       AssertionError: assert <MarginType.UNKNOWN: 'UNKNOWN'> is <MarginType.ISOLATED: 'ISOLATED'>", "E        +  where <MarginType.UNKNOWN: 'UNKNOWN'> = AccountPositionUpdate(key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), position_side=<PositionSide.BOTH: 'BOTH'>, signed_quantity=Decimal('-0.004'), entry_price=Decimal('60000'), break_even_price=Decimal('60010'), cumulative_realized=Decimal('-0.1'), unrealized_pnl=Decimal('1.5'), margin_type=<MarginType.", "E        +  and   <MarginType.ISOLATED: 'ISOLATED'> = MarginType.ISOLATED"]}], "skips": {}, "skip_ids": {}}}}}

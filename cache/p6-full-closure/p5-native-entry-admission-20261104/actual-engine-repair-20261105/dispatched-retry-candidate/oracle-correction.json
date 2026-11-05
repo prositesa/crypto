@@ -1,0 +1,12 @@
+{
+  "source_head": "5650940f9013a8ec866504fdce7ca476907e90b4",
+  "x86_passed": 54,
+  "x86_failed": 1,
+  "log_sha256": "668ced05c2226a6bbdb5f7a3f35718f3fdd3c2bd278f358b433ef52c0b857e87",
+  "oracle_before": "native FULL entry Store did not commit",
+  "oracle_after": "^DB_FINANCIAL_TX1_REPLAY_CHANGED$",
+  "actual_behavior": "AuditWriteError refused changed valid retained record; not unsafe success",
+  "preserved_before_sha256": "2ad2466c23c5b0aad5987149b9fd34ccaec836225f33edec138fcf59afcc80ca",
+  "new_test_sha256": "187a4168eab3042df249e7128c2ecbb5ba87ba5ea9e5c088874d543a9d4436c8",
+  "production_change": "NONE"
+}

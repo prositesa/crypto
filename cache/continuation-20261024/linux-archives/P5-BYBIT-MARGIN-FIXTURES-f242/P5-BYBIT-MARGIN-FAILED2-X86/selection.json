@@ -1,0 +1,17 @@
+{
+  "head": "f242b604b29acc30a7a5a109094eeb1d0579689a",
+  "command": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-BYBIT-MARGIN-FIXTURES-f242\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P5-BYBIT-MARGIN-FAILED2-X86",
+    "--",
+    "tests/unit/adapters/bybit/test_signed_reads.py::test_positions_are_signed_and_flat_rows_are_zero",
+    "tests/unit/adapters/bybit/test_user_stream.py::test_position_and_wallet_rows_are_account_events"
+  ],
+  "literal_node_names_preflighted": true
+}

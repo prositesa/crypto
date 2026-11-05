@@ -2,3 +2,7 @@ gate P5-GATE-TIMEOUT-CURRENT-FULL-11923: image trader-linux-test:c4c2f8cdce5c, l
 started tools
 started pytest-A
 started pytest-B
+  - new pytest failed in leg B: tests/unit/execution/test_dispatch_runtime.py::test_actual_risk_prepared_native_tx1_then_exclusive_tx2_and_one_handoff
+  - new pytest failed in leg B: tests/unit/execution/test_dispatch_runtime.py::test_changed_original_record_is_refused_by_actual_store_even_with_same_key
+  - new pytest failed in leg B: tests/unit/execution/test_oms.py::test_acknowledgement_commits_state_evidence_audit_and_outbox_together
+RED P5-GATE-TIMEOUT-CURRENT-FULL-11923: 3 strict finding(s); pytest-A {'passed': 47129, 'skipped': 1}; pytest-B {'failed': 3, 'passed': 47126, 'skipped': 1}; .cache/linux-gate/P5-GATE-TIMEOUT-CURRENT-FULL-11923/run-0001

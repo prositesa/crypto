@@ -1,0 +1,76 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/execution/test_native_tx1.py tests/unit/risk/test_prepared_entry_leases.py tests/unit/execution/test_engine.py tests/unit/service/test_actual_entry_engine.py
+......................................................F                  [100%]
+=================================== FAILURES ===================================
+___ test_actual_dispatched_retry_cannot_publish_a_changed_retained_dispatch ____
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_dispatched_retry_c0')
+
+    def test_actual_dispatched_retry_cannot_publish_a_changed_retained_dispatch(tmp_path: Path) -> None:
+        with handoff_rig(tmp_path, requested_leverage=1) as risk:
+            service = publication(risk)
+            intent = risk.world.intents[0]
+    
+            async def run() -> None:
+                async with risk.engine.prepare_entry(intent) as prepared:
+                    first = service.commit(prepared, dispatch_data(prepared))
+                    assert isinstance(first, EntryCommitted)
+                    assert not first.duplicate
+                before = counts(risk)
+                snapshot = risk.durable.repository.financial_snapshot()
+                async with risk.engine.prepare_entry(intent) as prepared:
+                    key = DispatchKey(intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
+                    retained = service.retained(prepared, key)
+                    assert retained is not None
+                    changed = replace(retained, horizon_local_ns=retained.horizon_local_ns + 1)
+                    assert changed.body() != retained.body()
+                    with pytest.raises(AuditWriteError, match="native FULL entry Store did not commit"):
+                        service.commit(prepared, changed)
+                assert counts(risk) == before
+                assert risk.durable.repository.financial_snapshot() == snapshot
+                assert risk.durable.is_durable() is True
+    
+>           asyncio.run(run())
+
+tests/unit/service/test_actual_entry_engine.py:258: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def run() -> None:
+        async with risk.engine.prepare_entry(intent) as prepared:
+            first = service.commit(prepared, dispatch_data(prepared))
+            assert isinstance(first, EntryCommitted)
+            assert not first.duplicate
+        before = counts(risk)
+        snapshot = risk.durable.repository.financial_snapshot()
+        async with risk.engine.prepare_entry(intent) as prepared:
+            key = DispatchKey(intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
+            retained = service.retained(prepared, key)
+            assert retained is not None
+            changed = replace(retained, horizon_local_ns=retained.horizon_local_ns + 1)
+            assert changed.body() != retained.body()
+>           with pytest.raises(AuditWriteError, match="native FULL entry Store did not commit"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: Regex pattern did not match.
+E             Expected regex: 'native FULL entry Store did not commit'
+E             Actual message: 'DB_FINANCIAL_TX1_REPLAY_CHANGED'
+
+tests/unit/service/test_actual_entry_engine.py:252: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_actual_entry_engine.py::test_actual_dispatched_retry_cannot_publish_a_changed_retained_dispatch
+1 failed, 54 passed in 142.17s (0:02:22)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-05T02:21:52.404279+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 158464, "steps": {"snapshot": {"exit": 0, "seconds": 27.8, "tail": "{\"files\": 2048, \"directories\": 183, \"skipped\": 0}", "files": 2048, "directories": 183, "skipped": 0}, "install": {"exit": 0, "seconds": 3.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 145.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 54}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_actual_entry_engine.py::test_actual_dispatched_retry_cannot_publish_a_changed_retained_dispatch", "kind": "failed", "fingerprint": "869f585e93af30c8be8e2db142bd78d6378da1e48c2200bfb503bb4e0ddc180f", "lines": ["E           AssertionError: Regex pattern did not match.", "E             Expected regex: 'native FULL entry Store did not commit'", "E             Actual message: 'DB_FINANCIAL_TX1_REPLAY_CHANGED'"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/service/test_actual_entry_engine.py::test_actual_dispatched_retry_cannot_publish_a_changed_retained_dispatch
+RED P5-ACTUAL-ENGINE-RETRY-X86: pytest-B: 2 finding(s)

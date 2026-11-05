@@ -1,0 +1,20 @@
+{
+  "current_head": "cc1213bc3c1415cf7602ed96ea95bebe5adb6c89",
+  "all_tracked_pin_sets": 2048,
+  "changed_since1684P2F": [
+    "docs/HANDOFF.md",
+    "src/trader/risk/engine.py",
+    "tests/unit/service/test_actual_entry_engine.py"
+  ],
+  "54passes_reuse": "56509\u2192cc121 ONLYnewnegative regex constant+HANDOFF; all2046 other trackedpins exact; postfailure assertions verified in new1PASS5bdaad",
+  "source_imports_AST_exact": true,
+  "package_grant_config_plan_inputs": "All exact trackedpins; no source added/deleted, imports identical. Only existingRiskhelper body changed.",
+  "architecture_followup": [
+    "tests/architecture/test_risk_static.py",
+    "tests/architecture/test_working_limits_writers.py",
+    "tests/architecture/test_tripwires.py"
+  ],
+  "other8architecture_reuse": "9fa73 pass; exact imports/package/grants/locks and unchanged Exec/venue/ctl/plans projections. Riskbody AST consumers rerun3.",
+  "review": "f8e032 CLOSED0 bounded; fullscope/size/gates open",
+  "initial_proof_failure": "First host projection traversed generated ignored .cache/linux-gate outputs and hit missing prior pytest-B.log; no source mismatch/native failure. Corrected to ALL2048 authoritative tracked manifestpins, avoiding generated output contamination."
+}

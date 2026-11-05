@@ -1,0 +1,55 @@
+{
+ "label": "P5-ACTUAL-ENGINE-RETRY-X86",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/service/test_actual_entry_engine.py::test_actual_dispatched_retry_cannot_publish_a_changed_retained_dispatch"
+ ],
+ "started_utc": "2026-11-05T02:21:52.404279+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 158464,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 27.8,
+   "tail": "{\"files\": 2048, \"directories\": 183, \"skipped\": 0}",
+   "files": 2048,
+   "directories": 183,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 145.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 54
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_actual_entry_engine.py::test_actual_dispatched_retry_cannot_publish_a_changed_retained_dispatch",
+      "kind": "failed",
+      "fingerprint": "869f585e93af30c8be8e2db142bd78d6378da1e48c2200bfb503bb4e0ddc180f",
+      "lines": [
+       "E           AssertionError: Regex pattern did not match.",
+       "E             Expected regex: 'native FULL entry Store did not commit'",
+       "E             Actual message: 'DB_FINANCIAL_TX1_REPLAY_CHANGED'"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

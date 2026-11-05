@@ -1,0 +1,30 @@
+{
+  "status": "DIAGNOSTIC UNKNOWN; original RED cannot be causally reconstructed from retained exception-only report",
+  "evidence": "Original fullA mark_sent DB_WRITE_FAILED occurred before SQL fault installation. ExactA V2 passive replay1PASS/context[] and earlierB1PASS are NONREPRODUCTION, not repaired cause. Prior retained1a8 similar fixture failure is recurrence evidence, not common-cause proof.",
+  "source_inspection": [
+    "native_fill_rig creates fresh handoff_rig/Store under each tmp_path, completes native TX1 then mark_sent before yielding; handoff_rig closes runtime in finally even if setup raises. WriterThread owns one executor worker; close enqueues Store.close and waits for executor shutdown. No session/module fixture or autouse fixture in this execution subtree was found; shared tests/conftest configures Hypothesis and directory markers only.",
+    "WriterThread.call waits bounded Future.result without cancelling late queued/ongoing transaction; _work checks native thread ownership/FULL writer then invokes operation. Journal wraps listed exception types fromNone. No retained report stores hidden context, queue schedule, worker timing or original transient resource state.",
+    "The first module tests before failed fill case are complete=False/True and later_receive=False/True; each uses genuine native setup. They may provide local allocation/teardown/Store activity context absent isolated replay. They do not establish cross-module collection/import/global registry state of fullA. Local trigger/owner substitutions are test-scoped and finally-restored, with fresh fixture state; no concrete leak/cause established."
+  ],
+  "smallest_concrete_next_scope": {
+    "leg": "A only, existing passiveV2 diagnostic overlay with all2046 originald4b bytes preserved + soleplugin",
+    "selectors_in_original_order": [
+      "tests/unit/execution/test_native_oms_outcome.py::test_native_fill_commits_original_effects_and_complete_financial_successors",
+      "tests/unit/execution/test_native_oms_outcome.py::test_native_duplicate_uses_committed_effects_without_financial_or_sql_replay",
+      "tests/unit/execution/test_native_oms_outcome.py::test_actual_sql_failure_rolls_back_order_h1_effects_and_all_financial_steps[fill]"
+    ],
+    "cases": 5,
+    "why": "Four actual local predecessor cases plus concrete failed node; stronger local prefix than isolated node and smaller than full module/full47k leg. No later module case can be a preceding cause for this node under default sequential order.",
+    "runner_condition": "Dedicated ignored runner must permit exactly this reviewed literal prefix and preserve order; existing single-node guard must not be silently bypassed. AST selector preflight, literal parametrize names and snapshot/archive before-after checks required. No runner/code authored or native run requested by reviewer.",
+    "alternative": "Whole original native_oms_outcome module legA is useful bounded repeated-fixture diagnostic if Root selects that scope, but contains later cases and is not the minimal prefix. Neither whole module nor five-case prefix reproduces original fullA process history."
+  },
+  "outcome_rules": [
+    "If hidden exception captured: record type chain only; TimeoutError still cannot distinguish Future wait vs operation-thrown timeout without a subsequent causal observer. Do not infer queue/SQLite/timing cause from class alone.",
+    "If allpass/context[] again: UNKNOWN; stop routine repeat-to-green. Original RED remains unresolved. Expanding to fullA needs concrete new concern/diagnostic objective, not ordinary green replay.",
+    "Original anonymous AutoRemove scratch was destroyed; no original worker queue/scheduler/SQLite state can be recovered. Current CPU/memory/disk availability says nothing about failed historical instant. No artificial delay, clock changes, wait increase, assertion edits, native monkeypatch/seal bypass or source changes."
+  ],
+  "full_A_overlay_caution": "Ignored plugin changes snapshot inventory from original2046 to2047 and pytest hook topology. FullA contains scaffold/snapshot/architecture/source enumeration tests; focused passive approval does not certify every such test or original fullgate identity. Do not use overlay fullA as original-source authoritative gate or infer it reproduces original collection/global state. Before any broader proposal inspect affected inventory/scaffold rules and explicitly classify overlay diagnostic-only; prefer bounded original-prefix scope now.",
+  "other_source_evidence": "Earlier PR101 module passes on modified source cannot qualify d4b source/dependency/locale state; no reuse as original-input cause proof. Router busy is irrelevant to x86legA diagnostic; no router action proposed.",
+  "phase_accepted": false,
+  "review_action": "Read-only inspection, no source edits/tests/gates or environment mutation."
+}

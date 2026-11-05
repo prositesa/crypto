@@ -1,0 +1,40 @@
+{
+ "label": "P5-BYBIT-MARGIN-NEW24-X86",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-05T02:22:22.363005+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 104032,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 32.8,
+   "tail": "{\"files\": 2046, \"directories\": 183, \"skipped\": 0}",
+   "files": 2046,
+   "directories": 183,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.9,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 5.0,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 24
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

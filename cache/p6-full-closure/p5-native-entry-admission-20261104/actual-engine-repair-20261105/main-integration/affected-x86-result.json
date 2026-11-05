@@ -1,0 +1,17 @@
+{
+  "result": {
+    "head": "9fa73d882c80ebd3ed19aad3459b36b9482e5930",
+    "exit": 1,
+    "source_unchanged": true,
+    "log_sha256": "c1bc9e5423cc39f6f6fb1e673bf0cb779056c6c32f59d9dee2b5c9ffcf1b1036",
+    "acceptance_exit": 1
+  },
+  "passed": 1684,
+  "failed": 2,
+  "failure_ids": [
+    "test_twenty_actual_concurrent_preparations_publish_one_dispatch",
+    "test_restart_reuses_actual_committed_native_tx1_without_fresh_authority"
+  ],
+  "cause_under_investigation": "New retained revalidation rejects already committed DISPATCHED receipt; original idempotent native TX1 contract requires exact duplicate reuse, no fresh authority",
+  "ARM": "Not started; preserve first RED; fix actual cause under existing source owner"
+}

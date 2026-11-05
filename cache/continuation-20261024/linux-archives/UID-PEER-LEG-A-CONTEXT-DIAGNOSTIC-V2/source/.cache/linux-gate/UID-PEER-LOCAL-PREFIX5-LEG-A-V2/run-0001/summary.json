@@ -1,0 +1,40 @@
+{
+ "label": "UID-PEER-LOCAL-PREFIX5-LEG-A-V2",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-05T03:10:42.136208+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 145124,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 39.0,
+   "tail": "{\"files\": 2047, \"directories\": 183, \"skipped\": 0}",
+   "files": 2047,
+   "directories": 183,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.2,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 0,
+   "seconds": 35.6,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 5
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

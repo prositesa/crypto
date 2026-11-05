@@ -1,0 +1,42 @@
+[
+  {
+    "args": [
+      "-m",
+      "ruff",
+      "check",
+      "--no-cache",
+      "src/trader/risk/engine.py",
+      "tests/unit/service/test_actual_entry_engine.py"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "--no-cache",
+      "src/trader/risk/engine.py",
+      "tests/unit/service/test_actual_entry_engine.py"
+    ],
+    "exit": 0,
+    "stdout": "2 files already formatted\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "-m",
+      "mypy",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-native-entry-admission-20261104\\actual-engine-repair-20261105\\dispatched-retry-candidate\\mypy-cache",
+      "src/trader/risk/engine.py",
+      "tests/unit/service/test_actual_entry_engine.py"
+    ],
+    "exit": 0,
+    "stdout": "Success: no issues found in 2 source files\n",
+    "stderr": ""
+  }
+]

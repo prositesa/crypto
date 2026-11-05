@@ -1,0 +1,54 @@
+{
+  "disposition": "CLOSED same bounded first-producer actual source/native24 EACH, zero findings; compatibility/fullB2/phase acceptance OPEN",
+  "parent_source_review_sha256": "d956ea5572615769b7fb8c4c02ad18822e7f600f2d98389b6712bc8b10910ef3",
+  "actual_source": "57b87b22bbc49f9a82ab2e402d28f644fd794292",
+  "native_docs_head": "c68961c74435f9b5c42863adc28111e67cde5926",
+  "source_identity": "Independently compared all4 reviewed candidate SHA pins against actualgit57b, actualgitc689 and frozen remedy tree. All exact; git57b->c689 only docs/HANDOFF.md. Newtest whole152lines SHA1e71d12aceade9a6ae723068335145a0530d74ce9d68c74017e62a29fb9a6472 exact. No deep-source re-review needed.",
+  "ZIP_sha256": "f3c1f7abe9511a2cb5aa3534b855cd53f1790a07ea6389fd5a731ac6892d8847",
+  "files": 2046,
+  "native": {
+    "x86": {
+      "passed": 24,
+      "exit": 0,
+      "source_unchanged": true,
+      "log_sha256": "8946450891c01cb197180461423f0dff917555e5f7debae7b70fb6245a24271a"
+    },
+    "ARM": {
+      "passed": 24,
+      "exit": 0,
+      "source_archive_identity_before_after": true,
+      "literal_AST_preflight": true,
+      "log_sha256": "1eb67d08ffa8edc86bef4d40e0da54f9e359864f0f187f139b360cdf25148f20",
+      "strict_checks": "outer log actual strict success; remote-cleanup details parent-reported, receipt location requested"
+    }
+  },
+  "causal_baseline": {
+    "head": "cca9b7b8935393ec435a6d19a6bdb75166ccb7b4",
+    "existing_API_cases": 23,
+    "each": {
+      "failed": 20,
+      "passed": 3
+    },
+    "same20failure_ids": true,
+    "x86_log_sha256": "28466c8061849c496e302f98ed535933bc6c8a51d45c6e93b40593e21eb0cb69",
+    "ARM_log_sha256": "8741d695cce89557ad83248557f934912d2c737b99c5774db6acea22bc859408",
+    "qualification": "Preserved original RED; strict21 included a step status, not21 pytest failures. NewAPI1 excluded from oldsource baseline."
+  },
+  "locked_tools": {
+    "qualification": "INNER_TOOLS_ONLY, not whole gate",
+    "log_sha256": "2f0b18da2c212c34d820a333b535d3ec8def4dae8f01318c13fadb13887a2304",
+    "actual_saved_exit": 0,
+    "source_unchanged": true,
+    "outer_wrapper_exit": 1,
+    "outer_failure": "Saved qualification documents cp1256 display UnicodeEncodeError after result/source check; original failure preserved, no source edit or tool replay."
+  },
+  "limits": [
+    "Exact same earlier source review limits remain: REST account read then positions is sequential, not atomic snapshot; same reader/deadline does not prove account cannot change in between/pages.",
+    "Positive WS/factory/current-account freshness/epoch/stale-event/config budget provenance remain OPEN. UNKNOWN/None is honest missing evidence, not B2 closure; no wallet balance inferred from initial margin.",
+    "Affected old6 Bybit modules/native architecture/current full gate are not qualified by24passes. Old fixtures and oracles remain intact until actual RED and owner disposition; no fullsource compatibility claim.",
+    "Observed adopted237alltracked vs331 is historical source scope; final coordination/currentmain/alltracked CORE400 must be checked before readiness. No current-main integration/verified merge/runtime/deployment/phase5/6 acceptance.",
+    "No tests/gates/native/router/model/exchange calls or tracked edits by reviewer. Metadata WIP and original failures remain preserved."
+  ],
+  "findings": [],
+  "phase_accepted": false
+}

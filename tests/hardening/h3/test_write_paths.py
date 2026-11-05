@@ -258,15 +258,10 @@ def test_both_real_transports_write_only_a_literal_get_request_line(label: str) 
     assert_wire_get_only((ROOT / label).read_text(encoding="utf-8"))
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="H3 defect: the GET-only seam accepts method-override headers (a write as a read)",
-)
 @pytest.mark.parametrize("header", ["X-HTTP-Method-Override", "X-HTTP-Method", "X-Method-Override"])
 def test_the_get_only_seam_refuses_a_method_override_header(header: str) -> None:
-    """model.py HttpRequest._headers refuses only RESERVED_REQUEST_HEADERS (constants.py:108), so
-    a GET carrying ``X-HTTP-Method-Override: POST`` passes every local rule and its containment
-    rests on the venue's edge ignoring the header."""
+    """G1: a GET carrying ``X-HTTP-Method-Override: POST`` would be a write disguised as a read;
+    RESERVED_REQUEST_HEADERS (constants.py) refuses the three override headers since d07541c2c."""
     with pytest.raises(ValidationError):
         HttpRequest(
             origin=PRODUCTION_FUTURES_ORIGIN, path="/fapi/v1/order", headers=((header, "POST"),)

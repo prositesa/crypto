@@ -35,9 +35,10 @@ Mutations (ids for the H5 table):
     H3-M20 the SafeBox peer matrix giving deploy the golive verb
     H3-M21 a ninth GO LIVE package line, or a second package builder
 
-Two strict xfails record tripwires that do NOT bite (H3 defects, listed for their owners):
-live_authorized written into the durable authority audit row, and the core endpoint rule that
-lets the OKX and Kraken batch-order paths through.
+Two tripwires did NOT bite when H3 was built (the defects G2 and G3, reported to their owners and
+repaired on codex/p5-h3-control-gaps d07541c2c): live_authorized written into the durable
+authority audit row, and the core endpoint rule that let the OKX and Kraken batch-order paths
+through. Their tests now assert that the repaired guards bite.
 """
 
 import ast
@@ -144,7 +145,7 @@ ROGUE_TRADE_GRANT: Final = Grant(
 
 class MutantNotAppliedError(LookupError):
     """A mutation anchor is missing or ambiguous: never an AssertionError, so a broken mutant
-    cannot pass for a guard failure (or for the strict xfail of a defect)."""
+    cannot pass for a guard failure."""
 
 
 def _replace_once(source: str, old: str, new: str) -> str:
@@ -449,21 +450,12 @@ def test_m07_the_core_allow_list_subset_guard_refuses_the_same_safe_box_rows(
 def test_the_safe_box_deny_list_refuses_the_okx_and_kraken_batch_paths(
     venue: Venue, host: str, path: str
 ) -> None:
-    """What contains these two today: the gate's own DENY (see the xfail below for the core)."""
+    """The safe box's own DENY refuses these two as well as the core rule below (G3)."""
     assert DENY.refuses(venue, "POST", host, path, {})
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason=(
-        "H3 defect: tests/architecture/rules/exec_static.py REFUSED_ENDPOINT_NAMES lacks OKX "
-        "'batch-orders' and Kraken 'batchorder', so forbidden_path and refused_log_rows pass a "
-        "batch write"
-    ),
-)
 @pytest.mark.parametrize("path", ["/api/v5/trade/batch-orders", "/derivatives/api/v3/batchorder"])
-def test_defect_the_core_endpoint_rule_refuses_every_venue_batch_write(path: str) -> None:
+def test_g3_the_core_endpoint_rule_refuses_every_venue_batch_write(path: str) -> None:
     assert forbidden_path(path, method="POST")
     assert wpc.refused_log_rows([{"method": "POST", "path": path}]) == [0]
 
@@ -669,16 +661,7 @@ def test_m16_live_authorized_set_true_outside_authority_is_reported(
     _assert_bites(lu.test_only_authority_sets_live_authorized_true)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason=(
-        "H3 defect: live_authorized written into the durable authority audit row "
-        "(authority.py _grant -> StoreControlAudit -> core.db) is reported by no guard; "
-        "test_live_authorized_is_never_persisted scans only src/trader/store"
-    ),
-)
-def test_defect_live_authorized_in_the_durable_audit_payload_is_reported(
+def test_g2_live_authorized_in_the_durable_audit_payload_is_reported(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     # _grant's append; record_reducing has the same line under another handler.

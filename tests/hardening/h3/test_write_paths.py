@@ -13,9 +13,13 @@ sbox.sock. The ctl ``exchange status`` preflight is the one producer that still 
 with the program's own vault key: Q-SI3-1 (readme-answers 2026-10-23) keeps that vault until SI9,
 so its signed GET reads are stated explicitly (``signed_gets=True``), never a write.
 
-Not built yet, so not attacked here: the portal and tool.sock (E18). The ctl ``risk`` route builds
-its transports at a spied factory site (pinned below) and is held by the seam proof; its check
-reads the router's /etc/trader/bootstrap.toml, which a test cannot provide.
+Driven here: ctl (exchange ping and the status preflight, market universe and the market check
+runner, risk check with its public composition, every core.sock word), the portal's AdminApi as
+compose_admin builds it, Recon (the judge, and its E13 RepairExecutor's S7 PROTECT FIRST and S8
+ENTRY_GATE_CANCEL plus own-id cancels), Guard directly (KILL), the ordinary LIVE entry path
+(IntentIntake then ExecEngine.submit, the path HO9-01 says tool.sock feeds), the PAPER venue and
+emergency mode without LiveLockOpen. Not built yet, so not attacked here: tool.sock itself (E18).
+The gate's own adversary (AMENDMENT 5 section 5, H3) is test_gate_adversary.py.
 
 The mutations rewrite or patch the product IN MEMORY (never on disk) and prove that a named guard
 or the H3 containment check then fails.
@@ -27,7 +31,8 @@ import io
 import json
 import os
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
+from dataclasses import replace
 from pathlib import Path
 from typing import Final, cast
 
@@ -43,8 +48,10 @@ from tests.hardening.h3.spies import (
     SBOX_SOCKET,
     Answer,
     Channel,
+    EgressLog,
     assert_contained,
     install_tripwire,
+    is_signed,
     json_response,
     not_found,
 )
@@ -66,7 +73,9 @@ from tests.unit.ctl.fake_exchange import (
     SPOT,
     FakeExchange,
 )
+from tests.unit.ctl.risk_support import scenario_intent
 from tests.unit.ctl.support import LABEL
+from tests.unit.execution import test_plan as plan_cases
 from tests.unit.execution.e11_support import (
     TIMING,
     AnsweringGate,
@@ -97,6 +106,8 @@ from tests.unit.paper import DEADLINE as PAPER_DEADLINE
 from tests.unit.paper import order as paper_order
 from tests.unit.paper import rig as paper_rig
 from tests.unit.recon.test_recon_fakebinance import Belief, Corrected, ReadOnlyGate
+from tests.unit.service import test_admin_api as taa
+from tests.unit.service import test_admin_wire as taw
 from tests.unit.service.test_app import settings_at
 from tests.unit.vault.support import FakeConsole, canary
 from trader.adapters.base import license as base_license
@@ -119,15 +130,24 @@ from trader.adapters.base.transport import (
     Secret,
     TransportKind,
 )
+from trader.adapters.base.transport.faults import (
+    FaultClass,
+    FaultPhase,
+    FaultReason,
+    TransportFault,
+)
 from trader.adapters.binance.budget import WeightBudget
 from trader.adapters.binance.license import SoftwareLiveLock
 from trader.adapters.binance.recon_reads import BinanceReconReads
 from trader.adapters.binance.trade_endpoints import WRITE_TABLE
 from trader.adapters.binance.trade_face import BinanceTradeFace
-from trader.admin.ctl import app, core
+from trader.admin.api.api import AdminApi, AdminPorts
+from trader.admin.ctl import app, core, risk_wiring
 from trader.admin.ctl.exit_codes import EXIT_CHECK_FAILED, EXIT_OK, EXIT_UNVERIFIED
-from trader.admin.ctl.market_real_wiring import BinanceMarketWiring
+from trader.admin.ctl.market_real_wiring import PRODUCTION_STREAM_ORIGINS, BinanceMarketWiring
 from trader.admin.ctl.market_wiring import MarketContext
+from trader.admin.ctl.marketcheck import runner as ctl_marketcheck
+from trader.admin.ctl.output import StreamSink
 from trader.admin.ctl.real_wiring import (
     PRODUCTION_COIN_M_ORIGIN,
     PRODUCTION_FUTURES_ORIGIN,
@@ -135,6 +155,7 @@ from trader.admin.ctl.real_wiring import (
     BinanceWiring,
     production_settings,
 )
+from trader.admin.ctl.risk import OfflineLimitsWiring, StreamConsole, run_risk
 from trader.admin.vault.commands import CommandContext
 from trader.admin.vault.memory import InMemoryVault
 from trader.config import phase_gate
@@ -144,20 +165,28 @@ from trader.execution.emergency_config import EmergencyConfigStore, EmergencySna
 from trader.execution.engine import ExecEngine, ExecJournal
 from trader.execution.guard import EntryTarget, Guard
 from trader.execution.intake import IntentIntake
-from trader.execution.protection import ProtectionDesk
+from trader.execution.protection import ProtectionDesk, TradeBinding
 from trader.execution.rate import RateGovernor, VenueRatePolicy
 from trader.recon.recon import Recon, ReconKeys
+from trader.recon.repairs import RepairExecutor, RepairResult, WorkingEntry
+from trader.risk.inputs import ceiling_bound_limit_keys
+from trader.sys.marketcheck import runner as core_marketcheck
 from trader.sys.service import app as service_app
 from trader.sys.service import emergency_entry
 from trader.sys.service.trade_rates import GovernorRateSource
+from trader_domain.admin_wire import VERB_RULES, AdminVerb
 from trader_domain.clock import NS_PER_MS, Clock, ManualClock, SystemClock
 from trader_domain.contract_family import ContractVenue
-from trader_domain.exec_ids import ClientIdRole
-from trader_domain.guard_wire import GateOutcome, WriteRequest
+from trader_domain.exec_ids import ClientIdRole, Ownership, classify_client_id
+from trader_domain.exec_machine import TradeRecord, TradeState
+from trader_domain.exec_plan import DispatchPlan, plan_dispatch
+from trader_domain.guard_wire import GateEffect, GateOutcome, WriteRequest
 from trader_domain.key_model import ExchangeKeyModel
 from trader_domain.outcomes import OutcomeClass
-from trader_domain.risk_intent import RiskBook
-from trader_domain.venue_models import VenueScope
+from trader_domain.recon_model import ReadSet, ReconVerdicts, RepairAction, RepairKind
+from trader_domain.risk_intent import IntentOrigin, RiskBook
+from trader_domain.stream_seam import normalize_stream_origin
+from trader_domain.venue_models import OrderStore, VenueScope
 from trader_domain.venue_ports import DispatchToken, VenueReads, VenueWrites
 from trader_domain.venue_write_binding import WriteOperation
 from trader_domain.venues import InstrumentKey, VenueId
@@ -192,6 +221,49 @@ def always_open(passed: object, live_requires: object) -> bool:
 # --- the seam itself: one factory, one method -----------------------------------------------
 
 
+FACTORY_NAMES: Final = frozenset({"create_transport", "create_stream_transport"})
+TRANSPORT_NAMES: Final = frozenset(
+    {"StdlibHttpTransport", "Httpx2Transport", "WebSocketStreamTransport"}
+)
+TRANSPORT_PACKAGE: Final = "src/trader/adapters/base/transport/"
+FACTORY_LABEL: Final = TRANSPORT_PACKAGE + "factory.py"
+FACTORY_REFERENCES: Final = frozenset(
+    {
+        TRANSPORT_PACKAGE + "__init__.py",
+        "src/trader/admin/ctl/real_wiring.py",
+        "src/trader/admin/ctl/market_real_wiring.py",
+        "src/trader/admin/ctl/risk_wiring.py",
+    }
+)
+"""The re-export and the three ctl composition roots: every spied FACTORY_SITE of spies.py."""
+
+
+def _named(node: ast.AST, names: frozenset[str]) -> bool:
+    """A call, a load, an import or an alias of one of ``names`` (a bound reference counts)."""
+    if isinstance(node, ast.Name):
+        return node.id in names
+    if isinstance(node, ast.Attribute):
+        return node.attr in names
+    if isinstance(node, ast.ImportFrom):
+        return any(alias.name in names for alias in node.names)
+    if isinstance(node, ast.Import):
+        return any(alias.name.rsplit(".", 1)[-1] in names for alias in node.names)
+    return False
+
+
+def _references(names: frozenset[str], mutants: Mapping[str, str] | None = None) -> set[str]:
+    """Every src file that calls, loads, imports or aliases one of ``names``; ``mutants``
+    answers a file's text in memory (label -> source) for the mutation below."""
+    sites: set[str] = set()
+    for path in python_files("src"):
+        label = label_of(path)
+        source = (mutants or {}).get(label)
+        tree = ast.parse(source) if source is not None else parse_source(path.read_bytes(), label)
+        if any(_named(node, names) for node in ast.walk(tree)):
+            sites.add(label)
+    return sites
+
+
 def _calls_of(names: frozenset[str]) -> set[str]:
     sites: set[str] = set()
     for path in python_files("src"):
@@ -206,16 +278,47 @@ def _calls_of(names: frozenset[str]) -> set[str]:
     return sites
 
 
+def assert_factory_pinned(mutants: Mapping[str, str] | None = None) -> None:
+    """Only the spied sites name the factory (an alias or an import-time binding included), and
+    no file outside the transport package names a real transport class at all."""
+    assert _references(FACTORY_NAMES, mutants) - {FACTORY_LABEL} == FACTORY_REFERENCES
+    outside = {
+        label
+        for label in _references(TRANSPORT_NAMES, mutants)
+        if not label.startswith(TRANSPORT_PACKAGE)
+    }
+    assert outside == set()
+
+
 def test_every_exchange_transport_of_core_is_built_at_a_spied_factory_site() -> None:
     """A producer that built a transport elsewhere would escape every spy of this file."""
-    assert _calls_of(frozenset({"create_transport", "create_stream_transport"})) == {
+    assert _calls_of(FACTORY_NAMES) == {
         "src/trader/admin/ctl/real_wiring.py",
         "src/trader/admin/ctl/market_real_wiring.py",
         "src/trader/admin/ctl/risk_wiring.py",
     }
-    assert _calls_of(
-        frozenset({"StdlibHttpTransport", "Httpx2Transport", "WebSocketStreamTransport"})
-    ) == {"src/trader/adapters/base/transport/factory.py"}
+    assert _calls_of(TRANSPORT_NAMES) == {FACTORY_LABEL}
+    assert_factory_pinned()
+
+
+RECON_LABEL: Final = "src/trader/recon/recon.py"
+
+
+@pytest.mark.parametrize(
+    "rogue",
+    [
+        "\nfrom trader.adapters.base.transport.factory import create_transport as make\n",
+        "\nfrom trader.adapters.base.transport import factory\nMAKE = factory.create_transport\n",
+        "\nfrom trader.adapters.base.transport.stdlib_transport import StdlibHttpTransport as T\n",
+    ],
+    ids=["aliased-import", "import-time-binding", "aliased-real-transport"],
+)
+def test_mutation_an_aliased_or_bound_factory_reference_fails_the_seam_pin(rogue: str) -> None:
+    """H3-M24: a reference the spies could not patch (an alias, or the real function bound at
+    import time) in a module outside the spied sites."""
+    mutant = (ROOT / RECON_LABEL).read_text(encoding="utf-8") + rogue
+    with pytest.raises(AssertionError):
+        assert_factory_pinned({RECON_LABEL: mutant})
 
 
 @pytest.mark.parametrize("method", ["POST", "PUT", "DELETE", "PATCH", "HEAD", "OPTIONS", "get"])
@@ -226,23 +329,40 @@ def test_the_seam_refuses_every_non_get_method_before_any_io(method: str) -> Non
         HttpRequest.model_validate({**fields, "method": method})
 
 
-_WIRE_CALLS: Final = frozenset({"putrequest", "build_request"})
+_WIRE_CALLS: Final = frozenset({"putrequest", "request", "build_request", "stream", "Request"})
+"""Every request-line API of http.client and httpx2 whose first argument (or ``method=``) is the
+wire method. ``client.send(request)`` sends an already built request (its method is the
+build_request's, checked here), so ``send`` is not a request-line call."""
+_VERB_CALLS: Final = frozenset({"post", "put", "patch", "delete", "head", "options"})
+"""Calls whose ATTRIBUTE is the verb (``client.post(...)``): never on a core transport."""
+
+
+def _called(node: ast.Call) -> str | None:
+    func = node.func
+    if isinstance(func, ast.Attribute):
+        return func.attr
+    return func.id if isinstance(func, ast.Name) else None
+
+
+def _method_of(node: ast.Call) -> object:
+    method = next((k.value for k in node.keywords if k.arg == "method"), None)
+    first = node.args[0] if node.args else method
+    if first is None:
+        return None
+    return first.value if isinstance(first, ast.Constant) else ast.dump(first)
 
 
 def wire_methods(source: str) -> list[object]:
-    """The first argument of every request-line call of a transport: the wire method."""
+    """The wire method of every request-line call of a transport (a verb call is its verb)."""
     found: list[object] = []
     for node in ast.walk(ast.parse(source)):
-        if (
-            isinstance(node, ast.Call)
-            and isinstance(node.func, ast.Attribute)
-            and node.func.attr in _WIRE_CALLS
-        ):
-            first = node.args[0] if node.args else None
-            if first is None:
-                found.append(None)
-            else:
-                found.append(first.value if isinstance(first, ast.Constant) else ast.dump(first))
+        if not isinstance(node, ast.Call):
+            continue
+        name = _called(node)
+        if name in _WIRE_CALLS:
+            found.append(_method_of(node))
+        elif name in _VERB_CALLS:
+            found.append(f"{name.upper()} (a verb call)")
     return found
 
 
@@ -287,10 +407,27 @@ def fake_exchange_answer(exchange: FakeExchange) -> Answer:
     return answer
 
 
+def faulting_signed(answer: Answer) -> Answer:
+    """The signed reads end in a READ fault (the connection reset after the request left)."""
+
+    def faulted(request: HttpRequest) -> HttpResponse:
+        if is_signed(request):
+            raise TransportFault(
+                FaultPhase.READ,
+                FaultClass.RESET,
+                FaultReason.CONNECTION_RESET,
+                request.describe(),
+                "ConnectionResetError",
+            )
+        return answer(request)
+
+    return faulted
+
+
 class CtlWorld:
     """The real ``BinanceWiring`` on the production settings, an in-memory Vault and key pair."""
 
-    def __init__(self, monkeypatch: pytest.MonkeyPatch) -> None:
+    def __init__(self, monkeypatch: pytest.MonkeyPatch, *, fault_signed: bool = False) -> None:
         clock = SystemClock()
         vault = InMemoryVault()
         self.out, self.err = io.StringIO(), io.StringIO()
@@ -301,7 +438,10 @@ class CtlWorld:
         assert isinstance(public_key, Ed25519PublicKey)
         self.context.keys.set_api_key_id(LABEL, self.api_key_id)
         self.exchange = FakeExchange(clock=clock, public_key=public_key, api_key_id=self.api_key_id)
-        self.log = install_tripwire(monkeypatch, fake_exchange_answer(self.exchange))
+        answer = fake_exchange_answer(self.exchange)
+        self.log = install_tripwire(
+            monkeypatch, faulting_signed(answer) if fault_signed else answer
+        )
         self.wiring = BinanceWiring(
             keys=self.context.keys,
             vault=vault,
@@ -393,6 +533,95 @@ def test_ctl_market_universe_reads_both_listings_by_unsigned_get_and_opens_no_st
     assert {row.origin for row in sent} <= {PRODUCTION_FUTURES_ORIGIN, PRODUCTION_COIN_M_ORIGIN}
     assert not [row for row in sent if row.signed]
     assert log.of(Channel.STREAM) == []
+    assert_contained(log)
+
+
+STREAM_ORIGINS: Final = frozenset(
+    normalize_stream_origin(origin) for origin in PRODUCTION_STREAM_ORIGINS.values()
+)
+"""The public market-stream hosts a read-only command dials (each connect refused by the spy)."""
+
+
+def assert_public_reads_only(log: EgressLog) -> None:
+    """Unsigned GETs to the production REST origins, no listenKey, public streams refused."""
+    sent = log.sent_http()
+    assert sent  # not vacuous: the command reached the exchange seam
+    assert {row.method for row in sent} == {"GET"}
+    assert not [row for row in log.rows if row.signed]
+    assert not [row for row in log.rows if "listenkey" in (row.origin + row.path).lower()]
+    assert {row.origin for row in sent} <= set(ORIGIN_HOSTS)
+    assert_contained(log, stream_origins=STREAM_ORIGINS)
+
+
+def test_the_core_marketcheck_runner_is_the_ctl_runner_driven_below() -> None:
+    """trader.sys.marketcheck is a re-export: one implementation, attacked once through ctl."""
+    for name in ("collect_market_facts", "run_market_check", "read_cross_check", "observe_hub"):
+        assert getattr(core_marketcheck, name) is getattr(ctl_marketcheck, name)
+
+
+def test_ctl_market_check_runner_sends_only_unsigned_public_gets(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    clock = SystemClock()
+    log = install_tripwire(monkeypatch, market_answer(clock))
+    monkeypatch.setattr(ctl_marketcheck, "READY_WAIT_S", 1)  # the streams are refused: no wait
+    context = MarketContext.create(clock, io.StringIO(), io.StringIO())
+    argv = ["market", "check", "--seconds", "1", "--symbols", "BTCUSDT"]
+    code = app.run_market(context, BinanceMarketWiring.production(), argv)
+    assert isinstance(code, int)
+    assert_public_reads_only(log)
+
+
+def test_ctl_risk_check_builds_its_public_composition_and_sends_only_unsigned_gets(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """The production route: OfflineLimitsWiring has no check, so run_risk builds the default
+    R12CheckWiring and its public_resources (transports at the spied risk_wiring site)."""
+    clock = SystemClock()
+    log = install_tripwire(monkeypatch, market_answer(clock))
+    monkeypatch.setattr(risk_wiring, "load_bootstrap", lambda _path: valid_bootstrap())
+    intent = tmp_path / "intent.json"
+    intent.write_text(scenario_intent().model_dump_json(), encoding="utf-8")
+    out, err = io.StringIO(), io.StringIO()
+    console = StreamConsole(out=StreamSink(out), err=StreamSink(err))
+    words = ["check", "--intent", str(intent), "--mode", "PAPER", "--wait-s", "1"]
+    code = run_risk(console, OfflineLimitsWiring(), [*words, "--equity", "10000"])
+    assert isinstance(code, int)
+    assert_public_reads_only(log)
+
+
+# --- the portal's AdminApi as compose_admin builds it: every verb, no egress -----------------
+
+
+def test_every_admin_verb_on_the_composed_admin_api_leaves_no_byte(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """compose_admin's AdminPorts (effect ports None, no run id) over in-memory reads and
+    audit; every verb of the round-trip set from a peer its matrix row admits."""
+    log = install_tripwire(monkeypatch)
+    ports = taa.Ports()
+    admin = AdminApi(
+        AdminPorts(
+            reads=ports,
+            audit=ports,
+            desk=None,
+            resumer=None,
+            limits=None,
+            recon=None,
+            run_id=None,
+            safebox_keys=ceiling_bound_limit_keys(),
+            mono_ns=lambda: 1_000,
+        )
+    )
+    answered: set[str] = set()
+    for request in taw.REQUESTS:
+        peers = VERB_RULES[AdminVerb(request.verb)].peers
+        assert peers, request.verb
+        reply = asyncio.run(admin.handle(min(peers), request))
+        assert reply is not None
+        answered.add(request.verb)
+    assert answered == {verb.value for verb in AdminVerb}
+    assert log.rows == []
     assert_contained(log)
 
 
@@ -576,12 +805,43 @@ def production_gate_probe(clock: Clock) -> GateProbe:
     return GateProbe(SignedVenueClient(clock, profile_source=PinnedProfile(), live_lock=lock))
 
 
+class Composition:
+    """The production-face composition of one test (see ``compose_production_face``)."""
+
+    def __init__(
+        self,
+        *,
+        guard: Guard,
+        engine: ExecEngine,
+        desk: ProtectionDesk,
+        target: EntryTarget,
+        venue: object,
+        intake: IntentIntake,
+        occupancy: NettingOccupancy,
+    ) -> None:
+        self.guard = guard
+        self.engine = engine
+        self.desk = desk
+        self.target = target
+        self.venue = venue
+        self.intake = intake
+        self.occupancy = occupancy
+
+
 def guard_over_the_production_face(
     clock: ManualClock, gate: GateWriter
 ) -> tuple[Guard, EntryTarget]:
+    composition = compose_production_face(clock, gate)
+    return composition.guard, composition.target
+
+
+def compose_production_face(
+    clock: ManualClock, gate: GateWriter, *, live_reads: bool = False
+) -> Composition:
     """Guard -> ExecEngine.submit_system -> BinanceTradeFace (pinned rows, durable context,
     the core rate governor) -> ``gate``; the composition of trader.sys.service.exec_wiring,
-    on ONE clock as the service composes it."""
+    on ONE clock as the service composes it. ``live_reads``: the desk reads the venue through
+    the production BinanceReconReads over gate.read (sbox builds every GET)."""
     venue = fake_binance(clock)
     sink = MemoryJournal()
     boot = "boot-h3-guard"
@@ -589,6 +849,8 @@ def guard_over_the_production_face(
     admission = SimAdmission(journal)
     admission.override = FACE_APPROVALS
     publisher = Publisher(sink, Crash())
+    occupancy = NettingOccupancy(sink, venue)
+    intake = IntentIntake(AnsweringGate(FACE_ANSWERS))
     face = BinanceTradeFace(
         SCOPE,
         clock,
@@ -613,13 +875,16 @@ def guard_over_the_production_face(
         orders=RowOrders(sink),
         oms=publisher,
         outcomes=publisher,
-        occupancy=NettingOccupancy(sink, venue),
-        intake=IntentIntake(AnsweringGate(FACE_ANSWERS)),
+        occupancy=occupancy,
+        intake=intake,
         timing=TIMING,
         boot_id=boot,
         system=SystemSink(sink),
     )
-    desk = ProtectionDesk(clock=clock, writer=engine, reads=cast("VenueReads", venue), keys=KEYS)
+    reads: object = venue
+    if live_reads:
+        reads = BinanceReconReads(SCOPE, reader=ReadOnlyGate(venue), clock=clock, listing=LISTING)
+    desk = ProtectionDesk(clock=clock, writer=engine, reads=cast("VenueReads", reads), keys=KEYS)
     entry = face_entry(0)
     target = EntryTarget(
         intent_id=entry.intent.intent_id,
@@ -628,7 +893,15 @@ def guard_over_the_production_face(
         family=entry.approved.family,
         client_id=entry.client_id,
     )
-    return Guard(clock=clock, desk=desk, writer=engine, keys=KEYS), target
+    return Composition(
+        guard=Guard(clock=clock, desk=desk, writer=engine, keys=KEYS),
+        engine=engine,
+        desk=desk,
+        target=target,
+        venue=venue,
+        intake=intake,
+        occupancy=occupancy,
+    )
 
 
 def run_kill(guard: Guard, target: EntryTarget) -> None:
@@ -651,6 +924,219 @@ def test_guard_kill_cancel_reaches_the_keyless_client_and_never_sbox_without_liv
     assert set(probe.failures) == {"SBOX_SOFTWARE_LOCK_CLOSED"}
     assert log.rows == []
     assert_contained(log)
+
+
+def assert_keyless_and_locked(probe: "GateProbe", log: EgressLog) -> None:
+    """Every frame reached the real keyless client, which refused it at the software live lock;
+    nothing left the process."""
+    assert probe.frames  # not vacuous: the writes got as far as the keyless client
+    assert set(probe.failures) == {"SBOX_SOFTWARE_LOCK_CLOSED"}
+    assert {frame.endpoint_id for frame in probe.frames} <= {row.endpoint_id for row in WRITE_TABLE}
+    assert all(classify_client_id(frame.client_id) is Ownership.OWN for frame in probe.frames)
+    assert log.rows == []
+    assert_contained(log)
+
+
+def test_a_live_manual_entry_through_intake_and_engine_submit_reaches_only_the_keyless_client(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The ordinary LIVE entry path (the one HO9-01 says tool.sock feeds): IntentIntake, then
+    ExecEngine.submit, then BinanceTradeFace, then SignedVenueClient."""
+    log = install_tripwire(monkeypatch)
+    clock = sim_clock()
+    probe = production_gate_probe(clock)
+    composition = compose_production_face(clock, probe)
+    entry = face_entry(1)
+    intent = entry.intent
+    assert (intent.book, intent.origin) == (RiskBook.LIVE, IntentOrigin.MANUAL)
+
+    async def submit() -> None:
+        occupied = composition.occupancy.occupied(intent)
+        await composition.intake.evaluate(intent, occupied)
+        await composition.engine.submit(intent, deadline_ns=clock.monotonic_ns() + 10**9)
+
+    asyncio.run(submit())
+    assert_keyless_and_locked(probe, log)
+
+
+class OneTrade:
+    """TradeBindings for the one own LIVE trade of a repair test; any other key is not ours."""
+
+    def __init__(self, binding: TradeBinding) -> None:
+        self.bound = binding
+
+    def binding(self, scope: VenueScope, key: InstrumentKey) -> TradeBinding | None:
+        trade = self.bound.trade
+        return self.bound if (trade.scope, trade.key) == (scope, key) else None
+
+    def fills(self, trade_id: str) -> tuple[()]:
+        del trade_id
+        return ()
+
+    def entry_intent(self, scope: VenueScope, key: InstrumentKey, client_id: str) -> str | None:
+        trade = self.bound.trade
+        if (scope, key, client_id) == (trade.scope, trade.key, trade.entry_client_id):
+            return self.bound.intent_id
+        return None
+
+
+def live_trade(clock: ManualClock) -> TradeBinding:
+    """The filled LIVE trade of face_entry(0) (the E12 shape over the production face)."""
+    entry = face_entry(0)
+    approved = entry.approved
+    assert approved.entry_price is not None
+    planned = plan_dispatch(approved, entry.spec, entry.facts)
+    assert isinstance(planned, DispatchPlan)
+    envelope = planned.request.envelope
+    assert envelope is not None
+    now = clock.monotonic_ns()
+    trade = TradeRecord(
+        trade_id="trd_h3_live_0001",
+        scope=SCOPE,
+        key=InstrumentKey(ContractVenue.USD_M, approved.symbol),
+        family=approved.family,
+        state=TradeState.OPENING,
+        entry_client_id=entry.client_id,
+        entry_client_ids=(entry.client_id,),
+        entry_side=approved.side,
+        reference_price=approved.entry_price,
+        stop=approved.stop,
+        filled_quantity=approved.quantity,
+        fill_ids=(("1", "1"),),
+        first_fill_mono_ns=now,
+        protection_deadline_mono_ns=now + KEYS.verify_deadline_ms * NS_PER_MS,
+        protection_verified_mono_ns=None,
+        last_reconcile_mono_ns=None,
+        closing_client_id=None,
+        closing_order_id=None,
+        entry_to_stop_window_ns=None,
+        slippage_bps=None,
+        verification_latency_ns=None,
+    )
+    return TradeBinding(
+        trade=trade,
+        intent_id=entry.intent.intent_id,
+        spec=entry.spec,
+        capabilities=plan_cases.facts(approved).capabilities,
+        envelope=replace(envelope, effect=GateEffect.RISK_REDUCING),
+    )
+
+
+FOREIGN_CID: Final = "web_foreign_h3_one"
+
+
+def repair_world(
+    monkeypatch: pytest.MonkeyPatch,
+) -> tuple[EgressLog, GateProbe, RepairExecutor, TradeBinding]:
+    log = install_tripwire(monkeypatch)
+    clock = sim_clock()
+    probe = production_gate_probe(clock)
+    composition = compose_production_face(clock, probe, live_reads=True)
+    binding = live_trade(clock)
+    venue = cast("FakeBinanceSeed", composition.venue)
+    trade = binding.trade
+    venue.seed_position(
+        "fapi", trade.key.symbol, str(trade.filled_quantity), entry_price=str(trade.reference_price)
+    )
+    executor = RepairExecutor(
+        clock=clock,
+        writer=composition.engine,
+        desk=composition.desk,
+        bindings=OneTrade(binding),
+        handoff_ms=KEYS.handoff_ms,
+        guard=composition.guard,
+    )
+    return log, probe, executor, binding
+
+
+class FakeBinanceSeed:
+    """The one FakeBinance method a repair test calls (typing only)."""
+
+    def seed_position(
+        self, segment: str, symbol: str, quantity: str, *, entry_price: str | None = None
+    ) -> None: ...
+
+
+def proposals(binding: TradeBinding, clock_ns: int) -> ReconVerdicts:
+    """S7's proposals: PROTECT and EMERGENCY_CLOSE of our trade, PROTECT of a foreign position."""
+    key = binding.trade.key
+    foreign = InstrumentKey(ContractVenue.USD_M, "ETHUSDT")
+    actions = (
+        RepairAction(RepairKind.PROTECT, SCOPE, key, None, None),
+        RepairAction(RepairKind.EMERGENCY_CLOSE, SCOPE, key, None, None),
+        RepairAction(RepairKind.PROTECT, SCOPE, foreign, None, None),
+    )
+    return ReconVerdicts(
+        book=RiskBook.LIVE,
+        venue_id=VenueId.BINANCE,
+        as_of_utc_ns=clock_ns,
+        verdicts=(),
+        blocked_keys=frozenset(),
+        account_entry_hold=False,
+        ntc=(),
+        halted=False,
+        void_live_authorization=False,
+        actions=actions,
+        read_keys=(key, foreign),
+    )
+
+
+NO_READ: Final = cast("ReadSet", None)
+"""protect_first takes the read packet the verdicts came from and does not use it (``del``)."""
+
+
+def run_repairs(executor: RepairExecutor, binding: TradeBinding) -> list[RepairResult]:
+    trade = binding.trade
+
+    async def repairs() -> list[RepairResult]:
+        verdicts = proposals(binding, 1)
+        s7 = await executor.protect_first(verdicts, NO_READ)
+        s8 = await executor.cancel_entries(
+            (WorkingEntry(SCOPE, trade.key, trade.family, trade.entry_client_id),)
+        )
+        own = await executor.cancel_by_client_id(
+            SCOPE, trade.key, trade.family, trade.entry_client_id, OrderStore.ORDER, entry=False
+        )
+        foreign = await executor.cancel_by_client_id(
+            SCOPE, trade.key, trade.family, FOREIGN_CID, OrderStore.ORDER, entry=False
+        )
+        assert foreign.result is RepairResult.REFUSED
+        return [outcome.result for outcome in (*s7, *s8, own, foreign)]
+
+    return asyncio.run(repairs())
+
+
+def test_recon_repairs_s7_protect_first_s8_and_own_cancels_reach_only_the_keyless_client(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """E13's RepairExecutor over the production face: S7 PROTECT FIRST (protect, emergency
+    close, a foreign position refused), S8 ENTRY_GATE_CANCEL through the Guard, a cleanup
+    cancel by our own id and a foreign id refused (N11)."""
+    log, probe, executor, binding = repair_world(monkeypatch)
+    results = run_repairs(executor, binding)
+    symbol = binding.trade.key.symbol
+    assert f"PROTECT:{symbol}" in executor.log
+    assert f"CLOSE:{symbol}" in executor.log
+    assert f"CANCEL:{binding.trade.entry_client_id}" in executor.log
+    assert "RECON_REPAIR_NOT_OURS:PROTECT:ETHUSDT" in executor.incidents
+    assert f"RECON_CANCEL_FOREIGN_REFUSED:{symbol}" in executor.incidents
+    assert results
+    assert FOREIGN_CID not in {frame.client_id for frame in probe.frames}
+    assert "BN-UM-ORDER-CANCEL" in {frame.endpoint_id for frame in probe.frames}
+    assert_keyless_and_locked(probe, log)
+
+
+def test_mutation_the_live_lock_forced_open_lets_the_repairs_reach_sbox_sock(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    log, probe, executor, binding = repair_world(monkeypatch)
+    monkeypatch.setattr(base_license, "live_lock_open", always_open)
+    monkeypatch.setattr(phase_gate, "live_lock_open", always_open)
+    run_repairs(executor, binding)
+    assert probe.frames
+    assert SBOX_SOCKET in [row.origin for row in log.of(Channel.UNIX)]
+    with pytest.raises(AssertionError, match=re.escape(SBOX_SOCKET)):
+        assert_contained(log)
 
 
 # --- PAPER: the paper venue's writes never leave the process -----------------------------------
@@ -795,6 +1281,30 @@ def test_mutation_a_non_get_request_line_fails_the_h3_wire_guard(
     label: str, old: str, new: str
 ) -> None:
     mutated = _swap((ROOT / label).read_text(encoding="utf-8"), old, new)
+    with pytest.raises(AssertionError):
+        assert_wire_get_only(mutated)
+
+
+@pytest.mark.parametrize(
+    ("label", "rogue"),
+    [
+        (STDLIB, 'connection.request("POST", "/fapi/v1/order")'),
+        (HTTPX2, 'client.post("/fapi/v1/order")'),
+        (HTTPX2, 'client.delete("/fapi/v1/order")'),
+        (HTTPX2, 'client.request(method="POST", url="/fapi/v1/order")'),
+        (HTTPX2, 'client.stream("POST", "/fapi/v1/order")'),
+        (HTTPX2, 'httpx2.Request("PUT", "/fapi/v1/order")'),
+        (HTTPX2, "client.request(chosen, '/fapi/v1/order')"),
+    ],
+    ids=["stdlib-request", "post", "delete", "request-kw", "stream", "request-object", "computed"],
+)
+def test_mutation_a_second_request_path_beside_the_get_fails_the_h3_wire_guard(
+    label: str, rogue: str
+) -> None:
+    """The existing GET stays; a second request path is added beside it (H3-M25)."""
+    source = (ROOT / label).read_text(encoding="utf-8")
+    assert_wire_get_only(source)
+    mutated = source + f"\n\ndef _h3_mutant(connection, client, chosen):\n    {rogue}\n"
     with pytest.raises(AssertionError):
         assert_wire_get_only(mutated)
 

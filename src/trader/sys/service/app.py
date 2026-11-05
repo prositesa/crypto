@@ -11,7 +11,6 @@ import grp
 import json
 import os
 import signal
-import sqlite3
 import stat
 import sys
 from collections.abc import Callable, Sequence
@@ -530,7 +529,10 @@ def _provision_entry(arguments: Sequence[str]) -> int:
     try:
         settings = _load_configuration(parse_arguments(words[1:]))
         budget = _journal_timeout_ms(settings)
-        with closing(ExecutionStoreRuntime(SystemClock(), journal_timeout_ms=budget)) as store:
+        with (
+            ExecutionStoreRuntime.startup_refusals(),
+            closing(ExecutionStoreRuntime(SystemClock(), journal_timeout_ms=budget)) as store,
+        ):
             store.open_writer(
                 core_database_settings(settings.bootstrap.data_path()), wait_for_dead_holder=True
             )
@@ -540,7 +542,6 @@ def _provision_entry(arguments: Sequence[str]) -> int:
         OSError,
         ValueError,
         RuntimeError,
-        sqlite3.Error,
         StoreError,
         MigrationError,
     ):

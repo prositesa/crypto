@@ -38,6 +38,17 @@ task B6 opens supervisor, B7 opens only trader.agent.brain; B13 owns the provide
 
 EARLY_BRAIN_GRANTS: tuple[Grant, ...] = (
     Grant(
+        "src/trader/sys/service/brain_account_operation.py",
+        "SCOPE-NET",
+        "imports socket",
+        BRAIN_PLAN + " AMENDMENT 6 B6/B7 native ACCOUNTOP caller custody",
+        (
+            "Read only kernel SO_PEERCRED on the supplied owned local AF_UNIX socket as "
+            "native uid1120 before current/claim/cancel/complete or read-only metadata "
+            "handling; no connection, destination, sender or effect permission."
+        ),
+    ),
+    Grant(
         "src/trader_harness/supervisor/attest_client.py",
         "SCOPE-NET",
         "imports socket",

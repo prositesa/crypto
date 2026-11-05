@@ -5,7 +5,6 @@ continues to own its endpoint/clients; run_service's existing stack closes it be
 its Store. Absent execution/control/risk/reconciliation producers remain unavailable.
 """
 
-import sqlite3
 from collections.abc import Callable
 from pathlib import Path
 
@@ -67,15 +66,15 @@ class AdminServerFactory:
         safety = None
         if self._settings is not None:
             try:
-                prepare_existing(self._settings, self._store, EMERGENCY_DIRECTORY)
-                safety = SafetyRuntime.open_existing(
-                    self._settings, self._store, EMERGENCY_DIRECTORY
-                )
+                with self._store.startup_refusals():
+                    prepare_existing(self._settings, self._store, EMERGENCY_DIRECTORY)
+                    safety = SafetyRuntime.open_existing(
+                        self._settings, self._store, EMERGENCY_DIRECTORY
+                    )
             except (
                 OSError,
                 ValueError,
                 SinkFailureError,
-                sqlite3.Error,
                 StoreError,
                 MigrationError,
             ):

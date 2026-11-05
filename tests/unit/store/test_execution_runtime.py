@@ -1,6 +1,8 @@
 """Actual temporary Store consumer/lifetime tests; no service/authority doubles."""
 
+import sqlite3
 from collections.abc import Iterator
+from contextlib import closing
 from pathlib import Path
 from typing import cast
 
@@ -10,7 +12,7 @@ from tests.unit.execution.test_journal_model import make_record
 from tests.unit.risk.support import make_intent
 from trader.store import DatabaseSettings, core_database_settings, market_database_settings
 from trader.store.audit_db import AuditLog
-from trader.store.errors import WriterLockHeldError
+from trader.store.errors import StoreError, StoreRefusal, WriterLockHeldError
 from trader.store.migrate import SchemaKind, migration, paper_database_settings
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.store.settings import SynchronousMode
@@ -219,3 +221,72 @@ def test_startup_audit_failure_releases_actual_writer_without_publishing_runtime
     finally:
         first.close()
         second.close()
+
+
+def test_startup_boundary_normalizes_real_writer_sqlite_error_without_changing_general_writer(
+    runtime: ExecutionStoreRuntime,
+    core_settings: DatabaseSettings,
+) -> None:
+    runtime.open_writer(core_settings, wait_for_dead_holder=True)
+    owner = runtime.core_writer
+    with pytest.raises(sqlite3.Error):
+        owner.call(lambda writer: writer.query("SELECT FROM startup_boundary_DATA"))
+    with pytest.raises(StoreError) as caught, runtime.startup_refusals():
+        owner.call(lambda writer: writer.query("SELECT FROM startup_boundary_DATA"))
+    assert caught.value.refusal is StoreRefusal.OPEN_FAILED
+    assert str(caught.value) == "OPEN_FAILED: execution Store startup refused"
+    assert caught.value.__cause__ is None
+    assert caught.value.__suppress_context__ is True
+    assert "startup_boundary_DATA" not in str(caught.value)
+    assert runtime.core_writer is owner
+    assert owner.call(lambda writer: writer.query("SELECT 1")) == [(1,)]
+
+
+@pytest.mark.parametrize(
+    "failure",
+    [
+        ValueError("DATA"),
+        RuntimeError("DATA"),
+        OSError("DATA"),
+        StoreError(StoreRefusal.STATEMENT_REFUSED, "DATA"),
+        WriterClosedError("DATA"),
+    ],
+)
+def test_startup_boundary_preserves_non_sqlite_exception_identity(failure: Exception) -> None:
+    with pytest.raises(type(failure)) as caught, ExecutionStoreRuntime.startup_refusals():
+        raise failure
+    assert caught.value is failure
+
+
+def test_startup_boundary_includes_actual_owner_close_and_leaves_writer_closed(
+    runtime: ExecutionStoreRuntime,
+    core_settings: DatabaseSettings,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    runtime.open_writer(core_settings, wait_for_dead_holder=True)
+    owner = runtime.core_writer
+    real_close = runtime.close
+    closed: list[bool] = []
+
+    def close_failure() -> None:
+        try:
+            owner.call(lambda writer: writer.query("SELECT FROM close_boundary_DATA"))
+        finally:
+            real_close()
+            closed.append(True)
+
+    monkeypatch.setattr(runtime, "close", close_failure)
+    try:
+        with (
+            pytest.raises(StoreError, match=r"^OPEN_FAILED: execution Store startup refused$"),
+            runtime.startup_refusals(),
+            closing(runtime),
+        ):
+            assert runtime.core_writer is owner
+        assert closed == [True]
+        with pytest.raises(WriterClosedError):
+            _ = runtime.core_writer
+        with pytest.raises(WriterClosedError):
+            owner.call(lambda writer: writer.query("SELECT 1"))
+    finally:
+        monkeypatch.setattr(runtime, "close", real_close)

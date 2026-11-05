@@ -631,3 +631,123 @@ def test_a_control_after_the_relay_ended_on_its_own_never_interrupts_its_cleanup
         assert sid not in relay._sessions
 
     asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("control", ["cancel", "forget"])
+@pytest.mark.parametrize(
+    ("ending", "state", "reason"),
+    [
+        ("refusal", RelayState.FAILED, RelayReason.PASSWORD_PROMPT_REFUSED),
+        ("control", RelayState.CANCELLED, RelayReason.CANCELLED),
+    ],
+)
+def test_a_cancelled_control_waiter_never_forwards_its_cancellation_into_the_cleanup(
+    ending: str, state: RelayState, reason: RelayReason, control: str
+) -> None:
+    """Review of confirmed[2]: a shutdown cancels every connection task, also a control or
+    disconnect handler that waits for the relay's cleanup. That cancellation never reaches the
+    cleanup (``asyncio.gather`` forwarded it): no hold, the lease is released and the session
+    forgotten once the receipt arrives, and only then does the handler end cancelled."""
+
+    async def scenario() -> None:
+        table = profiles()
+        pool = SlotPool(table)
+        process = ReceiptBoundProcess(chatty=False)
+        relay = SignInRelay(pool, FakePort(process))
+        profile = table.for_peer(PEER.uid)
+        sid = await relay.start(profile, "account1", peer=PEER)
+        process.output.put_nowait(CHALLENGE)
+        await event_until(relay, profile, sid, RelayState.WAITING_USER)
+        item = relay._sessions[sid]
+        if ending == "refusal":
+            process.output.put_nowait(b"Password: ")
+            async with asyncio.timeout(2):
+                await process.cleanup_started.wait()
+
+        async def control_now() -> None:
+            if control == "cancel":
+                await relay.cancel(profile, sid, peer=PEER)
+            else:
+                await relay.forget(profile, sid, peer=PEER)  # the start socket disconnected
+
+        handler = asyncio.create_task(control_now())
+        async with asyncio.timeout(2):
+            await process.cleanup_started.wait()  # "control": this handler's cancel began it
+        for _ in range(5):
+            await asyncio.sleep(0)
+        assert not handler.done()
+        handler.cancel()  # what _OwnedServer.close_connections does to every connection task
+        for _ in range(5):
+            await asyncio.sleep(0)
+        assert not process.held
+        assert not handler.done()  # a cancelled handler still waits for the SAME receipt
+        assert pool.snapshot().total == 1
+        process.gate.set()
+        async with asyncio.timeout(2):
+            with pytest.raises(asyncio.CancelledError):
+                await handler
+        assert not process.held
+        assert process.closed.is_set()
+        final = item.last_event
+        assert final is not None
+        assert (final.state, final.reason) == (state, reason)
+        assert pool.snapshot().total == 0
+        assert not relay.active(profile.provider)
+        assert not any(item.ring._data)
+        if control == "cancel":
+            await relay.forget(profile, sid, peer=PEER)
+        assert sid not in relay._sessions
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize(
+    ("ending", "state", "reason"),
+    [
+        ("refusal", RelayState.FAILED, RelayReason.PASSWORD_PROMPT_REFUSED),
+        ("idle", RelayState.EXPIRED, RelayReason.IDLE),
+    ],
+)
+def test_a_code_during_the_relays_own_cleanup_is_refused_and_never_reaches_the_pty(
+    ending: str, state: RelayState, reason: RelayReason, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Review of confirmed[2]: the final event follows the cleanup receipt, so the state still
+    reads WAITING_USER while the relay's own cleanup runs. A code then is refused as after a
+    final state: nothing reaches a prompt the relay refused or expired, no CODE_SUBMITTED."""
+
+    async def scenario() -> None:
+        if ending == "idle":
+            monkeypatch.setattr(signin, "_MILLISECONDS", TIME_SCALE)
+        table = profiles()
+        pool = SlotPool(table)
+        process = ReceiptBoundProcess(chatty=False)
+        relay = SignInRelay(pool, FakePort(process))
+        profile = table.for_peer(PEER.uid)
+        sid = await relay.start(profile, "account1", peer=PEER)
+        process.output.put_nowait(CHALLENGE)
+        challenge = await event_until(relay, profile, sid, RelayState.WAITING_USER)
+        assert challenge.needs_paste
+        if ending == "refusal":
+            process.output.put_nowait(b"Password: ")
+        async with asyncio.timeout(2):
+            await process.cleanup_started.wait()
+        item = relay._sessions[sid]
+        assert item.state is RelayState.WAITING_USER
+        assert item.waiting
+        with pytest.raises(SignInError, match="not awaiting code"):
+            await relay.code(profile, sid, TEST_CODE, peer=PEER)
+        assert not process.writes
+        assert item.attempts == 0
+        assert item.last_event == challenge
+        assert not process.held
+        process.gate.set()
+        async with asyncio.timeout(2):
+            final = await relay.next_event(profile, sid, peer=PEER)
+        assert (final.state, final.reason) == (state, reason)
+        assert not process.writes
+        assert pool.snapshot().total == 0
+        assert not relay.active(profile.provider)
+        await relay.forget(profile, sid, peer=PEER)
+        assert sid not in relay._sessions
+
+    asyncio.run(scenario())

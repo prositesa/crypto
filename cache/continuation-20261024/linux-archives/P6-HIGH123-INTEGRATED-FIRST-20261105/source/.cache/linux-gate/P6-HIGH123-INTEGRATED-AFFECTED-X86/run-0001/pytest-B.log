@@ -1,0 +1,763 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/deploy/test_brain_runner_release_access.py::test_only_verified_installed_version_is_traversable[False] tests/unit/deploy/test_brain_runner_release_access.py::test_build_child_code_modes_do_not_inherit_private_parent_umask tests/unit/deploy/test_release_tool.py tests/unit/brain/test_account_control.py tests/unit/brain/test_account_controls_lifecycle_causal.py tests/unit/brain/test_control_worker.py tests/unit/service/test_safety_boot.py tests/unit/service/test_safety_provision_entry.py tests/unit/service/test_safety_boot_causal.py tests/unit/service/test_safety_runtime.py tests/unit/service/test_safety_admin_binding.py tests/unit/execution/test_ejournal.py tests/unit/execution/test_ej_replay.py tests/unit/execution/test_ejournal_existing.py
+........................................................................ [ 25%]
+........................................................................ [ 50%]
+.....FFF..........FF.........................................F.....FF... [ 75%]
+......................................................................   [100%]
+=================================== FAILURES ===================================
+_ test_start_needs_no_prior_login_and_preserves_core_account_lineage_through_verify _
+
+    async def bounded() -> None:
+        async with asyncio.timeout(3):
+>           await operation
+
+tests/unit/brain/test_control_worker.py:97: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/brain/test_control_worker.py:329: in exercise
+    await task
+src/trader_harness/supervisor/control_worker.py:503: in run
+    done, _pending = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/tasks.py:432: in wait
+    return await _wait(fs, timeout, return_when, loop)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fs = {<Task cancelled name='Task-243' coro=<Event.wait() done, defined at /usr/local/lib/python3.14/asyncio/locks.py:200>>,...ame='Task-253' coro=<SyntheticCore.next_control() done, defined at /work/tests/unit/brain/test_control_worker.py:111>>}
+timeout = None, return_when = 'FIRST_COMPLETED'
+loop = <_UnixSelectorEventLoop running=False closed=True debug=False>
+
+    async def _wait(fs, timeout, return_when, loop):
+        """Internal helper for wait().
+    
+        The fs argument must be a collection of Futures.
+        """
+        assert fs, 'Set of Futures is empty.'
+        waiter = loop.create_future()
+        timeout_handle = None
+        if timeout is not None:
+            timeout_handle = loop.call_later(timeout, _release_waiter, waiter)
+        counter = len(fs)
+        cur_task = current_task()
+    
+        def _on_completion(f):
+            nonlocal counter
+            counter -= 1
+            if (counter <= 0 or
+                return_when == FIRST_COMPLETED or
+                return_when == FIRST_EXCEPTION and (not f.cancelled() and
+                                                    f.exception() is not None)):
+                if timeout_handle is not None:
+                    timeout_handle.cancel()
+                if not waiter.done():
+                    waiter.set_result(None)
+            futures.future_discard_from_awaited_by(f, cur_task)
+    
+        for f in fs:
+            f.add_done_callback(_on_completion)
+            futures.future_add_to_awaited_by(f, cur_task)
+    
+        try:
+>           await waiter
+E           asyncio.exceptions.CancelledError
+
+/usr/local/lib/python3.14/asyncio/tasks.py:519: CancelledError
+
+The above exception was the direct cause of the following exception:
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a50d35ba3c0>
+
+    def test_start_needs_no_prior_login_and_preserves_core_account_lineage_through_verify(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        async def exercise() -> None:
+            worker, core, transport = rig(monkeypatch)
+            task = asyncio.create_task(worker.run())
+            connection = transport.connection
+            try:
+                core.incoming.put_nowait(start())
+                first = await core.next()
+                assert relay(first).session_id == SESSION
+                assert relay(first).account_id == ACCOUNT
+                assert relay(first).state is SignInState.STARTING
+                assert transport.accounts == [ACCOUNT]
+                connection.events.put_nowait(
+                    owner.RelayEvent(NATIVE, SignInState.WAITING_USER, URL, needs_paste=True)
+                )
+                assert relay(await core.next()).needs_paste is True
+                core.incoming.put_nowait(code())
+                assert relay(await core.next()).state is SignInState.CODE_SUBMITTED
+                assert connection.codes == [UNIT_CODE]
+                connection.events.put_nowait(owner.RelayEvent(NATIVE, SignInState.VERIFYING))
+                assert relay(await core.next()).state is SignInState.VERIFYING
+                await connection.closed.wait()
+                assert worker._pair is not None  # Core still awaits its real STATUS owner.
+                assert all(frame.verb is LinkVerb.SIGNIN_EVENT for frame in core.sent)
+                assert all(relay(frame).state is not SignInState.DONE_OK for frame in core.sent)
+                assert all(relay(frame).expires_utc_ns is None for frame in core.sent)
+                core.incoming.put_nowait(cancel())
+                core.incoming.put_nowait(
+                    LinkFrame(LinkVerb.ACCOUNT_CHECK, AccountCheck(account_id=ACCOUNT))
+                )
+                with pytest.raises(owner.ControlWorkerError, match="unsupported_core_control"):
+                    await task
+                assert not has_pair(worker)
+                assert (
+                    connection.cancel_calls == 0
+                )  # Already observed actual terminal DATA in this unit.
+            finally:
+                if not task.done():
+                    await stop(task)
+    
+>       run_unit(exercise())
+
+tests/unit/brain/test_control_worker.py:338: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/brain/test_control_worker.py:99: in run_unit
+    asyncio.run(bounded())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_control_worker.py:96: in bounded
+    async with asyncio.timeout(3):
+               ^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Timeout [expired]>
+exc_type = <class 'asyncio.exceptions.CancelledError'>
+exc_val = CancelledError(), exc_tb = <traceback object at 0x7a50cff1e140>
+
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> bool | None:
+        assert self._state in (_State.ENTERED, _State.EXPIRING)
+    
+        if self._timeout_handler is not None:
+            self._timeout_handler.cancel()
+            self._timeout_handler = None
+    
+        if self._state is _State.EXPIRING:
+            self._state = _State.EXPIRED
+    
+            if self._task.uncancel() <= self._cancelling and exc_type is not None:
+                # Since there are no new cancel requests, we're
+                # handling this.
+                if issubclass(exc_type, exceptions.CancelledError):
+>                   raise TimeoutError from exc_val
+E                   TimeoutError
+
+/usr/local/lib/python3.14/asyncio/timeouts.py:115: TimeoutError
+_ test_missing_status_and_logout_abis_close_without_inventing_a_wire_reply[account.check] _
+
+    async def bounded() -> None:
+        async with asyncio.timeout(3):
+>           await operation
+
+tests/unit/brain/test_control_worker.py:97: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/brain/test_control_worker.py:355: in exercise
+    await worker.run()
+src/trader_harness/supervisor/control_worker.py:503: in run
+    done, _pending = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/tasks.py:432: in wait
+    return await _wait(fs, timeout, return_when, loop)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fs = {<Task cancelled name='Task-259' coro=<SyntheticCore.next_control() done, defined at /work/tests/unit/brain/test_contr..., <Task cancelled name='Task-258' coro=<Event.wait() done, defined at /usr/local/lib/python3.14/asyncio/locks.py:200>>}
+timeout = None, return_when = 'FIRST_COMPLETED'
+loop = <_UnixSelectorEventLoop running=False closed=True debug=False>
+
+    async def _wait(fs, timeout, return_when, loop):
+        """Internal helper for wait().
+    
+        The fs argument must be a collection of Futures.
+        """
+        assert fs, 'Set of Futures is empty.'
+        waiter = loop.create_future()
+        timeout_handle = None
+        if timeout is not None:
+            timeout_handle = loop.call_later(timeout, _release_waiter, waiter)
+        counter = len(fs)
+        cur_task = current_task()
+    
+        def _on_completion(f):
+            nonlocal counter
+            counter -= 1
+            if (counter <= 0 or
+                return_when == FIRST_COMPLETED or
+                return_when == FIRST_EXCEPTION and (not f.cancelled() and
+                                                    f.exception() is not None)):
+                if timeout_handle is not None:
+                    timeout_handle.cancel()
+                if not waiter.done():
+                    waiter.set_result(None)
+            futures.future_discard_from_awaited_by(f, cur_task)
+    
+        for f in fs:
+            f.add_done_callback(_on_completion)
+            futures.future_add_to_awaited_by(f, cur_task)
+    
+        try:
+>           await waiter
+E           asyncio.exceptions.CancelledError
+
+/usr/local/lib/python3.14/asyncio/tasks.py:519: CancelledError
+
+The above exception was the direct cause of the following exception:
+
+verb = <LinkVerb.ACCOUNT_CHECK: 'account.check'>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a50cff446e0>
+
+    @pytest.mark.parametrize("verb", [LinkVerb.ACCOUNT_CHECK, LinkVerb.SIGNOUT])
+    def test_missing_status_and_logout_abis_close_without_inventing_a_wire_reply(
+        verb: LinkVerb,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        async def exercise() -> None:
+            worker, core, transport = rig(monkeypatch)
+            body = (
+                AccountCheck(account_id=ACCOUNT)
+                if verb is LinkVerb.ACCOUNT_CHECK
+                else SignOut(account_id=ACCOUNT)
+            )
+            core.incoming.put_nowait(LinkFrame(verb, body))
+            with pytest.raises(owner.ControlWorkerError, match="unsupported_core_control_abi"):
+                await worker.run()
+            assert core.closed.is_set()
+            assert transport.accounts == []
+            assert core.sent == []
+    
+>       run_unit(exercise())
+
+tests/unit/brain/test_control_worker.py:360: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/brain/test_control_worker.py:99: in run_unit
+    asyncio.run(bounded())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_control_worker.py:96: in bounded
+    async with asyncio.timeout(3):
+               ^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Timeout [expired]>
+exc_type = <class 'asyncio.exceptions.CancelledError'>
+exc_val = CancelledError(), exc_tb = <traceback object at 0x7a50cfefccc0>
+
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> bool | None:
+        assert self._state in (_State.ENTERED, _State.EXPIRING)
+    
+        if self._timeout_handler is not None:
+            self._timeout_handler.cancel()
+            self._timeout_handler = None
+    
+        if self._state is _State.EXPIRING:
+            self._state = _State.EXPIRED
+    
+            if self._task.uncancel() <= self._cancelling and exc_type is not None:
+                # Since there are no new cancel requests, we're
+                # handling this.
+                if issubclass(exc_type, exceptions.CancelledError):
+>                   raise TimeoutError from exc_val
+E                   TimeoutError
+
+/usr/local/lib/python3.14/asyncio/timeouts.py:115: TimeoutError
+_ test_missing_status_and_logout_abis_close_without_inventing_a_wire_reply[signout] _
+
+    async def bounded() -> None:
+        async with asyncio.timeout(3):
+>           await operation
+
+tests/unit/brain/test_control_worker.py:97: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/brain/test_control_worker.py:355: in exercise
+    await worker.run()
+src/trader_harness/supervisor/control_worker.py:503: in run
+    done, _pending = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/tasks.py:432: in wait
+    return await _wait(fs, timeout, return_when, loop)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fs = {<Task cancelled name='Task-265' coro=<SyntheticCore.next_control() done, defined at /work/tests/unit/brain/test_contr..., <Task cancelled name='Task-264' coro=<Event.wait() done, defined at /usr/local/lib/python3.14/asyncio/locks.py:200>>}
+timeout = None, return_when = 'FIRST_COMPLETED'
+loop = <_UnixSelectorEventLoop running=False closed=True debug=False>
+
+    async def _wait(fs, timeout, return_when, loop):
+        """Internal helper for wait().
+    
+        The fs argument must be a collection of Futures.
+        """
+        assert fs, 'Set of Futures is empty.'
+        waiter = loop.create_future()
+        timeout_handle = None
+        if timeout is not None:
+            timeout_handle = loop.call_later(timeout, _release_waiter, waiter)
+        counter = len(fs)
+        cur_task = current_task()
+    
+        def _on_completion(f):
+            nonlocal counter
+            counter -= 1
+            if (counter <= 0 or
+                return_when == FIRST_COMPLETED or
+                return_when == FIRST_EXCEPTION and (not f.cancelled() and
+                                                    f.exception() is not None)):
+                if timeout_handle is not None:
+                    timeout_handle.cancel()
+                if not waiter.done():
+                    waiter.set_result(None)
+            futures.future_discard_from_awaited_by(f, cur_task)
+    
+        for f in fs:
+            f.add_done_callback(_on_completion)
+            futures.future_add_to_awaited_by(f, cur_task)
+    
+        try:
+>           await waiter
+E           asyncio.exceptions.CancelledError
+
+/usr/local/lib/python3.14/asyncio/tasks.py:519: CancelledError
+
+The above exception was the direct cause of the following exception:
+
+verb = <LinkVerb.SIGNOUT: 'signout'>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a50cf50fee0>
+
+    @pytest.mark.parametrize("verb", [LinkVerb.ACCOUNT_CHECK, LinkVerb.SIGNOUT])
+    def test_missing_status_and_logout_abis_close_without_inventing_a_wire_reply(
+        verb: LinkVerb,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        async def exercise() -> None:
+            worker, core, transport = rig(monkeypatch)
+            body = (
+                AccountCheck(account_id=ACCOUNT)
+                if verb is LinkVerb.ACCOUNT_CHECK
+                else SignOut(account_id=ACCOUNT)
+            )
+            core.incoming.put_nowait(LinkFrame(verb, body))
+            with pytest.raises(owner.ControlWorkerError, match="unsupported_core_control_abi"):
+                await worker.run()
+            assert core.closed.is_set()
+            assert transport.accounts == []
+            assert core.sent == []
+    
+>       run_unit(exercise())
+
+tests/unit/brain/test_control_worker.py:360: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/brain/test_control_worker.py:99: in run_unit
+    asyncio.run(bounded())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_control_worker.py:96: in bounded
+    async with asyncio.timeout(3):
+               ^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Timeout [expired]>
+exc_type = <class 'asyncio.exceptions.CancelledError'>
+exc_val = CancelledError(), exc_tb = <traceback object at 0x7a50cf320680>
+
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> bool | None:
+        assert self._state in (_State.ENTERED, _State.EXPIRING)
+    
+        if self._timeout_handler is not None:
+            self._timeout_handler.cancel()
+            self._timeout_handler = None
+    
+        if self._state is _State.EXPIRING:
+            self._state = _State.EXPIRED
+    
+            if self._task.uncancel() <= self._cancelling and exc_type is not None:
+                # Since there are no new cancel requests, we're
+                # handling this.
+                if issubclass(exc_type, exceptions.CancelledError):
+>                   raise TimeoutError from exc_val
+E                   TimeoutError
+
+/usr/local/lib/python3.14/asyncio/timeouts.py:115: TimeoutError
+_ test_cancel_waits_for_genuine_terminal_cleanup_before_cancelling_start_reader _
+
+    async def bounded() -> None:
+        async with asyncio.timeout(3):
+>           await operation
+
+tests/unit/brain/test_control_worker.py:97: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/brain/test_control_worker.py:529: in exercise
+    await task
+src/trader_harness/supervisor/control_worker.py:503: in run
+    done, _pending = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/tasks.py:432: in wait
+    return await _wait(fs, timeout, return_when, loop)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fs = {<Task cancelled name='Task-393' coro=<Event.wait() done, defined at /usr/local/lib/python3.14/asyncio/locks.py:200>>,...ame='Task-400' coro=<SyntheticCore.next_control() done, defined at /work/tests/unit/brain/test_control_worker.py:111>>}
+timeout = None, return_when = 'FIRST_COMPLETED'
+loop = <_UnixSelectorEventLoop running=False closed=True debug=False>
+
+    async def _wait(fs, timeout, return_when, loop):
+        """Internal helper for wait().
+    
+        The fs argument must be a collection of Futures.
+        """
+        assert fs, 'Set of Futures is empty.'
+        waiter = loop.create_future()
+        timeout_handle = None
+        if timeout is not None:
+            timeout_handle = loop.call_later(timeout, _release_waiter, waiter)
+        counter = len(fs)
+        cur_task = current_task()
+    
+        def _on_completion(f):
+            nonlocal counter
+            counter -= 1
+            if (counter <= 0 or
+                return_when == FIRST_COMPLETED or
+                return_when == FIRST_EXCEPTION and (not f.cancelled() and
+                                                    f.exception() is not None)):
+                if timeout_handle is not None:
+                    timeout_handle.cancel()
+                if not waiter.done():
+                    waiter.set_result(None)
+            futures.future_discard_from_awaited_by(f, cur_task)
+    
+        for f in fs:
+            f.add_done_callback(_on_completion)
+            futures.future_add_to_awaited_by(f, cur_task)
+    
+        try:
+>           await waiter
+E           asyncio.exceptions.CancelledError
+
+/usr/local/lib/python3.14/asyncio/tasks.py:519: CancelledError
+
+The above exception was the direct cause of the following exception:
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a50d35bb5b0>
+
+    def test_cancel_waits_for_genuine_terminal_cleanup_before_cancelling_start_reader(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        async def exercise() -> None:
+            worker, core, transport = rig(monkeypatch)
+            connection = transport.connection
+            connection.cancel_release.clear()
+            task = asyncio.create_task(worker.run())
+            core.incoming.put_nowait(start())
+            await core.next()
+            core.incoming.put_nowait(cancel())
+            await connection.cancel_entered.wait()
+            assert worker._pair is not None
+            assert worker._pair.event is not None
+            reader = worker._pair.event
+            assert not reader.done()
+            assert not connection.closed.is_set()
+            assert not connection.reader_cancelled_before_cleanup
+            connection.cancel_release.set()
+            await connection.closed.wait()
+            core.incoming.put_nowait(
+                LinkFrame(LinkVerb.ACCOUNT_CHECK, AccountCheck(account_id=ACCOUNT))
+            )
+            with pytest.raises(owner.ControlWorkerError, match="unsupported"):
+                await task
+            assert reader.cancelled()
+            assert not connection.reader_cancelled_before_cleanup
+            assert [relay(frame).state for frame in core.sent] == [SignInState.STARTING]
+    
+>       run_unit(exercise())
+
+tests/unit/brain/test_control_worker.py:534: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/brain/test_control_worker.py:99: in run_unit
+    asyncio.run(bounded())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_control_worker.py:96: in bounded
+    async with asyncio.timeout(3):
+               ^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Timeout [expired]>
+exc_type = <class 'asyncio.exceptions.CancelledError'>
+exc_val = CancelledError(), exc_tb = <traceback object at 0x7a50cf351f40>
+
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> bool | None:
+        assert self._state in (_State.ENTERED, _State.EXPIRING)
+    
+        if self._timeout_handler is not None:
+            self._timeout_handler.cancel()
+            self._timeout_handler = None
+    
+        if self._state is _State.EXPIRING:
+            self._state = _State.EXPIRED
+    
+            if self._task.uncancel() <= self._cancelling and exc_type is not None:
+                # Since there are no new cancel requests, we're
+                # handling this.
+                if issubclass(exc_type, exceptions.CancelledError):
+>                   raise TimeoutError from exc_val
+E                   TimeoutError
+
+/usr/local/lib/python3.14/asyncio/timeouts.py:115: TimeoutError
+______ test_early_cancel_does_not_discard_the_pending_attestd_session_id _______
+
+    async def bounded() -> None:
+        async with asyncio.timeout(3):
+>           await operation
+
+tests/unit/brain/test_control_worker.py:97: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/brain/test_control_worker.py:556: in exercise
+    await task
+src/trader_harness/supervisor/control_worker.py:503: in run
+    done, _pending = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/tasks.py:432: in wait
+    return await _wait(fs, timeout, return_when, loop)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fs = {<Task cancelled name='Task-406' coro=<Event.wait() done, defined at /usr/local/lib/python3.14/asyncio/locks.py:200>>,...ame='Task-411' coro=<SyntheticCore.next_control() done, defined at /work/tests/unit/brain/test_control_worker.py:111>>}
+timeout = None, return_when = 'FIRST_COMPLETED'
+loop = <_UnixSelectorEventLoop running=False closed=True debug=False>
+
+    async def _wait(fs, timeout, return_when, loop):
+        """Internal helper for wait().
+    
+        The fs argument must be a collection of Futures.
+        """
+        assert fs, 'Set of Futures is empty.'
+        waiter = loop.create_future()
+        timeout_handle = None
+        if timeout is not None:
+            timeout_handle = loop.call_later(timeout, _release_waiter, waiter)
+        counter = len(fs)
+        cur_task = current_task()
+    
+        def _on_completion(f):
+            nonlocal counter
+            counter -= 1
+            if (counter <= 0 or
+                return_when == FIRST_COMPLETED or
+                return_when == FIRST_EXCEPTION and (not f.cancelled() and
+                                                    f.exception() is not None)):
+                if timeout_handle is not None:
+                    timeout_handle.cancel()
+                if not waiter.done():
+                    waiter.set_result(None)
+            futures.future_discard_from_awaited_by(f, cur_task)
+    
+        for f in fs:
+            f.add_done_callback(_on_completion)
+            futures.future_add_to_awaited_by(f, cur_task)
+    
+        try:
+>           await waiter
+E           asyncio.exceptions.CancelledError
+
+/usr/local/lib/python3.14/asyncio/tasks.py:519: CancelledError
+
+The above exception was the direct cause of the following exception:
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a50d35b9a20>
+
+    def test_early_cancel_does_not_discard_the_pending_attestd_session_id(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        async def exercise() -> None:
+            worker, core, transport = rig(monkeypatch)
+            transport.release.clear()
+            task = asyncio.create_task(worker.run())
+            core.incoming.put_nowait(start())
+            await transport.entered.wait()
+            core.incoming.put_nowait(cancel())
+            assert worker._pair is not None
+            opening = worker._pair.opening
+            assert not opening.cancelled()
+            transport.release.set()
+            await transport.connection.closed.wait()
+            core.incoming.put_nowait(
+                LinkFrame(LinkVerb.ACCOUNT_CHECK, AccountCheck(account_id=ACCOUNT))
+            )
+            with pytest.raises(owner.ControlWorkerError, match="unsupported"):
+                await task
+            assert not opening.cancelled()
+            assert transport.connection.cancel_calls == 1
+            assert core.sent == []
+    
+>       run_unit(exercise())
+
+tests/unit/brain/test_control_worker.py:561: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/brain/test_control_worker.py:99: in run_unit
+    asyncio.run(bounded())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_control_worker.py:96: in bounded
+    async with asyncio.timeout(3):
+               ^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Timeout [expired]>
+exc_type = <class 'asyncio.exceptions.CancelledError'>
+exc_val = CancelledError(), exc_tb = <traceback object at 0x7a50d0035380>
+
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> bool | None:
+        assert self._state in (_State.ENTERED, _State.EXPIRING)
+    
+        if self._timeout_handler is not None:
+            self._timeout_handler.cancel()
+            self._timeout_handler = None
+    
+        if self._state is _State.EXPIRING:
+            self._state = _State.EXPIRED
+    
+            if self._task.uncancel() <= self._cancelling and exc_type is not None:
+                # Since there are no new cancel requests, we're
+                # handling this.
+                if issubclass(exc_type, exceptions.CancelledError):
+>                   raise TimeoutError from exc_val
+E                   TimeoutError
+
+/usr/local/lib/python3.14/asyncio/timeouts.py:115: TimeoutError
+_ test_actual_deferred_owner_live_read_and_endpoint_close_preserves_borrowed_store _
+
+inputs = (Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/scratch/basetemp/test_actual_deferred_owner_liv0/dat...Runtime object at 0x7a50d02b51d0>, PosixPath('/scratch/basetemp/test_actual_deferred_owner_liv0/owned-emergency-DATA'))
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a50cffaa2e0>
+
+    def test_actual_deferred_owner_live_read_and_endpoint_close_preserves_borrowed_store(
+        inputs: Inputs, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        settings, store, directory = inputs
+        build = factory(inputs, monkeypatch)
+>       with pytest.raises(FileNotFoundError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE FileNotFoundError
+
+tests/unit/service/test_safety_admin_binding.py:51: Failed
+___ test_foreign_companion_never_heals_and_borrowed_store_survives[corrupt] ____
+
+inputs = (Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/scratch/basetemp/test_foreign_companion_never_h0/dat...Runtime object at 0x7a50cffba1d0>, PosixPath('/scratch/basetemp/test_foreign_companion_never_h0/owned-emergency-DATA'))
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a50cffaaf20>
+damage = 'corrupt'
+
+    @pytest.mark.parametrize("damage", ["corrupt", "alias"])
+    def test_foreign_companion_never_heals_and_borrowed_store_survives(
+        inputs: Inputs, monkeypatch: pytest.MonkeyPatch, damage: str
+    ) -> None:
+        settings, store, directory = inputs
+        SafetyRuntime.provision_fresh(settings, store, directory).close()
+        head = directory / ".control-notes.head"
+        if damage == "corrupt":
+            head.write_bytes(b"!")
+        else:
+            os.link(head, directory / "foreign-alias")
+        before = inventory(directory)
+>       with pytest.raises(
+            SinkFailureError, match=r"CONTROL_FALLBACK_UNAVAILABLE|JOURNAL_FILE_REFUSED"
+        ):
+E       Failed: DID NOT RAISE SinkFailureError
+
+tests/unit/service/test_safety_admin_binding.py:228: Failed
+____ test_foreign_companion_never_heals_and_borrowed_store_survives[alias] _____
+
+inputs = (Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/scratch/basetemp/test_foreign_companion_never_h1/dat...Runtime object at 0x7a50cf669b50>, PosixPath('/scratch/basetemp/test_foreign_companion_never_h1/owned-emergency-DATA'))
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a50cff89390>
+damage = 'alias'
+
+    @pytest.mark.parametrize("damage", ["corrupt", "alias"])
+    def test_foreign_companion_never_heals_and_borrowed_store_survives(
+        inputs: Inputs, monkeypatch: pytest.MonkeyPatch, damage: str
+    ) -> None:
+        settings, store, directory = inputs
+        SafetyRuntime.provision_fresh(settings, store, directory).close()
+        head = directory / ".control-notes.head"
+        if damage == "corrupt":
+            head.write_bytes(b"!")
+        else:
+            os.link(head, directory / "foreign-alias")
+        before = inventory(directory)
+>       with pytest.raises(
+            SinkFailureError, match=r"CONTROL_FALLBACK_UNAVAILABLE|JOURNAL_FILE_REFUSED"
+        ):
+E       Failed: DID NOT RAISE SinkFailureError
+
+tests/unit/service/test_safety_admin_binding.py:228: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_control_worker.py::test_start_needs_no_prior_login_and_preserves_core_account_lineage_through_verify
+FAILED tests/unit/brain/test_control_worker.py::test_missing_status_and_logout_abis_close_without_inventing_a_wire_reply[account.check]
+FAILED tests/unit/brain/test_control_worker.py::test_missing_status_and_logout_abis_close_without_inventing_a_wire_reply[signout]
+FAILED tests/unit/brain/test_control_worker.py::test_cancel_waits_for_genuine_terminal_cleanup_before_cancelling_start_reader
+FAILED tests/unit/brain/test_control_worker.py::test_early_cancel_does_not_discard_the_pending_attestd_session_id
+FAILED tests/unit/service/test_safety_admin_binding.py::test_actual_deferred_owner_live_read_and_endpoint_close_preserves_borrowed_store
+FAILED tests/unit/service/test_safety_admin_binding.py::test_foreign_companion_never_heals_and_borrowed_store_survives[corrupt]
+FAILED tests/unit/service/test_safety_admin_binding.py::test_foreign_companion_never_heals_and_borrowed_store_survives[alias]
+8 failed, 278 passed in 227.95s (0:03:47)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-05T16:19:59.004694+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 335648, "steps": {"snapshot": {"exit": 0, "seconds": 71.5, "tail": "{\"files\": 2271, \"directories\": 184, \"skipped\": 0}", "files": 2271, "directories": 184, "skipped": 0}, "install": {"exit": 0, "seconds": 3.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 230.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 8, "passed": 278}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_control_worker.py::test_start_needs_no_prior_login_and_preserves_core_account_lineage_through_verify", "kind": "failed", "fingerprint": "f6ee2c5f92c5f073fa027203819db83059ed9b010c7caf0a359d124f1a5249b6", "lines": ["E           asyncio.exceptions.CancelledError", "E                   TimeoutError"]}, {"id": "tests/unit/brain/test_control_worker.py::test_missing_status_and_logout_abis_close_without_inventing_a_wire_reply[account.check]", "kind": "failed", "fingerprint": "f6ee2c5f92c5f073fa027203819db83059ed9b010c7caf0a359d124f1a5249b6", "lines": ["E           asyncio.exceptions.CancelledError", "E                   TimeoutError"]}, {"id": "tests/unit/brain/test_control_worker.py::test_missing_status_and_logout_abis_close_without_inventing_a_wire_reply[signout]", "kind": "failed", "fingerprint": "f6ee2c5f92c5f073fa027203819db83059ed9b010c7caf0a359d124f1a5249b6", "lines": ["E           asyncio.exceptions.CancelledError", "E                   TimeoutError"]}, {"id": "tests/unit/brain/test_control_worker.py::test_cancel_waits_for_genuine_terminal_cleanup_before_cancelling_start_reader", "kind": "failed", "fingerprint": "f6ee2c5f92c5f073fa027203819db83059ed9b010c7caf0a359d124f1a5249b6", "lines": ["E           asyncio.exceptions.CancelledError", "E                   TimeoutError"]}, {"id": "tests/unit/brain/test_control_worker.py::test_early_cancel_does_not_discard_the_pending_attestd_session_id", "kind": "failed", "fingerprint": "f6ee2c5f92c5f073fa027203819db83059ed9b010c7caf0a359d124f1a5249b6", "lines": ["E           asyncio.exceptions.CancelledError", "E                   TimeoutError"]}, {"id": "tests/unit/service/test_safety_admin_binding.py::test_actual_deferred_owner_live_read_and_endpoint_close_preserves_borrowed_store", "kind": "failed", "fingerprint": "fcb3d4b14bba4e5460b0dabd5ac4578202934b08f17061bbfb4ab11b779cf9da", "lines": ["E       Failed: DID NOT RAISE FileNotFoundError"]}, {"id": "tests/unit/service/test_safety_admin_binding.py::test_foreign_companion_never_heals_and_borrowed_store_survives[corrupt]", "kind": "failed", "fingerprint": "e9d9bb095e637ba24a01a3cddaec0b0a6bf67b247a4f16cf939df1b4d521dee2", "lines": ["E       Failed: DID NOT RAISE SinkFailureError"]}, {"id": "tests/unit/service/test_safety_admin_binding.py::test_foreign_companion_never_heals_and_borrowed_store_survives[alias]", "kind": "failed", "fingerprint": "e9d9bb095e637ba24a01a3cddaec0b0a6bf67b247a4f16cf939df1b4d521dee2", "lines": ["E       Failed: DID NOT RAISE SinkFailureError"]}], "skips": {}, "skip_ids": {}}}}}

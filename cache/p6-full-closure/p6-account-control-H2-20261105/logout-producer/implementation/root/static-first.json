@@ -1,0 +1,36 @@
+[
+  {
+    "name": "deploy/router/supervisor_image.py",
+    "action": [
+      "check"
+    ],
+    "exit": 1,
+    "output": "complex-structure: `_account_operation_policy_body` is too complex (13 > 12)\n    --> deploy\\router\\supervisor_image.py:1328:9\n     |\n1328 |     def _account_operation_policy_body(self, data: bytes) -> dict[str, object]:\n     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1329 |         \"\"\"Approved registration plus independently measured installation, never VERSION output.\"\"\"\n1330 |         document = json.loads(data)\n     |\n\nmagic-value-comparison: Magic value used in comparison, consider replacing `300000` with a constant variable\n    --> deploy\\router\\supervisor_image.py:1383:51\n     |\n1381 |                 profile.provider != provider\n1382 |                 or type(profile.timeout_ms) is not int\n1383 |                 or not 1 <= profile.timeout_ms <= 300000\n     |                                                   ^^^^^^\n1384 |                 or type(profile.purposes) is not tuple\n1385 |                 or len(set(profile.purposes)) != len(profile.purposes)\n     |\n\nprivate-member-access: Private member accessed: `_boot_id`\n    --> deploy\\router\\supervisor_image.py:1426:24\n     |\n1424 |         body = self._account_operation_policy_body(data)\n1425 |         document = json.loads(data)\n1426 |         boot, domain = self._coordinator._boot_id(), self._coordinator._time_namespace()\n     |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^\n1427 |         if (\n1428 |             type(now) is not int\n     |\n\nprivate-member-access: Private member accessed: `_time_namespace`\n    --> deploy\\router\\supervisor_image.py:1426:54\n     |\n1424 |         body = self._account_operation_policy_body(data)\n1425 |         document = json.loads(data)\n1426 |         boot, domain = self._coordinator._boot_id(), self._coordinator._time_namespace()\n     |                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1427 |         if (\n1428 |             type(now) is not int\n     |\n\nprivate-member-access: Private member accessed: `_boot_id`\n    --> deploy\\router\\supervisor_image.py:1469:16\n     |\n1467 |         if (\n1468 |             verified != data\n1469 |             or self._coordinator._boot_id() != boot\n     |                ^^^^^^^^^^^^^^^^^^^^^^^^^^\n1470 |             or self._coordinator._time_namespace() != domain\n1471 |         ):\n     |\n\nprivate-member-access: Private member accessed: `_time_namespace`\n    --> deploy\\router\\supervisor_image.py:1470:16\n     |\n1468 |             verified != data\n1469 |             or self._coordinator._boot_id() != boot\n1470 |             or self._coordinator._time_namespace() != domain\n     |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1471 |         ):\n1472 |             raise ImageError(\"IMAGE account operation publication changed\")\n     |\n\nline-too-long: Line too long (102 > 100)\n    --> deploy\\router\\supervisor_image.py:1477:101\n     |\n1476 | def _account_operation_json(value: object) -> bytes:\n1477 |     return json.dumps(value, ensure_ascii=True, sort_keys=True, separators=(\",\", \":\")).encode(\"ascii\")\n     |                                                                                                     ^^\n\ntoo-many-branches: Too many branches (14 > 12)\n    --> deploy\\router\\supervisor_image.py:1480:5\n     |\n1480 | def _publish_account_operation_bytes(data: bytes) -> None:\n     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1481 |     \"\"\"Fixed Root-owned atomic publication; no directory creation or caller paths.\"\"\"\n1482 |     path = Path(\"/run/trader-brain-installed/account-operation-policy.json\")\n     |\n\ntoo-many-statements: Too many statements (59 > 50)\n    --> deploy\\router\\supervisor_image.py:1480:5\n     |\n1480 | def _publish_account_operation_bytes(data: bytes) -> None:\n     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1481 |     \"\"\"Fixed Root-owned atomic publication; no directory creation or caller paths.\"\"\"\n1482 |     path = Path(\"/run/trader-brain-installed/account-operation-policy.json\")\n     |\n\nmagic-value-comparison: Magic value used in comparison, consider replacing `0o755` with a constant variable\n    --> deploy\\router\\supervisor_image.py:1499:54\n     |\n1497 |         )\n1498 |         parent = descriptors[-1]\n1499 |         if stat.S_IMODE(os.fstat(parent).st_mode) != 0o755:\n     |                                                      ^^^^^\n1500 |             raise ImageError(\"IMAGE account operation parent refused\")\n1501 |         try:\n     |\n\nsuppressible-exception: Use `contextlib.suppress(FileNotFoundError)` instead of `try`-`except`-`pass`\n    --> deploy\\router\\supervisor_image.py:1558:13\n     |\n1556 |       finally:\n1557 |           if created:\n1558 | /             try:\n1559 | |                 os.unlink(temporary, dir_fd=descriptors[-1])\n1560 | |             except FileNotFoundError:\n1561 | |                 pass\n     | |____________________^\n1562 |           for descriptor in reversed(descriptors):\n1563 |               os.close(descriptor)\n     |\nhelp: Replace `try`-`except`-`pass` with `with contextlib.suppress(FileNotFoundError): ...`\n\nFound 11 errors.\nNo fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).\n"
+  },
+  {
+    "name": "deploy/router/supervisor_image.py",
+    "action": [
+      "format",
+      "--check"
+    ],
+    "exit": 1,
+    "output": ""
+  },
+  {
+    "name": "scripts/deploy/build_image_context.py",
+    "action": [
+      "check"
+    ],
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "name": "scripts/deploy/build_image_context.py",
+    "action": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "output": ""
+  }
+]

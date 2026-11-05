@@ -1,0 +1,28 @@
+{
+  "head": "3dffde31bc70e770c78497cec2af9e1b26a7b61d",
+  "command": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-LEDGER-MAIN256A-QUALIFICATION-20261105\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-LEDGER-MAIN256A-AFFECTED-X86",
+    "--",
+    "tests/architecture/test_ctl_risk_scope.py",
+    "tests/architecture/test_exec_static.py",
+    "tests/architecture/test_import_contracts.py",
+    "tests/architecture/test_import_contracts_mv.py",
+    "tests/architecture/test_import_contracts_sb.py",
+    "tests/architecture/test_plans_static.py",
+    "tests/architecture/test_process_boundaries.py",
+    "tests/architecture/test_risk_static.py",
+    "tests/architecture/test_tripwires.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/architecture/test_working_limits_writers.py",
+    "tests/unit/store/test_single_writer.py",
+    "tests/unit/execution/test_crash_points.py::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-3-host-reboot]"
+  ],
+  "literal_node_names_preflighted": true
+}

@@ -1,0 +1,13 @@
+{
+  "only_changed_function": "_native_bundle",
+  "all_other_module_AST_exact": true,
+  "all_assert_AST_exact_in_order": true,
+  "original_sha256": "044b210cacef89e99aeccc83b732dcd17fb3a974b91f244a0335e66851dd2be1",
+  "candidate_sha256": "275c16ed286d1e38aeb69ce6931c40405bc47c6f3b69b892037a509ff61dc7cc",
+  "production_candidates_byte_exact": {
+    "deploy/router/supervisor_image.py": "7d666a3089810918673186e5d22ca62bb10b904ce550d98ca4bfdff421c075da",
+    "deploy/router/trader_release.py": "409135c9bb46cbd0ace59029c08ab9446d654bdd73e76dd744b27a37f0bc1e26"
+  },
+  "selection_equivalence": "snapshot excludes inherited synthetic src/ fixture; adds every exact payload key under src/. Public qualify_project removes src/ and selects trader/trader_*: same payload mapping as unchanged wheel builder. Non-src pyproject/lock untouched. Source identity reconstructed with public snapshot_of and dirty=True/commit=None; unchanged pack_bundle performs all validations.",
+  "no_test_import_or_execution": true
+}

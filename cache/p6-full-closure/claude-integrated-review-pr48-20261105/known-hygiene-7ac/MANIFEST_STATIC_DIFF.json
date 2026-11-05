@@ -1,0 +1,37 @@
+{
+  "head": "7ac30e00636721ca19de660dd564f409535466b9",
+  "manifest_sha256": "3b7891aee7ac1b00bbddab47216682e4930feb2bd010e92ad4cfae9026ec6fd9",
+  "row_count": 289,
+  "actual_count": 291,
+  "missing": [
+    "tests/safebox/attestd/test_backend_profile_held.py",
+    "tests/safebox/attestd/test_cancel_send_completion.py"
+  ],
+  "extra": [],
+  "wrong": [
+    {
+      "path": "src/trader_safebox/attestd/server.py",
+      "kind": "FILE",
+      "recorded": "fc58907313f2e3d1ab4de6aa4c11202697744421662d6fea0ea91ef496b8d44b",
+      "actual": "f786ee058f6b9cbd410582d93a7fad8bb306705a9de56ab9d5bda2763dea79eb"
+    },
+    {
+      "path": "tests/safebox/attestd/test_server_output.py",
+      "kind": "FILE",
+      "recorded": "c33ff9f53a5f4584b27ac34567b506863a8e31bcc09aeb2f8c669f5d2874e9ec",
+      "actual": "835262707c8c7805fc4614fe0707142a1c041c4389e6dea6b2f19deb2ef1e596"
+    },
+    {
+      "path": "src/trader_safebox/attestd/helper_client.py",
+      "kind": "FILE",
+      "recorded": "efc605c37db75815f31cdd2a148a0bd94d13d0b8b236624b0a14fac864281b48",
+      "actual": "8a515c868fc809962c1f5bf83ec0f8d798e01bb6487b55a25b3586cd639f7f8e"
+    },
+    {
+      "path": "tests/safebox/attestd/test_execution.py",
+      "kind": "FILE",
+      "recorded": "ecfc750883209b17eb00b02a20baff3ed3badb14cabbd273bb1d8930038e7203",
+      "actual": "e90f45a6fbd164b4d168cc80926d5626e4976e4c477a7222955072a03c0602c6"
+    }
+  ]
+}

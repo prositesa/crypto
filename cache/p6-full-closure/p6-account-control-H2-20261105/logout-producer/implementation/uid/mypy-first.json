@@ -1,0 +1,28 @@
+{
+  "args": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+    "-I",
+    "-m",
+    "mypy",
+    "--strict",
+    "--explicit-package-bases",
+    "--no-incremental",
+    "--config-file",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\uid\\static-projection\\pyproject.toml",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\uid\\static-projection\\tests\\unit\\brain\\test_account_operation_control.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\uid\\static-projection\\tests\\safebox\\attestd\\test_account_execution.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\uid\\static-projection\\src\\trader_safebox\\attestd\\account_core_rpc.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\uid\\static-projection\\src\\trader_safebox\\attestd\\account_execution.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\uid\\static-projection\\src\\trader_safebox\\attestd\\account_protocol.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\uid\\static-projection\\src\\trader_safebox\\attestd\\helper_client.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\uid\\static-projection\\src\\trader_safebox\\attestd\\protocol.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\uid\\static-projection\\src\\trader_safebox\\attestd\\runtime.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\uid\\static-projection\\src\\trader_safebox\\attestd\\server.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\uid\\static-projection\\src\\trader_safebox\\attestd\\spawn_profile.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\uid\\static-projection\\src\\trader_harness\\supervisor\\account_control.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\uid\\static-projection\\src\\trader_harness\\supervisor\\control_worker.py"
+  ],
+  "exit": 1,
+  "output": "src\\trader_safebox\\attestd\\server.py:659: error: Argument 5 to \"_signin_connection\" of \"AttestServer\" has incompatible type \"SignInStart | SignInCode | SignInCancel | AccountOperationRequest\"; expected \"SignInStart | SignInCode | SignInCancel\"  [arg-type]\nsrc\\trader_harness\\supervisor\\control_worker.py:700: error: Argument 1 to \"_operation_control\" of \"ControlWorker\" has incompatible type \"WireModel\"; expected \"AccountOperationRequestV1 | AccountOperationCancelV1\"  [arg-type]\nsrc\\trader_harness\\supervisor\\control_worker.py:750: error: Statement is unreachable  [unreachable]\nsrc\\trader_harness\\supervisor\\control_worker.py:754: error: Argument 1 to \"_AccountOperation\" has incompatible type \"AccountOperationRequestV1 | AccountOperationCancelV1\"; expected \"AccountOperationRequestV1\"  [arg-type]\nsrc\\trader_harness\\supervisor\\control_worker.py:754: error: Argument 1 to \"execute\" of \"AccountOperationTransport\" has incompatible type \"AccountOperationRequestV1 | AccountOperationCancelV1\"; expected \"AccountOperationRequestV1\"  [arg-type]\ntests\\unit\\brain\\test_account_operation_control.py:236: error: Item \"None\" of \"_AccountOperation | None\" has no attribute \"task\"  [union-attr]\nFound 6 errors in 3 files (checked 12 source files)\n",
+  "dependency_brain_wire_WIP_sha256": "e1a7470ef7d511e4e234c097813c057dc598f79a9bdff490573bdee431a3a421"
+}

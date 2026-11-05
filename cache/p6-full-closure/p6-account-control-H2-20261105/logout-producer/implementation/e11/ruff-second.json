@@ -1,0 +1,268 @@
+[
+  {
+    "cell": null,
+    "code": "TRY301",
+    "end_location": {
+      "column": 72,
+      "row": 550
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader\\sys\\service\\brain.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 550
+    },
+    "message": "Abstract `raise` to an inner function",
+    "name": "raise-within-try",
+    "noqa_row": 550,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/raise-within-try"
+  },
+  {
+    "cell": null,
+    "code": "PLR0915",
+    "end_location": {
+      "column": 34,
+      "row": 866
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader\\sys\\service\\brain_account_context.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 866
+    },
+    "message": "Too many statements (51 > 50)",
+    "name": "too-many-statements",
+    "noqa_row": 866,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/too-many-statements"
+  },
+  {
+    "cell": null,
+    "code": "TRY300",
+    "end_location": {
+      "column": 23,
+      "row": 925
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader\\sys\\service\\brain_account_context.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 925
+    },
+    "message": "Consider moving this statement to an `else` block",
+    "name": "try-consider-else",
+    "noqa_row": 925,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/try-consider-else"
+  },
+  {
+    "cell": null,
+    "code": "SIM105",
+    "end_location": {
+      "column": 25,
+      "row": 936
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader\\sys\\service\\brain_account_context.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "from contextlib import ExitStack, suppress",
+          "end_location": {
+            "column": 33,
+            "row": 20
+          },
+          "location": {
+            "column": 1,
+            "row": 20
+          }
+        },
+        {
+          "content": "with suppress(FileNotFoundError)",
+          "end_location": {
+            "column": 20,
+            "row": 933
+          },
+          "location": {
+            "column": 17,
+            "row": 933
+          }
+        },
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 937
+          },
+          "location": {
+            "column": 1,
+            "row": 935
+          }
+        }
+      ],
+      "message": "Replace `try`-`except`-`pass` with `with contextlib.suppress(FileNotFoundError): ...`"
+    },
+    "location": {
+      "column": 17,
+      "row": 933
+    },
+    "message": "Use `contextlib.suppress(FileNotFoundError)` instead of `try`-`except`-`pass`",
+    "name": "suppressible-exception",
+    "noqa_row": 933,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/suppressible-exception"
+  },
+  {
+    "cell": null,
+    "code": "PLR0915",
+    "end_location": {
+      "column": 16,
+      "row": 129
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader\\sys\\service\\brain_account_operation.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 129
+    },
+    "message": "Too many statements (59 > 50)",
+    "name": "too-many-statements",
+    "noqa_row": 129,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/too-many-statements"
+  },
+  {
+    "cell": null,
+    "code": "PLR2004",
+    "end_location": {
+      "column": 53,
+      "row": 491
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader\\sys\\service\\brain_account_operation.py",
+    "fix": null,
+    "location": {
+      "column": 49,
+      "row": 491
+    },
+    "message": "Magic value used in comparison, consider replacing `1120` with a constant variable",
+    "name": "magic-value-comparison",
+    "noqa_row": 491,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/magic-value-comparison"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 16,
+      "row": 937
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader\\sys\\service\\brain_admin.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 937
+    },
+    "message": "`_action` is too complex (13 > 12)",
+    "name": "complex-structure",
+    "noqa_row": 937,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "PLR2004",
+    "end_location": {
+      "column": 42,
+      "row": 931
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader\\sys\\service\\brain_installation.py",
+    "fix": null,
+    "location": {
+      "column": 36,
+      "row": 931
+    },
+    "message": "Magic value used in comparison, consider replacing `300000` with a constant variable",
+    "name": "magic-value-comparison",
+    "noqa_row": 931,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/magic-value-comparison"
+  },
+  {
+    "cell": null,
+    "code": "PLR2004",
+    "end_location": {
+      "column": 33,
+      "row": 133
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader\\sys\\service\\brain_status_rpc.py",
+    "fix": null,
+    "location": {
+      "column": 31,
+      "row": 133
+    },
+    "message": "Magic value used in comparison, consider replacing `32` with a constant variable",
+    "name": "magic-value-comparison",
+    "noqa_row": 133,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/magic-value-comparison"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 24,
+      "row": 1520
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader_domain\\brain_records.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 1520
+    },
+    "message": "`operation_stage` is too complex (13 > 12)",
+    "name": "complex-structure",
+    "noqa_row": 1520,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "PLR0912",
+    "end_location": {
+      "column": 24,
+      "row": 1520
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader_domain\\brain_records.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 1520
+    },
+    "message": "Too many branches (13 > 12)",
+    "name": "too-many-branches",
+    "noqa_row": 1520,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/too-many-branches"
+  },
+  {
+    "cell": null,
+    "code": "SIM102",
+    "end_location": {
+      "column": 94,
+      "row": 991
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader_domain\\brain_wire.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 990
+    },
+    "message": "Use a single `if` statement instead of nested `if` statements",
+    "name": "collapsible-if",
+    "noqa_row": 990,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/collapsible-if"
+  }
+]

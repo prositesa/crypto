@@ -1,0 +1,1260 @@
+[
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 42,
+      "row": 55
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader\\sys\\service\\brain.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "from __future__ import annotations\r\n\r\nimport asyncio\r\nimport grp\r\nimport os\r\nimport stat\r\nfrom contextlib import suppress\r\nfrom dataclasses import replace\r\nfrom pathlib import Path\r\nfrom typing import TYPE_CHECKING, Protocol\r\n\r\nfrom trader.agent.brain.journal import BrainJournal\r\nfrom trader.agent.brain.pack import PackBuild, PackBuilder, PackPolicy\r\nfrom trader.agent.brain.providers_state import provider_state_digest\r\nfrom trader.agent.brain.runtime import (\r\n    BrainRuntime,\r\n    CoreInvocationProducer,\r\n    InstallationHeldError,\r\n    RuntimeRefusedError,\r\n)\r\nfrom trader.config.brain_keys import PACK_BAR_KEYS\r\nfrom trader.config.secret_scan import looks_like_secret\r\nfrom trader.marketdata.events import MarketEventKind\r\nfrom trader.marketdata.feeds import FeedClosedError, FeedPolicy\r\nfrom trader.marketdata.session import MarketHub\r\nfrom trader.sys.service.brain_account_context import AccountContextPublisher, ContextIdentity\r\nfrom trader.sys.service.brain_account_operation import AccountOperationOwner\r\nfrom trader.sys.service.brain_admin import BrainAdmin, SettingsFile, _value, snapshot\r\nfrom trader.sys.service.brain_cycle import production_cycle\r\nfrom trader.sys.service.brain_installation import (\r\n    InstallationSnapshot,\r\n    InstallationUnavailableError,\r\n    installed_snapshot,\r\n    installed_specs,\r\n)\r\nfrom trader.sys.service.brain_installation import (\r\n    _boot_id as installation_boot_id,\r\n)\r\nfrom trader.sys.service.brain_installation import (\r\n    _time_namespace as installation_clock_domain,\r\n)\r\nfrom trader.sys.service.brain_market import HubFacts\r\nfrom trader.sys.service.brain_packs import PackStore\r\nfrom trader.sys.service.brain_status_listener import BrainStatusListener\r\nfrom trader.sys.service.server import BRAIN_PARENT_MODE, REQUEST_TIMEOUT_S, BrainServer\r\nfrom trader_domain.brain_ids import MAX_INT64\r\nfrom trader_domain.brain_specs import SPECS\r\nfrom trader_domain.clock import NS_PER_MS\r\n\r\n",
+          "end_location": {
+            "column": 1,
+            "row": 57
+          },
+          "location": {
+            "column": 1,
+            "row": 8
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 8
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 8,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "TRY301",
+    "end_location": {
+      "column": 72,
+      "row": 550
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader\\sys\\service\\brain.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 550
+    },
+    "message": "Abstract `raise` to an inner function",
+    "name": "raise-within-try",
+    "noqa_row": 550,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/raise-within-try"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 58,
+      "row": 48
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader\\sys\\service\\brain_account_context.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "from __future__ import annotations\r\n\r\nimport ctypes\r\nimport fcntl\r\nimport hashlib\r\nimport json\r\nimport os\r\nimport re\r\nimport stat\r\nfrom contextlib import ExitStack\r\nfrom dataclasses import dataclass\r\nfrom pathlib import Path\r\nfrom typing import TYPE_CHECKING, Final, Protocol, cast\r\n\r\nfrom trader.agent.brain.accounts import AccountBook, signin_session_id_of\r\nfrom trader.agent.brain.journal import BrainJournal\r\nfrom trader.agent.brain.runtime import (\r\n    RuntimeRefusedError,\r\n    Session,\r\n    StatusContextIOError,\r\n    StatusIntent,\r\n)\r\nfrom trader_domain.brain_catalog import UID_OF, ProviderId\r\nfrom trader_domain.brain_records import (\r\n    GENESIS_HASH,\r\n    AdminVerb,\r\n    AiDispatchRecord,\r\n    AiInvocationRecord,\r\n    BrainAdminRecord,\r\n    BrainAdminRecordV2,\r\n    CheckpointRecord,\r\n    CheckpointRecordV2,\r\n    DayAnchorRecord,\r\n    JournalEntry,\r\n    read_entry,\r\n)\r\nfrom trader_domain.brain_wire import BrainInvocationV1, RunnerHello, SignInStart, request_sha256\r\nfrom trader_domain.canonical_json import canonical_sha256\r\n\r\n",
+          "end_location": {
+            "column": 1,
+            "row": 50
+          },
+          "location": {
+            "column": 1,
+            "row": 11
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 11
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 11,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 114,
+      "row": 813
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader\\sys\\service\\brain_account_context.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 813
+    },
+    "message": "Line too long (113 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 813,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "PLR0915",
+    "end_location": {
+      "column": 34,
+      "row": 851
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader\\sys\\service\\brain_account_context.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 851
+    },
+    "message": "Too many statements (51 > 50)",
+    "name": "too-many-statements",
+    "noqa_row": 851,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/too-many-statements"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 103,
+      "row": 851
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader\\sys\\service\\brain_account_context.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 851
+    },
+    "message": "Line too long (102 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 851,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 108,
+      "row": 865
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader\\sys\\service\\brain_account_context.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 865
+    },
+    "message": "Line too long (107 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 865,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "TRY300",
+    "end_location": {
+      "column": 23,
+      "row": 895
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader\\sys\\service\\brain_account_context.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 895
+    },
+    "message": "Consider moving this statement to an `else` block",
+    "name": "try-consider-else",
+    "noqa_row": 895,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/try-consider-else"
+  },
+  {
+    "cell": null,
+    "code": "SIM105",
+    "end_location": {
+      "column": 25,
+      "row": 906
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader\\sys\\service\\brain_account_context.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "from contextlib import ExitStack, suppress",
+          "end_location": {
+            "column": 33,
+            "row": 20
+          },
+          "location": {
+            "column": 1,
+            "row": 20
+          }
+        },
+        {
+          "content": "with suppress(FileNotFoundError)",
+          "end_location": {
+            "column": 20,
+            "row": 903
+          },
+          "location": {
+            "column": 17,
+            "row": 903
+          }
+        },
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 907
+          },
+          "location": {
+            "column": 1,
+            "row": 905
+          }
+        }
+      ],
+      "message": "Replace `try`-`except`-`pass` with `with contextlib.suppress(FileNotFoundError): ...`"
+    },
+    "location": {
+      "column": 17,
+      "row": 903
+    },
+    "message": "Use `contextlib.suppress(FileNotFoundError)` instead of `try`-`except`-`pass`",
+    "name": "suppressible-exception",
+    "noqa_row": 903,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/suppressible-exception"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 89,
+      "row": 32
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader\\sys\\service\\brain_account_operation.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "from __future__ import annotations\r\n\r\nimport hashlib\r\nimport socket\r\nimport struct\r\nfrom dataclasses import dataclass\r\nfrom typing import cast\r\n\r\nfrom trader.agent.brain.accounts import AccountBook\r\nfrom trader.agent.brain.runtime import BrainRuntime, RuntimeRefusedError, Session\r\nfrom trader.sys.service.brain_account_context import AccountContextPublisher\r\nfrom trader.sys.service.brain_installation import (\r\n    AccountOperationPolicySnapshot,\r\n    account_operation_policy_snapshot,\r\n)\r\nfrom trader.sys.service.brain_status_current import _MAX_AGE_MS\r\nfrom trader_domain.brain_adminwire import AdminActionV2\r\nfrom trader_domain.brain_catalog import UID_OF, ProviderId\r\nfrom trader_domain.brain_ids import MAX_INT64\r\nfrom trader_domain.brain_records import (\r\n    AccountOperationRecordV1,\r\n    AdminVerb,\r\n    BrainAdminRecord,\r\n    JournalEntry,\r\n    read_entry,\r\n)\r\nfrom trader_domain.brain_wire import (\r\n    AccountOperationCancelV1,\r\n    AccountOperationClaimV1,\r\n    AccountOperationCompletionAckV1,\r\n    AccountOperationCurrentV1,\r\n    AccountOperationRequestV1,\r\n    AccountOperationResultV1,\r\n    LinkFrame,\r\n    LinkVerb,\r\n)\r\nfrom trader_domain.canonical_json import canonical_bytes, canonical_sha256, loads_strict\r\n\r\n\r\n",
+          "end_location": {
+            "column": 1,
+            "row": 35
+          },
+          "location": {
+            "column": 1,
+            "row": 6
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 6
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 6,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "F401",
+    "end_location": {
+      "column": 57,
+      "row": 32
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader\\sys\\service\\brain_account_operation.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "from trader_domain.canonical_json import canonical_sha256, loads_strict",
+          "end_location": {
+            "column": 89,
+            "row": 32
+          },
+          "location": {
+            "column": 1,
+            "row": 32
+          }
+        }
+      ],
+      "message": "Remove unused import: `trader_domain.canonical_json.canonical_bytes`"
+    },
+    "location": {
+      "column": 42,
+      "row": 32
+    },
+    "message": "`trader_domain.canonical_json.canonical_bytes` imported but unused",
+    "name": "unused-import",
+    "noqa_row": 32,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unused-import"
+  },
+  {
+    "cell": null,
+    "code": "FBT001",
+    "end_location": {
+      "column": 20,
+      "row": 35
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader\\sys\\service\\brain_account_operation.py",
+    "fix": null,
+    "location": {
+      "column": 11,
+      "row": 35
+    },
+    "message": "Boolean-typed positional argument in function definition",
+    "name": "boolean-type-hint-positional-argument",
+    "noqa_row": 35,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/boolean-type-hint-positional-argument"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 105,
+      "row": 141
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader\\sys\\service\\brain_account_operation.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 141
+    },
+    "message": "Line too long (104 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 141,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 106,
+      "row": 195
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader\\sys\\service\\brain_account_operation.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 195
+    },
+    "message": "Line too long (105 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 195,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 104,
+      "row": 219
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader\\sys\\service\\brain_account_operation.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 219
+    },
+    "message": "Line too long (103 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 219,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 107,
+      "row": 258
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader\\sys\\service\\brain_account_operation.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 258
+    },
+    "message": "Line too long (106 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 258,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 102,
+      "row": 270
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader\\sys\\service\\brain_account_operation.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 270
+    },
+    "message": "Line too long (101 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 270,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 104,
+      "row": 275
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader\\sys\\service\\brain_account_operation.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 275
+    },
+    "message": "Line too long (103 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 275,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 104,
+      "row": 291
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader\\sys\\service\\brain_account_operation.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 291
+    },
+    "message": "Line too long (103 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 291,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "PLR2004",
+    "end_location": {
+      "column": 53,
+      "row": 301
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader\\sys\\service\\brain_account_operation.py",
+    "fix": null,
+    "location": {
+      "column": 49,
+      "row": 301
+    },
+    "message": "Magic value used in comparison, consider replacing `1120` with a constant variable",
+    "name": "magic-value-comparison",
+    "noqa_row": 301,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/magic-value-comparison"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 104,
+      "row": 302
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader\\sys\\service\\brain_account_operation.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 302
+    },
+    "message": "Line too long (103 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 302,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 182,
+      "row": 308
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader\\sys\\service\\brain_account_operation.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 308
+    },
+    "message": "Line too long (181 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 308,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 107,
+      "row": 317
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader\\sys\\service\\brain_account_operation.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 317
+    },
+    "message": "Line too long (106 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 317,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 110,
+      "row": 324
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader\\sys\\service\\brain_account_operation.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 324
+    },
+    "message": "Line too long (109 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 324,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 103,
+      "row": 341
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader\\sys\\service\\brain_account_operation.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 341
+    },
+    "message": "Line too long (102 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 341,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 108,
+      "row": 360
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader\\sys\\service\\brain_account_operation.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 360
+    },
+    "message": "Line too long (107 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 360,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 131,
+      "row": 929
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader\\sys\\service\\brain_admin.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 929
+    },
+    "message": "Line too long (130 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 929,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 16,
+      "row": 933
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader\\sys\\service\\brain_admin.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 933
+    },
+    "message": "`_action` is too complex (13 > 12)",
+    "name": "complex-structure",
+    "noqa_row": 933,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 104,
+      "row": 847
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader\\sys\\service\\brain_installation.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 847
+    },
+    "message": "Line too long (103 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 847,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 105,
+      "row": 903
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader\\sys\\service\\brain_installation.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 903
+    },
+    "message": "Line too long (104 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 903,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "PLR2004",
+    "end_location": {
+      "column": 70,
+      "row": 908
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader\\sys\\service\\brain_installation.py",
+    "fix": null,
+    "location": {
+      "column": 64,
+      "row": 908
+    },
+    "message": "Magic value used in comparison, consider replacing `300000` with a constant variable",
+    "name": "magic-value-comparison",
+    "noqa_row": 908,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/magic-value-comparison"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 112,
+      "row": 909
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader\\sys\\service\\brain_installation.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 909
+    },
+    "message": "Line too long (111 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 909,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 104,
+      "row": 911
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader\\sys\\service\\brain_installation.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 911
+    },
+    "message": "Line too long (103 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 911,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 107,
+      "row": 928
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader\\sys\\service\\brain_installation.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 928
+    },
+    "message": "Line too long (106 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 928,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 109,
+      "row": 939
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader\\sys\\service\\brain_installation.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 939
+    },
+    "message": "Line too long (108 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 939,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 118,
+      "row": 21
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader\\sys\\service\\brain_status_rpc.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "from __future__ import annotations\r\n\r\nimport asyncio\r\nimport os\r\nimport socket\r\nimport stat\r\nimport struct\r\nimport sys\r\nfrom typing import NamedTuple\r\n\r\nfrom trader.agent.brain.runtime import BrainRuntime\r\nfrom trader.sys.service.brain_account_operation import AccountOperationOwner\r\nfrom trader.sys.service.brain_status_current import CoreStatusCurrentProducer\r\nfrom trader.sys.service.brain_status_framing import _chunk, _exact\r\nfrom trader.sys.service.brain_status_query import _CAP, StatusCurrentQuery, _require\r\nfrom trader.sys.service.server import REQUEST_TIMEOUT_S\r\nfrom trader_domain.brain_wire import (\r\n    AccountOperationCancelAckV1,\r\n    AccountOperationRequestV1,\r\n    AccountOperationResultV1,\r\n)\r\nfrom trader_domain.canonical_json import canonical_bytes, loads_strict\r\nfrom trader_domain.health_wire import FRAME_HEADER_BYTES\r\n\r\n",
+          "end_location": {
+            "column": 1,
+            "row": 23
+          },
+          "location": {
+            "column": 1,
+            "row": 3
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 3
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 3,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 118,
+      "row": 21
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader\\sys\\service\\brain_status_rpc.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 21
+    },
+    "message": "Line too long (117 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 21,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 111,
+      "row": 111
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader\\sys\\service\\brain_status_rpc.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 111
+    },
+    "message": "Line too long (110 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 111,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "PLR2004",
+    "end_location": {
+      "column": 67,
+      "row": 120
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader\\sys\\service\\brain_status_rpc.py",
+    "fix": null,
+    "location": {
+      "column": 65,
+      "row": 120
+    },
+    "message": "Magic value used in comparison, consider replacing `32` with a constant variable",
+    "name": "magic-value-comparison",
+    "noqa_row": 120,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/magic-value-comparison"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 113,
+      "row": 129
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader\\sys\\service\\brain_status_rpc.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 129
+    },
+    "message": "Line too long (112 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 129,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 103,
+      "row": 130
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader\\sys\\service\\brain_status_rpc.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 130
+    },
+    "message": "Line too long (102 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 130,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 117,
+      "row": 136
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader\\sys\\service\\brain_status_rpc.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 136
+    },
+    "message": "Line too long (116 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 136,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 102,
+      "row": 143
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader\\sys\\service\\brain_status_rpc.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 143
+    },
+    "message": "Line too long (101 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 143,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 142,
+      "row": 313
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader_domain\\brain_adminwire.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 313
+    },
+    "message": "Line too long (141 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 313,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 24,
+      "row": 1520
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader_domain\\brain_records.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 1520
+    },
+    "message": "`operation_stage` is too complex (13 > 12)",
+    "name": "complex-structure",
+    "noqa_row": 1520,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "PLR0912",
+    "end_location": {
+      "column": 24,
+      "row": 1520
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader_domain\\brain_records.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 1520
+    },
+    "message": "Too many branches (13 > 12)",
+    "name": "too-many-branches",
+    "noqa_row": 1520,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/too-many-branches"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 186,
+      "row": 1522
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader_domain\\brain_records.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 1522
+    },
+    "message": "Line too long (185 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 1522,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 128,
+      "row": 1529
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader_domain\\brain_records.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 1529
+    },
+    "message": "Line too long (127 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 1529,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 117,
+      "row": 1534
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader_domain\\brain_records.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 1534
+    },
+    "message": "Line too long (116 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 1534,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 200,
+      "row": 1539
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader_domain\\brain_records.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 1539
+    },
+    "message": "Line too long (199 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 1539,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 103,
+      "row": 864
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader_domain\\brain_wire.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 864
+    },
+    "message": "Line too long (102 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 864,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 106,
+      "row": 885
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader_domain\\brain_wire.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 885
+    },
+    "message": "Line too long (105 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 885,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 113,
+      "row": 886
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader_domain\\brain_wire.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 886
+    },
+    "message": "Line too long (112 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 886,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 106,
+      "row": 900
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader_domain\\brain_wire.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 900
+    },
+    "message": "Line too long (105 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 900,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 113,
+      "row": 901
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader_domain\\brain_wire.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 901
+    },
+    "message": "Line too long (112 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 901,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 102,
+      "row": 916
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader_domain\\brain_wire.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 916
+    },
+    "message": "Line too long (101 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 916,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "SIM102",
+    "end_location": {
+      "column": 94,
+      "row": 967
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader_domain\\brain_wire.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 966
+    },
+    "message": "Use a single `if` statement instead of nested `if` statements",
+    "name": "collapsible-if",
+    "noqa_row": 966,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/collapsible-if"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 106,
+      "row": 977
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader_domain\\brain_wire.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 977
+    },
+    "message": "Line too long (105 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 977,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 124,
+      "row": 1115
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader_domain\\brain_wire.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 1115
+    },
+    "message": "Line too long (123 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 1115,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 108,
+      "row": 1151
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\e11\\static-context\\src\\trader_domain\\brain_wire.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 1151
+    },
+    "message": "Line too long (107 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 1151,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  }
+]

@@ -1,0 +1,9 @@
+{
+  "status": "PRESERVED_HOST_ORCHESTRATION_FAILURE_BEFORE_TRACKED_WRITES",
+  "failures": [
+    "adopt_hygiene expected summary.counts: KeyError counts; actual router summary is steps.pytest-B.report.outcomes",
+    "attempted inline repair hit Windows shell quoting SyntaxError before executing; dependent rerun repeated same KeyError"
+  ],
+  "correction": "Apply only the actual summary reader path. All original test failures and source assertions remain unchanged; no native rerun or acceptance upgrade.",
+  "tracked_files_modified_before_failure": false
+}

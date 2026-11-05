@@ -1,0 +1,62 @@
+[
+  {
+    "path": "tests/unit/brain/test_account_operation_control.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "tests/safebox/attestd/test_account_execution.py",
+    "exit": 1,
+    "output": "unused-variable: Local variable `client` is assigned to but never used\n   --> tests\\safebox\\attestd\\test_account_execution.py:218:5\n    |\n216 | def test_actual_nonroot_socketpair_cannot_mint_a_root_operation_session() -> None:\n217 |     assert os.geteuid() != 0\n218 |     client = HelperClient(SystemClock(), frame_timeout_ms=1000, cleanup_timeout_ms=1000)\n    |     ^^^^^^\n219 |     left, right = socket.socketpair()\n220 |     with left, right:\n    |\nhelp: Remove assignment to unused variable `client`\n\nFound 1 error.\nNo fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).\n"
+  },
+  {
+    "path": "src/trader_safebox/attestd/account_core_rpc.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "src/trader_safebox/attestd/account_execution.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "src/trader_safebox/attestd/account_protocol.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "src/trader_safebox/attestd/helper_client.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "src/trader_safebox/attestd/protocol.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "src/trader_safebox/attestd/runtime.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "src/trader_safebox/attestd/server.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "src/trader_safebox/attestd/spawn_profile.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "src/trader_harness/supervisor/account_control.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "src/trader_harness/supervisor/control_worker.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  }
+]

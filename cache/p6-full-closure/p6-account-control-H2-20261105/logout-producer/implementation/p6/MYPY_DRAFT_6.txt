@@ -1,0 +1,10 @@
+deploy\router\brain_spawn_helper.py:2267: error: Returning Any from function declared to return "dict[str, object]"  [no-any-return]
+tests\unit\deploy\test_brain_account_operation_lifecycle.py:37: error: Argument 1 to "AccountOperationOperator" has incompatible type "SimpleNamespace"; expected "RootPolicy"  [arg-type]
+tests\unit\deploy\test_brain_account_operation_lifecycle.py:37: error: Argument 2 to "AccountOperationOperator" has incompatible type "object"; expected "AccountHomes"  [arg-type]
+tests\unit\deploy\test_brain_account_operation_lifecycle.py:37: error: Argument 4 to "AccountOperationOperator" has incompatible type "SimpleNamespace"; expected "RootPolicy"  [arg-type]
+tests\unit\deploy\test_brain_account_operation_lifecycle.py:42: error: Argument 2 to "AccountOperationLease" has incompatible type "None"; expected "AccountHomes"  [arg-type]
+tests\unit\deploy\test_brain_account_operation_lifecycle.py:42: error: Argument 3 to "AccountOperationLease" has incompatible type "None"; expected "OwnedAccountOperationLaunch"  [arg-type]
+tests\unit\deploy\test_brain_account_operation_lifecycle.py:42: error: Argument 6 to "AccountOperationLease" has incompatible type "None"; expected "HomeIdentity"  [arg-type]
+tests\unit\deploy\test_brain_account_operation_lifecycle.py:42: error: Argument 7 to "AccountOperationLease" has incompatible type "None"; expected "RegisteredAccountOperationProfile"  [arg-type]
+tests\unit\deploy\test_brain_account_operation_lifecycle.py:44: error: Argument 7 to "RootAccountClaim" has incompatible type "None"; expected "AccountOperationLease"  [arg-type]
+Found 9 errors in 2 files (checked 6 source files)

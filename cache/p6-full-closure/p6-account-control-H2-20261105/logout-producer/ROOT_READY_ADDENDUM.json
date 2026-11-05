@@ -1,0 +1,20 @@
+{
+  "contract_sha256": "563a618f41f721c481f4b8406dbb9625ac325ab7e1a3f5c143e9c0a51686729f",
+  "root_ack_sha256": "b47278c61331d363d672118fd67f130d689be292c012c0194c6deb7ac32de778",
+  "scope": "literal ready correlation metadata only; no source paths added",
+  "schema": {
+    "additionalProperties": false,
+    "fields": {
+      "format": "literal helper.account-operation.ready.v1",
+      "operation_id": "Sha256Hex",
+      "start_nonce": "Nonce"
+    },
+    "required": [
+      "format",
+      "operation_id",
+      "start_nonce"
+    ]
+  },
+  "ordering": "Only actual native current/policy/HOME checked and durable Root claim before ready; every phase revalidates. Same positivePID/native Root0/CLOCK/peer/context/EOF guards. Ready is not effect or cleanup authority. Genuine internally owned knownNOT_STARTED early terminal only, otherwise UNKNOWN/unconfirmed. No descriptors/raw provider output relay to untrusted runner.",
+  "authoring": "Root acknowledged UID/p6 same literal in existing exact35cache lease; native/source/fullphase acceptance OPEN"
+}

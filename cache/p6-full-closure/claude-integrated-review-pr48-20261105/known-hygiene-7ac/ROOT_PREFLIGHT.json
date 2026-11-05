@@ -1,0 +1,15 @@
+{
+  "effective": {
+    ".cache/brain-design/PLAN.md": "c588a63edf99ea01bb27a813451f146785e800fd7e0fbd63a33059612b22cbdc",
+    ".cache/si-design/PLAN.md": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d",
+    "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe"
+  },
+  "goal": "Refresh current reviewed FILE digests and exact file inventory only; no PIN/INVARIANT/dependency/policy change",
+  "lease": [
+    "src/trader_safebox/data/MANIFEST.toml",
+    "tests/unit/deploy/test_container_checks.py"
+  ],
+  "original_actual_native": "UNRUN: current source mismatch statically measured, prior reviewer receipt absent",
+  "native_plan": "old exact3 first; then changed3 plus whole container_checks on same current source",
+  "separate_open_debt": "Existing SOURCE_FILES/BAKED_FILES incomplete relative to later Dockerfile inputs and wheel/alias destinations; literal13 remedy is not complete image binding and cannot authorize deployment."
+}

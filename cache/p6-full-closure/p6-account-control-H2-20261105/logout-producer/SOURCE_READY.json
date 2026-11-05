@@ -1,0 +1,43 @@
+{
+  "status": "SOURCE_PROTOTYPE_NOT_ACCEPTED; CONTRACT_READY_FOR_ROOT_REVIEW_ONLY",
+  "contract_sha256": "6e8f40c992963b9c81a082c6c21bd485838fe42221b76f7e27daa982c1c23c1d",
+  "historical_dd5_sha256": "dd5dbdb690bb1026504d1b299683bd23913f36b433c4f4acaafa4b9ce7f5c364",
+  "disposition_commit": "8f8f4145a",
+  "exact_lease_count": 35,
+  "implementation_authorized": false,
+  "Root_ACK": null,
+  "source_edits": false,
+  "tests_or_native_runs": false,
+  "blockers": [
+    {
+      "id": "ROOT_LITERAL_CONTRACT_ACK_OPEN",
+      "required": "Root ACK exact V2 schemas, stable-policy vs fresh-envelope semantics, protected current/claim witness and effect linearization before any implementation."
+    },
+    {
+      "id": "EXISTING_CONTEXT_CATEGORY_NATIVE_PROVISIONING_UNPROVEN",
+      "required": "operations category uses SAME /run/trader-brain-context mount, but actual source consumers never provision it. Native writable provisioning owner is not identified; exact required category/mount checks must failHELD when absent. Root RO image cannot mkdir/chown; Core1001 cannot create under root0755. Any extra producer path must be proven and preclaimed first."
+    },
+    {
+      "id": "APPROVED_REGISTRATION_AND_NATIVE_PRODUCER_NOT_IMPLEMENTED",
+      "required": "Implement exact35 under disjoint leases after ACK; actual private table/profile/verifier/native projection approval is mandatory. 30000 is now explicitly approved, but no current producer or native acceptance exists."
+    },
+    {
+      "id": "UNSUPPORTED_PROVIDER_LOGOUT_HELD",
+      "required": "Only existing complete Claude registration can become eligible after exact captured version/tree parity verification. Codex/Grok have signedout grammar but no captured logout registration; AGY menu/status incomplete. No guesses."
+    },
+    {
+      "id": "ROOT_HOME_DELETE_PRIMITIVE_INCOMPLETE",
+      "required": "Actual owned inactive HOME deletion and durable phases/FD guards remain unimplemented, never expose old exit0+rmtree shortcut."
+    }
+  ],
+  "new_decisions_requiring_ACK": [
+    "Approve V2 literal policy/current-witness/private Root request schemas and APIs before parallel implementation.",
+    "Approve stable effective policy body equality across timestamp-only fresh native projection refresh; exact admitted evidence stays immutable, deadline never renewed.",
+    "Confirm exact35 owners and serialized image projection publication; no coordinator/runtime-policy/source extension presumed.",
+    "All real native causal tests, unchanged old oracles/current full gates, independent integrated review and verified merge remain OPEN."
+  ],
+  "previous_6bc_preserved": true,
+  "topology_status": "HELD_NATIVE_WRITABLE_PROVISIONING_UNPROVEN; SAME EXISTING MOUNT ONLY",
+  "historical_V3_preserved": true,
+  "V4_addendum": "four original deadline fields in RUN/CANCEL; exact35 unchanged; Root tracked ACK pending"
+}

@@ -1,0 +1,33 @@
+{
+  "status": "CLOSED_ZERO_CONFIRMED_BLOCKING_FIXTURE_FINDINGS_NATIVE_UNRUN",
+  "reviewer": "p6_parent_failure_cleanup independent of fixture author",
+  "ready_sha256": "4cdc1d7b3d7b6baec095653f5c058981b8cff65eee2bdbb7f58f75f52d514499",
+  "old_whole322_sha256": "044b210cacef89e99aeccc83b732dcd17fb3a974b91f244a0335e66851dd2be1",
+  "new_whole330_sha256": "275c16ed286d1e38aeb69ce6931c40405bc47c6f3b69b892037a509ff61dc7cc",
+  "findings": [],
+  "independent_proof": [
+    "All original/candidate and FREEZE artifact hashes independently verified exact.",
+    "Entire module AST becomes exact original after deleting only the five new fixture-binding AST nodes in _native_bundle: local dataclasses.replace import, non-src mapping, payload update, snapshot_of call and spec.source replacement. No other function/class/assertion/Root control changed.",
+    "All original Assert AST nodes remain exact in original traversal order. Actual Root0/x86-before-files guard, deploy1003/native1133 group1110, private metadata/listing refusals, target checks, actual commands/timeouts/env/caps and cleanup/reporting remain unchanged.",
+    "Read unchanged public build_bundle.qualify_project/pack_bundle from source: source packages are selected by removing src/ and accepting trader/trader_*; wheel non-dist-info content must equal that complete mapping. New fixture removes inherited synthetic src/trader/example.py and inserts exactly every real harness/domain payload key under src/. Wheel uses that same unchanged payload mapping; non-src pyproject/lock/spec metadata stays held. Public qualification is still invoked, not mocked or bypassed.",
+    "Constructed fixture explicitly uses snapshot_of(files, None, dirty=True) and replace(spec, source=snapshot.identity), so its declared identity matches its bytes without pretending clean Git provenance. No native binary dependency is retagged ARM; original x86-only fixture-populated dependencies remain explicitly outside production ARM qualification."
+  ],
+  "original_failure": {
+    "base": "4dd235ac00421d0c41de40e06ccf7fef91d2163c",
+    "raw_log_sha256": "b724ec94a94616a9e3e510bc2f888d6898b9e7984a40d88f7c56cf617961ca8b",
+    "inspected_chain": "_root_native_release_access -> archive.write_bytes(_native_bundle()) -> pack_bundle -> qualify_project -> BundleError bundle wheel package bytes differ from snapshot",
+    "classification": "BEFORE_DAC_UNQUALIFIED. No actual deploy build or1133 EACCES occurred; this RED must never be called the causal access-denial baseline. Original raw/result/retained-fixtures identity remains historical."
+  },
+  "safe_baseline_overlay": {
+    "basis": "Use immutable original4dd Git source or verified original2265-file source archive, NOT current9eb/currentH1 production remedy.",
+    "sole_replacement": "Replace only tests/unit/deploy/test_brain_runner_release_access.py old044b... with whole330 candidate275c..., retaining the same path/file count. Verify original source/manifest/ZIP pins before copying; never overwrite original failure kit.",
+    "production_must_remain_old": {
+      "deploy/router/trader_release.py": "8e2f69938cc4574ab9ecc182762702d2b9e88ca47c8c68162988aa7214f88c9e",
+      "deploy/router/supervisor_image.py": "76f81778225865f1ac3a1333518af6e2f06d957e8ea1de70f54c949ba07a551b"
+    },
+    "identity": "New manifest records base_commit4dd plus explicit reviewed fixture_overlay old/newSHA; recalculate actual test hash, all-file manifest and ZIP hash. All other2264 original file hashes must match. State source_basis=committed Git tree PLUS one fixture overlay and all_git_blobs_match=false, not pureGit. Pin existing reviewed Root supplement driver/image separately and enumerate any additional adapter difference explicitly, never hide it as original Git source.",
+    "execution": "Root only, same exact --root-native-release-access invocation and reviewed existing driver/fixture containment+cleanup. Pre/post source/manifest/ZIP/image identities mandatory. First real1133 exec/import must reach actual DAC denial under old0750/restrictive build modes. Any further fixture/build/dependency failure remains BEFORE_DAC_UNQUALIFIED; no automatic retry or EACCES inference.",
+    "remedy": "Only after genuine old-production DAC proof, use same exact whole330 fixture with reviewed H1 two production pins and compare actual UID1133/group1110 import success plus all private read/list denial controls. No phase/ARM/Root producer/full-loader acceptance inferred."
+  },
+  "review_execution": "Read-only AST/hash/source review and inspection of already-retained raw log; no tests, product imports, native/Docker, source/HEAD/HANDOFF edits. Remain pending Root LOGOUT contract ACK for implementation."
+}

@@ -1,0 +1,62 @@
+[
+  {
+    "path": "tests/unit/brain/test_account_operation_control.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "tests/safebox/attestd/test_account_execution.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "src/trader_safebox/attestd/account_core_rpc.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "src/trader_safebox/attestd/account_execution.py",
+    "exit": 1,
+    "output": "raise-within-try: Abstract `raise` to an inner function\n   --> src\\trader_safebox\\attestd\\account_execution.py:127:17\n    |\n125 |                 )\n126 |             if any(isinstance(value, BaseException) for value in outcomes):\n127 |                 raise HelperHeldError(\"account operation shutdown incomplete\")\n    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n128 |         except BaseException:\n129 |             self.helper.hold()\n    |\n\nFound 1 error.\n"
+  },
+  {
+    "path": "src/trader_safebox/attestd/account_protocol.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "src/trader_safebox/attestd/helper_client.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "src/trader_safebox/attestd/protocol.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "src/trader_safebox/attestd/runtime.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "src/trader_safebox/attestd/server.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "src/trader_safebox/attestd/spawn_profile.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "src/trader_harness/supervisor/account_control.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "src/trader_harness/supervisor/control_worker.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  }
+]

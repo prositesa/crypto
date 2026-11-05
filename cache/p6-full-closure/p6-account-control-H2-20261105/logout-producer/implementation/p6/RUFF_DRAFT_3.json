@@ -1,0 +1,1147 @@
+[
+  {
+    "cell": null,
+    "code": "TC003",
+    "end_location": {
+      "column": 14,
+      "row": 19
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\p6\\files\\deploy\\router\\brain_account_operations.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 20
+          },
+          "location": {
+            "column": 1,
+            "row": 19
+          }
+        },
+        {
+          "content": "from typing import TYPE_CHECKING, cast",
+          "end_location": {
+            "column": 39,
+            "row": 26
+          },
+          "location": {
+            "column": 1,
+            "row": 26
+          }
+        },
+        {
+          "content": "    import socket\n",
+          "end_location": {
+            "column": 1,
+            "row": 29
+          },
+          "location": {
+            "column": 1,
+            "row": 29
+          }
+        }
+      ],
+      "message": "Move into type-checking block"
+    },
+    "location": {
+      "column": 8,
+      "row": 19
+    },
+    "message": "Move standard library import `socket` into a type-checking block",
+    "name": "typing-only-standard-library-import",
+    "noqa_row": 19,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/typing-only-standard-library-import"
+  },
+  {
+    "cell": null,
+    "code": "TC003",
+    "end_location": {
+      "column": 36,
+      "row": 22
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\p6\\files\\deploy\\router\\brain_account_operations.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 23
+          },
+          "location": {
+            "column": 1,
+            "row": 22
+          }
+        },
+        {
+          "content": "from typing import TYPE_CHECKING, cast",
+          "end_location": {
+            "column": 39,
+            "row": 26
+          },
+          "location": {
+            "column": 1,
+            "row": 26
+          }
+        },
+        {
+          "content": "    from collections.abc import Mapping\n",
+          "end_location": {
+            "column": 1,
+            "row": 29
+          },
+          "location": {
+            "column": 1,
+            "row": 29
+          }
+        }
+      ],
+      "message": "Move into type-checking block"
+    },
+    "location": {
+      "column": 29,
+      "row": 22
+    },
+    "message": "Move standard library import `collections.abc.Mapping` into a type-checking block",
+    "name": "typing-only-standard-library-import",
+    "noqa_row": 22,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/typing-only-standard-library-import"
+  },
+  {
+    "cell": null,
+    "code": "PTH208",
+    "end_location": {
+      "column": 45,
+      "row": 445
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\p6\\files\\deploy\\router\\brain_account_operations.py",
+    "fix": {
+      "applicability": "displayonly",
+      "edits": [
+        {
+          "content": "from pathlib import Path",
+          "end_location": {
+            "column": 25,
+            "row": 24
+          },
+          "location": {
+            "column": 1,
+            "row": 24
+          }
+        },
+        {
+          "content": "Path(claims).iterdir()",
+          "end_location": {
+            "column": 53,
+            "row": 445
+          },
+          "location": {
+            "column": 35,
+            "row": 445
+          }
+        }
+      ],
+      "message": "Replace with `Path(...).iterdir()`"
+    },
+    "location": {
+      "column": 35,
+      "row": 445
+    },
+    "message": "Use `pathlib.Path.iterdir()` instead.",
+    "name": "os-listdir",
+    "noqa_row": 445,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/os-listdir"
+  },
+  {
+    "cell": null,
+    "code": "TRY301",
+    "end_location": {
+      "column": 74,
+      "row": 531
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\p6\\files\\deploy\\router\\brain_account_operations.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 531
+    },
+    "message": "Abstract `raise` to an inner function",
+    "name": "raise-within-try",
+    "noqa_row": 531,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/raise-within-try"
+  },
+  {
+    "cell": null,
+    "code": "TRY300",
+    "end_location": {
+      "column": 21,
+      "row": 536
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\p6\\files\\deploy\\router\\brain_account_operations.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 536
+    },
+    "message": "Consider moving this statement to an `else` block",
+    "name": "try-consider-else",
+    "noqa_row": 536,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/try-consider-else"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 17,
+      "row": 549
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\p6\\files\\deploy\\router\\brain_account_operations.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 549
+    },
+    "message": "`read_current` is too complex (14 > 12)",
+    "name": "complex-structure",
+    "noqa_row": 549,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "PLR0912",
+    "end_location": {
+      "column": 17,
+      "row": 549
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\p6\\files\\deploy\\router\\brain_account_operations.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 549
+    },
+    "message": "Too many branches (13 > 12)",
+    "name": "too-many-branches",
+    "noqa_row": 549,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/too-many-branches"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 17,
+      "row": 798
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\p6\\files\\deploy\\router\\brain_account_operations.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 798
+    },
+    "message": "`_capture` is too complex (15 > 12)",
+    "name": "complex-structure",
+    "noqa_row": 798,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "PLR0912",
+    "end_location": {
+      "column": 17,
+      "row": 798
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\p6\\files\\deploy\\router\\brain_account_operations.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 798
+    },
+    "message": "Too many branches (16 > 12)",
+    "name": "too-many-branches",
+    "noqa_row": 798,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/too-many-branches"
+  },
+  {
+    "cell": null,
+    "code": "PLR0915",
+    "end_location": {
+      "column": 17,
+      "row": 798
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\p6\\files\\deploy\\router\\brain_account_operations.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 798
+    },
+    "message": "Too many statements (76 > 50)",
+    "name": "too-many-statements",
+    "noqa_row": 798,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/too-many-statements"
+  },
+  {
+    "cell": null,
+    "code": "TRY301",
+    "end_location": {
+      "column": 80,
+      "row": 833
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\p6\\files\\deploy\\router\\brain_account_operations.py",
+    "fix": null,
+    "location": {
+      "column": 17,
+      "row": 833
+    },
+    "message": "Abstract `raise` to an inner function",
+    "name": "raise-within-try",
+    "noqa_row": 833,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/raise-within-try"
+  },
+  {
+    "cell": null,
+    "code": "TRY301",
+    "end_location": {
+      "column": 86,
+      "row": 985
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\p6\\files\\deploy\\router\\brain_account_operations.py",
+    "fix": null,
+    "location": {
+      "column": 25,
+      "row": 985
+    },
+    "message": "Abstract `raise` to an inner function",
+    "name": "raise-within-try",
+    "noqa_row": 985,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/raise-within-try"
+  },
+  {
+    "cell": null,
+    "code": "TRY301",
+    "end_location": {
+      "column": 71,
+      "row": 1142
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\p6\\files\\deploy\\router\\brain_account_operations.py",
+    "fix": null,
+    "location": {
+      "column": 17,
+      "row": 1142
+    },
+    "message": "Abstract `raise` to an inner function",
+    "name": "raise-within-try",
+    "noqa_row": 1142,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/raise-within-try"
+  },
+  {
+    "cell": null,
+    "code": "TC003",
+    "end_location": {
+      "column": 36,
+      "row": 28
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\p6\\files\\deploy\\router\\brain_root_policy.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 29
+          },
+          "location": {
+            "column": 1,
+            "row": 28
+          }
+        },
+        {
+          "content": "from typing import TYPE_CHECKING, Final, Protocol, cast",
+          "end_location": {
+            "column": 56,
+            "row": 32
+          },
+          "location": {
+            "column": 1,
+            "row": 32
+          }
+        },
+        {
+          "content": "    from collections.abc import Mapping\n",
+          "end_location": {
+            "column": 1,
+            "row": 87
+          },
+          "location": {
+            "column": 1,
+            "row": 87
+          }
+        }
+      ],
+      "message": "Move into type-checking block"
+    },
+    "location": {
+      "column": 29,
+      "row": 28
+    },
+    "message": "Move standard library import `collections.abc.Mapping` into a type-checking block",
+    "name": "typing-only-standard-library-import",
+    "noqa_row": 28,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/typing-only-standard-library-import"
+  },
+  {
+    "cell": null,
+    "code": "SLF001",
+    "end_location": {
+      "column": 30,
+      "row": 1445
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\p6\\files\\deploy\\router\\brain_root_policy.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 1445
+    },
+    "message": "Private member accessed: `_root_file`",
+    "name": "private-member-access",
+    "noqa_row": 1445,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/private-member-access"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 34,
+      "row": 1499
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\p6\\files\\deploy\\router\\brain_root_policy.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 1499
+    },
+    "message": "`validate_operation_policy` is too complex (14 > 12)",
+    "name": "complex-structure",
+    "noqa_row": 1499,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "PLR0912",
+    "end_location": {
+      "column": 34,
+      "row": 1499
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\p6\\files\\deploy\\router\\brain_root_policy.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 1499
+    },
+    "message": "Too many branches (13 > 12)",
+    "name": "too-many-branches",
+    "noqa_row": 1499,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/too-many-branches"
+  },
+  {
+    "cell": null,
+    "code": "PLR0912",
+    "end_location": {
+      "column": 22,
+      "row": 1511
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\p6\\files\\deploy\\router\\brain_spawn_helper.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 1511
+    },
+    "message": "Too many branches (13 > 12)",
+    "name": "too-many-branches",
+    "noqa_row": 1511,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/too-many-branches"
+  },
+  {
+    "cell": null,
+    "code": "PLR0915",
+    "end_location": {
+      "column": 22,
+      "row": 1511
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\p6\\files\\deploy\\router\\brain_spawn_helper.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 1511
+    },
+    "message": "Too many statements (52 > 50)",
+    "name": "too-many-statements",
+    "noqa_row": 1511,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/too-many-statements"
+  },
+  {
+    "cell": null,
+    "code": "PLR2004",
+    "end_location": {
+      "column": 24,
+      "row": 3067
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\p6\\files\\deploy\\router\\brain_spawn_helper.py",
+    "fix": null,
+    "location": {
+      "column": 20,
+      "row": 3067
+    },
+    "message": "Magic value used in comparison, consider replacing `8192` with a constant variable",
+    "name": "magic-value-comparison",
+    "noqa_row": 3067,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/magic-value-comparison"
+  },
+  {
+    "cell": null,
+    "code": "S101",
+    "end_location": {
+      "column": 15,
+      "row": 55
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\p6\\files\\tests\\unit\\deploy\\test_brain_account_operation_lifecycle.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 55
+    },
+    "message": "Use of `assert` detected",
+    "name": "assert",
+    "noqa_row": 55,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/assert"
+  },
+  {
+    "cell": null,
+    "code": "S101",
+    "end_location": {
+      "column": 15,
+      "row": 56
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\p6\\files\\tests\\unit\\deploy\\test_brain_account_operation_lifecycle.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 56
+    },
+    "message": "Use of `assert` detected",
+    "name": "assert",
+    "noqa_row": 56,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/assert"
+  },
+  {
+    "cell": null,
+    "code": "S101",
+    "end_location": {
+      "column": 15,
+      "row": 57
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\p6\\files\\tests\\unit\\deploy\\test_brain_account_operation_lifecycle.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 57
+    },
+    "message": "Use of `assert` detected",
+    "name": "assert",
+    "noqa_row": 57,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/assert"
+  },
+  {
+    "cell": null,
+    "code": "S101",
+    "end_location": {
+      "column": 15,
+      "row": 70
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\p6\\files\\tests\\unit\\deploy\\test_brain_account_operation_lifecycle.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 70
+    },
+    "message": "Use of `assert` detected",
+    "name": "assert",
+    "noqa_row": 70,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/assert"
+  },
+  {
+    "cell": null,
+    "code": "PT011",
+    "end_location": {
+      "column": 31,
+      "row": 73
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\p6\\files\\tests\\unit\\deploy\\test_brain_account_operation_lifecycle.py",
+    "fix": null,
+    "location": {
+      "column": 24,
+      "row": 73
+    },
+    "message": "`pytest.raises(OSError)` is too broad, set the `match` parameter or use a more specific exception",
+    "name": "pytest-raises-too-broad",
+    "noqa_row": 73,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-raises-too-broad"
+  },
+  {
+    "cell": null,
+    "code": "PLR0915",
+    "end_location": {
+      "column": 23,
+      "row": 77
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\p6\\files\\tests\\unit\\deploy\\test_brain_account_operation_lifecycle.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 77
+    },
+    "message": "Too many statements (56 > 50)",
+    "name": "too-many-statements",
+    "noqa_row": 77,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/too-many-statements"
+  },
+  {
+    "cell": null,
+    "code": "S101",
+    "end_location": {
+      "column": 15,
+      "row": 97
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\p6\\files\\tests\\unit\\deploy\\test_brain_account_operation_lifecycle.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 97
+    },
+    "message": "Use of `assert` detected",
+    "name": "assert",
+    "noqa_row": 97,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/assert"
+  },
+  {
+    "cell": null,
+    "code": "S101",
+    "end_location": {
+      "column": 15,
+      "row": 100
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\p6\\files\\tests\\unit\\deploy\\test_brain_account_operation_lifecycle.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 100
+    },
+    "message": "Use of `assert` detected",
+    "name": "assert",
+    "noqa_row": 100,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/assert"
+  },
+  {
+    "cell": null,
+    "code": "S101",
+    "end_location": {
+      "column": 15,
+      "row": 116
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\p6\\files\\tests\\unit\\deploy\\test_brain_account_operation_lifecycle.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 116
+    },
+    "message": "Use of `assert` detected",
+    "name": "assert",
+    "noqa_row": 116,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/assert"
+  },
+  {
+    "cell": null,
+    "code": "S101",
+    "end_location": {
+      "column": 15,
+      "row": 117
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\p6\\files\\tests\\unit\\deploy\\test_brain_account_operation_lifecycle.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 117
+    },
+    "message": "Use of `assert` detected",
+    "name": "assert",
+    "noqa_row": 117,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/assert"
+  },
+  {
+    "cell": null,
+    "code": "S101",
+    "end_location": {
+      "column": 15,
+      "row": 118
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\p6\\files\\tests\\unit\\deploy\\test_brain_account_operation_lifecycle.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 118
+    },
+    "message": "Use of `assert` detected",
+    "name": "assert",
+    "noqa_row": 118,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/assert"
+  },
+  {
+    "cell": null,
+    "code": "S101",
+    "end_location": {
+      "column": 15,
+      "row": 119
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\p6\\files\\tests\\unit\\deploy\\test_brain_account_operation_lifecycle.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 119
+    },
+    "message": "Use of `assert` detected",
+    "name": "assert",
+    "noqa_row": 119,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/assert"
+  },
+  {
+    "cell": null,
+    "code": "S101",
+    "end_location": {
+      "column": 15,
+      "row": 120
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\p6\\files\\tests\\unit\\deploy\\test_brain_account_operation_lifecycle.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 120
+    },
+    "message": "Use of `assert` detected",
+    "name": "assert",
+    "noqa_row": 120,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/assert"
+  },
+  {
+    "cell": null,
+    "code": "S101",
+    "end_location": {
+      "column": 15,
+      "row": 134
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\p6\\files\\tests\\unit\\deploy\\test_brain_account_operation_lifecycle.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 134
+    },
+    "message": "Use of `assert` detected",
+    "name": "assert",
+    "noqa_row": 134,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/assert"
+  },
+  {
+    "cell": null,
+    "code": "S101",
+    "end_location": {
+      "column": 15,
+      "row": 143
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\p6\\files\\tests\\unit\\deploy\\test_brain_account_operation_lifecycle.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 143
+    },
+    "message": "Use of `assert` detected",
+    "name": "assert",
+    "noqa_row": 143,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/assert"
+  },
+  {
+    "cell": null,
+    "code": "S101",
+    "end_location": {
+      "column": 15,
+      "row": 144
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\p6\\files\\tests\\unit\\deploy\\test_brain_account_operation_lifecycle.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 144
+    },
+    "message": "Use of `assert` detected",
+    "name": "assert",
+    "noqa_row": 144,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/assert"
+  },
+  {
+    "cell": null,
+    "code": "S101",
+    "end_location": {
+      "column": 11,
+      "row": 62
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\p6\\files\\tests\\unit\\deploy\\test_brain_account_operation_policy.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 62
+    },
+    "message": "Use of `assert` detected",
+    "name": "assert",
+    "noqa_row": 62,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/assert"
+  },
+  {
+    "cell": null,
+    "code": "S101",
+    "end_location": {
+      "column": 11,
+      "row": 113
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\p6\\files\\tests\\unit\\deploy\\test_brain_account_operation_policy.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 113
+    },
+    "message": "Use of `assert` detected",
+    "name": "assert",
+    "noqa_row": 113,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/assert"
+  },
+  {
+    "cell": null,
+    "code": "S101",
+    "end_location": {
+      "column": 11,
+      "row": 117
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\p6\\files\\tests\\unit\\deploy\\test_brain_account_operation_policy.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 117
+    },
+    "message": "Use of `assert` detected",
+    "name": "assert",
+    "noqa_row": 117,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/assert"
+  },
+  {
+    "cell": null,
+    "code": "S101",
+    "end_location": {
+      "column": 11,
+      "row": 118
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\p6\\files\\tests\\unit\\deploy\\test_brain_account_operation_policy.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 118
+    },
+    "message": "Use of `assert` detected",
+    "name": "assert",
+    "noqa_row": 118,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/assert"
+  },
+  {
+    "cell": null,
+    "code": "PLR2004",
+    "end_location": {
+      "column": 39,
+      "row": 118
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\p6\\files\\tests\\unit\\deploy\\test_brain_account_operation_policy.py",
+    "fix": null,
+    "location": {
+      "column": 34,
+      "row": 118
+    },
+    "message": "Magic value used in comparison, consider replacing `30000` with a constant variable",
+    "name": "magic-value-comparison",
+    "noqa_row": 118,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/magic-value-comparison"
+  },
+  {
+    "cell": null,
+    "code": "S101",
+    "end_location": {
+      "column": 11,
+      "row": 119
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\p6\\files\\tests\\unit\\deploy\\test_brain_account_operation_policy.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 119
+    },
+    "message": "Use of `assert` detected",
+    "name": "assert",
+    "noqa_row": 119,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/assert"
+  },
+  {
+    "cell": null,
+    "code": "S101",
+    "end_location": {
+      "column": 11,
+      "row": 120
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\p6\\files\\tests\\unit\\deploy\\test_brain_account_operation_policy.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 120
+    },
+    "message": "Use of `assert` detected",
+    "name": "assert",
+    "noqa_row": 120,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/assert"
+  },
+  {
+    "cell": null,
+    "code": "PT006",
+    "end_location": {
+      "column": 18,
+      "row": 124
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\p6\\files\\tests\\unit\\deploy\\test_brain_account_operation_policy.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "(\"field\", \"value\")",
+          "end_location": {
+            "column": 18,
+            "row": 124
+          },
+          "location": {
+            "column": 5,
+            "row": 124
+          }
+        }
+      ],
+      "message": "Use a `tuple` for the first argument"
+    },
+    "location": {
+      "column": 5,
+      "row": 124
+    },
+    "message": "Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`",
+    "name": "pytest-parametrize-names-wrong-type",
+    "noqa_row": 124,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-parametrize-names-wrong-type"
+  },
+  {
+    "cell": null,
+    "code": "S101",
+    "end_location": {
+      "column": 11,
+      "row": 132
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\p6\\files\\tests\\unit\\deploy\\test_brain_account_operation_policy.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 132
+    },
+    "message": "Use of `assert` detected",
+    "name": "assert",
+    "noqa_row": 132,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/assert"
+  },
+  {
+    "cell": null,
+    "code": "S101",
+    "end_location": {
+      "column": 11,
+      "row": 134
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\p6\\files\\tests\\unit\\deploy\\test_brain_account_operation_policy.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 134
+    },
+    "message": "Use of `assert` detected",
+    "name": "assert",
+    "noqa_row": 134,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/assert"
+  },
+  {
+    "cell": null,
+    "code": "S101",
+    "end_location": {
+      "column": 11,
+      "row": 154
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\p6\\files\\tests\\unit\\deploy\\test_brain_account_operation_policy.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 154
+    },
+    "message": "Use of `assert` detected",
+    "name": "assert",
+    "noqa_row": 154,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/assert"
+  },
+  {
+    "cell": null,
+    "code": "S101",
+    "end_location": {
+      "column": 11,
+      "row": 161
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\p6\\files\\tests\\unit\\deploy\\test_brain_account_operation_policy.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 161
+    },
+    "message": "Use of `assert` detected",
+    "name": "assert",
+    "noqa_row": 161,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/assert"
+  },
+  {
+    "cell": null,
+    "code": "S101",
+    "end_location": {
+      "column": 11,
+      "row": 162
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\p6\\files\\tests\\unit\\deploy\\test_brain_account_operation_policy.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 162
+    },
+    "message": "Use of `assert` detected",
+    "name": "assert",
+    "noqa_row": 162,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/assert"
+  },
+  {
+    "cell": null,
+    "code": "S101",
+    "end_location": {
+      "column": 11,
+      "row": 163
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\p6\\files\\tests\\unit\\deploy\\test_brain_account_operation_policy.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 163
+    },
+    "message": "Use of `assert` detected",
+    "name": "assert",
+    "noqa_row": 163,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/assert"
+  },
+  {
+    "cell": null,
+    "code": "S101",
+    "end_location": {
+      "column": 11,
+      "row": 171
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\p6\\files\\tests\\unit\\deploy\\test_brain_account_operation_policy.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 171
+    },
+    "message": "Use of `assert` detected",
+    "name": "assert",
+    "noqa_row": 171,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/assert"
+  },
+  {
+    "cell": null,
+    "code": "S101",
+    "end_location": {
+      "column": 11,
+      "row": 178
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\p6\\files\\tests\\unit\\deploy\\test_brain_account_operation_policy.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 178
+    },
+    "message": "Use of `assert` detected",
+    "name": "assert",
+    "noqa_row": 178,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/assert"
+  }
+]

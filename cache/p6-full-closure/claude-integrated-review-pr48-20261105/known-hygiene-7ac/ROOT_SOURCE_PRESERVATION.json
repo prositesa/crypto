@@ -1,0 +1,25 @@
+{
+  "original_native": "3FAIL/dd0cb1fa; extra strict0pass floor is not a fourth case",
+  "native_source_identity": true,
+  "native_removed": true,
+  "manifest_changed_FILE_rows": [
+    "src/trader_safebox/attestd/helper_client.py",
+    "src/trader_safebox/attestd/server.py",
+    "tests/safebox/attestd/test_execution.py",
+    "tests/safebox/attestd/test_server_output.py"
+  ],
+  "manifest_added_FILE_rows": [
+    "tests/safebox/attestd/test_backend_profile_held.py",
+    "tests/safebox/attestd/test_cancel_send_completion.py"
+  ],
+  "metadata_PIN_INVARIANT_dependency_values_unchanged": true,
+  "all_other_test_AST_assertions_exact": true,
+  "production_code_changed": false,
+  "separate_complete_image_binding": "OPEN: no claim this13 literal proves every current Dockerfile input/wheel/alias",
+  "new_pins": {
+    "src/trader_safebox/data/MANIFEST.toml": "d0f0fa0267e587739da762f505d31ff36318649ba927837d22a41e320392618a",
+    "tests/unit/deploy/test_container_checks.py": "9a46385602d9e444135fd8fdd8c90170a00e2b642d22c88968d28e85fda1edd6"
+  },
+  "independent_integrated_review": "OPEN; per-slice review not blocking; final batch before merge",
+  "root_ready_metadata_addendum": "logout-producer/ROOT_READY_ADDENDUM.json only strict correlation after durable claim; no effect/cleanup authority"
+}

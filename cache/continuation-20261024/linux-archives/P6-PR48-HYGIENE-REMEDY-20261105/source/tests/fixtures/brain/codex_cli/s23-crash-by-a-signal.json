@@ -1,0 +1,28 @@
+{
+ "scenario": "S23",
+ "provider": "codex_cli",
+ "title": "crash-by-a-signal",
+ "provenance": "SYNTHETIC",
+ "source": "brain plan B5 matrix S23",
+ "derivation": "SIGSEGV after the turn started",
+ "redactions": "nothing to redact",
+ "input": {
+  "kind": "call",
+  "now_utc": "2026-10-24T15:30:00Z",
+  "exit_code": null,
+  "signal": 11,
+  "stop": null,
+  "model": null,
+  "stdout_lines": [
+   "{\"type\":\"thread.started\",\"thread_id\":\"<redacted:uuid>\"}",
+   "{\"type\":\"turn.started\"}"
+  ],
+  "stderr_lines": []
+ },
+ "expect": {
+  "reason": "PROV.CLI_ERROR",
+  "detail_code": "signal:11",
+  "quota_until_utc": null,
+  "output_json": null
+ }
+}

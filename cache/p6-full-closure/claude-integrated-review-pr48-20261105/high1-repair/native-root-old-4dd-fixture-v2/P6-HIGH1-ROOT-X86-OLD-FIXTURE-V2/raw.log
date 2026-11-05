@@ -1,0 +1,18 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+WARNING: The directory '/home/tester/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
+Traceback (most recent call last):
+  File "<string>", line 7, in <module>
+    runpy.run_module(module,run_name='__main__')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen runpy>", line 234, in run_module
+  File "<frozen runpy>", line 88, in _run_code
+  File "/work/tests/unit/deploy/test_brain_runner_release_access.py", line 330, in <module>
+    print(json.dumps(_root_native_release_access(), sort_keys=True))  # noqa: T201 - native receipt.
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/work/tests/unit/deploy/test_brain_runner_release_access.py", line 266, in _root_native_release_access
+    assert observed.returncode == 0, (observed.returncode, observed.stderr)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (126, b'prlimit: failed to execute /run/trader-runner-release-access-a57597d92d13fd8e90935e303b5c20ec/releases/0.0.0.dev0/venv/bin/python: Permission denied\n')
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-05T17:04:26.438387+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 75604, "steps": {"snapshot": {"exit": 0, "seconds": 78.4, "tail": "{\"files\": 2265, \"directories\": 184, \"skipped\": 0}", "files": 2265, "directories": 184, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": "WARNING: The directory '/home/tester/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag."}, "run": {"exit": 1, "seconds": 9.5, "tail": ""}}}

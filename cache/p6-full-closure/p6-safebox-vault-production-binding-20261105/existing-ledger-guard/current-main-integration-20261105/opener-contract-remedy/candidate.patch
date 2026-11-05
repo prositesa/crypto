@@ -1,0 +1,116 @@
+--- a/tests/unit/store/test_single_writer.py
++++ b/tests/unit/store/test_single_writer.py
+@@ -12,6 +12,7 @@
+ * dash:    a read-only handle opened the way dash will open it cannot write or checkpoint.
+ """
+ 
++import ast
+ import sqlite3
+ from pathlib import Path
+ 
+@@ -59,7 +60,9 @@
+ # file is pinned with its exact number of openers, so a new opener anywhere in trader_safebox, or
+ # one more in these files, is a violation.
+ SAFE_BOX_OWN_DATABASE_OPENERS = {
+-    SRC / "trader_safebox" / "ledger.py": 1,  # the sbox.db ledger table (hash chain)
++    SRC
++    / "trader_safebox"
++    / "ledger.py": 2,  # own ledger writer and read-only existing-state observer
+     SRC / "trader_safebox" / "gate" / "journal.py": 1,  # the sbox journal's placement index
+     SRC / "trader_safebox" / "gate" / "web.py": 1,  # sbox.db.device (web.sock's device check)
+     SRC / "trader_safebox" / "gate" / "bench.py": 2,  # SI5 Perf: its sbox.db commit and 1 s tick
+@@ -117,12 +120,88 @@
+         assert len(find_openers(source)) == count, path
+         assert is_safe_box_own_database_file(path, source, count), path
+     ledger = SRC / "trader_safebox" / "ledger.py"
+-    planted = "import sqlite3\nsqlite3.connect('sbox.db')\n"
+-    assert is_safe_box_own_database_file(ledger, planted, 1)
+-    assert not is_safe_box_own_database_file(ledger, planted, 2)
+-    assert not is_safe_box_own_database_file(SRC / "trader" / "ledger.py", planted, 1)
+-    assert not is_safe_box_own_database_file(ledger, planted.replace("sbox.db", "core.db"), 1)
+-    assert not is_safe_box_own_database_file(ledger, planted + "import trader.store\n", 1)
++    planted = "import sqlite3\nsqlite3.connect('sbox.db')\nsqlite3.connect('sbox.db')\n"
++    assert is_safe_box_own_database_file(ledger, planted, 2)
++    assert not is_safe_box_own_database_file(ledger, planted, 3)
++    assert not is_safe_box_own_database_file(ledger, planted, 1)
++    extra = planted + "sqlite3.connect('sbox.db')\n"
++    assert len(find_openers(extra)) == 3
++    assert not is_safe_box_own_database_file(ledger, extra, len(find_openers(extra)))
++    assert not is_safe_box_own_database_file(SRC / "trader" / "ledger.py", planted, 2)
++    assert not is_safe_box_own_database_file(ledger, planted.replace("sbox.db", "core.db"), 2)
++    assert not is_safe_box_own_database_file(ledger, planted.replace("sbox.db", "market.db"), 2)
++    assert not is_safe_box_own_database_file(ledger, planted + "import trader.store\n", 2)
++
++
++def ledger_observer_is_read_only(source: str) -> bool:
++    """Pin the native observer connection and its ordered read-only transaction controls."""
++    tree = ast.parse(source)
++    observers = [
++        node
++        for node in tree.body
++        if isinstance(node, ast.FunctionDef) and node.name == "observe_existing_ledger"
++    ]
++    if len(observers) != 1:
++        return False
++    observer = observers[0]
++    connection = ast.parse(
++        'closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True, isolation_level=None))',
++        mode="eval",
++    ).body
++    wrappers = [
++        node
++        for node in ast.walk(observer)
++        if isinstance(node, ast.Call) and ast.dump(node) == ast.dump(connection)
++    ]
++    controls = [
++        ast.unparse(node.args[0])
++        for node in sorted(
++            (item for item in ast.walk(observer) if isinstance(item, ast.Call)),
++            key=lambda item: item.lineno,
++        )
++        if isinstance(node.func, ast.Attribute)
++        and ast.unparse(node.func) == "db.execute"
++        and node.args
++    ]
++    return len(wrappers) == 1 and controls == [
++        "'PRAGMA query_only=ON'",
++        "'PRAGMA query_only'",
++        "'PRAGMA journal_mode'",
++        "'BEGIN'",
++        "'ROLLBACK'",
++    ]
++
++
++def test_the_existing_ledger_observer_pins_native_read_only_controls() -> None:
++    source = (SRC / "trader_safebox" / "ledger.py").read_text(encoding="utf-8")
++    assert ledger_observer_is_read_only(source)
++
++
++@pytest.mark.parametrize(
++    ("original", "changed"),
++    [
++        ("?mode=ro", "?mode=rw"),
++        ("uri=True", "uri=False"),
++        ("isolation_level=None", 'isolation_level="DEFERRED"'),
++        ("PRAGMA query_only=ON", "PRAGMA query_only=OFF"),
++        ('db.execute("BEGIN")', 'db.execute("BEGIN IMMEDIATE")'),
++        ('db.execute("ROLLBACK")', 'db.execute("COMMIT")'),
++        ("with closing(", "with unowned("),
++    ],
++    ids=[
++        "writable-uri",
++        "uri-disabled",
++        "implicit-transaction",
++        "query-writes",
++        "write-transaction",
++        "commit",
++        "unowned-handle",
++    ],
++)
++def test_the_existing_ledger_observer_refuses_control_mutants(original: str, changed: str) -> None:
++    source = (SRC / "trader_safebox" / "ledger.py").read_text(encoding="utf-8")
++    assert original in source
++    assert not ledger_observer_is_read_only(source.replace(original, changed))
+ 
+ 
+ def test_the_store_has_exactly_the_documented_openers() -> None:

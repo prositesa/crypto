@@ -1,0 +1,103 @@
+{
+  "status": "READ_ONLY_PRECLAIM_DIAGNOSTIC",
+  "head": "7ac30e00636721ca19de660dd564f409535466b9",
+  "native_status": "UNREPRODUCED: no tests run; original review-result failedScopes is empty, source review is not a pytest receipt",
+  "original_review_sha256": "4cbfce077eaedd41909cd655a7bd7fccf4a020d92c9fe19013ed8d576cd89945",
+  "pins": {
+    "src/trader_safebox/data/MANIFEST.toml": "3b7891aee7ac1b00bbddab47216682e4930feb2bd010e92ad4cfae9026ec6fd9",
+    "tests/unit/deploy/test_container_checks.py": "7a3fc4a6bcf92e4eb6f09db865457dbf6845ba753205c99a0becae21308c5057",
+    "scripts/container_checks.py": "53ec803fc41919b10d4641a36da8aa159eca8908836cd91e33ecd1a16a539250",
+    "deploy/router/Dockerfile": "bab574a3ea2e05f5711c8b58ecadc92d281549628d96d55eb673d4ea4ef566cc",
+    "tests/safebox/frozen/test_boundary.py": "1b006ea993b7548ea9cd210a13c870068a9e03d167fc87a7ba4c6bd557ac7a13",
+    "tests/safebox/attestd/test_backend_profile_held.py": "d103c3e9cc829d349a0e3a8604766ba40c14b264f682b05fb06e823f6b03b342",
+    "tests/safebox/attestd/test_cancel_send_completion.py": "d89e7c42eba9e817d20ab46e656f81f9d3915755a55194beefd2a17519916b0e",
+    "src/trader_safebox/attestd/server.py": "f786ee058f6b9cbd410582d93a7fad8bb306705a9de56ab9d5bda2763dea79eb",
+    "tests/safebox/attestd/test_server_output.py": "835262707c8c7805fc4614fe0707142a1c041c4389e6dea6b2f19deb2ef1e596",
+    "src/trader_safebox/attestd/helper_client.py": "8a515c868fc809962c1f5bf83ec0f8d798e01bb6487b55a25b3586cd639f7f8e",
+    "tests/safebox/attestd/test_execution.py": "e90f45a6fbd164b4d168cc80926d5626e4976e4c477a7222955072a03c0602c6"
+  },
+  "manifest_static_diff": {
+    "head": "7ac30e00636721ca19de660dd564f409535466b9",
+    "manifest_sha256": "3b7891aee7ac1b00bbddab47216682e4930feb2bd010e92ad4cfae9026ec6fd9",
+    "row_count": 289,
+    "actual_count": 291,
+    "missing": [
+      "tests/safebox/attestd/test_backend_profile_held.py",
+      "tests/safebox/attestd/test_cancel_send_completion.py"
+    ],
+    "extra": [],
+    "wrong": [
+      {
+        "path": "src/trader_safebox/attestd/server.py",
+        "kind": "FILE",
+        "recorded": "fc58907313f2e3d1ab4de6aa4c11202697744421662d6fea0ea91ef496b8d44b",
+        "actual": "f786ee058f6b9cbd410582d93a7fad8bb306705a9de56ab9d5bda2763dea79eb"
+      },
+      {
+        "path": "tests/safebox/attestd/test_server_output.py",
+        "kind": "FILE",
+        "recorded": "c33ff9f53a5f4584b27ac34567b506863a8e31bcc09aeb2f8c669f5d2874e9ec",
+        "actual": "835262707c8c7805fc4614fe0707142a1c041c4389e6dea6b2f19deb2ef1e596"
+      },
+      {
+        "path": "src/trader_safebox/attestd/helper_client.py",
+        "kind": "FILE",
+        "recorded": "efc605c37db75815f31cdd2a148a0bd94d13d0b8b236624b0a14fac864281b48",
+        "actual": "8a515c868fc809962c1f5bf83ec0f8d798e01bb6487b55a25b3586cd639f7f8e"
+      },
+      {
+        "path": "tests/safebox/attestd/test_execution.py",
+        "kind": "FILE",
+        "recorded": "ecfc750883209b17eb00b02a20baff3ed3badb14cabbd273bb1d8930038e7203",
+        "actual": "e90f45a6fbd164b4d168cc80926d5626e4976e4c477a7222955072a03c0602c6"
+      }
+    ]
+  },
+  "missing_rows_proposal": [
+    {
+      "path": "tests/safebox/attestd/test_backend_profile_held.py",
+      "kind": "FILE",
+      "sha256": "d103c3e9cc829d349a0e3a8604766ba40c14b264f682b05fb06e823f6b03b342"
+    },
+    {
+      "path": "tests/safebox/attestd/test_cancel_send_completion.py",
+      "kind": "FILE",
+      "sha256": "d89e7c42eba9e817d20ab46e656f81f9d3915755a55194beefd2a17519916b0e"
+    }
+  ],
+  "manifest_proposed_change": "ONLY four existing FILE digest values and two FILE rows; preserve all metadata, dependency closure, PIN/INVARIANT kinds and all other rows. Exact safe-box set becomes 291. Rebase deterministic computation on current serialized manifest immediately before edit.",
+  "container_source_files": [
+    "deploy/router/Dockerfile",
+    "deploy/router/.dockerignore",
+    "deploy/router/entrypoint.sh",
+    "deploy/router/sshd_config",
+    "deploy/router/profile.sh",
+    "deploy/router/supervisor.py",
+    "deploy/router/supervisor_image.py",
+    "deploy/router/wrappers.sh",
+    "deploy/router/health.sh",
+    "deploy/router/bootstrap.toml",
+    "deploy/router/brain_spawn_helper.py",
+    "deploy/router/brain_root_policy.py",
+    "deploy/router/brain_release.py"
+  ],
+  "container_source_count": 13,
+  "original_test_asserts": [
+    "assert len(files) == 10",
+    "assert artifacts[0][2] == 'BUILD_LOG'"
+  ],
+  "container_reason": "manifest() requires set(files)==set(SOURCE_FILES), pinned_manifest builds every SOURCE_FILES entry, so returned dict has 13 entries. Three additional source pins are brain_spawn_helper.py, brain_root_policy.py, brain_release.py; Dockerfile copies these real Root/helper/release producers. Dockerfile and .dockerignore are build inputs; output destination count is a different invariant.",
+  "container_proposed_change": "Only literal expected count 10 -> 13. Retain BUILD_LOG identity and ARTIFACT_CHANGED/SOURCE_CHANGED negative controls, fixtures and all other assertions. Do not use len(SOURCE_FILES) as a tautological oracle.",
+  "precise_future_lease": [
+    "src/trader_safebox/data/MANIFEST.toml",
+    "tests/unit/deploy/test_container_checks.py"
+  ],
+  "manifest_ownership": "Root serialized existing LOGOUT lease; NO edits authorized or made",
+  "affected_selectors": [
+    "tests/safebox/frozen/test_boundary.py::test_the_manifest_lists_exactly_the_safe_box_files",
+    "tests/safebox/frozen/test_boundary.py::test_every_safe_box_file_matches_its_manifest_sha256",
+    "tests/unit/deploy/test_container_checks.py::test_manifest_detects_changed_source_and_changed_build_artifact"
+  ],
+  "separate_open_review_debt": "Current SOURCE_FILES/BAKED_FILES omit later Dockerfile inputs brain_account_homes.py, brain_clock_probe.py, brain_startup.py, brain_runtime_policy.py, brain_startup_coordinator.py, safe-box wheels and alias destinations trader-brain/trader-release. Literal13 repair does not qualify complete image-source binding; no expansion under this two-file hygiene proposal.",
+  "changes_made": "Cache diagnostic only; no tracked files, imports, tests, native, Docker or credentials."
+}

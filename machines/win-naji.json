@@ -98,6 +98,7 @@
   "sync-backup/win-naji/worktree-agent-aeb7d0d752eed71d9",
   "sync-backup/win-naji/worktree-wf_00fd4d25-c0e-1",
   "sync-backup/win-naji/worktree-wf_00fd4d25-c0e-2",
+  "sync-backup/win-naji/worktree-wf_00fd4d25-c0e-3",
   "sync-backup/win-naji/worktree-wf_0aba0553-eb5-1",
   "sync-backup/win-naji/worktree-wf_0aba0553-eb5-2",
   "sync-backup/win-naji/worktree-wf_120dfeab-490-1",
@@ -179,6 +180,7 @@
   "sync-backup/win-naji/worktree-wf_3c971b1f-27b-5",
   "sync-backup/win-naji/worktree-wf_3c971b1f-27b-6",
   "sync-backup/win-naji/worktree-wf_3c971b1f-27b-8",
+  "sync-backup/win-naji/worktree-wf_463e8f78-619-1",
   "sync-backup/win-naji/worktree-wf_4fe4177d-746-1",
   "sync-backup/win-naji/worktree-wf_4fe4177d-746-2",
   "sync-backup/win-naji/worktree-wf_4fe4177d-746-3",
@@ -228,6 +230,7 @@
   "sync-backup/win-naji/worktree-wf_cdbf6774-8c9-7",
   "sync-backup/win-naji/worktree-wf_cdbf6774-8c9-8",
   "sync-backup/win-naji/worktree-wf_cdbf6774-8c9-9",
+  "sync-backup/win-naji/worktree-wf_e06817c7-b00-1",
   "sync-backup/win-naji/worktree-wf_e896ab1d-cf7-1",
   "sync-backup/win-naji/worktree-wf_e896ab1d-cf7-2",
   "sync-backup/win-naji/worktree-wf_e896ab1d-cf7-3",
@@ -238,7 +241,7 @@
  ],
  "branch": "main",
  "busy_reason": "",
- "commit": "57a24c86182503ac809473105ef68b56c5b035f3",
+ "commit": "8523e0239935d1764e0d5415287c1fdfab13a8a4",
  "conflicts": [],
  "dirty": false,
  "format": 1,
@@ -74362,14 +74365,9 @@
    "reason": "possible secret (private key)"
   },
   {
-   "bytes": 491,
+   "bytes": 2949,
    "path": "cache/continuation-20261024/linux-archives/P6-FAILED8-FIXTURE-REMEDY-20261105/P6-FAILED8-FIXTURE-REMEDY-ARM.log",
-   "reason": "ChangedWhileReadingError"
-  },
-  {
-   "bytes": 55,
-   "path": "cache/continuation-20261024/linux-archives/P6-FAILED8-FIXTURE-REMEDY-20261105/P6-FAILED8-FIXTURE-REMEDY-X86/run.log",
-   "reason": "ChangedWhileReadingError"
+   "reason": "possible secret (secret assignment)"
   },
   {
    "bytes": 11645505,
@@ -76047,19 +76045,9 @@
    "reason": "possible secret (secret assignment)"
   },
   {
-   "bytes": 55,
-   "path": "cache/continuation-20261024/linux-archives/P6-HIGH123-INTEGRATED-FIRST-20261105/P6-HIGH123-INTEGRATED-AFFECTED-X86/run.log",
-   "reason": "ChangedWhileReadingError"
-  },
-  {
    "bytes": 11644068,
    "path": "cache/continuation-20261024/linux-archives/P6-HIGH123-INTEGRATED-FIRST-20261105/source.zip",
    "reason": "excluded suffix"
-  },
-  {
-   "bytes": 0,
-   "path": "cache/continuation-20261024/linux-archives/P6-HIGH123-INTEGRATED-FIRST-20261105/source/.cache/linux-gate/P6-HIGH123-INTEGRATED-AFFECTED-X86/run-0001/pytest-B.log",
-   "reason": "ChangedWhileReadingError"
   },
   {
    "bytes": 475,
@@ -80152,6 +80140,351 @@
    "reason": "possible secret (private key)"
   },
   {
+   "bytes": 4285,
+   "path": "cache/continuation-20261024/linux-archives/P6-LEDGER-MAIN256A-QUALIFICATION-20261105/P6-LEDGER-MAIN256A-AFFECTED-ARM.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 10705218,
+   "path": "cache/continuation-20261024/linux-archives/P6-LEDGER-MAIN256A-QUALIFICATION-20261105/source.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 7258,
+   "path": "cache/continuation-20261024/linux-archives/P6-LEDGER-MAIN256A-QUALIFICATION-20261105/source/tests/contract/transport/test_secret_hygiene.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 169476,
+   "path": "cache/continuation-20261024/linux-archives/P6-LEDGER-MAIN256A-QUALIFICATION-20261105/source/tests/contract/venue/test_fake_fidelity_okx.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 2211,
+   "path": "cache/continuation-20261024/linux-archives/P6-LEDGER-MAIN256A-QUALIFICATION-20261105/source/tests/integration/marketdata/data/exchange_info_dapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 5131,
+   "path": "cache/continuation-20261024/linux-archives/P6-LEDGER-MAIN256A-QUALIFICATION-20261105/source/tests/integration/marketdata/data/exchange_info_fapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 4768,
+   "path": "cache/continuation-20261024/linux-archives/P6-LEDGER-MAIN256A-QUALIFICATION-20261105/source/tests/integration/marketdata/data/klines_btcusdt.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 34393,
+   "path": "cache/continuation-20261024/linux-archives/P6-LEDGER-MAIN256A-QUALIFICATION-20261105/source/tests/integration/marketdata/data/throttled_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 284982,
+   "path": "cache/continuation-20261024/linux-archives/P6-LEDGER-MAIN256A-QUALIFICATION-20261105/source/tests/integration/marketdata/data/weekend.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 27988,
+   "path": "cache/continuation-20261024/linux-archives/P6-LEDGER-MAIN256A-QUALIFICATION-20261105/source/tests/safebox/vault/test_intake.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 4407,
+   "path": "cache/continuation-20261024/linux-archives/P6-LEDGER-MAIN256A-QUALIFICATION-20261105/source/tests/safebox/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 4888,
+   "path": "cache/continuation-20261024/linux-archives/P6-LEDGER-MAIN256A-QUALIFICATION-20261105/source/tests/safebox/vault/test_secret_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 15643,
+   "path": "cache/continuation-20261024/linux-archives/P6-LEDGER-MAIN256A-QUALIFICATION-20261105/source/tests/security/test_secret_sinks.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 26925,
+   "path": "cache/continuation-20261024/linux-archives/P6-LEDGER-MAIN256A-QUALIFICATION-20261105/source/tests/unit/binance_market/data/mark_arrays.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 13384,
+   "path": "cache/continuation-20261024/linux-archives/P6-LEDGER-MAIN256A-QUALIFICATION-20261105/source/tests/unit/brain/test_runner.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 38602,
+   "path": "cache/continuation-20261024/linux-archives/P6-LEDGER-MAIN256A-QUALIFICATION-20261105/source/tests/unit/config/test_bootstrap.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10931,
+   "path": "cache/continuation-20261024/linux-archives/P6-LEDGER-MAIN256A-QUALIFICATION-20261105/source/tests/unit/config/test_export_and_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 31573,
+   "path": "cache/continuation-20261024/linux-archives/P6-LEDGER-MAIN256A-QUALIFICATION-20261105/source/tests/unit/config/test_loader_fail_closed.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 9010,
+   "path": "cache/continuation-20261024/linux-archives/P6-LEDGER-MAIN256A-QUALIFICATION-20261105/source/tests/unit/config/test_secret_names_and_depth.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10711,
+   "path": "cache/continuation-20261024/linux-archives/P6-LEDGER-MAIN256A-QUALIFICATION-20261105/source/tests/unit/ctl/test_public_composition.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 87644,
+   "path": "cache/continuation-20261024/linux-archives/P6-LEDGER-MAIN256A-QUALIFICATION-20261105/source/tests/unit/ctl/test_risk_command.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 50557,
+   "path": "cache/continuation-20261024/linux-archives/P6-LEDGER-MAIN256A-QUALIFICATION-20261105/source/tests/unit/risk/data/klines_1d.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 48992,
+   "path": "cache/continuation-20261024/linux-archives/P6-LEDGER-MAIN256A-QUALIFICATION-20261105/source/tests/unit/risk/data/klines_1h.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 135976,
+   "path": "cache/continuation-20261024/linux-archives/P6-LEDGER-MAIN256A-QUALIFICATION-20261105/source/tests/unit/scanner/data/fx1_scan.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 354335,
+   "path": "cache/continuation-20261024/linux-archives/P6-LEDGER-MAIN256A-QUALIFICATION-20261105/source/tests/unit/scanner/data/fx4_crash.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 16924,
+   "path": "cache/continuation-20261024/linux-archives/P6-LEDGER-MAIN256A-QUALIFICATION-20261105/source/tests/unit/service/test_app.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5867,
+   "path": "cache/continuation-20261024/linux-archives/P6-LEDGER-MAIN256A-QUALIFICATION-20261105/source/tests/unit/transport/test_hmac_key.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5136,
+   "path": "cache/continuation-20261024/linux-archives/P6-LEDGER-MAIN256A-QUALIFICATION-20261105/source/tests/unit/transport/test_request_signer.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5737,
+   "path": "cache/continuation-20261024/linux-archives/P6-LEDGER-MAIN256A-QUALIFICATION-20261105/source/tests/unit/transport/test_scrub_venue_headers.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5536,
+   "path": "cache/continuation-20261024/linux-archives/P6-LEDGER-MAIN256A-QUALIFICATION-20261105/source/tests/unit/transport/test_scrubber.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 15817,
+   "path": "cache/continuation-20261024/linux-archives/P6-LEDGER-MAIN256A-QUALIFICATION-20261105/source/tests/unit/transport/test_signing.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 9815,
+   "path": "cache/continuation-20261024/linux-archives/P6-LEDGER-MAIN256A-QUALIFICATION-20261105/source/tests/unit/transport/test_signing_rsa.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5507,
+   "path": "cache/continuation-20261024/linux-archives/P6-LEDGER-MAIN256A-QUALIFICATION-20261105/source/tests/unit/trigger/data/gt01_btc_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 18024,
+   "path": "cache/continuation-20261024/linux-archives/P6-LEDGER-MAIN256A-QUALIFICATION-20261105/source/tests/unit/vault/test_keypairs_rsa.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 7211,
+   "path": "cache/continuation-20261024/linux-archives/P6-LEDGER-MAIN256A-QUALIFICATION-20261105/source/tests/unit/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 2019,
+   "path": "cache/continuation-20261024/linux-archives/P6-LEDGER-OPENER-REMEDY-20261105/P6-LEDGER-OPENER-REMEDY-ARM.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 10667260,
+   "path": "cache/continuation-20261024/linux-archives/P6-LEDGER-OPENER-REMEDY-20261105/source.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 7258,
+   "path": "cache/continuation-20261024/linux-archives/P6-LEDGER-OPENER-REMEDY-20261105/source/tests/contract/transport/test_secret_hygiene.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 169476,
+   "path": "cache/continuation-20261024/linux-archives/P6-LEDGER-OPENER-REMEDY-20261105/source/tests/contract/venue/test_fake_fidelity_okx.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 2211,
+   "path": "cache/continuation-20261024/linux-archives/P6-LEDGER-OPENER-REMEDY-20261105/source/tests/integration/marketdata/data/exchange_info_dapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 5131,
+   "path": "cache/continuation-20261024/linux-archives/P6-LEDGER-OPENER-REMEDY-20261105/source/tests/integration/marketdata/data/exchange_info_fapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 4768,
+   "path": "cache/continuation-20261024/linux-archives/P6-LEDGER-OPENER-REMEDY-20261105/source/tests/integration/marketdata/data/klines_btcusdt.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 34393,
+   "path": "cache/continuation-20261024/linux-archives/P6-LEDGER-OPENER-REMEDY-20261105/source/tests/integration/marketdata/data/throttled_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 284982,
+   "path": "cache/continuation-20261024/linux-archives/P6-LEDGER-OPENER-REMEDY-20261105/source/tests/integration/marketdata/data/weekend.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 27988,
+   "path": "cache/continuation-20261024/linux-archives/P6-LEDGER-OPENER-REMEDY-20261105/source/tests/safebox/vault/test_intake.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 4407,
+   "path": "cache/continuation-20261024/linux-archives/P6-LEDGER-OPENER-REMEDY-20261105/source/tests/safebox/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 4888,
+   "path": "cache/continuation-20261024/linux-archives/P6-LEDGER-OPENER-REMEDY-20261105/source/tests/safebox/vault/test_secret_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 26925,
+   "path": "cache/continuation-20261024/linux-archives/P6-LEDGER-OPENER-REMEDY-20261105/source/tests/unit/binance_market/data/mark_arrays.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 13384,
+   "path": "cache/continuation-20261024/linux-archives/P6-LEDGER-OPENER-REMEDY-20261105/source/tests/unit/brain/test_runner.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 38602,
+   "path": "cache/continuation-20261024/linux-archives/P6-LEDGER-OPENER-REMEDY-20261105/source/tests/unit/config/test_bootstrap.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10931,
+   "path": "cache/continuation-20261024/linux-archives/P6-LEDGER-OPENER-REMEDY-20261105/source/tests/unit/config/test_export_and_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 31573,
+   "path": "cache/continuation-20261024/linux-archives/P6-LEDGER-OPENER-REMEDY-20261105/source/tests/unit/config/test_loader_fail_closed.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 9010,
+   "path": "cache/continuation-20261024/linux-archives/P6-LEDGER-OPENER-REMEDY-20261105/source/tests/unit/config/test_secret_names_and_depth.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10711,
+   "path": "cache/continuation-20261024/linux-archives/P6-LEDGER-OPENER-REMEDY-20261105/source/tests/unit/ctl/test_public_composition.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 87644,
+   "path": "cache/continuation-20261024/linux-archives/P6-LEDGER-OPENER-REMEDY-20261105/source/tests/unit/ctl/test_risk_command.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 50557,
+   "path": "cache/continuation-20261024/linux-archives/P6-LEDGER-OPENER-REMEDY-20261105/source/tests/unit/risk/data/klines_1d.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 48992,
+   "path": "cache/continuation-20261024/linux-archives/P6-LEDGER-OPENER-REMEDY-20261105/source/tests/unit/risk/data/klines_1h.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 135976,
+   "path": "cache/continuation-20261024/linux-archives/P6-LEDGER-OPENER-REMEDY-20261105/source/tests/unit/scanner/data/fx1_scan.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 354335,
+   "path": "cache/continuation-20261024/linux-archives/P6-LEDGER-OPENER-REMEDY-20261105/source/tests/unit/scanner/data/fx4_crash.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 16924,
+   "path": "cache/continuation-20261024/linux-archives/P6-LEDGER-OPENER-REMEDY-20261105/source/tests/unit/service/test_app.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5867,
+   "path": "cache/continuation-20261024/linux-archives/P6-LEDGER-OPENER-REMEDY-20261105/source/tests/unit/transport/test_hmac_key.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5136,
+   "path": "cache/continuation-20261024/linux-archives/P6-LEDGER-OPENER-REMEDY-20261105/source/tests/unit/transport/test_request_signer.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5737,
+   "path": "cache/continuation-20261024/linux-archives/P6-LEDGER-OPENER-REMEDY-20261105/source/tests/unit/transport/test_scrub_venue_headers.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5536,
+   "path": "cache/continuation-20261024/linux-archives/P6-LEDGER-OPENER-REMEDY-20261105/source/tests/unit/transport/test_scrubber.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 15817,
+   "path": "cache/continuation-20261024/linux-archives/P6-LEDGER-OPENER-REMEDY-20261105/source/tests/unit/transport/test_signing.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 9815,
+   "path": "cache/continuation-20261024/linux-archives/P6-LEDGER-OPENER-REMEDY-20261105/source/tests/unit/transport/test_signing_rsa.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5507,
+   "path": "cache/continuation-20261024/linux-archives/P6-LEDGER-OPENER-REMEDY-20261105/source/tests/unit/trigger/data/gt01_btc_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 18024,
+   "path": "cache/continuation-20261024/linux-archives/P6-LEDGER-OPENER-REMEDY-20261105/source/tests/unit/vault/test_keypairs_rsa.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 7211,
+   "path": "cache/continuation-20261024/linux-archives/P6-LEDGER-OPENER-REMEDY-20261105/source/tests/unit/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
    "bytes": 8554362,
    "path": "cache/continuation-20261024/linux-archives/P6-OCI-CAUSAL-BASELINE-SOURCE/source.zip",
    "reason": "excluded suffix"
@@ -81054,6 +81387,371 @@
   {
    "bytes": 7211,
    "path": "cache/continuation-20261024/linux-archives/P6-PR23-MERGE-QUALIFIED-SOURCE/source/tests/unit/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 11464,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-ORIGINAL-20261105/P6-PR48-HYGIENE-OLD-ARM.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 11647549,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-ORIGINAL-20261105/source.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 475,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-ORIGINAL-20261105/source/deploy/router/bootstrap.toml",
+   "reason": "secret name"
+  },
+  {
+   "bytes": 7258,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-ORIGINAL-20261105/source/tests/contract/transport/test_secret_hygiene.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 71404,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-ORIGINAL-20261105/source/tests/contract/venue/test_fake_fidelity_okx.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 2211,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-ORIGINAL-20261105/source/tests/integration/marketdata/data/exchange_info_dapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 5131,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-ORIGINAL-20261105/source/tests/integration/marketdata/data/exchange_info_fapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 4768,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-ORIGINAL-20261105/source/tests/integration/marketdata/data/klines_btcusdt.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 34393,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-ORIGINAL-20261105/source/tests/integration/marketdata/data/throttled_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 284982,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-ORIGINAL-20261105/source/tests/integration/marketdata/data/weekend.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 27988,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-ORIGINAL-20261105/source/tests/safebox/vault/test_intake.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 4407,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-ORIGINAL-20261105/source/tests/safebox/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 4888,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-ORIGINAL-20261105/source/tests/safebox/vault/test_secret_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 26925,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-ORIGINAL-20261105/source/tests/unit/binance_market/data/mark_arrays.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 13384,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-ORIGINAL-20261105/source/tests/unit/brain/test_runner.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 40182,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-ORIGINAL-20261105/source/tests/unit/config/test_bootstrap.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10931,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-ORIGINAL-20261105/source/tests/unit/config/test_export_and_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 31573,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-ORIGINAL-20261105/source/tests/unit/config/test_loader_fail_closed.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 9010,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-ORIGINAL-20261105/source/tests/unit/config/test_secret_names_and_depth.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10711,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-ORIGINAL-20261105/source/tests/unit/ctl/test_public_composition.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 87644,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-ORIGINAL-20261105/source/tests/unit/ctl/test_risk_command.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 12998,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-ORIGINAL-20261105/source/tests/unit/deploy/test_entrypoint_static.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 50557,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-ORIGINAL-20261105/source/tests/unit/risk/data/klines_1d.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 48992,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-ORIGINAL-20261105/source/tests/unit/risk/data/klines_1h.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 135976,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-ORIGINAL-20261105/source/tests/unit/scanner/data/fx1_scan.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 354335,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-ORIGINAL-20261105/source/tests/unit/scanner/data/fx4_crash.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 20716,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-ORIGINAL-20261105/source/tests/unit/service/test_app.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5867,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-ORIGINAL-20261105/source/tests/unit/transport/test_hmac_key.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5136,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-ORIGINAL-20261105/source/tests/unit/transport/test_request_signer.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5737,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-ORIGINAL-20261105/source/tests/unit/transport/test_scrub_venue_headers.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5536,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-ORIGINAL-20261105/source/tests/unit/transport/test_scrubber.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 15817,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-ORIGINAL-20261105/source/tests/unit/transport/test_signing.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 9815,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-ORIGINAL-20261105/source/tests/unit/transport/test_signing_rsa.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5507,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-ORIGINAL-20261105/source/tests/unit/trigger/data/gt01_btc_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 18024,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-ORIGINAL-20261105/source/tests/unit/vault/test_keypairs_rsa.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 7211,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-ORIGINAL-20261105/source/tests/unit/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 2279,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-REMEDY-20261105/P6-PR48-HYGIENE-REMEDY-ARM.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 55,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-REMEDY-20261105/P6-PR48-HYGIENE-REMEDY-X86/run.log",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 11648086,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-REMEDY-20261105/source.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 475,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-REMEDY-20261105/source/deploy/router/bootstrap.toml",
+   "reason": "secret name"
+  },
+  {
+   "bytes": 7258,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-REMEDY-20261105/source/tests/contract/transport/test_secret_hygiene.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 71404,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-REMEDY-20261105/source/tests/contract/venue/test_fake_fidelity_okx.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 2211,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-REMEDY-20261105/source/tests/integration/marketdata/data/exchange_info_dapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 5131,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-REMEDY-20261105/source/tests/integration/marketdata/data/exchange_info_fapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 4768,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-REMEDY-20261105/source/tests/integration/marketdata/data/klines_btcusdt.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 34393,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-REMEDY-20261105/source/tests/integration/marketdata/data/throttled_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 284982,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-REMEDY-20261105/source/tests/integration/marketdata/data/weekend.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 27988,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-REMEDY-20261105/source/tests/safebox/vault/test_intake.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 4407,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-REMEDY-20261105/source/tests/safebox/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 4888,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-REMEDY-20261105/source/tests/safebox/vault/test_secret_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 26925,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-REMEDY-20261105/source/tests/unit/binance_market/data/mark_arrays.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 13384,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-REMEDY-20261105/source/tests/unit/brain/test_runner.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 40182,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-REMEDY-20261105/source/tests/unit/config/test_bootstrap.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10931,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-REMEDY-20261105/source/tests/unit/config/test_export_and_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 31573,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-REMEDY-20261105/source/tests/unit/config/test_loader_fail_closed.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 9010,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-REMEDY-20261105/source/tests/unit/config/test_secret_names_and_depth.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10711,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-REMEDY-20261105/source/tests/unit/ctl/test_public_composition.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 87644,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-REMEDY-20261105/source/tests/unit/ctl/test_risk_command.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 12998,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-REMEDY-20261105/source/tests/unit/deploy/test_entrypoint_static.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 50557,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-REMEDY-20261105/source/tests/unit/risk/data/klines_1d.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 48992,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-REMEDY-20261105/source/tests/unit/risk/data/klines_1h.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 135976,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-REMEDY-20261105/source/tests/unit/scanner/data/fx1_scan.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 354335,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-REMEDY-20261105/source/tests/unit/scanner/data/fx4_crash.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 20716,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-REMEDY-20261105/source/tests/unit/service/test_app.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5867,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-REMEDY-20261105/source/tests/unit/transport/test_hmac_key.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5136,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-REMEDY-20261105/source/tests/unit/transport/test_request_signer.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5737,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-REMEDY-20261105/source/tests/unit/transport/test_scrub_venue_headers.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5536,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-REMEDY-20261105/source/tests/unit/transport/test_scrubber.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 15817,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-REMEDY-20261105/source/tests/unit/transport/test_signing.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 9815,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-REMEDY-20261105/source/tests/unit/transport/test_signing_rsa.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5507,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-REMEDY-20261105/source/tests/unit/trigger/data/gt01_btc_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 18024,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-REMEDY-20261105/source/tests/unit/vault/test_keypairs_rsa.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 7211,
+   "path": "cache/continuation-20261024/linux-archives/P6-PR48-HYGIENE-REMEDY-20261105/source/tests/unit/vault/test_scrub.py",
    "reason": "possible secret (private key)"
   },
   {
@@ -164302,6 +165000,186 @@
    "reason": "excluded suffix"
   },
   {
+   "bytes": 46172160,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-old-4dd-fixture-v2/P6-HIGH1-ROOT-X86-OLD-FIXTURE-V2/retained/retained-fixtures.tar",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 11635215,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-old-4dd-fixture-v2/frozen.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 475,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-old-4dd-fixture-v2/source/deploy/router/bootstrap.toml",
+   "reason": "secret name"
+  },
+  {
+   "bytes": 7258,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-old-4dd-fixture-v2/source/tests/contract/transport/test_secret_hygiene.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 71404,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-old-4dd-fixture-v2/source/tests/contract/venue/test_fake_fidelity_okx.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 2211,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-old-4dd-fixture-v2/source/tests/integration/marketdata/data/exchange_info_dapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 5131,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-old-4dd-fixture-v2/source/tests/integration/marketdata/data/exchange_info_fapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 4768,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-old-4dd-fixture-v2/source/tests/integration/marketdata/data/klines_btcusdt.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 34393,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-old-4dd-fixture-v2/source/tests/integration/marketdata/data/throttled_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 284982,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-old-4dd-fixture-v2/source/tests/integration/marketdata/data/weekend.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 27988,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-old-4dd-fixture-v2/source/tests/safebox/vault/test_intake.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 4407,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-old-4dd-fixture-v2/source/tests/safebox/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 4888,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-old-4dd-fixture-v2/source/tests/safebox/vault/test_secret_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 26925,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-old-4dd-fixture-v2/source/tests/unit/binance_market/data/mark_arrays.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 13384,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-old-4dd-fixture-v2/source/tests/unit/brain/test_runner.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 40182,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-old-4dd-fixture-v2/source/tests/unit/config/test_bootstrap.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10931,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-old-4dd-fixture-v2/source/tests/unit/config/test_export_and_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 31573,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-old-4dd-fixture-v2/source/tests/unit/config/test_loader_fail_closed.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 9010,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-old-4dd-fixture-v2/source/tests/unit/config/test_secret_names_and_depth.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10711,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-old-4dd-fixture-v2/source/tests/unit/ctl/test_public_composition.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 87644,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-old-4dd-fixture-v2/source/tests/unit/ctl/test_risk_command.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 12998,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-old-4dd-fixture-v2/source/tests/unit/deploy/test_entrypoint_static.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 50557,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-old-4dd-fixture-v2/source/tests/unit/risk/data/klines_1d.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 48992,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-old-4dd-fixture-v2/source/tests/unit/risk/data/klines_1h.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 135976,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-old-4dd-fixture-v2/source/tests/unit/scanner/data/fx1_scan.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 354335,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-old-4dd-fixture-v2/source/tests/unit/scanner/data/fx4_crash.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 20716,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-old-4dd-fixture-v2/source/tests/unit/service/test_app.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5867,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-old-4dd-fixture-v2/source/tests/unit/transport/test_hmac_key.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5136,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-old-4dd-fixture-v2/source/tests/unit/transport/test_request_signer.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5737,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-old-4dd-fixture-v2/source/tests/unit/transport/test_scrub_venue_headers.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5536,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-old-4dd-fixture-v2/source/tests/unit/transport/test_scrubber.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 15817,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-old-4dd-fixture-v2/source/tests/unit/transport/test_signing.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 9815,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-old-4dd-fixture-v2/source/tests/unit/transport/test_signing_rsa.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5507,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-old-4dd-fixture-v2/source/tests/unit/trigger/data/gt01_btc_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 18024,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-old-4dd-fixture-v2/source/tests/unit/vault/test_keypairs_rsa.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 7211,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-old-4dd-fixture-v2/source/tests/unit/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
    "bytes": 10240,
    "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-original-4dd/P6-HIGH1-ROOT-X86-ORIGINAL/retained/retained-fixtures.tar",
    "reason": "excluded suffix"
@@ -164482,6 +165360,186 @@
    "reason": "possible secret (private key)"
   },
   {
+   "bytes": 1535,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-remedy-b0f/P6-HIGH1-ROOT-X86-REMEDY-B0F/result.json",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 11648086,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-remedy-b0f/frozen.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 475,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-remedy-b0f/source/deploy/router/bootstrap.toml",
+   "reason": "secret name"
+  },
+  {
+   "bytes": 7258,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-remedy-b0f/source/tests/contract/transport/test_secret_hygiene.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 71404,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-remedy-b0f/source/tests/contract/venue/test_fake_fidelity_okx.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 2211,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-remedy-b0f/source/tests/integration/marketdata/data/exchange_info_dapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 5131,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-remedy-b0f/source/tests/integration/marketdata/data/exchange_info_fapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 4768,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-remedy-b0f/source/tests/integration/marketdata/data/klines_btcusdt.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 34393,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-remedy-b0f/source/tests/integration/marketdata/data/throttled_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 284982,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-remedy-b0f/source/tests/integration/marketdata/data/weekend.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 27988,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-remedy-b0f/source/tests/safebox/vault/test_intake.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 4407,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-remedy-b0f/source/tests/safebox/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 4888,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-remedy-b0f/source/tests/safebox/vault/test_secret_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 26925,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-remedy-b0f/source/tests/unit/binance_market/data/mark_arrays.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 13384,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-remedy-b0f/source/tests/unit/brain/test_runner.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 40182,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-remedy-b0f/source/tests/unit/config/test_bootstrap.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10931,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-remedy-b0f/source/tests/unit/config/test_export_and_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 31573,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-remedy-b0f/source/tests/unit/config/test_loader_fail_closed.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 9010,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-remedy-b0f/source/tests/unit/config/test_secret_names_and_depth.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10711,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-remedy-b0f/source/tests/unit/ctl/test_public_composition.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 87644,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-remedy-b0f/source/tests/unit/ctl/test_risk_command.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 12998,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-remedy-b0f/source/tests/unit/deploy/test_entrypoint_static.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 50557,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-remedy-b0f/source/tests/unit/risk/data/klines_1d.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 48992,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-remedy-b0f/source/tests/unit/risk/data/klines_1h.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 135976,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-remedy-b0f/source/tests/unit/scanner/data/fx1_scan.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 354335,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-remedy-b0f/source/tests/unit/scanner/data/fx4_crash.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 20716,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-remedy-b0f/source/tests/unit/service/test_app.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5867,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-remedy-b0f/source/tests/unit/transport/test_hmac_key.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5136,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-remedy-b0f/source/tests/unit/transport/test_request_signer.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5737,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-remedy-b0f/source/tests/unit/transport/test_scrub_venue_headers.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5536,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-remedy-b0f/source/tests/unit/transport/test_scrubber.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 15817,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-remedy-b0f/source/tests/unit/transport/test_signing.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 9815,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-remedy-b0f/source/tests/unit/transport/test_signing_rsa.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5507,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-remedy-b0f/source/tests/unit/trigger/data/gt01_btc_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 18024,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-remedy-b0f/source/tests/unit/vault/test_keypairs_rsa.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 7211,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/native-root-remedy-b0f/source/tests/unit/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
    "bytes": 7258,
    "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/static-base/tests/contract/transport/test_secret_hygiene.py",
    "reason": "possible secret (secret assignment)"
@@ -164592,9 +165650,19 @@
    "reason": "possible secret (private key)"
   },
   {
-   "bytes": 13603,
-   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high1-repair/v2/files/tests/unit/deploy/test_brain_runner_release_access.py",
-   "reason": "ChangedWhileReadingError"
+   "bytes": 2584,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high123-integrated-first-9eb/failed8-remedy-d5/router-pytest-B.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 1090,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high123-integrated-first-9eb/failed8-remedy-d5/router-result.json",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 2601,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high123-integrated-first-9eb/failed8-remedy-d5/summary.json",
+   "reason": "possible secret (secret assignment)"
   },
   {
    "bytes": 38899,
@@ -165605,6 +166673,36 @@
    "bytes": 7211,
    "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/high3-repair/v2/static-inputs/tests/unit/vault/test_scrub.py",
    "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10664,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/known-hygiene-7ac/native-original-e704/router-pytest-B.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 4714,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/known-hygiene-7ac/native-original-e704/router-result.json",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 6041,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/known-hygiene-7ac/native-original-e704/summary.json",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 1927,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/known-hygiene-7ac/native-remedy-b0f/router-pytest-B.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 1087,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/known-hygiene-7ac/native-remedy-b0f/router-result.json",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 1828,
+   "path": "cache/p6-full-closure/claude-integrated-review-pr48-20261105/known-hygiene-7ac/native-remedy-b0f/summary.json",
+   "reason": "possible secret (secret assignment)"
   },
   {
    "bytes": 4659,
@@ -183352,9 +184450,1184 @@
    "reason": "excluded suffix"
   },
   {
-   "bytes": 2153,
-   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/CONTRACT-NOTES.json",
+   "bytes": 100291,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/files/src/trader/agent/brain/runtime.py",
    "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 24073,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/files/src/trader/sys/service/brain.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 55930,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/files/src/trader/sys/service/brain_account_context.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 36401,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/files/src/trader/sys/service/brain_account_operation.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 47696,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/files/src/trader/sys/service/brain_admin.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 36459,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/files/src/trader/sys/service/brain_installation.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 7238,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/files/src/trader/sys/service/brain_status_listener.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 9941,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/files/src/trader/sys/service/brain_status_rpc.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 40760,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/files/src/trader/sys/service/server.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 12600,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/files/src/trader_domain/brain_adminwire.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 68623,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/files/src/trader_domain/brain_records.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 56193,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/files/src/trader_domain/brain_wire.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 10994,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/files/tests/unit/brain/test_account_operation_current_rpc.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 4845,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/files/tests/unit/brain/test_account_operation_journal.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 9952,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/files/tests/unit/brain/test_account_operation_wire.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 79,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/format-final.json",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 98,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/mypy-final.json",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 11644068,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/original-9eb.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 56,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/ruff-final.json",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 2093056,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/.cache/mypy/3.13/cache.0.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1978368,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/.cache/mypy/3.13/cache.1.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2379776,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/.cache/mypy/3.13/cache.10.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1888256,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/.cache/mypy/3.13/cache.11.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1634304,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/.cache/mypy/3.13/cache.12.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1818624,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/.cache/mypy/3.13/cache.13.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1544192,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/.cache/mypy/3.13/cache.14.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1720320,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/.cache/mypy/3.13/cache.15.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2211840,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/.cache/mypy/3.13/cache.2.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 3649536,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/.cache/mypy/3.13/cache.3.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 3596288,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/.cache/mypy/3.13/cache.4.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1929216,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/.cache/mypy/3.13/cache.5.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2101248,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/.cache/mypy/3.13/cache.6.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1568768,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/.cache/mypy/3.13/cache.7.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2068480,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/.cache/mypy/3.13/cache.8.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1708032,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/.cache/mypy/3.13/cache.9.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 31,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/.cache/mypy/missing_stubs",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 444,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/.cache/ruff/0.16.10/10584601204599525529",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 772,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/.cache/ruff/0.16.10/13384646926468796387",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 372,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/.cache/ruff/0.16.10/15319343249778063629",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 444,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/.cache/ruff/0.16.10/1833209076596482595",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 772,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/.cache/ruff/0.16.10/5949131094509348169",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 372,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/.cache/ruff/0.16.10/8165791071054970586",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 475,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/deploy/router/bootstrap.toml",
+   "reason": "secret name"
+  },
+  {
+   "bytes": 12420,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/src/trader/agent/brain/accounts.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 100291,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/src/trader/agent/brain/runtime.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 24073,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/src/trader/sys/service/brain.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 55930,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/src/trader/sys/service/brain_account_context.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 36401,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/src/trader/sys/service/brain_account_operation.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 47696,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/src/trader/sys/service/brain_admin.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 36459,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/src/trader/sys/service/brain_installation.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 7238,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/src/trader/sys/service/brain_status_listener.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 9941,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/src/trader/sys/service/brain_status_rpc.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 40760,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/src/trader/sys/service/server.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 12600,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/src/trader_domain/brain_adminwire.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 68623,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/src/trader_domain/brain_records.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 56193,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/src/trader_domain/brain_wire.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 7258,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/tests/contract/transport/test_secret_hygiene.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 71404,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/tests/contract/venue/test_fake_fidelity_okx.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 2211,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/tests/integration/marketdata/data/exchange_info_dapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 5131,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/tests/integration/marketdata/data/exchange_info_fapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 4768,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/tests/integration/marketdata/data/klines_btcusdt.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 34393,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/tests/integration/marketdata/data/throttled_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 284982,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/tests/integration/marketdata/data/weekend.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 27988,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/tests/safebox/vault/test_intake.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 4407,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/tests/safebox/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 4888,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/tests/safebox/vault/test_secret_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 26925,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/tests/unit/binance_market/data/mark_arrays.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 10994,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/tests/unit/brain/test_account_operation_current_rpc.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 4845,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/tests/unit/brain/test_account_operation_journal.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 9952,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/tests/unit/brain/test_account_operation_wire.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 13384,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/tests/unit/brain/test_runner.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 40182,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/tests/unit/config/test_bootstrap.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10931,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/tests/unit/config/test_export_and_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 31573,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/tests/unit/config/test_loader_fail_closed.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 9010,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/tests/unit/config/test_secret_names_and_depth.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10711,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/tests/unit/ctl/test_public_composition.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 87644,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/tests/unit/ctl/test_risk_command.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 12998,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/tests/unit/deploy/test_entrypoint_static.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 50557,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/tests/unit/risk/data/klines_1d.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 48992,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/tests/unit/risk/data/klines_1h.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 135976,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/tests/unit/scanner/data/fx1_scan.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 354335,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/tests/unit/scanner/data/fx4_crash.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 20716,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/tests/unit/service/test_app.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5867,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/tests/unit/transport/test_hmac_key.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5136,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/tests/unit/transport/test_request_signer.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5737,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/tests/unit/transport/test_scrub_venue_headers.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5536,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/tests/unit/transport/test_scrubber.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 15817,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/tests/unit/transport/test_signing.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 9815,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/tests/unit/transport/test_signing_rsa.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5507,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/tests/unit/trigger/data/gt01_btc_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 18024,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/tests/unit/vault/test_keypairs_rsa.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 7211,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/e11/static-context/tests/unit/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 44,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/p6/MYPY_FINAL.txt",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 20,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/p6/RUFF_FINAL.txt",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 1745,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/p6/STATIC_FINAL.json",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 41100,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/p6/files/deploy/router/brain_account_homes.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 47034,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/p6/files/deploy/router/brain_account_operations.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 76207,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/p6/files/deploy/router/brain_root_policy.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 1327104,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/p6/mypy-cache/3.14/cache.0.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1179648,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/p6/mypy-cache/3.14/cache.1.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1675264,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/p6/mypy-cache/3.14/cache.10.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 831488,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/p6/mypy-cache/3.14/cache.11.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 749568,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/p6/mypy-cache/3.14/cache.12.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1040384,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/p6/mypy-cache/3.14/cache.13.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 839680,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/p6/mypy-cache/3.14/cache.14.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 729088,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/p6/mypy-cache/3.14/cache.15.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1220608,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/p6/mypy-cache/3.14/cache.2.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2527232,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/p6/mypy-cache/3.14/cache.3.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 3112960,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/p6/mypy-cache/3.14/cache.4.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1085440,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/p6/mypy-cache/3.14/cache.5.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1302528,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/p6/mypy-cache/3.14/cache.6.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 712704,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/p6/mypy-cache/3.14/cache.7.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 585728,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/p6/mypy-cache/3.14/cache.8.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 897024,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/p6/mypy-cache/3.14/cache.9.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 444,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/p6/static-projection/.cache/ruff/0.16.10/16452342769429624351",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 475,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/p6/static-projection/deploy/router/bootstrap.toml",
+   "reason": "secret name"
+  },
+  {
+   "bytes": 41100,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/p6/static-projection/deploy/router/brain_account_homes.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 47034,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/p6/static-projection/deploy/router/brain_account_operations.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 76207,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/p6/static-projection/deploy/router/brain_root_policy.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 899,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/root/check_static.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 78382,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/root/files/deploy/router/supervisor_image.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 22929,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/root/files/scripts/deploy/build_image_context.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 1190,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/NATIVE_CLOCK_MIRROR_PROOF.json",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 57570,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/dependency-pins/trader_domain/brain_wire.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 37415,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/files/src/trader_harness/supervisor/account_control.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 46834,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/files/src/trader_harness/supervisor/control_worker.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 9130,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/files/src/trader_safebox/attestd/account_core_rpc.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 11324,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/files/src/trader_safebox/attestd/account_execution.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 13298,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/files/src/trader_safebox/attestd/account_protocol.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 62362,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/files/src/trader_safebox/attestd/helper_client.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 23190,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/files/src/trader_safebox/attestd/protocol.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 25045,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/files/src/trader_safebox/attestd/runtime.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 35104,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/files/src/trader_safebox/attestd/server.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 36917,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/files/src/trader_safebox/attestd/spawn_profile.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 16989,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/files/tests/safebox/attestd/test_account_execution.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 13785,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/files/tests/unit/brain/test_account_operation_control.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 284,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-base/.cache/ruff/0.16.10/17487712156878968595",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 332,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-base/.cache/ruff/0.16.10/4749393481182179295",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 284,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-base/.cache/ruff/0.16.10/610005583849502900",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 604,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-base/.cache/ruff/0.16.10/9348925821561676244",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 7258,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-base/tests/contract/transport/test_secret_hygiene.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 71404,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-base/tests/contract/venue/test_fake_fidelity_okx.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 2211,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-base/tests/integration/marketdata/data/exchange_info_dapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 5131,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-base/tests/integration/marketdata/data/exchange_info_fapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 4768,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-base/tests/integration/marketdata/data/klines_btcusdt.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 34393,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-base/tests/integration/marketdata/data/throttled_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 284982,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-base/tests/integration/marketdata/data/weekend.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 27988,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-base/tests/safebox/vault/test_intake.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 4407,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-base/tests/safebox/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 4888,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-base/tests/safebox/vault/test_secret_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 26925,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-base/tests/unit/binance_market/data/mark_arrays.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 13384,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-base/tests/unit/brain/test_runner.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 40182,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-base/tests/unit/config/test_bootstrap.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10931,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-base/tests/unit/config/test_export_and_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 31573,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-base/tests/unit/config/test_loader_fail_closed.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 9010,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-base/tests/unit/config/test_secret_names_and_depth.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10711,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-base/tests/unit/ctl/test_public_composition.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 87644,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-base/tests/unit/ctl/test_risk_command.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 12998,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-base/tests/unit/deploy/test_entrypoint_static.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 50557,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-base/tests/unit/risk/data/klines_1d.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 48992,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-base/tests/unit/risk/data/klines_1h.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 135976,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-base/tests/unit/scanner/data/fx1_scan.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 354335,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-base/tests/unit/scanner/data/fx4_crash.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 20716,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-base/tests/unit/service/test_app.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5867,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-base/tests/unit/transport/test_hmac_key.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5136,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-base/tests/unit/transport/test_request_signer.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5737,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-base/tests/unit/transport/test_scrub_venue_headers.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5536,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-base/tests/unit/transport/test_scrubber.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 15817,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-base/tests/unit/transport/test_signing.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 9815,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-base/tests/unit/transport/test_signing_rsa.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5507,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-base/tests/unit/trigger/data/gt01_btc_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 18024,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-base/tests/unit/vault/test_keypairs_rsa.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 7211,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-base/tests/unit/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 1388544,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-projection/.cache/mypy/3.13/cache.0.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1421312,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-projection/.cache/mypy/3.13/cache.1.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1835008,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-projection/.cache/mypy/3.13/cache.10.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 933888,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-projection/.cache/mypy/3.13/cache.11.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 770048,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-projection/.cache/mypy/3.13/cache.12.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1204224,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-projection/.cache/mypy/3.13/cache.13.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 962560,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-projection/.cache/mypy/3.13/cache.14.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 794624,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-projection/.cache/mypy/3.13/cache.15.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1626112,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-projection/.cache/mypy/3.13/cache.2.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2609152,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-projection/.cache/mypy/3.13/cache.3.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 3100672,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-projection/.cache/mypy/3.13/cache.4.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1130496,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-projection/.cache/mypy/3.13/cache.5.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1499136,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-projection/.cache/mypy/3.13/cache.6.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 815104,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-projection/.cache/mypy/3.13/cache.7.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 937984,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-projection/.cache/mypy/3.13/cache.8.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1060864,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-projection/.cache/mypy/3.13/cache.9.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 31,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-projection/.cache/mypy/missing_stubs",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 57570,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-projection/src/trader_domain/brain_wire.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 37415,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-projection/src/trader_harness/supervisor/account_control.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 46834,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-projection/src/trader_harness/supervisor/control_worker.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 9130,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-projection/src/trader_safebox/attestd/account_core_rpc.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 11324,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-projection/src/trader_safebox/attestd/account_execution.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 13298,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-projection/src/trader_safebox/attestd/account_protocol.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 62362,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-projection/src/trader_safebox/attestd/helper_client.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 23190,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-projection/src/trader_safebox/attestd/protocol.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 25045,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-projection/src/trader_safebox/attestd/runtime.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 35104,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-projection/src/trader_safebox/attestd/server.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 36917,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-projection/src/trader_safebox/attestd/spawn_profile.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 7258,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-projection/tests/contract/transport/test_secret_hygiene.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 71404,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-projection/tests/contract/venue/test_fake_fidelity_okx.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 2211,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-projection/tests/integration/marketdata/data/exchange_info_dapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 5131,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-projection/tests/integration/marketdata/data/exchange_info_fapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 4768,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-projection/tests/integration/marketdata/data/klines_btcusdt.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 34393,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-projection/tests/integration/marketdata/data/throttled_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 284982,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-projection/tests/integration/marketdata/data/weekend.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 16989,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-projection/tests/safebox/attestd/test_account_execution.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 27988,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-projection/tests/safebox/vault/test_intake.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 4407,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-projection/tests/safebox/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 4888,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-projection/tests/safebox/vault/test_secret_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 26925,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-projection/tests/unit/binance_market/data/mark_arrays.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 13785,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-projection/tests/unit/brain/test_account_operation_control.py",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 13384,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-projection/tests/unit/brain/test_runner.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 40182,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-projection/tests/unit/config/test_bootstrap.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10931,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-projection/tests/unit/config/test_export_and_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 31573,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-projection/tests/unit/config/test_loader_fail_closed.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 9010,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-projection/tests/unit/config/test_secret_names_and_depth.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10711,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-projection/tests/unit/ctl/test_public_composition.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 87644,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-projection/tests/unit/ctl/test_risk_command.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 12998,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-projection/tests/unit/deploy/test_entrypoint_static.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 50557,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-projection/tests/unit/risk/data/klines_1d.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 48992,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-projection/tests/unit/risk/data/klines_1h.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 135976,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-projection/tests/unit/scanner/data/fx1_scan.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 354335,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-projection/tests/unit/scanner/data/fx4_crash.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 20716,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-projection/tests/unit/service/test_app.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5867,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-projection/tests/unit/transport/test_hmac_key.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5136,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-projection/tests/unit/transport/test_request_signer.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5737,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-projection/tests/unit/transport/test_scrub_venue_headers.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5536,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-projection/tests/unit/transport/test_scrubber.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 15817,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-projection/tests/unit/transport/test_signing.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 9815,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-projection/tests/unit/transport/test_signing_rsa.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5507,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-projection/tests/unit/trigger/data/gt01_btc_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 18024,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-projection/tests/unit/vault/test_keypairs_rsa.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 7211,
+   "path": "cache/p6-full-closure/p6-account-control-H2-20261105/logout-producer/implementation/uid/static-projection/tests/unit/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
   },
   {
    "bytes": 11644068,
@@ -184974,6 +187247,21 @@
   {
    "bytes": 2141,
    "path": "cache/p6-full-closure/p6-safebox-vault-production-binding-20261105/existing-ledger-guard/current-main-integration-20261105/current-arch6-both/summary.json",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 1663,
+   "path": "cache/p6-full-closure/p6-safebox-vault-production-binding-20261105/existing-ledger-guard/current-main-integration-20261105/opener-contract-remedy/native-remedy-7b5/router-pytest-B.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 1088,
+   "path": "cache/p6-full-closure/p6-safebox-vault-production-binding-20261105/existing-ledger-guard/current-main-integration-20261105/opener-contract-remedy/native-remedy-7b5/router-result.json",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 1605,
+   "path": "cache/p6-full-closure/p6-safebox-vault-production-binding-20261105/existing-ledger-guard/current-main-integration-20261105/opener-contract-remedy/native-remedy-7b5/summary.json",
    "reason": "possible secret (secret assignment)"
   },
   {
@@ -219405,9 +221693,15 @@
    "bytes": 0,
    "path": "cache/verify/__pycache__/",
    "reason": "excluded directory"
+  },
+  {
+   "bytes": 131379,
+   "path": "claude-memory/project_pr-workflow.md",
+   "reason": "ChangedWhileReadingError"
   }
  ],
  "wip_refs": [
+  "sync-wip/win-naji/claude/p5-h3-containment",
   "sync-wip/win-naji/fix-e45-14",
   "sync-wip/win-naji/fix-e6e8-15",
   "sync-wip/win-naji/wf_cdbf6774-8c9-8",
@@ -219417,7 +221711,7 @@
  "worktrees": [
   {
    "branch": "main",
-   "commit": "57a24c86182503ac809473105ef68b56c5b035f3",
+   "commit": "8523e0239935d1764e0d5415287c1fdfab13a8a4",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO"
   },
@@ -219471,7 +221765,7 @@
   },
   {
    "branch": "codex/p5-admin-read-isolation",
-   "commit": "b44e8a8ddf4d56aa71e950d6090a1c4d8c88294f",
+   "commit": "c1e80c0efb53b1322013209b21965006cc6d1864",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\admin-read-isolation"
   },
@@ -219550,7 +221844,7 @@
   {
    "branch": "claude/p5-h3-containment",
    "commit": "57bf4379f96e096283bfbc8b156bc671c52ab718",
-   "dirty": false,
+   "dirty": true,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-h3"
   },
   {
@@ -219741,7 +222035,7 @@
   },
   {
    "branch": "codex/p6-existing-ledger-startup",
-   "commit": "cb1a3e8538f6d50ac1a823d377173c19505cec34",
+   "commit": "3dffde31bc70e770c78497cec2af9e1b26a7b61d",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\existing-ledger-startup"
   },
@@ -219879,7 +222173,7 @@
   },
   {
    "branch": "claude/p6-attestd-runkinds",
-   "commit": "9eb067bf137fc8a87ea93c0ea14efe9932c7d9ef",
+   "commit": "6454973a421946cf0720980783e5acee5f98c9a4",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-attestd-runkinds"
   },
@@ -219903,7 +222197,7 @@
   },
   {
    "branch": "codex/p5-snapshot-replay-scope",
-   "commit": "38fb636a4c2d5215bc603742a20b89e3f559e450",
+   "commit": "a097d0b1908c81581cbaa7d1a9d1de5cdf2d301c",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\snapshot-replay-scope"
   },
@@ -219927,19 +222221,19 @@
   },
   {
    "branch": "worktree-wf_00fd4d25-c0e-1",
-   "commit": "07794af08902003da2aa0de2714ad94cf8fc0bda",
+   "commit": "5eb67b46e2f2ee23cd8994db1cc088a12f9697f5",
    "dirty": true,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_00fd4d25-c0e-1"
   },
   {
-   "branch": "worktree-wf_00fd4d25-c0e-2",
-   "commit": "07794af08902003da2aa0de2714ad94cf8fc0bda",
-   "dirty": true,
+   "branch": "claude/p5-h2-recovery",
+   "commit": "12b43a8eac40dca8a0ac517bb349e52440f57b3c",
+   "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_00fd4d25-c0e-2"
   },
   {
-   "branch": "worktree-wf_00fd4d25-c0e-3",
-   "commit": "72a0c352a1810bb28bbf0645a7a97670ea9a7f81",
+   "branch": "claude/p5-h4-drift",
+   "commit": "d83020876f16a8a07aab995eeb0f60b27f15b9d9",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_00fd4d25-c0e-3"
   },
@@ -220424,6 +222718,12 @@
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_3c971b1f-27b-8"
   },
   {
+   "branch": "claude/p5-si5-gate-h1",
+   "commit": "c4da6254c75d0bbde23a1c062797ad6382429a28",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_463e8f78-619-1"
+  },
+  {
    "branch": "claude/p5-si5-gate",
    "commit": "a31abf790c6ba6a0a4c38d3ffc9b1c1bef41e65f",
    "dirty": false,
@@ -220716,6 +223016,12 @@
    "commit": "08123bba069b539d1c9250dff45aaf38181a9bb4",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_cdbf6774-8c9-9"
+  },
+  {
+   "branch": "claude/p5-si8-page",
+   "commit": "bb16e0168be1bf4a162f5db980b2286c8d4861bd",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_e06817c7-b00-1"
   },
   {
    "branch": "si5-gate-work",

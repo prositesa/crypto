@@ -1,0 +1,45 @@
+{
+  "verdict": "CLOSED_BOUNDED_SOURCE_REVIEW_ZERO_FINDINGS; NATIVE_PENDING",
+  "goal": "Legitimate existing-ledger read-only observer opener architecture fixture adaptation only",
+  "base": "cb1a3e8538f6d50ac1a823d377173c19505cec34",
+  "candidate_sha256": "097a4a0d5eb96cc290e2f318890c0b390c5b2615fc9c7bbd1f4b50ae3eea51bb",
+  "original_sha256": "faff7d51661d8dd2577636df24418a54ba8b3135f31528e275da2bd25c44d5bb",
+  "SOURCE_READY_sha256": "f7c8186a5154994b8d16f2be7e3e48c5062e0145484127494baefafe7aa0210e",
+  "FREEZE_sha256": "a3a73c9ecd975dc7a5f459fb412c9f171d2eca2a07ff0fec7cea5c27df8a285c",
+  "manifest_all_exact": {
+    "files\\tests\\unit\\store\\test_single_writer.py": true,
+    "originals\\tests\\unit\\store\\test_single_writer.py": true,
+    "SOURCE_READY.json": true,
+    "AST_PROOF.json": true,
+    "candidate.patch": true,
+    "ruff-intended-final.json": true,
+    "mypy-final.json": true
+  },
+  "original_git_blob_exact": true,
+  "old_function_class_count": 21,
+  "unchanged_old_function_class_count": 20,
+  "only_changed_old_function": [
+    "test_the_safe_box_opens_exactly_its_pinned_own_databases"
+  ],
+  "findings": [],
+  "reasoning": [
+    "Actual frozen ledger contains original Ledger writer plus observe_existing_ledger native mode=ro URI connection under closing, query_only ON plus verified readback, WAL requirement, BEGIN/ROLLBACK. Count two reflects genuine own-sbox read observer, not another financial writer or core database allowance.",
+    "Scanner API and production source untouched. Strict opener-count equality retained; original wrong-count/core-package/core.db/Store-import controls adapted to legitimate two, additional wrong-one/third-opener/market.db negatives strengthen scope.",
+    "Every old runtime writer lock, tamper, dash write/checkpoint and helper AST retained exactly. No budget, timeout, payload, assertion or production policy relaxation.",
+    "Seven new source mutants pin explicit URI read-only, URI interpretation, autocommit transaction mode, query-only, read BEGIN, rollback and closing ownership. Appropriate bounded architecture-source assurance; exact AST shape intentionally brittle and is not independent native SQLite behavior proof. It does not claim arbitrary control-flow/alias/dead-code equivalence detection."
+  ],
+  "literal_scope": [
+    "tests/unit/store/test_single_writer.py::test_only_the_store_opens_databases",
+    "tests/unit/store/test_single_writer.py::test_the_safe_box_opens_exactly_its_pinned_own_databases",
+    "tests/unit/store/test_single_writer.py::test_the_existing_ledger_observer_pins_native_read_only_controls",
+    "tests/unit/store/test_single_writer.py::test_the_existing_ledger_observer_refuses_control_mutants"
+  ],
+  "new_cases": 8,
+  "native_executed_by_reviewer": false,
+  "acceptance_limits": [
+    "Actual full gate RED five/logff7 preserved; correcting architecture expectation does not upgrade gate.",
+    "CP3 inner DB_WRITE_FAILED cause UNKNOWN remains separate, not repaired or attributed.",
+    "Meaningful changed/failed architecture scope and current required full gates/source identity/independent final review/verified merge remain required.",
+    "No full Phase6/P0/Root binding or deployment acceptance."
+  ]
+}

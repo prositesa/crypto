@@ -1,0 +1,13 @@
+deploy\router\brain_account_operations.py:415:5: complex-structure: `retained_operation` is too complex (14 > 12)
+deploy\router\brain_account_operations.py:415:5: too-many-branches: Too many branches (14 > 12)
+deploy\router\brain_account_operations.py:892:29: raise-within-try: Abstract `raise` to an inner function
+deploy\router\brain_account_operations.py:935:24: blind-except: Do not catch blind exception: `BaseException`
+deploy\router\brain_account_operations.py:1034:9: too-many-branches: Too many branches (13 > 12)
+deploy\router\brain_account_operations.py:1138:25: unused-unpacked-variable: Unpacked variable `terminal` is never used
+deploy\router\brain_root_policy.py:1517:52: magic-value-comparison: Magic value used in comparison, consider replacing `0o444` with a constant variable
+deploy\router\brain_root_policy.py:1524:18: private-member-access: Private member accessed: `_directory_identity`
+deploy\router\brain_root_policy.py:1524:64: private-member-access: Private member accessed: `_directory_identity`
+deploy\router\brain_root_policy.py:1526:17: unused-noqa: [*] Unused `noqa` directive (unused: `SLF001`)
+deploy\router\brain_root_policy.py:1532:9: too-many-statements: Too many statements (52 > 50)
+Found 11 errors.
+[*] 1 fixable with the `--fix` option (1 hidden fix can be enabled with the `--unsafe-fixes` option).

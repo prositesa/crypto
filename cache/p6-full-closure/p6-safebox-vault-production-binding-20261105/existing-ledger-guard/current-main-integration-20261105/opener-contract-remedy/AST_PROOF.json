@@ -1,0 +1,16 @@
+{
+  "original_sha256": "faff7d51661d8dd2577636df24418a54ba8b3135f31528e275da2bd25c44d5bb",
+  "candidate_sha256": "097a4a0d5eb96cc290e2f318890c0b390c5b2615fc9c7bbd1f4b50ae3eea51bb",
+  "all_old_function_class_AST_exact_except": [
+    "test_the_safe_box_opens_exactly_its_pinned_own_databases"
+  ],
+  "exact_unchanged_function_class_count": 20,
+  "original_scanner_API_unchanged": true,
+  "original_runtime_tests_and_assertions_exact_AST": true,
+  "adapted_pin_test": "Only ledger planted count1->2 and rejected2->3; core-package/core.db/Store-import controls preserved at legitimate2. Added wrong1, actual scanned third connection, and market.db rejection. All loop/assertion strict equality unchanged.",
+  "new_controls": "Native observer source AST requires exact closing(sqlite3.connect(path.as_uri()+?mode=ro,uri=True,isolation_level=None)) and ordered query_only ON/check,journal_mode,BEGIN,ROLLBACK calls. Seven independent writable/transaction/ownership mutants rejected. This is architecture-source assurance, NOT native runtime evidence.",
+  "reserved_parametrize_request": false,
+  "added": 86,
+  "deleted": 7,
+  "whole_test_lines": 464
+}

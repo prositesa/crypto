@@ -1,0 +1,69 @@
+{
+  "status": "FULL_GATE_RED_READONLY_DIAGNOSIS",
+  "head": "cb1a3e8538f6d50ac1a823d377173c19505cec34",
+  "manifest_sha256": "e01d70165d8340b00f3ce2c22f08804c10ca51e4d63df60521fa679a8baa4b6c",
+  "archive_sha256": "306dc49dcb370f6f560ced19d559665df8d69eb137d1f5281422a4b258efb479",
+  "all_frozen_files_verified": 2054,
+  "receipt": {
+    "head": "cb1a3e8538f6d50ac1a823d377173c19505cec34",
+    "exit": 1,
+    "source_unchanged": true,
+    "log_sha256": "ff7c48ebd23c74cf4f066bb566edd82633bfeda14d926ce24e648e5c5f9f38fd",
+    "acceptance_exit": 1
+  },
+  "raw_log_pins": {
+    "failures.json": "d371d23526a6cc77de2ae1da051888639f67a741d4dc9455a9eeb62cb44ecd59",
+    "observed-results.json": "2ce3b7ce9e27ebe23be38fb298ddb46dbf524cdd1e4c4e6a27034c2411639ab6",
+    "pytest-A.log": "0cd363cb4c8d3baf0dcb3e0cc910547d34336860597e110112325bf6d71d80fa",
+    "pytest-B.log": "eee11a1e81b87a71876daee1d34943f2da75dccaf4ad75da46657c7ea5923311",
+    "summary.json": "3ac02b9b1dc9e9ab2d30f99a3b256e2bc6cdf22f59ee20e3126f2cd26ec8aca1",
+    "tools.log": "0fedd10c07bf59cf91780de3707ff06c86c94a76ecab318ee409f33184570078"
+  },
+  "counts": {
+    "A": "47512PASS2FAIL+documentedskip",
+    "B": "47511PASS3FAIL+documentedskip"
+  },
+  "architecture_cause": "Both legs: ledger.py new observe_existing_ledger sqlite3.connect at182 + original Ledger.__init__ connect at210 =2. tests/unit/store/test_single_writer.py SAFE_BOX_OWN_DATABASE_OPENERS pins exactly1 at60. Entire exemption refuses both at97; exact pinned opener assertion at121 separately fails2!=1. Deterministic stale integration contract, not TW1 hash failure.",
+  "TW1_verified_rows": [
+    {
+      "path": "src/trader_safebox/ledger.py",
+      "kind": "FILE",
+      "sha256": "c727638145c476131ea6d1270a3fe9be3e65bf5d353a6fc3ba9f19860c797829"
+    },
+    {
+      "path": "src/trader_safebox/sbx.py",
+      "kind": "FILE",
+      "sha256": "252595e88e05d42d0337ff044b204fc22dfeeafdb7795c237ce2e772ea4879c7"
+    },
+    {
+      "path": "tests/safebox/test_existing_state_startup.py",
+      "kind": "FILE",
+      "sha256": "4ac4ae30dbde404680bc44a1b000383231ce56bf42a09fb816579a32b27e0f56"
+    }
+  ],
+  "CP3": {
+    "cause": "UNKNOWN",
+    "observed": "B CP-3-host-reboot: before expected SimulatedCrash, submit->_handoff->dispatch->claim_sent->DbJournal._io raises masked DB_WRITE_FAILED at journal_db.py101. Original exception/timing unavailable.",
+    "limits": "No evidence proving timeout/environment/reboot-invariant defect or relation to new ledger observer. A PASS or focused nonreproduction never upgrades wholeRED."
+  },
+  "next_narrow_goal": {
+    "owner": "Root claim PR106 architecture companion before edits",
+    "lease": [
+      "tests/unit/store/test_single_writer.py"
+    ],
+    "proposal": "Exact own-ledger two-opener pin plus explicit readonly-observer shape control. Keep exact counts and wrong-package/core.db/market.db/Store-import/extra-opener negatives. Original planted1 accepted/2 refused assertions require reviewed corresponding count adaptation; do not blindly flip only constant. No generic SafeBox exemption or production refactor hiding opener.",
+    "extra_scanner_path": "tests/unit/store/opener_scan.py ONLY if separately leased and needed; no automatic extension.",
+    "TW1_change_needed": false,
+    "CP3_next": "Root-owned original-exception diagnostic at real Writer.call/DbJournal boundary if no existing receipt exposes cause; no raised wait/budget or changed assertions.",
+    "native": "Affected single_writer only after actual reviewed delta; CP3 only concrete diagnostic scope; authoritative fullgate remains required."
+  },
+  "critical_pins": {
+    "src/trader_safebox/ledger.py": "c727638145c476131ea6d1270a3fe9be3e65bf5d353a6fc3ba9f19860c797829",
+    "src/trader_safebox/data/MANIFEST.toml": "54773a0f5a251543723f8c575967ceb82eb7380cba75d6ad34a77c1e4bec85b6",
+    "tests/unit/store/test_single_writer.py": "faff7d51661d8dd2577636df24418a54ba8b3135f31528e275da2bd25c44d5bb",
+    "tests/unit/store/opener_scan.py": "5aa88fa39b8c7022ce941a23b374f4ca614d9120ff944b87c740e44431e45916",
+    "tests/unit/execution/test_crash_points.py": "a1f09e15f18336f06636f2534d8b09a2e4eeb160cb1766602794cb644a45ca3c",
+    "src/trader/store/journal_db.py": "b830f34faf0b43bcb6e16a703e7bbf667ec3931bd746fad2d643dd29b2008226"
+  },
+  "no_source_tests_HEAD_Handoff_changes": true
+}

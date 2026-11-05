@@ -1,0 +1,81 @@
+{
+ "label": "P6-LEDGER-CURRENT-FULL-R1",
+ "run": "run-0001",
+ "head": "unknown",
+ "image": {
+  "tag": "trader-linux-test:c4c2f8cdce5c",
+  "id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+ },
+ "locks": {
+  "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+  "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+ },
+ "policy": {
+  "mode": "strict",
+  "allowed_nonwindows_skips": {
+   "router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": [
+    "tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_5_ms_p99_and_6_ms_p999"
+   ]
+  }
+ },
+ "containers": {
+  "tools": {
+   "started_utc": "2026-11-05T14:10:40.802590+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 253048,
+   "durations": {
+    "snapshot": 78.0,
+    "install": 4.2,
+    "ruff-check": 0.5,
+    "ruff-format": 0.2,
+    "mypy": 4.0,
+    "lint-imports": 3.1,
+    "lock-verify": 0.5
+   }
+  },
+  "pytest-B": {
+   "started_utc": "2026-11-05T13:53:37.170474+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 1376812,
+   "durations": {
+    "snapshot": 28.2,
+    "install": 3.0,
+    "pytest-B": 8614.8
+   }
+  },
+  "pytest-A": {
+   "started_utc": "2026-11-05T14:13:19.002400+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 1370892,
+   "durations": {
+    "snapshot": 34.4,
+    "install": 3.5,
+    "pytest-A": 8642.2
+   }
+  }
+ },
+ "counts": {
+  "pytest-B": {
+   "failed": 3,
+   "passed": 47511,
+   "skipped": 1
+  },
+  "pytest-A": {
+   "failed": 2,
+   "passed": 47512,
+   "skipped": 1
+  }
+ },
+ "verdict": "RED",
+ "findings": [
+  "new pytest failed in leg B: tests/unit/execution/test_crash_points.py::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-3-host-reboot]",
+  "new pytest failed in leg A: tests/unit/store/test_single_writer.py::test_only_the_store_opens_databases",
+  "new pytest failed in leg B: tests/unit/store/test_single_writer.py::test_only_the_store_opens_databases",
+  "new pytest failed in leg A: tests/unit/store/test_single_writer.py::test_the_safe_box_opens_exactly_its_pinned_own_databases",
+  "new pytest failed in leg B: tests/unit/store/test_single_writer.py::test_the_safe_box_opens_exactly_its_pinned_own_databases"
+ ],
+ "notes": []
+}

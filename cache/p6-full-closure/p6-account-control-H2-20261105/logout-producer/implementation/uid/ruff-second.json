@@ -1,0 +1,62 @@
+[
+  {
+    "path": "tests/unit/brain/test_account_operation_control.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "tests/safebox/attestd/test_account_execution.py",
+    "exit": 1,
+    "output": "unnecessary-collection-call: Unnecessary `dict()` call (rewrite as a literal)\n  --> tests\\safebox\\attestd\\test_account_execution.py:38:32\n   |\n37 |   def operation(**changes: object) -> wire.AccountOperationRequest:\n38 |       value: dict[str, object] = dict(\n   |  ________________________________^\n39 | |         provider_id=\"codex_cli\",\n40 | |         account_id=ACCOUNT,\n41 | |         request_id=\"unit-logout\",\n42 | |         purpose=\"LOGOUT\",\n43 | |         operation_id=\"a\" * 64,\n44 | |         admin_record_hash=\"b\" * 64,\n45 | |         intent_record_hash=\"c\" * 64,\n46 | |         publication_record_hash=\"d\" * 64,\n47 | |         context_sha256=\"e\" * 64,\n48 | |         start_nonce=\"f\" * 32,\n49 | |         boot_id=BOOT,\n50 | |         time_namespace=\"time:[123]\",\n51 | |         issued_mono_ns=1,\n52 | |         expires_mono_ns=wire.MAX_NS,\n53 | |     )\n   | |_____^\n54 |       value.update(changes)\n55 |       return wire.decode_request(\n   |\nhelp: Rewrite as a literal\n\npytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception\n   --> tests\\safebox\\attestd\\test_account_execution.py:207:24\n    |\n205 | def test_actual_wrong_native_uid_is_refused_before_core_directory_or_socket_io() -> None:\n206 |     assert os.getresuid() != (1120, 1120, 1120)\n207 |     with pytest.raises(ValueError):\n    |                        ^^^^^^^^^^\n208 |         asyncio.run(AccountCoreRpc(SystemClock(), frame_timeout_ms=1000).current(operation()))\n    |\n\nFound 2 errors.\nNo fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).\n"
+  },
+  {
+    "path": "src/trader_safebox/attestd/account_core_rpc.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "src/trader_safebox/attestd/account_execution.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "src/trader_safebox/attestd/account_protocol.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "src/trader_safebox/attestd/helper_client.py",
+    "exit": 1,
+    "output": "raise-within-try: Abstract `raise` to an inner function\n    --> src\\trader_safebox\\attestd\\helper_client.py:1414:17\n     |\n1412 |             self._check(cleanup=True)\n1413 |             if row[\"cleanup\"] == \"UNCONFIRMED\":\n1414 |                 raise HelperHeldError(\"account operation Root cleanup unconfirmed\")\n     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1415 |             if row[\"disposition\"] == \"COMPLETED\" and self._last >= self._deadline:\n1416 |                 raise HelperHeldError(\"account operation completed beyond original deadline\")\n     |\n\nraise-within-try: Abstract `raise` to an inner function\n    --> src\\trader_safebox\\attestd\\helper_client.py:1416:17\n     |\n1414 |                 raise HelperHeldError(\"account operation Root cleanup unconfirmed\")\n1415 |             if row[\"disposition\"] == \"COMPLETED\" and self._last >= self._deadline:\n1416 |                 raise HelperHeldError(\"account operation completed beyond original deadline\")\n     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1417 |             if not self.client._identity_owner_current(self._generation):\n1418 |                 raise HelperHeldError(\"account operation native owner retired\")\n     |\n\nprivate-member-access: Private member accessed: `_identity_owner_current`\n    --> src\\trader_safebox\\attestd\\helper_client.py:1417:20\n     |\n1415 |             if row[\"disposition\"] == \"COMPLETED\" and self._last >= self._deadline:\n1416 |                 raise HelperHeldError(\"account operation completed beyond original deadline\")\n1417 |             if not self.client._identity_owner_current(self._generation):\n     |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1418 |                 raise HelperHeldError(\"account operation native owner retired\")\n1419 |             identity = await self.client.measure()\n     |\n\nraise-within-try: Abstract `raise` to an inner function\n    --> src\\trader_safebox\\attestd\\helper_client.py:1418:17\n     |\n1416 |                 raise HelperHeldError(\"account operation completed beyond original deadline\")\n1417 |             if not self.client._identity_owner_current(self._generation):\n1418 |                 raise HelperHeldError(\"account operation native owner retired\")\n     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1419 |             identity = await self.client.measure()\n1420 |             self._check(cleanup=True)\n     |\n\nraise-within-try: Abstract `raise` to an inner function\n    --> src\\trader_safebox\\attestd\\helper_client.py:1422:17\n     |\n1420 |             self._check(cleanup=True)\n1421 |             if (identity.boot_id, identity.time_namespace) != self._domain:\n1422 |                 raise HelperHeldError(\"account operation native Clock domain changed\")\n     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1423 |             public = {\n1424 |                 **row,\n     |\n\nprivate-member-access: Private member accessed: `_account_results`\n    --> src\\trader_safebox\\attestd\\helper_client.py:1431:44\n     |\n1429 |                 self.request.provider_id, account_wire.canonical(public)\n1430 |             )\n1431 |             if self.request.provider_id in self.client._account_results:\n     |                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1432 |                 raise HelperHeldError(\"account operation prior completion retained\")\n1433 |             self.client._account_results[self.request.provider_id] = result\n     |\n\nraise-within-try: Abstract `raise` to an inner function\n    --> src\\trader_safebox\\attestd\\helper_client.py:1432:17\n     |\n1430 |             )\n1431 |             if self.request.provider_id in self.client._account_results:\n1432 |                 raise HelperHeldError(\"account operation prior completion retained\")\n     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1433 |             self.client._account_results[self.request.provider_id] = result\n1434 |             self._complete = True\n     |\n\nprivate-member-access: Private member accessed: `_account_results`\n    --> src\\trader_safebox\\attestd\\helper_client.py:1433:13\n     |\n1431 |             if self.request.provider_id in self.client._account_results:\n1432 |                 raise HelperHeldError(\"account operation prior completion retained\")\n1433 |             self.client._account_results[self.request.provider_id] = result\n     |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1434 |             self._complete = True\n1435 |         except BaseException:\n     |\n\nFound 8 errors.\n"
+  },
+  {
+    "path": "src/trader_safebox/attestd/protocol.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "src/trader_safebox/attestd/runtime.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "src/trader_safebox/attestd/server.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "src/trader_safebox/attestd/spawn_profile.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "src/trader_harness/supervisor/account_control.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "src/trader_harness/supervisor/control_worker.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  }
+]

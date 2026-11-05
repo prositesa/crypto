@@ -1,0 +1,7 @@
+Command (gate image trader-linux-test:c4c2f8cdce5c, worktree wf_00fd4d25-c0e-2 at daf307e45 mounted read-only at /work):
+python -I /defects/ej_unterminated_row_append.py /work
+before the reopen: verified=True torn_tail=False rows=4 replay_halted=False
+after the append: claim_sent(c)=True verified=False problems=['EJ_CHAIN_BREAK', 'EJ_INVALID_ROW'] replay_halted=True
+marked sent: a=True b=False c=True
+DEFECT H2-D1: appended onto an unterminated row; durable sends no longer read sent
+EXIT=1

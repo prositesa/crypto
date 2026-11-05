@@ -1,0 +1,76 @@
+{
+ "label": "P6-LEDGER-CURRENT-FULL-R1",
+ "run": "run-0001",
+ "head": "unknown",
+ "failures": [
+  {
+   "id": "tests/unit/execution/test_crash_points.py::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-3-host-reboot]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "17c43ab4c814de78170380dd0b2e072793fa86fc587002a2c8d97ff86b3ad948",
+   "lines": [
+    "E           trader_domain.exec_journal.SinkFailureError: DB_WRITE_FAILED"
+   ]
+  },
+  {
+   "id": "tests/unit/store/test_single_writer.py::test_only_the_store_opens_databases",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "02d71b53adeb5a61f9daa3215eec31960b15b05019876a7b1b6c68eab9b85f81",
+   "lines": [
+    "E       AssertionError: assert ['src/trader_safebox/ledger.py:N sqlite3.connect', 'src/trader_safebox/ledger.py:N sqlite3.connect'] == []",
+    "E",
+    "E         Left contains 2 more items, first extra item: 'src/trader_safebox/ledger.py:N sqlite3.connect'",
+    "E",
+    "E         Full diff:",
+    "E         - []",
+    "E         + [",
+    "E         +     'src/trader_safebox/ledger.py:N sqlite3.connect',",
+    "E         +     'src/trader_safebox/ledger.py:N sqlite3.connect',",
+    "E         + ]"
+   ]
+  },
+  {
+   "id": "tests/unit/store/test_single_writer.py::test_only_the_store_opens_databases",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "02d71b53adeb5a61f9daa3215eec31960b15b05019876a7b1b6c68eab9b85f81",
+   "lines": [
+    "E       AssertionError: assert ['src/trader_safebox/ledger.py:N sqlite3.connect', 'src/trader_safebox/ledger.py:N sqlite3.connect'] == []",
+    "E",
+    "E         Left contains 2 more items, first extra item: 'src/trader_safebox/ledger.py:N sqlite3.connect'",
+    "E",
+    "E         Full diff:",
+    "E         - []",
+    "E         + [",
+    "E         +     'src/trader_safebox/ledger.py:N sqlite3.connect',",
+    "E         +     'src/trader_safebox/ledger.py:N sqlite3.connect',",
+    "E         + ]"
+   ]
+  },
+  {
+   "id": "tests/unit/store/test_single_writer.py::test_the_safe_box_opens_exactly_its_pinned_own_databases",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "271e9e78b6fc6f7ddb7c2f46e9ae5aca68a89c7ed426b0ea2100d480e5478757",
+   "lines": [
+    "E           AssertionError: PosixPath('/work/src/trader_safebox/ledger.py')",
+    "E           assert 2 == 1",
+    "E            +  where 2 = len([Finding(line=210, what='sqlite3.connect'), Finding(line=182, what='sqlite3.connect')])",
+    "E            +    where [Finding(line=210, what='sqlite3.connect'), Finding(line=182, what='sqlite3.connect')] = find_openers('\"\"\"The sbox.db hash-chained ledger of events (task SI5, ledger.py).\\n\\nOwner document: .cache/si-design/PLAN.md 4.3 (\"ledger.py: the sbox.db hash chain\"), 4.18\\n    (sbox.db: WAL mode; state that must survive a power loss uses synchronous=FULL; latch\\n    SBOX_UNSTABLE inc"
+   ]
+  },
+  {
+   "id": "tests/unit/store/test_single_writer.py::test_the_safe_box_opens_exactly_its_pinned_own_databases",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "271e9e78b6fc6f7ddb7c2f46e9ae5aca68a89c7ed426b0ea2100d480e5478757",
+   "lines": [
+    "E           AssertionError: PosixPath('/work/src/trader_safebox/ledger.py')",
+    "E           assert 2 == 1",
+    "E            +  where 2 = len([Finding(line=210, what='sqlite3.connect'), Finding(line=182, what='sqlite3.connect')])",
+    "E            +    where [Finding(line=210, what='sqlite3.connect'), Finding(line=182, what='sqlite3.connect')] = find_openers('\"\"\"The sbox.db hash-chained ledger of events (task SI5, ledger.py).\\n\\nOwner document: .cache/si-design/PLAN.md 4.3 (\"ledger.py: the sbox.db hash chain\"), 4.18\\n    (sbox.db: WAL mode; state that must survive a power loss uses synchronous=FULL; latch\\n    SBOX_UNSTABLE inc"
+   ]
+  }
+ ]
+}

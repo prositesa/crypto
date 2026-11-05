@@ -1,0 +1,76 @@
+{
+ "label": "P6-PR48-HYGIENE-OLD-ARM",
+ "run": "run-0001",
+ "head": "unknown",
+ "schema": "linux-gate-observed-v1",
+ "pytest": [
+  {
+   "id": "tests/safebox/frozen/test_boundary.py::test_every_safe_box_file_matches_its_manifest_sha256",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "b094d55b3e56d4265703a8727fd0d62f9984af752d190b567fd513ae9dffbd75",
+   "lines": [
+    "E       AssertionError: MANIFEST.toml sha256 differs (path: actual sha256)",
+    "E       assert {'src/trader_safebox/attestd/helper_client.py': '8a515c868fc809962c1f5bf83ec0f8d798e01bb6487b55a25b3586cd639f7f8e', 'src/trader_safebox/attestd/server.py': 'f786ee058f6b9cbd410582d93a7fad8bb306705a9de56ab9d5bda2763dea79eb', 'tests/safebox/attestd/test_execution.py': 'e90f45a6fbd164b4d168cc80926d5626e4976e4c477a7222955072a03c0602c6', 'tests/safebox/attestd/test_server_output.py': '83",
+    "E",
+    "E         Left contains 4 more items:",
+    "E         {'src/trader_safebox/attestd/helper_client.py': '8a515c868fc809962c1f5bf83ec0f8d798e01bb6487b55a25b3586cd639f7f8e',",
+    "E          'src/trader_safebox/attestd/server.py': 'f786ee058f6b9cbd410582d93a7fad8bb306705a9de56ab9d5bda2763dea79eb',",
+    "E          'tests/safebox/attestd/test_execution.py': 'e90f45a6fbd164b4d168cc80926d5626e4976e4c477a7222955072a03c0602c6',",
+    "E          'tests/safebox/attestd/test_server_output.py': '835262707c8c7805fc4614fe0707142a1c041c4389e6dea6b2f19deb2ef1e596'}",
+    "E",
+    "E         Full diff:",
+    "E         - {}",
+    "E         + {",
+    "E         +     'src/trader_safebox/attestd/helper_client.py': '8a515c868fc809962c1f5bf83ec0f8d798e01bb6487b55a25b3586cd639f7f8e',",
+    "E         +     'src/trader_safebox/attestd/server.py': 'f786ee058f6b9cbd410582d93a7fad8bb306705a9de56ab9d5bda2763dea79eb',",
+    "E         +     'tests/safebox/attestd/test_execution.py': 'e90f45a6fbd164b4d168cc80926d5626e4976e4c477a7222955072a03c0602c6',",
+    "E         +     'tests/safebox/attestd/test_server_output.py': '835262707c8c7805fc4614fe0707142a1c041c4389e6dea6b2f19deb2ef1e596',",
+    "E         + }"
+   ]
+  },
+  {
+   "id": "tests/safebox/frozen/test_boundary.py::test_the_manifest_lists_exactly_the_safe_box_files",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "5f3cfa25f5667e746dae6d5fccb3805f92e36aba83368852780b0c659790344c",
+   "lines": [
+    "E       AssertionError: files missing from MANIFEST.toml",
+    "E       assert ['tests/safebox/attestd/test_backend_profile_held.py', 'tests/safebox/attestd/test_cancel_send_completion.py'] == []",
+    "E",
+    "E         Left contains 2 more items, first extra item: 'tests/safebox/attestd/test_backend_profile_held.py'",
+    "E",
+    "E         Full diff:",
+    "E         - []",
+    "E         + [",
+    "E         +     'tests/safebox/attestd/test_backend_profile_held.py',",
+    "E         +     'tests/safebox/attestd/test_cancel_send_completion.py',",
+    "E         + ]"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_container_checks.py::test_manifest_detects_changed_source_and_changed_build_artifact",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "3bb7a73a5646b9b3ba5ce4cb1c31eef4bcd4132f92894df8e464106e71be704d",
+   "lines": [
+    "E       AssertionError: assert 13 == 10",
+    "E        +  where 13 = len({'deploy/router/Dockerfile': 'b2c70bba7bf0ef43959341e03b923efd23fed1a0b3ed1895736736d88a5b39b0', 'deploy/router/.dockerignore': 'b2c70bba7bf0ef43959341e03b923efd23fed1a0b3ed1895736736d88a5b39b0', 'deploy/router/entrypoint.sh': 'b2c70bba7bf0ef43959341e03b923efd23fed1a0b3ed1895736736d88a5b39b0', 'deploy/router/sshd_config': 'b2c70bba7bf0ef43959341e03b923efd23fed1a0b3ed1895"
+   ]
+  }
+ ],
+ "mypy": [],
+ "skips": {
+  "B": {}
+ },
+ "skip_ids": {
+  "B": {}
+ },
+ "step_exits": {
+  "install-B": 0,
+  "pytest-B": 1,
+  "router:snapshot": 0,
+  "tree-B": 0,
+  "venv": 0
+ }
+}

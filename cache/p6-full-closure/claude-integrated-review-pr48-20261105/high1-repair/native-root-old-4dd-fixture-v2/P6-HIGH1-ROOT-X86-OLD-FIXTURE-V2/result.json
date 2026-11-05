@@ -1,0 +1,75 @@
+{
+  "head": "4dd235ac00421d0c41de40e06ccf7fef91d2163c",
+  "archive_sha256": "8e5a952a2fb9982e55057ee84dace931312606993ef30610eec1c66eac481732",
+  "file_count": 2265,
+  "all_git_blobs_match": false,
+  "source_basis": "OLD committed 4dd235ac + sole independently reviewed whole test fixture overlay. NOT a pure Git tree; all other2264 exact base bytes.",
+  "worktree_status_at_freeze": "",
+  "base_archive_sha256": "9a9e5a277241d308b0f7b5b4edf4460e6c42d2a782725e76a127d11c925f4511",
+  "base_manifest_sha256": "3a369136e2a859730355c4421183e4369f1c52661c38fda1e019f9774f21bf13",
+  "overlay": {
+    "tests/unit/deploy/test_brain_runner_release_access.py": {
+      "old": "044b210cacef89e99aeccc83b732dcd17fb3a974b91f244a0335e66851dd2be1",
+      "new": "275c16ed286d1e38aeb69ce6931c40405bc47c6f3b69b892037a509ff61dc7cc"
+    }
+  },
+  "production_unchanged": {
+    "deploy/router/supervisor_image.py": "76f81778225865f1ac3a1333518af6e2f06d957e8ea1de70f54c949ba07a551b",
+    "deploy/router/trader_release.py": "8e2f69938cc4574ab9ecc182762702d2b9e88ca47c8c68162988aa7214f88c9e"
+  },
+  "fixture_review_sha256": "c5be378eb7e5d0b897c7f6601dfc59e88108776c7b56dc51db731e87c46f51fd",
+  "claim": "PR48 7ac30e006; canonical main46878f790; Root baseline only",
+  "label": "P6-HIGH1-ROOT-X86-OLD-FIXTURE-V2",
+  "case": "runner-release-access",
+  "state": "RED_OR_UNQUALIFIED",
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "scope": "SUPPLEMENTAL_NATIVE_X86_ROOT_ONLY; no Router or phase/full-loader acceptance",
+  "command": [
+    "/opt/venv/bin/python",
+    "-I",
+    "-B",
+    "-c",
+    "import runpy,sys,tarfile,pathlib\nsys.dont_write_bytecode=True\nsys.path.insert(0,'/work')\nmodule,flag=sys.argv[1:3]\nsys.argv=[module,flag]\ntry:\n    runpy.run_module(module,run_name='__main__')\nfinally:\n    roots=[]\n    for prefix in ('trader-brain-release-recovery-','brain-image-fixture-','brain-root-policy-','trader-runner-release-access-'):\n        roots.extend(pathlib.Path('/run').glob(prefix+'*'))\n    with tarfile.open('/evidence/retained-fixtures.tar','w',format=tarfile.PAX_FORMAT) as archive:\n        for root in sorted(roots):\n            archive.add(root,arcname=root.name,recursive=True)\n",
+    "tests.unit.deploy.test_brain_runner_release_access",
+    "--root-native-release-access"
+  ],
+  "runner_script_sha256": "8b9285b66283c2a1a49a12e981080c22c9c1253680f87f9691871756bbb3115f",
+  "exit": 1,
+  "timed_out": false,
+  "seconds": 907.5103633999825,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "native": {
+    "started_utc": "2026-11-05T17:04:26.438387+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 75604,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 78.4,
+        "tail": "{\"files\": 2265, \"directories\": 184, \"skipped\": 0}",
+        "files": 2265,
+        "directories": 184,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.6,
+        "tail": "WARNING: The directory '/home/tester/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag."
+      },
+      "run": {
+        "exit": 1,
+        "seconds": 9.5,
+        "tail": ""
+      }
+    }
+  },
+  "report": {},
+  "qualified": false,
+  "log_sha256": "f6f1e50b72dc49f251faba08e3bc5b346b1f3189327fc69dfe831f465f54c7c2",
+  "retained": {
+    "retained-fixtures.tar": "76ff2e51585490d510493500e6b653eedb9a549fb8ca312777925409b83b0c20"
+  }
+}

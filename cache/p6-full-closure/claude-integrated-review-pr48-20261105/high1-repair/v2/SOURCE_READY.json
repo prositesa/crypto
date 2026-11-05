@@ -1,0 +1,38 @@
+{
+  "status": "FIXTURE_ONLY_SOURCE_STATIC_READY_NATIVE_UNRUN",
+  "scope": "ROOT_X86_DAC_ONLY",
+  "reason": "Actual original Root baseline failed public project-wheel qualification before DAC. It is NOT a causal EACCES result.",
+  "original_ready_sha256": "eafa6d89535d82ddb37dbb0dd11a39b4ae62d1c46d660ea87e334dd0859b839d",
+  "pins": {
+    "only_changed_function": "_native_bundle",
+    "all_other_module_AST_exact": true,
+    "all_assert_AST_exact_in_order": true,
+    "original_sha256": "044b210cacef89e99aeccc83b732dcd17fb3a974b91f244a0335e66851dd2be1",
+    "candidate_sha256": "275c16ed286d1e38aeb69ce6931c40405bc47c6f3b69b892037a509ff61dc7cc",
+    "production_candidates_byte_exact": {
+      "deploy/router/supervisor_image.py": "7d666a3089810918673186e5d22ca62bb10b904ce550d98ca4bfdff421c075da",
+      "deploy/router/trader_release.py": "409135c9bb46cbd0ace59029c08ab9446d654bdd73e76dd744b27a37f0bc1e26"
+    },
+    "selection_equivalence": "snapshot excludes inherited synthetic src/ fixture; adds every exact payload key under src/. Public qualify_project removes src/ and selects trader/trader_*: same payload mapping as unchanged wheel builder. Non-src pyproject/lock untouched. Source identity reconstructed with public snapshot_of and dirty=True/commit=None; unchanged pack_bundle performs all validations.",
+    "no_test_import_or_execution": true
+  },
+  "whole_test_lines": 330,
+  "original_ordinary_cases": 5,
+  "original_root_controls": 6,
+  "all_assertions_UID_groups_private_access_guards_unchanged": true,
+  "production_delta": null,
+  "static": {
+    "Ruff_check_and_format": 0,
+    "strict_mypy_three_file_context": 0
+  },
+  "preserved_failure": "BASELINE_FAILURE_PRESERVATION.json",
+  "next_native_plan": [
+    "Root adopts ONLY complete fixed test into old-production baseline; same public builders/Receiver/Target intact. Require actual expected EACCES at DAC boundary; bundle qualification failure remains unqualified.",
+    "Only after genuine old-production DAC RED, run same complete fixture with reviewed H1 production remedy; require real UID1133 groups1110 exec/import and private metadata/list denial."
+  ],
+  "limits": [
+    "No native execution performed by author.",
+    "Host-locked dependencies are explicitly fixture-populated with version/hash inventory; not full ARM Root receiver/package acceptance.",
+    "No production source, target tags, grants, budgets, receiver qualification or test oracles changed."
+  ]
+}

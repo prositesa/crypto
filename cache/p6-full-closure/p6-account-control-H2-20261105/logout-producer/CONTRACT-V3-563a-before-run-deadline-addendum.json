@@ -1,0 +1,1012 @@
+{
+  "contract_version": "FIRST_LITERAL_INTEROP_V3_EXISTING_CONTEXT_MOUNT_ROOT_REVIEW",
+  "status": "SOURCE_PROTOTYPE_NOT_ACCEPTED; FROZEN_FOR_ROOT_REVIEW_ONLY; IMPLEMENTATION_WAIT_ROOT_ACK_AND_INPUT_DISPOSITION",
+  "Root_preclaim": "57a24c861 original32; 8f8f4145a exact3 extensions =35",
+  "base_production_head": "9eb067bf137fc8a87ea93c0ea14efe9932c7d9ef",
+  "fixture_only_later_head": "d5d2b00ce adoptedR7/Safetyfixturechanges; production9ebunchanged, native/fullgatespending",
+  "effective_plan_hashes": {
+    ".cache/brain-design/PLAN.md": "c588a63edf99ea01bb27a813451f146785e800fd7e0fbd63a33059612b22cbdc",
+    ".cache/si-design/PLAN.md": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d",
+    "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe"
+  },
+  "plan_scope": "BrainB6/AM6/officiallogout+REMOVEafterlogout, LinuxL9/L10, SIcurrentP0factualamendment only; PA1selected/no newUIDgrant/key/vault. Accountswitching humanstarted/historykept/noautomaticrotation.",
+  "primitives": {
+    "types": {
+      "RequestId": "existingbrain_adminwire._RequestId: strictASCII [A-Za-z0-9][A-Za-z0-9_.-]{0,63}",
+      "AccountId": "existingacc_ ULID26 closed alphabet",
+      "ProviderId": "existingProviderId/UID_OF; compare to actual kernel peer/providerprofile",
+      "Sha256Hex": "strict lowercase[0-9a-f]{64}",
+      "Nonce": "strict lowercase[0-9a-f]{32}",
+      "MonoNs": "native strict int 0..MAX_INT64; same owned Clock/domain; never bool",
+      "UtcNs": "existingstrict UtcNs",
+      "Purpose": [
+        "LOGOUT",
+        "REMOVE"
+      ],
+      "Effect": [
+        "NONE_PROVEN",
+        "SIGNED_OUT",
+        "REMOVED",
+        "UNKNOWN"
+      ],
+      "Disposition": [
+        "COMPLETED",
+        "REFUSED",
+        "CANCELLED",
+        "UNKNOWN"
+      ],
+      "Cleanup": [
+        "NOT_STARTED",
+        "COMPLETE",
+        "UNCONFIRMED"
+      ],
+      "Reason": [
+        "OPERATION_NOT_CURRENT",
+        "ACCOUNT_BUSY",
+        "ACCOUNT_REFUSED",
+        "CONTEXT_REFUSED",
+        "REQUEST_REPLAYED",
+        "PROFILE_HELD",
+        "BUDGET_UNAVAILABLE",
+        "SIGNED_OUT_VERIFIER_UNAVAILABLE",
+        "OFFICIAL_LOGOUT_UNCAPTURED",
+        "NATIVE_IDENTITY_REFUSED",
+        "DEADLINE",
+        "CANCELLED",
+        "CLEANUP_UNCONFIRMED",
+        "EFFECT_UNKNOWN",
+        "ROOT_IO_REFUSED",
+        "JOURNAL_IO_REFUSED"
+      ]
+    },
+    "all_new_objects": "Strictrequiredfields/additionalPropertiesfalse; no boolasint; enumsclosed; keys/stringsboundedbyexistingtypes.",
+    "canonical": "Samecanonical_json ASCII sortedkeys/compactseparators, duplicate/NaN/floats/noncanonical refused. SHA256 canonicalbytesWITHOUTnewline forID/data; protectedcontextfile EXACTcanonicalbytes+ONEnewline, hashINCLUDESnewline.",
+    "framing": "Existing4byteBE length. Accountrequest/resultmetadata max8192 matchingexistingSTATUS/contextcap; current/claim/completeRPC max4096 matchingexistingCoreRPCcap. No capincrease. Rawprovideroutput remains ONLYexistingsealedFD4MiBstdout/256KiBstderr, neverCorejournal/response.",
+    "time": "Core actual native SAME Clock captures issued_mono_ns once after HUMAN intent eligibility and approved policy validation; expires_mono_ns=issued+account_operation_timeout_ms*1000000 with checked existing MonoNs range. One deadline covers queue/admission/logout/postlogout verification/optional deletion. All owners compare original deadline with native same boot/domain Clock, detect rollback across whole call; no reset, refresh, cleanup lending or automatic UNKNOWN retry. Existing cleanup/frame bounds only govern containment; expiry forbids further effects but never abandons reap.",
+    "digest_dependencies": {
+      "root_terminal_sha256": "SHA256(EXACT receivedcanonicalRootAccountOperationTerminalV1 body bytes). RootenvelopehasNOselfdigestfield. PublicResultcopiescorrelation/effect andincludesthisreceiveddigest; notanindependentproof.",
+      "result_sha256": "canonical_sha256(AccountOperationResultV1) afterRootenvelopedigest isknown; completionrecordhash iscomputedLATER andnotinsideResult.",
+      "root_claim_sha256": "ImmutableinitialRoot-ownedclaimrecordbytes digest; mutablephasehistory storedseparately/referencesthisstableclaim. Never hashafieldcontainingitsownhash."
+    }
+  },
+  "schemas": {
+    "AccountOperationRequestV1": {
+      "additionalProperties": false,
+      "required": [
+        "account_operation_version",
+        "action",
+        "provider_id",
+        "account_id",
+        "request_id",
+        "purpose",
+        "operation_id",
+        "admin_record_hash",
+        "intent_record_hash",
+        "publication_record_hash",
+        "context_sha256",
+        "start_nonce"
+      ],
+      "fields": {
+        "account_operation_version": "literal native int1",
+        "action": "literal RUN",
+        "provider_id": "ProviderId",
+        "account_id": "AccountId",
+        "request_id": "RequestId",
+        "purpose": "Purpose",
+        "operation_id": "Sha256Hex",
+        "admin_record_hash": "Sha256Hex",
+        "intent_record_hash": "Sha256Hex",
+        "publication_record_hash": "Sha256Hex",
+        "context_sha256": "Sha256Hex",
+        "start_nonce": "Nonce"
+      }
+    },
+    "AccountOperationCancelV1": {
+      "additionalProperties": false,
+      "required": [
+        "account_operation_version",
+        "action",
+        "provider_id",
+        "account_id",
+        "request_id",
+        "purpose",
+        "operation_id",
+        "admin_record_hash",
+        "intent_record_hash",
+        "publication_record_hash",
+        "context_sha256",
+        "start_nonce",
+        "reason"
+      ],
+      "fields": {
+        "account_operation_version": "literal native int1",
+        "action": "literal CANCEL",
+        "provider_id": "ProviderId",
+        "account_id": "AccountId",
+        "request_id": "RequestId",
+        "purpose": "Purpose",
+        "operation_id": "Sha256Hex",
+        "admin_record_hash": "Sha256Hex",
+        "intent_record_hash": "Sha256Hex",
+        "publication_record_hash": "Sha256Hex",
+        "context_sha256": "Sha256Hex",
+        "start_nonce": "Nonce",
+        "reason": "CANCELLED|DEADLINE|SESSION_ENDED|ACCOUNT_REVOKED"
+      }
+    },
+    "HelperTerminalV1": {
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "version",
+        "reason",
+        "wait_status",
+        "peak_rss_bytes",
+        "cleanup"
+      ],
+      "fields": {
+        "type": "literal helper.exit",
+        "version": "literal native int1",
+        "reason": "existinghelper terminal reason enum",
+        "wait_status": "existingvalidated rawterminal waitpid int",
+        "peak_rss_bytes": "existingbounded native RSS int",
+        "cleanup": "literal COMPLETE"
+      }
+    },
+    "PhaseReceiptV1": {
+      "additionalProperties": false,
+      "required": [
+        "phase",
+        "terminal",
+        "stdout_bytes",
+        "stderr_bytes",
+        "stdout_sha256",
+        "stderr_sha256",
+        "detector_id",
+        "detector_sha256",
+        "verdict"
+      ],
+      "fields": {
+        "phase": "LOGOUT|POST_LOGOUT_STATUS",
+        "terminal": "HelperTerminalV1",
+        "stdout_bytes": "existingstdout cap nativeint",
+        "stderr_bytes": "existingstderr cap nativeint",
+        "stdout_sha256": "Sha256Hex",
+        "stderr_sha256": "Sha256Hex",
+        "detector_id": "registeredRootverifier ID or null forLOGOUT",
+        "detector_sha256": "Sha256Hex or null forLOGOUT",
+        "verdict": "LOGOUT_COMMAND_COMPLETE|VERIFIED_SIGNED_OUT|UNKNOWN"
+      }
+    },
+    "AccountOperationResultV1": {
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "provider_id",
+        "account_id",
+        "request_id",
+        "purpose",
+        "operation_id",
+        "admin_record_hash",
+        "intent_record_hash",
+        "publication_record_hash",
+        "context_sha256",
+        "start_nonce",
+        "core_dispatch_claim_sha256",
+        "root_claim_id",
+        "root_claim_sha256",
+        "disposition",
+        "effect",
+        "cleanup",
+        "reason",
+        "phases",
+        "home_custody_sha256",
+        "home_outcome",
+        "root_terminal_sha256"
+      ],
+      "fields": {
+        "format": "literal brain.account-operation.result.v1",
+        "provider_id": "ProviderId",
+        "account_id": "AccountId",
+        "request_id": "RequestId",
+        "purpose": "Purpose",
+        "operation_id": "Sha256Hex",
+        "admin_record_hash": "Sha256Hex",
+        "intent_record_hash": "Sha256Hex",
+        "publication_record_hash": "Sha256Hex",
+        "context_sha256": "Sha256Hex",
+        "start_nonce": "Nonce",
+        "core_dispatch_claim_sha256": "Sha256Hex",
+        "root_claim_id": "Nonce|null (null only provenNOT_STARTED)",
+        "root_claim_sha256": "Sha256Hex|null (same rule)",
+        "disposition": "Disposition",
+        "effect": "Effect",
+        "cleanup": "Cleanup",
+        "reason": "Reason|null",
+        "phases": "tuple[PhaseReceiptV1], onlyLOGOUT thenPOST_LOGOUT_STATUS, no repeats",
+        "home_custody_sha256": "Sha256Hex|null; RootregisteredHOME identity, never callerpath",
+        "home_outcome": "UNCHANGED|REMOVED_VERIFIED|UNKNOWN",
+        "root_terminal_sha256": "Sha256Hex|null; canonicalgenuineRootenvelope digest, not standaloneauthority"
+      }
+    },
+    "AccountOperationContextV1": {
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "provider_id",
+        "account_id",
+        "request_id",
+        "purpose",
+        "operation_id",
+        "admin_record_hash",
+        "intent_record_hash",
+        "start_nonce",
+        "account_add_record_hash",
+        "human_device_id",
+        "boot_id",
+        "time_namespace",
+        "issued_mono_ns",
+        "expires_mono_ns",
+        "cli_version",
+        "tree_sha256",
+        "installation_sha256",
+        "budget_policy_sha256"
+      ],
+      "fields": {
+        "format": "literal brain.account-operation.context.v1",
+        "provider_id": "ProviderId",
+        "account_id": "AccountId",
+        "request_id": "RequestId",
+        "purpose": "Purpose",
+        "operation_id": "Sha256Hex",
+        "admin_record_hash": "Sha256Hex",
+        "intent_record_hash": "Sha256Hex",
+        "start_nonce": "Nonce",
+        "account_add_record_hash": "Sha256Hex",
+        "human_device_id": "existingDeviceId copiedfromactualHUMANrecord",
+        "boot_id": "existingqualifiedKernelbootUUID",
+        "time_namespace": "existingqualifiedtime:[inode]|kernel-global",
+        "issued_mono_ns": "MonoNs",
+        "expires_mono_ns": "MonoNs",
+        "cli_version": "existingVersionText fromactualcurrentinstallation",
+        "tree_sha256": "Sha256Hex actualmeasuredcurrentinstall",
+        "installation_sha256": "SHA exact admitted native providers.json bytes; retained evidence, fresh effective identity independently revalidated",
+        "budget_policy_sha256": "SHA canonical stable approved AccountOperationPolicyBodyV1; actual native publisher/reader ownership required"
+      }
+    },
+    "current_request": {
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "nonce",
+        "request"
+      ],
+      "fields": {
+        "format": "literal brain.account-operation.current.request.v1",
+        "nonce": "Nonce",
+        "request": "AccountOperationRequestV1"
+      }
+    },
+    "claim_request": {
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "nonce",
+        "request"
+      ],
+      "fields": {
+        "format": "literal brain.account-operation.claim.request.v1",
+        "nonce": "Nonce",
+        "request": "AccountOperationRequestV1"
+      }
+    },
+    "current_reply": {
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "nonce",
+        "request",
+        "account_add_record_hash",
+        "boot_id",
+        "time_namespace",
+        "issued_mono_ns",
+        "expires_mono_ns",
+        "runner_uid",
+        "cli_uid",
+        "cli_version",
+        "tree_sha256",
+        "installation_sha256",
+        "budget_policy_sha256",
+        "release",
+        "stage"
+      ],
+      "fields": {
+        "format": "literal brain.account-operation.current.reply.v1",
+        "nonce": "Nonce",
+        "request": "AccountOperationRequestV1",
+        "account_add_record_hash": "Sha256Hex",
+        "boot_id": "qualifiedbootUUID",
+        "time_namespace": "qualifieddomain",
+        "issued_mono_ns": "MonoNs",
+        "expires_mono_ns": "MonoNs",
+        "runner_uid": "exactUID_OFprovider+30",
+        "cli_uid": "exactUID_OFprovider",
+        "cli_version": "actualVersionText",
+        "tree_sha256": "actualSha256Hex",
+        "installation_sha256": "SHA exact admitted native providers.json bytes; retained evidence, fresh effective identity independently revalidated",
+        "budget_policy_sha256": "SHA canonical stable approved AccountOperationPolicyBodyV1; actual native publisher/reader ownership required",
+        "release": "existinggenuinecurrentrelease receiptDATA",
+        "stage": "PUBLISHED|DISPATCH_CLAIMED"
+      }
+    },
+    "claim_reply": {
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "nonce",
+        "request",
+        "core_dispatch_claim_sha256",
+        "current",
+        "claim_state"
+      ],
+      "fields": {
+        "format": "literal brain.account-operation.claim.reply.v1",
+        "nonce": "Nonce",
+        "request": "AccountOperationRequestV1",
+        "core_dispatch_claim_sha256": "Sha256Hex actualfsyncedACCOUNT_OPERATION DISPATCH_CLAIMED record",
+        "current": "AccountOperationCurrentV1",
+        "claim_state": "FRESH|RETAINED_IDENTICAL|UNKNOWN"
+      }
+    },
+    "completion_request": {
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "nonce",
+        "result"
+      ],
+      "fields": {
+        "format": "literal brain.account-operation.complete.request.v1",
+        "nonce": "Nonce",
+        "result": "AccountOperationResultV1"
+      }
+    },
+    "completion_reply": {
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "nonce",
+        "operation_id",
+        "result_sha256",
+        "completion_record_hash",
+        "state"
+      ],
+      "fields": {
+        "format": "literal brain.account-operation.complete.reply.v1",
+        "nonce": "Nonce",
+        "operation_id": "Sha256Hex",
+        "result_sha256": "Sha256Hex",
+        "completion_record_hash": "Sha256Hex actualfsyncedTERMINAL record",
+        "state": "COMMITTED|RETAINED_IDENTICAL|UNKNOWN"
+      }
+    },
+    "cancel_request": {
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "nonce",
+        "request",
+        "reason"
+      ],
+      "fields": {
+        "format": "literal brain.account-operation.cancel.request.v1",
+        "nonce": "Nonce",
+        "request": "AccountOperationRequestV1",
+        "reason": "CANCELLED|DEADLINE|SESSION_ENDED|ACCOUNT_REVOKED"
+      }
+    },
+    "cancel_reply": {
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "nonce",
+        "operation_id",
+        "state",
+        "root_cleanup"
+      ],
+      "fields": {
+        "format": "literal brain.account-operation.cancel.reply.v1",
+        "nonce": "Nonce",
+        "operation_id": "Sha256Hex",
+        "state": "REVOKED|RETAINED_REVOKED|UNKNOWN",
+        "root_cleanup": "literal NOT_ASSERTED"
+      }
+    },
+    "RootAccountOperationTerminalV1": {
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "provider_id",
+        "account_id",
+        "request_id",
+        "purpose",
+        "operation_id",
+        "admin_record_hash",
+        "intent_record_hash",
+        "publication_record_hash",
+        "context_sha256",
+        "start_nonce",
+        "core_dispatch_claim_sha256",
+        "root_claim_id",
+        "root_claim_sha256",
+        "disposition",
+        "effect",
+        "cleanup",
+        "reason",
+        "phases",
+        "home_custody_sha256",
+        "home_outcome"
+      ],
+      "fields": {
+        "format": "literal helper.account-operation.exit.v1",
+        "provider_id": "ProviderId",
+        "account_id": "AccountId",
+        "request_id": "RequestId",
+        "purpose": "Purpose",
+        "operation_id": "Sha256Hex",
+        "admin_record_hash": "Sha256Hex",
+        "intent_record_hash": "Sha256Hex",
+        "publication_record_hash": "Sha256Hex",
+        "context_sha256": "Sha256Hex",
+        "start_nonce": "Nonce",
+        "core_dispatch_claim_sha256": "Sha256Hex",
+        "root_claim_id": "Nonce|null (null only provenNOT_STARTED)",
+        "root_claim_sha256": "Sha256Hex|null (same rule)",
+        "disposition": "Disposition",
+        "effect": "Effect",
+        "cleanup": "Cleanup",
+        "reason": "Reason|null",
+        "phases": "tuple[PhaseReceiptV1], onlyLOGOUT thenPOST_LOGOUT_STATUS, no repeats",
+        "home_custody_sha256": "Sha256Hex|null; RootregisteredHOME identity, never callerpath",
+        "home_outcome": "UNCHANGED|REMOVED_VERIFIED|UNKNOWN"
+      }
+    },
+    "AccountOperationPolicyRowV1": {
+      "additionalProperties": false,
+      "required": [
+        "provider_id",
+        "runner_uid",
+        "cli_uid",
+        "cli_version",
+        "tree_pin_sha256",
+        "tree_sha256",
+        "purposes",
+        "account_operation_timeout_ms",
+        "logout_registration_sha256",
+        "verifier_registration_sha256"
+      ],
+      "fields": {
+        "provider_id": "ProviderId",
+        "runner_uid": "exact existing provider runner UID",
+        "cli_uid": "exact existing provider CLI UID",
+        "cli_version": "actual native observed VersionText",
+        "tree_pin_sha256": "approved Sha256Hex",
+        "tree_sha256": "actual native measured Sha256Hex",
+        "purposes": "unique ordered subset LOGOUT,REMOVE; empty means HELD",
+        "account_operation_timeout_ms": "strict native int1..300000; approved registration30000",
+        "logout_registration_sha256": "SHA canonical frozen approved logout registration; null if unavailable",
+        "verifier_registration_sha256": "SHA canonical frozen approved verifier registration; null if unavailable"
+      }
+    },
+    "AccountOperationPolicyBodyV1": {
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "release",
+        "providers"
+      ],
+      "fields": {
+        "format": "literal brain.account-operation.policy-body.v1",
+        "release": "exact existing release fields sv,seq,bundle_sha256,table_sha256,receipt_sha256",
+        "providers": "provider-ID sorted unique tuple[AccountOperationPolicyRowV1]; at most existing provider catalogue size"
+      }
+    },
+    "AccountOperationPolicyEnvelopeV1": {
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "boot_id",
+        "time_namespace",
+        "published_mono_ns",
+        "installation_projection_sha256",
+        "policy",
+        "policy_sha256"
+      ],
+      "fields": {
+        "format": "literal brain.account-operation.policy.v1",
+        "boot_id": "qualified native bootUUID",
+        "time_namespace": "qualified native time domain",
+        "published_mono_ns": "MonoNs actual Root native publication sample",
+        "installation_projection_sha256": "SHA exact current protected providers.json bytes",
+        "policy": "AccountOperationPolicyBodyV1",
+        "policy_sha256": "SHA canonical policy body bytes, not envelope/selfhash"
+      }
+    },
+    "AccountOperationVerifierRegistrationV1": {
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "provider_id",
+        "parser_id",
+        "status_argv",
+        "stream",
+        "signed_out_wait_status",
+        "capture_sha256",
+        "parser_source_sha256",
+        "cli_version",
+        "verdict"
+      ],
+      "fields": {
+        "format": "literal brain.account-operation.verifier.v1",
+        "provider_id": "ProviderId",
+        "parser_id": "CLAUDE_AUTH_STATUS_JSON_V1|CODEX_LOGIN_STATUS_TEXT_V1|GROK_MODELS_TEXT_V1",
+        "status_argv": "exact approved captured profile argv tuple, no caller override",
+        "stream": "STDOUT|STDERR",
+        "signed_out_wait_status": "Claude256/Codex256/Grok0; raw waitpid encoding, not exit code1",
+        "capture_sha256": "existing exact captured fixture SHA",
+        "parser_source_sha256": "actual approved installed Root verifier source SHA",
+        "cli_version": "exact captured/approved VersionText; mismatch HELD",
+        "verdict": "literal signed_in is False AND reason == NOT_SIGNED_IN"
+      }
+    },
+    "AccountOperationCurrentWitnessV1": {
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "request",
+        "account_add_record_hash",
+        "context_sha256",
+        "publication_record_hash",
+        "core_dispatch_claim_sha256",
+        "stage",
+        "boot_id",
+        "time_namespace",
+        "issued_mono_ns",
+        "expires_mono_ns",
+        "budget_policy_sha256",
+        "installation_sha256"
+      ],
+      "fields": {
+        "format": "literal brain.account-operation.current-witness.v1",
+        "request": "AccountOperationRequestV1 exact published request",
+        "account_add_record_hash": "Sha256Hex",
+        "context_sha256": "Sha256Hex exact protected context",
+        "publication_record_hash": "Sha256Hex actual fsynced publication",
+        "core_dispatch_claim_sha256": "Sha256Hex actual fsynced DISPATCH_CLAIMED; null only PUBLISHED",
+        "stage": "PUBLISHED|DISPATCH_CLAIMED|REVOKED|TERMINAL|UNKNOWN",
+        "boot_id": "qualified bootUUID",
+        "time_namespace": "qualified time domain",
+        "issued_mono_ns": "original MonoNs",
+        "expires_mono_ns": "original MonoNs",
+        "budget_policy_sha256": "stable semantic policy SHA",
+        "installation_sha256": "exact admitted installation evidence SHA"
+      }
+    },
+    "RootAccountOperationRequestV1": {
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "request",
+        "core_dispatch_claim_sha256"
+      ],
+      "fields": {
+        "format": "literal helper.account-operation.request.v1",
+        "request": "AccountOperationRequestV1",
+        "core_dispatch_claim_sha256": "Sha256Hex; exact protected current witness comparison mandatory"
+      }
+    }
+  },
+  "operation_identity": {
+    "canonical_ID_input": {
+      "format": "brain.account-operation.id.v1",
+      "purpose": "Purpose",
+      "provider_id": "ProviderId",
+      "account_id": "AccountId",
+      "request_id": "RequestId",
+      "admin_record_hash": "Sha256Hex",
+      "account_add_record_hash": "Sha256Hex"
+    },
+    "rule": "operation_id=canonical_sha256(exactabove). Stableacrossrestart; currentnativebinding separatelyincludesstart_nonce/intent/publication/context/installation/boot/domain. Do not deriveauthorityfromsyntax/hash alone. No fieldcycles: INTENThash notincludedinitsownID; contextcontainsINTENThash butnotowncontextSHA orlaterPUBLICATIONhash."
+  },
+  "native_authentication": {
+    "human": "ExistingportalUID1002+actualAdminActionV2/device/nativeHUMANBRAIN_ADMINrecordandactualjournalprefix; purpose/action/account/before+after/accountadd/request_idassociation checked beforepublication. Originalrecordschemaunchanged; newtypedoperationrecords carry requestid/completion.",
+    "currentRPC": "ExactnativeCoreUID1001server/attestdUID1120client onexistingprotectedendpoint, freshnonce/samepeer/EOF/currentrealRuntime+Journal+installation/Clock. CrossPID0allowedonlyexistingcrossboundaries. Claimack isCoredispatchrecord, NOTRootspawnorcleanup.",
+    "runner_attestd": "ExactactualUID113xprofile/nativeHELLO/startnonce plusactualuid1120peerbeforebytes, sameconnectionthroughEOF. No rawpeerUID/clock flagsfromrequest.",
+    "Root": "ExistingactualnativeUID0helper/UID1120attestd samebrainpositivePID, nativeCLOCK/pidfd/startticks/proc/ns/generation/custody checksmandatory. RootcontextCore1001protectedROmount exactcurrentpurpose; no STATUS/LOGINcontextborrow.",
+    "completion": "Only concreteattestd-ownedexecution cancallnativeUID1120complete withOwnedAccountOperationResult. Positiveeffect requiresgenuineRoot-bound terminal/phaseverification/EOF/cleanup. KnownNOT_STARTED refusal may bemintedONLYbyactual executionowner before ANYRootrequestbytes withinternalone-shotstate, never suppliedbool/flag; it cannotmarkAPPLIED/signedout/removal. DecodedDTO/hash/COMPLETEflag/runnerreportalone isnotauthority."
+  },
+  "states": {
+    "Core": [
+      "INTENT",
+      "PUBLISHED",
+      "DISPATCH_CLAIMED",
+      "REVOKED",
+      "TERMINAL",
+      "UNKNOWN"
+    ],
+    "Root": [
+      "CLAIMED",
+      "LOGOUT_STARTED",
+      "LOGOUT_FINISHED",
+      "VERIFY_STARTED",
+      "VERIFIED_SIGNED_OUT",
+      "DELETE_STARTED",
+      "HOME_REMOVED",
+      "TERMINAL",
+      "UNKNOWN"
+    ],
+    "consistency": [
+      "COMPLETED requirescleanupCOMPLETE andeffectSIGNED_OUTforLOGOUT orREMOVEDforREMOVE, actualregisteredverifier andRootphasehistory.",
+      "NONE_PROVEN onlyactualknownbeforeproviderexecution; anypossiblecredentialeffect withoutproof isUNKNOWN, evenprocesscleanupCOMPLETE.",
+      "CANCELLED maycarrytruthfullateSIGNED_OUT/REMOVEDwithcleanupCOMPLETE forhistory/debtretirement, nevernewadmission/activation/APPLIEDafterrevocation.",
+      "REFUSED isactualknownNOT_STARTED; missingdependency/unsupportedprofile neverconstructedpositiveack.",
+      "REMOVED_VERIFIED requirespurposeREMOVE +realverifiedsignout+exactHOMEabsence/custodytombstone; missingHOMEbeforeoperation nevernewsuccess.",
+      "UNCONFIRMEDcleanup impliesnotCOMPLETED; physicaleffecttruthandlocalcontrolrevocation remainseparate.",
+      "Coreclaim_stateFRESH isrequired before anynewRoot request. RETAINED_IDENTICAL permitsretainedcompletionlookupONLY, neverre-executeunknownoperation.",
+      "REFUSED/UNKNOWN requirefixedReason; successfulCOMPLETED hasreasonnull. Nativephaseexitscanbenonzeroaccordingtoactualregistered signedoutdetector, no synthesizedoverall rawwaitstatus0.",
+      "Before anylogout/probe/delete require sharedSlotPool/providerinterlock AND actualRootaccount/HOMElease exclusivity/currentcustody. Inflight matchingCLIcleanup unknown=>HELD; never inferRootcleanupfromemptyinmemoryslot, killanunrelatedcall/provider or deleteHOMEinuse. Localrevocationcan happenimmediately, no physicalsuccessuntilnativeeffectproof."
+    ]
+  },
+  "ordering": [
+    "Authenticatehumanrequest; fsyncoriginalBRAIN_ADMIN; appendstrictACCOUNT_OPERATION INTENT carryingactualrequest_id/adminrecord/accountaddlineage; recomputeactualjournalprefix (REMOVEtargetnotcurrent/waiting).",
+    "Publishprotectedpurposecontext; appendPUBLISHEDrecord withexactcontextSHA/publicationidentity+actualbudgetpolicySHA BEFOREqueue. Contextdoesnotcontainlaterpublicationrecordhash(avoidhashcycle). PublicationIO/recordfailure revokesexport/failsclosed, noeffects.",
+    "Corelocalrevoke/status/canary/invocationeligibility closes beforeawait; accountoperationbusyfencesconcurrentactivate/newlogin/otherremove. ReplyDEFERRED; nativecompletionquery exposesactualterminaloutcome later, not APPLIEDphysicalsuccess.",
+    "RunnernewcorrelatedRUN\u2192attestd; actualcurrentRPC validatespendingrealnativejournal/currentinstallation/context. Coreclaim fsyncsDISPATCH_CLAIMED beforeRootrequest; noRootspawnproofasserted.",
+    "RootindependentlyrereadsprotectedCorecontext/nativecurrentbinding andactualregisteredHOME; durableRootone-shotclaim BEFOREchildgrant. Revalidatecurrentcontext/Clock/ownedHOMEbeforeeachphase. Capturedprofileonly, menuunsupportedheld. Existingmatchingcall/rootHOMElease must beconfirmedretired/exclusive; BUSY isknownNOT_STARTED refusal or explicitboundedpending underdedicatedbudget, neverautomaticphysicalretry orUID-widekill.",
+    "Rootrunofficiallogout throughexistinghelper; retaingenuineterminal/rawstatus/stdout+stderrhashes/EOF/groupreap. RootownPOST_LOGOUT_STATUSphase boundtosameoperation andnativeHOME/installedversion, notfree-standingSTATUSproof. Usecapturedparser+providerexit/streamsemantics, no universalexit0assumption.",
+    "LOGOUT keepsHOME. REMOVE requiresownedverifiedsignedoutobservation, freshremoveeligibility andRootHOME/parentFD/catalogidentity; anchoreddeletion onlyownedHOME, followedbyactualabsenceverification+tombstone. Historiesneverdeleted.",
+    "AttestdownedrealRootresult\u2192nativeCorecomplete; fsynctypedTERMINALrecord BEFOREAPPLIEDphysicalstate. RunnerresultisDATA/notificationonly. Duplicateidenticalcompletion returnsretainedack; conflictingcompletionrefused; neverrepeatCLIeffect onackloss.",
+    "CancelusesclosedcorrelatedCoreCANCEL, thenliteralC onlyonthatownedattestd/helperconnection; revokeexport/eligibilityfirst. No otheraccount/group/session cleanup. JournalIOcannotblockriskreducingcancel, butabsenceofcompletion meansUNKNOWN."
+  ],
+  "journal_record_contract": {
+    "kind": "ACCOUNT_OPERATION",
+    "v": "nativeint1",
+    "common": [
+      "at_utc_ns",
+      "stage",
+      "provider_id",
+      "account_id",
+      "purpose",
+      "request_id",
+      "operation_id",
+      "admin_record_hash",
+      "account_add_record_hash"
+    ],
+    "INTENT": "No context/publication/selfhash fields. ActualHumanactor/device remainsoriginalBRAIN_ADMIN; systemintent isnotforgedHUMANrecord.",
+    "PUBLISHED": "intent_record_hash/context_sha256/start_nonce/budget_policy_sha256/installation_sha256, appendedaftercontextpublishedbutbeforewirequeue.",
+    "DISPATCH_CLAIMED": "intent+publicationhash/contextSHA, actualnativeUID1120currentowner; notROOTCLAIMED evidence.",
+    "REVOKED": "Originalintentidentity+fixedreason andactualknowncontextretirement state.",
+    "TERMINAL": "actualpurpose-boundresultSHA/Coreclaim/Rootclaim/phase-digest/effect/cleanup/disposition; no rawCLIoutput/PII/credentialvalues.",
+    "recovery": "DurableRoot/Corephaseuncertainty staysUNKNOWN; oldrequestneverautorun. Retainedsame-idcompleteddataonly; absenceofHOME/file/EOF/localclose isnotfreshcompletion."
+  },
+  "APIs_by_owner": {
+    "DomainCoreE11": {
+      "src/trader_domain/brain_wire.py": [
+        "AccountOperationRequestV1(WireModel): exactRUNschema",
+        "AccountOperationCancelV1(WireModel): exactCANCELschema",
+        "AccountOperationReportV1(WireModel): account_operation_version=1,action=RESULT,result:AccountOperationResultV1 (DATAonly)",
+        "LinkFrame SIGNOUT dispatch by account_operation_version/action; STATUS_REPORT distinct RESULTbody discriminator. LegacySignOut/STATUSV1 unchanged."
+      ],
+      "src/trader_domain/brain_records.py": [
+        "RecordKind.ACCOUNT_OPERATION and strictversion1 AccountOperationRecordV1; stage INTENT|PUBLISHED|DISPATCH_CLAIMED|REVOKED|TERMINAL|UNKNOWN",
+        "Required identity provider/account/purpose/request_id/operation_id/admin_record_hash/account_add_record_hash; stage-specific fields exact bydiscriminant. OriginalBRAIN_ADMIN records unchanged."
+      ],
+      "src/trader/sys/service/brain_account_operation.py": [
+        "AccountOperationOwner(runtime:BrainRuntime,contexts:AccountContextPublisher,installation_owner:existingbrain._InstallationOwner,budget_owner:AccountOperationBudgetOwner)",
+        "prepare(action:AdminActionV2,admin_entry:JournalEntry)->PendingAccountOperation (rereadsactualnativejournal; noarbitraryclaimedentry)",
+        "publish(operation_id:Sha256Hex)->AccountOperationRequestV1 (nativecontextIO+PUBLISHEDfsync beforequeue)",
+        "current(session:Session,request:AccountOperationRequestV1)->AccountOperationCurrentV1",
+        "claim(session:Session,request:AccountOperationRequestV1)->AccountOperationClaimV1 (durableDISPATCH_CLAIMED, notRootspawnproof)",
+        "complete(result:AccountOperationResultV1,*,native_rpc_owner:actualUID1120connectionowner)->CompletionAckV1; rawdecodedresultalone cannotcomplete",
+        "cancel(operation_id:Sha256Hex,reason:CancelReason)->None; revokeadmission/currentcontextbeforeawait, riskreducingcancel notwithheldonjournalIOerror",
+        "recover()->None; genuinecompletedmetadataretained, unresolvedpossibleeffectsUNKNOWN, noautorun",
+        "AccountOperationBudgetOwner(clock:Clock,installation_owner:actual brain._InstallationOwner).current(provider_id:ProviderId,purpose:Purpose)->OwnedAccountOperationPolicy; calls actual account_operation_policy_snapshot, requires same current HELLO/native observed installation and approved row. No injectable map/default authority."
+      ],
+      "src/trader/sys/service/brain_status_rpc.py": [
+        "Distinct AccountOperationQuery dispatcher formats on SAMEexactUID1120-authenticatedsocket. No peerUID widening, no STATUSintent wrapper. Call actual AccountOperationOwner only."
+      ],
+      "src/trader/sys/service/brain_admin.py": [
+        "ExistingactualHUMANrequest+BrainAdminRecord fsync retained. SIGNOUT/REMOVE delegateprepare/publish thenDEFERRED. No APPLIEDphysicaleffect beforegenuineterminal. Existingrequest_id used, notinventedSID."
+      ],
+      "src/trader/sys/service/brain_installation.py": [
+        "AccountOperationPolicySnapshot(data:bytes,installation:InstallationSnapshot,policy_sha256:Sha256Hex): DATA only; constructor not authority",
+        "account_operation_policy_snapshot(clock:Clock,*,max_age_ms:int)->AccountOperationPolicySnapshot: actual native protected fixed-path reader described above"
+      ]
+    },
+    "UIDAttestdHarness": {
+      "src/trader_safebox/attestd/account_protocol.py": [
+        "AccountOperationRequest/Current/CoreDispatchClaim/Result/Cancel strictDATA mirrors; encode/decode functions matchliterals below, decodingmintsnoproof."
+      ],
+      "src/trader_safebox/attestd/account_core_rpc.py": [
+        "AccountCoreRpc(clock,*,frame_timeout_ms): usesexistingnativeCoreCustody+freshnonce+exactUID1001; methods current(request),claim(request),cancel(request,reason)",
+        "complete(result:OwnedAccountOperationResult)->CompletionAckV1; accepts onlyactualsame-ownerNativeResult, notDecodedResultdict orsyntheticproof flag."
+      ],
+      "src/trader_safebox/attestd/helper_client.py": [
+        "HelperClient.start_account_operation(profile:LaunchProfile,request:AccountOperationRequest,claim:CoreDispatchClaim,current:OwnedAccountCurrent)->AccountOperationSession",
+        "AccountOperationSession isprivatefactory-owned actualRoot0socket+positivePID/samebrain/CLOCK/Rootcontextgeneration. wait_complete()->OwnedAccountOperationResult; cancel_and_wait()->OwnedAccountOperationResult|UnconfirmedCleanup; aclose()->None. ExistingHelperSession terminalprimitive reused, not relabelled unrelatedTerminalReceipt as anoperation."
+      ],
+      "src/trader_safebox/attestd/account_execution.py": [
+        "HelperAccountExecution(profiles:ProfileTable,slots:SlotPool,helper:HelperClient,clock:Clock,*,current:actualAccountOperationCurrentOwner,budgets:actualbudgetowner)",
+        "execute(profile,request,cancel:asyncio.Event,*,signin:existingSignInRelayOwner)->OwnedAccountOperationResult",
+        "Actualserver-owned slot/interlock/current/claim/helper/result/completion flow. Missingconcretedependency HELD, no default readycallback/profilepin copying."
+      ],
+      "src/trader_harness/supervisor/account_control.py": [
+        "AccountOperationClient(actualHELLO/spec/capturedClock,existingtrustedtransportbudgets).execute(request)->AccountOperationReportV1 viaactualUID1120peer+canonicalreply+samecorrelation/EOF",
+        "cancel onlyownedoperationconnection C; never localclock/close\u2192cleanreceipt. Legacyaccount-onlySignOut remainslogout_producer_held, no physicallogoutclaim."
+      ],
+      "src/trader_harness/supervisor/control_worker.py": [
+        "Oneownedaccountoperationtask; preserveallcurrent48+causal2+R7data/queuedcontrolprecedence. NewRUN/CANCELbyexactoperation/account, unrelatedcalls/controlsunaffected, reportDATAcannotmintCorecompletedstate."
+      ],
+      "src/trader_safebox/attestd/spawn_profile.py": [
+        "Parse exact approved private account_operation_timeout_ms strict int1..300000 and purpose/verifier registration; no implicit default. ProfileTable exposes account_operation_profile(provider)->RegisteredAccountOperationProfile, unavailable fields remain HELD. Existing model outer timeout unchanged."
+      ]
+    },
+    "P6RootOperator": {
+      "deploy/router/brain_account_homes.py": [
+        "resolve_account_operation(request,actualnativepeer,currentcontext)->AccountOperationLease (Root-only, protectedCorecontext reread/custody check, notpuredecoderproof)",
+        "AccountOperationLease.revalidate(phase)->None; actualregisteredHOME/catalog/parentFD/nativeClock/claim/purpose/currentcontext; close()->None",
+        "claim_account_operation(lease)->RootAccountClaim (durableone-shot/account-scoped; sameidgenuinecompletedread only, unknownneverretry)."
+      ],
+      "deploy/router/brain_root_policy.py": [
+        "resolve_account_operation(value:Mapping[str,object])->ownedAccountOperationLaunch; exacthelperprivatefields version2/modeLOGOUT|REMOVE/provider/account/context/op/coredispatchclaim, no arbitraryargv/HOME/model/prompt",
+        "require_account_operation_profile(provider)->RegisteredAccountOperationProfile; missingbudget/officiallogout/verifier/capturedmenu HELD."
+      ],
+      "deploy/router/brain_account_operations.py": [
+        "AccountOperationOperator(policy:actualRootPolicy,homes:actualAccountHomes,clock:actualRootClock,profile_registry:actualpinnedRootregistry)",
+        "run(launch:ownedLaunch,peer:actualUID1120peer,connection:ownedhelperchannel)->RootAccountOperationResult",
+        "Root-private phase order CLAIMED\u2192LOGOUT_STARTED\u2192LOGOUT_FINISHED\u2192VERIFY_STARTED\u2192VERIFIED_SIGNED_OUT\u2192DELETE_STARTED\u2192HOME_REMOVED\u2192TERMINAL; LOGOUT skipsdelete.",
+        "verify_signed_out(ownedProbeResult,registeredProfile,lease)->RootOwnedSignedOutObservation; independentRootmirror ofexistingknownparser/corpus, noCoreimport/no callerbool/no genericexit0 rule",
+        "remove_home(lease,ownedSignedOutObservation)->RootOwnedRemovalObservation; anchoredexactFD/catalog/parent/nativeidentity, no symlink/hardlink/mountescape/wrongaccount; pathabsencealone neverproof."
+      ],
+      "deploy/router/brain_spawn_helper.py": [
+        "Dispatch onlytheseownedLOGOUT/REMOVEoperations into operator with existingnativechildready/grant/pidfd/group/reap/EOF machinery. ExistingmodeREMOVE shortcut exit0\u2192rmtree mustnot beexposedasnewauthority. Everyphase nativewaitstatusretained, no syntheticaggregateexit0."
+      ],
+      "src/trader_safebox/attestd/data/deciders.toml": [
+        "Register approved private account_operation_timeout_ms=30000. Claude eligible only with actual pinned captured logout argv + status verifier/version match; unsupported logout/menu/provider rows stay HELD. No invented Codex/Grok/AGY logout."
+      ]
+    },
+    "RootSerialized": {
+      "deploy/router/supervisor_image.py": "BrainInstallationOwner.accept calls private _publish_account_operation_policy(generation,verified_projection_bytes,now) only after actual existing verified installed projection/native _common; publishes separate protected policy and composes actual Root profile/operator and Core reader paths. Serialized Root source owner; no coordinator or VERSION grammar edits. For operation contexts, require SAME actual CoreRW/RootRO context mount and preprovisioned operations category; no write on Root RO view. Genuine external native writable provisioning remains unproven/HELD, not inferred from image composition.",
+      "src/trader_safebox/data/MANIFEST.toml": "Finalactualsourceinventory+allfrozenpins no droppedrows."
+    }
+  },
+  "existing_signedout_facts": {
+    "corpus": {
+      "tests/fixtures/brain/claude_cli/s11-signed-out-status.json": {
+        "sha256": "5b5ac5fbf0fbdcddd0673366f020d9824c538b71236185fe17cdb87660407cc9",
+        "provenance": "CAPTURED",
+        "scenario": "S11",
+        "provider": "claude_cli",
+        "exit_code": 1,
+        "use": "Existingcaptured signedoutgrammar DATA only; currentRoot production registration/stream/version/tree/terminal binding stillrequired. No rawoutput copied here."
+      },
+      "tests/fixtures/brain/codex_cli/s11-sign-in-needed-status.json": {
+        "sha256": "576b02b79fa17628c3a78697f875b1a5fc9ca2e3f30e504f3aa66bf42c34e042",
+        "provenance": "CAPTURED",
+        "scenario": "S11",
+        "provider": "codex_cli",
+        "exit_code": 1,
+        "use": "Existingcaptured signedoutgrammar DATA only; currentRoot production registration/stream/version/tree/terminal binding stillrequired. No rawoutput copied here."
+      },
+      "tests/fixtures/brain/grok_cli/s11-signed-out-status.json": {
+        "sha256": "76f2788fb49176335ad7d775b82c561b2c1b9090a6c03f4108b1df59789dd4b8",
+        "provenance": "CAPTURED",
+        "scenario": "S11",
+        "provider": "grok_cli",
+        "exit_code": 0,
+        "use": "Existingcaptured signedoutgrammar DATA only; currentRoot production registration/stream/version/tree/terminal binding stillrequired. No rawoutput copied here."
+      }
+    },
+    "Domain_functions": "brain_cli.parse_claude_auth_status / parse_codex_login_status / parse_grok_models_status / parse_status alreadyimplementcapturedsignedoutgrammar; Rootmayindependentlymirrorsemanticswithsharedfixtures, MUSTNOTimportCore/Domaincode intoRootprocess.",
+    "stream_exit": "ClaudeJSONloggedInfalse capturedexit1; CodexNotloggedin actualSTDERRexit1 (fixturederivationnormalizesstatus text); Grokmodels anchorednotauthenticated STDOUTexit0. Conflicting/unknownoutput remainsUNKNOWN. ThesearecapturedfactsnotcurrentRootexecutionproof.",
+    "correction": "Priornotes claimingnosignedoutfacts/Grokmodelsnotgrammar wereoverbroad; missingproducer isRoot-ownedregisteredpostlogoutverifier/stream/version/nativephasebinding, NOTnewgrammar.",
+    "native_warning": "ClaudeandCodexcapturedsignedoutstatusnativeexit1/rawwaitstatus256, Grokexit0. Do notcopypositiveSTATUSclientexit0-onlycondition intopostlogoutverifier. Realvendorcommandexecution/deployedprofile/captureversionmatch isseparatefromknownfixturegrammars.",
+    "Root_verdict_requirement": "Accept ONLY Domain-equivalent signed_in is False AND reason is NOT_SIGNED_IN, plus exactregisteredproviderterminal/stream/version/tree/custody and nativecleanup. MerelyloggedIn:false isnot sufficient.",
+    "parser_nuances": {
+      "claude": "_auth_reason rejects nonfirstpartyapiProvider BEFOREsignedoutclassification. Strictobject/boolean/terminalstripping rules retained; email/org/accountname never inspected/exported.",
+      "codex": "ActualSTDERR. Existingparser signed-in anchoredline takesprecedence ifbothin/out present; thereforeboth MUSTNOTverifySIGNED_OUT. Unknownlines/refusedformat failclosed.",
+      "grok": "Bothin/out anchoredlines =>UNKNOWN. Onlycapturedwholeline semantics; unverified No cached credentials found text cannotbe promotedto signedoutproof.",
+      "implementation": "Rootstdlibmirror; sharedparitytests mayimportDomain in TESTS only. No productionRoot/Core/Domaincrossimport, no newgrammar frommemory."
+    }
+  },
+  "actual_profile_rows": [
+    {
+      "provider": "claude_cli",
+      "logout": {
+        "argv": [
+          "auth",
+          "logout"
+        ]
+      },
+      "status_argv": [
+        "auth",
+        "status"
+      ],
+      "outer_timeout_ms": 300000
+    },
+    {
+      "provider": "agy_cli",
+      "logout": {
+        "menu_key": "/logout"
+      },
+      "status_argv": null,
+      "outer_timeout_ms": 300000
+    },
+    {
+      "provider": "codex_cli",
+      "logout": null,
+      "status_argv": [
+        "login",
+        "status"
+      ],
+      "outer_timeout_ms": 300000
+    },
+    {
+      "provider": "grok_cli",
+      "logout": null,
+      "status_argv": [
+        "models"
+      ],
+      "outer_timeout_ms": 300000
+    }
+  ],
+  "blocking_inputs_before_implementation": [
+    {
+      "id": "ROOT_LITERAL_CONTRACT_ACK_OPEN",
+      "required": "Root ACK exact V2 schemas, stable-policy vs fresh-envelope semantics, protected current/claim witness and effect linearization before any implementation."
+    },
+    {
+      "id": "EXISTING_CONTEXT_CATEGORY_NATIVE_PROVISIONING_UNPROVEN",
+      "required": "operations category uses SAME /run/trader-brain-context mount, but actual source consumers never provision it. Native writable provisioning owner is not identified; exact required category/mount checks must failHELD when absent. Root RO image cannot mkdir/chown; Core1001 cannot create under root0755. Any extra producer path must be proven and preclaimed first."
+    },
+    {
+      "id": "APPROVED_REGISTRATION_AND_NATIVE_PRODUCER_NOT_IMPLEMENTED",
+      "required": "Implement exact35 under disjoint leases after ACK; actual private table/profile/verifier/native projection approval is mandatory. 30000 is now explicitly approved, but no current producer or native acceptance exists."
+    },
+    {
+      "id": "UNSUPPORTED_PROVIDER_LOGOUT_HELD",
+      "required": "Only existing complete Claude registration can become eligible after exact captured version/tree parity verification. Codex/Grok have signedout grammar but no captured logout registration; AGY menu/status incomplete. No guesses."
+    },
+    {
+      "id": "ROOT_HOME_DELETE_PRIMITIVE_INCOMPLETE",
+      "required": "Actual owned inactive HOME deletion and durable phases/FD guards remain unimplemented, never expose old exit0+rmtree shortcut."
+    }
+  ],
+  "reuse_and_preservation": {
+    "STATUS": "Actual9eb runtime.py153-180 binds StatusIdentityRpc(accounts/currentrelease/StatusCoreRpc). UIDb2cc staleabsenceclaim corrected. Preserveitsgenuinenativeproducer; LOGOUTownpurpose\u2014notcopyProfilepinsevidence.",
+    "H2": "Whole48newtests/causal2/oldR7andforensic/everypriorRED retained; no localheld\u2192officiallogoutupgrade.",
+    "P0": "AcceptedPA1/PID0fact supportsnativeUIDcrossboundaries only; samebrainRootbirth/CLOCKchecksunchanged, no newkeys/grant.",
+    "gates": "9ebH1/H2v2/H3v2productionadoptedbutnative/fullgatespending; d5fixturesourcechangesnotfullacceptance.",
+    "lease": "25source+7test57a24 remains; confirmeddeciders/spawn_profileoutside25 requireRootexplicitextension BEFOREedits. supervisor_image/MANIFESTRootserialized; noClaudekit/P0/H3overlap.",
+    "p6_audit": "ROOT_INTERFACE_AUDIT_READONLY e462: minimumconfirmedextra deciders.toml+spawn_profile.py; knownDomain/corpusgrammaravailable. No Domain/corpus edits initiallyrequired. Budgetnewprivateprofilefield needsRootACK, model/loginlimitsnotborrowed."
+  },
+  "open_for_Root_ACK": [
+    "Approve V3 literal flat operations category/current-witness/private Root schemas under existing context mount and bounded cache-authoring scope; production native provisioning remains HELD.",
+    "Stable policy body versus fresh observation envelope accepted in principle by Root; exact native implementation/identity/freshness/deadline tests still required.",
+    "Confirm exact35 owners and serialized image projection publication; no coordinator/runtime-policy/source extension presumed.",
+    "All real native causal tests, unchanged old oracles/current full gates, independent integrated review and verified merge remain OPEN."
+  ],
+  "actions": "ContractDATAonly. No productionimplementation/tests/native/imports/branches/HEAD/main/credentials/realCLI/RouterOS/paidcalls.",
+  "actual_source_pins": {
+    "src/trader_domain/brain_cli.py": "614ac7c03485338925cccbc8f44586bb64dc87630f131b69ee4ac315238c77b3",
+    "src/trader_domain/brain_specs.py": "7b53198119f9d97401175f1a99f37c3fd3a87ebdb2ad194d2c6c878c5c432659",
+    "src/trader_domain/brain_wire.py": "df369b2f63fe234a5b23eef2ab9d2f1dd23342adbdabf4205be3871043188600",
+    "src/trader_domain/brain_records.py": "34283768c811cabc9ad03709daf808e189b1643e0e83e17a85633aa49803e72e",
+    "src/trader_domain/brain_adminwire.py": "4b6d3597937728e827e859ae2140bc28f476fcb6085907db454e86052077b786",
+    "src/trader/sys/service/brain_admin.py": "fd8e21da7e083db9b17055a450fe191f7a23ef2289581f5516417765dd2b0080",
+    "src/trader/sys/service/brain_account_context.py": "362f6517460d8617ae01a1893917ed9ea8633fdf69bfbf62694c5c0b9dee83ff",
+    "src/trader/sys/service/brain_status_rpc.py": "56b3f76a2cde0a42f95b87418c983511ef9d76a03372832e7f71154e87d8ec7e",
+    "src/trader_safebox/attestd/runtime.py": "fffcb354acdba34c7ae22e09a94ad6d131f0d9f518b3c6014bccb2e3a8d6d506",
+    "src/trader_safebox/attestd/helper_client.py": "8a515c868fc809962c1f5bf83ec0f8d798e01bb6487b55a25b3586cd639f7f8e",
+    "src/trader_safebox/attestd/spawn_profile.py": "de7ed26167f92f803e312abae098e21c5422a0502fa665543dc52eec0516fe55",
+    "src/trader_safebox/attestd/data/deciders.toml": "6a217613c8f3e212a9d10ab005da95a42b156436f14e6946bc025c35f1ff7cea",
+    "src/trader_safebox/attestd/transport_policy.py": "6569689054621ee8e5e4731a2253fb6b287de89645b69295f2763c17338a8d15",
+    "deploy/router/brain_runtime_policy.py": "965ec5801a1e2a48e27971c843867e3c15dcb36c6aaa0c45c0e0dd2f6d108d59",
+    "deploy/router/brain_root_policy.py": "0dd54309e51bdfd27ede5d20f600a01b2742cadfce9c01db414b67780905bc31",
+    "deploy/router/brain_account_homes.py": "b938d579fb98217e09aac7b5eaa248defdd23a5264540d3313a940333717d959",
+    "deploy/router/brain_spawn_helper.py": "cd242f9f440fe1fe2b8180d9e747e22d15d9c49df0dbf30271a1fc8c662621fc"
+  },
+  "review_corrections": [
+    "UIDauditb2cc actualSTATUS identity iswired, notabsent.",
+    "p6Rootaudite462 correctlymissingRootregisteredverifier; initial blanketnosignedoutfacts inference correctedusingactualDomain/corpus.",
+    "Schemadigestcyclesremoved: Rootterminalbodycontainsnodigestofitself; ContextcontainsnolaterPUBLICATIONhash.",
+    "CancelackexplicitRootcleanupNOT_ASSERTED; noack-derivedcleanupreceipt.",
+    "p6Rootparitynuance: signed_inFalse AND NOT_SIGNED_IN required; non-firstPartyClaudeAPIprovider rejectedbeforefalseclassification; Codexconflictingtextcannotverifyfalse; GrokconflictUNKNOWN.",
+    "8f8 resolves missing numerical budget/producer-route disposition only, not implementation acceptance. Separate protected policy envelope and stable body avoid timestamp-refresh lifetime drift; Root independently reads current/claim witness, never trusts supplied dispatch DTO."
+  ],
+  "schema_consistency_notes": [
+    "RootAccountOperationTerminalV1 containsnoownterminalSHA; publicResult root_terminal_sha256 hashes exactreceivedRootenvelope.",
+    "LocalknownNOT_STARTED hasrootclaim/terminalhashnull andemptyphases, cannothaveSIGNED_OUT/REMOVED orCOMPLETED.",
+    "Cancelack RootcleanupNOT_ASSERTED isnotResultcleanup orauthproof.",
+    "Late actualeffect completion ishistoricaltruthonly underrevocation; no reactivation/automaticretry."
+  ],
+  "frozen_for_review": true,
+  "implementation_authorized": false,
+  "Root_contract_ACK": null,
+  "technical_disposition": "8f8f4145a: private approved profile account_operation_timeout_ms=30000, strict native int1..300000; no UI/AI knob, fallback, VERSION grammar change or implementation ACK.",
+  "exact_35_path_lease": [
+    "src/trader_domain/brain_wire.py",
+    "src/trader_domain/brain_records.py",
+    "src/trader_domain/brain_adminwire.py",
+    "src/trader/agent/brain/runtime.py",
+    "src/trader/sys/service/brain_admin.py",
+    "src/trader/sys/service/brain_account_context.py",
+    "src/trader/sys/service/brain_status_rpc.py",
+    "src/trader/sys/service/brain_status_listener.py",
+    "src/trader/sys/service/brain.py",
+    "src/trader_harness/supervisor/control_worker.py",
+    "src/trader_harness/supervisor/account_control.py",
+    "src/trader_safebox/attestd/protocol.py",
+    "src/trader_safebox/attestd/server.py",
+    "src/trader_safebox/attestd/helper_client.py",
+    "src/trader_safebox/attestd/runtime.py",
+    "deploy/router/brain_root_policy.py",
+    "deploy/router/brain_account_homes.py",
+    "deploy/router/brain_spawn_helper.py",
+    "deploy/router/supervisor_image.py",
+    "src/trader_safebox/data/MANIFEST.toml",
+    "src/trader/sys/service/brain_account_operation.py",
+    "src/trader_safebox/attestd/account_protocol.py",
+    "src/trader_safebox/attestd/account_execution.py",
+    "src/trader_safebox/attestd/account_core_rpc.py",
+    "deploy/router/brain_account_operations.py",
+    "tests/unit/brain/test_account_operation_wire.py",
+    "tests/unit/brain/test_account_operation_journal.py",
+    "tests/unit/brain/test_account_operation_current_rpc.py",
+    "tests/unit/deploy/test_brain_account_operation_policy.py",
+    "tests/unit/deploy/test_brain_account_operation_lifecycle.py",
+    "tests/safebox/attestd/test_account_execution.py",
+    "tests/unit/brain/test_account_operation_control.py",
+    "src/trader_safebox/attestd/data/deciders.toml",
+    "src/trader_safebox/attestd/spawn_profile.py",
+    "src/trader/sys/service/brain_installation.py"
+  ],
+  "additional_3_owners": {
+    "src/trader_safebox/attestd/data/deciders.toml": "p6 approved private profile data",
+    "src/trader_safebox/attestd/spawn_profile.py": "UID strict typed profile consumer",
+    "src/trader/sys/service/brain_installation.py": "E11 native protected policy reader"
+  },
+  "policy_projection_contract": {
+    "path": "/run/trader-brain-installed/account-operation-policy.json",
+    "custody": "Existing CoreRO installed mount; root-owned regular0444 one-link file under guarded root0755 parent, no symlink/path override. Atomic fixed-path publish+durability and absence on failed installation; Core never writes it.",
+    "producer": "RootSerialized BrainInstallationOwner.accept: ONLY after existing _installation_receipt grammar and coordinator.read_installed_projection prove actual same HelperGeneration/SF1 release/table/observations, and _common native liveness/custody check; calls _publish_account_operation_policy(generation, verified_projection_bytes, now). Existing VERSION receipt exact grammar/observation fields unchanged.",
+    "policy_source": "RootPolicy independently validates approved frozen table/private field/verifier registration against actual observed provider/version/tree and verified SF1 release. Missing version/capture/field/approval => provider purposes empty and operation HELD; never copy desired spec as measured observation.",
+    "consumer": "brain_installation.account_operation_policy_snapshot(clock,*,max_age_ms)->AccountOperationPolicySnapshot: native guarded read installation-before / policy / installation-after; reject any byte change during read; verify exact envelope installation SHA, release/provider observed identity, boot/domain/current freshness using existing installation age bounds. No caller path or callback.",
+    "stable_identity": "budget_policy_sha256=SHA canonical AccountOperationPolicyBodyV1. installation_sha256 in context is exact admitted providers.json evidence SHA, retained unchanged in context/history. Fresh current queries independently validate new native projection; harmless timestamp-only refresh may retain admitted operation only if release/provider/version/tree and stable policy body are EXACT equal. Any effective policy or installation identity change retires it. No deadline renewal. Each fresh observation has its own exact retained bytes/hash; do not rewrite old evidence or infer identity from equal desired specs.",
+    "Root_independent_check": "Root re-reads actual protected policy + actual verified profile table/native installation and compares effective body SHA and full typed values to context, not digest syntax. Root does not trust attestd-supplied policy DTO.",
+    "publication_failure": "No operation authority until full policy successfully published/readable/current; stale older policy mismatching current projection is HELD. No VERSION success fabricated or original receipt grammar extended."
+  },
+  "root_current_witness": {
+    "path_template": "/run/trader-brain-context/operations/current.{provider_id}.{account_id}.json",
+    "context_path_template": "/run/trader-brain-context/operations/context.{provider_id}.{operation_id}.json",
+    "custody": "Reuse SAME existing /run/trader-brain-context CoreRW/RootRO guarded mount contract. Closed operations category, Core1001:1001 directory0755; root-owned parent0755; flat deterministic closed filename grammar only, no supplied path/nesting. Core publisher requires actual UID1001/RW/native directory identity; Root reader requires actual RO mount/Core-owned category/regular one-link guarded bytes. Same source contracts exist, but actual operations category and physical mount provisioning are NOT qualified or created by consumers.",
+    "producer": "AccountOperationOwner uses AccountContextPublisher.publish_operation_current(request,stage,claim_hash): journal publication/claim fsync FIRST, then protected witness publish+fsync; claim RPC FRESH ACK only AFTER witness. Partial failure => UNKNOWN/HELD, no helper execution. Root validates exact native protected bytes itself; supplied claim DTO is never authority. Publisher never creates directory or claims mounting authority; _Directories extension accepts only new closed operations category after existing native guards.",
+    "retirement": "Core writes REVOKED/current retirement before awaited cancel. Root AccountOperationLease.revalidate reads protected context AND current witness and independently policy/deadline/native HOME/peer before each irreversible phase. Require exact request, published hash, dispatch claim, account-add and active DISPATCH_CLAIMED; absence/change/refusal stops new effects and contains child. Check is phase admission linearization, not a claim of atomic distributed revocation after phase has already started; late actual outcome is durable history, never fresh authority.",
+    "recovery": "Same operation durable Root claim and phases prevent retry after possible effects; no current file/phase flag can authorize reexecution. Completed identical operation only returns retained actual data.",
+    "category_creation_producer": {
+      "actual_source_facts": [
+        "brain_account_context._Directories.__init__ at9eb requires categories calls/login/status, uses os.open only and requires existing root-owned parent then Core1001 category; no mkdir/chown producer. Core1001 cannot create category under guarded root-owned0755 parent.",
+        "brain_account_homes._read_context opens root0755, requires actual read_only=True mount, reads existing Core1001 category0755 and rechecks identities; cannot create/chown operations category on RO side.",
+        "git grep trader-brain-context over actual9eb deploy/router+src/trader finds only those two source files; no existing image native writable provisioning producer proven."
+      ],
+      "contract": "External genuine native writable owner must preprovision exact operations directory Core1001:1001 mode0755 under same root0755 mount source, then expose existing qualified CoreRW/RootRO views. Serialized supervisor_image only verifies/requires actual category and mount identities, or invokes a separately proven already-authorized writable owner if one is actually located. It must not mkdir/chown on Root RO view or silently fabricate alternate mount.",
+      "status": "HELD_TOPOLOGY_PRODUCER_UNPROVEN; cache implementation may code refusal/default checks only until real producer is identified/preclaimed and qualified. No router topology inferred from Docker fixtures.",
+      "additional_path": "None authorized/claimed by this contract. If native provisioning needs another source/script/deploy path beyond35, report exact path/owner/effect evidence and obtain Root preclaim before editing. No RouterOS act authorized."
+    }
+  },
+  "topology_input_pins": {
+    "src/trader/sys/service/brain_account_context.py": "362f6517460d8617ae01a1893917ed9ea8633fdf69bfbf62694c5c0b9dee83ff",
+    "deploy/router/brain_account_homes.py": "b938d579fb98217e09aac7b5eaa248defdd23a5264540d3313a940333717d959",
+    "deploy/router/supervisor_image.py": "7d666a3089810918673186e5d22ca62bb10b904ce550d98ca4bfdff421c075da"
+  }
+}

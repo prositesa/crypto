@@ -213,6 +213,7 @@ def test_positions_are_signed_and_flat_rows_are_zero() -> None:
             "updatedTime": "1790000000000",
         },
     ]
+
     def handler(target: str, _params: Mapping[str, str]) -> tuple[int, object]:
         if target == "/v5/account/info":
             return 200, {

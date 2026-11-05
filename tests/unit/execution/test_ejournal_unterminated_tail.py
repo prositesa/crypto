@@ -45,6 +45,18 @@ def marked(data: bytes) -> dict[DispatchKey, bool]:
     return {item.key: item.marked_sent for item in ej_replay(data).dispatches}
 
 
+def refuse_reopen_for_replay(directory: Path) -> None:
+    """The reopen refuses BECAUSE the journal needs replay, not for an unrelated reason (lock,
+    directory, preallocation, spare): __init__ maps every refusal to one generic code `from
+    None`, which still keeps the original refusal as __context__."""
+    with pytest.raises(SinkFailureError) as refused:
+        physical(directory)
+    assert refused.value.args == ("EMERGENCY_JOURNAL_UNAVAILABLE",)
+    context = refused.value.__context__
+    assert type(context) is SinkFailureError
+    assert context.args == ("JOURNAL_REPLAY_REQUIRED",)
+
+
 @pytest.mark.parametrize("last_row", ["dispatch", "intent"])
 def test_final_row_without_its_newline_is_a_torn_tail_and_the_reopen_refuses(
     tmp_path: Path, last_row: str
@@ -58,8 +70,7 @@ def test_final_row_without_its_newline_is_a_torn_tail_and_the_reopen_refuses(
         stream.write(b"\0")
     cut = target.read_bytes()
     assert cut[end - 2 : end] == b"}\0"  # the final row's JSON is complete (cut == end)
-    with pytest.raises(SinkFailureError):
-        physical(directory)
+    refuse_reopen_for_replay(directory)
     assert target.read_bytes() == cut
     sent = marked(cut)
     assert sent[first.key] is True
@@ -97,8 +108,7 @@ def test_a_dispatch_write_one_byte_short_then_failing_refuses_the_same_boot_reop
     cut = target.read_bytes()
     end = content_end(cut)
     assert cut[end - 1 : end] == b"}"
-    with pytest.raises(SinkFailureError):
-        physical(directory)
+    refuse_reopen_for_replay(directory)
     assert target.read_bytes() == cut
     sent = marked(cut)
     assert sent[first.key] is True
@@ -128,8 +138,7 @@ def test_a_missing_newline_on_a_non_final_row_is_still_an_invalid_journal(
     assert not checked.verified
     assert not checked.torn_tail
     assert expected in checked.problems
-    with pytest.raises(SinkFailureError):
-        physical(directory)
+    refuse_reopen_for_replay(directory)
     assert target.read_bytes() == broken
 
 

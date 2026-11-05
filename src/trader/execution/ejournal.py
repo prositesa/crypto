@@ -374,8 +374,9 @@ class EmergencyJournal:
             # short) decodes as a complete row, but _append writes every row WITH its newline,
             # so physically it is a torn tail: reopening would append onto its line and break
             # the chain under a possibly-sent DISPATCH. Refuse exactly like a torn tail and
-            # keep every byte for replay. Fail-closed reading of E5 SC9.2: only the verifier's
-            # explicitly incomplete tail may ever be replaced, so it is never newline-repaired.
+            # keep every byte for replay. Fail-closed reading of E5 SC9.2 on this hot path: the
+            # live reopen never newline-repairs it; only the SQL-verified MERGED archive path
+            # (replay.py _seal) writes its separator into the filler after such a row.
             raise SinkFailureError("JOURNAL_REPLAY_REQUIRED")
         replay = ej_replay(data)
         if replay.halted:

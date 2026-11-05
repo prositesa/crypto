@@ -249,7 +249,7 @@ def test_actual_dispatched_retry_cannot_publish_a_changed_retained_dispatch(tmp_
                 assert retained is not None
                 changed = replace(retained, horizon_local_ns=retained.horizon_local_ns + 1)
                 assert changed.body() != retained.body()
-                with pytest.raises(AuditWriteError, match="native FULL entry Store did not commit"):
+                with pytest.raises(AuditWriteError, match="^DB_FINANCIAL_TX1_REPLAY_CHANGED$"):
                     service.commit(prepared, changed)
             assert counts(risk) == before
             assert risk.durable.repository.financial_snapshot() == snapshot

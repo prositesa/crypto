@@ -21,7 +21,8 @@ pytestmark = pytest.mark.probes
 def test_router_p0_cross_container_identity_receipts() -> None:
     assert socket.gethostname() == "trader-test"
     assert os.geteuid() == os.getegid() == 1000
-    directory = probe._run_directory(Path("/data/p0"))
+    # trader-test mounts nvme1/test/data at /data; the kit shares nvme1/test/data/p0-<run8>.
+    directory = probe._run_directory(Path("/data") / f"p0-{probe.RUN_ID[:8]}")
     server_raw, server_info = probe.read_receipt(directory / "server.json", owner=(0, 0))
     client_raw, client_info = probe.read_receipt(directory / "client.json", owner=(1000, 1000))
     complete_raw, complete_info = probe.read_receipt(directory / "complete.json", owner=(0, 0))

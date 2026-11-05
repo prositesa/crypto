@@ -15,6 +15,8 @@ def _alive() -> CoreHealth:
         store_state="PASS",
         vault_state="PASS",
         preflight_state="UNVERIFIED",
+        non_flat=None,
+        last_protect_verified_ns=None,
     )
 
 

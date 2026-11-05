@@ -18,6 +18,7 @@ from tests.safebox.attestd.test_server_output import descriptors, exchange, unfr
 from tests.safebox.attestd.test_slots import profiles
 from trader_safebox.attestd.execution import HelperExecution
 from trader_safebox.attestd.helper_client import HelperClient, HelperRefusalError
+from trader_safebox.attestd.protocol import bind_call
 from trader_safebox.attestd.reply import PreSpawnCode, PreSpawnFault, decode_prespawn
 from trader_safebox.attestd.server import AttestServer, ServiceRefusedError
 from trader_safebox.attestd.slots import SlotPool
@@ -59,7 +60,7 @@ def test_actual_helper_refusal_survives_server_mapping_only_with_complete_cleanu
     server = AttestServer(
         table, pool, execution=execution, attestation=Sink(events), frame_timeout_ms=2000
     )
-    call = bound()
+    call = bind_call(bound().request, peer_uid=1133, profiles=table)
     before = descriptors()
     data, fds, error = asyncio.run(exchange(server, call.profile, call.request))
     assert attempts == [call]

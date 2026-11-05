@@ -213,7 +213,16 @@ def test_positions_are_signed_and_flat_rows_are_zero() -> None:
             "updatedTime": "1790000000000",
         },
     ]
-    reader = LoopbackReader(lambda _t, _p: (200, bybit_list(rows)))
+    def handler(target: str, _params: Mapping[str, str]) -> tuple[int, object]:
+        if target == "/v5/account/info":
+            return 200, {
+                "retCode": 0,
+                "result": {"unifiedMarginStatus": 5, "marginMode": "ISOLATED_MARGIN"},
+            }
+        assert target == "/v5/position/list"
+        return 200, bybit_list(rows)
+
+    reader = LoopbackReader(handler)
     result = asyncio.run(recon(reader).positions(None, deadline_ns=DEADLINE))
     assert result.snapshot is not None
     short, flat = result.snapshot
@@ -221,7 +230,9 @@ def test_positions_are_signed_and_flat_rows_are_zero() -> None:
     assert short.margin_type is MarginType.ISOLATED
     assert short.leverage == 5
     assert flat.signed_quantity == 0
-    assert reader.calls[0].params == {"category": "linear", "settleCoin": "USDT", "limit": "50"}
+    assert reader.calls[0].target == "/v5/account/info"
+    assert reader.calls[0].params == {}
+    assert reader.calls[1].params == {"category": "linear", "settleCoin": "USDT", "limit": "50"}
 
 
 def test_the_wallet_balance_is_the_usdt_coin() -> None:

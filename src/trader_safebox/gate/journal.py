@@ -813,6 +813,22 @@ class Journal:
         last = self._by_key(key)
         return last is not None and last.state in _UNKNOWN_OUTCOME
 
+    def placement_used(self, client_id: str) -> bool:
+        """True when a placement of ``client_id`` (any venue, segment or symbol) last stands in
+        any state but NOT_SENT: the id may have left, so it is never placed again (H1-D1; 4.4 no
+        automatic retry). Memory rows are newer than any folded row of the same key."""
+        with self._lock:
+            keys = self._recent_client.get(client_id, set())
+            recent = {key: self._recent[key].state for key in keys}
+        if any(state is not WriteState.NOT_SENT for state in recent.values()):
+            return True
+        rows = self._query(
+            f"SELECT {_COLUMNS} FROM placement "  # noqa: S608 - fixed column list
+            "WHERE client_id = ? AND state != ?",
+            (client_id, WriteState.NOT_SENT.value),
+        )
+        return any(placement.key not in recent for placement in rows)
+
     def placement_symbols(self, venue: str, segment: str, client_id: str) -> frozenset[str]:
         """The symbols of every placement of ``client_id`` on (venue, segment): a row without a
         symbol (Kraken's edit and cancel) takes its key from the placement it acts on."""

@@ -11,16 +11,23 @@ The order of one gate.write, each step refusing before the next one runs:
    id with no guard role and equal the row's client-id parameter (the journal key);
 2. the guard: until SI6 lands, ``RiskIncreasingRefused`` refuses every request it cannot prove
    risk-reducing from the request alone (GUARD.LIVE_OFF, a race kind: no LIVE consent exists);
-3. G13 (cancels: CANCEL_UNKNOWN, CANCEL_TERMINAL, 3 per id a minute; then the buckets, OKX per
-   instrument) and G18 with the lane chosen by the row: a cancel is CORE_REDUCE; a reduce-only
+3. a placement's client id is used once (G1, HSI2 "a replayed client id"; 4.4 no automatic
+   retry): a PLACE whose client id the journal holds in any state but NOT_SENT, or that another
+   gate.write is placing at this moment, is GUARD.ALLOWLIST (H1-D1). Only NOT_SENT (nothing
+   left: write.status NEVER_SENT) may be placed again under the same id;
+4. G13 (cancels: CANCEL_UNKNOWN, CANCEL_TERMINAL, 3 per id a minute; then the buckets, OKX per
+   instrument), checked and booked as one ``RateBook.reserve`` so racing writes cannot both pass
+   (H1-D2), and G18 with the lane chosen by the row: a cancel is CORE_REDUCE; a reduce-only
    placement or a risk-reducing amend is costed and never refused by G18; the rest is CORE;
-4. the key (NOT_READY KEY_MISSING) and the exchange clock (NOT_READY CLOCK, or the 2,000 ms hold
+5. the key (NOT_READY KEY_MISSING) and the exchange clock (NOT_READY CLOCK, or the 2,000 ms hold
    of a risk-reducing request, journal state WAITING_CLOCK);
-5. the journal row, written with write(2) before anything is signed (a journal failure closes
+6. the journal row, written with write(2) before anything is signed (a journal failure closes
    the connection with no reply: Core's delivery stays UNKNOWN and nothing left);
-6. sign and send through the ``Dispatcher`` (SI4 signers and the sender pools: a later SI5 slice;
+7. sign and send through the ``Dispatcher`` (SI4 signers and the sender pools: a later SI5 slice;
    until then ``NoDispatcher`` answers KEY_MISSING), with the corrected clock as the sign basis.
-A refusal at steps 1-4 sends zero bytes and writes no journal row.
+A refusal at steps 1-5 sends zero bytes and writes no journal row. G13's reservation counts from
+the send (``RateBook.commit``) and is released when nothing is sent. Only the per-id claim and the
+RateBook decision take a lock; no lock is held across the journal write or the network send.
 """
 
 import socket
@@ -44,6 +51,7 @@ from trader_safebox.gate.weight import (
     Bucket,
     Drawer,
     RateBook,
+    Reservation,
     WeightBook,
     WeightEvent,
     cancel_terminal,
@@ -370,6 +378,29 @@ class GateWrite:
         self._events = events
         self._clock = clock
         self._entries = entries
+        self._placing: set[str] = set()
+        """The client ids a gate.write is placing now (claimed before the journal is read)."""
+        self._placing_lock = threading.Lock()
+
+    def _claim(self, client_id: str) -> bool:
+        """Claim ``client_id`` for one placement; False while another gate.write holds it."""
+        with self._placing_lock:
+            if client_id in self._placing:
+                return False
+            self._placing.add(client_id)
+            return True
+
+    def _unclaim(self, client_id: str) -> None:
+        with self._placing_lock:
+            self._placing.discard(client_id)
+
+    def _placed_before(self, request: wire.WriteRequest, client_id: str) -> bool:
+        """Whether the journal holds a placement of ``client_id`` in any state but NOT_SENT."""
+        try:
+            return self._journal.placement_used(client_id)
+        except (JournalError, OSError):
+            self._events.record("JOURNAL_FAILED", {"venue": request.venue.value})
+            raise GateWriteAbortedError("journal unreadable") from None
 
     def _now_ms(self) -> int:
         return self._clock.monotonic_ns() // _NS_PER_MS
@@ -464,7 +495,8 @@ class GateWrite:
 
     def _limits(
         self, request: wire.WriteRequest, plan: _Planned, now_ms: int
-    ) -> tuple[GuardCode | None, int | None]:
+    ) -> Reservation | tuple[GuardCode, int | None]:
+        """G13 then G18: the G13 reservation, or the refusal (which holds no reservation)."""
         facts = self._view.order(plan.key) if plan.cancel else None
         algo = plan.canonical.row_id in ALGO_CANCEL_ROWS
         if plan.cancel:
@@ -474,37 +506,41 @@ class GateWrite:
                 return GuardCode.CANCEL_UNKNOWN, None
             if terminal and not self._journal.outcome_unknown(plan.key):
                 return GuardCode.CANCEL_TERMINAL, None
-            code, retry = self._rates.check_cancel_rate(
-                request.venue, plan.key.client_id, now_ms=now_ms
-            )
-            if code is not None:
-                return code, retry
-        row_id = plan.canonical.row_id or ""
-        code, retry = self._rates.check(
-            row_id,
+        reserved = self._rates.reserve(
+            plan.canonical.row_id or "",
             plan.g13_cost,
             drawer=Drawer.CORE,
             risk_increasing=plan.effect is not GateEffect.RISK_REDUCING,
             now_ms=now_ms,
             pool=plan.g13_pool,
+            cancel_of=(request.venue, plan.key.client_id) if plan.cancel else None,
         )
-        if code is not None:
-            return code, retry
+        if not isinstance(reserved, Reservation):
+            return reserved
         if plan.weight_free:
-            return None, None  # G18: bounded only by G13's reduce-only share, never refused
+            return reserved  # G18: bounded only by G13's reduce-only share, never refused
         open_entry_cancel = (
             plan.cancel
             and facts is not None
             and facts.risk_increasing_entry
             and facts.state in OPEN_STATES
         )
-        return self._weights.check(
-            request.venue,
-            plan.lane,
-            plan.canonical.weight,
-            now_ms=now_ms,
-            open_entry_cancel=open_entry_cancel,
-        )
+        admitted = False
+        try:
+            code, retry = self._weights.check(
+                request.venue,
+                plan.lane,
+                plan.canonical.weight,
+                now_ms=now_ms,
+                open_entry_cancel=open_entry_cancel,
+            )
+            admitted = code is None
+        finally:
+            if not admitted:
+                self._rates.release(reserved)  # refused by G18: G13 holds nothing for it
+        if code is not None:
+            return code, retry
+        return reserved
 
     def _write(self, request: wire.WriteRequest, plan: _Planned, state: WriteState) -> None:
         try:
@@ -556,13 +592,36 @@ class GateWrite:
         if isinstance(planned, GuardCode):
             return refused(request.request_id, planned)
         plan = planned
+        if plan.action is not WriteAction.PLACE:
+            return self._limited(request, plan)
+        client_id = plan.key.client_id
+        if not self._claim(client_id):
+            return refused(request.request_id, GuardCode.ALLOWLIST)
+        try:
+            if self._placed_before(request, client_id):
+                return refused(request.request_id, GuardCode.ALLOWLIST)
+            return self._limited(request, plan)
+        finally:
+            self._unclaim(client_id)
+
+    def _limited(self, request: wire.WriteRequest, plan: _Planned) -> wire.GateOutcome:
         venue = request.venue
         now_ms = self._now_ms()
-        code, retry = self._limits(request, plan, now_ms)
-        if code is not None:
+        reserved = self._limits(request, plan, now_ms)
+        if not isinstance(reserved, Reservation):
+            code, retry = reserved
             if code is GuardCode.RATE:
                 self._event(venue, self._rates.note_core_refusal(venue, now_ms=now_ms))
             return refused(request.request_id, code, retry)
+        try:
+            return self._admitted(request, plan, reserved)
+        finally:
+            self._rates.release(reserved)  # a no-op once the request was sent (committed)
+
+    def _admitted(
+        self, request: wire.WriteRequest, plan: _Planned, reserved: Reservation
+    ) -> wire.GateOutcome:
+        venue = request.venue
         if not self._dispatcher.ready(venue):
             return not_ready(request.request_id, NotReadyReason.KEY_MISSING)
         basis = self._journaled_basis(request, plan)
@@ -576,7 +635,7 @@ class GateWrite:
                 # The guard cannot book the entry's PENDING term: nothing is signed.
                 self._close(request, plan, WriteState.NOT_SENT)
                 return refused(request.request_id, GuardCode.VIEW_STALE, _ENTRY_RETRY_MS)
-        outcome = self._send(request, plan, basis)
+        outcome = self._send(request, plan, basis, reserved)
         if entries is not None:
             entries.entry_answered(request, placed=_placed(outcome))
         return outcome
@@ -602,17 +661,12 @@ class GateWrite:
             self._close(request, plan, WriteState.NOT_SENT)
             return None
 
-    def _send(self, request: wire.WriteRequest, plan: _Planned, basis: int) -> wire.GateOutcome:
+    def _send(
+        self, request: wire.WriteRequest, plan: _Planned, basis: int, reserved: Reservation
+    ) -> wire.GateOutcome:
         venue = request.venue
         now_ms = self._now_ms()
-        self._rates.charge(
-            plan.canonical.row_id or "",
-            plan.g13_cost,
-            drawer=Drawer.CORE,
-            now_ms=now_ms,
-            cancel_of=(venue, plan.key.client_id) if plan.cancel else None,
-            pool=plan.g13_pool,
-        )
+        self._rates.commit(reserved, now_ms=now_ms)  # G13 counts from the send, as a charge
         self._event(
             venue, self._weights.charge(venue, plan.lane, plan.canonical.weight, now_ms=now_ms)
         )

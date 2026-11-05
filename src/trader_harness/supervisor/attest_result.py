@@ -142,12 +142,17 @@ def result_from_output(
             answer is None or output.answer_sha256 != digest(answer.encode("utf-8"))
         ):
             raise AttestOutputError("attested answer differs from the extracted answer")
+        reason, detail_code = classified.reason, classified.detail_code
+        if type(output.kind) is CallKind and not output.attested and reason is None:
+            # P78-2 D3: attestd attested no answer for an attested kind, so the runner
+            # refuses INVALID_OUTPUT instead of handing core an answer sbox never saw.
+            answer, reason, detail_code = None, BrainReason.INVALID_OUTPUT, "unattested_answer"
         result = BrainCallResult.model_validate(
             {
                 "request_id": request.request_id,
-                "outcome": CallOutcome.OK if classified.reason is None else CallOutcome.ABSTAIN,
-                "reason": classified.reason,
-                "detail_code": classified.detail_code,
+                "outcome": CallOutcome.OK if reason is None else CallOutcome.ABSTAIN,
+                "reason": reason,
+                "detail_code": detail_code,
                 "provider_id": provider,
                 "account_id": request.account_id,
                 "model": request.model_id,
@@ -163,7 +168,7 @@ def result_from_output(
                 "signal": output.signal,
                 "stderr_sha256": output.stderr_sha256,
                 "quota_until_utc_ns": classified.quota_until_utc_ns,
-                "lockdown_ok": classified.reason is not BrainReason.LOCKDOWN_VIOLATION,
+                "lockdown_ok": reason is not BrainReason.LOCKDOWN_VIOLATION,
             }
         )
     except (UnicodeError, ValueError, ValidationError) as error:

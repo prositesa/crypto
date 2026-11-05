@@ -15,9 +15,10 @@ reboot (a new kernel boot id), the journal is opened again (an unsynced tail is 
 write.status answers feed the REAL Recon's GuardSentStatus port over the E13 rig. A guard-minted
 order (gps) of ours works at the venue with no core journal row:
 
-* SENT (the closing row was synced): the order is the guard's backstop, adopted, no D14 trip;
+* SENT (the closing row was synced): the order is the guard's backstop, adopted (ADOPT_ORDER),
+  no D14 trip;
 * CP-SBX (sbox killed after the send, before the reply: only the INTENT row): UNKNOWN on any
-  boot; D14 trips and the order is adopted, never cancelled;
+  boot; D14 trips and the order is adopted (ADOPT_ORDER), never cancelled;
 * CP-PWR (the power failed before the SENT row reached the disk: the torn tail is cut at the
   next start, on a new boot): UNKNOWN; D14 trips;
 * the whole placement lost: UNKNOWN across the boot-id change (never NEVER_SENT); on the same
@@ -25,8 +26,15 @@ order (gps) of ours works at the venue with no core journal row:
 
 CP-SBX on core's own write path (the real ExecEngine and the real FULL Store): the gate's
 reply is lost after the venue executed; core reports UNKNOWN_OUTCOME and keeps the row SENT; a
-host reboot follows and the gate's write.status answers UNKNOWN; nothing is sent again and the
-order is found at the venue by its client id.
+host reboot follows; the new instance reports it UNKNOWN_OUTCOME again and nothing is sent
+again. Not shown here (reported UNCOVERED): a write.status answer or a venue query for core's
+own client ids consumed by a product component (no production consumer exists), and a real
+sbox process killed under core's SignedVenueClient.
+
+The GateSentStatus bridge below is this test's own adapter: no production GuardSentStatus
+adapter exists yet (only the Protocol in trader/recon/recon.py), so how write.status is asked
+(here with the boot id BOOT_A of the send for a guard cid that has no core row) is an
+assumption of this test, reported UNCOVERED.
 """
 
 import asyncio
@@ -40,14 +48,12 @@ from tests.safebox.gate.fakes import BOOT_A, BOOT_B, FakeClock
 from tests.unit.execution.e11_support import SimRig, sim_clock, sim_entry, sim_venue
 from tests.unit.recon.e13_support import ReconRig, not_match, recon_rig, resting_entry
 from trader.adapters.binance.trade_endpoints import WRITE_TABLE
-from trader.adapters.sim.exchange import SimWriteStatus
 from trader.adapters.sim.scripts import Fault, FaultKind, FaultScript
 from trader.execution.engine import ExecStatus
 from trader.recon.recon import ReconPass
 from trader_domain.exec_ids import ClientIdRole
 from trader_domain.recon_model import ClientBinding, DriftRule, ReconKind, RepairKind
 from trader_domain.risk_codes import RiskCode
-from trader_domain.venue_models import OrderStatus
 from trader_safebox.gate.journal import Journal, StatusKind, WriteAction, WriteKey, WriteState
 
 NS: Final = 1_000_000_000
@@ -103,6 +109,11 @@ def guard_verdicts(result: ReconPass) -> list[tuple[ReconKind, str]]:
     ]
 
 
+def guard_actions(result: ReconPass) -> set[RepairKind]:
+    """The repair kinds proposed for the guard order (its venue id GUARD-1)."""
+    return {a.kind for a in result.verdicts.actions if a.target_id == "GUARD-1"}
+
+
 def check_d14_trips_unless_the_gate_proves_sent(status: Callable[[str, str], StatusKind]) -> None:
     """Fail closed: any answer but SENT keeps the guard cid under D14; never cancelled."""
     result, port = judged(status)
@@ -110,10 +121,9 @@ def check_d14_trips_unless_the_gate_proves_sent(status: Callable[[str, str], Sta
     assert result.durability_violation, not_match(result)
     assert guard_verdicts(result) == [(ReconKind.MISMATCH, "RC-O02")]
     assert RiskCode.EXCHANGE_INCONSISTENT in result.verdicts.ntc
-    assert not any(
-        a.kind is RepairKind.CANCEL_BY_ID and a.target_id == "GUARD-1"
-        for a in result.verdicts.actions
-    )
+    actions = guard_actions(result)
+    assert RepairKind.ADOPT_ORDER in actions, actions  # adopted
+    assert RepairKind.CANCEL_BY_ID not in actions  # never cancelled
 
 
 def check_sent_guard_order_is_the_backstop(status: Callable[[str, str], StatusKind]) -> None:
@@ -122,6 +132,9 @@ def check_sent_guard_order_is_the_backstop(status: Callable[[str, str], StatusKi
     assert not result.durability_violation, not_match(result)
     assert guard_verdicts(result) == [(ReconKind.MATCH, "AMEND5:SENT-guard")]
     assert RiskCode.GUARD_BACKSTOP in result.verdicts.ntc
+    actions = guard_actions(result)
+    assert RepairKind.ADOPT_ORDER in actions, actions  # the guard's backstop is adopted
+    assert RepairKind.CANCEL_BY_ID not in actions
 
 
 # --- the real gate journal across the crash points --------------------------------------------
@@ -226,12 +239,7 @@ def test_recon_binds_a_guard_order_only_on_a_sent_answer() -> None:
 def check_cp_sbx_on_the_core_path(directory: Path) -> None:
     world = sim_clock()
     venue = sim_venue(world, liquid=True)
-    venue.faults = FaultScript(
-        (
-            Fault(FaultKind.WRITE_UNKNOWN, "submit_order", 0, None),
-            Fault(FaultKind.WRITE_UNKNOWN, "write_status", 0, None),
-        )
-    )
+    venue.faults = FaultScript((Fault(FaultKind.WRITE_UNKNOWN, "submit_order", 0, None),))
     serial = SERIAL_BASE + 900
     intent = sim_entry(serial)[0]
     key = key_of(serial)
@@ -253,18 +261,10 @@ def check_cp_sbx_on_the_core_path(directory: Path) -> None:
         assert [(item.status, item.client_id) for item in resumed] == [
             (ExecStatus.UNKNOWN_OUTCOME, cid)
         ]
-        # The gate cannot prove the outcome after the boot change: UNKNOWN, never NEVER_SENT.
-        assert venue.write_status(cid) is SimWriteStatus.UNKNOWN
         repeat = reborn.submit(engine, intent)
         assert (repeat.status, repeat.code) == (ExecStatus.DUPLICATE, RiskCode.DUPLICATE_INTENT)
-        assert posts(venue) == [cid]
-        assert second.journal.dispatch_state(key) == "SENT"
-        assert venue.write_status(cid) is SimWriteStatus.SENT
-        found = asyncio.run(
-            venue.order_by_client_id(record.instrument, cid, deadline_ns=world.monotonic_ns() + NS)
-        )
-        assert found.snapshot is not None
-        assert found.snapshot.status is OrderStatus.FILLED
+        assert posts(venue) == [cid]  # nothing sent again
+        assert second.journal.dispatch_state(key) == "SENT"  # never NOT_SENT
 
 
 def test_cp_sbx_on_the_core_path_is_unknown_and_never_resent_over_a_reboot(

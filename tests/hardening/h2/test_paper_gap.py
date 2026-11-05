@@ -38,7 +38,11 @@ from tests.unit.paper import profile
 from tests.unit.paper.test_gap_matching import bars, conditional, position
 from trader.adapters.paper.gap_replay import PaperGapHistoryLoader
 from trader_domain.clock import NS_PER_MS, ManualClock
-from trader_domain.paper_gap import PaperGapHistoryUnavailableError, PaperGapRange
+from trader_domain.paper_gap import (
+    PaperGapHistory,
+    PaperGapHistoryUnavailableError,
+    PaperGapRange,
+)
 from trader_domain.risk_state import DAY_NS
 from trader_domain.venue_gap import GapFundingPrint, GapReplayCore, GapReplayResult
 
@@ -77,8 +81,8 @@ def recorded(*, missing: int | None = None) -> tuple[list[list[object]], list[li
     return contract, mark
 
 
-def caught_up(*, missing: int | None = None) -> tuple[GapReplayCore, GapReplayResult]:
-    """Load the recorded outage klines and replay them on the PAPER core."""
+def prepared() -> GapReplayCore:
+    """The PAPER core as core left it at 23:55, back at 00:05: long 1 with its stop."""
     clock = ManualClock(START_MS * NS_PER_MS)
     core = GapReplayCore(
         profile(), clock, wallet=WALLET, isolated_collateral=COLLATERAL, leverage=LEVERAGE
@@ -86,6 +90,11 @@ def caught_up(*, missing: int | None = None) -> tuple[GapReplayCore, GapReplayRe
     position(core)  # long 1 at 100, opened at 23:55
     conditional(core, trigger="96")  # its stop
     clock.advance_ns((STOP_MS - START_MS) * NS_PER_MS)  # core comes back at 00:05
+    return core
+
+
+def loaded(core: GapReplayCore, *, missing: int | None = None) -> PaperGapHistory:
+    """The recorded outage klines through the real loader (public GETs only)."""
     contract, mark = recorded(missing=missing)
     rig = scripted_market(now_ms=STOP_MS + 1_000)
     rig.scripted.on("/fapi/v1/klines", response(contract))
@@ -93,6 +102,13 @@ def caught_up(*, missing: int | None = None) -> tuple[GapReplayCore, GapReplayRe
     window = PaperGapRange(core.profile.key, START_MS, STOP_MS)
     history = asyncio.run(PaperGapHistoryLoader(rig.client).read(window))
     assert all(request.method.value == "GET" for request in rig.scripted.requests)
+    return history
+
+
+def caught_up() -> tuple[GapReplayCore, GapReplayResult]:
+    """Load the recorded outage klines and replay them on the PAPER core."""
+    core = prepared()
+    history = loaded(core)
     funding = GapFundingPrint(FUNDING_ID, D("0.0001"), MIDNIGHT_MS * NS_PER_MS, D(100))
     return core, core.replay_gap(history, (funding,))
 
@@ -167,5 +183,8 @@ def test_the_midnight_funding_print_supplied_twice_is_refused_and_nothing_change
 
 
 def test_a_hole_in_the_recorded_klines_refuses_the_catch_up_without_inventing_a_bar() -> None:
+    core = prepared()
+    before = core.export_state()
     with pytest.raises(PaperGapHistoryUnavailableError, match="hole or duplicate"):
-        caught_up(missing=MIDNIGHT_MS + MINUTE_MS)
+        loaded(core, missing=MIDNIGHT_MS + MINUTE_MS)
+    assert core.export_state() == before  # refused before any replay: nothing changed

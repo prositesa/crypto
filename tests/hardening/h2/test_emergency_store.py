@@ -20,7 +20,10 @@ in, as in tests/unit/control/test_emergency_sim.py). core.db is, in turn:
 
 In every case CLOSE_ALL runs to its end (DONE, HALTED, the account flat) and core.db, its
 journal and its WAL keep every byte, their size, inode and modification time: emergency mode
-never creates, opens, reads or writes them. Only the lock sidecar is new (or reused).
+never creates or writes them (a read-only open or a read would leave no such trace, so this test
+does not claim to prove "never opened or read"). Only the lock sidecar is new (or reused), and
+while the procedures run, a second non-waiting acquire of core's WriterLock is refused
+(WriterLockHeldError): the single-instance flock is really held.
 """
 
 import asyncio
@@ -36,9 +39,10 @@ from tests.unit.control.support import RecordingFallback, clock
 from tests.unit.control.test_emergency_mode import Gate, Reporter
 from tests.unit.control.test_emergency_sim import RUN, book, procedures
 from tests.unit.execution.test_emergency_config import snapshot
-from trader.execution.emergency_config import EmergencyConfigStore
-from trader.store import core_database_settings
-from trader.store.writer_lock import lock_path_for
+from trader.execution.emergency import EmergencyProcedures
+from trader.execution.emergency_config import EmergencyConfigStore, EmergencySnapshot
+from trader.store import WriterLockHeldError, core_database_settings
+from trader.store.writer_lock import WriterLock, lock_path_for
 from trader.sys.control.emergency_mode import (
     EXIT_STATE,
     EmergencyCommand,
@@ -111,11 +115,25 @@ def check_close_all_without_core_db(data: Path, state: str) -> None:
     before = _family(core_db)
     start = book()
     venue = SimVenue(start.exchange)
+    probes: list[bool] = []
+
+    def held_procedures(_config: EmergencySnapshot) -> EmergencyProcedures:
+        """The 7.7 procedures, after proving that core's flock is held by emergency mode."""
+        second = WriterLock(core_db, ManualClock(NOW))
+        try:
+            second.acquire(wait_for_dead_holder=False, create_database=False)
+        except WriterLockHeldError:
+            probes.append(True)
+        else:
+            second.release()
+            probes.append(False)
+        return procedures(venue)
+
     ports = EmergencyModePorts(
         lock=WriterInstanceLock(core_db, ManualClock(NOW), Immediate()),
         config=EcSource(data / EC_DIRECTORY, ManualClock(NOW)),
         gate=Gate(),
-        procedures=lambda _config: procedures(venue),
+        procedures=held_procedures,
         reporter=Reporter(),
         marker=RecordingFallback(),
         clock=clock(),
@@ -128,10 +146,10 @@ def check_close_all_without_core_db(data: Path, state: str) -> None:
     assert report.procedure is not None
     assert report.procedure.flat is True
     assert asyncio.run(venue.position(BTC)) == asyncio.run(venue.position(ETH)) == 0
-    assert _family(core_db) == before, state  # never created, opened, read or written
+    assert _family(core_db) == before, state  # never created or written
     assert core_db.exists() is (state != "absent")
-    names = {path.name for path in data.iterdir()}
-    assert lock_path_for(core_db).name in names  # the single-instance flock was really taken
+    assert probes == [True], state  # the single-instance flock was really held
+    assert lock_path_for(core_db).is_file()
 
 
 def test_close_all_runs_with_core_db_absent_corrupt_or_full(tmp_path: Path) -> None:

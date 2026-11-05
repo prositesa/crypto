@@ -1,4 +1,4 @@
-"""P5 H2: an EmergencyJournal torn tail, at EVERY byte of the last append.
+"""P5 H2: an EmergencyJournal torn tail, at every byte INSIDE the last append.
 
 Owner document: .cache/p5-design/PLAN.md task H2 ("an EmergencyJournal torn tail"), E5 (the
 physical emergency journal: preallocated, fsynced before the send; "a torn source is preserved
@@ -8,8 +8,20 @@ Written by a non-author of the code under test.
 The real EmergencyJournal writes two safety exits on a real preallocated file: INTENT a,
 DISPATCH a, INTENT b, DISPATCH b (each row fsynced before the call returns, so before any byte
 of that exit could leave). The power then fails in the middle of an append: the file keeps a
-prefix of the row and the preallocated zeros after it. For EVERY prefix of the last DISPATCH row
-and of the INTENT row before it:
+prefix of the row and the preallocated zeros after it.
+
+Exactly which cuts are covered: a row of ``n`` bytes plus its newline is cut so that 1 to
+``n - 1`` of its bytes remain. For the last DISPATCH row that is every such cut; for the INTENT
+row before it every third one (the domain checks), and about four evenly spaced ones per row for
+the physical reopen. NOT covered: a cut that keeps 0 bytes of the row (that is simply the
+previous complete journal) and the cut that keeps all ``n`` bytes but not the newline
+(``cut == end``: a complete final row without its terminating newline). That last boundary is
+product defect H2-D1 (owner E5): the physical journal reopens over it and appends the next row
+onto the same line, and the durable DISPATCH row before it then reads back NOT sent. Reproducer:
+C:/Users/NSDAA/CRYPTO/.cache/hardening/h2/defects/ej_unterminated_row_append.py. No test here
+asserts on it, so this module stays green until E5 fixes it; the case belongs here then.
+
+For each covered cut of the last DISPATCH row and of the INTENT row before it:
 
 * the chain verifies, the tail is reported torn (never a chain break), and every complete row is
   read back;
@@ -70,12 +82,14 @@ def check_every_torn_prefix(
     *,
     intent_step: int = INTENT_STEP,
 ) -> int:
-    """The domain half of the module docstring: every prefix of the DISPATCH row, every
-    ``intent_step``-th prefix of the INTENT row before it; returns the cuts checked."""
+    """The domain half of the module docstring: every cut strictly inside the DISPATCH row
+    (1 to n - 1 of its n bytes kept), every ``intent_step``-th such cut of the INTENT row before
+    it; returns the cuts checked. ``cut == end`` (the row complete, its newline lost) is defect
+    H2-D1 and deliberately outside this range."""
     cuts = 0
     for row, step in ((2, intent_step), (3, 1)):  # INTENT b, then DISPATCH b
         begin, end = starts[row], starts[row + 1] - 1  # ``end`` is the row's newline
-        for cut in range(begin + 1, end, step):
+        for cut in range(begin + 1, end, step):  # never ``end`` itself: defect H2-D1
             torn = content[:cut] + b"\0" * 64
             checked = exec_journal.ej_chain_verify(torn)
             assert checked.verified, (row, cut - begin, checked.problems)
@@ -99,7 +113,8 @@ def tear(path: Path, at: int, end: int) -> None:
 
 
 def check_physical_reopen_refuses(directory: Path, content: bytes, starts: list[int]) -> None:
-    """For sampled cuts of each torn row: no open, and not one byte of the file changes."""
+    """For about four evenly spaced cuts strictly inside each torn row (never ``cut == end``,
+    defect H2-D1): no open, and not one byte of the file changes."""
     path = directory / FILE_NAME
     original = path.read_bytes()
     for row in (2, 3):

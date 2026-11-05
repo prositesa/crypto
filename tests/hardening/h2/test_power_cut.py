@@ -15,7 +15,10 @@ network. The SIMULATION book stands in for the keyed LIVE book, as in tests/unit
   wall clock minutes BEHIND its last heartbeat. K1 holds every request (zero reads, zero
   writes) until NTP steps the clock and 30 s of stability pass; then the boot FULL run
   classifies the closure from REST alone, the new stream session is released only after the
-  reads, nothing is written, and the start is RUNNING.
+  reads, nothing is written, and the start is RUNNING. The stream gap is only PARTLY covered:
+  the rig's Stream fake models it as a new epoch released after the reads; no event is lost or
+  buffered, and the real BinanceUserStream (it exists, with its release(epoch) seam) is not
+  composed here.
 * A 418 at boot: zero requests leave and the start is never RUNNING; once the ban lifts, the
   next start is.
 * A 418 that begins after S7: protection was placed first; from the ban on zero reads leave;
@@ -138,8 +141,7 @@ def check_ban_at_boot() -> None:
     assert not report.live_resumes
     assert dict(report.passes) == {}
     outcomes = {step.step: step.outcome for step in report.steps}
-    assert outcomes[StartStep.S5] == "UNREAD=1"
-    assert outcomes[StartStep.S6] == "DURABILITY_VIOLATIONS=0"
+    assert outcomes[StartStep.S5] == "UNREAD=1"  # S6 is not pinned: no read, no sentinel run
     assert report.restored == {RiskBook.SIMULATION: StateStatus.UNRESTORED}
     assert sequence.entry_refusal(*SIM_BINANCE) is RiskCode.STATE_NOT_RESTORED
     rig.rate.ban = False

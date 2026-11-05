@@ -5,8 +5,11 @@ core"; "the power-cut model with minute-scale clock jumps") and P5 AMENDMENT 5 (
 "host power cut within 1 s after the send: the dispatch ends FILLED by venue query, with no
 NOT_SENT and no second attempt"). Written by a non-author of the code under test.
 
-The real SIGKILL loop of a CHILD core process needs E19's child harness, which does not exist
-yet (reported UNCOVERED). What exists is E11's in-process crash-point harness: a SimulatedCrash
+The real SIGKILL loop of a CHILD core process needs a child that runs ExecEngine against a
+venue at every crash point (E19's campaign harness), which does not exist yet (reported
+UNCOVERED; the Store-level SIGKILL children tests/unit/store/e4_crash_child.py and
+child_writer.py kill a Store, not an engine with a venue, and CP-PWR below adds one such child
+for one crash point). The loop uses E11's in-process crash-point harness: a SimulatedCrash
 (a BaseException no ``except Exception`` swallows) at CP-1, CP-2a, CP-2b, CP-3 or CP-C, then a
 NEW ExecEngine instance over the SAME durable journal and the SAME SimExchange. This module
 drives that harness 200 times in a row on ONE journal and ONE venue: every crash point with
@@ -21,19 +24,27 @@ After every restart, whatever happened before:
 * only a row that never committed TX2 (CREATED) is settled NOT_SENT, once;
 * a second scan before the first submit is idempotent.
 
-The power cut (CP-PWR) runs on the real FULL Store: the process and its Store handle die within
-a second after the send, the router stays down for minutes, and a new process on a NEW kernel
-boot, whose monotonic clock restarted, opens the SAME core.db.
+CP-PWR runs on the real FULL Store in a CHILD process (cp_pwr_child.py, the pattern of
+tests/unit/store/e4_crash_child.py): the child commits TX2, the venue takes and fills the order,
+and the child is SIGKILLed at that point (CP-2b, after the send, before the reply), with no Store
+close, no checkpoint and no lock release. The router stays down for minutes, and the test process
+(a new process on a NEW kernel boot id, its monotonic clock restarted lower) opens the SAME
+core.db. What a SIGKILL cannot show is a lost page cache: the kernel keeps the dead process's
+written pages, so the durability of TX2 against a real power loss rests on the store-level
+synchronous=FULL checks, not on this test (reported UNCOVERED). The venue is a remote party that
+the host's power cut does not touch; its view of the send is reported by the child before it dies,
+and the new process's venue facade records any write it makes (there must be none).
 """
 
 import asyncio
+import json
 import random
+import signal
+import sys
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Final
-
-import pytest
 
 from tests.unit.execution.e11_support import (
     START_MONO,
@@ -47,15 +58,15 @@ from tests.unit.execution.e11_support import (
     sim_entry,
     sim_venue,
 )
+from tests.unit.store.support import spawn
 from trader.adapters.binance.trade_endpoints import WRITE_TABLE
-from trader.adapters.sim.exchange import SimExchange, SimWriteStatus
+from trader.adapters.sim.exchange import SimExchange
 from trader.execution.engine import ExecEngine, ExecStatus
-from trader.store import core_database_settings
+from trader.store import HolderInfo, core_database_settings, lock_path_for
 from trader.store.runtime import ExecutionStoreRuntime
 from trader_domain.clock import ManualClock
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
 from trader_domain.risk_codes import RiskCode
-from trader_domain.venue_models import OrderStatus
 
 NS: Final = 1_000_000_000
 MINUTE_NS: Final = 60 * NS
@@ -192,30 +203,40 @@ def store(directory: Path, clock: ManualClock) -> Iterator[ExecutionStoreRuntime
         runtime.close()
 
 
+CHILD: Final = Path(__file__).with_name("cp_pwr_child.py")
+
+
 def check_power_cut_after_the_send(directory: Path, *, outage_minutes: int = 7) -> None:
-    """CP-PWR: the venue took the entry, the host lost power within 1 s, a new boot follows."""
-    world = sim_clock()
-    venue = sim_venue(world, liquid=True)
+    """CP-PWR: the child core took TX2 and the venue took the entry; SIGKILL; a new boot."""
     serial = SERIAL_BASE + CYCLES + 1
     intent = sim_entry(serial)[0]
     key = key_of(serial)
-    with store(directory, world) as first:
-        rig = SimRig(world, venue, first.journal, WRITE_TABLE)
-        rig.crash.point = CrashPoint.CP2B
-        with pytest.raises(SimulatedCrash):
-            rig.submit(rig.engine(), intent)
-        record = first.journal.record(key)
-        assert record is not None
-        cid = record.client_id
-        assert cid is not None
-        assert record.tx2_boot_id == rig.boot_id()
-        world.advance_ns(NS // 2)  # the power fails within one second after the send
-    world.advance_ns(outage_minutes * MINUTE_NS)
-    # The new kernel boot: its monotonic clock restarted; the wall clock is the world's.
-    core = ManualClock(world.now_utc_ns(), START_MONO)
-    assert core.monotonic_ns() < world.monotonic_ns()
+    child = spawn([sys.executable, "-I", str(CHILD), str(directory), str(serial)])
+    try:
+        seen = json.loads(child.read_line())
+        pid = child.read_ready()
+        child.kill()  # SIGKILL through a pidfd while it holds the Store, right after the send
+    finally:
+        child.dispose()
+    assert child.process.returncode == -signal.SIGKILL
+    settings = core_database_settings(directory, busy_timeout_ms=500)
+    holder = lock_path_for(settings.path).read_text(encoding="utf-8")
+    assert HolderInfo.model_validate_json(holder).pid == pid  # no clean close blanked it
+    (cid,) = seen["posts"]  # one POST reached the venue before the death
+    assert seen["fills"] == 1
+    # Within a second the power is gone; minutes later a NEW kernel boot starts core again. Its
+    # monotonic clock restarted (lower than the dead process's); the wall clock moved on.
+    wall = seen["wall_ns"] + NS // 2 + outage_minutes * MINUTE_NS
+    core = ManualClock(wall, START_MONO // 2)
+    assert core.monotonic_ns() < seen["mono_ns"]
+    venue = sim_venue(core, liquid=True)  # what this process writes to the venue, if anything
     with store(directory, core) as second:
-        reborn = SimRig(core, venue, second.journal, WRITE_TABLE, boots=rig.boots)
+        record = second.journal.record(key)
+        assert record is not None
+        assert record.client_id == cid
+        assert record.tx2_boot_id == seen["boot"]
+        assert second.journal.dispatch_state(key) == "SENT"  # TX2 survived the SIGKILL
+        reborn = SimRig(core, venue, second.journal, WRITE_TABLE, boots=seen["boots"])
         engine = reborn.engine(reboot=True)
         assert reborn.boot_id() != record.tx2_boot_id
         resumed = asyncio.run(engine.resume())
@@ -225,17 +246,10 @@ def check_power_cut_after_the_send(directory: Path, *, outage_minutes: int = 7) 
         assert second.journal.dispatch_state(key) == "SENT"  # never NOT_SENT
         repeat = reborn.submit(engine, intent)
         assert (repeat.status, repeat.code) == (ExecStatus.DUPLICATE, RiskCode.DUPLICATE_INTENT)
-        assert posts(venue) == [cid]  # no second attempt
-        assert venue.write_status(cid) is SimWriteStatus.SENT
-        found = asyncio.run(
-            venue.order_by_client_id(record.instrument, cid, deadline_ns=world.monotonic_ns() + NS)
-        )
-        assert found.snapshot is not None
-        assert found.snapshot.status is OrderStatus.FILLED  # it ends FILLED by venue query
-        assert len(venue.cores[record.instrument].fills) == 1
+        assert posts(venue) == []  # no second attempt from the new boot
 
 
-def test_cp_pwr_a_power_cut_within_a_second_after_the_send_ends_filled_by_query(
+def test_cp_pwr_core_sigkilled_after_the_send_restarts_on_a_new_boot_unknown_never_resent(
     tmp_path: Path,
 ) -> None:
     check_power_cut_after_the_send(tmp_path)

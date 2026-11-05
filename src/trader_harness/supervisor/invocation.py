@@ -282,6 +282,14 @@ class InvocationSession:
         await self._link.connect()
         self._connected = True
 
+    def control_ready(self) -> bool:
+        """Observe already received DATA without consuming or authenticating it.
+
+        Queue.put_nowait leaves its item queued while a woken get task has not
+        resumed. A consumer task.done() flag alone misses that scheduling window.
+        """
+        return not self._controls.empty()
+
     async def next_control(self) -> LinkFrame:
         """Bounded authenticated relay only; consumer must forget pasted codes promptly."""
         frame = await self._controls.get()

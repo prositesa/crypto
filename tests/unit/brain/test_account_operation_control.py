@@ -29,6 +29,7 @@ from trader_domain.brain_wire import (
     LinkFrame,
     LinkVerb,
 )
+from trader_domain.canonical_json import canonical_bytes
 from trader_domain.clock import SystemClock
 from trader_harness.supervisor import account_control as client
 from trader_harness.supervisor import control_worker as owner
@@ -74,7 +75,7 @@ class OperationData:
         return AccountOperationReportV1(
             account_operation_version=1,
             action="RESULT",
-            result=AccountOperationResultV1.model_validate(value),
+            result=AccountOperationResultV1.model_validate_json(canonical_bytes(value)),
         )
 
     async def cancel(self, operation_id: str) -> None:

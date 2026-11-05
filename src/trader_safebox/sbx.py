@@ -108,7 +108,7 @@ from trader_safebox.guard.shell import (
 )
 from trader_safebox.guard.steps import LadderState, parse_ladders
 from trader_safebox.guard.view import Switches
-from trader_safebox.ledger import Ledger, LedgerKind
+from trader_safebox.ledger import Ledger, LedgerError, LedgerKind, observe_existing_ledger
 from trader_safebox.mail import templates as mail_templates
 from trader_safebox.mail.identity import IdentityError, MailIdentity
 from trader_safebox.mail.queue import Mailer, Outbox, Transport
@@ -692,6 +692,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         words = ("OK" if report.ok else "FAIL", *report.failures, *report.notices)
         sys.stdout.write(" ".join(words) + "\n")
         return EXIT_OK if report.ok else EXIT_FAILED
+
+    try:
+        observe_existing_ledger(layout.state / "sbox.db")
+    except LedgerError:
+        sys.stderr.write("SBOX_STARTUP_UNRESTORED\n")
+        return 78
 
     resource.setrlimit(resource.RLIMIT_NOFILE, (selftest.NOFILE, selftest.NOFILE))
     sys.setswitchinterval(SWITCH_INTERVAL_S)

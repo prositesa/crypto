@@ -23,9 +23,11 @@ SBOX_START has no SBOX_STOP before the next SBOX_START. The latch row carries un
 import hashlib
 import json
 import sqlite3
+import stat
 import threading
 from collections.abc import Iterator, Mapping, Sequence
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
+from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
 from typing import Final, cast
@@ -122,6 +124,80 @@ def _fields(fields: Mapping[str, str | int | bool]) -> str:
 def _sha(seq: int, at_ns: int, kind: str, fields: str, prev: str) -> str:
     row = {"at_ns": at_ns, "fields": fields, "kind": kind, "prev": prev, "seq": seq}
     return hashlib.sha256(_canonical(row).encode("ascii")).hexdigest()
+
+
+@dataclass(frozen=True, slots=True)
+class ExistingLedger:
+    """Verified DATA only; a foreign valid chain is not vault/state authentication."""
+
+    genesis_sha256: str
+    head_sha256: str
+    last_sequence: int
+
+
+def _verify_connection(db: sqlite3.Connection) -> ExistingLedger | None:
+    prev = GENESIS
+    first = None
+    sequence = 0
+    cursor = db.execute("SELECT seq, at_ns, kind, fields, prev, sha FROM ledger ORDER BY seq")
+    for expected, (seq, at_ns, kind, fields, row_prev, sha) in enumerate(cursor, start=1):
+        if (
+            seq != expected
+            or row_prev != prev
+            or kind not in LedgerKind.__members__
+            or _sha(seq, at_ns, kind, fields, row_prev) != sha
+        ):
+            raise LedgerError("ledger chain broken")
+        if first is None:
+            first = sha
+        sequence = seq
+        prev = sha
+
+    return None if first is None else ExistingLedger(first, prev, sequence)
+
+
+def _existing_identity(path: Path) -> tuple[int, int, int, int, int]:
+    info = path.lstat()
+    if (
+        not path.is_absolute()
+        or path.resolve(strict=True) != path
+        or not stat.S_ISREG(info.st_mode)
+        or info.st_size <= 0
+        or info.st_nlink != 1
+    ):
+        raise LedgerError("existing ledger unavailable")
+    return info.st_dev, info.st_ino, info.st_mode, info.st_size, info.st_mtime_ns
+
+
+def observe_existing_ledger(path: Path) -> ExistingLedger:
+    """No create/migrate. SQLite may maintain operational WAL/SHM sidecars.
+
+    Path checks are pre/post metadata fences, not an atomic SQLite fd binding.
+    The read transaction includes committed WAL rows; immutable mode is forbidden.
+    This DATA guard proves neither initialized vault/pins/STATE nor a hard deadline.
+    """
+    try:
+        before = _existing_identity(path)
+        with closing(
+            sqlite3.connect(path.as_uri() + "?mode=ro", uri=True, isolation_level=None)
+        ) as db:
+            db.execute("PRAGMA query_only=ON")
+            if db.execute("PRAGMA query_only").fetchone() != (1,):
+                raise LedgerError("existing ledger unavailable")
+            if db.execute("PRAGMA journal_mode").fetchone() != ("wal",):
+                raise LedgerError("existing ledger unavailable")
+            db.execute("BEGIN")
+            try:
+                observed = _verify_connection(db)
+                if observed is None or _existing_identity(path) != before:
+                    raise LedgerError("existing ledger unavailable")
+            finally:
+                db.execute("ROLLBACK")
+        if _existing_identity(path) != before:
+            raise LedgerError("existing ledger unavailable")
+    except (OSError, sqlite3.Error, ValueError, TypeError):
+        raise LedgerError("existing ledger unavailable") from None
+    return observed
 
 
 class Ledger:
@@ -222,19 +298,7 @@ class Ledger:
 
     def verify(self) -> None:
         """Walk the whole chain; LedgerError on any break."""
-        prev = GENESIS
-        cursor = self._db.execute(
-            "SELECT seq, at_ns, kind, fields, prev, sha FROM ledger ORDER BY seq"
-        )
-        for expected, (seq, at_ns, kind, fields, row_prev, sha) in enumerate(cursor, start=1):
-            if (
-                seq != expected
-                or row_prev != prev
-                or kind not in LedgerKind.__members__
-                or _sha(seq, at_ns, kind, fields, row_prev) != sha
-            ):
-                raise LedgerError("ledger chain broken")
-            prev = sha
+        _verify_connection(self._db)
 
     def rows(self, kind: LedgerKind) -> list[tuple[int, dict[str, object]]]:
         """(at_ns, fields) of every row of ``kind``, oldest first."""

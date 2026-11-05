@@ -23,7 +23,8 @@ Mutations (ids for the H5 table), each with its killing scenario:
     H1-M06 a client id that is not recomputed deterministically (a per-call salt)
            -> a lost commit plus deterministic-id recomputation (test_crash_matrix, N13)
     H1-M07 FailoverResolver.may_carry letting a new connection carry a stored key
-           -> the crash x fault x query-lag cell CP-2b / no fault / lag 0
+           -> the crash x fault x query-lag cell CP-2b / no fault / lag 0 (a unit-level kill:
+              the cell calls may_carry itself; FailoverResolver has no caller in src yet)
     H1-M08 failover_action treating a SENT row as never sent (no query)
            -> the same cell
     H1-M09 the Binance face taking a gate answer of another request id as its own
@@ -39,7 +40,9 @@ Mutations (ids for the H5 table), each with its killing scenario:
     H1-M14 a write connection that may carry a second request
            -> one write connection, two requests (test_gate_path)
     H1-M15 ExecEngine.dispatch_slice without its stored-row duplicate check
-           -> a TWAP crash after slice 3 (test_crash_matrix)
+           -> the live engine that admitted a TWAP (reservation held) asked to dispatch a stored
+              slice key again (test_crash_matrix); without the check it plans, commits a second
+              SLICE and reaches a journal conflict instead of answering DUPLICATE
     H1-M16 PaperVenue without its durable dispatch identity (a resend runs again)
            -> PAPER faults at ten times the rate (test_paper)
 """
@@ -70,7 +73,6 @@ from trader_domain.risk_intent import IntentOrigin
 from trader_safebox.gate import http, senders
 
 CELL: Final = (e11_support.CrashPoint.CP2B, "none", 0)
-TWAP_AT: Final = 3
 
 
 def _cell() -> None:
@@ -267,10 +269,11 @@ def test_m14_a_write_connection_carrying_two_requests(monkeypatch: pytest.Monkey
 
 
 def test_m15_dispatch_slice_without_its_duplicate_check(monkeypatch: pytest.MonkeyPatch) -> None:
-    crashes.twap_crash_after_slice(TWAP_AT)
+    scenario = crashes.twap_live_engine_redispatches_a_stored_slice
+    scenario()
     anchor = "if self._journal.dispatch_state(key) is not None:"
     install(monkeypatch, engine, "ExecEngine.dispatch_slice", [(anchor, "if False:")])
-    assert_bites(lambda: crashes.twap_crash_after_slice(TWAP_AT))
+    assert_bites(scenario)
 
 
 def test_m16_paper_without_its_durable_dispatch_identity(

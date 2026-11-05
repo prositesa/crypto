@@ -15,7 +15,10 @@ preconditions, before its TX1) until the test releases it, so every other submit
 while the first one is in flight: the race is deterministic, with no sleep and no clock.
 ``RowOccupancy`` is the ownership port of the race rigs: an instrument is owned, by the origin of
 its row, while a dispatch row on it exists that did not end NOT_SENT (a row that may carry
-exposure). ``ai_entry`` is the SIMULATION-book AI twin of e11_support.sim_entry.
+exposure). It is a test model, not the production supplier StoreOccupiedInstruments
+(trader.sys.service.trade_wiring: reservations, orders, trades, positions); no ExecEngine over the
+real Store's ownership exists yet (REPORT.md, uncovered). ``ai_entry`` is the SIMULATION-book AI
+twin of e11_support.sim_entry.
 """
 
 import ast

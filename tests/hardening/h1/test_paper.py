@@ -1,4 +1,4 @@
-"""P5 H1 PAPER: wire faults injected at far more than 10x the configured rate, resends, restart.
+"""P5 H1 PAPER: scripted wire faults well above 10x the configured rate, resends, restart.
 
 Owner document: .cache/p5-design/PLAN.md H1 ("PAPER fault injection at 10x the rate") and E15
 (PaperVenue: injected deterministic wire faults; its own durable dispatch identity, so an
@@ -6,9 +6,11 @@ operation that already has a durable outcome answers that outcome and never runs
 Written by an adversary who did not write the code.
 
 The real PaperVenue over the real PaperRepository/WriterThread in a pytest temporary directory
-(tests/unit/paper.rig). Its fault source is scripted so that two writes in three meet a wire
-fault (a lost reply after the commit, or a refusal before the send): the realised fault rate is
-checked against ten times the configured ``fault_rate``. Every dispatch key is then sent again,
+(tests/unit/paper.rig). Its fault source is SCRIPTED so that two writes in three meet a wire
+fault (a lost reply after the commit, or a refusal before the send), well above ten times the
+configured ``fault_rate``; the product's rate-driven HashFaultSource is not used here (it is pinned
+by tests/unit/paper/test_wire.py, and at 10x the default rate it would fault only a few of these
+writes, some with event faults that never touch the submit). Every dispatch key is then sent again,
 twice, and once more after a restart of the venue over the same repository. The oracle is the
 venue's own order list: never two orders under one client id, never an order for a dispatch
 whose first answer was "not sent", and every resend answers the first outcome.
@@ -71,7 +73,8 @@ def paper_faults_never_execute_a_dispatch_twice(directory: Path) -> None:
             None if result is None else result.outcome.outcome_class for result in first.values()
         )
         assert None not in classes
-        # The schedule fired both wire faults, far above ten times the configured rate.
+        # The schedule fired both wire faults on two writes in three, well above ten times
+        # the configured rate.
         assert classes[OutcomeClass.INDETERMINATE] >= 1
         assert classes[OutcomeClass.NOT_SENT] >= 1
         faulted = classes[OutcomeClass.INDETERMINATE] + classes[OutcomeClass.NOT_SENT]

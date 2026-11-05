@@ -1,0 +1,92 @@
+{
+  "original_v1_ready_sha256": "3becc0b09f77a0511ef85b8035266d9e6ba3649d0371e87783c67f088847c128",
+  "original_review_sha256": "95d452857c69ba88c3ce1a99af9f60ff0528a0923d9ded732ea50eb80b8fff1a",
+  "original39_byteprefix_held": true,
+  "original39_sha256": "b76670a6589bf8f28f49a99e74c9d3bd0881022568dd544ac42b4d9dd0ef02da",
+  "original39_lines": 545,
+  "all_original_invocation_methods_AST_exact": [
+    "_positive",
+    "_absolute",
+    "context_of",
+    "refusal_result",
+    "__post_init__",
+    "__init__",
+    "execute",
+    "connect",
+    "next_control",
+    "send_control",
+    "run",
+    "_frame",
+    "_refuse",
+    "_mark_reply",
+    "_work",
+    "_call_scope",
+    "_cancel",
+    "_stop",
+    "aclose"
+  ],
+  "only_new_invocation_method": "control_ready returns not self._controls.empty(), readonly/no consume/no flags",
+  "account_control_wholebytes_exact_v1": true,
+  "new_test_definitions": [
+    {
+      "name": "test_valid_account_control_never_closes_unrelated_runner_session",
+      "literal_cases": 2
+    },
+    {
+      "name": "test_status_request_matches_existing_independent_safebox_format_exactly",
+      "literal_cases": 1
+    },
+    {
+      "name": "test_status_identity_terminal_and_bounds_never_accept_unbound_data",
+      "literal_cases": 15
+    },
+    {
+      "name": "test_status_noncanonical_and_duplicate_frames_are_rejected",
+      "literal_cases": 6
+    },
+    {
+      "name": "test_real_sealed_output_is_exact_and_no_metadata_hash_can_replace_its_bytes",
+      "literal_cases": 5
+    },
+    {
+      "name": "test_native_status_client_refuses_actual_foreign_runner_uid_before_connect",
+      "literal_cases": 1
+    },
+    {
+      "name": "test_synthetic_paired_status_projects_report_before_terminal_event_only_after_result",
+      "literal_cases": 2
+    },
+    {
+      "name": "test_wrong_operation_report_cannot_become_core_status_or_done",
+      "literal_cases": 1
+    },
+    {
+      "name": "test_signout_cancels_only_matching_account_and_never_reports_credential_logout",
+      "literal_cases": 1
+    },
+    {
+      "name": "test_status_reply_known_format_matches_existing_safebox_codec_without_auth_claim",
+      "literal_cases": 1
+    },
+    {
+      "name": "test_late_status_after_cancel_retains_ownership_and_never_publishes_success",
+      "literal_cases": 1
+    },
+    {
+      "name": "test_real_ancillary_receiver_enforces_status_frame_bound_and_closes_rejected_fds",
+      "literal_cases": 3
+    },
+    {
+      "name": "test_received_controls_during_report_send_precede_terminal_decision",
+      "literal_cases": 8
+    },
+    {
+      "name": "test_report_send_without_control_keeps_exactly_one_report_and_done",
+      "literal_cases": 1
+    }
+  ],
+  "literal_total48": 48,
+  "new9_append_only": true,
+  "reserved_request_preflight": "PASS",
+  "causal2_whole_source_unchanged": "39ecdd9e6e580ccebec1b29fed817f8471877d877af0487825cf685adaf753cd"
+}

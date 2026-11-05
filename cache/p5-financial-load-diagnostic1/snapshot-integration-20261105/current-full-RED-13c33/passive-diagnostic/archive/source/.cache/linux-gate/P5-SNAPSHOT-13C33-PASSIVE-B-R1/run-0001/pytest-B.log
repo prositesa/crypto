@@ -1,0 +1,8 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -p scripts.uid_failure_context_diag tests/safebox/gate/test_si5c_system.py::test_halt_and_venue_stop_work_while_2000_connections_arrive tests/unit/execution/test_native_oms_outcome.py::test_restart_recovers_financial_fill_and_original_effects_without_fresh_authority
+..                                                                       [100%]
+UNQUALIFIED-SUPPRESSED-CONTEXT []
+2 passed in 10.97s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-05T16:03:58.864136+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 161300, "steps": {"snapshot": {"exit": 0, "seconds": 76.8, "tail": "{\"files\": 2050, \"directories\": 183, \"skipped\": 0}", "files": 2050, "directories": 183, "skipped": 0}, "install": {"exit": 0, "seconds": 4.0, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 14.5, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 2}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}

@@ -1,0 +1,40 @@
+{
+ "label": "P6-HIGH3-ORIGINAL-CAUSAL2-ARM",
+ "run": "run-0001",
+ "head": "unknown",
+ "schema": "linux-gate-observed-v1",
+ "pytest": [
+  {
+   "id": "tests/unit/service/test_safety_boot_causal.py::test_original_factory_restores_previous_history_for_actual_current_boot[False]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "5bca2f65bad663cbbb8f9112e3aec61fde64e733cf06d4332b741056476424c5",
+   "lines": [
+    "E       FileNotFoundError: [Errno 2] No such file or directory: '58545857-24ed-417b-8efc-b26bde804bb9.ejl'"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_safety_boot_causal.py::test_original_factory_restores_previous_history_for_actual_current_boot[True]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "5bca2f65bad663cbbb8f9112e3aec61fde64e733cf06d4332b741056476424c5",
+   "lines": [
+    "E       FileNotFoundError: [Errno 2] No such file or directory: '58545857-24ed-417b-8efc-b26bde804bb9.ejl'"
+   ]
+  }
+ ],
+ "mypy": [],
+ "skips": {
+  "B": {}
+ },
+ "skip_ids": {
+  "B": {}
+ },
+ "step_exits": {
+  "install-B": 0,
+  "pytest-B": 1,
+  "router:snapshot": 0,
+  "tree-B": 0,
+  "venv": 0
+ }
+}

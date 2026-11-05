@@ -1,0 +1,19 @@
+complex-structure: `status_send_race` is too complex (13 > 12)
+   --> tests\unit\brain\test_account_control.py:558:11
+    |
+558 | async def status_send_race(
+    |           ^^^^^^^^^^^^^^^^
+559 |     monkeypatch: pytest.MonkeyPatch,
+560 |     controls: list[str],
+    |
+
+too-many-statements: Too many statements (61 > 50)
+   --> tests\unit\brain\test_account_control.py:558:11
+    |
+558 | async def status_send_race(
+    |           ^^^^^^^^^^^^^^^^
+559 |     monkeypatch: pytest.MonkeyPatch,
+560 |     controls: list[str],
+    |
+
+Found 2 errors.

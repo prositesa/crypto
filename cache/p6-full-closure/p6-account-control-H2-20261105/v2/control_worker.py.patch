@@ -1,0 +1,79 @@
+--- v1/src/trader_harness/supervisor/control_worker.py
++++ v2/src/trader_harness/supervisor/control_worker.py
+@@ -419,6 +419,8 @@
+     status: asyncio.Task[AccountStatusReportV1] | None = None
+     status_used: bool = False
+     status_check: AccountStatusCheckV1 | None = None
++    status_report: AccountStatusReportV1 | None = None
++    status_report_sent: bool = False
+ 
+ 
+ class ControlWorker:
+@@ -739,6 +741,8 @@
+         )
+ 
+     async def _retire_status(self, pair: _Pair) -> None:
++        pair.status_report = None
++        pair.status_report_sent = False
+         task = pair.status
+         if task is None:
+             return
+@@ -755,16 +759,29 @@
+         if self._status_debt:
+             self.last_refusal = "status_cleanup_unconfirmed"
+ 
++    def _control_ready(self) -> bool:
++        # A queued item can already be received while the awaiting _next task
++        # has not resumed. The native inbox observation is read-only; neither
++        # this method nor the observation consumes/reorders/authenticates DATA.
++        return (self._next is not None and self._next.done()) or self._session.control_ready()
++
++    def _completed_status(self, pair: _Pair) -> AccountStatusReportV1 | None:
++        task = pair.status
++        if task is not None:
++            if not task.done():
++                return None
++            pair.status = None
++            try:
++                pair.status_report = task.result()
++            except (OSError, ValueError, RuntimeError, TimeoutError, asyncio.CancelledError):
++                self._status_debt = True
++                self.last_refusal = "status_cleanup_unconfirmed"
++                return None
++        return pair.status_report
++
+     async def _advance_status(self, pair: _Pair) -> None:
+-        task = pair.status
+-        if task is None or not task.done():
+-            return
+-        pair.status = None
+-        try:
+-            report = task.result()
+-        except (OSError, ValueError, RuntimeError, TimeoutError, asyncio.CancelledError):
+-            self._status_debt = True
+-            self.last_refusal = "status_cleanup_unconfirmed"
++        report = self._completed_status(pair)
++        if report is None:
+             return
+         if self._pair is not pair or self._stop.is_set() or self._status_debt:
+             return
+@@ -781,9 +798,16 @@
+             self._status_debt = True
+             self.last_refusal = "status_result_refused"
+             return
+-        await self._session.send_control(LinkFrame(LinkVerb.STATUS_REPORT, report))
+-        if self._pair is not pair or self._stop.is_set():
+-            return
++        if self._control_ready():
++            return  # Retain report/task outcome until run dispatches received controls.
++        if not pair.status_report_sent:
++            await self._session.send_control(LinkFrame(LinkVerb.STATUS_REPORT, report))
++            pair.status_report_sent = True
++        if self._pair is not pair or self._stop.is_set() or self._control_ready():
++            return  # Sending can await the link; never outrun an already received revoke.
++        # Terminal decision linearizes here, with no await between the final inbox
++        # observation and this decision. Later controls cannot unsend this decision; Core still
++        # independently revalidates its own operation/current-account state.
+         positive = report.signed_in is True and report.version_ok is True and report.reason is None
+         await self._session.send_control(
+             LinkFrame(

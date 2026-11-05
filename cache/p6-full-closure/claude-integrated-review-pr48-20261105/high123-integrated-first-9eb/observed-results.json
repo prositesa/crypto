@@ -1,0 +1,99 @@
+{
+ "label": "P6-HIGH123-INTEGRATED-AFFECTED-ARM",
+ "run": "run-0001",
+ "head": "unknown",
+ "schema": "linux-gate-observed-v1",
+ "pytest": [
+  {
+   "id": "tests/unit/brain/test_control_worker.py::test_cancel_waits_for_genuine_terminal_cleanup_before_cancelling_start_reader",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "f6ee2c5f92c5f073fa027203819db83059ed9b010c7caf0a359d124f1a5249b6",
+   "lines": [
+    "E           asyncio.exceptions.CancelledError",
+    "E                   TimeoutError"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_control_worker.py::test_early_cancel_does_not_discard_the_pending_attestd_session_id",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "f6ee2c5f92c5f073fa027203819db83059ed9b010c7caf0a359d124f1a5249b6",
+   "lines": [
+    "E           asyncio.exceptions.CancelledError",
+    "E                   TimeoutError"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_control_worker.py::test_missing_status_and_logout_abis_close_without_inventing_a_wire_reply[account.check]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "f6ee2c5f92c5f073fa027203819db83059ed9b010c7caf0a359d124f1a5249b6",
+   "lines": [
+    "E           asyncio.exceptions.CancelledError",
+    "E                   TimeoutError"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_control_worker.py::test_missing_status_and_logout_abis_close_without_inventing_a_wire_reply[signout]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "f6ee2c5f92c5f073fa027203819db83059ed9b010c7caf0a359d124f1a5249b6",
+   "lines": [
+    "E           asyncio.exceptions.CancelledError",
+    "E                   TimeoutError"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_control_worker.py::test_start_needs_no_prior_login_and_preserves_core_account_lineage_through_verify",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "f6ee2c5f92c5f073fa027203819db83059ed9b010c7caf0a359d124f1a5249b6",
+   "lines": [
+    "E           asyncio.exceptions.CancelledError",
+    "E                   TimeoutError"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_safety_admin_binding.py::test_actual_deferred_owner_live_read_and_endpoint_close_preserves_borrowed_store",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "fcb3d4b14bba4e5460b0dabd5ac4578202934b08f17061bbfb4ab11b779cf9da",
+   "lines": [
+    "E       Failed: DID NOT RAISE FileNotFoundError"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_safety_admin_binding.py::test_foreign_companion_never_heals_and_borrowed_store_survives[alias]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "e9d9bb095e637ba24a01a3cddaec0b0a6bf67b247a4f16cf939df1b4d521dee2",
+   "lines": [
+    "E       Failed: DID NOT RAISE SinkFailureError"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_safety_admin_binding.py::test_foreign_companion_never_heals_and_borrowed_store_survives[corrupt]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "e9d9bb095e637ba24a01a3cddaec0b0a6bf67b247a4f16cf939df1b4d521dee2",
+   "lines": [
+    "E       Failed: DID NOT RAISE SinkFailureError"
+   ]
+  }
+ ],
+ "mypy": [],
+ "skips": {
+  "B": {}
+ },
+ "skip_ids": {
+  "B": {}
+ },
+ "step_exits": {
+  "install-B": 0,
+  "pytest-B": 1,
+  "router:snapshot": 0,
+  "tree-B": 0,
+  "venv": 0
+ }
+}

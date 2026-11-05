@@ -1,0 +1,17 @@
+[
+  {
+    "mode": [
+      "check"
+    ],
+    "exit": 1,
+    "output": "too-many-statements: Too many statements (58 > 50)\n  --> tests\\unit\\service\\test_safety_boot_causal.py:34:5\n   |\n33 | @pytest.mark.parametrize(\"torn\", [False, True])\n34 | def test_original_factory_restores_previous_history_for_actual_current_boot(\n   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n35 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, torn: bool\n36 | ) -> None:\n   |\n\nFound 1 error.\n"
+  },
+  {
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "output": ""
+  }
+]

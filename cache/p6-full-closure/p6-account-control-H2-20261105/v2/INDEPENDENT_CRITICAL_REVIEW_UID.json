@@ -1,0 +1,37 @@
+{
+  "status": "CLOSED_BOUNDED_SOURCE_DELTA_ZERO_BLOCKING_FINDINGS_NATIVE_UNRUN",
+  "reviewer": "uid_peer_causal_repair",
+  "SOURCE_READY_sha256": "625f084374486aece0d9e952124bf25917cfd1a781c806ecf5e618f9e2fe4c73",
+  "candidateZIP_sha256": "29845d588bc17f498f6a6358d7f4e5105a3c7bcefd6d97ae4e7920c28026f77d",
+  "exact4pins": {
+    "src/trader_harness/supervisor/account_control.py": "19ee08dcccee11b7762b3b2af1e0f236b2b79a85d17387a57c8471b9b56b5da4",
+    "src/trader_harness/supervisor/control_worker.py": "808e18127ed237143021b06a94850db1fe62d55f9729cd96f21a79870d7c40ff",
+    "src/trader_harness/supervisor/invocation.py": "dc42f192eca29f696c0812e40481bf1c241c340318694b10e404d5ac05369928",
+    "tests/unit/brain/test_account_control.py": "dcb1db33feb4017d1639434159a7e1ed38759c33d3bbd11ceaabbf5e3d34f3e8"
+  },
+  "delta_added_deleted": 191,
+  "original39_545line_byteprefix": "EXACT b76670; whole48 retains everyoriginalassert/oracle/payload",
+  "native": "ALLnew9/whole48UNRUN; authoredcasecounts only",
+  "finding_disposition": {
+    "H2-LATE-CONTROL-01": "SOURCE_REMEDIED_PENDING_NATIVE. Original95dreview/v1READY3becc retained historical. No oldfailure upgraded."
+  },
+  "independent_proof": [
+    "AccountStatusClient code19ee BYTEEXACT v1; originalnative113x/1120/SCMsealedFD/digest/EOF/clock/cleanup evidence/review reused onunchangedsource, no nativeauthacceptance inferred.",
+    "EntireInvocation moduleAST EXACT afterremovingONLY newcontrol_ready method. It readsactualQueue.empty withoutconsuming/authenticating/reordering; originalCorepump/queue/send/session methods andABI unchanged.",
+    "Completedresult retained onPair untilterminal ormatchingretirement; sent-once flag avoidsSTATUS_REPORT replay afterawait/defer. Correlation/installation/operation/currentPair/stop/debt checks runagain onresume.",
+    "Readiness considersBOTH_next.done and nativequeue nonempty. This coversitemalreadyput/getterwoken butnotresumed; afteractualQueue.get removesitem, it returns synchronously untiltaskdone, leaving no corresponding empty-but-unfinished window in normal sameeventloop use.",
+    "Before report and afterawaitedsend, alreadyreceivedcontrols force return retaining report. Normalrun dispatchesFIFO controls. Matchingcancel/signout clearsresult+pair through existingcleanup; unrelatedcontrols neitherdrop norresend result, and queuedunrelated-then-cancel is drained beforeterminaldecision.",
+    "Terminal linearizes synchronously afterlastnativeinbox/currentpair/stop observation andbefore awaiting terminalsend. Later arrivals cannotunsend decision; physicalsocketwrite atomicity is NOTclaimed, Coreindependentlyrevalidates operation/currentaccount.",
+    "Pending/unconfirmedSTATUSdebt, cancellation-ignoring task retention, foreignaccount/replayguards and heldlocalSIGNOUT semantics preserved; completed clean result need notinventremote cancelACK. No RootLOGOUT/REMOVEproducer or credentialack added.",
+    "New9 tests execute actualworker.run withoriginalnativeQueue.get, controlledreport-send barrier, twoactualCPython3.14 schedules (nextdone or getterstillwaiting), captureallcontrols/oneReport/noCancelledDONE/unrelatedandnoControlpositive. Syntheticreports remainDATA, no fakepositiveUID/authproof."
+  ],
+  "findings": [],
+  "remaining": [
+    "Root must qualify P2oldv1baseline9 beforev2same9/whole48 andaffectedR7originaltests; newtests never call control_ready directly, so oldv1 proof has no newAPIabsence.",
+    "Oldfatal-oracle fixture disposition stillrequires actualfailure+preciselease, wholeoldtests untouched.",
+    "Actualpositive nativeSTATUS uid1120/runner113x/Rootintegration remainsOPEN. GenuineLOGOUT25source preflight notimplemented/fullHIGH2/Phase6 notclosed.",
+    "P0crossPID0 acceptance8638/e694 is separatevalidbasis; no new PID fallback/grant or production relaxation inthese4sourcepins.",
+    "Currentinputs architecture/fullgates/integratedreview/verifiedmerge/runtime/deployment remainrequired."
+  ],
+  "actions": "Read-only hash/ZIP/AST/source review plus thiscacheJSON only; no tests/imports/Docker/native/source/HEAD/main/HANDOFF/memory edits."
+}

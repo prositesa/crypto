@@ -1,0 +1,41 @@
+{
+  "status": "V2_CACHE_SOURCE_STATIC_READY; H2_LATE_CONTROL_01_SOURCE_REMEDY_PENDING_INDEPENDENT_REVIEW_AND_NATIVE",
+  "Root_preclaim": "aeb94407 before v2 cache edits; accepted finding95d45285",
+  "files": {
+    "src/trader_harness/supervisor/account_control.py": "19ee08dcccee11b7762b3b2af1e0f236b2b79a85d17387a57c8471b9b56b5da4",
+    "src/trader_harness/supervisor/control_worker.py": "808e18127ed237143021b06a94850db1fe62d55f9729cd96f21a79870d7c40ff",
+    "src/trader_harness/supervisor/invocation.py": "dc42f192eca29f696c0812e40481bf1c241c340318694b10e404d5ac05369928",
+    "tests/unit/brain/test_account_control.py": "dcb1db33feb4017d1639434159a7e1ed38759c33d3bbd11ceaabbf5e3d34f3e8"
+  },
+  "candidate_zip_sha256": "29845d588bc17f498f6a6358d7f4e5105a3c7bcefd6d97ae4e7920c28026f77d",
+  "pure_committed_source": false,
+  "ruff4": {
+    "src/trader_harness/supervisor/account_control.py": 0,
+    "src/trader_harness/supervisor/control_worker.py": 0,
+    "src/trader_harness/supervisor/invocation.py": 0,
+    "tests/unit/brain/test_account_control.py": 0
+  },
+  "mypy_strict4": true,
+  "original39_preserved": "Exact byteprefix545lines/b766; all old assertions/oracles retained plus appended9 (whole now48). SourceReady3becc/candidate3ZIP/review95d untouched.",
+  "new_invocation_scope": "Only readonly native control_ready() method observing actual bounded control Queue.empty. Every original InvocationSession method ASTexact; pump/reader/consumer/authORITY ABI unchanged. No task-done-only or callerflag substitution.",
+  "remedy": "Completed report remains owned on Pair with sent-once bit across deferral. Observe BOTH _next.done() and native queue readiness before report/terminal decision; queue still contains item when a waiting getter has been woken but not resumed. Actual run dispatches controls normally. Matchingcancel/signout retires pending report; unrelated controls retain/resume exact pending result, no repeatedSTATUS_REPORT/no dropped control or fabricated cleanup.",
+  "linearization": "Terminal decision chosen synchronously after final native inbox observation and currentpair/stop checks, before awaiting terminal send. Already-received cancellation/revoke wins. Later arrivals after that decision cannot unsend it; Core still independently revalidates operation state. No physical transport-write atomicity claim.",
+  "new_tests": "Actual worker.run plus report-send barrier and ORIGINAL unmodified native Queue.get path. Four control sequences(cancel,signout,unrelated,unrelated-then-cancel) x two schedules(nextdone; sender resumes before woken getter). Assert actual CPython3.14 waitinggetter, notdoneTask + nonempty native inbox, every control consumed, one report, no cancelledDONE_OK, unrelated/no-control positiveDONE_OK and no fake cleanupdebt. Synthetic report/nativeinbox DATA is not Root authentication proof.",
+  "new_literal_selectors": [
+    "tests/unit/brain/test_account_control.py::test_received_controls_during_report_send_precede_terminal_decision",
+    "tests/unit/brain/test_account_control.py::test_report_send_without_control_keeps_exactly_one_report_and_done"
+  ],
+  "new_cases9": "UNRUN; selectors use function only, no guessed dynamicparameter IDs. Can expose v1P2 with same appended tests and originalv1worker/originalInvocation without any newAPI missing import: tests never call control_ready directly.",
+  "old_baseline": "Root reported unchanged bf4 actual4FAIL5PASS/log275be385/sourceheld/removed, H1mode2+H2unsupported2 with originalpositive5. That is original unsupported-control baseline, not a P2race native result or newremedy pass.",
+  "remaining": [
+    "Independent UID re-review OPEN before adoption",
+    "New9/whole48/R7 affected oldfatal-oracles actualnative/x86 UNRUN; oldwhole tests untouched until actualRED disposition",
+    "Actual positive native UID1120/113x/RootSTATUS integration still required, synthetic outcomes DATAonly",
+    "No genuineRoot LOGOUT/REMOVE producer implemented; logout_producer_held/localmatching only and LOGOUTpreflight preserved",
+    "Fullcurrentgates/currentinputs/verifiedmerge/runtime/deployment/fullHIGH2/full5/6 OPEN"
+  ],
+  "source_edits_tracked": false,
+  "PR108_HEAD_changed": false,
+  "native_tests_imports_executed": false,
+  "phase_accepted": false
+}

@@ -1,0 +1,29 @@
+{
+  "head": "9eb067bf137fc8a87ea93c0ea14efe9932c7d9ef",
+  "command": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-HIGH123-INTEGRATED-FIRST-20261105\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-HIGH123-INTEGRATED-AFFECTED-X86",
+    "--",
+    "tests/unit/deploy/test_brain_runner_release_access.py::test_only_verified_installed_version_is_traversable[False]",
+    "tests/unit/deploy/test_brain_runner_release_access.py::test_build_child_code_modes_do_not_inherit_private_parent_umask",
+    "tests/unit/deploy/test_release_tool.py",
+    "tests/unit/brain/test_account_control.py",
+    "tests/unit/brain/test_account_controls_lifecycle_causal.py",
+    "tests/unit/brain/test_control_worker.py",
+    "tests/unit/service/test_safety_boot.py",
+    "tests/unit/service/test_safety_provision_entry.py",
+    "tests/unit/service/test_safety_boot_causal.py",
+    "tests/unit/service/test_safety_runtime.py",
+    "tests/unit/service/test_safety_admin_binding.py",
+    "tests/unit/execution/test_ejournal.py",
+    "tests/unit/execution/test_ej_replay.py",
+    "tests/unit/execution/test_ejournal_existing.py"
+  ],
+  "literal_node_names_preflighted": true
+}

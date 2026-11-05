@@ -1,0 +1,63 @@
+{
+  "status": "CACHE_WHOLE_FIXTURE_STATIC_READY_NATIVE_UNRUN",
+  "claim": "PR48branch29c8b773b verified publishedorigin/claude/p6-attestd-runkinds ancestor beforecode; mainpointer Rootserialized",
+  "file": "tests/unit/service/test_safety_admin_binding.py",
+  "sha256": "ebdf4b14e65a375ca2e5adfb66f4b8969d8ef6dd7f008c10591497d01dee4727",
+  "whole_lines": 279,
+  "added": 52,
+  "deleted": 6,
+  "total_changed": 58,
+  "actual_current_source": "29c8b773b (productsame9eb, before-onlyfixture repair)",
+  "production_source_pins": {
+    "src/trader/sys/service/admin_composition.py": "a4ba59e45d7880c067e7891b1265393f56cd15d3e87d9716278e97c36cf9bb93",
+    "src/trader/sys/service/safety_runtime.py": "5d9001cdd6e824d1d5429f431b1ef9c1e86b603fe34f9afc541202ace96737d1",
+    "src/trader/sys/service/safety_boot.py": "1af2abbedd03619815c4963c3f7adbaf554a6cd06b636abc71711d942dba886a",
+    "src/trader/execution/ejournal.py": "f83433b6fe1a4e09375378454942fd0858f803db70e96617e9a116a41515a89e",
+    "src/trader/admin/audit/replay.py": "99cee4df1ddde07ff2c5d4f47abd5e1acdc5f85b259283bce4b5e0ebeb49bff5",
+    "src/trader/sys/service/admin_reads.py": "32e7b31d5278cc5263e460a0d6486a8c67e2f02bcc967364cf80f71ef87dc58b",
+    "src/trader/sys/service/server.py": "3cb70473d3b9e67744900e35fc1f9953fec48ec1c8dee17b30246e0ae6c262c6"
+  },
+  "AST_proof": {
+    "original_sha256": "884ebf51b9acfefb9f47f1b69b3fa11d3b61e9b3250b3bccbd5e0048d091da5c",
+    "all_original_assert_AST_multiset_preserved": true,
+    "original_assert_count": 26,
+    "candidate_assert_count": 40,
+    "ALL_original_pytest_raises_calls_types_regex_AST_exact": true,
+    "ALL_other_original_named_function_AST_exact": true,
+    "ALL_original_test_names_param_payloads_order_exact": true,
+    "reserved_request": "PASS",
+    "changed_functions": [
+      "test_actual_deferred_owner_live_read_and_endpoint_close_preserves_borrowed_store",
+      "test_foreign_companion_never_heals_and_borrowed_store_survives"
+    ],
+    "new_helper": "prove_held_health_and_close actualfactory output/endpoint/closednoowner controls",
+    "expression_disposition": "Only original create(factory...) expressions inside2 raises blocks replaced by unchanged strictSafetyRuntime.open_existing(settings,store,directory). Same errorclasses/regexes retained. Unexpected successfulowner closes inoutsidefinally, so teardown cannot manufacture expected constructor refusal. Factory itself then positively checkedheld andclosed; noheal/originalbytes/borrowedStore assertionsretained andstrengthened."
+  },
+  "old_actual_evidence": "Root exactARM9eb high123-integrated-first-9eb278PASS8FAIL/log8195 retained; thisleaseONLY3 safetyfactory oldexpectations, other5E11R7owner. No RED erased/provisionalwholeGREEN.",
+  "selectors": [
+    "tests/unit/service/test_safety_admin_binding.py::test_actual_deferred_owner_live_read_and_endpoint_close_preserves_borrowed_store",
+    "tests/unit/service/test_safety_admin_binding.py::test_foreign_companion_never_heals_and_borrowed_store_survives[corrupt]",
+    "tests/unit/service/test_safety_admin_binding.py::test_foreign_companion_never_heals_and_borrowed_store_survives[alias]"
+  ],
+  "cases": 3,
+  "old_new_oracle_map": [
+    {
+      "case": "initialmissingstate",
+      "old": "factory FileNotFoundError; emergencyinventoryempty",
+      "new": "UNCHANGED strictSafetyRuntime consumer FileNotFoundError; inventoryempty; actualfactory SAFETY_HELD/ownerNone/noauthority/noeffectports/Refusedlive.status +realendpointstartclose; inventory stillempty. Subsequentexplicitprovision/normalowner/read/endpointclose/borrowedStore originalassertionsallunchanged."
+    },
+    {
+      "case": "corrupthead",
+      "old": "factory SinkFailureError CONTROL_FALLBACK_UNAVAILABLE|JOURNAL_FILE_REFUSED; originalbytes/Storealive",
+      "new": "UNCHANGED strictconsumer SAMEexception/regex; SAMEoriginalbyteinventory; actualfactoryheld/noowner/noLive/noeffectports/endpointcleanup; SAMEinventory+Storealive."
+    },
+    {
+      "case": "hardlinkalias",
+      "old": "actualhardlink/nlinkguardrefusal +noheal/borrowedStore",
+      "new": "SAMEactualhardlinkpayload/nativeguard viaUNCHANGEDstrictconsumer andSAMEexception/regex; newfactoryheld/close controls; allinodes/alias/bytes untouched."
+    }
+  ],
+  "static": "Ruffcheck+format2 andstrictmypy1 GREEN onfullactual29c sourceprojection+soleWHOLEfixture; no imports/pytest/native/Docker.",
+  "native_plan": "Root runs ONLYthese3previousfailedcases afterindependentfixtureIR/exactsourcefreeze. H3new18+causal2/EJ/replay/defaultscopes alreadyPASS andnotreplayed absentchangedinputs. Wholegates/integratedreview/verifiedmerge remainrequired.",
+  "limits": "ExistingdeclaredDATA fixture/APIUID seam remains; no SO_PEERCRED/Root1001/HUMAN/LIVE/paid proof inferred. No productionalgorithm/Store/guard/budget/skip/xfail change. LOGOUTaudit paused separately."
+}

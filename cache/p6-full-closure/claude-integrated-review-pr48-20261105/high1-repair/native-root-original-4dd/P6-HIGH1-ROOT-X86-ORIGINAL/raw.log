@@ -1,0 +1,25 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+WARNING: The directory '/home/tester/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
+Traceback (most recent call last):
+  File "<string>", line 7, in <module>
+    runpy.run_module(module,run_name='__main__')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen runpy>", line 234, in run_module
+  File "<frozen runpy>", line 88, in _run_code
+  File "/work/tests/unit/deploy/test_brain_runner_release_access.py", line 322, in <module>
+    print(json.dumps(_root_native_release_access(), sort_keys=True))  # noqa: T201 - native receipt.
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/work/tests/unit/deploy/test_brain_runner_release_access.py", line 219, in _root_native_release_access
+    archive.write_bytes(_native_bundle())
+                        ~~~~~~~~~~~~~~^^
+  File "/work/tests/unit/deploy/test_brain_runner_release_access.py", line 152, in _native_bundle
+    return build.pack_bundle(spec, snapshot, (_project[0], actual), lock, dependencies)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/scripts/deploy/build_bundle.py", line 329, in pack_bundle
+    metadata = qualify_project(snapshot, project[0], project[1], spec.target)
+  File "/work/scripts/deploy/build_bundle.py", line 306, in qualify_project
+    raise rm.BundleError("bundle wheel package bytes differ from snapshot")
+deploy.router.release_manifest.BundleError: bundle wheel package bytes differ from snapshot
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-05T16:02:17.428161+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 60572, "steps": {"snapshot": {"exit": 0, "seconds": 87.9, "tail": "{\"files\": 2265, \"directories\": 184, \"skipped\": 0}", "files": 2265, "directories": 184, "skipped": 0}, "install": {"exit": 0, "seconds": 3.9, "tail": "WARNING: The directory '/home/tester/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag."}, "run": {"exit": 1, "seconds": 0.8, "tail": ""}}}

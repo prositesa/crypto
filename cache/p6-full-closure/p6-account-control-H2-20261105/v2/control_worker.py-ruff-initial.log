@@ -1,0 +1,12 @@
+too-many-return-statements: Too many return statements (7 > 6)
+   --> src\trader_harness\supervisor\control_worker.py:768:15
+    |
+766 |         return (self._next is not None and self._next.done()) or self._session.control_ready()
+767 |
+768 |     async def _advance_status(self, pair: _Pair) -> None:
+    |               ^^^^^^^^^^^^^^^
+769 |         task = pair.status
+770 |         if task is not None:
+    |
+
+Found 1 error.

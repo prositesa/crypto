@@ -1,0 +1,20 @@
+get-attr-with-constant: [*] Do not call `getattr` with a constant attribute value. It is not any safer than normal property access.
+   --> tests\unit\brain\test_account_control.py:566:16
+    |
+564 |     assert worker._next is not None
+565 |     assert not worker._next.done()
+566 |     assert len(getattr(worker._session._controls, "_getters")) == 1
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+567 |     if delivery == "queued_getter":
+568 |         # Wake the sender FIRST, then the queue getter. When the sender
+    |
+help: Replace `getattr` with attribute access
+    |
+565 |     assert not worker._next.done()
+    -     assert len(getattr(worker._session._controls, "_getters")) == 1
+566 +     assert len(worker._session._controls._getters) == 1
+567 |     if delivery == "queued_getter":
+    |
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

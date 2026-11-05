@@ -1,0 +1,23 @@
+{
+  "head": "d5d2b00ce8f2a5a9f1638abab662fad687299386",
+  "command": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-FAILED8-FIXTURE-REMEDY-20261105\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-FAILED8-FIXTURE-REMEDY-X86",
+    "--",
+    "tests/unit/brain/test_control_worker.py::test_cancel_waits_for_genuine_terminal_cleanup_before_cancelling_start_reader",
+    "tests/unit/brain/test_control_worker.py::test_early_cancel_does_not_discard_the_pending_attestd_session_id",
+    "tests/unit/brain/test_control_worker.py::test_legacy_status_and_logout_hold_without_inventing_a_wire_reply[account.check]",
+    "tests/unit/brain/test_control_worker.py::test_legacy_status_and_logout_hold_without_inventing_a_wire_reply[signout]",
+    "tests/unit/brain/test_control_worker.py::test_start_needs_no_prior_login_and_preserves_core_account_lineage_through_verify",
+    "tests/unit/service/test_safety_admin_binding.py::test_actual_deferred_owner_live_read_and_endpoint_close_preserves_borrowed_store",
+    "tests/unit/service/test_safety_admin_binding.py::test_foreign_companion_never_heals_and_borrowed_store_survives[corrupt]",
+    "tests/unit/service/test_safety_admin_binding.py::test_foreign_companion_never_heals_and_borrowed_store_survives[alias]"
+  ],
+  "literal_node_names_preflighted": true
+}

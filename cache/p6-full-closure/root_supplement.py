@@ -22,6 +22,7 @@ CASES = {
     'root-policy': ('tests.unit.deploy.test_brain_root_policy', '--root-native-policy'),
     'root-policy-ir06': ('tests.unit.deploy.test_brain_root_policy', '--root-native-policy'),
     'attestd-listener': ('tests.safebox.attestd.test_runtime', '--root-listener'),
+    'runner-release-access': ('tests.unit.deploy.test_brain_runner_release_access', '--root-native-release-access'),
 }
 module_name, flag = CASES[case]
 source=target/'source'
@@ -52,7 +53,7 @@ try:
     runpy.run_module(module,run_name='__main__')
 finally:
     roots=[]
-    for prefix in ('trader-brain-release-recovery-','brain-image-fixture-','brain-root-policy-'):
+    for prefix in ('trader-brain-release-recovery-','brain-image-fixture-','brain-root-policy-','trader-runner-release-access-'):
         roots.extend(pathlib.Path('/run').glob(prefix+'*'))
     with tarfile.open('/evidence/retained-fixtures.tar','w',format=tarfile.PAX_FORMAT) as archive:
         for root in sorted(roots):
@@ -101,6 +102,13 @@ if case=='attestd-listener':
                  and reports[1].get('control')=='ROOT_PREBIND_DROP_RELISTEN'
                  and reports[1].get('status')=='PASS'
                  and reports[1].get('scope')=='native_listener_kernel_only_no_release_or_producer_acceptance')
+elif case=='runner-release-access':
+    qualified = (qualified and report.get('status')=='PASS'
+                 and report.get('controls')==['native-deploy-build','native-runner-import','metadata-denied','version-and-packages-list-denied','restart-selection','unavailable-code-held']
+                 and report.get('scope')=='X86_ROOT_SUPPLEMENT_ONLY; fixture facts/broker not release authority; ARM Root/P0 open'
+                 and isinstance(report.get('dependency_inventory_sha256'),str)
+                 and re.fullmatch('[0-9a-f]{64}',report['dependency_inventory_sha256']) is not None
+                 and report.get('retained_fixture','').startswith('/run/trader-runner-release-access-'))
 elif case=='release-recovery':
     qualified=qualified and report.get('status')=='PASS' and report.get('count')==26 and report.get('runtime_build')=='UNRUN'
 else:

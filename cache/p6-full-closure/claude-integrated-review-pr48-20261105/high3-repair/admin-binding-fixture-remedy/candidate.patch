@@ -1,0 +1,86 @@
+--- a/tests/unit/service/test_safety_admin_binding.py
++++ b/tests/unit/service/test_safety_admin_binding.py
+@@ -20,7 +20,7 @@
+ from trader.sys.service.admin_reads import StoreAdminReads
+ from trader.sys.service.safety_runtime import SafetyRuntime
+ from trader.sys.service.server import CORE_PEER_UIDS, CoreServer
+-from trader_domain.admin_wire import LiveStatusRequest, ReadReply
++from trader_domain.admin_wire import LiveStatusRequest, ReadReply, RefusedReply
+ from trader_domain.exec_journal import SinkFailureError
+ from trader_domain.health_wire import Subscribed, SubscribeRequest, encode_request
+ 
+@@ -43,13 +43,50 @@
+     return owner
+ 
+ 
++def prove_held_health_and_close(server: CoreServer) -> None:
++    """Unavailable safety is visible while the actual public endpoint stays usable."""
++
++    async def case() -> None:
++        try:
++            assert type(server) is CoreServer
++            assert server._owned_shutdown is None
++            assert server._before_shutdown is None
++            assert server._health().preflight_state == "SAFETY_HELD"
++            api = server._admin
++            assert type(api) is AdminApi
++            reads = api._ports.reads
++            assert type(reads) is StoreAdminReads
++            assert reads._authority is None
++            assert api._ports.desk is None
++            assert api._ports.resumer is None
++            reply = await api.handle(
++                1002, LiveStatusRequest(v=1, request_id="held-data", verb="live.status")
++            )
++            assert isinstance(reply, RefusedReply)
++            await server.start()
++            assert server.path.is_socket()
++        finally:
++            await server.close()
++        await server.close()
++
++    asyncio.run(case())
++    assert not server.path.exists()
++
++
+ def test_actual_deferred_owner_live_read_and_endpoint_close_preserves_borrowed_store(
+     inputs: Inputs, monkeypatch: pytest.MonkeyPatch
+ ) -> None:
+     settings, store, directory = inputs
+     build = factory(inputs, monkeypatch)
+-    with pytest.raises(FileNotFoundError):
+-        create(build, directory.parent / "a.sock", FakePublicHub())
++    unexpected = None
++    try:
++        with pytest.raises(FileNotFoundError):
++            unexpected = SafetyRuntime.open_existing(settings, store, directory)
++    finally:
++        if unexpected is not None:
++            unexpected.close()
++    assert list(directory.iterdir()) == []
++    prove_held_health_and_close(create(build, directory.parent / "a.sock", FakePublicHub()))
+     assert list(directory.iterdir()) == []
+     SafetyRuntime.provision_fresh(settings, store, directory).close()
+     server = create(build, directory.parent / "a.sock", FakePublicHub())
+@@ -225,9 +262,18 @@
+     else:
+         os.link(head, directory / "foreign-alias")
+     before = inventory(directory)
+-    with pytest.raises(
+-        SinkFailureError, match=r"CONTROL_FALLBACK_UNAVAILABLE|JOURNAL_FILE_REFUSED"
+-    ):
++    unexpected = None
++    try:
++        with pytest.raises(
++            SinkFailureError, match=r"CONTROL_FALLBACK_UNAVAILABLE|JOURNAL_FILE_REFUSED"
++        ):
++            unexpected = SafetyRuntime.open_existing(settings, store, directory)
++    finally:
++        if unexpected is not None:
++            unexpected.close()
++    assert inventory(directory) == before
++    prove_held_health_and_close(
+         create(factory(inputs, monkeypatch), directory.parent / "c.sock", FakePublicHub())
++    )
+     assert inventory(directory) == before
+     assert store.core_writer.clock is store.clock

@@ -1,15 +1,18 @@
-"""MV11 FakeBybit over actual loopback HTTP/TLS and WebSocket, driven by the product's own clients.
+"""MV11/MV16 FakeBybit over actual loopback HTTP/TLS and WebSocket, driven by the product's code.
 
 The REST rows run the MV7 ``BybitMarketClient`` over both real transports (plain and TLS, with the
 retained throwaway CA); the stream row runs the MV7 topic catalog, the MV5 control encoder and the
 MV7 frame decoder against a loopback ``/v5/public/linear`` session (DOC v5/ws/connect; LIVE
-ws_control.json). No byte leaves 127.0.0.1.
+ws_control.json). MV16: a write the REAL SafeBox builds and signs goes over loopback TLS, and the
+private ``/v5/private`` session takes sbox's own auth, subscribe and ping frames; the REAL MV19
+decoder reads what sbox would relay. No byte leaves 127.0.0.1.
 """
 
 import asyncio
 import http.client
 import json
 import ssl
+from decimal import Decimal
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -18,16 +21,31 @@ from websockets.asyncio.client import ClientConnection, connect
 from websockets.exceptions import ConnectionClosed, InvalidStatus
 
 from tests.contract.transport.tls_material import loopback_names, make_ca, make_server_certificate
-from tests.contract.venue.bybit_server import BybitServer, BybitStreamServer
+from tests.contract.venue.bybit_server import (
+    BybitPrivateStreamServer,
+    BybitServer,
+    BybitStreamServer,
+)
 from tests.contract.venue.bybit_venue import QUERY_API, bybit_world
-from tests.contract.venue.bybit_wire_facts import IDLE_CUT_NS, PUBLIC_LINEAR_PATH, signed_get
+from tests.contract.venue.bybit_wire_facts import (
+    IDLE_CUT_NS,
+    NS_PER_MS,
+    PRIVATE_PATH,
+    PUBLIC_LINEAR_PATH,
+    SYNTHETIC_API,
+    SYNTHETIC_SECRET,
+    signed_get,
+)
 from trader.adapters.base.transport import PatternScrubber, TransportKind, create_transport
+from trader.adapters.base.user_stream import DecodedKind
 from trader.adapters.bybit.client import BybitReadClient
 from trader.adapters.bybit.market_client import BybitMarketClient
 from trader.adapters.bybit.settings import BybitReadSettings
 from trader.adapters.bybit.stream_catalog import BybitTopic, TopicKind, plan_controls
 from trader.adapters.bybit.stream_codec import BybitTickerEvent, decode_frame
+from trader.adapters.bybit.user_stream import decode_bybit_frame
 from trader_domain.clock import SystemClock
+from trader_domain.contract_family import ContractVenue
 from trader_domain.stream_seam import (
     ControlDialect,
     ControlMethod,
@@ -36,6 +54,8 @@ from trader_domain.stream_seam import (
     StreamControl,
     encode_control,
 )
+from trader_domain.user_events import AccountEvent, OrderEvent
+from trader_domain.venue_write_binding import WriteOperation
 
 GUARD_S = 5.0
 
@@ -205,3 +225,107 @@ def test_stream_refuses_any_other_route() -> None:
 
     asyncio.run(scenario())
     assert venue.streams == []
+
+
+def test_safebox_signed_write_and_private_stream_over_loopback(  # noqa: PLR0915 - one scenario
+    tmp_path: Path,
+) -> None:
+    """MV16 over loopback TLS: the product's entry frame (the ONE MV17 builder), built by the REAL
+    SafeBox allow-list row BY-ORDER-CREATE and signed by the SI4 signer, then the private session
+    with sbox's own auth, subscribe and ping frames; relayable() keeps the controls out and the
+    REAL MV19 decoder reads the fill, the order, the position and the wallet."""
+    from tests.unit.adapters import gate_face_support as support  # noqa: PLC0415 - safebox
+    from trader_safebox.gate.websock import (  # noqa: PLC0415 - Linux-only sbox
+        bybit_auth,
+        ping_frame,
+        relayable,
+        subscribe_frames,
+    )
+    from trader_safebox.sign import bybit as safebox_bybit  # noqa: PLC0415
+    from trader_safebox.vault.keys import HmacSigningKey  # noqa: PLC0415
+    from trader_safebox.vault.secret import Secret  # noqa: PLC0415
+    from trader_safebox.venues import build  # noqa: PLC0415
+    from trader_safebox.wire import Venue  # noqa: PLC0415
+
+    venue, clock = bybit_world()
+    material = make_server_certificate(
+        tmp_path, "mv16-bybit", make_ca(tmp_path, "mv16-bybit"), loopback_names()
+    )
+    context = ssl.create_default_context(cafile=str(material.ca_file))
+    key = HmacSigningKey(Secret(SYNTHETIC_SECRET), SYNTHETIC_API, None)
+    segment = ContractVenue.BYBIT_LINEAR
+    entry = support.entry(segment, price=Decimal(82270))
+    wire = support.frame_for(segment, WriteOperation.ORDER_NEW, entry)
+    canonical = build(Venue.BYBIT, wire.segment, wire.endpoint_id, wire.params)
+
+    async def receive(socket: ClientConnection) -> str:
+        async with asyncio.timeout(GUARD_S):
+            text = await socket.recv()
+        assert isinstance(text, str)
+        return text
+
+    async def scenario(port: int | None) -> list[str]:
+        stream = BybitPrivateStreamServer(venue, tls=material)
+        await stream.start()
+        relayed: list[str] = []
+        try:
+            async with connect(
+                stream.origin + PRIVATE_PATH, ssl=context, compression=None, ping_interval=None
+            ) as socket:
+                await socket.send(bybit_auth(key, expires_ms=venue.server_ms() + 10_000))
+                await socket.send(subscribe_frames(Venue.BYBIT)[0])
+                controls = [await receive(socket), await receive(socket)]
+                assert [json.loads(text)["success"] for text in controls] == [True, True]
+                # relayable() withholds the auth answer; sbox counts the subscribe answer
+                assert not relayable(Venue.BYBIT, controls[0])
+                sent = safebox_bybit.sign(
+                    canonical, key, timestamp_ms=venue.server_ms(), recv_window_ms=5000
+                )
+                client = http.client.HTTPSConnection("127.0.0.1", port, timeout=3, context=context)
+                try:
+                    client.request("POST", sent.path, body=sent.body, headers=dict(sent.headers))
+                    response = client.getresponse()
+                    answer = json.loads(response.read(65536))
+                finally:
+                    client.close()
+                assert (response.status, answer["retCode"]) == (200, 0)
+                assert set(answer["result"]) == {"orderId", "orderLinkId"}
+                clock.advance_ns(venue.settings.ack_lag_ms * NS_PER_MS)
+                await stream.pump()
+                relayed = [await receive(socket) for _ in range(4)]
+                ping = ping_frame(Venue.BYBIT)
+                assert ping is not None
+                await socket.send(ping)
+                assert not relayable(Venue.BYBIT, await receive(socket))
+        finally:
+            await stream.stop()
+        return relayed
+
+    with BybitServer(venue, tls=material.server_context()) as server:
+        relayed = asyncio.run(scenario(urlsplit(server.origin).port))
+    assert all(relayable(Venue.BYBIT, text) for text in relayed)
+    scope = support.scope(segment)
+    verdicts = [
+        decode_bybit_frame(
+            text,
+            scope=scope,
+            listing=frozenset({"BTCUSDT"}),
+            received_mono_ns=1,
+            received_utc_ns=1,
+        )
+        for text in relayed
+    ]
+    assert [verdict.kind for verdict in verdicts] == [DecodedKind.EVENT] * 4
+    fill, order, position, wallet = (verdict.events[0] for verdict in verdicts)
+    assert isinstance(fill, OrderEvent)
+    assert (fill.client_id, fill.last_quantity, fill.trade_id) == (
+        wire.client_id,
+        Decimal("0.125"),
+        venue.executions[0]["execId"],
+    )
+    assert isinstance(order, OrderEvent)
+    assert isinstance(position, AccountEvent)
+    assert isinstance(wallet, AccountEvent)
+    assert [(row.method, row.path, row.phase, row.executed) for row in venue.log] == [
+        ("POST", "/v5/order/create", "WRITE", True)
+    ]

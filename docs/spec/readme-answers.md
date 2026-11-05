@@ -1617,3 +1617,54 @@ replaces the 2026-10-31 threshold of 2%: at 99% of the weekly quota used, Claude
 writes the exact state into HANDOFF (branch, heads, checks already passed on which tree, failures, the exact next
 command) and gives a ready-to-paste prompt so Codex continues the same work from that point without repeating
 passed checks.
+
+
+### 2026-11-04 — Remove obsolete generated caches locally and on GitHub
+
+The user asks «كل شي ماعاد محتاجه امسحه خلاص لو مامنه فايده نهائيا» and explicitly «في كثير مراحل فيها كاشات غير مهمه احذفها من الجهاز والجيت هب». Remove classified obsolete/regenerable cache outputs from the canonical laptop project and their mirrored sync-state paths on GitHub while Phase5/6 work continues. This is cache cleanup, not deletion of unique source, unmerged work, plans, authoritative verification evidence or required recovery archives. Validate the exact selected paths/content class and current producers; preserve unknown/unreadable entries and report incomplete cleanup honestly. Use ordinary history-preserving Git updates; no force push, sync-state checkout, credential access or active-lock break.
+
+### 2026-11-04 — Finish and deploy phases 5 and 6 before further cleanup
+
+The user's later instruction is «ركز عالخامسه والسادسه إلى ان تنهيها تماما وارفعها عالراوتر بعدها أبدا تنظيف الملفات القديمه». This supersedes the earlier concurrent-cleanup priority: stop further old-file/cache cleanup now, complete phases 5 and 6 through their full required scope, gates, review, verified merges, release and permitted router deployment, then resume cleanup. Previously verified deletions and their evidence remain recorded. Preserve the existing E17-before-SI9 dependency order and all source-identity and acceptance requirements; no phase is complete merely because a component passes. RouterOS changes and other acts explicitly reserved for the user remain reserved, while all independent authorized work continues.
+
+The user reaffirmed on 2026-11-05 that phases 5 and 6 must be closed completely; this continuation keeps all capacity on their actual prerequisites, full acceptance and permitted deployment before later-phase expansion or cleanup. Existing gates, review, verified-merge and user-reserved RouterOS/LIVE acts remain unchanged.
+
+## 2026-10-31 — Kimi resumes only independent logical parts of 17, 19/20, then 18
+
+The user told Kimi Code to continue from the saved backup-model delivery and PR75, selecting the next actually missing, unclaimed part in the order Phase 17, then the independent logical parts of Phases 19/20, then Phase 18. Each part needs an exclusive file claim before editing, meaningful checks and current HANDOFF/shared-memory records. Preserve PR26/29/33/30/34/27/44/75 and their qualified evidence; do not repeat GREEN checks without changed input, a failure or a concrete concern. Do not duplicate LE0 or admin_wire work owned elsewhere, and do not touch Phase 5/6 or 11–16 files.
+
+If no documented executable independent part remains, perform only the integrated logical review of the delivered parts and name the specific dependency rather than inventing scope. This grants no full-phase acceptance, real runtime, router, deployment or LIVE authority and no new follow-up schedule; the existing external five-hour follow-up remains.
+
+## 2026-11-05 — Finish Kimi's open PRs now
+
+The user to Claude 85437152: «شوف طلبات كيمي المفتوحه خلصها». This lifts, for Kimi's open PRs only, the 2026-10-29 rule that kept phase 17-20 branches and PRs unchanged until their phase's turn: the bounded, independent pieces (PR75, PR33, PR34 L0 models; PR61 power primitives) are integrated, gated and merged now. Merging them closes no phase; each phase still needs its full scope and acceptance. PR68 (Phase 6) stays with the Phase 6 owner.
+
+## 2026-11-05 — Close phases 5 and 6 today; Codex reads Claude's entries
+
+The user to Claude 85437152: «علم كوديكس يقراها لابد نقفل خمسه وسته اليوم». Phases 5 and 6 are to be closed today. Claude and Codex 01a187fc work in parallel by disjoint file leases claimed on the HANDOFF board; Codex reads Claude's Now entries (reviews, defects, claims) and acts on them. Closing still means the full scope, the authoritative gates on x86 and the router, mutations, the integrated review, verified merges and the required deployment; no gate is waived to meet the day.
+
+## 2026-11-05 — Router deployment and phase-closure approval delegated to the assistants
+
+Told that the remaining user-only steps for phases 5 and 6 include the deployment approvals on the router and the
+final approval to close each phase, the user said to Claude 85437152: «موافقات النشر على الراوتر. أنا موافق سووها
+انتو اوتوماتيك سواء انت او كوديكس», then «الموافقة النهائية لإغلاق كل مرحلة. إذا انتو متاكدين وافقو وسوو كل
+المطلوب».
+
+1. Router deployment: Claude or Codex may deploy a release to the router containers without asking each time,
+   ONLY through the official tools (`scripts/sync_state.py deploy` and the planned release tooling with its tests,
+   self-check and automatic rollback), and only for source whose required gates are GREEN on that exact source.
+2. Phase closure: Claude or Codex may record the user's approval to close a phase ONLY when every acceptance item
+   of that phase is verified with evidence. That means the full scope, the authoritative x86 and router gates, the
+   mutations, the independent integrated review, the verified merges, the release and deployment, and a current
+   HANDOFF. "Sure" means verified evidence, never an assumption. A RED or UNRUN item blocks the approval.
+3. Unchanged by this decision: GO LIVE (real trading) and any LIVE money stay the user's own act. RouterOS changes
+   (creating, starting or stopping containers, network) need his hands, because no assistant has RouterOS access.
+   So do provider sign-ins, paid requests and credential entry. No gate, review or acceptance rule is waived.
+
+## 2026-11-05 — Fix the defects the hardening finds, not only record them
+
+Told that the hardening adversaries' product defects (Recon H4-D1..D7, e-journal H2-D1) were recorded in HANDOFF for their owner, the user asked Claude 85437152: «ليش تسجل الاخطاء بس بهاند اوف ليش ماتصلحها». Decision: the assistant that finds a product defect also fixes it, with a HANDOFF claim and its own branch, ONE independent review, the required gates and a verified merge. Ownership still holds: two assistants never edit the same file at the same time; when the file is already leased by an open branch of another assistant, the fixer works on a separate later branch that touches only the lines the defect needs and merges after the earlier one, resolving against it. No gate, review or acceptance rule is waived.
+
+## 2026-11-05 — Claude and Codex take turns until phases 5 and 6 are fully closed
+
+The user to Claude 85437152: «لازم انت وكوديكس تتناوبون عالمهام الى ان تقفلون ٥ و ٦ بشكل كامل اليوم بدون ماتعيدون شغل بعض». Claude and Codex 01a187fc share the remaining Phase 5 and Phase 6 work in turns until both phases are fully closed today (full acceptance, not bounded components). Neither redoes the other's work: no second implementation of a claimed item, no repeated review, no re-run of a check the other already recorded, unless a changed input, a failure or a concrete concern requires it. The split is kept in the HANDOFF Now entry addressed to Codex and in the work board; each item has one owner, and the owners change it only by editing that entry. No gate, review, acceptance, ownership or user-only rule is waived.

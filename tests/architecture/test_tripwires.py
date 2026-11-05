@@ -32,6 +32,8 @@ from tests.architecture.rules.scope import (
     PHASE_10_PACKAGES,
     PHASE_11_GRANTS,
     PHASE_11_PACKAGES,
+    PHASE_19_GRANTS,
+    PHASE_19_PACKAGES,
     RUNTIME_GRANTS,
     Grant,
     apply_grants,
@@ -155,6 +157,11 @@ BEFORE_PHASE_10_PACKAGES = CODE_PACKAGES
 BEFORE_PHASE_10_GRANTS = ALL_GRANTS
 CODE_PACKAGES |= PHASE_10_PACKAGES | PHASE_11_PACKAGES
 ALL_GRANTS += PHASE_10_GRANTS + PHASE_11_GRANTS
+CODE_PACKAGES |= PHASE_19_PACKAGES
+ALL_GRANTS += PHASE_19_GRANTS
+# FN15 opens only trader.obs for the bounded secret-sink scanner (.cache/p17-design/PLAN.md).
+PHASE_18_PACKAGES = frozenset({"trader.obs"})
+CODE_PACKAGES |= PHASE_18_PACKAGES
 PINNED_PHASE_5_RESTRICTED: tuple[tuple[str, str, str], ...] = (
     (
         "src/trader/adapters/binance/trade_endpoints.py",
@@ -1226,6 +1233,16 @@ def test_the_early_brain_packages_are_new_exist_and_name_the_plan() -> None:
     assert not {"trader.execution", "trader.agent"} & EARLY_BRAIN_PACKAGES
     assert "trader.agent.brain" in EARLY_BRAIN_PACKAGES
     assert _may_hold_code("trader_harness.supervisor")
+
+
+def test_phase18_obs_package_exists_and_names_its_plan() -> None:
+    assert PHASE_18_PACKAGES.isdisjoint(BEFORE_PHASE_10_PACKAGES)
+    assert set(_packages()) >= PHASE_18_PACKAGES
+    assert all(_may_hold_code(name) for name in PHASE_18_PACKAGES)
+    for name in PHASE_18_PACKAGES:
+        text = (SRC_ROOT / name.replace(".", "/") / "__init__.py").read_text(encoding="utf-8")
+        assert ".cache/p17-design/PLAN.md" in text, name
+        assert not names_phase(text, 1), name
 
 
 def test_packages_that_a_later_phase_owns_are_empty() -> None:

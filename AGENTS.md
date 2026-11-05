@@ -192,7 +192,9 @@ they stay where Claude Code keeps them and on claude.ai.
   linked. The user also authorized the repository's persistent Allow auto-merge setting; enable GitHub
   auto-merge for a ready PR when supported, otherwise perform the same verified merge yourself. Never
   queue unfinished work merely because GitHub has no required checks. This does not authorize
-  router/LIVE. Record each step in HANDOFF on the PR branch plus a pointer on main. Memory note:
+  router/LIVE. Since 2026-11-05 (readme-answers, "Router deployment and phase-closure approval delegated") the user lets
+  Claude or Codex deploy GREEN source through the official deploy tools and record his phase-closure approval once
+  every acceptance item is verified; LIVE, RouterOS hands-on acts, sign-ins and paid requests stay his. Record each step in HANDOFF on the PR branch plus a pointer on main. Memory note:
   `project_pr-workflow.md`.
 
 - Dependency integration checks: unchanged test/function AST is not unchanged behaviour when its

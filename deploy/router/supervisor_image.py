@@ -1296,6 +1296,40 @@ class BrainInstallationOwner:
             raise self._kernel.SupervisorError("IMAGE installation projection refused") from error
 
 
+def _runner_program_ready(k: Kernel, release: ActiveRelease, provider: str) -> None:
+    """Probe actual installed imports after the runner's exact native identity drop.
+
+    This neither grants a group nor authenticates a release: active_release already
+    checked receiver records. No credential, CLI, socket or account operation runs.
+    """
+    spec = k.ServiceSpec(
+        "runner@" + provider,
+        (
+            str(release.path / "venv/bin/python"),
+            "-I",
+            "-B",
+            "-c",
+            "import trader_harness.supervisor.startup; print('RUNNER_CODE_READY')",
+        ),
+        release.path,
+        (BRAINRUN_GID,),
+    )
+    try:
+        result = subprocess.run(  # noqa: S603 - Fixed import after native runner uid/cap drop.
+            spec.command(),
+            cwd=release.path,
+            env=spec.environment(),
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            timeout=PROBE_SECONDS,
+            check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        raise ImageError("IMAGE runner program unavailable") from None
+    if result.returncode or result.stdout != b"RUNNER_CODE_READY\n":
+        raise ImageError("IMAGE runner program unavailable")
+
+
 def brain_declarations(k: Kernel) -> Services:
     brain_mounts()
     safe_box = verified_brain_release()
@@ -1304,6 +1338,8 @@ def brain_declarations(k: Kernel) -> Services:
         raise ImageError("IMAGE brain program release unavailable")
     module = cast("BrainPolicyModule", _image_module(BRAIN_POLICY, "_brain_root_policy"))
     providers = module.RootPolicy.from_paths(safe_box.path).installed_providers()
+    for provider in providers:
+        _runner_program_ready(k, program, provider)
     return brain_services(k, program, safe_box, providers)
 
 

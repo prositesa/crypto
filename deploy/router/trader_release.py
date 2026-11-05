@@ -236,6 +236,7 @@ class NativeCommands:
             close_fds=True,
             timeout=PROCESS_SECONDS,
             check=False,
+            umask=0o022,  # Child build: nonsecret code is readable, never writable by peers.
         )
         return CommandResult(result.returncode)
 
@@ -767,6 +768,12 @@ class Receiver:
                 raise ReleaseError("CANDIDATE_INTERPRETER_CHANGED")
             row = {**row, "state": "INSTALLED", "reason": "VERIFIED"}
             _receipt(candidate, row)
+            # Only the verified published version becomes traversable. Records remain
+            # 0640 and packages remain 0750; peers cannot list the version directory.
+            candidate.check()
+            os.fchmod(candidate.fd, 0o751)
+            os.fsync(candidate.fd)
+            candidate.check()
             published = True
             return _result(row)
         finally:

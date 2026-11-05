@@ -6,6 +6,8 @@ historical entries are removed, user 2026-10-31).
 
 ## ملخص للمستخدم (Arabic summary for the user)
 
+- ROOT HIGH1: حُفظ شاهد الصلاحيات كاملًا على المصدر القديم؛ اختبارات الراوتر التالية تسبق اعتماد الإصلاح، ولا ادعاء قبول Root أو ARM للإصدار الكامل.
+
 - ROOT PR48: إصلاح ردّ PROFILE_HELD اجتاز42 اختبارًا على الراوتر بعد شاهد الفشل الأصلي المحفوظ؛ المصدر ثابت والتنفيذ نُظّف. x86 والبوابات الكاملة والتكامل والإغلاق النهائي ما زالت مفتوحة.
 
 - 2026-10-31: نُظّف الملف بطلبك: حُذف كل ما انتهى والمراحل المغلقة والسجلات القديمة؛ التاريخ كامل في git.
@@ -24,6 +26,8 @@ historical entries are removed, user 2026-10-31).
 - Phases 1-3 are recorded done in `.cache/ROADMAP.md` (d343cfd, 8ee887c); Phase 4 is complete and merged via PR9 (main bcdf167c2; report `docs/evidence/phase-4/report.md`). No phase from 5 to 20 is fully closed yet; bounded pieces already on main are listed by `gh pr list --repo prositesa/crypto --state merged`.
 
 ## Now (current entries only; 2026-11-04)
+
+- **P6 HIGH1 runner release access CURRENT (Root01a187fc / win-naji):** Canonicalpreclaim238040/cacheeafa6/FREEZE1f03 beforeedits. FIRSTadoptONLYWHOLE322testfile5ordinary+6explicitRootcontrolsUNRUN; bothoriginalsupervisor76f817/receiver8e2f unchanged4c. Ordinarynative5 causal beforetwo source adoption, no fakeuid/no coresock grant/Targetwidening/metadataexposure. RootX86proof separatelyexplicit; fullARMRoot/P0/currentfactory/full6OPEN. CriticalsourceIRp6inprogress, no readinessfromstatic.
 
 - **P6 backend PROFILE_HELD routing CURRENT (Root01a187fc / win-naji):** Actualreviewed119405d7e serverf786 nowARM42PASS640fc794 (new6+oldServerOutput36), source2263ZIPa9b7heldbeforeafter; officialpack2262 expectedbootstrapexclusion/0other/strictGREEN/removedtrue. Originalcausal2823native1FAIL5PASSdb1d3ec5 andfirst6fixtureidentityFAILc3d retained. FourlinemappingonlyPROFILE_HELD usesexistingnull-calladmissioncode; SLOT_BUSY+UNKNOWNstillrefused, alloldasserts and sixmeaningfuloraclesheld. SourceIRde5aCLOSED0; narrowtestidentity/oracledisposition tofinalbatchreview, x86same42RUNNING. No fullPR48gate/Root/positiveCLIauth/factory/phaseacceptance; currentmaininputs/TW1/container13/high1-high3/P0/release/deploy OPEN.
 
@@ -147,6 +151,7 @@ historical entries are removed, user 2026-10-31).
 
 | Task | Machine | State |
 |---|---|---|
+| P6 HIGH1 runner release access | Root01a187fc / win-naji | Canonicalpreclaim238040/cacheeafa6/FREEZE1f03 beforeedits. FIRSTadoptONLYWHOLE322testfile5ordinary+6explicitRootcontrolsUNRUN; bothoriginalsupervisor76f817/receiver8e2f unchanged4c. Ordinarynative5 causal beforetwo source adoption, no fakeuid/no coresock grant/Targetwidening/metadataexposure. RootX86proof separatelyexplicit; fullARMRoot/P0/currentfactory/full6OPEN. CriticalsourceIRp6inprogress, no readinessfromstatic. |
 | P6 backend PROFILE_HELD routing | Root01a187fc / win-naji | Actualreviewed119405d7e serverf786 nowARM42PASS640fc794 (new6+oldServerOutput36), source2263ZIPa9b7heldbeforeafter; officialpack2262 expectedbootstrapexclusion/0other/strictGREEN/removedtrue. Originalcausal2823native1FAIL5PASSdb1d3ec5 andfirst6fixtureidentityFAILc3d retained. FourlinemappingonlyPROFILE_HELD usesexistingnull-calladmissioncode; SLOT_BUSY+UNKNOWNstillrefused, alloldasserts and sixmeaningfuloraclesheld. SourceIRde5aCLOSED0; narrowtestidentity/oracledisposition tofinalbatchreview, x86same42RUNNING. No fullPR48gate/Root/positiveCLIauth/factory/phaseacceptance; currentmaininputs/TW1/container13/high1-high3/P0/release/deploy OPEN. |
 | P5 E11 report wait key promotion | ROOT01a187fc / win-naji | ExistingH/8000report_wait promoted fromdeferred for actualSettings dependency; focusedtyped/AIreachchecks/static/native/review/gatesOPEN. |
 | P5 E17 async financial publication ownership | ROOT01a187fc / native_ej_existing / win-naji | NEWcache-onlyretainedworker/nativefinancialowner+tests; configuredcallerwait without releasingnative lock before durable+RAM completion; native/review/currentEngineconsumerOPEN. |

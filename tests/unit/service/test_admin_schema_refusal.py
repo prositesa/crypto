@@ -21,7 +21,8 @@ def test_real_journal_schema_refusal_uses_fixed_database_error(
     head = append(owner, "SCHEMA-CONTROL")
     if damaged:
         # Deliberate corruption of this fresh fixture database, not product migration.
-        owner.call(lambda writer: writer.execute("DROP TABLE audit_log"))
+        with closing(sqlite3.connect(owner.settings.path, isolation_level=None)) as corrupt:
+            corrupt.execute("DROP TABLE audit_log")
 
     def schema() -> list[tuple[object, ...]]:
         with closing(

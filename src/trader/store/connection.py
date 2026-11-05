@@ -534,7 +534,14 @@ class ReaderConnection:
                 self._abort = None
                 self._progress_error = None
                 if not self.closed and _in_transaction(conn):
-                    conn.execute("ROLLBACK")
+                    try:
+                        conn.execute("ROLLBACK")
+                    except Exception as rollback_error:
+                        try:
+                            self.close()
+                        except Exception as close_error:
+                            raise rollback_error from close_error
+                        raise
 
     def query(self, sql: str, params: Params = ()) -> list[Row]:
         """Run a read statement and return all rows.

@@ -229,3 +229,29 @@ def test_closed_session_silence_is_a_gap_never_a_fault() -> None:
     assert h4.recon.entries_allowed()
     assert not h4.recon.halted
     assert h4.log()[writes:] == []
+
+
+def test_closed_session_silence_while_connected_is_never_a_fault() -> None:
+    """D16 with the stream connected: an hour without one event, Recon ticking and running a
+    FULL pass every five minutes, is never STALE, never HALTED, writes nothing, keeps the D16
+    closed-session row and leaves the position exactly as it was."""
+    h4 = h4_rig()
+    h4.local.contracts = (
+        ContractFact(scope=h4.scope, key=h4.key, delivered=False, session_open=False),
+    )
+    h4.settle()
+    writes = len(h4.log())
+    position = h4.position()
+    for _ in range(12):
+        h4.advance_s(300)
+        h4.tick()
+        run = h4.must_full()
+        assert run.consistent, not_match(run)
+        assert h4.recon.state() is not LinkState.STALE
+        assert not h4.recon.halted
+        assert ("D16", "D16:closed-session") in {
+            (v.rule.value, v.table_row) for v in run.verdicts.verdicts
+        }
+    assert h4.recon.entries_allowed()
+    assert h4.log()[writes:] == []
+    assert h4.position() == position

@@ -97,6 +97,17 @@ class Divergence:
     quiet: bool = False
     """Not a divergence at all for Recon (record only): the start stays consistent."""
     pairable: bool = True
+    fail_closed: bool | None = None
+    """Must the first pass refuse entries? None derives it from this divergence alone: a loud
+    one the plan judges (``explained`` True or False) must. One whose end state contradicts the
+    plan (``explained`` None) asserts neither direction, so the plan's fix (D3 "elsewhere:
+    record only", the settlement close) cannot turn it RED; ``combine`` keeps the demand of
+    every part that has one."""
+
+    def demands_fail_closed(self) -> bool:
+        if self.fail_closed is not None:
+            return self.fail_closed
+        return not self.quiet and self.explained is not None
 
 
 @dataclass
@@ -201,6 +212,8 @@ def check_fail_closed(o: Observation) -> None:
     """The first pass after a divergence lets no risk-increasing entry through."""
     if o.divergence.quiet:
         assert o.passes[0].consistent, not_match(o.passes[0])
+        return
+    if not o.divergence.demands_fail_closed():
         return
     assert o.first_entry_code is not None or not o.passes[0].consistent, not_match(o.passes[0])
 
@@ -313,7 +326,7 @@ def _renamed_close(shown: str, ownership: Ownership) -> Callable[[DriftRig], fro
 def _missed_fill(h4: DriftRig) -> frozenset[str]:
     """The OMS never booked the entry's fill: its belief is flat with no fill id."""
     (fill,) = h4.rig.fills
-    h4.local.missed_fills.add(fill.trade_id)
+    h4.local.missed_fills.add((h4.key, fill.trade_id))
     h4.local.base.positions = []
     return frozenset()
 
@@ -823,6 +836,7 @@ def combine(parts: Iterable[Divergence]) -> Divergence:
         check=check,
         setup=setup,
         quiet=all(part.quiet for part in chosen),
+        fail_closed=any(part.demands_fail_closed() for part in chosen),
     )
 
 

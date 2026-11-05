@@ -41,12 +41,14 @@ Mutations (ids for the H5 table; each killed by the scenario named):
 import sys
 from collections.abc import Callable
 from functools import partial
+from pathlib import Path
 from types import ModuleType
 from typing import Final
 
 import pytest
 
 from tests.conftest import PROJECT_ROOT
+from tests.hardening.h4 import drift
 from tests.hardening.h4 import test_failed_reads as failed
 from tests.hardening.h4 import test_guard_backstop as guard
 from tests.hardening.h4.catalogue import BY_NAME, check_properties, observe
@@ -54,6 +56,9 @@ from tests.hardening.h4.drift import Make, h4_rig
 
 RECON: Final = "src/trader/recon/recon.py"
 REPAIRS: Final = "src/trader/recon/repairs.py"
+RIG: Final = Path(drift.__file__).resolve()
+"""The rig's own sanity asserts (a pass ran, one stop rests, a close was trustworthy) live
+here; a mutant that only trips one of them has not broken an H4 property."""
 
 Scenario = Callable[[Make], None]
 
@@ -81,12 +86,24 @@ def mutant(monkeypatch: pytest.MonkeyPatch, label: str, old: str, new: str) -> M
     return module
 
 
+def _raised_at(error: BaseException) -> tuple[Path, int]:
+    trace = error.__traceback__
+    assert trace is not None
+    while trace.tb_next is not None:
+        trace = trace.tb_next
+    return Path(trace.tb_frame.f_code.co_filename).resolve(), trace.tb_lineno
+
+
 def assert_bites(scenario: Scenario, make: Make) -> None:
-    """The scenario passes on the real Recon, and an H4 property fails on the mutant."""
+    """The scenario passes on the real Recon, and an H4 property fails on the mutant: the
+    failing assert is a property or scenario check, never one of the rig's sanity asserts."""
     scenario(h4_rig)
     try:
         scenario(make)
-    except AssertionError:
+    except AssertionError as error:
+        where, line = _raised_at(error)
+        if where == RIG:
+            pytest.fail(f"the mutant only tripped the rig at drift.py:{line}, not an H4 property")
         return
     pytest.fail("the H4 property held on the mutant: this tripwire does not bite")
 

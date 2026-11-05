@@ -297,8 +297,8 @@ class DriftLocal:
     """``LocalStateSource``: the e13 RigLocal OMS, plus what the adversary made it believe."""
 
     base: RigLocal
-    missed_fills: set[str] = field(default_factory=set)
-    """Trade ids of own fills the OMS never booked (a dropped stream event)."""
+    missed_fills: set[tuple[InstrumentKey, str]] = field(default_factory=set)
+    """(instrument, trade id) of own fills the OMS never booked (a dropped stream event)."""
     lost_rows: set[str] = field(default_factory=set)
     """Own client ids whose journal row was lost before commit (D14 durability)."""
     guard_facts: list[StopFact] = field(default_factory=list)
@@ -317,7 +317,9 @@ class DriftLocal:
             algos=tuple(a for a in state.algos if a.request.client_id not in lost),
             journal_clients=frozenset(b for b in state.journal_clients if b.client_id not in lost),
             fill_ids=frozenset(
-                (key, trade) for key, trade in state.fill_ids if trade not in self.missed_fills
+                (key, trade)
+                for key, trade in state.fill_ids
+                if (key, trade) not in self.missed_fills
             ),
             stop_facts=(
                 *(f for f in state.stop_facts if f.identifier not in self._lost_algo_ids()),
@@ -340,7 +342,11 @@ class DriftLocal:
         self.base.adopt(verdicts, read)
         adopted = {a.key for a in verdicts.actions if a.kind is RepairKind.ADOPT_TRADE}
         if adopted:
-            self.missed_fills.clear()
+            # only the adopted instrument's fills are booked: a mutant adopting the wrong key
+            # leaves the missed fill unexplained instead of converging by this fake's grace
+            self.missed_fills = {
+                (key, trade) for key, trade in self.missed_fills if key not in adopted
+            }
             if self.base.key in adopted:
                 # a late fill of the entry judged ABSENT: the OMS binds the trade to it again
                 self.base.absent_entry = False

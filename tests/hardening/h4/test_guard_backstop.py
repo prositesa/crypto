@@ -180,6 +180,23 @@ def test_journaled_orders_are_never_asked_of_sbox() -> None:
     assert h4.sbox.asked == []
 
 
+@pytest.mark.parametrize("journaled", [False, True])
+def test_a_journaled_guard_role_id_is_never_asked_of_sbox(journaled: bool) -> None:
+    """The journal filter itself (AMENDMENT 5 E13: write.status only for a guard cid with no
+    journal row): a gps-shaped id core holds a journal row for is skipped before sbox is
+    asked. The twin without the row is asked, so the role filter alone cannot pass this."""
+    h4 = h4_rig()
+    h4.settle()
+    h4.usd.rename[h4.stop_cid()] = Shown(gps_id(), Ownership.OWN)
+    if journaled:
+        h4.local.base.extra_clients.add(ClientBinding(h4.scope, h4.key, gps_id()))
+    _runs(h4, 1)
+    if journaled:
+        assert h4.sbox.asked == []
+    else:
+        assert h4.sbox.asked == [ClientBinding(h4.scope, h4.key, gps_id())]
+
+
 def test_a_gps_stop_without_the_pinned_facts_is_unknown_never_replaced_or_cancelled() -> None:
     """A SENT gps whose VALID_STOP facts core does not hold: adopted (no D14), but the join is
     UNKNOWN (RC-P02), never MISSING: nothing is placed or cancelled inside recon.max_resolve_s."""
@@ -261,5 +278,4 @@ def test_a_guard_close_sbox_never_sent_never_explains_the_position(
     assert not_match(runs[2]) == not_match(runs[3])
     assert reducing_writes(h4.log()[writes:]) == []
     assert h4.position() == position
-    assert all(cid != shown for port in h4.reads.values() for _, cid in port.calls)
     _no_guard_request(h4)

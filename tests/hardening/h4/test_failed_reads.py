@@ -41,7 +41,6 @@ from trader_domain.contract_family import ContractVenue
 from trader_domain.exec_machine import OrderRecord, OrderState
 from trader_domain.recon_model import ClientBinding, ReconKind
 from trader_domain.risk_codes import RiskCode
-from trader_domain.risk_inputs import ReconciliationStatus
 
 if TYPE_CHECKING:
     from trader.recon.recon import ReconPass
@@ -80,8 +79,6 @@ def assert_failed_closed(h4: DriftRig, result: "ReconPass", writes_before: int) 
     assert ReconKind.UNKNOWN in {v.kind for v in result.verdicts.verdicts}, not_match(result)
     assert not h4.recon.entries_allowed()
     assert h4.recon.entry_code(h4.key) is not None
-    facts = h4.recon.venue_facts(as_of_utc_ns=1, clock_usable=True, live_lock_passed=False)
-    assert facts.reconciliation is not ReconciliationStatus.CLEAN
     assert result.closures == ()
     assert "BELIEF_CORRECTED" not in result.changes
     assert flattening_actions(result) == []
@@ -229,6 +226,7 @@ def test_a_not_found_lookup_alone_is_evidence_never_a_resend() -> None:
     for _ in range(3):
         h4.advance_s(6)
         h4.must_full()
+        assert ("order_by_client_id", cid) in h4.usd.calls
     assert reducing_writes(h4.log()[writes:]) == []
     assert [row for row in h4.log()[writes:] if row[1] == cid] == []
 

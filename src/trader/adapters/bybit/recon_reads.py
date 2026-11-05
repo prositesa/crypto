@@ -17,12 +17,16 @@ order (``stopOrderType`` Stop) and a Partial TP/SL cover their ``qty`` (``close_
 only a Full-mode position TP/SL (``tpslMode`` Full with StopLoss, TakeProfit or TrailingStop)
 covers the whole position (``close_position`` True, no quantity), as in
 ``trader_domain.venue_protection``; any other shape is unknown (None) and never counts as cover.
+Position margin comes from a fresh account/info read through the same SignedReads; deprecated
+tradeMode is never evidence. Missing, classic and portfolio modes fail the position read.
+
 The trailing stop is position-level (``position/trading-stop`` carries no orderLinkId), so a query
 by our TRL client id is answered from ``position/list`` (``trailingStop`` set on the one-way
 position). ``orders_since``/``algos_since`` read ``order/history`` in windows of at most 7 days.
 
 Not built here (NOT_SENT ``read:not_built``): the transaction log (funding, type SETTLEMENT), the
-configuration reads and the liquidation history; each needs an exact read row in the scope rule
+configuration reads beyond account margin facts and the liquidation history; each needs an exact
+read row in the scope rule
 (``tests/architecture/rules/scope.py`` VENUE_READS) that this task has not added.
 """
 
@@ -112,7 +116,6 @@ _TRIGGER_BY: Final = {
     "MarkPrice": ObservedWorkingType.MARK_PRICE,
     "LastPrice": ObservedWorkingType.CONTRACT_PRICE,
 }
-_TRADE_MODE: Final = {0: MarginType.CROSSED, 1: MarginType.ISOLATED}
 _RISES: Final = 1
 _FALLS: Final = 2
 """triggerDirection: 1 triggers when the price rises, 2 when it falls (DOC order/create)."""
@@ -479,12 +482,13 @@ class BybitReconReads:
         except (ReadShapeError, ValueError):
             return VenueResult(_shape(), None)
 
-    def _position(self, row: Mapping[str, object]) -> VenuePosition:
+    def _position(
+        self, row: Mapping[str, object], margin: MarginType = MarginType.UNKNOWN
+    ) -> VenuePosition:
         size = required_decimal(row, "size")
         side = text(row, "side")
         if side not in {"Buy", "Sell", ""} or (side == "" and size != 0) or size < 0:
             raise ReadShapeError("side")
-        mode = row.get("tradeMode")
         return VenuePosition(
             scope=self._scope,
             key=self._key(required_text(row, "symbol")),
@@ -495,9 +499,7 @@ class BybitReconReads:
             mark_price=decimal(row, "markPrice") or None,
             liquidation_price=decimal(row, "liqPrice"),
             leverage=whole(decimal(row, "leverage")),
-            margin_type=_TRADE_MODE.get(mode, MarginType.UNKNOWN)
-            if type(mode) is int
-            else MarginType.UNKNOWN,
+            margin_type=margin,
             margin_asset=SETTLE_COIN,
             unrealized_pnl=decimal(row, "unrealisedPnl"),
             update_time_ms=millis(row, "updatedTime"),
@@ -510,13 +512,22 @@ class BybitReconReads:
             base = self._base(key)
         except ReadShapeError:
             return VenueResult(_shape(), None)
+        from trader.adapters.bybit.key_reads import read_margin_facts  # noqa: PLC0415 - key_reads reuses read maps
+
+        account_outcome, account = await read_margin_facts(self._reads, deadline_ns=deadline_ns)
+        if account is None:
+            return VenueResult(account_outcome, None)
+        margins = {"ISOLATED_MARGIN": MarginType.ISOLATED, "REGULAR_MARGIN": MarginType.CROSSED}
+        margin = None if account.margin_mode is None else margins.get(account.margin_mode)
+        if account.unified_margin_status not in {3, 4, 5, 6} or margin is None:
+            return VenueResult(_shape(), None)  # Unknown/classic/portfolio is never guessed cross.
         outcome, found = await self._list(POSITIONS, base, deadline_ns)
         if found is None:
             return VenueResult(outcome, None)
         try:
             for row in found:
                 self._checked(row, key)
-            return VenueResult(outcome, tuple(self._position(row) for row in found))
+            return VenueResult(outcome, tuple(self._position(row, margin) for row in found))
         except (ReadShapeError, ValueError):
             return VenueResult(_shape(), None)
 

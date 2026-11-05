@@ -46,18 +46,31 @@ READ_CODES: Final = MappingProxyType(
 
 WRITE_INDETERMINATE_CODES: Final = frozenset({50001, 50004, 50013, 50026, 51054, 51149})
 """Indeterminate (with every unknown code, HTTP 5XX and timeouts): the write may have executed."""
-WRITE_CONFLICT_CODES: Final = frozenset({51016, 50071, 51400, 51503, 51603})
-"""State conflict (51016: the clOrdId already exists): query the order by its id."""
+WRITE_CONFLICT_CODES: Final = frozenset({51016, 50071, 51400, 51503, 51603} | {51065})
+"""State conflict (51016: the clOrdId already exists; 51065, DOC L54533: the algoClOrdId already
+exists, its algo twin): query the order by its id."""
 WRITE_REJECTED_CODES: Final = frozenset(
     {51000, 51001, 51006, 51008, 51004, 51020, 51121, 51169, 51170, 51205, 51206, 51022}
     | {54031, 54094, 51155, 59113}
     | set(range(51101, 51108))
+    | {50036, 50037, 51112, 51134}
 )
-"""Rejected: nothing executed; resend only after fixing (51008 and 51004 with every sub-message)."""
+"""Rejected: nothing executed; resend only after fixing (51008 and 51004 with every sub-message).
+
+Added beside the plan's table after the MV16 FakeOKX work found them INDETERMINATE, each a definite
+refusal in the DOC error table: 50036 (L54173, the expTime is earlier than the system time), 50037
+(L54175, "Order expired"), 51112 (L54631, the close size exceeds the available size) and 51134
+(L54669, closing failed, turn off Reduce-only)."""
 WRITE_HALT_CODES: Final = frozenset(
-    {50102, 50110, 50105, 50100, 50119, 51024} | set(range(50111, 50115)) | {50027, 50028, 50029}
+    {50102, 50110, 50105, 50100, 50119, 51024}
+    | set(range(50111, 50115))
+    | {50027, 50028, 50029}
+    | {50120}
 )
-"""Auth or clock, and HALT: the key, the passphrase, the IP binding, the account or the clock."""
+"""Auth or clock, and HALT: the key, the passphrase, the IP binding, the account or the clock.
+
+50120 (DOC L54283, "This API key doesn't have permission to use this function") is added beside
+the plan's table: a key that lost its trade permission stops every later write (MV16 finding)."""
 WRITE_RATE_CODES: Final = frozenset({RATE_CODE, 50061})
 WRITE_CLOCK_CODES: Final = frozenset({50102})
 _SUCCESS: Final = 0

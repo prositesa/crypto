@@ -27,7 +27,7 @@ def snapshot(
 
 
 def test_retention_counts_cover_every_kind_and_never_delete_newest() -> None:
-    rows = []
+    rows: list[Snapshot] = []
     for kind in SnapshotKind:
         limit = KIND_LIMITS[kind.value]
         rows.extend(snapshot(f"{kind.value}-{index}", kind, index) for index in range(limit + 2))
@@ -101,7 +101,7 @@ def test_unverified_snapshots_are_never_retention_eligible(
 )
 def test_invalid_snapshot_fields_are_refused(field: str, value: object) -> None:
     with pytest.raises((TypeError, ValueError)):
-        replace(snapshot("valid"), **{field: value})
+        replace(snapshot("valid"), **{field: value})  # type: ignore[arg-type]
 
 
 @pytest.mark.parametrize("cap", [0, -1, True, "50"])
@@ -119,4 +119,4 @@ def test_empty_input_and_plan_immutability() -> None:
     plan = retention_plan([])
     assert plan == RetentionPlan((), (), 0)
     with pytest.raises(FrozenInstanceError):
-        plan.bytes_kept = 1  # type: ignore[assignment]
+        plan.bytes_kept = 1  # type: ignore[misc]

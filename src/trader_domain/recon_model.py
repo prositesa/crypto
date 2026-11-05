@@ -2747,9 +2747,16 @@ def _compare_ownership(c: _Comparison, v: _ReadView) -> None:
             observed_row.order_id if isinstance(observed_row, VenueOrder) else observed_row.algo_id
         )
         if owner is ReconOwnership.FOREIGN:
-            relevant = key in c.local.tracked_keys | c.local.held_keys or any(
+            # PLAN 7.5 D3 "foreign position or order ... Elsewhere: record only": a foreign
+            # order is ours to judge on a symbol we trade or hold, or beside a position that is
+            # not one recorded only (H4-D5 ``_position_elsewhere``, which fails closed on an
+            # unread store). A foreign position's own resting order elsewhere is recorded.
+            positioned = any(
                 p.key == key and p.signed_quantity
                 for p in (() if v.positions is None else v.positions)
+            )
+            relevant = key in c.local.tracked_keys | c.local.held_keys or (
+                positioned and not _position_elsewhere(c, v, key)
             )
             c.emit(
                 DriftRule.D3,
@@ -2903,6 +2910,13 @@ def _compare_wallet(c: _Comparison, v: _ReadView) -> None:
             c.actions.append(
                 RepairAction(RepairKind.ADOPT_BALANCE, v.scope, None, pool.asset, None)
             )
+        elif v.packet.income is not None and v.income is None:
+            # PLAN 7.3 "UNKNOWN (a read failed: never 'missing')": the income read was made and
+            # failed, so a change no account event explains is neither explained nor
+            # unexplained: D5 UNKNOWN (the account held, fail closed), no EXCHANGE_INCONSISTENT
+            # and no incident from a read failure. An income read never made (a packet without
+            # one) is judged as before; a FULL run always makes it beside the balances read.
+            c.emit(DriftRule.D5, v.scope, None, ReconKind.UNKNOWN, "RC-O09")
         else:
             # Unexplained: hold, NTC.EXCHANGE_INCONSISTENT, HALTED at recon.max_resolve_s.
             c.emit(

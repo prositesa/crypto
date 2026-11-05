@@ -30,9 +30,10 @@ from tests.unit.sim import order as sim_order
 from tests.unit.sim import profile
 from trader.adapters.sim.exchange import SimExchange
 from trader.execution.protection import CloseRole, close_request
-from trader.recon.recon import ReconPass
+from trader.recon.recon import PassKind, ReconPass
 from trader.recon.repairs import RepairResult
 from trader_domain.contract_family import ContractVenue
+from trader_domain.exchange_models import TimeInForce
 from trader_domain.exec_ids import Ownership
 from trader_domain.outcomes import ClassifiedOutcome, classify_read_outcome
 from trader_domain.recon_model import ClientBinding, DriftRule, ReconKind, RepairKind
@@ -274,6 +275,52 @@ def test_h4_d2b_a_failed_income_read_keeps_its_segment_window_and_the_fee_explai
     assert RepairKind.ADOPT_BALANCE in {a.kind for a in healed.verdicts.actions}
 
 
+def test_h4_d2b_a_failed_income_read_alone_leaves_the_fee_unknown_never_inconsistent() -> None:
+    """7.3 "UNKNOWN (a read failed: never 'missing')", 7.5 D5: only the income read failed while
+    a funding fee moved the wallet. The change is neither explained nor unexplained: D5 UNKNOWN
+    (the account held, entries refused), never MISMATCH, no NTC.EXCHANGE_INCONSISTENT and no
+    incident from a read failure. The healed read explains it (adopted)."""
+    rig, usd, _, _ = h4_rig()
+    settled(rig)
+    rows = asyncio.run(rig.venue.balances(deadline_ns=rig.clock.monotonic_ns() + NS))
+    assert rows.snapshot is not None
+    wallet = next(r.wallet_balance for r in rows.snapshot if r.asset == "USDT")
+    rig.local.expected_pools = (
+        PoolBalance(
+            venue=ContractVenue.USD_M,
+            asset="USDT",
+            wallet_balance=wallet,
+            margin_balance=wallet,
+            available_balance=wallet,
+        ),
+    )
+    rig.advance_s(30)
+    rig.venue.funding(rig.key, "fund-h4-d2b-only", D("0.03"), utc_ns=rig.clock.now_utc_ns())
+    rig.advance_s(170)
+    usd.fail["income_window"] = FAILED
+    result = rig.full()
+    d5 = [
+        (v.kind, v.table_row, v.incident)
+        for v in result.verdicts.verdicts
+        if v.rule is DriftRule.D5
+    ]
+    assert (ReconKind.UNKNOWN, "RC-O09", False) in d5, d5
+    assert not any(kind is ReconKind.MISMATCH for kind, _, _ in d5), d5
+    assert RiskCode.EXCHANGE_INCONSISTENT not in result.verdicts.ntc
+    assert result.verdicts.account_entry_hold
+    assert not result.consistent
+    assert not rig.recon.entries_allowed()
+    assert RepairKind.ADOPT_BALANCE not in {a.kind for a in result.verdicts.actions}
+    usd.fail.clear()
+    rig.advance_s(1)
+    healed = rig.full()
+    assert RiskCode.EXCHANGE_INCONSISTENT not in healed.verdicts.ntc
+    assert any(
+        v.rule is DriftRule.D5 and v.kind is ReconKind.DRIFT and v.table_row == "RC-O09:explained"
+        for v in healed.verdicts.verdicts
+    )
+
+
 # --- H4-D3: a gfl / gfd close sbox SENT is adopted and its fill explains D2 --------------------
 
 
@@ -379,6 +426,54 @@ def test_h4_d5_a_foreign_position_elsewhere_is_recorded_only() -> None:
     assert len(rig.coin.log) == coin_writes
 
 
+def test_h4_d5_a_foreign_position_with_its_own_resting_order_elsewhere_is_recorded_only() -> None:
+    """7.5 D3 "foreign position or order ... Elsewhere: record only": a foreign position with
+    its own foreign resting order on a symbol we neither trade nor hold, the open stores read
+    unfiltered on every FULL run (``boot=True``: the boot FULL's unfiltered reads, as a segment
+    beyond recon.unfiltered_reads_above_symbols symbols makes them; boot changes nothing else
+    in a FULL run): both are recorded (D3 MATCH), nothing is frozen, the venue stays
+    consistent, never HALTED across recon.max_resolve_s, entries on our symbol stay allowed and
+    nothing is written for them (N11)."""
+    rig, _, coin, _ = h4_rig()
+    settled(rig)
+    filled = sim_order(profile(inverse=True), serial=7, quantity="1")
+    resting = sim_order(
+        profile(inverse=True), serial=8, quantity="1", price="95.00", tif=TimeInForce.GTC
+    )
+    for request in (filled, resting):
+        placed = asyncio.run(
+            rig.coin.submit_order(
+                DispatchToken(request.dispatch_key),
+                request,
+                deadline_ns=rig.clock.monotonic_ns() + NS,
+            )
+        )
+        assert placed.outcome.data_trustworthy, placed.outcome
+    coin.rename[filled.client_id] = ("web_FOREIGN_2", Ownership.FOREIGN)
+    coin.rename[resting.client_id] = ("web_FOREIGN_3", Ownership.FOREIGN)
+    coin_writes = len(rig.coin.log)
+    runs = []
+    for _ in range(3):
+        rig.advance_s(61)
+        runs.append(rig.full(boot=True))
+    first = runs[0]
+    d3 = [(v.kind, v.table_row) for v in first.verdicts.verdicts if v.rule is DriftRule.D3]
+    assert (ReconKind.MATCH, "RC-O03") in d3, d3  # the foreign order was read and recorded
+    assert (ReconKind.MATCH, "RC-O03:position-elsewhere") in d3, d3
+    assert not any(
+        v.rule is DriftRule.D3 and v.kind is not ReconKind.MATCH
+        for run in runs
+        for v in run.verdicts.verdicts
+    )
+    assert not any(COIN_KEY in run.verdicts.blocked_keys for run in runs)
+    assert not any(run.exchange_fault for run in runs)
+    assert all(run.consistent for run in runs[1:])
+    assert not any(run.verdicts.halted for run in runs)
+    assert not rig.recon.halted
+    assert rig.recon.entries_allowed(rig.key)
+    assert len(rig.coin.log) == coin_writes
+
+
 # --- H4-D6: a pass that raises judged nothing: entries refused until two agreeing reads -------
 
 
@@ -412,6 +507,29 @@ def test_h4_d6_a_raising_read_refuses_entries_until_two_agreeing_reads(port: str
     assert rig.full().consistent
     assert not rig.recon.entries_allowed(rig.key)
     rig.advance_s(6)
+    assert rig.full().consistent
+    assert rig.recon.entries_allowed(rig.key)
+
+
+def test_h4_d6_a_raising_quick_owes_a_full_run_on_the_next_tick() -> None:
+    """M66: a QUICK (L-A, L-B, light poll) that raises judged nothing, so it owes a FULL run:
+    the next tick runs it at once instead of waiting for the periodic FULL run, and two agreeing
+    FULL reads reopen the entries."""
+    rig, usd, _, _ = h4_rig()
+    settled(rig)
+    usd.raises["positions"] = ConnectionResetError("reset by peer")
+    rig.advance_s(1)
+    with pytest.raises(ConnectionResetError):
+        asyncio.run(rig.recon.quick(frozenset({rig.key}), "L-A"))
+    assert not rig.recon.entries_allowed(rig.key)
+    assert rig.recon.entry_code(rig.key) is RiskCode.RECONCILIATION_PENDING
+    usd.raises.clear()
+    rig.advance_s(1)
+    passes = asyncio.run(rig.recon.tick())
+    assert [p.kind for p in passes] == [PassKind.FULL]
+    assert passes[0].consistent
+    assert not rig.recon.entries_allowed(rig.key)
+    rig.advance_s(1)
     assert rig.full().consistent
     assert rig.recon.entries_allowed(rig.key)
 

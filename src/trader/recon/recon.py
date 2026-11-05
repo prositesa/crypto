@@ -1241,7 +1241,10 @@ class Recon:
         anything before it is judged and settled) proved nothing, so the last consistent pass
         no longer speaks for the venue: the agreeing-read count restarts and risk-increasing
         entries are refused (RECONCILIATION_PENDING) until recon.stable_reads_required
-        agreeing FULL reads. The error reaches the caller unchanged (never caught here)."""
+        agreeing FULL reads. The error reaches the caller unchanged (never caught here). It owes
+        a FULL run, which the next tick makes at once (a raised QUICK of L-A, L-B or a light
+        poll would otherwise leave the entries refused until two periodic FULL runs; a raised
+        FULL is retried on each tick as before, including an owed or account-event FULL)."""
         finished = False
         try:
             result = await self._run_pass(kind, keys, trigger, boot=boot, execute=execute)
@@ -1249,6 +1252,7 @@ class Recon:
         finally:
             if not finished:
                 self._consecutive_consistent = 0
+                self._full_owed = self._full_owed or "RECON_PASS_RAISED"
                 self.incidents.append(f"RECON_PASS_RAISED:{kind.value}")
         return result
 

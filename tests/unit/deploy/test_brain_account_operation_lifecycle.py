@@ -119,7 +119,7 @@ def _root_storage_case() -> None:  # noqa: PLR0915 -- Keep all owned fixture FDs
             parent, name, {"format": "storage-fixture.v1", "data": "known-answer"}
         )
         assert homes._read(parent, name, 0) == original
-        with pytest.raises(FileExistsError):
+        with pytest.raises(homes.AccountHeldError, match=r"^ACCOUNT_RECORD_ALREADY_EXISTS$"):
             homes._publish_new(parent, name, {"format": "storage-fixture.v1", "data": "changed"})
         assert homes._read(parent, name, 0) == original
         owned = os.dup(parent)

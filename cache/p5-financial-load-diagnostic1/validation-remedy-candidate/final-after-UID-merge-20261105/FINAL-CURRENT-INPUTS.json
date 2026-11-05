@@ -1,0 +1,29 @@
+{
+  "head": "5c22b1f02538622287d45e6fad84b0c80fedda9f",
+  "base": "c6320545a8349f866359fa9ef14ee8ead1f16cea",
+  "gate_source": "4d26ccad2f7daf49c98bb11dd18b4e83f2a8ab36",
+  "only_gate_delta": [
+    "docs/HANDOFF.md"
+  ],
+  "genuine_dependency_merge": "e8e890e2f9aecf04b0f4b2782ee8184dc505e5b8",
+  "own5_pins": {
+    "src/trader/risk/cash.py": "db93a1113465d70378e3702892a42813b1cae7700466b0ade4cfd01c140339a5",
+    "src/trader/risk/reservations.py": "b251723f62455c28b7da0d16260e713ebdf016fbec4e80a78e0a861d5a813e97",
+    "src/trader/risk/durable_state.py": "c0cf16e043e3246d29f79d2f5cf9906e1f2490fb7e6d9c201647c89a25ad5e6c",
+    "src/trader_domain/risk_replay.py": "3cffb1f3904ef73c745a129d7ac586edeeae78a0dcd489e19336ea65d89e87f9",
+    "tests/unit/risk/test_fresh_replay_derivation.py": "940161dc8c9f0bc40e52a9491c6330f3f1721be4c3f8c7aa0eeb0f43523673dd"
+  },
+  "all_tracked": 277,
+  "numstat": "4\t2\tdocs/HANDOFF.md\n8\t9\tsrc/trader/risk/cash.py\n5\t12\tsrc/trader/risk/durable_state.py\n15\t4\tsrc/trader/risk/reservations.py\n45\t2\tsrc/trader_domain/risk_replay.py\n171\t0\ttests/unit/risk/test_fresh_replay_derivation.py\n",
+  "delta": [
+    "docs/HANDOFF.md",
+    "src/trader/risk/cash.py",
+    "src/trader/risk/durable_state.py",
+    "src/trader/risk/reservations.py",
+    "src/trader_domain/risk_replay.py",
+    "tests/unit/risk/test_fresh_replay_derivation.py"
+  ],
+  "full_gate": "GREEN84300/47128each",
+  "final_batch": "PENDING",
+  "phase_closed": false
+}

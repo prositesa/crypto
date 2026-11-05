@@ -1,0 +1,162 @@
+{
+  "claim": "f063dd461 BEFOREfix RootconservativeFAILEDpolicy",
+  "pins": {
+    "src/trader/store/reader_thread.py": {
+      "original_sha256": null,
+      "previous542_sha256": "6ce6a55d4b7e774bf0fdbe717b94f042e3311a4052b21489b10fc429adc6d604",
+      "candidate_sha256": "2f18cba21292d32efb0db1c73736ef4d1ac19c1ae062342a955db6df1b789ad8",
+      "added": 146,
+      "deleted": 0,
+      "whole_lines": 146
+    },
+    "src/trader/store/writer_thread.py": {
+      "original_sha256": "f2220c640c3e935731ce78ac45b12288583648f1e4ca66f045ddf29a1221ee56",
+      "previous542_sha256": "e0eaba7ce565231880c49a37715877a379cdd402959d89da9f5a9e7e1bc9aeff",
+      "candidate_sha256": "e0eaba7ce565231880c49a37715877a379cdd402959d89da9f5a9e7e1bc9aeff",
+      "added": 45,
+      "deleted": 4,
+      "whole_lines": 158
+    },
+    "tests/unit/store/test_reader_thread.py": {
+      "original_sha256": null,
+      "previous542_sha256": "f96c1ebce13bd05478b60a01dca4a0373f46ad9d1ba94c8f4f3a8f85f9c40e7d",
+      "candidate_sha256": "a840ecc84eedc6e99edbcea93368d00397b25787c614f77db49c7ec94d18e2bc",
+      "added": 447,
+      "deleted": 0,
+      "whole_lines": 447
+    }
+  },
+  "whole_source_plus_whole_test": 642,
+  "coordination": "notauthored; already>400 =>HELD",
+  "old542_preserved": "all3oldfiles byteexact preserved source/pins/testinventory +criticalfinding; parentfullV3/whole265 untouched/nocopy",
+  "old30_test_AST": "Alloldclasses/functions EXACT except ONLY immediate-submitprototype test explicitRootpolicy. Itsother3faultcaseoracles retained; alloriginalassertAST nodes stillpresent. SameOwnerreadretry forsubmit intentionallydispositioned toUNAVAILABLE+financialwritehealthy+explicitnewOwnerreopen, no automaticretry.",
+  "new_tests": {
+    "test_actual_snapshot_does_not_occupy_dbjournal_500_or_queue_other_reads": {
+      "count": 1,
+      "params": [],
+      "asserts": 8
+    },
+    "test_cancellation_retains_admission_until_real_worker_cleanup": {
+      "count": 2,
+      "params": [
+        {
+          "names": "phase",
+          "values": [
+            "before",
+            "inflight"
+          ]
+        }
+      ],
+      "asserts": 3
+    },
+    "test_admission_clock_and_exact_owner_generation_are_fenced": {
+      "count": 14,
+      "params": [
+        {
+          "names": "phase",
+          "values": [
+            "entry",
+            "inflight"
+          ]
+        },
+        {
+          "names": "fault",
+          "values": [
+            "rollback",
+            "clock",
+            "writer",
+            "store",
+            "database",
+            "settings",
+            "schema"
+          ]
+        }
+      ],
+      "asserts": 2
+    },
+    "test_actual_file_or_schema_change_refuses_then_recovers": {
+      "count": 2,
+      "params": [
+        {
+          "names": "fault",
+          "values": [
+            "file",
+            "schema"
+          ]
+        }
+      ],
+      "asserts": 1
+    },
+    "test_operation_or_submit_errors_release_real_resources_and_recover": {
+      "count": 4,
+      "params": [
+        {
+          "names": "fault",
+          "values": [
+            "sql",
+            "readonly",
+            "submit",
+            "deadline"
+          ]
+        }
+      ],
+      "asserts": 7
+    },
+    "test_invalid_caller_budget_never_enters_callback": {
+      "count": 4,
+      "params": [
+        {
+          "names": "budget",
+          "values": [
+            true,
+            0,
+            -1,
+            1.0
+          ]
+        }
+      ],
+      "asserts": 1
+    },
+    "test_reader_callback_cannot_close_either_owner_or_join_itself": {
+      "count": 1,
+      "params": [],
+      "asserts": 5
+    },
+    "test_close_cancels_then_joins_real_reader_and_writer_and_releases_database_fds": {
+      "count": 1,
+      "params": [],
+      "asserts": 6
+    },
+    "test_reader_construction_failure_closes_real_writer_and_lock": {
+      "count": 1,
+      "params": [],
+      "asserts": 1
+    },
+    "test_native_thread_start_failure_after_enqueue_retires_only_reader_until_owner_reopen": {
+      "count": 2,
+      "params": [
+        {
+          "names": "cleanup_failure",
+          "values": [
+            false,
+            true
+          ]
+        }
+      ],
+      "asserts": 16
+    }
+  },
+  "case_count": 32,
+  "C_SUBMIT_01_source": "runholds_state throughsubmit. Onanysubmitfailure privatejobEvent cancelled; FAILED latched; exactownedactiveEvent released onlybyowner; sameexecutorshutdownwaitFalse/cancelTrue queuedworkdrained; cleanupfailure raisedascauseofORIGINALsubmitexception. No newexecutor orretiredlist.",
+  "work_entry_and_finally": "Under_state exactself._active isTHIScancelEvent +notFAILED/notcancelled beforeThreadidentity/StoreIO; earlyrefusedworkstillfinallyreleasesONLYitsownactiveEvent. No staleorphanCallback andno foreignthreadclear/lease release. Clockidentity/admitted_mono baseline maintained.",
+  "close": "Sameexecutorjoined outside_state; FAILED close drainscancelledqueuedwork; realThreadobjectselfclose guardretained beforestatechanges.",
+  "new_native_fault_injection": "Thread.start spy checksactualThread._args weakref toOWNEDexecutor; assertsrealwork_queue nonempty BEFORErefusal, delegatesunrelatedrealThread.start (actualto_thread7control). CleanupfailureFalse/True cases verifyoriginalRuntimeError+OSErrorcause, furtherUNAVAILABLE/noqueuegrowth/sameexecutor, actualDbJournal500commit, safeFD/writerthreadretire+newactualOwnerreadseespersisteddispatch.",
+  "A_dependency": "immutable6835586fV2 shadow only; genuinelyaccepted/verifiedmerged A first. NoAudit/Bdependencyinvented.",
+  "static": "Ruff/format3+strictmypy3 GREEN; firstnewteststatementlintfailurepreserved, refactoredONLYnewfaultspyfixture forreadability/statics; no old542fitrefactor.",
+  "native": "UNRUN; no RED/PASS claim; nopytest/Docker/router/branches/tracked/memory edits",
+  "limits": [
+    "Callerbudget iscooperative absolutecapturedClock publicationfence; kernelIO/busyhandler/hugecallback/GIL/uncooperativeSyncwork notpreempted. Gatedwriter500case provesqueue/connection isolation, notworstcaseCPUlatency.",
+    "close joins synchronously andcanblockeventloop; failedReader recovery requiresactualOwner maintenance/quiescence+reopen/recomposition, no automaticread retry/newpool.",
+    "Privatefield replace-and-restore betweenguards notOSisolation. No admin/financialapproval/defaultbudget/grant/authority/runtime/phaseclaim."
+  ]
+}

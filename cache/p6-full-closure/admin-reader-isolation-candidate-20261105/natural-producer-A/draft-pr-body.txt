@@ -1,0 +1,3 @@
+Add a cancellable, coherent read-only WAL snapshot API without changing the existing read-only authorizer or default query path. Failed rollback now retires the unsafe handle.
+
+The actual router baseline reproduced the unretired handle after SQLite refused ROLLBACK (1 failed case). The reviewed remedy preserves that test unchanged; 44 new cases and existing reader regressions, x86 checks and authoritative full gates are pending. This is the standalone Store producer; actual Admin isolation and runtime completion remain open.

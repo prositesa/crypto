@@ -1,0 +1,59 @@
+[
+  {
+    "file": "src/trader/store/reader_thread.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "file": "src/trader/store/reader_thread.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "file": "src/trader/store/writer_thread.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "file": "src/trader/store/writer_thread.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "file": "tests/unit/store/test_reader_thread.py",
+    "mode": [
+      "check"
+    ],
+    "exit": 1,
+    "stdout": "too-many-statements: Too many statements (52 > 50)\n   --> tests\\unit\\store\\test_reader_thread.py:377:5\n    |\n376 | @pytest.mark.parametrize(\"cleanup_failure\", [False, True])\n377 | def test_native_thread_start_failure_after_enqueue_retires_only_reader_until_owner_reopen(\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n378 |     owner: WriterThread, monkeypatch: pytest.MonkeyPatch, cleanup_failure: bool\n379 | ) -> None:\n    |\n\nFound 1 error.\n",
+    "stderr": ""
+  },
+  {
+    "file": "tests/unit/store/test_reader_thread.py",
+    "mode": [
+      "format",
+      "--check"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+]

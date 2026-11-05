@@ -1,0 +1,98 @@
+[
+  {
+    "args": [
+      "pr",
+      "view",
+      "96",
+      "--repo",
+      "prositesa/crypto",
+      "--json",
+      "state,isDraft,headRefOid,baseRefOid,mergeable,mergeStateStatus,statusCheckRollup"
+    ],
+    "exit": 0,
+    "stdout": "{\"baseRefOid\":\"9ef1a25543e585139e89b992c174bf515a4c4f7a\",\"headRefOid\":\"7421b0f0ff591c9188c107c3e589c9bad0f2c2d8\",\"isDraft\":true,\"mergeStateStatus\":\"CLEAN\",\"mergeable\":\"MERGEABLE\",\"state\":\"OPEN\",\"statusCheckRollup\":[]}\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "api",
+      "repos/prositesa/crypto",
+      "--jq",
+      ".allow_auto_merge"
+    ],
+    "exit": 0,
+    "stdout": "false\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "api",
+      "--method",
+      "PATCH",
+      "repos/prositesa/crypto",
+      "-F",
+      "allow_auto_merge=true",
+      "--jq",
+      ".allow_auto_merge"
+    ],
+    "exit": 0,
+    "stdout": "false\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "pr",
+      "ready",
+      "96",
+      "--repo",
+      "prositesa/crypto"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "\u2713 Pull request prositesa/crypto#96 is marked as \"ready for review\"\n"
+  },
+  {
+    "args": [
+      "pr",
+      "view",
+      "96",
+      "--repo",
+      "prositesa/crypto",
+      "--json",
+      "state,isDraft,headRefOid,baseRefOid"
+    ],
+    "exit": 0,
+    "stdout": "{\"baseRefOid\":\"9ef1a25543e585139e89b992c174bf515a4c4f7a\",\"headRefOid\":\"7421b0f0ff591c9188c107c3e589c9bad0f2c2d8\",\"isDraft\":false,\"state\":\"OPEN\"}\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "pr",
+      "merge",
+      "96",
+      "--repo",
+      "prositesa/crypto",
+      "--merge",
+      "--auto",
+      "--match-head-commit",
+      "7421b0f0ff591c9188c107c3e589c9bad0f2c2d8"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "pr",
+      "view",
+      "96",
+      "--repo",
+      "prositesa/crypto",
+      "--json",
+      "state,mergedAt,mergeCommit,headRefOid,baseRefOid,url,autoMergeRequest"
+    ],
+    "exit": 0,
+    "stdout": "{\"autoMergeRequest\":null,\"baseRefOid\":\"9ef1a25543e585139e89b992c174bf515a4c4f7a\",\"headRefOid\":\"7421b0f0ff591c9188c107c3e589c9bad0f2c2d8\",\"mergeCommit\":{\"oid\":\"e8e890e2f9aecf04b0f4b2782ee8184dc505e5b8\"},\"mergedAt\":\"2026-11-05T05:35:26Z\",\"state\":\"MERGED\",\"url\":\"https://github.com/prositesa/crypto/pull/96\"}\n",
+    "stderr": ""
+  }
+]

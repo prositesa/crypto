@@ -1,0 +1,56 @@
+{
+  "reviewer": "/root/p6_parent_failure_cleanup; independent of uid_peer C author",
+  "disposition": "C-SUBMIT-01 SOURCE_REMEDIED_PENDING_NATIVE; BOUNDED_SOURCE_REVIEW_CLOSED_0_NEW_BLOCKING_FINDINGS",
+  "packet_sha256": "f0cb4a4744fa2efa1cc8a6bd6593593932f58a6f3f282f4921ebf034c802725e",
+  "actual_source_location": "natural-producer-C/v2/files; parent/files is preserved542, not V2",
+  "all3pins_independently_exact": true,
+  "source_plus_whole_test_git_count": 642,
+  "new_native_case_count": 32,
+  "unchanged_original_class_function_AST": [
+    "owner",
+    "Gate",
+    "entry_gate",
+    "one",
+    "drained",
+    "test_actual_snapshot_does_not_occupy_dbjournal_500_or_queue_other_reads",
+    "test_cancellation_retains_admission_until_real_worker_cleanup",
+    "EqualClock",
+    "test_admission_clock_and_exact_owner_generation_are_fenced",
+    "test_actual_file_or_schema_change_refuses_then_recovers",
+    "test_invalid_caller_budget_never_enters_callback",
+    "test_reader_callback_cannot_close_either_owner_or_join_itself",
+    "database_fds",
+    "test_close_cancels_then_joins_real_reader_and_writer_and_releases_database_fds",
+    "test_reader_construction_failure_closes_real_writer_and_lock"
+  ],
+  "immediate_submit_oracle_disposition": "Only Rootf063 explicit policy function changed: failed submit cannot automatically retry sameReader; original remaining3fault behavior and ALL old Assert AST nodes retained. New FAILED policy adds healthyfinancialwriter+explicitnewOwner recovery. No hidden oracle weakening.",
+  "old_policy_assert_AST_retained": true,
+  "consumer265_unchanged": true,
+  "new_blocking_source_findings": [],
+  "critical_reasoning": [
+    "Actual local CPython314 Lib/concurrent/futures/thread.py confirms queue.put occurs BEFORE _adjust_thread_count/Thread.start and returnedFuture. submitfailure therefore may leave enqueued work. V2 holds reader _state across submit: any real newly started worker blocks before its identity/StoreIO until exception path has cancelled its exact Event, latched FAILED and released only its active admission.",
+    "Same executor shutdown(wait=False,cancel_futures=True) drains queued Future items without joining while _state held. No new pools, orphan lists or retries. Cleanupfailure remains cause of original submit_error; even if drain fails, FAILED prevents all new admission and later safe close drains sameexecutor. Root deliberately chose FAILED-until-explicitOwner-reopen policy.",
+    "Worker checks exact active Event + FAILED/cancel before recording actual Thread object or entering Store. Finally changes state/admission only when its Event is still current; it clears Thread only when exact current_thread matches. Thus stale dequeued item cannot release a later admission or invoke callback. One executor maxworker and oneadmission enforce that legitimate event owner is unique.",
+    "ISO01 captured same_owner keeps nativeClock/Store/WriterConnection/DatabaseFile identity and live flags, Settings/SchemaFact exact types+values. Generic equality/unhashable Clock cannot substitute identity. Deadline from capturedClock positive actualcallerbudget; ISO02 last begins at admittedsample and finalcallback reuses SAME monotonic/check closure after worker Storeclose.",
+    "Selfjoin guard uses actual Thread objects; Writer rejects reader or ownwriter selfclose before closedflags or Storechanges. close joins outside reader state. Original writer call/run/_work/schema_fact/_close behavior unchanged, financial submitqueue never diverted to reader.",
+    "Real new fault fixture identifies OWNED executor by CPython worker Thread args weakref, proves workqueue already nonempty and delegates unrelated Thread.start. It refuses start before real native Thread.start rather than fabricating SQL/read results. Tests verify originalRuntimeError/OSErrorcause, stable queue across repeatedrefusal, sameexecutor identity, actualDbJournal500commit, FD/thread retirement and freshOwner reading durable dispatch.",
+    "File rename/schema tests gate reader before Storeopen and restore path/schema in finally; generation tests restore monkeypatch before owner teardown. NativeThread fault patch scopes undo before owner.close so cleanup can use realshutdown. No fork, account/API/LIVE/paid or unrelated threadkill."
+  ],
+  "remaining_qualification_and_risks": [
+    "642 BEFORE coordination is necessarily SIZE_HELD; sourceclosed0 is not adoption/merge/wholephase acceptance. No fitrefactor authorized or implied.",
+    "A683558 is a static dependency shadow, not accepted merged API. Actual A critical/native/gates/verifiedmerge must precede C; B is not C dependency.",
+    "New native cases and all old32 exact source scope UNRUN. Baseline new afterenqueue tests on preserved542 require Root-qualified outer drain/reap; a source counterexample is not nativeRED or unsafefinancialacceptance.",
+    "Some original tests release gates in finally but await task after finally; if a body assertion fails, asyncio.run cancels pending work and ownerfixture.close ultimately joins. An explicit async task+gate fixture could make error-path reaping clearer without changing cases/assertions, but must preserve exact mutation lifetime/file restoration/closingtask semantics. This is a clarity recommendation, not a claimed leak/source blocker or fit400 solution.",
+    "NativeThread.start control directly qualifies actual refusal BEFORE thread starts; it does not prove arbitrary custom executor behavior that starts a thread then violates start contract by raising. Exactentry guards still fence stale StoreIO; no broad atomic threadcreation claim.",
+    "Cooperative Clock/query boundaries do not preempt kernelIO/SQLitebusywait/hugecallback/GIL; syncclose can block service eventloop. FAILED reader requires maintenance/quiescence+actualOwner recompose, not transparent retry. D must qualify actual service error normalization/rebind separately.",
+    "Path-before/after checks do not provide atomicfd replace-and-restore isolation; privatefield instantaneous mutation cannot be fenced as OS authority. No newly positive account/authorization/default truth.",
+    "Literal ROOT plans/API/source/currentarchitecture/fullgate qualification remains pending; host static reports are not a native/runtime proof."
+  ],
+  "source_checked_without_execution": [
+    "C V2 ReaderThread/WriterThread/whole447test",
+    "preserved542 originals and policy test diff",
+    "local CPython314 ThreadPoolExecutor.submit/_adjust_thread_count/shutdown",
+    "A683 contract/pin relation; B absence"
+  ],
+  "execution": "Read-only source/hash/AST/gitnumstat; saved this independentcache report/helper only. No project imports, pytest, Docker, router, source/test edits or tracked state changes."
+}

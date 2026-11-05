@@ -1,0 +1,32 @@
+[
+  {
+    "request": {
+      "query": "query { repository(owner: \"prositesa\", name: \"crypto\") { id autoMergeAllowed viewerPermission isPrivate } }"
+    },
+    "exit": 0,
+    "stdout": "{\"data\":{\"repository\":{\"id\":\"R_kgDOVNVxug\",\"autoMergeAllowed\":false,\"viewerPermission\":\"ADMIN\",\"isPrivate\":true}}}",
+    "stderr": ""
+  },
+  {
+    "request": {
+      "query": "mutation($input: UpdateRepositoryInput!) { updateRepository(input: $input) { repository { id autoMergeAllowed } } }",
+      "variables": {
+        "input": {
+          "repositoryId": "R_kgDOVNVxug",
+          "autoMergeAllowed": true
+        }
+      }
+    },
+    "exit": 1,
+    "stdout": "{\"errors\":[{\"extensions\":{\"value\":{\"repositoryId\":\"R_kgDOVNVxug\",\"autoMergeAllowed\":true},\"problems\":[{\"path\":[\"autoMergeAllowed\"],\"explanation\":\"Field is not defined on UpdateRepositoryInput\"}]},\"locations\":[{\"line\":1,\"column\":10}],\"message\":\"Variable $input of type UpdateRepositoryInput! was provided invalid value for autoMergeAllowed (Field is not defined on UpdateRepositoryInput)\"}]}",
+    "stderr": "gh: Variable $input of type UpdateRepositoryInput! was provided invalid value for autoMergeAllowed (Field is not defined on UpdateRepositoryInput)\n"
+  },
+  {
+    "request": {
+      "query": "query { repository(owner: \"prositesa\", name: \"crypto\") { id autoMergeAllowed viewerPermission isPrivate } }"
+    },
+    "exit": 0,
+    "stdout": "{\"data\":{\"repository\":{\"id\":\"R_kgDOVNVxug\",\"autoMergeAllowed\":false,\"viewerPermission\":\"ADMIN\",\"isPrivate\":true}}}",
+    "stderr": ""
+  }
+]

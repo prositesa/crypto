@@ -496,6 +496,10 @@
 "exec.entry.gtx_ttl_s" = 900
 # exec.entry.remainder_policy: class H, AI reach NEVER; EXECUTION EX-32; P5 E2: KEEP_UNTIL_EXPIRY requires WHOLE_POSITION stop cover
 "exec.entry.remainder_policy" = "CANCEL_AFTER_FIRST_FILL"
+# exec.gate.read_timeout_ms: class H, AI reach NEVER; P5 AMENDMENT 5 section 6: proposed default, to be calibrated by evidence
+"exec.gate.read_timeout_ms" = 6000
+# exec.gate.write_timeout_ms: class H, AI reach NEVER; P5 AMENDMENT 5 section 6: proposed default, to be calibrated by evidence
+"exec.gate.write_timeout_ms" = 6000
 # exec.journal.db_timeout_ms: class H, AI reach NEVER; EXECUTION EX-16; P5 E5: caller wait, not SQLite busy timeout
 "exec.journal.db_timeout_ms" = 500
 # exec.journal.db_retry_s: class H, AI reach NEVER; EXECUTION EX-16; P5 E5: sticky degraded safety routing

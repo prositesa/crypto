@@ -49,6 +49,8 @@ def settings() -> Settings:
 
 # name -> (expected default, decision it comes from)
 USER_DECISION_DEFAULTS: Mapping[str, tuple[object, str]] = {
+    "exec.gate.read_timeout_ms": (6000, "P5 AMENDMENT 5 section 6"),
+    "exec.gate.write_timeout_ms": (6000, "P5 AMENDMENT 5 section 6"),
     # RD-Q-17/18/19 resolution: GO LIVE at the lowest level, L1
     "sec.isolation.level": (IsolationLevel.L1, "RD-Q-17/18/19 resolution, SC-14.2"),
     # "Key model 2026-10-10": ONE key that keeps all its trading permissions (departure from SC-D03)

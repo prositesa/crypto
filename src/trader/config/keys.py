@@ -2536,6 +2536,22 @@ PHASE_5_ENTRY_KEYS: Final[tuple[AnyKey, ...]] = (
 )
 """The entry policy keys registered by E2; no duplicate defaults remain deferred."""
 
+EXEC_GATE_READ_TIMEOUT_MS: Final = int_key(
+    "exec.gate.read_timeout_ms",
+    default=6000,
+    source="P5 AMENDMENT 5 section 6: proposed default, to be calibrated by evidence",
+)
+EXEC_GATE_WRITE_TIMEOUT_MS: Final = int_key(
+    "exec.gate.write_timeout_ms",
+    default=6000,
+    source="P5 AMENDMENT 5 section 6: proposed default, to be calibrated by evidence",
+)
+PHASE_5_GATE_KEYS: Final[tuple[AnyKey, ...]] = (
+    EXEC_GATE_READ_TIMEOUT_MS,
+    EXEC_GATE_WRITE_TIMEOUT_MS,
+)
+
+
 # E5 promotes existing EX-15/16/18 defaults; values remain H, AI reach NEVER.
 PHASE_5_JOURNAL_KEYS: Final[tuple[AnyKey, ...]] = (
     int_key(
@@ -2851,6 +2867,7 @@ REGISTERED_KEYS: Final[tuple[AnyKey, ...]] = (
     *PHASE_3_HISTORY_KEYS,
     *PHASE_4_KEYS,
     *PHASE_5_ENTRY_KEYS,
+    *PHASE_5_GATE_KEYS,
     *PHASE_5_JOURNAL_KEYS,
     *PHASE_5_PROTECTION_KEYS,
     *PHASE_5_TOOL_KEYS,

@@ -46,6 +46,9 @@ ALPHABET: Final = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 DISPLAY_LEN: Final = 6
 TOKEN_BYTES: Final = 32
 LABEL_MAX: Final = 40
+TOKEN_MAX: Final = 64
+ADDRESS_MAX: Final = 45
+"""The longest IPv6 address text."""
 PENDING: Final = "PENDING"
 APPROVED: Final = "APPROVED"
 REJECTED: Final = "REJECTED"
@@ -69,7 +72,7 @@ def _sha(token: str) -> str:
 
 
 def _source(value: object, allowed: frozenset[str]) -> str | None:
-    if type(value) is not str or len(value) > 45:  # noqa: PLR2004 - the longest IPv6 text
+    if type(value) is not str or len(value) > ADDRESS_MAX:
         return None
     try:
         text = str(ipaddress.ip_address(value))
@@ -87,7 +90,7 @@ def _label(value: object) -> str | None:
 
 
 def _token(value: object) -> str | None:
-    if type(value) is not str or not 0 < len(value) <= 64 or not value.isascii():  # noqa: PLR2004
+    if type(value) is not str or not 0 < len(value) <= TOKEN_MAX or not value.isascii():
         return None
     return value if value.replace("-", "").replace("_", "").isalnum() else None
 

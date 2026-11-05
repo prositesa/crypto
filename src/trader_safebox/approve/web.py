@@ -59,6 +59,7 @@ import time
 from collections.abc import Awaitable, Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from decimal import Decimal
+from http import HTTPMethod
 from pathlib import Path
 from typing import Final, Protocol, cast
 from urllib.parse import parse_qsl, urlsplit
@@ -76,13 +77,20 @@ MAX_CONNECTIONS: Final = 16
 HANDSHAKE_S: Final = 5.0
 HEAD_S: Final = 5.0
 IDLE_S: Final = 10.0
-ASK_S: Final = 5.0
+CALL_S: Final = 5.0
 """The deadline of one web.sock call; a long verb answers with a job that the page polls."""
+SHUTDOWN_S: Final = 1.0
+"""A peer that does not answer the TLS close within this is aborted."""
+STATE_METHOD: Final = HTTPMethod.POST
+"""4.8: the only method of a state-changing request (every other route is GET, read only)."""
 STACK_BYTES: Final = 1024 * 1024
 HEAD_MAX: Final = 8192
 BODY_MAX: Final = 16_384
 ANSWER_MAX: Final = 65_536
 FRAME_MAX: Final = 65_536
+TOKEN_MAX: Final = 64
+"""The longest cookie token sbweb passes on (sbox makes 43-character tokens)."""
+REQUEST_LINE_PARTS: Final = 3
 DEVICE_COOKIE: Final = "__Host-sb_device"
 PRE_COOKIE: Final = "__Host-sb_pre"
 DEVICE_MAX_AGE_S: Final = 180 * 86_400
@@ -171,7 +179,7 @@ def _canonical(value: object) -> bytes:
 class SboxLink:
     """One web.sock connection per call, each under its own deadline (never a shared queue)."""
 
-    def __init__(self, connect: Connector, *, deadline_s: float = ASK_S) -> None:
+    def __init__(self, connect: Connector, *, deadline_s: float = CALL_S) -> None:
         self._connect = connect
         self._deadline_s = deadline_s
 
@@ -253,7 +261,7 @@ def parse_head(head: bytes) -> tuple[str, str, dict[str, str]]:
         raise HttpError(400, "HEAD") from None
     lines = text.split("\r\n")
     parts = lines[0].split(" ")
-    if len(parts) != 3 or parts[2] != "HTTP/1.1" or not parts[1].startswith("/"):  # noqa: PLR2004
+    if len(parts) != REQUEST_LINE_PARTS or parts[2] != "HTTP/1.1" or not parts[1].startswith("/"):
         raise HttpError(400, "HEAD")
     headers: dict[str, str] = {}
     for line in lines[1:]:
@@ -323,7 +331,7 @@ def set_cookie(name: str, value: str, max_age_s: int) -> str:
 
 
 def _token_text(value: str | None) -> str | None:
-    if value is None or not 0 < len(value) <= 64 or not value.isascii():  # noqa: PLR2004
+    if value is None or not 0 < len(value) <= TOKEN_MAX or not value.isascii():
         return None
     return value if value.replace("-", "").replace("_", "").isalnum() else None
 
@@ -857,10 +865,10 @@ class Page:
         if request.headers.get("sec-fetch-dest", "").lower() in FRAMED_DESTINATIONS:
             return _refused(403, "FRAMED")
         if request.path.startswith("/act/") or request.path in {"/pair/start", "/pair/finish"}:
-            if request.method != "POST":
+            if request.method != STATE_METHOD:
                 return _refused(405, "METHOD")
             return await self._post(request)
-        if request.method != "GET":
+        if request.method != HTTPMethod.GET:
             return _refused(405, "METHOD")
         return await self._get(request)
 
@@ -1074,14 +1082,13 @@ class _Conn:
 
 
 async def _close(writer: asyncio.StreamWriter) -> None:
-    """Flush what was written, then close; a peer that does not answer the TLS close in 1 s is
-    aborted (an evicted connection is already aborted)."""
+    """Flush what was written, then close. asyncio aborts a peer that does not answer the TLS
+    close within SHUTDOWN_S (the server's ssl_shutdown_timeout); an evicted connection is already
+    aborted."""
     writer.close()
-    try:
-        async with asyncio.timeout(1):
+    with contextlib.suppress(TimeoutError, OSError):
+        async with asyncio.timeout(SHUTDOWN_S):
             await writer.wait_closed()
-    except (TimeoutError, OSError):
-        writer.transport.abort()
 
 
 def _peer_ip(writer: asyncio.StreamWriter) -> str:
@@ -1116,6 +1123,8 @@ class SbwebServer:
         self._head_s = head_s
         self._idle_s = idle_s
         self._conns: set[_Conn] = set()
+        self._writers: set[asyncio.StreamWriter] = set()
+        self._tasks: set[asyncio.Task[None]] = set()
         self._server: asyncio.Server | None = None
 
     @property
@@ -1124,10 +1133,11 @@ class SbwebServer:
 
     async def start(self, sock: socket.socket) -> None:
         self._server = await asyncio.start_server(
-            self._client,
+            self._accept,
             sock=sock,
             ssl=self._context,
             ssl_handshake_timeout=self._handshake_s,
+            ssl_shutdown_timeout=SHUTDOWN_S,
             limit=HEAD_MAX,
         )
 
@@ -1140,13 +1150,24 @@ class SbwebServer:
         if self._server is None:
             return
         self._server.close()
+        for writer in list(self._writers):
+            writer.transport.abort()
         self._server.abort_clients()
-        for conn in list(self._conns):
-            conn.writer.transport.abort()
         self._conns.clear()
+        for task in list(self._tasks):
+            task.cancel()
+        await asyncio.gather(*self._tasks, return_exceptions=True)
         with contextlib.suppress(TimeoutError):
             async with asyncio.timeout(5):
                 await self._server.wait_closed()
+
+    def _accept(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
+        """After the handshake: the writer is known before anything awaits, so the server's
+        close reaches it even when its task never ran."""
+        self._writers.add(writer)
+        task = asyncio.get_running_loop().create_task(self._client(reader, writer))
+        self._tasks.add(task)
+        task.add_done_callback(self._tasks.discard)
 
     def _admit(self, conn: _Conn) -> bool:
         if len(self._conns) >= self._max:
@@ -1162,11 +1183,10 @@ class SbwebServer:
     async def _client(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
         loop = asyncio.get_running_loop()
         conn = _Conn(writer, loop.time())
-        if not self._admit(conn):  # all 16 are busy with a request: this one is refused
-            await _close(writer)
-            return
         peer_ip = _peer_ip(writer)
         try:
+            if not self._admit(conn):  # all 16 are busy with a request: this one is refused
+                return
             first = True
             while True:
                 timeout = self._head_s if first else self._idle_s
@@ -1190,7 +1210,10 @@ class SbwebServer:
                 first = False
         finally:
             self._conns.discard(conn)
-            await _close(writer)
+            try:
+                await _close(writer)
+            finally:
+                self._writers.discard(writer)
 
     async def _answer(
         self, reader: asyncio.StreamReader, head: bytes, peer_ip: str

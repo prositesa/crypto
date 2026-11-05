@@ -20,7 +20,6 @@ import socket
 import subprocess
 import sys
 import threading
-import time
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
@@ -39,6 +38,7 @@ from tests.safebox.approve.support import (
     make_tls,
     meta_csrf,
     post_headers,
+    seconds,
     send,
 )
 from trader_safebox.approve import web
@@ -161,8 +161,8 @@ def sbweb(tmp_path: Path, tls: Tls) -> Iterator[tuple[int, subprocess.Popen[byte
 
 
 def wait_ready(port: int, tls: Tls, errors: Path) -> None:
-    deadline = time.perf_counter() + 20
-    while time.perf_counter() < deadline:
+    deadline = seconds() + 20
+    while seconds() < deadline:
         try:
             if fetch(port, tls, "GET", "/static/app.css").status == 200:
                 return
@@ -172,7 +172,7 @@ def wait_ready(port: int, tls: Tls, errors: Path) -> None:
 
 
 def vm_data_bytes(pid: int) -> int:
-    for line in Path(f"/proc/{pid}/status").read_text(encoding="ascii").splitlines():
+    for line in Path(f"/proc/{pid}/status").read_text(encoding="utf-8").splitlines():
         if line.startswith("VmData:"):
             return int(line.split()[1]) * 1024
     raise AssertionError("no VmData line")
@@ -218,12 +218,12 @@ def test_stop_go_live_and_pair_status_pass_within_2_s_under_load_and_the_cap(
                     ("pair.status", "GET", "/pair/status", None),
                 )
             ]
-            began = time.perf_counter()
+            began = seconds()
             for thread in presses:
                 thread.start()
             for thread in presses:
                 thread.join(WINDOW_S + 5)
-            elapsed = time.perf_counter() - began
+            elapsed = seconds() - began
             assert elapsed < WINDOW_S, elapsed
             outcomes = {name: results.get(name) for name in ("halt", "golive", "pair.status")}
             assert all(isinstance(found, Reply) for found in outcomes.values()), outcomes

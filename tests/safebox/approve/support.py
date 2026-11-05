@@ -47,6 +47,7 @@ from trader_safebox.gate import web as gate_web
 from trader_safebox.gate.server import ConnectionHandler
 from trader_safebox.gate.stops import Stops, UnstableLatch
 from trader_safebox.gate.web import Devices, WebActs
+from trader_safebox.vault.clock import SystemClock
 from trader_safebox.wire import Venue
 
 INSIDE = "127.0.0.1"
@@ -57,6 +58,14 @@ GOOD = "device-cookie-si8-0123456789abcdef"
 """The paired device of FakeSbox (sbox would know only its sha256)."""
 PRE = "pre-pair-token-si8-0123456789abcdef"
 NEW_DEVICE = "new-device-cookie-si8-0123456789ab"
+_CLOCK = SystemClock()
+
+
+def seconds() -> float:
+    """Monotonic seconds from the safe box's clock seam (vault/clock.py)."""
+    return _CLOCK.monotonic_ns() / 1e9
+
+
 PHRASE = "الياسمين على الشرفة"
 UA_PHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Safari/604.1"
 

@@ -14,7 +14,6 @@ renamed line can never make a mutant look killed.
 
 import socket
 import threading
-import time
 import types
 from pathlib import Path
 
@@ -39,6 +38,7 @@ from tests.safebox.approve.support import (
     mutant,
     post_headers,
     sbox_chain,
+    seconds,
     send,
     serving,
     set_cookies,
@@ -98,7 +98,7 @@ def test_approval_on_get(tls: Tls) -> None:
     killed(
         scenario,
         web,
-        '            if request.method != "POST":\n'
+        "            if request.method != STATE_METHOD:\n"
         '                return _refused(405, "METHOD")\n',
         "",
     )
@@ -212,7 +212,7 @@ def test_the_handshake_moved_back_into_accept(tls: Tls) -> None:
         with serving(FakeSbox(), tls, module=module) as served:
             silent = [socket.create_connection((INSIDE, served.port), timeout=5) for _ in range(4)]
             try:
-                began = time.perf_counter()
+                began = seconds()
                 conn = connection(served.port, tls, timeout=3)
                 try:
                     status = send(conn, "GET", "/pair").status
@@ -221,7 +221,7 @@ def test_the_handshake_moved_back_into_accept(tls: Tls) -> None:
                 finally:
                     conn.close()
                 assert status == 200
-                assert time.perf_counter() - began < 2.0
+                assert seconds() - began < 2.0
             finally:
                 for sock in silent:
                     sock.close()
@@ -230,10 +230,11 @@ def test_the_handshake_moved_back_into_accept(tls: Tls) -> None:
         scenario,
         web,
         "        self._server = await asyncio.start_server(\n"
-        "            self._client,\n"
+        "            self._accept,\n"
         "            sock=sock,\n"
         "            ssl=self._context,\n"
         "            ssl_handshake_timeout=self._handshake_s,\n"
+        "            ssl_shutdown_timeout=SHUTDOWN_S,\n"
         "            limit=HEAD_MAX,\n"
         "        )\n",
         # a plain accept loop that completes each TLS handshake before the next connection
@@ -241,8 +242,15 @@ def test_the_handshake_moved_back_into_accept(tls: Tls) -> None:
         "        context = self._context\n"
         "\n"
         "        async def accept_then_handshake(reader, writer):\n"
-        "            async with serial:\n"
-        "                await writer.start_tls(context)\n"
+        "            plain = writer.transport\n"
+        "            try:\n"
+        "                async with serial:\n"
+        "                    await writer.start_tls(context)\n"
+        "            except BaseException:\n"
+        "                writer._transport = plain  # a failed start_tls may leave None\n"
+        "                writer.close()\n"
+        "                raise\n"
+        "            self._writers.add(writer)\n"
         "            await self._client(reader, writer)\n"
         "\n"
         "        self._server = await asyncio.start_server(\n"

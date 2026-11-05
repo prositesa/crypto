@@ -12,7 +12,6 @@ the accept path, long verbs never in front of STOP).
 
 import socket
 import threading
-import time
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -40,6 +39,7 @@ from tests.safebox.approve.support import (
     meta_csrf,
     post_headers,
     sbox_chain,
+    seconds,
     send,
     serving,
     set_cookies,
@@ -445,13 +445,13 @@ def test_a_long_verb_never_holds_stop_back(tls: Tls) -> None:
             target=lambda: slow.append(device_post(served, tls, "key.check", {"v": "OKX"}))
         )
         worker.start()
-        deadline = time.perf_counter() + 5
-        while "key.check" not in sbox.verbs() and time.perf_counter() < deadline:
+        deadline = seconds() + 5
+        while "key.check" not in sbox.verbs() and seconds() < deadline:
             threading.Event().wait(0.01)
         assert "key.check" in sbox.verbs()
-        began = time.perf_counter()
+        began = seconds()
         stop = device_post(served, tls, "halt", {})
-        assert time.perf_counter() - began < 1.0
+        assert seconds() - began < 1.0
         assert stop.json() == {"done": "halt"}
         worker.join(10)
         assert slow[0].json() == {"done": "key.check"}
@@ -464,6 +464,10 @@ def test_the_oldest_idle_connection_is_closed_to_admit_a_new_one(tls: Tls) -> No
             assert send(conn, "GET", "/static/app.css").status == 200
         assert served.open_connections() == 3
         assert fetch(served.port, tls, "GET", "/pair").status == 200
+        # the two newer ones are still served (asked first: after a failed TLS write the
+        # client thread's OpenSSL state reports a stale EPIPE on the next socket's read)
+        assert send(idle[2], "GET", "/static/app.css").status == 200
+        assert send(idle[1], "GET", "/static/app.css").status == 200
         try:
             send(idle[0], "GET", "/static/app.css")
         except OSError:  # the oldest idle one was closed (RemoteDisconnected is one too)
@@ -471,7 +475,6 @@ def test_the_oldest_idle_connection_is_closed_to_admit_a_new_one(tls: Tls) -> No
         else:
             evicted = False
         assert evicted
-        assert send(idle[2], "GET", "/static/app.css").status == 200
         for conn in idle:
             conn.close()
 
@@ -497,9 +500,9 @@ def test_silent_tcp_connects_do_not_stall_a_request(tls: Tls) -> None:
     with serving(FakeSbox(), tls) as served:
         silent = [socket.create_connection((INSIDE, served.port), timeout=5) for _ in range(4)]
         try:
-            began = time.perf_counter()
+            began = seconds()
             assert fetch(served.port, tls, "GET", "/pair").status == 200
-            assert time.perf_counter() - began < 2.0
+            assert seconds() - began < 2.0
         finally:
             for sock in silent:
                 sock.close()

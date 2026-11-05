@@ -1654,3 +1654,7 @@ final approval to close each phase, the user said to Claude 85437152: «مواف
 3. Unchanged by this decision: GO LIVE (real trading) and any LIVE money stay the user's own act. RouterOS changes
    (creating, starting or stopping containers, network) need his hands, because no assistant has RouterOS access.
    So do provider sign-ins, paid requests and credential entry. No gate, review or acceptance rule is waived.
+
+## 2026-11-05 — Fix the defects the hardening finds, not only record them
+
+Told that the hardening adversaries' product defects (Recon H4-D1..D7, e-journal H2-D1) were recorded in HANDOFF for their owner, the user asked Claude 85437152: «ليش تسجل الاخطاء بس بهاند اوف ليش ماتصلحها». Decision: the assistant that finds a product defect also fixes it, with a HANDOFF claim and its own branch, ONE independent review, the required gates and a verified merge. Ownership still holds: two assistants never edit the same file at the same time; when the file is already leased by an open branch of another assistant, the fixer works on a separate later branch that touches only the lines the defect needs and merges after the earlier one, resolving against it. No gate, review or acceptance rule is waived.

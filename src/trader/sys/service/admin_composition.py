@@ -5,18 +5,23 @@ continues to own its endpoint/clients; run_service's existing stack closes it be
 its Store. Absent execution/control/risk/reconciliation producers remain unavailable.
 """
 
+import sqlite3
 from collections.abc import Callable
 from pathlib import Path
 
 from trader.admin.api.api import AdminApi, AdminPorts
 from trader.config.settings import Settings
 from trader.risk.inputs import ceiling_bound_limit_keys
+from trader.store.errors import StoreError
+from trader.store.migrate import MigrationError
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.control.authority import AuthorityState
 from trader.sys.service.admin_reads import StoreAdminReads
 from trader.sys.service.admin_wiring import StoreControlAudit
+from trader.sys.service.safety_boot import prepare_existing
 from trader.sys.service.safety_runtime import EMERGENCY_DIRECTORY, SafetyRuntime
 from trader.sys.service.server import CoreServer, PublicMarketHub
+from trader_domain.exec_journal import SinkFailureError
 from trader_domain.health_wire import CoreHealth
 
 
@@ -59,11 +64,28 @@ class AdminServerFactory:
         socket_gid: int,
         allowed_uids: frozenset[int],
     ) -> CoreServer:
-        safety = (
-            None
-            if self._settings is None
-            else SafetyRuntime.open_existing(self._settings, self._store, EMERGENCY_DIRECTORY)
-        )
+        safety = None
+        if self._settings is not None:
+            try:
+                prepare_existing(self._settings, self._store, EMERGENCY_DIRECTORY)
+                safety = SafetyRuntime.open_existing(
+                    self._settings, self._store, EMERGENCY_DIRECTORY
+                )
+            except (
+                OSError,
+                ValueError,
+                SinkFailureError,
+                sqlite3.Error,
+                StoreError,
+                MigrationError,
+            ):
+                # Public health/reads survive; no safety authority is composed.
+                observed_health = health
+
+                def held_health() -> CoreHealth:
+                    return observed_health().model_copy(update={"preflight_state": "SAFETY_HELD"})
+
+                health = held_health
         try:
             authority = before = None
             if safety is not None:

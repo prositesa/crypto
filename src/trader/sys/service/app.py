@@ -11,10 +11,11 @@ import grp
 import json
 import os
 import signal
+import sqlite3
 import stat
 import sys
 from collections.abc import Callable, Sequence
-from contextlib import AsyncExitStack, suppress
+from contextlib import AsyncExitStack, closing, suppress
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Final, Literal, Protocol, TextIO
@@ -31,7 +32,8 @@ from trader.config.keys import (
 )
 from trader.config.settings import Settings, load_settings
 from trader.store import DatabaseSettings, SqliteGradeRecord, core_database_settings
-from trader.store.migrate import SchemaFact
+from trader.store.errors import StoreError
+from trader.store.migrate import MigrationError, SchemaFact
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.control.emergency_mode import FLAG as EMERGENCY_FLAG
 from trader.sys.service.admin_composition import AdminServerFactory
@@ -49,6 +51,7 @@ EXIT_TEMPORARY: Final = 75
 EXIT_CONFIG: Final = 78
 _FD_MAX: Final = 2**31 - 1
 _OPTION_WORDS: Final = 2
+_PROVISION_WORDS: Final = 3
 HEARTBEAT_NAME: Final = "core.alive"
 _FILE_MODE: Final = 0o600
 _DIRECTORY_FLAGS: Final = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
@@ -516,12 +519,45 @@ def _load_configuration(parsed: Arguments) -> Settings:
     return settings
 
 
+def _provision_entry(arguments: Sequence[str]) -> int:
+    """Called only after guarded entry; no key descriptor or network is accepted."""
+    from trader.sys.service.safety_boot import provision  # noqa: PLC0415
+
+    words = tuple(arguments)
+    if words[:2] != ("--provision-safety", "--bootstrap") or len(words) != _PROVISION_WORDS:
+        return EXIT_CONFIG
+    log = JsonLog(sys.stdout)
+    try:
+        settings = _load_configuration(parse_arguments(words[1:]))
+        budget = _journal_timeout_ms(settings)
+        with closing(ExecutionStoreRuntime(SystemClock(), journal_timeout_ms=budget)) as store:
+            store.open_writer(
+                core_database_settings(settings.bootstrap.data_path()), wait_for_dead_holder=True
+            )
+            provision(settings, store, settings.bootstrap.data_path() / "emergency")
+    except (
+        ConfigError,
+        OSError,
+        ValueError,
+        RuntimeError,
+        sqlite3.Error,
+        StoreError,
+        MigrationError,
+    ):
+        log.emit("service", state="SAFETY_PROVISION_REFUSED")
+        return EXIT_TEMPORARY
+    else:
+        return EXIT_OK
+
+
 def main(arguments: Sequence[str]) -> int:
     """Called by the already hardened entry; never log source exceptions or master material.
 
     ``--emergency STOP|CLOSE_ALL --bootstrap PATH`` is P5 E16 emergency mode: it never opens
     core.db and never starts this service (trader.sys.service.emergency_entry).
     """
+    if "--provision-safety" in tuple(arguments):
+        return _provision_entry(arguments)
     if EMERGENCY_FLAG in tuple(arguments):
         from trader.sys.service.emergency_entry import main as emergency  # noqa: PLC0415
 

@@ -1082,3 +1082,146 @@ def test_log_stdout_failure_keeps_file_record(runtime: sup.Supervisor) -> None:
     directory = runtime.logs.directory.path
     assert (directory / "sshd.log").read_text(encoding="utf-8") == "WARNING stdout pipe gone\n"
     assert (directory / "core.log").read_text(encoding="utf-8") == "state RUNNING\n"
+
+
+@pytest.mark.parametrize("fault", ["no-space", "custody"])
+def test_log_write_failure_episode_is_named_once_on_stdout_and_recovery_reported(
+    runtime: sup.Supervisor, monkeypatch: pytest.MonkeyPatch, fault: str
+) -> None:
+    starts, signals = _fake_starts(runtime, monkeypatch)
+    clock = cast("Clock", runtime.clock)
+    stdout = cast("io.StringIO", runtime.logs.stdout)
+    directory = runtime.logs.directory
+    log = directory.path / "sshd.log"
+    disk = _no_space(monkeypatch, directory)
+    disk["full"] = fault == "no-space"
+    if fault == "custody":
+        # A refused log file (custody, not space) is dropped and named, never healed.
+        log.write_bytes(b"")
+        log.chmod(0o640)
+    sshd = runtime.services["sshd"]
+    for _ in range(3):
+        runtime._feed_log(sshd, b"Accepted publickey\n", clock.mono)
+    runtime.tick()
+    clock.advance(5)
+    runtime._feed_log(sshd, b"Accepted publickey\n", clock.mono)
+    runtime.tick()
+    label = "OSError ENOSPC" if fault == "no-space" else "SupervisorError"
+    failed = f"supervisor sshd: WARNING log write failed ({label}); records dropped\n"
+    recovered = "supervisor sshd: log write recovered\n"
+    assert stdout.getvalue().count(failed) == 1
+    assert recovered not in stdout.getvalue()
+    if fault == "custody":
+        assert stat.S_IMODE(log.stat().st_mode) == 0o640
+        assert log.read_bytes() == b""
+        log.chmod(0o600)
+    disk["full"] = False
+    runtime._feed_log(sshd, b"Accepted publickey after repair\n", clock.mono)
+    clock.advance(5)
+    runtime.tick()
+    clock.advance(5)
+    runtime.tick()
+    assert stdout.getvalue().count(failed) == 1
+    assert stdout.getvalue().count(recovered) == 1
+    assert log.read_text(encoding="utf-8") == "Accepted publickey after repair\n"
+    assert starts == ["sshd"]
+    assert signals == []
+
+
+def test_status_write_failure_episode_is_named_once_on_stdout_and_recovery_reported(
+    runtime: sup.Supervisor, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    starts, signals = _fake_starts(runtime, monkeypatch)
+    clock = cast("Clock", runtime.clock)
+    stdout = cast("io.StringIO", runtime.logs.stdout)
+    disk = _no_space(monkeypatch, runtime.run_dir)
+    failed = "supervisor status: WARNING status write failed (OSError ENOSPC); status stale\n"
+    recovered = "supervisor status: status write recovered\n"
+    runtime.tick()
+    clock.advance(5)
+    runtime.tick()
+    assert runtime.run_dir.read("status.json", 8192) is None
+    assert stdout.getvalue().count(failed) == 1
+    assert recovered not in stdout.getvalue()
+    disk["full"] = False
+    clock.advance(5)
+    runtime.tick()
+    clock.advance(5)
+    runtime.tick()
+    assert stdout.getvalue().count(failed) == 1
+    assert stdout.getvalue().count(recovered) == 1
+    status = json.loads(runtime.run_dir.read("status.json", 8192) or b"")
+    assert status["ts_mono_ns"] == 15 * NS
+    assert starts == ["sshd"]
+    assert signals == []
+
+
+def test_log_short_write_then_no_space_leaves_only_complete_records(
+    runtime: sup.Supervisor, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    sink = runtime.logs
+    sink.emit("sshd", "first record", 0)
+    real = os.write
+    calls: list[int] = []
+
+    def short_then_full(descriptor: int, data: memoryview, /) -> int:
+        calls.append(len(data))
+        if len(calls) == 1:
+            return real(descriptor, bytes(data[:4]))
+        raise OSError(errno.ENOSPC, os.strerror(errno.ENOSPC))
+
+    monkeypatch.setattr(os, "write", short_then_full)
+    sink.emit("sshd", "second record", NS)
+    monkeypatch.setattr(os, "write", real)
+    assert calls == [len(b"second record\n"), len(b"second record\n") - 4]
+    sink.emit("sshd", "third record", 2 * NS)
+    # Only whole newline-terminated records remain; no fragment joins the next record.
+    assert (sink.directory.path / "sshd.log").read_bytes() == b"first record\nthird record\n"
+
+
+@pytest.mark.parametrize("mark", ["OK", "REFUSED", "UNWRITTEN"])
+def test_status_names_clock_mark_hold(
+    runtime: sup.Supervisor, monkeypatch: pytest.MonkeyPatch, mark: str
+) -> None:
+    owner = runtime
+    if mark == "REFUSED":
+        # The fixture state directory stands in for the actual Core-writable /data/state.
+        monkeypatch.setattr(sup, "CORE_UID", runtime.state_dir.uid)
+        runtime.state_dir.write("clock.mark", b"+1")
+        owner = sup.Supervisor(
+            [row.spec for row in runtime.services.values()],
+            clock=Clock(),
+            keys=runtime.keys,
+            run=runtime.run_dir,
+            logs=runtime.logs,
+            state=runtime.state_dir,
+            heartbeat=runtime.heartbeat,
+            build_utc_ns=1000 * NS,
+            watchdog_poll_s=2,
+            jitter=lambda: 1.0,
+        )
+    starts, signals = _fake_starts(owner, monkeypatch)
+    clock = cast("Clock", owner.clock)
+    disk = _no_space(monkeypatch, runtime.state_dir)
+    disk["full"] = mark == "UNWRITTEN"
+    try:
+        owner.tick()
+        # The status written in the same tick already names the hold.
+        status = json.loads(runtime.run_dir.read("status.json", 8192) or b"")
+        assert status["clock_mark"] == mark
+        assert owner.status(clock.mono)["clock_mark"] == mark
+        assert status["clock_timeout"] is False
+        assert status["services"]["sshd"]["state"] == "RUNNING"
+        if mark == "UNWRITTEN":
+            disk["full"] = False
+            clock.advance(60)
+            owner.tick()
+            status = json.loads(runtime.run_dir.read("status.json", 8192) or b"")
+            assert status["clock_mark"] == "OK"
+        assert starts == ["sshd"]
+        assert signals == []
+    finally:
+        if owner is not runtime:
+            for row in owner.services.values():
+                row.child = None
+            owner.close()

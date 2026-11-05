@@ -136,6 +136,12 @@ DOORS: list[tuple[str, dict[str, str], set[str]]] = [
         {SB03, "AR-B-01-VAULT-PRIMITIVES"},
     ),
     ("the Bybit adapter signs", {"trader/adapters/bybit/leak.py": "import cryptography\n"}, {SB03}),
+    ("the observability helpers sign", {"trader/obs/leak.py": "import cryptography\n"}, {SB03}),
+    (
+        "the observability helpers seal",
+        {"trader/obs/leak.py": "from cryptography.hazmat.primitives.ciphers import aead\n"},
+        {SB03, "AR-B-01-VAULT-PRIMITIVES"},
+    ),
     ("the ctl commands send mail", {"trader/admin/ctl/leak.py": "import smtplib\n"}, {SB03}),
 ]
 

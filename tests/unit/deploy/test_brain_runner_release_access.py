@@ -146,6 +146,14 @@ def _native_bundle() -> bytes:
         for path in (PROJECT_ROOT / "src" / name).rglob("*")
         if path.is_file() and path.suffix in {".py", ".typed"}
     }
+    from dataclasses import replace  # noqa: PLC0415 - narrow fixture snapshot binding.
+
+    # This is a constructed fixture, not a claimed clean Git release. Its exact
+    # declared source packages must be the same bytes carried in the wheel.
+    files = {name: data for name, data in snapshot.files if not name.startswith("src/")}
+    files.update({"src/" + name: data for name, data in payload.items()})
+    snapshot = build.snapshot_of(files, None, dirty=True)
+    spec = replace(spec, source=snapshot.identity)
     actual = wheel(_project[0], payload=payload, project=True)
     # The unchanged receiver ARM manifest contains only architecture-neutral wheels.
     # This fixture is not a native ARM build or production release qualification.

@@ -1,0 +1,85 @@
+--- a/src/trader/store/repos/admin.py
++++ b/src/trader/store/repos/admin.py
+@@ -7,6 +7,7 @@
+ from typing import TYPE_CHECKING
+ 
+ from trader.store.audit_db import AuditLog, now
++from trader.store.migrate import MigrationError
+ from trader.store.repos.base import RepositoryError, load_row
+ from trader.store.repos.models import FillRow, OrderRow
+ from trader.store.writer_thread import WriterThread
+@@ -91,7 +92,7 @@
+ 
+         try:
+             return await self.owner.read_snapshot(read, timeout_ms=self._timeout_ms)
+-        except sqlite3.Error:
++        except (sqlite3.Error, MigrationError):
+             raise AdminReadError("ADMIN_READ_DATABASE_UNAVAILABLE") from None
+ 
+     async def fills(self, book: RiskBook, limit: int) -> FillSnapshot:
+@@ -121,7 +122,7 @@
+ 
+         try:
+             return await self.owner.read_snapshot(read, timeout_ms=self._timeout_ms)
+-        except sqlite3.Error:
++        except (sqlite3.Error, MigrationError):
+             raise AdminReadError("ADMIN_READ_DATABASE_UNAVAILABLE") from None
+ 
+     async def journal(self, limit: int) -> JournalSnapshot:
+@@ -160,5 +161,5 @@
+ 
+         try:
+             return await self.owner.read_snapshot(read, timeout_ms=self._timeout_ms)
+-        except sqlite3.Error:
++        except (sqlite3.Error, MigrationError):
+             raise AdminReadError("ADMIN_READ_DATABASE_UNAVAILABLE") from None
+--- a/tests/unit/service/test_admin_schema_refusal.py
++++ b/tests/unit/service/test_admin_schema_refusal.py
+@@ -0,0 +1,47 @@
++"""Real journal schema refusal remains the existing fixed Admin database error."""
++
++import asyncio
++import sqlite3
++from contextlib import closing
++
++import pytest
++
++from tests.unit.service.test_admin_journal import append
++from tests.unit.store.conftest import clock as clock  # noqa: PLC0414
++from tests.unit.store.conftest import data_dir as data_dir  # noqa: PLC0414
++from tests.unit.store.e4_support import owner as owner  # noqa: PLC0414
++from trader.store.repos.admin import AdminReadError, AdminReadRepository
++from trader.store.writer_thread import WriterThread
++
++
++@pytest.mark.parametrize("damaged", [False, True])
++def test_real_journal_schema_refusal_uses_fixed_database_error(
++    owner: WriterThread, damaged: bool
++) -> None:
++    head = append(owner, "SCHEMA-CONTROL")
++    if damaged:
++        # Deliberate corruption of this fresh fixture database, not product migration.
++        owner.call(lambda writer: writer.execute("DROP TABLE audit_log"))
++
++    def schema() -> list[tuple[object, ...]]:
++        with closing(
++            sqlite3.connect(owner.settings.path.as_uri() + "?mode=ro", uri=True)
++        ) as reader:
++            return reader.execute(
++                "SELECT type,name,sql FROM sqlite_master ORDER BY type,name"
++            ).fetchall()
++
++    before = schema()
++    repository = AdminReadRepository(owner, timeout_ms=500)
++    if damaged:
++        with pytest.raises(AdminReadError, match=r"^ADMIN_READ_DATABASE_UNAVAILABLE$") as error:
++            asyncio.run(repository.journal(1))
++        assert error.value.__cause__ is None
++        assert error.value.__suppress_context__
++    else:
++        result = asyncio.run(repository.journal(1))
++        assert result.as_of_utc_ns == owner.clock.now_utc_ns()
++        assert len(result.rows) == 1
++        assert result.rows[0].action == "SCHEMA-CONTROL"
++        assert result.rows[0].row_hash == head.row_hash
++    assert schema() == before

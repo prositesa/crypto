@@ -1,0 +1,162 @@
+{
+ "label": "P5-H3-GAPS-OLD-WHOLE21-ARM",
+ "run": "run-0001",
+ "head": "unknown",
+ "failures": [
+  {
+   "id": "tests/security/test_h3_control_gaps.py::test_core_guard_refuses_multi_venue_batch_writes[/api/v5/trade/batch-orders]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "565e77b3eeaff29fb4388b6310b82eb40766715e62d9be434ed9ccf75abf5786",
+   "lines": [
+    "E       AssertionError: assert False",
+    "E        +  where False = forbidden_path('/api/v5/trade/batch-orders', method='POST')"
+   ]
+  },
+  {
+   "id": "tests/security/test_h3_control_gaps.py::test_core_guard_refuses_multi_venue_batch_writes[/derivatives/api/v3/batchorder]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "0700a77467489ea653c2e5f12e238ab5a54237e1bde16da492b90ff6b08c3458",
+   "lines": [
+    "E       AssertionError: assert False",
+    "E        +  where False = forbidden_path('/derivatives/api/v3/batchorder', method='POST')"
+   ]
+  },
+  {
+   "id": "tests/security/test_h3_control_gaps.py::test_existing_guard_detects_service_audit_payload_write",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "ad44c627ffe2db28047cfbfe35bd5e9fdd27334da732fdb33c1cae0c56e78f5a",
+   "lines": [
+    "E       Failed: DID NOT RAISE AssertionError"
+   ]
+  },
+  {
+   "id": "tests/security/test_h3_control_gaps.py::test_existing_persistence_guard_detects_real_authority_payload_mutant[assignment]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "ad44c627ffe2db28047cfbfe35bd5e9fdd27334da732fdb33c1cae0c56e78f5a",
+   "lines": [
+    "E       Failed: DID NOT RAISE AssertionError"
+   ]
+  },
+  {
+   "id": "tests/security/test_h3_control_gaps.py::test_existing_persistence_guard_detects_real_authority_payload_mutant[dict]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "ad44c627ffe2db28047cfbfe35bd5e9fdd27334da732fdb33c1cae0c56e78f5a",
+   "lines": [
+    "E       Failed: DID NOT RAISE AssertionError"
+   ]
+  },
+  {
+   "id": "tests/security/test_h3_control_gaps.py::test_existing_persistence_guard_detects_real_authority_payload_mutant[subscript]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "ad44c627ffe2db28047cfbfe35bd5e9fdd27334da732fdb33c1cae0c56e78f5a",
+   "lines": [
+    "E       Failed: DID NOT RAISE AssertionError"
+   ]
+  },
+  {
+   "id": "tests/security/test_h3_control_gaps.py::test_existing_persistence_guard_detects_real_authority_payload_mutant[unpack]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "ad44c627ffe2db28047cfbfe35bd5e9fdd27334da732fdb33c1cae0c56e78f5a",
+   "lines": [
+    "E       Failed: DID NOT RAISE AssertionError"
+   ]
+  },
+  {
+   "id": "tests/security/test_h3_control_gaps.py::test_existing_persistence_guard_detects_real_authority_payload_mutant[update]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "ad44c627ffe2db28047cfbfe35bd5e9fdd27334da732fdb33c1cae0c56e78f5a",
+   "lines": [
+    "E       Failed: DID NOT RAISE AssertionError"
+   ]
+  },
+  {
+   "id": "tests/security/test_h3_control_gaps.py::test_public_request_refuses_method_override_headers[lower-X-HTTP-Method-Override]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "82c2038f4f227ecbe5427ae2c1df6e923e15d2a10f7ae4b9b801e7bcdd13cbce",
+   "lines": [
+    "E       Failed: DID NOT RAISE ValidationError"
+   ]
+  },
+  {
+   "id": "tests/security/test_h3_control_gaps.py::test_public_request_refuses_method_override_headers[lower-X-HTTP-Method]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "82c2038f4f227ecbe5427ae2c1df6e923e15d2a10f7ae4b9b801e7bcdd13cbce",
+   "lines": [
+    "E       Failed: DID NOT RAISE ValidationError"
+   ]
+  },
+  {
+   "id": "tests/security/test_h3_control_gaps.py::test_public_request_refuses_method_override_headers[lower-X-Method-Override]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "82c2038f4f227ecbe5427ae2c1df6e923e15d2a10f7ae4b9b801e7bcdd13cbce",
+   "lines": [
+    "E       Failed: DID NOT RAISE ValidationError"
+   ]
+  },
+  {
+   "id": "tests/security/test_h3_control_gaps.py::test_public_request_refuses_method_override_headers[original-X-HTTP-Method-Override]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "82c2038f4f227ecbe5427ae2c1df6e923e15d2a10f7ae4b9b801e7bcdd13cbce",
+   "lines": [
+    "E       Failed: DID NOT RAISE ValidationError"
+   ]
+  },
+  {
+   "id": "tests/security/test_h3_control_gaps.py::test_public_request_refuses_method_override_headers[original-X-HTTP-Method]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "82c2038f4f227ecbe5427ae2c1df6e923e15d2a10f7ae4b9b801e7bcdd13cbce",
+   "lines": [
+    "E       Failed: DID NOT RAISE ValidationError"
+   ]
+  },
+  {
+   "id": "tests/security/test_h3_control_gaps.py::test_public_request_refuses_method_override_headers[original-X-Method-Override]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "82c2038f4f227ecbe5427ae2c1df6e923e15d2a10f7ae4b9b801e7bcdd13cbce",
+   "lines": [
+    "E       Failed: DID NOT RAISE ValidationError"
+   ]
+  },
+  {
+   "id": "tests/security/test_h3_control_gaps.py::test_public_request_refuses_method_override_headers[upper-X-HTTP-Method-Override]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "82c2038f4f227ecbe5427ae2c1df6e923e15d2a10f7ae4b9b801e7bcdd13cbce",
+   "lines": [
+    "E       Failed: DID NOT RAISE ValidationError"
+   ]
+  },
+  {
+   "id": "tests/security/test_h3_control_gaps.py::test_public_request_refuses_method_override_headers[upper-X-HTTP-Method]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "82c2038f4f227ecbe5427ae2c1df6e923e15d2a10f7ae4b9b801e7bcdd13cbce",
+   "lines": [
+    "E       Failed: DID NOT RAISE ValidationError"
+   ]
+  },
+  {
+   "id": "tests/security/test_h3_control_gaps.py::test_public_request_refuses_method_override_headers[upper-X-Method-Override]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "82c2038f4f227ecbe5427ae2c1df6e923e15d2a10f7ae4b9b801e7bcdd13cbce",
+   "lines": [
+    "E       Failed: DID NOT RAISE ValidationError"
+   ]
+  }
+ ]
+}

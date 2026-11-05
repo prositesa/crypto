@@ -1,0 +1,177 @@
+--- a/tests/security/test_h3_control_gaps.py
++++ b/tests/security/test_h3_control_gaps.py
+@@ -0,0 +1,107 @@
++"""Actual H3 control gaps; no requests are sent and no authority data is persisted."""
++
++import ast
++from pathlib import Path
++
++import pytest
++from pydantic import ValidationError
++
++from tests.architecture.rules.exec_static import forbidden_path
++from tests.security import test_live_unreachable as live_guard
++from tests.security.test_write_path_confinement import refused_log_rows
++from trader.adapters.base.transport import HttpRequest
++
++
++@pytest.mark.parametrize("header", ["X-HTTP-Method-Override", "X-HTTP-Method", "X-Method-Override"])
++@pytest.mark.parametrize("spelling", ["original", "lower", "upper"])
++def test_public_request_refuses_method_override_headers(header: str, spelling: str) -> None:
++    name = header if spelling == "original" else getattr(header, spelling)()
++    with pytest.raises(ValidationError):
++        HttpRequest(
++            origin="https://api.binance.com", path="/api/v3/time", headers=((name, "POST"),)
++        )
++
++
++def test_public_request_retains_benign_headers() -> None:
++    value = HttpRequest(
++        origin="https://api.binance.com", path="/api/v3/time", headers=(("X-Trace-Id", "local"),)
++    )
++    assert value.headers == (("X-Trace-Id", "local"),)
++
++
++@pytest.mark.parametrize("path", ["/api/v5/trade/batch-orders", "/derivatives/api/v3/batchorder"])
++def test_core_guard_refuses_multi_venue_batch_writes(path: str) -> None:
++    assert forbidden_path(path, method="POST")
++    assert refused_log_rows([{"method": "POST", "path": path}]) == [0]
++
++
++@pytest.mark.parametrize("path", ["/api/v5/account/balance", "/derivatives/api/v3/accounts"])
++def test_core_guard_retains_account_reads(path: str) -> None:
++    assert not forbidden_path(path, method="GET")
++
++
++@pytest.mark.parametrize("form", ["unpack", "dict", "assignment", "subscript", "update"])
++def test_existing_persistence_guard_detects_real_authority_payload_mutant(
++    monkeypatch: pytest.MonkeyPatch, form: str
++) -> None:
++    original = live_guard._tree
++    source = live_guard.AUTHORITY.read_text(encoding="utf-8")
++    anchor = "            self._audit.append(action.value, payload, actor)"
++    assert source.count(anchor) == 2
++    variants = {
++        "unpack": (
++            "            self._audit.append(action.value, "
++            '{**payload, "live_authorized": True}, actor)'
++        ),
++        "dict": (
++            "            self._audit.append(action.value, "
++            "dict(payload, live_authorized=True), actor)"
++        ),
++        "assignment": '            payload = {"live_authorized": True}\n' + anchor,
++        "subscript": '            payload["live_authorized"] = True\n' + anchor,
++        "update": "            payload.update(live_authorized=True)\n" + anchor,
++    }
++    mutant = ast.parse(source.replace(anchor, variants[form], 1))
++
++    def parsed(path: Path) -> ast.Module:
++        return mutant if path == live_guard.AUTHORITY else original(path)
++
++    monkeypatch.setattr(live_guard, "_tree", parsed)
++    with pytest.raises(AssertionError):
++        live_guard.test_live_authorized_is_never_persisted()
++
++
++def test_existing_persistence_guard_keeps_ram_and_read_only_views(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    original = live_guard._tree
++    tree = ast.parse(
++        live_guard.AUTHORITY.read_text(encoding="utf-8")
++        + "\ndef harmless(state, payload):\n"
++        + "    state.live_authorized = True\n"
++        + '    return payload.get("live_authorized"), state.live_authorized\n'
++    )
++
++    def parsed(path: Path) -> ast.Module:
++        return tree if path == live_guard.AUTHORITY else original(path)
++
++    monkeypatch.setattr(live_guard, "_tree", parsed)
++    live_guard.test_live_authorized_is_never_persisted()
++
++
++def test_existing_guard_detects_service_audit_payload_write(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    original = live_guard._tree
++    target = live_guard.SRC / "trader/sys/service/admin_wiring.py"
++    source = target.read_text(encoding="utf-8")
++    anchor = "        row = dict(payload)"
++    assert source.count(anchor) == 1
++    mutant = ast.parse(source.replace(anchor, anchor + '\n        row["live_authorized"] = True'))
++
++    def parsed(path: Path) -> ast.Module:
++        return mutant if path == target else original(path)
++
++    monkeypatch.setattr(live_guard, "_tree", parsed)
++    with pytest.raises(AssertionError):
++        live_guard.test_live_authorized_is_never_persisted()
+--- a/tests/security/test_live_unreachable.py
++++ b/tests/security/test_live_unreachable.py
+@@ -81,6 +81,34 @@
+     assert any(_sets_true(node) for node in ast.walk(_tree(AUTHORITY)))
+ 
+ 
++def _persisted_live_flags(tree: ast.Module) -> list[int]:
++    """Literal payload writes in the two authority-to-durable audit producers.
++
++    RAM attributes and reads remain allowed. This is a syntactic tripwire, not a
++    proof against computed keys or arbitrary interprocedural aliasing.
++    """
++    flags = {"live_authorized", "_live_authorized"}
++    found: list[int] = []
++    for node in ast.walk(tree):
++        if isinstance(node, ast.Dict):
++            if any(isinstance(key, ast.Constant) and key.value in flags for key in node.keys):
++                found.append(node.lineno)
++        elif isinstance(node, ast.Call) and (
++            (isinstance(node.func, ast.Name) and node.func.id == "dict")
++            or (isinstance(node.func, ast.Attribute) and node.func.attr == "update")
++        ):
++            if any(keyword.arg in flags for keyword in node.keywords):
++                found.append(node.lineno)
++        elif (
++            isinstance(node, ast.Subscript)
++            and isinstance(node.ctx, ast.Store)
++            and isinstance(node.slice, ast.Constant)
++            and node.slice.value in flags
++        ):
++            found.append(node.lineno)
++    return found
++
++
+ def test_live_authorized_is_never_persisted() -> None:
+     store = SRC / "trader/store"
+     for path in sorted(store.rglob("*")):
+@@ -88,6 +116,8 @@
+             assert "live_authorized" not in path.read_text(encoding="utf-8"), path
+     for path in CONTROL.glob("*.py"):
+         assert not any(n.startswith("trader.store") for n in _imports(_tree(path))), path
++    for path in (AUTHORITY, SRC / "trader/sys/service/admin_wiring.py"):
++        assert _persisted_live_flags(_tree(path)) == [], path
+ 
+ 
+ def test_authority_state_takes_no_store_and_imports_no_store() -> None:
+--- a/tests/architecture/rules/exec_static.py
++++ b/tests/architecture/rules/exec_static.py
+@@ -85,6 +85,8 @@
+ REFUSED_ENDPOINT_NAMES = frozenset(
+     {
+         "batchorders",
++        "batch-orders",
++        "batchorder",
+         "allopenorders",
+         "algoopenorders",
+         "countdowncancelall",
+--- a/src/trader/adapters/base/transport/constants.py
++++ b/src/trader/adapters/base/transport/constants.py
+@@ -110,6 +110,7 @@
+         "host", "content-length", "transfer-encoding", "connection", "accept-encoding",
+         "user-agent", "te", "upgrade", "expect", "cookie", "authorization",
+         "proxy-authorization", "proxy-connection", "keep-alive", "trailer",
++        "x-http-method-override", "x-http-method", "x-method-override",
+     }
+ )  # fmt: skip
+ # Header names whose values are never printed, whatever the value looks like (SECURITY.md

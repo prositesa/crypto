@@ -1,0 +1,79 @@
+{
+ "label": "P5-SNAPSHOT-CURRENT-FULL-13C33",
+ "run": "run-0001",
+ "head": "unknown",
+ "image": {
+  "tag": "trader-linux-test:c4c2f8cdce5c",
+  "id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+ },
+ "locks": {
+  "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+  "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+ },
+ "policy": {
+  "mode": "strict",
+  "allowed_nonwindows_skips": {
+   "router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": [
+    "tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_5_ms_p99_and_6_ms_p999"
+   ]
+  }
+ },
+ "containers": {
+  "tools": {
+   "started_utc": "2026-11-05T06:50:06.528063+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 311184,
+   "durations": {
+    "snapshot": 17.0,
+    "install": 4.5,
+    "ruff-check": 0.7,
+    "ruff-format": 0.4,
+    "mypy": 12.6,
+    "lint-imports": 3.6,
+    "lock-verify": 0.5
+   }
+  },
+  "pytest-B": {
+   "started_utc": "2026-11-05T06:50:52.631873+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 1369732,
+   "durations": {
+    "snapshot": 31.4,
+    "install": 3.2,
+    "pytest-B": 7787.9
+   }
+  },
+  "pytest-A": {
+   "started_utc": "2026-11-05T06:50:05.858661+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 1370596,
+   "durations": {
+    "snapshot": 17.6,
+    "install": 3.1,
+    "pytest-A": 7893.4
+   }
+  }
+ },
+ "counts": {
+  "pytest-B": {
+   "failed": 2,
+   "passed": 47139,
+   "skipped": 1
+  },
+  "pytest-A": {
+   "failed": 1,
+   "passed": 47140,
+   "skipped": 1
+  }
+ },
+ "verdict": "RED",
+ "findings": [
+  "new pytest failed in leg B: tests/safebox/gate/test_si5c_system.py::test_halt_and_venue_stop_work_while_2000_connections_arrive",
+  "new pytest failed in leg B: tests/unit/execution/test_native_oms_outcome.py::test_restart_recovers_financial_fill_and_original_effects_without_fresh_authority",
+  "new pytest failed in leg A: tests/unit/execution/test_native_oms_outcome.py::test_terminal_outcome_closes_the_sent_dispatch_and_unknown_keeps_it_open[REJECTED-REJECTED-dispatch0]"
+ ],
+ "notes": []
+}

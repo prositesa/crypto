@@ -1,0 +1,22 @@
+[
+  {
+    "path": "tests/security/test_h3_control_gaps.py",
+    "exit": 1,
+    "output": "line-too-long: Line too long (110 > 100)\n  --> tests\\security\\test_h3_control_gaps.py:50:101\n   |\n48 |     assert source.count(anchor) == 2\n49 |     variants = {\n50 |         \"unpack\": '            self._audit.append(action.value, {**payload, \"live_authorized\": True}, actor)',\n   |                                                                                                     ^^^^^^^^^^\n51 |         \"dict\": \"            self._audit.append(action.value, dict(payload, live_authorized=True), actor)\",\n52 |         \"assignment\": '            payload = {\"live_authorized\": True}\\n' + anchor,\n   |\n\nline-too-long: Line too long (107 > 100)\n  --> tests\\security\\test_h3_control_gaps.py:51:101\n   |\n49 |     variants = {\n50 |         \"unpack\": '            self._audit.append(action.value, {**payload, \"live_authorized\": True}, actor)',\n51 |         \"dict\": \"            self._audit.append(action.value, dict(payload, live_authorized=True), actor)\",\n   |                                                                                                     ^^^^^^^\n52 |         \"assignment\": '            payload = {\"live_authorized\": True}\\n' + anchor,\n53 |         \"subscript\": '            payload[\"live_authorized\"] = True\\n' + anchor,\n   |\n\nFound 2 errors.\n"
+  },
+  {
+    "path": "tests/security/test_live_unreachable.py",
+    "exit": 1,
+    "output": "collapsible-if: Use a single `if` statement instead of nested `if` statements\n   --> tests\\security\\test_live_unreachable.py:99:9\n    |\n 97 |               if any(keyword.arg in flags for keyword in node.keywords):\n 98 |                   found.append(node.lineno)\n 99 | /         elif isinstance(node, ast.Subscript) and isinstance(node.ctx, ast.Store):\n100 | |             if isinstance(node.slice, ast.Constant) and node.slice.value in flags:\n    | |__________________________________________________________________________________^\n101 |                   found.append(node.lineno)\n102 |       return found\n    |\nhelp: Combine `if` statements using `and`\n\nFound 1 error.\n"
+  },
+  {
+    "path": "tests/architecture/rules/exec_static.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "src/trader/adapters/base/transport/constants.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  }
+]

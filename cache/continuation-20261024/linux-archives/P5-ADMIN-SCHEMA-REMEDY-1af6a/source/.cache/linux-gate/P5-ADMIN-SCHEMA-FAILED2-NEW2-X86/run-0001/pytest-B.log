@@ -1,0 +1,95 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_admin_reads.py::test_real_materialized_or_sql_failure_is_unavailable_without_write[sql] tests/unit/service/test_admin_fills.py::test_corrupt_or_unsafe_actual_fill_refuses_without_further_write[sql] tests/unit/service/test_admin_schema_refusal.py
+...F                                                                     [100%]
+=================================== FAILURES ===================================
+_______ test_real_journal_schema_refusal_uses_fixed_database_error[True] _______
+
+sql = 'DROP TABLE audit_log'
+
+    @contextmanager
+    def _writer_refusals(sql: str) -> Iterator[None]:
+        """Turn an authorizer refusal of the writer connection into ``StatementRefusedError``."""
+        try:
+>           yield
+
+src/trader/store/connection.py:257: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.store.connection.WriterConnection object at 0x7382368a9940>
+sql = 'DROP TABLE audit_log', params = ()
+
+    def execute(self, sql: str, params: Params = ()) -> WriteResult:
+        """Run one write statement (autocommit unless inside ``transaction``).
+    
+        Raises:
+            StatementRefusedError: the statement is on the deny-list of ``WriterAuthorizer``.
+        """
+        with _writer_refusals(sql):
+>           cursor = self._connection().execute(sql, params)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           sqlite3.DatabaseError: not authorized
+
+src/trader/store/connection.py:371: DatabaseError
+
+The above exception was the direct cause of the following exception:
+
+owner = <trader.store.writer_thread.WriterThread object at 0x73823661b950>
+damaged = True
+
+    @pytest.mark.parametrize("damaged", [False, True])
+    def test_real_journal_schema_refusal_uses_fixed_database_error(
+        owner: WriterThread, damaged: bool
+    ) -> None:
+        head = append(owner, "SCHEMA-CONTROL")
+        if damaged:
+            # Deliberate corruption of this fresh fixture database, not product migration.
+>           owner.call(lambda writer: writer.execute("DROP TABLE audit_log"))
+
+tests/unit/service/test_admin_schema_refusal.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/store/writer_thread.py:119: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:101: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_admin_schema_refusal.py:24: in <lambda>
+    owner.call(lambda writer: writer.execute("DROP TABLE audit_log"))
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/connection.py:370: in execute
+    with _writer_refusals(sql):
+         ^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:162: in __exit__
+    self.gen.throw(value)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'DROP TABLE audit_log'
+
+    @contextmanager
+    def _writer_refusals(sql: str) -> Iterator[None]:
+        """Turn an authorizer refusal of the writer connection into ``StatementRefusedError``."""
+        try:
+            yield
+        except sqlite3.DatabaseError as exc:
+            if _is_authorization_error(exc):
+>               raise StatementRefusedError(f"writer connection refused: {sql!r}") from exc
+E               trader.store.errors.StatementRefusedError: STATEMENT_REFUSED: writer connection refused: 'DROP TABLE audit_log'
+
+src/trader/store/connection.py:260: StatementRefusedError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_admin_schema_refusal.py::test_real_journal_schema_refusal_uses_fixed_database_error[True]
+1 failed, 3 passed in 3.12s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-05T09:50:14.547999+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 119128, "steps": {"snapshot": {"exit": 0, "seconds": 24.5, "tail": "{\"files\": 2053, \"directories\": 183, \"skipped\": 0}", "files": 2053, "directories": 183, "skipped": 0}, "install": {"exit": 0, "seconds": 2.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 5.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 3}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_admin_schema_refusal.py::test_real_journal_schema_refusal_uses_fixed_database_error[True]", "kind": "failed", "fingerprint": "fa69aefc1b6b7de2ab46b943074469e0849be1e2717ae9547119a5814c97cc12", "lines": ["E           sqlite3.DatabaseError: not authorized", "E               trader.store.errors.StatementRefusedError: STATEMENT_REFUSED: writer connection refused: 'DROP TABLE audit_log'"]}], "skips": {}, "skip_ids": {}}}}}

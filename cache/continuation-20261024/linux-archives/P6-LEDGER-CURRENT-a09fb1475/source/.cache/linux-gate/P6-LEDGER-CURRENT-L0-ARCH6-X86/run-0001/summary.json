@@ -1,0 +1,40 @@
+{
+ "label": "P6-LEDGER-CURRENT-L0-ARCH6-X86",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-05T09:42:50.337328+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 98876,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 34.7,
+   "tail": "{\"files\": 2054, \"directories\": 183, \"skipped\": 0}",
+   "files": 2054,
+   "directories": 183,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 73.7,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 6
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

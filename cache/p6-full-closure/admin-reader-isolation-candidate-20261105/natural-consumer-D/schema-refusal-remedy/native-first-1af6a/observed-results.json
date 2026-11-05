@@ -1,0 +1,32 @@
+{
+ "label": "P5-ADMIN-SCHEMA-FAILED2-NEW2-ARM",
+ "run": "run-0001",
+ "head": "unknown",
+ "schema": "linux-gate-observed-v1",
+ "pytest": [
+  {
+   "id": "tests/unit/service/test_admin_schema_refusal.py::test_real_journal_schema_refusal_uses_fixed_database_error[True]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "fa69aefc1b6b7de2ab46b943074469e0849be1e2717ae9547119a5814c97cc12",
+   "lines": [
+    "E           sqlite3.DatabaseError: not authorized",
+    "E               trader.store.errors.StatementRefusedError: STATEMENT_REFUSED: writer connection refused: 'DROP TABLE audit_log'"
+   ]
+  }
+ ],
+ "mypy": [],
+ "skips": {
+  "B": {}
+ },
+ "skip_ids": {
+  "B": {}
+ },
+ "step_exits": {
+  "install-B": 0,
+  "pytest-B": 1,
+  "router:snapshot": 0,
+  "tree-B": 0,
+  "venv": 0
+ }
+}

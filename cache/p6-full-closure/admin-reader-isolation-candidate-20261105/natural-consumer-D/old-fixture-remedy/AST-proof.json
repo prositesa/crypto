@@ -1,0 +1,46 @@
+{
+  "tests/unit/service/test_admin_reads.py": {
+    "all_original_assert_AST_multiset_preserved_after_only_explicit_repo_budget_normalization": true,
+    "original_asserts": 22,
+    "candidate_asserts": 22,
+    "test_names_exact": [
+      "test_orders_are_verified_bounded_stably_ordered_and_never_write",
+      "test_wrong_database_owner_is_refused_not_silently_queried",
+      "test_read_wait_budget_and_cancellation_do_not_turn_late_reads_into_writes",
+      "test_real_materialized_or_sql_failure_is_unavailable_without_write",
+      "test_bounds_and_unsafe_request_are_refused",
+      "test_wait_requires_explicit_native_positive_bound",
+      "test_uncomposed_and_closed_owner_never_claim_other_books",
+      "test_full_frame_cap_refuses_actual_large_safe_order_rows"
+    ]
+  },
+  "tests/unit/service/test_admin_fills.py": {
+    "all_original_assert_AST_multiset_preserved_after_only_explicit_repo_budget_normalization": true,
+    "original_asserts": 32,
+    "candidate_asserts": 32,
+    "test_names_exact": [
+      "test_fills_order_by_event_and_full_native_key_without_write",
+      "test_safe_projection_excludes_internal_reference_and_keeps_unknown_money",
+      "test_corrupt_or_unsafe_actual_fill_refuses_without_further_write",
+      "test_fill_bounds_and_unsafe_copied_request_are_refused",
+      "test_other_book_is_not_redirected_to_core_or_paper_store",
+      "test_other_read_producers_and_closed_owner_stay_unavailable",
+      "test_fill_timeout_and_cancellation_leave_single_writer_read_without_effect",
+      "test_full_frame_cap_refuses_real_large_safe_fills_without_truncation"
+    ]
+  },
+  "tests/unit/service/test_admin_journal.py": {
+    "all_original_assert_AST_multiset_preserved_after_only_explicit_repo_budget_normalization": true,
+    "original_asserts": 29,
+    "candidate_asserts": 29,
+    "test_names_exact": [
+      "test_actual_sequence_head_bound_and_metadata_only_projection_never_write",
+      "test_empty_audit_is_empty_data_and_later_real_append_is_current",
+      "test_actual_newest_row_corruption_before_first_read_is_never_exported",
+      "test_valid_chain_with_unsafe_metadata_stays_unavailable",
+      "test_journal_native_bounds_and_unsafe_request_copy_refuse_without_write",
+      "test_closed_actual_owner_is_unavailable",
+      "test_full_frame_cap_never_truncates_actual_large_safe_metadata"
+    ]
+  }
+}

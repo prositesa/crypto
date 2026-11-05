@@ -1,0 +1,54 @@
+{
+ "label": "P5-ADMIN-SCHEMA-FAILED2-NEW2-X86",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/service/test_admin_schema_refusal.py::test_real_journal_schema_refusal_uses_fixed_database_error[True]"
+ ],
+ "started_utc": "2026-11-05T09:50:14.547999+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 119128,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 24.5,
+   "tail": "{\"files\": 2053, \"directories\": 183, \"skipped\": 0}",
+   "files": 2053,
+   "directories": 183,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 5.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 3
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_admin_schema_refusal.py::test_real_journal_schema_refusal_uses_fixed_database_error[True]",
+      "kind": "failed",
+      "fingerprint": "fa69aefc1b6b7de2ab46b943074469e0849be1e2717ae9547119a5814c97cc12",
+      "lines": [
+       "E           sqlite3.DatabaseError: not authorized",
+       "E               trader.store.errors.StatementRefusedError: STATEMENT_REFUSED: writer connection refused: 'DROP TABLE audit_log'"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

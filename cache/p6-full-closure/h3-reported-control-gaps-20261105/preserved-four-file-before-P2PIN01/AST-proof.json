@@ -1,0 +1,39 @@
+{
+  "newtests": {
+    "selectors": [
+      {
+        "selector": "tests/security/test_h3_control_gaps.py::test_public_request_refuses_method_override_headers",
+        "cases": 9
+      },
+      {
+        "selector": "tests/security/test_h3_control_gaps.py::test_public_request_retains_benign_headers",
+        "cases": 1
+      },
+      {
+        "selector": "tests/security/test_h3_control_gaps.py::test_core_guard_refuses_multi_venue_batch_writes",
+        "cases": 2
+      },
+      {
+        "selector": "tests/security/test_h3_control_gaps.py::test_core_guard_retains_account_reads",
+        "cases": 2
+      },
+      {
+        "selector": "tests/security/test_h3_control_gaps.py::test_existing_persistence_guard_detects_real_authority_payload_mutant",
+        "cases": 5
+      },
+      {
+        "selector": "tests/security/test_h3_control_gaps.py::test_existing_persistence_guard_keeps_ram_and_read_only_views",
+        "cases": 1
+      },
+      {
+        "selector": "tests/security/test_h3_control_gaps.py::test_existing_guard_detects_service_audit_payload_write",
+        "cases": 1
+      }
+    ],
+    "cases": 21,
+    "whole_lines": 107
+  },
+  "old_asserts": "ALL exact AST retained",
+  "old_namedfunctions": "ALL exact except original persistence test retains its exact body followed by added actualproducer guard",
+  "source_delta": "ONLY reservedheader3 literals, refusedendpoint2 literals, one scoped helper+extra producer loop; no prodAuthority/RAM/grants/frozenPolicy changes"
+}

@@ -1,0 +1,23 @@
+{
+  "head": "13c330c6b04b69fc4c7252c5b959cb9551e11e57",
+  "diagnostic_only": true,
+  "phase_accepted": false,
+  "command": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-financial-load-diagnostic1\\snapshot-integration-20261105\\current-full-RED-13c33\\passive-diagnostic\\archive\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P5-SNAPSHOT-13C33-PASSIVE-B",
+    "--",
+    "-p",
+    "scripts.uid_failure_context_diag",
+    "tests/safebox/gate/test_si5c_system.py::test_halt_and_venue_stop_work_while_2000_connections_arrive",
+    "tests/unit/execution/test_native_oms_outcome.py::test_restart_recovers_financial_fill_and_original_effects_without_fresh_authority"
+  ],
+  "literal_node_names_preflighted": true,
+  "original_source_files": 2049,
+  "overlay_files": 2050
+}

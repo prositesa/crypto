@@ -1,0 +1,34 @@
+{
+ "label": "P5-SNAPSHOT-CURRENT-FULL-13C33",
+ "run": "run-0001",
+ "head": "unknown",
+ "failures": [
+  {
+   "id": "tests/safebox/gate/test_si5c_system.py::test_halt_and_venue_stop_work_while_2000_connections_arrive",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "9a294e1dc1d4d85a284e9725c9fdf200fc99fc4f2baa163499f88f92f14263d7",
+   "lines": [
+    "E           scripts.linux_uid_peer_fixture.FixtureError: native UID fixture refused"
+   ]
+  },
+  {
+   "id": "tests/unit/execution/test_native_oms_outcome.py::test_restart_recovers_financial_fill_and_original_effects_without_fresh_authority",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "54b6e0e784bc47b67f351516f426b4e38554074a444a615cd4c3930f9779578a",
+   "lines": [
+    "E                   TimeoutError"
+   ]
+  },
+  {
+   "id": "tests/unit/execution/test_native_oms_outcome.py::test_terminal_outcome_closes_the_sent_dispatch_and_unknown_keeps_it_open[REJECTED-REJECTED-dispatch0]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "17c43ab4c814de78170380dd0b2e072793fa86fc587002a2c8d97ff86b3ad948",
+   "lines": [
+    "E           trader_domain.exec_journal.SinkFailureError: DB_WRITE_FAILED"
+   ]
+  }
+ ]
+}

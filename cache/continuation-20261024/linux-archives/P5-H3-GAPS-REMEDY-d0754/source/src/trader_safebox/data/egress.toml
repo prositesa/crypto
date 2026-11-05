@@ -1,0 +1,48 @@
+# The egress hosts of sbox (si-design 4.4, 4.6, 6.D; C25: Kraken is the fourth venue of every
+# safe-box table). DATA that sbgk diffs AS DATA (ATK-08). A new host under a venue's pinned
+# registrable domain set is SAFE_BOX plus NEEDS_ROUTER_ACT; any other host, or a port other than
+# 443 for a venue, is LOCKED (4.6 "Rule on the sets", 4.9). sbox opens no host outside this table
+# (C-SB9). Written by task SI0; nothing connects anywhere yet.
+
+format = 1
+
+[venues.BINANCE]
+domains = ["binance.com"]
+hosts = [
+  { host = "fapi.binance.com", port = 443, use = "USD-M REST: writes and signed reads" },
+  { host = "dapi.binance.com", port = 443, use = "COIN-M REST: writes and signed reads" },
+  { host = "api.binance.com", port = 443, use = "GET /sapi/v1/account/apiRestrictions only" },
+  { host = "fstream.binance.com", port = 443, use = "USD-M streams: own user stream, mark price" },
+  { host = "dstream.binance.com", port = 443, use = "COIN-M streams: own user stream, mark price" },
+]
+
+[venues.BYBIT]
+domains = ["bybit.com", "bytick.com"]
+hosts = [
+  { host = "api.bybit.com", port = 443, use = "REST" },
+  { host = "api.bytick.com", port = 443, use = "REST (the documented alternative host)" },
+  { host = "stream.bybit.com", port = 443, use = "WebSocket /v5/private (relay) and public" },
+]
+
+[venues.OKX]
+domains = ["okx.com"]
+hosts = [
+  { host = "www.okx.com", port = 443, use = "REST" },
+  { host = "openapi.okx.com", port = 443, use = "REST (the documented alternative host)" },
+  { host = "ws.okx.com", port = 443, use = "WebSocket private and business (relay), public" },
+]
+
+[venues.KRAKEN]
+# 6.D: futures.kraken.com:443 only, REST and wss /ws/v1, IPv4; every Kraken WRITE is refused
+# until KR15 builds 6.D (fail closed). api.kraken.com and demo-futures.kraken.com are refused.
+domains = ["kraken.com"]
+hosts = [
+  { host = "futures.kraken.com", port = 443, use = "Derivatives REST and wss /ws/v1" },
+]
+refused_hosts = ["api.kraken.com", "demo-futures.kraken.com", "api.futures.kraken.com"]
+
+[mail]
+# FN12 moved into sbox (C18): STARTTLS submission to the one SMTP host of 4.1.
+hosts = [
+  { host = "smtp.gmail.com", port = 587, use = "SMTP submission, STARTTLS" },
+]

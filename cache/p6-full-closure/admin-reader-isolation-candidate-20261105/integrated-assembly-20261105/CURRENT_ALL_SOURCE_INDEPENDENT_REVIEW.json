@@ -1,0 +1,196 @@
+{
+  "verdict": "CLOSED_BOUNDED_ALL_SOURCE_REVIEW_ZERO_FINDINGS; ACCEPTANCE_OPEN",
+  "source_head": "707ebacc2e46be0fdba26428cfda035e21d4fa19",
+  "archive_sha256": "205044decfa74cb70f51a993ee69882091f008fede5bb35ce75fdc10e077e84f",
+  "manifest_sha256": "ff4787e91dab18f6dbb7b875145ee644053f41d769e0a6cce447d4c95ea5b2fc",
+  "all2059_archive_and_extracted_pins_verified": true,
+  "scope": "One end-to-end Admin read isolation bugfix: A cancellable readonly WAL snapshot, B full/incremental audit cooperative abort, C Writer-owned isolated single-admission worker, D actual Admin orders/fills/journal and mandatory budget forwarding, precise schema refusal mapping, entire new Store/Admin tests and three old fixture migrations. No line-cap based partition or readiness inference.",
+  "source_pins": {
+    "src/trader/store/audit_db.py": "6371cad4931b0045310954a8733e0462e4c584a4e6acded311f273d286e19554",
+    "src/trader/store/connection.py": "6835586f2780c33ef2db2aa4d5835f4f69845235b035e72e5ba72bd7f35e28a5",
+    "src/trader/store/reader_thread.py": "2f18cba21292d32efb0db1c73736ef4d1ac19c1ae062342a955db6df1b789ad8",
+    "src/trader/store/repos/admin.py": "a0910dd670a4e523430a2b68a086983312e32071c1f1c98aac0729358a7f2509",
+    "src/trader/store/writer_thread.py": "e0eaba7ce565231880c49a37715877a379cdd402959d89da9f5a9e7e1bc9aeff",
+    "src/trader/sys/service/admin_reads.py": "f20bd9ec4e22188d3977668fc3d4b1d33c3414778a8d978dfdfefb586eff2b00",
+    "tests/unit/service/test_admin_fills.py": "b2bf6d4e1837df81972950a5695668dc042b4aff4c3fe0b7cf5188f7931f6889",
+    "tests/unit/service/test_admin_journal.py": "a620000b936ef0dd7be487b0f3e3da86ce3af4c6762df086d78e2d780efb0773",
+    "tests/unit/service/test_admin_read_isolation.py": "6b84764200a7e21fd08311481dc5e83037a3115dfafa45df0ea7f1a36ae5762a",
+    "tests/unit/service/test_admin_reads.py": "1e22ada9d0881375210e7231a69a8b4949b5ea5eb79a92b712afdb665488feaf",
+    "tests/unit/service/test_admin_schema_refusal.py": "7f57ec7071bea6780661253b903305919fd7ad1b1feca7e9ee456712ec915913",
+    "tests/unit/store/test_audit_abort.py": "ec3784e545f240f58843daaac8bbfb57eaa4fce23bb8e57c46b9f546f239cc2b",
+    "tests/unit/store/test_reader_abort_snapshot.py": "195d6d00ad99a94d3da29b574374d8c96e7e44a6285353043b492f4426b8155c",
+    "tests/unit/store/test_reader_thread.py": "a840ecc84eedc6e99edbcea93368d00397b25787c614f77db49c7ec94d18e2bc"
+  },
+  "reused_closed_component_evidence": {
+    "natural-producer-A/INDEPENDENT_SOURCE_REVIEW_V2.json": "91f9b07ea9990467c646eb954a3aa0e8fd07e0f859ad7463596af97d18ba3359",
+    "natural-producer-A/INDEPENDENT_ACTUAL_NATIVE_REVIEW.json": "66dc525483d75dc2352a16f86ed4b0fdf97bf615ac54c5d14ff47b50ff26fe83",
+    "natural-producer-B/INDEPENDENT_SOURCE_REVIEW.json": "d403961832988ee0d653ffbac4097fcff563a34481fbbb9de843186bbaa1fa70",
+    "natural-producer-B/INDEPENDENT_ACTUAL_NATIVE_REVIEW.json": "6e5701b279de5037457db34496f8d44d952e96db46ec32798b75aec1eefc2219",
+    "natural-producer-C/v2/INDEPENDENT_CRITICAL_REVIEW_PARENT_CLEANUP.json": "857da8bb25cb86a1d860c20618003fbc0a255fd4f9661109a713d812b9ee5d31",
+    "natural-consumer-D/old-fixture-remedy/INDEPENDENT_FIXTURE_REVIEW_E11.json": "16211758f3be7efc068d8bcdf8cd1bbb6498cc157d331233cf056b9eede68ff6",
+    "natural-consumer-D/schema-refusal-remedy/INDEPENDENT_SOURCE_REVIEW_UID_PEER.json": "b812ea083127d85cb627ea504fb3ced9f5d90c618aae9269fb9be36a963827e2",
+    "integrated-assembly-20261105/current-main-integration-20261105/CURRENT_ARCHITECTURE_QUALIFICATION.json": "d3817e944d122bac457dc994768b7e519504a8cebc517da169ef45c58a9428fe"
+  },
+  "cross_component_review": [
+    {
+      "path": "src/trader/store/writer_thread.py:60",
+      "result": "Captured Clock/Store/WriterConnection/DatabaseFile identities and typed immutable settings/schema value equality form reader lifetime predicate. Captured clock is used for both admission deadline and all checks; foreign equal-reading Clock is refused. Constructor failure closes writer resources; close marks unavailable before joining reader then writer."
+    },
+    {
+      "path": "src/trader/store/reader_thread.py:33",
+      "result": "One nonblocking admission; no read queue growth on refusal. Deadline includes worker wait; seeded admission monotonic reading refuses admission-to-worker rollback. Checks before file/schema/operation, within operation/audit/SQL, and after worker completion refuse expiry/owner drift/closed state. Shield prevents ordinary coroutine cancellation from cancelling concurrent future before worker finally; per-job Event prevents old cancelled job affecting a new generation."
+    },
+    {
+      "path": "src/trader/store/reader_thread.py:44",
+      "result": "Submit/thread-start failure latches reader failed and cancels exact active Event before releasing admission; queued orphan checks generation/failed state before creating Store or invoking callback. Cleanup failure retains submit exception as primary with cause. Subsequent reads cannot retry executor; financial Writer remains independent. Work finally releases only matching generation. Self-join guards protect callback close."
+    },
+    {
+      "path": "src/trader/store/connection.py:507",
+      "result": "Actual readonly handle retains existing URI/authorizer/file protections. Single BEGIN snapshot; refuses nesting/manual transaction. SQL progress callback can abort, never prove validation. Before/after query checks and original callback exception propagation; progress handler cleared, fixed ROLLBACK bypasses expired check. Failed rollback retires/invalidate handle; fresh Store can recover. Store context closes handle on body/schema/operation failure."
+    },
+    {
+      "path": "src/trader/store/audit_db.py:216",
+      "result": "Reader verify_new necessarily full genesis verification each snapshot, not Writer cache authority. Sequence/database/link/timestamp/canonical payload/hash/body/hash checks preserved; abort only at boundaries. No partial cached head on abort, no history cap or skipped records."
+    },
+    {
+      "path": "src/trader/store/repos/admin.py:62",
+      "result": "Exact real Writer owner/core.db and positive native int budget required. Actual readonly snapshot verifies audit and loads original typed rows; original LIVE whitelist/order/limit/data checks remain. Three boundary catches add only actual MigrationError to sqlite3.Error, yielding existing fixed unavailable error from None; schema checks themselves remain mandatory. Corrupt DB is refusal, no repair or fabricated data."
+    },
+    {
+      "path": "src/trader/sys/service/admin_reads.py:42",
+      "result": "Existing validated registered budget reaches both service asyncio deadline and repository Clock deadline without default/raise. Service serializes validated original results and preserves cancellation; timeout/refusal is no result. compose_admin unchanged and remains actual factory."
+    },
+    {
+      "path": "tests/unit/service/test_admin_schema_refusal.py:23",
+      "result": "Healthy actual journal control plus same fresh-fixture raw SQLite DROP audit_log; connection explicitly closed, Writer authorizer unchanged. Strict existing fixed AdminReadError, cause suppression and schema-before/after assertions retained. Prior Writer-authorizer setup failure remains historical, actual focused damaged case native result belongs Root, not inferred here."
+    },
+    {
+      "path": "tests/unit/service/test_admin_reads.py",
+      "result": "Old three-module migration review16211758 reused by byte identity. Explicit500 matches existing fixture/service500; original83 assertion AST multiset retained. Real delegated Reader SQL gates and actual admission retirement between expired and cancelled reads prevent BUSY-only false witnesses. Original sorting/rows/caps/SQL refusal/timeouts/cancel/late-write oracles preserved."
+    }
+  ],
+  "whole_test_modules": {
+    "tests/unit/service/test_admin_fills.py": {
+      "test_functions": [
+        "test_fills_order_by_event_and_full_native_key_without_write",
+        "test_safe_projection_excludes_internal_reference_and_keeps_unknown_money",
+        "test_corrupt_or_unsafe_actual_fill_refuses_without_further_write",
+        "test_fill_bounds_and_unsafe_copied_request_are_refused",
+        "test_other_book_is_not_redirected_to_core_or_paper_store",
+        "test_other_read_producers_and_closed_owner_stay_unavailable",
+        "test_fill_timeout_and_cancellation_leave_single_writer_read_without_effect",
+        "test_full_frame_cap_refuses_real_large_safe_fills_without_truncation"
+      ],
+      "sha256": "b2bf6d4e1837df81972950a5695668dc042b4aff4c3fe0b7cf5188f7931f6889",
+      "literal_reserved_preflight": "PASS"
+    },
+    "tests/unit/service/test_admin_journal.py": {
+      "test_functions": [
+        "test_actual_sequence_head_bound_and_metadata_only_projection_never_write",
+        "test_empty_audit_is_empty_data_and_later_real_append_is_current",
+        "test_actual_newest_row_corruption_before_first_read_is_never_exported",
+        "test_valid_chain_with_unsafe_metadata_stays_unavailable",
+        "test_journal_native_bounds_and_unsafe_request_copy_refuse_without_write",
+        "test_closed_actual_owner_is_unavailable",
+        "test_full_frame_cap_never_truncates_actual_large_safe_metadata"
+      ],
+      "sha256": "a620000b936ef0dd7be487b0f3e3da86ce3af4c6762df086d78e2d780efb0773",
+      "literal_reserved_preflight": "PASS"
+    },
+    "tests/unit/service/test_admin_read_isolation.py": {
+      "test_functions": [
+        "test_real_admin_snapshot_does_not_occupy_execution_writer_after_admission",
+        "test_equal_reading_foreign_clock_never_replaces_native_read_owner_clock",
+        "test_active_read_retires_without_late_result_and_writer_stays_usable",
+        "test_reader_full_audit_verification_honours_same_clock_inside_python_history",
+        "test_readonly_snapshot_keeps_audit_and_rows_together_during_real_commit",
+        "test_same_clock_rollback_between_admission_and_worker_never_lends_budget"
+      ],
+      "sha256": "6b84764200a7e21fd08311481dc5e83037a3115dfafa45df0ea7f1a36ae5762a",
+      "literal_reserved_preflight": "PASS"
+    },
+    "tests/unit/service/test_admin_reads.py": {
+      "test_functions": [
+        "test_orders_are_verified_bounded_stably_ordered_and_never_write",
+        "test_wrong_database_owner_is_refused_not_silently_queried",
+        "test_read_wait_budget_and_cancellation_do_not_turn_late_reads_into_writes",
+        "test_real_materialized_or_sql_failure_is_unavailable_without_write",
+        "test_bounds_and_unsafe_request_are_refused",
+        "test_wait_requires_explicit_native_positive_bound",
+        "test_uncomposed_and_closed_owner_never_claim_other_books",
+        "test_full_frame_cap_refuses_actual_large_safe_order_rows"
+      ],
+      "sha256": "1e22ada9d0881375210e7231a69a8b4949b5ea5eb79a92b712afdb665488feaf",
+      "literal_reserved_preflight": "PASS"
+    },
+    "tests/unit/service/test_admin_schema_refusal.py": {
+      "test_functions": [
+        "test_real_journal_schema_refusal_uses_fixed_database_error"
+      ],
+      "sha256": "7f57ec7071bea6780661253b903305919fd7ad1b1feca7e9ee456712ec915913",
+      "literal_reserved_preflight": "PASS"
+    },
+    "tests/unit/store/test_audit_abort.py": {
+      "test_functions": [
+        "test_default_and_noop_full_incremental_verification_preserve_real_head_without_writes",
+        "test_incremental_abort_does_not_advance_partially_verified_writer_cache",
+        "test_full_abort_preserves_exception_and_recovers_on_actual_chain",
+        "test_optional_check_never_bypasses_real_tampered_chain"
+      ],
+      "sha256": "ec3784e545f240f58843daaac8bbfb57eaa4fce23bb8e57c46b9f546f239cc2b",
+      "literal_reserved_preflight": "PASS"
+    },
+    "tests/unit/store/test_reader_abort_snapshot.py": {
+      "test_functions": [
+        "test_snapshot_is_coherent_while_actual_writer_commits_and_then_sees_new_rows",
+        "test_entry_body_query_and_sql_failures_reset_and_allow_fresh_snapshot",
+        "test_real_sqlite_progress_interrupt_preserves_callback_exception_and_recovers",
+        "test_nested_and_existing_transaction_are_refused_without_losing_outer_snapshot",
+        "test_snapshot_keeps_every_existing_readonly_denial",
+        "test_progress_setup_and_cleanup_failure_still_reset_and_rollback",
+        "test_native_refused_rollback_retires_handle_and_new_store_reader_is_healthy"
+      ],
+      "sha256": "195d6d00ad99a94d3da29b574374d8c96e7e44a6285353043b492f4426b8155c",
+      "literal_reserved_preflight": "PASS"
+    },
+    "tests/unit/store/test_reader_thread.py": {
+      "test_functions": [
+        "test_actual_snapshot_does_not_occupy_dbjournal_500_or_queue_other_reads",
+        "test_cancellation_retains_admission_until_real_worker_cleanup",
+        "test_admission_clock_and_exact_owner_generation_are_fenced",
+        "test_actual_file_or_schema_change_refuses_then_recovers",
+        "test_operation_or_submit_errors_release_real_resources_and_recover",
+        "test_invalid_caller_budget_never_enters_callback",
+        "test_reader_callback_cannot_close_either_owner_or_join_itself",
+        "test_close_cancels_then_joins_real_reader_and_writer_and_releases_database_fds",
+        "test_reader_construction_failure_closes_real_writer_and_lock",
+        "test_native_thread_start_failure_after_enqueue_retires_only_reader_until_owner_reopen"
+      ],
+      "sha256": "a840ecc84eedc6e99edbcea93368d00397b25787c614f77db49c7ec94d18e2bc",
+      "literal_reserved_preflight": "PASS"
+    }
+  },
+  "preserved_failures": [
+    "OLD consumer real Journal500 DB_WRITE_FAILED before remedy",
+    "A old rollback refusal leaves reader open, corrected by retirement",
+    "C postenqueue native thread-start causal failure and lease guard remedy",
+    "Old affected144=118PASS26FAIL, then failed26=24PASS2 MigrationError failures",
+    "Schema initial4 each=3PASS1 setup failure; raw fresh-fixture corruption adaptation preserves original assertions",
+    "Snapshot full13c RED3 is separate and never reused as this acceptance"
+  ],
+  "known_contract_limits": [
+    "Cooperative SQL/Python checkpoint cancellation is not hard-wall interruption of kernel I/O, huge single JSON/hash step or synchronous close. No finite entire Admin/runtime claim.",
+    "DatabaseFile before/after identity checks preserve current contract; no atomic OS open identity proof for adversarial replace-and-restore path race.",
+    "Single bounded worker may remain occupied until callback reaches a checkpoint; no replacement worker, unlimited queue or hidden timeout lending.",
+    "Supported synchronous callback contract must not deliberately mutate private globals or bypass reader API; no new proof-authority token exposed."
+  ],
+  "gate_debts": [
+    "Current literal11 affected architecture UNRUN at review time",
+    "Full current exact-source Tools+A+B gate UNRUN; focused component passes are not whole acceptance",
+    "Current x86 damaged-journal1 terminal evidence remains Root-owned/pending, not upgraded",
+    "Final expected GitHub head/current inputs and verified ordinary merge required; original104/105/107 close only after complete inclusion proof",
+    "Required runtime/Root/P0/install/release/deployment and full Phases5/6 remain OPEN"
+  ],
+  "findings": [],
+  "review_actions": "Read-only source/AST/hash/evidence review; no project imports, tests, Docker, router, source/docs/HEAD edits or merge."
+}

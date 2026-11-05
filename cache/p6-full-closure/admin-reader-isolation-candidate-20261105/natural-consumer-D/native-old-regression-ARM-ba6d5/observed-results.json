@@ -1,0 +1,260 @@
+{
+ "label": "P5-ADMIN-ISOLATION-OLD-AFFECTED-ARM",
+ "run": "run-0001",
+ "head": "unknown",
+ "schema": "linux-gate-observed-v1",
+ "pytest": [
+  {
+   "id": "tests/unit/service/test_admin_fills.py::test_corrupt_or_unsafe_actual_fill_refuses_without_further_write[sql]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "31b0b33dc4f9b30dc85eb0e92c2f4d1d7c51490737319cb21217f9c2dfeeccfa",
+   "lines": [
+    "E               TypeError: AdminReadRepository.__init__() missing 1 required keyword-only argument: 'timeout_ms'"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_admin_fills.py::test_fill_bounds_and_unsafe_copied_request_are_refused[-1]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "2d53c1e8c7f03985da6dd2bb092ab815f4c29d743aba4cf536464412fb3fe8ea",
+   "lines": [
+    "E           TypeError: AdminReadRepository.__init__() missing 1 required keyword-only argument: 'timeout_ms'"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_admin_fills.py::test_fill_bounds_and_unsafe_copied_request_are_refused[0]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "2d53c1e8c7f03985da6dd2bb092ab815f4c29d743aba4cf536464412fb3fe8ea",
+   "lines": [
+    "E           TypeError: AdminReadRepository.__init__() missing 1 required keyword-only argument: 'timeout_ms'"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_admin_fills.py::test_fill_bounds_and_unsafe_copied_request_are_refused[1]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "2d53c1e8c7f03985da6dd2bb092ab815f4c29d743aba4cf536464412fb3fe8ea",
+   "lines": [
+    "E           TypeError: AdminReadRepository.__init__() missing 1 required keyword-only argument: 'timeout_ms'"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_admin_fills.py::test_fill_bounds_and_unsafe_copied_request_are_refused[501]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "2d53c1e8c7f03985da6dd2bb092ab815f4c29d743aba4cf536464412fb3fe8ea",
+   "lines": [
+    "E           TypeError: AdminReadRepository.__init__() missing 1 required keyword-only argument: 'timeout_ms'"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_admin_fills.py::test_fill_bounds_and_unsafe_copied_request_are_refused[True]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "2d53c1e8c7f03985da6dd2bb092ab815f4c29d743aba4cf536464412fb3fe8ea",
+   "lines": [
+    "E           TypeError: AdminReadRepository.__init__() missing 1 required keyword-only argument: 'timeout_ms'"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_admin_fills.py::test_fill_timeout_and_cancellation_leave_single_writer_read_without_effect",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "11474d192f0e5aea3839c52c2b6ae07a5257049ef5c8d124c229d6119b89d6ef",
+   "lines": [
+    "E           AssertionError: assert not True",
+    "E            +  where True = <built-in method done of _asyncio.Task object at 0x?>()",
+    "E            +    where <built-in method done of _asyncio.Task object at 0x?> = <Task finished name='Task-56' coro=<StoreAdminReads.read() done, defined at <tmp>:119> result=None>.done"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_admin_fills.py::test_full_frame_cap_refuses_real_large_safe_fills_without_truncation",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "92de1069fd0bf218fd17cc254729a104ce825cfe600289f38f05d0b096d39fe0",
+   "lines": [
+    "E       TypeError: AdminReadRepository.__init__() missing 1 required keyword-only argument: 'timeout_ms'"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_admin_fills.py::test_other_book_is_not_redirected_to_core_or_paper_store[BACKTEST]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "2d53c1e8c7f03985da6dd2bb092ab815f4c29d743aba4cf536464412fb3fe8ea",
+   "lines": [
+    "E           TypeError: AdminReadRepository.__init__() missing 1 required keyword-only argument: 'timeout_ms'"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_admin_fills.py::test_other_book_is_not_redirected_to_core_or_paper_store[PAPER]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "2d53c1e8c7f03985da6dd2bb092ab815f4c29d743aba4cf536464412fb3fe8ea",
+   "lines": [
+    "E           TypeError: AdminReadRepository.__init__() missing 1 required keyword-only argument: 'timeout_ms'"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_admin_fills.py::test_other_book_is_not_redirected_to_core_or_paper_store[SIMULATION]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "2d53c1e8c7f03985da6dd2bb092ab815f4c29d743aba4cf536464412fb3fe8ea",
+   "lines": [
+    "E           TypeError: AdminReadRepository.__init__() missing 1 required keyword-only argument: 'timeout_ms'"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_admin_journal.py::test_full_frame_cap_never_truncates_actual_large_safe_metadata",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "92de1069fd0bf218fd17cc254729a104ce825cfe600289f38f05d0b096d39fe0",
+   "lines": [
+    "E       TypeError: AdminReadRepository.__init__() missing 1 required keyword-only argument: 'timeout_ms'"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_admin_journal.py::test_journal_native_bounds_and_unsafe_request_copy_refuse_without_write[-1]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "2d53c1e8c7f03985da6dd2bb092ab815f4c29d743aba4cf536464412fb3fe8ea",
+   "lines": [
+    "E           TypeError: AdminReadRepository.__init__() missing 1 required keyword-only argument: 'timeout_ms'"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_admin_journal.py::test_journal_native_bounds_and_unsafe_request_copy_refuse_without_write[0]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "2d53c1e8c7f03985da6dd2bb092ab815f4c29d743aba4cf536464412fb3fe8ea",
+   "lines": [
+    "E           TypeError: AdminReadRepository.__init__() missing 1 required keyword-only argument: 'timeout_ms'"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_admin_journal.py::test_journal_native_bounds_and_unsafe_request_copy_refuse_without_write[1]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "2d53c1e8c7f03985da6dd2bb092ab815f4c29d743aba4cf536464412fb3fe8ea",
+   "lines": [
+    "E           TypeError: AdminReadRepository.__init__() missing 1 required keyword-only argument: 'timeout_ms'"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_admin_journal.py::test_journal_native_bounds_and_unsafe_request_copy_refuse_without_write[501]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "2d53c1e8c7f03985da6dd2bb092ab815f4c29d743aba4cf536464412fb3fe8ea",
+   "lines": [
+    "E           TypeError: AdminReadRepository.__init__() missing 1 required keyword-only argument: 'timeout_ms'"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_admin_journal.py::test_journal_native_bounds_and_unsafe_request_copy_refuse_without_write[True]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "2d53c1e8c7f03985da6dd2bb092ab815f4c29d743aba4cf536464412fb3fe8ea",
+   "lines": [
+    "E           TypeError: AdminReadRepository.__init__() missing 1 required keyword-only argument: 'timeout_ms'"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_admin_reads.py::test_bounds_and_unsafe_request_are_refused[-1]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "2d53c1e8c7f03985da6dd2bb092ab815f4c29d743aba4cf536464412fb3fe8ea",
+   "lines": [
+    "E           TypeError: AdminReadRepository.__init__() missing 1 required keyword-only argument: 'timeout_ms'"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_admin_reads.py::test_bounds_and_unsafe_request_are_refused[0]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "2d53c1e8c7f03985da6dd2bb092ab815f4c29d743aba4cf536464412fb3fe8ea",
+   "lines": [
+    "E           TypeError: AdminReadRepository.__init__() missing 1 required keyword-only argument: 'timeout_ms'"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_admin_reads.py::test_bounds_and_unsafe_request_are_refused[1]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "2d53c1e8c7f03985da6dd2bb092ab815f4c29d743aba4cf536464412fb3fe8ea",
+   "lines": [
+    "E           TypeError: AdminReadRepository.__init__() missing 1 required keyword-only argument: 'timeout_ms'"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_admin_reads.py::test_bounds_and_unsafe_request_are_refused[501]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "2d53c1e8c7f03985da6dd2bb092ab815f4c29d743aba4cf536464412fb3fe8ea",
+   "lines": [
+    "E           TypeError: AdminReadRepository.__init__() missing 1 required keyword-only argument: 'timeout_ms'"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_admin_reads.py::test_bounds_and_unsafe_request_are_refused[True]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "2d53c1e8c7f03985da6dd2bb092ab815f4c29d743aba4cf536464412fb3fe8ea",
+   "lines": [
+    "E           TypeError: AdminReadRepository.__init__() missing 1 required keyword-only argument: 'timeout_ms'"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_admin_reads.py::test_full_frame_cap_refuses_actual_large_safe_order_rows",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "92de1069fd0bf218fd17cc254729a104ce825cfe600289f38f05d0b096d39fe0",
+   "lines": [
+    "E       TypeError: AdminReadRepository.__init__() missing 1 required keyword-only argument: 'timeout_ms'"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_admin_reads.py::test_read_wait_budget_and_cancellation_do_not_turn_late_reads_into_writes",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "04121bc02234f1189ccfc2798eb519999620ab6baf3adffc6b6a0148e937faf8",
+   "lines": [
+    "E           AssertionError: assert not True",
+    "E            +  where True = <built-in method done of _asyncio.Task object at 0x?>()",
+    "E            +    where <built-in method done of _asyncio.Task object at 0x?> = <Task finished name='Task-6' coro=<StoreAdminReads.read() done, defined at <tmp>:119> result=None>.done"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_admin_reads.py::test_real_materialized_or_sql_failure_is_unavailable_without_write[sql]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "31b0b33dc4f9b30dc85eb0e92c2f4d1d7c51490737319cb21217f9c2dfeeccfa",
+   "lines": [
+    "E               TypeError: AdminReadRepository.__init__() missing 1 required keyword-only argument: 'timeout_ms'"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_admin_reads.py::test_uncomposed_and_closed_owner_never_claim_other_books",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "2d53c1e8c7f03985da6dd2bb092ab815f4c29d743aba4cf536464412fb3fe8ea",
+   "lines": [
+    "E           TypeError: AdminReadRepository.__init__() missing 1 required keyword-only argument: 'timeout_ms'"
+   ]
+  }
+ ],
+ "mypy": [],
+ "skips": {
+  "B": {}
+ },
+ "skip_ids": {
+  "B": {}
+ },
+ "step_exits": {
+  "install-B": 0,
+  "pytest-B": 1,
+  "router:snapshot": 0,
+  "tree-B": 0,
+  "venv": 0
+ }
+}

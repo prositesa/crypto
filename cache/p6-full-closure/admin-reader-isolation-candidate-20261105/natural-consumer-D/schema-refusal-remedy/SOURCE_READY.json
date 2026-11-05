@@ -1,0 +1,40 @@
+{
+  "status": "CACHE_SOURCE_STATIC_READY_NATIVE_UNRUN",
+  "claim": "main5b81b4fef/branch25c4f23e8 published before cache edits",
+  "pins": {
+    "src/trader/store/repos/admin.py": {
+      "original_sha256": "ac198b68ea3205e3bbc864a6ec7a4f5356b4d52bc70d1896ae149d9d66809e76",
+      "sha256": "a0910dd670a4e523430a2b68a086983312e32071c1f1c98aac0729358a7f2509",
+      "added": 4,
+      "deleted": 3
+    },
+    "tests/unit/service/test_admin_schema_refusal.py": {
+      "original_sha256": null,
+      "sha256": "882bcaa82803c46189b8110cb67aa9cea2b3597b579223c9f02c7cf95cbd0221",
+      "added": 47,
+      "deleted": 0
+    }
+  },
+  "actual_parent_inputs": {
+    "src/trader/store/connection.py": "6835586f2780c33ef2db2aa4d5835f4f69845235b035e72e5ba72bd7f35e28a5",
+    "src/trader/store/audit_db.py": "6371cad4931b0045310954a8733e0462e4c584a4e6acded311f273d286e19554",
+    "src/trader/store/reader_thread.py": "2f18cba21292d32efb0db1c73736ef4d1ac19c1ae062342a955db6df1b789ad8",
+    "src/trader/store/writer_thread.py": "e0eaba7ce565231880c49a37715877a379cdd402959d89da9f5a9e7e1bc9aeff",
+    "src/trader/sys/service/admin_reads.py": "f20bd9ec4e22188d3977668fc3d4b1d33c3414778a8d978dfdfefb586eff2b00",
+    "tests/unit/service/test_admin_reads.py": "1e22ada9d0881375210e7231a69a8b4949b5ea5eb79a92b712afdb665488feaf",
+    "tests/unit/service/test_admin_fills.py": "b2bf6d4e1837df81972950a5695668dc042b4aff4c3fe0b7cf5188f7931f6889",
+    "tests/unit/service/test_admin_journal.py": "a620000b936ef0dd7be487b0f3e3da86ce3af4c6762df086d78e2d780efb0773"
+  },
+  "whole_source_test_add_delete": 54,
+  "AST": "Entire original production module exact after removing ONLY new specific MigrationError import and tuple exception type at3 existing catch sites; no other AST changes. All existing test modules byte untouched. Newwhole2case journal test uses fresh native SQLite schema drop plus healthy positive control.",
+  "source_error_mapping": "sqlite3.Error OR specific MigrationError -> existing ADMIN_READ_DATABASE_UNAVAILABLE from None in all3closures; no broad ValueError/cancel/Clock/financial/schema changes.",
+  "causal_original": "Actual Root native7959/aa285:24PASS2FAIL orders/fills SQL drops observe_schema MigrationError SCHEMA_DEFINITION_CHANGED before SQLite catch; original exact fixed AdminReadError oracle retained.",
+  "baseline_new": "Old25c4 production +WHOLEnewtest only: damaged=False positive control; damaged=True expected real MigrationError failure, not missing API.",
+  "remedy_selectors": [
+    "tests/unit/service/test_admin_reads.py::test_real_materialized_or_sql_failure_is_unavailable_without_write[sql]",
+    "tests/unit/service/test_admin_fills.py::test_corrupt_or_unsafe_actual_fill_refuses_without_further_write[sql]",
+    "tests/unit/service/test_admin_schema_refusal.py"
+  ],
+  "expected_remedy_cases": 4,
+  "native_safety": "Root schedules only failed2+newjournal2. Fresh data_dir owner fixture closes thread; deliberate DROP only fixture db; external readonly schema inspection uses explicit closing. No network/secrets/production DB. Existing24 and D10 not replayed. Full gates/integrated review still required."
+}

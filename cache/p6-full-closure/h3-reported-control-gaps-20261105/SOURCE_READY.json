@@ -1,0 +1,127 @@
+{
+  "status": "SOURCE_STATIC_READY_NATIVE_UNRUN",
+  "claim_before_edits": "5629133d20549f0360594e10a93d3efad2533781",
+  "pins": {
+    "tests/security/test_h3_control_gaps.py": {
+      "original_sha256": null,
+      "candidate_sha256": "37b52427df8ee7bd4b19cb55adddb4a07bae6fa7ac84fa8ed131162be54a067c",
+      "added": 107,
+      "deleted": 0
+    },
+    "tests/security/test_live_unreachable.py": {
+      "original_sha256": "ed9c444a7421c12996bfb9bbef96d2b80ed7b5a5a5898e75a684687b9684ad68",
+      "candidate_sha256": "f6823f7e511660a1de8c30b04fd94843f0e6616ee113daaf2c2ab771858dbbb6",
+      "added": 30,
+      "deleted": 0
+    },
+    "tests/architecture/rules/exec_static.py": {
+      "original_sha256": "5c1f0b0229f03ad4ff755eb602abf4cbeb26f255b6a2f0b78aa1871910c91356",
+      "candidate_sha256": "2f084eba6b78588309920ae998f118687b8db47731b4c058f7feb60fe8ba794b",
+      "added": 2,
+      "deleted": 0
+    },
+    "src/trader/adapters/base/transport/constants.py": {
+      "original_sha256": "d5523fc3bb4f924f7aead84462d78b2e260f8d8af463e22e049cb896aa0530c2",
+      "candidate_sha256": "6007db1563705ee10ea727acab000935b37a3808b6dcc8ae3553a6660d149005",
+      "added": 1,
+      "deleted": 0
+    },
+    "tests/security/test_write_path_confinement.py": {
+      "original_sha256": "d9e0c12b8c0dd4d4ab34d9aadcfeb89a2595af69632607ce6715f6f39f759e3d",
+      "candidate_sha256": "d5079bafe3d0a3759d2a937ab52636fc8f266ef19feac69dee74633450bca07c",
+      "added": 2,
+      "deleted": 0
+    }
+  },
+  "whole_added_deleted": 142,
+  "whole_new_test": {
+    "selectors": [
+      {
+        "selector": "tests/security/test_h3_control_gaps.py::test_public_request_refuses_method_override_headers",
+        "cases": 9
+      },
+      {
+        "selector": "tests/security/test_h3_control_gaps.py::test_public_request_retains_benign_headers",
+        "cases": 1
+      },
+      {
+        "selector": "tests/security/test_h3_control_gaps.py::test_core_guard_refuses_multi_venue_batch_writes",
+        "cases": 2
+      },
+      {
+        "selector": "tests/security/test_h3_control_gaps.py::test_core_guard_retains_account_reads",
+        "cases": 2
+      },
+      {
+        "selector": "tests/security/test_h3_control_gaps.py::test_existing_persistence_guard_detects_real_authority_payload_mutant",
+        "cases": 5
+      },
+      {
+        "selector": "tests/security/test_h3_control_gaps.py::test_existing_persistence_guard_keeps_ram_and_read_only_views",
+        "cases": 1
+      },
+      {
+        "selector": "tests/security/test_h3_control_gaps.py::test_existing_guard_detects_service_audit_payload_write",
+        "cases": 1
+      }
+    ],
+    "cases": 21,
+    "whole_lines": 107
+  },
+  "input_pins": {
+    "pyproject.toml": "ce01fa674d0aaeaeabf70686ed79059981547f4b208a4de8b149c80662582ee6",
+    "tests/architecture/rules/scope.py": "6a49c549a3e6abdb615bc3eb349a24bc91fa3eace269a97f624302c7fe3843ab",
+    "tests/architecture/rules/contracts.py": "e846f8db8902205a7aed778e0c2c666adbc238aa097dbdae0ff6a37fed083fec",
+    "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+    "docs/spec/readme-answers.md": "4c2e3ea473174063a3cfb8226199b87907963050daed80fbbac0960477131260",
+    ".cache/p5-design/PLAN.md": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+    ".cache/si-design/PLAN.md": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d"
+  },
+  "AST": {
+    "newtests": {
+      "selectors": [
+        {
+          "selector": "tests/security/test_h3_control_gaps.py::test_public_request_refuses_method_override_headers",
+          "cases": 9
+        },
+        {
+          "selector": "tests/security/test_h3_control_gaps.py::test_public_request_retains_benign_headers",
+          "cases": 1
+        },
+        {
+          "selector": "tests/security/test_h3_control_gaps.py::test_core_guard_refuses_multi_venue_batch_writes",
+          "cases": 2
+        },
+        {
+          "selector": "tests/security/test_h3_control_gaps.py::test_core_guard_retains_account_reads",
+          "cases": 2
+        },
+        {
+          "selector": "tests/security/test_h3_control_gaps.py::test_existing_persistence_guard_detects_real_authority_payload_mutant",
+          "cases": 5
+        },
+        {
+          "selector": "tests/security/test_h3_control_gaps.py::test_existing_persistence_guard_keeps_ram_and_read_only_views",
+          "cases": 1
+        },
+        {
+          "selector": "tests/security/test_h3_control_gaps.py::test_existing_guard_detects_service_audit_payload_write",
+          "cases": 1
+        }
+      ],
+      "cases": 21,
+      "whole_lines": 107
+    },
+    "old_asserts": "ALL exact AST retained",
+    "old_namedfunctions": "ALL exact except original persistence test retains its exact body followed by added actualproducer guard",
+    "source_delta": "ONLY reservedheader3 literals, refusedendpoint2 literals, one scoped helper+extra producer loop; no prodAuthority/RAM/grants/frozenPolicy changes"
+  },
+  "static": "Ruff/check+format intended4paths GREEN, strictmypy4 GREEN; first rawcache-path static failures and intendednewlint failures preserved, no pytest/imports/native/Docker/router; fifth scopedRuff/check+format+strictmypy GREEN",
+  "baseline": "Add WHOLE newtest ONLY to old3sources. Select publicheader refusal9, corebatch2, authoritypayload5 and serviceauditpayload1:17 expected old causal failures, benign4 controls. ExistingpublicAPI/existingguard used, no absentnewhelper import. Host never executed tests; actualresult/classification Root owns.",
+  "semantics": "ActualHttpRequest existinglowercase validator consumes deny3 priortransport. Coreextraendpointguard only; SafeBoxDENY alreadyrefuses. ExistingAuthority production notpersistingLIVEflag; guard catches literaldict/unpack/dictconstructor/updatekeyword/subscriptwrite in EXACTauthority/admin_wiring producers; RAMattrs/subscriptreads and UIelsewhere allowed. Not arbitrarycomputedkey/interproceduralalias proof. No production authority changes.",
+  "boundaries": "No H3xfail edits/sourceowner takeover, no claim actualunauthorizedorders or auth/runtime/phaseclosure. Fullaffectedchecks/independentreview/gates/currentidentity stillrequired. Root coord actualALLtracked tobe counted.",
+  "next": "Independent source review then Root oldbaseline17+controls4 actualx86/ARM, adopt fixed3sourcepins+whole21test, meaningfulaffectedsecurity/exec/transport checks+fullgates. Claude ownstrictxfails adjust only afteractualintegration.",
+  "fifth_file_claim_before_edits": "c0f79c98e1b3559a887c6c3e8d55120f2d95dec1 verified ancestor publishedorigin/main",
+  "P2PIN01": "Exact strict expecteddenyset14\u219216 ONLYbatch-orders/batchorder; fullfileAST exact after removing those2literals; necessary Ruff formatting ASTneutral. Alloriginal14/assertions/testname/no-grants policy held. Historicalfourfilepacket preserved.",
+  "mandatory_remedy_extra_selector": "tests/security/test_write_path_confinement.py::test_the_refused_bulk_names_are_pinned_without_a_grant"
+}

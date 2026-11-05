@@ -1,0 +1,33 @@
+{
+  "status": "OPEN_ONE_CONFIRMED_BLOCKING_SOURCE_INTEGRATION_FINDING",
+  "reviewer": "p6_parent_failure_cleanup independent of proposal author uid_peer",
+  "source_ready_sha256": "8ec4fe820632732a01f54cf1534a001b0582f28b18cc70f4ee051fff5c99378f",
+  "bounded_review": "Source/AST/hash inspection only; no project imports, tests, Docker/native, branches, tracked edits or Claude-owned H3 files modified.",
+  "pins": "All4 candidate/original pins and FREEZE artifact hashes independently exact. Current canonical original CAS exact on all4 intended paths. Readonly proof INDEPENDENT_READONLY_PROOF_PARENT.json records actual literal-set mismatch.",
+  "findings": [
+    {
+      "id": "H3-G3-PIN-01",
+      "severity": "P2",
+      "status": "OPEN",
+      "path": "tests/security/test_write_path_confinement.py",
+      "function": "test_the_refused_bulk_names_are_pinned_without_a_grant",
+      "lines": "351-369",
+      "problem": "The existing whole negative-set pin asserts exact equality of its14 original endpoint names with REFUSED_ENDPOINT_NAMES. Proposed exec_static adds batch-orders and batchorder, making16 names, without updating this existing oracle. Deterministic14 !=16, independently established by AST literal extraction, not a speculative native failure.",
+      "impact": "New21 focused cases can pass while required existing affected security suite fails. Four-file proposal is incomplete for its intended G3 contract; staticGREEN does not qualify full scope.",
+      "remedy": "Root must claim exact fifth file before author edits. Add only the two genuine newly denied endpoint literals to the pinned expected set; preserve all original14 names, exact-equality assertion, test name and absence-of-grant semantics. Do not weaken equality to subset or remove the oracle. Include actual fifth-file numstat/hash/AST disposition and affected native selector in revised readiness.",
+      "safe_oracle": "Old-code causal baseline remains WHOLEnewtest only with old sources; do not introduce updated16-name pin on old14 sources and mislabel that designed mismatch causal. Remedy run must include both WHOLEnew21 and existing exact pin test plus actual affected security/transport/exec scope under Root scheduling."
+    }
+  ],
+  "reviewed_sound_within_bound": {
+    "G1": "Existing public HttpRequest field validator lowercases names then compares RESERVED_REQUEST_HEADERS before transport. Three added lower-case denial literals cover9 casing cases; benign X-Trace-Id control retains payload. Tests do not send requests or fabricate validation results.",
+    "G2": "Five mutants rewrite one exact actual authority audit-append anchor, and one rewrites the actual admin_wiring row=dict(payload) producer. Monkeypatch redirects only AST parse of the real target source; original guard/public test remains actual callable. Original source remains unchanged. The new syntactic tripwire catches dict literal/unpack, dict keyword, assignment, subscript Store and update keyword; existing RAM attribute positive and mapping-read positive are not caught. Scope does not scan UI DataProjection elsewhere. No actual current durable LIVE flag defect is fabricated.",
+    "G3": "forbidden_path unquotes/lowercases and checks endpoint names; two genuine missing batch names are added without permission/grant widening. Existing SafeBox/scope denial is not relabeled a new production defect. Existing exact-pinning oracle requires the above completion.",
+    "baseline": "Authored17 old-source causal cases call existing public HttpRequest and old existing guards; no new-helper import or absent API supplies expected RED. Four positives remain controls. Counts21 are authored AST expectations, native UNRUN.",
+    "size": "Four-file140 add+delete is truthful for this proposal but incomplete after confirmed fifth-file dependency. Final coordination/adoption count must be measured. No unsupported universal Git PR cap reinstatement; actual release bundle SIZE/LOCKED/approval policy remains unchanged."
+  },
+  "limits": [
+    "G2 is deliberately a bounded syntactic tripwire in two actual producer modules, not proof against computed keys, arbitrary interprocedural aliasing or every possible persistence path. It can reject future literal mapping writes within these modules even if a new mapping is RAM-only; no broader RAM-dictionary permissiveness is claimed.",
+    "Full frozen/source input qualification, actual baseline/remedy native evidence, affected original oracles, integrated review and required authoritative gates remain pending. Review does not close H3 runtime or Phases5/6."
+  ],
+  "disposition": "Hold source adoption pending H3-G3-PIN-01 remedy and bounded follow-up review; continue authorized cache source work without user permission. No changes to current authority production or Claude H3 ownership."
+}

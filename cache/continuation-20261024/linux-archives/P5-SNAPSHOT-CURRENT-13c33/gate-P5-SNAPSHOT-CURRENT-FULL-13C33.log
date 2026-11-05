@@ -3,3 +3,7 @@ started tools
 started pytest-A
 started pytest-B
 all slots are busy (other gates are running); waiting
+  - new pytest failed in leg B: tests/safebox/gate/test_si5c_system.py::test_halt_and_venue_stop_work_while_2000_connections_arrive
+  - new pytest failed in leg B: tests/unit/execution/test_native_oms_outcome.py::test_restart_recovers_financial_fill_and_original_effects_without_fresh_authority
+  - new pytest failed in leg A: tests/unit/execution/test_native_oms_outcome.py::test_terminal_outcome_closes_the_sent_dispatch_and_unknown_keeps_it_open[REJECTED-REJECTED-dispatch0]
+RED P5-SNAPSHOT-CURRENT-FULL-13C33: 3 strict finding(s); pytest-B {'failed': 2, 'passed': 47139, 'skipped': 1}; pytest-A {'failed': 1, 'passed': 47140, 'skipped': 1}; .cache/linux-gate/P5-SNAPSHOT-CURRENT-FULL-13C33/run-0001

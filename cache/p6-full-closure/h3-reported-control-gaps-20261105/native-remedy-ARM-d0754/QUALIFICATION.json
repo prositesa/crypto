@@ -1,0 +1,29 @@
+{
+  "source_head": "d07541c2cea0da5bd33b8631fd14c963d4725b4b",
+  "native": "aarch64 Python3.14.8 actual22PASS/0other,strictGREEN,remote_removedtrue",
+  "receipt_sha256": {
+    "failures.json": "ededb823b37da46f7ae4316147e585ca555883857ede3244c66c3412f6a59497",
+    "observed-results.json": "0250708871f3c6e4ca84585e87bbb1f15e74fdc2b8b1805c54ff0af7ec2bb6f0",
+    "P5-H3-GAPS-REMEDY-NEW21-PIN1-ARM-result.json": "1269722ef2cca878a1721974bece5d3307c02837a89baee3792fde075a7e2946",
+    "P5-H3-GAPS-REMEDY-NEW21-PIN1-ARM.log": "d211e30e6a9d83c76f8ee4683fc96b6217e7c0f25e5155809f492e993b40036d",
+    "router-pytest-B.log": "7030df3d8ce674fa2bd8cf00198eb6f67e047b83d1075227b0cdf22d2af0b4f9",
+    "router-result.json": "4cf707f2085bc7dc3b12d3963b535e421e67a216cf8e6bb3d293fae85068b423",
+    "summary.json": "36a553d810fe61f0a6b6e7a0ae992bb55adfba4ab6d933a693bcdea77279aae6"
+  },
+  "external_source_identity": {
+    "head": "d07541c2cea0da5bd33b8631fd14c963d4725b4b",
+    "exit": 0,
+    "source_archive_identity_held_before_after": true,
+    "literal_AST_preflight": true,
+    "selectors": [
+      "tests/security/test_h3_control_gaps.py",
+      "tests/security/test_write_path_confinement.py::test_the_refused_bulk_names_are_pinned_without_a_grant"
+    ],
+    "log_sha256": "d211e30e6a9d83c76f8ee4683fc96b6217e7c0f25e5155809f492e993b40036d",
+    "phase_closed": false,
+    "state": "FOCUSED_ONLY"
+  },
+  "metadata_caveat": "Originalsummary.headunknown retained unmodified; source identity qualified by pinned external runner before/after actuald0754/frozenarchive proof.",
+  "x86": "PENDING; not polled",
+  "wholeH3": "OPEN; meaningfulaffectedchecks/fullTools+A+B/integratedreview/verifiedmerge stillrequired; no ClaudeH3 files/gates/xfails changed"
+}

@@ -1,0 +1,21 @@
+{
+  "head": "a09fb1475f58f2de4a309dc3b5f8165e30e7f9a4",
+  "command": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-LEDGER-CURRENT-a09fb1475\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-LEDGER-CURRENT-L0-ARCH6-X86",
+    "--",
+    "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+    "tests/architecture/test_import_contracts.py::test_the_linter_analysed_the_whole_source_tree",
+    "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+    "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+    "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+    "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module"
+  ],
+  "literal_node_names_preflighted": true
+}

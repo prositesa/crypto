@@ -1,0 +1,76 @@
+{
+  "status": "CACHE_FIXTURE_STATIC_READY_NATIVE_UNRUN",
+  "claim": "9820b2000 contained by origin/codex/p5-admin-read-isolation before edits",
+  "originals": "ba6d53adf exact old3 files",
+  "pins": {
+    "tests/unit/service/test_admin_reads.py": {
+      "sha256": "1e22ada9d0881375210e7231a69a8b4949b5ea5eb79a92b712afdb665488feaf",
+      "original_sha256": "582e5a1a9d06e77bf9807d0ccc34c23bbe909f3371608372efb3ee52eebee83c",
+      "added": 37,
+      "deleted": 14
+    },
+    "tests/unit/service/test_admin_fills.py": {
+      "sha256": "b2bf6d4e1837df81972950a5695668dc042b4aff4c3fe0b7cf5188f7931f6889",
+      "original_sha256": "82da84e971ef5cf70177a964e08b5d759d8c938a46e10a9cccb4f6337312176a",
+      "added": 37,
+      "deleted": 16
+    },
+    "tests/unit/service/test_admin_journal.py": {
+      "sha256": "a620000b936ef0dd7be487b0f3e3da86ce3af4c6762df086d78e2d780efb0773",
+      "original_sha256": "931e037e2719734179fb45a284f906db499827b2571f3ff664b4f7e304799653",
+      "added": 2,
+      "deleted": 2
+    }
+  },
+  "source_test_add_delete": 108,
+  "assertions": {
+    "tests/unit/service/test_admin_reads.py": {
+      "all_original_assert_AST_multiset_preserved_after_only_explicit_repo_budget_normalization": true,
+      "original_asserts": 22,
+      "candidate_asserts": 22,
+      "test_names_exact": [
+        "test_orders_are_verified_bounded_stably_ordered_and_never_write",
+        "test_wrong_database_owner_is_refused_not_silently_queried",
+        "test_read_wait_budget_and_cancellation_do_not_turn_late_reads_into_writes",
+        "test_real_materialized_or_sql_failure_is_unavailable_without_write",
+        "test_bounds_and_unsafe_request_are_refused",
+        "test_wait_requires_explicit_native_positive_bound",
+        "test_uncomposed_and_closed_owner_never_claim_other_books",
+        "test_full_frame_cap_refuses_actual_large_safe_order_rows"
+      ]
+    },
+    "tests/unit/service/test_admin_fills.py": {
+      "all_original_assert_AST_multiset_preserved_after_only_explicit_repo_budget_normalization": true,
+      "original_asserts": 32,
+      "candidate_asserts": 32,
+      "test_names_exact": [
+        "test_fills_order_by_event_and_full_native_key_without_write",
+        "test_safe_projection_excludes_internal_reference_and_keeps_unknown_money",
+        "test_corrupt_or_unsafe_actual_fill_refuses_without_further_write",
+        "test_fill_bounds_and_unsafe_copied_request_are_refused",
+        "test_other_book_is_not_redirected_to_core_or_paper_store",
+        "test_other_read_producers_and_closed_owner_stay_unavailable",
+        "test_fill_timeout_and_cancellation_leave_single_writer_read_without_effect",
+        "test_full_frame_cap_refuses_real_large_safe_fills_without_truncation"
+      ]
+    },
+    "tests/unit/service/test_admin_journal.py": {
+      "all_original_assert_AST_multiset_preserved_after_only_explicit_repo_budget_normalization": true,
+      "original_asserts": 29,
+      "candidate_asserts": 29,
+      "test_names_exact": [
+        "test_actual_sequence_head_bound_and_metadata_only_projection_never_write",
+        "test_empty_audit_is_empty_data_and_later_real_append_is_current",
+        "test_actual_newest_row_corruption_before_first_read_is_never_exported",
+        "test_valid_chain_with_unsafe_metadata_stays_unavailable",
+        "test_journal_native_bounds_and_unsafe_request_copy_refuse_without_write",
+        "test_closed_actual_owner_is_unavailable",
+        "test_full_frame_cap_never_truncates_actual_large_safe_metadata"
+      ]
+    }
+  },
+  "changes": "Direct repository explicitly timeout_ms=500 matching existing fixture/service budget; only two timeout/cancel harnesses now delay delegated actual ReaderConnection audit query. First1ms call released and retired before events reset; second500ms actual query admission witnessed before cancellation. All original assertions preserved, no background read taking admission, no SQL result substitution.",
+  "remaining_RED_risk": "Direct SQL drop can now encounter C schema ValueError rather than required AdminReadError; expectation remains unchanged pending actual observed run and separate production fix claim.",
+  "untouched": "A218/B128/C447/D265 complete modules and all product source unchanged. No D10 replay justified.",
+  "native_plan": "Root runs only original3 files changed here on actual frozen assembly, preserves concrete failures, source identity pre/post and strict removal. Then original uncollected/failed affected scope and whole gate as required; no skip/default/budget expansion."
+}

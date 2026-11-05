@@ -1,0 +1,169 @@
+{
+  "status": "WHOLE_GATE_RED_PRESERVED_ROOTCAUSE_UNRESOLVED",
+  "head": "13c330c6b04b69fc4c7252c5b959cb9551e11e57",
+  "source_identity": {
+    "manifest_files": 2049,
+    "all_present_hash_exact": true,
+    "source_zip_sha256": "874be53138af6e381bc0a352cc66216e04f3572f9deebf480413c65dce57f901",
+    "original_gate_source_unchanged": true,
+    "summary_head_unknown": "Archive manifest/result provide actual13c source identity; do not invent summary head."
+  },
+  "original_evidence_pins": {
+    "failures.json": "98110b7139e5524a84ad11118c83ae089eb1c479a23fefda88e677d5d7a9ea48",
+    "observed-results.json": "d75221541d3ce688609cb4b90d1d824771fb002fdd7958be790f0da559783bc3",
+    "pytest-A.log": "9c05d2a21b25cc5fcebdffdbc1d7131d3d59239fc6c24173deb35c2e1b03fe60",
+    "pytest-B.log": "33cdacf0c5b41326aa3cc7d7b3abaac4df17e5499edcbab42e16871802587ec2",
+    "summary.json": "83d6479eec439ea42b55abe9ca9ac8e945919047211f58fca3a040b6014e8afd",
+    "tools.log": "9361b450f9bfb72cf56629233bc80c9f698cc7a0c0fbc8223337edf244989ee9",
+    "manifest.json": "ed677e72dacc08711ecaead74022143e94ce050e6ac6ca14931fc414b5c54620",
+    "gate-P5-SNAPSHOT-CURRENT-FULL-13C33-result.json": "1657be89535a1b26c79fb3527dd203cf7a831444edd0bd7cf9f2fa29347575ca",
+    "gate-P5-SNAPSHOT-CURRENT-FULL-13C33-process.json": "b3cd4c77839b46a45700b1b5aad2ce1cafd844280264da36a11a3df92f66a902",
+    "gate-P5-SNAPSHOT-CURRENT-FULL-13C33.log": "06d8eb0d32fe41877250f3c30afd3e87601451f2f0d25671b7a19c3c7bcfb36f"
+  },
+  "counts": {
+    "pytest-B": {
+      "failed": 2,
+      "passed": 47139,
+      "skipped": 1
+    },
+    "pytest-A": {
+      "failed": 1,
+      "passed": 47140,
+      "skipped": 1
+    }
+  },
+  "observed_results": {
+    "label": "P5-SNAPSHOT-CURRENT-FULL-13C33",
+    "run": "run-0001",
+    "head": "unknown",
+    "schema": "linux-gate-observed-v1",
+    "pytest": [
+      {
+        "id": "tests/safebox/gate/test_si5c_system.py::test_halt_and_venue_stop_work_while_2000_connections_arrive",
+        "kind": "failed",
+        "leg": "B",
+        "fingerprint": "9a294e1dc1d4d85a284e9725c9fdf200fc99fc4f2baa163499f88f92f14263d7",
+        "lines": [
+          "E           scripts.linux_uid_peer_fixture.FixtureError: native UID fixture refused"
+        ]
+      },
+      {
+        "id": "tests/unit/execution/test_native_oms_outcome.py::test_restart_recovers_financial_fill_and_original_effects_without_fresh_authority",
+        "kind": "failed",
+        "leg": "B",
+        "fingerprint": "54b6e0e784bc47b67f351516f426b4e38554074a444a615cd4c3930f9779578a",
+        "lines": [
+          "E                   TimeoutError"
+        ]
+      },
+      {
+        "id": "tests/unit/execution/test_native_oms_outcome.py::test_terminal_outcome_closes_the_sent_dispatch_and_unknown_keeps_it_open[REJECTED-REJECTED-dispatch0]",
+        "kind": "failed",
+        "leg": "A",
+        "fingerprint": "17c43ab4c814de78170380dd0b2e072793fa86fc587002a2c8d97ff86b3ad948",
+        "lines": [
+          "E           trader_domain.exec_journal.SinkFailureError: DB_WRITE_FAILED"
+        ]
+      }
+    ],
+    "mypy": [],
+    "skips": {
+      "A": {
+        "router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": 1
+      },
+      "B": {
+        "router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": 1
+      }
+    },
+    "skip_ids": {
+      "A": {
+        "router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": [
+          "tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_5_ms_p99_and_6_ms_p999"
+        ]
+      },
+      "B": {
+        "router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": [
+          "tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_5_ms_p99_and_6_ms_p999"
+        ]
+      }
+    },
+    "step_exits": {
+      "lint-imports": 0,
+      "lock-verify": 0,
+      "mypy": 0,
+      "pytest-A": 1,
+      "pytest-A:install": 0,
+      "pytest-A:snapshot": 0,
+      "pytest-B": 1,
+      "pytest-B:install": 0,
+      "pytest-B:snapshot": 0,
+      "ruff-check": 0,
+      "ruff-format": 0,
+      "tools:install": 0,
+      "tools:snapshot": 0
+    }
+  },
+  "selectors": [
+    {
+      "leg": "B",
+      "selector": "tests/safebox/gate/test_si5c_system.py::test_halt_and_venue_stop_work_while_2000_connections_arrive",
+      "native_scheduling": "Root only; failures already collected, no uncollected scope",
+      "reserved_names": "PASS"
+    },
+    {
+      "leg": "B",
+      "selector": "tests/unit/execution/test_native_oms_outcome.py::test_restart_recovers_financial_fill_and_original_effects_without_fresh_authority",
+      "native_scheduling": "Root only; failures already collected, no uncollected scope",
+      "reserved_names": "PASS"
+    },
+    {
+      "leg": "A",
+      "selector": "tests/unit/execution/test_native_oms_outcome.py::test_terminal_outcome_closes_the_sent_dispatch_and_unknown_keeps_it_open[REJECTED-REJECTED-dispatch0]",
+      "native_scheduling": "Root only; failures already collected, no uncollected scope",
+      "reserved_names": "PASS"
+    }
+  ],
+  "findings": [
+    {
+      "id": "OMS-A",
+      "phase": "Contextmanager setup before test body",
+      "chain": "native_sent_rig enter -> real native TX1 commit succeeds -> journal.mark_sent(record.key) -> DbJournal._io -> SinkFailureError DB_WRITE_FAILED from None",
+      "proven": "Original normalization catches SQLite/Store/Migration/WriterClosed/OSError/TimeoutError. Inner class/cause not retained in displayed trace; cannot assert timeout even though B is a proved timeout.",
+      "candidates": "Actual writer wait deadline or actual SQLite/Store/OS failure. Need passive inner exception and writer queue operation completion timing on SAME immutable input/budget."
+    },
+    {
+      "id": "OMS-B",
+      "phase": "Contextmanager setup before restart/assertion body",
+      "chain": "native_fill_rig -> native TX1/mark_sent succeeds -> OMS.acknowledge -> WriterThread.call -> concurrent Future.result(timeout=0.5) -> TimeoutError",
+      "proven": "Existing500ms caller wait expired before Future finished. Trace does not prove queued vs running vs late committed, nor reason for time spent. No timeout raise authorized.",
+      "candidates": "Queue admission delay, worker execution/audit/SQLite/fsync path delay; need passive operation-start/end/exception/late-completion observations without changing wait or financial operation."
+    },
+    {
+      "id": "SI5C-B",
+      "phase": "Within body flood running, peer1002 contextmanager ENTER; before halt/venue proof assertions",
+      "chain": "peer(1002) -> Sender.ready -> received control JSON does not equal required pid+readyTrue shape",
+      "proven": "Control socket receive succeeded JSON mapping, readiness predicate failed. Raw value not retained. Could be broker error map or reaped sender pid+exit before readiness. UID mismatch, admission, send/connect failure are not identified by current trace.",
+      "candidates": "Broker pre-fork validate/credentials/capacity error, sender pre-ready failure incl connect/send/native setup. Root SI5c owner should preserve exact child exit/error shape and bounded safe stage diagnostics; no readiness fabrication."
+    }
+  ],
+  "causality": "Snapshot goal changes risk/cash.py, durable_state.py, replay_scope.py and its tests; integrated base contains pure/UID prerequisites. Successful full-gate counts do not exonerate any input. Existing logs alone establish no regression cause in Snapshot, UID patch, concurrency or environment. Actual old source writer does not include new Admin reader C/D. Do not transfer D evidence here.",
+  "next": "Root controls exact failed-only selectors, source identity and safe native runner. Prefer a passive, non-secret inner diagnostic on SAME13c source before any repair claim: capture exception class/sqlite code/native wait timing and operation completion status; preserve original500 budgets/operations/expectations, never retry financial work or mutate result. All diagnostics require precise owner claim. SI5c delegated to active Claude owner. Whole gate stays RED; no full47k repeat now and no provisionalGREEN.",
+  "pure_uid_base_comparison": {
+    "base": "1f8997908e36e2b709acec3f444e707f460ae7a3",
+    "changed_product_test_script_paths": [
+      "src/trader/risk/cash.py",
+      "src/trader/risk/durable_state.py",
+      "src/trader/risk/replay_scope.py",
+      "tests/unit/risk/test_snapshot_replay_scope.py"
+    ],
+    "critical_unchanged_pins": {
+      "src/trader/store/journal_db.py": "b830f34faf0b43bcb6e16a703e7bbf667ec3931bd746fad2d643dd29b2008226",
+      "src/trader/store/writer_thread.py": "f2220c640c3e935731ce78ac45b12288583648f1e4ca66f045ddf29a1221ee56",
+      "src/trader/execution/oms.py": "f74e6c37263e41739b07de68b22bb62f7dbbe6e4980f51f33e14eacb78094333",
+      "tests/unit/execution/test_native_oms_outcome.py": "09df673329a000e47966d783b3fe6b05c90b222c300b529d39e02d88854721b5",
+      "scripts/linux_uid_peer_fixture.py": "b718e261e559014bdff83b4a0cf3cd88cbdbe5438bb67e78173fd928def4d222",
+      "tests/safebox/gate/test_server.py": "a9d08d9e8e4d76e9377fcb0c007cdee1c0defc0684f99c84d070f520322b5985",
+      "tests/safebox/gate/test_si5c_system.py": "3b5627d017beeb0f371fae00f17808072c1c7a84fbdda2085517fe4fc30a7a84"
+    }
+  }
+}

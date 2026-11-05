@@ -1,0 +1,25 @@
+{
+ "label": "P5-ADMIN-OLD-FAILED26-ONLY-ARM",
+ "run": "run-0001",
+ "head": "unknown",
+ "failures": [
+  {
+   "id": "tests/unit/service/test_admin_fills.py::test_corrupt_or_unsafe_actual_fill_refuses_without_further_write[sql]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "ea4d10b644962a40cd77ff9fe974ff1bebb7e7c3861ae3621ae1d2bd609c2b12",
+   "lines": [
+    "E           trader.store.migrate.MigrationError: SCHEMA_DEFINITION_CHANGED"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_admin_reads.py::test_real_materialized_or_sql_failure_is_unavailable_without_write[sql]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "ea4d10b644962a40cd77ff9fe974ff1bebb7e7c3861ae3621ae1d2bd609c2b12",
+   "lines": [
+    "E           trader.store.migrate.MigrationError: SCHEMA_DEFINITION_CHANGED"
+   ]
+  }
+ ]
+}

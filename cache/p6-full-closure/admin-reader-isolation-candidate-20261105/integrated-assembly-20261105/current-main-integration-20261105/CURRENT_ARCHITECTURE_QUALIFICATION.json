@@ -1,0 +1,310 @@
+{
+  "status": "CURRENT_SOURCE_INPUTS_QUALIFIED; AFFECTED_ARCHITECTURE11_UNRUN; FULL_GATE_FINAL_REVIEW_MERGE_OPEN",
+  "head": "5440b8505c36ff44904629b99e69f44fc4aa82f6",
+  "actual_main": "693b3aa370ec635b55059f7bf5990cd54a1d6abd",
+  "source_before": "c35c214135eb05837cea94c1923c5c27a4fe9e1a",
+  "ordinary_merge_parents": [
+    "2da13a88c7ee40cc133d5ce7706611931b4a0e6f",
+    "693b3aa370ec635b55059f7bf5990cd54a1d6abd"
+  ],
+  "protected_entire_noncoord_delta_pins": {
+    "src/trader/store/audit_db.py": "6371cad4931b0045310954a8733e0462e4c584a4e6acded311f273d286e19554",
+    "src/trader/store/connection.py": "6835586f2780c33ef2db2aa4d5835f4f69845235b035e72e5ba72bd7f35e28a5",
+    "src/trader/store/reader_thread.py": "2f18cba21292d32efb0db1c73736ef4d1ac19c1ae062342a955db6df1b789ad8",
+    "src/trader/store/repos/admin.py": "a0910dd670a4e523430a2b68a086983312e32071c1f1c98aac0729358a7f2509",
+    "src/trader/store/writer_thread.py": "e0eaba7ce565231880c49a37715877a379cdd402959d89da9f5a9e7e1bc9aeff",
+    "src/trader/sys/service/admin_reads.py": "f20bd9ec4e22188d3977668fc3d4b1d33c3414778a8d978dfdfefb586eff2b00",
+    "tests/unit/service/test_admin_fills.py": "b2bf6d4e1837df81972950a5695668dc042b4aff4c3fe0b7cf5188f7931f6889",
+    "tests/unit/service/test_admin_journal.py": "a620000b936ef0dd7be487b0f3e3da86ce3af4c6762df086d78e2d780efb0773",
+    "tests/unit/service/test_admin_read_isolation.py": "6b84764200a7e21fd08311481dc5e83037a3115dfafa45df0ea7f1a36ae5762a",
+    "tests/unit/service/test_admin_reads.py": "1e22ada9d0881375210e7231a69a8b4949b5ea5eb79a92b712afdb665488feaf",
+    "tests/unit/service/test_admin_schema_refusal.py": "7f57ec7071bea6780661253b903305919fd7ad1b1feca7e9ee456712ec915913",
+    "tests/unit/store/test_audit_abort.py": "ec3784e545f240f58843daaac8bbfb57eaa4fce23bb8e57c46b9f546f239cc2b",
+    "tests/unit/store/test_reader_abort_snapshot.py": "195d6d00ad99a94d3da29b574374d8c96e7e44a6285353043b492f4426b8155c",
+    "tests/unit/store/test_reader_thread.py": "a840ecc84eedc6e99edbcea93368d00397b25787c614f77db49c7ec94d18e2bc"
+  },
+  "all_protected_bytes_held": true,
+  "source_before_to_current_diff": "M\tdocs/HANDOFF.md\nA\tsrc/trader_domain/backup_model.py\nA\tsrc/trader_domain/release_model.py\nA\tsrc/trader_domain/resume_model.py\nA\ttests/unit/domain/test_backup_model.py\nA\ttests/unit/domain/test_release_model.py\nA\ttests/unit/domain/test_resume_model.py\n",
+  "all_tracked_PR_numstat": "2\t2\tdocs/HANDOFF.md\n18\t1\tsrc/trader/store/audit_db.py\n57\t2\tsrc/trader/store/connection.py\n146\t0\tsrc/trader/store/reader_thread.py\n31\t21\tsrc/trader/store/repos/admin.py\n45\t4\tsrc/trader/store/writer_thread.py\n1\t1\tsrc/trader/sys/service/admin_reads.py\n37\t16\ttests/unit/service/test_admin_fills.py\n2\t2\ttests/unit/service/test_admin_journal.py\n265\t0\ttests/unit/service/test_admin_read_isolation.py\n37\t14\ttests/unit/service/test_admin_reads.py\n48\t0\ttests/unit/service/test_admin_schema_refusal.py\n128\t0\ttests/unit/store/test_audit_abort.py\n218\t0\ttests/unit/store/test_reader_abort_snapshot.py\n447\t0\ttests/unit/store/test_reader_thread.py\n",
+  "all_tracked_scope": {
+    "added": 1482,
+    "deleted": 63,
+    "files": 15
+  },
+  "prior_baea_input_matrix": {
+    "config/README.md": {
+      "sha256": "f0354597be7bbf549c6cd1b3bb949e00ffc45c7a3c8181dfb594998756a4067b",
+      "held": true
+    },
+    "config/settings/.gitkeep": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "held": true
+    },
+    "config/settings/defaults.export.toml": {
+      "sha256": "3d5510a01e15f0d87bdf0719e8417d5814d26ef234dc6afa2ad5d63b2175b94e",
+      "held": true
+    },
+    "docs/spec/RULES-PRECEDENCE.md": {
+      "sha256": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+      "held": true
+    },
+    "docs/spec/readme-answers.md": {
+      "sha256": "4c2e3ea473174063a3cfb8226199b87907963050daed80fbbac0960477131260",
+      "held": true
+    },
+    "pyproject.toml": {
+      "sha256": "ce01fa674d0aaeaeabf70686ed79059981547f4b208a4de8b149c80662582ee6",
+      "held": true
+    },
+    "requirements-dev.lock": {
+      "sha256": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46",
+      "held": true
+    },
+    "requirements.lock": {
+      "sha256": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+      "held": true
+    },
+    "scripts/linux_gate.py": {
+      "sha256": "178b6c94c525a5b996c9fa0c0a6440eafa49ffa9ffb518865175609aed5e8107",
+      "held": true
+    },
+    "src/trader/store/authorizer.py": {
+      "sha256": "d2908b8bda136b04638558c0540a843ea977b11f8ee41986f880ff5d5a8acd1b",
+      "held": true
+    },
+    "src/trader/store/database_file.py": {
+      "sha256": "d2ebb03385908682b54ff150559806b3d4386e618805c8ceae6bff16a79ef3a7",
+      "held": true
+    },
+    "src/trader/store/runtime.py": {
+      "sha256": "f1723706fdeaae1bfff32002ce7102182ac9414ae41bc9d22a913cb43de94609",
+      "held": true
+    },
+    "src/trader/store/settings.py": {
+      "sha256": "dcfa46ff91bf89681a7156198ba1d83f560291286a0b947f63b40a41df211c1f",
+      "held": true
+    },
+    "src/trader/sys/service/admin_composition.py": {
+      "sha256": "fc173832dcc1ed2296ce6e32b91648ece375338c6d84cb287122abfe8990c4bd",
+      "held": true
+    },
+    "tests/architecture/rules/__init__.py": {
+      "sha256": "0e16fc343ab4094791ffb751a4ece72ec5d2b572e32045fb924ade8d914834f0",
+      "held": true
+    },
+    "tests/architecture/rules/clock.py": {
+      "sha256": "cc0a016f39094340c3983c883ba0fb8fc66a7e437eb891f716fe515a95193f60",
+      "held": true
+    },
+    "tests/architecture/rules/contracts.py": {
+      "sha256": "e846f8db8902205a7aed778e0c2c666adbc238aa097dbdae0ff6a37fed083fec",
+      "held": true
+    },
+    "tests/architecture/rules/encoding.py": {
+      "sha256": "c8af4b5134789f055d59804e39a1c71b77ab69548e8398408816a1e862cf6f1e",
+      "held": true
+    },
+    "tests/architecture/rules/exec_static.py": {
+      "sha256": "5c1f0b0229f03ad4ff755eb602abf4cbeb26f255b6a2f0b78aa1871910c91356",
+      "held": true
+    },
+    "tests/architecture/rules/hygiene.py": {
+      "sha256": "9076bebae76b39916294ae4e817b99cfd6893d8841c45d6b56b1348bd2250faa",
+      "held": true
+    },
+    "tests/architecture/rules/imports.py": {
+      "sha256": "21b0e4cc1eca56f72fe524084c60208f36cbf4089482824f6ba28700e6f0beab",
+      "held": true
+    },
+    "tests/architecture/rules/linter.py": {
+      "sha256": "b76069822c1fffe7c71f95d1946fa15f47a5d5ee6f1ade20e7826994a0a6bd9b",
+      "held": true
+    },
+    "tests/architecture/rules/money.py": {
+      "sha256": "7d5138bd07fe3faebddf22a603a6bcf18eaefe1f8d63daa806a127f89459000d",
+      "held": true
+    },
+    "tests/architecture/rules/plans_static.py": {
+      "sha256": "a24263ef8cd50602117ce68d8f8daf3cb9874574172a9d1f361f5066bd603f8f",
+      "held": true
+    },
+    "tests/architecture/rules/scope.py": {
+      "sha256": "6a49c549a3e6abdb615bc3eb349a24bc91fa3eace269a97f624302c7fe3843ab",
+      "held": true
+    },
+    "tests/architecture/rules/scope_brain.py": {
+      "sha256": "225b356cac6832c5f60d31121146c267af3ed0a2d438d13c432d47fdfe2e4726",
+      "held": true
+    },
+    "tests/architecture/rules/scope_kr.py": {
+      "sha256": "73f05579c9eda057f8bf8034b34c62cc4c00f4f894c3e999851f265e152d144c",
+      "held": true
+    },
+    "tests/architecture/rules/scope_mv.py": {
+      "sha256": "c9dca2b74a115b3b89599c38404c8471365b2844825c5c073ae60d777a369d09",
+      "held": true
+    },
+    "tests/architecture/rules/scope_sb.py": {
+      "sha256": "642b89628a5124a49108cddf045b93fe4f859886ac7c4d0a3014cc5fa116a44a",
+      "held": true
+    },
+    "tests/architecture/rules/sources.py": {
+      "sha256": "d17c58ffa55b0eb9a729f76ba91276b137a2b9c72875d19974ee991343e2e83d",
+      "held": true
+    },
+    "tests/architecture/rules/vault_crypto.py": {
+      "sha256": "c0d7f9c895d910f20f1b58e6d7da73c496131e559142f27d96e316c126e2b470",
+      "held": true
+    },
+    "tests/architecture/test_ctl_risk_scope.py": {
+      "sha256": "c1e41a8b67c1c15c89d5ee0d4a3108a320484a4ca1c8599fbf2bad204c372bb1",
+      "held": true
+    },
+    "tests/architecture/test_exec_static.py": {
+      "sha256": "e3a1de39faef5ca1f8e541db3436f203e7a1d506f36ec2e573783a06ae78e850",
+      "held": true
+    },
+    "tests/architecture/test_import_contracts.py": {
+      "sha256": "77d04d4ef4881b3f10cf8df43a2efe1a3a2ff858cef7184c235b317a915ffa07",
+      "held": true
+    },
+    "tests/architecture/test_import_contracts_mv.py": {
+      "sha256": "136a99b563886be73df73f0cb891dfc56ea79776c27b3a44f98c0ab1402ffc95",
+      "held": true
+    },
+    "tests/architecture/test_import_contracts_sb.py": {
+      "sha256": "f909bb16add7cb9cb8d7077c4574e9add9859088576dcf8b4d3874af4d69fa9d",
+      "held": true
+    },
+    "tests/architecture/test_plans_static.py": {
+      "sha256": "7586a54f725bc572a4264c4297e113365b958ee876311346a31c0c290824ee08",
+      "held": true
+    },
+    "tests/architecture/test_process_boundaries.py": {
+      "sha256": "8fcdff3c3693221e674a88b2ea291014b9f1c9c6c0a5432f1e7781cbd1798bef",
+      "held": true
+    },
+    "tests/architecture/test_risk_static.py": {
+      "sha256": "392568ee343ac473b24253c4fc5fa9fb0bc6398cc57e0ec821d34199ff54ba38",
+      "held": true
+    },
+    "tests/architecture/test_tripwires.py": {
+      "sha256": "656102216de167c3f6184c9bde62f7ad83f905fb312a8845e3591d61f76b2471",
+      "held": true
+    },
+    "tests/architecture/test_venue_static.py": {
+      "sha256": "3edbeed890c8d7f66cf2d34d2db707559ce129940d69ab91527d183a9efb2d8c",
+      "held": true
+    },
+    "tests/architecture/test_working_limits_writers.py": {
+      "sha256": "424816bdee13cf6d0808420ba25de266c5e8bb1c1f7a342243f9f0a74b3c33f5",
+      "held": true
+    },
+    "tests/conftest.py": {
+      "sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+      "held": true
+    }
+  },
+  "changed_matrix_inputs": [],
+  "readme_qualification": "Later priority/disjoint claims/full acceptance reminder, no production control/grant/timeout/approval policy change. It was already present at c35c; this ordinary merge added no readme delta.",
+  "new_L0_imports": {
+    "src/trader_domain/backup_model.py": [
+      "re",
+      "collections.abc",
+      "dataclasses",
+      "enum",
+      "typing"
+    ],
+    "src/trader_domain/release_model.py": [
+      "dataclasses",
+      "enum",
+      "types",
+      "typing"
+    ],
+    "src/trader_domain/resume_model.py": [
+      "dataclasses",
+      "enum",
+      "typing",
+      "trader_domain.guard_wire"
+    ]
+  },
+  "existing_source_importers_of_new_L0": {},
+  "architecture_selectors": [
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_the_scans_look_at_real_files",
+      "module_sha256": "656102216de167c3f6184c9bde62f7ad83f905fb312a8845e3591d61f76b2471",
+      "AST_sha256": "74089362e423455c06a9925dfd556ac011a80a3b57b899a03c6b6b35a5d3cc51",
+      "preflight": "PASS"
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+      "module_sha256": "656102216de167c3f6184c9bde62f7ad83f905fb312a8845e3591d61f76b2471",
+      "AST_sha256": "2b2355ec867b90e5a2a8344092c831d34e5ad534c65d1ac7c451d84858bc3364",
+      "preflight": "PASS"
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach",
+      "module_sha256": "656102216de167c3f6184c9bde62f7ad83f905fb312a8845e3591d61f76b2471",
+      "AST_sha256": "38546758936a58be0ff88b096bf68539189ba13b79103330286957c7fc6a197f",
+      "preflight": "PASS"
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+      "module_sha256": "656102216de167c3f6184c9bde62f7ad83f905fb312a8845e3591d61f76b2471",
+      "AST_sha256": "b41c2db525d79b1e61c2095487f906a000f7a85c51febac81777dab6b2b4d62a",
+      "preflight": "PASS"
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_no_code_rule_is_silenced_with_noqa_in_src",
+      "module_sha256": "656102216de167c3f6184c9bde62f7ad83f905fb312a8845e3591d61f76b2471",
+      "AST_sha256": "0ae38571736731c88562fd797a3448e860737a33a2d60b8c2a1220c730d00dff",
+      "preflight": "PASS"
+    },
+    {
+      "selector": "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+      "module_sha256": "77d04d4ef4881b3f10cf8df43a2efe1a3a2ff858cef7184c235b317a915ffa07",
+      "AST_sha256": "8f45066aad545baa12b32aac01ed86c9f081e421edf4ed7b0ecac9f89d5e143e",
+      "preflight": "PASS"
+    },
+    {
+      "selector": "tests/architecture/test_import_contracts.py::test_the_linter_analysed_the_whole_source_tree",
+      "module_sha256": "77d04d4ef4881b3f10cf8df43a2efe1a3a2ff858cef7184c235b317a915ffa07",
+      "AST_sha256": "8fed30022219bd2ded9942bde2eb3e7404b2732f88da08e13b7e2e2ee4712742",
+      "preflight": "PASS"
+    },
+    {
+      "selector": "tests/architecture/test_import_contracts.py::test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service",
+      "module_sha256": "77d04d4ef4881b3f10cf8df43a2efe1a3a2ff858cef7184c235b317a915ffa07",
+      "AST_sha256": "ebe4e1194d9d9ceb35f8b3f03f8e0dd8033b3766c2745cad1d3d4f985499bbc4",
+      "preflight": "PASS"
+    },
+    {
+      "selector": "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+      "module_sha256": "8fcdff3c3693221e674a88b2ea291014b9f1c9c6c0a5432f1e7781cbd1798bef",
+      "AST_sha256": "dc77b12b7391cdb10df4c26f079716e3c64acabe0b253774913e83c353138be5",
+      "preflight": "PASS"
+    },
+    {
+      "selector": "tests/architecture/test_exec_static.py::test_the_real_tree_confines_execution_capabilities_and_venue_writes_to_their_owner",
+      "module_sha256": "e3a1de39faef5ca1f8e541db3436f203e7a1d506f36ec2e573783a06ae78e850",
+      "AST_sha256": "fc81a00009da5108b9772da1b8736974b47e26cecfdc153a417ee683c5b2395b",
+      "preflight": "PASS"
+    },
+    {
+      "selector": "tests/architecture/test_exec_static.py::test_real_financial_store_constructor_and_issuer_have_exact_single_owned_calls",
+      "module_sha256": "e3a1de39faef5ca1f8e541db3436f203e7a1d506f36ec2e573783a06ae78e850",
+      "AST_sha256": "b24b70cb46bd27fad1ade29f03ad62e4deb0aa1a78ecc6c9cc5cff70045d7f95",
+      "preflight": "PASS"
+    }
+  ],
+  "architecture_disposition": "Reuse exact baea eleven literal selectors as CURRENT required UNRUN scope. Original ReaderThread/Writer lifecycle/Admin callbacks plus specific MigrationError import to existing migrations module require same real graph/frontier/process/ownership scans. Three new L0 modules expand these global inventories; stdlib only backup/release, resume references existing Domain guard_wire. No existing src importer of new models. None supplies Store callback or financial authority. Config/grants/rules/locks unchanged, no new package; no fixture-mutant/rule mutation replay justified. No additional actual-source rule operation was introduced beyond covered inventory: no new hostclock/time reads, floatmoney or text I/O in these L0 additions.",
+  "old_focus_reuse": "Whole A218/B128/C447/D265 exact c35c/qualified producer pins; current main only adds new isolated Domain modules/tests. No change to their actual fixture/runtime Store graph/config. New journal48 raw SQLite corruption route and specific MigrationError source handling remain exact c35c. Original144/26/24 and D10 remain preserved bounded evidence; this report runs none and invents no whole union acceptance.",
+  "limits": [
+    "No tests/imports/Docker/native launched",
+    "Current affected11 then exact full Tools+A+B and final integrated ALLsource independent review required",
+    "Original PR104/105/107 remain open until verified end-to-end merge and complete source/test containment",
+    "Snapshot13c RED3 notmain or acceptance for this PR",
+    "Claude/P0/H3/Kimi files and canonical HANDOFF/memory untouched",
+    "Runtime release/deployment/whole5/6 OPEN"
+  ]
+}

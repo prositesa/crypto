@@ -1,0 +1,16 @@
+{
+ "label": "P5-ADMIN-ISOLATION-CAUSAL1-ARM",
+ "run": "run-0001",
+ "head": "unknown",
+ "failures": [
+  {
+   "id": "tests/unit/service/test_admin_read_isolation.py::test_real_admin_snapshot_does_not_occupy_execution_writer_after_admission",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "17c43ab4c814de78170380dd0b2e072793fa86fc587002a2c8d97ff86b3ad948",
+   "lines": [
+    "E           trader_domain.exec_journal.SinkFailureError: DB_WRITE_FAILED"
+   ]
+  }
+ ]
+}

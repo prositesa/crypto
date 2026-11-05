@@ -1,0 +1,674 @@
+{
+  "status": "READONLY_AST_READY_NATIVE_UNRUN_NO_EDITS",
+  "commit": "ba6d53adfc2c654e1fad0561c2c67402e6bf7be4",
+  "matrix": [
+    {
+      "file": "tests/unit/service/test_admin_reads.py",
+      "sha256": "582e5a1a9d06e77bf9807d0ccc34c23bbe909f3371608372efb3ee52eebee83c",
+      "reason": "Orders closure: ordering/limits/row integrity/projection/timeout and no effects.",
+      "run_selector": "tests/unit/service/test_admin_reads.py",
+      "functions": [
+        {
+          "selector": "tests/unit/service/test_admin_reads.py::test_orders_are_verified_bounded_stably_ordered_and_never_write",
+          "literal_cases": 1,
+          "function_ast_sha256": "1744f12dca6f5ed6336c051ed41cd5f7d67c9d5a1e3acc3f336acf1fcf58dcc8"
+        },
+        {
+          "selector": "tests/unit/service/test_admin_reads.py::test_wrong_database_owner_is_refused_not_silently_queried",
+          "literal_cases": 1,
+          "function_ast_sha256": "25d29c8fb400fd642b46e13bf9fc9387f8e7645dabf8245bcc4f23810a25f19c"
+        },
+        {
+          "selector": "tests/unit/service/test_admin_reads.py::test_read_wait_budget_and_cancellation_do_not_turn_late_reads_into_writes",
+          "literal_cases": 1,
+          "function_ast_sha256": "24ab987d6715bc5e73de53b8a4c07e3898f21c3a890d17fd8603e14f0da1875f"
+        },
+        {
+          "selector": "tests/unit/service/test_admin_reads.py::test_real_materialized_or_sql_failure_is_unavailable_without_write",
+          "literal_cases": 3,
+          "function_ast_sha256": "b57a7915ae2b33526038c16825650fc3bbb941310bbc0cbf5b26f7a64355ba76"
+        },
+        {
+          "selector": "tests/unit/service/test_admin_reads.py::test_bounds_and_unsafe_request_are_refused",
+          "literal_cases": 5,
+          "function_ast_sha256": "2162ddf446d5f90312e9a3755452ee0c1704c1ead5b7de75066c071028ed63a6"
+        },
+        {
+          "selector": "tests/unit/service/test_admin_reads.py::test_wait_requires_explicit_native_positive_bound",
+          "literal_cases": 4,
+          "function_ast_sha256": "8bf443510478ffc5033bc4629fa6699bb3194ef05439d9d2fc72c04f16165cbd"
+        },
+        {
+          "selector": "tests/unit/service/test_admin_reads.py::test_uncomposed_and_closed_owner_never_claim_other_books",
+          "literal_cases": 1,
+          "function_ast_sha256": "ef30e7aa6e568be36759829830d5560437b5bac0eaebc4961f9727af37112903"
+        },
+        {
+          "selector": "tests/unit/service/test_admin_reads.py::test_full_frame_cap_refuses_actual_large_safe_order_rows",
+          "literal_cases": 1,
+          "function_ast_sha256": "bf2d8e07d5b668efacdf3246f1f94c89dc78828693477288a2a14605888b07ae"
+        }
+      ],
+      "old_main_byte_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_admin_fills.py",
+      "sha256": "82da84e971ef5cf70177a964e08b5d759d8c938a46e10a9cccb4f6337312176a",
+      "reason": "Fills closure: native scoped key/order/money unknowns/tamper/projection/no effects.",
+      "run_selector": "tests/unit/service/test_admin_fills.py",
+      "functions": [
+        {
+          "selector": "tests/unit/service/test_admin_fills.py::test_fills_order_by_event_and_full_native_key_without_write",
+          "literal_cases": 1,
+          "function_ast_sha256": "e0745ec40adac9e37c657d6c7a3125e69a3bd7dfd21d611690750e4d55322337"
+        },
+        {
+          "selector": "tests/unit/service/test_admin_fills.py::test_safe_projection_excludes_internal_reference_and_keeps_unknown_money",
+          "literal_cases": 1,
+          "function_ast_sha256": "f5e4aecbf541e713a2f098d65caa94b181933a63a1b93de1994a58b2ad6ce4a8"
+        },
+        {
+          "selector": "tests/unit/service/test_admin_fills.py::test_corrupt_or_unsafe_actual_fill_refuses_without_further_write",
+          "literal_cases": 3,
+          "function_ast_sha256": "08ff123706806e4dbd20fbf0710daae0a9a27c79646ebfcb4b0b2748c7857f01"
+        },
+        {
+          "selector": "tests/unit/service/test_admin_fills.py::test_fill_bounds_and_unsafe_copied_request_are_refused",
+          "literal_cases": 5,
+          "function_ast_sha256": "c63c83ea77f5d2d45b0ccd2cc673c24a2712e7ad504c9377c1c74ef093758e7b"
+        },
+        {
+          "selector": "tests/unit/service/test_admin_fills.py::test_other_book_is_not_redirected_to_core_or_paper_store",
+          "literal_cases": 3,
+          "function_ast_sha256": "395c870be46b18751ae9f7a2ac51ed7bd11e9fcd97c708ecef820250ca465184"
+        },
+        {
+          "selector": "tests/unit/service/test_admin_fills.py::test_other_read_producers_and_closed_owner_stay_unavailable",
+          "literal_cases": 1,
+          "function_ast_sha256": "5dfd18bced53364bf6600810057cd9d2b4a299d0b2f0d905a557a64acd588d6e"
+        },
+        {
+          "selector": "tests/unit/service/test_admin_fills.py::test_fill_timeout_and_cancellation_leave_single_writer_read_without_effect",
+          "literal_cases": 1,
+          "function_ast_sha256": "48cf442cf19294522291b0c595c16cf626c9bbc8d355cf0d6a59ed70a48cdf66"
+        },
+        {
+          "selector": "tests/unit/service/test_admin_fills.py::test_full_frame_cap_refuses_real_large_safe_fills_without_truncation",
+          "literal_cases": 1,
+          "function_ast_sha256": "4a6cec14d044f1645ec903a6e3d115b9b2cc15d200a9a5d28fe9dbf8137c1822"
+        }
+      ],
+      "old_main_byte_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_admin_journal.py",
+      "sha256": "931e037e2719734179fb45a284f906db499827b2571f3ff664b4f7e304799653",
+      "reason": "Journal closure: full real chain, metadata, corruption/bounds/framecap/no effects.",
+      "run_selector": "tests/unit/service/test_admin_journal.py",
+      "functions": [
+        {
+          "selector": "tests/unit/service/test_admin_journal.py::test_actual_sequence_head_bound_and_metadata_only_projection_never_write",
+          "literal_cases": 1,
+          "function_ast_sha256": "f65cdba1028508d08790e62db1671e1fb1866e7010f1f55dd21ffa642a974e16"
+        },
+        {
+          "selector": "tests/unit/service/test_admin_journal.py::test_empty_audit_is_empty_data_and_later_real_append_is_current",
+          "literal_cases": 1,
+          "function_ast_sha256": "e528a2a25c33ae8f6cab6b23729f0b3134b40e89a85215c8c6f8d22b225dab59"
+        },
+        {
+          "selector": "tests/unit/service/test_admin_journal.py::test_actual_newest_row_corruption_before_first_read_is_never_exported",
+          "literal_cases": 2,
+          "function_ast_sha256": "ee512ee4f89d21609ad1abd95ac557cb3db9fd6029768152227035f53479d3d7"
+        },
+        {
+          "selector": "tests/unit/service/test_admin_journal.py::test_valid_chain_with_unsafe_metadata_stays_unavailable",
+          "literal_cases": 2,
+          "function_ast_sha256": "38ba903fa56c4307de11e3b4ba39dd281345038b6db7bc9d13d514609fdcfc7f"
+        },
+        {
+          "selector": "tests/unit/service/test_admin_journal.py::test_journal_native_bounds_and_unsafe_request_copy_refuse_without_write",
+          "literal_cases": 5,
+          "function_ast_sha256": "e1a4110485175cefb8f8804f941d2861b547b8c0b7783ff3683dcea6c6bbfa42"
+        },
+        {
+          "selector": "tests/unit/service/test_admin_journal.py::test_closed_actual_owner_is_unavailable",
+          "literal_cases": 1,
+          "function_ast_sha256": "cb2e97fca7f6ae9aba0c312e25b45980450c2cf4f62da5c106e893f9d7c16fc3"
+        },
+        {
+          "selector": "tests/unit/service/test_admin_journal.py::test_full_frame_cap_never_truncates_actual_large_safe_metadata",
+          "literal_cases": 1,
+          "function_ast_sha256": "e3aabb8c2b0f75e5e609a0e670e372733536cf170de4edd8a71db9ea5d632695"
+        }
+      ],
+      "old_main_byte_exact": true
+    },
+    {
+      "file": "tests/unit/service/test_admin_composition.py",
+      "sha256": "ca3b3288d9c84e17fba24e9aa2093856a7fa5636350797aac7b1b29f8c6bd27d",
+      "reason": "Actual deferred compose_admin -> real production runtime/store -> server lifetime/factory binding.",
+      "run_selector": "tests/unit/service/test_admin_composition.py",
+      "functions": [
+        {
+          "selector": "tests/unit/service/test_admin_composition.py::test_core_writer_getter_returns_only_the_same_open_native_owner",
+          "literal_cases": 1,
+          "function_ast_sha256": "7a7b546293ab18e0d26ee784bf3057f9f6bab5ad05ca59cf750065568a9f32b6"
+        },
+        {
+          "selector": "tests/unit/service/test_admin_composition.py::test_factory_is_deferred_and_actual_server_owns_endpoint_without_closing_store",
+          "literal_cases": 1,
+          "function_ast_sha256": "70cf99dfa55dd4da31b776c5b894182aefdb86b6df8c918dc40c4ab4ba0028e6"
+        },
+        {
+          "selector": "tests/unit/service/test_admin_composition.py::test_composed_api_uses_real_rows_reads_and_audit_on_that_single_owner",
+          "literal_cases": 1,
+          "function_ast_sha256": "e7a869a047b6f3d0e88d04d06644d3f0b16c20722edc0a58f21131f6f6762585"
+        },
+        {
+          "selector": "tests/unit/service/test_admin_composition.py::test_production_ports_bind_same_unopened_runtime_to_deferred_factory",
+          "literal_cases": 1,
+          "function_ast_sha256": "2a3be70d38bd536f6d6aae99130b5efc09508a607a68455641e1829cac6db7b5"
+        },
+        {
+          "selector": "tests/unit/service/test_admin_composition.py::test_real_service_lifetime_closes_composed_server_before_same_store_on_every_path",
+          "literal_cases": 4,
+          "function_ast_sha256": "72f2b64aaae4552aaa370ce60399496b894246836bfb88fda2c7384cb1b7b242"
+        },
+        {
+          "selector": "tests/unit/service/test_admin_composition.py::test_uncomposed_live_stop_is_unavailable_before_audit",
+          "literal_cases": 1,
+          "function_ast_sha256": "993b0f7f1ac0f12c78676b99905fe6367607e041c27f8555202f7cb1ba499d65"
+        }
+      ],
+      "old_main_byte_exact": true
+    },
+    {
+      "file": "tests/unit/store/test_execution_runtime.py",
+      "sha256": "db62afbe56d6139a53870cb6322bfd2e1538ee1b5af0f7be299af559376e5944",
+      "reason": "Changed C constructor/close reached by real runtime; startup failure cleanup, native owner, same-file reopen/locks/close lifecycle.",
+      "run_selector": "tests/unit/store/test_execution_runtime.py",
+      "functions": [
+        {
+          "selector": "tests/unit/store/test_execution_runtime.py::test_actual_runtime_exposes_observed_schema_and_one_owner_for_existing_ports",
+          "literal_cases": 1,
+          "function_ast_sha256": "3deca5188543b8bae7e986b4e7c4646de9d6cceecac0a4a7f5866ed2091dcab3"
+        },
+        {
+          "selector": "tests/unit/store/test_execution_runtime.py::test_actual_journal_and_intent_data_survive_runtime_close_and_reopen",
+          "literal_cases": 1,
+          "function_ast_sha256": "d90a14365a7a42ed2f25e7b808255f9859fc97d78878e9980bb909c504d0bc1e"
+        },
+        {
+          "selector": "tests/unit/store/test_execution_runtime.py::test_competing_runtime_cannot_acquire_a_second_writer_and_closed_owner_releases_lock",
+          "literal_cases": 1,
+          "function_ast_sha256": "72d8f9fc2d04b1a9bc557b3c84f9b8bda570f1d4a0e5af4f6ee88206117de7e0"
+        },
+        {
+          "selector": "tests/unit/store/test_execution_runtime.py::test_paper_version_is_observed_only_after_explicit_same_home_full_open",
+          "literal_cases": 1,
+          "function_ast_sha256": "6bf291c83cbcb76feef0c18063d534ffcf9ff9f65562b0cb2b860c62921d4d61"
+        },
+        {
+          "selector": "tests/unit/store/test_execution_runtime.py::test_paper_foreign_home_refused_before_open",
+          "literal_cases": 1,
+          "function_ast_sha256": "0cab134a385fd0c907b025f135b38b1784d62dbc946b1789db32e1910284c080"
+        },
+        {
+          "selector": "tests/unit/store/test_execution_runtime.py::test_runtime_requires_explicit_native_positive_journal_wait_budget",
+          "literal_cases": 6,
+          "function_ast_sha256": "da7a64c9806551b5a5fc7b1516c0738efbd4458b5b4cd361992441aeb45fbc3c"
+        },
+        {
+          "selector": "tests/unit/store/test_execution_runtime.py::test_core_home_and_native_settings_are_checked_before_io",
+          "literal_cases": 5,
+          "function_ast_sha256": "f14dc11cbae3320b13feb293cd6a81c12759766573af3848a220a256dddc26f4"
+        },
+        {
+          "selector": "tests/unit/store/test_execution_runtime.py::test_recovery_wait_cannot_be_disabled_or_spoofed",
+          "literal_cases": 3,
+          "function_ast_sha256": "4cb0957d4df681af8d5a859e6c36cf1e4af4779229f545fb4ef170d4f8373137"
+        },
+        {
+          "selector": "tests/unit/store/test_execution_runtime.py::test_runtime_lifetime_rejects_reopen_and_never_exposes_ports_before_or_after",
+          "literal_cases": 1,
+          "function_ast_sha256": "543e26fe21b97ccd3579d7163184540a6e3a9dd058c4070676894a93c37f22ba"
+        },
+        {
+          "selector": "tests/unit/store/test_execution_runtime.py::test_startup_audit_failure_releases_actual_writer_without_publishing_runtime",
+          "literal_cases": 1,
+          "function_ast_sha256": "fc5585b032d7c39f2f3030ae0be6ed730bea2003824248e78a8ed2c5b131c8d0"
+        }
+      ],
+      "old_main_byte_exact": true
+    },
+    {
+      "file": "tests/unit/store/test_reader.py",
+      "sha256": "e1f566959126b5bab6690f54e95397346abeffa09d5d2da22432aec8eb6017b0",
+      "reason": "Changed A ReaderConnection defaults/query-only/authorizer/WAL/snapshot/untouched-file contracts.",
+      "run_selector": "tests/unit/store/test_reader.py",
+      "functions": [
+        {
+          "selector": "tests/unit/store/test_reader.py::test_reader_reads_what_the_writer_committed",
+          "literal_cases": 1,
+          "function_ast_sha256": "f9356b717f3d9bf798bba0aa730fc3765f66f699e88c22a4d7b8cf15ef29e628"
+        },
+        {
+          "selector": "tests/unit/store/test_reader.py::test_reader_does_not_see_uncommitted_rows",
+          "literal_cases": 1,
+          "function_ast_sha256": "fb9fef4a8fe44a05a439950bfea1682f1ad27493f57109cd93db988c75106e56"
+        },
+        {
+          "selector": "tests/unit/store/test_reader.py::test_snapshot_isolation_and_the_writer_is_never_blocked_by_a_reader",
+          "literal_cases": 1,
+          "function_ast_sha256": "af93715ef8fb7f4bb50687ded6a342f1b6d355cf697f621f304d0ae641d3c29b"
+        },
+        {
+          "selector": "tests/unit/store/test_reader.py::test_reader_refuses_everything_that_could_write_or_checkpoint",
+          "literal_cases": null,
+          "function_ast_sha256": "33c2b2c6b9ae60204581916c6898130fb53057e75b5efd505fcdd5d14625da3c"
+        },
+        {
+          "selector": "tests/unit/store/test_reader.py::test_reader_allows_plain_reads",
+          "literal_cases": null,
+          "function_ast_sha256": "3e759a2d147d5f52a2390fda0df6232ba4e541097459ac03a284527756768121"
+        },
+        {
+          "selector": "tests/unit/store/test_reader.py::test_refused_statements_leave_the_database_files_untouched",
+          "literal_cases": 1,
+          "function_ast_sha256": "e4cb2dc93e5267d9954e526ceed12f5ae97131e685ee31d9e1e9b1c2bd6a7276"
+        },
+        {
+          "selector": "tests/unit/store/test_reader.py::test_reader_verification_reports_a_healthy_state_and_can_fail",
+          "literal_cases": 1,
+          "function_ast_sha256": "c4d140b93731930eac54ab5333b79ae19b56de277f69a93ed54a799d39e9d980"
+        },
+        {
+          "selector": "tests/unit/store/test_reader.py::test_missing_database_is_refused_and_not_created",
+          "literal_cases": 1,
+          "function_ast_sha256": "95a04ae376f4a5d07e355ce7b80941f2c524933f99ca01ea5c928970571f49fb"
+        },
+        {
+          "selector": "tests/unit/store/test_reader.py::test_reader_refuses_a_database_that_is_not_in_wal_mode",
+          "literal_cases": 1,
+          "function_ast_sha256": "8a7d96821941469774281f691c0ddee3d963ed13bc5d43780e890ba6f758f681"
+        },
+        {
+          "selector": "tests/unit/store/test_reader.py::test_a_reader_without_any_writer_in_the_store_is_fine",
+          "literal_cases": 1,
+          "function_ast_sha256": "9863855c500dd33d406e6b0b497d60fb55459532904a6c62c47de7e52cd2aaee"
+        },
+        {
+          "selector": "tests/unit/store/test_reader.py::test_reader_is_read_only_at_the_file_level_without_authorizer_and_query_only",
+          "literal_cases": 1,
+          "function_ast_sha256": "a6f11aa163dc243f15d5c37b71143659e7c79b7632a3c427fa1109e8a9f3682d"
+        }
+      ],
+      "old_main_byte_exact": true
+    },
+    {
+      "file": "tests/unit/store/test_e4_audit.py",
+      "sha256": "148e6458352fd355296d9d4c2a77a6d16d7e23eddea081a53c1ecd5f91ae2bfb",
+      "reason": "Changed B default verify behavior and full existing hash/anchor/failure cleanup contracts.",
+      "run_selector": "tests/unit/store/test_e4_audit.py",
+      "functions": [
+        {
+          "selector": "tests/unit/store/test_e4_audit.py::test_audit_hash_uses_previous_raw_digest_and_exact_canonical_body",
+          "literal_cases": 1,
+          "function_ast_sha256": "865a038e4d79833c5117b471fb7cd8055a3d23b202898fb3076e97b01b635323"
+        },
+        {
+          "selector": "tests/unit/store/test_e4_audit.py::test_audit_triggers_and_authorizer_both_refuse_mutation",
+          "literal_cases": 2,
+          "function_ast_sha256": "92650f9c9ac0aed739493fec126242b29647c9fe396fa0488b8a08b40d9d28dc"
+        },
+        {
+          "selector": "tests/unit/store/test_e4_audit.py::test_gap_or_bad_payload_never_verifies",
+          "literal_cases": 1,
+          "function_ast_sha256": "bfc49f45e0d1abc66dd4473f33de952aaa8d31f06900a06c33788ca890eef611"
+        },
+        {
+          "selector": "tests/unit/store/test_e4_audit.py::test_tampered_head_row_body_or_hash_never_verifies",
+          "literal_cases": 2,
+          "function_ast_sha256": "86dc639c49f437be337040f75c85978a02bca134bee3be09c140411d688a1f17"
+        },
+        {
+          "selector": "tests/unit/store/test_e4_audit.py::test_paper_chain_is_separate_and_cannot_name_live",
+          "literal_cases": 1,
+          "function_ast_sha256": "1bb536b94405cf1f7ccbf942dcb7c56fbecdd1d25e274c9ffae5663c375bdb28"
+        },
+        {
+          "selector": "tests/unit/store/test_e4_audit.py::test_external_anchor_is_real_fsynced_bytes_bound_to_database_head",
+          "literal_cases": 1,
+          "function_ast_sha256": "2fa1f42f7f17db05e6284e4386bd678179f127495e143ea3cfe5a86a8559dc30"
+        },
+        {
+          "selector": "tests/unit/store/test_e4_audit.py::test_anchor_detects_a_swapped_database_history_and_writes_no_receipt",
+          "literal_cases": 1,
+          "function_ast_sha256": "5cfdd4d8d20b52c5e20b01efc8b92314f5775da5dd607ab594fd83ab4cb01144"
+        },
+        {
+          "selector": "tests/unit/store/test_e4_audit.py::test_anchor_refuses_symlink_and_partial_file_without_sql_ack",
+          "literal_cases": 1,
+          "function_ast_sha256": "e9212cac4553da1d612ac26840aafb3338faf4b8b8e2c107f8f6afd066c3a60c"
+        },
+        {
+          "selector": "tests/unit/store/test_e4_audit.py::test_anchor_primary_crash_survives_owned_cleanup_close_error",
+          "literal_cases": 2,
+          "function_ast_sha256": "d04af817e1ea424e89aaa2beec292dfa38c524a60ba81aca4fa7d5f725f0462f"
+        },
+        {
+          "selector": "tests/unit/store/test_e4_audit.py::test_anchor_directory_success_returns_still_owned_open_descriptor",
+          "literal_cases": 1,
+          "function_ast_sha256": "c0796daddf5351d82b4e23f7620434856563a2a844f9b5b703a41e859cef38fb"
+        },
+        {
+          "selector": "tests/unit/store/test_e4_audit.py::test_anchor_traversal_close_error_does_not_leak_new_child",
+          "literal_cases": 1,
+          "function_ast_sha256": "8cb409abb573886a5b4635898fc23dddce6926514d4265daa5b2696425927283"
+        }
+      ],
+      "old_main_byte_exact": true
+    },
+    {
+      "file": "tests/unit/store/test_e4_repositories.py",
+      "sha256": "c2234ac41a494864cbd602eba80d8bbb710f4772c8395f7a23a689dc8393633f",
+      "reason": "Writer default thread ownership/query-only/closed-refusal regressions affected by C constructor and close, without unrelated financial replay.",
+      "run_selector": null,
+      "functions": [
+        {
+          "selector": "tests/unit/store/test_e4_repositories.py::test_one_thread_owns_every_operation",
+          "literal_cases": 1,
+          "function_ast_sha256": "8716c50c94099292f674f3009801a6c7f834ef207b4cb44164d15c213895991b"
+        },
+        {
+          "selector": "tests/unit/store/test_e4_repositories.py::test_read_only_repository_uses_real_query_only_handle",
+          "literal_cases": 1,
+          "function_ast_sha256": "8056995e3b7872a3ba9bdd620be81cb8636eab5698e1cb22b48d1ae8f955c5ff"
+        },
+        {
+          "selector": "tests/unit/store/test_e4_repositories.py::test_closed_writer_refuses_queued_work",
+          "literal_cases": 1,
+          "function_ast_sha256": "1d629dca106e9f6db2a242e6b46124027b695f02ea062230a4d2b28c8edaac0d"
+        }
+      ],
+      "old_main_byte_exact": true
+    }
+  ],
+  "reserved_request_preflight": "PASS_literal_names_only_dynamic_pytest_collection_not_run",
+  "parametrize_inventory": [
+    {
+      "file": "tests/unit/service/test_admin_reads.py",
+      "line": 138,
+      "names": "fault"
+    },
+    {
+      "file": "tests/unit/service/test_admin_reads.py",
+      "line": 161,
+      "names": "bad"
+    },
+    {
+      "file": "tests/unit/service/test_admin_reads.py",
+      "line": 173,
+      "names": "bad"
+    },
+    {
+      "file": "tests/unit/service/test_admin_fills.py",
+      "line": 131,
+      "names": "fault"
+    },
+    {
+      "file": "tests/unit/service/test_admin_fills.py",
+      "line": 150,
+      "names": "bad"
+    },
+    {
+      "file": "tests/unit/service/test_admin_fills.py",
+      "line": 167,
+      "names": "book"
+    },
+    {
+      "file": "tests/unit/service/test_admin_journal.py",
+      "line": 104,
+      "names": "column"
+    },
+    {
+      "file": "tests/unit/service/test_admin_journal.py",
+      "line": 126,
+      "names": "field"
+    },
+    {
+      "file": "tests/unit/service/test_admin_journal.py",
+      "line": 141,
+      "names": "bad"
+    },
+    {
+      "file": "tests/unit/service/test_admin_composition.py",
+      "line": 200,
+      "names": "phase"
+    },
+    {
+      "file": "tests/unit/store/test_execution_runtime.py",
+      "line": 139,
+      "names": "timeout"
+    },
+    {
+      "file": "tests/unit/store/test_execution_runtime.py",
+      "line": 147,
+      "names": "which"
+    },
+    {
+      "file": "tests/unit/store/test_execution_runtime.py",
+      "line": 167,
+      "names": "wait"
+    },
+    {
+      "file": "tests/unit/store/test_reader.py",
+      "line": 122,
+      "names": "statement"
+    },
+    {
+      "file": "tests/unit/store/test_reader.py",
+      "line": 132,
+      "names": "statement"
+    },
+    {
+      "file": "tests/unit/store/test_e4_audit.py",
+      "line": 58,
+      "names": "statement"
+    },
+    {
+      "file": "tests/unit/store/test_e4_audit.py",
+      "line": 93,
+      "names": "column"
+    },
+    {
+      "file": "tests/unit/store/test_e4_audit.py",
+      "line": 245,
+      "names": "stage"
+    },
+    {
+      "file": "tests/unit/store/test_e4_repositories.py",
+      "line": 214,
+      "names": "kind"
+    },
+    {
+      "file": "tests/unit/store/test_e4_repositories.py",
+      "line": 217,
+      "names": "actor"
+    },
+    {
+      "file": "tests/unit/store/test_e4_repositories.py",
+      "line": 264,
+      "names": "value"
+    },
+    {
+      "file": "tests/unit/store/test_e4_repositories.py",
+      "line": 273,
+      "names": "envelope"
+    }
+  ],
+  "fixture_debt": [
+    {
+      "selector": "tests/unit/service/test_admin_reads.py::test_real_materialized_or_sql_failure_is_unavailable_without_write",
+      "line": 156,
+      "kind": "DIRECT_REPOSITORY_MISSING_MANDATORY_REGISTERED_BUDGET",
+      "disposition": "Do not add default6000 or change production API to preserve obsolete fixture. After actual failure only, Root may lease fixture to pass its existing explicit service budget into real repository; retain original refusal/data/no-write assertions."
+    },
+    {
+      "selector": "tests/unit/service/test_admin_reads.py::test_bounds_and_unsafe_request_are_refused",
+      "line": 165,
+      "kind": "DIRECT_REPOSITORY_MISSING_MANDATORY_REGISTERED_BUDGET",
+      "disposition": "Do not add default6000 or change production API to preserve obsolete fixture. After actual failure only, Root may lease fixture to pass its existing explicit service budget into real repository; retain original refusal/data/no-write assertions."
+    },
+    {
+      "selector": "tests/unit/service/test_admin_reads.py::test_uncomposed_and_closed_owner_never_claim_other_books",
+      "line": 183,
+      "kind": "DIRECT_REPOSITORY_MISSING_MANDATORY_REGISTERED_BUDGET",
+      "disposition": "Do not add default6000 or change production API to preserve obsolete fixture. After actual failure only, Root may lease fixture to pass its existing explicit service budget into real repository; retain original refusal/data/no-write assertions."
+    },
+    {
+      "selector": "tests/unit/service/test_admin_reads.py::test_full_frame_cap_refuses_actual_large_safe_order_rows",
+      "line": 197,
+      "kind": "DIRECT_REPOSITORY_MISSING_MANDATORY_REGISTERED_BUDGET",
+      "disposition": "Do not add default6000 or change production API to preserve obsolete fixture. After actual failure only, Root may lease fixture to pass its existing explicit service budget into real repository; retain original refusal/data/no-write assertions."
+    },
+    {
+      "selector": "tests/unit/service/test_admin_fills.py::test_corrupt_or_unsafe_actual_fill_refuses_without_further_write",
+      "line": 145,
+      "kind": "DIRECT_REPOSITORY_MISSING_MANDATORY_REGISTERED_BUDGET",
+      "disposition": "Do not add default6000 or change production API to preserve obsolete fixture. After actual failure only, Root may lease fixture to pass its existing explicit service budget into real repository; retain original refusal/data/no-write assertions."
+    },
+    {
+      "selector": "tests/unit/service/test_admin_fills.py::test_fill_bounds_and_unsafe_copied_request_are_refused",
+      "line": 156,
+      "kind": "DIRECT_REPOSITORY_MISSING_MANDATORY_REGISTERED_BUDGET",
+      "disposition": "Do not add default6000 or change production API to preserve obsolete fixture. After actual failure only, Root may lease fixture to pass its existing explicit service budget into real repository; retain original refusal/data/no-write assertions."
+    },
+    {
+      "selector": "tests/unit/service/test_admin_fills.py::test_other_book_is_not_redirected_to_core_or_paper_store",
+      "line": 175,
+      "kind": "DIRECT_REPOSITORY_MISSING_MANDATORY_REGISTERED_BUDGET",
+      "disposition": "Do not add default6000 or change production API to preserve obsolete fixture. After actual failure only, Root may lease fixture to pass its existing explicit service budget into real repository; retain original refusal/data/no-write assertions."
+    },
+    {
+      "selector": "tests/unit/service/test_admin_fills.py::test_full_frame_cap_refuses_real_large_safe_fills_without_truncation",
+      "line": 237,
+      "kind": "DIRECT_REPOSITORY_MISSING_MANDATORY_REGISTERED_BUDGET",
+      "disposition": "Do not add default6000 or change production API to preserve obsolete fixture. After actual failure only, Root may lease fixture to pass its existing explicit service budget into real repository; retain original refusal/data/no-write assertions."
+    },
+    {
+      "selector": "tests/unit/service/test_admin_journal.py::test_journal_native_bounds_and_unsafe_request_copy_refuse_without_write",
+      "line": 147,
+      "kind": "DIRECT_REPOSITORY_MISSING_MANDATORY_REGISTERED_BUDGET",
+      "disposition": "Do not add default6000 or change production API to preserve obsolete fixture. After actual failure only, Root may lease fixture to pass its existing explicit service budget into real repository; retain original refusal/data/no-write assertions."
+    },
+    {
+      "selector": "tests/unit/service/test_admin_journal.py::test_full_frame_cap_never_truncates_actual_large_safe_metadata",
+      "line": 168,
+      "kind": "DIRECT_REPOSITORY_MISSING_MANDATORY_REGISTERED_BUDGET",
+      "disposition": "Do not add default6000 or change production API to preserve obsolete fixture. After actual failure only, Root may lease fixture to pass its existing explicit service budget into real repository; retain original refusal/data/no-write assertions."
+    },
+    {
+      "selector": "tests/unit/service/test_admin_reads.py::test_read_wait_budget_and_cancellation_do_not_turn_late_reads_into_writes",
+      "kind": "OLD_BLOCKED_WRITER_IMPLIES_READ_BLOCKS_ASSUMPTION",
+      "disposition": "Actual writer can now be blocked while independent reader succeeds: old pending/timeout oracle may legitimately fail. Preserve failure before any change. A future Root lease should gate actual reader SQL and retain timeout/cancel/zero-write oracles, real SQLite results, safe finally release and reaping. No tiny writer preflight hop to satisfy old implementation assumption."
+    },
+    {
+      "selector": "tests/unit/service/test_admin_fills.py::test_fill_timeout_and_cancellation_leave_single_writer_read_without_effect",
+      "kind": "OLD_BLOCKED_WRITER_IMPLIES_READ_BLOCKS_ASSUMPTION",
+      "disposition": "Actual writer can now be blocked while independent reader succeeds: old pending/timeout oracle may legitimately fail. Preserve failure before any change. A future Root lease should gate actual reader SQL and retain timeout/cancel/zero-write oracles, real SQLite results, safe finally release and reaping. No tiny writer preflight hop to satisfy old implementation assumption."
+    }
+  ],
+  "new_scope_already_active": "Root actual D10 ARM92652/x8620099; do not duplicate those runs. Existing producer focused proof remains source-bound and reusable; old regression selection is newly affected input qualification, not whole gate.",
+  "selectors": [
+    "tests/unit/service/test_admin_reads.py",
+    "tests/unit/service/test_admin_fills.py",
+    "tests/unit/service/test_admin_journal.py",
+    "tests/unit/service/test_admin_composition.py",
+    "tests/unit/store/test_execution_runtime.py",
+    "tests/unit/store/test_reader.py",
+    "tests/unit/store/test_e4_audit.py",
+    "tests/unit/store/test_e4_repositories.py::test_one_thread_owns_every_operation",
+    "tests/unit/store/test_e4_repositories.py::test_read_only_repository_uses_real_query_only_handle",
+    "tests/unit/store/test_e4_repositories.py::test_closed_writer_refuses_queued_work"
+  ],
+  "baseline_authority": "Root retained actual old-D+ABC baseline d6748/native1FAIL eebeb605 DB_WRITE_FAILED at real journal500, archive2052/e523/sourceheld/cleanuptrue. This is genuine causality, not missing API. Helpers gate actual delegated SQL and use fresh real DB; fixture data is synthetic and no favourable result is supplied.",
+  "governance": "No fixture modifications authorized by this report. Root precise edit lease AFTER observed concrete failure; all original payload/assertions preserved or explicit justified oracle disposition, no timeout expansion/default6000/assertion drop. Full authoritative47k gates and integrated ALL-source batch review remain required; these selectors do not close phase.",
+  "old_main_comparison_ref": "c62e8806f3abcd22de854f63b095d983bc9582c8",
+  "product_input_matrix": [
+    {
+      "path": "src/trader/store/connection.py",
+      "assembly_sha256": "6835586f2780c33ef2db2aa4d5835f4f69845235b035e72e5ba72bd7f35e28a5",
+      "main_sha256": "9afb2c6047e85165ad2d3a94f7fd70a369ec3707b7e1666eb999cfbbf22db68f",
+      "unchanged": false
+    },
+    {
+      "path": "src/trader/store/audit_db.py",
+      "assembly_sha256": "6371cad4931b0045310954a8733e0462e4c584a4e6acded311f273d286e19554",
+      "main_sha256": "d0cd6a3100e8a5523a812dc96ac35555c92f99653a9987d2ec2c64f3b17e1df5",
+      "unchanged": false
+    },
+    {
+      "path": "src/trader/store/reader_thread.py",
+      "assembly_sha256": "2f18cba21292d32efb0db1c73736ef4d1ac19c1ae062342a955db6df1b789ad8",
+      "main_sha256": null,
+      "unchanged": false
+    },
+    {
+      "path": "src/trader/store/writer_thread.py",
+      "assembly_sha256": "e0eaba7ce565231880c49a37715877a379cdd402959d89da9f5a9e7e1bc9aeff",
+      "main_sha256": "f2220c640c3e935731ce78ac45b12288583648f1e4ca66f045ddf29a1221ee56",
+      "unchanged": false
+    },
+    {
+      "path": "src/trader/store/repos/admin.py",
+      "assembly_sha256": "ac198b68ea3205e3bbc864a6ec7a4f5356b4d52bc70d1896ae149d9d66809e76",
+      "main_sha256": "20307aa31d61adbb5cc3849fff05444eaca143a188a58d1c8f1b6c8aecd03705",
+      "unchanged": false
+    },
+    {
+      "path": "src/trader/sys/service/admin_reads.py",
+      "assembly_sha256": "f20bd9ec4e22188d3977668fc3d4b1d33c3414778a8d978dfdfefb586eff2b00",
+      "main_sha256": "790988c48e57020c31d824004764f68bf3ab0839d529391e3078658b72cab2f4",
+      "unchanged": false
+    },
+    {
+      "path": "src/trader/store/runtime.py",
+      "assembly_sha256": "f1723706fdeaae1bfff32002ce7102182ac9414ae41bc9d22a913cb43de94609",
+      "main_sha256": "f1723706fdeaae1bfff32002ce7102182ac9414ae41bc9d22a913cb43de94609",
+      "unchanged": true
+    },
+    {
+      "path": "src/trader/sys/service/admin_composition.py",
+      "assembly_sha256": "fc173832dcc1ed2296ce6e32b91648ece375338c6d84cb287122abfe8990c4bd",
+      "main_sha256": "fc173832dcc1ed2296ce6e32b91648ece375338c6d84cb287122abfe8990c4bd",
+      "unchanged": true
+    },
+    {
+      "path": "src/trader/sys/service/production_ports.py",
+      "assembly_sha256": "a3409be1455081d24b356b193817a15fa0fa76eb47e7906bd445b586b74d66ec",
+      "main_sha256": "a3409be1455081d24b356b193817a15fa0fa76eb47e7906bd445b586b74d66ec",
+      "unchanged": true
+    },
+    {
+      "path": "pyproject.toml",
+      "assembly_sha256": "ce01fa674d0aaeaeabf70686ed79059981547f4b208a4de8b149c80662582ee6",
+      "main_sha256": "ce01fa674d0aaeaeabf70686ed79059981547f4b208a4de8b149c80662582ee6",
+      "unchanged": true
+    },
+    {
+      "path": "deps/locks/core.lock",
+      "assembly_sha256": "430a88488e50f694aed8a89d4af9793e9d4769261858aea30cce881dfeb15e88",
+      "main_sha256": "430a88488e50f694aed8a89d4af9793e9d4769261858aea30cce881dfeb15e88",
+      "unchanged": true
+    },
+    {
+      "path": "requirements-dev.lock",
+      "assembly_sha256": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46",
+      "main_sha256": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46",
+      "unchanged": true
+    }
+  ],
+  "historical_preflight_failure": "Initial optional package-input query guessed nonexistent uv.lock; aborted before report write. Corrected to actual tracked deps/locks/core.lock and requirements-dev.lock. No tests run."
+}

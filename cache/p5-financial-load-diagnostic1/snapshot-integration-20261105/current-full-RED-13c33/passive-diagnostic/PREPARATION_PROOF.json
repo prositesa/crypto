@@ -1,0 +1,53 @@
+{
+  "claim": "693b3aa37 verified ancestor origin/main before preparation",
+  "head": "13c330c6b04b69fc4c7252c5b959cb9551e11e57",
+  "original_files": 2049,
+  "overlay_files": 2050,
+  "all_original_files_byte_exact": true,
+  "plugin_byte_exact_reused": true,
+  "plugin_sha256": "198cda68aad6905b2c08cdea512a8e28a79def595b0dd97840a5e5f66576476e",
+  "plugin_original_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-GATE-TIMEOUT-LEG-B-CONTEXT-DIAGNOSTIC-V2\\source\\scripts\\uid_failure_context_diag.py",
+  "template_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\run_gate_timeout_context_diag_leg_b_v2.py",
+  "template_sha256": "b9dfe399072492a8bd5c26336c3734127427cdc543ae55835f240adcd120262d",
+  "source_zip_sha256": "ca4efaef076c194d49aa7ef3ec1e0da695d48256ace48bdab24b0ebc6c332696",
+  "manifest_sha256": "10f09466c5015c856b29de54c42a3c2ee2d81cc47f1ccb710110fb726ba06f86",
+  "runners": {
+    "A": {
+      "sha256": "fdf17acccf6be0d0b3ea3ba8279f6b1dc88e75068a0c4f7fee3a2ffa195b5461",
+      "selectors": [
+        "tests/unit/execution/test_native_oms_outcome.py::test_terminal_outcome_closes_the_sent_dispatch_and_unknown_keeps_it_open[REJECTED-REJECTED-dispatch0]"
+      ],
+      "one_checked_subprocess_no_retry": true,
+      "source_manifest_zip_prepost_guards": true,
+      "literal_AST_reserved_preflight": "PASS",
+      "planned_argv": [
+        "C:/Python314/python.exe",
+        "-I",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-financial-load-diagnostic1\\snapshot-integration-20261105\\current-full-RED-13c33\\passive-diagnostic\\run_leg_a.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-financial-load-diagnostic1\\snapshot-integration-20261105\\current-full-RED-13c33\\passive-diagnostic\\archive",
+        "P5-SNAPSHOT-13C33-PASSIVE-A",
+        "tests/unit/execution/test_native_oms_outcome.py::test_terminal_outcome_closes_the_sent_dispatch_and_unknown_keeps_it_open[REJECTED-REJECTED-dispatch0]"
+      ]
+    },
+    "B": {
+      "sha256": "3bb3790ed90ac032514c56557b0d0650a52613fd71b80978fcbc72e6542b2891",
+      "selectors": [
+        "tests/safebox/gate/test_si5c_system.py::test_halt_and_venue_stop_work_while_2000_connections_arrive",
+        "tests/unit/execution/test_native_oms_outcome.py::test_restart_recovers_financial_fill_and_original_effects_without_fresh_authority"
+      ],
+      "one_checked_subprocess_no_retry": true,
+      "source_manifest_zip_prepost_guards": true,
+      "literal_AST_reserved_preflight": "PASS",
+      "planned_argv": [
+        "C:/Python314/python.exe",
+        "-I",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-financial-load-diagnostic1\\snapshot-integration-20261105\\current-full-RED-13c33\\passive-diagnostic\\run_leg_b.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-financial-load-diagnostic1\\snapshot-integration-20261105\\current-full-RED-13c33\\passive-diagnostic\\archive",
+        "P5-SNAPSHOT-13C33-PASSIVE-B",
+        "tests/safebox/gate/test_si5c_system.py::test_halt_and_venue_stop_work_while_2000_connections_arrive",
+        "tests/unit/execution/test_native_oms_outcome.py::test_restart_recovers_financial_fill_and_original_effects_without_fresh_authority"
+      ]
+    }
+  },
+  "status": "PREPARED_ONLY_NOT_EXECUTED_DIAGNOSTIC_UNQUALIFIED"
+}

@@ -1,0 +1,30 @@
+{
+  "CAS": {
+    "tests/security/test_h3_control_gaps.py": {
+      "candidate_pin_exact": true,
+      "canonical_original_CAS": true
+    },
+    "tests/security/test_live_unreachable.py": {
+      "candidate_pin_exact": true,
+      "canonical_original_CAS": true
+    },
+    "tests/architecture/rules/exec_static.py": {
+      "candidate_pin_exact": true,
+      "canonical_original_CAS": true
+    },
+    "src/trader/adapters/base/transport/constants.py": {
+      "candidate_pin_exact": true,
+      "canonical_original_CAS": true
+    }
+  },
+  "frozen_artifacts_exact": true,
+  "deterministic_mismatch": {
+    "old_count": 14,
+    "new_count": 16,
+    "difference": [
+      "batch-orders",
+      "batchorder"
+    ],
+    "test": "tests/security/test_write_path_confinement.py::test_the_refused_bulk_names_are_pinned_without_a_grant"
+  }
+}

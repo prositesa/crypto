@@ -452,6 +452,24 @@ class OwnedPty:
                 self._fd = -1
 
 
+async def _join(task: asyncio.Task[None]) -> bool:
+    """Wait until ``task`` is done without ever forwarding this caller's cancellation into it.
+
+    ``asyncio.gather`` cancels its children when the awaiting caller is cancelled (a shutdown
+    cancels every connection task), which interrupted the relay's mandatory cleanup and held
+    the shared helper and the provider lease. ``asyncio.wait`` neither cancels the task nor
+    raises its outcome (a relay cancelled before it started included). True when the caller
+    was cancelled meanwhile; the caller re-raises that cancellation after its bookkeeping.
+    """
+    cancelled = False
+    while not task.done():
+        try:
+            await asyncio.wait((task,))
+        except asyncio.CancelledError:
+            cancelled = True
+    return cancelled
+
+
 @dataclass(slots=True, repr=False)
 class _Session:
     profile: LaunchProfile
@@ -553,7 +571,15 @@ class SignInRelay:
             raise SignInError("sign-in metadata unavailable")
         data = code_bytes(code, row)
         async with item.input_lock:
-            if item.state in FINAL_RELAY_STATES or not item.waiting or item.process is None:
+            # The final event follows the cleanup receipt, so during the relay's own cleanup
+            # (refusal, IDLE/TTL expiry or exit) the state can still read WAITING_USER. No
+            # input may reach a prompt the relay already refused or abandoned.
+            if (
+                item.cleaning
+                or item.state in FINAL_RELAY_STATES
+                or not item.waiting
+                or item.process is None
+            ):
                 raise SignInError("sign-in is not awaiting code")
             if item.attempts >= _MAX_ATTEMPTS:
                 await self.cancel(
@@ -581,6 +607,7 @@ class SignInRelay:
         item = self._owned(profile, session_id, peer)
         if reason is RelayReason.ATTEMPTS_EXHAUSTED:
             item.cancel_reason = reason
+        caller_cancelled = False
         if item.task is not None and not item.task.done():
             if not item.running and not item.released:
                 item.ring.clear()
@@ -593,7 +620,9 @@ class SignInRelay:
             # and the provider lease. All control sockets wait for the same task/receipt.
             if item.task.cancelling() == 0 and not item.cleaning:
                 item.task.cancel()
-            await asyncio.gather(item.task, return_exceptions=True)
+            # A handler cancelled while it waits (a shutdown cancels every connection task)
+            # still waits for that receipt and never forwards its cancellation into it.
+            caller_cancelled = await _join(item.task)
         if item.last_event is None or item.last_event.state not in FINAL_RELAY_STATES:
             state = (
                 RelayState.FAILED
@@ -601,16 +630,24 @@ class SignInRelay:
                 else (RelayState.CANCELLED)
             )
             self._emit(item, RelayEvent(session_id, state, reason=reason))
+        if caller_cancelled:
+            raise asyncio.CancelledError
         return item.last_event or RelayEvent(session_id, RelayState.CANCELLED, reason=reason)
 
     async def forget(self, profile: LaunchProfile, session_id: str, *, peer: PeerIdentity) -> None:
         item = self._owned(profile, session_id, peer)
-        await self.cancel(profile, session_id, peer=peer)
-        if (
-            item.last_event is not None
-            and item.last_event.reason is not RelayReason.CLEANUP_REFUSED
-        ):
-            self._sessions.pop(session_id)
+        try:
+            await self.cancel(profile, session_id, peer=peer)
+        finally:
+            # Also when this disconnect handler was cancelled while it waited: a session whose
+            # cleanup is confirmed is forgotten; an unconfirmed cleanup keeps it (and its hold).
+            final = item.last_event
+            if (
+                final is not None
+                and final.state in FINAL_RELAY_STATES
+                and final.reason is not RelayReason.CLEANUP_REFUSED
+            ):
+                self._sessions.pop(session_id, None)
 
     def _screen(  # noqa: PLR0911 -- closed refusal precedence before challenge projection
         self, item: _Session, *, eof: bool = False

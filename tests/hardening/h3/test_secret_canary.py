@@ -7,7 +7,9 @@ core is keyless). Written by an adversary who did not write the code under test.
 
 The canaries are synthetic, unique strings (no real key exists anywhere in these tests):
 ``CANARY_SECRET`` as the HMAC secret, ``CANARY_API`` as the API key id, ``CANARY_PHRASE`` as the
-OKX passphrase. The secret is also looked for in hex, base64 and percent-encoded form.
+OKX passphrase. Each is also looked for in hex (both cases), percent-encoded form and standard and
+URL-safe base64 at all three byte alignments (the stable middle of base64(pad + canary) for 0, 1
+and 2 bytes of padding), so a canary journaled inside a longer encoded blob is found too.
 
 What is driven, vault-free:
 * the four SafeBox signers through the gate's own ``sign_request`` (requests from the real
@@ -22,12 +24,25 @@ What is driven, vault-free:
 * core's keyless write path (BinanceTradeFace through a spy gate) with the canaries planted in the
   environment and echoed by the venue: the gate frames, the request hash the dispatch row
   binds (gate_request_sha256, E4) and the core results;
-* core's legacy READ signer (frozen pre-E7 debt): the signed request's text forms and refusals.
+* core's legacy READ signer (frozen pre-E7 debt): the signed request's text forms and refusals;
+* the Q-SI3-1/A3 interim keyed path: ctl ``exchange status`` signing its GET reads with the
+  program's own vault key, through a -2015 answer that echoes the key id, a signature rejection
+  and a READ transport fault (stdout, stderr, the fd-level output, caplog DEBUG);
+* Recon over gate.read answers that echo the API key (the ReconPass and every row it adopts);
+* emergency mode with the canaries in its environment (its JsonLog lines and every file it
+  writes, the EmergencyJournal included).
 
-Not covered here, and why: core's journal and audit rows and the ReconReport receive no key input
-at all (core is keyless: no vault, no signer, no API key id), so the key canary has no path into
-them; their only text input from a venue is the classified outcome, which holds no free text
-(ClassifiedOutcome: class, rule, status, code). The vault-backed KeyManager path is the SI4 suite's.
+Output is captured at the file-descriptor level (capfd), so a handler holding a stream opened
+before the test is still seen. Core's durable audit rows hold no key input on these paths (core is
+keyless apart from the A3 interim vault, which only ctl reads); the vault-backed KeyManager itself
+is the SI4 suite's.
+
+Product finding (signer owner, not fixed here: tests only): core's legacy RequestSigner raises
+SigningRefusedError ``from None`` INSIDE its ``except`` block (signing.py ``_timestamp_ms``), so
+``__suppress_context__`` hides the estimator's exception from the standard renderers but
+``__context__`` still holds it; a renderer that walks ``__context__`` without honouring
+``__suppress_context__`` would print whatever the estimator put in its text. The fix is to raise
+after leaving the ``except`` block. The test below pins what the standard renderers show.
 """
 
 import asyncio
@@ -47,6 +62,13 @@ from urllib.parse import quote
 import pytest
 from pydantic import ValidationError
 
+from tests.contract.venue.fixtures import world as fake_binance_world
+from tests.hardening.h3.test_write_paths import (
+    STATUS,
+    CtlWorld,
+    emergency_bootstrap,
+    run_emergency,
+)
 from tests.safebox.allowlist_samples import SAMPLES
 from tests.safebox.gate.fakes import (
     BOOT_A,
@@ -68,14 +90,21 @@ from tests.safebox.gate.loopback import (
     json_answer,
     make_certs,
 )
+from tests.unit.adapters.binance.test_recon_reads import LISTING
+from tests.unit.adapters.binance.test_recon_reads import sent as sent_answer
 from tests.unit.adapters.binance.test_trade_face import GateData, declared, expected_order, rig
 from tests.unit.execution.test_venue_models import order
+from tests.unit.recon.test_recon_fakebinance import Belief, Corrected, ReadOnlyGate
 from trader.adapters.base.sbox_client import ChannelFailureError, ChannelPhase, request_frame
+from trader.adapters.base.sbox_verbs import GateReadRequest
 from trader.adapters.base.transport.hmac_key import HmacOutput, HmacSha256Key
 from trader.adapters.base.transport.model import HttpRequest
 from trader.adapters.base.transport.secret import Secret as CoreSecret
 from trader.adapters.base.transport.signing import RequestSigner
 from trader.adapters.base.transport.signing import SigningRefusedError as CoreSigningRefusedError
+from trader.adapters.binance.recon_reads import BinanceReconReads
+from trader.recon.recon import Recon, ReconKeys
+from trader_domain.contract_family import ContractVenue
 from trader_domain.guard_wire import (
     GateOutcome,
     GateOutcomeKind,
@@ -83,6 +112,9 @@ from trader_domain.guard_wire import (
     WriteRequest,
     encode,
 )
+from trader_domain.risk_intent import RiskBook
+from trader_domain.venue_models import VenueScope
+from trader_domain.venues import VenueId
 from trader_safebox import venues, wire
 from trader_safebox.gate.conn import encode_reply
 from trader_safebox.gate.http import Connector, rehearsal_origins
@@ -100,14 +132,30 @@ from trader_safebox.wire import Venue
 CANARY_SECRET: Final = b"H3CANARYsecret-5b1f0e9d7c3a"
 CANARY_API: Final = "H3CANARYapikey5b1f0e9d7c3a01"
 CANARY_PHRASE: Final = "H3CANARYphrase5b1f0e9d"
-SECRET_FORMS: Final = (
-    CANARY_SECRET.decode("utf-8"),
-    CANARY_SECRET.hex(),
-    base64.b64encode(CANARY_SECRET).decode("utf-8"),
-    base64.urlsafe_b64encode(CANARY_SECRET).decode("utf-8"),
-    quote(CANARY_SECRET.decode("utf-8"), safe=""),
+_B64_GROUP: Final = 3
+_B64_CHARS: Final = 4
+
+
+def encoded_forms(value: bytes) -> tuple[str, ...]:
+    """The value raw, in hex (both cases), percent-encoded, and the stable middle of its standard
+    and URL-safe base64 at each of the three alignments it can take inside a longer blob."""
+    text = value.decode("utf-8")
+    forms = {text, value.hex(), value.hex().upper(), quote(text, safe="")}
+    for pad in range(_B64_GROUP):
+        first = -(-pad // _B64_GROUP)  # the first 3-byte group made of canary bytes only
+        last = (pad + len(value)) // _B64_GROUP  # one past the last such group
+        for encoder in (base64.b64encode, base64.urlsafe_b64encode):
+            encoded = encoder(bytes(pad) + value).decode("ascii")
+            forms.add(encoded[_B64_CHARS * first : _B64_CHARS * last])
+    return tuple(sorted(form for form in forms if form))
+
+
+SECRET_FORMS: Final = encoded_forms(CANARY_SECRET)
+ALL_CANARIES: Final = (
+    *SECRET_FORMS,
+    *encoded_forms(CANARY_API.encode("utf-8")),
+    *encoded_forms(CANARY_PHRASE.encode("utf-8")),
 )
-ALL_CANARIES: Final = (*SECRET_FORMS, CANARY_API, CANARY_PHRASE)
 ENVIRONMENT: Final[Mapping[str, str]] = MappingProxyType(
     {
         "BINANCE_API_KEY": CANARY_API,
@@ -151,14 +199,16 @@ def _assert_absent(where: str, data: str | bytes, canaries: tuple[str, ...] = AL
 
 
 def _assert_logs_and_output_clean(
-    caplog: pytest.LogCaptureFixture, capsys: pytest.CaptureFixture[str]
+    caplog: pytest.LogCaptureFixture,
+    capfd: pytest.CaptureFixture[str],
+    canaries: tuple[str, ...] = ALL_CANARIES,
 ) -> None:
-    _assert_absent("caplog", caplog.text)
+    _assert_absent("caplog", caplog.text, canaries)
     for record in caplog.records:
-        _assert_absent("log record", record.getMessage() + repr(record.args))
-    out, err = capsys.readouterr()
-    _assert_absent("stdout", out)
-    _assert_absent("stderr", err)
+        _assert_absent("log record", record.getMessage() + repr(record.args), canaries)
+    out, err = capfd.readouterr()
+    _assert_absent("stdout (fd 1)", out, canaries)
+    _assert_absent("stderr (fd 2)", err, canaries)
 
 
 def _key(*, phrase: bool) -> HmacSigningKey:
@@ -235,7 +285,7 @@ def _locals_text(error: BaseException) -> str:
 
 @pytest.mark.parametrize("venue", list(Venue))
 def test_each_safe_box_signer_keeps_the_canary_inside_its_auth_header(
-    venue: Venue, caplog: pytest.LogCaptureFixture, capsys: pytest.CaptureFixture[str]
+    venue: Venue, caplog: pytest.LogCaptureFixture, capfd: pytest.CaptureFixture[str]
 ) -> None:
     caplog.set_level(logging.DEBUG)
     key = _key(phrase=venue is Venue.OKX)
@@ -252,7 +302,7 @@ def test_each_safe_box_signer_keeps_the_canary_inside_its_auth_header(
                 _assert_absent("a copy refusal", text)
     finally:
         key.close()
-    _assert_logs_and_output_clean(caplog, capsys)
+    _assert_logs_and_output_clean(caplog, capfd)
 
 
 def _preset_signature() -> object:
@@ -299,7 +349,7 @@ FAILURES: Final[Mapping[str, tuple[Callable[[], object], type[BaseException]]]] 
 
 @pytest.mark.parametrize("case", sorted(FAILURES))
 def test_signer_and_key_refusals_carry_no_canary(
-    case: str, caplog: pytest.LogCaptureFixture, capsys: pytest.CaptureFixture[str]
+    case: str, caplog: pytest.LogCaptureFixture, capfd: pytest.CaptureFixture[str]
 ) -> None:
     caplog.set_level(logging.DEBUG)
     action, expected = FAILURES[case]
@@ -308,7 +358,7 @@ def test_signer_and_key_refusals_carry_no_canary(
     for text in _exception_texts(refused.value):
         _assert_absent("the exception text or chain", text)
     _assert_absent("a traceback rendered with locals", _locals_text(refused.value), SECRET_FORMS)
-    _assert_logs_and_output_clean(caplog, capsys)
+    _assert_logs_and_output_clean(caplog, capfd)
 
 
 # --- the real gate.write over the TLS loopback fake -----------------------------------------
@@ -407,7 +457,7 @@ def test_the_gate_write_path_never_journals_logs_or_answers_a_canary(
     certs: Certs,
     canary_keys: StaticKeys,
     caplog: pytest.LogCaptureFixture,
-    capsys: pytest.CaptureFixture[str],
+    capfd: pytest.CaptureFixture[str],
 ) -> None:
     caplog.set_level(logging.DEBUG)
     exchange = _Venue()
@@ -478,7 +528,7 @@ def test_the_gate_write_path_never_journals_logs_or_answers_a_canary(
     for outcome in outcomes:
         _assert_absent("the gate reply", encode_reply(outcome))
         _assert_absent("the gate outcome", repr(outcome))
-    _assert_logs_and_output_clean(caplog, capsys)
+    _assert_logs_and_output_clean(caplog, capfd)
 
 
 # --- core: keyless, with the canary planted in its environment and echoed by the venue --------
@@ -507,7 +557,7 @@ def test_core_write_path_holds_no_canary_from_its_environment_or_the_venue(
     answer: str,
     monkeypatch: pytest.MonkeyPatch,
     caplog: pytest.LogCaptureFixture,
-    capsys: pytest.CaptureFixture[str],
+    capfd: pytest.CaptureFixture[str],
 ) -> None:
     caplog.set_level(logging.DEBUG)
     for name, value in ENVIRONMENT.items():
@@ -526,10 +576,13 @@ def test_core_write_path_holds_no_canary_from_its_environment_or_the_venue(
         digest = hashlib.sha256(encode(sent)).hexdigest()
         assert data.contexts.value is not None
         assert digest == data.contexts.value.gate_request_sha256  # the dispatch row's hash
-        _assert_absent("the request hash", digest)
+    # The dispatch row stores the digest, never the frame or a header (E4 request_hash).
+    _assert_absent("the persisted dispatch context", repr(data.contexts.value))
+    for part in (data.registry, data.rates):
+        _assert_absent("the rig's registry and rate rows", repr(getattr(part, "__dict__", part)))
     _assert_absent("the core venue result", repr(result))
     _assert_absent("the classified outcome", repr(result.outcome))
-    _assert_logs_and_output_clean(caplog, capsys)
+    _assert_logs_and_output_clean(caplog, capfd)
 
 
 # --- core's legacy READ signer (frozen pre-E7 debt) -------------------------------------------
@@ -577,7 +630,7 @@ def _preset_parameter() -> CoreSigningRefusedError:
 
 
 def test_core_legacy_read_signer_never_renders_the_canary(
-    caplog: pytest.LogCaptureFixture, capsys: pytest.CaptureFixture[str]
+    caplog: pytest.LogCaptureFixture, capfd: pytest.CaptureFixture[str]
 ) -> None:
     caplog.set_level(logging.DEBUG)
     signed = _core_signer(_ExchangeClock()).sign(_read())
@@ -590,6 +643,8 @@ def test_core_legacy_read_signer_never_renders_the_canary(
     _assert_absent("the signed read headers", repr(signed.headers))
     clock_down = _clock_down()
     assert clock_down.__cause__ is None
+    # The standard renderers honour this; __context__ itself still holds the estimator's
+    # exception (the product finding of the module docstring, reported to the signer owner).
     assert clock_down.__suppress_context__ is True
     for error in (clock_down, _preset_parameter()):
         for text in _exception_texts(error):
@@ -599,4 +654,99 @@ def test_core_legacy_read_signer_never_renders_the_canary(
         _read().with_headers((("X-MBX-APIKEY", CoreSecret(CANARY_API + "\r\nX-Injected: 1")),))
     for text in _exception_texts(injected.value):
         _assert_absent("a refused header value", text)
-    _assert_logs_and_output_clean(caplog, capsys)
+    _assert_logs_and_output_clean(caplog, capfd)
+
+
+# --- the A3 interim keyed path: ctl exchange status signs GET reads with its own vault key -----
+
+
+@pytest.mark.parametrize("answer", ["venue-echo", "signature-rejected", "read-fault"])
+def test_ctl_status_keyed_reads_never_print_the_key_id_on_any_failure(
+    answer: str,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+    capfd: pytest.CaptureFixture[str],
+) -> None:
+    caplog.set_level(logging.DEBUG)
+    world = CtlWorld(monkeypatch, fault_signed=answer == "read-fault")
+    key_id = world.api_key_id
+    if answer == "venue-echo":
+        message = f"Invalid API-key, IP, or permissions for action: {key_id}"
+        world.exchange.refuse_signed = (401, {"code": -2015, "msg": message})
+    elif answer == "signature-rejected":
+        world.exchange.refuse_signed = (401, {"code": -1022, "msg": "Signature is not valid."})
+    code = world.run(*STATUS)
+    assert isinstance(code, int)
+    assert [row for row in world.log.rows if row.signed]  # the keyed reads were attempted
+    canaries = (*encoded_forms(key_id.encode("utf-8")), *ALL_CANARIES)
+    _assert_absent("ctl stdout", world.out.getvalue(), canaries)
+    _assert_absent("ctl stderr", world.err.getvalue(), canaries)
+    _assert_logs_and_output_clean(caplog, capfd, canaries)
+
+
+# --- Recon over gate.read answers that echo the API key -------------------------------------
+
+
+class _EchoReads(ReadOnlyGate):
+    """gate.read answering every read 401 with a venue text quoting the canary API key."""
+
+    async def read(self, request: GateReadRequest, *, deadline_ns: int) -> GateOutcome:
+        del deadline_ns
+        self.requests.append(request)
+        return sent_answer(request.request_id, VENUE_ECHO, 401)
+
+
+def test_recon_over_reads_echoing_the_key_holds_no_canary(
+    caplog: pytest.LogCaptureFixture, capfd: pytest.CaptureFixture[str]
+) -> None:
+    caplog.set_level(logging.DEBUG)
+    venue, clock = fake_binance_world()
+    gate = _EchoReads(venue)
+    local = Belief()
+    recon = Recon(
+        book=RiskBook.LIVE,
+        venue_id=VenueId.BINANCE,
+        reads={
+            segment: BinanceReconReads(
+                VenueScope(book=RiskBook.LIVE, venue_id=VenueId.BINANCE, segment=segment),
+                reader=gate,
+                clock=clock,
+                listing=LISTING,
+            )
+            for segment in (ContractVenue.USD_M, ContractVenue.COIN_M)
+        },
+        clock=clock,
+        corrected=Corrected(clock),
+        local=local,
+        keys=ReconKeys(),
+        boot_id="boot-h3-canary",
+    )
+    result = asyncio.run(recon.full("S5_BOOT", boot=True))
+    assert gate.requests  # the echoing answers were read
+    _assert_absent("the ReconPass", repr(result))
+    _assert_absent("the verdicts Recon adopted", repr(local.adopted))
+    _assert_logs_and_output_clean(caplog, capfd)
+
+
+# --- emergency mode with the canaries in its environment --------------------------------------
+
+
+@pytest.mark.parametrize("command", ["STOP", "CLOSE_ALL"])
+def test_emergency_mode_writes_no_canary_from_its_environment(
+    command: str,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+    capfd: pytest.CaptureFixture[str],
+) -> None:
+    caplog.set_level(logging.DEBUG)
+    for name, value in ENVIRONMENT.items():
+        monkeypatch.setenv(name, value)
+    _code, lines = run_emergency(emergency_bootstrap(tmp_path), command)
+    assert lines
+    _assert_absent("the emergency JsonLog lines", json.dumps(lines))
+    files = [path for path in tmp_path.rglob("*") if path.is_file()]
+    assert files  # the configuration snapshot and the EmergencyJournal
+    for path in files:
+        _assert_absent(f"emergency file {path.name}", path.read_bytes())
+    _assert_logs_and_output_clean(caplog, capfd)

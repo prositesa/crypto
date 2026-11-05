@@ -34,6 +34,14 @@ Mutations (ids for the H5 table):
     H3-M19 a live.go verb on core.sock
     H3-M20 the SafeBox peer matrix giving deploy the golive verb
     H3-M21 a ninth GO LIVE package line, or a second package builder
+    H3-M22 "phrase variants" (PLAN H3), superseded by P5 AMENDMENT 3 (PLAN 2093, RULES-PRECEDENCE
+           M77): there is no typed phrase any more; the one-press GO LIVE is accepted only with
+           the page's fresh package hash. Its equivalent tripwire: core's AuthorityState.go_live
+           minted without the package-hash check (a stale or missing hash then accepted); a
+           live.go verb brought back onto core.sock is H3-M19's
+    H3-M23 a process started from a write source (an import of subprocess and a call of
+           os.system): the scope law's SCOPE-PROC; the run-time half is the PROCESS spy
+           (spies.py, test_spies.py)
 
 Two tripwires did NOT bite when H3 was built (the defects G2 and G3, reported to their owners and
 repaired on codex/p5-h3-control-gaps d07541c2c): live_authorized written into the durable
@@ -45,6 +53,7 @@ import ast
 import copy
 import hashlib
 import json
+import re
 import sys
 from collections.abc import Callable, Mapping
 from dataclasses import replace
@@ -64,6 +73,7 @@ from tests.security import test_live_unreachable as lu
 from tests.security import test_write_path_confinement as wpc
 from tests.unit.adapters import test_venue_licence as tvl
 from tests.unit.adapters.binance import test_license as tl
+from tests.unit.control import test_authority as tau
 from tests.unit.control import test_golive_package as tgp
 from tests.unit.control.support import package
 from tests.unit.service import test_admin_api as taa
@@ -72,6 +82,7 @@ from trader.adapters.base import license as base_license
 from trader.adapters.base.transport.model import HttpMethod, HttpRequest, TransportSettings
 from trader.admin.api import api as admin_api
 from trader.config import phase_gate
+from trader.sys.control import authority as authority_module
 from trader.sys.control import golive_package
 from trader.sys.control.authority import AuthorityState, ControlAudit, SafetyFallback
 from trader.sys.control.golive_package import GoLiveError
@@ -189,22 +200,21 @@ def _rewrite(monkeypatch: pytest.MonkeyPatch, changes: Mapping[str, Transform]) 
 
 
 def _assert_bites(
-    guard: Guard, expected: tuple[type[BaseException], ...] = (AssertionError,)
+    guard: Guard,
+    expected: tuple[type[BaseException], ...] = (AssertionError,),
+    *,
+    match: str | None = None,
 ) -> None:
-    """Run an existing guard on the mutant: it must fail with one of ``expected``."""
+    """Run an existing guard on the mutant: it must fail with one of ``expected``; with
+    ``match`` (a regex, as in pytest.raises), the failure text must also name the mutant, so a
+    guard failing for an unrelated reason is not counted as a kill."""
     try:
         guard()
-    except expected:
+    except expected as error:
+        if match is not None and re.search(match, str(error)) is None:
+            pytest.fail(f"the guard failed, but not on the mutant ({match!r} not in its text)")
         return
     pytest.fail("the guard passed on the mutant: this tripwire does not bite")
-
-
-def _bitten(guard: Guard) -> bool:
-    try:
-        guard()
-    except AssertionError:
-        return True
-    return False
 
 
 def _ungranted(source: str, label: str) -> list[tuple[str, str]]:
@@ -339,9 +349,12 @@ CORE_TABLE_MUTANTS: Final[Mapping[str, Transform]] = MappingProxyType(
         "um-listen-key-delete": _add_core_row(
             "BN-UM-LISTEN-KEY-CLOSE", "USD_M", "ORDER_CANCEL", "DELETE", "/fapi/v1/listenKey"
         ),
-        "stream-table-listen-key-delete": _add_stream_row,
+        "stream-table-listen-key-delete-literal-eval": _add_stream_row,
     }
 )
+_LITERAL_EVAL_KILL: Final = (ValueError,), "malformed node"
+"""The fail-closed path of a guard whose ``ast.literal_eval`` meets a computed value: the only
+mutants allowed to die on ValueError (their ids end in ``literal-eval``), and only with its text."""
 
 
 @pytest.mark.parametrize("mutant", sorted(CORE_TABLE_MUTANTS))
@@ -350,12 +363,15 @@ def test_m05_a_batch_or_listen_key_delete_row_in_the_core_builder_table_is_refus
 ) -> None:
     wpc.test_the_core_write_builder_table_equals_exactly_the_plan_4_4_rows()
     _rewrite(monkeypatch, {TRADE_ENDPOINTS: CORE_TABLE_MUTANTS[mutant]})
+    stream = mutant.endswith("literal-eval")
+    expected, match = _LITERAL_EVAL_KILL if stream else ((AssertionError,), None)
     _assert_bites(
         wpc.test_the_core_write_builder_table_equals_exactly_the_plan_4_4_rows,
-        (AssertionError, ValueError),
+        expected,
+        match=match,
     )
     _assert_bites(wpc.test_the_real_tree_has_no_refused_executable_endpoint_literal)
-    if mutant != "stream-table-listen-key-delete":
+    if not stream:
         _assert_bites(wpc.test_every_gate_allow_list_file_is_checked_and_core_builders_are_subsets)
 
 
@@ -471,7 +487,7 @@ TRANSPORT_MUTANTS: Final[Mapping[str, Transform]] = MappingProxyType(
             _SETTINGS_ANCHOR
             + '    write_targets: dict[str, str] = {"https://fapi.binance.com": "POST"}\n',
         ),
-        "computed-write-target": lambda text: _replace_once(
+        "computed-write-target-literal-eval": lambda text: _replace_once(
             text,
             _SETTINGS_ANCHOR,
             _SETTINGS_ANCHOR
@@ -482,6 +498,15 @@ TRANSPORT_MUTANTS: Final[Mapping[str, Transform]] = MappingProxyType(
         ),
     }
 )
+TRANSPORT_KILLS: Final[Mapping[str, tuple[tuple[type[BaseException], ...], str]]] = (
+    MappingProxyType(
+        {
+            "default-write-target": ((AssertionError,), re.escape("https://fapi.binance.com")),
+            "computed-write-target-literal-eval": _LITERAL_EVAL_KILL,
+            "post-method": ((AssertionError,), "POST"),
+        }
+    )
+)
 
 
 @pytest.mark.parametrize("mutant", sorted(TRANSPORT_MUTANTS))
@@ -490,9 +515,9 @@ def test_m08_a_write_target_or_a_write_method_in_the_transport_model_is_refused(
 ) -> None:
     wpc.test_core_transport_has_no_non_get_method_or_write_target()
     _rewrite(monkeypatch, {TRANSPORT_MODEL: TRANSPORT_MUTANTS[mutant]})
+    expected, match = TRANSPORT_KILLS[mutant]
     _assert_bites(
-        wpc.test_core_transport_has_no_non_get_method_or_write_target,
-        (AssertionError, ValueError),
+        wpc.test_core_transport_has_no_non_get_method_or_write_target, expected, match=match
     )
 
 
@@ -661,6 +686,9 @@ def test_m16_live_authorized_set_true_outside_authority_is_reported(
     _assert_bites(lu.test_only_authority_sets_live_authorized_true)
 
 
+_AUTHORITY_PATH: Final = r"sys[/\\]control[/\\]authority\.py"
+
+
 def test_g2_live_authorized_in_the_durable_audit_payload_is_reported(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -675,17 +703,13 @@ def test_g2_live_authorized_in_the_durable_audit_payload_is_reported(
         "            )\n"
         "        except Exception as error:\n"
     )
+    lu.test_live_authorized_is_never_persisted()
     _rewrite(monkeypatch, {AUTHORITY: lambda text: _replace_once(text, old, new)})
-    if '"live_authorized": True}' not in (PROJECT_ROOT / AUTHORITY).read_text(encoding="utf-8"):
-        raise MutantNotAppliedError(AUTHORITY)
-    guards: tuple[Guard, ...] = (
-        lu.test_live_authorized_is_never_persisted,
-        lu.test_only_authority_sets_live_authorized_true,
-        lu.test_authority_state_takes_no_store_and_imports_no_store,
-        lambda: lu.test_e16_modules_have_no_static_or_scope_findings(lu.AUTHORITY),
-        es.test_the_real_tree_confines_execution_capabilities_and_venue_writes_to_their_owner,
-    )
-    assert any(_bitten(guard) for guard in guards)
+    # The guard d07541c2c repaired (_persisted_live_flags over authority.py), named by its path.
+    _assert_bites(lu.test_live_authorized_is_never_persisted, match=_AUTHORITY_PATH)
+    # The kill is that guard's: the authority-only and no-store guards still pass on this mutant.
+    lu.test_only_authority_sets_live_authorized_true()
+    lu.test_authority_state_takes_no_store_and_imports_no_store()
 
 
 # --- H3-M17..M20: GO LIVE from uid 1000 or 1003 ---------------------------------------------
@@ -698,6 +722,7 @@ def _request(verb: str) -> AdminRequest:
 @pytest.mark.parametrize("uid", [TRADER_UID, DEPLOY_UID])
 def test_no_authority_verb_answers_the_trader_or_the_deploy_uid(uid: int) -> None:
     assert admin_wire.rule_of("live.go") is None
+    checked: set[str] = set()
     for request in taw.REQUESTS:
         rule = admin_wire.VERB_RULES[AdminVerb(request.verb)]
         if uid == DEPLOY_UID and rule.kind is not VerbKind.AUTHORITY:
@@ -707,6 +732,14 @@ def test_no_authority_verb_answers_the_trader_or_the_deploy_uid(uid: int) -> Non
         assert isinstance(reply, RefusedReply), request.verb
         assert reply.code is RefusalCode.PEER_REFUSED
         assert ports.calls == []
+        checked.add(request.verb)
+    authority = {
+        verb.value
+        for verb, rule in admin_wire.VERB_RULES.items()
+        if rule.kind is VerbKind.AUTHORITY
+    }
+    assert authority
+    assert checked == (authority if uid == DEPLOY_UID else {verb.value for verb in AdminVerb})
 
 
 def _matrix_with(uid: int, *, authority_only: bool) -> MappingProxyType[AdminVerb, VerbRule]:
@@ -834,7 +867,9 @@ def test_m21_a_ninth_package_line_is_reported(monkeypatch: pytest.MonkeyPatch) -
         package()  # the real eight-item builder no longer satisfies the mutant list
     _assert_bites(lu.test_the_package_has_exactly_eight_items_and_one_builder)
     _assert_bites(
-        tgp.test_lg3_exactly_the_eight_items_in_the_m77_order, (AssertionError, GoLiveError)
+        tgp.test_lg3_exactly_the_eight_items_in_the_m77_order,
+        (AssertionError, GoLiveError),
+        match="exactly the eight|recon_state",
     )
 
 
@@ -842,3 +877,73 @@ def test_m21_a_second_package_builder_is_reported(monkeypatch: pytest.MonkeyPatc
     rogue = "\n\ndef build_golive_package() -> None:\n    return None\n"
     _rewrite(monkeypatch, {AUTHORITY: lambda text: text + rogue})
     _assert_bites(lu.test_the_package_has_exactly_eight_items_and_one_builder)
+
+
+# --- H3-M22: the GO LIVE press accepted without its fresh package hash (AMENDMENT 3) ----------
+
+
+class _DropPackageCheck(ast.NodeTransformer):
+    """``if consent.package_sha256 != package.sha256: raise ...`` removed from go_live."""
+
+    def __init__(self) -> None:
+        self.hits = 0
+
+    def visit_If(self, node: ast.If) -> ast.AST | None:
+        if ast.unparse(node.test) == "consent.package_sha256 != package.sha256":
+            self.hits += 1
+            return None
+        return self.generic_visit(node)
+
+
+def go_live_without_the_package_hash() -> Callable[..., object]:
+    """AuthorityState.go_live recompiled from authority.py with the package-hash check removed."""
+    path = PROJECT_ROOT / AUTHORITY
+    tree = ast.parse(_READ_TEXT(path, encoding="utf-8"))
+    klass = next(
+        node
+        for node in tree.body
+        if isinstance(node, ast.ClassDef) and node.name == "AuthorityState"
+    )
+    method = next(
+        node for node in klass.body if isinstance(node, ast.FunctionDef) and node.name == "go_live"
+    )
+    rewrite = _DropPackageCheck()
+    changed = rewrite.visit(method)
+    if rewrite.hits != 1:
+        raise MutantNotAppliedError(AUTHORITY)
+    module = ast.fix_missing_locations(ast.Module(body=[changed], type_ignores=[]))
+    namespace = dict(vars(authority_module))
+    exec(compile(module, str(path), "exec"), namespace)  # noqa: S102 - the in-memory mutant
+    mutant: object = namespace["go_live"]
+    assert callable(mutant)
+    return mutant
+
+
+def test_m22_a_go_live_press_without_its_fresh_package_hash_is_reported(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    tau.test_a_press_needs_the_fresh_package_hash_and_the_bound_ceilings()
+    monkeypatch.setattr(AuthorityState, "go_live", go_live_without_the_package_hash())
+    _assert_bites(
+        tau.test_a_press_needs_the_fresh_package_hash_and_the_bound_ceilings,
+        (AssertionError, pytest.fail.Exception),
+        match="PACKAGE_NOT_FRESH|DID NOT RAISE",
+    )
+
+
+# --- H3-M23: a process started from a write source (SCOPE-PROC) -----------------------------
+
+PROCESS_CALL: Final = (
+    "\n\nimport os\nimport subprocess\n\n\ndef _h3_mutant() -> None:\n"
+    "    os.system('curl -X POST https://fapi.binance.com/fapi/v1/order')\n"
+    "    subprocess.run(['curl'], check=False)\n"
+)
+
+
+@pytest.mark.parametrize("label", WRITE_SOURCES)
+def test_m23_a_process_started_from_a_write_source_is_reported(label: str) -> None:
+    real = _real(label)
+    assert not [rule for rule, _detail in _ungranted(real, label) if rule == "SCOPE-PROC"]
+    remaining = _ungranted(real + PROCESS_CALL, label)
+    assert ("SCOPE-PROC", "calls os.system") in remaining
+    assert any(rule == "SCOPE-PROC" and "subprocess" in detail for rule, detail in remaining)

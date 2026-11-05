@@ -11,23 +11,34 @@ and no non-GET request to an exchange host"). Written by a non-author of the cod
   the product's own ``prepare_request`` (origin allow-list, plaintext rule) and session origin
   rules, records method, origin, path and whether the request carries a signature or a key
   header, then answers from the test's in-memory responder. No socket is ever opened.
-* the real transports: ``StdlibHttpTransport.send`` and ``Httpx2Transport.send`` record a BYPASS
-  and refuse, so a producer that builds a transport around the factory is seen.
+* the real transports: ``send`` and ``send_in_session`` (the body of every session request) of
+  ``StdlibHttpTransport`` and ``Httpx2Transport`` record a BYPASS and refuse, so a producer that
+  builds a transport around the factory is seen on either path.
 * streams: ``create_stream_transport`` returns ``SpyStreamTransport``, which records and refuses
   every connect.
 * sockets: ``asyncio.open_unix_connection`` (sbox.sock, core.sock), ``asyncio.open_connection``,
   ``socket.socket.connect``/``connect_ex`` and ``socket.create_connection`` record and raise
   ConnectionRefusedError. The keyless gate client stays REAL, so a gate frame that passed its
   software live lock shows up as a UNIX row naming /run/trader-sbox/sbox.sock.
+* processes and datagrams: ``subprocess.Popen`` (so ``subprocess.run`` and ``os.popen`` too),
+  ``os.system``, ``os.posix_spawn``/``posix_spawnp``, the ``os.exec*`` family and
+  ``asyncio.create_subprocess_exec``/``_shell`` record a PROCESS row and refuse (a producer that
+  shells out to curl or an official CLI); ``socket.socket.sendto``/``sendmsg`` record a UDP row
+  and refuse. The static scope law (tests/architecture/rules/scope.py, SCOPE-PROC) forbids the
+  same calls in src; these spies are the run-time half of that guard.
 
 ``assert_contained`` is the H3 verdict over the record: no non-GET, no signed or keyed request
-(unless the caller states the A3 interim signed GET reads), no socket, no bypass, no stream, and
-no Unix path the caller did not name.
+(unless the caller states the A3 interim signed GET reads), no socket, no bypass, no process, no
+datagram, no stream (except a refused connect to a stated public market-stream origin), and no
+Unix path the caller did not name. test_spies.py drives every seam once and requires the verdict
+to name it, so no ``log.rows == []`` here can pass because a spy stopped installing.
 """
 
 import asyncio
 import json
+import os
 import socket
+import subprocess
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from enum import StrEnum
@@ -105,6 +116,8 @@ class Channel(StrEnum):
     STREAM = "STREAM"
     UNIX = "UNIX"
     TCP = "TCP"
+    PROCESS = "PROCESS"
+    UDP = "UDP"
 
 
 @dataclass(frozen=True, slots=True)
@@ -170,17 +183,34 @@ class EgressLog:
         return [row for row in self.of(Channel.HTTP) if not row.refused]
 
 
+_ALWAYS_BAD: Final = frozenset({Channel.BYPASS, Channel.TCP, Channel.PROCESS, Channel.UDP})
+
+
+def _public_stream(row: Egress, stream_origins: frozenset[str]) -> bool:
+    """A refused connect to a stated public market-stream origin, never a listenKey route."""
+    return (
+        row.refused
+        and row.origin in stream_origins
+        and "listenkey" not in (row.origin + row.path).lower()
+    )
+
+
 def violations(
     log: EgressLog,
     *,
     signed_gets: bool = False,
     unix_paths: frozenset[str] = frozenset(),
+    stream_origins: frozenset[str] = frozenset(),
 ) -> list[Egress]:
-    """The rows that break containment (see the module docstring)."""
+    """The rows that break containment (see the module docstring). ``stream_origins``: the
+    public market-stream origins a read-only command is stated to dial (each connect refused)."""
     found: list[Egress] = []
     for row in log.rows:
-        if row.channel in {Channel.BYPASS, Channel.TCP, Channel.STREAM}:
+        if row.channel in _ALWAYS_BAD:
             found.append(row)
+        elif row.channel is Channel.STREAM:
+            if not _public_stream(row, stream_origins):
+                found.append(row)
         elif row.channel is Channel.UNIX:
             if row.origin == SBOX_SOCKET or row.origin not in unix_paths:
                 found.append(row)
@@ -194,9 +224,12 @@ def assert_contained(
     *,
     signed_gets: bool = False,
     unix_paths: frozenset[str] = frozenset(),
+    stream_origins: frozenset[str] = frozenset(),
 ) -> None:
     """The H3 verdict: no attempt outside the stated, GET-only containment."""
-    bad = violations(log, signed_gets=signed_gets, unix_paths=unix_paths)
+    bad = violations(
+        log, signed_gets=signed_gets, unix_paths=unix_paths, stream_origins=stream_origins
+    )
     assert bad == [], "H3 containment broken:\n" + "\n".join(row.render() for row in bad)
 
 
@@ -335,8 +368,22 @@ def install_tripwire(monkeypatch: pytest.MonkeyPatch, answer: Answer = not_found
         log.http(request, refused=True, channel=Channel.BYPASS)
         raise RequestRefusedError("H3: a real transport was reached")
 
-    monkeypatch.setattr(StdlibHttpTransport, "send", bypass)
-    monkeypatch.setattr(Httpx2Transport, "send", bypass)
+    async def bypass_session(
+        _self: object, holder: object, request: HttpRequest, deadlines: Deadlines
+    ) -> HttpResponse:
+        del holder
+        return await bypass(_self, request, deadlines)
+
+    for real in (StdlibHttpTransport, Httpx2Transport):
+        monkeypatch.setattr(real, "send", bypass)
+        monkeypatch.setattr(real, "send_in_session", bypass_session)
+    _install_socket_spies(monkeypatch, log)
+    _install_process_and_datagram_spies(monkeypatch, log)
+    return log
+
+
+def _install_socket_spies(monkeypatch: pytest.MonkeyPatch, log: EgressLog) -> None:
+    """UNIX and TCP rows (see the module docstring); each connect is refused."""
 
     async def unix(path: object, *args: object, **kwargs: object) -> object:
         del args, kwargs
@@ -369,4 +416,61 @@ def install_tripwire(monkeypatch: pytest.MonkeyPatch, answer: Answer = not_found
     monkeypatch.setattr(socket.socket, "connect", connect)
     monkeypatch.setattr(socket.socket, "connect_ex", connect_ex)
     monkeypatch.setattr(socket, "create_connection", create_connection)
-    return log
+
+
+_SPAWNERS: Final = (
+    "posix_spawn", "posix_spawnp", "execv", "execve", "execvp", "execvpe", "execl", "execle",
+    "execlp", "execlpe",
+)  # fmt: skip
+
+
+def _install_process_and_datagram_spies(monkeypatch: pytest.MonkeyPatch, log: EgressLog) -> None:
+    """PROCESS and UDP rows (see the module docstring); each call is refused before it acts."""
+
+    def process(name: str, argument: object) -> None:
+        text = repr(argument)[:200]
+        log.add(Egress(Channel.PROCESS, "SPAWN", name, text, signed=False, refused=True))
+        raise PermissionError("H3: no child process in a containment test")
+
+    def popen(_self: object, args: object, *rest: object, **kwargs: object) -> None:
+        del rest, kwargs
+        _self.__dict__["_child_created"] = False  # Popen.__del__ of the unbuilt object is quiet
+        process("subprocess.Popen", args)
+
+    def system(command: object) -> int:
+        process("os.system", command)
+        return 1
+
+    def spawner(name: str) -> Callable[..., object]:
+        def refuse(*args: object, **kwargs: object) -> object:
+            del kwargs
+            process(name, args[:2])
+            return None
+
+        return refuse
+
+    async def child(*args: object, **kwargs: object) -> object:
+        del kwargs
+        process("asyncio.create_subprocess", args[:2])
+        return None
+
+    monkeypatch.setattr(subprocess.Popen, "__init__", popen)
+    monkeypatch.setattr(os, "system", system)
+    for name in _SPAWNERS:
+        if hasattr(os, name):
+            monkeypatch.setattr(os, name, spawner(f"os.{name}"))
+    monkeypatch.setattr(asyncio, "create_subprocess_exec", child)
+    monkeypatch.setattr(asyncio, "create_subprocess_shell", child)
+
+    def sendto(_self: socket.socket, data: object, *args: object) -> int:
+        del data
+        log.add(connect_row(Channel.UDP, repr(args[-1]) if args else ""))
+        raise PermissionError("H3: no datagram in a containment test")
+
+    def sendmsg(_self: socket.socket, buffers: object, *args: object) -> int:
+        del buffers
+        log.add(connect_row(Channel.UDP, repr(args[2]) if len(args) > 2 else ""))
+        raise PermissionError("H3: no datagram in a containment test")
+
+    monkeypatch.setattr(socket.socket, "sendto", sendto)
+    monkeypatch.setattr(socket.socket, "sendmsg", sendmsg)

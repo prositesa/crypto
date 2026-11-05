@@ -469,6 +469,7 @@ class _Session:
     recognized: bool = False
     running: bool = False
     released: bool = False
+    cleaning: bool = False
     cancel_reason: RelayReason = RelayReason.CANCELLED
     last_event: RelayEvent | None = None
     input_lock: asyncio.Lock = field(default_factory=asyncio.Lock)
@@ -586,8 +587,11 @@ class SignInRelay:
                 self._slots.release(item.lease)
                 item.released = True
             # A second control/disconnect must not interrupt the first cancellation's
-            # mandatory cleanup. All control sockets wait for the same task/receipt.
-            if item.task.cancelling() == 0:
+            # mandatory cleanup, and no control/disconnect may interrupt the cleanup of a
+            # relay that already ended on its own (refusal, IDLE/TTL expiry or exit): an
+            # interrupted cleanup cannot be confirmed, so it would hold the shared helper
+            # and the provider lease. All control sockets wait for the same task/receipt.
+            if item.task.cancelling() == 0 and not item.cleaning:
                 item.task.cancel()
             await asyncio.gather(item.task, return_exceptions=True)
         if item.last_event is None or item.last_event.state not in FINAL_RELAY_STATES:
@@ -720,6 +724,7 @@ class SignInRelay:
         except (OSError, ValueError, RuntimeError, TypeError):
             pass
         finally:
+            item.cleaning = True
             try:
                 if item.process is not None:
                     async with asyncio.timeout(_CLEANUP_SECONDS):

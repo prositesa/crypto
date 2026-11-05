@@ -580,6 +580,29 @@ def heartbeat_fresh(directory: SafeDirectory, now: int, started: int) -> bool:
         return False
 
 
+def _mark_value(mark: bytes | None) -> int:
+    if mark is None:
+        return 0
+    if not mark.isdigit() or not mark.isascii():
+        raise SupervisorError("clock mark refused")
+    try:
+        return int(mark)
+    except ValueError:
+        raise SupervisorError("clock mark refused") from None
+
+
+def _persisted_mark(state: SafeDirectory) -> int | None:
+    """Actual L9 floor; None holds product starts when Core-writable state refuses it."""
+    try:
+        return _mark_value(state.read("clock.mark", LINE_LIMIT))
+    except (OSError, SupervisorError):
+        # Core can write /data/state: its damage never stops SSH supervision and is
+        # never repaired. Root- or self-owned state still refuses the bad mark.
+        if state.uid != CORE_UID:
+            raise
+        return None
+
+
 class LogSink:
     """Eight total files; sanitized complete records and 20 stdout lines/min/service."""
 
@@ -631,7 +654,23 @@ class LogSink:
     def emit(self, name: _Name, text: str, now: int, *, transition: bool = False) -> None:
         cleaned = self.clean(text)
         line = (cleaned[:LINE_LIMIT] + "\n").encode("utf-8", errors="replace")
-        filename = f"{name}.log"
+        # A full or failing log volume drops this record; supervision goes on.
+        with suppress(OSError, SupervisorError):
+            self._append(f"{name}.log", line)
+        warning = bool(re.search(r"\b(?:WARNING|ERROR|CRITICAL|FATAL)\b", cleaned, re.IGNORECASE))
+        if not transition and not warning:
+            return
+        began, count = self._window.get(name, (now, 0))
+        if now - began >= MINUTE * NS:
+            began, count = now, 0
+        if count < STDOUT_LINES:
+            with suppress(OSError):
+                self.stdout.write(f"supervisor {name}: {cleaned[:LINE_LIMIT]}\n")
+                self.stdout.flush()
+            count += 1
+        self._window[name] = began, count
+
+    def _append(self, filename: str, line: bytes) -> None:
         self.directory.target(filename, mode=0o600)
         try:
             size = os.stat(filename, dir_fd=self.directory.fd, follow_symlinks=False).st_size
@@ -654,17 +693,6 @@ class LogSink:
                 view = view[written:]
         finally:
             os.close(descriptor)
-        warning = bool(re.search(r"\b(?:WARNING|ERROR|CRITICAL|FATAL)\b", cleaned, re.IGNORECASE))
-        if not transition and not warning:
-            return
-        began, count = self._window.get(name, (now, 0))
-        if now - began >= MINUTE * NS:
-            began, count = now, 0
-        if count < STDOUT_LINES:
-            self.stdout.write(f"supervisor {name}: {cleaned[:LINE_LIMIT]}\n")
-            self.stdout.flush()
-            count += 1
-        self._window[name] = began, count
 
     def close(self) -> None:
         self._patterns = ()
@@ -1877,13 +1905,16 @@ class Supervisor:
         self.logs, self.state_dir, self.heartbeat = logs, state, heartbeat
         self.poll_ns = None if watchdog_poll_s is None else watchdog_poll_s * NS
         self.jitter = random.SystemRandom().random if jitter is None else jitter
-        mark = state.read("clock.mark", LINE_LIMIT)
-        if mark is not None and (not mark.isdigit() or not mark.isascii()):
-            raise SupervisorError("clock mark refused")
-        persisted = 0 if mark is None else int(mark)
+        persisted = _persisted_mark(state)
+        # A refused Core-writable mark holds product starts for this supervisor's
+        # lifetime and is never rewritten; a failed mark write holds them until a
+        # later write succeeds. Neither stops sshd nor touches a running child.
+        self._mark_refused, self._mark_unwritten = persisted is None, False
         now = clock.mono_ns()
-        self.gate = ClockGate(max(build_utc_ns, persisted), now)
-        self.mark = persisted
+        self.gate = ClockGate(max(build_utc_ns, persisted or 0), now)
+        self.mark = persisted or 0
+        if self._mark_refused:
+            self._log_mark_held(now)
         self.next_mark, self.next_status, self.next_watchdog = now, now, now
         self.stopping_at: int | None = None
         self.ssh_stop_at: int | None = None
@@ -2680,7 +2711,10 @@ class Supervisor:
                 if (
                     row.child is None
                     and now >= row.retry_at
-                    and (row.spec.name == "sshd" or ready)
+                    and (
+                        row.spec.name == "sshd"
+                        or (ready and not (self._mark_refused or self._mark_unwritten))
+                    )
                     and self._helper_allows(row.spec.name, now)
                 ):
                     self._start_tick(row, now)
@@ -2688,15 +2722,31 @@ class Supervisor:
                     _signal_group(row.child.pid, signal.SIGKILL)
             self._watchdog(now)
         self._stop_tick(now)
+        self._persist(now, wall)
+
+    def _persist(self, now: int, wall: int) -> None:
+        """A failed write never stops sshd: status goes stale, product starts stay HELD."""
         if now >= self.next_status:
-            self.run_dir.write(
-                "status.json", json.dumps(self.status(now), separators=(",", ":")).encode()
-            )
             self.next_status = now + STATUS_INTERVAL * NS
-        if now >= self.next_mark:
-            self.mark = max(self.mark, wall)
-            self.state_dir.write("clock.mark", str(self.mark).encode("ascii"))
+            status = json.dumps(self.status(now), separators=(",", ":")).encode()
+            with suppress(OSError, SupervisorError):
+                self.run_dir.write("status.json", status)
+        if now >= self.next_mark and not self._mark_refused:
             self.next_mark = now + MINUTE * NS
+            self.mark = max(self.mark, wall)
+            try:
+                self.state_dir.write("clock.mark", str(self.mark).encode("ascii"))
+            except (OSError, SupervisorError):
+                if not self._mark_unwritten:
+                    self._mark_unwritten = True
+                    self._log_mark_held(now)
+            else:
+                self._mark_unwritten = False
+
+    def _log_mark_held(self, now: int) -> None:
+        for name in self.services:
+            if name != "sshd":
+                self.logs.emit(name, "clock mark HELD", now, transition=True)
 
     def _owns_helper_group(self) -> bool:
         return self._helper_group is not None

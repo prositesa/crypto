@@ -23,7 +23,7 @@ from pathlib import Path
 from typing import Final, Never, cast
 
 VERSION: Final = 1
-RUN_ID: Final = "aab47684f6504a208dbec37e8c95d52d"
+RUN_ID: Final = "1093ee8bcde7e7589b734d2ae05bd37a"
 MAX_FRAME: Final = 16_384
 MAX_MAP: Final = 2048
 MAP_COLUMNS: Final = 3
@@ -34,6 +34,7 @@ DEADLINE_S: Final = 60
 NS_PER_S: Final = 1_000_000_000
 CLIENT_UID: Final = 1000
 READ_ONLY_MODE: Final = 0o444
+ROOT_MODE: Final = 0o755
 _FACTS: Final = frozenset(
     {
         "pid",
@@ -536,6 +537,36 @@ def check_complete(value: dict[str, object], server_raw: bytes, client_raw: byte
         raise ProbeError("COMPLETE_CORRELATION")
 
 
+def own_root(root: Path, *, owner: tuple[int, int] = (0, 0)) -> None:
+    """Tighten an existing real ``owner`` directory to 0755 before any run entry exists.
+
+    RouterOS ``/file/add type=directory`` creates the shared mount source 0777 (hardware run
+    aab47684, 2026-11-05: RUN_DIRECTORY before LISTEN). The root server never creates the
+    root, never follows a symlink, never changes its owner and never accepts any other type;
+    ``_run_directory`` keeps judging the exact 0755/1777 result afterwards.
+    """
+    try:
+        if root.resolve(strict=True) != root:
+            raise ProbeError("RUN_DIRECTORY")
+        fd = os.open(root, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+    except OSError:
+        raise ProbeError("RUN_DIRECTORY") from None
+    try:
+        info = os.fstat(fd)
+        if not stat.S_ISDIR(info.st_mode) or (info.st_uid, info.st_gid) != owner:
+            raise ProbeError("RUN_DIRECTORY")
+        if stat.S_IMODE(info.st_mode) != ROOT_MODE:
+            os.fchmod(fd, ROOT_MODE)
+        after, named = os.fstat(fd), root.lstat()
+        if stat.S_IMODE(after.st_mode) != ROOT_MODE or (after.st_dev, after.st_ino) != (
+            named.st_dev,
+            named.st_ino,
+        ):
+            raise ProbeError("RUN_DIRECTORY")
+    finally:
+        os.close(fd)
+
+
 def _run_directory(root: Path) -> Path:
     directory = root / RUN_ID
     for path, mode in ((root, 0o755), (directory, 0o1777)):
@@ -554,6 +585,7 @@ def serve(root: Path) -> dict[str, object]:
     if (os.geteuid(), os.getegid()) != (0, 0):
         raise ProbeError("SERVER_ROOT_REQUIRED")
     end = _deadline()
+    own_root(root)
     directory = root / RUN_ID
     directory.mkdir(mode=0o1777)
     directory.chmod(0o1777)

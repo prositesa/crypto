@@ -21,14 +21,14 @@ from typing import BinaryIO, Final, Never, cast
 
 ROOT: Final = Path(__file__).resolve().parent.parent
 BASE: Final = ROOT / ".cache/router/trader-vps-0.1.2-arm64.tar"
-OUT: Final = ROOT / ".cache/router/trader-p0-0.1.0-arm64.tar"
+OUT: Final = ROOT / ".cache/router/trader-p0-0.1.1-arm64.tar"
 PROBE: Final = ROOT / "deploy/router/p0_probe.py"
 BASE_MANIFEST: Final = "sha256:72847991816eeef918f2da1360c1bb30bb663494309b28db8d0f0415c5a9c643"
 BASE_BYTES: Final = 152_993_280
 MAX_METADATA: Final = 1 << 20
 DIGEST_LENGTH: Final = 71
 DIGEST_PREFIX: Final = "sha256:"
-TAG: Final = "trader-p0:0.1.0"
+TAG: Final = "trader-p0:0.1.1"
 CONFIG_TYPE: Final = "application/vnd.oci.image.config.v1+json"
 LAYER_TYPE: Final = "application/vnd.oci.image.layer.v1.tar+gzip"
 MANIFEST_TYPE: Final = "application/vnd.oci.image.manifest.v1+json"

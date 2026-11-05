@@ -670,3 +670,70 @@ def test_image_output_digest_links_actual_file_without_equating_ctime_domains(
         digest_, size = image._output_digest(path, stream)
     assert digest_ == hashlib.sha256(b"actual output").hexdigest()
     assert size == len(b"actual output")
+
+
+# --- RouterOS mount root (hardware run aab47684, 2026-11-05: RUN_DIRECTORY before LISTEN) ----
+
+
+def _me() -> tuple[int, int]:
+    return os.geteuid(), os.getegid()
+
+
+def test_own_root_tightens_the_routeros_0777_root_to_0755(tmp_path: Path) -> None:
+    root = tmp_path / "p0"
+    root.mkdir()
+    root.chmod(0o777)
+    probe.own_root(root, owner=_me())
+    assert root.stat().st_mode & 0o7777 == 0o755
+
+
+def test_own_root_leaves_an_exact_root_unchanged(tmp_path: Path) -> None:
+    root = tmp_path / "p0"
+    root.mkdir()
+    root.chmod(0o755)
+    before = root.stat()
+    probe.own_root(root, owner=_me())
+    after = root.stat()
+    assert (after.st_mode, after.st_ctime_ns) == (before.st_mode, before.st_ctime_ns)
+
+
+@pytest.mark.parametrize("kind", ["symlink", "file", "absent", "foreign"])
+def test_own_root_refuses_anything_but_the_owned_real_directory(tmp_path: Path, kind: str) -> None:
+    root = tmp_path / "p0"
+    real = tmp_path / "real"
+    real.mkdir()
+    real.chmod(0o777)
+    owner = _me()
+    if kind == "symlink":
+        root.symlink_to(real, target_is_directory=True)
+    elif kind == "file":
+        root.write_bytes(b"x")
+    elif kind == "foreign":
+        root = real
+        owner = (owner[0] + 1, owner[1])
+    with pytest.raises(probe.ProbeError, match="RUN_DIRECTORY"):
+        probe.own_root(root, owner=owner)
+    assert real.stat().st_mode & 0o7777 == 0o777
+
+
+def test_serve_tightens_the_root_before_creating_its_exclusive_run_entry(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = tmp_path / "p0"
+    root.mkdir()
+    calls: list[str] = []
+
+    class StopError(Exception):
+        pass
+
+    def refuse(path: Path, *, owner: tuple[int, int] = (0, 0)) -> None:
+        calls.append(f"own_root {path.name} {owner}")
+        raise StopError
+
+    monkeypatch.setattr(os, "geteuid", lambda: 0)
+    monkeypatch.setattr(os, "getegid", lambda: 0)
+    monkeypatch.setattr(probe, "own_root", refuse)
+    with pytest.raises(StopError):
+        probe.serve(root)
+    assert calls == ["own_root p0 (0, 0)"]
+    assert not (root / probe.RUN_ID).exists()

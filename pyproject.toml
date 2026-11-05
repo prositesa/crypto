@@ -100,6 +100,10 @@ include = ["trader", "trader.*", "trader_*"]
 "*" = ["py.typed"]
 "trader.store" = ["migrations/*.sql"]
 "trader_safebox" = [
+  "approve/static/app.css",
+  "approve/static/app.js",
+  "approve/static/index.html",
+  "approve/static/pair.html",
   "attestd/data/deciders.toml",
   "data/MANIFEST.toml",
   "data/allowlist/binance.json",

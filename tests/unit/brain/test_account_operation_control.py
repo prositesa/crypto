@@ -68,7 +68,7 @@ class OperationData:
         }:
             value[name] = fields[name]
         phases = cast("list[dict[str, object]]", value["phases"])
-        phases[1].update(detector_id="CLAUDE_AUTH_STATUS_JSON", stdout_bytes=1, stderr_bytes=0)
+        phases[1].update(detector_id="CLAUDE_AUTH_STATUS_JSON_V1", stdout_bytes=1, stderr_bytes=0)
         value["format"] = "brain.account-operation.result.v1"
         value["root_terminal_sha256"] = "8" * 64
         return AccountOperationReportV1(

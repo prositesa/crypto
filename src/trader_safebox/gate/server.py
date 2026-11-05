@@ -16,17 +16,21 @@ The order of one gate.write, each step refusing before the next one runs:
    gate.write is placing at this moment, is GUARD.ALLOWLIST (H1-D1). Only NOT_SENT (nothing
    left: write.status NEVER_SENT) may be placed again under the same id;
 4. G13 (cancels: CANCEL_UNKNOWN, CANCEL_TERMINAL, 3 per id a minute; then the buckets, OKX per
-   instrument), checked and booked as one ``RateBook.reserve`` so racing writes cannot both pass
+   instrument), checked and held as one ``RateBook.reserve`` so racing writes cannot both pass
    (H1-D2), and G18 with the lane chosen by the row: a cancel is CORE_REDUCE; a reduce-only
-   placement or a risk-reducing amend is costed and never refused by G18; the rest is CORE;
+   placement or a risk-reducing amend is costed and never refused by G18; the rest is CORE.
+   G18 is still a look here and a charge at the send (``WeightBook.check`` then ``charge``):
+   racing writes can both pass the last IP-weight share (an open follow-up of H1-D2, whose scope
+   is G13; the exchange's own weight headers and the after-429 hold still bound it);
 5. the key (NOT_READY KEY_MISSING) and the exchange clock (NOT_READY CLOCK, or the 2,000 ms hold
    of a risk-reducing request, journal state WAITING_CLOCK);
 6. the journal row, written with write(2) before anything is signed (a journal failure closes
    the connection with no reply: Core's delivery stays UNKNOWN and nothing left);
 7. sign and send through the ``Dispatcher`` (SI4 signers and the sender pools: a later SI5 slice;
    until then ``NoDispatcher`` answers KEY_MISSING), with the corrected clock as the sign basis.
-A refusal at steps 1-5 sends zero bytes and writes no journal row. G13's reservation counts from
-the send (``RateBook.commit``) and is released when nothing is sent. Only the per-id claim and the
+A refusal at steps 1-5 sends zero bytes and writes no journal row. G13's reservation is held
+outside every window until the send, then counts from it (``RateBook.commit``); it is released
+when nothing is sent (the clock hold's timeout included). Only the per-id claim and the
 RateBook decision take a lock; no lock is held across the journal write or the network send.
 """
 

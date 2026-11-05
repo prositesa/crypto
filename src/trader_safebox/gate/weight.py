@@ -14,10 +14,13 @@ The arithmetic of G18 is SI1's ``trader_safebox.guard.rules.weight_check``; this
 sliding sums, the last weight header and the after-429 hold that feed it. Every check is a pure
 look (``check_*``); the caller charges (``charge``) only once every check of a request passed, so
 a request refused anywhere costs nothing. gate.write takes G13 as one ``RateBook.reserve``: the
-cancels-per-id cap and every bucket are checked and booked under one lock, so two racing writes
-can never both pass a check the first one's charge would fail (H1-D2); the reservation is moved to
-the send time when the request leaves (``commit``) and removed when it never does
-(``release``), so the accounting equals one ``charge`` at the send. OKX's order rows count
+cancels-per-id cap and every bucket are checked and held under one lock, so two racing writes
+can never both pass a check the first one's charge would fail (H1-D2). A held reservation is kept
+outside the windowed entries (a held sum per bucket and a held count per cancelled id), so no
+window prunes it however long its request waits (the 2,000 ms clock hold outlives the 1 s and 2 s
+buckets); it becomes one entry at the send time when the request leaves (``commit``) and is
+dropped when it never does (``release``), so the accounting equals one ``charge`` at the send.
+OKX's order rows count
 per (row, instId), as its DOC states (``g13_pool``); a request without its instId has no
 bucket. Bucket values not pinned yet (the Bybit and OKX setting endpoints) are absent on purpose:
 core is refused GUARD.RATE there until their DOC values are pinned (fail closed; SI5 verification
@@ -324,13 +327,13 @@ def _header_int(value: str | None) -> int | None:
 
 
 class Reservation:
-    """The G13 entries one gate.write holds from its check until it is sent or not (H1-D2).
+    """The G13 share one gate.write holds from its check until it is sent or not (H1-D2).
 
-    Booked at the check under the RateBook lock; ``RateBook.commit`` moves them to the send time
-    (the accounting of a charge at the send), ``RateBook.release`` removes them (zero bytes left).
-    Settled once: a later commit or release is a no-op."""
+    Held at the check under the RateBook lock, outside every window; ``RateBook.commit`` turns it
+    into the entries of a charge at the send time, ``RateBook.release`` drops it (zero bytes
+    left). Settled once: a later commit or release is a no-op."""
 
-    __slots__ = ("at_ms", "booked", "cancel_of", "cost", "draws", "settled")
+    __slots__ = ("cancel_of", "cost", "draws", "settled")
 
     def __init__(
         self,
@@ -341,17 +344,7 @@ class Reservation:
         self.draws = draws
         self.cost = cost
         self.cancel_of = cancel_of
-        self.at_ms = 0
-        self.booked = False
         self.settled = False
-
-
-def _discard(entries: deque[tuple[int, int]], entry: tuple[int, int]) -> None:
-    """Remove one booked entry; one already pruned is outside every window that counts it."""
-    try:
-        entries.remove(entry)
-    except ValueError:
-        return
 
 
 class RateBook:
@@ -363,6 +356,10 @@ class RateBook:
         self._lock = threading.RLock()
         self._draws: dict[tuple[str, int, Drawer], deque[tuple[int, int]]] = {}
         self._cancels: dict[tuple[Venue, str], deque[tuple[int, int]]] = {}
+        self._held: dict[tuple[str, int, Drawer], int] = {}
+        """The cost reserved and not yet sent or released, per bucket (never pruned by a window)."""
+        self._held_cancels: dict[tuple[Venue, str], int] = {}
+        """The cancels reserved and not yet sent or released, per (venue, client id)."""
         self._refusals: dict[Venue, deque[tuple[int, int]]] = {venue: deque() for venue in Venue}
         self._storm_at: dict[Venue, int] = {}
 
@@ -396,6 +393,7 @@ class RateBook:
             for index, bucket in enumerate(buckets):
                 entries = self._entries(name, index, drawer)
                 used = _window_sum(entries, now_ms, bucket.window_ms)
+                used += self._held.get((name, index, drawer), 0)
                 if used + cost > share * bucket.limit:
                     return GuardCode.RATE, _retry_after(entries, now_ms, bucket.window_ms)
         return None, None
@@ -403,10 +401,12 @@ class RateBook:
     def check_cancel_rate(
         self, venue: Venue, client_id: str, *, now_ms: int
     ) -> tuple[GuardCode | None, int | None]:
-        """At most 3 cancels per client id a minute."""
+        """At most 3 cancels per client id a minute (the held ones included)."""
         with self._lock:
             entries = self._cancels.setdefault((venue, client_id), deque())
-            if _window_sum(entries, now_ms, WINDOW_MS) + 1 > CANCELS_PER_ID:
+            used = _window_sum(entries, now_ms, WINDOW_MS)
+            used += self._held_cancels.get((venue, client_id), 0)
+            if used + 1 > CANCELS_PER_ID:
                 return GuardCode.RATE, _retry_after(entries, now_ms, WINDOW_MS)
         return None, None
 
@@ -442,9 +442,9 @@ class RateBook:
         cancel_of: tuple[Venue, str] | None = None,
     ) -> Reservation | tuple[GuardCode, int | None]:
         """G13 checked and booked as one decision: the cancels of ``cancel_of`` (at most 3 a
-        minute), then every bucket of the request; GUARD.RATE with retry_after_ms books nothing.
+        minute), then every bucket of the request; GUARD.RATE with retry_after_ms holds nothing.
 
-        A racing request sees what an admitted one booked, so neither the per-id cap nor a
+        A racing request sees what an admitted one holds, so neither the per-id cap nor a
         bucket share can be exceeded by concurrent gate.write threads (si-design 4.5 G13)."""
         chosen = pool if pool is not None else G13_BUCKETS.get(row_id)
         tier = Drawer.GUARD if drawer is Drawer.BACKSTOP else drawer
@@ -469,36 +469,35 @@ class RateBook:
             if code is not None:
                 return code, retry
             reservation = Reservation(draws, cost, cancel_of)
-            self._book(reservation, now_ms)
+            self._hold(reservation, 1)
         return reservation
 
-    def _book(self, reservation: Reservation, at_ms: int) -> None:
-        for name, index, tier in reservation.draws:
-            self._entries(name, index, tier).append((at_ms, reservation.cost))
+    def _hold(self, reservation: Reservation, sign: int) -> None:
+        """Add (1) or drop (-1) a reservation's held share; the caller holds the lock."""
+        for draw in reservation.draws:
+            held = self._held.get(draw, 0) + sign * reservation.cost
+            if held:
+                self._held[draw] = held
+            else:
+                self._held.pop(draw, None)
         if reservation.cancel_of is not None:
-            self._cancels.setdefault(reservation.cancel_of, deque()).append((at_ms, 1))
-        reservation.at_ms = at_ms
-        reservation.booked = True
-
-    def _unbook(self, reservation: Reservation) -> None:
-        if not reservation.booked:
-            return
-        reservation.booked = False
-        for name, index, tier in reservation.draws:
-            _discard(self._entries(name, index, tier), (reservation.at_ms, reservation.cost))
-        if reservation.cancel_of is not None:
-            _discard(
-                self._cancels.setdefault(reservation.cancel_of, deque()), (reservation.at_ms, 1)
-            )
+            count = self._held_cancels.get(reservation.cancel_of, 0) + sign
+            if count:
+                self._held_cancels[reservation.cancel_of] = count
+            else:
+                self._held_cancels.pop(reservation.cancel_of, None)
 
     def commit(self, reservation: Reservation, *, now_ms: int) -> None:
-        """The request leaves now: its booked entries count from ``now_ms`` (as ``charge``)."""
+        """The request leaves now: its held share counts from ``now_ms`` (as ``charge``)."""
         with self._lock:
             if reservation.settled:
                 return
             reservation.settled = True
-            self._unbook(reservation)
-            self._book(reservation, now_ms)
+            self._hold(reservation, -1)
+            for name, index, tier in reservation.draws:
+                self._entries(name, index, tier).append((now_ms, reservation.cost))
+            if reservation.cancel_of is not None:
+                self._cancels.setdefault(reservation.cancel_of, deque()).append((now_ms, 1))
 
     def release(self, reservation: Reservation) -> None:
         """The request was never sent (zero bytes): it costs nothing, as if never checked."""
@@ -506,7 +505,7 @@ class RateBook:
             if reservation.settled:
                 return
             reservation.settled = True
-            self._unbook(reservation)
+            self._hold(reservation, -1)
 
     def note_core_refusal(self, venue: Venue, *, now_ms: int) -> tuple[WeightEvent, ...]:
         """A GUARD.RATE refusal of core; more than 20 on one venue within 60 s is trigger S1."""

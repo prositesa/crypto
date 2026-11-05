@@ -18,7 +18,6 @@ import sys
 import threading
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any
 
 import pytest
 
@@ -34,6 +33,7 @@ from tests.safebox.gate.fakes import (
 )
 from trader_safebox import wire
 from trader_safebox.codes import GuardCode, RefusalKind
+from trader_safebox.gate.clock import ExchangeClocks
 from trader_safebox.gate.journal import Journal, WriteAction, WriteKey, WriteState
 from trader_safebox.gate.server import (
     Delivered,
@@ -41,10 +41,17 @@ from trader_safebox.gate.server import (
     GateWriteAbortedError,
     Undelivered,
 )
-from trader_safebox.gate.weight import CANCELS_PER_ID, Drawer, RateBook, Reservation
+from trader_safebox.gate.weight import (
+    CANCELS_PER_ID,
+    CORE_SHARE,
+    G13_BUCKETS,
+    Drawer,
+    RateBook,
+    Reservation,
+)
 from trader_safebox.guard.rules import Lane
 from trader_safebox.vault.clock import Clock
-from trader_safebox.wire import FaultPhase, GateOutcomeKind, Venue
+from trader_safebox.wire import FaultPhase, GateOutcomeKind, NotReadyReason, Venue
 
 pytestmark = pytest.mark.skipif(sys.platform != "linux", reason="Linux journal (O_NOFOLLOW)")
 
@@ -52,6 +59,8 @@ WAIT_S = 10.0
 DAY_NS = 86_400 * 10**9
 PLACE_ROW = "BN-UM-ORDER-NEW"
 ORDERS_10S_CORE_REDUCING = 150  # CORE_SHARE 1/2 of Binance ORDERS' 300 per 10 s
+ORDERS = ("BINANCE_ORDERS", 0, Drawer.CORE)
+BYBIT_ROW = "BY-ORDER-CREATE"
 
 
 class HeldJournal(Journal):
@@ -395,19 +404,76 @@ def test_racing_cancels_of_one_id_pass_the_cap_exactly_three_times() -> None:
 
 def test_a_reservation_counts_from_the_send_and_settles_once() -> None:
     book = RateBook()
-    pool = ("BINANCE_ORDERS", 0, Drawer.CORE)
     kept = book.reserve(PLACE_ROW, 1, drawer=Drawer.CORE, risk_increasing=False, now_ms=1_000)
     dropped = book.reserve(PLACE_ROW, 1, drawer=Drawer.CORE, risk_increasing=False, now_ms=1_000)
     assert isinstance(kept, Reservation)
     assert isinstance(dropped, Reservation)
-    assert list(book._draws[pool]) == [(1_000, 1), (1_000, 1)]  # both held from the check
+    assert book._held[ORDERS] == 2  # both held from the check, outside every window
+    assert list(book._draws.get(ORDERS, ())) == []
     book.commit(kept, now_ms=3_000)
     book.release(dropped)
-    assert list(book._draws[pool]) == [(3_000, 1)]  # as one charge at the send
+    assert list(book._draws[ORDERS]) == [(3_000, 1)]  # as one charge at the send
+    assert book._held == {}
     book.commit(kept, now_ms=5_000)
     book.release(kept)
     book.release(dropped)
-    assert list(book._draws[pool]) == [(3_000, 1)]  # settled once
+    assert list(book._draws[ORDERS]) == [(3_000, 1)]  # settled once
+    assert book._held == {}
+
+
+def held_past_the_window(book: RateBook) -> tuple[Reservation, object, int]:
+    """A Bybit reservation (1 s window) is held for 2 s, the clock hold, while core's share is
+    used up by fresh sends; a racer then tries the slot the held request still owns."""
+    _, (bucket,) = G13_BUCKETS[BYBIT_ROW]
+    share = int(CORE_SHARE * bucket.limit)
+    held = book.reserve(BYBIT_ROW, 1, drawer=Drawer.CORE, risk_increasing=False, now_ms=1_000)
+    assert isinstance(held, Reservation)
+    later = 1_000 + 2_000  # CLOCK_HOLD_MS later: twice the bucket's window
+    for _ in range(share - 1):
+        book.charge(BYBIT_ROW, 1, drawer=Drawer.CORE, now_ms=later)
+    racer = book.reserve(BYBIT_ROW, 1, drawer=Drawer.CORE, risk_increasing=False, now_ms=later)
+    book.commit(held, now_ms=later)
+    if isinstance(racer, Reservation):
+        book.commit(racer, now_ms=later)
+    entries = book._draws[(BYBIT_ROW, 0, Drawer.CORE)]
+    return held, racer, sum(cost for at_ms, cost in entries if at_ms > later - bucket.window_ms)
+
+
+def test_a_reservation_held_past_its_bucket_window_still_owns_its_slot() -> None:
+    book = RateBook()
+    _, racer, sent = held_past_the_window(book)
+    assert racer == (GuardCode.RATE, 1_000)  # the racer is refused: the held slot is not free
+    assert sent == int(CORE_SHARE * G13_BUCKETS[BYBIT_ROW][1][0].limit)  # never above the share
+    assert book._held == {}
+
+
+def test_a_placement_released_by_the_clock_hold_timeout_may_be_placed_again(
+    tmp_path: Path,
+) -> None:
+    clock = FakeClock(step_ns=3_000_000_000)  # every read is past the 2,000 ms hold
+    clocks = ExchangeClocks(clock, lambda _venue: None)
+    gate = make_gate(tmp_path, clock=clock, clocks=clocks, guard=ReducingGuard())
+    cid = own_id("cls", 40)
+    held = gate.pipeline.handle(reduce_close(cid), role="core")
+    assert (held.outcome, held.not_ready) == (GateOutcomeKind.NOT_READY, NotReadyReason.CLOCK)
+    assert gate.dispatcher.sent == []
+    assert [row.state for row in gate.journal._recent.values()] == [WriteState.NOT_SENT]
+    assert gate.rates._held == {}  # the reservation held through the hold was released
+    assert list(gate.rates._draws.get(ORDERS, ())) == []
+    clock.step_ns = 0
+    clocks.add_sample(
+        Venue.BINANCE,
+        server_ms=clock.utc_ns // 1_000_000,
+        sent_utc_ns=clock.utc_ns - 1_000_000,
+        received_utc_ns=clock.utc_ns + 1_000_000,
+        sent_mono_ns=clock.mono_ns - 1_000_000,
+        received_mono_ns=clock.mono_ns + 1_000_000,
+    )
+    placed = gate.pipeline.handle(again(reduce_close(cid), "REQ2"), role="core")
+    assert placed.outcome is GateOutcomeKind.SENT  # NOT_SENT: nothing left, the id is free
+    assert len(gate.dispatcher.sent) == 1
+    assert len(gate.rates._draws[ORDERS]) == 1  # only the send is counted
+    assert gate.rates._held == {}
 
 
 def test_every_unsent_path_releases_its_reservation(tmp_path: Path) -> None:
@@ -478,17 +544,8 @@ def test_mutant_without_the_claim_sends_a_concurrent_replay_twice(
 
 
 def _check_then_charge(monkeypatch: pytest.MonkeyPatch) -> None:
-    """The old G13 order: the decision books nothing; only the send charges."""
-    real = RateBook.reserve
-
-    def unbooked(self: RateBook, *args: Any, **kwargs: Any) -> object:
-        held = real(self, *args, **kwargs)
-        if isinstance(held, Reservation):
-            with self._lock:
-                self._unbook(held)
-        return held
-
-    monkeypatch.setattr(RateBook, "reserve", unbooked)
+    """The old G13 order: the decision holds nothing; only the send charges."""
+    monkeypatch.setattr(RateBook, "_hold", lambda *_args: None)
 
 
 def test_mutant_check_then_charge_lets_a_fourth_cancel_through(
@@ -507,3 +564,12 @@ def test_mutant_check_then_charge_overdraws_the_orders_share(
     _, second, sends = orders_race(tmp_path)
     assert second.outcome is GateOutcomeKind.SENT
     assert sends == 2
+
+
+def test_mutant_check_then_charge_lets_a_racer_take_a_held_slot(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _check_then_charge(monkeypatch)
+    _, racer, sent = held_past_the_window(RateBook())
+    assert isinstance(racer, Reservation)
+    assert sent == int(CORE_SHARE * G13_BUCKETS[BYBIT_ROW][1][0].limit) + 1  # one over the share

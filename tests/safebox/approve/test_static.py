@@ -105,3 +105,18 @@ def test_the_renderer_names_no_ai_prose_field() -> None:
     for field in ("summary", "note", "notes", "recommendation", "banner", "prose"):
         assert field not in strings, field
     assert "التوصية" not in (APPROVE / "web.py").read_text(encoding="utf-8")
+
+
+def test_every_static_asset_ships_in_the_package_data() -> None:
+    """Page() reads its frozen assets at construction, so a wheel or image build that leaves one
+    out would stop sbweb at start (SI8 review): each file under approve/static is listed by name
+    in pyproject's [tool.setuptools.package-data] for trader_safebox."""
+    import tomllib  # noqa: PLC0415 - only this test reads the project file
+
+    root = Path(__file__).resolve().parents[3]
+    project = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
+    listed = set(project["tool"]["setuptools"]["package-data"]["trader_safebox"])
+    static = root / "src" / "trader_safebox" / "approve" / "static"
+    shipped = {f"approve/static/{path.name}" for path in static.iterdir() if path.is_file()}
+    assert shipped
+    assert shipped <= listed, sorted(shipped - listed)

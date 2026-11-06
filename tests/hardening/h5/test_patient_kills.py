@@ -11,8 +11,10 @@ SQLite's FULL-sync COMMIT (fsync) on a loaded development volume.
 PR139 (tests/support/journal_wait.py) gives the functional test rigs a patient writer wait, so
 the rows of M5-04, M5-07, NEW-E11-CF-03, NEW-E11-CF-05 and NEW-E11-CF-16 are killed by their
 original nodes again and their twins are retired. test_engine.py is open in other PRs and still
-builds ``ExecutionStoreRuntime(journal_timeout_ms=500)``, so its two rows (NEW-E11-CF-06 and
-NEW-E11-CF-09) keep their twins here until it gets the same change:
+builds ``ExecutionStoreRuntime(journal_timeout_ms=500)``, so its row NEW-E11-CF-09 keeps its
+twin here until it gets the same change. NEW-E11-CF-06 no longer names a twin: since PR101 the
+TX1-boundary K3 check also refuses the cap case, so its killer is test_clock_cap_kills.py; the
+refusals twin below is kept as it was and no row designates it.
 
 * test_engine.engine_rig builds its runtime from the module global ``ExecutionStoreRuntime``;
   the twin swaps that global of the rig's own module, for the call only, for a factory that
@@ -74,7 +76,7 @@ def _patient(
         raise ValueError(f"{rig.__qualname__} built nothing through {module.__name__}.{name}")
 
 
-# --- NEW-E11-CF-06 and NEW-E11-CF-09 (test_engine, engine_rig) ----------------------------------
+# --- test_engine, engine_rig: NEW-E11-CF-09 (the refusals twin is no longer designated) --------
 @pytest.mark.parametrize("fault", ["risk", "untrusted_clock", "uncertainty_cap"])
 def test_patient_refusals_before_tx1_store_and_send_nothing(tmp_path: Path, fault: str) -> None:
     with _patient(engine_cases.engine_rig, "ExecutionStoreRuntime", _patient_runtime):

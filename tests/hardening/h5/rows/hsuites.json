@@ -807,10 +807,9 @@
     "anchor": "    allowed_origins: frozenset[str] = Field(min_length=1)\n",
     "replacement": "    allowed_origins: frozenset[str] = Field(min_length=1)\n    write_targets: frozenset[str] = frozenset({\"https://fapi.binance.com\"})\n",
     "killing": [
-      "tests/security/test_write_path_confinement.py::test_core_transport_has_no_non_get_method_or_write_target",
-      "tests/hardening/h3/test_tripwire_mutations.py::test_the_real_transport_refuses_a_write_target_and_a_write_method_at_run_time"
+      "tests/hardening/h5/test_hsuites_kills.py::test_core_transport_settings_carry_and_accept_no_write_target"
     ],
-    "note": "H3-M08's computed-write-target-literal-eval param as an exact import-time mutant. Killing (phase 1): the plan-designated static guard H3-M08 runs, then the strongest existing run-time test of the behaviour."
+    "note": "H3-M08's computed-write-target-literal-eval param as an exact import-time mutant. SURVIVED (H5 run h5-hsuites-1, leg A, source 7c07bb679, applied marker import ok) on the plan-designated static guard tests/security/test_write_path_confinement.py::test_core_transport_has_no_non_get_method_or_write_target (it reads the unmutated file) and on H3's run-time test_the_real_transport_refuses_a_write_target_and_a_write_method_at_run_time (the mutant's frozenset field still refuses its dict value). Killing: the new H5 run-time test (no settings field names a write or a target; every shape of write_targets/stream_session_targets is refused as an extra input)."
   },
   {
     "id": "M5-45",

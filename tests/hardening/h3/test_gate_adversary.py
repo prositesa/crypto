@@ -37,9 +37,12 @@ Cases (ids for the H5 table; each is killed by the test of the same name):
            No frame is replayed here: a gate-level replay or duplicate is H1's duplicate-order
            adversary (PLAN H1)
 
-Observed and recorded, not a refusal: gate.read accepts unknown parameters into the GET it
-builds; a preset ``signature``/``timestamp`` there is refused only at signing (FAULT CONNECT,
-zero bytes), shown by H3-G02's read case.
+gate.read: a preset signer parameter (``signature``/``timestamp``/``recvWindow``, any case) is
+refused before the GET is built (REFUSED GUARD.ALLOWLIST, SUSPECT + GUARD_DISAGREE, zero bytes;
+SI5 fix 37e8b85c8, which this adversary prompted: it used to be stopped only at signing, FAULT
+CONNECT). Observed and recorded, not a refusal: any other unlisted parameter is still built into
+the GET, because PLAN 4.6 keeps signed reads free under their prefixes (a user decision to
+change).
 """
 
 import asyncio
@@ -318,14 +321,15 @@ def read_payload(target: str, params: Mapping[str, str] | None = None) -> dict[s
     }  # fmt: skip
 
 
-@pytest.mark.parametrize("name", ["signature", "timestamp", "recvWindow"])
-def test_h3_g02_a_preset_auth_parameter_on_a_read_is_refused_at_signing_with_zero_bytes(
+@pytest.mark.parametrize("name", ["signature", "timestamp", "recvWindow", "Signature"])
+def test_h3_g02_a_preset_auth_parameter_on_a_read_is_refused_before_building_with_zero_bytes(
     tmp_path: Path, certs: Certs, name: str
 ) -> None:
     with gate(tmp_path, certs) as (box, server):
         answer = read_answer(box, read_payload("/fapi/v1/openOrders", {name: "1"}))
-    assert answer is not None
-    assert (answer["outcome"], answer["fault_phase"]) == ("FAULT", "CONNECT")
+        kinds = box.events.kinds()
+    assert_allowlist(answer)
+    assert {"SUSPECT", "GUARD_DISAGREE"} <= set(kinds)
     assert_zero_bytes(server)
 
 

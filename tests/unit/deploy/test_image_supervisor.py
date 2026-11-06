@@ -279,17 +279,15 @@ def test_public_native_ctl_routes_never_receive_a_vault_key_descriptor(
 
 def test_actual_owned_process_identity_matches_parent_and_self_kernel_views() -> None:
     program = """
-import importlib.util, json, os, sys
-spec = importlib.util.spec_from_file_location("owned_image_probe", sys.argv[1])
-module = importlib.util.module_from_spec(spec)
-sys.modules[spec.name] = module
-spec.loader.exec_module(module)
+import json, os, sys
+sys.path.insert(0, sys.argv[1])
+from deploy.router import supervisor_image as module
 state, parent, ticks = module._proc(os.getpid())
 print(json.dumps({"pid": os.getpid(), "parent": parent, "ticks": ticks}), flush=True)
 sys.stdin.readline()
 """
     with subprocess.Popen(
-        [sys.executable, "-I", "-B", "-c", program, str(Path(image.__file__).resolve())],
+        [sys.executable, "-I", "-B", "-c", program, str(Path(image.__file__).resolve().parents[2])],
         stdin=subprocess.PIPE,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
@@ -364,3 +362,157 @@ image.execute_wrapper(k, 'vault', release, ('vault', 'status'))
     )
     assert result.returncode == 0, result.stderr.decode("utf-8")
     assert result.stdout == b"NATIVE_FIFO_TRANSFERRED\n"
+
+
+@pytest.mark.parametrize("fault", ["state", "heartbeat", "core", "core-logs", "logs", "pid"])
+def test_product_data_or_pid_io_refusal_selects_only_maintenance(  # noqa: C901 -- One whole public IMAGE frontier witness.
+    monkeypatch: pytest.MonkeyPatch,
+    fault: str,
+) -> None:
+    """DATA call-order witness through real IMAGE; not native Root/SSH proof."""
+    calls: list[str] = []
+
+    class DirectoryData:
+        def __init__(self, path: Path, _uid: int) -> None:
+            self.path = path
+            named = {image.STATE: "state", image.CORE_RUN: "heartbeat", image.LOGS: "logs"}
+            name = named.get(path, path.name)
+            if name == fault:
+                raise OSError("DATA directory refusal")
+
+        def retire_supervisor_pid(self) -> None:
+            calls.append("pid-retired")
+
+        def write(self, _name: str, _data: bytes) -> None:
+            calls.append("pid-write")
+            if fault == "pid":
+                raise OSError("DATA pid refusal")
+
+        def close(self) -> None:
+            calls.append("directory-closed")
+
+    class SinkData:
+        def __init__(self, *_args: object) -> None:
+            pass
+
+        @classmethod
+        def for_unpersisted_output(cls, *_args: object) -> SinkData:
+            calls.append("unpersisted")
+            return cls()
+
+        def emit(self, *_args: object, **_kwargs: object) -> None:
+            pass
+
+    class SupervisorData:
+        def __init__(self, *_args: object, **_kwargs: object) -> None:
+            calls.append("ordinary")
+
+        @classmethod
+        def for_maintenance(cls, spec: kernel.ServiceSpec, **_kwargs: object) -> SupervisorData:
+            assert spec.name == "sshd"
+            assert spec.argv == ("/usr/sbin/sshd", "-D", "-e")
+            calls.append("maintenance")
+            return object.__new__(cls)
+
+        def refuse_pid_receipt(self) -> None:
+            calls.append("pid-unconfirmed")
+
+        def listen(self, _gid: int) -> None:
+            calls.append("listen")
+
+        def serve(self) -> None:
+            calls.append("serve")
+
+        def close(self) -> None:
+            calls.append("closed")
+
+    key_data = SimpleNamespace(close=lambda: calls.append("keys-closed"))
+    api = SimpleNamespace(
+        take_root_key=lambda _fd: key_data,
+        SafeDirectory=DirectoryData,
+        ServiceSpec=kernel.ServiceSpec,
+        Supervisor=SupervisorData,
+        LogSink=SinkData,
+        NativeClock=object,
+    )
+    monkeypatch.setattr(image, "require_root", lambda: None)
+    monkeypatch.setattr(image, "ensure_tls", lambda _api: "DATA")
+    monkeypatch.setattr(image, "_proc", lambda _pid: ("S", 1, 2))
+    image.run_services(cast("image.Kernel", api), None, strict_modes_no=False)
+    assert "ordinary" not in calls
+    assert calls.count("maintenance") == calls.count("serve") == 1
+    assert calls.index("pid-retired") < calls.index("pid-write") < calls.index("maintenance")
+    assert ("unpersisted" in calls) == (fault == "logs")
+    assert ("pid-unconfirmed" in calls) == (fault == "pid")
+    assert calls.count("keys-closed") == 1
+    assert calls.index("closed") < calls.index("keys-closed") < calls.index("directory-closed")
+
+
+def test_liveness_never_accepts_a_failed_pid_receipt(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Explicit negative metadata DATA, no fake healthy process."""
+
+    class DirectoryData:
+        def __init__(self, *_args: object) -> None:
+            pass
+
+        def read(self, name: str, _limit: int) -> bytes:
+            value = (
+                {"pid": 1, "start_ticks": 2}
+                if name == "supervisor.pid"
+                else {
+                    "pid_receipt": "UNCONFIRMED",
+                    "ts_mono_ns": 1,
+                }
+            )
+            return json.dumps(value).encode()
+
+        def close(self) -> None:
+            pass
+
+    monkeypatch.setattr(image, "require_root", lambda: None)
+    monkeypatch.setattr(
+        image, "_proc", lambda _pid: pytest.fail("no process proof after failed PID receipt")
+    )
+    with pytest.raises(image.ImageError, match="PID receipt unconfirmed"):
+        image.liveness(cast("image.Kernel", SimpleNamespace(SafeDirectory=DirectoryData)))
+
+
+@pytest.mark.parametrize("fault", ["run", "retire"])
+def test_unavailable_root_control_never_uses_a_maintenance_fallback(
+    monkeypatch: pytest.MonkeyPatch,
+    fault: str,
+) -> None:
+    """DATA early-exit control only; no alternative Root directory or authority."""
+    closed: list[bool] = []
+
+    class DirectoryData:
+        def __init__(self, path: Path, _uid: int) -> None:
+            if fault == "run" and path == image.RUN:
+                raise OSError("DATA Root control unavailable")
+
+        def close(self) -> None:
+            pass
+
+        def retire_supervisor_pid(self) -> None:
+            raise OSError("DATA Root retirement unconfirmed")
+
+    class SupervisorData:
+        @classmethod
+        def for_maintenance(cls, *_args: object, **_kwargs: object) -> None:
+            pytest.fail("no maintenance before genuine Root control")
+
+    api = SimpleNamespace(
+        take_root_key=lambda _fd: SimpleNamespace(close=lambda: closed.append(True)),
+        SafeDirectory=DirectoryData,
+        LogSink=lambda *_args: object(),
+        ServiceSpec=kernel.ServiceSpec,
+        Supervisor=SupervisorData,
+    )
+    monkeypatch.setattr(image, "require_root", lambda: None)
+    monkeypatch.setattr(image, "ensure_tls", lambda _api: "DATA")
+    monkeypatch.setattr(image, "_proc", lambda _pid: ("S", 1, 2))
+    with pytest.raises(OSError, match="DATA Root"):
+        image.run_services(cast("image.Kernel", api), None, strict_modes_no=False)
+    assert closed == [True]

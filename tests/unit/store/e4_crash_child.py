@@ -5,14 +5,18 @@ import sys
 import threading
 from pathlib import Path
 
-from trader.store import WriterConnection, core_database_settings
-from trader.store.journal_db import DbJournal, key_text
-from trader.store.repos.base import load_row
-from trader.store.repos.models import DispatchRow
-from trader.store.writer_thread import WriterThread
-from trader_domain.canonical_json import loads_strict
-from trader_domain.clock import ManualClock
-from trader_domain.exec_journal import DispatchRecord
+ROOT = Path(__file__).resolve().parents[3]
+sys.path[:0] = [str(ROOT / "src"), str(ROOT)]  # -I leaves the repository off sys.path
+
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS  # noqa: E402
+from trader.store import WriterConnection, core_database_settings  # noqa: E402
+from trader.store.journal_db import DbJournal, key_text  # noqa: E402
+from trader.store.repos.base import load_row  # noqa: E402
+from trader.store.repos.models import DispatchRow  # noqa: E402
+from trader.store.writer_thread import WriterThread  # noqa: E402
+from trader_domain.canonical_json import loads_strict  # noqa: E402
+from trader_domain.clock import ManualClock  # noqa: E402
+from trader_domain.exec_journal import DispatchRecord  # noqa: E402
 
 
 def main() -> None:
@@ -26,7 +30,7 @@ def main() -> None:
     owner = WriterThread(
         core_database_settings(directory, busy_timeout_ms=500), ManualClock(1_000_000_000)
     )
-    journal = DbJournal(owner, timeout_ms=500)
+    journal = DbJournal(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
     journal.reserve(record)
 
     def interrupted_tx2(writer: WriterConnection) -> None:

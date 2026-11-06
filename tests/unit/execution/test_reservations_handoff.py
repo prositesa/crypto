@@ -20,6 +20,7 @@ from typing import Literal
 import pytest
 from pydantic import ValidationError
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.risk.engine_support import entry_case, on_book
 from tests.unit.risk.test_engine_evaluate import RELEASE, World
 from trader.risk.clock_source import OwnedClockConfig
@@ -137,7 +138,9 @@ def handoff_rig(
         document = plain_object(intent_copy(original))
         document["leverage_request"] = requested_leverage
         world = replace(world, intents=(parse_intent_json(canonical_json(document)),))
-    runtime = ExecutionStoreRuntime(ManualClock(world.inputs.now_utc_ns), journal_timeout_ms=500)
+    runtime = ExecutionStoreRuntime(
+        ManualClock(world.inputs.now_utc_ns), journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+    )
     try:
         runtime.open_writer(
             core_database_settings(tmp_path, busy_timeout_ms=500), wait_for_dead_holder=True
@@ -215,7 +218,8 @@ def test_restart_restores_same_native_financial_graph_and_exact_original_answer(
         before = current.durable.repository.lookup(EvaluationRequest(current.world.intents[0]))
         current.runtime.close()
         later = ExecutionStoreRuntime(
-            ManualClock(current.world.inputs.now_utc_ns), journal_timeout_ms=500
+            ManualClock(current.world.inputs.now_utc_ns),
+            journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
         )
         try:
             later.open_writer(
@@ -571,7 +575,9 @@ def test_new_store_cannot_bootstrap_a_callers_ready_state(tmp_path: Path) -> Non
         now_ns=world.inputs.now_utc_ns,
         reconciled=True,
     ).state
-    runtime = ExecutionStoreRuntime(ManualClock(world.inputs.now_utc_ns), journal_timeout_ms=500)
+    runtime = ExecutionStoreRuntime(
+        ManualClock(world.inputs.now_utc_ns), journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+    )
     try:
         runtime.open_writer(
             core_database_settings(tmp_path, busy_timeout_ms=500), wait_for_dead_holder=True

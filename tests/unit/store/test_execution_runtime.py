@@ -6,6 +6,7 @@ from typing import cast
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.execution.test_journal_model import make_record
 from tests.unit.risk.support import make_intent
 from trader.store import DatabaseSettings, core_database_settings, market_database_settings
@@ -22,7 +23,7 @@ from trader_domain.exec_journal import SinkFailureError
 
 @pytest.fixture
 def runtime(clock: ManualClock) -> Iterator[ExecutionStoreRuntime]:
-    value = ExecutionStoreRuntime(clock, journal_timeout_ms=500)
+    value = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
     try:
         yield value
     finally:
@@ -71,8 +72,8 @@ def test_actual_journal_and_intent_data_survive_runtime_close_and_reopen(
     core_settings: DatabaseSettings, clock: ManualClock
 ) -> None:
     record, intent = make_record(), make_intent(book="LIVE")
-    first = ExecutionStoreRuntime(clock, journal_timeout_ms=500)
-    second = ExecutionStoreRuntime(clock, journal_timeout_ms=500)
+    first = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    second = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
     try:
         first.open_writer(core_settings, wait_for_dead_holder=True)
         first.journal.reserve(record)
@@ -94,8 +95,8 @@ def test_actual_journal_and_intent_data_survive_runtime_close_and_reopen(
 def test_competing_runtime_cannot_acquire_a_second_writer_and_closed_owner_releases_lock(
     core_settings: DatabaseSettings, clock: ManualClock
 ) -> None:
-    first = ExecutionStoreRuntime(clock, journal_timeout_ms=500)
-    second = ExecutionStoreRuntime(clock, journal_timeout_ms=500)
+    first = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    second = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
     try:
         first.open_writer(core_settings, wait_for_dead_holder=True)
         with pytest.raises(WriterLockHeldError):
@@ -197,8 +198,8 @@ def test_runtime_lifetime_rejects_reopen_and_never_exposes_ports_before_or_after
 def test_startup_audit_failure_releases_actual_writer_without_publishing_runtime(
     core_settings: DatabaseSettings, clock: ManualClock, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    first = ExecutionStoreRuntime(clock, journal_timeout_ms=500)
-    second = ExecutionStoreRuntime(clock, journal_timeout_ms=500)
+    first = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    second = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
     original = AuditLog.append
 
     def failed(*_args: object, **_kwargs: object) -> None:

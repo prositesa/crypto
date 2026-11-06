@@ -2773,6 +2773,75 @@ def target_answer_problems(code: int, output: str) -> list[str]:
     return [f"it did not answer the target check (exit {code}): {_tail(output)[-300:]}"]
 
 
+_ROOT_ROLE_MKRUN: Final = r"""
+import json, os, re, stat, sys
+run = sys.argv[1]
+if os.getuid() != 0 or os.getgid() != 0:
+    raise SystemExit("ROOT_ROLE_STAGING_REFUSED")
+if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}--role-[0-9a-f]{32}", run) is None:
+    raise SystemExit("ROOT_ROLE_STAGING_REFUSED")
+flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+owned = []
+try:
+    parent = os.open("/", flags)
+    owned.append(parent)
+    for name in (None, "scratch", "linux-gate-installed-role"):
+        if name is not None:
+            if name == "linux-gate-installed-role":
+                try:
+                    os.mkdir(name, 0o700, dir_fd=parent)
+                except FileExistsError:
+                    pass
+            child = os.open(name, flags, dir_fd=parent)
+            owned.append(child)
+            before = os.fstat(child)
+            path = os.stat(name, dir_fd=parent, follow_symlinks=False)
+            if (before.st_dev, before.st_ino) != (path.st_dev, path.st_ino):
+                raise SystemExit("ROOT_ROLE_STAGING_REFUSED")
+            parent = child
+        meta = os.fstat(parent)
+        if not stat.S_ISDIR(meta.st_mode) or meta.st_uid != 0 or meta.st_gid != 0:
+            raise SystemExit("ROOT_ROLE_STAGING_REFUSED")
+        if stat.S_IMODE(meta.st_mode) & 0o022:
+            raise SystemExit("ROOT_ROLE_STAGING_REFUSED")
+        if name == "linux-gate-installed-role" and stat.S_IMODE(meta.st_mode) != 0o700:
+            raise SystemExit("ROOT_ROLE_STAGING_REFUSED")
+    os.mkdir(run, 0o700, dir_fd=parent)
+    child = os.open(run, flags, dir_fd=parent)
+    owned.append(child)
+    meta = os.fstat(child)
+    path = os.stat(run, dir_fd=parent, follow_symlinks=False)
+    if (meta.st_dev, meta.st_ino) != (path.st_dev, path.st_ino):
+        raise SystemExit("ROOT_ROLE_STAGING_REFUSED")
+    if (meta.st_uid, meta.st_gid, stat.S_IMODE(meta.st_mode)) != (0, 0, 0o700):
+        raise SystemExit("ROOT_ROLE_STAGING_REFUSED")
+    os.fsync(child)
+    os.fsync(parent)
+    print(json.dumps({"format": "linux-gate.role-staging.v1", "run": run,
+                      "dev": meta.st_dev, "ino": meta.st_ino}, sort_keys=True))
+finally:
+    failed = False
+    for fd in reversed(owned):
+        try:
+            os.close(fd)
+        except OSError:
+            failed = True
+    if failed:
+        raise SystemExit("ROOT_ROLE_STAGING_FD_RETIREMENT_UNCONFIRMED")
+"""
+
+
+def root_role_mkrun_command(run: str) -> str:
+    """Trusted fixed system-Python staging, before any uploaded candidate is executed.
+
+    A failed or interrupted creation is retained for explicit ownership-qualified recovery;
+    neither an existing run nor a foreign ancestor is adopted or deleted here.
+    """
+    return shlex.join(
+        ("exec", ROUTER_PYTHON, "-I", "-B", "-c", _ROOT_ROLE_MKRUN, validate_root_role_run(run))
+    )
+
+
 def mkrun_command(label: str) -> str:
     """Create ``ROUTER_RUNS/<label>-<router UTC>`` (private, as uid 1000 without any group:
     ``AS_TESTER``) and print its name."""

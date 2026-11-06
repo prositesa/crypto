@@ -1752,3 +1752,47 @@ def test_live_installed_role_record_keeps_ordinary_queue_busy(tmp_path: Path) ->
     finally:
         sleeper.kill()
         sleeper.wait()
+
+
+def test_installed_role_staging_command_never_executes_uploaded_or_uid_cached_source() -> None:
+    import ast  # noqa: PLC0415 - source-only closed bootstrap contract
+
+    run = "L1--role-" + "c" * 32
+    argv = shlex.split(gate.root_role_mkrun_command(run))
+    assert argv[:5] == ["exec", gate.ROUTER_PYTHON, "-I", "-B", "-c"]
+    assert argv[5:] == [gate._ROOT_ROLE_MKRUN, run]
+    tree = ast.parse(argv[5])
+    imports = {
+        alias.name
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Import)
+        for alias in node.names
+    }
+    assert imports == {"json", "os", "re", "stat", "sys"}
+    assert not any(
+        isinstance(node, (ast.ImportFrom, ast.FunctionDef, ast.ClassDef)) for node in ast.walk(tree)
+    )
+    strings = {
+        node.value
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Constant) and isinstance(node.value, str)
+    }
+    assert "scratch" in strings
+    assert "linux-gate-installed-role" in strings
+    assert not any("/data/" in value or "execve" in value or "pip" in value for value in strings)
+    calls = {
+        node.func.attr
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+    }
+    assert {"open", "fstat", "stat", "mkdir", "fsync", "close"} <= calls
+    assert not ({"chown", "chmod", "unlink", "rmdir", "rmtree", "system", "execve"} & calls)
+    assert any(isinstance(node, ast.Try) and node.finalbody for node in ast.walk(tree))
+    assert "O_NOFOLLOW" in argv[5]
+    assert "ROOT_ROLE_STAGING_FD_RETIREMENT_UNCONFIRMED" in strings
+
+
+@pytest.mark.parametrize("run", ["../escape", RUN, "a--role-" + "c" * 32 + ";id"])
+def test_installed_role_staging_command_refuses_nonclosed_names(run: str) -> None:
+    with pytest.raises(UsageError):
+        gate.root_role_mkrun_command(run)

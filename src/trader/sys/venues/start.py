@@ -9,29 +9,39 @@ equity 0, protection on"); .cache/p5-design/PLAN.md 7.6 (lines 891-912), rules K
 
 The single-venue sequence of E13 (``trader.recon.recovery.RecoverySequence``) runs every step as
 one barrier across venues: one venue whose FULL read hangs at S5 holds every other venue's S7
-protection. Here the steps are:
+protection. Here only what has no venue in it is global, and everything that talks to a venue
+runs in that venue's own lane, so a venue whose time endpoint, stream or reads hang holds no
+other venue (line 1642):
 
-* S0-S4, global: S0 every venue's estimator round (each bounded by ``step_deadline_s``), the K1
-  wall-clock gate (``BootClockGate``: wall time at or after the persisted mark, realtime minus
-  monotonic stable) and the safe-box state; S1 the store; S2 every venue's round again, so K3
-  judges each venue against its own alarm; S3 the journal scan; S4 every venue's private stream
-  opened and BUFFERING (each bounded). A venue whose estimator has no round USABLE for signing
-  after S2 sends no signed request (K1): it is UNKNOWN at once.
-* S5-S11, one asyncio task per venue: S5 the FULL boot read of each book, S6 the durability
-  sentinel, S7 PROTECT FIRST, S8 the entry-gate cancel and the other repairs, S9 a FULL read and
-  the venue's own RiskState per durable book (``venue_restores``), S10 the buffered events
-  released and the stable reads, S11 RUNNING, DEGRADED or HALTED per (book, venue). Nothing one
-  venue does waits for another venue (mutation M21-1 is a serial start).
+* Global: S0 the global part of K1 (``BootClockGate.state``: wall time at or after the persisted
+  mark, realtime minus monotonic stable for 30 s) and the safe-box state; S1 the store; S3 the
+  journal scan. A wall clock before the mark or not yet stable stops the whole start at S0.
+* One asyncio task per venue: S0 the venue's own estimator round, then K1 for that venue (its
+  round USABLE; P5 PLAN line 818); S2 its round again, so K3 judges it against its own alarm, and
+  K1 once more; S4 its private stream opened and BUFFERING. Each round and the stream open is
+  bounded by ``step_deadline_s``. A venue that fails K1 sends no signed request at all, not even
+  its stream login: it is UNKNOWN at once (mutation M21-K1 opens its stream anyway). Then S5 the
+  FULL boot read of each book, S6 the durability sentinel, S7 PROTECT FIRST, S8 the entry-gate
+  cancel and the other repairs, S9 a FULL read and the venue's own RiskState per durable book
+  (``venue_restores``), S10 the buffered events released and the stable reads, S11 RUNNING,
+  DEGRADED or HALTED per (book, venue). Nothing one venue does waits for another venue (mutation
+  M21-1 is a serial start; mutation M21-B a global barrier on the venues' rounds).
 * ``run`` waits for every venue's S9 until ``venue_deadline_s``. A venue still short of it is
   marked UNKNOWN in the registry: its entries are refused (VENUE_STATE_UNKNOWN) and its account
   port serves its last reconciled account, so its exposure is kept (MV-0; mutation M21-3 drops
   it). Its lane is NOT cancelled: protection on it goes on, and a late S9 clears UNKNOWN by itself.
   Then the aggregate RiskState of every durable book is restored (``aggregate_restores``, told
-  the UNKNOWN venues) and aggregate entries open.
+  the UNKNOWN venues) and aggregate entries open. ``retry_restore`` restores again only the
+  scopes not yet RESTORED, never one that is (a restore commits a transition over the live
+  RiskState).
 
 Nothing here sets live authority (``live_venues`` only says which venues a durable
-LiveAuthorization may resume on); keyless books resume by themselves whatever the safe box says,
-and the safe box's UNRESTORED venues hold only their own keyed books (AMENDMENT 5 for E13).
+LiveAuthorization may resume on, judged once when ``run`` ends: a venue that clears UNKNOWN later
+is never added, so its LIVE resume is the service's and the VenueSupervisor's (MV22) to judge);
+keyless books resume by themselves whatever the safe box says, and the safe box's UNRESTORED
+venues hold only their own keyed books (AMENDMENT 5 for E13). Every durable book needs its
+restores (P5 PLAN 7.6 S9, line 911: "A durable book stays UNRESTORED until this step"): the ports
+have no default for them, and a durable lane without its restore is refused at construction.
 ``ReconStartLane`` is the ``StartLane`` of the existing E13 ``Recon`` and ``RepairExecutor``:
 the same calls ``RecoverySequence`` makes, so no reconciliation is rewritten here.
 """
@@ -68,8 +78,10 @@ DEFAULT_VENUE_DEADLINE_S: Final = 120.0
 7.2 L-B, 120 s: an unresolved venue goes HALTED for entries, protection continues). The service
 reads its own key value (E17)."""
 DEFAULT_STEP_DEADLINE_S: Final = 30.0
-"""The bound of one venue's part of a global step (an estimator round of 8 probes, a stream open):
-an engineering bound, so the global phase S0-S4 always ends."""
+"""The bound of one venue's own estimator round (8 probes) or stream open, inside that venue's own
+lane: an engineering bound (no plan key names it), so a lane whose time endpoint or stream hangs
+ends with its venue UNKNOWN. It never holds another venue (MV PLAN line 1642); the service may
+pass its own value."""
 
 
 class StartMark(StrEnum):
@@ -107,7 +119,9 @@ class VenueStartPorts:
     """Every global capability of the start, injected by the service (no construction here).
 
     ``venue_restores`` is the S9 of each (book, venue) scope, ``aggregate_restores`` the S9 of
-    each durable book's AGGREGATE scope; a durable book without both stays UNRESTORED."""
+    each durable book's AGGREGATE scope. Like E13 ``RecoveryPorts`` they and ``durable_books``
+    have no default: a wiring that forgets one fails here, never by opening entries without a
+    restore (``VenueStart`` also refuses a durable lane or book whose restore is missing)."""
 
     clock: Clock
     clock_gate: BootClockGate
@@ -118,9 +132,9 @@ class VenueStartPorts:
     live_authorization_valid: Callable[[], bool]
     notify: Callable[[str], None]
     pause: Callable[[], Awaitable[None]]
-    venue_restores: Mapping[tuple[RiskBook, VenueId], BookRestore] = field(default_factory=dict)
-    aggregate_restores: Mapping[RiskBook, AggregateRestore] = field(default_factory=dict)
-    durable_books: frozenset[RiskBook] = frozenset()
+    venue_restores: Mapping[tuple[RiskBook, VenueId], BookRestore]
+    aggregate_restores: Mapping[RiskBook, AggregateRestore]
+    durable_books: frozenset[RiskBook]
     entry_gate_books: frozenset[RiskBook] = frozenset({RiskBook.LIVE})
     keyed_books: frozenset[RiskBook] = frozenset({RiskBook.LIVE})
     venue_deadline_s: float = DEFAULT_VENUE_DEADLINE_S
@@ -153,6 +167,8 @@ class VenueStartReport:
     states: dict[tuple[RiskBook, VenueId], StartState] = field(default_factory=dict)
     """S11 per (book, venue); a late venue's rows arrive when its lane ends."""
     live_venues: frozenset[VenueId] = frozenset()
+    """Judged once, when ``run`` ends (as ``state``): a venue that clears UNKNOWN later is never
+    added (fail closed); the service or the VenueSupervisor (MV22) re-judges its LIVE resume."""
     reasons: list[str] = field(default_factory=list)
 
 
@@ -178,6 +194,15 @@ class VenueStart:
     def __init__(self, registry: VenueRegistry, ports: VenueStartPorts) -> None:
         if type(registry) is not VenueRegistry or type(ports) is not VenueStartPorts:
             raise ValueError("VENUE_START_REFUSED")
+        # P5 7.6 S9: a durable book stays UNRESTORED until its restore ran, so a durable lane
+        # without its venue restore, or a durable book without its aggregate restore, is a
+        # wiring fault refused here (it would otherwise never be restored).
+        if any(
+            book in ports.durable_books and (book, bundle.venue) not in ports.venue_restores
+            for bundle in registry.bundles()
+            for book in bundle.books
+        ) or any(book not in ports.aggregate_restores for book in ports.durable_books):
+            raise ValueError("VENUE_START_RESTORE_MISSING")
         self._venue_deadline = _deadline(ports.venue_deadline_s)
         self._step_deadline = _deadline(ports.step_deadline_s)
         self._registry = registry
@@ -218,8 +243,8 @@ class VenueStart:
     # --- the run -----------------------------------------------------------------------------
 
     async def _bounded[T](self, step: StartStep, venue: VenueId, work: Awaitable[T]) -> T | None:
-        """One venue's part of a global step, bounded; a venue that raised or ran out of time
-        answers None, which is that venue's verdict only."""
+        """One venue's own round or stream open, bounded inside its lane; a venue that raised or
+        ran out of time answers None, which is that venue's verdict only."""
         try:
             async with asyncio.timeout(self._step_deadline):
                 return await work
@@ -229,13 +254,6 @@ class VenueStart:
             self.report.reasons.append(f"{step.value}:{venue.value}:{type(error).__name__}")
         return None
 
-    async def _rounds(self, step: StartStep) -> dict[VenueId, OffsetEstimate | None]:
-        bundles = self._registry.bundles()
-        found = await asyncio.gather(
-            *(self._bounded(step, bundle.venue, bundle.clock.round()) for bundle in bundles)
-        )
-        return {bundle.venue: estimate for bundle, estimate in zip(bundles, found, strict=True)}
-
     async def run(self) -> VenueStartReport:
         if self._ran:
             raise RuntimeError("VENUE_START_RUNS_ONCE")
@@ -244,21 +262,18 @@ class VenueStart:
         keyless_only = await self._global_steps()
         if keyless_only is None:
             return report
-        # S5-S11: one lane per venue; no venue waits for another.
+        # One lane per venue, from its own clock round to S11; no venue waits for another.
         for bundle in registry.bundles():
             self._s9[bundle.venue], self._s11[bundle.venue] = asyncio.Event(), asyncio.Event()
         for bundle in registry.bundles():
             venue = bundle.venue
-            if not bundle.clock.usable():
-                self._mark_unknown(venue, "K1:NO_USABLE_ROUND")  # no signed request (K1)
-            elif not self._active[venue]:
+            if not self._active[venue]:
                 self._mark_unknown(venue, f"SAFEBOX_{self._box.value}")
-            else:
-                lane = asyncio.create_task(self._lane(bundle), name=f"mv21-start-{venue.value}")
-                self._lanes[venue] = lane
+                self._s9[venue].set()
+                self._s11[venue].set()
                 continue
-            self._s9[venue].set()
-            self._s11[venue].set()
+            lane = asyncio.create_task(self._lane(bundle), name=f"mv21-start-{venue.value}")
+            self._lanes[venue] = lane
         # Every venue's S9, or UNKNOWN at the deadline; then the aggregate scope (MV21).
         when = asyncio.get_running_loop().time() + self._venue_deadline
         await _all_set(self._s9.values(), when)
@@ -273,14 +288,13 @@ class VenueStart:
         return report
 
     async def _global_steps(self) -> bool | None:
-        """S0-S4; None when the start stops (K1 wall clock, S1 store), else whether only the
-        keyless books run (the safe box is not READY)."""
+        """S0, S1 and S3, which hold no venue; None when the start stops (K1 wall clock, S1
+        store), else whether only the keyless books run (the safe box is not READY)."""
         ports, report, registry = self._ports, self.report, self._registry
         bundles = registry.bundles()
-        # S0: every venue's round, the K1 wall-clock gate (global) and the safe-box state.
-        estimates = await self._rounds(StartStep.S0)
-        usable = next((e for e in estimates.values() if e is not None), None)
-        gate = ports.clock_gate.state(usable)
+        # S0: the global part of K1 (wall time and its stability; no venue's round: each venue's
+        # round is judged in its own lane, ``_signable``) and the safe-box state.
+        gate = ports.clock_gate.state(None)
         box = ports.safebox()
         self._box, self._unrestored = box.state, box.unrestored
         if gate in {ClockGateState.WALL_BEFORE_MARK, ClockGateState.UNSTABLE}:
@@ -313,23 +327,9 @@ class VenueStart:
             report.reasons.append("S1:STORE_FAILED")
             return None
         self._record(None, StartStep.S1, "OK")
-        # S2: every venue's round again; K3 judges each venue against its own alarm.
-        await self._rounds(StartStep.S2)
-        for bundle in bundles:
-            report.clock_skew[bundle.venue] = bundle.clock.skew()
-        skewed = [venue.value for venue, skew in report.clock_skew.items() if skew]
-        self._record(None, StartStep.S2, "OK" if not skewed else f"CLOCK_SKEW={','.join(skewed)}")
-        # S3: the journal scan.
+        # S3: the journal scan (S2 and S4 talk to a venue: each venue's lane runs its own).
         scan = await ports.journal_scan()
         self._record(None, StartStep.S3, f"NOT_SENT={scan.not_sent};UNKNOWN={scan.unknown}")
-        # S4: every venue's private stream opened and BUFFERING before its REST reads.
-        opened = await asyncio.gather(
-            *(self._bounded(StartStep.S4, bundle.venue, bundle.stream.open()) for bundle in bundles)
-        )
-        for bundle, result in zip(bundles, opened, strict=True):
-            report.streams[bundle.venue] = result is True
-        down = [venue.value for venue, up in report.streams.items() if not up]
-        self._record(None, StartStep.S4, "BUFFERING" if not down else f"DOWN={','.join(down)}")
         return keyless_only
 
     def _settle_report(self, *, keyless_only: bool) -> None:
@@ -380,10 +380,36 @@ class VenueStart:
             self._s9[venue].set()
             self._s11[venue].set()
 
-    async def _lane_steps(self, bundle: VenueBundle) -> None:
-        venue, ports = bundle.venue, self._ports
-        progress = self.report.venues[venue]
+    def _signable(self, bundle: VenueBundle, step: StartStep) -> bool:
+        """K1 for ONE venue (P5 PLAN line 818): the global wall-clock part again and a round of
+        THIS venue USABLE for signing. A venue that fails it sends no signed request at all (no
+        stream login, no REST read): it is UNKNOWN at once and its lane ends."""
+        gate = self._ports.clock_gate.state(bundle.clock.estimate())
+        if gate is not ClockGateState.READY:
+            self._record(bundle.venue, step, f"CLOCK_{gate.value}")
+            self._mark_unknown(bundle.venue, f"K1:{gate.value}")
+            return False
+        return True
+
+    async def _lane_steps(self, bundle: VenueBundle) -> None:  # noqa: PLR0915 - S0..S11 in order
+        venue, ports, report = bundle.venue, self._ports, self.report
+        progress = report.venues[venue]
         lanes = self._active[venue]
+        # S0: this venue's own estimator round, then K1 for this venue.
+        await self._bounded(StartStep.S0, venue, bundle.clock.round())
+        if not self._signable(bundle, StartStep.S0):
+            return
+        self._record(venue, StartStep.S0, "READY")
+        # S2: its round again; K3 judges it against its own alarm; K1 again before any login.
+        await self._bounded(StartStep.S2, venue, bundle.clock.round())
+        report.clock_skew[venue] = bundle.clock.skew()
+        if not self._signable(bundle, StartStep.S2):
+            return
+        self._record(venue, StartStep.S2, "CLOCK_SKEW" if report.clock_skew[venue] else "OK")
+        # S4: its private stream opened and BUFFERING before its REST reads.
+        opened = await self._bounded(StartStep.S4, venue, bundle.stream.open())
+        report.streams[venue] = opened is True
+        self._record(venue, StartStep.S4, "BUFFERING" if opened is True else "DOWN")
         # S5: the FULL boot read of every book; nothing dispatched yet.
         reads: list[LaneRead] = list(await asyncio.gather(*(lane.boot_read() for _, lane in lanes)))
         read = tuple(

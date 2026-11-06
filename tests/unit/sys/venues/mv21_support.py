@@ -1,4 +1,7 @@
-"""MV21 test support: three fake venues, their start lanes, the registry and the start ports.
+"""MV21 test support: four fake venues, their start lanes, the registry and the start ports.
+
+The four venues are every ``VenueId`` (.cache/kr-design/PLAN.md line 2180: "Three venues" reads
+"four venues" in the MV21 registry); Kraken is a PF_XBTUSD book settled in USD.
 
 Each fake venue is a ``Ledger``: its open positions, the stops resting on it, our working entries
 and its request log (every write that reached it). A ledger with a directory is a JSON file that
@@ -11,7 +14,10 @@ request log is the oracle of "one protection per position, never a second".
 set (the stuck venue), ``hook`` is told "PLACED" and "CANCELLED" after each write (the kill
 points inside S7 and S8). ``reconcile`` feeds the registry's ``RetainedAccountReader`` the
 venue's reconciled account (the E13 projection's place), whose ``persist`` writes it next to the
-ledger, so a restart is seeded with it (MV-0). No host clock is read: one ``ManualClock``.
+ledger, so a restart is seeded with it (MV-0; a test-only stand-in for the durable store that is
+an open MV21 item). A ``hung`` venue's time endpoint and private stream never answer until its
+``holds`` event is set (the usual way a venue is down). No host clock is read: one
+``ManualClock``.
 """
 
 import asyncio
@@ -56,11 +62,11 @@ from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_inputs import AccountState, InstrumentRiskSpec
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_state import StateStatus
-from trader_domain.venues import InstrumentKey, VenueId
+from trader_domain.venues import ContractVenue, InstrumentKey, VenueId
 
 NS: Final = 1_000_000_000
 START_MONO_NS: Final = 1_000 * NS
-VENUES: Final = (VenueId.BINANCE, VenueId.BYBIT, VenueId.OKX)
+VENUES: Final = (VenueId.BINANCE, VenueId.BYBIT, VenueId.OKX, VenueId.KRAKEN)
 BOOK: Final = RiskBook.LIVE
 STABLE_S: Final = 31
 """K1: realtime minus monotonic stable for 30 s before the first signed request."""
@@ -70,12 +76,43 @@ STEP_DEADLINE_S: Final = 2.0
 OUTER_S: Final = 5.0
 """The bound of a whole scenario: far above DEADLINE_S, so only a start that waits for the stuck
 venue (M21-1) runs into it."""
+KRAKEN_SPEC: Final = make_spec(
+    symbol="PF_XBTUSD",
+    venue=ContractVenue.KRAKEN_PF,
+    quote_asset="USD",
+    margin_asset="USD",
+    tick=Decimal(1),
+    step=Decimal("0.0001"),
+    min_qty=Decimal("0.0001"),
+    max_qty=Decimal(1200),
+    market_step=Decimal("0.0001"),
+    market_min_qty=Decimal("0.0001"),
+    market_max_qty=Decimal(1200),
+    min_notional=None,
+    percent_price_up=None,
+    percent_price_down=None,
+    market_take_bound=None,
+    trigger_protect=None,
+    liquidation_fee=None,
+    underlying_sub_types=None,
+    delivery_ms=None,
+    onboard_ms=None,
+    position_control_side=None,
+)
+"""The PF_XBTUSD spec as tests/unit/domain/test_venues.py maps the Kraken LIVE instruments row
+(tick 1, a step of 0.0001 BTC, no minimum notional), a crypto perpetual (KR1)."""
 SPECS: Final[Mapping[VenueId, InstrumentRiskSpec]] = {
     VenueId.BINANCE: make_spec(),
     VenueId.BYBIT: make_bybit_spec(),
     VenueId.OKX: make_okx_spec(),
+    VenueId.KRAKEN: KRAKEN_SPEC,
 }
-QUANTITY: Final = {VenueId.BINANCE: "0.030", VenueId.BYBIT: "0.01", VenueId.OKX: "1"}
+QUANTITY: Final = {
+    VenueId.BINANCE: "0.030",
+    VenueId.BYBIT: "0.01",
+    VenueId.OKX: "1",
+    VenueId.KRAKEN: "0.0010",
+}
 ENTRY: Final = "entL00000000000000000000000000ID"
 """The client id of our resting entry on every fake venue (S8 cancels it)."""
 
@@ -154,7 +191,7 @@ def account_of(venue: VenueId, ledger: Ledger, as_of_utc_ns: int) -> AccountStat
         venue_id=venue,
         durable=True,
         as_of_utc_ns=as_of_utc_ns,
-        pools=(make_pool(venue=spec.venue),),
+        pools=(make_pool(venue=spec.venue, asset=spec.margin_asset),),
         positions=tuple(
             held(spec, quantity=Decimal(quantity)) for quantity in ledger.positions.values()
         ),
@@ -270,48 +307,79 @@ class FakeLane:
 
 
 class FakeStream:
-    def __init__(self, *, up: bool = True) -> None:
+    """A venue's private stream; ``opened`` counts the open attempts that reached the venue (a
+    stream login is a signed request: K1). A ``hold`` keeps every open hanging until set."""
+
+    def __init__(self, *, up: bool = True, hold: asyncio.Event | None = None) -> None:
         self.up = up
         self.opened = 0
+        self._hold = hold
 
     async def open(self) -> bool:
         self.opened += 1
+        if self._hold is not None:
+            await self._hold.wait()
         return self.up
 
 
-class AsyncTime:
-    """The asynchronous face of a scripted exchange clock."""
+class FakeGuard:
+    """The Guard jobs of one venue (``GuardJobs``): nothing pending in these tests."""
 
-    def __init__(self, source: FakeTimeSource) -> None:
+    def __init__(self, venue: VenueId) -> None:
+        self.venue = venue
+
+    def pending(self) -> tuple[object, ...]:
+        return ()
+
+    async def run_due(self) -> tuple[object, ...]:
+        return ()
+
+
+class AsyncTime:
+    """The asynchronous face of a scripted exchange clock; a ``hold`` keeps every probe hanging
+    until set (a time endpoint that does not answer)."""
+
+    def __init__(self, source: FakeTimeSource, hold: asyncio.Event | None = None) -> None:
         self.source = source
+        self._hold = hold
 
     async def server_time_ms(self) -> int:
+        if self._hold is not None:
+            await self._hold.wait()
         return self.source.server_time_ms()
 
 
 @dataclass
 class VenueRestore:
-    """S9 of one (book, venue) scope: RESTORED only on a reconciled state."""
+    """S9 of one (book, venue) scope: RESTORED only on a reconciled state (``force``: this
+    answer whatever the state)."""
 
     calls: list[bool] = field(default_factory=list)
+    force: StateStatus | None = None
 
     async def restore(self, *, reconciled: bool, corrected_now_ns: int) -> StateStatus:
         assert corrected_now_ns > 0
         self.calls.append(reconciled)
+        if self.force is not None:
+            return self.force
         return StateStatus.RESTORED if reconciled else StateStatus.UNRESTORED
 
 
 @dataclass
 class AggregateRestore:
-    """S9 of the AGGREGATE scope: records which venues were UNKNOWN at that moment."""
+    """S9 of the AGGREGATE scope: records which venues were UNKNOWN at that moment (``force``:
+    this answer whatever the state)."""
 
     calls: list[tuple[bool, frozenset[VenueId]]] = field(default_factory=list)
+    force: StateStatus | None = None
 
     async def restore(
         self, *, reconciled: bool, unknown: frozenset[VenueId], corrected_now_ns: int
     ) -> StateStatus:
         assert corrected_now_ns > 0
         self.calls.append((reconciled, unknown))
+        if self.force is not None:
+            return self.force
         return StateStatus.RESTORED if reconciled else StateStatus.UNRESTORED
 
 
@@ -331,7 +399,7 @@ def persist_account(directory: Path, venue: VenueId, account: AccountState) -> N
 
 
 def seed_directory(directory: Path) -> None:
-    """Three venues as a crash left them: one unprotected position and one resting entry each,
+    """Four venues as a crash left them: one unprotected position and one resting entry each,
     and the reconciled account an earlier session kept of each (the durable MV-0 snapshot)."""
     for venue in VENUES:
         ledger = Ledger.fresh(venue, directory)
@@ -350,6 +418,8 @@ class World:
     sources: dict[VenueId, FakeTimeSource]
     venue_restores: dict[VenueId, VenueRestore]
     aggregate: AggregateRestore
+    holds: dict[VenueId, asyncio.Event] = field(default_factory=dict)
+    """The hung venues' holds: their time endpoint and stream answer once it is set."""
     notes: list[str] = field(default_factory=list)
     notices: list[str] = field(default_factory=list)
     records: list[VenueStepRecord] = field(default_factory=list)
@@ -388,9 +458,10 @@ class World:
             venue=venue,
             rate_policy=VenueRatePolicy(10, 0.5, 2, 0.5),
             budget_factory=WeightBudget,
-            time_source=AsyncTime(self.sources[venue]),
+            time_source=AsyncTime(self.sources[venue], self.holds.get(venue)),
             stream=self.streams[venue],
             lanes=self.lanes.get(venue, lanes),
+            guard=lambda parts: FakeGuard(parts.venue),
             seed={} if seed is None else {self.book: seed},
             persist=None
             if directory is None
@@ -441,9 +512,10 @@ class World:
         )
 
 
-def make_world(  # noqa: PLR0913 - each variation of the three venues is its own keyword
+def make_world(  # noqa: PLR0913 - each variation of the four venues is its own keyword
     *,
     stuck: frozenset[VenueId] = frozenset(),
+    hung: frozenset[VenueId] = frozenset(),
     directory: Path | None = None,
     offsets_ms: Mapping[VenueId, int] | None = None,
     failing_time: frozenset[VenueId] = frozenset(),
@@ -453,8 +525,9 @@ def make_world(  # noqa: PLR0913 - each variation of the three venues is its own
     clock: ManualClock | None = None,
     book: RiskBook = BOOK,
 ) -> World:
-    """Three venues (from ``directory`` when given, else fresh in memory) with a settled K1
-    clock; ``stuck`` venues hold their S5 read until their gate is set."""
+    """Four venues (from ``directory`` when given, else fresh in memory) with a settled K1
+    clock; ``stuck`` venues hold their S5 read until their gate is set; ``hung`` venues hold
+    their time endpoint and their stream open until their hold is set."""
     clock = clock or ManualClock(NOW_UTC_NS, START_MONO_NS)
     ledgers = {
         venue: Ledger.fresh(venue) if directory is None else Ledger.load(venue, directory)
@@ -477,15 +550,17 @@ def make_world(  # noqa: PLR0913 - each variation of the three venues is its own
             found = persisted_account(directory, venue)
             if found is not None:
                 seeds.setdefault(venue, found)
+    holds = {venue: asyncio.Event() for venue in hung}
     return World(
         clock=clock,
         ledgers=ledgers,
         gates={venue: asyncio.Event() for venue in stuck},
         gate=gate,
-        streams={venue: FakeStream() for venue in VENUES},
+        streams={venue: FakeStream(hold=holds.get(venue)) for venue in VENUES},
         sources=sources,
         venue_restores={venue: VenueRestore() for venue in VENUES},
         aggregate=AggregateRestore(),
+        holds=holds,
         directory=directory,
         hook=hook,
         seed=seeds,

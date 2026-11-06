@@ -790,7 +790,7 @@ def test_actual_service_factory_binds_native_primary_data_before_exposure_and_re
         def build(native: OmsRuntime) -> ExecEngine:
             engine = ExecEngine(
                 clock=clock,
-                journal=actual.journal,
+                journal=native._journal,
                 writes=face,
                 rows=WRITE_TABLE,
                 admission=admission,

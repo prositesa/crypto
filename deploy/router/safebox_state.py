@@ -402,10 +402,30 @@ def _process_generation(data: bytes, pid: int) -> tuple[int, int, int, int]:
     return parent, group, session, birth
 
 
-def _boot_identity(root: int) -> str:
+_KERNEL_PUBLIC_MODE = 0o444
+
+
+def _kernel_proc_identity(info: os.stat_result) -> tuple[int, ...]:
+    """Stable native kernel metadata, distinct from local process/file custody."""
+    return info.st_dev, info.st_ino, info.st_mode, info.st_uid, info.st_gid
+
+
+def _kernel_proc_directory(descriptor: int) -> tuple[int, ...]:
+    _native_proc(descriptor)
+    info = os.fstat(descriptor)
+    if not stat.S_ISDIR(info.st_mode) or info.st_mode & 0o022:
+        raise ImportControlError("import kernel proc directory refused")
+    return _kernel_proc_identity(info)
+
+
+def _boot_identity(root: int) -> str:  # noqa: C901, PLR0912 -- One fixed native capture and shared descriptor retirement.
     owned: list[int] = []
+    directories: list[tuple[int, int, str, tuple[int, ...]]] = []
     parent = root
     try:
+        proc_identity = _kernel_proc_directory(root)
+        if proc_identity != _kernel_proc_identity(Path("/proc").lstat()):
+            raise ImportControlError("import native proc changed")
         for component in ("sys", "kernel", "random"):
             descriptor = os.open(
                 component,
@@ -413,15 +433,43 @@ def _boot_identity(root: int) -> str:
                 dir_fd=parent,
             )
             owned.append(descriptor)
-            _native_proc(descriptor)
-            info = os.fstat(descriptor)
+            identity = _kernel_proc_directory(descriptor)
             named = os.stat(component, dir_fd=parent, follow_symlinks=False)
-            if info.st_uid != 0 or (info.st_dev, info.st_ino) != (named.st_dev, named.st_ino):
+            if identity != _kernel_proc_identity(named):
                 raise ImportControlError("import boot ancestry changed")
+            directories.append((descriptor, parent, component, identity))
             parent = descriptor
-        data = _process_bytes(parent, "boot_id")
+        boot = os.open(
+            "boot_id",
+            os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC,
+            dir_fd=parent,
+        )
+        owned.append(boot)
+        _native_proc(boot)
+        info = os.fstat(boot)
+        if (
+            not stat.S_ISREG(info.st_mode)
+            or stat.S_IMODE(info.st_mode) != _KERNEL_PUBLIC_MODE
+            or info.st_nlink != 1
+        ):
+            raise ImportControlError("import boot file refused")
+        before = snapshot(info)
+        data = os.read(boot, 129)
+        if before != snapshot(os.fstat(boot)) or before != snapshot(
+            os.stat("boot_id", dir_fd=parent, follow_symlinks=False)
+        ):
+            raise ImportControlError("import boot file changed")
         if re.fullmatch(rb"[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\n", data) is None:
             raise ImportControlError("import boot identity refused")
+        for descriptor, ancestor, name, identity in directories:
+            if identity != _kernel_proc_directory(descriptor) or identity != _kernel_proc_identity(
+                os.stat(name, dir_fd=ancestor, follow_symlinks=False)
+            ):
+                raise ImportControlError("import boot ancestry changed")
+        if proc_identity != _kernel_proc_directory(root) or proc_identity != _kernel_proc_identity(
+            Path("/proc").lstat()
+        ):
+            raise ImportControlError("import native proc changed")
         return data[:-1].decode("ascii")
     finally:
         failed = False
@@ -440,9 +488,9 @@ def _stamp(pid: int, uid: int) -> dict[str, object]:
     root = process = -1
     try:
         root = os.open("/proc", os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
-        _native_proc(root)
-        if os.fstat(root).st_uid != 0:
-            raise ImportControlError("import native proc owner refused")
+        proc_identity = _kernel_proc_directory(root)
+        if proc_identity != _kernel_proc_identity(Path("/proc").lstat()):
+            raise ImportControlError("import native proc changed")
         own = os.open(
             str(os.getpid()),
             os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
@@ -486,6 +534,10 @@ def _stamp(pid: int, uid: int) -> dict[str, object]:
             after.st_uid,
         ):
             raise ImportControlError("import native process changed")
+        if proc_identity != _kernel_proc_directory(root) or proc_identity != _kernel_proc_identity(
+            Path("/proc").lstat()
+        ):
+            raise ImportControlError("import native proc changed")
         return {"pid": pid, "start_ticks": generation[3], "boot_id": boot, "namespace": namespace}
     finally:
         try:

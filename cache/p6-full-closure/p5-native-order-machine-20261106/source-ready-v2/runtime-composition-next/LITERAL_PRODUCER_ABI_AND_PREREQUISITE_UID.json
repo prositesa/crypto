@@ -1,0 +1,84 @@
+{
+  "status": "READ_ONLY_LITERAL_PRODUCER_ABI_SUPPLEMENT",
+  "source_head": "2b4735be835ab089fdf76d779a091f199842a6ea",
+  "pins": {
+    "src/trader/adapters/base/face_context.py": "0f46d82abba94d9abf481e727bcf4fbee6b4f43de4be38e1f77bc30371cd25d0",
+    "src/trader/adapters/base/sbox_client.py": "d34c8472284657ccbd14a8477db106d65bbc837b34bac34c73c0f42c8d43310d",
+    "src/trader/adapters/base/license.py": "969747c250d59a09d5b2ee0b92fdcedcd105e45db74de96d1dd0ee7b23947b9d",
+    "src/trader/adapters/binance/license.py": "a5729ef1189a89f392fa40a903f57de33a1d9ef1dbaa2e72cb74d36d9c1e311e",
+    "src/trader/risk/durable_repository.py": "c3395bfe531a560d7e59bb0fe4c9c439c7c979d660ba0894ee3d4d789903d49a",
+    "src/trader/risk/durable_state.py": "c0cf16e043e3246d29f79d2f5cf9906e1f2490fb7e6d9c201647c89a25ad5e6c",
+    "src/trader/store/repos/risk_publication.py": "8d114ec2a760ada0c44452b6814c52f8f77b85ef629c700af88fb4821c0abd0c",
+    "src/trader/sys/service/app.py": "f3f19147a287a78924d529698910cecc7e2637cdbe66b04e8cbb851bb22fb2db",
+    "src/trader/sys/service/risk_wiring.py": "e5299b766c87f9f2dc87b4e604a522e9ac08fdca61c4d8567e52956a26e5aa0f",
+    "src/trader/admin/ctl/market_wiring.py": "2ce2c325f961217707b88ffae691f2d69beceadbbd55f9d05e4a2f87c7f36805",
+    "src/trader/admin/ctl/market_real_wiring.py": "537914746bf38b931b621020a13f7018850ddba9369b22ffd32ae8f0a477c34e",
+    "src/trader/sys/service/admin_composition.py": "fc173832dcc1ed2296ce6e32b91648ece375338c6d84cb287122abfe8990c4bd"
+  },
+  "plans": {
+    ".cache/p5-design/PLAN.md": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+    ".cache/mv-design/PLAN.md": "c3cc2d539ea348e4609eec26bca2d2456b88f57e715566206673696d74024619",
+    ".cache/si-design/PLAN.md": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d",
+    ".cache/fv-design/PLAN.md": "62407849afa86b739146198686cb73dd0869a2ecb57d735763f1278c39ad1b35",
+    ".cache/kr-design/PLAN.md": "2162f46920316023fed2f84dc813ff17f60ff5746dc9446d7e70b2a2059b67c7"
+  },
+  "actual_receivers": {
+    "registry": "RegistrySource.row(endpoint_id: str, *, deadline_ns: int) -> RegistryBinding|None; RegistryInput(source,pin) is DATA only. No concrete RegistrySource implementation or production VenueRegistry/build_registry under current src.",
+    "gate": "SignedVenueClient(clock, *, profile_source: ChannelProfileSource|None, live_lock: SoftwareAdmission|None). Fixed /run/trader-sbox/sbox.sock, peer1010 actual SO_PEERCRED before bytes. No production constructor call under current src.",
+    "profile": "ChannelProfileSource.channel_profile(*,deadline_ns)->ChannelProfile|None, peer pin modeUID/uid1010 plus bounded limits; shape does not prove image provenance. Actual image-owned producer absent.",
+    "software_lock": "SoftwareLiveLock(SoftwarePhaseCheck(actualPassedPhaseSource,live_requires), actualSettingsSource); no producer default or phase verdict minted from DTO. Separate from HUMAN/SafeBox live authorization.",
+    "active_account": "No production VenueRegistry/VenueBundle/build_registry/account handoff in current service. VenueScope DATA and AccountState models cannot establish credential slot or active account. MV21 planned owner is trader.sys.venues; SI9 active-slot authority remains separate unfinished producer."
+  },
+  "financial_restore": {
+    "chain": [
+      "RiskPublicationRepository(actual store.core_writer).native_binding() seals actual original load/publish/verify/entry/head methods.",
+      "load_snapshot() -> load() -> owner.call(_verified) -> _history() verifies FULL mode, original publication links, audit payload and full genesis/steps replay.",
+      "DurableRiskRepository(binding,states=configured LIVE states,ledgers=one LIVE ledger,clock_config=OwnedClockConfig(...)) reads current bytes then restore_root(initial,current); verifies exact reconstructed financial_snapshot and Store head. Empty Store only accepts explicit UNRESTORED baseline and publishes actual genesis; no arbitrary ACTIVE baseline."
+    ],
+    "restriction": "Production existing-only opener must distinguish absent publication from configured first genesis. Do not derive approval/current policy from a borrowed snapshot; native original constructor remains authority checker."
+  },
+  "lifetime_contract": {
+    "current_obstacle": "run_service calls _start_execution before entering ports.wiring.runtime and starting runtime.hub. ExecutionFactory.open_inputs accepts only Settings/Store. No honest live hub/market source reaches factory yet.",
+    "literal_proposal": "Service-owned execution input owner opened on event loop with actual MarketRuntime and SAME SystemClock; native verified financial restoration in owned startup worker; actual read-only exchange time source passed into SAME durable repository OwnedClockController. Owner supplies PlanInputs only after live observations are fresh. Its worker-only build_engine receives exact OmsRuntime; constructs NativeEntryAdmission/IntentIntake/StoreOccupiedInstruments/NativeOrderRecords on SAME writer. Registry and gate are borrowed only from actual VenueRegistry, never constructor DTO fallback.",
+    "shutdown": "Owner retains market/time/worker borrower lifetime until native scopes retire, independently of cancellation. Preserve HYG2 supervision and independent Store/vault close. No timer renewal or close retry.",
+    "failure": "Missing restored financial data, config, account, registry or protected image channel source -> explicit held/unavailable before any PRIMARY. Publication corruption stays original AuditWriteError/InvalidCommit; do not silently initialize. No network write or gate probe as bootstrap readiness."
+  },
+  "minimum_implementable_prerequisite_now": {
+    "goal": "Existing-only durable financial clock/restoration service owner with actual public market lifetime, consumed by service startup and risk inspection",
+    "why_not_unused": "It opens existing verified financial state and performs actual read-only time sampling into its native durable controller for the service; its actual state is consumed by risk.status/readClock, not a factory exported without caller. Execution stays unavailable until registry/active-account/face producer exists.",
+    "dependency": "Integrate actual native risk-read consumer producer already owned in PR100/PR108 before claiming inspection binding; current2b473 Admin composition only has generic Store reads and no native risk port. If not integrated, include exact consumer paths as dependency rather than pretending available.",
+    "suggested_paths": [
+      "src/trader/sys/service/app.py",
+      "src/trader/sys/service/risk_wiring.py",
+      "src/trader/admin/ctl/market_wiring.py",
+      "src/trader/admin/ctl/market_real_wiring.py",
+      "NEW src/trader/sys/service/execution_inputs.py",
+      "NEW tests/unit/service/test_production_execution_inputs.py",
+      "WHOLE tests/unit/service/test_app.py",
+      "src/trader/sys/service/admin_composition.py (only after native-risk-read dependency API is pinned)"
+    ],
+    "from_prior9": "Do not change exec_wiring/oms_runtime just to add unused factory now. Add admin_composition only for genuine consumed native risk port; actual PR100 source path must be pinned before final claim. Keep Claude clock_service/root-policy/Bybit files unedited.",
+    "oracles": [
+      "Real SQLite publication restore and actual controller identity, old/foreign writer refusal, tampered audit/context/record refusal, absent snapshot holds with no genesis write.",
+      "Real public native socket/time DATA fixture installs only into same durable controller; invalid/stale/rollback measurements cannot create trusted uncertainty. No detached MemoryRiskRepository estimate donation.",
+      "Service lifetime closes market only after borrower retirement; cancelled startup keeps physical owner retained.",
+      "Actual native risk read from service observes restored owner, not copied DTO. This is not proof of active account/entry or normal production LIVE."
+    ]
+  },
+  "full_factory_followup": {
+    "additional_exact_owner": "MV21 NEW src/trader/sys/venues/registry.py plus actual protected image ChannelProfileSource, active account/SI9 slot handoff and exact endpoint registry source; those producers cannot be fabricated within execution_inputs.",
+    "engine_contract": [
+      "PlanInputs fresh native listing/book/mark/position coherent observations with actual original deadline.",
+      "SYSTEM/ALGO native journal and producer ownership, first H4-D8 durable full-trade close.",
+      "H1 N13 lost-commit onePOST across restart/retained scopes; unknown requires reconcile, never retry same cid."
+    ],
+    "release_boundary": "No default live factory, full E17, SI9 slot or phase release from this prerequisite."
+  },
+  "execution": "No source changes, tests/imports/native or new branch/claim. Existing review evidence reused.",
+  "retained_cache_and_refs_qualification": {
+    "evidence": "RETAINED_MV_PRODUCER_SEARCH_UID.json",
+    "sha256": "6581c4c5fefaa93a5935fcf29182366fb8c5f14decf38255cf6cf84bf283749d",
+    "result": "Bounded mv-impl and review-MV source trees plus30 mapped MV/venue refs including sync-WIP/backups have no intended sys/venues registry path; retained MV0/1/2 mutations and contract fixtures are genuine existing delivered vocabulary/guard evidence, not an MV21 native producer. This is not a global cache absence claim."
+  },
+  "scope_amendments_note": "FV amendment replaces MV law5 and broadens product/credential slots; KR18 depends on MV20/MV21. No evidence that these amendments move registry into a different native existing producer. Future constructor must not assume futures-only or one credential per venue. Current source absence is qualified separately from preserved cache search."
+}

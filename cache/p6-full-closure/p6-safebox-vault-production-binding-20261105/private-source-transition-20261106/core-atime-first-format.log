@@ -1,0 +1,13 @@
+unformatted: File would be reformatted
+    --> tests\unit\vault\test_file_vault_io.py:1548:23
+     |
+1547 |     primary.write_bytes(image)
+     -     before, history = _source_preparation_metadata(primary), _source_preparation_history(world.directory)
+1548 +     before, history = (
+1549 +         _source_preparation_metadata(primary),
+1550 +         _source_preparation_history(world.directory),
+1551 +     )
+1552 |     assert world.vault.generation() == header.generation  # The enclosing index authenticates.
+     |
+
+1 file would be reformatted

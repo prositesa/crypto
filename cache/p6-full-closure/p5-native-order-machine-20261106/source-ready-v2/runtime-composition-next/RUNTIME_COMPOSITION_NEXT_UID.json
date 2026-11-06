@@ -1,0 +1,113 @@
+{
+  "status": "READ_ONLY_CONCRETE_PRODUCER_PREFLIGHT_NOT_IMPLEMENTATION_OR_RELEASE_ACK",
+  "source_head": "2b4735be835ab089fdf76d779a091f199842a6ea",
+  "source_pins": {
+    "src/trader/sys/service/app.py": "f3f19147a287a78924d529698910cecc7e2637cdbe66b04e8cbb851bb22fb2db",
+    "src/trader/sys/service/oms_runtime.py": "20e746c45d356df3ef5960744bfa56b6a2b5f0a3834b8eabb6d297e563ad39b8",
+    "src/trader/sys/service/order_records.py": "29508318c631a0bf3f2166c6946df085b1062938112b8445042966eec92f8d2b",
+    "src/trader/sys/service/risk_wiring.py": "e5299b766c87f9f2dc87b4e604a522e9ac08fdca61c4d8567e52956a26e5aa0f",
+    "src/trader/sys/service/entry_admission.py": "3eff2bb545067a2a83567712191eca1f1b640efa5177b5ce8f059eb128c56e8c",
+    "src/trader/sys/service/entry_publication.py": "32c444191d33fa23afb2126187439251c9b4c78f18777a683e5c74b5a4e99e0e",
+    "src/trader/sys/service/trade_wiring.py": "f2a47729affa487ab05f8c2cb3cb85621eaf9bdb3863fba84999fc7d0f5f063b",
+    "src/trader/sys/service/exec_wiring.py": "f1eea960e8894da055a624bcf374c481ffa4b3180bcbd55b66b1bd0f46026151",
+    "src/trader/sys/service/production_ports.py": "a3409be1455081d24b356b193817a15fa0fa76eb47e7906bd445b586b74d66ec",
+    "src/trader/execution/engine.py": "f0b25eeed48fa5a0516b90298af5576c6d5d39663353158ed1718a45f049a6e1",
+    "src/trader/execution/system.py": "1ef6069b8e4ddf124aa4bab6d2b873d1060cb2b4dc250b9151ea846307b115ab",
+    "src/trader/execution/intake.py": "ff278613ae324f39b7742050c10a680f06aaf011260358e00504f56009ff3372",
+    "src/trader/admin/ctl/clock_service.py": "4e3f9a9256818e8796e7d9ce18d06ccecc3c5295282934b6627dad7695354e57",
+    "src/trader/admin/ctl/market_real_wiring.py": "537914746bf38b931b621020a13f7018850ddba9369b22ffd32ae8f0a477c34e",
+    "src/trader/admin/ctl/market_wiring.py": "2ce2c325f961217707b88ffae691f2d69beceadbbd55f9d05e4a2f87c7f36805",
+    "src/trader/risk/clock_source.py": "6227d5f69469058a603e7a517325f9fd2da8841f668466848c775382d41b3ec4",
+    "src/trader/store/repos/risk_publication.py": "8d114ec2a760ada0c44452b6814c52f8f77b85ef629c700af88fb4821c0abd0c",
+    "src/trader/store/journal_db.py": "5b8686d34aa5943d39395ece82e33af6d4bbfbf1db3d2eb0a147663385c0e700",
+    "src/trader_domain/exec_plan.py": "231fc50e99011e0a9ade13dc08d8bf6df270f29a1f6d77587fa0a1cbb57851df",
+    "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+    "docs/spec/readme-answers.md": "598a11df87c1b3fa3993ccf51daeded69fae3cf7f0c0e0281e40149728f1819f"
+  },
+  "effective_plan": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\PLAN.md",
+    "sha256": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+    "expected_previous": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+    "constraints": [
+      "P5 AM5: private writes only genuine SafeBox gate; Core rate governor and endpoint-table ownership retained.",
+      "MV/FT/KR amendments: venue/product selection comes from registry and product policy, never guessed Binance-only authority.",
+      "E17 production composition remains separate from bounded E2 acceptance; E17 precedes SI9 per effective ordering."
+    ]
+  },
+  "available_receivers": [
+    {
+      "path": "src/trader/sys/service/app.py",
+      "api": "production_ports; _start_execution; _ResourceClose",
+      "facts": "One actual SystemClock and Store lifetime already exist. ExecutionFactory is absent in production_ports. Startup transfers runtime lifetime before await."
+    },
+    {
+      "path": "src/trader/sys/service/oms_runtime.py",
+      "api": "ExecutionFactory.open_inputs(Settings,ExecutionStoreRuntime)->ExecutionInputs; ExecutionInputs(financial,build_engine)",
+      "facts": "Runs restored input construction in owned startup worker; bind checks actual Store, risk repository, Clock and settlement identities."
+    },
+    {
+      "path": "src/trader/sys/service/order_records.py",
+      "api": "NativeOrderRecords(settings,store,financial,writes,boot_id=kernelboot)",
+      "facts": "Must bind real machine on SAME writer and genuine face before any PRIMARY exposure; no legacy fallback once bound."
+    },
+    {
+      "path": "src/trader/sys/service/entry_admission.py",
+      "api": "NativeEntryAdmission(store,RiskEngine,NativeEntryPublication)",
+      "facts": "Actual exact owner and same clock checks retained."
+    }
+  ],
+  "actual_missing_inputs": [
+    {
+      "input": "Execution PlanInputs",
+      "gap": "Only Protocol implementation exists under src. Must derive fresh InstrumentRiskSpec and PlanFacts from actual owned listing/book/mark/position snapshots with age/identity and original deadline, not caller DTO."
+    },
+    {
+      "input": "LIVE financial clock and restored state",
+      "gap": "DurableRiskPublication accepts states/ledgers/OwnedClockConfig, but no production service opener supplies verified restored rows and genuine source. Existing BinanceClockBundle owns MemoryRiskRepository; donating its detached offset snapshot would bypass durable owner publication."
+    },
+    {
+      "input": "SYSTEM/ALGO and trade closure",
+      "gap": "SystemLedger reserve/never_sent components exist in DbJournal, protective producer components exist, but no actual default service constructs their coherent owner and first-trade close path. Generic optional system=None is not finished production."
+    },
+    {
+      "input": "Private face and source intake",
+      "gap": "compose_trade_face still requires actual SignedVenueClient/registry/StoreDispatchContexts/governor, with missing producers None. No available generic DTO or fake gate may satisfy native E2 face checks."
+    }
+  ],
+  "minimum_next_cohesive_goal": {
+    "name": "Service-owned restored LIVE execution input owner consumed by actual startup",
+    "description": "Implement one concrete owner opened by production_ports through ExecutionFactory after Store opens. It retains the actual market runtime, same native Clock, verified financial restoration, read-only time source and SAME durable clock controller; constructs real PlanInputs, admission/intake/occupancy, native face and NativeOrderRecords before binding ExecEngine. Missing active account/registry/gate or untrusted clock stays explicit UNCOMPOSED/HELD and never grants LIVE. Do not ship an unused factory helper.",
+    "proposed_initial_lease": [
+      "src/trader/sys/service/app.py",
+      "src/trader/sys/service/oms_runtime.py",
+      "src/trader/sys/service/exec_wiring.py",
+      "src/trader/sys/service/risk_wiring.py",
+      "src/trader/admin/ctl/market_wiring.py",
+      "src/trader/admin/ctl/market_real_wiring.py",
+      "NEW src/trader/sys/service/execution_inputs.py",
+      "NEW tests/unit/service/test_production_execution_inputs.py",
+      "WHOLE tests/unit/service/test_app.py"
+    ],
+    "lease_limit": "Proposal only, not claimed. If actual registry/gate active-account owner ABI cannot be consumed without changing its producer, stop for exact additional path claim; do not alter Claude Bybit or Clock/root-policy probe files.",
+    "first_implementation_step": "Root must first pin active-account/registry/gate reader owner and verified financial load API. Then implement the retained actual market/financial owner and PlanInputs inside consumed startup path; bind all required native identities before any run/submit."
+  },
+  "required_contract_controls": [
+    "Real Store/Clock identity, foreign writer/repository refusal, startup before PRIMARY and same-writer machine binding; no DTO approval.",
+    "Actual existing market source changes/clock invalidation/expired book or position -> refusal before TX1 and zero gate calls.",
+    "H1 N13: lost-commit under same cid leaves UNKNOWN/reconciliation; one POST total across runtime/task/restart, not second submit. Preserve old two-POST witness as causal original.",
+    "H4-D8: first genuine full OMS trade close must close durable trade and ownership, with matching fill/outcome evidence and retained residual/UNKNOWN controls.",
+    "SYSTEM/ALGO producer and reducing paths must use actual full journal, proper source binding and actual same-ACK settlement; no PRIMARY fallback.",
+    "Close/cancel retains worker/reader/market owners and debt after caller release; independent Store/vault lifetime and HYG2 loop supervision retained."
+  ],
+  "dependency_order": [
+    "Claude DB_WRITE_FAILED repair and current train5 source/input qualification; do not attribute known failures to load.",
+    "Reviewed PR130 HYG2 parent + current PR134 E2 producer and E8 source union, then affected architecture and required gates; no inference from focused checks.",
+    "Actual private runtime registry/account/face source must be pinned before default producer can become usable.",
+    "Only after genuine input owner and SYSTEM/ALGO/trade closure checks can default production factory be accepted; full E17/phase gates/deployment remain open."
+  ],
+  "unchanged_reviews_reused": [
+    "PR130 source/6 bounded checks",
+    "PR134 integrated E2 source review; no duplicate review performed"
+  ],
+  "actions": "Read-only AST/text/Git hashing only. No tests, imports, native, source edits or claims."
+}

@@ -1,0 +1,347 @@
+{
+  "status": "ACTUAL_HOST_ADMISSION_RED_BEFORE_NATIVE",
+  "source": "031e1b51ecc77c12d1452e9e87f06e7ae875b205",
+  "packet_sha256": "ceaad843fae501801d4d551d8341de66bfb009845929a9b59a897f1c828819d8",
+  "method": "_role_fresh_artifacts -> _role_packet_files -> _role_host_artifact",
+  "failure": "InfraError: installed-role artifact changed before capture",
+  "observed_cause": "CPython3.14 Windows Path.lstat and os.fstat ctime meanings differ. Stable actual public files have matching every other compared field.",
+  "existing_native_solution": "scripts/deploy/build_image_context.py _directory/_read_windows/_windows_basic: uses native ChangeTime plus correlated birth/write and held share-read-only handle.",
+  "native_cases_run": 0,
+  "source_or_packet_changed": false,
+  "rows": [
+    {
+      "name": "ARTIFACT_PACKET.json",
+      "sha256": "ceaad843fae501801d4d551d8341de66bfb009845929a9b59a897f1c828819d8",
+      "path_before": {
+        "st_dev": 6829146060074517327,
+        "st_ino": 562949957750263,
+        "st_mode": 33206,
+        "st_nlink": 1,
+        "st_size": 20275,
+        "st_mtime_ns": 1793983395998305500,
+        "st_ctime_ns": 1793983395998305500
+      },
+      "fd_opened": {
+        "st_dev": 6829146060074517327,
+        "st_ino": 562949957750263,
+        "st_mode": 33206,
+        "st_nlink": 1,
+        "st_size": 20275,
+        "st_mtime_ns": 1793983395998305500,
+        "st_ctime_ns": 1793983395998305500
+      },
+      "fd_after": {
+        "st_dev": 6829146060074517327,
+        "st_ino": 562949957750263,
+        "st_mode": 33206,
+        "st_nlink": 1,
+        "st_size": 20275,
+        "st_mtime_ns": 1793983395998305500,
+        "st_ctime_ns": 1793983395998305500
+      },
+      "path_after": {
+        "st_dev": 6829146060074517327,
+        "st_ino": 562949957750263,
+        "st_mode": 33206,
+        "st_nlink": 1,
+        "st_size": 20275,
+        "st_mtime_ns": 1793983395998305500,
+        "st_ctime_ns": 1793983395998305500
+      },
+      "different_fields": []
+    },
+    {
+      "name": "cffi-2.1.1-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+      "sha256": "58acb8ab8e295e6c5ea12f888cbb13cf21511ef2a3303a23f4325c29d17fe5c1",
+      "path_before": {
+        "st_dev": 6829146060074517327,
+        "st_ino": 281474981039603,
+        "st_mode": 33206,
+        "st_nlink": 1,
+        "st_size": 222328,
+        "st_mtime_ns": 1793983394073176100,
+        "st_ctime_ns": 1793983394073176100
+      },
+      "fd_opened": {
+        "st_dev": 6829146060074517327,
+        "st_ino": 281474981039603,
+        "st_mode": 33206,
+        "st_nlink": 1,
+        "st_size": 222328,
+        "st_mtime_ns": 1793983394073176100,
+        "st_ctime_ns": 1793983394073176100
+      },
+      "fd_after": {
+        "st_dev": 6829146060074517327,
+        "st_ino": 281474981039603,
+        "st_mode": 33206,
+        "st_nlink": 1,
+        "st_size": 222328,
+        "st_mtime_ns": 1793983394073176100,
+        "st_ctime_ns": 1793983394073176100
+      },
+      "path_after": {
+        "st_dev": 6829146060074517327,
+        "st_ino": 281474981039603,
+        "st_mode": 33206,
+        "st_nlink": 1,
+        "st_size": 222328,
+        "st_mtime_ns": 1793983394073176100,
+        "st_ctime_ns": 1793983394073176100
+      },
+      "different_fields": []
+    },
+    {
+      "name": "cryptography-50.0.2-cp311-abi3-manylinux_2_34_aarch64.whl",
+      "sha256": "87e9ce85beb6b328ba370cc6e6aea483c92617b4c95b1d33a49297eb662bfb04",
+      "path_before": {
+        "st_dev": 6829146060074517327,
+        "st_ino": 281474981039604,
+        "st_mode": 33206,
+        "st_nlink": 1,
+        "st_size": 4737859,
+        "st_mtime_ns": 1793983394077712800,
+        "st_ctime_ns": 1793983394073176100
+      },
+      "fd_opened": {
+        "st_dev": 6829146060074517327,
+        "st_ino": 281474981039604,
+        "st_mode": 33206,
+        "st_nlink": 1,
+        "st_size": 4737859,
+        "st_mtime_ns": 1793983394077712800,
+        "st_ctime_ns": 1793983394077712800
+      },
+      "fd_after": {
+        "st_dev": 6829146060074517327,
+        "st_ino": 281474981039604,
+        "st_mode": 33206,
+        "st_nlink": 1,
+        "st_size": 4737859,
+        "st_mtime_ns": 1793983394077712800,
+        "st_ctime_ns": 1793983394077712800
+      },
+      "path_after": {
+        "st_dev": 6829146060074517327,
+        "st_ino": 281474981039604,
+        "st_mode": 33206,
+        "st_nlink": 1,
+        "st_size": 4737859,
+        "st_mtime_ns": 1793983394077712800,
+        "st_ctime_ns": 1793983394073176100
+      },
+      "different_fields": [
+        "st_ctime_ns"
+      ]
+    },
+    {
+      "name": "pycparser-3.0-py3-none-any.whl",
+      "sha256": "b727414169a36b7d524c1c3e31839a521725078d7b2ff038656844266160a992",
+      "path_before": {
+        "st_dev": 6829146060074517327,
+        "st_ino": 281474981039605,
+        "st_mode": 33206,
+        "st_nlink": 1,
+        "st_size": 48172,
+        "st_mtime_ns": 1793983394077712800,
+        "st_ctime_ns": 1793983394077712800
+      },
+      "fd_opened": {
+        "st_dev": 6829146060074517327,
+        "st_ino": 281474981039605,
+        "st_mode": 33206,
+        "st_nlink": 1,
+        "st_size": 48172,
+        "st_mtime_ns": 1793983394077712800,
+        "st_ctime_ns": 1793983394077712800
+      },
+      "fd_after": {
+        "st_dev": 6829146060074517327,
+        "st_ino": 281474981039605,
+        "st_mode": 33206,
+        "st_nlink": 1,
+        "st_size": 48172,
+        "st_mtime_ns": 1793983394077712800,
+        "st_ctime_ns": 1793983394077712800
+      },
+      "path_after": {
+        "st_dev": 6829146060074517327,
+        "st_ino": 281474981039605,
+        "st_mode": 33206,
+        "st_nlink": 1,
+        "st_size": 48172,
+        "st_mtime_ns": 1793983394077712800,
+        "st_ctime_ns": 1793983394077712800
+      },
+      "different_fields": []
+    },
+    {
+      "name": "safebox.lock",
+      "sha256": "3543514eb79cd5cc7a8631efc1b71f93b0e33c3cee69e63886ca13f76944f98d",
+      "path_before": {
+        "st_dev": 6829146060074517327,
+        "st_ino": 562949957750256,
+        "st_mode": 33206,
+        "st_nlink": 1,
+        "st_size": 2443,
+        "st_mtime_ns": 1793983394069625000,
+        "st_ctime_ns": 1793983394069625000
+      },
+      "fd_opened": {
+        "st_dev": 6829146060074517327,
+        "st_ino": 562949957750256,
+        "st_mode": 33206,
+        "st_nlink": 1,
+        "st_size": 2443,
+        "st_mtime_ns": 1793983394069625000,
+        "st_ctime_ns": 1793983394069625000
+      },
+      "fd_after": {
+        "st_dev": 6829146060074517327,
+        "st_ino": 562949957750256,
+        "st_mode": 33206,
+        "st_nlink": 1,
+        "st_size": 2443,
+        "st_mtime_ns": 1793983394069625000,
+        "st_ctime_ns": 1793983394069625000
+      },
+      "path_after": {
+        "st_dev": 6829146060074517327,
+        "st_ino": 562949957750256,
+        "st_mode": 33206,
+        "st_nlink": 1,
+        "st_size": 2443,
+        "st_mtime_ns": 1793983394069625000,
+        "st_ctime_ns": 1793983394069625000
+      },
+      "different_fields": []
+    },
+    {
+      "name": "source.json",
+      "sha256": "60fce2edc0b657dcc20e4eaebcd90c8b49f21acf16de9637b4f9712e05312332",
+      "path_before": {
+        "st_dev": 6829146060074517327,
+        "st_ino": 281474981039602,
+        "st_mode": 33206,
+        "st_nlink": 1,
+        "st_size": 20366,
+        "st_mtime_ns": 1793983394073176100,
+        "st_ctime_ns": 1793983394070653800
+      },
+      "fd_opened": {
+        "st_dev": 6829146060074517327,
+        "st_ino": 281474981039602,
+        "st_mode": 33206,
+        "st_nlink": 1,
+        "st_size": 20366,
+        "st_mtime_ns": 1793983394073176100,
+        "st_ctime_ns": 1793983394073176100
+      },
+      "fd_after": {
+        "st_dev": 6829146060074517327,
+        "st_ino": 281474981039602,
+        "st_mode": 33206,
+        "st_nlink": 1,
+        "st_size": 20366,
+        "st_mtime_ns": 1793983394073176100,
+        "st_ctime_ns": 1793983394073176100
+      },
+      "path_after": {
+        "st_dev": 6829146060074517327,
+        "st_ino": 281474981039602,
+        "st_mode": 33206,
+        "st_nlink": 1,
+        "st_size": 20366,
+        "st_mtime_ns": 1793983394073176100,
+        "st_ctime_ns": 1793983394070653800
+      },
+      "different_fields": [
+        "st_ctime_ns"
+      ]
+    },
+    {
+      "name": "trader_safebox_bootstrap-0-py3-none-any.whl",
+      "sha256": "922d0c3570e858a76eb4c56f6d2dee0031bbc6cac6809020708b81a7e9a1af11",
+      "path_before": {
+        "st_dev": 6829146060074517327,
+        "st_ino": 281474981039601,
+        "st_mode": 33206,
+        "st_nlink": 1,
+        "st_size": 2262294,
+        "st_mtime_ns": 1793983394070653800,
+        "st_ctime_ns": 1793983394070653800
+      },
+      "fd_opened": {
+        "st_dev": 6829146060074517327,
+        "st_ino": 281474981039601,
+        "st_mode": 33206,
+        "st_nlink": 1,
+        "st_size": 2262294,
+        "st_mtime_ns": 1793983394070653800,
+        "st_ctime_ns": 1793983394070653800
+      },
+      "fd_after": {
+        "st_dev": 6829146060074517327,
+        "st_ino": 281474981039601,
+        "st_mode": 33206,
+        "st_nlink": 1,
+        "st_size": 2262294,
+        "st_mtime_ns": 1793983394070653800,
+        "st_ctime_ns": 1793983394070653800
+      },
+      "path_after": {
+        "st_dev": 6829146060074517327,
+        "st_ino": 281474981039601,
+        "st_mode": 33206,
+        "st_nlink": 1,
+        "st_size": 2262294,
+        "st_mtime_ns": 1793983394070653800,
+        "st_ctime_ns": 1793983394070653800
+      },
+      "different_fields": []
+    },
+    {
+      "name": "websockets-17.2-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl",
+      "sha256": "c63ff5a21f26bd0e6a8464b53fadbe174825c8718ac14180df45665eaacdb6af",
+      "path_before": {
+        "st_dev": 6829146060074517327,
+        "st_ino": 281474981039606,
+        "st_mode": 33206,
+        "st_nlink": 1,
+        "st_size": 226676,
+        "st_mtime_ns": 1793983394079739500,
+        "st_ctime_ns": 1793983394077712800
+      },
+      "fd_opened": {
+        "st_dev": 6829146060074517327,
+        "st_ino": 281474981039606,
+        "st_mode": 33206,
+        "st_nlink": 1,
+        "st_size": 226676,
+        "st_mtime_ns": 1793983394079739500,
+        "st_ctime_ns": 1793983394079739500
+      },
+      "fd_after": {
+        "st_dev": 6829146060074517327,
+        "st_ino": 281474981039606,
+        "st_mode": 33206,
+        "st_nlink": 1,
+        "st_size": 226676,
+        "st_mtime_ns": 1793983394079739500,
+        "st_ctime_ns": 1793983394079739500
+      },
+      "path_after": {
+        "st_dev": 6829146060074517327,
+        "st_ino": 281474981039606,
+        "st_mode": 33206,
+        "st_nlink": 1,
+        "st_size": 226676,
+        "st_mtime_ns": 1793983394079739500,
+        "st_ctime_ns": 1793983394077712800
+      },
+      "different_fields": [
+        "st_ctime_ns"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "state": "HOST_PREFLIGHT_RED_BEFORE_EXECUTION",
+  "source_head": "2b4735be835ab089fdf76d779a091f199842a6ea",
+  "stage": "Static ast.walk incorrectly required dormant container-only SystemClock import to be host stdlib.",
+  "line": 237,
+  "exception": "AssertionError",
+  "module_executed": false,
+  "container_started": false,
+  "native_cases_run": 0,
+  "preserved_empty_reserved_output": "P5-E2-NATIVE-PEER5-X86-V2",
+  "remedy": "Top-level import preflight and actual runtime stdlib-only import hook. No product source or native assertion change."
+}

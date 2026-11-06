@@ -1,0 +1,29 @@
+{
+  "command": [
+    "C:/Python314/python.exe",
+    "-I",
+    "-B",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-safebox-vault-production-binding-20261105\\private-source-transition-20261106\\first-core-11\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "P6-PRIVATE-SOURCE-CORE11-E62-X86",
+    "--",
+    "tests/unit/vault/test_file_vault_io.py::test_private_source_preparation_preserves_ciphertext_generation_and_history",
+    "tests/unit/vault/test_file_vault_io.py::test_private_source_preparation_single_link_retry_is_no_write_or_entropy",
+    "tests/unit/vault/test_file_vault_io.py::test_later_native_backup_relinks_source_without_receipt_grant",
+    "tests/unit/vault/test_file_vault_io.py::test_source_preparation_retains_uncertain_native_publication",
+    "tests/unit/vault/test_file_vault_io.py::test_private_preparation_authenticates_records_inside_a_valid_index",
+    "tests/unit/vault/test_file_vault_io.py::test_private_source_preparation_uses_original_native_writer_lock",
+    "tests/unit/vault/test_vault_commands.py::test_real_cli_private_source_preparation_reuses_seven_verbs_and_ciphertext",
+    "tests/unit/vault/test_vault_commands.py::test_private_source_preparation_option_refuses_ambiguous_extra_arguments",
+    "tests/unit/vault/test_linux_cli.py::test_private_source_cli_uses_actual_guard_fifo_and_filevault_in_child"
+  ],
+  "head": "e62edea6609fc77dfa8c7e1f5002f4e3b610fe8a",
+  "image": "trader-linux-test:c4c2f8cdce5c",
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "before": [],
+  "literal_cases": 11,
+  "scope": "New real private Core owner and CLI DATA only, no Root1001/source import/factory or whole acceptance"
+}

@@ -1,0 +1,23 @@
+boolean-positional-value-in-call: Boolean positional value in function call
+    --> tests\unit\vault\test_file_vault_io.py:1431:55
+     |
+1429 |     assert before.st_nlink > 1
+1430 |     receipt = world.vault.prepare_sbox_source()
+1431 |     assert receipt == owner.CommitReceipt(generation, True)
+     |                                                       ^^^^
+1432 |     assert primary.stat().st_nlink == 1
+1433 |     assert primary.stat().st_ino != before.st_ino
+     |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+    --> tests\unit\vault\test_file_vault_io.py:1459:46
+     |
+1457 |     monkeypatch.setattr(owner, "_w_replace", forbidden)
+1458 |     receipt = world.vault.prepare_sbox_source()
+1459 |     assert receipt == owner.CommitReceipt(1, False)
+     |                                              ^^^^^
+1460 |     assert primary.stat() == before
+1461 |     assert primary.read_bytes() == data
+     |
+
+Found 2 errors.

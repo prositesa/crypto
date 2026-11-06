@@ -1,0 +1,59 @@
+{
+  "status": "OPEN",
+  "review_kind": "ONE_INTEGRATED_SOURCE_BATCH_INTERIM_FINDING",
+  "source_head": "5754390af2b66fc4e0c6052db21356cbe0281332",
+  "source_ready_sha256": "3be995cb90e9d1a946bafc60b3cb669c55836aaf385be47409f3892f739f677b",
+  "pins": {
+    "scripts/linux_gate.py": {
+      "sha256": "8215382e54e33dd0c8ed67e24e30ec62d70dd860e4eef286773cc231a6066a51",
+      "original_sha256": "4cf03430f40d582f289270ebec281fad7d23b823905416c2f3b9979b29581fd8",
+      "bytes": 228166
+    },
+    "scripts/linux_si9_root_control.py": {
+      "sha256": "79dea92e8e31fd90c92ea4344d7858909805867b14257bca01be56ce5a708cba",
+      "original_sha256": "51bcbfa5999d883dbde6de870e5b2e2c0f5a99ab31f89e3730c769c0e4acf6c2",
+      "bytes": 55710
+    },
+    "tests/unit/scaffold/test_linux_gate_router.py": {
+      "sha256": "c185372894c29b8c59b100ba6da862f2029b680f2829079cf205c17fe113c130",
+      "original_sha256": "0e889df5caa762e219c114af54831c57a0d6680b80aabe87e258f49ce9bb3ada",
+      "bytes": 103582
+    },
+    "tests/unit/scaffold/test_linux_si9_root_control.py": {
+      "sha256": "0df3ba1358a4b6f31bec16feb218f25c06021a004ef5d3cb2541d6608ac00f40",
+      "original_sha256": "4418de9db6c10f2c2a1e67bc8230229339b83aab64fddee560664cb84d2dc680",
+      "bytes": 25083
+    }
+  },
+  "independent_old_function_proof": {
+    "tests/unit/scaffold/test_linux_gate_router.py": {
+      "old_named_functions_exact": 80,
+      "new_named_functions": 30
+    },
+    "tests/unit/scaffold/test_linux_si9_root_control.py": {
+      "old_named_functions_exact": 19,
+      "new_named_functions": 15
+    }
+  },
+  "findings": [
+    {
+      "id": "ROLE-CAPTURED-EXEC-01",
+      "severity": "P2",
+      "status": "OPEN",
+      "path": "scripts/linux_gate.py",
+      "function": "_role_verify_distributions",
+      "lines": [
+        3178,
+        3193
+      ],
+      "evidence": "Captured source bytes are compared before and after, but spec.loader.exec_module(module) loads executable code through SourceFileLoader instead of compiling those captured bytes. Timestamp/size-valid cached bytecode or a reopened-path ABA can execute a different builder/verifier while both source comparisons pass. -B disables cache writes, not cache reads.",
+      "reachable_consequence": "Host artifact validation executes code not bound to the audited full Git source before courier/native Root checks. Later rejection of a bad package does not restore producer code identity. No arbitrary Root exploit is asserted.",
+      "required_remedy": "Compile exact captured bytes in fresh modules, with the captured dependency closure. No SourceFileLoader, pyc acceptance or path reopen for executable input.",
+      "witness": "Static candidate AST plus CPython SourceLoader.get_code behavior; no hostile bytecode or candidate execution created."
+    }
+  ],
+  "review_remaining": "Complete dependency-union independent proof and final same-batch source disposition; unchanged review regions remain reusable.",
+  "tests_executed": false,
+  "native_acceptance": false,
+  "phase_acceptance": false
+}

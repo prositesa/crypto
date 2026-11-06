@@ -1,0 +1,37 @@
+{
+  "status": "COHESIVE_PRIVATE_SOURCE_AND_NATIVE_QUIESCENCE_PRODUCER_CLAIM_BEFORE_BRANCH_CODE",
+  "owner": "Root01a187fc / E11 author / win-naji",
+  "branch": "codex/p6-private-vault-migration-source",
+  "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p6-private-vault-migration-source",
+  "base": "2650c4837b646cf6c2272746574eea9891d9eebf",
+  "proposal_sha256": "a9b223aed343974ed3b788ccd07f8b718a229dbe63843f00c97fa5b0e46bb5ed",
+  "exact_paths": [
+    "src/trader/admin/vault/filevault.py",
+    "src/trader/admin/vault/vault_commands.py",
+    "tests/unit/vault/test_file_vault_io.py",
+    "tests/unit/vault/test_vault_commands.py",
+    "tests/unit/vault/test_linux_cli.py",
+    "deploy/router/supervisor.py",
+    "deploy/router/supervisor_image.py",
+    "tests/unit/deploy/test_supervisor.py",
+    "tests/unit/deploy/test_image_supervisor.py",
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+    "deploy/router/SI9_SOURCE_PREPARATION.md",
+    "tests/unit/deploy/test_sbox_source_preparation_kit.py"
+  ],
+  "effective_inputs": {
+    ".cache/si-design/PLAN.md": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d",
+    ".cache/linux-design/PLAN.md": "39918b4daaacbcf41361c751b203d5510f044552c6d5f105a37810fe41c552da",
+    "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+    "docs/spec/readme-answers.md": "598a11df87c1b3fa3993ccf51daeded69fae3cf7f0c0e0281e40149728f1819f"
+  },
+  "goal": "One usable pre-SI9 private Core source preparation, reached through actual Root lifecycle/FD3/uid1001 CLI. No extra vault or unused initializer.",
+  "ingress": "V0 remains read-only. In V1: stop Brain, invoke fixed Root stop/prepare while VPS PID1/SSH/original custody lives, then stop VPS before V2. This interim L9 migration capability must ship/gate before SI9 invocation under QSI3A3. The new file is a bounded V1 fragment, not the whole missing SI9 RSC kit.",
+  "kernel": "Use existing control.sock with three closed Root-only requests and native Root0+positive birth/same namespace checks independent of old status/restart. No callerPID/argv/path/FD/hash/ready, no key-bearing RPC. Register actual external key borrower before PID1 key read; block new registration after durable latch. Genuine registered Core/portal trees must retire; live/escaped/unowned/ambiguous Core UID work holds. Never UID-wide kill/adopt or treat leader exit as all workers reaped.",
+  "custody": "Keep original native Root custody and SSH until actual fixed internal uid1001/FD3 prep completes. No env/key read by agent, new key transport, signer, arbitrary child command or program permission from metadata.",
+  "storage": "Under original EX private vault.lock and five-second acquisition budget, authenticate every record, publish identical bounded ciphertext to a new private0600 inode, fsync and replace only primary, fsync parent/prove singlelink. No reseal/generation/schema/namespace change, plaintext stage, backup/prev unlink/prune or automatic uncertain retry. Already valid singlelink is a no-write result.",
+  "durability": "Fixed private /data/root-control/si9-source-preparation needs native Root-owned nonwritable ancestors/nofollow/nlink/mode/identity. Refuse foreign paths without chmod/adoption. Persist latch before effects; actual startup/tick and wrapper paths must honor it. Failure/unknown remains held with SSH management. A future genuinely immutable keyless architecture policy may bypass only the legacy writer latch with correct inputs; not env/caller flag/missing record. Final SI9 keyless policy is explicitly separate, not already implemented.",
+  "unchanged": "File format/KeyManager/Vault Protocol/Secret/Masker/process_guard/key intake, old seven CLI verbs/options, old status/restart auth, SOURCE SF1 guards and unrelated supervisor/lifecycle/clock oracles. Relay test edit only the conditional actual kernel hash literal after final source; no probe/rootpolicy lease takeover.",
+  "workflow": "Inspect existing task PR first. Create only this claimed branch/worktree, own HANDOFF claim/commit/sync before code. Ordinary current-main dependency integration is required; preserve stages and stop before unclaimed conflict edits. One concrete draft PR, meaningful source/native checks, one integrated nonauthor review, no auto-merge/actual router or user data.",
+  "not_closed": "Native positive Root/1010 import, complete SI9 kit, initializer/pins/state_id/approved slot/normal startup/current full gates/release/deployment/Phases5/6."
+}

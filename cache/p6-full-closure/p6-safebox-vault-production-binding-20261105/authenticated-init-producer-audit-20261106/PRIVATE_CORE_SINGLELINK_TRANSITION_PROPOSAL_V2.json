@@ -1,0 +1,215 @@
+{
+  "status": "CONCRETE_ENGINEERING_PROPOSAL_PENDING_ROOT_EXACT_CLAIM_NO_CODE",
+  "prior_preflight_sha256": "0cfa11ef1c004b95b590a8a91f5550a49f1d68c16fb4286a5c14359ce0ef2803",
+  "source_inputs": {
+    "src/trader/admin/vault/filevault.py": {
+      "head": "9def8996dbd4299b290c008a9272bb4b549db4b7",
+      "sha256": "3886a60386080440b1b811069155b10de4c3d1e9cdbe44d6a5da86fd8cd5b331",
+      "bytes": 72464
+    },
+    "src/trader/admin/vault/vault_commands.py": {
+      "head": "9def8996dbd4299b290c008a9272bb4b549db4b7",
+      "sha256": "bd38bc23c0e6a2708a372d21c5c422fee6e15c010f18ebfaaed7ace5d9913cf6",
+      "bytes": 6923
+    },
+    "src/trader/admin/vault/production.py": {
+      "head": "9def8996dbd4299b290c008a9272bb4b549db4b7",
+      "sha256": "ac283366f6c002396249a2f0eabfe7cf4b2fe274d98985cf856461e0edec036c",
+      "bytes": 5480
+    },
+    "src/trader/admin/vault/__main__.py": {
+      "head": "9def8996dbd4299b290c008a9272bb4b549db4b7",
+      "sha256": "0da4e83472f91db7b249507ccaa8a1f2d42e0d97e48df60737a8b3d8990869b5",
+      "bytes": 2693
+    },
+    "src/trader/admin/vault/process_guard.py": {
+      "head": "9def8996dbd4299b290c008a9272bb4b549db4b7",
+      "sha256": "d0fb9498e96f6ef498b02ce1cc878649c9cbca244188017fc566dee22ee256e7",
+      "bytes": 1908
+    },
+    "src/trader/admin/vault/fileformat.py": {
+      "head": "9def8996dbd4299b290c008a9272bb4b549db4b7",
+      "sha256": "48eda4f4afbaaaaf020c23d116e4dfc1d52984cbdcf2196dabaca0a001487da7",
+      "bytes": 39964
+    },
+    "src/trader/admin/vault/commands.py": {
+      "head": "9def8996dbd4299b290c008a9272bb4b549db4b7",
+      "sha256": "5009a9e714732b23a18d1d696feb62b45e8fc31328818b580b65b89a7c17b778",
+      "bytes": 21389
+    },
+    "tests/unit/vault/test_file_vault_io.py": {
+      "head": "9def8996dbd4299b290c008a9272bb4b549db4b7",
+      "sha256": "a32c88be3b623a0ae9cd75102d97b8ed55e077dfbe27cfd1d2b56636a96184dd",
+      "bytes": 51835
+    },
+    "tests/unit/vault/test_vault_commands.py": {
+      "head": "9def8996dbd4299b290c008a9272bb4b549db4b7",
+      "sha256": "a1dfd003e567fdcf1a57c0c272bd479d1910540221bcc2abcdcb0aa60124b0f8",
+      "bytes": 24514
+    },
+    "tests/unit/vault/test_linux_cli.py": {
+      "head": "9def8996dbd4299b290c008a9272bb4b549db4b7",
+      "sha256": "d751ad365af99d9bfca5f5ea4e6d548f3e6515e5e9c9daa448b53a2bcba6ee9b",
+      "bytes": 13992
+    },
+    "deploy/router/supervisor_image.py": {
+      "head": "2650c4837b646cf6c2272746574eea9891d9eebf",
+      "sha256": "16479bb28c1c680077f510a05b24c650960daea01d559a4a3902191a4289216c",
+      "bytes": 105263
+    },
+    "deploy/router/supervisor.py": {
+      "head": "2650c4837b646cf6c2272746574eea9891d9eebf",
+      "sha256": "7fcd9178e68b048ed5ab704f7b6c52a823101e4c5d04990377b8b4a25efc3407",
+      "bytes": 132786
+    },
+    "deploy/router/wrappers.sh": {
+      "head": "2650c4837b646cf6c2272746574eea9891d9eebf",
+      "sha256": "982bd5a37247384ab0f3ca91320d6f310169a3862e607c6312dd221c5de8e443",
+      "bytes": 795
+    },
+    "tests/unit/deploy/test_image_supervisor.py": {
+      "head": "2650c4837b646cf6c2272746574eea9891d9eebf",
+      "sha256": "ac4e1a1906ad64160e39e9aa18ea7ea075851cbca4779830686fef616b883235",
+      "bytes": 26472
+    },
+    "tests/unit/deploy/test_supervisor.py": {
+      "head": "2650c4837b646cf6c2272746574eea9891d9eebf",
+      "sha256": "d9d22eecec1942982794abbb6264e4620e326a93cd82f0789a2be0a5398b3e6c",
+      "bytes": 57624
+    }
+  },
+  "relay_input": {
+    "head": "2650c4837b646cf6c2272746574eea9891d9eebf",
+    "path": "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+    "sha256": "751a473f9931338524e35a13519376242a8b04f1dc3c3261760025e6937360f6"
+  },
+  "effective_plan_hashes": {
+    ".cache/si-design/PLAN.md": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d",
+    ".cache/linux-design/PLAN.md": "39918b4daaacbcf41361c751b203d5510f044552c6d5f105a37810fe41c552da",
+    "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+    "docs/spec/readme-answers.md": "598a11df87c1b3fa3993ccf51daeded69fae3cf7f0c0e0281e40149728f1819f"
+  },
+  "Root_disposition": "V0 remains strictly read-only. V1 stops Brain, performs explicit Root-owned stop/prepare transition while VPS Root/key custody/SSH live, then stops VPS before V2. No normal-shutdown auto prep.",
+  "minimum_cohesive_lease_proposal": {
+    "core_existing5": [
+      "src/trader/admin/vault/filevault.py",
+      "src/trader/admin/vault/vault_commands.py",
+      "tests/unit/vault/test_file_vault_io.py",
+      "tests/unit/vault/test_vault_commands.py",
+      "tests/unit/vault/test_linux_cli.py"
+    ],
+    "root_existing5": [
+      "deploy/router/supervisor.py",
+      "deploy/router/supervisor_image.py",
+      "tests/unit/deploy/test_supervisor.py",
+      "tests/unit/deploy/test_image_supervisor.py",
+      "tests/unit/deploy/test_brain_clock_daemon_relay.py"
+    ],
+    "new_kit_fragment2_Root_owned": [
+      "deploy/router/SI9_SOURCE_PREPARATION.md",
+      "tests/unit/deploy/test_sbox_source_preparation_kit.py"
+    ],
+    "count": 12,
+    "scope_note": "No new production module or broad command/FD API. Core5 is one private owner/CLI producer. Root5 closes actual ingress, native lifecycle, durable hold and pin coupling. Two proposed new paths are only the executable-command manual V1 fragment and its literal ordering/binding test, not a fake complete SI9 kit. Root must preclaim exact new paths before authoring."
+  },
+  "fixed_root_IPC": {
+    "endpoint": "Existing /run/trader-vps/control.sock; same original control limit and 1-second frame timeout. No extra socket, network grant or key-bearing response.",
+    "requests": [
+      {
+        "verb": "core-key-borrow"
+      },
+      {
+        "verb": "sbox-source-prepare"
+      },
+      {
+        "verb": "sbox-source-status"
+      }
+    ],
+    "closed_exact_fields": "Each request has only verb; no caller PID/path/argv/FD/hash/ready flag. Canonical newline JSON; no SCM_RIGHTS. Existing status/restart peer behavior unchanged; these three new verbs independently require native uid0,positive peer PID, native birth/same namespace.",
+    "reply_schema": {
+      "format": "trader.vps.sbox-source.v1",
+      "operation_id": "null or Root-generated32lowerhex",
+      "stage": "UNARMED|QUIESCING|PREPARING|PREPARED|UNKNOWN_HELD",
+      "generation": "null or strict nonnegative bounded original vault generation",
+      "accepted": "strict bool, means request observed only"
+    },
+    "reply_authority": "Observed Root-local lifecycle DATA, not source permission, AEAD proof, initialized slot, key movement authority or future nlink guarantee. No clean state from caller data.",
+    "client_binding": "Actual Root IMAGE wrapper validates existing live VPS Role and actual native Root server PID/birth against it/protected supervisor.pid before request; no pid0 or UID-only fallback.",
+    "CLI_ingress": [
+      "trader-vault prepare-sbox-import -> exact sbox-source-prepare request",
+      "trader-vault prepare-sbox-import status -> exact sbox-source-status request"
+    ],
+    "normal_direct_flag": "Existing Root wrapper refuses direct --prepare-sbox-import delivery. Only Supervisor launches its fixed internal Core CLI after quiescence; no arbitrary argv or caller-selected release in request.",
+    "borrower_reply": "Same closed response accepted means actual Root pidfd registration, never key/cleanup permission. Wrapper registers BEFORE read_pid1_payload and before descriptor delivery. Failure refuses key borrowing."
+  },
+  "necessary_existing_borrower_gap_and_narrow_repair": {
+    "actual_gap": "execute_wrapper reads PID1 keys then execs; it has no native Supervisor borrower registration. A Root wrapper can be between key read and uid1001 exec while quiescence sees no Core UID process. A mere phase-file recheck or inherited lock closed before exec cannot close that race.",
+    "repair": "core-key-borrow server captures actual SO_PEERCRED Root caller PID/birth and holds a native pidfd in the Supervisor registry before ACK; caller supplies no PID. Latch rejects all later registrations. Old borrowed process must actually terminate; no unregister/closed=true DTO clears it. Existing exec semantics and onlyFD3 inheritance stay unchanged.",
+    "fork_or_orphan": "If a borrower exits with UID1001 descendant/unknown worker still present, complete native process census refuses quiescence. It must not UID-wide kill. Unknown process/tree ownership remains HELD until genuinely gone.",
+    "scope": "Within Root kernel/image and their whole tests; no new public generic process-launch service or inherited Root metadata FD."
+  },
+  "native_transition": {
+    "ordering": [
+      "Capture actual live VPS/native Root owner and exact selected Core release. Closed fixed preparation spec derives from SAME Core release/interpreter, not remote DTO or shell text.",
+      "Take durable Root intent barrier first. Set in-memory no-restart latch before any possible await/spawn; ACK only after durable intent. No stop/prep effects before that barrier.",
+      "Reject normal product starts/restarts, watchdog resurrection, installation that could restart Core, new key-borrow registrations and direct wrapper prep flags. Keep the actual existing trusted SSH spec alive.",
+      "Signal only exact originally spawned Core/portal owned children/groups; capture native birth/pidfd at real fork. Preserve anchors until all registered descendants terminal/reaped. Reuse _HelperGroup, native waitid-WNOWAIT and complete proc census as appropriate, not bare caller PID/UID scans as kill authority.",
+      "Do not reuse stop() unchanged: it stops SSH. Do not close retained KeyPayload while borrowers or preparation child remain. Keep central reaper sole owner, integrate group observation into it without second wait consumer.",
+      "Prepare only after Core/portal leaders and exact owned groups physically reaped, prior Core-key borrowers terminated, complete native Core-UID census has no unexplained process, no pending owned installation/work can restart them. Missing/filtered proc/census/borrower observation -> UNKNOWN_HELD, no prep.",
+      "Spawn only fixed native uid1001 preparation ServiceSpec via original setpriv/FIFO3/key guard. Fixed argv: selected Python -I -m trader.admin.vault --vault-key-fd 3 vault backup --prepare-sbox-import. No subprocess shell, new descriptor purpose or key in argv/env.",
+      "Observe that actual child raw terminal, EOF and physical retirement. Only exit0 plus bounded closed metadata and independent native source nlink1/exact snapshot permit PREPARED lifecycle DATA. FileVault owner still performs all AEAD validation.",
+      "Remain SSH-only with restart latch after PREPARED, refusal, cancel, timeout or unknown. Repeated prepare returns retained status, never reexecutes; no implicit restore/reset. Only final VPS stop completes V1; V2 never occurs from a caller accepted flag alone."
+    ],
+    "budgets": "Retain original 5-second private vault EX-flock budget and original process cleanup/control frame bounds. No new numeric total IO deadline, no refresh of existing authority and no hard kernel IO/fsync preemption claim."
+  },
+  "durable_hold_and_startup": {
+    "proposed_fixed_private_path": "/data/root-control/si9-source-preparation (Root0:0 0700, native private VPS /data parent must be Root-owned/non-writable by Core; no shared mount)",
+    "records": "Immutable Root0400 intent.json with format trader.vps.si9-source-intent.v1, Root operation_id, captured actual native boot/namespace/supervisor PID+birth and selected release identity. Separate immutable progress facts for quiescence/preparation-started/terminal; never replace/delete intent as stage advance. All native nofollow/nlink1 identities, complete write/file fsync/dir fsync before effects.",
+    "startup_consumer": "Actual IMAGE run_services must establish/check this protected private control before any product admission or wrapper key delivery. Any intent (including invalid/torn/unreadable state) selects genuine SSH-only maintenance constructor; no fake None Core state passed into normal Supervisor. No automatic resume or automatic preparation after restart.",
+    "absence": "Absence can permit original legacy startup only after actual protected directory/parent/mount identity proves absence. Unknown/missing custody must hold product, preserve trusted SSH; do not fabricate provisioned mount or ignore file errors.",
+    "creation": "Actual Root IMAGE owns fixed directory provisioning on real private data mount. No caller output path, no writing Root-RO mounts. Its precise parent custody must be enforced/qualified natively; file consumer alone is not provisioning proof.",
+    "image_distinction": "This producer is the interim legacy-custody VPS IMAGE. Marker holds that image even if key env becomes absent; absence is not final mode proof. A distinct trusted immutable final keyless SI9 IMAGE architecture policy plus genuine keyless inputs may later ignore the LEGACY-only restart latch. No env/caller flag/missing record can select that policy; final mode is not built or accepted here, and must not be permanently blocked by the legacy latch.",
+    "rollback": "Do not erase intent on boot or infer reset from previous tar/key presence. Full SI9 rollback needs a separately authorized genuine Root transition and prep-aware interim image, not an old image lacking this reader."
+  },
+  "private_Core_operation": {
+    "public_API_proposal": "FileVault.prepare_sbox_source() -> CommitReceipt; engineering API name/type pending Root ACK",
+    "actual_CLI_consumer_proposal": "Add explicit --prepare-sbox-import to existing vault backup, retaining exactly seven verbs and all old flags.",
+    "literal_existing_wrapper_ABI": "trader-vault vault backup --prepare-sbox-import; actual fixed module words are --vault-key-fd 3 vault backup --prepare-sbox-import. Existing wrapper does not insert the vault group.",
+    "custody": "Existing actual Root active_release/live VPS Role -> protected uid1001 setpriv -> native FIFO3 -> process_guard -> production_vault. No new env read, caller hash/ready bool, shared mount read, key copy, signer or arbitrary destination.",
+    "transaction": [
+      "Original private Core native EX vault.lock; re-read held/named inode snapshot and authenticate all records using existing primitives under the same owner, not an unlocked check() prelude.",
+      "Use only exact bounded ciphertext. No reseal, new ciphertext nonce, generation/schema/namespace change, plaintext stage or secret output. Mutable decrypted values wiped immediately.",
+      "Already-single-link fully valid primary: idempotent no-write completion.",
+      "Multi-link primary: checked exclusive private0600 temp in SAME private directory, complete write and file fsync, exact native identity, atomic replace only vault.tv1, parent fsync, prove exact bytes/generation and nlink1.",
+      "Do not call generic _replace_complete_at unchanged: it touches .prev. Do not call _post_commit_history/_link_current_backup afterward. Reuse original checked write/cleanup primitives with narrow purpose-specific bookkeeping.",
+      "All backup/prev names, old inodes and ciphertext retained. Replacing primary necessarily drops one old hardlink and changes old inode nlink/ctime; do not claim all metadata unchanged. No backup unlink or pruning.",
+      "Unknown replace/fsync/close outcome stays truthful uncertain/HELD. No automatic deletion of unknown temp names, restore, retry, mutation heal or completion from DTO.",
+      "Preparation is DATA, not future import authority. A subsequent normal Core store/backup may re-link current; V4 must independently reject that source and never trust the earlier receipt."
+    ]
+  },
+  "kit_ownership": {
+    "Root_owned_new_fragment": "deploy/router/SI9_SOURCE_PREPARATION.md",
+    "literal_sequence": [
+      "V0 unchanged/read-only.",
+      "V1 first stop trader-brain (existing RouterOS act).",
+      "While VPS Root/SSH still live, at /container/shell trader-vps invoke fixed prepare CLI and status; no guessed RouterOS command= parameter.",
+      "Only verified PREPARED with no uncertainty proceeds to existing final stop trader-vps. HELD/UNKNOWN stops sequence before V2.",
+      "Then original V2 env move, V3 mount, V4 independent strict import; no source-read waiver from old receipt."
+    ],
+    "static_test": "Proposed tests/unit/deploy/test_sbox_source_preparation_kit.py binds literal supported Root CLI/control parser and ordering against actual approved engineering disposition; original full V0-V8/RouterOS law9 and no value= key rules remain separate.",
+    "not_claimed_complete": "No full routeros/sbox.rsc exists in retained tree; fragment is not initial slot/init/whole deployment kit."
+  },
+  "native_failure_and_ordering_witnesses": [
+    "Actual native Core and portal children with blocked/late workers: timers/SSH remain live; no prep before physical group reap, no restart after latch.",
+    "Borrow wrapper before latch but delay uid drop/exec: exact pidfd registry prevents prep. After latch new borrow refuses before PID1 key read; no new Core FD. Borrower descendant escape/unreadable census -> HELD, no UID-wide kill.",
+    "Real fixed Root IPC rejects deploy/Core peer, pid0/foreign birth/namespace, extra JSON fields/path/argv/FD; normal status/restart source oracles remain.",
+    "Immutable intent file/dir fsync failure before side effects; crash after each durable phase; restarted actual IMAGE never resumes Core or automatically prep; unknown record does not grant final mode.",
+    "Real private FileVault all-record/ciphertext/generation/backup oracles from prior preflight, actual competitive writer and original 5s flock.",
+    "Fixed native uid1001 child receives only original FIFO3 payload via current guards; Root native wait/EOF/reap, retained key wipe only after child and borrowers, all independent cleanup attempts.",
+    "Malformed/ambiguous stdout, late terminal, failure/timeout/cancel -> retained UNKNOWN_HELD, not PREPARED. Root filesystem positive controls need reviewed driver/native purpose before runs.",
+    "Independent SafeBox strict SF1 import still rejects a newly re-linked or different source; source-prep result never bypasses custody or AEAD."
+  ],
+  "no_code_tests_native_realdata_or_credentials": true,
+  "remaining_before_authoring": "Root ACKs exact IPC/Root-private path/registry and claims all selected existing/new paths. Initial pins/genesis/slot, final keyless image and full SI9 hardware/deployment/gates remain open.",
+  "Root_ACK_addendum": "Root explicitly accepts lifecycle-only core-key-borrow before PID1 read/exec, new-verb Root0/native positive birth/same namespace, latch before quiescence/borrows, actual registered tree/borrower retirement, unknown UID1001 work HELD/no UID kill, fixed protected private data latch without foreign adoption, and distinct trusted immutable future keyless policy. No code until exact path claim."
+}

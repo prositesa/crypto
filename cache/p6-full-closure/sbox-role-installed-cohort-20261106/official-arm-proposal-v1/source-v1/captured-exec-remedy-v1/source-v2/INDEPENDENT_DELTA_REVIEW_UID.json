@@ -1,0 +1,45 @@
+{
+  "status": "CLOSED",
+  "review": "Delta-only closure of sole blocking finding; integrated prior review0d8f6b42 and dependencyproof93e91722 reused",
+  "head": "031e1b51ecc77c12d1452e9e87f06e7ae875b205",
+  "pins": {
+    "scripts/linux_gate.py": "5e6d893579efd10be7a2a0e4d5909bffc1dd9604fb18ee851e10820167162f48",
+    "scripts/linux_si9_root_control.py": "79dea92e8e31fd90c92ea4344d7858909805867b14257bca01be56ce5a708cba",
+    "tests/unit/scaffold/test_linux_gate_router.py": "03c40565196849286483c7b65e16df1abbc87e5670264d34ffc12425a0dbff5b",
+    "tests/unit/scaffold/test_linux_si9_root_control.py": "0df3ba1358a4b6f31bec16feb218f25c06021a004ef5d3cb2541d6608ac00f40"
+  },
+  "findings": [
+    {
+      "id": "ROLE-CAPTURED-EXEC-01",
+      "status": "SOURCE_REMEDIED_PENDING_NATIVE",
+      "evidence": "_role_captured_helper compiles exact supplied captured bytes with dont_inherit=True and logical filename. Fresh ModuleType/private fixed stdlib import closure, exact prior sys.modules presence/value restored finally; no SourceFileLoader, pyc read or helper path reopen. Caller still obtains bytes from actual Git-bound captured source; helper is not a sandbox or permission API."
+    },
+    {
+      "id": "ROLE-PROVENANCE-LABEL-02",
+      "status": "SOURCE_REMEDIED",
+      "evidence": "current_producer now identifies current source head and exact package+3 inputs; retained_arm_wheel_sha256 labels only fixed retained dependencies. Historical producer head/packet/156 fields removed."
+    }
+  ],
+  "preservation": {
+    "root_control_and_whole_root_control_test_bytes_exact": true,
+    "prior_router_named_function_AST_exact": 110,
+    "new_named_functions": [
+      "_captured_distribution_source",
+      "test_captured_distribution_ignores_valid_stale_timestamp_pyc",
+      "test_captured_distribution_never_reopens_helper_paths",
+      "test_captured_helper_refuses_unowned_import_closure",
+      "test_captured_helper_restores_absence_or_negative_import_cache",
+      "test_captured_helper_restores_exact_prior_module_even_on_execution_failure",
+      "test_current_courier_provenance_separates_retained_dependencies_from_current_source"
+    ]
+  },
+  "controls_reviewed": [
+    "Actual timestamp/size-valid stale pyc is first demonstrated through old SourceFileLoader, then existing verifier API reaches captured distribution instead; no package approval inferred.",
+    "Missing/replaced/symlink helper path does not reopen; original validation reaches absent-artifact refusal.",
+    "Dataclass fresh module namespace and exact previous module identity restored on success/failure; absent and None negative caches distinct.",
+    "Relative/non-owned imports refused; provenance labels separated using explicit DATA seams."
+  ],
+  "native_checks": "Not executed by reviewer; controls/source-only until actual terminal qualification.",
+  "blocking_findings": [],
+  "full_factory_or_image_or_phase_accepted": false
+}

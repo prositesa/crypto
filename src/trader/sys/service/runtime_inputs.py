@@ -8,6 +8,7 @@ No key, Core signer, caller readiness flag or replacement financial state exists
 from __future__ import annotations
 
 # ruff: noqa: SLF001 -- Pin actual native owners; no caller-created replacement receipts.
+from contextlib import asynccontextmanager
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
@@ -39,7 +40,7 @@ from trader.risk.inputs import (
 from trader.store.repos.execution import IntentRepository
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.power.boot import read_boot_id
-from trader.sys.service.entry_admission import NativeEntryAdmission
+from trader.sys.service.entry_admission import NativeAdmittedEntry, NativeEntryAdmission
 from trader.sys.service.entry_publication import NativeEntryPublication
 from trader.sys.service.oms_runtime import ExecutionInputs, OmsRuntime
 from trader.sys.service.order_records import NativeOrderRecords
@@ -50,18 +51,23 @@ from trader_domain.clock import NS_PER_MS
 from trader_domain.exchange_models import Side
 from trader_domain.exec_ids import ClientIdRole
 from trader_domain.exec_plan import PlanFacts, RemainderPolicy
-from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_intent import NEW_TRADE_ACTIONS, RiskBook, TradeIntent
 from trader_domain.risk_limits import LIMIT_KEYS, LimitSetStatus, RiskLimitSet
 from trader_domain.venue_models import VenueScope
+from trader_domain.venues import venue_of
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
+    from collections.abc import AsyncIterator, Mapping
 
     from trader.marketdata.session import MarketHub
     from trader.risk.inputs import LiveAuthorizationSource
     from trader_domain.exec_ids import DispatchKey
+    from trader_domain.exec_journal import DispatchRecord
+    from trader_domain.exec_machine import OrderRecord
+    from trader_domain.risk_codes import RiskCode
     from trader_domain.risk_inputs import GlobalQuality, InstrumentRiskSpec, OperatingFacts
-    from trader_domain.risk_verdict import ApprovedOrderIntent
+    from trader_domain.risk_ports import GateAnswer
+    from trader_domain.risk_verdict import ApprovedOrderIntent, FeasibilityAnswer
     from trader_domain.venue_models import VenueCapabilities
     from trader_domain.venue_ports import VenueWrites
     from trader_domain.venues import VenueId
@@ -79,6 +85,65 @@ class _UnobservedOperating:
 
     def global_quality(self) -> GlobalQuality | None:
         return None
+
+
+class _StartupRiskGate:
+    """Refusal-only entry fence over the same real risk owner, not a new verdict."""
+
+    def __init__(self, owner: RuntimeInputs) -> None:
+        self._owner = owner
+
+    async def evaluate(self, intent: TradeIntent) -> GateAnswer:
+        self._owner.require_entry(intent)
+        return await self._owner.risk.evaluate(intent)
+
+    async def dry_run(self, intent: TradeIntent) -> GateAnswer:
+        self._owner.require_entry(intent)
+        return await self._owner.risk.dry_run(intent)
+
+    async def recheck(self, intent: TradeIntent, prior: GateAnswer) -> GateAnswer:
+        self._owner.require_entry(intent)
+        return await self._owner.risk.recheck(intent, prior)
+
+    async def feasibility(self, intent: TradeIntent) -> FeasibilityAnswer:
+        self._owner.require_entry(intent)
+        return await self._owner.risk.feasibility(intent)
+
+
+class _ReconciledAdmitted:
+    def __init__(
+        self, owner: RuntimeInputs, intent: TradeIntent, native: NativeAdmittedEntry
+    ) -> None:
+        self._owner, self._intent, self._native = owner, intent, native
+
+    @property
+    def approval(self) -> ApprovedOrderIntent | None:
+        self._owner.require_entry(self._intent)
+        return self._native.approval
+
+    @property
+    def refusal(self) -> RiskCode | None:
+        return self._native.refusal
+
+    def commit(self, record: DispatchRecord) -> RiskCode | None:
+        self._owner.require_entry(self._intent)
+        return self._native.commit(record)
+
+    def commit_order(self, record: DispatchRecord, order: OrderRecord | None) -> RiskCode | None:
+        self._owner.require_entry(self._intent)
+        return self._native.commit_order(record, order)
+
+
+class _ReconciledAdmission:
+    def __init__(self, owner: RuntimeInputs, native: NativeEntryAdmission) -> None:
+        self._owner, self._native = owner, native
+
+    @asynccontextmanager
+    async def admit(self, intent: TradeIntent) -> AsyncIterator[_ReconciledAdmitted]:
+        self._owner.require_entry(intent)
+        async with self._native.admit(intent) as native:
+            self._owner.require_entry(intent)
+            yield _ReconciledAdmitted(self._owner, intent, native)
 
 
 class NativeMarketPlans(PlanInputs):
@@ -279,7 +344,7 @@ class RuntimeInputs:
         self.risk = RiskEngine(
             self.financial.repository, collector, release_sha256=risk_release_sha256()
         )
-        self.intake = IntentIntake(self.risk)
+        self.intake = IntentIntake(_StartupRiskGate(self))
         self._closed = False
 
     def execution_inputs(
@@ -313,8 +378,6 @@ class RuntimeInputs:
             or not registry.is_connected(scope.venue_id)
         ):
             raise RuntimeInputsUnavailableError("NATIVE_EXECUTION_SCOPE_CHANGED")
-        if startup.entry_refusal(scope.book, scope.venue_id) is not None:
-            raise RuntimeInputsUnavailableError("NATIVE_RECONCILIATION_NOT_RESTORED")
         boot = read_boot_id()
         records = NativeOrderRecords(
             self.settings, self.store, self.financial, writes, boot_id=boot
@@ -358,7 +421,7 @@ class RuntimeInputs:
                 journal=native._journal,
                 writes=writes,
                 rows=rows,
-                admission=admission,
+                admission=_ReconciledAdmission(self, admission),
                 plans=plans,
                 uncertainty=NativeClockUncertainty(self.bundle),
                 orders=records,
@@ -372,6 +435,27 @@ class RuntimeInputs:
             )
 
         return ExecutionInputs(self.financial, build)
+
+    def require_entry(self, intent: TradeIntent) -> None:
+        """Every increase path checks current real startup; reductions keep original checks."""
+        if type(intent) is not TradeIntent:
+            raise TypeError("ACTUAL_ENTRY_INTENT_REQUIRED")
+        if intent.action not in NEW_TRADE_ACTIONS:
+            return
+        registry, startup = self.registry, self._startup
+        if (
+            self._closed
+            or self.store._closed
+            or self.store.clock is not self.bundle.financial._store.owner.clock
+            or self.store._core is not self.bundle.financial._store.owner
+            or type(registry) is not VenueRegistry
+            or type(startup) is not VenueStart
+            or startup._registry is not registry
+            or startup._ports.clock is not self.store.clock
+            or not registry.is_connected(venue_of(intent.venue))
+            or startup.entry_refusal(intent.book, venue_of(intent.venue)) is not None
+        ):
+            raise RuntimeInputsUnavailableError("NATIVE_CURRENT_ENTRY_STARTUP_UNAVAILABLE")
 
     def revoke(self) -> None:
         self._closed = True

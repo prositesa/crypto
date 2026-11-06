@@ -612,16 +612,18 @@ def test_owned_prefix_close_failure_still_attempts_every_owned_fd(
                 real_close(fd)
 
 
-def test_installed_role_subreaper_retires_actual_escaped_descendant_session() -> None:
+def test_installed_role_subreaper_retires_actual_escaped_descendant_session() -> None:  # noqa: PLR0915 - one three-generation causal ownership witness with independent cleanup
     """Native same-UID descendant ownership, not a Root/Role/factory approval."""
     timer = control._timer(2)
     sandbox = os.fork()
     if sandbox == 0:
         code = 1
         owner = None
+        cleanup = -1
         try:
             os.close(timer)
             owner = control._RoleChildren()
+            cleanup = control._timer(2)
             reader, writer = os.pipe2(os.O_CLOEXEC)
             leader = os.fork()
             if leader == 0:
@@ -639,7 +641,7 @@ def test_installed_role_subreaper_retires_actual_escaped_descendant_session() ->
             assert found == leader
             assert status == 0
             assert len(owner.children()) == 1
-            owner.retire()
+            owner.retire(cleanup)
             assert not owner.enabled
             assert owner.children() == set()
             with pytest.raises(ChildProcessError):
@@ -648,9 +650,15 @@ def test_installed_role_subreaper_retires_actual_escaped_descendant_session() ->
         finally:
             try:
                 if owner is not None and owner.enabled:
-                    owner.retire()
+                    owner.retire(cleanup)
             finally:
-                os._exit(code)
+                try:
+                    if cleanup >= 0:
+                        os.close(cleanup)
+                except OSError:
+                    code = 1
+                finally:
+                    os._exit(code)
     reaped = False
     try:
         assert control._wait(sandbox, timer) == 0

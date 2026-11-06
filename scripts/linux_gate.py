@@ -2872,6 +2872,114 @@ def _role_reused_artifacts(source: Mapping[str, bytes], cache: Path) -> dict[str
     return artifacts
 
 
+def _role_pack_inputs(pack: Path) -> tuple[dict[str, bytes], dict[str, bytes]]:
+    """Capture only the exact existing governed pack, including its separate job document."""
+    rows: dict[str, bytes] = {}
+    directories: set[str] = set()
+    with tarfile.open(pack, "r:gz") as archive:
+        for member in archive:
+            name = member.name
+            if (
+                name in rows
+                or name in directories
+                or not name.isascii()
+                or "\\" in name
+                or any(part in {"", ".", ".."} for part in name.split("/"))
+                or member.linkname
+                or member.issparse()
+            ):
+                raise InfraError("installed-role source pack identity refused")
+            if member.isdir():
+                directories.add(name)
+                continue
+            if not member.isfile() or member.size > 32 * 1024 * 1024:
+                raise InfraError("installed-role source pack type refused")
+            stream = archive.extractfile(member)
+            if stream is None:
+                raise InfraError("installed-role source pack missing bytes")
+            with stream:
+                data = stream.read(member.size + 1)
+            if len(data) != member.size:
+                raise InfraError("installed-role source pack length refused")
+            rows[name] = data
+    expected = {
+        "/".join(name.split("/")[:i]) for name in rows for i in range(1, len(name.split("/")))
+    }
+    if directories != expected or ROUTER_JOB not in rows:
+        raise InfraError("installed-role source pack directory closure refused")
+    source = {
+        name.removeprefix("work/"): data for name, data in rows.items() if name.startswith("work/")
+    }
+    if len(source) + 1 != len(rows) or not source:
+        raise InfraError("installed-role source pack closure refused")
+    return source, rows
+
+
+def _role_canonical(document: Mapping[str, Any]) -> bytes:
+    return json.dumps(document, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode(
+        "ascii"
+    )
+
+
+def _role_prepare_courier(staging: Path, pack: Path, cache: Path) -> dict[str, Any]:
+    """Fixed source/payload binding DATA, without downloads/builds or approval fields."""
+    source, rows = _role_pack_inputs(pack)
+    artifacts = _role_reused_artifacts(source, cache)
+    payload = staging / "payload.tar.gz"
+    with (
+        payload.open("xb") as raw,
+        gzip.GzipFile(fileobj=raw, mode="wb", mtime=0) as zipped,
+        tarfile.open(fileobj=zipped, mode="w", format=tarfile.PAX_FORMAT) as archive,
+    ):
+        for name, data in sorted(artifacts.items()):
+            member = _tar_member(name, size=len(data))
+            member.mode = 0o444
+            archive.addfile(member, io.BytesIO(data))
+    source_sha = {name: hashlib.sha256(data).hexdigest() for name, data in sorted(source.items())}
+    artifact_rows = {
+        name: {"sha256": hashlib.sha256(data).hexdigest(), "size": len(data)}
+        for name, data in sorted(artifacts.items())
+    }
+    pack_sha = hashlib.sha256(pack.read_bytes()).hexdigest()
+    head = _role_git_bytes("rev-parse", "HEAD").decode("ascii").strip()
+    if re.fullmatch(r"[0-9a-f]{40}", head) is None:
+        raise InfraError("installed-role actual Git identity refused")
+    document = {
+        "format": "linux-gate.sbox-role-payload.v1",
+        "head": head,
+        "source_archive_sha256": pack_sha,
+        "source_files": source_sha,
+        "source_sha256": hashlib.sha256(_role_canonical(source_sha)).hexdigest(),
+        "artifacts": artifact_rows,
+    }
+    manifest = _role_canonical(document)
+    (staging / "role-payload.json").write_bytes(manifest)
+    binding = {
+        "format": "linux-gate.role-bootstrap-binding.v1",
+        "source": {
+            name: {"sha256": hashlib.sha256(data).hexdigest(), "size": len(data)}
+            for name, data in sorted(rows.items())
+        },
+        "payload": artifact_rows,
+        "pack_sha256": pack_sha,
+        "payload_sha256": hashlib.sha256(payload.read_bytes()).hexdigest(),
+        "role_manifest_sha256": hashlib.sha256(manifest).hexdigest(),
+    }
+    encoded = _role_canonical(binding)
+    (staging / "binding.json").write_bytes(encoded)
+    # This is provenance/count DATA, not tests passed, Root birth or release authority.
+    return {
+        "binding_sha256": hashlib.sha256(encoded).hexdigest(),
+        "source_pack_sha256": pack_sha,
+        "payload_pack_sha256": binding["payload_sha256"],
+        "source_files": len(source),
+        "sidecar_files": len(artifacts),
+        "producer_head": _ROLE_REUSE_HEAD,
+        "producer_packet_sha256": _ROLE_PACKET_SHA,
+        "producer_equal_inputs": _ROLE_REUSE_INPUT_COUNT,
+    }
+
+
 _ROOT_ROLE_MKRUN: Final = r"""
 import json, os, re, stat, sys
 run = sys.argv[1]
@@ -2941,6 +3049,11 @@ if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}--role-[0-9a-f]{32}", run) is N
     raise SystemExit("ROOT_ROLE_SOURCE_REFUSED")
 if re.fullmatch(r"[0-9a-f]{64}", binding_sha) is None:
     raise SystemExit("ROOT_ROLE_SOURCE_REFUSED")
+# Own native process/session identity, never a caller-supplied process group.
+if os.getpgrp() != os.getpid():
+    os.setsid()
+if os.getpgrp() != os.getpid() or os.getsid(0) != os.getpid():
+    raise SystemExit("ROOT_ROLE_PROCESS_OWNER_REFUSED")
 try:
     os.fstat(3)
 except OSError as error:

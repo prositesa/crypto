@@ -13,6 +13,7 @@ arm64 path remains.
 """
 
 import gzip
+import hashlib
 import io
 import itertools
 import json
@@ -2163,3 +2164,86 @@ def test_installed_role_final_retirement_attempts_all_independent_resources(
             "L1--role-" + "d" * 32,
         )
     assert seen == ["fence", "lock", "scope", "timer"]
+
+
+def _installed_role_data_report() -> tuple[dict[str, Any], dict[str, Any]]:
+    """Closed codec DATA, never a native peer, source or installation receipt."""
+    inputs: dict[str, Any] = {
+        "head": "a" * 40,
+        "source_sha256": "b" * 64,
+        "source_files": 10,
+        "package_files": 2,
+    }
+    report: dict[str, Any] = {
+        "format": "linux-gate.root-control.sbox-installed-role.v1",
+        "case": "sbox-installed-role",
+        "root_uid": [0, 0, 0],
+        "root_gid": [0, 0, 0],
+        "root_pid": 123,
+        "machine": "aarch64",
+        "python_version": "3.14.8",
+        "source_head": inputs["head"],
+        "source_sha256": inputs["source_sha256"],
+        "source_files": 10,
+        "package_files": 2,
+        "payload_files": 7,
+        "oracle_ast_sha256": "07a7a861a418065e879f5a7c1c8f50dcc9a96dff03025d51a324c12ea3911de3",
+        "oracle_assertions": 18,
+        "oracle_wait_status": 0,
+        "source_before_after_held": True,
+        "cleanup": "COMPLETE",
+        "removed_prefixes": [
+            "/run/trader-image-control",
+            "/run/sbox-local",
+            "/opt/sbox-bootstrap",
+            "/opt/bootstrap",
+            "/opt/wheels",
+            "/usr/local/lib/trader-vps",
+        ],
+        "runtime_fixture_precreated": True,
+        "product_runtime_creation_accepted": False,
+        "slot_or_initialization_accepted": False,
+        "final_arm_image_accepted": False,
+    }
+    result = {
+        "complete": True,
+        "machine": "aarch64",
+        "root_control": report,
+        "steps": {name: {"exit": 0} for name in ("snapshot", "root-control", "snapshot-after")},
+        "root_control_source": {
+            name: hashlib.sha256((gate.ROOT / "scripts" / name).read_bytes()).hexdigest()
+            for name in ("linux_gate.py", "linux_si9_root_control.py")
+        },
+    }
+    return result, inputs
+
+
+@pytest.mark.parametrize(
+    ("field", "bad"),
+    [
+        ("root_pid", True),
+        ("oracle_assertions", 17),
+        ("cleanup", "UNCONFIRMED"),
+        ("source_files", True),
+        ("final_arm_image_accepted", True),
+        ("product_runtime_creation_accepted", True),
+        ("slot_or_initialization_accepted", True),
+        ("machine", "x86_64"),
+        ("oracle_wait_status", 256),
+        ("payload_files", 6),
+    ],
+)
+def test_installed_role_judge_keeps_exact_component_boundaries(field: str, bad: object) -> None:
+    result, inputs = _installed_role_data_report()
+    assert gate.root_role_findings(result, inputs) == []  # Codec conformance only.
+    result["root_control"][field] = bad
+    assert gate.root_role_findings(result, inputs)
+
+
+def test_installed_role_judge_refuses_missing_step_and_changed_source() -> None:
+    result, inputs = _installed_role_data_report()
+    del result["steps"]["snapshot-after"]
+    assert gate.root_role_findings(result, inputs)
+    result, inputs = _installed_role_data_report()
+    result["root_control_source"]["linux_si9_root_control.py"] = "0" * 64
+    assert gate.root_role_findings(result, inputs)

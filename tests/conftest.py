@@ -76,3 +76,101 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
         top = relative.parts[0]
         if top in MARKED_DIRECTORIES:
             item.add_marker(getattr(pytest.mark, top))
+
+
+# ---- THROWAWAY DIAGNOSTIC (Claude 85437152, DB_WRITE_FAILED class); never pushed or merged ----
+import time as _dg_time
+import threading as _dg_threading
+from collections import Counter as _DgCounter
+
+from trader.store import writer_thread as _dg_wt
+
+_DG = {"calls": 0, "timeouts": [], "slow": [], "wait": _DgCounter(), "rf": _DgCounter(), "op": _DgCounter(), "test": [""]}
+_DG_B = (1, 5, 10, 25, 50, 100, 200, 300, 500, 1000, 2000, 5000)
+
+
+def _dg_bucket(ms: float) -> int:
+    for b in _DG_B:
+        if ms <= b:
+            return b
+    return 99999
+
+
+_dg_orig_call = _dg_wt.WriterThread.call
+_dg_orig_rf = _dg_wt.require_full
+_dg_local = _dg_threading.local()
+
+
+def _dg_rf(writer):  # type: ignore[no-untyped-def]
+    t0 = _dg_time.monotonic()
+    try:
+        return _dg_orig_rf(writer)
+    finally:
+        rec = getattr(_dg_local, "rec", None)
+        if rec is not None:
+            rec["rf"] = (_dg_time.monotonic() - t0) * 1000
+
+
+_dg_wt.require_full = _dg_rf
+
+
+def _dg_call(self, operation, *, wait_timeout_ms=None):  # type: ignore[no-untyped-def]
+    if _dg_threading.get_ident() == self._owner:
+        return _dg_orig_call(self, operation, wait_timeout_ms=wait_timeout_ms)
+    rec = {"submit": _dg_time.monotonic(), "start": None, "end": None, "rf": None,
+           "q": self._executor._work_queue.qsize(), "op": getattr(operation, "__qualname__", type(operation).__name__)}
+
+    def timed(writer):  # type: ignore[no-untyped-def]
+        rec["start"] = _dg_time.monotonic()
+        _dg_local.rec = rec
+        try:
+            return operation(writer)
+        finally:
+            rec["end"] = _dg_time.monotonic()
+            _dg_local.rec = None
+
+    _DG["calls"] += 1
+    try:
+        return _dg_orig_call(self, timed, wait_timeout_ms=wait_timeout_ms)
+    except TimeoutError:
+        now = _dg_time.monotonic()
+        st = rec["start"]
+        _DG["timeouts"].append({
+            "test": _DG["test"][0], "op": rec["op"], "budget": wait_timeout_ms, "queued_before": rec["q"],
+            "queue_wait_ms": None if st is None else round((st - rec["submit"]) * 1000, 1),
+            "not_started_after_ms": round((now - rec["submit"]) * 1000, 1) if st is None else None,
+            "exec_so_far_ms": None if st is None else round((now - st) * 1000, 1),
+            "require_full_ms": rec["rf"],
+        })
+        raise
+    finally:
+        if rec["start"] is not None:
+            w = (rec["start"] - rec["submit"]) * 1000
+            _DG["wait"][_dg_bucket(w)] += 1
+            if rec["end"] is not None:
+                e = (rec["end"] - rec["start"]) * 1000
+                _DG["op"][_dg_bucket(e)] += 1
+                if rec["rf"] is not None:
+                    _DG["rf"][_dg_bucket(rec["rf"])] += 1
+                if w + e > 150:
+                    _DG["slow"].append((_DG["test"][0][-90:], rec["op"], round(w, 1), round(e, 1), rec["rf"] and round(rec["rf"], 1), rec["q"]))
+
+
+_dg_wt.WriterThread.call = _dg_call
+
+
+@pytest.hookimpl(tryfirst=True)
+def pytest_runtest_setup(item):  # type: ignore[no-untyped-def]
+    _DG["test"][0] = item.nodeid
+
+
+def pytest_terminal_summary(terminalreporter):  # type: ignore[no-untyped-def]
+    w = terminalreporter.write_line
+    w(f"DGDIAG calls={_DG['calls']} timeouts={len(_DG['timeouts'])} slow>150ms={len(_DG['slow'])}")
+    w(f"DGDIAG queue_wait_hist={sorted(_DG['wait'].items())}")
+    w(f"DGDIAG op_exec_hist={sorted(_DG['op'].items())}")
+    w(f"DGDIAG require_full_hist={sorted(_DG['rf'].items())}")
+    for t in _DG["timeouts"][:50]:
+        w(f"DGDIAG TIMEOUT {t}")
+    for s in sorted(_DG["slow"], key=lambda s: -(s[2] + s[3]))[:60]:
+        w(f"DGDIAG SLOW {s}")

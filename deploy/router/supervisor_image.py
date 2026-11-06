@@ -2576,69 +2576,73 @@ def main(arguments: Sequence[str]) -> int:  # noqa: C901, PLR0911, PLR0912 -- Fi
     words = tuple(arguments)
     role_lease = None
     try:
-        require_root()
-        if len(words) == _ROLE_WORDS and words[0] == "--prepare-role":
-            _prepare_role(words[1])
-            return 0
-        if words in {
-            ("--serve-sbox",),
-            ("--serve-brain",),
-            ("--serve",),
-            ("--serve", "--strict-modes-no"),
-        }:
-            role = (
-                "sbox"
-                if words == ("--serve-sbox",)
-                else "brain"
-                if words == ("--serve-brain",)
-                else "vps"
-            )
-            if role == "sbox":
-                kernel = load_kernel()
-                with suppress(OSError, kernel.SupervisorError):
-                    kernel.sbox_mount_observation()  # No positive effect; maintenance only.
-            role_lease = _role_live(role)
-        if words == ("--serve-sbox",):
-            return _serve_sbox()
-        if words in {("--serve-brain",), ("--health-brain",)} or (
-            words and words[0] == "--brain-control"
-        ):
-            _brain_command(words)
-            return 0
-        if words and words[0] in _WRAPPERS:
-            return _wrapper(_WRAPPERS[words[0]], words[1:])
-        k = load_kernel()
-        if words == ("--health",):
-            _require_live_role(k, "vps")
-            liveness(k)
-            return 0
-        if words == ("--hup",):
-            _require_live_role(k, "vps")
-            _, ssh_pid = liveness(k)
-            os.kill(ssh_pid, signal.SIGHUP)
-            return 0
-        if words not in {("--serve",), ("--serve", "--strict-modes-no")}:
-            raise ImageError("IMAGE arguments refused")  # noqa: TRY301 -- Closed CLI boundary.
-        strict = words[-1] == "--strict-modes-no"
         try:
-            declared = release_services(k, strict_modes_no=strict)
-        except Exception:  # noqa: BLE001 -- Any release refusal; no key is taken yet.
-            # A refused release never stops SSH; Core stays HELD with a distinct state.
-            run_services(k, None, strict_modes_no=strict, held=_HELD_REFUSED)
-        else:
-            run_services(k, declared, strict_modes_no=strict)
-    except Exception:  # noqa: BLE001 -- Never echo native errors, argv, child output or keys.
-        sys.stderr.write("IMAGE operation refused\n")
-        return 78
-    else:
-        return 0
-    finally:
-        if role_lease is not None:
+            require_root()
+            if len(words) == _ROLE_WORDS and words[0] == "--prepare-role":
+                _prepare_role(words[1])
+                return 0
+            if words in {
+                ("--serve-sbox",),
+                ("--serve-brain",),
+                ("--serve",),
+                ("--serve", "--strict-modes-no"),
+            }:
+                role = (
+                    "sbox"
+                    if words == ("--serve-sbox",)
+                    else "brain"
+                    if words == ("--serve-brain",)
+                    else "vps"
+                )
+                if role == "sbox":
+                    kernel = load_kernel()
+                    with suppress(OSError, kernel.SupervisorError):
+                        kernel.sbox_mount_observation()  # No positive effect; maintenance only.
+                role_lease = _role_live(role)
+            if words == ("--serve-sbox",):
+                return _serve_sbox()
+            if words in {("--serve-brain",), ("--health-brain",)} or (
+                words and words[0] == "--brain-control"
+            ):
+                _brain_command(words)
+                return 0
+            if words and words[0] in _WRAPPERS:
+                return _wrapper(_WRAPPERS[words[0]], words[1:])
+            k = load_kernel()
+            if words == ("--health",):
+                _require_live_role(k, "vps")
+                liveness(k)
+                return 0
+            if words == ("--hup",):
+                _require_live_role(k, "vps")
+                _, ssh_pid = liveness(k)
+                os.kill(ssh_pid, signal.SIGHUP)
+                return 0
+            if words not in {("--serve",), ("--serve", "--strict-modes-no")}:
+                raise ImageError("IMAGE arguments refused")  # noqa: TRY301 -- Closed CLI boundary.
+            strict = words[-1] == "--strict-modes-no"
             try:
-                role_lease.close()
-            except (OSError, ImageError):
-                sys.stderr.write("IMAGE role retirement unconfirmed\n")
-                return 78
+                declared = release_services(k, strict_modes_no=strict)
+            except Exception:  # noqa: BLE001 -- Any release refusal; no key is taken yet.
+                # A refused release never stops SSH; Core stays HELD with a distinct state.
+                run_services(k, None, strict_modes_no=strict, held=_HELD_REFUSED)
+            else:
+                run_services(k, declared, strict_modes_no=strict)
+        except Exception:  # noqa: BLE001 -- Never echo native errors, argv, child output or keys.
+            sys.stderr.write("IMAGE operation refused\n")
+            return 78
+        else:
+            return 0
+        finally:
+            if role_lease is not None:
+                try:
+                    role_lease.close()
+                except (OSError, ImageError):
+                    raise ImageError("IMAGE role retirement unconfirmed") from None
+
+    except ImageError:
+        sys.stderr.write("IMAGE role retirement unconfirmed\n")
+        return 78
 
 
 _RUNTIME_POLICY: Final = _runtime_policy_module()

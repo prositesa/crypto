@@ -634,3 +634,41 @@ def test_legacy_wrapper_stops_at_role_refusal_before_any_core_or_key_io(
     with pytest.raises(image.ImageError, match="IMAGE role unavailable"):
         image._wrapper("vault", ("status",))
     assert called == ["role-refused"]
+
+
+@pytest.mark.parametrize("dispatch_code", [0, 78])
+@pytest.mark.parametrize("retirement_fails", [False, True])
+def test_main_role_retirement_refuses_without_finally_return_or_suppressing_cleanup(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    dispatch_code: int,
+    retirement_fails: bool,
+) -> None:
+    """Control-flow DATA only; no native Root identity or role marker approval."""
+    seen: list[str] = []
+
+    class RoleData:
+        def close(self) -> None:
+            seen.append("retire")
+            if retirement_fails:
+                raise image.ImageError("PUBLIC_ERROR_SENTINEL")
+
+    def role_data(_role: str) -> RoleData:
+        seen.append("role")
+        return RoleData()
+
+    def dispatch() -> int:
+        seen.append("dispatch")
+        return dispatch_code
+
+    api = SimpleNamespace(SupervisorError=RuntimeError, sbox_mount_observation=lambda: None)
+    monkeypatch.setattr(image, "require_root", lambda: None)
+    monkeypatch.setattr(image, "load_kernel", lambda: api)
+    monkeypatch.setattr(image, "_role_live", role_data)
+    monkeypatch.setattr(image, "_serve_sbox", dispatch)
+    assert image.main(("--serve-sbox",)) == (78 if retirement_fails else dispatch_code)
+    assert seen == ["role", "dispatch", "retire"]
+    output = capsys.readouterr()
+    assert output.out == ""
+    assert output.err == ("IMAGE role retirement unconfirmed\n" if retirement_fails else "")
+    assert "PUBLIC_ERROR_SENTINEL" not in output.err

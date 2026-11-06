@@ -1775,9 +1775,9 @@ def test_installed_role_staging_command_never_executes_uploaded_or_uid_cached_so
 
     run = "L1--role-" + "c" * 32
     argv = shlex.split(gate.root_role_mkrun_command(run))
-    assert argv[:5] == ["exec", gate.ROUTER_PYTHON, "-I", "-B", "-c"]
-    assert argv[5:] == [gate._ROOT_ROLE_MKRUN, run]
-    tree = ast.parse(argv[5])
+    assert argv[:6] == ["exec", gate.ROUTER_PYTHON, "-I", "-S", "-B", "-c"]
+    assert argv[6:] == [gate._ROOT_ROLE_MKRUN, run]
+    tree = ast.parse(argv[6])
     imports = {
         alias.name
         for node in ast.walk(tree)
@@ -1804,7 +1804,7 @@ def test_installed_role_staging_command_never_executes_uploaded_or_uid_cached_so
     assert {"open", "fstat", "stat", "mkdir", "fsync", "close"} <= calls
     assert not ({"chown", "chmod", "unlink", "rmdir", "rmtree", "system", "execve"} & calls)
     assert any(isinstance(node, ast.Try) and node.finalbody for node in ast.walk(tree))
-    assert "O_NOFOLLOW" in argv[5]
+    assert "O_NOFOLLOW" in argv[6]
     assert "ROOT_ROLE_STAGING_FD_RETIREMENT_UNCONFIRMED" in strings
 
 
@@ -1819,9 +1819,9 @@ def test_installed_role_initial_unpack_is_hash_bound_before_fixed_exec() -> None
 
     run = "L1--role-" + "d" * 32
     argv = shlex.split(gate.root_role_start_command(run, "e" * 64, 1, 2))
-    assert argv[:5] == ["exec", gate.ROUTER_PYTHON, "-I", "-B", "-c"]
-    assert argv[5:] == [gate._ROOT_ROLE_START, run, "e" * 64, "1", "2"]
-    tree = ast.parse(argv[5])
+    assert argv[:6] == ["exec", gate.ROUTER_PYTHON, "-I", "-S", "-B", "-c"]
+    assert argv[6:] == [gate._ROOT_ROLE_START, run, "e" * 64, "1", "2"]
+    tree = ast.parse(argv[6])
     compile(tree, "<trusted-root-role-start>", "exec")
     calls = [node for node in ast.walk(tree) if isinstance(node, ast.Call)]
     attributed = {node.func.attr for node in calls if isinstance(node.func, ast.Attribute)}
@@ -1852,10 +1852,10 @@ def test_installed_role_initial_unpack_is_hash_bound_before_fixed_exec() -> None
     assert {"snapshot.tar.gz", "payload.tar.gz", "binding.json", "role-payload.json"} <= strings
     assert "router-role-inner" in strings
     assert not any("/data/test-venv" in item for item in strings)
-    assert "O_NOFOLLOW" in argv[5]
-    assert "sha256(source_pack).hexdigest()" in argv[5]
-    assert argv[5].index('unpack(parent, "source"') < argv[5].index("os.execve(")
-    assert argv[5].index('unpack(parent, "payload"') < argv[5].index("os.execve(")
+    assert "O_NOFOLLOW" in argv[6]
+    assert "sha256(source_pack).hexdigest()" in argv[6]
+    assert argv[6].index('unpack(parent, "source"') < argv[6].index("os.execve(")
+    assert argv[6].index('unpack(parent, "payload"') < argv[6].index("os.execve(")
 
 
 @pytest.mark.parametrize("digest", ["", "e" * 63, "E" * 64, "../" + "e" * 64])
@@ -2064,10 +2064,10 @@ def test_installed_role_cleanup_command_has_only_closed_native_identity_inputs()
     """DATA command grammar only; this does not establish Root custody."""
     run = "L1--role-" + "d" * 32
     argv = shlex.split(gate.root_role_clean_command(run, 1, 2, "e" * 64))
-    assert argv[:5] == ["exec", gate.ROUTER_PYTHON, "-I", "-B", "-c"]
-    assert argv[5] == gate._ROOT_ROLE_CLEAN
-    assert argv[6:] == [run, "1", "2", "e" * 64]
-    compile(argv[5], "<closed-role-cleanup>", "exec")
+    assert argv[:6] == ["exec", gate.ROUTER_PYTHON, "-I", "-S", "-B", "-c"]
+    assert argv[6] == gate._ROOT_ROLE_CLEAN
+    assert argv[7:] == [run, "1", "2", "e" * 64]
+    compile(argv[6], "<closed-role-cleanup>", "exec")
 
 
 @pytest.mark.parametrize(("dev", "ino"), [(True, 2), (1, True), (-1, 2), (1, 0)])

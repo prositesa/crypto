@@ -551,6 +551,17 @@ class ExecEngine:
             rechecked = await self._preconditions(intent)
             if isinstance(rechecked, RiskCode):
                 return ExecutionReport(key.intent_id, ExecStatus.REFUSED, code=rechecked)
+            # All plan/source/TWAP awaits precede the native prepared root pin.
+            # Admission then revalidates the retained approval before synchronous TX1.
+            stored = await self._stored(
+                GateOrigin(intent.origin.value),
+                rechecked,
+                key,
+                deadline_ns,
+                partial(self._entry_request, rechecked, deadline_ns),
+            )
+            if isinstance(stored, RiskCode):
+                return ExecutionReport(key.intent_id, ExecStatus.REFUSED, code=stored)
             async with self._admission.admit(intent) as admitted:
                 approved = admitted.approval
                 if approved is None:
@@ -573,15 +584,17 @@ class ExecEngine:
                     return ExecutionReport(
                         key.intent_id, ExecStatus.REFUSED, code=RiskCode.CALC_FAILURE
                     )
-                stored = await self._stored(
-                    GateOrigin(intent.origin.value),
-                    approved,
-                    key,
-                    deadline_ns,
-                    partial(self._entry_request, approved, deadline_ns),
-                )
-                if isinstance(stored, RiskCode):
-                    return ExecutionReport(key.intent_id, ExecStatus.REFUSED, code=stored)
+                # Planning and native source collection may have awaited a new clock sample.
+                # Keep K3 current at the synchronous TX1 boundary, with the SAME original cap.
+                uncertainty = self._uncertainty.uncertainty_ns()
+                if (
+                    type(uncertainty) is not int
+                    or uncertainty < 0
+                    or uncertainty > stored.bounds.clock_uncertainty_ns
+                ):
+                    return ExecutionReport(
+                        key.intent_id, ExecStatus.REFUSED, code=RiskCode.CLOCK_SKEW
+                    )
                 refused = self._commit(admitted, approved, stored)
                 if refused is not None:
                     return refused

@@ -878,6 +878,18 @@ class RiskEngine:
             raise InvalidCommit("native entry preparation requires an entry action")
         async with repository.admission(original.book):
             known = repository.lookup(EvaluationRequest(original))
+            # Follow only the genuine retained recheck chain; ExecEngine still binds
+            # this latest receipt to the exact approval returned by its intake.
+            while known is not None:
+                following = repository.lookup(
+                    RecheckRequest(original, known.records[-1].record_hash)
+                )
+                if following is None:
+                    break
+                known = following
+            root: object | None = None
+            if known is not None and known.answer.approval is not None:
+                root = await self._retained_entry_root(original, known)
             unit = None
             if known is None:
                 for _attempt in range(_ATTEMPTS):
@@ -907,7 +919,7 @@ class RiskEngine:
                     raise InvalidCommit("native entry preparation lost every bounded race")
             prepared = _issue_prepared_entry(
                 repository,
-                repository._capture_root(),  # noqa: SLF001 - original native owner/lease pins
+                repository._capture_root() if root is None else root,  # noqa: SLF001 - original native owner/lease pins
                 original,
                 unit,
                 known,
@@ -916,6 +928,39 @@ class RiskEngine:
                 yield prepared
             finally:
                 _retire_prepared_entry(prepared)
+
+    async def _retained_entry_root(self, original: TradeIntent, known: DecisionReceipt) -> object:
+        """Read-only current-input check before pinning a retained receipt for native TX1."""
+        repository = self._repository
+        bound = self._prior(original, known.answer)
+        if bound is None:
+            raise InvalidCommit("native retained entry lost its exact receipt")
+        for _attempt in range(_ATTEMPTS):
+            root, expected = _stamp(repository, original.book)
+            snapshot = _increasing_view(repository, original.book)
+            if (
+                snapshot.stamp == expected
+                and _phase(snapshot.ledger, bound[1].superseded) is ReservationPhase.DISPATCHED
+            ):
+                # Already published TX1 is retry data, not a new recheck/dispatch grant.
+                # Native commit still requires its exact receipt/root/event/Store record.
+                if repository._capture_root() is root:  # noqa: SLF001
+                    return root
+                continue
+            read = await self._reread(original, bound[1])
+            if not isinstance(read, _Reading):
+                raise InvalidCommit("native retained entry cannot revalidate current inputs")
+            if repository._capture_root() is not read.root:  # noqa: SLF001
+                continue
+            if (
+                known.after != read.snapshot.stamp
+                or self._due(read.snapshot.ledger, bound[1])
+                or _moved(original, known, read.packet, read.snapshot)
+            ):
+                raise InvalidCommit("native retained entry governing inputs changed")
+            if repository._capture_root() is read.root:  # noqa: SLF001
+                return read.root
+        raise InvalidCommit("native retained entry lost every current-input race")
 
     async def evaluate(self, intent: TradeIntent) -> GateAnswer:
         """Judge ``intent``, commit its record BEFORE answering, and reserve an approved entry.

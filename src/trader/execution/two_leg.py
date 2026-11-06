@@ -12,7 +12,8 @@ Behaviour (section 4.7, "Execution (MV23)"):
   the timeout) is unwound at once: role lgu, reduce-only, origin SYSTEM. An unwind consults no
   authority, brain or review port: it never waits for a brain (M23-1);
 - each leg has its own exchange-side stop on its venue's mark, placed on its first fill and
-  verified on the exchange (INV-01); an unverified stop past ``stop_verify_ms`` closes both;
+  verified on the exchange (INV-01); a stop not verified within ``stop_verify_ms`` is placed
+  again, and when ``stop_attempts`` are spent both legs close (UNPROTECTED);
 - if either leg stops, is liquidated or ADL'd, or is closed, the other leg closes at once (the
   coupled exit, M23-2): a leg whose observed position is smaller than the coordinator's record
   was reduced outside it;

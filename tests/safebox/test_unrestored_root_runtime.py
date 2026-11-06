@@ -8,13 +8,14 @@ import stat
 import subprocess
 import sys
 import threading
+import uuid
 from collections.abc import Callable, Iterator, Mapping
 from contextlib import contextmanager
 from pathlib import Path
 from typing import cast
 
 import pytest
-from scripts.linux_uid_peer_fixture import start_sender
+from scripts.linux_uid_peer_fixture import FILESYSTEM_ROOT, start_sender
 
 from trader_safebox import sbx
 from trader_safebox.gate.admission import AcceptedConnection
@@ -128,14 +129,33 @@ def no_handler(_lease: object) -> None:
     raise AssertionError("caller handler must not be retained in maintenance mode")
 
 
+@pytest.fixture
+def native_root_target() -> Iterator[Path]:
+    parent = FILESYSTEM_ROOT / ("si5-peer-fs-" + uuid.uuid4().hex)
+    parent.mkdir(mode=0o700)
+    try:
+        yield parent / "root.sock"
+    finally:
+        # Only this fresh test directory and the actual runtime's one empty lock.
+        lock = parent / ".root-maintenance.lock"
+        if lock.exists():
+            info = lock.lstat()
+            assert stat.S_ISREG(info.st_mode)
+            assert (info.st_uid, info.st_gid, info.st_nlink) == (1000, 1000, 1)
+            assert stat.S_IMODE(info.st_mode) == 0o600
+            assert lock.read_bytes() == b""
+            lock.unlink()
+        parent.rmdir()
+
+
 @pytest.mark.parametrize(
     "verb", ["init", "restore", "vault.import_legacy", "mail.set", "gate.write"]
 )
 def test_native_root_and_unlisted_uid_never_reach_caller_handler_or_init_ack(  # noqa: PLR0915 -- One native peer/listener lifetime with explicit cleanup.
-    tmp_path: Path, verb: str
+    native_root_target: Path, verb: str
 ) -> None:
     assert os.getresuid() == (1000, 1000, 1000)
-    target = tmp_path / "root.sock"
+    target = native_root_target
     events = Events()
     listener = Listener(
         "root.sock", str(target), handler=no_handler, events=events, clock=SystemClock(), mode=0o700

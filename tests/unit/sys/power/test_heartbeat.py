@@ -1,11 +1,13 @@
 """The FN24 reader reuses core.alive and refuses unstable or foreign records."""
 
 import os
+import threading
 from pathlib import Path
 
 import pytest
 
-from trader.sys.power.heartbeat import ALIVE_NAME, MAX_ALIVE_BYTES, read_alive
+from trader.sys.power import heartbeat
+from trader.sys.power.heartbeat import ALIVE_NAME, MAX_ALIVE_BYTES, HeartbeatError, read_alive
 from trader_domain.health_wire import CoreHealth
 
 
@@ -75,3 +77,78 @@ def test_read_alive_requires_a_canonical_owned_directory(tmp_path: Path) -> None
         read_alive(alias, owner_uid=os.geteuid())
     with pytest.raises(ValueError, match="owner_uid"):
         read_alive(real, owner_uid=-1)
+
+
+def test_read_alive_refuses_a_foreign_writable_or_foreign_owned_directory(tmp_path: Path) -> None:
+    _write(tmp_path / ALIVE_NAME, _health().model_dump_json().encode("utf-8"))
+    with pytest.raises(HeartbeatError, match="not foreign-writable"):
+        read_alive(tmp_path, owner_uid=os.geteuid() + 1)
+    original = tmp_path.stat().st_mode & 0o777
+    for writable in (0o720, 0o702):
+        tmp_path.chmod(writable)
+        try:
+            with pytest.raises(HeartbeatError, match="not foreign-writable"):
+                read_alive(tmp_path, owner_uid=os.geteuid())
+        finally:
+            tmp_path.chmod(original)
+    assert read_alive(tmp_path, owner_uid=os.geteuid()) == _health()
+
+
+def test_read_alive_refuses_a_fifo_without_waiting_on_it(tmp_path: Path) -> None:
+    fifo = tmp_path / ALIVE_NAME
+    os.mkfifo(fifo, 0o600)
+    outcome: list[BaseException | CoreHealth] = []
+
+    def attempt() -> None:
+        try:
+            outcome.append(read_alive(tmp_path, owner_uid=os.geteuid()))
+        except BaseException as error:  # noqa: BLE001 - the outcome is asserted below
+            outcome.append(error)
+
+    reader = threading.Thread(target=attempt, daemon=True)
+    reader.start()
+    reader.join(5)
+    if reader.is_alive():  # release the blocked open before failing
+        os.close(os.open(fifo, os.O_WRONLY | os.O_NONBLOCK))
+        reader.join(5)
+        pytest.fail("read_alive blocked on a FIFO in place of the record")
+    (error,) = outcome
+    assert isinstance(error, HeartbeatError), error
+    assert "private regular file" in str(error)
+
+
+def test_read_alive_refuses_a_record_replaced_during_the_read(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    alive = tmp_path / ALIVE_NAME
+    _write(alive, _health().model_dump_json().encode("utf-8"))
+    original = heartbeat._read
+
+    def replaced(descriptor: int) -> bytes:
+        payload = original(descriptor)
+        fresh = tmp_path / "fresh"
+        _write(fresh, _health().model_dump_json().encode("utf-8"))
+        fresh.replace(alive)
+        return payload
+
+    monkeypatch.setattr(heartbeat, "_read", replaced)
+    with pytest.raises(HeartbeatError, match="replaced during the read"):
+        read_alive(tmp_path, owner_uid=os.geteuid())
+
+
+def test_read_alive_refuses_a_record_changed_during_the_read(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    alive = tmp_path / ALIVE_NAME
+    _write(alive, _health().model_dump_json().encode("utf-8"))
+    original = heartbeat._read
+
+    def appended(descriptor: int) -> bytes:
+        payload = original(descriptor)
+        with alive.open("ab") as stream:
+            stream.write(b" ")
+        return payload
+
+    monkeypatch.setattr(heartbeat, "_read", appended)
+    with pytest.raises(HeartbeatError, match="changed during the read"):
+        read_alive(tmp_path, owner_uid=os.geteuid())

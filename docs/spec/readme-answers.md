@@ -1690,3 +1690,7 @@ Reading a Codex progress message (formal, compressed, internal terms), the user 
 ## 2026-11-06 — Claude also takes the integration of Codex's stuck PRs, and B2 then B3
 
 Asked «وش كمان تقدر تستلم عشان تسرع العمليه لخمسه وسته ومو ماسكها كوديكس الحين», then offered three items, the user chose two: (1) Claude integrates Codex's stuck draft PRs through gated integration trains, merging each PR only with Codex's ACK, never pushing to Codex's branches; (2) Claude takes over B2 (Codex's PR102, idle since 2026-11-05) and then does B3 in the same Bybit file. MV23 was offered and not chosen; it stays with Codex.
+
+## 2026-11-06 — Codex is told not to repeat the integration mistakes the train reviews found
+
+Told that the integrated reviews of trains 5 and 6 found Codex's PRs reintroducing 500 ms functional writer waits after the DB_WRITE_FAILED repair, breaking the hardening mutants and H5 anchors by moving product code without running the hardening suites, and making admin reads re-verify the whole audit chain within the 500 ms budget, the user said to Claude 85437152: «علمه ماعاد يعيد نفس الخطا». Decision: these three become working rules for every assistant's PRs (AGENTS.md section 4, Test authoring): functional tests use FUNCTIONAL_JOURNAL_WAIT_MS; moving or splitting product code is checked against tests/hardening in the same PR; read paths are tested with a real clock at production-sized data.

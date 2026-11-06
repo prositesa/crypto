@@ -35,6 +35,9 @@ adds four, each against the real Store:
           [check_persist_never_blocks_the_loop: persist and core's loop wait for the writer]
 """
 
+from functools import partial
+from pathlib import Path
+
 import pytest
 
 from tests.hardening.h2.mutants import MutantNotAppliedError, assert_bites, install, mutant
@@ -133,28 +136,36 @@ def test_m21_k1_a_stream_login_without_a_usable_round_is_caught(
 
 
 def test_m21_3s_p_a_persist_that_drops_the_account_is_caught(
-    monkeypatch: pytest.MonkeyPatch,
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    check_store_seed_counts_unknown_exposure()
+    check = partial(check_store_seed_counts_unknown_exposure, tmp_path)
+    check()
     install(monkeypatch, AccountSeedStore, "persist", KEEP_ANCHOR, "return")
-    assert_bites(check_store_seed_counts_unknown_exposure)
+    assert_bites(check)
 
 
-def test_m21_3s_l_a_load_that_drops_the_seed_is_caught(monkeypatch: pytest.MonkeyPatch) -> None:
-    check_store_seed_counts_unknown_exposure()
+def test_m21_3s_l_a_load_that_drops_the_seed_is_caught(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    check = partial(check_store_seed_counts_unknown_exposure, tmp_path)
+    check()
     install(monkeypatch, AccountSeedStore, "load", LOAD_ANCHOR, "continue")
-    assert_bites(check_store_seed_counts_unknown_exposure)
+    assert_bites(check)
 
 
 def test_m21_3_the_dropped_exposure_is_caught_over_the_store(
-    monkeypatch: pytest.MonkeyPatch,
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    check_store_seed_counts_unknown_exposure()
+    check = partial(check_store_seed_counts_unknown_exposure, tmp_path)
+    check()
     install(monkeypatch, VenueAccountPort, "account", KEPT_ANCHOR, "return None")
-    assert_bites(check_store_seed_counts_unknown_exposure)
+    assert_bites(check)
 
 
-def test_m21_bl_a_persist_that_blocks_the_loop_is_caught(monkeypatch: pytest.MonkeyPatch) -> None:
-    check_persist_never_blocks_the_loop()
+def test_m21_bl_a_persist_that_blocks_the_loop_is_caught(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    check = partial(check_persist_never_blocks_the_loop, tmp_path)
+    check()
     install(monkeypatch, AccountSeedStore, "persist", HAND_OFF_ANCHOR, IN_PLACE)
-    assert_bites(check_persist_never_blocks_the_loop)
+    assert_bites(check)

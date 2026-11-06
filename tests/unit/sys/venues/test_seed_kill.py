@@ -89,11 +89,12 @@ def assert_unknown_venue_counted(registry: VenueRegistry, seed: AccountState) ->
 # --- the in-process restart (the check of the M21-3 mutants) ---------------------------------
 
 
-def check_store_seed_counts_unknown_exposure() -> None:
+def check_store_seed_counts_unknown_exposure(base: Path) -> None:
     """M21-3 over the product store: a session hands Bybit's reconciled account to ``persist``
     and closes; the next session loads it as Bybit's seed and, Bybit UNKNOWN, still counts its
-    position in full. A persist or a load that drops it, or a port that drops it, loses it."""
-    with tempfile.TemporaryDirectory() as name:
+    position in full. A persist or a load that drops it, or a port that drops it, loses it. Each
+    call opens a fresh core.db under ``base`` (a test's tmp_path, on a local disk)."""
+    with tempfile.TemporaryDirectory(dir=base) as name:
         directory = Path(name)
         clock = ManualClock(NOW_UTC_NS, START_MONO_NS)
         first = _open(directory, clock)
@@ -145,8 +146,8 @@ def _unexpected(failure: AccountSeedError) -> None:
     raise AssertionError(f"a seed failed: {failure}")
 
 
-def test_an_unknown_venue_counts_its_stored_seed_after_a_restart() -> None:
-    check_store_seed_counts_unknown_exposure()
+def test_an_unknown_venue_counts_its_stored_seed_after_a_restart(tmp_path: Path) -> None:
+    check_store_seed_counts_unknown_exposure(tmp_path)
 
 
 # --- kill -9 of a real core ------------------------------------------------------------------

@@ -314,11 +314,13 @@ def test_only_the_newest_account_per_key_is_written(owner: WriterThread) -> None
     assert failures == []
 
 
-def check_persist_never_blocks_the_loop() -> None:
+def check_persist_never_blocks_the_loop(base: Path) -> None:
     """M21-BL: with the Store's writer held busy, ``persist`` returns at once and core's loop
     keeps running while the seed waits for the writer; the seed is durable once the writer is
-    free. A persist that writes in place waits for the writer, and so does the loop."""
-    with tempfile.TemporaryDirectory() as name:
+    free. A persist that writes in place waits for the writer, and so does the loop. Each call
+    opens a fresh core.db under ``base`` (a test's tmp_path: the Store refuses a database off a
+    local disk, such as a container's overlay /tmp)."""
+    with tempfile.TemporaryDirectory(dir=base) as name:
         owner = WriterThread(
             core_database_settings(Path(name), busy_timeout_ms=500), ManualClock(STEP_1B_NS)
         )
@@ -359,8 +361,8 @@ async def _persist_while_the_writer_is_held(owner: WriterThread) -> None:
     assert failures == []
 
 
-def test_persist_never_blocks_the_loop() -> None:
-    check_persist_never_blocks_the_loop()
+def test_persist_never_blocks_the_loop(tmp_path: Path) -> None:
+    check_persist_never_blocks_the_loop(tmp_path)
 
 
 def test_flush_is_bounded_and_a_late_write_is_not_reported(owner: WriterThread) -> None:

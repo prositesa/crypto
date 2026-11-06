@@ -15,7 +15,9 @@ from trader.store.repos.recon_runtime import (
     decode_local_state,
     encode_local_state,
 )
+from trader.sys.service.recon_runtime import NativeLocalStateSource, NativeReconHeldError
 from trader_domain.canonical_json import canonical_bytes, loads_strict
+from trader_domain.clock import ManualClock
 from trader_domain.recon_model import ReconLocalState
 from trader_domain.risk_intent import RiskBook
 from trader_domain.venues import VenueId
@@ -121,3 +123,34 @@ def test_complete_checkpoint_persists_exact_native_order_data_without_financial_
         after = runtime.core_writer.call(lambda writer: AuditLog(writer, runtime.clock).verify())
         assert after == before
         assert len(digest) == 64
+
+
+def test_native_local_source_reads_own_store_and_refuses_equal_reading_foreign_clock(
+    tmp_path: Path,
+) -> None:
+    with machine_rig(tmp_path) as current:
+        runtime = current.risk.runtime
+        source = NativeLocalStateSource(
+            runtime,
+            current.risk.durable,
+            current.machine,
+            book=current.record.scope.book,
+            venue_id=current.record.scope.venue_id,
+        )
+        before = db_state(current)
+        state = source.local_state()
+        assert state.orders == (current.initial,)
+        assert state.live_authorized is False
+        assert state.previous_reads == ()
+        original = runtime.clock
+        runtime.clock = ManualClock(original.now_utc_ns())
+        try:
+            with pytest.raises(NativeReconHeldError, match="RECON_NATIVE_BINDING_CHANGED"):
+                source.local_state()
+        finally:
+            runtime.clock = original
+        assert db_state(current) == before
+        source.close()
+        with pytest.raises(NativeReconHeldError, match="RECON_NATIVE_SOURCE_CLOSED"):
+            source.local_state()
+        assert runtime.core_writer.call(lambda writer: writer.query("SELECT 1")) == [(1,)]

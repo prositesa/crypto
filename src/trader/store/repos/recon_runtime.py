@@ -67,7 +67,7 @@ class NativeReconRepository:
             or self._machine.owner is not self._owner
             or self._owner.clock is not self._clock
             or self._machine.clock is not self._clock
-            or self._owner.schema != self._schema
+            or self._owner.schema is not self._schema
         ):
             raise RepositoryConflictError("RECON_NATIVE_OWNER_CHANGED")
 
@@ -144,6 +144,26 @@ class NativeReconRepository:
         result = self._owner.call(read, wait_timeout_ms=self._timeout_ms)
         self._check()
         return result
+
+    def checkpoint(
+        self, book: RiskBook, venue_id: VenueId, *, expected_audit: AuditHead
+    ) -> ReconLocalState | None:
+        """Read the verified complete checkpoint; absence remains explicit None."""
+        if type(book) is not RiskBook or type(venue_id) is not VenueId:
+            raise ValueError("RECON_NATIVE_SCOPE_REQUIRED")
+        self._check()
+
+        def read(writer: WriterConnection) -> ReconLocalState | None:
+            self._check()
+            with writer.transaction():
+                state = self._checkpoint_read_pending(writer, book, venue_id)
+                if AuditLog(writer, self._clock).head() != expected_audit:
+                    raise RepositoryConflictError("RECON_CHECKPOINT_OBSERVATION_CHANGED")
+                return state
+
+        state = self._owner.call(read, wait_timeout_ms=self._timeout_ms)
+        self._check()
+        return state
 
     def _checkpoint_pending(
         self,

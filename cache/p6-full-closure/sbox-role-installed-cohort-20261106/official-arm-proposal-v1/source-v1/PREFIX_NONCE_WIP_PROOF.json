@@ -1,0 +1,40 @@
+{
+  "base": "a3a0f9a05aef6989c7e17b3583e741f0cd575772",
+  "status": "PARTIAL_SOURCE_WIP_NOT_READY",
+  "statics": "Ruff format/check and strict mypy4 GREEN; no native or pytest",
+  "proof": {
+    "scripts/linux_gate.py": {
+      "sha256": "fbeadedfa4a52a7676bad0e3beebc47fc95499ab41ca4a2ab6ce8e7f7e496844",
+      "original_named_nodes_exact": 169,
+      "new_named_nodes": [
+        "validate_root_role_run"
+      ]
+    },
+    "scripts/linux_si9_root_control.py": {
+      "sha256": "330b2cc593f3b16b6f5a9080ce64d90d8d2e21d2f4b814439ccd518522641618",
+      "original_named_nodes_exact": 16,
+      "new_named_nodes": [
+        "_OwnedPrefix"
+      ]
+    },
+    "tests/unit/scaffold/test_linux_gate_router.py": {
+      "sha256": "8c268e0251b6ce0d4491beafe9badf891df16c362fce53e4fbb257cdba45ae4b",
+      "original_named_nodes_exact": 85,
+      "new_named_nodes": [
+        "test_dead_installed_role_record_never_adopts_or_purges_protected_result",
+        "test_installed_role_run_names_are_closed",
+        "test_live_installed_role_record_keeps_ordinary_queue_busy"
+      ]
+    },
+    "tests/unit/scaffold/test_linux_si9_root_control.py": {
+      "sha256": "ce88c2462ece66da94d2eab5aa39cfbeafa7215d1e43032e099eb3bbe66f220e",
+      "original_named_nodes_exact": 28,
+      "new_named_nodes": [
+        "test_owned_prefix_close_failure_still_attempts_every_owned_fd",
+        "test_owned_prefix_existing_foreign_directory_is_never_adopted",
+        "test_owned_prefix_foreign_or_changed_census_is_not_deleted",
+        "test_owned_prefix_retires_its_sealed_actual_tree_without_following_links"
+      ]
+    }
+  }
+}

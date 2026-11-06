@@ -1,0 +1,14 @@
+{
+  "status": "PARTIAL_NOT_READY",
+  "proof": {
+    "scripts/linux_gate.py": {
+      "sha256": "3a5feb1119a806fdb6ce090ef1ae3da860cde61adf84d686f70341939a17e644",
+      "old_named_nodes_exact": 170
+    },
+    "tests/unit/scaffold/test_linux_gate_router.py": {
+      "sha256": "771f0addb77bea0af12d900001c6a65dc4ea227ccf447251e35515147228c8dc",
+      "old_named_nodes_exact": 88
+    }
+  },
+  "statics": "Ruff format/check + strict mypy2 GREEN; source-only, no native"
+}

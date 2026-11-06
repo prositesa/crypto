@@ -1,0 +1,66 @@
+{
+  "state": "TERMINAL",
+  "before": [],
+  "head": "4c11a48f5d9c2a5c6989d2a48fe8941abdcde6d1",
+  "archive_sha256": "d7dff607a089377fd77fe6b5e37197fd9f52c2273ba57e6183c7f25902b58213",
+  "file_count": 2121,
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "index_before": "07f3585386537a763d75801287a7ba26cc7ed42bfd495e1c2fc4c75080c4bf7f",
+  "selectors": [
+    "tests/unit/store/test_order_machine.py::test_native_tx1_owns_complete_created_snapshot_and_detaches_nested_return",
+    "tests/unit/store/test_order_machine.py::test_original_native_claim_is_one_atomic_winner_and_direct_mark_sent_cannot_bypass",
+    "tests/unit/store/test_order_machine.py::test_failure_after_actual_machine_update_rolls_back_original_tx2_and_all_audits",
+    "tests/unit/store/test_order_machine.py::test_real_ack_and_financial_fill_preserve_full_machine_state_and_duplicate_identity",
+    "tests/unit/store/test_order_machine.py::test_native_o2_snapshot_and_reservation_release_share_original_financial_transaction",
+    "tests/unit/store/test_order_machine.py::test_foreign_boot_default_reader_holds_created_and_claimed_without_reinterpretation",
+    "tests/unit/store/test_order_machine.py::test_second_actual_journal_and_oms_inherit_binding_instead_of_bypassing_snapshot"
+  ],
+  "phase_accepted": false,
+  "source_projection": "ALL committed Git blobs and ALL physical frozen/worktree bytes; .git intentionally absent in snapshot, innerheadunknown is not native Git evidence",
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "exit": 0,
+  "after": [],
+  "index_after": "07f3585386537a763d75801287a7ba26cc7ed42bfd495e1c2fc4c75080c4bf7f",
+  "summary": {
+    "label": "P5-NATIVE-ORDER-FAILED8-4C11A48F5-X86",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-11-06T12:52:26.982809+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 147372,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 27.4,
+        "tail": "{\"files\": 2121, \"directories\": 191, \"skipped\": 0}",
+        "files": 2121,
+        "directories": 191,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.5,
+        "tail": ""
+      },
+      "pytest-A": {
+        "exit": 0,
+        "seconds": 18.9,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 8
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "log_sha256": "b8ca65c4db42a3bd3cb300c9e1284511083ff5787ea66ac2676375ec220a183d",
+  "qualified": true
+}

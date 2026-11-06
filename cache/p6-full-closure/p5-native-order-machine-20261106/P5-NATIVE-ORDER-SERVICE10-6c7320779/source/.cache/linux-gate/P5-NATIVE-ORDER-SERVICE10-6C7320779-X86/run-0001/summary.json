@@ -1,0 +1,125 @@
+{
+ "label": "P5-NATIVE-ORDER-SERVICE10-6C7320779-X86",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "failed: tests/unit/service/test_order_records.py::test_actual_engine_consumes_native_snapshot_and_closed_client_never_mints_signing[False]",
+  "failed: tests/unit/service/test_order_records.py::test_actual_engine_consumes_native_snapshot_and_closed_client_never_mints_signing[True]",
+  "failed: tests/unit/service/test_order_records.py::test_data_boot_simulation_reopened_owner_resumes_only_created_and_never_resends_sent[False]",
+  "failed: tests/unit/service/test_order_records.py::test_data_boot_simulation_reopened_owner_resumes_only_created_and_never_resends_sent[True]",
+  "failed: tests/unit/service/test_order_records.py::test_actual_owned_startup_read_keeps_loop_live_excludes_primary_and_survives_cancel",
+  "failed: tests/unit/execution/test_engine.py::test_native_machine_submit_retains_actual_read_and_financial_work_until_physical_reap",
+  "failed: tests/unit/execution/test_engine.py::test_native_claim_full_history_stays_off_loop_and_late_commit_never_hands_off[False]",
+  "failed: tests/unit/execution/test_engine.py::test_native_claim_full_history_stays_off_loop_and_late_commit_never_hands_off[True]",
+  "failed: tests/unit/service/test_app.py::test_actual_service_factory_binds_native_primary_data_before_exposure_and_retires_it"
+ ],
+ "started_utc": "2026-11-06T12:58:02.625258+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 174624,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 25.0,
+   "tail": "{\"files\": 2121, \"directories\": 191, \"skipped\": 0}",
+   "files": 2121,
+   "directories": 191,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.7,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 21.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 9,
+     "passed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_order_records.py::test_actual_engine_consumes_native_snapshot_and_closed_client_never_mints_signing[False]",
+      "kind": "failed",
+      "fingerprint": "7fbebed086e1b2e1e2594fff4a497bc9641ff799485db2c28c72252c59e7e13a",
+      "lines": [
+       "E           ValueError: ORDER_RECORDS_NATIVE_BINDING_CHANGED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_order_records.py::test_actual_engine_consumes_native_snapshot_and_closed_client_never_mints_signing[True]",
+      "kind": "failed",
+      "fingerprint": "7fbebed086e1b2e1e2594fff4a497bc9641ff799485db2c28c72252c59e7e13a",
+      "lines": [
+       "E           ValueError: ORDER_RECORDS_NATIVE_BINDING_CHANGED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_order_records.py::test_data_boot_simulation_reopened_owner_resumes_only_created_and_never_resends_sent[False]",
+      "kind": "failed",
+      "fingerprint": "7fbebed086e1b2e1e2594fff4a497bc9641ff799485db2c28c72252c59e7e13a",
+      "lines": [
+       "E           ValueError: ORDER_RECORDS_NATIVE_BINDING_CHANGED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_order_records.py::test_data_boot_simulation_reopened_owner_resumes_only_created_and_never_resends_sent[True]",
+      "kind": "failed",
+      "fingerprint": "7fbebed086e1b2e1e2594fff4a497bc9641ff799485db2c28c72252c59e7e13a",
+      "lines": [
+       "E           ValueError: ORDER_RECORDS_NATIVE_BINDING_CHANGED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_order_records.py::test_actual_owned_startup_read_keeps_loop_live_excludes_primary_and_survives_cancel",
+      "kind": "failed",
+      "fingerprint": "7fbebed086e1b2e1e2594fff4a497bc9641ff799485db2c28c72252c59e7e13a",
+      "lines": [
+       "E           ValueError: ORDER_RECORDS_NATIVE_BINDING_CHANGED"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_engine.py::test_native_machine_submit_retains_actual_read_and_financial_work_until_physical_reap",
+      "kind": "failed",
+      "fingerprint": "7fbebed086e1b2e1e2594fff4a497bc9641ff799485db2c28c72252c59e7e13a",
+      "lines": [
+       "E           ValueError: ORDER_RECORDS_NATIVE_BINDING_CHANGED"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_engine.py::test_native_claim_full_history_stays_off_loop_and_late_commit_never_hands_off[False]",
+      "kind": "failed",
+      "fingerprint": "7fbebed086e1b2e1e2594fff4a497bc9641ff799485db2c28c72252c59e7e13a",
+      "lines": [
+       "E           ValueError: ORDER_RECORDS_NATIVE_BINDING_CHANGED"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_engine.py::test_native_claim_full_history_stays_off_loop_and_late_commit_never_hands_off[True]",
+      "kind": "failed",
+      "fingerprint": "7fbebed086e1b2e1e2594fff4a497bc9641ff799485db2c28c72252c59e7e13a",
+      "lines": [
+       "E           ValueError: ORDER_RECORDS_NATIVE_BINDING_CHANGED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_app.py::test_actual_service_factory_binds_native_primary_data_before_exposure_and_retires_it",
+      "kind": "failed",
+      "fingerprint": "7fbebed086e1b2e1e2594fff4a497bc9641ff799485db2c28c72252c59e7e13a",
+      "lines": [
+       "E           ValueError: ORDER_RECORDS_NATIVE_BINDING_CHANGED"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,124 @@
+{
+ "label": "P5-NATIVE-ORDER-FAILED8-51B9-X86",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/store/test_order_machine.py::test_native_tx1_owns_complete_created_snapshot_and_detaches_nested_return",
+  "failed: tests/unit/store/test_order_machine.py::test_original_native_claim_is_one_atomic_winner_and_direct_mark_sent_cannot_bypass",
+  "failed: tests/unit/store/test_order_machine.py::test_failure_after_actual_machine_update_rolls_back_original_tx2_and_all_audits",
+  "failed: tests/unit/store/test_order_machine.py::test_real_ack_and_financial_fill_preserve_full_machine_state_and_duplicate_identity",
+  "failed: tests/unit/store/test_order_machine.py::test_native_o2_snapshot_and_reservation_release_share_original_financial_transaction",
+  "failed: tests/unit/store/test_order_machine.py::test_foreign_boot_default_reader_holds_created_and_claimed_without_reinterpretation[False]",
+  "failed: tests/unit/store/test_order_machine.py::test_foreign_boot_default_reader_holds_created_and_claimed_without_reinterpretation[True]",
+  "failed: tests/unit/store/test_order_machine.py::test_second_actual_journal_and_oms_inherit_binding_instead_of_bypassing_snapshot"
+ ],
+ "started_utc": "2026-11-06T12:48:38.496578+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 145216,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 24.6,
+   "tail": "{\"files\": 2121, \"directories\": 191, \"skipped\": 0}",
+   "files": 2121,
+   "directories": 191,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 17.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 8
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/store/test_order_machine.py::test_native_tx1_owns_complete_created_snapshot_and_detaches_nested_return",
+      "kind": "failed",
+      "fingerprint": "44a44c56d76bd4dd137878bcf917ad4766152fd65efa2c65dd087b11b4e1389b",
+      "lines": [
+       "E       TypeError: vars() argument must have __dict__ attribute",
+       "E           trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit"
+      ]
+     },
+     {
+      "id": "tests/unit/store/test_order_machine.py::test_original_native_claim_is_one_atomic_winner_and_direct_mark_sent_cannot_bypass",
+      "kind": "failed",
+      "fingerprint": "44a44c56d76bd4dd137878bcf917ad4766152fd65efa2c65dd087b11b4e1389b",
+      "lines": [
+       "E       TypeError: vars() argument must have __dict__ attribute",
+       "E           trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit"
+      ]
+     },
+     {
+      "id": "tests/unit/store/test_order_machine.py::test_failure_after_actual_machine_update_rolls_back_original_tx2_and_all_audits",
+      "kind": "failed",
+      "fingerprint": "44a44c56d76bd4dd137878bcf917ad4766152fd65efa2c65dd087b11b4e1389b",
+      "lines": [
+       "E       TypeError: vars() argument must have __dict__ attribute",
+       "E           trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit"
+      ]
+     },
+     {
+      "id": "tests/unit/store/test_order_machine.py::test_real_ack_and_financial_fill_preserve_full_machine_state_and_duplicate_identity",
+      "kind": "failed",
+      "fingerprint": "44a44c56d76bd4dd137878bcf917ad4766152fd65efa2c65dd087b11b4e1389b",
+      "lines": [
+       "E       TypeError: vars() argument must have __dict__ attribute",
+       "E           trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit"
+      ]
+     },
+     {
+      "id": "tests/unit/store/test_order_machine.py::test_native_o2_snapshot_and_reservation_release_share_original_financial_transaction",
+      "kind": "failed",
+      "fingerprint": "44a44c56d76bd4dd137878bcf917ad4766152fd65efa2c65dd087b11b4e1389b",
+      "lines": [
+       "E       TypeError: vars() argument must have __dict__ attribute",
+       "E           trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit"
+      ]
+     },
+     {
+      "id": "tests/unit/store/test_order_machine.py::test_foreign_boot_default_reader_holds_created_and_claimed_without_reinterpretation[False]",
+      "kind": "failed",
+      "fingerprint": "44a44c56d76bd4dd137878bcf917ad4766152fd65efa2c65dd087b11b4e1389b",
+      "lines": [
+       "E       TypeError: vars() argument must have __dict__ attribute",
+       "E           trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit"
+      ]
+     },
+     {
+      "id": "tests/unit/store/test_order_machine.py::test_foreign_boot_default_reader_holds_created_and_claimed_without_reinterpretation[True]",
+      "kind": "failed",
+      "fingerprint": "44a44c56d76bd4dd137878bcf917ad4766152fd65efa2c65dd087b11b4e1389b",
+      "lines": [
+       "E       TypeError: vars() argument must have __dict__ attribute",
+       "E           trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit"
+      ]
+     },
+     {
+      "id": "tests/unit/store/test_order_machine.py::test_second_actual_journal_and_oms_inherit_binding_instead_of_bypassing_snapshot",
+      "kind": "failed",
+      "fingerprint": "44a44c56d76bd4dd137878bcf917ad4766152fd65efa2c65dd087b11b4e1389b",
+      "lines": [
+       "E       TypeError: vars() argument must have __dict__ attribute",
+       "E           trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

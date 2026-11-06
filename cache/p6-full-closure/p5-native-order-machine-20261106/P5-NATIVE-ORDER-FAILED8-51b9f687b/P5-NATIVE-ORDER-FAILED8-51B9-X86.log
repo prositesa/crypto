@@ -1,0 +1,1025 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/store/test_order_machine.py::test_native_tx1_owns_complete_created_snapshot_and_detaches_nested_return tests/unit/store/test_order_machine.py::test_original_native_claim_is_one_atomic_winner_and_direct_mark_sent_cannot_bypass tests/unit/store/test_order_machine.py::test_failure_after_actual_machine_update_rolls_back_original_tx2_and_all_audits tests/unit/store/test_order_machine.py::test_real_ack_and_financial_fill_preserve_full_machine_state_and_duplicate_identity tests/unit/store/test_order_machine.py::test_native_o2_snapshot_and_reservation_release_share_original_financial_transaction tests/unit/store/test_order_machine.py::test_foreign_boot_default_reader_holds_created_and_claimed_without_reinterpretation tests/unit/store/test_order_machine.py::test_second_actual_journal_and_oms_inherit_binding_instead_of_bypassing_snapshot
+FFFFFFFF                                                                 [100%]
+=================================== FAILURES ===================================
+__ test_native_tx1_owns_complete_created_snapshot_and_detaches_nested_return ___
+
+self = NativeFinancialStore(_load=<bound method RiskPublicationRepository.load_snapshot of <trader.store.repos.risk_publicati...cationRepository.publish_entry at 0x7540fffff060>, <function RiskPublicationRepository.head_digest at 0x7540ffffd900>))
+parent = 'fe9c1be3ad48bcd81148ca7de70486d897e540aedd900ec24c2a483278bb2b95'
+decision = b'{"head":"8f855f2be9232eca8cc426f76028c7e8bf1ab7ff2e6bb1cc78f01eece7c30d23","ledger_items":[[0,{"binding":null,"confl...00000000,\\"venue\\":\\"USD_M\\",\\"worst_case_loss_r\\":\\"0.882359533334\\"}}"],"revision":2,"states":null,"step":1}'
+dispatch = b'{"head":"8f855f2be9232eca8cc426f76028c7e8bf1ab7ff2e6bb1cc78f01eece7c30d23","ledger_items":[[0,{"binding":{"book":"LI...7544f54064716429429a4d0c3224761930782a5858abecee3bbb8","receipts":[],"records":[],"revision":3,"states":null,"step":1}'
+intent = TradeIntent(book=<RiskBook.LIVE: 'LIVE'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f...None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000)
+record = DispatchRecord(key=DispatchKey(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>...3ae3ad8d340b5c76615b6792a5cf483886d461f6c5017f37', tx2_boot_id='e1986ff0-d1c6-4386-81c1-d52579b2266b', sign_ts_ms=None)
+event = ReservationEvent(kind=<ReservationEventKind.DISPATCH: 'DISPATCH'>, event_id='801ff5ced3dd94828118e3217c77519d335f3952a...7EDGXR5YZNP0AVDSVJG1'), units=None, evidence_sha256='38064271c53366ae3ae3ad8d340b5c76615b6792a5cf483886d461f6c5017f37')
+order = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVen..._source=None, last_exchange_ms=None, last_observed_mono_ns=None, verification_due_mono_ns=None, expiry_reason_raw=None)
+prepared = PreparedEntry(_repository=<trader.risk.durable_repository.DurableRiskRepository object at 0x7540fff62660>, _backend=Na..., _leases=set(), _lease_lock=<unlocked _thread.lock object at 0x7541009b2590>, _seal=<object object at 0x7540ffa304c0>)
+
+    def publish_entry(  # noqa: PLR0913, PLR0917 -- Fixed native DATA plus actual lease, never a transaction callback.
+        self,
+        parent: str,
+        decision: bytes | None,
+        dispatch: bytes | None,
+        intent: TradeIntent,
+        record: DispatchRecord | None,
+        event: ReservationEvent | None,
+        order: OrderRecord | None = None,
+        prepared: PreparedEntry | None = None,
+    ) -> None:
+        self._check()
+        try:
+>           self._publish_entry(
+                self._writer, parent, decision, dispatch, intent, record, event, order, prepared
+            )
+
+src/trader/risk/durable_repository.py:216: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/store/repos/risk_publication.py:681: in publish_entry
+    command = machine.prepare_primary(prepared, record, order)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/order_machine.py:587: in prepare_primary
+    baseline = None if order is None else order_json(order)
+                                          ^^^^^^^^^^^^^^^^^
+src/trader/store/repos/order_machine.py:215: in order_json
+    return canonical_json(loads_strict(_ORDER.dump_json(copy_order(original), warnings="error")))
+                                                        ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+original = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVen..._source=None, last_exchange_ms=None, last_observed_mono_ns=None, verification_due_mono_ns=None, expiry_reason_raw=None)
+
+    def copy_order(original: OrderRecord) -> OrderRecord:
+>       if type(original) is not OrderRecord or set(vars(original)) != _FIELDS:
+                                                    ^^^^^^^^^^^^^^
+E       TypeError: vars() argument must have __dict__ attribute
+
+src/trader/store/repos/order_machine.py:201: TypeError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/scratch/basetemp/test_native_tx1_owns_complete_0')
+
+    def test_native_tx1_owns_complete_created_snapshot_and_detaches_nested_return(
+        tmp_path: Path,
+    ) -> None:
+>       with machine_rig(tmp_path) as current:
+             ^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/store/test_order_machine.py:213: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/store/test_order_machine.py:179: in machine_rig
+    record, seed = asyncio.run(commit())
+                   ^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/store/test_order_machine.py:174: in commit
+    result = entry.commit(prepared, record, seed)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/entry_publication.py:100: in commit
+    return self._repository.commit_entry(prepared, record, event, order=order)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/durable_repository.py:815: in commit_entry
+    return publish(self, associate, fees_current, unit)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/durable_repository.py:800: in publish
+    repository._store.publish_entry(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = NativeFinancialStore(_load=<bound method RiskPublicationRepository.load_snapshot of <trader.store.repos.risk_publicati...cationRepository.publish_entry at 0x7540fffff060>, <function RiskPublicationRepository.head_digest at 0x7540ffffd900>))
+parent = 'fe9c1be3ad48bcd81148ca7de70486d897e540aedd900ec24c2a483278bb2b95'
+decision = b'{"head":"8f855f2be9232eca8cc426f76028c7e8bf1ab7ff2e6bb1cc78f01eece7c30d23","ledger_items":[[0,{"binding":null,"confl...00000000,\\"venue\\":\\"USD_M\\",\\"worst_case_loss_r\\":\\"0.882359533334\\"}}"],"revision":2,"states":null,"step":1}'
+dispatch = b'{"head":"8f855f2be9232eca8cc426f76028c7e8bf1ab7ff2e6bb1cc78f01eece7c30d23","ledger_items":[[0,{"binding":{"book":"LI...7544f54064716429429a4d0c3224761930782a5858abecee3bbb8","receipts":[],"records":[],"revision":3,"states":null,"step":1}'
+intent = TradeIntent(book=<RiskBook.LIVE: 'LIVE'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f...None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000)
+record = DispatchRecord(key=DispatchKey(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>...3ae3ad8d340b5c76615b6792a5cf483886d461f6c5017f37', tx2_boot_id='e1986ff0-d1c6-4386-81c1-d52579b2266b', sign_ts_ms=None)
+event = ReservationEvent(kind=<ReservationEventKind.DISPATCH: 'DISPATCH'>, event_id='801ff5ced3dd94828118e3217c77519d335f3952a...7EDGXR5YZNP0AVDSVJG1'), units=None, evidence_sha256='38064271c53366ae3ae3ad8d340b5c76615b6792a5cf483886d461f6c5017f37')
+order = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVen..._source=None, last_exchange_ms=None, last_observed_mono_ns=None, verification_due_mono_ns=None, expiry_reason_raw=None)
+prepared = PreparedEntry(_repository=<trader.risk.durable_repository.DurableRiskRepository object at 0x7540fff62660>, _backend=Na..., _leases=set(), _lease_lock=<unlocked _thread.lock object at 0x7541009b2590>, _seal=<object object at 0x7540ffa304c0>)
+
+    def publish_entry(  # noqa: PLR0913, PLR0917 -- Fixed native DATA plus actual lease, never a transaction callback.
+        self,
+        parent: str,
+        decision: bytes | None,
+        dispatch: bytes | None,
+        intent: TradeIntent,
+        record: DispatchRecord | None,
+        event: ReservationEvent | None,
+        order: OrderRecord | None = None,
+        prepared: PreparedEntry | None = None,
+    ) -> None:
+        self._check()
+        try:
+            self._publish_entry(
+                self._writer, parent, decision, dispatch, intent, record, event, order, prepared
+            )
+        except AuditWriteError:
+            raise
+        except Exception as exc:
+>           raise AuditWriteError("native FULL entry Store did not commit") from exc
+E           trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit
+
+src/trader/risk/durable_repository.py:222: AuditWriteError
+_ test_original_native_claim_is_one_atomic_winner_and_direct_mark_sent_cannot_bypass _
+
+self = NativeFinancialStore(_load=<bound method RiskPublicationRepository.load_snapshot of <trader.store.repos.risk_publicati...cationRepository.publish_entry at 0x7540fffff060>, <function RiskPublicationRepository.head_digest at 0x7540ffffd900>))
+parent = 'fe9c1be3ad48bcd81148ca7de70486d897e540aedd900ec24c2a483278bb2b95'
+decision = b'{"head":"8f855f2be9232eca8cc426f76028c7e8bf1ab7ff2e6bb1cc78f01eece7c30d23","ledger_items":[[0,{"binding":null,"confl...00000000,\\"venue\\":\\"USD_M\\",\\"worst_case_loss_r\\":\\"0.882359533334\\"}}"],"revision":2,"states":null,"step":1}'
+dispatch = b'{"head":"8f855f2be9232eca8cc426f76028c7e8bf1ab7ff2e6bb1cc78f01eece7c30d23","ledger_items":[[0,{"binding":{"book":"LI...7544f54064716429429a4d0c3224761930782a5858abecee3bbb8","receipts":[],"records":[],"revision":3,"states":null,"step":1}'
+intent = TradeIntent(book=<RiskBook.LIVE: 'LIVE'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f...None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000)
+record = DispatchRecord(key=DispatchKey(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>...3ae3ad8d340b5c76615b6792a5cf483886d461f6c5017f37', tx2_boot_id='e1986ff0-d1c6-4386-81c1-d52579b2266b', sign_ts_ms=None)
+event = ReservationEvent(kind=<ReservationEventKind.DISPATCH: 'DISPATCH'>, event_id='801ff5ced3dd94828118e3217c77519d335f3952a...7EDGXR5YZNP0AVDSVJG1'), units=None, evidence_sha256='38064271c53366ae3ae3ad8d340b5c76615b6792a5cf483886d461f6c5017f37')
+order = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVen..._source=None, last_exchange_ms=None, last_observed_mono_ns=None, verification_due_mono_ns=None, expiry_reason_raw=None)
+prepared = PreparedEntry(_repository=<trader.risk.durable_repository.DurableRiskRepository object at 0x7540ff50ce10>, _backend=Na..., _leases=set(), _lease_lock=<unlocked _thread.lock object at 0x7541004cba90>, _seal=<object object at 0x7540ffa304c0>)
+
+    def publish_entry(  # noqa: PLR0913, PLR0917 -- Fixed native DATA plus actual lease, never a transaction callback.
+        self,
+        parent: str,
+        decision: bytes | None,
+        dispatch: bytes | None,
+        intent: TradeIntent,
+        record: DispatchRecord | None,
+        event: ReservationEvent | None,
+        order: OrderRecord | None = None,
+        prepared: PreparedEntry | None = None,
+    ) -> None:
+        self._check()
+        try:
+>           self._publish_entry(
+                self._writer, parent, decision, dispatch, intent, record, event, order, prepared
+            )
+
+src/trader/risk/durable_repository.py:216: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/store/repos/risk_publication.py:681: in publish_entry
+    command = machine.prepare_primary(prepared, record, order)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/order_machine.py:587: in prepare_primary
+    baseline = None if order is None else order_json(order)
+                                          ^^^^^^^^^^^^^^^^^
+src/trader/store/repos/order_machine.py:215: in order_json
+    return canonical_json(loads_strict(_ORDER.dump_json(copy_order(original), warnings="error")))
+                                                        ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+original = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVen..._source=None, last_exchange_ms=None, last_observed_mono_ns=None, verification_due_mono_ns=None, expiry_reason_raw=None)
+
+    def copy_order(original: OrderRecord) -> OrderRecord:
+>       if type(original) is not OrderRecord or set(vars(original)) != _FIELDS:
+                                                    ^^^^^^^^^^^^^^
+E       TypeError: vars() argument must have __dict__ attribute
+
+src/trader/store/repos/order_machine.py:201: TypeError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/scratch/basetemp/test_original_native_claim_is_0')
+
+    def test_original_native_claim_is_one_atomic_winner_and_direct_mark_sent_cannot_bypass(
+        tmp_path: Path,
+    ) -> None:
+>       with machine_rig(tmp_path) as current:
+             ^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/store/test_order_machine.py:238: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/store/test_order_machine.py:179: in machine_rig
+    record, seed = asyncio.run(commit())
+                   ^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/store/test_order_machine.py:174: in commit
+    result = entry.commit(prepared, record, seed)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/entry_publication.py:100: in commit
+    return self._repository.commit_entry(prepared, record, event, order=order)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/durable_repository.py:815: in commit_entry
+    return publish(self, associate, fees_current, unit)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/durable_repository.py:800: in publish
+    repository._store.publish_entry(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = NativeFinancialStore(_load=<bound method RiskPublicationRepository.load_snapshot of <trader.store.repos.risk_publicati...cationRepository.publish_entry at 0x7540fffff060>, <function RiskPublicationRepository.head_digest at 0x7540ffffd900>))
+parent = 'fe9c1be3ad48bcd81148ca7de70486d897e540aedd900ec24c2a483278bb2b95'
+decision = b'{"head":"8f855f2be9232eca8cc426f76028c7e8bf1ab7ff2e6bb1cc78f01eece7c30d23","ledger_items":[[0,{"binding":null,"confl...00000000,\\"venue\\":\\"USD_M\\",\\"worst_case_loss_r\\":\\"0.882359533334\\"}}"],"revision":2,"states":null,"step":1}'
+dispatch = b'{"head":"8f855f2be9232eca8cc426f76028c7e8bf1ab7ff2e6bb1cc78f01eece7c30d23","ledger_items":[[0,{"binding":{"book":"LI...7544f54064716429429a4d0c3224761930782a5858abecee3bbb8","receipts":[],"records":[],"revision":3,"states":null,"step":1}'
+intent = TradeIntent(book=<RiskBook.LIVE: 'LIVE'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f...None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000)
+record = DispatchRecord(key=DispatchKey(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>...3ae3ad8d340b5c76615b6792a5cf483886d461f6c5017f37', tx2_boot_id='e1986ff0-d1c6-4386-81c1-d52579b2266b', sign_ts_ms=None)
+event = ReservationEvent(kind=<ReservationEventKind.DISPATCH: 'DISPATCH'>, event_id='801ff5ced3dd94828118e3217c77519d335f3952a...7EDGXR5YZNP0AVDSVJG1'), units=None, evidence_sha256='38064271c53366ae3ae3ad8d340b5c76615b6792a5cf483886d461f6c5017f37')
+order = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVen..._source=None, last_exchange_ms=None, last_observed_mono_ns=None, verification_due_mono_ns=None, expiry_reason_raw=None)
+prepared = PreparedEntry(_repository=<trader.risk.durable_repository.DurableRiskRepository object at 0x7540ff50ce10>, _backend=Na..., _leases=set(), _lease_lock=<unlocked _thread.lock object at 0x7541004cba90>, _seal=<object object at 0x7540ffa304c0>)
+
+    def publish_entry(  # noqa: PLR0913, PLR0917 -- Fixed native DATA plus actual lease, never a transaction callback.
+        self,
+        parent: str,
+        decision: bytes | None,
+        dispatch: bytes | None,
+        intent: TradeIntent,
+        record: DispatchRecord | None,
+        event: ReservationEvent | None,
+        order: OrderRecord | None = None,
+        prepared: PreparedEntry | None = None,
+    ) -> None:
+        self._check()
+        try:
+            self._publish_entry(
+                self._writer, parent, decision, dispatch, intent, record, event, order, prepared
+            )
+        except AuditWriteError:
+            raise
+        except Exception as exc:
+>           raise AuditWriteError("native FULL entry Store did not commit") from exc
+E           trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit
+
+src/trader/risk/durable_repository.py:222: AuditWriteError
+_ test_failure_after_actual_machine_update_rolls_back_original_tx2_and_all_audits _
+
+self = NativeFinancialStore(_load=<bound method RiskPublicationRepository.load_snapshot of <trader.store.repos.risk_publicati...cationRepository.publish_entry at 0x7540fffff060>, <function RiskPublicationRepository.head_digest at 0x7540ffffd900>))
+parent = 'fe9c1be3ad48bcd81148ca7de70486d897e540aedd900ec24c2a483278bb2b95'
+decision = b'{"head":"8f855f2be9232eca8cc426f76028c7e8bf1ab7ff2e6bb1cc78f01eece7c30d23","ledger_items":[[0,{"binding":null,"confl...00000000,\\"venue\\":\\"USD_M\\",\\"worst_case_loss_r\\":\\"0.882359533334\\"}}"],"revision":2,"states":null,"step":1}'
+dispatch = b'{"head":"8f855f2be9232eca8cc426f76028c7e8bf1ab7ff2e6bb1cc78f01eece7c30d23","ledger_items":[[0,{"binding":{"book":"LI...7544f54064716429429a4d0c3224761930782a5858abecee3bbb8","receipts":[],"records":[],"revision":3,"states":null,"step":1}'
+intent = TradeIntent(book=<RiskBook.LIVE: 'LIVE'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f...None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000)
+record = DispatchRecord(key=DispatchKey(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>...3ae3ad8d340b5c76615b6792a5cf483886d461f6c5017f37', tx2_boot_id='e1986ff0-d1c6-4386-81c1-d52579b2266b', sign_ts_ms=None)
+event = ReservationEvent(kind=<ReservationEventKind.DISPATCH: 'DISPATCH'>, event_id='801ff5ced3dd94828118e3217c77519d335f3952a...7EDGXR5YZNP0AVDSVJG1'), units=None, evidence_sha256='38064271c53366ae3ae3ad8d340b5c76615b6792a5cf483886d461f6c5017f37')
+order = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVen..._source=None, last_exchange_ms=None, last_observed_mono_ns=None, verification_due_mono_ns=None, expiry_reason_raw=None)
+prepared = PreparedEntry(_repository=<trader.risk.durable_repository.DurableRiskRepository object at 0x7540ff50efd0>, _backend=Na..., _leases=set(), _lease_lock=<unlocked _thread.lock object at 0x7540ff7c0650>, _seal=<object object at 0x7540ffa304c0>)
+
+    def publish_entry(  # noqa: PLR0913, PLR0917 -- Fixed native DATA plus actual lease, never a transaction callback.
+        self,
+        parent: str,
+        decision: bytes | None,
+        dispatch: bytes | None,
+        intent: TradeIntent,
+        record: DispatchRecord | None,
+        event: ReservationEvent | None,
+        order: OrderRecord | None = None,
+        prepared: PreparedEntry | None = None,
+    ) -> None:
+        self._check()
+        try:
+>           self._publish_entry(
+                self._writer, parent, decision, dispatch, intent, record, event, order, prepared
+            )
+
+src/trader/risk/durable_repository.py:216: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/store/repos/risk_publication.py:681: in publish_entry
+    command = machine.prepare_primary(prepared, record, order)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/order_machine.py:587: in prepare_primary
+    baseline = None if order is None else order_json(order)
+                                          ^^^^^^^^^^^^^^^^^
+src/trader/store/repos/order_machine.py:215: in order_json
+    return canonical_json(loads_strict(_ORDER.dump_json(copy_order(original), warnings="error")))
+                                                        ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+original = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVen..._source=None, last_exchange_ms=None, last_observed_mono_ns=None, verification_due_mono_ns=None, expiry_reason_raw=None)
+
+    def copy_order(original: OrderRecord) -> OrderRecord:
+>       if type(original) is not OrderRecord or set(vars(original)) != _FIELDS:
+                                                    ^^^^^^^^^^^^^^
+E       TypeError: vars() argument must have __dict__ attribute
+
+src/trader/store/repos/order_machine.py:201: TypeError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/scratch/basetemp/test_failure_after_actual_mach0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7541004e0c30>
+
+    def test_failure_after_actual_machine_update_rolls_back_original_tx2_and_all_audits(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+>       with machine_rig(tmp_path) as current:
+             ^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/store/test_order_machine.py:263: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/store/test_order_machine.py:179: in machine_rig
+    record, seed = asyncio.run(commit())
+                   ^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/store/test_order_machine.py:174: in commit
+    result = entry.commit(prepared, record, seed)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/entry_publication.py:100: in commit
+    return self._repository.commit_entry(prepared, record, event, order=order)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/durable_repository.py:815: in commit_entry
+    return publish(self, associate, fees_current, unit)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/durable_repository.py:800: in publish
+    repository._store.publish_entry(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = NativeFinancialStore(_load=<bound method RiskPublicationRepository.load_snapshot of <trader.store.repos.risk_publicati...cationRepository.publish_entry at 0x7540fffff060>, <function RiskPublicationRepository.head_digest at 0x7540ffffd900>))
+parent = 'fe9c1be3ad48bcd81148ca7de70486d897e540aedd900ec24c2a483278bb2b95'
+decision = b'{"head":"8f855f2be9232eca8cc426f76028c7e8bf1ab7ff2e6bb1cc78f01eece7c30d23","ledger_items":[[0,{"binding":null,"confl...00000000,\\"venue\\":\\"USD_M\\",\\"worst_case_loss_r\\":\\"0.882359533334\\"}}"],"revision":2,"states":null,"step":1}'
+dispatch = b'{"head":"8f855f2be9232eca8cc426f76028c7e8bf1ab7ff2e6bb1cc78f01eece7c30d23","ledger_items":[[0,{"binding":{"book":"LI...7544f54064716429429a4d0c3224761930782a5858abecee3bbb8","receipts":[],"records":[],"revision":3,"states":null,"step":1}'
+intent = TradeIntent(book=<RiskBook.LIVE: 'LIVE'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f...None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000)
+record = DispatchRecord(key=DispatchKey(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>...3ae3ad8d340b5c76615b6792a5cf483886d461f6c5017f37', tx2_boot_id='e1986ff0-d1c6-4386-81c1-d52579b2266b', sign_ts_ms=None)
+event = ReservationEvent(kind=<ReservationEventKind.DISPATCH: 'DISPATCH'>, event_id='801ff5ced3dd94828118e3217c77519d335f3952a...7EDGXR5YZNP0AVDSVJG1'), units=None, evidence_sha256='38064271c53366ae3ae3ad8d340b5c76615b6792a5cf483886d461f6c5017f37')
+order = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVen..._source=None, last_exchange_ms=None, last_observed_mono_ns=None, verification_due_mono_ns=None, expiry_reason_raw=None)
+prepared = PreparedEntry(_repository=<trader.risk.durable_repository.DurableRiskRepository object at 0x7540ff50efd0>, _backend=Na..., _leases=set(), _lease_lock=<unlocked _thread.lock object at 0x7540ff7c0650>, _seal=<object object at 0x7540ffa304c0>)
+
+    def publish_entry(  # noqa: PLR0913, PLR0917 -- Fixed native DATA plus actual lease, never a transaction callback.
+        self,
+        parent: str,
+        decision: bytes | None,
+        dispatch: bytes | None,
+        intent: TradeIntent,
+        record: DispatchRecord | None,
+        event: ReservationEvent | None,
+        order: OrderRecord | None = None,
+        prepared: PreparedEntry | None = None,
+    ) -> None:
+        self._check()
+        try:
+            self._publish_entry(
+                self._writer, parent, decision, dispatch, intent, record, event, order, prepared
+            )
+        except AuditWriteError:
+            raise
+        except Exception as exc:
+>           raise AuditWriteError("native FULL entry Store did not commit") from exc
+E           trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit
+
+src/trader/risk/durable_repository.py:222: AuditWriteError
+_ test_real_ack_and_financial_fill_preserve_full_machine_state_and_duplicate_identity _
+
+self = NativeFinancialStore(_load=<bound method RiskPublicationRepository.load_snapshot of <trader.store.repos.risk_publicati...cationRepository.publish_entry at 0x7540fffff060>, <function RiskPublicationRepository.head_digest at 0x7540ffffd900>))
+parent = 'fe9c1be3ad48bcd81148ca7de70486d897e540aedd900ec24c2a483278bb2b95'
+decision = b'{"head":"8f855f2be9232eca8cc426f76028c7e8bf1ab7ff2e6bb1cc78f01eece7c30d23","ledger_items":[[0,{"binding":null,"confl...00000000,\\"venue\\":\\"USD_M\\",\\"worst_case_loss_r\\":\\"0.882359533334\\"}}"],"revision":2,"states":null,"step":1}'
+dispatch = b'{"head":"8f855f2be9232eca8cc426f76028c7e8bf1ab7ff2e6bb1cc78f01eece7c30d23","ledger_items":[[0,{"binding":{"book":"LI...7544f54064716429429a4d0c3224761930782a5858abecee3bbb8","receipts":[],"records":[],"revision":3,"states":null,"step":1}'
+intent = TradeIntent(book=<RiskBook.LIVE: 'LIVE'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f...None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000)
+record = DispatchRecord(key=DispatchKey(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>...3ae3ad8d340b5c76615b6792a5cf483886d461f6c5017f37', tx2_boot_id='e1986ff0-d1c6-4386-81c1-d52579b2266b', sign_ts_ms=None)
+event = ReservationEvent(kind=<ReservationEventKind.DISPATCH: 'DISPATCH'>, event_id='801ff5ced3dd94828118e3217c77519d335f3952a...7EDGXR5YZNP0AVDSVJG1'), units=None, evidence_sha256='38064271c53366ae3ae3ad8d340b5c76615b6792a5cf483886d461f6c5017f37')
+order = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVen..._source=None, last_exchange_ms=None, last_observed_mono_ns=None, verification_due_mono_ns=None, expiry_reason_raw=None)
+prepared = PreparedEntry(_repository=<trader.risk.durable_repository.DurableRiskRepository object at 0x7541004e2d70>, _backend=Na..., _leases=set(), _lease_lock=<unlocked _thread.lock object at 0x7540ffa76790>, _seal=<object object at 0x7540ffa304c0>)
+
+    def publish_entry(  # noqa: PLR0913, PLR0917 -- Fixed native DATA plus actual lease, never a transaction callback.
+        self,
+        parent: str,
+        decision: bytes | None,
+        dispatch: bytes | None,
+        intent: TradeIntent,
+        record: DispatchRecord | None,
+        event: ReservationEvent | None,
+        order: OrderRecord | None = None,
+        prepared: PreparedEntry | None = None,
+    ) -> None:
+        self._check()
+        try:
+>           self._publish_entry(
+                self._writer, parent, decision, dispatch, intent, record, event, order, prepared
+            )
+
+src/trader/risk/durable_repository.py:216: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/store/repos/risk_publication.py:681: in publish_entry
+    command = machine.prepare_primary(prepared, record, order)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/order_machine.py:587: in prepare_primary
+    baseline = None if order is None else order_json(order)
+                                          ^^^^^^^^^^^^^^^^^
+src/trader/store/repos/order_machine.py:215: in order_json
+    return canonical_json(loads_strict(_ORDER.dump_json(copy_order(original), warnings="error")))
+                                                        ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+original = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVen..._source=None, last_exchange_ms=None, last_observed_mono_ns=None, verification_due_mono_ns=None, expiry_reason_raw=None)
+
+    def copy_order(original: OrderRecord) -> OrderRecord:
+>       if type(original) is not OrderRecord or set(vars(original)) != _FIELDS:
+                                                    ^^^^^^^^^^^^^^
+E       TypeError: vars() argument must have __dict__ attribute
+
+src/trader/store/repos/order_machine.py:201: TypeError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/scratch/basetemp/test_real_ack_and_financial_fi0')
+
+    def test_real_ack_and_financial_fill_preserve_full_machine_state_and_duplicate_identity(
+        tmp_path: Path,
+    ) -> None:
+>       with machine_rig(tmp_path) as current:
+             ^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/store/test_order_machine.py:293: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/store/test_order_machine.py:179: in machine_rig
+    record, seed = asyncio.run(commit())
+                   ^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/store/test_order_machine.py:174: in commit
+    result = entry.commit(prepared, record, seed)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/entry_publication.py:100: in commit
+    return self._repository.commit_entry(prepared, record, event, order=order)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/durable_repository.py:815: in commit_entry
+    return publish(self, associate, fees_current, unit)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/durable_repository.py:800: in publish
+    repository._store.publish_entry(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = NativeFinancialStore(_load=<bound method RiskPublicationRepository.load_snapshot of <trader.store.repos.risk_publicati...cationRepository.publish_entry at 0x7540fffff060>, <function RiskPublicationRepository.head_digest at 0x7540ffffd900>))
+parent = 'fe9c1be3ad48bcd81148ca7de70486d897e540aedd900ec24c2a483278bb2b95'
+decision = b'{"head":"8f855f2be9232eca8cc426f76028c7e8bf1ab7ff2e6bb1cc78f01eece7c30d23","ledger_items":[[0,{"binding":null,"confl...00000000,\\"venue\\":\\"USD_M\\",\\"worst_case_loss_r\\":\\"0.882359533334\\"}}"],"revision":2,"states":null,"step":1}'
+dispatch = b'{"head":"8f855f2be9232eca8cc426f76028c7e8bf1ab7ff2e6bb1cc78f01eece7c30d23","ledger_items":[[0,{"binding":{"book":"LI...7544f54064716429429a4d0c3224761930782a5858abecee3bbb8","receipts":[],"records":[],"revision":3,"states":null,"step":1}'
+intent = TradeIntent(book=<RiskBook.LIVE: 'LIVE'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f...None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000)
+record = DispatchRecord(key=DispatchKey(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>...3ae3ad8d340b5c76615b6792a5cf483886d461f6c5017f37', tx2_boot_id='e1986ff0-d1c6-4386-81c1-d52579b2266b', sign_ts_ms=None)
+event = ReservationEvent(kind=<ReservationEventKind.DISPATCH: 'DISPATCH'>, event_id='801ff5ced3dd94828118e3217c77519d335f3952a...7EDGXR5YZNP0AVDSVJG1'), units=None, evidence_sha256='38064271c53366ae3ae3ad8d340b5c76615b6792a5cf483886d461f6c5017f37')
+order = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVen..._source=None, last_exchange_ms=None, last_observed_mono_ns=None, verification_due_mono_ns=None, expiry_reason_raw=None)
+prepared = PreparedEntry(_repository=<trader.risk.durable_repository.DurableRiskRepository object at 0x7541004e2d70>, _backend=Na..., _leases=set(), _lease_lock=<unlocked _thread.lock object at 0x7540ffa76790>, _seal=<object object at 0x7540ffa304c0>)
+
+    def publish_entry(  # noqa: PLR0913, PLR0917 -- Fixed native DATA plus actual lease, never a transaction callback.
+        self,
+        parent: str,
+        decision: bytes | None,
+        dispatch: bytes | None,
+        intent: TradeIntent,
+        record: DispatchRecord | None,
+        event: ReservationEvent | None,
+        order: OrderRecord | None = None,
+        prepared: PreparedEntry | None = None,
+    ) -> None:
+        self._check()
+        try:
+            self._publish_entry(
+                self._writer, parent, decision, dispatch, intent, record, event, order, prepared
+            )
+        except AuditWriteError:
+            raise
+        except Exception as exc:
+>           raise AuditWriteError("native FULL entry Store did not commit") from exc
+E           trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit
+
+src/trader/risk/durable_repository.py:222: AuditWriteError
+_ test_native_o2_snapshot_and_reservation_release_share_original_financial_transaction _
+
+self = NativeFinancialStore(_load=<bound method RiskPublicationRepository.load_snapshot of <trader.store.repos.risk_publicati...cationRepository.publish_entry at 0x7540fffff060>, <function RiskPublicationRepository.head_digest at 0x7540ffffd900>))
+parent = 'fe9c1be3ad48bcd81148ca7de70486d897e540aedd900ec24c2a483278bb2b95'
+decision = b'{"head":"8f855f2be9232eca8cc426f76028c7e8bf1ab7ff2e6bb1cc78f01eece7c30d23","ledger_items":[[0,{"binding":null,"confl...00000000,\\"venue\\":\\"USD_M\\",\\"worst_case_loss_r\\":\\"0.882359533334\\"}}"],"revision":2,"states":null,"step":1}'
+dispatch = b'{"head":"8f855f2be9232eca8cc426f76028c7e8bf1ab7ff2e6bb1cc78f01eece7c30d23","ledger_items":[[0,{"binding":{"book":"LI...7544f54064716429429a4d0c3224761930782a5858abecee3bbb8","receipts":[],"records":[],"revision":3,"states":null,"step":1}'
+intent = TradeIntent(book=<RiskBook.LIVE: 'LIVE'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f...None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000)
+record = DispatchRecord(key=DispatchKey(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>...3ae3ad8d340b5c76615b6792a5cf483886d461f6c5017f37', tx2_boot_id='e1986ff0-d1c6-4386-81c1-d52579b2266b', sign_ts_ms=None)
+event = ReservationEvent(kind=<ReservationEventKind.DISPATCH: 'DISPATCH'>, event_id='801ff5ced3dd94828118e3217c77519d335f3952a...7EDGXR5YZNP0AVDSVJG1'), units=None, evidence_sha256='38064271c53366ae3ae3ad8d340b5c76615b6792a5cf483886d461f6c5017f37')
+order = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVen..._source=None, last_exchange_ms=None, last_observed_mono_ns=None, verification_due_mono_ns=None, expiry_reason_raw=None)
+prepared = PreparedEntry(_repository=<trader.risk.durable_repository.DurableRiskRepository object at 0x7540ff4f8180>, _backend=Na..., _leases=set(), _lease_lock=<unlocked _thread.lock object at 0x7540ff44d690>, _seal=<object object at 0x7540ffa304c0>)
+
+    def publish_entry(  # noqa: PLR0913, PLR0917 -- Fixed native DATA plus actual lease, never a transaction callback.
+        self,
+        parent: str,
+        decision: bytes | None,
+        dispatch: bytes | None,
+        intent: TradeIntent,
+        record: DispatchRecord | None,
+        event: ReservationEvent | None,
+        order: OrderRecord | None = None,
+        prepared: PreparedEntry | None = None,
+    ) -> None:
+        self._check()
+        try:
+>           self._publish_entry(
+                self._writer, parent, decision, dispatch, intent, record, event, order, prepared
+            )
+
+src/trader/risk/durable_repository.py:216: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/store/repos/risk_publication.py:681: in publish_entry
+    command = machine.prepare_primary(prepared, record, order)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/order_machine.py:587: in prepare_primary
+    baseline = None if order is None else order_json(order)
+                                          ^^^^^^^^^^^^^^^^^
+src/trader/store/repos/order_machine.py:215: in order_json
+    return canonical_json(loads_strict(_ORDER.dump_json(copy_order(original), warnings="error")))
+                                                        ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+original = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVen..._source=None, last_exchange_ms=None, last_observed_mono_ns=None, verification_due_mono_ns=None, expiry_reason_raw=None)
+
+    def copy_order(original: OrderRecord) -> OrderRecord:
+>       if type(original) is not OrderRecord or set(vars(original)) != _FIELDS:
+                                                    ^^^^^^^^^^^^^^
+E       TypeError: vars() argument must have __dict__ attribute
+
+src/trader/store/repos/order_machine.py:201: TypeError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/scratch/basetemp/test_native_o2_snapshot_and_re0')
+
+    def test_native_o2_snapshot_and_reservation_release_share_original_financial_transaction(
+        tmp_path: Path,
+    ) -> None:
+>       with machine_rig(tmp_path) as current:
+             ^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/store/test_order_machine.py:330: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/store/test_order_machine.py:179: in machine_rig
+    record, seed = asyncio.run(commit())
+                   ^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/store/test_order_machine.py:174: in commit
+    result = entry.commit(prepared, record, seed)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/entry_publication.py:100: in commit
+    return self._repository.commit_entry(prepared, record, event, order=order)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/durable_repository.py:815: in commit_entry
+    return publish(self, associate, fees_current, unit)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/durable_repository.py:800: in publish
+    repository._store.publish_entry(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = NativeFinancialStore(_load=<bound method RiskPublicationRepository.load_snapshot of <trader.store.repos.risk_publicati...cationRepository.publish_entry at 0x7540fffff060>, <function RiskPublicationRepository.head_digest at 0x7540ffffd900>))
+parent = 'fe9c1be3ad48bcd81148ca7de70486d897e540aedd900ec24c2a483278bb2b95'
+decision = b'{"head":"8f855f2be9232eca8cc426f76028c7e8bf1ab7ff2e6bb1cc78f01eece7c30d23","ledger_items":[[0,{"binding":null,"confl...00000000,\\"venue\\":\\"USD_M\\",\\"worst_case_loss_r\\":\\"0.882359533334\\"}}"],"revision":2,"states":null,"step":1}'
+dispatch = b'{"head":"8f855f2be9232eca8cc426f76028c7e8bf1ab7ff2e6bb1cc78f01eece7c30d23","ledger_items":[[0,{"binding":{"book":"LI...7544f54064716429429a4d0c3224761930782a5858abecee3bbb8","receipts":[],"records":[],"revision":3,"states":null,"step":1}'
+intent = TradeIntent(book=<RiskBook.LIVE: 'LIVE'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f...None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000)
+record = DispatchRecord(key=DispatchKey(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>...3ae3ad8d340b5c76615b6792a5cf483886d461f6c5017f37', tx2_boot_id='e1986ff0-d1c6-4386-81c1-d52579b2266b', sign_ts_ms=None)
+event = ReservationEvent(kind=<ReservationEventKind.DISPATCH: 'DISPATCH'>, event_id='801ff5ced3dd94828118e3217c77519d335f3952a...7EDGXR5YZNP0AVDSVJG1'), units=None, evidence_sha256='38064271c53366ae3ae3ad8d340b5c76615b6792a5cf483886d461f6c5017f37')
+order = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVen..._source=None, last_exchange_ms=None, last_observed_mono_ns=None, verification_due_mono_ns=None, expiry_reason_raw=None)
+prepared = PreparedEntry(_repository=<trader.risk.durable_repository.DurableRiskRepository object at 0x7540ff4f8180>, _backend=Na..., _leases=set(), _lease_lock=<unlocked _thread.lock object at 0x7540ff44d690>, _seal=<object object at 0x7540ffa304c0>)
+
+    def publish_entry(  # noqa: PLR0913, PLR0917 -- Fixed native DATA plus actual lease, never a transaction callback.
+        self,
+        parent: str,
+        decision: bytes | None,
+        dispatch: bytes | None,
+        intent: TradeIntent,
+        record: DispatchRecord | None,
+        event: ReservationEvent | None,
+        order: OrderRecord | None = None,
+        prepared: PreparedEntry | None = None,
+    ) -> None:
+        self._check()
+        try:
+            self._publish_entry(
+                self._writer, parent, decision, dispatch, intent, record, event, order, prepared
+            )
+        except AuditWriteError:
+            raise
+        except Exception as exc:
+>           raise AuditWriteError("native FULL entry Store did not commit") from exc
+E           trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit
+
+src/trader/risk/durable_repository.py:222: AuditWriteError
+_ test_foreign_boot_default_reader_holds_created_and_claimed_without_reinterpretation[False] _
+
+self = NativeFinancialStore(_load=<bound method RiskPublicationRepository.load_snapshot of <trader.store.repos.risk_publicati...cationRepository.publish_entry at 0x7540fffff060>, <function RiskPublicationRepository.head_digest at 0x7540ffffd900>))
+parent = 'fe9c1be3ad48bcd81148ca7de70486d897e540aedd900ec24c2a483278bb2b95'
+decision = b'{"head":"8f855f2be9232eca8cc426f76028c7e8bf1ab7ff2e6bb1cc78f01eece7c30d23","ledger_items":[[0,{"binding":null,"confl...00000000,\\"venue\\":\\"USD_M\\",\\"worst_case_loss_r\\":\\"0.882359533334\\"}}"],"revision":2,"states":null,"step":1}'
+dispatch = b'{"head":"8f855f2be9232eca8cc426f76028c7e8bf1ab7ff2e6bb1cc78f01eece7c30d23","ledger_items":[[0,{"binding":{"book":"LI...7544f54064716429429a4d0c3224761930782a5858abecee3bbb8","receipts":[],"records":[],"revision":3,"states":null,"step":1}'
+intent = TradeIntent(book=<RiskBook.LIVE: 'LIVE'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f...None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000)
+record = DispatchRecord(key=DispatchKey(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>...3ae3ad8d340b5c76615b6792a5cf483886d461f6c5017f37', tx2_boot_id='e1986ff0-d1c6-4386-81c1-d52579b2266b', sign_ts_ms=None)
+event = ReservationEvent(kind=<ReservationEventKind.DISPATCH: 'DISPATCH'>, event_id='801ff5ced3dd94828118e3217c77519d335f3952a...7EDGXR5YZNP0AVDSVJG1'), units=None, evidence_sha256='38064271c53366ae3ae3ad8d340b5c76615b6792a5cf483886d461f6c5017f37')
+order = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVen..._source=None, last_exchange_ms=None, last_observed_mono_ns=None, verification_due_mono_ns=None, expiry_reason_raw=None)
+prepared = PreparedEntry(_repository=<trader.risk.durable_repository.DurableRiskRepository object at 0x7541002b2330>, _backend=Na..., _leases=set(), _lease_lock=<unlocked _thread.lock object at 0x75410057a150>, _seal=<object object at 0x7540ffa304c0>)
+
+    def publish_entry(  # noqa: PLR0913, PLR0917 -- Fixed native DATA plus actual lease, never a transaction callback.
+        self,
+        parent: str,
+        decision: bytes | None,
+        dispatch: bytes | None,
+        intent: TradeIntent,
+        record: DispatchRecord | None,
+        event: ReservationEvent | None,
+        order: OrderRecord | None = None,
+        prepared: PreparedEntry | None = None,
+    ) -> None:
+        self._check()
+        try:
+>           self._publish_entry(
+                self._writer, parent, decision, dispatch, intent, record, event, order, prepared
+            )
+
+src/trader/risk/durable_repository.py:216: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/store/repos/risk_publication.py:681: in publish_entry
+    command = machine.prepare_primary(prepared, record, order)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/order_machine.py:587: in prepare_primary
+    baseline = None if order is None else order_json(order)
+                                          ^^^^^^^^^^^^^^^^^
+src/trader/store/repos/order_machine.py:215: in order_json
+    return canonical_json(loads_strict(_ORDER.dump_json(copy_order(original), warnings="error")))
+                                                        ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+original = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVen..._source=None, last_exchange_ms=None, last_observed_mono_ns=None, verification_due_mono_ns=None, expiry_reason_raw=None)
+
+    def copy_order(original: OrderRecord) -> OrderRecord:
+>       if type(original) is not OrderRecord or set(vars(original)) != _FIELDS:
+                                                    ^^^^^^^^^^^^^^
+E       TypeError: vars() argument must have __dict__ attribute
+
+src/trader/store/repos/order_machine.py:201: TypeError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/scratch/basetemp/test_foreign_boot_default_read0')
+claimed = False
+
+    @pytest.mark.parametrize("claimed", [False, True])
+    def test_foreign_boot_default_reader_holds_created_and_claimed_without_reinterpretation(
+        tmp_path: Path, *, claimed: bool
+    ) -> None:
+>       with machine_rig(tmp_path) as current:
+             ^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/store/test_order_machine.py:352: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/store/test_order_machine.py:179: in machine_rig
+    record, seed = asyncio.run(commit())
+                   ^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/store/test_order_machine.py:174: in commit
+    result = entry.commit(prepared, record, seed)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/entry_publication.py:100: in commit
+    return self._repository.commit_entry(prepared, record, event, order=order)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/durable_repository.py:815: in commit_entry
+    return publish(self, associate, fees_current, unit)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/durable_repository.py:800: in publish
+    repository._store.publish_entry(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = NativeFinancialStore(_load=<bound method RiskPublicationRepository.load_snapshot of <trader.store.repos.risk_publicati...cationRepository.publish_entry at 0x7540fffff060>, <function RiskPublicationRepository.head_digest at 0x7540ffffd900>))
+parent = 'fe9c1be3ad48bcd81148ca7de70486d897e540aedd900ec24c2a483278bb2b95'
+decision = b'{"head":"8f855f2be9232eca8cc426f76028c7e8bf1ab7ff2e6bb1cc78f01eece7c30d23","ledger_items":[[0,{"binding":null,"confl...00000000,\\"venue\\":\\"USD_M\\",\\"worst_case_loss_r\\":\\"0.882359533334\\"}}"],"revision":2,"states":null,"step":1}'
+dispatch = b'{"head":"8f855f2be9232eca8cc426f76028c7e8bf1ab7ff2e6bb1cc78f01eece7c30d23","ledger_items":[[0,{"binding":{"book":"LI...7544f54064716429429a4d0c3224761930782a5858abecee3bbb8","receipts":[],"records":[],"revision":3,"states":null,"step":1}'
+intent = TradeIntent(book=<RiskBook.LIVE: 'LIVE'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f...None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000)
+record = DispatchRecord(key=DispatchKey(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>...3ae3ad8d340b5c76615b6792a5cf483886d461f6c5017f37', tx2_boot_id='e1986ff0-d1c6-4386-81c1-d52579b2266b', sign_ts_ms=None)
+event = ReservationEvent(kind=<ReservationEventKind.DISPATCH: 'DISPATCH'>, event_id='801ff5ced3dd94828118e3217c77519d335f3952a...7EDGXR5YZNP0AVDSVJG1'), units=None, evidence_sha256='38064271c53366ae3ae3ad8d340b5c76615b6792a5cf483886d461f6c5017f37')
+order = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVen..._source=None, last_exchange_ms=None, last_observed_mono_ns=None, verification_due_mono_ns=None, expiry_reason_raw=None)
+prepared = PreparedEntry(_repository=<trader.risk.durable_repository.DurableRiskRepository object at 0x7541002b2330>, _backend=Na..., _leases=set(), _lease_lock=<unlocked _thread.lock object at 0x75410057a150>, _seal=<object object at 0x7540ffa304c0>)
+
+    def publish_entry(  # noqa: PLR0913, PLR0917 -- Fixed native DATA plus actual lease, never a transaction callback.
+        self,
+        parent: str,
+        decision: bytes | None,
+        dispatch: bytes | None,
+        intent: TradeIntent,
+        record: DispatchRecord | None,
+        event: ReservationEvent | None,
+        order: OrderRecord | None = None,
+        prepared: PreparedEntry | None = None,
+    ) -> None:
+        self._check()
+        try:
+            self._publish_entry(
+                self._writer, parent, decision, dispatch, intent, record, event, order, prepared
+            )
+        except AuditWriteError:
+            raise
+        except Exception as exc:
+>           raise AuditWriteError("native FULL entry Store did not commit") from exc
+E           trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit
+
+src/trader/risk/durable_repository.py:222: AuditWriteError
+_ test_foreign_boot_default_reader_holds_created_and_claimed_without_reinterpretation[True] _
+
+self = NativeFinancialStore(_load=<bound method RiskPublicationRepository.load_snapshot of <trader.store.repos.risk_publicati...cationRepository.publish_entry at 0x7540fffff060>, <function RiskPublicationRepository.head_digest at 0x7540ffffd900>))
+parent = 'fe9c1be3ad48bcd81148ca7de70486d897e540aedd900ec24c2a483278bb2b95'
+decision = b'{"head":"8f855f2be9232eca8cc426f76028c7e8bf1ab7ff2e6bb1cc78f01eece7c30d23","ledger_items":[[0,{"binding":null,"confl...00000000,\\"venue\\":\\"USD_M\\",\\"worst_case_loss_r\\":\\"0.882359533334\\"}}"],"revision":2,"states":null,"step":1}'
+dispatch = b'{"head":"8f855f2be9232eca8cc426f76028c7e8bf1ab7ff2e6bb1cc78f01eece7c30d23","ledger_items":[[0,{"binding":{"book":"LI...7544f54064716429429a4d0c3224761930782a5858abecee3bbb8","receipts":[],"records":[],"revision":3,"states":null,"step":1}'
+intent = TradeIntent(book=<RiskBook.LIVE: 'LIVE'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f...None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000)
+record = DispatchRecord(key=DispatchKey(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>...3ae3ad8d340b5c76615b6792a5cf483886d461f6c5017f37', tx2_boot_id='e1986ff0-d1c6-4386-81c1-d52579b2266b', sign_ts_ms=None)
+event = ReservationEvent(kind=<ReservationEventKind.DISPATCH: 'DISPATCH'>, event_id='801ff5ced3dd94828118e3217c77519d335f3952a...7EDGXR5YZNP0AVDSVJG1'), units=None, evidence_sha256='38064271c53366ae3ae3ad8d340b5c76615b6792a5cf483886d461f6c5017f37')
+order = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVen..._source=None, last_exchange_ms=None, last_observed_mono_ns=None, verification_due_mono_ns=None, expiry_reason_raw=None)
+prepared = PreparedEntry(_repository=<trader.risk.durable_repository.DurableRiskRepository object at 0x7540fff01ae0>, _backend=Na..., _leases=set(), _lease_lock=<unlocked _thread.lock object at 0x7540ff4b2990>, _seal=<object object at 0x7540ffa304c0>)
+
+    def publish_entry(  # noqa: PLR0913, PLR0917 -- Fixed native DATA plus actual lease, never a transaction callback.
+        self,
+        parent: str,
+        decision: bytes | None,
+        dispatch: bytes | None,
+        intent: TradeIntent,
+        record: DispatchRecord | None,
+        event: ReservationEvent | None,
+        order: OrderRecord | None = None,
+        prepared: PreparedEntry | None = None,
+    ) -> None:
+        self._check()
+        try:
+>           self._publish_entry(
+                self._writer, parent, decision, dispatch, intent, record, event, order, prepared
+            )
+
+src/trader/risk/durable_repository.py:216: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/store/repos/risk_publication.py:681: in publish_entry
+    command = machine.prepare_primary(prepared, record, order)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/order_machine.py:587: in prepare_primary
+    baseline = None if order is None else order_json(order)
+                                          ^^^^^^^^^^^^^^^^^
+src/trader/store/repos/order_machine.py:215: in order_json
+    return canonical_json(loads_strict(_ORDER.dump_json(copy_order(original), warnings="error")))
+                                                        ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+original = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVen..._source=None, last_exchange_ms=None, last_observed_mono_ns=None, verification_due_mono_ns=None, expiry_reason_raw=None)
+
+    def copy_order(original: OrderRecord) -> OrderRecord:
+>       if type(original) is not OrderRecord or set(vars(original)) != _FIELDS:
+                                                    ^^^^^^^^^^^^^^
+E       TypeError: vars() argument must have __dict__ attribute
+
+src/trader/store/repos/order_machine.py:201: TypeError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/scratch/basetemp/test_foreign_boot_default_read1')
+claimed = True
+
+    @pytest.mark.parametrize("claimed", [False, True])
+    def test_foreign_boot_default_reader_holds_created_and_claimed_without_reinterpretation(
+        tmp_path: Path, *, claimed: bool
+    ) -> None:
+>       with machine_rig(tmp_path) as current:
+             ^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/store/test_order_machine.py:352: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/store/test_order_machine.py:179: in machine_rig
+    record, seed = asyncio.run(commit())
+                   ^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/store/test_order_machine.py:174: in commit
+    result = entry.commit(prepared, record, seed)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/entry_publication.py:100: in commit
+    return self._repository.commit_entry(prepared, record, event, order=order)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/durable_repository.py:815: in commit_entry
+    return publish(self, associate, fees_current, unit)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/durable_repository.py:800: in publish
+    repository._store.publish_entry(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = NativeFinancialStore(_load=<bound method RiskPublicationRepository.load_snapshot of <trader.store.repos.risk_publicati...cationRepository.publish_entry at 0x7540fffff060>, <function RiskPublicationRepository.head_digest at 0x7540ffffd900>))
+parent = 'fe9c1be3ad48bcd81148ca7de70486d897e540aedd900ec24c2a483278bb2b95'
+decision = b'{"head":"8f855f2be9232eca8cc426f76028c7e8bf1ab7ff2e6bb1cc78f01eece7c30d23","ledger_items":[[0,{"binding":null,"confl...00000000,\\"venue\\":\\"USD_M\\",\\"worst_case_loss_r\\":\\"0.882359533334\\"}}"],"revision":2,"states":null,"step":1}'
+dispatch = b'{"head":"8f855f2be9232eca8cc426f76028c7e8bf1ab7ff2e6bb1cc78f01eece7c30d23","ledger_items":[[0,{"binding":{"book":"LI...7544f54064716429429a4d0c3224761930782a5858abecee3bbb8","receipts":[],"records":[],"revision":3,"states":null,"step":1}'
+intent = TradeIntent(book=<RiskBook.LIVE: 'LIVE'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f...None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000)
+record = DispatchRecord(key=DispatchKey(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>...3ae3ad8d340b5c76615b6792a5cf483886d461f6c5017f37', tx2_boot_id='e1986ff0-d1c6-4386-81c1-d52579b2266b', sign_ts_ms=None)
+event = ReservationEvent(kind=<ReservationEventKind.DISPATCH: 'DISPATCH'>, event_id='801ff5ced3dd94828118e3217c77519d335f3952a...7EDGXR5YZNP0AVDSVJG1'), units=None, evidence_sha256='38064271c53366ae3ae3ad8d340b5c76615b6792a5cf483886d461f6c5017f37')
+order = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVen..._source=None, last_exchange_ms=None, last_observed_mono_ns=None, verification_due_mono_ns=None, expiry_reason_raw=None)
+prepared = PreparedEntry(_repository=<trader.risk.durable_repository.DurableRiskRepository object at 0x7540fff01ae0>, _backend=Na..., _leases=set(), _lease_lock=<unlocked _thread.lock object at 0x7540ff4b2990>, _seal=<object object at 0x7540ffa304c0>)
+
+    def publish_entry(  # noqa: PLR0913, PLR0917 -- Fixed native DATA plus actual lease, never a transaction callback.
+        self,
+        parent: str,
+        decision: bytes | None,
+        dispatch: bytes | None,
+        intent: TradeIntent,
+        record: DispatchRecord | None,
+        event: ReservationEvent | None,
+        order: OrderRecord | None = None,
+        prepared: PreparedEntry | None = None,
+    ) -> None:
+        self._check()
+        try:
+            self._publish_entry(
+                self._writer, parent, decision, dispatch, intent, record, event, order, prepared
+            )
+        except AuditWriteError:
+            raise
+        except Exception as exc:
+>           raise AuditWriteError("native FULL entry Store did not commit") from exc
+E           trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit
+
+src/trader/risk/durable_repository.py:222: AuditWriteError
+_ test_second_actual_journal_and_oms_inherit_binding_instead_of_bypassing_snapshot _
+
+self = NativeFinancialStore(_load=<bound method RiskPublicationRepository.load_snapshot of <trader.store.repos.risk_publicati...cationRepository.publish_entry at 0x7540fffff060>, <function RiskPublicationRepository.head_digest at 0x7540ffffd900>))
+parent = 'fe9c1be3ad48bcd81148ca7de70486d897e540aedd900ec24c2a483278bb2b95'
+decision = b'{"head":"8f855f2be9232eca8cc426f76028c7e8bf1ab7ff2e6bb1cc78f01eece7c30d23","ledger_items":[[0,{"binding":null,"confl...00000000,\\"venue\\":\\"USD_M\\",\\"worst_case_loss_r\\":\\"0.882359533334\\"}}"],"revision":2,"states":null,"step":1}'
+dispatch = b'{"head":"8f855f2be9232eca8cc426f76028c7e8bf1ab7ff2e6bb1cc78f01eece7c30d23","ledger_items":[[0,{"binding":{"book":"LI...7544f54064716429429a4d0c3224761930782a5858abecee3bbb8","receipts":[],"records":[],"revision":3,"states":null,"step":1}'
+intent = TradeIntent(book=<RiskBook.LIVE: 'LIVE'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f...None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000)
+record = DispatchRecord(key=DispatchKey(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>...3ae3ad8d340b5c76615b6792a5cf483886d461f6c5017f37', tx2_boot_id='e1986ff0-d1c6-4386-81c1-d52579b2266b', sign_ts_ms=None)
+event = ReservationEvent(kind=<ReservationEventKind.DISPATCH: 'DISPATCH'>, event_id='801ff5ced3dd94828118e3217c77519d335f3952a...7EDGXR5YZNP0AVDSVJG1'), units=None, evidence_sha256='38064271c53366ae3ae3ad8d340b5c76615b6792a5cf483886d461f6c5017f37')
+order = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVen..._source=None, last_exchange_ms=None, last_observed_mono_ns=None, verification_due_mono_ns=None, expiry_reason_raw=None)
+prepared = PreparedEntry(_repository=<trader.risk.durable_repository.DurableRiskRepository object at 0x7540fff02ad0>, _backend=Na..., _leases=set(), _lease_lock=<unlocked _thread.lock object at 0x7540ffdea490>, _seal=<object object at 0x7540ffa304c0>)
+
+    def publish_entry(  # noqa: PLR0913, PLR0917 -- Fixed native DATA plus actual lease, never a transaction callback.
+        self,
+        parent: str,
+        decision: bytes | None,
+        dispatch: bytes | None,
+        intent: TradeIntent,
+        record: DispatchRecord | None,
+        event: ReservationEvent | None,
+        order: OrderRecord | None = None,
+        prepared: PreparedEntry | None = None,
+    ) -> None:
+        self._check()
+        try:
+>           self._publish_entry(
+                self._writer, parent, decision, dispatch, intent, record, event, order, prepared
+            )
+
+src/trader/risk/durable_repository.py:216: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/store/repos/risk_publication.py:681: in publish_entry
+    command = machine.prepare_primary(prepared, record, order)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/order_machine.py:587: in prepare_primary
+    baseline = None if order is None else order_json(order)
+                                          ^^^^^^^^^^^^^^^^^
+src/trader/store/repos/order_machine.py:215: in order_json
+    return canonical_json(loads_strict(_ORDER.dump_json(copy_order(original), warnings="error")))
+                                                        ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+original = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVen..._source=None, last_exchange_ms=None, last_observed_mono_ns=None, verification_due_mono_ns=None, expiry_reason_raw=None)
+
+    def copy_order(original: OrderRecord) -> OrderRecord:
+>       if type(original) is not OrderRecord or set(vars(original)) != _FIELDS:
+                                                    ^^^^^^^^^^^^^^
+E       TypeError: vars() argument must have __dict__ attribute
+
+src/trader/store/repos/order_machine.py:201: TypeError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/scratch/basetemp/test_second_actual_journal_and0')
+
+    def test_second_actual_journal_and_oms_inherit_binding_instead_of_bypassing_snapshot(
+        tmp_path: Path,
+    ) -> None:
+>       with machine_rig(tmp_path) as current:
+             ^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/store/test_order_machine.py:387: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/store/test_order_machine.py:179: in machine_rig
+    record, seed = asyncio.run(commit())
+                   ^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/store/test_order_machine.py:174: in commit
+    result = entry.commit(prepared, record, seed)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/entry_publication.py:100: in commit
+    return self._repository.commit_entry(prepared, record, event, order=order)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/durable_repository.py:815: in commit_entry
+    return publish(self, associate, fees_current, unit)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/durable_repository.py:800: in publish
+    repository._store.publish_entry(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = NativeFinancialStore(_load=<bound method RiskPublicationRepository.load_snapshot of <trader.store.repos.risk_publicati...cationRepository.publish_entry at 0x7540fffff060>, <function RiskPublicationRepository.head_digest at 0x7540ffffd900>))
+parent = 'fe9c1be3ad48bcd81148ca7de70486d897e540aedd900ec24c2a483278bb2b95'
+decision = b'{"head":"8f855f2be9232eca8cc426f76028c7e8bf1ab7ff2e6bb1cc78f01eece7c30d23","ledger_items":[[0,{"binding":null,"confl...00000000,\\"venue\\":\\"USD_M\\",\\"worst_case_loss_r\\":\\"0.882359533334\\"}}"],"revision":2,"states":null,"step":1}'
+dispatch = b'{"head":"8f855f2be9232eca8cc426f76028c7e8bf1ab7ff2e6bb1cc78f01eece7c30d23","ledger_items":[[0,{"binding":{"book":"LI...7544f54064716429429a4d0c3224761930782a5858abecee3bbb8","receipts":[],"records":[],"revision":3,"states":null,"step":1}'
+intent = TradeIntent(book=<RiskBook.LIVE: 'LIVE'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f...None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000)
+record = DispatchRecord(key=DispatchKey(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>...3ae3ad8d340b5c76615b6792a5cf483886d461f6c5017f37', tx2_boot_id='e1986ff0-d1c6-4386-81c1-d52579b2266b', sign_ts_ms=None)
+event = ReservationEvent(kind=<ReservationEventKind.DISPATCH: 'DISPATCH'>, event_id='801ff5ced3dd94828118e3217c77519d335f3952a...7EDGXR5YZNP0AVDSVJG1'), units=None, evidence_sha256='38064271c53366ae3ae3ad8d340b5c76615b6792a5cf483886d461f6c5017f37')
+order = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVen..._source=None, last_exchange_ms=None, last_observed_mono_ns=None, verification_due_mono_ns=None, expiry_reason_raw=None)
+prepared = PreparedEntry(_repository=<trader.risk.durable_repository.DurableRiskRepository object at 0x7540fff02ad0>, _backend=Na..., _leases=set(), _lease_lock=<unlocked _thread.lock object at 0x7540ffdea490>, _seal=<object object at 0x7540ffa304c0>)
+
+    def publish_entry(  # noqa: PLR0913, PLR0917 -- Fixed native DATA plus actual lease, never a transaction callback.
+        self,
+        parent: str,
+        decision: bytes | None,
+        dispatch: bytes | None,
+        intent: TradeIntent,
+        record: DispatchRecord | None,
+        event: ReservationEvent | None,
+        order: OrderRecord | None = None,
+        prepared: PreparedEntry | None = None,
+    ) -> None:
+        self._check()
+        try:
+            self._publish_entry(
+                self._writer, parent, decision, dispatch, intent, record, event, order, prepared
+            )
+        except AuditWriteError:
+            raise
+        except Exception as exc:
+>           raise AuditWriteError("native FULL entry Store did not commit") from exc
+E           trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit
+
+src/trader/risk/durable_repository.py:222: AuditWriteError
+=========================== short test summary info ============================
+FAILED tests/unit/store/test_order_machine.py::test_native_tx1_owns_complete_created_snapshot_and_detaches_nested_return
+FAILED tests/unit/store/test_order_machine.py::test_original_native_claim_is_one_atomic_winner_and_direct_mark_sent_cannot_bypass
+FAILED tests/unit/store/test_order_machine.py::test_failure_after_actual_machine_update_rolls_back_original_tx2_and_all_audits
+FAILED tests/unit/store/test_order_machine.py::test_real_ack_and_financial_fill_preserve_full_machine_state_and_duplicate_identity
+FAILED tests/unit/store/test_order_machine.py::test_native_o2_snapshot_and_reservation_release_share_original_financial_transaction
+FAILED tests/unit/store/test_order_machine.py::test_foreign_boot_default_reader_holds_created_and_claimed_without_reinterpretation[False]
+FAILED tests/unit/store/test_order_machine.py::test_foreign_boot_default_reader_holds_created_and_claimed_without_reinterpretation[True]
+FAILED tests/unit/store/test_order_machine.py::test_second_actual_journal_and_oms_inherit_binding_instead_of_bypassing_snapshot
+8 failed in 14.98s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-06T12:48:38.496578+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 145216, "steps": {"snapshot": {"exit": 0, "seconds": 24.6, "tail": "{\"files\": 2121, \"directories\": 191, \"skipped\": 0}", "files": 2121, "directories": 191, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 17.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 8}, "deselected": 0, "failures": [{"id": "tests/unit/store/test_order_machine.py::test_native_tx1_owns_complete_created_snapshot_and_detaches_nested_return", "kind": "failed", "fingerprint": "44a44c56d76bd4dd137878bcf917ad4766152fd65efa2c65dd087b11b4e1389b", "lines": ["E       TypeError: vars() argument must have __dict__ attribute", "E           trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit"]}, {"id": "tests/unit/store/test_order_machine.py::test_original_native_claim_is_one_atomic_winner_and_direct_mark_sent_cannot_bypass", "kind": "failed", "fingerprint": "44a44c56d76bd4dd137878bcf917ad4766152fd65efa2c65dd087b11b4e1389b", "lines": ["E       TypeError: vars() argument must have __dict__ attribute", "E           trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit"]}, {"id": "tests/unit/store/test_order_machine.py::test_failure_after_actual_machine_update_rolls_back_original_tx2_and_all_audits", "kind": "failed", "fingerprint": "44a44c56d76bd4dd137878bcf917ad4766152fd65efa2c65dd087b11b4e1389b", "lines": ["E       TypeError: vars() argument must have __dict__ attribute", "E           trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit"]}, {"id": "tests/unit/store/test_order_machine.py::test_real_ack_and_financial_fill_preserve_full_machine_state_and_duplicate_identity", "kind": "failed", "fingerprint": "44a44c56d76bd4dd137878bcf917ad4766152fd65efa2c65dd087b11b4e1389b", "lines": ["E       TypeError: vars() argument must have __dict__ attribute", "E           trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit"]}, {"id": "tests/unit/store/test_order_machine.py::test_native_o2_snapshot_and_reservation_release_share_original_financial_transaction", "kind": "failed", "fingerprint": "44a44c56d76bd4dd137878bcf917ad4766152fd65efa2c65dd087b11b4e1389b", "lines": ["E       TypeError: vars() argument must have __dict__ attribute", "E           trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit"]}, {"id": "tests/unit/store/test_order_machine.py::test_foreign_boot_default_reader_holds_created_and_claimed_without_reinterpretation[False]", "kind": "failed", "fingerprint": "44a44c56d76bd4dd137878bcf917ad4766152fd65efa2c65dd087b11b4e1389b", "lines": ["E       TypeError: vars() argument must have __dict__ attribute", "E           trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit"]}, {"id": "tests/unit/store/test_order_machine.py::test_foreign_boot_default_reader_holds_created_and_claimed_without_reinterpretation[True]", "kind": "failed", "fingerprint": "44a44c56d76bd4dd137878bcf917ad4766152fd65efa2c65dd087b11b4e1389b", "lines": ["E       TypeError: vars() argument must have __dict__ attribute", "E           trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit"]}, {"id": "tests/unit/store/test_order_machine.py::test_second_actual_journal_and_oms_inherit_binding_instead_of_bypassing_snapshot", "kind": "failed", "fingerprint": "44a44c56d76bd4dd137878bcf917ad4766152fd65efa2c65dd087b11b4e1389b", "lines": ["E       TypeError: vars() argument must have __dict__ attribute", "E           trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/store/test_order_machine.py::test_native_tx1_owns_complete_created_snapshot_and_detaches_nested_return
+  - failed: tests/unit/store/test_order_machine.py::test_original_native_claim_is_one_atomic_winner_and_direct_mark_sent_cannot_bypass
+  - failed: tests/unit/store/test_order_machine.py::test_failure_after_actual_machine_update_rolls_back_original_tx2_and_all_audits
+  - failed: tests/unit/store/test_order_machine.py::test_real_ack_and_financial_fill_preserve_full_machine_state_and_duplicate_identity
+  - failed: tests/unit/store/test_order_machine.py::test_native_o2_snapshot_and_reservation_release_share_original_financial_transaction
+  - failed: tests/unit/store/test_order_machine.py::test_foreign_boot_default_reader_holds_created_and_claimed_without_reinterpretation[False]
+  - failed: tests/unit/store/test_order_machine.py::test_foreign_boot_default_reader_holds_created_and_claimed_without_reinterpretation[True]
+  - failed: tests/unit/store/test_order_machine.py::test_second_actual_journal_and_oms_inherit_binding_instead_of_bypassing_snapshot
+RED P5-NATIVE-ORDER-FAILED8-51B9-X86: pytest-A: 10 finding(s)

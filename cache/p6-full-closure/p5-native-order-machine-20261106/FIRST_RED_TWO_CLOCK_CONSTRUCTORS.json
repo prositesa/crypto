@@ -1,0 +1,21 @@
+{
+  "original_file": "tests\\unit\\execution\\test_reservations_handoff.py",
+  "sha256": "bc8cf1986fc2d3e8f2b12e9d05aae72d1d7c4aaaed939282c4e3d66612175649",
+  "facts": [
+    {
+      "function": "clock_config",
+      "line": 89,
+      "expression": "ManualClock(world.inputs.now_utc_ns)",
+      "separate_constructor": true
+    },
+    {
+      "function": "handoff_rig",
+      "line": 140,
+      "expression": "ManualClock(world.inputs.now_utc_ns)",
+      "separate_constructor": true
+    }
+  ],
+  "unchanged_against_initial_source": true,
+  "production_guard": "order_machine.prepare_primary requires controller._clock is self.clock",
+  "scope": "ManualClock DATA object identity only; not kernel Clock-domain/epoch/runtime factory proof"
+}

@@ -1,0 +1,7 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/deploy/test_container_checks.py::test_source_identity_covers_every_actual_router_context_input tests/unit/deploy/test_container_checks.py::test_baked_source_identity_covers_actual_docker_copy_destinations_and_aliases tests/unit/deploy/test_container_checks.py::test_manifest_detects_changed_source_and_changed_build_artifact
+...                                                                      [100%]
+3 passed in 0.25s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-06T12:42:16.011775+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 66288, "steps": {"snapshot": {"exit": 0, "seconds": 30.1, "tail": "{\"files\": 2354, \"directories\": 192, \"skipped\": 0}", "files": 2354, "directories": 192, "skipped": 0}, "install": {"exit": 0, "seconds": 2.8, "tail": ""}, "pytest-A": {"exit": 0, "seconds": 2.3, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 3}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}

@@ -1,0 +1,1366 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_order_records.py::test_actual_engine_consumes_native_snapshot_and_closed_client_never_mints_signing tests/unit/service/test_order_records.py::test_data_boot_simulation_reopened_owner_resumes_only_created_and_never_resends_sent tests/unit/service/test_order_records.py::test_actual_owned_startup_read_keeps_loop_live_excludes_primary_and_survives_cancel tests/unit/service/test_order_records.py::test_actual_constructor_rejects_foreign_boot_without_publishing_a_primary_binding tests/unit/execution/test_engine.py::test_native_machine_submit_retains_actual_read_and_financial_work_until_physical_reap tests/unit/execution/test_engine.py::test_native_claim_full_history_stays_off_loop_and_late_commit_never_hands_off tests/unit/service/test_app.py::test_actual_service_factory_binds_native_primary_data_before_exposure_and_retires_it
+FFFFF.FFFF                                                               [100%]
+=================================== FAILURES ===================================
+_ test_actual_engine_consumes_native_snapshot_and_closed_client_never_mints_signing[False] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_engine_consumes_na0')
+claimed = False
+
+    @pytest.mark.parametrize("claimed", [False, True])
+    def test_actual_engine_consumes_native_snapshot_and_closed_client_never_mints_signing(
+        tmp_path: Path, *, claimed: bool
+    ) -> None:
+        config = settings_at(tmp_path / "settings-DATA")
+        directory = tmp_path / "native"
+        directory.mkdir(mode=0o700)
+        with native_machine_risk(directory, requested_leverage=1) as risk:
+            clock = cast("ManualClock", risk.runtime.clock)
+            clock.advance_ns(START_MONO)
+            clock.step_utc_ns(-START_MONO)
+    
+            async def run() -> None:
+                async with compose_records(config, risk) as rig:
+                    deadline = DEADLINE if claimed else START_MONO
+                    report = await rig.engine.submit(risk.world.intents[0], deadline_ns=deadline)
+                    row = await asyncio.to_thread(snapshot, rig)
+                    current = decode_order(row.current_json)
+                    assert report.order_state is OrderState.REJECTED
+                    assert report.status is (ExecStatus.RECORDED if claimed else ExecStatus.NOT_SENT)
+                    assert current.state is OrderState.REJECTED
+                    assert row.stage == "SETTLED"
+                    assert current.fills_cursor is None
+                    assert current.pre_dispatch_position is None
+                    assert row.signed_ts_ms is None
+                    assert current.sent_exchange_ms is None
+                    assert (row.claim_mono_ns is not None) is claimed
+                    assert (current.sent_mono_ns is not None) is claimed
+                    assert risk.runtime.journal.dispatch_state(rig.key) == (
+                        "OUTCOME" if claimed else "NOT_SENT"
+                    )
+                    state = risk.durable.repository.read(RiskBook.LIVE)
+                    assert state is not None
+                    assert state.ledger.items[0].phase is ReservationPhase.RELEASED
+                    assert state.ledger.items[0].retained_units == 0
+                    # The producer refuses a synchronous main-loop read, including
+                    # a copied owner; neither can turn caller DATA into a native read.
+                    with pytest.raises(ValueError, match="ORDER_RECORDS_ACTUAL_A_WORKER_REQUIRED"):
+                        rig.records.order(rig.key)
+                    copied = copy.copy(rig.records)
+                    with pytest.raises(ValueError, match="ORDER_RECORDS_NATIVE_BINDING_CHANGED"):
+                        copied.order(rig.key)
+                    with pytest.raises(ExecEngineError, match="EXEC_RESUME_AFTER_SUBMIT"):
+                        await rig.engine.resume()
+                    assert await asyncio.to_thread(snapshot, rig) == row
+    
+>           asyncio.run(run())
+
+tests/unit/service/test_order_records.py:242: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_order_records.py:209: in run
+    async with compose_records(config, risk) as rig:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_order_records.py:161: in compose_records
+    factory.bind(owner)
+src/trader/sys/service/oms_runtime.py:700: in bind
+    inputs.bind(runtime)
+src/trader/sys/service/oms_runtime.py:678: in bind
+    runtime.bind_engine(self.build_engine(runtime.native_composition()))
+src/trader/sys/service/oms_runtime.py:426: in bind_engine
+    self._orders._check()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.sys.service.order_records.NativeOrderRecords object at 0x798683a5dbe0>
+
+    def _check(self) -> None:
+        self._check_face()
+        if (
+            type(self) is not NativeOrderRecords
+            or self._machine._reader is not self
+            or self._machine._reader_token is not self._token
+            or self._machine.owner is not self._writer
+            or self._machine.boot_id != self._kernel_boot
+            or self._store._core is not self._writer
+            or self._store.clock is not self._clock
+            or self._store._closed
+            or self._financial._store._machine is not self._machine
+            or self._financial._store._original_machine is not self._machine
+            or type(self._settings.get(self._settle_key)) is not int
+            or self._settings.get(self._settle_key) != self._settle_ms
+        ):
+            raise ValueError("ORDER_RECORDS_NATIVE_BINDING_CHANGED")
+        native, engine, runtime = self._native, self._engine, self._runtime
+        if native is None or engine is None or runtime is None:
+            raise ValueError("ORDER_RECORDS_NATIVE_RUNTIME_NOT_BOUND")
+        if (
+            engine._orders is not self
+            or engine._settlement is not runtime
+            or runtime._engine is not engine
+            or runtime._orders is not self
+            or runtime._reads._pool is not self._reader_pool
+            or engine._machine_port is not self
+            or engine._writes is not self._writes
+            or engine._clock is not self._clock
+            or engine._boot_id != self._machine.boot_id
+            or native._writer is not self._writer
+            or native._oms._machine is not self._machine
+            or engine._journal is not native._journal
+            or type(engine._admission) is not NativeEntryAdmission
+            or engine._admission._repository is not self._financial.repository
+        ):
+>           raise ValueError("ORDER_RECORDS_NATIVE_BINDING_CHANGED")
+E           ValueError: ORDER_RECORDS_NATIVE_BINDING_CHANGED
+
+src/trader/sys/service/order_records.py:216: ValueError
+_ test_actual_engine_consumes_native_snapshot_and_closed_client_never_mints_signing[True] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_engine_consumes_na1')
+claimed = True
+
+    @pytest.mark.parametrize("claimed", [False, True])
+    def test_actual_engine_consumes_native_snapshot_and_closed_client_never_mints_signing(
+        tmp_path: Path, *, claimed: bool
+    ) -> None:
+        config = settings_at(tmp_path / "settings-DATA")
+        directory = tmp_path / "native"
+        directory.mkdir(mode=0o700)
+        with native_machine_risk(directory, requested_leverage=1) as risk:
+            clock = cast("ManualClock", risk.runtime.clock)
+            clock.advance_ns(START_MONO)
+            clock.step_utc_ns(-START_MONO)
+    
+            async def run() -> None:
+                async with compose_records(config, risk) as rig:
+                    deadline = DEADLINE if claimed else START_MONO
+                    report = await rig.engine.submit(risk.world.intents[0], deadline_ns=deadline)
+                    row = await asyncio.to_thread(snapshot, rig)
+                    current = decode_order(row.current_json)
+                    assert report.order_state is OrderState.REJECTED
+                    assert report.status is (ExecStatus.RECORDED if claimed else ExecStatus.NOT_SENT)
+                    assert current.state is OrderState.REJECTED
+                    assert row.stage == "SETTLED"
+                    assert current.fills_cursor is None
+                    assert current.pre_dispatch_position is None
+                    assert row.signed_ts_ms is None
+                    assert current.sent_exchange_ms is None
+                    assert (row.claim_mono_ns is not None) is claimed
+                    assert (current.sent_mono_ns is not None) is claimed
+                    assert risk.runtime.journal.dispatch_state(rig.key) == (
+                        "OUTCOME" if claimed else "NOT_SENT"
+                    )
+                    state = risk.durable.repository.read(RiskBook.LIVE)
+                    assert state is not None
+                    assert state.ledger.items[0].phase is ReservationPhase.RELEASED
+                    assert state.ledger.items[0].retained_units == 0
+                    # The producer refuses a synchronous main-loop read, including
+                    # a copied owner; neither can turn caller DATA into a native read.
+                    with pytest.raises(ValueError, match="ORDER_RECORDS_ACTUAL_A_WORKER_REQUIRED"):
+                        rig.records.order(rig.key)
+                    copied = copy.copy(rig.records)
+                    with pytest.raises(ValueError, match="ORDER_RECORDS_NATIVE_BINDING_CHANGED"):
+                        copied.order(rig.key)
+                    with pytest.raises(ExecEngineError, match="EXEC_RESUME_AFTER_SUBMIT"):
+                        await rig.engine.resume()
+                    assert await asyncio.to_thread(snapshot, rig) == row
+    
+>           asyncio.run(run())
+
+tests/unit/service/test_order_records.py:242: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_order_records.py:209: in run
+    async with compose_records(config, risk) as rig:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_order_records.py:161: in compose_records
+    factory.bind(owner)
+src/trader/sys/service/oms_runtime.py:700: in bind
+    inputs.bind(runtime)
+src/trader/sys/service/oms_runtime.py:678: in bind
+    runtime.bind_engine(self.build_engine(runtime.native_composition()))
+src/trader/sys/service/oms_runtime.py:426: in bind_engine
+    self._orders._check()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.sys.service.order_records.NativeOrderRecords object at 0x79868177c190>
+
+    def _check(self) -> None:
+        self._check_face()
+        if (
+            type(self) is not NativeOrderRecords
+            or self._machine._reader is not self
+            or self._machine._reader_token is not self._token
+            or self._machine.owner is not self._writer
+            or self._machine.boot_id != self._kernel_boot
+            or self._store._core is not self._writer
+            or self._store.clock is not self._clock
+            or self._store._closed
+            or self._financial._store._machine is not self._machine
+            or self._financial._store._original_machine is not self._machine
+            or type(self._settings.get(self._settle_key)) is not int
+            or self._settings.get(self._settle_key) != self._settle_ms
+        ):
+            raise ValueError("ORDER_RECORDS_NATIVE_BINDING_CHANGED")
+        native, engine, runtime = self._native, self._engine, self._runtime
+        if native is None or engine is None or runtime is None:
+            raise ValueError("ORDER_RECORDS_NATIVE_RUNTIME_NOT_BOUND")
+        if (
+            engine._orders is not self
+            or engine._settlement is not runtime
+            or runtime._engine is not engine
+            or runtime._orders is not self
+            or runtime._reads._pool is not self._reader_pool
+            or engine._machine_port is not self
+            or engine._writes is not self._writes
+            or engine._clock is not self._clock
+            or engine._boot_id != self._machine.boot_id
+            or native._writer is not self._writer
+            or native._oms._machine is not self._machine
+            or engine._journal is not native._journal
+            or type(engine._admission) is not NativeEntryAdmission
+            or engine._admission._repository is not self._financial.repository
+        ):
+>           raise ValueError("ORDER_RECORDS_NATIVE_BINDING_CHANGED")
+E           ValueError: ORDER_RECORDS_NATIVE_BINDING_CHANGED
+
+src/trader/sys/service/order_records.py:216: ValueError
+_ test_data_boot_simulation_reopened_owner_resumes_only_created_and_never_resends_sent[False] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_data_boot_simulation_reop0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x798683b1c050>
+claimed = False
+
+    @pytest.mark.parametrize("claimed", [False, True])
+    def test_data_boot_simulation_reopened_owner_resumes_only_created_and_never_resends_sent(  # noqa: PLR0915 -- One complete historical-DATA and actual reopened-owner witness.
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *, claimed: bool
+    ) -> None:
+        """TEST_DATA_BOOT_SIMULATION, never an actual reboot or Clock-epoch proof.
+    
+        Only manufacturing historical DATA substitutes the fixed boot observer.
+        The actual observer is restored before new constructor/startup executes.
+        No UID/peer/Clock/prod API is replaced and no effect is retried.
+        """
+        config = settings_at(tmp_path / "settings-DATA")
+        directory = tmp_path / "native"
+        directory.mkdir(mode=0o700)
+        with native_machine_risk(directory, requested_leverage=1) as risk:
+            clock = cast("ManualClock", risk.runtime.clock)
+            clock.advance_ns(START_MONO)
+            clock.step_utc_ns(-START_MONO)
+    
+            async def run() -> None:
+                kernel_boot = read_boot_id()
+                native_boot_observer = machine_module.read_boot_id
+                historical_boot = "11111111-1111-1111-1111-111111111111"
+                assert historical_boot != kernel_boot
+                with monkeypatch.context() as data_history:
+                    data_history.setattr(records_module, "read_boot_id", lambda: historical_boot)
+                    data_history.setattr(machine_module, "read_boot_id", lambda: historical_boot)
+                    async with compose_records(config, risk, boot_id=historical_boot) as first:
+                        record = await commit_created(first)
+                        if claimed:
+                            assert risk.runtime.journal.claim_sent(record)
+                        original = await asyncio.to_thread(snapshot, first)
+                assert vars(records_module)["read_boot_id"] is read_boot_id
+                assert machine_module.read_boot_id is native_boot_observer
+                assert read_boot_id() == kernel_boot
+                prior_financial = risk.durable.repository.financial_snapshot()
+                risk.runtime.close()
+                later = ExecutionStoreRuntime(
+                    ManualClock(risk.world.inputs.now_utc_ns), journal_timeout_ms=500
+                )
+                try:
+                    later.open_writer(
+                        core_database_settings(directory, busy_timeout_ms=500),
+                        wait_for_dead_holder=True,
+                    )
+                    financial = DurableRiskPublication(
+                        later.core_writer,
+                        states=(risk.world.state,),
+                        ledgers=(empty_ledger(RiskBook.LIVE),),
+                        clock_config=replace(clock_config(risk.world), clock=later.clock),
+                    )
+                    source = HandoffSource(risk.world, financial.repository)
+                    restored_risk = RiskEngine(financial.repository, source, release_sha256=RELEASE)
+                    restored = HandoffRig(later, financial, restored_risk, risk.world)
+                    assert financial.repository.financial_snapshot() == prior_financial
+                    async with compose_records(config, restored, evaluate=False) as second:
+                        reports = await second.engine.resume()
+                        assert len(reports) == 1
+                        after = await asyncio.to_thread(snapshot, second)
+                        assert after.boot_id == original.boot_id
+                        assert after.baseline_json == original.baseline_json
+                        assert after.original_horizon_mono_ns == original.original_horizon_mono_ns
+                        if claimed:
+                            assert reports[0].status is ExecStatus.UNKNOWN_OUTCOME
+                            assert after == original
+                            assert later.journal.dispatch_state(second.key) == "SENT"
+                            assert financial.repository.financial_snapshot() == prior_financial
+                        else:
+                            assert reports[0].status is ExecStatus.NOT_SENT
+                            assert reports[0].order_state is OrderState.REJECTED
+                            assert decode_order(after.current_json).state is OrderState.REJECTED
+                            assert after.claim_mono_ns is None
+                            assert after.signed_ts_ms is None
+                            assert later.journal.dispatch_state(second.key) == "NOT_SENT"
+                        assert second.records._recovery_task is None
+                        assert second.records._machine._recovery_token is None
+                        assert not source.calls
+                finally:
+                    later.close()
+    
+>           asyncio.run(run())
+
+tests/unit/service/test_order_records.py:324: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_order_records.py:271: in run
+    async with compose_records(config, risk, boot_id=historical_boot) as first:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_order_records.py:161: in compose_records
+    factory.bind(owner)
+src/trader/sys/service/oms_runtime.py:700: in bind
+    inputs.bind(runtime)
+src/trader/sys/service/oms_runtime.py:678: in bind
+    runtime.bind_engine(self.build_engine(runtime.native_composition()))
+src/trader/sys/service/oms_runtime.py:426: in bind_engine
+    self._orders._check()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.sys.service.order_records.NativeOrderRecords object at 0x798681790190>
+
+    def _check(self) -> None:
+        self._check_face()
+        if (
+            type(self) is not NativeOrderRecords
+            or self._machine._reader is not self
+            or self._machine._reader_token is not self._token
+            or self._machine.owner is not self._writer
+            or self._machine.boot_id != self._kernel_boot
+            or self._store._core is not self._writer
+            or self._store.clock is not self._clock
+            or self._store._closed
+            or self._financial._store._machine is not self._machine
+            or self._financial._store._original_machine is not self._machine
+            or type(self._settings.get(self._settle_key)) is not int
+            or self._settings.get(self._settle_key) != self._settle_ms
+        ):
+            raise ValueError("ORDER_RECORDS_NATIVE_BINDING_CHANGED")
+        native, engine, runtime = self._native, self._engine, self._runtime
+        if native is None or engine is None or runtime is None:
+            raise ValueError("ORDER_RECORDS_NATIVE_RUNTIME_NOT_BOUND")
+        if (
+            engine._orders is not self
+            or engine._settlement is not runtime
+            or runtime._engine is not engine
+            or runtime._orders is not self
+            or runtime._reads._pool is not self._reader_pool
+            or engine._machine_port is not self
+            or engine._writes is not self._writes
+            or engine._clock is not self._clock
+            or engine._boot_id != self._machine.boot_id
+            or native._writer is not self._writer
+            or native._oms._machine is not self._machine
+            or engine._journal is not native._journal
+            or type(engine._admission) is not NativeEntryAdmission
+            or engine._admission._repository is not self._financial.repository
+        ):
+>           raise ValueError("ORDER_RECORDS_NATIVE_BINDING_CHANGED")
+E           ValueError: ORDER_RECORDS_NATIVE_BINDING_CHANGED
+
+src/trader/sys/service/order_records.py:216: ValueError
+_ test_data_boot_simulation_reopened_owner_resumes_only_created_and_never_resends_sent[True] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_data_boot_simulation_reop1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x798683a50710>
+claimed = True
+
+    @pytest.mark.parametrize("claimed", [False, True])
+    def test_data_boot_simulation_reopened_owner_resumes_only_created_and_never_resends_sent(  # noqa: PLR0915 -- One complete historical-DATA and actual reopened-owner witness.
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *, claimed: bool
+    ) -> None:
+        """TEST_DATA_BOOT_SIMULATION, never an actual reboot or Clock-epoch proof.
+    
+        Only manufacturing historical DATA substitutes the fixed boot observer.
+        The actual observer is restored before new constructor/startup executes.
+        No UID/peer/Clock/prod API is replaced and no effect is retried.
+        """
+        config = settings_at(tmp_path / "settings-DATA")
+        directory = tmp_path / "native"
+        directory.mkdir(mode=0o700)
+        with native_machine_risk(directory, requested_leverage=1) as risk:
+            clock = cast("ManualClock", risk.runtime.clock)
+            clock.advance_ns(START_MONO)
+            clock.step_utc_ns(-START_MONO)
+    
+            async def run() -> None:
+                kernel_boot = read_boot_id()
+                native_boot_observer = machine_module.read_boot_id
+                historical_boot = "11111111-1111-1111-1111-111111111111"
+                assert historical_boot != kernel_boot
+                with monkeypatch.context() as data_history:
+                    data_history.setattr(records_module, "read_boot_id", lambda: historical_boot)
+                    data_history.setattr(machine_module, "read_boot_id", lambda: historical_boot)
+                    async with compose_records(config, risk, boot_id=historical_boot) as first:
+                        record = await commit_created(first)
+                        if claimed:
+                            assert risk.runtime.journal.claim_sent(record)
+                        original = await asyncio.to_thread(snapshot, first)
+                assert vars(records_module)["read_boot_id"] is read_boot_id
+                assert machine_module.read_boot_id is native_boot_observer
+                assert read_boot_id() == kernel_boot
+                prior_financial = risk.durable.repository.financial_snapshot()
+                risk.runtime.close()
+                later = ExecutionStoreRuntime(
+                    ManualClock(risk.world.inputs.now_utc_ns), journal_timeout_ms=500
+                )
+                try:
+                    later.open_writer(
+                        core_database_settings(directory, busy_timeout_ms=500),
+                        wait_for_dead_holder=True,
+                    )
+                    financial = DurableRiskPublication(
+                        later.core_writer,
+                        states=(risk.world.state,),
+                        ledgers=(empty_ledger(RiskBook.LIVE),),
+                        clock_config=replace(clock_config(risk.world), clock=later.clock),
+                    )
+                    source = HandoffSource(risk.world, financial.repository)
+                    restored_risk = RiskEngine(financial.repository, source, release_sha256=RELEASE)
+                    restored = HandoffRig(later, financial, restored_risk, risk.world)
+                    assert financial.repository.financial_snapshot() == prior_financial
+                    async with compose_records(config, restored, evaluate=False) as second:
+                        reports = await second.engine.resume()
+                        assert len(reports) == 1
+                        after = await asyncio.to_thread(snapshot, second)
+                        assert after.boot_id == original.boot_id
+                        assert after.baseline_json == original.baseline_json
+                        assert after.original_horizon_mono_ns == original.original_horizon_mono_ns
+                        if claimed:
+                            assert reports[0].status is ExecStatus.UNKNOWN_OUTCOME
+                            assert after == original
+                            assert later.journal.dispatch_state(second.key) == "SENT"
+                            assert financial.repository.financial_snapshot() == prior_financial
+                        else:
+                            assert reports[0].status is ExecStatus.NOT_SENT
+                            assert reports[0].order_state is OrderState.REJECTED
+                            assert decode_order(after.current_json).state is OrderState.REJECTED
+                            assert after.claim_mono_ns is None
+                            assert after.signed_ts_ms is None
+                            assert later.journal.dispatch_state(second.key) == "NOT_SENT"
+                        assert second.records._recovery_task is None
+                        assert second.records._machine._recovery_token is None
+                        assert not source.calls
+                finally:
+                    later.close()
+    
+>           asyncio.run(run())
+
+tests/unit/service/test_order_records.py:324: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_order_records.py:271: in run
+    async with compose_records(config, risk, boot_id=historical_boot) as first:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_order_records.py:161: in compose_records
+    factory.bind(owner)
+src/trader/sys/service/oms_runtime.py:700: in bind
+    inputs.bind(runtime)
+src/trader/sys/service/oms_runtime.py:678: in bind
+    runtime.bind_engine(self.build_engine(runtime.native_composition()))
+src/trader/sys/service/oms_runtime.py:426: in bind_engine
+    self._orders._check()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.sys.service.order_records.NativeOrderRecords object at 0x798683b1ed70>
+
+    def _check(self) -> None:
+        self._check_face()
+        if (
+            type(self) is not NativeOrderRecords
+            or self._machine._reader is not self
+            or self._machine._reader_token is not self._token
+            or self._machine.owner is not self._writer
+            or self._machine.boot_id != self._kernel_boot
+            or self._store._core is not self._writer
+            or self._store.clock is not self._clock
+            or self._store._closed
+            or self._financial._store._machine is not self._machine
+            or self._financial._store._original_machine is not self._machine
+            or type(self._settings.get(self._settle_key)) is not int
+            or self._settings.get(self._settle_key) != self._settle_ms
+        ):
+            raise ValueError("ORDER_RECORDS_NATIVE_BINDING_CHANGED")
+        native, engine, runtime = self._native, self._engine, self._runtime
+        if native is None or engine is None or runtime is None:
+            raise ValueError("ORDER_RECORDS_NATIVE_RUNTIME_NOT_BOUND")
+        if (
+            engine._orders is not self
+            or engine._settlement is not runtime
+            or runtime._engine is not engine
+            or runtime._orders is not self
+            or runtime._reads._pool is not self._reader_pool
+            or engine._machine_port is not self
+            or engine._writes is not self._writes
+            or engine._clock is not self._clock
+            or engine._boot_id != self._machine.boot_id
+            or native._writer is not self._writer
+            or native._oms._machine is not self._machine
+            or engine._journal is not native._journal
+            or type(engine._admission) is not NativeEntryAdmission
+            or engine._admission._repository is not self._financial.repository
+        ):
+>           raise ValueError("ORDER_RECORDS_NATIVE_BINDING_CHANGED")
+E           ValueError: ORDER_RECORDS_NATIVE_BINDING_CHANGED
+
+src/trader/sys/service/order_records.py:216: ValueError
+_ test_actual_owned_startup_read_keeps_loop_live_excludes_primary_and_survives_cancel _
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_owned_startup_read0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x798683b18d10>
+
+    def test_actual_owned_startup_read_keeps_loop_live_excludes_primary_and_survives_cancel(  # noqa: PLR0915 -- Keep the actual callback, cancellation and physical-reap oracles together.
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        config = settings_at(tmp_path / "settings-DATA")
+        directory = tmp_path / "native"
+        directory.mkdir(mode=0o700)
+        entered, release = Event(), Event()
+        with native_machine_risk(directory, requested_leverage=1) as risk:
+            clock = cast("ManualClock", risk.runtime.clock)
+            clock.advance_ns(START_MONO)
+            clock.step_utc_ns(-START_MONO)
+    
+            async def run() -> None:
+                async with compose_records(config, risk) as rig:
+                    await commit_created(rig)
+                    original = rig.records._machine._read_owned
+    
+                    def hold_after_actual_read(token: object, key: DispatchKey) -> object:
+                        returned = original(token, key)
+                        entered.set()
+                        assert release.wait(3)
+                        return returned
+    
+                    with monkeypatch.context() as fault:
+                        fault.setattr(rig.records._machine, "_read_owned", hold_after_actual_read)
+                        task = asyncio.create_task(rig.engine.resume())
+                        closing: asyncio.Task[None] | None = None
+                        try:
+                            assert await asyncio.to_thread(entered.wait, 3)
+                            assert not task.done()
+                            before = await asyncio.to_thread(snapshot, rig)
+                            for _ in range(5):
+                                await asyncio.sleep(0)
+                            assert not task.done()
+                            with pytest.raises(RuntimeError, match="ASYNC_OMS_EXCLUSIVE_STARTUP_HELD"):
+                                await rig.engine.submit(risk.world.intents[0], deadline_ns=DEADLINE)
+                            task.cancel()
+                            with pytest.raises(asyncio.CancelledError):
+                                await task
+                            retained_task = rig.records._recovery_task
+                            retained_token = rig.records._machine._recovery_token
+                            assert retained_task is task
+                            assert retained_token is not None
+                            closing = asyncio.create_task(rig.owner.reap())
+                            await asyncio.sleep(0)
+                            assert not closing.done()
+                            before_reap = rig.owner.physical_reaped
+                            assert not before_reap
+                            assert not risk.runtime._closed
+                            assert await asyncio.to_thread(snapshot, rig) == before
+                            release.set()
+                            await closing
+                            assert rig.owner.physical_reaped
+                            assert rig.records._recovery_task is None
+                            assert rig.records._machine._recovery_token is None
+                            assert await asyncio.to_thread(snapshot, rig) == before
+                        finally:
+                            release.set()
+                            await asyncio.gather(task, return_exceptions=True)
+                            if closing is not None:
+                                await closing
+    
+>           asyncio.run(run())
+
+tests/unit/service/test_order_records.py:389: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_order_records.py:340: in run
+    async with compose_records(config, risk) as rig:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_order_records.py:161: in compose_records
+    factory.bind(owner)
+src/trader/sys/service/oms_runtime.py:700: in bind
+    inputs.bind(runtime)
+src/trader/sys/service/oms_runtime.py:678: in bind
+    runtime.bind_engine(self.build_engine(runtime.native_composition()))
+src/trader/sys/service/oms_runtime.py:426: in bind_engine
+    self._orders._check()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.sys.service.order_records.NativeOrderRecords object at 0x7986817d5cd0>
+
+    def _check(self) -> None:
+        self._check_face()
+        if (
+            type(self) is not NativeOrderRecords
+            or self._machine._reader is not self
+            or self._machine._reader_token is not self._token
+            or self._machine.owner is not self._writer
+            or self._machine.boot_id != self._kernel_boot
+            or self._store._core is not self._writer
+            or self._store.clock is not self._clock
+            or self._store._closed
+            or self._financial._store._machine is not self._machine
+            or self._financial._store._original_machine is not self._machine
+            or type(self._settings.get(self._settle_key)) is not int
+            or self._settings.get(self._settle_key) != self._settle_ms
+        ):
+            raise ValueError("ORDER_RECORDS_NATIVE_BINDING_CHANGED")
+        native, engine, runtime = self._native, self._engine, self._runtime
+        if native is None or engine is None or runtime is None:
+            raise ValueError("ORDER_RECORDS_NATIVE_RUNTIME_NOT_BOUND")
+        if (
+            engine._orders is not self
+            or engine._settlement is not runtime
+            or runtime._engine is not engine
+            or runtime._orders is not self
+            or runtime._reads._pool is not self._reader_pool
+            or engine._machine_port is not self
+            or engine._writes is not self._writes
+            or engine._clock is not self._clock
+            or engine._boot_id != self._machine.boot_id
+            or native._writer is not self._writer
+            or native._oms._machine is not self._machine
+            or engine._journal is not native._journal
+            or type(engine._admission) is not NativeEntryAdmission
+            or engine._admission._repository is not self._financial.repository
+        ):
+>           raise ValueError("ORDER_RECORDS_NATIVE_BINDING_CHANGED")
+E           ValueError: ORDER_RECORDS_NATIVE_BINDING_CHANGED
+
+src/trader/sys/service/order_records.py:216: ValueError
+_ test_native_machine_submit_retains_actual_read_and_financial_work_until_physical_reap _
+
+tmp_path = PosixPath('/scratch/basetemp/test_native_machine_submit_ret0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x798681804050>
+
+    def test_native_machine_submit_retains_actual_read_and_financial_work_until_physical_reap(  # noqa: PLR0915 -- One whole public-Engine native callback/cleanup witness.
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        from tests.unit.service.test_app import settings_at  # noqa: PLC0415 -- New actual composition fixture only.
+        from tests.unit.service.test_order_records import compose_records, snapshot  # noqa: PLC0415
+        from tests.unit.store.test_order_machine import native_machine_risk  # noqa: PLC0415
+    
+        config = settings_at(tmp_path / "settings-DATA")
+        directory = tmp_path / "native"
+        directory.mkdir(mode=0o700)
+        entered, release = Event(), Event()
+        with native_machine_risk(directory, requested_leverage=1) as risk:
+            clock = cast("ManualClock", risk.runtime.clock)
+            clock.advance_ns(START_MONO)
+            clock.step_utc_ns(-START_MONO)
+    
+            async def run() -> None:
+                async with compose_records(config, risk) as current:
+                    original = current.records._machine._read_owned
+    
+                    def hold_after_native_read(token: object, key: DispatchKey) -> OrderRecord:
+                        returned = original(token, key)
+                        entered.set()
+                        assert release.wait(3)
+                        return returned
+    
+                    with monkeypatch.context() as fault:
+                        fault.setattr(current.records._machine, "_read_owned", hold_after_native_read)
+                        task = asyncio.create_task(
+                            current.engine.submit(risk.world.intents[0], deadline_ns=DEADLINE)
+                        )
+                        closing: asyncio.Task[None] | None = None
+                        try:
+                            assert await asyncio.to_thread(entered.wait, 3)
+                            before = await asyncio.to_thread(snapshot, current)
+                            assert before.stage == "CLAIMED"
+                            assert before.claim_mono_ns == START_MONO
+                            assert before.signed_ts_ms is None
+                            assert not task.done()
+                            progress = []
+                            for tick in range(5):
+                                await asyncio.sleep(0)
+                                progress.append(tick)
+                            assert progress == list(range(5))
+                            assert not task.done()
+                            assert not risk.durable.repository._entry_leases
+                            closing = asyncio.create_task(current.owner.reap())
+                            await asyncio.sleep(0)
+                            assert not closing.done()
+                            before_reap = current.owner.physical_reaped
+                            assert not before_reap
+                            assert not risk.runtime._closed
+                            release.set()
+                            report = await task
+                            assert report.status is ExecStatus.RECORDED
+                            assert report.order_state is OrderState.REJECTED
+                            await closing
+                            assert current.owner.physical_reaped
+                            assert not risk.runtime._closed
+                            after = await asyncio.to_thread(snapshot, current)
+                            assert after.stage == "SETTLED"
+                            assert after.signed_ts_ms is None
+                            assert after.current_json != before.current_json
+                            financial = risk.durable.repository.read(RiskBook.LIVE)
+                            assert financial is not None
+                            assert financial.ledger.items[0].phase is ReservationPhase.RELEASED
+                        finally:
+                            release.set()
+                            await asyncio.gather(task, return_exceptions=True)
+                            if closing is not None:
+                                await closing
+    
+>           asyncio.run(run())
+
+tests/unit/execution/test_engine.py:1092: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/execution/test_engine.py:1037: in run
+    async with compose_records(config, risk) as current:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_order_records.py:161: in compose_records
+    factory.bind(owner)
+src/trader/sys/service/oms_runtime.py:700: in bind
+    inputs.bind(runtime)
+src/trader/sys/service/oms_runtime.py:678: in bind
+    runtime.bind_engine(self.build_engine(runtime.native_composition()))
+src/trader/sys/service/oms_runtime.py:426: in bind_engine
+    self._orders._check()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.sys.service.order_records.NativeOrderRecords object at 0x798683b1aad0>
+
+    def _check(self) -> None:
+        self._check_face()
+        if (
+            type(self) is not NativeOrderRecords
+            or self._machine._reader is not self
+            or self._machine._reader_token is not self._token
+            or self._machine.owner is not self._writer
+            or self._machine.boot_id != self._kernel_boot
+            or self._store._core is not self._writer
+            or self._store.clock is not self._clock
+            or self._store._closed
+            or self._financial._store._machine is not self._machine
+            or self._financial._store._original_machine is not self._machine
+            or type(self._settings.get(self._settle_key)) is not int
+            or self._settings.get(self._settle_key) != self._settle_ms
+        ):
+            raise ValueError("ORDER_RECORDS_NATIVE_BINDING_CHANGED")
+        native, engine, runtime = self._native, self._engine, self._runtime
+        if native is None or engine is None or runtime is None:
+            raise ValueError("ORDER_RECORDS_NATIVE_RUNTIME_NOT_BOUND")
+        if (
+            engine._orders is not self
+            or engine._settlement is not runtime
+            or runtime._engine is not engine
+            or runtime._orders is not self
+            or runtime._reads._pool is not self._reader_pool
+            or engine._machine_port is not self
+            or engine._writes is not self._writes
+            or engine._clock is not self._clock
+            or engine._boot_id != self._machine.boot_id
+            or native._writer is not self._writer
+            or native._oms._machine is not self._machine
+            or engine._journal is not native._journal
+            or type(engine._admission) is not NativeEntryAdmission
+            or engine._admission._repository is not self._financial.repository
+        ):
+>           raise ValueError("ORDER_RECORDS_NATIVE_BINDING_CHANGED")
+E           ValueError: ORDER_RECORDS_NATIVE_BINDING_CHANGED
+
+src/trader/sys/service/order_records.py:216: ValueError
+_ test_native_claim_full_history_stays_off_loop_and_late_commit_never_hands_off[False] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_native_claim_full_history0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x798681804850>
+late = False
+
+    @pytest.mark.parametrize("late", [False, True])
+    def test_native_claim_full_history_stays_off_loop_and_late_commit_never_hands_off(  # noqa: PLR0915 -- Whole actual callback/timeout/reap witness.
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, late: bool
+    ) -> None:
+        from tests.unit.service.test_app import settings_at  # noqa: PLC0415
+        from tests.unit.service.test_order_records import compose_records  # noqa: PLC0415
+        from tests.unit.store.test_order_machine import native_machine_risk  # noqa: PLC0415
+        from trader.store.connection import WriterConnection  # noqa: PLC0415
+        from trader.store.repos.models import OrderMachineRow  # noqa: PLC0415
+    
+        config = settings_at(tmp_path / "settings-DATA")
+        directory = tmp_path / "native"
+        directory.mkdir(mode=0o700)
+        entered, release = Event(), Event()
+        with native_machine_risk(directory, requested_leverage=1) as risk:
+            clock = cast("ManualClock", risk.runtime.clock)
+            clock.advance_ns(START_MONO)
+            clock.step_utc_ns(-START_MONO)
+    
+            async def run() -> None:  # noqa: PLR0915 -- Keep actual ownership/cleanup barriers in one scope.
+                async with compose_records(config, risk) as current:
+                    original = current.records._machine._stored_history
+    
+                    def hold_verified_history(
+                        writer: WriterConnection, key: DispatchKey
+                    ) -> tuple[OrderMachineRow, OrderRecord, OrderRecord]:
+                        result = original(writer, key)
+                        if current.owner._claims.uncollected:
+                            entered.set()
+                            assert release.wait(3)
+                        return result
+    
+                    with monkeypatch.context() as fault:
+                        fault.setattr(
+                            current.records._machine, "_stored_history", hold_verified_history
+                        )
+                        task = asyncio.create_task(
+                            current.engine.submit(risk.world.intents[0], deadline_ns=DEADLINE)
+                        )
+                        closing: asyncio.Task[None] | None = None
+                        try:
+                            assert await asyncio.to_thread(entered.wait, 3)
+                            progress = []
+                            for tick in range(5):
+                                await asyncio.sleep(0)
+                                progress.append(tick)
+                            assert progress == list(range(5))
+                            assert not task.done()
+                            assert current.owner._claims.pending
+                            assert not risk.runtime._closed
+                            if late:
+                                report = await task
+                                assert report.status is ExecStatus.UNKNOWN_OUTCOME
+                                assert current.owner._claims.pending
+                                assert current.records._data._reply is None
+                                closing = asyncio.create_task(current.owner.reap())
+                                await asyncio.sleep(0)
+                                assert not closing.done()
+                                assert not risk.runtime._closed
+                            release.set()
+                            if not late:
+                                report = await task
+                                assert report.status is ExecStatus.RECORDED
+                                assert report.order_state is OrderState.REJECTED
+                            if closing is not None:
+                                await closing
+                            row = await asyncio.to_thread(
+                                risk.runtime.journal.owner.call,
+                                lambda writer: load_row(
+                                    writer, OrderMachineRow, (key_text(current.key),), clock
+                                ),
+                            )
+                            assert row is not None
+                            assert row.claim_mono_ns == START_MONO
+                            assert row.signed_ts_ms is None
+                            assert row.stage == ("CLAIMED" if late else "SETTLED")
+                            if late:
+                                assert current.records._data._reply is None
+                                assert current.owner.physical_reaped
+                                assert not risk.runtime._closed
+                        finally:
+                            release.set()
+                            await asyncio.gather(task, return_exceptions=True)
+                            if closing is not None:
+                                await closing
+    
+>           asyncio.run(run())
+
+tests/unit/execution/test_engine.py:1181: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/execution/test_engine.py:1115: in run
+    async with compose_records(config, risk) as current:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_order_records.py:161: in compose_records
+    factory.bind(owner)
+src/trader/sys/service/oms_runtime.py:700: in bind
+    inputs.bind(runtime)
+src/trader/sys/service/oms_runtime.py:678: in bind
+    runtime.bind_engine(self.build_engine(runtime.native_composition()))
+src/trader/sys/service/oms_runtime.py:426: in bind_engine
+    self._orders._check()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.sys.service.order_records.NativeOrderRecords object at 0x7986818347c0>
+
+    def _check(self) -> None:
+        self._check_face()
+        if (
+            type(self) is not NativeOrderRecords
+            or self._machine._reader is not self
+            or self._machine._reader_token is not self._token
+            or self._machine.owner is not self._writer
+            or self._machine.boot_id != self._kernel_boot
+            or self._store._core is not self._writer
+            or self._store.clock is not self._clock
+            or self._store._closed
+            or self._financial._store._machine is not self._machine
+            or self._financial._store._original_machine is not self._machine
+            or type(self._settings.get(self._settle_key)) is not int
+            or self._settings.get(self._settle_key) != self._settle_ms
+        ):
+            raise ValueError("ORDER_RECORDS_NATIVE_BINDING_CHANGED")
+        native, engine, runtime = self._native, self._engine, self._runtime
+        if native is None or engine is None or runtime is None:
+            raise ValueError("ORDER_RECORDS_NATIVE_RUNTIME_NOT_BOUND")
+        if (
+            engine._orders is not self
+            or engine._settlement is not runtime
+            or runtime._engine is not engine
+            or runtime._orders is not self
+            or runtime._reads._pool is not self._reader_pool
+            or engine._machine_port is not self
+            or engine._writes is not self._writes
+            or engine._clock is not self._clock
+            or engine._boot_id != self._machine.boot_id
+            or native._writer is not self._writer
+            or native._oms._machine is not self._machine
+            or engine._journal is not native._journal
+            or type(engine._admission) is not NativeEntryAdmission
+            or engine._admission._repository is not self._financial.repository
+        ):
+>           raise ValueError("ORDER_RECORDS_NATIVE_BINDING_CHANGED")
+E           ValueError: ORDER_RECORDS_NATIVE_BINDING_CHANGED
+
+src/trader/sys/service/order_records.py:216: ValueError
+_ test_native_claim_full_history_stays_off_loop_and_late_commit_never_hands_off[True] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_native_claim_full_history1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7986817b2990>
+late = True
+
+    @pytest.mark.parametrize("late", [False, True])
+    def test_native_claim_full_history_stays_off_loop_and_late_commit_never_hands_off(  # noqa: PLR0915 -- Whole actual callback/timeout/reap witness.
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, late: bool
+    ) -> None:
+        from tests.unit.service.test_app import settings_at  # noqa: PLC0415
+        from tests.unit.service.test_order_records import compose_records  # noqa: PLC0415
+        from tests.unit.store.test_order_machine import native_machine_risk  # noqa: PLC0415
+        from trader.store.connection import WriterConnection  # noqa: PLC0415
+        from trader.store.repos.models import OrderMachineRow  # noqa: PLC0415
+    
+        config = settings_at(tmp_path / "settings-DATA")
+        directory = tmp_path / "native"
+        directory.mkdir(mode=0o700)
+        entered, release = Event(), Event()
+        with native_machine_risk(directory, requested_leverage=1) as risk:
+            clock = cast("ManualClock", risk.runtime.clock)
+            clock.advance_ns(START_MONO)
+            clock.step_utc_ns(-START_MONO)
+    
+            async def run() -> None:  # noqa: PLR0915 -- Keep actual ownership/cleanup barriers in one scope.
+                async with compose_records(config, risk) as current:
+                    original = current.records._machine._stored_history
+    
+                    def hold_verified_history(
+                        writer: WriterConnection, key: DispatchKey
+                    ) -> tuple[OrderMachineRow, OrderRecord, OrderRecord]:
+                        result = original(writer, key)
+                        if current.owner._claims.uncollected:
+                            entered.set()
+                            assert release.wait(3)
+                        return result
+    
+                    with monkeypatch.context() as fault:
+                        fault.setattr(
+                            current.records._machine, "_stored_history", hold_verified_history
+                        )
+                        task = asyncio.create_task(
+                            current.engine.submit(risk.world.intents[0], deadline_ns=DEADLINE)
+                        )
+                        closing: asyncio.Task[None] | None = None
+                        try:
+                            assert await asyncio.to_thread(entered.wait, 3)
+                            progress = []
+                            for tick in range(5):
+                                await asyncio.sleep(0)
+                                progress.append(tick)
+                            assert progress == list(range(5))
+                            assert not task.done()
+                            assert current.owner._claims.pending
+                            assert not risk.runtime._closed
+                            if late:
+                                report = await task
+                                assert report.status is ExecStatus.UNKNOWN_OUTCOME
+                                assert current.owner._claims.pending
+                                assert current.records._data._reply is None
+                                closing = asyncio.create_task(current.owner.reap())
+                                await asyncio.sleep(0)
+                                assert not closing.done()
+                                assert not risk.runtime._closed
+                            release.set()
+                            if not late:
+                                report = await task
+                                assert report.status is ExecStatus.RECORDED
+                                assert report.order_state is OrderState.REJECTED
+                            if closing is not None:
+                                await closing
+                            row = await asyncio.to_thread(
+                                risk.runtime.journal.owner.call,
+                                lambda writer: load_row(
+                                    writer, OrderMachineRow, (key_text(current.key),), clock
+                                ),
+                            )
+                            assert row is not None
+                            assert row.claim_mono_ns == START_MONO
+                            assert row.signed_ts_ms is None
+                            assert row.stage == ("CLAIMED" if late else "SETTLED")
+                            if late:
+                                assert current.records._data._reply is None
+                                assert current.owner.physical_reaped
+                                assert not risk.runtime._closed
+                        finally:
+                            release.set()
+                            await asyncio.gather(task, return_exceptions=True)
+                            if closing is not None:
+                                await closing
+    
+>           asyncio.run(run())
+
+tests/unit/execution/test_engine.py:1181: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/execution/test_engine.py:1115: in run
+    async with compose_records(config, risk) as current:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_order_records.py:161: in compose_records
+    factory.bind(owner)
+src/trader/sys/service/oms_runtime.py:700: in bind
+    inputs.bind(runtime)
+src/trader/sys/service/oms_runtime.py:678: in bind
+    runtime.bind_engine(self.build_engine(runtime.native_composition()))
+src/trader/sys/service/oms_runtime.py:426: in bind_engine
+    self._orders._check()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.sys.service.order_records.NativeOrderRecords object at 0x798681807050>
+
+    def _check(self) -> None:
+        self._check_face()
+        if (
+            type(self) is not NativeOrderRecords
+            or self._machine._reader is not self
+            or self._machine._reader_token is not self._token
+            or self._machine.owner is not self._writer
+            or self._machine.boot_id != self._kernel_boot
+            or self._store._core is not self._writer
+            or self._store.clock is not self._clock
+            or self._store._closed
+            or self._financial._store._machine is not self._machine
+            or self._financial._store._original_machine is not self._machine
+            or type(self._settings.get(self._settle_key)) is not int
+            or self._settings.get(self._settle_key) != self._settle_ms
+        ):
+            raise ValueError("ORDER_RECORDS_NATIVE_BINDING_CHANGED")
+        native, engine, runtime = self._native, self._engine, self._runtime
+        if native is None or engine is None or runtime is None:
+            raise ValueError("ORDER_RECORDS_NATIVE_RUNTIME_NOT_BOUND")
+        if (
+            engine._orders is not self
+            or engine._settlement is not runtime
+            or runtime._engine is not engine
+            or runtime._orders is not self
+            or runtime._reads._pool is not self._reader_pool
+            or engine._machine_port is not self
+            or engine._writes is not self._writes
+            or engine._clock is not self._clock
+            or engine._boot_id != self._machine.boot_id
+            or native._writer is not self._writer
+            or native._oms._machine is not self._machine
+            or engine._journal is not native._journal
+            or type(engine._admission) is not NativeEntryAdmission
+            or engine._admission._repository is not self._financial.repository
+        ):
+>           raise ValueError("ORDER_RECORDS_NATIVE_BINDING_CHANGED")
+E           ValueError: ORDER_RECORDS_NATIVE_BINDING_CHANGED
+
+src/trader/sys/service/order_records.py:216: ValueError
+_ test_actual_service_factory_binds_native_primary_data_before_exposure_and_retires_it _
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_service_factory_bi0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7986818a1040>
+
+    def test_actual_service_factory_binds_native_primary_data_before_exposure_and_retires_it(  # noqa: PLR0915 -- Whole service startup/physical-retirement witness; no readiness claim.
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        from tests.unit.execution.test_engine import BOUNDS  # noqa: PLC0415
+        from trader.adapters.base.sbox_client import SignedVenueClient  # noqa: PLC0415 -- Actual closed native client, no fake peer/admission.
+        from trader.adapters.binance.trade_face import BinanceTradeFace  # noqa: PLC0415
+        from trader.store.repos.order_machine import OrderMachineError, registered_machine  # noqa: PLC0415
+        from trader.sys.power.boot import read_boot_id  # noqa: PLC0415
+        from trader.sys.service.order_records import NativeOrderRecords  # noqa: PLC0415
+        from trader.sys.service.production_ports import StoreDispatchContexts  # noqa: PLC0415
+    
+        config = settings_at(tmp_path)
+        world = live_world()
+        clock = ManualClock(world.inputs.now_utc_ns)
+        store = ExecutionStoreRuntime(clock, journal_timeout_ms=500)
+        sources: list[NativeOrderRecords] = []
+        engines: list[ExecEngine] = []
+        worker_ids: list[int] = []
+        main_thread = get_ident()
+    
+        def open_inputs(settings: Settings, actual: ExecutionStoreRuntime) -> ExecutionInputs:
+            assert settings is config
+            assert actual is store
+            worker_ids.append(get_ident())
+            financial = DurableRiskPublication(
+                actual.core_writer,
+                states=(world.state,),
+                ledgers=(empty_ledger(RiskBook.LIVE),),
+                clock_config=replace(clock_config(world), clock=actual.clock),
+            )
+            risk = RiskEngine(
+                financial.repository, HandoffSource(world, financial.repository), release_sha256=RELEASE
+            )
+            admission = NativeEntryAdmission(
+                actual, risk, NativeEntryPublication(risk, financial, actual.intents)
+            )
+            intent = world.intents[0]
+            scope = VenueScope(book=intent.book, venue_id=venue_of(intent.venue), segment=intent.venue)
+            boot = read_boot_id()
+            face = BinanceTradeFace(
+                scope,
+                clock,
+                rows=WRITE_TABLE,
+                gate=SignedVenueClient(clock, profile_source=None, live_lock=None),
+                registry=None,
+                contexts=StoreDispatchContexts(actual.journal, boot_id=boot, bounds=BOUNDS),
+                rates=None,
+            )
+            source = NativeOrderRecords(settings, actual, financial, face, boot_id=boot)
+            sources.append(source)
+            fixture = HandoffRig(actual, financial, risk, world)
+    
+            def build(native: OmsRuntime) -> ExecEngine:
+                engine = ExecEngine(
+                    clock=clock,
+                    journal=actual.journal,
+                    writes=face,
+                    rows=WRITE_TABLE,
+                    admission=admission,
+                    plans=NativePlans(fixture),
+                    uncertainty=Uncertainty(),
+                    orders=source,
+                    oms=native._oms,
+                    outcomes=native._publication,
+                    occupancy=Vacant(),
+                    intake=IntentIntake(risk),
+                    timing=TIMING,
+                    boot_id=boot,
+                )
+                engines.append(engine)
+                return engine
+    
+            return ExecutionInputs(financial, build)
+    
+        ports = replace(
+            make_ports([], clock=clock), store=store, execution=ExecutionFactory(open_inputs)
+        )
+        stop = asyncio.Event()
+        original = app.Heartbeat.write
+    
+        def stop_after_actual_heartbeat(beat: app.Heartbeat, sample: CoreHealth) -> None:
+            original(beat, sample)
+            assert len(sources) == len(engines) == 1
+            assert engines[0]._orders is sources[0]
+            assert engines[0]._machine_port is sources[0]
+            from trader.execution.oms import OMS  # noqa: PLC0415
+            from trader.store.journal_db import DbJournal  # noqa: PLC0415
+    
+            assert type(engines[0]._journal) is DbJournal
+            assert type(engines[0]._oms) is OMS
+            assert engines[0]._journal._machine_owner() is sources[0]._machine
+            assert engines[0]._oms._machine_owner() is sources[0]._machine
+            assert not engines[0]._submitted
+            stop.set()
+    
+        monkeypatch.setattr(app.Heartbeat, "write", stop_after_actual_heartbeat)
+>       assert asyncio.run(app.run_service(config, ports, stop=stop)) == 0
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/service/test_app.py:834: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+src/trader/sys/service/app.py:495: in run_service
+    await _start_execution(settings, ports, resources)
+src/trader/sys/service/app.py:446: in _start_execution
+    inputs.bind(execution)
+src/trader/sys/service/oms_runtime.py:700: in bind
+    inputs.bind(runtime)
+src/trader/sys/service/oms_runtime.py:678: in bind
+    runtime.bind_engine(self.build_engine(runtime.native_composition()))
+src/trader/sys/service/oms_runtime.py:426: in bind_engine
+    self._orders._check()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.sys.service.order_records.NativeOrderRecords object at 0x79868185cf50>
+
+    def _check(self) -> None:
+        self._check_face()
+        if (
+            type(self) is not NativeOrderRecords
+            or self._machine._reader is not self
+            or self._machine._reader_token is not self._token
+            or self._machine.owner is not self._writer
+            or self._machine.boot_id != self._kernel_boot
+            or self._store._core is not self._writer
+            or self._store.clock is not self._clock
+            or self._store._closed
+            or self._financial._store._machine is not self._machine
+            or self._financial._store._original_machine is not self._machine
+            or type(self._settings.get(self._settle_key)) is not int
+            or self._settings.get(self._settle_key) != self._settle_ms
+        ):
+            raise ValueError("ORDER_RECORDS_NATIVE_BINDING_CHANGED")
+        native, engine, runtime = self._native, self._engine, self._runtime
+        if native is None or engine is None or runtime is None:
+            raise ValueError("ORDER_RECORDS_NATIVE_RUNTIME_NOT_BOUND")
+        if (
+            engine._orders is not self
+            or engine._settlement is not runtime
+            or runtime._engine is not engine
+            or runtime._orders is not self
+            or runtime._reads._pool is not self._reader_pool
+            or engine._machine_port is not self
+            or engine._writes is not self._writes
+            or engine._clock is not self._clock
+            or engine._boot_id != self._machine.boot_id
+            or native._writer is not self._writer
+            or native._oms._machine is not self._machine
+            or engine._journal is not native._journal
+            or type(engine._admission) is not NativeEntryAdmission
+            or engine._admission._repository is not self._financial.repository
+        ):
+>           raise ValueError("ORDER_RECORDS_NATIVE_BINDING_CHANGED")
+E           ValueError: ORDER_RECORDS_NATIVE_BINDING_CHANGED
+
+src/trader/sys/service/order_records.py:216: ValueError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_order_records.py::test_actual_engine_consumes_native_snapshot_and_closed_client_never_mints_signing[False]
+FAILED tests/unit/service/test_order_records.py::test_actual_engine_consumes_native_snapshot_and_closed_client_never_mints_signing[True]
+FAILED tests/unit/service/test_order_records.py::test_data_boot_simulation_reopened_owner_resumes_only_created_and_never_resends_sent[False]
+FAILED tests/unit/service/test_order_records.py::test_data_boot_simulation_reopened_owner_resumes_only_created_and_never_resends_sent[True]
+FAILED tests/unit/service/test_order_records.py::test_actual_owned_startup_read_keeps_loop_live_excludes_primary_and_survives_cancel
+FAILED tests/unit/execution/test_engine.py::test_native_machine_submit_retains_actual_read_and_financial_work_until_physical_reap
+FAILED tests/unit/execution/test_engine.py::test_native_claim_full_history_stays_off_loop_and_late_commit_never_hands_off[False]
+FAILED tests/unit/execution/test_engine.py::test_native_claim_full_history_stays_off_loop_and_late_commit_never_hands_off[True]
+FAILED tests/unit/service/test_app.py::test_actual_service_factory_binds_native_primary_data_before_exposure_and_retires_it
+9 failed, 1 passed in 19.27s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-06T12:58:02.625258+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 174624, "steps": {"snapshot": {"exit": 0, "seconds": 25.0, "tail": "{\"files\": 2121, \"directories\": 191, \"skipped\": 0}", "files": 2121, "directories": 191, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 21.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 9, "passed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_order_records.py::test_actual_engine_consumes_native_snapshot_and_closed_client_never_mints_signing[False]", "kind": "failed", "fingerprint": "7fbebed086e1b2e1e2594fff4a497bc9641ff799485db2c28c72252c59e7e13a", "lines": ["E           ValueError: ORDER_RECORDS_NATIVE_BINDING_CHANGED"]}, {"id": "tests/unit/service/test_order_records.py::test_actual_engine_consumes_native_snapshot_and_closed_client_never_mints_signing[True]", "kind": "failed", "fingerprint": "7fbebed086e1b2e1e2594fff4a497bc9641ff799485db2c28c72252c59e7e13a", "lines": ["E           ValueError: ORDER_RECORDS_NATIVE_BINDING_CHANGED"]}, {"id": "tests/unit/service/test_order_records.py::test_data_boot_simulation_reopened_owner_resumes_only_created_and_never_resends_sent[False]", "kind": "failed", "fingerprint": "7fbebed086e1b2e1e2594fff4a497bc9641ff799485db2c28c72252c59e7e13a", "lines": ["E           ValueError: ORDER_RECORDS_NATIVE_BINDING_CHANGED"]}, {"id": "tests/unit/service/test_order_records.py::test_data_boot_simulation_reopened_owner_resumes_only_created_and_never_resends_sent[True]", "kind": "failed", "fingerprint": "7fbebed086e1b2e1e2594fff4a497bc9641ff799485db2c28c72252c59e7e13a", "lines": ["E           ValueError: ORDER_RECORDS_NATIVE_BINDING_CHANGED"]}, {"id": "tests/unit/service/test_order_records.py::test_actual_owned_startup_read_keeps_loop_live_excludes_primary_and_survives_cancel", "kind": "failed", "fingerprint": "7fbebed086e1b2e1e2594fff4a497bc9641ff799485db2c28c72252c59e7e13a", "lines": ["E           ValueError: ORDER_RECORDS_NATIVE_BINDING_CHANGED"]}, {"id": "tests/unit/execution/test_engine.py::test_native_machine_submit_retains_actual_read_and_financial_work_until_physical_reap", "kind": "failed", "fingerprint": "7fbebed086e1b2e1e2594fff4a497bc9641ff799485db2c28c72252c59e7e13a", "lines": ["E           ValueError: ORDER_RECORDS_NATIVE_BINDING_CHANGED"]}, {"id": "tests/unit/execution/test_engine.py::test_native_claim_full_history_stays_off_loop_and_late_commit_never_hands_off[False]", "kind": "failed", "fingerprint": "7fbebed086e1b2e1e2594fff4a497bc9641ff799485db2c28c72252c59e7e13a", "lines": ["E           ValueError: ORDER_RECORDS_NATIVE_BINDING_CHANGED"]}, {"id": "tests/unit/execution/test_engine.py::test_native_claim_full_history_stays_off_loop_and_late_commit_never_hands_off[True]", "kind": "failed", "fingerprint": "7fbebed086e1b2e1e2594fff4a497bc9641ff799485db2c28c72252c59e7e13a", "lines": ["E           ValueError: ORDER_RECORDS_NATIVE_BINDING_CHANGED"]}, {"id": "tests/unit/service/test_app.py::test_actual_service_factory_binds_native_primary_data_before_exposure_and_retires_it", "kind": "failed", "fingerprint": "7fbebed086e1b2e1e2594fff4a497bc9641ff799485db2c28c72252c59e7e13a", "lines": ["E           ValueError: ORDER_RECORDS_NATIVE_BINDING_CHANGED"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/service/test_order_records.py::test_actual_engine_consumes_native_snapshot_and_closed_client_never_mints_signing[False]
+  - failed: tests/unit/service/test_order_records.py::test_actual_engine_consumes_native_snapshot_and_closed_client_never_mints_signing[True]
+  - failed: tests/unit/service/test_order_records.py::test_data_boot_simulation_reopened_owner_resumes_only_created_and_never_resends_sent[False]
+  - failed: tests/unit/service/test_order_records.py::test_data_boot_simulation_reopened_owner_resumes_only_created_and_never_resends_sent[True]
+  - failed: tests/unit/service/test_order_records.py::test_actual_owned_startup_read_keeps_loop_live_excludes_primary_and_survives_cancel
+  - failed: tests/unit/execution/test_engine.py::test_native_machine_submit_retains_actual_read_and_financial_work_until_physical_reap
+  - failed: tests/unit/execution/test_engine.py::test_native_claim_full_history_stays_off_loop_and_late_commit_never_hands_off[False]
+  - failed: tests/unit/execution/test_engine.py::test_native_claim_full_history_stays_off_loop_and_late_commit_never_hands_off[True]
+  - failed: tests/unit/service/test_app.py::test_actual_service_factory_binds_native_primary_data_before_exposure_and_retires_it
+RED P5-NATIVE-ORDER-SERVICE10-6C7320779-X86: pytest-A: 10 finding(s)

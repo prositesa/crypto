@@ -1,0 +1,124 @@
+{
+ "label": "P5-NATIVE-ORDER-FIRST9-7B196F-X86",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "failed: tests/unit/store/test_order_machine.py::test_native_tx1_owns_complete_created_snapshot_and_detaches_nested_return",
+  "failed: tests/unit/store/test_order_machine.py::test_original_native_claim_is_one_atomic_winner_and_direct_mark_sent_cannot_bypass",
+  "failed: tests/unit/store/test_order_machine.py::test_failure_after_actual_machine_update_rolls_back_original_tx2_and_all_audits",
+  "failed: tests/unit/store/test_order_machine.py::test_real_ack_and_financial_fill_preserve_full_machine_state_and_duplicate_identity",
+  "failed: tests/unit/store/test_order_machine.py::test_native_o2_snapshot_and_reservation_release_share_original_financial_transaction",
+  "failed: tests/unit/store/test_order_machine.py::test_foreign_boot_default_reader_holds_created_and_claimed_without_reinterpretation[False]",
+  "failed: tests/unit/store/test_order_machine.py::test_foreign_boot_default_reader_holds_created_and_claimed_without_reinterpretation[True]",
+  "failed: tests/unit/store/test_order_machine.py::test_second_actual_journal_and_oms_inherit_binding_instead_of_bypassing_snapshot"
+ ],
+ "started_utc": "2026-11-06T12:42:44.666075+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 146460,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 25.9,
+   "tail": "{\"files\": 2121, \"directories\": 191, \"skipped\": 0}",
+   "files": 2121,
+   "directories": 191,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 19.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 8,
+     "passed": 2
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/store/test_order_machine.py::test_native_tx1_owns_complete_created_snapshot_and_detaches_nested_return",
+      "kind": "failed",
+      "fingerprint": "e28b8970695d2537c078cfe343c825b15ba1a4d8c8d8f4f530b054f5f578bd26",
+      "lines": [
+       "E           trader.store.repos.order_machine.OrderMachineError: ORDER_MACHINE_ORIGINAL_PRIMARY_BINDING_REQUIRED",
+       "E           trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit"
+      ]
+     },
+     {
+      "id": "tests/unit/store/test_order_machine.py::test_original_native_claim_is_one_atomic_winner_and_direct_mark_sent_cannot_bypass",
+      "kind": "failed",
+      "fingerprint": "e28b8970695d2537c078cfe343c825b15ba1a4d8c8d8f4f530b054f5f578bd26",
+      "lines": [
+       "E           trader.store.repos.order_machine.OrderMachineError: ORDER_MACHINE_ORIGINAL_PRIMARY_BINDING_REQUIRED",
+       "E           trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit"
+      ]
+     },
+     {
+      "id": "tests/unit/store/test_order_machine.py::test_failure_after_actual_machine_update_rolls_back_original_tx2_and_all_audits",
+      "kind": "failed",
+      "fingerprint": "e28b8970695d2537c078cfe343c825b15ba1a4d8c8d8f4f530b054f5f578bd26",
+      "lines": [
+       "E           trader.store.repos.order_machine.OrderMachineError: ORDER_MACHINE_ORIGINAL_PRIMARY_BINDING_REQUIRED",
+       "E           trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit"
+      ]
+     },
+     {
+      "id": "tests/unit/store/test_order_machine.py::test_real_ack_and_financial_fill_preserve_full_machine_state_and_duplicate_identity",
+      "kind": "failed",
+      "fingerprint": "e28b8970695d2537c078cfe343c825b15ba1a4d8c8d8f4f530b054f5f578bd26",
+      "lines": [
+       "E           trader.store.repos.order_machine.OrderMachineError: ORDER_MACHINE_ORIGINAL_PRIMARY_BINDING_REQUIRED",
+       "E           trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit"
+      ]
+     },
+     {
+      "id": "tests/unit/store/test_order_machine.py::test_native_o2_snapshot_and_reservation_release_share_original_financial_transaction",
+      "kind": "failed",
+      "fingerprint": "e28b8970695d2537c078cfe343c825b15ba1a4d8c8d8f4f530b054f5f578bd26",
+      "lines": [
+       "E           trader.store.repos.order_machine.OrderMachineError: ORDER_MACHINE_ORIGINAL_PRIMARY_BINDING_REQUIRED",
+       "E           trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit"
+      ]
+     },
+     {
+      "id": "tests/unit/store/test_order_machine.py::test_foreign_boot_default_reader_holds_created_and_claimed_without_reinterpretation[False]",
+      "kind": "failed",
+      "fingerprint": "e28b8970695d2537c078cfe343c825b15ba1a4d8c8d8f4f530b054f5f578bd26",
+      "lines": [
+       "E           trader.store.repos.order_machine.OrderMachineError: ORDER_MACHINE_ORIGINAL_PRIMARY_BINDING_REQUIRED",
+       "E           trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit"
+      ]
+     },
+     {
+      "id": "tests/unit/store/test_order_machine.py::test_foreign_boot_default_reader_holds_created_and_claimed_without_reinterpretation[True]",
+      "kind": "failed",
+      "fingerprint": "e28b8970695d2537c078cfe343c825b15ba1a4d8c8d8f4f530b054f5f578bd26",
+      "lines": [
+       "E           trader.store.repos.order_machine.OrderMachineError: ORDER_MACHINE_ORIGINAL_PRIMARY_BINDING_REQUIRED",
+       "E           trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit"
+      ]
+     },
+     {
+      "id": "tests/unit/store/test_order_machine.py::test_second_actual_journal_and_oms_inherit_binding_instead_of_bypassing_snapshot",
+      "kind": "failed",
+      "fingerprint": "e28b8970695d2537c078cfe343c825b15ba1a4d8c8d8f4f530b054f5f578bd26",
+      "lines": [
+       "E           trader.store.repos.order_machine.OrderMachineError: ORDER_MACHINE_ORIGINAL_PRIMARY_BINDING_REQUIRED",
+       "E           trader_domain.risk_ports.AuditWriteError: native FULL entry Store did not commit"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

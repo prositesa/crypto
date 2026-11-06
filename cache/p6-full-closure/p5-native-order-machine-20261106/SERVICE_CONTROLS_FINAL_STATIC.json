@@ -1,0 +1,33 @@
+{
+  "files": [
+    "tests/unit/service/test_order_records.py",
+    "tests/unit/execution/test_engine.py",
+    "tests/unit/service/test_app.py"
+  ],
+  "results": [
+    {
+      "check": "ruff",
+      "exit": 0
+    },
+    {
+      "check": "format",
+      "exit": 0
+    },
+    {
+      "check": "mypy",
+      "exit": 0
+    }
+  ],
+  "selectors": [
+    "tests/unit/service/test_order_records.py::test_actual_engine_consumes_native_snapshot_and_closed_client_never_mints_signing",
+    "tests/unit/service/test_order_records.py::test_data_boot_simulation_reopened_owner_resumes_only_created_and_never_resends_sent",
+    "tests/unit/service/test_order_records.py::test_actual_owned_startup_read_keeps_loop_live_excludes_primary_and_survives_cancel",
+    "tests/unit/service/test_order_records.py::test_actual_constructor_rejects_foreign_boot_without_publishing_a_primary_binding",
+    "tests/unit/execution/test_engine.py::test_native_machine_submit_retains_actual_read_and_financial_work_until_physical_reap",
+    "tests/unit/execution/test_engine.py::test_native_claim_full_history_stays_off_loop_and_late_commit_never_hands_off",
+    "tests/unit/service/test_app.py::test_actual_service_factory_binds_native_primary_data_before_exposure_and_retires_it"
+  ],
+  "expected_dynamic_cases": 10,
+  "tests": "UNRUN",
+  "factory_authority": "DATA only, actualclosedSignedClient, no genuineSafeBox/nativeClockepoch/productionfactory claim"
+}

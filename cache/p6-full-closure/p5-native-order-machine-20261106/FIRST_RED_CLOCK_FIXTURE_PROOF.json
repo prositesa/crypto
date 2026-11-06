@@ -1,0 +1,9 @@
+{
+  "old_asserts": 65,
+  "new_asserts": 67,
+  "changed_test_functions": [],
+  "root_cause": "original runtime ManualClock is distinct from original OwnedClockConfig ManualClock; SAME identity guard intentionally refuses",
+  "repair": "new whole local native fixture composes one actual ManualClock for Store and owned risk controller at construction, no mutation of controller/old helper",
+  "production_unchanged": true,
+  "old_raw_red_log_sha256": "3858f518b37ab8e54903fea5c6246181a06aaecbffd981163c89f0aaae1d7b22"
+}

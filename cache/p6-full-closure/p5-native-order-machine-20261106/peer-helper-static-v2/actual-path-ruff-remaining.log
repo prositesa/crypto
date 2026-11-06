@@ -1,0 +1,186 @@
+line-too-long: Line too long (127 > 100)
+   --> tests\unit\adapters\test_gate_face_send_window.py:110:101
+    |
+108 | assert os.getuid() == os.geteuid() == os.getgid() == os.getegid() == 1010
+109 | assert os.getgroups() == []
+110 | status = dict(line.split(':', 1) for line in Path('/proc/self/status').read_text(encoding='ascii').splitlines() if ':' in line)
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+111 | assert int(status['CapEff'].strip(), 16) == int(status['CapBnd'].strip(), 16) == 0
+112 | assert status['NoNewPrivs'].strip() == '1'
+    |
+
+line-too-long: Line too long (140 > 100)
+   --> tests\unit\adapters\test_gate_face_send_window.py:123:101
+    |
+121 | …
+122 | …
+123 | …connection.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, struct.calcsize('=iII')))
+    |                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+124 | …
+125 | …
+    |
+
+line-too-long: Line too long (110 > 100)
+   --> tests\unit\adapters\test_gate_face_send_window.py:136:101
+    |
+134 |         assert hashlib.sha256(frame).hexdigest() == expected_hash
+135 |         parsed = json.loads(frame)
+136 |         assert set(parsed) == {'v', 'verb', 'payload'} and parsed['v'] == 1 and parsed['verb'] == 'gate.write'
+    |                                                                                                     ^^^^^^^^^^
+137 |         print('NATIVE_FRAME_CAPTURED', flush=True)
+138 |         assert sys.stdin.buffer.read(1) == b'R'
+    |
+
+line-too-long: Line too long (237 > 100)
+   --> tests\unit\adapters\test_gate_face_send_window.py:139:101
+    |
+137 | …
+138 | …
+139 | …status': 200, 'rate_headers': {}, 'body': '{"orderId":1000001}', 'sign_ts': sign_ts}, 'refusal': None, 'not_ready': None, 'fault_phase': None}
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+140 | …
+141 | …
+    |
+
+line-too-long: Line too long (152 > 100)
+   --> tests\unit\adapters\test_gate_face_send_window.py:144:101
+    |
+142 | …
+143 | …
+144 | …ayload': payload}, sort_keys=True, separators=(',', ':'), ensure_ascii=True).encode('ascii')
+    |                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+145 | …eply)
+146 | …
+    |
+
+complex-structure: `_root_native_gate_data_case` is too complex (14 > 12)
+   --> tests\unit\adapters\test_gate_face_send_window.py:153:11
+    |
+153 | async def _root_native_gate_data_case(scratch: object, case: str) -> dict[str, object]:  # noqa: PLR0915 -- One actual native peer, S…
+    |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+154 |     import hashlib  # noqa: PLC0415 -- Root-only fixture; no product import/capability added.
+155 |     import os  # noqa: PLC0415
+    |
+
+too-many-branches: Too many branches (14 > 12)
+   --> tests\unit\adapters\test_gate_face_send_window.py:153:11
+    |
+153 | async def _root_native_gate_data_case(scratch: object, case: str) -> dict[str, object]:  # noqa: PLR0915 -- One actual native peer, S…
+    |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+154 |     import hashlib  # noqa: PLC0415 -- Root-only fixture; no product import/capability added.
+155 |     import os  # noqa: PLC0415
+    |
+
+typing-only-first-party-import: Move application import `trader_domain.clock.ManualClock` into a type-checking block
+   --> tests\unit\adapters\test_gate_face_send_window.py:184:37
+    |
+182 |     from trader.execution.intake import OccupiedInstruments  # noqa: PLC0415
+183 |     from trader.store.repos.order_machine import decode_order  # noqa: PLC0415
+184 |     from trader_domain.clock import ManualClock  # noqa: PLC0415
+    |                                     ^^^^^^^^^^^
+185 |     from trader_domain.exchange_models import OrderStatus  # noqa: PLC0415
+186 |     from trader_domain.exec_machine import EvidenceSource, OrderEvidence, OrderState  # noqa: PLC0415
+    |
+help: Move into type-checking block
+
+blocking-path-method-in-async-function: Async functions should not perform blocking pathlib.Path operations
+   --> tests\unit\adapters\test_gate_face_send_window.py:203:16
+    |
+201 |     assert stat.S_IMODE(scratch_stat.st_mode) == 0o700
+202 |     socket_dir = Path("/run/trader-sbox")
+203 |     assert not socket_dir.exists()
+    |                ^^^^^^^^^^^^^^^^^
+204 |     assert not socket_dir.is_symlink()
+205 |     child: asyncio.subprocess.Process | None = None
+    |
+
+blocking-path-method-in-async-function: Async functions should not perform blocking pathlib.Path operations
+   --> tests\unit\adapters\test_gate_face_send_window.py:204:16
+    |
+202 |     socket_dir = Path("/run/trader-sbox")
+203 |     assert not socket_dir.exists()
+204 |     assert not socket_dir.is_symlink()
+    |                ^^^^^^^^^^^^^^^^^^^^^
+205 |     child: asyncio.subprocess.Process | None = None
+206 |     writing: asyncio.Task[object] | None = None
+    |
+
+blocking-path-method-in-async-function: Async functions should not perform blocking pathlib.Path operations
+   --> tests\unit\adapters\test_gate_face_send_window.py:209:5
+    |
+207 |     child_output: bytes = b""
+208 |     result: dict[str, object] = {}
+209 |     socket_dir.mkdir(mode=0o700)
+    |     ^^^^^^^^^^^^^^^^
+210 |     os.chown(socket_dir, 1010, 1010)
+211 |     directory_identity = socket_dir.stat().st_dev, socket_dir.stat().st_ino
+    |
+
+blocking-path-method-in-async-function: Async functions should not perform blocking pathlib.Path operations
+   --> tests\unit\adapters\test_gate_face_send_window.py:211:26
+    |
+209 |     socket_dir.mkdir(mode=0o700)
+210 |     os.chown(socket_dir, 1010, 1010)
+211 |     directory_identity = socket_dir.stat().st_dev, socket_dir.stat().st_ino
+    |                          ^^^^^^^^^^^^^^^
+212 |     try:
+213 |         with TemporaryDirectory(prefix="native-gate-data-", dir=scratch) as temporary:
+    |
+
+blocking-path-method-in-async-function: Async functions should not perform blocking pathlib.Path operations
+   --> tests\unit\adapters\test_gate_face_send_window.py:211:52
+    |
+209 |     socket_dir.mkdir(mode=0o700)
+210 |     os.chown(socket_dir, 1010, 1010)
+211 |     directory_identity = socket_dir.stat().st_dev, socket_dir.stat().st_ino
+    |                                                    ^^^^^^^^^^^^^^^
+212 |     try:
+213 |         with TemporaryDirectory(prefix="native-gate-data-", dir=scratch) as temporary:
+    |
+
+blocking-path-method-in-async-function: Async functions should not perform blocking pathlib.Path operations
+   --> tests\unit\adapters\test_gate_face_send_window.py:278:37
+    |
+276 |                     async with asyncio.timeout(3):
+277 |                         assert await child.stdout.readline() == b"NATIVE_UID1010_READY\n"
+278 |                     native_status = Path(f"/proc/{child.pid}/status").read_text(encoding="ascii")
+    |                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+279 |                     status = dict(
+280 |                         line.split(":", 1) for line in native_status.splitlines() if ":" in line
+    |
+
+blocking-path-method-in-async-function: Async functions should not perform blocking pathlib.Path operations
+   --> tests\unit\adapters\test_gate_face_send_window.py:441:24
+    |
+439 |             if child.stderr is not None:
+440 |                 await child.stderr.read()
+441 |         current_stat = socket_dir.lstat()
+    |                        ^^^^^^^^^^^^^^^^
+442 |         assert (current_stat.st_dev, current_stat.st_ino) == directory_identity
+443 |         assert stat.S_ISDIR(current_stat.st_mode)
+    |
+
+blocking-path-method-in-async-function: Async functions should not perform blocking pathlib.Path operations
+   --> tests\unit\adapters\test_gate_face_send_window.py:451:9
+    |
+449 |             assert socket_stat.st_uid == 1010
+450 |             socket_path.unlink()
+451 |         socket_dir.rmdir()
+    |         ^^^^^^^^^^^^^^^^
+452 |         assert not socket_dir.exists()
+453 |     result["socket_directory_removed"] = True
+    |
+
+blocking-path-method-in-async-function: Async functions should not perform blocking pathlib.Path operations
+   --> tests\unit\adapters\test_gate_face_send_window.py:452:20
+    |
+450 |             socket_path.unlink()
+451 |         socket_dir.rmdir()
+452 |         assert not socket_dir.exists()
+    |                    ^^^^^^^^^^^^^^^^^
+453 |     result["socket_directory_removed"] = True
+454 |     return result
+    |
+
+Found 19 errors (2 fixed, 17 remaining).
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

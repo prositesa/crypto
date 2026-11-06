@@ -1,0 +1,40 @@
+{
+ "label": "P5-NATIVE-ORDER-FAILED8-4C11A48F5-X86",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-06T12:52:26.982809+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 147372,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 27.4,
+   "tail": "{\"files\": 2121, \"directories\": 191, \"skipped\": 0}",
+   "files": 2121,
+   "directories": 191,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 0,
+   "seconds": 18.9,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 8
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

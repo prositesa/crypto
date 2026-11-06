@@ -22,7 +22,11 @@ tradeMode is never evidence. Missing, classic and portfolio modes fail the posit
 
 The trailing stop is position-level (``position/trading-stop`` carries no orderLinkId), so a query
 by our TRL client id is answered from ``position/list`` (``trailingStop`` set on the one-way
-position). ``orders_since``/``algos_since`` read ``order/history`` in windows of at most 7 days.
+position). ``position/list`` and the private position topic carry only that distance; the
+activation price exists only on the ``position/trading-stop`` request, whose answer is empty, so
+it is never read: the read trailing row has no trigger price, and the activation price is core's
+own journalled request (B3). ``orders_since``/``algos_since`` read ``order/history`` in windows of
+at most 7 days.
 
 Not built here (NOT_SENT ``read:not_built``): the transaction log (funding, type SETTLEMENT), the
 configuration reads beyond account margin facts and the liquidation history; each needs an exact
@@ -432,7 +436,7 @@ class BybitReconReads:
             algo_type=AlgoType.TRAILING_STOP_MARKET,
             status=AlgoStatus.NEW,
             quantity=None,
-            trigger_price=decimal(row, "activePrice"),
+            trigger_price=None,  # B3: no read carries activePrice; core's journalled request does
             limit_price=None,
             tif=None,
             good_till_date_ms=None,

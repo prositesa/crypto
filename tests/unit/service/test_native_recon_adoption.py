@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+from concurrent.futures import ThreadPoolExecutor
 from threading import Event
 from typing import TYPE_CHECKING, cast
 
@@ -18,6 +19,7 @@ from tests.unit.store.test_order_machine import db_state, machine_rig
 from trader.store.audit_db import AuditLog
 from trader.store.repos.base import RepositoryConflictError
 from trader.store.repos.recon_runtime import (
+    NativeReconInventory,
     NativeReconRepository,
     decode_local_state,
     encode_local_state,
@@ -322,5 +324,51 @@ def test_native_source_reaps_its_actual_job_after_public_job_reference_is_replac
             assert not actual.pending
 
         asyncio.run(scenario())
+        assert db_state(current) == before
+        assert runtime.core_writer.call(lambda writer: writer.query("SELECT 1")) == [(1,)]
+
+
+def test_owned_inventory_keeps_the_actual_read_until_writer_completion(tmp_path: Path) -> None:
+    """Native DB/worker, with an explicit 1ms read subject and a held real writer."""
+    with machine_rig(tmp_path) as current:
+        runtime = current.risk.runtime
+        repository = NativeReconRepository(runtime.intents, current.machine, timeout_ms=1)
+        before = db_state(current)
+        digest = current.risk.durable.repository._digest
+        entered, release, admitted = Event(), Event(), Event()
+
+        def hold(_writer: WriterConnection) -> None:
+            entered.set()
+            release.wait()
+
+        def owned_read() -> NativeReconInventory:
+            admitted.set()
+            return repository._inventory_owned(
+                current.record.scope.book, current.record.scope.venue_id, digest
+            )
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            blocker = pool.submit(runtime.core_writer.call, hold)
+            read = None
+            try:
+                assert entered.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                with pytest.raises(TimeoutError):
+                    repository.inventory(
+                        current.record.scope.book, current.record.scope.venue_id, digest
+                    )
+                read = pool.submit(owned_read)
+                assert admitted.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                with pytest.raises(TimeoutError):
+                    read.result(timeout=0.01)  # Observer only; no native operation cancellation.
+                assert not read.done()
+                assert not release.is_set()
+            finally:
+                release.set()
+                blocker.result(timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                if read is not None:
+                    inventory = read.result(timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+            assert read is not None
+            assert inventory.orders == (current.initial,)
+            assert inventory.ownership.publication.sha256 == digest
         assert db_state(current) == before
         assert runtime.core_writer.call(lambda writer: writer.query("SELECT 1")) == [(1,)]

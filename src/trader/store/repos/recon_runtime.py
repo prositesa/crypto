@@ -125,71 +125,97 @@ class NativeReconRepository:
             raise ValueError("RECON_NATIVE_SCOPE_REQUIRED")
         self._check()
 
-        def read(writer: WriterConnection) -> NativeReconInventory:
-            self._check()
-            audit = AuditLog(writer, self._clock)
-            head = audit.verify()
-            # ownership_snapshot owns its existing transaction. The same writer
-            # executes this complete callback, so no queued writer can interleave.
-            ownership = self._intents.ownership_snapshot(book, expected_financial)
-            with writer.transaction():
-                if audit.head() != head:
-                    raise RepositoryConflictError("RECON_INVENTORY_PREDECESSOR_CHANGED")
-                machines: list[OrderMachineRow] = []
-                orders: list[OrderRecord] = []
-                dispatches = {
-                    row.client_id: DispatchRecord.from_body(
-                        loads_strict(row.record_json.encode("ascii"))
-                    )
-                    for row in ownership.dispatches
-                    if row.venue_id is venue_id
-                }
-                for (key,) in writer.query(
-                    "SELECT dk FROM order_machine WHERE book=? AND venue_id=? ORDER BY dk",
-                    (book.value, venue_id.value),
-                ):
-                    row = load_row(writer, OrderMachineRow, (key,), self._clock)
-                    if row is None or row.book is not book or row.venue_id is not venue_id:
-                        raise RepositoryConflictError("RECON_MACHINE_DISAPPEARED")
-                    dispatch = dispatches.get(row.client_id)
-                    if dispatch is None:
-                        raise RepositoryConflictError("RECON_MACHINE_DISPATCH_REQUIRED")
-                    order = self._machine.current_pending(writer, dispatch.key)
-                    machines.append(row)
-                    orders.append(order)
-                visible = {
-                    row.client_id
-                    for row in ownership.orders
-                    if row.venue_id is venue_id and row.purpose == DispatchPurpose.PRIMARY.value
-                }
-                captured = {row.client_id for row in machines}
-                if visible != captured:
-                    raise RepositoryConflictError("RECON_ORDER_MACHINE_HISTORY_REQUIRED")
-                quarantines: list[QuarantineRow] = []
-                for (key,) in writer.query(
-                    "SELECT quarantine_id FROM quarantine WHERE book=? AND venue_id=? "
-                    "ORDER BY quarantine_id",
-                    (book.value, venue_id.value),
-                ):
-                    quarantine = load_row(writer, QuarantineRow, (key,), self._clock)
-                    if (
-                        quarantine is None
-                        or quarantine.book is not book
-                        or quarantine.venue_id is not venue_id
-                    ):
-                        raise RepositoryConflictError("RECON_QUARANTINE_DISAPPEARED")
-                    quarantines.append(quarantine)
-                fills = self._fills_pending(writer, book, venue_id)
-                self._check()
-                if audit.head() != head:
-                    raise RepositoryConflictError("RECON_INVENTORY_CHANGED_DURING_READ")
-                return NativeReconInventory(
-                    ownership, head, tuple(machines), tuple(orders), tuple(quarantines), fills
-                )
-
-        result = self._owner.call(read, wait_timeout_ms=self._timeout_ms)
+        result = self._owner.call(
+            lambda writer: self._inventory_pending(writer, book, venue_id, expected_financial),
+            wait_timeout_ms=self._timeout_ms,
+        )
         self._check()
         return result
+
+    def _inventory_owned(
+        self, book: RiskBook, venue_id: VenueId, expected_financial: str
+    ) -> NativeReconInventory:
+        """Whole callback completion for the retained source worker, not Core observation.
+
+        This returns DATA only. The original public inventory keeps its read wait;
+        the outer retained owner bounds observation without abandoning this job.
+        """
+        if type(book) is not RiskBook or type(venue_id) is not VenueId:
+            raise ValueError("RECON_NATIVE_SCOPE_REQUIRED")
+        self._check()
+        result = self._owner.call(
+            lambda writer: self._inventory_pending(writer, book, venue_id, expected_financial)
+        )
+        self._check()
+        return result
+
+    def _inventory_pending(
+        self,
+        writer: WriterConnection,
+        book: RiskBook,
+        venue_id: VenueId,
+        expected_financial: str,
+    ) -> NativeReconInventory:
+        self._check()
+        audit = AuditLog(writer, self._clock)
+        head = audit.verify()
+        # ownership_snapshot owns its existing transaction. The same writer
+        # executes this complete callback, so no queued writer can interleave.
+        ownership = self._intents.ownership_snapshot(book, expected_financial)
+        with writer.transaction():
+            if audit.head() != head:
+                raise RepositoryConflictError("RECON_INVENTORY_PREDECESSOR_CHANGED")
+            machines: list[OrderMachineRow] = []
+            orders: list[OrderRecord] = []
+            dispatches = {
+                row.client_id: DispatchRecord.from_body(
+                    loads_strict(row.record_json.encode("ascii"))
+                )
+                for row in ownership.dispatches
+                if row.venue_id is venue_id
+            }
+            for (key,) in writer.query(
+                "SELECT dk FROM order_machine WHERE book=? AND venue_id=? ORDER BY dk",
+                (book.value, venue_id.value),
+            ):
+                row = load_row(writer, OrderMachineRow, (key,), self._clock)
+                if row is None or row.book is not book or row.venue_id is not venue_id:
+                    raise RepositoryConflictError("RECON_MACHINE_DISAPPEARED")
+                dispatch = dispatches.get(row.client_id)
+                if dispatch is None:
+                    raise RepositoryConflictError("RECON_MACHINE_DISPATCH_REQUIRED")
+                order = self._machine.current_pending(writer, dispatch.key)
+                machines.append(row)
+                orders.append(order)
+            visible = {
+                row.client_id
+                for row in ownership.orders
+                if row.venue_id is venue_id and row.purpose == DispatchPurpose.PRIMARY.value
+            }
+            captured = {row.client_id for row in machines}
+            if visible != captured:
+                raise RepositoryConflictError("RECON_ORDER_MACHINE_HISTORY_REQUIRED")
+            quarantines: list[QuarantineRow] = []
+            for (key,) in writer.query(
+                "SELECT quarantine_id FROM quarantine WHERE book=? AND venue_id=? "
+                "ORDER BY quarantine_id",
+                (book.value, venue_id.value),
+            ):
+                quarantine = load_row(writer, QuarantineRow, (key,), self._clock)
+                if (
+                    quarantine is None
+                    or quarantine.book is not book
+                    or quarantine.venue_id is not venue_id
+                ):
+                    raise RepositoryConflictError("RECON_QUARANTINE_DISAPPEARED")
+                quarantines.append(quarantine)
+            fills = self._fills_pending(writer, book, venue_id)
+            self._check()
+            if audit.head() != head:
+                raise RepositoryConflictError("RECON_INVENTORY_CHANGED_DURING_READ")
+            return NativeReconInventory(
+                ownership, head, tuple(machines), tuple(orders), tuple(quarantines), fills
+            )
 
     def _protection_checkpoint_owned(
         self, image: NativeProtectionImage, expected_financial: str

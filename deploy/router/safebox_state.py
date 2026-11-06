@@ -195,17 +195,65 @@ def _directory(path: Path, uid: int, mode: int) -> int:
     return fd
 
 
-def _child_directory(parent: int, name: str, uid: int) -> int:
-    created = False
+def _rename_owned_entry(parent: int, source: str, target: str) -> None:
+    """Native Linux no-replace publication, without a crash-time second hardlink."""
+    library = ctypes.CDLL(None, use_errno=True)
+    library.renameat2.argtypes = [
+        ctypes.c_int,
+        ctypes.c_char_p,
+        ctypes.c_int,
+        ctypes.c_char_p,
+        ctypes.c_uint,
+    ]
+    library.renameat2.restype = ctypes.c_int
+    if library.renameat2(parent, source.encode("ascii"), parent, target.encode("ascii"), 1):
+        raise OSError(ctypes.get_errno(), "import owned publication refused")
+
+
+def _publish_directory(parent: int, name: str, uid: int) -> None:
+    """Publish an already-finalized owned directory, never a half-chowned target."""
+    temporary = "." + name + "-" + os.urandom(16).hex()
+    os.mkdir(temporary, MODE_DIRECTORY, dir_fd=parent)
+    descriptor = -1
+    identity = os.stat(temporary, dir_fd=parent, follow_symlinks=False)
+    published = False
     try:
-        os.mkdir(name, MODE_DIRECTORY, dir_fd=parent)
-        created = True
-    except FileExistsError:
-        pass
-    if created:
-        os.chown(name, uid, uid, dir_fd=parent, follow_symlinks=False)
-        os.chmod(name, MODE_DIRECTORY, dir_fd=parent, follow_symlinks=False)
-        os.fsync(parent)
+        descriptor = os.open(
+            temporary,
+            os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
+            dir_fd=parent,
+        )
+        held = os.fstat(descriptor)
+        if (held.st_dev, held.st_ino) != (identity.st_dev, identity.st_ino):
+            raise ImportControlError("import directory creation changed")
+        os.fchown(descriptor, uid, uid)
+        os.fchmod(descriptor, MODE_DIRECTORY)
+        os.fsync(descriptor)
+        try:
+            _rename_owned_entry(parent, temporary, name)
+        except FileExistsError:
+            pass
+        else:
+            published = True
+            os.fsync(parent)
+    finally:
+        try:
+            if not published:
+                named = os.stat(temporary, dir_fd=parent, follow_symlinks=False)
+                if (named.st_dev, named.st_ino) != (identity.st_dev, identity.st_ino):
+                    raise ImportControlError("import directory cleanup unconfirmed")
+                os.rmdir(temporary, dir_fd=parent)
+                os.fsync(parent)
+        finally:
+            if descriptor >= 0:
+                os.close(descriptor)
+
+
+def _child_directory(parent: int, name: str, uid: int) -> int:
+    try:
+        os.stat(name, dir_fd=parent, follow_symlinks=False)
+    except FileNotFoundError:
+        _publish_directory(parent, name, uid)
     fd = os.open(name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=parent)
     info = os.fstat(fd)
     if (
@@ -272,6 +320,7 @@ def _record(parent: int, name: str, value: Mapping[str, object]) -> bytes:
         dir_fd=parent,
     )
     identity = os.fstat(fd)
+    published = False
     try:
         offset = 0
         while offset < len(raw):
@@ -280,15 +329,20 @@ def _record(parent: int, name: str, value: Mapping[str, object]) -> bytes:
                 raise ImportControlError("import metadata write failed")
             offset += count
         os.fsync(fd)
-        os.link(temporary, name, src_dir_fd=parent, dst_dir_fd=parent, follow_symlinks=False)
+        _rename_owned_entry(parent, temporary, name)
+        published = True
         os.fsync(parent)
+        held = os.fstat(fd)
+        if snapshot(held) != snapshot(os.stat(name, dir_fd=parent, follow_symlinks=False)):
+            raise ImportControlError("import metadata publication changed")
     finally:
         try:
-            named = os.stat(temporary, dir_fd=parent, follow_symlinks=False)
-            if (named.st_dev, named.st_ino) != (identity.st_dev, identity.st_ino):
-                raise ImportControlError("import metadata cleanup unconfirmed")
-            os.unlink(temporary, dir_fd=parent)
-            os.fsync(parent)
+            if not published:
+                named = os.stat(temporary, dir_fd=parent, follow_symlinks=False)
+                if (named.st_dev, named.st_ino) != (identity.st_dev, identity.st_ino):
+                    raise ImportControlError("import metadata cleanup unconfirmed")
+                os.unlink(temporary, dir_fd=parent)
+                os.fsync(parent)
         finally:
             os.close(fd)
     return raw
@@ -354,7 +408,8 @@ def _boot_identity(root: int) -> str:
     try:
         for component in ("sys", "kernel", "random"):
             descriptor = os.open(
-                component, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
+                component,
+                os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
                 dir_fd=parent,
             )
             owned.append(descriptor)
@@ -389,7 +444,8 @@ def _stamp(pid: int, uid: int) -> dict[str, object]:
         if os.fstat(root).st_uid != 0:
             raise ImportControlError("import native proc owner refused")
         own = os.open(
-            str(os.getpid()), os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
+            str(os.getpid()),
+            os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
             dir_fd=root,
         )
         try:
@@ -421,9 +477,13 @@ def _stamp(pid: int, uid: int) -> dict[str, object]:
         named = os.stat(str(pid), dir_fd=root, follow_symlinks=False)
         after = os.fstat(process)
         if (identity.st_dev, identity.st_ino, identity.st_uid) != (
-            named.st_dev, named.st_ino, named.st_uid
+            named.st_dev,
+            named.st_ino,
+            named.st_uid,
         ) or (identity.st_dev, identity.st_ino, identity.st_uid) != (
-            after.st_dev, after.st_ino, after.st_uid
+            after.st_dev,
+            after.st_ino,
+            after.st_uid,
         ):
             raise ImportControlError("import native process changed")
         return {"pid": pid, "start_ticks": generation[3], "boot_id": boot, "namespace": namespace}
@@ -469,8 +529,10 @@ def _source_identity_data(value: object, size: int, *, single: bool) -> bool:
     return (
         stat.S_ISREG(value[2])
         and stat.S_IMODE(value[2]) == MODE_FILE
-        and value[3] == LEGACY_UID and value[4] == LEGACY_UID
-        and value[5] >= 1 and (not single or value[5] == 1)
+        and value[3] == LEGACY_UID
+        and value[4] == LEGACY_UID
+        and value[5] >= 1
+        and (not single or value[5] == 1)
         and value[6] == size
     )
 
@@ -523,8 +585,20 @@ def _original_intent(raw: bytes, import_id: str, digest: str, size: int) -> dict
         or set(value["mounts"]) != {str(MOUNT), str(SOURCE)}
     ):
         raise ImportControlError("import original identity differs")
+    root_record, daemon_record = value["root"], value["daemon"]
+    if type(root_record) is not dict or type(daemon_record) is not dict:
+        raise ImportControlError("import original process shape refused")
+    if (
+        root_record["boot_id"] != daemon_record["boot_id"]
+        or root_record["namespace"] != daemon_record["namespace"]
+    ):
+        raise ImportControlError("import original process domain differs")
     for row in value["mounts"].values():
-        if type(row) is not list or len(row) != _MOUNT_IDENTITY_FIELDS or any(type(item) is not str for item in row):
+        if (
+            type(row) is not list
+            or len(row) != _MOUNT_IDENTITY_FIELDS
+            or any(type(item) is not str for item in row)
+        ):
             raise ImportControlError("import original mount identity refused")
     return value
 
@@ -634,12 +708,189 @@ def _exchange(
     value = parse(reader.exact(size) + b"\n")
     if (
         set(value) != {"v", "verb", "payload"}
-        or type(value["v"]) is not int or value["v"] != 1
-        or value["verb"] != "vault.import_legacy" or type(value["payload"]) is not dict
+        or type(value["v"]) is not int
+        or value["v"] != 1
+        or value["verb"] != "vault.import_legacy"
+        or type(value["payload"]) is not dict
     ):
         raise ImportControlError("import reply refused")
     reader.eof()
     return value["payload"]
+
+
+def _source_unchanged(
+    directory: int, primary: int, lock: int, primary_before: list[int], lock_before: list[int]
+) -> None:
+    if (
+        snapshot(os.fstat(primary)) != primary_before
+        or snapshot(os.fstat(lock)) != lock_before
+        or snapshot(os.stat("vault.tv1", dir_fd=directory, follow_symlinks=False)) != primary_before
+        or snapshot(os.stat("vault.lock", dir_fd=directory, follow_symlinks=False)) != lock_before
+    ):
+        raise ImportControlError("import source custody changed")
+
+
+def _prepare_source(
+    clock: Clock, descriptors: list[int]
+) -> tuple[int, int, int, list[int], list[int], bytes, str]:
+    """Hold the actual readonly primary and original cooperative source flock."""
+    source_dir = _directory(SOURCE, LEGACY_UID, MODE_DIRECTORY)
+    descriptors.append(source_dir)
+    primary = _regular(source_dir, "vault.tv1", LEGACY_UID, MODE_FILE, single=False)
+    descriptors.append(primary)
+    lock = _regular(source_dir, "vault.lock", LEGACY_UID, MODE_FILE, single=True)
+    descriptors.append(lock)
+    if os.fstat(lock).st_size or not os.fstatvfs(primary).f_flag & os.ST_RDONLY:
+        raise ImportControlError("import readonly source refused")
+    _flock(lock, fcntl.LOCK_SH, clock)
+    primary_before, lock_before = snapshot(os.fstat(primary)), snapshot(os.fstat(lock))
+    image = _read(primary, LIMIT)
+    if not image:
+        raise ImportControlError("import source empty")
+    cipher_sha = hashlib.sha256(image).hexdigest()
+    return source_dir, primary, lock, primary_before, lock_before, image, cipher_sha
+
+
+def _prepare_control(clock: Clock, descriptors: list[int]) -> tuple[int, int, str]:
+    """Own protected metadata before selecting the immutable import identity."""
+    mounted = _directory(MOUNT, ROOT_UID, 0o755)
+    descriptors.append(mounted)
+    state = _child_directory(mounted, "state", SBOX_UID)
+    descriptors.append(state)
+    root_control = _child_directory(mounted, "root-control", ROOT_UID)
+    descriptors.append(root_control)
+    store = _child_directory(root_control, "import-legacy", ROOT_UID)
+    descriptors.append(store)
+    control_lock = os.open(
+        "control.lock",
+        os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC,
+        MODE_FILE,
+        dir_fd=store,
+    )
+    descriptors.append(control_lock)
+    info = os.fstat(control_lock)
+    if (
+        snapshot(info) != snapshot(os.stat("control.lock", dir_fd=store, follow_symlinks=False))
+        or not stat.S_ISREG(info.st_mode)
+        or (
+            info.st_uid,
+            info.st_gid,
+            info.st_nlink,
+            info.st_size,
+            stat.S_IMODE(info.st_mode),
+        )
+        != (0, 0, 1, 0, MODE_FILE)
+    ):
+        raise ImportControlError("import control lock refused")
+    _flock(control_lock, fcntl.LOCK_EX, clock)
+    try:
+        index = _regular(store, "current.json", ROOT_UID, MODE_RECORD, single=True)
+    except FileNotFoundError:
+        import_id = os.urandom(16).hex()
+        _record(
+            store,
+            "current.json",
+            {"format": "trader.sbox.vault-import-current.v1", "import_id": import_id},
+        )
+    else:
+        descriptors.append(index)
+        current = parse(_read(index, FRAME_LIMIT))
+        if (
+            set(current) != {"format", "import_id"}
+            or current["format"] != "trader.sbox.vault-import-current.v1"
+            or type(current["import_id"]) is not str
+            or _HEX32.fullmatch(current["import_id"]) is None
+        ):
+            raise ImportControlError("import current refused")
+        import_id = current["import_id"]
+    operation = _child_directory(store, import_id, ROOT_UID)
+    descriptors.append(operation)
+    return state, operation, import_id
+
+
+def _prepare_attempt(
+    operation: int,
+    descriptors: list[int],
+    *,
+    import_id: str,
+    cipher_identity: tuple[str, int],
+    mounts: dict[str, object],
+    source_identities: tuple[list[int], list[int]],
+    process_identities: tuple[dict[str, object], dict[str, object]],
+) -> tuple[int, str, str]:
+    """Persist original intent and this actual native generation before sending FDs."""
+    cipher_sha, cipher_size = cipher_identity
+    primary_before, lock_before = source_identities
+    root, daemon = process_identities
+    try:
+        old = _regular(operation, "intent.json", ROOT_UID, MODE_RECORD, single=True)
+    except FileNotFoundError:
+        intent = {
+            "format": _INTENT,
+            "import_id": import_id,
+            "source": str(SOURCE),
+            "target": str(TARGET),
+            "cipher_sha256": cipher_sha,
+            "cipher_size": cipher_size,
+            "mounts": mounts,
+            "primary": primary_before,
+            "lock": lock_before,
+            "root": root,
+            "daemon": daemon,
+        }
+        raw_intent = _record(operation, "intent.json", intent)
+    else:
+        descriptors.append(old)
+        raw_intent = _read(old, FRAME_LIMIT)
+        intent = _original_intent(raw_intent, import_id, cipher_sha, cipher_size)
+    intent_hash = hashlib.sha256(raw_intent).hexdigest()
+    attempt = {
+        "format": _ATTEMPT,
+        "import_id": import_id,
+        "intent_sha256": intent_hash,
+        "source": str(SOURCE),
+        "target": str(TARGET),
+        "cipher_sha256": cipher_sha,
+        "cipher_size": cipher_size,
+        "primary": primary_before,
+        "lock": lock_before,
+        "root": root,
+        "daemon": daemon,
+    }
+    attempt_id = hashlib.sha256(canonical(attempt)).hexdigest()[:32]
+    attempt["attempt_id"] = attempt_id
+    _record(operation, attempt_id + ".attempt.json", attempt)
+    proof = _regular(operation, attempt_id + ".attempt.json", ROOT_UID, MODE_RECORD, single=True)
+    descriptors.append(proof)
+    return proof, attempt_id, intent_hash
+
+
+def _close_owned(descriptors: list[int]) -> None:
+    """Attempt each invocation-owned descriptor once; no foreign lease is closed."""
+    failed = False
+    for fd in reversed(descriptors):
+        try:
+            os.close(fd)
+        except OSError:
+            failed = True
+    if failed:
+        raise ImportControlError("legacy import cleanup unconfirmed")
+
+
+def _record_unknown(operation: int | None, attempt_id: str | None, intent_hash: str | None) -> None:
+    """Best-effort uncertainty evidence never changes the unconfirmed exit."""
+    if operation is not None and attempt_id is not None and intent_hash is not None:
+        with suppress(OSError, ValueError):
+            _record(
+                operation,
+                attempt_id + ".unknown.json",
+                {
+                    "format": _RESULT,
+                    "status": "UNKNOWN",
+                    "attempt_id": attempt_id,
+                    "intent_sha256": intent_hash,
+                },
+            )
 
 
 def run(
@@ -649,6 +900,7 @@ def run(
     if (
         sys.platform != "linux"
         or os.getresuid() != (0, 0, 0)
+        or os.getresgid() != (0, 0, 0)
         or tuple(arguments) != ("import-legacy", str(SOURCE))
     ):
         raise ImportControlError("import operator refused")
@@ -659,72 +911,10 @@ def run(
     attempt_id = None
     intent_hash = None
     try:
-        source_dir = _directory(SOURCE, LEGACY_UID, MODE_DIRECTORY)
-        descriptors.append(source_dir)
-        primary = _regular(source_dir, "vault.tv1", LEGACY_UID, MODE_FILE, single=False)
-        descriptors.append(primary)
-        lock = _regular(source_dir, "vault.lock", LEGACY_UID, MODE_FILE, single=True)
-        descriptors.append(lock)
-        if os.fstat(lock).st_size or not os.fstatvfs(primary).f_flag & os.ST_RDONLY:
-            raise ImportControlError("import readonly source refused")
-        _flock(lock, fcntl.LOCK_SH, clock)
-        primary_before, lock_before = snapshot(os.fstat(primary)), snapshot(os.fstat(lock))
-        image = _read(primary, LIMIT)
-        if not image:
-            raise ImportControlError("import source empty")
-        cipher_sha = hashlib.sha256(image).hexdigest()
-        mounted = _directory(MOUNT, ROOT_UID, 0o755)
-        descriptors.append(mounted)
-        state = _child_directory(mounted, "state", SBOX_UID)
-        descriptors.append(state)
-        root_control = _child_directory(mounted, "root-control", ROOT_UID)
-        descriptors.append(root_control)
-        store = _child_directory(root_control, "import-legacy", ROOT_UID)
-        descriptors.append(store)
-        control_lock = os.open(
-            "control.lock",
-            os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC,
-            MODE_FILE,
-            dir_fd=store,
+        source_dir, primary, lock, primary_before, lock_before, image, cipher_sha = _prepare_source(
+            clock, descriptors
         )
-        descriptors.append(control_lock)
-        info = os.fstat(control_lock)
-        if (
-            snapshot(info) != snapshot(os.stat("control.lock", dir_fd=store, follow_symlinks=False))
-            or not stat.S_ISREG(info.st_mode)
-            or (
-                info.st_uid,
-                info.st_gid,
-                info.st_nlink,
-                info.st_size,
-                stat.S_IMODE(info.st_mode),
-            )
-            != (0, 0, 1, 0, MODE_FILE)
-        ):
-            raise ImportControlError("import control lock refused")
-        _flock(control_lock, fcntl.LOCK_EX, clock)
-        try:
-            index = _regular(store, "current.json", ROOT_UID, MODE_RECORD, single=True)
-        except FileNotFoundError:
-            import_id = os.urandom(16).hex()
-            _record(
-                store,
-                "current.json",
-                {"format": "trader.sbox.vault-import-current.v1", "import_id": import_id},
-            )
-        else:
-            descriptors.append(index)
-            current = parse(_read(index, FRAME_LIMIT))
-            if (
-                set(current) != {"format", "import_id"}
-                or current["format"] != "trader.sbox.vault-import-current.v1"
-                or type(current["import_id"]) is not str
-                or _HEX32.fullmatch(current["import_id"]) is None
-            ):
-                raise ImportControlError("import current refused")
-            import_id = current["import_id"]
-        operation = _child_directory(store, import_id, ROOT_UID)
-        descriptors.append(operation)
+        state, operation, import_id = _prepare_control(clock, descriptors)
         with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as channel:
             channel.settimeout(IDLE_SECONDS)
             channel.connect(ADDRESS)
@@ -732,48 +922,15 @@ def run(
             root = _stamp(os.getpid(), ROOT_UID)
             if root["namespace"] != daemon["namespace"]:
                 raise ImportControlError("import namespace differs")
-            try:
-                old = _regular(operation, "intent.json", ROOT_UID, MODE_RECORD, single=True)
-            except FileNotFoundError:
-                intent = {
-                    "format": _INTENT,
-                    "import_id": import_id,
-                    "source": str(SOURCE),
-                    "target": str(TARGET),
-                    "cipher_sha256": cipher_sha,
-                    "cipher_size": len(image),
-                    "mounts": mounts,
-                    "primary": primary_before,
-                    "lock": lock_before,
-                    "root": root,
-                    "daemon": daemon,
-                }
-                raw_intent = _record(operation, "intent.json", intent)
-            else:
-                descriptors.append(old)
-                raw_intent = _read(old, FRAME_LIMIT)
-                intent = _original_intent(raw_intent, import_id, cipher_sha, len(image))
-            intent_hash = hashlib.sha256(raw_intent).hexdigest()
-            attempt = {
-                "format": _ATTEMPT,
-                "import_id": import_id,
-                "intent_sha256": intent_hash,
-                "source": str(SOURCE),
-                "target": str(TARGET),
-                "cipher_sha256": cipher_sha,
-                "cipher_size": len(image),
-                "primary": primary_before,
-                "lock": lock_before,
-                "root": root,
-                "daemon": daemon,
-            }
-            attempt_id = hashlib.sha256(canonical(attempt)).hexdigest()[:32]
-            attempt["attempt_id"] = attempt_id
-            _record(operation, attempt_id + ".attempt.json", attempt)
-            proof = _regular(
-                operation, attempt_id + ".attempt.json", ROOT_UID, MODE_RECORD, single=True
+            proof, attempt_id, intent_hash = _prepare_attempt(
+                operation,
+                descriptors,
+                import_id=import_id,
+                cipher_identity=(cipher_sha, len(image)),
+                mounts=mounts,
+                source_identities=(primary_before, lock_before),
+                process_identities=(root, daemon),
             )
-            descriptors.append(proof)
             answer = _exchange(
                 channel,
                 {
@@ -784,7 +941,8 @@ def run(
                 (primary, lock, proof),
                 clock,
             )
-            _peer(channel, live_role())
+            if _peer(channel, live_role()) != daemon:
+                raise ImportControlError("import daemon generation changed")
         if answer.get("status") == "REFUSED_DIFFERENT":
             if (
                 set(answer) != {"format", "import_id", "attempt_id", "intent_sha256", "status"}
@@ -794,11 +952,8 @@ def run(
                 or answer["intent_sha256"] != intent_hash
             ):
                 raise ImportControlError("import refusal correlation differs")
-            if (
-                snapshot(os.fstat(primary)) != primary_before
-                or snapshot(os.fstat(lock)) != lock_before
-                or _mounts() != mounts
-            ):
+            _source_unchanged(source_dir, primary, lock, primary_before, lock_before)
+            if _mounts() != mounts:
                 raise ImportControlError("import custody changed")
             live_role()
             _record(
@@ -843,12 +998,8 @@ def run(
         descriptors.append(target)
         if _read(target, LIMIT) != image or snapshot(os.fstat(target)) != answer["target"]:
             raise ImportControlError("import target attestation differs")
-        if (
-            snapshot(os.fstat(primary)) != primary_before
-            or snapshot(os.fstat(lock)) != lock_before
-            or _mounts() != mounts
-            or _stamp(os.getpid(), ROOT_UID) != root
-        ):
+        _source_unchanged(source_dir, primary, lock, primary_before, lock_before)
+        if _mounts() != mounts or _stamp(os.getpid(), ROOT_UID) != root:
             raise ImportControlError("import custody changed")
         live_role()
         _record(
@@ -864,27 +1015,9 @@ def run(
             },
         )
         sys.stdout.write("entries: " + str(answer["entry_count"]) + "\n")
-        return 0
     except (OSError, ValueError, RuntimeError):
-        if operation is not None and attempt_id is not None and intent_hash is not None:
-            with suppress(OSError, ValueError):
-                _record(
-                    operation,
-                    attempt_id + ".unknown.json",
-                    {
-                        "format": _RESULT,
-                        "status": "UNKNOWN",
-                        "attempt_id": attempt_id,
-                        "intent_sha256": intent_hash,
-                    },
-                )
+        _record_unknown(operation, attempt_id, intent_hash)
         raise ImportControlError("legacy import unconfirmed") from None
     finally:
-        failed = False
-        for fd in reversed(descriptors):
-            try:
-                os.close(fd)
-            except OSError:
-                failed = True
-        if failed:
-            raise ImportControlError("legacy import cleanup unconfirmed")
+        _close_owned(descriptors)
+    return 0

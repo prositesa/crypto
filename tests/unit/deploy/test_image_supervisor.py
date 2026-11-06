@@ -11,11 +11,14 @@ import subprocess
 import sys
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Literal, cast
+from typing import TYPE_CHECKING, Literal, cast
 
 import pytest
 from deploy.router import supervisor as kernel
 from deploy.router import supervisor_image as image
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 
 def test_initial_environment_projection_exact_l6_current_next() -> None:
@@ -672,3 +675,42 @@ def test_main_role_retirement_refuses_without_finally_return_or_suppressing_clea
     assert output.out == ""
     assert output.err == ("IMAGE role retirement unconfirmed\n" if retirement_fails else "")
     assert "PUBLIC_ERROR_SENTINEL" not in output.err
+
+
+def test_sbox_import_wrapper_routes_only_literal_command_without_core_release_or_key_io(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Route DATA only; a stubbed return does not prove Root role or import authority."""
+    observed: list[tuple[str, ...]] = []
+
+    def import_data(arguments: Sequence[str]) -> int:
+        observed.append(tuple(arguments))
+        return 78
+
+    def forbidden_release() -> bool:
+        raise AssertionError("Core activation must not be consulted for sbox import")
+
+    monkeypatch.setattr(image, "_import_legacy", import_data)
+    monkeypatch.setattr(image, "release_declared", forbidden_release)
+    assert image._wrapper("vault", ("import-legacy", "/mnt/oldvault")) == 78
+    assert observed == [("import-legacy", "/mnt/oldvault")]
+
+
+@pytest.mark.parametrize(
+    "arguments",
+    [
+        ("import-legacy",),
+        ("import-legacy", "/another/source"),
+        ("import-legacy", "/mnt/oldvault", "extra"),
+    ],
+)
+def test_sbox_import_wrapper_refuses_alternate_shapes_before_core_or_import_io(
+    monkeypatch: pytest.MonkeyPatch, arguments: tuple[str, ...]
+) -> None:
+    def forbidden(*_args: object) -> bool:
+        raise AssertionError("malformed sbox import must have no effect path")
+
+    monkeypatch.setattr(image, "_import_legacy", forbidden)
+    monkeypatch.setattr(image, "release_declared", forbidden)
+    with pytest.raises(image.ImageError, match=r"^IMAGE sbox import command refused$"):
+        image._wrapper("vault", arguments)

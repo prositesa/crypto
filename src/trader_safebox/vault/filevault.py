@@ -2138,6 +2138,11 @@ class FileVault:
         operation = _Operation("import", import_image=image)
         result = _run_owner(self._config, operation)
         del self, image, operation
+        # Import's Root refusal response must not hide an unconfirmed native close
+        # behind a pre-publication EXISTS/key/format refusal. Old writer APIs and
+        # post-publication committed/uncertain outcome relations remain unchanged.
+        if result.cleanup_failed and result.primary == "NOT_ATTEMPTED":
+            _raise_owner("STORAGE")
         result = _finish_owner(result)
         return CommitReceipt(result.generation, result.changed)
 

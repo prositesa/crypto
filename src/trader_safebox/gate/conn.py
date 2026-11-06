@@ -306,62 +306,71 @@ def close_import_descriptors(descriptors: tuple[int, ...]) -> None:
         raise FrameError("root import descriptor cleanup failed") from None
 
 
+class _ImportFrameReader:
+    """First-frame descriptor custody and the existing single frame deadline."""
+
+    def __init__(self, connection: AcceptedConnection, clock: Clock) -> None:
+        self.connection = connection
+        self.clock = clock
+        self.descriptors: tuple[int, ...] = ()
+        self.previous = self.deadline = 0
+
+    def exact(self, count: int) -> bytes:
+        result = bytearray()
+        while len(result) < count:
+            now = _now(self.clock)
+            if now < self.previous or now >= self.deadline:
+                raise FrameError("frame deadline exceeded")
+            self.previous = now
+            chunk, late = self.connection.receive_import_piece(
+                count - len(result), (self.deadline - now) / 1_000_000_000
+            )
+            if late:
+                close_import_descriptors(late)
+                raise FrameError("late root import control")
+            finished = _now(self.clock)
+            if finished < self.previous or finished >= self.deadline:
+                raise FrameError("frame deadline exceeded")
+            self.previous = finished
+            if not chunk:
+                raise FrameError("incomplete frame")
+            result.extend(chunk)
+        return bytes(result)
+
+    def request(self) -> Request:
+        first, self.descriptors = self.connection.receive_import_piece(
+            1, self.connection.idle_close_s
+        )
+        if not first:
+            raise FrameError("incomplete frame")
+        self.previous = _now(self.clock)
+        self.deadline = self.previous + self.connection.frame_deadline_ms * 1_000_000
+        size = int.from_bytes(first + self.exact(_PREFIX_BYTES - 1), "big")
+        if not 0 < size <= self.connection.max_frame_bytes == _MAX_FRAME_BYTES:
+            raise FrameError("frame length refused")
+        request = decode_request(self.exact(size))
+        self.connection.require_verb(request.verb)
+        if request.verb == "vault.import_legacy":
+            if len(self.descriptors) != _ROOT_IMPORT_DESCRIPTORS:
+                raise FrameError("root import needs three descriptors")
+        elif self.descriptors:
+            raise FrameError("root import control verb refused")
+        return request
+
+
 def read_import_request(
     connection: AcceptedConnection, *, clock: Clock
 ) -> tuple[Request, tuple[int, ...]]:
-    """Native root maintenance frame: idle first byte, then ONE original deadline.
-
-    Rights are accepted only with the first byte and only for vault.import_legacy.
-    Ordinary unimplemented maintenance requests retain their original no-answer
-    behavior. Every partial prefix/body chunk remains ancillary-aware.
-    """
+    """Native root maintenance frame; rights only on its first byte, before effects."""
     if type(connection) is not AcceptedConnection:
         raise AdmissionError("native admitted connection required")
-    descriptors: tuple[int, ...] = ()
+    reader = _ImportFrameReader(connection, clock)
     try:
-        first, descriptors = connection.receive_import_piece(1, connection.idle_close_s)
-        if not first:
-            raise FrameError("incomplete frame")
-        started = previous = _now(clock)
-        deadline = started + connection.frame_deadline_ms * 1_000_000
-
-        def exact(count: int) -> bytes:
-            nonlocal previous
-            result = bytearray()
-            while len(result) < count:
-                now = _now(clock)
-                if now < previous or now >= deadline:
-                    raise FrameError("frame deadline exceeded")
-                previous = now
-                chunk, late = connection.receive_import_piece(
-                    count - len(result), (deadline - now) / 1_000_000_000
-                )
-                if late:
-                    close_import_descriptors(late)
-                    raise FrameError("late root import control")
-                finished = _now(clock)
-                if finished < previous or finished >= deadline:
-                    raise FrameError("frame deadline exceeded")
-                previous = finished
-                if not chunk:
-                    raise FrameError("incomplete frame")
-                result.extend(chunk)
-            return bytes(result)
-
-        size = int.from_bytes(first + exact(_PREFIX_BYTES - 1), "big")
-        if not 0 < size <= connection.max_frame_bytes == _MAX_FRAME_BYTES:
-            raise FrameError("frame length refused")
-        request = decode_request(exact(size))
-        connection.require_verb(request.verb)
-        if request.verb == "vault.import_legacy":
-            if len(descriptors) != _ROOT_IMPORT_DESCRIPTORS:
-                raise FrameError("root import needs three descriptors")
-        elif descriptors:
-            raise FrameError("root import control verb refused")
-        return request, descriptors
+        request = reader.request()
     except BaseException:
         try:
-            close_import_descriptors(descriptors)
+            close_import_descriptors(reader.descriptors)
         finally:
             connection.close()
         raise
+    return request, reader.descriptors

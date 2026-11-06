@@ -1,12 +1,14 @@
 """Synthetic ciphertext with actual Linux FileVault ownership; no Root admission proof."""
 
+import multiprocessing
 import os
 from pathlib import Path
 
 import pytest
 
 from tests.safebox.vault.writer_support import ManualClock
-from trader_safebox.vault.errors import VaultExistsError, VaultUnavailableError
+from trader_safebox.vault import filevault as storage
+from trader_safebox.vault.errors import VaultExistsError, VaultStorageError, VaultUnavailableError
 from trader_safebox.vault.filekeys import FileKeys
 from trader_safebox.vault.filevault import FileVault
 from trader_safebox.vault.secret import Secret
@@ -122,3 +124,91 @@ def test_invalid_ciphertext_cannot_publish_a_primary(tmp_path: Path, damage: str
     with pytest.raises(VaultUnavailableError):
         target.import_image(image)
     assert tuple(directory.iterdir()) == ()
+
+
+def test_native_close_uncertainty_cannot_become_a_clean_different_target_refusal(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Original native close still runs; injected failure metadata is DATA only."""
+    material = keys()
+    image = source(tmp_path / "source", material)
+    directory = tmp_path / "target"
+    target = owner(directory, material, create=True)
+    before = (directory / "vault.tv1").read_bytes()
+    native_close = storage._close_once
+    calls = 0
+
+    def uncertain_close(descriptors: list[int], *, unwinding: bool = False) -> bool:
+        nonlocal calls
+        calls += 1
+        native_close(descriptors, unwinding=unwinding)
+        return True
+
+    with monkeypatch.context() as patch:
+        patch.setattr(storage, "_close_once", uncertain_close)
+        with pytest.raises(VaultStorageError):
+            target.import_image(image)
+    assert calls == 1
+    assert (directory / "vault.tv1").read_bytes() == before
+    assert target.generation() == 1
+    assert target.names() == ()
+
+
+def crash_import(directory: str, image: bytes, phase: str) -> None:
+    """Child-only controlled death around the real native no-replace publisher."""
+    material = keys()
+    vault = FileVault(
+        directory, material, expected_uid=os.getuid(), namespace="trader", clock=ManualClock(100)
+    )
+    publish = storage._publish
+
+    def crash(ctx: storage._OwnerContext, data: bytes, generation: int) -> None:
+        if phase == "after-publication":
+            publish(ctx, data, generation)
+        os._exit(17)
+
+    storage._publish = crash
+    vault.import_image(image)
+    raise AssertionError("native storage crash point was not reached")
+
+
+@pytest.mark.parametrize("phase", ["before-publication", "after-publication"])
+def test_process_death_has_no_receipt_and_fresh_storage_reauthenticates_exact_ciphertext(
+    tmp_path: Path, phase: str
+) -> None:
+    """Native storage-only crash witness, not Root lookup/automatic RUN retry approval."""
+    material = keys()
+    image = source(tmp_path / "source", material)
+    directory = tmp_path / "target"
+    directory.mkdir(mode=0o700)
+    child = multiprocessing.get_context("spawn").Process(
+        target=crash_import, args=(str(directory), image, phase)
+    )
+    child.start()
+    try:
+        child.join(timeout=10)
+        assert not child.is_alive()
+        assert child.exitcode == 17
+    finally:
+        if child.is_alive():
+            child.kill()
+            child.join(timeout=10)
+        child.close()
+    primary = directory / "vault.tv1"
+    if phase == "after-publication":
+        assert primary.read_bytes() == image
+        before = primary.stat()
+    else:
+        assert not primary.exists()
+        before = None
+    fresh = FileVault(
+        str(directory), material, expected_uid=os.getuid(), namespace="trader", clock=ManualClock(100)
+    )
+    receipt = fresh.import_image(image)
+    assert receipt.committed == (phase == "before-publication")
+    assert receipt.generation == 2
+    assert fresh.check().entry_count == 1
+    assert primary.read_bytes() == image
+    if before is not None:
+        assert primary.stat().st_ino == before.st_ino
+        assert primary.stat().st_mtime_ns == before.st_mtime_ns

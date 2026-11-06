@@ -3,8 +3,11 @@
 """Wire/storage DATA controls using real local descriptors, not Root admission."""
 
 import array
+import errno
+import json
 import os
 import socket
+import stat
 from pathlib import Path
 
 import pytest
@@ -83,3 +86,112 @@ def test_process_namespace_rejects_incomplete_or_foreign_view(damage: str) -> No
         data += b"NSpid: " + str(pid).encode("ascii") + b"\n"
     with pytest.raises(state.ImportControlError, match="namespace"):
         state._process_namespace(data, pid)
+
+
+def test_native_directory_publication_never_replaces_existing_target(tmp_path: Path) -> None:
+    """Actual Linux helper on test UID-owned DATA, not a Root role observation."""
+    parent = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+    try:
+        state._publish_directory(parent, "created", os.getuid())
+        target = tmp_path / "created"
+        before = target.stat()
+        (target / "retained").write_bytes(b"public DATA")
+        state._publish_directory(parent, "created", os.getuid())
+        assert target.stat().st_ino == before.st_ino
+        assert target.stat().st_uid == os.getuid()
+        assert stat.S_IMODE(target.stat().st_mode) == 0o700
+        assert (target / "retained").read_bytes() == b"public DATA"
+        assert sorted(item.name for item in tmp_path.iterdir()) == ["created"]
+    finally:
+        os.close(parent)
+
+
+@pytest.mark.parametrize("stage", ["before-publication", "after-publication"])
+def test_directory_fsync_failure_preserves_honest_native_recovery(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, stage: str
+) -> None:
+    original = os.fsync
+    calls = 0
+    selected = 1 if stage == "before-publication" else 2
+
+    def failure(descriptor: int) -> None:
+        nonlocal calls
+        calls += 1
+        if calls == selected:
+            raise OSError(errno.EIO, "public DATA injected fsync refusal")
+        original(descriptor)
+
+    parent = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+    try:
+        with monkeypatch.context() as patch:
+            patch.setattr(os, "fsync", failure)
+            with pytest.raises(OSError, match="public DATA injected fsync refusal"):
+                state._publish_directory(parent, "created", os.getuid())
+        if stage == "before-publication":
+            assert tuple(tmp_path.iterdir()) == ()
+        else:
+            before = (tmp_path / "created").stat()
+            recovered = state._child_directory(parent, "created", os.getuid())
+            try:
+                assert os.fstat(recovered).st_ino == before.st_ino
+                assert os.fstat(recovered).st_uid == os.getuid()
+                assert stat.S_IMODE(os.fstat(recovered).st_mode) == 0o700
+            finally:
+                os.close(recovered)
+            assert sorted(item.name for item in tmp_path.iterdir()) == ["created"]
+    finally:
+        os.close(parent)
+
+
+def intent_data() -> dict[str, object]:
+    """Complete historical schema DATA, never actual Root or captured eligibility."""
+    return {
+        "format": "trader.sbox.vault-import-intent.v1", "import_id": "a" * 32,
+        "source": "/mnt/oldvault", "target": "/data/sb/state",
+        "cipher_sha256": "b" * 64, "cipher_size": 10,
+        "mounts": {"/data/sb": ["2", "1:2", "/sb", "rw"],
+                   "/mnt/oldvault": ["3", "1:2", "/vault", "ro"]},
+        "primary": [1, 2, 0o100600, 1001, 1001, 2, 10, 11, 12],
+        "lock": [1, 3, 0o100600, 1001, 1001, 1, 0, 11, 12],
+        "root": {"pid": 4, "start_ticks": 5,
+                 "boot_id": "00000000-0000-0000-0000-000000000000", "namespace": "pid:[6]"},
+        "daemon": {"pid": 7, "start_ticks": 8,
+                   "boot_id": "00000000-0000-0000-0000-000000000000", "namespace": "pid:[6]"},
+    }
+
+
+def test_original_intent_complete_data_schema_is_not_root_approval() -> None:
+    value = intent_data()
+    assert state._original_intent(state.canonical(value), "a" * 32, "b" * 64, 10) == value
+
+
+@pytest.mark.parametrize("damage,path,replacement", [
+    ("extra", ("approved",), True),
+    ("size-bool", ("cipher_size",), True),
+    ("primary-owner", ("primary", 3), 0),
+    ("primary-group", ("primary", 4), 0),
+    ("primary-mode", ("primary", 2), 0o100644),
+    ("primary-bool", ("primary", 0), True),
+    ("lock-link", ("lock", 5), 2),
+    ("lock-size", ("lock", 6), 1),
+    ("root-pid", ("root", "pid"), False),
+    ("root-birth", ("root", "start_ticks"), 0),
+    ("daemon-boot", ("daemon", "boot_id"), "11111111-1111-1111-1111-111111111111"),
+    ("daemon-namespace", ("daemon", "namespace"), "pid:[999]"),
+    ("mount-missing", ("mounts", "/mnt/oldvault"), None),
+    ("mount-shape", ("mounts", "/data/sb"), [True] * 4),
+])
+def test_original_intent_closed_data_refuses_corrupted_native_shapes(
+    damage: str, path: tuple[str | int, ...], replacement: object
+) -> None:
+    # Ordinary JSON containers match persisted DATA and confer no native authority.
+    damaged = json.loads(state.canonical(intent_data()))
+    target = damaged
+    for name in path[:-1]:
+        target = target[name]
+    if damage == "mount-missing":
+        del target[path[-1]]
+    else:
+        target[path[-1]] = replacement
+    with pytest.raises(state.ImportControlError, match="import original"):
+        state._original_intent(state.canonical(damaged), "a" * 32, "b" * 64, 10)

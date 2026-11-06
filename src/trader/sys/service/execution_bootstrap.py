@@ -98,6 +98,13 @@ class ProductionExecutionBootstrap:
         self._streams: StreamTransport | None = None
         self._hub: MarketHub | None = None
 
+    def closed_now(self) -> bool:
+        return self._closed
+
+    @property
+    def observation_wait_ms(self) -> int:
+        return _startup_wait(self._settings)
+
     def market_settings(self) -> MarketConfig:
         return self._config
 
@@ -151,7 +158,9 @@ class ProductionExecutionBootstrap:
                     return None
 
             job.start(restore, deadline_ns=deadline)
-            native = await job.collect(deadline_ns=deadline)
+            native = await job.quiesce()
+            if self.closed_now():
+                raise RuntimeInputsUnavailableError("NATIVE_STARTUP_REVOKED")
             bundle = (
                 native
                 if native is not None
@@ -196,9 +205,15 @@ class ProductionExecutionBootstrap:
                 actual_hub = hub
                 inputs_job.start(
                     lambda: RuntimeInputs(self._settings, self._store, native, source, actual_hub),
-                    deadline_ns=deadline,
+                    deadline_ns=clock.monotonic_ns() + wait * 1_000_000,
                 )
-                self.inputs = await inputs_job.collect(deadline_ns=deadline)
+                actual_inputs = await inputs_job.quiesce()
+                if type(actual_inputs) is not RuntimeInputs:
+                    raise RuntimeInputsUnavailableError("NATIVE_STARTUP_RESULT_MISSING")
+                self.inputs = actual_inputs
+                if self.closed_now():
+                    actual_inputs.revoke()
+                    raise RuntimeInputsUnavailableError("NATIVE_STARTUP_REVOKED")
             yield MarketRuntime(
                 hub=hub, rest=bundle.market, clock=clock, waiter=waiter, policy=config.policy
             )

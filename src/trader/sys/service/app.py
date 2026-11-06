@@ -380,10 +380,15 @@ class _ResourceClose:
         self._ports = ports
         self.execution: AsyncOmsRuntime | None = None
         self.market = AsyncExitStack()
+        self.startup: asyncio.Task[None] | None = None
+        self.stopping = False
         self._task: asyncio.Task[None] | None = None
         self._loop: asyncio.AbstractEventLoop | None = None
         self._supervision: asyncio.TimerHandle | None = None
         self.closed = False
+
+    def stopping_now(self) -> bool:
+        return self.stopping
 
     def _supervise(self) -> None:
         """The live loop owns this exact lifetime, including unresolved close debt.
@@ -406,8 +411,9 @@ class _ResourceClose:
             self._supervision.cancel()
             self._supervision = None
 
-    async def _run(self) -> None:  # noqa: C901, PLR0912 -- One explicit borrower-before-Store/vault retirement chain.
+    async def _run(self) -> None:  # noqa: C901, PLR0912, PLR0915 -- One explicit borrower-before-Store/vault retirement chain.
         failure: BaseException | None = None
+        self.stopping = True
         bootstrap = self._ports.bootstrap
         if bootstrap is not None:
             if (
@@ -416,6 +422,11 @@ class _ResourceClose:
             ):
                 raise TypeError("ACTUAL_INPUT_CLEANUP_OWNER_REQUIRED")
             bootstrap.revoke()
+        if self.startup is not None:
+            try:
+                await asyncio.shield(self.startup)
+            except BaseException as error:  # noqa: BLE001 -- Retire original startup before borrowed resources.
+                failure = error
         if self.execution is not None:
             if (
                 type(self.execution) is not AsyncOmsRuntime
@@ -514,7 +525,7 @@ async def _start_execution(
             )
 
 
-async def run_service(
+async def run_service(  # noqa: C901, PLR0915 -- One consumed startup/IPC/heartbeat lifetime.
     settings: Settings,
     ports: ServicePorts,
     *,
@@ -560,23 +571,51 @@ async def run_service(
             raise RuntimeError("SQLite grade refused")
         if halted.is_set():
             return EXIT_OK
-        runtime = await resources.market.enter_async_context(ports.wiring.runtime(ports.clock))
-        await runtime.hub.start()
-        await _start_execution(settings, ports, resources)
-        ports.log.emit("clock", state=runtime.hub.diagnostics().clock_estimate.state.value)
-        server = ports.server_factory(
-            runtime.hub,
-            health.read,
-            path=path,
-            socket_gid=ports.socket_gid,
-            allowed_uids=frozenset(settings.bootstrap.ipc.allowed_peer_uids),
-        )
-        owned.push_async_callback(server.close)
-        await server.start()
+
+        async def start_owned() -> None:
+            runtime = await resources.market.enter_async_context(ports.wiring.runtime(ports.clock))
+            if resources.stopping_now():
+                return
+            await runtime.hub.start()
+            if resources.stopping_now():
+                return
+            await _start_execution(settings, ports, resources)
+            if resources.stopping_now():
+                return
+            ports.log.emit("clock", state=runtime.hub.diagnostics().clock_estimate.state.value)
+            server = ports.server_factory(
+                runtime.hub,
+                health.read,
+                path=path,
+                socket_gid=ports.socket_gid,
+                allowed_uids=frozenset(settings.bootstrap.ipc.allowed_peer_uids),
+            )
+            owned.push_async_callback(server.close)
+            await server.start()
+            if resources.stopping_now():
+                await server.close()
+                return
+            health.service_state = "RUNNING"
+            ports.log.emit("service", state="RUNNING")
+
+        if ports.bootstrap is None:
+            await start_owned()
+        else:
+            resources.startup = asyncio.create_task(start_owned())
+
+            def startup_observed(task: asyncio.Task[None]) -> None:
+                if task.cancelled() or task.exception() is not None:
+                    halted.set()
+
+            resources.startup.add_done_callback(startup_observed)
+            health.service_state = "STARTING"
+            try:
+                async with asyncio.timeout(ports.bootstrap.observation_wait_ms / 1000):
+                    await asyncio.shield(resources.startup)
+            except TimeoutError:
+                ports.log.emit("execution", state="PENDING", reason="NATIVE_STARTUP_RETAINED")
         heartbeat = Heartbeat(Path(settings.bootstrap.paths.run_dir))
         owned.callback(heartbeat.close)
-        health.service_state = "RUNNING"
-        ports.log.emit("service", state="RUNNING")
         await _pulse(halted, heartbeat, health, settings.get(RUNTIME_HEARTBEAT_INTERVAL_S))
         return EXIT_OK
     finally:

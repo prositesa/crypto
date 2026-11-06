@@ -158,7 +158,33 @@ async def compose_records(
     owner = factory.create(config, risk.runtime)
     try:
         await owner.start()
-        factory.bind(owner)
+        try:
+            factory.bind(owner)
+        except ValueError:
+            actual = records[0]
+            engine = engines[0]
+            native = actual._native
+            assert native is not None
+            admission = engine._admission
+            assert type(admission) is NativeEntryAdmission
+            checks = {
+                "engine_orders": engine._orders is actual,
+                "settlement": engine._settlement is owner,
+                "runtime_engine": owner._engine is engine,
+                "runtime_orders": owner._orders is actual,
+                "read_pool": owner._reads._pool is actual._reader_pool,
+                "machine_port": engine._machine_port is actual,
+                "writes": engine._writes is actual._writes,
+                "clock": engine._clock is actual._clock,
+                "boot": engine._boot_id == actual._machine.boot_id,
+                "writer": native._writer is actual._writer,
+                "oms_machine": native._oms._machine is actual._machine,
+                "journal": engine._journal is native._journal,
+                "admission_type": type(engine._admission) is NativeEntryAdmission,
+                "repository": admission._repository is actual._financial.repository,
+            }
+            assert all(checks.values()), tuple(name for name, okay in checks.items() if not okay)
+            raise
         assert len(records) == len(engines) == 1
         yield RecordsRig(risk, owner, engines[0], records[0])
     finally:

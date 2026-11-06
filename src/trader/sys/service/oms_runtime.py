@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import asyncio
 from dataclasses import dataclass
-from threading import Lock, RLock
+from threading import Lock, RLock, get_ident
 from typing import TYPE_CHECKING
 
 from trader.config.keys import REGISTERED_KEYS
@@ -158,6 +158,13 @@ class OmsRuntime:
             self._closed = True  # Neither borrowed writer nor financial owner is closed.
 
 
+@dataclass(slots=True)
+class _NativeRead:
+    key: DispatchKey
+    reader: OrderRecords | None
+    thread_id: int | None = None
+
+
 class AsyncOmsRuntime:
     """Owned asynchronous native settlement; no approval, sender, or retry producer.
 
@@ -194,6 +201,8 @@ class AsyncOmsRuntime:
         self._acks = RetainedJob[OrderTransition](self._clock, wait_ms=wait)
         self._reads = RetainedJob[OrderRecord | None](self._clock, wait_ms=wait)
         self._orders: OrderRecords | None = None
+        self._read_call: _NativeRead | None = None
+        self._loop_thread = get_ident()
         self._engine: ExecEngine | None = None
         self._engine_ports: tuple[object, ...] = ()
         self._users: dict[asyncio.Task[object], tuple[asyncio.Future[None], int]] = {}
@@ -326,6 +335,15 @@ class AsyncOmsRuntime:
             self._users[task] = previous[0], previous[1] + 1
 
     def enter_primary(self, engine: ExecEngine) -> None:
+        from trader.sys.service.order_records import NativeOrderRecords  # noqa: PLC0415 -- Explicit native startup exclusion only.
+
+        orders = self._orders
+        if (
+            type(orders) is NativeOrderRecords
+            and orders._recovery_task is not None
+            and orders._recovery_task is not asyncio.current_task()
+        ):
+            raise RuntimeError("ASYNC_OMS_EXCLUSIVE_STARTUP_HELD")
         self.check_available()
         self._enter(engine)
 
@@ -369,6 +387,7 @@ class AsyncOmsRuntime:
             engine._rows,
             engine._timing,
             engine._boot_id,
+            engine._machine_port,
         )
 
     def bind_engine(self, engine: ExecEngine) -> None:
@@ -391,10 +410,16 @@ class AsyncOmsRuntime:
             or engine._outcomes is not native._publication
         ):
             raise ValueError("ASYNC_OMS_ENGINE_BINDING_CHANGED")
+        from trader.sys.service.order_records import NativeOrderRecords  # noqa: PLC0415 -- Explicit native reader integration, avoid the fixed module cycle.
+
+        if type(engine._orders) is NativeOrderRecords:
+            engine._orders.bind_runtime(native, engine, self)
         engine.bind_async_settlement(self)
         self._orders = engine._orders
         self._engine = engine
         self._engine_ports = self._ports(engine)
+        if type(self._orders) is NativeOrderRecords:
+            self._orders._check()
 
     def _read_order(self, key: DispatchKey) -> OrderRecord | None:
         self._sample()
@@ -402,13 +427,34 @@ class AsyncOmsRuntime:
         if native is None or orders is None:
             raise RuntimeError("ASYNC_OMS_ORDER_SOURCE_UNAVAILABLE")
         native._check()
-        return orders.order(key)
+        call = self._read_call
+        thread_id = get_ident()
+        if (
+            type(call) is not _NativeRead
+            or call.key != key
+            or call.reader is not orders
+            or call.thread_id is not None
+            or thread_id == self._loop_thread
+        ):
+            raise RuntimeError("ASYNC_OMS_OWNED_READ_CALLBACK_REQUIRED")
+        call.thread_id = thread_id
+        try:
+            return orders.order(key)
+        finally:
+            call.thread_id = None
 
     async def _order(self, key: DispatchKey, deadline: int) -> OrderRecord | None:
-        self._reads.start(lambda: self._read_order(key), deadline_ns=deadline)
-        result = await self._reads.collect(deadline_ns=deadline)
-        self._sample()
-        return result
+        if self._read_call is not None:
+            raise RuntimeError("ASYNC_OMS_OWNED_READ_STILL_RETAINED")
+        self._read_call = _NativeRead(key, self._orders)
+        try:
+            self._reads.start(lambda: self._read_order(key), deadline_ns=deadline)
+            result = await self._reads.collect(deadline_ns=deadline)
+            self._sample()
+            return result
+        finally:
+            if not self._reads.uncollected:
+                self._read_call = None
 
     async def never_sent(self, record: DispatchRecord, observed_ns: int) -> OrderState:
         self.check_available()
@@ -516,7 +562,13 @@ class AsyncOmsRuntime:
                 await owner.reap()
             except BaseException as error:  # noqa: BLE001 -- Never discard a native failure or cancellation.
                 failures.append(error)
+        if self._reads.physical_reaped:
+            self._read_call = None
         if self._native is not None and self.physical_reaped:
+            from trader.sys.service.order_records import NativeOrderRecords  # noqa: PLC0415 -- Actual physical cleanup, not observer cancellation.
+
+            if type(self._orders) is NativeOrderRecords:
+                self._orders._retire_recovery_after_reap(self)
             self._native.close()
         if failures:
             raise BaseExceptionGroup("native cleanup failures", failures)

@@ -56,7 +56,12 @@ from trader.store.journal_db import key_text
 from trader.store.migrate import require_full
 from trader.store.repos.execution import IntentRepository
 from trader.store.repos.native import intent_copy
-from trader.store.repos.order_machine import OrderMachineRepository
+from trader.store.repos.order_machine import (
+    OrderMachineRepository,
+    _bind_machine,
+    peek_machine,
+    registered_machine,
+)
 from trader.store.repos.reservations import keep_pending, last_snapshot, ledger_data
 from trader.store.repos.risk import append_pending
 from trader.store.writer_thread import WriterThread
@@ -197,8 +202,8 @@ class RiskPublicationRepository:
         if type(owner) is not WriterThread or owner.schema.database_name != "core.db":
             raise AuditWriteError("DB_FINANCIAL_OWNER_REFUSED")
         self.owner = owner
-        self._machine: OrderMachineRepository | None = None
-        self._original_machine: OrderMachineRepository | None = None
+        self._machine: OrderMachineRepository | None = peek_machine(owner)
+        self._original_machine: OrderMachineRepository | None = self._machine
 
     def bind_order_machine(self, machine: OrderMachineRepository) -> None:
         """Bind once to the actual PRIMARY owner, never a per-call policy flag."""
@@ -207,6 +212,7 @@ class RiskPublicationRepository:
             raise AuditWriteError("DB_FINANCIAL_MACHINE_OWNER_REFUSED")
         if self._original_machine is not None and self._original_machine is not machine:
             raise AuditWriteError("DB_FINANCIAL_MACHINE_OWNER_CHANGED")
+        _bind_machine(self.owner, machine)
         self._machine = self._original_machine = machine
 
     def _verify_native_owner(self) -> None:
@@ -655,7 +661,12 @@ class RiskPublicationRepository:
         decision_step = None if decision is None else self._proposal(parent, decision)
         dispatch_step = None if dispatch is None else decode_step(dispatch)
 
-        machine = self._machine
+        binding = self._machine
+        machine = None
+        if record is not None and record.key.purpose is DispatchPurpose.PRIMARY:
+            machine = registered_machine(original_writer)
+            if binding is not machine or self._original_machine is not machine:
+                raise AuditWriteError("DB_FINANCIAL_MACHINE_OWNER_CHANGED")
         command = None
         if machine is not None and record is not None:
             if (
@@ -670,7 +681,7 @@ class RiskPublicationRepository:
         def write(writer: WriterConnection) -> None:  # noqa: C901, PLR0912 -- Fresh and retained native TX1 must share the same transaction.
             require_full(writer)
             with writer.transaction():
-                if self.owner is not original_writer or self._machine is not machine:
+                if self.owner is not original_writer or self._machine is not binding:
                     raise AuditWriteError("DB_FINANCIAL_TX1_ORIGINAL_WRITER_CHANGED")
                 previous = bound._verified(writer)
                 if previous is None or previous.row.sha256 != parent:

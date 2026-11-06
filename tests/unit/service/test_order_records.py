@@ -1,0 +1,405 @@
+"""Real native PRIMARY composition; declared synthetic market/profile/clock DATA.
+
+The actual client has no admission/profile by default and sends zero bytes. This
+is no SafeBox Guard, installed factory, native boot UID, or LIVE authority proof.
+Original Risk/Store/entry/Engine/retained-worker methods perform every transition.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import copy
+from contextlib import asynccontextmanager
+from dataclasses import dataclass, replace
+from threading import Event
+from typing import TYPE_CHECKING, cast
+
+import pytest
+
+from tests.unit.adapters.binance.test_trade_face import PIN, RegistryData
+from tests.unit.execution.e11_support import Vacant
+from tests.unit.execution.test_engine import (
+    BOUNDS,
+    DEADLINE,
+    START_MONO,
+    TIMING,
+    NativePlans,
+    Uncertainty,
+)
+from tests.unit.execution.test_native_tx1 import dispatch_data, publication
+from tests.unit.execution.test_reservations_handoff import (
+    HandoffRig,
+    HandoffSource,
+    clock_config,
+    handoff_rig,
+)
+from tests.unit.risk.test_engine_evaluate import RELEASE
+from tests.unit.service.test_app import settings_at
+from trader.adapters.base.face_context import RegistryBinding, RegistryInput
+from trader.adapters.base.sbox_client import SignedVenueClient
+from trader.adapters.binance.budget import WeightBudget
+from trader.adapters.binance.trade_endpoints import WRITE_TABLE, row_for
+from trader.execution.engine import ExecEngine, ExecEngineError, ExecStatus, stored_horizon_ns
+from trader.execution.intake import IntentIntake, OccupiedInstruments
+from trader.execution.rate import RateGovernor, VenueRatePolicy
+from trader.risk.engine import RiskEngine
+from trader.store import core_database_settings
+from trader.store.journal_db import key_text
+from trader.store.repos import order_machine as machine_module
+from trader.store.repos.base import load_row
+from trader.store.repos.models import OrderMachineRow
+from trader.store.repos.order_machine import decode_order
+from trader.store.runtime import ExecutionStoreRuntime
+from trader.sys.power.boot import read_boot_id
+from trader.sys.service import order_records as records_module
+from trader.sys.service.entry_admission import NativeEntryAdmission
+from trader.sys.service.exec_wiring import compose_trade_face
+from trader.sys.service.oms_runtime import AsyncOmsRuntime, ExecutionFactory, ExecutionInputs
+from trader.sys.service.order_records import NativeOrderRecords
+from trader.sys.service.production_ports import StoreDispatchContexts
+from trader.sys.service.risk_wiring import DurableRiskPublication
+from trader_domain.clock import ManualClock
+from trader_domain.exec_ids import DispatchKey, DispatchPurpose
+from trader_domain.exec_machine import OrderState
+from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_reservations import ReservationPhase, empty_ledger
+from trader_domain.venue_models import VenueScope
+from trader_domain.venue_write_binding import WriteOperation
+from trader_domain.venues import VenueId, venue_of
+
+if TYPE_CHECKING:
+    from collections.abc import AsyncIterator, Callable
+    from pathlib import Path
+
+    from trader.config.settings import Settings
+    from trader.sys.service.oms_runtime import OmsRuntime
+    from trader_domain.clock import Clock
+    from trader_domain.exec_journal import DispatchRecord
+
+
+@dataclass(frozen=True)
+class RecordsRig:
+    risk: HandoffRig
+    owner: AsyncOmsRuntime
+    engine: ExecEngine
+    records: NativeOrderRecords
+
+    @property
+    def key(self) -> DispatchKey:
+        return DispatchKey(self.risk.world.intents[0].intent_id, DispatchPurpose.PRIMARY, 0, 0)
+
+
+@asynccontextmanager
+async def compose_records(
+    config: Settings,
+    risk: HandoffRig,
+    *,
+    boot_id: str | None = None,
+    gate_factory: Callable[[Clock], SignedVenueClient] | None = None,
+    evaluate: bool = True,
+) -> AsyncIterator[RecordsRig]:
+    actual_boot = read_boot_id() if boot_id is None else boot_id
+    intent = risk.world.intents[0]
+    intake = IntentIntake(risk.engine)
+    if evaluate:
+        answer = await intake.evaluate(intent, OccupiedInstruments({}))
+        assert answer.answer is not None
+        assert answer.answer.approval is not None
+    engines: list[ExecEngine] = []
+    records: list[NativeOrderRecords] = []
+
+    def open_inputs(settings: Settings, store: ExecutionStoreRuntime) -> ExecutionInputs:
+        assert settings is config
+        assert store is risk.runtime
+        scope = VenueScope(book=intent.book, venue_id=venue_of(intent.venue), segment=intent.venue)
+        row = row_for(scope.segment, WriteOperation.ORDER_NEW)
+        client = (
+            SignedVenueClient(store.clock, profile_source=None, live_lock=None)
+            if gate_factory is None
+            else gate_factory(store.clock)
+        )
+        face = compose_trade_face(
+            scope,
+            store.clock,
+            gate=client,
+            registry=RegistryInput(RegistryData(RegistryBinding(row, PIN)), PIN),
+            contexts=StoreDispatchContexts(store.journal, boot_id=actual_boot, bounds=BOUNDS),
+            governor=RateGovernor(
+                {VenueId.BINANCE: VenueRatePolicy(2400, 0.5, 1200, 0.5)}, store.clock, WeightBudget
+            ),
+        )
+        source = NativeOrderRecords(settings, store, risk.durable, face, boot_id=actual_boot)
+        records.append(source)
+        admission = NativeEntryAdmission(store, risk.engine, publication(risk))
+
+        def build(native: OmsRuntime) -> ExecEngine:
+            engine = ExecEngine(
+                clock=store.clock,
+                journal=store.journal,
+                writes=face,
+                rows=WRITE_TABLE,
+                admission=admission,
+                plans=NativePlans(risk),
+                uncertainty=Uncertainty(),
+                orders=source,
+                oms=native._oms,
+                outcomes=native._publication,
+                occupancy=Vacant(),
+                intake=intake,
+                timing=TIMING,
+                boot_id=actual_boot,
+            )
+            engines.append(engine)
+            return engine
+
+        return ExecutionInputs(risk.durable, build)
+
+    factory = ExecutionFactory(open_inputs)
+    owner = factory.create(config, risk.runtime)
+    try:
+        await owner.start()
+        factory.bind(owner)
+        assert len(records) == len(engines) == 1
+        yield RecordsRig(risk, owner, engines[0], records[0])
+    finally:
+        await owner.reap()
+        assert owner.physical_reaped
+        assert owner.disposal_ready
+        assert not risk.runtime._closed
+
+
+def snapshot(rig: RecordsRig) -> OrderMachineRow:
+    row = rig.risk.runtime.core_writer.call(
+        lambda writer: load_row(
+            writer, OrderMachineRow, (key_text(rig.key),), rig.risk.runtime.clock
+        )
+    )
+    assert row is not None
+    return row
+
+
+async def commit_created(rig: RecordsRig) -> DispatchRecord:
+    admission = rig.engine._admission
+    assert type(admission) is NativeEntryAdmission
+    async with admission.admit(rig.risk.world.intents[0]) as admitted:
+        assert admitted.approval is not None
+        original = dispatch_data(admitted._prepared)
+        record = replace(
+            original,
+            tx2_boot_id=rig.engine._boot_id,
+            horizon_local_ns=stored_horizon_ns(DEADLINE, TIMING, BOUNDS),
+        )
+        assert rig.records.commit(admitted, record) is None
+        return record
+
+
+@pytest.mark.parametrize("claimed", [False, True])
+def test_actual_engine_consumes_native_snapshot_and_closed_client_never_mints_signing(
+    tmp_path: Path, *, claimed: bool
+) -> None:
+    config = settings_at(tmp_path / "settings-DATA")
+    directory = tmp_path / "native"
+    directory.mkdir(mode=0o700)
+    with handoff_rig(directory, requested_leverage=1) as risk:
+        clock = cast("ManualClock", risk.runtime.clock)
+        clock.advance_ns(START_MONO)
+        clock.step_utc_ns(-START_MONO)
+
+        async def run() -> None:
+            async with compose_records(config, risk) as rig:
+                deadline = DEADLINE if claimed else START_MONO
+                report = await rig.engine.submit(risk.world.intents[0], deadline_ns=deadline)
+                row = await asyncio.to_thread(snapshot, rig)
+                current = decode_order(row.current_json)
+                assert report.order_state is OrderState.REJECTED
+                assert report.status is (ExecStatus.RECORDED if claimed else ExecStatus.NOT_SENT)
+                assert current.state is OrderState.REJECTED
+                assert row.stage == "SETTLED"
+                assert current.fills_cursor is None
+                assert current.pre_dispatch_position is None
+                assert row.signed_ts_ms is None
+                assert current.sent_exchange_ms is None
+                assert (row.claim_mono_ns is not None) is claimed
+                assert (current.sent_mono_ns is not None) is claimed
+                assert risk.runtime.journal.dispatch_state(rig.key) == (
+                    "OUTCOME" if claimed else "NOT_SENT"
+                )
+                state = risk.durable.repository.read(RiskBook.LIVE)
+                assert state is not None
+                assert state.ledger.items[0].phase is ReservationPhase.RELEASED
+                assert state.ledger.items[0].retained_units == 0
+                # The producer refuses a synchronous main-loop read, including
+                # a copied owner; neither can turn caller DATA into a native read.
+                with pytest.raises(ValueError, match="ORDER_RECORDS_ACTUAL_A_WORKER_REQUIRED"):
+                    rig.records.order(rig.key)
+                copied = copy.copy(rig.records)
+                with pytest.raises(ValueError, match="ORDER_RECORDS_NATIVE_BINDING_CHANGED"):
+                    copied.order(rig.key)
+                with pytest.raises(ExecEngineError, match="EXEC_RESUME_AFTER_SUBMIT"):
+                    await rig.engine.resume()
+                assert await asyncio.to_thread(snapshot, rig) == row
+
+        asyncio.run(run())
+
+
+@pytest.mark.parametrize("claimed", [False, True])
+def test_data_boot_simulation_reopened_owner_resumes_only_created_and_never_resends_sent(  # noqa: PLR0915 -- One complete historical-DATA and actual reopened-owner witness.
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *, claimed: bool
+) -> None:
+    """TEST_DATA_BOOT_SIMULATION, never an actual reboot or Clock-epoch proof.
+
+    Only manufacturing historical DATA substitutes the fixed boot observer.
+    The actual observer is restored before new constructor/startup executes.
+    No UID/peer/Clock/prod API is replaced and no effect is retried.
+    """
+    config = settings_at(tmp_path / "settings-DATA")
+    directory = tmp_path / "native"
+    directory.mkdir(mode=0o700)
+    with handoff_rig(directory, requested_leverage=1) as risk:
+        clock = cast("ManualClock", risk.runtime.clock)
+        clock.advance_ns(START_MONO)
+        clock.step_utc_ns(-START_MONO)
+
+        async def run() -> None:
+            kernel_boot = read_boot_id()
+            historical_boot = "11111111-1111-1111-1111-111111111111"
+            assert historical_boot != kernel_boot
+            with monkeypatch.context() as data_history:
+                data_history.setattr(records_module, "read_boot_id", lambda: historical_boot)
+                data_history.setattr(machine_module, "read_boot_id", lambda: historical_boot)
+                async with compose_records(config, risk, boot_id=historical_boot) as first:
+                    record = await commit_created(first)
+                    if claimed:
+                        assert risk.runtime.journal.claim_sent(record)
+                    original = await asyncio.to_thread(snapshot, first)
+            assert records_module.read_boot_id() == machine_module.read_boot_id() == kernel_boot
+            prior_financial = risk.durable.repository.financial_snapshot()
+            risk.runtime.close()
+            later = ExecutionStoreRuntime(
+                ManualClock(risk.world.inputs.now_utc_ns), journal_timeout_ms=500
+            )
+            try:
+                later.open_writer(
+                    core_database_settings(directory, busy_timeout_ms=500),
+                    wait_for_dead_holder=True,
+                )
+                financial = DurableRiskPublication(
+                    later.core_writer,
+                    states=(risk.world.state,),
+                    ledgers=(empty_ledger(RiskBook.LIVE),),
+                    clock_config=clock_config(risk.world),
+                )
+                source = HandoffSource(risk.world, financial.repository)
+                restored_risk = RiskEngine(financial.repository, source, release_sha256=RELEASE)
+                restored = HandoffRig(later, financial, restored_risk, risk.world)
+                assert financial.repository.financial_snapshot() == prior_financial
+                async with compose_records(config, restored, evaluate=False) as second:
+                    reports = await second.engine.resume()
+                    assert len(reports) == 1
+                    after = await asyncio.to_thread(snapshot, second)
+                    assert after.boot_id == original.boot_id
+                    assert after.baseline_json == original.baseline_json
+                    assert after.original_horizon_mono_ns == original.original_horizon_mono_ns
+                    if claimed:
+                        assert reports[0].status is ExecStatus.UNKNOWN_OUTCOME
+                        assert after == original
+                        assert later.journal.dispatch_state(second.key) == "SENT"
+                        assert financial.repository.financial_snapshot() == prior_financial
+                    else:
+                        assert reports[0].status is ExecStatus.NOT_SENT
+                        assert reports[0].order_state is OrderState.REJECTED
+                        assert decode_order(after.current_json).state is OrderState.REJECTED
+                        assert after.claim_mono_ns is None
+                        assert after.signed_ts_ms is None
+                        assert later.journal.dispatch_state(second.key) == "NOT_SENT"
+                    assert second.records._recovery_task is None
+                    assert second.records._machine._recovery_token is None
+                    assert source.calls == []
+            finally:
+                later.close()
+
+        asyncio.run(run())
+
+
+def test_actual_owned_startup_read_keeps_loop_live_excludes_primary_and_survives_cancel(  # noqa: PLR0915 -- Keep the actual callback, cancellation and physical-reap oracles together.
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    config = settings_at(tmp_path / "settings-DATA")
+    directory = tmp_path / "native"
+    directory.mkdir(mode=0o700)
+    entered, release = Event(), Event()
+    with handoff_rig(directory, requested_leverage=1) as risk:
+        clock = cast("ManualClock", risk.runtime.clock)
+        clock.advance_ns(START_MONO)
+        clock.step_utc_ns(-START_MONO)
+
+        async def run() -> None:
+            async with compose_records(config, risk) as rig:
+                await commit_created(rig)
+                original = rig.records._machine._read_owned
+
+                def hold_after_actual_read(token: object, key: DispatchKey) -> object:
+                    returned = original(token, key)
+                    entered.set()
+                    assert release.wait(3)
+                    return returned
+
+                with monkeypatch.context() as fault:
+                    fault.setattr(rig.records._machine, "_read_owned", hold_after_actual_read)
+                    task = asyncio.create_task(rig.engine.resume())
+                    closing: asyncio.Task[None] | None = None
+                    try:
+                        assert await asyncio.to_thread(entered.wait, 3)
+                        assert not task.done()
+                        before = await asyncio.to_thread(snapshot, rig)
+                        for _ in range(5):
+                            await asyncio.sleep(0)
+                        assert not task.done()
+                        with pytest.raises(RuntimeError, match="ASYNC_OMS_EXCLUSIVE_STARTUP_HELD"):
+                            await rig.engine.submit(risk.world.intents[0], deadline_ns=DEADLINE)
+                        task.cancel()
+                        with pytest.raises(asyncio.CancelledError):
+                            await task
+                        assert rig.records._recovery_task is task
+                        assert rig.records._machine._recovery_token is not None
+                        closing = asyncio.create_task(rig.owner.reap())
+                        await asyncio.sleep(0)
+                        assert not closing.done()
+                        assert not rig.owner.physical_reaped
+                        assert not risk.runtime._closed
+                        assert await asyncio.to_thread(snapshot, rig) == before
+                        release.set()
+                        await closing
+                        assert rig.owner.physical_reaped
+                        assert rig.records._recovery_task is None
+                        assert rig.records._machine._recovery_token is None
+                        assert await asyncio.to_thread(snapshot, rig) == before
+                    finally:
+                        release.set()
+                        await asyncio.gather(task, return_exceptions=True)
+                        if closing is not None:
+                            await closing
+
+        asyncio.run(run())
+
+
+def test_actual_constructor_rejects_foreign_boot_without_publishing_a_primary_binding(
+    tmp_path: Path,
+) -> None:
+    config = settings_at(tmp_path / "settings-DATA")
+    directory = tmp_path / "native"
+    directory.mkdir(mode=0o700)
+    with handoff_rig(directory, requested_leverage=1) as risk:
+        before = risk.durable.repository.financial_snapshot()
+
+        async def run() -> None:
+            foreign = "11111111-1111-1111-1111-111111111111"
+            assert foreign != read_boot_id()
+            with pytest.raises(ValueError, match="ORDER_RECORDS_NATIVE_KERNEL_BOOT_REQUIRED"):
+                async with compose_records(config, risk, boot_id=foreign, evaluate=False):
+                    raise AssertionError("foreign constructor must not yield a composition")
+            assert risk.durable._store._machine is None
+            assert risk.runtime.journal.load_keys() == ()
+            assert risk.durable.repository.financial_snapshot() == before
+
+        asyncio.run(run())

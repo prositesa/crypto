@@ -1015,3 +1015,76 @@ def test_actual_engine_async_settlement_keeps_timer_live_and_commits_before_repo
         assert (financial.ledger.items[0].phase is ReservationPhase.RELEASED) is released
         assert risk.runtime.outbox.read(after=0, limit=500)[-1].kind == kind
         assert len(writes.calls) == (0 if case == "never_sent" else 1)
+
+
+def test_native_machine_submit_retains_actual_read_and_financial_work_until_physical_reap(  # noqa: PLR0915 -- One whole public-Engine native callback/cleanup witness.
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from tests.unit.service.test_app import settings_at  # noqa: PLC0415 -- New actual composition fixture only.
+    from tests.unit.service.test_order_records import compose_records, snapshot  # noqa: PLC0415
+
+    config = settings_at(tmp_path / "settings-DATA")
+    directory = tmp_path / "native"
+    directory.mkdir(mode=0o700)
+    entered, release = Event(), Event()
+    with handoff_rig(directory, requested_leverage=1) as risk:
+        clock = cast("ManualClock", risk.runtime.clock)
+        clock.advance_ns(START_MONO)
+        clock.step_utc_ns(-START_MONO)
+
+        async def run() -> None:
+            async with compose_records(config, risk) as current:
+                original = current.records._machine._read_owned
+
+                def hold_after_native_read(token: object, key: DispatchKey) -> OrderRecord:
+                    returned = original(token, key)
+                    entered.set()
+                    assert release.wait(3)
+                    return returned
+
+                with monkeypatch.context() as fault:
+                    fault.setattr(current.records._machine, "_read_owned", hold_after_native_read)
+                    task = asyncio.create_task(
+                        current.engine.submit(risk.world.intents[0], deadline_ns=DEADLINE)
+                    )
+                    closing: asyncio.Task[None] | None = None
+                    try:
+                        assert await asyncio.to_thread(entered.wait, 3)
+                        before = await asyncio.to_thread(snapshot, current)
+                        assert before.stage == "CLAIMED"
+                        assert before.claim_mono_ns == START_MONO
+                        assert before.signed_ts_ms is None
+                        assert not task.done()
+                        progress = []
+                        for tick in range(5):
+                            await asyncio.sleep(0)
+                            progress.append(tick)
+                        assert progress == list(range(5))
+                        assert not task.done()
+                        assert not risk.durable.repository._entry_leases
+                        closing = asyncio.create_task(current.owner.reap())
+                        await asyncio.sleep(0)
+                        assert not closing.done()
+                        assert not current.owner.physical_reaped
+                        assert not risk.runtime._closed
+                        release.set()
+                        report = await task
+                        assert report.status is ExecStatus.RECORDED
+                        assert report.order_state is OrderState.REJECTED
+                        await closing
+                        assert current.owner.physical_reaped
+                        assert not risk.runtime._closed
+                        after = await asyncio.to_thread(snapshot, current)
+                        assert after.stage == "SETTLED"
+                        assert after.signed_ts_ms is None
+                        assert after.current_json != before.current_json
+                        financial = risk.durable.repository.read(RiskBook.LIVE)
+                        assert financial is not None
+                        assert financial.ledger.items[0].phase is ReservationPhase.RELEASED
+                    finally:
+                        release.set()
+                        await asyncio.gather(task, return_exceptions=True)
+                        if closing is not None:
+                            await closing
+
+        asyncio.run(run())

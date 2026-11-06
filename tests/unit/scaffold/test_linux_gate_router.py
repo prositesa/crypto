@@ -2054,3 +2054,41 @@ def test_installed_role_marker_replacement_is_not_unlinked(tmp_path: Path) -> No
     finally:
         os.close(fd)
         os.close(parent)
+
+
+def test_installed_role_cleanup_command_has_only_closed_native_identity_inputs() -> None:
+    """DATA command grammar only; this does not establish Root custody."""
+    run = "L1--role-" + "d" * 32
+    argv = shlex.split(gate.root_role_clean_command(run, 1, 2, "e" * 64))
+    assert argv[:5] == ["exec", gate.ROUTER_PYTHON, "-I", "-B", "-c"]
+    assert argv[5] == gate._ROOT_ROLE_CLEAN
+    assert argv[6:] == [run, "1", "2", "e" * 64]
+    compile(argv[5], "<closed-role-cleanup>", "exec")
+
+
+@pytest.mark.parametrize(("dev", "ino"), [(True, 2), (1, True), (-1, 2), (1, 0)])
+def test_installed_role_cleanup_refuses_non_native_creation_identity(dev: int, ino: int) -> None:
+    with pytest.raises(gate.UsageError, match="creation identity"):
+        gate.root_role_clean_command("L1--role-" + "d" * 32, dev, ino, "e" * 64)
+
+
+def test_installed_role_public_parser_does_not_offer_root_commands_or_paths() -> None:
+    args = gate._parser().parse_args(
+        ["router-pytest", "--leg", "A", "--root-control", "sbox-installed-role"]
+    )
+    job = gate._router_job_of(args)
+    assert job == gate.RouterJob("pytest", "A", (), "sbox-installed-role")
+    assert job.step == "root-control-sbox-installed-role"
+    with pytest.raises(gate.UsageError):
+        gate.RouterJob("pytest", "A", ("scripts/anything.py",), "sbox-installed-role")
+
+
+def test_installed_role_creation_reply_rejects_bool_alias_and_extra_authority() -> None:
+    run = "L1--role-" + "d" * 32
+    body = {"format": "linux-gate.role-staging.v1", "run": run, "dev": True, "ino": 2}
+    with pytest.raises(gate.InfraError):
+        gate._root_role_stage_reply(json.dumps(body), run)
+    body["dev"] = 1
+    body["approved"] = True
+    with pytest.raises(gate.InfraError):
+        gate._root_role_stage_reply(json.dumps(body), run)

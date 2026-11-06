@@ -2092,3 +2092,74 @@ def test_installed_role_creation_reply_rejects_bool_alias_and_extra_authority() 
     body["approved"] = True
     with pytest.raises(gate.InfraError):
         gate._root_role_stage_reply(json.dumps(body), run)
+
+
+def test_installed_role_outer_dispatch_records_infra_without_accepting_a_pytest_leg(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """DATA failure seam exercises the real outer dispatch and summary writer."""
+    directory = tmp_path / "result"
+    directory.mkdir()
+    monkeypatch.setattr(gate, "_root_role_cache", lambda: tmp_path)
+    monkeypatch.setattr(gate, "new_run_directory", lambda *_args: directory)
+    seen: list[str] = []
+
+    def failed(*_args: object) -> Any:
+        seen.append("installed")
+        raise gate.InfraError("DATA unavailable")
+
+    def ordinary(*_args: object) -> Any:
+        pytest.fail("new Root purpose reached the ordinary UID1000 runner")
+
+    monkeypatch.setattr(gate, "_router_role_run", failed)
+    monkeypatch.setattr(gate, "_router_run", ordinary)
+    link = cast("gate.RouterLink", object())
+    code = gate.router_main("L1", gate.RouterJob("pytest", "A", (), "sbox-installed-role"), link)
+    summary = json.loads((directory / "summary.json").read_text(encoding="utf-8"))
+    assert code == gate.EXIT_INFRA
+    assert seen == ["installed"]
+    assert summary == {
+        "verdict": "INFRA",
+        "qualification": "UNQUALIFIED",
+        "error_class": "InfraError",
+        "native_case": "sbox-installed-role",
+        "pytest_leg_accepted": False,
+        "phase_accepted": False,
+    }
+
+
+def test_installed_role_final_retirement_attempts_all_independent_resources(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """DATA cleanup fault seam; no descriptor, Root owner or ECHILD proof is fabricated."""
+    seen: list[str] = []
+
+    class BrokenFence:
+        def close(self) -> None:
+            seen.append("fence")
+            raise OSError("DATA close refusal")
+
+    class BrokenScope:
+        def close(self) -> None:
+            seen.append("scope")
+            raise gate.InfraError("DATA scope refusal")
+
+    def release(*_args: object) -> None:
+        seen.append("lock")
+        raise gate.InfraError("DATA uncertain marker")
+
+    def close(fd: int) -> None:
+        assert fd == 3
+        seen.append("timer")
+        raise OSError("DATA timer refusal")
+
+    monkeypatch.setattr(gate, "_root_role_release", release)
+    monkeypatch.setattr(os, "close", close)
+    with pytest.raises(gate.InfraError, match="final retirement is unconfirmed"):
+        gate._root_role_inner_retire(
+            cast("gate._RootRoleFence", BrokenFence()),
+            cast("gate.RouterLock", object()),
+            cast("gate._RootRoleScope", BrokenScope()),
+            "L1--role-" + "d" * 32,
+        )
+    assert seen == ["fence", "lock", "scope", "timer"]

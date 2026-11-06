@@ -1802,9 +1802,9 @@ def test_installed_role_initial_unpack_is_hash_bound_before_fixed_exec() -> None
     import ast  # noqa: PLC0415 - inspect, never execute, the Root bootstrap
 
     run = "L1--role-" + "d" * 32
-    argv = shlex.split(gate.root_role_start_command(run, "e" * 64))
+    argv = shlex.split(gate.root_role_start_command(run, "e" * 64, 1, 2))
     assert argv[:5] == ["exec", gate.ROUTER_PYTHON, "-I", "-B", "-c"]
-    assert argv[5:] == [gate._ROOT_ROLE_START, run, "e" * 64]
+    assert argv[5:] == [gate._ROOT_ROLE_START, run, "e" * 64, "1", "2"]
     tree = ast.parse(argv[5])
     compile(tree, "<trusted-root-role-start>", "exec")
     calls = [node for node in ast.walk(tree) if isinstance(node, ast.Call)]
@@ -1845,7 +1845,7 @@ def test_installed_role_initial_unpack_is_hash_bound_before_fixed_exec() -> None
 @pytest.mark.parametrize("digest", ["", "e" * 63, "E" * 64, "../" + "e" * 64])
 def test_installed_role_initial_unpack_refuses_nonhash_bindings(digest: str) -> None:
     with pytest.raises(UsageError):
-        gate.root_role_start_command("L1--role-" + "d" * 32, digest)
+        gate.root_role_start_command("L1--role-" + "d" * 32, digest, 1, 2)
 
 
 def test_installed_role_host_artifact_rejects_link_without_reading_target(tmp_path: Path) -> None:

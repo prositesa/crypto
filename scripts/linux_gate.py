@@ -3027,10 +3027,23 @@ try:
         raise SystemExit("ROOT_ROLE_STAGING_REFUSED")
     if (meta.st_uid, meta.st_gid, stat.S_IMODE(meta.st_mode)) != (0, 0, 0o700):
         raise SystemExit("ROOT_ROLE_STAGING_REFUSED")
+    document = {"format": "linux-gate.role-staging.v1", "run": run,
+                "dev": meta.st_dev, "ino": meta.st_ino}
+    raw = json.dumps(document, sort_keys=True, separators=(",", ":")).encode("ascii")
+    record = os.open("staging.json", os.O_WRONLY | os.O_CREAT | os.O_EXCL |
+                     os.O_NOFOLLOW | os.O_CLOEXEC, 0o444, dir_fd=child)
+    owned.append(record)
+    remaining = memoryview(raw)
+    while remaining:
+        count = os.write(record, remaining)
+        if count <= 0:
+            raise SystemExit("ROOT_ROLE_STAGING_REFUSED")
+        remaining = remaining[count:]
+    os.fchmod(record, 0o444)
+    os.fsync(record)
     os.fsync(child)
     os.fsync(parent)
-    print(json.dumps({"format": "linux-gate.role-staging.v1", "run": run,
-                      "dev": meta.st_dev, "ino": meta.st_ino}, sort_keys=True))
+    print(raw.decode("ascii"))
 finally:
     failed = False
     for fd in reversed(owned):
@@ -3045,7 +3058,10 @@ finally:
 
 _ROOT_ROLE_START: Final = r"""
 import hashlib, io, json, os, re, select, stat, sys, tarfile, time
-run, binding_sha = sys.argv[1:]
+run, binding_sha, expected_dev, expected_ino = sys.argv[1:]
+if not expected_dev.isdecimal() or not expected_ino.isdecimal():
+    raise SystemExit("ROOT_ROLE_SOURCE_REFUSED")
+expected_identity = (int(expected_dev), int(expected_ino))
 if os.getresuid() != (0, 0, 0) or os.getresgid() != (0, 0, 0):
     raise SystemExit("ROOT_ROLE_SOURCE_REFUSED")
 if sys.version_info[:3] != (3, 14, 8):
@@ -3229,6 +3245,18 @@ try:
             refuse()
         if name in ("linux-gate-installed-role", run) and stat.S_IMODE(meta.st_mode) != 0o700:
             refuse()
+    actual = os.fstat(parent)
+    if (actual.st_dev, actual.st_ino) != expected_identity:
+        refuse()
+    stage = json.loads(read(parent, "staging.json", 4096), object_pairs_hook=pairs)
+    if type(stage) is not dict or set(stage) != {"format", "run", "dev", "ino"}:
+        refuse()
+    if stage["format"] != "linux-gate.role-staging.v1" or stage["run"] != run:
+        refuse()
+    if type(stage["dev"]) is not int or type(stage["ino"]) is not int:
+        refuse()
+    if (stage["dev"], stage["ino"]) != expected_identity:
+        refuse()
     raw = read(parent, "binding.json", 4194304)
     if hashlib.sha256(raw).hexdigest() != binding_sha:
         refuse()
@@ -3279,10 +3307,12 @@ finally:
 """
 
 
-def root_role_start_command(run: str, binding_sha256: str) -> str:
-    """Only locally pinned courier bytes can reach the new closed Root entry."""
+def root_role_start_command(run: str, binding_sha256: str, dev: int, ino: int) -> str:
+    """Only pinned courier bytes and the actual native creation identity reach Root."""
     if re.fullmatch(r"[0-9a-f]{64}", binding_sha256) is None:
         raise UsageError("invalid installed-role binding hash")
+    if type(dev) is not int or type(ino) is not int or dev < 0 or ino <= 0:
+        raise UsageError("invalid installed-role creation identity")
     return shlex.join(
         (
             "exec",
@@ -3293,6 +3323,8 @@ def root_role_start_command(run: str, binding_sha256: str) -> str:
             _ROOT_ROLE_START,
             validate_root_role_run(run),
             binding_sha256,
+            str(dev),
+            str(ino),
         )
     )
 

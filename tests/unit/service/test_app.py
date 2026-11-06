@@ -1,11 +1,13 @@
 """L8 lifetime refusal/cleanup tests; fake ports are explicit unit seams, never native evidence."""
 
 import asyncio
+import gc
 import grp
 import io
 import json
 import os
 import stat
+import weakref
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from dataclasses import replace
@@ -585,7 +587,7 @@ def test_cancelled_resource_close_retains_actual_store_until_native_callback_and
                 before_resource_close = resources.closed
                 assert not before_store_close
                 assert not before_resource_close
-                assert resources in app._RETAINED_RESOURCE_CLOSES
+                assert resources._supervision is not None
                 assert "vault.close" not in events
                 release.set()
                 await blocker
@@ -724,7 +726,8 @@ def test_actual_store_close_failure_still_retires_vault_and_preserves_all_failur
         assert events == ["store.close", "vault.close"]
         assert store._closed
         assert not resources.closed
-        assert resources in app._RETAINED_RESOURCE_CLOSES
+        assert resources._supervision is not None
+        assert not resources._supervision.cancelled()
 
     try:
         with monkeypatch.context() as patch:
@@ -732,7 +735,133 @@ def test_actual_store_close_failure_still_retires_vault_and_preserves_all_failur
             asyncio.run(case())
     finally:
         original_close(store)
-        app._RETAINED_RESOURCE_CLOSES.discard(resources)
+
+
+def test_released_caller_and_gc_keep_actual_close_owned_until_writer_finishes(  # noqa: PLR0915 -- Keep actual Writer, lost caller, GC and physical retirement oracles together.
+    tmp_path: Path,
+) -> None:
+    """The real Writer stays blocked; caller and ports provide no retained owner."""
+    clock = ManualClock(1_800_000_000_000_000_000)
+    store = ExecutionStoreRuntime(clock, journal_timeout_ms=500)
+    store.open_writer(
+        core_database_settings(tmp_path, busy_timeout_ms=500), wait_for_dead_holder=True
+    )
+    writer = store.core_writer
+    entered, release = Event(), Event()
+    events: list[str] = []
+
+    def block(_writer: object) -> None:
+        entered.set()
+        assert release.wait(3)
+
+    async def case() -> None:
+        ports = replace(make_ports(events, clock=clock), store=store)
+        resources = app._ResourceClose(ports)
+        observed = weakref.ref(resources)
+        blocker = asyncio.get_running_loop().run_in_executor(None, writer.call, block)
+        closing: asyncio.Task[None] | None = None
+        try:
+            assert await asyncio.to_thread(entered.wait, 3)
+            closing = asyncio.create_task(resources.close())
+            await asyncio.sleep(0)
+            closing.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await closing
+            del resources, ports, closing
+            gc.collect()
+            retained = observed()
+            assert retained is not None
+            before_closed = retained.closed
+            before_supervision = retained._supervision
+            before_writer = writer._writer
+            assert not before_closed
+            assert before_supervision is not None
+            assert not before_supervision.cancelled()
+            assert before_writer is not None
+            assert "vault.close" not in events
+            task = retained._task
+            assert task is not None
+            assert not task.done()
+            release.set()
+            await blocker
+            await task
+            assert retained.closed
+            assert retained._supervision is None
+            assert writer._writer is None
+            assert all(not thread.is_alive() for thread in writer._executor._threads)
+            assert events == ["vault.close"]
+            del retained, task
+            await asyncio.sleep(0)
+            gc.collect()
+            assert observed() is None
+        finally:
+            release.set()
+            await blocker
+            retained = observed()
+            if retained is not None:
+                await retained.close()
+
+    try:
+        asyncio.run(case())
+    finally:
+        release.set()
+        store.close()
+
+
+def test_failed_actual_close_keeps_loop_owned_debt_after_caller_release_and_gc(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Observed failure stays retained; supervision neither retries nor claims closed."""
+    clock = ManualClock(1_800_000_000_000_000_000)
+    store = ExecutionStoreRuntime(clock, journal_timeout_ms=500)
+    store.open_writer(
+        core_database_settings(tmp_path, busy_timeout_ms=500), wait_for_dead_holder=True
+    )
+    writer = store.core_writer
+    events: list[str] = []
+    original = ExecutionStoreRuntime.close
+
+    def close_then_fail(actual: ExecutionStoreRuntime) -> None:
+        assert actual is store
+        original(actual)
+        events.append("store.close")
+        raise OSError("public post-close failure")
+
+    async def case() -> None:
+        ports = replace(make_ports(events, clock=clock), store=store)
+        resources = app._ResourceClose(ports)
+        observed = weakref.ref(resources)
+        with pytest.raises(OSError, match="public post-close failure"):
+            await resources.close()
+        del resources, ports
+        gc.collect()
+        retained = observed()
+        assert retained is not None
+        assert not retained.closed
+        assert retained._task is not None
+        assert retained._task.done()
+        assert type(retained._task.exception()) is OSError
+        assert retained._supervision is not None
+        assert not retained._supervision.cancelled()
+        assert isinstance(retained._supervision, asyncio.TimerHandle)
+        assert writer._writer is None
+        assert all(not thread.is_alive() for thread in writer._executor._threads)
+        del retained
+        for _ in range(3):
+            await asyncio.sleep(0)
+            gc.collect()
+        assert observed() is not None
+        assert events == ["store.close", "vault.close"]
+        retained = observed()
+        assert retained is not None
+        assert not retained.closed
+
+    try:
+        with monkeypatch.context() as patch:
+            patch.setattr(ExecutionStoreRuntime, "close", close_then_fail)
+            asyncio.run(case())
+    finally:
+        original(store)
 
 
 def test_actual_service_factory_binds_native_primary_data_before_exposure_and_retires_it(  # noqa: PLR0915 -- Whole service startup/physical-retirement witness; no readiness claim.

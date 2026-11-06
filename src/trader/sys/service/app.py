@@ -364,7 +364,7 @@ async def _pulse(
             continue
 
 
-_RETAINED_RESOURCE_CLOSES: set["_ResourceClose"] = set()
+_RESOURCE_SUPERVISION_INTERVAL_S: Final = 60
 
 
 class _ResourceClose:
@@ -374,7 +374,30 @@ class _ResourceClose:
         self._ports = ports
         self.execution: AsyncOmsRuntime | None = None
         self._task: asyncio.Task[None] | None = None
+        self._loop: asyncio.AbstractEventLoop | None = None
+        self._supervision: asyncio.TimerHandle | None = None
         self.closed = False
+
+    def _supervise(self) -> None:
+        """The live loop owns this exact lifetime, including unresolved close debt.
+
+        This callback observes only. It never repeats reap/close or converts an
+        error into successful retirement. Loop closure ends supervision, not debt.
+        """
+        if self._task is not None and self._task.done() and not self._task.cancelled():
+            self._task.exception()
+        if self.closed:
+            self._release_supervision()
+            return
+        loop = self._loop
+        if loop is None or loop.is_closed():
+            raise RuntimeError("SERVICE_CLEANUP_SUPERVISION_LOOP_UNAVAILABLE")
+        self._supervision = loop.call_later(_RESOURCE_SUPERVISION_INTERVAL_S, self._supervise)
+
+    def _release_supervision(self) -> None:
+        if self._supervision is not None:
+            self._supervision.cancel()
+            self._supervision = None
 
     async def _run(self) -> None:
         failure: BaseException | None = None
@@ -416,11 +439,15 @@ class _ResourceClose:
         if not task.cancelled():
             task.exception()
         if self.closed:
-            _RETAINED_RESOURCE_CLOSES.discard(self)
+            self._release_supervision()
 
     async def close(self) -> None:
+        loop = asyncio.get_running_loop()
+        if self._loop is not None and self._loop is not loop:
+            raise RuntimeError("SERVICE_CLEANUP_SUPERVISION_LOOP_CHANGED")
         if self._task is None:
-            _RETAINED_RESOURCE_CLOSES.add(self)
+            self._loop = loop
+            self._supervision = loop.call_later(_RESOURCE_SUPERVISION_INTERVAL_S, self._supervise)
             self._task = asyncio.create_task(self._run())
             self._task.add_done_callback(self._observed)
         await asyncio.shield(self._task)

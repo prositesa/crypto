@@ -738,13 +738,13 @@ def test_actual_store_close_failure_still_retires_vault_and_preserves_all_failur
 def test_actual_service_factory_binds_native_primary_data_before_exposure_and_retires_it(  # noqa: PLR0915 -- Whole service startup/physical-retirement witness; no readiness claim.
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    from tests.unit.execution.test_engine import BOUNDS  # noqa: PLC0415
     from trader.adapters.base.sbox_client import SignedVenueClient  # noqa: PLC0415 -- Actual closed native client, no fake peer/admission.
     from trader.adapters.binance.trade_face import BinanceTradeFace  # noqa: PLC0415
     from trader.store.repos.order_machine import OrderMachineError, registered_machine  # noqa: PLC0415
     from trader.sys.power.boot import read_boot_id  # noqa: PLC0415
     from trader.sys.service.order_records import NativeOrderRecords  # noqa: PLC0415
     from trader.sys.service.production_ports import StoreDispatchContexts  # noqa: PLC0415
-    from tests.unit.execution.test_engine import BOUNDS  # noqa: PLC0415
 
     config = settings_at(tmp_path)
     world = live_world()
@@ -763,7 +763,7 @@ def test_actual_service_factory_binds_native_primary_data_before_exposure_and_re
             actual.core_writer,
             states=(world.state,),
             ledgers=(empty_ledger(RiskBook.LIVE),),
-            clock_config=clock_config(world),
+            clock_config=replace(clock_config(world), clock=actual.clock),
         )
         risk = RiskEngine(
             financial.repository, HandoffSource(world, financial.repository), release_sha256=RELEASE
@@ -809,7 +809,9 @@ def test_actual_service_factory_binds_native_primary_data_before_exposure_and_re
 
         return ExecutionInputs(financial, build)
 
-    ports = replace(make_ports([], clock=clock), store=store, execution=ExecutionFactory(open_inputs))
+    ports = replace(
+        make_ports([], clock=clock), store=store, execution=ExecutionFactory(open_inputs)
+    )
     stop = asyncio.Event()
     original = app.Heartbeat.write
 
@@ -818,8 +820,8 @@ def test_actual_service_factory_binds_native_primary_data_before_exposure_and_re
         assert len(sources) == len(engines) == 1
         assert engines[0]._orders is sources[0]
         assert engines[0]._machine_port is sources[0]
-        from trader.store.journal_db import DbJournal  # noqa: PLC0415
         from trader.execution.oms import OMS  # noqa: PLC0415
+        from trader.store.journal_db import DbJournal  # noqa: PLC0415
 
         assert type(engines[0]._journal) is DbJournal
         assert type(engines[0]._oms) is OMS

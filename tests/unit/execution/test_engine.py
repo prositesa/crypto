@@ -1022,12 +1022,13 @@ def test_native_machine_submit_retains_actual_read_and_financial_work_until_phys
 ) -> None:
     from tests.unit.service.test_app import settings_at  # noqa: PLC0415 -- New actual composition fixture only.
     from tests.unit.service.test_order_records import compose_records, snapshot  # noqa: PLC0415
+    from tests.unit.store.test_order_machine import native_machine_risk  # noqa: PLC0415
 
     config = settings_at(tmp_path / "settings-DATA")
     directory = tmp_path / "native"
     directory.mkdir(mode=0o700)
     entered, release = Event(), Event()
-    with handoff_rig(directory, requested_leverage=1) as risk:
+    with native_machine_risk(directory, requested_leverage=1) as risk:
         clock = cast("ManualClock", risk.runtime.clock)
         clock.advance_ns(START_MONO)
         clock.step_utc_ns(-START_MONO)
@@ -1082,6 +1083,95 @@ def test_native_machine_submit_retains_actual_read_and_financial_work_until_phys
                         financial = risk.durable.repository.read(RiskBook.LIVE)
                         assert financial is not None
                         assert financial.ledger.items[0].phase is ReservationPhase.RELEASED
+                    finally:
+                        release.set()
+                        await asyncio.gather(task, return_exceptions=True)
+                        if closing is not None:
+                            await closing
+
+        asyncio.run(run())
+
+
+@pytest.mark.parametrize("late", [False, True])
+def test_native_claim_full_history_stays_off_loop_and_late_commit_never_hands_off(  # noqa: PLR0915 -- Whole actual callback/timeout/reap witness.
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, late: bool
+) -> None:
+    from tests.unit.service.test_app import settings_at  # noqa: PLC0415
+    from tests.unit.service.test_order_records import compose_records  # noqa: PLC0415
+    from tests.unit.store.test_order_machine import native_machine_risk  # noqa: PLC0415
+    from trader.store.connection import WriterConnection  # noqa: PLC0415
+    from trader.store.repos.models import OrderMachineRow  # noqa: PLC0415
+
+    config = settings_at(tmp_path / "settings-DATA")
+    directory = tmp_path / "native"
+    directory.mkdir(mode=0o700)
+    entered, release = Event(), Event()
+    with native_machine_risk(directory, requested_leverage=1) as risk:
+        clock = cast("ManualClock", risk.runtime.clock)
+        clock.advance_ns(START_MONO)
+        clock.step_utc_ns(-START_MONO)
+
+        async def run() -> None:  # noqa: PLR0915 -- Keep actual ownership/cleanup barriers in one scope.
+            async with compose_records(config, risk) as current:
+                original = current.records._machine._stored_history
+
+                def hold_verified_history(
+                    writer: WriterConnection, key: DispatchKey
+                ) -> tuple[OrderMachineRow, OrderRecord, OrderRecord]:
+                    result = original(writer, key)
+                    if current.owner._claims.uncollected:
+                        entered.set()
+                        assert release.wait(3)
+                    return result
+
+                with monkeypatch.context() as fault:
+                    fault.setattr(
+                        current.records._machine, "_stored_history", hold_verified_history
+                    )
+                    task = asyncio.create_task(
+                        current.engine.submit(risk.world.intents[0], deadline_ns=DEADLINE)
+                    )
+                    closing: asyncio.Task[None] | None = None
+                    try:
+                        assert await asyncio.to_thread(entered.wait, 3)
+                        progress = []
+                        for tick in range(5):
+                            await asyncio.sleep(0)
+                            progress.append(tick)
+                        assert progress == list(range(5))
+                        assert not task.done()
+                        assert current.owner._claims.pending
+                        assert not risk.runtime._closed
+                        if late:
+                            report = await task
+                            assert report.status is ExecStatus.UNKNOWN_OUTCOME
+                            assert current.owner._claims.pending
+                            assert current.records._data._reply is None
+                            closing = asyncio.create_task(current.owner.reap())
+                            await asyncio.sleep(0)
+                            assert not closing.done()
+                            assert not risk.runtime._closed
+                        release.set()
+                        if not late:
+                            report = await task
+                            assert report.status is ExecStatus.RECORDED
+                            assert report.order_state is OrderState.REJECTED
+                        if closing is not None:
+                            await closing
+                        row = await asyncio.to_thread(
+                            risk.runtime.journal.owner.call,
+                            lambda writer: load_row(
+                                writer, OrderMachineRow, (key_text(current.key),), clock
+                            ),
+                        )
+                        assert row is not None
+                        assert row.claim_mono_ns == START_MONO
+                        assert row.signed_ts_ms is None
+                        assert row.stage == ("CLAIMED" if late else "SETTLED")
+                        if late:
+                            assert current.records._data._reply is None
+                            assert current.owner.physical_reaped
+                            assert not risk.runtime._closed
                     finally:
                         release.set()
                         await asyncio.gather(task, return_exceptions=True)

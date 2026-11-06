@@ -31,10 +31,10 @@ from tests.unit.execution.test_reservations_handoff import (
     HandoffRig,
     HandoffSource,
     clock_config,
-    handoff_rig,
 )
 from tests.unit.risk.test_engine_evaluate import RELEASE
 from tests.unit.service.test_app import settings_at
+from tests.unit.store.test_order_machine import native_machine_risk
 from trader.adapters.base.face_context import RegistryBinding, RegistryInput
 from trader.adapters.base.sbox_client import SignedVenueClient
 from trader.adapters.binance.budget import WeightBudget
@@ -200,7 +200,7 @@ def test_actual_engine_consumes_native_snapshot_and_closed_client_never_mints_si
     config = settings_at(tmp_path / "settings-DATA")
     directory = tmp_path / "native"
     directory.mkdir(mode=0o700)
-    with handoff_rig(directory, requested_leverage=1) as risk:
+    with native_machine_risk(directory, requested_leverage=1) as risk:
         clock = cast("ManualClock", risk.runtime.clock)
         clock.advance_ns(START_MONO)
         clock.step_utc_ns(-START_MONO)
@@ -255,7 +255,7 @@ def test_data_boot_simulation_reopened_owner_resumes_only_created_and_never_rese
     config = settings_at(tmp_path / "settings-DATA")
     directory = tmp_path / "native"
     directory.mkdir(mode=0o700)
-    with handoff_rig(directory, requested_leverage=1) as risk:
+    with native_machine_risk(directory, requested_leverage=1) as risk:
         clock = cast("ManualClock", risk.runtime.clock)
         clock.advance_ns(START_MONO)
         clock.step_utc_ns(-START_MONO)
@@ -290,7 +290,7 @@ def test_data_boot_simulation_reopened_owner_resumes_only_created_and_never_rese
                     later.core_writer,
                     states=(risk.world.state,),
                     ledgers=(empty_ledger(RiskBook.LIVE),),
-                    clock_config=clock_config(risk.world),
+                    clock_config=replace(clock_config(risk.world), clock=later.clock),
                 )
                 source = HandoffSource(risk.world, financial.repository)
                 restored_risk = RiskEngine(financial.repository, source, release_sha256=RELEASE)
@@ -331,7 +331,7 @@ def test_actual_owned_startup_read_keeps_loop_live_excludes_primary_and_survives
     directory = tmp_path / "native"
     directory.mkdir(mode=0o700)
     entered, release = Event(), Event()
-    with handoff_rig(directory, requested_leverage=1) as risk:
+    with native_machine_risk(directory, requested_leverage=1) as risk:
         clock = cast("ManualClock", risk.runtime.clock)
         clock.advance_ns(START_MONO)
         clock.step_utc_ns(-START_MONO)
@@ -395,7 +395,7 @@ def test_actual_constructor_rejects_foreign_boot_without_publishing_a_primary_bi
     config = settings_at(tmp_path / "settings-DATA")
     directory = tmp_path / "native"
     directory.mkdir(mode=0o700)
-    with handoff_rig(directory, requested_leverage=1) as risk:
+    with native_machine_risk(directory, requested_leverage=1) as risk:
         before = risk.durable.repository.financial_snapshot()
 
         async def run() -> None:

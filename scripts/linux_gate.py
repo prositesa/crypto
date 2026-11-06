@@ -114,6 +114,7 @@ pytest loads it as a plugin (``-p scripts.linux_gate``) that records every outco
 """
 
 import argparse
+import builtins
 import fnmatch
 import gzip
 import hashlib
@@ -140,7 +141,7 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import datetime
 from pathlib import Path
-from types import MappingProxyType
+from types import MappingProxyType, ModuleType
 from typing import IO, Any, Final, Protocol, Self, cast
 
 ROOT: Final = Path(__file__).resolve().parent.parent
@@ -3166,33 +3167,97 @@ def _role_packet_files(
     return artifacts
 
 
+_ROLE_HELPER_IMPORTS: Final = {
+    "scripts/deploy/build_sbox_bootstrap.py": (
+        "_role_pure_builder",
+        frozenset(
+            {
+                "__future__",
+                "base64",
+                "collections.abc",
+                "csv",
+                "hashlib",
+                "io",
+                "json",
+                "typing",
+                "zipfile",
+            }
+        ),
+    ),
+    "deploy/router/release_manifest.py": (
+        "_role_wheel_verifier",
+        frozenset(
+            {
+                "__future__",
+                "base64",
+                "collections.abc",
+                "csv",
+                "dataclasses",
+                "datetime",
+                "email.message",
+                "email.parser",
+                "hashlib",
+                "io",
+                "itertools",
+                "json",
+                "re",
+                "stat",
+                "typing",
+                "zipfile",
+                "zlib",
+            }
+        ),
+    ),
+}
+
+
+def _role_captured_helper(relative: str, data: bytes) -> ModuleType:
+    """Execute the already captured helper bytes, never a path or timestamp pyc.
+
+    The two audited helpers have only this fixed stdlib import closure. This is
+    execution provenance, not a sandbox or permission to execute caller code.
+    """
+    if relative not in _ROLE_HELPER_IMPORTS or type(data) is not bytes:
+        raise InfraError("installed-role captured helper refused")
+    name, imports = _ROLE_HELPER_IMPORTS[relative]
+    logical_name = "<captured:" + relative + ">"
+    code = compile(data, logical_name, "exec", dont_inherit=True)
+    module = ModuleType(name)
+    module.__file__ = logical_name
+
+    def owned_import(
+        imported: str,
+        namespace: dict[str, Any] | None = None,
+        local_namespace: dict[str, Any] | None = None,
+        fromlist: Sequence[str] = (),
+        level: int = 0,
+    ) -> ModuleType:
+        if level or imported not in imports:
+            raise InfraError("installed-role captured helper dependency refused")
+        return builtins.__import__(imported, namespace, local_namespace, fromlist, level)
+
+    module.__dict__["__builtins__"] = {**vars(builtins), "__import__": owned_import}
+    registered = name in sys.modules
+    previous = sys.modules.get(name)
+    sys.modules[name] = module  # dataclasses resolves only this exact fresh namespace.
+    try:
+        exec(code, module.__dict__)  # noqa: S102 - exact captured audited helper bytes only
+    finally:
+        if registered:
+            sys.modules[name] = cast("ModuleType", previous)
+        else:
+            sys.modules.pop(name, None)
+    return module
+
+
 def _role_verify_distributions(source: Mapping[str, bytes], artifacts: Mapping[str, bytes]) -> None:
     # Only these two captured, audited, data-only modules may validate distributions.
-    helpers: list[Any] = []
-    for name, relative in (
-        ("_role_pure_builder", "scripts/deploy/build_sbox_bootstrap.py"),
-        ("_role_wheel_verifier", "deploy/router/release_manifest.py"),
-    ):
-        path = ROOT / relative
-        if path.read_bytes() != source[relative]:
-            raise InfraError("installed-role validator source changed")
-        spec = importlib.util.spec_from_file_location(name, path)
-        if spec is None or spec.loader is None:
-            raise InfraError("installed-role validator unavailable")
-        module = importlib.util.module_from_spec(spec)
-        previous = sys.modules.get(name)
-        sys.modules[name] = module
-        try:
-            spec.loader.exec_module(module)
-        finally:
-            if previous is None:
-                sys.modules.pop(name, None)
-            else:
-                sys.modules[name] = previous
-        if path.read_bytes() != source[relative]:
-            raise InfraError("installed-role validator source changed")
-        helpers.append(module)
-    builder, verifier = helpers
+    builder = _role_captured_helper(
+        "scripts/deploy/build_sbox_bootstrap.py", source["scripts/deploy/build_sbox_bootstrap.py"]
+    )
+    verifier = _role_captured_helper(
+        "deploy/router/release_manifest.py", source["deploy/router/release_manifest.py"]
+    )
     wheel, census = builder.distribution(source)
     pure = "trader_safebox_bootstrap-0-py3-none-any.whl"
     if artifacts[pure] != wheel or artifacts["source.json"] != census:
@@ -3397,9 +3462,12 @@ def _role_prepare_courier(staging: Path, pack: Path, cache: Path) -> dict[str, A
         "payload_pack_sha256": binding["payload_sha256"],
         "source_files": len(source),
         "sidecar_files": len(artifacts),
-        "producer_head": _ROLE_REUSE_HEAD,
-        "producer_packet_sha256": _ROLE_PACKET_SHA,
-        "producer_equal_inputs": _ROLE_REUSE_INPUT_COUNT,
+        "current_producer": {
+            "format": "trader.sbox-role-artifacts.v2",
+            "source_head": head,
+            "input_files": sum(name.startswith("src/trader_safebox/") for name in source) + 3,
+        },
+        "retained_arm_wheel_sha256": dict(_ROLE_ARM_WHEELS),
         "head": head,
         "source_sha256": document["source_sha256"],
         "package_files": sum(name.startswith("src/trader_safebox/") for name in source),

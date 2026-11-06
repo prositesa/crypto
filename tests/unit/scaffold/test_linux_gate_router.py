@@ -15,10 +15,12 @@ arm64 path remains.
 import ast
 import gzip
 import hashlib
+import importlib.util
 import io
 import itertools
 import json
 import os
+import py_compile
 import shlex
 import shutil
 import signal
@@ -30,7 +32,7 @@ import tarfile
 from collections.abc import Mapping, Sequence
 from dataclasses import replace
 from pathlib import Path
-from types import SimpleNamespace
+from types import ModuleType, SimpleNamespace
 from typing import Any, cast
 
 import pytest
@@ -2306,3 +2308,161 @@ def test_installed_role_current_packet_rejects_foreign_or_expanded_target(
     (packet / "ARTIFACT_PACKET.json").write_text(json.dumps(body), encoding="utf-8")
     with pytest.raises(gate.InfraError, match="producer grammar"):
         gate._role_fresh_artifacts({}, tmp_path)
+
+
+def _captured_distribution_source() -> dict[str, bytes]:
+    """Actual audited helper bytes plus minimal distribution DATA, no installed/native claim."""
+    source = {
+        name: (gate.ROOT / name).read_bytes()
+        for name in ("scripts/deploy/build_sbox_bootstrap.py", "deploy/router/release_manifest.py")
+    }
+    source.update(
+        {
+            "src/trader_safebox/" + name: b"# distribution DATA only\n"
+            for name in ("__init__.py", "bootstrap.py", "sbx.py", "data/MANIFEST.toml")
+        }
+    )
+    return source
+
+
+def test_captured_distribution_ignores_valid_stale_timestamp_pyc(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    source = _captured_distribution_source()
+    for relative in ("scripts/deploy/build_sbox_bootstrap.py", "deploy/router/release_manifest.py"):
+        path = tmp_path / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        captured = source[relative]
+        attack = b'raise RuntimeError("UNQUALIFIED_PYC_EXECUTED")\n'
+        path.write_bytes(attack + b" " * (len(captured) - len(attack)))
+        stamp = 1600000000
+        os.utime(path, (stamp, stamp))
+        compiled = py_compile.compile(str(path), doraise=True)
+        assert compiled is not None
+        cache = Path(compiled)
+        path.write_bytes(captured)
+        os.utime(path, (stamp, stamp))
+        header = cache.read_bytes()[:16]
+        assert header[:4] == importlib.util.MAGIC_NUMBER
+        assert int.from_bytes(header[4:8], "little") == 0
+        assert int.from_bytes(header[8:12], "little") == stamp
+        assert int.from_bytes(header[12:16], "little") == len(captured)
+        spec = importlib.util.spec_from_file_location("_unqualified_pyc_control", path)
+        assert spec is not None
+        assert spec.loader is not None
+        with pytest.raises(RuntimeError, match="UNQUALIFIED_PYC_EXECUTED"):
+            spec.loader.exec_module(importlib.util.module_from_spec(spec))
+    monkeypatch.setattr(gate, "ROOT", tmp_path)
+    # Real existing production verifier API must execute the captured helpers,
+    # reach distribution validation, then refuse absent artifacts. No wheel is approved.
+    with pytest.raises(KeyError, match="trader_safebox_bootstrap"):
+        gate._role_verify_distributions(source, {})
+
+
+@pytest.mark.parametrize("state", ["missing", "replaced", "symlink"])
+def test_captured_distribution_never_reopens_helper_paths(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, state: str
+) -> None:
+    source = _captured_distribution_source()
+    foreign = tmp_path / "foreign.py"
+    foreign.write_bytes(b'raise RuntimeError("UNQUALIFIED_PATH_EXECUTED")\n')
+    for relative in ("scripts/deploy/build_sbox_bootstrap.py", "deploy/router/release_manifest.py"):
+        path = tmp_path / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if state == "replaced":
+            path.write_bytes(foreign.read_bytes())
+        elif state == "symlink":
+            path.symlink_to(foreign)
+    monkeypatch.setattr(gate, "ROOT", tmp_path)
+    with pytest.raises(KeyError, match="trader_safebox_bootstrap"):
+        gate._role_verify_distributions(source, {})
+
+
+@pytest.mark.parametrize("failed", [False, True])
+def test_captured_helper_restores_exact_prior_module_even_on_execution_failure(
+    failed: bool,
+) -> None:
+    name = "_role_wheel_verifier"
+    original = sys.modules.get(name)
+    prior = ModuleType(name)
+    sys.modules[name] = prior
+    data = b"from dataclasses import dataclass\n@dataclass\nclass Value:\n    field: int\n"
+    if failed:
+        data += b'raise RuntimeError("DATA_EXECUTION_FAILURE")\n'
+    try:
+        if failed:
+            with pytest.raises(RuntimeError, match="DATA_EXECUTION_FAILURE"):
+                gate._role_captured_helper("deploy/router/release_manifest.py", data)
+        else:
+            module = gate._role_captured_helper("deploy/router/release_manifest.py", data)
+            assert module is not prior
+            assert module.Value(7).field == 7
+        assert sys.modules[name] is prior
+    finally:
+        if original is None:
+            sys.modules.pop(name, None)
+        else:
+            sys.modules[name] = original
+
+
+@pytest.mark.parametrize("statement", [b"import trader\n", b"from . import source\n"])
+def test_captured_helper_refuses_unowned_import_closure(statement: bytes) -> None:
+    previous = sys.modules.get("_role_pure_builder")
+    with pytest.raises(gate.InfraError, match="dependency refused"):
+        gate._role_captured_helper("scripts/deploy/build_sbox_bootstrap.py", statement)
+    assert sys.modules.get("_role_pure_builder") is previous
+
+
+@pytest.mark.parametrize("state", ["absent", "negative-cache"])
+def test_captured_helper_restores_absence_or_negative_import_cache(state: str) -> None:
+    name = "_role_pure_builder"
+    registered = name in sys.modules
+    original = sys.modules.get(name)
+    if state == "absent":
+        sys.modules.pop(name, None)
+    else:
+        sys.modules[name] = cast("ModuleType", None)
+    try:
+        module = gate._role_captured_helper(
+            "scripts/deploy/build_sbox_bootstrap.py", b"value = 7\n"
+        )
+        assert module.value == 7
+        assert (name in sys.modules) is (state == "negative-cache")
+        assert sys.modules.get(name) is None
+    finally:
+        if registered:
+            sys.modules[name] = cast("ModuleType", original)
+        else:
+            sys.modules.pop(name, None)
+
+
+def test_current_courier_provenance_separates_retained_dependencies_from_current_source(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """DATA binding seams only; these bytes are deliberately not installable wheels."""
+    staging = tmp_path / "courier"
+    staging.mkdir()
+    pack = staging / "source.tar.gz"
+    pack.write_bytes(b"DATA pack")
+    source = {"src/trader_safebox/__init__.py": b"# DATA\n"}
+    monkeypatch.setattr(gate, "_role_pack_inputs", lambda _pack: (source, {"work/DATA": b"DATA"}))
+    artifacts = dict.fromkeys(
+        (
+            "safebox.lock",
+            "source.json",
+            "trader_safebox_bootstrap-0-py3-none-any.whl",
+            *gate._ROLE_ARM_WHEELS,
+        ),
+        b"DATA not a wheel",
+    )
+    monkeypatch.setattr(gate, "_role_fresh_artifacts", lambda *_args: artifacts)
+    monkeypatch.setattr(gate, "_role_git_bytes", lambda *_args: b"a" * 40)
+    result = gate._role_prepare_courier(staging, pack, tmp_path)
+    assert result["current_producer"] == {
+        "format": "trader.sbox-role-artifacts.v2",
+        "source_head": "a" * 40,
+        "input_files": 4,
+    }
+    assert result["retained_arm_wheel_sha256"] == gate._ROLE_ARM_WHEELS
+    assert not {"producer_head", "producer_packet_sha256", "producer_equal_inputs"} & result.keys()
+    assert result["sidecar_files"] == 7

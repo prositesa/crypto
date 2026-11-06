@@ -2004,3 +2004,53 @@ def test_installed_role_uncertainty_keeps_a_free_lock_busy_with_an_actual_other_
     finally:
         sleeper.kill()
         sleeper.wait()
+
+
+def test_installed_role_marker_unlink_failure_preserves_actual_owned_data(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Actual same-UID file/FD plus unlink-error DATA seam; not native Root authority."""
+    path = tmp_path / gate.ROOT_ROLE_FENCE
+    raw = b"public marker DATA"
+    path.write_bytes(raw)
+    parent = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+    fd = os.open(path, os.O_RDWR | os.O_NOFOLLOW | os.O_CLOEXEC)
+    identity = gate._RootRoleFence.stat_identity(os.fstat(fd))
+    calls: list[str] = []
+
+    def refused(name: str, *, dir_fd: int) -> None:
+        assert name == gate.ROOT_ROLE_FENCE
+        assert dir_fd == parent
+        calls.append(name)
+        raise OSError("declared DATA unlink failure")
+
+    monkeypatch.setattr("scripts.linux_gate.os.unlink", refused)
+    try:
+        with pytest.raises(OSError, match="declared DATA unlink failure"):
+            gate._root_role_remove_marker(parent, fd, identity, raw)
+        assert calls == [gate.ROOT_ROLE_FENCE]
+        assert path.read_bytes() == raw
+        assert gate._RootRoleFence.stat_identity(os.fstat(fd)) == identity
+    finally:
+        os.close(fd)
+        os.close(parent)
+
+
+def test_installed_role_marker_replacement_is_not_unlinked(tmp_path: Path) -> None:
+    """The native old FD cannot authorize removal of a replacement inode."""
+    path = tmp_path / gate.ROOT_ROLE_FENCE
+    path.write_bytes(b"old DATA")
+    parent = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+    fd = os.open(path, os.O_RDWR | os.O_NOFOLLOW | os.O_CLOEXEC)
+    identity = gate._RootRoleFence.stat_identity(os.fstat(fd))
+    path.rename(tmp_path / "retained-old")
+    path.write_bytes(b"foreign replacement DATA")
+    try:
+        with pytest.raises(gate.InfraError, match="changed before retirement"):
+            gate._root_role_remove_marker(parent, fd, identity, b"old DATA")
+        assert path.read_bytes() == b"foreign replacement DATA"
+        assert (tmp_path / "retained-old").read_bytes() == b"old DATA"
+    finally:
+        os.close(fd)
+        os.close(parent)

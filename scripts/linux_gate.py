@@ -117,6 +117,7 @@ import argparse
 import fnmatch
 import gzip
 import hashlib
+import importlib.util
 import io
 import json
 import os
@@ -138,7 +139,7 @@ from dataclasses import dataclass, field, replace
 from datetime import datetime
 from pathlib import Path
 from types import MappingProxyType
-from typing import IO, Any, Final, Protocol, Self
+from typing import IO, Any, Final, Protocol, Self, cast
 
 ROOT: Final = Path(__file__).resolve().parent.parent
 DOCKERFILE: Final = ROOT / "scripts" / "linux-runner.Dockerfile"
@@ -2163,6 +2164,7 @@ def stop_group(record: Mapping[str, Any], grace_s: int = ROUTER_STOP_GRACE_S) ->
 
 ROOT_ROLE_FENCE: Final = "uncertainty.json"
 ROOT_ROLE_MODE: Final = 0o700
+ROOT_ROLE_FILE_MODE: Final = 0o444
 
 
 class _RootRoleScope:
@@ -2237,6 +2239,138 @@ class _RootRoleScope:
             raise InfraError("installed-role ancestor retirement is unconfirmed") from failure
 
 
+def _root_role_remove_marker(
+    directory: int,
+    fd: int,
+    identity: tuple[int, ...],
+    raw: bytes,
+) -> None:
+    """Conditional owned-file retirement only; this primitive grants no Root admission."""
+    current = os.stat(ROOT_ROLE_FENCE, dir_fd=directory, follow_symlinks=False)
+    fields = (
+        "st_dev",
+        "st_ino",
+        "st_mode",
+        "st_uid",
+        "st_gid",
+        "st_nlink",
+        "st_size",
+        "st_mtime_ns",
+        "st_ctime_ns",
+    )
+    if (
+        tuple(getattr(current, field) for field in fields) != identity
+        or tuple(getattr(os.fstat(fd), field) for field in fields) != identity
+        or os.pread(fd, len(raw) + 1, 0) != raw
+    ):
+        raise InfraError("installed-role uncertainty marker changed before retirement")
+    os.unlink(ROOT_ROLE_FENCE, dir_fd=directory)
+    os.fsync(directory)
+
+
+class _RootRoleFence:
+    """One native Root marker, owned before effects and never cleared by a report bool."""
+
+    def __init__(self, scope: _RootRoleScope, run: str) -> None:
+        if os.getresuid() != (0, 0, 0) or scope.directory is None or scope.run != run:
+            raise InfraError("installed-role Root marker requires native custody")
+        scope.verify()
+        self.fd = -1
+        self.run = validate_root_role_run(run)
+        self.identity: tuple[int, ...] | None = None
+        self.raw = _role_canonical({"format": "linux-gate.role-uncertainty.v1", "run": self.run})
+        complete = False
+        try:
+            self.fd = os.open(
+                ROOT_ROLE_FENCE,
+                os.O_RDWR | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC,
+                0o444,
+                dir_fd=scope.directory,
+            )
+            remaining = memoryview(self.raw)
+            while remaining:
+                written = os.write(self.fd, remaining)
+                if written <= 0:
+                    raise InfraError("installed-role uncertainty marker write refused")
+                remaining = remaining[written:]
+            os.fchmod(self.fd, 0o444)
+            os.fsync(self.fd)
+            os.fsync(scope.directory)
+            meta = os.fstat(self.fd)
+            if (
+                not stat.S_ISREG(meta.st_mode)
+                or (meta.st_uid, meta.st_gid) != (0, 0)
+                or meta.st_nlink != 1
+                or stat.S_IMODE(meta.st_mode) != ROOT_ROLE_FILE_MODE
+            ):
+                raise InfraError("installed-role uncertainty marker custody refused")
+            self.identity = self.stat_identity(meta)
+            self.verify(scope)
+            complete = True
+        finally:
+            if not complete:
+                self.close()  # A published/partial marker remains present and BUSY.
+
+    @staticmethod
+    def stat_identity(meta: os.stat_result) -> tuple[int, ...]:
+        return (
+            meta.st_dev,
+            meta.st_ino,
+            meta.st_mode,
+            meta.st_uid,
+            meta.st_gid,
+            meta.st_nlink,
+            meta.st_size,
+            meta.st_mtime_ns,
+            meta.st_ctime_ns,
+        )
+
+    def verify(self, scope: _RootRoleScope) -> None:
+        if self.fd < 0 or self.identity is None or scope.directory is None:
+            raise InfraError("installed-role uncertainty marker is not owned")
+        scope.verify()
+        meta = os.stat(ROOT_ROLE_FENCE, dir_fd=scope.directory, follow_symlinks=False)
+        if (
+            self.stat_identity(meta) != self.identity
+            or self.stat_identity(os.fstat(self.fd)) != self.identity
+            or os.pread(self.fd, len(self.raw) + 1, 0) != self.raw
+        ):
+            raise InfraError("installed-role uncertainty marker changed")
+
+    def retire(self, scope: _RootRoleScope) -> None:
+        self.verify(scope)
+        try:
+            os.waitid(os.P_ALL, 0, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+        except ChildProcessError:
+            pass
+        else:
+            raise InfraError("installed-role descendants are not proven retired")
+        for raw in (
+            "/usr/local/lib/trader-vps",
+            "/opt/wheels",
+            "/opt/bootstrap",
+            "/opt/sbox-bootstrap",
+            "/run/sbox-local",
+            "/run/trader-image-control",
+        ):
+            try:
+                Path(raw).lstat()
+            except FileNotFoundError:
+                continue
+            raise InfraError("installed-role global prefixes are not proven retired")
+        self.verify(scope)
+        if scope.directory is None:
+            raise InfraError("installed-role namespace is retired")
+        if self.identity is None or scope.run != self.run:
+            raise InfraError("installed-role uncertainty marker context changed")
+        _root_role_remove_marker(scope.directory, self.fd, self.identity, self.raw)
+
+    def close(self) -> None:
+        closing, self.fd = self.fd, -1
+        if closing >= 0:
+            os.close(closing)
+
+
 def _root_role_uncertain(record: Mapping[str, Any]) -> bool:
     """The closed nonce fence never treats unsafe or unreadable state as absence."""
     run = record.get("run")
@@ -2308,6 +2442,26 @@ class RouterLock:
         os.ftruncate(self.fd, 0)
         fcntl.flock(self.fd, fcntl.LOCK_UN)
         os.close(self.fd)
+
+
+def _root_role_release(lock: RouterLock, run: str) -> None:
+    """An unresolved marker keeps its original record after the native flock is released."""
+    import fcntl  # noqa: PLC0415 - governed native Linux only
+
+    if not _root_role_uncertain({"run": validate_root_role_run(run)}):
+        lock.release()
+        return
+    failure: OSError | None = None
+    try:
+        fcntl.flock(lock.fd, fcntl.LOCK_UN)
+    except OSError as error:
+        failure = error
+    try:
+        os.close(lock.fd)
+    except OSError as error:
+        failure = failure or error
+    if failure is not None:
+        raise InfraError("installed-role unresolved lock retirement failed") from failure
 
 
 def remove_stale_run(runs: Path, stale: str, own: str) -> bool:
@@ -3086,6 +3240,9 @@ def _role_prepare_courier(staging: Path, pack: Path, cache: Path) -> dict[str, A
         "producer_head": _ROLE_REUSE_HEAD,
         "producer_packet_sha256": _ROLE_PACKET_SHA,
         "producer_equal_inputs": _ROLE_REUSE_INPUT_COUNT,
+        "head": head,
+        "source_sha256": document["source_sha256"],
+        "package_files": sum(name.startswith("src/trader_safebox/") for name in source),
     }
 
 
@@ -3767,6 +3924,123 @@ def _router_run(
     return run, result, removed, counts
 
 
+class _InstalledRoleControl(Protocol):
+    def run_installed_role(self) -> dict[str, Any]: ...
+
+
+def _root_role_module() -> _InstalledRoleControl:
+    path = ROOT / "scripts/linux_si9_root_control.py"
+    name = "_governed_installed_role_control"
+    spec = importlib.util.spec_from_file_location(name, path)
+    if spec is None or spec.loader is None:
+        raise InfraError("installed-role protected control is unavailable")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    return cast("_InstalledRoleControl", module)
+
+
+def _root_role_publish_owner(directory: int, run: str) -> None:
+    owner = {"run": run, "pid": os.getpid(), **owner_record()}
+    raw = _role_canonical(owner)
+    fd = os.open(
+        "owner.json",
+        os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC,
+        0o444,
+        dir_fd=directory,
+    )
+    try:
+        left = memoryview(raw)
+        while left:
+            count = os.write(fd, left)
+            if count <= 0:
+                raise InfraError("installed-role owner publication refused")
+            left = left[count:]
+        os.fchmod(fd, 0o444)
+        os.fsync(fd)
+        os.fsync(directory)
+    finally:
+        os.close(fd)
+
+
+def _root_role_inner_retire(
+    fence: _RootRoleFence | None,
+    lock: RouterLock | None,
+    scope: _RootRoleScope,
+    run: str,
+) -> None:
+    failure: OSError | InfraError | None = None
+    if fence is not None:
+        try:
+            fence.close()
+        except OSError as error:
+            failure = error
+    if lock is not None:
+        try:
+            _root_role_release(lock, run)
+        except (OSError, InfraError) as error:
+            failure = failure or error
+    try:
+        scope.close()
+    except (OSError, InfraError) as error:
+        failure = failure or error
+    try:
+        os.close(3)
+    except OSError as error:
+        failure = failure or error
+    if failure is not None:
+        raise InfraError("installed-role final retirement is unconfirmed") from failure
+
+
+def router_role_inner_main(run: str) -> int:
+    """Only the protected initial bootstrap can reach this fixed stdlib Root purpose."""
+    run = validate_root_role_run(run)
+    base = Path(ROOT_ROLE_RUNS) / run
+    if base / "source/work" != ROOT or os.getresuid() != (0, 0, 0):
+        raise InfraError("installed-role initial source custody refused")
+    if problems := this_target_problems():
+        raise InfraError("installed-role target refused: " + "; ".join(problems))
+    job, files, _key = load_job(base / "source")
+    if job.root_control != "sbox-installed-role" or job.mode != "pytest" or job.args:
+        raise InfraError("installed-role closed job refused")
+    if os.getpgrp() != os.getpid() or not process_start(os.getpid()):
+        raise InfraError("installed-role native process owner refused")
+    scope = _RootRoleScope(run)
+    lock: RouterLock | None = None
+    fence: _RootRoleFence | None = None
+    result: dict[str, Any] = {}
+    try:
+        if scope.directory is None:
+            raise InfraError("installed-role protected run is absent")
+        _root_role_publish_owner(scope.directory, run)
+        lock = RouterLock.acquire(Path(ROUTER_RUNS), run)
+        fence = _RootRoleFence(scope, run)  # BEFORE any child or global-prefix effect.
+        module = _root_role_module()
+        pins = {
+            name: hashlib.sha256((ROOT / "scripts" / name).read_bytes()).hexdigest()
+            for name in ("linux_gate.py", "linux_si9_root_control.py")
+        }
+        report = module.run_installed_role()
+        fence.retire(scope)  # Native ECHILD + prefix absence, never a report Boolean.
+        result = {
+            "machine": os.uname().machine,
+            "root_control": report,
+            "root_control_source": pins,
+            "complete": True,
+            "steps": {
+                "snapshot": {"exit": 0, "files": files},
+                "root-control": {"exit": 0},
+                "snapshot-after": {"exit": 0, "files": files},
+            },
+            "router": {"run": run, "stale_lock": lock.stale},
+        }
+    finally:
+        _root_role_inner_retire(fence, lock, scope, run)
+    _write_json(base / ROUTER_RESULT, result)
+    print(RESULT_MARKER + json.dumps(result), flush=True)
+    return EXIT_GREEN
+
+
 def _router_root_control(
     base: Path,
     job: RouterJob,
@@ -3878,6 +4152,74 @@ def root_control_findings(result: Mapping[str, Any]) -> list[str]:  # noqa: PLR0
     # Canonical JSON equality distinguishes bool from int; Python dict equality does not.
     matches = json.dumps(report, sort_keys=True) == json.dumps(expected, sort_keys=True)
     return [] if matches else failure
+
+
+def root_role_findings(result: Mapping[str, Any], inputs: Mapping[str, Any]) -> list[str]:  # noqa: PLR0911 - strict closed grammar
+    """DATA grammar only; native Source/image/transport custody remains separately required."""
+    failure = ["the closed installed ARM control did not provide exact native component evidence"]
+    report = result.get("root_control")
+    if not isinstance(report, dict) or result.get("complete") is not True:
+        return failure
+    pid = report.get("root_pid")
+    if type(pid) is not int or pid <= 0:
+        return failure
+    if any(
+        type(inputs.get(name)) is not str or re.fullmatch(pattern, inputs[name]) is None
+        for name, pattern in (("head", r"[0-9a-f]{40}"), ("source_sha256", r"[0-9a-f]{64}"))
+    ):
+        return failure
+    expected = {
+        "format": "linux-gate.root-control.sbox-installed-role.v1",
+        "case": "sbox-installed-role",
+        "root_uid": [0, 0, 0],
+        "root_gid": [0, 0, 0],
+        "root_pid": pid,
+        "machine": "aarch64",
+        "python_version": "3.14.8",
+        "source_head": inputs.get("head"),
+        "source_sha256": inputs.get("source_sha256"),
+        "source_files": inputs.get("source_files"),
+        "package_files": inputs.get("package_files"),
+        "payload_files": 7,
+        "oracle_ast_sha256": "07a7a861a418065e879f5a7c1c8f50dcc9a96dff03025d51a324c12ea3911de3",
+        "oracle_assertions": 18,
+        "oracle_wait_status": 0,
+        "source_before_after_held": True,
+        "cleanup": "COMPLETE",
+        "removed_prefixes": [
+            "/run/trader-image-control",
+            "/run/sbox-local",
+            "/opt/sbox-bootstrap",
+            "/opt/bootstrap",
+            "/opt/wheels",
+            "/usr/local/lib/trader-vps",
+        ],
+        "runtime_fixture_precreated": True,
+        "product_runtime_creation_accepted": False,
+        "slot_or_initialization_accepted": False,
+        "final_arm_image_accepted": False,
+    }
+    if _role_canonical(report) != _role_canonical(expected):
+        return failure
+    steps = result.get("steps")
+    if not isinstance(steps, dict) or set(steps) != {"snapshot", "root-control", "snapshot-after"}:
+        return failure
+    if any(
+        not isinstance(value, dict) or type(value.get("exit")) is not int or value["exit"] != 0
+        for value in steps.values()
+    ):
+        return failure
+    pins = result.get("root_control_source")
+    expected_pins = {
+        name: hashlib.sha256((ROOT / "scripts" / name).read_bytes()).hexdigest()
+        for name in ("linux_gate.py", "linux_si9_root_control.py")
+    }
+    if pins != expected_pins or result.get("machine") != ROUTER_MACHINE:
+        return failure
+    for name in ("source_files", "package_files"):
+        if type(inputs.get(name)) is not int or inputs[name] <= 0:
+            return failure
+    return []
 
 
 def router_findings(job: RouterJob, result: Mapping[str, Any]) -> list[str]:

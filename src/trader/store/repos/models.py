@@ -205,6 +205,36 @@ class OrderRow(Record):
     ts_utc_ns: Count
 
 
+class OrderMachineRow(Record):
+    """Audited PRIMARY machine DATA; never admission, send or absence authority."""
+
+    dk: StrictStr
+    client_id: StrictStr
+    intent_id: StrictStr
+    book: RiskBook
+    venue_id: VenueId
+    venue: ContractVenue
+    symbol: StrictStr
+    request_hash: StrictStr
+    boot_id: StrictStr
+    baseline_json: StrictStr
+    baseline_hash: StrictStr
+    baseline_financial_head: StrictStr
+    reservation_id: StrictStr
+    current_json: StrictStr
+    current_hash: StrictStr
+    stage: StrictStr
+    original_horizon_mono_ns: Count
+    claim_mono_ns: Count | None = None
+    claim_utc_ns: Count | None = None
+    signed_ts_ms: Count | None = None
+    horizon_mono_ns: Count | None = None
+    clock_json: StrictStr | None = None
+    financial_head: StrictStr
+    revision: Revision = 1
+    ts_utc_ns: Count
+
+
 class OrderEventRow(Record):
     money_fields: ClassVar[tuple[str, ...]] = ()
     flag_fields: ClassVar[tuple[str, ...]] = ()
@@ -809,6 +839,7 @@ ROW_TABLES: Final[Mapping[type[Record], RowDefinition]] = MappingProxyType(
         TradeIntentRow: ("trade_intent", ("intent_id",), False),
         DispatchRow: ("dispatch", ("dk",), False),
         OrderRow: ("order", ("client_id",), False),
+        OrderMachineRow: ("order_machine", ("dk",), False),
         OrderEventRow: ("order_event", ("event_id",), True),
         FillRow: ("fill", ("venue_id", "venue", "symbol", "trade_id"), True),
         ProtectionCheckRow: ("protection_check", ("check_id",), True),

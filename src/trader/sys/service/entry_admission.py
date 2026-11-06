@@ -24,6 +24,7 @@ if TYPE_CHECKING:
     from collections.abc import AsyncIterator
 
     from trader_domain.exec_journal import DispatchRecord
+    from trader_domain.exec_machine import OrderRecord
     from trader_domain.risk_intent import TradeIntent
     from trader_domain.risk_verdict import ApprovedOrderIntent
 
@@ -61,12 +62,14 @@ class NativeAdmittedEntry(AdmittedEntry):
         codes = answer.verdict.reason_codes
         return codes[0] if codes else RiskCode.CALC_FAILURE
 
-    def _publish(self, record: DispatchRecord | None) -> RiskCode | None:
+    def _publish(
+        self, record: DispatchRecord | None, order: OrderRecord | None = None
+    ) -> RiskCode | None:
         self._check()
         if self._attempted:
             raise InvalidCommit("ENTRY_ADMISSION_ALREADY_ATTEMPTED")
         self._attempted = True  # An exception is not permission to repeat an unknown commit.
-        result = self._owner._commit(self._prepared, record)
+        result = self._owner._commit(self._prepared, record, order)
         if isinstance(result, EntryCommitted):
             return None
         reason = result.reason if isinstance(result, CashBudgetRejected) else None
@@ -75,6 +78,10 @@ class NativeAdmittedEntry(AdmittedEntry):
 
     def commit(self, record: DispatchRecord) -> RiskCode | None:
         return self._publish(record)
+
+    def commit_order(self, record: DispatchRecord, order: OrderRecord | None) -> RiskCode | None:
+        """The same actual task/thread/book lease; snapshot DATA adds no authority."""
+        return self._publish(record, order)
 
 
 class NativeEntryAdmission(EntryAdmission):

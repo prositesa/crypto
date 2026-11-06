@@ -226,3 +226,34 @@ def test_facade_refuses_actual_foreign_native_owner_without_any_financial_effect
         assert fill_count(current.fill) == fill_count(other.fill) == 0
         assert_current(current)
         assert_current(other)
+
+
+def test_public_physical_reap_finishes_original_callback_before_borrowed_store_disposal(
+    tmp_path: Path,
+) -> None:
+    config = settings_at(tmp_path / "settings-DATA")
+    with native_fill_rig(native_directory(tmp_path)) as current:
+        before = financial_count(current)
+
+        async def case() -> None:
+            owner = FinancialOwner(
+                config, current.risk.runtime, current.risk.durable, current.publisher
+            )
+            result = await owner.fill(
+                current.fill.dispatch.key,
+                current.fill.order,
+                partial(current),
+                deadline_ns=current.risk.runtime.clock.monotonic_ns() + 1_000_000_000,
+            )
+            assert result.order.state is OrderState.PARTIALLY_FILLED
+            before_reap = owner.physical_reaped
+            assert not before_reap
+            await owner.reap()
+            assert owner.physical_reaped
+            assert owner.release_ready
+            assert current.risk.runtime.core_writer is current.fill.journal.owner
+
+        asyncio.run(case())
+        assert financial_count(current) == before + 1
+        assert fill_count(current.fill) == 1
+        assert_current(current)

@@ -141,6 +141,14 @@ class FinancialOwner:
         """For a retained before-disposal task; does not authenticate an Engine lease."""
         return await self._jobs.quiesce()
 
+    async def reap(self) -> None:
+        """Retain native cleanup and physically join the exact owned job pool."""
+        await self._jobs.reap()
+
+    @property
+    def physical_reaped(self) -> bool:
+        return self._jobs.physical_reaped
+
     @property
     def pending(self) -> bool:
         return self._jobs.pending

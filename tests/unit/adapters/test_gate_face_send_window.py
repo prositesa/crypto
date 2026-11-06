@@ -197,7 +197,6 @@ async def _root_native_gate_data_case(  # noqa: C901, PLR0912, PLR0915 -- Keep t
 
     from tests.unit.execution.test_engine import DEADLINE as ENTRY_DEADLINE  # noqa: PLC0415
     from tests.unit.execution.test_engine import START_MONO  # noqa: PLC0415
-    from tests.unit.execution.test_journal_model import make_key  # noqa: PLC0415
     from tests.unit.execution.test_order_table import native  # noqa: PLC0415
     from tests.unit.service.test_app import settings_at  # noqa: PLC0415
     from tests.unit.service.test_order_records import compose_records, snapshot  # noqa: PLC0415
@@ -339,7 +338,7 @@ async def _root_native_gate_data_case(  # noqa: C901, PLR0912, PLR0915 -- Keep t
                 second_intent = None
                 if case == "unknown_hold":
                     document = plain_object(intent)
-                    document["intent_id"] = make_key(1).intent_id
+                    document["leg"] = intent.leg + 1
                     second_intent = parse_intent_json(canonical_json(document))
                     answered = await engine._intake.evaluate(second_intent, OccupiedInstruments({}))
                     assert answered.answer is not None
@@ -505,7 +504,7 @@ async def _root_native_gate_data_case(  # noqa: C901, PLR0912, PLR0915 -- Keep t
                         assert current.records._machine._sign is None
                         assert current.records._machine._gate_slot.empty()
                         document = plain_object(intent)
-                        document["intent_id"] = make_key(1).intent_id
+                        document["leg"] = intent.leg + 1
                         next_intent = parse_intent_json(canonical_json(document))
                         answered = await engine._intake.evaluate(
                             next_intent, OccupiedInstruments({})

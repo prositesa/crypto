@@ -182,6 +182,9 @@ class Kernel(Protocol):
     image_role_identity: Callable[[int], tuple[str, int, int, int, str]]
     ImageRoleNotLiveError: type[kernel_types.SupervisorError]
     sbox_mount_observation: Callable[[], bool]
+    source_private_mount: Callable[[], bool]
+    _source_root_peer: Callable[[socket.socket], tuple[int, tuple[int, int, int, int], int]]
+    _source_control_piece: Callable[[socket.socket], bytes]
     run_sbox_bootstrap: Callable[[kernel_types.KeyPayload], int]
     harden_root: Callable[[], None]
     core_service: Callable[[Path, Path, tuple[int, ...]], kernel_types.ServiceSpec]
@@ -501,6 +504,9 @@ def execute_wrapper(
     keys = None
     try:
         if "--vault-key-fd" in spec.argv:
+            if "--prepare-sbox-import" in arguments:
+                raise ImageError("IMAGE source preparation requires Root transition")
+            _source_control(k, "core-key-borrow")  # Register actual PID/birth BEFORE PID1 key read.
             keys = k.KeyPayload(read_pid1_payload())
             descriptor = keys.pipe(uid=CORE_UID)
             try:
@@ -2085,6 +2091,202 @@ def _vps_supervisor(
     )
 
 
+_SOURCE_CONTROL_DIRECTORY: Final = Path("/data/root-control/si9-source-preparation")
+_SOURCE_CONTROL_LIMIT: Final = 1024
+_SOURCE_DIRECTORY_MODE: Final = 0o700
+_SOURCE_CONTROL_FORMAT: Final = "trader.vps.sbox-source.v1"
+_SOURCE_STAGES: Final = frozenset({"UNARMED", "QUIESCING", "PREPARING", "PREPARED", "UNKNOWN_HELD"})
+
+
+def _source_directory(k: Kernel) -> kernel_types.SafeDirectory:
+    """Provision only fixed private Root metadata; never chmod/adopt foreign entries."""
+    if not k.source_private_mount():
+        raise ImageError("IMAGE private source mount unavailable")
+    for path in (Path("/"), Path("/data")):
+        info = path.lstat()
+        if (
+            path.resolve(strict=True) != path
+            or not stat.S_ISDIR(info.st_mode)
+            or (info.st_uid, info.st_gid) != (0, 0)
+            or info.st_mode & 0o022
+        ):
+            raise ImageError("IMAGE private source ancestry refused")
+    for path in (_SOURCE_CONTROL_DIRECTORY.parent, _SOURCE_CONTROL_DIRECTORY):
+        parent = k.SafeDirectory(path.parent, 0)
+        try:
+            try:
+                os.mkdir(path.name, 0o700, dir_fd=parent.fd)
+            except FileExistsError:
+                pass
+            else:
+                os.fsync(parent.fd)
+            info = os.stat(path.name, dir_fd=parent.fd, follow_symlinks=False)
+            if (
+                not stat.S_ISDIR(info.st_mode)
+                or (info.st_uid, info.st_gid) != (0, 0)
+                or stat.S_IMODE(info.st_mode) != _SOURCE_DIRECTORY_MODE
+                or path.resolve(strict=True) != path
+            ):
+                raise ImageError("IMAGE private source directory refused")
+            parent.check()
+        finally:
+            parent.close()
+    return k.SafeDirectory(_SOURCE_CONTROL_DIRECTORY, 0)
+
+
+def _source_reply(raw: bytes) -> dict[str, object]:
+    value = _object(raw)
+    if (
+        set(value) != {"format", "operation_id", "stage", "generation", "accepted"}
+        or value["format"] != _SOURCE_CONTROL_FORMAT
+        or type(value["accepted"]) is not bool
+        or value["accepted"] is not True
+        or type(value["stage"]) is not str
+        or value["stage"] not in _SOURCE_STAGES
+        or (
+            value["operation_id"] is not None
+            and (
+                type(value["operation_id"]) is not str
+                or re.fullmatch(r"[0-9a-f]{32}", value["operation_id"]) is None
+            )
+        )
+        or (
+            value["generation"] is not None
+            and (type(value["generation"]) is not int or not 0 <= value["generation"] <= 2**64 - 1)
+        )
+    ):
+        raise ImageError("IMAGE source response refused")
+    return value
+
+
+def _source_peer_matches(
+    k: Kernel, role: Mapping[str, object], pid: int, birth: tuple[int, int, int, int]
+) -> None:
+    own_boot, _pid, _ticks, _uid, own_namespace = k.image_role_identity(os.getpid())
+    # The fixed native peer reader verifies NSpid/NStgid in OUR
+    # proc namespace; a foreign /proc/<pid>/ns readlink is no substitute.
+    if (
+        pid != role["pid"]
+        or birth[3] != role["start_ticks"]
+        or own_boot != role["boot_id"]
+        or own_namespace != role["namespace"]
+    ):
+        raise ImageError("IMAGE source native Root birth differs")
+
+
+def _source_answer(
+    k: Kernel, connection: socket.socket, remaining: Callable[[], float]
+) -> bytearray:
+    answer = bytearray()
+    while len(answer) <= _SOURCE_CONTROL_LIMIT:
+        connection.settimeout(remaining())
+        part = k._source_control_piece(connection)  # noqa: SLF001 -- Same native owner retains and observes its private lifecycle.
+        if not part:
+            break
+        answer.extend(part)
+    remaining()
+    if len(answer) > _SOURCE_CONTROL_LIMIT or not answer.endswith(b"\n"):
+        raise ImageError("IMAGE source response frame refused")
+    return answer
+
+
+def _source_control(k: Kernel, verb: str) -> dict[str, object]:
+    """The current Root wrapper speaks three closed metadata-only local requests."""
+    if verb not in {"core-key-borrow", "sbox-source-prepare", "sbox-source-status"}:
+        raise ImageError("IMAGE source control verb refused")
+    with _role_transaction() as directory:
+        role, _raw, _identity = _role_read(directory)
+        if role["stage"] != "LIVE" or role["role"] != "vps" or not _role_owner_live(k, role):
+            raise ImageError("IMAGE source control role unavailable")
+    root = k.SafeDirectory(RUN, 0)
+    try:
+        record = root.read("supervisor.pid", 1024)
+        if record is None:
+            raise ImageError("IMAGE source supervisor unavailable")
+        owner = _object(record)
+        if set(owner) != {"pid", "start_ticks"} or owner != {
+            "pid": role["pid"],
+            "start_ticks": role["start_ticks"],
+        }:
+            raise ImageError("IMAGE source supervisor differs")
+        endpoint = RUN / "control.sock"
+        before = endpoint.lstat()
+        if not stat.S_ISSOCK(before.st_mode) or before.st_uid != 0:
+            raise ImageError("IMAGE source endpoint refused")
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as connection:
+            clock = k.NativeClock()
+            previous = clock.mono_ns()
+            deadline = previous + NS  # Original ONE Root control frame, not effect time.
+
+            def remaining() -> float:
+                nonlocal previous
+                now = clock.mono_ns()
+                if type(now) is not int or now < previous or now >= deadline:
+                    raise ImageError("IMAGE source control deadline refused")
+                previous = now
+                return (deadline - now) / NS
+
+            connection.settimeout(remaining())
+            connection.connect(str(endpoint))
+            pid, birth, peer_fd = k._source_root_peer(connection)  # noqa: SLF001 -- Same native owner retains and observes its private lifecycle.
+            try:
+                _source_peer_matches(k, role, pid, birth)
+                root.check()
+                if endpoint.lstat() != before:
+                    raise ImageError("IMAGE source endpoint changed")
+                connection.settimeout(remaining())
+                connection.sendall(
+                    json.dumps({"verb": verb}, separators=(",", ":")).encode() + b"\n"
+                )
+                connection.shutdown(socket.SHUT_WR)
+                answer = _source_answer(k, connection, remaining)
+            finally:
+                os.close(peer_fd)
+        root.check()
+        return _source_reply(bytes(answer))
+    finally:
+        root.close()
+
+
+def _source_inputs(
+    k: Kernel, handles: list[kernel_types.SafeDirectory]
+) -> tuple[kernel_types.SafeDirectory | None, bool]:
+    held = False
+    source_directory = None
+    try:
+        source_directory = _source_directory(k)
+        handles.append(source_directory)
+        # Any old intent holds this INTERIM legacy image, including unreadable/torn data.
+        if source_directory.read("intent.json", 1024, mode=0o400) is not None:
+            held = True
+    except (OSError, ValueError):
+        held = True
+    return source_directory, held
+
+
+def _bind_source(
+    k: Kernel,
+    instance: kernel_types.Supervisor,
+    source_directory: kernel_types.SafeDirectory | None,
+    specs: tuple[kernel_types.ServiceSpec, ...],
+    *,
+    maintenance: bool,
+) -> None:
+    if source_directory is not None:
+        core_declaration = next((item for item in specs if item.name == "core"), None)
+        prepare = (
+            None
+            if maintenance or core_declaration is None
+            else wrapper_command(
+                k,
+                "vault",
+                core_declaration.cwd,
+                ("vault", "backup", "--prepare-sbox-import"),
+            )
+        )
+        instance.bind_sbox_source(source_directory, prepare)
+
+
 def run_services(
     k: Kernel,
     declarations: Services | None,
@@ -2100,6 +2302,8 @@ def run_services(
     instance: kernel_types.Supervisor | None = None
     try:
         run, sink, state, heartbeat, maintenance = _vps_directory_inputs(k, handles, keys)
+        source_directory, source_held = _source_inputs(k, handles)
+        maintenance = maintenance or source_held
         argv = _ssh_argv(strict_modes_no=strict_modes_no)
         specs: tuple[kernel_types.ServiceSpec, ...] = (k.ServiceSpec("sshd", argv, Path("/")),)
         build, poll = (0, None)
@@ -2145,6 +2349,7 @@ def run_services(
         )
         if not pid_confirmed:
             instance.refuse_pid_receipt()
+        _bind_source(k, instance, source_directory, specs, maintenance=maintenance)
         instance.listen(SUPCTL_GID)
         instance.serve()
     finally:
@@ -2196,6 +2401,18 @@ def _wrapper(kind: Literal["vault", "ctl"], arguments: Sequence[str]) -> int:
         if tuple(arguments) != ("import-legacy", "/mnt/oldvault"):
             raise ImageError("IMAGE sbox import command refused")
         return _import_legacy(arguments)
+    if kind == "vault" and arguments and arguments[0] == "prepare-sbox-import":
+        if tuple(arguments) not in {("prepare-sbox-import",), ("prepare-sbox-import", "status")}:
+            raise ImageError("IMAGE source transition arguments refused")
+        kernel = load_kernel()
+        result = _source_control(
+            kernel,
+            "sbox-source-status"
+            if tuple(arguments) == ("prepare-sbox-import", "status")
+            else "sbox-source-prepare",
+        )
+        sys.stdout.write(json.dumps(result, sort_keys=True, separators=(",", ":")) + "\n")
+        return 0 if result["stage"] == "PREPARED" else 78
     # Without an activation, never read PID1 credentials or load the kernel.
     k = load_kernel() if release_declared() else None
     if k is not None:

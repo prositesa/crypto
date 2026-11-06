@@ -594,6 +594,7 @@ def _run(
         events=ledger,
         clock=clock,
         entries=None if shell is None else shell.runtime,
+        two_stops=shell,  # SI6's pinned two-stops refusal, the one re-placement (G14 (6))
     )
     reads = GateRead(clocks=clocks, weights=weights, reader=io.reader, events=ledger, clock=clock)
 

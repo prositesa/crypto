@@ -20,6 +20,7 @@ from trader_safebox.gate.server import (
     OrderView,
     RiskIncreasingRefused,
     SignedEntries,
+    TwoStopsRefusal,
     Undelivered,
 )
 from trader_safebox.gate.weight import RateBook, WeightBook
@@ -136,7 +137,7 @@ class Gate:
     rates: RateBook
 
 
-def make_gate(
+def make_gate(  # noqa: PLR0913 - one seam per GateWrite seam, all explicit
     directory: Path,
     *,
     clock: FakeClock | None = None,
@@ -145,6 +146,7 @@ def make_gate(
     view: OrderView | None = None,
     clocks: ExchangeClocks | None = None,
     entries: SignedEntries | None = None,
+    two_stops: TwoStopsRefusal | None = None,
 ) -> Gate:
     the_clock = clock or FakeClock()
     the_dispatcher = dispatcher or RecordingDispatcher()
@@ -165,6 +167,7 @@ def make_gate(
         events=events,
         clock=the_clock,
         entries=entries,
+        two_stops=two_stops,
     )
     return Gate(pipeline, journal, the_dispatcher, events, the_clock, the_clocks, weights, rates)
 

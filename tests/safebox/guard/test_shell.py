@@ -289,6 +289,7 @@ def _replace(w: World, tmp_path: Path, trigger: str, old: str) -> dict[str, obje
     gate = make_gate(
         tmp_path / "j", guard=w.rig.runtime, view=w.rig.runtime,
         dispatcher=w.exchange,  # type: ignore[arg-type] # one FakeBinance for core and sbox
+        two_stops=w.shell,  # sbx composes the shell as the gate's pinned two-stops refusal
     )  # fmt: skip
     gate.journal.record(
         WriteKey("BINANCE", "USD_M", SYM, old), "p", WriteState.SENT,

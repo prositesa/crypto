@@ -743,6 +743,8 @@ PHASE_10_PACKAGES = frozenset({"trader.intel", "trader.plans"})
 PHASE_11_PACKAGES: frozenset[str] = frozenset()
 PHASE_10_GRANTS: tuple[Grant, ...] = ()
 PHASE_11_GRANTS: tuple[Grant, ...] = ()
+PHASE_19_PACKAGES = frozenset({"trader.sys.power"})
+PHASE_19_GRANTS: tuple[Grant, ...] = ()
 
 # Phase 5 E0 opens only its named homes. A task must add each actual finding explicitly;
 # opening a package grants no trading, private-stream, credential or network operation.

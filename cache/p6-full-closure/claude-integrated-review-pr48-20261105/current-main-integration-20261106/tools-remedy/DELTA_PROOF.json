@@ -1,0 +1,31 @@
+{
+  "claim": "f448846c460b1be6e9dd1c814208b1cec8345891",
+  "scope": [
+    "deploy/router/supervisor_image.py",
+    "tests/unit/service/test_brain_context_startup_recovery.py",
+    "tests/safebox/attestd/test_server_output.py",
+    "tests/unit/brain/test_record_v2.py",
+    "tests/safebox/attestd/test_backend_profile_held.py"
+  ],
+  "before": {
+    "deploy/router/supervisor_image.py": "4108765e08b0270ee1630243024710b1cf03c45dc9ad11e2626b2eeec109daa9",
+    "tests/unit/service/test_brain_context_startup_recovery.py": "e83ccbae63591da2b61b1a08ff12971abf9d4852377d0006c8222349b4a141af",
+    "tests/safebox/attestd/test_server_output.py": "835262707c8c7805fc4614fe0707142a1c041c4389e6dea6b2f19deb2ef1e596",
+    "tests/unit/brain/test_record_v2.py": "9f91fde72fcae40ce855011314dfc6f751d18c98d8b4c6e2dac93abac8ee0bd4",
+    "tests/safebox/attestd/test_backend_profile_held.py": "d103c3e9cc829d349a0e3a8604766ba40c14b264f682b05fb06e823f6b03b342"
+  },
+  "after": {
+    "deploy/router/supervisor_image.py": "cf6b62120182558a4b382f791f06f8ce402ee3ea3be32a4aa86670454381e811",
+    "tests/unit/service/test_brain_context_startup_recovery.py": "6810ab6ad606fb2880d574aefb8ea087b149f7048dfebb03993f2595803df59b",
+    "tests/safebox/attestd/test_server_output.py": "1544b34dbc6be1d8fab5331fa0eac703596ebd0b4e7b6f379e89ce28710b4b08",
+    "tests/unit/brain/test_record_v2.py": "b87bf11f50acae2694c12998001b3a617a6cfc36768ef73550a03c9c8903445f",
+    "tests/safebox/attestd/test_backend_profile_held.py": "f3224c7030951dd20fcaf26900337f7caf321ab594b5c56334b6a9b545d1becf"
+  },
+  "source_logic_AST_exact": [
+    "deploy/router/supervisor_image.py",
+    "tests/unit/service/test_brain_context_startup_recovery.py"
+  ],
+  "all_assert_AST_exact_except_explicit_reader_revision_literal": true,
+  "version_literal_basis": "actual current RECORD_READER_REVISION=6 after BrainStartPolicy v2 cohort; retain exact strict equality rather than loosen",
+  "source_mode_exception": "Only EXE001 at dual-use IMAGE source; Docker COPY0755 for executable trader-release and0644 stdlib copy. Official snapshots intentionally0644. No snapshot or gate changes; every other EXE rule remains enabled."
+}

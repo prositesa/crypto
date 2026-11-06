@@ -1,0 +1,81 @@
+{
+  "status": "TECHNICAL_CONTRACT_PROPOSAL_ROOT_ACK_REQUIRED_NO_IMPLEMENTATION",
+  "basis_safebox": "30c3694e",
+  "basis_image": "033834b436d538f796e8858902ce880a5a6cd224",
+  "primary_plan_sha256": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d",
+  "primary": {
+    "369": "- Start rule: the supervisor checks /proc/self/mountinfo before anything else. If /data/sb is not a separate mount, sbox goes STUCK with health word UNRESTORED and an URGENT e-mail. sbox never creates a vault, sbox.db, pins.json or STATE by itself: the first and only initialisation is the root wrapper `trader-safebox init` in the SI9 session, which imports the moved vault (SI9 step V4) and writes into the vault, under tvk1, a binding record {sbox_db_genesis_sha256, pins_sha256, state_id}. On every start these are STUCK, never a re-initialisation: TRADER_VAULT_KEY present and /data/sb/state empty; the vault missing; sbox.db missing or its genesis not matching the binding; pins.json not matching the binding. While STUCK on an empty state, sbox signs nothing and serves only root.sock's `trader-vault import-legacy`, `trader-safebox init` and `trader-safebox restore`. The same rule holds for the workshop: an empty /data/si while sbox holds a bench-key pin gives SI FROZEN, never a new key.",
+    "374": "- The vault FILE moves too: the kit mounts the old /data/vault read-only into trader-sbox once (list sbox-import), `trader-vault import-legacy` copies it under the vault flock, verifies every record with tvk1 and prints only key ids; the one-time mount is then removed. The trader-vps copy is retired only after the SI9 acceptance (recon MATCH through the gate) by the image command `trader-vps-retire-vault`.",
+    "375": "- The sbox entrypoint copies and unsets it exactly as LX L9 does, and the sbox supervisor passes it on fd 3 to sbox only.",
+    "376": "- The root wrappers `trader-vault ...` run in trader-sbox (`/container/shell trader-sbox`).",
+    "531": "The root wrappers at /container/shell trader-sbox (`trader-safebox pair list|approve|reject`, `trader-safebox phrase`, `trader-safebox mail set`, `trader-safebox trust-repin`, `trader-safebox init`, `trader-safebox restore`, `trader-vault ...`, `trader-vault import-legacy`) reach sbox over a second private socket, /run/sbox-local/root.sock (root 0700; uid 0 and pid \u2260 0 only). Whether /container/shell processes run inside the container's PID namespace is U26: SI9 acceptance compares `readlink /proc/self/ns/pid` with /proc/1/ns/pid from /container/shell and logs the SO_PEERCRED pid seen on root.sock (PC2-17).",
+    "899": "**Trust pins** (ADV-12). The sbgk and bench public keys, and under PA-2 every peer key of 4.4, are pinned by image code with no act of his. The trader-sbox supervisor pins sbgk's key at sbox's first start and the bench key at the workshop's first start, both before any coder job: sbgk refuses every SI-CERT, and sictl starts no coder, until both pins exist. The pins live in sbox-private /data/sb/trust/pins.json (root 0400, on the private data mount, SF-P); a read-only copy of sbgk's key goes to si-release for deploy. A later different key is refused, SI freezes and he gets an e-mail. Re-pinning is done only by the lead's root wrapper `trader-safebox trust-repin`, in the same session as the image import that changed the key.",
+    "1305": "6. **The slot protocol** (PLAT-14). The supervisor keeps /data/sb/releases/STATE with confirmed=<sv>, previous=<sv>, pending=<sv>|none and tries=<n>. Every STATE write and every symlink change is: write a temp file, fsync, rename, fsync /data/sb/releases.",
+    "1310": "   - e. At EVERY supervisor start, before sbox starts (boot, container restart, supervisor restart): if pending is set and tries is at least 1, flip current back to confirmed, clear pending, mark the bundle INSTALL_INTERRUPTED and send an URGENT e-mail; else, if pending is set, write tries+1 (fsync) and start.",
+    "1312": "   - g. Only a passed LOCAL start health check writes confirmed=<sv>, previous=<old confirmed> and pending=none. The check uses internal facts only, with a fixed budget: the hash-check, the selftest, the installed MANIFEST sha equal to the approved bundle's, the vault opens, the sbox.db chain verifies, the sockets bind, sbweb answers on 844. It never depends on exchange reachability or core traffic.",
+    "1317": "9. sbox holds an exclusive flock on /data/sb/state/sbox.lock for its whole life and exits 75 if the lock is held, so two signers never run over one vault. A safe-box release restarts sbox, so it is scheduled under UPDATE_HOLD like a CORE activation: no write in flight, and the exchange stops protect the positions.",
+    "1506": "**sbox.db** (/data/sb/state/sbox.db on trader-sbox's private data mount (SF-P), sbox 0700, hash chain). Tables:",
+    "1520": "- The root supervisor keeps its own root-only files outside sbox.db, on the same private data mount: the sv high-water mark, the consumed approval ids and /data/sb/releases/STATE."
+  },
+  "resolution": "YES: actual separate ROLE=sbox Root supervisor, native UID1010 FD3 owner and root wrapper transport are genuine prerequisites. Existing VPS _wrapper and Brain slot/context helpers are not SafeBox installation/STATE producers. Do not wire unused binding factory or interpret Core ActiveRelease/BrainRelease as SafeBox slot approval.",
+  "authority_split": {
+    "Root0": "Verify separate mount first; own fixed root-only trust pins, releases/STATE, highwater/consumed IDs and selected image/slot proof. Preserve four STATE slot fields. Open native metadata with nofollow/nlink/owner/mode/identity checks. Own explicit root CLI, stage/confirm/retire root init metadata. Never give daemon write access to root files.",
+    "UID1010": "Read sole key intake FD3 using existing primitives; own vault and sbox.db under actual expected_uid1010; hold lifetime single-instance lock. Explicit init handler alone opens existing authenticated imported vault, creates first DB/real first genesis row and commits exact3 AEAD binding via generation CAS. Ordinary startup never create.",
+    "operator": "Actual /container/shell root wrapper; native UID0 positive PID namespace root.sock authentication. No request booleans or expected hashes stand in for Root proof."
+  },
+  "minimal_concrete_transport_proposal": {
+    "existing": "Native root wrapper connects directly to existing root.sock; daemon root handler admission already authenticates UID0/PID/namespace. Root wrapper native code executes privileged preparatory/finalization steps; daemon does not become Root.",
+    "missing": "Current generic JSON framing has no authenticated Root metadata descriptor transfer and Root STATE is0400. Therefore cannot simply pass expected_pins/state hashes or make files readable by1010. Need claimed narrowly purpose-specific root init exchange supporting held read-only metadata descriptors OR an equivalently native Root broker before implementation.",
+    "recommended": "Purpose-specific init handshake on same root.sock admission: Root wrapper opens fixed pins/root init record/selected-slot evidence, transfers read-only descriptors with SCM_RIGHTS in an explicit closed frame; daemon checks actual descriptor type/owner/mode/nlink/access/identity against fixed paths and exact transaction identity. Metadata fd is not key intake; master key remains FD3 sbox-only. Root wrapper retains custody and rechecks before finalization. No broad generic FD import/privileged arbitrary path service.",
+    "strict_boundary": "This is a NEW engineering protocol requiring Root ACK/rootsock+conn lease, not claimed existing behavior. Same-container native UID0 peer is authority for root command, descriptors prove actual observed native metadata; JSON is correlation only. Listener must preserve existing old framing/default semantics and close all ancillary fds on any malformed/cancel/disconnect. Hardware peer PID namespace visibility remains actual SI9 U26 dependency."
+  },
+  "transaction_proposal": [
+    "Root wrapper requires mount and genuine image/selected release prerequisite, imported vault present, absent completed binding; refuses running/foreign/partial transaction. Root creates fixed durable init-intent in Root-only releases directory, carrying one immutable install identity plus exact native selected-slot/pins anchors. This separate record avoids silently extending four-field STATE ABI; representation proposed128-bit random hex metadata, not secret/approval.",
+    "Root publishes first pins only from actual image-owned pins producer per899; no caller key/hash. Pre-existing different pins refuse. Root initializes STATE only from genuine selected image installation state, not daemon DTO. Confirmed release cannot be asserted before health per1312; initial unconfirmed install/bootstrap state needs literal Root-approved schema before coding.",
+    "UID1010 admitted init validates actual held Root observations, owns fixed vault/DB transaction lifecycle. Import authenticated existing vault only; no FileVault.create as startup fallback. Create DB/genesis through explicit init path and ensure first row meaning/kind has literal contract (no allzero substitute). Capture actual first verified row hash, pins bytes hash, installation id; exact3 AEAD binding under tvk1 using existing FileVault.batch CAS.",
+    "Fsync DB/genesis and vault publication first; read back authenticated binding and full ledger; daemon sends correlation receipt (not Root authority). Root independently rechecks held roots/mount/slot and transaction, finalizes durable init completion. Success only after both owners durability and actual startup checks; pending unconfirmed slot follows1310/1312, not manufactured confirmed.",
+    "Crash anywhere leaves STUCK. Retry requires explicit root init command, exact same durable intent/native anchors and authenticated already-written binding equality; never overwrite/import again/create alternate genesis or infer success from file presence. Mismatch/unknown partial transaction held for explicit recovery; restore is separate authorized workflow.",
+    "Ordinary startup Root reopens0400 metadata and provides same native proof path; UID1010 decrypts binding and compares existing ledger/pins/id before mutable normal startup; Root-only slot writes remain root side. Keep keys/signers/activation off until SI8 and genuine deployment composed."
+  ],
+  "minimum_first_cohesive_goal": {
+    "name": "Actual sbox image role + native Root wrapper/metadata custody protocol consumed by real UNRESTORED root.sock service",
+    "required_complete_behavior": "Launch actual1010 child with FD3 only after native Root mount/role checks; root init command reaches root.sock and exchanges independently observed fixed Root metadata while unavailable init remains explicit refusal. Include actual startup consumer, cleanup/restart/FD custody; no binding-success claim until transaction producer implemented. This is reusable complete custody/entry producer, not an unused factory.",
+    "lease": [
+      "deploy/router/supervisor.py",
+      "deploy/router/supervisor_image.py",
+      "deploy/router/entrypoint.sh",
+      "deploy/router/Dockerfile",
+      "scripts/deploy/build_image_context.py",
+      "NEW deploy/router/safebox_state.py (Root observations/intent/wrapper)",
+      "src/trader_safebox/sbx.py (actual root-only composition consumer)",
+      "src/trader_safebox/gate/rootsock.py",
+      "src/trader_safebox/gate/conn.py (only purpose-specific ancillary exchange if ACK chosen)",
+      "src/trader_safebox/data/MANIFEST.toml",
+      "NEW whole tests/unit/deploy/test_safebox_role.py",
+      "NEW whole tests/safebox/test_root_initialization_transport.py",
+      "Existing WHOLE tests/safebox/test_unrestored_root_runtime.py affected admission/lifecycle controls"
+    ],
+    "follow_on_complete_transaction": [
+      "NEW src/trader_safebox/bootstrap.py actual admitted init/startup binding owner",
+      "NEW src/trader_safebox/vault/state_binding.py existing AEAD exact3 codec",
+      "ledger.py only explicit init row API if existing public primitives insufficient, then WHOLE ledger tests",
+      "NEW whole tests/safebox/test_bootstrap_init.py and vault/test_state_binding.py; Root state/CLI test additions held whole"
+    ],
+    "not_automatic_lease": "All proposed paths require explicit Root preclaim and coordination with Claude SI8 sbx/MANIFEST; no source changes authorized by report."
+  },
+  "remaining_choices_for_root_ACK": [
+    "Separate immutable root init identity record path/schema and initial unconfirmed slot state, preserving STATE four primary fields and health-confirmation rule.",
+    "Purpose-specific SCM_RIGHTS native metadata transfer vs genuine existing broker (none found); exact closed handshake/budget/FD caps derived existing root framing, no guessed timeouts.",
+    "Exact explicit genesis row semantics and cross-owner completion/retry schema.",
+    "Actual image pins/key provenance before first bootstrap; no approval key/export proof invented before first confirmed start."
+  ],
+  "causal_tests": [
+    "Old actual source role/wrapper unsupported is missing-producer baseline, not security RED. New real native UID0/1010 child route must verify actual key FD3/env/unsetting/metadata permissions; public KAT only.",
+    "Actual SCM_RIGHTS native descriptors foreign type/owner/mode/path/replaced descriptor, truncated/extra ancillary frame, cancellation/death closes all fds and no state writes.",
+    "Full init actual real SQLite/vault binding; replace valid DB with another valid chain rejected, Rootpins/state id mismatch rejected; all crash frontiers leave no usable partial init.",
+    "Root read-only state inaccessible for UID1010 direct write/read without held authorized descriptors; no fake UID getter or favorable expectedhash DTO.",
+    "Existing Root/socket/model/vault primitives and all current whole suites held; whole exact-source native x86/ARM architecture/gates/review required later."
+  ],
+  "limits": "No kernel-IO hardwall, RouterOS changes, real secrets/import/CLI/deploy/hardware proof. Separate sbox mount/role/root wrapper/native U26 route and SI9 human import/retire kit remain OPEN. QSI3A3 Core vault stays until actual SI9 acceptance; no crossimport/new vault format/LOCKED relaxation. No cap-based test partition.",
+  "execution": "Read-only primary text/Git inventory/cache report only, no source/tests/native/HANDOFF/branches."
+}

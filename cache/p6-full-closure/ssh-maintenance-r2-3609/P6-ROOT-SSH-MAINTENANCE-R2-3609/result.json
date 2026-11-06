@@ -1,0 +1,68 @@
+{
+  "head": "360938d9a749dd0d439107cf1b481685d6db518e",
+  "archive_sha256": "8f53af43881d97d98d08f7d551f9c10e98202cb10445ff3c13f79af9035ef7e6",
+  "file_count": 2309,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "label": "P6-ROOT-SSH-MAINTENANCE-R2-3609",
+  "case": "root-ssh-maintenance",
+  "state": "QUALIFIED_SUPPLEMENTAL_ROOT_ONLY",
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "scope": "SUPPLEMENTAL_NATIVE_X86_ROOT_ONLY; no Router or phase/full-loader acceptance",
+  "command": [
+    "/opt/venv/bin/python",
+    "-I",
+    "-B",
+    "-c",
+    "import runpy,sys,tarfile,pathlib\nsys.dont_write_bytecode=True\nsys.path.insert(0,'/work')\nmodule,flag=sys.argv[1:3]\nsys.argv=[module,flag]\ntry:\n    runpy.run_module(module,run_name='__main__')\n    expected_manual = {\n        'tests.safebox.attestd.test_helper_client': ('--root-no-start', ['authenticated-local-refusal','authenticated-local-refusal-caller-cancel']),\n        'tests.unit.deploy.test_brain_account_operation_lifecycle': ('--root-storage', ['one-shot-storage','retained-claim-orphan-history-refusal']),\n    }\n    if module in expected_manual:\n        import json\n        expected_flag, controls = expected_manual[module]\n        assert flag == expected_flag\n        print(json.dumps({'status':'ROOT_BOUNDED_MANUAL_ONLY_PASS','controls':controls,\n                          'account_or_release_accepted':False,\n                          'uid1120_or_arm_accepted':False}),flush=True)\nfinally:\n    roots=[]\n    for prefix in ('trader-brain-release-recovery-','brain-image-fixture-','brain-root-policy-','trader-runner-release-access-','trader-policy-projection-','helper-no-start-','brain-operation-storage-','brain-operation-replay-'):\n        roots.extend(pathlib.Path('/run').glob(prefix+'*'))\n    with tarfile.open('/evidence/retained-fixtures.tar','w',format=tarfile.PAX_FORMAT) as archive:\n        for root in sorted(roots):\n            archive.add(root,arcname=root.name,recursive=True)\n",
+    "tests.unit.deploy.test_supervisor",
+    "--root-maintenance"
+  ],
+  "runner_script_sha256": "0e72f0a0b3f8b5e85298ef7df367bb43834cb1c467cfe061079a6e9daa2cb546",
+  "owned_docker_label": "P6-ROOT-SSH-MAINTENANCE-R2-3609",
+  "owned_before": "",
+  "owned_after": "",
+  "owned_label_removed": true,
+  "exit": 0,
+  "timed_out": false,
+  "seconds": 44.52838459983468,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "native": {
+    "started_utc": "2026-11-06T04:42:25.690237+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 52508,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 35.9,
+        "tail": "{\"files\": 2309, \"directories\": 188, \"skipped\": 0}",
+        "files": 2309,
+        "directories": 188,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.1,
+        "tail": "WARNING: The directory '/home/tester/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag."
+      },
+      "run": {
+        "exit": 0,
+        "seconds": 0.7,
+        "tail": ""
+      }
+    }
+  },
+  "report": {
+    "status": "ROOT_MAINTENANCE_FS_ONLY_PASS",
+    "ssh_or_release_accepted": false
+  },
+  "qualified": true,
+  "log_sha256": "e665e5a410a0d85a8269247e8ecd488e5b591a001e0d433492e3fe31727de532",
+  "retained": {
+    "retained-fixtures.tar": "84ff92691f909a05b224e1c56abb4864f01b4f8e3c854e4bb4c7baf1d3f6d652"
+  }
+}

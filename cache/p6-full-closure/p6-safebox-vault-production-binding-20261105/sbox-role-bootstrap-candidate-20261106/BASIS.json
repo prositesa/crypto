@@ -1,0 +1,50 @@
+{
+  "claim": "c2250b35d",
+  "source_basis": "explicit PR48 image + PR106 actual SI9, NOT pureGit",
+  "paths": {
+    "deploy/router/entrypoint.sh": {
+      "head": "1f5be5b6b77b94aeb0dcfe52df4c94b8703fa30a",
+      "sha256": "edbef4a550c9984cb073445c6f02767a74d15a52e8a241f9b1106633cf16d835"
+    },
+    "deploy/router/supervisor_image.py": {
+      "head": "1f5be5b6b77b94aeb0dcfe52df4c94b8703fa30a",
+      "sha256": "4108765e08b0270ee1630243024710b1cf03c45dc9ad11e2626b2eeec109daa9"
+    },
+    "deploy/router/supervisor.py": {
+      "head": "1f5be5b6b77b94aeb0dcfe52df4c94b8703fa30a",
+      "sha256": "c799874b734d84b96604ac82fa98d6e9b66acc3aba2d7ef13571edea938818f7"
+    },
+    "deploy/router/Dockerfile": {
+      "head": "1f5be5b6b77b94aeb0dcfe52df4c94b8703fa30a",
+      "sha256": "828184a650f4d289e6a1288a697dde22fbf1db3f54f5ca9c1c3c62b22e10d109"
+    },
+    "scripts/deploy/build_image_context.py": {
+      "head": "1f5be5b6b77b94aeb0dcfe52df4c94b8703fa30a",
+      "sha256": "e945514adbaefa844f1170345eae04d52bffa38d28cdb396446acf03955f53a8"
+    },
+    "src/trader_safebox/sbx.py": {
+      "head": "2b42053f4e5803c0583f4e63014d50f92ebc117c",
+      "sha256": "d0fefc64a407909007d61b034a535950b91b856b188d04b588f5e8401e7d62da"
+    },
+    "tests/safebox/test_unrestored_root_runtime.py": {
+      "head": "2b42053f4e5803c0583f4e63014d50f92ebc117c",
+      "sha256": "4d877063c6bc84f67646c6f1e9a0d8b793dbe6d79fcc76d85e290b5e2c866b74"
+    },
+    "src/trader_safebox/data/MANIFEST.toml": {
+      "head": "2b42053f4e5803c0583f4e63014d50f92ebc117c",
+      "sha256": "a732f0f70eea4ad170066ff14a21750daa4d2cbf3e548c09e2e664b4afe7e844"
+    },
+    "tests/unit/deploy/test_image_context.py": {
+      "head": "1f5be5b6b77b94aeb0dcfe52df4c94b8703fa30a",
+      "sha256": "c6524bda48e40e73c74be84a9e69eee3522c15e152dec1a9f976b302504e7a35"
+    },
+    "tests/unit/deploy/test_image_supervisor.py": {
+      "head": "1f5be5b6b77b94aeb0dcfe52df4c94b8703fa30a",
+      "sha256": "6f39dac6933ee810a9d5707ee0b363e27bd08cfc88b4a5e596ada8df6dbb9af6"
+    }
+  },
+  "native_x86_previous_session": 6272,
+  "no_frozen_review_tree_edits": true,
+  "extension_claim": "94bf813d1",
+  "role_control_extension": "Root direct ACK 2026-11-06; whole test_image_supervisor.py only"
+}

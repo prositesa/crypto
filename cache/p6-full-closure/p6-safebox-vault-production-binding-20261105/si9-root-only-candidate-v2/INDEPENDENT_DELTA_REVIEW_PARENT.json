@@ -1,0 +1,33 @@
+{
+  "status": "CLOSED0_BOUNDED_SOURCE_DELTA_NATIVE_UNRUN",
+  "finding": "SI9-MAINTENANCE-SOCKET-01",
+  "parent_IR": "7ca9c7d0026e9ecfdd02965a3e181dac19d1cf7aae1f00f6b869307dac036c09",
+  "disposition": "SOURCE_REMEDIED_FOR_COOPERATING_MAINTENANCE_OWNER_LIFETIME_PENDING_NATIVE",
+  "ready_sha256": "cefb9f4e3577e053de47745ea4c0d5428d3bb440a6bbefc5d93d655edf0fd610",
+  "freeze_sha256": "68b6e5a649827ff64bcdd2b9652f24f5c1fec283293a1b85250a6532f3f0317c",
+  "pins": {
+    "src/trader_safebox/sbx.py": "d0fefc64a407909007d61b034a535950b91b856b188d04b588f5e8401e7d62da",
+    "src/trader_safebox/gate/server.py": "5811c6763ef810e390f722e956bd7a1373710f9c79b5af2ce195e44d007fcbc7",
+    "tests/safebox/test_unrestored_root_runtime.py": "fcc54756b5b55dff62fe53bdce3726f8538511fed01eaa6914cc2368f38942b9",
+    "src/trader_safebox/data/MANIFEST.toml": "354da606d893a98be7af19f14871bc13b8d80399c1f9d9b82038480e5bb1458c"
+  },
+  "verified": [
+    "V1 sbx d0fef byteexact; original19 test named node AST exact; old normal Listener methods/start/protect unchanged and old stop body exact after maintenance-only early dispatch.",
+    "Nativeowned0700 parent retained directoryFD; empty0600 root-maintenance lock uses nofollow/nlink/uid/mode/size and flockEXNB, path/FD identity recheck. Other cooperating listener owner refused before unlink.",
+    "External active endpoint native connect success refuses; only actual ConnectionRefusedError permits stale removal after O_PATH inode and parent/lock/path identity recheck. Timeout/permission/other errors do not become stale.",
+    "New socket bind through retained directoryprocfd; O_PATH inode plus sameprocess SO_PEERCRED/abstract probe peer correlation proves bound pathname reaches owned listener, not Root admission or handler capability.",
+    "Cleanup closes owned socket and serializes raw FD consumption under owner lock; unlink only confirmed retained inode match in held directory; replacement/parent rename cases no longer unconditionally unlink a socket by path type.",
+    "Partial before-proof bind/listen failure can leave unconfirmed stale inode while FDs/lease close; next owner native stale path recovery is explicit and honest, not blind deletion.",
+    "MF original232 FILEmembers+oneWHOLEtest233, only two existing SHA fields changed, other fields/locks held."
+  ],
+  "test_assessment": "V2 adds17 cases for live cooperating+raw endpoint owners, replacement on stop/start failure, parent swap, stale actualECONNREFUSED swappedinode, lock metadata attacks, constructor/bind/listen refusal, failure AFTER actual Thread.start and runtimeparent aliases/modes. All36 ordinarycases UNRUN; static evidence cannot establish Linux behavior.",
+  "limits": [
+    "Cooperating advisory lease and runtime nativeowner boundary only: no atomic conditional unlink against malicious sameuid/Root replacement between final check andunlink; explicitly retained limitation, not waived raceproof.",
+    "Owner raw FD close/open serialized perinstance; no broad concurrent arbitrary public Listener start/restart API guarantee inferred. Actual sbx startup invokes one synchronous start then stop.",
+    "EMPTY root table remains no init/import/restore ACK; no private Ledger/Journal/KeySource/vault/STATE creation. Lock is fixed runtime metadata only.",
+    "Target namespace/UID1010/Role sbox/FD3/RootPID admission/image mount/AEAD/vaultbinding/STATE/init/import/restore/fullgates/release/sourceSIZE acceptance remainOPEN."
+  ],
+  "source_after_review_exact": true,
+  "tests_run": false,
+  "source_edits": false
+}

@@ -1,0 +1,46 @@
+{
+  "status": "CLOSED0_BOUNDED_SOURCE_ONLY",
+  "reviewer": "p6_parent successor, nonauthor Tools5",
+  "source_head": "fc7b89a85433aeb59b8306036324763141340e92",
+  "source_ready_sha256": "158af593f6d2d9d938e1905bbf23e8c68832f47dea1c93873681d9b262504c6b",
+  "files": {
+    "pyproject.toml": "820ad80eb6a06c04cba1779fed5e4c97bb30370168ed18b04cf8916ac7e06790",
+    "tests/unit/service/test_brain_context_startup_recovery.py": "6810ab6ad606fb2880d574aefb8ea087b149f7048dfebb03993f2595803df59b",
+    "tests/safebox/attestd/test_server_output.py": "1544b34dbc6be1d8fab5331fa0eac703596ebd0b4e7b6f379e89ce28710b4b08",
+    "tests/unit/brain/test_record_v2.py": "b87bf11f50acae2694c12998001b3a617a6cfc36768ef73550a03c9c8903445f",
+    "tests/safebox/attestd/test_backend_profile_held.py": "f3224c7030951dd20fcaf26900337f7caf321ab594b5c56334b6a9b545d1becf"
+  },
+  "assertions": {
+    "tests/unit/service/test_brain_context_startup_recovery.py": {
+      "old": 75,
+      "new": 75,
+      "assert_ast": "EXACT"
+    },
+    "tests/safebox/attestd/test_server_output.py": {
+      "old": 60,
+      "new": 60,
+      "assert_ast": "EXACT"
+    },
+    "tests/unit/brain/test_record_v2.py": {
+      "old": 32,
+      "new": 32,
+      "assert_ast": "ONE current ReaderRevision5->6, actual frozen producer6 confirmed"
+    },
+    "tests/safebox/attestd/test_backend_profile_held.py": {
+      "old": 14,
+      "new": 14,
+      "assert_ast": "EXACT"
+    }
+  },
+  "config": "Parsed TOML exact after removing ONLY new single-file EXE001 entry. No blanket ignore, unused-noqa suppression, tool exclusion, runtime/budget/grant/schema setting change. Dual-use IMAGE is copied0644 as importable library and0755 as ForceCommand launcher; source snapshot normalization0644 is not proof of final executable mode. Native final IMAGE acceptance remains separate.",
+  "test_semantics": [
+    "Startup recovery change formatting only, whole AST exact.",
+    "Server-output fixture now imports actual same pre-existing signin.PeerIdentity that server already imports; only constructor qualification changes, uid/pid/declared kernel DATA seam unchanged.",
+    "Backend events local list[str] annotation splits same tuple construction into same-order SystemClock/profiles/fresh list; budgets/payloads/assertions exact.",
+    "ReaderRevision expectation updates only5->actual frozen producer6; both original record/version parser assertions remain, no production/schema change in this remedy."
+  ],
+  "image_source_sha256_unchanged": "4108765e08b0270ee1630243024710b1cf03c45dc9ad11e2626b2eeec109daa9",
+  "native": "No reviewer tests/imports/native or source edits. Actual original LinuxTools RED retained; pending failed3 Tools run is Root-owned, no GREEN inference.",
+  "findings": [],
+  "before_after_source_CAS": "All5 frozen current pins rechecked after review, held; startup whole AST exact verified."
+}

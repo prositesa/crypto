@@ -1,0 +1,42 @@
+[
+  {
+    "command": [
+      "format",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\claimed-unknown-notstarted-preflight-20261106\\candidate-v1\\files\\tests\\safebox\\attestd\\test_account_execution.py"
+    ],
+    "exit": 0,
+    "stdout": "1 file left unchanged\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "check",
+      "--stdin-filename",
+      "tests/safebox/attestd/test_account_execution.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-m",
+      "mypy",
+      "--strict",
+      "--follow-imports=silent",
+      "deploy/router/brain_account_operations.py",
+      "src/trader_safebox/attestd/account_protocol.py",
+      "src/trader_domain/brain_wire.py",
+      "tests/unit/deploy/test_brain_account_operation_lifecycle.py",
+      "tests/unit/brain/test_account_operation_wire.py",
+      "tests/unit/brain/test_account_operation_journal.py",
+      "tests/safebox/attestd/test_account_execution.py",
+      "tests/safebox/attestd/test_helper_client.py"
+    ],
+    "exit": 0,
+    "stdout": "Success: no issues found in 8 source files\r\n",
+    "stderr": ""
+  }
+]

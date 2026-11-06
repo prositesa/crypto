@@ -1,0 +1,76 @@
+{
+  "head": "31832cdb1e4c296309f18762596aa638799a7409",
+  "archive_sha256": "c68603dbd6298273ffc96b89b4b381cb93ab153a06f091c8cf48b5ae3d485386",
+  "file_count": 2309,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P6-REVOKED-RECOVERY-REMEDY-4-X86",
+  "leg": "A",
+  "selectors": [
+    "tests/unit/brain/test_account_operation_journal.py::test_restart_after_revocation_preserves_unknown_debt_without_replaying"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\revoked-recovery-20261106\\native-remedy\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "P6-REVOKED-RECOVERY-REMEDY-4-X86",
+    "--",
+    "tests/unit/brain/test_account_operation_journal.py::test_restart_after_revocation_preserves_unknown_debt_without_replaying"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 107.71538169984706,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-REVOKED-RECOVERY-REMEDY-4-X86",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-11-06T05:26:16.861064+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 164308,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 72.3,
+        "tail": "{\"files\": 2309, \"directories\": 188, \"skipped\": 0}",
+        "files": 2309,
+        "directories": 188,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 3.6,
+        "tail": ""
+      },
+      "pytest-A": {
+        "exit": 0,
+        "seconds": 16.0,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 4
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "e3cb1ee3b03bfcc699f6f6e5e26b1b0c03abdb754e3fbfd754e64da613cfaf6f"
+}

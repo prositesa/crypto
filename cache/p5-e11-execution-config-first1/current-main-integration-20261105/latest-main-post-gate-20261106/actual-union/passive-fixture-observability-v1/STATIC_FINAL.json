@@ -1,0 +1,33 @@
+[
+  {
+    "argv": [
+      "-m",
+      "ruff",
+      "check",
+      "scripts/uid_native_fixture_diag.py"
+    ],
+    "returncode": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "argv": [
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "scripts/uid_native_fixture_diag.py"
+    ],
+    "returncode": 0,
+    "output": "1 file already formatted\n"
+  },
+  {
+    "argv": [
+      "-m",
+      "mypy",
+      "--strict",
+      "scripts/uid_native_fixture_diag.py"
+    ],
+    "returncode": 0,
+    "output": "Success: no issues found in 1 source file\n"
+  }
+]

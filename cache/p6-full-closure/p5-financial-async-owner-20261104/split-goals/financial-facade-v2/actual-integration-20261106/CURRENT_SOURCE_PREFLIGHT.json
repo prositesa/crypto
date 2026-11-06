@@ -1,0 +1,32 @@
+{
+  "base": "979da06ef4ee5718150465201e55f98f7a3d42d8",
+  "parents": [
+    "9e1d1599380926ea18f50463fe31aca380300ff6",
+    "86e9487688acef9a0971248eebff12d4d32c67a7"
+  ],
+  "pins": {
+    "src/trader/sys/service/financial_owner.py": "54ff2169eb24281ffe9a5d9afbfe111e8f06f9a0a9ac46a0b62abe298ba0da24",
+    "tests/unit/service/test_financial_owner.py": "bd1acde3b9d7d5d58de68f37ed03867d322cd6dc53b683b72fd576333ceefea8",
+    "src/trader/sys/service/retained_job.py": "aa9653dcb5e4003dc6490f8412e1d76f06e120b3f767a143e45d72a094a00cfb",
+    "tests/unit/service/test_retained_job.py": "b5bcf26016619fbf74ca573d76c45940aa47e85f5e8b1afe7799a90d18fb6c1f"
+  },
+  "raw_fixture_preserved": true,
+  "only_CRLF_to_LF": true,
+  "all_AST_asserts_exact": true,
+  "selectors": [
+    {
+      "selector": "tests/unit/service/test_financial_owner.py::test_refusal_has_no_effect_and_retains_native_error_or_expired_admission_semantics",
+      "cases": 3
+    },
+    {
+      "selector": "tests/unit/service/test_financial_owner.py::test_job_expiring_before_worker_start_never_calls_original_publication",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_financial_owner.py::test_facade_refuses_actual_foreign_native_owner_without_any_financial_effect",
+      "cases": 3
+    }
+  ],
+  "cases": 7,
+  "tests_unrun": true
+}

@@ -1,0 +1,45 @@
+{
+  "status": "PROPOSED_ONLY_ROOT_REVIEW_REQUIRED_NO_NATIVE",
+  "basis": "Single full composed1271356+oneplugin, source/ZIP/manifest/pins/image beforeAFTER; preserve originalA2/B1 aliases/seed/locks. Actual driver extension must preflight exact25-10000-deadline-fill from pinned b5bc literal decorators only; original helper default9 allowance must not be broadened generically.",
+  "commands": [
+    [
+      "C:/Python314/python.exe",
+      "-I",
+      "-B",
+      "scripts/linux_gate.py",
+      "pytest",
+      "--leg",
+      "A",
+      "--label",
+      "P5-FIXTURE-PASSIVE-A-1356C-V1",
+      "--",
+      "-p",
+      "scripts.uid_native_fixture_diag",
+      "tests/unit/execution/test_native_oms_outcome.py::test_foreign_actual_writer_cannot_publish_prepared_native_order_outcome",
+      "tests/unit/service/test_retained_job.py::test_held_real_writer_keeps_one_original_job_after_caller_leaves_and_drains_before_release[25-10000-deadline-fill]"
+    ],
+    [
+      "C:/Python314/python.exe",
+      "-I",
+      "-B",
+      "scripts/linux_gate.py",
+      "pytest",
+      "--leg",
+      "B",
+      "--label",
+      "P5-FIXTURE-PASSIVE-B-1356C-V1",
+      "--",
+      "-p",
+      "scripts.uid_native_fixture_diag",
+      "tests/unit/execution/test_native_oms_outcome.py::test_aggregate_terminal_cumulative_cannot_create_an_unwitnessed_fill"
+    ]
+  ],
+  "expected_literal_selection": {
+    "A": 2,
+    "B": 1
+  },
+  "strict_result": "Original pytest outcomes/assertions/exit and source/image/cleanup judged unchanged. Every diagnostic receipt remains DIAGNOSTIC_UNQUALIFIED even if all selectedtests PASS; no upgrades originalWHOLEGATE RED.",
+  "preflight": "AST selection names + exactdefaultparam autoID dimensions qualified in INPUT_MATRIX, no imports/eval; reservedrequest absent.",
+  "source_scope": "No product/test/pyproject/clock/budget/runner source edits; cached plugin+reviewed checkedwrapper+explicit archiveoverlay only. Preserve original archived2111 source/ZIPc451 unchanged.",
+  "next": "Root critical source/limitations disposition; if accepted construct closed checked overlay/runner then first failed3 only, no fullGate/ordinary195/metadata/Root29/ARM replay."
+}

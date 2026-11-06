@@ -1,0 +1,130 @@
+{
+  "status": "SOURCE_READY_FOR_INDEPENDENT_REVIEW_NATIVE_UNRUN",
+  "author": "UID /root/uid_peer_causal_repair AUTHOR_STOPPED",
+  "claims": [
+    "mainc2250b35d actualRole12",
+    "main94bf813d1 WHOLEtest_image_context.py",
+    "Root explicit whole test_image_supervisor.py + native role-control ACK"
+  ],
+  "effective_plan": "SI7298 369/375/531; QSI3A3 unchanged; Root source/SIZE governance remains full initial bundle, no wheel packing waiver",
+  "source_basis": "explicit image1f5 + actualSI9consumer2b420, originals saved, all_git_blobs_match=false",
+  "candidate_pins": {
+    "deploy/router/Dockerfile": "a1f45e624aa9edc7c65f02921ab9cd84f56a2823d33878413a3d61256b03557c",
+    "deploy/router/entrypoint.sh": "a0838b5a48d516b052d7e87a9f28e6e5112e987b5317d90816407aeb536a2664",
+    "deploy/router/supervisor.py": "7fcd9178e68b048ed5ab704f7b6c52a823101e4c5d04990377b8b4a25efc3407",
+    "deploy/router/supervisor_image.py": "63a89a7dc56cc545c718ad74efbade38799e8162792de7a056ee5fb41558a92a",
+    "scripts/deploy/build_image_context.py": "15868f3e3cf38fe638acc578eb76024fc35aedc41923a77f7be2c49ef534ddcd",
+    "scripts/deploy/build_sbox_bootstrap.py": "84b024a9ac20dca79d7c8ea3e47710408f507437453c48b2d9a813e6cf3a3d34",
+    "src/trader_safebox/bootstrap.py": "01597ef0f2e0362175befdb59461f15842e14ebb61d4eac38ad24569855de635",
+    "src/trader_safebox/data/MANIFEST.toml": "a732f0f70eea4ad170066ff14a21750daa4d2cbf3e548c09e2e664b4afe7e844",
+    "src/trader_safebox/sbx.py": "edbab3354224ebb99d0484cc00fe0698480f03d10873447b48e27dfd10eba3d9",
+    "tests/safebox/test_unrestored_root_runtime.py": "03364e8755056dbf9371deb959e1b6b3c5206e3fb68c12609feb2438f5a857c8",
+    "tests/unit/deploy/test_image_context.py": "081205616132d3d302b409a4562bd56e7deb822600334bd68aa72976e986408c",
+    "tests/unit/deploy/test_image_supervisor.py": "03d209545e6ef71930e5ae1774c23638ecd2926e8d0f25789c0662ab4bff1005",
+    "tests/unit/deploy/test_safebox_bootstrap_context.py": "6133e52e9db25a2d228625ce9aaf3daa7e502e339e940c6006d04602535685b9",
+    "tests/unit/deploy/test_safebox_role.py": "0ce9e8ec303a9735f46f99ce2d89482d78467364089f012eaf167f889f6aa2cc"
+  },
+  "freeze_sha256": "f21fa61a82d72367495a28e62044334b2a30dbfaaa08438123f072ec6224f475",
+  "host_static": {
+    "status": "HOST_STATIC_ONLY_ALL_GREEN_NATIVE_UNRUN",
+    "files": [
+      {
+        "path": "tests/safebox/test_unrestored_root_runtime.py",
+        "sha256": "03364e8755056dbf9371deb959e1b6b3c5206e3fb68c12609feb2438f5a857c8",
+        "ruff_exit": 0,
+        "format_exit": 0
+      },
+      {
+        "path": "tests/unit/deploy/test_image_context.py",
+        "sha256": "081205616132d3d302b409a4562bd56e7deb822600334bd68aa72976e986408c",
+        "ruff_exit": 0,
+        "format_exit": 0
+      },
+      {
+        "path": "tests/unit/deploy/test_image_supervisor.py",
+        "sha256": "03d209545e6ef71930e5ae1774c23638ecd2926e8d0f25789c0662ab4bff1005",
+        "ruff_exit": 0,
+        "format_exit": 0
+      },
+      {
+        "path": "tests/unit/deploy/test_safebox_bootstrap_context.py",
+        "sha256": "6133e52e9db25a2d228625ce9aaf3daa7e502e339e940c6006d04602535685b9",
+        "ruff_exit": 0,
+        "format_exit": 0
+      },
+      {
+        "path": "tests/unit/deploy/test_safebox_role.py",
+        "sha256": "0ce9e8ec303a9735f46f99ce2d89482d78467364089f012eaf167f889f6aa2cc",
+        "ruff_exit": 0,
+        "format_exit": 0
+      },
+      {
+        "path": "src/trader_safebox/bootstrap.py",
+        "sha256": "01597ef0f2e0362175befdb59461f15842e14ebb61d4eac38ad24569855de635",
+        "ruff_exit": 0,
+        "format_exit": 0
+      },
+      {
+        "path": "src/trader_safebox/sbx.py",
+        "sha256": "edbab3354224ebb99d0484cc00fe0698480f03d10873447b48e27dfd10eba3d9",
+        "ruff_exit": 0,
+        "format_exit": 0
+      },
+      {
+        "path": "scripts/deploy/build_image_context.py",
+        "sha256": "15868f3e3cf38fe638acc578eb76024fc35aedc41923a77f7be2c49ef534ddcd",
+        "ruff_exit": 0,
+        "format_exit": 0
+      },
+      {
+        "path": "scripts/deploy/build_sbox_bootstrap.py",
+        "sha256": "84b024a9ac20dca79d7c8ea3e47710408f507437453c48b2d9a813e6cf3a3d34",
+        "ruff_exit": 0,
+        "format_exit": 0
+      },
+      {
+        "path": "deploy/router/supervisor.py",
+        "sha256": "7fcd9178e68b048ed5ab704f7b6c52a823101e4c5d04990377b8b4a25efc3407",
+        "ruff_exit": 0,
+        "format_exit": 0
+      },
+      {
+        "path": "deploy/router/supervisor_image.py",
+        "sha256": "63a89a7dc56cc545c718ad74efbade38799e8162792de7a056ee5fb41558a92a",
+        "ruff_exit": 0,
+        "format_exit": 0
+      }
+    ],
+    "strict_mypy_exit": 0,
+    "shell_syntax_only_exit": 0,
+    "projection": "actual PR48 image1f5 + actual PR1062b420 ledger/server/UID fixture plus declared candidate14; no synthetic stubs"
+  },
+  "preservation_sha256": "d98234b3f76581188fe84accd1eccc037ddaf0f0c45a25de00315882c8086ac6",
+  "old_test_assertions": "all old named nodes in whole SI9 and IMAGE supervisor fixtures exact; old image-context tests exact after declared two output members/count26\u219228/exact f789\u2192d9fb pin inverse",
+  "numstat_sha256": "a5697a7f3ef3e6062d68fa7187d5e0cdcfd112a6f84bd7c50867f9707b0975d9",
+  "actual_total_add_delete": 1404,
+  "ordinary_new_cases_unrun": 39,
+  "actual_ingress": "entrypoint ROLE=sbox mountinfo first -> Root PENDING native role generation before key capture -> actual Root serving process LIVE marker -> immutable offline installed project wheel/census -> UID1010/1010 groups[] caps0 NNP1 actual SB bootstrap module inherited FIFO3 -> original read_key_intake -> actual existing UNRESTORED root-only listener; never normal mode even with existing private files",
+  "root_control": "fixed Root-owned /run/trader-image-control0700, lock/role0600 nofollow/nlink/identity/canonical, native Root0 PID/startticks/boot/proc namespace and parent generation; Core CLI requires confirmed live VPS, no missing/unsafe/other-role fallback; exact conditional retirement; unretirable visible publication quarantines writer lock until failed CLI exits",
+  "key_lifetime": "existing KeyPayload take_fifo/pipe, original two-line tvk1/current/next envelope, actual1010 owner600/nlink1 FIFO3 readonly; parse closes descriptor once, never closes later reused3; master holders wiped on normal/exception cleanup; inherited descriptor/caps/env/group/owned native process/reap paths, no secure-erasure claim for interpreter/kernel temporaries or SIGKILL",
+  "manifest_intent_sha256": "4e5c6197b80b15d4fce77ea3f8345d8aca8282453a974a358a329e51766cc771",
+  "manifest_acceptance": "NOT GREEN: Root must serialize actual combined FILE updates/new bootstrap row before native/project package/TW1 acceptance; no other author rows overwritten",
+  "conditional_operator": "Role28 strict d9fb basis only; Root finalfa503 cohort must adopt separate exact one-literal pin change. Separate old26/fa503 packet ec98 is preserved; no runtime hash allowset/self-approval",
+  "existing_native_component": "previous fixture30PASS BOTH + ordinary-main integration ARCH26PASS BOTH qualify existing PR106 component only; own branch docs943ba460, no Role source was included",
+  "preserved_failures": [
+    "SI9 original31PASS5FAIL rawb201",
+    "old actualmain3causalFAIL3e0149",
+    "fullPR106R2 A48075P1F/Bkilled raw728389 causeUNKNOWN, isolated1PASS nonreproduction only",
+    "host static/projection/CRLF-format orchestration failures preserved, no native Role attempted"
+  ],
+  "remaining_material_debts": [
+    "new Role ordinary tests/manual native unrun; Root0\u21921010 actual target/IMAGE/FD/reboot route acceptance absent",
+    "Root role-control and entire role source independent review OPEN until assigned reviewer",
+    "MF conditional serialization/TW1 and actual final IMAGE/source-input binding by Root/Claude31 checker owner; new build_sbox_bootstrap.py is required build-time input and census member",
+    "kernel I/O/procfs/fsync cannot promise hard wall; cleanup uncertainty stays refusal, never healthy receipt",
+    "role marker is process-role custody only, not init/slot/vault/signing authority",
+    "Root actual init/import/restore handlers, authenticated imported vault/genesis/pins/state binding and initial active-slot producer absent; see NEXT_GENUINE_INITIALIZER.json",
+    "no package/download/native/Docker build/router/deploy/LIVE/credentials/paid actions by this source packet"
+  ],
+  "next": "independent source review exact frozen14; Root serialize cohort MF/operator pin and source-input checker; adopt committed Git then meaningful safe old producer baseline/changed ordinary + explicitly claimed nativeRoot role evidence; real authenticated initializer/restore next. No whole5/6 closure."
+}

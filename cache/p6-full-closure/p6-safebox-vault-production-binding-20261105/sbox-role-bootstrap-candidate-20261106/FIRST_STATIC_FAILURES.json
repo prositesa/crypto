@@ -1,0 +1,37 @@
+[
+  {
+    "path": "tests/safebox/test_unrestored_root_runtime.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "src/trader_safebox/bootstrap.py",
+    "exit": 1,
+    "output": "suppressible-exception: Use `contextlib.suppress(OSError)` instead of `try`-`except`-`pass`\n  --> src\\trader_safebox\\bootstrap.py:76:13\n   |\n74 |                       key.wipe()\n75 |           if owned_fd:\n76 | /             try:\n77 | |                 os.close(_FD)\n78 | |             except OSError:\n79 | |                 pass\n   | |____________________^\nhelp: Replace `try`-`except`-`pass` with `with contextlib.suppress(OSError): ...`\n\nFound 1 error.\nNo fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).\n"
+  },
+  {
+    "path": "src/trader_safebox/sbx.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "scripts/deploy/build_image_context.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "scripts/deploy/build_sbox_bootstrap.py",
+    "exit": 1,
+    "output": "typing-only-standard-library-import: Move standard library import `collections.abc.Mapping` into a type-checking block\n  --> scripts\\deploy\\build_sbox_bootstrap.py:14:29\n   |\n12 | import json\n13 | import zipfile\n14 | from collections.abc import Mapping\n   |                             ^^^^^^^\n15 |\n16 | WHEEL_NAME = \"trader_safebox_bootstrap-0-py3-none-any.whl\"\n   |\nhelp: Move into type-checking block\n\nline-too-long: Line too long (120 > 100)\n  --> scripts\\deploy\\build_sbox_bootstrap.py:64:101\n   |\n62 |         + \"METADATA\": b\"Metadata-Version: 2.1\\nName: trader-safebox-bootstrap\\nVersion: 0\\n\\n\",\n63 |         _DIST\n64 |         + \"WHEEL\": b\"Wheel-Version: 1.0\\nGenerator: trader-image-bootstrap\\nRoot-Is-Purelib: true\\nTag: py3-none-any\\n\",\n   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^\n65 |         _DIST + \"bootstrap-source.json\": census,\n66 |     }\n   |\n\nFound 2 errors.\nNo fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).\n"
+  },
+  {
+    "path": "deploy/router/supervisor.py",
+    "exit": 1,
+    "output": "banned-api: `time.monotonic_ns` is banned: Use Clock.monotonic_ns() from trader_domain.clock.\n    --> deploy\\router\\supervisor.py:3153:20\n     |\n3151 |     \"\"\"Retain the native zombie anchor until every owned adopted group member is reaped.\"\"\"\n3152 |     if deadline is None:\n3153 |         deadline = time.monotonic_ns() + APPLICATION_GRACE * NS\n     |                    ^^^^^^^^^^^^^^^^^\n3154 |     group.kill()\n3155 |     while not group.observe_terminal():\n     |\n\nbanned-api: `time.monotonic_ns` is banned: Use Clock.monotonic_ns() from trader_domain.clock.\n    --> deploy\\router\\supervisor.py:3156:12\n     |\n3154 |     group.kill()\n3155 |     while not group.observe_terminal():\n3156 |         if time.monotonic_ns() >= deadline:\n     |            ^^^^^^^^^^^^^^^^^\n3157 |             raise SupervisorError(\"sbox cleanup unconfirmed\")\n3158 |         select.select([] if child is None else [child.log_fd], [], [], 0.05)\n     |\n\nbanned-api: `time.monotonic_ns` is banned: Use Clock.monotonic_ns() from trader_domain.clock.\n    --> deploy\\router\\supervisor.py:3171:12\n     |\n3169 |             if done:\n3170 |                 group.consumed(done)\n3171 |         if time.monotonic_ns() >= deadline:\n     |            ^^^^^^^^^^^^^^^^^\n3172 |             raise SupervisorError(\"sbox cleanup unconfirmed\")\n3173 |         select.select([], [], [], 0.05)\n     |\n\ncomplex-structure: `run_sbox_bootstrap` is too complex (15 > 12)\n    --> deploy\\router\\supervisor.py:3181:5\n     |\n3181 | def run_sbox_bootstrap(keys: KeyPayload) -> int:\n     |     ^^^^^^^^^^^^^^^^^^\n3182 |     \"\"\"Actual IMAGE-only child owner; no Core runtime, slot or initialization authority.\"\"\"\n3183 |     if os.geteuid() != 0:\n     |\n\ntoo-many-branches: Too many branches (16 > 12)\n    --> deploy\\router\\supervisor.py:3181:5\n     |\n3181 | def run_sbox_bootstrap(keys: KeyPayload) -> int:\n     |     ^^^^^^^^^^^^^^^^^^\n3182 |     \"\"\"Actual IMAGE-only child owner; no Core runtime, slot or initialization authority.\"\"\"\n3183 |     if os.geteuid() != 0:\n     |\n\nbanned-api: `time.monotonic_ns` is banned: Use Clock.monotonic_ns() from trader_domain.clock.\n    --> deploy\\router\\supervisor.py:3221:25\n     |\n3219 |                 elif group.pidfd is not None:\n3220 |                     signal.pidfd_send_signal(group.pidfd, signal.SIGTERM)\n3221 |                 until = time.monotonic_ns() + APPLICATION_GRACE * NS\n     |                         ^^^^^^^^^^^^^^^^^\n3222 |             if until is not None and time.monotonic_ns() >= until:\n3223 |                 group.kill()\n     |\n\nbanned-api: `time.monotonic_ns` is banned: Use Clock.monotonic_ns() from trader_domain.clock.\n    --> deploy\\router\\supervisor.py:3222:38\n     |\n3220 |                     signal.pidfd_send_signal(group.pidfd, signal.SIGTERM)\n3221 |                 until = time.monotonic_ns() + APPLICATION_GRACE * NS\n3222 |             if until is not None and time.monotonic_ns() >= until:\n     |                                      ^^^^^^^^^^^^^^^^^\n3223 |                 group.kill()\n3224 |             ready, _, _ = select.select([child.log_fd], [], [], 0.1)\n     |\n\nFound 7 errors.\n"
+  },
+  {
+    "path": "deploy/router/supervisor_image.py",
+    "exit": 1,
+    "output": "complex-structure: `_sbox_program` is too complex (15 > 12)\n    --> deploy\\router\\supervisor_image.py:2189:5\n     |\n2189 | def _sbox_program() -> None:\n     |     ^^^^^^^^^^^^^\n2190 |     root = Path(\"/opt/sbox-bootstrap\")\n2191 |     for directory in (Path(\"/opt\"), root, root / \"venv\", root / \"venv/bin\"):\n     |\n\ntoo-many-branches: Too many branches (14 > 12)\n    --> deploy\\router\\supervisor_image.py:2189:5\n     |\n2189 | def _sbox_program() -> None:\n     |     ^^^^^^^^^^^^^\n2190 |     root = Path(\"/opt/sbox-bootstrap\")\n2191 |     for directory in (Path(\"/opt\"), root, root / \"venv\", root / \"venv/bin\"):\n     |\n\nFound 2 errors.\n"
+  }
+]

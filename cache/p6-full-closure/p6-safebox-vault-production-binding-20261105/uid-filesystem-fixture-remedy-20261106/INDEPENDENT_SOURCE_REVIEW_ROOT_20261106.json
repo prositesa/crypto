@@ -1,0 +1,59 @@
+{
+  "reviewer": "Root01a187fc / win-naji; non-author",
+  "status": "CLOSED_0_SOURCE_FINDINGS",
+  "source_ready_sha256": "4eda58eafab487c1751fd40665fa727dcc598fc575f179ba3dbbf71acec81a51",
+  "pins": {
+    "scripts/linux_uid_peer_fixture.py": "011eb4d5bd0e2059c1de91dd9e65fcc802158897e55e3ad1507533ceb05fa584",
+    "tests/safebox/test_unrestored_root_runtime.py": "4d877063c6bc84f67646c6f1e9a0d8b793dbe6d79fcc76d85e290b5e2c866b74",
+    "src/trader_safebox/data/MANIFEST.toml": "a732f0f70eea4ad170066ff14a21750daa4d2cbf3e548c09e2e664b4afe7e844",
+    "tests/unit/scaffold/test_uid_peer_filesystem_target.py": "47dbe1c98dd2069bcf27006a0ab646669b7552443b02eea049e2cdf98e4306d3"
+  },
+  "checked_old_named_nodes": [
+    "census",
+    "wait_for",
+    "running_main",
+    "test_actual_main_unrestored_keeps_only_root_socket_and_never_initializes",
+    "Events",
+    "no_handler",
+    "test_native_root_and_unlisted_uid_never_reach_caller_handler_or_init_ack",
+    "test_maintenance_api_cannot_start_another_listener",
+    "test_original_protected_gate_guard_and_foreign_path_survive",
+    "test_invalid_runtime_parent_and_bounded_diagnostics_do_not_create_state",
+    "test_maintenance_refuses_wrong_socket_shape_before_binding",
+    "test_maintenance_thread_start_failure_closes_owned_fd_and_socket",
+    "maintenance",
+    "reachable",
+    "test_second_live_maintenance_owner_and_failed_stop_retain_first_inode",
+    "test_live_listener_without_the_maintenance_lease_is_never_cleared",
+    "test_cleanup_retains_unrelated_replacement_inode",
+    "test_stale_native_endpoint_recovers_and_the_runtime_lock_remains_reusable",
+    "test_parent_swap_start_failure_cleans_only_retained_directory",
+    "test_native_socket_start_failures_close_fds_release_lock_and_allow_recovery",
+    "test_untrusted_runtime_lock_metadata_never_creates_a_root_listener",
+    "test_failure_after_actual_thread_start_contains_owned_thread_and_fds",
+    "test_stale_recovery_rechecks_retained_inode_after_actual_native_refusal",
+    "test_runtime_parent_custody_refuses_alias_or_public_directory"
+  ],
+  "only_changed_existing_runtime_test": [
+    "test_native_root_and_unlisted_uid_never_reach_caller_handler_or_init_ack"
+  ],
+  "original_five_case_assert_AST_exact": true,
+  "all_other31_runtime_tests_unchanged": true,
+  "only_changed_existing_broker_nodes": [
+    "validate_plan",
+    "_sender",
+    "_start_child"
+  ],
+  "manifest_only_one_FILE_hash_changed_rows233": true,
+  "critical_review": [
+    "Exact original6fieldplan/UIDS/abstracttarget grammar and Sender/start_sender/readiness/reap/budgets/command/environment guards unchanged; filesystemvariant ONLYclosed/tmp/si5-peer-fs-32hex/root.sock andUID0/1000. No caller descriptors/extra wirefields.",
+    "Broker independently opens /tmp root0:0 sticky1777 and actual1000:1000/0700parent +0700socket/nlink1 via nofollow held directory+O_PATH inode FDs; pre/post checks actual path identities, connects via heldparentFD, verifies kernel peerPID equals actual control requesterPID and native server1000:1000. No mocked RootUID/caller proof authority.",
+    "Only private broker-opened FDs survive fork; UID/GID/groups drop precedes nativeconnect. Before payloadcheck again preserves changed endpoint refusal; child exit closes owned FDs, parent closesitscopies in finally. AbstractNone path forwards original operations unchanged.",
+    "FiveoriginalRoot/foreignUID controls change only fixture target/lifetime; product root admission, production sbx/server, handler behavior and all64oldasserts held. Wholefixture cleanup targets its privateemptyruntime lock only.",
+    "New23 controls cover positive actualRoot0/test1000 peercred, exactwire/UID/path/FD/type/mode/root-parent distinctions, symlink/hardlink and postreadyreplacement refusal. They are nativeUNRUN, not acceptance.",
+    "No promise of atomic conditional identity against malicious sameUID ABA; pre/post path+FD and exact peerPID are test confinement, not production Root authority. Testfixture privilege scope and original sameUID/Root liveness limits remain explicit."
+  ],
+  "next": "Adopt exact4reviewedfiles on SAMEPR106 after branchclaim and pinMFcanonicalLF. Native officialARM failed5 +new23 +affectedexistingfirst-send fixture; no31 replay/no whole36GREEN claim. Source/ZIP/ALLphysical/HEAD/index beforeAFTER, strictremoved and sameUID-role controls mandatory.",
+  "native_run_by_reviewer": false,
+  "phase_accepted": false
+}

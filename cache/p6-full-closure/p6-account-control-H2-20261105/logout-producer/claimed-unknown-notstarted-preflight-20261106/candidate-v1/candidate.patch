@@ -1,0 +1,583 @@
+diff --git "a/C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\claimed-unknown-notstarted-preflight-20261106\\candidate-v1\\originals\\deploy\\router\\brain_account_operations.py" "b/C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\claimed-unknown-notstarted-preflight-20261106\\candidate-v1\\files\\deploy\\router\\brain_account_operations.py"
+index 0491ca794..412d1eeb7 100644
+--- "a/C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\claimed-unknown-notstarted-preflight-20261106\\candidate-v1\\originals\\deploy\\router\\brain_account_operations.py"
++++ "b/C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\claimed-unknown-notstarted-preflight-20261106\\candidate-v1\\files\\deploy\\router\\brain_account_operations.py"
+@@ -963,12 +963,14 @@ def _history_terminal(
+     if (
+         value["disposition"] not in {"COMPLETED", "UNKNOWN"}
+         or value["effect"] not in {"SIGNED_OUT", "REMOVED", "UNKNOWN"}
+-        or value["cleanup"] not in {"COMPLETE", "UNCONFIRMED"}
++        or value["cleanup"] not in {"NOT_STARTED", "COMPLETE", "UNCONFIRMED"}
+         or value["home_outcome"] not in {"UNCHANGED", "REMOVED_VERIFIED", "UNKNOWN"}
+         or type(value["phases"]) is not list
+         or len(value["phases"]) > _LOOKUP_PHASE_COUNT
+     ):
+         raise OperationRefusedError("OPERATION_LOOKUP_TERMINAL_RELATION")
++    if value["cleanup"] == "NOT_STARTED" and not _claimed_not_started(value, original["purpose"]):
++        raise OperationRefusedError("OPERATION_LOOKUP_TERMINAL_RELATION")
+     phases = value["phases"]
+     for index, phase in enumerate(phases):
+         if type(phase) is not dict or phase.get("phase") != (
+@@ -1000,6 +1002,21 @@ def _history_terminal(
+     return value.copy()
+ 
+ 
++def _claimed_not_started(value: Mapping[str, object], purpose: object) -> bool:
++    """Negative metadata only; a durable claim never becomes retry authority."""
++    return (
++        value["disposition"] == "UNKNOWN"
++        and value["effect"] == "UNKNOWN"
++        and value["cleanup"] == "NOT_STARTED"
++        and value["phases"] == []
++        and value["reason"] in ("EFFECT_UNKNOWN", "ROOT_IO_REFUSED")
++        and value["root_claim_id"] is not None
++        and value["root_claim_sha256"] is not None
++        and value["home_custody_sha256"] is not None
++        and value["home_outcome"] == ("UNCHANGED" if purpose == "LOGOUT" else "UNKNOWN")
++    )
++
++
+ def _history_receipt(value: object) -> dict[str, object]:
+     fields = {
+         "phase",
+@@ -1106,8 +1123,16 @@ def _history_phase_relation(
+ ) -> None:
+     """Match run's actual append order; verifier negatives need no finished row."""
+     phases = cast("list[dict[str, object]]", terminal["phases"])
+-    if stage == "START" and not phases:
++    if stage == "START" and not phases and not _claimed_not_started(terminal, terminal["purpose"]):
+         raise OperationRefusedError("OPERATION_LOOKUP_TERMINAL_BEFORE_START")
++    if terminal["cleanup"] == "NOT_STARTED" and (
++        stage not in {"START", "LOGOUT_STARTED"}
++        or failed_capture is not None
++        or receipt is not None
++        or capture_unconfirmed
++        or not _claimed_not_started(terminal, terminal["purpose"])
++    ):
++        raise OperationRefusedError("OPERATION_LOOKUP_TERMINAL_PHASE_RELATION")
+     expected = {
+         "START": {0},
+         "LOGOUT_STARTED": {0},
+diff --git "a/C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\claimed-unknown-notstarted-preflight-20261106\\candidate-v1\\originals\\src\\trader_safebox\\attestd\\account_protocol.py" "b/C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\claimed-unknown-notstarted-preflight-20261106\\candidate-v1\\files\\src\\trader_safebox\\attestd\\account_protocol.py"
+index 21db82e9c..b28d90418 100644
+--- "a/C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\claimed-unknown-notstarted-preflight-20261106\\candidate-v1\\originals\\src\\trader_safebox\\attestd\\account_protocol.py"
++++ "b/C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\claimed-unknown-notstarted-preflight-20261106\\candidate-v1\\files\\src\\trader_safebox\\attestd\\account_protocol.py"
+@@ -340,8 +340,19 @@ def terminal(data: bytes, request: AccountOperationRequest, claim_hash: str) ->
+         condition=[item["phase"] for item in phases]
+         in [[], ["LOGOUT"], ["LOGOUT", "POST_LOGOUT_STATUS"]]
+     )
++    claimed_not_started = (
++        row["disposition"] == "UNKNOWN"
++        and row["effect"] == "UNKNOWN"
++        and row["cleanup"] == "NOT_STARTED"
++        and not phases
++        and row["root_claim_id"] is not None
++        and row["root_claim_sha256"] is not None
++        and row["home_custody_sha256"] is not None
++        and row["reason"] in {"EFFECT_UNKNOWN", "ROOT_IO_REFUSED"}
++        and row["home_outcome"] == ("UNCHANGED" if request.purpose == "LOGOUT" else "UNKNOWN")
++    )
+     if row["cleanup"] == "NOT_STARTED":
+-        require(condition=row["root_claim_id"] is None)
++        require(condition=row["root_claim_id"] is None or claimed_not_started)
+     if row["root_claim_id"] is None:
+         require(
+             condition=row["root_claim_sha256"] is None
+diff --git "a/C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\claimed-unknown-notstarted-preflight-20261106\\candidate-v1\\originals\\src\\trader_domain\\brain_wire.py" "b/C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\claimed-unknown-notstarted-preflight-20261106\\candidate-v1\\files\\src\\trader_domain\\brain_wire.py"
+index f6adae85f..ef161e774 100644
+--- "a/C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\claimed-unknown-notstarted-preflight-20261106\\candidate-v1\\originals\\src\\trader_domain\\brain_wire.py"
++++ "b/C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\claimed-unknown-notstarted-preflight-20261106\\candidate-v1\\files\\src\\trader_domain\\brain_wire.py"
+@@ -1038,8 +1038,22 @@ class AccountOperationResultV1(_AccountOperationIdentity):
+             raise ValueError("phase order")
+         if (self.root_claim_id is None) != (self.root_claim_sha256 is None):
+             raise ValueError("claim pair")
+-        if self.cleanup == "NOT_STARTED" and (
+-            self.effect != "NONE_PROVEN" or self.phases or self.root_claim_id is not None
++        claimed_not_started = (
++            self.disposition == "UNKNOWN"
++            and self.effect == "UNKNOWN"
++            and self.cleanup == "NOT_STARTED"
++            and not self.phases
++            and self.root_claim_id is not None
++            and self.root_claim_sha256 is not None
++            and self.home_custody_sha256 is not None
++            and self.root_terminal_sha256 is not None
++            and self.reason in {"EFFECT_UNKNOWN", "ROOT_IO_REFUSED"}
++            and self.home_outcome == ("UNCHANGED" if self.purpose == "LOGOUT" else "UNKNOWN")
++        )
++        if (
++            self.cleanup == "NOT_STARTED"
++            and not claimed_not_started
++            and (self.effect != "NONE_PROVEN" or self.phases or self.root_claim_id is not None)
+         ):
+             raise ValueError("not-started consistency")
+         if self.disposition == "COMPLETED":
+diff --git "a/C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\claimed-unknown-notstarted-preflight-20261106\\candidate-v1\\originals\\tests\\unit\\deploy\\test_brain_account_operation_lifecycle.py" "b/C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\claimed-unknown-notstarted-preflight-20261106\\candidate-v1\\files\\tests\\unit\\deploy\\test_brain_account_operation_lifecycle.py"
+index bd8665e96..ff62098c5 100644
+--- "a/C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\claimed-unknown-notstarted-preflight-20261106\\candidate-v1\\originals\\tests\\unit\\deploy\\test_brain_account_operation_lifecycle.py"
++++ "b/C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\claimed-unknown-notstarted-preflight-20261106\\candidate-v1\\files\\tests\\unit\\deploy\\test_brain_account_operation_lifecycle.py"
+@@ -761,7 +761,116 @@ def _root_lookup_before_start_case(cleanup: str) -> None:
+         shutil.rmtree(root)
+ 
+ 
++def _root_claimed_not_started_case(purpose: str, stage: str, damage: str) -> None:  # noqa: C901, PLR0912, PLR0915 -- One real protected Root prefix/FD lifetime.
++    """Native storage plus negative terminal DATA, never a run/factory approval."""
++    homes.require_root()
++    root = Path(tempfile.mkdtemp(prefix="brain-operation-lookup-", dir="/run"))
++    root.chmod(0o755)
++    patcher = pytest.MonkeyPatch()
++    parent = None
++    owned_claim = None
++    try:
++        area = root / "catalog"
++        area.mkdir(mode=0o700)
++        claims = area / "claims"
++        claims.mkdir(mode=0o700)
++        patcher.setattr(homes, "CATALOG_ROOT", area)
++        parent = os.open(claims, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
++        original = {**_lookup_original_data(), "purpose": purpose}
++        name = "operation." + str(original["operation_id"]) + ".json"
++        claim: dict[str, object] = {
++            "format": "brain.account-operation.root-claim.v1",
++            "root_claim_id": "c" * 32,
++            "request": original,
++            "core_dispatch_claim_sha256": "b" * 64,
++            "home_custody_sha256": "d" * 64,
++        }
++        raw = homes._publish_new(parent, name, claim)
++        # The same storage token used by the old RootFS fixture grants no run admission.
++        owned_claim = operations.RootAccountClaim(
++            operations._KEY,
++            homes,
++            os.dup(parent),
++            name,
++            raw,
++            "c" * 32,
++            cast("operations.AccountOperationLease", None),
++        )
++        terminal = _lookup_terminal_data(original, claim, raw)
++        if stage == "LOGOUT_STARTED" or damage == "recorded-logout":
++            owned_claim.record("LOGOUT_STARTED")
++        if damage == "recorded-logout":
++            phases = cast("list[dict[str, object]]", terminal["phases"])
++            owned_claim.record("LOGOUT_FINISHED", phases[0])
++        terminal.update(
++            disposition="UNKNOWN",
++            effect="UNKNOWN",
++            cleanup="NOT_STARTED",
++            reason="EFFECT_UNKNOWN",
++            phases=[],
++            home_outcome="UNCHANGED" if purpose == "LOGOUT" else "UNKNOWN",
++        )
++        if damage == "home":
++            terminal["home_outcome"] = "UNKNOWN" if purpose == "LOGOUT" else "UNCHANGED"
++        elif damage == "reason":
++            terminal["reason"] = "REQUEST_REPLAYED"
++        elif damage == "effect":
++            terminal["effect"] = "NONE_PROVEN"
++        elif damage == "claim":
++            terminal["root_claim_sha256"] = "f" * 64
++        elif damage == "phase":
++            terminal["phases"] = _lookup_terminal_data(original, claim, raw)["phases"]
++        if damage == "torn":
++            leaf = name.removesuffix(".json") + f".{owned_claim.phase_index:02d}.json"
++            descriptor = os.open(leaf, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600, dir_fd=parent)
++            try:
++                os.write(descriptor, b"{")
++                os.fsync(descriptor)
++            finally:
++                os.close(descriptor)
++            os.fsync(parent)
++        elif damage != "partial":
++            owned_claim.record("UNKNOWN", terminal)
++        before = {f.name: f.read_bytes() for f in claims.iterdir()}
++        if damage in {"none", "partial"}:
++            actual = operations._lookup_prefix(homes, original, "b" * 64, lambda: None)
++            assert actual == (
++                hashlib.sha256(raw).hexdigest(),
++                None if damage == "partial" else terminal,
++            )
++        else:
++            with pytest.raises(operations.OperationRefusedError):
++                operations._lookup_prefix(homes, original, "b" * 64, lambda: None)
++        assert {f.name: f.read_bytes() for f in claims.iterdir()} == before
++        assert homes._read(parent, name, 0) == raw
++    finally:
++        if owned_claim is not None:
++            owned_claim.close()
++        if parent is not None:
++            os.close(parent)
++        patcher.undo()
++        assert root.parent == Path("/run")
++        assert root.name.startswith("brain-operation-lookup-")
++        shutil.rmtree(root)
++
++
+ if __name__ == "__main__":
++    if sys.argv[1:] == ["--root-claimed-not-started"]:
++        for purpose in ("LOGOUT", "REMOVE"):
++            for stage in ("START", "LOGOUT_STARTED"):
++                _root_claimed_not_started_case(purpose, stage, "none")
++        for damage in (
++            "home",
++            "reason",
++            "effect",
++            "claim",
++            "phase",
++            "partial",
++            "torn",
++            "recorded-logout",
++        ):
++            _root_claimed_not_started_case("LOGOUT", "START", damage)
++        raise SystemExit(0)
+     if sys.argv[1:] == ["--root-lookup-before-start"]:
+         for cleanup in ("COMPLETE", "UNCONFIRMED"):
+             _root_lookup_before_start_case(cleanup)
+diff --git "a/C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\claimed-unknown-notstarted-preflight-20261106\\candidate-v1\\originals\\tests\\unit\\brain\\test_account_operation_wire.py" "b/C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\claimed-unknown-notstarted-preflight-20261106\\candidate-v1\\files\\tests\\unit\\brain\\test_account_operation_wire.py"
+index e3384bb16..245606431 100644
+--- "a/C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\claimed-unknown-notstarted-preflight-20261106\\candidate-v1\\originals\\tests\\unit\\brain\\test_account_operation_wire.py"
++++ "b/C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\claimed-unknown-notstarted-preflight-20261106\\candidate-v1\\files\\tests\\unit\\brain\\test_account_operation_wire.py"
+@@ -462,3 +462,58 @@ def test_unsafe_lookup_control_extra_fields_are_not_silently_lost_by_encoder() -
+     object.__setattr__(control, "__dict__", {**control.__dict__, "request": request_data()})
+     with pytest.raises(FrameError):
+         encode_frame(LinkFrame(LinkVerb.SIGNOUT, control))
++
++
++def claimed_not_started_data(purpose: str, reason: str) -> dict[str, object]:
++    """Negative specimen only, never a Root claim or cleanup authority."""
++    return {
++        **result_data(),
++        "purpose": purpose,
++        "disposition": "UNKNOWN",
++        "effect": "UNKNOWN",
++        "cleanup": "NOT_STARTED",
++        "reason": reason,
++        "root_claim_id": "a" * 32,
++        "root_claim_sha256": "b" * 64,
++        "home_custody_sha256": "c" * 64,
++        "root_terminal_sha256": "d" * 64,
++        "home_outcome": "UNCHANGED" if purpose == "LOGOUT" else "UNKNOWN",
++    }
++
++
++@pytest.mark.parametrize("purpose", ["LOGOUT", "REMOVE"])
++@pytest.mark.parametrize("reason", ["EFFECT_UNKNOWN", "ROOT_IO_REFUSED"])
++def test_claimed_not_started_is_only_unknown_metadata(purpose: str, reason: str) -> None:
++    result = AccountOperationResultV1.model_validate(claimed_not_started_data(purpose, reason))
++    assert AccountOperationResultV1.model_validate_json(result.model_dump_json()) == result
++    assert result.root_claim_id is not None
++    assert result.root_terminal_sha256 is not None
++    assert result.cleanup == "NOT_STARTED"
++    assert not result.phases
++    assert not AccountOperationOwner.clean_terminal(result)
++
++
++@pytest.mark.parametrize(
++    ("purpose", "field", "bad"),
++    [
++        ("LOGOUT", "home_outcome", "UNKNOWN"),
++        ("REMOVE", "home_outcome", "UNCHANGED"),
++        ("LOGOUT", "reason", "PROFILE_HELD"),
++        ("LOGOUT", "reason", "REQUEST_REPLAYED"),
++        ("LOGOUT", "disposition", "COMPLETED"),
++        ("LOGOUT", "disposition", "REFUSED"),
++        ("LOGOUT", "effect", "SIGNED_OUT"),
++        ("LOGOUT", "root_claim_id", None),
++        ("LOGOUT", "root_claim_sha256", None),
++        ("LOGOUT", "home_custody_sha256", None),
++        ("LOGOUT", "root_terminal_sha256", None),
++        ("LOGOUT", "phases", "valid-phases"),
++    ],
++)
++def test_claimed_not_started_keeps_every_other_result_fence(
++    purpose: str, field: str, bad: object
++) -> None:
++    value = claimed_not_started_data(purpose, "EFFECT_UNKNOWN")
++    value[field] = completed_data()["phases"] if field == "phases" else bad
++    with pytest.raises(ValidationError):
++        AccountOperationResultV1.model_validate(value)
+diff --git "a/C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\claimed-unknown-notstarted-preflight-20261106\\candidate-v1\\originals\\tests\\unit\\brain\\test_account_operation_journal.py" "b/C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\claimed-unknown-notstarted-preflight-20261106\\candidate-v1\\files\\tests\\unit\\brain\\test_account_operation_journal.py"
+index 0167c4f73..07f62525c 100644
+--- "a/C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\claimed-unknown-notstarted-preflight-20261106\\candidate-v1\\originals\\tests\\unit\\brain\\test_account_operation_journal.py"
++++ "b/C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\claimed-unknown-notstarted-preflight-20261106\\candidate-v1\\files\\tests\\unit\\brain\\test_account_operation_journal.py"
+@@ -685,3 +685,73 @@ def test_restart_after_revocation_preserves_unknown_debt_without_replaying(
+         assert tuple(entry.line() for entry in journal.replay()) == stable
+         assert tuple(runtime._outbox) == before_outbox
+         assert recovered._pending == {}
++
++
++@pytest.mark.parametrize("reason", ["EFFECT_UNKNOWN", "ROOT_IO_REFUSED"])
++def test_claimed_not_started_unknown_persists_debt_without_account_effects(
++    reason: str, files: Path, tmp_path: Path
++) -> None:
++    """Real journal/classifier with declared result DATA; no native Root admission."""
++    with owners(tmp_path) as (_base, clock, journal, runtime, _settings, _admin):
++        owner, pending, _context, _current = lifecycle_files_data(files, clock, journal, runtime)
++        request = pending.request
++        assert request is not None
++        assert pending.claim is not None
++        value = result_data()
++        for name in (
++            "provider_id",
++            "account_id",
++            "purpose",
++            "request_id",
++            "operation_id",
++            "admin_record_hash",
++            "intent_record_hash",
++            "publication_record_hash",
++            "context_sha256",
++            "start_nonce",
++        ):
++            value[name] = getattr(request, name)
++        value.update(
++            core_dispatch_claim_sha256=pending.claim.record_hash,
++            disposition="UNKNOWN",
++            effect="UNKNOWN",
++            cleanup="NOT_STARTED",
++            reason=reason,
++            root_claim_id="a" * 32,
++            root_claim_sha256="b" * 64,
++            root_terminal_sha256="c" * 64,
++            home_custody_sha256="d" * 64,
++        )
++        result = AccountOperationResultV1.model_validate(value)
++        assert not owner.clean_terminal(result)
++        before = tuple(entry.line() for entry in journal.replay())
++        account_before = AccountBook.of(journal).digest()
++        outbox_before = tuple(runtime._outbox)
++        entry = journal.append(
++            AccountOperationRecordV1.model_validate(
++                {
++                    **pending.last.record.body(),
++                    "stage": "UNKNOWN",
++                    "result": result,
++                    "previous_operation_record_hash": pending.last.record_hash,
++                },
++                strict=True,
++            )
++        )
++        assert read_entry(entry.line()) == entry
++        history = owner.history(request.operation_id, "f" * 32)
++        assert history.record_hash == entry.record_hash
++        assert history.result == result
++        assert tuple(row.line() for row in journal.replay())[:-1] == before
++        assert AccountBook.of(journal).digest() == account_before
++        assert tuple(runtime._outbox) == outbox_before
++        assert (
++            AccountBook.of(journal).remove_retry_completion(request.provider_id, request.account_id)
++            is None
++        )
++        owner._pending.clear()  # Restart has no adopted graph, not a cleanup receipt.
++        stable = tuple(row.line() for row in journal.replay())
++        with pytest.raises(RuntimeRefusedError, match="ACCOUNT_CONTEXT_UNAVAILABLE"):
++            owner.check_provider_idle(request.provider_id)
++        assert tuple(row.line() for row in journal.replay()) == stable
++        assert owner._pending == {}
+diff --git "a/C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\claimed-unknown-notstarted-preflight-20261106\\candidate-v1\\originals\\tests\\safebox\\attestd\\test_account_execution.py" "b/C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\claimed-unknown-notstarted-preflight-20261106\\candidate-v1\\files\\tests\\safebox\\attestd\\test_account_execution.py"
+index 0ed8c8bde..7efd5c171 100644
+--- "a/C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\claimed-unknown-notstarted-preflight-20261106\\candidate-v1\\originals\\tests\\safebox\\attestd\\test_account_execution.py"
++++ "b/C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\claimed-unknown-notstarted-preflight-20261106\\candidate-v1\\files\\tests\\safebox\\attestd\\test_account_execution.py"
+@@ -1404,3 +1404,122 @@ def test_actual_wrong_native_uid_cannot_obtain_a_lookup_history_receipt() -> Non
+         )
+     assert rpc._history == {}
+     assert rpc._clean_terminals == {}
++
++
++def claimed_not_started_terminal(purpose: str, reason: str) -> dict[str, object]:
++    """Explicit terminal DATA; no native factory or authority is constructed."""
++    return {
++        **root_terminal(),
++        "purpose": purpose,
++        "disposition": "UNKNOWN",
++        "effect": "UNKNOWN",
++        "cleanup": "NOT_STARTED",
++        "reason": reason,
++        "phases": [],
++        "home_outcome": "UNCHANGED" if purpose == "LOGOUT" else "UNKNOWN",
++    }
++
++
++@pytest.mark.parametrize("purpose", ["LOGOUT", "REMOVE"])
++@pytest.mark.parametrize("reason", ["EFFECT_UNKNOWN", "ROOT_IO_REFUSED"])
++def test_claimed_not_started_codec_keeps_real_claim_but_no_completion_authority(
++    purpose: str, reason: str
++) -> None:
++    request = operation(purpose=purpose)
++    row = claimed_not_started_terminal(purpose, reason)
++    assert wire.terminal(wire.canonical(row), request, "4" * 64) == row
++    value = {**row, "format": "brain.account-operation.result.v1", "root_terminal_sha256": "8" * 64}
++    assert wire.decode_result(wire.canonical(value), request, "4" * 64) == value
++    helper = HelperClient(SystemClock(), frame_timeout_ms=1000, cleanup_timeout_ms=1000)
++    forged = OwnedAccountOperationResult(request.provider_id, wire.canonical(value))
++    with pytest.raises(HelperHeldError, match="actual account operation result owner"):
++        helper.account_result_bytes(forged)
++    value["root_terminal_sha256"] = None
++    with pytest.raises(wire.AccountProtocolError):
++        wire.decode_result(wire.canonical(value), request, "4" * 64)
++
++
++@pytest.mark.parametrize(
++    ("purpose", "field", "bad"),
++    [
++        ("LOGOUT", "home_outcome", "UNKNOWN"),
++        ("REMOVE", "home_outcome", "UNCHANGED"),
++        ("LOGOUT", "reason", "REQUEST_REPLAYED"),
++        ("LOGOUT", "reason", "PROFILE_HELD"),
++        ("LOGOUT", "effect", "SIGNED_OUT"),
++        ("LOGOUT", "disposition", "COMPLETED"),
++        ("LOGOUT", "root_claim_id", None),
++        ("LOGOUT", "root_claim_sha256", None),
++        ("LOGOUT", "home_custody_sha256", None),
++    ],
++)
++def test_claimed_not_started_codec_refuses_relaxed_neighbor_shapes(
++    purpose: str, field: str, bad: object
++) -> None:
++    row = claimed_not_started_terminal(purpose, "EFFECT_UNKNOWN")
++    row[field] = bad
++    with pytest.raises(wire.AccountProtocolError):
++        wire.terminal(wire.canonical(row), operation(purpose=purpose), "4" * 64)
++
++
++@pytest.mark.parametrize("reason", ["EFFECT_UNKNOWN", "ROOT_IO_REFUSED"])
++def test_claimed_not_started_unknown_ack_keeps_provider_and_result_debt(
++    monkeypatch: pytest.MonkeyPatch, reason: str
++) -> None:
++    """Declared registry/transport DATA seams; UNKNOWN ACK is not clean closure."""
++
++    async def exercise() -> None:
++        execution, profile, request, _old = _terminal_owner_data(monkeypatch, disposition="UNKNOWN")
++        row = claimed_not_started_terminal("LOGOUT", reason)
++        row.update(format="brain.account-operation.result.v1", root_terminal_sha256="8" * 64)
++        result = OwnedAccountOperationResult(request.provider_id, wire.canonical(row))
++        execution.helper._account_results[request.provider_id] = result
++        acknowledgements: list[str] = []
++
++        class SessionData:
++            async def wait_complete(self) -> OwnedAccountOperationResult:
++                return result
++
++            async def cancel_and_wait(self) -> OwnedAccountOperationResult:
++                return result
++
++            async def aclose(self) -> None:
++                return None
++
++        async def start_data(*_args: object, **_kwargs: object) -> AccountOperationSession:
++            return cast("AccountOperationSession", SessionData())
++
++        async def ack_data(
++            action: str, _payload: dict[str, object], *, expires_mono_ns: int | None = None
++        ) -> tuple[dict[str, object], bytes, str]:
++            assert action == "complete"
++            assert expires_mono_ns is None
++            assert _payload == {"result": wire.decode(result.raw)}
++            acknowledgements.append(action)
++            return (
++                {
++                    "format": "brain.account-operation.complete.reply.v1",
++                    "nonce": "1" * 32,
++                    "operation_id": request.operation_id,
++                    "result_sha256": hashlib.sha256(result.raw).hexdigest(),
++                    "completion_record_hash": "9" * 64,
++                    "state": "UNKNOWN",
++                },
++                b"DATA UNKNOWN ACK",
++                "1" * 32,
++            )
++
++        monkeypatch.setattr(execution.helper, "start_account_operation", start_data)
++        monkeypatch.setattr(execution.current, "_exchange", ack_data)
++        with pytest.raises(wire.AccountProtocolError):
++            await execution.execute(cast("LaunchProfile", profile), request, asyncio.Event())
++        assert acknowledgements == ["complete"]
++        assert not execution.current.completed_clean(request, result, helper=execution.helper)
++        assert execution.slots.snapshot().total == 1
++        assert request.provider_id in execution._debts
++        assert execution.helper.account_result_bytes(result) == result.raw
++        await execution.aclose()
++        assert not execution._tasks
++        assert not execution._cancels
++
++    asyncio.run(exercise())
+diff --git "a/C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\claimed-unknown-notstarted-preflight-20261106\\candidate-v1\\originals\\tests\\safebox\\attestd\\test_helper_client.py" "b/C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\claimed-unknown-notstarted-preflight-20261106\\candidate-v1\\files\\tests\\safebox\\attestd\\test_helper_client.py"
+index 85246c1ae..bfb716b40 100644
+--- "a/C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\claimed-unknown-notstarted-preflight-20261106\\candidate-v1\\originals\\tests\\safebox\\attestd\\test_helper_client.py"
++++ "b/C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\claimed-unknown-notstarted-preflight-20261106\\candidate-v1\\files\\tests\\safebox\\attestd\\test_helper_client.py"
+@@ -13,7 +13,7 @@ import sys
+ import tempfile
+ from dataclasses import replace
+ from pathlib import Path
+-from typing import TYPE_CHECKING
++from typing import TYPE_CHECKING, cast
+ 
+ import pytest
+ 
+@@ -1117,3 +1117,66 @@ def test_lookup_clock_refuses_expired_or_rolled_back_connect_before_request_writ
+         _assert_clock_metadata_never_approved(native)
+ 
+     asyncio.run(run())
++
++
++@pytest.mark.parametrize("purpose", ["LOGOUT", "REMOVE"])
++@pytest.mark.parametrize("timing", ["before-ready", "after-ready"])
++def test_claimed_not_started_ready_dispatch_data_never_mints_native_custody(
++    purpose: str, timing: str
++) -> None:
++    """Actual ready dispatch with DATA bytes; no fake peer/Clock/factory approval."""
++
++    async def exercise() -> None:
++        request = operation(purpose=purpose)
++        value = {
++            **root_terminal(),
++            "purpose": purpose,
++            "disposition": "UNKNOWN",
++            "effect": "UNKNOWN",
++            "cleanup": "NOT_STARTED",
++            "reason": "EFFECT_UNKNOWN",
++            "phases": [],
++            "home_outcome": "UNCHANGED" if purpose == "LOGOUT" else "UNKNOWN",
++        }
++        ready = {
++            "format": "helper.account-operation.ready.v1",
++            "operation_id": request.operation_id,
++            "start_nonce": request.start_nonce,
++        }
++
++        class DispatchData:
++            _first: bytes | None = None
++            _claim_hash = "4" * 64
++
++            def __init__(self) -> None:
++                self.request = request
++
++            async def _body(self) -> bytes:
++                return operation_wire.canonical(value if timing == "before-ready" else ready)
++
++        data = DispatchData()
++        if timing == "before-ready":
++            with pytest.raises(operation_wire.AccountProtocolError):
++                await owner.AccountOperationSession.ready(
++                    cast("owner.AccountOperationSession", data)
++                )
++            assert data._first is None
++        else:
++            await owner.AccountOperationSession.ready(cast("owner.AccountOperationSession", data))
++            assert data._first is None
++            # _terminal calls this same strict decoder only after the ready stage.
++            assert (
++                operation_wire.terminal(operation_wire.canonical(value), request, "4" * 64) == value
++            )
++        public = {
++            **value,
++            "format": "brain.account-operation.result.v1",
++            "root_terminal_sha256": "8" * 64,
++        }
++        forged = owner.OwnedAccountOperationResult(
++            request.provider_id, operation_wire.canonical(public)
++        )
++        with pytest.raises(owner.HelperHeldError, match="actual account operation result owner"):
++            client().account_result_bytes(forged)
++
++    asyncio.run(exercise())

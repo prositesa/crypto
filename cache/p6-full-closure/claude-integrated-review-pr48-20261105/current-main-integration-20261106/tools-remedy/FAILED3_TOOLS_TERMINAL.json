@@ -1,0 +1,118 @@
+{
+  "head": "fc7b89a85433aeb59b8306036324763141340e92",
+  "identity_image_index_held": true,
+  "results": [
+    {
+      "tool": "ruff-check",
+      "exit": 0,
+      "summary": {
+        "label": "P6-CURRENT-FAILED-RUFF-CHECK-20261106",
+        "head": "unknown",
+        "verdict": "GREEN",
+        "findings": [],
+        "started_utc": "2026-11-06T07:58:28.021267+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 89132,
+        "steps": {
+          "snapshot": {
+            "exit": 0,
+            "seconds": 38.2,
+            "tail": "{\"files\": 2345, \"directories\": 192, \"skipped\": 0}",
+            "files": 2345,
+            "directories": 192,
+            "skipped": 0
+          },
+          "install": {
+            "exit": 0,
+            "seconds": 6.2,
+            "tail": ""
+          },
+          "ruff-check": {
+            "exit": 0,
+            "seconds": 0.6,
+            "tail": "All checks passed!"
+          }
+        }
+      },
+      "log_sha256": "0809955ad29f3f06c60ff7f5039bb422e817925df580129626d9eddc68299274",
+      "source_held_after": true
+    },
+    {
+      "tool": "ruff-format",
+      "exit": 0,
+      "summary": {
+        "label": "P6-CURRENT-FAILED-RUFF-FORMAT-20261106",
+        "head": "unknown",
+        "verdict": "GREEN",
+        "findings": [],
+        "started_utc": "2026-11-06T07:58:28.056083+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 102412,
+        "steps": {
+          "snapshot": {
+            "exit": 0,
+            "seconds": 38.2,
+            "tail": "{\"files\": 2345, \"directories\": 192, \"skipped\": 0}",
+            "files": 2345,
+            "directories": 192,
+            "skipped": 0
+          },
+          "install": {
+            "exit": 0,
+            "seconds": 6.1,
+            "tail": ""
+          },
+          "ruff-format": {
+            "exit": 0,
+            "seconds": 0.4,
+            "tail": "1895 files already formatted"
+          }
+        }
+      },
+      "log_sha256": "09371020c2918a7a7388b6ba50238867d93271bc0f7ac6ae7931d2e46ea02c51",
+      "source_held_after": true
+    },
+    {
+      "tool": "mypy",
+      "exit": 0,
+      "summary": {
+        "label": "P6-CURRENT-FAILED-MYPY-20261106",
+        "head": "unknown",
+        "verdict": "GREEN",
+        "findings": [],
+        "started_utc": "2026-11-06T07:57:45.936569+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 258188,
+        "steps": {
+          "snapshot": {
+            "exit": 0,
+            "seconds": 80.3,
+            "tail": "{\"files\": 2345, \"directories\": 192, \"skipped\": 0}",
+            "files": 2345,
+            "directories": 192,
+            "skipped": 0
+          },
+          "install": {
+            "exit": 0,
+            "seconds": 6.0,
+            "tail": ""
+          },
+          "mypy": {
+            "exit": 0,
+            "seconds": 2.5,
+            "tail": "Success: no issues found in 1854 source files",
+            "errors": []
+          }
+        }
+      },
+      "log_sha256": "4d99479b86d242c64cc5f2838f82b2c9d452e71db48db13f7bc7c699b3103ee2",
+      "source_held_after": true
+    }
+  ],
+  "qualified_failed3_only": true,
+  "prior_imports32_and_locks_reused": true,
+  "phase_closed": false
+}

@@ -1,0 +1,48 @@
+{
+  "status": "CLOSED0_BOUNDED_SOURCE_REVIEW_NATIVE_REMEDY_PENDING",
+  "source": {
+    "path": "src/trader/sys/service/brain_account_operation.py",
+    "before": "c37eb4169ae2b9ee08da7b1b48b2aa1c2abf1e734708788679fa1c681bcbcd51",
+    "after": "661a49d94c49ae36cdbb6b5a02d79f5680e1dbfb9b259d1455b8f548e7b61030",
+    "inverse_bytes_exact": true
+  },
+  "test": {
+    "path": "tests/unit/brain/test_account_operation_journal.py",
+    "sha256": "1e21897b72f698040ef8d7753dcafd7b42858bdf529ff1a38f0a9ed4aded9532",
+    "same_whole_bytes_as_native_baseline": true,
+    "old_module_AST_prefix_exact": true,
+    "new_function": "test_restart_after_revocation_preserves_unknown_debt_without_replaying",
+    "cases": [
+      "CANCELLED",
+      "DEADLINE",
+      "SESSION_ENDED",
+      "ACCOUNT_REVOKED"
+    ],
+    "earlier_preformat_pin_f97": "Historical preformat preflight, actual nativebaseline/current whole1e218 exact; not a source mismatch hidden."
+  },
+  "domain": {
+    "path": "src/trader_domain/brain_records.py",
+    "sha256": "f08efe1bb9822c6ee3e7bf6c970a786458d61db7b53afb6ced2233573e93bd99",
+    "same_bytes_as_native_baseline": true,
+    "lines": "1545-1551 requires reason+UNCONFIRMED onlyREVOKED and rejects them on UNKNOWN; unchanged strict schema"
+  },
+  "causal_evidence": {
+    "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\revoked-recovery-20261106\\native-baseline\\P6-REVOKED-RECOVERY-CAUSAL-4-X86.log",
+    "sha256": "f0832c33e93b8e8c08604ab2538ed4904f30abec698a97099fccfdc9c04ceb13",
+    "actual_failed": 4,
+    "qualification": "Root-provided exactsource7450/full2309ZIP5a8/sourceimageheld; no test run by reviewer"
+  },
+  "source_disposition": "Only recover UNKNOWN projection resets reason/context_retirement toNone, preserving original REVOKED predecessor hash and its full durable intent, resultNone, same retained request, timestamp and all native prefix/current/context retirement guards. Clearing stage-exclusive fields in NEWUNKNOWN row neither rewrites old journal nor claims physical cleanup or grants retry/authority. No schema/catch/default/UID/budget relaxation.",
+  "test_strength": [
+    "Calls actual owner.cancel to produce genuine REVOKED row, verifies each exact originalreason+UNCONFIRMED/nativeguardedfilesabsent, then fresh actualowner.recover on samejournal/clock/contextowner.",
+    "Checks original history byteprefix+exactlyone appendedUNKNOWN, strict read_entry roundtrips both original/new rows, exactoriginalpredecessorhash/request, None reason/context/result, AccountBook digest/outbox unchanged and providerstillHELD/no_pending.",
+    "Second recover idempotent/no new row/outbox/pending; no RUN replay or accountstate mutation. Synthetic HUMAN fixture explicitly DATA, not nativePortal/Root admission."
+  ],
+  "limits": [
+    "Review bounded to tiny recovery projection plus fourcausaltests. Full integrated independent batch remainsOPEN.",
+    "No Rootphysicalcleanup/LOOKUP/FRESHretry/actualCLI/mount/image/release/fullphase acceptance inferred.",
+    "No native executions/source changes; actual remedy outcome belongs Root scheduledrun."
+  ],
+  "source_after_review_held": true,
+  "PR95_union_gate": "96435 sourceb890 frozen2107/ZIP3a6f underway separately, sourceimmutable"
+}

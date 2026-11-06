@@ -1,0 +1,15 @@
+{
+  "argv": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+    "check",
+    "deploy/router/supervisor.py",
+    "tests/unit/deploy/test_supervisor.py",
+    "deploy/router/supervisor_image.py",
+    "tests/unit/deploy/test_image_supervisor.py",
+    "tests/unit/deploy/test_entrypoint_static.py",
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py"
+  ],
+  "exit": 1,
+  "stdout": "too-many-branches: Too many branches (15 > 12)\n    --> deploy\\router\\supervisor_image.py:2044:5\n     |\n2044 | def run_services(\n     |     ^^^^^^^^^^^^\n2045 |     k: Kernel,\n2046 |     declarations: Services | None,\n     |\n\ntoo-many-statements: Too many statements (51 > 50)\n    --> deploy\\router\\supervisor_image.py:2044:5\n     |\n2044 | def run_services(\n     |     ^^^^^^^^^^^^\n2045 |     k: Kernel,\n2046 |     declarations: Services | None,\n     |\n\nFound 2 errors.\n",
+  "stderr": ""
+}

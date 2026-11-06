@@ -1,0 +1,57 @@
+[
+  {
+    "path": "tests/safebox/test_unrestored_root_runtime.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "tests/unit/deploy/test_image_context.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "tests/unit/deploy/test_image_supervisor.py",
+    "exit": 1,
+    "output": "pytest-parametrize-names-wrong-type: Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`\n   --> tests\\unit\\deploy\\test_image_supervisor.py:545:5\n    |\n544 | @pytest.mark.parametrize(\n545 |     \"field,value\",\n    |     ^^^^^^^^^^^^^\n546 |     [\n547 |         (\"pid\", True),\n    |\nhelp: Use a `tuple` for the first argument\n\nFound 1 error.\nNo fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).\n"
+  },
+  {
+    "path": "tests/unit/deploy/test_safebox_bootstrap_context.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "tests/unit/deploy/test_safebox_role.py",
+    "exit": 1,
+    "output": "pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw\n   --> tests\\unit\\deploy\\test_safebox_role.py:157:39\n    |\n155 |     monkeypatch.setattr(module.KeyPayload, \"pipe\", data_pipe)\n156 |     monkeypatch.setattr(module, \"_fork_exec\", failed)\n157 |     with pytest.raises(OSError, match=\"^public data fork failure$\"):\n    |                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n158 |         module.run_sbox_bootstrap(keys)\n159 |     with pytest.raises(OSError):\n    |\nhelp: Use a raw string or `re.escape()` to make the intention explicit\n\npytest-raises-too-broad: `pytest.raises(OSError)` is too broad, set the `match` parameter or use a more specific exception\n   --> tests\\unit\\deploy\\test_safebox_role.py:159:24\n    |\n157 |     with pytest.raises(OSError, match=\"^public data fork failure$\"):\n158 |         module.run_sbox_bootstrap(keys)\n159 |     with pytest.raises(OSError):\n    |                        ^^^^^^^\n160 |         os.fstat(reader)\n161 |     assert keys._closed\n    |\n\nimport-outside-top-level: `import` should be at the top-level of a file\n   --> tests\\unit\\deploy\\test_safebox_role.py:177:5\n    |\n175 | def test_data_key_holder_wipes_when_maintenance_fails(monkeypatch: pytest.MonkeyPatch) -> None:\n176 |     \"\"\"Actual public key holder cleanup; mocked native guard is DATA only.\"\"\"\n177 |     from trader_safebox import bootstrap\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n178 |     from trader_safebox.vault.vaultkey import KeyIntake, VaultKey\n    |\n\nimport-outside-top-level: `import` should be at the top-level of a file\n   --> tests\\unit\\deploy\\test_safebox_role.py:178:5\n    |\n176 |     \"\"\"Actual public key holder cleanup; mocked native guard is DATA only.\"\"\"\n177 |     from trader_safebox import bootstrap\n178 |     from trader_safebox.vault.vaultkey import KeyIntake, VaultKey\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n179 |\n180 |     vector = json.loads(\n    |\n\npytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw\n   --> tests\\unit\\deploy\\test_safebox_role.py:192:44\n    |\n191 |     monkeypatch.setattr(bootstrap.sbx, \"bootstrap_maintenance\", failed)\n192 |     with pytest.raises(RuntimeError, match=\"^public data maintenance failure$\"):\n    |                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n193 |         bootstrap.main()\n194 |     assert key.is_wiped\n    |\nhelp: Use a raw string or `re.escape()` to make the intention explicit\n\ntoo-many-statements: Too many statements (53 > 50)\n   --> tests\\unit\\deploy\\test_safebox_role.py:197:5\n    |\n197 | def _root_sbox_role() -> None:\n    |     ^^^^^^^^^^^^^^^\n198 |     \"\"\"Requires the actual candidate IMAGE, never installs a fake source-path module.\"\"\"\n199 |     assert sys.platform == \"linux\"\n    |\n\nstart-process-with-no-shell: Starting a process without a shell\n   --> tests\\unit\\deploy\\test_safebox_role.py:224:9\n    |\n222 |         if reader != 3:\n223 |             os.close(reader)\n224 |         os.execve(\n    |         ^^^^^^^^^\n225 |             sys.executable,\n226 |             (sys.executable, \"-I\", \"-B\", str(image), \"--serve-sbox\"),\n    |\n\nbanned-api: `time.monotonic` is banned: Use Clock.monotonic_ns() from trader_domain.clock.\n   --> tests\\unit\\deploy\\test_safebox_role.py:231:17\n    |\n229 |     os.close(reader)\n230 |     try:\n231 |         until = time.monotonic() + 10\n    |                 ^^^^^^^^^^^^^^\n232 |         while not target.exists():\n233 |             assert time.monotonic() < until\n    |\n\nbanned-api: `time.monotonic` is banned: Use Clock.monotonic_ns() from trader_domain.clock.\n   --> tests\\unit\\deploy\\test_safebox_role.py:233:20\n    |\n231 |         until = time.monotonic() + 10\n232 |         while not target.exists():\n233 |             assert time.monotonic() < until\n    |                    ^^^^^^^^^^^^^^\n234 |             time.sleep(0.02)\n235 |         with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as peer:\n    |\n\nbanned-api: `time.sleep` is banned: No sleeps for synchronisation: wait on an event, a deadline or an injected Clock.\n   --> tests\\unit\\deploy\\test_safebox_role.py:234:13\n    |\n232 |         while not target.exists():\n233 |             assert time.monotonic() < until\n234 |             time.sleep(0.02)\n    |             ^^^^^^^^^^\n235 |         with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as peer:\n236 |             peer.settimeout(5)\n    |\n\nprint: `print` found\n   --> tests\\unit\\deploy\\test_safebox_role.py:257:5\n    |\n255 |         assert os.waitstatus_to_exitcode(wait_status) == 78\n256 |     assert not target.exists()\n257 |     print('{\"status\":\"ROOT_SBOX_BOOTSTRAP_ONLY_PASS\",\"slot_or_initialization_accepted\":false}')\n    |     ^^^^^\nhelp: Remove `print`\n\nFound 11 errors.\nNo fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).\n"
+  },
+  {
+    "path": "src/trader_safebox/bootstrap.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "src/trader_safebox/sbx.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "scripts/deploy/build_image_context.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "scripts/deploy/build_sbox_bootstrap.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "deploy/router/supervisor.py",
+    "exit": 1,
+    "output": "error-suffix-on-exception-name: Exception name `ImageRoleNotLive` should be named with an Error suffix\n    --> deploy\\router\\supervisor.py:3134:7\n     |\n3134 | class ImageRoleNotLive(SupervisorError):\n     |       ^^^^^^^^^^^^^^^^\n3135 |     \"\"\"Only an actual native terminal process, not an unavailable observation.\"\"\"\n     |\n\nFound 1 error.\n"
+  },
+  {
+    "path": "deploy/router/supervisor_image.py",
+    "exit": 1,
+    "output": "suppressible-exception: Use `contextlib.suppress(FileExistsError)` instead of `try`-`except`-`pass`\n    --> deploy\\router\\supervisor_image.py:2223:9\n     |\n2221 |           raise ImageError(\"IMAGE role control parent refused\")\n2222 |       if create:\n2223 | /         try:\n2224 | |             _ROLE_DIRECTORY.mkdir(mode=0o700)\n2225 | |         except FileExistsError:\n2226 | |             pass\n     | |________________^\n2227 |       fd = os.open(_ROLE_DIRECTORY, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)\n2228 |       lock = None\n     |\nhelp: Replace `try`-`except`-`pass` with `with contextlib.suppress(FileExistsError): ...`\n\nmagic-value-comparison: Magic value used in comparison, consider replacing `1024` with a constant variable\n    --> deploy\\router\\supervisor_image.py:2274:24\n     |\n2272 |         raw = os.read(fd, 1024 + 1)\n2273 |         if (\n2274 |             len(raw) > 1024\n     |                        ^^^^\n2275 |             or identity != _role_stat(os.fstat(fd))\n2276 |             or identity != _role_stat(os.stat(\"role.json\", dir_fd=directory, follow_symlinks=False))\n     |\n\nsuppressible-exception: Use `contextlib.suppress(OSError, k.SupervisorError)` instead of `try`-`except`-`pass`\n    --> deploy\\router\\supervisor_image.py:2371:9\n     |\n2369 |           raise ImageError(\"IMAGE role refused\")\n2370 |       if role == \"sbox\":\n2371 | /         try:\n2372 | |             k.sbox_mount_observation()\n2373 | |         except (OSError, k.SupervisorError):\n2374 | |             pass  # Still maintenance-only; no private data is created.\n     | |________________^\n2375 |       own = k.image_role_identity(os.getpid())\n2376 |       parent = k.image_role_identity(os.getppid())\n     |\nhelp: Replace `try`-`except`-`pass` with `with contextlib.suppress(OSError, k.SupervisorError): ...`\n\ncomplex-structure: `main` is too complex (18 > 12)\n    --> deploy\\router\\supervisor_image.py:2548:5\n     |\n2548 | def main(arguments: Sequence[str]) -> int:  # noqa: PLR0911 -- Fixed role/control refusal exits.\n     |     ^^^^\n2549 |     # ForceCommand for deploy is intentionally a real refusal, never an arbitrary shell.\n2550 |     if Path(sys.argv[0]).name == \"trader-release\":\n     |\n\ntoo-many-branches: Too many branches (18 > 12)\n    --> deploy\\router\\supervisor_image.py:2548:5\n     |\n2548 | def main(arguments: Sequence[str]) -> int:  # noqa: PLR0911 -- Fixed role/control refusal exits.\n     |     ^^^^\n2549 |     # ForceCommand for deploy is intentionally a real refusal, never an arbitrary shell.\n2550 |     if Path(sys.argv[0]).name == \"trader-release\":\n     |\n\nmagic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable\n    --> deploy\\router\\supervisor_image.py:2557:26\n     |\n2555 |     try:\n2556 |         require_root()\n2557 |         if len(words) == 2 and words[0] == \"--prepare-role\":\n     |                          ^\n2558 |             _prepare_role(words[1])\n2559 |             return 0\n     |\n\nsuppressible-exception: Use `contextlib.suppress(OSError, kernel.SupervisorError)` instead of `try`-`except`-`pass`\n    --> deploy\\router\\supervisor_image.py:2575:17\n     |\n2573 |               if role == \"sbox\":\n2574 |                   kernel = load_kernel()\n2575 | /                 try:\n2576 | |                     kernel.sbox_mount_observation()\n2577 | |                 except (OSError, kernel.SupervisorError):\n2578 | |                     pass  # No positive effect follows; bootstrap stays maintenance-only.\n     | |________________________^\n2579 |               role_lease = _role_live(role)\n2580 |           if words == (\"--serve-sbox\",):\n     |\nhelp: Replace `try`-`except`-`pass` with `with contextlib.suppress(OSError, kernel.SupervisorError): ...`\n\nFound 7 errors.\nNo fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).\n"
+  }
+]

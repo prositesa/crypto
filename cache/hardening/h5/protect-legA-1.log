@@ -1,0 +1,349 @@
+all slots are busy (other gates are running); waiting
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -k M5-28 or M5-29 or M5-30 or M5-32 or M5-33 or M5-35 or M5-36 or M5-37 or M5-38 or M5-39 or M5-40 or M5-64 or M5-65 or M5-66 or M5-67 or M5-81 or E12R-P02 or E12R-P03 or E12R-P04 or E12R-P06 or E12R-P08 or E12R-P09 or E12R-P11 or E12R-G01 or E12R-G03 or E12R-S01 or E12R-S02 or E12R-S03 or E12R-E01 or E12R-E02 or M5-56 or M5-57 or M5-58 or M5-59 or M5-61 or M5-62 or M5-63 or NEW-M5-56-CF01 or NEW-M5-57-CF01 or NEW-M5-58-CF01 or NEW-M5-59-CF01 or NEW-M5-61-CF01 or NEW-M5-62-CF01 or NEW-M5-63-CF01 or E16-PACKAGE-LINE-COUNT-9 or E16-PHRASE-CASE-INSENSITIVE or E16-EMERGENCY-MODE-OPENS-CORE-DB or E16R-L3 or M5-60 or E17-VERB-BEYOND-LIST or E17-CSRF-REMOVED or M5-84 or F-01 or F-02 or F-03 or F-04 or F-05 or F-06 or F-07 or M5-E14-CLOSE or SI6R-M19 or protect_kills tests/hardening/h5/test_mutation_round.py tests/hardening/h5/test_protect_kills.py
+.......................................................F......F..F.F.FF. [ 57%]
+..FFFFFF........F.FF...........F......................                   [100%]
+=================================== FAILURES ===================================
+_______________ test_run_row_is_killed_in_the_call_phase[M5-32] ________________
+
+row = Row(row_id='M5-32', group='M5', fault='no reduce-only close at the deadline when the stop is never verified (RC-FT07: ... names the id without a payload); anchor re-derived on the current source. Killing node docstring-designated (M5-32).')
+tmp_path = PosixPath('/scratch/basetemp/test_run_row_is_killed_in_the_3')
+
+    @pytest.mark.parametrize("row", CATALOGUE.of_kind(Kind.RUN), ids=_row_id)
+    def test_run_row_is_killed_in_the_call_phase(row: Row, tmp_path: Path) -> None:
+        result = mutation_round(row, tmp_path)
+>       assert result.verdict == KILLED, result.describe()
+E       AssertionError: M5-32: SURVIVED (marker {'file_sha256': '8bc3487d0051a0ace1538cbcf92e431661b9946b403b14d6eadae5aa6b2a6ff2', 'import': 'ok', 'module': 'trader.execution.protection', 'mutated_sha256': 'fe9229150921767bd56be2da8ad1c638abf84bfb94866f1f9d1da53e6e183288', 'origin': '/work/src/trader/execution/protection.py', 'row': 'M5-32', 'source_sha256': '8bc3487d0051a0ace1538cbcf92e431661b9946b403b14d6eadae5aa6b2a6ff2'})
+E         .                                                                        [100%]
+E         1 passed in 1.42s
+E         
+E       assert 'SURVIVED' == 'KILLED'
+E         
+E         - KILLED
+E         + SURVIVED
+
+tests/hardening/h5/test_mutation_round.py:73: AssertionError
+_______________ test_run_row_is_killed_in_the_call_phase[M5-40] ________________
+
+row = Row(row_id='M5-40', group='M5', fault='a cancel touches a foreign order (the flat cleanup cancels every working order ...nt source. Docstring-designated node first; the H5 node adds the foreign working order the designated test never has.')
+tmp_path = PosixPath('/scratch/basetemp/test_run_row_is_killed_in_the_10')
+
+    @pytest.mark.parametrize("row", CATALOGUE.of_kind(Kind.RUN), ids=_row_id)
+    def test_run_row_is_killed_in_the_call_phase(row: Row, tmp_path: Path) -> None:
+        result = mutation_round(row, tmp_path)
+>       assert result.verdict == KILLED, result.describe()
+E       AssertionError: M5-40: SURVIVED (marker {'file_sha256': '8bc3487d0051a0ace1538cbcf92e431661b9946b403b14d6eadae5aa6b2a6ff2', 'import': 'ok', 'module': 'trader.execution.protection', 'mutated_sha256': '30c14bf2dabca164ffb0ed7732aa8d3f25103e348cb6048788f1c275d54cdc57', 'origin': '/work/src/trader/execution/protection.py', 'row': 'M5-40', 'source_sha256': '8bc3487d0051a0ace1538cbcf92e431661b9946b403b14d6eadae5aa6b2a6ff2'})
+E         .                                                                        [100%]
+E         1 passed in 1.97s
+E         
+E       assert 'SURVIVED' == 'KILLED'
+E         
+E         - KILLED
+E         + SURVIVED
+
+tests/hardening/h5/test_mutation_round.py:73: AssertionError
+_______________ test_run_row_is_killed_in_the_call_phase[M5-66] ________________
+
+row = Row(row_id='M5-66', group='M5', fault='a whole-position refusal (-4137/-4138) is not followed by the quantity cover (t...d node first (it declares the refusal by capability, never by a -4137 answer); the H5 node answers -4137 to the stop.')
+tmp_path = PosixPath('/scratch/basetemp/test_run_row_is_killed_in_the_13')
+
+    @pytest.mark.parametrize("row", CATALOGUE.of_kind(Kind.RUN), ids=_row_id)
+    def test_run_row_is_killed_in_the_call_phase(row: Row, tmp_path: Path) -> None:
+        result = mutation_round(row, tmp_path)
+>       assert result.verdict == KILLED, result.describe()
+E       AssertionError: M5-66: SURVIVED (marker {'file_sha256': '8bc3487d0051a0ace1538cbcf92e431661b9946b403b14d6eadae5aa6b2a6ff2', 'import': 'ok', 'module': 'trader.execution.protection', 'mutated_sha256': '23acccc6e7f43e07171aa5a5a1e2b0e73198b7698fe4d0d5d7c3aceca11f9a86', 'origin': '/work/src/trader/execution/protection.py', 'row': 'M5-66', 'source_sha256': '8bc3487d0051a0ace1538cbcf92e431661b9946b403b14d6eadae5aa6b2a6ff2'})
+E         .                                                                        [100%]
+E         1 passed in 1.80s
+E         
+E       assert 'SURVIVED' == 'KILLED'
+E         
+E         - KILLED
+E         + SURVIVED
+
+tests/hardening/h5/test_mutation_round.py:73: AssertionError
+_______________ test_run_row_is_killed_in_the_call_phase[M5-81] ________________
+
+row = Row(row_id='M5-81', group='M5', fault='Guard imports trader.risk (an import of the risk package added to guard.py)', k...port-linter over files: neither sees an in-memory mutant. The H5 node imports the Guard afresh and reads sys.modules.')
+tmp_path = PosixPath('/scratch/basetemp/test_run_row_is_killed_in_the_15')
+
+    @pytest.mark.parametrize("row", CATALOGUE.of_kind(Kind.RUN), ids=_row_id)
+    def test_run_row_is_killed_in_the_call_phase(row: Row, tmp_path: Path) -> None:
+        result = mutation_round(row, tmp_path)
+>       assert result.verdict == KILLED, result.describe()
+E       AssertionError: M5-81: SURVIVED (marker {'file_sha256': '8b15a5c720f0a5d05be4faa0f1eec6d83f8e8b2d2ba0fae069eb7c0e3c38604a', 'import': 'ok', 'module': 'trader.execution.guard', 'mutated_sha256': '44056abca3074c233cd36ca2d638332909d74fece3a8f9898dc2be045e0e2fc3', 'origin': '/work/src/trader/execution/guard.py', 'row': 'M5-81', 'source_sha256': '8b15a5c720f0a5d05be4faa0f1eec6d83f8e8b2d2ba0fae069eb7c0e3c38604a'})
+E         .                                                                        [100%]
+E         1 passed in 1.72s
+E         
+E       assert 'SURVIVED' == 'KILLED'
+E         
+E         - KILLED
+E         + SURVIVED
+
+tests/hardening/h5/test_mutation_round.py:73: AssertionError
+______________ test_run_row_is_killed_in_the_call_phase[E12R-P03] ______________
+
+row = Row(row_id='E12R-P03', group='E12R', fault='close side-mismatch refusal removed: a close is sent against a position of...derived from its name on the current source). No in-tree test reaches a position of the other side; the H5 node does.')
+tmp_path = PosixPath('/scratch/basetemp/test_run_row_is_killed_in_the_17')
+
+    @pytest.mark.parametrize("row", CATALOGUE.of_kind(Kind.RUN), ids=_row_id)
+    def test_run_row_is_killed_in_the_call_phase(row: Row, tmp_path: Path) -> None:
+        result = mutation_round(row, tmp_path)
+>       assert result.verdict == KILLED, result.describe()
+E       AssertionError: E12R-P03: SURVIVED (marker {'file_sha256': '8bc3487d0051a0ace1538cbcf92e431661b9946b403b14d6eadae5aa6b2a6ff2', 'import': 'ok', 'module': 'trader.execution.protection', 'mutated_sha256': '47b6736c851d6a2e71ce0cb8acd476dfc0d75350c2e58479715ff76100c1d9b1', 'origin': '/work/src/trader/execution/protection.py', 'row': 'E12R-P03', 'source_sha256': '8bc3487d0051a0ace1538cbcf92e431661b9946b403b14d6eadae5aa6b2a6ff2'})
+E         .                                                                        [100%]
+E         1 passed in 1.52s
+E         
+E       assert 'SURVIVED' == 'KILLED'
+E         
+E         - KILLED
+E         + SURVIVED
+
+tests/hardening/h5/test_mutation_round.py:73: AssertionError
+______________ test_run_row_is_killed_in_the_call_phase[E12R-P04] ______________
+
+row = Row(row_id='E12R-P04', group='E12R', fault='LIQ_REDUCE quantity not floored to the step', kind=<Kind.RUN: 'RUN'>, modu...ame on the current source). The in-tree test uses fraction 0.5 of 0.030 (already on the step); the H5 node uses 0.35.')
+tmp_path = PosixPath('/scratch/basetemp/test_run_row_is_killed_in_the_18')
+
+    @pytest.mark.parametrize("row", CATALOGUE.of_kind(Kind.RUN), ids=_row_id)
+    def test_run_row_is_killed_in_the_call_phase(row: Row, tmp_path: Path) -> None:
+        result = mutation_round(row, tmp_path)
+>       assert result.verdict == KILLED, result.describe()
+E       AssertionError: E12R-P04: SURVIVED (marker {'file_sha256': '8bc3487d0051a0ace1538cbcf92e431661b9946b403b14d6eadae5aa6b2a6ff2', 'import': 'ok', 'module': 'trader.execution.protection', 'mutated_sha256': 'f577c5e5bb20510d9b2bfd7facd80607f9f1ecf09e435dd00d1d4e87155319ab', 'origin': '/work/src/trader/execution/protection.py', 'row': 'E12R-P04', 'source_sha256': '8bc3487d0051a0ace1538cbcf92e431661b9946b403b14d6eadae5aa6b2a6ff2'})
+E         .                                                                        [100%]
+E         1 passed in 1.66s
+E         
+E       assert 'SURVIVED' == 'KILLED'
+E         
+E         - KILLED
+E         + SURVIVED
+
+tests/hardening/h5/test_mutation_round.py:73: AssertionError
+______________ test_run_row_is_killed_in_the_call_phase[E12R-P11] ______________
+
+row = Row(row_id='E12R-P11', group='E12R', fault='reducing fills of the trade are merged into the entry fills the stop is pl... name on the current source). No in-tree test hands a reducing fill to on_fills and then re-places; the H5 node does.')
+tmp_path = PosixPath('/scratch/basetemp/test_run_row_is_killed_in_the_22')
+
+    @pytest.mark.parametrize("row", CATALOGUE.of_kind(Kind.RUN), ids=_row_id)
+    def test_run_row_is_killed_in_the_call_phase(row: Row, tmp_path: Path) -> None:
+        result = mutation_round(row, tmp_path)
+>       assert result.verdict == KILLED, result.describe()
+E       AssertionError: E12R-P11: SURVIVED (marker {'file_sha256': '8bc3487d0051a0ace1538cbcf92e431661b9946b403b14d6eadae5aa6b2a6ff2', 'import': 'ok', 'module': 'trader.execution.protection', 'mutated_sha256': '2a792457a15836196eb6e31ab7dfcbc1249c5067506071ebd0bbd14307913544', 'origin': '/work/src/trader/execution/protection.py', 'row': 'E12R-P11', 'source_sha256': '8bc3487d0051a0ace1538cbcf92e431661b9946b403b14d6eadae5aa6b2a6ff2'})
+E         .                                                                        [100%]
+E         1 passed in 1.80s
+E         
+E       assert 'SURVIVED' == 'KILLED'
+E         
+E         - KILLED
+E         + SURVIVED
+
+tests/hardening/h5/test_mutation_round.py:73: AssertionError
+______________ test_run_row_is_killed_in_the_call_phase[E12R-G01] ______________
+
+row = Row(row_id='E12R-G01', group='E12R', fault='KillCommand cancels resting entries of every book', kind=<Kind.RUN: 'RUN'>...the current source). The in-tree KILL tests hand in entries of the tripped book only; the H5 node hands in two books.')
+tmp_path = PosixPath('/scratch/basetemp/test_run_row_is_killed_in_the_23')
+
+    @pytest.mark.parametrize("row", CATALOGUE.of_kind(Kind.RUN), ids=_row_id)
+    def test_run_row_is_killed_in_the_call_phase(row: Row, tmp_path: Path) -> None:
+        result = mutation_round(row, tmp_path)
+>       assert result.verdict == KILLED, result.describe()
+E       AssertionError: E12R-G01: SURVIVED (marker {'file_sha256': '8b15a5c720f0a5d05be4faa0f1eec6d83f8e8b2d2ba0fae069eb7c0e3c38604a', 'import': 'ok', 'module': 'trader.execution.guard', 'mutated_sha256': '2a230c35707497357536eb52e5e0f07ad288c9e68b82798c410673ff688493fc', 'origin': '/work/src/trader/execution/guard.py', 'row': 'E12R-G01', 'source_sha256': '8b15a5c720f0a5d05be4faa0f1eec6d83f8e8b2d2ba0fae069eb7c0e3c38604a'})
+E         .                                                                        [100%]
+E         1 passed in 2.04s
+E         
+E       assert 'SURVIVED' == 'KILLED'
+E         
+E         - KILLED
+E         + SURVIVED
+
+tests/hardening/h5/test_mutation_round.py:73: AssertionError
+______________ test_run_row_is_killed_in_the_call_phase[E12R-G03] ______________
+
+row = Row(row_id='E12R-G03', group='E12R', fault='run_due ignores the protective priority (FIFO by due time)', kind=<Kind.RU...rrent source). The in-tree test never has two due jobs whose due order differs from their priority; the H5 node does.')
+tmp_path = PosixPath('/scratch/basetemp/test_run_row_is_killed_in_the_24')
+
+    @pytest.mark.parametrize("row", CATALOGUE.of_kind(Kind.RUN), ids=_row_id)
+    def test_run_row_is_killed_in_the_call_phase(row: Row, tmp_path: Path) -> None:
+        result = mutation_round(row, tmp_path)
+>       assert result.verdict == KILLED, result.describe()
+E       AssertionError: E12R-G03: SURVIVED (marker {'file_sha256': '8b15a5c720f0a5d05be4faa0f1eec6d83f8e8b2d2ba0fae069eb7c0e3c38604a', 'import': 'ok', 'module': 'trader.execution.guard', 'mutated_sha256': '6369e07f3d470d84edbda2e38fef6ead7d0a0f94e639356ba91683f796175d3e', 'origin': '/work/src/trader/execution/guard.py', 'row': 'E12R-G03', 'source_sha256': '8b15a5c720f0a5d05be4faa0f1eec6d83f8e8b2d2ba0fae069eb7c0e3c38604a'})
+E         .                                                                        [100%]
+E         1 passed in 1.35s
+E         
+E       assert 'SURVIVED' == 'KILLED'
+E         
+E         - KILLED
+E         + SURVIVED
+
+tests/hardening/h5/test_mutation_round.py:73: AssertionError
+______________ test_run_row_is_killed_in_the_call_phase[E12R-S01] ______________
+
+row = Row(row_id='E12R-S01', group='E12R', fault='a working algo order of ours does not block a settings write', kind=<Kind....on the current source). The in-tree tests block on a position, never on a working algo order alone; the H5 node does.')
+tmp_path = PosixPath('/scratch/basetemp/test_run_row_is_killed_in_the_25')
+
+    @pytest.mark.parametrize("row", CATALOGUE.of_kind(Kind.RUN), ids=_row_id)
+    def test_run_row_is_killed_in_the_call_phase(row: Row, tmp_path: Path) -> None:
+        result = mutation_round(row, tmp_path)
+>       assert result.verdict == KILLED, result.describe()
+E       AssertionError: E12R-S01: SURVIVED (marker {'file_sha256': '078aaca1f921ab525fa322d8366117098dec05c7da7704b9854ce90f09624031', 'import': 'ok', 'module': 'trader.execution.settings_writes', 'mutated_sha256': 'd3ef192e61d7158d2d38a0c8f841f9411aada9d2109868d706f16563e6fd2bcb', 'origin': '/work/src/trader/execution/settings_writes.py', 'row': 'E12R-S01', 'source_sha256': '078aaca1f921ab525fa322d8366117098dec05c7da7704b9854ce90f09624031'})
+E         .                                                                        [100%]
+E         1 passed in 1.20s
+E         
+E       assert 'SURVIVED' == 'KILLED'
+E         
+E         - KILLED
+E         + SURVIVED
+
+tests/hardening/h5/test_mutation_round.py:73: AssertionError
+______________ test_run_row_is_killed_in_the_call_phase[E12R-S02] ______________
+
+row = Row(row_id='E12R-S02', group='E12R', fault='planned leverage ignores the bracket cap', kind=<Kind.RUN: 'RUN'>, module=... current source). The in-tree test's family cap (6) is below its bracket cap (8); the H5 node makes the bracket bind.")
+tmp_path = PosixPath('/scratch/basetemp/test_run_row_is_killed_in_the_26')
+
+    @pytest.mark.parametrize("row", CATALOGUE.of_kind(Kind.RUN), ids=_row_id)
+    def test_run_row_is_killed_in_the_call_phase(row: Row, tmp_path: Path) -> None:
+        result = mutation_round(row, tmp_path)
+>       assert result.verdict == KILLED, result.describe()
+E       AssertionError: E12R-S02: SURVIVED (marker {'file_sha256': '078aaca1f921ab525fa322d8366117098dec05c7da7704b9854ce90f09624031', 'import': 'ok', 'module': 'trader.execution.settings_writes', 'mutated_sha256': 'c96b2df3a3a0f52e48370a3cf49d79a6986683c85c05b19fa779d1deb77d7207', 'origin': '/work/src/trader/execution/settings_writes.py', 'row': 'E12R-S02', 'source_sha256': '078aaca1f921ab525fa322d8366117098dec05c7da7704b9854ce90f09624031'})
+E         .                                                                        [100%]
+E         1 passed in 1.40s
+E         
+E       assert 'SURVIVED' == 'KILLED'
+E         
+E         - KILLED
+E         + SURVIVED
+
+tests/hardening/h5/test_mutation_round.py:73: AssertionError
+______________ test_run_row_is_killed_in_the_call_phase[E12R-S03] ______________
+
+row = Row(row_id='E12R-S03', group='E12R', fault='multi-assets (asset) mode is not checked before a settings write', kind=<K...ame on the current source). The in-tree test covers the position mode only; the H5 node reports multi-assets mode on.')
+tmp_path = PosixPath('/scratch/basetemp/test_run_row_is_killed_in_the_27')
+
+    @pytest.mark.parametrize("row", CATALOGUE.of_kind(Kind.RUN), ids=_row_id)
+    def test_run_row_is_killed_in_the_call_phase(row: Row, tmp_path: Path) -> None:
+        result = mutation_round(row, tmp_path)
+>       assert result.verdict == KILLED, result.describe()
+E       AssertionError: E12R-S03: SURVIVED (marker {'file_sha256': '078aaca1f921ab525fa322d8366117098dec05c7da7704b9854ce90f09624031', 'import': 'ok', 'module': 'trader.execution.settings_writes', 'mutated_sha256': '58ba092a2d8fdb2ab01b02b011b5356ee9102e38d353339faa306c1551285088', 'origin': '/work/src/trader/execution/settings_writes.py', 'row': 'E12R-S03', 'source_sha256': '078aaca1f921ab525fa322d8366117098dec05c7da7704b9854ce90f09624031'})
+E         .                                                                        [100%]
+E         1 passed in 1.28s
+E         
+E       assert 'SURVIVED' == 'KILLED'
+E         
+E         - KILLED
+E         + SURVIVED
+
+tests/hardening/h5/test_mutation_round.py:73: AssertionError
+___________ test_run_row_is_killed_in_the_call_phase[NEW-M5-63-CF01] ___________
+
+row = Row(row_id='NEW-M5-63-CF01', group='NEW-E16', fault='breaks PLAN.md:1655 (STOP LIVE: immediate): STOP LIVE voids for a...view, KILLED there), anchor re-checked on the current source. Exact-catalogue review and ROOT release still required.')
+tmp_path = PosixPath('/scratch/basetemp/test_run_row_is_killed_in_the_36')
+
+    @pytest.mark.parametrize("row", CATALOGUE.of_kind(Kind.RUN), ids=_row_id)
+    def test_run_row_is_killed_in_the_call_phase(row: Row, tmp_path: Path) -> None:
+        result = mutation_round(row, tmp_path)
+>       assert result.verdict == KILLED, result.describe()
+E       AssertionError: NEW-M5-63-CF01: ZERO_CREDIT:other (marker {'file_sha256': 'd2fdeeb0629e5e88db4d56cfb2b8defde75af67881c2f78545a224fcb6fbcf70', 'import': 'ok', 'module': 'trader.sys.control.actions', 'mutated_sha256': '53a368b98242407ca59fee54d1521b6a49b526038502d1980d15c391972080c5', 'origin': '/work/src/trader/sys/control/actions.py', 'row': 'NEW-M5-63-CF01', 'source_sha256': 'd2fdeeb0629e5e88db4d56cfb2b8defde75af67881c2f78545a224fcb6fbcf70'})
+E         .                                                                        [100%]
+E         1 passed in 0.65s
+E         
+E       assert 'ZERO_CREDIT:other' == 'KILLED'
+E         
+E         - KILLED
+E         + ZERO_CREDIT:other
+
+tests/hardening/h5/test_mutation_round.py:73: AssertionError
+__ test_run_row_is_killed_in_the_call_phase[E16-EMERGENCY-MODE-OPENS-CORE-DB] __
+
+row = Row(row_id='E16-EMERGENCY-MODE-OPENS-CORE-DB', group='E16', fault="the emergency mode opens a database (sqlite3.connec...sk, which an in-memory mutant never reaches; the H5 node watches the sqlite3.connect audit event while the mode runs.')
+tmp_path = PosixPath('/scratch/basetemp/test_run_row_is_killed_in_the_38')
+
+    @pytest.mark.parametrize("row", CATALOGUE.of_kind(Kind.RUN), ids=_row_id)
+    def test_run_row_is_killed_in_the_call_phase(row: Row, tmp_path: Path) -> None:
+        result = mutation_round(row, tmp_path)
+>       assert result.verdict == KILLED, result.describe()
+E       AssertionError: E16-EMERGENCY-MODE-OPENS-CORE-DB: ZERO_CREDIT:other (marker None)
+E         .                                                                        [100%]
+E         1 passed in 0.59s
+E         
+E       assert 'ZERO_CREDIT:other' == 'KILLED'
+E         
+E         - KILLED
+E         + ZERO_CREDIT:other
+
+tests/hardening/h5/test_mutation_round.py:73: AssertionError
+______________ test_run_row_is_killed_in_the_call_phase[E16R-L3] _______________
+
+row = Row(row_id='E16R-L3', group='E16R', fault='an unknown withdrawal permission is read as OFF by the LiveGate', kind=<Kin...ED all E16 tests), exact review anchor. No in-tree gate test hands in an unknown (None) permission; the H5 node does.')
+tmp_path = PosixPath('/scratch/basetemp/test_run_row_is_killed_in_the_39')
+
+    @pytest.mark.parametrize("row", CATALOGUE.of_kind(Kind.RUN), ids=_row_id)
+    def test_run_row_is_killed_in_the_call_phase(row: Row, tmp_path: Path) -> None:
+        result = mutation_round(row, tmp_path)
+>       assert result.verdict == KILLED, result.describe()
+E       AssertionError: E16R-L3: SURVIVED (marker {'file_sha256': 'b9a61ae8619225417a669316454d8238dd86ce02084c7c50a01d19b29e28ecc2', 'import': 'ok', 'module': 'trader.sys.control.live_gate', 'mutated_sha256': '28d2bfd91842fd9a514b86e5de0b79a7af8b9e0c156c518fc4d18ea3c19671b1', 'origin': '/work/src/trader/sys/control/live_gate.py', 'row': 'E16R-L3', 'source_sha256': 'b9a61ae8619225417a669316454d8238dd86ce02084c7c50a01d19b29e28ecc2'})
+E         .                                                                        [100%]
+E         1 passed in 1.04s
+E         
+E       assert 'SURVIVED' == 'KILLED'
+E         
+E         - KILLED
+E         + SURVIVED
+
+tests/hardening/h5/test_mutation_round.py:73: AssertionError
+______________ test_run_row_is_killed_in_the_call_phase[SI6R-M19] ______________
+
+row = Row(row_id='SI6R-M19', group='OTHER', fault='UNRESTORED cleared after one read (one of the two reads completes a resto...-box guard source: the safe-box mutation round is si-design HSI7's; run here as a remaining OTHER row per the critic.")
+tmp_path = PosixPath('/scratch/basetemp/test_run_row_is_killed_in_the_51')
+
+    @pytest.mark.parametrize("row", CATALOGUE.of_kind(Kind.RUN), ids=_row_id)
+    def test_run_row_is_killed_in_the_call_phase(row: Row, tmp_path: Path) -> None:
+        result = mutation_round(row, tmp_path)
+>       assert result.verdict == KILLED, result.describe()
+E       AssertionError: SI6R-M19: BASELINE_RED (tests/safebox/guard/test_view_facts.py::test_mutation_one_of_the_two_reads_never_completes_a_round was not collected)
+E         .                                                                        [100%]
+E         1 passed in 0.76s
+E         
+E       assert 'BASELINE_RED' == 'KILLED'
+E         
+E         - KILLED
+E         + BASELINE_RED
+
+tests/hardening/h5/test_mutation_round.py:73: AssertionError
+=========================== short test summary info ============================
+FAILED tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-32]
+FAILED tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-40]
+FAILED tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-66]
+FAILED tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-81]
+FAILED tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E12R-P03]
+FAILED tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E12R-P04]
+FAILED tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E12R-P11]
+FAILED tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E12R-G01]
+FAILED tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E12R-G03]
+FAILED tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E12R-S01]
+FAILED tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E12R-S02]
+FAILED tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E12R-S03]
+FAILED tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-M5-63-CF01]
+FAILED tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E16-EMERGENCY-MODE-OPENS-CORE-DB]
+FAILED tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E16R-L3]
+FAILED tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[SI6R-M19]
+16 failed, 110 passed, 5 deselected in 431.85s (0:07:11)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-06T08:08:32.093678+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 144988, "steps": {"snapshot": {"exit": 0, "seconds": 80.9, "tail": "{\"files\": 2147, \"directories\": 198, \"skipped\": 0}", "files": 2147, "directories": 198, "skipped": 0}, "install": {"exit": 0, "seconds": 3.4, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 434.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 16, "passed": 110}, "deselected": 5, "failures": [{"id": "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-32]", "kind": "failed", "fingerprint": "866ba87c353ae88921d479644a6beb4964987f2b8a0643daa72d7274ae564046", "lines": ["E       AssertionError: M5-32: SURVIVED (marker {'file_sha256': '8bc3487d0051a0ace1538cbcf92e431661b9946b403b14d6eadae5aa6b2a6ff2', 'import': 'ok', 'module': 'trader.execution.protection', 'mutated_sha256': 'fe9229150921767bd56be2da8ad1c638abf84bfb94866f1f9d1da53e6e183288', 'origin': '/work/src/trader/execution/protection.py', 'row': 'M5-32', 'source_sha256': '8bc3487d0051a0ace1538cbcf92e431661b99", "E         .                                                                        [100%]", "E         1 passed in 1.42s", "E", "E       assert 'SURVIVED' == 'KILLED'", "E", "E         - KILLED", "E         + SURVIVED"]}, {"id": "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-40]", "kind": "failed", "fingerprint": "cb38681e31608a5f0ec919cc0ca3d49efb4c213143bdeb7b2571f1fbbce5b1b9", "lines": ["E       AssertionError: M5-40: SURVIVED (marker {'file_sha256': '8bc3487d0051a0ace1538cbcf92e431661b9946b403b14d6eadae5aa6b2a6ff2', 'import': 'ok', 'module': 'trader.execution.protection', 'mutated_sha256': '30c14bf2dabca164ffb0ed7732aa8d3f25103e348cb6048788f1c275d54cdc57', 'origin': '/work/src/trader/execution/protection.py', 'row': 'M5-40', 'source_sha256': '8bc3487d0051a0ace1538cbcf92e431661b99", "E         .                                                                        [100%]", "E         1 passed in 1.97s", "E", "E       assert 'SURVIVED' == 'KILLED'", "E", "E         - KILLED", "E         + SURVIVED"]}, {"id": "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-66]", "kind": "failed", "fingerprint": "5c05896bcfc04f6cef66075eac04e88b809edbf8fc18cc427cca45a0f957b508", "lines": ["E       AssertionError: M5-66: SURVIVED (marker {'file_sha256': '8bc3487d0051a0ace1538cbcf92e431661b9946b403b14d6eadae5aa6b2a6ff2', 'import': 'ok', 'module': 'trader.execution.protection', 'mutated_sha256': '23acccc6e7f43e07171aa5a5a1e2b0e73198b7698fe4d0d5d7c3aceca11f9a86', 'origin': '/work/src/trader/execution/protection.py', 'row': 'M5-66', 'source_sha256': '8bc3487d0051a0ace1538cbcf92e431661b99", "E         .                                                                        [100%]", "E         1 passed in 1.80s", "E", "E       assert 'SURVIVED' == 'KILLED'", "E", "E         - KILLED", "E         + SURVIVED"]}, {"id": "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-81]", "kind": "failed", "fingerprint": "5b118aef3c9495ed940aad4ef30520954b879e852f9115ed1dc1fd94e9b46d79", "lines": ["E       AssertionError: M5-81: SURVIVED (marker {'file_sha256': '8b15a5c720f0a5d05be4faa0f1eec6d83f8e8b2d2ba0fae069eb7c0e3c38604a', 'import': 'ok', 'module': 'trader.execution.guard', 'mutated_sha256': '44056abca3074c233cd36ca2d638332909d74fece3a8f9898dc2be045e0e2fc3', 'origin': '/work/src/trader/execution/guard.py', 'row': 'M5-81', 'source_sha256': '8b15a5c720f0a5d05be4faa0f1eec6d83f8e8b2d2ba0fae", "E         .                                                                        [100%]", "E         1 passed in 1.72s", "E", "E       assert 'SURVIVED' == 'KILLED'", "E", "E         - KILLED", "E         + SURVIVED"]}, {"id": "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E12R-P03]", "kind": "failed", "fingerprint": "cd8d3e3525ea8c2797374b1d79757cb318719bbda59c4fcafef67d910e619307", "lines": ["E       AssertionError: E12R-P03: SURVIVED (marker {'file_sha256': '8bc3487d0051a0ace1538cbcf92e431661b9946b403b14d6eadae5aa6b2a6ff2', 'import': 'ok', 'module': 'trader.execution.protection', 'mutated_sha256': '47b6736c851d6a2e71ce0cb8acd476dfc0d75350c2e58479715ff76100c1d9b1', 'origin': '/work/src/trader/execution/protection.py', 'row': 'E12R-P03', 'source_sha256': '8bc3487d0051a0ace1538cbcf92e431", "E         .                                                                        [100%]", "E         1 passed in 1.52s", "E", "E       assert 'SURVIVED' == 'KILLED'", "E", "E         - KILLED", "E         + SURVIVED"]}, {"id": "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E12R-P04]", "kind": "failed", "fingerprint": "e1d28e2882c88549cb6b58e739e5887d23fd3829ea479373c712355a592cacd1", "lines": ["E       AssertionError: E12R-P04: SURVIVED (marker {'file_sha256': '8bc3487d0051a0ace1538cbcf92e431661b9946b403b14d6eadae5aa6b2a6ff2', 'import': 'ok', 'module': 'trader.execution.protection', 'mutated_sha256': 'f577c5e5bb20510d9b2bfd7facd80607f9f1ecf09e435dd00d1d4e87155319ab', 'origin': '/work/src/trader/execution/protection.py', 'row': 'E12R-P04', 'source_sha256': '8bc3487d0051a0ace1538cbcf92e431", "E         .                                                                        [100%]", "E         1 passed in 1.66s", "E", "E       assert 'SURVIVED' == 'KILLED'", "E", "E         - KILLED", "E         + SURVIVED"]}, {"id": "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E12R-P11]", "kind": "failed", "fingerprint": "a66629a7113609173665e2cec3f980eebb3ff8d3863b6dcf940e8131d8eef902", "lines": ["E       AssertionError: E12R-P11: SURVIVED (marker {'file_sha256': '8bc3487d0051a0ace1538cbcf92e431661b9946b403b14d6eadae5aa6b2a6ff2', 'import': 'ok', 'module': 'trader.execution.protection', 'mutated_sha256': '2a792457a15836196eb6e31ab7dfcbc1249c5067506071ebd0bbd14307913544', 'origin': '/work/src/trader/execution/protection.py', 'row': 'E12R-P11', 'source_sha256': '8bc3487d0051a0ace1538cbcf92e431", "E         .                                                                        [100%]", "E         1 passed in 1.80s", "E", "E       assert 'SURVIVED' == 'KILLED'", "E", "E         - KILLED", "E         + SURVIVED"]}, {"id": "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E12R-G01]", "kind": "failed", "fingerprint": "a1703c43b13cecfcfe3668ec3da8f6a82536229cffadcf5bb7315b63321595c9", "lines": ["E       AssertionError: E12R-G01: SURVIVED (marker {'file_sha256': '8b15a5c720f0a5d05be4faa0f1eec6d83f8e8b2d2ba0fae069eb7c0e3c38604a', 'import': 'ok', 'module': 'trader.execution.guard', 'mutated_sha256': '2a230c35707497357536eb52e5e0f07ad288c9e68b82798c410673ff688493fc', 'origin': '/work/src/trader/execution/guard.py', 'row': 'E12R-G01', 'source_sha256': '8b15a5c720f0a5d05be4faa0f1eec6d83f8e8b2d2", "E         .                                                                        [100%]", "E         1 passed in 2.04s", "E", "E       assert 'SURVIVED' == 'KILLED'", "E", "E         - KILLED", "E         + SURVIVED"]}, {"id": "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E12R-G03]", "kind": "failed", "fingerprint": "10590c48029865d48f0145e0bffa663d338489fb3ea394ff837df2064787291b", "lines": ["E       AssertionError: E12R-G03: SURVIVED (marker {'file_sha256': '8b15a5c720f0a5d05be4faa0f1eec6d83f8e8b2d2ba0fae069eb7c0e3c38604a', 'import': 'ok', 'module': 'trader.execution.guard', 'mutated_sha256': '6369e07f3d470d84edbda2e38fef6ead7d0a0f94e639356ba91683f796175d3e', 'origin': '/work/src/trader/execution/guard.py', 'row': 'E12R-G03', 'source_sha256': '8b15a5c720f0a5d05be4faa0f1eec6d83f8e8b2d2", "E         .                                                                        [100%]", "E         1 passed in 1.35s", "E", "E       assert 'SURVIVED' == 'KILLED'", "E", "E         - KILLED", "E         + SURVIVED"]}, {"id": "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E12R-S01]", "kind": "failed", "fingerprint": "3005d674ad46024eade1a02b90d2190b77da41629ed2feecaa2a53e568c40771", "lines": ["E       AssertionError: E12R-S01: SURVIVED (marker {'file_sha256': '078aaca1f921ab525fa322d8366117098dec05c7da7704b9854ce90f09624031', 'import': 'ok', 'module': 'trader.execution.settings_writes', 'mutated_sha256': 'd3ef192e61d7158d2d38a0c8f841f9411aada9d2109868d706f16563e6fd2bcb', 'origin': '/work/src/trader/execution/settings_writes.py', 'row': 'E12R-S01', 'source_sha256': '078aaca1f921ab525fa32", "E         .                                                                        [100%]", "E         1 passed in 1.20s", "E", "E       assert 'SURVIVED' == 'KILLED'", "E", "E         - KILLED", "E         + SURVIVED"]}, {"id": "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E12R-S02]", "kind": "failed", "fingerprint": "540234ad587e83232be73c0cb66416511d0e4d5a3d2dd97ae100a816842a39ad", "lines": ["E       AssertionError: E12R-S02: SURVIVED (marker {'file_sha256': '078aaca1f921ab525fa322d8366117098dec05c7da7704b9854ce90f09624031', 'import': 'ok', 'module': 'trader.execution.settings_writes', 'mutated_sha256': 'c96b2df3a3a0f52e48370a3cf49d79a6986683c85c05b19fa779d1deb77d7207', 'origin': '/work/src/trader/execution/settings_writes.py', 'row': 'E12R-S02', 'source_sha256': '078aaca1f921ab525fa32", "E         .                                                                        [100%]", "E         1 passed in 1.40s", "E", "E       assert 'SURVIVED' == 'KILLED'", "E", "E         - KILLED", "E         + SURVIVED"]}, {"id": "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E12R-S03]", "kind": "failed", "fingerprint": "f59b91d500fa0cf869b38068ea1674ebc0c2d8457b4df535a474cd0c43e0eaad", "lines": ["E       AssertionError: E12R-S03: SURVIVED (marker {'file_sha256': '078aaca1f921ab525fa322d8366117098dec05c7da7704b9854ce90f09624031', 'import': 'ok', 'module': 'trader.execution.settings_writes', 'mutated_sha256': '58ba092a2d8fdb2ab01b02b011b5356ee9102e38d353339faa306c1551285088', 'origin': '/work/src/trader/execution/settings_writes.py', 'row': 'E12R-S03', 'source_sha256': '078aaca1f921ab525fa32", "E         .                                                                        [100%]", "E         1 passed in 1.28s", "E", "E       assert 'SURVIVED' == 'KILLED'", "E", "E         - KILLED", "E         + SURVIVED"]}, {"id": "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-M5-63-CF01]", "kind": "failed", "fingerprint": "02577978a8073624d5f54372d2b79716c076cc1a7ba6b24c9f7c34bfa81f2fe6", "lines": ["E       AssertionError: NEW-M5-63-CF01: ZERO_CREDIT:other (marker {'file_sha256': 'd2fdeeb0629e5e88db4d56cfb2b8defde75af67881c2f78545a224fcb6fbcf70', 'import': 'ok', 'module': 'trader.sys.control.actions', 'mutated_sha256': '53a368b98242407ca59fee54d1521b6a49b526038502d1980d15c391972080c5', 'origin': '/work/src/trader/sys/control/actions.py', 'row': 'NEW-M5-63-CF01', 'source_sha256': 'd2fdeeb0629e", "E         .                                                                        [100%]", "E         1 passed in 0.65s", "E", "E       assert 'ZERO_CREDIT:other' == 'KILLED'", "E", "E         - KILLED", "E         + ZERO_CREDIT:other"]}, {"id": "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E16-EMERGENCY-MODE-OPENS-CORE-DB]", "kind": "failed", "fingerprint": "efb5947e49e6e8dbb25c14beb68c310ee2b7523574424c42937e431f73380e21", "lines": ["E       AssertionError: E16-EMERGENCY-MODE-OPENS-CORE-DB: ZERO_CREDIT:other (marker None)", "E         .                                                                        [100%]", "E         1 passed in 0.59s", "E", "E       assert 'ZERO_CREDIT:other' == 'KILLED'", "E", "E         - KILLED", "E         + ZERO_CREDIT:other"]}, {"id": "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E16R-L3]", "kind": "failed", "fingerprint": "34e1b53bdc70991b219cfbc7b36ddae3175c89e873631d0039febaf0ac03c1d0", "lines": ["E       AssertionError: E16R-L3: SURVIVED (marker {'file_sha256': 'b9a61ae8619225417a669316454d8238dd86ce02084c7c50a01d19b29e28ecc2', 'import': 'ok', 'module': 'trader.sys.control.live_gate', 'mutated_sha256': '28d2bfd91842fd9a514b86e5de0b79a7af8b9e0c156c518fc4d18ea3c19671b1', 'origin': '/work/src/trader/sys/control/live_gate.py', 'row': 'E16R-L3', 'source_sha256': 'b9a61ae8619225417a669316454d823", "E         .                                                                        [100%]", "E         1 passed in 1.04s", "E", "E       assert 'SURVIVED' == 'KILLED'", "E", "E         - KILLED", "E         + SURVIVED"]}, {"id": "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[SI6R-M19]", "kind": "failed", "fingerprint": "5b6a07d0de86de3a29e6f97755da2facf1701f356bc03167e0b1bbd1f1fdc893", "lines": ["E       AssertionError: SI6R-M19: BASELINE_RED (tests/safebox/guard/test_view_facts.py::test_mutation_one_of_the_two_reads_never_completes_a_round was not collected)", "E         .                                                                        [100%]", "E         1 passed in 0.76s", "E", "E       assert 'BASELINE_RED' == 'KILLED'", "E", "E         - KILLED", "E         + BASELINE_RED"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-32]
+  - failed: tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-40]
+  - failed: tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-66]
+  - failed: tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-81]
+  - failed: tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E12R-P03]
+  - failed: tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E12R-P04]
+  - failed: tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E12R-P11]
+  - failed: tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E12R-G01]
+  - failed: tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E12R-G03]
+  - failed: tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E12R-S01]
+  - failed: tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E12R-S02]
+  - failed: tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E12R-S03]
+  - failed: tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-M5-63-CF01]
+  - failed: tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E16-EMERGENCY-MODE-OPENS-CORE-DB]
+  - failed: tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E16R-L3]
+  - failed: tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[SI6R-M19]
+RED adhoc: pytest-A: 17 finding(s)

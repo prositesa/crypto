@@ -1,0 +1,70 @@
+--- a/scripts/linux_gate.py
++++ b/scripts/linux_gate.py
+@@ -2539,7 +2539,10 @@
+     if steps["snapshot"]["exit"] != 0:
+         return result
+     if job.root_control:
+-        return _router_root_control(base, job, files, child, keep_fds, steps)
++        return {
++            **_router_root_control(base, job, files, child, keep_fds, steps),
++            "router": result["router"],
++        }
+     if venv_key(work) != key:
+         steps["venv"] = {"exit": 1, "tail": "the locks of the snapshot do not give the job's key"}
+         return result
+--- a/tests/unit/scaffold/test_linux_gate_router.py
++++ b/tests/unit/scaffold/test_linux_gate_router.py
+@@ -1648,3 +1648,53 @@
+     with pytest.raises(SystemExit) as refused:
+         gate._parser().parse_args(["router-pytest", "--leg", leg, "--root-control", "exec"])
+     assert refused.value.code == 2
++
++
++@pytest.mark.parametrize("leg", ["A", "B"])
++def test_closed_root_job_preserves_outer_router_envelope_and_result_lifetime(
++    tmp_path: Path,
++    capsys: pytest.CaptureFixture[str],
++    leg: str,
++) -> None:
++    """Whole outer orchestration with a DATA child, never a native Root approval."""
++    job = RouterJob("pytest", leg, root_control="si9-fd3")
++    tree = tmp_path / "tree"
++    (tree / "scripts").mkdir(parents=True)
++    names = [*gate.IMAGE_LOCKS, "scripts/linux_gate.py", "scripts/linux_si9_root_control.py"]
++    for name in names:
++        (tree / name).write_bytes(b"# DATA orchestration fixture, never executed\n")
++    runs = tmp_path / "runs"
++    base = runs / RUN
++    base.mkdir(parents=True)
++    document = gate.job_document(LABEL, job, venv=gate.venv_key(tree))
++    gate.write_pack(tree, names, base / gate.ROUTER_PACK, document)
++    with tarfile.open(base / gate.ROUTER_PACK) as archive:
++        archive.extractall(base, filter="data")
++    calls: list[list[str]] = []
++
++    def child(
++        argv: Sequence[str],
++        _environment: Mapping[str, str],
++        cwd: Path,
++        keep_fds: Sequence[int],
++    ) -> tuple[int, dict[str, Any] | None, str]:
++        calls.append(list(argv))
++        assert cwd == base
++        assert len(keep_fds) == 1
++        return 0, {"root_control": {"DATA": True}}, ""
++
++    side = _side(runs, tmp_path / "venvs", child=child)
++    assert gate.router_inner_main(RUN, side) == EXIT_GREEN
++    result = json.loads((base / gate.ROUTER_RESULT).read_text(encoding="utf-8"))
++    assert result["router"] == {"run": RUN, "stale_lock": "", "swept": []}
++    assert result["complete"] is True
++    assert result["root_control"] == {"DATA": True}
++    assert calls == [
++        [gate.ROUTER_PYTHON, "-I", str(base / "work/scripts/linux_si9_root_control.py"), "si9-fd3"]
++    ]
++    assert (runs / gate.ROUTER_LOCK_NAME).read_bytes() == b""
++    assert not (tmp_path / "venvs").exists()
++    assert gate.find_result(capsys.readouterr().out) == result
++    assert gate.root_control_findings(
++        result
++    )  # Successful DATA orchestration is not native evidence.

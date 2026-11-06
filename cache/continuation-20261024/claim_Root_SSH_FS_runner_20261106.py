@@ -1,0 +1,9 @@
+from pathlib import Path
+import runpy
+R=Path('C:/Users/NSDAA/CRYPTO');api=runpy.run_path(str(R/'.cache/continuation-20261024/record_terminal_20261105.py'))
+lines=(R/'docs/HANDOFF.md').read_text(encoding='utf-8').splitlines();pfx='- **P6 Root SSH management continuity residual CURRENT'
+state=next(x for x in lines if x.startswith(pfx)).split(':** ',1)[1]
+state+=' RootFS RUNNER PRECLAIM before code: Root01a187fc / UID runner author owns ONLY new canonical .cache/p6-full-closure/root_supplement_ssh_20261106.py as a retained sibling of immutable lookup29 driver0d797. Add exactly one case root-ssh-maintenance -> tests.unit.deploy.test_supervisor --root-maintenance, exact c799/4108765e/current WHOLEtest pins, actual pureGit source freeze, imageb04f before/after, all source/ZIP pre/post, strict original RUN five-key schema, source status ROOT_MAINTENANCE_FS_ONLY_PASS with ssh_or_release_accepted=false only. No old helper/lookup cases changed or rerun, no generic RUN complete flag; actual own Docker label removal proof required, max6 original semaphore. Native scope is x86 Root FS/graph+three PID fault groups ONLY, not SSH/ARM/FD product factory/release acceptance. Driver independent source review before launch; no actual source/tests/HANDOFF/other owner files edited by runner author.'
+api['update'](R,api['checked'](R,'git','rev-parse','HEAD'),'docs: claim bounded Root SSH filesystem supplement runner',[(pfx,pfx+' (Root01a187fc / e11 source / UID RootFS runner / win-naji):** '+state),
+ ('| P6 Root SSH management continuity residual |','| P6 Root SSH management continuity residual | Root01a187fc / e11 source / UID RootFS runner / win-naji | '+state+' |')],
+ '- ROOT جُهز نطاق فحص RootFS الحقيقي: حالة معزولة تستخدم صلاحيات Root على Linux لفحص المسارات وكتابة PID ونقاط فشل fsync، مع إثبات تنظيف حاويتها. هذا فحص تطوير محدود، ولا يثبت تشغيل SSH أو قبول النشر. إصلاح fixtures الخمس مستمر، وبوابة PR95 ما زالت جارية.',cleanup_root_summaries=True)

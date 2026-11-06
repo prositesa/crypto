@@ -1,0 +1,56 @@
+{
+  "status": "CLOSED0_SOURCE_DELTA_REMEDY_NATIVE_UNRUN",
+  "parent_IR": "6658338ee342ae15c4e9994b8d9fa364b9a648e0d1d08f6607cce23d7b23b763",
+  "finding": "ROOTSSH-PID-POSTCOMMIT-01",
+  "disposition": "SOURCE_REMEDIED_PENDING_NATIVE_CAUSAL_PROOF",
+  "ready_sha256": "22f85a01c72b435b2c6f1b34121e68710a0e9085eb3b0b5cca12a0037d1961f4",
+  "freeze_sha256": "b5005744590abb71dc1d7674cdfdb910f445aaeba22b76cff29b042c4c4a4e57",
+  "pins": {
+    "deploy/router/supervisor.py": {
+      "original2350": "e9aa036273214a4932883cea8b8300589e45e9ab1b922c58ef611241e8b65594",
+      "actual163baseline": "df4448cc8f63444eb7af00ab07ed6db423c8f5602d7fc8451957e6a9e594beca",
+      "candidate": "c799874b734d84b96604ac82fa98d6e9b66acc3aba2d7ef13571edea938818f7"
+    },
+    "tests/unit/deploy/test_supervisor.py": {
+      "original2350": "aec6dd2055a359477ee237e2bdecd9c99869d9d829923f3c3856a46b86149bf6",
+      "actual163baseline": "1ad0cefe43a97e20545f3e5d926c85ebcaaf171ff3bdb51c73cf6baa61d9552e",
+      "candidate": "40a72015e4ab4180b94b0f28da8d0f62bddba4f2497e5edc40093561d0691431"
+    },
+    "deploy/router/supervisor_image.py": {
+      "original2350": "5a606e3356aac209e4ae000025f5923aadd6cf814faa0de1d448fe02ab32b860",
+      "actual163baseline": "a106345c25ea79f7ffe7edcf237ae5a98d8eb0b880c177d9c6abd97339e648bf",
+      "candidate": "4108765e08b0270ee1630243024710b1cf03c45dc9ad11e2626b2eeec109daa9"
+    },
+    "tests/unit/deploy/test_image_supervisor.py": {
+      "original2350": "1394e24d5ec80df4de33f7a4a18b047cfe3e3d308b08dacf858f1081911c5243",
+      "actual163baseline": "1394e24d5ec80df4de33f7a4a18b047cfe3e3d308b08dacf858f1081911c5243",
+      "candidate": "3619aac56fb0dc40177de74212b4d4914d7b3055b846d342fdad8200dbf1f149"
+    },
+    "deploy/router/entrypoint.sh": {
+      "original2350": "2222c22cfae5cbe4fbc89dcc5e50584079b9db98201efc0e22d75ea0931a186d",
+      "actual163baseline": "2222c22cfae5cbe4fbc89dcc5e50584079b9db98201efc0e22d75ea0931a186d",
+      "candidate": "edbef4a550c9984cb073445c6f02767a74d15a52e8a241f9b1106633cf16d835"
+    },
+    "tests/unit/deploy/test_entrypoint_static.py": {
+      "original2350": "d9bb417fec406cc5ef4d4e531fa887e09e96e4c51d54e121e7bf2374d9733e1f",
+      "actual163baseline": "d9bb417fec406cc5ef4d4e531fa887e09e96e4c51d54e121e7bf2374d9733e1f",
+      "candidate": "70b37b7c1065f358126af6162052f4acad4a11a34d0a4308f65720909a1a12f7"
+    },
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py": {
+      "original2350": "aca9af0d5eda204bb87674dc92bfa11e11df75628e121ddccb0fb471897d3d1f",
+      "actual163baseline": "86cd7df5df91826c6534ff72b50ed87721e8caf5f7d73b2b5948df582c8bfadf",
+      "candidate": "751a473f9931338524e35a13519376242a8b04f1dc3c3261760025e6937360f6"
+    }
+  },
+  "verified_delta": "Only IMAGE PID write failure except adds run.retire_supervisor_pid before flags/maintenance. Every other production AST exact; five whole files byteexactV2. All361V2 Assert AST retained in order; original317 qualification reused.",
+  "causal_contract": "Any write OSError/ValueError now invokes validated fixed-leaf retirement, including actual postreplace directory-fsync failure. Retirement errors propagate beyond write handler into existing finally; cannot continue serve. Successful retirement confirms absence before maintenance construction/refuse_pid_receipt. No new broad catch/UID/policy/normalconstructor/Root service bypass.",
+  "new_RootFS_assessment": "Three exact manual fault cases use actualUID0/nativeowned directories+Core1001 subdirs/ownedFIFO/realos.replace. ExactRUN dev/inode limits fsync injection: #1 oldretirement, #2 observes actualPID bytes/mode afterreplace then raises, #3 retirement fsync failure. Preconditions/postconditions assert absentPID/stale status unchanged/real liveness absent; failedretirement observes no serve. TLS/serve are explicit observer seams, not SSH approval.",
+  "unrun": [
+    "RootFS prewrite/postcommit/retirement causal witnesses",
+    "Whole current integrated source/static/gates/native factory/SSHprocess/targetrelease acceptance"
+  ],
+  "limits": "Closes source review finding only. Does not upgrade old7F1P/570receipts or claim real SSH operation, Core health, factory/Root topology/deploy/fullphase. FullPR95 gate remains distinct immutablefc356.",
+  "source_after_review_held": true,
+  "tests_run": false,
+  "source_edits": false
+}

@@ -1,0 +1,42 @@
+[
+  {
+    "argv": [
+      "-m",
+      "ruff",
+      "check",
+      "scripts/linux_gate.py",
+      "scripts/linux_si9_root_control.py",
+      "tests/unit/scaffold/test_linux_gate_router.py",
+      "tests/unit/scaffold/test_linux_si9_root_control.py"
+    ],
+    "returncode": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "argv": [
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "scripts/linux_gate.py",
+      "scripts/linux_si9_root_control.py",
+      "tests/unit/scaffold/test_linux_gate_router.py",
+      "tests/unit/scaffold/test_linux_si9_root_control.py"
+    ],
+    "returncode": 0,
+    "output": "4 files already formatted\n"
+  },
+  {
+    "argv": [
+      "-m",
+      "mypy",
+      "--strict",
+      "scripts/linux_gate.py",
+      "scripts/linux_si9_root_control.py",
+      "tests/unit/scaffold/test_linux_gate_router.py",
+      "tests/unit/scaffold/test_linux_si9_root_control.py"
+    ],
+    "returncode": 1,
+    "output": "scripts\\linux_si9_root_control.py:100: error: Incompatible types in assignment (expression has type \"stat_result\", variable has type \"int\")  [assignment]\nscripts\\linux_si9_root_control.py:109: error: \"int\" has no attribute \"st_mode\"  [attr-defined]\nscripts\\linux_si9_root_control.py:110: error: \"int\" has no attribute \"st_uid\"  [attr-defined]\nscripts\\linux_si9_root_control.py:111: error: \"int\" has no attribute \"st_gid\"  [attr-defined]\nscripts\\linux_si9_root_control.py:112: error: \"int\" has no attribute \"st_mode\"  [attr-defined]\nscripts\\linux_si9_root_control.py:113: error: \"int\" has no attribute \"st_nlink\"  [attr-defined]\nFound 6 errors in 1 file (checked 4 source files)\n"
+  }
+]

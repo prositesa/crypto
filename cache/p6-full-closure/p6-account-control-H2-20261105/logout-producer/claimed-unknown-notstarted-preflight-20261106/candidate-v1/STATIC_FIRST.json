@@ -1,0 +1,98 @@
+[
+  {
+    "file": "deploy/router/brain_account_operations.py",
+    "format_exit": 0,
+    "format_stdout": "1 file left unchanged\n",
+    "format_stderr": ""
+  },
+  {
+    "file": "src/trader_safebox/attestd/account_protocol.py",
+    "format_exit": 0,
+    "format_stdout": "1 file left unchanged\n",
+    "format_stderr": ""
+  },
+  {
+    "file": "src/trader_domain/brain_wire.py",
+    "format_exit": 0,
+    "format_stdout": "1 file reformatted\n",
+    "format_stderr": ""
+  },
+  {
+    "file": "tests/unit/deploy/test_brain_account_operation_lifecycle.py",
+    "format_exit": 0,
+    "format_stdout": "1 file reformatted\n",
+    "format_stderr": ""
+  },
+  {
+    "file": "tests/unit/brain/test_account_operation_wire.py",
+    "format_exit": 0,
+    "format_stdout": "1 file reformatted\n",
+    "format_stderr": ""
+  },
+  {
+    "file": "tests/unit/brain/test_account_operation_journal.py",
+    "format_exit": 0,
+    "format_stdout": "1 file reformatted\n",
+    "format_stderr": ""
+  },
+  {
+    "file": "tests/safebox/attestd/test_account_execution.py",
+    "format_exit": 0,
+    "format_stdout": "1 file reformatted\n",
+    "format_stderr": ""
+  },
+  {
+    "file": "tests/safebox/attestd/test_helper_client.py",
+    "format_exit": 0,
+    "format_stdout": "1 file reformatted\n",
+    "format_stderr": ""
+  },
+  {
+    "file": "deploy/router/brain_account_operations.py",
+    "ruff_exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "file": "src/trader_safebox/attestd/account_protocol.py",
+    "ruff_exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "file": "src/trader_domain/brain_wire.py",
+    "ruff_exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "file": "tests/unit/deploy/test_brain_account_operation_lifecycle.py",
+    "ruff_exit": 1,
+    "stdout": "complex-structure: `_root_claimed_not_started_case` is too complex (13 > 12)\n   --> tests\\unit\\deploy\\test_brain_account_operation_lifecycle.py:764:5\n    |\n764 | def _root_claimed_not_started_case(purpose: str, stage: str, damage: str) -> None:  # noqa: PLR0915 -- One real protected Root prefix\u2026\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n765 |     \"\"\"Native storage plus negative terminal DATA, never a run/factory approval.\"\"\"\n766 |     homes.require_root()\n    |\n\ntoo-many-branches: Too many branches (15 > 12)\n   --> tests\\unit\\deploy\\test_brain_account_operation_lifecycle.py:764:5\n    |\n764 | def _root_claimed_not_started_case(purpose: str, stage: str, damage: str) -> None:  # noqa: PLR0915 -- One real protected Root prefix\u2026\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n765 |     \"\"\"Native storage plus negative terminal DATA, never a run/factory approval.\"\"\"\n766 |     homes.require_root()\n    |\n\nFound 2 errors.\n",
+    "stderr": ""
+  },
+  {
+    "file": "tests/unit/brain/test_account_operation_wire.py",
+    "ruff_exit": 1,
+    "stdout": "pytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\unit\\brain\\test_account_operation_wire.py:491:5\n    |\n489 |     assert result.root_claim_id is not None\n490 |     assert result.root_terminal_sha256 is not None\n491 |     assert result.cleanup == \"NOT_STARTED\" and not result.phases\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n492 |     assert not AccountOperationOwner.clean_terminal(result)\n    |\nhelp: Break down assertion into multiple parts\n    |\n490 |     assert result.root_terminal_sha256 is not None\n    -     assert result.cleanup == \"NOT_STARTED\" and not result.phases\n491 +     assert result.cleanup == \"NOT_STARTED\"\n492 +     assert not result.phases\n493 |     assert not AccountOperationOwner.clean_terminal(result)\n    |\n\nFound 1 error.\n[*] 1 fixable with the `--fix` option.\n",
+    "stderr": ""
+  },
+  {
+    "file": "tests/unit/brain/test_account_operation_journal.py",
+    "ruff_exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "file": "tests/safebox/attestd/test_account_execution.py",
+    "ruff_exit": 1,
+    "stdout": "pytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n    --> tests\\safebox\\attestd\\test_account_execution.py:1494:13\n     |\n1492 |             action: str, _payload: dict[str, object], *, expires_mono_ns: int | None = None\n1493 |         ) -> tuple[dict[str, object], bytes, str]:\n1494 |             assert action == \"complete\" and expires_mono_ns is None\n     |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1495 |             return (\n1496 |                 {\n     |\nhelp: Break down assertion into multiple parts\n     |\n1493 |         ) -> tuple[dict[str, object], bytes, str]:\n     -             assert action == \"complete\" and expires_mono_ns is None\n1494 +             assert action == \"complete\"\n1495 +             assert expires_mono_ns is None\n1496 |             return (\n     |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n    --> tests\\safebox\\attestd\\test_account_execution.py:1517:9\n     |\n1515 |         assert execution.helper.account_result_bytes(result) == result.raw\n1516 |         await execution.aclose()\n1517 |         assert not execution._tasks and not execution._cancels\n     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1518 |\n1519 |     asyncio.run(exercise())\n     |\nhelp: Break down assertion into multiple parts\n     |\n1516 |         await execution.aclose()\n     -         assert not execution._tasks and not execution._cancels\n1517 +         assert not execution._tasks\n1518 +         assert not execution._cancels\n1519 |\n     |\n\nFound 2 errors.\n[*] 2 fixable with the `--fix` option.\n",
+    "stderr": ""
+  },
+  {
+    "file": "tests/safebox/attestd/test_helper_client.py",
+    "ruff_exit": 1,
+    "stdout": "undefined-name: Undefined name `cast`\n    --> tests\\safebox\\attestd\\test_helper_client.py:1161:21\n     |\n1159 |             with pytest.raises(operation_wire.AccountProtocolError):\n1160 |                 await owner.AccountOperationSession.ready(\n1161 |                     cast(\"owner.AccountOperationSession\", data)\n     |                     ^^^^\n1162 |                 )\n1163 |             assert data._first is None\n     |\n\nundefined-name: Undefined name `cast`\n    --> tests\\safebox\\attestd\\test_helper_client.py:1165:55\n     |\n1163 |             assert data._first is None\n1164 |         else:\n1165 |             await owner.AccountOperationSession.ready(cast(\"owner.AccountOperationSession\", data))\n     |                                                       ^^^^\n1166 |             assert data._first is None\n1167 |             # _terminal calls this same strict decoder only after the ready stage.\n     |\n\nFound 2 errors.\n",
+    "stderr": ""
+  }
+]

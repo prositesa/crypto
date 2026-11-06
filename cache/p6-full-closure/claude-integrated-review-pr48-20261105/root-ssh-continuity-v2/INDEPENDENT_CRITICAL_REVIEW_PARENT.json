@@ -1,0 +1,75 @@
+{
+  "status": "OPEN_1_P2_SOURCE_ONLY_NATIVE_UNRUN",
+  "source_ready_sha256": "16482251287926830cc43367225da1f74179ccb315f48be6d5275c13238bec7a",
+  "freeze_sha256": "8005992949e12969ce474d07b3e03574376165e54813b4dd2fc2e04a39b90c9f",
+  "base": "163bab73401e73542a60495acad3c8a82901a545",
+  "pins": {
+    "deploy/router/supervisor.py": {
+      "original2350": "e9aa036273214a4932883cea8b8300589e45e9ab1b922c58ef611241e8b65594",
+      "actual163baseline": "df4448cc8f63444eb7af00ab07ed6db423c8f5602d7fc8451957e6a9e594beca",
+      "candidate": "c799874b734d84b96604ac82fa98d6e9b66acc3aba2d7ef13571edea938818f7"
+    },
+    "tests/unit/deploy/test_supervisor.py": {
+      "original2350": "aec6dd2055a359477ee237e2bdecd9c99869d9d829923f3c3856a46b86149bf6",
+      "actual163baseline": "1ad0cefe43a97e20545f3e5d926c85ebcaaf171ff3bdb51c73cf6baa61d9552e",
+      "candidate": "290ee991b9c1d744db00fb56b3e81781612f64e18b86ba1f30524cc9917ca3d9"
+    },
+    "deploy/router/supervisor_image.py": {
+      "original2350": "5a606e3356aac209e4ae000025f5923aadd6cf814faa0de1d448fe02ab32b860",
+      "actual163baseline": "a106345c25ea79f7ffe7edcf237ae5a98d8eb0b880c177d9c6abd97339e648bf",
+      "candidate": "9ff1374290cc07cd9da3bd18d850e58c2e839626ead9bccbcd85873636fdcbde"
+    },
+    "tests/unit/deploy/test_image_supervisor.py": {
+      "original2350": "1394e24d5ec80df4de33f7a4a18b047cfe3e3d308b08dacf858f1081911c5243",
+      "actual163baseline": "1394e24d5ec80df4de33f7a4a18b047cfe3e3d308b08dacf858f1081911c5243",
+      "candidate": "3619aac56fb0dc40177de74212b4d4914d7b3055b846d342fdad8200dbf1f149"
+    },
+    "deploy/router/entrypoint.sh": {
+      "original2350": "2222c22cfae5cbe4fbc89dcc5e50584079b9db98201efc0e22d75ea0931a186d",
+      "actual163baseline": "2222c22cfae5cbe4fbc89dcc5e50584079b9db98201efc0e22d75ea0931a186d",
+      "candidate": "edbef4a550c9984cb073445c6f02767a74d15a52e8a241f9b1106633cf16d835"
+    },
+    "tests/unit/deploy/test_entrypoint_static.py": {
+      "original2350": "d9bb417fec406cc5ef4d4e531fa887e09e96e4c51d54e121e7bf2374d9733e1f",
+      "actual163baseline": "d9bb417fec406cc5ef4d4e531fa887e09e96e4c51d54e121e7bf2374d9733e1f",
+      "candidate": "70b37b7c1065f358126af6162052f4acad4a11a34d0a4308f65720909a1a12f7"
+    },
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py": {
+      "original2350": "aca9af0d5eda204bb87674dc92bfa11e11df75628e121ddccb0fb471897d3d1f",
+      "actual163baseline": "86cd7df5df91826c6534ff72b50ed87721e8caf5f7d73b2b5948df582c8bfadf",
+      "candidate": "751a473f9931338524e35a13519376242a8b04f1dc3c3261760025e6937360f6"
+    }
+  },
+  "findings": [
+    {
+      "id": "ROOTSSH-PID-POSTCOMMIT-01",
+      "severity": "P2",
+      "path": "deploy/router/supervisor_image.py",
+      "lines": "run_services2118-2147, SafeDirectory.write supervisor.py538-568",
+      "problem": "The failed PID replacement path does not enforce its claimed no-receipt state. SafeDirectory.write does os.replace then fsync(directory). A directory-fsync OSError occurs AFTER current supervisor.pid is present, and run_services catches it only by pid_confirmed=False/maintenance=True; it never retires that newly published leaf. Prior retirement removes old receipt but cannot remove the post-replace receipt.",
+      "confirmed_scope": "Static actual operation order establishes leaf can remain while status says PID receipt UNCONFIRMED; not a native reproduction and not proof that complete liveness succeeds. Existing SSH child-parent/nativeTicks checks can independently refuse stale status. Do not exaggerate into auth or product RUN bypass.",
+      "why_material": "SOURCE_READY actual_path expressly promises failedreplacement leavesPIDabsent, and meaningful stale-health boundary depends on refusing a surviving unconfirmed receipt if fresh status cannot persist. In-memory refuse_pid_receipt is not a native filesystem retirement receipt.",
+      "control": "Use actual SafeDirectory and owned RootFS: instrument only os.fsync for exact owned directory descriptor to raise once AFTER real replace of supervisor.pid; prove actual new inode/bytes existed then failure; require exact owned PID retirement/fsync before maintenance continuation, or infrastructure HELD if retirement uncertain. Keep old stale status unchanged and exercise real liveness refusal independently. Do not inject failure before rename or assert fake no-file facts.",
+      "remedy_direction": "On failed PID write, retire/confirm absence of the actual fixed owned PID leaf under existing SafeDirectory validation before proceeding maintenance. A failed retirement/fsync must propagate ROOT_INFRA_HELD. Preserve genuine original error evidence and no arbitrary delete/symlink/nlink/owner relaxation."
+    }
+  ],
+  "verified_source_properties": [
+    "All7 candidate SHA and actual163 baseline blobs match. All317 original Assert AST nodes retained in order (194+51+55+17); new totals217+61+66+17.",
+    "Maintenance graph validates single exact ServiceSpec sshd allowed argv/cwd/no groups/no listener, actual SafeDirectory type/uid0/same run-state identity/check; revalidates at tick and start. No Core/portal/attestd/helper graph or fake None passed to ordinary constructor.",
+    "Ordinary constructor rejects unpersisted sink. Root-owned output-only sink reuses KeyPayload scrub/whole-record/rate/episode logic and _append refuses persistence. Diagnostic UNAVAILABLE/UNCONFIRMED do not mint readiness.",
+    "Entrypoint main-path rearrangement preserves existing shell auth functions/StrictModes/trusted Root failure boundaries; no credentials read or CLI launch by review. Root infrastructure failure remains fatal; selected product path errors choose SSH-only maintenance.",
+    "PID retirement validates fixed owned regular mode0600/nlink1/nofollow/opened-vs-path dev/inode and directory identity before unlink+fsync; foreign/symlink/hardlink refusal tests present.",
+    "Coupled image KERNEL_SHA and relay test pin equal actual candidate kernelc799874b. New probe fixture uses genuine package import context, no changed proc identity oracle."
+  ],
+  "limits": [
+    "Native15ordinary/RootFSmanual allUNRUN; source/static green is not actual SSH process/UID/Root factory/kill/reap/image/topology/release acceptance.",
+    "RootFS test covers direct successful retirement and hostile preexisting leaf, not post-replace write failure. DATA pid fault raises before effect and cannot close finding.",
+    "Root maintenance supports exact BrainSSH argv but actual run_brain_services/P0 composition unchanged; no whole Brain availability qualification.",
+    "No global400development cap; actual applicable release caps/sourceidentity/gates remain Root acceptance duties.",
+    "Current PR95 fullgate40407 ToolsGREEN/A+Bpending is separate immutable source, no edits made to it."
+  ],
+  "source_pins_held_after_review": true,
+  "tests_run": false,
+  "source_edits": false,
+  "independent_non_author": true
+}

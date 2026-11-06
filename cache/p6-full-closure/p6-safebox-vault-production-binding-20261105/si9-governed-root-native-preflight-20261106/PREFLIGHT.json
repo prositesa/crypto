@@ -1,0 +1,43 @@
+{
+  "status": "READONLY_DESIGN_PROPOSAL_NOT_IMPLEMENTED_NATIVE_UNRUN",
+  "source_head": "94bf813d1b94ade5835f49899aeba2037b63515d",
+  "pins": {
+    "scripts/linux_gate.py": "178b6c94c525a5b996c9fa0c0a6440eafa49ffa9ffb518865175609aed5e8107",
+    "scripts/linux_uid_peer_fixture.py": "b718e261e559014bdff83b4a0cf3cd88cbdbe5438bb67e78173fd928def4d222",
+    "tests/unit/scaffold/test_linux_gate_router.py": "b5b016a28db5cec362fff1b3f89b91d4878878318372843e9d509105eec5db6c",
+    "tests/unit/scaffold/test_uid_peer_first_send.py": "ea6a84f492b6247945bafe0f23d83d9a67016eb115f4c75b55d92f525caf8b9f"
+  },
+  "actual_root_injection": [
+    "linux_gate.py:2441 _run_child forks with preexec_fn=regain_root; saved Root IDs originate guarded router-inner",
+    "linux_gate.py:2423 router_part_argv uses protected system Python and initially Root-unpacked work/scripts/linux_uid_peer_fixture.py",
+    "linux_uid_peer_fixture.py:458 bootstrap validates finite command, starts bounded UID broker, then permanently drops all IDs/groups to1000 before exec"
+  ],
+  "current_capability": "No existing route executes arbitrary pytest as Root; UID broker excludes1010. Neither route should be broadened.",
+  "proposed_closed_route": {
+    "entry": "Keep router-pytest official target/pack/lock/timeout/always-cleanup. Add one explicitly named opt-in fixed SI9 Root-control selector, strict exact match and no simultaneous arbitrary selectors/flags. Ordinary selectors and both legs unchanged UID1000.",
+    "dispatch": "Gate selects a dedicated Root-owned stdlib-only control executable from the initially Root-unpacked immutable snapshot, via the existing regain_root child launch. Never run the UID1000 cached venv or its installed packages as Root. Fixed case identifier only; no caller command/path/FD/environment input.",
+    "control": "Control allocates its own per-run private directory/FDs, launches exactly the governed SI9 subject using current snapshot bytes, creates only fresh fixture vault/state and FD3 through actual existing producer, then performs real setgroups/setresgid/setresuid1010 in the controlled child. Root owns lifecycle and native observation. Actual fixture/subject dependency closure must be proved before code claim; no fakecontext/capture/profile.",
+    "results": "Distinct closed root-control step/report. Do not label manual control as pytest pass or synthesize junit. Strict judge must require exact case ID/source identity/native architecture/UID transition/FD3 facts, exact expected control count, zero skips and nonzero on any exception or cleanup uncertainty. Any ordinary pytest report remains separately judged.",
+    "source_guards": "Before dispatch verify Root-owned nofollow regular files and complete snapshot hashes, preserve authoritative full pack/source/archive/head pre/post checks. Use initially protected tree, not UID1000 part copy. Existing outer target .3 only and one lock remain.",
+    "containment": "Single finite child/process ownership, captured bounded output, original deadline with escalation and reap. No detached background helper, no cache venv chmod/chown or test image mutation. Always-cleanup existing run directory plus owned child retirement; uncertain cleanup is nonzero."
+  },
+  "proposed_minimal_lease": [
+    "scripts/linux_gate.py (exact closed opt-in dispatch and dedicated result judge; ordinary RouterJob/leg behavior otherwise unchanged)",
+    "NEW scripts/linux_si9_root_control.py (one fixed stdlib control, no generic exec service)",
+    "tests/unit/scaffold/test_linux_gate_router.py (WHOLE retained, append closed grammar/identity/cleanup rejection controls)",
+    "NEW tests/unit/scaffold/test_si9_root_control.py (WHOLE meaningful process/FD/UID tests, explicit manual nativeRoot cases)"
+  ],
+  "unchanged": [
+    "scripts/linux_uid_peer_fixture.py including UIDS and six-field sender grammar",
+    "router test image and cached venv ownership",
+    "production grants/UID capability tables",
+    "ordinary pytest strict reports and no-skip rule"
+  ],
+  "unmet_before_implementation": [
+    "Root must explicitly claim precise new paths and select exact literal case name/count.",
+    "Prove real SI9 FD3 producer+dependency closure. Maintenance-only empty listener candidate does not supply initialized authenticated FD3 state. Do not turn an infrastructure harness into fake factory acceptance.",
+    "Confirm dedicated report integration stays compatible with official strict summary; no claim current router_findings already accepts this new report.",
+    "NativeRoot1010 execution remains UNRUN; x86 receipt cannot approve ARM."
+  ],
+  "scope": "Test infrastructure prerequisite only, not product Root grant or fullSI9/phase acceptance."
+}

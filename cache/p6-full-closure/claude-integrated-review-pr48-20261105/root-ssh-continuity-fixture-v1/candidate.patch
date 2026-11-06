@@ -1,0 +1,25 @@
+--- a/tests/unit/deploy/test_supervisor.py
++++ b/tests/unit/deploy/test_supervisor.py
+@@ -1233,7 +1233,7 @@
+     product: str,
+ ) -> None:
+     spec = sup.ServiceSpec(product, ("/fixture/python",), runtime.run_dir.path)
+-    with pytest.raises(sup.SupervisorError, match="maintenance requires"):
++    with pytest.raises(sup.SupervisorError, match="sshd-first unique services required"):
+         sup.Supervisor.for_maintenance(
+             spec,
+             clock=runtime.clock,
+--- a/tests/unit/deploy/test_image_supervisor.py
++++ b/tests/unit/deploy/test_image_supervisor.py
+@@ -389,7 +389,10 @@
+                 raise OSError("DATA pid refusal")
+ 
+         def close(self) -> None:
+-            calls.append("directory-closed")
++            if self.path in {image.STATE / "core", image.STATE / "core-logs"}:
++                calls.append("probe-directory-closed")
++            else:
++                calls.append("directory-closed")
+ 
+     class SinkData:
+         def __init__(self, *_args: object) -> None:

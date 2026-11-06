@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+    "check",
+    "src/trader/sys/service/oms_runtime.py",
+    "tests/unit/service/test_oms_runtime.py",
+    "src/trader/execution/engine.py",
+    "tests/unit/execution/test_engine.py",
+    "src/trader/sys/service/retained_job.py",
+    "tests/unit/service/test_retained_job.py",
+    "src/trader/sys/service/financial_owner.py",
+    "tests/unit/service/test_financial_owner.py",
+    "src/trader/sys/service/app.py",
+    "tests/unit/service/test_app.py"
+  ],
+  "exit": 1,
+  "stdout": "typing-only-first-party-import: Move application import `trader_domain.venue_ports.VenueWrites` into a type-checking block\n  --> tests\\unit\\service\\test_app.py:68:39\n   |\n66 | from trader_domain.risk_reservations import empty_ledger\n67 | from trader_domain.venue_models import VenueScope\n68 | from trader_domain.venue_ports import VenueWrites\n   |                                       ^^^^^^^^^^^\n69 | from trader_domain.venues import venue_of\n   |\nhelp: Move into type-checking block\n\nasync-busy-wait: Use `asyncio.Event` instead of awaiting `asyncio.sleep` in a `while` loop\n   --> tests\\unit\\service\\test_oms_runtime.py:264:21\n    |\n262 |                   starting = asyncio.create_task(owner.start())\n263 |                   async with asyncio.timeout(3):\n264 | /                     while not threads:\n265 | |                         await asyncio.sleep(0)\n    | |______________________________________________^\n266 |                   assert not starting.done()\n267 |                   assert owner._startup.uncollected\n    |\n\nFound 2 errors.\nNo fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).\n",
+  "stderr": ""
+}

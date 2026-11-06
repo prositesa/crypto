@@ -1,0 +1,46 @@
+{
+  "status": "OPEN_2_P2_BEFORE_FIRST_NATIVE",
+  "reviewer": "Root01a187fc process/key/role; p6_parent package subset",
+  "source_ready_sha256": "c8255269da2150ef502f135a9856596c71f4680386926a01d7a09ecb423facba",
+  "freeze_sha256": "f21fa61a82d72367495a28e62044334b2a30dbfaaa08438123f072ec6224f475",
+  "files": {
+    "deploy/router/Dockerfile": "a1f45e624aa9edc7c65f02921ab9cd84f56a2823d33878413a3d61256b03557c",
+    "deploy/router/entrypoint.sh": "a0838b5a48d516b052d7e87a9f28e6e5112e987b5317d90816407aeb536a2664",
+    "deploy/router/supervisor.py": "7fcd9178e68b048ed5ab704f7b6c52a823101e4c5d04990377b8b4a25efc3407",
+    "deploy/router/supervisor_image.py": "63a89a7dc56cc545c718ad74efbade38799e8162792de7a056ee5fb41558a92a",
+    "scripts/deploy/build_image_context.py": "15868f3e3cf38fe638acc578eb76024fc35aedc41923a77f7be2c49ef534ddcd",
+    "scripts/deploy/build_sbox_bootstrap.py": "84b024a9ac20dca79d7c8ea3e47710408f507437453c48b2d9a813e6cf3a3d34",
+    "src/trader_safebox/bootstrap.py": "01597ef0f2e0362175befdb59461f15842e14ebb61d4eac38ad24569855de635",
+    "src/trader_safebox/data/MANIFEST.toml": "a732f0f70eea4ad170066ff14a21750daa4d2cbf3e548c09e2e664b4afe7e844",
+    "src/trader_safebox/sbx.py": "edbab3354224ebb99d0484cc00fe0698480f03d10873447b48e27dfd10eba3d9",
+    "tests/safebox/test_unrestored_root_runtime.py": "03364e8755056dbf9371deb959e1b6b3c5206e3fb68c12609feb2438f5a857c8",
+    "tests/unit/deploy/test_image_context.py": "081205616132d3d302b409a4562bd56e7deb822600334bd68aa72976e986408c",
+    "tests/unit/deploy/test_image_supervisor.py": "03d209545e6ef71930e5ae1774c23638ecd2926e8d0f25789c0662ab4bff1005",
+    "tests/unit/deploy/test_safebox_bootstrap_context.py": "6133e52e9db25a2d228625ce9aaf3daa7e502e339e940c6006d04602535685b9",
+    "tests/unit/deploy/test_safebox_role.py": "0ce9e8ec303a9735f46f99ce2d89482d78467364089f012eaf167f889f6aa2cc"
+  },
+  "package_review_sha256": "68363829fc3bee119ccb93018c1b472cf755ff1cc996905ef6e5823593be275b",
+  "findings": [
+    {
+      "id": "SBOX-PREPARE-ROLE-INHERITED-KEY-ENV",
+      "severity": "P2",
+      "path": "deploy/router/entrypoint.sh sbox branch before --prepare-role",
+      "issue": "After first builtin mountinfo read, the sbox branch executes external env --prepare-role BEFORE copying/unsetting TRADER_VAULT_KEY/TRADER_VAULT_KEY_NEXT. Although env -i supplies a clean exec environment to Python, the env executable itself initially inherits the original secret-bearing environment from PID1. This violates the existing no-key-in-child-environment contract; VPS branch already copies/unsets before external preparation.",
+      "required": "Retain actual mountinfo as first input. After that builtin observation, copy current/NEXT into nonexported shell variables and unset secret env names BEFORE the first external executable, including env --prepare-role. Keep Root PENDING preparation before FIFO handoff/child startup/mutable data, native mount remeasurement, bounded payload, and no logs/argv/key files. Add meaningful DATA sentinel observation at first external process boundary; preserve original old oracles."
+    },
+    {
+      "id": "ROLE-BOOTSTRAP-RECORD-CSV-01",
+      "severity": "P2",
+      "path": "scripts/deploy/build_sbox_bootstrap.py RECORD serialization",
+      "issue": "Accepted printable data paths may contain comma/quote; f-string RECORD rows are not CSV quoted and a,b.json gives four columns against existing three-column wheel record reader. Current literal repository filenames may be unaffected; no native image failure inferred.",
+      "required": "Use deterministic proper csv.writer serialization with fixed newline; ordinary filenames should retain equivalent records. Add admitted comma/quote pathname record/census controls using existing verifier; never relax record reader/hash/member checks."
+    }
+  ],
+  "preserved_strengths": [
+    "NativeRoot0 PENDING\u2192LIVE role record has owned directory/flock/canonical schema and native boot/PID/startticks/parent/namespace; wrappers fail closed on missing/unsafe/other role, identity-conditional retirement and quarantine on unretirable publication. Role marker grants no slot/vault authority.",
+    "Actual Root supervisor owned FIFO\u2192native1010/groups empty/caps0/NNP1 immutable installed SB bootstrap, bounded parser and explicit wipe/stop/reap paths; always original UNRESTORED maintenance, no private initialization/normal mode even when files exist.",
+    "Mountinfo observed before key/child/data side effects; missing mount stays UNRESTORED/maintenance, urgent mail unavailable debt explicit. Package/MF/final fa503 pin/source checker/actualIMAGE/native/init/slot debts explicitly held."
+  ],
+  "native_by_reviewer": false,
+  "source_adoption_or_phase_closed": false
+}

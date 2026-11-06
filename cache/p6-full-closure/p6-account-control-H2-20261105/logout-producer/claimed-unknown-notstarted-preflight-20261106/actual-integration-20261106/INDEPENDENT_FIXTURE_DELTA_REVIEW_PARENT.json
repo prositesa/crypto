@@ -1,0 +1,28 @@
+{
+  "status": "CLOSED0_BOUNDED_SOURCE_ONLY",
+  "reviewer": "p6_parent successor, nonauthor of Root fixture delta",
+  "head": "5e96797b1ebc02912d6a80b5c8ed3fa198845530",
+  "whole_test_sha256": "ca45fa1c3f4aa9c799ad5230821659d923071e84fb07a25b54b9ee6085280bd9",
+  "original_sha256": "580e4faa9ef13dfa4945b147342614d75d43780ca16ed2a16c156b73781ea1c9",
+  "inverse_bytes_exact": true,
+  "changed_function": [
+    "test_claimed_not_started_unknown_persists_debt_without_account_effects"
+  ],
+  "old_asserts_retained": 96,
+  "new_assertions": 2,
+  "production_pins_unchanged_current_git": {
+    "src/trader/sys/service/brain_account_operation.py": "661a49d94c49ae36cdbb6b5a02d79f5680e1dbfb9b259d1455b8f548e7b61030",
+    "src/trader/sys/service/brain_account_context.py": "c1f2203acd8f6e875bf914fac929a6dae3fdaad24e3c0d53e32387232d5dd22b",
+    "deploy/router/brain_account_operations.py": "fa50336be2ffec5de45458143d67af06946b4c3033f6bb9544eef315b3045459",
+    "src/trader_safebox/attestd/account_protocol.py": "16c62cf0c8d1bbdb26c5f6015f99264dd1c0588254bcb1301095d9d17b09a4d6",
+    "src/trader_domain/brain_wire.py": "123c73f3ce4b5b107743ceaa16a058bdfef645b25338bdcbb8ea8afc89a14c41"
+  },
+  "reason": "Actual owner.history->_lookup_history calls native contexts.check_operation_retired before returning retained metadata; original fixture left context and current admitted. Delta proves original refusal first, then uses actual public retire_operation(request, expected=pending.witness), whose implementation validates original PUBLISHED journal/request, held guarded inodes/flock, exact current witness and fsync. Only afterward checks native file absence and reads original unchanged history. No guard monkeypatch, private file deletion, new session, deadline/default/schema/result mutation.",
+  "preserved_oracles": [
+    "Original UNKNOWN/not-clean result and exact reasons EFFECT_UNKNOWN/ROOT_IO_REFUSED unchanged",
+    "All prior journal prefix/hash/record/result/book/outbox/noREMOVEretry/providerHELD/no-late-journal assertions retained exactly",
+    "Real journal/native guarded files; synthetic HUMAN/result DATA remains explicitly not native Root authority"
+  ],
+  "native": "No reviewer runs. Root reports failed2 now2PASS/removedtrue; outer qualification remains Root responsibility. No fullphase/Role/vault/factory acceptance.",
+  "findings": []
+}

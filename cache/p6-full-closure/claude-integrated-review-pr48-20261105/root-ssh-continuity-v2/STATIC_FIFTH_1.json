@@ -1,0 +1,15 @@
+{
+  "argv": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+    "check",
+    "deploy/router/supervisor.py",
+    "tests/unit/deploy/test_supervisor.py",
+    "deploy/router/supervisor_image.py",
+    "tests/unit/deploy/test_image_supervisor.py",
+    "tests/unit/deploy/test_entrypoint_static.py",
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py"
+  ],
+  "exit": 1,
+  "stdout": "import-outside-top-level: `import` should be at the top-level of a file\n    --> tests\\unit\\deploy\\test_supervisor.py:1259:5\n     |\n1257 | def _root_maintenance_native_case(directory: Path) -> None:\n1258 |     \"\"\"Actual Root FS/factory custody; no actual sshd/CLI or release acceptance.\"\"\"\n1259 |     from deploy.router import supervisor_image as image\n     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1260 |\n1261 |     assert os.geteuid() == 0\n     |\n\nFound 1 error.\n",
+  "stderr": ""
+}

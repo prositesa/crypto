@@ -1,0 +1,68 @@
+{
+ "label": "P6-ROOT-SSH-V3-NEW15-ARM",
+ "run": "run-0001",
+ "head": "unknown",
+ "failures": [
+  {
+   "id": "tests/unit/deploy/test_image_supervisor.py::test_product_data_or_pid_io_refusal_selects_only_maintenance[core-logs]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "b1967c9f6faf2915b28323b7c4e63b01c908b81cace7bcc5522bdfecca6b0cfa",
+   "lines": [
+    "E       AssertionError: assert 7 < 0",
+    "E        +  where 7 = <built-in method index of list object at 0x?>('keys-closed')",
+    "E        +    where <built-in method index of list object at 0x?> = ['directory-closed', 'pid-retired', 'pid-write', 'maintenance', 'listen', 'serve', 'closed', 'keys-closed', 'directory-closed', 'directory-closed', 'directory-closed', 'directory-closed'].index",
+    "E        +  and   0 = <built-in method index of list object at 0x?>('directory-closed')",
+    "E        +    where <built-in method index of list object at 0x?> = ['directory-closed', 'pid-retired', 'pid-write', 'maintenance', 'listen', 'serve', 'closed', 'keys-closed', 'directory-closed', 'directory-closed', 'directory-closed', 'directory-closed'].index"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_image_supervisor.py::test_product_data_or_pid_io_refusal_selects_only_maintenance[logs]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "5e150b0cf8cf048269bec5006f8f72a946307fd50c44d4130e6f788d32a506ab",
+   "lines": [
+    "E       AssertionError: assert 9 < 1",
+    "E        +  where 9 = <built-in method index of list object at 0x?>('keys-closed')",
+    "E        +    where <built-in method index of list object at 0x?> = ['unpersisted', 'directory-closed', 'directory-closed', 'pid-retired', 'pid-write', 'maintenance', 'listen', 'serve', 'closed', 'keys-closed', 'directory-closed', 'directory-closed', 'directory-closed'].index",
+    "E        +  and   1 = <built-in method index of list object at 0x?>('directory-closed')",
+    "E        +    where <built-in method index of list object at 0x?> = ['unpersisted', 'directory-closed', 'directory-closed', 'pid-retired', 'pid-write', 'maintenance', 'listen', 'serve', 'closed', 'keys-closed', 'directory-closed', 'directory-closed', 'directory-closed'].index"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_image_supervisor.py::test_product_data_or_pid_io_refusal_selects_only_maintenance[pid]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "9cc058a0b89c6d9f576b3f9072b0d5865deb1eee6269530d70d41327186459df",
+   "lines": [
+    "E       AssertionError: assert 10 < 0",
+    "E        +  where 10 = <built-in method index of list object at 0x?>('keys-closed')",
+    "E        +    where <built-in method index of list object at 0x?> = ['directory-closed', 'directory-closed', 'pid-retired', 'pid-write', 'pid-retired', 'maintenance', 'pid-unconfirmed', 'listen', 'serve', 'closed', 'keys-closed', 'directory-closed', 'directory-closed', 'directory-closed', 'directory-closed'].index",
+    "E        +  and   0 = <built-in method index of list object at 0x?>('directory-closed')",
+    "E        +    where <built-in method index of list object at 0x?> = ['directory-closed', 'directory-closed', 'pid-retired', 'pid-write', 'pid-retired', 'maintenance', 'pid-unconfirmed', 'listen', 'serve', 'closed', 'keys-closed', 'directory-closed', 'directory-closed', 'directory-closed', 'directory-closed'].index"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_supervisor.py::test_maintenance_factory_never_accepts_a_product_graph[core]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "82cb8760a4a01aaae83d23a1f2d56e4c7cfbb3ab3ff97f63bac27934edf1c2c4",
+   "lines": [
+    "E       AssertionError: Regex pattern did not match.",
+    "E         Expected regex: 'maintenance requires'",
+    "E         Actual message: 'sshd-first unique services required'"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_supervisor.py::test_maintenance_factory_never_accepts_a_product_graph[portal]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "82cb8760a4a01aaae83d23a1f2d56e4c7cfbb3ab3ff97f63bac27934edf1c2c4",
+   "lines": [
+    "E       AssertionError: Regex pattern did not match.",
+    "E         Expected regex: 'maintenance requires'",
+    "E         Actual message: 'sshd-first unique services required'"
+   ]
+  }
+ ]
+}

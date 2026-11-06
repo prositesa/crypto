@@ -1,0 +1,43 @@
+{
+  "claim_head": "aec6a82e36a8ffd004cba7d3b53b5d498657ab6d",
+  "base": "1f5be5b6b77b94aeb0dcfe52df4c94b8703fa30a",
+  "prod3_original_exact": true,
+  "testfiles": [
+    "tests/unit/deploy/test_brain_account_operation_lifecycle.py",
+    "tests/unit/brain/test_account_operation_wire.py",
+    "tests/unit/brain/test_account_operation_journal.py",
+    "tests/safebox/attestd/test_account_execution.py",
+    "tests/safebox/attestd/test_helper_client.py"
+  ],
+  "manifest_FILE_hash_changes_only": [
+    {
+      "path": "tests/safebox/attestd/test_helper_client.py",
+      "old": "db68d90f7ee4e7d0da058c248b23528af254b269d8da177de7b23ef3d4fb7c3a",
+      "new": "a7d0950ab3800e43b9316eeb42eef42511813ab0e04d107f5f69d41ea4548214"
+    },
+    {
+      "path": "tests/safebox/attestd/test_account_execution.py",
+      "old": "d24c6ce9f668f33f0e4ef1f224f658fb559faaeaa4b02492ea8b424d57be286b",
+      "new": "42237ae24160d52bd1cabff0f40e4a5ee7315c56a8d11c0fbcab43ae18c9663a"
+    }
+  ],
+  "selector": "tests/unit/brain/test_account_operation_wire.py::test_claimed_not_started_is_only_unknown_metadata",
+  "literal_params": [
+    [
+      "purpose",
+      [
+        "LOGOUT",
+        "REMOVE"
+      ]
+    ],
+    [
+      "reason",
+      [
+        "EFFECT_UNKNOWN",
+        "ROOT_IO_REFUSED"
+      ]
+    ]
+  ],
+  "expected_cases_from_literal_AST": 4,
+  "Root_native_factory": false
+}

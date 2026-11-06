@@ -1,0 +1,73 @@
+{
+  "state": "TERMINAL",
+  "before": [],
+  "head": "fe147204c33d61733ddfaaa0311531d556008cde",
+  "archive_sha256": "2203747f74766ac07f95560bcdfdcf9533d194995aecc215cd8b367a19457ee8",
+  "file_count": 2116,
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "index_before": "5dbb0770fb9179c0327bbef02160170ad0ddb737db1a645e13d5f2291bc05cc7",
+  "selectors": [
+    "tests/unit/service/test_app.py::test_locked_vault_keeps_public_hub_and_honest_health_alive",
+    "tests/unit/service/test_app.py::test_hub_start_failure_closes_runtime_store_and_vault",
+    "tests/unit/service/test_app.py::test_heartbeat_is_atomic_owned_and_records_both_clocks",
+    "tests/unit/service/test_app.py::test_e16_heartbeat_reports_unknown_protection_without_an_account",
+    "tests/unit/service/test_app.py::test_e16_heartbeat_carries_the_composed_protection_facts",
+    "tests/unit/service/test_app.py::test_heartbeat_refuses_unsafe_existing_target",
+    "tests/unit/service/test_app.py::test_heartbeat_refuses_replacement_and_removes_only_own_partial",
+    "tests/unit/service/test_app.py::test_cli_bad_arguments_are_config_refusals_without_echo",
+    "tests/unit/service/test_app.py::test_bad_bootstrap_closes_owned_descriptor",
+    "tests/unit/service/test_app.py::test_runtime_exception_is_75_and_never_prints_foreign_text",
+    "tests/unit/service/test_app.py::test_shutdown_timeout_still_closes_other_owned_resources",
+    "tests/unit/service/test_app.py::test_actual_public_factory_receives_same_settings_and_resolves_real_group",
+    "tests/unit/service/test_app.py::test_json_logs_use_the_existing_registered_custody_masker",
+    "tests/unit/service/test_app.py::test_heartbeat_directory_permission_change_refuses_before_replacing_record"
+  ],
+  "phase_accepted": false,
+  "source_projection": "ALL committed Git blobs and ALL physical frozen/worktree bytes; .git intentionally absent in snapshot, innerheadunknown is not native Git evidence",
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "exit": 0,
+  "after": [],
+  "index_after": "5dbb0770fb9179c0327bbef02160170ad0ddb737db1a645e13d5f2291bc05cc7",
+  "summary": {
+    "label": "P5-ENGINE-OLDAPP-AFFECTED-FE147-X86",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-11-06T08:23:21.709845+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 156592,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 59.8,
+        "tail": "{\"files\": 2116, \"directories\": 191, \"skipped\": 0}",
+        "files": 2116,
+        "directories": 191,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 3.4,
+        "tail": ""
+      },
+      "pytest-A": {
+        "exit": 0,
+        "seconds": 14.6,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 26
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "log_sha256": "14ec8e2f05d660fe4c9a183502a1c5a6dbc86b073db8ca34eb5f06d2ccd1f3fd",
+  "qualified": true
+}

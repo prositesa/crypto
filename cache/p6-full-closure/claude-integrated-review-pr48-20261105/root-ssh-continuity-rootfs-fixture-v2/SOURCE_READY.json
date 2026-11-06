@@ -1,0 +1,13 @@
+{
+  "status": "FROZEN_CACHE_FIXTURE_ONLY_PENDING_INDEPENDENT_REVIEW_NATIVE_UNRUN",
+  "claim": "d660a926d0ac872ece1c0a0d251f1e76240b86bd",
+  "path": "tests/unit/deploy/test_supervisor.py",
+  "original_sha256": "f3f0db512c730d817067f610413812ca7fe534382f30c3bf2e6038a577cf6535",
+  "candidate_sha256": "d9d22eecec1942982794abbb6264e4620e326a93cd82f0789a2be0a5398b3e6c",
+  "change": "Remove eagerly constructed invalid groups ServiceSpec from the two-case factory loop; construct the identical groups DATA under its own exact SupervisorError sshd groups refused context. Preserve valid malformed argv/cwd factory controls.",
+  "proof_sha256": "215900c41149ca3e57610b2a482370aa07fe75f7bc48f76b278c8d53a32967bb",
+  "static": "Ruff format/check and strict mypy whole1 GREEN",
+  "preservation": "All assertions exact; every other top-level AST including postcommit RootFS helper and main exact. No production/source-tree/native changes.",
+  "historical": "FIRST RootFS failed before group/postcommit completion; no production defect and no passed replay claimed. Ordinary failed5 ARM5PASS retained, not replayed.",
+  "next": "Independent IR then Root actual Git adoption and new R2 driver on exact committed source; do not rerun unchanged failing archive."
+}

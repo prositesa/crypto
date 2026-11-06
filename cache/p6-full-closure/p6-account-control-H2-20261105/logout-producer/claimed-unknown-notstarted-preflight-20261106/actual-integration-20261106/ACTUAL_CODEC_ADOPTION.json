@@ -1,0 +1,29 @@
+{
+  "head": "b2d5bfc453870fdf6502de4a525eae81f845228f",
+  "main": "4d158155fe596fca8d0575160cb9cff85c8a6be7",
+  "prod_pins": {
+    "deploy/router/brain_account_operations.py": "fa50336be2ffec5de45458143d67af06946b4c3033f6bb9544eef315b3045459",
+    "src/trader_safebox/attestd/account_protocol.py": "16c62cf0c8d1bbdb26c5f6015f99264dd1c0588254bcb1301095d9d17b09a4d6",
+    "src/trader_domain/brain_wire.py": "123c73f3ce4b5b107743ceaa16a058bdfef645b25338bdcbb8ea8afc89a14c41"
+  },
+  "manifest_onlychanges": [
+    {
+      "path": "src/trader_safebox/attestd/account_protocol.py",
+      "old": "3dba1982d2f7e759cd4b55ebbd15b9fd557a70b7b2786db12fbb161b691a9646",
+      "new": "16c62cf0c8d1bbdb26c5f6015f99264dd1c0588254bcb1301095d9d17b09a4d6"
+    }
+  ],
+  "imageoracle": "219054706e54e31437feda46bac43190cb67bcbb13da3b3952fc5c27d3f4d028",
+  "source_review": "54d638",
+  "pin_review": "342d563",
+  "selectors": [
+    "tests/unit/brain/test_account_operation_wire.py::test_claimed_not_started_is_only_unknown_metadata",
+    "tests/unit/brain/test_account_operation_wire.py::test_claimed_not_started_keeps_every_other_result_fence",
+    "tests/unit/brain/test_account_operation_journal.py::test_claimed_not_started_unknown_persists_debt_without_account_effects",
+    "tests/safebox/attestd/test_account_execution.py::test_claimed_not_started_codec_keeps_real_claim_but_no_completion_authority",
+    "tests/safebox/attestd/test_account_execution.py::test_claimed_not_started_codec_refuses_relaxed_neighbor_shapes",
+    "tests/safebox/attestd/test_account_execution.py::test_claimed_not_started_unknown_ack_keeps_provider_and_result_debt",
+    "tests/safebox/attestd/test_helper_client.py::test_claimed_not_started_ready_dispatch_data_never_mints_native_custody",
+    "tests/unit/deploy/test_image_context.py::test_account_modules_enter_exact_closed25_context_with_original_pins_and_wheels"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+ "label": "P6-CURRENT-FAILED-RUFF-CHECK-20261106",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-06T07:58:28.021267+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 89132,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 38.2,
+   "tail": "{\"files\": 2345, \"directories\": 192, \"skipped\": 0}",
+   "files": 2345,
+   "directories": 192,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 6.2,
+   "tail": ""
+  },
+  "ruff-check": {
+   "exit": 0,
+   "seconds": 0.6,
+   "tail": "All checks passed!"
+  }
+ }
+}

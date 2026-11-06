@@ -1,0 +1,377 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_account_operation_journal.py::test_restart_after_revocation_preserves_unknown_debt_without_replaying
+FFFF                                                                     [100%]
+=================================== FAILURES ===================================
+_ test_restart_after_revocation_preserves_unknown_debt_without_replaying[CANCELLED] _
+
+reason = 'CANCELLED'
+files = PosixPath('/scratch/basetemp/test_restart_after_revocation_0/synthetic-context-mount')
+tmp_path = PosixPath('/scratch/basetemp/test_restart_after_revocation_0')
+
+    @pytest.mark.parametrize("reason", ["CANCELLED", "DEADLINE", "SESSION_ENDED", "ACCOUNT_REVOKED"])
+    def test_restart_after_revocation_preserves_unknown_debt_without_replaying(
+        reason: str, files: Path, tmp_path: Path
+    ) -> None:
+        """Real journal and guarded files; synthetic HUMAN data is not Root admission."""
+        with owners(tmp_path) as (_base, clock, journal, runtime, _settings, _admin):
+            owner, pending, context_path, current_path = lifecycle_files_data(
+                files, clock, journal, runtime
+            )
+            request = pending.request
+            assert request is not None
+            owner.cancel(request.operation_id, reason)
+            original = journal.replay()[-1]
+            assert isinstance(original.record, AccountOperationRecordV1)
+            assert original.record.stage == "REVOKED"
+            assert original.record.reason == reason
+            assert original.record.context_retirement == "UNCONFIRMED"
+            assert not context_path.exists()
+            assert not current_path.exists()
+            before = tuple(entry.line() for entry in journal.replay())
+            before_outbox = tuple(runtime._outbox)
+            before_accounts = AccountBook.of(journal).digest()
+            recovered = operations.AccountOperationOwner(runtime, owner.contexts)
+>           recovered.recover()
+
+tests/unit/brain/test_account_operation_journal.py:662: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.sys.service.brain_account_operation.AccountOperationOwner object at 0x71913063fd90>
+
+    def recover(self) -> None:
+        """Retire real durable lifecycles before exposing the new native endpoint.
+    
+        Never adopt a protected DTO as a live lease, reissue RUN, delete history,
+        or certify cleanup. Terminal facts remain terminal; all unresolved work
+        becomes UNKNOWN, including a crash between journal and witness fsync.
+        """
+        entries = self._entries()
+        last: dict[str, JournalEntry] = {}
+        for entry in entries:
+            if isinstance(entry.record, AccountOperationRecordV1):
+                last[entry.record.operation_id] = entry
+        for original_entry in last.values():
+            record = cast("AccountOperationRecordV1", original_entry.record)
+            raw = self.contexts.read_operation_current(record.provider_id, record.account_id)
+            request = record.request
+            if raw is not None:
+                witness = cast("dict[str, object]", loads_strict(raw))
+                native = AccountOperationRequestV1.model_validate_json(
+                    canonical_bytes(witness["request"])
+                )
+                if native.operation_id == record.operation_id:
+                    request = native
+                else:
+                    other = last.get(native.operation_id)
+                    _need(other is not None and isinstance(other.record, AccountOperationRecordV1))
+                    if other is None or not isinstance(other.record, AccountOperationRecordV1):
+                        raise RuntimeRefusedError("ACCOUNT_CONTEXT_UNAVAILABLE")
+                    _need(
+                        (other.record.provider_id, other.record.account_id)
+                        == (record.provider_id, record.account_id)
+                    )
+            if request is not None:
+                # Native revocation is independent of journal health; never publish a
+                # made-up durable stage after a failed append.
+                self.contexts.retire_operation(request, expected=raw)
+                self.contexts.check_operation_retired(request)
+            if record.stage not in {"TERMINAL", "UNKNOWN"}:
+                self._journal.append(
+>                   AccountOperationRecordV1.model_validate(
+                        {
+                            **record.body(),
+                            "at_utc_ns": self._clock.now_utc_ns(),
+                            "stage": "UNKNOWN",
+                            "previous_operation_record_hash": original_entry.record_hash,
+                            "result": None,
+                        },
+                        strict=True,
+                    )
+                )
+E               pydantic_core._pydantic_core.ValidationError: 1 validation error for AccountOperationRecordV1
+E                 Value error, retirement fields only at revocation [type=value_error]
+E                   For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+src/trader/sys/service/brain_account_operation.py:1807: ValidationError
+_ test_restart_after_revocation_preserves_unknown_debt_without_replaying[DEADLINE] _
+
+reason = 'DEADLINE'
+files = PosixPath('/scratch/basetemp/test_restart_after_revocation_1/synthetic-context-mount')
+tmp_path = PosixPath('/scratch/basetemp/test_restart_after_revocation_1')
+
+    @pytest.mark.parametrize("reason", ["CANCELLED", "DEADLINE", "SESSION_ENDED", "ACCOUNT_REVOKED"])
+    def test_restart_after_revocation_preserves_unknown_debt_without_replaying(
+        reason: str, files: Path, tmp_path: Path
+    ) -> None:
+        """Real journal and guarded files; synthetic HUMAN data is not Root admission."""
+        with owners(tmp_path) as (_base, clock, journal, runtime, _settings, _admin):
+            owner, pending, context_path, current_path = lifecycle_files_data(
+                files, clock, journal, runtime
+            )
+            request = pending.request
+            assert request is not None
+            owner.cancel(request.operation_id, reason)
+            original = journal.replay()[-1]
+            assert isinstance(original.record, AccountOperationRecordV1)
+            assert original.record.stage == "REVOKED"
+            assert original.record.reason == reason
+            assert original.record.context_retirement == "UNCONFIRMED"
+            assert not context_path.exists()
+            assert not current_path.exists()
+            before = tuple(entry.line() for entry in journal.replay())
+            before_outbox = tuple(runtime._outbox)
+            before_accounts = AccountBook.of(journal).digest()
+            recovered = operations.AccountOperationOwner(runtime, owner.contexts)
+>           recovered.recover()
+
+tests/unit/brain/test_account_operation_journal.py:662: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.sys.service.brain_account_operation.AccountOperationOwner object at 0x719130360640>
+
+    def recover(self) -> None:
+        """Retire real durable lifecycles before exposing the new native endpoint.
+    
+        Never adopt a protected DTO as a live lease, reissue RUN, delete history,
+        or certify cleanup. Terminal facts remain terminal; all unresolved work
+        becomes UNKNOWN, including a crash between journal and witness fsync.
+        """
+        entries = self._entries()
+        last: dict[str, JournalEntry] = {}
+        for entry in entries:
+            if isinstance(entry.record, AccountOperationRecordV1):
+                last[entry.record.operation_id] = entry
+        for original_entry in last.values():
+            record = cast("AccountOperationRecordV1", original_entry.record)
+            raw = self.contexts.read_operation_current(record.provider_id, record.account_id)
+            request = record.request
+            if raw is not None:
+                witness = cast("dict[str, object]", loads_strict(raw))
+                native = AccountOperationRequestV1.model_validate_json(
+                    canonical_bytes(witness["request"])
+                )
+                if native.operation_id == record.operation_id:
+                    request = native
+                else:
+                    other = last.get(native.operation_id)
+                    _need(other is not None and isinstance(other.record, AccountOperationRecordV1))
+                    if other is None or not isinstance(other.record, AccountOperationRecordV1):
+                        raise RuntimeRefusedError("ACCOUNT_CONTEXT_UNAVAILABLE")
+                    _need(
+                        (other.record.provider_id, other.record.account_id)
+                        == (record.provider_id, record.account_id)
+                    )
+            if request is not None:
+                # Native revocation is independent of journal health; never publish a
+                # made-up durable stage after a failed append.
+                self.contexts.retire_operation(request, expected=raw)
+                self.contexts.check_operation_retired(request)
+            if record.stage not in {"TERMINAL", "UNKNOWN"}:
+                self._journal.append(
+>                   AccountOperationRecordV1.model_validate(
+                        {
+                            **record.body(),
+                            "at_utc_ns": self._clock.now_utc_ns(),
+                            "stage": "UNKNOWN",
+                            "previous_operation_record_hash": original_entry.record_hash,
+                            "result": None,
+                        },
+                        strict=True,
+                    )
+                )
+E               pydantic_core._pydantic_core.ValidationError: 1 validation error for AccountOperationRecordV1
+E                 Value error, retirement fields only at revocation [type=value_error]
+E                   For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+src/trader/sys/service/brain_account_operation.py:1807: ValidationError
+_ test_restart_after_revocation_preserves_unknown_debt_without_replaying[SESSION_ENDED] _
+
+reason = 'SESSION_ENDED'
+files = PosixPath('/scratch/basetemp/test_restart_after_revocation_2/synthetic-context-mount')
+tmp_path = PosixPath('/scratch/basetemp/test_restart_after_revocation_2')
+
+    @pytest.mark.parametrize("reason", ["CANCELLED", "DEADLINE", "SESSION_ENDED", "ACCOUNT_REVOKED"])
+    def test_restart_after_revocation_preserves_unknown_debt_without_replaying(
+        reason: str, files: Path, tmp_path: Path
+    ) -> None:
+        """Real journal and guarded files; synthetic HUMAN data is not Root admission."""
+        with owners(tmp_path) as (_base, clock, journal, runtime, _settings, _admin):
+            owner, pending, context_path, current_path = lifecycle_files_data(
+                files, clock, journal, runtime
+            )
+            request = pending.request
+            assert request is not None
+            owner.cancel(request.operation_id, reason)
+            original = journal.replay()[-1]
+            assert isinstance(original.record, AccountOperationRecordV1)
+            assert original.record.stage == "REVOKED"
+            assert original.record.reason == reason
+            assert original.record.context_retirement == "UNCONFIRMED"
+            assert not context_path.exists()
+            assert not current_path.exists()
+            before = tuple(entry.line() for entry in journal.replay())
+            before_outbox = tuple(runtime._outbox)
+            before_accounts = AccountBook.of(journal).digest()
+            recovered = operations.AccountOperationOwner(runtime, owner.contexts)
+>           recovered.recover()
+
+tests/unit/brain/test_account_operation_journal.py:662: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.sys.service.brain_account_operation.AccountOperationOwner object at 0x7191308804d0>
+
+    def recover(self) -> None:
+        """Retire real durable lifecycles before exposing the new native endpoint.
+    
+        Never adopt a protected DTO as a live lease, reissue RUN, delete history,
+        or certify cleanup. Terminal facts remain terminal; all unresolved work
+        becomes UNKNOWN, including a crash between journal and witness fsync.
+        """
+        entries = self._entries()
+        last: dict[str, JournalEntry] = {}
+        for entry in entries:
+            if isinstance(entry.record, AccountOperationRecordV1):
+                last[entry.record.operation_id] = entry
+        for original_entry in last.values():
+            record = cast("AccountOperationRecordV1", original_entry.record)
+            raw = self.contexts.read_operation_current(record.provider_id, record.account_id)
+            request = record.request
+            if raw is not None:
+                witness = cast("dict[str, object]", loads_strict(raw))
+                native = AccountOperationRequestV1.model_validate_json(
+                    canonical_bytes(witness["request"])
+                )
+                if native.operation_id == record.operation_id:
+                    request = native
+                else:
+                    other = last.get(native.operation_id)
+                    _need(other is not None and isinstance(other.record, AccountOperationRecordV1))
+                    if other is None or not isinstance(other.record, AccountOperationRecordV1):
+                        raise RuntimeRefusedError("ACCOUNT_CONTEXT_UNAVAILABLE")
+                    _need(
+                        (other.record.provider_id, other.record.account_id)
+                        == (record.provider_id, record.account_id)
+                    )
+            if request is not None:
+                # Native revocation is independent of journal health; never publish a
+                # made-up durable stage after a failed append.
+                self.contexts.retire_operation(request, expected=raw)
+                self.contexts.check_operation_retired(request)
+            if record.stage not in {"TERMINAL", "UNKNOWN"}:
+                self._journal.append(
+>                   AccountOperationRecordV1.model_validate(
+                        {
+                            **record.body(),
+                            "at_utc_ns": self._clock.now_utc_ns(),
+                            "stage": "UNKNOWN",
+                            "previous_operation_record_hash": original_entry.record_hash,
+                            "result": None,
+                        },
+                        strict=True,
+                    )
+                )
+E               pydantic_core._pydantic_core.ValidationError: 1 validation error for AccountOperationRecordV1
+E                 Value error, retirement fields only at revocation [type=value_error]
+E                   For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+src/trader/sys/service/brain_account_operation.py:1807: ValidationError
+_ test_restart_after_revocation_preserves_unknown_debt_without_replaying[ACCOUNT_REVOKED] _
+
+reason = 'ACCOUNT_REVOKED'
+files = PosixPath('/scratch/basetemp/test_restart_after_revocation_3/synthetic-context-mount')
+tmp_path = PosixPath('/scratch/basetemp/test_restart_after_revocation_3')
+
+    @pytest.mark.parametrize("reason", ["CANCELLED", "DEADLINE", "SESSION_ENDED", "ACCOUNT_REVOKED"])
+    def test_restart_after_revocation_preserves_unknown_debt_without_replaying(
+        reason: str, files: Path, tmp_path: Path
+    ) -> None:
+        """Real journal and guarded files; synthetic HUMAN data is not Root admission."""
+        with owners(tmp_path) as (_base, clock, journal, runtime, _settings, _admin):
+            owner, pending, context_path, current_path = lifecycle_files_data(
+                files, clock, journal, runtime
+            )
+            request = pending.request
+            assert request is not None
+            owner.cancel(request.operation_id, reason)
+            original = journal.replay()[-1]
+            assert isinstance(original.record, AccountOperationRecordV1)
+            assert original.record.stage == "REVOKED"
+            assert original.record.reason == reason
+            assert original.record.context_retirement == "UNCONFIRMED"
+            assert not context_path.exists()
+            assert not current_path.exists()
+            before = tuple(entry.line() for entry in journal.replay())
+            before_outbox = tuple(runtime._outbox)
+            before_accounts = AccountBook.of(journal).digest()
+            recovered = operations.AccountOperationOwner(runtime, owner.contexts)
+>           recovered.recover()
+
+tests/unit/brain/test_account_operation_journal.py:662: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.sys.service.brain_account_operation.AccountOperationOwner object at 0x7191303418c0>
+
+    def recover(self) -> None:
+        """Retire real durable lifecycles before exposing the new native endpoint.
+    
+        Never adopt a protected DTO as a live lease, reissue RUN, delete history,
+        or certify cleanup. Terminal facts remain terminal; all unresolved work
+        becomes UNKNOWN, including a crash between journal and witness fsync.
+        """
+        entries = self._entries()
+        last: dict[str, JournalEntry] = {}
+        for entry in entries:
+            if isinstance(entry.record, AccountOperationRecordV1):
+                last[entry.record.operation_id] = entry
+        for original_entry in last.values():
+            record = cast("AccountOperationRecordV1", original_entry.record)
+            raw = self.contexts.read_operation_current(record.provider_id, record.account_id)
+            request = record.request
+            if raw is not None:
+                witness = cast("dict[str, object]", loads_strict(raw))
+                native = AccountOperationRequestV1.model_validate_json(
+                    canonical_bytes(witness["request"])
+                )
+                if native.operation_id == record.operation_id:
+                    request = native
+                else:
+                    other = last.get(native.operation_id)
+                    _need(other is not None and isinstance(other.record, AccountOperationRecordV1))
+                    if other is None or not isinstance(other.record, AccountOperationRecordV1):
+                        raise RuntimeRefusedError("ACCOUNT_CONTEXT_UNAVAILABLE")
+                    _need(
+                        (other.record.provider_id, other.record.account_id)
+                        == (record.provider_id, record.account_id)
+                    )
+            if request is not None:
+                # Native revocation is independent of journal health; never publish a
+                # made-up durable stage after a failed append.
+                self.contexts.retire_operation(request, expected=raw)
+                self.contexts.check_operation_retired(request)
+            if record.stage not in {"TERMINAL", "UNKNOWN"}:
+                self._journal.append(
+>                   AccountOperationRecordV1.model_validate(
+                        {
+                            **record.body(),
+                            "at_utc_ns": self._clock.now_utc_ns(),
+                            "stage": "UNKNOWN",
+                            "previous_operation_record_hash": original_entry.record_hash,
+                            "result": None,
+                        },
+                        strict=True,
+                    )
+                )
+E               pydantic_core._pydantic_core.ValidationError: 1 validation error for AccountOperationRecordV1
+E                 Value error, retirement fields only at revocation [type=value_error]
+E                   For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+src/trader/sys/service/brain_account_operation.py:1807: ValidationError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_account_operation_journal.py::test_restart_after_revocation_preserves_unknown_debt_without_replaying[CANCELLED]
+FAILED tests/unit/brain/test_account_operation_journal.py::test_restart_after_revocation_preserves_unknown_debt_without_replaying[DEADLINE]
+FAILED tests/unit/brain/test_account_operation_journal.py::test_restart_after_revocation_preserves_unknown_debt_without_replaying[SESSION_ENDED]
+FAILED tests/unit/brain/test_account_operation_journal.py::test_restart_after_revocation_preserves_unknown_debt_without_replaying[ACCOUNT_REVOKED]
+4 failed in 8.59s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-06T05:21:55.700356+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 168468, "steps": {"snapshot": {"exit": 0, "seconds": 52.3, "tail": "{\"files\": 2309, \"directories\": 188, \"skipped\": 0}", "files": 2309, "directories": 188, "skipped": 0}, "install": {"exit": 0, "seconds": 3.2, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 11.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 4}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_account_operation_journal.py::test_restart_after_revocation_preserves_unknown_debt_without_replaying[CANCELLED]", "kind": "failed", "fingerprint": "201bf5734ddb32f66acd876d0c9990dd6fa5c93423c3191fe16528508608f590", "lines": ["E               pydantic_core._pydantic_core.ValidationError: 1 validation error for AccountOperationRecordV1", "E                 Value error, retirement fields only at revocation [type=value_error]", "E                   For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}, {"id": "tests/unit/brain/test_account_operation_journal.py::test_restart_after_revocation_preserves_unknown_debt_without_replaying[DEADLINE]", "kind": "failed", "fingerprint": "201bf5734ddb32f66acd876d0c9990dd6fa5c93423c3191fe16528508608f590", "lines": ["E               pydantic_core._pydantic_core.ValidationError: 1 validation error for AccountOperationRecordV1", "E                 Value error, retirement fields only at revocation [type=value_error]", "E                   For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}, {"id": "tests/unit/brain/test_account_operation_journal.py::test_restart_after_revocation_preserves_unknown_debt_without_replaying[SESSION_ENDED]", "kind": "failed", "fingerprint": "201bf5734ddb32f66acd876d0c9990dd6fa5c93423c3191fe16528508608f590", "lines": ["E               pydantic_core._pydantic_core.ValidationError: 1 validation error for AccountOperationRecordV1", "E                 Value error, retirement fields only at revocation [type=value_error]", "E                   For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}, {"id": "tests/unit/brain/test_account_operation_journal.py::test_restart_after_revocation_preserves_unknown_debt_without_replaying[ACCOUNT_REVOKED]", "kind": "failed", "fingerprint": "201bf5734ddb32f66acd876d0c9990dd6fa5c93423c3191fe16528508608f590", "lines": ["E               pydantic_core._pydantic_core.ValidationError: 1 validation error for AccountOperationRecordV1", "E                 Value error, retirement fields only at revocation [type=value_error]", "E                   For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}], "skips": {}, "skip_ids": {}}}}}

@@ -1,0 +1,42 @@
+[
+  {
+    "argv": [
+      "-m",
+      "ruff",
+      "check",
+      "scripts/linux_gate.py",
+      "scripts/linux_si9_root_control.py",
+      "tests/unit/scaffold/test_linux_gate_router.py",
+      "tests/unit/scaffold/test_linux_si9_root_control.py"
+    ],
+    "returncode": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "argv": [
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "scripts/linux_gate.py",
+      "scripts/linux_si9_root_control.py",
+      "tests/unit/scaffold/test_linux_gate_router.py",
+      "tests/unit/scaffold/test_linux_si9_root_control.py"
+    ],
+    "returncode": 0,
+    "output": "4 files already formatted\n"
+  },
+  {
+    "argv": [
+      "-m",
+      "mypy",
+      "--strict",
+      "scripts/linux_gate.py",
+      "scripts/linux_si9_root_control.py",
+      "tests/unit/scaffold/test_linux_gate_router.py",
+      "tests/unit/scaffold/test_linux_si9_root_control.py"
+    ],
+    "returncode": 0,
+    "output": "Success: no issues found in 4 source files\n"
+  }
+]

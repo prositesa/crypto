@@ -1,0 +1,96 @@
+{
+  "status": "READONLY_INPUT_AND_LITERAL_SELECTOR_QUALIFIED_NO_NATIVE",
+  "95": {
+    "head": "b890907020c7121d399dbff4f4eed2d1ac7a21ca",
+    "files": 2107,
+    "zip": "3a6fb28731d3ddcd54d2aa3564a2719b0566324fe81c81a60865d1fa8555d1d1"
+  },
+  "127": {
+    "head": "1356c8a941ca00a54945804ec3d42e103b6e01e9",
+    "files": 2111,
+    "zip": "c451e29f5036d89a996dc33079d649090658ce3b2a2fb2c789051f52448f2411"
+  },
+  "common_paths": 2107,
+  "changed_common": [
+    "docs/HANDOFF.md"
+  ],
+  "only127": [
+    "src/trader/sys/service/financial_owner.py",
+    "src/trader/sys/service/retained_job.py",
+    "tests/unit/service/test_financial_owner.py",
+    "tests/unit/service/test_retained_job.py"
+  ],
+  "only95": [],
+  "critical_matrix": {
+    "src/trader/store/writer_thread.py": {
+      "95_sha256": "f2220c640c3e935731ce78ac45b12288583648f1e4ca66f045ddf29a1221ee56",
+      "127_sha256": "f2220c640c3e935731ce78ac45b12288583648f1e4ca66f045ddf29a1221ee56",
+      "bytes_exact": true,
+      "AST_exact": true
+    },
+    "src/trader/store/__init__.py": {
+      "95_sha256": "3867e9596ef503cfb5de3fb61d77216525135c6b42dfef57f47b4f12d5ae31da",
+      "127_sha256": "3867e9596ef503cfb5de3fb61d77216525135c6b42dfef57f47b4f12d5ae31da",
+      "bytes_exact": true,
+      "AST_exact": true
+    },
+    "src/trader/store/connection.py": {
+      "95_sha256": "9afb2c6047e85165ad2d3a94f7fd70a369ec3707b7e1666eb999cfbbf22db68f",
+      "127_sha256": "9afb2c6047e85165ad2d3a94f7fd70a369ec3707b7e1666eb999cfbbf22db68f",
+      "bytes_exact": true,
+      "AST_exact": true
+    },
+    "src/trader/store/journal_db.py": {
+      "95_sha256": "b830f34faf0b43bcb6e16a703e7bbf667ec3931bd746fad2d643dd29b2008226",
+      "127_sha256": "b830f34faf0b43bcb6e16a703e7bbf667ec3931bd746fad2d643dd29b2008226",
+      "bytes_exact": true,
+      "AST_exact": true
+    },
+    "src/trader/store/migrate.py": {
+      "95_sha256": "3639c6704e5fdd79efeb01ee21f93629633229c0fe0db028a617eaeb1fa96bfd",
+      "127_sha256": "3639c6704e5fdd79efeb01ee21f93629633229c0fe0db028a617eaeb1fa96bfd",
+      "bytes_exact": true,
+      "AST_exact": true
+    },
+    "src/trader/store/audit_db.py": {
+      "95_sha256": "d0cd6a3100e8a5523a812dc96ac35555c92f99653a9987d2ec2c64f3b17e1df5",
+      "127_sha256": "d0cd6a3100e8a5523a812dc96ac35555c92f99653a9987d2ec2c64f3b17e1df5",
+      "bytes_exact": true,
+      "AST_exact": true
+    },
+    "src/trader/store/runtime.py": {
+      "95_sha256": "f1723706fdeaae1bfff32002ce7102182ac9414ae41bc9d22a913cb43de94609",
+      "127_sha256": "f1723706fdeaae1bfff32002ce7102182ac9414ae41bc9d22a913cb43de94609",
+      "bytes_exact": true,
+      "AST_exact": true
+    },
+    "src/trader/execution/oms.py": {
+      "95_sha256": "f74e6c37263e41739b07de68b22bb62f7dbbe6e4980f51f33e14eacb78094333",
+      "127_sha256": "f74e6c37263e41739b07de68b22bb62f7dbbe6e4980f51f33e14eacb78094333",
+      "bytes_exact": true,
+      "AST_exact": true
+    },
+    "tests/unit/execution/test_native_oms_outcome.py": {
+      "95_sha256": "09df673329a000e47966d783b3fe6b05c90b222c300b529d39e02d88854721b5",
+      "127_sha256": "09df673329a000e47966d783b3fe6b05c90b222c300b529d39e02d88854721b5",
+      "bytes_exact": true,
+      "AST_exact": true
+    },
+    "tests/unit/execution/test_reservations_handoff.py": {
+      "95_sha256": "bc8cf1986fc2d3e8f2b12e9d05aae72d1d7c4aaaed939282c4e3d66612175649",
+      "127_sha256": "bc8cf1986fc2d3e8f2b12e9d05aae72d1d7c4aaaed939282c4e3d66612175649",
+      "bytes_exact": true,
+      "AST_exact": true
+    }
+  },
+  "all_common_config_grants_package_locks": "Byte-exact via full frozen manifest matrix; only common diff HANDOFF. Four extra127 modules/tests are genuine new inputs, not implicitly behavior-equivalent.",
+  "selectors_A": [
+    "tests/unit/execution/test_native_oms_outcome.py::test_foreign_actual_writer_cannot_publish_prepared_native_order_outcome",
+    "tests/unit/service/test_retained_job.py::test_held_real_writer_keeps_one_original_job_after_caller_leaves_and_drains_before_release[25-10000-deadline-fill]"
+  ],
+  "selectors_B": [
+    "tests/unit/execution/test_native_oms_outcome.py::test_aggregate_terminal_cumulative_cannot_create_an_unwitnessed_fill"
+  ],
+  "closed_parameter_preflight": "Native retained_job literal decorator names/values/defaultids checked without imports/eval: unique(25,10000),deadline,fill -> exact25-10000-deadline-fill. No reservedrequest.",
+  "baseline_failures": "95A/B setupmark_sent hides innerclass;127A setupACK explicit CPython Future.result wait-timeout branch line456, before retained-job body. No diagnosis of callback/start/disk/load cause."
+}

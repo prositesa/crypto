@@ -1,0 +1,194 @@
+{
+  "status": "PRESERVED_OMS_RUNTIME_RECOVERED_CURRENT_API_COMPATIBLE_BUT_NOT_ASYNC_ENGINE_BINDING_NO_SOURCE_EDITS",
+  "current_B_branch": "1356c8a941ca00a54945804ec3d42e103b6e01e9",
+  "preserved_candidate": {
+    "READY": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-native-oms-runtime-20261104\\SOURCE_READY.json",
+    "READY_sha256": "d395ed848a4ca713755bf32a26f115305932d10775c07fce73c400f21960ae1b",
+    "source": {
+      "path": "src/trader/sys/service/oms_runtime.py",
+      "sha256": "d144d2c328e43a7781b900672b2b7f5459dd3d74c542b4b574ab89aeabfa74e3",
+      "lines": 139,
+      "actual_class": "OmsRuntime (not NativeOmsRuntime symbol)"
+    },
+    "WHOLEtest": {
+      "path": "tests/unit/service/test_oms_runtime.py",
+      "sha256": "c5c52db4876cb05ace9c5101c540fcb200891c51053583bac5d59b942a661ee4",
+      "lines": 226,
+      "cases": 10,
+      "executed": false
+    }
+  },
+  "current_original_input_matrix": {
+    "pyproject.toml": {
+      "old": "ce01fa674d0aaeaeabf70686ed79059981547f4b208a4de8b149c80662582ee6",
+      "current": "6fd99b224dc7cb64886a485b7beaa912754ee7809caae7ae9cf33024fec13efa",
+      "exact": false
+    },
+    "requirements.lock": {
+      "old": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+      "current": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+      "exact": true
+    },
+    "requirements-dev.lock": {
+      "old": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46",
+      "current": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46",
+      "exact": true
+    },
+    "src/trader/store/runtime.py": {
+      "old": "f1723706fdeaae1bfff32002ce7102182ac9414ae41bc9d22a913cb43de94609",
+      "current": "f1723706fdeaae1bfff32002ce7102182ac9414ae41bc9d22a913cb43de94609",
+      "exact": true
+    },
+    "src/trader/store/writer_thread.py": {
+      "old": "f2220c640c3e935731ce78ac45b12288583648f1e4ca66f045ddf29a1221ee56",
+      "current": "f2220c640c3e935731ce78ac45b12288583648f1e4ca66f045ddf29a1221ee56",
+      "exact": true
+    },
+    "src/trader/store/connection.py": {
+      "old": "9afb2c6047e85165ad2d3a94f7fd70a369ec3707b7e1666eb999cfbbf22db68f",
+      "current": "9afb2c6047e85165ad2d3a94f7fd70a369ec3707b7e1666eb999cfbbf22db68f",
+      "exact": true
+    },
+    "src/trader/store/journal_db.py": {
+      "old": "b830f34faf0b43bcb6e16a703e7bbf667ec3931bd746fad2d643dd29b2008226",
+      "current": "b830f34faf0b43bcb6e16a703e7bbf667ec3931bd746fad2d643dd29b2008226",
+      "exact": true
+    },
+    "src/trader/execution/oms.py": {
+      "old": "f74e6c37263e41739b07de68b22bb62f7dbbe6e4980f51f33e14eacb78094333",
+      "current": "f74e6c37263e41739b07de68b22bb62f7dbbe6e4980f51f33e14eacb78094333",
+      "exact": true
+    },
+    "src/trader/sys/service/oms_publication.py": {
+      "old": "cf5b4abfbe6ea7dd966e201868c8cdade1f5f28e50825e3476989f2d84cdacf2",
+      "current": "cf5b4abfbe6ea7dd966e201868c8cdade1f5f28e50825e3476989f2d84cdacf2",
+      "exact": true
+    },
+    "src/trader/sys/service/risk_wiring.py": {
+      "old": "e5299b766c87f9f2dc87b4e604a522e9ac08fdca61c4d8567e52956a26e5aa0f",
+      "current": "e5299b766c87f9f2dc87b4e604a522e9ac08fdca61c4d8567e52956a26e5aa0f",
+      "exact": true
+    },
+    "src/trader/risk/durable_repository.py": {
+      "old": "73c663c37792ef4124ac7740c95fb8a86e28e87a797566b4d0d9c2f44344567b",
+      "current": "73c663c37792ef4124ac7740c95fb8a86e28e87a797566b4d0d9c2f44344567b",
+      "exact": true
+    },
+    "src/trader/store/repos/risk_publication.py": {
+      "old": "07dd87807ec5b2d1746642cb785467bcccdda1e2a3a22b90ea1f457ac7448f05",
+      "current": "07dd87807ec5b2d1746642cb785467bcccdda1e2a3a22b90ea1f457ac7448f05",
+      "exact": true
+    },
+    "src/trader/execution/engine.py": {
+      "old": "64ab29f758f21ed6bf5503c3727e89173f56ee33541eaa8e2cecc4276fc64c58",
+      "current": "64ab29f758f21ed6bf5503c3727e89173f56ee33541eaa8e2cecc4276fc64c58",
+      "exact": true
+    },
+    "tests/unit/execution/test_native_oms_outcome.py": {
+      "old": "09df673329a000e47966d783b3fe6b05c90b222c300b529d39e02d88854721b5",
+      "current": "09df673329a000e47966d783b3fe6b05c90b222c300b529d39e02d88854721b5",
+      "exact": true
+    },
+    "tests/unit/execution/test_oms.py": {
+      "old": "ee4d3fd4509580f2048a6734a567f5845504f0d591511015f49254e523f79a0d",
+      "current": "ee4d3fd4509580f2048a6734a567f5845504f0d591511015f49254e523f79a0d",
+      "exact": true
+    },
+    "tests/unit/execution/test_reservations_handoff.py": {
+      "old": "bc8cf1986fc2d3e8f2b12e9d05aae72d1d7c4aaaed939282c4e3d66612175649",
+      "current": "bc8cf1986fc2d3e8f2b12e9d05aae72d1d7c4aaaed939282c4e3d66612175649",
+      "exact": true
+    },
+    "tests/unit/execution/test_oms_fills.py": {
+      "old": "80724d1791a147eebf5e37977e0ba657ee9d41108f7bb91ffbdde12efedb08ba",
+      "current": "80724d1791a147eebf5e37977e0ba657ee9d41108f7bb91ffbdde12efedb08ba",
+      "exact": true
+    }
+  },
+  "actual_B_A": {
+    "src/trader/sys/service/financial_owner.py": "54ff2169eb24281ffe9a5d9afbfe111e8f06f9a0a9ac46a0b62abe298ba0da24",
+    "src/trader/sys/service/retained_job.py": "aa9653dcb5e4003dc6490f8412e1d76f06e120b3f767a143e45d72a094a00cfb",
+    "tests/unit/service/test_financial_owner.py": "bd1acde3b9d7d5d58de68f37ed03867d322cd6dc53b683b72fd576333ceefea8"
+  },
+  "source_disposition": "Original native constructors/method signatures and pinned native fixtures remain compatible. New pure replay/cash/reservations inputs and pyproject differ from original candidate basis; new10 required rather than transferring old statics/native. Whole10 have NEVER run. No missingAPI witness is needed for first native10: use candidate2 with exact actualA/B/nativeStore inputs. Do not claim original2 is finite operational Engine adapter.",
+  "confirmed_gaps": [
+    {
+      "path": "oms_runtime.py:55-137",
+      "detail": "_check actual native writer verification synchronous; fill/outcome directly call NativeOmsPublication; close logical only, escaped native ports persist. Original139 does not use B or A."
+    },
+    {
+      "path": "src/trader/execution/engine.py:254-264,1136-1177",
+      "detail": "OrderAcknowledger/OutcomePublisher and _never_sent/_observed synchronous; direct calls from async submit/handoff/resume can block. Simply passing async FinancialOwner produces a coroutine instead of transition. No hidden inspect-isawaitable fallback or Task-to-fake-ACK."
+    },
+    {
+      "path": "src/trader/sys/service/app.py:169-207,365-438",
+      "detail": "Actual production_ports composes Store+public MarketWiring and AdminServerFactory only; no nativeRisk/EntryAdmission/ExecEngine/OMS/B factory. AsyncExitStack registers Store.close first and wraps whole aclose in shutdown timeout: adding cancelable B callback alone could still run Store.close after unfinished financial work."
+    },
+    {
+      "path": "retained_job.py:68-121",
+      "detail": "release_ready only drained callback and shutdown(wait=False) requested; not physical pool reap. A public owned reap primitive/service retained cleanup ownership needed, no private _pool.shutdown from arbitrary app callback."
+    }
+  ],
+  "minimum_cohesive_next_goal": {
+    "name": "Actual ExecEngine native async OMS consumer and owned Store-safe lifetime, reusing preserved OmsRuntime native construction and B original complete callbacks",
+    "must_do": [
+      "Preserve OmsRuntime native writer/Clock/repository/OMS/publication seal checks; move actual startup/native check off Core eventloop without moving Risk prepare/lease across task/thread. Exact native prepared receipt/commit remains original owner code.",
+      "Introduce explicitly awaited financial publication port in actual ExecEngine call chain (_never_sent/_observed and submit/handoff/resume callers). Use B for outcome/fill; ACK must use original OMS through a retained native callback too, not leave writer waits on eventloop. Preserve existing original sync test/port oracles through explicit reviewed API migration, not permissive coroutine-or-result guessing.",
+      "Carry one trusted SAMEClock operation deadline derived existing actual Settings/Engine timing/current durable context. send_by/latest_sign is handoff expiry, not automatically valid post-response settlement/recovery deadline; no now+constant/new default or refresh of original authority. Define public settlement budget owner before coding; resume has no caller deadline today.",
+      "Provide public exact-owned pool reap and retained cleanup task. Stop new work, retain timeout/cancelled callback, drain+reap physically before Store.close. If shutdown observation expires, keep Store/resources owned and held; do not let AsyncExitStack finally close them anyway. No rollback/retry/permission claim from completion.",
+      "Actual service runtime constructs SAME real Store/Clock/nativeRisk/EntryAdmission/OMS/B/Engine with already-owned genuine ports; actual consumer path invokes awaited port. Pure factory only called by tests is not complete production App binding. If missing real intake/plans/venue factories block this, keep explicit incomplete composition rather than invent DATA defaults."
+    ]
+  },
+  "minimum_claim_lease_for_complete_path": [
+    "NEW src/trader/sys/service/oms_runtime.py (reuse139 original, explicit async/native adapter evolution)",
+    "WHOLE NEW tests/unit/service/test_oms_runtime.py (reuse all226/10, append required async/causal controls)",
+    "src/trader/execution/engine.py + WHOLE tests/unit/execution/test_engine.py and exact additional existing Engine fixture modules revealed by port migration (must enumerate before claim, not blanket test lease)",
+    "src/trader/sys/service/retained_job.py + WHOLE tests/unit/service/test_retained_job.py public owned reap extension (parent92 owner coordination)",
+    "src/trader/sys/service/financial_owner.py + WHOLE tests/unit/service/test_financial_owner.py only complete adapter/reap API forwarding (parent127 held, do not edit running source)",
+    "src/trader/sys/service/app.py + WHOLE tests/unit/service/test_app.py actual context/lifetime composition, only after real nativeRisk/Engine input owner contract available"
+  ],
+  "exact_missing_inputs_before_source_claim": [
+    "Existing PR94 NativeEntryAdmission and PR101 Engine/Risk/Store rechecked-receipt repair are NOT on current actual B main. Reuse their saved reviewed actualsources and qualified receipts; Root must choose current accepted composition, not copy stale initial c206/cache or move native SAMEtask lease into A thread.",
+    "Actual production nativeRisk state/context restore source + IntentIntake/plan/occupancy/venue port construction is absent from current app. Preserve already-owned E17 candidates; do not invent approval, readiness flag, fake engine or sender.",
+    "Settlement/recovery deadline literal producer and public physical reap/retained cleanup contract need Root engineering disposition under proper source claims. Existing reportwait caps observation only and journalwait bounds writer observation; neither is a new authority or automatic recovery horizon."
+  ],
+  "what_first": {
+    "immediate_without_reimplementation": "Root preclaim actual candidate2 adoption against current A/B/main, qualify imports/AST, then FIRST exact10 native on public old APIs; this establishes native OMS binding/transaction behavior only, not Engine/B/lifetime acceptance. No old10GREEN exists to replay.",
+    "causal_for_async_extension": "After claim and frozen async design, append whole tests retaining original10: real blocked writer/native financial callback while eventloop timer progresses; caller cancel/expiry retains same original transaction; actual Engine outcome observed only after native commit; original SAMEtask prepare/recheck/prepared receipt maintained; close cancellation+physical pool reap precede real Store.close; changed owner/Clock/source and UNKNOWN controls zeroeffect. Use actual old API blocking witness, not missing-method/collectionfailure.",
+    "current127": "Full Tools5 GREEN; A/B still running unchanged1356. No new test/source/native actions by this preflight."
+  },
+  "no_source_or_test_execution": true,
+  "transitive_actual_risk_snapshot_comparison": {
+    "src/trader/risk/cash.py": {
+      "old_snapshot": "a1c83d2b48be4c037a21923ae192a96c41d521acdf716b813b70d329ea7bae83",
+      "current": "db93a1113465d70378e3702892a42813b1cae7700466b0ade4cfd01c140339a5",
+      "exact": false
+    },
+    "src/trader/risk/reservations.py": {
+      "old_snapshot": "ad25c67a4dfda868c12fb76a3ebca4f4375cf1f0bc4466dd503fd46a972f979a",
+      "current": "b251723f62455c28b7da0d16260e713ebdf016fbec4e80a78e0a861d5a813e97",
+      "exact": false
+    },
+    "src/trader/risk/durable_state.py": {
+      "old_snapshot": "496c273d3c1b7a8b31bef904e0d19e7379f17f6759adcd65a059d20ef490aef3",
+      "current": "c0cf16e043e3246d29f79d2f5cf9906e1f2490fb7e6d9c201647c89a25ad5e6c",
+      "exact": false
+    },
+    "src/trader_domain/risk_replay.py": {
+      "old_snapshot": "40de2eead5873b3bc49b05a6ac98020c5d64e002cbac58afb2532febedee26aa",
+      "current": "3cffb1f3904ef73c745a129d7ac586edeeae78a0dcd489e19336ea65d89e87f9",
+      "exact": false
+    }
+  },
+  "specific_Engine_fixture_migration_frontier": {
+    "sync_fake_ports_declared_in": [
+      "tests/unit/execution/test_engine.py:240/248",
+      "tests/unit/execution/e11_support.py:277/286",
+      "tests/unit/execution/test_execution_tools.py:178/185",
+      "tests/unit/execution/test_crash_points.py:104/112"
+    ],
+    "minimal_compatibility_choice": "A separately named explicit awaited financial port supplied by service can preserve existing synchronous Protocols/fakes and assertions without changing all old modules. Never probe arbitrary result isawaitable as authority or use optionalport to imply actualproductionfactory exists. Root must choose before exact lease; no broad existing-test rewrite requested.",
+    "root_prepared_lifetime": "EntryAdmission admit/commit remains SAME actual Task/thread/context; only complete synchronous OMS/financial callback offload permitted. Never offload enclosing Engine.submit/admission lease or reconstruct approval/receipt."
+  },
+  "narrowest_existing_Engine_B_effect_route": "Current ExecEngine has NO fill call: existing _never_sent/_observed use OutcomePublisher.outcome; ACK is separate OrderAcknowledger. Therefore immediate actual Engine->B goal should wire existing outcome/O2 settlement only, preserving existing inputs/outputs and transaction. Do not invent new Engine fill/event capability; B.fill is for actual stream/OMS consumer integration later. ACK/native check and physical lifecycle remain named blockers to any claim whole Engine is nonblocking, and must be included if complete operational lifetime is the chosen goal."
+}

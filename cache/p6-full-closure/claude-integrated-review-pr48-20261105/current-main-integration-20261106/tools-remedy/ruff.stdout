@@ -1,0 +1,19 @@
+unused-noqa: [*] Unused `noqa` directive (unused: `EXE001`)
+ --> deploy\router\supervisor_image.py:3:1
+  |
+1 | #!/usr/local/bin/python3 -I
+2 | # Standalone IMAGE source; Docker COPY supplies executable mode for ForceCommand.
+3 | # ruff: noqa: EXE001 -- Source snapshots are 0644; Docker COPY makes trader-release 0755.
+  | ^^^^^^^^^^^^^^^^^^^^
+4 | """L9 IMAGE composition for the frozen stdlib supervisor, never a release authority.
+  |
+help: Remove unused `noqa` directive
+  |
+2 | # Standalone IMAGE source; Docker COPY supplies executable mode for ForceCommand.
+  - # ruff: noqa: EXE001 -- Source snapshots are 0644; Docker COPY makes trader-release 0755.
+3 +
+4 | """L9 IMAGE composition for the frozen stdlib supervisor, never a release authority.
+  |
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

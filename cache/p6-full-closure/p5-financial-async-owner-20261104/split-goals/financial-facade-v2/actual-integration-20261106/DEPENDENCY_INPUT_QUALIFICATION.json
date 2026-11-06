@@ -1,0 +1,98 @@
+{
+  "head": "fb038aa30bbd97b5415397fe8cdfabab9b462770",
+  "parent95_exact_changed_files": {
+    "config/settings/defaults.export.toml": "a5ae7eca976b1a067f0cc50101e180533c3e0e4df5e70f30577a02643d0ea536",
+    "docs/GLOSSARY.md": "2d559e71b3ca382560ccf3d7acd5ff37fd673f1b150deb110ea27777605e811e",
+    "docs/evidence/step-1b/config-deferred-keys-and-bounds.md": "67fa07f0ace50ed6e80e26a2c4a7ea04790bd21488f165d77fe975105ac7b61e",
+    "src/trader/config/consistency.py": "d921869780b0c4d575ebdd50b6aaade5172327685829b352200ff9188ecfdc0a",
+    "src/trader/config/deferred.py": "83630e2cff6434b286195e524f7a1566d34fe5fa34787efd57094742e8bdd6a2",
+    "src/trader/config/keys.py": "91c2d2e8907025a976299581762ba3261231483515dbfff95a1bfded05d74c7f",
+    "src/trader/config/registry.py": "45eb3e047f21dc7930af4834e0e12b893f207fb1797fbc0bec89155ef25c3ec6",
+    "tests/unit/config/test_defaults.py": "75d94c88b9399ef963623860bbfd57c48eb5503ea50051c3b9a402aa15c7c31c",
+    "tests/unit/config/test_deferred_keys.py": "c7fc31cd3e916f40f9c9bcededbd1f77b44e11307890b62a90c2b5add3e12fdf",
+    "tests/unit/config/test_e11_control_keys.py": "ec5c1205ea212c8e028632f45cb4ffc882f1675f7d8870aac94f8b39287cfbf2",
+    "tests/unit/config/test_properties.py": "fbb754a4c4432fb1e49d50ad078a892c74d603defa226716297cb9dae67f5caa",
+    "tests/unit/config/test_protection_keys.py": "1fa6985d8c26d478106db1c72f202e2e1331588ae6e9d72d9925667219c2d091",
+    "tests/unit/config/test_registry.py": "ed096bfc185f57700bd677108716f07ca151980a8dee0d6c3fabaecc9584123b",
+    "tests/unit/config/test_report_wait_key.py": "2d7dee6040c31236d64b1ab4e34ac3d1e4ea39fef3ff5e2d9acf299c9db29d32",
+    "tests/unit/config/test_risk_keys.py": "55c312a1dddb9c83012e44d6be264c79ae55bf9b4bfb5d8dfc71a0196a88dda3"
+  },
+  "parent95_count": 15,
+  "retained_A_exact": true,
+  "all_critical_matrix": {
+    "src/trader/execution/oms.py": {
+      "current": "f74e6c37263e41739b07de68b22bb62f7dbbe6e4980f51f33e14eacb78094333",
+      "actual_main_held": true
+    },
+    "src/trader/sys/service/oms_publication.py": {
+      "current": "cf5b4abfbe6ea7dd966e201868c8cdade1f5f28e50825e3476989f2d84cdacf2",
+      "actual_main_held": true
+    },
+    "src/trader/sys/service/risk_wiring.py": {
+      "current": "e5299b766c87f9f2dc87b4e604a522e9ac08fdca61c4d8567e52956a26e5aa0f",
+      "actual_main_held": true
+    },
+    "src/trader/store/runtime.py": {
+      "current": "f1723706fdeaae1bfff32002ce7102182ac9414ae41bc9d22a913cb43de94609",
+      "actual_main_held": true
+    },
+    "src/trader/store/writer_thread.py": {
+      "current": "f2220c640c3e935731ce78ac45b12288583648f1e4ca66f045ddf29a1221ee56",
+      "actual_main_held": true
+    },
+    "src/trader/store/repos/risk_publication.py": {
+      "current": "07dd87807ec5b2d1746642cb785467bcccdda1e2a3a22b90ea1f457ac7448f05",
+      "actual_main_held": true
+    },
+    "src/trader/risk/durable_repository.py": {
+      "current": "73c663c37792ef4124ac7740c95fb8a86e28e87a797566b4d0d9c2f44344567b",
+      "actual_main_held": true
+    },
+    "src/trader/risk/durable_state.py": {
+      "current": "c0cf16e043e3246d29f79d2f5cf9906e1f2490fb7e6d9c201647c89a25ad5e6c",
+      "actual_main_held": true
+    },
+    "src/trader/risk/reservations.py": {
+      "current": "b251723f62455c28b7da0d16260e713ebdf016fbec4e80a78e0a861d5a813e97",
+      "actual_main_held": true
+    },
+    "src/trader/risk/cash.py": {
+      "current": "db93a1113465d70378e3702892a42813b1cae7700466b0ade4cfd01c140339a5",
+      "actual_main_held": true
+    },
+    "src/trader_domain/risk_replay.py": {
+      "current": "3cffb1f3904ef73c745a129d7ac586edeeae78a0dcd489e19336ea65d89e87f9",
+      "actual_main_held": true
+    },
+    "tests/unit/execution/test_native_oms_outcome.py": {
+      "current": "09df673329a000e47966d783b3fe6b05c90b222c300b529d39e02d88854721b5",
+      "actual_main_held": true
+    },
+    "tests/unit/service/test_app.py": {
+      "current": "9b4fbf089be1811596b134d9bbb71fb56454d5db35fbfff03534f0b30055b1bc",
+      "actual_main_held": true
+    },
+    "pyproject.toml": {
+      "current": "6fd99b224dc7cb64886a485b7beaa912754ee7809caae7ae9cf33024fec13efa",
+      "actual_main_held": true
+    },
+    "requirements.lock": {
+      "current": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+      "actual_main_held": true
+    },
+    "requirements-dev.lock": {
+      "current": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46",
+      "actual_main_held": true
+    },
+    "docs/spec/readme-answers.md": {
+      "current": "d9751582eec643501703f22757f5f1dbfc5585ed9a9d23f6f3c001ff8d10b769",
+      "actual_main_held": true
+    },
+    "docs/spec/RULES-PRECEDENCE.md": {
+      "current": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+      "actual_main_held": true
+    }
+  },
+  "semantics": "Actualmain newer Risk/cash/durable/replay/package/readme held; parent older readme deliberately not copied. Initial proof wrongly attempted olderparent readme equality and stopped, no mutation; actualmain comparison resolves correct input provenance.",
+  "scope": " config/settings/defaults.export.toml               |  22 ++\n docs/GLOSSARY.md                                   |   1 +\n docs/HANDOFF.md                                    |   8 +-\n .../step-1b/config-deferred-keys-and-bounds.md     |   8 -\n src/trader/config/consistency.py                   |  16 ++\n src/trader/config/deferred.py                      |  20 --\n src/trader/config/keys.py                          |  74 +++++++\n src/trader/config/registry.py                      |   7 +\n src/trader/sys/service/financial_owner.py          | 158 ++++++++++++++\n src/trader/sys/service/retained_job.py             | 128 ++++++++++++\n tests/unit/config/test_defaults.py                 |   3 +\n tests/unit/config/test_deferred_keys.py            |   2 +-\n tests/unit/config/test_e11_control_keys.py         | 152 ++++++++++++++\n tests/unit/config/test_properties.py               |  11 +\n tests/unit/config/test_protection_keys.py          |   3 +-\n tests/unit/config/test_registry.py                 |   7 +-\n tests/unit/config/test_report_wait_key.py          |  38 ++++\n tests/unit/config/test_risk_keys.py                |   5 +-\n tests/unit/service/test_financial_owner.py         | 228 +++++++++++++++++++++\n tests/unit/service/test_retained_job.py            | 181 ++++++++++++++++\n 20 files changed, 1034 insertions(+), 38 deletions(-)\n"
+}

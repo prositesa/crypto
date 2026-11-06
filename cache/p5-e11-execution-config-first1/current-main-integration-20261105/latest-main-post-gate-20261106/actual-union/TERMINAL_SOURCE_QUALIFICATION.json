@@ -1,0 +1,98 @@
+{
+  "status": "ACTUAL_CURRENT_UNION_WHOLEGATE_RED_SOURCE_HELD",
+  "source": "b890907020c7121d399dbff4f4eed2d1ac7a21ca",
+  "tracked_git_files": 2107,
+  "archive_sha256": "3a6fb28731d3ddcd54d2aa3564a2719b0566324fe81c81a60865d1fa8555d1d1",
+  "physical_git_frozen_archive_before_after": {
+    "returncode": 1,
+    "command": [
+      "C:/Python314/python.exe",
+      "-I",
+      "-B",
+      "scripts/linux_gate.py",
+      "gate",
+      "--label",
+      "P5-E11-TRAIN1-UNION-FULL-20261106"
+    ],
+    "before": {
+      "head": "b890907020c7121d399dbff4f4eed2d1ac7a21ca",
+      "archive_sha256": "3a6fb28731d3ddcd54d2aa3564a2719b0566324fe81c81a60865d1fa8555d1d1",
+      "files": 2107,
+      "status": "HELD"
+    },
+    "after": {
+      "head": "b890907020c7121d399dbff4f4eed2d1ac7a21ca",
+      "archive_sha256": "3a6fb28731d3ddcd54d2aa3564a2719b0566324fe81c81a60865d1fa8555d1d1",
+      "files": 2107,
+      "status": "HELD"
+    },
+    "raw_sha256": "38c74382b58db401c6b4534187229c89ce5cdd5834add8094d04ee37caad534c"
+  },
+  "own15pins_exact": {
+    "config/settings/defaults.export.toml": "a5ae7eca976b1a067f0cc50101e180533c3e0e4df5e70f30577a02643d0ea536",
+    "docs/GLOSSARY.md": "2d559e71b3ca382560ccf3d7acd5ff37fd673f1b150deb110ea27777605e811e",
+    "docs/evidence/step-1b/config-deferred-keys-and-bounds.md": "67fa07f0ace50ed6e80e26a2c4a7ea04790bd21488f165d77fe975105ac7b61e",
+    "src/trader/config/consistency.py": "d921869780b0c4d575ebdd50b6aaade5172327685829b352200ff9188ecfdc0a",
+    "src/trader/config/deferred.py": "83630e2cff6434b286195e524f7a1566d34fe5fa34787efd57094742e8bdd6a2",
+    "src/trader/config/keys.py": "91c2d2e8907025a976299581762ba3261231483515dbfff95a1bfded05d74c7f",
+    "src/trader/config/registry.py": "45eb3e047f21dc7930af4834e0e12b893f207fb1797fbc0bec89155ef25c3ec6",
+    "tests/unit/config/test_defaults.py": "75d94c88b9399ef963623860bbfd57c48eb5503ea50051c3b9a402aa15c7c31c",
+    "tests/unit/config/test_deferred_keys.py": "c7fc31cd3e916f40f9c9bcededbd1f77b44e11307890b62a90c2b5add3e12fdf",
+    "tests/unit/config/test_e11_control_keys.py": "ec5c1205ea212c8e028632f45cb4ffc882f1675f7d8870aac94f8b39287cfbf2",
+    "tests/unit/config/test_properties.py": "fbb754a4c4432fb1e49d50ad078a892c74d603defa226716297cb9dae67f5caa",
+    "tests/unit/config/test_protection_keys.py": "1fa6985d8c26d478106db1c72f202e2e1331588ae6e9d72d9925667219c2d091",
+    "tests/unit/config/test_registry.py": "ed096bfc185f57700bd677108716f07ca151980a8dee0d6c3fabaecc9584123b",
+    "tests/unit/config/test_report_wait_key.py": "2d7dee6040c31236d64b1ab4e34ac3d1e4ea39fef3ff5e2d9acf299c9db29d32",
+    "tests/unit/config/test_risk_keys.py": "55c312a1dddb9c83012e44d6be264c79ae55bf9b4bfb5d8dfc71a0196a88dda3"
+  },
+  "Tools": "GREEN",
+  "counts": {
+    "pytest-B": {
+      "failed": 1,
+      "passed": 48650,
+      "skipped": 1
+    },
+    "pytest-A": {
+      "failed": 1,
+      "passed": 48650,
+      "skipped": 1
+    }
+  },
+  "failures": [
+    {
+      "id": "tests/unit/execution/test_native_oms_outcome.py::test_aggregate_terminal_cumulative_cannot_create_an_unwitnessed_fill",
+      "kind": "failed",
+      "leg": "B",
+      "fingerprint": "17c43ab4c814de78170380dd0b2e072793fa86fc587002a2c8d97ff86b3ad948",
+      "lines": [
+        "E           trader_domain.exec_journal.SinkFailureError: DB_WRITE_FAILED"
+      ]
+    },
+    {
+      "id": "tests/unit/execution/test_native_oms_outcome.py::test_foreign_actual_writer_cannot_publish_prepared_native_order_outcome",
+      "kind": "failed",
+      "leg": "A",
+      "fingerprint": "17c43ab4c814de78170380dd0b2e072793fa86fc587002a2c8d97ff86b3ad948",
+      "lines": [
+        "E           trader_domain.exec_journal.SinkFailureError: DB_WRITE_FAILED"
+      ]
+    }
+  ],
+  "source_snapshot_boundary": {
+    "native_snapshot_files_each": 2108,
+    "tracked_git_archive_files": 2107,
+    "extra": "Physical registered-worktree .git pointer marker copied by official snapshot, not product source. Inner observed head unknown preserved. External HEAD/index/full tracked physical/frozen/ZIP guards bind actual source.",
+    "git_pointer_sha256_after_terminal": "f85aded40ebb7d37f8ae72f65f815662f521ed42f4d90e6c3a2f645c7be67b2d"
+  },
+  "official_originals": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-e11-execution-config-first1\\current-main-integration-20261105\\latest-main-post-gate-20261106\\actual-union\\full-official-originals",
+  "artifacts": {
+    "failures.json": "6873410716438d74e749dd5d92046fd1049cff8c71e7871240ba8d0b10daabd8",
+    "observed-results.json": "e18b63154299632ed9924328e44c472089e37641074aef21e35256c081c135a5",
+    "pytest-A.log": "a8a79519fbb29d50bc56eca1ab550e4e26e8df1db9ee0df18ee4f491a16103bb",
+    "pytest-B.log": "3455e47b4f1621090dcecab5ed9ad4c842dc6c74a5a4d06b511682ad850de0ad",
+    "summary.json": "cfdada4035a58e7ec8e5dbcc044adedc614edb77c5a7bc1d2b4e304ed0752550",
+    "tools.log": "9ea8ce7939e1cdad1a1759cff72f2a5c533262b30b99d845b9a2e453f08d31c3"
+  },
+  "raw_sha256": "38c74382b58db401c6b4534187229c89ce5cdd5834add8094d04ee37caad534c",
+  "acceptance": "RED preserved. Prior fc356 wholeGREEN remains bounded only to its old inputs; no currentwholeGREEN or merge. No replay/cause claim."
+}

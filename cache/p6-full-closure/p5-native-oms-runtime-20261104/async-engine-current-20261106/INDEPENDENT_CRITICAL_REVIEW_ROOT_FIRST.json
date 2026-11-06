@@ -1,0 +1,24 @@
+{
+  "status": "OPEN_1_P2_SOURCE_REVIEW_IN_PROGRESS",
+  "reviewer": "Root01a187fc / win-naji; nonauthor",
+  "source": "2bfe17b57363f4b1791e43c21e45f35f3cc7ceff",
+  "source_ready_sha256": "9a62637f10753b37aa4a18f6b81ddf493b3b9543b8c5b203c165b0c31e5079c8",
+  "source_pins": {
+    "src/trader/sys/service/app.py": "a29d00cfd1e435c95905da0bcd8f390411e5379231bf162413526ed91fd793c7",
+    "src/trader/sys/service/oms_runtime.py": "7e92d3371967be841e86b47dc982ad5998542153ab4f0b11b827e65006325e3a",
+    "src/trader/execution/engine.py": "32c6c9ef42baf8f1c251a7b9e5e7e1cc4cf283b5fa5732c657287673e5cb71bb",
+    "src/trader/sys/service/retained_job.py": "0c355f7bb064c5d2799d66a4b6bf8594e1951880c84dfc280b7769ae0a1aadb3"
+  },
+  "findings": [
+    {
+      "id": "ASYNC-RESOURCE-VAULT-CLOSE-ON-STORE-FAILURE",
+      "severity": "P2",
+      "path": "src/trader/sys/service/app.py:_ResourceClose._run",
+      "issue": "After actual borrower pools are reaped, Store.close is awaited without independent finally around vault.close. If Store.close raises, vault.close is skipped. Old two AsyncExitStack callbacks attempted vault.close even if Store.close raised; this changes existing resource retirement on an actual supported failure path. Resource task remains retained but already terminal, so another close only reobserves failure and never closes vault.",
+      "required": "After disposal_ready is genuinely established, attempt Store close and independently attempt vault retirement even on Store-close error, while retaining both failures and truthful closed/disposal status. Preserve original no-Store-disposal while borrowers alive. Add a meaningful Store-close-failure oracle requiring vault retirement/no exception loss; original tests unchanged."
+    }
+  ],
+  "additional_review": "Actual native constructor/financial callbacks offloop, SAMEtask admission preserved, retained user scopes before physical joins and borrowed Store guard reviewed; genuine E2 persisted OrderRecord/factory absence remains operational dependency. Full delta review not yet closed.",
+  "native_test_of_finding": "UNRUN; exact source control-flow finding, author frozen run may finish before repair",
+  "phase_closed": false
+}

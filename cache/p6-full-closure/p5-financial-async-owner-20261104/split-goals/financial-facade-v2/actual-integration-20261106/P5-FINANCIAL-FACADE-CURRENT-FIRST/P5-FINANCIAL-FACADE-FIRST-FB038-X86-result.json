@@ -1,0 +1,80 @@
+{
+  "head": "fb038aa30bbd97b5415397fe8cdfabab9b462770",
+  "archive_sha256": "cfffc376855c917c4b17223fc0aa8aae0ec7b4810f5b0faeb418acad3d03c0d8",
+  "file_count": 2111,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P5-FINANCIAL-FACADE-FIRST-FB038-X86",
+  "leg": "A",
+  "selectors": [
+    "tests/unit/service/test_financial_owner.py::test_refusal_has_no_effect_and_retains_native_error_or_expired_admission_semantics",
+    "tests/unit/service/test_financial_owner.py::test_job_expiring_before_worker_start_never_calls_original_publication",
+    "tests/unit/service/test_financial_owner.py::test_facade_refuses_actual_foreign_native_owner_without_any_financial_effect"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-financial-async-owner-20261104\\split-goals\\financial-facade-v2\\actual-integration-20261106\\P5-FINANCIAL-FACADE-CURRENT-FIRST\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "P5-FINANCIAL-FACADE-FIRST-FB038-X86",
+    "--",
+    "tests/unit/service/test_financial_owner.py::test_refusal_has_no_effect_and_retains_native_error_or_expired_admission_semantics",
+    "tests/unit/service/test_financial_owner.py::test_job_expiring_before_worker_start_never_calls_original_publication",
+    "tests/unit/service/test_financial_owner.py::test_facade_refuses_actual_foreign_native_owner_without_any_financial_effect"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 85.22766450000927,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P5-FINANCIAL-FACADE-FIRST-FB038-X86",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-11-06T05:19:18.627893+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 158240,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 34.6,
+        "tail": "{\"files\": 2111, \"directories\": 191, \"skipped\": 0}",
+        "files": 2111,
+        "directories": 191,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.9,
+        "tail": ""
+      },
+      "pytest-A": {
+        "exit": 0,
+        "seconds": 40.2,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 7
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "5a9e2459cce25922adb68eaf4aa7ddbce3ae12c9db7fdcd7696e73839b39b728"
+}

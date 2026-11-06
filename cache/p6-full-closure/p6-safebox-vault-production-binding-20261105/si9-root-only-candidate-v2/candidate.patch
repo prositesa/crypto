@@ -1,0 +1,992 @@
+--- a/src/trader_safebox/sbx.py
++++ b/src/trader_safebox/sbx.py
+@@ -677,6 +677,65 @@
+     return EXIT_OK
+ 
+ 
++class _MaintenanceEvents:
++    """Bounded non-durable diagnostics, never ledger/audit/mail or readiness."""
++
++    def __init__(self) -> None:
++        self.observed = 0
++
++    def record(self, kind: str, fields: Mapping[str, str | int]) -> None:  # noqa: ARG002 -- Protocol names retained; untrusted fields are deliberately not retained.
++        # Neither peer fields nor arbitrary handler data are retained.
++        self.observed = min(self.observed + 1, 32)
++
++
++def serve_unrestored(layout: Layout, *, clock: Clock, stop: threading.Event) -> int:
++    """Run only the native root listener; leave every private state byte alone."""
++    root = Path(layout.root_address)
++    if (
++        not layout.local_run.is_absolute()
++        or not layout.local_run.is_dir()
++        or layout.local_run.is_symlink()
++        or root.parent != layout.local_run
++        or root.name != "root.sock"
++    ):
++        return 78
++    listener = Listener(
++        ROOT_SOCKET,
++        layout.root_address,
++        handler=serve_root({}, clock),
++        events=_MaintenanceEvents(),
++        clock=clock,
++        mode=ROOT_MODE,
++    )
++    try:
++        listener.start_root_maintenance(clock)
++        _write_status(layout, "UNRESTORED", clock)
++        while not stop.wait(FLUSH_EVERY_S):
++            listener.refusals.flush()
++            _write_status(layout, "UNRESTORED", clock)
++    finally:
++        listener.stop()
++    return 78
++
++
++def _unrestored_main(layout: Layout, clock: Clock) -> int:
++    resource.setrlimit(resource.RLIMIT_NOFILE, (selftest.NOFILE, selftest.NOFILE))
++    sys.setswitchinterval(SWITCH_INTERVAL_S)
++    threading.stack_size(THREAD_STACK_BYTES)
++    stop = threading.Event()
++
++    def terminate(_signum: int, _frame: FrameType | None) -> None:
++        stop.set()
++
++    previous_term = signal.signal(signal.SIGTERM, terminate)
++    previous_int = signal.signal(signal.SIGINT, terminate)
++    try:
++        return serve_unrestored(layout, clock=clock, stop=stop)
++    finally:
++        signal.signal(signal.SIGTERM, previous_term)
++        signal.signal(signal.SIGINT, previous_int)
++
++
+ def main(argv: Sequence[str] | None = None) -> int:
+     """The closed command line: exactly one of COMMANDS, no other argument."""
+     args = list(sys.argv[1:] if argv is None else argv)
+@@ -697,7 +756,7 @@
+         observe_existing_ledger(layout.state / "sbox.db")
+     except LedgerError:
+         sys.stderr.write("SBOX_STARTUP_UNRESTORED\n")
+-        return 78
++        return _unrestored_main(layout, clock)
+ 
+     resource.setrlimit(resource.RLIMIT_NOFILE, (selftest.NOFILE, selftest.NOFILE))
+     sys.setswitchinterval(SWITCH_INTERVAL_S)
+--- a/src/trader_safebox/gate/server.py
++++ b/src/trader_safebox/gate/server.py
+@@ -23,6 +23,8 @@
+ A refusal at steps 1-4 sends zero bytes and writes no journal row.
+ """
+ 
++import fcntl
++import os
+ import socket
+ import stat
+ import struct
+@@ -827,6 +829,205 @@
+     return listener
+ 
+ 
++_MAINTENANCE_ROOT_MODE: Final = 0o700
++_MAINTENANCE_LOCK_MODE: Final = 0o600
++
++
++class _MaintenanceRootOwner:
++    """Exclusive runtime metadata and retained native socket inode, never authority."""
++
++    def __init__(self, address: str) -> None:
++        self.path = Path(address)
++        self.directory = -1
++        self.lock = -1
++        self.node = -1
++        self.listener: socket.socket | None = None
++        self._parent: tuple[int, ...] | None = None
++        self._lock_identity: tuple[int, ...] | None = None
++        self._node_identity: tuple[int, ...] | None = None
++        self._confirmed = False
++        self._closed = False
++        self._state = threading.Lock()
++
++    @staticmethod
++    def _identity(info: os.stat_result) -> tuple[int, ...]:
++        return (info.st_dev, info.st_ino, info.st_mode, info.st_uid, info.st_gid, info.st_nlink)
++
++    def _check(self) -> None:
++        if self.directory < 0 or self.lock < 0:
++            raise ServerError("maintenance owner unavailable")
++        parent = self.path.parent.lstat()
++        held = os.fstat(self.directory)
++        if (
++            self._identity(parent)[:5] != self._parent
++            or self._identity(held)[:5] != self._parent
++            or self.path.parent.resolve(strict=True) != self.path.parent
++            or self._identity(os.fstat(self.lock)) != self._lock_identity
++            or self._identity(
++                os.stat(".root-maintenance.lock", dir_fd=self.directory, follow_symlinks=False)
++            )
++            != self._lock_identity
++        ):
++            raise ServerError("maintenance runtime identity changed")
++
++    def _leaf_matches(self) -> bool:
++        try:
++            current = os.stat(self.path.name, dir_fd=self.directory, follow_symlinks=False)
++        except FileNotFoundError:
++            return False
++        return (
++            self.node >= 0
++            and self._identity(current) == self._node_identity
++            and self._identity(os.fstat(self.node)) == self._node_identity
++        )
++
++    def _retire_stale(self, address: str) -> None:
++        try:
++            before = os.stat(self.path.name, dir_fd=self.directory, follow_symlinks=False)
++        except FileNotFoundError:
++            return
++        if (
++            not stat.S_ISSOCK(before.st_mode)
++            or before.st_uid != os.geteuid()
++            or before.st_nlink != 1
++        ):
++            raise ServerError("the socket path holds a foreign entry")
++        stale = os.open(
++            self.path.name, os.O_PATH | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=self.directory
++        )
++        try:
++            if self._identity(os.fstat(stale)) != self._identity(before):
++                raise ServerError("maintenance stale identity changed")
++            with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as probe:
++                probe.settimeout(ACCEPT_POLL_S)
++                try:
++                    probe.connect(address)
++                except ConnectionRefusedError:
++                    self._check()
++                    after = os.stat(self.path.name, dir_fd=self.directory, follow_symlinks=False)
++                    if self._identity(after) != self._identity(before) or self._identity(
++                        os.fstat(stale)
++                    ) != self._identity(before):
++                        raise ServerError("maintenance stale identity changed") from None
++                    os.unlink(self.path.name, dir_fd=self.directory)
++                else:
++                    raise ServerError("maintenance socket is live")
++        finally:
++            os.close(stale)
++
++    def _prove_native_bind(self, address: str) -> None:
++        if self.listener is None:
++            raise ServerError("maintenance bound socket unavailable")
++        # Native connection correlation proves this pathname reaches OUR bound FD.
++        # The probe never enters admission, a handler, or any privileged verb.
++        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as probe:
++            probe.settimeout(ACCEPT_POLL_S)
++            peer_name = b"\0sbox-owner-" + os.urandom(16).hex().encode("ascii")
++            probe.bind(peer_name)
++            self._check()
++            probe.connect(address)
++            accepted, _ = self.listener.accept()
++            with accepted:
++                credentials = _CREDENTIALS.unpack(
++                    accepted.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, _CREDENTIALS.size)
++                )
++                if accepted.getpeername() != peer_name or credentials[:2] != (
++                    os.getpid(),
++                    os.geteuid(),
++                ):
++                    raise ServerError("maintenance native bind proof refused")
++        self._check()
++        if not self._leaf_matches():
++            raise ServerError("maintenance bound pathname changed")
++        # O_PATH retains the proven inode even if another path replaces it.
++        Path(f"/proc/self/fd/{self.node}").chmod(_MAINTENANCE_ROOT_MODE)
++        self._node_identity = self._identity(os.fstat(self.node))
++        if not self._leaf_matches():
++            raise ServerError("maintenance bound pathname changed")
++        self._confirmed = True
++
++    def open(self) -> socket.socket:
++        with self._state:
++            if self._closed or self.listener is not None:
++                raise ServerError("maintenance owner already used")
++            parent = self.path.parent
++            if parent.resolve(strict=True) != parent:
++                raise ServerError("maintenance runtime path refused")
++            self.directory = os.open(
++                parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
++            )
++            info = os.fstat(self.directory)
++            if (
++                not stat.S_ISDIR(info.st_mode)
++                or info.st_uid != os.geteuid()
++                or stat.S_IMODE(info.st_mode) != _MAINTENANCE_ROOT_MODE
++            ):
++                raise ServerError("maintenance runtime owner refused")
++            self._parent = self._identity(info)[:5]
++            self.lock = os.open(
++                ".root-maintenance.lock",
++                os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW | os.O_CLOEXEC,
++                0o600,
++                dir_fd=self.directory,
++            )
++            locked = os.fstat(self.lock)
++            if (
++                not stat.S_ISREG(locked.st_mode)
++                or locked.st_uid != os.geteuid()
++                or stat.S_IMODE(locked.st_mode) != _MAINTENANCE_LOCK_MODE
++                or locked.st_nlink != 1
++                or locked.st_size != 0
++            ):
++                raise ServerError("maintenance lock identity refused")
++            self._lock_identity = self._identity(locked)
++            try:
++                fcntl.flock(self.lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
++            except BlockingIOError:
++                raise ServerError("maintenance owner already active") from None
++            self._check()
++            address = f"/proc/self/fd/{self.directory}/{self.path.name}"
++            self._retire_stale(address)
++            self.listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
++            self.listener.bind(address)
++            self.node = os.open(
++                self.path.name, os.O_PATH | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=self.directory
++            )
++            node = os.fstat(self.node)
++            if not stat.S_ISSOCK(node.st_mode) or node.st_uid != os.geteuid() or node.st_nlink != 1:
++                raise ServerError("maintenance bound inode refused")
++            self._node_identity = self._identity(node)
++            self.listener.listen(BACKLOG)
++            self.listener.settimeout(ACCEPT_POLL_S)
++            self._prove_native_bind(address)
++            return self.listener
++
++    def close(self) -> None:
++        with self._state:
++            if self._closed:
++                return
++            self._closed = True
++            failure: OSError | None = None
++            try:
++                if self.listener is not None:
++                    self.listener.close()
++                if self._confirmed and self._leaf_matches():
++                    os.unlink(self.path.name, dir_fd=self.directory)
++            except OSError as error:
++                failure = error
++            finally:
++                for name in ("node", "lock", "directory"):
++                    descriptor = getattr(self, name)
++                    setattr(self, name, -1)
++                    if descriptor >= 0:
++                        try:
++                            os.close(descriptor)
++                        except OSError as error:
++                            if failure is None:
++                                failure = error
++            if failure is not None:
++                raise failure
++
++
+ class Listener:
+     """One AF_UNIX listener of the matrix: admission at accept, one thread per connection."""
+ 
+@@ -873,6 +1074,58 @@
+             target=self._accept_loop, name=f"sbox-accept-{self._name}", daemon=True
+         )
+         self._thread.start()
++
++    def start_root_maintenance(self, clock: Clock) -> None:
++        """SI9 STUCK root-only ownership, never a protected gate capability."""
++        from trader_safebox.gate.rootsock import ROOT_MODE, ROOT_SOCKET, serve_root  # noqa: PLC0415 -- Avoid the existing rootsock/server type cycle.
++
++        if self._socket is not None:
++            raise ServerError("already listening")
++        owner = _MaintenanceRootOwner(self._address)
++        self._maintenance_owner = owner
++        if (
++            self._name != ROOT_SOCKET
++            or self._mode != ROOT_MODE
++            or self._admission.mode != "uid"
++            or not Path(self._address).is_absolute()
++            or Path(self._address).name != ROOT_SOCKET
++            or self._stopping.is_set()
++        ):
++            raise ServerError("maintenance is root.sock only")
++        self._handler = serve_root({}, clock)
++        try:
++            self._socket = owner.open()
++            self._thread = threading.Thread(
++                target=self._accept_loop, name="sbox-maintenance-root", daemon=True
++            )
++            self._thread.start()
++        except BaseException:
++            self._stopping.set()
++            try:
++                owner.close()
++            finally:
++                if self._thread is not None and self._thread.ident is not None:
++                    self._thread.join(THREAD_JOIN_S)
++                self._socket = None
++                if self._thread is None or not self._thread.is_alive():
++                    self._thread = None
++            raise
++
++    def _stop_root_maintenance(self, owner: _MaintenanceRootOwner) -> None:
++        self._stopping.set()
++        try:
++            if self._socket is not None:
++                self._socket.close()
++            if self._thread is not None:
++                self._thread.join(THREAD_JOIN_S)
++            with self._lock:
++                live = list(self._live.items())
++            for lease, thread in live:
++                lease.shutdown()
++                thread.join(THREAD_JOIN_S)
++            self.refusals.flush(force=True)
++        finally:
++            owner.close()
+ 
+     def _accept_loop(self) -> None:
+         listener = self._socket
+@@ -941,6 +1194,10 @@
+                 self._live.pop(lease, None)
+ 
+     def stop(self) -> None:
++        owner = getattr(self, "_maintenance_owner", None)
++        if isinstance(owner, _MaintenanceRootOwner):
++            self._stop_root_maintenance(owner)
++            return
+         self._stopping.set()
+         if self._socket is not None:
+             self._socket.close()
+--- a/tests/safebox/test_unrestored_root_runtime.py
++++ b/tests/safebox/test_unrestored_root_runtime.py
+@@ -0,0 +1,596 @@
++"""Actual Linux root-only boot/peers; no init, vault, role or deployment approval."""
++
++import json
++import os
++import signal
++import socket
++import stat
++import subprocess
++import sys
++import threading
++from collections.abc import Callable, Iterator, Mapping
++from contextlib import contextmanager
++from pathlib import Path
++from typing import cast
++
++import pytest
++from scripts.linux_uid_peer_fixture import start_sender
++
++from trader_safebox import sbx
++from trader_safebox.gate.admission import AcceptedConnection
++from trader_safebox.gate.server import Listener, Protected, ProtectError, ServerError
++from trader_safebox.vault.clock import SystemClock
++
++CHILD = """
++import sys
++from pathlib import Path
++sys.path.insert(0, sys.argv[1])
++from trader_safebox import sbx
++state, run = Path(sys.argv[2]), Path(sys.argv[3])
++sbx.production_layout = lambda: sbx.Layout(
++ state, run, str(run/'sbox.sock'), str(run/'root.sock'),
++ str(run/'web.sock'), str(run/'attest.sock'))
++def forbidden(*a, **k): raise AssertionError('mutable startup must not run')
++sbx.selftest.run = forbidden
++sbx.Ledger = forbidden
++sbx.Journal = forbidden
++sbx.production_seams = forbidden
++sys.exit(sbx.main(['serve']))
++"""
++
++
++def census(root: Path) -> dict[str, tuple[int, int, int, int, bytes | None]]:
++    result = {}
++    for path in (root, *root.rglob("*")):
++        info = path.lstat()
++        result[path.relative_to(root).as_posix()] = (
++            info.st_dev,
++            info.st_ino,
++            info.st_mode,
++            info.st_size,
++            None if path.is_dir() else path.read_bytes(),
++        )
++    return result
++
++
++def wait_for(predicate: Callable[[], bool], child: subprocess.Popen[str] | None = None) -> None:
++    clock = SystemClock()
++    deadline = clock.monotonic_ns() + 10_000_000_000
++    while not predicate():
++        if child is not None and child.poll() is not None:
++            raise AssertionError("actual main exited before root socket")
++        if clock.monotonic_ns() >= deadline:
++            raise AssertionError("native fixture did not reach observed condition")
++        threading.Event().wait(0.01)
++
++
++@contextmanager
++def running_main(state: Path, run: Path) -> Iterator[subprocess.Popen[str]]:
++    source = Path(__file__).resolve().parents[2] / "src"
++    child = subprocess.Popen(
++        [sys.executable, "-I", "-B", "-c", CHILD, str(source), str(state), str(run)],
++        stdout=subprocess.PIPE,
++        stderr=subprocess.PIPE,
++        text=True,
++        encoding="utf-8",
++    )
++    try:
++        yield child
++    finally:
++        if child.poll() is None:
++            child.send_signal(signal.SIGTERM)
++        try:
++            child.communicate(timeout=10)
++        except subprocess.TimeoutExpired:
++            child.kill()
++            child.communicate(timeout=10)
++            raise
++
++
++@pytest.mark.parametrize("state_kind", ["missing", "empty", "corrupt"])
++def test_actual_main_unrestored_keeps_only_root_socket_and_never_initializes(
++    tmp_path: Path, state_kind: str
++) -> None:
++    state, run = tmp_path / "private", tmp_path / "run"
++    state.mkdir(mode=0o700)
++    run.mkdir(mode=0o700)
++    if state_kind != "missing":
++        (state / "sbox.db").write_bytes(b"" if state_kind == "empty" else b"not SQLite DATA")
++    before = census(state)
++    with running_main(state, run) as child:
++        wait_for((run / "root.sock").is_socket, child)
++        wait_for((run / "status.json").is_file, child)
++        assert child.poll() is None
++        assert stat.S_IMODE((run / "root.sock").stat().st_mode) == 0o700
++        assert json.loads((run / "status.json").read_bytes())["word"] == "UNRESTORED"
++        assert {p.name for p in run.iterdir() if p.is_socket()} == {"root.sock"}
++        assert census(state) == before
++        assert not (state / "journal").exists()
++        assert not (state / "pins.json").exists()
++        assert not (state / "STATE").exists()
++        child.send_signal(signal.SIGTERM)
++        child.wait(timeout=10)
++        assert child.returncode == 78
++    assert not (run / "root.sock").exists()
++    assert census(state) == before
++
++
++class Events:
++    def __init__(self) -> None:
++        self.rows: list[dict[str, str | int]] = []
++
++    def record(self, kind: str, fields: Mapping[str, str | int]) -> None:
++        assert kind == "SECURITY_EVENT"
++        self.rows.append(dict(fields))
++
++
++def no_handler(_lease: object) -> None:
++    raise AssertionError("caller handler must not be retained in maintenance mode")
++
++
++@pytest.mark.parametrize(
++    "verb", ["init", "restore", "vault.import_legacy", "mail.set", "gate.write"]
++)
++def test_native_root_and_unlisted_uid_never_reach_caller_handler_or_init_ack(  # noqa: PLR0915 -- One native peer/listener lifetime with explicit cleanup.
++    tmp_path: Path, verb: str
++) -> None:
++    assert os.getresuid() == (1000, 1000, 1000)
++    target = tmp_path / "root.sock"
++    events = Events()
++    listener = Listener(
++        "root.sock", str(target), handler=no_handler, events=events, clock=SystemClock(), mode=0o700
++    )
++    body = json.dumps({"v": 1, "verb": verb, "payload": {}}).encode()
++    frame = len(body).to_bytes(4, "big") + body
++    listener.start_root_maintenance(SystemClock())
++    actual_handler = listener._handler
++    completed = threading.Event()
++    observed: list[tuple[int, int]] = []
++
++    def observe(lease: AcceptedConnection) -> None:
++        observed.append((lease.uid, lease.pid))
++        try:
++            actual_handler(lease)
++        finally:
++            completed.set()
++
++    listener._handler = observe
++    try:
++        root = start_sender(0, str(target), frame, (), 0, finish_write=True)
++        try:
++            root_pid = root.ready()
++            wait_for(completed.is_set)
++            wait_for(lambda: listener.connection_count == 0)
++            assert observed == [(0, root_pid)]
++        finally:
++            root.close()
++        listener.refusals.flush(force=True)
++        assert events.rows == []  # Real kernel root admitted; unknown/missing handlers close.
++
++        def foreign_refused() -> bool:
++            listener.refusals.flush(force=True)
++            return bool(events.rows)
++
++        foreign = start_sender(1000, str(target), frame, (), 0, finish_write=True)
++        try:
++            assert foreign.ready() > 0
++            wait_for(foreign_refused)
++            assert observed == [(0, root_pid)]
++        finally:
++            foreign.close()
++        listener.refusals.flush(force=True)
++        assert len(events.rows) == 1
++        assert events.rows[0]["uid"] == 1000
++        assert listener.connection_count == 0
++    finally:
++        listener.stop()
++    assert not target.exists()
++    assert listener._socket is not None
++    assert listener._socket.fileno() == -1
++    assert listener._thread is not None
++    assert not listener._thread.is_alive()
++    assert listener.connection_count == 0
++
++
++@pytest.mark.parametrize("socket_name", ["sbox.sock", "web.sock", "attest.sock", "sbgk.sock"])
++def test_maintenance_api_cannot_start_another_listener(tmp_path: Path, socket_name: str) -> None:
++    target = tmp_path / "root.sock"
++    listener = Listener(
++        socket_name,
++        str(target),
++        handler=no_handler,
++        events=sbx._MaintenanceEvents(),
++        clock=SystemClock(),
++        mode=0o700,
++    )
++    with pytest.raises(ServerError, match=r"root\.sock only"):
++        listener.start_root_maintenance(SystemClock())
++    assert not target.exists()
++
++
++def test_original_protected_gate_guard_and_foreign_path_survive(tmp_path: Path) -> None:
++    target = tmp_path / "root.sock"
++    target.write_bytes(b"foreign DATA")
++    listener = Listener(
++        "root.sock",
++        str(target),
++        handler=no_handler,
++        events=sbx._MaintenanceEvents(),
++        clock=SystemClock(),
++        mode=0o700,
++    )
++    with pytest.raises(ProtectError, match="listen only after protect"):
++        listener.start(cast("Protected", object()))
++    with pytest.raises(ServerError, match="foreign entry"):
++        listener.start_root_maintenance(SystemClock())
++    assert target.read_bytes() == b"foreign DATA"
++    listener.stop()
++    assert target.read_bytes() == b"foreign DATA"
++
++
++def test_invalid_runtime_parent_and_bounded_diagnostics_do_not_create_state(tmp_path: Path) -> None:
++    state, run = tmp_path / "private", tmp_path / "absent-run"
++    layout = sbx.Layout(state, run, str(run / "sbox.sock"), str(run / "root.sock"))
++    assert sbx.serve_unrestored(layout, clock=SystemClock(), stop=threading.Event()) == 78
++    assert not state.exists()
++    assert not run.exists()
++    events = sbx._MaintenanceEvents()
++    for _ in range(100):
++        events.record("DATA", {"secret": "not retained"})
++    assert vars(events) == {"observed": 32}
++
++
++@pytest.mark.parametrize("shape", ["mode", "relative", "abstract", "name"])
++def test_maintenance_refuses_wrong_socket_shape_before_binding(tmp_path: Path, shape: str) -> None:
++    address = str(tmp_path / "root.sock")
++    if shape == "relative":
++        address = "root.sock"
++    elif shape == "abstract":
++        address = "\0maintenance-forbidden"
++    elif shape == "name":
++        address = str(tmp_path / "sbox.sock")
++    listener = Listener(
++        "root.sock",
++        address,
++        handler=no_handler,
++        events=sbx._MaintenanceEvents(),
++        clock=SystemClock(),
++        mode=0o666 if shape == "mode" else 0o700,
++    )
++    with pytest.raises(ServerError, match=r"root\.sock only"):
++        listener.start_root_maintenance(SystemClock())
++    assert not list(tmp_path.iterdir())
++
++
++def test_maintenance_thread_start_failure_closes_owned_fd_and_socket(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    address = tmp_path / "root.sock"
++    listener = Listener(
++        "root.sock",
++        str(address),
++        handler=no_handler,
++        events=sbx._MaintenanceEvents(),
++        clock=SystemClock(),
++        mode=0o700,
++    )
++    before = {p.name for p in Path("/proc/self/fd").iterdir()}
++
++    def refuse(_thread: threading.Thread) -> None:
++        raise RuntimeError("native fixture thread start refused")
++
++    monkeypatch.setattr(threading.Thread, "start", refuse)
++    with pytest.raises(RuntimeError, match="native fixture thread start refused"):
++        listener.start_root_maintenance(SystemClock())
++    listener.stop()
++    assert not address.exists()
++    assert listener._socket is None
++    assert listener._thread is None
++    assert {p.name for p in Path("/proc/self/fd").iterdir()} == before
++
++
++def maintenance(path: Path) -> Listener:
++    return Listener(
++        "root.sock",
++        str(path),
++        handler=no_handler,
++        events=sbx._MaintenanceEvents(),
++        clock=SystemClock(),
++        mode=0o700,
++    )
++
++
++def reachable(listener: socket.socket, path: Path) -> None:
++    listener.settimeout(2)
++    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as client:
++        client.settimeout(2)
++        client.connect(str(path))
++        accepted, _ = listener.accept()
++        accepted.close()
++
++
++def test_second_live_maintenance_owner_and_failed_stop_retain_first_inode(tmp_path: Path) -> None:
++    path = tmp_path / "root.sock"
++    first, second = maintenance(path), maintenance(path)
++    first.start_root_maintenance(SystemClock())
++    before = path.stat()
++    try:
++        with pytest.raises(ServerError, match="owner already active"):
++            second.start_root_maintenance(SystemClock())
++        second.stop()
++        assert (path.stat().st_dev, path.stat().st_ino) == (before.st_dev, before.st_ino)
++        assert first._socket is not None
++        assert first._socket.fileno() >= 0
++        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as client:
++            client.settimeout(2)
++            client.connect(str(path))  # Reachability only; native uid1000 is not Root admission.
++    finally:
++        second.stop()
++        first.stop()
++    assert not path.exists()
++
++
++def test_live_listener_without_the_maintenance_lease_is_never_cleared(tmp_path: Path) -> None:
++    path = tmp_path / "root.sock"
++    owner = maintenance(path)
++    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as foreign:
++        foreign.bind(str(path))
++        foreign.listen(4)
++        before = path.stat()
++        try:
++            with pytest.raises(ServerError, match="socket is live"):
++                owner.start_root_maintenance(SystemClock())
++            owner.stop()
++            assert path.stat().st_ino == before.st_ino
++            reachable(foreign, path)  # The rejected owner's native liveness probe queued first.
++        finally:
++            owner.stop()
++    path.unlink()
++
++
++@pytest.mark.parametrize("when", ["stop", "thread_start"])
++def test_cleanup_retains_unrelated_replacement_inode(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, when: str
++) -> None:
++    path = tmp_path / "root.sock"
++    owner = maintenance(path)
++    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as replacement:
++
++        def replace() -> None:
++            path.unlink()
++            replacement.bind(str(path))
++            replacement.listen(1)
++
++        def refuse(_thread: threading.Thread) -> None:
++            replace()
++            raise RuntimeError("replacement start refusal")
++
++        try:
++            if when == "stop":
++                owner.start_root_maintenance(SystemClock())
++                replace()
++            else:
++                with monkeypatch.context() as patch:
++                    patch.setattr(threading.Thread, "start", refuse)
++                    with pytest.raises(RuntimeError, match="replacement start refusal"):
++                        owner.start_root_maintenance(SystemClock())
++            identity = path.stat().st_dev, path.stat().st_ino
++            owner.stop()
++            owner.stop()
++            assert (path.stat().st_dev, path.stat().st_ino) == identity
++            reachable(replacement, path)
++        finally:
++            owner.stop()
++    path.unlink()
++
++
++def test_stale_native_endpoint_recovers_and_the_runtime_lock_remains_reusable(
++    tmp_path: Path,
++) -> None:
++    path = tmp_path / "root.sock"
++    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as stale:
++        stale.bind(str(path))
++    descriptor = os.open(path, os.O_PATH | os.O_NOFOLLOW | os.O_CLOEXEC)
++    old = os.fstat(descriptor)
++    owner = maintenance(path)
++    try:
++        owner.start_root_maintenance(SystemClock())
++        assert path.stat().st_ino != old.st_ino
++        lock = tmp_path / ".root-maintenance.lock"
++        lock_inode = lock.stat().st_ino
++        assert stat.S_IMODE(lock.stat().st_mode) == 0o600
++        assert lock.read_bytes() == b""
++        owner.stop()
++        later = maintenance(path)
++        try:
++            later.start_root_maintenance(SystemClock())
++            assert lock.stat().st_ino == lock_inode
++        finally:
++            later.stop()
++        assert not path.exists()
++    finally:
++        owner.stop()
++        os.close(descriptor)
++
++
++def test_parent_swap_start_failure_cleans_only_retained_directory(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    runtime, retained = tmp_path / "run", tmp_path / "retained"
++    runtime.mkdir(mode=0o700)
++    path = runtime / "root.sock"
++    owner = maintenance(path)
++    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as replacement:
++
++        def refuse(_thread: threading.Thread) -> None:
++            runtime.rename(retained)
++            runtime.mkdir(mode=0o700)
++            replacement.bind(str(path))
++            replacement.listen(1)
++            raise RuntimeError("parent swap start refusal")
++
++        try:
++            with monkeypatch.context() as patch:
++                patch.setattr(threading.Thread, "start", refuse)
++                with pytest.raises(RuntimeError, match="parent swap start refusal"):
++                    owner.start_root_maintenance(SystemClock())
++            identity = path.stat().st_ino
++            owner.stop()
++            assert path.stat().st_ino == identity
++            assert not (retained / "root.sock").exists()
++            reachable(replacement, path)
++        finally:
++            owner.stop()
++    path.unlink()
++
++
++@pytest.mark.parametrize("phase", ["constructor", "bind", "listen"])
++def test_native_socket_start_failures_close_fds_release_lock_and_allow_recovery(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, phase: str
++) -> None:
++    path = tmp_path / "root.sock"
++    owner = maintenance(path)
++    before = {p.name for p in Path("/proc/self/fd").iterdir()}
++
++    class RefusedSocket(socket.socket):
++        def __init__(self, family: int, kind: int) -> None:
++            if phase == "constructor":
++                raise OSError("fixture native socket constructor refused")
++            super().__init__(family, kind)
++
++        def bind(self, address: object) -> None:
++            if phase == "bind":
++                raise OSError("fixture native socket bind refused")
++            assert isinstance(address, (str, bytes))
++            super().bind(address)
++
++        def listen(self, backlog: int = 0) -> None:  # noqa: ARG002 -- Preserve native fault-injection signature.
++            raise OSError("fixture native socket listen refused")
++
++    with monkeypatch.context() as patch:
++        patch.setattr(socket, "socket", RefusedSocket)
++        with pytest.raises(OSError, match="fixture native socket"):
++            owner.start_root_maintenance(SystemClock())
++    owner.stop()
++    assert {p.name for p in Path("/proc/self/fd").iterdir()} == before
++    assert owner._socket is None
++    assert owner._thread is None
++    later = maintenance(path)
++    try:
++        later.start_root_maintenance(
++            SystemClock()
++        )  # Includes genuine stale recovery after listen failed.
++    finally:
++        later.stop()
++    assert not path.exists()
++
++
++@pytest.mark.parametrize("damage", ["symlink", "hardlink", "mode", "nonempty"])
++def test_untrusted_runtime_lock_metadata_never_creates_a_root_listener(
++    tmp_path: Path, damage: str
++) -> None:
++    lock = tmp_path / ".root-maintenance.lock"
++    if damage == "symlink":
++        other = tmp_path / "other"
++        other.write_bytes(b"foreign DATA")
++        lock.symlink_to(other)
++    else:
++        lock.write_bytes(b"foreign DATA" if damage == "nonempty" else b"")
++        lock.chmod(0o644 if damage == "mode" else 0o600)
++        if damage == "hardlink":
++            os.link(lock, tmp_path / "alias")
++    before = census(tmp_path)
++    owner = maintenance(tmp_path / "root.sock")
++    try:
++        with pytest.raises((OSError, ServerError)):
++            owner.start_root_maintenance(SystemClock())
++        owner.stop()
++        assert census(tmp_path) == before
++    finally:
++        owner.stop()
++
++
++def test_failure_after_actual_thread_start_contains_owned_thread_and_fds(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    path = tmp_path / "root.sock"
++    owner = maintenance(path)
++    actual_start = threading.Thread.start
++    owned: list[threading.Thread] = []
++    before = {p.name for p in Path("/proc/self/fd").iterdir()}
++
++    def started_then_refused(thread: threading.Thread) -> None:
++        actual_start(thread)
++        owned.append(thread)
++        raise RuntimeError("fixture failure after actual thread start")
++
++    try:
++        with monkeypatch.context() as patch:
++            patch.setattr(threading.Thread, "start", started_then_refused)
++            with pytest.raises(RuntimeError, match="fixture failure after actual thread start"):
++                owner.start_root_maintenance(SystemClock())
++        assert len(owned) == 1
++        assert not owned[0].is_alive()
++        assert not path.exists()
++        assert {p.name for p in Path("/proc/self/fd").iterdir()} == before
++    finally:
++        owner._stopping.set()
++        owner.stop()
++        for thread in owned:
++            thread.join(10)
++
++
++def test_stale_recovery_rechecks_retained_inode_after_actual_native_refusal(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    path = tmp_path / "root.sock"
++    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as stale:
++        stale.bind(str(path))
++    owner = maintenance(path)
++    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as replacement:
++
++        class ReplacedProbe(socket.socket):
++            def connect(self, address: object) -> None:
++                assert isinstance(address, (str, bytes))
++                try:
++                    super().connect(address)
++                except ConnectionRefusedError:
++                    path.unlink()
++                    replacement.bind(str(path))
++                    replacement.listen(1)
++                    raise
++
++        try:
++            with monkeypatch.context() as patch:
++                patch.setattr(socket, "socket", ReplacedProbe)
++                with pytest.raises(ServerError, match="stale identity changed"):
++                    owner.start_root_maintenance(SystemClock())
++            inode = path.stat().st_ino
++            owner.stop()
++            assert path.stat().st_ino == inode
++            reachable(replacement, path)
++        finally:
++            owner.stop()
++    path.unlink()
++
++
++@pytest.mark.parametrize("damage", ["symlink", "mode"])
++def test_runtime_parent_custody_refuses_alias_or_public_directory(
++    tmp_path: Path, damage: str
++) -> None:
++    actual = tmp_path / "actual"
++    actual.mkdir(mode=0o700)
++    parent = actual
++    if damage == "symlink":
++        parent = tmp_path / "alias"
++        parent.symlink_to(actual, target_is_directory=True)
++    else:
++        actual.chmod(0o755)
++    owner = maintenance(parent / "root.sock")
++    try:
++        with pytest.raises(ServerError, match="maintenance runtime"):
++            owner.start_root_maintenance(SystemClock())
++        owner.stop()
++        assert not list(actual.iterdir())
++    finally:
++        owner.stop()
+--- a/src/trader_safebox/data/MANIFEST.toml
++++ b/src/trader_safebox/data/MANIFEST.toml
+@@ -921,7 +921,7 @@
+ [[file]]
+ path = "src/trader_safebox/gate/server.py"
+ kind = "FILE"
+-sha256 = "0b7251ff624e58a19226e861956b52b92320bac38cc8675b2faf8efd71b004be"
++sha256 = "5811c6763ef810e390f722e956bd7a1373710f9c79b5af2ce195e44d007fcbc7"
+ 
+ [[file]]
+ path = "src/trader_safebox/gate/weight.py"
+@@ -936,7 +936,7 @@
+ [[file]]
+ path = "src/trader_safebox/sbx.py"
+ kind = "FILE"
+-sha256 = "252595e88e05d42d0337ff044b204fc22dfeeafdb7795c237ce2e772ea4879c7"
++sha256 = "d0fefc64a407909007d61b034a535950b91b856b188d04b588f5e8401e7d62da"
+ 
+ [[file]]
+ path = "src/trader_safebox/selftest.py"
+@@ -1197,3 +1197,8 @@
+ path = "tests/safebox/test_existing_state_startup.py"
+ kind = "FILE"
+ sha256 = "4ac4ae30dbde404680bc44a1b000383231ce56bf42a09fb816579a32b27e0f56"
++
++[[file]]
++path = "tests/safebox/test_unrestored_root_runtime.py"
++kind = "FILE"
++sha256 = "fcc54756b5b55dff62fe53bdce3726f8538511fed01eaa6914cc2368f38942b9"

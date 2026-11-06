@@ -1,0 +1,55 @@
+{
+  "status": "ACTUAL_CURRENT_AUTHORITATIVE_GATE_GREEN_SOURCE_QUALIFIED",
+  "source": "fc356aa13bd4d2b8e8c4b98a9995ea15f3e28b12",
+  "tracked_files": 2071,
+  "zip_sha256": "de9a1af4fc9c2570ba15509296d96773fdc74dc98700493a859e435d3148c5f6",
+  "source_head_index_physical_frozen_zip_before_after_held": true,
+  "official_summary_head": "unknown (unaltered); external exact source guard qualifies actual source",
+  "snapshot_projection": "2072 actualDocker snapshot =2071 tracked source plus registered working .git metadata marker; no extra executable source/overlay",
+  "image": {
+    "tag": "trader-linux-test:c4c2f8cdce5c",
+    "id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+  },
+  "counts": {
+    "pytest-A": {
+      "passed": 48117,
+      "skipped": 1
+    },
+    "pytest-B": {
+      "passed": 48117,
+      "skipped": 1
+    }
+  },
+  "tools": "Ruff/format/mypy1596/import32/lock allGREEN",
+  "skip_policy": {
+    "mode": "strict",
+    "allowed_nonwindows_skips": {
+      "router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": [
+        "tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_5_ms_p99_and_6_ms_p999"
+      ]
+    }
+  },
+  "raw_sha256": "766680a1dd84ba2792952f778c75b491a02ddde817fbd044062b8d01e7edacf3",
+  "summary_sha256": "9c7fbeb6630c364d426e8aebc72b0b1affda13cce74fcdfce6e3038baad0dc9c",
+  "source15_exact_d164": {
+    "config/settings/defaults.export.toml": "a5ae7eca976b1a067f0cc50101e180533c3e0e4df5e70f30577a02643d0ea536",
+    "docs/GLOSSARY.md": "2d559e71b3ca382560ccf3d7acd5ff37fd673f1b150deb110ea27777605e811e",
+    "docs/evidence/step-1b/config-deferred-keys-and-bounds.md": "67fa07f0ace50ed6e80e26a2c4a7ea04790bd21488f165d77fe975105ac7b61e",
+    "src/trader/config/consistency.py": "d921869780b0c4d575ebdd50b6aaade5172327685829b352200ff9188ecfdc0a",
+    "src/trader/config/deferred.py": "83630e2cff6434b286195e524f7a1566d34fe5fa34787efd57094742e8bdd6a2",
+    "src/trader/config/keys.py": "91c2d2e8907025a976299581762ba3261231483515dbfff95a1bfded05d74c7f",
+    "src/trader/config/registry.py": "45eb3e047f21dc7930af4834e0e12b893f207fb1797fbc0bec89155ef25c3ec6",
+    "tests/unit/config/test_defaults.py": "75d94c88b9399ef963623860bbfd57c48eb5503ea50051c3b9a402aa15c7c31c",
+    "tests/unit/config/test_deferred_keys.py": "c7fc31cd3e916f40f9c9bcededbd1f77b44e11307890b62a90c2b5add3e12fdf",
+    "tests/unit/config/test_e11_control_keys.py": "ec5c1205ea212c8e028632f45cb4ffc882f1675f7d8870aac94f8b39287cfbf2",
+    "tests/unit/config/test_properties.py": "fbb754a4c4432fb1e49d50ad078a892c74d603defa226716297cb9dae67f5caa",
+    "tests/unit/config/test_protection_keys.py": "1fa6985d8c26d478106db1c72f202e2e1331588ae6e9d72d9925667219c2d091",
+    "tests/unit/config/test_registry.py": "ed096bfc185f57700bd677108716f07ca151980a8dee0d6c3fabaecc9584123b",
+    "tests/unit/config/test_report_wait_key.py": "2d7dee6040c31236d64b1ab4e34ac3d1e4ea39fef3ff5e2d9acf299c9db29d32",
+    "tests/unit/config/test_risk_keys.py": "55c312a1dddb9c83012e44d6be264c79ae55bf9b4bfb5d8dfc71a0196a88dda3"
+  },
+  "historical_full77673": "CANCELLED never revived",
+  "phase_accepted": false,
+  "merge_accepted": false,
+  "open": "Root final integrated batch review/expectedhead verified merge/currentdependency integration/actual runtimeconsumer wiring/target release and whole5/6 remain separate"
+}

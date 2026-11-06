@@ -1,0 +1,16 @@
+{
+  "source": "6614b3083853067254eaa8c21ae1105c1e495580",
+  "main": "ca711c83cd76b11a8efafcc223c4b07b4b092044",
+  "production_exact": "43e1ee00c8f160f0d5c4acf42d4418446a77b063",
+  "changed_only": [
+    "tests/unit/deploy/test_supervisor.py",
+    "tests/unit/deploy/test_image_supervisor.py"
+  ],
+  "failed5_only": [
+    "tests/unit/deploy/test_supervisor.py::test_maintenance_factory_never_accepts_a_product_graph",
+    "tests/unit/deploy/test_image_supervisor.py::test_product_data_or_pid_io_refusal_selects_only_maintenance[core-logs]",
+    "tests/unit/deploy/test_image_supervisor.py::test_product_data_or_pid_io_refusal_selects_only_maintenance[logs]",
+    "tests/unit/deploy/test_image_supervisor.py::test_product_data_or_pid_io_refusal_selects_only_maintenance[pid]"
+  ],
+  "native_pending": true
+}

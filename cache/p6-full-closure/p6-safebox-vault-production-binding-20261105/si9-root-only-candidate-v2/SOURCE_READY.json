@@ -1,0 +1,145 @@
+{
+  "status": "AUTHOR_STOPPED_SOURCE_V2_READY_NATIVE_UNRUN",
+  "finding": "SI9-MAINTENANCE-SOCKET-01 PROPOSED_REMEDY_PENDING_INDEPENDENT_REVIEW_NATIVE",
+  "pins": {
+    "basis": "0a7a9ae59934d2be5e384f1c70e8f005c1b6f3e3",
+    "source_claim": "ab959fe5726227a8d2a20a42c6a2f0d8bdb5ce7d",
+    "review_disposition": "9513246b2557ba8d11a3a51f3b554fce7eb6f45b",
+    "V1_ready": "d76ba692875dfdac0a3ea58f70c41e0ed9c2934b29884ae231bc0cc6effd1a59",
+    "files": {
+      "src/trader_safebox/sbx.py": "d0fefc64a407909007d61b034a535950b91b856b188d04b588f5e8401e7d62da",
+      "src/trader_safebox/gate/server.py": "5811c6763ef810e390f722e956bd7a1373710f9c79b5af2ce195e44d007fcbc7",
+      "tests/safebox/test_unrestored_root_runtime.py": "fcc54756b5b55dff62fe53bdce3726f8538511fed01eaa6914cc2368f38942b9",
+      "src/trader_safebox/data/MANIFEST.toml": "354da606d893a98be7af19f14871bc13b8d80399c1f9d9b82038480e5bb1458c"
+    }
+  },
+  "freeze_sha256": "68b6e5a649827ff64bcdd2b9652f24f5c1fec283293a1b85250a6532f3f0317c",
+  "proof_sha256": "bb08017c9347d31f23fdf27dc79f78e3753b04aa8156b109478cf8381fbabd7b",
+  "static_sha256": "1087bb9cd922a5a197bde0be4f83d8b43b27094d142d5235bae3249cbf7e24f8",
+  "numstat": {
+    "src/trader_safebox/sbx.py": {
+      "add": 60,
+      "delete": 1
+    },
+    "src/trader_safebox/gate/server.py": {
+      "add": 257,
+      "delete": 0
+    },
+    "tests/safebox/test_unrestored_root_runtime.py": {
+      "add": 596,
+      "delete": 0
+    },
+    "src/trader_safebox/data/MANIFEST.toml": {
+      "add": 7,
+      "delete": 2
+    }
+  },
+  "whole_add_delete": 923,
+  "tests": [
+    {
+      "selector": "tests/safebox/test_unrestored_root_runtime.py::test_actual_main_unrestored_keeps_only_root_socket_and_never_initializes",
+      "cases": 3,
+      "new_in_V2": false
+    },
+    {
+      "selector": "tests/safebox/test_unrestored_root_runtime.py::test_native_root_and_unlisted_uid_never_reach_caller_handler_or_init_ack",
+      "cases": 5,
+      "new_in_V2": false
+    },
+    {
+      "selector": "tests/safebox/test_unrestored_root_runtime.py::test_maintenance_api_cannot_start_another_listener",
+      "cases": 4,
+      "new_in_V2": false
+    },
+    {
+      "selector": "tests/safebox/test_unrestored_root_runtime.py::test_original_protected_gate_guard_and_foreign_path_survive",
+      "cases": 1,
+      "new_in_V2": false
+    },
+    {
+      "selector": "tests/safebox/test_unrestored_root_runtime.py::test_invalid_runtime_parent_and_bounded_diagnostics_do_not_create_state",
+      "cases": 1,
+      "new_in_V2": false
+    },
+    {
+      "selector": "tests/safebox/test_unrestored_root_runtime.py::test_maintenance_refuses_wrong_socket_shape_before_binding",
+      "cases": 4,
+      "new_in_V2": false
+    },
+    {
+      "selector": "tests/safebox/test_unrestored_root_runtime.py::test_maintenance_thread_start_failure_closes_owned_fd_and_socket",
+      "cases": 1,
+      "new_in_V2": false
+    },
+    {
+      "selector": "tests/safebox/test_unrestored_root_runtime.py::test_second_live_maintenance_owner_and_failed_stop_retain_first_inode",
+      "cases": 1,
+      "new_in_V2": true
+    },
+    {
+      "selector": "tests/safebox/test_unrestored_root_runtime.py::test_live_listener_without_the_maintenance_lease_is_never_cleared",
+      "cases": 1,
+      "new_in_V2": true
+    },
+    {
+      "selector": "tests/safebox/test_unrestored_root_runtime.py::test_cleanup_retains_unrelated_replacement_inode",
+      "cases": 2,
+      "new_in_V2": true
+    },
+    {
+      "selector": "tests/safebox/test_unrestored_root_runtime.py::test_stale_native_endpoint_recovers_and_the_runtime_lock_remains_reusable",
+      "cases": 1,
+      "new_in_V2": true
+    },
+    {
+      "selector": "tests/safebox/test_unrestored_root_runtime.py::test_parent_swap_start_failure_cleans_only_retained_directory",
+      "cases": 1,
+      "new_in_V2": true
+    },
+    {
+      "selector": "tests/safebox/test_unrestored_root_runtime.py::test_native_socket_start_failures_close_fds_release_lock_and_allow_recovery",
+      "cases": 3,
+      "new_in_V2": true
+    },
+    {
+      "selector": "tests/safebox/test_unrestored_root_runtime.py::test_untrusted_runtime_lock_metadata_never_creates_a_root_listener",
+      "cases": 4,
+      "new_in_V2": true
+    },
+    {
+      "selector": "tests/safebox/test_unrestored_root_runtime.py::test_failure_after_actual_thread_start_contains_owned_thread_and_fds",
+      "cases": 1,
+      "new_in_V2": true
+    },
+    {
+      "selector": "tests/safebox/test_unrestored_root_runtime.py::test_stale_recovery_rechecks_retained_inode_after_actual_native_refusal",
+      "cases": 1,
+      "new_in_V2": true
+    },
+    {
+      "selector": "tests/safebox/test_unrestored_root_runtime.py::test_runtime_parent_custody_refuses_alias_or_public_directory",
+      "cases": 2,
+      "new_in_V2": true
+    }
+  ],
+  "literal_cases": 36,
+  "MF_members": [
+    232,
+    233
+  ],
+  "ownership": [
+    "Fixed empty .root-maintenance.lock0600 in native-owned0700runtime, O_NOFOLLOW/nlink1/nativeinode+flock; lockfile retained across shutdown, no privateLedger/STATE creation.",
+    "ParentdirFD retained. bind uses native /proc/self/fd/<dir>/root.sock; native sameprocess abstract-name correlated connection proves thispath reaches OURlistener before holdingconfirmed O_PATH inode. Thisprobe is NOT Rootadmission/handler/authority and never executes a verb.",
+    "Liveothermaintenanceowner failsflock withoutunlink; external live endpoint refuses actualconnectsuccess, staleonlyactualConnectionRefusedError thenheld O_PATH+parent/lock/path revalidation beforeunlink. Othertransporterrors failclosed.",
+    "Stop/newstartupfailurecleanup closesownedFD/thread/lock only; unlink onlysame heldnode dev/inode/mode/uid/gid/nlink at retaineddirectory. Replacement/parentrename controls andfailureafteractualThread.start appended.",
+    "No globalnormalstart/protect/helper changes; stop addsmaintenance-onlydispatch andoldbody exact. SourceRoot remains unavailable for allmissinginit/import/restore handlers."
+  ],
+  "limits": [
+    "All36ordinarycases UNRUN; original19oracles preserved, actualV1causalnewcontrols not yetexecuted.",
+    "Advisorylease coordinates participatingmaintenanceowners; no atomicconditionalunlink claim against uncooperative root/native-owner path replacement between finalcheck/unlink. Existing normalprotected binding remainsunchanged underlease.",
+    "Bound/listen failure before nativeownershipproof leaves unconfirmedstaleFSendpoint but no FD/thread/lock; testednextnativeowner recovery plan, not permanentunavailability orblindunlink.",
+    "ActualIMAGE ROLE=sboxuid1010/FDcustody/targetP0namespace/mount/vaultAEAD/genesis/pins/STATE/init/import/restore remainOPEN.",
+    "No invented400PRcap; finalSI4.9bundle acceptance remainsRootowned."
+  ],
+  "execution": "HostRuff/format/mypy/AST only; no tests/native/Docker/actualsource/branch/HANDOFF."
+}

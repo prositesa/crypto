@@ -1,0 +1,51 @@
+{
+  "status": "TERMINAL_NATIVE_ARM_RED_31P5F",
+  "head": "98c1778e7db21b4db60c8d19a931f2d916af8bdb",
+  "source2062_zip_beforeafter_held": true,
+  "rawlog_sha256": "b2016a7b4557c0bd3105e9233b6b929d65e27ea725dd78b2fc56a9c6017f17e4",
+  "summary_sha256": "60551ddf40d3f6543099e88921d6b2b1f83d75c216d80f61668b4532d7bcce3b",
+  "strict": {
+    "mode": "strict",
+    "allowed_nonwindows_skips": {}
+  },
+  "complete": true,
+  "router_removed": true,
+  "router_run": "/data/test-runs/P6-SI9-FIRST36-TURN-98C177-ARM-20261106T052007Z",
+  "outcomes": {
+    "failed": 5,
+    "passed": 31
+  },
+  "failed_ids": [
+    "test_unrestored_root_runtime.py::test_native_root_and_unlisted_uid_never_reach_caller_handler_or_init_ack[init]",
+    "test_unrestored_root_runtime.py::test_native_root_and_unlisted_uid_never_reach_caller_handler_or_init_ack[restore]",
+    "test_unrestored_root_runtime.py::test_native_root_and_unlisted_uid_never_reach_caller_handler_or_init_ack[vault.import_legacy]",
+    "test_unrestored_root_runtime.py::test_native_root_and_unlisted_uid_never_reach_caller_handler_or_init_ack[mail.set]",
+    "test_unrestored_root_runtime.py::test_native_root_and_unlisted_uid_never_reach_caller_handler_or_init_ack[gate.write]"
+  ],
+  "machine": "aarch64",
+  "python": "3.14.8",
+  "pack": {
+    "files": 2062,
+    "directories": 184,
+    "skipped": 0,
+    "refused": {}
+  },
+  "summary_head_caveat": "unknown; existingregisteredGitrunner independentlyverifies98c HEAD/index/allactualfiles/archiveZIP beforeAFTER",
+  "diagnosis": "Fivebrokeraddressvalidationfailures beforeconnect; production/rootadmissionnotexecutedinthose5. No31replay or guard/budgetchange.",
+  "public_lock": {
+    "owner": {},
+    "processes": {
+      "15870": {
+        "state": "ABSENT"
+      },
+      "15873": {
+        "state": "ABSENT"
+      }
+    },
+    "purpose": "PUBLIC_READONLY_LOCK_PROC_NOT_TEST",
+    "read_only": true,
+    "state": "FREE"
+  },
+  "turn_released": true,
+  "phase_closed": false
+}

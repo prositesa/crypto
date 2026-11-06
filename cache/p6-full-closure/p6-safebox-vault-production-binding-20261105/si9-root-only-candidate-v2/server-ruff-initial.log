@@ -1,0 +1,31 @@
+too-many-statements: Too many statements (51 > 50)
+   --> src\trader_safebox\gate\server.py:908:9
+    |
+906 |                 raise ServerError("maintenance socket is live")
+907 |
+908 |     def open(self) -> socket.socket:
+    |         ^^^^
+909 |         with self._state:
+910 |             if self._closed or self.listener is not None:
+    |
+
+os-chmod: [*] `os.chmod()` should be replaced by `Path.chmod()`
+   --> src\trader_safebox\gate\server.py:984:13
+    |
+982 |                 raise ServerError("maintenance bound pathname changed")
+983 |             # O_PATH retains the proven inode even if another path replaces it.
+984 |             os.chmod(f"/proc/self/fd/{self.node}", 0o700)
+    |             ^^^^^^^^
+985 |             self._node_identity = self._identity(os.fstat(self.node))
+986 |             if not self._leaf_matches():
+    |
+help: Replace with `Path(...).chmod(...)`
+    |
+983 |             # O_PATH retains the proven inode even if another path replaces it.
+    -             os.chmod(f"/proc/self/fd/{self.node}", 0o700)
+984 +             Path(f"/proc/self/fd/{self.node}").chmod(0o700)
+985 |             self._node_identity = self._identity(os.fstat(self.node))
+    |
+
+Found 2 errors.
+[*] 1 fixable with the `--fix` option.

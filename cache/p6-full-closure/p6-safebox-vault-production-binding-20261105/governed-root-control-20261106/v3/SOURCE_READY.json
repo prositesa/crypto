@@ -1,0 +1,23 @@
+{
+  "status": "V3_SOURCE_DELTA_READY_NATIVE_REMEDY_UNRUN",
+  "claim": "same exact four-path PR128 lease",
+  "source_parent": "9d30a2b19e84b9c701a64899e2632e2b53ba7895",
+  "files": {
+    "scripts/linux_gate.py": "4cf03430f40d582f289270ebec281fad7d23b823905416c2f3b9979b29581fd8",
+    "scripts/linux_si9_root_control.py": "3aaaadfa24996e23ce53bef1a87d002a2114b31b75f7084e381dbb9bfd64d820",
+    "tests/unit/scaffold/test_linux_gate_router.py": "0e889df5caa762e219c114af54831c57a0d6680b80aabe87e258f49ce9bb3ada",
+    "tests/unit/scaffold/test_linux_si9_root_control.py": "af9b6195ad4a1a918a9d2cf94611cfe199a29bb93753f866a8839d3816793fca"
+  },
+  "actual_first_native": "Root R2 ARM exit3 INFRA KeyError router in router_inner_main; raw89e000d20c831ef3e45ef1881f5919fd53fabe7ab927735cdfd8b85fc4310f78 removedtrue; no native Root control result accepted",
+  "actual_ordinary": "R2 native X86195PASS/0other on same2107/ZIPa82c0/imageheld; rawaec64ed48c35ae4efca821c2ad88f1baca20b498fe3866da9d1f6ccf2c2ab357; preserved bounded scope, not new V3 result",
+  "source_fix": "Root early return now carries the SAME pre-existing _router_job result[router] envelope, as normal return does. No manual-case/UID/custody/report/judge/clock/budget or ordinary leg changes.",
+  "regression": "NEW whole outer router_inner_main orchestration case, literal leg A/B; actual pack/unpack/lock/owner/result-write/release/printed result with DATA child only, zero cachedvenv, explicitly reject DATA as native evidence. All327 prior whole-router assertions and named functions exact, two other wholefiles byteexactR2.",
+  "next_native_selectors": [
+    "tests/unit/scaffold/test_linux_gate_router.py::test_closed_root_job_preserves_outer_router_envelope_and_result_lifetime"
+  ],
+  "next_native_root_case": "Official --leg A --root-control si9-fd3 on new frozen source after independent delta review; repeat failed scope only, no195replay",
+  "wrapper_remedy": "Separate physical_source_held_after from strict_summary_qualified in new wrapper version; original misleading conjunctive false receipt preserved, postterminal independent2107 physical/archive/HEAD/index supplement saved before source edits.",
+  "static": "Ruff4/format4/strictmypy4 GREEN",
+  "review": "Root independent source delta PENDING",
+  "native": "V3 UNRUN; no phase/Role/vault/factory authority"
+}

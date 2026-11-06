@@ -1,0 +1,72 @@
+{
+  "status": "FROZEN_SOURCE_REVIEW_ONLY_NATIVE_UNRUN",
+  "basis": {
+    "claim": "c2250b35d",
+    "source_basis": "explicit PR48 image + PR106 actual SI9, NOT pureGit",
+    "paths": {
+      "deploy/router/entrypoint.sh": {
+        "head": "1f5be5b6b77b94aeb0dcfe52df4c94b8703fa30a",
+        "sha256": "edbef4a550c9984cb073445c6f02767a74d15a52e8a241f9b1106633cf16d835"
+      },
+      "deploy/router/supervisor_image.py": {
+        "head": "1f5be5b6b77b94aeb0dcfe52df4c94b8703fa30a",
+        "sha256": "4108765e08b0270ee1630243024710b1cf03c45dc9ad11e2626b2eeec109daa9"
+      },
+      "deploy/router/supervisor.py": {
+        "head": "1f5be5b6b77b94aeb0dcfe52df4c94b8703fa30a",
+        "sha256": "c799874b734d84b96604ac82fa98d6e9b66acc3aba2d7ef13571edea938818f7"
+      },
+      "deploy/router/Dockerfile": {
+        "head": "1f5be5b6b77b94aeb0dcfe52df4c94b8703fa30a",
+        "sha256": "828184a650f4d289e6a1288a697dde22fbf1db3f54f5ca9c1c3c62b22e10d109"
+      },
+      "scripts/deploy/build_image_context.py": {
+        "head": "1f5be5b6b77b94aeb0dcfe52df4c94b8703fa30a",
+        "sha256": "e945514adbaefa844f1170345eae04d52bffa38d28cdb396446acf03955f53a8"
+      },
+      "src/trader_safebox/sbx.py": {
+        "head": "2b42053f4e5803c0583f4e63014d50f92ebc117c",
+        "sha256": "d0fefc64a407909007d61b034a535950b91b856b188d04b588f5e8401e7d62da"
+      },
+      "tests/safebox/test_unrestored_root_runtime.py": {
+        "head": "2b42053f4e5803c0583f4e63014d50f92ebc117c",
+        "sha256": "4d877063c6bc84f67646c6f1e9a0d8b793dbe6d79fcc76d85e290b5e2c866b74"
+      },
+      "src/trader_safebox/data/MANIFEST.toml": {
+        "head": "2b42053f4e5803c0583f4e63014d50f92ebc117c",
+        "sha256": "a732f0f70eea4ad170066ff14a21750daa4d2cbf3e548c09e2e664b4afe7e844"
+      },
+      "tests/unit/deploy/test_image_context.py": {
+        "head": "1f5be5b6b77b94aeb0dcfe52df4c94b8703fa30a",
+        "sha256": "c6524bda48e40e73c74be84a9e69eee3522c15e152dec1a9f976b302504e7a35"
+      },
+      "tests/unit/deploy/test_image_supervisor.py": {
+        "head": "1f5be5b6b77b94aeb0dcfe52df4c94b8703fa30a",
+        "sha256": "6f39dac6933ee810a9d5707ee0b363e27bd08cfc88b4a5e596ada8df6dbb9af6"
+      }
+    },
+    "native_x86_previous_session": 6272,
+    "no_frozen_review_tree_edits": true,
+    "extension_claim": "94bf813d1",
+    "role_control_extension": "Root direct ACK 2026-11-06; whole test_image_supervisor.py only"
+  },
+  "candidate_pins": {
+    "deploy/router/Dockerfile": "a1f45e624aa9edc7c65f02921ab9cd84f56a2823d33878413a3d61256b03557c",
+    "deploy/router/entrypoint.sh": "a0838b5a48d516b052d7e87a9f28e6e5112e987b5317d90816407aeb536a2664",
+    "deploy/router/supervisor.py": "7fcd9178e68b048ed5ab704f7b6c52a823101e4c5d04990377b8b4a25efc3407",
+    "deploy/router/supervisor_image.py": "63a89a7dc56cc545c718ad74efbade38799e8162792de7a056ee5fb41558a92a",
+    "scripts/deploy/build_image_context.py": "15868f3e3cf38fe638acc578eb76024fc35aedc41923a77f7be2c49ef534ddcd",
+    "scripts/deploy/build_sbox_bootstrap.py": "84b024a9ac20dca79d7c8ea3e47710408f507437453c48b2d9a813e6cf3a3d34",
+    "src/trader_safebox/bootstrap.py": "01597ef0f2e0362175befdb59461f15842e14ebb61d4eac38ad24569855de635",
+    "src/trader_safebox/data/MANIFEST.toml": "a732f0f70eea4ad170066ff14a21750daa4d2cbf3e548c09e2e664b4afe7e844",
+    "src/trader_safebox/sbx.py": "edbab3354224ebb99d0484cc00fe0698480f03d10873447b48e27dfd10eba3d9",
+    "tests/safebox/test_unrestored_root_runtime.py": "03364e8755056dbf9371deb959e1b6b3c5206e3fb68c12609feb2438f5a857c8",
+    "tests/unit/deploy/test_image_context.py": "081205616132d3d302b409a4562bd56e7deb822600334bd68aa72976e986408c",
+    "tests/unit/deploy/test_image_supervisor.py": "03d209545e6ef71930e5ae1774c23638ecd2926e8d0f25789c0662ab4bff1005",
+    "tests/unit/deploy/test_safebox_bootstrap_context.py": "6133e52e9db25a2d228625ce9aaf3daa7e502e339e940c6006d04602535685b9",
+    "tests/unit/deploy/test_safebox_role.py": "0ce9e8ec303a9735f46f99ce2d89482d78467364089f012eaf167f889f6aa2cc"
+  },
+  "all_git_blobs_match": false,
+  "MF": "byte-preserved conditional Root-serialized TW1 required",
+  "source_map": "image1f5 + consumer2b420 + declared candidate14, not a pureGit commit"
+}

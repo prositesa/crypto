@@ -1,0 +1,74 @@
+{
+ "label": "P6-CURRENT-LEGACY-TOOLS-R2-20261106",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step ruff-check failed with exit 1",
+  "step ruff-format failed with exit 1",
+  "step mypy failed with exit 1"
+ ],
+ "started_utc": "2026-11-06T07:30:06.690762+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 455860,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 89.8,
+   "tail": "{\"files\": 2345, \"directories\": 192, \"skipped\": 0}",
+   "files": 2345,
+   "directories": 192,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 5.0,
+   "tail": ""
+  },
+  "ruff-check": {
+   "exit": 1,
+   "seconds": 0.8,
+   "tail": "shebang-not-executable: Shebang is present but file is not executable\n --> deploy/router/supervisor_image.py:1:1\n  |\n1 | #!/usr/local/bin/python3 -I\n  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n2 | # Standalone IMAGE source; Docker COPY supplies executable mode for ForceCommand.\n3 | \"\"\"L9 IMAGE composition for the frozen stdlib supervisor, never a release authority.\n  |\n\nFound 1 error."
+  },
+  "ruff-format": {
+   "exit": 1,
+   "seconds": 0.4,
+   "tail": "unformatted: File would be reformatted\n   --> tests/unit/service/test_brain_context_startup_recovery.py:293:51\n    |\n292 |         and not any(\n    -             type(entry.record) is BrainAdminRecord\n    -             and entry.record.verb is AdminVerb.SIGNIN_CANCEL\n293 +             type(entry.record) is BrainAdminRecord and entry.record.verb is AdminVerb.SIGNIN_CANCEL\n294 |             for entry in journal.replay()\n    |\n\n1 file would be reformatted, 1894 files already formatted"
+  },
+  "mypy": {
+   "exit": 1,
+   "seconds": 29.9,
+   "tail": "tests/safebox/attestd/test_server_output.py:375: error: Module \"trader_safebox.attestd.server\" does not explicitly export attribute \"PeerIdentity\"  [attr-defined]\ntests/unit/brain/test_record_v2.py:68: error: Non-overlapping equality check (left operand type: \"Literal[6]\", right operand type: \"Literal[5]\")  [comparison-overlap]\ntests/safebox/attestd/test_backend_profile_held.py:39: error: Need type annotation for \"events\" (hint: \"events: list[<type>] = ...\")  [var-annotated]\nFound 3 errors in 3 files (checked 1854 source files)",
+   "errors": [
+    {
+     "file": "tests/safebox/attestd/test_server_output.py",
+     "line": 375,
+     "code": "attr-defined",
+     "message": "Module \"trader_safebox.attestd.server\" does not explicitly export attribute \"PeerIdentity\""
+    },
+    {
+     "file": "tests/unit/brain/test_record_v2.py",
+     "line": 68,
+     "code": "comparison-overlap",
+     "message": "Non-overlapping equality check (left operand type: \"Literal[6]\", right operand type: \"Literal[5]\")"
+    },
+    {
+     "file": "tests/safebox/attestd/test_backend_profile_held.py",
+     "line": 39,
+     "code": "var-annotated",
+     "message": "Need type annotation for \"events\" (hint: \"events: list[<type>] = ...\")"
+    }
+   ]
+  },
+  "lint-imports": {
+   "exit": 0,
+   "seconds": 3.6,
+   "tail": "Contracts\n---------\n\nAnalyzed 747 files, 7029 dependencies.\n--------------------------------------\n\nAR-R-01: satellite processes never import the process core KEPT\nAR-R-01: satellite processes do not import each other KEPT\nAR-D-01: trader_domain (L0) imports no other project package KEPT\nSW-4: shim, harness, lab and the shared domain never import a database library KEPT\nAR-B-01: satellite processes and the shared domain hold no credentials KEPT\nAR-R-01: engines never import adapters KEPT\nAR-R-01: SQL lives in the store package only KEPT\nAR-B-01: credential backends stay within the admin package KEPT\nAR-D-01: core sub-packages form no import cycle KEPT\nAR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT\nAR-D-08: market data imports L0 ports, never adapters, admin or config KEPT\nAR-D-06: only the transport package speaks WebSocket KEPT\nAR-T-03: keyring is not used anywhere (CRED-04) KEPT\nAR-P-04: the risk engine imports no other core package and no satellite KEPT\nAR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT\nAR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT\nAR-MV: the four venue adapters do not import each other KEPT\nAR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT\nAR-D-06: the Kraken adapter does not speak WebSocket itself KEPT\nAR-SB-01: the safe box imports no trader package KEPT\nAR-SB-02: no trader package imports the safe box KEPT\nAR-SB-03: outside the safe box nothing signs, seals or mails KEPT\nAR-B-01: cipher and KDF primitives stay in admin KEPT\nAR-P-05: dispatch and emergency never reach durable services or engines KEPT\nAR-P-05: protection and reconciliation never call the risk engine KEPT\nAR-P-05: only the service composes the private Binance faces KEPT\nAR-P-05: simulation and paper never reach Binance or a database KEPT\nAR-P-05: AI-facing code ends at an intent and never reaches execution KEPT\nAR-B-10: the Core brain stays within its declared import boundary KEPT\nAR-P-10: intelligence imports only its own package and L0 ports KEPT\nAR-P-10: plans import only their own package and L0 ports KEPT\nAR-P-10: only the service composes intelligence and plans KEPT\n\nContracts: 32 kept, 0 broken."
+  },
+  "lock-verify": {
+   "exit": 0,
+   "seconds": 0.6,
+   "tail": "lock files: OK"
+  }
+ }
+}

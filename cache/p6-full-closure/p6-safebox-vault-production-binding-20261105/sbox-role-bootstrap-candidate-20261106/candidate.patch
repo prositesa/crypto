@@ -1,0 +1,1627 @@
+--- a/deploy/router/Dockerfile
++++ b/deploy/router/Dockerfile
+@@ -99,6 +99,23 @@
+ # The generated frozen context admits only the four hash-locked SafeBox wheels.
+ # Its lock stays audit DATA; the loader reads the signed release's own lock.
+ COPY --chmod=0444 safe-box-wheels/*.whl /opt/wheels/safebox/
++# Immutable IMAGE bootstrap only: exact tracked SafeBox source, not an approved active slot.
++COPY --chmod=0444 safe-box-wheels/safebox.lock /opt/wheels/safebox.lock
++COPY --chmod=0444 sbox-bootstrap/trader_safebox_bootstrap-0-py3-none-any.whl /opt/bootstrap/trader_safebox_bootstrap-0-py3-none-any.whl
++COPY --chmod=0444 sbox-bootstrap/source.json /opt/sbox-bootstrap/source.json
++RUN set -eux; \
++    groupadd --gid 1010 sbox; \
++    useradd --uid 1010 --gid 1010 --home-dir / --no-create-home --shell /usr/sbin/nologin sbox; \
++    usermod --password '*' sbox; \
++    python3 -I -B -m venv --copies --without-pip /opt/sbox-bootstrap/venv; \
++    python3 -I -B -m pip --python /opt/sbox-bootstrap/venv/bin/python install --isolated \
++        --no-index --no-deps --no-compile --require-hashes --find-links=/opt/wheels/safebox \
++        -r /opt/wheels/safebox.lock; \
++    python3 -I -B -m pip --python /opt/sbox-bootstrap/venv/bin/python install --isolated \
++        --no-index --no-deps --no-compile /opt/bootstrap/trader_safebox_bootstrap-0-py3-none-any.whl; \
++    find /opt/sbox-bootstrap -type d -exec chmod 0555 {} +; \
++    find /opt/sbox-bootstrap -type f -exec chmod 0444 {} +; \
++    chmod 0555 /opt/sbox-bootstrap/venv/bin/python*
+ COPY --chmod=0644 bootstrap.toml /etc/trader/bootstrap.toml
+ COPY --chmod=0700 wrappers.sh /usr/local/sbin/trader-vault
+ COPY --chmod=0700 wrappers.sh /usr/local/sbin/trader-ctl
+--- a/deploy/router/entrypoint.sh
++++ b/deploy/router/entrypoint.sh
+@@ -4,7 +4,51 @@
+ # Inspect names before vault transport or any external command. export's output
+ # stays inside shell memory; values are never evaluated, printed or sent onward.
+ ROLE=${ROLE-vps}
+-case $ROLE in vps | brain) ;; *) exit 78 ;; esac
++case $ROLE in vps | brain | sbox) ;; *) exit 78 ;; esac
++if [ "$ROLE" = sbox ]; then
++    # First native input: no key consumption, subprocess or mutable path precedes mountinfo.
++    _sbox_mounts=0
++    while IFS=' ' read -r _sbox_id _sbox_parent _sbox_dev _sbox_root _sbox_path _sbox_rest; do
++        if [ "$_sbox_path" = /data/sb ]; then _sbox_mounts=$((_sbox_mounts + 1)); fi
++    done < /proc/self/mountinfo
++    # This observation never grants normal mode; the Root supervisor independently remeasures.
++    unset _sbox_mounts _sbox_id _sbox_parent _sbox_dev _sbox_root _sbox_path _sbox_rest
++    env -i PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin HOME=/ \
++        /usr/local/bin/python3 -I -B /usr/local/lib/trader-vps/supervisor_image.py \
++        --prepare-role sbox 3<&- || exit 78
++    unset _trader_current _trader_next
++    _trader_current=${TRADER_VAULT_KEY-}
++    _trader_next=${TRADER_VAULT_KEY_NEXT-}
++    unset TRADER_VAULT_KEY TRADER_VAULT_KEY_NEXT
++    _sbox_nl='
++'
++    _sbox_cr=$(printf '\r')
++    for _sbox_slot in current next; do
++        case $_sbox_slot in current) _sbox_candidate=$_trader_current ;; next) _sbox_candidate=$_trader_next ;; esac
++        case $_sbox_candidate in *"$_sbox_nl"* | *"$_sbox_cr"*) _sbox_candidate=invalid-key ;; esac
++        if [ "${#_sbox_candidate}" -gt 55 ]; then _sbox_candidate=invalid-key; fi
++        case $_sbox_slot in current) _trader_current=$_sbox_candidate ;; next) _trader_next=$_sbox_candidate ;; esac
++    done
++    unset _sbox_slot _sbox_candidate _sbox_nl _sbox_cr
++    _sbox_pid=
++    _sbox_stop() { [ -z "$_sbox_pid" ] || kill -TERM "$_sbox_pid" 2>/dev/null || :; }
++    trap _sbox_stop HUP INT TERM QUIT
++    env --default-signal=INT,QUIT -i PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
++        LANG=C.UTF-8 TZ=UTC PYTHONUTF8=1 HOME=/ \
++        /usr/local/bin/python3 -I -B /usr/local/lib/trader-vps/supervisor_image.py --serve-sbox \
++        3<<SBOX_KEY_PAYLOAD &
++current=${_trader_current}
++next=${_trader_next}
++SBOX_KEY_PAYLOAD
++    _sbox_pid=$!
++    unset _trader_current _trader_next
++    while :; do
++        if wait "$_sbox_pid"; then _sbox_rc=0; else _sbox_rc=$?; fi
++        kill -0 "$_sbox_pid" 2>/dev/null || break
++    done
++    trap - HUP INT TERM QUIT
++    exit "$_sbox_rc"
++fi
+ if [ "$ROLE" = brain ]; then
+     brain_old_ifs=$IFS
+     IFS='
+@@ -30,6 +74,9 @@
+ _trader_current=${TRADER_VAULT_KEY-}
+ _trader_next=${TRADER_VAULT_KEY_NEXT-}
+ unset TRADER_VAULT_KEY TRADER_VAULT_KEY_NEXT
++env -i PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin HOME=/ \
++    /usr/local/bin/python3 -I -B /usr/local/lib/trader-vps/supervisor_image.py \
++    --prepare-role "$ROLE" 3<&- || exit 78
+ # trader-vps entrypoint (deploy/router/entrypoint.sh): PID 1 of the container, run as root.
+ # Since 0.1.2 this shell IS PID 1 (no tini): RouterOS kills a container at once with SIGKILL
+ # when PID 1 does not CATCH the stop signal ("signal 15 (Terminated) not caught, kill
+--- a/deploy/router/supervisor.py
++++ b/deploy/router/supervisor.py
+@@ -40,6 +40,7 @@
+ 
+ if TYPE_CHECKING:
+     from collections.abc import Callable, Mapping, Sequence
++    from types import FrameType
+ 
+ NS: Final = 1_000_000_000
+ MINUTE: Final = 60
+@@ -121,6 +122,7 @@
+ _UIDS: Final = {
+     "sshd": 0,
+     "core": CORE_UID,
++    "sbox": 1010,
+     "portal": PORTAL_UID,
+     "brain-helper": 0,
+     "attestd": ATTESTD_UID,
+@@ -260,6 +262,8 @@
+             type(group) is not int or group < 0 for group in self.supplementary_groups
+         ):
+             raise SupervisorError("service groups refused")
++        if self.name == "sbox" and self.supplementary_groups:
++            raise SupervisorError("sbox groups refused")
+         if self.name == "sshd" and self.supplementary_groups:
+             raise SupervisorError("sshd groups refused")
+         if self.name == "brain-helper" and self.supplementary_groups:
+@@ -276,7 +280,7 @@
+     def environment(self) -> dict[str, str]:
+         if self.name in _RUNNER_UIDS:
+             home = "/home/brn/" + self.name.partition("@")[2].removesuffix("_cli")
+-        elif self.name in {"sshd", "brain-helper"}:
++        elif self.name in {"sshd", "brain-helper", "sbox"}:
+             home = "/"
+         else:
+             home = f"/home/{self.name}"
+@@ -3127,6 +3131,209 @@
+         self.keys.close()
+ 
+ 
++class ImageRoleNotLiveError(SupervisorError):
++    """Only an actual native terminal process, not an unavailable observation."""
++
++
++def image_role_identity(pid: int) -> tuple[str, int, int, int, str]:
++    """Fixed native Root process/boot observation, never a caller role or key reader."""
++    if os.geteuid() != 0 or type(pid) is not int or pid <= 0:
++        raise SupervisorError("IMAGE role native identity refused")
++    view = _ProcCensus()
++    owned = []
++    try:
++        process = _proc_open_beneath(view.fd, str(pid), os.O_RDONLY | os.O_DIRECTORY)
++        owned.append(process)
++        _proc_native_fs(process)
++        if os.fstat(process).st_uid != 0:
++            raise SupervisorError("IMAGE role owner refused")
++        # /proc/sys is normally its own read-only procfs mount. Do not weaken the
++        # census NO_XDEV primitive; traverse only this fixed native-procfs chain.
++        ancestor = view.fd
++        for component in ("sys", "kernel", "random"):
++            directory = os.open(
++                component,
++                os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
++                dir_fd=ancestor,
++            )
++            owned.append(directory)
++            _proc_native_fs(directory)
++            if _proc_identity(os.fstat(directory)) != _proc_identity(
++                os.stat(component, dir_fd=ancestor, follow_symlinks=False)
++            ):
++                raise SupervisorError("IMAGE role boot ancestry changed")
++            ancestor = directory
++        descriptor = os.open(
++            "boot_id", os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=ancestor
++        )
++        owned.append(descriptor)
++        _proc_native_fs(descriptor)
++        before_boot = _proc_identity(os.fstat(descriptor))
++        if (
++            not stat.S_ISREG(before_boot[2])
++            or os.fstat(descriptor).st_uid != 0
++            or os.fstat(descriptor).st_nlink != 1
++        ):
++            raise SupervisorError("IMAGE role boot file refused")
++        boot = os.read(descriptor, 38)
++        if before_boot != _proc_identity(os.fstat(descriptor)) or before_boot != _proc_identity(
++            os.stat("boot_id", dir_fd=ancestor, follow_symlinks=False)
++        ):
++            raise SupervisorError("IMAGE role boot file changed")
++        if re.fullmatch(rb"[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\n", boot) is None:
++            raise SupervisorError("IMAGE role boot identity refused")
++        before = _proc_group_record(pid)
++        pidfd = _owned_pidfd(pid)
++        owned.append(pidfd)
++        if select.select([pidfd], [], [], 0)[0]:
++            raise ImageRoleNotLiveError("IMAGE role process is not live")
++        if _proc_group_record(pid) != before:
++            raise SupervisorError("IMAGE role process identity changed")
++        namespace = os.readlink(f"{view.pid}/ns/pid", dir_fd=view.fd)
++        if re.fullmatch(r"pid:\[[0-9]+\]", namespace) is None:
++            raise SupervisorError("IMAGE role namespace refused")
++        view.check()
++        return boot[:-1].decode("ascii"), pid, before[3], before[0], namespace
++    finally:
++        for descriptor in reversed(owned):
++            os.close(descriptor)
++        view.close()
++
++
++def sbox_mount_observation() -> bool:
++    """Actual guarded procfs observation, never a caller mount flag or STATE proof."""
++    if os.geteuid() != 0:
++        raise SupervisorError("sbox mount observer root required")
++    view = _ProcCensus()
++    try:
++        records = []
++        for line in view.mounts.splitlines():
++            fields = line.split()
++            if len(fields) >= _PROC_MOUNT_FIELDS and _proc_mount_path(fields[4]) == b"/data/sb":
++                records.append(fields)
++        view.check()
++        return len(records) == 1
++    finally:
++        view.close()
++
++
++def _sbox_now(previous: int) -> int:
++    current = NativeClock.mono_ns()
++    if current < previous:
++        raise SupervisorError("sbox native clock rollback")
++    return current
++
++
++def _sbox_group_reap(
++    group: _HelperGroup, child: Child | None, deadline: int | None, previous: int
++) -> None:
++    """Retain the native zombie anchor until every owned adopted group member is reaped."""
++    group.kill()
++    previous = _sbox_now(previous)
++    if deadline is None:
++        deadline = previous + APPLICATION_GRACE * NS
++    while not group.observe_terminal():
++        previous = _sbox_now(previous)
++        if previous >= deadline:
++            raise SupervisorError("sbox cleanup unconfirmed")
++        select.select([] if child is None else [child.log_fd], [], [], 0.05)
++        if child is not None:
++            with suppress(BlockingIOError):
++                os.read(child.log_fd, READ_BYTES)
++    while True:
++        group.capture()
++        if not group.members:
++            break
++        group.kill()
++        for pid in tuple(group.members):
++            done, _status = os.waitpid(pid, os.WNOHANG)
++            if done:
++                group.consumed(done)
++        previous = _sbox_now(previous)
++        if previous >= deadline:
++            raise SupervisorError("sbox cleanup unconfirmed")
++        select.select([], [], [], 0.05)
++    if group.pid is None:
++        raise SupervisorError("sbox leader ownership unavailable")
++    done, _status = os.waitpid(group.pid, 0)
++    group.consumed(done)
++    group.close()
++
++
++@dataclass
++class _SboxStop:
++    requested: bool = False
++
++    def is_requested(self) -> bool:
++        return self.requested
++
++
++def run_sbox_bootstrap(keys: KeyPayload) -> int:  # noqa: C901, PLR0912, PLR0915 -- One native child/group/key owner with explicit cleanup paths.
++    """Actual IMAGE-only child owner; no Core runtime, slot or initialization authority."""
++    if os.geteuid() != 0:
++        raise SupervisorError("sbox supervisor root required")
++    spec = ServiceSpec(
++        "sbox",
++        ("/opt/sbox-bootstrap/venv/bin/python", "-I", "-B", "-m", "trader_safebox.bootstrap"),
++        Path("/"),
++    )
++    group = _HelperGroup()
++    child = None
++    stopping = _SboxStop()
++    previous: dict[int, Callable[[int, FrameType | None], object] | int | None] = {}
++    until = None
++    last_clock = NativeClock.mono_ns()
++
++    def stop(_signum: int, _frame: object) -> None:
++        stopping.requested = True
++
++    try:
++        for signum in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
++            previous[signum] = signal.signal(signum, stop)
++        if stopping.is_requested():
++            return EXIT_CONFIG
++        incoming = keys.pipe(uid=1010)
++        try:
++            if stopping.is_requested():
++                return EXIT_CONFIG
++            child = _fork_exec(
++                spec.command(), spec.cwd, spec.environment(), incoming, helper_group=group
++            )
++        finally:
++            os.close(incoming)
++        while not group.observe_terminal():
++            last_clock = _sbox_now(last_clock)
++            if group.pid is None:
++                raise SupervisorError("sbox child ownership unavailable")
++            record = _proc_group_record(group.pid)
++            if record[1:3] == (group.pid, group.pid):
++                group.bind()
++            if stopping.is_requested() and until is None:
++                if group.bound:
++                    _signal_group(group.pid, signal.SIGTERM)
++                elif group.pidfd is not None:
++                    signal.pidfd_send_signal(group.pidfd, signal.SIGTERM)
++                until = last_clock + APPLICATION_GRACE * NS
++            if until is not None and last_clock >= until:
++                group.kill()
++                raise SupervisorError("sbox cleanup unconfirmed")
++            ready, _, _ = select.select([child.log_fd], [], [], 0.1)
++            if ready:
++                # Fixed bounded drain only; never print child bytes, payload or secrets.
++                os.read(child.log_fd, READ_BYTES)
++        return EXIT_CONFIG  # Maintenance is never a healthy/confirmed active release.
++    finally:
++        try:
++            if group.pid is not None:
++                _sbox_group_reap(group, child, until, last_clock)
++        finally:
++            if child is not None:
++                os.close(child.log_fd)
++            keys.close()
++            for number, handler in previous.items():
++                signal.signal(number, handler)
++
++
+ def take_root_key(descriptor: int = KEY_FD) -> KeyPayload:
+     """Future PID 1 integration calls this before any other key handling."""
+     harden_root()
+--- a/deploy/router/supervisor_image.py
++++ b/deploy/router/supervisor_image.py
+@@ -42,7 +42,7 @@
+ 
+ LIB: Final = Path("/usr/local/lib/trader-vps")
+ KERNEL: Final = LIB / "supervisor.py"
+-KERNEL_SHA: Final = "c799874b734d84b96604ac82fa98d6e9b66acc3aba2d7ef13571edea938818f7"
++KERNEL_SHA: Final = "7fcd9178e68b048ed5ab704f7b6c52a823101e4c5d04990377b8b4a25efc3407"
+ RUN: Final = Path("/run/trader-vps")
+ CORE_RUN: Final = Path("/run/trader-core")
+ STATE: Final = Path("/data/state")
+@@ -179,6 +179,10 @@
+     _fork_exec: OperationSpawn
+     _helper_file_identity: Callable[[os.stat_result], tuple[int, ...]]
+     take_root_key: Callable[[int], kernel_types.KeyPayload]
++    image_role_identity: Callable[[int], tuple[str, int, int, int, str]]
++    ImageRoleNotLiveError: type[kernel_types.SupervisorError]
++    sbox_mount_observation: Callable[[], bool]
++    run_sbox_bootstrap: Callable[[kernel_types.KeyPayload], int]
+     harden_root: Callable[[], None]
+     core_service: Callable[[Path, Path, tuple[int, ...]], kernel_types.ServiceSpec]
+     WATCHDOG_AGE: int
+@@ -2157,6 +2161,8 @@
+     """Root wrapper coupling: only the activated, receipt-consistent release is executed."""
+     # Without an activation, never read PID1 credentials or load the kernel.
+     k = load_kernel() if release_declared() else None
++    if k is not None:
++        _require_live_role(k, "vps")
+     release = None if k is None else active_release(k)
+     if k is None or release is None:
+         sys.stderr.write("verified release declaration unavailable; wrapper held\n")
+@@ -2168,7 +2174,9 @@
+ 
+ def _brain_command(words: tuple[str, ...]) -> None:
+     if words == ("--health-brain",):
+-        liveness(load_kernel(), brain=True)
++        kernel = load_kernel()
++        _require_live_role(kernel, "brain")
++        liveness(kernel, brain=True)
+         return
+     if words != ("--serve-brain",):
+         # Trust-repin requires the actual signed export owner, never a file
+@@ -2184,14 +2192,414 @@
+         run_brain_services(k, declarations)
+ 
+ 
+-def main(arguments: Sequence[str]) -> int:  # noqa: PLR0911 -- Fixed role/control refusal exits.
++class _RolePublicationUnconfirmedError(ImageError):
++    """Keep the actual writer lock until this failed closed CLI process exits."""
++
++
++_ROLE_LIMIT: Final = 1024  # Existing L9 fixed control-frame bound, not a new timeout.
++_ROLE_WORDS: Final = 2
++_ROLE_DIRECTORY: Final = Path("/run/trader-image-control")
++_ROLE_FIELDS: Final = frozenset(
++    {
++        "format",
++        "role",
++        "stage",
++        "boot_id",
++        "namespace",
++        "pid",
++        "start_ticks",
++        "parent_pid",
++        "parent_start_ticks",
++        "generation",
++    }
++)
++
++
++def _role_stat(info: os.stat_result) -> tuple[int, ...]:
++    return info.st_dev, info.st_ino, info.st_mode, info.st_uid, info.st_gid, info.st_nlink
++
++
++@contextmanager
++def _role_transaction(*, create: bool = False) -> Iterator[int]:
++    require_root()
++    parent = _ROLE_DIRECTORY.parent.lstat()
++    if not stat.S_ISDIR(parent.st_mode) or parent.st_uid != 0 or parent.st_mode & 0o022:
++        raise ImageError("IMAGE role control parent refused")
++    if create:
++        with suppress(FileExistsError):
++            _ROLE_DIRECTORY.mkdir(mode=0o700)
++    fd = os.open(_ROLE_DIRECTORY, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
++    lock = None
++    quarantined = False
++    try:
++        identity = _role_stat(os.fstat(fd))
++        if identity != _role_stat(_ROLE_DIRECTORY.lstat()) or (
++            identity[3],
++            identity[4],
++            stat.S_IMODE(identity[2]),
++        ) != (0, 0, 0o700):
++            raise ImageError("IMAGE role control identity refused")
++        flags = os.O_RDWR | os.O_NOFOLLOW | os.O_CLOEXEC | (os.O_CREAT if create else 0)
++        lock = os.open("role.lock", flags, 0o600, dir_fd=fd)
++        info = os.fstat(lock)
++        if (
++            not stat.S_ISREG(info.st_mode)
++            or (info.st_uid, info.st_gid, info.st_nlink, stat.S_IMODE(info.st_mode))
++            != (0, 0, 1, 0o600)
++            or _role_stat(info)
++            != _role_stat(os.stat("role.lock", dir_fd=fd, follow_symlinks=False))
++        ):
++            raise ImageError("IMAGE role lock refused")
++        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
++        if identity != _role_stat(os.fstat(fd)) or identity != _role_stat(_ROLE_DIRECTORY.lstat()):
++            raise ImageError("IMAGE role control replaced")
++        yield fd
++        if identity != _role_stat(os.fstat(fd)) or identity != _role_stat(_ROLE_DIRECTORY.lstat()):
++            raise ImageError("IMAGE role control replaced")
++    except _RolePublicationUnconfirmedError:
++        quarantined = True  # No reader may accept a possibly visible unconfirmed LIVE record.
++        raise
++    finally:
++        if lock is not None and not quarantined:
++            os.close(lock)
++        os.close(fd)
++
++
++def _role_read(directory: int) -> tuple[dict[str, object], bytes, tuple[int, ...]]:
++    fd = os.open("role.json", os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=directory)
++    try:
++        info = os.fstat(fd)
++        identity = _role_stat(info)
++        if not stat.S_ISREG(info.st_mode) or (
++            info.st_uid,
++            info.st_gid,
++            info.st_nlink,
++            stat.S_IMODE(info.st_mode),
++        ) != (0, 0, 1, 0o600):
++            raise ImageError("IMAGE role record refused")
++        raw = os.read(fd, _ROLE_LIMIT + 1)
++        if (
++            len(raw) > _ROLE_LIMIT
++            or identity != _role_stat(os.fstat(fd))
++            or identity != _role_stat(os.stat("role.json", dir_fd=directory, follow_symlinks=False))
++        ):
++            raise ImageError("IMAGE role record changed")
++        return _role_record(raw), raw, identity
++    finally:
++        os.close(fd)
++
++
++def _role_record(raw: bytes) -> dict[str, object]:
++    record = _object(raw)
++    if (
++        set(record) != _ROLE_FIELDS
++        or record["format"] != "trader.image-role.v1"
++        or type(record["role"]) is not str
++        or record["role"] not in {"vps", "brain", "sbox"}
++        or type(record["stage"]) is not str
++        or record["stage"] not in {"PENDING", "LIVE"}
++    ):
++        raise ImageError("IMAGE role schema refused")
++    for name in ("pid", "start_ticks", "parent_pid", "parent_start_ticks"):
++        if type(record[name]) is not int or cast("int", record[name]) <= 0:
++            raise ImageError("IMAGE role native generation refused")
++    if (
++        type(record["boot_id"]) is not str
++        or re.fullmatch(r"[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}", record["boot_id"]) is None
++        or type(record["namespace"]) is not str
++        or re.fullmatch(r"pid:\[[0-9]+\]", record["namespace"]) is None
++        or type(record["generation"]) is not str
++        or re.fullmatch(r"[0-9a-f]{32}", record["generation"]) is None
++    ):
++        raise ImageError("IMAGE role generation refused")
++    encoded = (json.dumps(record, sort_keys=True, separators=(",", ":")) + "\n").encode("ascii")
++    if raw != encoded:
++        raise ImageError("IMAGE role encoding refused")
++    return record
++
++
++def _role_write(directory: int, record: dict[str, object]) -> tuple[bytes, tuple[int, ...]]:
++    raw = (json.dumps(record, sort_keys=True, separators=(",", ":")) + "\n").encode("ascii")
++    _role_record(raw)
++    name = ".role-" + secrets.token_hex(16)
++    fd = os.open(
++        name,
++        os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC,
++        0o600,
++        dir_fd=directory,
++    )
++    published = False
++    identity = _role_stat(os.fstat(fd))
++    try:
++        view = memoryview(raw)
++        while view:
++            count = os.write(fd, view)
++            if count <= 0:
++                raise ImageError("IMAGE role write refused")  # noqa: TRY301 -- Preserve original error while retiring visible publication.
++            view = view[count:]
++        os.fsync(fd)
++        os.replace(name, "role.json", src_dir_fd=directory, dst_dir_fd=directory)
++        published = True
++        os.fsync(directory)
++    except BaseException:
++        if published:
++            _role_abort(directory, raw, identity)
++        raise
++    finally:
++        os.close(fd)
++        with suppress(FileNotFoundError):
++            os.unlink(name, dir_fd=directory)
++    return raw, identity
++
++
++def _role_abort(directory: int, expected: bytes, identity: tuple[int, ...]) -> None:
++    try:
++        _record, raw, observed = _role_read(directory)
++        if raw == expected and observed == identity:
++            os.unlink("role.json", dir_fd=directory)
++            os.fsync(directory)
++    except (OSError, ImageError) as error:
++        raise _RolePublicationUnconfirmedError("IMAGE role retirement unconfirmed") from error
++
++
++def _role_owner_live(k: Kernel, record: dict[str, object]) -> bool:
++    current = k.image_role_identity(os.getpid())
++    if record["boot_id"] != current[0] or record["namespace"] != current[4]:
++        return False
++    try:
++        owner = k.image_role_identity(cast("int", record["pid"]))
++    except (FileNotFoundError, ProcessLookupError, k.ImageRoleNotLiveError):
++        return False
++    if (owner[0], owner[1], owner[2], owner[3], owner[4]) != (
++        record["boot_id"],
++        record["pid"],
++        record["start_ticks"],
++        record["parent_pid"],
++        record["namespace"],
++    ):
++        return False
++    parent = k.image_role_identity(cast("int", record["parent_pid"]))
++    return (parent[0], parent[1], parent[2], parent[4]) == (
++        record["boot_id"],
++        record["parent_pid"],
++        record["parent_start_ticks"],
++        record["namespace"],
++    )
++
++
++def _prepare_role(role: str) -> None:
++    k = load_kernel()
++    if role not in {"vps", "brain", "sbox"}:
++        raise ImageError("IMAGE role refused")
++    if role == "sbox":
++        with suppress(OSError, k.SupervisorError):
++            k.sbox_mount_observation()  # Still maintenance-only; no private data is created.
++    own = k.image_role_identity(os.getpid())
++    parent = k.image_role_identity(os.getppid())
++    with _role_transaction(create=True) as directory:
++        try:
++            previous, _raw, _identity = _role_read(directory)
++        except FileNotFoundError:
++            previous = None
++        if previous is not None and _role_owner_live(k, previous):
++            raise ImageError("IMAGE role already owned")
++        _role_write(
++            directory,
++            {
++                "format": "trader.image-role.v1",
++                "role": role,
++                "stage": "PENDING",
++                "boot_id": own[0],
++                "namespace": own[4],
++                "pid": own[1],
++                "start_ticks": own[2],
++                "parent_pid": parent[1],
++                "parent_start_ticks": parent[2],
++                "generation": secrets.token_hex(16),
++            },
++        )
++
++
++@dataclass(frozen=True)
++class _RoleLease:
++    raw: bytes
++    identity: tuple[int, ...]
++
++    def close(self) -> None:
++        with _role_transaction() as directory:
++            _role_abort(directory, self.raw, self.identity)
++
++
++def _role_live(role: str) -> _RoleLease:
++    k = load_kernel()
++    own = k.image_role_identity(os.getpid())
++    parent = k.image_role_identity(os.getppid())
++    with _role_transaction() as directory:
++        record, _raw, _identity = _role_read(directory)
++        if (
++            record["stage"] != "PENDING"
++            or record["role"] != role
++            or record["boot_id"] != own[0]
++            or record["namespace"] != own[4]
++            or (record["parent_pid"], record["parent_start_ticks"]) != (parent[1], parent[2])
++        ):
++            raise ImageError("IMAGE role preparation differs")
++        record.update(stage="LIVE", pid=own[1], start_ticks=own[2])
++        raw, identity = _role_write(directory, record)
++        try:
++            observed, reread, read_identity = _role_read(directory)
++            if reread != raw or read_identity != identity or not _role_owner_live(k, observed):
++                raise ImageError("IMAGE role publication unconfirmed")  # noqa: TRY301 -- Same transaction must revoke this exact unconfirmed record.
++        except BaseException:
++            _role_abort(directory, raw, identity)
++            raise
++        return _RoleLease(raw, identity)
++
++
++def _require_live_role(k: Kernel, role: str) -> None:
++    with _role_transaction() as directory:
++        record, _raw, _identity = _role_read(directory)
++        if record["stage"] != "LIVE" or record["role"] != role or not _role_owner_live(k, record):
++            raise ImageError("IMAGE role unavailable")
++
++
++def _sbox_program() -> None:  # noqa: C901, PLR0912 -- Whole installed bootstrap source census and native Root ancestry checks.
++    root = Path("/opt/sbox-bootstrap")
++    for directory in (Path("/opt"), root, root / "venv", root / "venv/bin"):
++        info = directory.lstat()
++        if (
++            not stat.S_ISDIR(info.st_mode)
++            or info.st_uid != 0
++            or info.st_mode & 0o022
++            or directory.resolve(strict=True) != directory
++        ):
++            raise ImageError("IMAGE sbox bootstrap ancestry refused")
++    _regular(root / "venv/bin/python", 0, 0o555, read=False)
++    census = _object(_regular(root / "source.json", 0, 0o444))
++    if (
++        set(census) != {"format", "files", "source_files", "source_bytes"}
++        or census["format"] != "trader.sbox-bootstrap-source.v1"
++        or type(census["files"]) is not dict
++    ):
++        raise ImageError("IMAGE sbox bootstrap census refused")
++    files = cast("dict[str, object]", census["files"])
++    package = root / "venv/lib/python3.14/site-packages"
++    if (
++        type(census["source_files"]) is not int
++        or census["source_files"] != len(files)
++        or type(census["source_bytes"]) is not int
++    ):
++        raise ImageError("IMAGE sbox bootstrap census refused")
++    for directory in (
++        root / "venv/lib",
++        root / "venv/lib/python3.14",
++        package,
++        package / "trader_safebox",
++    ):
++        info = directory.lstat()
++        if (
++            not stat.S_ISDIR(info.st_mode)
++            or info.st_uid != 0
++            or info.st_mode & 0o022
++            or directory.resolve(strict=True) != directory
++        ):
++            raise ImageError("IMAGE sbox bootstrap package ancestry refused")
++    total = 0
++    expected = set()
++    for name, raw in files.items():
++        if (
++            not name.startswith("trader_safebox/")
++            or any(part in {"", ".", ".."} for part in name.split("/"))
++            or "\\" in name
++            or type(raw) is not dict
++        ):
++            raise ImageError("IMAGE sbox bootstrap member refused")
++        row = cast("dict[str, object]", raw)
++        if (
++            set(row) != {"sha256", "size"}
++            or type(row["sha256"]) is not str
++            or type(row["size"]) is not int
++        ):
++            raise ImageError("IMAGE sbox bootstrap member refused")
++        data = _regular(package / name, 0, 0o444)
++        if len(data) != row["size"] or hashlib.sha256(data).hexdigest() != row["sha256"]:
++            raise ImageError("IMAGE sbox bootstrap bytes refused")
++        total += len(data)
++        expected.add(name)
++    actual: set[str] = set()
++    for walk_root, dirs, names in os.walk(package / "trader_safebox", followlinks=False):
++        for name in dirs:
++            info = (Path(walk_root) / name).lstat()
++            if not stat.S_ISDIR(info.st_mode) or info.st_uid != 0 or info.st_mode & 0o022:
++                raise ImageError("IMAGE sbox bootstrap directory refused")
++        actual.update((Path(walk_root) / name).relative_to(package).as_posix() for name in names)
++    if (
++        actual != expected
++        or total != census["source_bytes"]
++        or "trader_safebox/bootstrap.py" not in expected
++    ):
++        raise ImageError("IMAGE sbox bootstrap census differs")
++
++
++def _serve_sbox() -> int:
++    k = load_kernel()
++    try:
++        mounted = k.sbox_mount_observation()  # Before any key consumption, child or mutable path.
++    except (OSError, k.SupervisorError):
++        mounted = False
++    if not mounted:
++        sys.stderr.write("SBOX_UNRESTORED_MOUNT\n")
++    _sbox_program()
++    run = Path("/run/sbox-local")
++    if not run.exists():
++        run.mkdir(mode=0o700)
++        os.chown(run, 1010, 1010)
++    info = run.lstat()
++    if (
++        not stat.S_ISDIR(info.st_mode)
++        or (info.st_uid, info.st_gid, stat.S_IMODE(info.st_mode)) != (1010, 1010, 0o700)
++        or run.resolve(strict=True) != run
++    ):
++        raise ImageError("IMAGE sbox runtime refused")
++    keys = k.take_root_key(3)
++    try:
++        return k.run_sbox_bootstrap(keys)
++    finally:
++        keys.close()
++
++
++def main(arguments: Sequence[str]) -> int:  # noqa: C901, PLR0911, PLR0912 -- Fixed native role/control refusal exits and owner retirement.
+     # ForceCommand for deploy is intentionally a real refusal, never an arbitrary shell.
+     if Path(sys.argv[0]).name == "trader-release":
+         sys.stderr.write("release channel integration required\n")
+         return 78
+     words = tuple(arguments)
++    role_lease = None
+     try:
+         require_root()
++        if len(words) == _ROLE_WORDS and words[0] == "--prepare-role":
++            _prepare_role(words[1])
++            return 0
++        if words in {
++            ("--serve-sbox",),
++            ("--serve-brain",),
++            ("--serve",),
++            ("--serve", "--strict-modes-no"),
++        }:
++            role = (
++                "sbox"
++                if words == ("--serve-sbox",)
++                else "brain"
++                if words == ("--serve-brain",)
++                else "vps"
++            )
++            if role == "sbox":
++                kernel = load_kernel()
++                with suppress(OSError, kernel.SupervisorError):
++                    kernel.sbox_mount_observation()  # No positive effect; maintenance only.
++            role_lease = _role_live(role)
++        if words == ("--serve-sbox",):
++            return _serve_sbox()
+         if words in {("--serve-brain",), ("--health-brain",)} or (
+             words and words[0] == "--brain-control"
+         ):
+@@ -2201,9 +2609,11 @@
+             return _wrapper(_WRAPPERS[words[0]], words[1:])
+         k = load_kernel()
+         if words == ("--health",):
++            _require_live_role(k, "vps")
+             liveness(k)
+             return 0
+         if words == ("--hup",):
++            _require_live_role(k, "vps")
+             _, ssh_pid = liveness(k)
+             os.kill(ssh_pid, signal.SIGHUP)
+             return 0
+@@ -2222,6 +2632,13 @@
+         return 78
+     else:
+         return 0
++    finally:
++        if role_lease is not None:
++            try:
++                role_lease.close()
++            except (OSError, ImageError):
++                sys.stderr.write("IMAGE role retirement unconfirmed\n")
++                return 78
+ 
+ 
+ _RUNTIME_POLICY: Final = _runtime_policy_module()
+--- a/scripts/deploy/build_image_context.py
++++ b/scripts/deploy/build_image_context.py
+@@ -28,6 +28,7 @@
+     sys.path.insert(0, str(Path(__file__).resolve(strict=True).parents[2]))
+ 
+ from deploy.router import release_manifest as rm
++from scripts.deploy.build_sbox_bootstrap import WHEEL_NAME, distribution
+ 
+ SAFEBOX_LOCK: Final = "deps/locks/safebox.lock"
+ PRODUCT_PLATFORM: Final = "manylinux_2_41_aarch64"
+@@ -153,7 +154,10 @@
+         raise ContextError("frozen source identity required")
+     held_source, held_wheels = dict(source), dict(wheels)
+     pins = _source_pins(held_source)
+-    required = {"deploy/router/" + name for name in ROUTER_FILES} | {SAFEBOX_LOCK}
++    required = {"deploy/router/" + name for name in ROUTER_FILES} | {
++        SAFEBOX_LOCK,
++        "scripts/deploy/build_sbox_bootstrap.py",
++    }
+     if not required <= set(held_source):
+         raise ContextError("tracked router input or SafeBox lock missing")
+     lock = held_source[SAFEBOX_LOCK]
+@@ -162,6 +166,9 @@
+     output["safe-box-wheels/safebox.lock"] = lock
+     for name, data in sorted(held_wheels.items()):
+         output["safe-box-wheels/" + name] = data
++    bootstrap, census = distribution(held_source)
++    output["sbox-bootstrap/" + WHEEL_NAME] = bootstrap
++    output["sbox-bootstrap/source.json"] = census
+     output[MANIFEST] = _canonical(
+         {
+             "format": "trader.image-context.v1",
+--- a/scripts/deploy/build_sbox_bootstrap.py
++++ b/scripts/deploy/build_sbox_bootstrap.py
+@@ -0,0 +1,89 @@
++"""Deterministic IMAGE-only bootstrap distribution, never release/slot approval.
++
++The caller must first validate the complete frozen source inventory. Every tracked
++SafeBox source/data byte enters the wheel; the source census remains explicit.
++"""
++
++from __future__ import annotations
++
++import base64
++import hashlib
++import io
++import json
++import zipfile
++from typing import TYPE_CHECKING
++
++if TYPE_CHECKING:
++    from collections.abc import Mapping
++
++WHEEL_NAME = "trader_safebox_bootstrap-0-py3-none-any.whl"
++_PREFIX = "src/trader_safebox/"
++_DIST = "trader_safebox_bootstrap-0.dist-info/"
++
++
++class BootstrapBuildError(ValueError):
++    """Closed bootstrap distribution refusal, no input or native error text."""
++
++
++def distribution(source: Mapping[str, bytes]) -> tuple[bytes, bytes]:
++    """Pure byte assembly; a caller mapping is DATA, not source/release authority."""
++    if any(type(name) is not str or type(data) is not bytes for name, data in source.items()):
++        raise BootstrapBuildError("bootstrap source bytes refused")
++    package = {
++        name.removeprefix("src/"): data for name, data in source.items() if name.startswith(_PREFIX)
++    }
++    required = {
++        "trader_safebox/" + name
++        for name in ("__init__.py", "bootstrap.py", "sbx.py", "data/MANIFEST.toml")
++    }
++    if not required <= package.keys() or any(
++        type(name) is not str
++        or type(data) is not bytes
++        or any(part in {"", ".", "..", "__pycache__"} for part in name.split("/"))
++        or "\\" in name
++        or "\x00" in name
++        for name, data in package.items()
++    ):
++        raise BootstrapBuildError("bootstrap source closure refused")
++    inventory = {
++        name: {"sha256": hashlib.sha256(data).hexdigest(), "size": len(data)}
++        for name, data in sorted(package.items())
++    }
++    census = (
++        json.dumps(
++            {
++                "format": "trader.sbox-bootstrap-source.v1",
++                "files": inventory,
++                "source_files": len(package),
++                "source_bytes": sum(map(len, package.values())),
++            },
++            sort_keys=True,
++            separators=(",", ":"),
++        )
++        + "\n"
++    ).encode("ascii")
++    members = package | {
++        _DIST
++        + "METADATA": b"Metadata-Version: 2.1\nName: trader-safebox-bootstrap\nVersion: 0\n\n",
++        _DIST + "WHEEL": (
++            b"Wheel-Version: 1.0\nGenerator: trader-image-bootstrap\n"
++            b"Root-Is-Purelib: true\nTag: py3-none-any\n"
++        ),
++        _DIST + "bootstrap-source.json": census,
++    }
++    records = []
++    for name, data in sorted(members.items()):
++        digest = (
++            base64.urlsafe_b64encode(hashlib.sha256(data).digest()).rstrip(b"=").decode("ascii")
++        )
++        records.append(f"{name},sha256={digest},{len(data)}\n")
++    records.append(_DIST + "RECORD,,\n")
++    members[_DIST + "RECORD"] = "".join(records).encode("ascii")
++    result = io.BytesIO()
++    with zipfile.ZipFile(result, "w", compression=zipfile.ZIP_DEFLATED) as wheel:
++        for name, data in sorted(members.items()):
++            info = zipfile.ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
++            info.create_system = 3
++            info.external_attr = 0o100444 << 16
++            wheel.writestr(info, data)
++    return result.getvalue(), census
+--- a/src/trader_safebox/bootstrap.py
++++ b/src/trader_safebox/bootstrap.py
+@@ -0,0 +1,82 @@
++"""IMAGE bootstrap entry: native1010 key custody and maintenance ONLY.
++
++This is neither initialization nor active-slot approval. Even valid existing private
++files cannot select normal serve here. The original tvk1 parser owns FIFO3.
++"""
++
++from __future__ import annotations
++
++import fcntl
++import os
++import stat
++import sys
++from contextlib import suppress
++from pathlib import Path
++
++from trader_safebox import sbx
++from trader_safebox.vault.vaultkey import read_key_intake
++
++_UID = 1010
++_FD = 3
++_STATUS_LIMIT = 65536
++
++
++def _native_process() -> None:
++    if (
++        sys.platform != "linux"
++        or os.getresuid() != (_UID, _UID, _UID)
++        or os.getresgid() != (_UID, _UID, _UID)
++        or os.getgroups()
++    ):
++        raise ValueError("sbox bootstrap process refused")
++    with Path("/proc/self/status").open("rb") as stream:
++        status = stream.read(_STATUS_LIMIT + 1)
++    if len(status) > _STATUS_LIMIT:
++        raise ValueError("sbox bootstrap process refused")
++    rows = {}
++    for line in status.splitlines():
++        key, separator, value = line.partition(b":")
++        if separator:
++            if key in rows:
++                raise ValueError("sbox bootstrap process refused")
++            rows[key] = value.strip()
++    if rows.get(b"NoNewPrivs") != b"1" or any(
++        rows.get(name) != b"0000000000000000"
++        for name in (b"CapInh", b"CapPrm", b"CapEff", b"CapBnd", b"CapAmb")
++    ):
++        raise ValueError("sbox bootstrap process refused")
++    info = os.fstat(_FD)
++    if (
++        not stat.S_ISFIFO(info.st_mode)
++        or (info.st_uid, info.st_gid, info.st_nlink, stat.S_IMODE(info.st_mode))
++        != (_UID, _UID, 1, 0o600)
++        or fcntl.fcntl(_FD, fcntl.F_GETFL) & os.O_ACCMODE != os.O_RDONLY
++    ):
++        raise ValueError("sbox bootstrap key transport refused")
++
++
++def main() -> int:
++    intake = None
++    owned_fd = True
++    try:
++        if len(sys.argv) != 1:
++            return 78
++        _native_process()
++        owned_fd = False  # The existing parser owns/closes this exact descriptor on every path.
++        intake = read_key_intake(_FD)
++        # Missing/malformed keys never authorize normal mode or private state creation.
++        return sbx.bootstrap_maintenance()
++    except (OSError, ValueError):
++        return 78
++    finally:
++        if intake is not None:
++            for key in (intake.current, intake.next):
++                if key is not None:
++                    key.wipe()
++        if owned_fd:
++            with suppress(OSError):
++                os.close(_FD)
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+--- a/src/trader_safebox/sbx.py
++++ b/src/trader_safebox/sbx.py
+@@ -736,6 +736,11 @@
+         signal.signal(signal.SIGINT, previous_int)
+ 
+ 
++def bootstrap_maintenance() -> int:
++    """IMAGE bootstrap always takes the existing root-only path, never normal serve."""
++    return _unrestored_main(production_layout(), SystemClock())
++
++
+ def main(argv: Sequence[str] | None = None) -> int:
+     """The closed command line: exactly one of COMMANDS, no other argument."""
+     args = list(sys.argv[1:] if argv is None else argv)
+--- a/tests/safebox/test_unrestored_root_runtime.py
++++ b/tests/safebox/test_unrestored_root_runtime.py
+@@ -11,6 +11,7 @@
+ import uuid
+ from collections.abc import Callable, Iterator, Mapping
+ from contextlib import contextmanager
++from dataclasses import replace
+ from pathlib import Path
+ from typing import cast
+ 
+@@ -614,3 +615,23 @@
+         assert not list(actual.iterdir())
+     finally:
+         owner.stop()
++
++
++def test_bootstrap_entry_always_uses_unrestored_path_even_when_private_files_exist(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    """Branch-selection DATA only, not Root/UID/key/slot approval."""
++    layout = replace(sbx.production_layout(), state=tmp_path)
++    (tmp_path / "sbox.db").write_bytes(b"existing private bytes must remain untouched")
++    before = census(tmp_path)
++    observed: list[sbx.Layout] = []
++    monkeypatch.setattr(sbx, "production_layout", lambda: layout)
++
++    def maintenance(candidate: sbx.Layout, _clock: SystemClock) -> int:
++        observed.append(candidate)
++        return 78
++
++    monkeypatch.setattr(sbx, "_unrestored_main", maintenance)
++    assert sbx.bootstrap_maintenance() == 78
++    assert observed == [layout]
++    assert census(tmp_path) == before
+--- a/tests/unit/deploy/test_image_context.py
++++ b/tests/unit/deploy/test_image_context.py
+@@ -23,6 +23,7 @@
+ import pytest
+ from deploy.router import release_manifest as rm
+ from scripts.deploy import build_image_context as build
++from scripts.deploy.build_sbox_bootstrap import WHEEL_NAME
+ from tests.conftest import PROJECT_ROOT
+ from tests.unit.deploy.test_bundle import wheel
+ 
+@@ -77,6 +78,13 @@
+         "deploy/router/" + name: ("synthetic " + name + "\n").encode("ascii")
+         for name in build.ROUTER_FILES
+     }
++    source["scripts/deploy/build_sbox_bootstrap.py"] = b"# synthetic builder DATA\n"
++    source.update(
++        {
++            "src/trader_safebox/" + name: b"# synthetic package DATA\n"
++            for name in ("__init__.py", "bootstrap.py", "sbx.py", "data/MANIFEST.toml")
++        }
++    )
+     source[build.SAFEBOX_LOCK] = lock
+     source["docs/synthetic-tracked-file.md"] = b"tracked DATA, excluded from context\n"
+     monkeypatch.setattr(build, "SAFEBOX_LOCK_SHA256", rm.digest(lock))
+@@ -120,7 +128,12 @@
+     output = build.context_files(synthetic.source, synthetic.wheels, TARGET, source_head=HEAD)
+     expected = (
+         set(build.ROUTER_FILES)
+-        | {build.MANIFEST, "safe-box-wheels/safebox.lock"}
++        | {
++            build.MANIFEST,
++            "safe-box-wheels/safebox.lock",
++            "sbox-bootstrap/" + WHEEL_NAME,
++            "sbox-bootstrap/source.json",
++        }
+         | {"safe-box-wheels/" + name for name in WHEEL_NAMES}
+     )
+     assert set(output) == expected
+@@ -156,7 +169,7 @@
+             "e17a5a6ca2617b51ab48783c7fd4e100118cceec5e5d44502a211818fdd6d4a7"
+         ),
+         "brain_account_operations.py": (
+-            "f78985c0db6775c55fc7a4933b00d88ae0d45ee18003c5a3fb3c99d931bfdeed"
++            "d9fb3477d332ab0ae7b0ade87ac3119d11c9e6b853d7ee9833492d2753267771"
+         ),
+         "brain_clock_probe.py": "259b6ddff0f614e0e164498865614f6230748413c074484b558af55c678e9cf3",
+     }
+@@ -190,10 +203,13 @@
+     }
+     assert set(build.ROUTER_FILES) == router
+     assert len(router) == 20
+-    assert set(output) == router | {build.MANIFEST, "safe-box-wheels/safebox.lock"} | {
+-        "safe-box-wheels/" + name for name in WHEEL_NAMES
+-    }
+-    assert len(output) == 26
++    assert set(output) == router | {
++        build.MANIFEST,
++        "safe-box-wheels/safebox.lock",
++        "sbox-bootstrap/" + WHEEL_NAME,
++        "sbox-bootstrap/source.json",
++    } | {"safe-box-wheels/" + name for name in WHEEL_NAMES}
++    assert len(output) == 28
+     document = json.loads(output[build.MANIFEST])
+     for name, expected in pins.items():
+         assert output[name] == source["deploy/router/" + name]
+--- a/tests/unit/deploy/test_image_supervisor.py
++++ b/tests/unit/deploy/test_image_supervisor.py
+@@ -519,3 +519,118 @@
+     with pytest.raises(OSError, match="DATA Root"):
+         image.run_services(cast("image.Kernel", api), None, strict_modes_no=False)
+     assert closed == [True]
++
++
++def role_data() -> dict[str, object]:
++    """Closed record DATA, never native Root role authority."""
++    return {
++        "format": "trader.image-role.v1",
++        "role": "vps",
++        "stage": "LIVE",
++        "boot_id": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
++        "namespace": "pid:[77]",
++        "pid": os.getpid() + 10000,
++        "start_ticks": 123,
++        "parent_pid": os.getpid() + 20000,
++        "parent_start_ticks": 456,
++        "generation": "b" * 32,
++    }
++
++
++def role_bytes(record: dict[str, object]) -> bytes:
++    return (json.dumps(record, sort_keys=True, separators=(",", ":")) + "\n").encode("ascii")
++
++
++@pytest.mark.parametrize(
++    ("field", "value"),
++    [
++        ("pid", True),
++        ("start_ticks", "123"),
++        ("parent_pid", 0),
++        ("role", "core"),
++        ("stage", "APPROVED"),
++        ("namespace", "kernel-global"),
++        ("generation", "caller-approved"),
++        ("boot_id", ""),
++    ],
++)
++def test_role_codec_refuses_malformed_or_caller_approval_data(field: str, value: object) -> None:
++    record = role_data()
++    record[field] = value
++    with pytest.raises(image.ImageError):
++        image._role_record(role_bytes(record))
++
++
++def test_role_codec_is_canonical_and_has_no_native_authority_from_data() -> None:
++    record = role_data()
++    assert image._role_record(role_bytes(record)) == record
++    with pytest.raises(image.ImageError):
++        image._role_record(json.dumps(record).encode("ascii"))
++    with pytest.raises(image.ImageError):
++        image._role_record(role_bytes(record | {"approved": True}))
++
++
++@pytest.mark.parametrize("damage", ["boot", "namespace", "start", "parent-start", "missing"])
++def test_role_native_relation_data_rejects_stale_or_foreign_generations(damage: str) -> None:
++    """Relation DATA only; the real Kernel owns native UID/procfs/pidfd observations."""
++    record = role_data()
++    pid = int(str(record["pid"]))
++    parent = int(str(record["parent_pid"]))
++    boot = str(record["boot_id"])
++    namespace = str(record["namespace"])
++
++    def observed(number: int) -> tuple[str, int, int, int, str]:
++        if number == os.getpid():
++            return boot, number, 999, parent, namespace
++        if number == pid:
++            if damage == "missing":
++                raise FileNotFoundError("DATA vanished")
++            return boot, pid, 123, parent, namespace
++        assert number == parent
++        return boot, parent, 456, 1, namespace
++
++    api = SimpleNamespace(image_role_identity=observed, ImageRoleNotLiveError=RuntimeError)
++    if damage == "boot":
++        record["boot_id"] = "cccccccc-cccc-cccc-cccc-cccccccccccc"
++    elif damage == "namespace":
++        record["namespace"] = "pid:[88]"
++    elif damage == "start":
++        record["start_ticks"] = 124
++    elif damage == "parent-start":
++        record["parent_start_ticks"] = 457
++    assert not image._role_owner_live(cast("image.Kernel", api), record)
++
++
++def test_role_uncertain_native_observation_never_becomes_dead_or_approved() -> None:
++    def unavailable(_pid: int) -> tuple[str, int, int, int, str]:
++        raise PermissionError("public DATA permission refusal")
++
++    api = SimpleNamespace(image_role_identity=unavailable, ImageRoleNotLiveError=RuntimeError)
++    with pytest.raises(PermissionError):
++        image._role_owner_live(cast("image.Kernel", api), role_data())
++
++
++def test_legacy_wrapper_stops_at_role_refusal_before_any_core_or_key_io(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    """Required Root-control port DATA, not an authenticated native marker."""
++    called: list[str] = []
++    api = SimpleNamespace()
++    monkeypatch.setattr(image, "release_declared", lambda: True)
++    monkeypatch.setattr(image, "load_kernel", lambda: api)
++
++    def refused(_api: object, role: str) -> None:
++        assert role == "vps"
++        called.append("role-refused")
++        raise image.ImageError("IMAGE role unavailable")
++
++    def forbidden(*_args: object, **_kwargs: object) -> None:
++        pytest.fail("role refusal cannot reach Core release or key consumption")
++
++    monkeypatch.setattr(image, "_require_live_role", refused)
++    monkeypatch.setattr(image, "active_release", forbidden)
++    monkeypatch.setattr(image, "read_pid1_payload", forbidden)
++    monkeypatch.setattr(image, "execute_wrapper", forbidden)
++    with pytest.raises(image.ImageError, match="IMAGE role unavailable"):
++        image._wrapper("vault", ("status",))
++    assert called == ["role-refused"]
+--- a/tests/unit/deploy/test_safebox_bootstrap_context.py
++++ b/tests/unit/deploy/test_safebox_bootstrap_context.py
+@@ -0,0 +1,81 @@
++# Standalone deploy test namespace, matching existing deploy tests.
++# ruff: noqa: INP001
++"""Bootstrap distribution DATA tests: full source is visible, never slot approval."""
++
++from __future__ import annotations
++
++import hashlib
++import io
++import json
++import zipfile
++
++import pytest
++from scripts.deploy.build_sbox_bootstrap import BootstrapBuildError, distribution
++
++
++def source() -> dict[str, bytes]:
++    return {
++        "src/trader_safebox/" + name: data
++        for name, data in {
++            "__init__.py": b"",
++            "bootstrap.py": b"# bootstrap DATA\n",
++            "sbx.py": b"# maintenance DATA\n",
++            "data/MANIFEST.toml": b"# DATA\n",
++            "vault/vaultkey.py": b"# actual caller must supply its full frozen source\n",
++        }.items()
++    }
++
++
++def test_every_package_byte_is_in_the_wheel_and_explicit_census_without_source_size_hiding() -> (
++    None
++):
++    values = source()
++    values["src/trader_safebox/data/extra.json"] = b'{"public":"data"}'
++    wheel, census = distribution(values)
++    assert distribution(dict(reversed(tuple(values.items())))) == (wheel, census)
++    observed = json.loads(census)
++    assert observed["source_files"] == len(values)
++    assert observed["source_bytes"] == sum(map(len, values.values()))
++    with zipfile.ZipFile(io.BytesIO(wheel)) as archive:
++        for name, data in values.items():
++            member = name.removeprefix("src/")
++            assert archive.read(member) == data
++            assert observed["files"][member] == {
++                "sha256": hashlib.sha256(data).hexdigest(),
++                "size": len(data),
++            }
++        assert set(observed["files"]) == {name.removeprefix("src/") for name in values}
++        assert archive.read("trader_safebox_bootstrap-0.dist-info/bootstrap-source.json") == census
++        assert b"Tag: py3-none-any" in archive.read("trader_safebox_bootstrap-0.dist-info/WHEEL")
++        assert b"Version: 0" in archive.read("trader_safebox_bootstrap-0.dist-info/METADATA")
++
++
++@pytest.mark.parametrize("member", ["__init__.py", "bootstrap.py", "sbx.py", "data/MANIFEST.toml"])
++def test_missing_required_bootstrap_code_or_manifest_refuses(member: str) -> None:
++    values = source()
++    del values["src/trader_safebox/" + member]
++    with pytest.raises(BootstrapBuildError):
++        distribution(values)
++
++
++@pytest.mark.parametrize(
++    "member", ["../outside.py", "vault/../outside.py", "__pycache__/x.pyc", "x\\y.py"]
++)
++def test_archive_escape_and_generated_package_members_are_refused(member: str) -> None:
++    values = source()
++    values["src/trader_safebox/" + member] = b"DATA"
++    with pytest.raises(BootstrapBuildError):
++        distribution(values)
++
++
++def test_changed_source_changes_both_artifacts_and_nothing_outside_the_package_is_shipped() -> None:
++    original = source()
++    first = distribution(original)
++    values = original | {"src/trader/core.py": b"must not ship"}
++    assert distribution(values) == first
++    values["src/trader_safebox/sbx.py"] += b"# changed\n"
++    wheel, census = distribution(values)
++    assert (wheel, census) != first
++    with zipfile.ZipFile(io.BytesIO(wheel)) as archive:
++        assert not any(name.startswith("trader/") for name in archive.namelist())
++        assert not any("STATE" in name or "confirmed" in name for name in archive.namelist())
+--- a/tests/unit/deploy/test_safebox_role.py
++++ b/tests/unit/deploy/test_safebox_role.py
+@@ -0,0 +1,276 @@
++# Standalone deploy test namespace, matching existing deploy tests.
++# ruff: noqa: INP001
++"""Actual sbox role declarations and bounded DATA lifecycle controls.
++
++Ordinary monkeypatch cases are DATA only. The explicit Root entry below requires
++an actually installed bootstrap IMAGE and native UID0; it is not an ordinary pass.
++"""
++
++from __future__ import annotations
++
++import ast
++import errno
++import importlib.util
++import json
++import os
++import signal
++import socket
++import struct
++import subprocess
++import sys
++from pathlib import Path
++from threading import Event
++from typing import TYPE_CHECKING
++
++import pytest
++
++from trader_safebox import bootstrap
++from trader_safebox import sbx as sbox
++from trader_safebox.vault.vaultkey import KeyIntake, VaultKey
++
++if TYPE_CHECKING:
++    from types import ModuleType
++
++ROOT = Path(__file__).resolve().parents[3]
++
++
++def kernel() -> ModuleType:
++    name = "_test_sbox_native_kernel"
++    spec = importlib.util.spec_from_file_location(name, ROOT / "deploy/router/supervisor.py")
++    assert spec is not None
++    assert spec.loader is not None
++    module = importlib.util.module_from_spec(spec)
++    sys.modules[name] = module
++    spec.loader.exec_module(module)
++    return module
++
++
++def test_sbox_declaration_is_real_1010_without_core_groups_or_capabilities() -> None:
++    module = kernel()
++    spec = module.ServiceSpec(
++        "sbox",
++        ("/opt/sbox-bootstrap/venv/bin/python", "-I", "-B", "-m", "trader_safebox.bootstrap"),
++        Path("/"),
++    )
++    words = spec.command()
++    assert "--reuid=1010" in words
++    assert "--regid=1010" in words
++    assert "--clear-groups" in words
++    assert "--bounding-set=-all" in words
++    assert "--inh-caps=-all" in words
++    assert "--ambient-caps=-all" in words
++    assert "--no-new-privs" in words
++    assert spec.environment()["HOME"] == "/"
++    assert not any("VAULT" in name for name in spec.environment())
++    assert not any("trader.sys.service" in word for word in words)
++
++
++@pytest.mark.parametrize("groups", [(0,), (1004,), (1110,), (1010,)])
++def test_sbox_cannot_borrow_root_coresock_or_brain_groups(groups: tuple[int, ...]) -> None:
++    module = kernel()
++    with pytest.raises(module.SupervisorError, match="sbox groups refused"):
++        module.ServiceSpec("sbox", ("/usr/local/bin/python3",), Path("/"), groups)
++
++
++def test_entrypoint_mount_observation_precedes_keys_and_child_and_has_closed_role_dispatch() -> (
++    None
++):
++    text = (ROOT / "deploy/router/entrypoint.sh").read_text(encoding="utf-8")
++    branch = text.split('if [ "$ROLE" = sbox ]; then', 1)[1].split(
++        'if [ "$ROLE" = brain ]; then', 1
++    )[0]
++    assert branch.index("/proc/self/mountinfo") < branch.index(
++        "_trader_current=${TRADER_VAULT_KEY-}"
++    )
++    assert branch.index("unset TRADER_VAULT_KEY TRADER_VAULT_KEY_NEXT") < branch.index(
++        "env --default-signal"
++    )
++    assert "--serve-sbox" in branch
++    assert "3<<SBOX_KEY_PAYLOAD" in branch
++    assert "env --default-signal=INT,QUIT -i" in branch
++    assert "vps | brain | sbox)" in text
++    assert "mkdir" not in branch
++    assert "chown" not in branch
++
++
++def test_image_installs_actual_bootstrap_and_locked_deps_without_a_slot_or_private_state() -> None:
++    text = (ROOT / "deploy/router/Dockerfile").read_text(encoding="utf-8")
++    assert "--uid 1010 --gid 1010" in text
++    assert "--require-hashes" in text
++    assert "--no-index --no-deps --no-compile" in text
++    assert "trader_safebox_bootstrap-0-py3-none-any.whl" in text
++    assert "/opt/sbox-bootstrap/venv" in text
++    assert "STATE.confirmed" not in text
++    assert "mkdir /data/sb" not in text
++
++
++def test_bootstrap_source_has_no_normal_serve_or_environment_key_import() -> None:
++    source = (ROOT / "src/trader_safebox/bootstrap.py").read_text(encoding="utf-8")
++    syntax = ast.parse(source)
++    calls = [ast.unparse(node.func) for node in ast.walk(syntax) if isinstance(node, ast.Call)]
++    assert "read_key_intake" in calls
++    assert "sbx.bootstrap_maintenance" in calls
++    assert "sbx.serve" not in calls
++    assert "sbx.main" not in calls
++    assert "os.environ" not in source
++    assert "getenv" not in source
++    assert "key.wipe" in calls
++
++
++def test_data_stop_before_pipe_never_starts_child_and_wipes_keys(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    """Signal schedule DATA, not a native Root/UID approval."""
++    module = kernel()
++    keys = module.KeyPayload(bytearray(b"public test data"))
++    monkeypatch.setattr(module.os, "geteuid", lambda: 0)
++
++    def install(_number: int, handler: object) -> signal.Handlers:
++        if callable(handler):
++            handler(signal.SIGTERM, None)
++        return signal.SIG_DFL
++
++    def forbidden_pipe(*_args: object, **_kwargs: object) -> None:
++        pytest.fail("stop before start must not create a key pipe")
++
++    monkeypatch.setattr(module.signal, "signal", install)
++    monkeypatch.setattr(module.KeyPayload, "pipe", forbidden_pipe)
++    assert module.run_sbox_bootstrap(keys) == 78
++    assert keys._closed
++    assert not any(keys._payload)
++
++
++def test_data_fork_failure_preserves_error_and_closes_key_owner(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    """Error propagation DATA; no child or native Root admission is fabricated."""
++    module = kernel()
++    keys = module.KeyPayload(bytearray(b"public test data"))
++    monkeypatch.setattr(module.os, "geteuid", lambda: 0)
++
++    def failed(*_args: object, **_kwargs: object) -> None:
++        raise OSError("public data fork failure")
++
++    reader, writer = os.pipe()
++    os.close(writer)
++
++    def data_pipe(_owner: object, *, uid: int) -> int:
++        assert uid == 1010  # DATA correlation only; this unprivileged test pipe is not UID proof.
++        return reader
++
++    monkeypatch.setattr(module.KeyPayload, "pipe", data_pipe)
++    monkeypatch.setattr(module, "_fork_exec", failed)
++    with pytest.raises(OSError, match=r"^public data fork failure$"):
++        module.run_sbox_bootstrap(keys)
++    with pytest.raises(OSError) as error:  # noqa: PT011 -- Exact native errno asserted below.
++        os.fstat(reader)
++    assert error.value.errno == errno.EBADF
++    assert keys._closed
++    assert not any(keys._payload)
++
++
++def test_data_native_clock_rollback_refuses_without_renewing_cleanup(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    module = kernel()
++    monkeypatch.setattr(module.NativeClock, "mono_ns", lambda: 10)
++    assert module._sbox_now(10) == 10
++    with pytest.raises(module.SupervisorError, match="sbox native clock rollback"):
++        module._sbox_now(11)
++
++
++def test_data_key_holder_wipes_when_maintenance_fails(monkeypatch: pytest.MonkeyPatch) -> None:
++    """Actual public key holder cleanup; mocked native guard is DATA only."""
++    vector = json.loads(
++        (ROOT / "tests/fixtures/vault/linux_vault_v1.json").read_text(encoding="utf-8")
++    )
++    key = VaultKey.parse(vector["tvk1"]["text"])
++    monkeypatch.setattr(bootstrap, "_native_process", lambda: None)
++    monkeypatch.setattr(bootstrap, "read_key_intake", lambda _fd: KeyIntake(key, None, ()))
++    monkeypatch.setattr(sys, "argv", ["bootstrap.py"])
++
++    def failed() -> int:
++        raise RuntimeError("public data maintenance failure")
++
++    monkeypatch.setattr(sbox, "bootstrap_maintenance", failed)
++    with pytest.raises(RuntimeError, match=r"^public data maintenance failure$"):
++        bootstrap.main()
++    assert key.is_wiped
++
++
++def _root_sbox_role() -> None:  # noqa: PLR0915 -- One complete native Root process/FD/socket custody lifetime.
++    """Requires the actual candidate IMAGE, never installs a fake source-path module."""
++    assert sys.platform == "linux"
++    assert os.geteuid() == 0
++    assert os.getpid() > 0
++    image = Path("/usr/local/lib/trader-vps/supervisor_image.py")
++    python = Path("/opt/sbox-bootstrap/venv/bin/python")
++    target = Path("/run/sbox-local/root.sock")
++    assert image.is_file()
++    assert python.is_file()
++    assert not target.exists()
++    assert not target.is_symlink()
++    subprocess.run(
++        (sys.executable, "-I", "-B", str(image), "--prepare-role", "sbox"),
++        env={"PATH": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin", "HOME": "/"},
++        check=True,
++        timeout=kernel().APPLICATION_GRACE,
++        capture_output=True,
++    )
++    # Public KAT input only; no credential file or environment is read.
++    vector = json.loads(
++        (ROOT / "tests/fixtures/vault/linux_vault_v1.json").read_text(encoding="utf-8")
++    )
++    data = ("current=" + vector["tvk1"]["text"] + "\nnext=\n").encode("ascii")
++    reader, writer = os.pipe()
++    try:
++        os.write(writer, data)
++    finally:
++        os.close(writer)
++    child_pid = os.fork()
++    if child_pid == 0:
++        os.dup2(reader, 3, inheritable=True)
++        if reader != 3:
++            os.close(reader)
++        os.execve(  # noqa: S606 -- Closed native Root IMAGE test command, no shell/input command.
++            sys.executable,
++            (sys.executable, "-I", "-B", str(image), "--serve-sbox"),
++            {"PATH": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin", "HOME": "/"},
++        )
++    os.close(reader)
++    try:
++        native = kernel()
++        until = native.NativeClock.mono_ns() + native.APPLICATION_GRACE * native.NS
++        while not target.exists():
++            assert native.NativeClock.mono_ns() < until
++            Event().wait(0.02)
++        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as peer:
++            peer.settimeout(5)
++            peer.connect(str(target))
++            pid, uid, gid = struct.unpack(
++                "3i", peer.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12)
++            )
++            assert pid > 0
++            assert (uid, gid) == (1010, 1010)
++            status = Path(f"/proc/{pid}/status").read_text(encoding="utf-8")
++            assert "NoNewPrivs:\t1" in status
++            assert "CapEff:\t0000000000000000" in status
++            assert "CapBnd:\t0000000000000000" in status
++            assert "Groups:\t\n" in status
++            body = b'{"v":1,"verb":"init","payload":{}}'
++            peer.sendall(len(body).to_bytes(4, "big") + body)
++            assert peer.recv(1) == b""  # Still unavailable, never a fabricated init ACK.
++    finally:
++        os.kill(child_pid, signal.SIGTERM)
++        waited, wait_status = os.waitpid(child_pid, 0)
++        assert waited == child_pid
++        assert os.waitstatus_to_exitcode(wait_status) == 78
++    assert not target.exists()
++    sys.stdout.write(
++        '{"status":"ROOT_SBOX_BOOTSTRAP_ONLY_PASS","slot_or_initialization_accepted":false}\n'
++    )
++
++
++if __name__ == "__main__":
++    assert sys.argv[1:] == ["--root-sbox-role"]
++    _root_sbox_role()

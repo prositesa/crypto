@@ -1,0 +1,100 @@
+{
+  "state": "RED_OR_UNQUALIFIED",
+  "head": "1356c8a941ca00a54945804ec3d42e103b6e01e9",
+  "file_count": 2111,
+  "archive_sha256": "c451e29f5036d89a996dc33079d649090658ce3b2a2fb2c789051f52448f2411",
+  "before": [],
+  "index_before": {
+    "raw_sha256": "34f20f0238e0caf4a660c1ec725e7228a3dc7bd8dfc78391d3d27747e140a5f5",
+    "entries_sha256": "1db577d9de7d622e3ef77ec16ee0b3072b71c996f588db0160272c5acea21ff8"
+  },
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "git_projection": "Frozen complete2111 committed blobs, no .git inside source; innerheadunknown never treated native Git receipt; outer HEAD/index/ALLphysical/ZIP checked beforeafter",
+  "phase_accepted": false,
+  "exit": 1,
+  "after": [],
+  "index_after": {
+    "raw_sha256": "34f20f0238e0caf4a660c1ec725e7228a3dc7bd8dfc78391d3d27747e140a5f5",
+    "entries_sha256": "1db577d9de7d622e3ef77ec16ee0b3072b71c996f588db0160272c5acea21ff8"
+  },
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P5-FINANCIAL-FACADE-FULL-1356C",
+    "run": "run-0001",
+    "head": "unknown",
+    "image": {
+      "tag": "trader-linux-test:c4c2f8cdce5c",
+      "id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+    },
+    "locks": {
+      "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+      "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+    },
+    "policy": {
+      "mode": "strict",
+      "allowed_nonwindows_skips": {
+        "router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": [
+          "tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_5_ms_p99_and_6_ms_p999"
+        ]
+      }
+    },
+    "containers": {
+      "tools": {
+        "started_utc": "2026-11-06T05:35:13.086228+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 233648,
+        "durations": {
+          "snapshot": 35.1,
+          "install": 5.3,
+          "ruff-check": 0.6,
+          "ruff-format": 0.3,
+          "mypy": 2.0,
+          "lint-imports": 3.4,
+          "lock-verify": 0.6
+        }
+      },
+      "pytest-A": {
+        "started_utc": "2026-11-06T05:35:15.226605+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 1397092,
+        "durations": {
+          "snapshot": 35.0,
+          "install": 4.3,
+          "pytest-A": 8962.7
+        }
+      },
+      "pytest-B": {
+        "started_utc": "2026-11-06T05:36:14.737373+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 1398920,
+        "durations": {
+          "snapshot": 38.6,
+          "install": 4.1,
+          "pytest-B": 8945.4
+        }
+      }
+    },
+    "counts": {
+      "pytest-A": {
+        "failed": 1,
+        "passed": 48665,
+        "skipped": 1
+      },
+      "pytest-B": {
+        "passed": 48666,
+        "skipped": 1
+      }
+    },
+    "verdict": "RED",
+    "findings": [
+      "new pytest failed in leg A: tests/unit/service/test_retained_job.py::test_held_real_writer_keeps_one_original_job_after_caller_leaves_and_drains_before_release[25-10000-deadline-fill]"
+    ],
+    "notes": []
+  },
+  "log_sha256": "8a15c27c67cbbb63c0e80cdaccb257ff20e0974b34ae285ae05d0a6eda87ad43",
+  "seconds": 9111.066446600016,
+  "qualified": false
+}

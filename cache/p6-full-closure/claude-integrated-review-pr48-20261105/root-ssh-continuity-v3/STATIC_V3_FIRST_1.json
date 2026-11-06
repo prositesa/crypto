@@ -1,0 +1,15 @@
+{
+  "argv": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+    "check",
+    "deploy/router/supervisor.py",
+    "tests/unit/deploy/test_supervisor.py",
+    "deploy/router/supervisor_image.py",
+    "tests/unit/deploy/test_image_supervisor.py",
+    "tests/unit/deploy/test_entrypoint_static.py",
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py"
+  ],
+  "exit": 1,
+  "stdout": "too-many-statements: Too many statements (73 > 50)\n    --> tests\\unit\\deploy\\test_supervisor.py:1363:5\n     |\n1363 | def _root_pid_write_fault_case(directory: Path, fault: str) -> None:\n     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^\n1364 |     \"\"\"Actual Root PID path and syscalls; serve/TLS are observations, not SSH proof.\"\"\"\n1365 |     from deploy.router import supervisor_image as image  # noqa: PLC0415 -- Explicit Root-only IMAGE path.\n     |\n\nFound 1 error.\n",
+  "stderr": ""
+}

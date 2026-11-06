@@ -1,0 +1,44 @@
+{
+  "head": "9d30a2b19e84b9c701a64899e2632e2b53ba7895",
+  "exit": 3,
+  "source_archive_identity_held_before_after": false,
+  "literal_AST_preflight": true,
+  "fixed_entrypoints": [
+    "scripts/linux_gate.py",
+    "scripts/linux_si9_root_control.py"
+  ],
+  "official_summary": {
+    "label": "P6-SI9-FD3-ROOT-R2-20261106",
+    "head": "unknown",
+    "job": {
+      "mode": "pytest",
+      "leg": "A",
+      "args": [],
+      "floor": 15800,
+      "root_control": "si9-fd3"
+    },
+    "router": {
+      "host": "root@172.31.0.3",
+      "run": "/data/test-runs/P6-SI9-FD3-ROOT-R2-20261106-20261106T074751Z",
+      "removed": true
+    },
+    "pack": {
+      "files": 2107,
+      "directories": 191,
+      "skipped": 0,
+      "refused": {}
+    },
+    "policy": {
+      "mode": "strict",
+      "allowed_nonwindows_skips": {}
+    },
+    "verdict": "INFRA",
+    "findings": [
+      "no result came back from the router"
+    ]
+  },
+  "strict_native_control_summary": false,
+  "log_sha256": "89e000d20c831ef3e45ef1881f5919fd53fabe7ab927735cdfd8b85fc4310f78",
+  "phase_closed": false,
+  "state": "RED_OR_UNQUALIFIED"
+}

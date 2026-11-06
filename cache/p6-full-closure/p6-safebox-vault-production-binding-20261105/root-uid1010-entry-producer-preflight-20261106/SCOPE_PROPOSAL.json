@@ -1,0 +1,64 @@
+{
+  "status": "READONLY_SCOPE_PROPOSAL_NO_SOURCE_LEASE_TAKEN",
+  "reused_prior_contracts": {
+    "ROOT_UID1010_INIT_TECHNICAL_CONTRACT_E11_20261106.json": "b7b4dc7ed463369e8a77f0e193455b19ca5ca7fba8aa6aeb13f3fc9c7f5a19e1",
+    "NEXT_INITIALIZATION_PRODUCER_PREFLIGHT_E11_20261106.json": "e75cbf4d4c73718bf9a7895fc153131ffa46b2dd7d7c1fb93ae97270965830bd"
+  },
+  "input_pins_sha256": "c3436d649bbf00e2c4e9391f7c00463166cea31436b611952bd844057f17f348",
+  "basis": {
+    "image": "1f5be5b6b77b94aeb0dcfe52df4c94b8703fa30a",
+    "si9": "9bbb403424098a6dbb07cde9cc4db34561fcf1f2",
+    "plan_sha256": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d",
+    "effective_ownership": "SI369/375/531 root image supervisor -> sole UID1010 SafeBox key intake; QSI3A3 Core vault custody unchanged"
+  },
+  "actual_proven_facts": [
+    "entrypoint.sh:7 permits vps|brain only, rejects sbox before copy/unset; current Root image has no actual sbox role entry.",
+    "supervisor_image.main only serve/serve-brain; no sbox declaration; supervisor._UIDS has no sbox1010 and Supervisor.start sends key pipe only to core1001.",
+    "supervisor.ServiceSpec.command already provides real setpriv reuid/regid, clear-groups, no-new-privs and all caps dropped; _child_exec dup2 incoming to3, closes unrelated descriptors, setsid and execve; _fork_exec has actual rollback/reap mechanics. These are reusable mechanisms, not sbox authority.",
+    "supervisor.KeyPayload.take_fifo owns/closes FIFO, bounds1024 and wipes on error; .pipe(uid=...) makes fresh0600 owner-bound FIFO. Symbol RootLinuxKeyPayload does not exist in inspected actual src/deploy; do not claim it as an existing API.",
+    "entrypoint current two-line envelope is current=<text>\\nnext=<text>\\n, both env names copied/unset before child; fixed length/newline filtering. SafeBox read_key_intake consumes exact same ASCII two-line FIFO envelope capped1024, closes fd and wipes input; VaultKey tvk1 55 chars / public KAT remains existing format. Core imports are unnecessary.",
+    "current SI9 main serve accepts exactly one literal command, does not read FD3 or enforce native1010 process ownership; UNRESTORED actual root-only path is implemented and must remain no-vault/no-ledger/no-key-autocreate.",
+    "Dockerfile creates no sbox1010 user/group; copies standalone Root tools and four dependency wheels, not installed trader_safebox package. Existing frozen image context has20router+4wheels+2manifest files, no SafeBox source wheel. Thus merely adding --serve-sbox would not yield a real executable/import closure.",
+    "brain_release.load_verified_release is a real full offline signed SafeBox loader but specifically consumes /run/trader-sbrel, /opt/brain-sb and /data/brain/trust. It is not a SafeBox selected-slot/STATE producer and cannot be relabelled by passing BrainRelease or mutating those constants."
+  ],
+  "minimum_first_cohesive_goal": {
+    "name": "Actual ROLE=sbox Root mount-first process/key-custody producer consumed by real SafeBox maintenance entry",
+    "required_behavior": [
+      "At PID1 role dispatch before external commands/key FIFO/child/logging/any mutable data: measure actual /proc/self/mountinfo and fixed /data/sb identity; require exact separate mount entry rather than ancestor or caller boolean. On unsupported/missing mount preserve no private state mutation, launch only explicitly designated STUCK root maintenance path if runtime code/custody is genuinely available; never normal signing.",
+      "Root supervisor holds native parent/lifecycle, launches actual verified Python/module command as UID1010:GID1010 with empty supplemental groups/caps and only owned key FD3; fresh pipe each generation, no key to sshd/other roles/argv/env/files; no fake Core1001 declaration or constructed SafeDirectory acceptance.",
+      "Actual sbx entry validates real Linux UID/GID/groups and fixed inherited FIFO3, calls existing read_key_intake and owns/wipes native key holders through stop/restart; invalid/missing key is closed UNRESTORED, never fabricated valid key or automatic initialization. Root handlers remain unavailable until separately authored actual init/import/restore.",
+      "Use actual child process/group/pidfd/log-FD/reap/stop cleanup and original deadlines, no detached child. PID1 signal forwarding/wait retains existing behavior.",
+      "Executable source must be a genuine independently qualified immutable IMAGE/bootstrap SafeBox package or genuine selected release; do not manufacture STATE.confirmed/approval, reuse Brain slot identity as authority, or call only a factory without actually launching sbx."
+    ],
+    "exact_proposed_lease_before_code": [
+      "deploy/router/entrypoint.sh",
+      "deploy/router/supervisor_image.py",
+      "deploy/router/supervisor.py",
+      "deploy/router/Dockerfile",
+      "scripts/deploy/build_image_context.py",
+      "src/trader_safebox/sbx.py",
+      "src/trader_safebox/data/MANIFEST.toml",
+      "NEW WHOLE tests/unit/deploy/test_safebox_role.py",
+      "WHOLE tests/safebox/test_unrestored_root_runtime.py"
+    ],
+    "conditional_only_if_missing_code_producer_ack": "Actual package/bootstrap export consumer path is not yet specified. If signed initial image package is required, identify existing publisher/installer and claim its exact source/whole test before authoring. No new generic installer/projection or silent brain_release.py edit authorized by this report."
+  },
+  "decisions_needed_from_root_not_user": [
+    "Fix actual initial executable closure: current Docker context does not carry trader_safebox package. Choose/identify genuine initial signed/bootstrap code producer before claiming native launch; no favorable root factory.",
+    "Literal root.sock parent ownership: existing maintenance owner enforces parent and socket owner == actual daemon EUID and mode0700; UID1010 can create only its owned runtime directory. SI531 root0700 means root-only admitted peer, but if Root0 inode ownership is mandatory it needs purpose-specific actual prebound FD handoff and Listener lease, not chmod/chown from1010 or widening directory mode. Do not assert either interpretation without Root disposition.",
+    "Missing/nonseparate data mount cannot write actual urgent email without existing mail/vault prerequisites. Preserve bounded UNRESTORED status and unavailable-mail debt, not fake durable receipt."
+  ],
+  "proposed_causals_native_unrun": [
+    "Actual old role=sbox rejects78 and old _UIDS excludes1010: producer-missing baseline, not unauthorized admission defect.",
+    "Real Root child executes actual sbx module as1010, native SO_PEERCRED Root0positivePID on existing root socket; key FD3 parsed via public KAT, all env/argv/other-FD and uid/group/cap custody checked without monkeypatch geteuid.",
+    "Wrong mount/type/namespace/parent/link/replacement, wrong UID/groups, absent/nonFIFO/oversized/truncated FD3, child fork/exec/read/stop/reap failure must remain fail closed with no state/vault/pins/STATE creation.",
+    "Actual signal/restart makes fresh owned FIFO, no descriptor/thread/child leakage, Root listener remains only maintenance capability; no signing/gate/web listener."
+  ],
+  "explicit_debts": [
+    "actual UID1010/root FD3 target native proof and RouterOS mount/image route unimplemented",
+    "Root init metadata protocol/pins/selected-slot/state_id/genesis AEAD transaction separate producer",
+    "init/import/restore still unavailable",
+    "Core vault QSI3A3 unchanged; no new vault format, credential/capture, STATE.confirmed or actual deployment proof"
+  ],
+  "executed": "read-only immutable git blobs/hash/AST/source evidence only; no new source/tests/native/Docker/credentials"
+}

@@ -1,0 +1,25 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+WARNING: The directory '/home/tester/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
+Traceback (most recent call last):
+  File "<string>", line 9, in <module>
+    runpy.run_module(module,run_name='__main__')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen runpy>", line 234, in run_module
+  File "<frozen runpy>", line 88, in _run_code
+  File "/work/tests/unit/deploy/test_brain_account_operation_lifecycle.py", line 861, in <module>
+    _root_claimed_not_started_case("LOGOUT", "START", damage)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/tests/unit/deploy/test_brain_account_operation_lifecycle.py", line 844, in _root_claimed_not_started_case
+    operations._lookup_prefix(homes, original, "b" * 64, lambda: None)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/deploy/router/brain_account_operations.py", line 1224, in _lookup_prefix
+    row = _history_json(snapshot.read(phase_name), accounts)
+                        ~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "/work/deploy/router/brain_account_operations.py", line 871, in read
+    raw = self.accounts._read(self.claims, name, 0)
+  File "/work/deploy/router/brain_account_homes.py", line 487, in _read
+    raise AccountError("ACCOUNT_FILE_CUSTODY_REFUSED")
+deploy.router.brain_account_homes.AccountError: ACCOUNT_FILE_CUSTODY_REFUSED
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-06T08:29:44.841692+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 52676, "steps": {"snapshot": {"exit": 0, "seconds": 38.5, "tail": "{\"files\": 2345, \"directories\": 192, \"skipped\": 0}", "files": 2345, "directories": 192, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": "WARNING: The directory '/home/tester/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag."}, "run": {"exit": 1, "seconds": 0.5, "tail": ""}}}

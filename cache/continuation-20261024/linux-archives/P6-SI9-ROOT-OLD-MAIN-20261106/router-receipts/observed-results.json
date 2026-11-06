@@ -1,0 +1,49 @@
+{
+ "label": "P6-SI9-ROOT-OLD3-ARM",
+ "run": "run-0001",
+ "head": "unknown",
+ "schema": "linux-gate-observed-v1",
+ "pytest": [
+  {
+   "id": "test_unrestored_root_runtime.py::test_actual_main_unrestored_keeps_only_root_socket_and_never_initializes[corrupt]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "256653395fdb8fdd50403b28e17d06fcc5df34bda532f2be35a9740e9fa65b11",
+   "lines": [
+    "E               AssertionError: actual main exited before root socket"
+   ]
+  },
+  {
+   "id": "test_unrestored_root_runtime.py::test_actual_main_unrestored_keeps_only_root_socket_and_never_initializes[empty]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "256653395fdb8fdd50403b28e17d06fcc5df34bda532f2be35a9740e9fa65b11",
+   "lines": [
+    "E               AssertionError: actual main exited before root socket"
+   ]
+  },
+  {
+   "id": "test_unrestored_root_runtime.py::test_actual_main_unrestored_keeps_only_root_socket_and_never_initializes[missing]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "256653395fdb8fdd50403b28e17d06fcc5df34bda532f2be35a9740e9fa65b11",
+   "lines": [
+    "E               AssertionError: actual main exited before root socket"
+   ]
+  }
+ ],
+ "mypy": [],
+ "skips": {
+  "B": {}
+ },
+ "skip_ids": {
+  "B": {}
+ },
+ "step_exits": {
+  "install-B": 0,
+  "pytest-B": 1,
+  "router:snapshot": 0,
+  "tree-B": 0,
+  "venv": 0
+ }
+}

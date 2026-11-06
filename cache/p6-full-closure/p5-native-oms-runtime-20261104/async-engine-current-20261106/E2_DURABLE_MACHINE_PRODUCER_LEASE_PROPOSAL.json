@@ -1,0 +1,59 @@
+{
+  "status": "READ_ONLY_TECHNICAL_PROPOSAL_REQUIRES_ROOT_PRECLAIM",
+  "goal": "Actual durable E2 OrderRecord lifecycle producer usable by existing async Engine, not an unused factory",
+  "primary": {
+    "P5_E2": "PLAN1134-1164 pure table semantics; LocalAction TX1/TX2 require actual timings",
+    "P5_E11": "1470-1492 actual financial/UNKNOWN/Clock/outbox; registered exec.settle_window_ms producer exists",
+    "P5_E17": "1682-1711 actual composed Engine/OMS/Risk/venues, no synthetic inputs",
+    "AM5": "SafeBox write custody unchanged, no new Coreexchange write permission"
+  },
+  "concrete_gap": {
+    "initial": "OrderRow does not retain full machine baseline; original Engine fixture Orders.order uses oms_inputs.order synthetic facts, cannot promote it to production",
+    "tx2": "DispatchRecord retains horizon/boot but DispatchObservation only key/stage/result; DbJournal SENT currently records UTC, not original E2 sent_mono. LocalAction.TX2_COMMITTED requires genuine observed_mono, sent_exchange_ms and acceptance_horizon; cannot substitute UTC or current time during replay",
+    "later": "OMS state/audit OrderRow payload omits full original machine baseline. Prepared fill/outcome carry full OrderRecord in owned data temporarily, but no initial native persisted source is available to drive first ACK safely without injected fixture."
+  },
+  "implementable_contract": [
+    "native closed canonical OrderRecord snapshot keyed exact DispatchKey/request hash/book/venue/client_id and native bootClock; DATA never replay authorization",
+    "initial TX1 snapshot atomically with actual entry/OrderRow/reservation/audit/outbox under same native Writer; settle window from captured actual registeredSettings, absent cursor/position means explicitly UNKNOWN not fabricatedzero/proof",
+    "TX2 original monotonic/signing/horizon witness captured at actual dispatch boundary and committed with SENT under same actual Clock/boot; old API compatibility preserved explicitly",
+    "ACK/fill/O2 update same snapshot in original whole financial transaction; no posthoc independent snapshot transaction or native effect duplication",
+    "OrderRecords.order verifies actual audit/hash/currentrow/dispatch/financial links and restores typed complete machine; missing/corrupt/foreignboot facts HELD/recon required, never resend or renewhorizon",
+    "actual runtime consumes native snapshot owner, new meaningful Engine tests no Orders fixture for newproduction path; legacy testoracles unchanged"
+  ],
+  "proposed_lease_before_code": [
+    "NEW src/trader/store/migrations/0005_order_machine.sql",
+    "src/trader/store/migrate.py",
+    "src/trader/store/repos/models.py",
+    "NEW src/trader/store/repos/order_machine.py",
+    "src/trader/store/repos/execution.py",
+    "src/trader/store/journal_db.py",
+    "src/trader/execution/oms.py",
+    "src/trader/sys/service/entry_publication.py",
+    "src/trader/sys/service/oms_runtime.py",
+    "src/trader/execution/dispatch.py",
+    "src/trader/execution/engine.py",
+    "NEW src/trader/sys/service/order_records.py",
+    "NEW tests/unit/store/test_order_machine.py",
+    "WHOLE tests/unit/execution/test_native_oms_outcome.py",
+    "WHOLE tests/unit/service/test_oms_runtime.py",
+    "WHOLE tests/unit/execution/test_engine.py"
+  ],
+  "lease_is_proposal_not_accepted": "Must source-audit actual Tx1 pending/nativeFinancial paths before finalizing exactminimum; no source edits authorized bythisreport",
+  "other_real_dependencies": [
+    "RiskCollector existingproductionclass reuse, no newRiskSource; nativefinancial restore_root already exists",
+    "PlanInputs currentlyprotocol only in trader; real market/account/currentSpec producer must be a genuine follow-up/composed sibling, not fixture NativePlans",
+    "Binance/Bybit/OKX actualTradeFaces exist, but runtime nativeSafeBox/currentVenue bindings need actualcomposition, no credentials/defaultauthority"
+  ],
+  "pins": {
+    "src/trader_domain/exec_machine.py": "2cbe920d9779427fc08598de9168a4fe97454edfa370935f295ad161e0acb5cc",
+    "src/trader_domain/exec_journal.py": "bad48502e7b8f837ac770eb4a235630a91adb45883c5a2f44ef325b97c218dd0",
+    "src/trader/execution/dispatch.py": "f2f06d4fd70e246cb302561c82d8ca2857c04ae473ea8990420c0c0558ae2a2f",
+    "src/trader/store/journal_db.py": "b830f34faf0b43bcb6e16a703e7bbf667ec3931bd746fad2d643dd29b2008226",
+    "src/trader/store/repos/execution.py": "e0807642d66aa5cc1be9ebbe5894444053243f38448163ca95e4e746dd2957d8",
+    "src/trader/execution/oms.py": "f74e6c37263e41739b07de68b22bb62f7dbbe6e4980f51f33e14eacb78094333",
+    "src/trader/store/migrate.py": "3639c6704e5fdd79efeb01ee21f93629633229c0fe0db028a617eaeb1fa96bfd",
+    "src/trader/store/repos/models.py": "42d14e30ca8367285d62e76d61a4dde08c5039a4543496d1fc00800aa7b39b1d",
+    "src/trader/config/keys.py": "91c2d2e8907025a976299581762ba3261231483515dbfff95a1bfded05d74c7f",
+    "src/trader/risk/inputs.py": "00160ae8054f1128066a28e7d99666da88a17d2f0ea845f1b1bde6ac53c64e5d"
+  }
+}

@@ -1,0 +1,40 @@
+{
+ "label": "P6-SI9-MAIN-EE09-ARCH26-X86-20261106",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-06T07:59:29.193700+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 100644,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 79.7,
+   "tail": "{\"files\": 2108, \"directories\": 191, \"skipped\": 0}",
+   "files": 2108,
+   "directories": 191,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 117.6,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 26
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

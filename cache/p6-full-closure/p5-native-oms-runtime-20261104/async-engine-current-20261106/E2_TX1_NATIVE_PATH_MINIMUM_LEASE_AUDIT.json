@@ -1,0 +1,77 @@
+{
+  "mode": "READ_ONLY_FINAL_LEASE_AUDIT_NOT_CODE_AUTHORIZATION",
+  "root_preclaim": "eaeb63ae188e8f6f9f00a3416bbcb1a22b7b8427",
+  "P5_plan_sha256": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+  "actual_head": "580e5e0feadd41217724567ddcaeed2fcaed0371",
+  "fixed_TX1_path": [
+    "ExecEngine._commit SAMEtask admission",
+    "NativeAdmittedEntry._publish ->NativeEntryPublication.commit",
+    "DurableRiskRepository.commit_entry / _commit_known_entry",
+    "NativeFinancialStore.publish_entry exact captured original method",
+    "RiskPublicationRepository.publish_entry.write -> writer.transaction -> IntentRepository.tx1_pending -> financialcheckpoint",
+    "repository root publication only after Storecall returns"
+  ],
+  "minimal_transaction_design": "Thread optional exactexisting Domain OrderRecord DATA through fixed native method chain, validate identical DispatchRecord key/scope/client/quantity +actualoriginal prepared lease, insert machine baseline in RiskPublicationRepository.write before final financialcheckpoint. Both fresh and retained/known paths must propagate exactsnapshot; duplicate cannot create a missing/unrelated baseline. No arbitrary callback, no posthoc transaction, no new PreparedEntry authority/seal needed. Generic standalone IntentRepository neednotchange.",
+  "reuse": {
+    "ownership": "StoreOccupiedInstruments in trade_wiring.py is genuine reusable existing occupancy source, do not reinvent",
+    "face_context": "StoreDispatchContexts in production_ports.py is genuine native audited currentbootSENT reader, no sign/timing writer API currently",
+    "risk": "RiskCollector +DurableRiskRepository.restore_root existing genuine inputs/financial restoration; do not replace"
+  },
+  "signing_frontier": {
+    "actual": "GateFaceCore.run receives correlated GateOutcome from actualGateClient.write. classify_gate_reply discards sent.sign_ts and returns ClassifiedWriteOutcome with no signingfield. DispatchObservation onlykey/stage/result.",
+    "required": "Capture actual GateOutcome SENT metadata beforeclassification via fixed purpose DATA sink bound actual machineOwner/currentStore/context; preserve wire/version. Avoid threevenue constructor changes by one explicit pre-use GateFaceCore timing bind, with actual service owner independently validating original native face/context/samewriter beforeinstall. Missing/failing producer after possibleeffect must remainUNKNOWN/HELD, not NOT_SENT or fabricatedsuccess.",
+    "temporal_constraint": "Pre-send DbJournal.claim_sent transaction necessarily happens before actual signing. Capture originalmonotonic/boot/horizon at claim; actual signed timestamp can onlybe later verifiedappend, never pretendknown inpre-sendtransaction."
+  },
+  "BLOCKER_REQUIRES_ROOT_TECHNICAL_DISPOSITION": {
+    "native_semantics": "DbJournal.mark_sent_pending explicitly commitsSENT beforehandoff and says no signingmanufactured; original DispatchRecord.sign_ts_ms mayNone. Pure E2 LocalAction.TX2_COMMITTED meanwhile refuses absent sent_exchange_ms. Snapshot producer must preserve genuine partiallyknown handoff across missingGateReply/restart. Cannot inventexchange timestamp or secretly construct proof-bearing SENT by bypassing machine transition.",
+    "minimum_options": "Root must freeze representation of durable claimed-with-signing-unknown vs later genuine signed receipt. Prefer retain explicit known/unknown metadata withoutchanging oldTX2 transition; any new Domain local event/schema requires exactpreclaim exec_machine+wholeorder-table tests beforecode. Missing sign must neverpermitABSENT/resend/renewal."
+  },
+  "required_production_paths": [
+    "NEW src/trader/store/migrations/0005_order_machine.sql",
+    "src/trader/store/migrate.py",
+    "src/trader/store/repos/models.py",
+    "NEW src/trader/store/repos/order_machine.py",
+    "src/trader/risk/durable_repository.py",
+    "src/trader/store/repos/risk_publication.py",
+    "src/trader/sys/service/entry_publication.py",
+    "src/trader/sys/service/entry_admission.py",
+    "src/trader/store/journal_db.py",
+    "src/trader/execution/dispatch.py",
+    "src/trader/execution/oms.py",
+    "NEW src/trader/sys/service/order_records.py",
+    "src/trader/sys/service/oms_runtime.py",
+    "src/trader/execution/engine.py",
+    "src/trader/adapters/base/gate_face.py"
+  ],
+  "required_whole_test_paths": [
+    "NEW tests/unit/store/test_order_machine.py",
+    "NEW tests/unit/service/test_order_records.py",
+    "tests/unit/service/test_oms_runtime.py",
+    "tests/unit/execution/test_engine.py",
+    "tests/unit/service/test_app.py",
+    "tests/unit/adapters/test_gate_face_send_window.py"
+  ],
+  "conditional_only_after_disposition": [
+    "src/trader_domain/exec_machine.py",
+    "tests/unit/execution/test_order_table.py"
+  ],
+  "explicitly_not_required": "No change PreparedEntry issuer/RiskEngine/IntentRepository generic TX1, no SafeBox/grant/credentials/newwireversion/defaultbudget; originaloldtesthelpers readonly unless actualcausalfailure andRootlease",
+  "native_causal_plan": "old actual storedata lacks baseline/claimTiming producer; newWHOLEtests use existing APIs to expose missing persistedfacts wherepossible; MissingAPI collection isnotcausal. Fullsnapshot corruption/rollback/duplicate/currentboot/UNKNOWN/latecallback cleanup controls and actualEngineconsumer tests required; no oldGREENreplay.",
+  "original_pins": {
+    "src/trader/store/migrate.py": "3639c6704e5fdd79efeb01ee21f93629633229c0fe0db028a617eaeb1fa96bfd",
+    "src/trader/store/repos/models.py": "42d14e30ca8367285d62e76d61a4dde08c5039a4543496d1fc00800aa7b39b1d",
+    "src/trader/risk/durable_repository.py": "73c663c37792ef4124ac7740c95fb8a86e28e87a797566b4d0d9c2f44344567b",
+    "src/trader/store/repos/risk_publication.py": "55f6011db52f0b962fd27f4d9f108ec01880d17a2a419cdf60d6ee65ae0d0ab3",
+    "src/trader/sys/service/entry_publication.py": "78c609b24670ddbd3e782a07634c19f487ae4f59cd5d3a12f955f7d32fd94eb3",
+    "src/trader/sys/service/entry_admission.py": "c20636b2424276b46c9c1a8a6ce94fc97b7f9ba5d421bbc7ed954c52e5668538",
+    "src/trader/store/journal_db.py": "b830f34faf0b43bcb6e16a703e7bbf667ec3931bd746fad2d643dd29b2008226",
+    "src/trader/execution/dispatch.py": "f2f06d4fd70e246cb302561c82d8ca2857c04ae473ea8990420c0c0558ae2a2f",
+    "src/trader/execution/oms.py": "f74e6c37263e41739b07de68b22bb62f7dbbe6e4980f51f33e14eacb78094333",
+    "src/trader/sys/service/oms_runtime.py": "7e92d3371967be841e86b47dc982ad5998542153ab4f0b11b827e65006325e3a",
+    "src/trader/execution/engine.py": "32c6c9ef42baf8f1c251a7b9e5e7e1cc4cf283b5fa5732c657287673e5cb71bb",
+    "src/trader/adapters/base/gate_face.py": "a3377a9e645fbf316d97577bb7031651d1d57a388b156e222fe707157e85ec94",
+    "src/trader/sys/service/trade_wiring.py": "f2a47729affa487ab05f8c2cb3cb85621eaf9bdb3863fba84999fc7d0f5f063b",
+    "src/trader/sys/service/production_ports.py": "a3409be1455081d24b356b193817a15fa0fa76eb47e7906bd445b586b74d66ec",
+    "src/trader_domain/exec_machine.py": "2cbe920d9779427fc08598de9168a4fe97454edfa370935f295ad161e0acb5cc"
+  }
+}

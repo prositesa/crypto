@@ -1,0 +1,108 @@
+{
+  "method": "AST_ONLY_NO_IMPORT_NO_TEST_EXECUTION",
+  "new_ordinary": [
+    {
+      "selector": "tests/safebox/test_unrestored_root_runtime.py::test_bootstrap_entry_always_uses_unrestored_path_even_when_private_files_exist",
+      "literal_cases": 1,
+      "evidence": "UNRUN; DATA except explicit separately guarded native entry"
+    },
+    {
+      "selector": "tests/unit/deploy/test_image_supervisor.py::test_role_codec_refuses_malformed_or_caller_approval_data",
+      "literal_cases": 8,
+      "evidence": "UNRUN; DATA except explicit separately guarded native entry"
+    },
+    {
+      "selector": "tests/unit/deploy/test_image_supervisor.py::test_role_codec_is_canonical_and_has_no_native_authority_from_data",
+      "literal_cases": 1,
+      "evidence": "UNRUN; DATA except explicit separately guarded native entry"
+    },
+    {
+      "selector": "tests/unit/deploy/test_image_supervisor.py::test_role_native_relation_data_rejects_stale_or_foreign_generations",
+      "literal_cases": 5,
+      "evidence": "UNRUN; DATA except explicit separately guarded native entry"
+    },
+    {
+      "selector": "tests/unit/deploy/test_image_supervisor.py::test_role_uncertain_native_observation_never_becomes_dead_or_approved",
+      "literal_cases": 1,
+      "evidence": "UNRUN; DATA except explicit separately guarded native entry"
+    },
+    {
+      "selector": "tests/unit/deploy/test_image_supervisor.py::test_legacy_wrapper_stops_at_role_refusal_before_any_core_or_key_io",
+      "literal_cases": 1,
+      "evidence": "UNRUN; DATA except explicit separately guarded native entry"
+    },
+    {
+      "selector": "tests/unit/deploy/test_safebox_bootstrap_context.py::test_every_package_byte_is_in_the_wheel_and_explicit_census_without_source_size_hiding",
+      "literal_cases": 1,
+      "evidence": "UNRUN; DATA except explicit separately guarded native entry"
+    },
+    {
+      "selector": "tests/unit/deploy/test_safebox_bootstrap_context.py::test_missing_required_bootstrap_code_or_manifest_refuses",
+      "literal_cases": 4,
+      "evidence": "UNRUN; DATA except explicit separately guarded native entry"
+    },
+    {
+      "selector": "tests/unit/deploy/test_safebox_bootstrap_context.py::test_archive_escape_and_generated_package_members_are_refused",
+      "literal_cases": 4,
+      "evidence": "UNRUN; DATA except explicit separately guarded native entry"
+    },
+    {
+      "selector": "tests/unit/deploy/test_safebox_bootstrap_context.py::test_changed_source_changes_both_artifacts_and_nothing_outside_the_package_is_shipped",
+      "literal_cases": 1,
+      "evidence": "UNRUN; DATA except explicit separately guarded native entry"
+    },
+    {
+      "selector": "tests/unit/deploy/test_safebox_role.py::test_sbox_declaration_is_real_1010_without_core_groups_or_capabilities",
+      "literal_cases": 1,
+      "evidence": "UNRUN; DATA except explicit separately guarded native entry"
+    },
+    {
+      "selector": "tests/unit/deploy/test_safebox_role.py::test_sbox_cannot_borrow_root_coresock_or_brain_groups",
+      "literal_cases": 4,
+      "evidence": "UNRUN; DATA except explicit separately guarded native entry"
+    },
+    {
+      "selector": "tests/unit/deploy/test_safebox_role.py::test_entrypoint_mount_observation_precedes_keys_and_child_and_has_closed_role_dispatch",
+      "literal_cases": 1,
+      "evidence": "UNRUN; DATA except explicit separately guarded native entry"
+    },
+    {
+      "selector": "tests/unit/deploy/test_safebox_role.py::test_image_installs_actual_bootstrap_and_locked_deps_without_a_slot_or_private_state",
+      "literal_cases": 1,
+      "evidence": "UNRUN; DATA except explicit separately guarded native entry"
+    },
+    {
+      "selector": "tests/unit/deploy/test_safebox_role.py::test_bootstrap_source_has_no_normal_serve_or_environment_key_import",
+      "literal_cases": 1,
+      "evidence": "UNRUN; DATA except explicit separately guarded native entry"
+    },
+    {
+      "selector": "tests/unit/deploy/test_safebox_role.py::test_data_stop_before_pipe_never_starts_child_and_wipes_keys",
+      "literal_cases": 1,
+      "evidence": "UNRUN; DATA except explicit separately guarded native entry"
+    },
+    {
+      "selector": "tests/unit/deploy/test_safebox_role.py::test_data_fork_failure_preserves_error_and_closes_key_owner",
+      "literal_cases": 1,
+      "evidence": "UNRUN; DATA except explicit separately guarded native entry"
+    },
+    {
+      "selector": "tests/unit/deploy/test_safebox_role.py::test_data_native_clock_rollback_refuses_without_renewing_cleanup",
+      "literal_cases": 1,
+      "evidence": "UNRUN; DATA except explicit separately guarded native entry"
+    },
+    {
+      "selector": "tests/unit/deploy/test_safebox_role.py::test_data_key_holder_wipes_when_maintenance_fails",
+      "literal_cases": 1,
+      "evidence": "UNRUN; DATA except explicit separately guarded native entry"
+    }
+  ],
+  "new_ordinary_literal_cases": 39,
+  "manual_native": {
+    "module": "tests.unit.deploy.test_safebox_role",
+    "flag": "--root-sbox-role",
+    "requires": "nativeLinuxRoot0 + actual installed immutable candidate IMAGE/bootstrap; no source-path fallback, no fakeUID, no skip",
+    "status": "UNRUN_ROOT_DRIVER_CLAIM_REQUIRED"
+  },
+  "old_context_oracle": "all old functions retained, strict Role28/d9fb expected cohort, no runtime allowset; separate old26/fa503 variant belongs to different Root metadata cohort"
+}

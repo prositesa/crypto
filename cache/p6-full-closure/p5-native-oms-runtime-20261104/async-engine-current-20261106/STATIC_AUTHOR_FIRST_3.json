@@ -1,0 +1,14 @@
+{
+  "argv": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+    "--strict",
+    "src/trader/sys/service/oms_runtime.py",
+    "src/trader/execution/engine.py",
+    "src/trader/sys/service/retained_job.py",
+    "src/trader/sys/service/financial_owner.py",
+    "src/trader/sys/service/app.py"
+  ],
+  "exit": 1,
+  "stdout": "src\\trader\\sys\\service\\oms_runtime.py:282: error: Non-overlapping identity check (left operand type: \"type[ExecJournal]\", right operand type: \"type[JournalChain]\")  [comparison-overlap]\nsrc\\trader\\sys\\service\\oms_runtime.py:282: error: If condition is always false  [redundant-expr]\nFound 2 errors in 1 file (checked 5 source files)\n",
+  "stderr": ""
+}

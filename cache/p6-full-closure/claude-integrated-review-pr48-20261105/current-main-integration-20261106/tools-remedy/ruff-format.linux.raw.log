@@ -1,0 +1,8 @@
+all slots are busy (other gates are running); waiting
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== ruff-format: ruff format --check .
+1895 files already formatted
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-06T07:58:28.056083+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 102412, "steps": {"snapshot": {"exit": 0, "seconds": 38.2, "tail": "{\"files\": 2345, \"directories\": 192, \"skipped\": 0}", "files": 2345, "directories": 192, "skipped": 0}, "install": {"exit": 0, "seconds": 6.1, "tail": ""}, "ruff-format": {"exit": 0, "seconds": 0.4, "tail": "1895 files already formatted"}}}
+GREEN P6-CURRENT-FAILED-RUFF-FORMAT-20261106: tools

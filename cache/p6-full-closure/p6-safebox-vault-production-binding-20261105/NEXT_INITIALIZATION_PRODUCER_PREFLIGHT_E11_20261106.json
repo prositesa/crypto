@@ -1,0 +1,152 @@
+{
+  "status": "READONLY_NEXT_INIT_PRODUCER_PREFLIGHT_NOT_IMPLEMENTED_NOT_PHASE_ACCEPTANCE",
+  "source": "30c3694ecd5ebd8097d706b8b1d81713186c4ac2",
+  "source_pins": {
+    "src/trader_safebox/sbx.py": "d0fefc64a407909007d61b034a535950b91b856b188d04b588f5e8401e7d62da",
+    "src/trader_safebox/gate/server.py": "5811c6763ef810e390f722e956bd7a1373710f9c79b5af2ce195e44d007fcbc7",
+    "src/trader_safebox/gate/rootsock.py": "f0e6779de131316ae9adfc27c09b71f5d6a9dfd5d62badf0df24d931ed98d0fc",
+    "src/trader_safebox/vault/vaultkey.py": "22f2c4e0937f440a5e20e496b0866a60ebc7495a1245193552618b1d2b858102",
+    "src/trader_safebox/vault/filekeys.py": "4511c89259be5d3c5bf60957a4b17f10ee88683e0e2b1a77e3bbdce6f956ae7d",
+    "src/trader_safebox/vault/filevault.py": "251ab0d8fa4b5d1891034b2e2f30210a4e999a3a6e7656cd670c7592e18c29fb",
+    "src/trader_safebox/vault/keys.py": "331a917c463106e9e25d736a8f6cfc86eba2286be64d9ed57f07d35f5c2a4a86",
+    "src/trader_safebox/ledger.py": "c727638145c476131ea6d1270a3fe9be3e65bf5d353a6fc3ba9f19860c797829",
+    "src/trader_safebox/data/peers.toml": "690db588526a20aeefd87435c19eb948a7ef197c8013a0cd1e020cbb9bd103f2",
+    "tests/safebox/vault/test_shared_kat.py": "b9a3e1519d8685f4ad58f90572aeaaaf329adb6c5998caebdda6b1386128c9b6",
+    "tests/fixtures/vault/linux_vault_v1.json": "e96062b023ee2f976f43f5dd4fd906833ed610d29945b494761d192d5f4b8447",
+    "tests/safebox/test_unrestored_root_runtime.py": "fcc54756b5b55dff62fe53bdce3726f8538511fed01eaa6914cc2368f38942b9"
+  },
+  "actual_API_locations": {
+    "src/trader_safebox/sbx.py": [
+      {
+        "name": "production_seams",
+        "line": 258
+      },
+      {
+        "name": "serve_unrestored",
+        "line": 691
+      }
+    ],
+    "src/trader_safebox/gate/server.py": [
+      {
+        "name": "open",
+        "line": 949
+      }
+    ],
+    "src/trader_safebox/gate/rootsock.py": [
+      {
+        "name": "serve_root",
+        "line": 55
+      }
+    ],
+    "src/trader_safebox/vault/vaultkey.py": [
+      {
+        "name": "read_key_intake",
+        "line": 305
+      }
+    ],
+    "src/trader_safebox/vault/filekeys.py": [
+      {
+        "name": "derive_intake",
+        "line": 49
+      }
+    ],
+    "src/trader_safebox/vault/filevault.py": [
+      {
+        "name": "FileVault",
+        "line": 1905
+      },
+      {
+        "name": "create",
+        "line": 1932
+      },
+      {
+        "name": "open",
+        "line": 1975
+      },
+      {
+        "name": "batch",
+        "line": 2019
+      }
+    ],
+    "src/trader_safebox/vault/keys.py": [
+      {
+        "name": "KeyManager",
+        "line": 360
+      }
+    ],
+    "src/trader_safebox/ledger.py": [
+      {
+        "name": "ExistingLedger",
+        "line": 130
+      },
+      {
+        "name": "observe_existing_ledger",
+        "line": 172
+      },
+      {
+        "name": "Ledger",
+        "line": 203
+      }
+    ],
+    "tests/safebox/vault/test_shared_kat.py": []
+  },
+  "effective_inputs": {
+    ".cache/si-design/PLAN.md": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d",
+    "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+    "docs/spec/readme-answers.md": "238c8e8acbb3f83c91fd21a306d87fb58ebf0616055cbb1af9cc60f20f4e5f8d"
+  },
+  "retained_packets": {
+    "PREFLIGHT.json": "43080916bedc81c99fb5ea1633ec469f5b78b4fb1db89f4477b8b66b1bb642a7",
+    "IMPLEMENTATION_LEASE_PROPOSAL.json": "a44fc1fd07f0a924306c2f26f8816a885a1f316f784bd8ca2e30ed520cd1a54c",
+    "AUTHENTICATED_BINDING_LEASE_PROPOSAL.json": "bc9979a23edbca76c8f8381cb9d5059ee781af416bca9ad5cf6d35bb3530fc3d"
+  },
+  "current_delta": "Actual 30c3694e supplies genuine root-only transport but serve_unrestored uses empty handlers; production_seams also has no init implementation. Its success is transport/lifecycle only, never initialization. Root-reported FIRST36 pending is not a pass here.",
+  "primary_contract": {
+    "SI365-375": "Separate persistent /data/sb mount; supervisor checks mountinfo first. Explicit root trader-safebox init only, after legacy import; AEAD binding exact sbox_db_genesis_sha256,pins_sha256,state_id under tvk1. Missing/foreign state STUCK, no auto-create. FD3 key delivery only sbox.",
+    "SI531_2100": "Native root UID0 positive PID namespace root.sock wrappers and SI9 import/init/restore ownership. Q-SI3-1/A3 retains separate Core vault until actual SI9 acceptance; no Core production crossimport or credential migration now."
+  },
+  "precise_next_goal": "Actual authenticated init transaction reached through the existing native root.sock maintenance listener, plus the same binding verifier on ordinary startup; no standalone unused factory. Fail closed until actual root custody, initialized import, selected slot and mount prerequisites exist.",
+  "reusable": {
+    "vault": "read_key_intake -> derive_intake -> existing FileVault.open for imported vault, generation/batch CAS and Secret lifecycle; no new encryption format. FileVault.create is not ordinary startup authority.",
+    "ledger": "ExistingLedger.genesis_sha256 is first verified row hash, NOT all-zero GENESIS link seed. No LedgerGenesis symbol/authorized initializer found; Ledger constructor can create DB but constructor success is not root init approval.",
+    "keys": "Existing KeyManager/VaultKeys and shared public KAT retained; do not wire signing or activation in this init-only goal. Claude SI8 owns safe-point activation composition.",
+    "transport": "Existing serve_root/root_handlers native admission reusable, but callback payload alone is DATA; init handler must independently enforce native process custody and fixed inputs. Empty handlers are correct until actual producer registered."
+  },
+  "required_literal_contract_before_source": [
+    "Root-owned STATE schema, immutable state_id representation and verified initial selected release provenance (retained proposal is engineering choice, not implemented ABI).",
+    "Exact existing-vault imported state prerequisite and key-intake lifetime across root command/UID1010 vault ownership. Root expected_uid is not a permission bypass; bind actual filesystem owner and native process owner.",
+    "Fixed binding entry name and strict exact3-key canonical codec; permanent binding must not hash mutable whole STATE slots.",
+    "Explicit init crash/recovery transaction ordering across DB/genesis, STATE and AEAD batch; partial completion must remain STUCK, no retry by auto-create/overwrite.",
+    "Actual root CLI executable/entrypoint and root.sock request/reply schema with source-authorized fixed paths, no caller supplied expected hashes/accepted flag."
+  ],
+  "proposed_minimum_cohesive_lease": {
+    "SafeBox": [
+      "NEW src/trader_safebox/vault/state_binding.py closed exact3 authenticated codec/fetch/batch",
+      "NEW src/trader_safebox/bootstrap.py actual init/root handler and startup verification ownership",
+      "src/trader_safebox/sbx.py register actual handler in maintenance and verify binding before normal mutable startup",
+      "src/trader_safebox/ledger.py ONLY if genuine explicit initial genesis creation cannot use existing Ledger public API; must be proven before claim, no observer weakening",
+      "src/trader_safebox/data/MANIFEST.toml exact membership/hash refresh"
+    ],
+    "Root_image": [
+      "NEW deploy/router/safebox_state.py actual fixed STATE/pins/mount/slot native observer and explicit root CLI integration",
+      "deploy/router/supervisor_image.py + supervisor.py + entrypoint.sh separate ROLE=sbox/UID1010/FD3 actual custody only after Root serialized claim",
+      "deploy/router/Dockerfile + scripts/deploy/build_image_context.py only if actual copied entry/role closure needs change; not silently included"
+    ],
+    "WHOLE_additional_tests": [
+      "NEW tests/safebox/vault/test_state_binding.py",
+      "NEW tests/safebox/test_bootstrap_init.py actual public root.sock entry and normal startup",
+      "NEW tests/unit/deploy/test_safebox_initialization.py actual native RootFS custody and mount/FD boundaries",
+      "tests/safebox/test_unrestored_root_runtime.py existing whole module only affected registered-init lifecycle controls; preserve all36"
+    ]
+  },
+  "causal_acceptance": [
+    "Old source actual root init request unavailable/no ACK (missing producer label), remedy actual handler computes observations, no test favourable binding kwargs.",
+    "Imported fresh public-KAT vault + real ledgerA initialized, reopen verifies; valid foreign ledgerB refuses before mutable serve, exact pins/state mismatch likewise.",
+    "Missing/nonseparate mount, root identity/permissions, symlink/hardlink/replacement/generation/CAS/close failures: no success, no signing, no overwrite or incidental reinit.",
+    "Crash after each genuine publication frontier never admits partial init; preserve old valid state and original failures.",
+    "Known-answer fixture is DATA only; no actual credentials/CLI/network or deployment proof. Root native UID0 and UID1010/FD3 separately required, ordinary guard facades not native proof."
+  ],
+  "ownership": "Root owns PR106 startup/MF and serialized image; coordinate exact sbx.py/MANIFEST lease with waiting Claude SI8 before edits. No source claim taken. Actual ROLE=sbox private RouterOS mount/UID/fd/root CLI and P0 target route/deploy kit remain hardware/user-act dependencies, not solved by this preflight.",
+  "superseded_debt": "Old cache global400 SIZE holds were wrong-scope governance; genuine bundle classifier limits remain unchanged. No arbitrary test splitting.",
+  "executed": "Read-only Git blobs/AST/hash/plan only; no imports/tests/native/Docker/router/branches/HANDOFF/credentials. A console CP1256 print failed after read-only extraction; no source mutation or product failure inferred."
+}

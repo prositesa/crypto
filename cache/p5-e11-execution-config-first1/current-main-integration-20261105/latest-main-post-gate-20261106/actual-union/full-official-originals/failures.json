@@ -1,0 +1,25 @@
+{
+ "label": "P5-E11-TRAIN1-UNION-FULL-20261106",
+ "run": "run-0001",
+ "head": "unknown",
+ "failures": [
+  {
+   "id": "tests/unit/execution/test_native_oms_outcome.py::test_aggregate_terminal_cumulative_cannot_create_an_unwitnessed_fill",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "17c43ab4c814de78170380dd0b2e072793fa86fc587002a2c8d97ff86b3ad948",
+   "lines": [
+    "E           trader_domain.exec_journal.SinkFailureError: DB_WRITE_FAILED"
+   ]
+  },
+  {
+   "id": "tests/unit/execution/test_native_oms_outcome.py::test_foreign_actual_writer_cannot_publish_prepared_native_order_outcome",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "17c43ab4c814de78170380dd0b2e072793fa86fc587002a2c8d97ff86b3ad948",
+   "lines": [
+    "E           trader_domain.exec_journal.SinkFailureError: DB_WRITE_FAILED"
+   ]
+  }
+ ]
+}

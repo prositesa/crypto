@@ -1,0 +1,9 @@
+all slots are busy (other gates are running); waiting
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/scaffold/test_linux_gate_router.py::test_closed_root_job_preserves_outer_router_envelope_and_result_lifetime
+..                                                                       [100%]
+2 passed in 1.08s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-06T07:59:34.060678+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 80172, "steps": {"snapshot": {"exit": 0, "seconds": 34.6, "tail": "{\"files\": 2107, \"directories\": 191, \"skipped\": 0}", "files": 2107, "directories": 191, "skipped": 0}, "install": {"exit": 0, "seconds": 3.6, "tail": ""}, "pytest-A": {"exit": 0, "seconds": 3.9, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 2}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN P6-GOVERNED-ROOT-OUTER2-R3-20261106: pytest-A

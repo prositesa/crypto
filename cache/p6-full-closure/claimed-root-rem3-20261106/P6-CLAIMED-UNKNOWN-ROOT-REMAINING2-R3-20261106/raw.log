@@ -1,0 +1,6 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+WARNING: The directory '/home/tester/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
+{"status": "ROOT_CLAIMED_UNKNOWN_FS_ONLY_PASS", "controls": ["LOGOUT:START:torn", "LOGOUT:START:recorded-logout"], "account_or_release_accepted": false, "clock_or_factory_accepted": false, "uid1120_or_arm_accepted": false}
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-06T08:42:22.782968+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 52672, "steps": {"snapshot": {"exit": 0, "seconds": 32.5, "tail": "{\"files\": 2345, \"directories\": 192, \"skipped\": 0}", "files": 2345, "directories": 192, "skipped": 0}, "install": {"exit": 0, "seconds": 1.5, "tail": "WARNING: The directory '/home/tester/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag."}, "run": {"exit": 0, "seconds": 0.9, "tail": ""}}}

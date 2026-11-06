@@ -1,0 +1,138 @@
+{
+  "method": "AST_ONLY_LITERAL_LIST_CARDINALITY_NO_IMPORT_NO_COLLECTION",
+  "rows": [
+    {
+      "selector": "tests/safebox/test_unrestored_root_runtime.py::test_actual_main_unrestored_keeps_only_root_socket_and_never_initializes",
+      "literal_case_count": 3,
+      "scope": "preserved-not-rerun"
+    },
+    {
+      "selector": "tests/safebox/test_unrestored_root_runtime.py::test_native_root_and_unlisted_uid_never_reach_caller_handler_or_init_ack",
+      "literal_case_count": 5,
+      "scope": "failed-five"
+    },
+    {
+      "selector": "tests/safebox/test_unrestored_root_runtime.py::test_maintenance_api_cannot_start_another_listener",
+      "literal_case_count": 4,
+      "scope": "preserved-not-rerun"
+    },
+    {
+      "selector": "tests/safebox/test_unrestored_root_runtime.py::test_original_protected_gate_guard_and_foreign_path_survive",
+      "literal_case_count": 1,
+      "scope": "preserved-not-rerun"
+    },
+    {
+      "selector": "tests/safebox/test_unrestored_root_runtime.py::test_invalid_runtime_parent_and_bounded_diagnostics_do_not_create_state",
+      "literal_case_count": 1,
+      "scope": "preserved-not-rerun"
+    },
+    {
+      "selector": "tests/safebox/test_unrestored_root_runtime.py::test_maintenance_refuses_wrong_socket_shape_before_binding",
+      "literal_case_count": 4,
+      "scope": "preserved-not-rerun"
+    },
+    {
+      "selector": "tests/safebox/test_unrestored_root_runtime.py::test_maintenance_thread_start_failure_closes_owned_fd_and_socket",
+      "literal_case_count": 1,
+      "scope": "preserved-not-rerun"
+    },
+    {
+      "selector": "tests/safebox/test_unrestored_root_runtime.py::test_second_live_maintenance_owner_and_failed_stop_retain_first_inode",
+      "literal_case_count": 1,
+      "scope": "preserved-not-rerun"
+    },
+    {
+      "selector": "tests/safebox/test_unrestored_root_runtime.py::test_live_listener_without_the_maintenance_lease_is_never_cleared",
+      "literal_case_count": 1,
+      "scope": "preserved-not-rerun"
+    },
+    {
+      "selector": "tests/safebox/test_unrestored_root_runtime.py::test_cleanup_retains_unrelated_replacement_inode",
+      "literal_case_count": 2,
+      "scope": "preserved-not-rerun"
+    },
+    {
+      "selector": "tests/safebox/test_unrestored_root_runtime.py::test_stale_native_endpoint_recovers_and_the_runtime_lock_remains_reusable",
+      "literal_case_count": 1,
+      "scope": "preserved-not-rerun"
+    },
+    {
+      "selector": "tests/safebox/test_unrestored_root_runtime.py::test_parent_swap_start_failure_cleans_only_retained_directory",
+      "literal_case_count": 1,
+      "scope": "preserved-not-rerun"
+    },
+    {
+      "selector": "tests/safebox/test_unrestored_root_runtime.py::test_native_socket_start_failures_close_fds_release_lock_and_allow_recovery",
+      "literal_case_count": 3,
+      "scope": "preserved-not-rerun"
+    },
+    {
+      "selector": "tests/safebox/test_unrestored_root_runtime.py::test_untrusted_runtime_lock_metadata_never_creates_a_root_listener",
+      "literal_case_count": 4,
+      "scope": "preserved-not-rerun"
+    },
+    {
+      "selector": "tests/safebox/test_unrestored_root_runtime.py::test_failure_after_actual_thread_start_contains_owned_thread_and_fds",
+      "literal_case_count": 1,
+      "scope": "preserved-not-rerun"
+    },
+    {
+      "selector": "tests/safebox/test_unrestored_root_runtime.py::test_stale_recovery_rechecks_retained_inode_after_actual_native_refusal",
+      "literal_case_count": 1,
+      "scope": "preserved-not-rerun"
+    },
+    {
+      "selector": "tests/safebox/test_unrestored_root_runtime.py::test_runtime_parent_custody_refuses_alias_or_public_directory",
+      "literal_case_count": 2,
+      "scope": "preserved-not-rerun"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_uid_peer_filesystem_target.py::test_closed_filesystem_plan_accepts_only_two_declared_uids",
+      "literal_case_count": 2,
+      "scope": "new-broker-controls"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_uid_peer_filesystem_target.py::test_filesystem_plan_refuses_other_uid_data",
+      "literal_case_count": 5,
+      "scope": "new-broker-controls"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_uid_peer_filesystem_target.py::test_filesystem_plan_refuses_other_paths",
+      "literal_case_count": 5,
+      "scope": "new-broker-controls"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_uid_peer_filesystem_target.py::test_closed_protocol_does_not_accept_caller_descriptor",
+      "literal_case_count": 1,
+      "scope": "new-broker-controls"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_uid_peer_filesystem_target.py::test_native_root_parent_metadata_is_not_an_owned_test_parent",
+      "literal_case_count": 1,
+      "scope": "new-broker-controls"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_uid_peer_filesystem_target.py::test_real_filesystem_broker_preserves_native_peer_uid",
+      "literal_case_count": 2,
+      "scope": "new-broker-controls"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_uid_peer_filesystem_target.py::test_native_broker_refuses_unsafe_endpoint_before_connect",
+      "literal_case_count": 5,
+      "scope": "new-broker-controls"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_uid_peer_filesystem_target.py::test_native_endpoint_replacement_after_ready_prevents_payload",
+      "literal_case_count": 1,
+      "scope": "new-broker-controls"
+    },
+    {
+      "selector": "tests/unit/scaffold/test_uid_peer_filesystem_target.py::test_unprivileged_caller_cannot_construct_broker_fd_lease",
+      "literal_case_count": 1,
+      "scope": "new-broker-controls"
+    }
+  ],
+  "new_broker_cases": 23,
+  "failed_original_cases": 5,
+  "reserved_request": false
+}

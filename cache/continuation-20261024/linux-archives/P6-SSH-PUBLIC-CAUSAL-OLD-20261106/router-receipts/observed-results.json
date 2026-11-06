@@ -1,0 +1,85 @@
+{
+ "label": "P6-SSH-PUBLIC-CAUSAL-OLD-ARM",
+ "run": "run-0001",
+ "head": "unknown",
+ "schema": "linux-gate-observed-v1",
+ "pytest": [
+  {
+   "id": "tests/unit/deploy/test_image_supervisor.py::test_liveness_never_accepts_a_failed_pid_receipt",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "ea811f91eeecd7fb271ee73996f4f885d200565b22d26dde62ce23cad00b45fb",
+   "lines": [
+    "E   Failed: no process proof after failed PID receipt"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_image_supervisor.py::test_product_data_or_pid_io_refusal_selects_only_maintenance[core-logs]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "2fbd277f0141b9abc5c224a9815976a335b6a2d65f1e2474a2b252b3da0d9471",
+   "lines": [
+    "E       AssertionError: assert 'ordinary' not in ['pid-write', 'ordinary', 'listen', 'serve', 'closed', 'keys-closed', 'directory-closed', 'directory-closed', 'directory-closed', 'directory-closed']"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_image_supervisor.py::test_product_data_or_pid_io_refusal_selects_only_maintenance[core]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "2fbd277f0141b9abc5c224a9815976a335b6a2d65f1e2474a2b252b3da0d9471",
+   "lines": [
+    "E       AssertionError: assert 'ordinary' not in ['pid-write', 'ordinary', 'listen', 'serve', 'closed', 'keys-closed', 'directory-closed', 'directory-closed', 'directory-closed', 'directory-closed']"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_image_supervisor.py::test_product_data_or_pid_io_refusal_selects_only_maintenance[heartbeat]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "a522efd6ca916f97a49f3b1eb2630d7c6588b95a15b06c1702ecfa1740316e1c",
+   "lines": [
+    "E           OSError: DATA directory refusal"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_image_supervisor.py::test_product_data_or_pid_io_refusal_selects_only_maintenance[logs]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "a522efd6ca916f97a49f3b1eb2630d7c6588b95a15b06c1702ecfa1740316e1c",
+   "lines": [
+    "E           OSError: DATA directory refusal"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_image_supervisor.py::test_product_data_or_pid_io_refusal_selects_only_maintenance[pid]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "63f6f91016d3b35ca453ce8b1fffe0ca5e212fc5a7b6362b5b992e05814dd92b",
+   "lines": [
+    "E           OSError: DATA pid refusal"
+   ]
+  },
+  {
+   "id": "tests/unit/deploy/test_image_supervisor.py::test_product_data_or_pid_io_refusal_selects_only_maintenance[state]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "a522efd6ca916f97a49f3b1eb2630d7c6588b95a15b06c1702ecfa1740316e1c",
+   "lines": [
+    "E           OSError: DATA directory refusal"
+   ]
+  }
+ ],
+ "mypy": [],
+ "skips": {
+  "B": {}
+ },
+ "skip_ids": {
+  "B": {}
+ },
+ "step_exits": {
+  "install-B": 0,
+  "pytest-B": 1,
+  "router:snapshot": 0,
+  "tree-B": 0,
+  "venv": 0
+ }
+}

@@ -1,0 +1,68 @@
+[
+  {
+    "phase": "tools",
+    "exit": 0,
+    "command": [
+      "C:/Python314/python.exe",
+      "-I",
+      "-B",
+      "scripts/linux_gate.py",
+      "tool",
+      "all",
+      "--label",
+      "P5-E11-UNION-TOOLS"
+    ],
+    "before": {
+      "head": "6cf701c5e59e9611b5bb84055fae5a4a3a85bbf6",
+      "zip": "a949f0ed56b9c9293ed4d08efd28854f68513d3a07c6adfac6e6ec0cfcacbed1",
+      "files": 2107,
+      "held": true
+    },
+    "after": {
+      "head": "6cf701c5e59e9611b5bb84055fae5a4a3a85bbf6",
+      "zip": "a949f0ed56b9c9293ed4d08efd28854f68513d3a07c6adfac6e6ec0cfcacbed1",
+      "files": 2107,
+      "held": true
+    },
+    "log_sha256": "8a2cb8160bc5812607ec40032a6ded6e245e44d65ad8d30482fd498ed4f7e4ce"
+  },
+  {
+    "phase": "arch10",
+    "exit": 0,
+    "command": [
+      "C:/Python314/python.exe",
+      "-I",
+      "-B",
+      "scripts/linux_gate.py",
+      "pytest",
+      "--leg",
+      "A",
+      "--label",
+      "P5-E11-UNION-ARCH10",
+      "--",
+      "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module",
+      "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+      "tests/architecture/test_tripwires.py::test_no_float_in_a_money_field",
+      "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+      "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+      "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+      "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+      "tests/architecture/test_exec_static.py::test_current_phase5_packages_use_only_allowed_controls",
+      "tests/architecture/test_import_contracts.py::test_the_linter_analysed_the_whole_source_tree",
+      "tests/architecture/test_exec_static.py::test_the_real_tree_confines_execution_capabilities_and_venue_writes_to_their_owner"
+    ],
+    "before": {
+      "head": "6cf701c5e59e9611b5bb84055fae5a4a3a85bbf6",
+      "zip": "a949f0ed56b9c9293ed4d08efd28854f68513d3a07c6adfac6e6ec0cfcacbed1",
+      "files": 2107,
+      "held": true
+    },
+    "after": {
+      "head": "6cf701c5e59e9611b5bb84055fae5a4a3a85bbf6",
+      "zip": "a949f0ed56b9c9293ed4d08efd28854f68513d3a07c6adfac6e6ec0cfcacbed1",
+      "files": 2107,
+      "held": true
+    },
+    "log_sha256": "10e1d9c79e35cbb2cb128575616dfc07164eed37796ea5bc72938eacc0056772"
+  }
+]

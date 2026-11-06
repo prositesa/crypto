@@ -1,0 +1,456 @@
+{
+  "status": "READONLY_PREMERGE_INPUT_QUALIFICATION_NOT_POSTMERGE_ACCEPTANCE",
+  "branch_head": "a251f66511dee317ec8a953d46bed17ad446ed77",
+  "main_fetched": "6567656b1f03f22da46c0aa4be987f5bded6e732",
+  "merge_base": "256a4dc40852ad301b2ecd0985d329822ce19d2f",
+  "upstream_changed_count": 52,
+  "upstream_changed_paths": [
+    "docs/HANDOFF.md",
+    "docs/spec/readme-answers.md",
+    "pyproject.toml",
+    "src/trader/sys/power/__init__.py",
+    "src/trader/sys/power/boot.py",
+    "src/trader/sys/power/heartbeat.py",
+    "src/trader/sys/power/outage.py",
+    "src/trader_domain/admin_wire.py",
+    "src/trader_domain/guard_view.py",
+    "src/trader_domain/notify_model.py",
+    "src/trader_domain/portal_codes.py",
+    "src/trader_domain/portal_view.py",
+    "tests/architecture/rules/contracts.py",
+    "tests/architecture/rules/scope.py",
+    "tests/architecture/test_tripwires.py",
+    "tests/hardening/__init__.py",
+    "tests/hardening/h1/__init__.py",
+    "tests/hardening/h1/support.py",
+    "tests/hardening/h1/test_concurrency.py",
+    "tests/hardening/h1/test_crash_matrix.py",
+    "tests/hardening/h1/test_gate_path.py",
+    "tests/hardening/h1/test_instances.py",
+    "tests/hardening/h1/test_mutations.py",
+    "tests/hardening/h1/test_paper.py",
+    "tests/hardening/h2/__init__.py",
+    "tests/hardening/h2/cp_pwr_child.py",
+    "tests/hardening/h2/mutants.py",
+    "tests/hardening/h2/test_ejournal_tail.py",
+    "tests/hardening/h2/test_emergency_store.py",
+    "tests/hardening/h2/test_kill_loop.py",
+    "tests/hardening/h2/test_lying_flush.py",
+    "tests/hardening/h2/test_mutations.py",
+    "tests/hardening/h2/test_paper_gap.py",
+    "tests/hardening/h2/test_power_cut.py",
+    "tests/hardening/h2/test_safebox_boot.py",
+    "tests/hardening/h4/__init__.py",
+    "tests/hardening/h4/catalogue.py",
+    "tests/hardening/h4/drift.py",
+    "tests/hardening/h4/test_divergences.py",
+    "tests/hardening/h4/test_drift_mutations.py",
+    "tests/hardening/h4/test_failed_reads.py",
+    "tests/hardening/h4/test_guard_backstop.py",
+    "tests/unit/domain/test_admin_wire_portal.py",
+    "tests/unit/domain/test_guard_view.py",
+    "tests/unit/domain/test_notify_model.py",
+    "tests/unit/domain/test_portal_codes.py",
+    "tests/unit/domain/test_portal_view.py",
+    "tests/unit/sys/__init__.py",
+    "tests/unit/sys/power/__init__.py",
+    "tests/unit/sys/power/test_boot.py",
+    "tests/unit/sys/power/test_heartbeat.py",
+    "tests/unit/sys/power/test_outage.py"
+  ],
+  "upstream_pins": {
+    "docs/HANDOFF.md": {
+      "main_sha256": "f952a67d8bd5b4175b11d968214a81328e2585308a4aaac7256cf85f17acc068",
+      "branch_sha256": "cec1e9aa028bd8353e813d255b0ee20f63089e45ef3b5c2c090ba4f182b13a18"
+    },
+    "docs/spec/readme-answers.md": {
+      "main_sha256": "d9751582eec643501703f22757f5f1dbfc5585ed9a9d23f6f3c001ff8d10b769",
+      "branch_sha256": "cc06d14d2277bf881d794d92464d14d3e6a3ea593b71bf843d01a93e978f4b79"
+    },
+    "pyproject.toml": {
+      "main_sha256": "6fd99b224dc7cb64886a485b7beaa912754ee7809caae7ae9cf33024fec13efa",
+      "branch_sha256": "fde99be543e19c51c038ae2fb4edb8d1b093cdfcb0a3832e259bb1d82a47b3f7"
+    },
+    "src/trader/sys/power/__init__.py": {
+      "main_sha256": "f69289d746946958f97bba2e202afb97cba3456298c6759b8a318f3e06f1062f",
+      "branch_sha256": null
+    },
+    "src/trader/sys/power/boot.py": {
+      "main_sha256": "51ec69a37c4007a9b379db07e02343857d800b8186ca49979135bb0d304ad6a2",
+      "branch_sha256": null
+    },
+    "src/trader/sys/power/heartbeat.py": {
+      "main_sha256": "755b3e8bb97b21250b52bfdb0c9237be1bf29a43d8e2657c8a1282afb1eb9e1f",
+      "branch_sha256": null
+    },
+    "src/trader/sys/power/outage.py": {
+      "main_sha256": "b9b85cf0b8d88cecf80831c1842b035d617a3375db09e67ce5dbd758ccab7722",
+      "branch_sha256": null
+    },
+    "src/trader_domain/admin_wire.py": {
+      "main_sha256": "ecf9241f0fd112eab9d2aab2d5d29a8cee189df0d504c861948456dbd00b5746",
+      "branch_sha256": "a5a0725af3b44477582df70ce4d89619dee6288c72af5691c5be505d0586a542"
+    },
+    "src/trader_domain/guard_view.py": {
+      "main_sha256": "2ad5cff10117472129a970bcffe1cef45b38aeb3ece312f2ffa1c12eff916dd7",
+      "branch_sha256": null
+    },
+    "src/trader_domain/notify_model.py": {
+      "main_sha256": "c385f958afdc6ce8d90e1e210e02c28ef6afe42dd60c2b7c30110ba3a3aa982d",
+      "branch_sha256": null
+    },
+    "src/trader_domain/portal_codes.py": {
+      "main_sha256": "972419649abf5e836f2a3f8a57368345701e568d1c279f82a3c7c20c16a1a35d",
+      "branch_sha256": null
+    },
+    "src/trader_domain/portal_view.py": {
+      "main_sha256": "6bc1ad6740034276309c907e09a80e401c25162d987f42f8f3039ce5b3c6bf25",
+      "branch_sha256": null
+    },
+    "tests/architecture/rules/contracts.py": {
+      "main_sha256": "f460613c6b971cfd2100cc4322d53e6880d93b4ba0c2fecb26b9365f97c88e94",
+      "branch_sha256": "95d8fbcef4b363ecf367283df3115c811c9a7e4a2f6d8392adc44fd831debaea"
+    },
+    "tests/architecture/rules/scope.py": {
+      "main_sha256": "23119c6a25726528ecd37e6d07f1d96af8ad9008930910e5fbb1acd8392b8527",
+      "branch_sha256": "6a49c549a3e6abdb615bc3eb349a24bc91fa3eace269a97f624302c7fe3843ab"
+    },
+    "tests/architecture/test_tripwires.py": {
+      "main_sha256": "d66f5f8a52e25cba6ea9cc12a547ea65d16a7e3fea25b7dd4ee98bcc3d2750f8",
+      "branch_sha256": "8f0acbebb7b71c9c52f7c46fbb60126d406332ee1d57f257f78ea7a4ca3f1b2d"
+    },
+    "tests/hardening/__init__.py": {
+      "main_sha256": "982461f8efd753a009fe4d5ae1b63d4c1133884ccb7833fe467e59f0b1dc4331",
+      "branch_sha256": null
+    },
+    "tests/hardening/h1/__init__.py": {
+      "main_sha256": "f836f56013e20b5255aa15bfac33c65e9bff6b07c9b090a5e251b26ed63f42e9",
+      "branch_sha256": null
+    },
+    "tests/hardening/h1/support.py": {
+      "main_sha256": "6fd19ade0634f3838e6d3ce08f3ae14307ca1f2e91b492f4bd1ccf3d11829b20",
+      "branch_sha256": null
+    },
+    "tests/hardening/h1/test_concurrency.py": {
+      "main_sha256": "44555e10fd8077627c74625600267a4cbaa1823d4c4f84aa1ddfd3f07a1d13d3",
+      "branch_sha256": null
+    },
+    "tests/hardening/h1/test_crash_matrix.py": {
+      "main_sha256": "2edc8ce56247e8c793205d0dd9b09f4be42d6aa238d616ac5a483b12d69a6532",
+      "branch_sha256": null
+    },
+    "tests/hardening/h1/test_gate_path.py": {
+      "main_sha256": "9c88f9c561982fed256400fdc5dfa54a680e150c614af36966f6f980aa28176a",
+      "branch_sha256": null
+    },
+    "tests/hardening/h1/test_instances.py": {
+      "main_sha256": "a85a735b67465ffa392b80a67e1e9f605da2575e89f6cfebfc9800a55f725953",
+      "branch_sha256": null
+    },
+    "tests/hardening/h1/test_mutations.py": {
+      "main_sha256": "fc5912611e8e676557b4e72f92b24a5cf239bf826bbc883de24f28ab722d472e",
+      "branch_sha256": null
+    },
+    "tests/hardening/h1/test_paper.py": {
+      "main_sha256": "09a96149640fcd0a644d6086c92510caf9d2aa0885a9f196ce40b487f6a66f4e",
+      "branch_sha256": null
+    },
+    "tests/hardening/h2/__init__.py": {
+      "main_sha256": "83946728373b764f6104c561db067369bcff784fdfd3f59baf5c474e76bb743a",
+      "branch_sha256": null
+    },
+    "tests/hardening/h2/cp_pwr_child.py": {
+      "main_sha256": "27e6b35b53c0cce338c94bcc0a8850286d44f9cde89729ee49d34bb515864f99",
+      "branch_sha256": null
+    },
+    "tests/hardening/h2/mutants.py": {
+      "main_sha256": "0cc2effa2dfa21dc7030fabaac3eb81b7ea6f2e7cbd220682112bf389f5b7d07",
+      "branch_sha256": null
+    },
+    "tests/hardening/h2/test_ejournal_tail.py": {
+      "main_sha256": "5a6999219fc6633e0d5179fa3cb88f35061618458b7204f578a7fbf217e0d315",
+      "branch_sha256": null
+    },
+    "tests/hardening/h2/test_emergency_store.py": {
+      "main_sha256": "ddebb10fdb95e7ea6f26b32f6558e29abed038590b4288b2942827fcce68003e",
+      "branch_sha256": null
+    },
+    "tests/hardening/h2/test_kill_loop.py": {
+      "main_sha256": "70a665b22a57dbd40b9f6fa7015093cb58d6c5f23538104a81b4619765d69a92",
+      "branch_sha256": null
+    },
+    "tests/hardening/h2/test_lying_flush.py": {
+      "main_sha256": "deef3d5fd23462d8df71c32e175eec352540f189f907f6c6d60803313ae6443c",
+      "branch_sha256": null
+    },
+    "tests/hardening/h2/test_mutations.py": {
+      "main_sha256": "c3d4c0ed41b26f9e20d3c397b0bc8132fc9a3bd7491383f3e41475c0a2602dea",
+      "branch_sha256": null
+    },
+    "tests/hardening/h2/test_paper_gap.py": {
+      "main_sha256": "d212f76d8332b25ff1ba70d2f81d728ca93083f4a4893687dfe3db10fc11baca",
+      "branch_sha256": null
+    },
+    "tests/hardening/h2/test_power_cut.py": {
+      "main_sha256": "d6510c5ade06087e9b72934a7c12a4a4b1f82f58328cf1fbb98c067389a93d4e",
+      "branch_sha256": null
+    },
+    "tests/hardening/h2/test_safebox_boot.py": {
+      "main_sha256": "5242bbf5c43cd30fe1c728aa408e656b0e447d5cf637af7ab13dbb22704e154f",
+      "branch_sha256": null
+    },
+    "tests/hardening/h4/__init__.py": {
+      "main_sha256": "746883ec131a26797e9adac57f2d029a5159416332ccc4ff01bd47baf70653e5",
+      "branch_sha256": null
+    },
+    "tests/hardening/h4/catalogue.py": {
+      "main_sha256": "184c2b6f4e4be40d9f24c0ae8733c7d4415d5f5e99890688bdf241939fb55f86",
+      "branch_sha256": null
+    },
+    "tests/hardening/h4/drift.py": {
+      "main_sha256": "b817cab57f7e5620f3130c5821ed3032eb4b2aeee6d2431b1750f12b123b81d2",
+      "branch_sha256": null
+    },
+    "tests/hardening/h4/test_divergences.py": {
+      "main_sha256": "f807573a3b3ae3eccdfcb027ab56e798a5336133d354d7bcc5a769956787b2f6",
+      "branch_sha256": null
+    },
+    "tests/hardening/h4/test_drift_mutations.py": {
+      "main_sha256": "946675387b81c329e96e938689d739576931681972e50e89765c905f4643c7be",
+      "branch_sha256": null
+    },
+    "tests/hardening/h4/test_failed_reads.py": {
+      "main_sha256": "2734a6b2f239bc31cba3d774a67695c35d6ed4218d8c459f6c890504ee3a8f69",
+      "branch_sha256": null
+    },
+    "tests/hardening/h4/test_guard_backstop.py": {
+      "main_sha256": "55674553e2c4f58347d59c31da180d9745fc5f4fd6666126ca9f753ccedfed58",
+      "branch_sha256": null
+    },
+    "tests/unit/domain/test_admin_wire_portal.py": {
+      "main_sha256": "c4a09d159941bd6bc7f24f9350fcc25acde8ee5eea022fc6a2e2dc00a1aa9eb9",
+      "branch_sha256": null
+    },
+    "tests/unit/domain/test_guard_view.py": {
+      "main_sha256": "30d92fe96a8a0deb37b36038564826ffb328641097e5afe03f08c4c2c08f1953",
+      "branch_sha256": null
+    },
+    "tests/unit/domain/test_notify_model.py": {
+      "main_sha256": "681bfbe7fecb2aafd573e2034310667b662ed496a040c8f39630d262240353f1",
+      "branch_sha256": null
+    },
+    "tests/unit/domain/test_portal_codes.py": {
+      "main_sha256": "121d29d4328f18740c74c3d37d474c09da94967296086f88fe5d1d5fbcc9b1ee",
+      "branch_sha256": null
+    },
+    "tests/unit/domain/test_portal_view.py": {
+      "main_sha256": "4762e8fc9bb20b496864ebcce03da75dec0091bc7b6b1d56cc0373d53fa7a961",
+      "branch_sha256": null
+    },
+    "tests/unit/sys/__init__.py": {
+      "main_sha256": "e7868a12af7cea6333436902a659db454d3c360a43a3144c0c79ffaa49ac9456",
+      "branch_sha256": null
+    },
+    "tests/unit/sys/power/__init__.py": {
+      "main_sha256": "8238f1d14d5a64ce56d22f85ebad10d16bf471277717d7bfb7b2b63ef40d817b",
+      "branch_sha256": null
+    },
+    "tests/unit/sys/power/test_boot.py": {
+      "main_sha256": "97b7273825e09a7b504e9a043cf62956a90d1787d70fb44a0dff37e9326d96e5",
+      "branch_sha256": null
+    },
+    "tests/unit/sys/power/test_heartbeat.py": {
+      "main_sha256": "d8cc10f9c1ea8eda299d30bd62d28ee4c1540388c911d67fc5f841b2ed6c31ff",
+      "branch_sha256": null
+    },
+    "tests/unit/sys/power/test_outage.py": {
+      "main_sha256": "1ab9b48fba648180b25d5ea80033b277e8cb256ce10e72daf73a20c3fdffffe5",
+      "branch_sha256": null
+    }
+  },
+  "own_changed_paths": [
+    "docs/HANDOFF.md",
+    "scripts/linux_uid_peer_fixture.py",
+    "src/trader_safebox/data/MANIFEST.toml",
+    "src/trader_safebox/gate/server.py",
+    "src/trader_safebox/ledger.py",
+    "src/trader_safebox/sbx.py",
+    "tests/safebox/test_existing_state_startup.py",
+    "tests/safebox/test_unrestored_root_runtime.py",
+    "tests/unit/scaffold/test_uid_peer_filesystem_target.py",
+    "tests/unit/store/test_single_writer.py"
+  ],
+  "overlap_paths": [
+    "docs/HANDOFF.md"
+  ],
+  "unexpected_semantic_code_overlap": false,
+  "critical_branch_input_pins": {
+    "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+    "docs/spec/readme-answers.md": "cc06d14d2277bf881d794d92464d14d3e6a3ea593b71bf843d01a93e978f4b79",
+    "pyproject.toml": "fde99be543e19c51c038ae2fb4edb8d1b093cdfcb0a3832e259bb1d82a47b3f7",
+    "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46",
+    "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+    "scripts/linux_uid_peer_fixture.py": "011eb4d5bd0e2059c1de91dd9e65fcc802158897e55e3ad1507533ceb05fa584",
+    "src/trader_safebox/__init__.py": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58",
+    "src/trader_safebox/approve/__init__.py": "67c8ae9254db0d1587e4564f8c44e003c4aa2882b8c4d455093b880a6934d491",
+    "src/trader_safebox/approve/fingerprints.py": "d106e98b01f1c76cf6103798b5c6c3e81a795e8b7778551e5cf4778f728fd5aa",
+    "src/trader_safebox/approve/keys.py": "c825ac907a9d1d259169dddbbee285e06f3d7b85130e995ec50341fd6777a0e4",
+    "src/trader_safebox/approve/phrase.py": "1e61e5a8072ce2d4173cbc47b686c5381346788a70bf0f4ab68b1b216514d645",
+    "src/trader_safebox/attestd/__init__.py": "0ded104948e62d976ddc81f73deaafe386bec75394fcf2c56294ad6cc2035117",
+    "src/trader_safebox/attestd/call_fault_execution.py": "b9391aa0894043970cf7096aa7dc80c422c9bf03e2fc9feb4c53f59db8ea440f",
+    "src/trader_safebox/attestd/data/__init__.py": "6c23a62a0bbc33c8d15d4b6e507c6aa0df6b8827cded12f50a17fa65281ae03a",
+    "src/trader_safebox/attestd/data/deciders.toml": "c7cbf963025510fc72314275c960d308eff6743dd907d62c132b5849b63e3c61",
+    "src/trader_safebox/attestd/protocol.py": "4e11c612a1d7f48028befdf3f3445000823ad54ef25eae2f9b9a35193a063a2b",
+    "src/trader_safebox/attestd/server.py": "00dce67c102f8f91704d786f1a9b6c6174fcdb838bf5bd89672ded98c862ef84",
+    "src/trader_safebox/attestd/slots.py": "2549134c12bb46d7f7ed43f2387679ba545378705da3a34246043a72a7356ee5",
+    "src/trader_safebox/attestd/spawn_profile.py": "6f3d11ab071dbd9d0941c804a8d6ec3dee4b867f6c98f35db1448d97a8440f4b",
+    "src/trader_safebox/attestd/tool_watch.py": "00c3814ad320514a73106a1f6e68bad9dd8c092a1ddef90ef00cd188d7b6333b",
+    "src/trader_safebox/codes.py": "9d3b273b70cf2a89401f37eef295e55bfd21e6514e9bef1c4b031925d31b4a16",
+    "src/trader_safebox/consent/__init__.py": "62d5085721f387a4df33721c0fd148936fe7dff51696923ef8b839034f40047c",
+    "src/trader_safebox/consent/acts.py": "e1f9ba8c2e58171a4d994050b6002694207f7334c4a100edbe00f5aef98d79a3",
+    "src/trader_safebox/consent/ceilings.py": "a13f872c172674e8b32f29634193ae91c98246d36d5c811f07c91e6f4053462c",
+    "src/trader_safebox/consent/halt.py": "f98916c86c3cf93c785b741af60956aeeb70b7a62585cdac456de241854ea14b",
+    "src/trader_safebox/consent/live.py": "a909cc378048c785ad6fc133cd2b0737ab26ed7888b0c065acf6deb658f9f495",
+    "src/trader_safebox/consent/permissions.py": "412b675d347e9b9eb82ff88772cdd197284fbd79af2704371dfdddf9a8c9a4b0",
+    "src/trader_safebox/consent/venues.py": "7331c322d751f96a1773555d959c95f16a353899d8a31ca014e847a028083c5a",
+    "src/trader_safebox/data/MANIFEST.toml": "a732f0f70eea4ad170066ff14a21750daa4d2cbf3e548c09e2e664b4afe7e844",
+    "src/trader_safebox/data/__init__.py": "8ac2be18a90a26b1e2d0430c93e99c4177541e9ab8b58fab9eea9f80c65115bc",
+    "src/trader_safebox/data/allowlist/__init__.py": "c6d93a828d0d68916c68411278111e900adbfee4b8dc3795265779a35b7e55a1",
+    "src/trader_safebox/data/allowlist/binance.json": "3cc3059f5d371ba0426775998040852736310d657ad3e7f1a22f395135d0db7b",
+    "src/trader_safebox/data/allowlist/bybit.json": "32894c681cc72a21b58c8448fbe4880bb053d1a3fdf8243d32375868db39ab49",
+    "src/trader_safebox/data/allowlist/kraken.json": "e5b588ce063db64ee41f7f237e53f7e22cfe799cd5100d3982eb597830eda511",
+    "src/trader_safebox/data/allowlist/okx.json": "01e463789ff64bfa26cfd1dc0e80de867cabf8f068ee251e4381e882ab3c517d",
+    "src/trader_safebox/data/ceilings.default.json": "0e2fe27da1bb8d23aabb6bfccff43f3d5732973c985e8deaf1fe170fcfdacd36",
+    "src/trader_safebox/data/egress.toml": "cf09c91b353bf8be029e005749b231c9a97fa753bddce25dc2a58320b2405fe1",
+    "src/trader_safebox/data/ladders.json": "808139701e549f66a06d42744317236dc39d9d781c181ab7ead6284edd5d5041",
+    "src/trader_safebox/data/numbers.default.json": "d033dca9bf3384f53795f71c6ace3720afa49b23d8f1db2467064a823315e4ac",
+    "src/trader_safebox/data/peers.toml": "690db588526a20aeefd87435c19eb948a7ef197c8013a0cd1e020cbb9bd103f2",
+    "src/trader_safebox/fsio.py": "8fdecaec4de8eba6573ebb2a96b181f94b9421cdaafea1092970ceb75265cbf4",
+    "src/trader_safebox/gate/__init__.py": "9d7aa68d2b94bd371474b1314b849f0270172101bc56acd670ae87e43942e4eb",
+    "src/trader_safebox/gate/admission.py": "88b90b86b6455af02f1f7da29f0f177425e23159f5eb2448b5c6163ae7361f73",
+    "src/trader_safebox/gate/bench.py": "8c9821d1f59f39a925cc76aa32a1e379088aed0af6bcc03bc64ceb0c1050ae5b",
+    "src/trader_safebox/gate/clock.py": "fd0b3b70102ef4e521a0a97e66aff319060027756c64066a9c8b5094d6ac68ad",
+    "src/trader_safebox/gate/conn.py": "e22f1c2e578db310446841fadd15915e06a2538e0c46052214608b1e7fa0e92b",
+    "src/trader_safebox/gate/decoder.py": "a118057e79491e434803c31f71162982aae751ae91b763ba3f91fc808e537bda",
+    "src/trader_safebox/gate/http.py": "d2fc385f2a1acf50f8d443e8b41d82aa0fffa48aa76879a4dd08b4179f9de65c",
+    "src/trader_safebox/gate/journal.py": "25d87f56231c3087c018ed96eb941435095c958d6e474b2a91ae67cf1ba7c168",
+    "src/trader_safebox/gate/listenkey.py": "a2ca4421e1e4963ad2cc81047e69961296c45543a9278574d15060afaafb0144",
+    "src/trader_safebox/gate/peerauth.py": "6cf092f7e4fa00f03f5d60c9562a5c2224ab1018f530714f838e9d46e6056d11",
+    "src/trader_safebox/gate/peers.py": "e941e0369c5b98f1d78c35da0dd565c48778341107fec517fd8dda710d8b1938",
+    "src/trader_safebox/gate/portal.py": "a16112056f6442991b7bf683a74411e3b74d62bd6f1ed224c0e52d432a051edf",
+    "src/trader_safebox/gate/relay.py": "04cdeabef6d71c2681499ebc651ba5e27849f3b2c2f316b9136f39918df992f1",
+    "src/trader_safebox/gate/rootsock.py": "f0e6779de131316ae9adfc27c09b71f5d6a9dfd5d62badf0df24d931ed98d0fc",
+    "src/trader_safebox/gate/senders.py": "bcfae2136e702f20fd36cde35555a6d2aae1cdbd50c8145c0e5216e2600d20af",
+    "src/trader_safebox/gate/server.py": "5811c6763ef810e390f722e956bd7a1373710f9c79b5af2ce195e44d007fcbc7",
+    "src/trader_safebox/gate/stops.py": "6a0575017b17d8f396f245dc924e389a683c2ec438347eb15c27ece80ea35912",
+    "src/trader_safebox/gate/timeprobe.py": "3c1205f97c9f81fec56fb9ea0805bd6748416944c4b1e7aa6a55af89aedf6fe9",
+    "src/trader_safebox/gate/venueio.py": "6011ef14c2c86c873e86c5a902238b623eaf8302120fed01fb2871821c4dd054",
+    "src/trader_safebox/gate/verbs.py": "583c86421b5c87800a6ec097fed148c748a5de381f4cdbb4507f321f22872c7c",
+    "src/trader_safebox/gate/web.py": "311364f15940febb4c83a327a51c22fc4e80e00c407a7de0f60d396b79d8ad3a",
+    "src/trader_safebox/gate/websock.py": "c75e071012ef83ca35a9c29e674b5ae471c9fa6cbfe7923a8090b746375bc633",
+    "src/trader_safebox/gate/weight.py": "1c793ff08cdd06732f9dfe958eabe62c551c87fa35929f3ca693554f70a2cf6d",
+    "src/trader_safebox/guard/__init__.py": "8a9db6a22ff1a478714d16ea48e6ebb5d3a717ae02b4ebd9101932cec74e075a",
+    "src/trader_safebox/guard/accounting.py": "2c1760feb858f3047e963622aa01386cdae1aca5150aefe94dfe015a46663c77",
+    "src/trader_safebox/guard/backstops.py": "8d7872338f4844a91ca41049e545f5e859232755f150313485d7d4f6f6276dd7",
+    "src/trader_safebox/guard/canary.py": "4402ec58309e67bf8df5abc00ff8278ba4e8d052af207779c7c20dd1592a8fea",
+    "src/trader_safebox/guard/cover.py": "cc518572550447e7aeb7291bd6b4c20e242a7fe79a322b03271dfe1cba31d7d1",
+    "src/trader_safebox/guard/facts.py": "d699e0a1b6875eb3602d7cc980a8bf9af910518cbae05405687b68865bfaa877",
+    "src/trader_safebox/guard/funding.py": "4714ac4d250d1ffe621d5573b02308a5fe4a0730fe05a717b2f97313a4b49dc7",
+    "src/trader_safebox/guard/latches.py": "4fd66afd8a6141ff3d97ee26c27bad37e6ff5e6dd7525917b598afd291959fe8",
+    "src/trader_safebox/guard/leverage.py": "d7f8c530eb0d6a51a94da71862e6a57ce9d95418b28bcd7608ccf8fbdfd6ca6e",
+    "src/trader_safebox/guard/market.py": "203558ffa6aaf80144660bca4789f843c488c6e750187a745100da878705414f",
+    "src/trader_safebox/guard/money.py": "ab3342ca7001047fe9ebe19d92af2ead4d201e45bddf4797d08584170567934b",
+    "src/trader_safebox/guard/nav.py": "7819d6b77bec0ff695bd24a6954cf0724c1c9cc24188e088b41fc0e61222e27b",
+    "src/trader_safebox/guard/rules.py": "bcc027421376a3a164aadd19efa6f99eec039cadd8dc5011887ca7532a0e0c7c",
+    "src/trader_safebox/guard/shell.py": "1516cc746bf4cf010f8d1c7008fabb87a9b7685586770ab554bdee5395b946c8",
+    "src/trader_safebox/guard/staleness.py": "6f82df765461f794448aafe43931ec944d8ace06615f2dfcc555bf747da01052",
+    "src/trader_safebox/guard/steps.py": "fadaa0cdacfe428aa1ed095904e77d0b99e69ed012e3758f60f4813dbc472226",
+    "src/trader_safebox/guard/view.py": "60dd4e9ea6d8bfa2ac087117373237ddf924c17824a89c6ee992b1edcc29ff65",
+    "src/trader_safebox/ledger.py": "c727638145c476131ea6d1270a3fe9be3e65bf5d353a6fc3ba9f19860c797829",
+    "src/trader_safebox/mail/__init__.py": "e9c4c5c4584ba0eadf18cba9e657eb5c473b3ac50eefff674bc674be35df3689",
+    "src/trader_safebox/mail/budget.py": "e99ea37f881b2124e71cd39b0623bde34e9b690da336f1a2b8bb7a9027051d90",
+    "src/trader_safebox/mail/data/__init__.py": "f1afbe48ec06804b55d2543735344e2c19d3a6743880743c71e22db161fc21bc",
+    "src/trader_safebox/mail/data/templates.toml": "74476baa0797da59d6526cb2e36397345bf419722f246f15730497693c55799b",
+    "src/trader_safebox/mail/identity.py": "7bc9271741165a60e4cdc57eb31f5a978425fec4c5db973a54ffc13b8201677f",
+    "src/trader_safebox/mail/queue.py": "85a6bc66f337ed1e48c04294d9a9cb45363a0a5b7b059af8cf0113360c4b0dc5",
+    "src/trader_safebox/mail/sanitize.py": "3b847e8e0672529c8c80a119c999bc73952de99b5fc175b5cf896c6832df693d",
+    "src/trader_safebox/mail/smtp.py": "f0180d511776d05bcd0419a4e733d9863644327313398de92d7a473ac9ae399b",
+    "src/trader_safebox/mail/templates.py": "2484fcdb1548f10801d033abc520c3fd808cf960a5ad062e94d0c88ff162feaa",
+    "src/trader_safebox/py.typed": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/trader_safebox/sbx.py": "d0fefc64a407909007d61b034a535950b91b856b188d04b588f5e8401e7d62da",
+    "src/trader_safebox/selftest.py": "aebce485e1a6a6d71131837a53054315eb691c9ac6c65be94b5a242db3a47eb5",
+    "src/trader_safebox/si/__init__.py": "c0f86c9b3d4d20358397e07a8c3da363370c08ecbd01122b3550bbeaa2cbb18a",
+    "src/trader_safebox/si/data/__init__.py": "04ef3935d4eebf66fd6c255cf63c931e5395df8709e916c3cc7f04fbe3836c2c",
+    "src/trader_safebox/si/data/paths.toml": "64165def8372fc406546453998c9802d300ab1c44fd2684d6162f0ac5c3f50a0",
+    "src/trader_safebox/sign/__init__.py": "145d0bbcf3f37a95a5a090edf00c120a4c2b42e8fa79588ccf30f77aa9392eba",
+    "src/trader_safebox/sign/binance.py": "f02b76426fef4bd085de79c0cdb22cac7db96c540e71718810393ffa31b4cb5f",
+    "src/trader_safebox/sign/bybit.py": "d0b4e30a83ac0f3a38c9a156cc71ea84cb5cdc23f214435b3643a2966481276c",
+    "src/trader_safebox/sign/kraken.py": "8aaead1490284906e8e8f97795b685f67d95439532c8b95c4d5f16da451fcfeb",
+    "src/trader_safebox/sign/okx.py": "55355b559253847007e0ca007d1fa00a7acc60b37f100ccf95e6664cd7937794",
+    "src/trader_safebox/sign/wsauth.py": "af28040853f49a6bc3bac36a0f305e1271dadb46489d323c38ecb9f2bc4f8119",
+    "src/trader_safebox/vault/__init__.py": "2a645a4bbb14be9efdc7029bc673712395a90f327d2f337ad60cf3fca0cf81f9",
+    "src/trader_safebox/vault/clock.py": "118a167244a89537d1168e827c5fa8660c98aaa3c085076cfe65ded71ef5a6b3",
+    "src/trader_safebox/vault/composition.py": "b0f6b910d44c6a8d5b5796dc650b8ae71f8afc3f12987b91fbe5f46dc150660a",
+    "src/trader_safebox/vault/entry_payload.py": "3c75509f12295ed9cbcb2188573761f2afd061e417685ab9e807805c094b7975",
+    "src/trader_safebox/vault/envelope.py": "31cb5da28df4a962281dccd72500adada346a8d7ea985ff74f48eed288b9a0ff",
+    "src/trader_safebox/vault/errors.py": "04682c3a06df3430e6bd972f2675c2b03841574eead8e9b952c97e2593bdc2e6",
+    "src/trader_safebox/vault/fileformat.py": "fe040d14f52f8afbd85cd132c5e23e3e328d4562505c1d83088d7250b2ca5454",
+    "src/trader_safebox/vault/filekeys.py": "4511c89259be5d3c5bf60957a4b17f10ee88683e0e2b1a77e3bbdce6f956ae7d",
+    "src/trader_safebox/vault/filevault.py": "251ab0d8fa4b5d1891034b2e2f30210a4e999a3a6e7656cd670c7592e18c29fb",
+    "src/trader_safebox/vault/index_codec.py": "24c47ac3aadab1de438ba984a36d4ed7cf93abf783a03df3249733d23174785e",
+    "src/trader_safebox/vault/intake.py": "18011d0682ca8841d653e0c0b9b4e1c83f3afe67627584cf88f19e80b67a8cf4",
+    "src/trader_safebox/vault/keys.py": "331a917c463106e9e25d736a8f6cfc86eba2286be64d9ed57f07d35f5c2a4a86",
+    "src/trader_safebox/vault/memory.py": "bbb5faa68b24df5c1f45dfdce89217054801f01253cfb171c8d1d1fb1d95aab3",
+    "src/trader_safebox/vault/scrub.py": "01279e6bda285b8566031065562b89d72e8e5239f8ecdf1499b96b286788ebb3",
+    "src/trader_safebox/vault/secret.py": "9aee3139289811eb273410699ef8c050e6f1d3d1f40e8e61ab3d8d6787cc870b",
+    "src/trader_safebox/vault/secret_scan.py": "4349f01e4eb533c8c8638f1c76830387d7c603c3785db8ea4dd92dbc9f654134",
+    "src/trader_safebox/vault/subkeys.py": "2ab10f57e8918f92ceed78ceb85646583120eabd0a4de6c8bb15875ce0b453bc",
+    "src/trader_safebox/vault/vault.py": "c2f02997325d0965aceb7d4c10cf2240cd4c9b989cd6b3abdfe6c865b770e175",
+    "src/trader_safebox/vault/vaultkey.py": "22f2c4e0937f440a5e20e496b0866a60ebc7495a1245193552618b1d2b858102",
+    "src/trader_safebox/venues/__init__.py": "0159fe7fe559646c94c31423be61649e1cd9ef74c5f80a8d763edb1d36bdcc1d",
+    "src/trader_safebox/venues/binance.py": "f99fdce73580431b09f79763e03dfd7a09242c746f1c0794481d3e403ad52ee5",
+    "src/trader_safebox/venues/bybit.py": "2646d5509dc9c381afcc187ce56ac9a9bc1834ecf1feff147a696e8e54478727",
+    "src/trader_safebox/venues/common.py": "619f9521da7c83da8b938966be4f5d541ebb6fca6b7506b03a5ebb3ecb923ebd",
+    "src/trader_safebox/venues/kraken.py": "8a4527968917cca13088f54efcd5043b6ed72bf6296c7230b81b70ba56800cc4",
+    "src/trader_safebox/venues/okx.py": "70330a314e3cd19c4bc2803f12cda9fab2ee5a8132a031090e8b60308ac0c760",
+    "src/trader_safebox/wire.py": "df1dc009309c55e04d442a49dac3e382d4c1072f5ec8f9fb93f5d55371ab7894",
+    "tests/architecture/rules/__init__.py": "0e16fc343ab4094791ffb751a4ece72ec5d2b572e32045fb924ade8d914834f0",
+    "tests/architecture/rules/clock.py": "cc0a016f39094340c3983c883ba0fb8fc66a7e437eb891f716fe515a95193f60",
+    "tests/architecture/rules/contracts.py": "95d8fbcef4b363ecf367283df3115c811c9a7e4a2f6d8392adc44fd831debaea",
+    "tests/architecture/rules/encoding.py": "c8af4b5134789f055d59804e39a1c71b77ab69548e8398408816a1e862cf6f1e",
+    "tests/architecture/rules/exec_static.py": "5c1f0b0229f03ad4ff755eb602abf4cbeb26f255b6a2f0b78aa1871910c91356",
+    "tests/architecture/rules/hygiene.py": "9076bebae76b39916294ae4e817b99cfd6893d8841c45d6b56b1348bd2250faa",
+    "tests/architecture/rules/imports.py": "21b0e4cc1eca56f72fe524084c60208f36cbf4089482824f6ba28700e6f0beab",
+    "tests/architecture/rules/linter.py": "b76069822c1fffe7c71f95d1946fa15f47a5d5ee6f1ade20e7826994a0a6bd9b",
+    "tests/architecture/rules/money.py": "7d5138bd07fe3faebddf22a603a6bcf18eaefe1f8d63daa806a127f89459000d",
+    "tests/architecture/rules/plans_static.py": "a24263ef8cd50602117ce68d8f8daf3cb9874574172a9d1f361f5066bd603f8f",
+    "tests/architecture/rules/scope.py": "6a49c549a3e6abdb615bc3eb349a24bc91fa3eace269a97f624302c7fe3843ab",
+    "tests/architecture/rules/scope_brain.py": "225b356cac6832c5f60d31121146c267af3ed0a2d438d13c432d47fdfe2e4726",
+    "tests/architecture/rules/scope_kr.py": "73f05579c9eda057f8bf8034b34c62cc4c00f4f894c3e999851f265e152d144c",
+    "tests/architecture/rules/scope_mv.py": "c9dca2b74a115b3b89599c38404c8471365b2844825c5c073ae60d777a369d09",
+    "tests/architecture/rules/scope_sb.py": "642b89628a5124a49108cddf045b93fe4f859886ac7c4d0a3014cc5fa116a44a",
+    "tests/architecture/rules/sources.py": "d17c58ffa55b0eb9a729f76ba91276b137a2b9c72875d19974ee991343e2e83d",
+    "tests/architecture/rules/vault_crypto.py": "c0d7f9c895d910f20f1b58e6d7da73c496131e559142f27d96e316c126e2b470",
+    "tests/safebox/test_unrestored_root_runtime.py": "4d877063c6bc84f67646c6f1e9a0d8b793dbe6d79fcc76d85e290b5e2c866b74",
+    "tests/unit/scaffold/test_uid_peer_filesystem_target.py": "47dbe1c98dd2069bcf27006a0ab646669b7552443b02eea049e2cdf98e4306d3",
+    "tests/unit/scaffold/test_uid_peer_first_send.py": "ea6a84f492b6247945bafe0f23d83d9a67016eb115f4c75b55d92f525caf8b9f"
+  },
+  "classification": {
+    "pyproject": "two closed import-contract source frontiers add trader.sys.power; no dependencies/scripts/build/package-data/test-budget change",
+    "scope_contracts": "adds P19 pure package with no grants; matching import source sets; no SafeBox grants or UID policy change",
+    "domain": "independent pure portal/admin/guard/notify models; broad package/import graph changed, cannot claim whole-source equivalence",
+    "tests": "new H1/H2/H4 hardening and L0/power tests are upstream scope; prior green not transferred to this branch",
+    "docs": "user continuation/governance amendments plus HANDOFF coordination need ordinary preserve-both resolution"
+  },
+  "targeted_broker_effect": "upstream does not edit broker, SI9 root-only implementation/test, SafeBox policies, lock or UID fixture; ARM30 bounded own-input proof retained only",
+  "affected_architecture_literal_paths": [
+    "tests/architecture/test_import_contracts.py",
+    "tests/architecture/test_import_contracts_sb.py",
+    "tests/architecture/test_process_boundaries.py",
+    "tests/architecture/test_tripwires.py",
+    "tests/architecture/test_plans_static.py"
+  ],
+  "later_current_integration_requirement": "ordinary current-main merge by owner; qualify final full changed package/config/grant/doc inputs and run affected architecture before expensive fullgate; no merge performed here",
+  "prior_red": "fullR2 A48075P1F MARGIN_TYPE cause UNKNOWN/B killed; originalSI9 31P5F preserved, focused30 does not upgrade wholegate",
+  "native_current_main": false
+}

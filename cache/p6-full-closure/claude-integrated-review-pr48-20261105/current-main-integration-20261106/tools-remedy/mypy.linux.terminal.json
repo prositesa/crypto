@@ -1,0 +1,37 @@
+{
+  "tool": "mypy",
+  "exit": 0,
+  "summary": {
+    "label": "P6-CURRENT-FAILED-MYPY-20261106",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-11-06T07:57:45.936569+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 258188,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 80.3,
+        "tail": "{\"files\": 2345, \"directories\": 192, \"skipped\": 0}",
+        "files": 2345,
+        "directories": 192,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 6.0,
+        "tail": ""
+      },
+      "mypy": {
+        "exit": 0,
+        "seconds": 2.5,
+        "tail": "Success: no issues found in 1854 source files",
+        "errors": []
+      }
+    }
+  },
+  "log_sha256": "4d99479b86d242c64cc5f2838f82b2c9d452e71db48db13f7bc7c699b3103ee2",
+  "source_held_after": true
+}

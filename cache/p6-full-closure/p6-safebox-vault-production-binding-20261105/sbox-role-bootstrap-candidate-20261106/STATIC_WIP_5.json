@@ -1,0 +1,57 @@
+[
+  {
+    "path": "tests/safebox/test_unrestored_root_runtime.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "tests/unit/deploy/test_image_context.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "tests/unit/deploy/test_image_supervisor.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "tests/unit/deploy/test_safebox_bootstrap_context.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "tests/unit/deploy/test_safebox_role.py",
+    "exit": 1,
+    "output": "unsorted-imports: [*] Import block is un-sorted or un-formatted\n  --> tests\\unit\\deploy\\test_safebox_role.py:9:1\n   |\n 7 |   \"\"\"\n 8 |\n 9 | / from __future__ import annotations\n10 | |\n11 | | import ast\n12 | | import errno\n13 | | import importlib.util\n14 | | import json\n15 | | import os\n16 | | import signal\n17 | | import socket\n18 | | import struct\n19 | | import sys\n20 | | from threading import Event\n21 | | from pathlib import Path\n22 | | from typing import TYPE_CHECKING\n23 | |\n24 | | import pytest\n25 | |\n26 | | from trader_safebox import bootstrap\n27 | | from trader_safebox import sbx as sbox\n28 | | from trader_safebox.vault.vaultkey import KeyIntake, VaultKey\n   | |_____________________________________________________________^\n29 |\n30 |   if TYPE_CHECKING:\n   |\nhelp: Organize imports\n   |\n19 | import sys\n20 + from pathlib import Path\n21 | from threading import Event\n   - from pathlib import Path\n22 | from typing import TYPE_CHECKING\n   |\n\nFound 1 error.\n[*] 1 fixable with the `--fix` option.\n"
+  },
+  {
+    "path": "src/trader_safebox/bootstrap.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "src/trader_safebox/sbx.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "scripts/deploy/build_image_context.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "scripts/deploy/build_sbox_bootstrap.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "deploy/router/supervisor.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "deploy/router/supervisor_image.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  }
+]

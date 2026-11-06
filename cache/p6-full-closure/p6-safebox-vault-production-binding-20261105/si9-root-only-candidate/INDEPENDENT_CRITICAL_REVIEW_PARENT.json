@@ -1,0 +1,45 @@
+{
+  "status": "OPEN_1_P2_SOURCE_ONLY_NATIVE_UNRUN",
+  "ready_sha256": "d76ba692875dfdac0a3ea58f70c41e0ed9c2934b29884ae231bc0cc6effd1a59",
+  "freeze_sha256": "17d90e3ba3a9b6279a1ff3c0cb9a60f1e2ed8b9ae34df1eda5fda1739951f4df",
+  "files": {
+    "src/trader_safebox/sbx.py": "d0fefc64a407909007d61b034a535950b91b856b188d04b588f5e8401e7d62da",
+    "src/trader_safebox/gate/server.py": "199fca10222fcd6bae38291a332635d1becb4be5fcaa0290e70a2a37b2e5f9f8",
+    "tests/safebox/test_unrestored_root_runtime.py": "98a496b6e2aae0ddc4af0c6113b9daa174787215818845ca965d33782be7a4ac",
+    "src/trader_safebox/data/MANIFEST.toml": "61f285b52e9e73e86601fff1412c6f8f46c26ea18a387032d4bd02f5151cb1ac"
+  },
+  "primary_plan": {
+    "path": ".cache/si-design/PLAN.md",
+    "sha256": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d",
+    "lines": "365-375 especially369 SF-P STUCK/root-only maintenance; candidate remains bounded listener prerequisite, not mount/vault/AEAD/init acceptance"
+  },
+  "findings": [
+    {
+      "id": "SI9-MAINTENANCE-SOCKET-01",
+      "severity": "P2",
+      "path": "src/trader_safebox/gate/server.py",
+      "lines": "896 via _bind815/_clear_stale801-812; new failure cleanup902-908; reused stop977-992",
+      "problem": "Maintenance does not own the pathname/inode lifetime. _clear_stale unlinks every existing AF_UNIX socket without checking whether live; second maintenance Listener on same root.sock removes first active pathname and binds replacement. First.stop later unlinks replacement by is_socket only. New start-failure cleanup likewise can unlink an unrelated socket replacement. Parent lstat/is_dir checks do not establish exclusive socket ownership.",
+      "causal_trace": "Create real first maintenance listener A on empty absolute root.sock; start B on same path. Both objects keep actual bound socket descriptors, but pathname now B. A.stop sees socket path and unlinks B. No malformed caller facts needed, no native reproduction performed. Separate barrier can replace the socket after owned bind but before injected Thread.start refusal; new failure cleanup unlinks replacement.",
+      "scope": "Old protected start/stop helpers have same preexisting path behavior, but candidate newly exposes them in pre-protect STUCK lifetime. Do not modify old normal/start/protect AST without expanded claim. Repair new maintenance path ownership/refusal or add narrowly owned cleanup mechanism under explicit lease.",
+      "required_controls": "Real AF_UNIX competing live owner must be refused with first inode/listener still reachable; stop and thread-start failure must retain unrelated replacement inode and close only owned FDs; constructor/bind/listen/start failure cleanup must be tested. Include parent swap/held-directory evidence if new design claims native dir custody. No is_socket-only unlink or caller ready ownership boolean."
+    }
+  ],
+  "preserved_verified": [
+    "Exact four candidate/source/original SHA pins; SOURCE_READY andFREEZE match supplied pins.",
+    "Every old server Listener method AST exact; new start_root_maintenance additive. All old sbx named methods except main exact; main only LedgerError return routes to new maintenance. Normal serve/selftest/protect unchanged.",
+    "MF onlytwo existing FILE SHA refreshes plus new WHOLEtest FILErow; all other rows/fields/locks/format retained.",
+    "EMPTY serve_root table overrides caller handler, native admission existing UID0/positivePID guard reused, no fake init ACK or Ledger/Journal/venue/KeySource construction.",
+    "Runtimeonly status.json diagnostics UNRESTORED and bounded32counter discard fields; no secret data retained by new diagnostics."
+  ],
+  "test_assessment": "Nineteen cases include actual child old-main causal3 and real UID broker peer controls; other newAPI cases remedy-only. Native allUNRUN. Current foreign-path test covers regular data only, not live socket/replacement. Existing start failure test only raises Thread.start before launch, not constructor/bind/listen failure or replacement custody.",
+  "not_accepted": [
+    "Native Root UID/PID namespace/topology/UID1010/image role",
+    "Full SF-P mountinfo/vault/pins/STATE/AEAD/init/import/restore acceptance",
+    "Release SIZE/SI4.9/wholephase/deploy"
+  ],
+  "source_after_review_exact": true,
+  "tests_run": false,
+  "source_edits": false,
+  "author_not_reviewer": true
+}

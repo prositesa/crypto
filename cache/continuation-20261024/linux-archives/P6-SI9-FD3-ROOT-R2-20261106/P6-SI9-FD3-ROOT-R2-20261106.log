@@ -1,0 +1,19 @@
+router P6-SI9-FD3-ROOT-R2-20261106: root@172.31.0.3:/data/test-runs/P6-SI9-FD3-ROOT-R2-20261106-20261106T074751Z, 2107 files, job pytest-A, logs .cache/linux-gate/P6-SI9-FD3-ROOT-R2-20261106/run-0001
+Traceback (most recent call last):
+  File "/data/test-runs/P6-SI9-FD3-ROOT-R2-20261106-20261106T074751Z/work/scripts/linux_gate.py", line 3399, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/data/test-runs/P6-SI9-FD3-ROOT-R2-20261106-20261106T074751Z/work/scripts/linux_gate.py", line 3389, in main
+    return _dispatch(args)
+  File "/data/test-runs/P6-SI9-FD3-ROOT-R2-20261106-20261106T074751Z/work/scripts/linux_gate.py", line 3332, in _dispatch
+    return ROUTER_SIDE[args.command](args)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/data/test-runs/P6-SI9-FD3-ROOT-R2-20261106-20261106T074751Z/work/scripts/linux_gate.py", line 3318, in <lambda>
+    "router-inner": lambda args: router_inner_main(args.run),
+                                 ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/data/test-runs/P6-SI9-FD3-ROOT-R2-20261106-20261106T074751Z/work/scripts/linux_gate.py", line 2620, in router_inner_main
+    result["router"] |= {"stale_lock": lock.stale, "swept": swept}
+    ~~~~~~^^^^^^^^^^
+KeyError: 'router'
+  - no result came back from the router
+RED P6-SI9-FD3-ROOT-R2-20261106: router pytest-A: the run could not be judged (.cache/linux-gate/P6-SI9-FD3-ROOT-R2-20261106/run-0001)

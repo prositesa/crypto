@@ -1,0 +1,42 @@
+{
+  "status": "PROPOSAL_SOURCE_READY_PARTIAL_OBSERVABILITY_NATIVE_UNRUN",
+  "claim_main": "2bcb95b4d (RootNow/row cache-only passive proposal)",
+  "source_inputs": {
+    "head": "1356c8a941ca00a54945804ec3d42e103b6e01e9",
+    "files": 2111,
+    "zip": "c451e29f5036d89a996dc33079d649090658ce3b2a2fb2c789051f52448f2411"
+  },
+  "runtime_overlay": "Proposed full genuine1356 committed2111 files +SOLE scripts/uid_native_fixture_diag.py; source2112/all_git_blobs_match=false. No actual prototype/archive/runner launched or constructed yet. Root source review before launch.",
+  "plugin_sha256": "29765d378f1a78125f685bdd50b514adcf3d6011658bf24ff5b7430ca0ffc23e",
+  "purpose": "Expose95 suppressed exception classes and report truthful nativeFuture/currentWorker snapshots. No producer repair or timing-cause acceptance.",
+  "only_observations": [
+    "Class/context chain6 with suppressed flags, no exception text/args",
+    "Exact loaded WriterThread.call code traceback self/future refs only; exact native concurrent.Future current state/running/done, never result/exception payload",
+    "Original native ThreadPoolExecutor single Thread object correlated by identity/liveness before+after, worker Python FUNCTION NAMES max32 only, no thread IDs/nativevalues",
+    "Post-unwind/non-atomic/unavailable/truncated status metadata only"
+  ],
+  "limits": {
+    "events": 8,
+    "exception_chain": 6,
+    "trace_frames": 64,
+    "futures_per_event": 2,
+    "worker_function_names": 32,
+    "type_label_chars": 120,
+    "function_name_chars": 80
+  },
+  "no_mutations": [
+    "No monkeypatch/method replacement/trace/profile hook/add_done_callback/producer state change",
+    "No Clock read/new timestamps/timer/background sampler/thread/sleep/callback/queue access",
+    "No Future cancellation/result/DB query/SQL/file/environment/credentials/private payload access",
+    "Original assertion/payload/UID/budget/timeouts/runner behavior unchanged except explicit diagnostic plugin loading"
+  ],
+  "critical_limit": "Normal pytest hook runs AFTER handoff_rig finally runtime.close ->WriterThread.close ->executor.shutdown(wait=True). Thus these exact fixtures normally retire worker before observation. This cannot recover historical callback-start/duration, CPU-vs-IO cause or physical commit. FinishedFuture after an actual native wait-timeout may establish later completion only, never successful COMMIT. No ALWAYS_STARTED/NEVER_STARTED/LATE_COMMIT claims are emitted. Original wait-timeout point is proven only in127 raw CPython trace;95 innerclass currently unknown.",
+  "interpretation": [
+    "Empty events/allpass =>NONREPRODUCTION_CONTEXT_UNKNOWN, never wholeGREEN or cause",
+    "ReportedPENDING/RUNNING/FINISHED describes observation time, non-atomic; missing worker or truncation unavailable =>UNKNOWN, never negative proof",
+    "Positive worker code/frame correlation only at snapshot; no elapsed-time interpretation",
+    "If Root requires historical duration/start/commit evidence, that is NOT supplied by this constrained hook and needs a separately claimed genuine producer observation mechanism"
+  ],
+  "static": "Ruff1/format1/strictmypy1 GREEN using actual frozen127 pyproject/scripts init static-only projection, no test/project import execution",
+  "native": "UNRUN; original95/127 wholeRED retained"
+}

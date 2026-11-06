@@ -1,0 +1,1036 @@
+--- a/deploy/router/supervisor.py
++++ b/deploy/router/supervisor.py
+@@ -509,6 +509,31 @@
+         finally:
+             os.close(descriptor)
+ 
++    def retire_supervisor_pid(self) -> None:
++        """Fsync retirement of this validated owned PID leaf, never an arbitrary path."""
++        name = "supervisor.pid"
++        self.target(name, mode=0o600)
++        try:
++            descriptor = os.open(
++                name,
++                os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC,
++                dir_fd=self.fd,
++            )
++        except FileNotFoundError:
++            os.fsync(self.fd)
++            return
++        try:
++            opened = os.fstat(descriptor)
++            self.target(name, mode=0o600)
++            current = os.stat(name, dir_fd=self.fd, follow_symlinks=False)
++            if (opened.st_dev, opened.st_ino) != (current.st_dev, current.st_ino):
++                raise SupervisorError("PID retirement identity changed")
++            self.check()
++            os.unlink(name, dir_fd=self.fd)
++            os.fsync(self.fd)
++        finally:
++            os.close(descriptor)
++
+     def write(self, name: str, value: bytes, *, mode: int = 0o600) -> None:
+         self.target(name, mode=mode)
+         self._sequence += 1
+@@ -626,7 +651,12 @@
+     """Eight total files; sanitized complete records and 20 stdout lines/min/service."""
+ 
+     def __init__(self, directory: SafeDirectory, keys: KeyPayload, stdout: TextIO) -> None:
+-        self.directory, self.stdout = directory, stdout
++        self.directory = directory
++        self._unpersisted = False
++        self.stdout = stdout
++        self._initialize(keys)
++
++    def _initialize(self, keys: KeyPayload) -> None:
+         self._patterns = tuple(
+             sorted(
+                 {_CONTROL.sub("", value) for value in keys.patterns() if value},
+@@ -637,6 +667,22 @@
+         self._raw_patterns = keys.byte_patterns()
+         self._window: dict[str, tuple[int, int]] = {}
+         self._episodes: dict[tuple[str, str], _Episode] = {}
++
++    @classmethod
++    def for_unpersisted_output(
++        cls, control: SafeDirectory, keys: KeyPayload, stdout: TextIO
++    ) -> LogSink:
++        """Root-owned redacted stdout only; no directory or successful disk receipt."""
++        if type(control) is not SafeDirectory or control.uid != 0:
++            raise SupervisorError("unpersisted output requires native Root control")
++        control.check()
++        sink = cls(control, keys, stdout)
++        sink._unpersisted = True
++        return sink
++
++    @property
++    def persistence_confirmed(self) -> bool:
++        return not self._unpersisted
+ 
+     def clean(self, text: str) -> str:
+         text = _CONTROL.sub("", text)
+@@ -660,16 +706,17 @@
+         return combined[:-held] if held else combined
+ 
+     def _rotate(self, name: str) -> None:
++        directory = self.directory
+         for index in range(LOG_COPIES - 1, 0, -1):
+             older = f"{name}.{index - 1}" if index > 1 else name
+             newer = f"{name}.{index}"
+-            self.directory.target(older, mode=0o600)
+-            self.directory.target(newer, mode=0o600)
++            directory.target(older, mode=0o600)
++            directory.target(newer, mode=0o600)
+             if index == LOG_COPIES - 1:
+                 with suppress(FileNotFoundError):
+-                    os.unlink(newer, dir_fd=self.directory.fd)
++                    os.unlink(newer, dir_fd=directory.fd)
+             with suppress(FileNotFoundError):
+-                os.rename(older, newer, src_dir_fd=self.directory.fd, dst_dir_fd=self.directory.fd)
++                os.rename(older, newer, src_dir_fd=directory.fd, dst_dir_fd=directory.fd)
+ 
+     def emit(self, name: _Name, text: str, now: int, *, transition: bool = False) -> None:
+         cleaned = self.clean(text)
+@@ -727,9 +774,12 @@
+                 del self._episodes[key]
+ 
+     def _append(self, filename: str, line: bytes) -> None:
+-        self.directory.target(filename, mode=0o600)
++        if self._unpersisted:
++            raise SupervisorError("persistent log directory unavailable")
++        directory = self.directory
++        directory.target(filename, mode=0o600)
+         try:
+-            size = os.stat(filename, dir_fd=self.directory.fd, follow_symlinks=False).st_size
++            size = os.stat(filename, dir_fd=directory.fd, follow_symlinks=False).st_size
+         except FileNotFoundError:
+             size = 0
+         if size + len(line) > LOG_BYTES:
+@@ -738,7 +788,7 @@
+             filename,
+             os.O_WRONLY | os.O_APPEND | os.O_CREAT | os.O_NOFOLLOW | os.O_CLOEXEC,
+             0o600,
+-            dir_fd=self.directory.fd,
++            dir_fd=directory.fd,
+         )
+         try:
+             start = os.fstat(descriptor).st_size
+@@ -1909,7 +1959,7 @@
+ class Supervisor:
+     """Single-threaded real process owner; IMAGE supplies verified release declarations."""
+ 
+-    def __init__(  # noqa: PLR0913 -- Explicit integration inputs are never ambient defaults.
++    def __init__(  # noqa: PLR0913, PLR0915 -- Explicit native graph and lifetime inputs; no passing defaults.
+         self,
+         services: Sequence[ServiceSpec],
+         *,
+@@ -1924,6 +1974,7 @@
+         jitter: Callable[[], float] | None = None,
+         helper_cleanup_timeout_ms: int | None = None,
+         installation_owner: InstallationOwner | None = None,
++        _maintenance: bool = False,
+     ) -> None:
+         if (
+             not services
+@@ -1963,12 +2014,20 @@
+                 or installation_owner.helper_cleanup_timeout_ms != helper_cleanup_timeout_ms
+             ):
+                 raise SupervisorError("installation policy composition refused")
++        if type(_maintenance) is not bool:
++            raise SupervisorError("maintenance mode refused")
++        if _maintenance:
++            self._maintenance_inputs(services, run, state, heartbeat, watchdog_poll_s)
++        elif not logs.persistence_confirmed:
++            raise SupervisorError("ordinary supervisor requires persistent logs")
++        self._maintenance = _maintenance
++        self._pid_receipt_confirmed = True
+         self.services = {spec.name: Runtime(spec) for spec in services}
+         self.clock, self.keys, self.run_dir = clock, keys, run
+         self.logs, self.state_dir, self.heartbeat = logs, state, heartbeat
+         self.poll_ns = None if watchdog_poll_s is None else watchdog_poll_s * NS
+         self.jitter = random.SystemRandom().random if jitter is None else jitter
+-        persisted = _persisted_mark(state)
++        persisted = 0 if _maintenance else _persisted_mark(state)
+         # A refused Core-writable mark holds product starts for this supervisor's
+         # lifetime and is never rewritten; a failed mark write holds them until a
+         # later write succeeds. Neither stops sshd nor touches a running child.
+@@ -2002,6 +2061,65 @@
+         self._installation_retry_at = now
+         self._installation_held = False
+ 
++    @staticmethod
++    def _maintenance_inputs(
++        services: Sequence[ServiceSpec],
++        run: SafeDirectory,
++        state: SafeDirectory,
++        heartbeat: SafeDirectory | None,
++        poll: int | None,
++    ) -> None:
++        allowed = {
++            _BRAIN_SSH_ARGV,
++            ("/usr/sbin/sshd", "-D", "-e"),
++            ("/usr/sbin/sshd", "-D", "-e", "-o", "StrictModes=no"),
++        }
++        if (
++            len(services) != 1
++            or type(services[0]) is not ServiceSpec
++            or services[0].name != "sshd"
++            or services[0].argv not in allowed
++            or services[0].cwd != Path("/")
++            or services[0].supplementary_groups
++            or services[0].listener_fd is not None
++            or type(run) is not SafeDirectory
++            or run is not state
++            or run.uid != 0
++            or heartbeat is not None
++            or poll is not None
++        ):
++            raise SupervisorError("maintenance requires native Root control and SSH only")
++        services[0].__post_init__()
++        run.check()
++
++    @classmethod
++    def for_maintenance(
++        cls,
++        ssh: ServiceSpec,
++        *,
++        clock: Clock,
++        keys: KeyPayload,
++        run: SafeDirectory,
++        logs: LogSink,
++    ) -> Supervisor:
++        """One actual Root-owned maintenance graph; never a product admission API."""
++        return cls(
++            (ssh,),
++            clock=clock,
++            keys=keys,
++            run=run,
++            logs=logs,
++            state=run,
++            heartbeat=None,
++            build_utc_ns=0,
++            watchdog_poll_s=None,
++            _maintenance=True,
++        )
++
++    def refuse_pid_receipt(self) -> None:
++        """A denial only: a failed IMAGE write cannot become a successful liveness receipt."""
++        self._pid_receipt_confirmed = False
++
+     def _start_helper(
+         self, argv: tuple[str, ...], cwd: Path, env: Mapping[str, str], incoming: int | None
+     ) -> Child:
+@@ -2022,6 +2140,16 @@
+             raise SupervisorError("service launch root required")
+         if not hasattr(self, "services") or not hasattr(self, "helper_timeout_ns"):
+             raise SupervisorError("initialized supervisor required")
++        if self._maintenance:
++            self._maintenance_inputs(
++                tuple(row.spec for row in self.services.values()),
++                self.run_dir,
++                self.state_dir,
++                self.heartbeat,
++                self.poll_ns,
++            )
++            if runtime is not self.services["sshd"]:
++                raise SupervisorError("maintenance cannot launch a product runtime")
+         barrier_enabled = self.helper_timeout_ns is not None
+         self._require_helper_generation(runtime.spec.name, now)
+         self._require_installation(runtime.spec.name, now)
+@@ -2490,8 +2618,17 @@
+             "schema": 1,
+             "ts_mono_ns": now,
+             "clock_timeout": self.gate.timed_out,
++            "maintenance": self._maintenance,
++            "log_persistence": "AVAILABLE" if self.logs.persistence_confirmed else "UNCONFIRMED",
++            "pid_receipt": "CONFIRMED" if self._pid_receipt_confirmed else "UNCONFIRMED",
+             "clock_mark": (
+-                "REFUSED" if self._mark_refused else "UNWRITTEN" if self._mark_unwritten else "OK"
++                "UNAVAILABLE"
++                if self._maintenance
++                else "REFUSED"
++                if self._mark_refused
++                else "UNWRITTEN"
++                if self._mark_unwritten
++                else "OK"
+             ),
+             "stopping": self.stopping_at is not None,
+             "services": {
+@@ -2767,6 +2904,14 @@
+             self.logs.emit("core", "WARNING stale heartbeat", now)
+ 
+     def tick(self) -> None:
++        if self._maintenance:
++            self._maintenance_inputs(
++                tuple(row.spec for row in self.services.values()),
++                self.run_dir,
++                self.state_dir,
++                self.heartbeat,
++                self.poll_ns,
++            )
+         now, wall = self.clock.mono_ns(), self.clock.wall_ns()
+         ready = self.gate.ready(wall, now)
+         self._reap(now)
+@@ -2796,7 +2941,7 @@
+         The mark is written first so the same tick's status names its hold; each failed
+         status or log write episode is named once on stdout (LogSink.report).
+         """
+-        if now >= self.next_mark and not self._mark_refused:
++        if now >= self.next_mark and not self._mark_refused and not self._maintenance:
+             self.next_mark = now + MINUTE * NS
+             self.mark = max(self.mark, wall)
+             try:
+@@ -2883,6 +3028,8 @@
+             self._installation_run = None
+ 
+     def _state_owner(self) -> int:
++        if self._maintenance:
++            return 0
+         if (
+             self.heartbeat is None
+             and self.poll_ns is None
+--- a/tests/unit/deploy/test_supervisor.py
++++ b/tests/unit/deploy/test_supervisor.py
+@@ -23,11 +23,11 @@
+ import struct
+ import sys
+ from dataclasses import dataclass
++from pathlib import Path
+ from typing import TYPE_CHECKING, cast
+ 
+ if TYPE_CHECKING:
+     from collections.abc import Iterator
+-    from pathlib import Path
+ 
+ import pytest
+ from deploy.router import supervisor as sup
+@@ -1225,3 +1225,253 @@
+             for row in owner.services.values():
+                 row.child = None
+             owner.close()
++
++
++@pytest.mark.parametrize("product", ["core", "portal"])
++def test_maintenance_factory_never_accepts_a_product_graph(
++    runtime: sup.Supervisor,
++    product: str,
++) -> None:
++    spec = sup.ServiceSpec(product, ("/fixture/python",), runtime.run_dir.path)
++    with pytest.raises(sup.SupervisorError, match="maintenance requires"):
++        sup.Supervisor.for_maintenance(
++            spec,
++            clock=runtime.clock,
++            keys=runtime.keys,
++            run=runtime.run_dir,
++            logs=runtime.logs,
++        )
++    assert set(runtime.services) == {"sshd", "core", "portal"}
++
++
++def test_output_only_sink_does_not_relabel_an_ordinary_native_directory(
++    runtime: sup.Supervisor,
++) -> None:
++    assert runtime.run_dir.uid == os.geteuid()
++    if os.geteuid() != 0:
++        with pytest.raises(sup.SupervisorError, match="native Root control"):
++            sup.LogSink.for_unpersisted_output(runtime.run_dir, runtime.keys, io.StringIO())
++    assert not runtime.logs._unpersisted
++
++
++def _root_maintenance_native_case(directory: Path) -> None:  # noqa: PLR0915 -- Whole owned Root FS/cleanup control.
++    """Actual Root FS/factory custody; no actual sshd/CLI or release acceptance."""
++    from deploy.router import supervisor_image as image  # noqa: PLC0415 -- Root-only filesystem reader witness.
++
++    assert os.geteuid() == 0
++    directory.mkdir(mode=0o700)
++    control = sup.SafeDirectory(directory, 0)
++    keys = sup.KeyPayload(bytearray(PAYLOAD))
++    output = io.StringIO()
++    owner = None
++    try:
++        sink = sup.LogSink.for_unpersisted_output(control, keys, output)
++        owner = sup.Supervisor.for_maintenance(
++            sup.ServiceSpec("sshd", ("/usr/sbin/sshd", "-D", "-e"), Path("/")),
++            clock=sup.NativeClock(),
++            keys=keys,
++            run=control,
++            logs=sink,
++        )
++        assert set(owner.services) == {"sshd"}
++        for refused in (
++            sup.ServiceSpec("sshd", ("/fixture/sshd", "-D"), Path("/")),
++            sup.ServiceSpec("sshd", ("/usr/sbin/sshd", "-D", "-e"), directory),
++            sup.ServiceSpec("sshd", ("/usr/sbin/sshd", "-D", "-e"), Path("/"), (1001,)),
++        ):
++            with pytest.raises(sup.SupervisorError, match="SSH only"):
++                sup.Supervisor.for_maintenance(
++                    refused,
++                    clock=sup.NativeClock(),
++                    keys=keys,
++                    run=control,
++                    logs=sink,
++                )
++        foreign_runtime = sup.Runtime(sup.ServiceSpec("core", ("/fixture/python",), Path("/")))
++        with pytest.raises(sup.SupervisorError, match="cannot launch"):
++            owner.start(foreign_runtime, 0)
++        owner.services["core"] = foreign_runtime
++        try:
++            with pytest.raises(sup.SupervisorError, match="SSH only"):
++                owner.tick()
++        finally:
++            del owner.services["core"]
++        assert owner.state_dir is control
++        assert owner._state_owner() == 0
++        assert owner.status(0)["maintenance"] is True
++        assert owner.status(0)["clock_mark"] == "UNAVAILABLE"
++        assert owner.status(0)["log_persistence"] == "UNCONFIRMED"
++        owner.refuse_pid_receipt()
++        assert owner.status(0)["pid_receipt"] == "UNCONFIRMED"
++        _, _, ticks = image._proc(os.getpid())
++        control.write(
++            "supervisor.pid", json.dumps({"pid": os.getpid(), "start_ticks": ticks}).encode()
++        )
++        stale_status = json.dumps(
++            {"ts_mono_ns": sup.NativeClock.mono_ns(), "stopping": False}
++        ).encode()
++        control.write("status.json", stale_status)
++        control.retire_supervisor_pid()
++        assert control.read("supervisor.pid", 1024) is None
++        assert control.read("status.json", 1024) == stale_status
++        with pytest.MonkeyPatch.context() as paths:
++            paths.setattr(image, "RUN", directory)
++            with pytest.raises(image.ImageError, match="liveness metadata absent"):
++                image.liveness(cast("image.Kernel", sup))
++        sink.emit("sshd", "WARNING " + SYNTHETIC_TEXT, 0)
++        sink.report(0)
++        assert SYNTHETIC_TEXT not in output.getvalue()
++        assert "***" in output.getvalue()
++        assert not (directory / "sshd.log").exists()
++        assert not (directory / "clock.mark").exists()
++        control.write("supervisor.pid", b"foreign-owned-DATA")
++        os.chown(directory / "supervisor.pid", 1, -1)
++        with pytest.raises(sup.SupervisorError, match="ownership"):
++            control.retire_supervisor_pid()
++        assert (directory / "supervisor.pid").stat().st_uid == 1
++    finally:
++        if owner is not None:
++            owner.close()
++        keys.close()
++        control.close()
++
++
++def test_owned_pid_retirement_refuses_hostile_targets_without_healing(
++    runtime: sup.Supervisor,
++) -> None:
++    run = runtime.run_dir
++    run.write("supervisor.pid", b"actual-owned-DATA")
++    run.retire_supervisor_pid()
++    assert run.read("supervisor.pid", 1024) is None
++    target = run.path / "untouched"
++    target.write_bytes(b"untouched")
++    target.chmod(0o600)
++    link = run.path / "supervisor.pid"
++    link.symlink_to(target)
++    with pytest.raises(sup.SupervisorError):
++        run.retire_supervisor_pid()
++    assert link.is_symlink()
++    assert target.read_bytes() == b"untouched"
++    link.unlink()
++    os.link(target, link)
++    with pytest.raises(sup.SupervisorError):
++        run.retire_supervisor_pid()
++    assert link.exists()
++    assert target.stat().st_nlink == 2
++
++
++def _root_pid_write_fault_case(directory: Path, fault: str) -> None:  # noqa: PLR0915, C901 -- Whole real-filesystem fault and cleanup witness.
++    """Actual Root PID path and syscalls; serve/TLS are observations, not SSH proof."""
++    from deploy.router import supervisor_image as image  # noqa: PLC0415 -- Explicit Root-only IMAGE path.
++
++    assert os.geteuid() == 0
++    directory.mkdir(mode=0o700)
++    run, logs, state, heartbeat = (
++        directory / name for name in ("run", "logs", "state", "heartbeat")
++    )
++    for path in (run, logs, state, heartbeat, state / "core", state / "core-logs"):
++        path.mkdir(mode=0o700)
++        if path in (state, heartbeat, state / "core", state / "core-logs"):
++            os.chown(path, image.CORE_UID, -1)
++    pid_path, status_path = run / "supervisor.pid", run / "status.json"
++    _, _, ticks = image._proc(os.getpid())
++    old_pid = json.dumps({"pid": os.getpid(), "start_ticks": ticks}).encode()
++    old_status = json.dumps({"ts_mono_ns": sup.NativeClock.mono_ns(), "stopping": False}).encode()
++    initial = sup.SafeDirectory(run, 0)
++    try:
++        initial.write("supervisor.pid", old_pid)
++        initial.write("status.json", old_status)
++    finally:
++        initial.close()
++    identity = run.stat().st_dev, run.stat().st_ino
++    actual_fsync, actual_open = os.fsync, os.open
++    directory_syncs = 0
++    observed_visible: list[bytes] = []
++    served: list[bool] = []
++
++    def injected_fsync(descriptor: int) -> None:
++        nonlocal directory_syncs
++        info = os.fstat(descriptor)
++        if (info.st_dev, info.st_ino) == identity:
++            directory_syncs += 1
++            if fault in {"postcommit", "retirement"} and directory_syncs == 2:
++                # This is the actual path after SafeDirectory.write's real os.replace.
++                assert pid_path.is_file()
++                assert stat.S_IMODE(pid_path.stat().st_mode) == 0o600
++                observed_visible.append(pid_path.read_bytes())
++                assert json.loads(observed_visible[-1]) == {
++                    "pid": os.getpid(),
++                    "start_ticks": ticks,
++                }
++                raise OSError("DATA directory fsync after PID replacement")
++            if fault == "retirement" and directory_syncs == 3:
++                assert not pid_path.exists()
++                raise OSError("DATA retirement fsync unconfirmed")
++        actual_fsync(descriptor)
++
++    def injected_open(
++        path: str | bytes | os.PathLike[str] | os.PathLike[bytes],
++        flags: int,
++        mode: int = 0o777,
++        *,
++        dir_fd: int | None = None,
++    ) -> int:
++        if fault == "prewrite" and flags & os.O_CREAT and flags & os.O_EXCL and dir_fd is not None:
++            info = os.fstat(dir_fd)
++            if (info.st_dev, info.st_ino) == identity:
++                assert os.fsdecode(path).startswith(".supervisor-")
++                assert not pid_path.exists()
++                raise OSError("DATA PID temporary write not started")
++        return actual_open(path, flags, mode, dir_fd=dir_fd)
++
++    def observe_serve(owner: sup.Supervisor) -> None:
++        assert not pid_path.exists()
++        assert set(owner.services) == {"sshd"}
++        assert owner.status(0)["maintenance"] is True
++        assert owner.status(0)["pid_receipt"] == "UNCONFIRMED"
++        served.append(True)
++
++    reader, writer = os.pipe()
++    os.write(writer, PAYLOAD)
++    os.close(writer)
++    with pytest.MonkeyPatch.context() as paths:
++        for name, value in {
++            "RUN": run,
++            "LOGS": logs,
++            "STATE": state,
++            "CORE_RUN": heartbeat,
++        }.items():
++            paths.setattr(image, name, value)
++        paths.setattr(image, "FD3", reader)  # Actual owned FIFO, not a fake Root key grant.
++        paths.setattr(image, "ensure_tls", lambda _kernel: "ROOT_FS_ONLY_DATA")
++        paths.setattr(sup.Supervisor, "serve", observe_serve)
++        paths.setattr(os, "fsync", injected_fsync)
++        paths.setattr(os, "open", injected_open)
++        if fault == "retirement":
++            with pytest.raises(OSError, match="retirement fsync"):
++                image.run_services(cast("image.Kernel", sup), None, strict_modes_no=False)
++            assert served == []
++        else:
++            image.run_services(cast("image.Kernel", sup), None, strict_modes_no=False)
++            assert served == [True]
++        assert not pid_path.exists()
++        assert status_path.read_bytes() == old_status
++        with pytest.raises(image.ImageError, match="liveness metadata absent"):
++            image.liveness(cast("image.Kernel", sup))
++    assert (len(observed_visible) == 1) == (fault in {"postcommit", "retirement"})
++    assert directory_syncs >= 2
++
++
++if __name__ == "__main__":
++    import tempfile
++
++    if sys.argv[1:] != ["--root-maintenance"]:
++        raise SystemExit("explicit isolated Root maintenance selector required")
++    with tempfile.TemporaryDirectory(prefix="supervisor-maintenance-") as temporary:
++        _root_maintenance_native_case(Path(temporary) / "control")
++        for fault in ("prewrite", "postcommit", "retirement"):
++            _root_pid_write_fault_case(Path(temporary) / fault, fault)
++    sys.stdout.write(
++        json.dumps({"status": "ROOT_MAINTENANCE_FS_ONLY_PASS", "ssh_or_release_accepted": False})
++        + "\n"
++    )
+--- a/deploy/router/supervisor_image.py
++++ b/deploy/router/supervisor_image.py
+@@ -42,7 +42,7 @@
+ 
+ LIB: Final = Path("/usr/local/lib/trader-vps")
+ KERNEL: Final = LIB / "supervisor.py"
+-KERNEL_SHA: Final = "df4448cc8f63444eb7af00ab07ed6db423c8f5602d7fc8451957e6a9e594beca"
++KERNEL_SHA: Final = "c799874b734d84b96604ac82fa98d6e9b66acc3aba2d7ef13571edea938818f7"
+ RUN: Final = Path("/run/trader-vps")
+ CORE_RUN: Final = Path("/run/trader-core")
+ STATE: Final = Path("/data/state")
+@@ -376,6 +376,8 @@
+         if identity_bytes is None or status_bytes is None:
+             raise ImageError("IMAGE liveness metadata absent")
+         identity, status = _object(identity_bytes), _object(status_bytes)
++        if status.get("pid_receipt") == "UNCONFIRMED":
++            raise ImageError("IMAGE supervisor PID receipt unconfirmed")
+         pid, ticks = identity.get("pid"), identity.get("start_ticks")
+         stamp = status.get("ts_mono_ns")
+         if type(pid) is not int or type(ticks) is not int or type(stamp) is not int:
+@@ -2002,6 +2004,83 @@
+     )
+ 
+ 
++def _vps_directory_inputs(
++    k: Kernel,
++    handles: list[kernel_types.SafeDirectory],
++    keys: kernel_types.KeyPayload,
++) -> tuple[
++    kernel_types.SafeDirectory,
++    kernel_types.LogSink,
++    kernel_types.SafeDirectory | None,
++    kernel_types.SafeDirectory | None,
++    bool,
++]:
++    """Root control is mandatory; product/log data may select only maintenance."""
++    run = k.SafeDirectory(RUN, 0)
++    handles.append(run)
++    maintenance = False
++    try:
++        logs = k.SafeDirectory(LOGS, 0)
++    except (OSError, ValueError):
++        sink = k.LogSink.for_unpersisted_output(run, keys, sys.stdout)
++        maintenance = True
++    else:
++        handles.append(logs)
++        sink = k.LogSink(logs, keys, sys.stdout)
++    state = heartbeat = None
++    try:
++        state = k.SafeDirectory(STATE, CORE_UID)
++        handles.append(state)
++        heartbeat = k.SafeDirectory(CORE_RUN, CORE_UID)
++        handles.append(heartbeat)
++        for leaf in (STATE / "core", STATE / "core-logs"):
++            checked = k.SafeDirectory(leaf, CORE_UID)
++            checked.close()
++    except (OSError, ValueError):
++        maintenance = True
++    return run, sink, state, heartbeat, maintenance
++
++
++def _vps_supervisor(
++    k: Kernel,
++    specs: tuple[kernel_types.ServiceSpec, ...],
++    keys: kernel_types.KeyPayload,
++    *,
++    directories: tuple[
++        kernel_types.SafeDirectory,
++        kernel_types.LogSink,
++        kernel_types.SafeDirectory | None,
++        kernel_types.SafeDirectory | None,
++    ],
++    build: int,
++    poll: int | None,
++    maintenance: bool,
++) -> kernel_types.Supervisor:
++    run, sink, state, heartbeat = directories
++    if maintenance:
++        sink.emit("sshd", "WARNING product data HELD; SSH maintenance only", 0, transition=True)
++        return k.Supervisor.for_maintenance(
++            k.ServiceSpec("sshd", specs[0].argv, Path("/")),
++            clock=k.NativeClock(),
++            keys=keys,
++            run=run,
++            logs=sink,
++        )
++    if state is None or heartbeat is None:
++        raise ImageError("IMAGE product directory custody unavailable")
++    return k.Supervisor(
++        specs,
++        clock=k.NativeClock(),
++        keys=keys,
++        run=run,
++        logs=sink,
++        state=state,
++        heartbeat=heartbeat,
++        build_utc_ns=build,
++        watchdog_poll_s=poll,
++    )
++
++
+ def run_services(
+     k: Kernel,
+     declarations: Services | None,
+@@ -2016,13 +2095,11 @@
+     handles: list[kernel_types.SafeDirectory] = []
+     instance: kernel_types.Supervisor | None = None
+     try:
+-        for path, uid in ((RUN, 0), (LOGS, 0), (STATE, CORE_UID), (CORE_RUN, CORE_UID)):
+-            handles.append(k.SafeDirectory(path, uid))
+-        run, logs, state, heartbeat = handles
++        run, sink, state, heartbeat, maintenance = _vps_directory_inputs(k, handles, keys)
+         argv = _ssh_argv(strict_modes_no=strict_modes_no)
+         specs: tuple[kernel_types.ServiceSpec, ...] = (k.ServiceSpec("sshd", argv, Path("/")),)
+         build, poll = (0, None)
+-        if declarations is not None:
++        if declarations is not None and not maintenance:
+             specs, build, poll = (
+                 declarations.specs,
+                 declarations.built_utc_ns,
+@@ -2030,7 +2107,7 @@
+             )
+             if specs[0].name != "sshd" or specs[0].argv != argv:
+                 raise ImageError("IMAGE SSH declaration refused")
+-        else:
++        elif not maintenance:
+             sys.stdout.write('{"event":"image","state":"' + held + '"}\n')
+             sys.stdout.flush()
+         try:
+@@ -2040,18 +2117,30 @@
+         else:
+             sys.stdout.write("trader-vps: TLS SHA256 fingerprint " + fingerprint + "\n")
+         _, _, ticks = _proc(os.getpid())
+-        run.write("supervisor.pid", json.dumps({"pid": os.getpid(), "start_ticks": ticks}).encode())
+-        instance = k.Supervisor(
++        # A failed retirement means the Root control store itself is unavailable.
++        run.retire_supervisor_pid()
++        pid_confirmed = True
++        try:
++            run.write(
++                "supervisor.pid", json.dumps({"pid": os.getpid(), "start_ticks": ticks}).encode()
++            )
++        except (OSError, ValueError):
++            # Atomic replacement may already be visible when its directory fsync fails.
++            # Revoke that exact owned receipt too; an unconfirmed retirement is fatal.
++            run.retire_supervisor_pid()
++            pid_confirmed = False
++            maintenance = True
++        instance = _vps_supervisor(
++            k,
+             specs,
+-            clock=k.NativeClock(),
+-            keys=keys,
+-            run=run,
+-            logs=k.LogSink(logs, keys, sys.stdout),
+-            state=state,
+-            heartbeat=heartbeat,
+-            build_utc_ns=build,
+-            watchdog_poll_s=poll,
++            keys,
++            directories=(run, sink, state, heartbeat),
++            build=build,
++            poll=poll,
++            maintenance=maintenance,
+         )
++        if not pid_confirmed:
++            instance.refuse_pid_receipt()
+         instance.listen(SUPCTL_GID)
+         instance.serve()
+     finally:
+--- a/tests/unit/deploy/test_image_supervisor.py
++++ b/tests/unit/deploy/test_image_supervisor.py
+@@ -279,17 +279,15 @@
+ 
+ def test_actual_owned_process_identity_matches_parent_and_self_kernel_views() -> None:
+     program = """
+-import importlib.util, json, os, sys
+-spec = importlib.util.spec_from_file_location("owned_image_probe", sys.argv[1])
+-module = importlib.util.module_from_spec(spec)
+-sys.modules[spec.name] = module
+-spec.loader.exec_module(module)
++import json, os, sys
++sys.path.insert(0, sys.argv[1])
++from deploy.router import supervisor_image as module
+ state, parent, ticks = module._proc(os.getpid())
+ print(json.dumps({"pid": os.getpid(), "parent": parent, "ticks": ticks}), flush=True)
+ sys.stdin.readline()
+ """
+     with subprocess.Popen(
+-        [sys.executable, "-I", "-B", "-c", program, str(Path(image.__file__).resolve())],
++        [sys.executable, "-I", "-B", "-c", program, str(Path(image.__file__).resolve().parents[2])],
+         stdin=subprocess.PIPE,
+         stdout=subprocess.PIPE,
+         stderr=subprocess.PIPE,
+@@ -364,3 +362,157 @@
+     )
+     assert result.returncode == 0, result.stderr.decode("utf-8")
+     assert result.stdout == b"NATIVE_FIFO_TRANSFERRED\n"
++
++
++@pytest.mark.parametrize("fault", ["state", "heartbeat", "core", "core-logs", "logs", "pid"])
++def test_product_data_or_pid_io_refusal_selects_only_maintenance(  # noqa: C901 -- One whole public IMAGE frontier witness.
++    monkeypatch: pytest.MonkeyPatch,
++    fault: str,
++) -> None:
++    """DATA call-order witness through real IMAGE; not native Root/SSH proof."""
++    calls: list[str] = []
++
++    class DirectoryData:
++        def __init__(self, path: Path, _uid: int) -> None:
++            self.path = path
++            named = {image.STATE: "state", image.CORE_RUN: "heartbeat", image.LOGS: "logs"}
++            name = named.get(path, path.name)
++            if name == fault:
++                raise OSError("DATA directory refusal")
++
++        def retire_supervisor_pid(self) -> None:
++            calls.append("pid-retired")
++
++        def write(self, _name: str, _data: bytes) -> None:
++            calls.append("pid-write")
++            if fault == "pid":
++                raise OSError("DATA pid refusal")
++
++        def close(self) -> None:
++            calls.append("directory-closed")
++
++    class SinkData:
++        def __init__(self, *_args: object) -> None:
++            pass
++
++        @classmethod
++        def for_unpersisted_output(cls, *_args: object) -> SinkData:
++            calls.append("unpersisted")
++            return cls()
++
++        def emit(self, *_args: object, **_kwargs: object) -> None:
++            pass
++
++    class SupervisorData:
++        def __init__(self, *_args: object, **_kwargs: object) -> None:
++            calls.append("ordinary")
++
++        @classmethod
++        def for_maintenance(cls, spec: kernel.ServiceSpec, **_kwargs: object) -> SupervisorData:
++            assert spec.name == "sshd"
++            assert spec.argv == ("/usr/sbin/sshd", "-D", "-e")
++            calls.append("maintenance")
++            return object.__new__(cls)
++
++        def refuse_pid_receipt(self) -> None:
++            calls.append("pid-unconfirmed")
++
++        def listen(self, _gid: int) -> None:
++            calls.append("listen")
++
++        def serve(self) -> None:
++            calls.append("serve")
++
++        def close(self) -> None:
++            calls.append("closed")
++
++    key_data = SimpleNamespace(close=lambda: calls.append("keys-closed"))
++    api = SimpleNamespace(
++        take_root_key=lambda _fd: key_data,
++        SafeDirectory=DirectoryData,
++        ServiceSpec=kernel.ServiceSpec,
++        Supervisor=SupervisorData,
++        LogSink=SinkData,
++        NativeClock=object,
++    )
++    monkeypatch.setattr(image, "require_root", lambda: None)
++    monkeypatch.setattr(image, "ensure_tls", lambda _api: "DATA")
++    monkeypatch.setattr(image, "_proc", lambda _pid: ("S", 1, 2))
++    image.run_services(cast("image.Kernel", api), None, strict_modes_no=False)
++    assert "ordinary" not in calls
++    assert calls.count("maintenance") == calls.count("serve") == 1
++    assert calls.index("pid-retired") < calls.index("pid-write") < calls.index("maintenance")
++    assert ("unpersisted" in calls) == (fault == "logs")
++    assert ("pid-unconfirmed" in calls) == (fault == "pid")
++    assert calls.count("keys-closed") == 1
++    assert calls.index("closed") < calls.index("keys-closed") < calls.index("directory-closed")
++
++
++def test_liveness_never_accepts_a_failed_pid_receipt(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    """Explicit negative metadata DATA, no fake healthy process."""
++
++    class DirectoryData:
++        def __init__(self, *_args: object) -> None:
++            pass
++
++        def read(self, name: str, _limit: int) -> bytes:
++            value = (
++                {"pid": 1, "start_ticks": 2}
++                if name == "supervisor.pid"
++                else {
++                    "pid_receipt": "UNCONFIRMED",
++                    "ts_mono_ns": 1,
++                }
++            )
++            return json.dumps(value).encode()
++
++        def close(self) -> None:
++            pass
++
++    monkeypatch.setattr(image, "require_root", lambda: None)
++    monkeypatch.setattr(
++        image, "_proc", lambda _pid: pytest.fail("no process proof after failed PID receipt")
++    )
++    with pytest.raises(image.ImageError, match="PID receipt unconfirmed"):
++        image.liveness(cast("image.Kernel", SimpleNamespace(SafeDirectory=DirectoryData)))
++
++
++@pytest.mark.parametrize("fault", ["run", "retire"])
++def test_unavailable_root_control_never_uses_a_maintenance_fallback(
++    monkeypatch: pytest.MonkeyPatch,
++    fault: str,
++) -> None:
++    """DATA early-exit control only; no alternative Root directory or authority."""
++    closed: list[bool] = []
++
++    class DirectoryData:
++        def __init__(self, path: Path, _uid: int) -> None:
++            if fault == "run" and path == image.RUN:
++                raise OSError("DATA Root control unavailable")
++
++        def close(self) -> None:
++            pass
++
++        def retire_supervisor_pid(self) -> None:
++            raise OSError("DATA Root retirement unconfirmed")
++
++    class SupervisorData:
++        @classmethod
++        def for_maintenance(cls, *_args: object, **_kwargs: object) -> None:
++            pytest.fail("no maintenance before genuine Root control")
++
++    api = SimpleNamespace(
++        take_root_key=lambda _fd: SimpleNamespace(close=lambda: closed.append(True)),
++        SafeDirectory=DirectoryData,
++        LogSink=lambda *_args: object(),
++        ServiceSpec=kernel.ServiceSpec,
++        Supervisor=SupervisorData,
++    )
++    monkeypatch.setattr(image, "require_root", lambda: None)
++    monkeypatch.setattr(image, "ensure_tls", lambda _api: "DATA")
++    monkeypatch.setattr(image, "_proc", lambda _pid: ("S", 1, 2))
++    with pytest.raises(OSError, match="DATA Root"):
++        image.run_services(cast("image.Kernel", api), None, strict_modes_no=False)
++    assert closed == [True]
+--- a/deploy/router/entrypoint.sh
++++ b/deploy/router/entrypoint.sh
+@@ -296,30 +296,27 @@
+ # 700, not 750: the AI command-line tools keep their logins in the home
+ set_owner_mode "$HOME_DIR" "$TRADER_UID:$TRADER_UID" 700 || fail "$REASON"
+ set_owner_mode "$DATA_DIR" 0:0 755 || fail "$REASON"
++# Refuse an unsafe Root control pathname before preparing any product data.
++[ ! -L "$WORK_DIR" ] || fail "supervisor control path is a symbolic link"
+ # L9 persistent paths: nonrecursive owner repair, never copy existing user files.
+ if [ "$ROLE" = vps ]; then
+-for name in state vault backups; do
+-    path=$DATA_DIR/$name
+-    [ ! -L "$path" ] || fail "managed data path is a symbolic link"
+-    mkdir -p "$path"
+-    set_owner_mode "$path" 1001:1001 700 || fail "$REASON"
+-done
+-for name in core core-logs; do
+-    path=$DATA_DIR/state/$name
+-    [ ! -L "$path" ] || fail "managed core path is a symbolic link"
+-    mkdir -p "$path"
+-    set_owner_mode "$path" 1001:1001 700 || fail "$REASON"
+-done
+ for item in logs:0:1003:750 portal:1002:1002:700 releases:1003:1004:755 inbox:1003:1003:700; do
+     old_ifs=$IFS; IFS=:; set -- $item; IFS=$old_ifs
+     path=$DATA_DIR/$1
++    if [ "$1" = logs ] && [ -L "$path" ]; then
++        warn "persistent logs refused; supervisor output remains unpersisted"
++        continue
++    fi
+     [ ! -L "$path" ] || fail "managed data path is a symbolic link"
+-    mkdir -p "$path"
+-    set_owner_mode "$path" "$2:$3" "$4" || fail "$REASON"
+-done
+-[ ! -L /run/trader-core ] || fail "core run path is a symbolic link"
+-mkdir -p /run/trader-core
+-set_owner_mode /run/trader-core 1001:1004 750 || fail "$REASON"
++    if [ "$1" = logs ]; then
++        if ! mkdir -p "$path" || ! set_owner_mode "$path" "$2:$3" "$4"; then
++            warn "persistent logs unavailable; supervisor output remains unpersisted"
++        fi
++    else
++        mkdir -p "$path"
++        set_owner_mode "$path" "$2:$3" "$4" || fail "$REASON"
++    fi
++done
+ if [ -d /run/trader-brain ]; then
+     [ ! -L /run/trader-brain ] || fail "brain link path is a symbolic link"
+     set_owner_mode /run/trader-brain 1001:1110 710 || fail "$REASON"
+@@ -616,6 +613,34 @@
+ ulimit -p "$MAX_PROCESSES"
+ mkdir -m 750 "$WORK_DIR"
+ set_owner_mode "$WORK_DIR" 0:1005 750 || fail "$REASON"
++# Product preparation is best-effort only after the actual Root control exists.
++if [ "$ROLE" = vps ]; then
++for name in state vault backups; do
++    path=$DATA_DIR/$name
++    if [ -L "$path" ]; then
++        warn "product data path refused; product stays HELD"
++        continue
++    fi
++    if ! mkdir -p "$path" || ! set_owner_mode "$path" 1001:1001 700; then
++        warn "product data preparation unavailable; product stays HELD"
++    fi
++done
++for name in core core-logs; do
++    path=$DATA_DIR/state/$name
++    if [ -L "$DATA_DIR/state" ] || [ -L "$path" ]; then
++        warn "managed core path refused; product stays HELD"
++        continue
++    fi
++    if ! mkdir -p "$path" || ! set_owner_mode "$path" 1001:1001 700; then
++        warn "managed core preparation unavailable; product stays HELD"
++    fi
++done
++if [ -L /run/trader-core ]; then
++    warn "core run path refused; product stays HELD"
++elif ! mkdir -p /run/trader-core || ! set_owner_mode /run/trader-core 1001:1004 750; then
++    warn "core run preparation unavailable; product stays HELD"
++fi
++fi
+ if [ "$ROLE" = brain ]; then
+     printf '%s\n' brain > /run/brain/role
+     chmod 0600 /run/brain/role
+--- a/tests/unit/deploy/test_entrypoint_static.py
++++ b/tests/unit/deploy/test_entrypoint_static.py
+@@ -328,3 +328,27 @@
+     assert 'auth_fallback_element "$ap_path" "$2" "$ap_kind" || return 1' in guard
+     assert '[ "$ap_path" != / ] || return 0' in guard
+     assert 'path_up "$ap_path"; ap_path=$UP; ap_kind=dir' in guard
++
++
++def test_product_path_refusals_do_not_call_the_container_failure_handler() -> None:
++    text = source("entrypoint.sh")
++    body = text.split("for name in state vault backups; do", 1)[1].split(
++        "if [ -L /run/trader-core ]; then", 1
++    )[0]
++    assert "fail " not in body
++    assert 'if [ -L "$path" ]' in body
++    assert "product stays HELD" in body
++    assert "continue" in body
++    assert text.index('set_owner_mode "$WORK_DIR" 0:1005 750') < text.index(
++        "for name in state vault backups; do"
++    )
++    assert 'set_owner_mode "$path" 1001:1001 700' in body
++    assert 'fail "supervisor control path is a symbolic link"' in text
++
++
++def test_ssh_configuration_and_root_key_boundaries_are_not_product_fallbacks() -> None:
++    text = source("entrypoint.sh")
++    assert 'fail "the sshd configuration test failed"' in text
++    assert 'fail "managed data path is a symbolic link"' in text
++    assert "StrictModes stays on" in text
++    assert "persistent logs refused; supervisor output remains unpersisted" in text
+--- a/tests/unit/deploy/test_brain_clock_daemon_relay.py
++++ b/tests/unit/deploy/test_brain_clock_daemon_relay.py
+@@ -55,7 +55,7 @@
+         "1354689f8e0a3b00317fc172b6eb945da001b2ab5f5cd41afcd7492b8bc9041f"
+     ),
+ }
+-_KERNEL_SHA = "df4448cc8f63444eb7af00ab07ed6db423c8f5602d7fc8451957e6a9e594beca"
++_KERNEL_SHA = "c799874b734d84b96604ac82fa98d6e9b66acc3aba2d7ef13571edea938818f7"
+ _CLOCK_FIELDS = {
+     "helper_reply",
+     "helper_version",

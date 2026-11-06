@@ -1,0 +1,7 @@
+gate P5-FINANCIAL-FACADE-FULL-1356C: image trader-linux-test:c4c2f8cdce5c, logs .cache/linux-gate/P5-FINANCIAL-FACADE-FULL-1356C/run-0001
+started tools
+started pytest-A
+started pytest-B
+all slots are busy (other gates are running); waiting
+  - new pytest failed in leg A: tests/unit/service/test_retained_job.py::test_held_real_writer_keeps_one_original_job_after_caller_leaves_and_drains_before_release[25-10000-deadline-fill]
+RED P5-FINANCIAL-FACADE-FULL-1356C: 1 strict finding(s); pytest-A {'failed': 1, 'passed': 48665, 'skipped': 1}; pytest-B {'passed': 48666, 'skipped': 1}; .cache/linux-gate/P5-FINANCIAL-FACADE-FULL-1356C/run-0001

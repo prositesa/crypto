@@ -1,0 +1,47 @@
+{
+  "head": "2bfe17b57363f4b1791e43c21e45f35f3cc7ceff",
+  "mode": "READ_ONLY_NEXT_PRODUCER_NOT_SOURCE_LEASE",
+  "pins": {
+    "src/trader/sys/service/app.py": "a29d00cfd1e435c95905da0bcd8f390411e5379231bf162413526ed91fd793c7",
+    "src/trader/sys/service/oms_runtime.py": "7e92d3371967be841e86b47dc982ad5998542153ab4f0b11b827e65006325e3a",
+    "src/trader/sys/service/risk_wiring.py": "e5299b766c87f9f2dc87b4e604a522e9ac08fdca61c4d8567e52956a26e5aa0f",
+    "src/trader/sys/service/entry_publication.py": "78c609b24670ddbd3e782a07634c19f487ae4f59cd5d3a12f955f7d32fd94eb3",
+    "src/trader/risk/durable_repository.py": "73c663c37792ef4124ac7740c95fb8a86e28e87a797566b4d0d9c2f44344567b",
+    "src/trader/risk/engine.py": "bb524bb490aa9ea25d88f25a055b8f4c6fc72e69d0cf1a99aeb301479213ea81",
+    "src/trader/execution/engine.py": "32c6c9ef42baf8f1c251a7b9e5e7e1cc4cf283b5fa5732c657287673e5cb71bb",
+    "src/trader/store/repos/models.py": "42d14e30ca8367285d62e76d61a4dde08c5039a4543496d1fc00800aa7b39b1d",
+    "src/trader_domain/exec_machine.py": "2cbe920d9779427fc08598de9168a4fe97454edfa370935f295ad161e0acb5cc"
+  },
+  "reused_actual_producers": {
+    "financial": "DurableRiskPublication -> DurableRiskRepository actual load_snapshot -> restore_root(initial,current), exact reencode/head checks; empty Store requires explicit UNRESTORED LIVE states and ledger, never READY by default",
+    "entry": "NativeEntryPublication actual same RiskEngine repository/Writer; NativeEntryAdmission same task lease",
+    "settlement": "AsyncOmsRuntime actual opened Store, original OmsRuntime, FinancialOwner full callbacks"
+  },
+  "actual_missing_contract": {
+    "entrypoint": "production_ports must supply ExecutionFactory.open_inputs(Settings, actual opened Store)->ExecutionInputs(actual DurableRiskPublication, build_engine(actual OmsRuntime)->actual ExecEngine)",
+    "OrderRecords": "No trader production OrderRecord constructor found. OrderRow does not persist settle_window_ns/fills_cursor/pre_dispatch_position/sent_mono_ns/acceptance_horizon_mono_ns; cannot reconstruct from SQL price/quantity or UTC by guess. SafeBox constructors cannot be imported into Core. Requires genuine E2 OrderRecord producer/replay plus native DispatchKey/boot/horizon binding.",
+    "other_explicit_inputs": "RiskEngine source/release anchor; IntentIntake actual release/context; PlanInputs current signed/instrument/market facts; ClockUncertainty; Occupancy; actual VenueWrites/readers/rows; ExecTiming/boot_id. Existing interfaces do not authorize synthetic production implementations."
+  },
+  "proposed_next_lease_before_authoring": [
+    "NEW src/trader/sys/service/execution_inputs.py",
+    "NEW tests/unit/service/test_execution_inputs.py",
+    "src/trader/sys/service/app.py",
+    "WHOLE tests/unit/service/test_app.py"
+  ],
+  "additional_dependency_not_yet_claimable_without_schema_audit": "OrderRecord persistence/restoration needs exact genuine existing E2 store/journal event schema trace before naming writer/schema path; do not assert four-path factory alone closes operational Engine. No copy of SafeBox or fake restored source.",
+  "acceptance": "No source authored for this report; Root must preclaim actual producer paths and any Store/E2 schema extension. Current PR130 operational and all parents held.",
+  "followup_actual_source_findings": {
+    "RiskCollector": "src/trader/risk/inputs.py RiskCollector is genuine existing PreviewSource; is_native_repository accepts exact DurableRiskRepository. Reuse, no new fake RiskSource. It needs actual VenueSources/operating/DecisionClock/policy/StageA/authorization/aggregate/settlement producers; only existing construction found is virtual_account admin path, not this App native live composition.",
+    "IntentIntake": "Existing src/trader/execution/intake.py IntentIntake(actual RiskEngine) reusable; preserves native gate, no rewrite.",
+    "Plans": "PlanInputs is protocol in engine.py; no actual trader production async inputs implementation found. New actual facts producer required, not NativePlans test helper.",
+    "Venue": "Existing BinanceTradeFace/BybitTradeFace/OkxTradeFace + GateFaceCore are retained genuine candidate ports; actual safe-box policy/read/budget/native gate binding must be qualified, never direct credential fallback.",
+    "OrderRecord": "DispatchRecord persists horizon_local_ns/tx2_boot_id/canonical request and journal updates; use these existing exact facts where semantically valid. It still does not carry fills_cursor/pre_dispatch_position/settle_window/sent_mono. OMS _state_payload only snapshots OrderRow, so existing audit payload does not close missing initial E2 facts. No arbitrary scalar defaults."
+  },
+  "additional_source_pins": {
+    "src/trader/risk/inputs.py": "00160ae8054f1128066a28e7d99666da88a17d2f0ea845f1b1bde6ac53c64e5d",
+    "src/trader/risk/memory_store.py": "d05a0c572696575ed321ec26fcc07774e07880221c1ba71efb4ab4960e832e8a",
+    "src/trader/execution/intake.py": "ff278613ae324f39b7742050c10a680f06aaf011260358e00504f56009ff3372",
+    "src/trader/execution/oms.py": "f74e6c37263e41739b07de68b22bb62f7dbbe6e4980f51f33e14eacb78094333",
+    "src/trader_domain/exec_journal.py": "bad48502e7b8f837ac770eb4a235630a91adb45883c5a2f44ef325b97c218dd0"
+  }
+}

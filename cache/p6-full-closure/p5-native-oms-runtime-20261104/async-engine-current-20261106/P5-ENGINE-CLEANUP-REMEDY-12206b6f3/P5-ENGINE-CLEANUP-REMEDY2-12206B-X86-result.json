@@ -1,0 +1,60 @@
+{
+  "state": "TERMINAL",
+  "before": [],
+  "head": "12206b6f39a7cde780baab67d4cadb588019f43f",
+  "archive_sha256": "6f47a0b9e07696a2573b06518aca0381f2e53b1b3a6c16a2a887bdb25859cf1f",
+  "file_count": 2116,
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "index_before": "07d725a991c112e7c9901ceab1d2a793f30ebf41c2f55d5fb82091f15dfb0b48",
+  "selectors": [
+    "tests/unit/service/test_app.py::test_actual_store_close_failure_still_retires_vault_and_preserves_all_failures"
+  ],
+  "phase_accepted": false,
+  "source_projection": "ALL committed Git blobs and ALL physical frozen/worktree bytes; .git intentionally absent in snapshot, innerheadunknown is not native Git evidence",
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "exit": 0,
+  "after": [],
+  "index_after": "07d725a991c112e7c9901ceab1d2a793f30ebf41c2f55d5fb82091f15dfb0b48",
+  "summary": {
+    "label": "P5-ENGINE-CLEANUP-REMEDY2-12206B-X86",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-11-06T08:17:06.272584+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 160104,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 31.3,
+        "tail": "{\"files\": 2116, \"directories\": 191, \"skipped\": 0}",
+        "files": 2116,
+        "directories": 191,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 3.1,
+        "tail": ""
+      },
+      "pytest-A": {
+        "exit": 0,
+        "seconds": 9.2,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 2
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "log_sha256": "a1c71f337cda66320747ccf8a162da37fb9d318460fe205f4bfc25c09f663213",
+  "qualified": true
+}

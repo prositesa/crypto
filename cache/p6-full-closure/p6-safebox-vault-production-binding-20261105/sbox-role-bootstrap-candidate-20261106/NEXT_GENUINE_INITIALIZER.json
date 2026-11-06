@@ -1,0 +1,25 @@
+{
+  "status": "READONLY_NEXT_GENUINE_PRODUCER_NOT_AUTHORIZED_BY_THIS_PACKET",
+  "reuse": [
+    "ROOT_UID1010_INIT_TECHNICAL_CONTRACT_E11_20261106.json",
+    "NEXT_INITIALIZATION_PRODUCER_PREFLIGHT_E11_20261106.json"
+  ],
+  "paths": [
+    "NEW deploy/router/safebox_state.py fixed Root-owned init-intent/pins/initial-install/native active-slot custody; no invented confirmed slot",
+    "deploy/router/wrappers.sh + supervisor_image.py actual trader-safebox init/restore and trader-vault import-legacy root.sock consumer; Core wrappers stay denied on sbox",
+    "src/trader_safebox/gate/rootsock.py + gate/conn.py purpose-specific native Root metadata descriptor transfer if Root ACK; original JSON framing unchanged for other verbs",
+    "NEW src/trader_safebox/bootstrap_init.py actual admitted UID1010 transaction/handler, consumed by real bootstrap entry and normal startup",
+    "NEW src/trader_safebox/vault/state_binding.py exact AEAD binding {sbox_db_genesis_sha256,pins_sha256,state_id}",
+    "src/trader_safebox/vault/filevault.py existing FileVault.open + generation/batch CAS reused; no FileVault.create startup fallback",
+    "src/trader_safebox/ledger.py explicit authentic first genesis row only if existing public record API insufficient; ExistingLedger.genesis_sha256 is actual first row hash, not zero link seed",
+    "src/trader_safebox/sbx.py + bootstrap.py actual init registration/startup binding verifier, not standalone unused factory",
+    "MF Root serialized + WHOLE new init/restore/crash/binding/nativeRoot wrapper tests"
+  ],
+  "required_before_code": [
+    "fixed Root initial unconfirmed install/STATE schema and immutable state_id; Root selected-slot/image provenance, no STATE.confirmed fabricated",
+    "actual image-owned pins producer and imported existing authenticated legacy vault custody",
+    "literal explicit first genesis row semantics and cross-owner crash/CAS/fsync completion/recovery",
+    "native Root0 metadata ownership on held FDs and target U26 route; no caller hash/DTO/role marker as slot permission"
+  ],
+  "unchanged": "QSI3A3 Core vault remains until genuine SI9 acceptance; no crossimport/migration/credentials by this packet"
+}

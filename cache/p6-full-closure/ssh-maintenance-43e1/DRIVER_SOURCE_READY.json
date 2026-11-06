@@ -1,0 +1,71 @@
+{
+  "status": "AUTHOR_STOPPED_CACHE_DRIVER_READY_NATIVE_UNRUN",
+  "claim": "ae65ac06d5043f841dea5ca0b8de862eac5e1e14",
+  "driver": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\root_supplement_ssh_20261106.py",
+  "driver_sha256": "bae94ae9788a1146709b8de1f6419ba3c43eeb8702e83ab85ed162dfb4bbce23",
+  "base_driver_sha256": "0d797cd4ee8ca8985919b18c41e457601b41e2b4cbaf7c47dd76f85aef074ad7",
+  "inverse_proof_sha256": "cf353000fbfcba4e925423a14c2c5ed88773fc52029dc580dc78abf4848baf56",
+  "old_cases_guards_exact_inverse_bytes": true,
+  "freeze": {
+    "head": "43e1ee00c8f160f0d5c4acf42d4418446a77b063",
+    "archive_sha256": "f27117cf0c6317b6e07777ad914d8f99a08c9faf5ea9444f84af2f2ee2f0147f",
+    "file_count": 2309,
+    "all_git_blobs_match": true,
+    "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+    "worktree_status_at_freeze": ""
+  },
+  "manifest_sha256": "46adfb2795802e71ed899afd4fa51373fbc441c2a4bf9fcb14b980630f71859b",
+  "source_census_exact2309_all_nlink1": true,
+  "critical_pins": {
+    "deploy/router/supervisor.py": "c799874b734d84b96604ac82fa98d6e9b66acc3aba2d7ef13571edea938818f7",
+    "deploy/router/supervisor_image.py": "4108765e08b0270ee1630243024710b1cf03c45dc9ad11e2626b2eeec109daa9",
+    "tests/unit/deploy/test_supervisor.py": "40a72015e4ab4180b94b0f28da8d0f62bddba4f2497e5edc40093561d0691431"
+  },
+  "current_input_qualification_sha256": "892d3ccedf9ccc202fe79c74f55ed1deb260ea8b4f325de20d1c4d0e5f6aa0a9",
+  "manual_AST_sha256": {
+    "_root_maintenance_native_case": "97856e61c73afc35f9ab7c8ba6cb6c9859448facad743d50b1fb26b6428fdec9",
+    "_root_pid_write_fault_case": "748d90e9878e59cf7a9aff931ab4b5b3b2cac32ebc72f60abb2eed0baad8d72f",
+    "__main__": "e6f1bd4c82d4b401dada8de1e576fbb0760b9c1dfb29510c53f945df121e02af"
+  },
+  "new_closed_case": [
+    "root-ssh-maintenance",
+    "tests.unit.deploy.test_supervisor",
+    "--root-maintenance"
+  ],
+  "source_manual_groups": [
+    "RootFSgraph",
+    "prewrite",
+    "postcommit",
+    "retirement"
+  ],
+  "sole_genuine_report": {
+    "status": "ROOT_MAINTENANCE_FS_ONLY_PASS",
+    "ssh_or_release_accepted": false
+  },
+  "no_pytest_count_synthesized": true,
+  "guards": [
+    "PureGitfixedhead/manifestSHA/ZIP/source2309/filecensus/nlink/non-symlink beforeafter; nooverlays",
+    "Actualimage b04 beforeANDafter +originalContainerSpec/run_container semaphoremax6 unchanged",
+    "Exactuniqueownlabel checkedempty beforeContainerSpec labels assigned; afterrunempty requiredandrecorded; no killingothers",
+    "OriginalRUNnativeexact5keys started_utc/machine/python/max_rss_kib/steps; exactsnapshot/install/run eachnativeint0, filecount2309, skipped0; nocompleteflag",
+    "Exactlyoneactualmoduleemittedreport exact2keys/status+False; missing/duplicate/fakeemptyreportfails",
+    "Commonrunpyprogramunchanged, so originalactual4sourcegroups executebeforemoduleprintsreport; nonewpostcommitcounterfactualcase"
+  ],
+  "readonly_preflight_image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "readonly_preflight_ownlabel_empty": true,
+  "proposed_command_after_IR_only": [
+    "C:/Python314/python.exe",
+    "-I",
+    "-B",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\root_supplement_ssh_20261106.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\ssh-maintenance-43e1",
+    "P6-ROOT-SSH-MAINTENANCE-43E1",
+    "root-ssh-maintenance"
+  ],
+  "limitations": [
+    "No native/container execution/test run. OnlyDockerreadonlymetadata inspected.",
+    "RootFS/datafactorycustody only, no actualSSH/CLI/ARM/release/fullfactory/phaseacceptance.",
+    "FrozenHEAD43e1 isactualcleanGitattime. Later6614ordinaryfixturefix explicitlyqualifiedforunchangedmanualscope; no nativewholegate transfer."
+  ],
+  "source_branch_Handoff_edits": false
+}

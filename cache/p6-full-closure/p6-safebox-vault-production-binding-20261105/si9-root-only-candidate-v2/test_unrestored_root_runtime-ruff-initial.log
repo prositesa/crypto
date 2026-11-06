@@ -1,0 +1,11 @@
+unused-method-argument: Unused method argument: `backlog`
+   --> tests\safebox\test_unrestored_root_runtime.py:468:26
+    |
+466 |             super().bind(address)
+467 |
+468 |         def listen(self, backlog: int = 0) -> None:
+    |                          ^^^^^^^
+469 |             raise OSError("fixture native socket listen refused")
+    |
+
+Found 1 error.

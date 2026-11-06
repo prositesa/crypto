@@ -1,0 +1,40 @@
+{
+ "label": "P5-ENGINE-ASYNC-FIRST20-2BFE17-X86",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-06T08:06:17.713400+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 166384,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 39.4,
+   "tail": "{\"files\": 2116, \"directories\": 191, \"skipped\": 0}",
+   "files": 2116,
+   "directories": 191,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.9,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 0,
+   "seconds": 76.0,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 20
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

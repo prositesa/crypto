@@ -1,0 +1,18 @@
+{
+  "status": "CLOSED_0_V3_SOURCE_DELTA_ONLY",
+  "reviewer": "Root01a187fc / win-naji; nonauthor",
+  "source_ready_sha256": "58314d4c58950f9d352ba2252f3ec79ffa35889adb1a355b5468289c70dff751",
+  "files": {
+    "scripts/linux_gate.py": "4cf03430f40d582f289270ebec281fad7d23b823905416c2f3b9979b29581fd8",
+    "scripts/linux_si9_root_control.py": "3aaaadfa24996e23ce53bef1a87d002a2114b31b75f7084e381dbb9bfd64d820",
+    "tests/unit/scaffold/test_linux_gate_router.py": "0e889df5caa762e219c114af54831c57a0d6680b80aabe87e258f49ce9bb3ada",
+    "tests/unit/scaffold/test_linux_si9_root_control.py": "af9b6195ad4a1a918a9d2cf94611cfe199a29bb93753f866a8839d3816793fca"
+  },
+  "old_failure_preserved": "First actual ARM89e000d2 KeyError router; removedtrue and no Root-control pass/report inferred",
+  "causal_disposition": "Exact source return-envelope omission confirmed in _router_job early return; existing outer router_inner_main requires result.router for stale-lock/swept merge before persistence. V3 carries same pre-existing envelope as normal path; no changes to Root control, report/judge, UID, venv, lock, timeout, ordinary paths.",
+  "regression": "Two literal A/B whole outer orchestration controls include actual pack/unpack and lock/result write/release/printed envelope with declared DATA child. Successful DATA orchestration remains refused by real native report judge. All old327 assertions/function AST retained.",
+  "qualification": "R2 ordinary195 retained bounded and not replayed. Only new outer2 and first failed manual native case require execution, source/archive/cleanup guards mandatory.",
+  "native_executed_by_reviewer": false,
+  "phase_closed": false,
+  "no_waiver": true
+}

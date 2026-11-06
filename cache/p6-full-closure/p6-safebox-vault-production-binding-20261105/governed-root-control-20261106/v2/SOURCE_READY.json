@@ -1,0 +1,29 @@
+{
+  "status": "V2_SOURCE_READY_FOR_ROOT_DELTA_REVIEW_NATIVE_UNRUN",
+  "source_parent": "3d22f4ea0e03047d5d04f399b5d527f39189ce11",
+  "branch": "codex/p6-governed-root-control",
+  "original_packet_preserved": "parent READY76426ad9/FREEZEd5856a10 +Root IRd797bebb exact; v2/originals retains four V1 bytes",
+  "findings_addressed_source_only": [
+    "ROOT-FD3-CUSTODY-PYTHON-OBSERVATIONS",
+    "ROOT-FD3-CLEANUP-RETIREMENT"
+  ],
+  "files": {
+    "scripts/linux_gate.py": "de9aebd3bdf2874ecf8b7d28422d8bf29876520aa844ecb481043c843edc08b5",
+    "scripts/linux_si9_root_control.py": "3aaaadfa24996e23ce53bef1a87d002a2114b31b75f7084e381dbb9bfd64d820",
+    "tests/unit/scaffold/test_linux_gate_router.py": "c00e9833a75d0c7a3082771dfda7d60703a2111857fa2380f9ea94c56a2a3656",
+    "tests/unit/scaffold/test_linux_si9_root_control.py": "af9b6195ad4a1a918a9d2cf94611cfe199a29bb93753f866a8839d3816793fca"
+  },
+  "old_whole_router": "c00e9833 BYTEEXACT V1; original316 assertions and all original function AST retained",
+  "v1_whole_new_test_assertions": "ALL13 AST nodes retained; only synthetic _report fixture schema expanded to measured new observations; all old assertion/test function AST exact",
+  "ordinary_uid_broker": "UNCHANGED b718e261",
+  "source_delta": "Only Gate.root_control_findings; control._child/run plus new private _retire; test DATA _report +new focused cases. FIFO allocation/chown/chmod/second-pipe setup now all guarded by finally. Failed close cannot bypass remaining FD and direct-child retirement; cleanup uncertainty raises/no report.",
+  "static": "Ruff4/format4/strictmypy4 GREEN",
+  "native": "UNRUN",
+  "review": "Root independent delta review PENDING; original findings not self-closed",
+  "limits": [
+    "No actual sbox execution, vault authentication, Role factory, captured CLI, production key or mount acceptance.",
+    "Clock uses stdlib native supervisor deadlines only; no product Clock authorization. No hard wall guarantee for uninterruptible kernel calls; outer official process-group timeout/cleanup remains authoritative.",
+    "Unit report/fakechild controls explicitly DATA, not native Root proof.",
+    "Native ARM initial case and original ordinary router regression scope UNRUN; no Source adoption or full acceptance."
+  ]
+}

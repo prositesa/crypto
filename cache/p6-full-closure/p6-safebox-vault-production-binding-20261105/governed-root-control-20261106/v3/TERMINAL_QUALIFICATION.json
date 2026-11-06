@@ -1,0 +1,142 @@
+{
+  "status": "QUALIFIED_BOUNDED_NATIVE_MECHANICAL_ROOT_ONLY",
+  "source_head": "3a09763d7ea7afb9e6b06dde2436e2b902191d6b",
+  "archive_sha256": "a65c4921fc2935c255d3daed9f394d8a2cd76917ea68c9ac05fa3d176a36385a",
+  "tracked_file_count": 2107,
+  "ARM_native_root": {
+    "head": "3a09763d7ea7afb9e6b06dde2436e2b902191d6b",
+    "exit": 0,
+    "source_archive_identity_held_before_after": true,
+    "qualified": true,
+    "literal_AST_preflight": true,
+    "fixed_entrypoints": [
+      "scripts/linux_gate.py",
+      "scripts/linux_si9_root_control.py"
+    ],
+    "official_summary": {
+      "machine": "aarch64",
+      "steps": {
+        "snapshot": {
+          "exit": 0,
+          "tail": "unpacked 2107 files and 0 other entries; the pack has 2107 files",
+          "files": 2107,
+          "skipped": 0
+        },
+        "root-control": {
+          "exit": 0,
+          "tail": ""
+        },
+        "snapshot-after": {
+          "exit": 0,
+          "tail": "unpacked 2107 files and 0 other entries; the pack has 2107 files",
+          "files": 2107,
+          "skipped": 0
+        }
+      },
+      "root_control": {
+        "format": "linux-gate.root-control.si9-fd3.v1",
+        "case": "si9-fd3",
+        "source": {
+          "linux_si9_root_control.py": "3aaaadfa24996e23ce53bef1a87d002a2114b31b75f7084e381dbb9bfd64d820",
+          "linux_gate.py": "4cf03430f40d582f289270ebec281fad7d23b823905416c2f3b9979b29581fd8"
+        },
+        "root_uid": [
+          0,
+          0,
+          0
+        ],
+        "python_version": "3.14.8",
+        "child": {
+          "pid": 24996,
+          "uid": [
+            1010,
+            1010,
+            1010
+          ],
+          "gid": [
+            1010,
+            1010,
+            1010
+          ],
+          "groups": [],
+          "caps": {
+            "CapInh": 0,
+            "CapPrm": 0,
+            "CapEff": 0,
+            "CapBnd": 0,
+            "CapAmb": 0
+          },
+          "nnp": 1,
+          "fd3_fifo": true,
+          "fd3_uid": 1010,
+          "fd3_gid": 1010,
+          "fd3_mode": 384,
+          "fd3_nlink": 1,
+          "kat_in_environment": false,
+          "vault_key_environment_present": false,
+          "kat_in_argv": false,
+          "kat_sha256": "e3965d1b33ffa5f6fcd8dd8c4305de643776e92ce0bb17c670efd0b08b54cad0"
+        },
+        "child_pid": 24996,
+        "wait_status": 0,
+        "reaped": true,
+        "fifo_writer_closed": true
+      },
+      "root_control_source": {
+        "linux_si9_root_control.py": "3aaaadfa24996e23ce53bef1a87d002a2114b31b75f7084e381dbb9bfd64d820",
+        "linux_gate.py": "4cf03430f40d582f289270ebec281fad7d23b823905416c2f3b9979b29581fd8"
+      },
+      "complete": true,
+      "router": {
+        "run": "/data/test-runs/P6-SI9-FD3-ROOT-R3-20261106-20261106T075950Z",
+        "stale_lock": "",
+        "swept": [],
+        "host": "root@172.31.0.3",
+        "removed": true
+      },
+      "label": "P6-SI9-FD3-ROOT-R3-20261106",
+      "head": "unknown",
+      "job": {
+        "mode": "pytest",
+        "leg": "A",
+        "args": [],
+        "floor": 15800,
+        "root_control": "si9-fd3"
+      },
+      "pack": {
+        "files": 2107,
+        "directories": 191,
+        "skipped": 0,
+        "refused": {}
+      },
+      "policy": {
+        "mode": "strict",
+        "allowed_nonwindows_skips": {}
+      },
+      "verdict": "GREEN",
+      "findings": []
+    },
+    "strict_native_control_summary": true,
+    "log_sha256": "ad358cef3743cfa272223639378629cb861e6e468f2082e76ea2094ddddcfe8a",
+    "phase_closed": false,
+    "state": "MECHANICAL_NATIVE_ROOT_ONLY"
+  },
+  "X86_new_outer": {
+    "qualified": true,
+    "outcomes": {
+      "passed": 2
+    },
+    "raw_sha256": "fdddfd4b75ebece08eb1e1ecb455c7ac23823c1582cb37d345bc4cf6597f28c8",
+    "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+  },
+  "reused_ordinary_R2": "195PASS exact two WHOLE modules on9d30a2b19/2107/a82c0; preserved, no fresh195run",
+  "root_independent_delta_review": "ec353bcfc78ac3cd5bf822ee974f010dec9507f94418a50b842b5f6f4fa06149 CLOSED0source",
+  "first_RED": "R2 exit3 missing router envelope/removedtrue/raw89e000d2 retained; no assumed inner control pass",
+  "limits": [
+    "One manual native mechanical case; no synthetic pytest passed count.",
+    "No Role/vault/bootstrap-key/production-rootfactory/mount acceptance or fullphase closure.",
+    "No PR128 full authoritative gate or final batch review/merge qualification yet.",
+    "Router released after terminal and removedtrue; no new job dispatched."
+  ]
+}

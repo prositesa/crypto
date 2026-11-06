@@ -1,0 +1,90 @@
+{
+  "state": "TERMINAL",
+  "before": [],
+  "head": "96ff33635376c4a026febe38499e16da9848e1af",
+  "archive_sha256": "108d22502f2092e17eb322b962464895704ffb56f5aaf485655e3c8cd2a7ea8c",
+  "file_count": 2116,
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "index_before": "3eb8b8ff6531b7f633df0af5d281f50599d0b4c77b32160b1e5739919a9a14c9",
+  "selectors": [
+    "tests/unit/service/test_app.py::test_actual_store_close_failure_still_retires_vault_and_preserves_all_failures"
+  ],
+  "phase_accepted": false,
+  "source_projection": "ALL committed Git blobs and ALL physical frozen/worktree bytes; .git intentionally absent in snapshot, innerheadunknown is not native Git evidence",
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "exit": 1,
+  "after": [],
+  "index_after": "3eb8b8ff6531b7f633df0af5d281f50599d0b4c77b32160b1e5739919a9a14c9",
+  "summary": {
+    "label": "P5-ENGINE-CLEANUP-CAUSAL2-96FF33-X86",
+    "head": "unknown",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-A failed with exit 1",
+      "step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+      "failed: tests/unit/service/test_app.py::test_actual_store_close_failure_still_retires_vault_and_preserves_all_failures[False]",
+      "failed: tests/unit/service/test_app.py::test_actual_store_close_failure_still_retires_vault_and_preserves_all_failures[True]"
+    ],
+    "started_utc": "2026-11-06T08:12:32.552320+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 160772,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 31.4,
+        "tail": "{\"files\": 2116, \"directories\": 191, \"skipped\": 0}",
+        "files": 2116,
+        "directories": 191,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 3.5,
+        "tail": ""
+      },
+      "pytest-A": {
+        "exit": 1,
+        "seconds": 9.9,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 2
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/service/test_app.py::test_actual_store_close_failure_still_retires_vault_and_preserves_all_failures[False]",
+              "kind": "failed",
+              "fingerprint": "466ab31062a193e1380bdb021b4c6213b8059b5f92c4a3fad8c22d8f80ebd3dc",
+              "lines": [
+                "E       AssertionError: assert ['store.close'] == ['store.close', 'vault.close']",
+                "E",
+                "E         Right contains one more item: 'vault.close'",
+                "E",
+                "E         Full diff:",
+                "E           [",
+                "E               'store.close',",
+                "E         -     'vault.close',",
+                "E           ]"
+              ]
+            },
+            {
+              "id": "tests/unit/service/test_app.py::test_actual_store_close_failure_still_retires_vault_and_preserves_all_failures[True]",
+              "kind": "failed",
+              "fingerprint": "2c6da12368ee8551e7f6bfe78d191d6c8151304409755b5eb82bae2c6a5a11cd",
+              "lines": [
+                "E       OSError: injected post-close failure"
+              ]
+            }
+          ],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "log_sha256": "a52940b025b786edc52fa62e3120f474fc2adfb679995fda78def400d5f52f1d",
+  "qualified": false
+}

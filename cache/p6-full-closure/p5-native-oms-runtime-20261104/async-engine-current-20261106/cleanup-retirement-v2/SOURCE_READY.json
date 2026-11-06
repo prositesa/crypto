@@ -1,0 +1,13 @@
+{
+  "status": "CACHE_SOURCE_READY_NATIVE_UNRUN_NOT_ADOPTED",
+  "base": "2bfe17b57",
+  "finding": "Root7753 ResourceClose independent cleanup",
+  "original_test_AST_exact": 16,
+  "new_cases": 2,
+  "sha256": {
+    "src/trader/sys/service/app.py": "68bd0f3855951e27f65e5c78978f71a66aa8ea08cc0c7a7eed79d60f5ac3e056",
+    "tests/unit/service/test_app.py": "47e1990e6f97ee47bf94c3ba0f8fcfac05b43e528f033a9d2dd28c95e8161741"
+  },
+  "static": "logical-pathRuff2+shadowmypy2GREEN; prior failures preserved",
+  "selector": "tests/unit/service/test_app.py::test_actual_store_close_failure_still_retires_vault_and_preserves_all_failures"
+}

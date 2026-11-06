@@ -1,0 +1,1570 @@
+diff --git a/docs/spec/readme-answers.md b/docs/spec/readme-answers.md
+index ce3d7f726..4e635b67c 100644
+--- a/docs/spec/readme-answers.md
++++ b/docs/spec/readme-answers.md
+@@ -1643,6 +1643,12 @@ The user to Claude 85437152: «شوف طلبات كيمي المفتوحه خل
+ 
+ The user to Claude 85437152: «علم كوديكس يقراها لابد نقفل خمسه وسته اليوم». Phases 5 and 6 are to be closed today. Claude and Codex 01a187fc work in parallel by disjoint file leases claimed on the HANDOFF board; Codex reads Claude's Now entries (reviews, defects, claims) and acts on them. Closing still means the full scope, the authoritative gates on x86 and the router, mutations, the integrated review, verified merges and the required deployment; no gate is waived to meet the day.
+ 
++## 2026-11-01 — Resume the saved independent logical scope after the usage window
++
++At 01:19 Riyadh time the user asked Kimi Code to continue the same saved session and branches after the five-hour usage stop. Continue the CODE_TEXT claim `972dbffa` or the current independent part after checking HANDOFF, plans/amendments and ownership: Phase 17 fixtures/contracts and logical gates, then Phase 19/20 models, then Phase 18 registration/monitoring only. Preserve completed work and qualified GREEN checks; claim exclusive files, implement, test and document each missing part, then continue to the next.
++
++No Phase 5/6, B10/SI5 or 11–16 files, real runtime, router, LIVE, deployment or full-phase acceptance claim is authorized. Do not purchase usage, switch accounts or create another follow-up schedule. If the provider limit persists, record its time and save the state without retrying around it.
++
+ ## 2026-11-05 — Router deployment and phase-closure approval delegated to the assistants
+ 
+ Told that the remaining user-only steps for phases 5 and 6 include the deployment approvals on the router and the
+diff --git a/src/trader/sys/power/boot.py b/src/trader/sys/power/boot.py
+index 7ebf5764d..60a66b559 100644
+--- a/src/trader/sys/power/boot.py
++++ b/src/trader/sys/power/boot.py
+@@ -16,7 +16,8 @@ def valid_boot_id(value: object) -> str:
+ 
+ 
+ def read_boot_id(path: Path = BOOT_ID_PATH) -> str:
+-    payload = path.read_bytes()
++    with path.open("rb") as stream:
++        payload = stream.read(MAX_BOOT_ID_BYTES + 1)
+     if len(payload) > MAX_BOOT_ID_BYTES:
+         raise ValueError("boot id exceeds the size bound")
+     try:
+diff --git a/src/trader/sys/power/heartbeat.py b/src/trader/sys/power/heartbeat.py
+index b177c9610..7b8e77d5c 100644
+--- a/src/trader/sys/power/heartbeat.py
++++ b/src/trader/sys/power/heartbeat.py
+@@ -11,7 +11,8 @@ ALIVE_NAME: Final = "core.alive"
+ MAX_ALIVE_BYTES: Final = 16 * 1024
+ _READ_CHUNK: Final = 4096
+ _DIRECTORY_FLAGS: Final = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+-_READ_FLAGS: Final = os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC
++_READ_FLAGS: Final = os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK
++"""O_NONBLOCK: a FIFO in place of the record must be refused, never waited on."""
+ _FILE_MODE: Final = 0o600
+ 
+ 
+diff --git a/src/trader_domain/admin_wire.py b/src/trader_domain/admin_wire.py
+index 695356086..a88f12b06 100644
+--- a/src/trader_domain/admin_wire.py
++++ b/src/trader_domain/admin_wire.py
+@@ -11,7 +11,8 @@ risk.resume of HUMAN-only trips to that page; core's AdminApi refuses them with
+ ``EDIT_ON_SAFE_BOX_PAGE``. No verb exists for margin type, leverage, position or asset mode,
+ transfers, credentials, configuration other than limits, or any AI path; no verb returns secret
+ material, a signature, signed bytes or a listenKey (AMENDMENT 5 section 8). The MV22 venue.*
+-verbs join this table with MV22; Phase 17 FN0 adds its own verbs later (kimi/p17-portal-view).
++verbs join this table with MV22. Phase 17 FN0 pins its own verbs at the end of this module
++(``PORTAL_VERB_SPECS``, P17 PLAN 4.4); core.sock serves none of them until its handler task lands.
+ 
+ Read replies carry ``rows``: each row an ordered tuple of (field, value) pairs whose values are
+ closed scalars (text, integer, boolean or null; decimals travel as text). AdminApi maps the
+@@ -425,3 +426,182 @@ def peer_may(verb: AdminVerb, uid: int) -> bool:
+     """The 4.3 peer matrix by SO_PEERCRED uid; the trader uid 1000 is never a peer."""
+     rule = VERB_RULES.get(verb)
+     return rule is not None and uid != TRADER_UID and uid in rule.peers
++
++
++# Phase 17 FN0 (P17 PLAN 4.4): declarative permission pins of the portal verbs; no handlers or
++# payload schemas yet. Complex manual-order payload schemas need their own producer contracts and
++# are not invented here. These verbs are disjoint from AdminVerb, so rule_of and peer_may refuse
++# them.
++
++
++class PortalVerb(StrEnum):
++    MARKET_WATCH = "market.watch"
++    MARKET_UNWATCH = "market.unwatch"
++    MARKET_CANDLES = "market.candles"
++    ACCOUNT_INCOME = "account.income"
++    ACCOUNT_EQUITY_SERIES = "account.equity_series"
++    SETTINGS_VIEW = "settings.view"
++    ARCHIVE_STATUS = "archive.status"
++    TAPE_STATUS = "tape.status"
++    LIVE_LADDER_FREEZE = "live.ladder.freeze"
++    LIVE_LADDER_STEP_DOWN = "live.ladder.step_down"
++    LIVE_LADDER_UNFREEZE = "live.ladder.unfreeze"
++    ORDERS_MANUAL_PREVIEW = "orders.manual.preview"
++    ORDERS_MANUAL_SUBMIT = "orders.manual.submit"
++    ORDERS_MANUAL_AMEND = "orders.manual.amend"
++    ORDERS_MANUAL_CANCEL = "orders.manual.cancel"
++    ORDERS_MANUAL_CLOSE = "orders.manual.close"
++    ORDERS_MANUAL_PROTECT = "orders.manual.protect"
++    FASTPATH_OFF = "fastpath.off"
++    FASTPATH_ON = "fastpath.on"
++    NOTIFY_LIST = "notify.list"
++    NOTIFY_ACK = "notify.ack"
++    NOTIFY_TEST = "notify.test"
++    SETTINGS_SET = "settings.set"
++    SECURITY_STATUS = "security.status"
++    AUDIT_TAIL = "audit.tail"
++    AUDIT_VERIFY = "audit.verify"
++    RELEASE_STATUS = "release.status"
++    GUARD_STATUS = "guard.status"
++    OUTAGE_LIST = "outage.list"
++    DRILLS_STATUS = "drills.status"
++    SYSTEM_RELEASE_ACTIVATE = "system.release.activate"
++    SYSTEM_RELEASE_ROLLBACK = "system.release.rollback"
++    BACKUP_EXPORT = "backup.export"
++    WIZARD_STATUS = "wizard.status"
++
++
++class PortalConfirmation(StrEnum):
++    NONE = "none"
++    ONE_CLICK = "one click"
++    ONE = "one"
++    TYPED = "typed"
++    CONFIRMATION_SHEET = "confirmation sheet"
++    TIGHTEN_ONE_LOOSEN_TYPED = "tighten one; loosen typed"
++    TYPED_VERSION = "typed version string"
++
++
++PORTAL_PEERS: Final = frozenset({ROOT_UID, PORTAL_UID, DEPLOY_UID})
++PORTAL_KINDS: Final = frozenset(
++    {
++        "lease (at most 2 symbols, 60 s)",
++        "read, DATA lane, capped",
++        "read",
++        "read (dry_run, no reservation)",
++        "read (sealed)",
++        "risk-reducing",
++        "authority",
++        "manual trade (full chain)",
++        "ack",
++        "admin",
++    }
++)
++
++
++@dataclass(frozen=True, slots=True)
++class PortalVerbSpec:
++    kind: str
++    peers: frozenset[int]
++    confirmation: PortalConfirmation
++
++    def __post_init__(self) -> None:
++        if type(self.kind) is not str or self.kind not in PORTAL_KINDS:
++            raise ValueError("an exact plan verb kind is required")
++        if type(self.peers) is not frozenset or not self.peers:
++            raise TypeError("a non-empty frozenset of peer UIDs is required")
++        if any(type(peer) is not int or peer not in PORTAL_PEERS for peer in self.peers):
++            raise ValueError("only the plan's root, portal and tape peer UIDs are admitted")
++        if type(self.confirmation) is not PortalConfirmation:
++            raise TypeError("a native confirmation kind is required")
++
++
++def _portal_row(
++    kind: str, peers: tuple[int, ...], confirmation: PortalConfirmation
++) -> PortalVerbSpec:
++    return PortalVerbSpec(kind, frozenset(peers), confirmation)
++
++
++PORTAL_VERB_SPECS: Final = MappingProxyType(
++    {
++        PortalVerb.MARKET_WATCH: _portal_row(
++            "lease (at most 2 symbols, 60 s)", (1002,), PortalConfirmation.NONE
++        ),
++        PortalVerb.MARKET_UNWATCH: _portal_row(
++            "lease (at most 2 symbols, 60 s)", (1002,), PortalConfirmation.NONE
++        ),
++        PortalVerb.MARKET_CANDLES: _portal_row(
++            "read, DATA lane, capped", (1002,), PortalConfirmation.NONE
++        ),
++        PortalVerb.ACCOUNT_INCOME: _portal_row("read", (0, 1002), PortalConfirmation.NONE),
++        PortalVerb.ACCOUNT_EQUITY_SERIES: _portal_row("read", (0, 1002), PortalConfirmation.NONE),
++        PortalVerb.SETTINGS_VIEW: _portal_row("read", (0, 1002), PortalConfirmation.NONE),
++        PortalVerb.ARCHIVE_STATUS: _portal_row("read", (0, 1002, 1003), PortalConfirmation.NONE),
++        PortalVerb.TAPE_STATUS: _portal_row("read", (0, 1002, 1003), PortalConfirmation.NONE),
++        PortalVerb.LIVE_LADDER_FREEZE: _portal_row(
++            "risk-reducing", (0, 1002, 1003), PortalConfirmation.ONE_CLICK
++        ),
++        PortalVerb.LIVE_LADDER_STEP_DOWN: _portal_row(
++            "risk-reducing", (0, 1002), PortalConfirmation.ONE
++        ),
++        PortalVerb.LIVE_LADDER_UNFREEZE: _portal_row(
++            "authority", (0, 1002), PortalConfirmation.TYPED
++        ),
++        PortalVerb.ORDERS_MANUAL_PREVIEW: _portal_row(
++            "read (dry_run, no reservation)", (1002,), PortalConfirmation.NONE
++        ),
++        PortalVerb.ORDERS_MANUAL_SUBMIT: _portal_row(
++            "manual trade (full chain)", (1002,), PortalConfirmation.CONFIRMATION_SHEET
++        ),
++        PortalVerb.ORDERS_MANUAL_AMEND: _portal_row(
++            "manual trade (full chain)", (1002,), PortalConfirmation.CONFIRMATION_SHEET
++        ),
++        PortalVerb.ORDERS_MANUAL_CANCEL: _portal_row(
++            "risk-reducing", (1002,), PortalConfirmation.ONE
++        ),
++        PortalVerb.ORDERS_MANUAL_CLOSE: _portal_row(
++            "risk-reducing", (0, 1002), PortalConfirmation.ONE
++        ),
++        PortalVerb.ORDERS_MANUAL_PROTECT: _portal_row(
++            "risk-reducing", (1002,), PortalConfirmation.ONE
++        ),
++        PortalVerb.FASTPATH_OFF: _portal_row(
++            "risk-reducing", (0, 1002, 1003), PortalConfirmation.ONE_CLICK
++        ),
++        PortalVerb.FASTPATH_ON: _portal_row("authority", (0, 1002), PortalConfirmation.TYPED),
++        PortalVerb.NOTIFY_LIST: _portal_row("read", (1002,), PortalConfirmation.NONE),
++        PortalVerb.NOTIFY_ACK: _portal_row("ack", (1002,), PortalConfirmation.NONE),
++        PortalVerb.NOTIFY_TEST: _portal_row("admin", (1002,), PortalConfirmation.ONE),
++        PortalVerb.SETTINGS_SET: _portal_row(
++            "admin", (0, 1002), PortalConfirmation.TIGHTEN_ONE_LOOSEN_TYPED
++        ),
++        PortalVerb.SECURITY_STATUS: _portal_row("read", (0, 1002), PortalConfirmation.NONE),
++        PortalVerb.AUDIT_TAIL: _portal_row("read", (0, 1002), PortalConfirmation.NONE),
++        PortalVerb.AUDIT_VERIFY: _portal_row("read", (0, 1002), PortalConfirmation.NONE),
++        PortalVerb.RELEASE_STATUS: _portal_row("read", (0, 1002, 1003), PortalConfirmation.NONE),
++        PortalVerb.GUARD_STATUS: _portal_row("read", (0, 1002, 1003), PortalConfirmation.NONE),
++        PortalVerb.OUTAGE_LIST: _portal_row("read", (0, 1002, 1003), PortalConfirmation.NONE),
++        PortalVerb.DRILLS_STATUS: _portal_row("read", (0, 1002, 1003), PortalConfirmation.NONE),
++        PortalVerb.SYSTEM_RELEASE_ACTIVATE: _portal_row(
++            "authority", (1002,), PortalConfirmation.TYPED_VERSION
++        ),
++        PortalVerb.SYSTEM_RELEASE_ROLLBACK: _portal_row(
++            "authority", (1002,), PortalConfirmation.TYPED_VERSION
++        ),
++        PortalVerb.BACKUP_EXPORT: _portal_row("read (sealed)", (1002,), PortalConfirmation.ONE),
++        PortalVerb.WIZARD_STATUS: _portal_row("read", (0, 1002), PortalConfirmation.NONE),
++    }
++)
++
++SETTINGS_SET_NAMESPACES: Final = frozenset(
++    {"notify.", "ui.", "bench.", "runtime.dash.sse.", "runtime.dash.stale_ms."}
++)
++FORBIDDEN_SETTINGS_NAMESPACES: Final = frozenset(
++    {"risk.limits.", "learn.", "brain.", "phase.", "sec.", "exec.", "protect.", "promo."}
++)
++
++
++def require_settings_namespace(namespace: str) -> str:
++    """Return an allowed settings prefix, never a broader write authority."""
++    if type(namespace) is not str or namespace not in SETTINGS_SET_NAMESPACES:
++        raise ValueError("settings namespace is outside the FN0 pin")
++    return namespace
+diff --git a/src/trader_domain/guard_view.py b/src/trader_domain/guard_view.py
+new file mode 100644
+index 000000000..f9de028d3
+--- /dev/null
++++ b/src/trader_domain/guard_view.py
+@@ -0,0 +1,273 @@
++"""Typed protection evidence for the portal's router-down view; no runtime I/O.
++
++Owner document: .cache/p17-design/PLAN.md FN0 and FN28 (the "if the router dies now" table:
++per position the symbol, size, entry, mark and liquidation price, the exchange-side stop,
++take-profit and trailing order ids and prices, VERIFIED with its age, or a red NOT
++protected), C19 (the same table in the recovery and daily e-mails), law 6 (never a paper
++figure as his money; every number carries its age), P17 AMENDMENT 2 (FN28 is per venue) and
++the coordination packet's common fields (venue/product/account/mode, Decimal amount and unit).
++
++Every sequence is a native tuple, so a view stays exactly as validated. A verification time
++(UTC nanoseconds) is never later than the millisecond of its own row's ``as_of_ms``.
++
++A row is one LIVE position (``RiskBook.LIVE``; any other book is refused, so a paper or
++simulated position can never appear as exchange-protected money). Its venue, product and
++account are its ``InstrumentKey`` (the listing segment, and ``instrument.venue``, the account
++identity); its signed size is in the segment's own ``QuantityUnit`` (``size_unit``). Each
++protective order is a ``ProtectiveLeg`` with its own kind, order id, price and verification.
++The state follows from the legs and cannot disagree with them:
++
++* VERIFIED: at least one STOP leg, and every leg verified.
++* PENDING: at least one STOP leg, and at least one leg not verified yet.
++* MISSING: no STOP leg (NOT protected), with a reason. Take-profit or trailing legs that do
++  exist are still listed: they are facts, but they do not protect the position.
++* UNKNOWN: the protection could not be read, with a reason; no leg may claim a verification.
++
++Ages are worst-case. A row's ``protection_verified_ns`` is its OLDEST leg verification. The
++view's ``freshness`` follows its OLDEST row read, and its ``protection_verified_ns`` is the
++oldest verification among the open positions, only while every position is VERIFIED. That is
++not the core heartbeat's ``last_protect_verified_ns`` (P5 HO19-01), which is a separate fact.
++
++Columns FN28 must still add (not in this L0 slice): the trailing stop's callback rate; the
++source of the liquidation price (the exchange's position read or a computed estimate,
++VERIFICATION P17-34); the page header facts (core state, heartbeat age, LIVE state with its
++reason, last restart class); the fixed Arabic texts and the per-venue grouping of the page.
++"""
++
++from dataclasses import dataclass
++from decimal import Decimal
++from enum import StrEnum
++from typing import Final
++
++from trader_domain.contract_family import QuantityUnit, quantity_unit_of
++from trader_domain.portal_view import AgeState
++from trader_domain.risk_intent import RiskBook
++from trader_domain.venues import InstrumentKey, VenueId
++
++_NS_PER_MS: Final = 1_000_000
++
++
++class ProtectionState(StrEnum):
++    VERIFIED = "VERIFIED"
++    PENDING = "PENDING"
++    MISSING = "MISSING"
++    UNKNOWN = "UNKNOWN"
++
++
++class ProtectiveKind(StrEnum):
++    """The kind of one exchange-side protective order."""
++
++    STOP = "STOP"
++    TAKE_PROFIT = "TAKE_PROFIT"
++    TRAILING = "TRAILING"
++
++
++def _positive_decimal(value: object, name: str) -> Decimal:
++    if type(value) is not Decimal or not value.is_finite() or value <= 0:
++        raise ValueError(f"{name} must be a positive finite Decimal")
++    return value
++
++
++def _time(value: object, name: str) -> int:
++    if type(value) is not int or value < 0:
++        raise ValueError(f"{name} must be a non-negative integer timestamp")
++    return value
++
++
++def _text(value: object, name: str, *, required: bool = False) -> str | None:
++    if value is None and not required:
++        return None
++    if type(value) is not str or not value.strip():
++        raise ValueError(f"{name} must be non-empty text")
++    return value
++
++
++def _native_tuple(value: object, name: str) -> None:
++    if type(value) is not tuple:
++        raise TypeError(f"{name} must be a native tuple")
++
++
++def _age(ns: int | None, now_ms: int, stale_ms: int) -> AgeState | None:
++    return None if ns is None else AgeState.of(ns // _NS_PER_MS, now_ms, stale_ms)
++
++
++@dataclass(frozen=True, slots=True)
++class ProtectiveLeg:
++    """One exchange-side protective order of a position, as read from the venue.
++
++    ``price`` is the trigger price; a TRAILING leg may have none (a trailing stop without an
++    activation price follows the market). ``verified_at_utc_ns`` is when this order was last
++    read back from the venue, or ``None`` while it is not verified.
++    """
++
++    kind: ProtectiveKind
++    exchange_order_id: str
++    price: Decimal | None
++    verified_at_utc_ns: int | None = None
++
++    def __post_init__(self) -> None:
++        if type(self.kind) is not ProtectiveKind:
++            raise TypeError("a native protective order kind is required")
++        _text(self.exchange_order_id, "exchange_order_id", required=True)
++        if self.price is not None:
++            _positive_decimal(self.price, "protective order price")
++        elif self.kind is not ProtectiveKind.TRAILING:
++            raise ValueError("a stop or take-profit order requires its price")
++        if self.verified_at_utc_ns is not None:
++            _time(self.verified_at_utc_ns, "verified_at_utc_ns")
++
++    @property
++    def verified(self) -> bool:
++        return self.verified_at_utc_ns is not None
++
++
++@dataclass(frozen=True, slots=True)
++class ProtectionView:
++    """One LIVE position and its exchange-side protection at ``as_of_ms``.
++
++    ``size`` is signed (LONG positive, SHORT negative) and never zero, in ``size_unit``.
++    ``liquidation_price`` is ``None`` only with a ``liquidation_reason`` (shown as a dash).
++    """
++
++    instrument: InstrumentKey
++    mode: RiskBook
++    state: ProtectionState
++    as_of_ms: int
++    source_version: str
++    size: Decimal
++    entry_price: Decimal
++    mark_price: Decimal
++    liquidation_price: Decimal | None = None
++    liquidation_reason: str | None = None
++    legs: tuple[ProtectiveLeg, ...] = ()
++    reason: str | None = None
++
++    def __post_init__(self) -> None:
++        if type(self.instrument) is not InstrumentKey:
++            raise TypeError("a native instrument key is required")
++        if type(self.mode) is not RiskBook:
++            raise TypeError("a native risk book is required")
++        if self.mode is not RiskBook.LIVE:
++            raise ValueError("the router-down view holds LIVE positions only")
++        if type(self.state) is not ProtectionState:
++            raise TypeError("a native protection state is required")
++        _time(self.as_of_ms, "as_of_ms")
++        _text(self.source_version, "source_version", required=True)
++        size: object = self.size
++        if type(size) is not Decimal or not size.is_finite() or size.is_zero():
++            raise ValueError("size must be a non-zero finite Decimal")
++        _positive_decimal(self.entry_price, "entry_price")
++        _positive_decimal(self.mark_price, "mark_price")
++        if self.liquidation_price is None:
++            if self.liquidation_reason is None:
++                raise ValueError("a missing liquidation price needs its reason")
++            _text(self.liquidation_reason, "liquidation_reason")
++        else:
++            _positive_decimal(self.liquidation_price, "liquidation_price")
++            if self.liquidation_reason is not None:
++                raise ValueError("a liquidation price carries no missing reason")
++        if self.reason is not None:
++            _text(self.reason, "reason")
++        self._check_legs()
++        self._check_state()
++
++    def _check_legs(self) -> None:
++        _native_tuple(self.legs, "legs")
++        if any(type(leg) is not ProtectiveLeg for leg in self.legs):
++            raise TypeError("every protective order must be a ProtectiveLeg")
++        ids = [leg.exchange_order_id for leg in self.legs]
++        if len(set(ids)) != len(ids):
++            raise ValueError("duplicate protective order ids")
++        for leg in self.legs:
++            verified_at = leg.verified_at_utc_ns
++            if verified_at is not None and verified_at // _NS_PER_MS > self.as_of_ms:
++                raise ValueError("a protection verification is later than its fact")
++
++    def _check_state(self) -> None:
++        has_stop = any(leg.kind is ProtectiveKind.STOP for leg in self.legs)
++        all_verified = all(leg.verified for leg in self.legs)
++        if self.state is ProtectionState.VERIFIED and not (has_stop and all_verified):
++            raise ValueError("verified protection requires a stop and every order verified")
++        if self.state is ProtectionState.PENDING and not (has_stop and not all_verified):
++            raise ValueError("pending protection requires a stop and an unverified order")
++        if self.state is ProtectionState.MISSING and (self.reason is None or has_stop):
++            raise ValueError("missing protection needs a reason and no stop order")
++        if self.state is ProtectionState.UNKNOWN and (
++            self.reason is None or any(leg.verified for leg in self.legs)
++        ):
++            raise ValueError("unknown protection needs a reason and no verified order")
++
++    @property
++    def venue(self) -> VenueId:
++        """The account this position is held on (the venue of its listing segment)."""
++        return self.instrument.venue
++
++    @property
++    def size_unit(self) -> QuantityUnit:
++        """What one unit of ``size`` is on this position's listing segment."""
++        return quantity_unit_of(self.instrument.segment)
++
++    @property
++    def protection_verified_ns(self) -> int | None:
++        """The OLDEST leg verification of a VERIFIED row; ``None`` for every other state."""
++        if self.state is not ProtectionState.VERIFIED:
++            return None
++        return min(ns for leg in self.legs if (ns := leg.verified_at_utc_ns) is not None)
++
++    def freshness(self, now_ms: int, stale_ms: int) -> AgeState:
++        """The age of this row's read."""
++        return AgeState.of(self.as_of_ms, now_ms, stale_ms)
++
++    def verification_age(self, now_ms: int, stale_ms: int) -> AgeState | None:
++        """The age of the oldest verification, or ``None`` when the row is not VERIFIED."""
++        return _age(self.protection_verified_ns, now_ms, stale_ms)
++
++
++@dataclass(frozen=True, slots=True)
++class RouterDownView:
++    """Every open LIVE position and its protection; every total is the worst case."""
++
++    rows: tuple[ProtectionView, ...]
++    as_of_ms: int
++    source_version: str
++
++    def __post_init__(self) -> None:
++        _time(self.as_of_ms, "as_of_ms")
++        _text(self.source_version, "source_version", required=True)
++        _native_tuple(self.rows, "rows")
++        if any(type(row) is not ProtectionView for row in self.rows):
++            raise TypeError("every router-down row must be a ProtectionView")
++        instruments = [row.instrument for row in self.rows]
++        if len(set(instruments)) != len(instruments):
++            raise ValueError("duplicate instrument protection rows")
++        if any(row.as_of_ms > self.as_of_ms for row in self.rows):
++            raise ValueError("a protection fact is later than its view")
++
++    @property
++    def verified_count(self) -> int:
++        return sum(row.state is ProtectionState.VERIFIED for row in self.rows)
++
++    @property
++    def unprotected_count(self) -> int:
++        """Positions that are not VERIFIED (PENDING, MISSING or UNKNOWN)."""
++        return len(self.rows) - self.verified_count
++
++    @property
++    def oldest_as_of_ms(self) -> int:
++        """The oldest row read, or the view's own read when no position is open."""
++        return min((row.as_of_ms for row in self.rows), default=self.as_of_ms)
++
++    @property
++    def protection_verified_ns(self) -> int | None:
++        """The oldest verification among the open positions, only if every one is VERIFIED."""
++        if not self.rows or self.unprotected_count:
++            return None
++        return min(ns for row in self.rows if (ns := row.protection_verified_ns) is not None)
++
++    def freshness(self, now_ms: int, stale_ms: int) -> AgeState:
++        """The age of the OLDEST row read, so one old row makes the whole view stale."""
++        return AgeState.of(self.oldest_as_of_ms, now_ms, stale_ms)
++
++    def verification_age(self, now_ms: int, stale_ms: int) -> AgeState | None:
++        """The age of ``protection_verified_ns``, or ``None`` when it does not exist."""
++        return _age(self.protection_verified_ns, now_ms, stale_ms)
+diff --git a/src/trader_domain/notify_model.py b/src/trader_domain/notify_model.py
+new file mode 100644
+index 000000000..f36ff462d
+--- /dev/null
++++ b/src/trader_domain/notify_model.py
+@@ -0,0 +1,240 @@
++"""Pure notification display decisions for FN0/FN12; no delivery or runtime I/O."""
++
++import re
++from collections.abc import Mapping
++from dataclasses import dataclass
++from decimal import Decimal
++from enum import StrEnum
++from types import MappingProxyType
++from typing import Final
++
++
++class EventKind(StrEnum):
++    HUMAN_STOP = "HUMAN_STOP"
++    BRAINS_DOWN = "BRAINS_DOWN"
++    EXCHANGE_KEY_INVALID = "EXCHANGE_KEY_INVALID"
++    RECOVERY_FAILED = "RECOVERY_FAILED"
++    UNPROTECTED_POSITION = "UNPROTECTED_POSITION"
++    DISK_LOW = "DISK_LOW"
++    BRAIN_SIGN_IN_REQUIRED = "BRAIN_SIGN_IN_REQUIRED"
++    LARGE_LOSS = "LARGE_LOSS"
++    LARGE_PROFIT = "LARGE_PROFIT"
++    EMERGENCY_STOP = "EMERGENCY_STOP"
++    RISK_ALERT = "RISK_ALERT"
++    EXCHANGE_ERROR = "EXCHANGE_ERROR"
++    PROVIDER_FAILURE = "PROVIDER_FAILURE"
++    LADDER_STEP = "LADDER_STEP"
++    AUTOMATIC_RESUME = "AUTOMATIC_RESUME"
++    STRATEGY_PROMOTION = "STRATEGY_PROMOTION"
++    RECOVERY_DONE = "RECOVERY_DONE"
++    UPDATE_RESULT = "UPDATE_RESULT"
++    KEY_COUNTDOWN = "KEY_COUNTDOWN"
++    TRADE_SUMMARY = "TRADE_SUMMARY"
++    DAILY_SUMMARY = "DAILY_SUMMARY"
++    WEEKLY_SUMMARY = "WEEKLY_SUMMARY"
++    TEST = "TEST"
++
++
++class Urgency(StrEnum):
++    URGENT = "URGENT"
++    IMMEDIATE = "IMMEDIATE"
++    KEY_COUNTDOWN = "KEY_COUNTDOWN"
++    SUMMARY = "SUMMARY"
++    TEST = "TEST"
++
++
++@dataclass(frozen=True, slots=True)
++class EventRule:
++    urgency: Urgency
++    template_id: str
++
++    def __post_init__(self) -> None:
++        if type(self.urgency) is not Urgency:
++            raise TypeError("a native notification urgency is required")
++        if type(self.template_id) is not str or _TEMPLATE_ID.fullmatch(self.template_id) is None:
++            raise ValueError("a fixed notification template id is required")
++
++
++_URGENT_EVENTS: Final = frozenset(
++    {
++        EventKind.HUMAN_STOP,
++        EventKind.BRAINS_DOWN,
++        EventKind.EXCHANGE_KEY_INVALID,
++        EventKind.RECOVERY_FAILED,
++        EventKind.UNPROTECTED_POSITION,
++        EventKind.DISK_LOW,
++    }
++)
++_SUMMARY_EVENTS: Final = frozenset(
++    {EventKind.TRADE_SUMMARY, EventKind.DAILY_SUMMARY, EventKind.WEEKLY_SUMMARY}
++)
++_TEMPLATE_ID: Final = re.compile(r"notify\.[a-z0-9_]{1,64}\.ar")
++
++
++def _urgency(event: EventKind) -> Urgency:
++    if event in _URGENT_EVENTS:
++        return Urgency.URGENT
++    if event is EventKind.KEY_COUNTDOWN:
++        return Urgency.KEY_COUNTDOWN
++    if event in _SUMMARY_EVENTS:
++        return Urgency.SUMMARY
++    if event is EventKind.TEST:
++        return Urgency.TEST
++    return Urgency.IMMEDIATE
++
++
++EVENT_RULES: Final = MappingProxyType(
++    {event: EventRule(_urgency(event), f"notify.{event.value.lower()}.ar") for event in EventKind}
++)
++
++
++def _event(value: object) -> EventKind:
++    if type(value) is not EventKind:
++        raise TypeError("a native notification EventKind is required")
++    return value
++
++
++def rule_for(event: EventKind) -> EventRule:
++    return EVENT_RULES[_event(event)]
++
++
++def _integer(value: object, name: str, *, positive: bool = False) -> int:
++    if type(value) is not int or value < 0 or (positive and value == 0):
++        suffix = ", above zero" if positive else ""
++        raise ValueError(f"{name} must be a non-negative integer" + suffix)
++    return value
++
++
++def repeat_due(
++    event: EventKind,
++    *,
++    condition_active: bool,
++    elapsed_ns: int,
++    repeat_interval_ns: int,
++) -> bool:
++    """Only an active URGENT condition repeats, at or after the supplied boundary."""
++    kind = _event(event)
++    if type(condition_active) is not bool:
++        raise TypeError("condition_active must be a native bool")
++    elapsed = _integer(elapsed_ns, "elapsed_ns")
++    interval = _integer(repeat_interval_ns, "repeat_interval_ns", positive=True)
++    return kind in _URGENT_EVENTS and condition_active and elapsed >= interval
++
++
++def coalesce(
++    event: EventKind,
++    *,
++    previous_utc_ns: int | None,
++    occurred_utc_ns: int,
++    window_ns: int,
++) -> bool:
++    """Coalesce only trade summaries wholly inside their supplied time window."""
++    kind = _event(event)
++    occurred = _integer(occurred_utc_ns, "occurred_utc_ns")
++    window = _integer(window_ns, "window_ns", positive=True)
++    if previous_utc_ns is None:
++        return False
++    previous = _integer(previous_utc_ns, "previous_utc_ns")
++    if occurred < previous:
++        raise ValueError("a notification cannot precede its previous occurrence")
++    return kind is EventKind.TRADE_SUMMARY and occurred - previous < window
++
++
++def delivery_key(event: EventKind, identity: str) -> str:
++    """A bounded dedupe key; the caller supplies an event, threshold or window identity."""
++    kind = _event(event)
++    if type(identity) is not str or _IDENTITY.fullmatch(identity) is None:
++        raise ValueError("a bounded notification identity is required")
++    return f"{kind.value}:{identity}"
++
++
++def key_countdown_due(days_remaining: int, *, already_sent: bool) -> bool:
++    """The plan's countdown only; the actual expiry evidence is an upstream input."""
++    days = _integer(days_remaining, "days_remaining")
++    if type(already_sent) is not bool:
++        raise TypeError("already_sent must be a native bool")
++    return days in KEY_COUNTDOWN_DAYS and not already_sent
++
++
++KEY_COUNTDOWN_DAYS: Final = frozenset({30, 14, 7, 3, 1})
++MONEY_FIELDS: Final = frozenset(
++    {
++        "gross_pnl",
++        "commission",
++        "funding",
++        "slippage",
++        "net_pnl",
++        "roe_r",
++        "mark_price",
++        "stop_price",
++        "take_profit_prices",
++        "quantity",
++        "initial_margin",
++        "notional",
++        "risk_at_entry",
++    }
++)
++_INTEGER_FIELDS: Final = frozenset(
++    {"occurred_utc_ns", "days_remaining", "trade_count", "alert_count"}
++)
++_IDENTITY_FIELDS: Final = frozenset(
++    {
++        "event_id",
++        "outage_id",
++        "strategy_id",
++        "release_version",
++        "ladder_step",
++        "provider",
++        "status",
++        "reason_code",
++        "brain_state",
++        "recovery_state",
++        "protection_state",
++        "update_result",
++        "symbol",
++    }
++)
++SAFE_FIELDS: Final = MONEY_FIELDS | _INTEGER_FIELDS | _IDENTITY_FIELDS | {"disk_free_gib"}
++_IDENTITY: Final = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}")
++
++
++def _finite(value: object, name: str, *, non_negative: bool = False) -> Decimal:
++    if type(value) is not Decimal or not value.is_finite():
++        raise ValueError(f"{name} must be a native finite Decimal")
++    if non_negative and value < 0:
++        raise ValueError(f"{name} must not be negative")
++    return value
++
++
++def _field_value(name: str, value: object) -> object:
++    if name in _INTEGER_FIELDS:
++        return _integer(value, name)
++    if name in _IDENTITY_FIELDS:
++        if type(value) is not str or _IDENTITY.fullmatch(value) is None:
++            raise ValueError(f"{name} must be a bounded identity, never free text")
++        return value
++    if name == "disk_free_gib":
++        return _finite(value, name, non_negative=True)
++    if name == "take_profit_prices":
++        if type(value) is not tuple or any(
++            type(price) is not Decimal or not price.is_finite() for price in value
++        ):
++            raise ValueError("take_profit_prices must be a tuple of finite Decimal values")
++        return value
++    return _finite(value, name)
++
++
++def sanitize_fields(fields: Mapping[str, object], *, include_amounts: bool) -> Mapping[str, object]:
++    """Allow only known non-secret fields; amount-off removes every financial value."""
++    if not isinstance(fields, Mapping):
++        raise TypeError("notification fields must be a mapping")
++    if type(include_amounts) is not bool:
++        raise TypeError("include_amounts must be a native bool")
++    safe: dict[str, object] = {}
++    for name, value in fields.items():
++        if type(name) is not str or name not in SAFE_FIELDS:
++            raise ValueError("a field outside the never-secret allow-list is refused")
++        if name in MONEY_FIELDS and not include_amounts:
++            continue
++        safe[name] = _field_value(name, value)
++    return MappingProxyType(safe)
+diff --git a/src/trader_domain/portal_codes.py b/src/trader_domain/portal_codes.py
+new file mode 100644
+index 000000000..54786b7c6
+--- /dev/null
++++ b/src/trader_domain/portal_codes.py
+@@ -0,0 +1,464 @@
++"""Fixed portal text for native and documented reason codes, with no runtime I/O.
++
++``RiskCode``, ``CashMarginRefusal`` and ``MissReason`` are native emitters. ``ReasonCode``
++is the closed LE0 vocabulary documented in .cache/learning-design/PLAN.md:856-861,
++represented here only for the FN0 display contract; this is not an implementation of
++learn_vocab or LE0 itself.
++"""
++
++from dataclasses import dataclass
++from enum import StrEnum
++from types import MappingProxyType
++from typing import Final
++
++from trader_domain.risk_cash import CashMarginRefusal
++from trader_domain.risk_codes import RiskCode
++from trader_domain.scan_vocab import MissReason
++
++
++class ReasonCode(StrEnum):
++    DECAY_THROTTLE = "DECAY_THROTTLE"
++    DECAY_OFF = "DECAY_OFF"
++    FAST_BREAK_OFF = "FAST_BREAK_OFF"
++    RECOVERY_PROBATION = "RECOVERY_PROBATION"
++    PROBATION_PASSED = "PROBATION_PASSED"
++    PARAM_STEP_PROMOTED = "PARAM_STEP_PROMOTED"
++    ROLLBACK_PAIRED = "ROLLBACK_PAIRED"
++    ROLLBACK_CUSUM = "ROLLBACK_CUSUM"
++    ROLLBACK_INCIDENT = "ROLLBACK_INCIDENT"
++    ROLLBACK_TRIP = "ROLLBACK_TRIP"
++    ROLLBACK_RUNAWAY = "ROLLBACK_RUNAWAY"
++    REGIME_DOWN = "REGIME_DOWN"
++    REGIME_UP = "REGIME_UP"
++    EXEC_THROTTLE = "EXEC_THROTTLE"
++    SYMBOL_THROTTLE = "SYMBOL_THROTTLE"
++    COST_MODEL_RAISE = "COST_MODEL_RAISE"
++    COST_MODEL_LOWER = "COST_MODEL_LOWER"
++    WEIGHT_SNAPSHOT = "WEIGHT_SNAPSHOT"
++    WEIGHT_SKILL_ALARM = "WEIGHT_SKILL_ALARM"
++    CALIBRATION_MAP = "CALIBRATION_MAP"
++    ROUTING_REORDER = "ROUTING_REORDER"
++    DEBATE_LOWERED = "DEBATE_LOWERED"
++    STRATEGY_PROMOTED = "STRATEGY_PROMOTED"
++    STRATEGY_DEMOTED = "STRATEGY_DEMOTED"
++    STRATEGY_RETIRED = "STRATEGY_RETIRED"
++    USER_FREEZE = "USER_FREEZE"
++    USER_UNFREEZE = "USER_UNFREEZE"
++    USER_UNDO = "USER_UNDO"
++    USER_RESTORE = "USER_RESTORE"
++    USER_PIN = "USER_PIN"
++    SAFE_HOLD = "SAFE_HOLD"
++
++
++def _text(value: object, language: str) -> str:
++    if type(value) is not str:
++        raise TypeError(f"{language} text must be a string")
++    if not value or value.strip() != value or not value.isprintable():
++        raise ValueError(f"{language} text must be non-empty, trimmed and printable")
++    if any(character in value for character in ("\r", "\n", "{", "}", "\u202a", "\u202c")):
++        raise ValueError(f"{language} text must be fixed single-line text")
++    return value
++
++
++@dataclass(frozen=True, slots=True)
++class CodeText:
++    ar: str
++    en: str
++
++    def __post_init__(self) -> None:
++        arabic = _text(self.ar, "Arabic")
++        english = _text(self.en, "English")
++        if not any("\u0600" <= character <= "\u06ff" for character in arabic):
++            raise ValueError("Arabic text must contain Arabic letters")
++        if not english.isascii() or not any(character.isalpha() for character in english):
++            raise ValueError("English text must contain ASCII letters")
++
++
++_RISK_ARABIC: Final = MappingProxyType(
++    {
++        RiskCode.STALE_MARKET_DATA: "بيانات السوق لهذا الرمز ليست حديثة بما يكفي للتداول.",
++        RiskCode.INVALID_PRICE: "أحد أسعار هذا الرمز لم يجتز فحوص السلامة.",
++        RiskCode.MISSING_ORDER_BOOK: "دفتر أوامر هذا الرمز غير متاح.",
++        RiskCode.ABNORMAL_LATENCY: "الاتصال بالمنصة بطيء أكثر مما يسمح به للتداول.",
++        RiskCode.EXCHANGE_INCONSISTENT: "إجابات المنصة غير متسقة.",
++        RiskCode.EXCHANGE_DEGRADED: "المنصة أو الحساب مقيّد أو في حالة تدهور.",
++        RiskCode.NETWORK_DOWN: "الاتصال الشبكي بالمنصة منقطع.",
++        RiskCode.RECONCILIATION_PENDING: "الحساب لم يُطابَق مع المنصة بعد.",
++        RiskCode.RECONCILIATION_FAILED: "تعذّرت مطابقة الحساب مع المنصة.",
++        RiskCode.UNKNOWN_POSITION_STATE: "حالة الصفقة غير معروفة.",
++        RiskCode.SYMBOL_REDUCE_ONLY: "هذا الرمز يقبل أوامر التخفيض فقط.",
++        RiskCode.CLOCK_SKEW: "فرق التوقيت مع المنصة أكبر من الحد المسموح.",
++        RiskCode.DB_CORRUPTION: "قاعدة البيانات لم تجتز فحص السلامة.",
++        RiskCode.AUDIT_UNWRITABLE: "تعذّرت كتابة سجل التدقيق.",
++        RiskCode.WITHDRAWAL_PERMISSION_DETECTED: "مفتاح المنصة يملك صلاحية سحب.",
++        RiskCode.AI_UNAVAILABLE: "عدد مزوّدي الذكاء المتاحين غير كافٍ.",
++        RiskCode.MALFORMED_AI_RESPONSE: "استجابة الذكاء غير صالحة البنية.",
++        RiskCode.LIVE_NOT_AUTHORIZED: "التداول الحقيقي غير مصرّح.",
++        RiskCode.LIMIT_LEVERAGE: "حد الرافعة المالية مطبَّق.",
++        RiskCode.LIMIT_POSITION_NOTIONAL: "حد القيمة الاسمية للصفقة مطبَّق.",
++        RiskCode.LIMIT_ACCOUNT_EXPOSURE: "حد انكشاف الحساب مطبَّق.",
++        RiskCode.LIMIT_RISK_PER_TRADE: "حد المخاطرة لكل صفقة مطبَّق.",
++        RiskCode.LIMIT_DAILY_LOSS: "بلغ حد الخسارة اليومية؛ تنتظر الإدخالات يومًا جديدًا.",
++        RiskCode.LIMIT_DRAWDOWN: "بلغ حد التراجع في رأس المال.",
++        RiskCode.LIMIT_OPEN_POSITIONS: "بلغ حد الصفقات المفتوحة.",
++        RiskCode.LIMIT_CORRELATION: "حد مخاطرة المجموعة المترابطة مطبَّق.",
++        RiskCode.LIMIT_LIQUIDATION_BUFFER: "سعر التصفية سيكون قريبًا أكثر مما يسمح به.",
++        RiskCode.LIMIT_OPEN_RISK: "حد المخاطرة المفتوحة مطبَّق.",
++        RiskCode.LIMIT_STAGE_ALLOCATION: "تخصيص رأس المال للمرحلة الحقيقية مطبَّق.",
++        RiskCode.INSUFFICIENT_MARGIN: "مجمع الهامش لا يحتوي هامشًا حرًّا كافيًا.",
++        RiskCode.POSITION_CONFLICT: (
++            "توجد صفقة أو إدخال على هذا الرمز؛ استخدم الإضافة أو أغلق الصفقة أولًا."
++        ),
++        RiskCode.STOP_ALREADY_CROSSED: "تجاوز السعر وقف الخسارة؛ أغلق الصفقة بدلًا من الإدخال.",
++        RiskCode.NO_STOP: "وقف الخسارة إلزامي.",
++        RiskCode.STOP_WRONG_SIDE: "يجب أن يقع وقف الخسارة في جهة الخسارة من السعر.",
++        RiskCode.STOP_BEYOND_LIQUIDATION: "يجب أن ينطلق وقف الخسارة قبل التصفية.",
++        RiskCode.REDUCE_ONLY_REQUIRED: "لا يصح هنا إلا أمر يخفّض الصفقة.",
++        RiskCode.SYMBOL_NOT_ACTIVE: "هذا الرمز غير متاح للتداول.",
++        RiskCode.SIZE_BELOW_MINIMUM: "الكمية أقل من الحد الأدنى للمنصة.",
++        RiskCode.SIZE_CLIPPED: "خُفّضت الكمية لتتوافق مع الحدود.",
++        RiskCode.INV_NO_MARTINGALE: "أحد ثوابت السلامة يمنع تحديد هذه الكمية.",
++        RiskCode.INV_LOSS_CHASING: "أحد ثوابت السلامة يمنع تحديد هذه الكمية.",
++        RiskCode.DUPLICATE_INTENT: "هذا الطلب موجود؛ تُعرض حالته الحالية.",
++        RiskCode.STALE_INTENT: "طلب التداول قديم أكثر مما يسمح به.",
++        RiskCode.CALC_FAILURE: "تعذّر حساب المخاطرة؛ يُعامل الطلب كمرفوض.",
++        RiskCode.LIMIT_CVAR: "حد خسارة ذيل المحفظة مطبَّق.",
++        RiskCode.LIMIT_STRESS_LOSS: "حد خسارة اختبار الضغط مطبَّق.",
++        RiskCode.LIMIT_FAMILY: "حد مخاطرة فئة العقود مطبَّق.",
++        RiskCode.LIMIT_SECTOR: "حد مخاطرة القطاع مطبَّق.",
++        RiskCode.LIMIT_UNDERLYING: "حد القيمة الاسمية للأصل الأساسي مطبَّق.",
++        RiskCode.LIMIT_MARGIN_BUDGET: "حد ميزانية الهامش مطبَّق.",
++        RiskCode.LIMIT_LOSS_VELOCITY: "تراكمت الخسائر بسرعة؛ أُوقفت الإدخالات.",
++        RiskCode.LIMIT_CONSECUTIVE_LOSSES: "تتابعت خسائر كثيرة؛ أُوقفت الإدخالات.",
++        RiskCode.STOP_TOO_TIGHT: "وقف الخسارة قريب جدًا من الإدخال قياسًا إلى التكاليف والضوضاء.",
++        RiskCode.STATS_UNAVAILABLE: "إحصاءات التقلب أو الارتباط غير متاحة.",
++        RiskCode.KELLY_NO_EDGE: "لا توجد أفضلية مثبتة لهذه الاستراتيجية بعد.",
++        RiskCode.KILL_SWITCH_ACTIVE: "مفتاح الإيقاف مفعّل؛ أُوقفت الإدخالات.",
++        RiskCode.DELIVERY_TOO_CLOSE: "موعد تسليم العقد قريب جدًا.",
++        RiskCode.SESSION_CLOSED: "سوق الأصل الأساسي مغلق أو يقترب من الإغلاق.",
++        RiskCode.FAMILY_NOT_ALLOWED: "فئة العقود هذه غير مسموحة.",
++        RiskCode.ACCOUNT_MODE_UNSUPPORTED: "وضع الحساب هذا غير مدعوم.",
++        RiskCode.STATE_NOT_RESTORED: "حالة المخاطرة لم تُستعد بعد.",
++        RiskCode.PRICE_OUT_OF_BAND: "سعر الأمر خارج النطاق المسموح.",
++        RiskCode.TAKE_PROFIT_WRONG_SIDE: "يجب أن يقع جني الربح في جهة الربح.",
++        RiskCode.LIQUIDITY_UNKNOWN: "سيولة هذا الرمز غير معروفة.",
++        RiskCode.VOLUME_TOO_LOW: "حجم تداول هذا الرمز منخفض جدًا لهذه الكمية.",
++        RiskCode.SPREAD_TOO_WIDE: "فارق سعري هذا الرمز واسع جدًا.",
++        RiskCode.DEPTH_TOO_THIN: "عمق دفتر الأوامر الظاهر غير كافٍ لهذه الكمية.",
++        RiskCode.LISTING_COOLDOWN: "هذا الرمز مدرج منذ مدة قصيرة جدًا.",
++        RiskCode.NO_BRAIN_AUTHORITY: "لا يوجد قرار صالح من العقول يغطي هذا الإدخال.",
++        RiskCode.STAGE_NOT_ELIGIBLE: "الاستراتيجية غير مؤهلة لهذا الدفتر.",
++        RiskCode.BOOK_DISABLED: "هذا الدفتر معطّل.",
++        RiskCode.INTERNAL_FAULT: "حدث خلل داخلي.",
++        RiskCode.CONFIG_INVALID: "الإعدادات غير صالحة.",
++        RiskCode.CLASS_VIOLATION: "لا يجوز لهذا الفاعل تغيير هذا الإعداد.",
++        RiskCode.AUDIT_WRITE_FAILED: "تعذّرت كتابة سجل التدقيق؛ لم يُنفَّذ شيء.",
++        RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE: (
++            "هذه العملة مفتوحة أو عاملة على منصة أخرى؛ رهان واحد لكل عملة."
++        ),
++        RiskCode.VENUE_NOT_ACTIVE: "هذه المنصة غير نشطة للإدخالات الجديدة.",
++        RiskCode.VENUE_HALTED: "هذه المنصة موقوفة وتنتظر المستخدم.",
++        RiskCode.VENUE_MISMATCH: "هذه الصفقة تخص منصة أو قطاع إدراج آخر.",
++        RiskCode.INSTRUMENT_UNMAPPED: "هذه الأداة لا تملك ربطًا مؤكدًا بعملة.",
++        RiskCode.ROUTE_NO_ELIGIBLE_VENUE: "لا توجد منصة مؤهلة لهذا الإدخال.",
++        RiskCode.ROUTE_DISLOCATED: "سعر هذه المنصة بعيد جدًا عن سعر الإشارة.",
++        RiskCode.VENUE_STATE_UNKNOWN: "حالة حساب هذه المنصة غير معروفة.",
++        RiskCode.GUARD_UNAVAILABLE: "لقطة الحارس غير متاحة أو قديمة.",
++        RiskCode.GUARD_BLOCKED: "الحارس يمنع الإدخالات الجديدة.",
++        RiskCode.CEILING_HEADROOM: "حد المساحة المتاحة الذي يفرضه الحارس مطبَّق.",
++        RiskCode.LIMIT_COIN_COLLATERAL: "حد مخصص الضمان المنفصل بالعملة مطبَّق.",
++        RiskCode.SETTLEMENT_BASIS_EXTREME: (
++            "فرق سعري الدولار وUSDT كبير جدًا لإدخال جديد على هذه المنصة."
++        ),
++        RiskCode.SETTLEMENT_FX_UNKNOWN: "سعر USDT بالدولار غير حديث؛ تنتظر هذه الإدخالات.",
++        RiskCode.SETTLEMENT_BASIS_TWO_LEG: (
++            "فرق سعري الدولار وUSDT كبير جدًا لخطة جديدة مختلطة التسوية."
++        ),
++        RiskCode.INSTRUMENT_DISLOCATED: "المنصة تُبلغ عن اضطراب سعري في هذه الأداة.",
++        RiskCode.VENUE_POSITION_CAP: "حد الصفقات أو الفائدة المفتوحة للمنصة مطبَّق.",
++        RiskCode.SYMBOL_LOCKED_MANUAL: "الرمز مقفل بقرار من المستخدم.",
++        RiskCode.STOP_LOOSENING_REFUSED: "تخفيف الحماية مرفوض.",
++        RiskCode.MISSING_PROTECTION: "الصفقة لا تملك حماية موثّقة.",
++        RiskCode.SYMBOL_FROZEN: "الرمز مجمّد لإجراء المطابقة.",
++        RiskCode.STOP_LIVE_ACTIVE: "حالة إيقاف التداول الحقيقي تمنع الإدخالات الجديدة.",
++        RiskCode.EMERGENCY_ACTIVE: "وضع الطوارئ يمنع الإدخالات الجديدة.",
++        RiskCode.EXCESSIVE_SLIPPAGE: "تجاوز الانزلاق السعري الحد المسموح.",
++        RiskCode.REJECTED_FILTER: "المنصة رفضت معاملًا أو مرشحًا في الطلب.",
++        RiskCode.REJECTED_MARGIN: "المنصة رفضت الهامش المتاح.",
++        RiskCode.REJECTED_REDUCE_ONLY: "المنصة رفضت طلب التخفيض فقط.",
++        RiskCode.REJECTED_OTHER: "المنصة رفضت الطلب رفضًا نهائيًا.",
++        RiskCode.RETRYABLE_FAILURE: "المنصة أبلغت أن الطلب لم ينجح.",
++        RiskCode.RATE_LIMITED: "حد معدل طلبات المنصة مطبَّق.",
++        RiskCode.AUTH_OR_CLOCK: "المنصة رفضت المصادقة أو توقيت الطلب.",
++        RiskCode.STATE_CONFLICT: "حالة المنصة تحتاج إلى مطابقة.",
++        RiskCode.INDETERMINATE: "لا يُعرف ما إذا كان الطلب قد نُفّذ.",
++        RiskCode.SYMBOL_RESTRICTED: "المنصة تقيّد هذا الرمز.",
++        RiskCode.ACCOUNT_RESTRICTED: "المنصة تقيّد هذا الحساب.",
++        RiskCode.WIND_DOWN_REDUCE_ONLY: "وضع الإنهاء التدريجي يسمح بالتخفيض فقط.",
++        RiskCode.GATE_REFUSED: "الحارس رفض الطلب قبل إرساله.",
++        RiskCode.GATE_DOWN: "بوابة التوقيع غير متاحة.",
++        RiskCode.SAFEBOX_KEY_MISSING: "الصندوق الآمن لا يملك مفتاحًا نشطًا لهذه المنصة.",
++        RiskCode.GUARD_BACKSTOP: "الحارس وفّر حدًّا احتياطيًا موثّقًا.",
++        RiskCode.RELAY_PATH: "يُعرض مسار ترحيل التنفيذ.",
++    }
++)
++
++_MISS_TEXT: Final = MappingProxyType(
++    {
++        MissReason.NOT_ARMED: CodeText("الرمز غير مسلّح.", "The symbol is not armed."),
++        MissReason.ARMING_EXPIRED: CodeText("انتهت صلاحية التسليح.", "The arming has expired."),
++        MissReason.NO_AUTHORITY: CodeText(
++            "لا توجد صلاحية تداول صالحة.", "No valid trading authority exists."
++        ),
++        MissReason.AI_UNAVAILABLE: CodeText(
++            "مزوّدو الذكاء غير متاحين.", "AI providers are unavailable."
++        ),
++        MissReason.QUOTA: CodeText(
++            "حصة مزوّد الذكاء مستنفدة.", "The AI provider quota is exhausted."
++        ),
++        MissReason.NOT_SHORTLISTED: CodeText(
++            "لم يدخل الرمز القائمة المختصرة.", "The symbol was not shortlisted."
++        ),
++        MissReason.NOT_HOT: CodeText(
++            "الرمز لم يستوف شروط النشاط.", "The symbol did not meet the activity criteria."
++        ),
++        MissReason.NO_BOOK: CodeText("دفتر الأوامر غير متاح.", "The order book is unavailable."),
++        MissReason.DATA_QUALITY: CodeText(
++            "جودة البيانات غير كافية.", "Data quality is insufficient."
++        ),
++        MissReason.DATA_GAP: CodeText("توجد فجوة في البيانات.", "There is a data gap."),
++        MissReason.SCOUT_DOWN: CodeText(
++            "خدمة الاستكشاف غير متاحة.", "The scout service is unavailable."
++        ),
++        MissReason.ROUTER_DOWN: CodeText("الراوتر متوقف.", "The router is down."),
++        MissReason.UNDETECTED: CodeText(
++            "لم تُكتشف الفرصة في وقتها.", "The opportunity was not detected in time."
++        ),
++        MissReason.BELOW_VOLUME_FLOOR: CodeText(
++            "حجم التداول دون الحد الأدنى.", "Volume is below the required floor."
++        ),
++        MissReason.SPREAD: CodeText("الفارق السعري تجاوز الحد.", "The spread exceeded the limit."),
++        MissReason.LISTING_COOLDOWN: CodeText(
++            "فترة الانتظار بعد الإدراج لم تنتهِ.", "The post-listing cooldown is active."
++        ),
++        MissReason.SESSION_CLOSED: CodeText("جلسة السوق مغلقة.", "The market session is closed."),
++        MissReason.BTC_SHOCK_VETO: CodeText(
++            "مانع صدمة بيتكوين أوقف الدخول.", "The BTC shock veto blocked entry."
++        ),
++        MissReason.REGIME_BLOCK: CodeText(
++            "حالة السوق تمنع الدخول.", "The market regime blocks entry."
++        ),
++        MissReason.LINEAGE_OFF: CodeText(
++            "سلالة الاستراتيجية معطّلة.", "The strategy lineage is disabled."
++        ),
++        MissReason.STAGE_SIMULATION: CodeText(
++            "الاستراتيجية ما زالت في المحاكاة.", "The strategy remains in simulation."
++        ),
++        MissReason.COST_GATE: CodeText(
++            "لم تجتز الفرصة حد التكلفة.", "The opportunity did not pass the cost gate."
++        ),
++        MissReason.RISK_REJECTED: CodeText(
++            "محرك المخاطرة رفض الطلب.", "The risk engine rejected the request."
++        ),
++        MissReason.FAST_BUDGET: CodeText(
++            "ميزانية المسار السريع غير كافية.", "The fast-path budget is insufficient."
++        ),
++        MissReason.SLIPPAGE_CAP: CodeText(
++            "تجاوز الانزلاق السعري الحد.", "Slippage exceeded the cap."
++        ),
++        MissReason.IOC_NOT_FILLED: CodeText("لم يُنفَّذ أمر IOC.", "The IOC order was not filled."),
++        MissReason.LATE: CodeText("وصل القرار متأخرًا.", "The decision arrived too late."),
++        MissReason.CAPACITY: CodeText(
++            "السعة المتاحة غير كافية.", "Available capacity is insufficient."
++        ),
++        MissReason.ALGO_SLOTS: CodeText(
++            "لا تتوفر خانة للأوامر الخوارزمية.", "No algorithmic order slot is available."
++        ),
++        MissReason.MANUAL_LOCK: CodeText(
++            "الرمز مقفل بقرار من المستخدم.", "The symbol is locked by the user."
++        ),
++        MissReason.POSITION_CONFLICT: CodeText(
++            "توجد صفقة متعارضة.", "A conflicting position exists."
++        ),
++        MissReason.MAX_POSITIONS: CodeText(
++            "بلغ الحد الأقصى للصفقات.", "The maximum position count is reached."
++        ),
++        MissReason.NO_ROUTE: CodeText("لا يوجد مسار منصة مؤهل.", "No eligible venue route exists."),
++        MissReason.GATE_REFUSED: CodeText(
++            "بوابة التوقيع رفضت الطلب.", "The signing gate refused the request."
++        ),
++        MissReason.GUARD_BLOCKED: CodeText("الحارس منع الطلب.", "The guard blocked the request."),
++    }
++)
++
++
++_LEARN_TEXT: Final = MappingProxyType(
++    {
++        ReasonCode.DECAY_THROTTLE: CodeText(
++            "خُفّض التعلّم بعد تدهور الأداء.",
++            "Learning is throttled after performance decay.",
++        ),
++        ReasonCode.DECAY_OFF: CodeText(
++            "توقّف التعلّم بعد استمرار تدهور الأداء.",
++            "Learning is disabled after sustained performance decay.",
++        ),
++        ReasonCode.FAST_BREAK_OFF: CodeText(
++            "أوقف كاشف الكسر السريع التعلّم.",
++            "Learning is disabled by the fast-break detector.",
++        ),
++        ReasonCode.RECOVERY_PROBATION: CodeText(
++            "استرداد التعلّم تحت المراقبة الاختبارية.",
++            "Learning recovery is on probation.",
++        ),
++        ReasonCode.PROBATION_PASSED: CodeText(
++            "اجتاز التعلّم فترة المراقبة الاختبارية.",
++            "The learning probation has passed.",
++        ),
++        ReasonCode.PARAM_STEP_PROMOTED: CodeText(
++            "رُقّيت خطوة محدودة من المعاملات.",
++            "A bounded parameter step was promoted.",
++        ),
++        ReasonCode.ROLLBACK_PAIRED: CodeText(
++            "طُبّق تراجع مزدوج موثّق.", "A paired rollback was applied."
++        ),
++        ReasonCode.ROLLBACK_CUSUM: CodeText(
++            "أدى إنذار انحراف CUSUM إلى التراجع.",
++            "A CUSUM drift alarm triggered a rollback.",
++        ),
++        ReasonCode.ROLLBACK_INCIDENT: CodeText(
++            "أدت حادثة إلى التراجع.", "An incident triggered a rollback."
++        ),
++        ReasonCode.ROLLBACK_TRIP: CodeText(
++            "أدى شرط أمان إلى التراجع.", "A safety trip triggered a rollback."
++        ),
++        ReasonCode.ROLLBACK_RUNAWAY: CodeText(
++            "أدى سلوك خارج السيطرة إلى التراجع.",
++            "Runaway behavior triggered a rollback.",
++        ),
++        ReasonCode.REGIME_DOWN: CodeText(
++            "خُفّضت الاستراتيجية بسبب تغيّر نظام السوق سلبًا.",
++            "The strategy was demoted because the regime changed adversely.",
++        ),
++        ReasonCode.REGIME_UP: CodeText(
++            "رُقّيت الاستراتيجية بعد تحسّن نظام السوق.",
++            "The strategy was promoted after a favorable regime change.",
++        ),
++        ReasonCode.EXEC_THROTTLE: CodeText(
++            "أدت جودة التنفيذ إلى خفض النشاط.",
++            "Execution quality caused a throttle.",
++        ),
++        ReasonCode.SYMBOL_THROTTLE: CodeText("خُفّض نشاط الرمز.", "The symbol was throttled."),
++        ReasonCode.COST_MODEL_RAISE: CodeText("رُفع نموذج التكلفة.", "The cost model was raised."),
++        ReasonCode.COST_MODEL_LOWER: CodeText("خُفّض نموذج التكلفة.", "The cost model was lowered."),
++        ReasonCode.WEIGHT_SNAPSHOT: CodeText(
++            "سُجّلت لقطة للأوزان.", "A weight snapshot was recorded."
++        ),
++        ReasonCode.WEIGHT_SKILL_ALARM: CodeText(
++            "غيّر إنذار مهارة العقل وزنه.",
++            "A brain-skill alarm changed the weight.",
++        ),
++        ReasonCode.CALIBRATION_MAP: CodeText(
++            "سُجّلت خريطة المعايرة.", "A calibration map was recorded."
++        ),
++        ReasonCode.ROUTING_REORDER: CodeText(
++            "أُعيد ترتيب توجيه المزوّدين.", "Provider routing was reordered."
++        ),
++        ReasonCode.DEBATE_LOWERED: CodeText("خُفّض تأثير النقاش.", "Debate influence was lowered."),
++        ReasonCode.STRATEGY_PROMOTED: CodeText("رُقّيت الاستراتيجية.", "The strategy was promoted."),
++        ReasonCode.STRATEGY_DEMOTED: CodeText("خُفّضت الاستراتيجية.", "The strategy was demoted."),
++        ReasonCode.STRATEGY_RETIRED: CodeText(
++            "أُخرجت الاستراتيجية من الخدمة.", "The strategy was retired."
++        ),
++        ReasonCode.USER_FREEZE: CodeText("جمّد المستخدم التعلّم.", "The user froze learning."),
++        ReasonCode.USER_UNFREEZE: CodeText(
++            "ألغى المستخدم تجميد التعلّم.", "The user unfroze learning."
++        ),
++        ReasonCode.USER_UNDO: CodeText(
++            "تراجع المستخدم عن تغيير تعلّمي.", "The user undid a learning change."
++        ),
++        ReasonCode.USER_RESTORE: CodeText(
++            "استعاد المستخدم حالة تعلّمية.", "The user restored a learning state."
++        ),
++        ReasonCode.USER_PIN: CodeText(
++            "ثبّت المستخدم حالة تعلّمية.", "The user pinned a learning state."
++        ),
++        ReasonCode.SAFE_HOLD: CodeText(
++            "دخل التعلّم حالة الاحتجاز الآمن.", "Learning entered a safe hold."
++        ),
++    }
++)
++
++
++_CASH_TEXT: Final = MappingProxyType(
++    {
++        CashMarginRefusal.SPOT_SHORT_NEEDS_MARGIN: CodeText(
++            "البيع على المكشوف في السوق الفوري يتطلب منتج هامش.",
++            "Short selling on spot requires a margin product.",
++        ),
++        CashMarginRefusal.INVENTORY_NOT_OWNED: CodeText(
++            "الكمية المطلوب بيعها تتجاوز المخزون المملوك للبوت المتاح.",
++            "The sale exceeds the bot-owned inventory available.",
++        ),
++        CashMarginRefusal.CASH_INSUFFICIENT: CodeText(
++            "الرصيد النقدي المتاح في المجمع المخصص غير كافٍ.",
++            "The designated cash pool is insufficient.",
++        ),
++        CashMarginRefusal.LIMIT_INVENTORY: CodeText(
++            "حد المخزون المملوك للبوت مطبَّق.", "The bot inventory cap is applied."
++        ),
++        CashMarginRefusal.LIMIT_RISK_PER_TRADE: CodeText(
++            ar=_RISK_ARABIC[RiskCode.LIMIT_RISK_PER_TRADE],
++            en=RiskCode.LIMIT_RISK_PER_TRADE.message,
++        ),
++        CashMarginRefusal.MARGIN_NEEDS_STOP: CodeText(
++            "وقف الخسارة إلزامي لكل إدخال هامش.",
++            "A stop is mandatory for every margin entry.",
++        ),
++        CashMarginRefusal.BORROW_RATE_TOO_HIGH: CodeText(
++            "معدل فائدة الاقتراض يتجاوز الحد المسموح.",
++            "The borrow rate exceeds the configured ceiling.",
++        ),
++        CashMarginRefusal.LIMIT_LEVERAGE: CodeText(
++            ar=_RISK_ARABIC[RiskCode.LIMIT_LEVERAGE], en=RiskCode.LIMIT_LEVERAGE.message
++        ),
++        CashMarginRefusal.LIMIT_LIQUIDATION_BUFFER: CodeText(
++            ar=_RISK_ARABIC[RiskCode.LIMIT_LIQUIDATION_BUFFER],
++            en=RiskCode.LIMIT_LIQUIDATION_BUFFER.message,
++        ),
++        CashMarginRefusal.LIMIT_LIABILITY: CodeText(
++            "حد التزامات الهامش مطبَّق.", "The margin debt cap is applied."
++        ),
++        CashMarginRefusal.BORROW_UNAVAILABLE: CodeText(
++            "الكمية المطلوبة للاقتراض غير متاحة.",
++            "The required borrow amount is unavailable.",
++        ),
++    }
++)
++
++
++def _catalogue(
++    risk_arabic: dict[RiskCode, str],
++    cash_text: dict[CashMarginRefusal, CodeText],
++    miss_text: dict[MissReason, CodeText],
++    learn_text: dict[ReasonCode, CodeText],
++) -> dict[str, CodeText]:
++    if (
++        set(risk_arabic) != set(RiskCode)
++        or set(cash_text) != set(CashMarginRefusal)
++        or set(miss_text) != set(MissReason)
++        or set(learn_text) != set(ReasonCode)
++    ):
++        raise ValueError("code text coverage differs from required reason enums")
++    rows = {code.value: CodeText(ar=risk_arabic[code], en=code.message) for code in RiskCode}
++    for code, text in cash_text.items():
++        if code.value in rows and rows[code.value] != text:
++            raise ValueError("duplicate code text differs for one reason code")
++        rows[code.value] = text
++    rows.update({reason.value: text for reason, text in miss_text.items()})
++    rows.update({reason.value: text for reason, text in learn_text.items()})
++    return rows
++
++
++CODE_TEXT: Final = MappingProxyType(
++    _catalogue(dict(_RISK_ARABIC), dict(_CASH_TEXT), dict(_MISS_TEXT), dict(_LEARN_TEXT))
++)
+diff --git a/src/trader_domain/portal_view.py b/src/trader_domain/portal_view.py
+new file mode 100644
+index 000000000..dbeff1a2f
+--- /dev/null
++++ b/src/trader_domain/portal_view.py
+@@ -0,0 +1,327 @@
++"""Pure display arithmetic and freshness contracts for the Phase 17 portal (FN0).
++
++Owner document: .cache/p17-design/PLAN.md FN0, with P17 AMENDMENT 2 and AMENDMENT FV
++(the portal is multi-venue). Signed quantities and contracts are positive for LONG and
++negative for SHORT. Linear PnL is in the quote asset; inverse PnL is in coin and
++``coin_value_usd`` converts it at an explicitly supplied index.
++
++A venue-native position quantity is not always a base-coin amount
++(``trader_domain.contract_family.QuantityUnit``): BASE on Binance USD-M, Bybit linear and
++Kraken PF; CONTRACT_LINEAR on OKX swaps (contracts of ``contract_value`` coin, ``ctVal x
++ctMult``); CONTRACT_INVERSE on Binance COIN-M (contracts of ``contract_size`` USD). ``upnl``
++takes the unit and returns the amount together with its denomination, and refuses a missing,
++stray or unknown size; ``upnl_linear`` and ``upnl_inverse`` are its kernels and take a
++base-coin quantity and a contract count respectively.
++
++Money enters and leaves as finite ``Decimal`` values. Calculations use exact rational
++intermediates, never binary floats or the ambient Decimal context. Terminating results
++are exact. A non-terminating result is converted once with ROUND_HALF_EVEN to at least
++``CALCULATION_PRECISION`` significant digits; this is display arithmetic, not a risk or
++execution rounding rule.
++
++This bounded preparation slice has no I/O, host-clock read, configuration, network,
++database, exchange adapter, or execution authority. UTC timestamps are inputs, not reads.
++"""
++
++from dataclasses import dataclass
++from decimal import ROUND_HALF_EVEN, Context, Decimal
++from enum import StrEnum
++from fractions import Fraction
++from typing import Final, Literal, Self, assert_never
++
++from trader_domain.contract_family import QuantityUnit
++
++CALCULATION_PRECISION: Final = 80
++"""Engineering display bound, not a financial rounding or exchange-precision rule."""
++
++DAY_MS: Final = 86_400_000
++
++
++def _finite(value: object, what: str) -> Decimal:
++    if type(value) is not Decimal or not value.is_finite():
++        raise ValueError(f"{what} must be a native finite Decimal")
++    return value
++
++
++def _positive(value: object, what: str) -> Fraction:
++    number = _finite(value, what)
++    if number <= 0:
++        raise ValueError(f"{what} must be above zero")
++    return Fraction(number)
++
++
++def _not_negative(value: object, what: str) -> Fraction:
++    number = _finite(value, what)
++    if number < 0:
++        raise ValueError(f"{what} must not be negative")
++    return Fraction(number)
++
++
++def _integer(value: object, what: str, *, minimum: int | None = 0) -> int:
++    if type(value) is not int or (minimum is not None and value < minimum):
++        bound = "unbounded" if minimum is None else f"at least {minimum}"
++        raise ValueError(f"{what} must be a native integer, {bound}")
++    return value
++
++
++def _decimal(value: Fraction) -> Decimal:
++    precision = max(
++        CALCULATION_PRECISION,
++        len(str(abs(value.numerator))),
++        len(str(value.denominator)),
++    )
++    context = Context(prec=precision, rounding=ROUND_HALF_EVEN)
++    return context.divide(Decimal(value.numerator), Decimal(value.denominator))
++
++
++def _linear(quantity: Fraction, entry: Decimal, mark: Decimal) -> Decimal:
++    entry_price = _positive(entry, "entry")
++    mark_price = _positive(mark, "mark")
++    return _decimal(quantity * (mark_price - entry_price))
++
++
++def upnl_linear(qty: Decimal, entry: Decimal, mark: Decimal) -> Decimal:
++    """Signed ``qty * (mark - entry)`` in the quote asset, exactly when representable.
++
++    ``qty`` is in the BASE coin. A venue-native contract count (an OKX swap position) goes
++    through ``upnl`` with its ``QuantityUnit`` and ``contract_value`` instead.
++    """
++    return _linear(Fraction(_finite(qty, "qty")), entry, mark)
++
++
++def upnl_inverse(
++    contracts: Decimal, contract_size: Decimal, entry: Decimal, mark: Decimal
++) -> Decimal:
++    """Signed inverse PnL in coin: ``N * CS * (1 / entry - 1 / mark)``."""
++    count = Fraction(_finite(contracts, "contracts"))
++    size = _positive(contract_size, "contract_size")
++    entry_price = _positive(entry, "entry")
++    mark_price = _positive(mark, "mark")
++    return _decimal(count * size * (1 / entry_price - 1 / mark_price))
++
++
++class PnlDenomination(StrEnum):
++    """The asset an unrealized PnL amount is counted in.
++
++    QUOTE: the quote and settlement asset of a linear contract (USDT, USDC or USD).
++    COIN: the margin coin of an inverse contract; ``coin_value_usd`` converts it.
++    """
++
++    QUOTE = "QUOTE"
++    COIN = "COIN"
++
++
++@dataclass(frozen=True, slots=True)
++class UnrealizedPnl:
++    """A signed unrealized PnL amount with the asset it is counted in."""
++
++    amount: Decimal
++    denomination: PnlDenomination
++
++    def __post_init__(self) -> None:
++        _finite(self.amount, "amount")
++        if type(self.denomination) is not PnlDenomination:
++            raise TypeError("a native PnlDenomination is required")
++
++
++def _no_size(value: object, what: str, unit: QuantityUnit) -> None:
++    if value is not None:
++        raise ValueError(f"a {unit.value} quantity takes no {what}")
++
++
++def upnl(
++    unit: QuantityUnit,
++    qty: Decimal,
++    entry: Decimal,
++    mark: Decimal,
++    *,
++    contract_size: Decimal | None = None,
++    contract_value: Decimal | None = None,
++) -> UnrealizedPnl:
++    """Signed unrealized PnL of a venue-native quantity ``qty`` in ``unit``.
++
++    BASE: ``qty`` base coin, linear, in QUOTE; no size argument.
++    CONTRACT_LINEAR: ``qty`` contracts of ``contract_value`` coin each (OKX swap), linear on
++        ``qty * contract_value``, in QUOTE; ``contract_value`` is required.
++    CONTRACT_INVERSE: ``qty`` contracts of ``contract_size`` USD each (COIN-M), inverse, in
++        COIN; ``contract_size`` is required.
++
++    Raises:
++        TypeError: ``unit`` is not a native ``QuantityUnit``.
++        ValueError: the size the unit needs is missing or invalid, a size the unit does not
++            take is supplied, or a money value is outside its domain.
++    """
++    value: object = unit
++    if type(value) is not QuantityUnit:
++        raise TypeError("a native QuantityUnit is required")
++    match unit:
++        case QuantityUnit.BASE:
++            _no_size(contract_size, "contract_size", unit)
++            _no_size(contract_value, "contract_value", unit)
++            return UnrealizedPnl(upnl_linear(qty, entry, mark), PnlDenomination.QUOTE)
++        case QuantityUnit.CONTRACT_LINEAR:
++            _no_size(contract_size, "contract_size", unit)
++            if contract_value is None:
++                raise ValueError("a CONTRACT_LINEAR quantity requires contract_value")
++            coins = Fraction(_finite(qty, "qty")) * _positive(contract_value, "contract_value")
++            return UnrealizedPnl(_linear(coins, entry, mark), PnlDenomination.QUOTE)
++        case QuantityUnit.CONTRACT_INVERSE:
++            _no_size(contract_value, "contract_value", unit)
++            if contract_size is None:
++                raise ValueError("a CONTRACT_INVERSE quantity requires contract_size")
++            amount = upnl_inverse(qty, contract_size, entry, mark)
++            return UnrealizedPnl(amount, PnlDenomination.COIN)
++        case _:
++            assert_never(unit)
++
++
++def coin_value_usd(coin_amount: Decimal, index_price: Decimal) -> Decimal:
++    """USD value of a signed coin amount at the explicit positive index price."""
++    amount = Fraction(_finite(coin_amount, "coin_amount"))
++    return _decimal(amount * _positive(index_price, "index_price"))
++
++
++def roe(upnl: Decimal, initial_margin: Decimal) -> Decimal:
++    """Return on initial margin as a ratio; multiply by 100 only when displaying percent."""
++    pnl = Fraction(_finite(upnl, "upnl"))
++    return _decimal(pnl / _positive(initial_margin, "initial_margin"))
++
++
++def margin_ratio(maint_margin: Decimal, margin_balance: Decimal) -> Decimal:
++    """Maintenance margin divided by positive margin balance, as a ratio."""
++    maintenance = _not_negative(maint_margin, "maint_margin")
++    return _decimal(maintenance / _positive(margin_balance, "margin_balance"))
++
++
++def r_multiple(pnl: Decimal, risk_at_entry: Decimal) -> Decimal:
++    """Signed PnL in units of the strictly positive risk accepted at entry."""
++    result = Fraction(_finite(pnl, "pnl"))
++    return _decimal(result / _positive(risk_at_entry, "risk_at_entry"))
++
++
++@dataclass(frozen=True, slots=True)
++class NetPnl:
++    """Net PnL split: costs are non-negative; funding is a signed cash flow.
++
++    Positive funding is received and negative funding is paid. Therefore net is
++    ``gross - commission + funding - slippage`` in the same asset as every input.
++    """
++
++    gross: Decimal
++    commission: Decimal
++    funding: Decimal
++    slippage: Decimal
++
++    def __post_init__(self) -> None:
++        _finite(self.gross, "gross")
++        _not_negative(self.commission, "commission")
++        _finite(self.funding, "funding")
++        _not_negative(self.slippage, "slippage")
++
++    @property
++    def net(self) -> Decimal:
++        """Gross result after commission and slippage, including signed funding."""
++        value = (
++            Fraction(self.gross)
++            - Fraction(self.commission)
++            + Fraction(self.funding)
++            - Fraction(self.slippage)
++        )
++        return _decimal(value)
++
++
++def trading_day_bounds(exchange_ms: int) -> tuple[int, int]:
++    """Half-open UTC day ``[start_ms, end_ms)`` containing the supplied exchange time."""
++    moment = _integer(exchange_ms, "exchange_ms")
++    start = (moment // DAY_MS) * DAY_MS
++    return start, start + DAY_MS
++
++
++class AgeStatus(StrEnum):
++    """Freshness of a displayed fact; FUTURE is a clock/data problem, never current."""
++
++    FRESH = "FRESH"
++    STALE = "STALE"
++    FUTURE = "FUTURE"
++
++
++@dataclass(frozen=True, slots=True)
++class AgeState:
++    """Age and freshness at one supplied instant; ``age_ms`` may be negative."""
++
++    as_of_ms: int
++    age_ms: int
++    stale_ms: int
++    status: AgeStatus
++
++    def __post_init__(self) -> None:
++        _integer(self.as_of_ms, "as_of_ms")
++        _integer(self.age_ms, "age_ms", minimum=None)
++        _integer(self.stale_ms, "stale_ms", minimum=1)
++        if self.status is not _status_of(self.age_ms, self.stale_ms):
++            raise ValueError("status does not follow from age and stale_ms")
++
++    @classmethod
++    def of(cls, as_of_ms: int, now_ms: int, stale_ms: int) -> Self:
++        """Classify at ``now_ms``; staleness begins exactly at ``stale_ms``."""
++        source = _integer(as_of_ms, "as_of_ms")
++        now = _integer(now_ms, "now_ms")
++        threshold = _integer(stale_ms, "stale_ms", minimum=1)
++        age = now - source
++        return cls(
++            as_of_ms=source, age_ms=age, stale_ms=threshold, status=_status_of(age, threshold)
++        )
++
++    @property
++    def is_current(self) -> bool:
++        """Only FRESH data may be rendered as current; STALE and FUTURE are greyed."""
++        return self.status is AgeStatus.FRESH
++
++
++def _status_of(age_ms: int, stale_ms: int) -> AgeStatus:
++    if age_ms < 0:
++        return AgeStatus.FUTURE
++    if age_ms >= stale_ms:
++        return AgeStatus.STALE
++    return AgeStatus.FRESH
++
++
++@dataclass(frozen=True, slots=True)
++class FormattedNumber:
++    """Printable ASCII number and the required bidi-isolation boundary marker."""
++
++    text: str
++    isolate: Literal[True] = True
++
++    def __post_init__(self) -> None:
++        if (
++            type(self.text) is not str
++            or not self.text
++            or not self.text.isascii()
++            or not self.text.isprintable()
++        ):
++            raise ValueError("text must be non-empty printable ASCII")
++        if self.isolate is not True:
++            raise ValueError("isolate must remain True")
++
++
++def fmt_signed(value: Decimal, places: int) -> FormattedNumber:
++    """Fixed-point signed display text; zero and negative zero have no sign.
++
++    Positive values carry ``+`` and negative values ``-``. No grouping or locale
++    conversion is done here. Rounding is ROUND_HALF_EVEN to ``places`` decimal places.
++    """
++    number = _finite(value, "value")
++    decimals = _integer(places, "places")
++    quantum = Decimal((0, (1,), -decimals))
++    digits = number.as_tuple()
++    exponent = digits.exponent
++    if type(exponent) is not int:
++        raise ValueError("value exponent must be a native integer")
++    precision = max(CALCULATION_PRECISION, len(digits.digits) + decimals + abs(exponent))
++    rounded = Context(prec=precision, rounding=ROUND_HALF_EVEN).quantize(number, quantum)
++    if rounded.is_zero():
++        text = format(abs(rounded), f".{decimals}f")
++    else:
++        text = format(rounded, f"+.{decimals}f")
++    return FormattedNumber(text=text, isolate=True)

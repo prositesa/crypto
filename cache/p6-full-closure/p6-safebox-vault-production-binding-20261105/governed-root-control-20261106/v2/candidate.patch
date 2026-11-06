@@ -1,0 +1,277 @@
+--- a/scripts/linux_gate.py
++++ b/scripts/linux_gate.py
+@@ -3136,6 +3136,7 @@
+         "reaped",
+         "fifo_writer_closed",
+         "child_pid",
++        "python_version",
+     }:
+         return failure
+     pins = result.get("root_control_source")
+@@ -3168,6 +3169,13 @@
+         "caps": dict.fromkeys(("CapInh", "CapPrm", "CapEff", "CapBnd", "CapAmb"), 0),
+         "nnp": 1,
+         "fd3_fifo": True,
++        "fd3_uid": 1010,
++        "fd3_gid": 1010,
++        "fd3_mode": 0o600,
++        "fd3_nlink": 1,
++        "kat_in_environment": False,
++        "kat_in_argv": False,
++        "vault_key_environment_present": False,
+         "kat_sha256": hashlib.sha256(b"SI9 public FIFO known-answer fixture v1\n").hexdigest(),
+     }
+     expected = {
+@@ -3175,6 +3183,7 @@
+         "case": "si9-fd3",
+         "source": pins,
+         "root_uid": [0] * 3,
++        "python_version": "3.14.8",
+         "child": expected_child,
+         "child_pid": pid,
+         "wait_status": 0,
+--- a/scripts/linux_si9_root_control.py
++++ b/scripts/linux_si9_root_control.py
+@@ -97,6 +97,8 @@
+         for key in ("CapInh", "CapPrm", "CapEff", "CapBnd", "CapAmb")
+     }
+     payload = os.read(3, len(KAT) + 1)
++    fifo_stat = os.fstat(3)
++    public = KAT.rstrip(b"\n").decode("ascii")
+     observed = {
+         "pid": os.getpid(),
+         "uid": list(os.getresuid()),
+@@ -104,7 +106,16 @@
+         "groups": os.getgroups(),
+         "caps": caps,
+         "nnp": int(status["NoNewPrivs"].strip()),
+-        "fd3_fifo": stat.S_ISFIFO(os.fstat(3).st_mode),
++        "fd3_fifo": stat.S_ISFIFO(fifo_stat.st_mode),
++        "fd3_uid": fifo_stat.st_uid,
++        "fd3_gid": fifo_stat.st_gid,
++        "fd3_mode": stat.S_IMODE(fifo_stat.st_mode),
++        "fd3_nlink": fifo_stat.st_nlink,
++        "kat_in_environment": any(public in value for value in os.environ.values()),
++        "vault_key_environment_present": any(
++            name.startswith("TRADER_VAULT_KEY") for name in os.environ
++        ),
++        "kat_in_argv": any(public in value for value in sys.argv),
+         "kat_sha256": hashlib.sha256(payload).hexdigest(),
+     }
+     require(os.write(4, json.dumps(observed).encode("ascii")) > 0)
+@@ -122,18 +133,52 @@
+     raise ControlError("SI9_ROOT_CHILD_NOT_REAPED")
+ 
+ 
++def _retire(fds: tuple[int, ...], pid: int, *, reaped: bool) -> None:
++    """Always try all owned retirements; never retry an ambiguous numeric FD close."""
++    failure: OSError | ControlError | None = None
++    for fd in fds:
++        if fd >= 0:
++            try:
++                os.close(fd)
++            except OSError as error:
++                failure = failure or error
++    if pid > 0 and not reaped:
++        try:
++            found, _ = os.waitpid(pid, os.WNOHANG)
++        except OSError as error:
++            failure = failure or error  # No ownership proof: do not kill a possibly reused PID.
++        else:
++            if found == 0:
++                try:
++                    os.kill(pid, signal.SIGKILL)
++                except ProcessLookupError:
++                    pass  # Still try to reap the owned child that may have just exited.
++                except OSError as error:
++                    failure = failure or error
++                try:
++                    _wait(pid, time.monotonic() + 2)  # noqa: TID251 - failure containment only
++                except (OSError, ControlError) as error:
++                    failure = failure or error
++    if failure is not None:
++        raise ControlError("SI9_ROOT_RETIREMENT_UNCONFIRMED") from failure
++
++
+ def run() -> dict[str, Any]:
+     require(sys.platform == "linux" and os.getresuid() == (0, 0, 0))
++    require(sys.version_info[:3] == (3, 14, 8))
+     root = Path(__file__).resolve().parent
+     pins = {
+         name: protected_hash(root / name) for name in ("linux_si9_root_control.py", "linux_gate.py")
+     }
+     deadline = time.monotonic() + SECONDS  # noqa: TID251 - native control deadline
+-    read_fd, write_fd = os.pipe2(os.O_CLOEXEC)
+-    report_read, report_write = os.pipe2(os.O_CLOEXEC)
++    read_fd = write_fd = report_read = report_write = -1
+     pid = 0
+     reaped = False
+     try:
++        read_fd, write_fd = os.pipe2(os.O_CLOEXEC)
++        os.fchown(read_fd, 1010, 1010)
++        os.fchmod(read_fd, 0o600)
++        report_read, report_write = os.pipe2(os.O_CLOEXEC)
+         pid = os.fork()
+         if pid == 0:
+             code = 1
+@@ -142,16 +187,16 @@
+                 code = 0
+             finally:
+                 os._exit(code)
+-        os.close(read_fd)
+-        read_fd = -1
+-        os.close(report_write)
+-        report_write = -1
++        closing, read_fd = read_fd, -1
++        os.close(closing)
++        closing, report_write = report_write, -1
++        os.close(closing)
+         require(os.write(write_fd, KAT) == len(KAT))
+         ready, _, _ = select.select([report_read], [], [], max(0, deadline - time.monotonic()))  # noqa: TID251 - native control deadline
+         require(bool(ready))
+         observed = json.loads(os.read(report_read, 4097))
+-        os.close(write_fd)
+-        write_fd = -1
++        closing, write_fd = write_fd, -1
++        os.close(closing)
+         status = _wait(pid, deadline)
+         reaped = True
+         require(status == 0 and isinstance(observed, dict) and observed.get("pid") == pid)
+@@ -161,6 +206,7 @@
+             "case": CASE,
+             "source": pins,
+             "root_uid": list(os.getresuid()),
++            "python_version": ".".join(str(value) for value in sys.version_info[:3]),
+             "child": observed,
+             "child_pid": pid,
+             "wait_status": status,
+@@ -168,14 +214,7 @@
+             "fifo_writer_closed": True,
+         }
+     finally:
+-        for fd in (read_fd, write_fd, report_read, report_write):
+-            if fd >= 0:
+-                os.close(fd)
+-        if pid > 0 and not reaped:
+-            found, _ = os.waitpid(pid, os.WNOHANG)
+-            if found == 0:
+-                os.kill(pid, signal.SIGKILL)
+-                _wait(pid, time.monotonic() + 2)  # noqa: TID251 - failure containment only
++        _retire((read_fd, write_fd, report_read, report_write), pid, reaped=reaped)
+ 
+ 
+ def main() -> int:
+--- a/tests/unit/scaffold/test_linux_si9_root_control.py
++++ b/tests/unit/scaffold/test_linux_si9_root_control.py
+@@ -1,7 +1,11 @@
+ """Closed-control DATA grammar oracles, not a native Root/Role acceptance receipt."""
+ 
+ import copy
++import errno
+ import hashlib
++import os
++import signal
++from contextlib import suppress
+ from pathlib import Path
+ from typing import Any
+ 
+@@ -25,6 +29,7 @@
+             "case": control.CASE,
+             "source": dict(pins),
+             "root_uid": [0, 0, 0],
++            "python_version": "3.14.8",
+             "child_pid": 1234,
+             "child": {
+                 "pid": 1234,
+@@ -34,6 +39,13 @@
+                 "caps": dict.fromkeys(("CapInh", "CapPrm", "CapEff", "CapBnd", "CapAmb"), 0),
+                 "nnp": 1,
+                 "fd3_fifo": True,
++                "fd3_uid": 1010,
++                "fd3_gid": 1010,
++                "fd3_mode": 0o600,
++                "fd3_nlink": 1,
++                "kat_in_environment": False,
++                "kat_in_argv": False,
++                "vault_key_environment_present": False,
+                 "kat_sha256": hashlib.sha256(control.KAT).hexdigest(),
+             },
+             "wait_status": 0,
+@@ -148,3 +160,77 @@
+     original = copy.deepcopy(value)
+     assert gate.root_control_findings(value) == []
+     assert value == original
++
++
++@pytest.mark.parametrize(
++    ("field", "bad"),
++    [
++        ("fd3_uid", 0),
++        ("fd3_gid", 0),
++        ("fd3_mode", 0o640),
++        ("fd3_nlink", 2),
++        ("kat_in_environment", True),
++        ("kat_in_argv", True),
++        ("vault_key_environment_present", True),
++    ],
++)
++def test_native_custody_and_no_secret_channels_are_required(field: str, bad: object) -> None:
++    value = _report()
++    value["root_control"]["child"][field] = bad
++    assert gate.root_control_findings(value)
++
++
++def test_native_system_interpreter_version_cannot_be_inferred_from_venv() -> None:
++    value = _report()
++    value["root_control"]["python_version"] = "3.14.6"
++    assert gate.root_control_findings(value)
++
++
++def test_close_failure_still_retires_other_real_fds_and_reaps_owned_child(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    """Real same-UID OS resources plus a declared close-error DATA seam; not Root proof."""
++    fds = (*os.pipe(), *os.pipe())
++    pid = os.fork()
++    if pid == 0:
++        try:
++            os.kill(os.getpid(), signal.SIGSTOP)
++        finally:
++            os._exit(7)
++    real_close = os.close
++    try:
++        stopped, status = os.waitpid(pid, os.WUNTRACED)
++        assert stopped == pid
++        assert os.WIFSTOPPED(status)
++        calls: list[int] = []
++
++        def close(fd: int) -> None:
++            calls.append(fd)
++            if fd == fds[0]:
++                raise OSError(errno.EIO, "injected close failure")
++            real_close(fd)
++
++        monkeypatch.setattr("scripts.linux_si9_root_control.os.close", close)
++        with pytest.raises(control.ControlError, match="SI9_ROOT_RETIREMENT_UNCONFIRMED") as held:
++            control._retire(fds, pid, reaped=False)
++        assert isinstance(held.value.__cause__, OSError)
++        assert calls == list(fds)
++        for fd in fds[1:]:
++            with pytest.raises(OSError, match="Bad file descriptor") as closed:
++                os.fstat(fd)
++            assert closed.value.errno == errno.EBADF
++        with pytest.raises(ChildProcessError):
++            os.waitpid(pid, os.WNOHANG)
++    finally:
++        monkeypatch.setattr("scripts.linux_si9_root_control.os.close", real_close)
++        for fd in fds:
++            with suppress(OSError):
++                real_close(fd)
++        try:
++            found, _ = os.waitpid(pid, os.WNOHANG)
++        except ChildProcessError:
++            pass
++        else:
++            if found == 0:
++                os.kill(pid, signal.SIGKILL)
++                os.waitpid(pid, 0)

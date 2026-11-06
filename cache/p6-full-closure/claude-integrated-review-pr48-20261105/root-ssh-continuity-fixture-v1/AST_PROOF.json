@@ -1,0 +1,50 @@
+{
+  "status": "FIXTURE_ONLY_AST_CAS_PASS_NATIVE_UNRUN",
+  "pins": {
+    "tests/unit/deploy/test_supervisor.py": {
+      "original033834": "40a72015e4ab4180b94b0f28da8d0f62bddba4f2497e5edc40093561d0691431",
+      "candidate": "f3f0db512c730d817067f610413812ca7fe534382f30c3bf2e6038a577cf6535"
+    },
+    "tests/unit/deploy/test_image_supervisor.py": {
+      "original033834": "3619aac56fb0dc40177de74212b4d4914d7b3055b846d342fdad8200dbf1f149",
+      "candidate": "6f39dac6933ee810a9d5707ee0b363e27bd08cfc88b4a5e596ada8df6dbb9af6"
+    }
+  },
+  "all_asserts_AST_exact": 295,
+  "all_normalized_module_AST_exact": true,
+  "whole_test_supervisor_functions_byteexact_except_one_match_literal": true,
+  "RootFS_manual_functions_and_main_AST_byteexact": true,
+  "unchanged_supervisor_functions": 51,
+  "production_unchanged": {
+    "deploy/router/supervisor.py": "c799874b734d84b96604ac82fa98d6e9b66acc3aba2d7ef13571edea938818f7",
+    "deploy/router/supervisor_image.py": "4108765e08b0270ee1630243024710b1cf03c45dc9ad11e2626b2eeec109daa9"
+  },
+  "literal_decorators": {
+    "test_maintenance_factory_never_accepts_a_product_graph": {
+      "names": "product",
+      "values": [
+        "core",
+        "portal"
+      ]
+    },
+    "test_product_data_or_pid_io_refusal_selects_only_maintenance": {
+      "names": "fault",
+      "values": [
+        "state",
+        "heartbeat",
+        "core",
+        "core-logs",
+        "logs",
+        "pid"
+      ]
+    }
+  },
+  "failed5_exactIDs": [
+    "tests/unit/deploy/test_supervisor.py::test_maintenance_factory_never_accepts_a_product_graph[core]",
+    "tests/unit/deploy/test_supervisor.py::test_maintenance_factory_never_accepts_a_product_graph[portal]",
+    "tests/unit/deploy/test_image_supervisor.py::test_product_data_or_pid_io_refusal_selects_only_maintenance[core-logs]",
+    "tests/unit/deploy/test_image_supervisor.py::test_product_data_or_pid_io_refusal_selects_only_maintenance[logs]",
+    "tests/unit/deploy/test_image_supervisor.py::test_product_data_or_pid_io_refusal_selects_only_maintenance[pid]"
+  ],
+  "reserved_request_check": "PASS"
+}

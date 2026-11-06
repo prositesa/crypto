@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+    "--strict",
+    "--shadow-file",
+    "src/trader/sys/service/app.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-native-oms-runtime-20261104\\async-engine-current-20261106\\cleanup-retirement-v2\\files\\src\\trader\\sys\\service\\app.py",
+    "--shadow-file",
+    "tests/unit/service/test_app.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p5-native-oms-runtime-20261104\\async-engine-current-20261106\\cleanup-retirement-v2\\files\\tests\\unit\\service\\test_app.py",
+    "src/trader/sys/service/app.py",
+    "tests/unit/service/test_app.py"
+  ],
+  "returncode": 1,
+  "stdout": "tests\\unit\\service\\test_app.py:687: error: Module \"trader.sys.service.app\" does not explicitly export attribute \"core_database_settings\"  [attr-defined]\nFound 1 error in 1 file (checked 2 source files)\n",
+  "stderr": ""
+}

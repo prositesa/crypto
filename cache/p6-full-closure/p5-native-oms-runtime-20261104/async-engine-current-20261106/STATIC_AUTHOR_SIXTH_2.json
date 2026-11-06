@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+    "--strict",
+    "src/trader/sys/service/oms_runtime.py",
+    "tests/unit/service/test_oms_runtime.py",
+    "src/trader/execution/engine.py",
+    "tests/unit/execution/test_engine.py",
+    "src/trader/sys/service/retained_job.py",
+    "tests/unit/service/test_retained_job.py",
+    "src/trader/sys/service/financial_owner.py",
+    "tests/unit/service/test_financial_owner.py",
+    "src/trader/sys/service/app.py",
+    "tests/unit/service/test_app.py"
+  ],
+  "exit": 1,
+  "stdout": "src\\trader\\sys\\service\\oms_runtime.py:551: error: Non-overlapping identity check (left operand type: \"type[set[object]]\", right operand type: \"type[dict[_KT, _VT]]\")  [comparison-overlap]\nsrc\\trader\\sys\\service\\oms_runtime.py:551: error: Subclass of \"set[object]\" and \"dict[Any, Any]\" cannot exist: have distinct disjoint bases  [unreachable]\nsrc\\trader\\sys\\service\\oms_runtime.py:551: error: Right operand of \"and\" is never evaluated  [unreachable]\nFound 3 errors in 1 file (checked 10 source files)\n",
+  "stderr": ""
+}

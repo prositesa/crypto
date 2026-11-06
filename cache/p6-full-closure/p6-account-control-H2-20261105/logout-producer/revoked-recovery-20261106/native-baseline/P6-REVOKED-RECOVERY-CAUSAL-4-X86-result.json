@@ -1,0 +1,124 @@
+{
+  "head": "7450eb2cfa2e4d838ca4bd47c94b7a491a3f43db",
+  "archive_sha256": "5a8bcf5c47c8d0e41dc2b7314a8c55d0a1245878760e887dca751d2d71b34e42",
+  "file_count": 2309,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "RED_OR_UNQUALIFIED",
+  "label": "P6-REVOKED-RECOVERY-CAUSAL-4-X86",
+  "leg": "A",
+  "selectors": [
+    "tests/unit/brain/test_account_operation_journal.py::test_restart_after_revocation_preserves_unknown_debt_without_replaying"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\revoked-recovery-20261106\\native-baseline\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "P6-REVOKED-RECOVERY-CAUSAL-4-X86",
+    "--",
+    "tests/unit/brain/test_account_operation_journal.py::test_restart_after_revocation_preserves_unknown_debt_without_replaying"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 1,
+  "seconds": 75.89674129988998,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-REVOKED-RECOVERY-CAUSAL-4-X86",
+    "head": "unknown",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-A failed with exit 1",
+      "step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+      "failed: tests/unit/brain/test_account_operation_journal.py::test_restart_after_revocation_preserves_unknown_debt_without_replaying[CANCELLED]",
+      "failed: tests/unit/brain/test_account_operation_journal.py::test_restart_after_revocation_preserves_unknown_debt_without_replaying[DEADLINE]",
+      "failed: tests/unit/brain/test_account_operation_journal.py::test_restart_after_revocation_preserves_unknown_debt_without_replaying[SESSION_ENDED]",
+      "failed: tests/unit/brain/test_account_operation_journal.py::test_restart_after_revocation_preserves_unknown_debt_without_replaying[ACCOUNT_REVOKED]"
+    ],
+    "started_utc": "2026-11-06T05:21:55.700356+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 168468,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 52.3,
+        "tail": "{\"files\": 2309, \"directories\": 188, \"skipped\": 0}",
+        "files": 2309,
+        "directories": 188,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 3.2,
+        "tail": ""
+      },
+      "pytest-A": {
+        "exit": 1,
+        "seconds": 11.4,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 4
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/brain/test_account_operation_journal.py::test_restart_after_revocation_preserves_unknown_debt_without_replaying[CANCELLED]",
+              "kind": "failed",
+              "fingerprint": "201bf5734ddb32f66acd876d0c9990dd6fa5c93423c3191fe16528508608f590",
+              "lines": [
+                "E               pydantic_core._pydantic_core.ValidationError: 1 validation error for AccountOperationRecordV1",
+                "E                 Value error, retirement fields only at revocation [type=value_error]",
+                "E                   For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_account_operation_journal.py::test_restart_after_revocation_preserves_unknown_debt_without_replaying[DEADLINE]",
+              "kind": "failed",
+              "fingerprint": "201bf5734ddb32f66acd876d0c9990dd6fa5c93423c3191fe16528508608f590",
+              "lines": [
+                "E               pydantic_core._pydantic_core.ValidationError: 1 validation error for AccountOperationRecordV1",
+                "E                 Value error, retirement fields only at revocation [type=value_error]",
+                "E                   For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_account_operation_journal.py::test_restart_after_revocation_preserves_unknown_debt_without_replaying[SESSION_ENDED]",
+              "kind": "failed",
+              "fingerprint": "201bf5734ddb32f66acd876d0c9990dd6fa5c93423c3191fe16528508608f590",
+              "lines": [
+                "E               pydantic_core._pydantic_core.ValidationError: 1 validation error for AccountOperationRecordV1",
+                "E                 Value error, retirement fields only at revocation [type=value_error]",
+                "E                   For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_account_operation_journal.py::test_restart_after_revocation_preserves_unknown_debt_without_replaying[ACCOUNT_REVOKED]",
+              "kind": "failed",
+              "fingerprint": "201bf5734ddb32f66acd876d0c9990dd6fa5c93423c3191fe16528508608f590",
+              "lines": [
+                "E               pydantic_core._pydantic_core.ValidationError: 1 validation error for AccountOperationRecordV1",
+                "E                 Value error, retirement fields only at revocation [type=value_error]",
+                "E                   For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+              ]
+            }
+          ],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": false,
+  "log_sha256": "f0832c33e93b8e8c08604ab2538ed4904f30abec698a97099fccfdc9c04ceb13"
+}

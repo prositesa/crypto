@@ -1,0 +1,51 @@
+{
+  "status": "ACTUAL_ARM7_STRICT_PASS_OUTER_SOURCE_PROJECTION_QUALIFIED_RAW_PACK_HASH_UNAVAILABLE",
+  "raw_wrapper_preserved_false": true,
+  "raw_wrapper_sha256": "8d6c5384ef7c5947e9632e576ff9b20c436b5db63e3cf0c0cfa93577d592c797",
+  "cause": "Existing frozen_router requires retained pack beside run. Official _router_run uses TemporaryDirectory linux-gate-router-* and destroys local pack after cleanup. No tar remains; no rawpackhash reconstructed or claimed.",
+  "official_runner_sha256": "178b6c94c525a5b996c9fa0c0a6440eafa49ffa9ffb518865175609aed5e8107",
+  "producer_functions_AST_sha256": {
+    "git_head": "dfda8b81ff851d7db538acd72d60d8e4704edfe0dd513c22c3c5da4f884f775a",
+    "snapshot_files": "52b2deb3df7109c7d14ba1663c36d11d0cd686f61a5aae7bfbb6413bb282313b",
+    "write_pack": "b3950f98ec7aa760bc11aaad3eeb328c76e6f03afa97a500e8435a7c9634340a",
+    "_router_run": "4a4db5f6ebea43f9eef48f0d04c188ce1793a2f60969d3c24aad0df46e20c4ec"
+  },
+  "source_provenance": "Actual official write_pack reads bytes from ROOT for exact snapshot_files cached+others minus ignored. Actualnative list equals all2111 frozen manifest entries, clean HEAD/index and ALLphysical identities preAFTER held; snapshot reports2111 and0refusal/skipped. This qualifies ordinary source projection, NOT retained uploadedtar bytes.",
+  "head": "252679ff7b12a48ea8699a855f09f41369b2d8b2",
+  "zip_sha256": "0041e9fb5fcfd2e8093788ed00b9a7c699690b1043541f77df854460672ce433",
+  "index_entries_prepost_equal": true,
+  "inner_head": "unknown is EXACT original git_head implementation reading ROOT/.git/HEAD as directory; linkedtree .git is textfile, so caught OSError returns unknown. Actual subprocess git/commonGitdir/worktreeGitdir/HEAD independent source producer captured. No .git fabricated inside remote snapshot.",
+  "native": {
+    "machine": "aarch64",
+    "python": "3.14.8",
+    "cases": 7,
+    "strict_skips": 0,
+    "removed": true,
+    "exit": 0,
+    "log_sha256": "2f1853f8c60a1ed1a4da19b6a754f66e827a2fe65b643bc1b4b2c210ee25b9d0"
+  },
+  "root_review_required_before_acceptance": true,
+  "no_rerun_or_receipt_overwrite": true,
+  "phase_accepted": false,
+  "actual_linked_git": {
+    "git_file": "gitdir: C:/Users/NSDAA/CRYPTO/.git/worktrees/p5-financial-owner-facade\n",
+    "common_gitdir": "C:/Users/NSDAA/CRYPTO/.git",
+    "worktree_gitdir": "C:/Users/NSDAA/CRYPTO/.git/worktrees/p5-financial-owner-facade",
+    "actual_head_after": "252679ff7b12a48ea8699a855f09f41369b2d8b2",
+    "status_after": ""
+  },
+  "actual_entrypoint_chain": "Original frozen_router.py argv pins absolute work/scripts/linux_gate.py router-pytest B; original ROOT = Path(__file__).resolve().parent.parent equals actual fixed worktree. _router_run calls write_pack(ROOT,snapshot_files(ROOT),temp/router-pack.tar.gz,job), uploads exactly ./router-pack.tar.gz from that temp staging, executes exact official start_command, fetches original router-result and _clean removes actual run. Existing ALLphysical source checks pre/post and exact nativeGit path set/index binding are more than count alone; retained transmitted-tar checksum unavailable and explicitly not claimed.",
+  "bootstrap_and_secret_projection": {
+    "official_pack_refused": {},
+    "official_pack_skipped": 0,
+    "all_Git_manifest_names": 2111,
+    "omissions": [],
+    "explanation": "No secret-name/bootstrap omission in this actual source projection; no historical exception borrowed. All2111 names match actual git cached+others minusignored and frozen committed manifest."
+  },
+  "source_receipt_hashes": {
+    "summary.json": "dc9724755da0f97c1a2db1acf426bf7b8821c5453100632769b7e4990af5e4b3",
+    "router-result.json": "a357213eb783b86cc25a265cd59972b5f86317c3354a551e5fe77c547e30f49e",
+    "router-pytest-B.log": "d118027d1d18e2dbcc75b341785002a959f97fcc285edfa5753fb3643efd3ca4",
+    "observed-results.json": "ff67477d2169dfc066a3d6211709cf91fe3a5369229ca1d9c7e018ae27d26d05"
+  }
+}

@@ -1,0 +1,57 @@
+[
+  {
+    "path": "tests/safebox/test_unrestored_root_runtime.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "tests/unit/deploy/test_image_context.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "tests/unit/deploy/test_image_supervisor.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "tests/unit/deploy/test_safebox_bootstrap_context.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "tests/unit/deploy/test_safebox_role.py",
+    "exit": 1,
+    "output": "unsorted-imports: [*] Import block is un-sorted or un-formatted\n  --> tests\\unit\\deploy\\test_safebox_role.py:9:1\n   |\n 7 |   \"\"\"\n 8 |\n 9 | / from __future__ import annotations\n10 | |\n11 | | import ast\n12 | | import errno\n13 | | import importlib.util\n14 | | import json\n15 | | import os\n16 | | import signal\n17 | | import socket\n18 | | import struct\n19 | | import sys\n20 | | import time\n21 | | from pathlib import Path\n22 | | from typing import TYPE_CHECKING\n23 | |\n24 | | import pytest\n25 | |\n26 | | from trader_safebox import bootstrap, sbx as sbox\n27 | | from trader_safebox.vault.vaultkey import KeyIntake, VaultKey\n   | |_____________________________________________________________^\n28 |\n29 |   if TYPE_CHECKING:\n   |\nhelp: Organize imports\n   |\n25 |\n   - from trader_safebox import bootstrap, sbx as sbox\n26 + from trader_safebox import bootstrap\n27 + from trader_safebox import sbx as sbox\n28 | from trader_safebox.vault.vaultkey import KeyIntake, VaultKey\n   |\n\npytest-raises-too-broad: `pytest.raises(OSError)` is too broad, set the `match` parameter or use a more specific exception\n   --> tests\\unit\\deploy\\test_safebox_role.py:163:24\n    |\n161 |     with pytest.raises(OSError, match=r\"^public data fork failure$\"):\n162 |         module.run_sbox_bootstrap(keys)\n163 |     with pytest.raises(OSError) as error:\n    |                        ^^^^^^^\n164 |         os.fstat(reader)\n165 |     assert error.value.errno == errno.EBADF\n    |\n\nbanned-api: `time.sleep` is banned: No sleeps for synchronisation: wait on an event, a deadline or an injected Clock.\n   --> tests\\unit\\deploy\\test_safebox_role.py:236:13\n    |\n234 |         while not target.exists():\n235 |             assert kernel().NativeClock.mono_ns() < until\n236 |             time.sleep(0.02)\n    |             ^^^^^^^^^^\n237 |         with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as peer:\n238 |             peer.settimeout(5)\n    |\n\nprint: `print` found\n   --> tests\\unit\\deploy\\test_safebox_role.py:259:5\n    |\n257 |         assert os.waitstatus_to_exitcode(wait_status) == 78\n258 |     assert not target.exists()\n259 |     print('{\"status\":\"ROOT_SBOX_BOOTSTRAP_ONLY_PASS\",\"slot_or_initialization_accepted\":false}')\n    |     ^^^^^\nhelp: Remove `print`\n\nFound 4 errors.\n[*] 1 fixable with the `--fix` option (1 hidden fix can be enabled with the `--unsafe-fixes` option).\n"
+  },
+  {
+    "path": "src/trader_safebox/bootstrap.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "src/trader_safebox/sbx.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "scripts/deploy/build_image_context.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "scripts/deploy/build_sbox_bootstrap.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "deploy/router/supervisor.py",
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "path": "deploy/router/supervisor_image.py",
+    "exit": 1,
+    "output": "raise-within-try: Abstract `raise` to an inner function\n    --> deploy\\router\\supervisor_image.py:2336:17\n     |\n2334 |             count = os.write(fd, view)\n2335 |             if count <= 0:\n2336 |                 raise ImageError(\"IMAGE role write refused\")\n     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n2337 |             view = view[count:]\n2338 |         os.fsync(fd)\n     |\n\nraise-within-try: Abstract `raise` to an inner function\n    --> deploy\\router\\supervisor_image.py:2450:17\n     |\n2448 |             observed, reread, read_identity = _role_read(directory)\n2449 |             if reread != raw or read_identity != identity or not _role_owner_live(k, observed):\n2450 |                 raise ImageError(\"IMAGE role publication unconfirmed\")\n     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n2451 |         except BaseException:\n2452 |             _role_abort(directory, raw, identity)\n     |\n\nFound 2 errors.\n"
+  }
+]

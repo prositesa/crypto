@@ -1,0 +1,413 @@
+all slots are busy (other gates are running); waiting
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/execution/test_engine.py::test_actual_engine_async_settlement_keeps_timer_live_and_commits_before_reporting[ack] tests/unit/execution/test_engine.py::test_actual_engine_async_settlement_keeps_timer_live_and_commits_before_reporting[rejected]
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_actual_engine_async_settlement_keeps_timer_live_and_commits_before_reporting[ack] _
+
+    async def run() -> None:
+        owner = AsyncOmsRuntime(config, risk.runtime, risk.durable)
+        submitting: asyncio.Task[object] | None = None
+        closing: asyncio.Task[None] | None = None
+        try:
+            await owner.start()
+            native = owner.native_composition()
+            engine._oms, engine._outcomes = native._oms, native._publication
+            read_order = owner._read_order
+    
+            def observe(key: DispatchKey) -> OrderRecord | None:
+                observed_leases.append(bool(risk.durable.repository._entry_leases))
+                return read_order(key)
+    
+            monkeypatch.setattr(owner, "_read_order", observe)
+            # Old-source causal composition uses its original public sync Engine route;
+            # no missing new API is an expected failure. Every result oracle is identical.
+            if getattr(engine, "bind_async_settlement", None) is not None:
+                owner.bind_engine(engine)
+            deadline = START_MONO if case == "never_sent" else DEADLINE
+            task = asyncio.create_task(engine.submit(intent, deadline_ns=deadline))
+            submitting = cast("asyncio.Task[object]", task)
+            if case != "never_sent":
+                assert await asyncio.to_thread(entered.wait, 3)
+                assert not task.done()
+                progress = []
+                for tick in range(5):
+                    await asyncio.sleep(0)
+                    progress.append(tick)
+                assert progress == list(range(5))
+                assert not task.done()
+                closing = asyncio.create_task(owner.reap())
+                await asyncio.sleep(0)
+                assert not closing.done()
+                before_reap = owner.physical_reaped
+                assert not before_reap
+                assert not risk.runtime._closed
+                release.set()
+            report = await task
+            if closing is not None:
+                await closing
+            assert (report.status, report.order_state) == (status, state)
+>           assert observed_leases
+E           assert []
+
+tests/unit/execution/test_engine.py:989: AssertionError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_engine_async_settl0')
+case = 'ack'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a96533aa3f0>
+
+    @pytest.mark.parametrize("case", ["ack", "rejected", "never_sent"])
+    def test_actual_engine_async_settlement_keeps_timer_live_and_commits_before_reporting(  # noqa: PLR0915 -- One complete native dispatch/settlement/cleanup witness.
+        tmp_path: Path, case: str, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        from tests.unit.service.test_app import settings_at  # noqa: PLC0415 -- Scoped new composition fixture.
+        from trader.sys.service.entry_admission import NativeEntryAdmission  # noqa: PLC0415
+        from trader.sys.service.oms_runtime import AsyncOmsRuntime  # noqa: PLC0415
+    
+        config = settings_at(tmp_path / "settings-DATA")
+        directory = tmp_path / "native"
+        directory.mkdir(mode=0o700)
+        status, state, order_row, dispatch_row, released, kind = NATIVE_CASES[case]
+        entered, release = Event(), Event()
+        waiting: list[asyncio.Future[None]] = []
+        with handoff_rig(directory, requested_leverage=1) as risk:
+            journal = risk.runtime.journal
+            clock = cast("ManualClock", journal.clock)
+            clock.advance_ns(START_MONO)
+            clock.step_utc_ns(-START_MONO)
+            intent = risk.world.intents[0]
+            orders = Orders(journal, OrderState.CREATED if case == "never_sent" else OrderState.SENT)
+    
+            def block(_writer: object) -> None:
+                entered.set()
+                assert release.wait(3)
+    
+            class HeldAnswer(AnsweringWrites):
+                async def submit_order(
+                    self, token: DispatchToken, request: OrderRequest, *, deadline_ns: int
+                ) -> VenueResult[VenueOrder]:
+                    answer = await super().submit_order(token, request, deadline_ns=deadline_ns)
+                    waiting.append(
+                        asyncio.get_running_loop().run_in_executor(None, journal.owner.call, block)
+                    )
+                    assert await asyncio.to_thread(entered.wait, 3)
+                    return answer
+    
+            writes = HeldAnswer(
+                VenueScope(book=intent.book, venue_id=venue_of(intent.venue), segment=intent.venue),
+                OutcomeClass.ACCEPTED if case == "ack" else OutcomeClass.REJECTED,
+                snapshot_of(orders, OrderStatus.NEW) if case == "ack" else None,
+            )
+            engine, _old_fixture_admission = native_engine(risk, writes, orders, intent)
+            engine._admission = NativeEntryAdmission(risk.runtime, risk.engine, publication(risk))
+            observed_leases: list[bool] = []
+    
+            async def run() -> None:
+                owner = AsyncOmsRuntime(config, risk.runtime, risk.durable)
+                submitting: asyncio.Task[object] | None = None
+                closing: asyncio.Task[None] | None = None
+                try:
+                    await owner.start()
+                    native = owner.native_composition()
+                    engine._oms, engine._outcomes = native._oms, native._publication
+                    read_order = owner._read_order
+    
+                    def observe(key: DispatchKey) -> OrderRecord | None:
+                        observed_leases.append(bool(risk.durable.repository._entry_leases))
+                        return read_order(key)
+    
+                    monkeypatch.setattr(owner, "_read_order", observe)
+                    # Old-source causal composition uses its original public sync Engine route;
+                    # no missing new API is an expected failure. Every result oracle is identical.
+                    if getattr(engine, "bind_async_settlement", None) is not None:
+                        owner.bind_engine(engine)
+                    deadline = START_MONO if case == "never_sent" else DEADLINE
+                    task = asyncio.create_task(engine.submit(intent, deadline_ns=deadline))
+                    submitting = cast("asyncio.Task[object]", task)
+                    if case != "never_sent":
+                        assert await asyncio.to_thread(entered.wait, 3)
+                        assert not task.done()
+                        progress = []
+                        for tick in range(5):
+                            await asyncio.sleep(0)
+                            progress.append(tick)
+                        assert progress == list(range(5))
+                        assert not task.done()
+                        closing = asyncio.create_task(owner.reap())
+                        await asyncio.sleep(0)
+                        assert not closing.done()
+                        before_reap = owner.physical_reaped
+                        assert not before_reap
+                        assert not risk.runtime._closed
+                        release.set()
+                    report = await task
+                    if closing is not None:
+                        await closing
+                    assert (report.status, report.order_state) == (status, state)
+                    assert observed_leases
+                    assert not any(observed_leases)
+                finally:
+                    release.set()
+                    if submitting is not None:
+                        await asyncio.gather(submitting, return_exceptions=True)
+                    await asyncio.gather(*waiting)
+                    await owner.reap()
+                    assert owner.physical_reaped
+    
+>           asyncio.run(run())
+
+tests/unit/execution/test_engine.py:999: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/execution/test_engine.py:995: in run
+    await asyncio.gather(*waiting)
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:88: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:70: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+_writer = <trader.store.connection.WriterConnection object at 0x7a965375c050>
+
+    def block(_writer: object) -> None:
+        entered.set()
+>       assert release.wait(3)
+E       assert False
+E        +  where False = wait(3)
+E        +    where wait = <threading.Event at 0x7a9657782210: unset>.wait
+
+tests/unit/execution/test_engine.py:925: AssertionError
+_ test_actual_engine_async_settlement_keeps_timer_live_and_commits_before_reporting[rejected] _
+
+    async def run() -> None:
+        owner = AsyncOmsRuntime(config, risk.runtime, risk.durable)
+        submitting: asyncio.Task[object] | None = None
+        closing: asyncio.Task[None] | None = None
+        try:
+            await owner.start()
+            native = owner.native_composition()
+            engine._oms, engine._outcomes = native._oms, native._publication
+            read_order = owner._read_order
+    
+            def observe(key: DispatchKey) -> OrderRecord | None:
+                observed_leases.append(bool(risk.durable.repository._entry_leases))
+                return read_order(key)
+    
+            monkeypatch.setattr(owner, "_read_order", observe)
+            # Old-source causal composition uses its original public sync Engine route;
+            # no missing new API is an expected failure. Every result oracle is identical.
+            if getattr(engine, "bind_async_settlement", None) is not None:
+                owner.bind_engine(engine)
+            deadline = START_MONO if case == "never_sent" else DEADLINE
+            task = asyncio.create_task(engine.submit(intent, deadline_ns=deadline))
+            submitting = cast("asyncio.Task[object]", task)
+            if case != "never_sent":
+                assert await asyncio.to_thread(entered.wait, 3)
+                assert not task.done()
+                progress = []
+                for tick in range(5):
+                    await asyncio.sleep(0)
+                    progress.append(tick)
+                assert progress == list(range(5))
+>               assert not task.done()
+E               AssertionError: assert not True
+E                +  where True = <built-in method done of _asyncio.Task object at 0x7a965319b9b0>()
+E                +    where <built-in method done of _asyncio.Task object at 0x7a965319b9b0> = <Task finished name='Task-24' coro=<ExecEngine.submit() done, defined at /work/src/trader/execution/engine.py:533> result=ExecutionRepo...'>, code=None)>.done
+
+tests/unit/execution/test_engine.py:977: AssertionError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_engine_async_settl1')
+case = 'rejected'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a9653580050>
+
+    @pytest.mark.parametrize("case", ["ack", "rejected", "never_sent"])
+    def test_actual_engine_async_settlement_keeps_timer_live_and_commits_before_reporting(  # noqa: PLR0915 -- One complete native dispatch/settlement/cleanup witness.
+        tmp_path: Path, case: str, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        from tests.unit.service.test_app import settings_at  # noqa: PLC0415 -- Scoped new composition fixture.
+        from trader.sys.service.entry_admission import NativeEntryAdmission  # noqa: PLC0415
+        from trader.sys.service.oms_runtime import AsyncOmsRuntime  # noqa: PLC0415
+    
+        config = settings_at(tmp_path / "settings-DATA")
+        directory = tmp_path / "native"
+        directory.mkdir(mode=0o700)
+        status, state, order_row, dispatch_row, released, kind = NATIVE_CASES[case]
+        entered, release = Event(), Event()
+        waiting: list[asyncio.Future[None]] = []
+        with handoff_rig(directory, requested_leverage=1) as risk:
+            journal = risk.runtime.journal
+            clock = cast("ManualClock", journal.clock)
+            clock.advance_ns(START_MONO)
+            clock.step_utc_ns(-START_MONO)
+            intent = risk.world.intents[0]
+            orders = Orders(journal, OrderState.CREATED if case == "never_sent" else OrderState.SENT)
+    
+            def block(_writer: object) -> None:
+                entered.set()
+                assert release.wait(3)
+    
+            class HeldAnswer(AnsweringWrites):
+                async def submit_order(
+                    self, token: DispatchToken, request: OrderRequest, *, deadline_ns: int
+                ) -> VenueResult[VenueOrder]:
+                    answer = await super().submit_order(token, request, deadline_ns=deadline_ns)
+                    waiting.append(
+                        asyncio.get_running_loop().run_in_executor(None, journal.owner.call, block)
+                    )
+                    assert await asyncio.to_thread(entered.wait, 3)
+                    return answer
+    
+            writes = HeldAnswer(
+                VenueScope(book=intent.book, venue_id=venue_of(intent.venue), segment=intent.venue),
+                OutcomeClass.ACCEPTED if case == "ack" else OutcomeClass.REJECTED,
+                snapshot_of(orders, OrderStatus.NEW) if case == "ack" else None,
+            )
+            engine, _old_fixture_admission = native_engine(risk, writes, orders, intent)
+            engine._admission = NativeEntryAdmission(risk.runtime, risk.engine, publication(risk))
+            observed_leases: list[bool] = []
+    
+            async def run() -> None:
+                owner = AsyncOmsRuntime(config, risk.runtime, risk.durable)
+                submitting: asyncio.Task[object] | None = None
+                closing: asyncio.Task[None] | None = None
+                try:
+                    await owner.start()
+                    native = owner.native_composition()
+                    engine._oms, engine._outcomes = native._oms, native._publication
+                    read_order = owner._read_order
+    
+                    def observe(key: DispatchKey) -> OrderRecord | None:
+                        observed_leases.append(bool(risk.durable.repository._entry_leases))
+                        return read_order(key)
+    
+                    monkeypatch.setattr(owner, "_read_order", observe)
+                    # Old-source causal composition uses its original public sync Engine route;
+                    # no missing new API is an expected failure. Every result oracle is identical.
+                    if getattr(engine, "bind_async_settlement", None) is not None:
+                        owner.bind_engine(engine)
+                    deadline = START_MONO if case == "never_sent" else DEADLINE
+                    task = asyncio.create_task(engine.submit(intent, deadline_ns=deadline))
+                    submitting = cast("asyncio.Task[object]", task)
+                    if case != "never_sent":
+                        assert await asyncio.to_thread(entered.wait, 3)
+                        assert not task.done()
+                        progress = []
+                        for tick in range(5):
+                            await asyncio.sleep(0)
+                            progress.append(tick)
+                        assert progress == list(range(5))
+                        assert not task.done()
+                        closing = asyncio.create_task(owner.reap())
+                        await asyncio.sleep(0)
+                        assert not closing.done()
+                        before_reap = owner.physical_reaped
+                        assert not before_reap
+                        assert not risk.runtime._closed
+                        release.set()
+                    report = await task
+                    if closing is not None:
+                        await closing
+                    assert (report.status, report.order_state) == (status, state)
+                    assert observed_leases
+                    assert not any(observed_leases)
+                finally:
+                    release.set()
+                    if submitting is not None:
+                        await asyncio.gather(submitting, return_exceptions=True)
+                    await asyncio.gather(*waiting)
+                    await owner.reap()
+                    assert owner.physical_reaped
+    
+>           asyncio.run(run())
+
+tests/unit/execution/test_engine.py:999: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/execution/test_engine.py:995: in run
+    await asyncio.gather(*waiting)
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:88: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:70: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+_writer = <trader.store.connection.WriterConnection object at 0x7a965381ad50>
+
+    def block(_writer: object) -> None:
+        entered.set()
+>       assert release.wait(3)
+E       assert False
+E        +  where False = wait(3)
+E        +    where wait = <threading.Event at 0x7a96537756d0: unset>.wait
+
+tests/unit/execution/test_engine.py:925: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/execution/test_engine.py::test_actual_engine_async_settlement_keeps_timer_live_and_commits_before_reporting[ack]
+FAILED tests/unit/execution/test_engine.py::test_actual_engine_async_settlement_keeps_timer_live_and_commits_before_reporting[rejected]
+2 failed in 18.14s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-06T08:26:44.311148+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 166124, "steps": {"snapshot": {"exit": 0, "seconds": 79.5, "tail": "{\"files\": 2116, \"directories\": 191, \"skipped\": 0}", "files": 2116, "directories": 191, "skipped": 0}, "install": {"exit": 0, "seconds": 3.4, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 21.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2}, "deselected": 0, "failures": [{"id": "tests/unit/execution/test_engine.py::test_actual_engine_async_settlement_keeps_timer_live_and_commits_before_reporting[ack]", "kind": "failed", "fingerprint": "433029a2fc2baa7dcf59b1115881103a68bd543b942439f99d59816337694217", "lines": ["E           assert []", "E       assert False", "E        +  where False = wait(3)", "E        +    where wait = <threading.Event at 0x?: unset>.wait"]}, {"id": "tests/unit/execution/test_engine.py::test_actual_engine_async_settlement_keeps_timer_live_and_commits_before_reporting[rejected]", "kind": "failed", "fingerprint": "8f1ec038252c1c7939c37840d9ae2133d553c379e72e90cef78799b39673b076", "lines": ["E               AssertionError: assert not True", "E                +  where True = <built-in method done of _asyncio.Task object at 0x?>()", "E                +    where <built-in method done of _asyncio.Task object at 0x?> = <Task finished name='Task-24' coro=<ExecEngine.submit() done, defined at /work/src/trader/execution/engine.py:N> result=ExecutionRepo...'>, code=None)>.done", "E       assert False", "E        +  where False = wait(3)", "E        +    where wait = <threading.Event at 0x?: unset>.wait"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/execution/test_engine.py::test_actual_engine_async_settlement_keeps_timer_live_and_commits_before_reporting[ack]
+  - failed: tests/unit/execution/test_engine.py::test_actual_engine_async_settlement_keeps_timer_live_and_commits_before_reporting[rejected]
+RED P5-ENGINE-OLD-CAUSAL2-FE147-X86: pytest-A: 4 finding(s)

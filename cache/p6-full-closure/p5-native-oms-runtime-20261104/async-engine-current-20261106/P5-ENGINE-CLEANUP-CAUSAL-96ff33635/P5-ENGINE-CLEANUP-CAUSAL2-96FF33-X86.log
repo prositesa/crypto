@@ -1,0 +1,197 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_app.py::test_actual_store_close_failure_still_retires_vault_and_preserves_all_failures
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_actual_store_close_failure_still_retires_vault_and_preserves_all_failures[False] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_store_close_failur0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x75fa6ba6e060>
+vault_failure = False
+
+    @pytest.mark.parametrize("vault_failure", [False, True])
+    def test_actual_store_close_failure_still_retires_vault_and_preserves_all_failures(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, vault_failure: bool
+    ) -> None:
+        """Actual SQLite owner close; vault retirement is an explicit unit port seam."""
+        clock = ManualClock(1_800_000_000_000_000_000)
+        store = ExecutionStoreRuntime(clock, journal_timeout_ms=500)
+        store.open_writer(
+            core_database_settings(tmp_path, busy_timeout_ms=500), wait_for_dead_holder=True
+        )
+        events: list[str] = []
+        original_close = ExecutionStoreRuntime.close
+    
+        def close_store(actual: ExecutionStoreRuntime) -> None:
+            assert actual is store
+            original_close(actual)
+            events.append("store.close")
+            raise OSError("injected post-close failure")
+    
+        class ClosingVault(FakeVault):
+            def close(self) -> None:
+                super().close()
+                if vault_failure:
+                    raise ValueError("injected vault-close failure")
+    
+        resources = app._ResourceClose(
+            replace(
+                make_ports(events, clock=clock), store=store, vault=ClosingVault(events, "KEY_MISSING")
+            )
+        )
+    
+        async def case() -> None:
+            if vault_failure:
+                with pytest.raises(BaseExceptionGroup) as failure:
+                    await resources.close()
+                assert [type(error) for error in failure.value.exceptions] == [OSError, ValueError]
+            else:
+                with pytest.raises(OSError, match="injected post-close failure"):
+                    await resources.close()
+            assert events == ["store.close", "vault.close"]
+            assert store._closed
+            assert not resources.closed
+            assert resources in app._RETAINED_RESOURCE_CLOSES
+    
+        try:
+            with monkeypatch.context() as patch:
+                patch.setattr(ExecutionStoreRuntime, "close", close_store)
+>               asyncio.run(case())
+
+tests/unit/service/test_app.py:732: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def case() -> None:
+        if vault_failure:
+            with pytest.raises(BaseExceptionGroup) as failure:
+                await resources.close()
+            assert [type(error) for error in failure.value.exceptions] == [OSError, ValueError]
+        else:
+            with pytest.raises(OSError, match="injected post-close failure"):
+                await resources.close()
+>       assert events == ["store.close", "vault.close"]
+E       AssertionError: assert ['store.close'] == ['store.close', 'vault.close']
+E         
+E         Right contains one more item: 'vault.close'
+E         
+E         Full diff:
+E           [
+E               'store.close',
+E         -     'vault.close',
+E           ]
+
+tests/unit/service/test_app.py:724: AssertionError
+_ test_actual_store_close_failure_still_retires_vault_and_preserves_all_failures[True] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_store_close_failur1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x75fa6bac6e70>
+vault_failure = True
+
+    @pytest.mark.parametrize("vault_failure", [False, True])
+    def test_actual_store_close_failure_still_retires_vault_and_preserves_all_failures(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, vault_failure: bool
+    ) -> None:
+        """Actual SQLite owner close; vault retirement is an explicit unit port seam."""
+        clock = ManualClock(1_800_000_000_000_000_000)
+        store = ExecutionStoreRuntime(clock, journal_timeout_ms=500)
+        store.open_writer(
+            core_database_settings(tmp_path, busy_timeout_ms=500), wait_for_dead_holder=True
+        )
+        events: list[str] = []
+        original_close = ExecutionStoreRuntime.close
+    
+        def close_store(actual: ExecutionStoreRuntime) -> None:
+            assert actual is store
+            original_close(actual)
+            events.append("store.close")
+            raise OSError("injected post-close failure")
+    
+        class ClosingVault(FakeVault):
+            def close(self) -> None:
+                super().close()
+                if vault_failure:
+                    raise ValueError("injected vault-close failure")
+    
+        resources = app._ResourceClose(
+            replace(
+                make_ports(events, clock=clock), store=store, vault=ClosingVault(events, "KEY_MISSING")
+            )
+        )
+    
+        async def case() -> None:
+            if vault_failure:
+                with pytest.raises(BaseExceptionGroup) as failure:
+                    await resources.close()
+                assert [type(error) for error in failure.value.exceptions] == [OSError, ValueError]
+            else:
+                with pytest.raises(OSError, match="injected post-close failure"):
+                    await resources.close()
+            assert events == ["store.close", "vault.close"]
+            assert store._closed
+            assert not resources.closed
+            assert resources in app._RETAINED_RESOURCE_CLOSES
+    
+        try:
+            with monkeypatch.context() as patch:
+                patch.setattr(ExecutionStoreRuntime, "close", close_store)
+>               asyncio.run(case())
+
+tests/unit/service/test_app.py:732: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_app.py:719: in case
+    await resources.close()
+src/trader/sys/service/app.py:413: in close
+    await asyncio.shield(self._task)
+src/trader/sys/service/app.py:396: in _run
+    await asyncio.to_thread(self._ports.store.close)
+/usr/local/lib/python3.14/asyncio/threads.py:26: in to_thread
+    return await loop.run_in_executor(None, func_call)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+actual = <trader.store.runtime.ExecutionStoreRuntime object at 0x75fa6bbd4cd0>
+
+    def close_store(actual: ExecutionStoreRuntime) -> None:
+        assert actual is store
+        original_close(actual)
+        events.append("store.close")
+>       raise OSError("injected post-close failure")
+E       OSError: injected post-close failure
+
+tests/unit/service/test_app.py:702: OSError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_app.py::test_actual_store_close_failure_still_retires_vault_and_preserves_all_failures[False]
+FAILED tests/unit/service/test_app.py::test_actual_store_close_failure_still_retires_vault_and_preserves_all_failures[True]
+2 failed in 6.69s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-06T08:12:32.552320+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 160772, "steps": {"snapshot": {"exit": 0, "seconds": 31.4, "tail": "{\"files\": 2116, \"directories\": 191, \"skipped\": 0}", "files": 2116, "directories": 191, "skipped": 0}, "install": {"exit": 0, "seconds": 3.5, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 9.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_app.py::test_actual_store_close_failure_still_retires_vault_and_preserves_all_failures[False]", "kind": "failed", "fingerprint": "466ab31062a193e1380bdb021b4c6213b8059b5f92c4a3fad8c22d8f80ebd3dc", "lines": ["E       AssertionError: assert ['store.close'] == ['store.close', 'vault.close']", "E", "E         Right contains one more item: 'vault.close'", "E", "E         Full diff:", "E           [", "E               'store.close',", "E         -     'vault.close',", "E           ]"]}, {"id": "tests/unit/service/test_app.py::test_actual_store_close_failure_still_retires_vault_and_preserves_all_failures[True]", "kind": "failed", "fingerprint": "2c6da12368ee8551e7f6bfe78d191d6c8151304409755b5eb82bae2c6a5a11cd", "lines": ["E       OSError: injected post-close failure"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_app.py::test_actual_store_close_failure_still_retires_vault_and_preserves_all_failures[False]
+  - failed: tests/unit/service/test_app.py::test_actual_store_close_failure_still_retires_vault_and_preserves_all_failures[True]
+RED P5-ENGINE-CLEANUP-CAUSAL2-96FF33-X86: pytest-A: 4 finding(s)

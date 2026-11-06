@@ -1,0 +1,31 @@
+{
+  "status": "HISTORICAL_STATIC_FAILURES_REPAIRED_NOT_NATIVE",
+  "first_ruff": {
+    "returncode": 1,
+    "diagnostics": [
+      "PLR0911 Root judge7returns",
+      "E501 one judge line104cols",
+      "F401 unused platform",
+      "FBT001 require boolpositional",
+      "PTH208 os.listdir",
+      "PLR2004 literals4/22",
+      "SIM105 suppressible OSError",
+      "TID251 stdlib supervisor monotonic/sleep",
+      "ARG001 three no_build arguments",
+      "PT011 OSError match missing"
+    ]
+  },
+  "first_format": {
+    "returncode": 1,
+    "diagnostics": "Only appended/new gate and routertest regions needed formatting; two files would reformat."
+  },
+  "first_mypy": {
+    "returncode": 1,
+    "diagnostics": [
+      "test_linux_si9_root_control.py:117 control.os not explicitly exported",
+      "test_linux_si9_root_control.py:125 control.sys not explicitly exported"
+    ],
+    "remedy": "Use actual fully-qualified monkeypatch target strings, no source export alteration."
+  },
+  "final": "STATIC_FINAL.json Ruff4/format4/strictmypy4 allGREEN; initial failures do not imply native result."
+}

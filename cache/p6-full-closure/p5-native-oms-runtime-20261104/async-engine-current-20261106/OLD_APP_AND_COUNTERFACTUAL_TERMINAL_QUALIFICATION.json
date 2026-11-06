@@ -1,0 +1,20 @@
+{
+  "actual_old_app": {
+    "head": "fe147204c33d61733ddfaaa0311531d556008cde",
+    "cases": 26,
+    "result": "PASS",
+    "log_sha256": "14ec8e2f05d660fe4c9a183502a1c5a6dbc86b073db8ca34eb5f06d2ccd1f3fd",
+    "sourceheld": true,
+    "dedup": "14originalfunctionselectors; originalAppfirst20/newcleanup2 excluded"
+  },
+  "old_engine_overlay": {
+    "head_anchor": "fe147204c",
+    "overlay": "ONLYoriginalengine8ecf; other2115currentbytesheld",
+    "actual": "2FAIL",
+    "classification": "DIAGNOSTIC_COUNTERFACTUAL_UNQUALIFIED_FOR_ACK_O2_CAUSAL",
+    "log_sha256": "2e7d661f515d8cd83116552b8733b6da3aa0339111d1c2affed077c82006254e",
+    "actual_failure": "ack observed_leases-empty; rejected completedTask; both realwriter block wait3 cleanupfailure",
+    "limitation": "Orders.order original synchronousWriter.call beforeACK/O2 canconsume barrier; no targetACK/O2 wait observation, do notupgrade tocausalproof. No missingnewAPI/authority failure, no currentsourcefailure/retry/fullgate/factory proof"
+  },
+  "phase_accepted": false
+}

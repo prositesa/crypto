@@ -1,0 +1,88 @@
+{
+  "deploy/router/brain_account_operations.py": {
+    "all_other_module_AST_exact": true,
+    "only_changed_functions": [
+      "_history_phase_relation",
+      "_history_terminal"
+    ],
+    "new_helper": "_claimed_not_started",
+    "actual_run_class_AST_exact": true
+  },
+  "src/trader_safebox/attestd/account_protocol.py": {
+    "all_other_module_AST_exact": true,
+    "only_changed_function": "terminal",
+    "shape_enums_versions_reason_tables_AST_exact": true
+  },
+  "src/trader_domain/brain_wire.py": {
+    "all_other_module_AST_exact": true,
+    "only_changed_method": "AccountOperationResultV1._outcome",
+    "shape_enums_versions_reason_tables_AST_exact": true
+  },
+  "tests/unit/deploy/test_brain_account_operation_lifecycle.py": {
+    "all_original_named_functions_classes_AST_exact": true,
+    "old_asserts": 58,
+    "new_asserts": 63,
+    "old_assert_AST_subsequence_exact": true,
+    "new_literal_tests": []
+  },
+  "tests/unit/brain/test_account_operation_wire.py": {
+    "all_original_named_functions_classes_AST_exact": true,
+    "old_asserts": 26,
+    "new_asserts": 32,
+    "old_assert_AST_subsequence_exact": true,
+    "new_literal_tests": [
+      {
+        "selector": "tests/unit/brain/test_account_operation_wire.py::test_claimed_not_started_is_only_unknown_metadata",
+        "literal_cases": 4
+      },
+      {
+        "selector": "tests/unit/brain/test_account_operation_wire.py::test_claimed_not_started_keeps_every_other_result_fence",
+        "literal_cases": 12
+      }
+    ]
+  },
+  "tests/unit/brain/test_account_operation_journal.py": {
+    "all_original_named_functions_classes_AST_exact": true,
+    "old_asserts": 84,
+    "new_asserts": 96,
+    "old_assert_AST_subsequence_exact": true,
+    "new_literal_tests": [
+      {
+        "selector": "tests/unit/brain/test_account_operation_journal.py::test_claimed_not_started_unknown_persists_debt_without_account_effects",
+        "literal_cases": 2
+      }
+    ]
+  },
+  "tests/safebox/attestd/test_account_execution.py": {
+    "all_original_named_functions_classes_AST_exact": true,
+    "old_asserts": 126,
+    "new_asserts": 138,
+    "old_assert_AST_subsequence_exact": true,
+    "new_literal_tests": [
+      {
+        "selector": "tests/safebox/attestd/test_account_execution.py::test_claimed_not_started_codec_keeps_real_claim_but_no_completion_authority",
+        "literal_cases": 4
+      },
+      {
+        "selector": "tests/safebox/attestd/test_account_execution.py::test_claimed_not_started_codec_refuses_relaxed_neighbor_shapes",
+        "literal_cases": 9
+      },
+      {
+        "selector": "tests/safebox/attestd/test_account_execution.py::test_claimed_not_started_unknown_ack_keeps_provider_and_result_debt",
+        "literal_cases": 2
+      }
+    ]
+  },
+  "tests/safebox/attestd/test_helper_client.py": {
+    "all_original_named_functions_classes_AST_exact": true,
+    "old_asserts": 96,
+    "new_asserts": 99,
+    "old_assert_AST_subsequence_exact": true,
+    "new_literal_tests": [
+      {
+        "selector": "tests/safebox/attestd/test_helper_client.py::test_claimed_not_started_ready_dispatch_data_never_mints_native_custody",
+        "literal_cases": 4
+      }
+    ]
+  }
+}

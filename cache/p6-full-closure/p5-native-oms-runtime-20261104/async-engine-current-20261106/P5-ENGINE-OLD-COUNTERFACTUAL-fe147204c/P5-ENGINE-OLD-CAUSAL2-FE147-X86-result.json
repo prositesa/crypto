@@ -1,0 +1,92 @@
+{
+  "state": "TERMINAL",
+  "before": [],
+  "head": "fe147204c33d61733ddfaaa0311531d556008cde",
+  "archive_sha256": "f90cd9669064da3fef2df5a26abdbe5041d73bb1eac701d40185e109ff5bfcc5",
+  "file_count": 2116,
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "index_before": "5dbb0770fb9179c0327bbef02160170ad0ddb737db1a645e13d5f2291bc05cc7",
+  "selectors": [
+    "tests/unit/execution/test_engine.py::test_actual_engine_async_settlement_keeps_timer_live_and_commits_before_reporting[ack]",
+    "tests/unit/execution/test_engine.py::test_actual_engine_async_settlement_keeps_timer_live_and_commits_before_reporting[rejected]"
+  ],
+  "classification": "DIAGNOSTIC_COUNTERFACTUAL_NOT_PURE_GIT",
+  "phase_accepted": false,
+  "source_projection": "ALL committed Git blobs and ALL physical frozen/worktree bytes; .git intentionally absent in snapshot, innerheadunknown is not native Git evidence",
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "exit": 1,
+  "after": [],
+  "index_after": "5dbb0770fb9179c0327bbef02160170ad0ddb737db1a645e13d5f2291bc05cc7",
+  "summary": {
+    "label": "P5-ENGINE-OLD-CAUSAL2-FE147-X86",
+    "head": "unknown",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-A failed with exit 1",
+      "step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+      "failed: tests/unit/execution/test_engine.py::test_actual_engine_async_settlement_keeps_timer_live_and_commits_before_reporting[ack]",
+      "failed: tests/unit/execution/test_engine.py::test_actual_engine_async_settlement_keeps_timer_live_and_commits_before_reporting[rejected]"
+    ],
+    "started_utc": "2026-11-06T08:26:44.311148+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 166124,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 79.5,
+        "tail": "{\"files\": 2116, \"directories\": 191, \"skipped\": 0}",
+        "files": 2116,
+        "directories": 191,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 3.4,
+        "tail": ""
+      },
+      "pytest-A": {
+        "exit": 1,
+        "seconds": 21.0,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 2
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/execution/test_engine.py::test_actual_engine_async_settlement_keeps_timer_live_and_commits_before_reporting[ack]",
+              "kind": "failed",
+              "fingerprint": "433029a2fc2baa7dcf59b1115881103a68bd543b942439f99d59816337694217",
+              "lines": [
+                "E           assert []",
+                "E       assert False",
+                "E        +  where False = wait(3)",
+                "E        +    where wait = <threading.Event at 0x?: unset>.wait"
+              ]
+            },
+            {
+              "id": "tests/unit/execution/test_engine.py::test_actual_engine_async_settlement_keeps_timer_live_and_commits_before_reporting[rejected]",
+              "kind": "failed",
+              "fingerprint": "8f1ec038252c1c7939c37840d9ae2133d553c379e72e90cef78799b39673b076",
+              "lines": [
+                "E               AssertionError: assert not True",
+                "E                +  where True = <built-in method done of _asyncio.Task object at 0x?>()",
+                "E                +    where <built-in method done of _asyncio.Task object at 0x?> = <Task finished name='Task-24' coro=<ExecEngine.submit() done, defined at /work/src/trader/execution/engine.py:N> result=ExecutionRepo...'>, code=None)>.done",
+                "E       assert False",
+                "E        +  where False = wait(3)",
+                "E        +    where wait = <threading.Event at 0x?: unset>.wait"
+              ]
+            }
+          ],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "log_sha256": "2e7d661f515d8cd83116552b8733b6da3aa0339111d1c2affed077c82006254e",
+  "qualified": false
+}

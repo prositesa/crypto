@@ -1,0 +1,108 @@
+{
+  "status": "READONLY_CONCRETE_COMPATIBILITY_PREFLIGHT_ROOT_ACK_AND_SOURCE_LEASE_REQUIRED",
+  "basis_head": "1f5be5b6b77b94aeb0dcfe52df4c94b8703fa30a",
+  "source_inputs_actual_working_bytes": {
+    "deploy/router/brain_account_operations.py": "d9fb3477d332ab0ae7b0ade87ac3119d11c9e6b853d7ee9833492d2753267771",
+    "deploy/router/brain_account_homes.py": "e17a5a6ca2617b51ab48783c7fd4e100118cceec5e5d44502a211818fdd6d4a7",
+    "deploy/router/brain_root_policy.py": "4c8e992223b330f509f3fce6a710ca4d0d76fb93ce3b6932f8299513c08bed33",
+    "src/trader_safebox/attestd/account_protocol.py": "3dba1982d2f7e759cd4b55ebbd15b9fd557a70b7b2786db12fbb161b691a9646",
+    "src/trader_safebox/attestd/helper_client.py": "85214fc68855d80139e79b368e5e786cc07af6c3a15c7580e47aa55b2cb2eb4d",
+    "src/trader_safebox/attestd/account_execution.py": "f313c995a3ffdcd49b5bfb6e37c5dfa0968c1837ecf1387a05c709963e3104cd",
+    "src/trader_safebox/attestd/account_core_rpc.py": "c3a0385bc9389ddc52906ba18b3a2166ff42fd57586982d2e0cc22eecfe25e43",
+    "src/trader_domain/brain_wire.py": "eed3d25ee38421991e07c4805ccdf03774aa5ed2a4e870a212942fa09ef09748",
+    "src/trader/sys/service/brain_account_operation.py": "661a49d94c49ae36cdbb6b5a02d79f5680e1dbfb9b259d1455b8f548e7b61030",
+    "tests/unit/deploy/test_brain_account_operation_lifecycle.py": "18277a814ceecf279acbc24d93c77c9167dd1c1338a667bc6f3dbca3ffae9159",
+    "tests/unit/brain/test_account_operation_wire.py": "1dfafe18684d1fed5f5ab2d3c6fee967a3226bfffae5f36baee3048e24b824e8",
+    "tests/unit/brain/test_account_operation_journal.py": "1e21897b72f698040ef8d7753dcafd7b42858bdf529ff1a38f0a9ed4aded9532",
+    "tests/safebox/attestd/test_account_execution.py": "d24c6ce9f668f33f0e4ef1f224f658fb559faaeaa4b02492ea8b424d57be286b",
+    "tests/safebox/attestd/test_helper_client.py": "db68d90f7ee4e7d0da058c248b23528af254b269d8da177de7b23ef3d4fb7c3a",
+    "src/trader_safebox/data/MANIFEST.toml": "b34637cd0659a5182b21002b98ee750afece61988a8d6198e47372fdc5232da3",
+    "tests/unit/deploy/test_image_context.py": "c6524bda48e40e73c74be84a9e69eee3522c15e152dec1a9f976b302504e7a35"
+  },
+  "retained_debt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\p6-account-control-H2-20261105\\logout-producer\\implementation\\p6\\retained-lookup-v4\\v3\\START_NOT_STARTED_COMPATIBILITY_DEBT.json",
+  "effective_scope": "SameP6RootHUMAN account residual under Brainc588/retainedV4contract6e8f and rootlookup claim; no SI11/12 expansion, money/UID/budget/wire grant change. Root must acknowledge literal narrow relation before code.",
+  "actual_producer": {
+    "path": "deploy/router/brain_account_operations.py",
+    "lines": "run1822-1950; _capture1487-1540; _failure_cleanup_state1814",
+    "tuple": "Rootclaim id+hash/homecustody+Coreclaim; dispositionUNKNOWN/effectUNKNOWN/cleanupNOT_STARTED/phases[]; reasonEFFECT_UNKNOWN or ROOT_IO_REFUSED if writing UNKNOWN history fails.",
+    "actual_home": "LOGOUT currentlyUNCHANGED. REMOVE currentlyUNKNOWN in catch even before any child; targetUNCHANGED for REMOVE is NOT already emitted and must be explicitly refined only for actual no-child/no-home-removal path, or remainHELD until Root disposition. No decoder invents home facts.",
+    "reachable_prefixes": [
+      "Initialclaim START +00UNKNOWN when lease.revalidate or LOGOUT_STARTED publication fails beforecommit; _capture sets_spawn_attemptedFalse first.",
+      "Initialclaim+LOGOUT_STARTED +01UNKNOWN when later tree/orphan/stage/render/prelaunch checks fail BEFORE _spawn_attemptedTrue/actual_spawn.",
+      "READYsend failure may happen before _capture, sameclaimedNOT_STARTED result; first-frame terminal delivery is not guaranteed and should not weaken current pre-ready guard; retainedlookup recovers only actualpersisted terminal."
+    ],
+    "never_normalize": "Do not change trueNOT_STARTED to COMPLETE/UNCONFIRMED, dropRootclaim, setNONE_PROVEN, retry/mintFRESH or activate account."
+  },
+  "closed_readers": {
+    "Root_history_terminal": "operations964-968 onlyadmitsCOMPLETE/UNCONFIRMED onclaimed history; narrownewNOT_STARTED tuplebranch needed.",
+    "Root_phase_relation": "operations1107 rejectsSTART+zero unconditionally; allow ONLYclaimedUNKNOWNNOT_STARTED exactnewrelation withSTART orLOGOUT_STARTED/no captures, preserveSTARTCOMPLETE/UNCONFIRMED negatives, stickyfailure and FAILED/no dropped/synthesizedphases guards.",
+    "UID_terminal": "account_protocol343-344 NOT_STARTED requiresrootclaimNone. NewexactclaimedUNKNOWN alternative needed; no generalcleanup implication relaxation.",
+    "UID_result": "decode_result432+ alreadyrequiresrootterminalSHA whenclaimed; preserveNone-terminalhash exception ONLYunclaimedNOT_STARTED.",
+    "UID_HelperClient": "ready1626+ accepts pre-ready terminal ONLYREFUSED/NONE_PROVEN/NOT_STARTED/unclaimed; keepthis unchanged. AfterREADY _terminal callsstrictcodec and nativeRootpeer/Clock/EOF/_accept sameclient ownedresult. No production helper_client edit appears needed.",
+    "Domain": "brain_wire1041 requiresNOT_STARTED=>NONE_PROVEN/nophases/noclaim. Add narrowlybounded UNKNOWN+Rootclaim pair+terminalSHA+homecustody+emptyphases+UNCHANGEDhome+existingreason alternative; everyoldpositive/unclaimedbranch exact.",
+    "Core": "clean_terminal194+ returnsFalse forUNKNOWN regardlessphysicalNOT_STARTED; complete1650+ forcesstageUNKNOWN, retains_pending, no signed_out/removeactivation. Prioradmission guard requiresactualTERMINAL, so claimedUNKNOWN cannot become newadmission. Production Core needs tests/proof, not a guessedcodechange.",
+    "UID_debts": "account_execution370+ physicalconfirmedNOT_STARTED but completed_clean requiresactualsameCorecleanACK; UNKNOWN retains_debts/slots. No global holdclear. ExistingUNKNOWN+COMPLETE uses same separatephysical/Coredebt policy; do not invent globalallprovider release. account_core_rpc completed_clean remains review/test boundary."
+  },
+  "proposed_relation": {
+    "only": "dispositionUNKNOWN,effectUNKNOWN,cleanupNOT_STARTED,phasesempty,Rootclaim pairnonNone,Coreclaim+homecustody+nativeRootterminalSHA nonNone bound tosame request,homeUNCHANGED,reason in existing{EFFECT_UNKNOWN,ROOT_IO_REFUSED}.",
+    "Root_persisted": "FOUND onlyfullcanonicalRootownedclaim+contiguousprefix+actualterminal, stageSTARTorLOGOUT_STARTED/zero captures; corrupted/orphan/replayREQUEST_REPLAYED/claimednone/SIGNED_OUT/REMOVED/COMPLETED/phasepresent/captureUNCONFIRMED remainrefused. No child/homesideeffect asserted by callerDTO.",
+    "persist_failure": "ROOT_IO_REFUSED wire terminal maynotexistdurably; lookupmustremainUNRESOLVED/HELD ifmissing orpartial, nevermanufacture record.",
+    "schema": "No newfield/enum/reason/RecordKind/messageformat is structurallyneeded: alltuplevalues alreadyexist and currentversionliterals remain1. Admitting a previouslyrejected claimedNOT_STARTED tuple IS a semanticwirecontract extension; RootmustACK literalrelation/versiondisposition beforecode. Do not silentlybumpversions orclaimunchangedsemantics; noLOCKED assertionwaiver. PrimaryBrain5.3/version1 and AM6 append-onlyauthorityschema-bump clause1573 aredistinctscopes, not genericwaiver.",
+    "LOCKED": "MANIFEST isLOCKED governed existingwholeFILE set/hash; update onlyaffected FILESHA rows afterauthorfreeze andpreservekinds/PIN/INVAR/deps. No manifest policy/version/grant relaxation."
+  },
+  "minimum_proposed_lease": {
+    "production": [
+      "deploy/router/brain_account_operations.py",
+      "src/trader_safebox/attestd/account_protocol.py",
+      "src/trader_domain/brain_wire.py"
+    ],
+    "whole_tests": [
+      "tests/unit/deploy/test_brain_account_operation_lifecycle.py",
+      "tests/unit/brain/test_account_operation_wire.py",
+      "tests/unit/brain/test_account_operation_journal.py",
+      "tests/safebox/attestd/test_account_execution.py",
+      "tests/safebox/attestd/test_helper_client.py"
+    ],
+    "root_serialized": [
+      "src/trader_safebox/data/MANIFEST.toml",
+      "tests/unit/deploy/test_image_context.py"
+    ],
+    "read_only_held_sources": [
+      "deploy/router/brain_root_policy.py",
+      "deploy/router/brain_account_homes.py",
+      "deploy/router/brain_spawn_helper.py",
+      "src/trader_safebox/attestd/helper_client.py",
+      "src/trader_safebox/attestd/account_execution.py",
+      "src/trader_safebox/attestd/account_core_rpc.py",
+      "src/trader/sys/service/brain_account_operation.py"
+    ],
+    "no_casual_expansion": "If current Core/UID classification tests reveal real source issue, requestpreciseadditional sourcelease beforeedit; no need editheldsources justtofillpathcount."
+  },
+  "native_causal_design": {
+    "target": "ActualnativeRootPolicy.production_from_paths +fixedprotected accountmodule/ClockProbe +nativeUID0positivePID/clientUID1120 +realAccountHomes/current/context/catalog/HOMEproviderlease/Rootclaim filesystem; realOperator.run withactualRootSO_PEERCRED onownedchannel.",
+    "fault": "Deny onlyrealRootAccountClaim LOGOUT_STARTED publication beforefilesystemcommit (or genuine ownerrevalidation failure afteractualclaim). Record syscall-before-child barrier, delegateallotherpublication; no monkeypatch _peer/measure/claim or SimpleNamespace lease. Validatefullrealinitialclaim+00UNKNOWN bytes, no _spawn entry/no child creation andHOMEcatalog untouched; test sameoldreader/codecs refusal then remedy metadata-only recognition/debtHELD.",
+    "additional_after_startrow": "Separate genuineLOGOUT_STARTED published then pre-spawn sourcefailure validatessecondreachableprefix; no manufacturedphase receipts.",
+    "current_missing_qualification": "Existing _root_replay_fence_case uses DATApolicy/profileNone, and test_actual_run_cleanup_failure... usesexplicitSimpleNamespace DATA. Neitherisactualfactory proof. productionfactory fixed accountmodule SHA/_production_probe(knownprotectedRootClockcode) and eligibleaccountoperationprofile are concrete prerequisites. Currentofficialprofiles lacking genuinecaptureregistration remainNone=>PROFILE_HELD beforeclaim. Do not substitute generatedcapturehash/approvalboolean/callerfavored measurements to reachclaim.",
+    "how_to_progress": "ReuseexistingRootpolicy7nativeprotected-file/Clock fixtures andapprovedknown-answercaptureassets IF genuinelyeligible; establishfreshknownfixture authoritativeinput provenance andnativeRootfactorybinding first. If no genuineeligiblefixturecapture/installedClock producer exists, sourcecompatibility+DATAclassification/RootfullprefixFS tests canbeprepared but actualfactorycausal acceptance remainsHELD, reportedhonestly beforeRootclaim. No realCLI/credential/network operation.",
+    "debt_oracles": [
+      "Result remainsUNKNOWN; originalRootclaim/prefix/terminal bytesretained; LOOKUPreadonly/noFRESH/RUNretry.",
+      "StrictJSONsameRootresultSHA+sameclientownedreceipt+nativeCoreACKUNKNOWN=>provideradmission/_pending/Coredebt held; AccountBook/outbox/accountactivation unchanged.",
+      "OldunclaimedREFUSEDNOT_STARTED clean-noStart stillworks; oldclaimedSTARTCOMPLETE/UNCONFIRMED and allcorruption/bodybool/provenance/unknown capture controls held.",
+      "AfterREADY/nativeEOF path cantransport exactmetadata. PreREADYclaimedterminal stillheld; malformed/unowned/partial/FD/cancelunknown paths unchanged."
+    ]
+  },
+  "tests_or_native_executed": false,
+  "source_edits": false,
+  "Gate95": "96435 b890/2107/ZIP3a6f immutable; thisreadtask doesnotchangeit",
+  "actual_plan_hashes": {
+    "Brain": "c588a63edf99ea01bb27a813451f146785e800fd7e0fbd63a33059612b22cbdc",
+    "P5": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d"
+  },
+  "pins_still_held_after_preflight": true,
+  "source_coupling": {
+    "approved_verifier_source": "RootPolicy._operation_source_sha2561507+ hashes actual protected WHOLE siblingbrain_account_operations.py. Any reader/producer edit changes this source hash; a previouslyvalid capture row boundtooldmodule correctly becomes optionalNone/HELD until genuinely reviewedsourcebinding is republished. Do not patchRootPolicy bypass or inventcapturehash.",
+    "IMAGE_fixture": "test_image_context.py148+ test_account_modules_enter_exact_closed25_context_with_original_pins_and_wheels reads actual PROJECT_ROOT Rootmodule bytes and compares literal f789... pin. Currentoperator d9fb... alreadydiffers (preexistingintegrationdebt, NOTcausedbyaa791). Exactnewcompatibility source needs Rootserialized WHOLEfixture pin refresh afterauthorfreeze withalloldassert/payload/wheels/lock/TARGET held; claimthisadditionalpath beforeediting.",
+    "production_IMAGE": "build_image_context.py fixedallowlist alreadyincludesbrain_account_operations.py; no newpath/DockerCOPY required for this goal. Actualgeneratedsourceinventory/wheel/bakedSourceIdentity acceptance stillmustbindfinalsource, not oldfixture pin.",
+    "lease_count": "10exactpaths proposed total:3production+5WHOLEtests+RootserializedMF+WHOLEimagecontextpinfixture. Onlyfunctional3production mandatory; no changes toheldCore/UID helperclient normalpaths."
+  }
+}

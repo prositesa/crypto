@@ -1,0 +1,61 @@
+{
+  "head": "d528836f7ac29341ef256df2b2e983f71fb726ae",
+  "archive_sha256": "c25b21da225b264898124f05a33614338e0adc56d66bfe547dce85db8695125d",
+  "file_count": 2345,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "label": "P6-CLAIMED-UNKNOWN-ROOT-REMAINING2-20261106",
+  "case": "claimed-unknown-rootfs",
+  "state": "RED_OR_UNQUALIFIED",
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "scope": "SUPPLEMENTAL_NATIVE_X86_ROOT_ONLY; no Router or phase/full-loader acceptance",
+  "command": [
+    "/opt/venv/bin/python",
+    "-I",
+    "-B",
+    "-c",
+    "import runpy,sys,tarfile,pathlib,json\nsys.dont_write_bytecode=True\nsys.path.insert(0,'/work')\nmodule,flag=sys.argv[1:3]\nassert module == 'tests.unit.deploy.test_brain_account_operation_lifecycle' and flag == '--root-claimed-not-started-remaining2'\nsys.argv=[module,flag]\ntry:\n    try:\n        runpy.run_module(module,run_name='__main__')\n    except SystemExit as outcome:\n        if type(outcome.code) is not int or outcome.code != 0:\n            raise\n    print(json.dumps({'status':'ROOT_CLAIMED_UNKNOWN_FS_ONLY_PASS','controls':['LOGOUT:START:torn', 'LOGOUT:START:recorded-logout'],\n                      'account_or_release_accepted':False,'clock_or_factory_accepted':False,\n                      'uid1120_or_arm_accepted':False}),flush=True)\nfinally:\n    roots=list(pathlib.Path('/run').glob('brain-operation-lookup-*'))\n    with tarfile.open('/evidence/retained-fixtures.tar','w',format=tarfile.PAX_FORMAT) as archive:\n        for fixture in sorted(roots):\n            archive.add(fixture,arcname=fixture.name,recursive=True)\n",
+    "tests.unit.deploy.test_brain_account_operation_lifecycle",
+    "--root-claimed-not-started-remaining2"
+  ],
+  "runner_script_sha256": "2226f751ac4846cfa63b5d599858b90680a92b753d84327852848411d8f54941",
+  "exit": 1,
+  "timed_out": false,
+  "seconds": 46.778017999837175,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "native": {
+    "started_utc": "2026-11-06T08:29:44.841692+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 52676,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 38.5,
+        "tail": "{\"files\": 2345, \"directories\": 192, \"skipped\": 0}",
+        "files": 2345,
+        "directories": 192,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.3,
+        "tail": "WARNING: The directory '/home/tester/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag."
+      },
+      "run": {
+        "exit": 1,
+        "seconds": 0.5,
+        "tail": ""
+      }
+    }
+  },
+  "report": {},
+  "qualified": false,
+  "log_sha256": "01c39405f9485cb356b4487f755fa026b0cdee14779cea440c02af5f99683924",
+  "retained": {
+    "retained-fixtures.tar": "84ff92691f909a05b224e1c56abb4864f01b4f8e3c854e4bb4c7baf1d3f6d652"
+  }
+}

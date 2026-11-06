@@ -1,0 +1,135 @@
+[
+  {
+    "path": "deploy/router/brain_account_operations.py",
+    "check": "format",
+    "exit": 0,
+    "stdout": "1 file left unchanged\n",
+    "stderr": ""
+  },
+  {
+    "path": "deploy/router/brain_account_operations.py",
+    "check": "check",
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "path": "src/trader_safebox/attestd/account_protocol.py",
+    "check": "format",
+    "exit": 0,
+    "stdout": "1 file left unchanged\n",
+    "stderr": ""
+  },
+  {
+    "path": "src/trader_safebox/attestd/account_protocol.py",
+    "check": "check",
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "path": "src/trader_domain/brain_wire.py",
+    "check": "format",
+    "exit": 0,
+    "stdout": "1 file left unchanged\n",
+    "stderr": ""
+  },
+  {
+    "path": "src/trader_domain/brain_wire.py",
+    "check": "check",
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "path": "tests/unit/deploy/test_brain_account_operation_lifecycle.py",
+    "check": "format",
+    "exit": 0,
+    "stdout": "1 file left unchanged\n",
+    "stderr": ""
+  },
+  {
+    "path": "tests/unit/deploy/test_brain_account_operation_lifecycle.py",
+    "check": "check",
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "path": "tests/unit/brain/test_account_operation_wire.py",
+    "check": "format",
+    "exit": 0,
+    "stdout": "1 file left unchanged\n",
+    "stderr": ""
+  },
+  {
+    "path": "tests/unit/brain/test_account_operation_wire.py",
+    "check": "check",
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "path": "tests/unit/brain/test_account_operation_journal.py",
+    "check": "format",
+    "exit": 0,
+    "stdout": "1 file left unchanged\n",
+    "stderr": ""
+  },
+  {
+    "path": "tests/unit/brain/test_account_operation_journal.py",
+    "check": "check",
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "path": "tests/safebox/attestd/test_account_execution.py",
+    "check": "format",
+    "exit": 0,
+    "stdout": "1 file left unchanged\n",
+    "stderr": ""
+  },
+  {
+    "path": "tests/safebox/attestd/test_account_execution.py",
+    "check": "check",
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "path": "tests/safebox/attestd/test_helper_client.py",
+    "check": "format",
+    "exit": 0,
+    "stdout": "1 file left unchanged\n",
+    "stderr": ""
+  },
+  {
+    "path": "tests/safebox/attestd/test_helper_client.py",
+    "check": "check",
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "check": "mypy8",
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-m",
+      "mypy",
+      "--strict",
+      "--follow-imports=silent",
+      "deploy/router/brain_account_operations.py",
+      "src/trader_safebox/attestd/account_protocol.py",
+      "src/trader_domain/brain_wire.py",
+      "tests/unit/deploy/test_brain_account_operation_lifecycle.py",
+      "tests/unit/brain/test_account_operation_wire.py",
+      "tests/unit/brain/test_account_operation_journal.py",
+      "tests/safebox/attestd/test_account_execution.py",
+      "tests/safebox/attestd/test_helper_client.py"
+    ],
+    "exit": 0,
+    "stdout": "Success: no issues found in 8 source files\r\n",
+    "stderr": ""
+  }
+]

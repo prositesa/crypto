@@ -1,0 +1,653 @@
+--- a/scripts/linux_gate.py
++++ b/scripts/linux_gate.py
+@@ -1852,6 +1852,7 @@
+     mode: str
+     leg: str = ""
+     args: tuple[str, ...] = ()
++    root_control: str = ""
+ 
+     def __post_init__(self) -> None:
+         """Refuse a job the router runner cannot do."""
+@@ -1862,6 +1863,10 @@
+         if self.mode != "pytest" and (self.leg or self.args):
+             raise UsageError(f"the router job {self.mode} takes no leg and no pytest arguments")
+         validate_router_pytest_args(self.args)
++        if self.root_control and (
++            self.root_control != "si9-fd3" or self.mode != "pytest" or self.args
++        ):
++            raise UsageError("Root control is only the closed si9-fd3 case, without pytest args")
+ 
+     @property
+     def step(self) -> str:
+@@ -1936,6 +1941,7 @@
+         "leg": job.leg,
+         "args": list(job.args),
+         "venv": validate_venv_key(venv),
++        **({"root_control": job.root_control} if job.root_control else {}),
+     }
+ 
+ 
+@@ -1950,7 +1956,10 @@
+     args, files = document.get("args"), document.get("files")
+     if not isinstance(args, list) or type(files) is not int or files < 1:
+         raise UsageError(f"{path}: the pytest arguments or the file count are invalid")
+-    job = RouterJob(str(document.get("mode")), str(document.get("leg")), tuple(args))
++    root_control = document.get("root_control", "")
++    if not isinstance(root_control, str):
++        raise UsageError("invalid Root control")
++    job = RouterJob(str(document.get("mode")), str(document.get("leg")), tuple(args), root_control)
+     return job, files, validate_venv_key(str(document.get("venv")))
+ 
+ 
+@@ -2529,6 +2538,8 @@
+     result: dict[str, Any] = {"steps": steps, "complete": False, "router": {"run": base.name}}
+     if steps["snapshot"]["exit"] != 0:
+         return result
++    if job.root_control:
++        return _router_root_control(base, job, files, child, keep_fds, steps)
+     if venv_key(work) != key:
+         steps["venv"] = {"exit": 1, "tail": "the locks of the snapshot do not give the job's key"}
+         return result
+@@ -3071,6 +3082,110 @@
+     return run, result, removed, counts
+ 
+ 
++def _router_root_control(
++    base: Path,
++    job: RouterJob,
++    files: int,
++    child: ChildRunner,
++    keep_fds: Sequence[int],
++    steps: dict[str, dict[str, Any]],
++) -> dict[str, Any]:
++    """Root executes only the fixed initial snapshot entry; never the cached venv."""
++    work = base / "work"
++    names = ("linux_si9_root_control.py", "linux_gate.py")
++    pins = {
++        name: hashlib.sha256((work / "scripts" / name).read_bytes()).hexdigest() for name in names
++    }
++    argv = [ROUTER_PYTHON, "-I", str(work / "scripts/linux_si9_root_control.py"), job.root_control]
++    environment = {"PATH": ROUTER_SYSTEM_PATH, "LANG": "C.UTF-8"}
++    code, report, tail = child(argv, environment, base, keep_fds)
++    steps["root-control"] = {"exit": code, "tail": tail}
++    after = check_unpacked(work, files)
++    steps["snapshot-after"] = after
++    return {
++        "machine": os.uname().machine,
++        "steps": steps,
++        "root_control": (report or {}).get("root_control"),
++        "root_control_source": pins,
++        "complete": code == 0 and report is not None and after.get("exit") == 0,
++    }
++
++
++def root_control_findings(result: Mapping[str, Any]) -> list[str]:  # noqa: PLR0911 - closed grammar
++    """A separate finite native-control grammar, never a pytest/JUnit result."""
++    failure = ["the closed SI9 Root control did not provide exact native evidence"]
++    steps = result.get("steps")
++    if not isinstance(steps, dict) or set(steps) != {"snapshot", "root-control", "snapshot-after"}:
++        return failure
++    if any(
++        type(step.get("exit")) is not int or step["exit"] != 0
++        for step in steps.values()
++        if isinstance(step, dict)
++    ):
++        return failure
++    if any(not isinstance(step, dict) for step in steps.values()):
++        return failure
++    report = result.get("root_control")
++    if not isinstance(report, dict) or set(report) != {
++        "format",
++        "case",
++        "source",
++        "root_uid",
++        "child",
++        "wait_status",
++        "reaped",
++        "fifo_writer_closed",
++        "child_pid",
++    }:
++        return failure
++    pins = result.get("root_control_source")
++    if (
++        not isinstance(pins, dict)
++        or set(pins) != {"linux_si9_root_control.py", "linux_gate.py"}
++        or any(
++            not isinstance(v, str) or re.fullmatch(r"[0-9a-f]{64}", v) is None
++            for v in pins.values()
++        )
++    ):
++        return failure
++    try:
++        expected_source = {
++            name: hashlib.sha256((ROOT / "scripts" / name).read_bytes()).hexdigest()
++            for name in pins
++        }
++    except OSError:
++        return failure
++    if pins != expected_source:
++        return failure
++    pid = report.get("child_pid")
++    if type(pid) is not int or pid <= 0:
++        return failure
++    expected_child = {
++        "pid": pid,
++        "uid": [1010] * 3,
++        "gid": [1010] * 3,
++        "groups": [],
++        "caps": dict.fromkeys(("CapInh", "CapPrm", "CapEff", "CapBnd", "CapAmb"), 0),
++        "nnp": 1,
++        "fd3_fifo": True,
++        "kat_sha256": hashlib.sha256(b"SI9 public FIFO known-answer fixture v1\n").hexdigest(),
++    }
++    expected = {
++        "format": "linux-gate.root-control.si9-fd3.v1",
++        "case": "si9-fd3",
++        "source": pins,
++        "root_uid": [0] * 3,
++        "child": expected_child,
++        "child_pid": pid,
++        "wait_status": 0,
++        "reaped": True,
++        "fifo_writer_closed": True,
++    }
++    # Canonical JSON equality distinguishes bool from int; Python dict equality does not.
++    matches = json.dumps(report, sort_keys=True) == json.dumps(expected, sort_keys=True)
++    return [] if matches else failure
++
++
+ def router_findings(job: RouterJob, result: Mapping[str, Any]) -> list[str]:
+     """The strict findings of a complete router run: it must have run on aarch64; the spot check
+     is judged as before (any skip is RED), the legs by the gate's rules with ``job.floor``."""
+@@ -3079,6 +3194,8 @@
+     if result.get("machine") != ROUTER_MACHINE:
+         findings.append(f"the run reports machine {result.get('machine')!r}, not "
+                         f"{ROUTER_MACHINE}: it did not run on the router")  # fmt: skip
++    if job.root_control:
++        return findings + root_control_findings(result)
+     if job.mode == "arm64":
+         expected = (*ROUTER_SETUP, *(f"{s}-{SPOT_PART}" for s in PART_SETUP), *SPOT_STEPS)
+         findings += [f"step {name} did not run" for name in expected if name not in steps]
+@@ -3096,7 +3213,13 @@
+         **(result or {}),
+         "label": label,
+         "head": git_head(),
+-        "job": {"mode": job.mode, "leg": job.leg, "args": list(job.args), "floor": job.floor},
++        "job": {
++            "mode": job.mode,
++            "leg": job.leg,
++            "args": list(job.args),
++            "floor": job.floor,
++            **({"root_control": job.root_control} if job.root_control else {}),
++        },
+         "router": {
+             **side,
+             "host": link.target.host,
+@@ -3117,7 +3240,7 @@
+         print(f"RED {label}: router {job.step}: the run could not be judged ({shown(run_dir)})")
+         return EXIT_INFRA
+     findings = router_findings(job, result)
+-    if job.mode != "arm64":
++    if job.mode != "arm64" and not job.root_control:
+         observed = observe({"router": {"steps": result.get("steps", {})}})
+         about = {"label": label, "run": run_dir.name, "head": summary["head"]}
+         _write_json(run_dir / "observed-results.json", observed_results(observed, about))
+@@ -3159,6 +3282,7 @@
+     router_pytest = commands.add_parser("router-pytest", help="one pytest leg on the router")
+     router_pytest.add_argument("--leg", choices=LEGS, required=True)
+     router_pytest.add_argument("--label", default="adhoc")
++    router_pytest.add_argument("--root-control", choices=("si9-fd3",), default="")
+     router_pytest.add_argument("rest", nargs=argparse.REMAINDER)
+     router_gate = commands.add_parser("router-gate", help="both complete legs on the router")
+     router_gate.add_argument("--label", required=True)
+@@ -3220,7 +3344,9 @@
+     if args.command == "arm64":
+         return RouterJob("arm64")
+     if args.command == "router-pytest":
+-        return RouterJob("pytest", args.leg, tuple(_rest(args.rest)))
++        return RouterJob(
++            "pytest", args.leg, tuple(_rest(args.rest)), getattr(args, "root_control", "")
++        )
+     if args.command == "router-gate":
+         return RouterJob("legs")
+     return None
+--- a/scripts/linux_si9_root_control.py
++++ b/scripts/linux_si9_root_control.py
+@@ -0,0 +1,189 @@
++"""One governed test-only Root control; no command, path, descriptor or payload API.
++
++This public KAT proves a native UID transition and FIFO custody only. It does not
++initialize a vault or establish any production Role, installation or key authority.
++"""
++
++import ctypes
++import errno
++import hashlib
++import json
++import os
++import select
++import signal
++import stat
++import sys
++import time
++from contextlib import suppress
++from pathlib import Path
++from typing import Any
++
++FORMAT = "linux-gate.root-control.si9-fd3.v1"
++CASE = "si9-fd3"
++KAT = b"SI9 public FIFO known-answer fixture v1\n"
++MARKER = "LINUX-GATE-RESULT "
++SECONDS = 10
++REPORT_FD = 4
++
++
++class ControlError(Exception):
++    """A native observation or owned-resource retirement failed."""
++
++
++def require(condition: object) -> None:
++    if not condition:
++        raise ControlError("SI9_ROOT_CONTROL_REFUSED")
++
++
++def protected_hash(path: Path) -> str:
++    """Read only the fixed Root-owned snapshot entry, without following a leaf link."""
++    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
++    try:
++        before = os.fstat(fd)
++        require(stat.S_ISREG(before.st_mode) and before.st_uid == 0)
++        require(before.st_nlink == 1 and before.st_mode & 0o022 == 0)
++        with os.fdopen(os.dup(fd), "rb") as source:
++            data = source.read()
++        fields = (
++            "st_dev",
++            "st_ino",
++            "st_uid",
++            "st_gid",
++            "st_mode",
++            "st_nlink",
++            "st_size",
++            "st_mtime_ns",
++            "st_ctime_ns",
++        )
++        identity = tuple(getattr(before, name) for name in fields)
++        require(
++            all(
++                tuple(getattr(state, name) for name in fields) == identity
++                for state in (os.fstat(fd), path.lstat())
++            )
++        )
++        return hashlib.sha256(data).hexdigest()
++    finally:
++        os.close(fd)
++
++
++def _child(read_fd: int, report_fd: int) -> None:
++    """Only a fork of this fixed control enters here; neither FD comes from a caller."""
++    fifo = os.dup(read_fd)
++    report = os.dup(report_fd)
++    os.dup2(fifo, 3)
++    os.dup2(report, 4)
++    for item in Path("/proc/self/fd").iterdir():
++        fd = int(item.name)
++        if fd > REPORT_FD:
++            with suppress(OSError):  # The directory enumerator may have closed its own FD.
++                os.close(fd)
++    libc = ctypes.CDLL(None, use_errno=True)
++    for capability in range(64):
++        result = libc.prctl(24, capability, 0, 0, 0)  # PR_CAPBSET_DROP, before UID drop.
++        require(result == 0 or ctypes.get_errno() == errno.EINVAL)
++    require(libc.prctl(47, 4, 0, 0, 0) == 0)  # PR_CAP_AMBIENT_CLEAR_ALL.
++    os.setgroups([])
++    os.setresgid(1010, 1010, 1010)
++    os.setresuid(1010, 1010, 1010)
++    require(libc.prctl(38, 1, 0, 0, 0) == 0)  # PR_SET_NO_NEW_PRIVS.
++    status = dict(
++        line.split(":", 1)
++        for line in Path("/proc/self/status").read_text(encoding="utf-8").splitlines()
++        if ":" in line
++    )
++    caps = {
++        key: int(status[key].strip(), 16)
++        for key in ("CapInh", "CapPrm", "CapEff", "CapBnd", "CapAmb")
++    }
++    payload = os.read(3, len(KAT) + 1)
++    observed = {
++        "pid": os.getpid(),
++        "uid": list(os.getresuid()),
++        "gid": list(os.getresgid()),
++        "groups": os.getgroups(),
++        "caps": caps,
++        "nnp": int(status["NoNewPrivs"].strip()),
++        "fd3_fifo": stat.S_ISFIFO(os.fstat(3).st_mode),
++        "kat_sha256": hashlib.sha256(payload).hexdigest(),
++    }
++    require(os.write(4, json.dumps(observed).encode("ascii")) > 0)
++    os.close(4)
++    require(os.read(3, 1) == b"")  # The owning parent must close its FIFO writer.
++    os.close(3)
++
++
++def _wait(pid: int, deadline: float) -> int:
++    while time.monotonic() < deadline:  # noqa: TID251 - native control deadline
++        found, status = os.waitpid(pid, os.WNOHANG)
++        if found == pid:
++            return status
++        select.select([], [], [], 0.01)
++    raise ControlError("SI9_ROOT_CHILD_NOT_REAPED")
++
++
++def run() -> dict[str, Any]:
++    require(sys.platform == "linux" and os.getresuid() == (0, 0, 0))
++    root = Path(__file__).resolve().parent
++    pins = {
++        name: protected_hash(root / name) for name in ("linux_si9_root_control.py", "linux_gate.py")
++    }
++    deadline = time.monotonic() + SECONDS  # noqa: TID251 - native control deadline
++    read_fd, write_fd = os.pipe2(os.O_CLOEXEC)
++    report_read, report_write = os.pipe2(os.O_CLOEXEC)
++    pid = 0
++    reaped = False
++    try:
++        pid = os.fork()
++        if pid == 0:
++            code = 1
++            try:
++                _child(read_fd, report_write)
++                code = 0
++            finally:
++                os._exit(code)
++        os.close(read_fd)
++        read_fd = -1
++        os.close(report_write)
++        report_write = -1
++        require(os.write(write_fd, KAT) == len(KAT))
++        ready, _, _ = select.select([report_read], [], [], max(0, deadline - time.monotonic()))  # noqa: TID251 - native control deadline
++        require(bool(ready))
++        observed = json.loads(os.read(report_read, 4097))
++        os.close(write_fd)
++        write_fd = -1
++        status = _wait(pid, deadline)
++        reaped = True
++        require(status == 0 and isinstance(observed, dict) and observed.get("pid") == pid)
++        require(pins == {name: protected_hash(root / name) for name in pins})
++        return {
++            "format": FORMAT,
++            "case": CASE,
++            "source": pins,
++            "root_uid": list(os.getresuid()),
++            "child": observed,
++            "child_pid": pid,
++            "wait_status": status,
++            "reaped": True,
++            "fifo_writer_closed": True,
++        }
++    finally:
++        for fd in (read_fd, write_fd, report_read, report_write):
++            if fd >= 0:
++                os.close(fd)
++        if pid > 0 and not reaped:
++            found, _ = os.waitpid(pid, os.WNOHANG)
++            if found == 0:
++                os.kill(pid, signal.SIGKILL)
++                _wait(pid, time.monotonic() + 2)  # noqa: TID251 - failure containment only
++
++
++def main() -> int:
++    require(sys.argv[1:] == [CASE])
++    report = run()
++    print(MARKER + json.dumps({"root_control": report}), flush=True)
++    return 0
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+--- a/tests/unit/scaffold/test_linux_gate_router.py
++++ b/tests/unit/scaffold/test_linux_gate_router.py
+@@ -1559,3 +1559,92 @@
+     assert gate.failure_lines(line) == ["E   FileNotFoundError: <tmp>"]
+     line = "E   StoreError: /data/s/B/basetemp/test_x0/core.db"  # a part's private directory
+     assert gate.failure_lines(line) == ["E   StoreError: <tmp>"]
++
++
++# Closed opt-in native Root-control DATA orchestration; no Root authority is mocked into a leg.
++@pytest.mark.parametrize("leg", ["A", "B"])
++def test_router_root_control_roundtrips_only_its_closed_case(tmp_path: Path, leg: str) -> None:
++    job = RouterJob("pytest", leg, root_control="si9-fd3")
++    document = gate.job_document(LABEL, job, venv=KEY) | {"files": 2}
++    target = tmp_path / "job.json"
++    target.write_text(json.dumps(document), encoding="utf-8")
++    loaded, count, key = gate.load_job(target)
++    assert loaded == job
++    assert count == 2
++    assert key == KEY
++    assert job.args == ()
++    assert RouterJob("pytest", leg).root_control == ""
++
++
++@pytest.mark.parametrize(
++    ("mode", "leg", "args", "case"),
++    [
++        ("pytest", "A", (), "exec"),
++        ("pytest", "B", ("tests/unit/a.py",), "si9-fd3"),
++        ("arm64", "", (), "si9-fd3"),
++        ("legs", "", (), "si9-fd3"),
++    ],
++)
++def test_root_control_never_accepts_a_caller_command_or_mixed_job(
++    mode: str,
++    leg: str,
++    args: tuple[str, ...],
++    case: str,
++) -> None:
++    with pytest.raises(UsageError):
++        RouterJob(mode, leg, args, case)
++
++
++def test_closed_root_dispatch_never_builds_or_executes_cached_venv(tmp_path: Path) -> None:
++    base = tmp_path / "run"
++    scripts = base / "work/scripts"
++    scripts.mkdir(parents=True)
++    for name in ("linux_gate.py", "linux_si9_root_control.py"):
++        (scripts / name).write_bytes(b"# DATA orchestration fixture, never executed\n")
++    calls: list[tuple[list[str], dict[str, str], Path, tuple[int, ...]]] = []
++
++    def child(
++        argv: Sequence[str],
++        environment: Mapping[str, str],
++        cwd: Path,
++        keep_fds: Sequence[int],
++    ) -> tuple[int, dict[str, Any] | None, str]:
++        calls.append((list(argv), dict(environment), cwd, tuple(keep_fds)))
++        return 0, {"root_control": {"DATA": True}}, ""
++
++    def no_build(
++        _target: Path,
++        _work: Path,
++        _environment: Mapping[str, str],
++    ) -> tuple[int, str]:
++        pytest.fail("Root control must not touch the cached venv")
++
++    result = gate._router_job(
++        base,
++        (RouterJob("pytest", "A", root_control="si9-fd3"), 2, KEY),
++        venvs=tmp_path / "venvs",
++        private=tmp_path / "private",
++        build=no_build,
++        child=child,
++        keep_fds=(77,),
++    )
++    assert calls == [
++        (
++            [gate.ROUTER_PYTHON, "-I", str(scripts / "linux_si9_root_control.py"), "si9-fd3"],
++            {"PATH": gate.ROUTER_SYSTEM_PATH, "LANG": "C.UTF-8"},
++            base,
++            (77,),
++        )
++    ]
++    assert "venv" not in result["steps"]
++    assert set(result["steps"]) == {"snapshot", "root-control", "snapshot-after"}
++    assert gate.root_control_findings(result)  # DATA is never native acceptance.
++
++
++@pytest.mark.parametrize("leg", ["A", "B"])
++def test_official_router_entry_has_only_the_named_root_control(leg: str) -> None:
++    parsed = gate._parser().parse_args(["router-pytest", "--leg", leg, "--root-control", "si9-fd3"])
++    assert gate._router_job_of(parsed) == RouterJob("pytest", leg, root_control="si9-fd3")
++    with pytest.raises(SystemExit) as refused:
++        gate._parser().parse_args(["router-pytest", "--leg", leg, "--root-control", "exec"])
++    assert refused.value.code == 2
+--- a/tests/unit/scaffold/test_linux_si9_root_control.py
++++ b/tests/unit/scaffold/test_linux_si9_root_control.py
+@@ -0,0 +1,150 @@
++"""Closed-control DATA grammar oracles, not a native Root/Role acceptance receipt."""
++
++import copy
++import hashlib
++from pathlib import Path
++from typing import Any
++
++import pytest
++from scripts import linux_gate as gate
++from scripts import linux_si9_root_control as control
++
++
++def _report() -> dict[str, Any]:
++    """Synthetic report for the judge only; it never grants an execution capability."""
++    pins = {
++        name: hashlib.sha256((gate.ROOT / "scripts" / name).read_bytes()).hexdigest()
++        for name in ("linux_si9_root_control.py", "linux_gate.py")
++    }
++    return {
++        "machine": "aarch64",
++        "steps": {name: {"exit": 0} for name in ("snapshot", "root-control", "snapshot-after")},
++        "root_control_source": pins,
++        "root_control": {
++            "format": control.FORMAT,
++            "case": control.CASE,
++            "source": dict(pins),
++            "root_uid": [0, 0, 0],
++            "child_pid": 1234,
++            "child": {
++                "pid": 1234,
++                "uid": [1010] * 3,
++                "gid": [1010] * 3,
++                "groups": [],
++                "caps": dict.fromkeys(("CapInh", "CapPrm", "CapEff", "CapBnd", "CapAmb"), 0),
++                "nnp": 1,
++                "fd3_fifo": True,
++                "kat_sha256": hashlib.sha256(control.KAT).hexdigest(),
++            },
++            "wait_status": 0,
++            "reaped": True,
++            "fifo_writer_closed": True,
++        },
++    }
++
++
++def test_closed_native_judge_has_no_pytest_count_or_skip_waiver() -> None:
++    value = _report()
++    job = gate.RouterJob("pytest", "A", root_control="si9-fd3")
++    assert gate.router_findings(job, value) == []
++    assert "outcomes" not in value
++    value["machine"] = "x86_64"
++    assert gate.router_findings(job, value)
++
++
++@pytest.mark.parametrize(
++    ("field", "bad"),
++    [
++        ("format", "linux-gate.root-control.si9-fd3.v2"),
++        ("case", "arbitrary-exec"),
++        ("root_uid", [1000] * 3),
++        ("wait_status", 256),
++        ("wait_status", False),
++        ("reaped", False),
++        ("fifo_writer_closed", False),
++        ("child_pid", True),
++        ("child_pid", 0),
++        ("source", {"linux_gate.py": "b" * 64}),
++    ],
++)
++def test_native_report_refuses_changed_outer_fact(field: str, bad: object) -> None:
++    value = _report()
++    value["root_control"][field] = bad
++    assert gate.root_control_findings(value)
++
++
++@pytest.mark.parametrize(
++    ("field", "bad"),
++    [
++        ("pid", 1235),
++        ("uid", [0] * 3),
++        ("gid", [1000] * 3),
++        ("groups", [1010]),
++        ("nnp", True),
++        ("nnp", 0),
++        ("fd3_fifo", False),
++        ("kat_sha256", "0" * 64),
++        ("caps", dict.fromkeys(("CapInh", "CapPrm", "CapEff", "CapBnd", "CapAmb"), 1)),
++    ],
++)
++def test_native_report_refuses_changed_child_fact(field: str, bad: object) -> None:
++    value = _report()
++    value["root_control"]["child"][field] = bad
++    assert gate.root_control_findings(value)
++
++
++@pytest.mark.parametrize("step", ["snapshot", "root-control", "snapshot-after"])
++def test_each_source_and_native_step_must_exist_and_succeed(step: str) -> None:
++    value = _report()
++    value["steps"][step]["exit"] = 1
++    assert gate.root_control_findings(value)
++    value["steps"].pop(step)
++    assert gate.root_control_findings(value)
++
++
++def test_source_and_extra_report_fields_are_not_ignored() -> None:
++    value = _report()
++    value["root_control"]["source"]["linux_gate.py"] = "c" * 64
++    assert gate.root_control_findings(value)
++    value = _report()
++    value["root_control"]["approved"] = True
++    assert gate.root_control_findings(value)
++    value = _report()
++    value["steps"]["pytest-A"] = {"exit": 0, "outcomes": {"passed": 1}}
++    assert gate.root_control_findings(value)
++
++
++def test_fixed_native_entry_refuses_foreign_uid_before_fork(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    monkeypatch.setattr("scripts.linux_si9_root_control.os.getresuid", lambda: (1000, 1000, 1000))
++    with pytest.raises(control.ControlError, match="SI9_ROOT_CONTROL_REFUSED"):
++        control.run()
++
++
++def test_fixed_native_entry_has_no_command_path_or_fd_grammar(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    monkeypatch.setattr(
++        "scripts.linux_si9_root_control.sys.argv", ["control", "si9-fd3", "/data/arbitrary"]
++    )
++    with pytest.raises(control.ControlError, match="SI9_ROOT_CONTROL_REFUSED"):
++        control.main()
++
++
++def test_protected_entry_rejects_symlink_without_reading_target(tmp_path: Path) -> None:
++    target = tmp_path / "target"
++    target.write_bytes(b"public fixture")
++    alias = tmp_path / "alias"
++    alias.symlink_to(target)
++    before = target.read_bytes()
++    with pytest.raises(OSError, match="Too many levels of symbolic links"):
++        control.protected_hash(alias)
++    assert target.read_bytes() == before
++
++
++def test_judge_does_not_mutate_its_source_report() -> None:
++    value = _report()
++    original = copy.deepcopy(value)
++    assert gate.root_control_findings(value) == []
++    assert value == original

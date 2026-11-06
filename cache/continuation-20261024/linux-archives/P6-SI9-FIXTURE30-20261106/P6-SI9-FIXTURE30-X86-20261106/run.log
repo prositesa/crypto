@@ -1,0 +1,9 @@
+all slots are busy (other gates are running); waiting
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/safebox/test_unrestored_root_runtime.py::test_native_root_and_unlisted_uid_never_reach_caller_handler_or_init_ack tests/unit/scaffold/test_uid_peer_filesystem_target.py tests/unit/scaffold/test_uid_peer_first_send.py
+..............................                                           [100%]
+30 passed in 7.19s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-06T07:32:20.875250+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 74816, "steps": {"snapshot": {"exit": 0, "seconds": 93.4, "tail": "{\"files\": 2063, \"directories\": 184, \"skipped\": 0}", "files": 2063, "directories": 184, "skipped": 0}, "install": {"exit": 0, "seconds": 4.3, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 10.4, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 30}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN P6-SI9-FIXTURE30-X86-20261106: pytest-B

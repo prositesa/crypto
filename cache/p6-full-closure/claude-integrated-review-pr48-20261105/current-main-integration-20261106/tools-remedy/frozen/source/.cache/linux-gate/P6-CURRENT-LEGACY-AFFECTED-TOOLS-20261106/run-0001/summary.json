@@ -1,0 +1,40 @@
+{
+ "label": "P6-CURRENT-LEGACY-AFFECTED-TOOLS-20261106",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-06T07:59:27.602661+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 194076,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 38.7,
+   "tail": "{\"files\": 2345, \"directories\": 192, \"skipped\": 0}",
+   "files": 2345,
+   "directories": 192,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.1,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 0,
+   "seconds": 31.7,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 127
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

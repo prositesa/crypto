@@ -1,0 +1,21 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+WARNING: The directory '/home/tester/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
+Traceback (most recent call last):
+  File "<string>", line 7, in <module>
+    runpy.run_module(module,run_name='__main__')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen runpy>", line 234, in run_module
+  File "<frozen runpy>", line 88, in _run_code
+  File "/work/tests/unit/deploy/test_supervisor.py", line 1471, in <module>
+    _root_maintenance_native_case(Path(temporary) / "control")
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/tests/unit/deploy/test_supervisor.py", line 1280, in _root_maintenance_native_case
+    sup.ServiceSpec("sshd", ("/usr/sbin/sshd", "-D", "-e"), Path("/"), (1001,)),
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<string>", line 9, in __init__
+  File "/work/deploy/router/supervisor.py", line 264, in __post_init__
+    raise SupervisorError("sshd groups refused")
+deploy.router.supervisor.SupervisorError: sshd groups refused
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-06T04:22:57.611008+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 52540, "steps": {"snapshot": {"exit": 0, "seconds": 31.8, "tail": "{\"files\": 2309, \"directories\": 188, \"skipped\": 0}", "files": 2309, "directories": 188, "skipped": 0}, "install": {"exit": 0, "seconds": 1.7, "tail": "WARNING: The directory '/home/tester/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag."}, "run": {"exit": 1, "seconds": 0.3, "tail": ""}}}

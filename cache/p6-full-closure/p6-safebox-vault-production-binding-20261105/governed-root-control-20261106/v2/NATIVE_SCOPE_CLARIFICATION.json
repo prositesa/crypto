@@ -1,0 +1,9 @@
+{
+  "status": "READONLY_SELECTOR_CLARIFICATION_NO_EXECUTION",
+  "ordinary_exact_deduplicated": [
+    "tests/unit/scaffold/test_linux_gate_router.py",
+    "tests/unit/scaffold/test_linux_si9_root_control.py"
+  ],
+  "focus_subset_not_an_additional_selector": "tests/unit/scaffold/test_linux_si9_root_control.py::test_close_failure_still_retires_other_real_fds_and_reaps_owned_child",
+  "note": "Frozen NATIVE_PLAN names the focused fault case also for explanation; do not append it when selecting its WHOLE module. Root controls case remains a separate manual native report, never pytest count."
+}

@@ -22,6 +22,7 @@ import socket
 import stat
 import struct
 import sys
+from contextlib import suppress
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
@@ -1476,3 +1477,154 @@ if __name__ == "__main__":
         json.dumps({"status": "ROOT_MAINTENANCE_FS_ONLY_PASS", "ssh_or_release_accepted": False})
         + "\n"
     )
+
+
+# Real local socket/FD and proc witnesses below run as ordinary Linux UID1000.
+# They do not establish Root0, uid1001 preparation or a deployed private mount.
+def test_source_transport_refuses_and_closes_received_rights(tmp_path: Path) -> None:
+    path = tmp_path / "public-data"
+    path.write_bytes(b"public fixture only")
+    descriptor = os.open(path, os.O_RDONLY)
+    before = {entry.name for entry in Path("/proc/self/fd").iterdir()}
+    try:
+        sender, receiver = socket.socketpair()
+        with sender, receiver:
+            sender.sendmsg(
+                [b'{"verb":"sbox-source-status"}\n'],
+                [(socket.SOL_SOCKET, socket.SCM_RIGHTS, struct.pack("i", descriptor))],
+            )
+            during = {entry.name for entry in Path("/proc/self/fd").iterdir()}
+            with pytest.raises(sup.SupervisorError, match="ancillary"):
+                sup._source_control_piece(receiver)
+            assert {entry.name for entry in Path("/proc/self/fd").iterdir()} == during
+        assert {entry.name for entry in Path("/proc/self/fd").iterdir()} == before
+    finally:
+        os.close(descriptor)
+
+
+def test_source_transport_preserves_closed_plain_frame() -> None:
+    frame = b'{"verb":"sbox-source-status"}\n'
+    sender, receiver = socket.socketpair()
+    with sender, receiver:
+        sender.sendall(frame)
+        assert sup._source_control_piece(receiver) == frame
+
+
+def test_source_root_peer_rejects_actual_ordinary_native_uid() -> None:
+    assert os.getuid() == os.geteuid() == 1000
+    sender, receiver = socket.socketpair()
+    with sender, receiver:
+        with pytest.raises(sup.SupervisorError, match="Root"):
+            sup._source_root_peer(receiver)
+        sender.sendall(b"ordinary peer remains data")
+        assert receiver.recv(64) == b"ordinary peer remains data"
+
+
+def test_source_process_reads_actual_self_birth_and_uid_without_foreign_ns_link() -> None:
+    view = sup._ProcCensus()
+    try:
+        birth, identities = sup._source_process(view, os.getpid())
+        assert birth[3] > 0
+        assert identities == (os.getuid(), os.geteuid(), os.geteuid(), os.geteuid())
+        assert birth == sup._source_process(view, os.getpid())[0]
+    finally:
+        view.close()
+
+
+def _root_source_borrower_native_case(directory: Path) -> None:  # noqa: PLR0915 -- One closed native Root lifecycle witness.
+    """Root-only manual driver seam. No keys, real CLI, import or topology approval.
+
+    The driver must provide an isolated /data mount and an empty fixed source category.
+    This uses actual peer credentials and pidfds, never substituted UID/birth observers.
+    """
+    from deploy.router import supervisor_image as image  # noqa: PLC0415 -- Root-only fixed producer.
+
+    assert os.getresuid() == (0, 0, 0)
+    directory.mkdir(mode=0o700)
+    control = sup.SafeDirectory(directory, 0)
+    source = image._source_directory(cast("image.Kernel", sup))
+    keys = sup.KeyPayload(bytearray(PAYLOAD))
+    owner = None
+    child = None
+    connection = None
+    endpoint = directory / "borrow.sock"
+    listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    try:
+        assert source.read("intent.json", sup.CONTROL_LIMIT, mode=0o400) is None
+        owner = sup.Supervisor.for_maintenance(
+            sup.ServiceSpec("sshd", ("/usr/sbin/sshd", "-D", "-e"), Path("/")),
+            clock=sup.NativeClock(),
+            keys=keys,
+            run=control,
+            logs=sup.LogSink.for_unpersisted_output(control, keys, io.StringIO()),
+        )
+        owner.bind_sbox_source(source, None)
+        listener.bind(str(endpoint))
+        listener.listen(1)
+        listener.settimeout(3)
+        child = os.fork()
+        if child == 0:
+            try:
+                listener.close()
+                client = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+                client.connect(str(endpoint))
+                client.sendall(b"native Root lifecycle only")
+                assert client.recv(1) == b"R"
+                client.close()
+            except (OSError, AssertionError):
+                os._exit(79)
+            os._exit(0)
+        connection, _ = listener.accept()
+        connection.settimeout(3)
+        assert connection.recv(64) == b"native Root lifecycle only"
+        reply = owner._source_request(connection, "core-key-borrow", 0)
+        assert reply == {
+            "format": "trader.vps.sbox-source.v1",
+            "operation_id": None,
+            "stage": "UNARMED",
+            "generation": None,
+            "accepted": True,
+        }
+        migration = owner._source_migration
+        assert migration is not None
+        assert set(migration.borrowers) == {child}
+        with pytest.raises(sup.SupervisorError, match="physical cleanup unconfirmed"):
+            migration.close()
+        assert set(migration.borrowers) == {child}
+        # No selected Core preparation means no latch, key pipe or child launch.
+        refused = owner._source_request(connection, "sbox-source-prepare", 0)
+        assert refused["accepted"] is False
+        assert source.read("intent.json", sup.CONTROL_LIMIT, mode=0o400) is None
+        connection.sendall(b"R")
+        waited, status = os.waitpid(child, 0)
+        assert waited == child
+        assert status == 0
+        child = None
+        migration.retire_borrowers()
+        assert migration.borrowers == {}
+        migration.close()
+        assert migration.can_close()
+        # A durable old intent is a restart hold, not permission to run preparation again.
+        source.write(
+            "intent.json", b'{"operation_id":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}', mode=0o400
+        )
+        restored = sup._SourceMigration(owner, source, None)
+        assert restored.status(accepted=True)["stage"] == "UNKNOWN_HELD"
+        assert restored.latched
+        assert restored.begin(0) is True
+        assert restored.run is None
+        assert restored.groups == {}
+        restored.close()
+    finally:
+        if connection is not None:
+            connection.close()
+        listener.close()
+        if child is not None and child > 0:
+            with suppress(ProcessLookupError):
+                os.kill(child, signal.SIGKILL)
+            os.waitpid(child, 0)
+        if owner is not None:
+            owner.close()
+        keys.close()
+        source.close()
+        control.close()

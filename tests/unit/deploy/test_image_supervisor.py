@@ -714,3 +714,55 @@ def test_sbox_import_wrapper_refuses_alternate_shapes_before_core_or_import_io(
     monkeypatch.setattr(image, "release_declared", forbidden)
     with pytest.raises(image.ImageError, match=r"^IMAGE sbox import command refused$"):
         image._wrapper("vault", arguments)
+
+
+# These are closed DATA codec witnesses, not native Root admission or deployment proof.
+def _source_response_data() -> dict[str, object]:
+    return {
+        "format": "trader.vps.sbox-source.v1",
+        "operation_id": "a" * 32,
+        "stage": "UNKNOWN_HELD",
+        "generation": None,
+        "accepted": True,
+    }
+
+
+def test_source_response_unknown_is_metadata_not_prepared_success() -> None:
+    value = _source_response_data()
+    assert image._source_reply(json.dumps(value).encode()) == value
+    value.update(stage="PREPARED", generation=2**64 - 1)
+    assert image._source_reply(json.dumps(value).encode()) == value
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("accepted", 1),
+        ("accepted", False),
+        ("generation", True),
+        ("generation", -1),
+        ("generation", 2**64),
+        ("operation_id", "A" * 32),
+        ("operation_id", "a" * 31),
+        ("stage", "READY"),
+        ("stage", []),
+        ("format", "helper.account-operation.ready.v1"),
+        ("caller_ready", True),
+    ],
+)
+def test_source_response_closed_data_rejects_wrong_types_and_authority_fields(
+    field: str,
+    value: object,
+) -> None:
+    data = _source_response_data()
+    data[field] = value
+    with pytest.raises(image.ImageError, match="response refused"):
+        image._source_reply(json.dumps(data).encode())
+
+
+@pytest.mark.parametrize("field", ["format", "operation_id", "stage", "generation", "accepted"])
+def test_source_response_all_fields_are_required(field: str) -> None:
+    data = _source_response_data()
+    del data[field]
+    with pytest.raises(image.ImageError, match="response refused"):
+        image._source_reply(json.dumps(data).encode())

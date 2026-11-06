@@ -2288,8 +2288,8 @@ class _SourceMigration:
         ):
             return False
         self.latched = True  # The single Root event owner fences starts and borrows immediately.
-        self.operation = os.urandom(16).hex()
         try:
+            self.operation = os.urandom(16).hex()
             boot, pid, ticks, uid, namespace = image_role_identity(os.getpid())
             if uid != 0:
                 raise SupervisorError("source intent native owner differs")  # noqa: TRY301 -- Refusal stays inside this owned transaction and its fixed error boundary.

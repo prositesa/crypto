@@ -16,6 +16,7 @@ from typing import TYPE_CHECKING, Literal, cast
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.execution.test_journal_model import make_key, make_record
 from tests.unit.execution.test_native_oms_outcome import NativeFillRig, native_created_rig, partial
 from tests.unit.execution.test_native_tx1 import dispatch_data, publication
@@ -77,7 +78,10 @@ SETTLE_NS = 1_000_000_000
 
 @contextmanager
 def native_machine_risk(
-    tmp_path: Path, *, requested_leverage: Literal[1] | None = None
+    tmp_path: Path,
+    *,
+    requested_leverage: Literal[1] | None = None,
+    journal_timeout_ms: int = FUNCTIONAL_JOURNAL_WAIT_MS,
 ) -> Iterator[HandoffRig]:
     world = live_world()
     if requested_leverage is not None:
@@ -87,7 +91,9 @@ def native_machine_risk(
         document = plain_object(intent_copy(original))
         document["leverage_request"] = requested_leverage
         world = replace(world, intents=(parse_intent_json(canonical_json(document)),))
-    runtime = ExecutionStoreRuntime(ManualClock(world.inputs.now_utc_ns), journal_timeout_ms=500)
+    runtime = ExecutionStoreRuntime(
+        ManualClock(world.inputs.now_utc_ns), journal_timeout_ms=journal_timeout_ms
+    )
     try:
         runtime.open_writer(
             core_database_settings(tmp_path, busy_timeout_ms=500), wait_for_dead_holder=True
@@ -355,7 +361,8 @@ def test_foreign_boot_default_reader_holds_created_and_claimed_without_reinterpr
         original = machine_row(current)
         current.risk.runtime.close()
         later = ExecutionStoreRuntime(
-            ManualClock(current.risk.world.inputs.now_utc_ns), journal_timeout_ms=500
+            ManualClock(current.risk.world.inputs.now_utc_ns),
+            journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
         )
         try:
             later.open_writer(
@@ -385,7 +392,7 @@ def test_second_actual_journal_and_oms_inherit_binding_instead_of_bypassing_snap
     tmp_path: Path,
 ) -> None:
     with machine_rig(tmp_path) as current:
-        journal = DbJournal(current.risk.runtime.core_writer, timeout_ms=500)
+        journal = DbJournal(current.risk.runtime.core_writer, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
         oms = OMS(journal)
         assert journal.claim_sent(current.record)
         sent = current.machine.read(current.record.key)
@@ -443,7 +450,7 @@ def test_lost_native_owner_keeps_writer_tombstone_and_does_not_gate_system_metad
         reference = bind_ephemeral_owner()
         gc.collect()
         assert reference() is None
-        journal = DbJournal(writer, timeout_ms=500)
+        journal = DbJournal(writer, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
         with pytest.raises(OrderMachineError, match="ORDER_MACHINE_NATIVE_OWNER_RETIRED"):
             journal.claim_sent(current.fill.dispatch)
         assert journal.dispatch_state(current.fill.dispatch.key) == "CREATED"

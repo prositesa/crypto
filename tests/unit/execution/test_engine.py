@@ -21,6 +21,7 @@ from typing import cast
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.adapters.binance.test_trade_face import PIN, GateData, RegistryData
 from tests.unit.execution import oms_normal_inputs as oms_inputs
 from tests.unit.execution import test_plan as plan_cases
@@ -337,7 +338,7 @@ class Rig:
 @contextmanager
 def engine_rig(tmp_path: Path) -> Iterator[Rig]:
     clock = ManualClock(0, START_MONO)
-    runtime = ExecutionStoreRuntime(clock, journal_timeout_ms=500)
+    runtime = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
     try:
         runtime.open_writer(
             core_database_settings(tmp_path, busy_timeout_ms=500), wait_for_dead_holder=True
@@ -1106,7 +1107,11 @@ def test_native_claim_full_history_stays_off_loop_and_late_commit_never_hands_of
     directory = tmp_path / "native"
     directory.mkdir(mode=0o700)
     entered, release = Event(), Event()
-    with native_machine_risk(directory, requested_leverage=1) as risk:
+    with native_machine_risk(
+        directory,
+        requested_leverage=1,
+        journal_timeout_ms=500 if late else FUNCTIONAL_JOURNAL_WAIT_MS,
+    ) as risk:
         clock = cast("ManualClock", risk.runtime.clock)
         clock.advance_ns(START_MONO)
         clock.step_utc_ns(-START_MONO)

@@ -16,6 +16,7 @@ from typing import TYPE_CHECKING, cast
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.adapters.binance.test_trade_face import PIN, RegistryData
 from tests.unit.execution.e11_support import Vacant
 from tests.unit.execution.test_engine import (
@@ -279,7 +280,8 @@ def test_data_boot_simulation_reopened_owner_resumes_only_created_and_never_rese
             prior_financial = risk.durable.repository.financial_snapshot()
             risk.runtime.close()
             later = ExecutionStoreRuntime(
-                ManualClock(risk.world.inputs.now_utc_ns), journal_timeout_ms=500
+                ManualClock(risk.world.inputs.now_utc_ns),
+                journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
             )
             try:
                 later.open_writer(

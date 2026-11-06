@@ -18,6 +18,7 @@ from typing import TYPE_CHECKING, cast
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.config.support import bootstrap_text
 from tests.unit.execution.e11_support import Vacant
 from tests.unit.execution.test_engine import (
@@ -878,7 +879,7 @@ def test_actual_service_factory_binds_native_primary_data_before_exposure_and_re
     config = settings_at(tmp_path)
     world = live_world()
     clock = ManualClock(world.inputs.now_utc_ns)
-    store = ExecutionStoreRuntime(clock, journal_timeout_ms=500)
+    store = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
     sources: list[NativeOrderRecords] = []
     engines: list[ExecEngine] = []
     worker_ids: list[int] = []

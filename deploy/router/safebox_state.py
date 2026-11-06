@@ -736,7 +736,7 @@ def _prepare_source(
     """Hold the actual readonly primary and original cooperative source flock."""
     source_dir = _directory(SOURCE, LEGACY_UID, MODE_DIRECTORY)
     descriptors.append(source_dir)
-    primary = _regular(source_dir, "vault.tv1", LEGACY_UID, MODE_FILE, single=False)
+    primary = _regular(source_dir, "vault.tv1", LEGACY_UID, MODE_FILE, single=True)
     descriptors.append(primary)
     lock = _regular(source_dir, "vault.lock", LEGACY_UID, MODE_FILE, single=True)
     descriptors.append(lock)

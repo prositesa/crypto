@@ -18,6 +18,7 @@ from scripts.linux_uid_peer_fixture import FILESYSTEM_ROOT, start_sender
 from tests.safebox.test_unrestored_root_runtime import Events, wait_for
 from trader_safebox.gate.admission import AcceptedConnection
 from trader_safebox.gate.server import Listener, ServerError
+from trader_safebox.vault import import_legacy as importer
 from trader_safebox.vault.clock import SystemClock
 from trader_safebox.vault.import_legacy import ImportOwner
 from trader_safebox.vault.vaultkey import KeyIntake, VaultKey
@@ -144,3 +145,31 @@ def test_arbitrary_callback_or_owner_subclass_cannot_bind_import(tmp_path: Path,
         foreign.close()
         key.wipe()
     assert key.is_wiped
+
+
+@pytest.mark.parametrize("links", [1, 2])
+def test_import_source_fd_single_link_guard_uses_actual_inode_without_consuming_fd(
+    tmp_path: Path, links: int
+) -> None:
+    """Real FD guard on public local DATA; no Root/1010 runtime approval is supplied."""
+    primary = tmp_path / "vault.tv1"
+    primary.write_bytes(b"public ciphertext fixture")
+    primary.chmod(0o600)
+    if links == 2:
+        os.link(primary, tmp_path / "retained-backup")
+    before = primary.stat()
+    descriptor = os.open(primary, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
+    try:
+        if links == 2:
+            with pytest.raises(importer.ImportRefusedError, match=r"^import descriptor refused$"):
+                importer._readonly(descriptor, os.getuid(), 0o600, single=True)
+        else:
+            observed = importer._readonly(descriptor, os.getuid(), 0o600, single=True)
+            assert observed.st_ino == before.st_ino
+            assert observed.st_nlink == 1
+        assert os.pread(descriptor, 64, 0) == b"public ciphertext fixture"
+        assert os.fstat(descriptor).st_nlink == links
+        assert primary.stat().st_ino == before.st_ino
+        assert primary.read_bytes() == b"public ciphertext fixture"
+    finally:
+        os.close(descriptor)

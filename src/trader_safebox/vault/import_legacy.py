@@ -188,7 +188,7 @@ def _proof(
     ):
         raise ImportRefusedError("import request refused")
     primary, lock, intent = descriptors
-    source = _readonly(primary, 1001, 0o600, single=False)
+    source = _readonly(primary, 1001, 0o600, single=True)
     locked = _readonly(lock, 1001, 0o600, single=True)
     _readonly(intent, 0, 0o400, single=True)
     if (

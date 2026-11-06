@@ -216,3 +216,33 @@ def test_process_death_has_no_receipt_and_fresh_storage_reauthenticates_exact_ci
     if before is not None:
         assert primary.stat().st_ino == before.st_ino
         assert primary.stat().st_mtime_ns == before.st_mtime_ns
+
+
+def test_single_link_public_input_preparation_keeps_original_managed_backups(
+    tmp_path: Path,
+) -> None:
+    """Preparatory DATA only; no private Core migration/export producer is implemented."""
+    material = keys()
+    original = tmp_path / "source"
+    image = source(original, material)
+    primary = original / "vault.tv1"
+    before = primary.stat()
+    assert before.st_nlink > 1
+    prepared = tmp_path / "public-single-link"
+    prepared.mkdir(mode=0o700)
+    copy = prepared / "vault.tv1"
+    with copy.open("xb") as output:
+        output.write(image)
+    copy.chmod(0o600)
+    assert copy.stat().st_nlink == 1
+    assert copy.stat().st_ino != before.st_ino
+    assert copy.read_bytes() == image
+    assert primary.stat().st_nlink == before.st_nlink
+    assert primary.stat().st_ino == before.st_ino
+    assert primary.read_bytes() == image
+    target = owner(tmp_path / "target", material)
+    receipt = target.import_image(copy.read_bytes())
+    assert receipt.committed
+    assert receipt.generation == 2
+    assert target.check().entry_count == 1
+    assert (tmp_path / "target/vault.tv1").read_bytes() == image

@@ -211,3 +211,42 @@ def test_original_intent_closed_data_refuses_corrupted_native_shapes(
         target[path[-1]] = replacement
     with pytest.raises(state.ImportControlError, match="import original"):
         state._original_intent(state.canonical(damaged), "a" * 32, "b" * 64, 10)
+
+
+def test_root_source_preparation_refuses_actual_multilink_before_mount_or_target_io(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Local UID/path projection is fixture DATA, not native Root custody."""
+    source = tmp_path / "public-source"
+    source.mkdir(mode=0o700)
+    primary = source / "vault.tv1"
+    primary.write_bytes(b"public ciphertext fixture")
+    primary.chmod(0o600)
+    alias = source / "retained-backup"
+    os.link(primary, alias)
+    lock = source / "vault.lock"
+    lock.write_bytes(b"")
+    lock.chmod(0o600)
+    before = (primary.stat(), primary.read_bytes(), alias.read_bytes())
+    monkeypatch.setattr(state, "SOURCE", source)
+    monkeypatch.setattr(state, "LEGACY_UID", os.getuid())
+    descriptors: list[int] = []
+    try:
+        with pytest.raises(state.ImportControlError, match=r"^import file refused$"):
+            state._prepare_source(ForbiddenLockClock(), descriptors)
+        assert len(descriptors) == 1  # Only source directory; lock/target never opened.
+        assert primary.stat().st_nlink == 2
+        assert primary.stat().st_ino == before[0].st_ino
+        assert primary.read_bytes() == before[1]
+        assert alias.read_bytes() == before[2]
+        assert lock.read_bytes() == b""
+    finally:
+        for descriptor in reversed(descriptors):
+            os.close(descriptor)
+
+
+class ForbiddenLockClock:
+    """This refusal must precede any lock/deadline operation."""
+
+    def mono_ns(self) -> int:
+        raise AssertionError("hardlinked source must refuse before lock observation")

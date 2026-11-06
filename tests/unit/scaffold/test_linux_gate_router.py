@@ -1559,3 +1559,142 @@ def test_the_result_of_a_router_run_normalises_its_run_directory_in_fingerprints
     assert gate.failure_lines(line) == ["E   FileNotFoundError: <tmp>"]
     line = "E   StoreError: /data/s/B/basetemp/test_x0/core.db"  # a part's private directory
     assert gate.failure_lines(line) == ["E   StoreError: <tmp>"]
+
+
+# Closed opt-in native Root-control DATA orchestration; no Root authority is mocked into a leg.
+@pytest.mark.parametrize("leg", ["A", "B"])
+def test_router_root_control_roundtrips_only_its_closed_case(tmp_path: Path, leg: str) -> None:
+    job = RouterJob("pytest", leg, root_control="si9-fd3")
+    document = gate.job_document(LABEL, job, venv=KEY) | {"files": 2}
+    target = tmp_path / "job.json"
+    target.write_text(json.dumps(document), encoding="utf-8")
+    loaded, count, key = gate.load_job(target)
+    assert loaded == job
+    assert count == 2
+    assert key == KEY
+    assert job.args == ()
+    assert RouterJob("pytest", leg).root_control == ""
+
+
+@pytest.mark.parametrize(
+    ("mode", "leg", "args", "case"),
+    [
+        ("pytest", "A", (), "exec"),
+        ("pytest", "B", ("tests/unit/a.py",), "si9-fd3"),
+        ("arm64", "", (), "si9-fd3"),
+        ("legs", "", (), "si9-fd3"),
+    ],
+)
+def test_root_control_never_accepts_a_caller_command_or_mixed_job(
+    mode: str,
+    leg: str,
+    args: tuple[str, ...],
+    case: str,
+) -> None:
+    with pytest.raises(UsageError):
+        RouterJob(mode, leg, args, case)
+
+
+def test_closed_root_dispatch_never_builds_or_executes_cached_venv(tmp_path: Path) -> None:
+    base = tmp_path / "run"
+    scripts = base / "work/scripts"
+    scripts.mkdir(parents=True)
+    for name in ("linux_gate.py", "linux_si9_root_control.py"):
+        (scripts / name).write_bytes(b"# DATA orchestration fixture, never executed\n")
+    calls: list[tuple[list[str], dict[str, str], Path, tuple[int, ...]]] = []
+
+    def child(
+        argv: Sequence[str],
+        environment: Mapping[str, str],
+        cwd: Path,
+        keep_fds: Sequence[int],
+    ) -> tuple[int, dict[str, Any] | None, str]:
+        calls.append((list(argv), dict(environment), cwd, tuple(keep_fds)))
+        return 0, {"root_control": {"DATA": True}}, ""
+
+    def no_build(
+        _target: Path,
+        _work: Path,
+        _environment: Mapping[str, str],
+    ) -> tuple[int, str]:
+        pytest.fail("Root control must not touch the cached venv")
+
+    result = gate._router_job(
+        base,
+        (RouterJob("pytest", "A", root_control="si9-fd3"), 2, KEY),
+        venvs=tmp_path / "venvs",
+        private=tmp_path / "private",
+        build=no_build,
+        child=child,
+        keep_fds=(77,),
+    )
+    assert calls == [
+        (
+            [gate.ROUTER_PYTHON, "-I", str(scripts / "linux_si9_root_control.py"), "si9-fd3"],
+            {"PATH": gate.ROUTER_SYSTEM_PATH, "LANG": "C.UTF-8"},
+            base,
+            (77,),
+        )
+    ]
+    assert "venv" not in result["steps"]
+    assert set(result["steps"]) == {"snapshot", "root-control", "snapshot-after"}
+    assert gate.root_control_findings(result)  # DATA is never native acceptance.
+
+
+@pytest.mark.parametrize("leg", ["A", "B"])
+def test_official_router_entry_has_only_the_named_root_control(leg: str) -> None:
+    parsed = gate._parser().parse_args(["router-pytest", "--leg", leg, "--root-control", "si9-fd3"])
+    assert gate._router_job_of(parsed) == RouterJob("pytest", leg, root_control="si9-fd3")
+    with pytest.raises(SystemExit) as refused:
+        gate._parser().parse_args(["router-pytest", "--leg", leg, "--root-control", "exec"])
+    assert refused.value.code == 2
+
+
+@pytest.mark.parametrize("leg", ["A", "B"])
+def test_closed_root_job_preserves_outer_router_envelope_and_result_lifetime(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    leg: str,
+) -> None:
+    """Whole outer orchestration with a DATA child, never a native Root approval."""
+    job = RouterJob("pytest", leg, root_control="si9-fd3")
+    tree = tmp_path / "tree"
+    (tree / "scripts").mkdir(parents=True)
+    names = [*gate.IMAGE_LOCKS, "scripts/linux_gate.py", "scripts/linux_si9_root_control.py"]
+    for name in names:
+        (tree / name).write_bytes(b"# DATA orchestration fixture, never executed\n")
+    runs = tmp_path / "runs"
+    base = runs / RUN
+    base.mkdir(parents=True)
+    document = gate.job_document(LABEL, job, venv=gate.venv_key(tree))
+    gate.write_pack(tree, names, base / gate.ROUTER_PACK, document)
+    with tarfile.open(base / gate.ROUTER_PACK) as archive:
+        archive.extractall(base, filter="data")
+    calls: list[list[str]] = []
+
+    def child(
+        argv: Sequence[str],
+        _environment: Mapping[str, str],
+        cwd: Path,
+        keep_fds: Sequence[int],
+    ) -> tuple[int, dict[str, Any] | None, str]:
+        calls.append(list(argv))
+        assert cwd == base
+        assert len(keep_fds) == 1
+        return 0, {"root_control": {"DATA": True}}, ""
+
+    side = _side(runs, tmp_path / "venvs", child=child)
+    assert gate.router_inner_main(RUN, side) == EXIT_GREEN
+    result = json.loads((base / gate.ROUTER_RESULT).read_text(encoding="utf-8"))
+    assert result["router"] == {"run": RUN, "stale_lock": "", "swept": []}
+    assert result["complete"] is True
+    assert result["root_control"] == {"DATA": True}
+    assert calls == [
+        [gate.ROUTER_PYTHON, "-I", str(base / "work/scripts/linux_si9_root_control.py"), "si9-fd3"]
+    ]
+    assert (runs / gate.ROUTER_LOCK_NAME).read_bytes() == b""
+    assert not (tmp_path / "venvs").exists()
+    assert gate.find_result(capsys.readouterr().out) == result
+    assert gate.root_control_findings(
+        result
+    )  # Successful DATA orchestration is not native evidence.

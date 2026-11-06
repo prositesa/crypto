@@ -1852,6 +1852,7 @@ class RouterJob:
     mode: str
     leg: str = ""
     args: tuple[str, ...] = ()
+    root_control: str = ""
 
     def __post_init__(self) -> None:
         """Refuse a job the router runner cannot do."""
@@ -1862,6 +1863,10 @@ class RouterJob:
         if self.mode != "pytest" and (self.leg or self.args):
             raise UsageError(f"the router job {self.mode} takes no leg and no pytest arguments")
         validate_router_pytest_args(self.args)
+        if self.root_control and (
+            self.root_control != "si9-fd3" or self.mode != "pytest" or self.args
+        ):
+            raise UsageError("Root control is only the closed si9-fd3 case, without pytest args")
 
     @property
     def step(self) -> str:
@@ -1936,6 +1941,7 @@ def job_document(label: str, job: RouterJob, *, venv: str) -> dict[str, Any]:
         "leg": job.leg,
         "args": list(job.args),
         "venv": validate_venv_key(venv),
+        **({"root_control": job.root_control} if job.root_control else {}),
     }
 
 
@@ -1950,7 +1956,10 @@ def load_job(path: Path) -> tuple[RouterJob, int, str]:
     args, files = document.get("args"), document.get("files")
     if not isinstance(args, list) or type(files) is not int or files < 1:
         raise UsageError(f"{path}: the pytest arguments or the file count are invalid")
-    job = RouterJob(str(document.get("mode")), str(document.get("leg")), tuple(args))
+    root_control = document.get("root_control", "")
+    if not isinstance(root_control, str):
+        raise UsageError("invalid Root control")
+    job = RouterJob(str(document.get("mode")), str(document.get("leg")), tuple(args), root_control)
     return job, files, validate_venv_key(str(document.get("venv")))
 
 
@@ -2529,6 +2538,11 @@ def _router_job(
     result: dict[str, Any] = {"steps": steps, "complete": False, "router": {"run": base.name}}
     if steps["snapshot"]["exit"] != 0:
         return result
+    if job.root_control:
+        return {
+            **_router_root_control(base, job, files, child, keep_fds, steps),
+            "router": result["router"],
+        }
     if venv_key(work) != key:
         steps["venv"] = {"exit": 1, "tail": "the locks of the snapshot do not give the job's key"}
         return result
@@ -3071,6 +3085,119 @@ def _router_run(
     return run, result, removed, counts
 
 
+def _router_root_control(
+    base: Path,
+    job: RouterJob,
+    files: int,
+    child: ChildRunner,
+    keep_fds: Sequence[int],
+    steps: dict[str, dict[str, Any]],
+) -> dict[str, Any]:
+    """Root executes only the fixed initial snapshot entry; never the cached venv."""
+    work = base / "work"
+    names = ("linux_si9_root_control.py", "linux_gate.py")
+    pins = {
+        name: hashlib.sha256((work / "scripts" / name).read_bytes()).hexdigest() for name in names
+    }
+    argv = [ROUTER_PYTHON, "-I", str(work / "scripts/linux_si9_root_control.py"), job.root_control]
+    environment = {"PATH": ROUTER_SYSTEM_PATH, "LANG": "C.UTF-8"}
+    code, report, tail = child(argv, environment, base, keep_fds)
+    steps["root-control"] = {"exit": code, "tail": tail}
+    after = check_unpacked(work, files)
+    steps["snapshot-after"] = after
+    return {
+        "machine": os.uname().machine,
+        "steps": steps,
+        "root_control": (report or {}).get("root_control"),
+        "root_control_source": pins,
+        "complete": code == 0 and report is not None and after.get("exit") == 0,
+    }
+
+
+def root_control_findings(result: Mapping[str, Any]) -> list[str]:  # noqa: PLR0911 - closed grammar
+    """A separate finite native-control grammar, never a pytest/JUnit result."""
+    failure = ["the closed SI9 Root control did not provide exact native evidence"]
+    steps = result.get("steps")
+    if not isinstance(steps, dict) or set(steps) != {"snapshot", "root-control", "snapshot-after"}:
+        return failure
+    if any(
+        type(step.get("exit")) is not int or step["exit"] != 0
+        for step in steps.values()
+        if isinstance(step, dict)
+    ):
+        return failure
+    if any(not isinstance(step, dict) for step in steps.values()):
+        return failure
+    report = result.get("root_control")
+    if not isinstance(report, dict) or set(report) != {
+        "format",
+        "case",
+        "source",
+        "root_uid",
+        "child",
+        "wait_status",
+        "reaped",
+        "fifo_writer_closed",
+        "child_pid",
+        "python_version",
+    }:
+        return failure
+    pins = result.get("root_control_source")
+    if (
+        not isinstance(pins, dict)
+        or set(pins) != {"linux_si9_root_control.py", "linux_gate.py"}
+        or any(
+            not isinstance(v, str) or re.fullmatch(r"[0-9a-f]{64}", v) is None
+            for v in pins.values()
+        )
+    ):
+        return failure
+    try:
+        expected_source = {
+            name: hashlib.sha256((ROOT / "scripts" / name).read_bytes()).hexdigest()
+            for name in pins
+        }
+    except OSError:
+        return failure
+    if pins != expected_source:
+        return failure
+    pid = report.get("child_pid")
+    if type(pid) is not int or pid <= 0:
+        return failure
+    expected_child = {
+        "pid": pid,
+        "uid": [1010] * 3,
+        "gid": [1010] * 3,
+        "groups": [],
+        "caps": dict.fromkeys(("CapInh", "CapPrm", "CapEff", "CapBnd", "CapAmb"), 0),
+        "nnp": 1,
+        "fd3_fifo": True,
+        "fd3_uid": 1010,
+        "fd3_gid": 1010,
+        "fd3_mode": 0o600,
+        "fd3_nlink": 1,
+        "kat_in_environment": False,
+        "kat_in_argv": False,
+        "vault_key_environment_present": False,
+        "kat_sha256": hashlib.sha256(b"SI9 public FIFO known-answer fixture v1\n").hexdigest(),
+    }
+    expected = {
+        "format": "linux-gate.root-control.si9-fd3.v1",
+        "case": "si9-fd3",
+        "source": pins,
+        "root_uid": [0] * 3,
+        "python_version": "3.14.8",
+        "child": expected_child,
+        "child_pid": pid,
+        "wait_status": 0,
+        "reaped": True,
+        "fifo_writer_closed": True,
+    }
+    # Canonical JSON equality distinguishes bool from int; Python dict equality does not.
+    matches = json.dumps(report, sort_keys=True) == json.dumps(expected, sort_keys=True)
+    return [] if matches else failure
+
+
 def router_findings(job: RouterJob, result: Mapping[str, Any]) -> list[str]:
     """The strict findings of a complete router run: it must have run on aarch64; the spot check
     is judged as before (any skip is RED), the legs by the gate's rules with ``job.floor``."""
@@ -3079,6 +3206,8 @@ def router_findings(job: RouterJob, result: Mapping[str, Any]) -> list[str]:
     if result.get("machine") != ROUTER_MACHINE:
         findings.append(f"the run reports machine {result.get('machine')!r}, not "
                         f"{ROUTER_MACHINE}: it did not run on the router")  # fmt: skip
+    if job.root_control:
+        return findings + root_control_findings(result)
     if job.mode == "arm64":
         expected = (*ROUTER_SETUP, *(f"{s}-{SPOT_PART}" for s in PART_SETUP), *SPOT_STEPS)
         findings += [f"step {name} did not run" for name in expected if name not in steps]
@@ -3096,7 +3225,13 @@ def router_main(label: str, job: RouterJob, link: RouterLink | None = None) -> i
         **(result or {}),
         "label": label,
         "head": git_head(),
-        "job": {"mode": job.mode, "leg": job.leg, "args": list(job.args), "floor": job.floor},
+        "job": {
+            "mode": job.mode,
+            "leg": job.leg,
+            "args": list(job.args),
+            "floor": job.floor,
+            **({"root_control": job.root_control} if job.root_control else {}),
+        },
         "router": {
             **side,
             "host": link.target.host,
@@ -3117,7 +3252,7 @@ def router_main(label: str, job: RouterJob, link: RouterLink | None = None) -> i
         print(f"RED {label}: router {job.step}: the run could not be judged ({shown(run_dir)})")
         return EXIT_INFRA
     findings = router_findings(job, result)
-    if job.mode != "arm64":
+    if job.mode != "arm64" and not job.root_control:
         observed = observe({"router": {"steps": result.get("steps", {})}})
         about = {"label": label, "run": run_dir.name, "head": summary["head"]}
         _write_json(run_dir / "observed-results.json", observed_results(observed, about))
@@ -3159,6 +3294,7 @@ def _parser() -> argparse.ArgumentParser:
     router_pytest = commands.add_parser("router-pytest", help="one pytest leg on the router")
     router_pytest.add_argument("--leg", choices=LEGS, required=True)
     router_pytest.add_argument("--label", default="adhoc")
+    router_pytest.add_argument("--root-control", choices=("si9-fd3",), default="")
     router_pytest.add_argument("rest", nargs=argparse.REMAINDER)
     router_gate = commands.add_parser("router-gate", help="both complete legs on the router")
     router_gate.add_argument("--label", required=True)
@@ -3220,7 +3356,9 @@ def _router_job_of(args: argparse.Namespace) -> RouterJob | None:
     if args.command == "arm64":
         return RouterJob("arm64")
     if args.command == "router-pytest":
-        return RouterJob("pytest", args.leg, tuple(_rest(args.rest)))
+        return RouterJob(
+            "pytest", args.leg, tuple(_rest(args.rest)), getattr(args, "root_control", "")
+        )
     if args.command == "router-gate":
         return RouterJob("legs")
     return None

@@ -1,0 +1,48 @@
+[
+  {
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-m",
+      "ruff",
+      "format",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-sbox-role-bootstrap\\pyproject.toml",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\sbox-role-installed-cohort-20261106\\group-field-remedy-v2\\files\\tests\\unit\\deploy\\test_safebox_role.py"
+    ],
+    "exit": 0,
+    "stdout": "1 file reformatted\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-m",
+      "ruff",
+      "check",
+      "--stdin-filename",
+      "tests/unit/deploy/test_safebox_role.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-m",
+      "mypy",
+      "--strict",
+      "--shadow-file",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-sbox-role-bootstrap\\tests\\unit\\deploy\\test_safebox_role.py",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\sbox-role-installed-cohort-20261106\\group-field-remedy-v2\\files\\tests\\unit\\deploy\\test_safebox_role.py",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-sbox-role-bootstrap\\tests\\unit\\deploy\\test_safebox_role.py"
+    ],
+    "exit": 0,
+    "stdout": "Success: no issues found in 1 source file\n",
+    "stderr": ""
+  }
+]

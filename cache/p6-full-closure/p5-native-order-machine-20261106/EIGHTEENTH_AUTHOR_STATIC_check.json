@@ -1,0 +1,17 @@
+{
+  "command": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+    "check",
+    "src/trader/store/repos/order_machine.py",
+    "src/trader/store/repos/risk_publication.py",
+    "src/trader/store/journal_db.py",
+    "src/trader/execution/oms.py",
+    "src/trader/sys/service/order_records.py",
+    "src/trader/execution/engine.py",
+    "src/trader/sys/service/oms_runtime.py",
+    "tests/unit/store/test_order_machine.py"
+  ],
+  "exit": 1,
+  "stdout": "unused-noqa: [*] Unused `noqa` directive (unused: `SLF001`)\n  --> src\\trader\\store\\repos\\order_machine.py:89:27\n   |\n87 |         or machine.owner is not owner\n88 |         or machine.clock is not owner.clock\n89 |         or owner._closed  # noqa: SLF001 -- Actual native owner, never a copied identity.\n   |                           ^^^^^^^^^^^^^^\n90 |     ):\n91 |         raise OrderMachineError(\"ORDER_MACHINE_NATIVE_OWNER_REQUIRED\")\n   |\nhelp: Remove unused `noqa` directive\n   |\n88 |         or machine.clock is not owner.clock\n   -         or owner._closed  # noqa: SLF001 -- Actual native owner, never a copied identity.\n89 +         or owner._closed\n90 |     ):\n   |\n\nunsorted-imports: [*] Import block is un-sorted or un-formatted\n  --> tests\\unit\\store\\test_order_machine.py:44:5\n   |\n43 |   if TYPE_CHECKING:\n44 | /     from collections.abc import Iterator\n45 | |     from pathlib import Path\n46 | |\n47 | |     from trader.store.connection import WriterConnection\n48 | |     from trader.store.audit_db import AuditContext\n49 | |     from trader.store.repos.models import Record\n50 | |     from trader_domain.clock import Clock, ManualClock\n   | |______________________________________________________^\n51 |\n52 |   SETTLE_NS = 1_000_000_000\n   |\nhelp: Organize imports\n   |\n46 |\n47 +     from trader.store.audit_db import AuditContext\n48 |     from trader.store.connection import WriterConnection\n   -     from trader.store.audit_db import AuditContext\n49 |     from trader.store.repos.models import Record\n   |\n\nFound 2 errors.\n[*] 2 fixable with the `--fix` option.\n",
+  "stderr": ""
+}

@@ -1,0 +1,53 @@
+{
+  "state": "RED_OR_UNQUALIFIED",
+  "head": "9d6c2484cb98eb67ac12de05b250352c95a39416",
+  "source_files": 2354,
+  "source_zip_sha256": "9e521705f8456a65e4903593f15d83ef18d1ffc4742df2b095619e4ae31c10c3",
+  "artifact_packet_sha256": "fda22f010203f5829cf5565b52506453b43ad1f044007bedb24552d2f0ec9fdd",
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "runner_sha256": "06268006207f98bc495c7a140b39d28a8ebc4a2d40375acd8623d17888b66a69",
+  "inner_sha256": "13826a94f463d25d04c5087b5082409e33a22b7d8a81bd329c4946fa826d6467",
+  "no_product_target_override": true,
+  "image_or_role_accepted": false,
+  "arm_accepted": false,
+  "exit": 1,
+  "timed_out": false,
+  "exception_class": null,
+  "seconds": 40.45085690007545,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "owned_containers_after": "",
+  "native": {
+    "started_utc": "2026-11-06T11:08:38.898778+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 66656,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 28.7,
+        "tail": "{\"files\": 2354, \"directories\": 192, \"skipped\": 0}",
+        "files": 2354,
+        "directories": 192,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 1.4,
+        "tail": "WARNING: The directory '/home/tester/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag."
+      },
+      "run": {
+        "exit": 1,
+        "seconds": 6.4,
+        "tail": ""
+      }
+    }
+  },
+  "reports": [],
+  "qualified": false,
+  "raw_sha256": "d318c404ae7dec7a939c5dd0b270fdf4d7feff00352b2dfa64589b7159b2913b",
+  "retained": {
+    "retained-role-metadata.tar": "84ff92691f909a05b224e1c56abb4864f01b4f8e3c854e4bb4c7baf1d3f6d652"
+  }
+}

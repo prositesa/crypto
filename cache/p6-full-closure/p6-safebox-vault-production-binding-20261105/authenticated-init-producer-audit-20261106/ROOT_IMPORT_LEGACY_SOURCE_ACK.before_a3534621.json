@@ -1,0 +1,58 @@
+{
+  "status": "ROOT_ENGINEERING_CONTRACT_AND_SOURCE_LEASE_ADOPTED_NOT_NATIVE_OR_DEPLOY_APPROVAL",
+  "draft_sha256": "90d9c46edf8f6ac25124353b1b1853e7672186835b3a7651e1511a6fee892141",
+  "effective_plan": "SI7298 lines369/374/375/531/2109/2110/2770 +QSI3A3",
+  "base": "PR131cf30c0b747b1a3cc00b8bc40248c71f8fdb7932c; product/test/config exact9d6 except HANDOFF",
+  "owner": "Root01a187fc / UID successor / win-naji",
+  "goal": "Actual nativeRoot CLI\u2192admitted1010 complete ciphertext import, authenticated same-image idempotence/no overwrite, durable honest recovery. No init binding or slot approval in this goal.",
+  "branch": "codex/p6-sbox-import-legacy",
+  "tree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p6-sbox-import-legacy",
+  "exact_paths": [
+    "NEW deploy/router/safebox_state.py",
+    "deploy/router/wrappers.sh",
+    "deploy/router/supervisor_image.py",
+    "deploy/router/Dockerfile",
+    "scripts/deploy/build_image_context.py",
+    "src/trader_safebox/bootstrap.py",
+    "src/trader_safebox/sbx.py",
+    "src/trader_safebox/gate/rootsock.py",
+    "src/trader_safebox/gate/conn.py",
+    "src/trader_safebox/gate/admission.py",
+    "NEW src/trader_safebox/vault/import_legacy.py",
+    "src/trader_safebox/vault/filevault.py",
+    "src/trader_safebox/data/MANIFEST.toml",
+    "NEW tests/unit/deploy/test_safebox_initialization.py",
+    "NEW tests/safebox/vault/test_import_legacy.py",
+    "NEW tests/safebox/test_root_initialization_transport.py",
+    "WHOLE tests/safebox/test_unrestored_root_runtime.py",
+    "WHOLE tests/unit/deploy/test_image_context.py",
+    "WHOLE tests/unit/deploy/test_image_supervisor.py",
+    "WHOLE tests/unit/deploy/test_safebox_role.py"
+  ],
+  "literal_dispositions": {
+    "CLI": [
+      "trader-vault",
+      "import-legacy",
+      "/mnt/oldvault"
+    ],
+    "source_uid_gid": [
+      1001,
+      1001
+    ],
+    "source_directory_mode": "0700",
+    "source_primary": "/mnt/oldvault/vault.tv1 readonly600; legitimate managed hardlinks allowed",
+    "source_lock": "existing /mnt/oldvault/vault.lock readonly600,nlink1,size0 +actual native cooperative sharedflock",
+    "target": "/data/sb/state/vault.tv1 actual1010:1010/state0700/file600",
+    "mount_root": "Root0-owned /data/sb, no writableothers (existingRoot0755 parent convention); explicit operator prepares owned state/rootcontrol only under genuine separate mount, never ordinary startup or destructive chmod of unexpected existing data",
+    "root_control": "/data/sb/root-control/import-legacy Root0:0/0700, Root-owned0700 ancestors under non-SBox-writable mount root; intent/attempt/result regular0400/nlink1 +nofollow/heldinode/canonical strict closed schema/fsync atomic publication",
+    "intent": "format trader.sbox.vault-import-intent.v1; Root-created import_id; fixed source/target; held primary SHA256/size/file+lock+mount native identities; actual Root boot/PID/start/namespace +native daemon1010/PID/start/namespace; no caller flags. Original immutable PREPARED plus separate monotonic completion/UNKNOWN evidence, no mutation through transferred read-only descriptor. Exact internal field names freeze in sourceREADY with actual readers; no routine fieldname approval needed.",
+    "transport": "Existing canonical v1 vault.import_legacy payload exact{format:sbox.vault.import-legacy.v1,source:/mnt/oldvault,import_id:Root32hex}; exactly3 read-only SCM_RIGHTS primary,source-lock,durableRootintent/current-attempt. Real admittedRoot0 positivePID/sameNS only; firstframe rights; reject late/extra/truncated ancillary on everychunk and close allownedFDs. No generic callerFD/path API/private_raw shortcut or peer widening.",
+    "deadline": "Original firstbyte idle300s then one1000ms frame deadline across remainingprefix/body (confirmed conn.py); same original root socket reply policy, never renew partial frame. Native copy/check/fsync is not an invented whole-operation deadline. Timeout/disconnect may mean effect UNKNOWN; do not cancel/overwrite/retry to get a clean ACK. Existing5s target/sourceflock handling only, use actualClock.",
+    "idempotence": "Authenticate EVERY source+existingtarget record. Exact same ciphertext/namespace/generation is IDENTICAL/no write/entropy/reseal; different or invalid target REFUSED unchanged. After legitimate binding or other mutation changes target ciphertext, new import safely REFUSES; old receipt is no authority and does not restore/overwrite.",
+    "recovery": "Lost ACK remains UNKNOWN. Explicit repeated fixed nativeRoot command may re-attest current source+target fullAEAD relation via same durable intent; new Root/daemon generation uses separately durable current attempt linked to immutable originalintent, not stale caller hash or silent rewrite. Only current genuine native relation may append reconciled completion; differing/ambiguous targets stayheld. Do not delete unresolved evidence or use imported=true.",
+    "publisher": "Reuse original authenticated FileVault locking/no-replace publication/uncertain-cleanup semantics. FileVault source additionally leased solely for a cohesive actual import entry/internal primitive if necessary, not new vault format/parallel writer. Original codecs/AEAD/tvk1/KAT unchanged. Stage and all fetchedSecrets wiped/ownedcleanup; no actualvault/key data read by agent.",
+    "release": "Maintenance staysforced; imports do not create sbox.db/pins/STATE/genesis/state_id/normalserve. Core copy retirement onlyafter genuine SI9 reconMATCH. Real binding, pins/genesis/state_id/initialslot/restore are next actual goals, not approval flags."
+  },
+  "workflow": "Ownbranch/task claim+commit+sync before source; samecanonicalcache/memory. One concrete PR import goal, dependencies remain unaccepted. Preserve old wholeasserts/failures; meaningful source/static/causal tests/nativeRoot transport/publicKAT only after sourceIR. No actual credentials/mount/RouterOS/LIVE/deploy calls.",
+  "source_lease_extension": "Root exact20th test lease: old DATA callback accepts genuine explicit importowner; originalRuntimeError/keywiping/asserts/nativeguards held. No globalholder/ContextVar/FD3 reread/approvalbool."
+}

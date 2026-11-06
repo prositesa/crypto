@@ -1,0 +1,40 @@
+{
+ "label": "P5-FIXTURE-MONITOR-B-1356C-V3",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-11-06T10:54:57.407466+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 142120,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 19.2,
+   "tail": "{\"files\": 2113, \"directories\": 191, \"skipped\": 0}",
+   "files": 2113,
+   "directories": 191,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 7.2,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 1
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

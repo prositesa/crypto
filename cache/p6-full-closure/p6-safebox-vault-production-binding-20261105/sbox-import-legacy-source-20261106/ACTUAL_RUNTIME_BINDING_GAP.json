@@ -1,0 +1,13 @@
+{
+  "status": "MISSING_ACTUAL_INGRESS_BINDING_SOURCE_LEASE_REQUESTED_NO_SERVER_EDIT",
+  "current_import_head": "0cb91ef6c",
+  "path": "src/trader_safebox/gate/server.py",
+  "sha256": "5811c6763ef810e390f722e956bd7a1373710f9c79b5af2ce195e44d007fcbc7",
+  "function": "Listener.start_root_maintenance",
+  "line": 1078,
+  "function_ast_sha256": "e43903a54c67b76a95d0e0e5a43bca5bc61a84c3dc190d66e9ef67291a0ee258",
+  "actual_fact": "Unconditionally replaces constructor handler with serve_root({}, clock); sbx-selected import handler cannot currently be reached.",
+  "requested_change": "Narrow exact ImportOwner binding within maintenance owner, default remains original empty table; all socket/custody/normal start/protect preserved. No arbitrary callback/private _handler bypass.",
+  "extra_path_not_edited": true,
+  "native_run": false
+}

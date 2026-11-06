@@ -1,0 +1,465 @@
+diff --git a/src/trader_safebox/bootstrap.py b/src/trader_safebox/bootstrap.py
+index e02c8e2d2..d097a419b 100644
+--- a/src/trader_safebox/bootstrap.py
++++ b/src/trader_safebox/bootstrap.py
+@@ -14,6 +14,8 @@ from contextlib import suppress
+ from pathlib import Path
+ 
+ from trader_safebox import sbx
++from trader_safebox.vault.clock import SystemClock
++from trader_safebox.vault.import_legacy import ImportOwner
+ from trader_safebox.vault.vaultkey import read_key_intake
+ 
+ _UID = 1010
+@@ -57,6 +59,7 @@ def _native_process() -> None:
+ 
+ def main() -> int:
+     intake = None
++    owner = None
+     owned_fd = True
+     try:
+         if len(sys.argv) != 1:
+@@ -65,17 +68,22 @@ def main() -> int:
+         owned_fd = False  # The existing parser owns/closes this exact descriptor on every path.
+         intake = read_key_intake(_FD)
+         # Missing/malformed keys never authorize normal mode or private state creation.
+-        return sbx.bootstrap_maintenance()
++        owner = ImportOwner(intake, SystemClock())
++        return sbx.bootstrap_maintenance(import_owner=owner)
+     except (OSError, ValueError):
+         return 78
+     finally:
+-        if intake is not None:
+-            for key in (intake.current, intake.next):
+-                if key is not None:
+-                    key.wipe()
+-        if owned_fd:
+-            with suppress(OSError):
+-                os.close(_FD)
++        try:
++            if owner is not None:
++                owner.close()
++        finally:
++            if intake is not None:
++                for key in (intake.current, intake.next):
++                    if key is not None:
++                        key.wipe()
++            if owned_fd:
++                with suppress(OSError):
++                    os.close(_FD)
+ 
+ 
+ if __name__ == "__main__":
+diff --git a/src/trader_safebox/gate/admission.py b/src/trader_safebox/gate/admission.py
+index fcc244951..2ed109edf 100644
+--- a/src/trader_safebox/gate/admission.py
++++ b/src/trader_safebox/gate/admission.py
+@@ -13,6 +13,8 @@ HANDSHAKE_SLOTS) no longer than the frame deadline.
+ 
+ from __future__ import annotations
+ 
++import array
++import os
+ import select
+ import socket
+ import struct
+@@ -108,6 +110,45 @@ class AcceptedConnection:
+         self._raw.settimeout(timeout_s)
+         return self._raw.recv(count)
+ 
++    def receive_import_piece(self, count: int, timeout_s: float) -> tuple[bytes, tuple[int, ...]]:
++        """Only native root.sock import framing may obtain owned readonly metadata FDs.
++
++        Roles/descriptor types are checked by the import owner. Every recvmsg is
++        ancillary-aware, so extra/late rights cannot be silently discarded. A
++        malformed control message closes every integer descriptor actually read.
++        """
++        self._owner.require_active(self)
++        if self._owner.policy.name != "root.sock" or self.uid != 0 or self.pid <= 0:
++            raise AdmissionError("root import transport unavailable")
++        self._raw.settimeout(timeout_s)
++        data, controls, flags, _address = self._raw.recvmsg(
++            count, socket.CMSG_SPACE(3 * array.array("i").itemsize), socket.MSG_CMSG_CLOEXEC
++        )
++        descriptors: list[int] = []
++        invalid = bool(flags & (socket.MSG_CTRUNC | socket.MSG_TRUNC))
++        try:
++            for level, kind, value in controls:
++                if (level, kind) != (socket.SOL_SOCKET, socket.SCM_RIGHTS):
++                    invalid = True
++                    continue
++                rights = array.array("i")
++                usable = len(value) - len(value) % rights.itemsize
++                rights.frombytes(value[:usable])
++                descriptors.extend(rights)
++                invalid |= usable != len(value)
++            if invalid or len(descriptors) > 3 or len(set(descriptors)) != len(descriptors):
++                raise AdmissionError("root import control refused")
++            for descriptor in descriptors:
++                os.set_inheritable(descriptor, False)
++            return data, tuple(descriptors)
++        except BaseException:
++            for descriptor in descriptors:
++                try:
++                    os.close(descriptor)
++                except OSError:
++                    pass
++            raise
++
+     def send(self, data: bytes, timeout_s: float) -> None:
+         """Write one complete reply frame; a failure is the caller's to close (SI5)."""
+         self._owner.require_active(self)
+diff --git a/src/trader_safebox/gate/conn.py b/src/trader_safebox/gate/conn.py
+index d4a329886..89e99d2f9 100644
+--- a/src/trader_safebox/gate/conn.py
++++ b/src/trader_safebox/gate/conn.py
+@@ -8,6 +8,7 @@ that peer's matrix row before any handler runs.
+ """
+ 
+ import json
++import os
+ import re
+ from collections.abc import Mapping
+ from dataclasses import dataclass
+@@ -289,3 +290,77 @@ def send_answer(connection: AcceptedConnection, verb: str, payload: Mapping[str,
+     except BaseException:
+         connection.close()
+         raise
++
++
++def close_import_descriptors(descriptors: tuple[int, ...]) -> None:
++    """Close only descriptors received and owned by this one native frame."""
++    first: OSError | None = None
++    for descriptor in descriptors:
++        try:
++            os.close(descriptor)
++        except OSError as error:
++            if first is None:
++                first = error
++    if first is not None:
++        raise FrameError("root import descriptor cleanup failed") from None
++
++
++def read_import_request(
++    connection: AcceptedConnection, *, clock: Clock
++) -> tuple[Request, tuple[int, ...]]:
++    """Native root maintenance frame: idle first byte, then ONE original deadline.
++
++    Rights are accepted only with the first byte and only for vault.import_legacy.
++    Ordinary unimplemented maintenance requests retain their original no-answer
++    behavior. Every partial prefix/body chunk remains ancillary-aware.
++    """
++    if type(connection) is not AcceptedConnection:
++        raise AdmissionError("native admitted connection required")
++    descriptors: tuple[int, ...] = ()
++    try:
++        first, descriptors = connection.receive_import_piece(1, connection.idle_close_s)
++        if not first:
++            raise FrameError("incomplete frame")
++        started = previous = _now(clock)
++        deadline = started + connection.frame_deadline_ms * 1_000_000
++
++        def exact(count: int) -> bytes:
++            nonlocal previous
++            result = bytearray()
++            while len(result) < count:
++                now = _now(clock)
++                if now < previous or now >= deadline:
++                    raise FrameError("frame deadline exceeded")
++                previous = now
++                chunk, late = connection.receive_import_piece(
++                    count - len(result), (deadline - now) / 1_000_000_000
++                )
++                if late:
++                    close_import_descriptors(late)
++                    raise FrameError("late root import control")
++                finished = _now(clock)
++                if finished < previous or finished >= deadline:
++                    raise FrameError("frame deadline exceeded")
++                previous = finished
++                if not chunk:
++                    raise FrameError("incomplete frame")
++                result.extend(chunk)
++            return bytes(result)
++
++        size = int.from_bytes(first + exact(_PREFIX_BYTES - 1), "big")
++        if not 0 < size <= connection.max_frame_bytes == _MAX_FRAME_BYTES:
++            raise FrameError("frame length refused")
++        request = decode_request(exact(size))
++        connection.require_verb(request.verb)
++        if request.verb == "vault.import_legacy":
++            if len(descriptors) != 3:
++                raise FrameError("root import needs three descriptors")
++        elif descriptors:
++            raise FrameError("root import control verb refused")
++        return request, descriptors
++    except BaseException:
++        try:
++            close_import_descriptors(descriptors)
++        finally:
++            connection.close()
++        raise
+diff --git a/src/trader_safebox/gate/rootsock.py b/src/trader_safebox/gate/rootsock.py
+index a2fe62819..347f97bbe 100644
+--- a/src/trader_safebox/gate/rootsock.py
++++ b/src/trader_safebox/gate/rootsock.py
+@@ -22,7 +22,13 @@ from types import MappingProxyType
+ from typing import Final
+ 
+ from trader_safebox.gate.admission import AcceptedConnection, AdmissionError
+-from trader_safebox.gate.conn import FrameError, read_request, send_answer
++from trader_safebox.gate.conn import (
++    FrameError,
++    close_import_descriptors,
++    read_import_request,
++    read_request,
++    send_answer,
++)
+ from trader_safebox.gate.peers import socket_policy
+ from trader_safebox.gate.server import ConnectionHandler, ServerError
+ from trader_safebox.vault.clock import Clock
+@@ -115,3 +121,40 @@ def serve_table(
+                 return
+ 
+     return handle
++
++
++def serve_root_import(
++    importer: Callable[
++        [AcceptedConnection, Mapping[str, object], tuple[int, ...]], Mapping[str, object]
++    ],
++    clock: Clock,
++) -> ConnectionHandler:
++    """Only the explicit import verb has a producer; every other verb stays unavailable.
++
++    The import owner finishes its owned stage before returning. Received FDs are
++    closed BEFORE sending a result, so cleanup failure cannot become a clean ACK.
++    The Root retains its own descriptors/lock for independent final attestation.
++    """
++    if "vault.import_legacy" not in root_verbs():
++        raise ServerError("root import verb unavailable")
++
++    def handle(lease: AcceptedConnection) -> None:
++        while True:
++            owned: tuple[int, ...] = ()
++            try:
++                request, owned = read_import_request(lease, clock=clock)
++                if request.verb != "vault.import_legacy":
++                    return
++                answer = importer(lease, request.payload, owned)
++                closing, owned = owned, ()
++                close_import_descriptors(closing)
++                send_answer(lease, request.verb, answer)
++            except (OSError, ValueError):
++                return
++            finally:
++                if owned:
++                    closing, owned = owned, ()
++                    close_import_descriptors(closing)
++        # Lease/socket itself remains the listener's owner, as in serve_root.
++
++    return handle
+diff --git a/src/trader_safebox/sbx.py b/src/trader_safebox/sbx.py
+index db207df63..8f5251c0e 100644
+--- a/src/trader_safebox/sbx.py
++++ b/src/trader_safebox/sbx.py
+@@ -115,6 +115,7 @@ from trader_safebox.mail.queue import Mailer, Outbox, Transport
+ from trader_safebox.mail.smtp import SmtpError, SmtpTransport
+ from trader_safebox.mail.templates import MailSchemaError, TemplateError
+ from trader_safebox.vault.clock import Clock, SystemClock
++from trader_safebox.vault.import_legacy import ImportOwner
+ from trader_safebox.wire import CeilingView, PermissionState, Venue
+ 
+ COMMANDS: Final = ("selftest", "serve")
+@@ -688,7 +689,9 @@ class _MaintenanceEvents:
+         self.observed = min(self.observed + 1, 32)
+ 
+ 
+-def serve_unrestored(layout: Layout, *, clock: Clock, stop: threading.Event) -> int:
++def serve_unrestored(
++    layout: Layout, *, clock: Clock, stop: threading.Event, import_owner: ImportOwner | None = None
++) -> int:
+     """Run only the native root listener; leave every private state byte alone."""
+     root = Path(layout.root_address)
+     if (
+@@ -699,10 +702,19 @@ def serve_unrestored(layout: Layout, *, clock: Clock, stop: threading.Event) ->
+         or root.name != "root.sock"
+     ):
+         return 78
++    if import_owner is not None and type(import_owner) is not ImportOwner:
++        return 78
++    from trader_safebox.gate.rootsock import serve_root_import
++
++    handler = (
++        serve_root({}, clock)
++        if import_owner is None
++        else serve_root_import(import_owner.handle, clock)
++    )
+     listener = Listener(
+         ROOT_SOCKET,
+         layout.root_address,
+-        handler=serve_root({}, clock),
++        handler=handler,
+         events=_MaintenanceEvents(),
+         clock=clock,
+         mode=ROOT_MODE,
+@@ -718,7 +730,9 @@ def serve_unrestored(layout: Layout, *, clock: Clock, stop: threading.Event) ->
+     return 78
+ 
+ 
+-def _unrestored_main(layout: Layout, clock: Clock) -> int:
++def _unrestored_main(
++    layout: Layout, clock: Clock, *, import_owner: ImportOwner | None = None
++) -> int:
+     resource.setrlimit(resource.RLIMIT_NOFILE, (selftest.NOFILE, selftest.NOFILE))
+     sys.setswitchinterval(SWITCH_INTERVAL_S)
+     threading.stack_size(THREAD_STACK_BYTES)
+@@ -730,15 +744,15 @@ def _unrestored_main(layout: Layout, clock: Clock) -> int:
+     previous_term = signal.signal(signal.SIGTERM, terminate)
+     previous_int = signal.signal(signal.SIGINT, terminate)
+     try:
+-        return serve_unrestored(layout, clock=clock, stop=stop)
++        return serve_unrestored(layout, clock=clock, stop=stop, import_owner=import_owner)
+     finally:
+         signal.signal(signal.SIGTERM, previous_term)
+         signal.signal(signal.SIGINT, previous_int)
+ 
+ 
+-def bootstrap_maintenance() -> int:
++def bootstrap_maintenance(*, import_owner: ImportOwner | None = None) -> int:
+     """IMAGE bootstrap always takes the existing root-only path, never normal serve."""
+-    return _unrestored_main(production_layout(), SystemClock())
++    return _unrestored_main(production_layout(), SystemClock(), import_owner=import_owner)
+ 
+ 
+ def main(argv: Sequence[str] | None = None) -> int:
+diff --git a/src/trader_safebox/vault/filevault.py b/src/trader_safebox/vault/filevault.py
+index 8fa756de2..e4dfa1dda 100644
+--- a/src/trader_safebox/vault/filevault.py
++++ b/src/trader_safebox/vault/filevault.py
+@@ -745,6 +745,7 @@ class _Operation:
+     destination: str = ""
+     destination_uid: int = 0
+     batch: _BatchInput | None = None
++    import_image: bytes | None = None
+ 
+ 
+ @dataclass(slots=True, repr=False, eq=False)
+@@ -1720,7 +1721,89 @@ def _perform_reinitialization(ctx: _OwnerContext) -> None:
+     ctx.result.backup = _link_current_backup(ctx, 1)
+ 
+ 
++def _authenticate_import(config: _OwnerConfig, data: bytes) -> _Opened:
++    """Reconstruct and verify every record; caller bytes are never an approval."""
++    if type(data) is not bytes or not 0 < len(data) <= MAX_FILE_BYTES:
++        raise _OwnerRefusalError("FORMAT")
++    reason, opened = _authenticate(data, _key_candidates(config.keys), config.namespace)
++    if opened is None:
++        raise _OwnerRefusalError(_intake_reason(config.keys) if reason == "MISSING" else reason)
++    for record in opened[1].entries:
++        value = open_entry_record(opened[2], config.namespace, record)
++        try:
++            pass  # Authentication is the operation; no plaintext leaves this owner.
++        finally:
++            value.wipe()
++    return opened
++
++
++def _owned_image(fd: int, uid: int) -> bytes:
++    before = os.fstat(fd)
++    if not _file_ok(before, uid) or not 0 < before.st_size <= MAX_FILE_BYTES:
++        raise _OwnerRefusalError("PERMISSIONS")
++    data = os.pread(fd, MAX_FILE_BYTES + 1, 0)
++    if len(data) != before.st_size or _snapshot(before) != _snapshot(os.fstat(fd)):
++        raise _OwnerRefusalError("STORAGE")
++    return data
++
++
++def _perform_import(ctx: _OwnerContext, data: bytes | None) -> None:
++    """Explicit ciphertext import only; never restore over a different primary.
++
++    The actual root.sock owner supplies operator custody. This storage primitive
++    independently authenticates bytes and holds the original native vault flock.
++    No reseal, generation advance, entropy or backup mutation on identical input.
++    """
++    if data is None:
++        raise _OwnerRefusalError("FORMAT")
++    incoming = _authenticate_import(ctx.config, data)
++    parts = _components(ctx.config.directory, ctx.config.uid)
++    if parts is None:
++        raise _OwnerRefusalError("PERMISSIONS")
++    ctx.parent = _owner_parent(parts, ctx.config.uid, ctx.fds)
++    try:
++        os.stat("vault.tv1", dir_fd=ctx.parent, follow_symlinks=False)
++    except FileNotFoundError:
++        pass
++    else:
++        # A foreign/damaged existing vault must not gain even a replacement lock.
++        os.stat("vault.lock", dir_fd=ctx.parent, follow_symlinks=False)
++    _lock_owner(ctx)
++    reason, existing, old = _open_authenticated_at(
++        ctx.parent, ctx.config.uid, _key_candidates(ctx.config.keys), ctx.config.namespace, ctx.fds
++    )
++    ctx.old, ctx.opened = old, existing
++    if old is not None:
++        if existing is None:
++            raise _OwnerRefusalError(reason)
++        present = _owned_image(old, ctx.config.uid)
++        _authenticate_import(ctx.config, present)
++        if present != data:
++            raise _OwnerRefusalError("EXISTS")
++        ctx.result.reason = "OK"
++        ctx.result.generation = existing[0].generation
++        return
++    if reason != "ABSENT":
++        raise _OwnerRefusalError(reason)
++    # Reuse the existing exclusive-link publisher and its visibility/cleanup
++    # outcome bookkeeping. ctx.old is absent, so _publish cannot replace a file.
++    _publish(ctx, data, incoming[0].generation)
++    if ctx.result.reason != "OK":
++        return
++    checked, _ = _read_named(ctx, ctx.parent, "vault.tv1")
++    if checked[0].generation != incoming[0].generation:
++        raise _OwnerRefusalError("STORAGE")
++    observed = _acquire("vault.tv1", _FILE_FLAGS, ctx.fds, dir_fd=ctx.parent)
++    final = _owned_image(observed, ctx.config.uid)
++    if final != data:
++        raise _OwnerRefusalError("STORAGE")
++    _authenticate_import(ctx.config, final)
++
++
+ def _perform_owner(ctx: _OwnerContext, operation: _Operation) -> None:
++    if operation.kind == "import":
++        _perform_import(ctx, operation.import_image)
++        return
+     if operation.kind == "reinitialize":
+         _perform_reinitialization(ctx)
+         return
+@@ -1788,6 +1871,7 @@ def _run_owner(config: _OwnerConfig, operation: _Operation) -> _OwnerResult:
+                 result.reason = "STORAGE"
+         operation.value = None
+         operation.batch = None
++        operation.import_image = None
+         del context, config, operation
+     return result
+ 
+@@ -2038,6 +2122,19 @@ class FileVault:
+         result = _finish_batch(result)
+         return CommitReceipt(result.generation, result.changed)
+ 
++    def import_image(self, image: bytes) -> CommitReceipt:
++        """Explicit authenticated no-overwrite import; no Root approval is minted.
++
++        A same-image retry is read-only under the original flock. A different
++        valid primary, corruption or an uncertain publication never gets replaced.
++        Native Root intent/transport belongs to the dedicated import owner.
++        """
++        operation = _Operation("import", import_image=image)
++        result = _run_owner(self._config, operation)
++        del self, image, operation
++        result = _finish_owner(result)
++        return CommitReceipt(result.generation, result.changed)
++
+     def store(self, name: str, secret: Secret) -> None:
+         operation = _Operation("store", name=name, value=secret)
+         result = _run_owner(self._config, operation)

@@ -1,0 +1,34 @@
+from pathlib import Path
+import json
+import runpy
+import subprocess
+
+root=Path('C:/Users/NSDAA/CRYPTO')
+helper=runpy.run_path(str(root/'.cache/continuation-20261024/record_terminal_20261105.py'),run_name='helpers')
+expected='34f648edbed67523d403e46158f78e0b23d73297'
+assert subprocess.check_output(['git','ls-remote','origin','refs/heads/codex/p6-sbox-role-bootstrap'],cwd=root,encoding='utf-8').split()[0]==expected
+role=('CURRENT existingPR131DRAFT head34f648edbed67523d403e46158f78e0b23d73297/full2354GitZIPdce554195dce385e4d567e881862026e93b76de1388c18e68761d5d4105e9b0d. Product/config/package exact9d6; ONLYWHOLEtest_safebox_role.py+HANDOFF changed since9d6. Claimedbeforecode dc04 onoriginalbranch, exactfixture4b34cc08 nowexplicitFD3set_inheritable afterdup2+validcanonicalinit+fixedrealFDmetadataonly; old65AssertAST incl18Root/allothernamednodes/inversewholeAST exact. RootIR89cae0c8 CLOSED0SOURCE/staticWHOLE1GREEN, originalUIDcallback0cb91 preservedforordinaryimportintegration. ActualprivilegedinstalledX86 V1REDd318 setupCOPYclosure fixedactual11LIBV2, thenV2REDe088dec1 startup/no timeout/source-image-CIDheld. Retainedtar73b045 sbox-local1010:700 proves sourcecensuscompleted; audit19e6cc21. Rootfalse64KiB hypothesis retractedBEFOREsourceedit: actual_regular MAX_ENV1MiB unchanged. OrdinarynativeUID1000probe3df81dff proves SAME3dup2CLOEXECexecbug/setinheritfix; originalR2readerUNKNOWN. NecessaryfailedmanualV3 driver/packet reuse beingqualified beforelaunch, no native resulton34f yet. PriorRole9d6 failedARCH3+affected24 X8624PASS8ebf6d53, same24ARM24PASS55532e09 actual487/full2354ZIP0445/sourceheld/strictcomplete-removedtrue. Nativepack2353 excludesfixedbootstrap.toml notconsumedbyselected7functions, no manualRoleclaim. Other23ARCH X86ONLY, ordinary178+collectionRED16fba+57PASS3a269 retained/no replay. Root128singlekerneltimerb164sourceIR1f4d8+X868PASS1cb29/mechanicalARM1ae1f33 retainedbounded. RealLedgerTransactionPR48+readonlyPR106+PR129bothguardprojections byteexact, packageCSVRECORD/envfirstboundary/RootRolelivegeneration/FIFO3→1010/groups[]/caps0/NNP1 remainmaintenance-only, no initializer. DependenciesDRAFT/unacceptedmain. ProspectiveofficialARM4pathclosedcase technicalACK030819ae only, SOURCECLAIMNOTYETISSUED. No finalARMIMAGE, Clock/factory/pins29-31/init/genesis-state/active-slot/normalstart/restore/currentfullgates/mutations/finalintegratedreview/verifiedMAINmerge/release-deploy acceptance. No productimage deployed/P0rerun/power/RouterOS/LIVE/credentials acts.')
+queue=('Actual5/6 priority: (1) NativeE2actual24pathproducer branchp5-native-order-machine WIP2ac26 thenactiveedits, Store→syscycle correctedwithinlease byfixednativebootobservercontract/no grantwaiver; actualsameTX1/claim/signACKfillO2 tests/static/Rootpeerfixture stillUNRUN/notREADY. PR95b890 wholeRED38c743 andPR1271356 wholeRED8a15 causeUNKNOWN. MonitorV3A2/B1PASSnonrepro/offline75bc diagnosticONLY nowownbranchdocsf858211e/7b1620f4, neverwholeupgrade. (2) ActualRolePR13134f reviewedfixture4b34/IR89ca thennecessaryfailedinstalledX86manualV3; actualV1REDd318/V2REDe088 bothpreserved, actualARMinstalledpurpose notcoded/claimyet. TechnicalACK030819 no routewaiver. (3) ActualnativeRootimport UIDownbranchWIP0cb91 incomplete/UNRUN, exact21paths ACK2ce8/mainclaimfbcf serverbindingingress repair, thenactualinitbinding/slot/restore/normalstart. (4) Claude train3/SI5/H3/Recon/SI8 wholeR2RED6/causeUNKNOWN andR3claimedRUNNING; H5M534findingOPEN onactual12b3/Ready3094+IR0e5b forSAMEownerbranch, currentidentity/campaign acceptanceOPEN. Root128 mechanicalPASS1ae1 andPR12937X86/prefix10d27b+remaining2R3 areboundedonly. ALLunfinishedPRs UNREADY/noautoMerge; onlyexactsourcefullrequiredgates+integratedreview+verifiedexpectedhead merges in dependencyorder. InitialSOURCE/SIZE/nativeARMIMAGE/mutations/V/release-deploy/currentHANDOFF-memory remainrequired. CachememorymirrorUNCONFIRMED: actualstartsync10475/status44250 bothLOCK_BUSY, watcher175264live/CPUprogress/respected; directGitpushesverified. No sourceIMAGE/phaseacceptance orpower/RouterOS/LIVE/paid/credentials acts.')
+s=(root/'docs/HANDOFF.md').read_text(encoding='utf-8')
+changes=[
+ ('- **P6 actual sbox role bootstrap CURRENT','- **P6 actual sbox role bootstrap CURRENT (Root01a187fc / p6 fixture successor; UID import / win-naji; PR131DRAFT):** '+role),
+ ('| P6 actual sbox role bootstrap |','| P6 actual sbox role bootstrap | Root01a187fc / p6 fixture successor / win-naji; PR131DRAFT | '+role+' |'),
+ ('- **ROOT priority merge queue CURRENT','- **ROOT priority merge queue CURRENT2026-11-06 (Root01a187fc / win-naji):** '+queue),
+]
+for prefix in ['- **P6 SI9 authenticated initialization and recovery CURRENT','| P6 SI9 authenticated initialization and recovery |']:
+    line=next(x for x in s.splitlines() if x.startswith(prefix))
+    # Preserve exact import contract but replace superseded invocation state.
+    start=line.index(' NativeRole component artifacts7 prepared')
+    end=line.index(' Ownbranch46e649',start)
+    line=line[:start]+' NativeRoleactualinstalledX86V1REDd318/V2REDe088 preserved; actualRole34freviewedfixture+nativeV3pending, no ARM/finalIMAGE acceptance.'+line[end:]
+    start=line.index(' RootactualfirstX86installedcohort driver')
+    end=line.index(' CurrentUID sourceWIP0cb91',start)
+    line=line[:start]+' Root actualRolefixture34f isavailableforordinaryintegration preservingimportcallbackWIP; detailedRolecurrentNow above replaces oldrunningV1/V2 entries.'+line[end:]
+    line=line.replace('Exact20paths in ROOT_IMPORT_LEGACY_SOURCE_ACK.json (13prod inclFileVault and7WHOLE/newtests)','Exact21paths in currentROOT_IMPORT_LEGACY_SOURCE_ACK.json (14prod inclserver and7WHOLE/newtests)')
+    line=line.replace('CURRENT RootengineeringACK a35346216ea79930749632b5eb0f6a28dc93358f6a5bb03ef0c2a1564d5ed410','CURRENT RootengineeringACK2ce8ae1c6c259ecb7ea1eb41ee6c51ae425d76bfe68288fadfbbee64ccd70214')
+    line=line.replace('WHOLERolefixture temporarily heldfororiginalPR131 p6fix, other20importpaths active.','WHOLERolefixturefix nowcommitted34f/IR89ca availableforordinaryintegration; owncallbackWIPpreserved, other20importpaths active.')
+    changes.append((prefix,line))
+head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,encoding='utf-8').strip()
+result=helper['update'](root,head,'docs: reconcile reviewed native role fixture and actual closure queue',changes,
+    '- ROOT إصلاح قناة المفتاح وصيغة طلب التهيئة اعتمد بالمراجعة وحُفظ في PR131، دون تعديل المنتج أو تخفيف فحوصه. تشغيل الحالة الفاشلة قيد التجهيز؛ الاستيراد وحفظ الأوامر مستمران. ٥ و٦ ما زالت مفتوحة ولا صورة منتج منشورة.',cleanup_root_summaries=True)
+(root/'.cache/p6-full-closure/sbox-role-installed-cohort-20261106/role-fixture-remedy-v1/ROOT_MAIN_RECORD.json').write_text(json.dumps({'main':result,'role':expected})+'\n',encoding='utf-8')

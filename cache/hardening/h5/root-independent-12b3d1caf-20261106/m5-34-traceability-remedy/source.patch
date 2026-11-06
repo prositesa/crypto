@@ -1,0 +1,33 @@
+--- a/tests/hardening/h5/rows/assembly.json
++++ b/tests/hardening/h5/rows/assembly.json
+@@ -1,8 +1,8 @@
+ [
+   {
+-    "id": "M5-34",
+-    "group": "M5",
+-    "fault": "an algo REJECTED at trigger or a TRIGGERING stall is not closed (RC-FT09; ADOPTED E12 payload)",
++    "id": "NEW-E12-CF-01",
++    "group": "E12-NEW",
++    "fault": "NEW current E12 contract fault: an algo REJECTED at trigger or a TRIGGERING stall is not closed (RC-FT09)",
+     "kind": "RUN",
+     "module": "trader_domain.exec_machine",
+     "anchor": "        if (\n            evidence.source is EvidenceSource.QUERY\n            and evidence.observed_mono_ns - since > record.trigger_stall_ns\n        ):\n            return result, _algo_effect(\n                AlgoEffectKind.PROTECTION_MISSING, AlgoEffectKind.EMERGENCY_REDUCE_ONLY_MARKET\n            )\n    elif native.status is AlgoStatus.TRIGGERED:\n        result = replace(result, triggering_since_mono_ns=None)\n    if child is not None:\n        return result, (AlgoEffect(AlgoEffectKind.FOLLOW_ENGINE_ORDER, order_id=child),)\n    if native.status is AlgoStatus.FINISHED:\n        result, effects = _algo_pending(result, evidence.observed_mono_ns)\n        return result, effects + _algo_queries(record)\n    return result, _algo_effect(AlgoEffectKind.VERIFY_ALGO)\n\n\ndef _algo_status(\n    record: AlgoRecord, evidence: AlgoEvidence, native: _AlgoNative\n) -> tuple[AlgoRecord, tuple[AlgoEffect, ...]]:\n    status = native.status\n    if status is AlgoStatus.UNKNOWN:\n        updated = _algo_remember(record, evidence, native, AlgoState.UNKNOWN)\n        return _algo_pending(updated, evidence.observed_mono_ns)\n    if status is AlgoStatus.NEW:\n        return _algo_new(record, evidence, native)\n    if status in {AlgoStatus.TRIGGERING, AlgoStatus.TRIGGERED, AlgoStatus.FINISHED}:\n        return _algo_trigger(record, evidence, native)\n    if status is AlgoStatus.REJECTED:\n        return _algo_remember(record, evidence, native, AlgoState.REJECTED), _algo_effect(\n            AlgoEffectKind.PROTECTION_MISSING, AlgoEffectKind.EMERGENCY_REDUCE_ONLY_MARKET\n        )\n",
+@@ -11,14 +11,14 @@
+       "tests/unit/execution/test_protection.py::test_rc_ft09_algo_rejected_at_trigger_is_closed_reduce_only",
+       "tests/unit/execution/test_protection_closes.py::test_triggering_stall_escalates_to_the_close"
+     ],
+-    "note": "PLAN.md:1167 (E2) and 1533 (E12, M5-28..M5-40) name M5-34 without a payload; payload ADOPTED by the E12 owner (test_protection.py docstring: 'an algo REJECTED at trigger or a TRIGGERING stall is not closed (RC-FT09)'). Both halves in one contiguous anchor of the algo machine the ProtectionDesk acts on: the stall verdict and the native REJECTED verdict keep PROTECTION_MISSING but lose EMERGENCY_REDUCE_ONLY_MARKET (the RC-P01 deadline close of a REJECTED cover stays). Killing nodes: the docstring-designated RC-FT09 test and the stall-half test (test_protection_closes.py names it M5-34's stall half). Filed by the H5 assembly: the exec area left M5-34 to protection and the protect area left it to exec/E2. The E2 role stays UNKNOWN (row M5-34-E2)."
++    "note": "ROOT traceability correction: original numbered M5-34 remains UNKNOWN under PLAN.md:1170. This is the separately adopted CURRENT E12 rejected/stall contract fault, explicitly NEW-E12-CF-01, never a recovered original definition or historical kill/equivalence. Actual producer module/complete anchor/replacement and both designated RC-FT09/stall oracles are byteexact the prior M5-34 RUN row at 12b3d1caf. E12 primary range PLAN.md:1533 and test_protection.py adopted current fault; the original UNKNOWN is not discharged by this row."
+   },
+   {
+-    "id": "M5-34-E2",
++    "id": "M5-34",
+     "group": "M5",
+-    "fault": "E2 role of M5-34 not retained (PLAN.md:1167 names it without a payload)",
++    "fault": "UNKNOWN original numbered M5-34 (ROOT E2 clarification; no retained original payload)",
+     "kind": "UNKNOWN",
+-    "note": "UNKNOWN per the E2 clarification (PLAN.md:1170: the seven numbered E2 labels M5-10, 18, 22-25 and 34 remain UNKNOWN and are preserved in H5 traceability); no old definition is asserted. The RUN row M5-34 carries the E12-adopted payload only. Its H5 replacement is E2-KNOWN-GTX-AS-GTD plus NEW-E2-CF-01-TERMINAL-REGRESSION, NEW-E2-CF-02-CUMULATIVE-DECREASE, NEW-E2-CF-03-EQUAL-TIME-Q-S-PRECEDENCE, NEW-E2-CF-04-UNKNOWN-ENUM-AS-ACKED, NEW-E2-CF-05-ABSENCE-MISSING-CROSSCHECK, NEW-E2-CF-06-APPROVED-BODY-REWRITE and NEW-E2-CF-07-DUPLICATE-DISPATCH-AUTHORIZATION (cited, never aliases), as for M5-10, M5-18 and M5-22..M5-25."
++    "note": "PLAN.md:1170 explicitly preserves this original numbered UNKNOWN entry in H5 traceability. No recovered definition, absence, equivalence or historical kill is asserted. The current E12 adopted RC-FT09 rejected/stall fault is separately NEW-E12-CF-01; E2 minimum current verification remains known GTX-as-GTD plus the seven explicitly NEW E2 faults."
+   },
+   {
+     "id": "M5-26",

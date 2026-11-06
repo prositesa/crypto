@@ -1,0 +1,14 @@
+{
+  "command": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+    "check",
+    "src/trader/store/repos/order_machine.py",
+    "src/trader/sys/service/order_records.py",
+    "src/trader/execution/engine.py",
+    "src/trader/sys/service/oms_runtime.py",
+    "tests/unit/store/test_order_machine.py"
+  ],
+  "exit": 1,
+  "stdout": "typing-only-standard-library-import: Move standard library import `collections.abc.Iterator` into a type-checking block\n  --> tests\\unit\\store\\test_order_machine.py:10:29\n   |\n 9 | import asyncio\n10 | from collections.abc import Iterator\n   |                             ^^^^^^^^\n11 | from concurrent.futures import ThreadPoolExecutor\n12 | from contextlib import contextmanager\n   |\nhelp: Move into type-checking block\n\ntyping-only-standard-library-import: Move standard library import `pathlib.Path` into a type-checking block\n  --> tests\\unit\\store\\test_order_machine.py:14:21\n   |\n12 | from contextlib import contextmanager\n13 | from dataclasses import dataclass\n14 | from pathlib import Path\n   |                     ^^^^\n15 | from typing import TYPE_CHECKING, cast\n   |\nhelp: Move into type-checking block\n\ntyping-only-first-party-import: Move application import `trader.store.connection.WriterConnection` into a type-checking block\n  --> tests\\unit\\store\\test_order_machine.py:27:37\n   |\n25 | from trader.execution.oms import OMS\n26 | from trader.risk.prepared import EntryCommitted\n27 | from trader.store.connection import WriterConnection\n   |                                     ^^^^^^^^^^^^^^^^\n28 | from trader.store.journal_db import key_text\n29 | from trader.store.repos import order_machine as module\n   |\nhelp: Move into type-checking block\n\ntyping-only-first-party-import: Move application import `trader_domain.clock.ManualClock` into a type-checking block\n  --> tests\\unit\\store\\test_order_machine.py:34:33\n   |\n32 | from trader.store.repos.order_machine import OrderMachineError, OrderMachineRepository\n33 | from trader.sys.service.oms_publication import NativeOmsPublication\n34 | from trader_domain.clock import ManualClock\n   |                                 ^^^^^^^^^^^\n35 | from trader_domain.exchange_models import OrderStatus\n36 | from trader_domain.exec_journal import DispatchRecord, JournalConflictError, SinkFailureError\n   |\nhelp: Move into type-checking block\n\nFound 4 errors.\nNo fixes available (4 hidden fixes can be enabled with the `--unsafe-fixes` option).\n",
+  "stderr": ""
+}

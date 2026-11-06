@@ -1,0 +1,21 @@
+{
+ "branch": "claude/p5-h5-mutation-round",
+ "base": "12b3d1cafb4c615013a668b6ffe2c4959a75a1d6",
+ "review": "RV-H5-A-12b3d1caf (ACCEPT_WITH_FIXES); its RED leg A evidence: ../review-RV-H5-A-12b3d1caf/",
+ "commits": {
+  "d33c03472384ae4b3ecc26f2178b3ef59c61912e": "the review fixes (run 1 at this commit: focused leg A, RED: 9 BASELINE_RED VOLUME_NOT_LOCAL_DISK from the short basetemp on /tmp overlay)",
+  "440401a3e6428ea8450a5db88dd477bcac185a77": "short child basetemp under the parent run's basetemp (runs 2 and 3: full legs A and B, GREEN)"
+ },
+ "source_commit": "440401a3e6428ea8450a5db88dd477bcac185a77",
+ "source_tree": "9cc53771fdba1b269e0ece6480c86474e4cf9f93",
+ "tracked_files": 2156,
+ "snapshot_files": 2158,
+ "snapshot_extra": [".git (the linked worktree's gitdir file)", ".claude/settings.local.json (git-ignored, present in the worktree)"],
+ "legs": [
+  {"run": 1, "leg": "A", "label": "RVFIX-H5-A1-d33c03472", "commit": "d33c03472384ae4b3ecc26f2178b3ef59c61912e", "selection": "focused: harness self-tests, new H5 tests, 17 changed RUN rows, catalogue checks", "result": "RED: 9 failed, 413 passed in 120.64s", "log": "review-fix-run1-legA-d33c03472.log", "sha256": "50d9ff784f2602b0af76822dd3c1802c06e28ac4d71e1dc37d928ec1a8d599de"},
+  {"run": 2, "leg": "A", "label": "RVFIX-H5-A-440401a3e", "commit": "440401a3e6428ea8450a5db88dd477bcac185a77", "selection": "tests/hardening/h5", "result": "GREEN: 752 passed in 1643.12s", "log": "review-fix-run2-legA-440401a3e.log", "sha256": "ef57ae471e97f7ea32337c63af3dc9b07663ae59fd84827022901e0e4041188a"},
+  {"run": 3, "leg": "B", "label": "RVFIX-H5-B-440401a3e", "commit": "440401a3e6428ea8450a5db88dd477bcac185a77", "selection": "tests/hardening/h5", "result": "GREEN: 752 passed in 1712.34s", "log": "review-fix-run3-legB-440401a3e.log", "sha256": "d3b0af6bf3aeba8fe8d82cf4d33565298bfee42361a2fe1548e5b11e56290cf6"}
+ ],
+ "originals": "C:/Users/NSDAA/AppData/Local/Temp/claude/5c16bbc29a688ce1/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/h5/runs/ (same bytes, SHA-256 verified on copy)",
+ "not_run": "router (arm64) legs, full gate"
+}

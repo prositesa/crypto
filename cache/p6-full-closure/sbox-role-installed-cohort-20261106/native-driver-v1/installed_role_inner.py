@@ -1,0 +1,121 @@
+"""Fixed native x86 installed-bootstrap component only; no target/release authority."""
+import grp, hashlib, json, os, platform, pwd, runpy, stat, subprocess, sys, tarfile
+from pathlib import Path
+
+assert os.getresuid() == (0,0,0) and os.getpid()>0
+assert platform.machine() == "x86_64" and sys.version_info[:3] == (3,14,8)
+os.umask(0o022)
+ROOT=Path("/work")
+PACKET=Path("/cohort-artifacts")
+PINS={'deploy/router/Dockerfile': '6878505742839ef6d55acd44dc2ce2771556c0305e7a80e10a4c526312af21b2', 'deploy/router/supervisor.py': '7fcd9178e68b048ed5ab704f7b6c52a823101e4c5d04990377b8b4a25efc3407', 'deploy/router/supervisor_image.py': '7464e62b4d1e5b0d3888cdd4838052d6638b2db577bb3c484e2942ccc100c892', 'tests/unit/deploy/test_safebox_role.py': 'a18a2a2d2428611d5b5499cc948c6c42642b162d353cfaec621df714b54a68df', 'scripts/linux_gate.py': '4cf03430f40d582f289270ebec281fad7d23b823905416c2f3b9979b29581fd8'}
+ARTIFACTS={'safebox.lock': {'sha256': '3543514eb79cd5cc7a8631efc1b71f93b0e33c3cee69e63886ca13f76944f98d', 'size': 2443}, 'trader_safebox_bootstrap-0-py3-none-any.whl': {'sha256': '3be3b0b31f79caf28fa9c63ba738ecd84f1fb6f39a34cdabcc3849e6dadd17bf', 'size': 2117410}, 'source.json': {'sha256': 'be173afc1f5d13f25922179ed85a2bb4b3d3ac2be25ef35709ea2a64f85d139c', 'size': 19335}, 'cffi-2.1.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl': {'sha256': 'b0431303acaea1089ad4b3e9ce4e6518193def1118d4073ca848635ee4ea2e96', 'size': 221525}, 'cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl': {'sha256': '9dab55f57c74c3cad24c323bacbbd04be4705ba6eb0d92e920b1fc4837ed5079', 'size': 4752576}, 'pycparser-3.0-py3-none-any.whl': {'sha256': 'b727414169a36b7d524c1c3e31839a521725078d7b2ff038656844266160a992', 'size': 48172}, 'websockets-17.2-cp314-cp314-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl': {'sha256': '42cbca10f82a8b2fb1536e8a0830ca6ceeb6bb3d8d64b766e0795369135654a8', 'size': 225430}}
+assert hashlib.sha256((PACKET/"ARTIFACT_PACKET.json").read_bytes()).hexdigest()=="fda22f010203f5829cf5565b52506453b43ad1f044007bedb24552d2f0ec9fdd"
+SOURCES={name:(ROOT/name).read_bytes() for name in PINS}
+for name,pin in PINS.items():
+    assert hashlib.sha256(SOURCES[name]).hexdigest()==pin
+PAYLOADS={name:(PACKET/name).read_bytes() for name in ARTIFACTS}
+for name,row in ARTIFACTS.items():
+    data=PAYLOADS[name]
+    assert len(data)==row["size"] and hashlib.sha256(data).hexdigest()==row["sha256"]
+# Container-only absent fixed destinations. Never overwrite an existing installation.
+for path in ("/usr/local/lib/trader-vps","/opt/wheels","/opt/bootstrap","/opt/sbox-bootstrap","/run/sbox-local","/run/trader-image-control"):
+    assert not os.path.lexists(path), "fixed destination was not absent"
+for function in (pwd.getpwuid,grp.getgrgid):
+    try:
+        function(1010)
+    except KeyError:
+        pass
+    else:
+        raise AssertionError("UID/GID1010 already installed")
+
+def copy_new(data,destination,mode):
+    fd=os.open(destination,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW|os.O_CLOEXEC,mode)
+    try:
+        remaining=memoryview(data)
+        while remaining:
+            count=os.write(fd,remaining)
+            assert count>0
+            remaining=remaining[count:]
+        os.fchmod(fd,mode)
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+    info=Path(destination).lstat()
+    assert stat.S_ISREG(info.st_mode) and info.st_uid==0 and info.st_nlink==1
+    assert stat.S_IMODE(info.st_mode)==mode
+    assert Path(destination).read_bytes()==data
+
+# Docker COPY layer semantics: actual source/payload, Root-owned fixed modes, no aliases.
+Path("/usr/local/lib/trader-vps").mkdir(mode=0o755)
+for name in ("supervisor.py","supervisor_image.py"):
+    copy_new(SOURCES["deploy/router/"+name],"/usr/local/lib/trader-vps/"+name,0o644)
+Path("/opt/wheels").mkdir(mode=0o755)
+Path("/opt/wheels/safebox").mkdir(mode=0o755)
+Path("/opt/bootstrap").mkdir(mode=0o755)
+Path("/opt/sbox-bootstrap").mkdir(mode=0o755)
+for name in ARTIFACTS:
+    if name=="safebox.lock": destination="/opt/wheels/safebox.lock"
+    elif name=="source.json": destination="/opt/sbox-bootstrap/source.json"
+    elif name=="trader_safebox_bootstrap-0-py3-none-any.whl": destination="/opt/bootstrap/"+name
+    else: destination="/opt/wheels/safebox/"+name
+    copy_new(PAYLOADS[name],destination,0o444)
+# Execute ONLY the exact captured Docker RUN instruction for this installed cohort.
+physical=SOURCES["deploy/router/Dockerfile"].decode("utf-8")
+logical=[]; current=""
+for line in physical.splitlines():
+    current += line[:-1] if line.endswith("\\") else line
+    if not line.endswith("\\"):
+        logical.append(current); current=""
+assert current==""
+commands=[line.removeprefix("RUN ") for line in logical
+          if line.startswith("RUN ") and "groupadd --gid 1010 sbox;" in line]
+assert len(commands)==1
+command=commands[0]
+assert "python3 -I -B -m venv --copies --without-pip /opt/sbox-bootstrap/venv" in command
+assert "--no-index --no-deps --no-compile --require-hashes" in command
+assert "--no-index --no-deps --no-compile /opt/bootstrap/" in command
+assert "find /opt/sbox-bootstrap -type d -exec chmod 0555" in command
+subprocess.run(("/bin/sh","-ec",command),check=True,timeout=120,
+    env={"PATH":"/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin","HOME":"/"})
+# ABI/import compatibility is observed by the actual isolated installed interpreter.
+probe=("import importlib,pathlib; root=pathlib.Path('/opt/sbox-bootstrap/venv/lib/python3.14/site-packages'); "
+       "names=('cffi','_cffi_backend','cryptography.hazmat.bindings._rust','pycparser','websockets'); "
+       "modules=[importlib.import_module(name) for name in names]; "
+       "assert all(pathlib.Path(module.__file__).resolve().is_relative_to(root) for module in modules)")
+subprocess.run(("/opt/sbox-bootstrap/venv/bin/python","-I","-B","-c",probe),
+               check=True,timeout=60,
+               env={"PATH":"/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin","HOME":"/"})
+site=Path("/opt/sbox-bootstrap/venv/lib/python3.14/site-packages")
+assert site.is_dir() and site.lstat().st_uid==0
+# Test process sees the real installed SafeBox before the gate's editable source path.
+# Product child uses its own installed isolated interpreter through actual IMAGE code.
+assert not any(name=="trader_safebox" or name.startswith("trader_safebox.") for name in sys.modules)
+sys.path.insert(0,str(site)); sys.path.insert(1,"/work")
+import trader_safebox
+assert Path(trader_safebox.__file__).resolve()==site/"trader_safebox/__init__.py"
+assert not Path(trader_safebox.__file__).resolve().is_relative_to(ROOT)
+module="tests.unit.deploy.test_safebox_role"
+sys.argv=[module,"--root-sbox-role"]
+try:
+    try:
+        runpy.run_module(module,run_name="__main__")
+    except SystemExit as outcome:
+        if type(outcome.code) is not int or outcome.code!=0:
+            raise
+finally:
+    # Only fixed freshly-created Role/runtime metadata; never vault/key/credential paths.
+    with tarfile.open("/evidence/retained-role-metadata.tar","w",format=tarfile.PAX_FORMAT) as archive:
+        for fixed in ("/run/trader-image-control","/run/sbox-local"):
+            path=Path(fixed)
+            if path.is_dir() and not path.is_symlink():
+                archive.add(path,arcname=path.name,recursive=True)
+assert not Path("/run/sbox-local/root.sock").exists()
+for name,pin in PINS.items():
+    assert hashlib.sha256((ROOT/name).read_bytes()).hexdigest()==pin
+for name,row in ARTIFACTS.items():
+    assert hashlib.sha256((PACKET/name).read_bytes()).hexdigest()==row["sha256"]
+print(json.dumps({"status":"INSTALLED_SBOX_COHORT_COMPONENT_ONLY_PASS",
+    "controls":["fixed-destinations-absent","actual-source-copy-layer","actual-native4-locked-run-layer","native-four-imported","installed-safebox-import","original-root-sbox-role","endpoint-retired"],
+    "source_head":"9d6c2484cb98eb67ac12de05b250352c95a39416",
+    "slot_or_initialization_accepted":False,"image_or_release_accepted":False,
+    "arm_target_accepted":False}),flush=True)

@@ -1,0 +1,100 @@
+{
+  "state": "QUALIFIED_STDLIB_FD_DIAGNOSTIC_ONLY",
+  "head": "9d6c2484cb98eb67ac12de05b250352c95a39416",
+  "source_files": 2354,
+  "source_zip": "9e521705f8456a65e4903593f15d83ef18d1ffc4742df2b095619e4ae31c10c3",
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "probe_sha256": "c37083d3a189925cb3ca95ebaf4da08fb26f4c0ca3ad250d99bc6cf493e713db",
+  "exit": 0,
+  "timed_out": false,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "owned_containers_after": "",
+  "native": {
+    "started_utc": "2026-11-06T11:41:53.767884+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 55840,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 26.0,
+        "tail": "{\"files\": 2354, \"directories\": 192, \"skipped\": 0}",
+        "files": 2354,
+        "directories": 192,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 3.3,
+        "tail": ""
+      },
+      "run": {
+        "exit": 0,
+        "seconds": 0.7,
+        "tail": ""
+      }
+    }
+  },
+  "observation": {
+    "status": "FD3_EXEC_STDLIB_DIAGNOSTIC_ONLY",
+    "uid": [
+      1000,
+      1000,
+      1000
+    ],
+    "python": "3.14.8",
+    "observations": [
+      {
+        "before": {
+          "case": "same",
+          "reader": 3,
+          "initial_inheritable": false,
+          "initial_fdflags": 1,
+          "fd3_inheritable": false,
+          "fd3_flags": 1
+        },
+        "after_exec": {
+          "fd3_survived": false,
+          "fifo": false,
+          "inheritable": null
+        }
+      },
+      {
+        "before": {
+          "case": "same-fixed",
+          "reader": 3,
+          "initial_inheritable": false,
+          "initial_fdflags": 1,
+          "fd3_inheritable": true,
+          "fd3_flags": 0
+        },
+        "after_exec": {
+          "fd3_survived": true,
+          "fifo": true,
+          "inheritable": true
+        }
+      },
+      {
+        "before": {
+          "case": "above",
+          "reader": 4,
+          "initial_inheritable": false,
+          "initial_fdflags": 1,
+          "fd3_inheritable": true,
+          "fd3_flags": 0
+        },
+        "after_exec": {
+          "fd3_survived": true,
+          "fifo": true,
+          "inheritable": true
+        }
+      }
+    ],
+    "actual_role_reader_observed": false
+  },
+  "qualified": true,
+  "raw_sha256": "3df81dff89c049eed71b860d5d9643ef9e133483ad1f527419a960aef4554327",
+  "actual_role_cause": "UNKNOWN_NO_READER_OBSERVATION"
+}

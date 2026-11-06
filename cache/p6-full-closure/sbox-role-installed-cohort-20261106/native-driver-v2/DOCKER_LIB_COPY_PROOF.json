@@ -1,0 +1,54 @@
+{
+  "source_head": "9d6c2484cb98eb67ac12de05b250352c95a39416",
+  "docker_sha256": "6878505742839ef6d55acd44dc2ce2771556c0305e7a80e10a4c526312af21b2",
+  "actual_copy_lines": [
+    {
+      "line": 72,
+      "text": "COPY --chmod=0644 supervisor.py supervisor_image.py /usr/local/lib/trader-vps/"
+    },
+    {
+      "line": 95,
+      "text": "COPY --chmod=0644 brain_spawn_helper.py brain_root_policy.py brain_release.py /usr/local/lib/trader-vps/"
+    },
+    {
+      "line": 96,
+      "text": "COPY --chmod=0644 brain_account_operations.py /usr/local/lib/trader-vps/"
+    },
+    {
+      "line": 97,
+      "text": "COPY --chown=0:0 --chmod=0555 brain_account_homes.py brain_clock_probe.py /usr/local/lib/trader-vps/"
+    },
+    {
+      "line": 98,
+      "text": "COPY --chmod=0644 brain_startup.py brain_runtime_policy.py brain_startup_coordinator.py /usr/local/lib/trader-vps/"
+    }
+  ],
+  "copied11_modes": {
+    "supervisor.py": 420,
+    "supervisor_image.py": 420,
+    "brain_spawn_helper.py": 420,
+    "brain_root_policy.py": 420,
+    "brain_release.py": 420,
+    "brain_account_operations.py": 420,
+    "brain_account_homes.py": 365,
+    "brain_clock_probe.py": 365,
+    "brain_startup.py": 420,
+    "brain_runtime_policy.py": 420,
+    "brain_startup_coordinator.py": 420
+  },
+  "copied11_pins": {
+    "supervisor.py": "7fcd9178e68b048ed5ab704f7b6c52a823101e4c5d04990377b8b4a25efc3407",
+    "supervisor_image.py": "7464e62b4d1e5b0d3888cdd4838052d6638b2db577bb3c484e2942ccc100c892",
+    "brain_spawn_helper.py": "5b73edeac54c39e81d887bdaf482088a9c28ceb31f57070aa8a95f6ca2da21d8",
+    "brain_root_policy.py": "4c8e992223b330f509f3fce6a710ca4d0d76fb93ce3b6932f8299513c08bed33",
+    "brain_release.py": "a30f931241f1ff730fced91d7814930b4b694896fb956c37322c210f6ed9b3bb",
+    "brain_account_operations.py": "fa50336be2ffec5de45458143d67af06946b4c3033f6bb9544eef315b3045459",
+    "brain_account_homes.py": "e17a5a6ca2617b51ab48783c7fd4e100118cceec5e5d44502a211818fdd6d4a7",
+    "brain_clock_probe.py": "259b6ddff0f614e0e164498865614f6230748413c074484b558af55c678e9cf3",
+    "brain_startup.py": "7e031c05610546e5cdf60039a04887d46a4248d0bf8aace80aa4fc1d633abe68",
+    "brain_runtime_policy.py": "965ec5801a1e2a48e27971c843867e3c15dcb36c6aaa0c45c0e0dd2f6d108d59",
+    "brain_startup_coordinator.py": "1354689f8e0a3b00317fc172b6eb945da001b2ab5f5cd41afcd7492b8bc9041f"
+  },
+  "source_observer_test_whole_unchanged": "a18a2a2d2428611d5b5499cc948c6c42642b162d353cfaec621df714b54a68df",
+  "cause": "V1 missed module-global _RUNTIME_POLICY=_runtime_policy_module(), actualfixed LIB/brain_runtime_policy.py import before IMAGE main. FullactualDockerLIBcohort preserves closure without minimalguess."
+}

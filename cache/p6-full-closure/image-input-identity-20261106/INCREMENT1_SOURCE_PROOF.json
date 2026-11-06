@@ -1,0 +1,40 @@
+{
+  "status": "PARTIAL_SOURCE_INCREMENT_NOT_READY_NATIVE_UNRUN",
+  "head_before": "1061d557a0c323ae843c4eb3bb5e608aca933d07",
+  "files": {
+    "scripts/container_checks.py": {
+      "before": "53ec803fc41919b10d4641a36da8aa159eca8908836cd91e33ecd1a16a539250",
+      "after": "0527adbdf71ac695203a8e1a5ef900b3532d0623e2751a547ae0131fa5c415d7"
+    },
+    "tests/unit/deploy/test_container_checks.py": {
+      "before": "9a46385602d9e444135fd8fdd8c90170a00e2b642d22c88968d28e85fda1edd6",
+      "after": "c62d7f8b4e36969564ae63a65cd2996a8c963975f84d19c32029dd8b82d025cf"
+    }
+  },
+  "actual_old_missing_sources": [
+    "deploy/router/brain_account_homes.py",
+    "deploy/router/brain_account_operations.py",
+    "deploy/router/brain_clock_probe.py",
+    "deploy/router/brain_runtime_policy.py",
+    "deploy/router/brain_startup.py",
+    "deploy/router/brain_startup_coordinator.py",
+    "deploy/router/release_manifest.py"
+  ],
+  "actual_old_missing_baked_targets": [
+    "/usr/local/lib/trader-vps/brain_account_homes.py",
+    "/usr/local/lib/trader-vps/brain_account_operations.py",
+    "/usr/local/lib/trader-vps/brain_clock_probe.py",
+    "/usr/local/lib/trader-vps/brain_runtime_policy.py",
+    "/usr/local/lib/trader-vps/brain_startup.py",
+    "/usr/local/lib/trader-vps/brain_startup_coordinator.py",
+    "/usr/local/sbin/trader-brain",
+    "/usr/local/sbin/trader-release"
+  ],
+  "actual_current_router_sources": 20,
+  "actual_current_baked_targets": 20,
+  "old_all_production_functions_classes_ast_exact": true,
+  "old_all_named_test_ast_exact_except_necessary_literal_count13_to20": true,
+  "new_producer_consumer_contract_tests": 2,
+  "static": "Ruff/check/format+mypyWHOLE2 GREEN; initialruff3 formatting/yoda then2longlines failures preserved as initialauthoring, no native run",
+  "remaining": "Typedcontextmanifest/frozenfullinventory/source-head+Git binding/exact4lockedwheel+bootstrapcensus/nativeactualfilecensus/strictversionedreceipts notyetimplemented. CurrentV1 manifest still insufficient, no goal/gate/IMAGE acceptance. MANIFEST rowdependencies latercoordinateUIDowner afterfinalREADY; no MF edit byRoot. Importadds21st router/29outputs onlyafterdependencyqualification."
+}

@@ -1,0 +1,104 @@
+﻿===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/hardening/h5
+........................................................................ [  9%]
+........................................................................ [ 19%]
+........................................................................ [ 29%]
+........................................................................ [ 39%]
+..................................................................F..... [ 49%]
+........................................................................ [ 59%]
+........................................................................ [ 69%]
+........................................................................ [ 79%]
+........................................................................ [ 88%]
+........................................................................ [ 98%]
+.........                                                                [100%]
+=================================== FAILURES ===================================
+___________ test_run_row_is_killed_in_the_call_phase[NEW-M5-16-CF01] ___________
+
+row = Row(row_id='NEW-M5-16-CF01', group='M5-NEW', fault='NEW for M5-16: an UNKNOWN_OUTCOME report drops the client id recon...ongest existing real test of the broken plan line (no plan designation). Plan: 'UNKNOWN_OUTCOME status with the cid'.")
+tmp_path = PosixPath('/scratch/basetemp/test_run_row_is_killed_in_the_53')
+
+    @pytest.mark.parametrize("row", CATALOGUE.of_kind(Kind.RUN), ids=_row_id)
+    def test_run_row_is_killed_in_the_call_phase(row: Row, tmp_path: Path) -> None:
+        result = mutation_round(row, tmp_path)
+>       assert result.verdict == KILLED, result.describe()
+E       AssertionError: NEW-M5-16-CF01: BASELINE_RED (the baseline exited 1; tests.unit.execution.test_engine::test_indeterminate_answer_stays_unknown_with_the_cid did not pass: (('failure', 'trader_domain.exec_journal.SinkFailureError: DB_WRITE_FAILED'),))
+E         F                                                                        [100%]
+E         =================================== FAILURES ===================================
+E         _____________ test_indeterminate_answer_stays_unknown_with_the_cid _____________
+E         
+E         tmp_path = PosixPath('/scratch/basetemp/test_run_row_is_killed_in_the_53/before/basetemp/test_indeterminate_answer_stay0')
+E         
+E             def test_indeterminate_answer_stays_unknown_with_the_cid(tmp_path: Path) -> None:
+E                 with engine_rig(tmp_path) as current:
+E                     writes = AnsweringWrites(scope_of(current.approved), OutcomeClass.INDETERMINATE)
+E         >           report = asyncio.run(
+E                         current.engine(writes=cast("VenueWrites", writes), order_state=OrderState.SENT).submit(
+E                             current.intent, deadline_ns=DEADLINE
+E                         )
+E                     )
+E         
+E         tests/unit/execution/test_engine.py:561: 
+E         _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+E         /usr/local/lib/python3.14/asyncio/runners.py:205: in run
+E             return runner.run(main)
+E                    ^^^^^^^^^^^^^^^^
+E         /usr/local/lib/python3.14/asyncio/runners.py:128: in run
+E             return self._loop.run_until_complete(task)
+E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         /usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+E             return future.result()
+E                    ^^^^^^^^^^^^^^^
+E         src/trader/execution/engine.py:585: in submit
+E             refused = self._commit(admitted, approved, stored)
+E                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         src/trader/execution/engine.py:599: in _commit
+E             code = admitted.commit(record)
+E                    ^^^^^^^^^^^^^^^^^^^^^^^
+E         tests/unit/execution/test_engine.py:179: in commit
+E             self.owner.journal.reserve(record)
+E         src/trader/store/journal_db.py:256: in reserve
+E             self._io(apply)
+E         _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+E         
+E         self = <trader.store.journal_db.DbJournal object at 0x7a75d7d89590>
+E         operation = <function DbJournal.reserve.<locals>.apply at 0x7a75d44f2c40>
+E         
+E             def _io[T](self, operation: Callable[[WriterConnection], T]) -> T:
+E                 try:
+E                     return self.owner.call(operation, wait_timeout_ms=self.timeout_ms)
+E                 except sqlite3.IntegrityError as error:
+E                     code = getattr(error, "sqlite_errorcode", None)
+E                     if code in {sqlite3.SQLITE_CONSTRAINT_UNIQUE, sqlite3.SQLITE_CONSTRAINT_PRIMARYKEY}:
+E                         raise JournalConflictError("DB_UNIQUE_CONFLICT") from None
+E                     raise SinkFailureError("DB_CONSTRAINT_FAILED") from None
+E                 except (
+E                     sqlite3.Error,
+E                     StoreError,
+E                     MigrationError,
+E                     WriterClosedError,
+E                     OSError,
+E                     TimeoutError,
+E                 ):
+E         >           raise SinkFailureError("DB_WRITE_FAILED") from None
+E         E           trader_domain.exec_journal.SinkFailureError: DB_WRITE_FAILED
+E         
+E         src/trader/store/journal_db.py:101: SinkFailureError
+E         =========================== short test summary info ============================
+E         FAILED tests/unit/execution/test_engine.py::test_indeterminate_answer_stays_unknown_with_the_cid
+E         1 failed in 6.26s
+E         
+E       assert 'BASELINE_RED' == 'KILLED'
+E         
+E         - KILLED
+E         + BASELINE_RED
+
+tests/hardening/h5/test_mutation_round.py:73: AssertionError
+=========================== short test summary info ============================
+FAILED tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-M5-16-CF01]
+1 failed, 728 passed in 1807.23s (0:30:07)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-06T10:13:03.006780+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 247676, "steps": {"snapshot": {"exit": 0, "seconds": 67.2, "tail": "{\"files\": 2155, \"directories\": 198, \"skipped\": 0}", "files": 2155, "directories": 198, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 1809.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 728}, "deselected": 0, "failures": [{"id": "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-M5-16-CF01]", "kind": "failed", "fingerprint": "754ce74afbee2a94c6607a77ddc45e969162d6c892ccbf0a2e3f7c46389029d8", "lines": ["E       AssertionError: NEW-M5-16-CF01: BASELINE_RED (the baseline exited 1; tests.unit.execution.test_engine::test_indeterminate_answer_stays_unknown_with_the_cid did not pass: (('failure', 'trader_domain.exec_journal.SinkFailureError: DB_WRITE_FAILED'),))", "E         F                                                                        [100%]", "E         =================================== FAILURES ===================================", "E         _____________ test_indeterminate_answer_stays_unknown_with_the_cid _____________", "E", "E         tmp_path = PosixPath('<tmp>')", "E", "E             def test_indeterminate_answer_stays_unknown_with_the_cid(tmp_path: Path) -> None:", "E                 with engine_rig(tmp_path) as current:", "E                     writes = AnsweringWrites(scope_of(current.approved), OutcomeClass.INDETERMINATE)", "E         >           report = asyncio.run(", "E                         current.engine(writes=cast(\"VenueWrites\", writes), order_state=OrderState.SENT).submit(", "E                             current.intent, deadline_ns=DEADLINE", "E                         )", "E                     )", "E", "E         tests/unit/execution/test_engine.py:N:", "E         _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _", "E         /usr/local/lib/python3.14/asyncio/runners.py:N: in run", "E             return runner.run(main)", "E                    ^^^^^^^^^^^^^^^^", "E         /usr/local/lib/python3.14/asyncio/runners.py:N: in run", "E             return self._loop.run_until_complete(task)", "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E         /usr/local/lib/python3.14/asyncio/base_events.py:N: in run_until_complete", "E             return future.result()", "E                    ^^^^^^^^^^^^^^^", "E         src/trader/execution/engine.py:N: in submit", "E             refused = self._commit(admitted, approved, stored)", "E                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E         src/trader/execution/engine.py:N: in _commit", "E             code = admitted.commit(record)", "E                    ^^^^^^^^^^^^^^^^^^^^^^^", "E         tests/unit/execution/test_engine.py:N: in commit", "E             self.owner.journal.reserve(record)", "E         src/trader/store/journal_db.py:N: in reserve", "E             self._io(apply)", "E         _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _", "E", "E         self = <trader.store.journal_db.DbJournal object at 0x?>", "E         operation = <function DbJournal.reserve.<locals>.apply at 0x?>", "E", "E             def _io[T](self, operation: Callable[[WriterConnection], T]) -> T:", "E                 try:", "E                     return self.owner.call(operation, wait_timeout_ms=self.timeout_ms)", "E                 except sqlite3.IntegrityError as error:", "E                     code = getattr(error, \"sqlite_errorcode\", None)", "E                     if code in {sqlite3.SQLITE_CONSTRAINT_UNIQUE, sqlite3.SQLITE_CONSTRAINT_PRIMARYKEY}:", "E                         raise JournalConflictError(\"DB_UNIQUE_CONFLICT\") from None", "E                     raise SinkFailureError(\"DB_CONSTRAINT_FAILED\") from None", "E                 except (", "E                     sqlite3.Error,", "E                     StoreError,", "E                     MigrationError,", "E                     WriterClosedError,", "E                     OSError,", "E                     TimeoutError,", "E                 ):", "E         >           raise SinkFailureError(\"DB_WRITE_FAILED\") from None", "E         E           trader_domain.exec_journal.SinkFailureError: DB_WRITE_FAILED", "E", "E         src/trader/store/journal_db.py:N: SinkFailureError", "E         =========================== short test summary info ============================", "E         FAILED tests/unit/execution/test_engine.py::test_indeterminate_answer_stays_unknown_with_the_cid", "E         1 failed in 6.26s", "E", "E       assert 'BASELINE_RED' == 'KILLED'", "E", "E         - KILLED", "E         + BASELINE_RED"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-M5-16-CF01]
+RED RV-H5-A-12b3d1caf: pytest-A: 2 finding(s)

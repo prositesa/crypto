@@ -1,0 +1,38 @@
+{
+  "status": "STATIC_NATIVE_FRONTIER_CONFIRMED_NOT_FD_CAUSALITY",
+  "regular_read": "actualsupervisor_image._regular uses os.read(fd,MAX_ENV+1); MAX_ENV1MiB, NOT MAX_META64k. No source-size defect established; genericguard unchanged.",
+  "retained_metadata": [
+    {
+      "name": "trader-image-control",
+      "uid": 0,
+      "gid": 0,
+      "mode": "0o700",
+      "type": "5"
+    },
+    {
+      "name": "trader-image-control/role.lock",
+      "uid": 0,
+      "gid": 0,
+      "mode": "0o600",
+      "type": "0"
+    },
+    {
+      "name": "sbox-local",
+      "uid": 1010,
+      "gid": 1010,
+      "mode": "0o700",
+      "type": "5"
+    }
+  ],
+  "frontier": "Actualretainedsbox-local UID/GID1010 directory requires _sbox_program completed beforemkdir/chown; later runtimevalidation/take_root_key/run_sbox remains. No inferenceruntimeflags/sourcepin waiver.",
+  "official_source": "https://raw.githubusercontent.com/python/cpython/v3.14.8/Modules/posixmodule.c lines10638-10650: inheritableTrue ->native dup2 only; no set_inheritableTrue. Samefd native dup2 no-op leavesCLOEXEC.",
+  "fixture_source": "Original os.pipe defaults noninheritable; child os.dup2(reader,3,inheritable=True) followedexec; if reader3 then FD3 canclose at exec. ActualR2reader wasNOTobserved.",
+  "minimal_next_lease": "ONE WHOLE tests/unit/deploy/test_safebox_role.py exactactualsource CAS; add two metadata-only observers inside _root_sbox_role, all18asserts/otherfunctions/payload/env/args/timeouts unchanged. No production/Rootcode change.",
+  "observer_proposal": [
+    "Immediately after actual os.pipe: JSONfixedprefix reader integer +reader_inheritable from os.get_inheritable(reader), no descriptor creation/close or bytesread.",
+    "Child immediately AFTER actualdup2 and BEFOREexecve: JSONfixedprefix reader integer, fd3_inheritable and fd3_fifo nativefstat; use existingos/json, single boundedos.write(1,..), no newfcntlimport/keys/argv/env/error text.",
+    "No bool is used for admission/success; allmetadataDIAGNOSTIC_ONLY. Fullactualmanual failure staysnonzero; anypass nonreproscopeonly, no oldRoleREDupgrade.",
+    "No productguard/favorableRoot/substitution/no monkeypatch. This observes real FDidentity branch without fixinginheritability or changing KATpayload. Root maythenclaim one-line set_inheritable remedy iff actualevidence supports."
+  ],
+  "limits": "Observers perturbstdiotiming but do notchangeFDflags. No sourcecodewritten yet; proposalonlypendingRootclaim. Separate stdlibprobe actual3.14.8 canprove mechanisms, not originalR2reader."
+}

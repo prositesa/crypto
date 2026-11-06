@@ -1,0 +1,32 @@
+[
+  {
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-m",
+      "ruff",
+      "format",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p6-sbox-role-bootstrap\\pyproject.toml",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\sbox-role-installed-cohort-20261106\\group-field-remedy-v1\\files\\tests\\unit\\deploy\\test_safebox_role.py"
+    ],
+    "exit": 0,
+    "stdout": "1 file reformatted\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-m",
+      "ruff",
+      "check",
+      "--stdin-filename",
+      "tests/unit/deploy/test_safebox_role.py",
+      "-"
+    ],
+    "exit": 1,
+    "stdout": "pytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\unit\\deploy\\test_safebox_role.py:290:13\n    |\n288 |                 + \"\\n\"\n289 |             )\n290 |             assert len(group_fields) == 1 and not group_fields[0].split()\n    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n291 |             body = b'{\"payload\":{},\"v\":1,\"verb\":\"init\"}'\n292 |             peer.sendall(len(body).to_bytes(4, \"big\") + body)\n    |\nhelp: Break down assertion into multiple parts\n    |\n289 |             )\n    -             assert len(group_fields) == 1 and not group_fields[0].split()\n290 +             assert len(group_fields) == 1\n291 +             assert not group_fields[0].split()\n292 |             body = b'{\"payload\":{},\"v\":1,\"verb\":\"init\"}'\n    |\n\nFound 1 error.\n[*] 1 fixable with the `--fix` option.\n",
+    "stderr": ""
+  }
+]

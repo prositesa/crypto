@@ -1,0 +1,603 @@
+{
+  "kind": "READ_ONLY_SOURCE_ARCHITECTURE_PREFLIGHT_WIP",
+  "head": "2ac26da9d5d2ea61b9a1eab6343d0bbaf627db1e",
+  "source_working_changes": true,
+  "native_run": false,
+  "test_imports": false,
+  "gates_run": false,
+  "inputs": {
+    "pyproject.toml": "6fd99b224dc7cb64886a485b7beaa912754ee7809caae7ae9cf33024fec13efa",
+    "tests/architecture/rules/scope.py": "23119c6a25726528ecd37e6d07f1d96af8ad9008930910e5fbb1acd8392b8527",
+    "tests/architecture/rules/scope_brain.py": "225b356cac6832c5f60d31121146c267af3ed0a2d438d13c432d47fdfe2e4726",
+    "tests/architecture/rules/exec_static.py": "5c1f0b0229f03ad4ff755eb602abf4cbeb26f255b6a2f0b78aa1871910c91356",
+    "tests/architecture/rules/contracts.py": "f460613c6b971cfd2100cc4322d53e6880d93b4ba0c2fecb26b9365f97c88e94",
+    "tests/architecture/test_tripwires.py": "d66f5f8a52e25cba6ea9cc12a547ea65d16a7e3fea25b7dd4ee98bcc3d2750f8",
+    "src/trader/sys/power/boot.py": "51ec69a37c4007a9b379db07e02343857d800b8186ca49979135bb0d304ad6a2",
+    "deps/locks/core.lock": "430a88488e50f694aed8a89d4af9793e9d4769261858aea30cce881dfeb15e88",
+    "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+    "docs/spec/readme-answers.md": "d9751582eec643501703f22757f5f1dbfc5585ed9a9d23f6f3c001ff8d10b769"
+  },
+  "effective_p5_plan_sha256": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+  "new_modules": {
+    "src/trader/store/repos/order_machine.py": {
+      "sha256": "678d4cef703a83c413d7f3ddd056108ff64f4c1944bdf355af94f8bebd42095b",
+      "imports": [
+        {
+          "module": "__future__",
+          "names": [
+            "annotations"
+          ],
+          "line": 8
+        },
+        {
+          "module": [
+            "hashlib"
+          ],
+          "line": 10
+        },
+        {
+          "module": "dataclasses",
+          "names": [
+            "dataclass",
+            "fields",
+            "replace"
+          ],
+          "line": 11
+        },
+        {
+          "module": "threading",
+          "names": [
+            "Lock",
+            "get_ident"
+          ],
+          "line": 12
+        },
+        {
+          "module": "typing",
+          "names": [
+            "TYPE_CHECKING"
+          ],
+          "line": 13
+        },
+        {
+          "module": "weakref",
+          "names": [
+            "ReferenceType",
+            "WeakKeyDictionary",
+            "ref"
+          ],
+          "line": 14
+        },
+        {
+          "module": "pydantic",
+          "names": [
+            "TypeAdapter"
+          ],
+          "line": 16
+        },
+        {
+          "module": "trader.risk.clock_source",
+          "names": [
+            "_copy_clock_snapshot"
+          ],
+          "line": 18
+        },
+        {
+          "module": "trader.risk.durable_state",
+          "names": [
+            "decode_step"
+          ],
+          "line": 19
+        },
+        {
+          "module": "trader.risk.memory_store",
+          "names": [
+            "OwnedClockController",
+            "_Root"
+          ],
+          "line": 20
+        },
+        {
+          "module": "trader.risk.prepared",
+          "names": [
+            "PreparedEntry"
+          ],
+          "line": 21
+        },
+        {
+          "module": "trader.store.audit_db",
+          "names": [
+            "AuditContext",
+            "AuditLog",
+            "now"
+          ],
+          "line": 22
+        },
+        {
+          "module": "trader.store.connection",
+          "names": [
+            "WriterConnection"
+          ],
+          "line": 23
+        },
+        {
+          "module": "trader.store.migrate",
+          "names": [
+            "require_full"
+          ],
+          "line": 24
+        },
+        {
+          "module": "trader.store.repos.base",
+          "names": [
+            "effect_hash",
+            "insert_pending",
+            "load_row",
+            "replace_pending"
+          ],
+          "line": 25
+        },
+        {
+          "module": "trader.store.repos.models",
+          "names": [
+            "DispatchRow",
+            "OrderMachineRow",
+            "OrderRow"
+          ],
+          "line": 26
+        },
+        {
+          "module": "trader.store.repos.native",
+          "names": [
+            "model_copy"
+          ],
+          "line": 27
+        },
+        {
+          "module": "trader.store.writer_thread",
+          "names": [
+            "WriterThread"
+          ],
+          "line": 28
+        },
+        {
+          "module": "trader.sys.power.boot",
+          "names": [
+            "read_boot_id"
+          ],
+          "line": 29
+        },
+        {
+          "module": "trader_domain.canonical_json",
+          "names": [
+            "loads_strict"
+          ],
+          "line": 30
+        },
+        {
+          "module": "trader_domain.clock",
+          "names": [
+            "ClockOffsetPolicy",
+            "ClockOffsetSnapshot",
+            "OffsetSample"
+          ],
+          "line": 31
+        },
+        {
+          "module": "trader_domain.exec_ids",
+          "names": [
+            "DispatchKey",
+            "DispatchPurpose"
+          ],
+          "line": 32
+        },
+        {
+          "module": "trader_domain.exec_journal",
+          "names": [
+            "DispatchRecord"
+          ],
+          "line": 33
+        },
+        {
+          "module": "trader_domain.exec_machine",
+          "names": [
+            "LocalAction",
+            "LocalEvidence",
+            "OrderEvidence",
+            "OrderRecord",
+            "OrderState",
+            "PendingOp",
+            "apply_evidence"
+          ],
+          "line": 34
+        },
+        {
+          "module": "trader_domain.risk_intent",
+          "names": [
+            "RiskBook"
+          ],
+          "line": 43
+        },
+        {
+          "module": "trader_domain.risk_records",
+          "names": [
+            "canonical_json",
+            "content_hash",
+            "plain_object"
+          ],
+          "line": 44
+        },
+        {
+          "module": "trader_domain.risk_reservations",
+          "names": [
+            "ReservationEventKind"
+          ],
+          "line": 45
+        },
+        {
+          "module": "trader_domain.venue_models",
+          "names": [
+            "VenuePosition",
+            "VenueScope"
+          ],
+          "line": 46
+        },
+        {
+          "module": "trader_domain.venues",
+          "names": [
+            "InstrumentKey"
+          ],
+          "line": 47
+        },
+        {
+          "module": "trader.store.journal_db",
+          "names": [
+            "DbJournal"
+          ],
+          "line": 50
+        },
+        {
+          "module": "trader.store.journal_db",
+          "names": [
+            "key_text"
+          ],
+          "line": 162
+        },
+        {
+          "module": "trader.risk.durable_repository",
+          "names": [
+            "DurableRiskRepository",
+            "native_method_matches"
+          ],
+          "line": 448
+        },
+        {
+          "module": "trader.store.repos.risk_publication",
+          "names": [
+            "RiskPublicationRepository"
+          ],
+          "line": 449
+        },
+        {
+          "module": "trader.store.repos.risk_publication",
+          "names": [
+            "RiskPublicationRepository"
+          ],
+          "line": 535
+        },
+        {
+          "module": "trader.store.journal_db",
+          "names": [
+            "DbJournal"
+          ],
+          "line": 574
+        },
+        {
+          "module": "trader.store.repos.risk_publication",
+          "names": [
+            "RiskPublicationRepository"
+          ],
+          "line": 590
+        },
+        {
+          "module": "trader.store.repos.risk_publication",
+          "names": [
+            "RiskPublicationRepository"
+          ],
+          "line": 814
+        },
+        {
+          "module": "trader.risk.durable_repository",
+          "names": [
+            "native_method_matches"
+          ],
+          "line": 937
+        },
+        {
+          "module": "trader.store.journal_db",
+          "names": [
+            "DbJournal"
+          ],
+          "line": 938
+        }
+      ]
+    },
+    "src/trader/sys/service/order_records.py": {
+      "sha256": "443e2d5d67c952bbfbb50f0c732821548747497d1554d81577eb3b1b7b845d6b",
+      "imports": [
+        {
+          "module": "__future__",
+          "names": [
+            "annotations"
+          ],
+          "line": 9
+        },
+        {
+          "module": [
+            "asyncio"
+          ],
+          "line": 11
+        },
+        {
+          "module": [
+            "hashlib"
+          ],
+          "line": 12
+        },
+        {
+          "module": "concurrent.futures",
+          "names": [
+            "ThreadPoolExecutor"
+          ],
+          "line": 13
+        },
+        {
+          "module": "threading",
+          "names": [
+            "get_ident"
+          ],
+          "line": 14
+        },
+        {
+          "module": "typing",
+          "names": [
+            "TYPE_CHECKING",
+            "Final",
+            "cast"
+          ],
+          "line": 15
+        },
+        {
+          "module": "trader.adapters.base.gate_face",
+          "names": [
+            "GateFaceCore",
+            "NativeGateData"
+          ],
+          "line": 17
+        },
+        {
+          "module": "trader.adapters.base.sbox_client",
+          "names": [
+            "SignedVenueClient"
+          ],
+          "line": 18
+        },
+        {
+          "module": "trader.adapters.binance.trade_face",
+          "names": [
+            "BinanceTradeFace"
+          ],
+          "line": 19
+        },
+        {
+          "module": "trader.adapters.bybit.trade_face",
+          "names": [
+            "BybitTradeFace"
+          ],
+          "line": 20
+        },
+        {
+          "module": "trader.adapters.okx.trade_face",
+          "names": [
+            "OkxTradeFace"
+          ],
+          "line": 21
+        },
+        {
+          "module": "trader.config.keys",
+          "names": [
+            "REGISTERED_KEYS"
+          ],
+          "line": 22
+        },
+        {
+          "module": "trader.config.settings",
+          "names": [
+            "Settings"
+          ],
+          "line": 23
+        },
+        {
+          "module": "trader.execution.engine",
+          "names": [
+            "AdmittedEntry",
+            "ExecEngine"
+          ],
+          "line": 24
+        },
+        {
+          "module": "trader.risk.durable_repository",
+          "names": [
+            "native_method_matches"
+          ],
+          "line": 25
+        },
+        {
+          "module": "trader.store.repos.order_machine",
+          "names": [
+            "OrderMachineRepository",
+            "_retire_machine"
+          ],
+          "line": 26
+        },
+        {
+          "module": "trader.store.runtime",
+          "names": [
+            "ExecutionStoreRuntime"
+          ],
+          "line": 27
+        },
+        {
+          "module": "trader.sys.power.boot",
+          "names": [
+            "read_boot_id"
+          ],
+          "line": 28
+        },
+        {
+          "module": "trader.sys.service.entry_admission",
+          "names": [
+            "NativeAdmittedEntry",
+            "NativeEntryAdmission"
+          ],
+          "line": 29
+        },
+        {
+          "module": "trader.sys.service.production_ports",
+          "names": [
+            "StoreDispatchContexts"
+          ],
+          "line": 30
+        },
+        {
+          "module": "trader.sys.service.retained_job",
+          "names": [
+            "RetainedJob"
+          ],
+          "line": 31
+        },
+        {
+          "module": "trader.sys.service.risk_wiring",
+          "names": [
+            "DurableRiskPublication"
+          ],
+          "line": 32
+        },
+        {
+          "module": "trader_domain.exec_ids",
+          "names": [
+            "DispatchKey",
+            "DispatchPurpose"
+          ],
+          "line": 33
+        },
+        {
+          "module": "trader_domain.exec_journal",
+          "names": [
+            "DispatchRecord"
+          ],
+          "line": 34
+        },
+        {
+          "module": "trader_domain.exec_machine",
+          "names": [
+            "OrderRecord",
+            "OrderState"
+          ],
+          "line": 35
+        },
+        {
+          "module": "trader_domain.guard_wire",
+          "names": [
+            "GateOutcomeKind",
+            "encode"
+          ],
+          "line": 36
+        },
+        {
+          "module": "trader_domain.linear_write",
+          "names": [
+            "frame_sha256"
+          ],
+          "line": 37
+        },
+        {
+          "module": "trader.sys.service.oms_runtime",
+          "names": [
+            "AsyncOmsRuntime",
+            "OmsRuntime"
+          ],
+          "line": 40
+        },
+        {
+          "module": "trader_domain.risk_codes",
+          "names": [
+            "RiskCode"
+          ],
+          "line": 41
+        },
+        {
+          "module": "trader_domain.venue_ports",
+          "names": [
+            "VenueWrites"
+          ],
+          "line": 42
+        },
+        {
+          "module": "trader.sys.service.oms_runtime",
+          "names": [
+            "AsyncOmsRuntime",
+            "OmsRuntime"
+          ],
+          "line": 220
+        },
+        {
+          "module": "trader.sys.service.oms_runtime",
+          "names": [
+            "AsyncOmsRuntime"
+          ],
+          "line": 257
+        },
+        {
+          "module": "trader.sys.service.oms_runtime",
+          "names": [
+            "AsyncOmsRuntime"
+          ],
+          "line": 277
+        },
+        {
+          "module": "trader.sys.service.oms_runtime",
+          "names": [
+            "AsyncOmsRuntime"
+          ],
+          "line": 300
+        },
+        {
+          "module": "trader.sys.service.oms_runtime",
+          "names": [
+            "_NativeRead"
+          ],
+          "line": 346
+        }
+      ]
+    }
+  },
+  "findings": [
+    {
+      "id": "ARCH-BOOT-LAYER-01",
+      "status": "SOURCE_REPAIR_REQUIRED_NO_GRANT_WAIVER",
+      "edge": "trader.store.repos.order_machine -> trader.sys.power.boot",
+      "reverse_existing_edge": "trader.sys.service.oms_runtime -> trader.store",
+      "contract": "AR-D-01-ACYC pyproject.toml:400-407, rules/contracts.py:291-302",
+      "resolution_pending_root_ack": "Closed fixed-node lower-layer read inside already leased order_machine.py, keep original sys.power.boot byte exact; no ignored imports or relaxed acyclic contract."
+    }
+  ],
+  "raw_scope_review": {
+    "new_third_party": "pydantic only, already Core dependency; stdlib asyncio/concurrent.futures/threading/weakref",
+    "sbox_client_import": "service prefix allowed by exec_static._may_import_sbox_client; gate_face.py already exact allowed importer",
+    "venue_write_calls": "New records module references original submit_order methods for identity only, never invokes venue writes; original dispatcher remains sole invoker. Raw scope _name_findings scans defines/imports/calls, not plain references. No new restricted row identified by source inspection.",
+    "boot_scope": "read_boot_id identifier is not network/process/trade/CRED finding. Fixed node read stays native Linux metadata; this does not waive package graph.",
+    "packages": "Existing trader.store.repos and trader.sys.service packages; no new package/dependency/config/grant requested."
+  },
+  "remaining": "Source repair + final AST/import graph/affected architecture and authoritative whole gates remain OPEN. No claimed architecture GREEN."
+}

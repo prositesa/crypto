@@ -1,0 +1,25 @@
+{
+  "status": "ACTUAL_JUDGE_AST_DATA_ONLY_NOT_NATIVE_AUTHORITY",
+  "positive_schema_only": true,
+  "negative_cases": [
+    "wrong-arch",
+    "wrong-python",
+    "source-drift",
+    "image-drift",
+    "cleanup-debt",
+    "snapshot-count",
+    "snapshot-skip",
+    "native-exit",
+    "step-bool-exit",
+    "slot-claim",
+    "false-as-int",
+    "head-drift",
+    "missing-completion",
+    "missing-reports",
+    "timeout",
+    "exit-as-bool"
+  ],
+  "case_count": 16,
+  "no_project_test_imports": true,
+  "prior_probe_failure": "Initial isolatedeval globals/locals placement caused NameError insidecomprehension; corrected harnessnamespace, no driver/source/runtime change."
+}

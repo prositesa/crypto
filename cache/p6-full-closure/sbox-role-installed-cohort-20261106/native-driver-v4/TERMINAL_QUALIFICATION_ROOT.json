@@ -1,0 +1,95 @@
+{
+  "status": "QUALIFIED_INSTALLED_X86_MAINTENANCE_ROLE_COMPONENT_ONLY",
+  "result": {
+    "state": "QUALIFIED_INSTALLED_X86_COMPONENT_ONLY",
+    "head": "3ea896b712dd85d94552e49c88b85d333a2dde3a",
+    "source_files": 2354,
+    "source_zip_sha256": "78864abaaea90b96caa67e52bf4c2de82d2c068b7ac7fe63c9e794b4422de0d1",
+    "artifact_packet_sha256": "633dfbb78e4df55942cf6b980d68de88e585c4d6758369eee84a6fe717208ce8",
+    "before": [],
+    "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "runner_sha256": "b3d40908406179a1aefb94661432c8a3ae8f9ed9b526c11d592b7721dfc2d441",
+    "inner_sha256": "7af79b5a4f5215de5236fff8e3e69a462d0590f56438ac4b89094cef7c9d9c5e",
+    "no_product_target_override": true,
+    "image_or_role_accepted": false,
+    "arm_accepted": false,
+    "exit": 0,
+    "timed_out": false,
+    "exception_class": null,
+    "seconds": 36.404342900030315,
+    "after": [],
+    "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "owned_containers_after": "",
+    "native": {
+      "started_utc": "2026-11-06T12:18:46.386168+00:00",
+      "machine": "x86_64",
+      "python": "3.14.8",
+      "max_rss_kib": 72012,
+      "steps": {
+        "snapshot": {
+          "exit": 0,
+          "seconds": 22.8,
+          "tail": "{\"files\": 2354, \"directories\": 192, \"skipped\": 0}",
+          "files": 2354,
+          "directories": 192,
+          "skipped": 0
+        },
+        "install": {
+          "exit": 0,
+          "seconds": 1.7,
+          "tail": "WARNING: The directory '/home/tester/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag."
+        },
+        "run": {
+          "exit": 0,
+          "seconds": 6.2,
+          "tail": ""
+        }
+      }
+    },
+    "reports": [
+      {
+        "status": "ROOT_SBOX_BOOTSTRAP_ONLY_PASS",
+        "slot_or_initialization_accepted": false
+      },
+      {
+        "status": "INSTALLED_SBOX_COHORT_COMPONENT_ONLY_PASS",
+        "controls": [
+          "fixed-destinations-absent",
+          "actual-source-copy-layer",
+          "actual-native4-locked-run-layer",
+          "native-four-imported",
+          "installed-safebox-import",
+          "original-root-sbox-role",
+          "endpoint-retired"
+        ],
+        "source_head": "3ea896b712dd85d94552e49c88b85d333a2dde3a",
+        "slot_or_initialization_accepted": false,
+        "image_or_release_accepted": false,
+        "arm_target_accepted": false
+      }
+    ],
+    "qualified": true,
+    "raw_sha256": "af418182622c8c4dbfd7b6bb57f8067077113c2ba3372549aa5ac4d65feacb05",
+    "retained": {
+      "retained-role-metadata.tar": "ee8c54059cd9beca9f9aa98ad50fcd207d2104336aade1a9ff8c3ea3e543c811"
+    }
+  },
+  "actual_fd_metadata": [
+    {
+      "reader": 3,
+      "before_fix_inheritable": false,
+      "after_fix_inheritable": true
+    }
+  ],
+  "actual_group_field": [
+    {
+      "count": 1,
+      "fields": [
+        "\t "
+      ]
+    }
+  ],
+  "group_cause": "ActualemptyGroupsfieldcontainsTAB+SPACE, oldexactTAB-newline substring wasformatfragile. StrictuniquefieldtokenvectorEMPTYpassed withoutproductionchange/groupwidening.",
+  "source_review": "OriginalFDfixtureIR89cae0c8 +strictgroupguardnonauthorIRf787a07d; V3driverIRc0fc281f andV4wholeASTliteralinverseReady dc7cf29f.",
+  "limits": "No pytestcountinvented; actualrunmanual18nativeassertions. FinalARMIMAGE/accounts/factory/Clock/AEADinit/slot/restore/currentwholegates/mutations/finalreview/mainmerge/release/deploy/full5/6 stillOPEN. PriorV1d318/V2e088/V3RED52e7/source/staticfailures preserved; no unchangedcohortreplay."
+}

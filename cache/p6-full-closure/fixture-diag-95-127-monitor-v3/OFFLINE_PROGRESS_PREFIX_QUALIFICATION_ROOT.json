@@ -1,0 +1,76 @@
+{
+  "status": "OFFLINE_QUALIFIED_FIXED_SCOPE_DIAGNOSTIC_ONLY",
+  "reviewer": "Root01a187fc",
+  "cause_of_wrapper_INFRA": "Original993b matcher required line.startswith marker; actualquietpytest prepends one progress dot. Strict raw dot+marker JSON parsing only corrects extraction, original test/source/image/cleanup outcomes unchanged.",
+  "base_head": "1356c8a941ca00a54945804ec3d42e103b6e01e9",
+  "source": "2111realGit +exact2 reviewed monitoring overlays;2113/allGitfalse",
+  "legs": {
+    "A": {
+      "original_result_sha256": "11707af0304a3d215660fcb95e897eb576af23a3f496578b203506e5b0769cf4",
+      "raw_sha256": "c24d4f7a8013ecda410c4bb5c9dd701e073b7a8111051119105be96428bdc33b",
+      "original_wrapper_return": "1 INFRA: known pytest dot-prefix extraction only; original files retained",
+      "actual_tests": {
+        "passed": 2
+      },
+      "source_image_cleanup_held": true,
+      "reports": [
+        {
+          "classification": "NONREPRODUCTION_CONTEXT_UNKNOWN",
+          "format": "writer-preunwind-monitor.v2",
+          "limits": "SUBMIT_CALL precedes enqueue; BIND_FUTURE follows submit. CALLBACK_RETURN is NOT COMMIT. Instrumentation perturbs timing.",
+          "nodeid": "tests/unit/execution/test_native_oms_outcome.py::test_foreign_actual_writer_cannot_publish_prepared_native_order_outcome",
+          "observation": {
+            "completeness": "UNKNOWN",
+            "events": [],
+            "status": "DIAGNOSTIC_UNQUALIFIED"
+          },
+          "unavailable": false
+        },
+        {
+          "classification": "NONREPRODUCTION_CONTEXT_UNKNOWN",
+          "format": "writer-preunwind-monitor.v2",
+          "limits": "SUBMIT_CALL precedes enqueue; BIND_FUTURE follows submit. CALLBACK_RETURN is NOT COMMIT. Instrumentation perturbs timing.",
+          "nodeid": "tests/unit/service/test_retained_job.py::test_held_real_writer_keeps_one_original_job_after_caller_leaves_and_drains_before_release[25-10000-deadline-fill]",
+          "observation": {
+            "completeness": "UNKNOWN",
+            "events": [],
+            "status": "DIAGNOSTIC_UNQUALIFIED"
+          },
+          "unavailable": false
+        }
+      ],
+      "classification": "NONREPRODUCTION_CONTEXT_UNKNOWN",
+      "authority": "DIAGNOSTIC_UNQUALIFIED"
+    },
+    "B": {
+      "original_result_sha256": "4fb380e38dc94b31019d895660613829b0dbc61c2334e53ea080dd582381a3d3",
+      "raw_sha256": "546cc6a9fb67aaff7d47cf6f0510559b8465d9411c65199f4cdc4443c7b6ad6f",
+      "original_wrapper_return": "1 INFRA: known pytest dot-prefix extraction only; original files retained",
+      "actual_tests": {
+        "passed": 1
+      },
+      "source_image_cleanup_held": true,
+      "reports": [
+        {
+          "classification": "NONREPRODUCTION_CONTEXT_UNKNOWN",
+          "format": "writer-preunwind-monitor.v2",
+          "limits": "SUBMIT_CALL precedes enqueue; BIND_FUTURE follows submit. CALLBACK_RETURN is NOT COMMIT. Instrumentation perturbs timing.",
+          "nodeid": "tests/unit/execution/test_native_oms_outcome.py::test_aggregate_terminal_cumulative_cannot_create_an_unwitnessed_fill",
+          "observation": {
+            "completeness": "UNKNOWN",
+            "events": [],
+            "status": "DIAGNOSTIC_UNQUALIFIED"
+          },
+          "unavailable": false
+        }
+      ],
+      "classification": "NONREPRODUCTION_CONTEXT_UNKNOWN",
+      "authority": "DIAGNOSTIC_UNQUALIFIED"
+    }
+  },
+  "native_replayed": false,
+  "source_or_original_result_mutated": false,
+  "original_whole_gates": "PR95/127 RED unchanged",
+  "interpretation": "Tests do not reproduce the original failures. No inner failure context/causalload/SQL/COMMIT evidence. Actual3.14.8 adapter reports unavailable=false; allpass events intentionally suppressed.",
+  "next": "Retain this observer for a genuinely required changed-source/current whole-context run; do not repeatedly replay unchanged isolatedpasses or attribute original failures to load."
+}

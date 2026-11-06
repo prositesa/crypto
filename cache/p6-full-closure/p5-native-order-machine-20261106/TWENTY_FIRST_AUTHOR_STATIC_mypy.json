@@ -1,0 +1,19 @@
+{
+  "command": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+    "--strict",
+    "src/trader/store/repos/order_machine.py",
+    "src/trader/store/repos/risk_publication.py",
+    "src/trader/store/journal_db.py",
+    "src/trader/execution/oms.py",
+    "src/trader/sys/service/order_records.py",
+    "src/trader/execution/engine.py",
+    "src/trader/sys/service/oms_runtime.py",
+    "tests/unit/store/test_order_machine.py",
+    "tests/unit/service/test_order_records.py",
+    "tests/unit/execution/test_engine.py"
+  ],
+  "exit": 1,
+  "stdout": "tests\\unit\\execution\\test_engine.py:1076: error: Statement is unreachable  [unreachable]\ntests\\unit\\service\\test_order_records.py:275: error: Module \"trader.sys.service.order_records\" does not explicitly export attribute \"read_boot_id\"  [attr-defined]\ntests\\unit\\service\\test_order_records.py:275: error: Module \"trader.store.repos.order_machine\" does not explicitly export attribute \"read_boot_id\"  [attr-defined]\ntests\\unit\\service\\test_order_records.py:374: error: Statement is unreachable  [unreachable]\ntests\\unit\\store\\test_order_machine.py:202: error: Module \"trader.store.repos.order_machine\" does not explicitly export attribute \"replace_pending\"  [attr-defined]\ntests\\unit\\store\\test_order_machine.py:389: error: \"type[GateOrigin]\" has no attribute \"GUARD\"  [attr-defined]\nFound 6 errors in 3 files (checked 10 source files)\n",
+  "stderr": ""
+}

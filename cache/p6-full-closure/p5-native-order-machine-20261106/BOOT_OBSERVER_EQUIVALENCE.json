@@ -1,0 +1,23 @@
+{
+  "kind": "SOURCE_AST_EQUIVALENCE_ONLY",
+  "native_run": false,
+  "old_source": "src\\trader\\sys\\power\\boot.py",
+  "old_sha256": "51ec69a37c4007a9b379db07e02343857d800b8186ca49979135bb0d304ad6a2",
+  "old_bytes_exact_claimed_base": true,
+  "new_source": "src\\trader\\store\\repos\\order_machine.py",
+  "new_sha256": "d5df2af09cdc0c94a9981cf9989ea929b1f95195c0332310d711a810ae360c05",
+  "functions": {
+    "valid_boot_id": {
+      "target": "_valid_native_boot_id",
+      "normalized_ast_equal": true
+    },
+    "read_boot_id": {
+      "target": "read_boot_id",
+      "normalized_ast_equal": true
+    }
+  },
+  "constant_values_exact": true,
+  "sole_intentional_difference": "Store read_boot_id has zero parameters; all reads use fixed original kernel path. Original optional path API in sys.power remains byte exact. Docstrings/names normalized only.",
+  "simulation": "Only explicitly named TEST_DATA_BOOT_SIMULATION fixtures replace observer while manufacturing historical DATA; actual fixed observers restored before startup. No actual reboot/Clock epoch/Root/UID/peer/deployment acceptance.",
+  "source_ack": "Root acknowledged independent fixed-node lower-layer observer inside existing24; no architecture waiver."
+}

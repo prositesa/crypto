@@ -1,0 +1,48 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+WARNING: The directory '/home/tester/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
++ groupadd --gid 1010 sbox
++ useradd --uid 1010 --gid 1010 --home-dir / --no-create-home --shell /usr/sbin/nologin sbox
++ usermod --password * sbox
++ python3 -I -B -m venv --copies --without-pip /opt/sbox-bootstrap/venv
++ python3 -I -B -m pip --python /opt/sbox-bootstrap/venv/bin/python install --isolated --no-index --no-deps --no-compile --require-hashes --find-links=/opt/wheels/safebox -r /opt/wheels/safebox.lock
+Looking in links: /opt/wheels/safebox
+Processing /opt/wheels/safebox/cffi-2.1.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (from -r /opt/wheels/safebox.lock (line 18))
+Processing /opt/wheels/safebox/cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl (from -r /opt/wheels/safebox.lock (line 23))
+Processing /opt/wheels/safebox/pycparser-3.0-py3-none-any.whl (from -r /opt/wheels/safebox.lock (line 27))
+Processing /opt/wheels/safebox/websockets-17.2-cp314-cp314-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (from -r /opt/wheels/safebox.lock (line 31))
+Installing collected packages: websockets, pycparser, cryptography, cffi
+
+Successfully installed cffi-2.1.1 cryptography-50.0.2 pycparser-3.0 websockets-17.2
++ python3 -I -B -m pip --python /opt/sbox-bootstrap/venv/bin/python install --isolated --no-index --no-deps --no-compile /opt/bootstrap/trader_safebox_bootstrap-0-py3-none-any.whl
+Processing /opt/bootstrap/trader_safebox_bootstrap-0-py3-none-any.whl
+Installing collected packages: trader-safebox-bootstrap
+Successfully installed trader-safebox-bootstrap-0
++ find /opt/sbox-bootstrap -type d -exec chmod 0555 {} +
++ find /opt/sbox-bootstrap -type f -exec chmod 0444 {} +
++ chmod 0555 /opt/sbox-bootstrap/venv/bin/python /opt/sbox-bootstrap/venv/bin/python3 /opt/sbox-bootstrap/venv/bin/python3.14
+Traceback (most recent call last):
+  File "<string>", line 101, in <module>
+    runpy.run_module(module,run_name="__main__")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen runpy>", line 234, in run_module
+  File "<frozen runpy>", line 88, in _run_code
+  File "/work/tests/unit/deploy/test_safebox_role.py", line 276, in <module>
+    _root_sbox_role()
+    ~~~~~~~~~~~~~~~^^
+  File "/work/tests/unit/deploy/test_safebox_role.py", line 213, in _root_sbox_role
+    subprocess.run(
+    ~~~~~~~~~~~~~~^
+        (sys.executable, "-I", "-B", str(image), "--prepare-role", "sbox"),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+        capture_output=True,
+        ^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.14/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '('/opt/venv/bin/python', '-I', '-B', '/usr/local/lib/trader-vps/supervisor_image.py', '--prepare-role', 'sbox')' returned non-zero exit status 1.
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-06T11:08:38.898778+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 66656, "steps": {"snapshot": {"exit": 0, "seconds": 28.7, "tail": "{\"files\": 2354, \"directories\": 192, \"skipped\": 0}", "files": 2354, "directories": 192, "skipped": 0}, "install": {"exit": 0, "seconds": 1.4, "tail": "WARNING: The directory '/home/tester/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag."}, "run": {"exit": 1, "seconds": 6.4, "tail": ""}}}

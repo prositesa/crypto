@@ -1,0 +1,75 @@
+{
+  "status": "QUALIFIED_ORDINARY_UID1000_NATIVE_STDLIB_DIAGNOSTIC_ONLY",
+  "result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\sbox-role-installed-cohort-20261106\\fd3-exec-probe-v2\\P6-FD3-EXEC-UID1000-DIAG-V2\\result.json",
+  "result_sha256": "52a89e1110558669b64f45a1d60f090cb1dcb12e006b7131e5a7eed74fff7d57",
+  "raw_sha256": "3df81dff89c049eed71b860d5d9643ef9e133483ad1f527419a960aef4554327",
+  "probe_sha256": "c37083d3a189925cb3ca95ebaf4da08fb26f4c0ca3ad250d99bc6cf493e713db",
+  "runner_sha256": "46cb01a4a5d5b893948f0fe7f6cd2d9fa32a0d8f18519ec4e9fb0b6bf23aafb0",
+  "head": "9d6c2484cb98eb67ac12de05b250352c95a39416",
+  "source_files": 2354,
+  "source_zip_sha256": "9e521705f8456a65e4903593f15d83ef18d1ffc4742df2b095619e4ae31c10c3",
+  "source_before_after": true,
+  "source_manifest_after": "d302279e6b268a738f839bba989a58a435bbd613a29caf246e6cb8d806aa14dd",
+  "image_before_after": true,
+  "ownCID_retired": true,
+  "native_observations": {
+    "status": "FD3_EXEC_STDLIB_DIAGNOSTIC_ONLY",
+    "uid": [
+      1000,
+      1000,
+      1000
+    ],
+    "python": "3.14.8",
+    "observations": [
+      {
+        "before": {
+          "case": "same",
+          "reader": 3,
+          "initial_inheritable": false,
+          "initial_fdflags": 1,
+          "fd3_inheritable": false,
+          "fd3_flags": 1
+        },
+        "after_exec": {
+          "fd3_survived": false,
+          "fifo": false,
+          "inheritable": null
+        }
+      },
+      {
+        "before": {
+          "case": "same-fixed",
+          "reader": 3,
+          "initial_inheritable": false,
+          "initial_fdflags": 1,
+          "fd3_inheritable": true,
+          "fd3_flags": 0
+        },
+        "after_exec": {
+          "fd3_survived": true,
+          "fifo": true,
+          "inheritable": true
+        }
+      },
+      {
+        "before": {
+          "case": "above",
+          "reader": 4,
+          "initial_inheritable": false,
+          "initial_fdflags": 1,
+          "fd3_inheritable": true,
+          "fd3_flags": 0
+        },
+        "after_exec": {
+          "fd3_survived": true,
+          "fifo": true,
+          "inheritable": true
+        }
+      }
+    ],
+    "actual_role_reader_observed": false
+  },
+  "initial_infra": "V1 accidental30s totalinfra exhausted during snapshot only. V2 restores existingRootmanual180s outerinfra; probe/internal5s/source allbyteexact. Preservea78dcdf, no oldFDpass inferred.",
+  "interpretation": "CPython3.14.8 actualnative samefd dup2(True) leavesCLOEXEC, losesFD3acrossexec. Explicitset_inheritable or distinctsourceFD survives. This is mechanismproof only; actualRoleV2 reader NOTobserved, actualRolecauseUNKNOWN.",
+  "next": "ONEWHOLEactualfixture observer claim then2metadata-onlyobservations afteractualpipe/afterdup beforeexec; no Role/productguard repair inferred."
+}

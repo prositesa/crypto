@@ -1,0 +1,51 @@
+--- v2/installed_role_inner.py
++++ v3/installed_role_inner.py
+@@ -7,9 +7,9 @@
+ os.umask(0o022)
+ ROOT=Path("/work")
+ PACKET=Path("/cohort-artifacts")
+-PINS={'deploy/router/Dockerfile': '6878505742839ef6d55acd44dc2ce2771556c0305e7a80e10a4c526312af21b2', 'tests/unit/deploy/test_safebox_role.py': 'a18a2a2d2428611d5b5499cc948c6c42642b162d353cfaec621df714b54a68df', 'scripts/linux_gate.py': '4cf03430f40d582f289270ebec281fad7d23b823905416c2f3b9979b29581fd8', 'deploy/router/supervisor.py': '7fcd9178e68b048ed5ab704f7b6c52a823101e4c5d04990377b8b4a25efc3407', 'deploy/router/supervisor_image.py': '7464e62b4d1e5b0d3888cdd4838052d6638b2db577bb3c484e2942ccc100c892', 'deploy/router/brain_spawn_helper.py': '5b73edeac54c39e81d887bdaf482088a9c28ceb31f57070aa8a95f6ca2da21d8', 'deploy/router/brain_root_policy.py': '4c8e992223b330f509f3fce6a710ca4d0d76fb93ce3b6932f8299513c08bed33', 'deploy/router/brain_release.py': 'a30f931241f1ff730fced91d7814930b4b694896fb956c37322c210f6ed9b3bb', 'deploy/router/brain_account_operations.py': 'fa50336be2ffec5de45458143d67af06946b4c3033f6bb9544eef315b3045459', 'deploy/router/brain_account_homes.py': 'e17a5a6ca2617b51ab48783c7fd4e100118cceec5e5d44502a211818fdd6d4a7', 'deploy/router/brain_clock_probe.py': '259b6ddff0f614e0e164498865614f6230748413c074484b558af55c678e9cf3', 'deploy/router/brain_startup.py': '7e031c05610546e5cdf60039a04887d46a4248d0bf8aace80aa4fc1d633abe68', 'deploy/router/brain_runtime_policy.py': '965ec5801a1e2a48e27971c843867e3c15dcb36c6aaa0c45c0e0dd2f6d108d59', 'deploy/router/brain_startup_coordinator.py': '1354689f8e0a3b00317fc172b6eb945da001b2ab5f5cd41afcd7492b8bc9041f'}
++PINS={'deploy/router/Dockerfile': '6878505742839ef6d55acd44dc2ce2771556c0305e7a80e10a4c526312af21b2', 'tests/unit/deploy/test_safebox_role.py': '4b34cc08d1d9acc4c98d8b6e4d3f085b03fcd9588e37f99bd9ccc5425c76eb27', 'scripts/linux_gate.py': '4cf03430f40d582f289270ebec281fad7d23b823905416c2f3b9979b29581fd8', 'deploy/router/supervisor.py': '7fcd9178e68b048ed5ab704f7b6c52a823101e4c5d04990377b8b4a25efc3407', 'deploy/router/supervisor_image.py': '7464e62b4d1e5b0d3888cdd4838052d6638b2db577bb3c484e2942ccc100c892', 'deploy/router/brain_spawn_helper.py': '5b73edeac54c39e81d887bdaf482088a9c28ceb31f57070aa8a95f6ca2da21d8', 'deploy/router/brain_root_policy.py': '4c8e992223b330f509f3fce6a710ca4d0d76fb93ce3b6932f8299513c08bed33', 'deploy/router/brain_release.py': 'a30f931241f1ff730fced91d7814930b4b694896fb956c37322c210f6ed9b3bb', 'deploy/router/brain_account_operations.py': 'fa50336be2ffec5de45458143d67af06946b4c3033f6bb9544eef315b3045459', 'deploy/router/brain_account_homes.py': 'e17a5a6ca2617b51ab48783c7fd4e100118cceec5e5d44502a211818fdd6d4a7', 'deploy/router/brain_clock_probe.py': '259b6ddff0f614e0e164498865614f6230748413c074484b558af55c678e9cf3', 'deploy/router/brain_startup.py': '7e031c05610546e5cdf60039a04887d46a4248d0bf8aace80aa4fc1d633abe68', 'deploy/router/brain_runtime_policy.py': '965ec5801a1e2a48e27971c843867e3c15dcb36c6aaa0c45c0e0dd2f6d108d59', 'deploy/router/brain_startup_coordinator.py': '1354689f8e0a3b00317fc172b6eb945da001b2ab5f5cd41afcd7492b8bc9041f'}
+ ARTIFACTS={'safebox.lock': {'sha256': '3543514eb79cd5cc7a8631efc1b71f93b0e33c3cee69e63886ca13f76944f98d', 'size': 2443}, 'trader_safebox_bootstrap-0-py3-none-any.whl': {'sha256': '3be3b0b31f79caf28fa9c63ba738ecd84f1fb6f39a34cdabcc3849e6dadd17bf', 'size': 2117410}, 'source.json': {'sha256': 'be173afc1f5d13f25922179ed85a2bb4b3d3ac2be25ef35709ea2a64f85d139c', 'size': 19335}, 'cffi-2.1.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl': {'sha256': 'b0431303acaea1089ad4b3e9ce4e6518193def1118d4073ca848635ee4ea2e96', 'size': 221525}, 'cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl': {'sha256': '9dab55f57c74c3cad24c323bacbbd04be4705ba6eb0d92e920b1fc4837ed5079', 'size': 4752576}, 'pycparser-3.0-py3-none-any.whl': {'sha256': 'b727414169a36b7d524c1c3e31839a521725078d7b2ff038656844266160a992', 'size': 48172}, 'websockets-17.2-cp314-cp314-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl': {'sha256': '42cbca10f82a8b2fb1536e8a0830ca6ceeb6bb3d8d64b766e0795369135654a8', 'size': 225430}}
+-assert hashlib.sha256((PACKET/"ARTIFACT_PACKET.json").read_bytes()).hexdigest()=="fda22f010203f5829cf5565b52506453b43ad1f044007bedb24552d2f0ec9fdd"
++assert hashlib.sha256((PACKET/"ARTIFACT_PACKET.json").read_bytes()).hexdigest()=="0c6ecab5c193b79316ede78f1929c754543b76c0b9051aa9d497083b40292d63"
+ SOURCES={name:(ROOT/name).read_bytes() for name in PINS}
+ for name,pin in PINS.items():
+     assert hashlib.sha256(SOURCES[name]).hexdigest()==pin
+@@ -127,6 +127,6 @@
+     assert hashlib.sha256((PACKET/name).read_bytes()).hexdigest()==row["sha256"]
+ print(json.dumps({"status":"INSTALLED_SBOX_COHORT_COMPONENT_ONLY_PASS",
+     "controls":["fixed-destinations-absent","actual-source-copy-layer","actual-native4-locked-run-layer","native-four-imported","installed-safebox-import","original-root-sbox-role","endpoint-retired"],
+-    "source_head":"9d6c2484cb98eb67ac12de05b250352c95a39416",
++    "source_head":"34f648edbed67523d403e46158f78e0b23d73297",
+     "slot_or_initialization_accepted":False,"image_or_release_accepted":False,
+     "arm_target_accepted":False}),flush=True)
+--- v2/run_installed_role_checked.py
++++ v3/run_installed_role_checked.py
+@@ -12,17 +12,17 @@
+ import zipfile
+ 
+ ROOT=Path("C:/Users/NSDAA/CRYPTO")
+-HERE=ROOT/".cache/p6-full-closure/sbox-role-installed-cohort-20261106/native-driver-v2"
+-ARCHIVE=ROOT/".cache/continuation-20261024/linux-archives/P6-SBOX-ROLE-ARCH-FAILED24-20261106"
+-PACKET=ROOT/".cache/p6-full-closure/sbox-role-installed-cohort-20261106/packet-9d6-actual-v1"
+-HEAD="9d6c2484cb98eb67ac12de05b250352c95a39416"
+-ZIP="9e521705f8456a65e4903593f15d83ef18d1ffc4742df2b095619e4ae31c10c3"
+-MANIFEST="d302279e6b268a738f839bba989a58a435bbd613a29caf246e6cb8d806aa14dd"
+-PACKET_PIN="fda22f010203f5829cf5565b52506453b43ad1f044007bedb24552d2f0ec9fdd"
+-INNER_PIN="a0bcb312edfbc72e4138219a797f62321dfb6e1cb54d7cc536b370e3528fb7f6"
++HERE=ROOT/".cache/p6-full-closure/sbox-role-installed-cohort-20261106/native-driver-v3"
++ARCHIVE=ROOT/".cache/continuation-20261024/linux-archives/P6-SBOX-ROLE-FIXTURE-34F648-20261106"
++PACKET=ROOT/".cache/p6-full-closure/sbox-role-installed-cohort-20261106/packet-34f648-reused-v1"
++HEAD="34f648edbed67523d403e46158f78e0b23d73297"
++ZIP="dce554195dce385e4d567e881862026e93b76de1388c18e68761d5d4105e9b0d"
++MANIFEST="27561733f8945292b62b5cc9227f3d3112a75d3cc9380b35c660e45c6c3eeb7c"
++PACKET_PIN="0c6ecab5c193b79316ede78f1929c754543b76c0b9051aa9d497083b40292d63"
++INNER_PIN="92afd6332736de9463df466f257882de39885150afe3d350b4b4464040f6771e"
+ IMAGE="trader-linux-test:c4c2f8cdce5c"
+ IMAGE_ID="sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+-LABEL="P6-SBOX-INSTALLED-9D6-X86-COMPONENT-V2"
++LABEL="P6-SBOX-INSTALLED-34F648-X86-COMPONENT-V3"
+ CONTROLS=["fixed-destinations-absent","actual-source-copy-layer","actual-native4-locked-run-layer","native-four-imported","installed-safebox-import","original-root-sbox-role","endpoint-retired"]
+ 
+ 

@@ -1,0 +1,795 @@
+﻿===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/hardening/h5/test_harness_self.py tests/hardening/h5/test_assembly_kills.py tests/hardening/h5/test_patient_kills.py tests/hardening/h5/test_exec_kills.py::test_m5_85_the_audit_row_precedes_its_effect_row tests/hardening/h5/test_protect_kills.py::test_an_unknown_withdrawal_permission_fails_the_live_gate tests/hardening/h5/test_mutation_round.py::test_the_table_holds_each_kind tests/hardening/h5/test_mutation_round.py::test_run_row_anchor_occurs_exactly_once_in_its_target tests/hardening/h5/test_mutation_round.py::test_equivalent_row_keeps_an_exact_payload_and_names_no_killer tests/hardening/h5/test_mutation_round.py::test_unknown_row_carries_its_reason_and_no_payload tests/hardening/h5/test_mutation_round.py::test_in_suite_row_names_a_collected_hardening_mutation_test[H1-M01] tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E11-CF-09] tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E5-CF-01] tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[E12-ADOPTED-RC-FT09] tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-54-E13] tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-13] tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-85] tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-04] tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-07] tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E11-CF-03] tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E11-CF-05] tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E11-CF-06] tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E11-CF-16] tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-17] tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-02] tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-13] tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[SI6R-M19] tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E15-CF-03]
+........................................................................ [ 17%]
+........................................................................ [ 34%]
+........................................................................ [ 51%]
+........................................................................ [ 68%]
+........................................................................ [ 85%]
+.............................................F....FFFFFFF....F           [100%]
+=================================== FAILURES ===================================
+___________ test_run_row_is_killed_in_the_call_phase[NEW-E11-CF-09] ____________
+
+row = Row(row_id='NEW-E11-CF-09', group='E11-NEW', fault='an UNKNOWN_OUTCOME report drops the client id reconciliation must ...th DB_WRITE_FAILED on unmutated code in the independent review RV-H5-A-12b3d1caf's leg A (two other gate slots busy).")
+tmp_path = PosixPath('/scratch/basetemp/test_run_row_is_killed_in_the_0')
+
+    @pytest.mark.parametrize("row", CATALOGUE.of_kind(Kind.RUN), ids=_row_id)
+    def test_run_row_is_killed_in_the_call_phase(row: Row, tmp_path: Path) -> None:
+        result = mutation_round(row, tmp_path)
+>       assert result.verdict == KILLED, result.describe()
+E       AssertionError: NEW-E11-CF-09: BASELINE_RED (the baseline exited 1; tests.hardening.h5.test_patient_kills::test_patient_indeterminate_answer_stays_unknown_with_the_cid did not pass: (('failure', "trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: /tmp/h5-7euoq04l/t/test_patient_indeterminate_ans0/core.db resolves to /tmp/h5-7euoq04l/t/test_patient_indeterminate_ans0/core.db on overlay overlay (mounted at /), a union file system (a container's own layer); the database must live on a local disk (ext4, xfs or btrfs): WAL over a network, a memory or a container layer is unsafe (DB-01, DB-09, DB-10)"),))
+E         ocal/lib/python3.14/contextlib.py:141: in __enter__
+E             return next(self.gen)
+E                    ^^^^^^^^^^^^^^
+E         tests/unit/execution/test_engine.py:341: in engine_rig
+E             runtime.open_writer(
+E         src/trader/store/runtime.py:98: in open_writer
+E             owner = WriterThread(checked, self.clock, store_factory=self._make_store)
+E                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         src/trader/store/writer_thread.py:48: in __init__
+E             self.schema = self._executor.submit(self._open).result()
+E                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         /usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+E             return self.__get_result()
+E                    ^^^^^^^^^^^^^^^^^^^
+E         /usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+E             raise self._exception
+E         /usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+E             result = ctx.run(self.task)
+E                      ^^^^^^^^^^^^^^^^^^
+E         /usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+E             return fn(*args, **kwargs)
+E                    ^^^^^^^^^^^^^^^^^^^
+E         src/trader/store/writer_thread.py:57: in _open
+E             writer = store.open_writer(self.settings, wait_for_dead_holder=True)
+E                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         src/trader/store/store.py:175: in open_writer
+E             volume = self._precheck(settings)
+E                      ^^^^^^^^^^^^^^^^^^^^^^^^
+E         src/trader/store/store.py:316: in _precheck
+E             return require_local_disk(path, self._mounts)
+E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+E         
+E         path = PosixPath('/tmp/h5-7euoq04l/t/test_patient_indeterminate_ans0/core.db')
+E         mounts = <trader.store.volume.SystemMounts object at 0x7b4453ed0050>
+E         
+E             def require_local_disk(path: Path, mounts: MountSource | None = None) -> VolumeAssessment:
+E                 """Judge the volume of the database file ``path`` (module docstring) and grade it.
+E             
+E                 Raises:
+E                     StoreError: ``VOLUME_NOT_LOCAL_DISK`` when the file would not be on a local disk, would be
+E                         on a block device attached through USB, or the mount table cannot be read;
+E                         ``PATH_INVALID`` when the path is a mount point itself.
+E                 """
+E                 source = SystemMounts() if mounts is None else mounts
+E                 resolved = os.path.realpath(path)
+E                 entry = mount_of(resolved, _mount_entries(source, path))
+E                 if entry is None:
+E                     raise StoreError(
+E                         StoreRefusal.VOLUME_NOT_LOCAL_DISK,
+E                         f"no mount in {MOUNTINFO_PATH} holds {resolved}; its volume is unknown (fail closed)",
+E                     )
+E                 if entry.mount_point == resolved:
+E                     raise StoreError(
+E                         StoreRefusal.PATH_INVALID,
+E                         f"{resolved} is a mount point of its own (a file bind mount of {entry.source}): a "
+E                         "second name of one file gets a second writer lock and its own -wal and -shm files "
+E                         "(SW-1)",
+E                     )
+E                 refusal = _refusal_kind(entry.file_system)
+E                 if refusal is not None:
+E         >           raise StoreError(
+E                         StoreRefusal.VOLUME_NOT_LOCAL_DISK,
+E                         f"{path} resolves to {resolved} on {entry.file_system} {entry.source} (mounted at "
+E                         f"{entry.mount_point}), {refusal}; {_REFUSAL_CONTEXT}",
+E                     )
+E         E           trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: /tmp/h5-7euoq04l/t/test_patient_indeterminate_ans0/core.db resolves to /tmp/h5-7euoq04l/t/test_patient_indeterminate_ans0/core.db on overlay overlay (mounted at /), a union file system (a container's own layer); the database must live on a local disk (ext4, xfs or btrfs): WAL over a network, a memory or a container layer is unsafe (DB-01, DB-09, DB-10)
+E         
+E         src/trader/store/volume.py:342: StoreError
+E         =========================== short test summary info ============================
+E         FAILED tests/hardening/h5/test_patient_kills.py::test_patient_indeterminate_answer_stays_unknown_with_the_cid
+E         1 failed in 1.19s
+E         
+E       assert 'BASELINE_RED' == 'KILLED'
+E         
+E         - KILLED
+E         + BASELINE_RED
+
+tests/hardening/h5/test_mutation_round.py:78: AssertionError
+_______________ test_run_row_is_killed_in_the_call_phase[M5-85] ________________
+
+row = Row(row_id='M5-85', group='M5', fault='audit written after the effect (PLAN.md:1247)', kind=<Kind.RUN: 'RUN'>, module=... was late' refusal; any other IntegrityError is re-raised and earns no credit (independent review RV-H5-A-12b3d1caf).")
+tmp_path = PosixPath('/scratch/basetemp/test_run_row_is_killed_in_the_5')
+
+    @pytest.mark.parametrize("row", CATALOGUE.of_kind(Kind.RUN), ids=_row_id)
+    def test_run_row_is_killed_in_the_call_phase(row: Row, tmp_path: Path) -> None:
+        result = mutation_round(row, tmp_path)
+>       assert result.verdict == KILLED, result.describe()
+E       AssertionError: M5-85: BASELINE_RED (the baseline exited 1; tests.hardening.h5.test_exec_kills::test_m5_85_the_audit_row_precedes_its_effect_row did not pass: (('failure', "trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: /tmp/h5-pibqnwm0/t/test_m5_85_the_audit_row_prece0/data/core.db resolves to /tmp/h5-pibqnwm0/t/test_m5_85_the_audit_row_prece0/data/core.db on overlay overlay (mounted at /), a union file system (a container's own layer); the database must live on a local disk (ext4, xfs or btrfs): WAL over a network, a memory or a container layer is unsafe (DB-01, DB-09, DB-10)"),))
+E               data = tmp_path / "data"
+E                 data.mkdir()
+E         >       owner = WriterThread(core_database_settings(data, busy_timeout_ms=500), ManualClock(STEP_1B_NS))
+E                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         
+E         tests/hardening/h5/test_exec_kills.py:92: 
+E         _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+E         src/trader/store/writer_thread.py:48: in __init__
+E             self.schema = self._executor.submit(self._open).result()
+E                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         /usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+E             return self.__get_result()
+E                    ^^^^^^^^^^^^^^^^^^^
+E         /usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+E             raise self._exception
+E         /usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+E             result = ctx.run(self.task)
+E                      ^^^^^^^^^^^^^^^^^^
+E         /usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+E             return fn(*args, **kwargs)
+E                    ^^^^^^^^^^^^^^^^^^^
+E         src/trader/store/writer_thread.py:57: in _open
+E             writer = store.open_writer(self.settings, wait_for_dead_holder=True)
+E                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         src/trader/store/store.py:175: in open_writer
+E             volume = self._precheck(settings)
+E                      ^^^^^^^^^^^^^^^^^^^^^^^^
+E         src/trader/store/store.py:316: in _precheck
+E             return require_local_disk(path, self._mounts)
+E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+E         
+E         path = PosixPath('/tmp/h5-pibqnwm0/t/test_m5_85_the_audit_row_prece0/data/core.db')
+E         mounts = <trader.store.volume.SystemMounts object at 0x7a9ca36a8590>
+E         
+E             def require_local_disk(path: Path, mounts: MountSource | None = None) -> VolumeAssessment:
+E                 """Judge the volume of the database file ``path`` (module docstring) and grade it.
+E             
+E                 Raises:
+E                     StoreError: ``VOLUME_NOT_LOCAL_DISK`` when the file would not be on a local disk, would be
+E                         on a block device attached through USB, or the mount table cannot be read;
+E                         ``PATH_INVALID`` when the path is a mount point itself.
+E                 """
+E                 source = SystemMounts() if mounts is None else mounts
+E                 resolved = os.path.realpath(path)
+E                 entry = mount_of(resolved, _mount_entries(source, path))
+E                 if entry is None:
+E                     raise StoreError(
+E                         StoreRefusal.VOLUME_NOT_LOCAL_DISK,
+E                         f"no mount in {MOUNTINFO_PATH} holds {resolved}; its volume is unknown (fail closed)",
+E                     )
+E                 if entry.mount_point == resolved:
+E                     raise StoreError(
+E                         StoreRefusal.PATH_INVALID,
+E                         f"{resolved} is a mount point of its own (a file bind mount of {entry.source}): a "
+E                         "second name of one file gets a second writer lock and its own -wal and -shm files "
+E                         "(SW-1)",
+E                     )
+E                 refusal = _refusal_kind(entry.file_system)
+E                 if refusal is not None:
+E         >           raise StoreError(
+E                         StoreRefusal.VOLUME_NOT_LOCAL_DISK,
+E                         f"{path} resolves to {resolved} on {entry.file_system} {entry.source} (mounted at "
+E                         f"{entry.mount_point}), {refusal}; {_REFUSAL_CONTEXT}",
+E                     )
+E         E           trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: /tmp/h5-pibqnwm0/t/test_m5_85_the_audit_row_prece0/data/core.db resolves to /tmp/h5-pibqnwm0/t/test_m5_85_the_audit_row_prece0/data/core.db on overlay overlay (mounted at /), a union file system (a container's own layer); the database must live on a local disk (ext4, xfs or btrfs): WAL over a network, a memory or a container layer is unsafe (DB-01, DB-09, DB-10)
+E         
+E         src/trader/store/volume.py:342: StoreError
+E         =========================== short test summary info ============================
+E         FAILED tests/hardening/h5/test_exec_kills.py::test_m5_85_the_audit_row_precedes_its_effect_row
+E         1 failed in 1.28s
+E         
+E       assert 'BASELINE_RED' == 'KILLED'
+E         
+E         - KILLED
+E         + BASELINE_RED
+
+tests/hardening/h5/test_mutation_round.py:78: AssertionError
+_______________ test_run_row_is_killed_in_the_call_phase[M5-04] ________________
+
+row = Row(row_id='M5-04', group='M5-ADOPTED', fault="resume after this instance's first submit settles or reports a row of t...th DB_WRITE_FAILED on unmutated code in the independent review RV-H5-A-12b3d1caf's leg A (two other gate slots busy).")
+tmp_path = PosixPath('/scratch/basetemp/test_run_row_is_killed_in_the_6')
+
+    @pytest.mark.parametrize("row", CATALOGUE.of_kind(Kind.RUN), ids=_row_id)
+    def test_run_row_is_killed_in_the_call_phase(row: Row, tmp_path: Path) -> None:
+        result = mutation_round(row, tmp_path)
+>       assert result.verdict == KILLED, result.describe()
+E       AssertionError: M5-04: BASELINE_RED (the baseline exited 1; tests.hardening.h5.test_patient_kills::test_patient_resume_is_refused_while_a_row_of_this_instance_is_in_flight did not pass: (('failure', "trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: /tmp/h5-6lfb_um_/t/test_patient_resume_is_refused0/core.db resolves to /tmp/h5-6lfb_um_/t/test_patient_resume_is_refused0/core.db on overlay overlay (mounted at /), a union file system (a container's own layer); the database must live on a local disk (ext4, xfs or btrfs): WAL over a network, a memory or a container layer is unsafe (DB-01, DB-09, DB-10)"),))
+E         lib.py:141: in __enter__
+E             return next(self.gen)
+E                    ^^^^^^^^^^^^^^
+E         tests/unit/execution/test_reservations_handoff.py:142: in handoff_rig
+E             runtime.open_writer(
+E         src/trader/store/runtime.py:98: in open_writer
+E             owner = WriterThread(checked, self.clock, store_factory=self._make_store)
+E                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         src/trader/store/writer_thread.py:48: in __init__
+E             self.schema = self._executor.submit(self._open).result()
+E                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         /usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+E             return self.__get_result()
+E                    ^^^^^^^^^^^^^^^^^^^
+E         /usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+E             raise self._exception
+E         /usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+E             result = ctx.run(self.task)
+E                      ^^^^^^^^^^^^^^^^^^
+E         /usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+E             return fn(*args, **kwargs)
+E                    ^^^^^^^^^^^^^^^^^^^
+E         src/trader/store/writer_thread.py:57: in _open
+E             writer = store.open_writer(self.settings, wait_for_dead_holder=True)
+E                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         src/trader/store/store.py:175: in open_writer
+E             volume = self._precheck(settings)
+E                      ^^^^^^^^^^^^^^^^^^^^^^^^
+E         src/trader/store/store.py:316: in _precheck
+E             return require_local_disk(path, self._mounts)
+E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+E         
+E         path = PosixPath('/tmp/h5-6lfb_um_/t/test_patient_resume_is_refused0/core.db')
+E         mounts = <trader.store.volume.SystemMounts object at 0x731a74374ad0>
+E         
+E             def require_local_disk(path: Path, mounts: MountSource | None = None) -> VolumeAssessment:
+E                 """Judge the volume of the database file ``path`` (module docstring) and grade it.
+E             
+E                 Raises:
+E                     StoreError: ``VOLUME_NOT_LOCAL_DISK`` when the file would not be on a local disk, would be
+E                         on a block device attached through USB, or the mount table cannot be read;
+E                         ``PATH_INVALID`` when the path is a mount point itself.
+E                 """
+E                 source = SystemMounts() if mounts is None else mounts
+E                 resolved = os.path.realpath(path)
+E                 entry = mount_of(resolved, _mount_entries(source, path))
+E                 if entry is None:
+E                     raise StoreError(
+E                         StoreRefusal.VOLUME_NOT_LOCAL_DISK,
+E                         f"no mount in {MOUNTINFO_PATH} holds {resolved}; its volume is unknown (fail closed)",
+E                     )
+E                 if entry.mount_point == resolved:
+E                     raise StoreError(
+E                         StoreRefusal.PATH_INVALID,
+E                         f"{resolved} is a mount point of its own (a file bind mount of {entry.source}): a "
+E                         "second name of one file gets a second writer lock and its own -wal and -shm files "
+E                         "(SW-1)",
+E                     )
+E                 refusal = _refusal_kind(entry.file_system)
+E                 if refusal is not None:
+E         >           raise StoreError(
+E                         StoreRefusal.VOLUME_NOT_LOCAL_DISK,
+E                         f"{path} resolves to {resolved} on {entry.file_system} {entry.source} (mounted at "
+E                         f"{entry.mount_point}), {refusal}; {_REFUSAL_CONTEXT}",
+E                     )
+E         E           trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: /tmp/h5-6lfb_um_/t/test_patient_resume_is_refused0/core.db resolves to /tmp/h5-6lfb_um_/t/test_patient_resume_is_refused0/core.db on overlay overlay (mounted at /), a union file system (a container's own layer); the database must live on a local disk (ext4, xfs or btrfs): WAL over a network, a memory or a container layer is unsafe (DB-01, DB-09, DB-10)
+E         
+E         src/trader/store/volume.py:342: StoreError
+E         =========================== short test summary info ============================
+E         FAILED tests/hardening/h5/test_patient_kills.py::test_patient_resume_is_refused_while_a_row_of_this_instance_is_in_flight
+E         1 failed in 1.30s
+E         
+E       assert 'BASELINE_RED' == 'KILLED'
+E         
+E         - KILLED
+E         + BASELINE_RED
+
+tests/hardening/h5/test_mutation_round.py:78: AssertionError
+_______________ test_run_row_is_killed_in_the_call_phase[M5-07] ________________
+
+row = Row(row_id='M5-07', group='M5', fault='UNIQUE dispatch key dropped (PLAN.md:1262)', kind=<Kind.RUN: 'RUN'>, module='tr...th DB_WRITE_FAILED on unmutated code in the independent review RV-H5-A-12b3d1caf's leg A (two other gate slots busy).")
+tmp_path = PosixPath('/scratch/basetemp/test_run_row_is_killed_in_the_7')
+
+    @pytest.mark.parametrize("row", CATALOGUE.of_kind(Kind.RUN), ids=_row_id)
+    def test_run_row_is_killed_in_the_call_phase(row: Row, tmp_path: Path) -> None:
+        result = mutation_round(row, tmp_path)
+>       assert result.verdict == KILLED, result.describe()
+E       AssertionError: M5-07: BASELINE_RED (the baseline exited 1; tests.hardening.h5.test_patient_kills::test_patient_native_dispatch_key_constraint_is_independent did not pass: (('failure', "trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: /tmp/h5-lqryhpvd/t/test_patient_native_dispatch_k0/data/core.db resolves to /tmp/h5-lqryhpvd/t/test_patient_native_dispatch_k0/data/core.db on overlay overlay (mounted at /), a union file system (a container's own layer); the database must live on a local disk (ext4, xfs or btrfs): WAL over a network, a memory or a container layer is unsafe (DB-01, DB-09, DB-10)"),))
+E         int_is_independent(tmp_path: Path) -> None:
+E                 data_dir = tmp_path / "data"
+E                 data_dir.mkdir()
+E         >       owner = WriterThread(
+E                     core_database_settings(data_dir, busy_timeout_ms=RIG_WAIT_MS), ManualClock(STEP_1B_NS)
+E                 )
+E         
+E         tests/hardening/h5/test_patient_kills.py:139: 
+E         _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+E         src/trader/store/writer_thread.py:48: in __init__
+E             self.schema = self._executor.submit(self._open).result()
+E                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         /usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+E             return self.__get_result()
+E                    ^^^^^^^^^^^^^^^^^^^
+E         /usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+E             raise self._exception
+E         /usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+E             result = ctx.run(self.task)
+E                      ^^^^^^^^^^^^^^^^^^
+E         /usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+E             return fn(*args, **kwargs)
+E                    ^^^^^^^^^^^^^^^^^^^
+E         src/trader/store/writer_thread.py:57: in _open
+E             writer = store.open_writer(self.settings, wait_for_dead_holder=True)
+E                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         src/trader/store/store.py:175: in open_writer
+E             volume = self._precheck(settings)
+E                      ^^^^^^^^^^^^^^^^^^^^^^^^
+E         src/trader/store/store.py:316: in _precheck
+E             return require_local_disk(path, self._mounts)
+E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+E         
+E         path = PosixPath('/tmp/h5-lqryhpvd/t/test_patient_native_dispatch_k0/data/core.db')
+E         mounts = <trader.store.volume.SystemMounts object at 0x79fbd1c2fe00>
+E         
+E             def require_local_disk(path: Path, mounts: MountSource | None = None) -> VolumeAssessment:
+E                 """Judge the volume of the database file ``path`` (module docstring) and grade it.
+E             
+E                 Raises:
+E                     StoreError: ``VOLUME_NOT_LOCAL_DISK`` when the file would not be on a local disk, would be
+E                         on a block device attached through USB, or the mount table cannot be read;
+E                         ``PATH_INVALID`` when the path is a mount point itself.
+E                 """
+E                 source = SystemMounts() if mounts is None else mounts
+E                 resolved = os.path.realpath(path)
+E                 entry = mount_of(resolved, _mount_entries(source, path))
+E                 if entry is None:
+E                     raise StoreError(
+E                         StoreRefusal.VOLUME_NOT_LOCAL_DISK,
+E                         f"no mount in {MOUNTINFO_PATH} holds {resolved}; its volume is unknown (fail closed)",
+E                     )
+E                 if entry.mount_point == resolved:
+E                     raise StoreError(
+E                         StoreRefusal.PATH_INVALID,
+E                         f"{resolved} is a mount point of its own (a file bind mount of {entry.source}): a "
+E                         "second name of one file gets a second writer lock and its own -wal and -shm files "
+E                         "(SW-1)",
+E                     )
+E                 refusal = _refusal_kind(entry.file_system)
+E                 if refusal is not None:
+E         >           raise StoreError(
+E                         StoreRefusal.VOLUME_NOT_LOCAL_DISK,
+E                         f"{path} resolves to {resolved} on {entry.file_system} {entry.source} (mounted at "
+E                         f"{entry.mount_point}), {refusal}; {_REFUSAL_CONTEXT}",
+E                     )
+E         E           trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: /tmp/h5-lqryhpvd/t/test_patient_native_dispatch_k0/data/core.db resolves to /tmp/h5-lqryhpvd/t/test_patient_native_dispatch_k0/data/core.db on overlay overlay (mounted at /), a union file system (a container's own layer); the database must live on a local disk (ext4, xfs or btrfs): WAL over a network, a memory or a container layer is unsafe (DB-01, DB-09, DB-10)
+E         
+E         src/trader/store/volume.py:342: StoreError
+E         =========================== short test summary info ============================
+E         FAILED tests/hardening/h5/test_patient_kills.py::test_patient_native_dispatch_key_constraint_is_independent
+E         1 failed in 1.25s
+E         
+E       assert 'BASELINE_RED' == 'KILLED'
+E         
+E         - KILLED
+E         + BASELINE_RED
+
+tests/hardening/h5/test_mutation_round.py:78: AssertionError
+___________ test_run_row_is_killed_in_the_call_phase[NEW-E11-CF-03] ____________
+
+row = Row(row_id='NEW-E11-CF-03', group='E11-NEW', fault='the restart scan leaves a CREATED (CP-1) entry row unsettled: no N...th DB_WRITE_FAILED on unmutated code in the independent review RV-H5-A-12b3d1caf's leg A (two other gate slots busy).")
+tmp_path = PosixPath('/scratch/basetemp/test_run_row_is_killed_in_the_8')
+
+    @pytest.mark.parametrize("row", CATALOGUE.of_kind(Kind.RUN), ids=_row_id)
+    def test_run_row_is_killed_in_the_call_phase(row: Row, tmp_path: Path) -> None:
+        result = mutation_round(row, tmp_path)
+>       assert result.verdict == KILLED, result.describe()
+E       AssertionError: NEW-E11-CF-03: BASELINE_RED (the baseline exited 1; tests.hardening.h5.test_patient_kills::test_patient_crash_at_every_journal_state_restarts_cleanly[CP-1-same-kernel-boot] did not pass: (('failure', "trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: /tmp/h5-fjcn_ove/t/test_patient_crash_at_every_jo0/core.db resolves to /tmp/h5-fjcn_ove/t/test_patient_crash_at_every_jo0/core.db on overlay overlay (mounted at /), a union file system (a container's own layer); the database must live on a local disk (ext4, xfs or btrfs): WAL over a network, a memory or a container layer is unsafe (DB-01, DB-09, DB-10)"),); tests.hardening.h5.test_patient_kills::test_patient_crash_at_every_journal_state_restarts_cleanly[CP-1-host-reboot] did not pass: (('failure', "trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: /tmp/h5-fjcn_ove/t/test_patient_crash_at_every_jo1/core.db resolves to /tmp/h5-fjcn_ove/t/test_patient_crash_at_every_jo1/core.db on overlay overlay (mounted at /), a union file system (a container's own layer); the database must live on a local disk (ext4, xfs or btrfs): WAL over a network, a memory or a container layer is unsafe (DB-01, DB-09, DB-10)"),); tests.hardening.h5.test_patient_kills::test_patient_crash_at_every_journal_state_restarts_cleanly[CP-2a-same-kernel-boot] did not pass: (('failure', "trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: /tmp/h5-fjcn_ove/t/test_patient_crash_at_every_jo2/core.db resolves to /tmp/h5-fjcn_ove/t/test_patient_crash_at_every_jo2/core.db on overlay overlay (mounted at /), a union file system (a container's own layer); the database must live on a local disk (ext4, xfs or btrfs): WAL over a network, a memory or a container layer is unsafe (DB-01, DB-09, DB-10)"),); tests.hardening.h5.test_patient_kills::test_patient_crash_at_every_journal_state_restarts_cleanly[CP-2a-host-reboot] did not pass: (('failure', "trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: /tmp/h5-fjcn_ove/t/test_patient_crash_at_every_jo3/core.db resolves to /tmp/h5-fjcn_ove/t/test_patient_crash_at_every_jo3/core.db on overlay overlay (mounted at /), a union file system (a container's own layer); the database must live on a local disk (ext4, xfs or btrfs): WAL over a network, a memory or a container layer is unsafe (DB-01, DB-09, DB-10)"),); tests.hardening.h5.test_patient_kills::test_patient_crash_at_every_journal_state_restarts_cleanly[CP-2b-same-kernel-boot] did not pass: (('failure', "trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: /tmp/h5-fjcn_ove/t/test_patient_crash_at_every_jo4/core.db resolves to /tmp/h5-fjcn_ove/t/test_patient_crash_at_every_jo4/core.db on overlay overlay (mounted at /), a union file system (a container's own layer); the database must live on a local disk (ext4, xfs or btrfs): WAL over a network, a memory or a container layer is unsafe (DB-01, DB-09, DB-10)"),); tests.hardening.h5.test_patient_kills::test_patient_crash_at_every_journal_state_restarts_cleanly[CP-2b-host-reboot] did not pass: (('failure', "trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: /tmp/h5-fjcn_ove/t/test_patient_crash_at_every_jo5/core.db resolves to /tmp/h5-fjcn_ove/t/test_patient_crash_at_every_jo5/core.db on overlay overlay (mounted at /), a union file system (a container's own layer); the database must live on a local disk (ext4, xfs or btrfs): WAL over a network, a memory or a container layer is unsafe (DB-01, DB-09, DB-10)"),); tests.hardening.h5.test_patient_kills::test_patient_crash_at_every_journal_state_restarts_cleanly[CP-3-same-kernel-boot] did not pass: (('failure', "trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: /tmp/h5-fjcn_ove/t/test_patient_crash_at_every_jo6/core.db resolves to /tmp/h5-fjcn_ove/t/test_patient_crash_at_every_jo6/core.db on overlay overlay (mounted at /), a union file system (a container's own layer); the database must live on a local disk (ext4, xfs or btrfs): WAL over a network, a memory or a container layer is unsafe (DB-01, DB-09, DB-10)"),); tests.hardening.h5.test_patient_kills::test_patient_crash_at_every_journal_state_restarts_cleanly[CP-3-host-reboot] did not pass: (('failure', "trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: /tmp/h5-fjcn_ove/t/test_patient_crash_at_every_jo7/core.db resolves to /tmp/h5-fjcn_ove/t/test_patient_crash_at_every_jo7/core.db on overlay overlay (mounted at /), a union file system (a container's own layer); the database must live on a local disk (ext4, xfs or btrfs): WAL over a network, a memory or a container layer is unsafe (DB-01, DB-09, DB-10)"),); tests.hardening.h5.test_patient_kills::test_patient_crash_at_every_journal_state_restarts_cleanly[CP-C-same-kernel-boot] did not pass: (('failure', "trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: /tmp/h5-fjcn_ove/t/test_patient_crash_at_every_jo8/core.db resolves to /tmp/h5-fjcn_ove/t/test_patient_crash_at_every_jo8/core.db on overlay overlay (mounted at /), a union file system (a container's own layer); the database must live on a local disk (ext4, xfs or btrfs): WAL over a network, a memory or a container layer is unsafe (DB-01, DB-09, DB-10)"),); tests.hardening.h5.test_patient_kills::test_patient_crash_at_every_journal_state_restarts_cleanly[CP-C-host-reboot] did not pass: (('failure', "trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: /tmp/h5-fjcn_ove/t/test_patient_crash_at_every_jo9/core.db resolves to /tmp/h5-fjcn_ove/t/test_patient_crash_at_every_jo9/core.db on overlay overlay (mounted at /), a union file system (a container's own layer); the database must live on a local disk (ext4, xfs or btrfs): WAL over a network, a memory or a container layer is unsafe (DB-01, DB-09, DB-10)"),))
+E           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         src/trader/store/store.py:175: in open_writer
+E             volume = self._precheck(settings)
+E                      ^^^^^^^^^^^^^^^^^^^^^^^^
+E         src/trader/store/store.py:316: in _precheck
+E             return require_local_disk(path, self._mounts)
+E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+E         
+E         path = PosixPath('/tmp/h5-fjcn_ove/t/test_patient_crash_at_every_jo9/core.db')
+E         mounts = <trader.store.volume.SystemMounts object at 0x7e73cb83c850>
+E         
+E             def require_local_disk(path: Path, mounts: MountSource | None = None) -> VolumeAssessment:
+E                 """Judge the volume of the database file ``path`` (module docstring) and grade it.
+E             
+E                 Raises:
+E                     StoreError: ``VOLUME_NOT_LOCAL_DISK`` when the file would not be on a local disk, would be
+E                         on a block device attached through USB, or the mount table cannot be read;
+E                         ``PATH_INVALID`` when the path is a mount point itself.
+E                 """
+E                 source = SystemMounts() if mounts is None else mounts
+E                 resolved = os.path.realpath(path)
+E                 entry = mount_of(resolved, _mount_entries(source, path))
+E                 if entry is None:
+E                     raise StoreError(
+E                         StoreRefusal.VOLUME_NOT_LOCAL_DISK,
+E                         f"no mount in {MOUNTINFO_PATH} holds {resolved}; its volume is unknown (fail closed)",
+E                     )
+E                 if entry.mount_point == resolved:
+E                     raise StoreError(
+E                         StoreRefusal.PATH_INVALID,
+E                         f"{resolved} is a mount point of its own (a file bind mount of {entry.source}): a "
+E                         "second name of one file gets a second writer lock and its own -wal and -shm files "
+E                         "(SW-1)",
+E                     )
+E                 refusal = _refusal_kind(entry.file_system)
+E                 if refusal is not None:
+E         >           raise StoreError(
+E                         StoreRefusal.VOLUME_NOT_LOCAL_DISK,
+E                         f"{path} resolves to {resolved} on {entry.file_system} {entry.source} (mounted at "
+E                         f"{entry.mount_point}), {refusal}; {_REFUSAL_CONTEXT}",
+E                     )
+E         E           trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: /tmp/h5-fjcn_ove/t/test_patient_crash_at_every_jo9/core.db resolves to /tmp/h5-fjcn_ove/t/test_patient_crash_at_every_jo9/core.db on overlay overlay (mounted at /), a union file system (a container's own layer); the database must live on a local disk (ext4, xfs or btrfs): WAL over a network, a memory or a container layer is unsafe (DB-01, DB-09, DB-10)
+E         
+E         src/trader/store/volume.py:342: StoreError
+E         =========================== short test summary info ============================
+E         FAILED tests/hardening/h5/test_patient_kills.py::test_patient_crash_at_every_journal_state_restarts_cleanly[CP-1-same-kernel-boot]
+E         FAILED tests/hardening/h5/test_patient_kills.py::test_patient_crash_at_every_journal_state_restarts_cleanly[CP-1-host-reboot]
+E         FAILED tests/hardening/h5/test_patient_kills.py::test_patient_crash_at_every_journal_state_restarts_cleanly[CP-2a-same-kernel-boot]
+E         FAILED tests/hardening/h5/test_patient_kills.py::test_patient_crash_at_every_journal_state_restarts_cleanly[CP-2a-host-reboot]
+E         FAILED tests/hardening/h5/test_patient_kills.py::test_patient_crash_at_every_journal_state_restarts_cleanly[CP-2b-same-kernel-boot]
+E         FAILED tests/hardening/h5/test_patient_kills.py::test_patient_crash_at_every_journal_state_restarts_cleanly[CP-2b-host-reboot]
+E         FAILED tests/hardening/h5/test_patient_kills.py::test_patient_crash_at_every_journal_state_restarts_cleanly[CP-3-same-kernel-boot]
+E         FAILED tests/hardening/h5/test_patient_kills.py::test_patient_crash_at_every_journal_state_restarts_cleanly[CP-3-host-reboot]
+E         FAILED tests/hardening/h5/test_patient_kills.py::test_patient_crash_at_every_journal_state_restarts_cleanly[CP-C-same-kernel-boot]
+E         FAILED tests/hardening/h5/test_patient_kills.py::test_patient_crash_at_every_journal_state_restarts_cleanly[CP-C-host-reboot]
+E         10 failed in 1.77s
+E         
+E       assert 'BASELINE_RED' == 'KILLED'
+E         
+E         - KILLED
+E         + BASELINE_RED
+
+tests/hardening/h5/test_mutation_round.py:78: AssertionError
+___________ test_run_row_is_killed_in_the_call_phase[NEW-E11-CF-05] ____________
+
+row = Row(row_id='NEW-E11-CF-05', group='E11-NEW', fault='the restart scan forgets an in-flight SENT entry row: no UNKNOWN_O...th DB_WRITE_FAILED on unmutated code in the independent review RV-H5-A-12b3d1caf's leg A (two other gate slots busy).")
+tmp_path = PosixPath('/scratch/basetemp/test_run_row_is_killed_in_the_9')
+
+    @pytest.mark.parametrize("row", CATALOGUE.of_kind(Kind.RUN), ids=_row_id)
+    def test_run_row_is_killed_in_the_call_phase(row: Row, tmp_path: Path) -> None:
+        result = mutation_round(row, tmp_path)
+>       assert result.verdict == KILLED, result.describe()
+E       AssertionError: NEW-E11-CF-05: BASELINE_RED (the baseline exited 1; tests.hardening.h5.test_patient_kills::test_patient_crash_at_every_journal_state_restarts_cleanly[CP-1-same-kernel-boot] did not pass: (('failure', "trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: /tmp/h5-4syk1ruv/t/test_patient_crash_at_every_jo0/core.db resolves to /tmp/h5-4syk1ruv/t/test_patient_crash_at_every_jo0/core.db on overlay overlay (mounted at /), a union file system (a container's own layer); the database must live on a local disk (ext4, xfs or btrfs): WAL over a network, a memory or a container layer is unsafe (DB-01, DB-09, DB-10)"),); tests.hardening.h5.test_patient_kills::test_patient_crash_at_every_journal_state_restarts_cleanly[CP-1-host-reboot] did not pass: (('failure', "trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: /tmp/h5-4syk1ruv/t/test_patient_crash_at_every_jo1/core.db resolves to /tmp/h5-4syk1ruv/t/test_patient_crash_at_every_jo1/core.db on overlay overlay (mounted at /), a union file system (a container's own layer); the database must live on a local disk (ext4, xfs or btrfs): WAL over a network, a memory or a container layer is unsafe (DB-01, DB-09, DB-10)"),); tests.hardening.h5.test_patient_kills::test_patient_crash_at_every_journal_state_restarts_cleanly[CP-2a-same-kernel-boot] did not pass: (('failure', "trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: /tmp/h5-4syk1ruv/t/test_patient_crash_at_every_jo2/core.db resolves to /tmp/h5-4syk1ruv/t/test_patient_crash_at_every_jo2/core.db on overlay overlay (mounted at /), a union file system (a container's own layer); the database must live on a local disk (ext4, xfs or btrfs): WAL over a network, a memory or a container layer is unsafe (DB-01, DB-09, DB-10)"),); tests.hardening.h5.test_patient_kills::test_patient_crash_at_every_journal_state_restarts_cleanly[CP-2a-host-reboot] did not pass: (('failure', "trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: /tmp/h5-4syk1ruv/t/test_patient_crash_at_every_jo3/core.db resolves to /tmp/h5-4syk1ruv/t/test_patient_crash_at_every_jo3/core.db on overlay overlay (mounted at /), a union file system (a container's own layer); the database must live on a local disk (ext4, xfs or btrfs): WAL over a network, a memory or a container layer is unsafe (DB-01, DB-09, DB-10)"),); tests.hardening.h5.test_patient_kills::test_patient_crash_at_every_journal_state_restarts_cleanly[CP-2b-same-kernel-boot] did not pass: (('failure', "trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: /tmp/h5-4syk1ruv/t/test_patient_crash_at_every_jo4/core.db resolves to /tmp/h5-4syk1ruv/t/test_patient_crash_at_every_jo4/core.db on overlay overlay (mounted at /), a union file system (a container's own layer); the database must live on a local disk (ext4, xfs or btrfs): WAL over a network, a memory or a container layer is unsafe (DB-01, DB-09, DB-10)"),); tests.hardening.h5.test_patient_kills::test_patient_crash_at_every_journal_state_restarts_cleanly[CP-2b-host-reboot] did not pass: (('failure', "trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: /tmp/h5-4syk1ruv/t/test_patient_crash_at_every_jo5/core.db resolves to /tmp/h5-4syk1ruv/t/test_patient_crash_at_every_jo5/core.db on overlay overlay (mounted at /), a union file system (a container's own layer); the database must live on a local disk (ext4, xfs or btrfs): WAL over a network, a memory or a container layer is unsafe (DB-01, DB-09, DB-10)"),); tests.hardening.h5.test_patient_kills::test_patient_crash_at_every_journal_state_restarts_cleanly[CP-3-same-kernel-boot] did not pass: (('failure', "trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: /tmp/h5-4syk1ruv/t/test_patient_crash_at_every_jo6/core.db resolves to /tmp/h5-4syk1ruv/t/test_patient_crash_at_every_jo6/core.db on overlay overlay (mounted at /), a union file system (a container's own layer); the database must live on a local disk (ext4, xfs or btrfs): WAL over a network, a memory or a container layer is unsafe (DB-01, DB-09, DB-10)"),); tests.hardening.h5.test_patient_kills::test_patient_crash_at_every_journal_state_restarts_cleanly[CP-3-host-reboot] did not pass: (('failure', "trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: /tmp/h5-4syk1ruv/t/test_patient_crash_at_every_jo7/core.db resolves to /tmp/h5-4syk1ruv/t/test_patient_crash_at_every_jo7/core.db on overlay overlay (mounted at /), a union file system (a container's own layer); the database must live on a local disk (ext4, xfs or btrfs): WAL over a network, a memory or a container layer is unsafe (DB-01, DB-09, DB-10)"),); tests.hardening.h5.test_patient_kills::test_patient_crash_at_every_journal_state_restarts_cleanly[CP-C-same-kernel-boot] did not pass: (('failure', "trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: /tmp/h5-4syk1ruv/t/test_patient_crash_at_every_jo8/core.db resolves to /tmp/h5-4syk1ruv/t/test_patient_crash_at_every_jo8/core.db on overlay overlay (mounted at /), a union file system (a container's own layer); the database must live on a local disk (ext4, xfs or btrfs): WAL over a network, a memory or a container layer is unsafe (DB-01, DB-09, DB-10)"),); tests.hardening.h5.test_patient_kills::test_patient_crash_at_every_journal_state_restarts_cleanly[CP-C-host-reboot] did not pass: (('failure', "trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: /tmp/h5-4syk1ruv/t/test_patient_crash_at_every_jo9/core.db resolves to /tmp/h5-4syk1ruv/t/test_patient_crash_at_every_jo9/core.db on overlay overlay (mounted at /), a union file system (a container's own layer); the database must live on a local disk (ext4, xfs or btrfs): WAL over a network, a memory or a container layer is unsafe (DB-01, DB-09, DB-10)"),))
+E           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         src/trader/store/store.py:175: in open_writer
+E             volume = self._precheck(settings)
+E                      ^^^^^^^^^^^^^^^^^^^^^^^^
+E         src/trader/store/store.py:316: in _precheck
+E             return require_local_disk(path, self._mounts)
+E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+E         
+E         path = PosixPath('/tmp/h5-4syk1ruv/t/test_patient_crash_at_every_jo9/core.db')
+E         mounts = <trader.store.volume.SystemMounts object at 0x7a3f61b9c850>
+E         
+E             def require_local_disk(path: Path, mounts: MountSource | None = None) -> VolumeAssessment:
+E                 """Judge the volume of the database file ``path`` (module docstring) and grade it.
+E             
+E                 Raises:
+E                     StoreError: ``VOLUME_NOT_LOCAL_DISK`` when the file would not be on a local disk, would be
+E                         on a block device attached through USB, or the mount table cannot be read;
+E                         ``PATH_INVALID`` when the path is a mount point itself.
+E                 """
+E                 source = SystemMounts() if mounts is None else mounts
+E                 resolved = os.path.realpath(path)
+E                 entry = mount_of(resolved, _mount_entries(source, path))
+E                 if entry is None:
+E                     raise StoreError(
+E                         StoreRefusal.VOLUME_NOT_LOCAL_DISK,
+E                         f"no mount in {MOUNTINFO_PATH} holds {resolved}; its volume is unknown (fail closed)",
+E                     )
+E                 if entry.mount_point == resolved:
+E                     raise StoreError(
+E                         StoreRefusal.PATH_INVALID,
+E                         f"{resolved} is a mount point of its own (a file bind mount of {entry.source}): a "
+E                         "second name of one file gets a second writer lock and its own -wal and -shm files "
+E                         "(SW-1)",
+E                     )
+E                 refusal = _refusal_kind(entry.file_system)
+E                 if refusal is not None:
+E         >           raise StoreError(
+E                         StoreRefusal.VOLUME_NOT_LOCAL_DISK,
+E                         f"{path} resolves to {resolved} on {entry.file_system} {entry.source} (mounted at "
+E                         f"{entry.mount_point}), {refusal}; {_REFUSAL_CONTEXT}",
+E                     )
+E         E           trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: /tmp/h5-4syk1ruv/t/test_patient_crash_at_every_jo9/core.db resolves to /tmp/h5-4syk1ruv/t/test_patient_crash_at_every_jo9/core.db on overlay overlay (mounted at /), a union file system (a container's own layer); the database must live on a local disk (ext4, xfs or btrfs): WAL over a network, a memory or a container layer is unsafe (DB-01, DB-09, DB-10)
+E         
+E         src/trader/store/volume.py:342: StoreError
+E         =========================== short test summary info ============================
+E         FAILED tests/hardening/h5/test_patient_kills.py::test_patient_crash_at_every_journal_state_restarts_cleanly[CP-1-same-kernel-boot]
+E         FAILED tests/hardening/h5/test_patient_kills.py::test_patient_crash_at_every_journal_state_restarts_cleanly[CP-1-host-reboot]
+E         FAILED tests/hardening/h5/test_patient_kills.py::test_patient_crash_at_every_journal_state_restarts_cleanly[CP-2a-same-kernel-boot]
+E         FAILED tests/hardening/h5/test_patient_kills.py::test_patient_crash_at_every_journal_state_restarts_cleanly[CP-2a-host-reboot]
+E         FAILED tests/hardening/h5/test_patient_kills.py::test_patient_crash_at_every_journal_state_restarts_cleanly[CP-2b-same-kernel-boot]
+E         FAILED tests/hardening/h5/test_patient_kills.py::test_patient_crash_at_every_journal_state_restarts_cleanly[CP-2b-host-reboot]
+E         FAILED tests/hardening/h5/test_patient_kills.py::test_patient_crash_at_every_journal_state_restarts_cleanly[CP-3-same-kernel-boot]
+E         FAILED tests/hardening/h5/test_patient_kills.py::test_patient_crash_at_every_journal_state_restarts_cleanly[CP-3-host-reboot]
+E         FAILED tests/hardening/h5/test_patient_kills.py::test_patient_crash_at_every_journal_state_restarts_cleanly[CP-C-same-kernel-boot]
+E         FAILED tests/hardening/h5/test_patient_kills.py::test_patient_crash_at_every_journal_state_restarts_cleanly[CP-C-host-reboot]
+E         10 failed in 1.75s
+E         
+E       assert 'BASELINE_RED' == 'KILLED'
+E         
+E         - KILLED
+E         + BASELINE_RED
+
+tests/hardening/h5/test_mutation_round.py:78: AssertionError
+___________ test_run_row_is_killed_in_the_call_phase[NEW-E11-CF-06] ____________
+
+row = Row(row_id='NEW-E11-CF-06', group='E11-NEW', fault='K3 lets an entry be stored while the clock uncertainty exceeds its...th DB_WRITE_FAILED on unmutated code in the independent review RV-H5-A-12b3d1caf's leg A (two other gate slots busy).")
+tmp_path = PosixPath('/scratch/basetemp/test_run_row_is_killed_in_the_10')
+
+    @pytest.mark.parametrize("row", CATALOGUE.of_kind(Kind.RUN), ids=_row_id)
+    def test_run_row_is_killed_in_the_call_phase(row: Row, tmp_path: Path) -> None:
+        result = mutation_round(row, tmp_path)
+>       assert result.verdict == KILLED, result.describe()
+E       AssertionError: NEW-E11-CF-06: BASELINE_RED (the baseline exited 1; tests.hardening.h5.test_patient_kills::test_patient_refusals_before_tx1_store_and_send_nothing[risk] did not pass: (('failure', "trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: /tmp/h5-ko4f2eeb/t/test_patient_refusals_before_t0/core.db resolves to /tmp/h5-ko4f2eeb/t/test_patient_refusals_before_t0/core.db on overlay overlay (mounted at /), a union file system (a container's own layer); the database must live on a local disk (ext4, xfs or btrfs): WAL over a network, a memory or a container layer is unsafe (DB-01, DB-09, DB-10)"),); tests.hardening.h5.test_patient_kills::test_patient_refusals_before_tx1_store_and_send_nothing[untrusted_clock] did not pass: (('failure', "trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: /tmp/h5-ko4f2eeb/t/test_patient_refusals_before_t1/core.db resolves to /tmp/h5-ko4f2eeb/t/test_patient_refusals_before_t1/core.db on overlay overlay (mounted at /), a union file system (a container's own layer); the database must live on a local disk (ext4, xfs or btrfs): WAL over a network, a memory or a container layer is unsafe (DB-01, DB-09, DB-10)"),); tests.hardening.h5.test_patient_kills::test_patient_refusals_before_tx1_store_and_send_nothing[uncertainty_cap] did not pass: (('failure', "trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: /tmp/h5-ko4f2eeb/t/test_patient_refusals_before_t2/core.db resolves to /tmp/h5-ko4f2eeb/t/test_patient_refusals_before_t2/core.db on overlay overlay (mounted at /), a union file system (a container's own layer); the database must live on a local disk (ext4, xfs or btrfs): WAL over a network, a memory or a container layer is unsafe (DB-01, DB-09, DB-10)"),))
+E         iterThread(checked, self.clock, store_factory=self._make_store)
+E                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         src/trader/store/writer_thread.py:48: in __init__
+E             self.schema = self._executor.submit(self._open).result()
+E                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         /usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+E             return self.__get_result()
+E                    ^^^^^^^^^^^^^^^^^^^
+E         /usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+E             raise self._exception
+E         /usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+E             result = ctx.run(self.task)
+E                      ^^^^^^^^^^^^^^^^^^
+E         /usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+E             return fn(*args, **kwargs)
+E                    ^^^^^^^^^^^^^^^^^^^
+E         src/trader/store/writer_thread.py:57: in _open
+E             writer = store.open_writer(self.settings, wait_for_dead_holder=True)
+E                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         src/trader/store/store.py:175: in open_writer
+E             volume = self._precheck(settings)
+E                      ^^^^^^^^^^^^^^^^^^^^^^^^
+E         src/trader/store/store.py:316: in _precheck
+E             return require_local_disk(path, self._mounts)
+E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+E         
+E         path = PosixPath('/tmp/h5-ko4f2eeb/t/test_patient_refusals_before_t2/core.db')
+E         mounts = <trader.store.volume.SystemMounts object at 0x7de13c590a50>
+E         
+E             def require_local_disk(path: Path, mounts: MountSource | None = None) -> VolumeAssessment:
+E                 """Judge the volume of the database file ``path`` (module docstring) and grade it.
+E             
+E                 Raises:
+E                     StoreError: ``VOLUME_NOT_LOCAL_DISK`` when the file would not be on a local disk, would be
+E                         on a block device attached through USB, or the mount table cannot be read;
+E                         ``PATH_INVALID`` when the path is a mount point itself.
+E                 """
+E                 source = SystemMounts() if mounts is None else mounts
+E                 resolved = os.path.realpath(path)
+E                 entry = mount_of(resolved, _mount_entries(source, path))
+E                 if entry is None:
+E                     raise StoreError(
+E                         StoreRefusal.VOLUME_NOT_LOCAL_DISK,
+E                         f"no mount in {MOUNTINFO_PATH} holds {resolved}; its volume is unknown (fail closed)",
+E                     )
+E                 if entry.mount_point == resolved:
+E                     raise StoreError(
+E                         StoreRefusal.PATH_INVALID,
+E                         f"{resolved} is a mount point of its own (a file bind mount of {entry.source}): a "
+E                         "second name of one file gets a second writer lock and its own -wal and -shm files "
+E                         "(SW-1)",
+E                     )
+E                 refusal = _refusal_kind(entry.file_system)
+E                 if refusal is not None:
+E         >           raise StoreError(
+E                         StoreRefusal.VOLUME_NOT_LOCAL_DISK,
+E                         f"{path} resolves to {resolved} on {entry.file_system} {entry.source} (mounted at "
+E                         f"{entry.mount_point}), {refusal}; {_REFUSAL_CONTEXT}",
+E                     )
+E         E           trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: /tmp/h5-ko4f2eeb/t/test_patient_refusals_before_t2/core.db resolves to /tmp/h5-ko4f2eeb/t/test_patient_refusals_before_t2/core.db on overlay overlay (mounted at /), a union file system (a container's own layer); the database must live on a local disk (ext4, xfs or btrfs): WAL over a network, a memory or a container layer is unsafe (DB-01, DB-09, DB-10)
+E         
+E         src/trader/store/volume.py:342: StoreError
+E         =========================== short test summary info ============================
+E         FAILED tests/hardening/h5/test_patient_kills.py::test_patient_refusals_before_tx1_store_and_send_nothing[risk]
+E         FAILED tests/hardening/h5/test_patient_kills.py::test_patient_refusals_before_tx1_store_and_send_nothing[untrusted_clock]
+E         FAILED tests/hardening/h5/test_patient_kills.py::test_patient_refusals_before_tx1_store_and_send_nothing[uncertainty_cap]
+E         3 failed in 1.39s
+E         
+E       assert 'BASELINE_RED' == 'KILLED'
+E         
+E         - KILLED
+E         + BASELINE_RED
+
+tests/hardening/h5/test_mutation_round.py:78: AssertionError
+___________ test_run_row_is_killed_in_the_call_phase[NEW-E11-CF-16] ____________
+
+row = Row(row_id='NEW-E11-CF-16', group='E11-NEW', fault='the outbox cursor is acknowledged before the consumer commits (a f...th DB_WRITE_FAILED on unmutated code in the independent review RV-H5-A-12b3d1caf's leg A (two other gate slots busy).")
+tmp_path = PosixPath('/scratch/basetemp/test_run_row_is_killed_in_the_11')
+
+    @pytest.mark.parametrize("row", CATALOGUE.of_kind(Kind.RUN), ids=_row_id)
+    def test_run_row_is_killed_in_the_call_phase(row: Row, tmp_path: Path) -> None:
+        result = mutation_round(row, tmp_path)
+>       assert result.verdict == KILLED, result.describe()
+E       AssertionError: NEW-E11-CF-16: BASELINE_RED (the baseline exited 1; tests.hardening.h5.test_patient_kills::test_patient_consumer_failure_stops_before_ack_and_later_events did not pass: (('failure', "trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: /tmp/h5-j6w2h1_i/t/test_patient_consumer_failure_0/core.db resolves to /tmp/h5-j6w2h1_i/t/test_patient_consumer_failure_0/core.db on overlay overlay (mounted at /), a union file system (a container's own layer); the database must live on a local disk (ext4, xfs or btrfs): WAL over a network, a memory or a container layer is unsafe (DB-01, DB-09, DB-10)"),))
+E         base_settings(tmp_path), wait_for_dead_holder=True)
+E         
+E         tests/hardening/h5/test_patient_kills.py:153: 
+E         _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+E         src/trader/store/runtime.py:98: in open_writer
+E             owner = WriterThread(checked, self.clock, store_factory=self._make_store)
+E                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         src/trader/store/writer_thread.py:48: in __init__
+E             self.schema = self._executor.submit(self._open).result()
+E                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         /usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+E             return self.__get_result()
+E                    ^^^^^^^^^^^^^^^^^^^
+E         /usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+E             raise self._exception
+E         /usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+E             result = ctx.run(self.task)
+E                      ^^^^^^^^^^^^^^^^^^
+E         /usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+E             return fn(*args, **kwargs)
+E                    ^^^^^^^^^^^^^^^^^^^
+E         src/trader/store/writer_thread.py:57: in _open
+E             writer = store.open_writer(self.settings, wait_for_dead_holder=True)
+E                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         src/trader/store/store.py:175: in open_writer
+E             volume = self._precheck(settings)
+E                      ^^^^^^^^^^^^^^^^^^^^^^^^
+E         src/trader/store/store.py:316: in _precheck
+E             return require_local_disk(path, self._mounts)
+E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+E         
+E         path = PosixPath('/tmp/h5-j6w2h1_i/t/test_patient_consumer_failure_0/core.db')
+E         mounts = <trader.store.volume.SystemMounts object at 0x737f9baf0050>
+E         
+E             def require_local_disk(path: Path, mounts: MountSource | None = None) -> VolumeAssessment:
+E                 """Judge the volume of the database file ``path`` (module docstring) and grade it.
+E             
+E                 Raises:
+E                     StoreError: ``VOLUME_NOT_LOCAL_DISK`` when the file would not be on a local disk, would be
+E                         on a block device attached through USB, or the mount table cannot be read;
+E                         ``PATH_INVALID`` when the path is a mount point itself.
+E                 """
+E                 source = SystemMounts() if mounts is None else mounts
+E                 resolved = os.path.realpath(path)
+E                 entry = mount_of(resolved, _mount_entries(source, path))
+E                 if entry is None:
+E                     raise StoreError(
+E                         StoreRefusal.VOLUME_NOT_LOCAL_DISK,
+E                         f"no mount in {MOUNTINFO_PATH} holds {resolved}; its volume is unknown (fail closed)",
+E                     )
+E                 if entry.mount_point == resolved:
+E                     raise StoreError(
+E                         StoreRefusal.PATH_INVALID,
+E                         f"{resolved} is a mount point of its own (a file bind mount of {entry.source}): a "
+E                         "second name of one file gets a second writer lock and its own -wal and -shm files "
+E                         "(SW-1)",
+E                     )
+E                 refusal = _refusal_kind(entry.file_system)
+E                 if refusal is not None:
+E         >           raise StoreError(
+E                         StoreRefusal.VOLUME_NOT_LOCAL_DISK,
+E                         f"{path} resolves to {resolved} on {entry.file_system} {entry.source} (mounted at "
+E                         f"{entry.mount_point}), {refusal}; {_REFUSAL_CONTEXT}",
+E                     )
+E         E           trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: /tmp/h5-j6w2h1_i/t/test_patient_consumer_failure_0/core.db resolves to /tmp/h5-j6w2h1_i/t/test_patient_consumer_failure_0/core.db on overlay overlay (mounted at /), a union file system (a container's own layer); the database must live on a local disk (ext4, xfs or btrfs): WAL over a network, a memory or a container layer is unsafe (DB-01, DB-09, DB-10)
+E         
+E         src/trader/store/volume.py:342: StoreError
+E         =========================== short test summary info ============================
+E         FAILED tests/hardening/h5/test_patient_kills.py::test_patient_consumer_failure_stops_before_ack_and_later_events
+E         1 failed in 1.25s
+E         
+E       assert 'BASELINE_RED' == 'KILLED'
+E         
+E         - KILLED
+E         + BASELINE_RED
+
+tests/hardening/h5/test_mutation_round.py:78: AssertionError
+___________ test_run_row_is_killed_in_the_call_phase[NEW-E15-CF-03] ____________
+
+row = Row(row_id='NEW-E15-CF-03', group='E15-NEW', fault="a paper reply produced exactly at the caller's deadline is returne...n plan line (no plan designation). Same ports as LIVE (PLAN.md:956): at the deadline the reply is the LIVE ambiguity.")
+tmp_path = PosixPath('/scratch/basetemp/test_run_row_is_killed_in_the_16')
+
+    @pytest.mark.parametrize("row", CATALOGUE.of_kind(Kind.RUN), ids=_row_id)
+    def test_run_row_is_killed_in_the_call_phase(row: Row, tmp_path: Path) -> None:
+        result = mutation_round(row, tmp_path)
+>       assert result.verdict == KILLED, result.describe()
+E       AssertionError: NEW-E15-CF-03: BASELINE_RED (the baseline exited 1; tests.unit.paper.test_venue::test_reply_at_or_after_the_deadline_is_indeterminate_after_its_commit[reply-after-deadline] did not pass: (('failure', "trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: /tmp/h5-v77qpal4/t/test_reply_at_or_after_the_dea0/paper/paper.db resolves to /tmp/h5-v77qpal4/t/test_reply_at_or_after_the_dea0/paper/paper.db on overlay overlay (mounted at /), a union file system (a container's own layer); the database must live on a local disk (ext4, xfs or btrfs): WAL over a network, a memory or a container layer is unsafe (DB-01, DB-09, DB-10)"),); tests.unit.paper.test_venue::test_reply_at_or_after_the_deadline_is_indeterminate_after_its_commit[reply-at-deadline] did not pass: (('failure', "trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: /tmp/h5-v77qpal4/t/test_reply_at_or_after_the_dea1/paper/paper.db resolves to /tmp/h5-v77qpal4/t/test_reply_at_or_after_the_dea1/paper/paper.db on overlay overlay (mounted at /), a union file system (a container's own layer); the database must live on a local disk (ext4, xfs or btrfs): WAL over a network, a memory or a container layer is unsafe (DB-01, DB-09, DB-10)"),); tests.unit.paper.test_venue::test_reply_at_or_after_the_deadline_is_indeterminate_after_its_commit[reply-before-deadline] did not pass: (('failure', "trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: /tmp/h5-v77qpal4/t/test_reply_at_or_after_the_dea2/paper/paper.db resolves to /tmp/h5-v77qpal4/t/test_reply_at_or_after_the_dea2/paper/paper.db on overlay overlay (mounted at /), a union file system (a container's own layer); the database must live on a local disk (ext4, xfs or btrfs): WAL over a network, a memory or a container layer is unsafe (DB-01, DB-09, DB-10)"),))
+E                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         src/trader/store/writer_thread.py:48: in __init__
+E             self.schema = self._executor.submit(self._open).result()
+E                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         /usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+E             return self.__get_result()
+E                    ^^^^^^^^^^^^^^^^^^^
+E         /usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+E             raise self._exception
+E         /usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+E             result = ctx.run(self.task)
+E                      ^^^^^^^^^^^^^^^^^^
+E         /usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+E             return fn(*args, **kwargs)
+E                    ^^^^^^^^^^^^^^^^^^^
+E         src/trader/store/writer_thread.py:57: in _open
+E             writer = store.open_writer(self.settings, wait_for_dead_holder=True)
+E                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         src/trader/store/store.py:175: in open_writer
+E             volume = self._precheck(settings)
+E                      ^^^^^^^^^^^^^^^^^^^^^^^^
+E         src/trader/store/store.py:316: in _precheck
+E             return require_local_disk(path, self._mounts)
+E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+E         
+E         path = PosixPath('/tmp/h5-v77qpal4/t/test_reply_at_or_after_the_dea2/paper/paper.db')
+E         mounts = <trader.store.volume.SystemMounts object at 0x7582fd7242d0>
+E         
+E             def require_local_disk(path: Path, mounts: MountSource | None = None) -> VolumeAssessment:
+E                 """Judge the volume of the database file ``path`` (module docstring) and grade it.
+E             
+E                 Raises:
+E                     StoreError: ``VOLUME_NOT_LOCAL_DISK`` when the file would not be on a local disk, would be
+E                         on a block device attached through USB, or the mount table cannot be read;
+E                         ``PATH_INVALID`` when the path is a mount point itself.
+E                 """
+E                 source = SystemMounts() if mounts is None else mounts
+E                 resolved = os.path.realpath(path)
+E                 entry = mount_of(resolved, _mount_entries(source, path))
+E                 if entry is None:
+E                     raise StoreError(
+E                         StoreRefusal.VOLUME_NOT_LOCAL_DISK,
+E                         f"no mount in {MOUNTINFO_PATH} holds {resolved}; its volume is unknown (fail closed)",
+E                     )
+E                 if entry.mount_point == resolved:
+E                     raise StoreError(
+E                         StoreRefusal.PATH_INVALID,
+E                         f"{resolved} is a mount point of its own (a file bind mount of {entry.source}): a "
+E                         "second name of one file gets a second writer lock and its own -wal and -shm files "
+E                         "(SW-1)",
+E                     )
+E                 refusal = _refusal_kind(entry.file_system)
+E                 if refusal is not None:
+E         >           raise StoreError(
+E                         StoreRefusal.VOLUME_NOT_LOCAL_DISK,
+E                         f"{path} resolves to {resolved} on {entry.file_system} {entry.source} (mounted at "
+E                         f"{entry.mount_point}), {refusal}; {_REFUSAL_CONTEXT}",
+E                     )
+E         E           trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: /tmp/h5-v77qpal4/t/test_reply_at_or_after_the_dea2/paper/paper.db resolves to /tmp/h5-v77qpal4/t/test_reply_at_or_after_the_dea2/paper/paper.db on overlay overlay (mounted at /), a union file system (a container's own layer); the database must live on a local disk (ext4, xfs or btrfs): WAL over a network, a memory or a container layer is unsafe (DB-01, DB-09, DB-10)
+E         
+E         src/trader/store/volume.py:342: StoreError
+E         =========================== short test summary info ============================
+E         FAILED tests/unit/paper/test_venue.py::test_reply_at_or_after_the_deadline_is_indeterminate_after_its_commit[reply-after-deadline]
+E         FAILED tests/unit/paper/test_venue.py::test_reply_at_or_after_the_deadline_is_indeterminate_after_its_commit[reply-at-deadline]
+E         FAILED tests/unit/paper/test_venue.py::test_reply_at_or_after_the_deadline_is_indeterminate_after_its_commit[reply-before-deadline]
+E         3 failed in 0.88s
+E         
+E       assert 'BASELINE_RED' == 'KILLED'
+E         
+E         - KILLED
+E         + BASELINE_RED
+
+tests/hardening/h5/test_mutation_round.py:78: AssertionError
+=========================== short test summary info ============================
+FAILED tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E11-CF-09]
+FAILED tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-85]
+FAILED tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-04]
+FAILED tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-07]
+FAILED tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E11-CF-03]
+FAILED tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E11-CF-05]
+FAILED tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E11-CF-06]
+FAILED tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E11-CF-16]
+FAILED tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E15-CF-03]
+9 failed, 413 passed in 120.64s (0:02:00)
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-06T11:10:11.258702+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 174676, "steps": {"snapshot": {"exit": 0, "seconds": 61.6, "tail": "{\"files\": 2158, \"directories\": 198, \"skipped\": 0}", "files": 2158, "directories": 198, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 122.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 9, "passed": 413}, "deselected": 0, "failures": [{"id": "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E11-CF-09]", "kind": "failed", "fingerprint": "c45f646e42bb94c74cc2bc7b3acd9a52cf11c5a7fa4b35b60b4ca0fae98e5b55", "lines": ["E       AssertionError: NEW-E11-CF-09: BASELINE_RED (the baseline exited 1; tests.hardening.h5.test_patient_kills::test_patient_indeterminate_answer_stays_unknown_with_the_cid did not pass: (('failure', \"trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: <tmp> resolves to <tmp> on overlay overlay (mounted at /), a union file system (a container's own layer); the database must live on a local d", "E         ocal/lib/python3.14/contextlib.py:N: in __enter__", "E             return next(self.gen)", "E                    ^^^^^^^^^^^^^^", "E         tests/unit/execution/test_engine.py:N: in engine_rig", "E             runtime.open_writer(", "E         src/trader/store/runtime.py:N: in open_writer", "E             owner = WriterThread(checked, self.clock, store_factory=self._make_store)", "E                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E         src/trader/store/writer_thread.py:N: in __init__", "E             self.schema = self._executor.submit(self._open).result()", "E                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E         /usr/local/lib/python3.14/concurrent/futures/_base.py:N: in result", "E             return self.__get_result()", "E                    ^^^^^^^^^^^^^^^^^^^", "E         /usr/local/lib/python3.14/concurrent/futures/_base.py:N: in __get_result", "E             raise self._exception", "E         /usr/local/lib/python3.14/concurrent/futures/thread.py:N: in run", "E             result = ctx.run(self.task)", "E                      ^^^^^^^^^^^^^^^^^^", "E         /usr/local/lib/python3.14/concurrent/futures/thread.py:N: in run", "E             return fn(*args, **kwargs)", "E                    ^^^^^^^^^^^^^^^^^^^", "E         src/trader/store/writer_thread.py:N: in _open", "E             writer = store.open_writer(self.settings, wait_for_dead_holder=True)", "E                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E         src/trader/store/store.py:N: in open_writer", "E             volume = self._precheck(settings)", "E                      ^^^^^^^^^^^^^^^^^^^^^^^^", "E         src/trader/store/store.py:N: in _precheck", "E             return require_local_disk(path, self._mounts)", "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E         _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _", "E", "E         path = PosixPath('<tmp>')", "E         mounts = <trader.store.volume.SystemMounts object at 0x?>", "E", "E             def require_local_disk(path: Path, mounts: MountSource | None = None) -> VolumeAssessment:", "E                 \"\"\"Judge the volume of the database file ``path`` (module docstring) and grade it.", "E", "E                 Raises:", "E                     StoreError: ``VOLUME_NOT_LOCAL_DISK`` when the file would not be on a local disk, would be", "E                         on a block device attached through USB, or the mount table cannot be read;", "E                         ``PATH_INVALID`` when the path is a mount point itself.", "E                 \"\"\"", "E                 source = SystemMounts() if mounts is None else mounts", "E                 resolved = os.path.realpath(path)", "E                 entry = mount_of(resolved, _mount_entries(source, path))", "E                 if entry is None:", "E                     raise StoreError(", "E                         StoreRefusal.VOLUME_NOT_LOCAL_DISK,", "E                         f\"no mount in {MOUNTINFO_PATH} holds {resolved}; its volume is unknown (fail closed)\",", "E                     )", "E                 if entry.mount_point == resolved:", "E                     raise StoreError(", "E                         StoreRefusal.PATH_INVALID,", "E                         f\"{resolved} is a mount point of its own (a file bind mount of {entry.source}): a \"", "E                         \"second name of one file gets a second writer lock and its own -wal and -shm files \"", "E                         \"(SW-1)\",", "E                     )", "E                 refusal = _refusal_kind(entry.file_system)", "E                 if refusal is not None:", "E         >           raise StoreError(", "E                         StoreRefusal.VOLUME_NOT_LOCAL_DISK,", "E                         f\"{path} resolves to {resolved} on {entry.file_system} {entry.source} (mounted at \"", "E                         f\"{entry.mount_point}), {refusal}; {_REFUSAL_CONTEXT}\",", "E                     )", "E         E           trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: <tmp> resolves to <tmp> on overlay overlay (mounted at /), a union file system (a container's own layer); the database must live on a local disk (ext4, xfs or btrfs): WAL over a network, a memory or a container layer is unsafe (DB-01, DB-09, DB-10)", "E", "E         src/trader/store/volume.py:N: StoreError", "E         =========================== short test summary info ============================", "E         FAILED tests/hardening/h5/test_patient_kills.py::test_patient_indeterminate_answer_stays_unknown_with_the_cid", "E         1 failed in 1.19s", "E", "E       assert 'BASELINE_RED' == 'KILLED'", "E", "E         - KILLED", "E         + BASELINE_RED"]}, {"id": "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-85]", "kind": "failed", "fingerprint": "2c72585e3549b3c10ecd6942e4e7e5e8ee7399b5fce34e36813a6e1358be246d", "lines": ["E       AssertionError: M5-85: BASELINE_RED (the baseline exited 1; tests.hardening.h5.test_exec_kills::test_m5_85_the_audit_row_precedes_its_effect_row did not pass: (('failure', \"trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: <tmp> resolves to <tmp> on overlay overlay (mounted at /), a union file system (a container's own layer); the database must live on a local disk (ext4, xfs or btrfs", "E               data = tmp_path / \"data\"", "E                 data.mkdir()", "E         >       owner = WriterThread(core_database_settings(data, busy_timeout_ms=500), ManualClock(STEP_1B_NS))", "E                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E", "E         tests/hardening/h5/test_exec_kills.py:N:", "E         _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _", "E         src/trader/store/writer_thread.py:N: in __init__", "E             self.schema = self._executor.submit(self._open).result()", "E                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E         /usr/local/lib/python3.14/concurrent/futures/_base.py:N: in result", "E             return self.__get_result()", "E                    ^^^^^^^^^^^^^^^^^^^", "E         /usr/local/lib/python3.14/concurrent/futures/_base.py:N: in __get_result", "E             raise self._exception", "E         /usr/local/lib/python3.14/concurrent/futures/thread.py:N: in run", "E             result = ctx.run(self.task)", "E                      ^^^^^^^^^^^^^^^^^^", "E         /usr/local/lib/python3.14/concurrent/futures/thread.py:N: in run", "E             return fn(*args, **kwargs)", "E                    ^^^^^^^^^^^^^^^^^^^", "E         src/trader/store/writer_thread.py:N: in _open", "E             writer = store.open_writer(self.settings, wait_for_dead_holder=True)", "E                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E         src/trader/store/store.py:N: in open_writer", "E             volume = self._precheck(settings)", "E                      ^^^^^^^^^^^^^^^^^^^^^^^^", "E         src/trader/store/store.py:N: in _precheck", "E             return require_local_disk(path, self._mounts)", "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E         _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _", "E", "E         path = PosixPath('<tmp>')", "E         mounts = <trader.store.volume.SystemMounts object at 0x?>", "E", "E             def require_local_disk(path: Path, mounts: MountSource | None = None) -> VolumeAssessment:", "E                 \"\"\"Judge the volume of the database file ``path`` (module docstring) and grade it.", "E", "E                 Raises:", "E                     StoreError: ``VOLUME_NOT_LOCAL_DISK`` when the file would not be on a local disk, would be", "E                         on a block device attached through USB, or the mount table cannot be read;", "E                         ``PATH_INVALID`` when the path is a mount point itself.", "E                 \"\"\"", "E                 source = SystemMounts() if mounts is None else mounts", "E                 resolved = os.path.realpath(path)", "E                 entry = mount_of(resolved, _mount_entries(source, path))", "E                 if entry is None:", "E                     raise StoreError(", "E                         StoreRefusal.VOLUME_NOT_LOCAL_DISK,", "E                         f\"no mount in {MOUNTINFO_PATH} holds {resolved}; its volume is unknown (fail closed)\",", "E                     )", "E                 if entry.mount_point == resolved:", "E                     raise StoreError(", "E                         StoreRefusal.PATH_INVALID,", "E                         f\"{resolved} is a mount point of its own (a file bind mount of {entry.source}): a \"", "E                         \"second name of one file gets a second writer lock and its own -wal and -shm files \"", "E                         \"(SW-1)\",", "E                     )", "E                 refusal = _refusal_kind(entry.file_system)", "E                 if refusal is not None:", "E         >           raise StoreError(", "E                         StoreRefusal.VOLUME_NOT_LOCAL_DISK,", "E                         f\"{path} resolves to {resolved} on {entry.file_system} {entry.source} (mounted at \"", "E                         f\"{entry.mount_point}), {refusal}; {_REFUSAL_CONTEXT}\",", "E                     )", "E         E           trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: <tmp> resolves to <tmp> on overlay overlay (mounted at /), a union file system (a container's own layer); the database must live on a local disk (ext4, xfs or btrfs): WAL over a network, a memory or a container layer is unsafe (DB-01, DB-09, DB-10)", "E", "E         src/trader/store/volume.py:N: StoreError", "E         =========================== short test summary info ============================", "E         FAILED tests/hardening/h5/test_exec_kills.py::test_m5_85_the_audit_row_precedes_its_effect_row", "E         1 failed in 1.28s", "E", "E       assert 'BASELINE_RED' == 'KILLED'", "E", "E         - KILLED", "E         + BASELINE_RED"]}, {"id": "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-04]", "kind": "failed", "fingerprint": "d984adb76f18df10d2ebfe5b6d69a44df65f241ff21767a1ddc96b94432c540c", "lines": ["E       AssertionError: M5-04: BASELINE_RED (the baseline exited 1; tests.hardening.h5.test_patient_kills::test_patient_resume_is_refused_while_a_row_of_this_instance_is_in_flight did not pass: (('failure', \"trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: <tmp> resolves to <tmp> on overlay overlay (mounted at /), a union file system (a container's own layer); the database must live on a loc", "E         lib.py:N: in __enter__", "E             return next(self.gen)", "E                    ^^^^^^^^^^^^^^", "E         tests/unit/execution/test_reservations_handoff.py:N: in handoff_rig", "E             runtime.open_writer(", "E         src/trader/store/runtime.py:N: in open_writer", "E             owner = WriterThread(checked, self.clock, store_factory=self._make_store)", "E                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E         src/trader/store/writer_thread.py:N: in __init__", "E             self.schema = self._executor.submit(self._open).result()", "E                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E         /usr/local/lib/python3.14/concurrent/futures/_base.py:N: in result", "E             return self.__get_result()", "E                    ^^^^^^^^^^^^^^^^^^^", "E         /usr/local/lib/python3.14/concurrent/futures/_base.py:N: in __get_result", "E             raise self._exception", "E         /usr/local/lib/python3.14/concurrent/futures/thread.py:N: in run", "E             result = ctx.run(self.task)", "E                      ^^^^^^^^^^^^^^^^^^", "E         /usr/local/lib/python3.14/concurrent/futures/thread.py:N: in run", "E             return fn(*args, **kwargs)", "E                    ^^^^^^^^^^^^^^^^^^^", "E         src/trader/store/writer_thread.py:N: in _open", "E             writer = store.open_writer(self.settings, wait_for_dead_holder=True)", "E                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E         src/trader/store/store.py:N: in open_writer", "E             volume = self._precheck(settings)", "E                      ^^^^^^^^^^^^^^^^^^^^^^^^", "E         src/trader/store/store.py:N: in _precheck", "E             return require_local_disk(path, self._mounts)", "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E         _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _", "E", "E         path = PosixPath('<tmp>')", "E         mounts = <trader.store.volume.SystemMounts object at 0x?>", "E", "E             def require_local_disk(path: Path, mounts: MountSource | None = None) -> VolumeAssessment:", "E                 \"\"\"Judge the volume of the database file ``path`` (module docstring) and grade it.", "E", "E                 Raises:", "E                     StoreError: ``VOLUME_NOT_LOCAL_DISK`` when the file would not be on a local disk, would be", "E                         on a block device attached through USB, or the mount table cannot be read;", "E                         ``PATH_INVALID`` when the path is a mount point itself.", "E                 \"\"\"", "E                 source = SystemMounts() if mounts is None else mounts", "E                 resolved = os.path.realpath(path)", "E                 entry = mount_of(resolved, _mount_entries(source, path))", "E                 if entry is None:", "E                     raise StoreError(", "E                         StoreRefusal.VOLUME_NOT_LOCAL_DISK,", "E                         f\"no mount in {MOUNTINFO_PATH} holds {resolved}; its volume is unknown (fail closed)\",", "E                     )", "E                 if entry.mount_point == resolved:", "E                     raise StoreError(", "E                         StoreRefusal.PATH_INVALID,", "E                         f\"{resolved} is a mount point of its own (a file bind mount of {entry.source}): a \"", "E                         \"second name of one file gets a second writer lock and its own -wal and -shm files \"", "E                         \"(SW-1)\",", "E                     )", "E                 refusal = _refusal_kind(entry.file_system)", "E                 if refusal is not None:", "E         >           raise StoreError(", "E                         StoreRefusal.VOLUME_NOT_LOCAL_DISK,", "E                         f\"{path} resolves to {resolved} on {entry.file_system} {entry.source} (mounted at \"", "E                         f\"{entry.mount_point}), {refusal}; {_REFUSAL_CONTEXT}\",", "E                     )", "E         E           trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: <tmp> resolves to <tmp> on overlay overlay (mounted at /), a union file system (a container's own layer); the database must live on a local disk (ext4, xfs or btrfs): WAL over a network, a memory or a container layer is unsafe (DB-01, DB-09, DB-10)", "E", "E         src/trader/store/volume.py:N: StoreError", "E         =========================== short test summary info ============================", "E         FAILED tests/hardening/h5/test_patient_kills.py::test_patient_resume_is_refused_while_a_row_of_this_instance_is_in_flight", "E         1 failed in 1.30s", "E", "E       assert 'BASELINE_RED' == 'KILLED'", "E", "E         - KILLED", "E         + BASELINE_RED"]}, {"id": "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-07]", "kind": "failed", "fingerprint": "38aaf1652af6f292302b955ed4760d619a8b0a83a70f60c83f3162403cde7de5", "lines": ["E       AssertionError: M5-07: BASELINE_RED (the baseline exited 1; tests.hardening.h5.test_patient_kills::test_patient_native_dispatch_key_constraint_is_independent did not pass: (('failure', \"trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: <tmp> resolves to <tmp> on overlay overlay (mounted at /), a union file system (a container's own layer); the database must live on a local disk (ext4,", "E         int_is_independent(tmp_path: Path) -> None:", "E                 data_dir = tmp_path / \"data\"", "E                 data_dir.mkdir()", "E         >       owner = WriterThread(", "E                     core_database_settings(data_dir, busy_timeout_ms=RIG_WAIT_MS), ManualClock(STEP_1B_NS)", "E                 )", "E", "E         tests/hardening/h5/test_patient_kills.py:N:", "E         _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _", "E         src/trader/store/writer_thread.py:N: in __init__", "E             self.schema = self._executor.submit(self._open).result()", "E                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E         /usr/local/lib/python3.14/concurrent/futures/_base.py:N: in result", "E             return self.__get_result()", "E                    ^^^^^^^^^^^^^^^^^^^", "E         /usr/local/lib/python3.14/concurrent/futures/_base.py:N: in __get_result", "E             raise self._exception", "E         /usr/local/lib/python3.14/concurrent/futures/thread.py:N: in run", "E             result = ctx.run(self.task)", "E                      ^^^^^^^^^^^^^^^^^^", "E         /usr/local/lib/python3.14/concurrent/futures/thread.py:N: in run", "E             return fn(*args, **kwargs)", "E                    ^^^^^^^^^^^^^^^^^^^", "E         src/trader/store/writer_thread.py:N: in _open", "E             writer = store.open_writer(self.settings, wait_for_dead_holder=True)", "E                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E         src/trader/store/store.py:N: in open_writer", "E             volume = self._precheck(settings)", "E                      ^^^^^^^^^^^^^^^^^^^^^^^^", "E         src/trader/store/store.py:N: in _precheck", "E             return require_local_disk(path, self._mounts)", "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E         _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _", "E", "E         path = PosixPath('<tmp>')", "E         mounts = <trader.store.volume.SystemMounts object at 0x?>", "E", "E             def require_local_disk(path: Path, mounts: MountSource | None = None) -> VolumeAssessment:", "E                 \"\"\"Judge the volume of the database file ``path`` (module docstring) and grade it.", "E", "E                 Raises:", "E                     StoreError: ``VOLUME_NOT_LOCAL_DISK`` when the file would not be on a local disk, would be", "E                         on a block device attached through USB, or the mount table cannot be read;", "E                         ``PATH_INVALID`` when the path is a mount point itself.", "E                 \"\"\"", "E                 source = SystemMounts() if mounts is None else mounts", "E                 resolved = os.path.realpath(path)", "E                 entry = mount_of(resolved, _mount_entries(source, path))", "E                 if entry is None:", "E                     raise StoreError(", "E                         StoreRefusal.VOLUME_NOT_LOCAL_DISK,", "E                         f\"no mount in {MOUNTINFO_PATH} holds {resolved}; its volume is unknown (fail closed)\",", "E                     )", "E                 if entry.mount_point == resolved:", "E                     raise StoreError(", "E                         StoreRefusal.PATH_INVALID,", "E                         f\"{resolved} is a mount point of its own (a file bind mount of {entry.source}): a \"", "E                         \"second name of one file gets a second writer lock and its own -wal and -shm files \"", "E                         \"(SW-1)\",", "E                     )", "E                 refusal = _refusal_kind(entry.file_system)", "E                 if refusal is not None:", "E         >           raise StoreError(", "E                         StoreRefusal.VOLUME_NOT_LOCAL_DISK,", "E                         f\"{path} resolves to {resolved} on {entry.file_system} {entry.source} (mounted at \"", "E                         f\"{entry.mount_point}), {refusal}; {_REFUSAL_CONTEXT}\",", "E                     )", "E         E           trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: <tmp> resolves to <tmp> on overlay overlay (mounted at /), a union file system (a container's own layer); the database must live on a local disk (ext4, xfs or btrfs): WAL over a network, a memory or a container layer is unsafe (DB-01, DB-09, DB-10)", "E", "E         src/trader/store/volume.py:N: StoreError", "E         =========================== short test summary info ============================", "E         FAILED tests/hardening/h5/test_patient_kills.py::test_patient_native_dispatch_key_constraint_is_independent", "E         1 failed in 1.25s", "E", "E       assert 'BASELINE_RED' == 'KILLED'", "E", "E         - KILLED", "E         + BASELINE_RED"]}, {"id": "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E11-CF-03]", "kind": "failed", "fingerprint": "53232025963fb654e3010a0f435295dc63263e294601a510f048dd69b9276d23", "lines": ["E       AssertionError: NEW-E11-CF-03: BASELINE_RED (the baseline exited 1; tests.hardening.h5.test_patient_kills::test_patient_crash_at_every_journal_state_restarts_cleanly[CP-1-same-kernel-boot] did not pass: (('failure', \"trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: <tmp> resolves to <tmp> on overlay overlay (mounted at /), a union file system (a container's own layer); the database m", "E           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E         src/trader/store/store.py:N: in open_writer", "E             volume = self._precheck(settings)", "E                      ^^^^^^^^^^^^^^^^^^^^^^^^", "E         src/trader/store/store.py:N: in _precheck", "E             return require_local_disk(path, self._mounts)", "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E         _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _", "E", "E         path = PosixPath('<tmp>')", "E         mounts = <trader.store.volume.SystemMounts object at 0x?>", "E", "E             def require_local_disk(path: Path, mounts: MountSource | None = None) -> VolumeAssessment:", "E                 \"\"\"Judge the volume of the database file ``path`` (module docstring) and grade it.", "E", "E                 Raises:", "E                     StoreError: ``VOLUME_NOT_LOCAL_DISK`` when the file would not be on a local disk, would be", "E                         on a block device attached through USB, or the mount table cannot be read;", "E                         ``PATH_INVALID`` when the path is a mount point itself.", "E                 \"\"\"", "E                 source = SystemMounts() if mounts is None else mounts", "E                 resolved = os.path.realpath(path)", "E                 entry = mount_of(resolved, _mount_entries(source, path))", "E                 if entry is None:", "E                     raise StoreError(", "E                         StoreRefusal.VOLUME_NOT_LOCAL_DISK,", "E                         f\"no mount in {MOUNTINFO_PATH} holds {resolved}; its volume is unknown (fail closed)\",", "E                     )", "E                 if entry.mount_point == resolved:", "E                     raise StoreError(", "E                         StoreRefusal.PATH_INVALID,", "E                         f\"{resolved} is a mount point of its own (a file bind mount of {entry.source}): a \"", "E                         \"second name of one file gets a second writer lock and its own -wal and -shm files \"", "E                         \"(SW-1)\",", "E                     )", "E                 refusal = _refusal_kind(entry.file_system)", "E                 if refusal is not None:", "E         >           raise StoreError(", "E                         StoreRefusal.VOLUME_NOT_LOCAL_DISK,", "E                         f\"{path} resolves to {resolved} on {entry.file_system} {entry.source} (mounted at \"", "E                         f\"{entry.mount_point}), {refusal}; {_REFUSAL_CONTEXT}\",", "E                     )", "E         E           trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: <tmp> resolves to <tmp> on overlay overlay (mounted at /), a union file system (a container's own layer); the database must live on a local disk (ext4, xfs or btrfs): WAL over a network, a memory or a container layer is unsafe (DB-01, DB-09, DB-10)", "E", "E         src/trader/store/volume.py:N: StoreError", "E         =========================== short test summary info ============================", "E         FAILED tests/hardening/h5/test_patient_kills.py::test_patient_crash_at_every_journal_state_restarts_cleanly[CP-1-same-kernel-boot]", "E         FAILED tests/hardening/h5/test_patient_kills.py::test_patient_crash_at_every_journal_state_restarts_cleanly[CP-1-host-reboot]", "E         FAILED tests/hardening/h5/test_patient_kills.py::test_patient_crash_at_every_journal_state_restarts_cleanly[CP-2a-same-kernel-boot]", "E         FAILED tests/hardening/h5/test_patient_kills.py::test_patient_crash_at_every_journal_state_restarts_cleanly[CP-2a-host-reboot]", "E         FAILED tests/hardening/h5/test_patient_kills.py::test_patient_crash_at_every_journal_state_restarts_cleanly[CP-2b-same-kernel-boot]", "E         FAILED tests/hardening/h5/test_patient_kills.py::test_patient_crash_at_every_journal_state_restarts_cleanly[CP-2b-host-reboot]", "E         FAILED tests/hardening/h5/test_patient_kills.py::test_patient_crash_at_every_journal_state_restarts_cleanly[CP-3-same-kernel-boot]", "E         FAILED tests/hardening/h5/test_patient_kills.py::test_patient_crash_at_every_journal_state_restarts_cleanly[CP-3-host-reboot]", "E         FAILED tests/hardening/h5/test_patient_kills.py::test_patient_crash_at_every_journal_state_restarts_cleanly[CP-C-same-kernel-boot]", "E         FAILED tests/hardening/h5/test_patient_kills.py::test_patient_crash_at_every_journal_state_restarts_cleanly[CP-C-host-reboot]", "E         10 failed in 1.77s", "E", "E       assert 'BASELINE_RED' == 'KILLED'", "E", "E         - KILLED", "E         + BASELINE_RED"]}, {"id": "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E11-CF-05]", "kind": "failed", "fingerprint": "6b6f79f38428edbe4f2c39228025be9856152745a6cb07d2321b5b54424348f9", "lines": ["E       AssertionError: NEW-E11-CF-05: BASELINE_RED (the baseline exited 1; tests.hardening.h5.test_patient_kills::test_patient_crash_at_every_journal_state_restarts_cleanly[CP-1-same-kernel-boot] did not pass: (('failure', \"trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: <tmp> resolves to <tmp> on overlay overlay (mounted at /), a union file system (a container's own layer); the database m", "E           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E         src/trader/store/store.py:N: in open_writer", "E             volume = self._precheck(settings)", "E                      ^^^^^^^^^^^^^^^^^^^^^^^^", "E         src/trader/store/store.py:N: in _precheck", "E             return require_local_disk(path, self._mounts)", "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E         _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _", "E", "E         path = PosixPath('<tmp>')", "E         mounts = <trader.store.volume.SystemMounts object at 0x?>", "E", "E             def require_local_disk(path: Path, mounts: MountSource | None = None) -> VolumeAssessment:", "E                 \"\"\"Judge the volume of the database file ``path`` (module docstring) and grade it.", "E", "E                 Raises:", "E                     StoreError: ``VOLUME_NOT_LOCAL_DISK`` when the file would not be on a local disk, would be", "E                         on a block device attached through USB, or the mount table cannot be read;", "E                         ``PATH_INVALID`` when the path is a mount point itself.", "E                 \"\"\"", "E                 source = SystemMounts() if mounts is None else mounts", "E                 resolved = os.path.realpath(path)", "E                 entry = mount_of(resolved, _mount_entries(source, path))", "E                 if entry is None:", "E                     raise StoreError(", "E                         StoreRefusal.VOLUME_NOT_LOCAL_DISK,", "E                         f\"no mount in {MOUNTINFO_PATH} holds {resolved}; its volume is unknown (fail closed)\",", "E                     )", "E                 if entry.mount_point == resolved:", "E                     raise StoreError(", "E                         StoreRefusal.PATH_INVALID,", "E                         f\"{resolved} is a mount point of its own (a file bind mount of {entry.source}): a \"", "E                         \"second name of one file gets a second writer lock and its own -wal and -shm files \"", "E                         \"(SW-1)\",", "E                     )", "E                 refusal = _refusal_kind(entry.file_system)", "E                 if refusal is not None:", "E         >           raise StoreError(", "E                         StoreRefusal.VOLUME_NOT_LOCAL_DISK,", "E                         f\"{path} resolves to {resolved} on {entry.file_system} {entry.source} (mounted at \"", "E                         f\"{entry.mount_point}), {refusal}; {_REFUSAL_CONTEXT}\",", "E                     )", "E         E           trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: <tmp> resolves to <tmp> on overlay overlay (mounted at /), a union file system (a container's own layer); the database must live on a local disk (ext4, xfs or btrfs): WAL over a network, a memory or a container layer is unsafe (DB-01, DB-09, DB-10)", "E", "E         src/trader/store/volume.py:N: StoreError", "E         =========================== short test summary info ============================", "E         FAILED tests/hardening/h5/test_patient_kills.py::test_patient_crash_at_every_journal_state_restarts_cleanly[CP-1-same-kernel-boot]", "E         FAILED tests/hardening/h5/test_patient_kills.py::test_patient_crash_at_every_journal_state_restarts_cleanly[CP-1-host-reboot]", "E         FAILED tests/hardening/h5/test_patient_kills.py::test_patient_crash_at_every_journal_state_restarts_cleanly[CP-2a-same-kernel-boot]", "E         FAILED tests/hardening/h5/test_patient_kills.py::test_patient_crash_at_every_journal_state_restarts_cleanly[CP-2a-host-reboot]", "E         FAILED tests/hardening/h5/test_patient_kills.py::test_patient_crash_at_every_journal_state_restarts_cleanly[CP-2b-same-kernel-boot]", "E         FAILED tests/hardening/h5/test_patient_kills.py::test_patient_crash_at_every_journal_state_restarts_cleanly[CP-2b-host-reboot]", "E         FAILED tests/hardening/h5/test_patient_kills.py::test_patient_crash_at_every_journal_state_restarts_cleanly[CP-3-same-kernel-boot]", "E         FAILED tests/hardening/h5/test_patient_kills.py::test_patient_crash_at_every_journal_state_restarts_cleanly[CP-3-host-reboot]", "E         FAILED tests/hardening/h5/test_patient_kills.py::test_patient_crash_at_every_journal_state_restarts_cleanly[CP-C-same-kernel-boot]", "E         FAILED tests/hardening/h5/test_patient_kills.py::test_patient_crash_at_every_journal_state_restarts_cleanly[CP-C-host-reboot]", "E         10 failed in 1.75s", "E", "E       assert 'BASELINE_RED' == 'KILLED'", "E", "E         - KILLED", "E         + BASELINE_RED"]}, {"id": "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E11-CF-06]", "kind": "failed", "fingerprint": "2db1d5e3353341a918ad30fa94527ffcef6969005ec7d3b745746406324bed29", "lines": ["E       AssertionError: NEW-E11-CF-06: BASELINE_RED (the baseline exited 1; tests.hardening.h5.test_patient_kills::test_patient_refusals_before_tx1_store_and_send_nothing[risk] did not pass: (('failure', \"trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: <tmp> resolves to <tmp> on overlay overlay (mounted at /), a union file system (a container's own layer); the database must live on a local ", "E         iterThread(checked, self.clock, store_factory=self._make_store)", "E                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E         src/trader/store/writer_thread.py:N: in __init__", "E             self.schema = self._executor.submit(self._open).result()", "E                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E         /usr/local/lib/python3.14/concurrent/futures/_base.py:N: in result", "E             return self.__get_result()", "E                    ^^^^^^^^^^^^^^^^^^^", "E         /usr/local/lib/python3.14/concurrent/futures/_base.py:N: in __get_result", "E             raise self._exception", "E         /usr/local/lib/python3.14/concurrent/futures/thread.py:N: in run", "E             result = ctx.run(self.task)", "E                      ^^^^^^^^^^^^^^^^^^", "E         /usr/local/lib/python3.14/concurrent/futures/thread.py:N: in run", "E             return fn(*args, **kwargs)", "E                    ^^^^^^^^^^^^^^^^^^^", "E         src/trader/store/writer_thread.py:N: in _open", "E             writer = store.open_writer(self.settings, wait_for_dead_holder=True)", "E                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E         src/trader/store/store.py:N: in open_writer", "E             volume = self._precheck(settings)", "E                      ^^^^^^^^^^^^^^^^^^^^^^^^", "E         src/trader/store/store.py:N: in _precheck", "E             return require_local_disk(path, self._mounts)", "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E         _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _", "E", "E         path = PosixPath('<tmp>')", "E         mounts = <trader.store.volume.SystemMounts object at 0x?>", "E", "E             def require_local_disk(path: Path, mounts: MountSource | None = None) -> VolumeAssessment:", "E                 \"\"\"Judge the volume of the database file ``path`` (module docstring) and grade it.", "E", "E                 Raises:", "E                     StoreError: ``VOLUME_NOT_LOCAL_DISK`` when the file would not be on a local disk, would be", "E                         on a block device attached through USB, or the mount table cannot be read;", "E                         ``PATH_INVALID`` when the path is a mount point itself.", "E                 \"\"\"", "E                 source = SystemMounts() if mounts is None else mounts", "E                 resolved = os.path.realpath(path)", "E                 entry = mount_of(resolved, _mount_entries(source, path))", "E                 if entry is None:", "E                     raise StoreError(", "E                         StoreRefusal.VOLUME_NOT_LOCAL_DISK,", "E                         f\"no mount in {MOUNTINFO_PATH} holds {resolved}; its volume is unknown (fail closed)\",", "E                     )", "E                 if entry.mount_point == resolved:", "E                     raise StoreError(", "E                         StoreRefusal.PATH_INVALID,", "E                         f\"{resolved} is a mount point of its own (a file bind mount of {entry.source}): a \"", "E                         \"second name of one file gets a second writer lock and its own -wal and -shm files \"", "E                         \"(SW-1)\",", "E                     )", "E                 refusal = _refusal_kind(entry.file_system)", "E                 if refusal is not None:", "E         >           raise StoreError(", "E                         StoreRefusal.VOLUME_NOT_LOCAL_DISK,", "E                         f\"{path} resolves to {resolved} on {entry.file_system} {entry.source} (mounted at \"", "E                         f\"{entry.mount_point}), {refusal}; {_REFUSAL_CONTEXT}\",", "E                     )", "E         E           trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: <tmp> resolves to <tmp> on overlay overlay (mounted at /), a union file system (a container's own layer); the database must live on a local disk (ext4, xfs or btrfs): WAL over a network, a memory or a container layer is unsafe (DB-01, DB-09, DB-10)", "E", "E         src/trader/store/volume.py:N: StoreError", "E         =========================== short test summary info ============================", "E         FAILED tests/hardening/h5/test_patient_kills.py::test_patient_refusals_before_tx1_store_and_send_nothing[risk]", "E         FAILED tests/hardening/h5/test_patient_kills.py::test_patient_refusals_before_tx1_store_and_send_nothing[untrusted_clock]", "E         FAILED tests/hardening/h5/test_patient_kills.py::test_patient_refusals_before_tx1_store_and_send_nothing[uncertainty_cap]", "E         3 failed in 1.39s", "E", "E       assert 'BASELINE_RED' == 'KILLED'", "E", "E         - KILLED", "E         + BASELINE_RED"]}, {"id": "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E11-CF-16]", "kind": "failed", "fingerprint": "db6a0936b3c56c44c8f2fde4d18063016f5038d8e5bcbf583bccce98ef9b0343", "lines": ["E       AssertionError: NEW-E11-CF-16: BASELINE_RED (the baseline exited 1; tests.hardening.h5.test_patient_kills::test_patient_consumer_failure_stops_before_ack_and_later_events did not pass: (('failure', \"trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: <tmp> resolves to <tmp> on overlay overlay (mounted at /), a union file system (a container's own layer); the database must live on a loca", "E         base_settings(tmp_path), wait_for_dead_holder=True)", "E", "E         tests/hardening/h5/test_patient_kills.py:N:", "E         _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _", "E         src/trader/store/runtime.py:N: in open_writer", "E             owner = WriterThread(checked, self.clock, store_factory=self._make_store)", "E                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E         src/trader/store/writer_thread.py:N: in __init__", "E             self.schema = self._executor.submit(self._open).result()", "E                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E         /usr/local/lib/python3.14/concurrent/futures/_base.py:N: in result", "E             return self.__get_result()", "E                    ^^^^^^^^^^^^^^^^^^^", "E         /usr/local/lib/python3.14/concurrent/futures/_base.py:N: in __get_result", "E             raise self._exception", "E         /usr/local/lib/python3.14/concurrent/futures/thread.py:N: in run", "E             result = ctx.run(self.task)", "E                      ^^^^^^^^^^^^^^^^^^", "E         /usr/local/lib/python3.14/concurrent/futures/thread.py:N: in run", "E             return fn(*args, **kwargs)", "E                    ^^^^^^^^^^^^^^^^^^^", "E         src/trader/store/writer_thread.py:N: in _open", "E             writer = store.open_writer(self.settings, wait_for_dead_holder=True)", "E                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E         src/trader/store/store.py:N: in open_writer", "E             volume = self._precheck(settings)", "E                      ^^^^^^^^^^^^^^^^^^^^^^^^", "E         src/trader/store/store.py:N: in _precheck", "E             return require_local_disk(path, self._mounts)", "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E         _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _", "E", "E         path = PosixPath('<tmp>')", "E         mounts = <trader.store.volume.SystemMounts object at 0x?>", "E", "E             def require_local_disk(path: Path, mounts: MountSource | None = None) -> VolumeAssessment:", "E                 \"\"\"Judge the volume of the database file ``path`` (module docstring) and grade it.", "E", "E                 Raises:", "E                     StoreError: ``VOLUME_NOT_LOCAL_DISK`` when the file would not be on a local disk, would be", "E                         on a block device attached through USB, or the mount table cannot be read;", "E                         ``PATH_INVALID`` when the path is a mount point itself.", "E                 \"\"\"", "E                 source = SystemMounts() if mounts is None else mounts", "E                 resolved = os.path.realpath(path)", "E                 entry = mount_of(resolved, _mount_entries(source, path))", "E                 if entry is None:", "E                     raise StoreError(", "E                         StoreRefusal.VOLUME_NOT_LOCAL_DISK,", "E                         f\"no mount in {MOUNTINFO_PATH} holds {resolved}; its volume is unknown (fail closed)\",", "E                     )", "E                 if entry.mount_point == resolved:", "E                     raise StoreError(", "E                         StoreRefusal.PATH_INVALID,", "E                         f\"{resolved} is a mount point of its own (a file bind mount of {entry.source}): a \"", "E                         \"second name of one file gets a second writer lock and its own -wal and -shm files \"", "E                         \"(SW-1)\",", "E                     )", "E                 refusal = _refusal_kind(entry.file_system)", "E                 if refusal is not None:", "E         >           raise StoreError(", "E                         StoreRefusal.VOLUME_NOT_LOCAL_DISK,", "E                         f\"{path} resolves to {resolved} on {entry.file_system} {entry.source} (mounted at \"", "E                         f\"{entry.mount_point}), {refusal}; {_REFUSAL_CONTEXT}\",", "E                     )", "E         E           trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: <tmp> resolves to <tmp> on overlay overlay (mounted at /), a union file system (a container's own layer); the database must live on a local disk (ext4, xfs or btrfs): WAL over a network, a memory or a container layer is unsafe (DB-01, DB-09, DB-10)", "E", "E         src/trader/store/volume.py:N: StoreError", "E         =========================== short test summary info ============================", "E         FAILED tests/hardening/h5/test_patient_kills.py::test_patient_consumer_failure_stops_before_ack_and_later_events", "E         1 failed in 1.25s", "E", "E       assert 'BASELINE_RED' == 'KILLED'", "E", "E         - KILLED", "E         + BASELINE_RED"]}, {"id": "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E15-CF-03]", "kind": "failed", "fingerprint": "2cb3118b333a25e0e92ada61c14fd5e8d0d14c7dc4f5f0f0ac17f80b231c2a5f", "lines": ["E       AssertionError: NEW-E15-CF-03: BASELINE_RED (the baseline exited 1; tests.unit.paper.test_venue::test_reply_at_or_after_the_deadline_is_indeterminate_after_its_commit[reply-after-deadline] did not pass: (('failure', \"trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: <tmp> resolves to <tmp> on overlay overlay (mounted at /), a union file system (a container's own layer); the database m", "E                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E         src/trader/store/writer_thread.py:N: in __init__", "E             self.schema = self._executor.submit(self._open).result()", "E                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E         /usr/local/lib/python3.14/concurrent/futures/_base.py:N: in result", "E             return self.__get_result()", "E                    ^^^^^^^^^^^^^^^^^^^", "E         /usr/local/lib/python3.14/concurrent/futures/_base.py:N: in __get_result", "E             raise self._exception", "E         /usr/local/lib/python3.14/concurrent/futures/thread.py:N: in run", "E             result = ctx.run(self.task)", "E                      ^^^^^^^^^^^^^^^^^^", "E         /usr/local/lib/python3.14/concurrent/futures/thread.py:N: in run", "E             return fn(*args, **kwargs)", "E                    ^^^^^^^^^^^^^^^^^^^", "E         src/trader/store/writer_thread.py:N: in _open", "E             writer = store.open_writer(self.settings, wait_for_dead_holder=True)", "E                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E         src/trader/store/store.py:N: in open_writer", "E             volume = self._precheck(settings)", "E                      ^^^^^^^^^^^^^^^^^^^^^^^^", "E         src/trader/store/store.py:N: in _precheck", "E             return require_local_disk(path, self._mounts)", "E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E         _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _", "E", "E         path = PosixPath('<tmp>')", "E         mounts = <trader.store.volume.SystemMounts object at 0x?>", "E", "E             def require_local_disk(path: Path, mounts: MountSource | None = None) -> VolumeAssessment:", "E                 \"\"\"Judge the volume of the database file ``path`` (module docstring) and grade it.", "E", "E                 Raises:", "E                     StoreError: ``VOLUME_NOT_LOCAL_DISK`` when the file would not be on a local disk, would be", "E                         on a block device attached through USB, or the mount table cannot be read;", "E                         ``PATH_INVALID`` when the path is a mount point itself.", "E                 \"\"\"", "E                 source = SystemMounts() if mounts is None else mounts", "E                 resolved = os.path.realpath(path)", "E                 entry = mount_of(resolved, _mount_entries(source, path))", "E                 if entry is None:", "E                     raise StoreError(", "E                         StoreRefusal.VOLUME_NOT_LOCAL_DISK,", "E                         f\"no mount in {MOUNTINFO_PATH} holds {resolved}; its volume is unknown (fail closed)\",", "E                     )", "E                 if entry.mount_point == resolved:", "E                     raise StoreError(", "E                         StoreRefusal.PATH_INVALID,", "E                         f\"{resolved} is a mount point of its own (a file bind mount of {entry.source}): a \"", "E                         \"second name of one file gets a second writer lock and its own -wal and -shm files \"", "E                         \"(SW-1)\",", "E                     )", "E                 refusal = _refusal_kind(entry.file_system)", "E                 if refusal is not None:", "E         >           raise StoreError(", "E                         StoreRefusal.VOLUME_NOT_LOCAL_DISK,", "E                         f\"{path} resolves to {resolved} on {entry.file_system} {entry.source} (mounted at \"", "E                         f\"{entry.mount_point}), {refusal}; {_REFUSAL_CONTEXT}\",", "E                     )", "E         E           trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: <tmp> resolves to <tmp> on overlay overlay (mounted at /), a union file system (a container's own layer); the database must live on a local disk (ext4, xfs or btrfs): WAL over a network, a memory or a container layer is unsafe (DB-01, DB-09, DB-10)", "E", "E         src/trader/store/volume.py:N: StoreError", "E         =========================== short test summary info ============================", "E         FAILED tests/unit/paper/test_venue.py::test_reply_at_or_after_the_deadline_is_indeterminate_after_its_commit[reply-after-deadline]", "E         FAILED tests/unit/paper/test_venue.py::test_reply_at_or_after_the_deadline_is_indeterminate_after_its_commit[reply-at-deadline]", "E         FAILED tests/unit/paper/test_venue.py::test_reply_at_or_after_the_deadline_is_indeterminate_after_its_commit[reply-before-deadline]", "E         3 failed in 0.88s", "E", "E       assert 'BASELINE_RED' == 'KILLED'", "E", "E         - KILLED", "E         + BASELINE_RED"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E11-CF-09]
+  - failed: tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-85]
+  - failed: tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-04]
+  - failed: tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[M5-07]
+  - failed: tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E11-CF-03]
+  - failed: tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E11-CF-05]
+  - failed: tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E11-CF-06]
+  - failed: tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E11-CF-16]
+  - failed: tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-E15-CF-03]
+RED RVFIX-H5-A1-d33c03472: pytest-A: 10 finding(s)

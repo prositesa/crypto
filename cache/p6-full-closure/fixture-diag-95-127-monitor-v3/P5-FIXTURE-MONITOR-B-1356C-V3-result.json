@@ -1,0 +1,77 @@
+{
+  "state": "DIAGNOSTIC_UNQUALIFIED",
+  "command": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "-B",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\fixture-diag-95-127-monitor-v3\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P5-FIXTURE-MONITOR-B-1356C-V3",
+    "--",
+    "-p",
+    "scripts.uid_writer_monitor",
+    "tests/unit/execution/test_native_oms_outcome.py::test_aggregate_terminal_cumulative_cannot_create_an_unwitnessed_fill"
+  ],
+  "base_head": "1356c8a941ca00a54945804ec3d42e103b6e01e9",
+  "all_git_blobs_match": false,
+  "file_count": 2113,
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "after": [],
+  "source_image_held": true,
+  "selected_scope_collected": false,
+  "own_containers_before": [],
+  "own_containers_after": [],
+  "cleanup_held": true,
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P5-FIXTURE-MONITOR-B-1356C-V3",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-11-06T10:54:57.407466+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 142120,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 19.2,
+        "tail": "{\"files\": 2113, \"directories\": 191, \"skipped\": 0}",
+        "files": 2113,
+        "directories": 191,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.4,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 7.2,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 1
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "observations": null,
+  "log_sha256": "546cc6a9fb67aaff7d47cf6f0510559b8465d9411c65199f4cdc4443c7b6ad6f",
+  "original_whole_gates_remain": "RED",
+  "interpretation": "OBSERVATIONS_ONLY_NO_CAUSE_OR_ACCEPTANCE"
+}

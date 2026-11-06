@@ -1,105 +1,196 @@
 # P5 H5 mutation round: the H5 table
 
-Source: branch claude/p5-h5-mutation-round at 12b3d1caf (harness 6426aeee0 on train-3 4bdc6ba4b,
-plus the five area branches exec 4d0b2f5d7, recon d3f24415f, gate aee20a806, protect 5e7b52bb1,
-hsuites 152b692d9, merged with ordinary --no-ff merges, and the assembly commit).
+Identity note (Claude, 715ff13e5): the E12-adopted RC-FT09 row is filed as NEW-E12-CF-01, group E12-NEW, per Root's H5-M534-ORIGINAL-UNKNOWN-01 remedy; identity only (module, anchor, replacement, killing nodes unchanged), no rerun. The 440401a3e version of this table is kept as H5-TABLE-440401a3e.md.
+
+Source: branch claude/p5-h5-mutation-round at 440401a3e642 (commit 440401a3e6428ea8450a5db88dd477bcac185a77, tree 9cc53771fdba1b269e0ece6480c86474e4cf9f93;
+2156 tracked files). It is 12b3d1caf (the assembled H5 round: harness
+6426aeee0 on train-3 4bdc6ba4b plus the five area branches) with the fixes of the independent
+review RV-H5-A-12b3d1caf (ACCEPT_WITH_FIXES) applied in tests/hardening/h5 only.
 Owner document: .cache/p5-design/PLAN.md H5 (PLAN.md:1815-1817) and the kill rules of the E2
-clarification (PLAN.md:1179), applied to every RUN row by tests/hardening/h5/runner.py.
+clarification (PLAN.md:1179), applied by tests/hardening/h5/runner.py to every RUN row (and only
+to RUN rows: IN_SUITE, UNKNOWN and EQUIVALENT rows are checked as the result legend says).
 Catalogue: tests/hardening/h5/rows/*.json (one row per line below).
 
 ## Runs (x86_64 Docker, tests/hardening/h5 only; no router, no full gate)
 
-- Leg A: `729 passed in 1759.37s (0:29:19)`; log C:\Users\NSDAA\CRYPTO\.cache\hardening\h5\assembly-legA-1-12b3d1caf.log
-- Leg B: `729 passed in 1782.03s (0:29:42)`; log C:\Users\NSDAA\CRYPTO\.cache\hardening\h5\assembly-legB-2-12b3d1caf.log
+- Leg A (RVFIX-H5-A-440401a3e): `752 passed in 1643.12s (0:27:23)`; source commit 440401a3e6428ea8450a5db88dd477bcac185a77, tree 9cc53771fdba1b269e0ece6480c86474e4cf9f93; snapshot 2158 files (2156 tracked + the linked worktree's .git file + the git-ignored .claude/settings.local.json); log C:/Users/NSDAA/CRYPTO/.cache/hardening/h5/review-fix-440401a3e/review-fix-run2-legA-440401a3e.log (sha256 ef57ae471e97f7ea32337c63af3dc9b07663ae59fd84827022901e0e4041188a)
+- Leg B (RVFIX-H5-B-440401a3e): `752 passed in 1712.34s (0:28:32)`; source commit 440401a3e6428ea8450a5db88dd477bcac185a77, tree 9cc53771fdba1b269e0ece6480c86474e4cf9f93; snapshot 2158 files (2156 tracked + the linked worktree's .git file + the git-ignored .claude/settings.local.json); log C:/Users/NSDAA/CRYPTO/.cache/hardening/h5/review-fix-440401a3e/review-fix-run3-legB-440401a3e.log (sha256 d3b0af6bf3aeba8fe8d82cf4d33565298bfee42361a2fe1548e5b11e56290cf6)
+- Run 1 of the review fixes (RVFIX-H5-A1-d33c03472, focused leg A at d33c03472, the row alone with every changed row): RED, `9 failed, 413 passed in 120.64s`: nine BASELINE_RED with VOLUME_NOT_LOCAL_DISK from that commit's short child basetemp on the /tmp overlay (fixed in 440401a3e); log C:/Users/NSDAA/CRYPTO/.cache/hardening/h5/review-fix-440401a3e/review-fix-run1-legA-d33c03472.log (sha256 50d9ff784f2602b0af76822dd3c1802c06e28ac4d71e1dc37d928ec1a8d599de). Source identities of every run: .cache/hardening/h5/review-fix-440401a3e/SOURCE.json.
+- Independent review RV-H5-A-12b3d1caf's leg A at 12b3d1caf: RED, `1 failed, 728 passed in 1807.23s` (NEW-M5-16-CF01, now NEW-E11-CF-09, BASELINE_RED DB_WRITE_FAILED on unmutated code); evidence C:/Users/NSDAA/CRYPTO/.cache/hardening/h5/review-RV-H5-A-12b3d1caf/ (pytest-A.log af6368524b0e7032154a8646e1dbca1c66c5b6862215720b0d359d92cccf17d8, summary.json 83a74a8f2b4d15db96af86a7a0bb818e8fb7abea89d459f430c1046cc67508b4, rv-legA.log de5ded8615681956599b3acee21ce27573516e1c36c5d6c1c1549316f7eee47f).
+- The author's legs at 12b3d1caf (before the review): A `729 passed in 1759.37s`, B `729 passed in 1782.03s` (assembly-legA-1-12b3d1caf.log, assembly-legB-2-12b3d1caf.log); that table is kept as H5-TABLE-12b3d1caf.md.
+- Survivors and zero-credit rows found and fixed in tests during the area runs before 12b3d1caf: exec 11 (10 E14R survivors + M5-85 zero credit on its name-matched test), recon 8, gate 1 (GATE-SI5-13), protect 12 survivors + 2 ZERO_CREDIT + 1 harness BASELINE_RED, hsuites 1 SURVIVED (H3-M08-COMPUTED) + 2 non-assertion in-suite kills (H3-M06, H3-M20) given assertion kills.
 
 ## Counts
 
-- Rows: 406 (RUN 220, IN_SUITE 78, UNKNOWN 108).
-- Results: IN_SUITE 78, KILLED 220, UNKNOWN 58, UNKNOWN+NEW 50.
-- Rows by fragment: assembly 8, exec 92, gate 123, h1 1, hsuites 75, m5 2, protect 60, recon 45.
-- M5-01..M5-94: 95 rows (M5-91 is split into M5-91a and M5-91b), each exactly once: IN_SUITE 1, RUN 49, UNKNOWN 45; role rows M5-31-E3, M5-34-E2, M5-45-E3, M5-46-E3, M5-47-E3, M5-55-E13 and M5-E14-CLOSE are extra.
+- Rows: 407 (RUN 220, IN_SUITE 78, UNKNOWN 108, EQUIVALENT 1).
+- Results: EQUIVALENT 1, IN_SUITE 78, KILLED 220, UNKNOWN 58, UNKNOWN+NEW 50.
+- Rows by fragment: assembly 8, exec 92, gate 123, h1 1, hsuites 75, m5 2, protect 60, recon 46.
+- M5-01..M5-94: 95 rows (M5-91 is split into M5-91a and M5-91b), each exactly once: RUN 48 (21 plan-defined payloads, group M5; 27 owner-adopted payloads of labels the plan names without one, group M5-ADOPTED), IN_SUITE 1, UNKNOWN 46.
+  - Plan-defined M5 RUN: M5-88, M5-89, M5-07, M5-08, M5-85, M5-27, M5-70, M5-74, M5-75, M5-78, M5-91a, M5-91b, M5-93, M5-94, M5-92, M5-13, M5-81, M5-60, M5-84, M5-54, M5-55.
+  - Owner-adopted M5 RUN (ROOT disposition open): M5-04, M5-28, M5-29, M5-30, M5-32, M5-33, M5-35, M5-36, M5-37, M5-38, M5-39, M5-40, M5-64, M5-65, M5-66, M5-67, M5-17, M5-31, M5-45, M5-46, M5-47, M5-48, M5-49, M5-50, M5-51, M5-52, M5-53.
+- Role rows (not M5 labels themselves): M5-E14-CLOSE (RUN, E14), M5-54-E13 (RUN, M5-ADOPTED), M5-55-E13 (RUN, M5-ADOPTED), M5-31-E3 (UNKNOWN, M5), M5-45-E3 (UNKNOWN, M5), M5-46-E3 (UNKNOWN, M5), M5-47-E3 (UNKNOWN, M5); NEW-E12-CF-01 carries the E12 owner's RC-FT09 payload formerly filed as M5-34.
 - F-01..F-07: 7 RUN rows (KILLED).
 - H1-H4 mutations: 75 rows, all new mutations of the P5 hardening tasks (H1 16, H2 12, H3 35, H4 12): the '>= 25 new' requirement holds (75 >= 25). H3-G3 is a regression assertion with no mutant and has no row.
 - SI5 gate rows: 38 plan rows GATE-SI5-01..38 (si-design PLAN.md SI5 Mutations), each exactly once, plus 16 SI5 component NEW faults and 13 H1-fix reversion rows.
-- NEW contract faults: 50 (all RUN): E1-NEW 4, E13-NEW 4, E2-NEW 7, E3-NEW 4, M5-NEW 24, NEW-E16 7.
-- UNKNOWN rows: 108; 50 with their NEW companion, 56 informative GATE-HSI7 rows (owner si-design HSI7), 2 with no target (E16-PHRASE-CASE-INSENSITIVE, E17-CSRF-REMOVED).
-- Survivors and zero-credit rows found and fixed in tests during the area runs: exec 11 (10 E14R survivors + M5-85 zero credit on its name-matched test), recon 8 (run 1: 2 SURVIVED, 1 ZERO_CREDIT; plus survivors U9/U10/S2/R6/M20/M23 given H5 tests), gate 1 (GATE-SI5-13 ZERO_CREDIT on leg A), protect 12 survivors + 2 ZERO_CREDIT + 1 harness BASELINE_RED, hsuites 1 SURVIVED (H3-M08-COMPUTED) + 2 non-assertion in-suite kills (H3-M06, H3-M20) given assertion kills. Survivors open after these runs: see the result column.
+- NEW contract faults: 51 (all RUN), task-based ids: E1-NEW 4, E11-NEW 16, E12-NEW 1, E13-NEW 4, E15-NEW 5, E16-NEW 7, E2-NEW 7, E3-NEW 4, E5-NEW 3.
+- UNKNOWN rows: 108; 50 with their NEW coverage, 56 informative GATE-HSI7 rows (owner si-design HSI7), 2 with no target (E16-PHRASE-CASE-INSENSITIVE, E17-CSRF-REMOVED).
+- EQUIVALENT rows: E16R-L3 (payload kept for review; never run or credited).
 
 ## Open items and owners
 
-Closed by these runs: GATE-SI5-13 (its abstract-address killing test had leg B evidence only) and
-SI6R-M19 (its H5 twin test had leg B evidence only) are KILLED on leg A and leg B at the assembled
-head; M5-34 and NEW-M5-26/82/86-CF01 (filed by the assembly) are KILLED on both legs.
+Independent review RV-H5-A-12b3d1caf (ACCEPT_WITH_FIXES) and what was done with each finding
+(fixes in tests/hardening/h5 only; no product source and no test outside tests/hardening/h5
+changed):
 
-1. **Router (arm64) legs** of tests/hardening/h5 on trader-test: not run in this step (x86_64 Docker
-   legs only). Owner: P5 (Codex 01a187fc; this workflow Claude 85437152).
+- **HIGH, load-sensitive baseline (NEW-M5-16-CF01, now NEW-E11-CF-09).** The reviewer's leg A at
+  12b3d1caf (label RV-H5-A-12b3d1caf) was RED: 1 failed, 728 passed in 1807 s; the failure was
+  BASELINE_RED of test_engine.py::test_indeterminate_answer_stays_unknown_with_the_cid on
+  UNMUTATED code (SinkFailureError DB_WRITE_FAILED: DbJournal.reserve waited more than its
+  500 ms writer budget while two other gate slots were busy). The harness rightly gave no credit.
+  That RED is kept as evidence, SHA-256 verified copies in
+  .cache/hardening/h5/review-RV-H5-A-12b3d1caf/ (pytest-A.log af6368524b0e7032...,
+  summary.json 83a74a8f2b4d15db..., rv-legA.log de5ded8615681956...). Resolution: every RUN row
+  was checked for a designated test that waits for the Core writer with a short budget
+  (WriterThread.call with wait_timeout_ms via ExecutionStoreRuntime(journal_timeout_ms=500) or
+  DbJournal(timeout_ms=500)). Seven rows have one: M5-04, M5-07, NEW-E11-CF-03, NEW-E11-CF-05,
+  NEW-E11-CF-06, NEW-E11-CF-09 and NEW-E11-CF-16. Each is now killed by a patient twin
+  (tests/hardening/h5/test_patient_kills.py) that runs the SAME test body with only the rig's wait
+  budget raised to 30 s (a drifted rig is refused with ValueError, never credited). The other
+  designated tests use no writer wait (Repository and PaperRepository calls, MemoryJournal rigs)
+  or wait seconds on sockets and threads (tests/safebox/gate: 2-10 s), not 500 ms. The
+  GREEN-before/after rule is unchanged. The row was re-run alone with every changed row on leg A
+  (run 1, d33c03472): RED, 9 failed, 413 passed, all nine BASELINE_RED with VOLUME_NOT_LOCAL_DISK
+  because that commit's new short child basetemp lay under /tmp, the container's overlay, where a
+  Store refuses its database (a harness fault of the fix, not of the rows; fixed in 440401a3e:
+  the short directory is made under the parent run's own basetemp on the leg's ext4 volume).
+  The other 8 RUN rows of run 1 (NEW-E5-CF-01, NEW-E12-CF-01, M5-54-E13, M5-13 and the
+  root-pin-free GATE-SI5-02/13/17 and SI6R-M19) were KILLED there, and every harness self-test,
+  the new ones included, passed. Then both legs ran whole at 440401a3e (Runs
+  above). The in-tree tests themselves keep their 500 ms
+  budget; their own load flakes in the full gate (train-1 run-0002, train-3 run-0002) stay with
+  the E4/E11 test owners (P5).
+- **HIGH, M5-34.** M5-34 is the UNKNOWN row again (E2 clarification PLAN.md:1167-1170), with the
+  former role row M5-34-E2 folded in; the E12 owner's RC-FT09 payload (anchor, replacement and
+  both killing nodes unchanged) is filed as NEW-E12-CF-01. M5 counts: RUN 48, UNKNOWN 46,
+  IN_SUITE 1.
+- **MEDIUM, the E5 volatile fault (NEW-M5-26-CF01, now NEW-E5-CF-01).** Its former payload
+  (claim_sent's check alone) only changed the refusal code (reserve already refuses every
+  non-safety record) and was withdrawn. The new payload is one anchor spanning reserve and
+  claim_sent with both safety checks dropped (a non-safety record is reserved and claimed),
+  killed by tests/hardening/h5/test_assembly_kills.py, which asserts both refusals.
+- **MEDIUM, owner-adopted M5 payloads.** The 28 rows the review named (M5-04, M5-17, M5-28..M5-40,
+  M5-45..M5-53, M5-64..M5-67) less M5-34 (now UNKNOWN) are 27 RUN rows in their own group
+  M5-ADOPTED, apart from the 21 plan-defined M5 RUN rows; the role rows M5-55-E13 and the new
+  M5-54-E13 are M5-ADOPTED as well. See the ROOT-disposition item below.
+- **MEDIUM, NEW ids.** The 39 slot-named NEW faults are renamed task-based: NEW-E11-CF-01..16,
+  NEW-E15-CF-01..05, NEW-E16-CF-01..07, NEW-E3-CF-01..04, NEW-E13-CF-01..04, NEW-E5-CF-01..03
+  (ids, groups and the 'NEW for M5-nn' fault prefix only; payloads and kills unchanged, except
+  NEW-E5-CF-01 above). The slot-to-NEW mapping is kept only in the UNKNOWN rows' notes.
+- **LOW.** E16R-L3 is EQUIVALENT under its bool type (new catalogue kind EQUIVALENT: payload kept,
+  anchor checked, never run or credited); M5-85's H5 test fails only on the trigger's own 'audit
+  was late' refusal and re-raises any other IntegrityError; runner.py pins the project config
+  of every child (-c pyproject.toml --rootdir) and gives it a short basetemp under the leg's
+  TMPDIR, so the root-pin node is dropped from the 62 gate rows that listed it (and the test
+  itself removed); M5-54-E13 row added (RUN); M5-01's note fixed; the 54 GATE-HSI7 notes' doubled
+  'tests/tests/' prefix fixed; M5-14/15/21/87 list only NEW-E1-CF-01..04 as their replacement;
+  table.json is marked SUPERSEDED (original keys and SHA-256 kept); M5-13's replacement is now
+  byte-identical to the adopted E1 set fragment; NEW-E11-CF-14/15 (timers) and NEW-E15-CF-03
+  (paper deadline) cite their exact contract basis; self-tests now cover BASELINE_RED (before and
+  after), DISK_CHANGED and a lone tests/safebox node; runner and round docstrings say the kill
+  rules apply to RUN rows only (IN_SUITE kills rest on the H1-H4 helpers).
+
+Open items:
+
+1. **Router (arm64) legs** of tests/hardening/h5 on trader-test: not run in this step (x86_64
+   Docker legs only). The h5 time on the router legs is unmeasured: about 30 min per x86 leg here,
+   to be measured against PYTEST_TIMEOUT_S 10800 before tests/hardening/h5 is relied on inside
+   router-gate. Owner: P5 (Codex 01a187fc; this workflow Claude 85437152).
 2. **One integrated independent review** of the whole H5 table, and the **exact-catalogue
    independent review** of every NEW-* contract fault (E1/E2 clarification, PLAN.md:1106/1179):
-   open. Owner: P5 owner Codex 01a187fc.
+   open. Payload changes it must see: M5-32 (its first payload SURVIVED and was replaced, see its
+   note), M5-13 (now the adopted set fragment), NEW-E5-CF-01 (replaced payload), NEW-E12-CF-01
+   (filed from M5-34, payload unchanged), M5-54-E13 (new), E16R-L3 (EQUIVALENT), and the seven
+   patient-twin killing nodes. Owner: P5 owner Codex 01a187fc.
 3. **E1/E2 ROOT native release** (E1-KNOWN-RANDOM-CID, NEW-E1-CF-01..04, E2-KNOWN-GTX-AS-GTD,
    NEW-E2-CF-01..07): this in-suite H5 run is not that release. Owner: Codex 01a187fc.
-4. **IN_SUITE credit** (78 rows): the H5 run proves that each named tests/hardening mutation test
-   exists (AST) and is collected; the kill itself is that test's run. The hsuites area ran every
-   in-suite node of its rows GREEN on legs A and B at 152b692d9; the authoritative run is the
-   train-3 gate. Owner: P5 gate (train-3 run-0001 rerun).
-5. **Harness findings** (runner.py, not changed here): (a) a selection of tests/safebox nodes
-   alone roots the child at tests/safebox/pytest.ini, so the JUnit classnames stop matching the
-   node ids (the gate rows add a root-pin node; SI6R-M19 moved to an H5 twin test); the child
-   command should pin the rootdir (-c pyproject.toml / --rootdir). (b) tmp_path AF_UNIX socket
-   paths under the child basetemp can exceed 108 bytes (GATE-SI5-13 moved to an abstract-address
-   H5 test). Owner: the H5 harness (P5).
-6. **GATE-HSI7**: the 56 SI6-SI8 rows are informative and not run by P5 H5; SI8-01..13 are in-suite
+4. **ROOT disposition of the owner-adopted payloads** (ROOT_METHOD_ADOPTION_20261106.json rule 1:
+   'original undefined M5 labels remain UNKNOWN ... do not report original M5 number KILLED'):
+   the 27 M5-ADOPTED RUN rows M5-04, M5-17, M5-28..M5-33, M5-35..M5-40, M5-45..M5-53 and
+   M5-64..M5-67 report a kill under the original M5 number of a payload the task owner adopted in
+   a test docstring (the plan names the label without a payload); the role rows M5-54-E13 and
+   M5-55-E13 carry E13 adoptions. Open ROOT decision. If ROOT applies rule 1, each becomes an
+   UNKNOWN row plus a separately named NEW row that keeps its payload and kill. Owner: ROOT
+   Codex 01a187fc.
+5. **IN_SUITE credit** (78 rows): the H5 run proves that each named tests/hardening mutation test
+   exists (AST) and is collected under the project config; the kill itself is that test's run
+   through its H1-H4 helper (any scenario AssertionError, no after-baseline). The hsuites area ran
+   every in-suite node of its rows GREEN on legs A and B at 152b692d9; the authoritative run is the
+   train-3 gate. Owner: P5 gate.
+6. **Harness**: the child runs are now pinned to the project config and a short basetemp. The
+   H5 twins that worked around the old runner stay the killing nodes of SI6R-M19 (it covers the
+   positions-only half; the in-tree node the equity half) and GATE-SI5-13 (abstract address);
+   moving them back to in-tree nodes is optional. Owner: P5.
+7. **Gate isolation** (tests/hardening/h5 runs inside every full gate, about 660 child pytest runs,
+   about 30 min per x86 leg): test_protect_kills.py::test_importing_the_guard_loads_no_trader_risk_module
+   reloads trader modules in the gate process, and
+   test_protect_kills.py::test_emergency_mode_opens_no_database_while_it_runs installs a permanent
+   audit hook (it only records). Both are kept; an isolation problem in the full gate is to be
+   traced to them first. Owner: P5 gate.
+8. **Source identity**: the linux_gate summary shows head 'unknown' in a linked worktree; this table
+   records the commit, tree and tracked-file count next to each leg log (the snapshot adds the
+   worktree's .git file). scripts/linux_gate.py is not changed here. Owner: P5 gate script.
+9. **GATE-HSI7**: the 56 SI6-SI8 rows are informative and not run by P5 H5; SI8-01..13 are in-suite
    in tests/safebox/approve/test_mutations.py, which the catalogue's IN_SUITE kind cannot name
    (it accepts tests/hardening/ only). Owner: si-design HSI7.
-7. **No target**: E16-PHRASE-CASE-INSENSITIVE (the typed phrase was removed by the user's amendment,
-   PLAN.md:2093) and E17-CSRF-REMOVED (no core portal until Phase 17; owner Phase 17).
-8. **Plan-named task mutations without a number and without an H5 row** (H5's own line,
-   PLAN.md:1816, names the M5 rows, F-01..F-07 and H1-H4 only, so these are traceability items):
-   E4 'the audit trigger removed', 'synchronous NORMAL on core.db'; E5 'fsync skipped', 'replay
-   applied twice changes state', 'an entry allowed to fall back'; E7 'keep-alive reused for a
-   write', 'CONNECT classed INDETERMINATE', 'the allow-list check after I/O' ('a default write
-   target present' has the H3-M08 rows); E11 'the manual lock ignored'; E18 'LIVE accepted', 'the
-   peer check removed', 'a free-text field driving the side'; E19 'the golden changed by a
-   reordering'. No kill is claimed for them here. Owner: P5 (Codex 01a187fc).
-9. **Multi-node rows**: a RUN row with several designated nodes is KILLED when at least one fails
-   by assertion in its call phase and the others pass or fail the same way (runner.py), so the
-   per-node verdict is not recorded. This matters for M5-34 (the RC-FT09 test and the stall-half
-   test; one mutant removes both closes) and M5-60 (peer-matrix test and peer_may test).
-   Owner: P5 (reviewer to confirm).
-10. **Second roles** carried by other rows, not separate rows: the E11 roles of M5-10 and M5-17, the
+10. **No target**: E16-PHRASE-CASE-INSENSITIVE (the typed phrase was removed by the user's
+    amendment, PLAN.md:2093) and E17-CSRF-REMOVED (no core portal until Phase 17; owner Phase 17).
+11. **Plan-named task mutations without a number and without an H5 row** (H5's own line,
+    PLAN.md:1816, names the M5 rows, F-01..F-07 and H1-H4 only, so these are traceability items):
+    E4 'the audit trigger removed', 'synchronous NORMAL on core.db'; E5 'fsync skipped', 'replay
+    applied twice changes state', 'an entry allowed to fall back'; E7 'keep-alive reused for a
+    write', 'CONNECT classed INDETERMINATE', 'the allow-list check after I/O' ('a default write
+    target present' has the H3-M08 rows); E11 'the manual lock ignored'; E18 'LIVE accepted', 'the
+    peer check removed', 'a free-text field driving the side'; E19 'the golden changed by a
+    reordering'. No kill is claimed for them here. Owner: P5 (Codex 01a187fc).
+12. **Multi-node rows**: a RUN row with several designated nodes is KILLED when at least one fails
+    by assertion in its call phase and the others pass or fail the same way (runner.py), so the
+    per-node verdict is not recorded. This matters for NEW-E12-CF-01 (the RC-FT09 test and
+    the stall-half test; one mutant removes both closes) and M5-60 (peer-matrix test and peer_may
+    test). Owner: P5 (reviewer to confirm).
+13. **Second roles** carried by other rows, not separate rows: the E11 roles of M5-10 and M5-17, the
     E19 re-run of M5-03/M5-06 (PLAN.md:1763), the E15 roles of M5-70..M5-78 (as the exec area
     filed them). Owner: P5.
-11. **ROOT method adoption** (.cache/hardening/h5/ROOT_METHOD_ADOPTION_20261106.json, written
-    during these runs): the catalogue/source-coverage review, the inventory reconciliation it
-    names (325 vs 349) and the final integrated review are PENDING with ROOT; nothing here is
-    pre-accepted. Its rule names a NEW fault 'NEW-<actualtask>-CF...'; the catalogue's 39 slot
-    faults are named NEW-M5-<slot>-CF01 (exec, protect, recon, assembly), each stating its actual
-    task in group, fault and note (E11/E15/E19, E16, E3/E13, E5). Renaming them changes ids only,
-    not payloads or kills; left to ROOT's disposition. Owner: ROOT Codex 01a187fc.
-12. **Phase acceptance**: all kill credit here is component evidence on x86_64 Docker. The P5
+14. **ROOT method adoption** (.cache/hardening/h5/ROOT_METHOD_ADOPTION_20261106.json): the
+    catalogue/source-coverage review, the inventory reconciliation it names (325 vs 349) and the
+    final integrated review are PENDING with ROOT; nothing here is pre-accepted. Owner: ROOT Codex
+    01a187fc.
+15. **Phase acceptance**: all kill credit here is component evidence on x86_64 Docker. The P5
     authoritative gate (x86 and router), the V verifier and the user's acceptance remain.
 
 ## The table
 
-Result: KILLED = the RUN row's round said KILLED on leg A and on leg B (GREEN baseline before
-and after, exact applied marker, call-phase AssertionError/Failed/DID NOT RAISE, target bytes
-unchanged); IN_SUITE = the named tests/hardening mutation test exists and is collected (it
-applies and kills the mutant itself); UNKNOWN+NEW = no retained payload, replaced by the named
-explicitly NEW fault(s) (never claimed equivalent); SURVIVED-open / ZERO_CREDIT-open = not killed.
+Result: KILLED = the RUN row's round said KILLED on every leg listed above (GREEN baseline
+before and after, exact applied marker, call-phase AssertionError/Failed/DID NOT RAISE, target
+bytes unchanged); 'owner-adopted payload; ROOT disposition open' marks a kill of a payload the
+plan does not define (group M5-ADOPTED or E12-ADOPTED); IN_SUITE = the named tests/hardening
+mutation test exists and is collected (it applies and kills the mutant itself, under its H1-H4
+helper's rules); UNKNOWN+NEW = no retained payload, covered by the named explicitly NEW fault(s)
+(never claimed equivalent); EQUIVALENT = a payload no test can kill under the target's type
+contract (never credited); SURVIVED-open / ZERO_CREDIT-open / RED-open = not killed.
 
 
 ### rows/assembly.json
 
 | id | group | fault | kind | killing test id | result |
 |---|---|---|---|---|---|
-| M5-34 | M5 | an algo REJECTED at trigger or a TRIGGERING stall is not closed (RC-FT09; ADOPTED E12 payload) | RUN | tests/unit/execution/test_protection.py::test_rc_ft09_algo_rejected_at_trigger_is_closed_reduce_only; tests/unit/execution/test_protection_closes.py::test_triggering_stall_escalates_to_the_close | KILLED |
-| M5-34-E2 | M5 | E2 role of M5-34 not retained (PLAN.md:1167 names it without a payload) | UNKNOWN | - | UNKNOWN+NEW (E2-KNOWN-GTX-AS-GTD, NEW-E2-CF-01..07) |
-| M5-26 | M5 | test-strategy row not retained (no plan task names M5-26) | UNKNOWN | - | UNKNOWN+NEW (NEW-M5-26-CF01) |
-| M5-82 | M5 | test-strategy row not retained (no plan task names M5-82) | UNKNOWN | - | UNKNOWN+NEW (NEW-M5-82-CF01) |
-| M5-86 | M5 | test-strategy row not retained (no plan task names M5-86) | UNKNOWN | - | UNKNOWN+NEW (NEW-M5-86-CF01) |
-| NEW-M5-26-CF01 | M5-NEW | NEW for M5-26: VolatileJournal.claim_sent no longer refuses a record that is not a safety exit (breaks PLAN.md:1280 'then VolatileJournal (reduce-only and protective only)') | RUN | tests/unit/execution/test_ejournal.py::test_volatile_claim_is_exclusive_and_safety_only | KILLED |
-| NEW-M5-82-CF01 | M5-NEW | NEW for M5-82: the state directory accepts an emergency file whose mode is not 0600 (breaks PLAN.md:1282 'Emergency configuration slots A/B: ...; mode 0600' and 392 'mode 0600 under core 0700') | RUN | tests/unit/execution/test_emergency_config.py::test_wrong_mode_or_link_does_not_become_a_torn_slot_waiver | KILLED |
-| NEW-M5-86-CF01 | M5-NEW | NEW for M5-86: the emergency state directory is accepted when its mode is not 0700 (breaks PLAN.md:392 'mode 0600 under core 0700') | RUN | tests/unit/execution/test_ejournal.py::test_unsafe_file_or_directory_refuses_without_following_or_blocking[directory_mode] | KILLED |
+| M5-34 | M5 | E2 and E12 test-strategy label without a retained payload (PLAN.md:1167 and 1533) | UNKNOWN | - | UNKNOWN+NEW (E2-KNOWN-GTX-AS-GTD, NEW-E2-CF-01..07, E12 payload filed separately as NEW-E12-CF-01) |
+| NEW-E12-CF-01 | E12-ADOPTED | an algo REJECTED at trigger or a TRIGGERING stall is not closed (RC-FT09; the E12 owner's adopted payload, filed under its own id, never as M5-34) | RUN | tests/unit/execution/test_protection.py::test_rc_ft09_algo_rejected_at_trigger_is_closed_reduce_only; tests/unit/execution/test_protection_closes.py::test_triggering_stall_escalates_to_the_close | KILLED (owner-adopted payload; ROOT disposition open) |
+| M5-26 | M5 | test-strategy row not retained (no plan task names M5-26) | UNKNOWN | - | UNKNOWN+NEW (NEW-E5-CF-01) |
+| M5-82 | M5 | test-strategy row not retained (no plan task names M5-82) | UNKNOWN | - | UNKNOWN+NEW (NEW-E5-CF-02) |
+| M5-86 | M5 | test-strategy row not retained (no plan task names M5-86) | UNKNOWN | - | UNKNOWN+NEW (NEW-E5-CF-03) |
+| NEW-E5-CF-01 | E5-NEW | VolatileJournal reserves and claims a record that is not a safety exit: both safety checks (reserve and claim_sent) dropped (breaks PLAN.md:1280 'then VolatileJournal (reduce-only and protective only)') | RUN | tests/hardening/h5/test_assembly_kills.py::test_the_volatile_sink_holds_safety_exits_only | KILLED |
+| NEW-E5-CF-02 | E5-NEW | the state directory accepts an emergency file whose mode is not 0600 (breaks PLAN.md:1282 'Emergency configuration slots A/B: ...; mode 0600' and 392 'mode 0600 under core 0700') | RUN | tests/unit/execution/test_emergency_config.py::test_wrong_mode_or_link_does_not_become_a_torn_slot_waiver | KILLED |
+| NEW-E5-CF-03 | E5-NEW | the emergency state directory is accepted when its mode is not 0700 (breaks PLAN.md:392 'mode 0600 under core 0700') | RUN | tests/unit/execution/test_ejournal.py::test_unsafe_file_or_directory_refuses_without_following_or_blocking[directory_mode] | KILLED |
 
 ### rows/exec.json
 
@@ -120,17 +211,17 @@ explicitly NEW fault(s) (never claimed equivalent); SURVIVED-open / ZERO_CREDIT-
 | NEW-E2-CF-05-ABSENCE-MISSING-CROSSCHECK | E2-NEW | UNKNOWN becomes ABSENT despite a required allOrders cross-check still containing the same native client/order identity. (PLAN.md:1176) | RUN | tests/unit/execution/test_order_table.py::test_matching_own_all_orders_row_refutes_an_otherwise_complete_absence | KILLED |
 | NEW-E2-CF-06-APPROVED-BODY-REWRITE | E2-NEW | A permitted intent transition rewrites the already APPROVED immutable payload, such as approved quantity, from a later supplied body. (PLAN.md:1177) | RUN | tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload | KILLED |
 | NEW-E2-CF-07-DUPLICATE-DISPATCH-AUTHORIZATION | E2-NEW | A second non-idempotent dispatch authorization/send effect is admitted for the exact same native DispatchKey, including its slice and attempt. (PLAN.md:1178) | RUN | tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1 | KILLED |
-| M5-14 | M5 | E1 test-strategy slot without a retained payload (PLAN.md:1077) | UNKNOWN | - | UNKNOWN+NEW (E1-KNOWN-RANDOM-CID, NEW-E1-CF-01..04) |
-| M5-15 | M5 | E1 test-strategy slot without a retained payload (PLAN.md:1077) | UNKNOWN | - | UNKNOWN+NEW (E1-KNOWN-RANDOM-CID, NEW-E1-CF-01..04) |
-| M5-21 | M5 | E1 test-strategy slot without a retained payload (PLAN.md:1077) | UNKNOWN | - | UNKNOWN+NEW (E1-KNOWN-RANDOM-CID, NEW-E1-CF-01..04) |
-| M5-87 | M5 | E1 test-strategy slot without a retained payload (PLAN.md:1077) | UNKNOWN | - | UNKNOWN+NEW (E1-KNOWN-RANDOM-CID, NEW-E1-CF-01..04) |
+| M5-14 | M5 | E1 test-strategy slot without a retained payload (PLAN.md:1077) | UNKNOWN | - | UNKNOWN+NEW (NEW-E1-CF-01..04) |
+| M5-15 | M5 | E1 test-strategy slot without a retained payload (PLAN.md:1077) | UNKNOWN | - | UNKNOWN+NEW (NEW-E1-CF-01..04) |
+| M5-21 | M5 | E1 test-strategy slot without a retained payload (PLAN.md:1077) | UNKNOWN | - | UNKNOWN+NEW (NEW-E1-CF-01..04) |
+| M5-87 | M5 | E1 test-strategy slot without a retained payload (PLAN.md:1077) | UNKNOWN | - | UNKNOWN+NEW (NEW-E1-CF-01..04) |
 | M5-10 | M5 | E2 test-strategy slot without a retained payload (PLAN.md:1167) | UNKNOWN | - | UNKNOWN+NEW (E2-KNOWN-GTX-AS-GTD, NEW-E2-CF-01..07) |
 | M5-18 | M5 | E2 test-strategy slot without a retained payload (PLAN.md:1167) | UNKNOWN | - | UNKNOWN+NEW (E2-KNOWN-GTX-AS-GTD, NEW-E2-CF-01..07) |
 | M5-22 | M5 | E2 test-strategy slot without a retained payload (PLAN.md:1167) | UNKNOWN | - | UNKNOWN+NEW (E2-KNOWN-GTX-AS-GTD, NEW-E2-CF-01..07) |
 | M5-23 | M5 | E2 test-strategy slot without a retained payload (PLAN.md:1167) | UNKNOWN | - | UNKNOWN+NEW (E2-KNOWN-GTX-AS-GTD, NEW-E2-CF-01..07) |
 | M5-24 | M5 | E2 test-strategy slot without a retained payload (PLAN.md:1167) | UNKNOWN | - | UNKNOWN+NEW (E2-KNOWN-GTX-AS-GTD, NEW-E2-CF-01..07) |
 | M5-25 | M5 | E2 test-strategy slot without a retained payload (PLAN.md:1167) | UNKNOWN | - | UNKNOWN+NEW (E2-KNOWN-GTX-AS-GTD, NEW-E2-CF-01..07) |
-| M5-07 | M5 | UNIQUE dispatch key dropped (PLAN.md:1262) | RUN | tests/unit/store/test_e4_journal.py::test_native_dispatch_key_constraint_is_independent_and_rolls_back_sql_duplicate | KILLED |
+| M5-07 | M5 | UNIQUE dispatch key dropped (PLAN.md:1262) | RUN | tests/hardening/h5/test_patient_kills.py::test_patient_native_dispatch_key_constraint_is_independent | KILLED |
 | M5-08 | M5 | CAS replaced by a blind update (PLAN.md:1262) | RUN | tests/unit/store/test_e4_repositories.py::test_cas_loser_cannot_overwrite_or_leave_audit | KILLED |
 | M5-85 | M5 | audit written after the effect (PLAN.md:1247) | RUN | tests/hardening/h5/test_exec_kills.py::test_m5_85_the_audit_row_precedes_its_effect_row | KILLED |
 | M5-27 | M5 | avgPrice read from the place response (PLAN.md:1405) | RUN | tests/unit/adapters/binance/test_trade_face.py::test_m5_27_accepted_write_reply_never_becomes_a_fill_snapshot | KILLED |
@@ -138,7 +229,7 @@ explicitly NEW fault(s) (never claimed equivalent); SURVIVED-open / ZERO_CREDIT-
 | M5-74 | M5 | IOC remainder kept (PLAN.md:1463) | RUN | tests/unit/sim/test_venue_core.py::test_ioc_remainder_never_survives_later_book | KILLED |
 | M5-75 | M5 | crossing GTX accepted (PLAN.md:1463) | RUN | tests/unit/sim/test_venue_core.py::test_crossing_gtx_rejected_even_on_touch | KILLED |
 | M5-78 | M5 | reduce-only flip (PLAN.md:1463) | RUN | tests/unit/sim/test_venue_core.py::test_reduce_only_closes_without_flipping_and_wrong_side_expires | KILLED |
-| M5-04 | M5 | resume after this instance's first submit settles or reports a row of this instance still in flight (PLAN.md:801) | RUN | tests/unit/execution/test_crash_points.py::test_resume_is_refused_while_a_row_of_this_instance_is_in_flight | KILLED |
+| M5-04 | M5-ADOPTED | resume after this instance's first submit settles or reports a row of this instance still in flight (PLAN.md:801) | RUN | tests/hardening/h5/test_patient_kills.py::test_patient_resume_is_refused_while_a_row_of_this_instance_is_in_flight | KILLED (owner-adopted payload; ROOT disposition open) |
 | M5-91a | M5 | cap not applied (exec_plan BUY price drops the cap) (PLAN.md:1596) | RUN | tests/unit/execution/test_execution_tools.py::test_cap_binds_a_stale_reference_and_refuses_a_market_beyond_it | KILLED |
 | M5-91b | M5 | cap not applied (tools.check_entry_cap skips the cap) (PLAN.md:1596) | RUN | tests/unit/execution/test_execution_tools.py::test_check_entry_cap_refuses_a_request_priced_beyond_its_cap | KILLED |
 | M5-93 | M5 | failover resends on the backup connection (SENT read as NEVER_SENT) (PLAN.md:1596) | RUN | tests/unit/execution/test_execution_tools.py::test_failover_resolves_by_query_with_exactly_one_order | KILLED |
@@ -156,119 +247,119 @@ explicitly NEW fault(s) (never claimed equivalent); SURVIVED-open / ZERO_CREDIT-
 | E14R-R15 | E14R | restore_twap counts rows of every purpose (PLAN.md:1596) | RUN | tests/hardening/h5/test_exec_kills.py::test_e14r_r15_restore_twap_counts_only_this_intents_primary_rows | KILLED |
 | E14R-R12 | E14R | _settle loses the NOT_SENT branch: an unsent slice is counted as sent (PLAN.md:1596) | RUN | tests/unit/execution/test_execution_tools.py::test_twap_not_sent_slice_releases_its_share_and_the_rest_continue | KILLED |
 | E14R-R17 | E14R | the slice shaper skips check_entry_cap (a slice priced beyond its cap is stored) (PLAN.md:1596) | RUN | tests/hardening/h5/test_exec_kills.py::test_e14r_r17_a_slice_priced_beyond_its_cap_is_refused_by_the_shaper | KILLED |
-| NEW-M5-01-CF01 | M5-NEW | NEW for M5-01: after a 418 the PROTECT lane still admits orders (the ban check comes after the PROTECT bypass) (breaks PLAN.md:1487) | RUN | tests/unit/execution/test_rate_governor.py::test_429_protects_only_and_418_stops_everything | KILLED |
-| NEW-M5-02-CF01 | M5-NEW | NEW for M5-02: the venue's ORDER-COUNT header is ignored (only local charges count against the order cap) (breaks PLAN.md:1487) | RUN | tests/unit/execution/test_rate_governor.py::test_exchange_order_counter_is_bounded_and_expires | KILLED |
-| NEW-M5-03-CF01 | M5-NEW | NEW for M5-03: the restart scan leaves a CREATED (CP-1) entry row unsettled: no NOT_SENT, its reservation never released (breaks PLAN.md:801) | RUN | tests/unit/execution/test_crash_points.py::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation | KILLED |
-| NEW-M5-05-CF01 | M5-NEW | NEW for M5-05: an order-cap refusal keeps the request's weight admission (no rollback of the weight pool) (breaks PLAN.md:1487) | RUN | tests/unit/execution/test_rate_governor.py::test_order_cap_rolls_back_weight_admission | KILLED |
-| NEW-M5-06-CF01 | M5-NEW | NEW for M5-06: the restart scan forgets an in-flight SENT entry row: no UNKNOWN_OUTCOME with its cid for reconciliation (breaks PLAN.md:801) | RUN | tests/unit/execution/test_crash_points.py::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation | KILLED |
-| NEW-M5-09-CF01 | M5-NEW | NEW for M5-09: K3 lets an entry be stored while the clock uncertainty exceeds its bounded cap (breaks PLAN.md:820) | RUN | tests/unit/execution/test_engine.py::test_refusals_before_tx1_store_and_send_nothing | KILLED |
-| NEW-M5-11-CF01 | M5-NEW | NEW for M5-11: the H5-02 RiskGate recheck is skipped: the intake's first answer is dispatched as it was (breaks PLAN.md:1485) | RUN | tests/unit/execution/test_engine_preconditions.py::test_an_answered_intent_is_rechecked_and_dispatched_when_nothing_moved; tests/unit/execution/test_engine_preconditions.py::test_a_recheck_that_refuses_ends_before_tx1_with_its_code | KILLED |
-| NEW-M5-12-CF01 | M5-NEW | NEW for M5-12: an approval other than the one the recheck answered reaches TX1 (approval-hash binding dropped) (breaks PLAN.md:1485) | RUN | tests/unit/execution/test_engine_preconditions.py::test_only_the_rechecked_approval_may_reach_tx1 | KILLED |
-| NEW-M5-16-CF01 | M5-NEW | NEW for M5-16: an UNKNOWN_OUTCOME report drops the client id reconciliation must look up (breaks PLAN.md:1479) | RUN | tests/unit/execution/test_engine.py::test_indeterminate_answer_stays_unknown_with_the_cid | KILLED |
-| NEW-M5-19-CF01 | M5-NEW | NEW for M5-19: a second entry of the owner's own origin passes intake (one-way POSITION_CONFLICT dropped) (breaks PLAN.md:1484) | RUN | tests/unit/execution/test_intake.py::test_ownership_and_second_entry_refusals_precede_risk | KILLED |
-| NEW-M5-20-CF01 | M5-NEW | NEW for M5-20: a MANUAL intent of any action passes on an AI-owned symbol (POSITION_CONFLICT dropped) (breaks PLAN.md:1490) | RUN | tests/unit/execution/test_intake.py::test_ownership_and_second_entry_refusals_precede_risk | KILLED |
-| NEW-M5-68-CF01 | M5-NEW | NEW for M5-68: the same ti_ with a changed payload replays the first answer instead of DUPLICATE_INTENT (breaks PLAN.md:803) | RUN | tests/unit/execution/test_intake.py::test_same_intent_id_with_changed_payload_is_refused_without_reevaluation | KILLED |
-| NEW-M5-69-CF01 | M5-NEW | NEW for M5-69: a refunded never-sent CORE_REDUCE admission keeps its weight in the 300/min CORE_REDUCE lane (breaks PLAN.md:2254) | RUN | tests/unit/execution/test_rate_governor.py::test_core_reduce_refuses_locally_above_its_frozen_cap_and_is_retryable | KILLED |
-| NEW-M5-79-CF01 | M5-NEW | NEW for M5-79: a re-armed timer's stale earlier deadline still fires (stale heap entry taken as live) (breaks PLAN.md:340) | RUN | tests/unit/bus/test_timers.py::test_rearm_replaces_and_cancel_disarms_without_an_early_or_stale_fire | KILLED |
-| NEW-M5-80-CF01 | M5-NEW | NEW for M5-80: a deadline equal to the clock is not due (every timer fires one poll late) (breaks PLAN.md:340) | RUN | tests/unit/bus/test_timers.py::test_due_timers_come_out_in_deadline_then_arm_order_exactly_once | KILLED |
-| NEW-M5-90-CF01 | M5-NEW | NEW for M5-90: the outbox cursor is acknowledged before the consumer commits (a failed consumer loses the event) (breaks PLAN.md:1489) | RUN | tests/unit/bus/test_outbox.py::test_consumer_failure_stops_before_ack_and_later_events | KILLED |
-| NEW-M5-71-CF01 | M5-NEW | NEW for M5-71: a missing or stale measured REST RTT falls back to zero latency (breaks PLAN.md:967) | RUN | tests/unit/paper/test_wire.py::test_rtt_is_actual_per_host_median_and_missing_stale_never_become_zero | KILLED |
-| NEW-M5-72-CF01 | M5-NEW | NEW for M5-72: PaperVenue accepts and executes a LIVE-enveloped request (breaks PLAN.md:1620) | RUN | tests/unit/paper/test_venue.py::test_live_envelope_or_live_scope_never_reaches_the_paper_core | KILLED |
-| NEW-M5-73-CF01 | M5-NEW | NEW for M5-73: a paper reply produced exactly at the caller's deadline is returned as ACCEPTED instead of a lost reply (breaks PLAN.md:985) | RUN | tests/unit/paper/test_venue.py::test_reply_at_or_after_the_deadline_is_indeterminate_after_its_commit | KILLED |
-| NEW-M5-76-CF01 | M5-NEW | NEW for M5-76: a changed request under a dispatch identity that already has a durable paper outcome is answered as its duplicate (breaks PLAN.md:795) | RUN | tests/unit/paper/test_venue.py::test_changed_input_cannot_reuse_dispatch_identity_or_repeat_execution | KILLED |
-| NEW-M5-77-CF01 | M5-NEW | NEW for M5-77: the paper latency uses the fapi RTT for every host (dapi's own measurement ignored) (breaks PLAN.md:967) | RUN | tests/unit/paper/test_wire.py::test_rtt_is_actual_per_host_median_and_missing_stale_never_become_zero | KILLED |
-| M5-02 | M5 | E11 test-strategy slot without a retained payload (PLAN.md:1504) | UNKNOWN | - | UNKNOWN+NEW (NEW-M5-02-CF01) |
-| M5-03 | M5 | E11 and E19 test-strategy slot without a retained payload (PLAN.md:1504) | UNKNOWN | - | UNKNOWN+NEW (NEW-M5-03-CF01) |
-| M5-05 | M5 | E11 test-strategy slot without a retained payload (PLAN.md:1504) | UNKNOWN | - | UNKNOWN+NEW (NEW-M5-05-CF01) |
-| M5-06 | M5 | E11 and E19 test-strategy slot without a retained payload (PLAN.md:1504) | UNKNOWN | - | UNKNOWN+NEW (NEW-M5-06-CF01) |
-| M5-09 | M5 | E11 test-strategy slot without a retained payload (PLAN.md:1504) | UNKNOWN | - | UNKNOWN+NEW (NEW-M5-09-CF01) |
-| M5-11 | M5 | E11 test-strategy slot without a retained payload (PLAN.md:1504) | UNKNOWN | - | UNKNOWN+NEW (NEW-M5-11-CF01) |
-| M5-12 | M5 | E11 test-strategy slot without a retained payload (PLAN.md:1504) | UNKNOWN | - | UNKNOWN+NEW (NEW-M5-12-CF01) |
-| M5-16 | M5 | E11 test-strategy slot without a retained payload (PLAN.md:1504) | UNKNOWN | - | UNKNOWN+NEW (NEW-M5-16-CF01) |
-| M5-19 | M5 | E11 test-strategy slot without a retained payload (PLAN.md:1504) | UNKNOWN | - | UNKNOWN+NEW (NEW-M5-19-CF01) |
-| M5-20 | M5 | E11 test-strategy slot without a retained payload (PLAN.md:1504) | UNKNOWN | - | UNKNOWN+NEW (NEW-M5-20-CF01) |
-| M5-68 | M5 | E11 test-strategy slot without a retained payload (PLAN.md:1504) | UNKNOWN | - | UNKNOWN+NEW (NEW-M5-68-CF01) |
-| M5-69 | M5 | E11 test-strategy slot without a retained payload (PLAN.md:1504) | UNKNOWN | - | UNKNOWN+NEW (NEW-M5-69-CF01) |
-| M5-79 | M5 | E11 test-strategy slot without a retained payload (PLAN.md:1504) | UNKNOWN | - | UNKNOWN+NEW (NEW-M5-79-CF01) |
-| M5-80 | M5 | E11 test-strategy slot without a retained payload (PLAN.md:1504) | UNKNOWN | - | UNKNOWN+NEW (NEW-M5-80-CF01) |
-| M5-90 | M5 | E11 test-strategy slot without a retained payload (PLAN.md:1504) | UNKNOWN | - | UNKNOWN+NEW (NEW-M5-90-CF01) |
-| M5-71 | M5 | E15 test-strategy slot without a retained payload (PLAN.md:1623) | UNKNOWN | - | UNKNOWN+NEW (NEW-M5-71-CF01) |
-| M5-72 | M5 | E15 test-strategy slot without a retained payload (PLAN.md:1623) | UNKNOWN | - | UNKNOWN+NEW (NEW-M5-72-CF01) |
-| M5-73 | M5 | E15 test-strategy slot without a retained payload (PLAN.md:1623) | UNKNOWN | - | UNKNOWN+NEW (NEW-M5-73-CF01) |
-| M5-76 | M5 | E15 test-strategy slot without a retained payload (PLAN.md:1623) | UNKNOWN | - | UNKNOWN+NEW (NEW-M5-76-CF01) |
-| M5-77 | M5 | E15 test-strategy slot without a retained payload (PLAN.md:1623) | UNKNOWN | - | UNKNOWN+NEW (NEW-M5-77-CF01) |
+| NEW-E11-CF-01 | E11-NEW | after a 418 the PROTECT lane still admits orders (the ban check comes after the PROTECT bypass) (breaks PLAN.md:1487) | RUN | tests/unit/execution/test_rate_governor.py::test_429_protects_only_and_418_stops_everything | KILLED |
+| NEW-E11-CF-02 | E11-NEW | the venue's ORDER-COUNT header is ignored (only local charges count against the order cap) (breaks PLAN.md:1487) | RUN | tests/unit/execution/test_rate_governor.py::test_exchange_order_counter_is_bounded_and_expires | KILLED |
+| NEW-E11-CF-03 | E11-NEW | the restart scan leaves a CREATED (CP-1) entry row unsettled: no NOT_SENT, its reservation never released (breaks PLAN.md:801) | RUN | tests/hardening/h5/test_patient_kills.py::test_patient_crash_at_every_journal_state_restarts_cleanly | KILLED |
+| NEW-E11-CF-04 | E11-NEW | an order-cap refusal keeps the request's weight admission (no rollback of the weight pool) (breaks PLAN.md:1487) | RUN | tests/unit/execution/test_rate_governor.py::test_order_cap_rolls_back_weight_admission | KILLED |
+| NEW-E11-CF-05 | E11-NEW | the restart scan forgets an in-flight SENT entry row: no UNKNOWN_OUTCOME with its cid for reconciliation (breaks PLAN.md:801) | RUN | tests/hardening/h5/test_patient_kills.py::test_patient_crash_at_every_journal_state_restarts_cleanly | KILLED |
+| NEW-E11-CF-06 | E11-NEW | K3 lets an entry be stored while the clock uncertainty exceeds its bounded cap (breaks PLAN.md:820) | RUN | tests/hardening/h5/test_patient_kills.py::test_patient_refusals_before_tx1_store_and_send_nothing | KILLED |
+| NEW-E11-CF-07 | E11-NEW | the H5-02 RiskGate recheck is skipped: the intake's first answer is dispatched as it was (breaks PLAN.md:1485) | RUN | tests/unit/execution/test_engine_preconditions.py::test_an_answered_intent_is_rechecked_and_dispatched_when_nothing_moved; tests/unit/execution/test_engine_preconditions.py::test_a_recheck_that_refuses_ends_before_tx1_with_its_code | KILLED |
+| NEW-E11-CF-08 | E11-NEW | an approval other than the one the recheck answered reaches TX1 (approval-hash binding dropped) (breaks PLAN.md:1485) | RUN | tests/unit/execution/test_engine_preconditions.py::test_only_the_rechecked_approval_may_reach_tx1 | KILLED |
+| NEW-E11-CF-09 | E11-NEW | an UNKNOWN_OUTCOME report drops the client id reconciliation must look up (breaks PLAN.md:1479) | RUN | tests/hardening/h5/test_patient_kills.py::test_patient_indeterminate_answer_stays_unknown_with_the_cid | KILLED |
+| NEW-E11-CF-10 | E11-NEW | a second entry of the owner's own origin passes intake (one-way POSITION_CONFLICT dropped) (breaks PLAN.md:1484) | RUN | tests/unit/execution/test_intake.py::test_ownership_and_second_entry_refusals_precede_risk | KILLED |
+| NEW-E11-CF-11 | E11-NEW | a MANUAL intent of any action passes on an AI-owned symbol (POSITION_CONFLICT dropped) (breaks PLAN.md:1490) | RUN | tests/unit/execution/test_intake.py::test_ownership_and_second_entry_refusals_precede_risk | KILLED |
+| NEW-E11-CF-12 | E11-NEW | the same ti_ with a changed payload replays the first answer instead of DUPLICATE_INTENT (breaks PLAN.md:803) | RUN | tests/unit/execution/test_intake.py::test_same_intent_id_with_changed_payload_is_refused_without_reevaluation | KILLED |
+| NEW-E11-CF-13 | E11-NEW | a refunded never-sent CORE_REDUCE admission keeps its weight in the 300/min CORE_REDUCE lane (breaks PLAN.md:2254) | RUN | tests/unit/execution/test_rate_governor.py::test_core_reduce_refuses_locally_above_its_frozen_cap_and_is_retryable | KILLED |
+| NEW-E11-CF-14 | E11-NEW | a re-armed timer's stale earlier deadline still fires (stale heap entry taken as live) (breaks the Timers contract stated in src/trader/bus/timers.py, 'arming it again replaces the earlier deadline', and its contract test; PLAN.md:340 and 449 name the one deadline heap but state no re-arm rule) | RUN | tests/unit/bus/test_timers.py::test_rearm_replaces_and_cancel_disarms_without_an_early_or_stale_fire | KILLED |
+| NEW-E11-CF-15 | E11-NEW | a deadline equal to the clock is not due (every timer fires one poll late) (breaks the Timers contract: a Due is 'one timer that reached its deadline', and the contract test pops a timer at exactly its deadline; PLAN.md:340 and 449 name the heap but state no boundary) | RUN | tests/unit/bus/test_timers.py::test_due_timers_come_out_in_deadline_then_arm_order_exactly_once | KILLED |
+| NEW-E11-CF-16 | E11-NEW | the outbox cursor is acknowledged before the consumer commits (a failed consumer loses the event) (breaks PLAN.md:1489) | RUN | tests/hardening/h5/test_patient_kills.py::test_patient_consumer_failure_stops_before_ack_and_later_events | KILLED |
+| NEW-E15-CF-01 | E15-NEW | a missing or stale measured REST RTT falls back to zero latency (breaks PLAN.md:967) | RUN | tests/unit/paper/test_wire.py::test_rtt_is_actual_per_host_median_and_missing_stale_never_become_zero | KILLED |
+| NEW-E15-CF-02 | E15-NEW | PaperVenue accepts and executes a LIVE-enveloped request (breaks PLAN.md:1620) | RUN | tests/unit/paper/test_venue.py::test_live_envelope_or_live_scope_never_reaches_the_paper_core | KILLED |
+| NEW-E15-CF-03 | E15-NEW | a paper reply produced exactly at the caller's deadline is returned as ACCEPTED instead of a lost reply (breaks the PaperVenue contract: its local clock refuses at monotonic >= deadline and its contract test's reply-at-deadline case expects INDETERMINATE; plan basis PLAN.md:956 same ports as LIVE and 2177 'no answer within exec.gate.write_timeout_ms' INDETERMINATE; PLAN.md:985 states no boundary) | RUN | tests/unit/paper/test_venue.py::test_reply_at_or_after_the_deadline_is_indeterminate_after_its_commit | KILLED |
+| NEW-E15-CF-04 | E15-NEW | a changed request under a dispatch identity that already has a durable paper outcome is answered as its duplicate (breaks PLAN.md:795) | RUN | tests/unit/paper/test_venue.py::test_changed_input_cannot_reuse_dispatch_identity_or_repeat_execution | KILLED |
+| NEW-E15-CF-05 | E15-NEW | the paper latency uses the fapi RTT for every host (dapi's own measurement ignored) (breaks PLAN.md:967) | RUN | tests/unit/paper/test_wire.py::test_rtt_is_actual_per_host_median_and_missing_stale_never_become_zero | KILLED |
+| M5-02 | M5 | E11 test-strategy slot without a retained payload (PLAN.md:1504) | UNKNOWN | - | UNKNOWN+NEW (NEW-E11-CF-02) |
+| M5-03 | M5 | E11 and E19 test-strategy slot without a retained payload (PLAN.md:1504) | UNKNOWN | - | UNKNOWN+NEW (NEW-E11-CF-03) |
+| M5-05 | M5 | E11 test-strategy slot without a retained payload (PLAN.md:1504) | UNKNOWN | - | UNKNOWN+NEW (NEW-E11-CF-04) |
+| M5-06 | M5 | E11 and E19 test-strategy slot without a retained payload (PLAN.md:1504) | UNKNOWN | - | UNKNOWN+NEW (NEW-E11-CF-05) |
+| M5-09 | M5 | E11 test-strategy slot without a retained payload (PLAN.md:1504) | UNKNOWN | - | UNKNOWN+NEW (NEW-E11-CF-06) |
+| M5-11 | M5 | E11 test-strategy slot without a retained payload (PLAN.md:1504) | UNKNOWN | - | UNKNOWN+NEW (NEW-E11-CF-07) |
+| M5-12 | M5 | E11 test-strategy slot without a retained payload (PLAN.md:1504) | UNKNOWN | - | UNKNOWN+NEW (NEW-E11-CF-08) |
+| M5-16 | M5 | E11 test-strategy slot without a retained payload (PLAN.md:1504) | UNKNOWN | - | UNKNOWN+NEW (NEW-E11-CF-09) |
+| M5-19 | M5 | E11 test-strategy slot without a retained payload (PLAN.md:1504) | UNKNOWN | - | UNKNOWN+NEW (NEW-E11-CF-10) |
+| M5-20 | M5 | E11 test-strategy slot without a retained payload (PLAN.md:1504) | UNKNOWN | - | UNKNOWN+NEW (NEW-E11-CF-11) |
+| M5-68 | M5 | E11 test-strategy slot without a retained payload (PLAN.md:1504) | UNKNOWN | - | UNKNOWN+NEW (NEW-E11-CF-12) |
+| M5-69 | M5 | E11 test-strategy slot without a retained payload (PLAN.md:1504) | UNKNOWN | - | UNKNOWN+NEW (NEW-E11-CF-13) |
+| M5-79 | M5 | E11 test-strategy slot without a retained payload (PLAN.md:1504) | UNKNOWN | - | UNKNOWN+NEW (NEW-E11-CF-14) |
+| M5-80 | M5 | E11 test-strategy slot without a retained payload (PLAN.md:1504) | UNKNOWN | - | UNKNOWN+NEW (NEW-E11-CF-15) |
+| M5-90 | M5 | E11 test-strategy slot without a retained payload (PLAN.md:1504) | UNKNOWN | - | UNKNOWN+NEW (NEW-E11-CF-16) |
+| M5-71 | M5 | E15 test-strategy slot without a retained payload (PLAN.md:1623) | UNKNOWN | - | UNKNOWN+NEW (NEW-E15-CF-01) |
+| M5-72 | M5 | E15 test-strategy slot without a retained payload (PLAN.md:1623) | UNKNOWN | - | UNKNOWN+NEW (NEW-E15-CF-02) |
+| M5-73 | M5 | E15 test-strategy slot without a retained payload (PLAN.md:1623) | UNKNOWN | - | UNKNOWN+NEW (NEW-E15-CF-03) |
+| M5-76 | M5 | E15 test-strategy slot without a retained payload (PLAN.md:1623) | UNKNOWN | - | UNKNOWN+NEW (NEW-E15-CF-04) |
+| M5-77 | M5 | E15 test-strategy slot without a retained payload (PLAN.md:1623) | UNKNOWN | - | UNKNOWN+NEW (NEW-E15-CF-05) |
 
 ### rows/gate.json
 
 | id | group | fault | kind | killing test id | result |
 |---|---|---|---|---|---|
 | GATE-SI5-01 | GATE-SI5 | a retry on a WRITE fault (GateDispatcher opens a new connection and sends the same signed request again after a WRITE fault) | RUN | tests/hardening/h5/test_gate_kills.py::test_a_write_fault_is_answered_once_and_never_retried_by_the_dispatcher | KILLED |
-| GATE-SI5-02 | GATE-SI5 | a reused write connection (Connection.exchange carries a second request and is not closed after its exchange) | RUN | tests/safebox/gate/test_http.py::test_a_connection_carries_one_request_only; tests/hardening/h5/test_gate_kills.py::test_the_child_run_is_rooted_at_the_project | KILLED |
-| GATE-SI5-03 | GATE-SI5 | the journal written after the send (the INTENT row is written only after the dispatcher sent the signed request) | RUN | tests/safebox/gate/test_gate_write.py::test_journal_failure_aborts_before_anything_is_signed; tests/hardening/h5/test_gate_kills.py::test_the_child_run_is_rooted_at_the_project | KILLED |
-| GATE-SI5-04 | GATE-SI5 | the relay forwarding a frame from core (a stream.attach frame carrying more than {venue} is published into that venue's relay instead of closing the connection) | RUN | tests/safebox/gate/test_relay.py::test_any_other_frame_from_core_closes_and_reaches_no_venue; tests/hardening/h5/test_gate_kills.py::test_the_child_run_is_rooted_at_the_project | KILLED |
-| GATE-SI5-05 | GATE-SI5 | peer 1000 accepted (an unlisted kernel uid takes core's matrix row) | RUN | tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1000]; tests/hardening/h5/test_gate_kills.py::test_the_child_run_is_rooted_at_the_project | KILLED |
-| GATE-SI5-06 | GATE-SI5 | listenKey DELETE allowed (DELETE joins the listenKey methods) | RUN | tests/safebox/gate/test_listenkey.py::test_no_delete_is_sent_built_or_offered; tests/hardening/h5/test_gate_kills.py::test_the_child_run_is_rooted_at_the_project | KILLED |
-| GATE-SI5-07 | GATE-SI5 | a refusal that leaks bytes (the dispatcher refuses a non-WRITE row with CONNECT, nothing left, after it signed and sent it) | RUN | tests/safebox/gate/test_senders.py::test_every_dispatcher_and_reader_refusal_sends_zero_bytes; tests/hardening/h5/test_gate_kills.py::test_the_child_run_is_rooted_at_the_project | KILLED |
-| GATE-SI5-08 | GATE-SI5 | a widening human-act verb accepted on sbox.sock (a frame whose outer verb is key.activate decodes as a gate.write) | RUN | tests/safebox/gate/test_conn.py::test_valid_golden_payload_cannot_authorize_other_outer_metadata[human-verb]; tests/hardening/h5/test_gate_kills.py::test_the_child_run_is_rooted_at_the_project | KILLED |
+| GATE-SI5-02 | GATE-SI5 | a reused write connection (Connection.exchange carries a second request and is not closed after its exchange) | RUN | tests/safebox/gate/test_http.py::test_a_connection_carries_one_request_only | KILLED |
+| GATE-SI5-03 | GATE-SI5 | the journal written after the send (the INTENT row is written only after the dispatcher sent the signed request) | RUN | tests/safebox/gate/test_gate_write.py::test_journal_failure_aborts_before_anything_is_signed | KILLED |
+| GATE-SI5-04 | GATE-SI5 | the relay forwarding a frame from core (a stream.attach frame carrying more than {venue} is published into that venue's relay instead of closing the connection) | RUN | tests/safebox/gate/test_relay.py::test_any_other_frame_from_core_closes_and_reaches_no_venue | KILLED |
+| GATE-SI5-05 | GATE-SI5 | peer 1000 accepted (an unlisted kernel uid takes core's matrix row) | RUN | tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1000] | KILLED |
+| GATE-SI5-06 | GATE-SI5 | listenKey DELETE allowed (DELETE joins the listenKey methods) | RUN | tests/safebox/gate/test_listenkey.py::test_no_delete_is_sent_built_or_offered | KILLED |
+| GATE-SI5-07 | GATE-SI5 | a refusal that leaks bytes (the dispatcher refuses a non-WRITE row with CONNECT, nothing left, after it signed and sent it) | RUN | tests/safebox/gate/test_senders.py::test_every_dispatcher_and_reader_refusal_sends_zero_bytes | KILLED |
+| GATE-SI5-08 | GATE-SI5 | a widening human-act verb accepted on sbox.sock (a frame whose outer verb is key.activate decodes as a gate.write) | RUN | tests/safebox/gate/test_conn.py::test_valid_golden_payload_cannot_authorize_other_outer_metadata[human-verb] | KILLED |
 | GATE-SI5-09 | GATE-SI5 | a web.sock peer with pid 0 accepted (the pid_in_namespace rule dropped) | RUN | tests/safebox/gate/test_web_pins_leaf.py::test_web_sock_admits_only_sbweb_with_a_pid_in_the_namespace; tests/hardening/h5/test_gate_kills.py::test_a_web_sock_peer_with_pid_0_is_refused_at_admission | KILLED |
-| GATE-SI5-10 | GATE-SI5 | view header answered without a device check by sbox | RUN | tests/safebox/gate/test_web_pins_leaf.py::test_no_section_and_no_act_without_a_paired_device; tests/hardening/h5/test_gate_kills.py::test_the_child_run_is_rooted_at_the_project | KILLED |
-| GATE-SI5-11 | GATE-SI5 | the quota removed (total and per-peer connection quotas) | RUN | tests/safebox/gate/test_admission.py::test_core_quota_refuses_before_read_and_release_allows_next_connection; tests/hardening/h5/test_gate_kills.py::test_the_child_run_is_rooted_at_the_project | KILLED |
-| GATE-SI5-12 | GATE-SI5 | the frame deadline removed (30 s instead of the matrix's 1 s) | RUN | tests/safebox/gate/test_conn.py::test_deadline_starts_at_first_prefix_byte_and_never_resets_for_body; tests/hardening/h5/test_gate_kills.py::test_the_child_run_is_rooted_at_the_project | KILLED |
+| GATE-SI5-10 | GATE-SI5 | view header answered without a device check by sbox | RUN | tests/safebox/gate/test_web_pins_leaf.py::test_no_section_and_no_act_without_a_paired_device | KILLED |
+| GATE-SI5-11 | GATE-SI5 | the quota removed (total and per-peer connection quotas) | RUN | tests/safebox/gate/test_admission.py::test_core_quota_refuses_before_read_and_release_allows_next_connection | KILLED |
+| GATE-SI5-12 | GATE-SI5 | the frame deadline removed (30 s instead of the matrix's 1 s) | RUN | tests/safebox/gate/test_conn.py::test_deadline_starts_at_first_prefix_byte_and_never_resets_for_body | KILLED |
 | GATE-SI5-13 | GATE-SI5 | the socket opened before protect (bind before the Protected check) | RUN | tests/hardening/h5/test_gate_kills.py::test_no_socket_is_bound_before_the_protect_phase | KILLED |
-| GATE-SI5-14 | GATE-SI5 | the uid checked per verb instead of at accept (an unlisted uid is admitted with an empty matrix row; only its verbs are refused) | RUN | tests/safebox/gate/test_server.py::test_unlisted_uids_are_closed_at_accept_and_recorded_once_with_a_count; tests/hardening/h5/test_gate_kills.py::test_the_child_run_is_rooted_at_the_project | KILLED |
-| GATE-SI5-15 | GATE-SI5 | NEVER_SENT answered across a boot-id change | RUN | tests/safebox/gate/test_journal.py::test_status_classes_follow_the_boot_id_rule; tests/hardening/h5/test_gate_kills.py::test_the_child_run_is_rooted_at_the_project | KILLED |
-| GATE-SI5-16 | GATE-SI5 | clock-unknown answered as a GUARD refusal (GUARD.VIEW_STALE instead of NOT_READY CLOCK) | RUN | tests/safebox/gate/test_gate_write.py::test_unknown_clock_answers_not_ready_clock_never_a_guard_refusal; tests/hardening/h5/test_gate_kills.py::test_the_child_run_is_rooted_at_the_project | KILLED |
-| GATE-SI5-17 | GATE-SI5 | no immediate probe on clock-unknown | RUN | tests/safebox/gate/test_clock.py::test_unknown_offset_holds_reducing_refuses_the_rest_and_probes_once; tests/hardening/h5/test_gate_kills.py::test_the_child_run_is_rooted_at_the_project | KILLED |
-| GATE-SI5-18 | GATE-SI5 | a signature made with the uncorrected host clock (every venue except Kraken's exempt requests) | RUN | tests/safebox/gate/test_gate_write.py::test_a_reducing_close_is_journaled_then_signed_with_the_corrected_clock; tests/hardening/h5/test_gate_kills.py::test_the_child_run_is_rooted_at_the_project | KILLED |
-| GATE-SI5-19 | GATE-SI5 | a Kraken reducing request held for the clock (Kraken's exempt verdict HOLD instead of SIGN) | RUN | tests/safebox/gate/test_clock.py::test_kraken_signs_at_once_without_a_sample_except_increasing_and_settings; tests/safebox/gate/test_si5c_system.py::test_kraken_reducing_requests_are_signed_at_once_during_a_1015; tests/hardening/h5/test_gate_kills.py::test_the_child_run_is_rooted_at_the_project | KILLED |
-| GATE-SI5-20 | GATE-SI5 | a Kraken RISK_INCREASING request answered as a GUARD refusal | RUN | tests/safebox/gate/test_clock.py::test_kraken_signs_at_once_without_a_sample_except_increasing_and_settings; tests/safebox/gate/test_si5c_system.py::test_kraken_reducing_requests_are_signed_at_once_during_a_1015; tests/hardening/h5/test_gate_kills.py::test_the_child_run_is_rooted_at_the_project | KILLED |
-| GATE-SI5-21 | GATE-SI5 | a json.loads of a whole table on the gate's process without the incremental decoder (PC2-12) | RUN | tests/safebox/gate/test_web_pins_leaf.py::test_the_longest_hold_of_a_reload_stays_far_below_a_whole_document_load; tests/hardening/h5/test_gate_kills.py::test_the_child_run_is_rooted_at_the_project | KILLED |
-| GATE-SI5-22 | GATE-SI5 | a single sender thread (the write pool starts one worker) | RUN | tests/safebox/gate/test_senders.py::test_ten_protect_writes_across_five_hosts_never_wait_for_each_other; tests/hardening/h5/test_gate_kills.py::test_the_child_run_is_rooted_at_the_project | KILLED |
-| GATE-SI5-23 | GATE-SI5 | an entry taking the PROTECT spare | RUN | tests/safebox/gate/test_senders.py::test_an_entry_never_takes_the_protect_spare; tests/hardening/h5/test_gate_kills.py::test_the_child_run_is_rooted_at_the_project | KILLED |
-| GATE-SI5-24 | GATE-SI5 | the replacement spare opened only after the write closes (take does not start the replacement handshake; only a later maintainer pass opens it) | RUN | tests/safebox/gate/test_senders.py::test_a_taken_spare_is_replaced_at_once_before_its_write; tests/hardening/h5/test_gate_kills.py::test_the_child_run_is_rooted_at_the_project | KILLED |
-| GATE-SI5-25 | GATE-SI5 | gate.read not costed (an admitted read's G18 weight is released, never committed) | RUN | tests/safebox/gate/test_verbs.py::test_weight_40_and_200_reads_in_a_loop_never_pass_the_core_cap; tests/hardening/h5/test_gate_kills.py::test_the_child_run_is_rooted_at_the_project | KILLED |
-| GATE-SI5-26 | GATE-SI5 | the CORE lane not paused after a 429 (the hold is hidden from G18 for the CORE lane) | RUN | tests/safebox/gate/test_weight.py::test_after_a_429_core_lanes_pause_and_backstops_continue; tests/hardening/h5/test_gate_kills.py::test_the_child_run_is_rooted_at_the_project | KILLED |
-| GATE-SI5-27 | GATE-SI5 | the BACKSTOP lane refused by G18 (BACKSTOP judged as CORE) | RUN | tests/safebox/gate/test_weight.py::test_backstop_is_never_refused_but_its_cap_is_sbox_unstable; tests/safebox/gate/test_weight.py::test_after_a_429_core_lanes_pause_and_backstops_continue; tests/hardening/h5/test_gate_kills.py::test_the_child_run_is_rooted_at_the_project | KILLED |
+| GATE-SI5-14 | GATE-SI5 | the uid checked per verb instead of at accept (an unlisted uid is admitted with an empty matrix row; only its verbs are refused) | RUN | tests/safebox/gate/test_server.py::test_unlisted_uids_are_closed_at_accept_and_recorded_once_with_a_count | KILLED |
+| GATE-SI5-15 | GATE-SI5 | NEVER_SENT answered across a boot-id change | RUN | tests/safebox/gate/test_journal.py::test_status_classes_follow_the_boot_id_rule | KILLED |
+| GATE-SI5-16 | GATE-SI5 | clock-unknown answered as a GUARD refusal (GUARD.VIEW_STALE instead of NOT_READY CLOCK) | RUN | tests/safebox/gate/test_gate_write.py::test_unknown_clock_answers_not_ready_clock_never_a_guard_refusal | KILLED |
+| GATE-SI5-17 | GATE-SI5 | no immediate probe on clock-unknown | RUN | tests/safebox/gate/test_clock.py::test_unknown_offset_holds_reducing_refuses_the_rest_and_probes_once | KILLED |
+| GATE-SI5-18 | GATE-SI5 | a signature made with the uncorrected host clock (every venue except Kraken's exempt requests) | RUN | tests/safebox/gate/test_gate_write.py::test_a_reducing_close_is_journaled_then_signed_with_the_corrected_clock | KILLED |
+| GATE-SI5-19 | GATE-SI5 | a Kraken reducing request held for the clock (Kraken's exempt verdict HOLD instead of SIGN) | RUN | tests/safebox/gate/test_clock.py::test_kraken_signs_at_once_without_a_sample_except_increasing_and_settings; tests/safebox/gate/test_si5c_system.py::test_kraken_reducing_requests_are_signed_at_once_during_a_1015 | KILLED |
+| GATE-SI5-20 | GATE-SI5 | a Kraken RISK_INCREASING request answered as a GUARD refusal | RUN | tests/safebox/gate/test_clock.py::test_kraken_signs_at_once_without_a_sample_except_increasing_and_settings; tests/safebox/gate/test_si5c_system.py::test_kraken_reducing_requests_are_signed_at_once_during_a_1015 | KILLED |
+| GATE-SI5-21 | GATE-SI5 | a json.loads of a whole table on the gate's process without the incremental decoder (PC2-12) | RUN | tests/safebox/gate/test_web_pins_leaf.py::test_the_longest_hold_of_a_reload_stays_far_below_a_whole_document_load | KILLED |
+| GATE-SI5-22 | GATE-SI5 | a single sender thread (the write pool starts one worker) | RUN | tests/safebox/gate/test_senders.py::test_ten_protect_writes_across_five_hosts_never_wait_for_each_other | KILLED |
+| GATE-SI5-23 | GATE-SI5 | an entry taking the PROTECT spare | RUN | tests/safebox/gate/test_senders.py::test_an_entry_never_takes_the_protect_spare | KILLED |
+| GATE-SI5-24 | GATE-SI5 | the replacement spare opened only after the write closes (take does not start the replacement handshake; only a later maintainer pass opens it) | RUN | tests/safebox/gate/test_senders.py::test_a_taken_spare_is_replaced_at_once_before_its_write | KILLED |
+| GATE-SI5-25 | GATE-SI5 | gate.read not costed (an admitted read's G18 weight is released, never committed) | RUN | tests/safebox/gate/test_verbs.py::test_weight_40_and_200_reads_in_a_loop_never_pass_the_core_cap | KILLED |
+| GATE-SI5-26 | GATE-SI5 | the CORE lane not paused after a 429 (the hold is hidden from G18 for the CORE lane) | RUN | tests/safebox/gate/test_weight.py::test_after_a_429_core_lanes_pause_and_backstops_continue | KILLED |
+| GATE-SI5-27 | GATE-SI5 | the BACKSTOP lane refused by G18 (BACKSTOP judged as CORE) | RUN | tests/safebox/gate/test_weight.py::test_backstop_is_never_refused_but_its_cap_is_sbox_unstable; tests/safebox/gate/test_weight.py::test_after_a_429_core_lanes_pause_and_backstops_continue | KILLED |
 | GATE-SI5-28 | GATE-SI5 | B1 drawn from core's G13 tier (a BACKSTOP charge lands in the CORE tier) | RUN | tests/safebox/gate/test_weight.py::test_backstops_draw_the_sbox_tier_never_cores; tests/hardening/h5/test_gate_kills.py::test_backstop_charges_draw_the_sbox_tier_and_leave_cores_share_whole | KILLED |
-| GATE-SI5-29 | GATE-SI5 | cancels counted in the Binance ORDERS pool | RUN | tests/safebox/gate/test_gate_write.py::test_the_lane_follows_the_row_a_cancel_is_core_reduce_whatever_its_effect; tests/safebox/gate/test_gate_write.py::test_terminal_cancel_loops_cost_nothing_and_core_reduce_caps_fapi_plus_dapi; tests/hardening/h5/test_gate_kills.py::test_the_child_run_is_rooted_at_the_project | KILLED |
-| GATE-SI5-30 | GATE-SI5 | core allowed into the SBOX tier (core's risk-reducing share 50% + 20%) | RUN | tests/safebox/gate/test_weight.py::test_binance_orders_tiers_core_35_50_and_the_sbox_tier; tests/hardening/h5/test_gate_kills.py::test_the_child_run_is_rooted_at_the_project | KILLED |
-| GATE-SI5-31 | GATE-SI5 | core cancels in the BACKSTOP lane or not counted in CORE_REDUCE | RUN | tests/safebox/gate/test_gate_write.py::test_the_lane_follows_the_row_a_cancel_is_core_reduce_whatever_its_effect; tests/hardening/h5/test_gate_kills.py::test_the_child_run_is_rooted_at_the_project | KILLED |
-| GATE-SI5-32 | GATE-SI5 | fapi and dapi counted as two pools (the COIN-M placements get their own G13 ORDERS pool) | RUN | tests/safebox/gate/test_gate_write.py::test_terminal_cancel_loops_cost_nothing_and_core_reduce_caps_fapi_plus_dapi; tests/safebox/gate/test_weight.py::test_binance_orders_tiers_core_35_50_and_the_sbox_tier; tests/hardening/h5/test_gate_kills.py::test_the_child_run_is_rooted_at_the_project | KILLED |
+| GATE-SI5-29 | GATE-SI5 | cancels counted in the Binance ORDERS pool | RUN | tests/safebox/gate/test_gate_write.py::test_the_lane_follows_the_row_a_cancel_is_core_reduce_whatever_its_effect; tests/safebox/gate/test_gate_write.py::test_terminal_cancel_loops_cost_nothing_and_core_reduce_caps_fapi_plus_dapi | KILLED |
+| GATE-SI5-30 | GATE-SI5 | core allowed into the SBOX tier (core's risk-reducing share 50% + 20%) | RUN | tests/safebox/gate/test_weight.py::test_binance_orders_tiers_core_35_50_and_the_sbox_tier | KILLED |
+| GATE-SI5-31 | GATE-SI5 | core cancels in the BACKSTOP lane or not counted in CORE_REDUCE | RUN | tests/safebox/gate/test_gate_write.py::test_the_lane_follows_the_row_a_cancel_is_core_reduce_whatever_its_effect | KILLED |
+| GATE-SI5-32 | GATE-SI5 | fapi and dapi counted as two pools (the COIN-M placements get their own G13 ORDERS pool) | RUN | tests/safebox/gate/test_gate_write.py::test_terminal_cancel_loops_cost_nothing_and_core_reduce_caps_fapi_plus_dapi; tests/safebox/gate/test_weight.py::test_binance_orders_tiers_core_35_50_and_the_sbox_tier | KILLED |
 | GATE-SI5-33 | GATE-SI5 | CANCEL_UNKNOWN keyed by client id only (may_be_live reads the client id's latest placement, any venue, segment or symbol) | RUN | tests/safebox/gate/test_gate_write.py::test_cancel_unknown_terminal_rate_and_unknown_outcomes; tests/hardening/h5/test_gate_kills.py::test_cancel_unknown_is_keyed_by_venue_segment_symbol_and_client_id | KILLED |
-| GATE-SI5-34 | GATE-SI5 | CORE_REDUCE continuing after a 429 | RUN | tests/safebox/gate/test_gate_write.py::test_a_429_answer_pauses_core_and_its_cancels_never_reduce_only_placements; tests/safebox/gate/test_weight.py::test_after_a_429_core_lanes_pause_and_backstops_continue; tests/hardening/h5/test_gate_kills.py::test_the_child_run_is_rooted_at_the_project | KILLED |
-| GATE-SI5-35 | GATE-SI5 | core's zero-weight reduce-only closes held after a 429 (core's reduce-only placements made refusable by G18) | RUN | tests/safebox/gate/test_gate_write.py::test_a_429_answer_pauses_core_and_its_cancels_never_reduce_only_placements; tests/hardening/h5/test_gate_kills.py::test_the_child_run_is_rooted_at_the_project | KILLED |
-| GATE-SI5-36 | GATE-SI5 | CANCEL_TERMINAL removed (QR2-10, PC2-01) | RUN | tests/safebox/gate/test_weight.py::test_cancel_terminal_states; tests/safebox/gate/test_gate_write.py::test_cancel_unknown_terminal_rate_and_unknown_outcomes; tests/hardening/h5/test_gate_kills.py::test_the_child_run_is_rooted_at_the_project | KILLED |
-| GATE-SI5-37 | GATE-SI5 | O_NOFOLLOW removed (the journal's day file opened through a symlink) | RUN | tests/safebox/gate/test_journal.py::test_a_symlink_planted_at_the_next_day_is_refused_at_rollover; tests/hardening/h5/test_gate_kills.py::test_the_child_run_is_rooted_at_the_project | KILLED |
-| GATE-SI5-38 | GATE-SI5 | the st_nlink check removed (the journal's day files are read and opened for append whatever their link count) | RUN | tests/safebox/gate/test_journal.py::test_foreign_entries_symlinks_and_hard_links_are_refused; tests/hardening/h5/test_gate_kills.py::test_the_child_run_is_rooted_at_the_project | KILLED |
-| GATE-SI5-NEW-PREAUTH-READ | GATE-SI5-NEW | one queued byte consumed before authenticating an unknown kernel peer | RUN | tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1000]; tests/hardening/h5/test_gate_kills.py::test_the_child_run_is_rooted_at_the_project | KILLED |
-| GATE-SI5-NEW-KERNEL-PID-FABRICATED | GATE-SI5-NEW | fabricated PID returned instead of the actual sender PID | RUN | tests/safebox/gate/test_admission.py::test_actual_kernel_uid_pid_and_admission_reads_zero_bytes; tests/hardening/h5/test_gate_kills.py::test_the_child_run_is_rooted_at_the_project | KILLED |
-| GATE-SI5-NEW-PREQUOTA-READ | GATE-SI5-NEW | seventh core connection consumes data before quota refusal | RUN | tests/safebox/gate/test_admission.py::test_core_quota_refuses_before_read_and_release_allows_next_connection; tests/hardening/h5/test_gate_kills.py::test_the_child_run_is_rooted_at_the_project | KILLED |
-| GATE-SI5-NEW-REFUSED-SOCKET-NOT-CLOSED | GATE-SI5-NEW | refusal leaks the accepted descriptor | RUN | tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1000]; tests/hardening/h5/test_gate_kills.py::test_the_child_run_is_rooted_at_the_project | KILLED |
-| GATE-SI5-NEW-LEASE-QUOTA-NOT-RELEASED | GATE-SI5-NEW | closing an admitted connection does not return its quota slot | RUN | tests/safebox/gate/test_admission.py::test_actual_kernel_uid_pid_and_admission_reads_zero_bytes; tests/hardening/h5/test_gate_kills.py::test_the_child_run_is_rooted_at_the_project | KILLED |
-| GATE-SI5-NEW-FRAME-FAILURE-LEASE-NOT-CLOSED | GATE-SI5-NEW | invalid frame raises FrameError but does not close or release the lease (read_write) | RUN | tests/safebox/gate/test_conn.py::test_invalid_body_closes_native_connection_and_releases_slot; tests/hardening/h5/test_gate_kills.py::test_the_child_run_is_rooted_at_the_project | KILLED |
-| GATE-SI5-NEW-NONCORE-WRITE-VERB-ACCEPTED | GATE-SI5-NEW | portal uid 1002 permitted gate.write | RUN | tests/safebox/gate/test_conn.py::test_allowed_noncore_peer_cannot_use_write_and_reads_zero_bytes; tests/hardening/h5/test_gate_kills.py::test_the_child_run_is_rooted_at_the_project | KILLED |
-| GATE-SI5-NEW-OVERSIZE-BODY-READ-BEFORE-REFUSAL | GATE-SI5-NEW | pre-body length check removed | RUN | tests/safebox/gate/test_conn.py::test_oversize_prefix_refuses_before_reading_or_allocating_body[65537]; tests/hardening/h5/test_gate_kills.py::test_the_child_run_is_rooted_at_the_project | KILLED |
-| GATE-SI5-NEW-NEXT-FRAME-PREFETCH | GATE-SI5-NEW | one byte of the next frame consumed | RUN | tests/safebox/gate/test_conn.py::test_split_prefix_and_two_frames_never_prefetch_the_next_frame; tests/hardening/h5/test_gate_kills.py::test_the_child_run_is_rooted_at_the_project | KILLED |
-| GATE-SI5-NEW-BOOL-VERSION-ACCEPTED | GATE-SI5-NEW | boolean version accepted as 1 | RUN | tests/safebox/gate/test_conn.py::test_valid_golden_payload_cannot_authorize_other_outer_metadata[bool-version]; tests/hardening/h5/test_gate_kills.py::test_the_child_run_is_rooted_at_the_project | KILLED |
-| GATE-SI5-NEW-UNKNOWN-VERSION-ACCEPTED | GATE-SI5-NEW | v2 outer version accepted | RUN | tests/safebox/gate/test_conn.py::test_valid_golden_payload_cannot_authorize_other_outer_metadata[unknown-version]; tests/hardening/h5/test_gate_kills.py::test_the_child_run_is_rooted_at_the_project | KILLED |
-| GATE-SI5-NEW-OUTER-PEER-FIELDS-IGNORED | GATE-SI5-NEW | caller peer metadata in the outer body ignored instead of refused | RUN | tests/safebox/gate/test_conn.py::test_valid_golden_payload_cannot_authorize_other_outer_metadata[outer-peer]; tests/hardening/h5/test_gate_kills.py::test_the_child_run_is_rooted_at_the_project | KILLED |
-| GATE-SI5-NEW-NONCANONICAL-FRAME-ACCEPTED | GATE-SI5-NEW | non-canonical (leading whitespace) frame accepted | RUN | tests/safebox/gate/test_conn.py::test_outer_and_payload_bytes_must_be_canonical; tests/hardening/h5/test_gate_kills.py::test_the_child_run_is_rooted_at_the_project | KILLED |
-| GATE-SI5-NEW-PEER-POLICY-MUTABLE | GATE-SI5-NEW | mutable peer map exposed | RUN | tests/safebox/gate/test_peers.py::test_policy_is_an_immutable_copy_of_data; tests/hardening/h5/test_gate_kills.py::test_the_child_run_is_rooted_at_the_project | KILLED |
-| GATE-SI5-NEW-UNSUPPORTED-PA-MODE-FALLBACK | GATE-SI5-NEW | an unsupported peer-authentication mode falls back to uid | RUN | tests/safebox/gate/test_admission.py::test_unsupported_modes_are_refused_without_a_fallback[PA-2]; tests/hardening/h5/test_gate_kills.py::test_the_child_run_is_rooted_at_the_project | KILLED |
-| GATE-SI5-NEW-CANCELLATION-LEASE-NOT-CLOSED | GATE-SI5-NEW | cancellation path leaks its quota slot | RUN | tests/safebox/gate/test_admission.py::test_context_error_releases_exactly_one_slot[CancelledError]; tests/hardening/h5/test_gate_kills.py::test_the_child_run_is_rooted_at_the_project | KILLED |
-| GATE-H1FIX-01 | GATE-H1FIX | gate replay without the journal check sends twice (H1-D1 fix reverted: placement_used always False) | RUN | tests/safebox/gate/test_h1_replay_rate.py::test_a_placement_whose_id_may_have_left_is_refused_with_zero_bytes; tests/hardening/h5/test_gate_kills.py::test_the_child_run_is_rooted_at_the_project | KILLED |
-| GATE-H1FIX-02 | GATE-H1FIX | standing id placed again without the refusal check (placement_refused always True) | RUN | tests/safebox/gate/test_h1_replay_rate.py::test_a_move_admits_only_the_refusal_the_journal_holds; tests/hardening/h5/test_gate_kills.py::test_the_child_run_is_rooted_at_the_project | KILLED |
-| GATE-H1FIX-03 | GATE-H1FIX | -2021 refusal placed again without the pinned two-stops refusal | RUN | tests/safebox/gate/test_h1_replay_rate.py::test_a_move_never_places_again_after_any_other_refusal; tests/hardening/h5/test_gate_kills.py::test_the_child_run_is_rooted_at_the_project | KILLED |
-| GATE-H1FIX-04 | GATE-H1FIX | refused re-placement placed a third time (no once guard) | RUN | tests/safebox/gate/test_h1_replay_rate.py::test_the_re_placement_is_admitted_once_even_when_refused_alike; tests/hardening/h5/test_gate_kills.py::test_the_child_run_is_rooted_at_the_project | KILLED |
-| GATE-H1FIX-05 | GATE-H1FIX | concurrent replay sent twice without the claim | RUN | tests/safebox/gate/test_h1_replay_rate.py::test_a_concurrent_placement_of_the_same_id_is_refused_before_anything; tests/safebox/gate/test_h1_replay_rate.py::test_racing_placements_of_one_id_send_exactly_once; tests/hardening/h5/test_gate_kills.py::test_the_child_run_is_rooted_at_the_project | KILLED |
-| GATE-H1FIX-06 | GATE-H1FIX | check-then-charge lets a fourth cancel through (H1-D2: the held cancel count is never held) | RUN | tests/safebox/gate/test_h1_replay_rate.py::test_a_cancel_racing_the_third_is_refused_rate_with_zero_bytes; tests/safebox/gate/test_h1_replay_rate.py::test_racing_cancels_of_one_id_pass_the_cap_exactly_three_times; tests/hardening/h5/test_gate_kills.py::test_the_child_run_is_rooted_at_the_project | KILLED |
-| GATE-H1FIX-07 | GATE-H1FIX | check-then-charge overdraws the ORDERS share (H1-D2: no bucket share is held) | RUN | tests/safebox/gate/test_h1_replay_rate.py::test_two_placements_racing_for_the_last_orders_slot_send_once; tests/hardening/h5/test_gate_kills.py::test_the_child_run_is_rooted_at_the_project | KILLED |
-| GATE-H1FIX-08 | GATE-H1FIX | check-then-charge lets a racer take a held slot (G13's check does not see the held share) | RUN | tests/safebox/gate/test_h1_replay_rate.py::test_a_reservation_held_past_its_bucket_window_still_owns_its_slot; tests/hardening/h5/test_gate_kills.py::test_the_child_run_is_rooted_at_the_project | KILLED |
-| GATE-H1FIX-09 | GATE-H1FIX | weight check-then-charge overdraws a lane (WeightBook holds nothing) | RUN | tests/safebox/gate/test_h1_weight_read.py::test_two_writes_racing_for_the_last_weight_of_a_lane_send_once; tests/hardening/h5/test_gate_kills.py::test_the_child_run_is_rooted_at_the_project | KILLED |
-| GATE-H1FIX-10 | GATE-H1FIX | weight check-then-charge overdraws core with reads (G18's decision does not see the held weight) | RUN | tests/safebox/gate/test_h1_weight_read.py::test_two_reads_racing_for_the_last_core_weight_send_once; tests/hardening/h5/test_gate_kills.py::test_the_child_run_is_rooted_at_the_project | KILLED |
-| GATE-H1FIX-11 | GATE-H1FIX | held weight inside the header max overdraws core (writes) | RUN | tests/safebox/gate/test_h1_weight_read.py::test_two_writes_racing_for_the_last_core_weight_under_the_header_send_once; tests/hardening/h5/test_gate_kills.py::test_the_child_run_is_rooted_at_the_project | KILLED |
-| GATE-H1FIX-12 | GATE-H1FIX | held weight inside the header max overdraws core (reads) | RUN | tests/safebox/gate/test_h1_weight_read.py::test_two_reads_racing_for_the_last_core_weight_send_once[True]; tests/hardening/h5/test_gate_kills.py::test_the_child_run_is_rooted_at_the_project | KILLED |
-| GATE-H1FIX-13 | GATE-H1FIX | read signed without the signer-name check (SIGNER_PARAMS empty) | RUN | tests/safebox/gate/test_h1_weight_read.py::test_a_read_param_the_signer_adds_is_refused_before_building_or_signing; tests/hardening/h5/test_gate_kills.py::test_the_child_run_is_rooted_at_the_project | KILLED |
+| GATE-SI5-34 | GATE-SI5 | CORE_REDUCE continuing after a 429 | RUN | tests/safebox/gate/test_gate_write.py::test_a_429_answer_pauses_core_and_its_cancels_never_reduce_only_placements; tests/safebox/gate/test_weight.py::test_after_a_429_core_lanes_pause_and_backstops_continue | KILLED |
+| GATE-SI5-35 | GATE-SI5 | core's zero-weight reduce-only closes held after a 429 (core's reduce-only placements made refusable by G18) | RUN | tests/safebox/gate/test_gate_write.py::test_a_429_answer_pauses_core_and_its_cancels_never_reduce_only_placements | KILLED |
+| GATE-SI5-36 | GATE-SI5 | CANCEL_TERMINAL removed (QR2-10, PC2-01) | RUN | tests/safebox/gate/test_weight.py::test_cancel_terminal_states; tests/safebox/gate/test_gate_write.py::test_cancel_unknown_terminal_rate_and_unknown_outcomes | KILLED |
+| GATE-SI5-37 | GATE-SI5 | O_NOFOLLOW removed (the journal's day file opened through a symlink) | RUN | tests/safebox/gate/test_journal.py::test_a_symlink_planted_at_the_next_day_is_refused_at_rollover | KILLED |
+| GATE-SI5-38 | GATE-SI5 | the st_nlink check removed (the journal's day files are read and opened for append whatever their link count) | RUN | tests/safebox/gate/test_journal.py::test_foreign_entries_symlinks_and_hard_links_are_refused | KILLED |
+| GATE-SI5-NEW-PREAUTH-READ | GATE-SI5-NEW | one queued byte consumed before authenticating an unknown kernel peer | RUN | tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1000] | KILLED |
+| GATE-SI5-NEW-KERNEL-PID-FABRICATED | GATE-SI5-NEW | fabricated PID returned instead of the actual sender PID | RUN | tests/safebox/gate/test_admission.py::test_actual_kernel_uid_pid_and_admission_reads_zero_bytes | KILLED |
+| GATE-SI5-NEW-PREQUOTA-READ | GATE-SI5-NEW | seventh core connection consumes data before quota refusal | RUN | tests/safebox/gate/test_admission.py::test_core_quota_refuses_before_read_and_release_allows_next_connection | KILLED |
+| GATE-SI5-NEW-REFUSED-SOCKET-NOT-CLOSED | GATE-SI5-NEW | refusal leaks the accepted descriptor | RUN | tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1000] | KILLED |
+| GATE-SI5-NEW-LEASE-QUOTA-NOT-RELEASED | GATE-SI5-NEW | closing an admitted connection does not return its quota slot | RUN | tests/safebox/gate/test_admission.py::test_actual_kernel_uid_pid_and_admission_reads_zero_bytes | KILLED |
+| GATE-SI5-NEW-FRAME-FAILURE-LEASE-NOT-CLOSED | GATE-SI5-NEW | invalid frame raises FrameError but does not close or release the lease (read_write) | RUN | tests/safebox/gate/test_conn.py::test_invalid_body_closes_native_connection_and_releases_slot | KILLED |
+| GATE-SI5-NEW-NONCORE-WRITE-VERB-ACCEPTED | GATE-SI5-NEW | portal uid 1002 permitted gate.write | RUN | tests/safebox/gate/test_conn.py::test_allowed_noncore_peer_cannot_use_write_and_reads_zero_bytes | KILLED |
+| GATE-SI5-NEW-OVERSIZE-BODY-READ-BEFORE-REFUSAL | GATE-SI5-NEW | pre-body length check removed | RUN | tests/safebox/gate/test_conn.py::test_oversize_prefix_refuses_before_reading_or_allocating_body[65537] | KILLED |
+| GATE-SI5-NEW-NEXT-FRAME-PREFETCH | GATE-SI5-NEW | one byte of the next frame consumed | RUN | tests/safebox/gate/test_conn.py::test_split_prefix_and_two_frames_never_prefetch_the_next_frame | KILLED |
+| GATE-SI5-NEW-BOOL-VERSION-ACCEPTED | GATE-SI5-NEW | boolean version accepted as 1 | RUN | tests/safebox/gate/test_conn.py::test_valid_golden_payload_cannot_authorize_other_outer_metadata[bool-version] | KILLED |
+| GATE-SI5-NEW-UNKNOWN-VERSION-ACCEPTED | GATE-SI5-NEW | v2 outer version accepted | RUN | tests/safebox/gate/test_conn.py::test_valid_golden_payload_cannot_authorize_other_outer_metadata[unknown-version] | KILLED |
+| GATE-SI5-NEW-OUTER-PEER-FIELDS-IGNORED | GATE-SI5-NEW | caller peer metadata in the outer body ignored instead of refused | RUN | tests/safebox/gate/test_conn.py::test_valid_golden_payload_cannot_authorize_other_outer_metadata[outer-peer] | KILLED |
+| GATE-SI5-NEW-NONCANONICAL-FRAME-ACCEPTED | GATE-SI5-NEW | non-canonical (leading whitespace) frame accepted | RUN | tests/safebox/gate/test_conn.py::test_outer_and_payload_bytes_must_be_canonical | KILLED |
+| GATE-SI5-NEW-PEER-POLICY-MUTABLE | GATE-SI5-NEW | mutable peer map exposed | RUN | tests/safebox/gate/test_peers.py::test_policy_is_an_immutable_copy_of_data | KILLED |
+| GATE-SI5-NEW-UNSUPPORTED-PA-MODE-FALLBACK | GATE-SI5-NEW | an unsupported peer-authentication mode falls back to uid | RUN | tests/safebox/gate/test_admission.py::test_unsupported_modes_are_refused_without_a_fallback[PA-2] | KILLED |
+| GATE-SI5-NEW-CANCELLATION-LEASE-NOT-CLOSED | GATE-SI5-NEW | cancellation path leaks its quota slot | RUN | tests/safebox/gate/test_admission.py::test_context_error_releases_exactly_one_slot[CancelledError] | KILLED |
+| GATE-H1FIX-01 | GATE-H1FIX | gate replay without the journal check sends twice (H1-D1 fix reverted: placement_used always False) | RUN | tests/safebox/gate/test_h1_replay_rate.py::test_a_placement_whose_id_may_have_left_is_refused_with_zero_bytes | KILLED |
+| GATE-H1FIX-02 | GATE-H1FIX | standing id placed again without the refusal check (placement_refused always True) | RUN | tests/safebox/gate/test_h1_replay_rate.py::test_a_move_admits_only_the_refusal_the_journal_holds | KILLED |
+| GATE-H1FIX-03 | GATE-H1FIX | -2021 refusal placed again without the pinned two-stops refusal | RUN | tests/safebox/gate/test_h1_replay_rate.py::test_a_move_never_places_again_after_any_other_refusal | KILLED |
+| GATE-H1FIX-04 | GATE-H1FIX | refused re-placement placed a third time (no once guard) | RUN | tests/safebox/gate/test_h1_replay_rate.py::test_the_re_placement_is_admitted_once_even_when_refused_alike | KILLED |
+| GATE-H1FIX-05 | GATE-H1FIX | concurrent replay sent twice without the claim | RUN | tests/safebox/gate/test_h1_replay_rate.py::test_a_concurrent_placement_of_the_same_id_is_refused_before_anything; tests/safebox/gate/test_h1_replay_rate.py::test_racing_placements_of_one_id_send_exactly_once | KILLED |
+| GATE-H1FIX-06 | GATE-H1FIX | check-then-charge lets a fourth cancel through (H1-D2: the held cancel count is never held) | RUN | tests/safebox/gate/test_h1_replay_rate.py::test_a_cancel_racing_the_third_is_refused_rate_with_zero_bytes; tests/safebox/gate/test_h1_replay_rate.py::test_racing_cancels_of_one_id_pass_the_cap_exactly_three_times | KILLED |
+| GATE-H1FIX-07 | GATE-H1FIX | check-then-charge overdraws the ORDERS share (H1-D2: no bucket share is held) | RUN | tests/safebox/gate/test_h1_replay_rate.py::test_two_placements_racing_for_the_last_orders_slot_send_once | KILLED |
+| GATE-H1FIX-08 | GATE-H1FIX | check-then-charge lets a racer take a held slot (G13's check does not see the held share) | RUN | tests/safebox/gate/test_h1_replay_rate.py::test_a_reservation_held_past_its_bucket_window_still_owns_its_slot | KILLED |
+| GATE-H1FIX-09 | GATE-H1FIX | weight check-then-charge overdraws a lane (WeightBook holds nothing) | RUN | tests/safebox/gate/test_h1_weight_read.py::test_two_writes_racing_for_the_last_weight_of_a_lane_send_once | KILLED |
+| GATE-H1FIX-10 | GATE-H1FIX | weight check-then-charge overdraws core with reads (G18's decision does not see the held weight) | RUN | tests/safebox/gate/test_h1_weight_read.py::test_two_reads_racing_for_the_last_core_weight_send_once | KILLED |
+| GATE-H1FIX-11 | GATE-H1FIX | held weight inside the header max overdraws core (writes) | RUN | tests/safebox/gate/test_h1_weight_read.py::test_two_writes_racing_for_the_last_core_weight_under_the_header_send_once | KILLED |
+| GATE-H1FIX-12 | GATE-H1FIX | held weight inside the header max overdraws core (reads) | RUN | tests/safebox/gate/test_h1_weight_read.py::test_two_reads_racing_for_the_last_core_weight_send_once[True] | KILLED |
+| GATE-H1FIX-13 | GATE-H1FIX | read signed without the signer-name check (SIGNER_PARAMS empty) | RUN | tests/safebox/gate/test_h1_weight_read.py::test_a_read_param_the_signer_adds_is_refused_before_building_or_signing | KILLED |
 | GATE-SI6-01 | GATE-HSI7 | a deposit counted as PnL | UNKNOWN | - | UNKNOWN (informative SI6-SI8 row of si-design HSI7; not run by P5 H5) |
 | GATE-SI6-02 | GATE-HSI7 | B1 opening a position | UNKNOWN | - | UNKNOWN (informative SI6-SI8 row of si-design HSI7; not run by P5 H5) |
 | GATE-SI6-03 | GATE-HSI7 | B1 waits for a second read or 30 s | UNKNOWN | - | UNKNOWN (informative SI6-SI8 row of si-design HSI7; not run by P5 H5) |
@@ -416,28 +507,28 @@ explicitly NEW fault(s) (never claimed equivalent); SURVIVED-open / ZERO_CREDIT-
 
 | id | group | fault | kind | killing test id | result |
 |---|---|---|---|---|---|
-| M5-01 | M5 | test-strategy row not retained (P5 PLAN names M5-01 for E11 without a payload) | UNKNOWN | - | UNKNOWN+NEW (NEW-M5-01-CF01) |
+| M5-01 | M5 | test-strategy row not retained (P5 PLAN names M5-01 for E11 without a payload) | UNKNOWN | - | UNKNOWN+NEW (NEW-E11-CF-01) |
 | M5-13 | M5 | WRITE phase classed NOT_SENT (partly written bytes declared definitely unsent) | RUN | tests/unit/execution/test_write_outcome.py::test_transport_fault_is_not_a_read_retry | KILLED |
 
 ### rows/protect.json
 
 | id | group | fault | kind | killing test id | result |
 |---|---|---|---|---|---|
-| M5-28 | M5 | the stop is placed before the first fill or not at all (first fill records the cover but never places the stop) | RUN | tests/unit/execution/test_protection.py::test_first_fill_places_one_pinned_whole_position_stop_and_verifies | KILLED |
-| M5-29 | M5 | the stop uses CONTRACT_PRICE (plan_protection builds the stop with workingType CONTRACT_PRICE) | RUN | tests/unit/execution/test_protection.py::test_first_fill_places_one_pinned_whole_position_stop_and_verifies | KILLED |
-| M5-30 | M5 | a second blind stop after a repeated protect (an existing cover places another stop instead of verifying) | RUN | tests/unit/execution/test_protection.py::test_repeat_protect_verifies_and_never_sends_a_second_blind_stop | KILLED |
-| M5-32 | M5 | no reduce-only close at the deadline when the stop is never verified (RC-FT07: an EMERGENCY close of a never-verified trade only marks MISSING) | RUN | tests/unit/execution/test_protection.py::test_rc_ft07_stop_never_placed_closes_reduce_only_at_the_deadline | KILLED |
-| M5-33 | M5 | a vanished stop is not re-placed inside the deadline (RC-FT08: a MISSING join inside the deadline places nothing) | RUN | tests/unit/execution/test_protection.py::test_rc_ft08_vanished_stop_is_replaced_inside_the_deadline | KILLED |
-| M5-35 | M5 | a grown position keeps the short quantity cover (RC-FT06: a new entry fill is never verified or resized) | RUN | tests/unit/execution/test_protection.py::test_rc_ft06_grown_position_resizes_the_quantity_cover_inside_the_deadline | KILLED |
-| M5-36 | M5 | the backstop closes without the hold (protect.backstop.breach_hold_s ignored) | RUN | tests/unit/execution/test_protection.py::test_backstop_needs_the_hold_and_no_algo_progress | KILLED |
-| M5-37 | M5 | a looser stop is applied under REFUSE (the desk's EX-50 loosening refusal removed) | RUN | tests/unit/execution/test_protection.py::test_looser_stop_is_refused_under_refuse_and_nothing_is_sent | KILLED |
-| M5-38 | M5 | a move cancels the old stop before the new one verifies (the move can leave no stop) | RUN | tests/unit/execution/test_protection.py::test_replace_campaign_tighter_stops_are_placed_verified_then_the_old_canceled; tests/unit/execution/test_protection_closes.py::test_failed_new_stop_of_a_coexistence_move_keeps_the_old_stop_and_closes_nothing | KILLED |
-| M5-39 | M5 | the emergency close is not a safety exit (submitted with safety_exit false) | RUN | tests/unit/execution/test_protection.py::test_rc_ft07_stop_never_placed_closes_reduce_only_at_the_deadline | KILLED |
-| M5-40 | M5 | a cancel touches a foreign order (the flat cleanup cancels every working order of the symbol by its id, ownership ignored) | RUN | tests/unit/execution/test_protection.py::test_flat_cancels_only_our_own_leftovers_by_client_id; tests/hardening/h5/test_protect_kills.py::test_flat_cleanup_never_cancels_a_foreign_working_order | KILLED |
-| M5-64 | M5 | take-profit not GTC LIMIT under REDUCE_ONLY_LIMIT (the reduce-only LIMIT take-profit is sent IOC) | RUN | tests/unit/execution/test_protection.py::test_take_profit_is_reduce_only_gtc_limit_or_reduce_only_algo | KILLED |
-| M5-65 | M5 | a trailing callbackRate outside 0.1..10 is sent (only a positive rate is required) | RUN | tests/unit/execution/test_protection.py::test_trailing_callback_rate_outside_the_documented_range_is_refused | KILLED |
-| M5-66 | M5 | a whole-position refusal (-4137/-4138) is not followed by the quantity cover (the refusal is never persisted) | RUN | tests/unit/execution/test_protection.py::test_rc_ft06_grown_position_resizes_the_quantity_cover_inside_the_deadline; tests/hardening/h5/test_protect_kills.py::test_a_4137_whole_position_refusal_is_followed_by_the_quantity_cover | KILLED |
-| M5-67 | M5 | the deadline moves with each (re)placement or fallback (the trade's protection deadline is re-armed from now) | RUN | tests/unit/execution/test_protection.py::test_rc_ft07_stop_never_placed_closes_reduce_only_at_the_deadline | KILLED |
+| M5-28 | M5-ADOPTED | the stop is placed before the first fill or not at all (first fill records the cover but never places the stop) | RUN | tests/unit/execution/test_protection.py::test_first_fill_places_one_pinned_whole_position_stop_and_verifies | KILLED (owner-adopted payload; ROOT disposition open) |
+| M5-29 | M5-ADOPTED | the stop uses CONTRACT_PRICE (plan_protection builds the stop with workingType CONTRACT_PRICE) | RUN | tests/unit/execution/test_protection.py::test_first_fill_places_one_pinned_whole_position_stop_and_verifies | KILLED (owner-adopted payload; ROOT disposition open) |
+| M5-30 | M5-ADOPTED | a second blind stop after a repeated protect (an existing cover places another stop instead of verifying) | RUN | tests/unit/execution/test_protection.py::test_repeat_protect_verifies_and_never_sends_a_second_blind_stop | KILLED (owner-adopted payload; ROOT disposition open) |
+| M5-32 | M5-ADOPTED | no reduce-only close at the deadline when the stop is never verified (RC-FT07: an EMERGENCY close of a never-verified trade only marks MISSING) | RUN | tests/unit/execution/test_protection.py::test_rc_ft07_stop_never_placed_closes_reduce_only_at_the_deadline | KILLED (owner-adopted payload; ROOT disposition open) |
+| M5-33 | M5-ADOPTED | a vanished stop is not re-placed inside the deadline (RC-FT08: a MISSING join inside the deadline places nothing) | RUN | tests/unit/execution/test_protection.py::test_rc_ft08_vanished_stop_is_replaced_inside_the_deadline | KILLED (owner-adopted payload; ROOT disposition open) |
+| M5-35 | M5-ADOPTED | a grown position keeps the short quantity cover (RC-FT06: a new entry fill is never verified or resized) | RUN | tests/unit/execution/test_protection.py::test_rc_ft06_grown_position_resizes_the_quantity_cover_inside_the_deadline | KILLED (owner-adopted payload; ROOT disposition open) |
+| M5-36 | M5-ADOPTED | the backstop closes without the hold (protect.backstop.breach_hold_s ignored) | RUN | tests/unit/execution/test_protection.py::test_backstop_needs_the_hold_and_no_algo_progress | KILLED (owner-adopted payload; ROOT disposition open) |
+| M5-37 | M5-ADOPTED | a looser stop is applied under REFUSE (the desk's EX-50 loosening refusal removed) | RUN | tests/unit/execution/test_protection.py::test_looser_stop_is_refused_under_refuse_and_nothing_is_sent | KILLED (owner-adopted payload; ROOT disposition open) |
+| M5-38 | M5-ADOPTED | a move cancels the old stop before the new one verifies (the move can leave no stop) | RUN | tests/unit/execution/test_protection.py::test_replace_campaign_tighter_stops_are_placed_verified_then_the_old_canceled; tests/unit/execution/test_protection_closes.py::test_failed_new_stop_of_a_coexistence_move_keeps_the_old_stop_and_closes_nothing | KILLED (owner-adopted payload; ROOT disposition open) |
+| M5-39 | M5-ADOPTED | the emergency close is not a safety exit (submitted with safety_exit false) | RUN | tests/unit/execution/test_protection.py::test_rc_ft07_stop_never_placed_closes_reduce_only_at_the_deadline | KILLED (owner-adopted payload; ROOT disposition open) |
+| M5-40 | M5-ADOPTED | a cancel touches a foreign order (the flat cleanup cancels every working order of the symbol by its id, ownership ignored) | RUN | tests/unit/execution/test_protection.py::test_flat_cancels_only_our_own_leftovers_by_client_id; tests/hardening/h5/test_protect_kills.py::test_flat_cleanup_never_cancels_a_foreign_working_order | KILLED (owner-adopted payload; ROOT disposition open) |
+| M5-64 | M5-ADOPTED | take-profit not GTC LIMIT under REDUCE_ONLY_LIMIT (the reduce-only LIMIT take-profit is sent IOC) | RUN | tests/unit/execution/test_protection.py::test_take_profit_is_reduce_only_gtc_limit_or_reduce_only_algo | KILLED (owner-adopted payload; ROOT disposition open) |
+| M5-65 | M5-ADOPTED | a trailing callbackRate outside 0.1..10 is sent (only a positive rate is required) | RUN | tests/unit/execution/test_protection.py::test_trailing_callback_rate_outside_the_documented_range_is_refused | KILLED (owner-adopted payload; ROOT disposition open) |
+| M5-66 | M5-ADOPTED | a whole-position refusal (-4137/-4138) is not followed by the quantity cover (the refusal is never persisted) | RUN | tests/unit/execution/test_protection.py::test_rc_ft06_grown_position_resizes_the_quantity_cover_inside_the_deadline; tests/hardening/h5/test_protect_kills.py::test_a_4137_whole_position_refusal_is_followed_by_the_quantity_cover | KILLED (owner-adopted payload; ROOT disposition open) |
+| M5-67 | M5-ADOPTED | the deadline moves with each (re)placement or fallback (the trade's protection deadline is re-armed from now) | RUN | tests/unit/execution/test_protection.py::test_rc_ft07_stop_never_placed_closes_reduce_only_at_the_deadline | KILLED (owner-adopted payload; ROOT disposition open) |
 | M5-81 | M5 | Guard imports trader.risk (an import of the risk package added to guard.py) | RUN | tests/unit/execution/test_guard_jobs.py::test_protective_modules_never_import_risk_or_the_engine_composition[guard.py]; tests/hardening/h5/test_protect_kills.py::test_importing_the_guard_loads_no_trader_risk_module | KILLED |
 | E12R-P02 | E12R | emergency in-flight guard disabled: a whole-close request while a close is in flight sends a new close | RUN | tests/unit/execution/test_protection_closes.py::test_kill_breach_backstop_and_reduce_never_add_a_close_while_one_is_in_flight | KILLED |
 | E12R-P03 | E12R | close side-mismatch refusal removed: a close is sent against a position of the other side | RUN | tests/hardening/h5/test_protect_kills.py::test_a_close_is_never_sent_against_a_position_of_the_other_side | KILLED |
@@ -453,24 +544,24 @@ explicitly NEW fault(s) (never claimed equivalent); SURVIVED-open / ZERO_CREDIT-
 | E12R-S03 | E12R | multi-assets (asset) mode is not checked before a settings write | RUN | tests/hardening/h5/test_protect_kills.py::test_multi_assets_mode_refuses_the_entry_and_nothing_is_written | KILLED |
 | E12R-E01 | E12R | the system path accepts a non-reducing placement | RUN | tests/unit/execution/test_protection_closes.py::test_system_path_refuses_a_non_reducing_placement | KILLED |
 | E12R-E02 | E12R | the system path skips the clock-uncertainty refusal (K3) | RUN | tests/unit/execution/test_protection_closes.py::test_system_path_refuses_clock_uncertainty_beyond_the_bound | KILLED |
-| M5-56 | M5 | test-strategy row not retained (P5 PLAN names M5-56 for E16 without a payload) | UNKNOWN | - | UNKNOWN+NEW (NEW-M5-56-CF01) |
-| M5-57 | M5 | test-strategy row not retained (P5 PLAN names M5-57 for E16 without a payload) | UNKNOWN | - | UNKNOWN+NEW (NEW-M5-57-CF01) |
-| M5-58 | M5 | test-strategy row not retained (P5 PLAN names M5-58 for E16 without a payload) | UNKNOWN | - | UNKNOWN+NEW (NEW-M5-58-CF01) |
-| M5-59 | M5 | test-strategy row not retained (P5 PLAN names M5-59 for E16 without a payload) | UNKNOWN | - | UNKNOWN+NEW (NEW-M5-59-CF01) |
-| M5-61 | M5 | test-strategy row not retained (P5 PLAN names M5-61 for E16 without a payload) | UNKNOWN | - | UNKNOWN+NEW (NEW-M5-61-CF01) |
-| M5-62 | M5 | test-strategy row not retained (P5 PLAN names M5-62 for E16 without a payload) | UNKNOWN | - | UNKNOWN+NEW (NEW-M5-62-CF01) |
-| M5-63 | M5 | test-strategy row not retained (P5 PLAN names M5-63 for E16 without a payload) | UNKNOWN | - | UNKNOWN+NEW (NEW-M5-63-CF01) |
-| NEW-M5-56-CF01 | NEW-E16 | breaks PLAN.md:1644 (LiveGate 4.2 (2)): the AUTHORIZED condition no longer needs GuardFacts.live_on | RUN | tests/unit/control/test_live_gate.py::test_each_part_of_a_composite_condition_is_required | KILLED |
-| NEW-M5-57-CF01 | NEW-E16 | breaks PLAN.md:1652 (the lva_ binds the package hash): a press with a stale package hash is accepted | RUN | tests/unit/control/test_authority.py::test_a_press_needs_the_fresh_package_hash_and_the_bound_ceilings | KILLED |
-| NEW-M5-58-CF01 | NEW-E16 | breaks PLAN.md:1652 (the audit row is written first): GO LIVE grants before its audit row | RUN | tests/unit/control/test_authority.py::test_an_unwritable_audit_grants_nothing | KILLED |
-| NEW-M5-59-CF01 | NEW-E16 | breaks PLAN.md:1653 (voided by an account or key change): a venue void keeps that venue's vau_ | RUN | tests/unit/control/test_authority.py::test_c12_an_account_or_key_change_voids_only_that_venue | KILLED |
-| NEW-M5-61-CF01 | NEW-E16 | breaks PLAN.md:1650 (withdrawal permission from a FRESH apiRestrictions read): a read older than the page is trusted | RUN | tests/unit/control/test_golive_package.py::test_a_permission_read_older_than_the_page_is_not_fresh | KILLED |
-| NEW-M5-62-CF01 | NEW-E16 | breaks PLAN.md:1659 (if core holds the lock, emergency mode refuses and points to core.sock): it runs anyway | RUN | tests/unit/control/test_emergency_mode.py::test_core_holding_the_lock_is_refused_with_a_pointer_to_core_sock | KILLED |
-| NEW-M5-63-CF01 | NEW-E16 | breaks PLAN.md:1655 (STOP LIVE: immediate): STOP LIVE voids for another reason and sets no stop flag | RUN | tests/unit/control/test_actions.py::test_stop_live_is_immediate_cancels_live_entries_halts_sbox_and_audits | KILLED |
+| M5-56 | M5 | test-strategy row not retained (P5 PLAN names M5-56 for E16 without a payload) | UNKNOWN | - | UNKNOWN+NEW (NEW-E16-CF-01) |
+| M5-57 | M5 | test-strategy row not retained (P5 PLAN names M5-57 for E16 without a payload) | UNKNOWN | - | UNKNOWN+NEW (NEW-E16-CF-02) |
+| M5-58 | M5 | test-strategy row not retained (P5 PLAN names M5-58 for E16 without a payload) | UNKNOWN | - | UNKNOWN+NEW (NEW-E16-CF-03) |
+| M5-59 | M5 | test-strategy row not retained (P5 PLAN names M5-59 for E16 without a payload) | UNKNOWN | - | UNKNOWN+NEW (NEW-E16-CF-04) |
+| M5-61 | M5 | test-strategy row not retained (P5 PLAN names M5-61 for E16 without a payload) | UNKNOWN | - | UNKNOWN+NEW (NEW-E16-CF-05) |
+| M5-62 | M5 | test-strategy row not retained (P5 PLAN names M5-62 for E16 without a payload) | UNKNOWN | - | UNKNOWN+NEW (NEW-E16-CF-06) |
+| M5-63 | M5 | test-strategy row not retained (P5 PLAN names M5-63 for E16 without a payload) | UNKNOWN | - | UNKNOWN+NEW (NEW-E16-CF-07) |
+| NEW-E16-CF-01 | E16-NEW | breaks PLAN.md:1644 (LiveGate 4.2 (2)): the AUTHORIZED condition no longer needs GuardFacts.live_on | RUN | tests/unit/control/test_live_gate.py::test_each_part_of_a_composite_condition_is_required | KILLED |
+| NEW-E16-CF-02 | E16-NEW | breaks PLAN.md:1652 (the lva_ binds the package hash): a press with a stale package hash is accepted | RUN | tests/unit/control/test_authority.py::test_a_press_needs_the_fresh_package_hash_and_the_bound_ceilings | KILLED |
+| NEW-E16-CF-03 | E16-NEW | breaks PLAN.md:1652 (the audit row is written first): GO LIVE grants before its audit row | RUN | tests/unit/control/test_authority.py::test_an_unwritable_audit_grants_nothing | KILLED |
+| NEW-E16-CF-04 | E16-NEW | breaks PLAN.md:1653 (voided by an account or key change): a venue void keeps that venue's vau_ | RUN | tests/unit/control/test_authority.py::test_c12_an_account_or_key_change_voids_only_that_venue | KILLED |
+| NEW-E16-CF-05 | E16-NEW | breaks PLAN.md:1650 (withdrawal permission from a FRESH apiRestrictions read): a read older than the page is trusted | RUN | tests/unit/control/test_golive_package.py::test_a_permission_read_older_than_the_page_is_not_fresh | KILLED |
+| NEW-E16-CF-06 | E16-NEW | breaks PLAN.md:1659 (if core holds the lock, emergency mode refuses and points to core.sock): it runs anyway | RUN | tests/unit/control/test_emergency_mode.py::test_core_holding_the_lock_is_refused_with_a_pointer_to_core_sock | KILLED |
+| NEW-E16-CF-07 | E16-NEW | breaks PLAN.md:1655 (STOP LIVE: immediate): STOP LIVE voids for another reason and sets no stop flag | RUN | tests/unit/control/test_actions.py::test_stop_live_is_immediate_cancels_live_entries_halts_sbox_and_audits | KILLED |
 | E16-PACKAGE-LINE-COUNT-9 | E16 | package line count 9: a GO LIVE package of nine (or seven) lines is accepted (the exactly-eight check removed) | RUN | tests/unit/control/test_golive_package.py::test_a_ninth_line_or_a_duplicate_is_refused | KILLED |
 | E16-PHRASE-CASE-INSENSITIVE | E16 | phrase case-insensitive (the LIVE TRADING CONFIRMATION compare) | UNKNOWN | - | UNKNOWN (no target: the typed phrase was removed by the user's amendment) |
 | E16-EMERGENCY-MODE-OPENS-CORE-DB | E16 | the emergency mode opens a database (sqlite3.connect before it acts; ':memory:' stands for core.db so the run writes nothing) | RUN | tests/hardening/h5/test_protect_kills.py::test_emergency_mode_opens_no_database_while_it_runs | KILLED |
-| E16R-L3 | E16R | an unknown withdrawal permission is read as OFF by the LiveGate | RUN | tests/hardening/h5/test_protect_kills.py::test_an_unknown_withdrawal_permission_fails_the_live_gate | KILLED |
+| E16R-L3 | E16R | an unknown withdrawal permission is read as OFF by the LiveGate | EQUIVALENT | - | EQUIVALENT (under its type contract; payload kept, never run or credited) |
 | M5-60 | M5 | GO LIVE from uid 1000 in its post-AMENDMENT-5 form: the trader uid 1000 admitted to every core.sock verb (authority verbs included) | RUN | tests/unit/service/test_admin_api.py::test_a_peer_outside_the_matrix_is_refused_before_any_port; tests/unit/service/test_admin_wire.py::test_peer_may_follows_the_matrix_and_never_admits_the_trader | KILLED |
 | E17-VERB-BEYOND-LIST | E17 | a verb added beyond the pinned Phase 5 list (orders.manual.submit joins AdminVerb) | RUN | tests/unit/service/test_admin_wire.py::test_the_verb_list_is_pinned_to_4_3_as_amended | KILLED |
 | E17-CSRF-REMOVED | E17 | the CSRF check removed (portal paired-device, CSRF and Origin checks, L12) | UNKNOWN | - | UNKNOWN (no target in core until the Phase 17 portal) |
@@ -488,36 +579,37 @@ explicitly NEW fault(s) (never claimed equivalent); SURVIVED-open / ZERO_CREDIT-
 
 | id | group | fault | kind | killing test id | result |
 |---|---|---|---|---|---|
-| M5-17 | M5 | a drift row flattens a book: an unexplained position MISMATCH proposes an EMERGENCY_CLOSE | RUN | tests/unit/recon/test_recon.py::test_an_unexplained_position_drift_never_flattens; tests/unit/recon/test_compare.py::test_unexplained_position_is_frozen_and_never_automatically_protected_or_closed | KILLED |
-| M5-31 | M5 | a failed algo store read is judged MISSING (a duplicate stop) instead of UNKNOWN (RC-FT10) | RUN | tests/unit/execution/test_protection.py::test_rc_ft10_algo_store_failure_is_unknown_and_places_no_duplicate_stop | KILLED |
-| M5-45 | M5 | a failed read is treated as flat or empty: Recon captures a failed read as a complete empty read | RUN | tests/unit/recon/test_recon.py::test_a_failed_read_is_unknown_never_flat_and_nothing_is_written | KILLED |
-| M5-46 | M5 | entries resume before the recover hold: recon.net.recover_hold_s is not applied after a gap | RUN | tests/unit/recon/test_recon.py::test_rc_ft11_e5_entries_resume_only_after_stable_reads_and_the_recover_hold; tests/unit/recon/test_recon.py::test_an_inconsistent_full_read_resets_the_stable_count | KILLED |
-| M5-47 | M5 | the stream buffer is released before the FULL run (released at the OPENED hint) | RUN | tests/unit/recon/test_recon.py::test_rc_ft11_silent_stream_gap_buffers_then_full_then_release | KILLED |
-| M5-48 | M5 | a duplicated fill row is counted twice: the reconciliation model no longer refuses a repeated native trade id | RUN | tests/unit/recon/test_recon.py::test_rc_ft12_a_fill_delivered_twice_is_one_fill; tests/unit/recon/test_compare.py::test_duplicate_native_fill_ids_are_not_counted_twice | KILLED |
-| M5-49 | M5 | probes storm during an outage: the probe backoff never grows past one second | RUN | tests/unit/recon/test_recon.py::test_rc_ft13_network_down_backs_off_and_runs_full_over_the_outage; tests/unit/recon/test_recon.py::test_rc_ft14_a_ban_sends_nothing_and_throttling_stops_only_light_polls | KILLED |
-| M5-50 | M5 | an orphan entry of ours is not cancelled: the D14 orphan entry is adopted instead of cancelled by its own id | RUN | tests/hardening/h5/test_recon_kills.py::test_m5_50_an_orphan_entry_of_ours_is_cancelled_by_its_own_id_never_the_foreign | KILLED |
-| M5-51 | M5 | N13 queries are skipped before a dispatch on the symbol | RUN | tests/unit/recon/test_recon.py::test_rc_ft18_old_backup_orphan_is_cancelled_by_id_after_n13_and_foreign_is_untouched | KILLED |
-| M5-52 | M5 | a WITHDRAW does not halt (the D5 withdraw verdict voids LIVE but never halts) | RUN | tests/unit/recon/test_recon.py::test_rc_ft21_withdraw_halts_voids_live_and_protection_continues; tests/unit/recon/test_recon.py::test_rc_ft21_funding_explained_drift_is_adopted_not_halted | KILLED |
-| M5-53 | M5 | the quarantine releases before recon.absent.quarantine_s (two stable reads suffice) | RUN | tests/unit/recon/test_recon.py::test_rc_ft30_v2_the_quarantine_releases_only_after_60_s_and_two_stable_reads | KILLED |
+| M5-17 | M5-ADOPTED | a drift row flattens a book: an unexplained position MISMATCH proposes an EMERGENCY_CLOSE | RUN | tests/unit/recon/test_recon.py::test_an_unexplained_position_drift_never_flattens; tests/unit/recon/test_compare.py::test_unexplained_position_is_frozen_and_never_automatically_protected_or_closed | KILLED (owner-adopted payload; ROOT disposition open) |
+| M5-31 | M5-ADOPTED | a failed algo store read is judged MISSING (a duplicate stop) instead of UNKNOWN (RC-FT10) | RUN | tests/unit/execution/test_protection.py::test_rc_ft10_algo_store_failure_is_unknown_and_places_no_duplicate_stop | KILLED (owner-adopted payload; ROOT disposition open) |
+| M5-45 | M5-ADOPTED | a failed read is treated as flat or empty: Recon captures a failed read as a complete empty read | RUN | tests/unit/recon/test_recon.py::test_a_failed_read_is_unknown_never_flat_and_nothing_is_written | KILLED (owner-adopted payload; ROOT disposition open) |
+| M5-46 | M5-ADOPTED | entries resume before the recover hold: recon.net.recover_hold_s is not applied after a gap | RUN | tests/unit/recon/test_recon.py::test_rc_ft11_e5_entries_resume_only_after_stable_reads_and_the_recover_hold; tests/unit/recon/test_recon.py::test_an_inconsistent_full_read_resets_the_stable_count | KILLED (owner-adopted payload; ROOT disposition open) |
+| M5-47 | M5-ADOPTED | the stream buffer is released before the FULL run (released at the OPENED hint) | RUN | tests/unit/recon/test_recon.py::test_rc_ft11_silent_stream_gap_buffers_then_full_then_release | KILLED (owner-adopted payload; ROOT disposition open) |
+| M5-48 | M5-ADOPTED | a duplicated fill row is counted twice: the reconciliation model no longer refuses a repeated native trade id | RUN | tests/unit/recon/test_recon.py::test_rc_ft12_a_fill_delivered_twice_is_one_fill; tests/unit/recon/test_compare.py::test_duplicate_native_fill_ids_are_not_counted_twice | KILLED (owner-adopted payload; ROOT disposition open) |
+| M5-49 | M5-ADOPTED | probes storm during an outage: the probe backoff never grows past one second | RUN | tests/unit/recon/test_recon.py::test_rc_ft13_network_down_backs_off_and_runs_full_over_the_outage; tests/unit/recon/test_recon.py::test_rc_ft14_a_ban_sends_nothing_and_throttling_stops_only_light_polls | KILLED (owner-adopted payload; ROOT disposition open) |
+| M5-50 | M5-ADOPTED | an orphan entry of ours is not cancelled: the D14 orphan entry is adopted instead of cancelled by its own id | RUN | tests/hardening/h5/test_recon_kills.py::test_m5_50_an_orphan_entry_of_ours_is_cancelled_by_its_own_id_never_the_foreign | KILLED (owner-adopted payload; ROOT disposition open) |
+| M5-51 | M5-ADOPTED | N13 queries are skipped before a dispatch on the symbol | RUN | tests/unit/recon/test_recon.py::test_rc_ft18_old_backup_orphan_is_cancelled_by_id_after_n13_and_foreign_is_untouched | KILLED (owner-adopted payload; ROOT disposition open) |
+| M5-52 | M5-ADOPTED | a WITHDRAW does not halt (the D5 withdraw verdict voids LIVE but never halts) | RUN | tests/unit/recon/test_recon.py::test_rc_ft21_withdraw_halts_voids_live_and_protection_continues; tests/unit/recon/test_recon.py::test_rc_ft21_funding_explained_drift_is_adopted_not_halted | KILLED (owner-adopted payload; ROOT disposition open) |
+| M5-53 | M5-ADOPTED | the quarantine releases before recon.absent.quarantine_s (two stable reads suffice) | RUN | tests/unit/recon/test_recon.py::test_rc_ft30_v2_the_quarantine_releases_only_after_60_s_and_two_stable_reads | KILLED (owner-adopted payload; ROOT disposition open) |
 | M5-54 | M5 | no resync after a gap: a relay GAP makes the venue STALE but starts no new buffered epoch | RUN | tests/unit/adapters/binance/test_user_stream.py::test_a_relay_gap_makes_the_venue_stale_and_starts_a_new_buffered_epoch | KILLED |
+| M5-54-E13 | M5-ADOPTED | a late order after ABSENT is not adopted and protected: the quarantine never takes the late binding (FT30) | RUN | tests/unit/recon/test_recon.py::test_rc_ft30_late_order_is_frozen_then_adopted_and_protected | KILLED (owner-adopted payload; ROOT disposition open) |
 | M5-55 | M5 | cross-type ordering by T instead of E: the RC-12 snapshot cut compares the transaction time T | RUN | tests/unit/recon/test_compare.py::test_rc12_cross_type_cut_uses_exchange_event_e_and_never_transaction_t | KILLED |
-| M5-55-E13 | M5 | a liquidation is not an EXCHANGE_FAULT input: a LIQUIDATION closure is dropped from the pass's trip input | RUN | tests/unit/recon/test_recon.py::test_rc_ft19_full_adl_is_classified_and_a_liquidation_is_an_exchange_fault_input; tests/hardening/h5/test_recon_kills.py::test_m5_55_e13_a_liquidation_closure_alone_is_an_exchange_fault_input | KILLED |
-| M5-31-E3 | M5 | E3 role of M5-31 not retained (PLAN.md:1211 names it without a payload) | UNKNOWN | - | UNKNOWN+NEW (NEW-M5-31-CF01) |
-| M5-45-E3 | M5 | E3 role of M5-45 not retained (PLAN.md:1211 names it without a payload) | UNKNOWN | - | UNKNOWN+NEW (NEW-M5-45-CF01) |
-| M5-46-E3 | M5 | E3 role of M5-46 not retained (PLAN.md:1211 names it without a payload) | UNKNOWN | - | UNKNOWN+NEW (NEW-M5-46-CF01) |
-| M5-47-E3 | M5 | E3 role of M5-47 not retained (PLAN.md:1211 names it without a payload) | UNKNOWN | - | UNKNOWN+NEW (NEW-M5-47-CF01) |
-| NEW-M5-31-CF01 | E3-NEW | a missing required store read emits no UNKNOWN verdict (breaks PLAN.md:1208 RP-4 and 1215 'decide nothing with a default when a read is missing') | RUN | tests/unit/recon/test_compare.py::test_missing_required_read_is_unknown_on_an_account_without_tracked_keys | KILLED |
-| NEW-M5-45-CF01 | E3-NEW | build_account_state labels an unreconciled account reconciled (breaks PLAN.md:1194 'build_account_state() (P4 H5-04: reconciled=True, durable=True)' for a consistent read only) | RUN | tests/unit/recon/test_decisions.py::test_foreign_position_is_in_account_risk_without_fabricated_wallet_or_trade | KILLED |
-| NEW-M5-46-CF01 | E3-NEW | build_account_state labels a process-local account durable (breaks PLAN.md:1194 'durable=True' only for a durable lifetime) | RUN | tests/unit/recon/test_decisions.py::test_durable_requires_explicit_lifetime_and_same_observation | KILLED |
-| NEW-M5-47-CF01 | E3-NEW | a ReconReport carries an empty positions array for an unread or incomplete positions read (breaks PLAN.md:1194 'ReconReport (null when unknown)') | RUN | tests/unit/recon/test_decisions.py::test_report_keeps_unknown_arrays_null_and_never_labels_proposals_repaired | KILLED |
-| M5-41 | M5 | test-strategy row not retained (no plan task names M5-41) | UNKNOWN | - | UNKNOWN+NEW (NEW-M5-41-CF01) |
-| M5-42 | M5 | test-strategy row not retained (no plan task names M5-42) | UNKNOWN | - | UNKNOWN+NEW (NEW-M5-42-CF01) |
-| M5-43 | M5 | test-strategy row not retained (no plan task names M5-43) | UNKNOWN | - | UNKNOWN+NEW (NEW-M5-43-CF01) |
-| M5-44 | M5 | test-strategy row not retained (no plan task names M5-44) | UNKNOWN | - | UNKNOWN+NEW (NEW-M5-44-CF01) |
-| NEW-M5-41-CF01 | E13-NEW | AccountReader serves an account older than recon.account_max_age_ms (breaks PLAN.md:1547 'Staleness beyond recon.account_max_age_ms gives CALC_FAILURE upstream') | RUN | tests/unit/recon/test_account_reader.py::test_the_reconciled_account_is_served_and_goes_stale_after_its_age | KILLED |
-| NEW-M5-42-CF01 | E13-NEW | a leftover stop is cancelled after one flat read (breaks PLAN.md:1552 'recon.flat_reads 2') | RUN | tests/unit/recon/test_recon.py::test_rc_ft19_full_adl_is_classified_and_a_liquidation_is_an_exchange_fault_input | KILLED |
-| NEW-M5-43-CF01 | E13-NEW | a durable book's entry is not refused RISK.STATE_NOT_RESTORED before S9 (breaks PLAN.md:1558 'RISK.STATE_NOT_RESTORED until S9') | RUN | tests/unit/recon/test_recovery.py::test_risk_state_not_restored_until_s9 | KILLED |
-| NEW-M5-44-CF01 | E13-NEW | an unresolved hold never halts at recon.max_resolve_s (breaks PLAN.md:1552 'recon.max_resolve_s 120' and the FT21 v2 test of PLAN.md:1555) | RUN | tests/unit/recon/test_recon.py::test_rc_ft21_unexplained_drift_is_inconsistent_then_halted_after_max_resolve | KILLED |
+| M5-55-E13 | M5-ADOPTED | a liquidation is not an EXCHANGE_FAULT input: a LIQUIDATION closure is dropped from the pass's trip input | RUN | tests/unit/recon/test_recon.py::test_rc_ft19_full_adl_is_classified_and_a_liquidation_is_an_exchange_fault_input; tests/hardening/h5/test_recon_kills.py::test_m5_55_e13_a_liquidation_closure_alone_is_an_exchange_fault_input | KILLED (owner-adopted payload; ROOT disposition open) |
+| M5-31-E3 | M5 | E3 role of M5-31 not retained (PLAN.md:1211 names it without a payload) | UNKNOWN | - | UNKNOWN+NEW (NEW-E3-CF-01) |
+| M5-45-E3 | M5 | E3 role of M5-45 not retained (PLAN.md:1211 names it without a payload) | UNKNOWN | - | UNKNOWN+NEW (NEW-E3-CF-02) |
+| M5-46-E3 | M5 | E3 role of M5-46 not retained (PLAN.md:1211 names it without a payload) | UNKNOWN | - | UNKNOWN+NEW (NEW-E3-CF-03) |
+| M5-47-E3 | M5 | E3 role of M5-47 not retained (PLAN.md:1211 names it without a payload) | UNKNOWN | - | UNKNOWN+NEW (NEW-E3-CF-04) |
+| NEW-E3-CF-01 | E3-NEW | a missing required store read emits no UNKNOWN verdict (breaks PLAN.md:1208 RP-4 and 1215 'decide nothing with a default when a read is missing') | RUN | tests/unit/recon/test_compare.py::test_missing_required_read_is_unknown_on_an_account_without_tracked_keys | KILLED |
+| NEW-E3-CF-02 | E3-NEW | build_account_state labels an unreconciled account reconciled (breaks PLAN.md:1194 'build_account_state() (P4 H5-04: reconciled=True, durable=True)' for a consistent read only) | RUN | tests/unit/recon/test_decisions.py::test_foreign_position_is_in_account_risk_without_fabricated_wallet_or_trade | KILLED |
+| NEW-E3-CF-03 | E3-NEW | build_account_state labels a process-local account durable (breaks PLAN.md:1194 'durable=True' only for a durable lifetime) | RUN | tests/unit/recon/test_decisions.py::test_durable_requires_explicit_lifetime_and_same_observation | KILLED |
+| NEW-E3-CF-04 | E3-NEW | a ReconReport carries an empty positions array for an unread or incomplete positions read (breaks PLAN.md:1194 'ReconReport (null when unknown)') | RUN | tests/unit/recon/test_decisions.py::test_report_keeps_unknown_arrays_null_and_never_labels_proposals_repaired | KILLED |
+| M5-41 | M5 | test-strategy row not retained (no plan task names M5-41) | UNKNOWN | - | UNKNOWN+NEW (NEW-E13-CF-01) |
+| M5-42 | M5 | test-strategy row not retained (no plan task names M5-42) | UNKNOWN | - | UNKNOWN+NEW (NEW-E13-CF-02) |
+| M5-43 | M5 | test-strategy row not retained (no plan task names M5-43) | UNKNOWN | - | UNKNOWN+NEW (NEW-E13-CF-03) |
+| M5-44 | M5 | test-strategy row not retained (no plan task names M5-44) | UNKNOWN | - | UNKNOWN+NEW (NEW-E13-CF-04) |
+| NEW-E13-CF-01 | E13-NEW | AccountReader serves an account older than recon.account_max_age_ms (breaks PLAN.md:1547 'Staleness beyond recon.account_max_age_ms gives CALC_FAILURE upstream') | RUN | tests/unit/recon/test_account_reader.py::test_the_reconciled_account_is_served_and_goes_stale_after_its_age | KILLED |
+| NEW-E13-CF-02 | E13-NEW | a leftover stop is cancelled after one flat read (breaks PLAN.md:1552 'recon.flat_reads 2') | RUN | tests/unit/recon/test_recon.py::test_rc_ft19_full_adl_is_classified_and_a_liquidation_is_an_exchange_fault_input | KILLED |
+| NEW-E13-CF-03 | E13-NEW | a durable book's entry is not refused RISK.STATE_NOT_RESTORED before S9 (breaks PLAN.md:1558 'RISK.STATE_NOT_RESTORED until S9') | RUN | tests/unit/recon/test_recovery.py::test_risk_state_not_restored_until_s9 | KILLED |
+| NEW-E13-CF-04 | E13-NEW | an unresolved hold never halts at recon.max_resolve_s (breaks PLAN.md:1552 'recon.max_resolve_s 120' and the FT21 v2 test of PLAN.md:1555) | RUN | tests/unit/recon/test_recon.py::test_rc_ft21_unexplained_drift_is_inconsistent_then_halted_after_max_resolve | KILLED |
 | E13-FLATTEN-ON-DRIFT | E13 | flatten on drift: a PROTECT proposal closes the position instead | IN_SUITE | tests/hardening/h4/test_drift_mutations.py::test_m11_a_protect_that_flattens_is_caught | IN_SUITE |
 | E13-FOREIGN-POSITION-PROTECTED | E13 | a foreign position protected: the model proposes PROTECT for a position it cannot attribute to our trade | RUN | tests/unit/recon/test_compare.py::test_unexplained_position_is_frozen_and_never_automatically_protected_or_closed | KILLED |
 | E8-LICENCE-WITHOUT-PHASE-GATE | E8 | a licence minted without phase_gate (LiveLockOpen without the native phase gate) | IN_SUITE | tests/hardening/h3/test_tripwire_mutations.py::test_m10_live_lock_open_without_the_native_phase_gate_is_reported[without-phase-gate] | IN_SUITE |

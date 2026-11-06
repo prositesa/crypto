@@ -18,14 +18,18 @@ import argparse
 import base64
 import gzip
 import hashlib
+import io
 import json
 import re
 import secrets
 import shlex
+import stat
 import subprocess
+import sys
 import tarfile
 import tempfile
 import threading
+import zipfile
 from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import Path
@@ -33,6 +37,12 @@ from typing import TYPE_CHECKING, Final, Protocol, cast
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
+
+# Isolated development CLI imports only this repository's existing audited context reader.
+if __package__ in {None, ""}:
+    sys.path.insert(0, str(Path(__file__).resolve(strict=True).parents[1]))
+
+from scripts.deploy import build_image_context as context_builder
 
 SOURCE_FILES: Final = (
     "deploy/router/Dockerfile",
@@ -91,6 +101,23 @@ ROOT: Final = Path(__file__).resolve().parents[1]
 MAX_REPLY: Final = 2 * 1024 * 1024
 MAX_SCAN: Final = 4 * 1024 * 1024 * 1024
 LIFETIME: Final = 300
+MAX_CONTEXT_SOURCE: Final = 256 * 1024 * 1024
+MAX_CONTEXT_FILES: Final = 10_000
+_MIN_PRINTABLE: Final = 32
+_ASCII_DEL: Final = 127
+_ZIP_DOS: Final = 0
+_ZIP_UNIX: Final = 3
+_ZIP_DOS_DIRECTORY: Final = 0x10
+
+
+@dataclass(frozen=True, slots=True)
+class FrozenContextSource:
+    """Captured Git archive DATA; this is never image or deployment approval."""
+
+    head: str
+    inventory_sha256: str
+    archive_sha256: str
+    files: dict[str, bytes] = field(repr=False)
 
 
 class ControlError(ValueError):
@@ -276,6 +303,166 @@ def _artifacts(entries: object, base: Path) -> tuple[tuple[Path, str, str], ...]
 def file_digest(path: Path) -> str:
     with path.open("rb") as stream:
         return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def _context_input(path: Path, maximum: int) -> bytes:
+    """Reuse B10's native held-handle/FD reader, including Windows ChangeTime checks."""
+    absolute = path.absolute()
+    try:
+        context_builder._directory(absolute.parent)  # noqa: SLF001 -- Reuse the audited B10 input boundary.
+        return context_builder._read(absolute, maximum)  # noqa: SLF001 -- Preserve native metadata checks.
+    except (context_builder.ContextError, OSError, AttributeError):
+        raise ControlError("CONTEXT_INPUT_REFUSED") from None
+
+
+def _context_source_name(value: object) -> str:
+    if (
+        type(value) is not str
+        or not value
+        or "\\" in value
+        or any(
+            ord(character) < _MIN_PRINTABLE or ord(character) == _ASCII_DEL for character in value
+        )
+    ):
+        raise ControlError("CONTEXT_SOURCE_NAME")
+    path = Path(value)
+    if (
+        path.is_absolute()
+        or path.as_posix() != value
+        or any(
+            part in {".", "..", ".git", ".cache", ".venv", "__pycache__", ".env"}
+            for part in path.parts
+        )
+    ):
+        raise ControlError("CONTEXT_SOURCE_NAME")
+    return value
+
+
+def _context_git_blobs(head: str) -> dict[str, tuple[str, str]]:
+    """Read the actual known commit from this repository, never a manifest's favourable flag."""
+    if re.fullmatch(r"[0-9a-f]{40}", head) is None:
+        raise ControlError("CONTEXT_SOURCE_HEAD")
+    observed = subprocess.run(
+        ("git", "-C", str(ROOT), "ls-tree", "-rz", "--full-tree", head),
+        capture_output=True,
+        check=False,
+        timeout=45,
+    )
+    if observed.returncode != 0:
+        raise ControlError("CONTEXT_SOURCE_COMMIT")
+    result: dict[str, tuple[str, str]] = {}
+    for entry in observed.stdout.split(b"\0"):
+        if not entry:
+            continue
+        metadata, name = entry.split(b"\t", 1)
+        mode, kind, blob = metadata.decode("ascii").split()
+        decoded = _context_source_name(name.decode("utf-8"))
+        if kind != "blob" or mode not in {"100644", "100755"} or decoded in result:
+            raise ControlError("CONTEXT_SOURCE_TREE")
+        result[decoded] = mode, blob
+    if not result or len(result) > MAX_CONTEXT_FILES:
+        raise ControlError("CONTEXT_SOURCE_COUNT")
+    return result
+
+
+def _context_zip_mode(row: zipfile.ZipInfo, mode: str | None = None) -> bool:
+    # Git on Windows records DOS metadata; actual Git tree mode remains authoritative.
+    if row.create_system == _ZIP_DOS:
+        return row.external_attr == (_ZIP_DOS_DIRECTORY if row.is_dir() else 0)
+    if row.create_system != _ZIP_UNIX:
+        return False
+    native = row.external_attr >> 16
+    return stat.S_ISDIR(native) if row.is_dir() else mode is not None and native == int(mode, 8)
+
+
+def _context_zip_files(
+    archive_bytes: bytes,
+    head: str,
+    pins: dict[str, str],
+    blobs: dict[str, tuple[str, str]],
+) -> dict[str, bytes]:
+    directories = {
+        parent.as_posix() + "/"
+        for name in pins
+        for parent in Path(name).parents
+        if parent != Path()
+    }
+    files: dict[str, bytes] = {}
+    total = 0
+    # ZipFile reads our captured bytes, never a later pathname replacement.
+    with zipfile.ZipFile(io.BytesIO(archive_bytes)) as bundle:
+        rows = bundle.infolist()
+        if bundle.comment.decode("ascii") != head or len({row.filename for row in rows}) != len(
+            rows
+        ):
+            raise ControlError("CONTEXT_SOURCE_ARCHIVE")
+        for row in rows:
+            if row.is_dir():
+                if row.filename not in directories or not _context_zip_mode(row):
+                    raise ControlError("CONTEXT_SOURCE_ARCHIVE")
+                continue
+            name = _context_source_name(row.filename)
+            if name not in blobs or not _context_zip_mode(row, blobs[name][0]):
+                raise ControlError("CONTEXT_SOURCE_ARCHIVE")
+            total += row.file_size
+            if row.file_size > MAX_CONTEXT_SOURCE or total > MAX_CONTEXT_SOURCE:
+                raise ControlError("CONTEXT_SOURCE_SIZE")
+            data = bundle.read(row)
+            blob = hashlib.sha1(
+                b"blob " + str(len(data)).encode("ascii") + b"\0" + data, usedforsecurity=False
+            ).hexdigest()
+            if digest(data) != pins[name] or blob != blobs[name][1]:
+                raise ControlError("CONTEXT_SOURCE_BYTES")
+            files[name] = data
+    if set(files) != set(pins):
+        raise ControlError("CONTEXT_SOURCE_ARCHIVE")
+    return files
+
+
+def _frozen_context_source(inventory: Path, archive: Path) -> FrozenContextSource:
+    """Verify every captured archive member against both inventory and actual Git blobs."""
+    inventory_bytes = _context_input(inventory, MAX_REPLY)
+    archive_bytes = _context_input(archive, MAX_CONTEXT_SOURCE)
+    value = strict_json(inventory_bytes)
+    if type(value) is not dict or set(value) != {"head", "files", "archive_sha256"}:
+        raise ControlError("CONTEXT_SOURCE_INVENTORY")
+    head, pins = value["head"], value["files"]
+    if (
+        type(head) is not str
+        or type(pins) is not dict
+        or value["archive_sha256"] != digest(archive_bytes)
+    ):
+        raise ControlError("CONTEXT_SOURCE_INVENTORY")
+    blobs = _context_git_blobs(head)
+    if set(pins) != set(blobs) or any(
+        type(item) is not str or HEX.fullmatch(item) is None for item in pins.values()
+    ):
+        raise ControlError("CONTEXT_SOURCE_INVENTORY")
+    files = _context_zip_files(archive_bytes, head, cast("dict[str, str]", pins), blobs)
+    if (
+        _context_input(inventory, MAX_REPLY) != inventory_bytes
+        or _context_input(archive, MAX_CONTEXT_SOURCE) != archive_bytes
+    ):
+        raise ControlError("CONTEXT_INPUT_CHANGED")
+    return FrozenContextSource(head, digest(inventory_bytes), digest(archive_bytes), files)
+
+
+def frozen_context_source(inventory: Path, archive: Path) -> FrozenContextSource:
+    """Closed source-capture boundary; malformed input never echoes native exceptions."""
+    try:
+        return _frozen_context_source(inventory, archive)
+    except ControlError:
+        raise
+    except (
+        OSError,
+        ValueError,
+        RuntimeError,
+        EOFError,
+        NotImplementedError,
+        zipfile.BadZipFile,
+        subprocess.SubprocessError,
+    ):
+        raise ControlError("CONTEXT_SOURCE_REFUSED") from None
 
 
 @dataclass(frozen=True)

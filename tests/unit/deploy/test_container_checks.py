@@ -10,9 +10,11 @@ import hashlib
 import io
 import json
 import shlex
+import stat
 import subprocess
 import tarfile
 import threading
+import zipfile
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
@@ -1229,3 +1231,63 @@ def test_baked_source_identity_covers_actual_docker_copy_destinations_and_aliase
             assert path not in destinations
             destinations[path] = "deploy/router/" + source
     assert destinations == checks.BAKED_FILES
+
+
+@pytest.mark.parametrize("mutation", ["approved", "archive_hash", "head_type", "files_type"])
+def test_frozen_source_rejects_unproved_inventory_before_git(tmp_path: Path, mutation: str) -> None:
+    archive = tmp_path / "source.zip"
+    archive.write_bytes(b"public malformed source fixture")
+    value: dict[str, object] = {
+        "head": "not-a-commit",
+        "files": {},
+        "archive_sha256": checks.digest(archive.read_bytes()),
+    }
+    if mutation == "approved":
+        value["approved"] = True
+    elif mutation == "archive_hash":
+        value["archive_sha256"] = "0" * 64
+    elif mutation == "head_type":
+        value["head"] = True
+    else:
+        value["files"] = []
+    inventory = tmp_path / "manifest.json"
+    inventory.write_text(json.dumps(value), encoding="utf-8")
+    with pytest.raises(checks.ControlError, match="CONTEXT_SOURCE_INVENTORY"):
+        checks.frozen_context_source(inventory, archive)
+
+
+@pytest.mark.parametrize("hardlink", [False, True])
+def test_context_capture_refuses_real_links_without_reading_foreign_bytes(
+    tmp_path: Path, hardlink: bool
+) -> None:
+    original = tmp_path / "public.json"
+    original.write_bytes(b"{}")
+    link = tmp_path / "manifest.json"
+    if hardlink:
+        link.hardlink_to(original)
+    else:
+        link.symlink_to(original)
+    with pytest.raises(checks.ControlError, match="CONTEXT_INPUT_REFUSED"):
+        checks._context_input(link, 1024)
+    assert original.read_bytes() == b"{}"
+
+
+@pytest.mark.parametrize(
+    ("system", "attributes", "directory", "expected"),
+    [
+        (0, 0, False, True),
+        (0, 0x10, False, False),
+        (0, 0x10, True, True),
+        (0, 0, True, False),
+        (3, (stat.S_IFREG | 0o644) << 16, False, True),
+        (3, (stat.S_IFLNK | 0o777) << 16, False, False),
+        (3, (stat.S_IFREG | 0o755) << 16, False, False),
+        (7, 0, False, False),
+    ],
+)
+def test_git_zip_metadata_preserves_dos_variant_and_refuses_unix_link_modes(
+    system: int, attributes: int, directory: bool, expected: bool
+) -> None:
+    row = zipfile.ZipInfo("source/" if directory else "source.py")
+    row.create_system, row.external_attr = system, attributes
+    assert checks._context_zip_mode(row, None if directory else "100644") is expected

@@ -2313,8 +2313,14 @@ class _SourceMigration:
         self.latched = True  # The single Root event owner fences starts and borrows immediately.
         try:
             self.operation = os.urandom(16).hex()
-            boot, pid, ticks, uid, namespace = image_role_identity(os.getpid())
-            if uid != 0:
+            # The existing IMAGE tuple carries parent PID, not native UID.
+            boot, pid, ticks, parent, namespace = image_role_identity(os.getpid())
+            view = _ProcCensus()
+            try:
+                process, uids = _source_process(view, pid)
+            finally:
+                view.close()
+            if uids != (0, 0, 0, 0) or process[0] != parent or process[3] != ticks:
                 raise SupervisorError("source intent native owner differs")  # noqa: TRY301 -- Refusal stays inside this owned transaction and its fixed error boundary.
             self._fact(
                 "intent",

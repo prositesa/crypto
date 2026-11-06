@@ -1649,6 +1649,8 @@ def _root_source_unknown_work_native_case(directory: Path) -> None:  # noqa: PLR
     from deploy.router import supervisor_image as image  # noqa: PLC0415 -- Fixed Root producer.
 
     assert os.getresuid() == (0, 0, 0)
+    assert os.getppid() > 0  # Supplemental Root helper, never PID1 acceptance.
+    assert sup.image_role_identity(os.getpid())[3] == os.getppid()
     directory.mkdir(mode=0o700)
     handles = []
     keys = sup.KeyPayload(bytearray(PAYLOAD))
@@ -1821,6 +1823,8 @@ def _root_source_complete_native_case(directory: Path) -> None:  # noqa: PLR0912
     from trader_domain.clock import SystemClock  # noqa: PLC0415 -- Real fixture crypto owner Clock.
 
     assert os.getresuid() == (0, 0, 0)
+    assert os.getppid() > 0  # Supplemental Root helper, never PID1 acceptance.
+    assert sup.image_role_identity(os.getpid())[3] == os.getppid()
     sup.harden_root()
     vault_path = Path("/data/vault")
     assert not vault_path.exists()  # Never inspect, adopt or overwrite an existing vault.
@@ -1835,7 +1839,7 @@ def _root_source_complete_native_case(directory: Path) -> None:  # noqa: PLR0912
         str(vault_path), file_keys, expected_uid=0, namespace=DEFAULT_NAMESPACE, clock=SystemClock()
     )
     with Secret(b"PUBLIC-ROOT-TRANSITION-FIXTURE") as value:
-        fixture.store("public-probe", value)
+        fixture.store("public_probe", value)
     generation = fixture.generation()
     before = (vault_path / "vault.tv1").read_bytes()
     assert (vault_path / "vault.tv1").stat().st_nlink > 1

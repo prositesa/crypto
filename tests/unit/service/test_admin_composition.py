@@ -15,6 +15,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.execution.test_journal_model import make_record
 from tests.unit.service.test_execution_store import configured
 from tests.unit.service.test_server import FakePublicHub, health
@@ -44,7 +45,9 @@ from trader_domain.risk_intent import RiskBook
 @pytest.fixture
 def runtime(tmp_path: Path) -> Iterator[ExecutionStoreRuntime]:
     settings = configured(tmp_path)
-    store = ExecutionStoreRuntime(ManualClock(1_800_000_000_000_000_000), journal_timeout_ms=777)
+    store = ExecutionStoreRuntime(
+        ManualClock(1_800_000_000_000_000_000), journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+    )
     try:
         store.open_writer(
             core_database_settings(settings.bootstrap.data_path()), wait_for_dead_holder=True
@@ -66,7 +69,9 @@ def sequence(store: ExecutionStoreRuntime) -> int:
 
 def test_core_writer_getter_returns_only_the_same_open_native_owner(tmp_path: Path) -> None:
     settings = configured(tmp_path)
-    store = ExecutionStoreRuntime(ManualClock(1_800_000_000_000_000_000), journal_timeout_ms=777)
+    store = ExecutionStoreRuntime(
+        ManualClock(1_800_000_000_000_000_000), journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+    )
     try:
         with pytest.raises(WriterClosedError, match="NOT_OPEN"):
             _ = store.core_writer
@@ -94,7 +99,9 @@ def test_factory_is_deferred_and_actual_server_owns_endpoint_without_closing_sto
     tmp_path: Path,
 ) -> None:
     settings = configured(tmp_path)
-    store = ExecutionStoreRuntime(ManualClock(1_800_000_000_000_000_000), journal_timeout_ms=777)
+    store = ExecutionStoreRuntime(
+        ManualClock(1_800_000_000_000_000_000), journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+    )
     factory = composition.AdminServerFactory(store)
     path = Path(settings.bootstrap.paths.run_dir) / "a.sock"
     try:
@@ -266,7 +273,7 @@ def test_real_service_lifetime_closes_composed_server_before_same_store_on_every
     assert "vault.close" in events
     with pytest.raises(WriterClosedError):
         _ = store.core_writer
-    reopened = ExecutionStoreRuntime(store.clock, journal_timeout_ms=777)
+    reopened = ExecutionStoreRuntime(store.clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
     try:
         reopened.open_writer(
             core_database_settings(settings.bootstrap.data_path()), wait_for_dead_holder=True

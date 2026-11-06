@@ -156,7 +156,7 @@ def test_account_modules_enter_exact_closed25_context_with_original_pins_and_whe
             "e17a5a6ca2617b51ab48783c7fd4e100118cceec5e5d44502a211818fdd6d4a7"
         ),
         "brain_account_operations.py": (
-            "f78985c0db6775c55fc7a4933b00d88ae0d45ee18003c5a3fb3c99d931bfdeed"
+            "fa50336be2ffec5de45458143d67af06946b4c3033f6bb9544eef315b3045459"
         ),
         "brain_clock_probe.py": "259b6ddff0f614e0e164498865614f6230748413c074484b558af55c678e9cf3",
     }

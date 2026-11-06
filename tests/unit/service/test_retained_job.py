@@ -9,7 +9,7 @@ from __future__ import annotations
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
 from decimal import Decimal
-from threading import Event
+from threading import Event, Thread, current_thread
 from typing import TYPE_CHECKING
 
 import pytest
@@ -179,3 +179,64 @@ def test_held_real_writer_keeps_one_original_job_after_caller_leaves_and_drains_
         assert fill_count(current.fill) == int(action == "fill")
         assert_current(current)
         assert not store._closed
+
+
+def test_reap_cancellation_retains_real_financial_callback_and_joins_its_thread(
+    tmp_path: Path,
+) -> None:
+    with native_fill_rig(native_directory(tmp_path)) as current:
+        entered, release = Event(), Event()
+        workers: list[Thread] = []
+        before = financial_count(current)
+
+        def block(_writer: WriterConnection) -> None:
+            entered.set()
+            assert release.wait(3)
+
+        def original() -> FillTransition:
+            workers.append(current_thread())
+            return current.publisher.fill(
+                current.fill.dispatch.key, current.fill.order, partial(current)
+            )
+
+        async def case() -> None:
+            loop = asyncio.get_running_loop()
+            blocker = loop.run_in_executor(None, current.risk.runtime.core_writer.call, block)
+            owner = RetainedJob[FillTransition](current.risk.runtime.clock, wait_ms=100)
+            try:
+                assert await asyncio.to_thread(entered.wait, 3)
+                owner.start(
+                    original, deadline_ns=current.risk.runtime.clock.monotonic_ns() + 1_000_000_000
+                )
+                native = owner._native
+                closing = asyncio.create_task(owner.reap())
+                await asyncio.sleep(0)
+                closing.cancel()
+                with pytest.raises(asyncio.CancelledError):
+                    await closing
+                before_reap = owner.physical_reaped
+                assert not before_reap
+                assert owner._native is native
+                with pytest.raises(RuntimeError, match="RETAINED_CLOSED_OR_FAILED"):
+                    owner.start(original, deadline_ns=1_000_000_000)
+                progress = []
+                for tick in range(5):
+                    await asyncio.sleep(0)
+                    progress.append(tick)
+                assert progress == list(range(5))
+                release.set()
+                await blocker
+                await owner.reap()
+                assert owner.physical_reaped
+                assert owner.release_ready
+                assert workers
+                assert all(not worker.is_alive() for worker in workers)
+            finally:
+                release.set()
+                await blocker
+                await owner.reap()
+
+        asyncio.run(case())
+        assert financial_count(current) == before + 1
+        assert fill_count(current.fill) == 1
+        assert_current(current)

@@ -34,6 +34,8 @@ class RetainedJob[T]:
         self._native: Future[T] | None = None
         self._bridge: asyncio.Future[T] | None = None
         self._closed = self._pool_closed = False
+        self._pool_reaped = False
+        self._reaping: asyncio.Task[None] | None = None
         self._last_error: str | None = None
         self._pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="retained-job")
 
@@ -109,6 +111,28 @@ class RetainedJob[T]:
         self._same_loop()
         self._closed = True
         return await self._collect()
+
+    async def _reap(self) -> None:
+        try:
+            await self.quiesce()
+        finally:
+            # Completion is not thread exit. Keep this owned task until the
+            # actual executor join returns, even if an observer is cancelled.
+            await asyncio.to_thread(self._pool.shutdown, wait=True, cancel_futures=False)
+            self._pool_reaped = True
+
+    async def reap(self) -> None:
+        """Drain and physically join this exact pool; cancellation retains the task."""
+        self._same_loop()
+        self._closed = True
+        if self._reaping is None:
+            self._reaping = asyncio.create_task(self._reap())
+            self._reaping.add_done_callback(_observe)
+        await asyncio.shield(self._reaping)
+
+    @property
+    def physical_reaped(self) -> bool:
+        return self._pool_reaped
 
     @property
     def pending(self) -> bool:

@@ -97,6 +97,8 @@ def _child(read_fd: int, report_fd: int) -> None:
         for key in ("CapInh", "CapPrm", "CapEff", "CapBnd", "CapAmb")
     }
     payload = os.read(3, len(KAT) + 1)
+    fifo_stat = os.fstat(3)
+    public = KAT.rstrip(b"\n").decode("ascii")
     observed = {
         "pid": os.getpid(),
         "uid": list(os.getresuid()),
@@ -104,7 +106,16 @@ def _child(read_fd: int, report_fd: int) -> None:
         "groups": os.getgroups(),
         "caps": caps,
         "nnp": int(status["NoNewPrivs"].strip()),
-        "fd3_fifo": stat.S_ISFIFO(os.fstat(3).st_mode),
+        "fd3_fifo": stat.S_ISFIFO(fifo_stat.st_mode),
+        "fd3_uid": fifo_stat.st_uid,
+        "fd3_gid": fifo_stat.st_gid,
+        "fd3_mode": stat.S_IMODE(fifo_stat.st_mode),
+        "fd3_nlink": fifo_stat.st_nlink,
+        "kat_in_environment": any(public in value for value in os.environ.values()),
+        "vault_key_environment_present": any(
+            name.startswith("TRADER_VAULT_KEY") for name in os.environ
+        ),
+        "kat_in_argv": any(public in value for value in sys.argv),
         "kat_sha256": hashlib.sha256(payload).hexdigest(),
     }
     require(os.write(4, json.dumps(observed).encode("ascii")) > 0)
@@ -122,18 +133,52 @@ def _wait(pid: int, deadline: float) -> int:
     raise ControlError("SI9_ROOT_CHILD_NOT_REAPED")
 
 
+def _retire(fds: tuple[int, ...], pid: int, *, reaped: bool) -> None:
+    """Always try all owned retirements; never retry an ambiguous numeric FD close."""
+    failure: OSError | ControlError | None = None
+    for fd in fds:
+        if fd >= 0:
+            try:
+                os.close(fd)
+            except OSError as error:
+                failure = failure or error
+    if pid > 0 and not reaped:
+        try:
+            found, _ = os.waitpid(pid, os.WNOHANG)
+        except OSError as error:
+            failure = failure or error  # No ownership proof: do not kill a possibly reused PID.
+        else:
+            if found == 0:
+                try:
+                    os.kill(pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass  # Still try to reap the owned child that may have just exited.
+                except OSError as error:
+                    failure = failure or error
+                try:
+                    _wait(pid, time.monotonic() + 2)  # noqa: TID251 - failure containment only
+                except (OSError, ControlError) as error:
+                    failure = failure or error
+    if failure is not None:
+        raise ControlError("SI9_ROOT_RETIREMENT_UNCONFIRMED") from failure
+
+
 def run() -> dict[str, Any]:
     require(sys.platform == "linux" and os.getresuid() == (0, 0, 0))
+    require(sys.version_info[:3] == (3, 14, 8))
     root = Path(__file__).resolve().parent
     pins = {
         name: protected_hash(root / name) for name in ("linux_si9_root_control.py", "linux_gate.py")
     }
     deadline = time.monotonic() + SECONDS  # noqa: TID251 - native control deadline
-    read_fd, write_fd = os.pipe2(os.O_CLOEXEC)
-    report_read, report_write = os.pipe2(os.O_CLOEXEC)
+    read_fd = write_fd = report_read = report_write = -1
     pid = 0
     reaped = False
     try:
+        read_fd, write_fd = os.pipe2(os.O_CLOEXEC)
+        os.fchown(read_fd, 1010, 1010)
+        os.fchmod(read_fd, 0o600)
+        report_read, report_write = os.pipe2(os.O_CLOEXEC)
         pid = os.fork()
         if pid == 0:
             code = 1
@@ -142,16 +187,16 @@ def run() -> dict[str, Any]:
                 code = 0
             finally:
                 os._exit(code)
-        os.close(read_fd)
-        read_fd = -1
-        os.close(report_write)
-        report_write = -1
+        closing, read_fd = read_fd, -1
+        os.close(closing)
+        closing, report_write = report_write, -1
+        os.close(closing)
         require(os.write(write_fd, KAT) == len(KAT))
         ready, _, _ = select.select([report_read], [], [], max(0, deadline - time.monotonic()))  # noqa: TID251 - native control deadline
         require(bool(ready))
         observed = json.loads(os.read(report_read, 4097))
-        os.close(write_fd)
-        write_fd = -1
+        closing, write_fd = write_fd, -1
+        os.close(closing)
         status = _wait(pid, deadline)
         reaped = True
         require(status == 0 and isinstance(observed, dict) and observed.get("pid") == pid)
@@ -161,6 +206,7 @@ def run() -> dict[str, Any]:
             "case": CASE,
             "source": pins,
             "root_uid": list(os.getresuid()),
+            "python_version": ".".join(str(value) for value in sys.version_info[:3]),
             "child": observed,
             "child_pid": pid,
             "wait_status": status,
@@ -168,14 +214,7 @@ def run() -> dict[str, Any]:
             "fifo_writer_closed": True,
         }
     finally:
-        for fd in (read_fd, write_fd, report_read, report_write):
-            if fd >= 0:
-                os.close(fd)
-        if pid > 0 and not reaped:
-            found, _ = os.waitpid(pid, os.WNOHANG)
-            if found == 0:
-                os.kill(pid, signal.SIGKILL)
-                _wait(pid, time.monotonic() + 2)  # noqa: TID251 - failure containment only
+        _retire((read_fd, write_fd, report_read, report_write), pid, reaped=reaped)
 
 
 def main() -> int:

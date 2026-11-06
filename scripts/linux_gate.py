@@ -3136,6 +3136,7 @@ def root_control_findings(result: Mapping[str, Any]) -> list[str]:  # noqa: PLR0
         "reaped",
         "fifo_writer_closed",
         "child_pid",
+        "python_version",
     }:
         return failure
     pins = result.get("root_control_source")
@@ -3168,6 +3169,13 @@ def root_control_findings(result: Mapping[str, Any]) -> list[str]:  # noqa: PLR0
         "caps": dict.fromkeys(("CapInh", "CapPrm", "CapEff", "CapBnd", "CapAmb"), 0),
         "nnp": 1,
         "fd3_fifo": True,
+        "fd3_uid": 1010,
+        "fd3_gid": 1010,
+        "fd3_mode": 0o600,
+        "fd3_nlink": 1,
+        "kat_in_environment": False,
+        "kat_in_argv": False,
+        "vault_key_environment_present": False,
         "kat_sha256": hashlib.sha256(b"SI9 public FIFO known-answer fixture v1\n").hexdigest(),
     }
     expected = {
@@ -3175,6 +3183,7 @@ def root_control_findings(result: Mapping[str, Any]) -> list[str]:  # noqa: PLR0
         "case": "si9-fd3",
         "source": pins,
         "root_uid": [0] * 3,
+        "python_version": "3.14.8",
         "child": expected_child,
         "child_pid": pid,
         "wait_status": 0,

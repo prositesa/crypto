@@ -6,17 +6,17 @@ historical entries are removed, user 2026-10-31).
 
 ## Now: native reconciliation runtime
 
-P6 author / p6_parent_failure_cleanup / win-naji is RUNNING the E13/E17 native reconciliation producer on codex/p5-native-reconciliation-runtime, based on preserved PR134 dbba81ff. Root claim 7fa212b6 and its exact lease precede implementation. This branch owns native Store adoption and Recon lifecycle. UID owns app and restored runtime inputs. The constructor and lifecycle ABI is being agreed directly before source changes. The original query-to-ACK failure remains RED; no native checks have run for this goal. Exact MV21 registry dependency 0d453ce3 is merged for source development only. All three HANDOFF conflict stages are preserved in canonical cache; registry acceptance is not transferred.
+P6 author / p6_parent_failure_cleanup / win-naji is RUNNING the E13/E17 native reconciliation producer on codex/p5-native-reconciliation-runtime, based on preserved PR134 dbba81ff. Root claim 7fa212b6 and its exact lease precede implementation. This branch owns native Store adoption and Recon lifecycle. UID owns app and restored runtime inputs. The per-lane ABI is agreed with UID: actual Recon, ReconStartLane and ReconAccountReader; UID owns aggregate VenueStart and app startup. First source checkpoint adds verified native inventory and a closed complete LocalState DATA codec. Inventory reuses existing OwnershipSnapshot, full audit checks and original OrderMachine history under one Writer callback; it grants no adoption authority. Ruff, formatting and strict mypy pass for both new modules. Three new tests are authored but native UNRUN. Full adoption, protection record producers and lifecycle wiring remain unfinished. The original query-to-ACK failure remains RED; no native checks have run for this goal. Exact MV21 registry dependency 0d453ce3 is merged for source development only. All three HANDOFF conflict stages are preserved in canonical cache; registry acceptance is not transferred.
 
-Next: implement the full native LocalStateSource and audited owned-pass adoption, then bind the agreed lifecycle to UID's actual production consumer. Keep all unresolved read, account, protection and restoration prerequisites fail closed.
+Next: run the first three native inventory/codec controls on frozen source, then implement owned-pass persistence and adoption. Missing complete TradeRecord/AlgoRecord/quarantine history must stay unavailable rather than being inferred from partial rows. Bind the full lifecycle to UID's actual production consumer. Keep all unresolved read, account, protection and restoration prerequisites fail closed.
 
 | Task | Owner | Current status |
 | --- | --- | --- |
-| E13/E17 native reconciliation runtime | P6 author / p6_parent_failure_cleanup / win-naji | RUNNING. Exact leased files only. Source and native acceptance pending. |
+| E13/E17 native reconciliation runtime | P6 author / p6_parent_failure_cleanup / win-naji | RUNNING. Native inventory and strict full-state codec checkpoint; Ruff/format/mypy pass. New native tests UNRUN. Adoption and production integration unfinished. |
 
 ## ملخص للمستخدم (Arabic summary for the user)
 
-- Native reconciliation implementation is running under the existing Phase 5 claim. The previous adoption failure remains preserved. Production integration and acceptance are pending.
+- Native inventory and the complete-state codec are implemented with static checks passing. Native checks, adoption and production integration remain pending. The previous adoption failure is preserved.
 
 
 

@@ -1,0 +1,171 @@
+"""E13 native reconciliation inventory from one verified FULL Store observation.
+
+These snapshots are DATA. They cannot acknowledge an order, restore LIVE, or
+clear a risk hold. The service owns the read pass and the separate adoption act.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import TYPE_CHECKING
+
+from pydantic import TypeAdapter
+
+from trader.store.audit_db import AuditHead, AuditLog
+from trader.store.repos.base import RepositoryConflictError, load_row
+from trader.store.repos.execution import IntentRepository, OwnershipSnapshot
+from trader.store.repos.models import OrderMachineRow, QuarantineRow
+from trader.store.repos.order_machine import OrderMachineRepository
+from trader_domain.canonical_json import canonical_bytes, loads_strict
+from trader_domain.exec_journal import DispatchRecord
+from trader_domain.recon_model import ReconLocalState
+from trader_domain.risk_intent import RiskBook
+from trader_domain.venues import VenueId
+
+if TYPE_CHECKING:
+    from trader.store.connection import WriterConnection
+    from trader.store.writer_thread import WriterThread
+    from trader_domain.exec_machine import OrderRecord
+
+
+@dataclass(frozen=True, slots=True)
+class NativeReconInventory:
+    """Detached verified observations, not caller-created adoption authority."""
+
+    ownership: OwnershipSnapshot
+    audit: AuditHead
+    machines: tuple[OrderMachineRow, ...]
+    orders: tuple[OrderRecord, ...]
+    quarantines: tuple[QuarantineRow, ...]
+
+
+class NativeReconRepository:
+    """Read existing native owners without inventing missing execution records."""
+
+    def __init__(
+        self,
+        intents: IntentRepository,
+        machine: OrderMachineRepository,
+        *,
+        timeout_ms: int,
+    ) -> None:
+        if type(intents) is not IntentRepository or type(machine) is not OrderMachineRepository:
+            raise TypeError("RECON_NATIVE_REPOSITORIES_REQUIRED")
+        if type(timeout_ms) is not int or timeout_ms <= 0:
+            raise ValueError("RECON_REGISTERED_WAIT_REQUIRED")
+        if intents.owner is not machine.owner or machine.clock is not intents.owner.clock:
+            raise ValueError("RECON_SAME_STORE_CLOCK_REQUIRED")
+        self._intents, self._machine = intents, machine
+        self._owner: WriterThread = intents.owner
+        self._clock, self._schema = self._owner.clock, self._owner.schema
+        self._timeout_ms = timeout_ms
+
+    def _check(self) -> None:
+        if (
+            self._intents.owner is not self._owner
+            or self._machine.owner is not self._owner
+            or self._owner.clock is not self._clock
+            or self._machine.clock is not self._clock
+            or self._owner.schema != self._schema
+        ):
+            raise RepositoryConflictError("RECON_NATIVE_OWNER_CHANGED")
+
+    def inventory(
+        self, book: RiskBook, venue_id: VenueId, expected_financial: str
+    ) -> NativeReconInventory:
+        """Observe one book under its actual financial predecessor, never publish it.
+
+        All native rows are verified through their existing audit effect codec.
+        Missing/torn machine history refuses the observation rather than replacing
+        it with an empty order set. The caller wait does not cancel a running read.
+        """
+        if type(book) is not RiskBook or type(venue_id) is not VenueId:
+            raise ValueError("RECON_NATIVE_SCOPE_REQUIRED")
+        self._check()
+
+        def read(writer: WriterConnection) -> NativeReconInventory:
+            self._check()
+            audit = AuditLog(writer, self._clock)
+            head = audit.verify()
+            # ownership_snapshot owns its existing transaction. The same writer
+            # executes this complete callback, so no queued writer can interleave.
+            ownership = self._intents.ownership_snapshot(book, expected_financial)
+            with writer.transaction():
+                if audit.head() != head:
+                    raise RepositoryConflictError("RECON_INVENTORY_PREDECESSOR_CHANGED")
+                machines: list[OrderMachineRow] = []
+                orders: list[OrderRecord] = []
+                dispatches = {
+                    row.client_id: DispatchRecord.from_body(
+                        loads_strict(row.record_json.encode("ascii"))
+                    )
+                    for row in ownership.dispatches
+                    if row.venue_id is venue_id
+                }
+                for (key,) in writer.query(
+                    "SELECT dk FROM order_machine WHERE book=? AND venue_id=? ORDER BY dk",
+                    (book.value, venue_id.value),
+                ):
+                    row = load_row(writer, OrderMachineRow, (key,), self._clock)
+                    if row is None or row.book is not book or row.venue_id is not venue_id:
+                        raise RepositoryConflictError("RECON_MACHINE_DISAPPEARED")
+                    dispatch = dispatches.get(row.client_id)
+                    if dispatch is None:
+                        raise RepositoryConflictError("RECON_MACHINE_DISPATCH_REQUIRED")
+                    order = self._machine.current_pending(writer, dispatch.key)
+                    machines.append(row)
+                    orders.append(order)
+                visible = {row.client_id for row in ownership.orders if row.venue_id is venue_id}
+                captured = {row.client_id for row in machines}
+                if visible != captured:
+                    raise RepositoryConflictError("RECON_ORDER_MACHINE_HISTORY_REQUIRED")
+                quarantines: list[QuarantineRow] = []
+                for (key,) in writer.query(
+                    "SELECT quarantine_id FROM quarantine WHERE book=? AND venue_id=? "
+                    "ORDER BY quarantine_id",
+                    (book.value, venue_id.value),
+                ):
+                    quarantine = load_row(writer, QuarantineRow, (key,), self._clock)
+                    if (
+                        quarantine is None
+                        or quarantine.book is not book
+                        or quarantine.venue_id is not venue_id
+                    ):
+                        raise RepositoryConflictError("RECON_QUARANTINE_DISAPPEARED")
+                    quarantines.append(quarantine)
+                self._check()
+                if audit.head() != head:
+                    raise RepositoryConflictError("RECON_INVENTORY_CHANGED_DURING_READ")
+                return NativeReconInventory(
+                    ownership, head, tuple(machines), tuple(orders), tuple(quarantines)
+                )
+
+        result = self._owner.call(read, wait_timeout_ms=self._timeout_ms)
+        self._check()
+        return result
+
+
+_STATE_CODEC = TypeAdapter(ReconLocalState)
+
+
+def encode_local_state(state: ReconLocalState) -> bytes:
+    """Exact closed DATA codec, including original stop/algo/quarantine fields.
+
+    This function never reconstructs missing protection from a partial SQL row.
+    Encoding does not grant adoption or restoration authority.
+    """
+    if type(state) is not ReconLocalState:
+        raise TypeError("RECON_LOCAL_STATE_REQUIRED")
+    return canonical_bytes(loads_strict(_STATE_CODEC.dump_json(state)))
+
+
+def decode_local_state(data: bytes) -> ReconLocalState:
+    """Reject unknown, missing, coerced and noncanonical persisted fields."""
+    if type(data) is not bytes:
+        raise TypeError("RECON_LOCAL_BYTES_REQUIRED")
+    if canonical_bytes(loads_strict(data)) != data:
+        raise RepositoryConflictError("RECON_LOCAL_NONCANONICAL")
+    state = _STATE_CODEC.validate_json(data, strict=True)
+    if encode_local_state(state) != data:
+        raise RepositoryConflictError("RECON_LOCAL_FIELDS_OR_COERCION_CHANGED")
+    return state

@@ -2468,6 +2468,30 @@ def test_current_courier_provenance_separates_retained_dependencies_from_current
     assert result["sidecar_files"] == 7
 
 
+@pytest.fixture
+def _host_reader_git_data(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Closed public Git DATA for snapshots without .git; no source/Root authority."""
+    head = b"a" * 40
+    relatives = (
+        "scripts/deploy/build_sbox_bootstrap.py",
+        "deploy/router/release_manifest.py",
+        "scripts/deploy/build_image_context.py",
+    )
+    captured = {name: (PROJECT_ROOT / name).read_bytes() for name in relatives}
+
+    def data(*args: str) -> bytes:
+        if args == ("rev-parse", "HEAD"):
+            return head
+        if len(args) == 2 and args[0] == "show":
+            prefix, separator, relative = args[1].partition(":")
+            if prefix == head.decode("ascii") and separator and relative in captured:
+                return captured[relative]
+        raise AssertionError("UNEXPECTED_UNIT_GIT_DATA_REQUEST")
+
+    monkeypatch.setattr(gate, "_role_git_bytes", data)
+
+
+@pytest.mark.usefixtures("_host_reader_git_data")
 def test_host_reader_executes_captured_b10_with_closed_project_dependencies(tmp_path: Path) -> None:
     """Actual local public file/reader; no installed package or native Root approval."""
     names = ("_role_context_reader", "_role_pure_builder", "_role_wheel_verifier")
@@ -2486,6 +2510,7 @@ def test_host_reader_executes_captured_b10_with_closed_project_dependencies(tmp_
     assert tuple(sys.path) == path_before
 
 
+@pytest.mark.usefixtures("_host_reader_git_data")
 def test_host_reader_rejects_git_head_change_before_return(monkeypatch: pytest.MonkeyPatch) -> None:
     original = gate._role_git_bytes
     heads = iter((original("rev-parse", "HEAD"), b"b" * 40))
@@ -2514,6 +2539,7 @@ def test_host_reader_refuses_unowned_project_imports(dependency: str) -> None:
         )
 
 
+@pytest.mark.usefixtures("_host_reader_git_data")
 def test_host_reader_preserves_native_metadata_and_link_refusals(tmp_path: Path) -> None:
     reader, _head = gate._role_windows_artifact_reader()
     public = tmp_path / "public"
@@ -2529,6 +2555,7 @@ def test_host_reader_preserves_native_metadata_and_link_refusals(tmp_path: Path)
 
 
 @pytest.mark.parametrize("field", ["creation", "write", "change"])
+@pytest.mark.usefixtures("_host_reader_git_data")
 def test_host_reader_keeps_native_windows_metadata_change_detection(field: str) -> None:
     """Native metadata representation DATA, not a Windows/Root admission receipt."""
     reader, _head = gate._role_windows_artifact_reader()

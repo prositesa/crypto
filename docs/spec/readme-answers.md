@@ -1674,3 +1674,7 @@ Told that the hardening adversaries' product defects (Recon H4-D1..D7, e-journal
 ## 2026-11-05 — Claude and Codex take turns until phases 5 and 6 are fully closed
 
 The user to Claude 85437152: «لازم انت وكوديكس تتناوبون عالمهام الى ان تقفلون ٥ و ٦ بشكل كامل اليوم بدون ماتعيدون شغل بعض». Claude and Codex 01a187fc share the remaining Phase 5 and Phase 6 work in turns until both phases are fully closed today (full acceptance, not bounded components). Neither redoes the other's work: no second implementation of a claimed item, no repeated review, no re-run of a check the other already recorded, unless a changed input, a failure or a concrete concern requires it. The split is kept in the HANDOFF Now entry addressed to Codex and in the work board; each item has one owner, and the owners change it only by editing that entry. No gate, review, acceptance, ownership or user-only rule is waived.
+
+## 2026-11-06 — توضيح تشغيل الراوتر واللابتوب
+
+المستخدم: «لاتطفي اللابتوب» ثم أكد استمرار العمل. لا يطفئ المساعد اللابتوب ولا ينفذ اختبارًا بإطفائه. المقصود باستقلال المنتج أن خادمه وحاوياته تعمل على الراوتر ولا تعتمد على اللابتوب كخادم؛ التحقق من ذلك لا يفوض أي تغيير في طاقة جهاز المستخدم. يستمر العمل على إغلاق المرحلتين٥ و٦ بالتوزيع القائم مع كلاودي، دون إعادة العمل المنتهي.

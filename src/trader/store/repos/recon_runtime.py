@@ -14,15 +14,24 @@ from typing import TYPE_CHECKING
 from pydantic import TypeAdapter
 
 from trader.store.audit_db import AuditContext, AuditHead, AuditLog
+from trader.store.journal_db import key_text
 from trader.store.repos.base import RepositoryConflictError, load_row
 from trader.store.repos.execution import IntentRepository, OwnershipSnapshot
-from trader.store.repos.models import FillRow, OrderMachineRow, QuarantineRow, TradeIntentRow
+from trader.store.repos.models import (
+    FillRow,
+    OrderEventRow,
+    OrderMachineRow,
+    QuarantineRow,
+    TradeIntentRow,
+)
 from trader.store.repos.order_machine import OrderMachineRepository
 from trader_domain.canonical_json import canonical_bytes, loads_strict
-from trader_domain.exec_ids import DispatchPurpose
-from trader_domain.exec_journal import DispatchRecord
+from trader_domain.exec_ids import DispatchKey, DispatchPurpose
+from trader_domain.exec_journal import DispatchRecord, note_payload
+from trader_domain.exec_machine import EvidenceSource, OrderEvidence
 from trader_domain.recon_model import ReconLocalState
 from trader_domain.risk_intent import RiskBook
+from trader_domain.user_events import OrderEvent
 from trader_domain.venues import VenueId
 
 if TYPE_CHECKING:
@@ -42,6 +51,16 @@ class NativeReconInventory:
     machines: tuple[OrderMachineRow, ...]
     orders: tuple[OrderRecord, ...]
     quarantines: tuple[QuarantineRow, ...]
+    fills: tuple[FillRow, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class NativeFillObservation:
+    """Verified original fill reception in its original boot, never a new clock reading."""
+
+    record: DispatchRecord
+    order: OrderRecord
+    first_evidence: OrderEvidence
     fills: tuple[FillRow, ...]
 
 
@@ -218,6 +237,90 @@ class NativeReconRepository:
             return NativeReconInventory(
                 ownership, head, tuple(machines), tuple(orders), tuple(quarantines), fills
             )
+
+    def _fill_observation_owned(
+        self, key: DispatchKey, expected_financial: str
+    ) -> NativeFillObservation:
+        """Read real native fill/journal lineage to initialize protection once.
+
+        Every timestamp is retained evidence. QUERY-only/foreign-boot or missing
+        reception history is unavailable; no new now/TTL/deadline is substituted.
+        """
+        if type(key) is not DispatchKey or key.purpose is not DispatchPurpose.PRIMARY:
+            raise TypeError("RECON_NATIVE_PRIMARY_FILL_KEY_REQUIRED")
+        self._check()
+
+        def read(writer: WriterConnection) -> NativeFillObservation:
+            self._check()
+            machine, _baseline, order = self._machine._stored(writer, key)  # noqa: SLF001 -- Original same-writer/boot/native-history verification.
+            ownership = self._intents.ownership_snapshot(machine.book, expected_financial)
+            with writer.transaction():
+                records = tuple(
+                    DispatchRecord.from_body(loads_strict(row.record_json.encode("ascii")))
+                    for row in ownership.dispatches
+                    if row.dk == key_text(key)
+                )
+                if len(records) != 1:
+                    raise RepositoryConflictError("RECON_NATIVE_FILL_DISPATCH_REQUIRED")
+                record = records[0]
+                fills = tuple(
+                    row
+                    for row in self._fills_pending(writer, machine.book, machine.venue_id)
+                    if row.client_id == order.client_id
+                )
+                if (
+                    not fills
+                    or sum((row.qty for row in fills), Decimal(0)) != order.cumulative_quantity
+                ):
+                    raise RepositoryConflictError("RECON_NATIVE_FILL_HISTORY_REQUIRED")
+                known = {row.trade_id: row for row in fills}
+                observed: dict[str, OrderEvidence] = {}
+                for (identity,) in writer.query(
+                    "SELECT event_id FROM order_event WHERE dispatch_key=? "
+                    "AND source='STREAM' AND event_kind='OrderEvidence' ORDER BY event_id",
+                    (key_text(key),),
+                ):
+                    row = load_row(writer, OrderEventRow, (identity,), self._clock)
+                    if row is None:
+                        raise RepositoryConflictError("RECON_NATIVE_FILL_EVENT_DISAPPEARED")
+                    evidence = _original_fill_evidence(row, key)
+                    event = evidence.event
+                    if (
+                        evidence.source is not EvidenceSource.STREAM
+                        or type(event) is not OrderEvent
+                    ):
+                        raise RepositoryConflictError("RECON_NATIVE_FILL_RECEPTION_REQUIRED")
+                    fill = known.get(event.trade_id) if type(event.trade_id) is str else None
+                    if fill is None:
+                        continue
+                    if (
+                        evidence.scope != order.scope
+                        or evidence.key != order.key
+                        or evidence.family is not order.family
+                        or evidence.client_id != order.client_id
+                        or event.order_id != fill.order_id
+                        or event.last_quantity != fill.qty
+                        or event.last_price != fill.price
+                        or event.commission != fill.commission
+                        or event.commission_asset != fill.commission_asset
+                        or event.realized_pnl != fill.realized_pnl
+                        or event.order_trade_time_ms != fill.event_time_ms
+                        or event.side.value != fill.side
+                        or evidence.observed_mono_ns != event.stamp.received_mono_ns
+                    ):
+                        raise RepositoryConflictError("RECON_NATIVE_FILL_RECEPTION_CHANGED")
+                    previous = observed.get(fill.trade_id)
+                    if previous is None or evidence.observed_mono_ns < previous.observed_mono_ns:
+                        observed[fill.trade_id] = evidence
+                if set(observed) != set(known):
+                    raise RepositoryConflictError("RECON_NATIVE_FILL_RECEPTION_REQUIRED")
+                first = min(observed.values(), key=lambda item: item.observed_mono_ns)
+                self._check()
+                return NativeFillObservation(record, order, first, fills)
+
+        result = self._owner.call(read)
+        self._check()
+        return result
 
     def _protection_checkpoint_owned(
         self,
@@ -555,3 +658,20 @@ def decode_local_state(data: bytes) -> ReconLocalState:
     if encode_local_state(state) != data:
         raise RepositoryConflictError("RECON_LOCAL_FIELDS_OR_COERCION_CHANGED")
     return state
+
+
+_ORDER_EVIDENCE_CODEC = TypeAdapter(OrderEvidence)
+
+
+def _original_fill_evidence(row: OrderEventRow, key: DispatchKey) -> OrderEvidence:
+    """Round-trip the original canonical native journal note, without coercion."""
+    encoded = row.evidence_json.encode("ascii")
+    document = loads_strict(encoded)
+    if not isinstance(document, dict) or set(document) != {"key", "evidence"}:
+        raise RepositoryConflictError("RECON_NATIVE_FILL_EVENT_SHAPE_CHANGED")
+    evidence = _ORDER_EVIDENCE_CODEC.validate_json(
+        canonical_bytes(document["evidence"]), strict=True
+    )
+    if note_payload(key, evidence) != encoded:
+        raise RepositoryConflictError("RECON_NATIVE_FILL_EVENT_BINDING_CHANGED")
+    return evidence

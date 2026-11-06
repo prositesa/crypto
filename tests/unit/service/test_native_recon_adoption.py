@@ -427,3 +427,55 @@ def test_native_async_observation_leaves_service_loop_live_while_writer_is_held(
         asyncio.run(scenario())
         assert db_state(current) == before
         assert runtime.core_writer.call(lambda writer: writer.query("SELECT 1")) == [(1,)]
+
+
+def test_native_fill_observation_retains_original_receive_time_across_duplicate_and_later_clock(
+    tmp_path: Path,
+) -> None:
+    """Real DB/OMS publication and journal; venue event is declared fixture DATA."""
+    with machine_rig(tmp_path) as current:
+        runtime = current.risk.runtime
+        assert runtime.journal.claim_sent(current.record)
+        sent = current.machine.read(current.record.key)
+        accepted = current.oms.acknowledge(
+            current.record.key,
+            sent,
+            native(sent, OrderStatus.NEW, source=EvidenceSource.QUERY, exchange_ms=1000),
+        )
+        retained = current.risk.durable.repository.read(RiskBook.LIVE)
+        assert retained is not None
+        fill = FillRig(
+            runtime, runtime.journal, current.oms, current.record, accepted.order, retained.ledger
+        )
+        publisher = NativeOmsPublication(current.oms, current.risk.durable)
+        evidence = partial(NativeFillRig(current.risk, fill, publisher))
+        transition = publisher.fill(current.record.key, accepted.order, evidence)
+        assert not transition.duplicate
+        assert isinstance(runtime.clock, ManualClock)
+        runtime.clock.advance_ns(1_000_000_000)
+        before = db_state(current)
+        repository = NativeReconRepository(
+            runtime.intents, current.machine, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+        )
+        observation = repository._fill_observation_owned(
+            current.record.key, current.risk.durable.repository._digest
+        )
+        assert observation.order == transition.order
+        assert observation.record.key == current.record.key
+        assert observation.record.horizon_local_ns == current.record.horizon_local_ns
+        assert observation.record.tx2_boot_id == current.record.tx2_boot_id
+        assert observation.first_evidence == evidence
+        assert observation.first_evidence is not evidence
+        assert observation.first_evidence.observed_mono_ns != runtime.clock.monotonic_ns()
+        assert len(observation.fills) == 1
+        assert observation.fills[0].qty == transition.order.cumulative_quantity
+        assert observation.fills[0].trade_ref is None  # Original NEW reservation stays None.
+        assert db_state(current) == before
+        duplicate = publisher.fill(current.record.key, accepted.order, evidence)
+        assert duplicate.duplicate
+        repeated = repository._fill_observation_owned(
+            current.record.key, current.risk.durable.repository._digest
+        )
+        assert repeated == observation
+        assert db_state(current) == before
+        assert runtime.core_writer.call(lambda writer: writer.query("SELECT 1")) == [(1,)]

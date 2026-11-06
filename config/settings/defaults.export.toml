@@ -496,6 +496,28 @@
 "exec.entry.gtx_ttl_s" = 900
 # exec.entry.remainder_policy: class H, AI reach NEVER; EXECUTION EX-32; P5 E2: KEEP_UNTIL_EXPIRY requires WHOLE_POSITION stop cover
 "exec.entry.remainder_policy" = "CANCEL_AFTER_FIRST_FILL"
+# exec.report_wait_ms: class H, AI reach NEVER; EXECUTION EX-03; P5 E11: report caller wait below shim deadline, not transaction rollback
+"exec.report_wait_ms" = 8000
+# exec.intent.max_revisions: class H, AI reach NEVER; GL 2.11; P5 E11: proposed default, to be calibrated by evidence
+"exec.intent.max_revisions" = 3
+# exec.settle_window_ms: class H, AI reach NEVER; EXECUTION section 13 BX-CFG-04; P5 E11: proposed default, to be calibrated by evidence
+"exec.settle_window_ms" = 5000
+# exec.indeterminate.recheck_ms: class H, AI reach NEVER; EXECUTION EX-44; P5 E11: proposed default, to be calibrated by evidence
+"exec.indeterminate.recheck_ms" = 1000
+# exec.indeterminate.max_wait_s: class H, AI reach NEVER; EXECUTION EX-44; P5 E11: proposed default, to be calibrated by evidence
+"exec.indeterminate.max_wait_s" = 60
+# exec.retry.entry_attempts: class H, AI reach NEVER; P5 E11/N3: entries never retry automatically; a new entry is a new decision
+"exec.retry.entry_attempts" = 0
+# exec.retry.reduce_only_attempts: class H, AI reach NEVER; EXECUTION EX-42; P5 E11: proposed default, to be calibrated by evidence
+"exec.retry.reduce_only_attempts" = 3
+# exec.retry.backoff_ms: class H, AI reach NEVER; EXECUTION EX-42; P5 E11: proposed default, to be calibrated by evidence
+"exec.retry.backoff_ms" = [200, 400, 800]
+# exec.fault.unknown_trip_count: class H, AI reach NEVER; P5 E11: proposed default, to be calibrated by evidence; section 8.2(f)
+"exec.fault.unknown_trip_count" = 3
+# exec.fault.unknown_trip_window_s: class H, AI reach NEVER; P5 E11: proposed default, to be calibrated by evidence; section 8.2(f)
+"exec.fault.unknown_trip_window_s" = 3600
+# exec.manual.symbol_lock: class H, AI reach NEVER; P5 E11: HUMAN rows only, AI reach NEVER
+"exec.manual.symbol_lock" = true
 # exec.journal.db_timeout_ms: class H, AI reach NEVER; EXECUTION EX-16; P5 E5: caller wait, not SQLite busy timeout
 "exec.journal.db_timeout_ms" = 500
 # exec.journal.db_retry_s: class H, AI reach NEVER; EXECUTION EX-16; P5 E5: sticky degraded safety routing

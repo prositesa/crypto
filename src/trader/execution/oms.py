@@ -20,12 +20,13 @@ from trader.store.repos.base import (
 )
 from trader.store.repos.events import read_events
 from trader.store.repos.models import FillRow, OrderEventRow, OrderRow
+from trader.store.repos.order_machine import OrderMachineRepository
 from trader.store.repos.reservations import keep_pending, last_snapshot, ledger_from_data
 from trader.store.repos.risk_publication import RiskPublicationRepository
 from trader.store.writer_thread import WriterThread
 from trader_domain.canonical_json import loads_strict
 from trader_domain.exchange_models import PositionDirection, Side
-from trader_domain.exec_ids import DispatchKey, Ownership
+from trader_domain.exec_ids import DispatchKey, DispatchPurpose, Ownership
 from trader_domain.exec_journal import note_payload
 from trader_domain.exec_machine import (
     EffectKind,
@@ -50,6 +51,7 @@ from trader_domain.exec_publication import (
     _issue_prepared_order_outcome,
 )
 from trader_domain.outcomes import OutcomeClass
+from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_ports import AuditWriteError
 from trader_domain.risk_records import content_hash, plain, plain_object
 from trader_domain.risk_reservations import (
@@ -157,6 +159,64 @@ class OMS:
             raise TypeError("an actual DbJournal and its single writer are required")
         self._journal = journal
         self._owner = journal.owner
+        self._machine: OrderMachineRepository | None = journal._machine  # noqa: SLF001 -- Construction DATA; PRIMARY checks the retained writer marker.
+        self._original_machine: OrderMachineRepository | None = self._machine
+
+    def bind_order_machine(self, machine: OrderMachineRepository) -> None:
+        """One native PRIMARY snapshot owner, retained for the OMS lifetime."""
+        if (
+            type(machine) is not OrderMachineRepository
+            or machine.owner is not self._owner
+            or machine.clock is not self._owner.clock
+            or self._machine is not self._original_machine
+            or (self._machine is not None and self._machine is not machine)
+        ):
+            raise OmsConflictError("OMS_NATIVE_MACHINE_BINDING_REFUSED")
+        self._journal.bind_order_machine(machine)
+        self._machine = self._original_machine = machine
+
+    def _machine_owner(self) -> OrderMachineRepository | None:
+        machine = self._machine
+        if (
+            machine is not self._original_machine
+            or self._journal._machine_owner() is not machine  # noqa: SLF001 -- SAME actual native journal binding.
+            or (
+                machine is not None
+                and (
+                    type(machine) is not OrderMachineRepository
+                    or machine.owner is not self._owner
+                    or machine.clock is not self._owner.clock
+                )
+            )
+        ):
+            raise OmsConflictError("OMS_NATIVE_MACHINE_BINDING_CHANGED")
+        return machine
+
+    def _bound_oms(self, writer: WriterThread, key: DispatchKey, book: RiskBook) -> OMS:
+        bound = OMS(DbJournal(writer, timeout_ms=self._journal.timeout_ms))
+        machine = (
+            self._machine_owner()
+            if key.purpose is DispatchPurpose.PRIMARY and book is RiskBook.LIVE
+            else None
+        )
+        if machine is not None:
+            bound.bind_order_machine(machine)
+        return bound
+
+    def _advance_machine(
+        self,
+        writer: WriterConnection,
+        key: DispatchKey,
+        before: OrderRecord,
+        evidence: OrderEvidence | LocalEvidence,
+    ) -> None:
+        machine = (
+            self._machine_owner()
+            if key.purpose is DispatchPurpose.PRIMARY and before.scope.book is RiskBook.LIVE
+            else None
+        )
+        if machine is not None:
+            machine._advance_pending(writer, key, before, evidence)  # noqa: SLF001 -- Same original OMS/financial transaction.
 
     def acknowledge(
         self, key: DispatchKey, order: OrderRecord, evidence: OrderEvidence
@@ -178,6 +238,7 @@ class OMS:
                 if self._journal.note_pending(writer, key, evidence):
                     if not _matches(previous, updated, key):
                         raise OmsConflictError("OMS_DUPLICATE_STATE_CONFLICT")
+                    self._advance_machine(writer, key, order, evidence)
                     return OrderTransition(updated, effects, duplicate=True)
                 if not _matches(previous, order, key):
                     raise OmsConflictError("OMS_STALE_OR_FOREIGN_ORDER")
@@ -200,6 +261,7 @@ class OMS:
                     payload,
                     sequence,
                 )
+                self._advance_machine(writer, key, order, evidence)
                 return OrderTransition(updated, effects)
 
         return self._owner.call(write, wait_timeout_ms=self._journal.timeout_ms)
@@ -347,7 +409,7 @@ class OMS:
     def verify_native_owner(self) -> None:
         if (
             type(self) is not OMS
-            or set(vars(self)) != {"_owner", "_journal"}
+            or set(vars(self)) != {"_owner", "_journal", "_machine", "_original_machine"}
             or type(self._journal) is not DbJournal
             or type(self._owner) is not WriterThread
             or self._journal.owner is not self._owner
@@ -458,7 +520,7 @@ class OMS:
         self.verify_native_owner()
         prepared.check(original_writer)
         data = prepared.data
-        bound = OMS(DbJournal(original_writer, timeout_ms=self._journal.timeout_ms))
+        bound = self._bound_oms(original_writer, data.key, data.before.scope.book)
         operation = original_writer.call
 
         def write(writer: WriterConnection) -> FillTransition:
@@ -470,7 +532,7 @@ class OMS:
                 current = financial._read(writer)  # noqa: SLF001 - same native writer/publication boundary
                 if current is None or current.sha256 != before:
                     raise AuditWriteError("DB_FINANCIAL_OMS_CAS_LOST")
-                previous = bound._current(writer, data.key, data.before)
+                previous = bound._current(writer, data.key, data.before)  # noqa: SLF001 -- Actual same-writer bound OMS transaction.
                 if effect_hash(previous) != data.order_sha256:
                     raise OmsConflictError("OMS_NATIVE_PREPARED_ORDER_CHANGED")
                 ledger, _, _ = _reservation(writer, data.key, data.before, previous)
@@ -487,7 +549,7 @@ class OMS:
                     raise OmsConflictError("OMS_NATIVE_PREPARED_FILL_ALREADY_RECORDED")
                 updated, effects = apply_evidence(data.before, data.evidence)
                 request = _FillRequest(data.key, data.before, updated, data.evidence, effects)
-                result = bound._fill_pending(writer, request)
+                result = bound._fill_pending(writer, request)  # noqa: SLF001 -- Actual same-writer bound OMS transaction.
                 if (
                     result.order != data.after
                     or result.effects != data.effects
@@ -497,6 +559,7 @@ class OMS:
                 ):
                     raise OmsConflictError("OMS_NATIVE_PREPARED_OUTCOME_CHANGED")
                 financial.complete_fill_pending(writer, before, candidates, data)
+                bound._advance_machine(writer, data.key, data.before, data.evidence)  # noqa: SLF001 -- Actual same-writer bound OMS transaction.
                 return result
 
         # Native financial publication waits for actual commit, like the existing
@@ -688,7 +751,7 @@ class OMS:
         self.verify_native_owner()
         prepared.check(original_writer)
         data = prepared.data
-        bound = OMS(DbJournal(original_writer, timeout_ms=self._journal.timeout_ms))
+        bound = self._bound_oms(original_writer, data.key, data.before.scope.book)
 
         def write(writer: WriterConnection) -> OrderOutcomeTransition:
             require_full(writer)
@@ -699,7 +762,7 @@ class OMS:
                 current = financial._read(writer)  # noqa: SLF001 - same native writer/publication boundary
                 if current is None or current.sha256 != before:
                     raise AuditWriteError("DB_FINANCIAL_OMS_ORDER_OUTCOME_CAS_LOST")
-                result = bound._order_outcome_pending(writer, data)
+                result = bound._order_outcome_pending(writer, data)  # noqa: SLF001 -- Actual same-writer bound OMS transaction.
                 if (
                     result.order != data.after
                     or result.effects != data.effects
@@ -708,11 +771,19 @@ class OMS:
                 ):
                     raise OmsConflictError("OMS_NATIVE_PREPARED_ORDER_OUTCOME_CHANGED")
                 financial.complete_order_outcome_pending(writer, before, candidates, data)
+                bound._advance_machine(writer, data.key, data.before, data.evidence)  # noqa: SLF001 -- Actual same-writer bound OMS transaction.
                 return result
 
         return original_writer.call(write)
 
     def _current(self, writer: WriterConnection, key: DispatchKey, order: OrderRecord) -> OrderRow:
+        machine = (
+            self._machine_owner()
+            if key.purpose is DispatchPurpose.PRIMARY and order.scope.book is RiskBook.LIVE
+            else None
+        )
+        if machine is not None:
+            machine.current_pending(writer, key)
         row = load_row(writer, OrderRow, (order.client_id,), self._owner.clock)
         if row is None or not _identity(row, order, key):
             raise OmsConflictError("OMS_ORDER_NOT_FOUND_OR_FOREIGN")

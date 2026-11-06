@@ -35,6 +35,7 @@ from trader.store.migrate import SchemaFact
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.control.emergency_mode import FLAG as EMERGENCY_FLAG
 from trader.sys.service.admin_composition import AdminServerFactory
+from trader.sys.service.oms_runtime import AsyncOmsRuntime, ExecutionFactory
 from trader.sys.service.server import CoreServer, PublicMarketHub
 from trader_domain.clock import Clock, SystemClock
 from trader_domain.health_wire import CoreHealth
@@ -176,6 +177,7 @@ class ServicePorts:
     server_factory: ServerFactory = CoreServer
     # No exchange account is composed in this L8 service yet: both heartbeat facts are unknown.
     protection: ProtectionHeartbeat | None = None
+    execution: ExecutionFactory | None = None
 
 
 def _journal_timeout_ms(settings: Settings) -> int:
@@ -362,6 +364,88 @@ async def _pulse(
             continue
 
 
+_RETAINED_RESOURCE_CLOSES: set["_ResourceClose"] = set()
+
+
+class _ResourceClose:
+    """One retained close owns Store/vault until the exact borrower pools are reaped."""
+
+    def __init__(self, ports: ServicePorts) -> None:
+        self._ports = ports
+        self.execution: AsyncOmsRuntime | None = None
+        self._task: asyncio.Task[None] | None = None
+        self.closed = False
+
+    async def _run(self) -> None:
+        failure: BaseException | None = None
+        if self.execution is not None:
+            if (
+                type(self.execution) is not AsyncOmsRuntime
+                or self.execution.borrowed_store is not self._ports.store
+            ):
+                raise TypeError("ACTUAL_EXECUTION_CLEANUP_OWNER_REQUIRED")
+            try:
+                await self.execution.reap()
+            except BaseException as error:  # noqa: BLE001 -- Preserve failure while checking actual physical state.
+                failure = error
+            if not self.execution.disposal_ready:
+                if failure is not None:
+                    raise failure
+                raise RuntimeError("EXECUTION_CLEANUP_UNCONFIRMED")
+        # Once borrower retirement is genuine, independent resource cleanup must
+        # still run if either close fails; failure never proves a resource closed.
+        failures = [] if failure is None else [failure]
+        resources_closed = True
+        try:
+            await asyncio.to_thread(self._ports.store.close)
+        except BaseException as error:  # noqa: BLE001 -- Preserve every independent retirement failure.
+            resources_closed = False
+            failures.append(error)
+        try:
+            self._ports.vault.close()
+        except BaseException as error:  # noqa: BLE001 -- Store failure must not skip vault retirement.
+            resources_closed = False
+            failures.append(error)
+        self.closed = resources_closed
+        if len(failures) == 1:
+            raise failures[0]
+        if failures:
+            raise BaseExceptionGroup("service resource cleanup failures", failures)
+
+    def _observed(self, task: asyncio.Task[None]) -> None:
+        if not task.cancelled():
+            task.exception()
+        if self.closed:
+            _RETAINED_RESOURCE_CLOSES.discard(self)
+
+    async def close(self) -> None:
+        if self._task is None:
+            _RETAINED_RESOURCE_CLOSES.add(self)
+            self._task = asyncio.create_task(self._run())
+            self._task.add_done_callback(self._observed)
+        await asyncio.shield(self._task)
+
+
+async def _start_execution(
+    settings: Settings, ports: ServicePorts, resources: _ResourceClose
+) -> None:
+    inputs = ports.execution
+    if inputs is None:
+        ports.log.emit(
+            "execution",
+            state="UNCOMPOSED",
+            reason="NATIVE_RISK_INTAKE_PLAN_FACE_ORDER_INPUTS_REQUIRED",
+        )
+    else:
+        if type(inputs) is not ExecutionFactory or type(ports.store) is not ExecutionStoreRuntime:
+            raise TypeError("ACTUAL_EXECUTION_COMPOSITION_REQUIRED")
+        # Transfer lifetime ownership before the first native startup await.
+        execution = inputs.create(settings, ports.store)
+        resources.execution = execution
+        await execution.start()
+        inputs.bind(execution)
+
+
 async def run_service(
     settings: Settings,
     ports: ServicePorts,
@@ -373,8 +457,8 @@ async def run_service(
     halted = asyncio.Event() if stop is None else stop
     health = HealthState(ports)
     owned = AsyncExitStack()
-    owned.callback(ports.vault.close)
-    owned.callback(ports.store.close)
+    resources = _ResourceClose(ports)
+    owned.push_async_callback(resources.close)
     installed: tuple[signal.Signals, ...] = ()
     try:
         installed = _signals(halted, enabled=install_signals)
@@ -408,6 +492,7 @@ async def run_service(
             raise RuntimeError("SQLite grade refused")
         if halted.is_set():
             return EXIT_OK
+        await _start_execution(settings, ports, resources)
         runtime = await owned.enter_async_context(ports.wiring.runtime(ports.clock))
         await runtime.hub.start()
         ports.log.emit("clock", state=runtime.hub.diagnostics().clock_estimate.state.value)

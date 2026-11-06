@@ -67,6 +67,7 @@ from trader.risk.prepared import EntryCommitted, PreparedEntry
 from trader.risk.reservations import Dispatch, Fill, Terminal, Unknown
 from trader.risk.virtual_account import VirtualGenesisUnavailable, _PendingVirtual
 from trader_domain.exec_journal import DispatchRecord
+from trader_domain.exec_machine import OrderRecord
 from trader_domain.exec_publication import PreparedFill, PreparedOrderOutcome
 from trader_domain.risk_intent import IntentEffect, RiskBook, TradeIntent
 from trader_domain.risk_ports import AuditWriteError, GateAnswer
@@ -98,6 +99,8 @@ type _EntryPublisher = Callable[
         TradeIntent,
         DispatchRecord | None,
         ReservationEvent | None,
+        OrderRecord | None,
+        PreparedEntry | None,
     ],
     object,
 ]
@@ -197,7 +200,7 @@ class NativeFinancialStore:
         self._publish(parent, body)
         self._check()
 
-    def publish_entry(
+    def publish_entry(  # noqa: PLR0913, PLR0917 -- Fixed native DATA plus actual lease, never a transaction callback.
         self,
         parent: str,
         decision: bytes | None,
@@ -205,10 +208,14 @@ class NativeFinancialStore:
         intent: TradeIntent,
         record: DispatchRecord | None,
         event: ReservationEvent | None,
+        order: OrderRecord | None = None,
+        prepared: PreparedEntry | None = None,
     ) -> None:
         self._check()
         try:
-            self._publish_entry(self._writer, parent, decision, dispatch, intent, record, event)
+            self._publish_entry(
+                self._writer, parent, decision, dispatch, intent, record, event, order, prepared
+            )
         except AuditWriteError:
             raise
         except Exception as exc:
@@ -683,6 +690,7 @@ class DurableRiskRepository:
         base: _Root,
         copied_record: DispatchRecord | None,
         event: ReservationEvent | None,
+        order: OrderRecord | None,
     ) -> EntryCommitted | Stale:
         known = prepared._known  # noqa: SLF001 - original native owner/lease pins
         if known is None:
@@ -710,6 +718,8 @@ class DurableRiskRepository:
                 prepared._intent,  # noqa: SLF001 - original native owner/lease pins
                 copied_record,
                 event,
+                order,
+                prepared,
             )
             self._root = final
             if dispatch is not None:
@@ -727,6 +737,8 @@ class DurableRiskRepository:
         prepared: PreparedEntry,
         record: DispatchRecord | None,
         event: ReservationEvent | None,
+        *,
+        order: OrderRecord | None = None,
     ) -> EntryCommitted | Stale | CashBudgetRejected:
         """Publish actual decision + dispatch in the native Store's single FULL transaction."""
         if type(prepared) is not PreparedEntry:
@@ -737,7 +749,7 @@ class DurableRiskRepository:
         if base is not prepared._root:  # noqa: SLF001 - original native owner/lease pins
             return Stale(self._current(base, prepared._intent.book))  # noqa: SLF001 - original native owner/lease pins
         if prepared._known is not None:  # noqa: SLF001 - original native owner/lease pins
-            return self._commit_known_entry(prepared, base, copied_record, event)
+            return self._commit_known_entry(prepared, base, copied_record, event, order)
         unit = prepared._unit  # noqa: SLF001 - original native owner/lease pins
         if type(unit) is not PreparedDecision:
             raise InvalidCommit("native prepared entry lost its original unit")
@@ -792,6 +804,8 @@ class DurableRiskRepository:
                     prepared._intent,  # noqa: SLF001 - original native owner/lease pins
                     copied_record,
                     event,
+                    order,
+                    prepared,
                 )
                 repository._root = final
                 repository._digest = decided if dispatch is None else body_digest(dispatch)

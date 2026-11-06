@@ -28,6 +28,7 @@ from trader.adapters.base.face_context import (
     RegistryBinding,
     RegistryInput,
 )
+from trader.adapters.base.gate_face import NativeGateData
 from trader.adapters.base.sbox_client import (
     ChannelFailureError,
     ChannelPhase,
@@ -45,7 +46,7 @@ from trader_domain.binance_write import (
 )
 from trader_domain.clock import Clock
 from trader_domain.contract_family import ContractVenue
-from trader_domain.exec_ids import DispatchKey
+from trader_domain.exec_ids import DispatchKey, DispatchPurpose
 from trader_domain.guard_wire import GateEffect, GateOutcome, WriteRequest
 from trader_domain.outcomes import ClassifiedWriteOutcome, TransportPhase, classify_write_outcome
 from trader_domain.risk_intent import RiskBook
@@ -223,6 +224,24 @@ class BinanceTradeFace:
         self._contexts = contexts
         self._rates = rates
         self._last_mono = -1
+        self._native_data: NativeGateData | None = None
+        self._original_data: NativeGateData | None = None
+
+    def bind_native_data(self, owner: NativeGateData) -> None:
+        """Pre-use binding to the actual authenticated channel's DATA slot."""
+        if (
+            type(self) is not BinanceTradeFace
+            or type(owner) is not NativeGateData
+            or owner._gate is not self._gate  # noqa: SLF001 -- SAME actual native channel.
+            or owner.clock is not self._clock
+            or (owner._face is not None and owner._face is not self)  # noqa: SLF001 -- A slot has one face owner.
+            or self._native_data is not self._original_data
+            or (self._native_data is not None and self._native_data is not owner)
+        ):
+            raise TradeFaceRefusedError("TRADE_NATIVE_DATA_BINDING_REFUSED")
+        owner._check()  # noqa: SLF001 -- Fixed native peer/Clock/method identity checks.
+        owner._face = self  # noqa: SLF001 -- One actual face for the slot lifetime.
+        self._native_data = self._original_data = owner
 
     @property
     def scope(self) -> VenueScope:
@@ -320,6 +339,16 @@ class BinanceTradeFace:
         except Exception:  # noqa: BLE001, S110 - accounting never changes an after-RPC result
             pass
 
+    async def _write_gate(
+        self, key: DispatchKey, wire: WriteRequest, send_by: int, deadline: int
+    ) -> GateOutcome:
+        data = self._native_data
+        if data is not self._original_data or self._gate is None:
+            raise TradeFaceRefusedError("TRADE_NATIVE_DATA_BINDING_CHANGED")
+        if data is not None and key.purpose is DispatchPurpose.PRIMARY:
+            return await data._write(self, key, wire, send_by, deadline)  # noqa: SLF001 -- Original prepared native call only.
+        return await self._gate.write(wire, send_by_ns=send_by, deadline_ns=deadline)
+
     async def _run(
         self,
         operation: WriteOperation,
@@ -346,7 +375,7 @@ class BinanceTradeFace:
         reply: GateOutcome | None = None
         before_gate: ClassifiedWriteOutcome | None = None
         try:
-            reply = await self._gate.write(wire, send_by_ns=send_by, deadline_ns=deadline_ns)
+            reply = await self._write_gate(token.key, wire, send_by, deadline_ns)
         except (ClientRefusedError, ProtocolRefusedError):
             # The client raises both before any byte reaches sbox.sock (lock, profile, frame).
             before_gate = classify_write_outcome(segment=self._scope.segment, local_refused=True)

@@ -25,6 +25,11 @@ from trader.store.repos.base import (
     sql_values,
 )
 from trader.store.repos.models import DispatchRow, OrderEventRow, OrderRow
+from trader.store.repos.order_machine import (
+    OrderMachineRepository,
+    peek_machine,
+    registered_machine,
+)
 from trader.store.writer_thread import WriterClosedError
 from trader_domain.canonical_json import loads_strict
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
@@ -81,6 +86,38 @@ class DbJournal:
         if type(timeout_ms) is not int or timeout_ms <= 0:
             raise ValueError("DbJournal requires an explicit positive caller wait budget")
         self.owner, self.clock, self.timeout_ms = owner, owner.clock, timeout_ms
+        self._machine: OrderMachineRepository | None = peek_machine(owner)
+        self._original_machine: OrderMachineRepository | None = self._machine
+
+    def bind_order_machine(self, machine: OrderMachineRepository) -> None:
+        """Bind one actual PRIMARY snapshot owner for this journal's lifetime."""
+        if (
+            type(machine) is not OrderMachineRepository
+            or machine.owner is not self.owner
+            or machine.clock is not self.clock
+            or registered_machine(self.owner) is not machine
+            or self._machine is not self._original_machine
+            or (self._machine is not None and self._machine is not machine)
+        ):
+            raise JournalConflictError("DB_NATIVE_MACHINE_BINDING_REFUSED")
+        self._machine = self._original_machine = machine
+
+    def _machine_owner(self) -> OrderMachineRepository | None:
+        machine = self._machine
+        if (
+            machine is not registered_machine(self.owner)
+            or machine is not self._original_machine
+            or (
+                machine is not None
+                and (
+                    type(machine) is not OrderMachineRepository
+                    or machine.owner is not self.owner
+                    or machine.clock is not self.clock
+                )
+            )
+        ):
+            raise JournalConflictError("DB_NATIVE_MACHINE_BINDING_CHANGED")
+        return machine
 
     def _io[T](self, operation: Callable[[WriterConnection], T]) -> T:
         try:
@@ -297,6 +334,15 @@ class DbJournal:
         old = load_row(writer, DispatchRow, (text,), self.clock)
         if old is None:
             raise JournalConflictError("DB_UNRESERVED_KEY")
+        machine = (
+            self._machine_owner()
+            if key.purpose is DispatchPurpose.PRIMARY and old.book is RiskBook.LIVE
+            else None
+        )
+        if (
+            machine is not None and machine._claiming is not self  # noqa: SLF001 -- Only the closed audited transition owns this cell.
+        ):
+            raise JournalConflictError("DB_NATIVE_MACHINE_CLAIM_REQUIRED")
         if old.state == "SENT":
             return
         if old.state != "CREATED":
@@ -423,12 +469,39 @@ class DbJournal:
         CAS is the live dispatcher primitive: multiple owner facades/concurrent
         callers share the same FULL transaction and at most one returns True.
         """
+        return self._io(self._claim_operation(record))
+
+    def _claim_sent_owned(self, token: object, record: DispatchRecord) -> bool:
+        """Wait for the whole native claim only under the actual retained owner."""
+        machine = self._machine_owner()
+        if (
+            machine is None
+            or token is not machine._reader_token  # noqa: SLF001 -- SAME native owner capability; no caller flag.
+            or token is None
+            or type(record) is not DispatchRecord
+            or record.key.purpose is not DispatchPurpose.PRIMARY
+            or record.scope.book is not RiskBook.LIVE
+        ):
+            raise JournalConflictError("DB_ACTUAL_RETAINED_CLAIM_REQUIRED")
+        return self.owner.call(self._claim_operation(record))
+
+    def _claim_operation(self, record: DispatchRecord) -> Callable[[WriterConnection], bool]:
         checked = DispatchRecord.from_body(record.body())
         text = key_text(checked.key)
 
         def claim(writer: WriterConnection) -> bool:
             require_full(writer)
+            machine = (
+                self._machine_owner()
+                if checked.key.purpose is DispatchPurpose.PRIMARY
+                and checked.scope.book is RiskBook.LIVE
+                else None
+            )
+            if machine is not None:
+                machine.before_primary_pending(writer, checked.key)
             with writer.transaction():
+                if machine is not None:
+                    return machine.claim_pending(writer, self, checked)
                 old = load_row(writer, DispatchRow, (text,), self.clock)
                 if old is None:
                     raise JournalConflictError("DB_UNRESERVED_KEY")
@@ -453,7 +526,7 @@ class DbJournal:
                 self.mark_sent_pending(writer, checked.key)
                 return True
 
-        return self._io(claim)
+        return claim
 
     def handed(self, key: DispatchKey) -> bool:
         """Whether the committed dispatch row already left CREATED (handed or settled)."""

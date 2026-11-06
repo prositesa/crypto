@@ -98,6 +98,7 @@ def check_consistency(values: Mapping[str, object]) -> list[ConfigIssue]:
     issues += _history_pace(values)
     issues += _hard_limits(values)
     issues += _settlement(values)
+    issues += _execution_windows(values)
     return issues
 
 
@@ -443,3 +444,18 @@ def _book_keys(values: Mapping[str, object]) -> list[ConfigIssue]:
                 )
             )
     return issues
+
+
+def _execution_windows(values: Mapping[str, object]) -> list[ConfigIssue]:
+    """P5 section 13: stream settlement cannot outlive the protection verification budget."""
+    settle = values.get(keys.EXEC_SETTLE_WINDOW_MS.name)
+    protect = values.get(keys.PROTECT_VERIFY_DEADLINE_MS.name)
+    if type(settle) is int and type(protect) is int and settle > protect:
+        return [
+            ConfigIssue(
+                IssueKind.CONTRADICTION,
+                keys.EXEC_SETTLE_WINDOW_MS.name,
+                "exec.settle_window_ms must not exceed protect.verify_deadline_ms",
+            )
+        ]
+    return []

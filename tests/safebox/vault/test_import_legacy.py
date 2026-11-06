@@ -202,7 +202,11 @@ def test_process_death_has_no_receipt_and_fresh_storage_reauthenticates_exact_ci
         assert not primary.exists()
         before = None
     fresh = FileVault(
-        str(directory), material, expected_uid=os.getuid(), namespace="trader", clock=ManualClock(100)
+        str(directory),
+        material,
+        expected_uid=os.getuid(),
+        namespace="trader",
+        clock=ManualClock(100),
     )
     receipt = fresh.import_image(image)
     assert receipt.committed == (phase == "before-publication")

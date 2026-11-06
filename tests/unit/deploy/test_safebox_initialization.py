@@ -146,17 +146,30 @@ def test_directory_fsync_failure_preserves_honest_native_recovery(
 def intent_data() -> dict[str, object]:
     """Complete historical schema DATA, never actual Root or captured eligibility."""
     return {
-        "format": "trader.sbox.vault-import-intent.v1", "import_id": "a" * 32,
-        "source": "/mnt/oldvault", "target": "/data/sb/state",
-        "cipher_sha256": "b" * 64, "cipher_size": 10,
-        "mounts": {"/data/sb": ["2", "1:2", "/sb", "rw"],
-                   "/mnt/oldvault": ["3", "1:2", "/vault", "ro"]},
+        "format": "trader.sbox.vault-import-intent.v1",
+        "import_id": "a" * 32,
+        "source": "/mnt/oldvault",
+        "target": "/data/sb/state",
+        "cipher_sha256": "b" * 64,
+        "cipher_size": 10,
+        "mounts": {
+            "/data/sb": ["2", "1:2", "/sb", "rw"],
+            "/mnt/oldvault": ["3", "1:2", "/vault", "ro"],
+        },
         "primary": [1, 2, 0o100600, 1001, 1001, 2, 10, 11, 12],
         "lock": [1, 3, 0o100600, 1001, 1001, 1, 0, 11, 12],
-        "root": {"pid": 4, "start_ticks": 5,
-                 "boot_id": "00000000-0000-0000-0000-000000000000", "namespace": "pid:[6]"},
-        "daemon": {"pid": 7, "start_ticks": 8,
-                   "boot_id": "00000000-0000-0000-0000-000000000000", "namespace": "pid:[6]"},
+        "root": {
+            "pid": 4,
+            "start_ticks": 5,
+            "boot_id": "00000000-0000-0000-0000-000000000000",
+            "namespace": "pid:[6]",
+        },
+        "daemon": {
+            "pid": 7,
+            "start_ticks": 8,
+            "boot_id": "00000000-0000-0000-0000-000000000000",
+            "namespace": "pid:[6]",
+        },
     }
 
 
@@ -165,22 +178,25 @@ def test_original_intent_complete_data_schema_is_not_root_approval() -> None:
     assert state._original_intent(state.canonical(value), "a" * 32, "b" * 64, 10) == value
 
 
-@pytest.mark.parametrize("damage,path,replacement", [
-    ("extra", ("approved",), True),
-    ("size-bool", ("cipher_size",), True),
-    ("primary-owner", ("primary", 3), 0),
-    ("primary-group", ("primary", 4), 0),
-    ("primary-mode", ("primary", 2), 0o100644),
-    ("primary-bool", ("primary", 0), True),
-    ("lock-link", ("lock", 5), 2),
-    ("lock-size", ("lock", 6), 1),
-    ("root-pid", ("root", "pid"), False),
-    ("root-birth", ("root", "start_ticks"), 0),
-    ("daemon-boot", ("daemon", "boot_id"), "11111111-1111-1111-1111-111111111111"),
-    ("daemon-namespace", ("daemon", "namespace"), "pid:[999]"),
-    ("mount-missing", ("mounts", "/mnt/oldvault"), None),
-    ("mount-shape", ("mounts", "/data/sb"), [True] * 4),
-])
+@pytest.mark.parametrize(
+    ("damage", "path", "replacement"),
+    [
+        ("extra", ("approved",), True),
+        ("size-bool", ("cipher_size",), True),
+        ("primary-owner", ("primary", 3), 0),
+        ("primary-group", ("primary", 4), 0),
+        ("primary-mode", ("primary", 2), 0o100644),
+        ("primary-bool", ("primary", 0), True),
+        ("lock-link", ("lock", 5), 2),
+        ("lock-size", ("lock", 6), 1),
+        ("root-pid", ("root", "pid"), False),
+        ("root-birth", ("root", "start_ticks"), 0),
+        ("daemon-boot", ("daemon", "boot_id"), "11111111-1111-1111-1111-111111111111"),
+        ("daemon-namespace", ("daemon", "namespace"), "pid:[999]"),
+        ("mount-missing", ("mounts", "/mnt/oldvault"), None),
+        ("mount-shape", ("mounts", "/data/sb"), [True] * 4),
+    ],
+)
 def test_original_intent_closed_data_refuses_corrupted_native_shapes(
     damage: str, path: tuple[str | int, ...], replacement: object
 ) -> None:

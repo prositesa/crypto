@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.execution.test_journal_model import make_record
 from tests.unit.risk.support import make_intent
 from trader.bus.outbox import Bus
@@ -19,7 +20,9 @@ from trader_domain.clock import ManualClock
 
 @pytest.fixture
 def runtime(tmp_path: Path) -> Iterator[ExecutionStoreRuntime]:
-    value = ExecutionStoreRuntime(ManualClock(1_791_504_000_000_000_000), journal_timeout_ms=500)
+    value = ExecutionStoreRuntime(
+        ManualClock(1_791_504_000_000_000_000), journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+    )
     value.open_writer(core_database_settings(tmp_path), wait_for_dead_holder=True)
     try:
         value.journal.reserve(make_record())
@@ -84,8 +87,8 @@ def test_successful_prefix_survives_failure_on_second_event(
 def test_crash_after_consumer_commit_replays_same_id_once_after_reopen(tmp_path: Path) -> None:
     settings = core_database_settings(tmp_path)
     clock = ManualClock(1_791_504_000_000_000_000)
-    first = ExecutionStoreRuntime(clock, journal_timeout_ms=500)
-    second = ExecutionStoreRuntime(clock, journal_timeout_ms=500)
+    first = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    second = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
 
     def durable_consume(instance: ExecutionStoreRuntime, event: OutboxEvent) -> None:
         def write(writer: WriterConnection) -> None:

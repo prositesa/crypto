@@ -16,6 +16,7 @@ from types import MappingProxyType, SimpleNamespace
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.config.support import row
 from tests.unit.service.test_app import make_ports, settings_at
 from trader.config import build_settings
@@ -54,7 +55,7 @@ def actual_ports(
 def assert_writer_released(settings: Settings, ports: app.ServicePorts) -> None:
     with pytest.raises(WriterClosedError, match="EXECUTION_STORE_NOT_OPEN"):
         ports.store.grade()
-    reopened = ExecutionStoreRuntime(ports.clock, journal_timeout_ms=777)
+    reopened = ExecutionStoreRuntime(ports.clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
     try:
         fact = reopened.open_writer(
             core_database_settings(settings.bootstrap.data_path()), wait_for_dead_holder=True

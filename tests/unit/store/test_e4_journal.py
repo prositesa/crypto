@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.execution.test_journal_model import make_record
 from tests.unit.store.e4_support import owner as owner  # noqa: PLC0414 - pytest fixture registration
 from tests.unit.store.support import Child, spawn
@@ -35,7 +36,9 @@ def test_sigkill_between_committed_tx1_and_tx2_preserves_created_and_never_repla
     child.kill()
     owner = WriterThread(core_database_settings(data_dir, busy_timeout_ms=500), clock)
     try:
-        assert tuple(DbJournal(owner, timeout_ms=500).load_keys()) == (record.key,)
+        assert tuple(DbJournal(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS).load_keys()) == (
+            record.key,
+        )
         assert owner.call(
             lambda writer: writer.query(
                 "SELECT state,sent_utc_ns FROM dispatch WHERE dk=?", (key_text(record.key),)
@@ -55,7 +58,7 @@ def test_sigkill_between_committed_tx1_and_tx2_preserves_created_and_never_repla
 def test_client_collision_has_no_fallback_and_cannot_leave_orphan_audit(
     owner: WriterThread,
 ) -> None:
-    journal = DbJournal(owner, timeout_ms=500)
+    journal = DbJournal(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
     first = make_record()
     journal.reserve(first)
     before = owner.call(lambda writer: Audit(writer, owner.clock).head())
@@ -70,7 +73,7 @@ def test_native_dispatch_key_constraint_is_independent_and_rolls_back_sql_duplic
 ) -> None:
     """M5-07: actual SQL key uniqueness, independently of journal pre-read fences."""
     record = make_record()
-    journal = DbJournal(owner, timeout_ms=500)
+    journal = DbJournal(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
     journal.reserve(record)
     columns = owner.call(lambda writer: writer.query("PRAGMA table_info('dispatch')"))
     # NULL is admissible in the independent client_id UNIQUE column. Copy every
@@ -160,7 +163,7 @@ def test_sent_dispatch_cannot_be_rearmed_or_rebound_by_any_sql_writer(
     owner: WriterThread, assignment: str
 ) -> None:
     """TX2 CREATED->SENT is the only duplicate-send fence; SQL itself keeps it one-way."""
-    journal = DbJournal(owner, timeout_ms=500)
+    journal = DbJournal(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
     record = make_record()
     journal.reserve(record)
     assert journal.claim_sent(record) is True
@@ -187,7 +190,7 @@ def test_sent_dispatch_cannot_be_rearmed_or_rebound_by_any_sql_writer(
 def test_typed_audited_dispatch_regression_is_refused_and_leaves_no_audit(
     owner: WriterThread,
 ) -> None:
-    journal = DbJournal(owner, timeout_ms=500)
+    journal = DbJournal(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
     record = make_record()
     journal.reserve(record)
     assert journal.claim_sent(record) is True
@@ -245,7 +248,7 @@ def test_typed_audited_dispatch_regression_is_refused_and_leaves_no_audit(
 def test_order_state_regression_or_identity_change_is_refused_by_sql(
     owner: WriterThread, setup: str, assignment: str
 ) -> None:
-    journal = DbJournal(owner, timeout_ms=500)
+    journal = DbJournal(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
     record = make_record()
     journal.reserve(record)
     journal.mark_sent(record.key)
@@ -294,7 +297,7 @@ def test_order_guard_keeps_every_legal_machine_step_writable(
     owner: WriterThread, setup: str, assignment: str
 ) -> None:
     """The guard is no stricter than the L0 machine (O4-O18 and terminal fill deltas)."""
-    journal = DbJournal(owner, timeout_ms=500)
+    journal = DbJournal(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
     record = make_record()
     journal.reserve(record)
     journal.mark_sent(record.key)

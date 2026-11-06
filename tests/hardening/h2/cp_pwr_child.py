@@ -20,6 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT)]  # -I leaves the repository off sys.path
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS  # noqa: E402
 from tests.unit.execution.e11_support import (  # noqa: E402
     Crash,
     CrashPoint,
@@ -76,7 +77,7 @@ def main() -> None:
     directory, serial = Path(sys.argv[1]), int(sys.argv[2])
     world = sim_clock()
     venue = sim_venue(world, liquid=True)
-    runtime = ExecutionStoreRuntime(world, journal_timeout_ms=500)
+    runtime = ExecutionStoreRuntime(world, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
     runtime.open_writer(
         core_database_settings(directory, busy_timeout_ms=500), wait_for_dead_holder=True
     )

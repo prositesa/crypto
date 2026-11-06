@@ -3187,6 +3187,7 @@ _ROLE_HELPER_IMPORTS: Final = {
                 "__future__",
                 "argparse",
                 "ctypes",
+                "ctypes._layout",
                 "errno",
                 "json",
                 "os",

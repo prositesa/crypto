@@ -3169,15 +3169,25 @@ def image_role_identity(pid: int) -> tuple[str, int, int, int, str]:
         owned.append(descriptor)
         _proc_native_fs(descriptor)
         before_boot = _proc_identity(os.fstat(descriptor))
+        # This fixed public procfs node may expose mapped kernel UID/GID.
+        # Those native values must stay identical, but are not Root authority.
+        # The separate actual process directory above still requires UID0.
         if (
             not stat.S_ISREG(before_boot[2])
-            or os.fstat(descriptor).st_uid != 0
+            or stat.S_IMODE(before_boot[2]) & ~0o444
+            or not before_boot[2] & 0o444
+            or before_boot[3] < 0
+            or before_boot[4] < 0
             or os.fstat(descriptor).st_nlink != 1
         ):
             raise SupervisorError("IMAGE role boot file refused")
         boot = os.read(descriptor, 38)
-        if before_boot != _proc_identity(os.fstat(descriptor)) or before_boot != _proc_identity(
-            os.stat("boot_id", dir_fd=ancestor, follow_symlinks=False)
+        if (
+            before_boot != _proc_identity(os.fstat(descriptor))
+            or before_boot
+            != _proc_identity(os.stat("boot_id", dir_fd=ancestor, follow_symlinks=False))
+            or os.fstat(descriptor).st_nlink != 1
+            or os.stat("boot_id", dir_fd=ancestor, follow_symlinks=False).st_nlink != 1
         ):
             raise SupervisorError("IMAGE role boot file changed")
         if re.fullmatch(rb"[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\n", boot) is None:

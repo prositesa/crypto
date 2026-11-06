@@ -14,6 +14,7 @@ from typing import cast
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.execution.test_dispatch import BOUNDS
 from tests.unit.execution.test_journal_model import make_record as ordinary_record
 from tests.unit.execution.test_journal_model import wire_json
@@ -659,7 +660,7 @@ def test_rc_ft23_full_core_db_claims_a_safety_exit_once_through_the_emergency_jo
         return native_execute(self, sql, params)  # type: ignore[arg-type]
 
     try:
-        database = DbJournal(owner, timeout_ms=500)
+        database = DbJournal(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
         selected = JournalChain(
             database,
             journal,
@@ -713,7 +714,7 @@ def test_rc_ft23_face_context_serves_the_emergency_claimed_exit_without_core_db(
         return native_execute(self, sql, params)  # type: ignore[arg-type]
 
     try:
-        database = DbJournal(owner, timeout_ms=500)
+        database = DbJournal(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
         selected = chain(database, journal, VolatileJournal())
         record = safety_record(journal_source="DB")
         record = safety_record(journal_source="DB", gate_request_sha256=record.request_hash)
@@ -755,7 +756,7 @@ def test_only_this_chains_non_db_claim_is_served_from_the_chain(tmp_path: Path) 
     )
     journal = physical(private_directory(tmp_path))
     try:
-        database = DbJournal(owner, timeout_ms=500)
+        database = DbJournal(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
         selected = chain(database, journal, VolatileJournal())
         record = ordinary_record(journal_source="DB")
         selected.reserve(record)
@@ -772,7 +773,7 @@ def test_only_this_chains_non_db_claim_is_served_from_the_chain(tmp_path: Path) 
         # A chain over another DbJournal is refused before any read.
         with pytest.raises(DispatchContextError, match="DISPATCH_CONTEXT_OWNER_REFUSED"):
             StoreDispatchContexts(
-                DbJournal(owner, timeout_ms=500),
+                DbJournal(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS),
                 boot_id=record.tx2_boot_id,
                 bounds=BOUNDS,
                 chain=selected,

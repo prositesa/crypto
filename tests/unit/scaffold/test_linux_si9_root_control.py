@@ -3,6 +3,7 @@
 import copy
 import errno
 import hashlib
+import json
 import os
 import select
 import signal
@@ -381,3 +382,325 @@ def test_allocation_refusal_precedes_any_fork(monkeypatch: pytest.MonkeyPatch) -
         control.run()
     assert observed.value is failure
     assert calls == ["timer"]
+
+
+def _role_manifest() -> dict[str, Any]:
+    """DATA codec fixture only: these hashes confer no Root/source/runtime authority."""
+    sources = dict.fromkeys(control.ROLE_REQUIRED_SOURCE, "a" * 64)
+    encoded = json.dumps(sources, sort_keys=True, separators=(",", ":")).encode("ascii")
+    return {
+        "format": control.ROLE_PAYLOAD_FORMAT,
+        "head": "b" * 40,
+        "source_archive_sha256": "c" * 64,
+        "source_files": sources,
+        "source_sha256": hashlib.sha256(encoded).hexdigest(),
+        "artifacts": {name: {"sha256": "d" * 64, "size": 1} for name in control.ROLE_PAYLOAD_NAMES},
+    }
+
+
+def _role_bytes(value: dict[str, Any]) -> bytes:
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode(
+        "ascii"
+    )
+
+
+def test_role_payload_codec_is_canonical_data_without_approval() -> None:
+    value = _role_manifest()
+    assert control.role_payload_document(_role_bytes(value)) == value
+    assert "approved" not in value
+    assert "root_uid" not in value
+    assert len(value["artifacts"]) == 7
+
+
+@pytest.mark.parametrize(
+    ("field", "bad"),
+    [
+        ("format", "other"),
+        ("head", True),
+        ("head", "b" * 39),
+        ("source_archive_sha256", "C" * 64),
+        ("source_files", []),
+        ("source_sha256", "e" * 64),
+        ("artifacts", {}),
+    ],
+)
+def test_role_payload_refuses_wrong_identity_or_shape(field: str, bad: object) -> None:
+    value = _role_manifest()
+    value[field] = bad
+    with pytest.raises(control.ControlError):
+        control.role_payload_document(_role_bytes(value))
+
+
+@pytest.mark.parametrize("bad", [True, False, 0, -1, 32 * 1024 * 1024 + 1, "1"])
+def test_role_payload_artifact_size_is_bounded_native_integer(bad: object) -> None:
+    value = _role_manifest()
+    value["artifacts"]["source.json"]["size"] = bad
+    with pytest.raises(control.ControlError):
+        control.role_payload_document(_role_bytes(value))
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "/outside",
+        "../outside",
+        "a/../outside",
+        "a\\outside",
+        ".env",
+        "src/.env.private",
+        "a/",
+        "a//b",
+        "bad\nname",
+    ],
+)
+def test_role_payload_never_admits_foreign_or_secret_source_path(name: str) -> None:
+    value = _role_manifest()
+    value["source_files"][name] = "a" * 64
+    encoded = json.dumps(value["source_files"], sort_keys=True, separators=(",", ":")).encode(
+        "ascii"
+    )
+    value["source_sha256"] = hashlib.sha256(encoded).hexdigest()
+    with pytest.raises(control.ControlError):
+        control.role_payload_document(_role_bytes(value))
+
+
+def test_role_payload_does_not_accept_missing_required_source_or_extra_artifact() -> None:
+    value = _role_manifest()
+    del value["source_files"]["scripts/linux_gate.py"]
+    encoded = json.dumps(value["source_files"], sort_keys=True, separators=(",", ":")).encode(
+        "ascii"
+    )
+    value["source_sha256"] = hashlib.sha256(encoded).hexdigest()
+    with pytest.raises(control.ControlError):
+        control.role_payload_document(_role_bytes(value))
+    value = _role_manifest()
+    value["artifacts"]["arbitrary-command.py"] = {"sha256": "a" * 64, "size": 1}
+    with pytest.raises(control.ControlError):
+        control.role_payload_document(_role_bytes(value))
+
+
+def test_role_payload_refuses_duplicates_whitespace_and_authority_flags() -> None:
+    raw = _role_bytes(_role_manifest())
+    duplicate = raw[:-1] + b',"head":"' + b"b" * 40 + b'"}'
+    for broken in (duplicate, raw + b"\n", b"\xff", b"[]"):
+        with pytest.raises(control.ControlError):
+            control.role_payload_document(broken)
+    value = _role_manifest()
+    value["approved"] = True
+    with pytest.raises(control.ControlError):
+        control.role_payload_document(_role_bytes(value))
+
+
+def test_role_file_capture_refuses_actual_symlink_without_following(tmp_path: Path) -> None:
+    target = tmp_path / "target"
+    target.write_bytes(b"public DATA")
+    alias = tmp_path / "alias"
+    alias.symlink_to(target)
+    parent = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+    try:
+        with pytest.raises(OSError, match="Too many levels of symbolic links"):
+            control._role_file_bytes(parent, "alias", 100)
+        assert target.read_bytes() == b"public DATA"
+    finally:
+        os.close(parent)
+
+
+def test_owned_prefix_existing_foreign_directory_is_never_adopted(tmp_path: Path) -> None:
+    """Actual same-UID filesystem DATA; never Root authority or a global path."""
+    foreign = tmp_path / "prefix"
+    foreign.mkdir()
+    (foreign / "foreign").write_bytes(b"held")
+    parent = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+    owned = control._OwnedPrefix(parent, "prefix")
+    try:
+        with pytest.raises(FileExistsError):
+            owned.create()
+        assert owned.created is False
+        assert (foreign / "foreign").read_bytes() == b"held"
+    finally:
+        owned.close()
+        os.close(parent)
+
+
+def test_owned_prefix_retires_its_sealed_actual_tree_without_following_links(
+    tmp_path: Path,
+) -> None:
+    parent = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+    owned = control._OwnedPrefix(parent, "prefix")
+    try:
+        owned.create()
+        root = tmp_path / "prefix"
+        (root / "nested").mkdir()
+        (root / "nested/data").write_bytes(b"public DATA")
+        outside = tmp_path / "outside"
+        outside.write_bytes(b"outside held")
+        (root / "alias").symlink_to(outside)
+        owned.seal()
+        owned.remove()
+        assert not root.exists()
+        assert outside.read_bytes() == b"outside held"
+        assert owned.created is False
+    finally:
+        owned.close()
+        os.close(parent)
+
+
+@pytest.mark.parametrize("change", ["extra", "bytes", "replace", "root-mode", "hardlink"])
+def test_owned_prefix_foreign_or_changed_census_is_not_deleted(tmp_path: Path, change: str) -> None:
+    parent = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+    owned = control._OwnedPrefix(parent, "prefix")
+    root = tmp_path / "prefix"
+    try:
+        owned.create()
+        (root / "data").write_bytes(b"public DATA")
+        owned.seal()
+        if change == "extra":
+            (root / "foreign").write_bytes(b"foreign held")
+        elif change == "bytes":
+            (root / "data").write_bytes(b"changed held")
+        elif change == "replace":
+            root.rename(tmp_path / "old-prefix")
+            root.mkdir()
+            (root / "foreign").write_bytes(b"foreign held")
+        elif change == "root-mode":
+            root.chmod(0o755)
+        else:
+            os.link(root / "data", tmp_path / "foreign-link")
+        with pytest.raises(control.ControlError):
+            owned.remove()
+        assert root.is_dir()
+        assert (tmp_path / "old-prefix/data" if change == "replace" else root / "data").exists()
+        if change in {"extra", "replace"}:
+            assert (root / "foreign").read_bytes() == b"foreign held"
+    finally:
+        owned.close()
+        os.close(parent)
+
+
+def test_owned_prefix_close_failure_still_attempts_every_owned_fd(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    parent = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+    owned = control._OwnedPrefix(parent, "prefix")
+    owned.create()
+    fds = (owned.fd, owned.parent_fd)
+    real_close = os.close
+    calls: list[int] = []
+
+    def close(fd: int) -> None:
+        calls.append(fd)
+        if fd == fds[0]:
+            raise OSError(errno.EIO, "declared DATA close error")
+        real_close(fd)
+
+    monkeypatch.setattr("scripts.linux_si9_root_control.os.close", close)
+    try:
+        with pytest.raises(
+            control.ControlError, match="SBOX_ROLE_PREFIX_FD_RETIREMENT_UNCONFIRMED"
+        ):
+            owned.close()
+        assert calls == list(fds)
+        assert owned.fd == owned.parent_fd == -1
+        with pytest.raises(OSError, match="Bad file descriptor"):
+            os.fstat(fds[1])
+        assert (tmp_path / "prefix").is_dir()
+    finally:
+        monkeypatch.setattr("scripts.linux_si9_root_control.os.close", real_close)
+        for fd in (fds[0], parent):
+            with suppress(OSError):
+                real_close(fd)
+
+
+def test_installed_role_subreaper_retires_actual_escaped_descendant_session() -> None:  # noqa: PLR0915 - one three-generation causal ownership witness with independent cleanup
+    """Native same-UID descendant ownership, not a Root/Role/factory approval."""
+    timer = control._timer(2)
+    sandbox = os.fork()
+    if sandbox == 0:
+        code = 1
+        owner = None
+        cleanup = -1
+        try:
+            os.close(timer)
+            owner = control._RoleChildren()
+            cleanup = control._timer(2)
+            reader, writer = os.pipe2(os.O_CLOEXEC)
+            leader = os.fork()
+            if leader == 0:
+                os.close(reader)
+                descendant = os.fork()
+                if descendant == 0:
+                    os.setsid()
+                    os.write(writer, b"ready")
+                    os._exit(9)
+                os._exit(0)
+            os.close(writer)
+            assert os.read(reader, 5) == b"ready"
+            os.close(reader)
+            found, status = os.waitpid(leader, 0)
+            assert found == leader
+            assert status == 0
+            assert len(owner.children()) == 1
+            owner.retire(cleanup)
+            assert not owner.enabled
+            assert owner.children() == set()
+            with pytest.raises(ChildProcessError):
+                os.waitpid(-1, os.WNOHANG)
+            code = 0
+        finally:
+            try:
+                if owner is not None and owner.enabled:
+                    owner.retire(cleanup)
+            finally:
+                try:
+                    if cleanup >= 0:
+                        os.close(cleanup)
+                except OSError:
+                    code = 1
+                finally:
+                    os._exit(code)
+    reaped = False
+    try:
+        assert control._wait(sandbox, timer) == 0
+        reaped = True
+    finally:
+        control._retire((timer,), sandbox, reaped=reaped)
+
+
+def test_installed_role_subreaper_refuses_an_existing_unowned_child() -> None:
+    """Do not adopt unrelated existing children into the new control's ownership."""
+    timer = control._timer(2)
+    sandbox = os.fork()
+    if sandbox == 0:
+        child = 0
+        code = 1
+        try:
+            os.close(timer)
+            child = os.fork()
+            if child == 0:
+                os.kill(os.getpid(), signal.SIGSTOP)
+                os._exit(7)
+            stopped, status = os.waitpid(child, os.WUNTRACED)
+            assert stopped == child
+            assert os.WIFSTOPPED(status)
+            with pytest.raises(control.ControlError):
+                control._RoleChildren()
+            os.kill(child, signal.SIGKILL)
+            expected = child
+            found, status = os.waitpid(child, 0)
+            child = 0
+            assert found == expected
+            assert os.WIFSIGNALED(status)
+            code = 0
+        finally:
+            try:
+                if child > 0:
+                    control._retire((), child, reaped=False)
+            finally:
+                os._exit(code)
+    reaped = False
+    try:
+        assert control._wait(sandbox, timer) == 0
+        reaped = True
+    finally:
+        control._retire((timer,), sandbox, reaped=reaped)

@@ -110,6 +110,7 @@ RESERVED_REQUEST_HEADERS: Final = frozenset(
         "host", "content-length", "transfer-encoding", "connection", "accept-encoding",
         "user-agent", "te", "upgrade", "expect", "cookie", "authorization",
         "proxy-authorization", "proxy-connection", "keep-alive", "trailer",
+        "x-http-method-override", "x-http-method", "x-method-override",
     }
 )  # fmt: skip
 # Header names whose values are never printed, whatever the value looks like (SECURITY.md

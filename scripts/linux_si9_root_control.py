@@ -4,19 +4,30 @@ This public KAT proves a native UID transition and FIFO custody only. It does no
 initialize a vault or establish any production Role, installation or key authority.
 """
 
+import __future__
+
+import ast
 import ctypes
 import errno
+import fnmatch
 import hashlib
+import importlib.util
 import json
 import os
+import re
 import select
 import signal
+import socket
 import stat
+import struct
+import subprocess
 import sys
 import time
+from collections.abc import Callable
 from contextlib import suppress
-from pathlib import Path
-from typing import Any
+from pathlib import Path, PurePosixPath
+from threading import Event
+from typing import Any, cast
 
 FORMAT = "linux-gate.root-control.si9-fd3.v1"
 CASE = "si9-fd3"
@@ -65,6 +76,1159 @@ def protected_hash(path: Path) -> str:
         return hashlib.sha256(data).hexdigest()
     finally:
         os.close(fd)
+
+
+# This second purpose uses DATA identity, never a provider/account/approval declaration.
+ROLE_CASE = "sbox-installed-role"
+ROLE_PAYLOAD_FORMAT = "linux-gate.sbox-role-payload.v1"
+ROLE_FORMAT = "linux-gate.root-control.sbox-installed-role.v1"
+ROLE_SECONDS = 180
+ROLE_NATIVE_ASSERTIONS = 18
+ROLE_UID = 1010
+PROC_UID_FIELDS = 4
+ROLE_ORACLE_AST_SHA256 = "07a7a861a418065e879f5a7c1c8f50dcc9a96dff03025d51a324c12ea3911de3"
+ROLE_PAYLOAD_NAMES = frozenset(
+    {
+        "safebox.lock",
+        "source.json",
+        "trader_safebox_bootstrap-0-py3-none-any.whl",
+        "cffi-2.1.1-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+        "cryptography-50.0.2-cp311-abi3-manylinux_2_34_aarch64.whl",
+        "pycparser-3.0-py3-none-any.whl",
+        "websockets-17.2-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl",
+    }
+)
+ROLE_LIBRARY_MODES = {
+    "supervisor.py": 0o644,
+    "supervisor_image.py": 0o644,
+    "brain_spawn_helper.py": 0o644,
+    "brain_root_policy.py": 0o644,
+    "brain_release.py": 0o644,
+    "brain_account_operations.py": 0o644,
+    "brain_account_homes.py": 0o555,
+    "brain_clock_probe.py": 0o555,
+    "brain_startup.py": 0o644,
+    "brain_runtime_policy.py": 0o644,
+    "brain_startup_coordinator.py": 0o644,
+}
+ROLE_REQUIRED_SOURCE = frozenset(
+    {
+        "scripts/linux_gate.py",
+        "scripts/linux_si9_root_control.py",
+        "scripts/deploy/build_sbox_bootstrap.py",
+        "deploy/router/release_manifest.py",
+        "deps/locks/safebox.lock",
+        "deploy/router/Dockerfile",
+        "tests/fixtures/vault/linux_vault_v1.json",
+        "tests/unit/deploy/test_safebox_role.py",
+        "src/trader_safebox/__init__.py",
+        "src/trader_safebox/bootstrap.py",
+        "src/trader_safebox/sbx.py",
+        "src/trader_safebox/data/MANIFEST.toml",
+        *("deploy/router/" + name for name in ROLE_LIBRARY_MODES),
+    }
+)
+
+# Finite test-courier bounds, not product SOURCE/SIZE or financial limits.
+ROLE_MANIFEST_LIMIT = 2 * 1024 * 1024
+ROLE_ARTIFACT_LIMIT = 32 * 1024 * 1024
+ROLE_FILE_COUNT_LIMIT = 20_000
+ROLE_FILE_MODE = 0o444
+
+
+def _role_hex(value: object, size: int = 64) -> bool:
+    return type(value) is str and len(value) == size and all(c in "0123456789abcdef" for c in value)
+
+
+def _role_source_name(value: object) -> bool:
+    if (
+        type(value) is not str
+        or not value
+        or not value.isprintable()
+        or "\\" in value
+        or "\x00" in value
+    ):
+        return False
+    parts = value.split("/")
+    if any(part in {"", ".", "..", ".cache", ".git", "__pycache__"} for part in parts):
+        return False
+    if PurePosixPath(value).is_absolute():
+        return False
+    # These names never enter the original governed source snapshot either.
+    return not any(
+        fnmatch.fnmatchcase(parts[-1].lower(), pattern)
+        for pattern in (
+            ".env",
+            ".env.*",
+            "*.pem",
+            "*.key",
+            "bootstrap.toml",
+            "tokens.[jtyic]*",
+        )
+    )
+
+
+def _role_pairs(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        require(key not in result)
+        result[key] = value
+    return result
+
+
+def role_payload_document(raw: bytes) -> dict[str, Any]:
+    """Strict finite DATA codec; no positive Root/runtime authority is accepted here."""
+    require(type(raw) is bytes and 0 < len(raw) <= ROLE_MANIFEST_LIMIT)
+    try:
+        body = json.loads(raw, object_pairs_hook=_role_pairs)
+    except (ValueError, UnicodeError) as error:
+        raise ControlError("SBOX_ROLE_PAYLOAD_INVALID") from error
+    require(
+        type(body) is dict
+        and set(body)
+        == {
+            "format",
+            "head",
+            "source_archive_sha256",
+            "source_files",
+            "source_sha256",
+            "artifacts",
+        }
+    )
+    require(body["format"] == ROLE_PAYLOAD_FORMAT)
+    require(_role_hex(body["head"], 40) and _role_hex(body["source_archive_sha256"]))
+    sources, artifacts = body["source_files"], body["artifacts"]
+    require(type(sources) is dict and 0 < len(sources) <= ROLE_FILE_COUNT_LIMIT)
+    require(set(sources) >= ROLE_REQUIRED_SOURCE)
+    require(all(_role_source_name(name) and _role_hex(pin) for name, pin in sources.items()))
+    source_bytes = json.dumps(sources, sort_keys=True, separators=(",", ":")).encode("ascii")
+    require(body["source_sha256"] == hashlib.sha256(source_bytes).hexdigest())
+    require(type(artifacts) is dict and set(artifacts) == ROLE_PAYLOAD_NAMES)
+    for row in artifacts.values():
+        require(type(row) is dict and set(row) == {"sha256", "size"})
+        require(_role_hex(row["sha256"]))
+        require(type(row["size"]) is int and 0 < row["size"] <= ROLE_ARTIFACT_LIMIT)
+    canonical = json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode(
+        "ascii"
+    )
+    require(raw == canonical)
+    return cast("dict[str, Any]", body)
+
+
+def _role_file_bytes(directory_fd: int, name: str, limit: int) -> bytes:
+    """Capture a fixed Root-owned single-link file once, with held-FD/path checks."""
+    require(name and "/" not in name and "\\" not in name and name not in {".", ".."})
+    fd = os.open(
+        name, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=directory_fd
+    )
+    try:
+        before = os.fstat(fd)
+        require(stat.S_ISREG(before.st_mode) and before.st_uid == 0 and before.st_gid == 0)
+        require(before.st_nlink == 1 and stat.S_IMODE(before.st_mode) == ROLE_FILE_MODE)
+        require(0 <= before.st_size <= limit)
+        chunks: list[bytes] = []
+        count = 0
+        while True:
+            block = os.read(fd, min(65536, limit + 1 - count))
+            if not block:
+                break
+            chunks.append(block)
+            count += len(block)
+            require(count <= limit)
+        fields = (
+            "st_dev",
+            "st_ino",
+            "st_mode",
+            "st_uid",
+            "st_gid",
+            "st_nlink",
+            "st_size",
+            "st_mtime_ns",
+            "st_ctime_ns",
+        )
+        identity = tuple(getattr(before, key) for key in fields)
+        require(
+            all(
+                tuple(getattr(info, key) for key in fields) == identity
+                for info in (
+                    os.fstat(fd),
+                    os.stat(name, dir_fd=directory_fd, follow_symlinks=False),
+                )
+            )
+        )
+        require(count == before.st_size)
+        return b"".join(chunks)
+    finally:
+        os.close(fd)
+
+
+class _OwnedPrefix:
+    """One freshly created directory, never adoption of an existing global prefix.
+
+    The closed Root entry verifies its native ancestors first. Same-UID tests may
+    exercise this private resource primitive; that is not a Root authority fact.
+    """
+
+    def __init__(self, parent_fd: int, name: str) -> None:
+        require(name not in {"", ".", ".."} and "/" not in name and "\\" not in name)
+        self.parent_fd = os.dup(parent_fd)
+        self.name = name
+        self.fd = -1
+        self.created = False
+        self.root_attributes: tuple[int, int, int] | None = None
+        self.identity: tuple[int, int] | None = None
+        self.entries: dict[str, tuple[tuple[int, ...], str | None]] | None = None
+
+    def create(self) -> None:
+        require(not self.created and self.fd < 0)
+        os.mkdir(self.name, mode=0o700, dir_fd=self.parent_fd)
+        self.created = True
+        info = os.stat(self.name, dir_fd=self.parent_fd, follow_symlinks=False)
+        self.identity = (info.st_dev, info.st_ino)
+        self.fd = os.open(
+            self.name,
+            os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
+            dir_fd=self.parent_fd,
+        )
+        self.check_root()
+
+    def check_root(self) -> None:
+        require(self.created and self.fd >= 0 and self.identity is not None)
+        actual = os.fstat(self.fd)
+        current = os.stat(self.name, dir_fd=self.parent_fd, follow_symlinks=False)
+        require(stat.S_ISDIR(actual.st_mode) and stat.S_ISDIR(current.st_mode))
+        require((actual.st_dev, actual.st_ino) == self.identity)
+        require((current.st_dev, current.st_ino) == self.identity)
+        if self.root_attributes is not None:
+            require((actual.st_mode, actual.st_uid, actual.st_gid) == self.root_attributes)
+            require((current.st_mode, current.st_uid, current.st_gid) == self.root_attributes)
+
+    @staticmethod
+    def identity_of(info: os.stat_result) -> tuple[int, ...]:
+        return (
+            info.st_dev,
+            info.st_ino,
+            info.st_mode,
+            info.st_uid,
+            info.st_gid,
+            info.st_nlink,
+            info.st_size,
+            info.st_mtime_ns,
+            info.st_ctime_ns,
+        )
+
+    def _walk(
+        self, directory: int, prefix: str = "", check: Callable[[], None] | None = None
+    ) -> dict[str, tuple[tuple[int, ...], str | None]]:
+        result: dict[str, tuple[tuple[int, ...], str | None]] = {}
+        for name in sorted(os.listdir(directory)):
+            if check is not None:
+                check()
+            require(name not in {"", ".", ".."} and "/" not in name)
+            relative = prefix + name
+            before = os.stat(name, dir_fd=directory, follow_symlinks=False)
+            identity = self.identity_of(before)
+            digest: str | None = None
+            if stat.S_ISDIR(before.st_mode):
+                fd = os.open(
+                    name,
+                    os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
+                    dir_fd=directory,
+                )
+                try:
+                    require(self.identity_of(os.fstat(fd)) == identity)
+                    result.update(self._walk(fd, relative + "/", check))
+                finally:
+                    os.close(fd)
+            elif stat.S_ISREG(before.st_mode):
+                require(before.st_nlink == 1 and before.st_size <= ROLE_ARTIFACT_LIMIT)
+                fd = os.open(
+                    name,
+                    os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC,
+                    dir_fd=directory,
+                )
+                try:
+                    require(self.identity_of(os.fstat(fd)) == identity)
+                    checksum = hashlib.sha256()
+                    while block := os.read(fd, 65536):
+                        if check is not None:
+                            check()
+                        checksum.update(block)
+                    require(self.identity_of(os.fstat(fd)) == identity)
+                    digest = checksum.hexdigest()
+                finally:
+                    os.close(fd)
+            elif stat.S_ISLNK(before.st_mode):
+                require(before.st_nlink == 1)
+                digest = os.readlink(name, dir_fd=directory)
+            else:
+                raise ControlError("SBOX_ROLE_UNEXPECTED_PREFIX_ENTRY")
+            require(
+                self.identity_of(os.stat(name, dir_fd=directory, follow_symlinks=False)) == identity
+            )
+            result[relative] = (identity, digest)
+            require(len(result) <= ROLE_FILE_COUNT_LIMIT)
+        return result
+
+    def seal(self, check: Callable[[], None] | None = None) -> None:
+        """Only after the closed, trusted owning installer/Role child has been reaped."""
+        self.check_root()
+        require(self.entries is None)
+        self.entries = self._walk(self.fd, check=check)
+        info = os.fstat(self.fd)
+        self.root_attributes = (info.st_mode, info.st_uid, info.st_gid)
+
+    def remove(self, check: Callable[[], None] | None = None) -> None:
+        """Precheck the whole census; a foreign replacement/entry is left untouched."""
+        self.check_root()
+        entries = self.entries
+        if entries is None:
+            raise ControlError("SBOX_ROLE_PREFIX_NOT_SEALED")
+        require(self._walk(self.fd, check=check) == entries)
+        for relative in sorted(entries, key=lambda value: (-value.count("/"), value)):
+            if check is not None:
+                check()
+            parts = relative.split("/")
+            parent = os.dup(self.fd)
+            try:
+                for part in parts[:-1]:
+                    child = os.open(
+                        part,
+                        os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
+                        dir_fd=parent,
+                    )
+                    os.close(parent)
+                    parent = child
+                expected = entries[relative][0]
+                actual = self.identity_of(os.stat(parts[-1], dir_fd=parent, follow_symlinks=False))
+                # Removing our children changes directory timestamps/link counts.
+                if stat.S_ISDIR(expected[2]):
+                    require(actual[:5] == expected[:5])
+                    os.rmdir(parts[-1], dir_fd=parent)
+                else:
+                    require(actual == expected)
+                    os.unlink(parts[-1], dir_fd=parent)
+                os.fsync(parent)
+            finally:
+                os.close(parent)
+        self.check_root()
+        os.rmdir(self.name, dir_fd=self.parent_fd)
+        os.fsync(self.parent_fd)
+        self.created = False
+
+    def close(self) -> None:
+        failure: OSError | None = None
+        for field in ("fd", "parent_fd"):
+            fd = getattr(self, field)
+            setattr(self, field, -1)  # Never retry an ambiguous numeric close.
+            if fd >= 0:
+                try:
+                    os.close(fd)
+                except OSError as error:
+                    failure = failure or error
+        if failure is not None:
+            raise ControlError("SBOX_ROLE_PREFIX_FD_RETIREMENT_UNCONFIRMED") from failure
+
+
+ROLE_PREFIXES = (
+    "/usr/local/lib/trader-vps",
+    "/opt/wheels",
+    "/opt/bootstrap",
+    "/opt/sbox-bootstrap",
+    "/run/sbox-local",
+    "/run/trader-image-control",
+)
+
+
+def _role_close(fds: tuple[int, ...]) -> None:
+    failure: OSError | None = None
+    for fd in fds:
+        if fd >= 0:
+            try:
+                os.close(fd)
+            except OSError as error:
+                failure = failure or error
+    if failure is not None:
+        raise ControlError("SBOX_ROLE_FD_RETIREMENT_UNCONFIRMED") from failure
+
+
+def _role_parent(path: Path) -> int:
+    """Only fixed native Root parents; never create or follow an ancestor."""
+    require(str(path) in {"/usr/local/lib", "/opt", "/run"})
+    fds: list[int] = []
+    result = -1
+    try:
+        current = os.open("/", os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+        fds.append(current)
+        for part in (None, *path.parts[1:]):
+            if part is not None:
+                child = os.open(
+                    part,
+                    os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
+                    dir_fd=current,
+                )
+                fds.append(child)
+                opened = os.fstat(child)
+                named = os.stat(part, dir_fd=current, follow_symlinks=False)
+                require((opened.st_dev, opened.st_ino) == (named.st_dev, named.st_ino))
+                current = child
+            meta = os.fstat(current)
+            require(stat.S_ISDIR(meta.st_mode) and (meta.st_uid, meta.st_gid) == (0, 0))
+            require(meta.st_mode & 0o022 == 0)
+        result = fds.pop()
+    finally:
+        try:
+            _role_close(tuple(reversed(fds)))
+        except ControlError:
+            if result >= 0:
+                _role_close((result,))
+            raise
+    return result
+
+
+def _role_write(parent: int, name: str, data: bytes, mode: int, timer: int) -> None:
+    """Closed caller-owned fresh destinations, full writes and native leaf identity."""
+    require(name not in {"", ".", ".."} and "/" not in name and "\\" not in name)
+    _role_active(timer)
+    fd = os.open(
+        name,
+        os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC,
+        mode,
+        dir_fd=parent,
+    )
+    try:
+        remaining = memoryview(data)
+        while remaining:
+            _role_active(timer)
+            written = os.write(fd, remaining)
+            require(written > 0)
+            remaining = remaining[written:]
+        os.fchmod(fd, mode)
+        os.fsync(fd)
+        actual = os.fstat(fd)
+        named = os.stat(name, dir_fd=parent, follow_symlinks=False)
+        require(_OwnedPrefix.identity_of(actual) == _OwnedPrefix.identity_of(named))
+        require(stat.S_ISREG(actual.st_mode) and actual.st_nlink == 1)
+        require((actual.st_uid, actual.st_gid, stat.S_IMODE(actual.st_mode)) == (0, 0, mode))
+        require(actual.st_size == len(data))
+    finally:
+        os.close(fd)
+
+
+class _RolePrefixes:
+    """Fresh fixed prefixes, with native parent/created identities held before children."""
+
+    def __init__(self) -> None:
+        self.parents: dict[Path, int] = {}
+        self.prefixes: dict[str, _OwnedPrefix] = {}
+        try:
+            for raw in ROLE_PREFIXES:
+                path = Path(raw)
+                if path.parent not in self.parents:
+                    self.parents[path.parent] = _role_parent(path.parent)
+                fd = self.parents[path.parent]
+                try:
+                    os.stat(path.name, dir_fd=fd, follow_symlinks=False)
+                except FileNotFoundError:
+                    pass
+                else:
+                    raise ControlError("SBOX_ROLE_FIXED_PREFIX_ALREADY_EXISTS")
+            # No prefix is created until ALL fixed destinations have passed preabsence.
+            for raw in ROLE_PREFIXES:
+                path = Path(raw)
+                self.prefixes[raw] = _OwnedPrefix(self.parents[path.parent], path.name)
+        except BaseException:
+            self.close()
+            raise
+
+    def check_parents(self) -> None:
+        for path, fd in self.parents.items():
+            actual = os.fstat(fd)
+            named = path.lstat()
+            require(stat.S_ISDIR(named.st_mode))
+            require((actual.st_dev, actual.st_ino) == (named.st_dev, named.st_ino))
+            require((actual.st_uid, actual.st_gid) == (0, 0) and actual.st_mode & 0o022 == 0)
+
+    def create(self, timer: int, created: Callable[[str, _OwnedPrefix], None]) -> None:
+        self.check_parents()
+        for raw, prefix in self.prefixes.items():
+            _role_active(timer)
+            prefix.create()
+            created(raw, prefix)
+            if raw == "/run/sbox-local":
+                # Actual fixture preparation; product mkdir/chown branch is NOT ARM-qualified.
+                os.fchown(prefix.fd, 1010, 1010)
+                os.fchmod(prefix.fd, 0o700)
+            else:
+                os.fchmod(prefix.fd, 0o700 if raw.startswith("/run/") else 0o755)
+            actual = os.fstat(prefix.fd)
+            prefix.root_attributes = (actual.st_mode, actual.st_uid, actual.st_gid)
+            prefix.check_root()
+
+    def close(self) -> None:
+        failure: OSError | ControlError | None = None
+        for prefix in self.prefixes.values():
+            try:
+                prefix.close()
+            except (OSError, ControlError) as error:
+                failure = failure or error
+        closing = tuple(self.parents.values())
+        self.parents.clear()  # Never retry numeric FDs after ambiguous close failure.
+        try:
+            _role_close(closing)
+        except ControlError as error:
+            failure = failure or error
+        if failure is not None:
+            raise ControlError("SBOX_ROLE_PREFIX_FD_RETIREMENT_UNCONFIRMED") from failure
+
+
+class _RoleChildren:
+    """Exclusive single-thread control process, owning only descendants it starts.
+
+    Native waitpid proves every signalled PID is still this process's unreaped
+    child. Subreaping exposes escaped descendant sessions without group guesses.
+    Unavailable census or unfinished retirement is an explicit refusal.
+    """
+
+    def __init__(self) -> None:
+        require(sys.platform == "linux")
+        self.pid = os.getpid()
+        self.previous = ctypes.c_int()
+        self.enabled = False
+        self.libc = ctypes.CDLL(None, use_errno=True)
+        require(self.libc.prctl(37, ctypes.byref(self.previous), 0, 0, 0) == 0)
+        require({path.name for path in Path("/proc/self/task").iterdir()} == {str(self.pid)})
+        require(not self.children())
+        require(self.libc.prctl(36, 1, 0, 0, 0) == 0)
+        self.enabled = True
+
+    def children(self) -> set[int]:
+        require(os.getpid() == self.pid)
+        raw = Path(f"/proc/self/task/{self.pid}/children").read_text(encoding="ascii")
+        words = raw.split()
+        require(all(word.isascii() and word.isdecimal() and int(word) > 0 for word in words))
+        require(len(words) == len(set(words)))
+        return {int(word) for word in words}
+
+    def _signal_children(self) -> tuple[bool, OSError | ControlError | None]:
+        live = False
+        failure: OSError | ControlError | None = None
+        for pid in self.children():
+            try:
+                found, _ = os.waitpid(pid, os.WNOHANG)
+                if found == 0:
+                    # The unreaped child PID cannot be reused between these calls.
+                    os.kill(pid, signal.SIGKILL)
+                    live = True
+                else:
+                    require(found == pid)
+            except ProcessLookupError:
+                live = True  # Still-owned exited children must be reaped next turn.
+            except (OSError, ControlError) as error:
+                failure = failure or error
+        return live, failure
+
+    def retire(self, timer: int) -> None:
+        """Always reap direct children; killing their parents adopts deeper descendants."""
+        require(self.enabled and os.getpid() == self.pid)
+        failure: OSError | ControlError | None = None
+        while True:
+            live, observed_failure = self._signal_children()
+            failure = failure or observed_failure
+            try:
+                result = os.waitid(os.P_ALL, 0, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+            except ChildProcessError:
+                require(not self.children())
+                break
+            if result is not None:
+                found, _ = os.waitpid(result.si_pid, os.WNOHANG)
+                require(found == result.si_pid)
+                continue
+            # Never consume expiration, renew the operation, or wait without a bound.
+            if timer < 0 or select.select([timer], [], [], 0)[0]:
+                raise ControlError("SBOX_ROLE_CHILD_RETIREMENT_UNCONFIRMED") from failure
+            if not live:
+                require(bool(self.children()))
+        if failure is not None:
+            raise ControlError("SBOX_ROLE_CHILD_RETIREMENT_UNCONFIRMED") from failure
+        require(self.libc.prctl(36, self.previous.value, 0, 0, 0) == 0)
+        self.enabled = False
+
+
+def _role_active(timer: int) -> None:
+    if select.select([timer], [], [], 0)[0]:
+        raise ControlError("SBOX_ROLE_DEADLINE_EXPIRED")
+
+
+def _role_source_data(path: Path) -> bytes:
+    fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC)
+    try:
+        before = os.fstat(fd)
+        require(stat.S_ISREG(before.st_mode) and (before.st_uid, before.st_gid) == (0, 0))
+        require(before.st_nlink == 1 and before.st_mode & 0o022 == 0)
+        require(before.st_size <= ROLE_ARTIFACT_LIMIT)
+        chunks: list[bytes] = []
+        size = 0
+        while chunk := os.read(fd, 65536):
+            size += len(chunk)
+            require(size <= before.st_size)
+            chunks.append(chunk)
+        require(size == before.st_size)
+        require(_OwnedPrefix.identity_of(before) == _OwnedPrefix.identity_of(os.fstat(fd)))
+        require(_OwnedPrefix.identity_of(before) == _OwnedPrefix.identity_of(path.lstat()))
+        return b"".join(chunks)
+    finally:
+        os.close(fd)
+
+
+def _role_source_census(work: Path, document: dict[str, Any], timer: int) -> dict[str, bytes]:
+    found: dict[str, bytes] = {}
+    expected = document["source_files"]
+    for directory, subdirectories, files in work.walk(follow_symlinks=False):
+        _role_active(timer)
+        meta = directory.lstat()
+        require(stat.S_ISDIR(meta.st_mode) and (meta.st_uid, meta.st_gid) == (0, 0))
+        require(meta.st_mode & 0o022 == 0)
+        for name in subdirectories:
+            require(not (directory / name).is_symlink())
+        for name in files:
+            _role_active(timer)
+            path = directory / name
+            relative = path.relative_to(work).as_posix()
+            require(relative in expected)
+            data = _role_source_data(path)
+            require(hashlib.sha256(data).hexdigest() == expected[relative])
+            found[relative] = data
+    require(set(found) == set(expected))
+    return found
+
+
+def _role_package_census(source: dict[str, bytes], artifacts: dict[str, bytes]) -> int:
+    census = json.loads(artifacts["source.json"])
+    require(
+        type(census) is dict and set(census) == {"format", "files", "source_files", "source_bytes"}
+    )
+    require(census["format"] == "trader.sbox-bootstrap-source.v1")
+    actual = {
+        name.removeprefix("src/"): {"sha256": hashlib.sha256(data).hexdigest(), "size": len(data)}
+        for name, data in source.items()
+        if name.startswith("src/trader_safebox/")
+    }
+    require(type(census["files"]) is dict)
+    for name, row in census["files"].items():
+        require(type(name) is str and type(row) is dict and set(row) == {"sha256", "size"})
+        require(type(row["size"]) is int and row["size"] >= 0 and _role_hex(row["sha256"]))
+    require(census["files"] == actual and type(census["source_files"]) is int)
+    require(census["source_files"] == len(actual) and type(census["source_bytes"]) is int)
+    require(
+        census["source_bytes"]
+        == sum(len(data) for name, data in source.items() if name.startswith("src/trader_safebox/"))
+    )
+    require(artifacts["safebox.lock"] == source["deps/locks/safebox.lock"])
+    for name, data in artifacts.items():
+        if name.endswith(".whl") and not name.startswith("trader_safebox_bootstrap-"):
+            require(hashlib.sha256(data).hexdigest().encode("ascii") in artifacts["safebox.lock"])
+    return len(actual)
+
+
+def _role_directory_entries(fd: int) -> list[str]:
+    """Enumerate the held native directory, without resolving its possibly replaced path."""
+    require(stat.S_ISDIR(os.fstat(fd).st_mode))
+    return sorted(os.listdir(fd))
+
+
+def _role_retire_prefixes(prefixes: _RolePrefixes, owner: _RoleChildren, timer: int) -> list[str]:
+    require(not owner.enabled and not owner.children())
+    try:
+        os.waitid(os.P_ALL, 0, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+    except ChildProcessError:
+        pass
+    else:
+        raise ControlError("SBOX_ROLE_CHILD_RETIREMENT_UNCONFIRMED")
+    prefixes.check_parents()
+    failure: OSError | ControlError | None = None
+    removed: list[str] = []
+    for raw, prefix in reversed(list(prefixes.prefixes.items())):
+        if not prefix.created:
+            continue
+        try:
+            # Runtime is writable only by the owned 1010 Role child. Unexpected entries
+            # are retained, never adopted into a broad recursive cleanup.
+            if raw == "/run/sbox-local":
+                names = _role_directory_entries(prefix.fd)
+                require(set(names) <= {".root-maintenance.lock", "status.json"})
+                if prefix.root_attributes is None:
+                    require(not names)
+                    native = os.fstat(prefix.fd)
+                    require(
+                        (native.st_uid, native.st_gid, stat.S_IMODE(native.st_mode))
+                        in {(0, 0, 0o700), (ROLE_UID, ROLE_UID, 0o700)}
+                    )
+                for name in names:
+                    meta = os.stat(name, dir_fd=prefix.fd, follow_symlinks=False)
+                    require(stat.S_ISREG(meta.st_mode) and meta.st_nlink == 1)
+                    require((meta.st_uid, meta.st_gid) == (1010, 1010))
+                    require(
+                        stat.S_IMODE(meta.st_mode) == (0o600 if name.startswith(".") else 0o644)
+                    )
+            prefix.seal(lambda: _role_active(timer))
+            prefix.remove(lambda: _role_active(timer))
+            removed.append(raw)
+        except (OSError, ControlError) as error:
+            failure = failure or error
+    if failure is not None:
+        raise ControlError("SBOX_ROLE_PREFIX_RETIREMENT_UNCONFIRMED") from failure
+    return removed
+
+
+def _role_environment(base: Path) -> dict[str, str]:
+    return {
+        "PATH": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+        "HOME": "/",
+        "LANG": "C.UTF-8",
+        "TMPDIR": str(base / "tmp"),
+    }
+
+
+def _role_execute(argv: tuple[str, ...], base: Path, timer: int) -> int:
+    """Only fixed internal installers/probe use this, under the exclusive native owner."""
+    require(not select.select([timer], [], [], 0)[0])
+    pid = os.fork()
+    if pid == 0:
+        code = 1
+        try:
+            os.close(timer)
+            null = os.open("/dev/null", os.O_RDONLY | os.O_CLOEXEC)
+            os.dup2(null, 0, inheritable=True)
+            os.set_inheritable(0, True)  # noqa: FBT003 - native positional-only flag
+            if null != 0:
+                os.close(null)
+            os.execve(argv[0], argv, _role_environment(base))  # noqa: S606 - fixed internal installer/probe
+        finally:
+            os._exit(code)
+    status = _wait(pid, timer)
+    require(status == 0)
+    return status
+
+
+def _role_copy_cohort(
+    source: dict[str, bytes], prefixes: _RolePrefixes, artifacts: dict[str, bytes], timer: int
+) -> None:
+    prefixes.check_parents()
+    library = prefixes.prefixes["/usr/local/lib/trader-vps"]
+    for name, mode in ROLE_LIBRARY_MODES.items():
+        _role_write(library.fd, name, source["deploy/router/" + name], mode, timer)
+    wheels = prefixes.prefixes["/opt/wheels"]
+    os.mkdir("safebox", mode=0o755, dir_fd=wheels.fd)
+    fd = os.open(
+        "safebox",
+        os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
+        dir_fd=wheels.fd,
+    )
+    try:
+        for name in sorted(ROLE_PAYLOAD_NAMES):
+            if name.endswith(".whl") and not name.startswith("trader_safebox_bootstrap-"):
+                _role_write(fd, name, artifacts[name], 0o444, timer)
+    finally:
+        os.close(fd)
+    _role_write(wheels.fd, "safebox.lock", artifacts["safebox.lock"], 0o444, timer)
+    _role_write(
+        prefixes.prefixes["/opt/bootstrap"].fd,
+        "trader_safebox_bootstrap-0-py3-none-any.whl",
+        artifacts["trader_safebox_bootstrap-0-py3-none-any.whl"],
+        0o444,
+        timer,
+    )
+    _role_write(
+        prefixes.prefixes["/opt/sbox-bootstrap"].fd,
+        "source.json",
+        artifacts["source.json"],
+        0o444,
+        timer,
+    )
+
+
+def _role_readonly(prefix: _OwnedPrefix, timer: int) -> None:
+    prefix.check_root()
+    # The installer is reaped before this fixed, fresh tree is traversed.
+    root = Path("/opt/sbox-bootstrap")
+    for directory, subdirectories, files in root.walk(follow_symlinks=False):
+        for name in files:
+            _role_active(timer)
+            path = directory / name
+            if not path.is_symlink():
+                require(stat.S_ISREG(path.lstat().st_mode))
+                path.chmod(0o444)
+        for name in subdirectories:
+            _role_active(timer)
+            path = directory / name
+            if not path.is_symlink():
+                require(stat.S_ISDIR(path.lstat().st_mode))
+                path.chmod(0o555)
+    for program in (root / "venv/bin").glob("python*"):
+        _role_active(timer)
+        actual = program.lstat()
+        require(stat.S_ISREG(actual.st_mode) and actual.st_nlink == 1)
+        program.chmod(0o555)  # Same executable cohort as the actual Docker RUN instruction.
+    os.fchmod(prefix.fd, 0o555)
+    actual = os.fstat(prefix.fd)
+    prefix.root_attributes = (actual.st_mode, actual.st_uid, actual.st_gid)
+    prefix.check_root()
+
+
+def _role_install(base: Path, prefixes: _RolePrefixes, timer: int) -> None:
+    """Trusted stdlib ensurepip tool; fixed offline target commands, no account mutation."""
+    tool = base / "tool-venv"
+    require(not tool.exists() and not tool.is_symlink())
+    _role_execute((sys.executable, "-I", "-B", "-m", "venv", "--copies", str(tool)), base, timer)
+    target = "/opt/sbox-bootstrap/venv"
+    _role_execute(
+        (sys.executable, "-I", "-B", "-m", "venv", "--copies", "--without-pip", target),
+        base,
+        timer,
+    )
+    pip = (
+        str(tool / "bin/python"),
+        "-I",
+        "-B",
+        "-m",
+        "pip",
+        "--isolated",
+        "--disable-pip-version-check",
+        "--no-input",
+        "--python",
+        target,
+    )
+    _role_execute(
+        (
+            *pip,
+            "install",
+            "--no-index",
+            "--no-deps",
+            "--no-compile",
+            "--no-cache-dir",
+            "--require-hashes",
+            "--find-links=/opt/wheels/safebox",
+            "-r",
+            "/opt/wheels/safebox.lock",
+        ),
+        base,
+        timer,
+    )
+    _role_execute(
+        (
+            *pip,
+            "install",
+            "--no-index",
+            "--no-deps",
+            "--no-compile",
+            "--no-cache-dir",
+            "/opt/bootstrap/trader_safebox_bootstrap-0-py3-none-any.whl",
+        ),
+        base,
+        timer,
+    )
+    _role_readonly(prefixes.prefixes["/opt/sbox-bootstrap"], timer)
+    probe = (
+        "import importlib,pathlib; "
+        "root=pathlib.Path('/opt/sbox-bootstrap/venv/lib/python3.14/site-packages'); "
+        "names=('cffi','_cffi_backend','cryptography.hazmat.bindings._rust',"
+        "'pycparser','websockets'); "
+        "modules=[importlib.import_module(name) for name in names]; "
+        "assert all(pathlib.Path(module.__file__).resolve().is_relative_to(root) "
+        "for module in modules)"
+    )
+    _role_execute((target + "/bin/python", "-I", "-B", "-c", probe), base, timer)
+
+
+def _role_oracle(work: Path, timer: int) -> None:
+    """Execute exactly the two source-pinned original stdlib native oracle functions."""
+    _role_active(timer)
+    path = work / "tests/unit/deploy/test_safebox_role.py"
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    names = {"kernel", "_root_sbox_role"}
+    nodes = [node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name in names]
+    require(len(nodes) == len(names) and all(not node.decorator_list for node in nodes))
+    native = next(node for node in nodes if node.name == "_root_sbox_role")
+    require(
+        len([node for node in ast.walk(native) if isinstance(node, ast.Assert)])
+        == ROLE_NATIVE_ASSERTIONS
+    )
+    module = ast.Module(body=list[ast.stmt](nodes), type_ignores=[])
+    require(
+        hashlib.sha256(ast.dump(module, include_attributes=False).encode("utf-8")).hexdigest()
+        == ROLE_ORACLE_AST_SHA256
+    )
+    code = compile(module, str(path), "exec", flags=__future__.annotations.compiler_flag)
+    namespace: dict[str, Any] = {
+        "__builtins__": __builtins__,
+        "ROOT": work,
+        "Path": Path,
+        "sys": sys,
+        "os": os,
+        "signal": signal,
+        "socket": socket,
+        "struct": struct,
+        "json": json,
+        "importlib": importlib,
+        "Event": Event,
+        "subprocess": subprocess,
+    }
+    # Fixed captured code only; neither a caller source/module nor a Root pytest entry.
+    exec(code, namespace)  # noqa: S102 - exact two original source-pinned oracle functions
+    pid = os.fork()
+    if pid == 0:
+        status = 1
+        try:
+            os.close(timer)
+            namespace["_root_sbox_role"]()
+            sys.stdout.flush()
+            sys.stderr.flush()
+            status = 0
+        finally:
+            os._exit(status)
+    require(_wait(pid, timer) == 0)
+
+
+class _RoleSignals:
+    """Only this closed control owns these handlers; cancellation cannot interrupt retirement."""
+
+    def __init__(self) -> None:
+        self.interrupted = False
+        self.retiring = False
+        self.previous = {
+            number: signal.getsignal(number) for number in (signal.SIGTERM, signal.SIGINT)
+        }
+        try:
+            for number in self.previous:
+                signal.signal(number, self.interrupt)
+        except BaseException:
+            self.close()
+            raise
+
+    def interrupt(self, _number: int, _frame: object) -> None:
+        self.interrupted = True
+        if not self.retiring:
+            raise ControlError("SBOX_ROLE_CONTROL_INTERRUPTED")
+
+    def close(self) -> None:
+        failure: OSError | ValueError | None = None
+        for number in tuple(self.previous):
+            previous = self.previous.pop(number)
+            try:
+                signal.signal(number, previous)
+            except (OSError, ValueError) as error:
+                failure = failure or error
+        if failure is not None:
+            raise ControlError("SBOX_ROLE_HANDLER_RETIREMENT_UNCONFIRMED") from failure
+
+
+def _role_uid_preabsence() -> None:
+    """No pre-existing UID1010 process may write into the newly handed-off runtime."""
+    for path in Path("/proc").iterdir():
+        if not path.name.isdecimal():
+            continue
+        try:
+            lines = (path / "status").read_text(encoding="ascii").splitlines()
+        except FileNotFoundError:
+            continue  # A native process exited; no inferred owner or numeric kill.
+        rows = [line.split()[1:] for line in lines if line.startswith("Uid:")]
+        require(len(rows) == 1 and len(rows[0]) == PROC_UID_FIELDS)
+        require(all(word.isdecimal() for word in rows[0]))
+        require(ROLE_UID not in {int(word) for word in rows[0]})
+
+
+def _role_retirement_record(
+    prefixes: _RolePrefixes | None,
+    directory: int,
+    timer: int,
+) -> OSError | ControlError | None:
+    if prefixes is None or directory < 0 or timer < 0:
+        return None
+    facts = {
+        raw: {"created": prefix.created, "identity": prefix.identity}
+        for raw, prefix in prefixes.prefixes.items()
+    }
+    try:
+        raw = json.dumps(
+            {"format": "linux-gate.role-retirement.v1", "prefixes": facts},
+            sort_keys=True,
+            separators=(",", ":"),
+        ).encode("ascii")
+        _role_write(directory, "retirement.json", raw, 0o444, timer)
+    except (OSError, ControlError) as error:
+        return error  # Never bypass descendant/FD retirement because evidence writing failed.
+    return None
+
+
+def _role_cleanup(
+    prefixes: _RolePrefixes | None,
+    owner: _RoleChildren | None,
+    descriptors: tuple[int, ...],
+) -> list[str]:
+    cleanup = -1
+    failure: OSError | ControlError | None = None
+    removed: list[str] = []
+    try:
+        try:
+            cleanup = _timer(2)  # ONE containment timer, shared across all owned retirement.
+        except OSError as error:
+            failure = error
+        evidence_error = _role_retirement_record(prefixes, descriptors[-1], cleanup)
+        failure = failure or evidence_error
+        if owner is not None:
+            try:
+                owner.retire(cleanup)
+            except (OSError, ControlError) as error:
+                failure = failure or error
+        if prefixes is not None and owner is not None and not owner.enabled and cleanup >= 0:
+            try:
+                removed = _role_retire_prefixes(prefixes, owner, cleanup)
+            except (OSError, ControlError) as error:
+                failure = failure or error
+    finally:
+        if prefixes is not None:
+            try:
+                prefixes.close()
+            except (OSError, ControlError) as error:
+                failure = failure or error
+        try:
+            _role_close((*descriptors, cleanup))
+        except (OSError, ControlError) as error:
+            failure = failure or error
+    if failure is not None:
+        raise ControlError("SBOX_ROLE_CLEANUP_UNCONFIRMED") from failure
+    return removed
+
+
+def run_installed_role() -> dict[str, Any]:  # noqa: PLR0915 - one admitted resource lifecycle, independent retirement in finally
+    """Governed installed ARM maintenance component; activation/final IMAGE stay OPEN."""
+    require(sys.platform == "linux" and os.getresuid() == (0, 0, 0))
+    require(os.getresgid() == (0, 0, 0) and os.getpid() > 0)
+    require(sys.version_info[:3] == (3, 14, 8) and os.uname().machine == "aarch64")
+    timer = 3  # Only the protected initial system-Python bootstrap hands this fixed FD over.
+    require(str(Path("/proc/self/fd/3").readlink()) == "anon_inode:[timerfd]")
+    _role_active(timer)
+    work = Path(__file__).resolve().parent.parent
+    base = work.parent.parent
+    require(base.parent == Path("/scratch/linux-gate-installed-role"))
+    require(work == base / "source/work")
+    require(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}--role-[0-9a-f]{32}", base.name))
+    directory = payload = -1
+    prefixes: _RolePrefixes | None = None
+    owner: _RoleChildren | None = None
+    source: dict[str, bytes] = {}
+    document: dict[str, Any] = {}
+    package_files = 0
+    signals = _RoleSignals()
+    try:
+        directory = os.open(base, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+        meta = os.fstat(directory)
+        require((meta.st_uid, meta.st_gid, stat.S_IMODE(meta.st_mode)) == (0, 0, 0o700))
+        require((meta.st_dev, meta.st_ino) == (base.lstat().st_dev, base.lstat().st_ino))
+        document = role_payload_document(
+            _role_file_bytes(directory, "role-payload.json", ROLE_MANIFEST_LIMIT)
+        )
+        payload = os.open(
+            "payload",
+            os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
+            dir_fd=directory,
+        )
+        info = os.fstat(payload)
+        require((info.st_uid, info.st_gid, stat.S_IMODE(info.st_mode)) == (0, 0, 0o700))
+        require(set(_role_directory_entries(payload)) == ROLE_PAYLOAD_NAMES)
+        artifacts = {
+            name: _role_file_bytes(payload, name, ROLE_ARTIFACT_LIMIT)
+            for name in sorted(ROLE_PAYLOAD_NAMES)
+        }
+        for name, data in artifacts.items():
+            row = document["artifacts"][name]
+            require(len(data) == row["size"] and hashlib.sha256(data).hexdigest() == row["sha256"])
+        source = _role_source_census(work, document, timer)
+        package_files = _role_package_census(source, artifacts)
+        _role_uid_preabsence()
+        owner = _RoleChildren()
+        prefixes = _RolePrefixes()
+
+        def record_created(raw: str, prefix: _OwnedPrefix) -> None:
+            facts = json.dumps(
+                {
+                    "format": "linux-gate.role-created-prefix.v1",
+                    "path": raw,
+                    "identity": prefix.identity,
+                },
+                sort_keys=True,
+                separators=(",", ":"),
+            ).encode("ascii")
+            _role_write(directory, f"prefix-{ROLE_PREFIXES.index(raw)}.json", facts, 0o444, timer)
+
+        prefixes.create(timer, record_created)
+        # Every prefix inode is owned before any installer or Role child is started.
+        identities = {
+            raw: {"dev": prefix.identity[0], "ino": prefix.identity[1]}
+            for raw, prefix in prefixes.prefixes.items()
+            if prefix.identity is not None
+        }
+        require(len(identities) == len(ROLE_PREFIXES))
+        encoded = json.dumps(
+            {"format": "linux-gate.role-prefix-ownership.v1", "prefixes": identities},
+            sort_keys=True,
+            separators=(",", ":"),
+        ).encode("ascii")
+        _role_write(directory, "prefixes.json", encoded, 0o444, timer)
+        os.mkdir("tmp", mode=0o700, dir_fd=directory)
+        _role_copy_cohort(source, prefixes, artifacts, timer)
+        _role_install(base, prefixes, timer)
+        prefixes.check_parents()
+        _role_oracle(work, timer)
+        require(_role_source_census(work, document, timer) == source)
+        for name, data in artifacts.items():
+            _role_active(timer)
+            require(_role_file_bytes(payload, name, ROLE_ARTIFACT_LIMIT) == data)
+        canonical = json.dumps(
+            document,
+            sort_keys=True,
+            separators=(",", ":"),
+            ensure_ascii=True,
+        ).encode("ascii")
+        require(_role_file_bytes(directory, "role-payload.json", ROLE_MANIFEST_LIMIT) == canonical)
+        require(_OwnedPrefix.identity_of(os.fstat(payload)) == _OwnedPrefix.identity_of(info))
+        require(
+            _OwnedPrefix.identity_of(os.stat("payload", dir_fd=directory, follow_symlinks=False))
+            == _OwnedPrefix.identity_of(info)
+        )
+    finally:
+        signals.retiring = True
+        try:
+            removed = _role_cleanup(prefixes, owner, (payload, directory))
+        finally:
+            signals.close()
+    require(not signals.interrupted)
+    _role_active(timer)  # Original operation expiry wins even after known physical cleanup.
+    return {
+        "format": ROLE_FORMAT,
+        "case": ROLE_CASE,
+        "root_uid": list(os.getresuid()),
+        "root_gid": list(os.getresgid()),
+        "root_pid": os.getpid(),
+        "machine": os.uname().machine,
+        "python_version": ".".join(str(value) for value in sys.version_info[:3]),
+        "source_head": document["head"],
+        "source_sha256": document["source_sha256"],
+        "source_files": len(source),
+        "package_files": package_files,
+        "payload_files": len(ROLE_PAYLOAD_NAMES),
+        "oracle_ast_sha256": ROLE_ORACLE_AST_SHA256,
+        "oracle_assertions": ROLE_NATIVE_ASSERTIONS,
+        "oracle_wait_status": 0,
+        "source_before_after_held": True,
+        "cleanup": "COMPLETE",
+        "removed_prefixes": removed,
+        "runtime_fixture_precreated": True,
+        "product_runtime_creation_accepted": False,
+        "slot_or_initialization_accepted": False,
+        "final_arm_image_accepted": False,
+    }
 
 
 def _child(read_fd: int, report_fd: int) -> None:

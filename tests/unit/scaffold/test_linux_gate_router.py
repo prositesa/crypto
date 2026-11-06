@@ -12,11 +12,15 @@ broker of each part (as in a Docker leg), the strict judging of the reports and 
 arm64 path remains.
 """
 
+import ast
 import gzip
+import hashlib
+import importlib.util
 import io
 import itertools
 import json
 import os
+import py_compile
 import shlex
 import shutil
 import signal
@@ -28,7 +32,7 @@ import tarfile
 from collections.abc import Mapping, Sequence
 from dataclasses import replace
 from pathlib import Path
-from types import SimpleNamespace
+from types import ModuleType, SimpleNamespace
 from typing import Any, cast
 
 import pytest
@@ -1698,3 +1702,927 @@ def test_closed_root_job_preserves_outer_router_envelope_and_result_lifetime(
     assert gate.root_control_findings(
         result
     )  # Successful DATA orchestration is not native evidence.
+
+
+@pytest.mark.parametrize("suffix", ["", "a" * 31, "A" * 32, "a" * 33, "../" + "a" * 32])
+def test_installed_role_run_names_are_closed(suffix: str) -> None:
+    with pytest.raises(UsageError):
+        gate.validate_root_role_run("L1--role-" + suffix)
+
+
+def test_dead_installed_role_record_never_adopts_or_purges_protected_result(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """DATA filesystem/lock mechanics: a released lock is not Root source authority."""
+    root_run = gate.validate_root_role_run("L1--role-" + "a" * 32)
+    # DATA seam: this same-UID fixture is not a native Root namespace qualification.
+    checked: list[str] = []
+
+    def absent(record: Mapping[str, Any]) -> bool:
+        checked.append(str(record.get("run", "")))
+        return False
+
+    monkeypatch.setattr(gate, "_root_role_uncertain", absent)
+    runs = tmp_path / "runs"
+    scratch = tmp_path / "scratch"
+    private = tmp_path / "private"
+    runs.mkdir()
+    protected = scratch / "linux-gate-installed-role" / root_run
+    protected.mkdir(parents=True)
+    result = protected / "result.json"
+    result.write_bytes(b"retained-result")
+    (runs / gate.ROUTER_LOCK_NAME).write_text(
+        json.dumps({"run": root_run, "pid": 2**22}), encoding="utf-8"
+    )
+    lock = RouterLock.acquire(runs, RUN)
+    try:
+        assert lock.stale == root_run
+        assert checked == [root_run]
+        assert not gate.remove_stale_run(runs, lock.stale, RUN)
+        assert gate.sweep_runs(runs, RUN) == []
+        assert result.read_bytes() == b"retained-result"
+    finally:
+        lock.release()
+    # The inner has released the shared lock, but the host has not fetched yet.
+    private.mkdir()
+    control = scratch / gate.ROUTER_CONTROL
+    control.mkdir()
+    assert gate.clean_scratch(runs, scratch, private, RUN) == [str(private), str(control)]
+    assert result.read_bytes() == b"retained-result"
+    assert not private.exists()
+    assert not control.exists()
+
+
+def test_live_installed_role_record_keeps_ordinary_queue_busy(tmp_path: Path) -> None:
+    root_run = gate.validate_root_role_run("L1--role-" + "b" * 32)
+    sleeper = _sleeper()
+    try:
+        start = gate.process_start(sleeper.pid)
+        assert start is not None
+        record = {"run": root_run, "pid": 2**22, "pgid": sleeper.pid, "leader_start": start}
+        (tmp_path / gate.ROUTER_LOCK_NAME).write_text(json.dumps(record), encoding="utf-8")
+        with pytest.raises(RouterBusyError) as caught:
+            RouterLock.acquire(tmp_path, RUN)
+        assert caught.value.holder["run"] == root_run
+    finally:
+        sleeper.kill()
+        sleeper.wait()
+
+
+def test_installed_role_staging_command_never_executes_uploaded_or_uid_cached_source() -> None:
+    import ast  # noqa: PLC0415 - source-only closed bootstrap contract
+
+    run = "L1--role-" + "c" * 32
+    argv = shlex.split(gate.root_role_mkrun_command(run))
+    assert argv[:6] == ["exec", gate.ROUTER_PYTHON, "-I", "-S", "-B", "-c"]
+    assert argv[6:] == [gate._ROOT_ROLE_MKRUN, run]
+    tree = ast.parse(argv[6])
+    imports = {
+        alias.name
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Import)
+        for alias in node.names
+    }
+    assert imports == {"json", "os", "re", "stat", "sys"}
+    assert not any(
+        isinstance(node, (ast.ImportFrom, ast.FunctionDef, ast.ClassDef)) for node in ast.walk(tree)
+    )
+    strings = {
+        node.value
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Constant) and isinstance(node.value, str)
+    }
+    assert "scratch" in strings
+    assert "linux-gate-installed-role" in strings
+    assert not any("/data/" in value or "execve" in value or "pip" in value for value in strings)
+    calls = {
+        node.func.attr
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+    }
+    assert {"open", "fstat", "stat", "mkdir", "fsync", "close"} <= calls
+    assert not ({"chown", "chmod", "unlink", "rmdir", "rmtree", "system", "execve"} & calls)
+    assert any(isinstance(node, ast.Try) and node.finalbody for node in ast.walk(tree))
+    assert "O_NOFOLLOW" in argv[6]
+    assert "ROOT_ROLE_STAGING_FD_RETIREMENT_UNCONFIRMED" in strings
+
+
+@pytest.mark.parametrize("run", ["../escape", RUN, "a--role-" + "c" * 32 + ";id"])
+def test_installed_role_staging_command_refuses_nonclosed_names(run: str) -> None:
+    with pytest.raises(UsageError):
+        gate.root_role_mkrun_command(run)
+
+
+def test_installed_role_initial_unpack_is_hash_bound_before_fixed_exec() -> None:
+    import ast  # noqa: PLC0415 - inspect, never execute, the Root bootstrap
+
+    run = "L1--role-" + "d" * 32
+    argv = shlex.split(gate.root_role_start_command(run, "e" * 64, 1, 2))
+    assert argv[:6] == ["exec", gate.ROUTER_PYTHON, "-I", "-S", "-B", "-c"]
+    assert argv[6:] == [gate._ROOT_ROLE_START, run, "e" * 64, "1", "2"]
+    tree = ast.parse(argv[6])
+    compile(tree, "<trusted-root-role-start>", "exec")
+    calls = [node for node in ast.walk(tree) if isinstance(node, ast.Call)]
+    attributed = {node.func.attr for node in calls if isinstance(node.func, ast.Attribute)}
+    assert {
+        "timerfd_create",
+        "timerfd_settime_ns",
+        "fstat",
+        "stat",
+        "fsync",
+        "execve",
+    } <= attributed
+    assert not ({"extract", "extractall", "chown", "rmtree", "system", "monotonic_ns"} & attributed)
+    arms = [
+        node
+        for node in calls
+        if isinstance(node.func, ast.Attribute) and node.func.attr == "timerfd_settime_ns"
+    ]
+    assert len(arms) == 1
+    assert {item.arg: ast.literal_eval(item.value) for item in arms[0].keywords} == {
+        "initial": 180000000000,
+        "interval": 0,
+    }
+    strings = {
+        node.value
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Constant) and isinstance(node.value, str)
+    }
+    assert {"snapshot.tar.gz", "payload.tar.gz", "binding.json", "role-payload.json"} <= strings
+    assert "router-role-inner" in strings
+    assert not any("/data/test-venv" in item for item in strings)
+    assert "O_NOFOLLOW" in argv[6]
+    assert "sha256(source_pack).hexdigest()" in argv[6]
+    assert argv[6].index('unpack(parent, "source"') < argv[6].index("os.execve(")
+    assert argv[6].index('unpack(parent, "payload"') < argv[6].index("os.execve(")
+
+
+@pytest.mark.parametrize("digest", ["", "e" * 63, "E" * 64, "../" + "e" * 64])
+def test_installed_role_initial_unpack_refuses_nonhash_bindings(digest: str) -> None:
+    with pytest.raises(UsageError):
+        gate.root_role_start_command("L1--role-" + "d" * 32, digest, 1, 2)
+
+
+def test_installed_role_host_artifact_rejects_link_without_reading_target(tmp_path: Path) -> None:
+    target = tmp_path / "public-fixture"
+    target.write_bytes(b"public fixture bytes")
+    link = tmp_path / "artifact.whl"
+    link.symlink_to(target)
+    with pytest.raises(gate.InfraError, match="artifact identity refused"):
+        gate._role_host_artifact(link, 128)
+    assert target.read_bytes() == b"public fixture bytes"
+
+
+def test_installed_role_host_artifact_is_bounded_and_requires_one_native_link(
+    tmp_path: Path,
+) -> None:
+    path = tmp_path / "public-artifact.whl"
+    path.write_bytes(b"public")
+    assert gate._role_host_artifact(path, 6) == b"public"
+    with pytest.raises(gate.InfraError, match="artifact identity refused"):
+        gate._role_host_artifact(path, 5)
+    linked = tmp_path / "second-link"
+    os.link(path, linked)
+    with pytest.raises(gate.InfraError, match="artifact identity refused"):
+        gate._role_host_artifact(path, 6)
+    assert linked.read_bytes() == b"public"
+
+
+def test_installed_role_courier_reads_only_original_governed_pack_bytes(tmp_path: Path) -> None:
+    source = tmp_path / "source"
+    source.mkdir()
+    (source / "sample.py").write_bytes(b"public source\n")
+    pack = tmp_path / "source.tar.gz"
+    counts = gate.write_pack(source, ["sample.py"], pack, {"public": "DATA"})
+    found, rows = gate._role_pack_inputs(pack)
+    assert counts["files"] == 1
+    assert found == {"sample.py": b"public source\n"}
+    assert set(rows) == {"work/sample.py", "job.json"}
+    assert json.loads(rows["job.json"]) == {"public": "DATA", "files": 1}
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "../escape",
+        "/absolute",
+        "work/../escape",
+        "work/.env",
+        "work/account.key",
+        "work/bootstrap.toml",
+        "outside.py",
+        "work/.git/config",
+    ],
+)
+def test_installed_role_courier_refuses_non_governed_source_names(
+    tmp_path: Path, name: str
+) -> None:
+    pack = tmp_path / "source.tar.gz"
+    with tarfile.open(pack, "w:gz") as archive:
+        item = tarfile.TarInfo(name)
+        item.size = 1
+        archive.addfile(item, io.BytesIO(b"x"))
+    with pytest.raises(gate.InfraError):
+        gate._role_pack_inputs(pack)
+
+
+@pytest.mark.parametrize("kind", [tarfile.SYMTYPE, tarfile.LNKTYPE, tarfile.FIFOTYPE])
+def test_installed_role_courier_refuses_tar_links_and_special_entries(
+    tmp_path: Path, kind: bytes
+) -> None:
+    pack = tmp_path / "source.tar.gz"
+    with tarfile.open(pack, "w:gz") as archive:
+        item = tarfile.TarInfo("work/sample.py")
+        item.type = kind
+        if kind in {tarfile.SYMTYPE, tarfile.LNKTYPE}:
+            item.linkname = "outside"
+        archive.addfile(item)
+    with pytest.raises(gate.InfraError):
+        gate._role_pack_inputs(pack)
+
+
+def test_installed_role_courier_refuses_duplicate_source_rows(tmp_path: Path) -> None:
+    pack = tmp_path / "source.tar.gz"
+    with tarfile.open(pack, "w:gz") as archive:
+        for _ in range(2):
+            item = tarfile.TarInfo("work/sample.py")
+            item.size = 1
+            archive.addfile(item, io.BytesIO(b"x"))
+    with pytest.raises(gate.InfraError):
+        gate._role_pack_inputs(pack)
+
+
+def test_installed_role_uncertainty_lookup_never_opens_for_an_ordinary_record(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def unexpected(*_args: object, **_kwargs: object) -> int:
+        raise AssertionError("ordinary record must not inspect the Root namespace")
+
+    monkeypatch.setattr("scripts.linux_gate.os.open", unexpected)
+    assert not gate._root_role_uncertain({"run": RUN})
+    assert not gate._root_role_uncertain({"run": "../escape"})
+    assert not gate._root_role_uncertain({"run": None})
+
+
+@pytest.mark.parametrize(
+    "fault", [PermissionError("DATA"), OSError("DATA"), gate.InfraError("DATA")]
+)
+def test_installed_role_uncertainty_never_converts_unreadable_ancestors_into_absence(
+    monkeypatch: pytest.MonkeyPatch,
+    fault: Exception,
+) -> None:
+    def unavailable(_run: str) -> None:
+        raise fault
+
+    monkeypatch.setattr(gate, "_RootRoleScope", unavailable)
+    assert gate._root_role_uncertain({"run": "L1--role-" + "d" * 32})
+
+
+def test_installed_role_uncertainty_keeps_a_free_lock_busy_with_an_actual_other_session(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Actual own child/session; the private Root marker is a declared UNKNOWN DATA seam."""
+    sleeper = _sleeper()
+    run = gate.validate_root_role_run("L1--role-" + "e" * 32)
+    record = {"run": run, "pid": 2**22, "pgid": 2**22, "leader_start": 1}
+    raw = json.dumps(record).encode("ascii")
+    (tmp_path / gate.ROUTER_LOCK_NAME).write_bytes(raw)
+    checked: list[str] = []
+
+    def unknown(observed: Mapping[str, Any]) -> bool:
+        checked.append(str(observed["run"]))
+        return True
+
+    monkeypatch.setattr(gate, "_root_role_uncertain", unknown)
+    try:
+        assert os.getpgid(sleeper.pid) == sleeper.pid
+        assert not gate.group_alive(record)
+        with pytest.raises(RouterBusyError) as caught:
+            RouterLock.acquire(tmp_path, RUN)
+        assert caught.value.holder == record
+        assert checked == [run]
+        assert (tmp_path / gate.ROUTER_LOCK_NAME).read_bytes() == raw
+        assert sleeper.poll() is None
+    finally:
+        sleeper.kill()
+        sleeper.wait()
+
+
+def test_installed_role_marker_unlink_failure_preserves_actual_owned_data(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Actual same-UID file/FD plus unlink-error DATA seam; not native Root authority."""
+    path = tmp_path / gate.ROOT_ROLE_FENCE
+    raw = b"public marker DATA"
+    path.write_bytes(raw)
+    parent = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+    fd = os.open(path, os.O_RDWR | os.O_NOFOLLOW | os.O_CLOEXEC)
+    identity = gate._RootRoleFence.stat_identity(os.fstat(fd))
+    calls: list[str] = []
+
+    def refused(name: str, *, dir_fd: int) -> None:
+        assert name == gate.ROOT_ROLE_FENCE
+        assert dir_fd == parent
+        calls.append(name)
+        raise OSError("declared DATA unlink failure")
+
+    monkeypatch.setattr("scripts.linux_gate.os.unlink", refused)
+    try:
+        with pytest.raises(OSError, match="declared DATA unlink failure"):
+            gate._root_role_remove_marker(parent, fd, identity, raw)
+        assert calls == [gate.ROOT_ROLE_FENCE]
+        assert path.read_bytes() == raw
+        assert gate._RootRoleFence.stat_identity(os.fstat(fd)) == identity
+    finally:
+        os.close(fd)
+        os.close(parent)
+
+
+def test_installed_role_marker_replacement_is_not_unlinked(tmp_path: Path) -> None:
+    """The native old FD cannot authorize removal of a replacement inode."""
+    path = tmp_path / gate.ROOT_ROLE_FENCE
+    path.write_bytes(b"old DATA")
+    parent = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+    fd = os.open(path, os.O_RDWR | os.O_NOFOLLOW | os.O_CLOEXEC)
+    identity = gate._RootRoleFence.stat_identity(os.fstat(fd))
+    path.rename(tmp_path / "retained-old")
+    path.write_bytes(b"foreign replacement DATA")
+    try:
+        with pytest.raises(gate.InfraError, match="changed before retirement"):
+            gate._root_role_remove_marker(parent, fd, identity, b"old DATA")
+        assert path.read_bytes() == b"foreign replacement DATA"
+        assert (tmp_path / "retained-old").read_bytes() == b"old DATA"
+    finally:
+        os.close(fd)
+        os.close(parent)
+
+
+def test_installed_role_cleanup_command_has_only_closed_native_identity_inputs() -> None:
+    """DATA command grammar only; this does not establish Root custody."""
+    run = "L1--role-" + "d" * 32
+    argv = shlex.split(gate.root_role_clean_command(run, 1, 2, "e" * 64))
+    assert argv[:6] == ["exec", gate.ROUTER_PYTHON, "-I", "-S", "-B", "-c"]
+    assert argv[6] == gate._ROOT_ROLE_CLEAN
+    assert argv[7:] == [run, "1", "2", "e" * 64]
+    compile(argv[6], "<closed-role-cleanup>", "exec")
+
+
+@pytest.mark.parametrize(("dev", "ino"), [(True, 2), (1, True), (-1, 2), (1, 0)])
+def test_installed_role_cleanup_refuses_non_native_creation_identity(dev: int, ino: int) -> None:
+    with pytest.raises(gate.UsageError, match="creation identity"):
+        gate.root_role_clean_command("L1--role-" + "d" * 32, dev, ino, "e" * 64)
+
+
+def test_installed_role_public_parser_does_not_offer_root_commands_or_paths() -> None:
+    args = gate._parser().parse_args(
+        ["router-pytest", "--leg", "A", "--root-control", "sbox-installed-role"]
+    )
+    job = gate._router_job_of(args)
+    assert job == gate.RouterJob("pytest", "A", (), "sbox-installed-role")
+    assert job.step == "root-control-sbox-installed-role"
+    with pytest.raises(gate.UsageError):
+        gate.RouterJob("pytest", "A", ("scripts/anything.py",), "sbox-installed-role")
+
+
+def test_installed_role_creation_reply_rejects_bool_alias_and_extra_authority() -> None:
+    run = "L1--role-" + "d" * 32
+    body = {"format": "linux-gate.role-staging.v1", "run": run, "dev": True, "ino": 2}
+    with pytest.raises(gate.InfraError):
+        gate._root_role_stage_reply(json.dumps(body), run)
+    body["dev"] = 1
+    body["approved"] = True
+    with pytest.raises(gate.InfraError):
+        gate._root_role_stage_reply(json.dumps(body), run)
+
+
+def test_installed_role_outer_dispatch_records_infra_without_accepting_a_pytest_leg(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """DATA failure seam exercises the real outer dispatch and summary writer."""
+    directory = tmp_path / "result"
+    directory.mkdir()
+    monkeypatch.setattr(gate, "_root_role_cache", lambda: tmp_path)
+    monkeypatch.setattr(gate, "new_run_directory", lambda *_args: directory)
+    seen: list[str] = []
+
+    def failed(*_args: object) -> Any:
+        seen.append("installed")
+        raise gate.InfraError("DATA unavailable")
+
+    def ordinary(*_args: object) -> Any:
+        pytest.fail("new Root purpose reached the ordinary UID1000 runner")
+
+    monkeypatch.setattr(gate, "_router_role_run", failed)
+    monkeypatch.setattr(gate, "_router_run", ordinary)
+    link = cast("gate.RouterLink", object())
+    code = gate.router_main("L1", gate.RouterJob("pytest", "A", (), "sbox-installed-role"), link)
+    summary = json.loads((directory / "summary.json").read_text(encoding="utf-8"))
+    assert code == gate.EXIT_INFRA
+    assert seen == ["installed"]
+    assert summary == {
+        "verdict": "INFRA",
+        "qualification": "UNQUALIFIED",
+        "error_class": "InfraError",
+        "native_case": "sbox-installed-role",
+        "pytest_leg_accepted": False,
+        "phase_accepted": False,
+    }
+
+
+def test_installed_role_final_retirement_attempts_all_independent_resources(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """DATA cleanup fault seam; no descriptor, Root owner or ECHILD proof is fabricated."""
+    seen: list[str] = []
+
+    class BrokenFence:
+        def close(self) -> None:
+            seen.append("fence")
+            raise OSError("DATA close refusal")
+
+    class BrokenScope:
+        def close(self) -> None:
+            seen.append("scope")
+            raise gate.InfraError("DATA scope refusal")
+
+    def release(*_args: object) -> None:
+        seen.append("lock")
+        raise gate.InfraError("DATA uncertain marker")
+
+    def close(fd: int) -> None:
+        assert fd == 3
+        seen.append("timer")
+        raise OSError("DATA timer refusal")
+
+    monkeypatch.setattr(gate, "_root_role_release", release)
+    monkeypatch.setattr(os, "close", close)
+    with pytest.raises(gate.InfraError, match="final retirement is unconfirmed"):
+        gate._root_role_inner_retire(
+            cast("gate._RootRoleFence", BrokenFence()),
+            cast("gate.RouterLock", object()),
+            cast("gate._RootRoleScope", BrokenScope()),
+            "L1--role-" + "d" * 32,
+        )
+    assert seen == ["fence", "lock", "scope", "timer"]
+
+
+def _installed_role_data_report() -> tuple[dict[str, Any], dict[str, Any]]:
+    """Closed codec DATA, never a native peer, source or installation receipt."""
+    inputs: dict[str, Any] = {
+        "head": "a" * 40,
+        "source_sha256": "b" * 64,
+        "source_files": 10,
+        "package_files": 2,
+    }
+    report: dict[str, Any] = {
+        "format": "linux-gate.root-control.sbox-installed-role.v1",
+        "case": "sbox-installed-role",
+        "root_uid": [0, 0, 0],
+        "root_gid": [0, 0, 0],
+        "root_pid": 123,
+        "machine": "aarch64",
+        "python_version": "3.14.8",
+        "source_head": inputs["head"],
+        "source_sha256": inputs["source_sha256"],
+        "source_files": 10,
+        "package_files": 2,
+        "payload_files": 7,
+        "oracle_ast_sha256": "07a7a861a418065e879f5a7c1c8f50dcc9a96dff03025d51a324c12ea3911de3",
+        "oracle_assertions": 18,
+        "oracle_wait_status": 0,
+        "source_before_after_held": True,
+        "cleanup": "COMPLETE",
+        "removed_prefixes": [
+            "/run/trader-image-control",
+            "/run/sbox-local",
+            "/opt/sbox-bootstrap",
+            "/opt/bootstrap",
+            "/opt/wheels",
+            "/usr/local/lib/trader-vps",
+        ],
+        "runtime_fixture_precreated": True,
+        "product_runtime_creation_accepted": False,
+        "slot_or_initialization_accepted": False,
+        "final_arm_image_accepted": False,
+    }
+    result = {
+        "complete": True,
+        "machine": "aarch64",
+        "root_control": report,
+        "steps": {name: {"exit": 0} for name in ("snapshot", "root-control", "snapshot-after")},
+        "root_control_source": {
+            name: hashlib.sha256((gate.ROOT / "scripts" / name).read_bytes()).hexdigest()
+            for name in ("linux_gate.py", "linux_si9_root_control.py")
+        },
+    }
+    return result, inputs
+
+
+@pytest.mark.parametrize(
+    ("field", "bad"),
+    [
+        ("root_pid", True),
+        ("oracle_assertions", 17),
+        ("cleanup", "UNCONFIRMED"),
+        ("source_files", True),
+        ("final_arm_image_accepted", True),
+        ("product_runtime_creation_accepted", True),
+        ("slot_or_initialization_accepted", True),
+        ("machine", "x86_64"),
+        ("oracle_wait_status", 256),
+        ("payload_files", 6),
+    ],
+)
+def test_installed_role_judge_keeps_exact_component_boundaries(field: str, bad: object) -> None:
+    result, inputs = _installed_role_data_report()
+    assert gate.root_role_findings(result, inputs) == []  # Codec conformance only.
+    result["root_control"][field] = bad
+    assert gate.root_role_findings(result, inputs)
+
+
+def test_installed_role_judge_refuses_missing_step_and_changed_source() -> None:
+    result, inputs = _installed_role_data_report()
+    del result["steps"]["snapshot-after"]
+    assert gate.root_role_findings(result, inputs)
+    result, inputs = _installed_role_data_report()
+    result["root_control_source"]["linux_si9_root_control.py"] = "0" * 64
+    assert gate.root_role_findings(result, inputs)
+
+
+def test_installed_role_postfetch_cleanup_cannot_signal_or_retire_physical_children() -> None:
+    tree = ast.parse(gate._ROOT_ROLE_CLEAN)
+    calls = [node for node in ast.walk(tree) if isinstance(node, ast.Call)]
+    assert not any(
+        isinstance(node.func, ast.Attribute)
+        and node.func.attr in {"kill", "killpg", "pidfd_send_signal", "waitpid", "waitid"}
+        for node in calls
+    )
+    owner = next(
+        node
+        for node in tree.body
+        if isinstance(node, ast.FunctionDef) and node.name == "require_retired_owner"
+    )
+    assert any(
+        isinstance(node, ast.If)
+        and isinstance(node.test, ast.UnaryOp)
+        and any(
+            isinstance(item, ast.Call)
+            and isinstance(item.func, ast.Name)
+            and item.func.id == "refuse"
+            for item in ast.walk(node)
+        )
+        for node in ast.walk(owner)
+    )
+
+
+def test_installed_role_current_producer_rejects_duplicate_fields() -> None:
+    with pytest.raises(gate.InfraError, match="duplicate producer field"):
+        gate._role_record_pairs([("source_head", "a" * 40), ("source_head", "b" * 40)])
+
+
+@pytest.mark.parametrize(
+    "target",
+    [
+        {"python": "cp314", "platform": "manylinux_2_41_x86_64"},
+        {"python": "cp314", "platform": "manylinux_2_41_aarch64", "approved": True},
+    ],
+)
+def test_installed_role_current_packet_rejects_foreign_or_expanded_target(
+    tmp_path: Path, target: dict[str, Any]
+) -> None:
+    packet = (
+        tmp_path
+        / "p6-full-closure/sbox-role-installed-cohort-20261106/packet-arm-namespace-current-v1"
+    )
+    packet.mkdir(parents=True)
+    body = {
+        "format": "trader.sbox-role-artifacts.v2",
+        "source_head": "a" * 40,
+        "source_zip_sha256": "b" * 64,
+        "source_inventory_sha256": "c" * 64,
+        "source_files": 1,
+        "inputs": {},
+        "target": target,
+        "files": {},
+    }
+    (packet / "ARTIFACT_PACKET.json").write_text(json.dumps(body), encoding="utf-8")
+    with pytest.raises(gate.InfraError, match="producer grammar"):
+        gate._role_fresh_artifacts({}, tmp_path)
+
+
+def _captured_distribution_source() -> dict[str, bytes]:
+    """Actual audited helper bytes plus minimal distribution DATA, no installed/native claim."""
+    source = {
+        name: (gate.ROOT / name).read_bytes()
+        for name in ("scripts/deploy/build_sbox_bootstrap.py", "deploy/router/release_manifest.py")
+    }
+    source.update(
+        {
+            "src/trader_safebox/" + name: b"# distribution DATA only\n"
+            for name in ("__init__.py", "bootstrap.py", "sbx.py", "data/MANIFEST.toml")
+        }
+    )
+    return source
+
+
+def test_captured_distribution_ignores_valid_stale_timestamp_pyc(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    source = _captured_distribution_source()
+    for relative in ("scripts/deploy/build_sbox_bootstrap.py", "deploy/router/release_manifest.py"):
+        path = tmp_path / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        captured = source[relative]
+        attack = b'raise RuntimeError("UNQUALIFIED_PYC_EXECUTED")\n'
+        path.write_bytes(attack + b" " * (len(captured) - len(attack)))
+        stamp = 1600000000
+        os.utime(path, (stamp, stamp))
+        compiled = py_compile.compile(str(path), doraise=True)
+        assert compiled is not None
+        cache = Path(compiled)
+        path.write_bytes(captured)
+        os.utime(path, (stamp, stamp))
+        header = cache.read_bytes()[:16]
+        assert header[:4] == importlib.util.MAGIC_NUMBER
+        assert int.from_bytes(header[4:8], "little") == 0
+        assert int.from_bytes(header[8:12], "little") == stamp
+        assert int.from_bytes(header[12:16], "little") == len(captured)
+        spec = importlib.util.spec_from_file_location("_unqualified_pyc_control", path)
+        assert spec is not None
+        assert spec.loader is not None
+        with pytest.raises(RuntimeError, match="UNQUALIFIED_PYC_EXECUTED"):
+            spec.loader.exec_module(importlib.util.module_from_spec(spec))
+    monkeypatch.setattr(gate, "ROOT", tmp_path)
+    # Real existing production verifier API must execute the captured helpers,
+    # reach distribution validation, then refuse absent artifacts. No wheel is approved.
+    with pytest.raises(KeyError, match="trader_safebox_bootstrap"):
+        gate._role_verify_distributions(source, {})
+
+
+@pytest.mark.parametrize("state", ["missing", "replaced", "symlink"])
+def test_captured_distribution_never_reopens_helper_paths(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, state: str
+) -> None:
+    source = _captured_distribution_source()
+    foreign = tmp_path / "foreign.py"
+    foreign.write_bytes(b'raise RuntimeError("UNQUALIFIED_PATH_EXECUTED")\n')
+    for relative in ("scripts/deploy/build_sbox_bootstrap.py", "deploy/router/release_manifest.py"):
+        path = tmp_path / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if state == "replaced":
+            path.write_bytes(foreign.read_bytes())
+        elif state == "symlink":
+            path.symlink_to(foreign)
+    monkeypatch.setattr(gate, "ROOT", tmp_path)
+    with pytest.raises(KeyError, match="trader_safebox_bootstrap"):
+        gate._role_verify_distributions(source, {})
+
+
+@pytest.mark.parametrize("failed", [False, True])
+def test_captured_helper_restores_exact_prior_module_even_on_execution_failure(
+    failed: bool,
+) -> None:
+    name = "_role_wheel_verifier"
+    original = sys.modules.get(name)
+    prior = ModuleType(name)
+    sys.modules[name] = prior
+    data = b"from dataclasses import dataclass\n@dataclass\nclass Value:\n    field: int\n"
+    if failed:
+        data += b'raise RuntimeError("DATA_EXECUTION_FAILURE")\n'
+    try:
+        if failed:
+            with pytest.raises(RuntimeError, match="DATA_EXECUTION_FAILURE"):
+                gate._role_captured_helper("deploy/router/release_manifest.py", data)
+        else:
+            module = gate._role_captured_helper("deploy/router/release_manifest.py", data)
+            assert module is not prior
+            assert module.Value(7).field == 7
+        assert sys.modules[name] is prior
+    finally:
+        if original is None:
+            sys.modules.pop(name, None)
+        else:
+            sys.modules[name] = original
+
+
+@pytest.mark.parametrize("statement", [b"import trader\n", b"from . import source\n"])
+def test_captured_helper_refuses_unowned_import_closure(statement: bytes) -> None:
+    previous = sys.modules.get("_role_pure_builder")
+    with pytest.raises(gate.InfraError, match="dependency refused"):
+        gate._role_captured_helper("scripts/deploy/build_sbox_bootstrap.py", statement)
+    assert sys.modules.get("_role_pure_builder") is previous
+
+
+@pytest.mark.parametrize("state", ["absent", "negative-cache"])
+def test_captured_helper_restores_absence_or_negative_import_cache(state: str) -> None:
+    name = "_role_pure_builder"
+    registered = name in sys.modules
+    original = sys.modules.get(name)
+    if state == "absent":
+        sys.modules.pop(name, None)
+    else:
+        sys.modules[name] = cast("ModuleType", None)
+    try:
+        module = gate._role_captured_helper(
+            "scripts/deploy/build_sbox_bootstrap.py", b"value = 7\n"
+        )
+        assert module.value == 7
+        assert (name in sys.modules) is (state == "negative-cache")
+        assert sys.modules.get(name) is None
+    finally:
+        if registered:
+            sys.modules[name] = cast("ModuleType", original)
+        else:
+            sys.modules.pop(name, None)
+
+
+def test_current_courier_provenance_separates_retained_dependencies_from_current_source(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """DATA binding seams only; these bytes are deliberately not installable wheels."""
+    staging = tmp_path / "courier"
+    staging.mkdir()
+    pack = staging / "source.tar.gz"
+    pack.write_bytes(b"DATA pack")
+    source = {"src/trader_safebox/__init__.py": b"# DATA\n"}
+    monkeypatch.setattr(gate, "_role_pack_inputs", lambda _pack: (source, {"work/DATA": b"DATA"}))
+    artifacts = dict.fromkeys(
+        (
+            "safebox.lock",
+            "source.json",
+            "trader_safebox_bootstrap-0-py3-none-any.whl",
+            *gate._ROLE_ARM_WHEELS,
+        ),
+        b"DATA not a wheel",
+    )
+    monkeypatch.setattr(gate, "_role_fresh_artifacts", lambda *_args: artifacts)
+    monkeypatch.setattr(gate, "_role_git_bytes", lambda *_args: b"a" * 40)
+    result = gate._role_prepare_courier(staging, pack, tmp_path)
+    assert result["current_producer"] == {
+        "format": "trader.sbox-role-artifacts.v2",
+        "source_head": "a" * 40,
+        "input_files": 4,
+    }
+    assert result["retained_arm_wheel_sha256"] == gate._ROLE_ARM_WHEELS
+    assert not {"producer_head", "producer_packet_sha256", "producer_equal_inputs"} & result.keys()
+    assert result["sidecar_files"] == 7
+
+
+@pytest.fixture
+def _host_reader_git_data(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Closed public Git DATA for snapshots without .git; no source/Root authority."""
+    head = b"a" * 40
+    relatives = (
+        "scripts/deploy/build_sbox_bootstrap.py",
+        "deploy/router/release_manifest.py",
+        "scripts/deploy/build_image_context.py",
+    )
+    captured = {name: (PROJECT_ROOT / name).read_bytes() for name in relatives}
+
+    def data(*args: str) -> bytes:
+        if args == ("rev-parse", "HEAD"):
+            return head
+        if len(args) == 2 and args[0] == "show":
+            prefix, separator, relative = args[1].partition(":")
+            if prefix == head.decode("ascii") and separator and relative in captured:
+                return captured[relative]
+        raise AssertionError("UNEXPECTED_UNIT_GIT_DATA_REQUEST")
+
+    monkeypatch.setattr(gate, "_role_git_bytes", data)
+
+
+@pytest.mark.usefixtures("_host_reader_git_data")
+def test_host_reader_executes_captured_b10_with_closed_project_dependencies(tmp_path: Path) -> None:
+    """Actual local public file/reader; no installed package or native Root approval."""
+    names = ("_role_context_reader", "_role_pure_builder", "_role_wheel_verifier")
+    before = {name: (name in sys.modules, sys.modules.get(name)) for name in names}
+    path_before = tuple(sys.path)
+    reader, head = gate._role_windows_artifact_reader()
+    public = tmp_path / "public-artifact"
+    public.write_bytes(b"public immutable artifact")
+    assert len(head) == 40
+    assert reader._directory(tmp_path) == tmp_path
+    assert reader._read(public, 128) == b"public immutable artifact"
+    assert reader.rm.__name__ == "_role_wheel_verifier"
+    assert reader.distribution.__module__ == "_role_pure_builder"
+    assert {name: (name in sys.modules, sys.modules.get(name)) for name in names} == before
+    assert reader.__package__ == "_role_captured"
+    assert tuple(sys.path) == path_before
+
+
+@pytest.mark.usefixtures("_host_reader_git_data")
+def test_host_reader_rejects_git_head_change_before_return(monkeypatch: pytest.MonkeyPatch) -> None:
+    original = gate._role_git_bytes
+    heads = iter((original("rev-parse", "HEAD"), b"b" * 40))
+
+    def changed(*args: str) -> bytes:
+        if args == ("rev-parse", "HEAD"):
+            return next(heads)
+        return original(*args)
+
+    monkeypatch.setattr(gate, "_role_git_bytes", changed)
+    with pytest.raises(gate.InfraError, match="Git identity changed"):
+        gate._role_windows_artifact_reader()
+
+
+@pytest.mark.parametrize("dependency", ["missing", "extra"])
+def test_host_reader_refuses_unowned_project_imports(dependency: str) -> None:
+    owned = {"scripts.deploy.build_sbox_bootstrap": ModuleType("builder")}
+    if dependency == "extra":
+        owned["deploy.router.release_manifest"] = ModuleType("verifier")
+        owned["foreign"] = ModuleType("foreign")
+    with pytest.raises(gate.InfraError, match="dependency refused"):
+        gate._role_captured_helper(
+            "scripts/deploy/build_image_context.py",
+            b"from deploy.router import release_manifest as rm\n",
+            dependencies=owned,
+        )
+
+
+@pytest.mark.usefixtures("_host_reader_git_data")
+def test_host_reader_preserves_native_metadata_and_link_refusals(tmp_path: Path) -> None:
+    reader, _head = gate._role_windows_artifact_reader()
+    public = tmp_path / "public"
+    public.write_bytes(b"immutable")
+    with pytest.raises(reader.ContextError):
+        reader._read(public, 8)
+    alias = tmp_path / "alias"
+    os.link(public, alias)
+    with pytest.raises(reader.ContextError):
+        reader._read(public, 9)
+    assert public.read_bytes() == b"immutable"
+    assert alias.read_bytes() == b"immutable"
+
+
+@pytest.mark.parametrize("field", ["creation", "write", "change"])
+@pytest.mark.usefixtures("_host_reader_git_data")
+def test_host_reader_keeps_native_windows_metadata_change_detection(field: str) -> None:
+    """Native metadata representation DATA, not a Windows/Root admission receipt."""
+    reader, _head = gate._role_windows_artifact_reader()
+    epoch = reader._FILETIME_UNIX_EPOCH
+    values = {"creation": epoch + 10, "write": epoch + 20, "change": epoch + 30}
+    original = (*values.values(), 0)
+    info = SimpleNamespace(
+        st_mode=stat.S_IFREG | 0o644,
+        st_nlink=1,
+        st_size=9,
+        st_dev=1,
+        st_ino=2,
+        st_mtime_ns=2000,
+        st_birthtime_ns=1000,
+        st_file_attributes=0,
+        st_reparse_tag=0,
+    )
+    first = reader._windows_metadata(info, original, 9)
+    values[field] += 1
+    modified = (*values.values(), 0)
+    if field == "change":
+        assert reader._windows_metadata(info, modified, 9) != first
+    else:
+        with pytest.raises(reader.ContextError, match="metadata correlation refused"):
+            reader._windows_metadata(info, modified, 9)
+
+
+def test_installed_role_data_job_leaf_reaches_real_closed_job_refusal(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """DATA guard ports only: no native Root, target, namespace or case approval.
+
+    The original loader must open the fixed authenticated job leaf and reject a
+    real alternate closed job before any privileged scope/process/case work.
+    """
+    run = "L1--role-" + "f" * 32
+    base = tmp_path / run
+    source = base / "source"
+    source.mkdir(parents=True)
+    document = gate.job_document(
+        LABEL, RouterJob("pytest", "A", root_control="si9-fd3"), venv=KEY
+    ) | {"files": 2}
+    job_path = source / gate.ROUTER_JOB
+    job_path.write_text(json.dumps(document), encoding="utf-8")
+    loaded: list[Path] = []
+    original_loader = gate.load_job
+
+    def actual_loader(path: Path) -> tuple[RouterJob, int, str]:
+        loaded.append(path)
+        return original_loader(path)
+
+    def no_privileged_work(*_args: object) -> None:
+        pytest.fail("DATA closed job must refuse before privileged work")
+
+    monkeypatch.setattr(gate, "ROOT_ROLE_RUNS", str(tmp_path))
+    monkeypatch.setattr(gate, "ROOT", source / "work")
+    monkeypatch.setattr(os, "getresuid", lambda: (0, 0, 0))
+    monkeypatch.setattr(gate, "this_target_problems", list)
+    monkeypatch.setattr(gate, "load_job", actual_loader)
+    monkeypatch.setattr(gate, "_RootRoleScope", no_privileged_work)
+    monkeypatch.setattr(gate, "process_start", no_privileged_work)
+    monkeypatch.setattr(gate, "_root_role_module", no_privileged_work)
+    with pytest.raises(gate.InfraError, match="installed-role closed job refused"):
+        gate.router_role_inner_main(run)
+    assert loaded == [job_path]
+    assert original_loader(job_path) == (RouterJob("pytest", "A", root_control="si9-fd3"), 2, KEY)
+    assert job_path.read_text(encoding="utf-8") == json.dumps(document)

@@ -353,6 +353,8 @@ def test_the_real_tree_has_no_refused_executable_endpoint_literal() -> None:
 def test_the_refused_bulk_names_are_pinned_without_a_grant() -> None:
     assert {
         "batchorders",
+        "batch-orders",
+        "batchorder",
         "allopenorders",
         "algoopenorders",
         "countdowncancelall",

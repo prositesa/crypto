@@ -24,7 +24,7 @@ Mutations (ids for the H5 table; each killed by the scenario named):
            -> adopted_gps                                  [GUARD_BACKSTOP adoption]
     H4-M06 recon._settle: an inconsistent FULL run keeps the stable count
            -> failed_full(working_algos)                  [fail closed / M5-46]
-    H4-M07 recon._run: the N13 sweep repeats on every pass of one D14 episode
+    H4-M07 recon._run_pass: the N13 sweep repeats on every pass of one D14 episode
            -> unadopted_gps(NEVER_SENT)                    [idempotent]
     H4-M08 recon._algo_lookups: no by-id resolve of a stop that left the open store (S6)
            -> catalogue stop_hit_in_gap                   [convergence within 3 passes]
@@ -198,11 +198,13 @@ def test_m08_a_stop_never_resolved_by_id_is_caught(monkeypatch: pytest.MonkeyPat
 
 
 def test_m09_a_cursor_moved_past_a_failed_read_is_caught(monkeypatch: pytest.MonkeyPatch) -> None:
+    # The Recon H4-D1/H4-D2 fix gates the history cursors on their own complete reads
+    # (userTrades, allOrders, allAlgoOrders, forceOrders) inside the FULL branch, apart from the
+    # income cursor; the mutant drops that gate, so the cursors move past the failed userTrades.
     make = _recon(
         monkeypatch,
-        "        if full and all(row is not None and row.complete for row in (fills, all_orders, "
-        "income)):\n",
-        "        if full:\n",
+        "            if all(row is not None and row.complete for row in window):\n",
+        "            if True:\n",
     )
     assert_bites(failed.outage_over_a_stop, make)
 

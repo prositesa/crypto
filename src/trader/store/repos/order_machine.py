@@ -29,7 +29,14 @@ from trader_domain.canonical_json import loads_strict
 from trader_domain.clock import ClockOffsetPolicy, ClockOffsetSnapshot, OffsetSample
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
 from trader_domain.exec_journal import DispatchRecord
-from trader_domain.exec_machine import OrderRecord, OrderState, PendingOp
+from trader_domain.exec_machine import (
+    LocalEvidence,
+    OrderEvidence,
+    OrderRecord,
+    OrderState,
+    PendingOp,
+    apply_evidence,
+)
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_records import canonical_json, content_hash, plain_object
 from trader_domain.risk_reservations import ReservationEventKind
@@ -196,6 +203,7 @@ class OrderMachineRepository:
         if type(settle_window_ns) is not int or settle_window_ns < 0:
             raise OrderMachineError("ORDER_MACHINE_REGISTERED_SETTLE_WINDOW_REQUIRED")
         self.owner, self.clock, self.boot_id = owner, owner.clock, boot_id
+        self._claiming: DbJournal | None = None
         self._timeout_ms = timeout_ms
         self._settle_window_ns = settle_window_ns
         self._primary: _Primary | None = None
@@ -414,7 +422,7 @@ class OrderMachineRepository:
         ):
             raise OrderMachineError("ORDER_MACHINE_ORIGINAL_DISPATCH_STEP_CHANGED")
 
-    def _stored(
+    def _stored_history(
         self, writer: WriterConnection, key: DispatchKey
     ) -> tuple[OrderMachineRow, OrderRecord, OrderRecord]:
         self._writer(writer)
@@ -428,7 +436,6 @@ class OrderMachineRepository:
             _hash(row.baseline_json) != row.baseline_hash
             or _hash(row.current_json) != row.current_hash
             or row.boot_id != record.tx2_boot_id
-            or row.boot_id != self.boot_id
             or row.request_hash != record.request_hash
             or row.original_horizon_mono_ns != record.horizon_local_ns
             or record.key.purpose is not DispatchPurpose.PRIMARY
@@ -490,6 +497,50 @@ class OrderMachineRepository:
             raise OrderMachineError("ORDER_MACHINE_ORIGINAL_CLOCK_CHANGED")
         return row, baseline, current
 
+    def _stored(
+        self, writer: WriterConnection, key: DispatchKey
+    ) -> tuple[OrderMachineRow, OrderRecord, OrderRecord]:
+        row, baseline, current = self._stored_history(writer, key)
+        if row.boot_id != self.boot_id:
+            raise OrderMachineError("ORDER_MACHINE_FOREIGN_BOOT_HELD")
+        return row, baseline, current
+
+    def _created_recovery_pending(
+        self, writer: WriterConnection, key: DispatchKey
+    ) -> tuple[OrderMachineRow, OrderRecord]:
+        """Validate original TX1 DATA only; the service owns exclusive startup admission.
+
+        This is not a gate NEVER_SENT observation and cannot authorize any write.
+        No clock conversion is needed for a durable order that never entered TX2.
+        """
+        row, baseline, current = self._stored_history(writer, key)
+        dispatch, record = self._dispatch(writer, key)
+        order = load_row(writer, OrderRow, (row.client_id,), self.clock)
+        self._order_row(order, current)
+        if (
+            row.stage != "CREATED"
+            or row.revision != 1
+            or dispatch.state != "CREATED"
+            or dispatch.revision != 1
+            or dispatch.sent_utc_ns is not None
+            or dispatch.outcome_class is not None
+            or dispatch.exchange_id is not None
+            or record.sign_ts_ms is not None
+            or dispatch.sign_ts_ms is not None
+            or dispatch.sign_ts is not None
+            or row.claim_mono_ns is not None
+            or row.claim_utc_ns is not None
+            or row.signed_ts_ms is not None
+            or row.horizon_mono_ns is not None
+            or row.financial_head != row.baseline_financial_head
+            or current != baseline
+            or order is None
+            or order.revision != 1
+            or writer.query("SELECT event_id FROM order_event WHERE client_id=?", (row.client_id,))
+        ):
+            raise OrderMachineError("ORDER_MACHINE_ORIGINAL_CREATED_REQUIRED")
+        return row, copy_order(current)
+
     @staticmethod
     def _order_row(row: OrderRow | None, order: OrderRecord) -> None:
         if row is None or (
@@ -536,6 +587,60 @@ class OrderMachineRepository:
                 return self.current_pending(writer, key)
 
         return self.owner.call(operation, wait_timeout_ms=self._timeout_ms)
+
+    def _advance_pending(
+        self,
+        writer: WriterConnection,
+        key: DispatchKey,
+        before: OrderRecord,
+        evidence: OrderEvidence | LocalEvidence,
+    ) -> None:
+        """Materialize the original native E2 transition in its existing transaction.
+
+        OMS has already enforced its effect/financial policy. This independently
+        derives the complete DATA image and refuses missing/torn native history.
+        No transaction, send, checkpoint or alternate state algorithm is created.
+        """
+        from trader.store.repos.risk_publication import RiskPublicationRepository  # noqa: PLC0415 -- Actual same-writer financial head only.
+
+        row, _baseline, current = self._stored(writer, key)
+        original = copy_order(before)
+        after, _effects = apply_evidence(original, evidence)
+        after = copy_order(after)
+        if current not in (original, after):
+            raise OrderMachineError("ORDER_MACHINE_NATIVE_PREDECESSOR_CHANGED")
+        self._order_row(load_row(writer, OrderRow, (row.client_id,), self.clock), after)
+        if current == after:
+            return
+        if (
+            after.sent_mono_ns != row.claim_mono_ns
+            or after.sent_exchange_ms != row.signed_ts_ms
+            or after.acceptance_horizon_mono_ns != row.horizon_mono_ns
+        ):
+            raise OrderMachineError("ORDER_MACHINE_OWNED_SIGN_DATA_REQUIRED")
+        verified = RiskPublicationRepository(self.owner)._verified(writer)
+        if verified is None:
+            raise OrderMachineError("ORDER_MACHINE_FINANCIAL_ANCHOR_MISSING")
+        document = order_json(after)
+        updated = row.model_copy(
+            update={
+                "stage": "SETTLED",
+                "current_json": document,
+                "current_hash": _hash(document),
+                "financial_head": verified.row.sha256,
+                "revision": row.revision + 1,
+                "ts_utc_ns": now(self.clock),
+            }
+        )
+        _dispatch, record = self._dispatch(writer, key)
+        replace_pending(
+            writer,
+            updated,
+            row,
+            self.clock,
+            AuditContext(record.origin.value, "execution.order_machine", record.scope.book),
+            "ORDER_MACHINE_NATIVE_EVIDENCE",
+        )
 
     def create_pending(
         self, writer: WriterConnection, command: _Primary, financial_head: str
@@ -608,6 +713,8 @@ class OrderMachineRepository:
             type(journal) is not DbJournal
             or journal.owner is not self.owner
             or journal.clock is not self.clock
+            or journal._machine_owner() is not self
+            or self._claiming is not None
             or not native_method_matches(
                 journal.mark_sent_pending, journal, DbJournal.mark_sent_pending
             )
@@ -633,7 +740,11 @@ class OrderMachineRepository:
             raise OrderMachineError("ORDER_MACHINE_CLAIM_CLOCK_REFUSED")
         # ONLY this closed function performs both the original audited SQL transition
         # and its DATA materialization. No caller-supplied state/clock record is proof.
-        journal.mark_sent_pending(writer, record.key)
+        self._claiming = journal
+        try:
+            journal.mark_sent_pending(writer, record.key)
+        finally:
+            self._claiming = None
         handed, _ = self._dispatch(writer, record.key)
         if (
             handed.state != "SENT"

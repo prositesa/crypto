@@ -25,6 +25,7 @@ from trader.store.repos.base import (
     sql_values,
 )
 from trader.store.repos.models import DispatchRow, OrderEventRow, OrderRow
+from trader.store.repos.order_machine import OrderMachineRepository
 from trader.store.writer_thread import WriterClosedError
 from trader_domain.canonical_json import loads_strict
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
@@ -81,6 +82,33 @@ class DbJournal:
         if type(timeout_ms) is not int or timeout_ms <= 0:
             raise ValueError("DbJournal requires an explicit positive caller wait budget")
         self.owner, self.clock, self.timeout_ms = owner, owner.clock, timeout_ms
+        self._machine: OrderMachineRepository | None = None
+        self._original_machine: OrderMachineRepository | None = None
+
+    def bind_order_machine(self, machine: OrderMachineRepository) -> None:
+        """Bind one actual PRIMARY snapshot owner for this journal's lifetime."""
+        if (
+            type(machine) is not OrderMachineRepository
+            or machine.owner is not self.owner
+            or machine.clock is not self.clock
+            or self._machine is not self._original_machine
+            or (self._machine is not None and self._machine is not machine)
+        ):
+            raise JournalConflictError("DB_NATIVE_MACHINE_BINDING_REFUSED")
+        self._machine = self._original_machine = machine
+
+    def _machine_owner(self) -> OrderMachineRepository | None:
+        machine = self._machine
+        if machine is not self._original_machine or (
+            machine is not None
+            and (
+                type(machine) is not OrderMachineRepository
+                or machine.owner is not self.owner
+                or machine.clock is not self.clock
+            )
+        ):
+            raise JournalConflictError("DB_NATIVE_MACHINE_BINDING_CHANGED")
+        return machine
 
     def _io[T](self, operation: Callable[[WriterConnection], T]) -> T:
         try:
@@ -294,6 +322,13 @@ class DbJournal:
         signing, ACK or exchange state is manufactured by either caller.
         """
         text = key_text(key)
+        machine = self._machine_owner()
+        if (
+            machine is not None
+            and key.purpose is DispatchPurpose.PRIMARY
+            and machine._claiming is not self  # noqa: SLF001 -- Only the closed audited transition owns this cell.
+        ):
+            raise JournalConflictError("DB_NATIVE_MACHINE_CLAIM_REQUIRED")
         old = load_row(writer, DispatchRow, (text,), self.clock)
         if old is None:
             raise JournalConflictError("DB_UNRESERVED_KEY")
@@ -429,6 +464,9 @@ class DbJournal:
         def claim(writer: WriterConnection) -> bool:
             require_full(writer)
             with writer.transaction():
+                machine = self._machine_owner()
+                if machine is not None and checked.key.purpose is DispatchPurpose.PRIMARY:
+                    return machine.claim_pending(writer, self, checked)
                 old = load_row(writer, DispatchRow, (text,), self.clock)
                 if old is None:
                     raise JournalConflictError("DB_UNRESERVED_KEY")

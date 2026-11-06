@@ -634,3 +634,54 @@ def test_remove_late_not_started_metadata_never_grants_a_tombstone_retry(
         assert owner._pending == {}
         with pytest.raises(RuntimeRefusedError):
             owner.check_provider_idle(request.provider_id)
+
+
+@pytest.mark.parametrize("reason", ["CANCELLED", "DEADLINE", "SESSION_ENDED", "ACCOUNT_REVOKED"])
+def test_restart_after_revocation_preserves_unknown_debt_without_replaying(
+    reason: str, files: Path, tmp_path: Path
+) -> None:
+    """Real journal and guarded files; synthetic HUMAN data is not Root admission."""
+    with owners(tmp_path) as (_base, clock, journal, runtime, _settings, _admin):
+        owner, pending, context_path, current_path = lifecycle_files_data(
+            files, clock, journal, runtime
+        )
+        request = pending.request
+        assert request is not None
+        owner.cancel(request.operation_id, reason)
+        original = journal.replay()[-1]
+        assert isinstance(original.record, AccountOperationRecordV1)
+        assert original.record.stage == "REVOKED"
+        assert original.record.reason == reason
+        assert original.record.context_retirement == "UNCONFIRMED"
+        assert not context_path.exists()
+        assert not current_path.exists()
+        before = tuple(entry.line() for entry in journal.replay())
+        before_outbox = tuple(runtime._outbox)
+        before_accounts = AccountBook.of(journal).digest()
+        recovered = operations.AccountOperationOwner(runtime, owner.contexts)
+        recovered.recover()
+        after = journal.replay()
+        assert tuple(entry.line() for entry in after[:-1]) == before
+        assert len(after) == len(before) + 1
+        latest = after[-1]
+        assert isinstance(latest.record, AccountOperationRecordV1)
+        assert latest.record.stage == "UNKNOWN"
+        assert latest.record.reason is None
+        assert latest.record.context_retirement is None
+        assert latest.record.result is None
+        assert latest.record.request == request
+        assert latest.record.previous_operation_record_hash == original.record_hash
+        assert read_entry(original.line()) == original
+        assert read_entry(latest.line()) == latest
+        assert recovered._pending == {}
+        assert tuple(runtime._outbox) == before_outbox
+        assert AccountBook.of(journal).digest() == before_accounts
+        assert not context_path.exists()
+        assert not current_path.exists()
+        with pytest.raises(RuntimeRefusedError, match="ACCOUNT_CONTEXT_UNAVAILABLE"):
+            recovered.check_provider_idle(request.provider_id)
+        stable = tuple(entry.line() for entry in journal.replay())
+        recovered.recover()
+        assert tuple(entry.line() for entry in journal.replay()) == stable
+        assert tuple(runtime._outbox) == before_outbox
+        assert recovered._pending == {}

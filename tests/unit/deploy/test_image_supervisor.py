@@ -389,7 +389,10 @@ def test_product_data_or_pid_io_refusal_selects_only_maintenance(  # noqa: C901 
                 raise OSError("DATA pid refusal")
 
         def close(self) -> None:
-            calls.append("directory-closed")
+            if self.path in {image.STATE / "core", image.STATE / "core-logs"}:
+                calls.append("probe-directory-closed")
+            else:
+                calls.append("directory-closed")
 
     class SinkData:
         def __init__(self, *_args: object) -> None:

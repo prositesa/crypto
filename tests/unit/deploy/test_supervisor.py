@@ -1233,7 +1233,7 @@ def test_maintenance_factory_never_accepts_a_product_graph(
     product: str,
 ) -> None:
     spec = sup.ServiceSpec(product, ("/fixture/python",), runtime.run_dir.path)
-    with pytest.raises(sup.SupervisorError, match="maintenance requires"):
+    with pytest.raises(sup.SupervisorError, match="sshd-first unique services required"):
         sup.Supervisor.for_maintenance(
             spec,
             clock=runtime.clock,

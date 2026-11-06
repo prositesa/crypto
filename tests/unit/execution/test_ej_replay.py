@@ -11,6 +11,7 @@ from typing import cast
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.execution.test_ejournal import physical, private_directory, safety_record
 from trader.admin.audit.audit import Audit, AuditContext, AuditHead
 from trader.admin.audit.replay import DAY_NS, EmergencyReplay, JournalArchive
@@ -58,7 +59,7 @@ def test_merge_twice_is_idempotent_in_real_sql_and_keeps_original_source_immutab
     tmp_path: Path, owner: WriterThread
 ) -> None:
     data = source(tmp_path)
-    replay = EmergencyReplay(owner, db_timeout_ms=500)
+    replay = EmergencyReplay(owner, db_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
     first = replay.merge("boot-one.ejl", data)
     before = owner.call(lambda writer: Audit(writer, owner.clock).verify())
     outbox_before = owner.call(
@@ -90,9 +91,11 @@ def test_late_db_commit_coalesces_by_key_with_emergency_sent_stage(
     tmp_path: Path, owner: WriterThread
 ) -> None:
     data = source(tmp_path)
-    journal = DbJournal(owner, timeout_ms=500)
+    journal = DbJournal(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
     journal.reserve(safety_record(journal_source="DB"))
-    result = EmergencyReplay(owner, db_timeout_ms=500).merge("boot-one.ejl", data)
+    result = EmergencyReplay(owner, db_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS).merge(
+        "boot-one.ejl", data
+    )
     assert result.verified
     assert result.dispatches_imported == 0
     assert owner.call(lambda writer: writer.query("SELECT COUNT(*) FROM dispatch")) == [(1,)]
@@ -105,12 +108,14 @@ def test_conflicting_late_commit_is_audited_unverified_without_overwriting_dispa
     tmp_path: Path, owner: WriterThread
 ) -> None:
     data = source(tmp_path)
-    DbJournal(owner, timeout_ms=500).reserve(
+    DbJournal(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS).reserve(
         replace(safety_record(journal_source="DB"), horizon_local_ns=9_000_000_001)
     )
     before = owner.call(lambda writer: Audit(writer, owner.clock).verify())
     # Conflict is data, never overwritten or replayed into an authoritative result.
-    result = EmergencyReplay(owner, db_timeout_ms=500).merge("boot-one.ejl", data)
+    result = EmergencyReplay(owner, db_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS).merge(
+        "boot-one.ejl", data
+    )
     assert not result.verified
     assert result.unresolved_keys == frozenset({safety_record().key})
     assert owner.call(lambda writer: writer.query("SELECT state FROM dispatch")) == [("CREATED",)]
@@ -123,7 +128,9 @@ def test_torn_final_row_is_not_a_chain_break_and_last_durable_mark_sent_survives
     data = source(tmp_path)
     meaningful = data[: data.index(b"\0")]
     torn = meaningful + b'{"ej_seq":4,'
-    result = EmergencyReplay(owner, db_timeout_ms=500).merge("boot-one.ejl", torn)
+    result = EmergencyReplay(owner, db_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS).merge(
+        "boot-one.ejl", torn
+    )
     assert result.verified
     assert result.torn_tail
     assert owner.call(lambda writer: writer.query("SELECT state FROM dispatch")) == [("SENT",)]
@@ -138,7 +145,7 @@ def test_broken_chain_keeps_every_readable_identity_without_materializing_a_vali
     row["row_hash"] = "0" * 64
     lines[0] = json.dumps(row, sort_keys=True, separators=(",", ":")).encode("utf-8")
     broken = b"\n".join(lines) + b"\n"
-    replay = EmergencyReplay(owner, db_timeout_ms=500)
+    replay = EmergencyReplay(owner, db_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
     first = replay.merge("boot-one.ejl", broken)
     assert not first.verified
     assert first.unresolved_keys == frozenset({safety_record().key})
@@ -170,7 +177,9 @@ def test_malformed_complete_readable_identity_is_fenced_without_inventing_missin
         + str(record.client_id)
         + '"},"unclosed":0}\n'
     ).encode("utf-8")
-    result = EmergencyReplay(owner, db_timeout_ms=500).merge("boot-fragment.ejl", torn)
+    result = EmergencyReplay(owner, db_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS).merge(
+        "boot-fragment.ejl", torn
+    )
     assert record.key in result.readable_keys
     assert record.key in result.unresolved_keys
     assert record.client_id in result.readable_client_ids
@@ -181,7 +190,7 @@ def test_same_file_sequence_with_different_immutable_bytes_is_not_overwritten(
     tmp_path: Path, owner: WriterThread
 ) -> None:
     data = source(tmp_path)
-    replay = EmergencyReplay(owner, db_timeout_ms=500)
+    replay = EmergencyReplay(owner, db_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
     replay.merge("boot-one.ejl", data)
     head = owner.call(lambda writer: Audit(writer, owner.clock).verify())
     other_dir = private_directory(tmp_path, "other")
@@ -198,7 +207,9 @@ def test_same_file_sequence_with_different_immutable_bytes_is_not_overwritten(
 def test_replay_rejects_caller_path_as_source_identity(owner: WriterThread) -> None:
     before = owner.call(lambda writer: Audit(writer, owner.clock).verify())
     with pytest.raises(ValueError, match="JOURNAL_INVALID_FILE_ID"):
-        EmergencyReplay(owner, db_timeout_ms=500).merge("../foreign.ejl", b"")
+        EmergencyReplay(owner, db_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS).merge(
+            "../foreign.ejl", b""
+        )
     assert owner.call(lambda writer: Audit(writer, owner.clock).verify()) == before
 
 
@@ -210,7 +221,7 @@ def archive(directory: Path, owner: WriterThread, *, boot: str = "boot-two") -> 
         prealloc_mb=1,
         current_boot_id=boot,
         retain_days=1,
-        db_timeout_ms=500,
+        db_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
     )
 
 

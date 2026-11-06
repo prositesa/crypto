@@ -9,6 +9,7 @@ from typing import NoReturn
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.execution.test_journal_model import make_record
 from tests.unit.execution.test_oms import Rig, audit_head, evidence_count, outbox, stored_order
 from tests.unit.execution.test_order_table import native, order
@@ -48,7 +49,9 @@ class FillRig(Rig):
 
 @contextmanager
 def fill_rig(tmp_path: Path) -> Iterator[FillRig]:
-    runtime = ExecutionStoreRuntime(ManualClock(0, 0), journal_timeout_ms=500)
+    runtime = ExecutionStoreRuntime(
+        ManualClock(0, 0), journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+    )
     try:
         runtime.open_writer(
             core_database_settings(tmp_path, busy_timeout_ms=500),
@@ -396,7 +399,9 @@ def test_reopened_store_recovers_original_durable_fill_effects(tmp_path: Path) -
             outbox(current),
         )
         current.runtime.close()
-        reopened = ExecutionStoreRuntime(ManualClock(0, 0), journal_timeout_ms=500)
+        reopened = ExecutionStoreRuntime(
+            ManualClock(0, 0), journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+        )
         try:
             reopened.open_writer(
                 core_database_settings(tmp_path, busy_timeout_ms=500), wait_for_dead_holder=True

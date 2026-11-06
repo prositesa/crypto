@@ -16,6 +16,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.execution.test_journal_model import make_record
 from tests.unit.execution.test_native_oms_outcome import native_created_rig, native_fill_rig
 from tests.unit.execution.test_oms_fills import fill_evidence
@@ -132,7 +133,7 @@ def ownership_rig(
     directory.mkdir(parents=True, exist_ok=True)
     world = live_world()
     clock = ManualClock(world.inputs.now_utc_ns)
-    runtime = ExecutionStoreRuntime(clock, journal_timeout_ms=500)
+    runtime = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
     try:
         runtime.open_writer(
             core_database_settings(directory, busy_timeout_ms=500), wait_for_dead_holder=True

@@ -68,8 +68,8 @@ class StandIn:
         self._listener.bind(str(path))
         self._listener.listen(64)
         self._threads: list[threading.Thread] = []
-        accept = threading.Thread(target=self._accept, daemon=True)
-        accept.start()
+        self._accepting = threading.Thread(target=self._accept, daemon=True)
+        self._accepting.start()
 
     def _accept(self) -> None:
         while True:
@@ -121,8 +121,14 @@ class StandIn:
         return data
 
     def close(self) -> None:
+        """End every thread of the stand-in: shutdown wakes the accept blocked on the listener
+        (EINVAL), which close alone does not on Linux, so the accept thread would outlive the
+        test and every later thread count in the same process."""
         self.release.set()
+        self._listener.shutdown(socket.SHUT_RDWR)
         self._listener.close()
+        self._accepting.join(10)
+        assert not self._accepting.is_alive(), "the stand-in's accept thread did not end"
         for thread in self._threads:
             thread.join(10)
 

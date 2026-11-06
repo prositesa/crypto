@@ -1,0 +1,18 @@
+{
+  "status": "ACTUAL_RED_SOURCE_REMEDIES_CLAIMED_BEFORE_EDITS",
+  "source": "c4601f2e9aca07c202f03bc6922437314741bb1b",
+  "native": "1399 passed,3 failed,0skip on source2147/ZIP8e81; original evidence retained",
+  "root_peer5": "HELD until affected architecture fixes qualify. Driver source is reviewed in principle, pristine source path corrected, but no native execution is released.",
+  "HYG2_owner": "UID successor on original PR130; Root will integrate exact repaired source into active PR134",
+  "HYG2_paths": [
+    "src/trader/sys/service/app.py",
+    "tests/unit/service/test_app.py"
+  ],
+  "HYG2_task": "Remove real mutable module-global cleanup registry through actual explicit lifetime ownership; preserve physical retention, caller cancellation, independent Store/vault retirement and honest unconfirmed debt. Do not hide same mutable global behind a tuple/cache/class or add a hygiene exception. Add meaningful GC/caller-release native lifetime control, preserve original oracles. Source-complete release of PR130 is withdrawn pending this actual defect.",
+  "E8_owner": "Root on active PR134",
+  "E8_paths": [
+    "src/trader/adapters/binance/trade_face.py",
+    "tests/architecture/test_tripwires.py"
+  ],
+  "E8_task": "Resolve legitimate NativeGateData type/bridge import against effective E8 boundary. Do not blindly broaden the allowlist or rename/re-export a forbidden dependency. A narrow explicit port contract must preserve no signing/HTTP/amend imports, original builder/context checks, and mutation guards. Root will review the actual source/spec before selecting the repair."
+}

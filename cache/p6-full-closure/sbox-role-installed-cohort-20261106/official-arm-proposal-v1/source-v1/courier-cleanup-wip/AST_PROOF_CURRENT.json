@@ -1,0 +1,48 @@
+{
+  "scripts/linux_gate.py": {
+    "before_sha256": "7a33a01eac76c1d316e033de355779ac2d32f9a3dd1e0079a4636600fe40f479",
+    "after_sha256": "8215382e54e33dd0c8ed67e24e30ec62d70dd860e4eef286773cc231a6066a51",
+    "changed_old_nodes": [
+      "RouterJob",
+      "_role_prepare_courier",
+      "router_role_inner_main",
+      "router_main",
+      "_parser"
+    ],
+    "new_nodes": [
+      "_role_fresh_artifacts",
+      "_role_packet_files",
+      "_role_record_pairs",
+      "_role_verify_distributions",
+      "_root_role_cache",
+      "_root_role_capture_namespace",
+      "_root_role_fetch",
+      "_root_role_host_cleanup",
+      "_root_role_namespace_census",
+      "_root_role_stage_reply",
+      "_root_role_upload",
+      "_router_role_run",
+      "root_role_clean_command",
+      "router_role_main"
+    ]
+  },
+  "tests/unit/scaffold/test_linux_gate_router.py": {
+    "before_sha256": "7e9f72dcbc237877b8455775b07cbfb58846f3160165b5c1c0c2b73f7cfa5fdc",
+    "after_sha256": "c185372894c29b8c59b100ba6da862f2029b680f2829079cf205c17fe113c130",
+    "changed_old_nodes": [],
+    "new_nodes": [
+      "_installed_role_data_report",
+      "test_installed_role_cleanup_command_has_only_closed_native_identity_inputs",
+      "test_installed_role_cleanup_refuses_non_native_creation_identity",
+      "test_installed_role_creation_reply_rejects_bool_alias_and_extra_authority",
+      "test_installed_role_current_packet_rejects_foreign_or_expanded_target",
+      "test_installed_role_current_producer_rejects_duplicate_fields",
+      "test_installed_role_final_retirement_attempts_all_independent_resources",
+      "test_installed_role_judge_keeps_exact_component_boundaries",
+      "test_installed_role_judge_refuses_missing_step_and_changed_source",
+      "test_installed_role_outer_dispatch_records_infra_without_accepting_a_pytest_leg",
+      "test_installed_role_postfetch_cleanup_cannot_signal_or_retire_physical_children",
+      "test_installed_role_public_parser_does_not_offer_root_commands_or_paths"
+    ]
+  }
+}

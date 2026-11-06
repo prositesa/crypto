@@ -1,0 +1,39 @@
+[
+  {
+    "step": "format",
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "deploy/router/safebox_state.py",
+      "src/trader_safebox/vault/import_legacy.py",
+      "tests/unit/deploy/test_safebox_initialization.py",
+      "tests/safebox/vault/test_import_legacy.py",
+      "tests/safebox/test_root_initialization_transport.py"
+    ],
+    "exit": 0,
+    "log_sha256": "f114d83b30c5c657ee43a847a45bafccaea255d82673feb87c26d252c61e29c1"
+  },
+  {
+    "step": "ruff",
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "check",
+      "deploy/router/safebox_state.py",
+      "src/trader_safebox/vault/import_legacy.py",
+      "tests/unit/deploy/test_safebox_initialization.py",
+      "tests/safebox/vault/test_import_legacy.py",
+      "tests/safebox/test_root_initialization_transport.py"
+    ],
+    "exit": 1,
+    "log_sha256": "f428ea2d63d5fade29b25cca02e78653a9d607ff8e539df44b112524dac9bb37"
+  }
+]

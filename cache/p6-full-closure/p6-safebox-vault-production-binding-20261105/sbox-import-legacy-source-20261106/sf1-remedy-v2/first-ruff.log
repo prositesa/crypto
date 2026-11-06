@@ -1,0 +1,35 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\safebox\test_root_initialization_transport.py:7:1
+   |
+ 5 |   """
+ 6 |
+ 7 | / import json
+ 8 | | import os
+ 9 | | import stat
+10 | | import threading
+11 | | import uuid
+12 | | from collections.abc import Iterator
+13 | | from pathlib import Path
+14 | |
+15 | | import pytest
+16 | | from scripts.linux_uid_peer_fixture import FILESYSTEM_ROOT, start_sender
+17 | |
+18 | | from tests.safebox.test_unrestored_root_runtime import Events, wait_for
+19 | | from trader_safebox.gate.admission import AcceptedConnection
+20 | | from trader_safebox.gate.server import Listener, ServerError
+21 | | from trader_safebox.vault.clock import SystemClock
+22 | | from trader_safebox.vault import import_legacy as importer
+23 | | from trader_safebox.vault.import_legacy import ImportOwner
+24 | | from trader_safebox.vault.vaultkey import KeyIntake, VaultKey
+   | |_____________________________________________________________^
+help: Organize imports
+   |
+20 | from trader_safebox.gate.server import Listener, ServerError
+21 + from trader_safebox.vault import import_legacy as importer
+22 | from trader_safebox.vault.clock import SystemClock
+   - from trader_safebox.vault import import_legacy as importer
+23 | from trader_safebox.vault.import_legacy import ImportOwner
+   |
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

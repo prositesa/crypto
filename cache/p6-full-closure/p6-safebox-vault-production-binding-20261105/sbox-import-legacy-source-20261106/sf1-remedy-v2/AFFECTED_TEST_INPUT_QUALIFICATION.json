@@ -1,0 +1,42 @@
+{
+  "selected": [
+    "tests/unit/deploy/test_safebox_initialization.py::test_root_source_preparation_refuses_actual_multilink_before_mount_or_target_io",
+    "tests/safebox/vault/test_import_legacy.py::test_single_link_public_input_preparation_keeps_original_managed_backups",
+    "tests/safebox/test_root_initialization_transport.py::test_import_source_fd_single_link_guard_uses_actual_inode_without_consuming_fd"
+  ],
+  "literal_cases": 4,
+  "reserved_request": false,
+  "old_inputs": {
+    "tests/unit/deploy/test_safebox_initialization.py": "d87a281d64d69bb65ad58190ec945915eb61bed787b1dae7d3f897539a1e775d",
+    "tests/safebox/vault/test_import_legacy.py": "a41e4f999659c7e3391ce888636b59568bcb2596d15c21643f6f64d784fcb8be",
+    "tests/safebox/test_root_initialization_transport.py": "f39829cb4428076619866959f4ec560f34b4c009ea508fc5bc1e41d07ecad8ca"
+  },
+  "qualification": [
+    {
+      "scope": "old FileVault import tests",
+      "actual_api": "FileVault.import_image(bytes)",
+      "source_fd_guard_called": false,
+      "reason": "unchanged FileVault owner consumes ciphertext bytes, no new source-primary nlink guard; no old positive native custody inference"
+    },
+    {
+      "scope": "old Root transport three parameter cases",
+      "actual_input": "real Root peer with zero SCM_RIGHTS descriptors",
+      "source_fd_guard_called": false,
+      "reason": "refusal before import source proof; native positive three-FD flow absent"
+    },
+    {
+      "scope": "old native identity and historical intent DATA vectors nlink2",
+      "actual_api": "_identity_data/_original_intent",
+      "source_fd_guard_called": false,
+      "reason": "parsers only; historical metadata is never current native admission proof"
+    },
+    {
+      "scope": "new single-link fixture preparation",
+      "actual_input": "copy FileVault-produced public bytes to fresh file; original managed hardlinks retained",
+      "native_private_prep_producer": false,
+      "root_admission_proof": false
+    }
+  ],
+  "no_unaffected_replay": true,
+  "remaining": "Positive native Root0/1010 three-FD import and genuine private migration preparation remain OPEN."
+}

@@ -1,0 +1,50 @@
+{
+  "source_head": "8158665df656b7cab80d836ff6e1b1cc4b9cfade",
+  "source_files": 2116,
+  "zip": "5e20825ae718e510511e72e8a09d26bf243763ae3e4a44a751e338a5b1ac7665",
+  "all_git_blobs_match": true,
+  "delta_from_reviewed_reference": [
+    "docs/HANDOFF.md",
+    "src/trader/sys/service/app.py",
+    "tests/unit/service/test_app.py"
+  ],
+  "other_package_grant_config_inputs_unchanged": true,
+  "input_pins": {
+    "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+    "docs/spec/readme-answers.md": "d9751582eec643501703f22757f5f1dbfc5585ed9a9d23f6f3c001ff8d10b769",
+    "pyproject.toml": "6fd99b224dc7cb64886a485b7beaa912754ee7809caae7ae9cf33024fec13efa",
+    "deps/locks/core.lock": "430a88488e50f694aed8a89d4af9793e9d4769261858aea30cce881dfeb15e88",
+    "tests/architecture/rules/scope.py": "23119c6a25726528ecd37e6d07f1d96af8ad9008930910e5fbb1acd8392b8527",
+    "tests/architecture/rules/scope_brain.py": "225b356cac6832c5f60d31121146c267af3ed0a2d438d13c432d47fdfe2e4726",
+    "src/trader/sys/service/retained_job.py": "0c355f7bb064c5d2799d66a4b6bf8594e1951880c84dfc280b7769ae0a1aadb3",
+    "src/trader/sys/service/financial_owner.py": "79e5c8d4aa8079da42c9098c9e318282df77c2ee913b41c3b7810b343229fb9c",
+    "src/trader/sys/service/oms_runtime.py": "7e92d3371967be841e86b47dc982ad5998542153ab4f0b11b827e65006325e3a",
+    "src/trader/store/runtime.py": "f1723706fdeaae1bfff32002ce7102182ac9414ae41bc9d22a913cb43de94609",
+    "scripts/linux_gate.py": "178b6c94c525a5b996c9fa0c0a6440eafa49ffa9ffb518865175609aed5e8107"
+  },
+  "literal_counts": [
+    {
+      "selector": "tests/unit/service/test_app.py::test_cancelled_resource_close_retains_actual_store_until_native_callback_and_reap",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_app.py::test_actual_store_close_failure_still_retires_vault_and_preserves_all_failures",
+      "literal_cases": 2
+    },
+    {
+      "selector": "tests/unit/service/test_app.py::test_released_caller_and_gc_keep_actual_close_owned_until_writer_finishes",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/service/test_app.py::test_failed_actual_close_keeps_loop_owned_debt_after_caller_release_and_gc",
+      "literal_cases": 1
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+      "literal_cases": 1
+    }
+  ],
+  "AST_total": 6,
+  "reserved_request_absent": true,
+  "native": "UNRUN until following original gate invocation"
+}

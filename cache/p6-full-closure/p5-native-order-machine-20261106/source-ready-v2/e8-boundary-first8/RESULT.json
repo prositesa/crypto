@@ -1,0 +1,54 @@
+{
+  "source": "28e627314c584604d08f9975ee280bdc56998202",
+  "files": 2147,
+  "archive_sha256": "5381aec2a4e93e8eb50ef685877429856085846bee5888db7735d230508502bd",
+  "selectors": [
+    "tests/architecture/test_tripwires.py::test_e8_exact_builder_data_and_gate_bridge_contexts",
+    "tests/architecture/test_tripwires.py::test_e8_face_cannot_import_the_amend_helpers_itself",
+    "tests/architecture/test_tripwires.py::test_e2_native_gate_data_import_cannot_admit_other_helpers_or_aliases"
+  ],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "scope": "Only original failed E8 two plus new six guards. Original1399 passing cases are not replayed; original full affected architecture RED remains preserved.",
+  "exit": 0,
+  "summary": {
+    "started_utc": "2026-11-06T15:07:11.771785+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 84532,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 28.0,
+        "tail": "{\"files\": 2147, \"directories\": 194, \"skipped\": 0}",
+        "files": 2147,
+        "directories": 194,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.1,
+        "tail": ""
+      },
+      "pytest-A": {
+        "exit": 0,
+        "seconds": 2.2,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 8
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "log_sha256": "821aa01ef080461ce94f4d4173de63a99f8844ce98d8368cf79cc9bb9c778232",
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "owned_containers_after": "",
+  "source_identity_before_after": true,
+  "full_architecture_or_phase_accepted": false
+}

@@ -1,0 +1,74 @@
+{
+  "state": "QUALIFIED_FOCUSED6_ONLY",
+  "source": "8158665df656b7cab80d836ff6e1b1cc4b9cfade",
+  "files": 2116,
+  "archive_sha256": "5e20825ae718e510511e72e8a09d26bf243763ae3e4a44a751e338a5b1ac7665",
+  "manifest_sha256": "92c95cdcd39135487a158b819d1e2043610423fdede83388aa5f9f11ed569673",
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "index_before": "71a87159a0cc66e9aaf7d9ab6cb5a26fec6e181a6c8f85b08dcf404047d7b1b9",
+  "selectors": [
+    "tests/unit/service/test_app.py::test_cancelled_resource_close_retains_actual_store_until_native_callback_and_reap",
+    "tests/unit/service/test_app.py::test_actual_store_close_failure_still_retires_vault_and_preserves_all_failures",
+    "tests/unit/service/test_app.py::test_released_caller_and_gc_keep_actual_close_owned_until_writer_finishes",
+    "tests/unit/service/test_app.py::test_failed_actual_close_keeps_loop_owned_debt_after_caller_release_and_gc",
+    "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src"
+  ],
+  "AST_expected_cases": 6,
+  "all_git_blobs_match": true,
+  "source_projection": "All committed Git and physical tracked bytes; only official own-label gate receipts are post-run extras, never source inputs.",
+  "phase_accepted": false,
+  "exit": 0,
+  "seconds": 63.47037210012786,
+  "checks": {
+    "source_after": [
+      ".cache/linux-gate/P5-ENGINE-HYG2-FIRST6-8158665-X86/run-0001/pytest-A.log",
+      ".cache/linux-gate/P5-ENGINE-HYG2-FIRST6-8158665-X86/run-0001/summary.json"
+    ],
+    "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "owned_containers_after": ""
+  },
+  "errors": [],
+  "summary": {
+    "label": "P5-ENGINE-HYG2-FIRST6-8158665-X86",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-11-06T15:20:32.709817+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 190196,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 30.0,
+        "tail": "{\"files\": 2116, \"directories\": 191, \"skipped\": 0}",
+        "files": 2116,
+        "directories": 191,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.2,
+        "tail": ""
+      },
+      "pytest-A": {
+        "exit": 0,
+        "seconds": 17.6,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 6
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "log_sha256": "0502e2924aa3c89e81b524c1656246b9eae7d77dfc89523858828d88715a4ae1",
+  "qualified": true
+}

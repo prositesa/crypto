@@ -1,0 +1,8 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture/test_tripwires.py::test_e8_exact_builder_data_and_gate_bridge_contexts tests/architecture/test_tripwires.py::test_e8_face_cannot_import_the_amend_helpers_itself tests/architecture/test_tripwires.py::test_e2_native_gate_data_import_cannot_admit_other_helpers_or_aliases
+........                                                                 [100%]
+8 passed in 0.54s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-06T15:07:11.771785+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 84532, "steps": {"snapshot": {"exit": 0, "seconds": 28.0, "tail": "{\"files\": 2147, \"directories\": 194, \"skipped\": 0}", "files": 2147, "directories": 194, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-A": {"exit": 0, "seconds": 2.2, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 8}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN P5-E2-E8-BOUNDARY8-A: pytest-A

@@ -1,0 +1,44 @@
+[
+  {
+    "label": "format",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "format",
+      "src/trader/sys/service/app.py",
+      "tests/unit/service/test_app.py"
+    ],
+    "exit": 0
+  },
+  {
+    "label": "ruff",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "check",
+      "src/trader/sys/service/app.py",
+      "tests/unit/service/test_app.py"
+    ],
+    "exit": 0
+  },
+  {
+    "label": "mypy",
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "mypy",
+      "--follow-imports=silent",
+      "src/trader/sys/service/app.py",
+      "tests/unit/service/test_app.py"
+    ],
+    "exit": 1
+  }
+]

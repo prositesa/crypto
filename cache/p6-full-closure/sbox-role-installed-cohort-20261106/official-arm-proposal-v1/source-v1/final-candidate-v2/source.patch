@@ -1,0 +1,4093 @@
+diff --git a/scripts/linux_gate.py b/scripts/linux_gate.py
+index fff9044b0..d7e24fb7a 100644
+--- a/scripts/linux_gate.py
++++ b/scripts/linux_gate.py
+@@ -117,10 +117,12 @@ import argparse
+ import fnmatch
+ import gzip
+ import hashlib
++import importlib.util
+ import io
+ import json
+ import os
+ import re
++import secrets
+ import select
+ import shlex
+ import shutil
+@@ -132,13 +134,14 @@ import sys
+ import tarfile
+ import tempfile
+ import threading
++import zipfile
+ from collections import Counter
+ from collections.abc import Callable, Mapping, Sequence
+ from dataclasses import dataclass, field, replace
+ from datetime import datetime
+ from pathlib import Path
+ from types import MappingProxyType
+-from typing import IO, Any, Final, Protocol, Self
++from typing import IO, Any, Final, Protocol, Self, cast
+ 
+ ROOT: Final = Path(__file__).resolve().parent.parent
+ DOCKERFILE: Final = ROOT / "scripts" / "linux-runner.Dockerfile"
+@@ -672,6 +675,17 @@ def validate_run(run: str) -> str:
+     return run
+ 
+ 
++ROOT_ROLE_RUNS: Final = "/scratch/linux-gate-installed-role"
++_ROOT_ROLE_RUN_RE: Final = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}--role-[0-9a-f]{32}$")
++
++
++def validate_root_role_run(run: str) -> str:
++    """Only the closed installed-role courier uses a nonce-named protected directory."""
++    if _ROOT_ROLE_RUN_RE.fullmatch(run) is None:
++        raise UsageError("invalid installed-role run name")
++    return run
++
++
+ def validate_venv_key(key: str) -> str:
+     """A cached venv is named by 64 hex digits (``venv_key``)."""
+     if _VENV_KEY_RE.fullmatch(key) is None:
+@@ -1864,13 +1878,17 @@ class RouterJob:
+             raise UsageError(f"the router job {self.mode} takes no leg and no pytest arguments")
+         validate_router_pytest_args(self.args)
+         if self.root_control and (
+-            self.root_control != "si9-fd3" or self.mode != "pytest" or self.args
++            self.root_control not in {"si9-fd3", "sbox-installed-role"}
++            or self.mode != "pytest"
++            or self.args
+         ):
+-            raise UsageError("Root control is only the closed si9-fd3 case, without pytest args")
++            raise UsageError("Root control accepts only a closed case, without pytest args")
+ 
+     @property
+     def step(self) -> str:
+         """The name of the job in logs: ``pytest-A``, ``pytest-B``, ``arm64`` or ``legs``."""
++        if self.root_control == "sbox-installed-role":
++            return "root-control-sbox-installed-role"
+         return f"pytest-{self.leg}" if self.mode == "pytest" else self.mode
+ 
+     @property
+@@ -2150,6 +2168,244 @@ def stop_group(record: Mapping[str, Any], grace_s: int = ROUTER_STOP_GRACE_S) ->
+     return True
+ 
+ 
++ROOT_ROLE_FENCE: Final = "uncertainty.json"
++ROOT_ROLE_MODE: Final = 0o700
++ROOT_ROLE_FILE_MODE: Final = 0o444
++ROOT_ROLE_RECORD_LIMIT: Final = 4096
++
++
++class _RootRoleScope:
++    """Read-only native custody of the fixed protected nonce namespace."""
++
++    def __init__(self, run: str) -> None:
++        validate_root_role_run(run)
++        self.run = run
++        self.fds: list[int] = []
++        self.edges: list[tuple[int, str, int]] = []
++        self.directory: int | None = None
++        try:
++            current = os.open("/", os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
++            self.fds.append(current)
++            for name in (None, "scratch", "linux-gate-installed-role", run):
++                if name is not None:
++                    try:
++                        child = os.open(
++                            name,
++                            os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
++                            dir_fd=current,
++                        )
++                    except FileNotFoundError:
++                        if name == "scratch":
++                            raise InfraError("installed-role native ancestor is absent") from None
++                        self.verify()
++                        return  # Genuine absence under already verified, held Root ancestors.
++                    self.fds.append(child)
++                    self.edges.append((current, name, child))
++                    current = child
++                self.check_directory(current, private=name in ("linux-gate-installed-role", run))
++            self.directory = current
++            self.verify()
++        except BaseException:
++            self.close()
++            raise
++
++    @staticmethod
++    def check_directory(fd: int, *, private: bool) -> None:
++        meta = os.fstat(fd)
++        if (
++            not stat.S_ISDIR(meta.st_mode)
++            or (meta.st_uid, meta.st_gid) != (0, 0)
++            or meta.st_mode & 0o022
++        ):
++            raise InfraError("installed-role native ancestor is unsafe")
++        if private and stat.S_IMODE(meta.st_mode) != ROOT_ROLE_MODE:
++            raise InfraError("installed-role private ancestor mode is unsafe")
++
++    def verify(self) -> None:
++        if not self.fds:
++            raise InfraError("installed-role ancestor scope is retired")
++        self.check_directory(self.fds[0], private=False)
++        for parent, name, child in self.edges:
++            self.check_directory(child, private=name in ("linux-gate-installed-role", self.run))
++            before = os.fstat(child)
++            after = os.stat(name, dir_fd=parent, follow_symlinks=False)
++            fields = ("st_dev", "st_ino", "st_mode", "st_uid", "st_gid")
++            if any(getattr(before, key) != getattr(after, key) for key in fields):
++                raise InfraError("installed-role native ancestor changed")
++
++    def close(self) -> None:
++        closing, self.fds = self.fds, []
++        self.directory = None
++        failure: OSError | None = None
++        for fd in reversed(closing):
++            try:
++                os.close(fd)
++            except OSError as error:
++                failure = failure or error
++        if failure is not None:
++            raise InfraError("installed-role ancestor retirement is unconfirmed") from failure
++
++
++def _root_role_remove_marker(
++    directory: int,
++    fd: int,
++    identity: tuple[int, ...],
++    raw: bytes,
++) -> None:
++    """Conditional owned-file retirement only; this primitive grants no Root admission."""
++    current = os.stat(ROOT_ROLE_FENCE, dir_fd=directory, follow_symlinks=False)
++    fields = (
++        "st_dev",
++        "st_ino",
++        "st_mode",
++        "st_uid",
++        "st_gid",
++        "st_nlink",
++        "st_size",
++        "st_mtime_ns",
++        "st_ctime_ns",
++    )
++    if (
++        tuple(getattr(current, field) for field in fields) != identity
++        or tuple(getattr(os.fstat(fd), field) for field in fields) != identity
++        or os.pread(fd, len(raw) + 1, 0) != raw
++    ):
++        raise InfraError("installed-role uncertainty marker changed before retirement")
++    os.unlink(ROOT_ROLE_FENCE, dir_fd=directory)
++    os.fsync(directory)
++
++
++class _RootRoleFence:
++    """One native Root marker, owned before effects and never cleared by a report bool."""
++
++    def __init__(self, scope: _RootRoleScope, run: str) -> None:
++        if os.getresuid() != (0, 0, 0) or scope.directory is None or scope.run != run:
++            raise InfraError("installed-role Root marker requires native custody")
++        scope.verify()
++        self.fd = -1
++        self.run = validate_root_role_run(run)
++        self.identity: tuple[int, ...] | None = None
++        self.raw = _role_canonical({"format": "linux-gate.role-uncertainty.v1", "run": self.run})
++        complete = False
++        try:
++            self.fd = os.open(
++                ROOT_ROLE_FENCE,
++                os.O_RDWR | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC,
++                0o444,
++                dir_fd=scope.directory,
++            )
++            remaining = memoryview(self.raw)
++            while remaining:
++                written = os.write(self.fd, remaining)
++                if written <= 0:
++                    raise InfraError("installed-role uncertainty marker write refused")
++                remaining = remaining[written:]
++            os.fchmod(self.fd, 0o444)
++            os.fsync(self.fd)
++            os.fsync(scope.directory)
++            meta = os.fstat(self.fd)
++            if (
++                not stat.S_ISREG(meta.st_mode)
++                or (meta.st_uid, meta.st_gid) != (0, 0)
++                or meta.st_nlink != 1
++                or stat.S_IMODE(meta.st_mode) != ROOT_ROLE_FILE_MODE
++            ):
++                raise InfraError("installed-role uncertainty marker custody refused")
++            self.identity = self.stat_identity(meta)
++            self.verify(scope)
++            complete = True
++        finally:
++            if not complete:
++                self.close()  # A published/partial marker remains present and BUSY.
++
++    @staticmethod
++    def stat_identity(meta: os.stat_result) -> tuple[int, ...]:
++        return (
++            meta.st_dev,
++            meta.st_ino,
++            meta.st_mode,
++            meta.st_uid,
++            meta.st_gid,
++            meta.st_nlink,
++            meta.st_size,
++            meta.st_mtime_ns,
++            meta.st_ctime_ns,
++        )
++
++    def verify(self, scope: _RootRoleScope) -> None:
++        if self.fd < 0 or self.identity is None or scope.directory is None:
++            raise InfraError("installed-role uncertainty marker is not owned")
++        scope.verify()
++        meta = os.stat(ROOT_ROLE_FENCE, dir_fd=scope.directory, follow_symlinks=False)
++        if (
++            self.stat_identity(meta) != self.identity
++            or self.stat_identity(os.fstat(self.fd)) != self.identity
++            or os.pread(self.fd, len(self.raw) + 1, 0) != self.raw
++        ):
++            raise InfraError("installed-role uncertainty marker changed")
++
++    def retire(self, scope: _RootRoleScope) -> None:
++        self.verify(scope)
++        try:
++            os.waitid(os.P_ALL, 0, os.WEXITED | os.WNOHANG | os.WNOWAIT)
++        except ChildProcessError:
++            pass
++        else:
++            raise InfraError("installed-role descendants are not proven retired")
++        for raw in (
++            "/usr/local/lib/trader-vps",
++            "/opt/wheels",
++            "/opt/bootstrap",
++            "/opt/sbox-bootstrap",
++            "/run/sbox-local",
++            "/run/trader-image-control",
++        ):
++            try:
++                Path(raw).lstat()
++            except FileNotFoundError:
++                continue
++            raise InfraError("installed-role global prefixes are not proven retired")
++        self.verify(scope)
++        if scope.directory is None:
++            raise InfraError("installed-role namespace is retired")
++        if self.identity is None or scope.run != self.run:
++            raise InfraError("installed-role uncertainty marker context changed")
++        _root_role_remove_marker(scope.directory, self.fd, self.identity, self.raw)
++
++    def close(self) -> None:
++        closing, self.fd = self.fd, -1
++        if closing >= 0:
++            os.close(closing)
++
++
++def _root_role_uncertain(record: Mapping[str, Any]) -> bool:
++    """The closed nonce fence never treats unsafe or unreadable state as absence."""
++    run = record.get("run")
++    if type(run) is not str or _ROOT_ROLE_RUN_RE.fullmatch(run) is None:
++        return False
++    scope: _RootRoleScope | None = None
++    uncertain = False
++    try:
++        scope = _RootRoleScope(run)
++        if scope.directory is not None:
++            try:
++                os.stat(ROOT_ROLE_FENCE, dir_fd=scope.directory, follow_symlinks=False)
++            except FileNotFoundError:
++                pass
++            else:
++                uncertain = True  # Present markers, valid OR malformed, always remain BUSY.
++        scope.verify()
++    except (OSError, InfraError):
++        uncertain = True
++    finally:
++        if scope is not None:
++            try:
++                scope.close()
++            except (OSError, InfraError):
++                uncertain = True
++    return uncertain
++
++
+ @dataclass(frozen=True, slots=True)
+ class RouterLock:
+     """One run at a time on the router: a flock on ``ROUTER_LOCK_NAME`` under the runs directory,
+@@ -2176,7 +2432,7 @@ class RouterLock:
+             os.close(fd)
+             raise RouterBusyError(holder) from None
+         previous = _lock_record(fd)
+-        if group_alive(previous):
++        if _root_role_uncertain(previous) or group_alive(previous):
+             os.close(fd)  # drops the flock again
+             raise RouterBusyError(previous)
+         os.ftruncate(fd, 0)
+@@ -2195,6 +2451,26 @@ class RouterLock:
+         os.close(self.fd)
+ 
+ 
++def _root_role_release(lock: RouterLock, run: str) -> None:
++    """An unresolved marker keeps its original record after the native flock is released."""
++    import fcntl  # noqa: PLC0415 - governed native Linux only
++
++    if not _root_role_uncertain({"run": validate_root_role_run(run)}):
++        lock.release()
++        return
++    failure: OSError | None = None
++    try:
++        fcntl.flock(lock.fd, fcntl.LOCK_UN)
++    except OSError as error:
++        failure = error
++    try:
++        os.close(lock.fd)
++    except OSError as error:
++        failure = failure or error
++    if failure is not None:
++        raise InfraError("installed-role unresolved lock retirement failed") from failure
++
++
+ def remove_stale_run(runs: Path, stale: str, own: str) -> bool:
+     """Remove the run directory a dead lock holder left: only a valid run name directly under
+     ``runs``, never the run that broke the lock."""
+@@ -2762,6 +3038,1012 @@ def target_answer_problems(code: int, output: str) -> list[str]:
+     return [f"it did not answer the target check (exit {code}): {_tail(output)[-300:]}"]
+ 
+ 
++_ROLE_REUSE_HEAD: Final = "9d6c2484cb98eb67ac12de05b250352c95a39416"
++_ROLE_PACKET_SHA: Final = "fda22f010203f5829cf5565b52506453b43ad1f044007bedb24552d2f0ec9fdd"
++_ROLE_REUSE_INPUT_COUNT: Final = 156
++_ROLE_ARM_WHEELS: Final = {
++    "cffi-2.1.1-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.whl": (
++        "58acb8ab8e295e6c5ea12f888cbb13cf21511ef2a3303a23f4325c29d17fe5c1"
++    ),
++    "cryptography-50.0.2-cp311-abi3-manylinux_2_34_aarch64.whl": (
++        "87e9ce85beb6b328ba370cc6e6aea483c92617b4c95b1d33a49297eb662bfb04"
++    ),
++    "pycparser-3.0-py3-none-any.whl": (
++        "b727414169a36b7d524c1c3e31839a521725078d7b2ff038656844266160a992"
++    ),
++    "websockets-17.2-cp314-cp314-manylinux2014_aarch64"
++    ".manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl": (
++        "c63ff5a21f26bd0e6a8464b53fadbe174825c8718ac14180df45665eaacdb6af"
++    ),
++}
++
++
++def _role_git_bytes(*arguments: str) -> bytes:
++    """Host-side immutable Git inputs only; never used by the privileged native case."""
++    try:
++        return subprocess.run(
++            ["git", "-C", str(ROOT), *arguments],
++            check=True,
++            capture_output=True,
++        ).stdout
++    except (OSError, subprocess.CalledProcessError) as error:
++        raise InfraError("installed-role Git input unavailable") from error
++
++
++def _role_host_artifact(path: Path, limit: int) -> bytes:
++    """Known public fixture files only; refuse links and changing local artifact bytes."""
++    before = path.lstat()
++    if not stat.S_ISREG(before.st_mode) or before.st_nlink != 1 or not 0 < before.st_size <= limit:
++        raise InfraError("installed-role artifact identity refused")
++    fields = ("st_dev", "st_ino", "st_mode", "st_nlink", "st_size", "st_mtime_ns", "st_ctime_ns")
++    with path.open("rb") as stream:
++        # Compare the opened object BEFORE reading; a swapped leaf is not its old artifact.
++        opened = os.fstat(stream.fileno())
++        if any(getattr(before, key) != getattr(opened, key) for key in fields):
++            raise InfraError("installed-role artifact changed before capture")
++        data = stream.read(limit + 1)
++        after = os.fstat(stream.fileno())
++    current = path.lstat()
++    if len(data) != before.st_size or any(
++        getattr(before, key) != getattr(state, key) for state in (after, current) for key in fields
++    ):
++        raise InfraError("installed-role artifact changed during capture")
++    return data
++
++
++def _role_reused_artifacts(source: Mapping[str, bytes], cache: Path) -> dict[str, bytes]:
++    """Reuse the reviewed actual producer, without rebuild, resolution or native retest.
++
++    All 153 package inputs plus the builder, verifier and lock must still equal
++    the original immutable producer commit. A future package change refuses this
++    fixed retained cohort instead of laundering an old wheel onto new source.
++    """
++    inputs = {name for name in source if name.startswith("src/trader_safebox/")} | {
++        "scripts/deploy/build_sbox_bootstrap.py",
++        "deploy/router/release_manifest.py",
++        "deps/locks/safebox.lock",
++    }
++    if len(inputs) != _ROLE_REUSE_INPUT_COUNT:
++        raise InfraError("installed-role retained producer input cohort changed")
++    for name in sorted(inputs):
++        if source.get(name) != _role_git_bytes("show", _ROLE_REUSE_HEAD + ":" + name):
++            raise InfraError("installed-role retained producer input changed")
++    packet = cache / "p6-full-closure/sbox-role-installed-cohort-20261106/packet-9d6-actual-v1"
++    raw = _role_host_artifact(packet / "ARTIFACT_PACKET.json", 2 * 1024 * 1024)
++    if hashlib.sha256(raw).hexdigest() != _ROLE_PACKET_SHA:
++        raise InfraError("installed-role retained producer record changed")
++    record = json.loads(raw)
++    artifacts: dict[str, bytes] = {}
++    for name in ("safebox.lock", "source.json", "trader_safebox_bootstrap-0-py3-none-any.whl"):
++        data = _role_host_artifact(packet / name, 32 * 1024 * 1024)
++        row = record["files"][name]
++        if len(data) != row["size"] or hashlib.sha256(data).hexdigest() != row["sha256"]:
++            raise InfraError("installed-role retained producer artifact changed")
++        artifacts[name] = data
++    if artifacts["safebox.lock"] != source["deps/locks/safebox.lock"]:
++        raise InfraError("installed-role native dependency lock changed")
++    wheels = (
++        cache
++        / "p6-full-closure/image-context-v1/actual-arm-context-7b556-metadata32/safe-box-wheels"
++    )
++    for name, digest in _ROLE_ARM_WHEELS.items():
++        data = _role_host_artifact(wheels / name, 32 * 1024 * 1024)
++        if (
++            hashlib.sha256(data).hexdigest() != digest
++            or digest.encode("ascii") not in artifacts["safebox.lock"]
++        ):
++            raise InfraError("installed-role retained ARM wheel changed")
++        artifacts[name] = data
++    return artifacts
++
++
++def _role_packet_files(
++    record: Mapping[str, Any], packet: Path, source: Mapping[str, bytes]
++) -> dict[str, bytes]:
++    expected_names = {"safebox.lock", "source.json", "trader_safebox_bootstrap-0-py3-none-any.whl"}
++    expected_names.update(_ROLE_ARM_WHEELS)
++    rows = record["files"]
++    if type(rows) is not dict or set(rows) != expected_names:
++        raise InfraError("installed-role current producer flat payload refused")
++    artifacts: dict[str, bytes] = {}
++    for name in sorted(expected_names):
++        row = rows[name]
++        if (
++            type(row) is not dict
++            or set(row) != {"sha256", "size"}
++            or type(row["size"]) is not int
++            or row["size"] <= 0
++            or type(row["sha256"]) is not str
++            or re.fullmatch(r"[0-9a-f]{64}", row["sha256"]) is None
++        ):
++            raise InfraError("installed-role current artifact row refused")
++        data = _role_host_artifact(packet / name, 32 * 1024 * 1024)
++        if len(data) != row["size"] or hashlib.sha256(data).hexdigest() != row["sha256"]:
++            raise InfraError("installed-role current artifact bytes changed")
++        artifacts[name] = data
++    if artifacts["safebox.lock"] != source["deps/locks/safebox.lock"]:
++        raise InfraError("installed-role current dependency lock changed")
++    return artifacts
++
++
++def _role_verify_distributions(source: Mapping[str, bytes], artifacts: Mapping[str, bytes]) -> None:
++    # Only these two captured, audited, data-only modules may validate distributions.
++    helpers: list[Any] = []
++    for name, relative in (
++        ("_role_pure_builder", "scripts/deploy/build_sbox_bootstrap.py"),
++        ("_role_wheel_verifier", "deploy/router/release_manifest.py"),
++    ):
++        path = ROOT / relative
++        if path.read_bytes() != source[relative]:
++            raise InfraError("installed-role validator source changed")
++        spec = importlib.util.spec_from_file_location(name, path)
++        if spec is None or spec.loader is None:
++            raise InfraError("installed-role validator unavailable")
++        module = importlib.util.module_from_spec(spec)
++        previous = sys.modules.get(name)
++        sys.modules[name] = module
++        try:
++            spec.loader.exec_module(module)
++        finally:
++            if previous is None:
++                sys.modules.pop(name, None)
++            else:
++                sys.modules[name] = previous
++        if path.read_bytes() != source[relative]:
++            raise InfraError("installed-role validator source changed")
++        helpers.append(module)
++    builder, verifier = helpers
++    wheel, census = builder.distribution(source)
++    pure = "trader_safebox_bootstrap-0-py3-none-any.whl"
++    if artifacts[pure] != wheel or artifacts["source.json"] != census:
++        raise InfraError("installed-role pure distribution differs from captured source")
++    target = verifier.Target("cp314", "manylinux_2_41_aarch64")
++    for name in (pure, *_ROLE_ARM_WHEELS):
++        verifier.inspect_wheel(name, artifacts[name], target)
++    for name, digest in _ROLE_ARM_WHEELS.items():
++        if (
++            hashlib.sha256(artifacts[name]).hexdigest() != digest
++            or digest.encode("ascii") not in artifacts["safebox.lock"]
++        ):
++            raise InfraError("installed-role retained ARM dependency changed")
++
++
++def _role_record_pairs(items: list[tuple[str, Any]]) -> dict[str, Any]:
++    record: dict[str, Any] = {}
++    for key, value in items:
++        if key in record:
++            raise InfraError("installed-role duplicate producer field refused")
++        record[key] = value
++    return record
++
++
++def _role_fresh_artifacts(source: Mapping[str, bytes], cache: Path) -> dict[str, bytes]:
++    """Validate fixed current producer DATA; no installation or approval is inferred."""
++    packet = cache / "p6-full-closure/sbox-role-installed-cohort-20261106/packet-arm-current-v2"
++    raw = _role_host_artifact(packet / "ARTIFACT_PACKET.json", 2 * 1024 * 1024)
++    record = json.loads(raw, object_pairs_hook=_role_record_pairs)
++    keys = {
++        "format",
++        "source_head",
++        "source_zip_sha256",
++        "source_inventory_sha256",
++        "source_files",
++        "inputs",
++        "target",
++        "files",
++    }
++    if (
++        type(record) is not dict
++        or set(record) != keys
++        or record["format"] != "trader.sbox-role-artifacts.v2"
++        or record["target"] != {"python": "cp314", "platform": "manylinux_2_41_aarch64"}
++    ):
++        raise InfraError("installed-role current producer grammar refused")
++    head = _role_git_bytes("rev-parse", "HEAD").decode("ascii").strip()
++    archive = _role_git_bytes("archive", "--format=zip", head)
++    original: dict[str, bytes] = {}
++    with zipfile.ZipFile(io.BytesIO(archive)) as frozen:
++        for member in frozen.infolist():
++            if member.is_dir():
++                continue
++            name = member.filename
++            if (
++                name in original
++                or name.startswith("/")
++                or "\\" in name
++                or any(part in {"", ".", ".."} for part in name.split("/"))
++                or stat.S_ISLNK(member.external_attr >> 16)
++            ):
++                raise InfraError("installed-role original source archive refused")
++            original[name] = frozen.read(member)
++    captured = {name: data for name, data in original.items() if snapshot_refusal(name) is None}
++    if captured != source:
++        raise InfraError("installed-role current source is not the exact committed snapshot")
++    inventory = {
++        "head": head,
++        "files": {name: hashlib.sha256(data).hexdigest() for name, data in original.items()},
++        "archive_sha256": hashlib.sha256(archive).hexdigest(),
++    }
++    inventory_sha = hashlib.sha256(json.dumps(inventory, indent=2).encode("utf-8")).hexdigest()
++    if (
++        record["source_head"] != head
++        or record["source_zip_sha256"] != inventory["archive_sha256"]
++        or record["source_inventory_sha256"] != inventory_sha
++        or type(record["source_files"]) is not int
++        or record["source_files"] != len(original)
++    ):
++        raise InfraError("installed-role current producer source binding refused")
++    names = {name for name in source if name.startswith("src/trader_safebox/")} | {
++        "scripts/deploy/build_sbox_bootstrap.py",
++        "deploy/router/release_manifest.py",
++        "deps/locks/safebox.lock",
++    }
++    inputs = {name: hashlib.sha256(source[name]).hexdigest() for name in sorted(names)}
++    if record["inputs"] != inputs:
++        raise InfraError("installed-role current producer input census refused")
++    artifacts = _role_packet_files(record, packet, source)
++    _role_verify_distributions(source, artifacts)
++    if _role_host_artifact(packet / "ARTIFACT_PACKET.json", 2 * 1024 * 1024) != raw:
++        raise InfraError("installed-role current producer record changed")
++    if _role_packet_files(record, packet, source) != artifacts:
++        raise InfraError("installed-role current artifact cohort changed")
++    return artifacts
++
++
++def _role_pack_inputs(pack: Path) -> tuple[dict[str, bytes], dict[str, bytes]]:
++    """Capture only the exact existing governed pack, including its separate job document."""
++    rows: dict[str, bytes] = {}
++    directories: set[str] = set()
++    with tarfile.open(pack, "r:gz") as archive:
++        for member in archive:
++            name = member.name
++            if (
++                name in rows
++                or name in directories
++                or not name.isascii()
++                or "\\" in name
++                or any(part in {"", ".", ".."} for part in name.split("/"))
++                or member.linkname
++                or member.issparse()
++            ):
++                raise InfraError("installed-role source pack identity refused")
++            if member.isdir():
++                directories.add(name)
++                continue
++            if name != ROUTER_JOB and (
++                not name.startswith("work/")
++                or snapshot_refusal(name.removeprefix("work/")) is not None
++            ):
++                raise InfraError("installed-role source pack path refused")
++            if not member.isfile() or member.size > 32 * 1024 * 1024:
++                raise InfraError("installed-role source pack type refused")
++            stream = archive.extractfile(member)
++            if stream is None:
++                raise InfraError("installed-role source pack missing bytes")
++            with stream:
++                data = stream.read(member.size + 1)
++            if len(data) != member.size:
++                raise InfraError("installed-role source pack length refused")
++            rows[name] = data
++    expected = {
++        "/".join(name.split("/")[:i]) for name in rows for i in range(1, len(name.split("/")))
++    }
++    if directories != expected or ROUTER_JOB not in rows:
++        raise InfraError("installed-role source pack directory closure refused")
++    source = {
++        name.removeprefix("work/"): data for name, data in rows.items() if name.startswith("work/")
++    }
++    if len(source) + 1 != len(rows) or not source:
++        raise InfraError("installed-role source pack closure refused")
++    return source, rows
++
++
++def _role_canonical(document: Mapping[str, Any]) -> bytes:
++    return json.dumps(document, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode(
++        "ascii"
++    )
++
++
++def _role_prepare_courier(staging: Path, pack: Path, cache: Path) -> dict[str, Any]:
++    """Fixed source/payload binding DATA, without downloads/builds or approval fields."""
++    source, rows = _role_pack_inputs(pack)
++    artifacts = _role_fresh_artifacts(source, cache)
++    payload = staging / "payload.tar.gz"
++    with (
++        payload.open("xb") as raw,
++        gzip.GzipFile(fileobj=raw, mode="wb", mtime=0) as zipped,
++        tarfile.open(fileobj=zipped, mode="w", format=tarfile.PAX_FORMAT) as archive,
++    ):
++        for name, data in sorted(artifacts.items()):
++            member = _tar_member(name, size=len(data))
++            member.mode = 0o444
++            archive.addfile(member, io.BytesIO(data))
++    source_sha = {name: hashlib.sha256(data).hexdigest() for name, data in sorted(source.items())}
++    artifact_rows = {
++        name: {"sha256": hashlib.sha256(data).hexdigest(), "size": len(data)}
++        for name, data in sorted(artifacts.items())
++    }
++    pack_sha = hashlib.sha256(pack.read_bytes()).hexdigest()
++    head = _role_git_bytes("rev-parse", "HEAD").decode("ascii").strip()
++    if re.fullmatch(r"[0-9a-f]{40}", head) is None:
++        raise InfraError("installed-role actual Git identity refused")
++    document = {
++        "format": "linux-gate.sbox-role-payload.v1",
++        "head": head,
++        "source_archive_sha256": pack_sha,
++        "source_files": source_sha,
++        "source_sha256": hashlib.sha256(_role_canonical(source_sha)).hexdigest(),
++        "artifacts": artifact_rows,
++    }
++    manifest = _role_canonical(document)
++    (staging / "role-payload.json").write_bytes(manifest)
++    binding = {
++        "format": "linux-gate.role-bootstrap-binding.v1",
++        "source": {
++            name: {"sha256": hashlib.sha256(data).hexdigest(), "size": len(data)}
++            for name, data in sorted(rows.items())
++        },
++        "payload": artifact_rows,
++        "pack_sha256": pack_sha,
++        "payload_sha256": hashlib.sha256(payload.read_bytes()).hexdigest(),
++        "role_manifest_sha256": hashlib.sha256(manifest).hexdigest(),
++    }
++    encoded = _role_canonical(binding)
++    (staging / "binding.json").write_bytes(encoded)
++    # This is provenance/count DATA, not tests passed, Root birth or release authority.
++    return {
++        "binding_sha256": hashlib.sha256(encoded).hexdigest(),
++        "source_pack_sha256": pack_sha,
++        "payload_pack_sha256": binding["payload_sha256"],
++        "source_files": len(source),
++        "sidecar_files": len(artifacts),
++        "producer_head": _ROLE_REUSE_HEAD,
++        "producer_packet_sha256": _ROLE_PACKET_SHA,
++        "producer_equal_inputs": _ROLE_REUSE_INPUT_COUNT,
++        "head": head,
++        "source_sha256": document["source_sha256"],
++        "package_files": sum(name.startswith("src/trader_safebox/") for name in source),
++    }
++
++
++_ROOT_ROLE_MKRUN: Final = r"""
++import json, os, re, stat, sys
++run = sys.argv[1]
++if os.getuid() != 0 or os.getgid() != 0:
++    raise SystemExit("ROOT_ROLE_STAGING_REFUSED")
++if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}--role-[0-9a-f]{32}", run) is None:
++    raise SystemExit("ROOT_ROLE_STAGING_REFUSED")
++flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
++owned = []
++try:
++    parent = os.open("/", flags)
++    owned.append(parent)
++    for name in (None, "scratch", "linux-gate-installed-role"):
++        if name is not None:
++            if name == "linux-gate-installed-role":
++                try:
++                    os.mkdir(name, 0o700, dir_fd=parent)
++                except FileExistsError:
++                    pass
++            child = os.open(name, flags, dir_fd=parent)
++            owned.append(child)
++            before = os.fstat(child)
++            path = os.stat(name, dir_fd=parent, follow_symlinks=False)
++            if (before.st_dev, before.st_ino) != (path.st_dev, path.st_ino):
++                raise SystemExit("ROOT_ROLE_STAGING_REFUSED")
++            parent = child
++        meta = os.fstat(parent)
++        if not stat.S_ISDIR(meta.st_mode) or meta.st_uid != 0 or meta.st_gid != 0:
++            raise SystemExit("ROOT_ROLE_STAGING_REFUSED")
++        if stat.S_IMODE(meta.st_mode) & 0o022:
++            raise SystemExit("ROOT_ROLE_STAGING_REFUSED")
++        if name == "linux-gate-installed-role" and stat.S_IMODE(meta.st_mode) != 0o700:
++            raise SystemExit("ROOT_ROLE_STAGING_REFUSED")
++    os.mkdir(run, 0o700, dir_fd=parent)
++    child = os.open(run, flags, dir_fd=parent)
++    owned.append(child)
++    meta = os.fstat(child)
++    path = os.stat(run, dir_fd=parent, follow_symlinks=False)
++    if (meta.st_dev, meta.st_ino) != (path.st_dev, path.st_ino):
++        raise SystemExit("ROOT_ROLE_STAGING_REFUSED")
++    if (meta.st_uid, meta.st_gid, stat.S_IMODE(meta.st_mode)) != (0, 0, 0o700):
++        raise SystemExit("ROOT_ROLE_STAGING_REFUSED")
++    document = {"format": "linux-gate.role-staging.v1", "run": run,
++                "dev": meta.st_dev, "ino": meta.st_ino}
++    raw = json.dumps(document, sort_keys=True, separators=(",", ":")).encode("ascii")
++    record = os.open("staging.json", os.O_WRONLY | os.O_CREAT | os.O_EXCL |
++                     os.O_NOFOLLOW | os.O_CLOEXEC, 0o444, dir_fd=child)
++    owned.append(record)
++    remaining = memoryview(raw)
++    while remaining:
++        count = os.write(record, remaining)
++        if count <= 0:
++            raise SystemExit("ROOT_ROLE_STAGING_REFUSED")
++        remaining = remaining[count:]
++    os.fchmod(record, 0o444)
++    os.fsync(record)
++    os.fsync(child)
++    os.fsync(parent)
++    print(raw.decode("ascii"))
++finally:
++    failed = False
++    for fd in reversed(owned):
++        try:
++            os.close(fd)
++        except OSError:
++            failed = True
++    if failed:
++        raise SystemExit("ROOT_ROLE_STAGING_FD_RETIREMENT_UNCONFIRMED")
++"""
++
++
++_ROOT_ROLE_START: Final = r"""
++import hashlib, io, json, os, re, select, stat, sys, tarfile, time
++run, binding_sha, expected_dev, expected_ino = sys.argv[1:]
++if not expected_dev.isdecimal() or not expected_ino.isdecimal():
++    raise SystemExit("ROOT_ROLE_SOURCE_REFUSED")
++expected_identity = (int(expected_dev), int(expected_ino))
++if os.getresuid() != (0, 0, 0) or os.getresgid() != (0, 0, 0):
++    raise SystemExit("ROOT_ROLE_SOURCE_REFUSED")
++if sys.version_info[:3] != (3, 14, 8):
++    raise SystemExit("ROOT_ROLE_SOURCE_REFUSED")
++if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}--role-[0-9a-f]{32}", run) is None:
++    raise SystemExit("ROOT_ROLE_SOURCE_REFUSED")
++if re.fullmatch(r"[0-9a-f]{64}", binding_sha) is None:
++    raise SystemExit("ROOT_ROLE_SOURCE_REFUSED")
++# Own native process/session identity, never a caller-supplied process group.
++if os.getpgrp() != os.getpid():
++    os.setsid()
++if os.getpgrp() != os.getpid() or os.getsid(0) != os.getpid():
++    raise SystemExit("ROOT_ROLE_PROCESS_OWNER_REFUSED")
++try:
++    os.fstat(3)
++except OSError as error:
++    if error.errno != 9:
++        raise
++else:
++    raise SystemExit("ROOT_ROLE_TIMER_DESCRIPTOR_REFUSED")
++owned = []
++flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
++
++def refuse():
++    raise SystemExit("ROOT_ROLE_SOURCE_REFUSED")
++
++def check_timer():
++    if select.select([3], [], [], 0)[0]:
++        refuse()
++
++def close_owned(fd):
++    owned.remove(fd)
++    os.close(fd)
++
++def pairs(items):
++    result = {}
++    for name, value in items:
++        if name in result:
++            refuse()
++        result[name] = value
++    return result
++
++def identity(meta):
++    return (meta.st_dev, meta.st_ino, meta.st_mode, meta.st_uid, meta.st_gid,
++            meta.st_nlink, meta.st_size, meta.st_mtime_ns, meta.st_ctime_ns)
++
++def read(parent, name, limit, immutable=False):
++    fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK,
++                 dir_fd=parent)
++    owned.append(fd)
++    before = os.fstat(fd)
++    if not stat.S_ISREG(before.st_mode) or before.st_uid != 0 or before.st_gid != 0:
++        refuse()
++    if before.st_nlink != 1 or before.st_mode & 0o022 or not 0 < before.st_size <= limit:
++        refuse()
++    if immutable:
++        os.fchmod(fd, 0o444)
++        before = os.fstat(fd)
++    chunks = []
++    size = 0
++    while chunk := os.read(fd, 65536):
++        check_timer()
++        size += len(chunk)
++        if size > before.st_size:
++            refuse()
++        chunks.append(chunk)
++    if size != before.st_size or identity(os.fstat(fd)) != identity(before):
++        refuse()
++    if identity(os.stat(name, dir_fd=parent, follow_symlinks=False)) != identity(before):
++        refuse()
++    close_owned(fd)
++    return b"".join(chunks)
++
++def path_ok(name):
++    return (type(name) is str and name.isascii() and name and "\\" not in name
++            and all(part not in ("", ".", "..") for part in name.split("/"))
++            and all(ord(char) >= 32 and ord(char) < 127 for char in name))
++
++def rows_ok(rows):
++    if type(rows) is not dict or not rows or len(rows) > 20000:
++        refuse()
++    for name, row in rows.items():
++        if not path_ok(name) or type(row) is not dict or set(row) != {"size", "sha256"}:
++            refuse()
++        if type(row["size"]) is not int or not 0 <= row["size"] <= 33554432:
++            refuse()
++        if type(row["sha256"]) is not str or re.fullmatch(r"[0-9a-f]{64}", row["sha256"]) is None:
++            refuse()
++
++def unpack(parent, target, packed, rows, mode):
++    # No extract/extractall: every path, type, length and byte digest is closed.
++    rows_ok(rows)
++    expected_dirs = {"/".join(name.split("/")[:i]) for name in rows
++                     for i in range(1, len(name.split("/")))}
++    with tarfile.open(fileobj=io.BytesIO(packed), mode="r:gz") as archive:
++        members = archive.getmembers()
++        names = [member.name for member in members]
++        if len(names) != len(set(names)) or set(names) != set(rows) | expected_dirs:
++            refuse()
++        for member in members:
++            if member.name in expected_dirs:
++                if not member.isdir():
++                    refuse()
++            elif not member.isfile() or member.size != rows[member.name]["size"]:
++                refuse()
++            if member.linkname or member.issparse():
++                refuse()
++        check_timer()
++        os.mkdir(target, 0o700, dir_fd=parent)
++        root = os.open(target, flags, dir_fd=parent)
++        owned.append(root)
++        for name in sorted(expected_dirs, key=lambda value: (value.count("/"), value)):
++            current = root
++            for part in name.split("/"):
++                try:
++                    os.mkdir(part, 0o700, dir_fd=current)
++                except FileExistsError:
++                    pass
++                previous = current
++                current = os.open(part, flags, dir_fd=current)
++                owned.append(current)
++                if previous != root:
++                    close_owned(previous)
++            close_owned(current)
++        for member in members:
++            if member.name in expected_dirs:
++                continue
++            check_timer()
++            current = root
++            parts = member.name.split("/")
++            for part in parts[:-1]:
++                previous = current
++                current = os.open(part, flags, dir_fd=current)
++                owned.append(current)
++                if previous != root:
++                    close_owned(previous)
++            source = archive.extractfile(member)
++            if source is None:
++                refuse()
++            with source:
++                data = source.read(member.size + 1)
++            if (len(data) != member.size
++                    or hashlib.sha256(data).hexdigest() != rows[member.name]["sha256"]):
++                refuse()
++            fd = os.open(parts[-1], os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW |
++                         os.O_CLOEXEC, mode, dir_fd=current)
++            owned.append(fd)
++            left = memoryview(data)
++            while left:
++                written = os.write(fd, left)
++                if written <= 0:
++                    refuse()
++                left = left[written:]
++            os.fchmod(fd, mode)
++            os.fsync(fd)
++            close_owned(fd)
++            if current != root:
++                close_owned(current)
++        os.fsync(root)
++        close_owned(root)
++try:
++    timer = os.timerfd_create(time.CLOCK_MONOTONIC, flags=os.TFD_CLOEXEC | os.TFD_NONBLOCK)
++    owned.append(timer)
++    if timer != 3:
++        refuse()
++    os.timerfd_settime_ns(timer, initial=180000000000, interval=0)
++    parent = os.open("/", flags)
++    owned.append(parent)
++    for name in (None, "scratch", "linux-gate-installed-role", run):
++        if name is not None:
++            child = os.open(name, flags, dir_fd=parent)
++            owned.append(child)
++            before = os.fstat(child)
++            after = os.stat(name, dir_fd=parent, follow_symlinks=False)
++            if (before.st_dev, before.st_ino) != (after.st_dev, after.st_ino):
++                refuse()
++            parent = child
++        meta = os.fstat(parent)
++        if (not stat.S_ISDIR(meta.st_mode) or meta.st_uid != 0 or meta.st_gid != 0
++                or meta.st_mode & 0o022):
++            refuse()
++        if name in ("linux-gate-installed-role", run) and stat.S_IMODE(meta.st_mode) != 0o700:
++            refuse()
++    actual = os.fstat(parent)
++    if (actual.st_dev, actual.st_ino) != expected_identity:
++        refuse()
++    stage = json.loads(read(parent, "staging.json", 4096), object_pairs_hook=pairs)
++    if type(stage) is not dict or set(stage) != {"format", "run", "dev", "ino"}:
++        refuse()
++    if stage["format"] != "linux-gate.role-staging.v1" or stage["run"] != run:
++        refuse()
++    if type(stage["dev"]) is not int or type(stage["ino"]) is not int:
++        refuse()
++    if (stage["dev"], stage["ino"]) != expected_identity:
++        refuse()
++    # This is the actual initial process, and exec preserves this native identity.
++    with open("/proc/self/stat", encoding="ascii") as proc:
++        fields = proc.read(4096).rpartition(") ")[2].split()
++    if len(fields) <= 19 or not fields[19].isdecimal() or int(fields[19]) <= 0:
++        refuse()
++    with open("/proc/sys/kernel/random/boot_id", encoding="ascii") as proc:
++        boot_id = proc.read(128).strip()
++    if re.fullmatch(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", boot_id) is None:
++        refuse()
++    native_owner = {
++        "format": "linux-gate.role-bootstrap-owner.v1", "run": run,
++        "dev": actual.st_dev, "ino": actual.st_ino,
++        "pid": os.getpid(), "pgid": os.getpgrp(), "session": os.getsid(0),
++        "start_ticks": int(fields[19]), "boot_id": boot_id,
++        "namespaces": {name: os.stat("/proc/self/ns/" + name).st_ino
++                       for name in ("pid", "user", "time", "mnt")},
++    }
++    encoded_owner = json.dumps(native_owner, sort_keys=True, separators=(",", ":")).encode("ascii")
++    owner_fd = os.open("bootstrap-owner.json", os.O_WRONLY | os.O_CREAT | os.O_EXCL |
++                       os.O_NOFOLLOW | os.O_CLOEXEC, 0o444, dir_fd=parent)
++    owned.append(owner_fd)
++    left = memoryview(encoded_owner)
++    while left:
++        check_timer()
++        written = os.write(owner_fd, left)
++        if written <= 0:
++            refuse()
++        left = left[written:]
++    os.fchmod(owner_fd, 0o444)
++    os.fsync(owner_fd)
++    os.fsync(parent)
++    close_owned(owner_fd)
++    raw = read(parent, "binding.json", 4194304)
++    if hashlib.sha256(raw).hexdigest() != binding_sha:
++        refuse()
++    binding = json.loads(raw, object_pairs_hook=pairs)
++    fields = {"format", "source", "payload", "pack_sha256", "payload_sha256",
++              "role_manifest_sha256"}
++    if type(binding) is not dict or set(binding) != fields:
++        refuse()
++    if binding["format"] != "linux-gate.role-bootstrap-binding.v1":
++        refuse()
++    role_manifest = read(parent, "role-payload.json", 2097152, immutable=True)
++    if hashlib.sha256(role_manifest).hexdigest() != binding["role_manifest_sha256"]:
++        refuse()
++    source_pack = read(parent, "snapshot.tar.gz", 268435456)
++    payload_pack = read(parent, "payload.tar.gz", 134217728)
++    if hashlib.sha256(source_pack).hexdigest() != binding["pack_sha256"]:
++        refuse()
++    if hashlib.sha256(payload_pack).hexdigest() != binding["payload_sha256"]:
++        refuse()
++    unpack(parent, "source", source_pack, binding["source"], 0o644)
++    unpack(parent, "payload", payload_pack, binding["payload"], 0o444)
++    # The fixed invocation cannot run a caller-supplied command, module or descriptor.
++    os.chdir("/scratch/linux-gate-installed-role/" + run + "/source")
++    remaining = []
++    for fd in reversed(owned):
++        if fd != timer:
++            try:
++                os.close(fd)
++            except OSError:
++                remaining.append(fd)
++    owned = [timer]
++    if remaining:
++        refuse()
++    check_timer()
++    os.set_inheritable(timer, True)
++    os.execve(sys.executable, (sys.executable, "-I", "-B", "work/scripts/linux_gate.py",
++                              "router-role-inner", "--run", run),
++              {"PATH": "/usr/local/bin:/usr/bin:/bin", "LANG": "C.UTF-8", "HOME": "/"})
++finally:
++    failed = False
++    for fd in reversed(owned):
++        try:
++            os.close(fd)
++        except OSError:
++            failed = True
++    if failed:
++        raise SystemExit("ROOT_ROLE_SOURCE_FD_RETIREMENT_UNCONFIRMED")
++"""
++
++
++_ROOT_ROLE_CLEAN: Final = r"""
++import hashlib, json, os, re, select, stat, sys, time
++run, dev, ino, census_sha = sys.argv[1:]
++if (os.getresuid() != (0, 0, 0) or os.getresgid() != (0, 0, 0)
++        or sys.version_info[:3] != (3, 14, 8)):
++    raise SystemExit("ROOT_ROLE_CLEANUP_UNCONFIRMED")
++if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}--role-[0-9a-f]{32}", run) is None:
++    raise SystemExit("ROOT_ROLE_CLEANUP_UNCONFIRMED")
++if not dev.isdecimal() or not ino.isdecimal() or re.fullmatch(r"[0-9a-f]{64}", census_sha) is None:
++    raise SystemExit("ROOT_ROLE_CLEANUP_UNCONFIRMED")
++expected_root = (int(dev), int(ino))
++owned = []
++flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
++
++def refuse():
++    raise SystemExit("ROOT_ROLE_CLEANUP_UNCONFIRMED")
++
++def identity(meta):
++    return (meta.st_dev, meta.st_ino, meta.st_mode, meta.st_uid, meta.st_gid,
++            meta.st_nlink, meta.st_size, meta.st_mtime_ns, meta.st_ctime_ns)
++
++def pairs(items):
++    result = {}
++    for name, value in items:
++        if name in result:
++            refuse()
++        result[name] = value
++    return result
++
++def canonical(body):
++    return json.dumps(body, sort_keys=True, separators=(",", ":")).encode("ascii")
++
++def close_owned(fd):
++    owned.remove(fd)
++    os.close(fd)
++
++def active():
++    if select.select([timer], [], [], 0)[0]:
++        refuse()
++
++def read_file(parent, name, limit):
++    fd = os.open(name, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC,
++                 dir_fd=parent)
++    owned.append(fd)
++    before = os.fstat(fd)
++    if (not stat.S_ISREG(before.st_mode) or (before.st_uid, before.st_gid) != (0, 0)
++            or before.st_nlink != 1 or stat.S_IMODE(before.st_mode) != 0o444
++            or not 0 < before.st_size <= limit):
++        refuse()
++    data = bytearray()
++    while chunk := os.read(fd, min(65536, limit + 1 - len(data))):
++        active()
++        data.extend(chunk)
++        if len(data) > before.st_size:
++            refuse()
++    if len(data) != before.st_size or identity(os.fstat(fd)) != identity(before):
++        refuse()
++    if identity(os.stat(name, dir_fd=parent, follow_symlinks=False)) != identity(before):
++        refuse()
++    close_owned(fd)
++    return bytes(data)
++
++def require_retired_owner(parent):
++    # Candidate owner.json absence says NOTHING about the trusted initial process.
++    raw = read_file(parent, "bootstrap-owner.json", 4096)
++    body = json.loads(raw, object_pairs_hook=pairs)
++    keys = {"format", "run", "dev", "ino", "pid", "pgid", "session", "start_ticks",
++            "boot_id", "namespaces"}
++    if type(body) is not dict or set(body) != keys or raw != canonical(body):
++        refuse()
++    if body["format"] != "linux-gate.role-bootstrap-owner.v1" or body["run"] != run:
++        refuse()
++    for key in ("dev", "ino", "pid", "pgid", "session", "start_ticks"):
++        if type(body[key]) is not int or body[key] < (0 if key == "dev" else 1):
++            refuse()
++    if (body["dev"], body["ino"]) != expected_root:
++        refuse()
++    if not body["pid"] == body["pgid"] == body["session"] or body["pid"] == os.getpid():
++        refuse()
++    with open("/proc/sys/kernel/random/boot_id", encoding="ascii") as stream:
++        boot = stream.read(128).strip()
++    if body["boot_id"] != boot:
++        refuse()
++    namespaces = {name: os.stat("/proc/self/ns/" + name).st_ino
++                  for name in ("pid", "user", "time", "mnt")}
++    if (type(body["namespaces"]) is not dict
++            or canonical(body["namespaces"]) != canonical(namespaces)):
++        refuse()
++    try:
++        pidfd = os.pidfd_open(body["pid"])
++    except ProcessLookupError:
++        return  # No old process can be signalled. Success census is still mandatory.
++    owned.append(pidfd)
++    if not select.select([pidfd], [], [], 0)[0]:
++        refuse()  # Metadata-only retirement must NEVER stop a live/unknown owner.
++    close_owned(pidfd)
++
++def capture(directory, prefix=""):
++    result = {}
++    for name in sorted(os.listdir(directory)):
++        active()
++        if not prefix and name == "namespace-census.json":
++            continue
++        relative = prefix + name
++        meta = os.stat(name, dir_fd=directory, follow_symlinks=False)
++        if (meta.st_uid, meta.st_gid) != (0, 0):
++            refuse()
++        link = None
++        if stat.S_ISDIR(meta.st_mode):
++            fd = os.open(name, flags, dir_fd=directory)
++            owned.append(fd)
++            if identity(os.fstat(fd)) != identity(meta):
++                refuse()
++            result.update(capture(fd, relative + "/"))
++            close_owned(fd)
++        elif stat.S_ISLNK(meta.st_mode):
++            if meta.st_nlink != 1:
++                refuse()
++            link = os.readlink(name, dir_fd=directory)
++        elif not stat.S_ISREG(meta.st_mode) or meta.st_nlink != 1:
++            refuse()
++        if identity(os.stat(name, dir_fd=directory, follow_symlinks=False)) != identity(meta):
++            refuse()
++        result[relative] = {"stat": list(identity(meta)), "link": link}
++    return result
++
++try:
++    timer = os.timerfd_create(time.CLOCK_MONOTONIC, flags=os.TFD_CLOEXEC | os.TFD_NONBLOCK)
++    owned.append(timer)
++    os.timerfd_settime_ns(timer, initial=2000000000, interval=0)
++    current = os.open("/", flags)
++    owned.append(current)
++    parent = -1
++    for name in (None, "scratch", "linux-gate-installed-role", run):
++        if name is not None:
++            parent = current
++            current = os.open(name, flags, dir_fd=parent)
++            owned.append(current)
++            before = os.fstat(current)
++            named = os.stat(name, dir_fd=parent, follow_symlinks=False)
++            if (before.st_dev, before.st_ino) != (named.st_dev, named.st_ino):
++                refuse()
++        meta = os.fstat(current)
++        if (not stat.S_ISDIR(meta.st_mode) or (meta.st_uid, meta.st_gid) != (0, 0)
++                or meta.st_mode & 0o022):
++            refuse()
++        if name in ("linux-gate-installed-role", run) and stat.S_IMODE(meta.st_mode) != 0o700:
++            refuse()
++    if (meta.st_dev, meta.st_ino) != expected_root:
++        refuse()
++    base = current
++    require_retired_owner(base)
++    try:
++        os.stat("uncertainty.json", dir_fd=base, follow_symlinks=False)
++    except FileNotFoundError:
++        pass
++    else:
++        refuse()  # Valid, malformed and partial markers all preserve the complete namespace.
++    census_identity = identity(os.stat("namespace-census.json", dir_fd=base, follow_symlinks=False))
++    raw = read_file(base, "namespace-census.json", 16777216)
++    if (identity(os.stat("namespace-census.json", dir_fd=base, follow_symlinks=False))
++            != census_identity):
++        refuse()
++    if hashlib.sha256(raw).hexdigest() != census_sha:
++        refuse()
++    census = json.loads(raw, object_pairs_hook=pairs)
++    if (type(census) is not dict or set(census) != {"format", "run", "dev", "ino", "entries"}
++            or census["format"] != "linux-gate.role-namespace-census.v1" or census["run"] != run
++            or type(census["dev"]) is not int or type(census["ino"]) is not int
++            or (census["dev"], census["ino"]) != expected_root or raw != canonical(census)):
++        refuse()
++    expected = census["entries"]
++    if type(expected) is not dict or not expected or len(expected) > 20000:
++        refuse()
++    for name, row in expected.items():
++        if (type(name) is not str or "\\" in name
++                or any(part in ("", ".", "..") for part in name.split("/"))
++                or type(row) is not dict or set(row) != {"stat", "link"}
++                or type(row["stat"]) is not list or len(row["stat"]) != 9
++                or any(type(value) is not int for value in row["stat"])
++                or (row["link"] is not None and type(row["link"]) is not str)):
++            refuse()
++    if capture(base) != expected:
++        refuse()  # Whole preflight before the first unlink; foreign entries remain untouched.
++    for relative in sorted(expected, key=lambda value: (-value.count("/"), value)):
++        active()
++        parts = relative.split("/")
++        directory = base
++        intermediate = []
++        try:
++            for part in parts[:-1]:
++                directory = os.open(part, flags, dir_fd=directory)
++                owned.append(directory)
++                intermediate.append(directory)
++            before = expected[relative]["stat"]
++            after = identity(os.stat(parts[-1], dir_fd=directory, follow_symlinks=False))
++            if stat.S_ISDIR(before[2]):
++                if tuple(before[:5]) != after[:5]:
++                    refuse()
++                os.rmdir(parts[-1], dir_fd=directory)
++            else:
++                if tuple(before) != after:
++                    refuse()
++                os.unlink(parts[-1], dir_fd=directory)
++        finally:
++            for fd in reversed(intermediate):
++                close_owned(fd)
++    if (identity(os.stat("namespace-census.json", dir_fd=base, follow_symlinks=False))
++            != census_identity):
++        refuse()
++    os.unlink("namespace-census.json", dir_fd=base)
++    os.fsync(base)
++    named = os.stat(run, dir_fd=parent, follow_symlinks=False)
++    if (named.st_dev, named.st_ino) != expected_root:
++        refuse()
++    os.rmdir(run, dir_fd=parent)
++    os.fsync(parent)
++    print("ROOT-ROLE-NAMESPACE-REMOVED")
++finally:
++    failed = False
++    for fd in reversed(owned):
++        try:
++            os.close(fd)
++        except OSError:
++            failed = True
++    if failed:
++        raise SystemExit("ROOT_ROLE_CLEANUP_FD_RETIREMENT_UNCONFIRMED")
++"""
++
++
++def root_role_clean_command(run: str, dev: int, ino: int, census_sha256: str) -> str:
++    if type(dev) is not int or type(ino) is not int or dev < 0 or ino <= 0:
++        raise UsageError("invalid installed-role creation identity")
++    if re.fullmatch(r"[0-9a-f]{64}", census_sha256) is None:
++        raise UsageError("invalid installed-role census hash")
++    return shlex.join(
++        (
++            "exec",
++            ROUTER_PYTHON,
++            "-I",
++            "-B",
++            "-c",
++            _ROOT_ROLE_CLEAN,
++            validate_root_role_run(run),
++            str(dev),
++            str(ino),
++            census_sha256,
++        )
++    )
++
++
++def root_role_start_command(run: str, binding_sha256: str, dev: int, ino: int) -> str:
++    """Only pinned courier bytes and the actual native creation identity reach Root."""
++    if re.fullmatch(r"[0-9a-f]{64}", binding_sha256) is None:
++        raise UsageError("invalid installed-role binding hash")
++    if type(dev) is not int or type(ino) is not int or dev < 0 or ino <= 0:
++        raise UsageError("invalid installed-role creation identity")
++    return shlex.join(
++        (
++            "exec",
++            ROUTER_PYTHON,
++            "-I",
++            "-B",
++            "-c",
++            _ROOT_ROLE_START,
++            validate_root_role_run(run),
++            binding_sha256,
++            str(dev),
++            str(ino),
++        )
++    )
++
++
++def root_role_mkrun_command(run: str) -> str:
++    """Trusted fixed system-Python staging, before any uploaded candidate is executed.
++
++    A failed or interrupted creation is retained for explicit ownership-qualified recovery;
++    neither an existing run nor a foreign ancestor is adopted or deleted here.
++    """
++    return shlex.join(
++        ("exec", ROUTER_PYTHON, "-I", "-B", "-c", _ROOT_ROLE_MKRUN, validate_root_role_run(run))
++    )
++
++
+ def mkrun_command(label: str) -> str:
+     """Create ``ROUTER_RUNS/<label>-<router UTC>`` (private, as uid 1000 without any group:
+     ``AS_TESTER``) and print its name."""
+@@ -3085,6 +4367,411 @@ def _router_run(
+     return run, result, removed, counts
+ 
+ 
++class _InstalledRoleControl(Protocol):
++    def run_installed_role(self) -> dict[str, Any]: ...
++
++
++def _root_role_cache() -> Path:
++    common = Path(
++        _role_git_bytes("rev-parse", "--path-format=absolute", "--git-common-dir")
++        .decode("utf-8")
++        .strip()
++    ).resolve()
++    if common.name != ".git" or not (common / "objects").is_dir():
++        raise InfraError("installed-role canonical cache owner is unavailable")
++    return common.parent / ".cache"
++
++
++def _root_role_stage_reply(output: str, run: str) -> dict[str, Any]:
++    candidates = [line for line in output.splitlines() if line.startswith("{")]
++    if len(candidates) != 1:
++        raise InfraError("installed-role native creation receipt missing")
++    body = json.loads(candidates[0])
++    if (
++        not isinstance(body, dict)
++        or set(body) != {"format", "run", "dev", "ino"}
++        or body["format"] != "linux-gate.role-staging.v1"
++        or body["run"] != run
++        or type(body["dev"]) is not int
++        or body["dev"] < 0
++        or type(body["ino"]) is not int
++        or body["ino"] <= 0
++        or candidates[0].encode("ascii") != _role_canonical(body)
++    ):
++        raise InfraError("installed-role native creation receipt refused")
++    return body
++
++
++def _root_role_upload(link: RouterLink, staging: Path, run: str) -> None:
++    for local, remote in (
++        (ROUTER_PACK, "snapshot.tar.gz"),
++        ("payload.tar.gz", "payload.tar.gz"),
++        ("binding.json", "binding.json"),
++        ("role-payload.json", "role-payload.json"),
++    ):
++        code, _output = link.copy(
++            "./" + local,
++            f"{link.target.host}:{ROOT_ROLE_RUNS}/{run}/{remote}",
++            cwd=staging,
++        )
++        if code != 0:
++            raise InfraError("installed-role courier upload failed")
++
++
++def _root_role_fetch(link: RouterLink, run: str, run_dir: Path) -> dict[str, Any]:
++    for name in (ROUTER_RESULT, "namespace-census.json"):
++        code, _output = link.copy(
++            f"{link.target.host}:{ROOT_ROLE_RUNS}/{run}/{name}",
++            "./" + name,
++            cwd=run_dir,
++        )
++        if code != 0:
++            raise InfraError("installed-role protected result fetch failed")
++    result = _read_json_object(run_dir / ROUTER_RESULT)
++    if not result:
++        raise InfraError("installed-role protected result is malformed")
++    return result
++
++
++def _root_role_host_cleanup(
++    link: RouterLink,
++    run: str,
++    creation: Mapping[str, Any],
++    run_dir: Path,
++) -> bool:
++    census = run_dir / "namespace-census.json"
++    digest = hashlib.sha256(census.read_bytes()).hexdigest() if census.is_file() else "0" * 64
++    try:
++        check_target(link, run_dir)
++        code, output = link.remote(
++            root_role_clean_command(run, creation["dev"], creation["ino"], digest),
++            cwd=run_dir,
++            log=run_dir / "root-role-cleanup.log",
++        )
++    except (OSError, InfraError):
++        return False
++    return code == 0 and output.splitlines().count("ROOT-ROLE-NAMESPACE-REMOVED") == 1
++
++
++def _router_role_run(
++    link: RouterLink,
++    label: str,
++    job: RouterJob,
++    run_dir: Path,
++) -> tuple[str, dict[str, Any] | None, bool, dict[str, Any]]:
++    staging = run_dir / "courier"
++    staging.mkdir()
++    check_target(link, staging)
++    pack = staging / ROUTER_PACK
++    counts = write_pack(
++        ROOT, snapshot_files(ROOT), pack, job_document(label, job, venv=venv_key(ROOT))
++    )
++    inputs = _role_prepare_courier(staging, pack, _root_role_cache())
++    source, _rows = _role_pack_inputs(pack)
++    before_head = _role_git_bytes("rev-parse", "HEAD")
++    before_index = _role_git_bytes("ls-files", "--stage", "-z")
++    before_names = tuple(snapshot_files(ROOT))
++    run = validate_root_role_run(validate_label(label) + "--role-" + secrets.token_hex(16))
++    creation: dict[str, Any] = {}
++    result: dict[str, Any] | None = None
++    removed = False
++    try:
++        code, output = link.remote(root_role_mkrun_command(run), cwd=staging)
++        if code != 0:
++            raise InfraError("installed-role protected directory creation failed")
++        creation = _root_role_stage_reply(output, run)
++        _write_json(run_dir / "creation.json", creation)
++        _root_role_upload(link, staging, run)
++        code, _output = link.remote(
++            root_role_start_command(
++                run, inputs["binding_sha256"], creation["dev"], creation["ino"]
++            ),
++            cwd=staging,
++            timeout_s=180 + ROUTER_MARGIN_S,
++            log=run_dir / "root-role.log",
++        )
++        if code != 0:
++            raise InfraError("installed-role native control failed")
++        result = _root_role_fetch(link, run, run_dir)
++    finally:
++        cleanup_failure: OSError | InfraError | None = None
++        if creation:
++            try:
++                removed = _root_role_host_cleanup(link, run, creation, run_dir)
++            except (OSError, InfraError) as error:
++                cleanup_failure = error
++        after = {name: (ROOT / name).read_bytes() for name in source}
++        held = (
++            after == source
++            and tuple(snapshot_files(ROOT)) == before_names
++            and _role_git_bytes("ls-files", "--stage", "-z") == before_index
++            and _role_git_bytes("rev-parse", "HEAD") == before_head
++            and hashlib.sha256(pack.read_bytes()).hexdigest() == inputs["source_pack_sha256"]
++        )
++        _write_json(
++            run_dir / "source-guard.json",
++            {
++                "held": held,
++                "head": inputs["head"],
++                "source_pack_sha256": inputs["source_pack_sha256"],
++                "inputs": inputs,
++            },
++        )
++        if not held:
++            raise InfraError("installed-role input source changed")
++        if cleanup_failure is not None:
++            raise InfraError(
++                "installed-role namespace retirement is unconfirmed"
++            ) from cleanup_failure
++    return run, result, removed, {**counts, "role_inputs": inputs}
++
++
++def _root_role_module() -> _InstalledRoleControl:
++    path = ROOT / "scripts/linux_si9_root_control.py"
++    name = "_governed_installed_role_control"
++    spec = importlib.util.spec_from_file_location(name, path)
++    if spec is None or spec.loader is None:
++        raise InfraError("installed-role protected control is unavailable")
++    module = importlib.util.module_from_spec(spec)
++    sys.modules[name] = module
++    spec.loader.exec_module(module)
++    return cast("_InstalledRoleControl", module)
++
++
++def _root_role_initial_owner(directory: int, run: str) -> dict[str, Any]:
++    fd = os.open(
++        "bootstrap-owner.json", os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=directory
++    )
++    try:
++        before = os.fstat(fd)
++        if (
++            not stat.S_ISREG(before.st_mode)
++            or (before.st_uid, before.st_gid) != (0, 0)
++            or before.st_nlink != 1
++            or stat.S_IMODE(before.st_mode) != ROOT_ROLE_FILE_MODE
++            or not 0 < before.st_size <= ROOT_ROLE_RECORD_LIMIT
++        ):
++            raise InfraError("installed-role initial owner custody refused")
++        raw = os.read(fd, ROOT_ROLE_RECORD_LIMIT + 1)
++        if len(raw) != before.st_size or _RootRoleFence.stat_identity(
++            os.fstat(fd)
++        ) != _RootRoleFence.stat_identity(before):
++            raise InfraError("installed-role initial owner changed")
++        named = os.stat("bootstrap-owner.json", dir_fd=directory, follow_symlinks=False)
++        if _RootRoleFence.stat_identity(named) != _RootRoleFence.stat_identity(before):
++            raise InfraError("installed-role initial owner was replaced")
++    finally:
++        os.close(fd)
++    body = json.loads(raw)
++    actual = os.fstat(directory)
++    expected = {
++        "format": "linux-gate.role-bootstrap-owner.v1",
++        "run": run,
++        "dev": actual.st_dev,
++        "ino": actual.st_ino,
++        "pid": os.getpid(),
++        "pgid": os.getpgrp(),
++        "session": os.getsid(0),
++        "start_ticks": process_start(os.getpid()),
++        "boot_id": Path("/proc/sys/kernel/random/boot_id").read_text(encoding="ascii").strip(),
++        "namespaces": {
++            name: Path("/proc/self/ns", name).stat().st_ino
++            for name in ("pid", "user", "time", "mnt")
++        },
++    }
++    if (
++        expected["start_ticks"] is None
++        or not isinstance(body, dict)
++        or raw != _role_canonical(body)
++        or _role_canonical(body) != _role_canonical(expected)
++    ):
++        raise InfraError("installed-role initial native owner binding refused")
++    return body
++
++
++def _root_role_publish_owner(directory: int, run: str) -> None:
++    owner = {"run": run, "pid": os.getpid(), **owner_record()}
++    raw = _role_canonical(owner)
++    fd = os.open(
++        "owner.json",
++        os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC,
++        0o444,
++        dir_fd=directory,
++    )
++    try:
++        left = memoryview(raw)
++        while left:
++            count = os.write(fd, left)
++            if count <= 0:
++                raise InfraError("installed-role owner publication refused")
++            left = left[count:]
++        os.fchmod(fd, 0o444)
++        os.fsync(fd)
++        os.fsync(directory)
++    finally:
++        os.close(fd)
++
++
++def _root_role_inner_retire(
++    fence: _RootRoleFence | None,
++    lock: RouterLock | None,
++    scope: _RootRoleScope,
++    run: str,
++) -> None:
++    failure: OSError | InfraError | None = None
++    if fence is not None:
++        try:
++            fence.close()
++        except OSError as error:
++            failure = error
++    if lock is not None:
++        try:
++            _root_role_release(lock, run)
++        except (OSError, InfraError) as error:
++            failure = failure or error
++    try:
++        scope.close()
++    except (OSError, InfraError) as error:
++        failure = failure or error
++    try:
++        os.close(3)
++    except OSError as error:
++        failure = failure or error
++    if failure is not None:
++        raise InfraError("installed-role final retirement is unconfirmed") from failure
++
++
++def _root_role_capture_namespace(directory: int, prefix: str = "") -> dict[str, dict[str, Any]]:
++    entries: dict[str, dict[str, Any]] = {}
++    for name in sorted(os.listdir(directory)):
++        if not prefix and name == "namespace-census.json":
++            raise InfraError("installed-role namespace census already exists")
++        relative = prefix + name
++        meta = os.stat(name, dir_fd=directory, follow_symlinks=False)
++        if (meta.st_uid, meta.st_gid) != (0, 0):
++            raise InfraError("installed-role namespace contains foreign ownership")
++        link: str | None = None
++        if stat.S_ISDIR(meta.st_mode):
++            fd = os.open(
++                name,
++                os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
++                dir_fd=directory,
++            )
++            try:
++                if _RootRoleFence.stat_identity(os.fstat(fd)) != _RootRoleFence.stat_identity(meta):
++                    raise InfraError("installed-role namespace directory changed")
++                entries.update(_root_role_capture_namespace(fd, relative + "/"))
++            finally:
++                os.close(fd)
++        elif stat.S_ISLNK(meta.st_mode):
++            if meta.st_nlink != 1:
++                raise InfraError("installed-role namespace link count refused")
++            link = os.readlink(name, dir_fd=directory)
++        elif not stat.S_ISREG(meta.st_mode) or meta.st_nlink != 1:
++            raise InfraError("installed-role namespace has unexpected native entries")
++        if _RootRoleFence.stat_identity(
++            os.stat(name, dir_fd=directory, follow_symlinks=False)
++        ) != _RootRoleFence.stat_identity(meta):
++            raise InfraError("installed-role namespace changed during capture")
++        entries[relative] = {"stat": _RootRoleFence.stat_identity(meta), "link": link}
++    return entries
++
++
++def _root_role_namespace_census(run: str) -> bytes:
++    """Capture native identities only after the successful case retired all descendants."""
++    scope = _RootRoleScope(run)
++    try:
++        if scope.directory is None or _root_role_uncertain({"run": run}):
++            raise InfraError("installed-role namespace retirement is uncertain")
++        try:
++            os.waitid(os.P_ALL, 0, os.WEXITED | os.WNOHANG | os.WNOWAIT)
++        except ChildProcessError:
++            pass
++        else:
++            raise InfraError("installed-role namespace still has descendants")
++        entries = _root_role_capture_namespace(scope.directory)
++        scope.verify()
++        meta = os.fstat(scope.directory)
++        return _role_canonical(
++            {
++                "format": "linux-gate.role-namespace-census.v1",
++                "run": run,
++                "dev": meta.st_dev,
++                "ino": meta.st_ino,
++                "entries": entries,
++            }
++        )
++    finally:
++        scope.close()
++
++
++def router_role_inner_main(run: str) -> int:
++    """Only the protected initial bootstrap can reach this fixed stdlib Root purpose."""
++    run = validate_root_role_run(run)
++    base = Path(ROOT_ROLE_RUNS) / run
++    if base / "source/work" != ROOT or os.getresuid() != (0, 0, 0):
++        raise InfraError("installed-role initial source custody refused")
++    if problems := this_target_problems():
++        raise InfraError("installed-role target refused: " + "; ".join(problems))
++    job, files, _key = load_job(base / "source")
++    if job.root_control != "sbox-installed-role" or job.mode != "pytest" or job.args:
++        raise InfraError("installed-role closed job refused")
++    if os.getpgrp() != os.getpid() or not process_start(os.getpid()):
++        raise InfraError("installed-role native process owner refused")
++    scope = _RootRoleScope(run)
++    lock: RouterLock | None = None
++    fence: _RootRoleFence | None = None
++    result: dict[str, Any] = {}
++    try:
++        if scope.directory is None:
++            raise InfraError("installed-role protected run is absent")
++        _root_role_initial_owner(scope.directory, run)
++        _root_role_publish_owner(scope.directory, run)
++        lock = RouterLock.acquire(Path(ROUTER_RUNS), run)
++        fence = _RootRoleFence(scope, run)  # BEFORE any child or global-prefix effect.
++        module = _root_role_module()
++        pins = {
++            name: hashlib.sha256((ROOT / "scripts" / name).read_bytes()).hexdigest()
++            for name in ("linux_gate.py", "linux_si9_root_control.py")
++        }
++        report = module.run_installed_role()
++        fence.retire(scope)  # Native ECHILD + prefix absence, never a report Boolean.
++        result = {
++            "machine": os.uname().machine,
++            "root_control": report,
++            "root_control_source": pins,
++            "complete": True,
++            "steps": {
++                "snapshot": {"exit": 0, "files": files},
++                "root-control": {"exit": 0},
++                "snapshot-after": {"exit": 0, "files": files},
++            },
++            "router": {"run": run, "stale_lock": lock.stale},
++        }
++    finally:
++        _root_role_inner_retire(fence, lock, scope, run)
++    _write_json(base / ROUTER_RESULT, result)
++    encoded_census = _root_role_namespace_census(run)
++    fd = os.open(
++        base / "namespace-census.json",
++        os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC,
++        ROOT_ROLE_FILE_MODE,
++    )
++    try:
++        left = memoryview(encoded_census)
++        while left:
++            written = os.write(fd, left)
++            if written <= 0:
++                raise InfraError("installed-role namespace census write refused")
++            left = left[written:]
++        os.fchmod(fd, ROOT_ROLE_FILE_MODE)
++        os.fsync(fd)
++    finally:
++        os.close(fd)
++    print(RESULT_MARKER + json.dumps(result), flush=True)
++    return EXIT_GREEN
++
++
+ def _router_root_control(
+     base: Path,
+     job: RouterJob,
+@@ -3198,6 +4885,74 @@ def root_control_findings(result: Mapping[str, Any]) -> list[str]:  # noqa: PLR0
+     return [] if matches else failure
+ 
+ 
++def root_role_findings(result: Mapping[str, Any], inputs: Mapping[str, Any]) -> list[str]:  # noqa: PLR0911 - strict closed grammar
++    """DATA grammar only; native Source/image/transport custody remains separately required."""
++    failure = ["the closed installed ARM control did not provide exact native component evidence"]
++    report = result.get("root_control")
++    if not isinstance(report, dict) or result.get("complete") is not True:
++        return failure
++    pid = report.get("root_pid")
++    if type(pid) is not int or pid <= 0:
++        return failure
++    if any(
++        type(inputs.get(name)) is not str or re.fullmatch(pattern, inputs[name]) is None
++        for name, pattern in (("head", r"[0-9a-f]{40}"), ("source_sha256", r"[0-9a-f]{64}"))
++    ):
++        return failure
++    expected = {
++        "format": "linux-gate.root-control.sbox-installed-role.v1",
++        "case": "sbox-installed-role",
++        "root_uid": [0, 0, 0],
++        "root_gid": [0, 0, 0],
++        "root_pid": pid,
++        "machine": "aarch64",
++        "python_version": "3.14.8",
++        "source_head": inputs.get("head"),
++        "source_sha256": inputs.get("source_sha256"),
++        "source_files": inputs.get("source_files"),
++        "package_files": inputs.get("package_files"),
++        "payload_files": 7,
++        "oracle_ast_sha256": "07a7a861a418065e879f5a7c1c8f50dcc9a96dff03025d51a324c12ea3911de3",
++        "oracle_assertions": 18,
++        "oracle_wait_status": 0,
++        "source_before_after_held": True,
++        "cleanup": "COMPLETE",
++        "removed_prefixes": [
++            "/run/trader-image-control",
++            "/run/sbox-local",
++            "/opt/sbox-bootstrap",
++            "/opt/bootstrap",
++            "/opt/wheels",
++            "/usr/local/lib/trader-vps",
++        ],
++        "runtime_fixture_precreated": True,
++        "product_runtime_creation_accepted": False,
++        "slot_or_initialization_accepted": False,
++        "final_arm_image_accepted": False,
++    }
++    if _role_canonical(report) != _role_canonical(expected):
++        return failure
++    steps = result.get("steps")
++    if not isinstance(steps, dict) or set(steps) != {"snapshot", "root-control", "snapshot-after"}:
++        return failure
++    if any(
++        not isinstance(value, dict) or type(value.get("exit")) is not int or value["exit"] != 0
++        for value in steps.values()
++    ):
++        return failure
++    pins = result.get("root_control_source")
++    expected_pins = {
++        name: hashlib.sha256((ROOT / "scripts" / name).read_bytes()).hexdigest()
++        for name in ("linux_gate.py", "linux_si9_root_control.py")
++    }
++    if pins != expected_pins or result.get("machine") != ROUTER_MACHINE:
++        return failure
++    for name in ("source_files", "package_files"):
++        if type(inputs.get(name)) is not int or inputs[name] <= 0:
++            return failure
++    return []
++
++
+ def router_findings(job: RouterJob, result: Mapping[str, Any]) -> list[str]:
+     """The strict findings of a complete router run: it must have run on aarch64; the spot check
+     is judged as before (any skip is RED), the legs by the gate's rules with ``job.floor``."""
+@@ -3215,8 +4970,53 @@ def router_findings(job: RouterJob, result: Mapping[str, Any]) -> list[str]:
+     return findings + router_leg_findings(steps, job.legs, floor=job.floor)
+ 
+ 
++def router_role_main(label: str, job: RouterJob, link: RouterLink | None = None) -> int:
++    """A finite component report, never an accepted pytest leg or full phase."""
++    link = link or RouterLink.default()
++    run_dir = new_run_directory(validate_label(label), _root_role_cache() / "linux-gate")
++    try:
++        run, result, removed, counts = _router_role_run(link, label, job, run_dir)
++    except (OSError, ValueError, InfraError) as error:
++        _write_json(
++            run_dir / "summary.json",
++            {
++                "verdict": "INFRA",
++                "qualification": "UNQUALIFIED",
++                "error_class": type(error).__name__,
++                "native_case": "sbox-installed-role",
++                "pytest_leg_accepted": False,
++                "phase_accepted": False,
++            },
++        )
++        return EXIT_INFRA
++    findings = root_role_findings(result or {}, counts["role_inputs"])
++    if not removed:
++        findings.append("the owned namespace was not proven retired")
++    verdict = "RED" if findings else "GREEN"
++    _write_json(
++        run_dir / "summary.json",
++        {
++            **(result or {}),
++            "verdict": verdict,
++            "qualification": "UNQUALIFIED"
++            if findings
++            else "INSTALLED_ARM_MAINTENANCE_COMPONENT_ONLY",
++            "findings": findings,
++            "pack": counts,
++            "run": str(Path(ROOT_ROLE_RUNS) / run),
++            "namespace_removed": removed,
++            "pytest_leg_accepted": False,
++            "phase_accepted": False,
++        },
++    )
++    print(f"{verdict} {label}: installed ARM maintenance component only; {shown(run_dir)}")
++    return EXIT_RED if findings else EXIT_GREEN
++
++
+ def router_main(label: str, job: RouterJob, link: RouterLink | None = None) -> int:
+     """One router job: run it (``_router_run``) and judge its result strictly."""
++    if job.root_control == "sbox-installed-role":
++        return router_role_main(label, job, link)
+     link = link or RouterLink.default()
+     run_dir = new_run_directory(label)
+     run, result, removed, counts = _router_run(link, label, job, run_dir)
+@@ -3294,7 +5094,9 @@ def _parser() -> argparse.ArgumentParser:
+     router_pytest = commands.add_parser("router-pytest", help="one pytest leg on the router")
+     router_pytest.add_argument("--leg", choices=LEGS, required=True)
+     router_pytest.add_argument("--label", default="adhoc")
+-    router_pytest.add_argument("--root-control", choices=("si9-fd3",), default="")
++    router_pytest.add_argument(
++        "--root-control", choices=("si9-fd3", "sbox-installed-role"), default=""
++    )
+     router_pytest.add_argument("rest", nargs=argparse.REMAINDER)
+     router_gate = commands.add_parser("router-gate", help="both complete legs on the router")
+     router_gate.add_argument("--label", required=True)
+@@ -3310,7 +5112,7 @@ def _parser() -> argparse.ArgumentParser:
+     inner.add_argument("--router-run")
+     inner.add_argument("--venv")
+     inner.add_argument("rest", nargs=argparse.REMAINDER)
+-    for name in ("router-inner", "router-clean"):
++    for name in ("router-inner", "router-clean", "router-role-inner"):
+         router_side = commands.add_parser(name, help=argparse.SUPPRESS)
+         router_side.add_argument("--run", required=True)
+     return parser
+@@ -3320,6 +5122,7 @@ def _parser() -> argparse.ArgumentParser:
+ ROUTER_SIDE: Final[Mapping[str, Callable[[argparse.Namespace], int]]] = {
+     "router-inner": lambda args: router_inner_main(args.run),
+     "router-clean": lambda args: router_clean_main(args.run),
++    "router-role-inner": lambda args: router_role_inner_main(args.run),
+ }
+ 
+ 
+diff --git a/scripts/linux_si9_root_control.py b/scripts/linux_si9_root_control.py
+index a6fbab641..1430a895c 100644
+--- a/scripts/linux_si9_root_control.py
++++ b/scripts/linux_si9_root_control.py
+@@ -4,19 +4,30 @@ This public KAT proves a native UID transition and FIFO custody only. It does no
+ initialize a vault or establish any production Role, installation or key authority.
+ """
+ 
++import __future__
++
++import ast
+ import ctypes
+ import errno
++import fnmatch
+ import hashlib
++import importlib.util
+ import json
+ import os
++import re
+ import select
+ import signal
++import socket
+ import stat
++import struct
++import subprocess
+ import sys
+ import time
++from collections.abc import Callable
+ from contextlib import suppress
+-from pathlib import Path
+-from typing import Any
++from pathlib import Path, PurePosixPath
++from threading import Event
++from typing import Any, cast
+ 
+ FORMAT = "linux-gate.root-control.si9-fd3.v1"
+ CASE = "si9-fd3"
+@@ -67,6 +78,1159 @@ def protected_hash(path: Path) -> str:
+         os.close(fd)
+ 
+ 
++# This second purpose uses DATA identity, never a provider/account/approval declaration.
++ROLE_CASE = "sbox-installed-role"
++ROLE_PAYLOAD_FORMAT = "linux-gate.sbox-role-payload.v1"
++ROLE_FORMAT = "linux-gate.root-control.sbox-installed-role.v1"
++ROLE_SECONDS = 180
++ROLE_NATIVE_ASSERTIONS = 18
++ROLE_UID = 1010
++PROC_UID_FIELDS = 4
++ROLE_ORACLE_AST_SHA256 = "07a7a861a418065e879f5a7c1c8f50dcc9a96dff03025d51a324c12ea3911de3"
++ROLE_PAYLOAD_NAMES = frozenset(
++    {
++        "safebox.lock",
++        "source.json",
++        "trader_safebox_bootstrap-0-py3-none-any.whl",
++        "cffi-2.1.1-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
++        "cryptography-50.0.2-cp311-abi3-manylinux_2_34_aarch64.whl",
++        "pycparser-3.0-py3-none-any.whl",
++        "websockets-17.2-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl",
++    }
++)
++ROLE_LIBRARY_MODES = {
++    "supervisor.py": 0o644,
++    "supervisor_image.py": 0o644,
++    "brain_spawn_helper.py": 0o644,
++    "brain_root_policy.py": 0o644,
++    "brain_release.py": 0o644,
++    "brain_account_operations.py": 0o644,
++    "brain_account_homes.py": 0o555,
++    "brain_clock_probe.py": 0o555,
++    "brain_startup.py": 0o644,
++    "brain_runtime_policy.py": 0o644,
++    "brain_startup_coordinator.py": 0o644,
++}
++ROLE_REQUIRED_SOURCE = frozenset(
++    {
++        "scripts/linux_gate.py",
++        "scripts/linux_si9_root_control.py",
++        "scripts/deploy/build_sbox_bootstrap.py",
++        "deploy/router/release_manifest.py",
++        "deps/locks/safebox.lock",
++        "deploy/router/Dockerfile",
++        "tests/fixtures/vault/linux_vault_v1.json",
++        "tests/unit/deploy/test_safebox_role.py",
++        "src/trader_safebox/__init__.py",
++        "src/trader_safebox/bootstrap.py",
++        "src/trader_safebox/sbx.py",
++        "src/trader_safebox/data/MANIFEST.toml",
++        *("deploy/router/" + name for name in ROLE_LIBRARY_MODES),
++    }
++)
++
++# Finite test-courier bounds, not product SOURCE/SIZE or financial limits.
++ROLE_MANIFEST_LIMIT = 2 * 1024 * 1024
++ROLE_ARTIFACT_LIMIT = 32 * 1024 * 1024
++ROLE_FILE_COUNT_LIMIT = 20_000
++ROLE_FILE_MODE = 0o444
++
++
++def _role_hex(value: object, size: int = 64) -> bool:
++    return type(value) is str and len(value) == size and all(c in "0123456789abcdef" for c in value)
++
++
++def _role_source_name(value: object) -> bool:
++    if (
++        type(value) is not str
++        or not value
++        or not value.isprintable()
++        or "\\" in value
++        or "\x00" in value
++    ):
++        return False
++    parts = value.split("/")
++    if any(part in {"", ".", "..", ".cache", ".git", "__pycache__"} for part in parts):
++        return False
++    if PurePosixPath(value).is_absolute():
++        return False
++    # These names never enter the original governed source snapshot either.
++    return not any(
++        fnmatch.fnmatchcase(parts[-1].lower(), pattern)
++        for pattern in (
++            ".env",
++            ".env.*",
++            "*.pem",
++            "*.key",
++            "bootstrap.toml",
++            "tokens.[jtyic]*",
++        )
++    )
++
++
++def _role_pairs(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
++    result: dict[str, Any] = {}
++    for key, value in pairs:
++        require(key not in result)
++        result[key] = value
++    return result
++
++
++def role_payload_document(raw: bytes) -> dict[str, Any]:
++    """Strict finite DATA codec; no positive Root/runtime authority is accepted here."""
++    require(type(raw) is bytes and 0 < len(raw) <= ROLE_MANIFEST_LIMIT)
++    try:
++        body = json.loads(raw, object_pairs_hook=_role_pairs)
++    except (ValueError, UnicodeError) as error:
++        raise ControlError("SBOX_ROLE_PAYLOAD_INVALID") from error
++    require(
++        type(body) is dict
++        and set(body)
++        == {
++            "format",
++            "head",
++            "source_archive_sha256",
++            "source_files",
++            "source_sha256",
++            "artifacts",
++        }
++    )
++    require(body["format"] == ROLE_PAYLOAD_FORMAT)
++    require(_role_hex(body["head"], 40) and _role_hex(body["source_archive_sha256"]))
++    sources, artifacts = body["source_files"], body["artifacts"]
++    require(type(sources) is dict and 0 < len(sources) <= ROLE_FILE_COUNT_LIMIT)
++    require(set(sources) >= ROLE_REQUIRED_SOURCE)
++    require(all(_role_source_name(name) and _role_hex(pin) for name, pin in sources.items()))
++    source_bytes = json.dumps(sources, sort_keys=True, separators=(",", ":")).encode("ascii")
++    require(body["source_sha256"] == hashlib.sha256(source_bytes).hexdigest())
++    require(type(artifacts) is dict and set(artifacts) == ROLE_PAYLOAD_NAMES)
++    for row in artifacts.values():
++        require(type(row) is dict and set(row) == {"sha256", "size"})
++        require(_role_hex(row["sha256"]))
++        require(type(row["size"]) is int and 0 < row["size"] <= ROLE_ARTIFACT_LIMIT)
++    canonical = json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode(
++        "ascii"
++    )
++    require(raw == canonical)
++    return cast("dict[str, Any]", body)
++
++
++def _role_file_bytes(directory_fd: int, name: str, limit: int) -> bytes:
++    """Capture a fixed Root-owned single-link file once, with held-FD/path checks."""
++    require(name and "/" not in name and "\\" not in name and name not in {".", ".."})
++    fd = os.open(
++        name, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=directory_fd
++    )
++    try:
++        before = os.fstat(fd)
++        require(stat.S_ISREG(before.st_mode) and before.st_uid == 0 and before.st_gid == 0)
++        require(before.st_nlink == 1 and stat.S_IMODE(before.st_mode) == ROLE_FILE_MODE)
++        require(0 <= before.st_size <= limit)
++        chunks: list[bytes] = []
++        count = 0
++        while True:
++            block = os.read(fd, min(65536, limit + 1 - count))
++            if not block:
++                break
++            chunks.append(block)
++            count += len(block)
++            require(count <= limit)
++        fields = (
++            "st_dev",
++            "st_ino",
++            "st_mode",
++            "st_uid",
++            "st_gid",
++            "st_nlink",
++            "st_size",
++            "st_mtime_ns",
++            "st_ctime_ns",
++        )
++        identity = tuple(getattr(before, key) for key in fields)
++        require(
++            all(
++                tuple(getattr(info, key) for key in fields) == identity
++                for info in (
++                    os.fstat(fd),
++                    os.stat(name, dir_fd=directory_fd, follow_symlinks=False),
++                )
++            )
++        )
++        require(count == before.st_size)
++        return b"".join(chunks)
++    finally:
++        os.close(fd)
++
++
++class _OwnedPrefix:
++    """One freshly created directory, never adoption of an existing global prefix.
++
++    The closed Root entry verifies its native ancestors first. Same-UID tests may
++    exercise this private resource primitive; that is not a Root authority fact.
++    """
++
++    def __init__(self, parent_fd: int, name: str) -> None:
++        require(name not in {"", ".", ".."} and "/" not in name and "\\" not in name)
++        self.parent_fd = os.dup(parent_fd)
++        self.name = name
++        self.fd = -1
++        self.created = False
++        self.root_attributes: tuple[int, int, int] | None = None
++        self.identity: tuple[int, int] | None = None
++        self.entries: dict[str, tuple[tuple[int, ...], str | None]] | None = None
++
++    def create(self) -> None:
++        require(not self.created and self.fd < 0)
++        os.mkdir(self.name, mode=0o700, dir_fd=self.parent_fd)
++        self.created = True
++        info = os.stat(self.name, dir_fd=self.parent_fd, follow_symlinks=False)
++        self.identity = (info.st_dev, info.st_ino)
++        self.fd = os.open(
++            self.name,
++            os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
++            dir_fd=self.parent_fd,
++        )
++        self.check_root()
++
++    def check_root(self) -> None:
++        require(self.created and self.fd >= 0 and self.identity is not None)
++        actual = os.fstat(self.fd)
++        current = os.stat(self.name, dir_fd=self.parent_fd, follow_symlinks=False)
++        require(stat.S_ISDIR(actual.st_mode) and stat.S_ISDIR(current.st_mode))
++        require((actual.st_dev, actual.st_ino) == self.identity)
++        require((current.st_dev, current.st_ino) == self.identity)
++        if self.root_attributes is not None:
++            require((actual.st_mode, actual.st_uid, actual.st_gid) == self.root_attributes)
++            require((current.st_mode, current.st_uid, current.st_gid) == self.root_attributes)
++
++    @staticmethod
++    def identity_of(info: os.stat_result) -> tuple[int, ...]:
++        return (
++            info.st_dev,
++            info.st_ino,
++            info.st_mode,
++            info.st_uid,
++            info.st_gid,
++            info.st_nlink,
++            info.st_size,
++            info.st_mtime_ns,
++            info.st_ctime_ns,
++        )
++
++    def _walk(
++        self, directory: int, prefix: str = "", check: Callable[[], None] | None = None
++    ) -> dict[str, tuple[tuple[int, ...], str | None]]:
++        result: dict[str, tuple[tuple[int, ...], str | None]] = {}
++        for name in sorted(os.listdir(directory)):
++            if check is not None:
++                check()
++            require(name not in {"", ".", ".."} and "/" not in name)
++            relative = prefix + name
++            before = os.stat(name, dir_fd=directory, follow_symlinks=False)
++            identity = self.identity_of(before)
++            digest: str | None = None
++            if stat.S_ISDIR(before.st_mode):
++                fd = os.open(
++                    name,
++                    os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
++                    dir_fd=directory,
++                )
++                try:
++                    require(self.identity_of(os.fstat(fd)) == identity)
++                    result.update(self._walk(fd, relative + "/", check))
++                finally:
++                    os.close(fd)
++            elif stat.S_ISREG(before.st_mode):
++                require(before.st_nlink == 1 and before.st_size <= ROLE_ARTIFACT_LIMIT)
++                fd = os.open(
++                    name,
++                    os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC,
++                    dir_fd=directory,
++                )
++                try:
++                    require(self.identity_of(os.fstat(fd)) == identity)
++                    checksum = hashlib.sha256()
++                    while block := os.read(fd, 65536):
++                        if check is not None:
++                            check()
++                        checksum.update(block)
++                    require(self.identity_of(os.fstat(fd)) == identity)
++                    digest = checksum.hexdigest()
++                finally:
++                    os.close(fd)
++            elif stat.S_ISLNK(before.st_mode):
++                require(before.st_nlink == 1)
++                digest = os.readlink(name, dir_fd=directory)
++            else:
++                raise ControlError("SBOX_ROLE_UNEXPECTED_PREFIX_ENTRY")
++            require(
++                self.identity_of(os.stat(name, dir_fd=directory, follow_symlinks=False)) == identity
++            )
++            result[relative] = (identity, digest)
++            require(len(result) <= ROLE_FILE_COUNT_LIMIT)
++        return result
++
++    def seal(self, check: Callable[[], None] | None = None) -> None:
++        """Only after the closed, trusted owning installer/Role child has been reaped."""
++        self.check_root()
++        require(self.entries is None)
++        self.entries = self._walk(self.fd, check=check)
++        info = os.fstat(self.fd)
++        self.root_attributes = (info.st_mode, info.st_uid, info.st_gid)
++
++    def remove(self, check: Callable[[], None] | None = None) -> None:
++        """Precheck the whole census; a foreign replacement/entry is left untouched."""
++        self.check_root()
++        entries = self.entries
++        if entries is None:
++            raise ControlError("SBOX_ROLE_PREFIX_NOT_SEALED")
++        require(self._walk(self.fd, check=check) == entries)
++        for relative in sorted(entries, key=lambda value: (-value.count("/"), value)):
++            if check is not None:
++                check()
++            parts = relative.split("/")
++            parent = os.dup(self.fd)
++            try:
++                for part in parts[:-1]:
++                    child = os.open(
++                        part,
++                        os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
++                        dir_fd=parent,
++                    )
++                    os.close(parent)
++                    parent = child
++                expected = entries[relative][0]
++                actual = self.identity_of(os.stat(parts[-1], dir_fd=parent, follow_symlinks=False))
++                # Removing our children changes directory timestamps/link counts.
++                if stat.S_ISDIR(expected[2]):
++                    require(actual[:5] == expected[:5])
++                    os.rmdir(parts[-1], dir_fd=parent)
++                else:
++                    require(actual == expected)
++                    os.unlink(parts[-1], dir_fd=parent)
++                os.fsync(parent)
++            finally:
++                os.close(parent)
++        self.check_root()
++        os.rmdir(self.name, dir_fd=self.parent_fd)
++        os.fsync(self.parent_fd)
++        self.created = False
++
++    def close(self) -> None:
++        failure: OSError | None = None
++        for field in ("fd", "parent_fd"):
++            fd = getattr(self, field)
++            setattr(self, field, -1)  # Never retry an ambiguous numeric close.
++            if fd >= 0:
++                try:
++                    os.close(fd)
++                except OSError as error:
++                    failure = failure or error
++        if failure is not None:
++            raise ControlError("SBOX_ROLE_PREFIX_FD_RETIREMENT_UNCONFIRMED") from failure
++
++
++ROLE_PREFIXES = (
++    "/usr/local/lib/trader-vps",
++    "/opt/wheels",
++    "/opt/bootstrap",
++    "/opt/sbox-bootstrap",
++    "/run/sbox-local",
++    "/run/trader-image-control",
++)
++
++
++def _role_close(fds: tuple[int, ...]) -> None:
++    failure: OSError | None = None
++    for fd in fds:
++        if fd >= 0:
++            try:
++                os.close(fd)
++            except OSError as error:
++                failure = failure or error
++    if failure is not None:
++        raise ControlError("SBOX_ROLE_FD_RETIREMENT_UNCONFIRMED") from failure
++
++
++def _role_parent(path: Path) -> int:
++    """Only fixed native Root parents; never create or follow an ancestor."""
++    require(str(path) in {"/usr/local/lib", "/opt", "/run"})
++    fds: list[int] = []
++    result = -1
++    try:
++        current = os.open("/", os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
++        fds.append(current)
++        for part in (None, *path.parts[1:]):
++            if part is not None:
++                child = os.open(
++                    part,
++                    os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
++                    dir_fd=current,
++                )
++                fds.append(child)
++                opened = os.fstat(child)
++                named = os.stat(part, dir_fd=current, follow_symlinks=False)
++                require((opened.st_dev, opened.st_ino) == (named.st_dev, named.st_ino))
++                current = child
++            meta = os.fstat(current)
++            require(stat.S_ISDIR(meta.st_mode) and (meta.st_uid, meta.st_gid) == (0, 0))
++            require(meta.st_mode & 0o022 == 0)
++        result = fds.pop()
++    finally:
++        try:
++            _role_close(tuple(reversed(fds)))
++        except ControlError:
++            if result >= 0:
++                _role_close((result,))
++            raise
++    return result
++
++
++def _role_write(parent: int, name: str, data: bytes, mode: int, timer: int) -> None:
++    """Closed caller-owned fresh destinations, full writes and native leaf identity."""
++    require(name not in {"", ".", ".."} and "/" not in name and "\\" not in name)
++    _role_active(timer)
++    fd = os.open(
++        name,
++        os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC,
++        mode,
++        dir_fd=parent,
++    )
++    try:
++        remaining = memoryview(data)
++        while remaining:
++            _role_active(timer)
++            written = os.write(fd, remaining)
++            require(written > 0)
++            remaining = remaining[written:]
++        os.fchmod(fd, mode)
++        os.fsync(fd)
++        actual = os.fstat(fd)
++        named = os.stat(name, dir_fd=parent, follow_symlinks=False)
++        require(_OwnedPrefix.identity_of(actual) == _OwnedPrefix.identity_of(named))
++        require(stat.S_ISREG(actual.st_mode) and actual.st_nlink == 1)
++        require((actual.st_uid, actual.st_gid, stat.S_IMODE(actual.st_mode)) == (0, 0, mode))
++        require(actual.st_size == len(data))
++    finally:
++        os.close(fd)
++
++
++class _RolePrefixes:
++    """Fresh fixed prefixes, with native parent/created identities held before children."""
++
++    def __init__(self) -> None:
++        self.parents: dict[Path, int] = {}
++        self.prefixes: dict[str, _OwnedPrefix] = {}
++        try:
++            for raw in ROLE_PREFIXES:
++                path = Path(raw)
++                if path.parent not in self.parents:
++                    self.parents[path.parent] = _role_parent(path.parent)
++                fd = self.parents[path.parent]
++                try:
++                    os.stat(path.name, dir_fd=fd, follow_symlinks=False)
++                except FileNotFoundError:
++                    pass
++                else:
++                    raise ControlError("SBOX_ROLE_FIXED_PREFIX_ALREADY_EXISTS")
++            # No prefix is created until ALL fixed destinations have passed preabsence.
++            for raw in ROLE_PREFIXES:
++                path = Path(raw)
++                self.prefixes[raw] = _OwnedPrefix(self.parents[path.parent], path.name)
++        except BaseException:
++            self.close()
++            raise
++
++    def check_parents(self) -> None:
++        for path, fd in self.parents.items():
++            actual = os.fstat(fd)
++            named = path.lstat()
++            require(stat.S_ISDIR(named.st_mode))
++            require((actual.st_dev, actual.st_ino) == (named.st_dev, named.st_ino))
++            require((actual.st_uid, actual.st_gid) == (0, 0) and actual.st_mode & 0o022 == 0)
++
++    def create(self, timer: int, created: Callable[[str, _OwnedPrefix], None]) -> None:
++        self.check_parents()
++        for raw, prefix in self.prefixes.items():
++            _role_active(timer)
++            prefix.create()
++            created(raw, prefix)
++            if raw == "/run/sbox-local":
++                # Actual fixture preparation; product mkdir/chown branch is NOT ARM-qualified.
++                os.fchown(prefix.fd, 1010, 1010)
++                os.fchmod(prefix.fd, 0o700)
++            else:
++                os.fchmod(prefix.fd, 0o700 if raw.startswith("/run/") else 0o755)
++            actual = os.fstat(prefix.fd)
++            prefix.root_attributes = (actual.st_mode, actual.st_uid, actual.st_gid)
++            prefix.check_root()
++
++    def close(self) -> None:
++        failure: OSError | ControlError | None = None
++        for prefix in self.prefixes.values():
++            try:
++                prefix.close()
++            except (OSError, ControlError) as error:
++                failure = failure or error
++        closing = tuple(self.parents.values())
++        self.parents.clear()  # Never retry numeric FDs after ambiguous close failure.
++        try:
++            _role_close(closing)
++        except ControlError as error:
++            failure = failure or error
++        if failure is not None:
++            raise ControlError("SBOX_ROLE_PREFIX_FD_RETIREMENT_UNCONFIRMED") from failure
++
++
++class _RoleChildren:
++    """Exclusive single-thread control process, owning only descendants it starts.
++
++    Native waitpid proves every signalled PID is still this process's unreaped
++    child. Subreaping exposes escaped descendant sessions without group guesses.
++    Unavailable census or unfinished retirement is an explicit refusal.
++    """
++
++    def __init__(self) -> None:
++        require(sys.platform == "linux")
++        self.pid = os.getpid()
++        self.previous = ctypes.c_int()
++        self.enabled = False
++        self.libc = ctypes.CDLL(None, use_errno=True)
++        require(self.libc.prctl(37, ctypes.byref(self.previous), 0, 0, 0) == 0)
++        require({path.name for path in Path("/proc/self/task").iterdir()} == {str(self.pid)})
++        require(not self.children())
++        require(self.libc.prctl(36, 1, 0, 0, 0) == 0)
++        self.enabled = True
++
++    def children(self) -> set[int]:
++        require(os.getpid() == self.pid)
++        raw = Path(f"/proc/self/task/{self.pid}/children").read_text(encoding="ascii")
++        words = raw.split()
++        require(all(word.isascii() and word.isdecimal() and int(word) > 0 for word in words))
++        require(len(words) == len(set(words)))
++        return {int(word) for word in words}
++
++    def _signal_children(self) -> tuple[bool, OSError | ControlError | None]:
++        live = False
++        failure: OSError | ControlError | None = None
++        for pid in self.children():
++            try:
++                found, _ = os.waitpid(pid, os.WNOHANG)
++                if found == 0:
++                    # The unreaped child PID cannot be reused between these calls.
++                    os.kill(pid, signal.SIGKILL)
++                    live = True
++                else:
++                    require(found == pid)
++            except ProcessLookupError:
++                live = True  # Still-owned exited children must be reaped next turn.
++            except (OSError, ControlError) as error:
++                failure = failure or error
++        return live, failure
++
++    def retire(self, timer: int) -> None:
++        """Always reap direct children; killing their parents adopts deeper descendants."""
++        require(self.enabled and os.getpid() == self.pid)
++        failure: OSError | ControlError | None = None
++        while True:
++            live, observed_failure = self._signal_children()
++            failure = failure or observed_failure
++            try:
++                result = os.waitid(os.P_ALL, 0, os.WEXITED | os.WNOHANG | os.WNOWAIT)
++            except ChildProcessError:
++                require(not self.children())
++                break
++            if result is not None:
++                found, _ = os.waitpid(result.si_pid, os.WNOHANG)
++                require(found == result.si_pid)
++                continue
++            # Never consume expiration, renew the operation, or wait without a bound.
++            if timer < 0 or select.select([timer], [], [], 0)[0]:
++                raise ControlError("SBOX_ROLE_CHILD_RETIREMENT_UNCONFIRMED") from failure
++            if not live:
++                require(bool(self.children()))
++        if failure is not None:
++            raise ControlError("SBOX_ROLE_CHILD_RETIREMENT_UNCONFIRMED") from failure
++        require(self.libc.prctl(36, self.previous.value, 0, 0, 0) == 0)
++        self.enabled = False
++
++
++def _role_active(timer: int) -> None:
++    if select.select([timer], [], [], 0)[0]:
++        raise ControlError("SBOX_ROLE_DEADLINE_EXPIRED")
++
++
++def _role_source_data(path: Path) -> bytes:
++    fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC)
++    try:
++        before = os.fstat(fd)
++        require(stat.S_ISREG(before.st_mode) and (before.st_uid, before.st_gid) == (0, 0))
++        require(before.st_nlink == 1 and before.st_mode & 0o022 == 0)
++        require(before.st_size <= ROLE_ARTIFACT_LIMIT)
++        chunks: list[bytes] = []
++        size = 0
++        while chunk := os.read(fd, 65536):
++            size += len(chunk)
++            require(size <= before.st_size)
++            chunks.append(chunk)
++        require(size == before.st_size)
++        require(_OwnedPrefix.identity_of(before) == _OwnedPrefix.identity_of(os.fstat(fd)))
++        require(_OwnedPrefix.identity_of(before) == _OwnedPrefix.identity_of(path.lstat()))
++        return b"".join(chunks)
++    finally:
++        os.close(fd)
++
++
++def _role_source_census(work: Path, document: dict[str, Any], timer: int) -> dict[str, bytes]:
++    found: dict[str, bytes] = {}
++    expected = document["source_files"]
++    for directory, subdirectories, files in work.walk(follow_symlinks=False):
++        _role_active(timer)
++        meta = directory.lstat()
++        require(stat.S_ISDIR(meta.st_mode) and (meta.st_uid, meta.st_gid) == (0, 0))
++        require(meta.st_mode & 0o022 == 0)
++        for name in subdirectories:
++            require(not (directory / name).is_symlink())
++        for name in files:
++            _role_active(timer)
++            path = directory / name
++            relative = path.relative_to(work).as_posix()
++            require(relative in expected)
++            data = _role_source_data(path)
++            require(hashlib.sha256(data).hexdigest() == expected[relative])
++            found[relative] = data
++    require(set(found) == set(expected))
++    return found
++
++
++def _role_package_census(source: dict[str, bytes], artifacts: dict[str, bytes]) -> int:
++    census = json.loads(artifacts["source.json"])
++    require(
++        type(census) is dict and set(census) == {"format", "files", "source_files", "source_bytes"}
++    )
++    require(census["format"] == "trader.sbox-bootstrap-source.v1")
++    actual = {
++        name.removeprefix("src/"): {"sha256": hashlib.sha256(data).hexdigest(), "size": len(data)}
++        for name, data in source.items()
++        if name.startswith("src/trader_safebox/")
++    }
++    require(type(census["files"]) is dict)
++    for name, row in census["files"].items():
++        require(type(name) is str and type(row) is dict and set(row) == {"sha256", "size"})
++        require(type(row["size"]) is int and row["size"] >= 0 and _role_hex(row["sha256"]))
++    require(census["files"] == actual and type(census["source_files"]) is int)
++    require(census["source_files"] == len(actual) and type(census["source_bytes"]) is int)
++    require(
++        census["source_bytes"]
++        == sum(len(data) for name, data in source.items() if name.startswith("src/trader_safebox/"))
++    )
++    require(artifacts["safebox.lock"] == source["deps/locks/safebox.lock"])
++    for name, data in artifacts.items():
++        if name.endswith(".whl") and not name.startswith("trader_safebox_bootstrap-"):
++            require(hashlib.sha256(data).hexdigest().encode("ascii") in artifacts["safebox.lock"])
++    return len(actual)
++
++
++def _role_directory_entries(fd: int) -> list[str]:
++    """Enumerate the held native directory, without resolving its possibly replaced path."""
++    require(stat.S_ISDIR(os.fstat(fd).st_mode))
++    return sorted(os.listdir(fd))
++
++
++def _role_retire_prefixes(prefixes: _RolePrefixes, owner: _RoleChildren, timer: int) -> list[str]:
++    require(not owner.enabled and not owner.children())
++    try:
++        os.waitid(os.P_ALL, 0, os.WEXITED | os.WNOHANG | os.WNOWAIT)
++    except ChildProcessError:
++        pass
++    else:
++        raise ControlError("SBOX_ROLE_CHILD_RETIREMENT_UNCONFIRMED")
++    prefixes.check_parents()
++    failure: OSError | ControlError | None = None
++    removed: list[str] = []
++    for raw, prefix in reversed(list(prefixes.prefixes.items())):
++        if not prefix.created:
++            continue
++        try:
++            # Runtime is writable only by the owned 1010 Role child. Unexpected entries
++            # are retained, never adopted into a broad recursive cleanup.
++            if raw == "/run/sbox-local":
++                names = _role_directory_entries(prefix.fd)
++                require(set(names) <= {".root-maintenance.lock", "status.json"})
++                if prefix.root_attributes is None:
++                    require(not names)
++                    native = os.fstat(prefix.fd)
++                    require(
++                        (native.st_uid, native.st_gid, stat.S_IMODE(native.st_mode))
++                        in {(0, 0, 0o700), (ROLE_UID, ROLE_UID, 0o700)}
++                    )
++                for name in names:
++                    meta = os.stat(name, dir_fd=prefix.fd, follow_symlinks=False)
++                    require(stat.S_ISREG(meta.st_mode) and meta.st_nlink == 1)
++                    require((meta.st_uid, meta.st_gid) == (1010, 1010))
++                    require(
++                        stat.S_IMODE(meta.st_mode) == (0o600 if name.startswith(".") else 0o644)
++                    )
++            prefix.seal(lambda: _role_active(timer))
++            prefix.remove(lambda: _role_active(timer))
++            removed.append(raw)
++        except (OSError, ControlError) as error:
++            failure = failure or error
++    if failure is not None:
++        raise ControlError("SBOX_ROLE_PREFIX_RETIREMENT_UNCONFIRMED") from failure
++    return removed
++
++
++def _role_environment(base: Path) -> dict[str, str]:
++    return {
++        "PATH": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
++        "HOME": "/",
++        "LANG": "C.UTF-8",
++        "TMPDIR": str(base / "tmp"),
++    }
++
++
++def _role_execute(argv: tuple[str, ...], base: Path, timer: int) -> int:
++    """Only fixed internal installers/probe use this, under the exclusive native owner."""
++    require(not select.select([timer], [], [], 0)[0])
++    pid = os.fork()
++    if pid == 0:
++        code = 1
++        try:
++            os.close(timer)
++            null = os.open("/dev/null", os.O_RDONLY | os.O_CLOEXEC)
++            os.dup2(null, 0, inheritable=True)
++            os.set_inheritable(0, True)  # noqa: FBT003 - native positional-only flag
++            if null != 0:
++                os.close(null)
++            os.execve(argv[0], argv, _role_environment(base))  # noqa: S606 - fixed internal installer/probe
++        finally:
++            os._exit(code)
++    status = _wait(pid, timer)
++    require(status == 0)
++    return status
++
++
++def _role_copy_cohort(
++    source: dict[str, bytes], prefixes: _RolePrefixes, artifacts: dict[str, bytes], timer: int
++) -> None:
++    prefixes.check_parents()
++    library = prefixes.prefixes["/usr/local/lib/trader-vps"]
++    for name, mode in ROLE_LIBRARY_MODES.items():
++        _role_write(library.fd, name, source["deploy/router/" + name], mode, timer)
++    wheels = prefixes.prefixes["/opt/wheels"]
++    os.mkdir("safebox", mode=0o755, dir_fd=wheels.fd)
++    fd = os.open(
++        "safebox",
++        os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
++        dir_fd=wheels.fd,
++    )
++    try:
++        for name in sorted(ROLE_PAYLOAD_NAMES):
++            if name.endswith(".whl") and not name.startswith("trader_safebox_bootstrap-"):
++                _role_write(fd, name, artifacts[name], 0o444, timer)
++    finally:
++        os.close(fd)
++    _role_write(wheels.fd, "safebox.lock", artifacts["safebox.lock"], 0o444, timer)
++    _role_write(
++        prefixes.prefixes["/opt/bootstrap"].fd,
++        "trader_safebox_bootstrap-0-py3-none-any.whl",
++        artifacts["trader_safebox_bootstrap-0-py3-none-any.whl"],
++        0o444,
++        timer,
++    )
++    _role_write(
++        prefixes.prefixes["/opt/sbox-bootstrap"].fd,
++        "source.json",
++        artifacts["source.json"],
++        0o444,
++        timer,
++    )
++
++
++def _role_readonly(prefix: _OwnedPrefix, timer: int) -> None:
++    prefix.check_root()
++    # The installer is reaped before this fixed, fresh tree is traversed.
++    root = Path("/opt/sbox-bootstrap")
++    for directory, subdirectories, files in root.walk(follow_symlinks=False):
++        for name in files:
++            _role_active(timer)
++            path = directory / name
++            if not path.is_symlink():
++                require(stat.S_ISREG(path.lstat().st_mode))
++                path.chmod(0o444)
++        for name in subdirectories:
++            _role_active(timer)
++            path = directory / name
++            if not path.is_symlink():
++                require(stat.S_ISDIR(path.lstat().st_mode))
++                path.chmod(0o555)
++    for program in (root / "venv/bin").glob("python*"):
++        _role_active(timer)
++        actual = program.lstat()
++        require(stat.S_ISREG(actual.st_mode) and actual.st_nlink == 1)
++        program.chmod(0o555)  # Same executable cohort as the actual Docker RUN instruction.
++    os.fchmod(prefix.fd, 0o555)
++    actual = os.fstat(prefix.fd)
++    prefix.root_attributes = (actual.st_mode, actual.st_uid, actual.st_gid)
++    prefix.check_root()
++
++
++def _role_install(base: Path, prefixes: _RolePrefixes, timer: int) -> None:
++    """Trusted stdlib ensurepip tool; fixed offline target commands, no account mutation."""
++    tool = base / "tool-venv"
++    require(not tool.exists() and not tool.is_symlink())
++    _role_execute((sys.executable, "-I", "-B", "-m", "venv", "--copies", str(tool)), base, timer)
++    target = "/opt/sbox-bootstrap/venv"
++    _role_execute(
++        (sys.executable, "-I", "-B", "-m", "venv", "--copies", "--without-pip", target),
++        base,
++        timer,
++    )
++    pip = (
++        str(tool / "bin/python"),
++        "-I",
++        "-B",
++        "-m",
++        "pip",
++        "--isolated",
++        "--disable-pip-version-check",
++        "--no-input",
++        "--python",
++        target,
++    )
++    _role_execute(
++        (
++            *pip,
++            "install",
++            "--no-index",
++            "--no-deps",
++            "--no-compile",
++            "--no-cache-dir",
++            "--require-hashes",
++            "--find-links=/opt/wheels/safebox",
++            "-r",
++            "/opt/wheels/safebox.lock",
++        ),
++        base,
++        timer,
++    )
++    _role_execute(
++        (
++            *pip,
++            "install",
++            "--no-index",
++            "--no-deps",
++            "--no-compile",
++            "--no-cache-dir",
++            "/opt/bootstrap/trader_safebox_bootstrap-0-py3-none-any.whl",
++        ),
++        base,
++        timer,
++    )
++    _role_readonly(prefixes.prefixes["/opt/sbox-bootstrap"], timer)
++    probe = (
++        "import importlib,pathlib; "
++        "root=pathlib.Path('/opt/sbox-bootstrap/venv/lib/python3.14/site-packages'); "
++        "names=('cffi','_cffi_backend','cryptography.hazmat.bindings._rust',"
++        "'pycparser','websockets'); "
++        "modules=[importlib.import_module(name) for name in names]; "
++        "assert all(pathlib.Path(module.__file__).resolve().is_relative_to(root) "
++        "for module in modules)"
++    )
++    _role_execute((target + "/bin/python", "-I", "-B", "-c", probe), base, timer)
++
++
++def _role_oracle(work: Path, timer: int) -> None:
++    """Execute exactly the two source-pinned original stdlib native oracle functions."""
++    _role_active(timer)
++    path = work / "tests/unit/deploy/test_safebox_role.py"
++    tree = ast.parse(path.read_text(encoding="utf-8"))
++    names = {"kernel", "_root_sbox_role"}
++    nodes = [node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name in names]
++    require(len(nodes) == len(names) and all(not node.decorator_list for node in nodes))
++    native = next(node for node in nodes if node.name == "_root_sbox_role")
++    require(
++        len([node for node in ast.walk(native) if isinstance(node, ast.Assert)])
++        == ROLE_NATIVE_ASSERTIONS
++    )
++    module = ast.Module(body=list[ast.stmt](nodes), type_ignores=[])
++    require(
++        hashlib.sha256(ast.dump(module, include_attributes=False).encode("utf-8")).hexdigest()
++        == ROLE_ORACLE_AST_SHA256
++    )
++    code = compile(module, str(path), "exec", flags=__future__.annotations.compiler_flag)
++    namespace: dict[str, Any] = {
++        "__builtins__": __builtins__,
++        "ROOT": work,
++        "Path": Path,
++        "sys": sys,
++        "os": os,
++        "signal": signal,
++        "socket": socket,
++        "struct": struct,
++        "json": json,
++        "importlib": importlib,
++        "Event": Event,
++        "subprocess": subprocess,
++    }
++    # Fixed captured code only; neither a caller source/module nor a Root pytest entry.
++    exec(code, namespace)  # noqa: S102 - exact two original source-pinned oracle functions
++    pid = os.fork()
++    if pid == 0:
++        status = 1
++        try:
++            os.close(timer)
++            namespace["_root_sbox_role"]()
++            sys.stdout.flush()
++            sys.stderr.flush()
++            status = 0
++        finally:
++            os._exit(status)
++    require(_wait(pid, timer) == 0)
++
++
++class _RoleSignals:
++    """Only this closed control owns these handlers; cancellation cannot interrupt retirement."""
++
++    def __init__(self) -> None:
++        self.interrupted = False
++        self.retiring = False
++        self.previous = {
++            number: signal.getsignal(number) for number in (signal.SIGTERM, signal.SIGINT)
++        }
++        try:
++            for number in self.previous:
++                signal.signal(number, self.interrupt)
++        except BaseException:
++            self.close()
++            raise
++
++    def interrupt(self, _number: int, _frame: object) -> None:
++        self.interrupted = True
++        if not self.retiring:
++            raise ControlError("SBOX_ROLE_CONTROL_INTERRUPTED")
++
++    def close(self) -> None:
++        failure: OSError | ValueError | None = None
++        for number in tuple(self.previous):
++            previous = self.previous.pop(number)
++            try:
++                signal.signal(number, previous)
++            except (OSError, ValueError) as error:
++                failure = failure or error
++        if failure is not None:
++            raise ControlError("SBOX_ROLE_HANDLER_RETIREMENT_UNCONFIRMED") from failure
++
++
++def _role_uid_preabsence() -> None:
++    """No pre-existing UID1010 process may write into the newly handed-off runtime."""
++    for path in Path("/proc").iterdir():
++        if not path.name.isdecimal():
++            continue
++        try:
++            lines = (path / "status").read_text(encoding="ascii").splitlines()
++        except FileNotFoundError:
++            continue  # A native process exited; no inferred owner or numeric kill.
++        rows = [line.split()[1:] for line in lines if line.startswith("Uid:")]
++        require(len(rows) == 1 and len(rows[0]) == PROC_UID_FIELDS)
++        require(all(word.isdecimal() for word in rows[0]))
++        require(ROLE_UID not in {int(word) for word in rows[0]})
++
++
++def _role_retirement_record(
++    prefixes: _RolePrefixes | None,
++    directory: int,
++    timer: int,
++) -> OSError | ControlError | None:
++    if prefixes is None or directory < 0 or timer < 0:
++        return None
++    facts = {
++        raw: {"created": prefix.created, "identity": prefix.identity}
++        for raw, prefix in prefixes.prefixes.items()
++    }
++    try:
++        raw = json.dumps(
++            {"format": "linux-gate.role-retirement.v1", "prefixes": facts},
++            sort_keys=True,
++            separators=(",", ":"),
++        ).encode("ascii")
++        _role_write(directory, "retirement.json", raw, 0o444, timer)
++    except (OSError, ControlError) as error:
++        return error  # Never bypass descendant/FD retirement because evidence writing failed.
++    return None
++
++
++def _role_cleanup(
++    prefixes: _RolePrefixes | None,
++    owner: _RoleChildren | None,
++    descriptors: tuple[int, ...],
++) -> list[str]:
++    cleanup = -1
++    failure: OSError | ControlError | None = None
++    removed: list[str] = []
++    try:
++        try:
++            cleanup = _timer(2)  # ONE containment timer, shared across all owned retirement.
++        except OSError as error:
++            failure = error
++        evidence_error = _role_retirement_record(prefixes, descriptors[-1], cleanup)
++        failure = failure or evidence_error
++        if owner is not None:
++            try:
++                owner.retire(cleanup)
++            except (OSError, ControlError) as error:
++                failure = failure or error
++        if prefixes is not None and owner is not None and not owner.enabled and cleanup >= 0:
++            try:
++                removed = _role_retire_prefixes(prefixes, owner, cleanup)
++            except (OSError, ControlError) as error:
++                failure = failure or error
++    finally:
++        if prefixes is not None:
++            try:
++                prefixes.close()
++            except (OSError, ControlError) as error:
++                failure = failure or error
++        try:
++            _role_close((*descriptors, cleanup))
++        except (OSError, ControlError) as error:
++            failure = failure or error
++    if failure is not None:
++        raise ControlError("SBOX_ROLE_CLEANUP_UNCONFIRMED") from failure
++    return removed
++
++
++def run_installed_role() -> dict[str, Any]:  # noqa: PLR0915 - one admitted resource lifecycle, independent retirement in finally
++    """Governed installed ARM maintenance component; activation/final IMAGE stay OPEN."""
++    require(sys.platform == "linux" and os.getresuid() == (0, 0, 0))
++    require(os.getresgid() == (0, 0, 0) and os.getpid() > 0)
++    require(sys.version_info[:3] == (3, 14, 8) and os.uname().machine == "aarch64")
++    timer = 3  # Only the protected initial system-Python bootstrap hands this fixed FD over.
++    require(str(Path("/proc/self/fd/3").readlink()) == "anon_inode:[timerfd]")
++    _role_active(timer)
++    work = Path(__file__).resolve().parent.parent
++    base = work.parent.parent
++    require(base.parent == Path("/scratch/linux-gate-installed-role"))
++    require(work == base / "source/work")
++    require(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}--role-[0-9a-f]{32}", base.name))
++    directory = payload = -1
++    prefixes: _RolePrefixes | None = None
++    owner: _RoleChildren | None = None
++    source: dict[str, bytes] = {}
++    document: dict[str, Any] = {}
++    package_files = 0
++    signals = _RoleSignals()
++    try:
++        directory = os.open(base, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
++        meta = os.fstat(directory)
++        require((meta.st_uid, meta.st_gid, stat.S_IMODE(meta.st_mode)) == (0, 0, 0o700))
++        require((meta.st_dev, meta.st_ino) == (base.lstat().st_dev, base.lstat().st_ino))
++        document = role_payload_document(
++            _role_file_bytes(directory, "role-payload.json", ROLE_MANIFEST_LIMIT)
++        )
++        payload = os.open(
++            "payload",
++            os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
++            dir_fd=directory,
++        )
++        info = os.fstat(payload)
++        require((info.st_uid, info.st_gid, stat.S_IMODE(info.st_mode)) == (0, 0, 0o700))
++        require(set(_role_directory_entries(payload)) == ROLE_PAYLOAD_NAMES)
++        artifacts = {
++            name: _role_file_bytes(payload, name, ROLE_ARTIFACT_LIMIT)
++            for name in sorted(ROLE_PAYLOAD_NAMES)
++        }
++        for name, data in artifacts.items():
++            row = document["artifacts"][name]
++            require(len(data) == row["size"] and hashlib.sha256(data).hexdigest() == row["sha256"])
++        source = _role_source_census(work, document, timer)
++        package_files = _role_package_census(source, artifacts)
++        _role_uid_preabsence()
++        owner = _RoleChildren()
++        prefixes = _RolePrefixes()
++
++        def record_created(raw: str, prefix: _OwnedPrefix) -> None:
++            facts = json.dumps(
++                {
++                    "format": "linux-gate.role-created-prefix.v1",
++                    "path": raw,
++                    "identity": prefix.identity,
++                },
++                sort_keys=True,
++                separators=(",", ":"),
++            ).encode("ascii")
++            _role_write(directory, f"prefix-{ROLE_PREFIXES.index(raw)}.json", facts, 0o444, timer)
++
++        prefixes.create(timer, record_created)
++        # Every prefix inode is owned before any installer or Role child is started.
++        identities = {
++            raw: {"dev": prefix.identity[0], "ino": prefix.identity[1]}
++            for raw, prefix in prefixes.prefixes.items()
++            if prefix.identity is not None
++        }
++        require(len(identities) == len(ROLE_PREFIXES))
++        encoded = json.dumps(
++            {"format": "linux-gate.role-prefix-ownership.v1", "prefixes": identities},
++            sort_keys=True,
++            separators=(",", ":"),
++        ).encode("ascii")
++        _role_write(directory, "prefixes.json", encoded, 0o444, timer)
++        os.mkdir("tmp", mode=0o700, dir_fd=directory)
++        _role_copy_cohort(source, prefixes, artifacts, timer)
++        _role_install(base, prefixes, timer)
++        prefixes.check_parents()
++        _role_oracle(work, timer)
++        require(_role_source_census(work, document, timer) == source)
++        for name, data in artifacts.items():
++            _role_active(timer)
++            require(_role_file_bytes(payload, name, ROLE_ARTIFACT_LIMIT) == data)
++        canonical = json.dumps(
++            document,
++            sort_keys=True,
++            separators=(",", ":"),
++            ensure_ascii=True,
++        ).encode("ascii")
++        require(_role_file_bytes(directory, "role-payload.json", ROLE_MANIFEST_LIMIT) == canonical)
++        require(_OwnedPrefix.identity_of(os.fstat(payload)) == _OwnedPrefix.identity_of(info))
++        require(
++            _OwnedPrefix.identity_of(os.stat("payload", dir_fd=directory, follow_symlinks=False))
++            == _OwnedPrefix.identity_of(info)
++        )
++    finally:
++        signals.retiring = True
++        try:
++            removed = _role_cleanup(prefixes, owner, (payload, directory))
++        finally:
++            signals.close()
++    require(not signals.interrupted)
++    _role_active(timer)  # Original operation expiry wins even after known physical cleanup.
++    return {
++        "format": ROLE_FORMAT,
++        "case": ROLE_CASE,
++        "root_uid": list(os.getresuid()),
++        "root_gid": list(os.getresgid()),
++        "root_pid": os.getpid(),
++        "machine": os.uname().machine,
++        "python_version": ".".join(str(value) for value in sys.version_info[:3]),
++        "source_head": document["head"],
++        "source_sha256": document["source_sha256"],
++        "source_files": len(source),
++        "package_files": package_files,
++        "payload_files": len(ROLE_PAYLOAD_NAMES),
++        "oracle_ast_sha256": ROLE_ORACLE_AST_SHA256,
++        "oracle_assertions": ROLE_NATIVE_ASSERTIONS,
++        "oracle_wait_status": 0,
++        "source_before_after_held": True,
++        "cleanup": "COMPLETE",
++        "removed_prefixes": removed,
++        "runtime_fixture_precreated": True,
++        "product_runtime_creation_accepted": False,
++        "slot_or_initialization_accepted": False,
++        "final_arm_image_accepted": False,
++    }
++
++
+ def _child(read_fd: int, report_fd: int) -> None:
+     """Only a fork of this fixed control enters here; neither FD comes from a caller."""
+     fifo = os.dup(read_fd)
+diff --git a/tests/unit/scaffold/test_linux_gate_router.py b/tests/unit/scaffold/test_linux_gate_router.py
+index 4cce46b08..f95d44ad2 100644
+--- a/tests/unit/scaffold/test_linux_gate_router.py
++++ b/tests/unit/scaffold/test_linux_gate_router.py
+@@ -12,7 +12,9 @@ broker of each part (as in a Docker leg), the strict judging of the reports and
+ arm64 path remains.
+ """
+ 
++import ast
+ import gzip
++import hashlib
+ import io
+ import itertools
+ import json
+@@ -1698,3 +1700,609 @@ def test_closed_root_job_preserves_outer_router_envelope_and_result_lifetime(
+     assert gate.root_control_findings(
+         result
+     )  # Successful DATA orchestration is not native evidence.
++
++
++@pytest.mark.parametrize("suffix", ["", "a" * 31, "A" * 32, "a" * 33, "../" + "a" * 32])
++def test_installed_role_run_names_are_closed(suffix: str) -> None:
++    with pytest.raises(UsageError):
++        gate.validate_root_role_run("L1--role-" + suffix)
++
++
++def test_dead_installed_role_record_never_adopts_or_purges_protected_result(
++    tmp_path: Path,
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    """DATA filesystem/lock mechanics: a released lock is not Root source authority."""
++    root_run = gate.validate_root_role_run("L1--role-" + "a" * 32)
++    # DATA seam: this same-UID fixture is not a native Root namespace qualification.
++    checked: list[str] = []
++
++    def absent(record: Mapping[str, Any]) -> bool:
++        checked.append(str(record.get("run", "")))
++        return False
++
++    monkeypatch.setattr(gate, "_root_role_uncertain", absent)
++    runs = tmp_path / "runs"
++    scratch = tmp_path / "scratch"
++    private = tmp_path / "private"
++    runs.mkdir()
++    protected = scratch / "linux-gate-installed-role" / root_run
++    protected.mkdir(parents=True)
++    result = protected / "result.json"
++    result.write_bytes(b"retained-result")
++    (runs / gate.ROUTER_LOCK_NAME).write_text(
++        json.dumps({"run": root_run, "pid": 2**22}), encoding="utf-8"
++    )
++    lock = RouterLock.acquire(runs, RUN)
++    try:
++        assert lock.stale == root_run
++        assert checked == [root_run]
++        assert not gate.remove_stale_run(runs, lock.stale, RUN)
++        assert gate.sweep_runs(runs, RUN) == []
++        assert result.read_bytes() == b"retained-result"
++    finally:
++        lock.release()
++    # The inner has released the shared lock, but the host has not fetched yet.
++    private.mkdir()
++    control = scratch / gate.ROUTER_CONTROL
++    control.mkdir()
++    assert gate.clean_scratch(runs, scratch, private, RUN) == [str(private), str(control)]
++    assert result.read_bytes() == b"retained-result"
++    assert not private.exists()
++    assert not control.exists()
++
++
++def test_live_installed_role_record_keeps_ordinary_queue_busy(tmp_path: Path) -> None:
++    root_run = gate.validate_root_role_run("L1--role-" + "b" * 32)
++    sleeper = _sleeper()
++    try:
++        start = gate.process_start(sleeper.pid)
++        assert start is not None
++        record = {"run": root_run, "pid": 2**22, "pgid": sleeper.pid, "leader_start": start}
++        (tmp_path / gate.ROUTER_LOCK_NAME).write_text(json.dumps(record), encoding="utf-8")
++        with pytest.raises(RouterBusyError) as caught:
++            RouterLock.acquire(tmp_path, RUN)
++        assert caught.value.holder["run"] == root_run
++    finally:
++        sleeper.kill()
++        sleeper.wait()
++
++
++def test_installed_role_staging_command_never_executes_uploaded_or_uid_cached_source() -> None:
++    import ast  # noqa: PLC0415 - source-only closed bootstrap contract
++
++    run = "L1--role-" + "c" * 32
++    argv = shlex.split(gate.root_role_mkrun_command(run))
++    assert argv[:5] == ["exec", gate.ROUTER_PYTHON, "-I", "-B", "-c"]
++    assert argv[5:] == [gate._ROOT_ROLE_MKRUN, run]
++    tree = ast.parse(argv[5])
++    imports = {
++        alias.name
++        for node in ast.walk(tree)
++        if isinstance(node, ast.Import)
++        for alias in node.names
++    }
++    assert imports == {"json", "os", "re", "stat", "sys"}
++    assert not any(
++        isinstance(node, (ast.ImportFrom, ast.FunctionDef, ast.ClassDef)) for node in ast.walk(tree)
++    )
++    strings = {
++        node.value
++        for node in ast.walk(tree)
++        if isinstance(node, ast.Constant) and isinstance(node.value, str)
++    }
++    assert "scratch" in strings
++    assert "linux-gate-installed-role" in strings
++    assert not any("/data/" in value or "execve" in value or "pip" in value for value in strings)
++    calls = {
++        node.func.attr
++        for node in ast.walk(tree)
++        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
++    }
++    assert {"open", "fstat", "stat", "mkdir", "fsync", "close"} <= calls
++    assert not ({"chown", "chmod", "unlink", "rmdir", "rmtree", "system", "execve"} & calls)
++    assert any(isinstance(node, ast.Try) and node.finalbody for node in ast.walk(tree))
++    assert "O_NOFOLLOW" in argv[5]
++    assert "ROOT_ROLE_STAGING_FD_RETIREMENT_UNCONFIRMED" in strings
++
++
++@pytest.mark.parametrize("run", ["../escape", RUN, "a--role-" + "c" * 32 + ";id"])
++def test_installed_role_staging_command_refuses_nonclosed_names(run: str) -> None:
++    with pytest.raises(UsageError):
++        gate.root_role_mkrun_command(run)
++
++
++def test_installed_role_initial_unpack_is_hash_bound_before_fixed_exec() -> None:
++    import ast  # noqa: PLC0415 - inspect, never execute, the Root bootstrap
++
++    run = "L1--role-" + "d" * 32
++    argv = shlex.split(gate.root_role_start_command(run, "e" * 64, 1, 2))
++    assert argv[:5] == ["exec", gate.ROUTER_PYTHON, "-I", "-B", "-c"]
++    assert argv[5:] == [gate._ROOT_ROLE_START, run, "e" * 64, "1", "2"]
++    tree = ast.parse(argv[5])
++    compile(tree, "<trusted-root-role-start>", "exec")
++    calls = [node for node in ast.walk(tree) if isinstance(node, ast.Call)]
++    attributed = {node.func.attr for node in calls if isinstance(node.func, ast.Attribute)}
++    assert {
++        "timerfd_create",
++        "timerfd_settime_ns",
++        "fstat",
++        "stat",
++        "fsync",
++        "execve",
++    } <= attributed
++    assert not ({"extract", "extractall", "chown", "rmtree", "system", "monotonic_ns"} & attributed)
++    arms = [
++        node
++        for node in calls
++        if isinstance(node.func, ast.Attribute) and node.func.attr == "timerfd_settime_ns"
++    ]
++    assert len(arms) == 1
++    assert {item.arg: ast.literal_eval(item.value) for item in arms[0].keywords} == {
++        "initial": 180000000000,
++        "interval": 0,
++    }
++    strings = {
++        node.value
++        for node in ast.walk(tree)
++        if isinstance(node, ast.Constant) and isinstance(node.value, str)
++    }
++    assert {"snapshot.tar.gz", "payload.tar.gz", "binding.json", "role-payload.json"} <= strings
++    assert "router-role-inner" in strings
++    assert not any("/data/test-venv" in item for item in strings)
++    assert "O_NOFOLLOW" in argv[5]
++    assert "sha256(source_pack).hexdigest()" in argv[5]
++    assert argv[5].index('unpack(parent, "source"') < argv[5].index("os.execve(")
++    assert argv[5].index('unpack(parent, "payload"') < argv[5].index("os.execve(")
++
++
++@pytest.mark.parametrize("digest", ["", "e" * 63, "E" * 64, "../" + "e" * 64])
++def test_installed_role_initial_unpack_refuses_nonhash_bindings(digest: str) -> None:
++    with pytest.raises(UsageError):
++        gate.root_role_start_command("L1--role-" + "d" * 32, digest, 1, 2)
++
++
++def test_installed_role_host_artifact_rejects_link_without_reading_target(tmp_path: Path) -> None:
++    target = tmp_path / "public-fixture"
++    target.write_bytes(b"public fixture bytes")
++    link = tmp_path / "artifact.whl"
++    link.symlink_to(target)
++    with pytest.raises(gate.InfraError, match="artifact identity refused"):
++        gate._role_host_artifact(link, 128)
++    assert target.read_bytes() == b"public fixture bytes"
++
++
++def test_installed_role_host_artifact_is_bounded_and_requires_one_native_link(
++    tmp_path: Path,
++) -> None:
++    path = tmp_path / "public-artifact.whl"
++    path.write_bytes(b"public")
++    assert gate._role_host_artifact(path, 6) == b"public"
++    with pytest.raises(gate.InfraError, match="artifact identity refused"):
++        gate._role_host_artifact(path, 5)
++    linked = tmp_path / "second-link"
++    os.link(path, linked)
++    with pytest.raises(gate.InfraError, match="artifact identity refused"):
++        gate._role_host_artifact(path, 6)
++    assert linked.read_bytes() == b"public"
++
++
++def test_installed_role_courier_reads_only_original_governed_pack_bytes(tmp_path: Path) -> None:
++    source = tmp_path / "source"
++    source.mkdir()
++    (source / "sample.py").write_bytes(b"public source\n")
++    pack = tmp_path / "source.tar.gz"
++    counts = gate.write_pack(source, ["sample.py"], pack, {"public": "DATA"})
++    found, rows = gate._role_pack_inputs(pack)
++    assert counts["files"] == 1
++    assert found == {"sample.py": b"public source\n"}
++    assert set(rows) == {"work/sample.py", "job.json"}
++    assert json.loads(rows["job.json"]) == {"public": "DATA", "files": 1}
++
++
++@pytest.mark.parametrize(
++    "name",
++    [
++        "../escape",
++        "/absolute",
++        "work/../escape",
++        "work/.env",
++        "work/account.key",
++        "work/bootstrap.toml",
++        "outside.py",
++        "work/.git/config",
++    ],
++)
++def test_installed_role_courier_refuses_non_governed_source_names(
++    tmp_path: Path, name: str
++) -> None:
++    pack = tmp_path / "source.tar.gz"
++    with tarfile.open(pack, "w:gz") as archive:
++        item = tarfile.TarInfo(name)
++        item.size = 1
++        archive.addfile(item, io.BytesIO(b"x"))
++    with pytest.raises(gate.InfraError):
++        gate._role_pack_inputs(pack)
++
++
++@pytest.mark.parametrize("kind", [tarfile.SYMTYPE, tarfile.LNKTYPE, tarfile.FIFOTYPE])
++def test_installed_role_courier_refuses_tar_links_and_special_entries(
++    tmp_path: Path, kind: bytes
++) -> None:
++    pack = tmp_path / "source.tar.gz"
++    with tarfile.open(pack, "w:gz") as archive:
++        item = tarfile.TarInfo("work/sample.py")
++        item.type = kind
++        if kind in {tarfile.SYMTYPE, tarfile.LNKTYPE}:
++            item.linkname = "outside"
++        archive.addfile(item)
++    with pytest.raises(gate.InfraError):
++        gate._role_pack_inputs(pack)
++
++
++def test_installed_role_courier_refuses_duplicate_source_rows(tmp_path: Path) -> None:
++    pack = tmp_path / "source.tar.gz"
++    with tarfile.open(pack, "w:gz") as archive:
++        for _ in range(2):
++            item = tarfile.TarInfo("work/sample.py")
++            item.size = 1
++            archive.addfile(item, io.BytesIO(b"x"))
++    with pytest.raises(gate.InfraError):
++        gate._role_pack_inputs(pack)
++
++
++def test_installed_role_uncertainty_lookup_never_opens_for_an_ordinary_record(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    def unexpected(*_args: object, **_kwargs: object) -> int:
++        raise AssertionError("ordinary record must not inspect the Root namespace")
++
++    monkeypatch.setattr("scripts.linux_gate.os.open", unexpected)
++    assert not gate._root_role_uncertain({"run": RUN})
++    assert not gate._root_role_uncertain({"run": "../escape"})
++    assert not gate._root_role_uncertain({"run": None})
++
++
++@pytest.mark.parametrize(
++    "fault", [PermissionError("DATA"), OSError("DATA"), gate.InfraError("DATA")]
++)
++def test_installed_role_uncertainty_never_converts_unreadable_ancestors_into_absence(
++    monkeypatch: pytest.MonkeyPatch,
++    fault: Exception,
++) -> None:
++    def unavailable(_run: str) -> None:
++        raise fault
++
++    monkeypatch.setattr(gate, "_RootRoleScope", unavailable)
++    assert gate._root_role_uncertain({"run": "L1--role-" + "d" * 32})
++
++
++def test_installed_role_uncertainty_keeps_a_free_lock_busy_with_an_actual_other_session(
++    tmp_path: Path,
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    """Actual own child/session; the private Root marker is a declared UNKNOWN DATA seam."""
++    sleeper = _sleeper()
++    run = gate.validate_root_role_run("L1--role-" + "e" * 32)
++    record = {"run": run, "pid": 2**22, "pgid": 2**22, "leader_start": 1}
++    raw = json.dumps(record).encode("ascii")
++    (tmp_path / gate.ROUTER_LOCK_NAME).write_bytes(raw)
++    checked: list[str] = []
++
++    def unknown(observed: Mapping[str, Any]) -> bool:
++        checked.append(str(observed["run"]))
++        return True
++
++    monkeypatch.setattr(gate, "_root_role_uncertain", unknown)
++    try:
++        assert os.getpgid(sleeper.pid) == sleeper.pid
++        assert not gate.group_alive(record)
++        with pytest.raises(RouterBusyError) as caught:
++            RouterLock.acquire(tmp_path, RUN)
++        assert caught.value.holder == record
++        assert checked == [run]
++        assert (tmp_path / gate.ROUTER_LOCK_NAME).read_bytes() == raw
++        assert sleeper.poll() is None
++    finally:
++        sleeper.kill()
++        sleeper.wait()
++
++
++def test_installed_role_marker_unlink_failure_preserves_actual_owned_data(
++    tmp_path: Path,
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    """Actual same-UID file/FD plus unlink-error DATA seam; not native Root authority."""
++    path = tmp_path / gate.ROOT_ROLE_FENCE
++    raw = b"public marker DATA"
++    path.write_bytes(raw)
++    parent = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
++    fd = os.open(path, os.O_RDWR | os.O_NOFOLLOW | os.O_CLOEXEC)
++    identity = gate._RootRoleFence.stat_identity(os.fstat(fd))
++    calls: list[str] = []
++
++    def refused(name: str, *, dir_fd: int) -> None:
++        assert name == gate.ROOT_ROLE_FENCE
++        assert dir_fd == parent
++        calls.append(name)
++        raise OSError("declared DATA unlink failure")
++
++    monkeypatch.setattr("scripts.linux_gate.os.unlink", refused)
++    try:
++        with pytest.raises(OSError, match="declared DATA unlink failure"):
++            gate._root_role_remove_marker(parent, fd, identity, raw)
++        assert calls == [gate.ROOT_ROLE_FENCE]
++        assert path.read_bytes() == raw
++        assert gate._RootRoleFence.stat_identity(os.fstat(fd)) == identity
++    finally:
++        os.close(fd)
++        os.close(parent)
++
++
++def test_installed_role_marker_replacement_is_not_unlinked(tmp_path: Path) -> None:
++    """The native old FD cannot authorize removal of a replacement inode."""
++    path = tmp_path / gate.ROOT_ROLE_FENCE
++    path.write_bytes(b"old DATA")
++    parent = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
++    fd = os.open(path, os.O_RDWR | os.O_NOFOLLOW | os.O_CLOEXEC)
++    identity = gate._RootRoleFence.stat_identity(os.fstat(fd))
++    path.rename(tmp_path / "retained-old")
++    path.write_bytes(b"foreign replacement DATA")
++    try:
++        with pytest.raises(gate.InfraError, match="changed before retirement"):
++            gate._root_role_remove_marker(parent, fd, identity, b"old DATA")
++        assert path.read_bytes() == b"foreign replacement DATA"
++        assert (tmp_path / "retained-old").read_bytes() == b"old DATA"
++    finally:
++        os.close(fd)
++        os.close(parent)
++
++
++def test_installed_role_cleanup_command_has_only_closed_native_identity_inputs() -> None:
++    """DATA command grammar only; this does not establish Root custody."""
++    run = "L1--role-" + "d" * 32
++    argv = shlex.split(gate.root_role_clean_command(run, 1, 2, "e" * 64))
++    assert argv[:5] == ["exec", gate.ROUTER_PYTHON, "-I", "-B", "-c"]
++    assert argv[5] == gate._ROOT_ROLE_CLEAN
++    assert argv[6:] == [run, "1", "2", "e" * 64]
++    compile(argv[5], "<closed-role-cleanup>", "exec")
++
++
++@pytest.mark.parametrize(("dev", "ino"), [(True, 2), (1, True), (-1, 2), (1, 0)])
++def test_installed_role_cleanup_refuses_non_native_creation_identity(dev: int, ino: int) -> None:
++    with pytest.raises(gate.UsageError, match="creation identity"):
++        gate.root_role_clean_command("L1--role-" + "d" * 32, dev, ino, "e" * 64)
++
++
++def test_installed_role_public_parser_does_not_offer_root_commands_or_paths() -> None:
++    args = gate._parser().parse_args(
++        ["router-pytest", "--leg", "A", "--root-control", "sbox-installed-role"]
++    )
++    job = gate._router_job_of(args)
++    assert job == gate.RouterJob("pytest", "A", (), "sbox-installed-role")
++    assert job.step == "root-control-sbox-installed-role"
++    with pytest.raises(gate.UsageError):
++        gate.RouterJob("pytest", "A", ("scripts/anything.py",), "sbox-installed-role")
++
++
++def test_installed_role_creation_reply_rejects_bool_alias_and_extra_authority() -> None:
++    run = "L1--role-" + "d" * 32
++    body = {"format": "linux-gate.role-staging.v1", "run": run, "dev": True, "ino": 2}
++    with pytest.raises(gate.InfraError):
++        gate._root_role_stage_reply(json.dumps(body), run)
++    body["dev"] = 1
++    body["approved"] = True
++    with pytest.raises(gate.InfraError):
++        gate._root_role_stage_reply(json.dumps(body), run)
++
++
++def test_installed_role_outer_dispatch_records_infra_without_accepting_a_pytest_leg(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    """DATA failure seam exercises the real outer dispatch and summary writer."""
++    directory = tmp_path / "result"
++    directory.mkdir()
++    monkeypatch.setattr(gate, "_root_role_cache", lambda: tmp_path)
++    monkeypatch.setattr(gate, "new_run_directory", lambda *_args: directory)
++    seen: list[str] = []
++
++    def failed(*_args: object) -> Any:
++        seen.append("installed")
++        raise gate.InfraError("DATA unavailable")
++
++    def ordinary(*_args: object) -> Any:
++        pytest.fail("new Root purpose reached the ordinary UID1000 runner")
++
++    monkeypatch.setattr(gate, "_router_role_run", failed)
++    monkeypatch.setattr(gate, "_router_run", ordinary)
++    link = cast("gate.RouterLink", object())
++    code = gate.router_main("L1", gate.RouterJob("pytest", "A", (), "sbox-installed-role"), link)
++    summary = json.loads((directory / "summary.json").read_text(encoding="utf-8"))
++    assert code == gate.EXIT_INFRA
++    assert seen == ["installed"]
++    assert summary == {
++        "verdict": "INFRA",
++        "qualification": "UNQUALIFIED",
++        "error_class": "InfraError",
++        "native_case": "sbox-installed-role",
++        "pytest_leg_accepted": False,
++        "phase_accepted": False,
++    }
++
++
++def test_installed_role_final_retirement_attempts_all_independent_resources(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    """DATA cleanup fault seam; no descriptor, Root owner or ECHILD proof is fabricated."""
++    seen: list[str] = []
++
++    class BrokenFence:
++        def close(self) -> None:
++            seen.append("fence")
++            raise OSError("DATA close refusal")
++
++    class BrokenScope:
++        def close(self) -> None:
++            seen.append("scope")
++            raise gate.InfraError("DATA scope refusal")
++
++    def release(*_args: object) -> None:
++        seen.append("lock")
++        raise gate.InfraError("DATA uncertain marker")
++
++    def close(fd: int) -> None:
++        assert fd == 3
++        seen.append("timer")
++        raise OSError("DATA timer refusal")
++
++    monkeypatch.setattr(gate, "_root_role_release", release)
++    monkeypatch.setattr(os, "close", close)
++    with pytest.raises(gate.InfraError, match="final retirement is unconfirmed"):
++        gate._root_role_inner_retire(
++            cast("gate._RootRoleFence", BrokenFence()),
++            cast("gate.RouterLock", object()),
++            cast("gate._RootRoleScope", BrokenScope()),
++            "L1--role-" + "d" * 32,
++        )
++    assert seen == ["fence", "lock", "scope", "timer"]
++
++
++def _installed_role_data_report() -> tuple[dict[str, Any], dict[str, Any]]:
++    """Closed codec DATA, never a native peer, source or installation receipt."""
++    inputs: dict[str, Any] = {
++        "head": "a" * 40,
++        "source_sha256": "b" * 64,
++        "source_files": 10,
++        "package_files": 2,
++    }
++    report: dict[str, Any] = {
++        "format": "linux-gate.root-control.sbox-installed-role.v1",
++        "case": "sbox-installed-role",
++        "root_uid": [0, 0, 0],
++        "root_gid": [0, 0, 0],
++        "root_pid": 123,
++        "machine": "aarch64",
++        "python_version": "3.14.8",
++        "source_head": inputs["head"],
++        "source_sha256": inputs["source_sha256"],
++        "source_files": 10,
++        "package_files": 2,
++        "payload_files": 7,
++        "oracle_ast_sha256": "07a7a861a418065e879f5a7c1c8f50dcc9a96dff03025d51a324c12ea3911de3",
++        "oracle_assertions": 18,
++        "oracle_wait_status": 0,
++        "source_before_after_held": True,
++        "cleanup": "COMPLETE",
++        "removed_prefixes": [
++            "/run/trader-image-control",
++            "/run/sbox-local",
++            "/opt/sbox-bootstrap",
++            "/opt/bootstrap",
++            "/opt/wheels",
++            "/usr/local/lib/trader-vps",
++        ],
++        "runtime_fixture_precreated": True,
++        "product_runtime_creation_accepted": False,
++        "slot_or_initialization_accepted": False,
++        "final_arm_image_accepted": False,
++    }
++    result = {
++        "complete": True,
++        "machine": "aarch64",
++        "root_control": report,
++        "steps": {name: {"exit": 0} for name in ("snapshot", "root-control", "snapshot-after")},
++        "root_control_source": {
++            name: hashlib.sha256((gate.ROOT / "scripts" / name).read_bytes()).hexdigest()
++            for name in ("linux_gate.py", "linux_si9_root_control.py")
++        },
++    }
++    return result, inputs
++
++
++@pytest.mark.parametrize(
++    ("field", "bad"),
++    [
++        ("root_pid", True),
++        ("oracle_assertions", 17),
++        ("cleanup", "UNCONFIRMED"),
++        ("source_files", True),
++        ("final_arm_image_accepted", True),
++        ("product_runtime_creation_accepted", True),
++        ("slot_or_initialization_accepted", True),
++        ("machine", "x86_64"),
++        ("oracle_wait_status", 256),
++        ("payload_files", 6),
++    ],
++)
++def test_installed_role_judge_keeps_exact_component_boundaries(field: str, bad: object) -> None:
++    result, inputs = _installed_role_data_report()
++    assert gate.root_role_findings(result, inputs) == []  # Codec conformance only.
++    result["root_control"][field] = bad
++    assert gate.root_role_findings(result, inputs)
++
++
++def test_installed_role_judge_refuses_missing_step_and_changed_source() -> None:
++    result, inputs = _installed_role_data_report()
++    del result["steps"]["snapshot-after"]
++    assert gate.root_role_findings(result, inputs)
++    result, inputs = _installed_role_data_report()
++    result["root_control_source"]["linux_si9_root_control.py"] = "0" * 64
++    assert gate.root_role_findings(result, inputs)
++
++
++def test_installed_role_postfetch_cleanup_cannot_signal_or_retire_physical_children() -> None:
++    tree = ast.parse(gate._ROOT_ROLE_CLEAN)
++    calls = [node for node in ast.walk(tree) if isinstance(node, ast.Call)]
++    assert not any(
++        isinstance(node.func, ast.Attribute)
++        and node.func.attr in {"kill", "killpg", "pidfd_send_signal", "waitpid", "waitid"}
++        for node in calls
++    )
++    owner = next(
++        node
++        for node in tree.body
++        if isinstance(node, ast.FunctionDef) and node.name == "require_retired_owner"
++    )
++    assert any(
++        isinstance(node, ast.If)
++        and isinstance(node.test, ast.UnaryOp)
++        and any(
++            isinstance(item, ast.Call)
++            and isinstance(item.func, ast.Name)
++            and item.func.id == "refuse"
++            for item in ast.walk(node)
++        )
++        for node in ast.walk(owner)
++    )
++
++
++def test_installed_role_current_producer_rejects_duplicate_fields() -> None:
++    with pytest.raises(gate.InfraError, match="duplicate producer field"):
++        gate._role_record_pairs([("source_head", "a" * 40), ("source_head", "b" * 40)])
++
++
++@pytest.mark.parametrize(
++    "target",
++    [
++        {"python": "cp314", "platform": "manylinux_2_41_x86_64"},
++        {"python": "cp314", "platform": "manylinux_2_41_aarch64", "approved": True},
++    ],
++)
++def test_installed_role_current_packet_rejects_foreign_or_expanded_target(
++    tmp_path: Path, target: dict[str, Any]
++) -> None:
++    packet = tmp_path / "p6-full-closure/sbox-role-installed-cohort-20261106/packet-arm-current-v2"
++    packet.mkdir(parents=True)
++    body = {
++        "format": "trader.sbox-role-artifacts.v2",
++        "source_head": "a" * 40,
++        "source_zip_sha256": "b" * 64,
++        "source_inventory_sha256": "c" * 64,
++        "source_files": 1,
++        "inputs": {},
++        "target": target,
++        "files": {},
++    }
++    (packet / "ARTIFACT_PACKET.json").write_text(json.dumps(body), encoding="utf-8")
++    with pytest.raises(gate.InfraError, match="producer grammar"):
++        gate._role_fresh_artifacts({}, tmp_path)
+diff --git a/tests/unit/scaffold/test_linux_si9_root_control.py b/tests/unit/scaffold/test_linux_si9_root_control.py
+index d61631ebf..d38caef18 100644
+--- a/tests/unit/scaffold/test_linux_si9_root_control.py
++++ b/tests/unit/scaffold/test_linux_si9_root_control.py
+@@ -3,6 +3,7 @@
+ import copy
+ import errno
+ import hashlib
++import json
+ import os
+ import select
+ import signal
+@@ -381,3 +382,325 @@ def test_allocation_refusal_precedes_any_fork(monkeypatch: pytest.MonkeyPatch) -
+         control.run()
+     assert observed.value is failure
+     assert calls == ["timer"]
++
++
++def _role_manifest() -> dict[str, Any]:
++    """DATA codec fixture only: these hashes confer no Root/source/runtime authority."""
++    sources = dict.fromkeys(control.ROLE_REQUIRED_SOURCE, "a" * 64)
++    encoded = json.dumps(sources, sort_keys=True, separators=(",", ":")).encode("ascii")
++    return {
++        "format": control.ROLE_PAYLOAD_FORMAT,
++        "head": "b" * 40,
++        "source_archive_sha256": "c" * 64,
++        "source_files": sources,
++        "source_sha256": hashlib.sha256(encoded).hexdigest(),
++        "artifacts": {name: {"sha256": "d" * 64, "size": 1} for name in control.ROLE_PAYLOAD_NAMES},
++    }
++
++
++def _role_bytes(value: dict[str, Any]) -> bytes:
++    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode(
++        "ascii"
++    )
++
++
++def test_role_payload_codec_is_canonical_data_without_approval() -> None:
++    value = _role_manifest()
++    assert control.role_payload_document(_role_bytes(value)) == value
++    assert "approved" not in value
++    assert "root_uid" not in value
++    assert len(value["artifacts"]) == 7
++
++
++@pytest.mark.parametrize(
++    ("field", "bad"),
++    [
++        ("format", "other"),
++        ("head", True),
++        ("head", "b" * 39),
++        ("source_archive_sha256", "C" * 64),
++        ("source_files", []),
++        ("source_sha256", "e" * 64),
++        ("artifacts", {}),
++    ],
++)
++def test_role_payload_refuses_wrong_identity_or_shape(field: str, bad: object) -> None:
++    value = _role_manifest()
++    value[field] = bad
++    with pytest.raises(control.ControlError):
++        control.role_payload_document(_role_bytes(value))
++
++
++@pytest.mark.parametrize("bad", [True, False, 0, -1, 32 * 1024 * 1024 + 1, "1"])
++def test_role_payload_artifact_size_is_bounded_native_integer(bad: object) -> None:
++    value = _role_manifest()
++    value["artifacts"]["source.json"]["size"] = bad
++    with pytest.raises(control.ControlError):
++        control.role_payload_document(_role_bytes(value))
++
++
++@pytest.mark.parametrize(
++    "name",
++    [
++        "/outside",
++        "../outside",
++        "a/../outside",
++        "a\\outside",
++        ".env",
++        "src/.env.private",
++        "a/",
++        "a//b",
++        "bad\nname",
++    ],
++)
++def test_role_payload_never_admits_foreign_or_secret_source_path(name: str) -> None:
++    value = _role_manifest()
++    value["source_files"][name] = "a" * 64
++    encoded = json.dumps(value["source_files"], sort_keys=True, separators=(",", ":")).encode(
++        "ascii"
++    )
++    value["source_sha256"] = hashlib.sha256(encoded).hexdigest()
++    with pytest.raises(control.ControlError):
++        control.role_payload_document(_role_bytes(value))
++
++
++def test_role_payload_does_not_accept_missing_required_source_or_extra_artifact() -> None:
++    value = _role_manifest()
++    del value["source_files"]["scripts/linux_gate.py"]
++    encoded = json.dumps(value["source_files"], sort_keys=True, separators=(",", ":")).encode(
++        "ascii"
++    )
++    value["source_sha256"] = hashlib.sha256(encoded).hexdigest()
++    with pytest.raises(control.ControlError):
++        control.role_payload_document(_role_bytes(value))
++    value = _role_manifest()
++    value["artifacts"]["arbitrary-command.py"] = {"sha256": "a" * 64, "size": 1}
++    with pytest.raises(control.ControlError):
++        control.role_payload_document(_role_bytes(value))
++
++
++def test_role_payload_refuses_duplicates_whitespace_and_authority_flags() -> None:
++    raw = _role_bytes(_role_manifest())
++    duplicate = raw[:-1] + b',"head":"' + b"b" * 40 + b'"}'
++    for broken in (duplicate, raw + b"\n", b"\xff", b"[]"):
++        with pytest.raises(control.ControlError):
++            control.role_payload_document(broken)
++    value = _role_manifest()
++    value["approved"] = True
++    with pytest.raises(control.ControlError):
++        control.role_payload_document(_role_bytes(value))
++
++
++def test_role_file_capture_refuses_actual_symlink_without_following(tmp_path: Path) -> None:
++    target = tmp_path / "target"
++    target.write_bytes(b"public DATA")
++    alias = tmp_path / "alias"
++    alias.symlink_to(target)
++    parent = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
++    try:
++        with pytest.raises(OSError, match="Too many levels of symbolic links"):
++            control._role_file_bytes(parent, "alias", 100)
++        assert target.read_bytes() == b"public DATA"
++    finally:
++        os.close(parent)
++
++
++def test_owned_prefix_existing_foreign_directory_is_never_adopted(tmp_path: Path) -> None:
++    """Actual same-UID filesystem DATA; never Root authority or a global path."""
++    foreign = tmp_path / "prefix"
++    foreign.mkdir()
++    (foreign / "foreign").write_bytes(b"held")
++    parent = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
++    owned = control._OwnedPrefix(parent, "prefix")
++    try:
++        with pytest.raises(FileExistsError):
++            owned.create()
++        assert owned.created is False
++        assert (foreign / "foreign").read_bytes() == b"held"
++    finally:
++        owned.close()
++        os.close(parent)
++
++
++def test_owned_prefix_retires_its_sealed_actual_tree_without_following_links(
++    tmp_path: Path,
++) -> None:
++    parent = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
++    owned = control._OwnedPrefix(parent, "prefix")
++    try:
++        owned.create()
++        root = tmp_path / "prefix"
++        (root / "nested").mkdir()
++        (root / "nested/data").write_bytes(b"public DATA")
++        outside = tmp_path / "outside"
++        outside.write_bytes(b"outside held")
++        (root / "alias").symlink_to(outside)
++        owned.seal()
++        owned.remove()
++        assert not root.exists()
++        assert outside.read_bytes() == b"outside held"
++        assert owned.created is False
++    finally:
++        owned.close()
++        os.close(parent)
++
++
++@pytest.mark.parametrize("change", ["extra", "bytes", "replace", "root-mode", "hardlink"])
++def test_owned_prefix_foreign_or_changed_census_is_not_deleted(tmp_path: Path, change: str) -> None:
++    parent = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
++    owned = control._OwnedPrefix(parent, "prefix")
++    root = tmp_path / "prefix"
++    try:
++        owned.create()
++        (root / "data").write_bytes(b"public DATA")
++        owned.seal()
++        if change == "extra":
++            (root / "foreign").write_bytes(b"foreign held")
++        elif change == "bytes":
++            (root / "data").write_bytes(b"changed held")
++        elif change == "replace":
++            root.rename(tmp_path / "old-prefix")
++            root.mkdir()
++            (root / "foreign").write_bytes(b"foreign held")
++        elif change == "root-mode":
++            root.chmod(0o755)
++        else:
++            os.link(root / "data", tmp_path / "foreign-link")
++        with pytest.raises(control.ControlError):
++            owned.remove()
++        assert root.is_dir()
++        assert (tmp_path / "old-prefix/data" if change == "replace" else root / "data").exists()
++        if change in {"extra", "replace"}:
++            assert (root / "foreign").read_bytes() == b"foreign held"
++    finally:
++        owned.close()
++        os.close(parent)
++
++
++def test_owned_prefix_close_failure_still_attempts_every_owned_fd(
++    tmp_path: Path,
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    parent = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
++    owned = control._OwnedPrefix(parent, "prefix")
++    owned.create()
++    fds = (owned.fd, owned.parent_fd)
++    real_close = os.close
++    calls: list[int] = []
++
++    def close(fd: int) -> None:
++        calls.append(fd)
++        if fd == fds[0]:
++            raise OSError(errno.EIO, "declared DATA close error")
++        real_close(fd)
++
++    monkeypatch.setattr("scripts.linux_si9_root_control.os.close", close)
++    try:
++        with pytest.raises(
++            control.ControlError, match="SBOX_ROLE_PREFIX_FD_RETIREMENT_UNCONFIRMED"
++        ):
++            owned.close()
++        assert calls == list(fds)
++        assert owned.fd == owned.parent_fd == -1
++        with pytest.raises(OSError, match="Bad file descriptor"):
++            os.fstat(fds[1])
++        assert (tmp_path / "prefix").is_dir()
++    finally:
++        monkeypatch.setattr("scripts.linux_si9_root_control.os.close", real_close)
++        for fd in (fds[0], parent):
++            with suppress(OSError):
++                real_close(fd)
++
++
++def test_installed_role_subreaper_retires_actual_escaped_descendant_session() -> None:  # noqa: PLR0915 - one three-generation causal ownership witness with independent cleanup
++    """Native same-UID descendant ownership, not a Root/Role/factory approval."""
++    timer = control._timer(2)
++    sandbox = os.fork()
++    if sandbox == 0:
++        code = 1
++        owner = None
++        cleanup = -1
++        try:
++            os.close(timer)
++            owner = control._RoleChildren()
++            cleanup = control._timer(2)
++            reader, writer = os.pipe2(os.O_CLOEXEC)
++            leader = os.fork()
++            if leader == 0:
++                os.close(reader)
++                descendant = os.fork()
++                if descendant == 0:
++                    os.setsid()
++                    os.write(writer, b"ready")
++                    os._exit(9)
++                os._exit(0)
++            os.close(writer)
++            assert os.read(reader, 5) == b"ready"
++            os.close(reader)
++            found, status = os.waitpid(leader, 0)
++            assert found == leader
++            assert status == 0
++            assert len(owner.children()) == 1
++            owner.retire(cleanup)
++            assert not owner.enabled
++            assert owner.children() == set()
++            with pytest.raises(ChildProcessError):
++                os.waitpid(-1, os.WNOHANG)
++            code = 0
++        finally:
++            try:
++                if owner is not None and owner.enabled:
++                    owner.retire(cleanup)
++            finally:
++                try:
++                    if cleanup >= 0:
++                        os.close(cleanup)
++                except OSError:
++                    code = 1
++                finally:
++                    os._exit(code)
++    reaped = False
++    try:
++        assert control._wait(sandbox, timer) == 0
++        reaped = True
++    finally:
++        control._retire((timer,), sandbox, reaped=reaped)
++
++
++def test_installed_role_subreaper_refuses_an_existing_unowned_child() -> None:
++    """Do not adopt unrelated existing children into the new control's ownership."""
++    timer = control._timer(2)
++    sandbox = os.fork()
++    if sandbox == 0:
++        child = 0
++        code = 1
++        try:
++            os.close(timer)
++            child = os.fork()
++            if child == 0:
++                os.kill(os.getpid(), signal.SIGSTOP)
++                os._exit(7)
++            stopped, status = os.waitpid(child, os.WUNTRACED)
++            assert stopped == child
++            assert os.WIFSTOPPED(status)
++            with pytest.raises(control.ControlError):
++                control._RoleChildren()
++            os.kill(child, signal.SIGKILL)
++            expected = child
++            found, status = os.waitpid(child, 0)
++            child = 0
++            assert found == expected
++            assert os.WIFSIGNALED(status)
++            code = 0
++        finally:
++            try:
++                if child > 0:
++                    control._retire((), child, reaped=False)
++            finally:
++                os._exit(code)
++    reaped = False
++    try:
++        assert control._wait(sandbox, timer) == 0
++        reaped = True
++    finally:
++        control._retire((timer,), sandbox, reaped=reaped)

@@ -1,0 +1,33 @@
+{
+  "status": "HOST_STATIC_AND_AST_SOURCE_PROOF_NATIVE_UNRUN",
+  "original_app_named_nodes_except_resourceclose_exact": 21,
+  "resourceclose_run_entire_AST_exact": true,
+  "old_test_named_nodes": 25,
+  "all_old_named_nodes_exact_except_two_necessary_registry_observations": true,
+  "two_changed_old_functions_exact_after_explicit_registry_inverse": {
+    "test_cancelled_resource_close_retains_actual_store_until_native_callback_and_reap": true,
+    "test_actual_store_close_failure_still_retires_vault_and_preserves_all_failures": true
+  },
+  "old_assertions": 76,
+  "old_assertions_retained_except_two_removed_global_membership_observations": 74,
+  "removed_membership_assertions": [
+    "Assert(test=Compare(left=Name(id='resources', ctx=Load()), ops=[In()], comparators=[Attribute(value=Name(id='app', ctx=Load()), attr='_RETAINED_RESOURCE_CLOSES', ctx=Load())]))",
+    "Assert(test=Compare(left=Name(id='resources', ctx=Load()), ops=[In()], comparators=[Attribute(value=Name(id='app', ctx=Load()), attr='_RETAINED_RESOURCE_CLOSES', ctx=Load())]))"
+  ],
+  "new_test_functions": [
+    "test_failed_actual_close_keeps_loop_owned_debt_after_caller_release_and_gc",
+    "test_released_caller_and_gc_keep_actual_close_owned_until_writer_finishes"
+  ],
+  "new_literal_cases": 2,
+  "no_reserved_request": true,
+  "source_pins": {
+    "src/trader/sys/service/app.py": "f3f19147a287a78924d529698910cecc7e2637cdbe66b04e8cbb851bb22fb2db",
+    "tests/unit/service/test_app.py": "4a43471897f05004e3134a3682f6b6c06c6d6c8922b43438f7f87552f5b74cbf"
+  },
+  "native": "UNRUN; oldHYG2 architectureRED remains source baseline; new private supervision observations are not API-absence security evidence.",
+  "static_history": [
+    "InitialRuff4 style findings fixed without dropping oracle; existing oldfunction statementcount restored by avoiding redundant added assertion.",
+    "Firstmypy unreachable from pre-await attribute narrowing fixed by explicit before-observation values, no cast/ignore/default.",
+    "Final format/Ruff/mypy2 GREEN, logs preserved."
+  ]
+}

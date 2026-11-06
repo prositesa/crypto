@@ -1,0 +1,52 @@
+{
+  "old_named_test_nodes_held": [
+    "tests/unit/deploy/test_safebox_initialization.py::test_reply_piece_reads_actual_socket_bytes_without_descriptors",
+    "tests/unit/deploy/test_safebox_initialization.py::test_reply_piece_refuses_and_closes_actual_received_descriptors",
+    "tests/unit/deploy/test_safebox_initialization.py::test_native_identity_data_refuses_non_native_shapes",
+    "tests/unit/deploy/test_safebox_initialization.py::test_native_identity_data_accepts_only_complete_integer_vector",
+    "tests/unit/deploy/test_safebox_initialization.py::test_metadata_requires_exact_canonical_closed_bytes",
+    "tests/unit/deploy/test_safebox_initialization.py::test_native_current_process_status_and_generation_have_consistent_shapes",
+    "tests/unit/deploy/test_safebox_initialization.py::test_process_namespace_rejects_incomplete_or_foreign_view",
+    "tests/unit/deploy/test_safebox_initialization.py::test_native_directory_publication_never_replaces_existing_target",
+    "tests/unit/deploy/test_safebox_initialization.py::test_directory_fsync_failure_preserves_honest_native_recovery",
+    "tests/unit/deploy/test_safebox_initialization.py::intent_data",
+    "tests/unit/deploy/test_safebox_initialization.py::test_original_intent_complete_data_schema_is_not_root_approval",
+    "tests/unit/deploy/test_safebox_initialization.py::test_original_intent_closed_data_refuses_corrupted_native_shapes",
+    "tests/safebox/vault/test_import_legacy.py::keys",
+    "tests/safebox/vault/test_import_legacy.py::owner",
+    "tests/safebox/vault/test_import_legacy.py::source",
+    "tests/safebox/vault/test_import_legacy.py::test_import_preserves_exact_ciphertext_generation_and_all_entries",
+    "tests/safebox/vault/test_import_legacy.py::census",
+    "tests/safebox/vault/test_import_legacy.py::test_identical_retry_preserves_native_inode_and_ciphertext",
+    "tests/safebox/vault/test_import_legacy.py::test_different_valid_target_is_not_overwritten",
+    "tests/safebox/vault/test_import_legacy.py::test_invalid_ciphertext_cannot_publish_a_primary",
+    "tests/safebox/vault/test_import_legacy.py::test_native_close_uncertainty_cannot_become_a_clean_different_target_refusal",
+    "tests/safebox/vault/test_import_legacy.py::crash_import",
+    "tests/safebox/vault/test_import_legacy.py::test_process_death_has_no_receipt_and_fresh_storage_reauthenticates_exact_ciphertext",
+    "tests/safebox/test_root_initialization_transport.py::import_root_target",
+    "tests/safebox/test_root_initialization_transport.py::assert_live_key",
+    "tests/safebox/test_root_initialization_transport.py::forbidden",
+    "tests/safebox/test_root_initialization_transport.py::test_real_root_peer_without_three_descriptors_cannot_import_or_initialize",
+    "tests/safebox/test_root_initialization_transport.py::test_arbitrary_callback_or_owner_subclass_cannot_bind_import"
+  ],
+  "changed_source_exact": {
+    "deploy/router/safebox_state.py": "Only source-primary single=False to single=True; all other AST exact",
+    "src/trader_safebox/vault/import_legacy.py": "Only source-primary single=False to single=True; all other AST exact"
+  },
+  "manifest": {
+    "rows": 301,
+    "changed_hashes_only": [
+      "src/trader_safebox/vault/import_legacy.py",
+      "tests/safebox/test_root_initialization_transport.py",
+      "tests/safebox/vault/test_import_legacy.py"
+    ],
+    "all_FILE_hashes_verified": true,
+    "other_toml_equal": true
+  },
+  "reserved_parameter_errors": [],
+  "selectors": [
+    "tests/unit/deploy/test_safebox_initialization.py::test_root_source_preparation_refuses_actual_multilink_before_mount_or_target_io",
+    "tests/safebox/vault/test_import_legacy.py::test_single_link_public_input_preparation_keeps_original_managed_backups",
+    "tests/safebox/test_root_initialization_transport.py::test_import_source_fd_single_link_guard_uses_actual_inode_without_consuming_fd"
+  ]
+}

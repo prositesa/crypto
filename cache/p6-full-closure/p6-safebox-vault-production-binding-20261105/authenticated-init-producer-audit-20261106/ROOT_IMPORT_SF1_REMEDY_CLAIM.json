@@ -1,0 +1,22 @@
+{
+  "owner": "Root01a187fc / E11 successor author / win-naji",
+  "branch": "codex/p6-sbox-import-legacy",
+  "source_before": "d33b1098d5d18a409e8f5f1acfbaaade187c4a2e",
+  "status": "IMPORT_SF1_01_REMEDY_CLAIM_BEFORE_SOURCE",
+  "finding": "af5ca878c7aa4ed68114e9d46ea98c31db6dcf5549c2e5594cd2a5a919dbe6ef",
+  "precedence": "SI7298 lines347/2110 require nlink1; QSI3A3 preserves vault format but does not waive the read guard. Root engineering ACK2ce8's multi-link source exception is superseded for this scope. Old bytes/evidence stay preserved.",
+  "exact_source_paths": [
+    "deploy/router/safebox_state.py",
+    "src/trader_safebox/vault/import_legacy.py",
+    "src/trader_safebox/data/MANIFEST.toml"
+  ],
+  "whole_test_paths": [
+    "tests/unit/deploy/test_safebox_initialization.py",
+    "tests/safebox/vault/test_import_legacy.py",
+    "tests/safebox/test_root_initialization_transport.py"
+  ],
+  "rules": "Enforce source primary single-link on both native Root and daemon, retain real nlink/FD/identity/flock/AEAD guards and target refusal. Correct only wrong-scope source-hardlink expectation/eligible public fixture preparation; preserve originals before change and keep every unrelated oracle/deadline/payload. Never alter private FileVault format or backup mechanics, unlink source backups, mutate real vaults or silently claim literal SF1 conformance while single=False.",
+  "remaining": "Original FileVault can legitimately hardlink CURRENT primary. Strict refusal preserves format, but a real private-source single-link migration preparation producer remains an explicit SI9 prerequisite if needed; it is not authorized as a fabricated fixture proof or a guard waiver. No new prep source lease yet.",
+  "next": "Successor claims same branch in HANDOFF before source. Focused ordinary source checks may run after static/AST/source freeze. Root performs nonauthor final delta review; genuine Root import/native/current-main/full gates still pending.",
+  "path_correction": "Existing frozen21 path; no new test/API/scope. Original misspelling preserved."
+}

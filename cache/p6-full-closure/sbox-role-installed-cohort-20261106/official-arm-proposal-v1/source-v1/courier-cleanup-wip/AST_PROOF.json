@@ -1,0 +1,38 @@
+{
+  "scripts/linux_gate.py": {
+    "before_sha256": "7a33a01eac76c1d316e033de355779ac2d32f9a3dd1e0079a4636600fe40f479",
+    "after_sha256": "7f4641a91621cc4c9b0517d6692aace60116bcdafdda9ca243fbc1b89588a7e3",
+    "changed_old_nodes": [
+      "RouterJob",
+      "router_role_inner_main",
+      "router_main",
+      "_parser"
+    ],
+    "new_nodes": [
+      "_root_role_cache",
+      "_root_role_capture_namespace",
+      "_root_role_fetch",
+      "_root_role_host_cleanup",
+      "_root_role_namespace_census",
+      "_root_role_stage_reply",
+      "_root_role_upload",
+      "_router_role_run",
+      "root_role_clean_command",
+      "router_role_main"
+    ],
+    "reserved_request": []
+  },
+  "tests/unit/scaffold/test_linux_gate_router.py": {
+    "before_sha256": "7e9f72dcbc237877b8455775b07cbfb58846f3160165b5c1c0c2b73f7cfa5fdc",
+    "after_sha256": "35d30f6e4cd584fbba6b43d111b4808ba6d621f52383728396fc23d6ddb2153a",
+    "changed_old_nodes": [],
+    "new_nodes": [
+      "test_installed_role_cleanup_command_has_only_closed_native_identity_inputs",
+      "test_installed_role_cleanup_refuses_non_native_creation_identity",
+      "test_installed_role_creation_reply_rejects_bool_alias_and_extra_authority",
+      "test_installed_role_outer_dispatch_records_infra_without_accepting_a_pytest_leg",
+      "test_installed_role_public_parser_does_not_offer_root_commands_or_paths"
+    ],
+    "reserved_request": []
+  }
+}

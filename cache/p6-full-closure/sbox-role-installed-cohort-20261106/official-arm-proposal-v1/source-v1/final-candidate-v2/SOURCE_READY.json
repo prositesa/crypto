@@ -1,0 +1,57 @@
+{
+  "status": "SOURCE_REVIEW_CANDIDATE_NATIVE_UNRUN",
+  "head": "5754390af2b66fc4e0c6052db21356cbe0281332",
+  "original_base": "34f648edbed67523d403e46158f78e0b23d73297",
+  "files": {
+    "scripts/linux_gate.py": {
+      "sha256": "8215382e54e33dd0c8ed67e24e30ec62d70dd860e4eef286773cc231a6066a51",
+      "original_sha256": "4cf03430f40d582f289270ebec281fad7d23b823905416c2f3b9979b29581fd8",
+      "bytes": 228166
+    },
+    "scripts/linux_si9_root_control.py": {
+      "sha256": "79dea92e8e31fd90c92ea4344d7858909805867b14257bca01be56ce5a708cba",
+      "original_sha256": "51bcbfa5999d883dbde6de870e5b2e2c0f5a99ab31f89e3730c769c0e4acf6c2",
+      "bytes": 55710
+    },
+    "tests/unit/scaffold/test_linux_gate_router.py": {
+      "sha256": "c185372894c29b8c59b100ba6da862f2029b680f2829079cf205c17fe113c130",
+      "original_sha256": "0e889df5caa762e219c114af54831c57a0d6680b80aabe87e258f49ce9bb3ada",
+      "bytes": 103582
+    },
+    "tests/unit/scaffold/test_linux_si9_root_control.py": {
+      "sha256": "0df3ba1358a4b6f31bec16feb218f25c06021a004ef5d3cb2541d6608ac00f40",
+      "original_sha256": "4418de9db6c10f2c2a1e67bc8230229339b83aab64fddee560664cb84d2dc680",
+      "bytes": 25083
+    }
+  },
+  "old_test_function_AST": {
+    "tests/unit/scaffold/test_linux_gate_router.py": {
+      "old_functions_exact": 80,
+      "changed": []
+    },
+    "tests/unit/scaffold/test_linux_si9_root_control.py": {
+      "old_functions_exact": 19,
+      "changed": []
+    }
+  },
+  "new_test_functions": 42,
+  "static": {
+    "format": "GREEN",
+    "ruff": "GREEN",
+    "mypy": "GREEN"
+  },
+  "tests": "UNRUN",
+  "native": "UNRUN",
+  "fresh_artifact_packet": "Root must produce after final freeze; absent is refusal",
+  "scope": "Closed official ARM installed maintenance component only. No fullIMAGE/initializer/slot/vault/phase acceptance.",
+  "metadata_cleanup": "Separate2s verifies already-retired owner and conditionally unlinks pinned census namespace only; no signal/kill/reap.",
+  "physical_cleanup": "One original180s operation and one shared2s owned-child/global-prefix retirement. Ambiguity keeps marker/namespace BUSY.",
+  "dependency_resolution": "Preserved ordinary merge8d3ca7b; five claimed paths and stages under current-main-integration/actual-merge",
+  "remaining": [
+    "Integrated independent source review",
+    "Root fresh current pure wheel/census packet",
+    "AST-checked focused tests on actual frozen inputs",
+    "Closed official nativeARM case after coordination",
+    "Full required acceptance remains open"
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "status": "CLOSED_0_BOUNDED_SOURCE_DELTA",
+  "goal": "Same E2 integrated batch; Root-owned E8 architecture guard only",
+  "head": "28e627314c584604d08f9975ee280bdc56998202",
+  "base": "c4601f2e9aca07c202f03bc6922437314741bb1b",
+  "source_path": "tests/architecture/test_tripwires.py",
+  "sha256": "849e7169ca2ab39f343c0304f4c4d07fbbb253762111eafd9acd7b09a6c2d754",
+  "old_named_nodes": 117,
+  "old_changed_nodes": [
+    "_assert_e8_face_context"
+  ],
+  "allowed_module_set_AST_exact": true,
+  "all_original_guard_body_after_import_predicate_exact": true,
+  "production_change_in_commit": false,
+  "findings": [],
+  "contract_analysis": [
+    "Exactly one top-level absolute ImportFrom of only NativeGateData, with no alias.",
+    "Original allowed-module set is unchanged; ast.walk admits the one actual AST node by identity, not every import from its module. Nested/duplicate/relative imports cannot share that exemption.",
+    "Six literal mutations cover star, alias, sibling helper, wrong type, duplicate and local import.",
+    "Original seven async public methods and exact domain request builder/amend restrictions remain exact.",
+    "NativeGateData observes the same existing authenticated keyless channel. The changed architecture test adds no runtime signer, HTTP transport, SafeBox import, permission or amend authority."
+  ],
+  "effective_plan": {
+    "path": ".cache/p5-design/PLAN.md",
+    "sha256": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+    "clauses": [
+      "E2 native order lifecycle",
+      "AMENDMENT5 E8 lines2247-2251",
+      "keyless E7/SI5 ABI lines2377-2386"
+    ]
+  },
+  "retained_check_evidence": {
+    "scope": "original failed two plus six new, no 1399 passing replay",
+    "passed": 8,
+    "platform": "x86_64",
+    "python": "3.14.8",
+    "raw_log_sha256": "821aa01ef080461ce94f4d4173de63a99f8844ce98d8368cf79cc9bb9c778232",
+    "result_sha256": "0902909293d1d12ee245bbd2c1c229b6983c8cb26850712b97d0b3e2c8e604ec",
+    "archive_sha256": "5381aec2a4e93e8eb50ef685877429856085846bee5888db7735d230508502bd",
+    "snapshot_files": 2147,
+    "snapshot_skipped": 0,
+    "same_image_before_after": true,
+    "Root_reported_source_identity_before_after": true,
+    "owned_containers_after": ""
+  },
+  "limits": [
+    "No new test execution or source edit by reviewer.",
+    "This delta does not close original whole architecture RED or HYG2, current-main dependency integration, Root positive peer proof, full gates, final merge or E2/phase acceptance.",
+    "Architecture import guard is not a complete proof against arbitrary Python mutation, inherited dynamic behavior or runtime authority. Production ownership is covered by the separate E2 integrated source batch."
+  ]
+}

@@ -1,0 +1,175 @@
+{
+  "status": "READ_ONLY_PREFLIGHT_ORDERING_DISPOSITION_REQUIRED_NO_SOURCE_LEASE",
+  "owner": "Root / E11 / win-naji",
+  "canonical_main": "9def8996dbd4299b290c008a9272bb4b549db4b7",
+  "retained_wrapper_basis": "2650c4837b646cf6c2272746574eea9891d9eebf",
+  "source_pins": {
+    "src/trader/admin/vault/filevault.py": {
+      "head": "9def8996dbd4299b290c008a9272bb4b549db4b7",
+      "sha256": "3886a60386080440b1b811069155b10de4c3d1e9cdbe44d6a5da86fd8cd5b331",
+      "bytes": 72464
+    },
+    "src/trader/admin/vault/vault_commands.py": {
+      "head": "9def8996dbd4299b290c008a9272bb4b549db4b7",
+      "sha256": "bd38bc23c0e6a2708a372d21c5c422fee6e15c010f18ebfaaed7ace5d9913cf6",
+      "bytes": 6923
+    },
+    "src/trader/admin/vault/production.py": {
+      "head": "9def8996dbd4299b290c008a9272bb4b549db4b7",
+      "sha256": "ac283366f6c002396249a2f0eabfe7cf4b2fe274d98985cf856461e0edec036c",
+      "bytes": 5480
+    },
+    "src/trader/admin/vault/__main__.py": {
+      "head": "9def8996dbd4299b290c008a9272bb4b549db4b7",
+      "sha256": "0da4e83472f91db7b249507ccaa8a1f2d42e0d97e48df60737a8b3d8990869b5",
+      "bytes": 2693
+    },
+    "src/trader/admin/vault/process_guard.py": {
+      "head": "9def8996dbd4299b290c008a9272bb4b549db4b7",
+      "sha256": "d0fb9498e96f6ef498b02ce1cc878649c9cbca244188017fc566dee22ee256e7",
+      "bytes": 1908
+    },
+    "src/trader/admin/vault/fileformat.py": {
+      "head": "9def8996dbd4299b290c008a9272bb4b549db4b7",
+      "sha256": "48eda4f4afbaaaaf020c23d116e4dfc1d52984cbdcf2196dabaca0a001487da7",
+      "bytes": 39964
+    },
+    "src/trader/admin/vault/commands.py": {
+      "head": "9def8996dbd4299b290c008a9272bb4b549db4b7",
+      "sha256": "5009a9e714732b23a18d1d696feb62b45e8fc31328818b580b65b89a7c17b778",
+      "bytes": 21389
+    },
+    "tests/unit/vault/test_file_vault_io.py": {
+      "head": "9def8996dbd4299b290c008a9272bb4b549db4b7",
+      "sha256": "a32c88be3b623a0ae9cd75102d97b8ed55e077dfbe27cfd1d2b56636a96184dd",
+      "bytes": 51835
+    },
+    "tests/unit/vault/test_vault_commands.py": {
+      "head": "9def8996dbd4299b290c008a9272bb4b549db4b7",
+      "sha256": "a1dfd003e567fdcf1a57c0c272bd479d1910540221bcc2abcdcb0aa60124b0f8",
+      "bytes": 24514
+    },
+    "tests/unit/vault/test_linux_cli.py": {
+      "head": "9def8996dbd4299b290c008a9272bb4b549db4b7",
+      "sha256": "d751ad365af99d9bfca5f5ea4e6d548f3e6515e5e9c9daa448b53a2bcba6ee9b",
+      "bytes": 13992
+    },
+    "deploy/router/supervisor_image.py": {
+      "head": "2650c4837b646cf6c2272746574eea9891d9eebf",
+      "sha256": "16479bb28c1c680077f510a05b24c650960daea01d559a4a3902191a4289216c",
+      "bytes": 105263
+    },
+    "deploy/router/supervisor.py": {
+      "head": "2650c4837b646cf6c2272746574eea9891d9eebf",
+      "sha256": "7fcd9178e68b048ed5ab704f7b6c52a823101e4c5d04990377b8b4a25efc3407",
+      "bytes": 132786
+    },
+    "deploy/router/wrappers.sh": {
+      "head": "2650c4837b646cf6c2272746574eea9891d9eebf",
+      "sha256": "982bd5a37247384ab0f3ca91320d6f310169a3862e607c6312dd221c5de8e443",
+      "bytes": 795
+    },
+    "tests/unit/deploy/test_image_supervisor.py": {
+      "head": "2650c4837b646cf6c2272746574eea9891d9eebf",
+      "sha256": "ac4e1a1906ad64160e39e9aa18ea7ea075851cbca4779830686fef616b883235",
+      "bytes": 26472
+    },
+    "tests/unit/deploy/test_supervisor.py": {
+      "head": "2650c4837b646cf6c2272746574eea9891d9eebf",
+      "sha256": "d9d22eecec1942982794abbb6264e4620e326a93cd82f0789a2be0a5398b3e6c",
+      "bytes": 57624
+    }
+  },
+  "effective_plan_hashes": {
+    ".cache/si-design/PLAN.md": "7298b6ecc32f4abc5b5f92438d3ed884bdc7083eec78ad4e242e830184e27d5d",
+    ".cache/linux-design/PLAN.md": "39918b4daaacbcf41361c751b203d5510f044552c6d5f105a37810fe41c552da",
+    "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+    "docs/spec/readme-answers.md": "598a11df87c1b3fa3993ccf51daeded69fae3cf7f0c0e0281e40149728f1819f"
+  },
+  "primary": {
+    "SI347": "Shared source READ requires st_nlink1 before private copy/verification.",
+    "SI374_2110": "Import fixed old /data/vault through readonly mount and original flock; every record verified.",
+    "LX_L6_335_341": "Original Core logical writes end with hardlinked generation backups; current primary legitimately multi-link.",
+    "QSI3A3": "Original Core vault/KeyManager remains until SI9 recon MATCH; no new format, cross-import or key transport.",
+    "SI2106_2114": "V0 read-only; V1 stops brain then VPS; V2 moves environment; V3 mounts old /data/vault; V4 import; V8 retains old vault until acceptance."
+  },
+  "existing_export": {
+    "API": "FileVault.export_backup(destination_directory,destination_uid)",
+    "actual_owner": "_perform_owner -> _load_owner_current -> original EX vault.lock -> _export_current -> _export_complete_at",
+    "properties": "Same-UID guarded directory, exact ciphertext copy under lock, native complete no-replace publication. Existing CLI backup --export DIRECTORY uses real ProductionVault/process guard/FD intake.",
+    "does_not_solve": "Output is generation-named v<generation>.tv1; original fixed /data/vault/vault.tv1 remains hardlinked. Export is not fixed vault.tv1/vault.lock source layout. Do not silently change V3 mount/path.",
+    "old_oracles": [
+      "tests/unit/vault/test_file_vault_io.py::test_explicit_export_publishes_exact_ciphertext_once_without_changing_the_vault",
+      "tests/unit/vault/test_vault_commands.py::test_export_is_same_uid_ciphertext_and_will_not_overwrite"
+    ]
+  },
+  "minimal_real_producer": {
+    "public_API_proposal": "FileVault.prepare_sbox_source() -> CommitReceipt; engineering API name/type pending Root ACK",
+    "actual_CLI_consumer_proposal": "Add explicit --prepare-sbox-import to existing vault backup, retaining exactly seven verbs and all old flags.",
+    "literal_existing_wrapper_ABI": "trader-vault vault backup --prepare-sbox-import; actual fixed module words are --vault-key-fd 3 vault backup --prepare-sbox-import. Existing wrapper does not insert the vault group.",
+    "custody": "Existing actual Root active_release/live VPS Role -> protected uid1001 setpriv -> native FIFO3 -> process_guard -> production_vault. No new env read, caller hash/ready bool, shared mount read, key copy, signer or arbitrary destination.",
+    "transaction": [
+      "Original private Core native EX vault.lock; re-read held/named inode snapshot and authenticate all records using existing primitives under the same owner, not an unlocked check() prelude.",
+      "Use only exact bounded ciphertext. No reseal, new ciphertext nonce, generation/schema/namespace change, plaintext stage or secret output. Mutable decrypted values wiped immediately.",
+      "Already-single-link fully valid primary: idempotent no-write completion.",
+      "Multi-link primary: checked exclusive private0600 temp in SAME private directory, complete write and file fsync, exact native identity, atomic replace only vault.tv1, parent fsync, prove exact bytes/generation and nlink1.",
+      "Do not call generic _replace_complete_at unchanged: it touches .prev. Do not call _post_commit_history/_link_current_backup afterward. Reuse original checked write/cleanup primitives with narrow purpose-specific bookkeeping.",
+      "All backup/prev names, old inodes and ciphertext retained. Replacing primary necessarily drops one old hardlink and changes old inode nlink/ctime; do not claim all metadata unchanged. No backup unlink or pruning.",
+      "Unknown replace/fsync/close outcome stays truthful uncertain/HELD. No automatic deletion of unknown temp names, restore, retry, mutation heal or completion from DTO.",
+      "Preparation is DATA, not future import authority. A subsequent normal Core store/backup may re-link current; V4 must independently reject that source and never trust the earlier receipt."
+    ]
+  },
+  "minimum_initial_lease_not_granted": {
+    "production": [
+      "src/trader/admin/vault/filevault.py",
+      "src/trader/admin/vault/vault_commands.py"
+    ],
+    "whole_tests": [
+      "tests/unit/vault/test_file_vault_io.py",
+      "tests/unit/vault/test_vault_commands.py",
+      "tests/unit/vault/test_linux_cli.py"
+    ],
+    "unchanged": [
+      "File format/tvk1/KAT",
+      "KeyManager/Vault Protocol/Secret/Masker",
+      "process_guard/production/key intake",
+      "old seven verbs and existing options",
+      "SafeBox strict import guards",
+      "package/grants/lock/MANIFEST"
+    ]
+  },
+  "genuine_ingress_and_ordering_gap": {
+    "status": "OPEN_REQUIRED_ENGINEERING_DISPOSITION",
+    "facts": [
+      "V0 is explicitly read-only: do not casually add a mutating step there.",
+      "Existing in-container Root/FD wrapper cannot run after literal V1 stops VPS; V2 moves custody away.",
+      "A pre-V1 prepare alone is point-in-time; original flock does not prevent future writers. Safe later refusal is necessary but not complete reliable quiescence.",
+      "Existing Supervisor.stop terminates Core/portal then SSH. close() closes keys. Existing wrapper requires live VPS Role. No verified pause-plus-prepare/stop operation exists.",
+      "No tracked routeros/sbox.rsc or SI9 kit source exists in retained Role tree."
+    ],
+    "recommended_complete_direction": "An explicit SI9 transition owned by actual trusted Root observes all Core/portal writers and retained workers physically reaped and prevents restart, then runs fixed private preparation while original key custody exists, then finishes V1 stop before V2. Purpose-specific only; never every ordinary shutdown or auto-init. Needs Root engineering order/ingress disposition before source claim.",
+    "conditional_root_serialized_paths": [
+      "deploy/router/supervisor.py",
+      "deploy/router/supervisor_image.py",
+      "tests/unit/deploy/test_supervisor.py",
+      "tests/unit/deploy/test_image_supervisor.py",
+      "paired kernel-hash relay fixture only if kernel changes",
+      "actual SI9 kit/whole ordering test paths after exact existing/new paths are claimed"
+    ],
+    "no_invented_path": "No supervisor_contract.py exists; IMAGE TYPE_CHECKING imports supervisor directly. Do not lease a guessed file.",
+    "alternative_not_approved": "Separate explicit pre-V1 preparation substep could be engineering clarification, but must be recorded outside read-only V0 and include actual quiescence/recovery; no saved hash/flag as proof."
+  },
+  "meaningful_tests_planned_not_run": [
+    "Real FileVault current managed hardlinks -> new primary nlink1, identical bytes/generation/full entries; old backup/prev names/inodes/content preserved with only required old-link metadata change.",
+    "All-record corruption despite valid index, wrong/missing key, symlink/owner/mode/changed-inode/native-lock refusal before primary changes.",
+    "Real competing writers and original five-second EX flock budget; no new timeouts/defaults.",
+    "Idempotent repeat with unchanged entire native census; no entropy/reseal/history mutation.",
+    "Actual syscall failure and controlled process death around write/file-fsync/replace/dir-fsync/close; no partial primary or false clean completion.",
+    "Legitimate post-preparation write or backup recreates hardlinks; strict independent importer refuses, no authority from receipt.",
+    "Real CLI guard/FD factory/masking reaches fixed option; missing native inputs refuse.",
+    "Root phase ordering: preparation never before physical reaping, no restart after captured transition, failure does not invent stop/cleanup/prepared success; actual installed image/hardware remains separate proof."
+  ],
+  "next": "Root decides genuine SI9 ingress/order and claims exact paths. No implementation here; five Core paths alone have a real CLI consumer but cannot close complete kit/quiescence. Init/pins/genesis/slot remain separate open producers.",
+  "source_edits": false,
+  "tests_native_real_vault_or_credential_reads": false
+}

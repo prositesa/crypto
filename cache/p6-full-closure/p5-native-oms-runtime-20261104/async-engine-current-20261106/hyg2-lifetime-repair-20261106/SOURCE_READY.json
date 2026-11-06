@@ -1,0 +1,44 @@
+{
+  "status": "AUTHOR_STOPPED_SOURCE_STATIC_READY_PENDING_ROOT_INDEPENDENT_REVIEW_AND_NATIVE",
+  "source_head": "8158665df656b7cab80d836ff6e1b1cc4b9cfade",
+  "branch": "codex/p5-engine-async-composition",
+  "PR": 130,
+  "base_source": "b603c9b563a8500a5a66a11056daab0ad65d49c0",
+  "own_pre_source_claim": "7b7958ec6",
+  "main_pre_source_claim": "e44101906",
+  "lease": [
+    "src/trader/sys/service/app.py",
+    "tests/unit/service/test_app.py"
+  ],
+  "source_pins": {
+    "src/trader/sys/service/app.py": "f3f19147a287a78924d529698910cecc7e2637cdbe66b04e8cbb851bb22fb2db",
+    "tests/unit/service/test_app.py": "4a43471897f05004e3134a3682f6b6c06c6d6c8922b43438f7f87552f5b74cbf"
+  },
+  "hyg2_finding": "SOURCE_REMEDY_PENDING_INDEPENDENT_REVIEW_AND_NATIVE",
+  "actual_original_RED": "PR134 c460 current ARCH+ordinary1399PASS3FAIL/rawfa69be99; HYG2 _RETAINED_RESOURCE_CLOSES; Root owns two E8 findings separately. No originalRED upgraded.",
+  "technical_ACK": "Root approved genuine loop-owned per-service TimerHandle supervision preserving existing run_service contract. No module/class/cache registry or hygiene exception.",
+  "behavior": [
+    "One native TimerHandle holds the exact _ResourceClose while the actual loop lives, including after lost caller/ports and GC.",
+    "Supervision observes task failure and retains/reschedules only; never repeats close/reap, authorizes work, renews deadline or declares unknown retired.",
+    "Original _ResourceClose._run is exact: actual AsyncOms borrower disposal_ready before independent Store+vault close; every failure preserved. Only actual closed facts release/cancel supervision.",
+    "Failed/unconfirmed close remains retained/observed until actual loop/process lifetime ends. Loop closure is NOT successful resource retirement.",
+    "60s callback cadence is internal retention supervision only, not a product budget/deadline or performance promise."
+  ],
+  "old_test_disposition": "All74 non-registry old Assert AST exact. Two removed global membership observations now require actual owned supervision handle. Old global discard cleanup removed; no equivalent unconfirmed-retirement waiver. Entire two old functions exact under explicit inverse; all other old named nodes exact.",
+  "new_controls": [
+    "Actual temporary SQLite/Writer blocked callback, cancel closing caller, delete caller+ports, gc; owner retained; real writer completes and physically joins, independent vault closes, handle canceled and owner collectible.",
+    "Actual native Store delegated close then injected public post-close failure; lost caller+ports/gc retains observed OSError and closedFalse, no duplicate close; physical Writer threads retired."
+  ],
+  "static": "Final intended-path Ruff/check+format+mypy2 GREEN; exact logs preserved. Initialstyle4 and mypy1 narrowing failures preserved; no cast/ignore/default workaround.",
+  "preservation_proof_sha256": "d6eef917066bae3fd9de6b5af250e2d7d118c182f01ce8d91768a8d8c80ced0e",
+  "affected_selectors_sha256": "d8d94b9b70dfb7b71c86b0e21cdc804197f200aedc484ead27204b8ea3158865",
+  "AST_expected_cases": {
+    "App": 5,
+    "HYG2": 1,
+    "actual_collection": "UNRUN"
+  },
+  "actual_native": "UNRUN; do not run Rootpeer before affected architecture/source qualification. New private-handle test observations are not old-source API-absence causal security proof.",
+  "source_scope": "Only actual2source/test paths plus ownHANDOFF changed; canonicalmain/memory untouched.",
+  "next": "Root nonauthor delta review, then exact parent-source integration intoPR134/currentsourcefreeze and only failed/changed6-case scope. No1399/full26/fullgate replay.",
+  "phase": "Full E17/factory/SYSTEM/ALGO/parentacceptance/gates/merge/deploy/full5/6 remainOPEN."
+}

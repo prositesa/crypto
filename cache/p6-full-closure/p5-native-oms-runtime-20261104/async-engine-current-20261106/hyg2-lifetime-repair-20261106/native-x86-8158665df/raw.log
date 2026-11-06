@@ -1,0 +1,8 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_app.py::test_cancelled_resource_close_retains_actual_store_until_native_callback_and_reap tests/unit/service/test_app.py::test_actual_store_close_failure_still_retires_vault_and_preserves_all_failures tests/unit/service/test_app.py::test_released_caller_and_gc_keep_actual_close_owned_until_writer_finishes tests/unit/service/test_app.py::test_failed_actual_close_keeps_loop_owned_debt_after_caller_release_and_gc tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src
+......                                                                   [100%]
+6 passed in 15.50s
+
+LINUX-GATE-RESULT {"started_utc": "2026-11-06T15:20:32.709817+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 190196, "steps": {"snapshot": {"exit": 0, "seconds": 30.0, "tail": "{\"files\": 2116, \"directories\": 191, \"skipped\": 0}", "files": 2116, "directories": 191, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-A": {"exit": 0, "seconds": 17.6, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 6}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN P5-ENGINE-HYG2-FIRST6-8158665-X86: pytest-A

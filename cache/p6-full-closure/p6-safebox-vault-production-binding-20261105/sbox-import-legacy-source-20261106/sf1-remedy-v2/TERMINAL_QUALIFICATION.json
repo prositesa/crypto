@@ -1,0 +1,17 @@
+{
+  "command": [
+    "docker",
+    "ps",
+    "-a",
+    "--filter",
+    "label=trader.linux-gate.label=P6-IMPORT-SF1-NEW4-A2BAF-X86",
+    "--format",
+    "{{.ID}}"
+  ],
+  "exit": 0,
+  "matching_containers": [],
+  "original_summary_sha256": "9ef47641c375a6fe9a5d90c6ab9a16fb67d2dedd259f70c3b51ff3a4157c01f7",
+  "original_pytest_log_sha256": "4a5ab584c0e453b6bdfc9eb9093c1026e28c700355aab4b4a31f2e61c6db6aa2",
+  "wrapper_result_sha256": "285dd93b6653b0dcccdb94e27146558c42a6f54997d799fd08a3bba8e4c94316",
+  "scope": "ordinary local DATA cases only; not Root/1010 positive import or phase gate"
+}
